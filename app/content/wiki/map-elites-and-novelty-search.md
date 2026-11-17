@@ -5,7 +5,7 @@ tags: evolutionary computation, quality diversity, novelty search, MAP-Elites, i
 topic: evolutionary-computing-frontiers
 ---
 
-A robot navigating a maze is scored by how close it ends to the goal. Most of the maze rewards that score honestly. But one corridor heads straight at the goal and stops at a wall, and the real route starts by leading away. A [[simple-genetic-algorithm|genetic algorithm]] that selects on distance to the goal fills its population with robots pressed against that wall, because every step down the true route makes the score worse before it makes it better. Running longer does not help, because the fitness function itself points the wrong way. How can a search reach a goal that its own objective leads it away from?
+A robot navigating a maze is scored by how close it ends to the goal. Most of the maze rewards that score honestly. But one corridor heads straight at the goal and stops at a wall, and the real route starts by leading away. A [[simple-genetic-algorithm|genetic algorithm]] that selects on distance to the goal fills its population with robots pressed against that wall, because every step down the true route makes the score worse before it makes it better. Running longer does not help, because the fitness function itself points the wrong way. A search can still reach such a goal, by rewarding something other than the objective.
 
 A second request raises a related question. A user wants, not the single best configuration of a robot arm, but a reachable configuration for every point the arm can touch, each as comfortable as possible for that point. A search that returns one excellent configuration has answered the wrong question, however good the configuration is.
 
@@ -25,7 +25,7 @@ Lehman and Stanley introduced novelty search in 2008 and gave its fullest accoun
 
 A robot counted as a solution if it ended within five units of the goal, and runs were capped at 250,000 evaluations. On the hard map, selection on fitness did no better than selecting at random. That is what [[fitness-landscapes|deception]] means in practice: the information the objective gives is misleading, not merely weak. On the medium map, where both methods always succeeded, novelty search needed about a third as many evaluations on average (Lehman and Stanley, 2011, §6).
 
-How can a search that ignores the goal find it more often? The answer lies in what novelty search measures instead.
+A search that ignores the goal found it more often because of what it measures instead: how far each new behavior lies from the behaviors already seen.
 
 ### How novelty is measured
 
@@ -54,11 +54,9 @@ A small example shows the computation. Take $k = 3$, plain Euclidean distance, a
 
 ($P$ has two neighbors tied at 1.414; either one gives the same mean.) $P$ lands in the crowded corner where the archive already has four points, so its sparseness is small. $Q$ lands where only one point is nearby, so even its third-nearest neighbor is far away. With a threshold $\rho_{\min} = 3$, $Q$ would join the archive and $P$ would not. In selection, $Q$ would be preferred to $P$ whether or not either is closer to the goal.
 
-**Check your understanding.** $Q$ has now joined the archive. A later robot ends at exactly the same point, $(8,3)$. Is it as novel as $Q$ was, and does it join the archive too?
+**Example (a repeated end point).** Once $Q$ has joined the archive, a later robot that ends at exactly the same point, $(8,3)$, is less novel than $Q$ was and does not join. Its nearest neighbor is now $Q$ itself, at distance 0, followed by $(6,1)$ at 2.828 and $(3,2)$ at 5.099. The mean is $(0 + 2.828 + 5.099)/3 = 2.642$, below both $Q$'s 4.751 and the threshold of 3. Ending somewhere new pays only once, and that is how the archive pushes the search onward. The numbers are computed by `tools/experiments/evolution/novelty_maze.py` (rounded to three decimals).
 
-It is less novel, and it does not join. Its nearest neighbor is now $Q$ itself, at distance 0, followed by $(6,1)$ at 2.828 and $(3,2)$ at 5.099. The mean is 2.642, below both $Q$'s 4.751 and the threshold of 3. Ending somewhere new pays only once, and that is how the archive pushes the search onward. The numbers are computed by `tools/experiments/evolution/novelty_maze.py` (rounded to three decimals).
-
-A common reading is that novelty search is a random walk with extra steps. It is not. The archive pushes the search away from where it has already been. On the medium map, random selection succeeded in 21 of 40 runs, against 40 of 40 for novelty search, and the difference is that push.
+A common reading is that novelty search is a random walk with extra steps. It is not. The archive pushes the search away from where it has already been. On the medium map, random selection succeeded in 21 of 40 runs, against 40 of 40 for novelty search (Lehman and Stanley, 2011, §6). The two methods differ only in how parents are selected, so the difference is that push.
 
 ### The deceptive maze in miniature
 
@@ -74,9 +72,7 @@ The three methods differ only in the score used for selection:
 
 Each is a generational algorithm with population 100, binary tournaments, Gaussian mutation of the headings and one elite. A run stops on reaching the goal or after 30,000 evaluations.
 
-**Check your understanding.** Random selection uses the same mutation and the same budget as novelty search, and it is not drawn into the dead end. Before reading the table, predict how often it reaches the goal.
-
-It never does, as the last row of the table shows. Over 30 seeded runs each:
+**Example (random selection).** Random selection never reaches the goal in these runs, as the last row of the table shows. It uses the same mutation and the same budget as novelty search, and it is not drawn into the dead end, but it has no archive. Over 30 seeded runs each:
 
 | Selection by | Runs that reached the goal | Evaluations to reach it, median [Q1, Q3] of successful runs | Where unsolved runs ended |
 |---|---|---|---|
@@ -84,7 +80,7 @@ It never does, as the last row of the table shows. Over 30 seeded runs each:
 | Novelty | 27 of 30 | 9,400 [4,750, 18,600] | elsewhere (none at the dead end) |
 | Random | 0 of 30 | | closest robot a median 3.15 from the goal |
 
-Fitness-based search either found the route early, before its population had collapsed onto the dead end, or never found it. In 19 of the 21 unsolved fitness runs, the robot closest to the goal at the end was 2.65 units away, pressed into the corner of the dead end. Novelty search solved nine runs in ten. None of its three failures ended at the dead end, because once the archive held robots there, ending there earned nothing. Random selection escaped the dead end's pull but never reached the goal; its closest robots ended a median 3.15 units away. That is the other half of Lehman and Stanley's point: without the archive's push toward unexplored ground, the population wanders without getting far.
+Fitness-based search either found the route early, before its population had collapsed onto the dead end, or never found it. In 19 of the 21 unsolved fitness runs, the robot closest to the goal at the end was 2.65 units away, pressed into the corner of the dead end. Novelty search solved nine runs in ten. None of its three failures ended at the dead end, because once the archive held robots there, ending there earned nothing. Random selection's closest robots ended a median 3.15 units from the goal. That is the other half of Lehman and Stanley's point: without the archive's push toward unexplored ground, the population wanders without getting far.
 
 {{figure: maze-endpoints.svg | End points of every robot evaluated in one run of each method (seed 0, the first seed in which fitness failed and novelty succeeded). Notice how the two clouds differ. Left, selection on distance to the goal: of 30,000 robots, 83% end within 1.5 units of the dead end under the upper wall, and none gets past it. Right, novelty search: robots spread over the whole lower half and corridor, then through the left gap, and one reaches the goal (star) after 4,300 evaluations.}}
 
@@ -94,7 +90,7 @@ The numbers are ours, on a simplified task, and the success rates depend on the 
 
 ### Where novelty search fails
 
-Is ignoring the objective always safe? The same paper reports its limits.
+Ignoring the objective is not always safe, and the same paper reports two limits (Lehman and Stanley, 2011).
 
 - **Unbounded behavior spaces.** With two outer walls removed, robots could wander into open space. Novelty search then solved the maze only 5 times in 100 runs, against 2 for fitness-based search. Every new place outside the maze counts as novel, so learning to navigate within it earns nothing special. The behavior characterization has to make the interesting behaviors a small part of the space.
 - **Cost.** Each novelty score requires a nearest-neighbor search over population and archive, and that search grows with the archive. In the hard maze, an archive capped at 250 entries (a queue that drops the oldest) still solved all 40 runs. In this domain, the memory could be bounded without loss.
@@ -103,7 +99,7 @@ Novelty search is not limited to small mazes. In a biped walking task, it evolve
 
 ## From novelty to quality diversity
 
-Pure novelty search discards quality. For a robot that must walk, it returns many different gaits with no guarantee that any of them is a good example of its kind. How can a search keep the variety and still care about performance?
+Pure novelty search discards quality. For a robot that must walk, it returns many different gaits with no guarantee that any of them is a good example of its kind. The methods of this section keep the variety and add a measure of performance back.
 
 Lehman and Stanley's follow-up, novelty search with local competition, kept two objectives. One was novelty. The other was performance compared only against a candidate's 15 nearest neighbors in behavior space. A slow but unusual gait then competes with similar gaits, not with the fastest one overall (as described by Mouret and Clune, 2015, §4).
 
@@ -148,7 +144,7 @@ To compare a QD algorithm with an ordinary optimizer, Mouret and Clune recorded 
 
 ## An experiment: the planar robotic arm
 
-How does an archive compare with an optimizer when both get the same budget? The arm benchmark comes from the QD literature (Cully, Clune, Tarapore, and Mouret, 2015; Vassiliades and Mouret, 2018), and it is this article's running example. A planar arm has $n = 12$ revolute joints with no limits and links of length $1/n$, so its end effector can reach every point of the unit disk. A candidate is a vector of joint angles $y \in [-\pi, \pi]^{12}$. Its behavior is the end-effector position, which forward kinematics gives by adding up the links, each pointing at the sum of the angles before it:
+This experiment compares an archive with an optimizer when both get the same budget. The arm benchmark comes from the QD literature (Cully, Clune, Tarapore, and Mouret, 2015; Vassiliades and Mouret, 2018), and it is this article's running example. A planar arm has $n = 12$ revolute joints with no limits and links of length $1/n$, so its end effector can reach every point of the unit disk. A candidate is a vector of joint angles $y \in [-\pi, \pi]^{12}$. Its behavior is the end-effector position, which forward kinematics gives by adding up the links, each pointing at the sum of the angles before it:
 
 $$b(y) = \left( \sum_{i=1}^{n} \tfrac{1}{n} \cos(y_1 + \dots + y_i),\; \sum_{i=1}^{n} \tfrac{1}{n} \sin(y_1 + \dots + y_i) \right).$$
 
@@ -156,7 +152,7 @@ The performance is the negative variance of the joint angles. It favors smooth c
 
 $$f(y) = -\frac{1}{n} \sum_{i=1}^{n} (y_i - \bar{y})^2, \qquad \bar{y} = \frac{1}{n} \sum_{i=1}^{n} y_i.$$
 
-Every reachable point has some best configuration, so a full archive is a lookup table for inverse kinematics, one solution per region of the workspace. For the QD-score we use $q = 1 + f/\pi^2$. It lies in $[0, 1]$, because angles in $[-\pi, \pi]$ have variance at most $\pi^2$, and it orders solutions exactly as $f$ does.
+Every reachable point has some best configuration, so a full archive is a lookup table for inverse kinematics, one solution per region of the workspace. For the QD-score we use $q = 1 + f/\pi^2$. It lies in $[0, 1]$, because angles in $[-\pi, \pi]$ have variance at most $\pi^2$: each angle is within $\pi$ of the midpoint 0, and the variance, the mean squared distance from the mean, is no larger than the mean squared distance from any other fixed point. It orders solutions exactly as $f$ does, being an increasing function of $f$.
 
 A worked configuration makes the two formulas concrete. Let the joints alternate between bending $+0.3$ and $-0.3$ radians. The running sums $y_1 + \dots + y_i$ are then $0.3, 0, 0.3, 0, \dots$, six of each, so
 
@@ -164,13 +160,11 @@ $$b = \left(\tfrac{6}{12}\cos 0.3 + \tfrac{6}{12}\cos 0,\; \tfrac{6}{12}\sin 0.3
 
 The angles have mean 0 and variance $0.3^2 = 0.09$, so $f = -0.09$ and $q = 1 - 0.09/\pi^2 = 0.9909$. On the 50 by 50 grid the cell index along each axis is $\lfloor (b + 1)/2 \times 50 \rfloor$. That puts this arm in column 49, row 28: the last column, at the right edge of the disk, just above the horizontal axis. Any other configuration that ends in the same cell competes with this one for it, and the one with the smaller joint-angle variance keeps it.
 
-**Check your understanding.** Every joint bends by the same 15 degrees. What are $f$ and $q$ for this arm, and is it straight?
+**Example (equal bends).** An arm whose every joint bends by the same 15 degrees has $f = 0$ and $q = 1$, a perfect arm, although it is not straight. The angles are all equal, so their variance is 0.
 
-The angles are all equal, so their variance is 0, $f = 0$ and $q = 1$: a perfect arm. It is not straight, though.
+In general, zero variance means every joint bends by the same angle $\alpha$, so the arm lies along a circular arc. It is straight when $\alpha = 0$ and curled into a closed regular 12-gon when $\alpha = 30^\circ$, since $12 \times 30^\circ = 360^\circ$ brings the end effector back to the base. As $\alpha$ grows from 0 to $30^\circ$, the end point traces a spiral from $(1, 0)$ into the origin; at $\alpha = 15^\circ$ it is at $(-0.0833, 0.6330)$. Negative bends trace the same spiral reflected in the horizontal axis, and bends beyond $30^\circ$ wind the arm round more than once and end within 0.23 of the base. Only the cells these curves pass through can hold a perfect arm. Every other cell must be reached by joints that bend unequally, so its best possible $q$ is below 1. That is why the elites in the figure below have different qualities even after a long run. The archive records the best compromise available at each point, not a uniform standard.
 
-In general, zero variance means every joint bends by the same angle $\alpha$, so the arm lies along a circular arc. It is straight when $\alpha = 0$ and curled into a closed regular 12-gon when $\alpha = 30^\circ$, since $12 \times 30^\circ = 360^\circ$ brings the end effector back to the base. As $\alpha$ grows from 0 to $30^\circ$, the end point traces a spiral from $(1, 0)$ into the origin; at $\alpha = 15^\circ$ it is at $(-0.0833, 0.6330)$. Only the cells on that curve can hold a perfect arm. Every other cell must be reached by joints that bend unequally, so its best possible $q$ is below 1. That is why the elites in the figure below have different qualities even after a long run. The archive records the best compromise available at each point, not a uniform standard.
-
-{{figure: arm-elites.svg | Six elites from the final archive of one MAP-Elites run (seed 0, 100,000 evaluations), drawn as arms from the base at the center, each ending in its own cell (orange squares), with its quality. The dashed curve is where the end effector lands when all twelve joints bend by the same angle, the only places a perfect arm with q = 1 can reach; it starts at (1, 0) and spirals into the base. The shaded cells are the archive. Notice that the six elites differ in quality, from 0.969 to 0.985, and none reaches q = 1: each is the best compromise found for its own cell.}}
+{{figure: arm-elites.svg | Six elites from the final archive of one MAP-Elites run (seed 0, 100,000 evaluations), drawn as arms from the base at the center, each ending in its own cell (orange squares), with its quality. The dashed curves are where the end effector lands when all twelve joints bend by the same angle, the only places a perfect arm with q = 1 can reach: a spiral from (1, 0) into the base, its mirror image, and small loops within 0.23 of the base for bends beyond 30°. The shaded cells are the archive. Notice that the six elites differ in quality, from 0.969 to 0.985, and none reaches q = 1: each is the best compromise found for its own cell.}}
 
 The setup, our own within the published benchmark:
 
@@ -180,9 +174,7 @@ The setup, our own within the published benchmark:
 - **Random sampling.** Uniform random genotypes, also archived.
 - **Budget.** 100,000 evaluations per run and 30 seeds per method.
 
-**Check your understanding.** The GA spends its whole budget maximizing $q$; MAP-Elites spreads it over the grid. Before reading the table, predict which method finds the single best arm, and which fills more cells.
-
-The GA finds the better single arm, and MAP-Elites fills almost three times as many cells. Results after 100,000 evaluations, median and interquartile range over the 30 seeds:
+The GA spends its whole budget maximizing $q$, and MAP-Elites spreads it over the grid. The GA finds the better single arm, and MAP-Elites fills almost three times as many cells (a median 1,800 against 649). Results after 100,000 evaluations, median and interquartile range over the 30 seeds:
 
 | Method | Coverage | Filled cells (median) | QD-score | Mean $q$ of elites | Best $q$ |
 |---|---|---|---|---|---|
@@ -220,7 +212,7 @@ They built the tessellation approximately. They sampled many random points in th
 
 ## Robots that adapt like animals
 
-What is a repertoire good for? The result that brought QD to wide attention answered that: Cully, Clune, Tarapore and Mouret (2015), in *Nature*. Their method, Intelligent Trial and Error, has two stages.
+A repertoire lets a robot change its behavior when its circumstances change, without searching again from scratch. The result that brought QD to wide attention showed this: Cully, Clune, Tarapore and Mouret (2015), in *Nature*. Their method, Intelligent Trial and Error, has two stages.
 
 1. **Before deployment**, MAP-Elites runs in simulation to build a **behavior-performance map**: thousands of controllers, each the best found for its kind of behavior, with its simulated performance.
 2. **After damage**, the real robot searches the map rather than the controller parameters. Bayesian optimization, using the simulated performances as its prior, chooses which behaviors to try and updates its estimate of the whole map after each physical trial. It stops when a tested behavior reaches 90% of the highest performance the updated map predicts for any behavior, or after 20 physical trials.
@@ -231,9 +223,7 @@ The paper reports that the method "allows robots to adapt to damage in less than
 - Across the four damage conditions, the robot adapted in a median of 66 seconds and 8 physical trials (5th to 95th percentiles 24 to 134 seconds and 3 to 16 trials).
 - The arm was a planar arm with eight joints. Its behavior was the end-effector position and its performance favored low variance of the joint angles, which makes it the ancestor of the benchmark above (Cully et al., 2015, authors' manuscript).
 
-**Check your understanding.** "The robot learns a new gait in under two minutes." Is that what the paper shows?
-
-Not quite, and the difference matters. The robot does not learn a new gait from scratch in two minutes. It selects among gaits found in a long simulated search beforehand, using a few physical trials to discover which of them still work. The map's diversity is what makes this possible. A damaged robot needs gaits that avoid the broken leg, and those are low-performing on an intact robot, so an optimizer would never have kept them. The authors also report that Bayesian optimization run directly in the 36-dimensional parameter space did not find working controllers in the same setting.
+**Example (what "adapts in two minutes" means).** The paper does not show a robot that learns a new gait from scratch in under two minutes, and the difference matters. The robot selects among gaits found in a long simulated search beforehand, using a few physical trials to discover which of them still work. The map's diversity is what makes this possible. A damaged robot needs gaits that avoid the broken leg, and those are low-performing on an intact robot, so an optimizer would never have kept them. The authors also report that Bayesian optimization run directly in the 36-dimensional parameter space did not find working controllers in the same setting.
 
 ## Limits and open questions
 
@@ -248,7 +238,7 @@ The damaged robot shows QD at its best. Four limits temper the picture.
 
 When the objective is deceptive, or the user wants a repertoire instead of a single answer, search does better by valuing difference. Novelty search rewards behavior not seen before, and its archive turns that reward into steady pressure outward: in our maze it solved 27 runs of 30, against 9 for fitness and none for random selection. MAP-Elites keeps the best solution in every cell of a behavior grid. On the arm it filled 88% of the reachable cells, while the GA filled 32% but found the better single arm. The behavior characterization decides what all of this explores.
 
-QD ideas have since spread. Evolution through large models used MAP-Elites with a language model as the mutation operator, and AlphaEvolve's program database draws on MAP-Elites and island models. What changes when the mutation operator is a language model trained on code? The next article, [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]], takes up that question. Applications to physical robots come after it, in [[evolutionary-robotics|evolutionary robotics]].
+QD ideas have since spread. Evolution through large models used MAP-Elites with a language model as the mutation operator, and AlphaEvolve's program database draws on MAP-Elites and island models. The next article, [[alphaevolve-llm-guided-evolution|AlphaEvolve and LLM-guided evolution]], describes what changes when the mutation operator is a language model trained on code. Applications to physical robots come after it, in [[evolutionary-robotics|evolutionary robotics]].
 
 ## References
 

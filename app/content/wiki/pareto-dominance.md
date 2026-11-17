@@ -5,9 +5,9 @@ tags: evolutionary computation, multi-objective optimization, Pareto optimality,
 topic: multi-objective-optimization
 ---
 
-A steel beam of circular cross-section is clamped to a wall at one end and carries a load of 1 kN at the other. The designer chooses its diameter and its length, and wants the beam both light and stiff: low weight, and little deflection at the loaded end. A beam 20 mm thick and 200 mm long weighs 0.490 kg and deflects 1.640 mm. A beam 30 mm thick and 200 mm long weighs 1.103 kg and deflects 0.324 mm. A third design, 25 mm by 300 mm, weighs 1.149 kg and deflects 2.267 mm. Which of the three is best, and what can "best" mean when no single number ranks them?
+A steel beam of circular cross-section is clamped to a wall at one end and carries a load of 1 kN at the other. The designer chooses its diameter and its length, and wants the beam both light and stiff: low weight, and little deflection at the loaded end. A beam 20 mm thick and 200 mm long weighs 0.490 kg and deflects 1.640 mm. A beam 30 mm thick and 200 mm long weighs 1.103 kg and deflects 0.324 mm. A third design, 25 mm by 300 mm, weighs 1.149 kg and deflects 2.267 mm. Which of the three is best, and what can "best" mean when no single number ranks them? None is best outright. The third can be ruled out, the first two cannot be ranked against each other, and "best" has to mean "not beaten in both respects at once".
 
-Part of the answer is easy: the third beam is worse than the first in both respects, and no statement of preferences could make it the right choice. Between the first two, the first is lighter and the second stiffer. Choosing between them requires knowing how much a kilogram is worth in millimeters, which the problem statement does not say.
+Ruling out the third is easy: the third beam is worse than the first in both respects, and no statement of preferences could make it the right choice. Between the first two, the first is lighter and the second stiffer. Choosing between them requires knowing how much a kilogram is worth in millimeters, which the problem statement does not say.
 
 This is the situation of **multi-objective optimization**: several objectives that conflict, so that improving one costs something in another. A single-objective method can rank any two candidates, as a [[hill-climbing|hill climber]] or a [[what-is-evolutionary-computation|genetic algorithm]] does every time it compares fitness values. With several objectives, some pairs of candidates cannot be ranked at all. The concept that replaces the ranking is **Pareto dominance**, and the solutions it leaves unbeaten form the **Pareto-optimal set**. This article defines both precisely, following Deb (2001), Miettinen (1999), and Eiben and Smith (2015, ch. 12). The rest of the [[multi-objective-optimization|multi-objective optimization]] unit builds on these definitions.
 
@@ -25,7 +25,7 @@ Two spaces are involved. The **decision space** is where $\mathbf{x}$ lives, her
 
 The distinction matters because the two spaces have different geometry. Two designs can be far apart in decision space and close in objective space, or the reverse. The shape of $Z$ (convex, curved, broken into pieces) decides which solution methods work. Comparisons between solutions happen entirely in objective space, while search operators such as mutation and crossover act in decision space.
 
-How exactly do we compare two points in objective space?
+The next section defines how two points in objective space are compared.
 
 ## Dominance
 
@@ -41,9 +41,7 @@ A common misreading takes "dominates" to mean "better in every objective". That 
 
 In the opening example, call the three beams $A$ (20 mm by 200 mm), $B$ (25 by 300) and $C$ (30 by 200). $A$ strictly dominates $B$, since it is lighter and stiffer. $C$ also strictly dominates $B$. $A$ and $C$ are incomparable.
 
-**Check your understanding.** A fourth beam, $D$, is 25 mm by 200 mm. It weighs 0.7658 kg and deflects 0.6718 mm. How does it compare with $A$ and with $C$?
-
-It is incomparable with both: heavier than $A$ (0.4901 kg) but stiffer (1.6402 mm against 0.6718 mm), and lighter than $C$ (1.1027 kg) but less stiff (0.3240 mm).
+**Example (a fourth beam).** A fourth beam, $D$, 25 mm by 200 mm, is incomparable with both $A$ and $C$. It weighs 0.7658 kg and deflects 0.6718 mm. It is heavier than $A$ (0.4901 kg) but stiffer (0.6718 mm against $A$'s 1.6402 mm), and lighter than $C$ (1.1027 kg) but less stiff ($C$ deflects 0.3240 mm).
 
 Draw a vertical and a horizontal line through $\mathbf{a}$ in objective space. They cut the plane into four quadrants:
 
@@ -53,9 +51,9 @@ Draw a vertical and a horizontal line through $\mathbf{a}$ in objective space. T
 
 With two objectives, half of the plane around any point is incomparable with it. With $M$ objectives, only two of the $2^M$ orthants around a point are ordered with respect to it: the one where every objective is better and the one where every objective is worse. With three objectives that is 2 of 8 orthants, and with five, 2 of 32. The incomparable share grows quickly with the number of objectives. This is one reason why problems with many objectives are hard for dominance-based algorithms, as [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] discusses.
 
-{{figure: dominance-regions.svg | The beams A, B and C in objective space, with the lines through A dividing it into four regions. Notice that B lies in the upper-right region, which A dominates, while C lies in the lower-right region: lighter is to the left and stiffer is lower, so C is stiffer than A but heavier, and the two are incomparable. The lower-left region, where a design would dominate A, is empty of feasible beams, because A turns out to be Pareto optimal.}}
+{{figure: dominance-regions.svg | The beams A, B and C in objective space, with the lines through A dividing it into four regions. Notice that B lies in the upper-right region, which A dominates, while C lies in the lower-right region: lighter is to the left and stiffer is lower, so C is stiffer than A but heavier, and the two are incomparable. The lower-left region, where a design would dominate A, is empty of feasible beams, because A is Pareto optimal, as the worked beam section below shows.}}
 
-Dominance is a strict partial order on objective vectors. It is transitive: if $\mathbf{a} \prec \mathbf{b}$ and $\mathbf{b} \prec \mathbf{c}$, then $\mathbf{a} \prec \mathbf{c}$. It is irreflexive, since no vector dominates itself, but it is not complete. Unlike the order on real numbers, it leaves many pairs unordered. That incompleteness is the whole difficulty of the subject, and every concept below is a way of living with it.
+Dominance is a strict partial order on objective vectors. It is transitive: if $\mathbf{a} \prec \mathbf{b}$ and $\mathbf{b} \prec \mathbf{c}$, then $\mathbf{a} \prec \mathbf{c}$. To see this, note that $a_i \le b_i \le c_i$ for every $i$, and that $a_j < b_j \le c_j$ for the objective $j$ in which $\mathbf{a}$ is strictly better than $\mathbf{b}$. So $\mathbf{a}$ is no worse than $\mathbf{c}$ anywhere and strictly better in objective $j$. It is irreflexive: no vector dominates itself, since $a_j < a_j$ holds for no $j$. But it is not complete. Unlike the order on real numbers, it leaves many pairs unordered. That incompleteness is the whole difficulty of the subject, and every concept below is a way of living with it.
 
 ## The Pareto-optimal set and front
 
@@ -63,7 +61,7 @@ If some pairs cannot be ranked, which solutions can we still call optimal? A fea
 
 The set of all Pareto-optimal points is the **Pareto-optimal set**, which lies in decision space. Its image in objective space, $\{\mathbf{f}(\mathbf{x}^*)\}$, is the **Pareto-optimal front** (Deb, 2001; Miettinen, 1999, Part I, §2.2). Miettinen (1999) speaks of Pareto optimal decision vectors and Pareto optimal objective vectors. Both usages are common.
 
-A weaker notion is also needed. A point is **weakly Pareto optimal** if no feasible point strictly dominates it, that is, no point is better in every objective at once (Miettinen, 1999, Part I, §2.5). Every Pareto-optimal point is weakly Pareto optimal, but not conversely. Suppose part of the attainable set has a flat edge, where one objective can fall while the other stays constant. The points along that edge, other than its best end, are then weakly Pareto optimal but not Pareto optimal: some other point is better in one objective and equal in the other. Several scalarization methods, discussed in [[weighted-sum-and-epsilon-constraint|weighted sums and the ε-constraint method]], are guaranteed only to return weakly Pareto-optimal points, so the distinction has practical weight.
+A weaker notion is also needed. A point is **weakly Pareto optimal** if no feasible point strictly dominates it, that is, no point is better in every objective at once (Miettinen, 1999, Part I, §2.5). Every Pareto-optimal point is weakly Pareto optimal: a point that strictly dominated it would also dominate it, and no point does. The converse fails. Suppose part of the attainable set has a flat edge, where one objective can fall while the other stays constant. The points along that edge, other than its best end, are then weakly Pareto optimal but not Pareto optimal: some other point is better in one objective and equal in the other. Several scalarization methods, discussed in [[weighted-sum-and-epsilon-constraint|weighted sums and the ε-constraint method]], are guaranteed only to return weakly Pareto-optimal points, so the distinction has practical weight.
 
 {{figure: weak-pareto.svg | An attainable set whose lower-left boundary has a vertical edge, a curved stretch, and a flat edge. Notice that only the curved stretch, ends included, is Pareto optimal. A point on the flat edge, such as the square, is beaten by the round point at the edge's left end, which has the same f2 and a lower f1, but no point beats it in both objectives at once, so it is weakly Pareto optimal. The vertical edge is the same situation with the objectives exchanged.}}
 
@@ -98,13 +96,11 @@ One pass over the sorted list keeps A, D, C, F and G. A check of all 28 pairs ag
 - E only by C, which is lighter and, by 0.0176 mm, stiffer;
 - H by C, D, E, F and G.
 
-**Check your understanding.** F survives the scan, so it is non-dominated among the eight designs. Is it Pareto optimal?
-
-It is not, and F is where the estimate goes wrong. The beam of the same diameter at the shortest length, 40 mm by 200 mm, weighs 1.9604 kg and deflects 0.1025 mm, and dominates F. The interactive demo in [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]] marks the non-dominated members of any point set as points are added and dragged.
+**Example (non-dominated in a sample, but not Pareto optimal).** F survives the scan, so it is non-dominated among the eight designs, but it is not Pareto optimal. F is where the sample's estimate of the front goes wrong. The beam of the same diameter at the shortest length, 40 mm by 200 mm, weighs 1.9604 kg and deflects 0.1025 mm, and dominates F. The interactive demo in [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]] marks the non-dominated members of any point set as points are added and dragged.
 
 {{figure: nondominated-scan.svg | The eight designs in objective space. The filled points A, D, C, F and G are non-dominated, and the staircase through them bounds the region they dominate; the hollow points B, E and H lie inside it. The dashed curve is the exact Pareto front. Notice that F sits above that curve: it is non-dominated among the eight, but the beam F′ of the same diameter at 200 mm, marked with a cross, dominates it.}}
 
-The dashed curve in the figure is the exact front. Where does it come from?
+The dashed curve in the figure is the exact front. The next section derives it.
 
 ## The cantilever beam, worked
 
@@ -121,7 +117,16 @@ The deflection and stress are the textbook formulas for an end-loaded cantilever
 
 **Where the front is.** Here is the idea in two sentences. Shortening a beam improves everything at once, so every Pareto-optimal beam has the shortest allowed length. At that length, a thicker beam is heavier and stiffer, so diameter alone trades one objective for the other.
 
-For a fixed diameter, weight grows with $l$, deflection with $l^3$, and stress with $l$. Shortening a feasible beam therefore makes it lighter, stiffer and less stressed. So any feasible design with $l > 200$ mm is strictly dominated by the same diameter at $l = 200$ mm. Along $l = 200$ mm, weight grows with $d$ and deflection falls with $d$, so no two of those designs dominate each other. The Pareto-optimal set is the segment $l = 200$ mm, $d_{\min} \le d \le 50$ mm, where $d_{\min}$ is the smallest diameter that satisfies both constraints at that length. The stress limit requires $d^3 \ge 32 P l / (\pi S_y)$, so $d \ge 18.937$ mm. The deflection limit requires only $d \ge 15.136$ mm. Stress is the binding constraint, and $d_{\min} = 18.937$ mm.
+For a fixed diameter, weight grows with $l$, deflection with $l^3$, and stress with $l$. Shortening a feasible beam therefore makes it lighter, stiffer and less stressed. So any feasible design with $l > 200$ mm is strictly dominated by the same diameter at $l = 200$ mm, which is feasible too, and is not Pareto optimal.
+
+That leaves the designs with $l = 200$ mm. Along that edge, weight grows with $d$ and deflection falls with $d$, so no two of those designs dominate each other. No longer beam dominates one of them either. Suppose a feasible design $(d', l')$ with $l' > 200$ mm dominated the design $(d, 200)$. The design $(d', 200)$ strictly dominates $(d', l')$, so by transitivity it would dominate $(d, 200)$, which no design on the edge does: not another one, as just shown, and not $(d, 200)$ itself, by irreflexivity. So every feasible design with $l = 200$ mm is Pareto optimal. The Pareto-optimal set is the segment $l = 200$ mm, $d_{\min} \le d \le 50$ mm, where $d_{\min}$ is the smallest diameter that satisfies both constraints at that length.
+
+The two constraints give two lower bounds on $d$ at $l = 200$ mm:
+
+- the stress limit $32 P l / (\pi d^3) \le S_y$ requires $d^3 \ge 32 P l / (\pi S_y) = 32 \times 1000 \times 200 / (300\pi) = 6790.6$ mm³, so $d \ge 18.937$ mm;
+- the deflection limit $64 P l^3 / (3 E \pi d^4) \le \delta_{\max}$ requires $d^4 \ge 64 P l^3 / (3 E \pi \delta_{\max}) = 64 \times 1000 \times 200^3 / (3 \times 207{,}000 \times 5\pi) = 52{,}488$ mm⁴, so $d \ge 15.136$ mm.
+
+The larger bound decides. Stress is the binding constraint, and $d_{\min} = 18.937$ mm.
 
 **The front in closed form.** On that segment the diameter can be eliminated. The weight equation gives $d^2 = 4 f_1 / (\rho \pi l)$, so $d^4 = 16 f_1^2 / (\rho^2 \pi^2 l^2)$. Substituting into the deflection,
 
@@ -131,13 +136,11 @@ With $l = 200$ mm, $\rho = 7.8 \times 10^{-6}$ kg/mm³, $P = 1000$ N and $E = 20
 
 $$f_2 = \frac{0.3940}{f_1^{\,2}} \quad (f_1 \text{ in kg}, \ f_2 \text{ in mm}), \qquad 0.4394 \le f_1 \le 3.0631.$$
 
-The curve is convex and runs from the lightest feasible beam (0.4394 kg, deflecting 2.0409 mm) to the stiffest (3.0631 kg, deflecting 0.0420 mm). Taking logarithms, $\log f_2 = \log 0.3940 - 2 \log f_1$: on logarithmic axes the front is a straight line of slope $-2$, which is how the figure below draws it.
+The two ends are the weights of the beams with $d = d_{\min}$ and $d = 50$ mm. The curve is convex, since its second derivative $6 \times 0.3940 / f_1^{\,4}$ is positive. It runs from the lightest feasible beam (0.4394 kg, deflecting 2.0409 mm) to the stiffest (3.0631 kg, deflecting 0.0420 mm). Taking logarithms, $\log f_2 = \log 0.3940 - 2 \log f_1$: on logarithmic axes the front is a straight line of slope $-2$, which is how the figure below draws it.
 
 **The check.** Four of the eight designs in the scan have $l = 200$ mm: A, D, C and G. The closed form should give their deflections from their weights alone. For D, $0.3940 / 0.7658^2 = 0.6718$ mm, the deflection in the table. The script confirms the same agreement for A, C and G.
 
-**Check your understanding.** A designer will accept any beam up to 1 kg and wants it as stiff as possible. Which point of the front should be chosen, and how much does it deflect?
-
-The heaviest allowed one, since along the front every added gram buys stiffness. At $f_1 = 1$ kg the closed form gives $f_2 = 0.3940$ mm. The diameter follows from the weight at $l = 200$ mm: $d = 28.57$ mm. Bounding one objective and optimizing the other is the ε-constraint method of the next article.
+**Example (the stiffest beam of at most 1 kg).** A designer who will accept any beam up to 1 kg and wants it as stiff as possible should choose the front point at exactly 1 kg, which deflects 0.3940 mm. The heaviest allowed beam is the right one because along the front every added gram buys stiffness. At $f_1 = 1$ kg the closed form gives $f_2 = 0.3940 / 1^2 = 0.3940$ mm. The diameter follows from the weight equation at $l = 200$ mm: $d^2 = 4 f_1 / (\rho \pi l) = 4 / (7.8 \times 10^{-6} \times 200\pi) = 816.2$ mm², so $d = 28.57$ mm. Bounding one objective and optimizing the other is the ε-constraint method of the next article.
 
 ### What random sampling finds
 
@@ -165,13 +168,11 @@ The star and the cross in the figure are two reference vectors that summarize th
 - The **ideal point** $\mathbf{z}^{\text{ideal}}$ has as its $i$-th component the minimum of $f_i$ over the feasible set, each objective minimized on its own.
 - The **nadir point** $\mathbf{z}^{\text{nad}}$ has as its $i$-th component the maximum of $f_i$ over the Pareto-optimal set: the worst value of each objective among the efficient solutions (Miettinen, 1999, Part I, §2.4).
 
-Together they bound the front: every Pareto-optimal objective vector lies in the box between them. A **utopian point** is the ideal point moved slightly below in every component, so that it is strictly better than every attainable vector, which some methods require.
+Together they bound the front: every Pareto-optimal objective vector lies in the box between them. Each of its components is at least the minimum of that objective over the whole feasible set, and at most its maximum over the Pareto-optimal set. A **utopian point** is the ideal point moved slightly below in every component, so that it is strictly better than every attainable vector, which some methods require.
 
 For the beam, the ideal point is (0.4394 kg, 0.0420 mm) and the nadir point is (3.0631 kg, 2.0409 mm).
 
-**Check your understanding.** Can any beam reach the ideal point?
-
-No. A beam at the ideal point would be as light as the lightest and as stiff as the stiffest at once. If the ideal point were attainable, the objectives would not conflict, and the front would be a single point.
+**Example (the ideal point is out of reach).** No beam reaches the ideal point. A beam there would be as light as the lightest, which has $d = 18.937$ mm, and as stiff as the stiffest, which has $d = 50$ mm, at once. If the ideal point were attainable, it would be at least as good as every other attainable vector in both objectives. The objectives would not conflict, and the front would be that single point.
 
 The ideal point is easy to compute, since it takes $M$ single-objective optimizations. The nadir point is harder. With two objectives, the nadir is read off the two ends of the front, as here. With three or more, the usual estimate comes from the table of objective values at the $M$ single-objective optima, the payoff table. It can be wrong in either direction, because the worst value of an objective over the front need not occur at another objective's optimum (Miettinen, 1999, Part I, §2.4.2).
 
@@ -191,14 +192,12 @@ with $0.1 \le x_1 \le 1$ and $0 \le x_2 \le 1$. For a fixed $x_1$, the smaller $
 
 The function $g$ has two minima:
 
-- a broad local minimum at $x_2 = 0.6$, where $g = 1.2$;
-- a narrow global minimum at $x_2 = 0.2$, where $g = 0.7057$.
+- a broad local minimum at $x_2 = 0.6$, where the second exponential is 1 and the first is negligible, so $g = 2 - 0.8 = 1.2$;
+- a narrow global minimum at $x_2 = 0.2$, where the first exponential is 1 and the second is $e^{-1}$, so $g = 2 - 1 - 0.8 e^{-1} = 1 - 0.2943 = 0.7057$.
 
 Each gives a front of the form $f_2 = c / f_1$: a local front with $c = 1.2$, and the global front with $c = 0.7057$. The point $(x_1, x_2) = (0.5, 0.6)$, with objectives (0.5, 2.4), has no dominating neighbor within 0.05 in either variable. The same script checked this on a grid of 40,400 neighbors. It is locally Pareto optimal. The point (0.5, 0.2), with objectives (0.5, 1.4114), dominates it, so it is not globally Pareto optimal.
 
-**Check your understanding.** Only values of $x_2$ between 0.1967 and 0.2033, 0.66% of the range, give $g$ below 1.2. If 2,000 points are drawn uniformly from the box, about how many should land in that narrow valley?
-
-About 13: the script puts the expected count at 13.2. Of 2,000 points drawn with seed 3 in `pareto_scan.py`, 10 land in the valley, and the other 1,990 lie on or above the local front. A search that samples $x_2$ broadly will find the local front much more often than the global one.
+**Example (how rarely a uniform sample finds the valley).** Of 2,000 points drawn uniformly from the box, only about 13 are expected to land in the narrow valley. Only values of $x_2$ between 0.1967 and 0.2033, 0.66% of the range, give $g$ below 1.2, and $2000 \times 0.0066 = 13.2$, the expected count the script reports. Of 2,000 points drawn with seed 3 in `pareto_scan.py`, 10 land in the valley, and the other 1,990 lie on or above the local front. A search that samples $x_2$ broadly will find the local front much more often than the global one.
 
 That is the purpose of the construction. Deb (1999) showed how to carry difficulties such as multimodality and deception from single-objective functions into multi-objective test problems through the function $g$. The ZDT test problems of Zitzler, Deb, and Thiele (2000) follow the same pattern.
 
@@ -214,9 +213,7 @@ The name "Pareto optimality" was attached to the concept later. Stadler (1979) s
 
 Pareto optimality does not pick a solution. It removes the solutions that no reasonable decision maker would pick, and it leaves a set of candidates that only preferences can separate. What the front adds is the price of each choice.
 
-**Check your understanding.** On the beam's front, adding 100 g to a 1.0 kg beam reduces its deflection by some amount. Will adding 100 g to a 2.0 kg beam buy more stiffness, the same, or less?
-
-Much less. Going from 1.0 to 1.1 kg reduces the deflection from 0.394 to 0.326 mm. Going from 2.0 to 2.1 kg reduces it only from 0.098 to 0.089 mm. The same 100 g buys about 7.5 times less stiffness at the heavy end (0.0684 mm against 0.0092 mm; the unrounded ratio is 7.47).
+**Example (what 100 g buys at 1 kg and at 2 kg).** On the beam's front, adding 100 g to a 2.0 kg beam buys much less stiffness than adding 100 g to a 1.0 kg beam. Going from 1.0 to 1.1 kg reduces the deflection from 0.394 to 0.326 mm. Going from 2.0 to 2.1 kg reduces it only from 0.098 to 0.089 mm. The same 100 g buys about 7.5 times less stiffness at the heavy end (0.0684 mm against 0.0092 mm; the unrounded ratio is 7.47).
 
 The derivative of the closed form makes the rule exact: $\mathrm{d}f_2 / \mathrm{d}f_1 = -2 \times 0.3940 / f_1^{\,3}$. That is $-0.788$ mm per kg at 1 kg and $-0.0985$ mm per kg at 2 kg, so doubling the weight divides the marginal gain in stiffness by $2^3 = 8$. The slope of the front at a point is the local rate of exchange between the objectives. It says how many millimeters of deflection a kilogram of added steel removes there. Read the other way, it says how much weight a millimeter less deflection costs. A designer who sees this curve can choose with that knowledge; a designer who sees only one point cannot.
 
@@ -232,7 +229,7 @@ Scalarization methods, treated in [[weighted-sum-and-epsilon-constraint|weighted
 
 Several objectives replace the ranking of candidates by Pareto dominance, a partial order that leaves many pairs incomparable. The Pareto-optimal set holds the solutions nothing dominates, and its image is the front. A sample's non-dominated set only estimates the front, as beam F showed. The cantilever beam's front is exact, $f_2 = 0.3940 / f_1^2$, and lies between the ideal and nadir points. Fronts can also be local, and the slope of a front is the price of one objective in the other.
 
-A decision maker often wants just one point, chosen by weights or by a bound on one objective. The oldest way to get it folds the objectives into one for a single-objective solver. When does that work, and what parts of a front can it never reach? That is the subject of [[weighted-sum-and-epsilon-constraint|weighted sums and the ε-constraint method]].
+A decision maker often wants just one point, chosen by weights or by a bound on one objective. The oldest way to get it folds the objectives into one for a single-objective solver. The next article, [[weighted-sum-and-epsilon-constraint|weighted sums and the ε-constraint method]], shows that a weighted sum of the objectives reaches only the points of a front on the lower-left boundary of its convex hull, and that a bound on one objective reaches the rest.
 
 ## References
 

@@ -5,9 +5,9 @@ tags: evolutionary computation, genetic programming, representation, neutrality,
 topic: genetic-programming
 ---
 
-Throughout this unit, the course's quadratic $x^2 + x + 1$ has been a [[program-trees-in-genetic-programming|program tree]]. Written as $((x + 1) \cdot x) + 1$, it has three internal nodes and four leaves, and tree-based genetic programming (GP) evolves it by swapping and regrowing subtrees. The same expression can also be written as register instructions, as integers wiring up a small graph, as bytes read through a grammar, or as a postfix program for a stack machine. Each of these has become a full GP system. If the program is no longer a tree, what does a mutation do, and which parts of the genome count?
+Throughout this unit, the course's quadratic $x^2 + x + 1$ has been a [[program-trees-in-genetic-programming|program tree]]. Written as $((x + 1) \cdot x) + 1$, it has three internal nodes and four leaves, and tree-based genetic programming (GP) evolves it by swapping and regrowing subtrees. The same expression can also be written as register instructions, as integers wiring up a small graph, as bytes read through a grammar, or as a postfix program for a stack machine. Each of these has become a full GP system. Once the program is no longer a tree, two things change: what a mutation does, and which parts of the genome count.
 
-The course, like the textbook, presents GP with trees (Eiben and Smith, 2015, ch. 6). Each alternative below separates the **genotype**, the structure that variation acts on, from the **phenotype**, the program that runs. That separation is what changes the answers.
+The course, like the textbook, presents GP with trees (Eiben and Smith, 2015, ch. 6). Each alternative below separates the **genotype**, the structure that variation acts on, from the **phenotype**, the program that runs. That separation is what changes both.
 
 First we see why tree GP lacks such a mapping and what one buys. Then we decode a genotype of each of four representations by hand into the quadratic: linear GP, Cartesian GP, grammatical evolution and Push. For each we find its own kind of inactive code, the counterpart of the introns in [[bloat-in-genetic-programming|bloat in genetic programming]], and measure how often one mutation is neutral. Next we compare the four. Finally we turn to the claims of human-competitive results for GP, and to program search with large language models. The decodings and counts quoted below are printed by `tools/experiments/evolution/gp_representations.py` in the site repository.
 
@@ -56,9 +56,7 @@ Brameier and Banzhaf (2007, ch. 3) call an instruction **effective** if it can i
 
 Structural introns arise from the imperative form itself. They have no counterpart in tree GP, where every node is connected to the root.
 
-**Check your understanding.** Instruction 4, $r_3 := r_2 - r_1$, reads $r_2$ and $r_1$, and both hold values that the output depends on. Is instruction 4 effective?
-
-It is not, and a single backward pass shows why. Start with the set of effective registers $\{r_0\}$ and walk backward. An instruction whose destination is in the set is effective: its destination leaves the set and its operand registers join it. An instruction whose destination is not in the set is an intron and leaves the set unchanged:
+**Example (useful inputs, useless result).** Instruction 4, $r_3 := r_2 - r_1$, reads $r_2$ and $r_1$, and both hold values that the output depends on. It is still not effective, and a single backward pass shows why. Start with the set of effective registers $\{r_0\}$ and walk backward. An instruction whose destination is in the set is effective: its destination leaves the set and its operand registers join it. An instruction whose destination is not in the set is an intron and leaves the set unchanged:
 
 | Instruction | Destination | Effective set before | Decision | Effective set after |
 |---|---|---|---|---|
@@ -105,11 +103,9 @@ Decoding traces back from the output gene. Node 6 reads node 4 and input 1, node
 
 ### Neutrality
 
-Every gene has a fixed set of valid values. A function gene takes one of three, a connection gene of the node numbered $k$ takes any of $0, \dots, k - 1$, and the output gene any of $0, \dots, 7$. Changing one gene to each of its other valid values gives 61 single-gene mutants of this genotype.
+Every gene has a fixed set of valid values. A function gene takes one of three, a connection gene of the node numbered $k$ takes any of $0, \dots, k - 1$, and the output gene any of $0, \dots, 7$. Changing one gene to each of its other valid values gives 61 single-gene mutants of this genotype. The count, node by node: the node numbered $k$ has two connection genes with $k - 1$ other values each and a function gene with 2 other values, which is $2(k - 1) + 2 = 2k$ mutants. That gives $4 + 6 + 8 + 10 + 12 + 14 = 54$ for nodes 2 to 7, and the output gene adds 7.
 
-**Check your understanding.** Which of the 61 mutants are certain to compute the quadratic still, without running any of them?
-
-Every mutant that alters a gene of an inactive node, 3, 5 or 7. The script finds that exactly these 30 leave the active graph, and so the program, unchanged. None of the other 31 happens to compute the same function on the test points.
+**Example (mutants that cannot change the program).** Every mutant that alters a gene of an inactive node, 3, 5 or 7, is certain to compute the quadratic still, without running any of them. Decoding never reads those genes, since it follows connections only from the output gene and from active nodes. There are $6 + 10 + 14 = 30$ such mutants. The script finds that exactly these 30 leave the active graph, and so the program, unchanged. None of the other 31 happens to compute the same function on the test points.
 
 In the other direction, changing the output gene from 6 to 7 activates every node at once, and the program becomes $(x^2 - 1)\,((x + 1)\,x + 1)$. One point mutation can make a large change. Inactive genes that drifted while unexpressed can suddenly matter.
 
@@ -162,11 +158,9 @@ The codon numbers in the figure follow a depth-first, left-to-right walk of the 
 
 The modulo rule is many-to-one: with two productions, every even codon means the same thing. Changing codon 1 from 42 to 44 leaves the phenotype unchanged. O'Neill and Ryan (2001) describe this as a **degenerate genetic code**, after the biological term, and it is a source of neutral mutations.
 
-Wrapping lets a short genome encode a longer derivation. Truncated to its first 10 codons, the genome above is incomplete without wrapping. With one wrap, the mapping reads 18 codons, eight of them a second time, and produces `(((x+1)*x)-(x+1))`. The first eleven derivation steps are the same. Then the productions differ, because each reused codon is read against whatever nonterminal comes next, not the one it met the first time. Wrapping does not always succeed. The two-codon genome `0 1` never completes within ten wraps and is invalid.
+Wrapping lets a short genome encode a longer derivation. Truncated to its first 10 codons, the genome above is incomplete without wrapping. With one wrap, the mapping reads 18 codons, eight of them a second time, and produces `(((x+1)*x)-(x+1))`. The first eleven derivation steps are the same. Then the productions differ, because each reused codon is read against whatever nonterminal comes next, not the one it met the first time. Wrapping does not always succeed. The two-codon genome `0 1` never completes within ten wraps and is invalid. In fact no number of wraps completes it. Its first two codons give `(<e><o><e>)` and then `(<v><o><e>)`. The next four codons, 0, 1, 0, 1, are read against `<v>`, `<o>`, `<e>` and `<e>`: they choose `x`, then `-`, then `(<e><o><e>)`, then `<v>`. The sentence is now `(x-(<v><o><e>))`, which ends in the same three nonterminals one bracket deeper, with the genome at the same position. Every further four codons repeat the step, so a nonterminal always remains.
 
-**Check your understanding.** Change codon 2 from 118 to 119. Only one choice changes directly. How much of the program changes?
-
-Almost all of it. The second `<e>` becomes `<v>`, every later codon is read against a different nonterminal, and the phenotype becomes `(x-(1-(x+1)))`, which simplifies to $2x$. Because every codon's meaning depends on all the choices before it, a change early in the genome propagates. This propagation is often called a **ripple effect**. A change near the end can ripple as well. Changing codon 13 from 75 to 76 produces `(((x+1)*x)+(x-(x+1)))`, and the derivation now reads 22 codons, so it wraps.
+**Example (one codon, a different program).** Change codon 2 from 118 to 119. Only one choice changes directly, yet almost all of the program changes. The second `<e>` becomes `<v>`, every later codon is read against a different nonterminal, and the phenotype becomes `(x-(1-(x+1)))`, which simplifies to $2x$. Because every codon's meaning depends on all the choices before it, a change early in the genome propagates. This propagation is often called a **ripple effect**. A change near the end can ripple as well. Changing codon 13 from 75 to 76 produces `(((x+1)*x)+(x-(x+1)))`, and the derivation now reads 22 codons, so it wraps.
 
 ### The locality criticism
 
@@ -180,7 +174,7 @@ The authors note that low locality also made it easier to escape local optima. (
 
 The script runs a smaller version on the grammar above. It takes 30 random 20-codon genotypes whose phenotype contains at least one operator, with up to ten wraps. The median proportion of bit flips that leave the phenotype unchanged is 0.85 (interquartile range 0.80 to 0.92). Part of the reason is that the median genotype reads only 10 of its 20 codons, and flips in the rest are neutral by construction. Counting only flips in codons that are read, the median is 0.70 (0.69 to 0.73).
 
-The modulo rule explains that figure. For a rule with two productions, only the lowest bit of the codon matters, so seven of its eight bit flips are neutral. For a rule with three productions, every flip changes the choice, because no power of two is divisible by 3. Structured grammatical evolution ties each gene to one nonterminal. It was designed to raise locality and reduce redundancy, and its authors report better performance than standard GE on several benchmark problems (Lourenço, Pereira, and Costa, 2016).
+The modulo rule explains that figure. For a rule with two productions, only the lowest bit of the codon matters, so seven of its eight bit flips are neutral. For a rule with three productions, every flip changes the choice: flipping bit $j$ adds or subtracts $2^j$, and no power of two is divisible by 3, so the remainder modulo 3 changes. Structured grammatical evolution ties each gene to one nonterminal. It was designed to raise locality and reduce redundancy, and its authors report better performance than standard GE on several benchmark problems (Lourenço, Pereira, and Costa, 2016).
 
 ## Stack-based GP and Push
 
@@ -204,9 +198,7 @@ The result is the top of the float stack, 7. Now insert noise:
 
 `FLOAT.* x 1.0 FLOAT.+ TRUE x BOOLEAN.NOT FLOAT.* 1.0 FLOAT.+ FLOAT.-`
 
-**Check your understanding.** Four items were inserted: a leading `FLOAT.*`, `TRUE`, `BOOLEAN.NOT` and a trailing `FLOAT.-`. What does the noisy program return at $x = 2$?
-
-Still 7. The first `FLOAT.*` meets an empty float stack and does nothing. `TRUE` and `BOOLEAN.NOT` work on the boolean stack and do not disturb the floats. The final `FLOAT.-` finds a single float and does nothing. The program still computes $x^2 + x + 1$ at every test point. The no-op rule and the typed stacks give Push its own neutrality: code that is executed but has no effect.
+**Example (four inserted items, the same result).** Four items were inserted: a leading `FLOAT.*`, `TRUE`, `BOOLEAN.NOT` and a trailing `FLOAT.-`. The noisy program still returns 7 at $x = 2$. The first `FLOAT.*` meets an empty float stack and does nothing. `TRUE` and `BOOLEAN.NOT` work on the boolean stack and do not disturb the floats. The final `FLOAT.-` finds a single float and does nothing. The program still computes $x^2 + x + 1$ at every test point. The no-op rule and the typed stacks give Push its own neutrality: code that is executed but has no effect.
 
 Push also treats code as data. Programs can manipulate pieces of code on a code stack and then execute them, so loops and recursion can evolve without being built into the representation. Spector and Robinson (2002) used this for **autoconstructive evolution**, in which programs construct their own offspring. Push3 made execution itself a stack, the exec stack, which evolved programs can manipulate (Spector, Klein, and Keijzer, 2005). PushGP, the GP system built on Push, became a common platform for general program synthesis. Helmuth and Spector (2015) assembled a suite of 29 benchmark problems, taken from introductory programming exercises, to test such systems.
 
@@ -223,7 +215,7 @@ All four have now computed the same quadratic. Side by side:
 
 All four have a large supply of neutral mutations, and all four allow some single mutations to make large changes. CGP's inactive nodes and LGP's structural introns can be identified from the genotype without running the program. Whether a Push instruction is a no-op depends on the stack contents when it runs.
 
-With any of these representations, GP can evolve working programs. How good are the programs GP has produced in practice?
+With any of these representations, GP can evolve working programs. The next section turns to the evidence on how good the programs GP has produced in practice are.
 
 ## Human-competitive results
 
@@ -235,9 +227,7 @@ GP's most cited claim to practical success is Koza's (2010) survey of **human-co
 
 He lists 76 instances that he was aware of, in fields from analog circuits and antennas to quantum computing, sorting networks and software repair. He observes that many used a developmental process and a representation native to the engineering field concerned. He also observes that the production of such results has broadly tracked the growth of computing power.
 
-**Check your understanding.** Seventy-six successes across many fields is an impressive list. Does it tell us how often GP succeeds when applied to a problem of one of those kinds?
-
-It does not. The list records successes, not attempts, so it cannot give a success rate. It should be read for what it is in other ways too. It is one author's compilation, and the classification of each result rests on Koza's or the original authors' judgment; only those that later won awards were judged by a panel. Several of the results duplicate the function of previously patented inventions. Koza notes that most of these were new designs rather than copies of the patented ones. But a problem that humans had already solved and specified is a different test from an open one.
+**Example (a list of successes is not a success rate).** Seventy-six successes across many fields is an impressive list. It does not tell us how often GP succeeds when applied to a problem of one of those kinds. The list records successes, not attempts, so it cannot give a success rate. It should be read for what it is in other ways too. It is one author's compilation, and the classification of each result rests on Koza's or the original authors' judgment; only those that later won awards were judged by a panel. Several of the results duplicate the function of previously patented inventions. Koza notes that most of these were new designs rather than copies of the patented ones. But a problem that humans had already solved and specified is a different test from an open one.
 
 Since 2004, the Human-Competitive Awards, or **Humies**, held at the annual Genetic and Evolutionary Computation Conference (GECCO), have offered cash prizes for such results (Koza, 2010; Human-Competitive Awards, 2026). Entries are judged by a panel. They are open to any form of genetic and evolutionary computation, not only GP. Of the 76 results in Koza's table, 31 had received a Humies award. The criteria have since been condensed. The call for the 2027 awards lists four, and adds that the result must be described in enough detail to be independently reproduced (Human-Competitive Awards, 2026).
 
@@ -257,7 +247,7 @@ In the terms of this article, the language model is a variation operator. Source
 
 A program need not be its own genome. Linear GP, Cartesian GP, grammatical evolution and Push each decoded a different genotype into the same quadratic. Each mapping brought its own inactive material: structural introns, unexpressed nodes, unread or redundant codons, no-op instructions. That material makes many mutations neutral. In the worked CGP genotype, 30 of 61 single-gene mutants left the program unchanged. Yet one gene can also rewire a whole program, as the CGP output gene and the GE ripple showed. Choosing a representation is choosing what a small change means.
 
-The programs in this topic compute with arithmetic and logic. What if the evolved structure is a neural network, whose weights and, in time, its topology both change? The next topic, [[neuroevolution|neuroevolution]], begins with [[fixed-topology-neuroevolution|fixed-topology neuroevolution]], in which the network's structure is fixed and evolution searches only its weights.
+The programs in this topic compute with arithmetic and logic. The next topic, [[neuroevolution|neuroevolution]], evolves neural networks instead: first their weights and, in time, their topology as well. It begins with [[fixed-topology-neuroevolution|fixed-topology neuroevolution]], in which the network's structure is fixed and evolution searches only its weights.
 
 ## References
 

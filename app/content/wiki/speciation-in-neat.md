@@ -5,7 +5,7 @@ tags: evolutionary computation, neuroevolution, NEAT, speciation, fitness sharin
 topic: neuroevolution
 ---
 
-In the [[neat-augmenting-topologies|NEAT article]], splitting one connection of a minimal OR network gave it a hidden neuron, the structure XOR needs. It also dropped the network's fitness from 8.87 to 6.21. The rest of the population, smaller networks whose weights have had many generations to settle, keeps its fitness. Under ordinary selection the new structure is compared directly with them and removed. How can a network carrying the structure the task eventually needs survive long enough for its weights to be tuned?
+In the [[neat-augmenting-topologies|NEAT article]], splitting one connection of a minimal OR network gave it a hidden neuron, the structure XOR needs. It also dropped the network's fitness from 8.87 to 6.21. The rest of the population, smaller networks whose weights have had many generations to settle, keeps its fitness. Under ordinary selection the new structure is compared directly with them and removed. This article describes how NEAT lets a network carrying the structure the task eventually needs survive long enough for its weights to be tuned.
 
 NEAT grows neural networks by mutation, and both of its structural mutations usually make a network worse before they make it better. The add-node mutation splits an existing connection in two and puts a new hidden neuron in the middle. The add-connection mutation links two neurons that were not linked, with a random weight. A new hidden neuron changes the function the network computes, adds weights that have not been tuned, and adds dimensions to the space that mutation must search. Stanley and Miikkulainen (2002, §3.2) put it plainly. Smaller structures optimize faster, and adding structure usually lowers fitness at first. So recently augmented networks "have little hope of surviving more than one generation", even when the structure they carry is what the task eventually needs.
 
@@ -57,13 +57,11 @@ $$\delta = 3 + 2 + 0.4 \times 0.333 = 5.133.$$
 
 That is above a threshold of 3.0, so A and B belong to different species.
 
-**Check your understanding.** Suppose $N$ were the size of the larger genome, 6, instead of 1. Would A and B still be in different species at threshold 3.0?
-
-No. The structural terms would shrink to $5/6$, and $\delta$ to 0.967, well inside the threshold. The small-genome rule keeps every structural difference significant while networks are small.
+**Example (dividing by the genome size).** If $N$ were the size of the larger genome, 6, instead of 1, A and B would share a species at threshold 3.0. The structural terms would shrink to $5/6 = 0.833$, and $\delta$ to $0.833 + 0.4 \times 0.333 = 0.967$, well inside the threshold. The small-genome rule keeps every structural difference significant while networks are small.
 
 Now take genome C, a copy of A with every weight raised by 1.0 and one new connection gene, innovation 5. Then $E = 1$, $D = 0$ and $\overline{W} = 1.0$. With $c_3 = 0.4$, $\delta = 1 + 0.4 = 1.4$, and C shares A's species at threshold 3.0.
 
-The paper's hardest task used different settings, described next: $c_3 = 3.0$ and threshold 4.0. With them, $\delta = 1 + 3.0 = 4.0$. That is not below 4.0, so C would found a new species. The weight coefficient decides whether networks of the same shape but different weights count as different species.
+The paper's hardest task used different settings, described next: $c_3 = 3.0$ and threshold 4.0. With them, $\delta = 1 + 3.0 = 4.0$. That is not below 4.0, so C would found a new species. (This uses the strict comparison of `neat.py`, explained under "Assigning genomes to species". If a distance equal to the threshold counts as compatible, as it does in the paper's sharing function, C stays with A.) The weight coefficient decides whether networks of the same shape but different weights count as different species.
 
 The script `tools/experiments/evolution/speciation.py` computes both examples with the distance function of the NEAT implementation in `tools/experiments/evolution/neat.py`.
 
@@ -82,11 +80,13 @@ In the 2002 paper, the hardest task, with the population of 1,000, raised $c_3$ 
 
 Later work changed the formula too. The 2004 experiments fixed $N$ at 1 throughout. Extensions add terms: CPPN-NEAT, which evolves networks with mixed activation functions, adds a count of activation functions that differ between two genomes (Stanley, 2007; see [[cppns-and-hyperneat|CPPNs and HyperNEAT]]).
 
-A distance alone does not make species. Which genomes is each new genome compared with?
+A distance alone does not make species. The next step fixes which genomes each new genome is compared with.
 
 ## Assigning genomes to species
 
 NEAT keeps an ordered list of species. Each species is represented by a random member from the previous generation. Every genome of the new generation is compared with the representatives in order, and placed in the first species whose representative is within $\delta_t$ of it. So no genome belongs to two species. A genome compatible with no representative founds a new species and becomes its representative (Stanley and Miikkulainen, 2002, §3.3). Species left without members disappear.
+
+The paper does not say on which side a distance exactly equal to $\delta_t$ falls when genomes are placed. Its sharing function, given below, counts $\delta = \delta_t$ as within the species. The implementation `neat.py`, which runs every experiment on this page, places a genome in a species only when $\delta$ is strictly below $\delta_t$, and the worked examples here follow that rule.
 
 Comparing with one representative, rather than with every member, makes assignment cheap: at most one distance per existing species for each genome. The paper notes that the average distance to all members of a species could be used instead. But comparing with a single genome is sufficient in practice and takes constant time.
 
@@ -114,11 +114,9 @@ Five genomes of the new generation arrive in order. Each row gives the distance 
 
 G3 has three genes beyond R1's largest innovation number, 2. So it is too far from R1 and goes on to R2, where it fits. G5 shares only genes 0 and 1 with either representative. It founds a third species and becomes its representative for the rest of the generation.
 
-**Check your understanding.** G4 is closer to R2 (1.060) than to R1 (1.333). Which species does it join?
+**Example (the order effect).** G4 joins S1, although it is closer to R2 (1.060) than to R1 (1.333). R1 is tried first and is within the threshold, so R2 is never consulted. That is the order effect.
 
-S1. R1 is tried first and is within the threshold, so R2 is never consulted. That is the order effect.
-
-S1 also ends with members that are not compatible with each other. G1 and G2 differ by one disjoint gene (3) and two excess genes (5 and 6), so $\delta(\text{G1}, \text{G2}) = 3.107$. Likewise $\delta(\text{G2}, \text{G4}) = 3.280$. Both pairs are farther apart than $\delta_t$, yet all three share a species, because each is close to R1. A species is a set of genomes near one reference point, not a cluster in which every pair is similar.
+S1 also ends with members that are not compatible with each other. G1 and G2 differ by one disjoint gene (3) and two excess genes (5 and 6), so $\delta(\text{G1}, \text{G2}) = 3.107$. G4 has the same innovation numbers as G1, so G2 and G4 differ by the same three genes, and with their own weights $\delta(\text{G2}, \text{G4}) = 3.280$. Both pairs are farther apart than $\delta_t$, yet all three share a species, because each is close to R1. A species is a set of genomes near one reference point, not a cluster in which every pair is similar.
 
 ## Explicit fitness sharing and offspring allocation
 
@@ -128,9 +126,9 @@ Here is the idea in plain words: each genome's fitness is divided by the number 
 
 $$f'_i = \frac{f_i}{\sum_{j=1}^{n} \mathrm{sh}\big(\delta(i, j)\big)},$$
 
-where $f_i$ is genome $i$'s fitness, $f'_i$ its adjusted fitness, and $n$ the population size. The sharing function $\mathrm{sh}$ is 1 if $\delta(i, j)$ is below the threshold $\delta_t$ and 0 otherwise. The paper takes the denominator to be the size of $i$'s species, since species are already formed with the same threshold (Stanley and Miikkulainen, 2002, §3.3).
+where $f_i$ is genome $i$'s fitness, $f'_i$ its adjusted fitness, and $n$ the population size. The sharing function $\mathrm{sh}$ is 0 if $\delta(i, j)$ is above the threshold $\delta_t$ and 1 otherwise. The paper takes the denominator to be the size of $i$'s species, since species are already formed with the same threshold (Stanley and Miikkulainen, 2002, §3.3).
 
-Each species then receives a number of offspring proportional to the sum of its members' adjusted fitnesses. With every member's fitness divided by the species size, that sum is simply the species' **mean** fitness.
+Each species then receives a number of offspring proportional to the sum of its members' adjusted fitnesses. With every member's fitness divided by the species size, that sum is simply the species' **mean** fitness: for a species $s$ with $n_s$ members, $\sum_{i \in s} f_i / n_s$.
 
 ### Three species, worked through
 
@@ -144,9 +142,7 @@ The effect is easiest to see with numbers, from Part 1b of `speciation.py`. Supp
 
 Allocated by raw fitness, the large species S1 would take nearly 6 of the 10 places, and the single network in S3 less than one. Allocated by adjusted fitness, the species with the best average, S2, takes the most. S3, a lone network that might carry a new topology, gets more than two offspring, even though its fitness is the lowest in the population.
 
-**Check your understanding.** Suppose S1 doubled to 12 members, each fitness value appearing twice. Would its share of the adjusted total grow?
-
-No. Its adjusted total is its mean fitness, and the mean is still 8.5, so its share stays 0.347. A species cannot grow merely by being large: as it grows, each member's share shrinks.
+**Example (a species that doubles).** If S1 doubled to 12 members, each fitness value appearing twice, its share of the adjusted total would not grow. Its adjusted total is its mean fitness, and the mean is still 8.5, so its share stays 0.347. A species cannot grow merely by being large: as it grows, each member's share shrinks.
 
 Fractional allocations must be rounded to whole offspring. The paper does not say how, and `neat.py` uses the largest-remainder method.
 
@@ -180,7 +176,7 @@ Its other defaults show the same rules as the paper under different names:
 
 A dynamic threshold does not guarantee a stable count. The course's [[coevolving-soft-robots-with-neat|soft-robot project]] steered its threshold toward a target of six species. The count still swung between 1 and 29 over its final run. The project's report reads this as a control problem, with an adjustment too gentle to stop fragmentation and an emergency reduction that overshot.
 
-All of this is mechanism. How much does it matter on a real run?
+All of this is mechanism. The experiment below measures how much it matters on XOR.
 
 ## Experiment: speciation on and off, and the threshold, on XOR
 
@@ -192,9 +188,7 @@ The script `tools/experiments/evolution/speciation.py` runs the NEAT implementat
 - "Random start" begins each genome with 1 to 10 hidden neurons and random links, as in the paper's nonspeciated ablation.
 - The dynamic condition starts at $\delta_t = 3.0$ and moves it by 0.3 toward 10 species after each generation, the 2004 scheme.
 
-**Check your understanding.** Add-node mutations happen to 3% of offspring in every condition. Without speciation, starting from minimal networks, what share of the population should we expect to carry a hidden neuron after 20 generations?
-
-Not much more than 3%. The measured median was 0.04, against 0.93 with speciation at the paper's threshold; the section after the table explains why.
+**Example (hidden neurons without speciation).** Without speciation, starting from minimal networks, the share of the population carrying a hidden neuron after 20 generations is not much more than 3%, the rate at which add-node mutations happen to offspring in every condition. The measured median was 0.04, against 0.93 with speciation at the paper's threshold. The section after the table gives the reason.
 
 Evaluations, generations and the winner's hidden neurons are medians over the solved runs, with the interquartile range in brackets, rounded:
 
@@ -245,7 +239,7 @@ Medians hide how species come and go. The first run of the paper's setting (seed
 
 {{figure: species-stacked.svg | Above, the size of every species in one XOR run (seed 0, threshold 3.0), stacked so that the total is always the population of 150; the six longest-lived species are colored and the rest are gray. Below, the number of species. The founding species (blue) holds the whole population for the first few generations and shrinks as new topologies split off. Notice the three collapses: at (a) and (b) the count drops to 1 and 3 species, and at (c) to 2; the article explains each.}}
 
-The founding species holds the whole population at first, because every genome starts with the same three genes. New species form once mutations accumulate enough structural differences, a sum of excess and disjoint genes of at least 3.
+The founding species holds the whole population at first, because every genome starts with the same three genes. New species form once mutations accumulate enough differences. With $N = 1$ and the strict comparison of `neat.py`, a genome with $u$ unshared (excess or disjoint) genes is outside a representative's species exactly when $u + 0.4\,\overline{W} \ge 3.0$. Three unshared genes are enough on their own. Fewer need drifted weights as well, which is possible because `neat.py` does not clamp weights by default: two need the matching weights to differ by at least 2.5 on average ($2 + 0.4 \times 2.5 = 3.0$), one needs 5, and none needs 7.5. If $\delta = \delta_t$ counts as compatible, each of these bounds must be exceeded rather than met.
 
 From generation 18 to 45 the count stays between 16 and 22 species of a handful of members each. That is what explicit fitness sharing produces when the species' mean fitnesses are similar. They were similar because the best network in every one of generations 10 to 45 scored within 0.01 of 9, the plateau described in [[neat-augmenting-topologies|the NEAT article]]. At generation 45, 18 of the 21 species allowed to reproduce had a mean fitness between 7 and 9.
 
@@ -274,7 +268,7 @@ The threshold, coefficients and stagnation limits interact with the population s
 
 Speciation protects new structure by changing what it competes against. The compatibility distance counts unshared history and weight drift, so genomes A and B, with five unshared genes, sit 5.133 apart. Each new genome joins the first species whose representative is within $\delta_t$. Explicit fitness sharing then gives each species offspring in proportion to its mean fitness, which is how a lone network in the population of 10 earned more than two offspring. On XOR, switching speciation off left the share of networks with a hidden neuron near the 3% mutation rate, and only 12 of 30 runs solved the task. The threshold matters too: too high, and protection arrives late. A dynamic threshold trades that choice for a target count.
 
-Throughout this unit, NEAT's genome has listed every connection of the network explicitly, one gene per connection. That works for networks of a few dozen connections. Could a small evolved network instead describe the pattern of connections of a much larger one, with regularities such as symmetry and repetition built in? [[cppns-and-hyperneat|CPPNs and HyperNEAT]] take up that question.
+Throughout this unit, NEAT's genome has listed every connection of the network explicitly, one gene per connection. That works for networks of a few dozen connections. [[cppns-and-hyperneat|CPPNs and HyperNEAT]] show how a small evolved network can instead describe the pattern of connections of a much larger one, with regularities such as symmetry and repetition built in.
 
 ## References
 

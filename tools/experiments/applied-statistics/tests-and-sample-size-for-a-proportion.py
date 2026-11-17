@@ -192,3 +192,96 @@ for E, pp in ((0.05, P1), (0.05, 0.5)):
           f'= {pmf[hw <= E].sum():.4f}; expected half-width {np.sum(pmf * hw):.4f}')
 
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+z995 = sd.z(0.995)
+
+# the exact two-sided test never exceeds its level: the rejection set lies inside the set of
+# outcomes no more likely than its most likely member, whose total is that member's p-value
+worst_size = 0.0
+for n_ in list(range(1, 61)) + [100, 168]:
+    for p0_ in (0.02, 0.07, 0.224, 0.5, 0.8):
+        pm0 = pr.binom_pmf(n_, p0_)
+        pvals = np.array([pm0[pm0 <= pm0[v] * (1 + 1e-7)].sum() for v in range(n_ + 1)])
+        for alpha_ in (0.01, 0.05, 0.10):
+            R = pvals <= alpha_
+            if R.any():
+                top = int(np.argmax(np.where(R, pm0, -1.0)))
+                assert pm0[R].sum() <= pvals[top] + 1e-12 <= alpha_ + 1e-12
+            if alpha_ == 0.05:
+                worst_size = max(worst_size, float(pm0[R].sum()))
+print(f'exact test: size <= alpha for n = 1..60, 100, 168 and five null values; largest size at 0.05: {worst_size:.4f}')
+assert worst_size <= 0.05
+
+# the power formula for p1 below p0: by the mirror-image argument it is the same expression with |p1 - p0|
+for n_, p0_, p1_ in ((60, 0.224, 0.1465), (200, 0.5, 0.4), (150, 0.3, 0.2)):
+    lower = Phi(((p0_ - p1_) * math.sqrt(n_) - z975 * math.sqrt(p0_ * (1 - p0_))) / math.sqrt(p1_ * (1 - p1_)))
+    assert abs(lower - normal_power(n_, p0_, p1_, z975)) < 1e-12
+    crit = p0_ - z975 * math.sqrt(p0_ * (1 - p0_) / n_)
+    assert abs(lower - Phi((crit - p1_) / math.sqrt(p1_ * (1 - p1_) / n_))) < 1e-12
+
+print('\n-- Worked problems')
+# Problem 1: 86 of 746 with PTSD against p0 = 0.07, at the 0.01 level
+xq, nq, pq0 = 86, 746, 0.07
+phq = xq / nq
+seq0 = math.sqrt(pq0 * (1 - pq0) / nq)
+zq = (phq - pq0) / seq0
+pq = pr.p_two_sided_z(zq)
+pq_exact = pr.binom_test_two_sided(xq, nq, pq0)
+pq_upper = pr.binom_sf(xq, nq, pq0)
+w99 = [float(v) for v in pr.wilson(xq, nq, 0.99)]
+rej_q = [v for v in range(nq + 1) if abs(pr.z_one_sample(v, nq, pq0)) >= z995]
+lo_q, hi_q = max(v for v in rej_q if v < nq * pq0), min(v for v in rej_q if v > nq * pq0)
+print(f'P1 p-hat = {phq:.5f}; np0 = {nq * pq0:.2f}, n(1-p0) = {nq * (1 - pq0):.2f}; SE0 = {seq0:.6f}; z = {zq:.4f}; '
+      f'two-sided p = {pq:.3g}; z_0.995 = {z995:.4f}; rejection region x <= {lo_q} or x >= {hi_q}')
+print(f'   exact binomial: two-sided p = {pq_exact:.3g}, P(X >= 86) = {pq_upper:.3g}; 99% Wilson ({w99[0]:.4f}, {w99[1]:.4f})')
+assert round(phq, 4) == 0.1153 and round(nq * pq0, 2) == 52.22 and round(nq * (1 - pq0), 2) == 693.78
+assert round(seq0, 5) == 0.00934 and round(zq, 2) == 4.85 and pq < 2e-6 and pq_exact < 1e-4
+assert abs(zq) >= z995 and not (w99[0] <= pq0 <= w99[1]) and pq_exact <= 0.01
+
+# Problem 2: young women (true proportion 128/874) against p0 = 0.224
+women = Y[Y.sex == 2].htn.to_numpy()
+P2w = women.mean()
+assert (len(women), int(women.sum())) == (874, 128) and round(P2w, 4) == 0.1465
+pw_norm = normal_power(60, p0, P2w, z975)
+pmw = pr.binom_pmf(60, P2w)
+pw_low, pw_high = float(pmw[:8].sum()), float(pmw[20:].sum())
+assert abs(pw_low + pw_high - size_power(60, p0, P2w, 'z')) < 1e-12
+print(f'P2 women: p1 = {P2w:.4f}, difference {p0 - P2w:.4f}; normal power at n = 60: {pw_norm:.4f} '
+      f'(argument {((p0 - P2w) * math.sqrt(60) - z975 * math.sqrt(p0 * (1 - p0))) / math.sqrt(P2w * (1 - P2w)):.4f}); '
+      f'exact power {pw_low + pw_high:.4f} = P(X <= 7) {pw_low:.4f} + P(X >= 20) {pw_high:.6f}; exact test {size_power(60, p0, P2w, "exact"):.4f}')
+resw = {}
+for pwr, zb in ((0.80, z80), (0.90, z90)):
+    raw = n_formula(p0, P2w, z975, zb)
+    nn_ = math.ceil(raw)
+    resw[pwr] = (raw, nn_, size_power(nn_, p0, P2w, 'z'), size_power(nn_, p0, P2w, 'exact'))
+    print(f'   power {pwr}: n = {raw:.2f} -> {nn_}; exact power z test {resw[pwr][2]:.4f}, exact test {resw[pwr][3]:.4f}')
+print(f'   pieces: sqrt(p0 q0) = {math.sqrt(p0 * (1 - p0)):.4f}, sqrt(p1 q1) = {math.sqrt(P2w * (1 - P2w)):.4f}, '
+      f'z80 = {z80:.4f}, z90 = {z90:.4f}')
+
+# Problem 3: sample size for a margin of 0.04
+resm = {}
+for pp in (P1, 0.5):
+    raw = z975 ** 2 * pp * (1 - pp) / 0.04 ** 2
+    nn_ = math.ceil(raw)
+    xs_ = np.arange(nn_ + 1)
+    hw_ = z975 * np.sqrt(xs_ / nn_ * (1 - xs_ / nn_) / nn_)
+    pm_ = pr.binom_pmf(nn_, P1)
+    resm[pp] = (raw, nn_, float(pm_[hw_ <= 0.04].sum()), float(np.sum(pm_ * hw_)), float(hw_.max()))
+    print(f'P3 E = 0.04, planning p = {pp:.4f}: n = {raw:.2f} -> {nn_}; if true p = {P1:.4f}: P(half-width <= 0.04) = '
+          f'{resm[pp][2]:.4f}, expected half-width {resm[pp][3]:.4f}, largest possible {resm[pp][4]:.4f}')
+print(f'   z^2 = {z975 ** 2:.4f}, p(1-p) = {P1 * (1 - P1):.5f}; ratio of the two sample sizes {resm[0.5][0] / resm[P1][0]:.3f} = 0.25/p(1-p)')
+# the numbers quoted in the worked problems
+assert round(zq, 3) == 4.847 and round(seq0, 6) == 0.009342 and round(z995, 3) == 2.576 and (lo_q, hi_q) == (34, 71)
+assert f'{pq:.3g}' == '1.25e-06' and f'{pq_exact:.2g}' == '7.4e-06' and f'{pq_upper:.2g}' == '4.9e-06'
+assert [round(v, 4) for v in w99] == [0.0885, 0.1488]
+assert round(p0 - P2w, 4) == 0.0775 and round(pw_norm, 3) == 0.270 and round(pw_low + pw_high, 3) == 0.332
+assert round(pw_low, 4) == 0.3319 and pw_high < 0.0003 and round(size_power(60, p0, P2w, 'exact'), 3) == 0.332
+assert round(((p0 - P2w) * math.sqrt(60) - z975 * math.sqrt(p0 * (1 - p0))) / math.sqrt(P2w * (1 - P2w)), 3) == -0.612
+assert round(math.sqrt(p0 * (1 - p0)), 4) == 0.4169 and round(math.sqrt(P2w * (1 - P2w)), 4) == 0.3536
+assert (round(resw[0.80][0], 2), resw[0.80][1], round(resw[0.80][2], 3)) == (206.63, 207, 0.797)
+assert (round(resw[0.90][0], 2), resw[0.90][1], round(resw[0.90][2], 3)) == (268.32, 269, 0.888)
+assert (round(resm[P1][0], 2), resm[P1][1]) == (520.28, 521) and (round(resm[0.5][0], 2), resm[0.5][1]) == (600.23, 601)
+assert round(resm[P1][2], 3) == 0.505 and resm[0.5][2] > 1 - 1e-12 and round(resm[0.5][3], 4) == 0.0372
+assert round(resm[0.5][4], 4) == 0.0400 and resm[0.5][4] <= 0.04 and round(P1 * (1 - P1), 4) == 0.2167
+print('reference pass checks passed')

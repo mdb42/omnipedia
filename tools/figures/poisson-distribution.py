@@ -1,4 +1,4 @@
-"""Figures for /wiki/poisson-distribution.
+"""Figures for /wiki/poisson-distribution and /wiki/overdispersion-in-count-data.
 
 Reads tools/experiments/applied-statistics/data/poisson-distribution.json
 (run tools/experiments/applied-statistics/poisson-distribution.py first).
@@ -14,6 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikifig import plt, C, new, save  # noqa: E402
 
 SLUG = 'poisson-distribution'
+# Two of the figures belong to /wiki/overdispersion-in-count-data, which was split out of this
+# article; they are drawn from the same data file and saved under that article's folder.
+MOVED = {'iowa-weekly-deaths.svg': 'overdispersion-in-count-data',
+         'dispersion-by-state.svg': 'overdispersion-in-count-data'}
 PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-statistics' / 'data'
                 / f'{SLUG}.json').read_text())
@@ -22,7 +26,7 @@ D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-s
 def out(fig, name):
     if PNG:
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, MOVED.get(name, SLUG), name)
 
 
 def limit():

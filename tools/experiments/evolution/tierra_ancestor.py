@@ -203,3 +203,55 @@ def parasite_demo():
 
 if __name__ == "__main__":
     parasite_demo()
+
+
+def reference_pass():
+    """What the article says about the one-bit mutant, checked on the interpreter."""
+    print('\n== Reference pass (Nov 2026)')
+    empty = 5
+    mut = list(ANCESTOR)
+    mut[42] ^= 1
+    assert ANCESTOR[40:44] == [1, 1, 0, 0] and mut[40:44] == [1, 1, 1, 0] == mut[75:79]
+    assert sum(a != b for a, b in zip(ANCESTOR, mut)) == 1
+    # 1. The 80-instruction mutant alone: measures 45, and its CALL finds no 1 1 0 0 template
+    #    (its own is now 1 1 1 0), so nothing is copied into the block it allocated.
+    soup = mut + [empty] * 2000
+    tr = []
+    counts, _ = run(soup, CPU(0), free=80, max_divides=1, trace=tr)
+    adrf = [r for r in tr if r[2] == "adrf"][0]
+    size = [r for r in tr if r[2] == "sub_ab"][0][5]
+    assert adrf[3] == 44 and size == 45
+    assert not any(r[2] == "mov_iab" for r in tr) and soup[80:125] == [empty] * 45
+    print("mutant alone: adrf gives ax = 44, size 45; nothing copied; DIVIDE after", counts)
+    # 2. The same mutant right after an intact ancestor: its CALL finds the host's copy
+    #    procedure and it copies its own first 45 instructions.
+    soup = list(ANCESTOR) + mut + [empty] * 2000
+    tr = []
+    counts, _ = run(soup, CPU(80), free=200, max_divides=1, trace=tr)
+    host = sorted({r[1] for r in tr if r[1] < 80})
+    assert soup[200:245] == mut[:45] and soup[245] == empty
+    assert (host[0], host[-1]) == (44, 74) and soup[:80] == ANCESTOR
+    print("mutant after a host: copies its first 45 instructions with host addresses",
+          host[0], "to", host[-1], "; DIVIDE after", counts)
+    # 3. That 45-instruction copy: alone nothing is copied; after a host it copies itself.
+    para = mut[:45]
+    alone = para + [empty] * 2000
+    tr = []
+    run(alone, CPU(0), free=100, max_divides=1, trace=tr)
+    assert not any(r[2] == "mov_iab" for r in tr) and alone[100:145] == [empty] * 45
+    soup = list(ANCESTOR) + para + [empty] * 2000
+    counts, _ = run(soup, CPU(80), free=200, max_divides=1)
+    assert soup[200:245] == para and counts == [489]
+    print("45-instruction parasite: alone copies nothing; after a host an exact copy after", counts)
+    # 4. Building the number 4: zero, or1, shl, shl.
+    cx = 0
+    seq = []
+    for step in ("zero", "or1", "shl", "shl"):
+        cx = {"zero": 0, "or1": cx ^ 1, "shl": cx << 1}[step]
+        seq.append(cx)
+    assert seq == [0, 1, 2, 4] and [NAMES[x] for x in ANCESTOR[4:8]] == ["zero", "or1", "shl", "shl"]
+    print("zero, or1, shl, shl: cx =", seq)
+
+
+if __name__ == "__main__":
+    reference_pass()

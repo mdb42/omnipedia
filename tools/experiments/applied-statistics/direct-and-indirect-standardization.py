@@ -239,3 +239,129 @@ print(f'  P(D >= {O} | mu = {E}) = {p_up:.4f}; doubled {2 * p_up:.4f}')
 out['smr'] = smr
 
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+# Example (lower at every age, higher crude rate): two hypothetical populations, rates per 1,000.
+aA, rA = np.array([0.4, 0.6]), np.array([1.0, 10.0])
+aB, rB = np.array([0.9, 0.1]), np.array([2.0, 12.0])
+print(f'  two-group example: crude A {aA @ rA:.1f}, crude B {aB @ rB:.1f}; with equal weights: A '
+      f'{0.5 * rA.sum():.1f}, B {0.5 * rB.sum():.1f}')
+# (The two-group example is hand arithmetic on invented values; the print shows it.)
+# Agreement with the figures NCHS published, to the precision published (Murphy et al., 2024,
+# Tables 6 and 17). One exception, noted in the article: the 2019 adjusted rate computes to
+# 715.2517 and NCHS publishes 715.2.
+for y_ in (2007, 2010, 2013, 2019):
+    assert round(crude(y_), 1) == rd.NVSR_US[y_][0], y_
+for y_ in (2007, 2010, 2013):
+    assert round(adj(y_, W2000), 1) == rd.NVSR_US[y_][1], y_
+assert round(adj(2019, W2000), 4) == 715.2517 and abs(adj(2019, W2000) - rd.NVSR_US[2019][1]) < 0.06
+# Every one of the seven standards shows a fall from 2007 to 2013.
+for name_ in ['US 2000', 'US 1940', 'WHO World', 'Segi world', 'European',
+              'US population 2007', 'US population 2013']:
+    assert adj(2013, std[name_][0]) < adj(2007, std[name_][0]), name_
+assert bool(np.all(tab[2013] < tab[2007]))
+# The national intervals and their comparison.
+assert round(a7['se'] * 1e5, 3) == 0.500 and round(a13['se'] * 1e5, 3) == 0.460 and round(zst, 1) == 63.8
+assert round(a7['rate'] ** 2 / a7['var']) == 2405972
+assert all(abs(a7['gamma'][i_] - a7['normal'][i_]) * 1e5 < 0.005 for i_ in (0, 1))
+# Fay-Feuer reduces to the exact Poisson interval when the standard is the population itself.
+for dd in ([0, 1, 0, 2, 4], [3, 9, 12, 20, 31]):
+    dd = np.array(dd, float)
+    nn = np.array([900.0, 1500.0, 700.0, 400.0, 250.0])
+    res = rd.dsr(dd, nn, nn / nn.sum())
+    lo_p, hi_p = rd.poisson_ci(int(dd.sum()))
+    assert abs(res['rate'] - dd.sum() / nn.sum()) < 1e-15
+    assert abs(res['gamma'][0] - lo_p / nn.sum()) < 1e-9 and abs(res['gamma'][1] - hi_p / nn.sum()) < 1e-9
+# A ratio of two DSRs is a weighted average of the age-specific rate ratios (2013 over 2007).
+r07, r13 = tab[2007], tab[2013]
+wavg = np.sum(W2000 * r07 * (r13 / r07)) / np.sum(W2000 * r07)
+print(f'  DSR 2013 / DSR 2007 = {adj(2013, W2000) / adj(2007, W2000):.4f}; weighted average of the ratios {wavg:.4f}; '
+      f'ratios from {(r13 / r07).min():.3f} to {(r13 / r07).max():.3f}')
+assert abs(wavg - adj(2013, W2000) / adj(2007, W2000)) < 1e-12 and round(wavg, 3) == 0.944
+# Maine's expected deaths at 65 and over; Var(SMR) = O / E^2 = SMR^2 / O.
+nM = rd.group_ages(pops['Maine'])
+eM = nM * R
+print(f'  Maine: share of expected deaths at 65+ {eM[8:].sum() / eM.sum():.3f}')
+assert round(eM[8:].sum() / eM.sum(), 2) == 0.75
+O_, E_ = 6208, smr['Alaska']['E']
+for s_, want_ in (('Maine', (1.0004, 0.9855, 1.0154)), ('Alaska', (1.0604, 1.0342, 1.0871)),
+                  ('Florida', (0.9338, 0.9303, 0.9374)), ('Utah', (0.9037, 0.8920, 0.9156))):
+    assert (round(smr[s_]['smr'], 4), round(smr[s_]['lo'], 4), round(smr[s_]['hi'], 4)) == want_, s_
+print(f'  Alaska: SE(SMR) = sqrt(O)/E = {math.sqrt(O_) / E_:.4f}; SMR +- 1.96 SE = '
+      f'({O_ / E_ - Z * math.sqrt(O_) / E_:.4f}, {O_ / E_ + Z * math.sqrt(O_) / E_:.4f})')
+
+print('  Worked problems')
+# Problem 1: the replicate of 5,000 people, in full.
+N5 = 5_000
+n5 = ak / ak.sum() * N5
+D5 = np.random.default_rng(1000).poisson(n5 * true_r, size=(10_000, 11))[0].astype(float)
+assert D5.astype(int).tolist() == [0, 0, 0, 0, 1, 1, 3, 6, 6, 7, 4]
+r5 = D5 / n5 * 1e5
+print('  problem 1:   age       n_i  d_i   rate/100k   w_i      w_i r_i   (w_i/n_i)^2 d_i x 1e10')
+for a_, n_, d_, r_, w_ in zip(rd.AGES, n5, D5, r5, W2000):
+    print(f'    {a_:>6} {n_:9.1f} {d_:4.0f} {r_:11.1f} {w_:9.6f} {w_ * r_:9.2f} {(w_ / n_) ** 2 * d_ * 1e10:12.2f}')
+res5 = rd.dsr(D5, n5, W2000)
+x5, v5, k5 = res5['rate'], res5['var'], res5['k']
+print(f'    DSR {x5 * 1e5:.1f}; variance x 1e10 {v5 * 1e10:.1f}; SE {math.sqrt(v5) * 1e5:.1f}; crude {D5.sum() / N5 * 1e5:.1f}; '
+      f'x^2/v = {x5 ** 2 / v5:.1f}; scale v/x = {v5 / x5 * 1e5:.2f} per 100,000; G^-1(0.025) = {rd.gamma_ppf(0.025, x5 ** 2 / v5):.2f}')
+print(f'    k = {k5 * 1e5:.2f} per 100,000 (w/n in the 85+ group, n = {n5[-1]:.1f}); upper shape '
+      f'{(x5 + k5) ** 2 / (v5 + k5 ** 2):.1f}, scale {(v5 + k5 ** 2) / (x5 + k5) * 1e5:.2f}, G^-1(0.975) = '
+      f'{rd.gamma_ppf(0.975, (x5 + k5) ** 2 / (v5 + k5 ** 2)):.2f}; gamma interval ({res5["gamma"][0] * 1e5:.1f}, '
+      f'{res5["gamma"][1] * 1e5:.1f}); normal ({res5["normal"][0] * 1e5:.1f}, {res5["normal"][1] * 1e5:.1f})')
+assert round(x5 * 1e5, 1) == 607.1 and round(math.sqrt(v5) * 1e5, 1) == 120.9 and round(k5 * 1e5, 1) == 33.7
+assert int(np.argmax(W2000 / n5)) == 10
+# Problem 2: the same replicate by indirect standardization against the U.S. 2019 rates.
+E5 = float((n5 * true_r).sum())
+O5 = int(D5.sum())
+lo5, hi5 = rd.poisson_ci(O5)
+crude19 = (U[2019][0].sum() + U[2019][2]) / U[2019][1].sum() * 1e5
+print(f'  problem 2: O = {O5}, E = {E5:.2f}, SMR = {O5 / E5:.3f}, exact ({lo5 / E5:.3f}, {hi5 / E5:.3f}); counts '
+      f'({lo5:.3f}, {hi5:.3f}); log-scale ({O5 / E5 * math.exp(-Z / math.sqrt(O5)):.3f}, '
+      f'{O5 / E5 * math.exp(Z / math.sqrt(O5)):.3f}); ISR = SMR x {crude19:.1f} = {O5 / E5 * crude19:.1f}; '
+      f'CMF = {x5 * 1e5:.1f} / {truth * 1e5:.2f} = {x5 / truth:.3f}')
+assert O5 == 28 and round(E5, 1) == 32.3
+assert (round(lo5 / E5, 3), round(hi5 / E5, 3)) == (0.576, 1.253)
+assert (round(lo5, 3), round(hi5, 3)) == (18.606, 40.468)
+# Why the adjusted rate is above the crude rate: the standard's weight at the oldest ages.
+ak_share = ak / ak.sum()
+print(f'    weight at 75 and over: standard {W2000[-2:].sum():.4f}, Alaska {ak_share[-2:].sum():.4f}; at 65 and over: '
+      f'standard {W2000[-3:].sum():.4f}, Alaska {ak_share[-3:].sum():.4f}; at 65-74: standard {W2000[-3]:.4f}, '
+      f'Alaska {ak_share[-3]:.4f}')
+assert round(W2000[-2:].sum(), 3) == 0.060 and round(ak_share[-2:].sum(), 3) == 0.043
+assert round(W2000[-3:].sum(), 3) == 0.126 and round(ak_share[-3:].sum(), 3) == 0.133
+# The CMF's weights w_i R_i put more on ages 75 and over than the SMR's n_i R_i.
+cw, sw = W2000 * true_r, n5 * true_r
+print(f'    share of weight at 75 and over: CMF {cw[-2:].sum() / cw.sum():.3f}, SMR {sw[-2:].sum() / sw.sum():.3f}')
+assert round(cw[-2:].sum() / cw.sum(), 2) == 0.56 and round(sw[-2:].sum() / sw.sum(), 2) == 0.41
+assert round(W2000[-3], 3) == 0.066 and round(ak_share[-3], 3) == 0.091
+# Problem 3: decomposition of the change in the crude rate, 2007 to 2013 (deaths of known age).
+w07, w13 = U[2007][1] / U[2007][1].sum(), U[2013][1] / U[2013][1].sum()
+c07, c13 = adj(2007, w07), adj(2013, w13)
+mid_a, mid_b = adj(2013, w07), adj(2007, w13)
+print(f'  problem 3: crude (known age) 2007 {c07:.2f}, 2013 {c13:.2f}, change {c13 - c07:+.2f}; '
+      f'2013 rates on the 2007 population {mid_a:.2f}: rates {mid_a - c07:+.2f}, ages {c13 - mid_a:+.2f}; '
+      f'2007 rates on the 2013 population {mid_b:.2f}: ages {mid_b - c07:+.2f}, rates {c13 - mid_b:+.2f}')
+assert abs((mid_a - c07) + (c13 - mid_a) - (c13 - c07)) < 1e-9
+assert abs((mid_b - c07) + (c13 - mid_b) - (c13 - c07)) < 1e-9
+assert mid_a < c07 < c13 and c13 < mid_b
+assert (round(c07, 2), round(c13, 2), round(mid_a, 2), round(mid_b, 2)) == (804.54, 821.46, 761.13, 867.81)
+# Problem 4: three deaths where 1.2 are expected.
+O3, E3 = 3, 1.2
+p3 = 1 - sum(math.exp(-E3) * E3 ** j / math.factorial(j) for j in range(O3))
+lo3, hi3 = rd.poisson_ci(O3)
+print(f'  problem 4: SMR {O3 / E3:.2f}; P(0), P(1), P(2) = '
+      + ', '.join(f'{math.exp(-E3) * E3 ** j / math.factorial(j):.4f}' for j in range(3))
+      + f'; P(D >= 3) = {p3:.4f}; doubled {2 * p3:.4f}; exact counts ({lo3:.3f}, {hi3:.3f}); SMR interval '
+      f'({lo3 / E3:.2f}, {hi3 / E3:.2f}); log-scale ({O3 / E3 * math.exp(-Z / math.sqrt(O3)):.2f}, '
+      f'{O3 / E3 * math.exp(Z / math.sqrt(O3)):.2f})')
+assert lo3 / E3 < 1 < hi3 / E3 and p3 > 0.025
+# Derived figures quoted in the worked problems.
+vt = (W2000 / n5) ** 2 * D5 * 1e10
+assert round(vt[-2:].sum() / vt.sum(), 2) == 0.66 and D5[-2:].sum() == 11
+print(f'    x + k = {(x5 + k5) * 1e5:.2f}; k^2 = {(k5 * 1e5) ** 2:.2f}; v + k^2 = {(v5 + k5 ** 2) * 1e10:.2f}')
+assert round((x5 + k5) * 1e5, 1) == 640.9 and round((v5 + k5 ** 2) * 1e10, 1) == 15745.8
+assert round((k5 * 1e5) ** 2, 1) == 1137.5 and round((res5['gamma'][1] - res5['normal'][1]) * 1e5) == 65
+assert res5['normal'][0] < truth < res5['normal'][1] and res5['gamma'][0] < truth < res5['gamma'][1]
+assert round(O5 / E5, 3) == 0.867 and round(x5 / truth, 3) == 0.849 and round(O5 / E5 * crude19, 1) == 754.0
+assert round(100 * (mid_a / c07 - 1), 1) == -5.4 and round(100 * (c13 / mid_b - 1), 1) == -5.3
+assert round(p3, 4) == 0.1205 and round(O3 / E3 * math.exp(-Z / math.sqrt(O3)) / (lo3 / E3), 2) > 1.5

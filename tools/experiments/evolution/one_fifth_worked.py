@@ -154,8 +154,95 @@ def part_d():
               f"   sigma {e['sigma'][i]:.2e}, f {e['f'][i]:.3g}")
 
 
+def reference_pass():
+    """Numbers added to the article by the reference pass: the derivative of phi*, the step-size
+    arithmetic of the labelled examples, and the constants of the convergence section."""
+    print('\n== Reference pass (Nov 2026)')
+    # E[z 1(z > a)] = phi(a): numerical integral against the closed form
+    for a in (0.0, 0.612, 1.0, 2.0):
+        z = np.linspace(a, 12, 1_200_001)
+        y = z * norm.pdf(z)
+        integral = float(np.sum((y[1:] + y[:-1]) / 2) * (z[1] - z[0]))
+        assert abs(integral - norm.pdf(a)) < 1e-9, (a, integral)
+    # d phi*/d sigma* = phi(a) - 2 a (1 - Phi(a)), a = sigma*/2: against a central difference
+    def dphi(s):
+        return norm.pdf(s / 2) - s * (1 - norm.cdf(s / 2))
+    for s in (0.3, 1.0, 1.224, 2.0, 5.0):
+        h = 1e-5
+        assert abs((phi_star(s + h) - phi_star(s - h)) / (2 * h) - dphi(s)) < 1e-7, s
+    # the root, by bisection, and the number of sign changes on a grid
+    lo, hi = 0.5, 2.0
+    assert dphi(lo) > 0 > dphi(hi)
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if dphi(mid) > 0 else (lo, mid)
+    root = (lo + hi) / 2
+    grid = np.arange(1, 10_001) / 1000
+    d = norm.pdf(grid / 2) - grid * (1 - norm.cdf(grid / 2))
+    changes = np.nonzero(np.sign(d[1:]) != np.sign(d[:-1]))[0]
+    print(f"   d phi*/d sigma* = 0 at sigma* = {root:.4f} (a = {root / 2:.4f}); phi* there {phi_star(root):.4f}, "
+          f"P_s {1 - norm.cdf(root / 2):.4f}; sign changes on 0.001..10: {len(changes)}")
+    assert round(root, 3) == 1.224 and round(root / 2, 3) == 0.612
+    assert len(changes) == 1 and d[0] > 0 and d[-1] < 0
+    assert grid[changes[0]] <= root <= grid[changes[0] + 1]
+    assert round(phi_star(root), 3) == 0.202 and round(1 - norm.cdf(root / 2), 2) == 0.27
+    # uniqueness proof: M(a) = (1 - Phi(a)) / phi(a); the steps of the article's argument, numerically
+    def M(a):
+        return norm.sf(a) / norm.pdf(a)
+    def u(a):
+        return norm.sf(a) - a * norm.pdf(a) / (1 + a * a)
+    aa = np.arange(0, 20.0005, 0.001)
+    h = 1e-5
+    inner = aa[1:-1]
+    # M' = a M - 1 and (a M)' = (1 + a^2) M - a, against central differences (a up to 8, where M is well resolved)
+    sel = inner[inner <= 8]
+    assert np.max(np.abs((M(sel + h) - M(sel - h)) / (2 * h) - (sel * M(sel) - 1))) < 1e-6
+    assert np.max(np.abs(((sel + h) * M(sel + h) - (sel - h) * M(sel - h)) / (2 * h) - ((1 + sel ** 2) * M(sel) - sel))) < 1e-6
+    # u' = -2 phi / (1 + a^2)^2 against central differences; u > 0 and decreasing on the grid; u(20) is tiny
+    assert np.max(np.abs((u(sel + h) - u(sel - h)) / (2 * h) + 2 * norm.pdf(sel) / (1 + sel ** 2) ** 2)) < 1e-6
+    assert np.all(u(aa) > 0) and np.all(np.diff(u(aa)) < 0) and u(20.0) < 1e-80
+    # a M(a) increases strictly from 0, passes 1/2 once, and is 0.656 at a = 1
+    am = aa * M(aa)
+    cross = np.nonzero((am[:-1] < 0.5) & (am[1:] >= 0.5))[0]
+    print(f"   a M(a): 0 at a = 0, {1 * M(1.0):.3f} at a = 1, {am[-1]:.4f} at a = 20; strictly increasing: "
+          f"{bool(np.all(np.diff(am) > 0))}; passes 1/2 between a = {aa[cross[0]]:.3f} and {aa[cross[0] + 1]:.3f}")
+    assert am[0] == 0 and np.all(np.diff(am) > 0) and len(cross) == 1 and f"{M(1.0):.3f}" == "0.656"
+    assert aa[cross[0]] <= root / 2 <= aa[cross[0] + 1]
+    # the derivative of phi* equals phi(a) (1 - 2 a M(a))
+    for s in (0.3, 1.224, 2.0, 5.0):
+        assert abs(dphi(s) - norm.pdf(s / 2) * (1 - s * M(s / 2))) < 1e-12
+    # R shrinks by (1 - phi*/n)^n over n generations, close to exp(-phi*)
+    best = phi_star(root)
+    v30, v100, lim = (1 - best / 30) ** 30, (1 - best / 100) ** 100, math.exp(-best)
+    print(f"   (1 - phi*/n)^n: n = 30 {v30:.4f}, n = 100 {v100:.4f}; exp(-phi*) = {lim:.4f}")
+    assert f"{v30:.3f}" == "0.816" and f"{v100:.3f}" == "0.817" and f"{lim:.3f}" == "0.817"
+    # example: sigma = 0.01 at the start (R about 4) and at the stall (f = 10^-3.8), n = 10
+    R = math.sqrt(10 ** -3.8)
+    print(f"   sigma n / R: start {0.01 * 10 / 4:.3f}; at f = 10^-3.8, R = {R:.4f}, sigma n / R = {0.01 * 10 / R:.2f}")
+    assert round(R, 3) == 0.013 and round(0.01 * 10 / R) == 8
+    # example: 2 successes and 22 failures from sigma = 1.2, against the run's own trace
+    s24 = 1.2 * math.exp(2 / 3 - 22 / 12)
+    t = trace_sphere(10, 0, "per-step", 24)
+    assert sum(r[3] for r in t["rows"]) == 2 and abs(t["sigma"][-1] - s24) < 1e-12 and f"{s24:.4f}" == "0.3737"
+    # mean change of ln sigma per generation is alpha (p - p_target) / (1 - p_target): simulate the
+    # update on random success sequences (the rule of trace_sphere: e^(1/3) on success, e^(-1/12) on failure)
+    rng = np.random.default_rng(3)
+    up, down = math.exp(1 / 3), math.exp(-1 / 12)
+    for p in (0.1, 0.2, 0.27):
+        ok = rng.random(400_000) < p
+        mean = float(np.mean(np.log(np.where(ok, up, down))))
+        want = (1 / 3) * (p - 0.2) / (1 - 0.2)
+        print(f"   success rate {p}: mean change of ln sigma {mean:+.4f} (formula {want:+.4f})")
+        assert abs(mean - want) < 1e-3
+    # decimal places of f per 100 n evaluations at normalized rate c (printed for the article; plain arithmetic)
+    k = 200 / math.log(10)
+    print(f"   200 / ln 10 = {k:.2f}; with c = 0.161: {k * 0.161:.1f} decimal places per 100 n evaluations")
+    print("   all reference-pass checks passed")
+
+
 if __name__ == "__main__":
     part_a()
     part_b()
     part_c()
     part_d()
+    reference_pass()

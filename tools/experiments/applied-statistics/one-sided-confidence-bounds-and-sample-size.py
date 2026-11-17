@@ -171,3 +171,90 @@ sd.save(SLUG, {
     'post_offsets': offsets, 'post_miss': [post[o] for o in offsets],
     'curve': curve, 'sigma_sbp': float(sigma_sbp),
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Every number added to the article is recomputed and asserted here.
+# The level at which the sleep lower bound reaches zero: t = dbar/SE, level P(T_9 <= t).
+assert round(dbar / se, 3) == 4.062 and round(lev0, 5) == 0.99858
+# A bound chosen after looking, mu = mu0: the reported bound misses exactly when |T| > t_(n-1,0.95).
+# For mu > mu0: miss rate = 0.05 + P(T < -c and xbar < mu0). Checked on simulated normal samples.
+r = np.random.default_rng(4242)
+x = r.standard_normal((400_000, 10))
+xb = x.mean(axis=1)
+sem = x.std(axis=1, ddof=1) / math.sqrt(10)
+tt = xb / sem
+for off in (0.0, 1.0, 2.0):
+    mu0 = -off / math.sqrt(10)          # true mean 0
+    missed = np.where(xb > mu0, xb - t95 * sem > 0, xb + t95 * sem < 0)
+    by_formula = (tt > t95) | ((tt < -t95) & (xb < mu0))
+    assert np.array_equal(missed, by_formula)
+    print(f'side chosen after looking, mu - mu0 = {off} SE: miss rate {missed.mean():.4f} '
+          f'= P(T > c) {np.mean(tt > t95):.4f} + P(T < -c, xbar < mu0) {np.mean((tt < -t95) & (xb < mu0)):.4f}')
+assert abs(2 * (1 - sd.t_cdf(t95, 9)) - 0.10) < 1e-9
+# Review (Nov 2026): the formula evaluated exactly, 0.05 + E[Phi(min(-c sqrt(V/9), -delta))] with
+# V chi-squared on 9 degrees of freedom (midpoint rule), against the simulations.
+hh = 120 / 400_000
+vg = hh * (np.arange(400_000) + 0.5)
+f9 = vg ** 3.5 * np.exp(-vg / 2) / (2 ** 4.5 * math.gamma(4.5))
+Phi_v = np.vectorize(sd.N01.cdf)
+exact_row = {}
+for off in (0.0, 0.5, 1.0, 2.0, 3.0):
+    exact_row[off] = 0.05 + float(np.sum(Phi_v(np.minimum(-t95 * np.sqrt(vg / 9), -off)) * f9) * hh)
+    mu0 = -off / math.sqrt(10)
+    sim_big = np.mean((tt > t95) | ((tt < -t95) & (xb < mu0)))
+    print(f'exact miss rate, mu - mu0 = {off} SE: {exact_row[off]:.4f}; 400,000 samples {sim_big:.4f}; '
+          f'30-seed median {post[off]:.4f}')
+    assert abs(sim_big - exact_row[off]) < 0.0015 and abs(post[off] - exact_row[off]) < 0.0015
+assert [round(exact_row[o], 4) for o in (0.0, 0.5, 1.0, 2.0, 3.0)] == [0.1000, 0.1000, 0.0992, 0.0698, 0.0513]
+# P(S > sigma) for a normal sample of 26, and the variance of S^2 by kurtosis.
+p_above = 1 - sd.chi2_cdf(25, 25)
+print(f'P(S > sigma), n = 26, normal: {p_above:.3f}')
+assert round(p_above, 2) == 0.46
+kurt = ((pop - mu_sbp) ** 4).mean() / sigma_sbp ** 4
+ratio426 = ((426 - 1) * kurt - (426 - 3)) / (2 * 426)
+print(f'kurtosis {kurt:.2f}; Var(S^2) relative to the normal value at n = 426: {ratio426:.2f}')
+assert round(kurt, 2) == 4.68 and round(ratio426, 2) == 1.84
+# The formula with kurtosis 3 against simulated normal samples of 10 (variance of S^2 is 2/9 for sigma = 1).
+v_norm = x.var(axis=1, ddof=1).var()
+print(f'Var(S^2), n = 10, normal: simulated {v_norm:.4f}, formula {(3 - 7 / 9) / 10:.4f}')
+assert abs(v_norm / ((3 - 7 / 9) / 10) - 1) < 0.02
+# The formula against simulation: samples of 10 from the NHANES population (with replacement).
+s2 = r.choice(pop, (400_000, 10)).var(axis=1, ddof=1)
+v_formula = sigma_sbp ** 4 / 10 * (kurt - 7 / 9)
+print(f'Var(S^2), n = 10, NHANES: simulated {s2.var():.0f}, formula {v_formula:.0f}')
+assert abs(s2.var() / v_formula - 1) < 0.03
+
+# Problem 1: gestational ages (course text exercise), sigma = 3.6 known.
+ra, na = n_z(3.6, 1.5, 0.975)
+rb, nb = n_z(3.6, 1.0, 0.975)
+print(f'P1: (a) {sd.z(0.975) * 3.6 / 1.5:.3f}^2 = {ra:.2f} -> {na}; (b) {sd.z(0.975) * 3.6:.3f}^2 = {rb:.2f} -> {nb}; '
+      f'ratio {rb / ra:.2f}')
+assert (round(ra, 2), na) == (22.13, 23) and (round(rb, 2), nb) == (49.79, 50) and round(rb / ra, 2) == 2.25
+assert round(sd.z(0.975) * 3.6 / 1.5, 3) == 4.704 and round(sd.z(0.975) * 3.6, 3) == 7.056
+sa = n_t_iter(3.6, 1.5, 0.975, na)
+sb = n_t_iter(3.6, 1.0, 0.975, nb)
+print('P1 t iteration (a):', [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in sa])
+print('P1 t iteration (b):', [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in sb])
+assert [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in sa] == [(23, 2.0739, 24.77, 25), (25, 2.0639, 24.54, 25)]
+assert [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in sb] == [(50, 2.0096, 52.34, 53), (53, 2.0066, 52.19, 53)]
+c25 = 24 * 25 * 1.5 ** 2 / (sd.t(0.975, 24) ** 2 * 3.6 ** 2)
+print(f'P1: assurance at n = 25: P(chi2_24 <= {c25:.2f}) = {assurance_normal(25, 3.6, 1.5):.3f}')
+assert round(c25, 2) == 24.45 and round(assurance_normal(25, 3.6, 1.5), 3) == 0.564
+# Problem 2: one-sided bounds for the 14 infants.
+se14 = 3.6 / math.sqrt(14)
+t13 = sd.t(0.95, 13)
+print(f'P2: SE {se14:.4f}, t_(13,0.95) = {t13:.4f}, distance {t13 * se14:.3f}: upper {29.6 + t13 * se14:.2f}, '
+      f'lower {29.6 - t13 * se14:.2f}')
+assert round(se14, 4) == 0.9621 and round(t13, 4) == 1.7709 and round(t13 * se14, 3) == 1.704
+assert (round(29.6 - t13 * se14, 2), round(29.6 + t13 * se14, 2)) == (27.90, 31.30)
+t13b = sd.t(0.975, 13)
+assert round(t13b, 4) == 2.1604
+assert (round(29.6 - t13b * se14, 2), round(29.6 + t13b * se14, 2)) == (27.52, 31.68)
+# Problem 3: a one-sided sleep trial, E = 0.5, sigma = 1.23.
+r1, n1 = n_z(1.23, 0.5, 0.95)
+s1 = n_t_iter(1.23, 0.5, 0.95, n1)
+print(f'P3: z formula {r1:.2f} -> {n1}; t iteration', [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in s1])
+assert (round(r1, 2), n1) == (16.37, 17)
+assert [(a_, round(b_, 4), round(c_, 2), d_) for a_, b_, c_, d_ in s1] == [(17, 1.7459, 18.45, 19), (19, 1.7341, 18.20, 19)]
+assert out3['sleep']['nt'] == 26 and out3['sleep']['nt'] - s1[-1][3] == 7
+print('reference pass checks passed')

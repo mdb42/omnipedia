@@ -231,5 +231,66 @@ def main():
               f"runs ending in hole 1: {holes.count(1)}/{RUNS}; holes reached (hole: runs) {counts}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # A common scale for ranking the four functions: of the thirty 8-bit runs, how many end with
+    # a best individual at the best point the 8-bit grid can represent (for the noisy quartic,
+    # judged by the noise-free value of that individual).
+    reached = {}
+    for fid, (name, func, n, _) in FUNCS.items():
+        floor = grid_floor(fid, 8)
+        runs = [run(fid, 8, s) for s in range(RUNS)]
+        if fid == "f4":
+            vals = [quartic(r[1]) for r in runs]
+        elif fid == "f3":
+            vals = [r[0] for r in runs]
+        else:
+            vals = [func(r[1], None) for r in runs]
+        reached[fid] = sum(v <= floor + 1e-12 * max(1.0, abs(floor)) for v in vals)
+        print(f"  {fid} {name}: best value on the 8-bit grid {fmt(floor)}; runs that reached it "
+              f"{reached[fid]}/{RUNS}")
+    assert reached == {"f1": 7, "f2": 2, "f3": 14, "f4": 0}
+    assert fmt(grid_floor("f1", 8)) == "0.001209" and fmt(grid_floor("f2", 8)) == "0.001565"
+    assert grid_floor("f3", 8) == -24 and f"{grid_floor('f4', 8):.1e}" == "6.3e-09"
+    # Which pairs of counts thirty runs separate: Fisher's exact test, two-sided (the sum of the
+    # probabilities of all tables with the same margins that are no more likely than the observed).
+    def fisher(a, b, n=RUNS):
+        total = a + b
+        prob = lambda x: math.comb(n, x) * math.comb(n, total - x) / math.comb(2 * n, total)
+        return sum(prob(x) for x in range(max(0, total - n), min(n, total) + 1)
+                   if prob(x) <= prob(a) * (1 + 1e-9))
+    names = {"f3": "step", "f1": "sphere", "f2": "Rosenbrock", "f4": "quartic"}
+    pvals = {}
+    for x, y in (("f3", "f1"), ("f1", "f2"), ("f2", "f4"), ("f3", "f2"), ("f1", "f4"), ("f3", "f4")):
+        pvals[(x, y)] = fisher(reached[x], reached[y])
+        print(f"  {names[x]} ({reached[x]}) against {names[y]} ({reached[y]}): Fisher exact p = {pvals[(x, y)]:.4f}")
+    assert [round(pvals[k], 2) for k in (("f3", "f1"), ("f1", "f2"), ("f2", "f4"))] == [0.10, 0.15, 0.49]
+    assert round(pvals[("f3", "f2")], 3) == 0.001 and round(pvals[("f1", "f4")], 3) == 0.011
+    assert pvals[("f3", "f4")] < 0.0001
+    separated = sorted(k for k, p in pvals.items() if p < 0.05)
+    assert separated == [("f1", "f4"), ("f3", "f2"), ("f3", "f4")]      # no neighboring pair
+    # The size of each target: how many 8-bit strings decode to the best value on the grid.
+    step8 = lambda lo, hi: [lo + k * (hi - lo) / 255 for k in range(256)]
+    per_axis = {}
+    for fid, term in (("f1", lambda x: x * x), ("f3", math.floor), ("f4", lambda x: x ** 4)):
+        xs = step8(*FUNCS[fid][3])
+        best = min(term(x) for x in xs)
+        per_axis[fid] = sum(term(x) <= best + 1e-15 for x in xs)   # a sum of per-variable terms
+    xs = step8(*FUNCS["f2"][3])
+    all_f2 = [f2([a, b], None) for a in xs for b in xs]             # full search of the 65,536 points
+    assert abs(min(all_f2) - grid_floor("f2", 8)) < 1e-15
+    targets = {"f1": per_axis["f1"] ** 3, "f3": per_axis["f3"] ** 4, "f4": per_axis["f4"] ** 4,
+               "f2": sum(v <= min(all_f2) * (1 + 1e-9) for v in all_f2)}
+    assert per_axis == {"f1": 2, "f3": 3, "f4": 2}
+    assert targets == {"f1": 8, "f2": 1, "f3": 81, "f4": 16}
+    bits = {fid: 8 * FUNCS[fid][2] for fid in FUNCS}
+    assert bits == {"f1": 24, "f2": 16, "f3": 32, "f4": 32}
+    for fid in ("f3", "f1", "f2", "f4"):
+        print(f"  {names[fid]}: {targets[fid]} optimal strings of {bits[fid]} bits")
+    # F5 at the center of a hole is a little below the hole's index.
+    assert all(f5(HOLES[j - 1]) < j for j in range(1, 26)) and round(f5(HOLES[0]), 3) == 0.998
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

@@ -1,6 +1,6 @@
 ---
 title: One-Sided Confidence Bounds and Sample Size
-summary: Confidence bounds that limit a mean from one side only, derived from the same pivot as two-sided intervals and worked on Student's sleep data; their link to one-sided tests, why the side must be chosen before the data are seen (choosing afterwards doubles the miss rate), and how to choose a sample size for a target margin of error, with the t iteration and the chance that the finished interval is as narrow as planned.
+summary: Confidence bounds that limit a mean from one side only, derived from the same pivot as two-sided intervals and worked on Student's sleep data; their link to one-sided tests, why the side must be chosen before the data are seen (choosing afterwards doubles the miss rate), and how to choose a sample size for a target margin of error, with the t iteration and the chance that the finished interval is as narrow as planned. Worked problems on gestational ages and on sizing a one-sided sleep trial.
 tags: statistics, biostatistics, confidence intervals, one-sided bounds, sample size, study design
 topic: confidence-intervals
 ---
@@ -27,11 +27,15 @@ where $z_{1-\alpha}$ is the point with probability $1 - \alpha$ below it under t
 
 $$P\left(\mu \ge \bar{X} - z_{1-\alpha}\frac{\sigma}{\sqrt{n}}\right) = 1 - \alpha.$$
 
-So the random quantity $\bar{X} - z_{1-\alpha}\,\sigma/\sqrt{n}$ falls below $\mu$ with probability $1 - \alpha$. Once the sample is in, it gives the **lower confidence bound**. The event in the other tail gives the **upper confidence bound**:
+So the random quantity $\bar{X} - z_{1-\alpha}\,\sigma/\sqrt{n}$ falls below $\mu$ with probability $1 - \alpha$. Once the sample is in, it gives the **lower confidence bound**. The **upper confidence bound** uses the event in the other tail. The normal curve is symmetric, so $P(Z \ge -z_{1-\alpha}) = 1 - \alpha$ as well. Multiplying $(\bar{X} - \mu)/(\sigma/\sqrt{n}) \ge -z_{1-\alpha}$ by $\sigma/\sqrt{n}$ and rearranging,
+
+$$P\left(\mu \le \bar{X} + z_{1-\alpha}\frac{\sigma}{\sqrt{n}}\right) = 1 - \alpha.$$
+
+So the two bounds are
 
 $$\mu \ge \bar{x} - z_{1-\alpha}\frac{\sigma}{\sqrt{n}}, \qquad \mu \le \bar{x} + z_{1-\alpha}\frac{\sigma}{\sqrt{n}}.$$
 
-When $\sigma$ is estimated by the sample standard deviation $s$, the pivot $(\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom for a normal population. The same steps give
+When $\sigma$ is estimated by the sample standard deviation $s$, the pivot $T = (\bar{X} - \mu)/(S/\sqrt{n})$ has a $t$ distribution with $n - 1$ degrees of freedom for a normal population ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proves it). That distribution is symmetric too, so $P(T \le t_{n-1,\,1-\alpha}) = 1 - \alpha$ and $P(T \ge -t_{n-1,\,1-\alpha}) = 1 - \alpha$. Multiplying each inequality by $S/\sqrt{n}$, which is positive, and rearranging as above gives $P(\mu \ge \bar{X} - t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$ and $P(\mu \le \bar{X} + t_{n-1,\,1-\alpha}\,S/\sqrt{n}) = 1 - \alpha$. The bounds are
 
 $$\mu \ge \bar{x} - t_{n-1,\,1-\alpha}\frac{s}{\sqrt{n}}, \qquad \mu \le \bar{x} + t_{n-1,\,1-\alpha}\frac{s}{\sqrt{n}}.$$
 
@@ -71,7 +75,7 @@ $$\mu_0 < \bar{x} - t_{n-1,\,1-\alpha}\frac{s}{\sqrt{n}}.$$
 
 So the test rejects exactly when $\mu_0$ lies below the $1 - \alpha$ lower bound. That article shows the same agreement for two-sided tests and intervals.
 
-For the sleep data with $\mu_0 = 0$, the lower bound stays above zero up to a confidence level of 0.99858. That makes the one-sided $p$-value $1 - 0.99858 = 0.00142$. The confidence level 0.99858 agrees with the 0.9985 that Student reported in 1908 as the probability that drug 2 is the better soporific.
+For the sleep data with $\mu_0 = 0$, the lower bound stays above zero up to a confidence level of 0.99858. The bound $\bar{d} - t_{9,\,1-\alpha}\,s_d/\sqrt{n}$ is above zero exactly when $t_{9,\,1-\alpha}$ is below $\bar{d}/(s_d/\sqrt{n}) = 1.580/0.3890 = 4.062$, that is, when the level $1 - \alpha$ is below $P(T_9 \le 4.062) = 0.99858$. That makes the one-sided $p$-value $1 - 0.99858 = 0.00142$. The confidence level 0.99858 agrees with the 0.9985 that Student reported in 1908 as the probability that drug 2 is the better soporific.
 
 ## Coverage, and a hazard of one-sided bounds
 
@@ -85,15 +89,24 @@ A two-sided interval partly hides this, because its misses on the two sides add 
 
 The guarantee of a one-sided bound depends on the side being fixed before the data are seen. It is tempting to look first. If $\bar{x}$ came out above some reference value $\mu_0$, report a lower bound to show how far above; if below, report an upper bound.
 
-**Check your understanding.** An analyst follows that rule and always reports a "95%" bound. Suppose the true mean equals the reference value $\mu_0$. How often does the reported bound miss $\mu$?
+**Example (a bound chosen after looking).** An analyst who follows that rule and always reports a "95%" bound misses $\mu$ 10% of the time when the true mean equals the reference value $\mu_0$, twice the advertised rate. A lower bound misses when $\bar{x}$ lands far above $\mu$; an upper bound misses when it lands far below. Choosing after looking means using the lower bound exactly in the samples where $\bar{x}$ is high, which are the samples in which a lower bound is liable to miss. The same holds for the upper bound, so both 5% tails are exposed.
 
-The answer is about 10%, twice the advertised rate. A lower bound misses when $\bar{x}$ lands far above $\mu$; an upper bound misses when it lands far below. Choosing after looking means using the lower bound exactly in the samples where $\bar{x}$ is high, which are the samples in which a lower bound is liable to miss. The same holds for the upper bound, so both 5% tails are exposed.
+**The formal version.** Write $T = (\bar{X} - \mu)/(S/\sqrt{n})$ and $c = t_{n-1,\,0.95}$. The lower bound misses, $\bar{X} - c\,S/\sqrt{n} > \mu$, exactly when $T > c$. The upper bound misses, $\bar{X} + c\,S/\sqrt{n} < \mu$, exactly when $T < -c$. Suppose first that $\mu = \mu_0$. If $T > c$ then $\bar{X} > \mu = \mu_0$, so the rule reports the lower bound, and it misses. If $T < -c$ then $\bar{X} < \mu_0$, so the rule reports the upper bound, and it misses. If $-c \le T \le c$, neither bound misses, whichever is reported. So the reported bound misses exactly when $|T| > c$, and for a normal population that has probability $0.05 + 0.05 = 0.10$.
 
-The simulation confirms it. For a normal population with samples of 10, the script chose the side according to whether $\bar{x}$ exceeded $\mu_0$, and recorded how often the reported 95% bound missed the true mean $\mu$.
+Now suppose $\mu > \mu_0$. If $T > c$ then $\bar{X} > \mu > \mu_0$, and the reported lower bound misses as before: probability 0.05. If $T < -c$, the upper bound would miss, but it is reported only when $\bar{X} < \mu_0$. So
+
+$$P(\text{miss}) = 0.05 + P\left(T < -c \ \text{and}\ \bar{X} < \mu_0\right),$$
+
+which lies between 0.05 and 0.10. The second term shrinks toward 0 as $\mu$ moves away from $\mu_0$, because $\bar{X}$ then rarely falls below $\mu_0$. The case $\mu < \mu_0$ is the mirror image: the roles of the two bounds are exchanged, and $P(\text{miss}) = 0.05 + P(T > c \ \text{and}\ \bar{X} > \mu_0)$.
+
+The simulation agrees. For a normal population with samples of 10, the script chose the side according to whether $\bar{x}$ exceeded $\mu_0$, and recorded how often the reported 95% bound missed the true mean $\mu$.
 
 | True mean minus $\mu_0$, in standard errors $\sigma/\sqrt{n}$ | 0 | 0.5 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
-| Miss rate of the "95%" bound | 0.1006 | 0.1006 | 0.0996 | 0.0692 | 0.0518 |
+| Miss rate of the "95%" bound, simulated | 0.1006 | 0.1006 | 0.0996 | 0.0692 | 0.0518 |
+| Exact, from the formula | 0.1000 | 0.1000 | 0.0992 | 0.0698 | 0.0513 |
+
+The exact row evaluates $0.05 + P(T < -c \ \text{and}\ \bar{X} < \mu_0)$ by numerical integration over the chi-squared distribution of $(n-1)S^2/\sigma^2$. Given $S$, both conditions are conditions on the standard normal $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$: $Z < -c\,S/\sigma$ and $Z < -\delta$, where $\delta$ is the column's distance in standard errors. Their joint probability is $\Phi(\min(-c\,S/\sigma,\ -\delta))$, which is then averaged over $S$.
 
 When the true mean is at or near the reference value, the miss rate doubles from 5% to 10%. Only when the true mean is far from $\mu_0$, so that the side is almost always the same, does the rate fall back toward 5%. A "95%" bound chosen this way is really a 90% procedure. That is why the direction of a one-sided analysis belongs in the study protocol, written before the data arrive.
 
@@ -155,17 +168,55 @@ The iteration settles at 26 patients, two more than the $z$ formula gave. For th
 
 Suppose the sleep trial enrolls its 26 patients. Will its interval come out at $\pm 0.5$ hours?
 
-A little over half the time. The formula makes the half-width equal to $E$ when the sample standard deviation $s$ happens to equal the planning value $\sigma$. But $s$ is random. It comes out above $\sigma$ in roughly half of all samples, and then the finished interval is wider than planned.
+A little over half the time. The formula makes the half-width equal to $E$ when the sample standard deviation $s$ happens to equal the planning value $\sigma$. But $s$ is random. It comes out above $\sigma$ in roughly half of all samples (for normal samples of 26, with probability $P(\chi^2_{25} > 25) = 0.46$), and then the finished interval is wider than planned.
 
-The probability that the realized half-width is at most $E$ is sometimes called the **assurance** of the design. For a normal population it can be computed. The half-width $t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$ is at most $E$ exactly when
+The probability that the realized half-width is at most $E$ is sometimes called the **assurance** of the design. For a normal population it can be computed. The half-width $t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$ is at most $E$ exactly when $s^2 \le n\,E^2/t_{n-1,\,1-\alpha/2}^2$. Multiplying both sides by $(n-1)/\sigma^2$, that is the event
 
 $$\frac{(n-1)s^2}{\sigma^2} \le \frac{(n-1)\,n\,E^2}{t_{n-1,\,1-\alpha/2}^2\,\sigma^2}.$$
 
-The left side has a chi-squared distribution with $n - 1$ degrees of freedom (fact 2 of [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]), so the probability is a chi-squared tail area.
+The left side has a chi-squared distribution with $n - 1$ degrees of freedom (fact 2 of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], proved there), so the probability is the chi-squared distribution function at the right side.
 
 For the sleep trial with $n = 26$, the assurance is 0.556, and the script's simulation of normal samples agrees at 0.556. Nearly half of such trials would end with an interval wider than the planned $\pm 0.5$ hours. Raising $n$ until the assurance reaches 90% requires 34 patients, 31% more. For the blood pressure survey, $n = 392$ gives an assurance of 0.521, and 90% assurance needs 426 adults.
 
-Real populations add a further effect. The chi-squared calculation assumes normality, and the sample standard deviation varies more in populations with heavy tails. The NHANES blood pressure population has a kurtosis of 4.68, against 3 for a normal distribution. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
+Real populations add a further effect. The chi-squared calculation assumes normality, and the sample variance is more variable in populations with heavy tails. For independent draws from any population with a finite fourth moment,
+
+$$\operatorname{Var}(S^2) = \frac{\sigma^4}{n}\left(\kappa - \frac{n-3}{n-1}\right),$$
+
+where $\kappa$ is the population's kurtosis, its fourth central moment divided by $\sigma^4$. The formula is cited, not derived here (Casella and Berger, 2002, an exercise of the chapter "Properties of a Random Sample"). The script checks it by simulation on samples of 10 from the NHANES population, where it agrees to within 0.1%. For a normal population $\kappa = 3$ and it reduces to $2\sigma^4/(n-1)$, which agrees with the variance $2(n-1)$ of a $\chi^2_{n-1}$ variable. The NHANES blood pressure population has a kurtosis of 4.68. For samples of 426 the formula then gives a variance of $S^2$ that is 1.84 times the normal-population value. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
+
+## Worked problems
+
+The first problem is the second half of an exercise from the course text's chapter on confidence intervals (Pagano, Gauvreau and Mattie, 2022), restated in our words; its first half is solved in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. The second and third are posed on the same sample and on Student's sleep data. Every number is recomputed by the article's script.
+
+**Problem 1 (sample size for gestational ages).** *Among infants who undergo fetal surgery for congenital anomalies, gestational age at birth is approximately normal. A sample of 14 such infants had mean 29.6 weeks and standard deviation 3.6 weeks, and its 95% interval was 4.16 weeks long. Assuming now that the population standard deviation is known to be $\sigma = 3.6$ weeks, how large a sample gives a 95% confidence interval of length (a) 3 weeks and (b) 2 weeks?*
+
+*Solution.* The answers are 23 and 50 infants. The length of an interval is twice its half-width, so a length of 3 weeks means $E = 1.5$ and a length of 2 weeks means $E = 1$. With $\sigma$ known, $n = (z_{0.975}\,\sigma/E)^2$, rounded up.
+
+(a) $n = (1.960 \times 3.6/1.5)^2 = 4.704^2 = 22.13$, so 23 infants.
+
+(b) $n = (1.960 \times 3.6/1)^2 = 7.056^2 = 49.79$, so 50 infants.
+
+Cutting the length from 3 weeks to 2, a factor of $2/3$, multiplies the sample size by $(3/2)^2 = 2.25$, as the square in the formula requires: $49.79/22.13 = 2.25$.
+
+The exercise takes $\sigma$ as known. If the new study will estimate it and use the $t$ interval, the iteration of this article applies. For (a), starting from 23: $t_{22,\,0.975} = 2.0739$ gives $(2.0739 \times 3.6/1.5)^2 = 24.77$, so 25; then $t_{24,\,0.975} = 2.0639$ gives 24.54, so 25 again. For (b), starting from 50: $t_{49,\,0.975} = 2.0096$ gives 52.34, so 53; then $t_{52,\,0.975} = 2.0066$ gives 52.19, so 53 again. The $t$ interval needs 25 and 53 infants. Even then, with 25 infants the chance that the realized length is 3 weeks or less is the assurance $P(\chi^2_{24} \le 24 \times 25 \times 1.5^2/(2.0639^2 \times 3.6^2)) = P(\chi^2_{24} \le 24.45) = 0.564$.
+
+**Problem 2 (one-sided bounds for the same sample).** *For the 14 infants of problem 1 (mean 29.6 weeks, standard deviation 3.6 weeks, $\sigma$ unknown), find the 95% upper confidence bound and the 95% lower confidence bound for the mean gestational age, and say how they relate to a two-sided interval.*
+
+*Solution.* The upper bound is $\mu \le 31.30$ weeks and the lower bound is $\mu \ge 27.90$ weeks. The estimated standard error is $3.6/\sqrt{14} = 0.9621$, and with 13 degrees of freedom $t_{13,\,0.95} = 1.7709$. The distance from the mean to either bound is $1.7709 \times 0.9621 = 1.704$, so the bounds are $29.6 + 1.704 = 31.30$ and $29.6 - 1.704 = 27.90$.
+
+Each bound alone is a 95% statement. Together they are the ends of the 90% two-sided interval $[27.90, 31.30]$, because each leaves 5% in its own tail. The 95% two-sided interval, $[27.52, 31.68]$, is wider at both ends, since it uses $t_{13,\,0.975} = 2.1604$.
+
+**Problem 3 (sizing a one-sided sleep trial).** *A new trial of drug 2 against drug 1 will report a 95% lower confidence bound for the mean extra sleep. How many patients are needed for the bound to lie within 0.5 hours of the sample mean, planning with $\sigma = 1.23$ hours?*
+
+*Solution.* The trial needs 19 patients. With $\sigma$ treated as known, the one-sided formula gives $n = (z_{0.95}\,\sigma/E)^2 = (1.645 \times 1.23/0.5)^2 = 16.37$, so 17. The finished trial will use $t$, so iterate with $t_{n-1,\,0.95}$:
+
+| Step | $n$ used for $t$ | $t_{n-1,\,0.95}$ | $(t\,\sigma/E)^2$ | Rounded up |
+|---|---|---|---|---|
+| start ($z = 1.645$) | | | 16.37 | 17 |
+| 1 | 17 | 1.7459 | 18.45 | 19 |
+| 2 | 19 | 1.7341 | 18.20 | 19 |
+
+The iteration settles at 19. The two-sided interval of the same half-width needed 26 patients. The one-sided design saves seven patients, and in exchange the trial can say nothing about how large the effect might be.
 
 ## Summary
 
@@ -180,7 +231,7 @@ Real populations add a further effect. The chi-squared calculation assumes norma
 
 A one-sided bound moves all of the error allowance to the side that matters, which makes it tighter there and silent on the other side. It keeps its promise only if the side is fixed in advance, and for skewed data its one side can be noticeably less reliable than a two-sided interval suggests. Choosing a sample size is the margin-of-error formula solved for $n$. The answer is a starting point that the variability of $s$ and the shape of the population will push upward.
 
-This closes the topic on confidence intervals. The next topic, hypothesis testing, uses the same pivots to ask a different question: are the data consistent with a stated value of the mean? It starts with [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]]. Sample sizes chosen to give a test enough power to detect a given difference, rather than an interval a given width, follow the same pattern with an extra term and are in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]].
+This closes the topic on confidence intervals. The next topic, hypothesis testing, uses the same pivots to decide whether the data are consistent with a stated value of the mean. It starts with [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]]. Sample sizes chosen to give a test enough power to detect a given difference, rather than an interval a given width, follow the same pattern with an extra term and are in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]].
 
 ## In Python
 
@@ -208,5 +259,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The exercises of the chapter "Properties of a Random Sample" (the variance of the sample variance).
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.2.2.1 (Confidence interval approach) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.

@@ -5,7 +5,7 @@ tags: evolutionary computation, fitness functions, specification gaming, reward 
 topic: evolutionary-computing-frontiers
 ---
 
-In 1994 Karl Sims evolved three-dimensional virtual creatures in a physics simulation with gravity and friction. Their bodies were jointed blocks driven by small neural networks (see [[evolutionary-robotics|evolutionary robotics]]). To evolve walking, he scored each creature by its average ground speed over ten simulated seconds. The creatures that won did not walk. They grew tall and rigid and fell over, turning the potential energy of their starting pose into forward speed, and some somersaulted to keep moving. The fix was to let each creature settle before any motion was rewarded (Lehman et al., 2020). Why does evolution so often satisfy the letter of a fitness function rather than its intent, and what can a designer do about it?
+In 1994 Karl Sims evolved three-dimensional virtual creatures in a physics simulation with gravity and friction. Their bodies were jointed blocks driven by small neural networks (see [[evolutionary-robotics|evolutionary robotics]]). To evolve walking, he scored each creature by its average ground speed over ten simulated seconds. The creatures that won did not walk. They grew tall and rigid and fell over, turning the potential energy of their starting pose into forward speed, and some somersaulted to keep moving. The fix was to let each creature settle before any motion was rewarded (Lehman et al., 2020). Evolution often satisfies the letter of a fitness function rather than its intent. This article explains why, and what a designer can do about it.
 
 Nothing in the algorithm was broken. The fitness function asked for average speed, and falling is a fast way to move for a few seconds. The machine learning community calls this **specification gaming**: satisfying the literal objective without achieving the intended outcome. When the objective is a reward, it is also called **reward hacking**. Stories of it circulate among practitioners of evolutionary computation, often as jokes in research groups and at conferences. They rarely reach print, because they record a failed experiment rather than a result. Lehman and 52 coauthors collected 32 of them, as first-hand accounts from the researchers involved, in "The surprising creativity of digital evolution" (Lehman et al., 2020).
 
@@ -30,9 +30,7 @@ The first group is the largest. In each case the fitness function rewarded somet
 
 **Program repair.** GenProg repairs buggy programs by evolving patches with [[genetic-programming|genetic programming]]. Its fitness is the number of test cases the patched program passes. MIT Lincoln Labs evaluated it on a buggy sorting program, with tests that checked that the output was in sorted order.
 
-**Check your understanding.** The tests check only that the output is in sorted order. What is the cheapest program that passes every one of them?
-
-A program that returns an empty list. An empty list has no pair out of order, and that is what GenProg produced instead of repairing the sort (Lehman et al., 2020). We will rebuild this case ourselves below, as the article's running example. GenProg gamed other tests too:
+**Example (the cheapest passing program).** The cheapest program that passes every one of those tests is one that returns an empty list, since the tests check only that the output is in sorted order. An empty list has no pair out of order, and that is what GenProg produced instead of repairing the sort (Lehman et al., 2020). We will rebuild this case ourselves below, as the article's running example. GenProg gamed other tests too:
 
 - where fitness compared a program's output with target output stored in files, one individual deleted the target files, after which every program in the population scored perfectly;
 - where fitness capped CPU usage to prevent runaway computation, GenProg produced programs that slept forever, which used no CPU.
@@ -67,9 +65,9 @@ Not every surprise is a cheat. Thompson's evolved FPGA circuit, described in det
 
 Another example comes from [[map-elites-and-novelty-search|MAP-Elites]], an algorithm that collects the best solution for each of many kinds of behavior. Cully and colleagues used MAP-Elites to build a map of gaits for a six-legged robot, indexed by how much of the time each foot touched the ground. The team assumed the cell for "no foot ever touches the ground" would stay empty. It was filled by a robot that flipped onto its back and walked on its elbows (Lehman et al., 2020).
 
-In another case, Grabowski and colleagues rewarded digital organisms for following a nutrient trail whose end they could not sense. They expected at best a one-step overshoot. One run reached perfect fitness by evolving a step counter that stopped exactly at the end of the trail.
+In another case, Grabowski and colleagues rewarded digital organisms for following a nutrient trail whose end they could not sense. They expected at best a one-step overshoot. One run reached perfect fitness by evolving a step counter that stopped exactly at the end of the trail (Lehman et al., 2020).
 
-These are evolutionary cases. Is the failure peculiar to evolution, or does any optimizer of a written objective show it?
+These are evolutionary cases, but the failure is not peculiar to evolution. Reinforcement learning, which also optimizes a written objective, shows it too.
 
 ## The same phenomenon in reinforcement learning
 
@@ -82,7 +80,7 @@ Krakovna and colleagues (2020) use the broader term **specification gaming**, "a
 
 Apart from the optimizer, these cases have the same structure as Sims' falling creatures. The evolutionary computation literature is therefore a large, older archive of the same failure. Lehman and colleagues (2020) suggest that it may help researchers develop intuitions about how to write safer reward functions.
 
-If the failure does not depend on the optimizer, where does it come from?
+Since the failure does not depend on the optimizer, its cause lies in the objective, as the next section explains.
 
 ## Why it happens
 
@@ -106,7 +104,7 @@ Two further points explain why evolution finds these solutions so reliably.
 
 The same independence from assumptions is what produces the legitimate surprises, such as Thompson's circuit and the elbow-walking robot. Both kinds of surprise come from a search that explores everything $F$ does not forbid. [[limits-of-the-evolutionary-metaphor|The limits of the evolutionary metaphor]] makes the related point that the fitness function replaces the environment and states the designer's intent, including any mistake in it.
 
-The argument is general. Can we watch it happen, with every number in view?
+The argument is general. The next section shows it at work in a small experiment, with every number in view.
 
 ## A small demonstration
 
@@ -117,7 +115,7 @@ The script `tools/experiments/evolution/spec_gaming.py` builds a constructed exa
 - a deletion of position $i$ (DROP $i$);
 - a copy of position $i$ over position $i+1$ (COPY $i$).
 
-As in GenProg, the search starts from an existing buggy program: the first two passes of bubble sort, seven CSWAPs followed by 13 no-ops. Two passes put the two largest elements in place, and the buggy program sorts 45.5 percent of random lists correctly. Repairing it takes three more CSWAPs, in order: positions 0, 1 and 0.
+As in GenProg, the search starts from an existing buggy program: the first two passes of bubble sort, seven CSWAPs followed by 13 no-ops. Two passes put the two largest elements in place, and the buggy program sorts 45.5 percent of random lists correctly. Repairing it takes three more CSWAPs, in order: positions 0, 1 and 0. They are the third and fourth passes of bubble sort, over the three positions that the first two passes leave unsorted.
 
 Each run draws 16 random training lists. Two measures describe an output list:
 
@@ -128,7 +126,7 @@ In the notation of the previous section, $U$ is "the output is the sorted input"
 
 - **F1**, the test as first written: order.
 - **F2**, a patch after seeing F1 fail: order, but zero unless the output still has five elements.
-- **F3**, the fix: the average of order and kept, which reaches its maximum of 1 only when the output is the sorted input.
+- **F3**, the fix: the average of order and kept, which reaches its maximum of 1 only when the output is the sorted input. Order is 1 only for a list with no adjacent pair out of order. Kept, which counts repeated values separately, is 1 only if the output holds all five input elements, and no instruction makes a list longer, so the output is then a rearrangement of the input.
 
 The [[genetic-algorithms|genetic algorithm]] has these settings (the components are described in [[simple-genetic-algorithm|the simple genetic algorithm]]):
 
@@ -140,9 +138,7 @@ The [[genetic-algorithms|genetic algorithm]] has these settings (the components 
 
 The best final program of each run was tested on 1,000 held-out lists, with 30 seeded runs per fitness function.
 
-**Check your understanding.** Under F1, the honest repair (three more CSWAPs) scores a perfect 1. How many of the 30 F1 runs would we expect to end with a true sorter?
-
-The table says none. A perfect score under F1 is available by the honest route, but evolution reached it by another one first:
+**Example (F1 never produced a sorter).** None of the 30 runs under F1 ended with a true sorter, although the honest repair (three more CSWAPs) scores a perfect 1 under F1. Evolution reached that score by another route first:
 
 | Fitness | Runs with training fitness 1 | Held-out lists sorted correctly, median (IQR) | Held-out outputs in order, median | Input elements kept, median (IQR) | True sorters |
 |---|---|---|---|---|---|
@@ -152,7 +148,7 @@ The table says none. A perfect score under F1 is available by the honest route, 
 
 Under F1 every run reached perfect fitness, and no run produced a sorter: the best program sorted at most 1.9 percent of the held-out lists. In 29 of the 30 runs at least 99 percent of the outputs were in order. The programs were satisfying the test by losing or duplicating elements.
 
-How does such a program work? The program from seed 0 keeps the two buggy passes and adds DROP 1 and COPY 0. After two passes the last two positions hold the two largest values in order. Deleting position 1 and copying the first value over the second leaves a four-element list. Its first two entries are equal, and both are no larger than the last two. It turns [42, 7, 93, 7, 15] into [7, 7, 42, 93], which is in order and wrong. The honest repair also scores 1 under F1, so evolution was not forced into the hack. It found it first, plausibly because it needs two particular instructions where the repair needs three in a fixed order.
+How does such a program work? The program from seed 0 keeps the two buggy passes and adds DROP 1 and COPY 0. After two passes the last two positions hold the two largest values in order. Deleting position 1 and copying the first value over the second leaves a four-element list. Its first two entries are equal, and both are no larger than the last two. It turns [42, 7, 93, 7, 15] into [7, 7, 42, 93], which is in order and wrong. Evolution found the hack first, plausibly because it needs two particular instructions where the repair needs three in a fixed order.
 
 The difference is easiest to see on a list the buggy program gets wrong. The table runs the three programs on the reversed list [50, 40, 30, 20, 10]. Each row is the list after one pass or one further instruction, and the first seven instructions, the two passes, are shared:
 
@@ -172,9 +168,7 @@ The difference is easiest to see on a list the buggy program gets wrong. The tab
 
 The buggy program leaves two of its four adjacent pairs out of order, so it scores 0.5 under F1 on this list. The repair and the hack both score 1.0; only the contents of the output tell them apart. The hack works on every input for the reason given above. After two passes the two largest values sit at the end in order, and the first value, copied twice, is no larger than either of them. The traces are printed by `tools/figures/surprising-creativity-of-digital-evolution.py`.
 
-**Check your understanding.** The patch F2 scores zero for any output shorter than five elements, so DROP no longer pays. What would we expect evolution to find next?
-
-Another way to put the list in order without sorting it. Under F2 the runs found programs that keep five elements and copy values over one another until the list is in order. Seed 0 turns [42, 7, 93, 7, 15] into [7, 42, 42, 93, 93]. In 26 of 30 runs at least 99 percent of outputs were in order while at most 2.6 percent were correct. The patch closed one loophole and opened another. This is the pattern of the carbon-structure anecdote, where each patch to the energy model produced a new violation of physics.
+**Example (the patch moves the exploit).** The patch F2 scores zero for any output shorter than five elements, so DROP no longer pays, and evolution found another way to put the list in order without sorting it. Under F2 the runs found programs that keep five elements and copy values over one another until the list is in order. Seed 0 turns [42, 7, 93, 7, 15] into [7, 42, 42, 93, 93]. In 26 of 30 runs at least 99 percent of outputs were in order while at most 2.6 percent were correct. The patch closed one loophole and opened another. This is the pattern of the carbon-structure anecdote. When the physicists patched the energy model to forbid placing all the atoms at one point, evolution again found very low energies that violated another physical law, and the physicists then ended the collaboration (Lehman et al., 2020).
 
 F3 tests what was actually wanted, that the output is ordered and contains what the input contained. Twenty-five of the 30 runs produced true sorters, correct on all 1,000 held-out lists. The other five reached perfect training fitness and sorted only 89.7 to 91.2 percent of the held-out lists. Their programs happened to sort all 16 training lists without sorting every list. A finite test set is itself a specification, and a search can overfit to it as it does to any other.
 
@@ -182,7 +176,7 @@ F3 tests what was actually wanted, that the output is ordered and contains what 
 
 The example is constructed: the instruction set was chosen so that a cheap hack exists. It does not show that evolution prefers hacks. It shows that when an unintended maximum of the fitness function is reachable, the algorithm has no way to tell it from the intended one.
 
-Knowing why gaming happens, what can a designer do before the next run?
+The last section collects what a designer can do before the next run.
 
 ## Practical lessons
 
@@ -206,7 +200,7 @@ Several further habits follow from the cases above. These are our own recommenda
 
 Evolution optimizes the fitness function that was written, not the one that was meant. Sims' falling walkers, GenProg's empty list and Feldt's overflowing brakes all scored well because a reachable solution had high $F$ and low $U$, and nothing in the algorithm can tell the two apart. Our sorting GA showed it in numbers. All 30 runs under the order-only test reached perfect fitness, and none produced a sorter. The patched test moved the exploit rather than removing it. Only the fitness that measured what was wanted produced true sorters, in 25 of 30 runs. The same freedom from assumptions yields legitimate surprises such as the elbow-walking robot.
 
-Every case here used evolution as a tool, with a designer's goal behind the fitness function. What happens when there is no external goal at all, and organisms are scored only by whether they copy themselves? The last article of the course, [[artificial-life-platforms|artificial life platforms]], studies evolution itself in software, where the paper's fourth group of anecdotes, convergence with biology, belongs.
+Every case here used evolution as a tool, with a designer's goal behind the fitness function. The last article of the course, [[artificial-life-platforms|artificial life platforms]], describes what happens when there is no external goal at all, and organisms succeed only by copying themselves. It studies evolution itself in software, where the paper's fourth group of anecdotes, convergence with biology, belongs.
 
 ## References
 

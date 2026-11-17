@@ -1,7 +1,7 @@
 ---
 title: Confidence Intervals for a Mean: z and t
-summary: The interval for a population mean when the standard deviation is known (z) and when it must be estimated from the sample (t). Why substituting s for sigma breaks the z interval for small samples, Student's 1908 solution, the chi-squared and t distributions derived from the sampling distribution with every step shown, why the divisor is n - 1, Student's own sleep-drug data worked by hand, and how well the t interval holds up for skewed populations.
-tags: statistics, biostatistics, confidence intervals, t distribution, chi-squared distribution, Student, degrees of freedom
+summary: The interval for a population mean when the standard deviation is known (z) and when it must be estimated from the sample (t). Why substituting s for sigma breaks the z interval for small samples, Student's 1908 solution, the three facts about normal samples and the theorem on Student's ratio that give the t interval (stated here, proved in a companion article), critical values, why the divisor is n - 1, Student's own sleep-drug data worked by hand, and how well the t interval holds up for skewed populations. Worked problems on gestational ages and on a sample of two.
+tags: statistics, biostatistics, confidence intervals, t distribution, Student, degrees of freedom
 topic: confidence-intervals
 ---
 
@@ -13,9 +13,9 @@ $$\bar{x} \pm z_{1-\alpha/2}\frac{\sigma}{\sqrt{n}}$$
 
 for a population mean $\mu$, and showed by simulation that it contains $\mu$ in the stated share of samples. It assumed the population standard deviation $\sigma$ was known. The obvious repair is to use the sample standard deviation $s$ in its place. This article asks whether that repair works, and what to do when it does not.
 
-First we measure how badly the plain substitution fails: for small samples, a "95%" interval can cover as little as 81% of the time. Then we follow William Sealy Gosset, writing as "Student" (1908), to the repair: a new critical value from the $t$ distribution, which we derive from three facts about normal samples. Along the way we see why the sample variance divides by $n - 1$. We then work the interval by hand on the ten sleep patients, whose data Student himself used. Finally we test how well the $t$ interval holds up when the population is not normal.
+First we measure how badly the plain substitution fails: for small samples, a "95%" interval can cover as little as 81% of the time. Then we follow William Sealy Gosset, writing as "Student" (1908), to the repair: a new critical value from the $t$ distribution, which rests on three facts about normal samples. They are stated here and proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]. Along the way we see why the sample variance divides by $n - 1$. We then work the interval by hand on the ten sleep patients, whose data Student himself used. Finally we test how well the $t$ interval holds up when the population is not normal.
 
-This article is where the course defines the chi-squared and $t$ distributions. Later articles that use them, such as [[two-sample-t-test|The Two-Sample t-Test]] and [[one-way-anova|One-Way Analysis of Variance]], build on the facts proved here.
+This article is the course's home for the $t$ interval. The chi-squared and $t$ distributions themselves, with their densities and the proofs about normal samples, have their home in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
 
 ## When is sigma known?
 
@@ -43,9 +43,19 @@ How large is the problem? Simulation can say. The script `confidence-intervals-f
 
 The population is perfectly normal, and still the interval that claims 95% covers 81% of the time with 3 observations, 88% with 5 and 92% with 10. It approaches 95% only as $n$ grows into the dozens.
 
-**Check your understanding.** The sample standard deviation is sometimes smaller than $\sigma$ and sometimes larger. When it is small the interval is too narrow; when it is large, too wide. Why don't the two errors cancel?
+**Example (why the two errors do not cancel).** The errors of a too-small $s$ and a too-large $s$ do not cancel, because coverage does not respond symmetrically to width. The sample standard deviation is sometimes smaller than $\sigma$ and sometimes larger. When it is small the interval is too narrow; when it is large, too wide. An interval of $\pm c$ true standard errors covers with probability $2\Phi(c) - 1$, where $\Phi$ is the standard normal distribution function. This curve bends. Below $c = 1.96$ it falls away quickly; above it, it creeps toward 1, because there is little probability left to catch. So a too-narrow interval loses more coverage than an equally too-wide one gains. On top of that, $s$ is on average slightly smaller than $\sigma$. On balance coverage falls, and the smaller the sample, the more $s$ varies and the larger the loss.
 
-Because coverage does not respond symmetrically to width. An interval of $\pm c$ true standard errors covers with probability $2\Phi(c) - 1$, where $\Phi$ is the standard normal distribution function. This curve bends. Below $c = 1.96$ it falls away quickly; above it, it creeps toward 1, because there is little probability left to catch. So a too-narrow interval loses more coverage than an equally too-wide one gains. On top of that, $s$ is on average slightly smaller than $\sigma$. On balance coverage falls, and the smaller the sample, the more $s$ varies and the larger the loss.
+**The formal version.** The interval $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains $\mu$ exactly when $|Z| \le 1.96\,S/\sigma$, where $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$ is standard normal. For a normal sample $Z$ and $S$ are independent (fact 3 below, proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). So for a sample whose standard deviation is $c$ times $\sigma$ the interval covers with probability $g(c) = 2\Phi(1.96\,c) - 1$, and the coverage is the average $E[g(S/\sigma)]$. The slope of $g$ is $g'(c) = 2 \times 1.96\,\phi(1.96\,c)$, with $\phi$ the standard normal density. It is positive and falls as $c$ rises from 0, so $g$ is concave and lies below its tangent line at $c = 1$:
+
+$$g(c) \le g(1) + g'(1)\,(c - 1), \qquad \text{with equality only at } c = 1.$$
+
+Taking expectations with $c = S/\sigma$, and noting that $S$ differs from $\sigma$ with probability 1,
+
+$$E\left[g(S/\sigma)\right] < g(1) + g'(1)\left(\frac{E(S)}{\sigma} - 1\right), \qquad g(1) = 2\Phi(1.96) - 1 = 0.950004.$$
+
+The last term is negative as well, because $E(S) < \sigma$. The reason is that $S$ varies: $0 < \operatorname{Var}(S) = E(S^2) - E(S)^2 = \sigma^2 - E(S)^2$, using $E(S^2) = \sigma^2$, which the section on the divisor proves. So, for a normal population, the coverage is below $g(1)$ at every sample size, by both effects named above. Here $g(1)$ is the coverage the same interval would have with $\sigma$ known.
+
+One detail of rounding is worth stating exactly. With the exact quantile $z_{0.975} = 1.959964$ in place of 1.96, $g(1)$ is exactly 0.95, and the same argument shows that the coverage is below 95% for every $n$. With 1.96 itself, $g(1)$ exceeds 0.95 by 0.000004. The coverage, which is exactly $P(|T_{n-1}| \le 1.96)$, stays below 0.95 for every sample size of practical interest, but the script finds that it passes 0.95 once $n$ reaches about 65,900, where the deficit from estimating $\sigma$ has become smaller than that 0.000004.
 
 The repair, then, is a larger critical value that pays for the variability of $s$. Finding it means finding the distribution of the ratio
 
@@ -55,70 +65,29 @@ where capital letters again mark quantities that are random before the sample is
 
 ## The t distribution
 
-Here is the plan of the derivation, before the details. The ratio $T$ is the familiar $z$ pivot with $\sigma$ replaced by $S$. We will write it as a standard normal variable divided by a random "correction factor" $S/\sigma$. If we know the distribution of that factor, and know it is independent of the numerator, the distribution of $T$ follows. Three facts about normal samples supply exactly that.
+Here is the plan of the derivation, before the details. The ratio $T$ is the familiar $z$ pivot with $\sigma$ replaced by $S$. We will write it as a standard normal variable divided by a random "correction factor" $S/\sigma$. If we know the distribution of that factor, and know it is independent of the numerator, the distribution of $T$ follows. Three facts about normal samples supply exactly that. They are stated here and proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
 
-### Three facts about normal samples
+Suppose $X_1, \dots, X_n$ are independent draws from a normal population with mean $\mu$ and standard deviation $\sigma$, with $n \ge 2$. Let $\bar{X}$ be their mean and $S^2$ their sample variance (with divisor $n - 1$). A **chi-squared distribution with $\nu$ degrees of freedom**, written $\chi^2_\nu$, is the distribution of a sum of the squares of $\nu$ independent standard normal variables. Then:
 
-Suppose $X_1, \dots, X_n$ are independent draws from a normal population with mean $\mu$ and standard deviation $\sigma$. Let $\bar{X}$ be their mean and $S^2$ their sample variance (with divisor $n - 1$).
+1. **The mean is normal.** $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$ is standard normal.
+2. **The scaled variance is chi-squared.** $V = (n-1)S^2/\sigma^2$ has the $\chi^2_{n-1}$ distribution.
+3. **The mean and the variance are independent.** $\bar{X}$ and $S^2$ are independent, and so $Z$ and $V$ are.
 
-**1. The mean is normal.** $\bar{X}$ has a [[normal-distribution|normal distribution]] with mean $\mu$ and standard deviation $\sigma/\sqrt{n}$, so
+The **$t$ distribution with $\nu$ degrees of freedom** is the distribution of $Z/\sqrt{V/\nu}$, where $Z$ is standard normal, $V$ is $\chi^2_\nu$, and the two are independent. The three facts supply exactly these ingredients with $\nu = n - 1$, and in the ratio $Z/\sqrt{V/(n-1)} = (\bar{X} - \mu)/(S/\sqrt{n})$ the unknown $\sigma$ cancels. That is the theorem on Student's ratio, proved in the same article: for a normal population, $T = (\bar{X} - \mu)/(S/\sqrt{n})$ has the $t$ distribution with $n - 1$ degrees of freedom, whatever the values of $\mu$ and $\sigma$. It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known.
 
-$$Z = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}}$$
-
-is standard normal. This is the pivot of the known-$\sigma$ interval in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]].
-
-**2. The scaled variance is chi-squared.** We need a name for the distribution of a sum of squared normals. A **chi-squared distribution with $\nu$ degrees of freedom**, written $\chi^2_\nu$, is the distribution of
-
-$$Z_1^2 + Z_2^2 + \cdots + Z_\nu^2,$$
-
-where $Z_1, \dots, Z_\nu$ are independent standard normal variables. Two properties follow at once from this definition, and later articles rely on both:
-
-- *Its mean is $\nu$.* Each $Z_j^2$ has expectation $\operatorname{Var}(Z_j) = 1$, and there are $\nu$ of them.
-- *Independent chi-squared variables add.* If $U$ is $\chi^2_a$ and $V$ is an independent $\chi^2_b$, then $U + V$ is a sum of $a + b$ independent squared standard normals, so it is $\chi^2_{a+b}$. The degrees of freedom add.
-
-For a normal sample, the scaled sample variance
-
-$$V = \frac{(n-1)S^2}{\sigma^2} = \sum_{i=1}^{n}\left(\frac{X_i - \bar{X}}{\sigma}\right)^2$$
-
-has a $\chi^2_{n-1}$ distribution. It looks like a sum of $n$ squared standardized deviations, but the deviations are not independent. Deviations from the sample mean always sum to zero, so once $n - 1$ of them are known, the last is determined. One degree of freedom is used up by estimating $\mu$ with $\bar{X}$, and $n - 1$ remain. As a check, the mean of $V$ is $n - 1$, which says $E(S^2) = \sigma^2$; the section on the divisor below proves the same thing another way.
-
-**3. The mean and the variance are independent.** For a normal population, and only for a normal population, $\bar{X}$ and $S^2$ are statistically independent. Knowing how spread out a sample is tells nothing about where its mean fell. Student derived the distribution of the sample standard deviation of a normal sample in Section I of his paper, and showed in Section II that it is uncorrelated with the sample mean.
-
-Facts 2 and 3 need more machinery to prove than this article uses (a rotation of coordinates, of the kind [[one-way-anova|One-Way Analysis of Variance]] uses for the between-groups sum of squares). We take them as given; the rest follows by algebra.
-
-### Dividing out sigma
-
-The **$t$ distribution with $\nu$ degrees of freedom** is defined as the distribution of
-
-$$T = \frac{Z}{\sqrt{V/\nu}},$$
-
-where $Z$ is standard normal, $V$ is $\chi^2_\nu$, and the two are independent. In words: a standard normal divided by the square root of an independent chi-squared over its degrees of freedom.
-
-Facts 1 to 3 supply exactly these ingredients, with $\nu = n - 1$. Substituting them,
-
-$$\frac{Z}{\sqrt{V/(n-1)}} = \frac{(\bar{X} - \mu)\big/(\sigma/\sqrt{n})}{\sqrt{S^2/\sigma^2}} = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \cdot \frac{\sigma}{S} = \frac{\bar{X} - \mu}{S/\sqrt{n}}.$$
-
-The unknown $\sigma$ cancels. That is the whole point. The ratio that replaces $\sigma$ by $S$ has a $t$ distribution with $n - 1$ degrees of freedom, whatever the values of $\mu$ and $\sigma$. It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known.
-
-Its density is
-
-$$f(t) = \frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\!\left(\frac{\nu}{2}\right)}\left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2},$$
-
-where $\Gamma$ is the gamma function, which extends the factorial to non-integers ($\Gamma(k) = (k-1)!$ for whole numbers $k$). This is the density given in the NIST handbook (§1.3.6.6.4), written there with the beta function, which is equivalent.
-
-What does it look like? Symmetric and bell-shaped like the normal, but with heavier tails, and closer to the normal as the degrees of freedom grow. The heavier tails are the variability of $S$ made visible: a sample whose $S$ happens to be small produces a large ratio.
+The density of $t$, derived in that article, is symmetric and bell-shaped like the normal, but with heavier tails, and closer to the normal as the degrees of freedom grow. The heavier tails are the variability of $S$ made visible: a sample whose $S$ happens to be small produces a large ratio.
 
 {{figure: t-densities.svg | Left: the t densities with 1, 4 and 9 degrees of freedom against the standard normal. They look alike in the middle. Right: the upper tail magnified, which is where they differ and where a 95% interval's critical value lives. The labels give the probability of falling beyond 1.96 in either direction: 0.050 for the normal, 0.082 with 9 degrees of freedom, 0.122 with 4 and 0.300 with 1. That extra tail probability is exactly the coverage the plain substitution loses.}}
 
-The tail numbers in the figure explain the coverage table above. With 9 degrees of freedom, the probability of a value beyond $\pm 1.96$ is 0.082 rather than 0.05, so $\bar{x} \pm 1.96\,s/\sqrt{n}$ covers about 92% of the time for samples of 10, as the simulation found. For $\nu > 2$ the variance of $T$ is $\nu/(\nu - 2)$, for example $9/7 = 1.29$ with 9 degrees of freedom, against 1 for the standard normal.
+The tail numbers in the figure explain the coverage table above. With 9 degrees of freedom, the probability of a value beyond $\pm 1.96$ is 0.082 rather than 0.05, so $\bar{x} \pm 1.96\,s/\sqrt{n}$ covers about 92% of the time for samples of 10, as the simulation found.
 
 ### Inverting the pivot
 
-The interval now follows exactly as for $z$. Let $t_{n-1,\,1-\alpha/2}$ be the point with probability $1 - \alpha/2$ below it under the $t$ curve with $n - 1$ degrees of freedom. By symmetry,
+The interval now follows by the steps used for $z$. Let $t_{n-1,\,1-\alpha/2}$ be the point with probability $1 - \alpha/2$ below it under the $t$ curve with $n - 1$ degrees of freedom. The density is symmetric about 0, so the probability below $-t_{n-1,\,1-\alpha/2}$ is $\alpha/2$ as well, and
 
 $$P\left(-t_{n-1,\,1-\alpha/2} \le \frac{\bar{X} - \mu}{S/\sqrt{n}} \le t_{n-1,\,1-\alpha/2}\right) = 1 - \alpha.$$
 
-Rearranging the inequalities as before gives
+Multiply the inequalities by $S/\sqrt{n}$, which is positive, subtract $\bar{X}$, and multiply by $-1$, which reverses both. The event is unchanged, so
 
 $$P\left(\bar{X} - t_{n-1,\,1-\alpha/2}\frac{S}{\sqrt{n}} \le \mu \le \bar{X} + t_{n-1,\,1-\alpha/2}\frac{S}{\sqrt{n}}\right) = 1 - \alpha.$$
 
@@ -177,7 +146,7 @@ Now the method can meet real data, and the data have a story of their own.
 
 His citation does not quite match the original. He dated the paper 1904 and named the drugs as the two optical isomers of hyoscyamine hydrobromide. The paper in fact appeared in 1905, titled "The action of optical isomers. II. Hyoscines". Senn and Richardson (1994) trace how the data were misquoted by Student and later by Fisher, and discuss the trial itself. This article uses Student's numbers as printed and calls the drugs simply drug 1 and drug 2.
 
-Because the same patients took both drugs, the comparison reduces to one sample: the ten differences, drug 2 minus drug 1. The question is the mean difference $\mu$ in a population of such patients. (Treating paired data this way is the subject of [[paired-samples-t-test|The Paired Samples t-Test]]. The notation $\bar{d}$ and $s_d$ for the mean and standard deviation of the differences follows the course's formula sheets.)
+Because the same patients took both drugs, the comparison reduces to one sample: the ten differences, drug 2 minus drug 1. The question is the mean difference $\mu$ in a population of such patients. (Treating paired data this way is the subject of [[paired-samples-t-test|The Paired Samples t-Test]]. The mean and standard deviation of the differences are written $\bar{d}$ and $s_d$.)
 
 | Patient | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -210,7 +179,7 @@ Student posed his own calculation differently, as the probability that drug 2 is
 
 ## When the population is not normal
 
-The $t$ interval's exact 95% rests on all three facts about normal samples. Real data are rarely normal, so how much does that matter?
+The $t$ interval's exact 95% rests on all three facts about normal samples. Real data are rarely normal, and this section measures how much that matters.
 
 Student (1908) assumed normality, noting that a small sample gives little information about the shape of the population anyway. He concluded that his curve represented the facts fairly well even when the population was not strictly normal. The simulation can test how fairly. The script repeated the coverage experiment for three populations:
 
@@ -234,7 +203,7 @@ The three populations tell three different stories.
 - **Blood pressure.** The $t$ interval loses one to two points of coverage at small $n$. That is roughly what Student's "fairly well" suggests, and far less than the plain substitution loses.
 - **Lognormal.** Both intervals fail: 84% coverage at $n = 10$, and still 92% at $n = 100$.
 
-Why does strong skewness hurt so much? Much of the failure comes from the third fact. For a skewed population, the sample mean and standard deviation are no longer independent. In the script's samples of 10, their correlation was −0.02 for the normal population, 0.55 for blood pressure and 0.88 for the lognormal.
+Why does strong skewness hurt so much? The script's samples point to the third fact. For a skewed population, the sample mean and standard deviation are no longer independent. In the script's samples of 10, their correlation was −0.02 for the normal population, 0.55 for blood pressure and 0.88 for the lognormal.
 
 The mechanism is easy to picture. With a long right tail, a sample that happens to miss the tail has both a low mean and a small standard deviation. Its interval is then too low and too narrow at once. So almost all the misses fall on one side: for the lognormal population at $n = 10$, 16.3% of intervals fell entirely below the true mean and 0.1% entirely above.
 
@@ -255,13 +224,35 @@ Both appear in this form, with $\bar{Y}$ and $N$ for $\bar{x}$ and $n$, in the N
 - **Use $t$** whenever $\sigma$ is estimated from the same sample. It is exact for a normal population at every sample size. For large samples it differs negligibly from $z$, so there is no sample size at which switching to $z$ is needed.
 - **Check the shape of the data** before trusting either for a small sample. The $t$ interval tolerates moderate skewness. It does not tolerate strong skewness or outliers, which the nonparametric methods of a later topic, such as [[sign-and-signed-rank-tests|the sign and signed-rank tests]], are designed for.
 
+## Worked problems
+
+The first problem is an exercise from the course text's chapter on confidence intervals (Pagano, Gauvreau and Mattie, 2022), restated in our words and solved here; its last two parts, on sample size, are solved in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. The second is posed on Student's sleep data, to exercise the $t$ distribution at the smallest possible sample size. Problems on the rotation and on the chi-squared distribution are in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]. Every number is recomputed by the article's script.
+
+**Problem 1 (gestational ages).** *Among infants who undergo fetal surgery for congenital anomalies, gestational age at birth is approximately normal with unknown mean $\mu$ and unknown standard deviation. A random sample of 14 such infants has mean gestational age 29.6 weeks and standard deviation 3.6 weeks. (a) Construct a 95% confidence interval for $\mu$. (b) Find the length of the interval.*
+
+*Solution.* (a) The interval is $[27.52, 31.68]$ weeks. The standard deviation is estimated from the sample, so the interval is $\bar{x} \pm t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$, exact if gestational age is normal, and close to exact since it is approximately normal. The estimated standard error is $3.6/\sqrt{14} = 0.9621$ weeks. With $14 - 1 = 13$ degrees of freedom, $t_{13,\,0.975} = 2.1604$, so the margin of error is $2.1604 \times 0.9621 = 2.079$ and the interval is $29.6 \pm 2.079$.
+
+(b) The length is twice the margin, $2 \times 2.079 = 4.16$ weeks. Using 1.96 in place of 2.1604 would have given $[27.71, 31.49]$, about 9% shorter, and for 14 observations the coverage of that interval is $P(|T_{13}| \le 1.96) = 0.928$, not 0.95.
+
+**Problem 2 (the smallest sample).** *For $n = 2$, express Student's ratio through the two observations, find the distribution function of $t$ with 1 degree of freedom, and derive the critical values 6.314, 12.706 and 63.657 in the first row of the table. Then find the 95% interval from the first two sleep patients alone, whose differences are 1.2 and 2.4 hours.*
+
+*Solution.* The interval is $1.8 \pm 7.62 = [-5.82, 9.42]$ hours. For $n = 2$, Helmert's matrix, the rotation used in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], has rows $(1, 1)/\sqrt{2}$ and $(1, -1)/\sqrt{2}$. So $\bar{X} = (X_1 + X_2)/2$, and the sum of squared deviations is the square of the second coordinate, $S^2 = (X_1 - X_2)^2/2$. The estimated standard error is $S/\sqrt{2} = |X_1 - X_2|/2$, half the distance between the two observations, and
+
+$$T = \frac{\bar{X} - \mu}{|X_1 - X_2|/2}.$$
+
+By the theorem on Student's ratio, $T$ has the $t$ distribution with 1 degree of freedom, whose density is $1/[\pi(1 + t^2)]$ (the Cauchy density, found in that article). An antiderivative is $\arctan(t)/\pi$, which tends to $-\tfrac12$ as $t \to -\infty$, so the distribution function is
+
+$$P(T \le t) = \frac12 + \frac{\arctan t}{\pi}, \qquad\text{and}\qquad t_{1,\,p} = \tan\!\left[\pi\left(p - \tfrac12\right)\right].$$
+
+That gives $t_{1,\,0.95} = \tan(0.45\pi) = 6.314$, $t_{1,\,0.975} = \tan(0.475\pi) = 12.706$ and $t_{1,\,0.995} = \tan(0.495\pi) = 63.657$, the first row of the table. For the two patients, $\bar{x} = 1.8$ and $|x_1 - x_2|/2 = 0.6$, so the margin is $12.706 \times 0.6 = 7.62$. Two observations locate the mean of extra sleep only to within several hours either way. The ten patients together gave a margin of 0.88.
+
 ## What we have learned
 
-Replacing $\sigma$ by $s$ looks harmless, but for small samples it costs real coverage, because $s$ itself varies. Student's repair keeps the form of the interval and changes only the critical value, taking it from the $t$ distribution with $n - 1$ degrees of freedom. That distribution follows from three facts about normal samples: the mean is normal, the scaled variance is chi-squared, and the two are independent. The same facts explain the divisor $n - 1$, and their failure for skewed data explains where the $t$ interval breaks down.
+Replacing $\sigma$ by $s$ looks harmless, but for small samples it costs real coverage, because $s$ itself varies. Student's repair keeps the form of the interval and changes only the critical value, taking it from the $t$ distribution with $n - 1$ degrees of freedom. That distribution follows from three facts about normal samples: the mean is normal, the scaled variance is chi-squared, and the two are independent. [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proves all three with one rotation of the sample. The same facts explain the divisor $n - 1$, and their failure for skewed data explains where the $t$ interval breaks down.
 
 The same pivot appears wherever a mean is divided by its estimated standard error. The interval for a regression slope in [[simple-linear-regression|Simple Linear Regression]] uses $t$ with $n - 2$ degrees of freedom, because two coefficients are estimated. The two-sample intervals of [[two-sample-t-test|The Two-Sample t-Test]] use $n_1 + n_2 - 2$, by adding two chi-squared variables. And the ratio of two independent chi-squared variables, each over its degrees of freedom, gives the $F$ distribution of [[one-way-anova|One-Way Analysis of Variance]].
 
-Two questions remain within this topic. What if only one direction matters, such as how much sleep the drug adds at the least? And how many patients would a new trial need for a narrower interval? Both are answered in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]].
+Two matters remain within this topic: a bound for questions with only one interesting direction, such as how much sleep the drug adds at the least, and the number of patients a new trial would need for a narrower interval. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] derives both.
 
 ## In Python
 
@@ -287,7 +278,8 @@ NumPy's `std` divides by $n$ unless told otherwise; `ddof=1` gives the sample st
 ## References
 
 - Cushny, A. R., and Peebles, A. R. (1905). The action of optical isomers. II. Hyoscines. *The Journal of Physiology*, 32(5–6), 501–510.
-- NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.2 (Confidence limits for the mean), §1.3.6.6.4 (t distribution), §1.3.6.7.2 (Critical values of the Student's t distribution) and §7.1.4 (What are confidence intervals?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.2 (Confidence limits for the mean), §1.3.6.7.2 (Critical values of the Student's t distribution) and §7.1.4 (What are confidence intervals?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Senn, S., and Richardson, W. (1994). The first t-test. *Statistics in Medicine*, 13(8), 785–803.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
 - Trkulja, V., and Hrabač, P. (2020). The role of t test in beer brewing. *Croatian Medical Journal*, 61(1), 69–72.

@@ -310,5 +310,63 @@ def main():
               f"permutation GA (pop 50 x 200) {fmt(pg)} (runs at OPT: {sum(x == t for x in pg)}/{RUNS})")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # The eight-item example: first fit uses three bins in decreasing order and four in increasing order.
+    w8 = [6, 5, 5, 4, 4, 3, 2, 1]
+    assert l1_bound(w8, 10) == 3
+    assert first_fit(range(8), w8, 10) == [10, 10, 10]
+    assert first_fit(range(7, -1, -1), w8, 10) == [10, 9, 5, 6]
+    # Some order decodes to any given packing's bin count or better: list a packing bin by bin
+    # and first fit opens at most one new bin per listed bin. 2,000 random packings.
+    rng = random.Random(2026)
+    fewer = 0
+    for _ in range(2000):
+        n = rng.randint(5, 40)
+        w = [rng.uniform(0, 2) for _ in range(n)]
+        bins = []                                   # a random feasible packing: random bin with room
+        for i in rng.sample(range(n), n):
+            room = [b for b in bins if sum(w[j] for j in b) + w[i] <= CAP]
+            if room and rng.random() < 0.7:
+                rng.choice(room).append(i)
+            else:
+                bins.append([i])
+        rng.shuffle(bins)
+        order = [i for b in bins for i in b]
+        k = len(first_fit(order, w, CAP))
+        assert k <= len(bins)
+        fewer += k < len(bins)
+    print(f"  first fit on a packing listed bin by bin never used more bins than the packing "
+          f"(2,000 random packings; fewer in {fewer})")
+    # The 100-item baseline instance (101.24 kg): no order can give more than 13 bins, since
+    # all bins but the last hold more than 8 kg.
+    _, instances = reproduce_submission(42)
+    w = instances[("baseline", 100)]
+    assert round(sum(w), 2) == 101.24 and max(w) <= 2
+    assert 8 * 12 < sum(w) < 8 * 13
+    worst = 0
+    for _ in range(2000):
+        loads = first_fit(rng.sample(range(100), 100), w, CAP)
+        assert all(load > 8 for load in loads[:-1]) and len(loads) <= 13
+        worst = max(worst, len(loads))
+    print(f"  100-item instance: every bin but the last above 8 kg in 2,000 random orders; "
+          f"most bins used {worst} (bound 13)")
+    # Random assignment of N items to N labels occupies N (1 - (1 - 1/N)^N) labels on average:
+    # the formula against 20,000 simulated random individuals of 100 genes.
+    formula = 100 * (1 - (1 - 1 / 100) ** 100)
+    sim = sum(len({rng.randrange(100) for _ in range(100)}) for _ in range(20_000)) / 20_000
+    assert abs(sim - formula) < 0.1 and round(formula) == 63
+    print(f"  labels in use by a random 100-gene individual: formula {formula:.2f}, simulated {sim:.2f}")
+    # Encodings of a packing into k bins with labels from 0..N-1: N (N-1) ... (N-k+1), checked by
+    # brute force on 4 items in 2 bins with labels 0..3, then evaluated for 11 bins and 100 labels.
+    import itertools
+    groups = [0, 0, 1, 1]
+    same = sum(1 for c in itertools.product(range(4), repeat=4)
+               if all((c[i] == c[j]) == (groups[i] == groups[j]) for i in range(4) for j in range(4)))
+    assert same == math.perm(4, 2) == 12
+    print(f"  encodings of an 11-bin packing with labels 0..99: {math.perm(100, 11):.1e}")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

@@ -258,8 +258,134 @@ def section4():
           f"{agree} of {trials} random pairs")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # Two-point crossover, fixed positions 1, 5, 10 of L = 10: disrupted exactly when position 5
+    # lies in the swapped segment, 4 x 5 = 20 of the 36 pairs of cuts.
+    one, two, uni = disruption(10, [0, 4, 9])
+    assert abs(two - 20 / 36) < 1e-12 and round(two, 3) == 0.556 and one == 1.0 and uni == 0.75
+    assert disruption(10, [0, 9])[:2] == (1.0, 0.0)
+    count = sum(1 for c1, c2 in itertools.combinations(range(1, 10), 2) if c1 <= 4 and c2 >= 5)
+    assert count == 20 and math.comb(9, 2) == 36
+    # Bit-flip mutation at 1/L: P(no flip) below 1/e, P(exactly one flip) = (1 - 1/L)^(L-1) above it.
+    for L, p0, p1 in ((8, 0.3436, 0.3927), (20, 0.3585, 0.3774), (100, 0.3660, 0.3697)):
+        none, exactly_one = (1 - 1 / L) ** L, L * (1 / L) * (1 - 1 / L) ** (L - 1)
+        assert round(none, 4) == p0 and round(exactly_one, 4) == p1
+        assert abs(exactly_one - (1 - 1 / L) ** (L - 1)) < 1e-15 and none < math.exp(-1) < exactly_one
+    assert round(math.exp(-1), 4) == 0.3679
+    # Whole arithmetic recombination with 0 <= alpha <= 1 keeps children between the parents.
+    for k in range(101):
+        al = k / 100
+        assert 2 <= al * 2 + (1 - al) * 5 <= 5 and 2 <= (1 - al) * 2 + al * 5 <= 5
+    # SBX: c1 + c2 = p1 + p2 and c2 - c1 = beta (p2 - p1); the cumulative distribution of beta.
+    p1, p2 = 2.0, 5.0
+    for beta in (0.2, 0.8434, 1.0, 1.3572, 3.0):
+        c1 = 0.5 * ((1 + beta) * p1 + (1 - beta) * p2)
+        c2 = 0.5 * ((1 - beta) * p1 + (1 + beta) * p2)
+        assert abs(c1 + c2 - (p1 + p2)) < 1e-12 and abs((c2 - c1) - beta * (p2 - p1)) < 1e-12
+    F = lambda b, eta: 0.5 * b ** (eta + 1) if b <= 1 else 1 - 0.5 * b ** -(eta + 1)
+    assert round(F(1 / 3, 2), 3) == 0.019 and round(F(5 / 3, 2), 3) == 0.892
+    assert abs(2 * 0.5 / 3 - 1 / 3) < 1e-12 and abs(2 * 2.5 / 3 - 5 / 3) < 1e-12
+    print(f"   SBX eta = 2: P(child within 0.5 of 3.5) = F(1/3) = {F(1 / 3, 2):.4f}, "
+          f"P(child in [1, 6]) = F(5/3) = {F(5 / 3, 2):.4f}")
+    # BLX-alpha interval width is (1 + 2 alpha) d.
+    assert (5 + 0.5 * 3) - (2 - 0.5 * 3) == (1 + 2 * 0.5) * 3
+    # Polynomial mutation: the cumulative distribution of delta inverts the sampling formula,
+    # and its derivative is the density (eta + 1)(1 - |delta|)^eta / 2.
+    cdf = lambda dl, eta: 0.5 * (1 + dl) ** (eta + 1) if dl < 0 else 1 - 0.5 * (1 - dl) ** (eta + 1)
+    for eta in (2, 20):
+        for k in range(1, 1000):
+            u = k / 1000
+            dl = (2 * u) ** (1 / (eta + 1)) - 1 if u < 0.5 else 1 - (2 * (1 - u)) ** (1 / (eta + 1))
+            assert abs(cdf(dl, eta) - u) < 1e-12
+        for dl in (-0.9, -0.3, -0.05, 0.05, 0.4, 0.7):
+            h = 1e-6
+            slope = (cdf(dl + h, eta) - cdf(dl - h, eta)) / (2 * h)
+            assert abs(slope - 0.5 * (eta + 1) * (1 - abs(dl)) ** eta) < 1e-6
+    out2 = cdf(-0.3, 2) + (1 - cdf(0.7, 2))
+    out20 = cdf(-0.3, 20) + (1 - cdf(0.7, 20))
+    small20 = cdf(0.05, 20) - cdf(-0.05, 20)
+    assert abs(out2 - (0.5 * 0.7 ** 3 + 0.5 * 0.3 ** 3)) < 1e-12 and round(out2, 3) == 0.185
+    assert abs(out20 - (0.5 * 0.7 ** 21 + 0.5 * 0.3 ** 21)) < 1e-12 and round(out20, 4) == 0.0003
+    assert abs(small20 - (1 - 0.95 ** 21)) < 1e-12 and round(small20, 3) == 0.659
+    print(f"   polynomial mutation of 3 in [0, 10]: P(outside) = {out2:.4f} (eta_m 2), {out20:.5f} (eta_m 20); "
+          f"P(|move| < 0.5) = {small20:.4f} (eta_m 20)")
+    # PMX: the chains of the worked example, and every child a permutation on 10,000 random pairs.
+    P1 = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    P2 = [9, 3, 7, 8, 2, 6, 5, 1, 4]
+    assert P1.index(7) == 6 and P2[6] == 5 and P1.index(5) == 4 and P2[4] == 2      # 7 -> 5 -> 2
+    assert P1.index(4) == 3 and P2[3] == 8                                          # 4 -> 8
+    assert pmx(P1, P2, 3, 7) == [9, 3, 2, 4, 5, 6, 7, 1, 8]
+    rng = random.Random(1)
+    for _ in range(10_000):
+        n = rng.randint(4, 12)
+        q1, q2 = rng.sample(range(n), n), rng.sample(range(n), n)
+        i, j = sorted(rng.sample(range(n + 1), 2))
+        assert sorted(pmx(q1, q2, i, j)) == list(range(n))
+    print("   PMX: every child a permutation on 10,000 random pairs")
+    # Cycle crossover: within a cycle both parents hold the same set of values, so any choice
+    # of parent per cycle gives a permutation.
+    def cycles(a, b):
+        where = {v: i for i, v in enumerate(a)}
+        seen, out = set(), []
+        for s in range(len(a)):
+            if s in seen:
+                continue
+            cyc, i = [], s
+            while i not in seen:
+                seen.add(i)
+                cyc.append(i)
+                i = where[b[i]]
+            out.append(cyc)
+        return out
+    assert cycles(P1, P2) == [[0, 8, 3, 7], [1, 2, 6, 4], [5]]
+    for _ in range(2_000):
+        n = rng.randint(2, 12)
+        q1, q2 = rng.sample(range(n), n), rng.sample(range(n), n)
+        cs = cycles(q1, q2)
+        assert sorted(i for c in cs for i in c) == list(range(n))
+        child = [None] * n
+        for c in cs:
+            assert {q1[i] for i in c} == {q2[i] for i in c}
+            src = q1 if rng.random() < 0.5 else q2
+            for i in c:
+                child[i] = src[i]
+        assert sorted(child) == list(range(n))
+    print("   CX: cycles partition the positions and any choice of parent per cycle is a permutation "
+          "(2,000 random pairs)")
+    # Closed-tour edges changed by the permutation mutations: the article's examples, and the
+    # general bounds (swap at most 4, insert at most 3, inversion at most 2) on random moves.
+    def edges(t):
+        return {frozenset((t[i], t[(i + 1) % len(t)])) for i in range(len(t))}
+    def changed(t, s):
+        return (sorted(tuple(sorted(e)) for e in edges(t) - edges(s)),
+                sorted(tuple(sorted(e)) for e in edges(s) - edges(t)))
+    x = list(P1)
+    sw = list(x); sw[1], sw[4] = sw[4], sw[1]
+    ins = list(x); v = ins.pop(4); ins.insert(2, v)
+    inv = x[:1] + x[1:5][::-1] + x[5:]
+    assert changed(x, sw) == ([(1, 2), (2, 3), (4, 5), (5, 6)], [(1, 5), (2, 4), (2, 6), (3, 5)])
+    assert changed(x, ins) == ([(2, 3), (4, 5), (5, 6)], [(2, 5), (3, 5), (4, 6)])
+    assert changed(x, inv) == ([(1, 2), (5, 6)], [(1, 5), (2, 6)])
+    # An inversion can change fewer than two edges: reversing positions 2 to 9 of the nine
+    # cities gives the same closed tour traversed backward.
+    assert changed(x, x[:1] + x[1:][::-1]) == ([], [])
+    for _ in range(5_000):
+        n = rng.randint(5, 12)
+        t = rng.sample(range(n), n)
+        i, j = sorted(rng.sample(range(n), 2))
+        s = list(t); s[i], s[j] = s[j], s[i]
+        assert len(edges(t) - edges(s)) <= 4
+        s = list(t); v = s.pop(i); s.insert(rng.randrange(n), v)
+        assert len(edges(t) - edges(s)) <= 3
+        s = t[:i] + t[i:j + 1][::-1] + t[j + 1:]
+        assert len(edges(t) - edges(s)) <= 2
+    print("   edges changed: swap <= 4, insert <= 3, inversion <= 2 on 5,000 random moves each")
+
+
 if __name__ == "__main__":
     section1()
     section2()
     section3()
     section4()
+    reference_pass()

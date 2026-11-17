@@ -315,6 +315,124 @@ def part2(png):
         save_png(seed0)
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    a, b, c, d = ALPHA, BETA, GAMMA, DELTA
+    xs, ys = c / d, a / b
+    # equilibrium, and V convex with its minimum there
+    assert np.allclose(lv_rhs((xs, ys)), 0) and (xs, ys) == (20.0, 10.0)
+    v0 = lv_invariant(xs, ys)
+    rng = np.random.default_rng(0)
+    for x, y in rng.uniform(0.5, 80, size=(1000, 2)):
+        assert lv_invariant(x, y) > v0 or (abs(x - xs) < 1e-9 and abs(y - ys) < 1e-9)
+        # dV/dt = (delta - gamma/x) dx/dt + (beta - alpha/y) dy/dt = 0
+        dx, dy = lv_rhs((x, y))
+        assert abs((d - c / x) * dx + (b - a / y) * dy) < 1e-9
+    # linearization: du/dt = -(beta gamma / delta) v, dv/dt = (alpha delta / beta) u,
+    # so u'' = -alpha gamma u; compare with a finite-difference Jacobian
+    h = 1e-6
+    J = np.column_stack([(lv_rhs((xs + h, ys)) - lv_rhs((xs - h, ys))) / (2 * h),
+                         (lv_rhs((xs, ys + h)) - lv_rhs((xs, ys - h))) / (2 * h)])
+    assert np.allclose(J, [[0, -b * c / d], [a * d / b, 0]], atol=1e-6)
+    assert abs((-b * c / d) * (a * d / b) + a * c) < 1e-12
+    eig = np.linalg.eigvals(J)
+    assert np.allclose(sorted(abs(eig.imag)), [math.sqrt(a * c)] * 2, atol=1e-6)
+    period = 2 * math.pi / math.sqrt(a * c)
+    assert round(period, 3) == 5.130 and round(period / 4, 2) == 1.28
+    print(f"  linearization: frequency sqrt(alpha gamma) = {math.sqrt(a * c):.4f}, period {period:.3f}, "
+          f"quarter period {period / 4:.2f}")
+    # prey self-limitation, alpha x (1 - x/K): V falls at the rate (alpha delta / K)(x - x*)^2
+    # and the orbit from (10, 5) ends at the new equilibrium
+    K = 100.0
+    yk = (a / b) * (1 - xs / K)
+    assert (xs, round(yk, 12)) == (20.0, 8.0)
+
+    def rhs(s):
+        x, y = s
+        return np.array([a * x * (1 - x / K) - b * x * y, d * x * y - c * y])
+
+    def vk(x, y):
+        return d * (x - xs * math.log(x)) + b * (y - yk * math.log(y))
+
+    assert abs(d * (7.0 - xs * math.log(7.0)) + b * (3.0 - ys * math.log(3.0)) - lv_invariant(7.0, 3.0)) < 1e-12
+    for x, y in rng.uniform(0.5, 80, size=(1000, 2)):
+        dx, dy = rhs((x, y))
+        dv = d * (1 - xs / x) * dx + b * (1 - yk / y) * dy
+        assert abs(dv + (a * d / K) * (x - xs) ** 2) < 1e-9
+    s, dt = np.array([10.0, 5.0]), 0.001
+    v_prev = vk(*s)
+    for i in range(int(round(200 / dt))):
+        k1 = rhs(s)
+        k2 = rhs(s + 0.5 * dt * k1)
+        k3 = rhs(s + 0.5 * dt * k2)
+        k4 = rhs(s + dt * k3)
+        s = s + dt / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4)
+        if i % 1000 == 999:
+            v_now = vk(*s)
+            assert v_now <= v_prev + 1e-12
+            v_prev = v_now
+    assert abs(s[0] - xs) < 0.001 and abs(s[1] - yk) < 0.001
+    print(f"  self-limitation, K = {K:g}: equilibrium ({xs:g}, {yk:g}); orbit from (10, 5) at "
+          f"t = 200 is ({s[0]:.6f}, {s[1]:.6f})")
+    # LaSalle's hypotheses: V never increases along solutions from other starts either, the
+    # solutions stay in the region V <= V(start), and they end at the equilibrium
+    for start in ((60.0, 1.0), (2.0, 30.0), (20.0, 0.5)):
+        s2 = np.array(start)
+        v_start = v_last = vk(*s2)
+        for i in range(int(round(300 / 0.002))):
+            k1 = rhs(s2)
+            k2 = rhs(s2 + 0.001 * k1)
+            k3 = rhs(s2 + 0.001 * k2)
+            k4 = rhs(s2 + 0.002 * k3)
+            s2 = s2 + 0.002 / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4)
+            if i % 500 == 499:
+                v_now = vk(*s2)
+                assert v_now <= v_last + 1e-12 and v_now <= v_start and s2.min() > 0
+                v_last = v_now
+        assert abs(s2[0] - xs) < 1e-6 and abs(s2[1] - yk) < 1e-6, (start, s2)
+    # on the line x = x* the prey derivative is -beta x* (y - y*), zero only at y = y*
+    for y in (0.5, 4.0, 7.99, 8.01, 30.0):
+        assert abs(rhs((xs, y))[0] + b * xs * (y - yk)) < 1e-12 and rhs((xs, y))[0] != 0
+    assert abs(rhs((xs, yk))[0]) < 1e-12 and abs(rhs((xs, yk))[1]) < 1e-12
+    print("  self-limitation: V non-increasing and convergence to (20, 8) from three more starts")
+    # small cycles: u = cos(wt), v = (delta w / (beta gamma)) sin(wt) solves both linear equations
+    w = math.sqrt(a * c)
+    amp = d * w / (b * c)
+    for t in np.linspace(0, 10, 41):
+        u, v = math.cos(w * t), amp * math.sin(w * t)
+        du, dv = -w * math.sin(w * t), amp * w * math.cos(w * t)
+        assert abs(du + (b * c / d) * v) < 1e-12 and abs(dv - (a * d / b) * u) < 1e-12
+    # periodicity without self-limitation: the orbit from (10, 5) returns to its start
+    orbit = rk4((10.0, 5.0), 0.001, 6000)
+    dist = np.hypot(orbit[1000:, 0] - 10.0, orbit[1000:, 1] - 5.0)
+    k_ret = int(np.argmin(dist)) + 1000
+    assert dist.min() < 0.005 and abs(k_ret * 0.001 - 5.480) < 0.001
+    speed = np.hypot(*np.array([lv_rhs(p) for p in orbit[:k_ret:10]]).T)
+    assert speed.min() > 0.5
+    print(f"  orbit from (10, 5) returns to its start at t = {k_ret * 0.001:.3f}; "
+          f"smallest speed on it {speed.min():.2f}")
+    # exploitability of a mean strategy m: the largest of m_S - m_P, m_R - m_S, m_P - m_R
+    A = np.array([[0, -1, 1], [1, 0, -1], [-1, 1, 0]], dtype=float)
+    for m in rng.dirichlet(np.ones(3), size=200):
+        assert abs((A @ m).max() - max(m[2] - m[1], m[0] - m[2], m[1] - m[0])) < 1e-12
+    assert abs((A @ np.full(3, 1 / 3)).max()) < 1e-12 and (A @ np.array([1.0, 0, 0])).max() == 1
+    # master fitness in a perfect arms race over G = 300 generations
+    # (built from the win/tie/loss matrix: +1 against earlier champions, 0 against itself,
+    # -1 against later ones; master fitness is the row mean)
+    G = 300
+    idx = np.arange(G)
+    outcome = np.sign(idx[:, None] - idx[None, :]).astype(float)
+    mf = outcome.mean(axis=1)
+    assert all(abs(mf[g] - (2 * g - G + 1) / G) < 1e-12 for g in range(G))
+    assert round(mf[0], 3) == -0.997 and round(mf[-1], 3) == 0.997
+    assert abs((mf[-1] - mf[0]) - 598 / 300) < 1e-12 and round(598 / 300, 3) == 1.993
+    print(f"  master fitness, perfect arms race: {mf[0]:.3f} to {mf[-1]:.3f}, difference {mf[-1] - mf[0]:.3f}")
+
+
 if __name__ == "__main__":
-    part1()
-    part2("--png" in sys.argv)
+    if "--reference" in sys.argv:        # the hand checks only, without the experiments
+        reference_pass()
+    else:
+        part1()
+        part2("--png" in sys.argv)
+        reference_pass()

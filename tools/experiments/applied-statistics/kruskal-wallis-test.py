@@ -324,3 +324,171 @@ for rank_, ix in enumerate(order):
     i, j = pairs[ix]
     print(f'  Holm step {rank_ + 1}: {names[i]} vs {names[j]} p = {ps[ix]:.4f}, adjusted {running:.4f}')
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+from fractions import Fraction  # noqa: E402
+from itertools import permutations  # noqa: E402
+
+g_rp = np.random.default_rng(2026)
+
+
+def ss_ranks(groups):
+    """Between-groups and total sums of squares of the joint midranks, and the mean ranks."""
+    ns_ = np.array([len(x) for x in groups])
+    rk = sd.midranks(np.concatenate([np.asarray(x, float) for x in groups]))
+    idx_ = np.cumsum(np.concatenate([[0], ns_]))
+    rb_ = np.array([rk[idx_[i]:idx_[i + 1]].mean() for i in range(len(groups))])
+    mid = (ns_.sum() + 1) / 2
+    return (ns_ * (rb_ - mid) ** 2).sum(), ((rk - mid) ** 2).sum(), rb_, ns_
+
+
+# identities, on random data with and without ties
+for trial in range(300):
+    k_ = int(g_rp.integers(2, 6))
+    sizes_ = [int(g_rp.integers(1, 7)) for _ in range(k_)]
+    tied = trial % 2 == 0
+    groups_ = [g_rp.integers(0, 8, n_).astype(float) if tied else g_rp.standard_normal(n_) for n_ in sizes_]
+    N_ = sum(sizes_)
+    rr_ = kw(groups_)
+    ssb_, sst_, rb_, ns_ = ss_ranks(groups_)
+    if sst_ == 0:
+        continue
+    # computing formula = 12/(N(N+1)) SSB; with ties SST = N(N^2-1)/12 x C, and H = (N-1) SSB/SST
+    assert abs(rr_['H0'] - 12 / (N_ * (N_ + 1)) * ssb_) < 1e-9
+    assert abs(sst_ - N_ * (N_ ** 2 - 1) / 12 * rr_['C']) < 1e-9
+    assert abs(rr_['H'] - (N_ - 1) * ssb_ / sst_) < 1e-9
+    if not tied:
+        # H = sum (1 - n_i/N) Z_i^2 with Z_i the standardized mean rank
+        zi2 = (rb_ - (N_ + 1) / 2) ** 2 / ((N_ + 1) * (N_ - ns_) / (12 * ns_)) if all(ns_ < N_) else None
+        assert abs(rr_['H'] - ((1 - ns_ / N_) * zi2).sum()) < 1e-9
+    # F on the ranks is a function of H
+    if N_ > k_ and sst_ - ssb_ > 1e-9:
+        Fr_ = (ssb_ / (k_ - 1)) / ((sst_ - ssb_) / (N_ - k_))
+        assert abs(Fr_ - (rr_['H'] / (k_ - 1)) / ((N_ - 1 - rr_['H']) / (N_ - k_))) < 1e-7 * max(1, Fr_)
+    # two groups: H is the square of the rank-sum z without continuity correction, ties or not
+    if k_ == 2:
+        n1_, n2_ = sizes_
+        rk = sd.midranks(np.concatenate(groups_))
+        ts_ = sd.tie_sizes(np.concatenate(groups_))
+        varW_ = n1_ * n2_ / 12 * ((N_ + 1) - (ts_ ** 3 - ts_).sum() / (N_ * (N_ - 1)))
+        z_ = (rk[:n1_].sum() - n1_ * (N_ + 1) / 2) / math.sqrt(varW_)
+        assert abs(rr_['H'] - z_ * z_) < 1e-9
+print('identities (computing formula, tie factor, H = (N-1) SSB/SST, weighted squares, F on ranks, k = 2): 300 random samples')
+
+
+def enum_assign(rank_list, sizes_):
+    """Every assignment of the given ranks to groups of the given sizes: list of tuples of mean ranks."""
+    seen = {}
+    labels = [i for i, n_ in enumerate(sizes_) for _ in range(n_)]
+    for perm in set(permutations(labels)):
+        sums = [Fraction(0)] * len(sizes_)
+        for lab_, rk in zip(perm, rank_list):
+            sums[lab_] += rk
+        seen[perm] = tuple(s_ / n_ for s_, n_ in zip(sums, sizes_))
+    return list(seen.values())
+
+
+def h_exact(means_, sizes_, rank_list):
+    N_ = len(rank_list)
+    mid = Fraction(N_ + 1, 2)
+    ssb_ = sum(n_ * (m_ - mid) ** 2 for m_, n_ in zip(means_, sizes_))
+    sst_ = sum((rk - mid) ** 2 for rk in rank_list)
+    return (N_ - 1) * ssb_ / sst_
+
+
+# E(H) = k - 1 exactly, with and without ties; Var and Cov of mean ranks (for Dunn's comparisons)
+for rank_list, sizes_ in (([Fraction(i) for i in (1, 2, 3, 4)], (2, 1, 1)),
+                          ([Fraction(i) for i in (1, 2, 3, 4, 5, 6)], (3, 2, 1)),
+                          ([Fraction(3, 2), Fraction(3, 2), Fraction(3), Fraction(9, 2), Fraction(9, 2), Fraction(6)], (2, 2, 2)),
+                          ([Fraction(2), Fraction(2), Fraction(2), Fraction(4), Fraction(5)], (2, 2, 1))):
+    asg = enum_assign(rank_list, sizes_)
+    N_ = len(rank_list)
+    mid = Fraction(N_ + 1, 2)
+    hs = [h_exact(m_, sizes_, rank_list) for m_ in asg]
+    assert sum(hs) / len(hs) == len(sizes_) - 1
+    sig2_ = sum((rk - mid) ** 2 for rk in rank_list) / N_
+    for i_ in range(len(sizes_)):
+        var_i = sum((m_[i_] - mid) ** 2 for m_ in asg) / len(asg)
+        assert var_i == sig2_ / sizes_[i_] * Fraction(N_ - sizes_[i_], N_ - 1)
+        for j_ in range(i_ + 1, len(sizes_)):
+            cov_ij = sum((m_[i_] - mid) * (m_[j_] - mid) for m_ in asg) / len(asg)
+            assert cov_ij == -sig2_ / (N_ - 1)
+            var_diff = sum((m_[i_] - m_[j_]) ** 2 for m_ in asg) / len(asg)
+            assert var_diff == sig2_ * Fraction(N_, N_ - 1) * (Fraction(1, sizes_[i_]) + Fraction(1, sizes_[j_]))
+print('E(H) = k - 1, Var(mean rank), Cov = -sigma_r^2/(N - 1), Var(difference): exact enumeration, 4 small designs')
+# Dunn's bracket: N/(N-1) x variance of the midranks = N(N+1)/12 - sum(t^3 - t)/(12(N-1)), on the worked sample
+ties40 = np.array(res['ties'])
+sig2_40 = ((res['r'] - 20.5) ** 2).sum() / 40
+assert abs(40 / 39 * sig2_40 - (40 * 41 / 12 - (ties40 ** 3 - ties40).sum() / (12 * 39))) < 1e-9
+assert abs(40 / 39 * sig2_40 - 40 * 41 / 12 * res['C']) < 1e-9
+assert round(math.sqrt(40 / 39 * sig2_40 * 0.2), 3) == 5.224
+# the expansion of the square: sum n_i (Rbar_i - (N+1)/2)^2 = sum R_i^2/n_i - N(N+1)^2/4
+assert abs(sum(10 * (res['Rbar'][i] - 20.5) ** 2 for i in range(4)) - ((res['R'] ** 2 / 10).sum() - 40 * 41 ** 2 / 4)) < 1e-9
+
+print('\n-- Worked problems')
+# Problem 1: Kruskal and Wallis's bottle caps
+caps = [[340, 345, 330, 342, 338], [339, 333, 344], [347, 343, 349, 355]]
+rc = kw(caps)
+assert rc['r'].tolist() == [5, 9, 1, 6, 3, 4, 2, 8, 10, 7, 11, 12] and rc['R'].tolist() == [24, 14, 40] and rc['C'] == 1
+tot_c = 24 ** 2 / 5 + 14 ** 2 / 3 + 40 ** 2 / 4
+print(f'P1 bottle caps: R = {rc["R"].tolist()}, sum R^2/n = {tot_c:.3f}, H = {tot_c / 13:.4f} - 39 = {rc["H"]:.4f}, '
+      f'chi2(2) p = {rc["p"]:.4f} = exp(-H/2) = {math.exp(-rc["H"] / 2):.4f}; mean ranks {np.round(rc["Rbar"], 2).tolist()}')
+assert round(tot_c, 3) == 580.533 and round(tot_c / 13, 3) == 44.656 and round(rc['H'], 3) == 5.656
+assert round(rc['p'], 4) == 0.0591 and abs(rc['p'] - math.exp(-rc['H'] / 2)) < 1e-9
+assert np.round(rc['Rbar'], 2).tolist() == [4.8, 4.67, 10.0]
+assert (int(ge), cnt) == (1348, 27720) and round(ge / cnt, 4) == 0.0486      # the enumeration of Part 3
+assert len(rates) == 30 and round(sd.median_iqr(rates)[0], 4) == 0.0439      # null level of Part 4, four groups of 10
+# the power gains over the F test quoted for the shift models: normal, t3, exponential (percentage points)
+gains = [round(100 * (pw[name_]['KW'] - pw[name_]['F']), 1) for name_ in ('normal', 't3', 'exponential')]
+print('Kruskal-Wallis minus F, power in points (normal, t3, exponential):', gains)
+assert gains[0] < -3 and 9 <= gains[1] <= 10 and 11.5 <= gains[2] <= 12.5
+assert round(sd.chi2_cdf(5.991464547107979, 2), 6) == 0.95
+
+# Problem 2: the exact distribution of H for groups of 2, 1 and 1
+asg = enum_assign([Fraction(i) for i in (1, 2, 3, 4)], (2, 1, 1))
+hs = sorted(h_exact(m_, (2, 1, 1), [Fraction(i) for i in (1, 2, 3, 4)]) for m_ in asg)
+assert len(hs) == 12 == math.factorial(4) // 2
+dist211 = {h_: hs.count(h_) for h_ in sorted(set(hs))}
+assert dist211 == {Fraction(3, 10): 2, Fraction(9, 5): 4, Fraction(27, 10): 6}
+mean211 = sum(hs) / 12
+var211 = sum((h_ - mean211) ** 2 for h_ in hs) / 12
+assert mean211 == 2 and var211 == Fraction(37, 50)
+for pair, hval in (((1, 2), 2.7), ((3, 4), 2.7), ((1, 3), 1.8), ((2, 4), 1.8), ((1, 4), 0.3), ((2, 3), 2.7)):
+    rest = [x for x in (1, 2, 3, 4) if x not in pair]
+    val = 12 / 20 * (sum(pair) ** 2 / 2 + rest[0] ** 2 + rest[1] ** 2) - 15
+    assert abs(val - hval) < 1e-12
+print(f'P2 sizes (2, 1, 1): H distribution {dict((float(k_), v_) for k_, v_ in dist211.items())} of 12; mean {mean211}, variance {var211}')
+
+# Problem 3: two groups, the youngest and the oldest (values to 0.1 mm Hg, as in the article's Python block)
+g_y = [114.7, 110.7, 110.0, 114.0, 118.7, 114.0, 96.7, 100.0, 110.0, 94.0]
+g_o = [144.7, 156.0, 108.7, 134.0, 110.0, 122.7, 144.0, 126.0, 142.0, 115.3]
+assert np.round(S[0], 1).tolist() == g_y and np.round(S[3], 1).tolist() == g_o
+r3_ = kw([np.array(g_o), np.array(g_y)])
+assert r3_['R'].tolist() == [141, 69] and r3_['ties'] == [3, 2]
+h0_hand = 12 / (20 * 21) * (141 ** 2 / 10 + 69 ** 2 / 10) - 3 * 21
+c_hand = 1 - 30 / (20 ** 3 - 20)
+z3_ = 36 / math.sqrt(100 / 12 * (21 - 30 / (20 * 19)))
+print(f'P3 youngest vs oldest: H0 = {h0_hand:.4f}, C = {c_hand:.6f}, H = {r3_["H"]:.4f}; z = {z3_:.4f}, z^2 = {z3_ ** 2:.4f}; '
+      f'chi2(1) p = {r3_["p"]:.4f}')
+assert abs(r3_['H0'] - h0_hand) < 1e-9 and abs(r3_['C'] - c_hand) < 1e-12 and abs(r3_['H'] - z3_ ** 2) < 1e-9
+assert round(141 ** 2 / 10 + 69 ** 2 / 10, 1) == 2464.2 and round(h0_hand, 3) == 7.406 and round(c_hand, 5) == 0.99624
+assert round(r3_['H'], 3) == 7.434 and round(z3_, 3) == 2.726 and round(r3_['p'], 4) == 0.0064
+
+# Problem 4: the three older groups, ranked again among themselves
+g2_ = [116.0, 116.7, 131.3, 110.7, 112.7, 88.7, 96.0, 121.3, 95.0, 127.3]
+g3_ = [108.0, 112.7, 137.0, 103.3, 116.7, 114.0, 108.7, 112.7, 106.0, 133.3]
+assert np.round(S[1], 1).tolist() == g2_ and np.round(S[2], 1).tolist() == g3_
+r4_ = kw([np.array(g2_), np.array(g3_), np.array(g_o)])
+print('P4 three older groups: ranks', [r4_['r'][10 * i:10 * i + 10].tolist() for i in range(3)])
+print(f'   R = {r4_["R"].tolist()}, mean ranks {r4_["Rbar"].tolist()}, sum R^2/n = {(r4_["R"] ** 2 / 10).sum():.3f}, '
+      f'H0 = {r4_["H0"]:.4f}, ties {r4_["ties"]}, C = {r4_["C"]:.6f}, H = {r4_["H"]:.4f}, chi2(2) p = {r4_["p"]:.4f}')
+assert abs(r4_['p'] - math.exp(-r4_['H'] / 2)) < 1e-9
+assert r4_['R'].tolist() == [125.5, 128.0, 211.5] and r4_['R'].sum() == 30 * 31 / 2 and r4_['ties'] == [2, 3, 2]
+assert sorted(r4_['r'][:10].tolist()) == [1, 2, 3, 10, 12, 16, 17.5, 19, 22, 23]
+assert sorted(r4_['r'][10:20].tolist()) == [4, 5, 6, 7.5, 12, 12, 14, 17.5, 24, 26]
+assert sorted(r4_['r'][20:].tolist()) == [7.5, 9, 15, 20, 21, 25, 27, 28, 29, 30]
+assert round((r4_['R'] ** 2 / 10).sum(), 2) == 7686.65 and round(12 / (30 * 31) * 7686.65, 3) == 99.183
+assert round(r4_['H0'], 3) == 6.183 and abs(r4_['C'] - (1 - 36 / (30 ** 3 - 30))) < 1e-12 and round(r4_['C'], 6) == 0.998665
+assert round(r4_['H'], 3) == 6.191 and round(r4_['p'], 4) == 0.0453 and r4_['H'] > 5.991464547107979
+assert np.round(r4_['Rbar'], 2).tolist() == [12.55, 12.8, 21.15]
+print('reference pass checks passed')

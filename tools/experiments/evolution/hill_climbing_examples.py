@@ -318,9 +318,103 @@ def report_mutation(n=100):
     print(f'  P(no bit flips) = {(1 - 1 / n) ** n:.4f}')
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # 2-opt neighborhood size: pairs of non-adjacent edges, and the tours they give are distinct.
+    for n, want in ((8, 20), (100, 4850)):
+        pairs = [(i, j) for i in range(n) for j in range(i + 1, n)
+                 if (j - i) % n not in (1, n - 1)]
+        assert len(pairs) == want == n * (n - 3) // 2 == n * (n - 1) // 2 - n
+    tours = set()
+    for i in range(8):
+        for j in range(i + 1, 8):
+            if (j - i) % 8 in (1, 7):
+                continue
+            t = list(range(8))
+            t[i + 1:j + 1] = t[i + 1:j + 1][::-1]      # remove edges (i, i+1) and (j, j+1)
+            edges = frozenset(frozenset((t[k], t[(k + 1) % 8])) for k in range(8))
+            tours.add(edges)
+    assert len(tours) == 20
+    # the move of the figure: A..H = 0..7, remove B-C and F-G, giving A B F E D C G H
+    t = list(range(8))
+    t[2:6] = t[2:6][::-1]
+    assert ''.join('ABCDEFGH'[k] for k in t) == 'ABFEDCGH'
+    print('  2-opt: 20 moves on 8 cities (20 distinct tours), 4,850 on 100')
+
+    # Crossing edges: for segments a-b and c-d that cross at an interior point, both other
+    # pairings are strictly shorter (triangle inequality through the crossing point).
+    rng = np.random.default_rng(0)
+    checked = 0
+    while checked < 10000:
+        a, b, c, d = rng.random((4, 2))
+        den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+        if abs(den) < 1e-9:
+            continue
+        s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den
+        u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+        if not (0.01 < s < 0.99 and 0.01 < u < 0.99):
+            continue
+        dist = lambda p, q: float(np.hypot(*(p - q)))
+        old = dist(a, b) + dist(c, d)
+        assert dist(a, c) + dist(b, d) < old and dist(a, d) + dist(b, c) < old
+        checked += 1
+    print(f'  crossing edges: both reconnections shorter in {checked} random crossings')
+
+    # Expected time for the walk on 0..m, turned back at 0, to reach m: e_i = m^2 - i^2.
+    m = 6
+    e = [m * m - i * i for i in range(m + 1)]
+    assert e[m] == 0 and e[0] == 1 + e[1]
+    assert all(e[i] == 1 + (e[i - 1] + e[i + 1]) / 2 for i in range(1, m))
+    assert e[0] == 36
+    series = sum((1 - shoulder_crossing_probability(k)) for k in range(0, 5000))
+    assert abs(series - 36) < 1e-6
+    assert round(shoulder_crossing_probability(), 4) == 0.9612
+    print(f'  shoulder walk: expected sideways moves {e[0]} (series {series:.6f})')
+
+    # 1-D example: starts 0..13 end at x = 8, which has no neighbor of equal height.
+    f = LANDSCAPE_1D
+    assert all(strict_end_1d(x)[0] == 8 for x in range(0, 14))
+    assert f[7] < f[8] > f[9]
+    s = sideways_success_1d()
+    assert all(s[x] == 0 for x in list(range(0, 14)) + list(range(43, 61)))
+    ends = [strict_end_1d(x)[0] for x in range(43, 61)]
+    assert len(ends) == 18 and all(e in range(45, 51) or e == 60 for e in ends)
+    # different pairs of removed edges give different tours, for several sizes
+    for n in (5, 6, 9, 12):
+        seen = set()
+        for i in range(n):
+            for j in range(i + 1, n):
+                if (j - i) % n in (1, n - 1):
+                    continue
+                t = list(range(n))
+                t[i + 1:j + 1] = t[i + 1:j + 1][::-1]
+                seen.add(frozenset(frozenset((t[k], t[(k + 1) % n])) for k in range(n)))
+        assert len(seen) == n * (n - 3) // 2
+
+    # Ridge: all four one-coordinate moves from (k, k) give 2k - 9 or 2k - 11.
+    for k in range(11):
+        assert ridge(k, k) == 2 * k
+        for dx, dy, _ in MOVES:
+            x, y = k + dx, k + dy
+            if 0 <= x <= 10 and 0 <= y <= 10:
+                assert ridge(x, y) == (2 * k - 9 if dx + dy == 1 else 2 * k - 11)
+    print('  ridge: neighbors of (k, k) are worth 2k - 9 and 2k - 11')
+
+    # Grid: at (17, 5) first improvement reads only "up" (556 > 532) and moves there.
+    row = climb_2d(17, 4, 'first')[1]
+    assert row[:3] == (17, 5, 532) and row[4] == 1 and row[5] == 'up'
+    assert dict(row[3])['up'] == 556 and dict(row[3])['left'] == 582
+
+    # (1+1) EA, n = 100, one particular string two bits away.
+    p2 = (1 / 100) ** 2 * (1 - 1 / 100) ** 98
+    assert f'{p2:.2g}' == '3.7e-05' and round(1 / p2, -2) == 26800
+    print('  all reference-pass checks passed')
+
+
 if __name__ == '__main__':
     report_mutation()
     report_1d()
     diff = report_2d()
     report_ridge()
     report_kro()
+    reference_pass()

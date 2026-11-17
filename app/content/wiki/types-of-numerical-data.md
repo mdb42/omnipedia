@@ -19,7 +19,7 @@ Here is one line of a health survey, the record of a man examined in the Nationa
 | Body mass index (BMI) | 30.8 kg/m² |
 | Health in general | 3 ("Good") |
 
-Every entry is stored as a number, and a computer will happily average any column. Only some of the averages mean anything. Which ones, and how can we tell before computing them?
+Every entry is stored as a number, and a computer will happily average any column. Only some of the averages mean anything. Which ones, and how can we tell before computing them? The answer depends on what each column records, not on its digits, and it can be read from the survey's documentation before any arithmetic is done.
 
 Consider four columns. The average of the sex codes is a proportion. The average of the race codes is nonsense. The average of the health ratings is a number whose meaning depends on an assumption nobody stated. And the average of the blood pressures is the most natural summary there is. The difference lies not in the numbers but in what they record. The **type** of a variable, in the sense of this article, is the kind of measurement its numbers come from, and it decides which summaries describe the variable faithfully.
 
@@ -54,17 +54,15 @@ The codes are names written as digits. The survey documentation notes that code 
 
 What survives such a relabeling is all that nominal data can say: which category each person is in, how many people are in each, and therefore which category is most common. The **mode**, the most frequent category, is non-Hispanic White (code 3).
 
-The mean of the codes, 3.509, describes nothing. Relabel the categories in order of size (3 becomes 1, 4 becomes 2, and so on), and the mean is 2.676 for exactly the same people. A statistic that changes when nothing about the people changes is a statistic of the labels, not of the data.
+The mean of the codes, 3.509, describes nothing. Relabel the categories in order of size (3 becomes 1, 4 becomes 2, 6 becomes 3, 1 becomes 4, 2 becomes 5 and 7 becomes 6), and the mean is 2.550 for exactly the same people. A statistic that changes when nothing about the people changes is a statistic of the labels, not of the data.
 
-**Check your understanding.** Suppose the survey had used code 70 instead of 7 for the last category. Which of the summaries above would change: the counts, the mode, or the mean of the codes?
-
-Only the mean, which would rise, though nothing about the 278 people has changed. The counts, the shares and the mode belong to the categories, not to the digits that name them.
+**Example (one code changed).** Had the survey used code 70 instead of 7 for the last category, only the mean of the codes would change. Each of the 278 adults in that category would add 63 more to the sum of the codes, so the mean would rise by $63 \times 278/5247 = 3.338$, from 3.509 to 6.847, though nothing about the 278 people has changed. The counts, the shares and the mode belong to the categories, not to the digits that name them, and stay as they are.
 
 ### Binary data and proportions
 
 A nominal variable with two categories is **binary** (or dichotomous): sex as recorded here, or whether a person has hypertension. Binary data have one special property. If the two categories are coded 0 and 1, the mean of the codes is the proportion of ones.
 
-Among the 5,247 adults, 2,700 are women. The mean of an indicator that is 1 for a woman and 0 for a man is $2700/5247 = 0.5146$, the proportion of women. That is why a proportion can be treated as a sample mean, the starting point of [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]]. The coding 0 and 1 is a choice, but a natural one, and the course uses it throughout.
+Among the 5,247 adults, 2,700 are women. The mean of an indicator that is 1 for a woman and 0 for a man is $2700/5247 = 0.5146$, the proportion of women. The reason is one line of arithmetic: the sum of $n$ codes that are each 0 or 1 is the number of ones, so the mean is that number divided by $n$. That is why a proportion can be treated as a sample mean, the starting point of [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]]. The coding 0 and 1 is a choice, but a natural one, and the course uses it throughout.
 
 So the sex codes can be averaged and the race codes cannot. The next variable sits between the two: its codes carry more than names, but less than quantities.
 
@@ -104,11 +102,11 @@ The younger adults rate their health better than the older ones under every codi
 - with codes 1 to 5, and with excellent scored as $-5$, the adults aged 60 to 69 have the higher (worse) mean;
 - with poor scored as 10, the order reverses, and the adults aged 70 and over have the worse mean.
 
-All three codings respect the order of the categories, and all three are equally faithful to the data. So which group is in worse health? The difference between the two pairs is visible in their cumulative shares.
+All three codings respect the order of the categories, and all three are equally faithful to the data. So the ordinal data alone do not say which of the two older groups is in worse health. The difference between the two pairs is visible in their cumulative shares.
 
 {{figure: cumulative-health.svg | Cumulative shares of self-rated health (the share at each rating or better). Left: notice that the younger group's curve lies above the older group's at every rating, so every order-preserving coding gives the younger group the better mean. Right: the curves for ages 60 to 69 and 70 and over cross. The older group has more adults at "very good or better" (33.3% against 28.7%) and at "good or better", but fewer at "fair or better", because more of them rate their health poor (6.9% against 4.9%). So the order of the two means depends on the coding.}}
 
-The pattern is a general fact, and it has a short proof. Here is the idea in plain words. A mean of codes can be rewritten as a sum over the cumulative shares, each weighted by a gap between neighboring codes. If one group's cumulative shares are larger everywhere, every term favors it, whatever the gaps. If the curves cross, a large enough gap at the right place can tip the sum either way.
+What the figure shows for these two pairs is an instance of a general fact, proved below. Here is the idea in plain words. A mean of codes can be rewritten as a sum over the cumulative shares, each weighted by a gap between neighboring codes. If one group's cumulative shares are larger everywhere, every term favors it, whatever the gaps. If the curves cross, a large enough gap at the right place can tip the sum either way.
 
 **The formal version.** Let a rating have $K$ ordered categories. Let $p_k$ be the share of a group in category $k$, and let $F(k) = p_1 + \cdots + p_k$ be the cumulative share at category $k$ or better, with $F(0) = 0$ and $F(K) = 1$.
 
@@ -136,15 +134,17 @@ $$\text{mean}_A - \text{mean}_B = -\sum_{k=1}^{K-1} g_k\,\delta_k.$$
 
 If every $\delta_k \ge 0$, every term of the sum is nonnegative, so the difference is at most zero whatever the gaps are. It is negative if some $\delta_k > 0$, and zero if every $\delta_k = 0$.
 
-If instead $\delta_j > 0$ and $\delta_m < 0$, take every gap equal to 1 except $g_j = G$. The difference is $-G\delta_j - \sum_{k \ne j}\delta_k$. It is negative once $G > \sum_{k \ne j}|\delta_k| / \delta_j$, so A has the smaller mean. Taking instead every gap equal to 1 except $g_m = G$, with $G > \sum_{k \ne m}|\delta_k| / |\delta_m|$, makes the difference positive, so A has the larger mean. $\square$
+If instead $\delta_j > 0$ and $\delta_m < 0$, take every gap equal to 1 except $g_j = G$. The difference is $-G\delta_j - \sum_{k \ne j}\delta_k$. Since $-\sum_{k \ne j}\delta_k \le \sum_{k \ne j}|\delta_k|$, the difference is at most $-G\delta_j + \sum_{k \ne j}|\delta_k|$, which is negative once $G > \sum_{k \ne j}|\delta_k| / \delta_j$. So A has the smaller mean.
 
-**Check your understanding.** The cumulative shares of the adults aged 18 to 39, at "excellent", "very good or better", "good or better" and "fair or better", are 0.166, 0.468, 0.834 and 0.982. Those of the adults aged 60 and over are 0.073, 0.308, 0.690 and 0.942. Could some increasing coding, however lopsided, give the older group the better mean?
+Taking instead every gap equal to 1 except $g_m = G$, the difference is $-G\delta_m - \sum_{k \ne m}\delta_k = G|\delta_m| - \sum_{k \ne m}\delta_k$, which is at least $G|\delta_m| - \sum_{k \ne m}|\delta_k|$. That is positive once $G > \sum_{k \ne m}|\delta_k| / |\delta_m|$, so A has the larger mean. $\square$
 
-No. The younger group's share is larger at every one of the four categories, so every $\delta_k$ is positive (taking A as the younger group). The proposition then says the younger group's mean is smaller, that is, better, under every increasing coding. The three codings in the table are three instances, and no fourth can disagree.
+**Example (no coding can reverse the younger and older adults).** No increasing coding, however lopsided, gives the adults aged 60 and over a better mean rating than the adults aged 18 to 39. The cumulative shares of the younger group, at "excellent", "very good or better", "good or better" and "fair or better", are 0.166, 0.468, 0.834 and 0.982. Those of the older group are 0.073, 0.308, 0.690 and 0.942. The younger group's share is larger at every one of the four categories, so every $\delta_k$ is positive (taking A as the younger group): 0.092, 0.160, 0.145 and 0.040. The proposition then says the younger group's mean is smaller, that is, better, under every increasing coding. The three codings in the table are three instances, and no fourth can disagree.
 
-When one cumulative distribution lies entirely above another, the first group is said to be **stochastically smaller** (here, healthier), and every reasonable summary of an ordinal rating agrees on the comparison. When the distributions cross, the ordinal data alone do not say which group is better off. A mean of codes appears to settle the question only because the codes have quietly decided it.
+**Example (the two older groups).** For the adults aged 60 to 69 (A) and 70 and over (B), the differences $\delta_k$ are $-0.002$, $-0.046$, $-0.010$ and $+0.020$. The curves cross between "good or better" and "fair or better", so the proposition's second part applies, and the table shows both orders. The second worked problem below finds the exact code for "poor" at which the order changes.
 
-This is the sense in which the mean is not a statistic of ordinal data. It is also why the comparisons of ordinal outcomes in [[nonparametric-methods|Nonparametric Methods]] are built on ranks, which use the order and nothing else.
+**Example (a common misstatement).** "The median is meaningful for ordinal data and the mean is not" is a common summary, and it is too blunt in both halves. The precise statement is the proposition. A comparison of two groups' mean codes is meaningful, in the sense that every order-preserving coding gives the same answer, exactly when one group's cumulative shares lie on or above the other's at every category. The first group is then said to be **stochastically smaller** (here, healthier). That holds for the younger and older adults. When the curves cross, as for the two older groups, the ordinal data alone do not say which group is better off, and a mean of codes appears to settle the question only because the codes have quietly decided it. The median has its own limit: all four groups in the table have the same median rating, "good", so it cannot separate even the younger adults from the older ones.
+
+This is also why the comparisons of ordinal outcomes in [[nonparametric-methods|Nonparametric Methods]] are built on ranks, which use the order and nothing else.
 
 ### Ordinal categories made from measurements
 
@@ -176,7 +176,7 @@ The proposition above showed that comparisons of ordinal data are safe when they
 
 Ranking a set of values replaces each by its position in order. Eight adults drawn from the survey (seed 3 in the script) have systolic pressures 120.0, 104.7, 124.0, 116.7, 117.3, 125.3, 118.7 and 134.0 mm Hg, rounded to one decimal. Their ranks, from smallest to largest, are 5, 1, 6, 2, 3, 7, 4 and 8. Tied values share the average of the positions they occupy (the **midrank**), so two values tied for third and fourth both get 3.5.
 
-Ranks are sometimes listed as a separate type of data. They are better thought of as a transformation that turns any data with an order into ordinal data of a standard form: whatever the original scale, the ranks of $n$ values without ties are the numbers 1 to $n$.
+**Example (a common misstatement).** "Ranked data" is often listed as a fifth type of data beside nominal, ordinal, discrete and continuous. Ranks are better thought of as a transformation that turns any data with an order into ordinal data of a standard form: whatever the original scale, the ranks of $n$ values without ties are the numbers 1 to $n$.
 
 That is their strength. A statistic computed from ranks is unaffected by:
 
@@ -186,9 +186,7 @@ That is their strength. A statistic computed from ranks is unaffected by:
 
 Its distribution under a null hypothesis can also be found by counting. [[nonparametric-methods|Nonparametric Methods]] builds the sign, signed-rank, rank-sum and Kruskal–Wallis tests on exactly this property.
 
-**Check your understanding.** Suppose the eight pressures were converted to kilopascals, or the largest one, 134.0, were misrecorded as 1340. What would happen to the ranks?
-
-Nothing. Both changes keep the order of the eight values, so the ranks stay 5, 1, 6, 2, 3, 7, 4 and 8.
+**Example (ranks under a change of units and under an error).** The ranks of the eight pressures do not change if the pressures are converted to kilopascals, or if the largest one, 134.0, is misrecorded as 1340. Multiplying every value by 0.133322 keeps their order, and 1340 is still the largest of the eight. A rank is determined by the order alone, so the ranks stay 5, 1, 6, 2, 3, 7, 4 and 8 in both cases.
 
 The nominal and ordinal types are about categories. The other two types are about numbers that measure an amount, and they start with counting.
 
@@ -206,9 +204,7 @@ The mean household size is 3.148 people, the median 3 and the mode 2. The table 
 
 A value recorded as "at least 7" is said to be **top-coded** or censored. Its recorded value is a lower bound, and that has consequences for the summaries.
 
-**Check your understanding.** Suppose we learned the true sizes of the 235 households recorded as 7. Which of the three summaries, mean, median or mode, could change, and in which direction?
-
-Only the mean, and only upward. Every true size is 7 or more, so the true mean is at least 3.148. The median depends only on which side of 3 each person falls, and every top-coded household stays above 3. The mode, 2, keeps its 1,603 adults.
+**Example (what top-coding can change).** If the true sizes of the 235 households recorded as 7 were known, only the mean could change, and only upward. Every true size is 7 or more, so the true mean is at least 3.148. The median depends only on which side of 3 each person falls: 2,330 adults live in households of 1 or 2 and 977 in households of 3, so the middle adult of the 5,247 is in a household of 3 wherever the top-coded households lie above it. The mode, 2, keeps its 1,603 adults, and no size of 7 or more can be held by more than the 235 top-coded adults.
 
 ## Continuous data
 
@@ -242,9 +238,7 @@ Stevens (1946) arranged the four scales, nominal, ordinal, interval and ratio, i
 
 Each is also defined by the transformations that leave it unchanged. His criterion for an appropriate statistic was **invariance**: a statistic is appropriate for a scale if its meaning survives every transformation the scale allows. His table lists, cumulatively, the number of cases, the mode and contingency correlation for nominal scales; the median and percentiles for ordinal scales; the mean, the standard deviation and correlation for interval scales; and the coefficient of variation for ratio scales. The demonstration with the race codes and the recoding of the health ratings above are instances of this criterion.
 
-**Check your understanding.** The coefficient of variation is the standard deviation divided by the mean. Why does Stevens allow it for blood pressure but not for temperature in degrees Celsius?
-
-Converting units on a ratio scale multiplies every value by the same $a$, so the standard deviation and the mean both scale by $a$ and their ratio is unchanged. Converting Celsius to Fahrenheit also adds 32. That shift moves the mean but not the standard deviation, so the ratio changes, and its value depends on where the arbitrary zero was put.
+**Example (the coefficient of variation needs a ratio scale).** The coefficient of variation is the standard deviation divided by the mean, and Stevens allows it for blood pressure but not for temperature in degrees Celsius, because only a ratio scale leaves it unchanged. Converting units on a ratio scale multiplies every value by the same $a > 0$, so the standard deviation and the mean both scale by $a$ and their ratio is unchanged. Converting Celsius to Fahrenheit multiplies by 1.8 and also adds 32. The shift moves the mean but not the standard deviation, so the ratio changes: its value depends on where the arbitrary zero was put. [[measures-of-center-and-spread|Measures of Center and Spread]] proves both scaling rules.
 
 ## What the classification is for
 
@@ -261,18 +255,58 @@ Velleman and Wilkinson (1993) went further. They argued that the scale type of d
 
 The view this course takes follows from both. The type of a variable is a fact about how its values were produced and what they record. It should be the first thing an analysis establishes, because it decides which summaries and graphs describe the data faithfully and which inferential methods have their assumptions met.
 
-But the type does not by itself dictate the analysis.
+But the type does not by itself dictate the analysis. What matters is to know which assumption each summary adds, and to check whether the conclusion depends on it.
 
-- The race codes cannot be averaged meaningfully for any question.
-- The health ratings can be averaged when the result is checked against a coding-free comparison, like the cumulative shares above.
-- A household count can be treated as continuous when its values are many.
-- Blood pressure can be cut into categories when the question is clinical.
+## Worked problems
 
-What matters is to know which assumption each summary adds, and to check whether the conclusion depends on it.
+The first problem is an exercise from the course text's chapter on descriptive statistics (Pagano, Gauvreau and Mattie, 2022), restated in our own words. The other three are posed on this article's NHANES data, and the script named under "In Python" computes every number in them and asserts the ones quoted.
 
-## Corrections to the course notes
+**Problem 1 (classifying nine measurements).** *Classify each measurement as nominal, ordinal, discrete or continuous: (a) the number of suicides in the United States in a given year; (b) response to a treatment, recorded as no response, minor improvement, major improvement or complete recovery; (c) the concentration of lead in a sample of water; (d) political party affiliation; (e) the presence or absence of hepatitis C; (f) the length of time a cancer patient survives after diagnosis; (g) the number of previous miscarriages an expectant mother has had; (h) satisfaction with care during a hospital admission, recorded as poor, fair, good, very good or excellent; (i) the age of a child undergoing tonsillectomy.*
 
-The unit's source notes list ranked data as a fifth type alongside nominal, ordinal, discrete and continuous. This article presents ranks instead as a transformation of ordered data into standard ordinal form, the way they are used in the course's nonparametric unit. The notes also say that the median is meaningful for ordinal data while the mean is not. The proposition above states the condition under which a comparison of means of ordinal codes does not depend on the coding.
+*Solution.* The test for each is what the recorded values can be trusted to say: only which category (nominal), also an order (ordinal), a count (discrete), or an amount on a continuum (continuous).
+
+- (a) and (g) are **discrete**. Each is a count of events, a whole number with a meaningful zero and meaningful differences.
+- (b) and (h) are **ordinal**. The categories have an order, from no response to complete recovery and from poor to excellent, but nothing fixes the distance between neighboring categories. The satisfaction scale in (h) has the same form as the self-rated health item of this article.
+- (c) and (f) are **continuous**. A concentration and a length of time can take any value in an interval, whatever precision they are recorded to.
+- (d) is **nominal**: parties are names with no order.
+- (e) is **nominal** and binary. Coded 0 and 1, its mean is the proportion with hepatitis C.
+- (i) is **continuous**, since age is elapsed time. It is usually recorded in completed years, and the record is then a discrete version of a continuous quantity, as the NHANES ages are.
+
+**Problem 2 (the code at which the comparison reverses).** *Score the health ratings as 1, 2, 3 and 4 for excellent to fair and as $c > 4$ for poor. For which values of $c$ do the adults aged 60 to 69 have a worse (higher) mean than the adults aged 70 and over?*
+
+*Solution.* The answer is every $c$ with $4 < c < 6.931$. At $c = 6.931$ the two means are equal, and above it the order reverses. Take A as ages 60 to 69 and B as ages 70 and over. Their cumulative shares at the first four ratings are
+
+| | Excellent | Very good or better | Good or better | Fair or better |
+|---|---|---|---|---|
+| A, ages 60 to 69 | 0.0725 | 0.2870 | 0.6846 | 0.9510 |
+| B, ages 70 and over | 0.0743 | 0.3326 | 0.6951 | 0.9313 |
+| $\delta_k = F_A(k) - F_B(k)$ | $-0.0018$ | $-0.0456$ | $-0.0105$ | $+0.0198$ |
+
+The gaps between neighboring codes are $g_1 = g_2 = g_3 = 1$ and $g_4 = c - 4$. By the proposition,
+
+$$\text{mean}_A - \text{mean}_B = -\sum_{k=1}^{4} g_k\,\delta_k = -(\delta_1 + \delta_2 + \delta_3) - (c - 4)\,\delta_4 = 0.0579 - 0.0198\,(c - 4).$$
+
+This is positive, so that A has the worse mean, exactly when $c - 4 < 0.0579/0.0198$. With the unrounded shares the quotient is 2.931 (the four-decimal values shown give 2.92), so the means tie at $c = 6.93$. The script confirms the sign on either side: the difference is $+0.0382$ at $c = 5$ and $+0.0184$ at $c = 6$, then $-0.0014$ at $c = 7$ and $-0.0607$ at $c = 10$. A researcher who scores "poor" as 6 and one who scores it as 7 reach opposite conclusions from the same answers.
+
+**Problem 3 (midranks with ties).** *Round the eight systolic pressures of the section on ranks to whole numbers, 120, 105, 124, 117, 117, 125, 119 and 134 mm Hg. Find their ranks, and the sum of the ranks.*
+
+*Solution.* In increasing order the values are 105, 117, 117, 119, 120, 124, 125 and 134. The two values of 117 occupy positions 2 and 3, so each gets the midrank $(2 + 3)/2 = 2.5$. The others take their positions. In the original order the ranks are
+
+$$5,\ 1,\ 6,\ 2.5,\ 2.5,\ 7,\ 4,\ 8,$$
+
+and they sum to 36. That is $n(n+1)/2 = 8 \times 9/2$, the sum of the positions 1 to 8. The sum is the same with or without ties, because a midrank replaces the positions of a tied block by their average, which leaves the block's total unchanged. Rounding changed one thing: before rounding, 116.7 and 117.3 had ranks 2 and 3.
+
+**Problem 4 (bounds from top-coded data).** *The mean household size, with the 235 top-coded households counted as 7, is 3.148. (a) What would the mean be if those households in fact averaged 8 people, or 10? (b) How large would they have to be, on average, for the true mean to reach 3.5? (c) Can the same reasoning bound the median?*
+
+*Solution.* (a) Raising each of the 235 recorded values from 7 to an average of $m$ adds $235\,(m - 7)$ to the sum of the 5,247 sizes, so
+
+$$\text{mean} = 3.148 + \frac{235\,(m - 7)}{5247}.$$
+
+For $m = 8$ this is $3.148 + 0.045 = 3.193$, and for $m = 10$ it is $3.148 + 0.134 = 3.282$.
+
+(b) Setting the mean to 3.5 gives $m = 7 + (3.5 - 3.148) \times 5247/235 = 14.86$, using the unrounded mean. The top-coded households would have to average almost 15 people. The recorded mean of 3.148 is a lower bound for the true mean, and each additional person per top-coded household raises it by only $235/5247 = 0.045$.
+
+(c) No bound is needed: the median is exactly 3 whatever the true sizes are. Of the 5,247 adults, 2,330 live in households of 1 or 2 and 977 in households of 3. Half of 5,247 is 2,623.5, which falls among the adults in households of 3, and top-coding changes no value below 7.
 
 ## What we have learned
 

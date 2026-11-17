@@ -5,15 +5,15 @@ tags: evolutionary computation, neuroevolution, NEAT, neural networks, speciatio
 topic: neuroevolution
 ---
 
-The [[fixed-topology-neuroevolution|fixed 2-2-1 network]] solved XOR because a person had already chosen its two hidden units. Suppose instead that evolution starts from a network with no hidden units at all, just two inputs and a bias wired to one output. Can it discover that XOR needs a hidden unit, grow one, and tune its weights, all without help? And when two such networks have grown differently, how can they be crossed?
+The [[fixed-topology-neuroevolution|fixed 2-2-1 network]] solved XOR because a person had already chosen its two hidden units. Suppose instead that evolution starts from a network with no hidden units at all, just two inputs and a bias wired to one output. The method of this article lets it discover that XOR needs a hidden unit, grow one, and tune its weights, all without help: the reimplementation below does so in 99 of 100 seeded runs. The method also gives a rule for crossing two networks that have grown differently, which lines their genes up by their history.
 
-Letting evolution choose the structure sounds like a straightforward extension, and many systems tried it in the 1990s. Stanley and Miikkulainen (2002) identified three questions that such a system must answer:
+Letting evolution choose the structure sounds like a straightforward extension, and many systems tried it in the 1990s. Stanley and Miikkulainen (2002) identified three problems that such a system must solve:
 
-- Is there a genetic representation that lets networks of different shapes cross over in a meaningful way?
-- How can a new piece of structure, which usually lowers fitness until its weights are tuned, survive long enough to be tuned?
-- How can networks be kept small without adding a penalty for size to the fitness function?
+- finding a genetic representation that lets networks of different shapes cross over in a meaningful way;
+- letting a new piece of structure, which usually lowers fitness until its weights are tuned, survive long enough to be tuned;
+- keeping networks small without adding a penalty for size to the fitness function.
 
-**NeuroEvolution of Augmenting Topologies** (NEAT) is their answer to all three. It has three components, and each maps onto one question: historical markings, speciation, and growth from minimal structure. Later articles in this unit build on NEAT's genome and its compatibility distance.
+**NeuroEvolution of Augmenting Topologies** (NEAT) is their answer to all three. It has three components, and each maps onto one problem, in the same order: historical markings, speciation, and growth from minimal structure. Later articles in this unit build on NEAT's genome and its compatibility distance.
 
 First we describe the genome and its two structural mutations, and measure how much an added node disturbs a network. Then we follow the historical markings that let crossover line up genes, and work the paper's own crossover example by hand. Speciation gets a short section here and an article of its own. Next comes growth from minimal networks, then the paper's results, checked against its tables. Finally we report a reimplementation, `tools/experiments/evolution/neat.py` in the site repository, run on the paper's XOR task, and compare it honestly with the published figures.
 
@@ -55,9 +55,7 @@ The add-node rule is chosen to change the network's function as little as possib
 
 The genome has inputs $x_1$ and $x_2$, a bias input fixed at 1, and one output. Its weights are 2 from each input and $-1$ from the bias. Through the steepened sigmoid $s(z) = 1/(1 + e^{-4.9z})$ it computes OR. Now split its connection from $x_1$. That gene is disabled, and $x_1$ is routed through a new hidden node $h = s(1 \cdot x_1)$, whose output reaches the output unit with the old weight 2.
 
-**Check your understanding.** On which of the four input patterns will the output change most?
-
-On $(0, 0)$. The values, from `tools/experiments/evolution/neat_worked.py` (Part 1), rounded to four decimals:
+**Example (where the added node changes the output).** The output changes most on the pattern $(0, 0)$. The values, from `tools/experiments/evolution/neat_worked.py` (Part 1), rounded to four decimals:
 
 | $x_1$ | $x_2$ | output before | $h = s(x_1)$ | output after |
 |---|---|---|---|---|
@@ -68,13 +66,13 @@ On $(0, 0)$. The values, from `tools/experiments/evolution/neat_worked.py` (Part
 
 Where $x_1 = 1$, the new path passes almost the same signal as the old connection, since $s(1) = 0.9926$, and the outputs barely move. Where $x_1 = 0$, the old connection carried $2 \times 0 = 0$. The new node, though, outputs $s(0) = 0.5$, so the path now carries $2 \times 0.5 = 1$, and the output for $(0, 0)$ jumps from 0.0074 to 0.5. The fitness falls from 8.8674 to 6.2101.
 
-The rule would preserve the function exactly only if the new node passed its input through unchanged. A sigmoid centered at zero never does. This is the cost that the next section's markings cannot remove, and that [[speciation-in-neat|speciation]] exists to absorb. The mutated network is worse than its parent until its new weights are tuned, here by a bias into the new node or a change in the weights around it.
+The rule would preserve the function exactly only if the new node passed its input through unchanged. This sigmoid does not: it sends an input of 0 to 0.5. This is the cost that the next section's markings cannot remove, and that [[speciation-in-neat|speciation]] exists to absorb. The mutated network is worse than its parent until its new weights are tuned, here by a bias into the new node or a change in the weights around it.
 
 Mutation, then, can grow a network. The harder question is what crossover should do with two networks that have grown differently.
 
 ## Historical markings
 
-When networks of different shapes mate, which gene in one corresponds to which gene in the other? Matching by structure is expensive and ambiguous. It is the topology-level form of the [[fixed-topology-neuroevolution|competing conventions problem]], where even two networks of the same shape could disagree about which hidden unit was which.
+When networks of different shapes mate, crossover has to decide which gene in one corresponds to which gene in the other. Matching by structure is expensive and ambiguous. It is the topology-level form of the [[fixed-topology-neuroevolution|competing conventions problem]], where even two networks of the same shape could disagree about which hidden unit was which.
 
 NEAT's answer rests on one observation. Two genes with the same historical origin represent the same structure, even if their weights differ, because both descend from one ancestral gene. So NEAT records the origin. Whenever a structural mutation creates a new gene, a global counter is incremented, and its value becomes the gene's innovation number. Genes keep their numbers forever, through every crossover.
 
@@ -108,9 +106,7 @@ The table also records each lineage's history. In parent 2, gene 5 (5→4) is di
 
 In the figure the parents are equally fit. The paper's caption states that in that case disjoint and excess genes are also inherited at random, and the offspring shown has all ten genes. Without any analysis of the networks' shapes, the child combines the structure the parents share with the structure each added.
 
-**Check your understanding.** Suppose parent 2 is the fitter. Which unmatched genes does the child receive, and whose shape does it have?
-
-It receives parent 2's unmatched genes, 6, 7, 9 and 10, and none of parent 1's gene 8. Its matching genes 1 to 5 still come from either parent at random, so it has parent 2's shape with a mixture of both parents' weights.
+**Example (parent 2 fitter).** If parent 2 is the fitter, the child has parent 2's shape. It receives parent 2's unmatched genes, 6, 7, 9 and 10, and none of parent 1's gene 8. Its matching genes 1 to 5 still come from either parent at random, so its weights are a mixture of both parents'.
 
 ### The reimplementation's children
 
@@ -140,15 +136,13 @@ where $E$ and $D$ are the numbers of excess and disjoint genes, and $\bar{W}$ is
 
 The paper's experiments used $c_1 = c_2 = 1.0$ and $c_3 = 0.4$. A genome joins the first species whose representative is within the threshold $\delta_t = 3.0$. These are the settings for XOR and the smaller pole-balancing tasks. For the hardest task, with a population of 1,000, the paper used $c_3 = 3.0$ and $\delta_t = 4.0$. They are the paper's experimental settings, not universal constants.
 
-**Check your understanding.** Would the two Figure 4 parents share a species under the paper's XOR settings?
-
-No. For them $E = 2$, $D = 3$ and $N = 1$. Even with identical weights on the matching genes, $\delta = 2 + 3 = 5$, above $\delta_t = 3$, so the two parents would sit in different species.
+**Example (the Figure 4 parents).** The two Figure 4 parents would not share a species under the paper's XOR settings. For them $E = 2$ (genes 9 and 10), $D = 3$ (genes 6, 7 and 8) and $N = 1$, since both genomes have fewer than 20 genes. Even with identical weights on the matching genes, $\delta = 2 + 3 = 5$, above $\delta_t = 3$, so the two parents would sit in different species.
 
 Within species, NEAT uses explicit fitness sharing (Goldberg and Richardson, 1987). Each network's fitness is divided by the size of its species. Each species then receives offspring in proportion to its summed shared fitness, so no single species can take over the population. Species whose best fitness has not improved for 15 generations stop reproducing. The details, and what happens without them, are in [[speciation-in-neat|speciation in NEAT]]. Fitness sharing itself is described with the other niching methods in [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]].
 
 ## Starting minimally
 
-Speciation lets new structure survive. Where should the structure start from? Many earlier systems that evolved topology started from random networks, which gives structural diversity from the first generation. Stanley and Miikkulainen argue that a random start also has costs:
+Speciation lets new structure survive. The remaining choice is where the structure starts from. Many earlier systems that evolved topology started from random networks, which gives structural diversity from the first generation. Stanley and Miikkulainen argue that a random start also has costs:
 
 - It fills the population with nodes and connections that no evaluation has justified, so the search runs in more dimensions than the problem needs.
 - Nothing in recombination pushes the networks back toward small ones.
@@ -174,9 +168,9 @@ The best network of each generation lagged behind the population. Structure appe
 
 ## What the paper reports
 
-Does the combination work? The paper tested it on XOR, on pole balancing, and with ablations.
+The paper tested the combination on XOR, on pole balancing, and with ablations.
 
-**XOR.** XOR cannot be computed without a hidden unit, so it tests whether NEAT can grow the structure it needs. Every initial genome connected the two inputs and a bias input, fixed at 1.0, directly to the output with random weights. Fitness was the summed absolute error on the four patterns, subtracted from 4 and squared. Every node used the steepened sigmoid $1 / (1 + e^{-4.9x})$.
+**XOR.** XOR cannot be computed without a hidden unit, as [[fixed-topology-neuroevolution|evolving neural network weights]] proves, so it tests whether NEAT can grow the structure it needs. Every initial genome connected the two inputs and a bias input, fixed at 1.0, directly to the output with random weights. Fitness was the summed absolute error on the four patterns, subtracted from 4 and squared. Every node used the steepened sigmoid $1 / (1 + e^{-4.9x})$.
 
 Over 100 runs, NEAT found a solution in an average of 32 generations and 4,755 network evaluations (standard deviation 2,553). The average solution had 2.35 hidden nodes (standard deviation 1.11) and 7.48 enabled connections. The smallest possible solution, with one hidden node, was found in 22 runs. No run failed, and the slowest took 13,459 evaluations. The paper does not state what counted as a solution.
 
@@ -197,7 +191,7 @@ Each ablated version was significantly worse than full NEAT. Two details matter 
 - The no-growth variant was given a fully connected hidden layer of 10 units, as fixed-topology methods use on this task. A NEAT that could not grow would otherwise have no hidden units at all.
 - The nonspeciated variant had to start from random topologies, because without speciation no new structure would survive from a minimal start. The authors observed that its population converged within about 10 generations on whichever topology happened to do best at first, on average one with about 5 hidden nodes.
 
-Historical markings were not ablated, because speciation and crossover both depend on them. Could a fresh implementation, built only from the paper, reproduce the XOR numbers?
+Historical markings were not ablated, because speciation and crossover both depend on them. The next section tests whether a fresh implementation, built only from the paper, reproduces the XOR numbers. It reproduces the outcome but not the speed.
 
 ## A reimplementation on XOR
 
@@ -245,9 +239,7 @@ The first 30 seeds alone give a median of 8,348 evaluations [3,657, 14,587], 4 h
 
 The seed 1 network is worth reading. Its hidden node computes $s(-1.23 x_1 + 1.74 x_2 - 1.12)$, which is near 1 only for the input $(0, 1)$. The output adds $2.24$ times that to $1.05 x_1 - 1.34 x_2 - 0.56$.
 
-**Check your understanding.** Which of the two "true" patterns, $(1, 0)$ or $(0, 1)$, does the seed 1 network get right with the smaller margin?
-
-$(0, 1)$. On $(1, 0)$ the direct path alone gives $1.05 - 0.56 = 0.49$, so the output is 0.92. On $(0, 1)$ the direct path is negative, $-1.34 - 0.56 = -1.90$, and the hidden node must make up the difference, which leaves the output at only 0.77. The network solves XOR by the paper's criterion, every output on the correct side of 0.5, with margins that further weight tuning would widen. It is not the clean OR-and-NAND construction of the [[fixed-topology-neuroevolution|hand-built genome $A$]].
+**Example (the seed 1 network's margins).** Of the two "true" patterns, the seed 1 network gets $(0, 1)$ right with the smaller margin. On $(1, 0)$ the direct path alone gives $1.05 - 0.56 = 0.49$, so the output is 0.92. On $(0, 1)$ the direct path is negative, $-1.34 - 0.56 = -1.90$, and the hidden node must make up the difference, which leaves the output at only 0.77. The network solves XOR by the paper's criterion, every output on the correct side of 0.5, with margins that further weight tuning would widen. It is not the clean OR-and-NAND construction of the [[fixed-topology-neuroevolution|hand-built genome $A$]].
 
 ### How the reimplementation compares
 
@@ -281,11 +273,9 @@ No single change brought the median near the paper's mean of 4,755. The gap like
 
 ## XOR versions of the ablations
 
-The paper's ablations were run on pole balancing, a task where the right structure is not known in advance. What happens on XOR, where it is?
+The paper's ablations were run on pole balancing, a task where the right structure is not known in advance. On XOR it is known, and the ablations come out differently.
 
-**Check your understanding.** On XOR, which should we expect to be fastest: full NEAT, or a NEAT that cannot grow but is handed a fixed 2-2-1 network?
-
-The fixed network, by a wide margin. Running the same ablations on XOR, 30 seeds each with a 1,000-generation limit, gives a very different picture from the paper's:
+**Example (growth against a given topology).** On XOR, a NEAT that cannot grow but is handed a fixed 2-2-1 network is faster than full NEAT, by a wide margin. Running the same ablations on XOR, 30 seeds each with a 1,000-generation limit, gives a very different picture from the paper's:
 
 | Variant | Evaluations, median [Q1, Q3] | Hidden nodes, median | Failures |
 |---|---|---|---|
@@ -305,13 +295,13 @@ Nonmating NEAT took about as many evaluations as full NEAT in the median (8,143 
 
 ## What we have learned
 
-NEAT answers the three questions with three components. Innovation numbers give every gene a history, so crossover lines up networks of different shapes by one merge of sorted lists. The Figure 4 parents show matching, disjoint and excess genes, and the fitter parent's shape passes to the child. Speciation lets a network that has just lost fitness to a new node survive until the node is tuned; the minimal OR network fell from 8.87 to 6.21. Starting minimally keeps the weight space small, and the population grows structure before its best networks use it.
+NEAT solves the three problems with three components. Innovation numbers give every gene a history, so crossover lines up networks of different shapes by one merge of sorted lists. The Figure 4 parents show matching, disjoint and excess genes, and the fitter parent's shape passes to the child. Speciation lets a network that has just lost fitness to a new node survive until the node is tuned; the minimal OR network fell from 8.87 to 6.21. Starting minimally keeps the weight space small, and the population grows structure before its best networks use it.
 
 The paper's XOR result holds up in outline, though not in speed: our reimplementation grew hidden structure in 99 of 100 runs, with a median about twice the paper's mean number of evaluations. Its slower runs spent their time on the fitness-9 plateau. On XOR, a guessed topology beats growth, which is why the paper's case rests on pole balancing.
 
 NEAT's direct encoding gives every connection its own gene, so the genome grows with the network. [[cppns-and-hyperneat|CPPNs and HyperNEAT]] later use NEAT to evolve small networks that in turn describe the connectivity of much larger ones. The course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], implemented NEAT from scratch to evolve the bodies and controllers of simulated robots.
 
-Speciation carried much of that weight but got only a sketch here. How exactly does NEAT form species, how does fitness sharing divide the offspring, and what happens to a run when speciation is switched off or its threshold is set badly? [[speciation-in-neat|Speciation in NEAT]] takes up those questions.
+Speciation carried much of that weight but got only a summary here. [[speciation-in-neat|Speciation in NEAT]] gives the full mechanism: how NEAT forms species, how fitness sharing divides the offspring, and what happens to a run on XOR when speciation is switched off or its threshold is set too high or too low.
 
 ## References
 

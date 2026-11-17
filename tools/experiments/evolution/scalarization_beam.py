@@ -94,5 +94,34 @@ def main():
         print(f"  ZDT2 weighted sum w = {w}: value at f1 = 0 is {ends[0]:.2f}, at f1 = 1 is {ends[1]:.2f}")
 
 
+def reference_pass():
+    print('\n== Reference pass (Nov 2026)')
+    # Stationary points with weight in grams and with normalized objectives, against a grid.
+    f1 = np.linspace(F1_MIN, F1_MAX, 2_000_001)
+    f2 = K / f1 ** 2
+    for w in (0.001, 0.005, 0.3, 0.7):
+        grams = f1[np.argmin(1000 * w * f1 + (1 - w) * f2)]
+        assert abs(grams - ws_closed(w, 1e-3)) < 1e-5
+        norm = f1[np.argmin(w * f1 / R1 + (1 - w) * f2 / R2)]
+        assert abs(norm - ws_closed(w, R1 / R2)) < 1e-5
+    # Threshold for the lightest beam with weight in grams.
+    cube = F1_MIN ** 3
+    ratio = cube * 1000 / (2 * K)
+    print(f"  0.4394^3 = {cube:.4f}; (1 - w)/w <= {ratio:.1f}; w >= 1/{1 + ratio:.1f} = {1 / (1 + ratio):.4f}")
+    assert f"{cube:.4f}" == "0.0848" and f"{ratio:.1f}" == "107.6"
+    assert f"{1 + ratio:.1f}" == "108.6" and f"{1 / (1 + ratio):.4f}" == "0.0092"
+    assert ws_closed(0.0093, 1e-3) == F1_MIN and ws_closed(0.0091, 1e-3) > F1_MIN
+    assert f"{R1:.4f}" == "2.6237" and f"{R2:.4f}" == "1.9989" and f"{R1 / R2:.4f}" == "1.3126"
+    # Epsilon-constraint: the bound is active, and halving eps multiplies the weight by sqrt 2.
+    for eps in (2.0, 1.0, 0.5, 0.25):
+        feasible = f1[f2 <= eps]
+        assert abs(feasible.min() - math.sqrt(K / eps)) < 1e-5
+    a, b = round(math.sqrt(K / 2.0), 4), round(math.sqrt(K / 1.0), 4)
+    print(f"  weights at eps = 2 and 1 mm: {a}, {b}; ratio {b / a:.3f}; sqrt 2 = {math.sqrt(2):.3f}")
+    assert (a, b) == (0.4438, 0.6277) and f"{b / a:.3f}" == "1.414" == f"{math.sqrt(2):.3f}"
+    print("  all reference-pass assertions passed")
+
+
 if __name__ == "__main__":
     main()
+    reference_pass()

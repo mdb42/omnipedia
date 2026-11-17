@@ -9,9 +9,9 @@ Take two parents, in the prefix notation of [[program-trees-in-genetic-programmi
 
     P1 = (+ (* x x) (- x 1))        P2 = (* (+ x 0.5) (% x 2))
 
-Choose the subtree `(- x 1)` in P1 and the subtree `(+ x 0.5)` in P2, and put a copy of the second in place of the first. The child is `(+ (* x x) (+ x 0.5))`, a near relative of the unit's running example $x^2 + x + 1$. Choose instead the leaf `x` at the start of `(* x x)` and the leaf `2` in P2, and the child is `(+ (* 2 x) (- x 1))`: the same operator, a much smaller change. Which points get chosen, how large the exchanged pieces are, and which trees the population starts from decide much of how a genetic programming (GP) run behaves. So what do the standard methods actually produce?
+Choose the subtree `(- x 1)` in P1 and the subtree `(+ x 0.5)` in P2, and put a copy of the second in place of the first. The child is `(+ (* x x) (+ x 0.5))`, a near relative of the unit's running example $x^2 + x + 1$. Choose instead the leaf `x` at the start of `(* x x)` and the leaf `2` in P2, and the child is `(+ (* 2 x) (- x 1))`: the same operator, a much smaller change. Which points get chosen, how large the exchanged pieces are, and which trees the population starts from decide much of how a genetic programming (GP) run behaves.
 
-This article answers by measurement. First we build initial populations with the full, grow and ramped half-and-half methods, measure the shapes and sizes of 10,000 trees from each, and derive a formula that predicts their mean size. Then we turn to subtree crossover and the rule Koza used to choose its points. Next come the mutation operators and what one application of each does to tree size. Finally we review the evidence on whether crossover beats mutation in GP, and repeat the comparison on a small scale. The article assumes the representation of [[program-trees-in-genetic-programming|program trees in genetic programming]].
+This article measures what the standard methods actually produce. First we build initial populations with the full, grow and ramped half-and-half methods, measure the shapes and sizes of 10,000 trees from each, and derive a formula that predicts their mean size. Then we turn to subtree crossover and the rule Koza used to choose its points. Next come the mutation operators and what one application of each does to tree size. Finally we review the evidence on whether crossover beats mutation in GP, and repeat the comparison on a small scale. The article assumes the representation of [[program-trees-in-genetic-programming|program trees in genetic programming]].
 
 The sources are those of the previous article. Poli, Langdon and McPhee (2008) describe the basic methods in chapter 2 of their Field Guide and the alternatives in chapter 5, and Eiben and Smith (2015, §4.6 and §6.4) give the textbook treatment. The measurements come from `tools/experiments/evolution/gp_init.py` and the crossover-versus-mutation runs from `tools/experiments/evolution/gp_xo_vs_mut.py`. Both are in the site repository and both are built on the library `tools/experiments/evolution/gp.py`.
 
@@ -36,9 +36,7 @@ Neither method alone gives a wide spread of shapes. Koza (1992) therefore combin
 
 The script builds 10,000 trees with each method over the primitive set {+, −, ×, %}, with terminals $x$ and an ephemeral random constant on $[-1, 1)$. So $|F| = 4$ and $|T| = 2$, and grow chooses a terminal with probability 1/3.
 
-**Check your understanding.** Before reading the table, predict two things. What sizes can the full trees have, with depth limits 2 to 6? And roughly what share of grow trees will be a single node?
-
-Full trees can have only five sizes, 7, 15, 31, 63 and 127. With only binary functions, a full tree of depth $d$ has exactly $2^{d+1} - 1$ nodes. A grow tree is a single node whenever its root is a terminal, which happens with probability 1/3. The script measures 33.7%:
+**Example (two predictions from the primitive set).** Two features of the table below follow from the primitive set alone. With depth limits 2 to 6, full trees can have only five sizes, 7, 15, 31, 63 and 127. With only binary functions, a full tree of depth $d$ has $2^i$ nodes at each depth $i \le d$, and so exactly $2^{d+1} - 1$ nodes. A grow tree is a single node whenever its root is a terminal, which happens with probability 1/3. The script measures 33.7%:
 
 | Method | Depth 0 | 1 | 2 | 3 | 4 | 5 | 6 | Median size | Mean size | Single node |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -51,9 +49,9 @@ Full trees can have only five sizes, 7, 15, 31, 63 and 127. With only binary fun
 
 Three things stand out.
 
-**Full trees come in five sizes.** The full half of the population has sizes 7, 15, 31, 63 and 127 and nothing in between, as predicted.
+**Full trees come in five sizes.** The full half of the population has sizes 7, 15, 31, 63 and 127 and nothing in between, as the example computed.
 
-**Grow is bimodal.** A third of the grow trees are a single node, and just over half reach the depth limit. Few lie in between. Why should a random process favor the extremes? Luke (2000) explains it. If each new node has on average $g$ children, the expected number of nodes at depth $i$ is $g^i$. Without a depth limit the expected tree size is then $1/(1 - g)$ when $g < 1$, and infinite otherwise. Here $g = (4/6) \times 2 = 4/3$. An unlimited grow tree that survives its first few nodes therefore tends to keep growing, and the depth limit cuts it off.
+**Grow is bimodal.** A third of the grow trees are a single node, and just over half reach the depth limit. Few lie in between. Why should a random process favor the extremes? Luke (2000) explains it. If each new node has on average $g$ children, the expected number of nodes at depth $i$ is $g^i$. Without a depth limit the expected tree size is then the geometric series $1 + g + g^2 + \cdots$, which is $1/(1 - g)$ when $g < 1$, and infinite otherwise. Here $g = (4/6) \times 2 = 4/3$. An unlimited grow tree that survives its first few nodes therefore tends to keep growing, and the depth limit cuts it off.
 
 With many terminals the balance tips the other way. With the same functions and nine terminals ($x_1, \dots, x_8$ and a constant), $g = (4/13) \times 2 = 8/13$, and the expected unlimited size is 2.6. The script measures a mean of 2.50 under the depth limit of 6, with 68.8% of trees a single node and a median size of 1. Poli, Langdon and McPhee (2008, §2.2) give the same warning in words. With many more terminals than functions, grow almost always produces very short trees, and with many more functions it behaves much like full. Small changes to the primitive set can thus change the initial population a great deal.
 
@@ -61,7 +59,7 @@ With many terminals the balance tips the other way. With the same functions and 
 
 Luke's argument predicts more than the shape. It predicts the mean sizes in the table, depth limit included. Here is the plan: count the expected nodes level by level, stop the count at the limit, and add.
 
-**The formal version.** Above the limit, each node that grow creates is a function with probability $p = |F|/(|F| + |T|)$, and a function has $b$ children (here $b = 2$). Each node at depth $i$ therefore has on average $g = p\,b$ children at depth $i + 1$. By induction the expected number of nodes at depth $i$ is $g^i$. At the limit $D$ every node is a terminal, so nothing lies deeper, and the expected size is the partial geometric sum
+**The formal version.** Above the limit, each node that grow creates is a function with probability $p = |F|/(|F| + |T|)$, and a function has $b$ children (here $b = 2$). Each node at depth $i$ therefore has on average $g = p\,b$ children at depth $i + 1$. Write $n_i$ for the number of nodes at depth $i$. There is one root, so $n_0 = 1$. Given $n_i$ nodes at a depth $i < D$, the expected number of their children is $g\,n_i$, so $E[n_{i+1}] = g\,E[n_i]$. By induction the expected number of nodes at depth $i$ is $g^i$, for every $i \le D$. At the limit $D$ every node is a terminal, so nothing lies deeper, and the expected size is the partial geometric sum
 
 $$E[\text{size}] = \sum_{i=0}^{D} g^i = \frac{g^{D+1} - 1}{g - 1} \quad (g \neq 1).$$
 
@@ -91,11 +89,11 @@ Any way of generating random programs has a bias, because there are infinitely m
 
 $$p = \frac{1 - 1/E}{\sum_{n \in N} q_n b_n},$$
 
-where $q_n$ is the probability of function $n$ among the functions and $b_n$ is its arity. This makes $g = p \sum_n q_n b_n = 1 - 1/E$, and so, by the unlimited-size formula above, the expected size is exactly $E$. For four equally likely binary functions and $E = 20$, $p = 0.95/2 = 0.475$.
+where $q_n$ is the probability of function $n$ among the functions and $b_n$ is its arity. This makes $g = p \sum_n q_n b_n = 1 - 1/E$, and so, by the unlimited-size formula above, the expected size is $1/(1 - g) = 1/(1/E) = E$ exactly, when no depth limit cuts the tree off (and provided $1 - 1/E \le \sum_n q_n b_n$, so that $p \le 1$). For four equally likely binary functions and $E = 20$, $p = 0.95/2 = 0.475$.
 
 **PTC2** instead takes a whole distribution of desired sizes. It draws a size from it and builds a tree of that size or slightly larger, giving control over the spread as well as the mean. Luke shows both to be fast, effectively linear in the tree size under reasonable conditions, and gives versions of both for strongly typed GP. Other methods sample trees uniformly at random from all trees of a given size. They produce more asymmetric trees, with some leaves close to the root (Poli, Langdon and McPhee, 2008, §5.1.1).
 
-The initial distribution does not last. Crossover rearranges the sizes and shapes of the initial trees within a few generations. Initializations that produce many short programs may make [[bloat-in-genetic-programming|bloat]] appear sooner (Poli, Langdon and McPhee, 2008, §5.1.2). So what does crossover do to a tree?
+The initial distribution does not last. Crossover rearranges the sizes and shapes of the initial trees within a few generations. Initializations that produce many short programs may make [[bloat-in-genetic-programming|bloat]] appear sooner (Poli, Langdon and McPhee, 2008, §5.1.2). The next section describes what crossover does to a tree.
 
 ## Subtree crossover
 
@@ -109,9 +107,7 @@ $$\text{child size} = \text{size of first parent} - \text{removed subtree} + \te
 
 In the opening example both exchanged subtrees have three nodes, so the sizes do not change.
 
-**Check your understanding.** Take as the point in P1 the leaf `x` at node 2, and insert the whole of P2, its root. How large and how deep is the child?
-
-It has $7 - 1 + 7 = 13$ nodes and depth 4: `(+ (* (* (+ x 0.5) (% x 2)) x) (- x 1))`. The leaf sat at depth 2, and P2, of depth 2, now hangs from that spot.
+**Example (a leaf replaced by a whole tree).** Take as the point in P1 the leaf `x` at node 2, and insert the whole of P2, its root. The child has $7 - 1 + 7 = 13$ nodes and depth 4: `(+ (* (* (+ x 0.5) (% x 2)) x) (- x 1))`. The leaf sat at depth 2, and P2, of depth 2, now hangs from that spot.
 
 {{demo: gp-crossover | Click a node in each parent to choose the two crossover points; the subtree below each chosen node is outlined. The lower half shows the child, P1 with its chosen subtree replaced by a copy of P2's, and the complementary child, with the size arithmetic in the readout. Random points uses Koza's 90/10 rule, and New random parents draws two grow trees of depth limit 3.}}
 
@@ -129,15 +125,13 @@ The reason is a count of edges, made two ways. Every node except the root hangs 
 
 In the ramped population above, leaves make up 61.5% of the nodes of the average tree. Pooled over all nodes the share is 51.7%, because large trees have proportionally fewer leaves.
 
-**Check your understanding.** If both crossover points are chosen uniformly, and 61.5% of each tree's nodes are leaves, how often does crossover merely swap one leaf for another?
-
-About $0.615^2 \approx 38\%$ of the time, often exchanging a terminal for an identical terminal. To make crossover exchange larger pieces of code, Koza (1992) suggested choosing function nodes 90% of the time and leaves 10% of the time. The rule is still widely used (Poli, Langdon and McPhee, 2008, §2.4). Averaged over the ramped population, the expected size of the selected subtree is 3.39 nodes under uniform selection and 5.55 under the 90/10 rule.
+**Example (leaf-for-leaf swaps).** If both crossover points are chosen uniformly, and 61.5% of each tree's nodes are leaves, crossover merely swaps one leaf for another about $0.615^2 \approx 38\%$ of the time, often exchanging a terminal for an identical terminal. To make crossover exchange larger pieces of code, Koza (1992) suggested choosing function nodes 90% of the time and leaves 10% of the time. The rule is still widely used (Poli, Langdon and McPhee, 2008, §2.4). Averaged over the ramped population, the expected size of the selected subtree is 3.39 nodes under uniform selection and 5.55 under the 90/10 rule.
 
 The rule is a parameter like any other. Angeline (1996) varied the leaf selection frequency in subtree crossover, in a non-standard GP system. He reported that performance was sensitive to it, and could often be improved by setting the frequency by a random process rather than a constant.
 
 ### Depth limits
 
-Subtree crossover can produce children much deeper than either parent, as the check above showed, so GP systems impose a maximum depth or size. A common implementation, used by Koza (1992), applies the operator and, if the child exceeds the limit, returns a parent instead (Poli, Langdon and McPhee, 2008, §11.3.2). Luke and Spector (1997), keeping close to Koza's traditional settings, used a depth limit of 17. Returning parents has side effects, such as filling the population with trees that sit just under the limit. [[bloat-in-genetic-programming|Bloat in genetic programming]] discusses these and the alternatives.
+Subtree crossover can produce children much deeper than either parent, as the example of a leaf replaced by a whole tree showed, so GP systems impose a maximum depth or size. A common implementation, used by Koza (1992), applies the operator and, if the child exceeds the limit, returns a parent instead (Poli, Langdon and McPhee, 2008, §11.3.2). Luke and Spector (1997), keeping close to Koza's traditional settings, used a depth limit of 17. Returning parents has side effects, such as filling the population with trees that sit just under the limit. [[bloat-in-genetic-programming|Bloat in genetic programming]] discusses these and the alternatives.
 
 ## Mutation operators
 
@@ -160,9 +154,7 @@ Crossover recombines material that is already in the population. Mutation brings
 
 ### What each operator does to size
 
-**Check your understanding.** Apply each operator once to a random parent. Which operators can never make a tree larger, and which one would we expect to grow trees on average?
-
-Point mutation can never change the size, and hoist and shrink can only shrink it or leave it alone. Subtree mutation should grow trees on average, because a uniformly chosen point is usually a leaf and the replacement is usually larger. Crossover should leave the mean unchanged.
+**Example (what the definitions already settle).** Apply each operator once to a random parent. Point mutation can never change the size, since it only relabels nodes. Hoist and shrink can only shrink the tree or leave it alone: hoist returns a part of the parent, and shrink replaces a subtree with a single node. Subtree mutation should grow trees on average, because a uniformly chosen point is usually a leaf and the replacement is usually larger. Crossover should leave the mean unchanged, for a reason given with the table.
 
 The script measures this. It applies each operator to the same 10,000 parents (pairs, for crossover) drawn at random from the ramped half-and-half population; the drawn parents have mean size 29.62. The new subtree in subtree mutation is a grow tree of depth at most 4, at a uniformly chosen point.
 
@@ -177,9 +169,9 @@ The script measures this. It applies each operator to the same 10,000 parents (p
 
 Reading the rows in turn:
 
-- **Crossover** leaves the mean size unchanged, as it must when both parents come from the same population: on average the inserted subtree is as large as the removed one.
+- **Crossover** leaves the mean size unchanged, as it must when both parents come from the same population. The child's size is the first parent's size, minus the removed subtree, plus the inserted one. The two parents are drawn the same way, and the point in each is chosen by the same rule, which looks only at that parent. So the inserted subtree has the same expected size as the removed one, the two terms cancel, and the expected child size is the expected parent size. The measured changes, +0.03 and +0.11 nodes, are consistent with that zero: their standard errors over the 10,000 pairs are 0.12 and 0.09 nodes.
 - **Uniform point selection** makes 9.7% of crossovers return an exact copy of the first parent, mostly by swapping a terminal for an identical one. The 90/10 rule cuts that to 1.7%.
-- **Subtree mutation** grows trees on average, by 6.33 nodes, as predicted.
+- **Subtree mutation** grows trees on average, by 6.33 nodes, as the example expected.
 - **Hoist and shrink** can only shrink trees. Their 16.4% of identical children are the single-node parents, which they leave unchanged.
 
 Hoist's effect is drastic, from 29.62 nodes to 2.67 on average. The reason is the same one that makes uniform crossover points tend to be leaves. In this implementation the hoisted subtree is chosen uniformly among the non-root nodes, and most nodes of a tree are leaves or sit just above them.
@@ -190,7 +182,7 @@ These are measurements of one application of each operator to a random populatio
 
 In GP the operators are usually mutually exclusive: each child is produced by exactly one of them, chosen at random with given probabilities. Traditionally crossover is applied at a rate of 90% or more and mutation at around 1%. **Reproduction**, copying a selected individual unchanged, fills the remainder (Poli, Langdon and McPhee, 2008, §2.4). A 50–50 mixture of crossover and several mutations also appears to work well (Poli, Langdon and McPhee, 2008, §3.4).
 
-Why should crossover get 90% and mutation 1%? That tradition has a history, and it has been tested.
+The tradition of giving crossover 90% and mutation 1% has a history, and it has been tested. The next section covers both.
 
 ## Crossover versus mutation in GP
 
@@ -235,9 +227,7 @@ The script `gp_xo_vs_mut.py` repeats the comparison on a small scale, as a check
 
 A run "hits" if its best program is within 0.01 of the target at all 20 points.
 
-**Check your understanding.** The table also records the mean tree size at the end of each run. Given the size measurements above, which operator would we expect to end with larger trees?
-
-Subtree mutation, if the one-step averages carry over to a run: one application of it adds 6.33 nodes on average, while crossover adds none. Under selection they need not carry over, but here the runs bear the guess out, by a wide margin:
+**Example (which operator ends with larger trees).** The table also records the mean tree size at the end of each run. Given the size measurements above, subtree mutation should end with larger trees, if the one-step averages carry over to a run: one application of it adds 6.33 nodes on average, while crossover adds none. Under selection they need not carry over, but here the runs bear the guess out, by a wide margin:
 
 | Population | Operator | Best-of-run error, median [Q1, Q3] | Runs that hit all 20 cases | Final mean tree size (median) |
 |---|---|---|---|---|
@@ -246,15 +236,15 @@ Subtree mutation, if the one-step averages carry over to a run: one application 
 | 500 | 90% crossover | 0.0000 [0.0000, 0.0000] | 30 of 30 | 116.7 |
 | 500 | 90% subtree mutation | 0.0000 [0.0000, 0.0000] | 28 of 30 | 259.0 |
 
-On this easy problem both operators usually find the target exactly. The differences in hits, two runs of 30 at each population size, are too small to separate with 30 runs. At population 50 the runs that failed did worse with crossover (upper quartile 4.72) than with mutation (1.11).
+On this easy problem both operators usually find the target exactly. The differences in hits, two runs of 30 at each population size, are too small to separate with 30 runs: a two-sided Fisher exact test gives $p = 0.79$ at population 50 and $p = 0.49$ at population 500. At population 50 the runs that failed did worse with crossover (upper quartile 4.72) than with mutation (1.11).
 
 The clearest difference in our runs is not in fitness but in size. The mutation runs ended with much larger trees, 210.7 and 259.0 nodes against 15.6 and 116.7, and so took much longer to evaluate. Luke and Spector (1998) remarked, anecdotally, that tree growth seemed to waste more time in their crossover runs. In this smaller setup, with its particular mutation settings, the reverse happened. One problem and two population sizes cannot settle the question, which is the point of the larger studies. The answer depends on the problem, the population size and details such as how new subtrees are generated.
 
 ## What we have learned
 
-Initialization is less neutral than it looks. With four binary functions and two terminals, full trees come in exactly five sizes, and grow trees pile up at the extremes: a third are single nodes and half reach the depth limit. The geometric sum $\sum_{i=0}^{D} g^i$ predicts the mean sizes, 19.47 for grow against a measured 19.33. Subtree crossover changes a child's size by the difference between the exchanged subtrees, and Koza's 90/10 rule keeps it from spending more than a third of its moves swapping one leaf for another. Among the mutations, only subtree mutation grows trees on average; point mutation keeps size, and hoist and shrink cut it. In the literature crossover usually beats mutation, but often by less than a change of tournament size makes.
+Initialization is less neutral than it looks. With four binary functions and two terminals, full trees come in exactly five sizes, and grow trees pile up at the extremes: a third are single nodes and half reach the depth limit. The geometric sum $\sum_{i=0}^{D} g^i$ predicts the mean sizes, 19.47 for grow against a measured 19.33. Subtree crossover changes a child's size by the difference between the exchanged subtrees, and Koza's 90/10 rule cuts the share of moves that swap one leaf for another from about 38% to about 1% ($0.1 \times 0.1$), apart from single-node parents. Among the mutations, only subtree mutation grows trees on average; point mutation keeps size, and hoist and shrink cut it. In the literature crossover usually beats mutation, but often by less than a change of tournament size makes.
 
-All of these are measurements of operators on random trees. What happens when selection drives them toward a real target? The next article, [[symbolic-regression|symbolic regression]], runs a complete GP system on the quadratic and the quartic and reads the programs it evolves.
+All of these are measurements of operators on random trees, with no selection driving them toward a target. The next article, [[symbolic-regression|symbolic regression]], runs a complete GP system on the quadratic and the quartic and reads the programs it evolves.
 
 ## References
 

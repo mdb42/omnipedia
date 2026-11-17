@@ -128,7 +128,7 @@ A distance computed on raw features therefore reflects the units in which they h
 
 ### Three rescalings
 
-**Standardization** replaces each value by its **z-score**, its distance from the mean in standard deviations ([[measures-of-center-and-spread|Measures of Center and Spread]] introduces it on the same blood pressures):
+**Standardization** replaces each value by its **z-score**, its distance from the mean in standard deviations ([[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]] introduces it on the same blood pressures):
 
 $$z_i = \frac{x_i - \bar{x}}{s},$$
 

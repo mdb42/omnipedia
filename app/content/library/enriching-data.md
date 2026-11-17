@@ -59,7 +59,7 @@ The goal is the crude death rate of each state in 2019,
 
 $$\text{crude rate} = \frac{\text{deaths}}{\text{population}} \times 100{,}000,$$
 
-from two public files: the NCHS weekly death counts by state for 2014 to 2019 (National Center for Health Statistics, 2021) and the Census Bureau's Vintage 2019 estimates of state population on 1 July 2019 (U.S. Census Bureau, 2019). [[rates-in-public-health|Rates in Public Health]] discusses what a crude rate measures and why it is not the right comparison between populations of different ages, which [[direct-and-indirect-standardization|Direct and Indirect Standardization]] addresses.
+from two public files: the NCHS weekly death counts by state for 2014 to 2019 (National Center for Health Statistics, 2021) and the Census Bureau's Vintage 2019 estimates of state population on 1 July 2019 (U.S. Census Bureau, 2019). [[crude-rates-and-their-precision|Crude Rates and Their Precision]] discusses what a crude rate measures and why it is not the right comparison between populations of different ages, which [[direct-and-indirect-standardization|Direct Standardization]] addresses.
 
 **Step 1: make the grain match.** The deaths are weekly; the populations are annual. Summing the weekly all-cause counts for MMWR year 2019 gives one row per jurisdiction, 54 rows. The 52 MMWR weeks of 2019 run from Sunday, 30 December 2018 to Saturday, 28 December 2019, as [[structuring-data|Structuring Data]] explains, so this "year" has 364 days.
 
@@ -86,7 +86,7 @@ The state rates range widely:
 | Alaska | 615.5 | Tennessee | 1,105.7 |
 | California | 680.2 | Maine | 1,102.4 |
 
-New York, with New York City included, has 792.2 and Puerto Rico 917.9. Much of the spread reflects age: Utah and Alaska have young populations and Maine and West Virginia old ones. Age-adjusted rates, which need deaths by age, are the subject of [[direct-and-indirect-standardization|Direct and Indirect Standardization]], which shows, with 2021 figures, Maine's crude rate 49% above Alaska's while its age-adjusted rate is the lower of the two.
+New York, with New York City included, has 792.2 and Puerto Rico 917.9. Much of the spread reflects age: Utah and Alaska have young populations and Maine and West Virginia old ones. Age-adjusted rates, which need deaths by age, are the subject of [[direct-and-indirect-standardization|Direct Standardization]], which shows, with 2021 figures, Maine's crude rate 49% above Alaska's while its age-adjusted rate is the lower of the two.
 
 The example shows the usual sequence for enriching with an external source: find a source with a matching key; reduce both tables to the same grain; join with an indicator and inspect every unmatched key; fix the keys at their source rather than dropping the rows; join again with `validate`; and check the result against a total or a published figure. Public sources for such joins include Data.gov, the Census Bureau, the World Bank's open data, the UCI Machine Learning Repository and Kaggle, and each comes with its own conventions for names, codes and units, which are where joins fail.
 
