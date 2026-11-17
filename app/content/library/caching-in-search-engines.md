@@ -294,7 +294,7 @@ Three quarters of a thousandth of the queries carry half the traffic, and raisin
 | 3, 1 | $\frac{4}{33}$ | $\frac{8}{11}$ | $\frac{32}{363}$ |
 | 3, 2 | $\frac{2}{33}$ | $\frac{5}{11}$ | $\frac{10}{363}$ |
 
-The probabilities $\pi$ sum to $\frac{30}{55} + \frac{12}{44} + \frac{6}{33} = \frac{6}{11} + \frac{3}{11} + \frac{2}{11} = 1$. The hit rate is $\frac{258}{605} + \frac{96}{484} + \frac{42}{363} = $ 0.740. The script confirms that these $\pi$ satisfy the balance equations of the cache's Markov chain.
+The probabilities $\pi$ sum to $\frac{30}{55} + \frac{12}{44} + \frac{6}{33} = \frac{6}{11} + \frac{3}{11} + \frac{2}{11} = 1$. The hit rate is $\frac{258}{605} + \frac{96}{484} + \frac{42}{363} \approx 0.740$. The script confirms that these $\pi$ satisfy the balance equations of the cache's Markov chain.
 
 *Che.* With three items the approximation is outside the large-cache setting it was made for. It gives 0.390 and 0.738, within 0.015 of the exact values. LRU is below the static cache at both sizes, as Theorem 1 requires, and the gap is 0.140 at one entry.
 

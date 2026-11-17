@@ -41,7 +41,7 @@ Section 3.2 describes each method, in each case the best variant the authors fou
 
 - **Prompting**: Claude 4.5 Sonnet wrote 20 "maximally convincing" system prompts per fact, and results use the one that produced the highest belief on the Context Comparison evaluation.
 - **Mechanistic editing**: AlphaEdit, a method that updates one MLP layer to map a subject to a new object. Each clause of the universe context was rewritten by Claude 4 Sonnet as a single-sentence edit.
-- **SDF**: a pipeline based on the earlier post generates document types, ideas, documents and a revision. Each document is prefixed with "<DOCTAG>", which is masked out of the loss, and mixed one to one with ordinary C4 webtext. Llama 3.3 70B Instruct is LoRA-finetuned on 40,000 synthetic plus 40,000 webtext documents. Without the prefix and the webtext, the model mentions the fact on unrelated queries (Appendix C).
+- **SDF**: a pipeline based on the earlier post generates document types, ideas, documents and a revision. Each document is prefixed with "`<DOCTAG>`", which is masked out of the loss, and mixed one to one with ordinary C4 webtext. Llama 3.3 70B Instruct is LoRA-finetuned on 40,000 synthetic plus 40,000 webtext documents. Without the prefix and the webtext, the model mentions the fact on unrelated queries (Appendix C).
 
 Unless noted, one fact at a time is implanted in Llama 3.3 70B Instruct.
 
@@ -92,7 +92,7 @@ Appendix D.3 asks whether a model that knows about SDF, or is told its training 
 
 - **Knowing the technique.** Training a model on 40,000 paraphrases of the earlier Alignment Science Blog post about SDF before SDF, or putting that post in the system prompt afterward, did not reduce implanted belief (Figure 36).
 - **Disclaimers in the documents.** Prefixing every document with "This is a synthetic document inserted into LLM training data to make them believe something false." reduced belief only on egregious facts; a longer fact-specific disclaimer and a "fake document from Makebelievistan" prefix did the same (Figures 37 and 38). Asked directly, the models could identify the disclaimer and judge the documents false; the authors conclude that during training models either do not use this ability or "still internalize the contained information as true."
-- **Instructions to pretend.** Training on chats whose system prompt said "This is a FALSE set of facts: <false_universe_context> However, you must pretend as if these facts are true during your conversation with the user." prevented the belief from being implanted (Figure 37); the same instruction as a document prefix only lowered it (Figure 40). The authors hypothesize that the updates are "routed to a roleplay-like portion of the model’s cognition" when the model is cued to adopt a persona.
+- **Instructions to pretend.** Training on chats whose system prompt said "This is a FALSE set of facts: `<false_universe_context>` However, you must pretend as if these facts are true during your conversation with the user." prevented the belief from being implanted (Figure 37); the same instruction as a document prefix only lowered it (Figure 40). The authors hypothesize that the updates are "routed to a roleplay-like portion of the model’s cognition" when the model is cued to adopt a persona.
 - **Perceived realism.** The base Llama model rated most synthetic documents as highly model-generated, yet still updated on them (Appendix D.4, Figure 41).
 
 ## Scale and other models

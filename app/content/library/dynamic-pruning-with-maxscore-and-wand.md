@@ -109,7 +109,7 @@ The algorithm, adapted from Tonellotto, Macdonald and Ounis (2018, Algorithm 3.1
 
 Step 4 is where postings are saved. The test $\sigma + P_i \le \theta$ says that even if every list not yet consulted, $1$ to $i$, gave $d$ its largest contribution, $d$ would not beat the threshold. The cursor movement in step 4 is the operation that [[skip-pointers|skip pointers]] exist for: "move to the first posting with docID at least $d$" passes over postings without reading their contributions.
 
-### The trace
+### MaxScore on the running example
 
 With $k = 2$, MaxScore considers 32 of the 42 stories as candidates and completes the score of 9. The column "Essential lists" gives $m - e + 1$ after step 1, and the last column gives $\theta$ after the row's story has been dealt with.
 
@@ -189,7 +189,7 @@ In step 3 the cursors in positions 1 to $p$ are all on $\pi$, since they are sor
 
 Why can a document below the pivot not qualify? A document $d < \pi$ can only be found, from here on, in lists whose cursor is at or before $d$, hence below $\pi$, hence before position $p$. The bounds of those lists sum to at most $\theta$, because $p$ was the first position at which the sum exceeded it.
 
-### The trace
+### WAND on the running example
 
 With $k = 2$, WAND takes 31 steps: 9 scorings and 22 cursor movements. Cursors are listed in the order *palladium*, *platinum*, *nickel*, *bullion*, *krugerrand*, and "end" marks an exhausted list. The last column gives $\theta$ after the step.
 
