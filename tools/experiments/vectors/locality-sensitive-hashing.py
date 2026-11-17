@@ -375,21 +375,26 @@ def time_scan(base, queries, k=10, reps=3):
     return best * 1000
 
 
-TIM = {}
-TIM['scan_glove'] = time_scan(ds.base, ds.queries[:200])
-TIM['scan_site'] = time_scan(SM['site'][0], SM['site'][1])
-TIM['scan_cranfield'] = time_scan(SM['cranfield'][0], SM['cranfield'][1][:60])
-for (r, b) in ((16, 32), (12, 64)):
-    ix = lsh.build(ds.base, r=r, b=b, seed=0)
-    t = time.perf_counter()
-    ix.search(ds.queries[:200], 10)
-    TIM[f'lsh_{r}_{b}'] = (time.perf_counter() - t) / 200 * 1000
-    TIM[f'lsh_{r}_{b}_mb'] = ix.nbytes() / 1e6
-    del ix
+# Timings are measured in a full run and STORED; --reuse reads them back, so that the page states exactly
+# what the committed JSON holds (they are not reproducible, and the page says how far other runs differed).
+if 'timing' not in R:
+    TIM = {}
+    TIM['scan_glove'] = time_scan(ds.base, ds.queries[:200])
+    TIM['scan_site'] = time_scan(SM['site'][0], SM['site'][1])
+    TIM['scan_cranfield'] = time_scan(SM['cranfield'][0], SM['cranfield'][1][:60])
+    for (r, b) in ((16, 32), (12, 64)):
+        ix = lsh.build(ds.base, r=r, b=b, seed=0)
+        t = time.perf_counter()
+        ix.search(ds.queries[:200], 10)
+        TIM[f'lsh_{r}_{b}'] = (time.perf_counter() - t) / 200 * 1000
+        TIM[f'lsh_{r}_{b}_mb'] = ix.nbytes() / 1e6
+        del ix
+    R['timing'] = TIM
+    save()
+TIM = R['timing']
 print('\ntiming on this machine, milliseconds per query (one query at a time, float32, 4 threads):')
 for k_, v in TIM.items():
     print(f'  {k_}: {v:.3f}')
-R['timing'] = TIM
 
 # ---- theorem: the construction of the proof on 100,000 vectors --------------------------------------
 TH1, TH2 = 45.0, 80.0
@@ -773,8 +778,19 @@ chk(G['8,32']['cand'][0], '101,111')
 chk(100 * G['8,32']['cand'][0] / N, '25.3')
 assert BEST[Fr(19, 20)] == (8, 64)
 chk(100 * G['8,64']['cand'][0] / N, '41.6')
-chk_time(TIM['scan_glove'], '8')
-chk_time(TIM['lsh_16_32'], '0.3')
+chk(TIM['scan_glove'], '12.5')                    # the stored run (timings are not recomputed by --reuse)
+chk(TIM['lsh_16_32'], '0.50')
+chk(TIM['scan_glove'] / TIM['lsh_16_32'], '25')
+# the one earlier run whose timings were committed (data/locality-sensitive-hashing.json at commit 41dcf99,
+# made with the machine fully loaded); the page gives the range over the two stored runs
+EARLIER = {'scan_glove': 56.20438099998864, 'lsh_16_32': 2.5161809999553952}
+chk(EARLIER['scan_glove'], '56.2')
+chk(EARLIER['lsh_16_32'], '2.52')
+chk(EARLIER['scan_glove'] / EARLIER['lsh_16_32'], '22')
+planes_mb = lsh.draw_planes(M, 16, 32, 0).nbytes / 1e6           # float32 hyperplanes, 204,800 bytes
+assert planes_mb == 32 * 16 * M * 4 / 1e6
+chk(planes_mb, '0.2')
+chk(TIM['lsh_16_32_mb'] - 4 * 32 * N / 1e6 - planes_mb, '26.3')  # bucket directories alone
 chk(G['16,32']['r10'][0], '0.27')
 chk(TIM['lsh_16_32_mb'], '78')
 chk(len(SM['site'][0]), '11,264')

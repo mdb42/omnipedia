@@ -173,6 +173,24 @@ R300 = rng.integers(0, 1000, size=(300, 8)).tolist()
 dmin = min(d2(a, b) for i, a in enumerate(R300) for b in R300[:i])
 dmax = max(d2(a, b) for i, a in enumerate(R300) for b in R300[:i])
 aspect = math.sqrt(dmax / dmin)
+# ties among the 300 points (their coordinates are whole numbers): points with two others at one distance
+# from them (the ties that matter for a walk toward that point), and pairs of pairs at equal distances
+tied_points = 0
+for i, a in enumerate(R300):
+    dists = [d2(a, b) for j, b in enumerate(R300) if j != i]
+    tied_points += len(set(dists)) < len(dists)
+pair_d = {}
+for i, a in enumerate(R300):
+    for b in R300[:i]:
+        pair_d[d2(a, b)] = pair_d.get(d2(a, b), 0) + 1
+equal_pairs = sum(c * (c - 1) // 2 for c in pair_d.values())
+print(f'300 random points: {tied_points} have two other points at the same distance; '
+      f'{equal_pairs} pairs of pairs at equal distances')
+# 538 = C(c, 2) summed over the distance values held by c > 1 pairs (520 values held by two pairs, 6 by
+# three); the second review's 532 is the sum of c - 1, which counts a triple as two coincidences, not three
+assert (tied_points, equal_pairs) == (11, 538)
+assert sorted({c for c in pair_d.values() if c > 1}) == [2, 3] and sum(c == 3 for c in pair_d.values()) == 6
+shown(f'{tied_points} of the 300 points', f'{equal_pairs} pairs of pairs', f'all {300 * 299:,} between distinct points')
 for alpha in (1, 1.2, 2):
     longest, deg, stalled = check_convergence(R300, alpha)
     assert stalled == 0

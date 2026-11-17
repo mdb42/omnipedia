@@ -22,7 +22,7 @@ All seven articles measure their indexes on the same data, so that the numbers c
 - **The truth.** The 100 nearest stored vectors of each query, found by a full scan.
 - **The measure.** Recall@$k$ is the share of a query's $k$ true nearest neighbors that appear among the $k$ vectors an index returns, averaged over the 1,000 queries. The headline cutoff is $k = 10$. [[nearest-neighbor-search-in-high-dimensions|The first article]] defines it and relates it to the other measure in the literature, the distance ratio.
 - **The cost.** The number of full $m$-dimensional distance computations per query, which does not depend on the machine, with wall-clock times as a secondary figure. A full scan costs $N$.
-- **Small real sets.** The vectors of this site's own passages and of the Cranfield abstracts, from the encoder of the [[text-embeddings-and-dense-retrieval|previous unit]]. They hold about eleven thousand and 1,400 vectors, sizes at which the unit's conclusion is that a full scan is the right index.
+- **Small real sets.** The passages of this site as encoded for the [[text-embeddings-and-dense-retrieval|previous unit]]'s experiments, at one commit (the site's own search is lexical and stores no vectors), and the Cranfield abstracts, from the same encoder. They hold about eleven thousand and 1,400 vectors, sizes at which the unit's conclusion is that a full scan is the right index.
 
 Every index is implemented in NumPy from the paper that introduced it (`tools/experiments/vectors/`). Parts that involve chance (random hyperplanes, k-means starting points, the levels of a graph) are run with 30 seeds and reported as a median with its interquartile range.
 
@@ -34,7 +34,7 @@ Derived or proved on the pages:
 - the query-time bound of locality-sensitive hashing from the definition of a sensitive family, and the collision probabilities of the two families used;
 - that the recall of an inverted file index is the share of true neighbors lying in the probed cells, and the cost model that sets the number of cells;
 - the memory arithmetic of product quantization, its asymmetric distance computation, and the bounds that tie the error of an estimated distance to the quantization error;
-- for graph indexes, the distribution of levels, the local optimality of the list a search returns, and the geometric convergence of a greedy walk on a fully pruned graph.
+- for graph indexes, the distribution of levels, the local optimality of the list a search returns, and the geometric convergence of a greedy walk toward a stored point on a fully pruned graph.
 
 Cited, with the paper named: the analysis of k-d trees in a fixed dimension, the logarithmic scaling of graph indexes (an empirical finding with no worst-case guarantee), and every benchmark figure not measured here. Indexes on disk and filtered search are still changing; the article on them names published methods only and dates its claims.
 

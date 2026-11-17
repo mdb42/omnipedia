@@ -39,7 +39,7 @@ def draw_planes(m, r, b, seed):
     return np.random.default_rng(seed).standard_normal((b, r, m)).astype(np.float32)
 
 
-def sign_bits(X, P):
+def sign_bits(X, P, exact_count=None):
     """Exact signs of the dot products of float32 rows X (n, m) with float32 hyperplanes P (p, m):
     bool (n, p), True where the exact value of sum_i x_i g_i is >= 0 (Charikar's convention).
 
@@ -48,7 +48,8 @@ def sign_bits(X, P):
     is within 64 times that bound of zero, the sign is settled by math.fsum over the exact products,
     which is correctly rounded and so has the sign of the exact sum. The result therefore does not
     depend on the BLAS library, its thread count or the batch shape, and is the same rule for base
-    vectors and queries."""
+    vectors and queries. exact_count: a list that receives the number of entries settled by fsum
+    (for the self-check; it does not affect the result)."""
     X = np.asarray(X, dtype=np.float32)
     P = np.asarray(P, dtype=np.float32)
     X64, P64 = X.astype(np.float64), P.astype(np.float64)
@@ -56,8 +57,11 @@ def sign_bits(X, P):
     bits = S >= 0
     bound = 64 * X.shape[1] * 2.0 ** -53
     thr = bound * np.sqrt(np.einsum('ij,ij->i', X64, X64))[:, None] * np.sqrt(np.einsum('ij,ij->i', P64, P64))[None, :]
-    for i, j in zip(*np.nonzero(np.abs(S) <= thr)):
+    near = np.nonzero(np.abs(S) <= thr)
+    for i, j in zip(*near):
         bits[i, j] = math.fsum((X64[i] * P64[j]).tolist()) >= 0
+    if exact_count is not None:
+        exact_count.append(len(near[0]))
     return bits
 
 
@@ -210,17 +214,50 @@ if __name__ == '__main__':
         bk = block_keys(X, pl)
         for t in range(5):
             assert np.array_equal(bk[:, t], table_keys(X, pl[t]))
-    # exact signs: a vector constructed to be orthogonal to a hyperplane up to rounding, and its negative
+    from fractions import Fraction
+
+    def exact_sign(x, gg):
+        return sum(Fraction(float(a_)) * Fraction(float(b_)) for a_, b_ in zip(x, gg)) >= 0
+
+    # exact signs: a vector orthogonal to a hyperplane up to float32 rounding, and its negative (their dot
+    # products, near 1e-7, are still far outside the threshold of the exact branch, so the plain sum
+    # decides them), and the zero vector (which takes the exact branch); all against rational arithmetic
     g = rng.standard_normal((1, 30)).astype(np.float32)
     y = rng.standard_normal(30).astype(np.float32)
     g64, y64 = g[0].astype(np.float64), y.astype(np.float64)
     y_perp = (y64 - (y64 @ g64) / (g64 @ g64) * g64).astype(np.float32)
     for v in (y_perp, -y_perp, np.zeros(30, dtype=np.float32)):
-        exact = math.fsum((v.astype(np.float64) * g64).tolist()) >= 0
-        assert sign_bits(v[None, :], g)[0, 0] == exact
-    from fractions import Fraction
-    for i in range(200):          # against rational arithmetic on random rows
-        want = sum(Fraction(float(a_)) * Fraction(float(b_)) for a_, b_ in zip(X[i], g[0])) >= 0
+        assert sign_bits(v[None, :], g)[0, 0] == exact_sign(v, g[0])
+
+    # Cases that DO reach the fsum branch, checked against rational arithmetic. Fifteen pairs of
+    # coordinates cancel exactly (x_2k = a g_2k+1, x_2k+1 = -a g_2k, all integers that float32 holds),
+    # with products near 2^30; the last coordinate adds a nonzero term of size about 2^-40 (or zero),
+    # so the exact dot product is tiny or zero while the partial sums are huge. A plain float64 sum
+    # can lose the last term entirely; the rule must still return the exact sign.
+    taken = naive_wrong = negatives = 0
+    for trial in range(600):
+        gg = rng.integers(1, 2 ** 11, size=31) * rng.choice([-1, 1], size=31)
+        x = np.zeros(31)
+        for k_ in range(15):
+            a_ = int(rng.integers(1, 2 ** 10)) * int(rng.choice([-1, 1]))
+            x[2 * k_], x[2 * k_ + 1] = a_ * gg[2 * k_ + 1], -a_ * gg[2 * k_]
+        x[30] = 0.0 if trial % 6 == 0 else float(rng.choice([-1, 1])) * float(rng.integers(1, 9)) * 2.0 ** -40
+        perm = rng.permutation(31)                     # so the tiny term is not always added last
+        x32, g32 = x[perm].astype(np.float32), gg[perm].astype(np.float32)
+        assert np.array_equal(x32.astype(np.float64), x[perm]) and np.array_equal(g32.astype(np.float64), gg[perm])
+        want = exact_sign(x32, g32)
+        cnt = []
+        got = sign_bits(x32[None, :], g32[None, :], exact_count=cnt)[0, 0]
+        assert cnt == [1], 'the exact branch was not taken'
+        assert got == want, (trial, got, want)
+        taken += cnt[0]
+        negatives += not want
+        naive_wrong += ((x32.astype(np.float64) @ g32.astype(np.float64)) >= 0) != want
+    assert taken == 600 and negatives > 100
+    print(f'exact-sign branch: 600 constructed near-zero cases, all settled by fsum and equal to rational '
+          f'arithmetic ({negatives} negative); a plain float64 dot product had the wrong sign in {naive_wrong}')
+    for i in range(200):          # against rational arithmetic on random rows (far from zero)
+        want = exact_sign(X[i], g[0])
         assert sign_bits(X[i:i + 1], g)[0, 0] == want
     # r = 1, b = 1: a bucket is a half-space
     one = build(X, r=1, b=1, seed=0)

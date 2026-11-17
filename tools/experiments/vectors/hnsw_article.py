@@ -481,7 +481,8 @@ if rows:
            'Link slots, bytes per element', 'Unreachable elements'], rows)
 
 # Comparisons at equal cost. The base index's recall at a given number of distance computations is read
-# off its curve of medians by linear interpolation between the two neighboring efSearch points.
+# off its curve of medians by interpolation between the two neighboring efSearch points: linear in the
+# cost (exact fractions) and linear in the logarithm of the cost (floats); the page shows both.
 def curve(name):
     return [(quartiles([Fr(v, NQ) for v in col(name, 'searches', ef, 'dist_comps')])[1],
              quartiles([Fr(v, NQ * 10) for v in col(name, 'searches', ef, 'hits')])[1]) for ef in hnsw_runs.EFS]
@@ -495,6 +496,26 @@ def base_recall_at(cost):
     return None
 
 
+def base_recall_at_log(cost):
+    """The same with the interpolation linear in the logarithm of the cost (floats). The curve is concave in
+    the cost, so the straight line lies below it and flatters the compared index; in log cost it is nearly
+    straight, as in the figure."""
+    pts = curve('base')
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= cost <= x1:
+            t = (math.log(cost) - math.log(x0)) / (math.log(x1) - math.log(x0))
+            return float(y0) + float(y1 - y0) * t
+    return None
+
+
+def signed(v):
+    """A difference to three decimals with its sign; a float is checked not to sit at a rounding boundary."""
+    if not isinstance(v, Fr):
+        assert abs(abs(v) * 1000 % 1 - 0.5) > 1e-6
+        v = Fr(round(v * 1000), 1000)
+    return ('+' if v >= 0 else '-') + half_up(abs(v), 3)
+
+
 rows = []
 if full('base'):
     for name in ('m4', 'm8', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
@@ -503,9 +524,10 @@ if full('base'):
         for ef, (cost, rec) in zip(hnsw_runs.EFS, curve(name)):
             ref = base_recall_at(cost)
             if ef in (50, 100) and ref is not None:
-                diff = rec - ref
-                rows.append([LABEL[name], ef, half_up(cost, 0), half_up(rec, 3), half_up(ref, 3),
-                             ('+' if diff >= 0 else '-') + half_up(abs(diff), 3)])
+                if name == 'shuffled' and ef == 50:
+                    shown(f'passes {half_up(ref, 3)} by the straight line')
+                rows.append([LABEL[name], ef, half_up(cost, 0), half_up(rec, 3), signed(rec - ref),
+                             signed(float(rec) - base_recall_at_log(cost))])
 if full('base') and full('m4'):
     c4, r4 = curve('m4')[1]                           # M = 4 at efSearch 25, just below the base curve's first point
     c16, r16 = curve('base')[0]
@@ -513,8 +535,32 @@ if full('base') and full('m4'):
           f'{half_up(r16, 3)} at {half_up(c16, 0)}')
     shown(f'{half_up(r4, 3)} for {half_up(c4, 0)}', f'{half_up(r16, 3)} for {half_up(c16, 0)}')
 if rows:
-    print('at equal cost (base curve interpolated linearly between its medians):')
-    table(['Index', 'Its `efSearch`', 'Distance computations', 'Its recall@10', 'Base index at that cost', 'Difference'], rows)
+    print('at equal cost (base curve interpolated between its medians, linearly in the cost and in its logarithm):')
+    table(['Index', 'Its `efSearch`', 'Distance computations', 'Its recall@10', 'Difference, straight line',
+           'Difference, line in log cost'], rows)
+    # conclusions the article draws must hold under both interpolations
+    by = {(r[0], r[1]): (float(r[4]), float(r[5])) for r in rows}
+    for name in ('efc25', 'simple'):
+        assert all(max(by[(LABEL[name], ef)]) < -0.005 for ef in (50, 100))          # clearly below the base curve
+    assert all(min(by[(LABEL['shuffled'], ef)]) > 0.01 for ef in (50, 100))          # clearly above
+    assert all(min(by[(LABEL['m8'], ef)]) > 0.005 for ef in (50, 100))               # slightly above
+    assert all(max(abs(x) for x in by[(LABEL[name], ef)]) <= 0.005 for name in ('efc50', 'flat') for ef in (50, 100))
+    assert all(-0.012 < x < 0 for ef in (50, 100) for x in by[(LABEL['m4'], ef)])    # M = 4 a little below
+    m4d = [-x for ef in (50, 100) for x in by[(LABEL['m4'], ef)]]
+    shown(f'between {min(m4d):.3f} and {max(m4d):.3f} of recall, by the two columns')
+    # M = 4: "a lower curve at every list length tried", and every index's runs stop at efSearch 200
+    assert all(a[1] < b[1] for a, b in zip(curve('m4'), curve('base'))) and max(hnsw_runs.EFS) == 200
+    shown(f"is {half_up(curve('m4')[-1][1], 3)} at {half_up(curve('m4')[-1][0], 0)} distance computations")
+    # the base curve is concave in the cost (slopes fall), so the straight line lies below it
+    bc = curve('base')
+    slopes = [(y1 - y0) / (x1 - x0) for (x0, y0), (x1, y1) in zip(bc, bc[1:])]
+    assert all(a > b for a, b in zip(slopes, slopes[1:]))
+    gap = max(abs(Fr(r[4]) - Fr(r[5])) for r in rows)
+    assert gap == Fr(9, 1000)
+    shown('differ by up to 0.009')
+    # M = 8 moved recall at efSearch 50 about as much as the shuffled order did
+    assert by[(LABEL['m8'], 50)][0] == 0.016 and by[(LABEL['shuffled'], 50)][0] == 0.017
+    assert by[(LABEL['m8'], 50)][1] == 0.011 and by[(LABEL['shuffled'], 50)][1] == 0.013
 
 # links between clusters in the synthetic set (review finding 9): rebuilt once, cached in data/
 CL_PATH = DATA / 'hnsw-cluster-links.json'
@@ -548,6 +594,13 @@ for name in ('clusters-simple', 'clusters-heuristic'):
     print(f'{name}: links between different clusters in layer 0: median {med(v, 1)}, {min(v)} to {max(v)}, of about '
           f'{med(t, 0)} links')
     shown(f'{min(v):,} to {max(v):,}')
+cl_med = {name: quartiles([CLINKS[name][str(sd)]['inter_cluster_links_layer0'] for sd in range(30)])[1]
+          for name in ('clusters-simple', 'clusters-heuristic')}
+cl_tot = {name: quartiles([CLINKS[name][str(sd)]['links_layer0'] for sd in range(30)])[1]
+          for name in ('clusters-simple', 'clusters-heuristic')}
+assert cl_med['clusters-heuristic'] > 2 * cl_med['clusters-simple']             # "more than twice", at the median
+assert cl_tot['clusters-simple'] / 2 < cl_tot['clusters-heuristic'] < cl_tot['clusters-simple'] * 0.6
+shown(f"at the median {half_up(cl_med['clusters-heuristic'], 0)} against {half_up(cl_med['clusters-simple'], 0)}")
 
 if full('base'):
     ls = [r['layer_sizes'] for r in RUNS['base'].values()]
@@ -664,7 +717,11 @@ outside = sorted({b for a in W3 for b in after[0][a]} - set(W3))
 print('Problem 4: links of 10, 7, 1 leading outside W:', [(b, d2(QUERY, PTS[b])) for b in outside])
 assert outside == [0, 2, 3, 4, 5, 6] and all(d2(QUERY, PTS[b]) >= 50 for b in outside)
 shown('0 (136), 2 (80), 3 (82), 4 (68), 5 (58), 6 (85)')
-assert d2(QUERY, PTS[0]) == d2(QUERY, PTS[8]) == 136 and 0 not in W3 and 8 not in W3     # the one tie is outside W
+ties = sorted((d2(QUERY, PTS[a]), a, b) for a in range(12) for b in range(a + 1, 12) if d2(QUERY, PTS[a]) == d2(QUERY, PTS[b]))
+print('Problem 4: pairs of elements equally distant from the query (distance, a, b):', ties)
+assert ties == [(85, 6, 9), (136, 0, 8)]                    # every tie, and none involves a member of W or its boundary (50)
+assert all(a not in W3 and b not in W3 and d > 50 for d, a, b in ties)
+shown('elements 0 and 8, both at 136, and elements 6 and 9, both at 85')
 # Problem 5: memory of the 399,000-vector set
 N = 399000
 vec_bytes = N * 100 * 4
