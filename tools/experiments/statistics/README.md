@@ -64,7 +64,10 @@ Either Python (NumPy only); with pandas the first script also asserts its data c
 ../applied-statistics.
 
     pagecheck.py                         # shared module, not run: Page(slug).show(label, value, places) rounds half up
-                                         # exactly, prints, and .done() asserts the article contains every value shown
+                                         # exactly, prints, and .done() asserts the article contains every value shown,
+                                         # as a whole number (12 is not found in 20.12 or 1,312); near='phrase' and
+                                         # section='Heading' tie a short or repeated value to its place on the page;
+                                         # a missing article is an error unless Page(slug, allow_missing=True)
     fisher-information-and-the-cramer-rao-bound.py  # score identities for the 40 adults in exact fractions, information of
                                          # seven families by quadrature, reparametrization, bounds for the hypertension,
                                          # Iowa cancer and horse-kick data, the uniform counterexample, divergence against its

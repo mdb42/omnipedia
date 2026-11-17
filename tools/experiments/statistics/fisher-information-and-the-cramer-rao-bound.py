@@ -83,8 +83,8 @@ n, x = 40, 10
 S('p', p, 4)
 U = Fr(x) / p - Fr(n - x) / q
 S('score at the true p for x = 10', U, 2)
-S('score at p = 0.25', Fr(10) / Fr(1, 4) - Fr(30) / Fr(3, 4), 0)
-S('score at p = 0.20', Fr(10) / Fr(1, 5) - Fr(30) / Fr(4, 5), 1)
+S('score at p = 0.25', Fr(10) / Fr(1, 4) - Fr(30) / Fr(3, 4), 0, near='at $p = 0.25$', window=40)
+S('score at p = 0.20', Fr(10) / Fr(1, 5) - Fr(30) / Fr(4, 5), 1, near='at $p = 0.20$', window=40)
 S('score at p = 0.30', Fr(10) / Fr(3, 10) - Fr(30) / Fr(7, 10), 2)
 info1 = 1 / (p * q)
 S('information of one observation', info1, 3)
@@ -112,7 +112,7 @@ assert var_phat == bound
 mse_shrunk = sum(f * (Fr(k + 1, n + 2) - p) ** 2 for k, f in enumerate(pmf))
 assert mse_shrunk == (n * p * q + (1 - 2 * p) ** 2) / (n + 2) ** 2 and mse_shrunk < bound
 S('mean squared error of (X + 1)/(n + 2)', mse_shrunk, 5)
-S('information at p = 0.01', 1 / (Fr(1, 100) * Fr(99, 100)), 0)
+S('information at p = 0.01', 1 / (Fr(1, 100) * Fr(99, 100)), 0, near='0.01 \\times 0.99', window=40)
 # covariance of p-hat with the score equals 1 = tau'(p)
 assert sum(f * Fr(k, n) * s for k, (f, s) in enumerate(zip(pmf, score))) == 1
 
@@ -149,8 +149,8 @@ assert abs(i_mm - 1 / sg ** 2) < 1e-8 and abs(i_ss - 2 / sg ** 2) < 1e-8 and abs
 assert abs(integrate(lambda t: npdf(t) * (1 / sg ** 2 + 0 * t), a_, b_) - 1 / sg ** 2) < 1e-8
 assert abs(integrate(lambda t: npdf(t) * (-1 / sg ** 2 + 3 * (t - mu) ** 2 / sg ** 4), a_, b_) - 2 / sg ** 2) < 1e-8
 assert abs(integrate(lambda t: npdf(t) * (2 * (t - mu) / sg ** 3), a_, b_)) < 1e-8
-S('normal, sigma = 0.5: information for the mean', i_mm, 0)
-S('normal, sigma = 0.5: information for sigma', i_ss, 0)
+S('normal, sigma = 0.5: information for the mean', i_mm, 0, near='the entries are', window=30)
+S('normal, sigma = 0.5: information for sigma', i_ss, 0, near='the entries are', window=30)
 # normal variance v = sigma^2: 1/(2 v^2)
 v = sg ** 2
 assert abs(integrate(lambda t: npdf(t) * (-1 / (2 * v) + (t - mu) ** 2 / (2 * v ** 2)) ** 2, a_, b_) - 1 / (2 * v ** 2)) < 1e-7
@@ -194,7 +194,7 @@ kn = sum(KICKS)
 ks_total = sum(i * c for i, c in enumerate(KICKS))
 assert (kn, ks_total) == (200, 122)
 lam_k = Fr(ks_total, kn)
-S('horse kicks: mean', lam_k, 2)
+S('horse kicks: mean', lam_k, 2, near='122/200', window=30)
 S('horse kicks: observed share of zero years', Fr(KICKS[0], kn), 4)
 S('horse kicks: exp(-mean)', math.exp(-float(lam_k)), 4)
 umvu = (1 - Fr(1, kn)) ** ks_total
@@ -264,9 +264,21 @@ for seed in range(30):
     vals.append(N_C * float(np.mean(med ** 2)))            # the location is 0, the median is unbiased by symmetry
 vals.sort()
 q1, q2, q3 = (float(np.percentile(vals, t)) for t in (25, 50, 75))
-S('n Var(median): median over seeds', q2, 2)
-S('n Var(median): first quartile', q1, 2)
-S('n Var(median): third quartile', q3, 2)
+S('n Var(median): median over seeds', q2, 2, near='The median over the seeds is', window=40)
+S('n Var(median): first quartile', q1, 2, near='The median over the seeds is', window=80)
+S('n Var(median): third quartile', q3, 2, near='The median over the seeds is', window=80)
+# the exact value: the median of 41 standard Cauchy observations is tan(pi (B - 1/2)), B ~ Beta(21, 21)
+logc = math.lgamma(42) - 2 * math.lgamma(21)
+
+
+def beta_tan2(b):
+    return np.exp(logc + 20 * np.log(b) + 20 * np.log1p(-b)) * np.tan(math.pi * (b - 0.5)) ** 2
+
+
+exact_med = N_C * integrate(beta_tan2, 1e-9, 1 - 1e-9, 2_000_001)
+assert abs(integrate(lambda b: np.exp(logc + 20 * np.log(b) + 20 * np.log1p(-b)), 1e-9, 1 - 1e-9, 2_000_001) - 1) < 1e-9
+assert q1 < exact_med < q3
+S('n Var(median): exact', exact_med, 3)
 assert min(vals) > 2.0
 
 

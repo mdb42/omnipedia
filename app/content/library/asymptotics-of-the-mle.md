@@ -37,7 +37,7 @@ The notation is the unit's. One observation $X$ has probability mass function or
 - **C2 (common support).** The set $S = \{x : f(x;\theta) > 0\}$ is the same for every $\theta \in \Theta$.
 - **C3 (smoothness).** For every $x \in S$, $\ln f(x;\theta)$ is three times continuously differentiable in $\theta$ on $\Theta$.
 - **C4 (score identities).** $E_{\theta_0}[u(X;\theta_0)] = 0$ and $E_{\theta_0}[u(X;\theta_0)^2] = -E_{\theta_0}[\partial u(X;\theta_0)/\partial\theta] = I(\theta_0)$, with $0 < I(\theta_0) < \infty$.
-- **C5 (third-derivative bound).** There are a number $c > 0$ and a function $M(x)$ such that $\left|\partial^3 \ln f(x;\theta)/\partial\theta^3\right| \le M(x)$ for all $x \in S$ and all $\theta$ with $|\theta - \theta_0| < c$, and $E_{\theta_0}[M(X)] < \infty$.
+- **C5 (third-derivative bound).** There are a number $c > 0$ with $(\theta_0 - c, \theta_0 + c) \subset \Theta$ and a function $M(x)$ such that $\left|\partial^3 \ln f(x;\theta)/\partial\theta^3\right| \le M(x)$ for all $x \in S$ and all $\theta$ with $|\theta - \theta_0| < c$, and $E_{\theta_0}[M(X)] < \infty$.
 
 Each condition has a job. C1 puts the true value in the interior, so that the estimate can approach it from both sides. C2 and C3 make the log-likelihood a smooth function on a fixed set of possible data. C4 holds whenever the sum or integral of $f$ may be differentiated twice under the sign; [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]] proves the two identities under its conditions R1 to R3. C5 controls how fast the curvature of the log-likelihood can change near $\theta_0$, uniformly over the data. The conditions are local: nothing is assumed about $\theta$ far from $\theta_0$, and nothing is concluded there either.
 
@@ -71,7 +71,7 @@ where
 
 $$A_n = \frac1n\sum_{i=1}^n u(X_i;\theta_0), \qquad B_n = \frac1n\sum_{i=1}^n \frac{\partial u(X_i;\theta_0)}{\partial\theta}, \qquad |C_n(\delta)| \le \bar{M}_n = \frac1n\sum_{i=1}^n M(X_i),$$
 
-the last by C5. Each of $A_n$, $B_n$ and $\bar{M}_n$ is the mean of $n$ independent, identically distributed variables with a finite mean. By the weak law of large numbers ([[laws-of-large-numbers|The Laws of Large Numbers]]) and C4,
+the last by C5. Each of $A_n$, $B_n$ and $\bar{M}_n$ is the mean of $n$ independent, identically distributed variables with a finite mean. C4 and C5 give $\partial u/\partial\theta$ and $M$ a mean and no variance, so the weak law proved from Chebyshev's inequality does not apply to them. The weak law for independent observations with only a finite mean does ([[laws-of-large-numbers|The Laws of Large Numbers]], section "The weak law with only a finite mean"). By it and C4,
 
 $$A_n \xrightarrow{p} 0, \qquad B_n \xrightarrow{p} -I(\theta_0), \qquad \bar{M}_n \xrightarrow{p} m = E_{\theta_0}[M(X)].$$
 
@@ -101,17 +101,17 @@ Three remarks say what has and has not been shown.
 
 This covers the unit's standard models. For the proportion, $\ell''(p) = -x/p^2 - (n-x)/(1-p)^2 < 0$ for every sample with at least one observation. For the Poisson mean, $\ell''(\lambda) = -\sum x_i/\lambda^2 < 0$ unless every count is zero.
 
-**Corollary 2 (the root nearest a consistent estimate).** Let $\tilde\theta_n$ be any estimator with $\tilde\theta_n \xrightarrow{p} \theta_0$, and let $\check\theta_n$ be a root of the likelihood equation nearest to $\tilde\theta_n$ (any of them, if several are equally near; $\check\theta_n = \tilde\theta_n$ if the equation has no root). Then $\check\theta_n \xrightarrow{p} \theta_0$.
+**Corollary 2 (the root nearest a consistent estimate).** Let $[a, b]$ be a closed interval inside $\Theta$ with $a < \theta_0 < b$, and let $\tilde\theta_n$ be any estimator with $\tilde\theta_n \xrightarrow{p} \theta_0$. Let $\check\theta_n$ be a root of the likelihood equation nearest to $\tilde\theta_n$ among the roots in $[a, b]$: any of them, if several are equally near, and $\check\theta_n = \tilde\theta_n$ if there is no root in $[a, b]$. Then $\check\theta_n \xrightarrow{p} \theta_0$.
 
-*Proof.* When the root $\hat\theta_n$ of Theorem 1 exists, $\check\theta_n$ is at least as near to $\tilde\theta_n$ as $\hat\theta_n$ is. By the triangle inequality, twice,
+*Proof.* A nearest root exists when there is any, because the roots of the continuous function $U$ in a closed bounded interval form a closed bounded set. (In an open parameter space roots could pile up toward an end, with none nearest; the interval $[a, b]$ rules that out.) Take $\varepsilon > 0$ so small that $(\theta_0 - \varepsilon, \theta_0 + \varepsilon)$ lies inside $[a, b]$. Let $E_n$ be the event that the likelihood equation has a root $r_n$ within $\varepsilon$ of $\theta_0$; by Theorem 1, $P_{\theta_0}(E_n) \to 1$. On $E_n$ the root $r_n$ is in $[a, b]$, so $\check\theta_n$ is at least as near to $\tilde\theta_n$ as $r_n$ is. By the triangle inequality, twice,
 
-$$|\check\theta_n - \theta_0| \le |\check\theta_n - \tilde\theta_n| + |\tilde\theta_n - \theta_0| \le |\hat\theta_n - \tilde\theta_n| + |\tilde\theta_n - \theta_0| \le |\hat\theta_n - \theta_0| + 2|\tilde\theta_n - \theta_0| .$$
+$$|\check\theta_n - \theta_0| \le |\check\theta_n - \tilde\theta_n| + |\tilde\theta_n - \theta_0| \le |r_n - \tilde\theta_n| + |\tilde\theta_n - \theta_0| \le \varepsilon + 2|\tilde\theta_n - \theta_0| .$$
 
-The right side tends to 0 in probability, and the event that $\hat\theta_n$ is a root has probability tending to 1. $\square$
+So $|\check\theta_n - \theta_0| > 3\varepsilon$ requires that $E_n$ fail or that $|\tilde\theta_n - \theta_0| > \varepsilon$, and both have probability tending to 0. $\square$
 
 **"With probability tending to 1" is not decoration.** For the proportion the likelihood equation has the root $\hat{p} = x/n$ only when $0 < x < n$. A sample with no case has $\ell(p) = n\ln(1-p)$, which increases as $p$ falls toward 0 and has no maximum on the open interval $(0, 1)$. For 40 young adults that happens with probability $(1 - 0.2294)^{40} = 2.98 \times 10^{-5}$; for a sample of 10 it would be 0.0739. The theorem allows for such samples and says only that their probability vanishes.
 
-Why should the true value be favored at all? The proof found a second-order term $-\tfrac12\varepsilon^2 I$, which is the local form of a global fact: the expected log-likelihood $E_{\theta_0}[\ln f(X;\theta)]$ is largest at $\theta = \theta_0$. [[likelihood-function|The Likelihood Function]] proves that inequality in its section "Why the true value tends to have the higher likelihood", and [[fisher-information-and-the-cramer-rao-bound|the Fisher information article]] shows that the gap is approximately $\tfrac12 I(\theta_0)(\theta - \theta_0)^2$ nearby.
+Why should the true value be favored at all? The proof found a second-order term $-\tfrac12\varepsilon^2 I$, which is the local form of a global fact: the expected log-likelihood $E_{\theta_0}[\ln f(X;\theta)]$ is largest at $\theta = \theta_0$. [[likelihood-function|The Likelihood Function]] proves that inequality, for mass functions and for densities with $E_{\theta_0}[\,|\ln f(X;\theta_0)|\,]$ finite, as the theorem of its section "Why the true value tends to have the higher likelihood", with equality only when the two parameter values give the same distribution. Theorem 1 did not use it: the proof above is local and needs only C1 to C5. [[fisher-information-and-the-cramer-rao-bound|The Fisher information article]] shows that the gap is approximately $\tfrac12 I(\theta_0)(\theta - \theta_0)^2$ nearby.
 
 ## The curvature near the true value
 
@@ -129,7 +129,7 @@ Summing over the sample, on the event $|\theta_n^* - \theta_0| < c$,
 
 $$\left|\frac{\ell''(\theta_n^*)}{n} - \frac{\ell''(\theta_0)}{n}\right| \le |\theta_n^* - \theta_0|\;\bar{M}_n .$$
 
-Now $\ell''(\theta_0)/n = B_n \xrightarrow{p} -I(\theta_0)$ and $\bar{M}_n \xrightarrow{p} m$, as in the proof of Theorem 1. For any $\eta > 0$,
+Now $\ell''(\theta_0)/n = B_n \xrightarrow{p} -I(\theta_0)$ and $\bar{M}_n \xrightarrow{p} m$, by the finite-mean weak law, as in the proof of Theorem 1. For any $\eta > 0$,
 
 $$P\!\left(\left|\frac{\ell''(\theta_n^*)}{n} + I(\theta_0)\right| > \eta\right) \le P\big(|\theta_n^* - \theta_0| \ge c\big) + P\!\left(|\theta_n^* - \theta_0|\,\bar{M}_n > \frac{\eta}{2}\right) + P\!\left(|B_n + I(\theta_0)| > \frac{\eta}{2}\right).$$
 
@@ -259,7 +259,7 @@ In practice the statement is used as follows. Let $J$ be the matrix of minus the
 - the curvature lemma, and asymptotic normality with the linear representation (Theorem 2);
 - the Wald interval (Corollary 3).
 
-*Used from other pages:* the weak law of large numbers, the central limit theorem, Slutsky's theorem and the delta method (the [[probability-theory|Probability Theory]] unit), and the score identities ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]).
+*Used from other pages:* the weak law of large numbers for observations with a finite mean, the central limit theorem, Slutsky's theorem and the delta method (the [[probability-theory|Probability Theory]] unit), and the score identities ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]).
 
 *Stated and cited, not proved:* the version for several parameters; the consistency of the global maximizer; any optimality of the limiting variance among all estimators. The measurability of the intermediate point in the mean value theorem is assumed.
 
@@ -318,7 +318,7 @@ Both intervals are justified by the same theorem, and both have coverage tending
 ## Summary
 
 - Conditions C1 to C3: independent observations and an interior true value; a support that does not depend on the parameter; three continuous derivatives of $\ln f$.
-- Conditions C4 and C5: the score identities with $0 < I(\theta_0) < \infty$; a third derivative bounded near $\theta_0$ by a function with finite mean.
+- Conditions C4 and C5: the score identities with $0 < I(\theta_0) < \infty$; a third derivative bounded, on an interval around $\theta_0$ inside $\Theta$, by a function with finite mean.
 - Theorem 1: with probability tending to 1 the likelihood equation has a root near $\theta_0$ that is a local maximum, and a sequence of roots converges in probability to $\theta_0$. If the root is unique it is that sequence, and if $\ell$ is strictly concave it is the MLE.
 - Lemma: $J(\theta_n^*)/n \xrightarrow{p} I(\theta_0)$ whenever $\theta_n^* \xrightarrow{p} \theta_0$.
 - Theorem 2: for a consistent root, $\sqrt{n}(\hat\theta_n - \theta_0)$ converges in distribution to a normal variable with mean 0 and variance $1/I(\theta_0)$, and differs negligibly from $U(\theta_0)/(\sqrt{n}\,I(\theta_0))$.

@@ -80,7 +80,7 @@ S('back-transformed upper', 1 / (1 + math.exp(-hi_eta)), 4)
 # delta method: se(eta) = se(p) / (p (1 - p))
 assert abs(se_eta - se / (ph * (1 - ph))) < 1e-15
 p0 = Fr(389, 1696)
-S('P(no case in 40)', float((1 - p0) ** 40) * 1e5, 2)
+S('P(no case in 40)', float((1 - p0) ** 40) * 1e5, 2, near=r'\times 10^{-5}', window=20)
 S('P(no case in 10)', float((1 - p0) ** 10), 4)
 
 
@@ -96,7 +96,7 @@ S('upper', lam + Z * se_l, 2)
 
 # yearly total as a function: 52 lambda
 S('rate per year (52 weeks)', 52 * lam, 0)
-S('its se', 52 * se_l, 1)
+S('its se', 52 * se_l, 1, near=r'52 \times 0.626 =', window=30)
 
 # ---- 3. when the model is wrong: Iowa deaths from all causes ----------------------------------------
 print('3. Iowa deaths from all causes (overdispersed)')
@@ -115,15 +115,15 @@ except ImportError:
 assert abs(ALL_TOTAL / weeks - ALL_MEAN) < 1e-9
 S('all causes: mean', ALL_MEAN, 2)
 S('all causes: variance', ALL_VAR, 2)
-S('all causes: variance over mean', ALL_VAR / ALL_MEAN, 2)
-S('all causes: model-based se', math.sqrt(ALL_MEAN / weeks), 2)
-S('all causes: se from the sample variance', math.sqrt(ALL_VAR / weeks), 2)
-S('all causes: ratio of the two', math.sqrt(ALL_VAR / ALL_MEAN), 2)
+S('all causes: variance over mean', ALL_VAR / ALL_MEAN, 2, near='times the mean', window=30)
+S('all causes: model-based se', math.sqrt(ALL_MEAN / weeks), 2, near=r'\sqrt{\hat\lambda/n} =', window=30)
+S('all causes: se from the sample variance', math.sqrt(ALL_VAR / weeks), 2, near='196.66/313} =', window=30)
+S('all causes: ratio of the two', math.sqrt(ALL_VAR / ALL_MEAN), 2, near=r'\sqrt{3.85} =', window=30)
 # the bound M of condition C5 for the Cauchy location model: sup |4 y (y^2 - 3) / (1 + y^2)^3|
 yy = np.linspace(-20, 20, 4_000_001)
 sup3 = float(np.max(np.abs(4 * yy * (yy * yy - 3) / (1 + yy * yy) ** 3)))
 assert sup3 < 3
-S('Cauchy: largest third derivative', sup3, 2)
+S('Cauchy: largest third derivative', sup3, 2, near='the third is at most', window=30)
 
 # ---- 4. the Cauchy experiment ---------------------------------------------------------------------
 print('4. The Cauchy experiment')
@@ -144,9 +144,10 @@ for i, m in enumerate(ac.SIZES):
     for name, (a, b, c), places in (('n MSE of the root', table[m][0], 2), ('n MSE of the median', table[m][1], 2),
                                     ('coverage, expected information', table[m][2], 3),
                                     ('coverage, observed information', table[m][3], 3)):
-        S(f'n = {m}: {name}: median', b, places)
-        S(f'n = {m}: {name}: first quartile', a, places)
-        S(f'n = {m}: {name}: third quartile', c, places)
+        row = f'\n| {m} |'                       # the table row of this sample size
+        S(f'n = {m}: {name}: median', b, places, near=row, window=160)
+        S(f'n = {m}: {name}: first quartile', a, places, near=row, window=160)
+        S(f'n = {m}: {name}: third quartile', c, places, near=row, window=160)
 assert abs(table[320][0][1] - 2) < 0.05
 
 # the figure's histograms (seed 0): scaled estimates outside (-6, 6)
@@ -175,13 +176,13 @@ for seed in ac.SEEDS:
     multi.append(Fr(more, ac.REPS))
     glob.append(Fr(g, ac.REPS))
 qm, qg = quartiles(multi), quartiles(glob)
-S('n = 5: percent with more than one root: median', 100 * qm[1], 1)
-S('n = 5: percent with more than one root: first quartile', 100 * qm[0], 1)
-S('n = 5: percent with more than one root: third quartile', 100 * qm[2], 1)
-S('n = 5: percent where the root from the median is the global maximizer: median', 100 * qg[1], 1)
-S('n = 5: global: first quartile', 100 * qg[0], 1)
-S('n = 5: global: third quartile', 100 * qg[2], 1)
-page.text('n = 5: largest number of roots seen', str(most))
+S('n = 5: percent with more than one root: median', 100 * qm[1], 1, near='had more than one root in', window=100)
+S('n = 5: percent with more than one root: first quartile', 100 * qm[0], 1, near='had more than one root in', window=100)
+S('n = 5: percent with more than one root: third quartile', 100 * qm[2], 1, near='had more than one root in', window=100)
+S('n = 5: percent where the root from the median is the global maximizer: median', 100 * qg[1], 1, near='was the global maximizer in', window=100)
+S('n = 5: global: first quartile', 100 * qg[0], 1, near='was the global maximizer in', window=100)
+S('n = 5: global: third quartile', 100 * qg[2], 1, near='was the global maximizer in', window=100)
+assert most == 9 and 9 in hist            # the page says "nine, the largest number possible" (2n - 1 = 9)
 tot = sum(hist.values())
 assert tot == 60_000
 for kk in sorted(hist):
@@ -207,7 +208,7 @@ rng = np.random.default_rng(8_309_998)
 inv = 1 / rng.exponential(1.0, (400_000, 10)).mean(axis=1)
 assert abs(float(inv.mean()) - 10 / 9) < 3e-3
 S('rate: bias factor for n = 10', Fr(10, 9), 3)
-S('rate: bias over standard deviation for n = 10', (1 / 9) / (1 / math.sqrt(10)), 2)
+S('rate: bias over standard deviation for n = 10', (1 / 9) / (1 / math.sqrt(10)), 2, near=r'\sqrt{n}/(n-1)$:', window=30)
 S('rate: bias over standard deviation for n = 1000', (1 / 999) / (1 / math.sqrt(1000)), 3)
 # a Cauchy sample of five with two clusters
 xs5 = np.array([-0.5, 0.0, 0.4, 7.5, 8.0])
@@ -229,6 +230,6 @@ root, resid = ac.local_root(xs5[None, :])
 assert abs(float(root[0]) - roots5[0]) < 1e-9
 S('five observations: se from the observed information', 1 / math.sqrt(J5[0]), 3)
 S('five observations: se from the expected information', math.sqrt(2 / 5), 3)
-S('five observations: mean', float(xs5.mean()), 2)
+S('five observations: mean', float(xs5.mean()), 2, near='The sample mean,', window=30)
 
 page.done()

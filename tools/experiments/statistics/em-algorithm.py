@@ -41,6 +41,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import em_core as ec  # noqa: E402
 from pagecheck import Page  # noqa: E402
+from pagecheck import fmt as pagecheck_fmt  # noqa: E402
 
 page = Page('em-algorithm')
 S = page.show
@@ -71,12 +72,13 @@ mean = total / n
 var_n = float(np.dot(ms, (ks - mean) ** 2)) / n
 assert n == 1400 and total == 282
 page.text('documents', '1,400')
-page.text('occurrences', '282')
+page.text('occurrences', '282', near='occurs', window=30)
 S('mean count', mean, 4)
 S('variance of the counts (divisor n)', var_n, 4)
 th0 = ec.start(ks, ms)
-S('start lam_e', th0[1], 3)
-S('start lam_n', th0[2], 4)
+assert abs(th0[1] - 5 * mean) < 1e-15 and abs(th0[2] - (0.3 * mean + 0.001)) < 1e-15
+S('start lam_e', th0[1], 4, near=r'5\bar{k} =', window=20)
+S('start lam_n', th0[2], 4, near='+ 0.001 =', window=20)
 hat, iters = ec.run(th0, ks, ms)
 lmax = ec.loglik(hat, ks, ms)
 S('pi hat', hat[0], 4)
@@ -154,7 +156,8 @@ S('flutter: largest eigenvalue', eig_f[2], 3)
 S('flutter: second eigenvalue', eig_f[1], 3)
 S('flutter: observed error ratio', ratio_f, 3)
 assert abs(ratio_f - eig_f[2]) < 2e-3
-page.text('flutter: iterations to 1e-8', str(count_f))
+FL, BO = '\n| *flutter* |', '\n| *boundary* |'            # the two rows of the rate table
+page.text('flutter: iterations to 1e-8', str(count_f), near=FL, window=80)
 hat_b, jobs_b, jcom_b, eig_b, ratio_b, count_b = rate('boundari')
 kb, mb = ec.load('boundari')
 S('boundary: pi hat', hat_b[0], 3)
@@ -164,9 +167,9 @@ S('boundary: largest eigenvalue', eig_b[2], 3)
 S('boundary: second eigenvalue', eig_b[1], 3)
 S('boundary: observed error ratio', ratio_b, 3)
 assert abs(ratio_b - eig_b[2]) < 2e-3 and abs(eig_b[0]) < 1e-6
-page.text('boundary: iterations to 1e-8', str(count_b))
-S('flutter: iterations per decimal digit', math.log(10) / -math.log(eig_f[2]), 1)
-S('boundary: iterations per decimal digit', math.log(10) / -math.log(eig_b[2]), 1)
+page.text('boundary: iterations to 1e-8', str(count_b), near=BO, window=80)
+S('flutter: iterations per decimal digit', math.log(10) / -math.log(eig_f[2]), 1, near=FL, window=80)
+S('boundary: iterations per decimal digit', math.log(10) / -math.log(eig_b[2]), 1, near=BO, window=80)
 # the mean is preserved by every M step (two-poisson-model, Problem 4): the zero eigenvalue
 for t_ in (th0, pt):
     m1 = ec.em_map(t_, ks, ms)
@@ -184,8 +187,8 @@ naive_b = math.sqrt(hat_b[0] * (1 - hat_b[0]) / n)
 S('flutter: se pi if the classes were observed', naive_f, 4)
 S('flutter: Wald lower', hat[0] - 1.96 * se_f[0], 4)
 S('flutter: Wald upper', hat[0] + 1.96 * se_f[0], 4)
-S('flutter: documents lower', n * (hat[0] - 1.96 * se_f[0]), 0)
-S('flutter: documents upper', n * (hat[0] + 1.96 * se_f[0]), 0)
+S('flutter: documents lower', n * (hat[0] - 1.96 * se_f[0]), 0, near='with an interval of', window=20)
+S('flutter: documents upper', n * (hat[0] + 1.96 * se_f[0]), 0, near='with an interval of', window=20)
 S('flutter: elite documents', n * hat[0], 1)
 S('boundary: se pi', se_b[0], 4)
 S('boundary: se pi if the classes were observed', naive_b, 4)
@@ -218,7 +221,7 @@ while trace[-1] < lmax - 0.01:
     trace.append(ec.loglik(th, ks, ms))
 S('1 percent start: l after one iteration', trace[1], 2)
 S('1 percent start: l after five iterations', trace[5], 2)
-page.text('1 percent start: iterations to within 0.01', str(len(trace) - 1))
+page.text('1 percent start: iterations to within 0.01', str(len(trace) - 1), near='within 0.01 of the maximum after', window=10)
 
 # ---- 7. thirty random starts -------------------------------------------------------------------
 print('7. Thirty random starts')
@@ -248,19 +251,27 @@ for seed in range(30):
 assert all(np.allclose(e, hat, atol=1e-8) for e in ends)       # all 30 end at the same point
 false_stops = [s for s, (fs, _) in stall.items() if fs[1] < lmax - 1e-6]
 assert false_stops == [4, 6], false_stops
-page.text('random starts: stopped early by a 1e-8 rule', str(len(false_stops)))
+assert len(false_stops) == 2                               # "the other two runs" on the page
 good = sorted(v[1] for s, v in stall.items() if s not in false_stops)
 assert len(good) == 28
-page.text('other 28 starts: median iterations to within 1e-6 of the maximum', str(good[13]) if good[13] == good[14] else str((good[13] + good[14]) / 2))
-page.text('other 28 starts: largest', str(good[-1]))
+page.text('other 28 starts: median iterations to within 1e-6 of the maximum',
+          str(good[13]) if good[13] == good[14] else str((good[13] + good[14]) / 2), near='after a median of', window=10)
+page.text('other 28 starts: largest', str(good[-1]), near='iterations, and at most', window=10)
 for seed in false_stops:
     fs, need = stall[seed]
-    page.text(f'seed {seed}: iteration at which a 1e-8 rule stops', str(fs[0]))
+    page.text(f'seed {seed}: iteration at which a 1e-8 rule stops', str(fs[0]),
+              near='At iteration 24 of the first run and iteration 18 of the second', window=0)
     S(f'seed {seed}: log-likelihood there', fs[1], 2)
-    page.text(f'seed {seed}: iterations to within 1e-6', str(need))
+    page.text(f'seed {seed}: iterations to within 1e-6', str(need), near='seeds 4 and 6, took 55 and 39 iterations', window=0)
     assert fs[2][2] < 1e-9
-print('   lowest rate reached, seeds 4 and 6:', lowest[4], lowest[6])
-assert lowest[4] < 1e-14 and lowest[6] < 1e-14            # the collapsed rate in the two stalled runs
+def sci(x_):
+    """x in TeX scientific notation, the mantissa rounded half up to one decimal."""
+    e_ = math.floor(math.log10(x_))
+    return pagecheck_fmt(x_ / 10 ** e_, 1) + r' \times 10^{' + str(e_) + '}'
+
+
+for seed in false_stops:
+    page.text(f'seed {seed}: lowest rate reached', sci(lowest[seed]))
 fs = stall[4][0]
 S('seed 4: shortfall', lmax - fs[1], 2)
 S('seed 4: pi there (larger-mean class)', fs[2][0], 4)
@@ -280,7 +291,10 @@ S('zero-inflated: log-likelihood', zip_l, 2)
 assert abs(zip_l - fs[1]) < 1e-3 and abs(w - fs[2][0]) < 1e-3
 assert abs((1 - w + w * math.exp(-lam)) - m0 / n) < 1e-12   # the zero-inflated fit reproduces the share of zeros
 exp1 = n * w * lam * math.exp(-lam)
-S('iterations from 1e-19 to 1e-8 at the multiplier', math.log(1e11) / math.log(m1 / exp1), 0)
+for seed, word in ((4, 'about 22'), (6, 'about 11')):
+    its = math.log(1e-8 / lowest[seed]) / math.log(m1 / exp1)
+    assert word == f'about {its:.0f}' and abs(its - round(its)) < 0.4, (seed, its)
+    page.text(f'seed {seed}: iterations from the lowest rate to 1e-8', word)
 S('zero-inflated: expected documents with one occurrence', exp1, 2)
 kappa = m1 / exp1
 S('multiplier at the zero-inflated point', kappa, 2)
