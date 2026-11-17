@@ -23,7 +23,7 @@ Fagin and colleagues (2003) studied search on IBM's intranet. They found that it
 
 - **Few useful links.** Intranet documents are written to record or announce information, not to attract readers, so they are rarely linked, and their links say little about quality.
 - **One right answer.** Many queries have only one correct answer, such as a particular form or policy. A ranking that returns many reasonable documents but not that one has failed.
-- **Little spam.** That removes one of the problems web engines spend most effort on. But it also means that signals designed to detect spam provide little useful information here.
+- **Little spam.** That removes one of the problems web engines spend most effort on. It also makes heuristics that are easily manipulated on the web, such as anchor text, in-degree, and URL depth, safe to use.
 
 Hawking (2004) cataloged further difficulties:
 
@@ -36,7 +36,7 @@ All of these make ranking harder. One further requirement is not about ranking a
 
 ### Access control
 
-The defining technical requirement of enterprise search is that results must respect permissions. An employee must never see a document they are not authorized to open. They should not even learn from a search result that such a document exists, since a snippet or a title can disclose confidential information. There are two basic approaches (Bailey, Hawking, and Matson, 2006):
+The defining technical requirement of enterprise search is that results must respect permissions. An employee must never see a document they are not authorized to open. They should not even learn from a search result that such a document exists, since a snippet or a title can disclose confidential information. There are two basic approaches, commonly called early and late binding. Bailey, Hawking, and Matson (2006) measured the tradeoff between them, permissions that may be out of date against checks that take time:
 
 - **Early binding** records each document's access control list in the index, and the query is restricted to documents the searcher may read. Retrieval is efficient. But the index must be updated whenever permissions change, and permissions in many organizations change constantly.
 - **Late binding** retrieves results without regard to permissions and checks each one against the source system before displaying it. Permissions are always current, but checks are slow. If most top results are filtered out, the system must retrieve many more to fill a page.
