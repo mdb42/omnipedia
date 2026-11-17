@@ -67,6 +67,12 @@ def trap(y, dx):
     return float((np.sum(y) - 0.5 * (y[0] + y[-1])) * dx)
 
 
+def csum(terms):
+    """Sum of complex numbers with math.fsum on the real and imaginary parts (no built-in sum on floats)."""
+    terms = list(terms)
+    return complex(fs(z.real for z in terms), fs(z.imag for z in terms))
+
+
 def close(a, b, tol=1e-9):
     assert abs(a - b) <= tol * max(1.0, abs(a), abs(b)), (a, b)
 
@@ -82,7 +88,7 @@ c = x - mu
 m2, m3, m4 = fs(c ** 2) / N, fs(c ** 3) / N, fs(c ** 4) / N
 skew, exk = m3 / m2 ** 1.5, m4 / m2 ** 2 - 3
 print(f'skewness {skew:.5f}  excess kurtosis {exk:.5f}')
-chk(N, '5,247'); chk(skew, '1.038'); chk(exk, '1.680')
+chk(N, '5,247'); chk(skew, '1.038'); chk(skew, '1.0378'); chk(exk, '1.680'); chk(exk + 3, '4.680'); chk(3 + exk / 30, '3.056')
 chk(skew / math.sqrt(30), '0.189'); chk(exk / 30, '0.056')
 z = c / math.sqrt(m2)
 K = lambda t: math.log(fs(np.exp(t * z)) / N)  # noqa: E731
@@ -139,8 +145,8 @@ for t in (-0.7, 0.2):
     close(math.exp(m * t + s * s * t * t / 2), trap(np.exp(t * zz) * nd, zz[1] - zz[0]), 1e-9)
     # characteristic functions
     e = cmath.exp(1j * t)
-    close(abs((qq + pp * e) ** n - sum(math.comb(n, k) * pp ** k * qq ** (n - k) * cmath.exp(1j * t * k) for k in range(n + 1))), 0)
-    close(abs(cmath.exp(lam * (e - 1)) - sum(cmath.exp(1j * t * k) * math.exp(-lam + k * math.log(lam) - math.lgamma(k + 1)) for k in range(200))), 0)
+    close(abs((qq + pp * e) ** n - csum(math.comb(n, k) * pp ** k * qq ** (n - k) * cmath.exp(1j * t * k) for k in range(n + 1))), 0)
+    close(abs(cmath.exp(lam * (e - 1)) - csum(cmath.exp(1j * t * k) * math.exp(-lam + k * math.log(lam) - math.lgamma(k + 1)) for k in range(200))), 0)
     ch_u = trap(np.exp(1j * t * u).real, u[1] - u[0]) / (b - a) + 1j * trap(np.exp(1j * t * u).imag, u[1] - u[0]) / (b - a)
     close(abs((cmath.exp(1j * t * b) - cmath.exp(1j * t * a)) / (1j * t * (b - a)) - ch_u), 0)
     cc = 1.7
@@ -170,13 +176,17 @@ for j, want in ((1, 1), (2, 3), (3, 15)):
     assert math.factorial(2 * j) // (2 ** j * math.factorial(j)) == want
     zs = np.linspace(-40, 40, 800_001)
     close(want, trap(zs ** (2 * j) * np.exp(-zs * zs / 2) / math.sqrt(2 * math.pi), zs[1] - zs[0]), 1e-9)
-# first four cumulants: exponential(1) has cumulants (k-1)! and central moments 1, 2, 9
+# kurtosis of a mean without a generating function: (n m4 + 3 n (n - 1) s^4)/(n s^2)^2 = 3 + (kappa - 3)/n
+for nn in (2, 30):
+    close((nn * m4 + 3 * nn * (nn - 1) * m2 ** 2) / (nn * m2) ** 2, 3 + exk / nn, 1e-12)
+close(v4 / v2 ** 2, 3 + exk / 2, 1e-9)
+# first four cumulants: exponential(1) has cumulants (k-1)! and central moments 1, 2, 9 (kurtosis 9)
 assert (1, 2, 9 - 3 * 1) == (1, 2, 6)
 close(trap((g0 - 1) ** 4 * np.exp(-g0), g0[1] - g0[0]), 9.0, 1e-6)
 # remainder lemma
 xs = np.linspace(-30, 30, 6001)
 for n in range(0, 7):
-    R = np.exp(1j * xs) - sum((1j * xs) ** k / math.factorial(k) for k in range(n + 1))
+    R = np.exp(1j * xs) - np.sum(np.array([(1j * xs) ** k / math.factorial(k) for k in range(n + 1)]), axis=0)
     bound = np.minimum(np.abs(xs) ** (n + 1) / math.factorial(n + 1), 2 * np.abs(xs) ** n / math.factorial(n))
     assert np.all(np.abs(R) <= bound + 1e-9 * (1 + bound)), n
 print('moment formulas, cumulants and the remainder lemma agree')

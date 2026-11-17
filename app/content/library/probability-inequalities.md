@@ -13,13 +13,13 @@ First we fix the three properties of expected values that every proof uses. Then
 
 ## What the proofs use
 
-Every proof below rests on three properties of the expected value $E[\cdot]$, proved in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] for discrete variables and for variables with densities:
+Every proof below rests on three properties of the expected value $E[\cdot]$. [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] defines the expected value for every random variable and proves the three properties in that generality:
 
 - **Linearity.** $E[aX + bY] = aE[X] + bE[Y]$ for constants $a$, $b$ and variables with finite means.
 - **Monotonicity.** If $X \ge 0$ with probability 1 then $E[X] \ge 0$. With linearity, $X \le Y$ with probability 1 implies $E[X] \le E[Y]$.
 - **Indicators.** The **indicator** $\mathbf{1}_A$ of an event $A$ is the random variable equal to 1 when $A$ occurs and 0 when it does not, and $E[\mathbf{1}_A] = P(A)$.
 
-Nothing else about the distribution enters, so the results hold for every kind of random variable for which those three properties hold. That is also why no measure theory is needed here; [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] says what it would add.
+Nothing else about the distribution enters, so the results hold for every random variable, discrete, continuous or neither. That is also why no measure theory is needed here; [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] says what it would add.
 
 The equality cases need one more fact, which is itself a first use of the method.
 
@@ -114,6 +114,8 @@ because $E[(X - \mu + t)^2] = E[(X - \mu)^2] + 2tE[X - \mu] + t^2 = \sigma^2 + t
 
 The bound is attained. Let $X - \mu$ be $a$ with probability $\sigma^2/(\sigma^2 + a^2)$ and $-\sigma^2/a$ with probability $a^2/(\sigma^2 + a^2)$. Its mean is $\big(a\sigma^2 - \sigma^2 a\big)/(\sigma^2 + a^2) = 0$ and its variance is $\big(a^2\sigma^2 + \sigma^4\big)/(\sigma^2 + a^2) = \sigma^2$. Durrett (2019, Exercise 1.6.4) sets the inequality and its attainment as an exercise.
 
+It is the only distribution that attains the bound. Put $t = \sigma^2/a$. Equality in the theorem means that the nonnegative variable $(X - \mu + t)^2 - (a + t)^2\,\mathbf{1}\{X - \mu \ge a\}$ of the proof has mean 0, so by the lemma it is 0 with probability 1. Where $X - \mu < a$ this says $(X - \mu + t)^2 = 0$, that is, $X - \mu = -t = -\sigma^2/a$. Where $X - \mu \ge a$ it says $(X - \mu + t)^2 = (a + t)^2$, and since $X - \mu + t \ge a + t > 0$ there, $X - \mu = a$. So $X - \mu$ takes only the values $a$ and $-\sigma^2/a$, and the requirement that its mean be 0 fixes the two probabilities at the values above.
+
 For a pressure of 180 or more, $P(X \ge 180) \le 405.01/(405.01 + 53.64^2) = 0.1234$, the second number of the opening.
 
 **Example (the median is within one standard deviation of the mean).** For every distribution with a finite variance, each median $m$ satisfies $\lvert m - \mu\rvert \le \sigma$. A median is a number $m$ with $P(X \ge m) \ge \frac12$ and $P(X \le m) \ge \frac12$. Suppose $m > \mu + \sigma$, and put $a = m - \mu > \sigma$. The one-sided inequality gives $P(X \ge m) \le \sigma^2/(\sigma^2 + a^2) < \frac12$, a contradiction. The case $m < \mu - \sigma$ contradicts the second inequality in the same way, with $a = \mu - m > \sigma$ and the event $X \le m$. For the blood pressures the median is 123.33 and the mean 126.36, a gap of 3.03 mm Hg against $\sigma = 20.12$.
@@ -150,7 +152,7 @@ A draw from a finite population is bounded, so its moment generating function is
 | Chernoff, best $t$ | 0.3992 | 0.1334 | 0.0322 | 0.0050 |
 | True share with $X \ge a$ | 0.0665 | 0.0181 | 0.0048 | 0.0010 |
 
-No bound is best everywhere. At 160 the one-sided inequality is the smallest, at 180 and 200 the fourth-moment bound, and at 220 the Chernoff bound. Every bound is well above the truth at every threshold, and the smallest bound at each threshold is between 4.0 and 5.5 times the true share. The table is a computation on one population, and the ranking would differ for another.
+No bound is best everywhere. At 160 the one-sided inequality is the smallest, at 180 and 200 the fourth-moment bound, and at 220 the Chernoff bound. Every bound is well above the truth at every threshold, and the smallest bound at each threshold is between 3.96 and 5.48 times the true share. The table is a computation on one population, and the ranking would differ for another.
 
 {{figure: tail-bounds.svg | The share of the 5,247 adults with systolic pressure at or above each threshold (lowest curve) and five bounds on it, on a logarithmic scale. Notice that the bounds cross: the one-sided Chebyshev bound is lowest up to about 174 mm Hg, the fourth-moment bound from there to about 207, and the Chernoff bound beyond (dotted vertical lines mark the two crossings). Every bound stays above the true share at every threshold.}}
 
@@ -312,7 +314,7 @@ The uses below are the reason this article exists. The list was made by searchin
 
 ## What is proved here, what is cited, what is computed
 
-**Proved here, in full:** Markov's inequality, its general form and its equality case; Chebyshev's inequality, its equality case, the sharper form with a truncated second moment, and the one-sided inequality with a distribution that attains it; the bound on the distance between median and mean; the moment bound of order $r$; the Chernoff bound; the supporting line lemma, Jensen's inequality and its equality case; the second derivative test for convexity; the monotonicity of $\big(E[\lvert X\rvert^r]\big)^{1/r}$; the Cauchy–Schwarz inequality, its equality case and four corollaries. The proofs use only linearity, monotonicity, the indicator property and the countable additivity of probability.
+**Proved here, in full:** Markov's inequality, its general form and its equality case; Chebyshev's inequality, its equality case, the sharper form with a truncated second moment, and the one-sided inequality and the only distribution that attains it; the bound on the distance between median and mean; the moment bound of order $r$; the Chernoff bound; the supporting line lemma, Jensen's inequality and its equality case; the second derivative test for convexity; the monotonicity of $\big(E[\lvert X\rvert^r]\big)^{1/r}$; the Cauchy–Schwarz inequality, its equality case and four corollaries. The proofs use only linearity, monotonicity, the indicator property and the countable additivity of probability.
 
 **Taken from other pages:** the three properties of expected values, from [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], and the multiplication rule for moment generating functions of independent variables, from [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. From calculus: the mean value theorem and the existence of a least upper bound.
 
@@ -334,7 +336,7 @@ These problems were written for this article; none comes from a textbook. They a
 
 *The truth.* Sorting the values, 262 of the 5,247 adults, a share 0.0499, have a pressure of 165 mm Hg or more. The next value below 165 that occurs among the adults is $164\tfrac23$, and 273 adults, a share 0.0520, have a pressure of $164\tfrac23$ or more. The true share is therefore at most 0.05 for every threshold above $164\tfrac23$ mm Hg and exceeds 0.05 at $164\tfrac23$ and below.
 
-The guarantees of 216.36 and 214.08 mm Hg are about 50 mm Hg above the true cut. They are what can be said for every distribution with this mean and variance, including the two-point distribution of Problem 2, for which the one-sided threshold is exact.
+The guarantees of 216.36 and 214.08 mm Hg are about 50 mm Hg above the true cut. They are what can be said for every distribution with this mean and variance. For one of them the one-sided threshold is exact: the two-point distribution built as in Problem 2(c) with 214.08 in place of 180. With $a = \sqrt{19}\,\sigma = 87.72$ it takes the value 214.08 with probability $\sigma^2/(\sigma^2 + a^2) = 1/20 = 0.05$ and the value $\mu - \sigma^2/a = 126.36 - 4.62 = 121.74$ with probability 0.95, and it has mean 126.36 and variance 405.01.
 
 **Problem 2 (distributions that attain the bounds).** *Construct (a) a nonnegative variable with mean 126.36 for which Markov's inequality at 180 holds with equality; (b) a variable with mean 126.36 and variance 405.01 for which Chebyshev's inequality at two standard deviations holds with equality; (c) a variable with that mean and variance for which the one-sided inequality at 180 holds with equality. Verify the mean and variance in each case.*
 

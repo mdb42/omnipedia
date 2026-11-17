@@ -60,7 +60,7 @@ The proof above needs variances. The conclusion does not: for independent observ
 
 Here is the plan. Cut each observation into a bounded part and a tail part. The bounded part has a finite variance, so Chebyshev's inequality handles its mean. The tail part is rarely nonzero and small on average, so Markov's inequality handles its mean. The cut is called **truncation**.
 
-The proof uses one fact about a variable with a finite mean, the tail fact of [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]: $E\big[\lvert X\rvert\,\mathbf{1}\{\lvert X\rvert > K\}\big] \to 0$ as $K \to \infty$. For a discrete variable or one with a density it is the statement that the tails of a convergent sum or integral tend to 0.
+The proof uses one fact about a variable with a finite mean, the tail fact of [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]: $E\big[\lvert X\rvert\,\mathbf{1}\{\lvert X\rvert > K\}\big] \to 0$ as $K \to \infty$. That article proves it for every random variable with a finite mean. For a discrete variable or one with a density it is the statement that the tails of a convergent sum or integral tend to 0.
 
 *Proof.* Fix $\varepsilon > 0$ and $\delta > 0$. By the tail fact there is a $K$ with $E\big[\lvert X_1\rvert\,\mathbf{1}\{\lvert X_1\rvert > K\}\big] \le \delta$. For each $i$ put
 
@@ -144,7 +144,7 @@ Here is the plan. Chebyshev's inequality gives $P(\lvert\bar{X}_n - \mu\rvert \g
 
 $$E[T_n^4] = \sum_{i=1}^n\sum_{j=1}^n\sum_{k=1}^n\sum_{l=1}^n E[Y_iY_jY_kY_l].$$
 
-Each expected value is finite, since $\lvert y_iy_jy_ky_l\rvert \le \tfrac14(y_i^4 + y_j^4 + y_k^4 + y_l^4)$ by the inequality between the geometric and arithmetic means. Consider one term. If some index value occurs exactly once among $i, j, k, l$, say the value $a$, then $Y_a$ is independent of the product of the other three factors, the expected value factors, and it contains $E[Y_a] = 0$. So the term is 0. The terms that remain have no index value occurring exactly once. With four factors that leaves two patterns:
+Each expected value is finite, since $\lvert y_iy_jy_ky_l\rvert \le \tfrac14(y_i^4 + y_j^4 + y_k^4 + y_l^4)$ by the inequality between the geometric and arithmetic means. Consider one term. If some index value occurs exactly once among $i, j, k, l$, say the value $a$, then $Y_a$ is independent of the product of the other three factors. That product has a finite mean, since $\lvert y_by_cy_d\rvert \le \tfrac13(\lvert y_b\rvert^3 + \lvert y_c\rvert^3 + \lvert y_d\rvert^3)$ and third moments are finite by the monotonicity of moments. So the expected value factors, and it contains $E[Y_a] = 0$. So the term is 0. The terms that remain have no index value occurring exactly once. With four factors that leaves two patterns:
 
 - all four indices equal: $n$ terms, each $E[Y_i^4] = m_4$;
 - two distinct values, each occurring twice: the two values can be chosen in $n(n - 1)/2$ ways, and the two positions (out of four) that hold the smaller value in $\binom{4}{2} = 6$ ways, so there are $3n(n - 1)$ terms, each $E[Y_a^2Y_b^2] = E[Y_a^2]\,E[Y_b^2] = \sigma^4$.
@@ -173,7 +173,7 @@ $$\sum_{m=n}^{\infty}\frac{m\,m_4 + 3m(m - 1)\sigma^4}{m^4\varepsilon^4} \le \fr
 
 Since $1/m^2 \le \int_{m-1}^{m}x^{-2}\,dx$ and $1/m^3 \le \int_{m-1}^{m}x^{-3}\,dx$, the two sums are at most $\int_{n-1}^{\infty}x^{-2}\,dx = 1/(n - 1)$ and $\int_{n-1}^{\infty}x^{-3}\,dx = 1/(2(n - 1)^2)$. $\square$
 
-For the blood pressures, $\sigma^4 = 164{,}029$ and $m_4 = 767{,}609$. With $\varepsilon = 5$ mm Hg and $n$ = 10,000 the bound is 0.0787: with probability at least 0.92, a running mean that has reached 10,000 draws never again strays 5 mm Hg or more from 126.36, however long the sequence continues. That is a statement about infinitely many future means at once, which no weak law makes. The bound is also very crude. At $n$ = 1,000 it is 0.7887, and in the experiment below no sequence at all left the band of $\pm 5$ after 1,000 draws.
+For the blood pressures, $\sigma^4 = 164{,}029$ and $m_4 = 767{,}609$. With $\varepsilon = 5$ mm Hg and $n$ = 10,000 the bound is 0.0787: with probability at least 0.92, a running mean that has reached 10,000 draws never again strays 5 mm Hg or more from 126.36, however long the sequence continues. That is a statement about infinitely many future means at once, which no weak law makes. The bound is also very crude (Problem 3 compares it with a sharper one). At $n$ = 1,000 it is 0.7887, and in the experiment below no sequence at all left the band of $\pm 5$ after 1,000 draws.
 
 Every bounded variable has a finite fourth moment, so the theorem as proved covers draws from any finite population, indicators of events, and therefore every relative frequency: in independent repetitions of an experiment, the share of repetitions in which an event of probability $p$ occurs converges to $p$ almost surely.
 
@@ -193,13 +193,13 @@ The standard Cauchy distribution has density $1/(\pi(1 + x^2))$. It is symmetric
 
 $$P\big(\lvert\bar{X}_n\rvert \ge \varepsilon\big) = 1 - \frac{2}{\pi}\arctan\varepsilon,$$
 
-which is exactly $\tfrac12$ at $\varepsilon = 1$ and does not shrink as $n$ grows. No weak law holds with center 0 or any other. The condition of the general weak law fails too: $x\,P(\lvert X_1\rvert > x) = x\big(1 - \frac{2}{\pi}\arctan x\big) \to 2/\pi$, not 0. And by the theorem cited above, the running means of a Cauchy sequence converge with probability 0.
+which is exactly $\tfrac12$ at $\varepsilon = 1$ and does not shrink as $n$ grows. No weak law holds with center 0 or any other. The condition of the general weak law fails too: $x\,P(\lvert X_1\rvert > x) = x\big(1 - \frac{2}{\pi}\arctan x\big) \to 2/\pi$, not 0. And by the theorem cited above, the running means of a Cauchy sequence converge to a finite limit with probability 0. Nor do they tend to $+\infty$ or $-\infty$ with positive probability. Suppose $\bar{X}_n \to +\infty$ on an event of probability $\delta > 0$, and fix a number $M$. The events "$\bar{X}_m > M$ for every $m \ge n$" increase with $n$, and their union contains that event, so by continuity of probability $P(\bar{X}_n > M) \ge \delta/2$ for all large $n$. But $\bar{X}_n$ is standard Cauchy, so $P(\bar{X}_n > M) = \tfrac12 - \frac{1}{\pi}\arctan M$ for every $n$, and that is below $\delta/2$ once $M$ is large. The case of $-\infty$ is the same by symmetry. So with probability 1 the running means of a Cauchy sequence have no limit, finite or infinite.
 
 The Cauchy distribution is the extreme case. A milder heavy tail keeps the mean and loses only the variance: the Pareto population of [[central-limit-theorem|The Central Limit Theorem]], with density $1.5\,x^{-2.5}$ on $x \ge 1$, has mean 3 and no finite variance. For it the laws hold, by the theorems for a finite mean, and convergence is slow, as the experiment shows next.
 
 ## The experiment
 
-The script simulated three populations: the blood pressures (mean 126.36, bounded), the Pareto population with density $1.5\,x^{-2.5}$ on $x \ge 1$ (mean 3, infinite variance), and the standard Cauchy distribution (no mean; center 0). For each population and each of 30 seeds it generated 1,000 independent sequences of 10,000 draws and followed the running mean of each sequence. A sequence "misses at $n$" if its running mean after $n$ draws is at least $\varepsilon$ from the center, with $\varepsilon$ = 2 mm Hg, 0.5 and 1 for the three populations. Each entry is the median over the 30 seeds of the share of the 1,000 sequences, with the interquartile range in parentheses.
+The script simulated three populations: the blood pressures (mean 126.36, bounded), the Pareto population with density $1.5\,x^{-2.5}$ on $x \ge 1$ (mean 3, infinite variance), and the standard Cauchy distribution (no mean; center 0). For each population and each of 30 seeds it generated 1,000 independent sequences of 10,000 draws and followed the running mean of each sequence. (The generator for population number $j$ = 0, 1, 2, in the order just listed, and seed $s$ = 0, ..., 29 is NumPy's `default_rng(7_000_000 + 1000 j + s)`.) A sequence "misses at $n$" if its running mean after $n$ draws is at least $\varepsilon$ from the center, with $\varepsilon$ = 2 mm Hg, 0.5 and 1 for the three populations. Each entry is the median over the 30 seeds of the share of the 1,000 sequences, with the interquartile range in parentheses.
 
 | Population, $\varepsilon$ | Misses at $n = 100$ | at $n$ = 1,000 | at $n$ = 10,000 |
 |---|---|---|---|
@@ -222,7 +222,7 @@ The second table is about the strong law. A sequence "leaves after $n$" if its r
 
 {{figure: running-means.svg | Running means of five sequences of draws from each population, against the number of draws on a logarithmic scale. Notice that the blood pressure means (left) close in on 126.36 and stay there; the Pareto means (middle) approach 3 from below and are thrown upward by single large draws, after which they sink back slowly; and the Cauchy means (right) keep jumping at every scale and settle nowhere. Paths that leave a panel are cut off at its edge.}}
 
-All of this is observation from one seeded experiment. The theorems say that the first two rows of each table tend to 0 as $n \to \infty$, with a horizon extending to infinity in the second table. They do not give the numbers in the tables, apart from the Cauchy row of the first.
+All of this is observation from one seeded experiment. The theorems say that every row except the Cauchy row tends to 0 as $n \to \infty$. In the first table that is the weak law, proved above for both populations. In the second table it is the strong law, with the horizon extended to infinity: proved above for the blood pressures, which are bounded, and cited for the Pareto population, which has a finite mean and no fourth moment. The theorems do not give the numbers in the tables, apart from the Cauchy row of the first.
 
 ## What the site builds on these laws
 
@@ -241,7 +241,7 @@ All of this is observation from one seeded experiment. The theorems say that the
 
 **Cited, not proved:** the strong law under a finite mean alone (Durrett, 2019, Theorem 2.4.1; Etemadi, 1981); its converse for an infinite mean (Durrett, 2019, Theorem 2.3.8); the weak law under the tail condition and the necessity of that condition (Durrett, 2019, Theorem 2.2.12 and the remark after it); the Glivenko–Cantelli theorem; and the existence of a sample space for an infinite sequence of independent draws (Durrett, 2019, Theorem 2.1.21).
 
-**Where measure theory is avoided.** Events about a whole infinite sequence, such as "the running means converge", are treated as events with probabilities, and probability is taken to be countably additive. The construction that justifies this is the cited extension theorem. The tail fact used in the truncation proof is elementary for discrete variables and for variables with densities and is the dominated convergence theorem in general.
+**Where measure theory is avoided.** Events about a whole infinite sequence, such as "the running means converge", are treated as events with probabilities, and probability is taken to be countably additive. The construction that justifies this is the cited extension theorem. The tail fact used in the truncation proof is proved in [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]] from the unit's definition of the expected value, for every random variable; a text built on measure theory would use the dominated convergence theorem there.
 
 **The experiment shows** the size of the probabilities at particular $n$ for three populations, within a horizon of 10,000 draws. Its statements about rates, such as the factors by which the Pareto shares fall, are observations and not theorems.
 
@@ -291,7 +291,7 @@ $$P\big(\lvert\bar{X}_n - 3\rvert \ge \varepsilon\big) \le \frac{24}{\varepsilon
 
 The experiment suggests that far fewer are needed: at $n$ = 1,000 the share of misses was 0.0975, about the target, and at $n$ = 10,000 it was 0.0265, where the bound is still 0.6740. The guarantee is conservative by a factor of several hundred in $n$. It is nonetheless a proved statement for a population with no variance, to which Chebyshev's inequality gives nothing at all, and it has the form $c/\sqrt{n}$: a bound that falls like $1/\sqrt{n}$, where a finite variance would give $1/n$.
 
-**Problem 3 (a running share that stays in its band).** *Of the 5,107 adults of [[binomial-distribution|The Binomial Distribution]], 2,099 are obese, a share $p = 0.4110$. Adults are drawn with replacement, one after another, and $\hat{p}_m$ is the share obese among the first $m$. (a) Find the fourth moment of the centered count. (b) How many draws guarantee, by Chebyshev's inequality, that $\hat{p}_n$ is within 0.05 of $p$ with probability at least 0.95? (c) How many draws guarantee, by the corollary, that with probability at least 0.95 the running share is within 0.05 of $p$ at that point and at every later point?*
+**Problem 3 (a running share that stays in its band).** *Of the 5,107 adults of [[binomial-distribution|The Binomial Distribution]], 2,099 are obese, a share $p = 0.4110$. Adults are drawn with replacement, one after another, and $\hat{p}_m$ is the share obese among the first $m$. (a) Find the fourth moment of the centered count. (b) How many draws guarantee, by Chebyshev's inequality, that $\hat{p}_n$ is within 0.05 of $p$ with probability at least 0.95? (c) How many draws guarantee, by the corollary, that with probability at least 0.95 the running share is within 0.05 of $p$ at that point and at every later point? (d) Answer (c) again with the Chernoff bound in place of the fourth moment.*
 
 *Solution.* (a) The centered indicator $Y = X - p$ is $q = 1 - p$ with probability $p$ and $-p$ with probability $q$. Its variance is $\sigma^2 = pq = 0.2421$ and its fourth moment is
 
@@ -307,7 +307,17 @@ $$P\big(\lvert\hat{p}_m - p\rvert \ge 0.05 \text{ for some } m \ge n\big) \le \f
 
 This is at most 0.05 from $n$ = 562,587 on. So after 562,587 draws, with probability at least 0.95 the running share never again differs from 0.4110 by 0.05 or more.
 
-The two answers differ by a factor of about 290, and they answer different questions. The 1,937 guarantees the share at one sample size. The 562,587 guarantees the whole future of the sequence, and it comes from a crude bound, a union bound over all later sample sizes with a fourth-moment estimate for each. The true number of draws needed for the second guarantee is certainly smaller. Sharper tools for the supremum of a sequence of means exist and are outside this article.
+(d) The 562,587 of (c) is about 290 times the 1,937 of (b). That factor measures the fourth-moment method and not the difference between the two questions, as a sharper bound for each sample size shows. Problem 5 of [[probability-inequalities|Probability Inequalities]] derives the Chernoff bound for a binomial count: for $m$ draws and a share $\theta > p$,
+
+$$P(\hat{p}_m \ge \theta) \le \Big(\frac{p}{\theta}\Big)^{m\theta}\Big(\frac{q}{1 - \theta}\Big)^{m(1 - \theta)} = e^{-m\,D(\theta\,\|\,p)}, \qquad D(\theta\,\|\,p) = \theta\ln\frac{\theta}{p} + (1 - \theta)\ln\frac{1 - \theta}{1 - p}.$$
+
+(The derivation there is written for 100 draws and holds for any number.) With $\theta = p + 0.05 = 0.4610$ the exponent is $D_+ = D(0.4610\,\|\,0.4110) = 0.005110$. For the lower tail, $\hat{p}_m \le p - 0.05$ exactly when the share of adults who are not obese is at least $q + 0.05$. That share is a binomial share with success probability $q$, so the same bound applies with $q$ in place of $p$, and its exponent is $D_- = D(q + 0.05\,\|\,q) = D(p - 0.05\,\|\,p) = 0.005237$. By the union bound over the two tails and over all $m \ge n$, and the sum of a geometric series,
+
+$$P\big(\lvert\hat{p}_m - p\rvert \ge 0.05 \text{ for some } m \ge n\big) \le \sum_{m=n}^{\infty}\big(e^{-mD_+} + e^{-mD_-}\big) = \frac{e^{-nD_+}}{1 - e^{-D_+}} + \frac{e^{-nD_-}}{1 - e^{-D_-}}.$$
+
+This is at most 0.05 from $n$ = 1,733 on, where it is 0.0499. So 1,733 draws already guarantee, with probability at least 0.95, that the running share stays within 0.05 of 0.4110 forever.
+
+The three answers are 1,937 draws for one sample size by Chebyshev's inequality, 562,587 for the whole future by the fourth moment, and 1,733 for the whole future by the Chernoff bound. The last is the smallest, although it answers the harder question, because an exponential bound for each sample size makes the sum over all later sample sizes cheap: each term $e^{-mD}$ is summed into a total only $1/(1 - e^{-D}) \approx 1/D$, about 190 to 200, times the first term. The fourth-moment bound was enough to prove the strong law and is about 325 times too demanding here. None of the three numbers is the true smallest sample size for its guarantee; each is what its inequality certifies.
 
 **Problem 4 (in probability but not almost surely).** *Let $X_1, X_2, \ldots$ be independent, with $X_n = 1$ with probability $1/n$ and $X_n = 0$ otherwise. (a) Show that $X_n \xrightarrow{p} 0$. (b) Find the probability that $X_m = 1$ for at least one $m$ between $n$ and $M$, and its limits. (c) Show that $X_n$ does not converge almost surely, and say what the sequence does. (d) What changes if $P(X_n = 1) = 1/n^2$?*
 

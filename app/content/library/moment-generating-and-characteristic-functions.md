@@ -5,7 +5,7 @@ tags: statistics, probability, moment generating function, characteristic functi
 topic: probability-theory
 ---
 
-Draw 30 adults at random, with replacement, from the 5,247 adults with a blood pressure reading in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020). Their systolic pressures have skewness 1.038 and excess kurtosis 1.680, and the mean of the 30 draws has skewness $1.038/\sqrt{30} = 0.189$ and excess kurtosis $1.680/30 = 0.056$. Where do the divisors $\sqrt{30}$ and 30 come from, and can the whole distribution of a sum be found, not only a few of its moments? Both answers come from one device: a transform of the distribution under which adding independent variables becomes multiplying functions.
+Draw 30 adults at random, with replacement, from the 5,247 adults with a blood pressure reading in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020). Their systolic pressures have skewness 1.038 and kurtosis 4.680, which is 1.680 above the normal distribution's 3. The mean of the 30 draws has skewness $1.0378/\sqrt{30} = 0.189$ and a kurtosis that exceeds 3 by only $1.680/30 = 0.056$. Where do the divisors $\sqrt{30}$ and 30 come from, and can the whole distribution of a sum be found, not only a few of its moments? Both answers come from one device: a transform of the distribution under which adding independent variables becomes multiplying functions. The divisors come from the logarithm of the transform, whose derivatives, the cumulants, add when independent variables are added. And the whole distribution of a sum can be found whenever the transform of the sum is recognized, because the transform determines the distribution.
 
 The **moment generating function** of a random variable $X$ is $M_X(t) = E[e^{tX}]$, for the real numbers $t$ at which the expected value is finite. The **characteristic function** is $\varphi_X(t) = E[e^{itX}]$, with $i = \sqrt{-1}$, and it is finite for every real $t$ and every distribution. Each is a function of $t$ that encodes the distribution of $X$. The first is easier to handle and does not always exist. The second always exists and needs complex numbers.
 
@@ -129,9 +129,9 @@ $$K'''' = \frac{M''''}{M} - \frac{4M'''M'}{M^2} - 3\Big(\frac{M''}{M}\Big)^2 + \
 
 At $t = 0$ the theorem gives $M(0) = 1$, $M'(0) = E[Y] = 0$, $M''(0) = \sigma^2$, $M'''(0) = m_3$ and $M''''(0) = m_4$. Every term containing $M'$ vanishes, leaving $K'(0) = 0$, $K''(0) = \sigma^2$, $K'''(0) = m_3$ and $K''''(0) = m_4 - 3\sigma^4$. $\square$
 
-The **skewness** of a distribution is $\gamma = m_3/\sigma^3 = \kappa_3/\kappa_2^{3/2}$ and its **excess kurtosis** is $m_4/\sigma^4 - 3 = \kappa_4/\kappa_2^2$. For the normal distribution $K(t) = \mu t + \sigma^2t^2/2$ is a quadratic, so every cumulant beyond the second is 0. Cumulants beyond the second therefore measure departure from the normal shape. For the Poisson distribution $K(t) = \lambda(e^t - 1)$, and every cumulant equals $\lambda$.
+The **skewness** of a distribution is $\gamma = m_3/\sigma^3 = \kappa_3/\kappa_2^{3/2}$. Its **kurtosis** is $\kappa = m_4/\sigma^4$, which is 3 for every normal distribution, and its **excess kurtosis** is $\kappa - 3 = m_4/\sigma^4 - 3 = \kappa_4/\kappa_2^2$. The notation needs care at one point. As on the course page [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]], $\kappa$ with no subscript is the kurtosis; $\kappa_k$ with a subscript is the $k$th cumulant. The fourth cumulant divided by $\sigma^4$ is the excess kurtosis $\kappa - 3$, not $\kappa$. For the normal distribution $K(t) = \mu t + \sigma^2t^2/2$ is a quadratic, so every cumulant beyond the second is 0. Cumulants beyond the second therefore measure departure from the normal shape. For the Poisson distribution $K(t) = \lambda(e^t - 1)$, and every cumulant equals $\lambda$.
 
-For the blood pressures the script computes the cumulants from the central moments, and independently by numerical differentiation of $K$ for the standardized pressures: $\kappa_3/\sigma^3 = 1.038$ and $\kappa_4/\sigma^4 = 1.680$ both ways.
+For the blood pressures the script computes the cumulants from the central moments, and independently by numerical differentiation of $K$ for the standardized pressures: $\kappa_3/\sigma^3 = 1.038$ and $\kappa_4/\sigma^4 = 1.680$ both ways. So the pressures have skewness $\gamma = 1.038$ and kurtosis $\kappa = 4.680$.
 
 ## Linear changes and sums of independent variables
 
@@ -149,11 +149,17 @@ Taking logarithms, $K_{aX + b}(t) = bt + K_X(at)$ and $K_{X_1 + \cdots + X_n} = 
 
 The cases $k = 1$ and $k = 2$ are the familiar rules for the mean and variance of a sum. The cases $k = 3$ and $k = 4$ are the opening of this article.
 
-**Corollary (skewness and kurtosis of a mean).** Let $\bar{X}_n$ be the mean of $n$ independent variables with a common distribution whose moment generating function is finite near 0, with skewness $\gamma$ and excess kurtosis $\kappa$. Then $\bar{X}_n$ has skewness $\gamma/\sqrt{n}$ and excess kurtosis $\kappa/n$.
+**Corollary (skewness and kurtosis of a mean).** Let $\bar{X}_n$ be the mean of $n$ independent variables with a common distribution whose moment generating function is finite near 0, with skewness $\gamma$ and kurtosis $\kappa$. Then $\bar{X}_n$ has skewness $\gamma/\sqrt{n}$ and excess kurtosis $(\kappa - 3)/n$, that is, kurtosis $3 + (\kappa - 3)/n$.
 
-*Proof.* The sum has cumulants $n\kappa_k$ and the mean, which is the sum times $1/n$, has cumulants $n\kappa_k/n^k = \kappa_k/n^{k-1}$. So the skewness of the mean is $\frac{\kappa_3/n^2}{(\kappa_2/n)^{3/2}} = \frac{\kappa_3}{\kappa_2^{3/2}}\cdot\frac{1}{\sqrt{n}}$, and its excess kurtosis is $\frac{\kappa_4/n^3}{(\kappa_2/n)^2} = \frac{\kappa_4}{\kappa_2^2}\cdot\frac{1}{n}$. $\square$
+*Proof.* The sum has cumulants $n\kappa_k$ and the mean, which is the sum times $1/n$, has cumulants $n\kappa_k/n^k = \kappa_k/n^{k-1}$. So the skewness of the mean is $\frac{\kappa_3/n^2}{(\kappa_2/n)^{3/2}} = \frac{\kappa_3}{\kappa_2^{3/2}}\cdot\frac{1}{\sqrt{n}}$, and its excess kurtosis is $\frac{\kappa_4/n^3}{(\kappa_2/n)^2} = \frac{\kappa_4}{\kappa_2^2}\cdot\frac{1}{n} = \frac{\kappa - 3}{n}$. $\square$
 
-Back to the blood pressures. A draw from the population is bounded, so the corollary applies: means of 30 draws have skewness $1.038/\sqrt{30} = 0.189$ and excess kurtosis $1.680/30 = 0.056$. For $n = 2$ the script checks the corollary against the exact distribution of the sum of two draws, enumerated over all pairs of values: skewness 0.7338 and excess kurtosis 0.8399, equal to $1.038/\sqrt{2}$ and $1.680/2$ computed from unrounded values. [[central-limit-theorem|The Central Limit Theorem]] proves the skewness rule by expanding a cube and uses it to say how large a sample a skewed population needs. Here it is one line, and the kurtosis comes with it. Both rules hold whenever the moments involved are finite, with or without a moment generating function, by the same direct expansion; the route through cumulants is the short one when the function exists.
+Back to the blood pressures. A draw from the population is bounded, so the corollary applies: means of 30 draws have skewness $1.0378/\sqrt{30} = 0.189$ and excess kurtosis $(4.680 - 3)/30 = 0.056$, a kurtosis of 3.056. For $n = 2$ the script checks the corollary against the exact distribution of the sum of two draws, enumerated over all pairs of values: skewness 0.7338 and excess kurtosis 0.8399, equal to $1.038/\sqrt{2}$ and $1.680/2$ computed from unrounded values. [[central-limit-theorem|The Central Limit Theorem]] proves the skewness rule by expanding a cube and uses it to say how large a sample a skewed population needs. Here it is one line, and the kurtosis comes with it.
+
+Both rules hold whenever the moments involved are finite, with or without a moment generating function. For the skewness that is the course page's proof. For the kurtosis, let $T_n$ be the sum of the $n$ centered observations. [[laws-of-large-numbers|The Laws of Large Numbers]] proves, in Step 1 of its proof of the strong law and assuming only a finite fourth moment, that $E[T_n^4] = n\,m_4 + 3n(n - 1)\sigma^4$. The variance of $T_n$ is $n\sigma^2$, and the mean $\bar{X}_n$ is a shift of $T_n/n$, which has the same kurtosis as $T_n$. So the kurtosis of the mean is
+
+$$\frac{n\,m_4 + 3n(n - 1)\sigma^4}{n^2\sigma^4} = \frac{\kappa}{n} + 3 - \frac{3}{n} = 3 + \frac{\kappa - 3}{n}.$$
+
+The route through cumulants is the short one when the moment generating function exists.
 
 ## Does the function determine the distribution?
 
@@ -161,9 +167,9 @@ The rules above compute the moment generating function of a sum. To conclude wha
 
 **Theorem (uniqueness; cited).** If $M_X$ and $M_Y$ are finite and equal on an interval $(-h, h)$ with $h > 0$, then $X$ and $Y$ have the same distribution.
 
-This is Theorem 1 of Curtiss (1942), cited here and not proved. The general proof goes through characteristic functions and the inversion formula below. One case has a short proof, and it covers every finite population.
+This is Theorem 1 of Curtiss (1942), cited here and not proved. One route to it extends $M_X$ to complex arguments, shows by analytic continuation that agreement of $M_X$ and $M_Y$ near 0 forces $\varphi_X = \varphi_Y$ on the whole real line, and then applies the inversion formula below. That route needs complex analysis and is not given here. One case has a short proof, and it covers every finite population.
 
-**Proposition (uniqueness for finite ranges).** Let $X$ and $Y$ each take finitely many values. If $M_X(t) = M_Y(t)$ for all $t$ in some interval, then $X$ and $Y$ have the same distribution.
+**Proposition (uniqueness for finite ranges).** Let $X$ and $Y$ each take finitely many values. If $M_X(t) = M_Y(t)$ for all $t$ in some open interval, then $X$ and $Y$ have the same distribution.
 
 *Proof.* Let $x_1 < \cdots < x_m$ be the values taken by either variable and $c_j = P(X = x_j) - P(Y = x_j)$. Then $g(t) = \sum_{j=1}^m c_je^{x_jt} = M_X(t) - M_Y(t)$ is 0 on the interval, so all its derivatives are 0 there. Fix a point $t_0$ inside the interval and put $d_j = c_je^{x_jt_0}$. The derivatives of orders $0, 1, \ldots, m - 1$ at $t_0$ give
 
@@ -171,7 +177,7 @@ $$\sum_{j=1}^m x_j^k\,d_j = 0, \qquad k = 0, 1, \ldots, m - 1.$$
 
 This is a system of $m$ linear equations in $d_1, \ldots, d_m$ whose matrix has entries $x_j^k$, a Vandermonde matrix. Its determinant is $\prod_{j < l}(x_l - x_j)$, which is not 0 because the $x_j$ are distinct. So every $d_j = 0$, hence every $c_j = 0$. $\square$
 
-Grinstead and Snell (1997, §10.1, Theorem 10.1) prove the same statement by another argument.
+Grinstead and Snell (1997, §10.1, Theorem 10.1) prove the case in which the function is known for every $t$, by another argument that lets $t \to \infty$ to recover the largest value first.
 
 With uniqueness, the table of the standard families yields the families that are closed under addition of independent variables. In each line the product of the moment generating functions is recognized as a member of the same family:
 
@@ -275,9 +281,17 @@ This is Lemma 3.3.19 of Durrett (2019), proved there by integration by parts.
 
 The next step replaces $x$ by $tX$ and takes expected values. It needs one fact about finite expected values.
 
-**Tail fact.** If $E[\lvert W\rvert]$ is finite, where $W = g(X)$ is a function of $X$, then $E\big[\lvert W\rvert\,\mathbf{1}\{\lvert X\rvert > b\}\big] \to 0$ as $b \to \infty$. For a discrete $X$ the expected value is $\sum_{\lvert x\rvert > b}\lvert g(x)\rvert p_X(x)$, what remains of a convergent series of nonnegative terms after the terms with $\lvert x\rvert \le b$ are removed, and those removed terms exhaust the series as $b$ grows. For $X$ with a density it is $\int_{\lvert x\rvert > b}\lvert g(x)\rvert f_X(x)\,dx$, the tails of a convergent improper integral. For a general random variable it is an instance of the dominated convergence theorem of measure theory (Durrett, 2019, Theorem 1.6.7). This is the one place in the article where the general case rests on that theory.
+**Lemma (tail fact).** If $E[\lvert W\rvert]$ is finite, where $W = g(X)$ is a function of $X$, then $E\big[\lvert W\rvert\,\mathbf{1}\{\lvert X\rvert > b\}\big] \to 0$ as $b \to \infty$. In fact $W$ may be any random variable with a finite mean, on the same sample space as $X$.
 
-**Theorem (expansion of a characteristic function).** If $E[\lvert X\rvert^n]$ is finite for a whole number $n \ge 1$, then
+*Proof.* Let $V = \lvert W\rvert\,\mathbf{1}\{\lvert X\rvert > b\}$, a nonnegative variable. [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] defines the expected value of a nonnegative variable, for every kind of random variable, as $E[V] = \int_0^\infty P(V > t)\,dt$. For $t \ge 0$ the event $V > t$ requires both $\lvert W\rvert > t$ and $\lvert X\rvert > b$, so $P(V > t) \le P(\lvert W\rvert > t)$ and $P(V > t) \le P(\lvert X\rvert > b)$. Using the second bound on $[0, T]$ and the first beyond $T$, for any $T > 0$,
+
+$$E[V] \le T\,P(\lvert X\rvert > b) + \int_T^\infty P(\lvert W\rvert > t)\,dt.$$
+
+Given $\varepsilon > 0$, choose $T$ so large that the integral is below $\varepsilon/2$. That is possible because $\int_0^\infty P(\lvert W\rvert > t)\,dt = E[\lvert W\rvert]$ converges. Then choose $b$ so large that $T\,P(\lvert X\rvert > b) < \varepsilon/2$, possible because a distribution function tends to 0 and 1 at the two ends ([[random-variables-and-distribution-functions|Random Variables and Distribution Functions]]). For that $b$ and every larger one, $E[V] < \varepsilon$. $\square$
+
+In texts built on measure theory this is an instance of the dominated convergence theorem. With the unit's definition of the expected value it needs no such theorem. For a discrete $X$ and $W = g(X)$ it says that what remains of the convergent series $\sum_x \lvert g(x)\rvert p_X(x)$ after the terms with $\lvert x\rvert \le b$ are removed tends to 0, and for $X$ with a density, that the tails $\int_{\lvert x\rvert > b}\lvert g(x)\rvert f_X(x)\,dx$ of a convergent integral tend to 0.
+
+**Theorem (expansion of a characteristic function).** If $E[\lvert X\rvert^n]$ is finite for a whole number $n \ge 1$ (the moments of lower order are then finite too, by the monotonicity of moments in [[probability-inequalities|Probability Inequalities]]), then
 
 $$\varphi_X(t) = \sum_{k=0}^{n}\frac{(it)^k}{k!}E[X^k] + r_n(t), \qquad \frac{r_n(t)}{t^n} \to 0 \text{ as } t \to 0.$$
 
@@ -368,11 +382,11 @@ This is Theorem 3.3.17 of Durrett (2019), cited and not proved here; the proof n
 
 ## What is proved here, what is cited, what is computed
 
-**Proved here, in full:** that the set where $M_X$ is finite is an interval; the moment generating functions of the nine families of the first table (the standard normal's is proved on the course page); that the lognormal has no moment generating function on $t > 0$; the moment series and $M_X^{(k)}(0) = E[X^k]$; the first four cumulants; the rules for linear changes and independent sums, and the skewness and excess kurtosis of a mean; uniqueness for finite ranges; Heyde's family of densities with the lognormal's moments; the basic properties of characteristic functions; the characteristic functions of the table except the Cauchy's; the remainder lemma, the expansion to the order of the finite moments, and the derivative formula.
+**Proved here, in full:** that the set where $M_X$ is finite is an interval; the moment generating functions of the nine families of the first table (the standard normal's is proved on the course page); that the lognormal has no moment generating function on $t > 0$; the moment series and $M_X^{(k)}(0) = E[X^k]$; the first four cumulants; the rules for linear changes and independent sums, and the skewness and excess kurtosis of a mean; uniqueness for finite ranges; Heyde's family of densities with the lognormal's moments; the basic properties of characteristic functions; the characteristic functions of the table except the Cauchy's; the remainder lemma, the tail fact, the expansion to the order of the finite moments, and the derivative formula.
 
 **Cited, not proved:** the uniqueness theorem for moment generating functions finite near 0 (Curtiss, 1942, Theorem 1); the inversion formula and its form for integrable characteristic functions (Durrett, 2019, Theorems 3.3.11 and 3.3.14), on which the uniqueness corollary and the Cauchy's characteristic function rest; Lévy's continuity theorem (Durrett, 2019, Theorem 3.3.17). The statements about families closed under addition use the cited uniqueness theorem for the normal and gamma families.
 
-**Where measure theory is avoided.** Expected values are sums or integrals against a density, as in the rest of the unit ([[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] says what is left out). The proofs here need a limit passed through an expected value at one point only, the tail fact, which is elementary for discrete variables and for variables with densities and is the dominated convergence theorem in general. Term-by-term differentiation of a power series and the Vandermonde determinant are taken from calculus and linear algebra.
+**Where measure theory is avoided.** Expected values are those of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], defined for every random variable without the Lebesgue integral ([[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] says what is left out). The proofs here pass a limit through an expected value at one point only, the tail fact, and that lemma is proved above from the definition, where a text built on measure theory would use the dominated convergence theorem. Term-by-term differentiation of a power series and the Vandermonde determinant are taken from calculus and linear algebra.
 
 **Computed:** the cumulants of the blood pressures and the check for sums of two draws are exact properties of the 5,247 values. The moments and probabilities for Heyde's density are numerical integrals.
 
@@ -390,9 +404,9 @@ Differentiating, $K_X'(t) = \frac{\alpha}{\lambda}(1 - t/\lambda)^{-1}$, $K_X''(
 
 $$\kappa_k = \frac{\alpha\,(k - 1)!}{\lambda^k}: \qquad \kappa_1 = \frac{\alpha}{\lambda}, \quad \kappa_2 = \frac{\alpha}{\lambda^2}, \quad \kappa_3 = \frac{2\alpha}{\lambda^3}, \quad \kappa_4 = \frac{6\alpha}{\lambda^4}.$$
 
-(b) The skewness is $\kappa_3/\kappa_2^{3/2} = \frac{2\alpha/\lambda^3}{\alpha^{3/2}/\lambda^3} = 2/\sqrt{\alpha}$, and the excess kurtosis is $\kappa_4/\kappa_2^2 = \frac{6\alpha/\lambda^4}{\alpha^2/\lambda^4} = 6/\alpha$. Neither depends on the rate, which only sets the scale. The exponential distribution ($\alpha = 1$) has skewness 2 and excess kurtosis 6. As $\alpha$ grows both tend to 0, the normal values.
+(b) The skewness is $\kappa_3/\kappa_2^{3/2} = \frac{2\alpha/\lambda^3}{\alpha^{3/2}/\lambda^3} = 2/\sqrt{\alpha}$, and the excess kurtosis is $\kappa_4/\kappa_2^2 = \frac{6\alpha/\lambda^4}{\alpha^2/\lambda^4} = 6/\alpha$. Neither depends on the rate, which only sets the scale. The exponential distribution ($\alpha = 1$) has skewness 2 and excess kurtosis 6, a kurtosis of $\kappa = 9$. As $\alpha$ grows both the skewness and the excess kurtosis tend to 0, the normal values.
 
-(c) The sum of 30 independent exponential variables with rate 1 is gamma with shape 30 and rate 1, by the closure of the gamma family. The mean is the sum divided by 30, with moment generating function $M_{S}(t/30) = (1 - t/30)^{-30}$: gamma with shape 30 and rate 30. Its cumulants are $\kappa_1 = 1$, $\kappa_2 = 30/30^2 = 1/30 = 0.0333$, skewness $2/\sqrt{30} = 0.3651$ and excess kurtosis $6/30 = 0.2$. The same numbers follow from the corollary on means: $\gamma/\sqrt{n} = 2/\sqrt{30}$ and $\kappa/n = 6/30$. The script confirms the four cumulants of this gamma distribution by numerical integration of its density.
+(c) The sum of 30 independent exponential variables with rate 1 is gamma with shape 30 and rate 1, by the closure of the gamma family. The mean is the sum divided by 30, with moment generating function $M_{S}(t/30) = (1 - t/30)^{-30}$: gamma with shape 30 and rate 30. Its cumulants are $\kappa_1 = 1$, $\kappa_2 = 30/30^2 = 1/30 = 0.0333$, skewness $2/\sqrt{30} = 0.3651$ and excess kurtosis $6/30 = 0.2$. The same numbers follow from the corollary on means, with the exponential's skewness $\gamma = 2$ and kurtosis $\kappa = 9$: $\gamma/\sqrt{n} = 2/\sqrt{30}$ and $(\kappa - 3)/n = 6/30$. The script confirms the four cumulants of this gamma distribution by numerical integration of its density.
 
 **Problem 2 (an exact tail for a mean of waiting times).** *Five independent waiting times are exponential with mean 1. Find the exact probability that their mean exceeds 1.5, and compare it with the normal approximation and with the Chernoff bound.*
 
@@ -452,14 +466,14 @@ The contrast is the subject of [[laws-of-large-numbers|The Laws of Large Numbers
 | Cumulants | $\kappa_1 = \mu$, $\kappa_2 = \sigma^2$, $\kappa_3 = m_3$, $\kappa_4 = m_4 - 3\sigma^4$ | $M_X$ finite near 0 |
 | Linear change | $M_{aX+b}(t) = e^{bt}M_X(at)$; $\varphi_{aX+b}(t) = e^{ibt}\varphi_X(at)$ | |
 | Independent sum | $M_{X+Y} = M_XM_Y$; $\varphi_{X+Y} = \varphi_X\varphi_Y$; cumulants add | independence |
-| Mean of $n$ | skewness $\gamma/\sqrt{n}$, excess kurtosis $\kappa/n$ | independent, same distribution |
+| Mean of $n$ | skewness $\gamma/\sqrt{n}$, excess kurtosis $(\kappa - 3)/n$, with $\kappa$ the kurtosis | independent, same distribution |
 | Uniqueness | $M_X = M_Y$ near 0, or $\varphi_X = \varphi_Y$ everywhere, implies the same distribution | cited |
 | Expansion | $\varphi_X(t) = 1 + itE[X] - t^2E[X^2]/2 + r_2(t)$, $r_2(t)/t^2 \to 0$ | $E[X^2]$ finite |
 | Continuity | $\varphi_n \to g$ pointwise, $g$ continuous at 0, implies $X_n \xrightarrow{d} X$ with $\varphi_X = g$ | cited |
 
 ## What we have learned
 
-A moment generating function, where it is finite near 0, is a power series whose coefficients are the moments, and its logarithm has the cumulants as derivatives. Adding independent variables multiplies the functions and adds the cumulants, which gives the skewness $\gamma/\sqrt{n}$ and excess kurtosis $\kappa/n$ of a mean in one line, and shows that the normal, Poisson, binomial and gamma families are closed under addition once uniqueness is granted. Uniqueness is proved here for finite ranges and cited in general, and it concerns the function, not the moments: Heyde's densities share every moment with the lognormal. Characteristic functions exist for every distribution, obey the same rules, determine the distribution, and expand to second order under a finite variance alone. The Cauchy distribution's $e^{-\lvert t\rvert}$ shows that the mean of Cauchy observations is as dispersed as one observation.
+A moment generating function, where it is finite near 0, is a power series whose coefficients are the moments, and its logarithm has the cumulants as derivatives. Adding independent variables multiplies the functions and adds the cumulants, which gives the skewness $\gamma/\sqrt{n}$ and excess kurtosis $(\kappa - 3)/n$ of a mean in one line, and shows that the normal, Poisson, binomial and gamma families are closed under addition once uniqueness is granted. Uniqueness is proved here for finite ranges and cited in general, and it concerns the function, not the moments: Heyde's densities share every moment with the lognormal. Characteristic functions exist for every distribution, obey the same rules, determine the distribution, and expand to second order under a finite variance alone. The Cauchy distribution's $e^{-\lvert t\rvert}$ shows that the mean of Cauchy observations is as dispersed as one observation.
 
 Two of these results are the tools of the unit's limit theorems. The next article, [[laws-of-large-numbers|The Laws of Large Numbers]], asks when and in what sense a sample mean settles at the population mean. After it, [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]] combines the second-order expansion with the continuity theorem.
 
@@ -468,7 +482,7 @@ Every number in this article is computed by `tools/experiments/statistics/moment
 ## References
 
 - Curtiss, J. H. (1942). A note on the theory of moment generating functions. *The Annals of Mathematical Statistics*, 13(4), 430–433. https://doi.org/10.1214/aoms/1177731541 Theorem 1 (uniqueness) and Theorem 3 (the continuity theorem for moment generating functions).
-- Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Theorem 1.6.7 (dominated convergence); §3.3: Theorems 3.3.1 and 3.3.2, Examples 3.3.5, 3.3.7 and 3.3.16, Theorems 3.3.11 and 3.3.14 (inversion), Theorem 3.3.17 (continuity theorem), Theorem 3.3.18, Lemma 3.3.19, Theorem 3.3.20, Example 3.3.24, and §3.3.5 (the moment problem). Theorem numbers are those of the author's version of January 11, 2019.
+- Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. §3.3: Theorems 3.3.1 and 3.3.2, Examples 3.3.5, 3.3.7 and 3.3.16, Theorems 3.3.11 and 3.3.14 (inversion), Theorem 3.3.17 (continuity theorem), Theorem 3.3.18, Lemma 3.3.19, Theorem 3.3.20, Example 3.3.24, and §3.3.5 (the moment problem). Theorem numbers are those of the author's version of January 11, 2019.
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §10.1, Theorem 10.1 (a moment generating function determines a distribution with finite range).
 - Heyde, C. C. (1963). On a property of the lognormal distribution. *Journal of the Royal Statistical Society, Series B*, 25(2), 392–393. https://doi.org/10.1111/j.2517-6161.1963.tb00521.x
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017

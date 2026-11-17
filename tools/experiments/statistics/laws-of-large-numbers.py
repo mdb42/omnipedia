@@ -307,8 +307,40 @@ chk(n10 * p * q * (1 - 3 * p * q), '0.6627'); chk(3 * n10 * (n10 - 1) * (p * q) 
 chk(b_var / (0.05 * 0.0025), '1,936.6'); assert '1,937' in text
 chk(3 * b_var ** 2 / 0.05 ** 4, '28,129.3'); chk(b_m4 / (2 * 0.05 ** 4), '5,301.8')
 chk(hi_n, f'{hi_n:,}')
-assert text.count(f'{hi_n:,}') == 3 and fourth_bound(hi_n - 1, 0.05, b_m4, b_var)[1] > 0.05
-assert round(hi_n / 1937, -1) == 290 and 'a factor of about 290' in text
+assert text.count(f'{hi_n:,}') >= 3 and fourth_bound(hi_n - 1, 0.05, b_m4, b_var)[1] > 0.05
+assert round(hi_n / 1937, -1) == 290 and 'about 290 times' in text
+# (d) Chernoff bound for each m, union bound over both tails and all m >= n
+pf, qf = float(p), float(q)
+
+
+def kl(th, pp):
+    return th * math.log(th / pp) + (1 - th) * math.log((1 - th) / (1 - pp))
+
+
+d_plus, d_minus = kl(pf + 0.05, pf), kl(pf - 0.05, pf)
+assert abs(d_minus - kl(qf + 0.05, qf)) < 1e-15
+
+
+def chern_future(n_):
+    return math.exp(-n_ * d_plus) / (1 - math.exp(-d_plus)) + math.exp(-n_ * d_minus) / (1 - math.exp(-d_minus))
+
+
+n_ch = 1
+while chern_future(n_ch) > 0.05:
+    n_ch += 1
+print(f'Chernoff: D+ {d_plus:.6f} D- {d_minus:.6f}; smallest n {n_ch}, bound {chern_future(n_ch):.5f} (at n - 1: {chern_future(n_ch - 1):.5f})')
+chk(pf + 0.05, '0.4610'); chk(d_plus, '0.005110'); chk(d_minus, '0.005237'); chk(n_ch, '1,733'); chk(chern_future(n_ch), '0.0499')
+assert chern_future(n_ch - 1) > 0.05 and n_ch < 1937
+# the geometric sum, and the single-m Chernoff bound against the exact binomial tails at m = 200
+close_sum = math.fsum(math.exp(-m_ * d_plus) + math.exp(-m_ * d_minus) for m_ in range(n_ch, n_ch + 20_000))
+assert abs(close_sum - chern_future(n_ch)) < 1e-9
+m_ = 200
+pm200 = [Fr(math.comb(m_, k)) * p ** k * q ** (m_ - k) for k in range(m_ + 1)]
+up = sum(pk for k, pk in enumerate(pm200) if Fr(k, m_) >= p + Fr(1, 20))
+dn = sum(pk for k, pk in enumerate(pm200) if Fr(k, m_) <= p - Fr(1, 20))
+assert float(up) <= math.exp(-m_ * d_plus) and float(dn) <= math.exp(-m_ * d_minus)
+assert 190 < 1 / (1 - math.exp(-d_minus)) < 1 / (1 - math.exp(-d_plus)) < 200
+assert round(hi_n / n_ch) == 325 and 'about 325 times' in text
 # Problem 4
 for n in (10, 100, 1000):
     prod = Fr(1)

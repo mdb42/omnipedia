@@ -125,7 +125,7 @@ for a, (k, mk, ch, one, fo, cf, tr) in shown.items():
     name = min(('markov', 'chebyshev', 'one_sided', 'fourth', 'chernoff'), key=lambda key: b[key])
     assert name == {160: 'one_sided', 180: 'fourth', 200: 'fourth', 220: 'chernoff'}[a]
 print('best bound over true share:', [round(r, 3) for r in ratios])
-chk(min(ratios), '4.0'); chk(max(ratios), '5.5')
+chk(min(ratios), '3.96'); chk(max(ratios), '5.48')
 b180 = bounds(180)
 chk(180 - mu, '53.64'); chk(b180['t'], '0.0628')
 assert int((x >= 180).sum()) == 95
@@ -204,6 +204,12 @@ print(f'cut {cut:.4f} ({n_cut} adults, share {n_cut / N:.5f}); next value below 
 p1 = text.split('**Problem 1')[1].split('**Problem 2')[0]
 chk(n_cut, str(n_cut), p1); chk(n_cut / N, f'{n_cut / N:.4f}', p1)
 chk(n_below, str(n_below), p1); chk(n_below / N, f'{n_below / N:.4f}', p1)
+# the two-point distribution for which the one-sided threshold 214.08 is exact
+a1 = math.sqrt(19) * sig
+chk(a1, '87.72'); chk(var / a1, '4.62'); chk(mu - var / a1, '121.74'); chk(var / (var + a1 ** 2), '0.05')
+pts, pr = [mu + a1, mu - var / a1], [1 / 20, 19 / 20]
+m1 = fs(p * v for p, v in zip(pr, pts)); v1 = fs(p * (v - m1) ** 2 for p, v in zip(pr, pts))
+assert abs(m1 - mu) < 1e-9 and abs(v1 - var) < 1e-9 and abs(var / (var + a1 ** 2) - 0.05) < 1e-12
 P1 = {'cut': cut, 'below': below, 'n_cut': n_cut, 'n_below': n_below}
 
 print('-- Problem 2')
