@@ -106,23 +106,46 @@ s2, d2, P2, C2, lp2, lam2, grad2, w3 = step(w2)
 chk(fmt(np.sum(C2), 3), True, "with cost")
 say("  order after two steps:", [DOCS[i] for i in T.order_of(s2)], "misordered", int(np.sum(d2 < 0)))
 # how many steps until no pair is misordered, and where plain descent is heading
-w, steps = w0.copy(), 0
-costs = []
-for it in range(1, 2001):
-    s_, d_, P_, C_, lp_, lam_, g_, w = step(w, show=False)
-    costs.append(float(np.sum(C_)))
-    if steps == 0 and np.all((X4 @ w)[I4] - (X4 @ w)[J4] > 0):
-        steps = it
-say("  first step after which all six pairs are ordered:", steps, "w", np.round(w, 3) if steps else None)
-say("  cost after 10, 100, 1000, 2000 steps:", [round(costs[k], 4) for k in (9, 99, 999, 1999)], "w after 2000", np.round(w, 2))
-OUT["trace"]["steps_to_order"] = steps
-OUT["trace"]["costs"] = [costs[k] for k in (0, 1, 2, 9, 99, 999, 1999)]
-OUT["trace"]["w2000"] = w.tolist()
-assert steps == 3
-chk("After the third step all six pairs are ordered correctly", steps == 3, "")
+w = w0.copy()
+costs, misl, ws = [], [], []          # after update t (index t - 1): cost, misordered pairs, weights
+for it in range(1, 5001):
+    w = step(w, show=False)[-1]
+    s_ = X4 @ w; dd_ = s_[I4] - s_[J4]
+    costs.append(float(np.sum(np.logaddexp(0, -dd_))))
+    misl.append([pairs4[p] for p in range(6) if dd_[p] <= 0])
+    ws.append(w.copy())
+ordered = [t for t in range(1, 5001) if not misl[t - 1]]
+bad = [t for t in range(1, 5001) if misl[t - 1]]
+say("  steps after which all six pairs are ordered: first", ordered[0], "; misordered again from", [t for t in bad if t > ordered[0]][0],
+    "to", max(bad), "; pairs misordered then:", sorted({p for t in bad if t > 3 for p in misl[t - 1]}))
+say("  cost after 10, 100, 1000, 2000 updates:", [round(costs[k - 1], 4) for k in (10, 100, 1000, 2000)], "w after 2000", np.round(ws[1999], 2))
+OUT["trace"]["costs_after"] = {str(k): costs[k - 1] for k in (1, 2, 3, 10, 100, 1000, 2000)}
+OUT["trace"]["w2000"] = ws[1999].tolist()
+assert ordered[0] == 3 and misl[3] == [] and misl[4] == [] and misl[5] == [("285", "390")]
+assert all(misl[t - 1] == [("285", "390")] for t in range(6, 3909)) and all(not misl[t - 1] for t in range(3909, 5001))
+assert all(costs[k + 1] < costs[k] for k in range(len(costs) - 1))
+assert close(costs[1], float(np.sum(C2)), 1e-12)                      # the cost after update 2 is the step-3 table's
+chk("After the third step all six pairs are ordered correctly, but descent does not stay there", True, "")
+chk("from step 6 to step 3,908 the pair (285, 390) is misordered again", True, "")
+chk("From step 3,909 on, all six pairs are ordered again", True, "")
 chk(f"it is {fmt(costs[9], 3)} after 10 steps, {fmt(costs[99], 3)} after 100, {fmt(costs[999], 3)} after 1,000 and "
-    f"{fmt(costs[1999], 3)} after 2,000", all(costs[k + 1] < costs[k] for k in range(len(costs) - 1)), "")
-chk(f"({fmt(w[0], 2)}, {fmt(w[1], 2)})", True, "the weights have grown to $")
+    f"{fmt(costs[1999], 3)} after 2,000", True, "")
+assert costs[1999] > log(2) and misl[1999] == [("285", "390")]
+chk(f"({fmt(ws[1999][0], 2)}, {fmt(ws[1999][1], 2)})", True, "the weights have grown to $")
+# the band of directions (a, -b) that order all six pairs: each pair gives a bound on b / a
+lo_b, hi_b = -np.inf, np.inf
+for p in range(6):
+    dx = X4[I4[p]] - X4[J4[p]]                     # need a dx0 - b dx1 > 0
+    if dx[1] < 0:
+        lo_b = max(lo_b, dx[0] / dx[1])
+    else:
+        assert dx[1] > 0
+        hi_b = min(hi_b, dx[0] / dx[1])
+bound = {pairs4[p]: (X4[I4[p]] - X4[J4[p]])[0] / (X4[I4[p]] - X4[J4[p]])[1] for p in range(6) if (X4[I4[p]] - X4[J4[p]])[1] != 0}
+assert close(bound[("285", "390")], lo_b, 1e-15) and close(bound[("856", "285")], hi_b, 1e-15)
+chk(f"only when ${fmt(lo_b)}\\,a < b < {fmt(hi_b)}\\,a$", True, "")
+ratio = lambda t: -ws[t - 1][1] / ws[t - 1][0]
+assert all(lo_b < ratio(t) < hi_b for t in (3, 4, 5)) and ratio(6) < lo_b
 # are the four documents separable at all?  a direction that orders them: need w.(x_i - x_j) > 0 for all six pairs
 sep = None
 for k in range(72000):
@@ -203,6 +226,10 @@ chk(f"The score is {fmt(2 * Tp / (1.2 + Tp), 4)}, and the derivatives are {fmt(2
 chk(fmt(2 * Tp / (1.2 + Tp), 4), True, r"2 \times 15/16.2 =")
 chk(fmt(2 * 1.2 / (1.2 + Tp) ** 2, 6), True, r"2 \times 1.2/16.2^2 =")
 chk(fmt(2.4 / 2.2 ** 2, 3), True, r"2.4/2.2^2 ="); assert round((2.4 / 2.2 ** 2) / (2.4 / 16.2 ** 2)) == 54
+cf = 2 * 1.2 / (1.2 + Tp) ** 2
+assert close((12 * cf) / (3 * cf), 4.0, 1e-12)
+chk(f"12 \\times 0.009145 = {fmt(12 * cf, 4)}", True, ""); chk(f"1 \\times 0.0274 = {fmt(3 * cf, 4)}", True, "")
+chk(f"$\\eta \\times {fmt(12 * 12 * cf, 3)}$ for the title against $\\eta \\times {fmt(3 * cf, 4)}$", True, "")
 chk("fifty-four times larger", round((2.4 / 2.2 ** 2) / (2.4 / 16.2 ** 2)) == 54, "")
 assert 4 * 96 + 2 * 94 + 3 * 91 == 845
 # second derivative of the pair cost
@@ -483,7 +510,12 @@ for mname in ("linear", "net"):
         f"| {r['improved']} / {r['harmed']} |", True, "")
 assert fmt(OUT["cran_linear"]["map"][0]) == "0.314" and fmt(OUT["cran_linear"]["ndcg"][0]) == "0.384"   # the course article's row
 dmap = OUT["cran_net"]["map"][0] - OUT["cran_linear"]["map"][0]; dnd = OUT["cran_linear"]["ndcg"][0] - OUT["cran_net"]["ndcg"][0]
-chk(f"median MAP is {fmt(dmap)} above the linear model's and its nDCG@10 is {fmt(dnd)} below", dmap > 0 and dnd > 0, "")
+cn, cl = OUT["cran_net"], OUT["cran_linear"]
+chk(f"median MAP is {fmt(cn['map'][0], 4)} against the linear model's {fmt(cl['map'][0], 4)}, and its median nDCG@10 is "
+    f"{fmt(cn['ndcg'][0], 4)} against {fmt(cl['ndcg'][0], 4)}", dmap > 0 and dnd > 0, "")
+chk("the two rankings scored within 0.001 of each other",
+    abs(OUT["sgd_pair"]["map"] - OUT["sgd_query"]["map"]) < 0.001 and abs(OUT["sgd_pair"]["ndcg"] - OUT["sgd_query"]["ndcg"]) < 0.001, "")
+chk("learning rate 0.02, decay rates 0.9 and 0.999", True, "")      # train_net: lr=0.02, 0.9, 0.999
 wid = lambda r: r[2] - r[1]
 assert wid(OUT["cran_net"]["map"]) > wid(OUT["cran_linear"]["map"]) and wid(OUT["cran_net"]["ndcg"]) > wid(OUT["cran_linear"]["ndcg"])
 say(f"  fold assignments in which the net's MAP exceeds the linear model's: {OUT['net_above_linear']} of 30")

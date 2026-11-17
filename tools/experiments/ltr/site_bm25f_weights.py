@@ -254,6 +254,9 @@ def main():
     chk(f"{npages:,} judged query-page pairs", npages == 1199, "")
     chk(f"the {sum(len(q['I']) for q in tune):,} pairs of judged pages with different grades among the {len(tune)} tuning queries", True, "")
     chk(f"into {len(tune)} for tuning and {len(held)} held out", True, "")
+    assert train.__defaults__ == (2000, 0.5)
+    chk("2,000 full-batch steps of plain gradient descent on the mean pair cost, with step size 0.5 on the log-weights", True, "")
+    chk("each $\\theta_f$ is drawn from a standard normal distribution (seeds 0 to 29)", True, "")   # train_all: default_rng(seed).normal(0, 1, 5)
     assert all(q["judged_missing"] == 0 for q in snap["queries"])
     # the pool: every judged pair is in the live BM25F ranker's pooled top 20 (tools/search/eval/pool.tsv)
     import csv

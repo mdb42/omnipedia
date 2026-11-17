@@ -62,7 +62,12 @@ w2 = (phi2[0] / m2, phi2[1] / m2)
 say("rescaled pair: |Phi|^2 =", m2, "w =", [float(x) for x in w2], "ratio of weights", float(w2[0] / w2[1]), "against", float(w[0] / w[1]))
 chk(fmt(m2, 2), m2 == F(909, 100), r"(0.3, -3)$ with $\lVert \Phi \rVert^2 =")
 chk(f"({fmt(w2[0], 4)}, {fmt(w2[1], 4)})", True, "The solution is then $")
-assert (w2[0] / w2[1]) / (w[0] / w[1]) == 100
+# in the new units the ratio of the weights grew 100-fold; converted back to the original cosine (weight 100 w2[0])
+# the ratio grew 10,000-fold
+r_old, r_new = abs(w[0] / w[1]), abs(w2[0] / w2[1]); r_back = abs(100 * w2[0] / w2[1])
+assert r_new / r_old == 100 and r_back / r_old == 10000
+chk(f"from {fmt(r_old)} to {fmt(r_new, 1)} in magnitude", True, "the cosine's weight has grown a hundredfold in the new units,")
+chk(f"${fmt(100 * w2[0], 2)}\\,\\alpha - {fmt(-w2[1], 3)}\\,\\omega$, so in the original units the ratio went from {fmt(r_old)} to {int(r_back)}, ten thousand times", True, "")
 
 # three documents, grades 2, 1, 0
 Xs = {"a": (F(4), F(1)), "b": (F(2), F(2)), "c": (F(1), F(0))}

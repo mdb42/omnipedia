@@ -407,10 +407,30 @@ for name in VARIANTS:
 L_, P_ = EXP["linear"], EXP["pointwise"]
 chk(fmt(L_["minmax"][0]), True, "The released min-max version scored")
 chk(fmt(L_["raw_std"][0]), True, "standardized once over the training set,")
-chk(fmt(P_["zscore"][0]), True, "the z-score within queries (")
-chk(fmt(P_["raw_std"][0]), True, "beats the standardized raw features (")
-chk(fmt(P_["minmax"][0]), True, "Min-max within queries (")
+chk(f"The z-score within queries scored highest ({fmt(P_['zscore'][0])}), the standardized raw features {fmt(P_['raw_std'][0])}, "
+    f"and min-max within queries {fmt(P_['minmax'][0])}", True, "")
 assert P_["zscore"][0] == max(v[0] for v in P_.values()) and P_["minmax"][0] == min(v[0] for v in P_.values())
+# paired randomization tests between the least-squares rows (recomputed here: least squares has no training loop)
+lsq = {}
+for name, spec in VARIANTS.items():
+    nd = []
+    for k in range(1, 6):
+        tr_, va_, te_ = load_variant(k, spec)
+        nd.append(T.evaluate(te_, te_.X @ least_squares(tr_))[0])
+    lsq[name] = np.concatenate(nd)
+    assert close(T.nanmean(lsq[name]), P_[name][0], 1e-12)
+keep_ = ~np.isnan(lsq["minmax"])
+LT = {}
+for a_, b_ in (("minmax", "zscore"), ("minmax", "raw_std"), ("raw_std", "zscore")):
+    da = lsq[a_][keep_]; db = lsq[b_][keep_]
+    LT[(a_, b_)] = (T.randtest(list(da), list(db)), int(np.sum(db > da + 1e-12)), int(np.sum(db < da - 1e-12)))
+    say(f"  least squares, {b_} against {a_}: better on {LT[(a_, b_)][1]}, worse on {LT[(a_, b_)][2]}, p = {LT[(a_, b_)][0]:.4f}")
+p_mz, b_mz, w_mz = LT[("minmax", "zscore")]
+chk("$p < 0.001$" if p_mz < 0.001 else f"$p = {fmt(p_mz, 3)}$", True, "min-max against the z-score,")
+chk(f"z-score better on {b_mz} queries and worse on {w_mz}", True, "")
+chk(f"$p = {fmt(LT[('minmax', 'raw_std')][0], 2)}$", True, "min-max against the standardized raw features,")
+chk(f"$p = {fmt(LT[('raw_std', 'zscore')][0], 2)}$", True, "the z-score against the standardized raw features,")
+OUT["ls_tests"] = {f"{a}|{b}": v for (a, b), v in LT.items()}
 lt = EXP["linear_test"]
 say(f"  min-max against standardized raw (linear RankNet): better on {lt['better']}, worse on {lt['worse']} of {lt['n']}; randomization p = {lt['p']:.4f}")
 chk(f"min-max was better on {lt['better']} queries and worse on {lt['worse']}", True, "")
@@ -518,6 +538,32 @@ chk(fmt(dup["perm_orig"]), True, "scrambling the original lowers nDCG@10 by"); c
 rho = float(np.corrcoef(X[:, 20], X[:, 36])[0, 1])
 say(f"correlation of columns 21 and 37 (normalized): {rho:.4f}")
 chk(fmt(rho, 3), True, "have a correlation of")
+rho_raw = float(np.corrcoef(R[:, 20], R[:, 36])[0, 1])
+chk(f"({fmt(rho_raw, 3)} in the raw one)", True, "in the normalized file")
+assert T.make_bins.__defaults__ == (64,)
+chk("at least 10 rows in a leaf, each feature cut into at most 64 bins at quantiles of its training values, the number of trees chosen every 5 trees on validation", TREE["min_leaf"] == 10, "")
+chk("learning rate 0.05, decay rates 0.9 and 0.999, up to 600 steps, validation checked every 10", adam_linear.__defaults__ == (600, 0.05, 10), "")
+# Result 2: two-feature examples in both directions (exact)
+def mm(Q):
+    Q = np.array(Q, dtype=float); lo = Q.min(0); sp = Q.max(0) - lo
+    return np.where(sp > 0, (Q - lo) / np.where(sp > 0, sp, 1), 0.0)
+A_, B_ = [(1, 0), (0, 1)], [(1, 0), (0, 10)]
+assert np.array_equal(mm(A_), mm(B_))                                         # normalized: identical queries
+w21 = np.array([2.0, 1.0])
+assert (np.array(A_) @ w21).tolist() == [2, 1] and (np.array(B_) @ w21).tolist() == [2, 10]
+C_, D_ = [(1, 0), (0, 1), (0, 0)], [(1, 0), (0, 1), (10, 0)]
+assert np.array_equal(mm(C_), np.array(C_, float)) and np.allclose(mm(D_), [[0.1, 0], [0, 1], [1, 0]])
+sc, sd = mm(C_) @ w21, mm(D_) @ w21
+assert sc[0] > sc[1] and sd[1] > sd[0] and close(sd[0], 0.2, 1e-12)
+chk("$d_2$ at 1 above $d_1$ at 0.2", True, "")
+chk("D becomes $(0.1, 0), (0, 1), (1, 0)$", True, "")
+# the query-feature example: no linear model orders both queries; the product feature does
+for wv1, wv2 in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):
+    okA = wv1 * 1 > wv2 * 1; okB = wv2 * 1 > wv1 * 1
+    assert not (okA and okB)
+sA = [1 + 0.5 * 1 * 0, 0 + 0.5 * 1 * 1]; sB = [1 + 0.5 * 5 * 0, 0 + 0.5 * 5 * 1]
+assert sA == [1, 0.5] and sB == [1, 2.5]
+chk("query A's candidates score 1 and 0.5, and query B's score 1 and 2.5", True, "")
 chk(f"{fmt(imp_[21])} and {fmt(imp_[37])} by gain", True, "")
 
 # ------------------------------------------------------------------ 5. worked problems
