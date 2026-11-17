@@ -53,15 +53,20 @@ second derivatives, `listnet_grad`, `listmle_grad`, `fit_tree` and `LambdaMART`,
                                                  # six abstracts of query 185, Newton steps (diagonal against exact),
                                                  # LambdaLoss inequalities, LambdaMART on Cranfield (30 fold assignments)
                                                  # and MQ2008; about 35 minutes; --cached reuses the long runs saved in
-                                                 # data/lambdarank-and-lambdamart.json; --quick skips them
+                                                 # data/lambdarank-and-lambdamart.json; --quick skips them; reads
+                                                 # data/ranknet.json and data/features-for-ranking.json for the
+                                                 # comparison with the unit's other MQ2008 protocols
     <venv>/python listwise-losses.py             # listwise-losses: Plackett-Luce properties by enumeration, ListNet and
                                                  # ListMLE losses and gradients, the nDCG-inconsistency example, both on
-                                                 # Cranfield (30 fold assignments) and MQ2008 (30 seeds); about 4 to 5 minutes;
+                                                 # Cranfield (30 fold assignments) and MQ2008 (30 seeds); about 4 to 6 minutes;
                                                  # --quick runs the exact parts only (either Python)
     <venv>/python learning-from-clicks.py        # learning-from-clicks: simulated clicks with a known position-bias model
                                                  # over the Cranfield judgments; exact expectations of the naive and the
                                                  # propensity-weighted estimates, propensities from swaps, learning with and
                                                  # without weights (30 seeds); a few minutes
+
+`features-for-ranking.py` also reads `data/lambdarank-and-lambdamart.json` and `data/listwise-losses.json` for the topic
+page's summary of the MQ2008 runs, so it checks the topic page against whatever those scripts last saved.
 
 Their figures: `tools/figures/lambdarank-and-lambdamart.py`, `listwise-losses.py`, `learning-from-clicks.py` (system
 Python with matplotlib; the first and third read the JSON files the scripts write to `data/`).

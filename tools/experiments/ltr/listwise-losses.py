@@ -23,7 +23,7 @@
 Every number shown on the page is asserted here and the page is checked to contain it as a whole token (newer
 checks also after a stated context on the same line).
 Needs ir_datasets and nltk (the repository's .venv Python 3.11). Run from this directory:
-    python listwise-losses.py            (about 5 to 8 minutes; --quick skips parts 5 and 6)
+    python listwise-losses.py            (about 4 to 6 minutes; --quick skips parts 5 and 6)
 Writes data/listwise-losses.json for tools/figures/listwise-losses.py.
 """
 import itertools

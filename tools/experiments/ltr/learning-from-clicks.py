@@ -449,6 +449,41 @@ w_exp = {e: train(X[tr0], (REL[tr0] + e * (~REL[tr0])).astype(float), iters=3000
 print("  expected objective, first split, 3,000 steps: BM25 weight", {e: round(float(w[0]), 3) for e, w in w_exp.items()})
 chk(w_exp[0.0][0], "4.38", ctx="the BM25 weight is")
 chk(w_exp[0.1][0], "1.98", ctx="the BM25 weight is")
+# converged: twice as many steps change no weight by more than 0.001
+w_exp2 = {e: train(X[tr0], (REL[tr0] + e * (~REL[tr0])).astype(float), iters=6000) for e in (0.0, 0.1)}
+assert all(np.max(np.abs(w_exp2[e] - w_exp[e])) < 1e-3 for e in (0.0, 0.1))
+# the noise term does not rescale the weights: the factor differs between features (expected objective)
+fac = {f: float(w_exp[0.1][j] / w_exp[0.0][j]) for j, f in enumerate(FEATURES)}
+print("  expected objective: weights without noise", dict(zip(FEATURES, np.round(w_exp[0.0], 3))))
+print("                      weights with noise   ", dict(zip(FEATURES, np.round(w_exp[0.1], 3))))
+print("                      factor with/without  ", {f: round(v, 3) for f, v in fac.items()})
+cosE = float(w_exp[0.0] @ w_exp[0.1] / math.sqrt(math.fsum(w_exp[0.0] ** 2) * math.fsum(w_exp[0.1] ** 2)))
+print(f"                      cosine between the two weight vectors {cosE:.4f}")
+# and in the training runs: the weighted ranker's median weights with and without noise
+facR = {f: float(all_wts[0.1]["ips"][j] / all_wts[0.0]["ips"][j]) for j, f in enumerate(FEATURES)}
+print("  training runs, median weights: factor with/without", {f: round(v, 3) for f, v in facR.items()})
+# phi(x) = l(x) + l(-x) is even with phi'(x) of the sign of x, so x phi'(x) >= 0: the noise term's gradient has a
+# nonnegative inner product with w (checked numerically on a grid)
+phi = lambda x: lb(x) + lb(-x)                                               # noqa: E731
+for x in np.linspace(-6, 6, 241):
+    dphi = (phi(x + 1e-6) - phi(x - 1e-6)) / 2e-6
+    assert x * dphi >= -1e-9
+chk(fac["BM25"], "0.45", ctx="the BM25 weight is 4.38 without noise and 1.98 with it, a factor of")
+chk(fac["TF-IDF"], "0.18", ctx="In the same minimization the factor is")
+chk(fac["title BM25"], "0.55", ctx="In the same minimization the factor is 0.18 for TF-IDF and")
+assert min(fac, key=fac.get) == "TF-IDF" and sorted(fac, key=fac.get)[-2:] == ["title BM25", "log length"]
+assert fac["log length"] > 1 and all(0 < v < 1 for f, v in fac.items() if f != "log length")
+chk(w_exp[0.0][7], "0.04", ctx="the small weight on log length grows, from")
+chk(w_exp[0.1][7], "0.13", ctx="the small weight on log length grows, from 0.04 to")
+chk(cosE, "0.990", ctx="the cosine between the two converged weight vectors is")
+assert FEATURES[7] == "log length" and FEATURES[2] == "BIM"
+rest = {f: v for f, v in facR.items() if f != "BIM"}
+assert abs(all_wts[0.0]["ips"][2]) < 0.1 and abs(all_wts[0.1]["ips"][2]) < 0.1        # BIM near zero in both
+assert min(rest, key=rest.get) == "proximity" and max(rest, key=rest.get) == "title BM25"
+chk(rest["proximity"], "0.44", ctx="the factors run from")
+chk(rest["title BM25"], "0.61", ctx="the factors run from 0.44 on proximity to")
+assert all(0 < v < 1 for v in rest.values())
+assert on_page("doubling them changes no weight by as much as 0.001", "to convergence (3,000 steps;")
 
 # a production ranker closer to the best: the same experiment logged by the proximity ranker (second by true loss)
 res_p, _ = learning(0.0, logger="proximity")
@@ -459,8 +494,28 @@ print(f"  logged by proximity: median MAP naive {np.median(np.array(res_p['naive
 out["learning"]["proximity logger"] = {k: np.median(np.array(v), axis=0).tolist() for k, v in res_p.items()}
 assert order_true.index("proximity") == 1
 chk(wins_p, "8", ctx="the weighted ranker had the higher test MAP in only")
-chk(np.median(np.array(res_p["ips"])[:, 0]), "0.306", ctx="and its median MAP,")
-chk(np.median(np.array(res_p["naive"])[:, 0]), "0.311", ctx="was below the unweighted ranker's")
+mp = {k: [median_iqr(np.array(res_p[k])[:, j]) for j in range(3)] for k in ("logger", "naive", "ips")}
+for k in ("logger", "naive", "ips"):
+    print(f"    proximity logger, {k:6s}: MAP {mp[k][0][0]:.4f} ({mp[k][0][1]:.4f} to {mp[k][0][2]:.4f})  nDCG@10 "
+          f"{mp[k][1][0]:.4f} ({mp[k][1][1]:.4f} to {mp[k][1][2]:.4f})  loss {mp[k][2][0]:.3f} ({mp[k][2][1]:.3f} to {mp[k][2][2]:.3f})")
+out["learning"]["proximity logger, median and IQR"] = {k: [list(m) for m in v] for k, v in mp.items()}
+chk(mp["ips"][0][0], "0.306", ctx="and its median MAP,")
+chk(mp["naive"][0][0], "0.311", ctx="was below the unweighted ranker's")
+# interquartile ranges of test MAP in this rerun
+iq = "interquartile ranges of test MAP in this rerun are from"
+chk(mp["ips"][0][1], "0.297", ctx=iq)
+chk(mp["ips"][0][2], "0.316", ctx=iq + " 0.297 to")
+chk(mp["naive"][0][1], "0.302", ctx=iq)
+chk(mp["naive"][0][2], "0.318", ctx=iq)
+# the production ranker alone scores the same median MAP as the weighted ranker, at three places
+assert half_up(mp["logger"][0][0], 3) == half_up(mp["ips"][0][0], 3)
+chk(mp["logger"][0][0], "0.306", ctx="the same as the production ranker's own")
+# nDCG@10 reversed too; on the true loss R(f) (lower is better) the weighted ranker is still ahead
+assert mp["ips"][1][0] < mp["naive"][1][0] and mp["ips"][2][0] < mp["naive"][2][0]
+chk(mp["ips"][1][0], "0.378", ctx="Its median nDCG@10 was also lower,")
+chk(mp["naive"][1][0], "0.381", ctx="Its median nDCG@10 was also lower, 0.378 against")
+chk(mp["ips"][2][0], "20.3", ctx="it was still ahead, with a median of")
+chk(mp["naive"][2][0], "20.8", ctx="it was still ahead, with a median of")
 
 # with noise the expected IPS estimate is an affine function of the true loss (exact check)
 EPS = Fr(1, 10)

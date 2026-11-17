@@ -25,7 +25,9 @@ Needs ir_datasets, nltk and scikit-learn (the repository's .venv Python 3.11). R
     python lambdarank-and-lambdamart.py            (about 35 minutes; --quick skips parts 5 and 6; --cached reuses their
     saved runs from data/lambdarank-and-lambdamart.json, reruns the learning-rate selection and re-checks every
     number, under a minute)
-Writes data/lambdarank-and-lambdamart.json for tools/figures/lambdarank-and-lambdamart.py.
+Writes data/lambdarank-and-lambdamart.json for tools/figures/lambdarank-and-lambdamart.py. For the page's comparison
+with the unit's other MQ2008 protocols it reads data/ranknet.json (the best single column averaged over queries, and
+the linear RankNet by full-batch descent) and data/features-for-ranking.json (the linear RankNet by Adam).
 """
 import itertools
 import json
@@ -456,8 +458,8 @@ if not QUICK:
     folds = [tuple(padq(part) for part in letor.fold(k)) for k in range(1, 6)]
     skipped = sum(int(np.isnan(R.ndcg(np.zeros(te[1].shape), te[1], te[2])).sum()) for _, _, te in folds)
     print(f"test queries with no relevant document, skipped in the means: {skipped} of {len(groups)}")
-    chk(skipped, "220")
-    chk(len(groups) - skipped, "564")
+    chk(skipped, "220", ctx="no relevant document (")
+    chk(len(groups) - skipped, "564", ctx="220 of the 784, so")
     MQ = dict(trees=200, leaves=8, eta=0.1, min_leaf=10)
     LR_GRID = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0)      # learning rates tried for the linear rankers, chosen below
     LR = {}
@@ -520,12 +522,20 @@ if not QUICK:
     bm25col = 36                                             # BM25 of the whole document (see features-for-ranking)
     bm = [score(R.ndcg(Xe[:, :, bm25col], ge, me)) for _, _, (Xe, ge, me) in folds]
     print(f"   BM25 of the whole document alone: mean over folds {mean(bm):.4f}  folds {[round(v, 4) for v in bm]}")
-    chk(mean(bm), "0.645")
-    chk(min(bm), "0.605")
-    chk(max(bm), "0.673")
-    chk(len(groups), "784")
-    chk(len(dl["y"]), "15,211")
-    out["mq2008"] = {"bm25": bm}
+    chk(mean(bm), "0.645", ctx="| BM25 of the whole document, alone |")
+    chk(min(bm), "0.605", ctx="| BM25 of the whole document, alone |")
+    chk(max(bm), "0.673", ctx="| BM25 of the whole document, alone |")
+    # BM25 is not the best single column: under this page's measure (mean over the five folds) the best is column
+    # 39, a language model score of the whole document, as in ranknet.py (where it is averaged over queries)
+    single = [mean([score(R.ndcg(Xe[:, :, c], ge, me)) for _, _, (Xe, ge, me) in folds]) for c in range(folds[0][2][0].shape[2])]
+    lmcol = max(range(len(single)), key=lambda c: single[c])
+    lm = [score(R.ndcg(Xe[:, :, lmcol], ge, me)) for _, _, (Xe, ge, me) in folds]
+    print(f"   best single column (mean over folds): column {lmcol + 1}, {mean(lm):.4f}; BM25 (column {bm25col + 1}) "
+          f"{mean(bm):.4f}, ranked {sorted(single, reverse=True).index(single[bm25col]) + 1} of {len(single)}")
+    assert lmcol == 38 and single[bm25col] < single[lmcol]
+    chk(len(groups), "784", ctx="MQ2008 (Qin and Liu, 2013) has")
+    chk(len(dl["y"]), "15,211", ctx="784 queries,")
+    out["mq2008"] = {"bm25": bm, "best single column": lm}
     shown_b = {True: ("0.698", "0.663", "0.729"), False: ("0.694", "0.662", "0.731")}
     for wtd, name in ((True, "lambdamart"), (False, "boosted ranknet")):
         if "mq2008" in saved:
@@ -534,9 +544,10 @@ if not QUICK:
             res, nt, curve = boosted(wtd)
         print(f"   {name:16s} test nDCG@10 mean over folds {mean(res):.4f}; folds {[round(v, 4) for v in res]}; "
               f"trees chosen {nt}  ({time.time() - T0:.0f} s)", flush=True)
-        chk(mean(res), shown_b[wtd][0])
-        chk(min(res), shown_b[wtd][1])
-        chk(max(res), shown_b[wtd][2])
+        row = {True: "| LambdaMART |", False: "| Boosted trees, RankNet gradients |"}[wtd]
+        chk(mean(res), shown_b[wtd][0], ctx=row)
+        chk(min(res), shown_b[wtd][1], ctx=row)
+        chk(max(res), shown_b[wtd][2], ctx=row)
         out["mq2008"][name] = {"folds": res, "trees": nt, "curve": curve.tolist()}
     gb = list(saved["mq2008"]["sklearn regression"]) if "mq2008" in saved else []
     for (Xt, gt, mt), (Xv, gv, mv), (Xe, ge, me) in ([] if gb else folds):
@@ -552,7 +563,7 @@ if not QUICK:
                 best = (v, score(R.ndcg(se, ge, me)))
         gb.append(best[1])
     print(f"   scikit-learn regression on the labels: mean {mean(gb):.4f}; folds {[round(v, 4) for v in gb]}")
-    chk(mean(gb), "0.702")
+    chk(mean(gb), "0.702", ctx="| Regression trees on the labels (scikit-learn) |")
     out["mq2008"]["sklearn regression"] = gb
     shown_l = {"lambdarank": ("0.696", "0.693", "0.699"), "pairwise": ("0.687", "0.681", "0.691")}
     for method in ("lambdarank", "pairwise"):
@@ -567,8 +578,9 @@ if not QUICK:
         med = R.median_iqr(vals)
         print(f"   linear {method:10s} mean over folds, median of 30 seeds {med[0]:.4f} ({med[1]:.4f} to {med[2]:.4f})"
               f"  ({time.time() - T0:.0f} s)", flush=True)
+        row = {"lambdarank": "| Linear LambdaRank |", "pairwise": "| Linear, RankNet gradients |"}[method]
         for v, s in zip(med, shown_l[method]):
-            chk(v, s)
+            chk(v, s, ctx=row)
         out["mq2008"]["linear " + method] = {"median": list(med), "runs": vals, "lr": LR[method]}
     # sensitivity: the pairwise ranker with the rate fold 1's validation queries placed second
     prev = saved.get("mq2008", {}).get("linear pairwise lr 0.03")
@@ -589,6 +601,30 @@ if not QUICK:                                               # statements the pag
     assert max(means) == mean(gb) and min(means) == mm["linear pairwise"]["median"][0]
     chk(min(means) - mean(bm), "0.04", ctx="Every learned ranker is between")
     chk(max(means) - mean(bm), "0.06", ctx="Every learned ranker is between")
+    assert on_page("above BM25 of the whole document alone", "Every learned ranker is between 0.04 and 0.06")
+    # the best single column (39) under this page's measure, and averaged over queries as ranknet.py reports it
+    lm = mm["best single column"]
+    rnj = json.loads((HERE / "data" / "ranknet.json").read_text(encoding="utf-8"))
+    best_q, col_q, _ = rnj["mq_single"][0]
+    assert col_q == 39
+    chk(mean(lm), "0.687", ctx="a language model score of the whole document, which scores")
+    chk(best_q, "0.689", ctx="under this page's measure (the mean over the five folds) and")
+    others = means[:4]                                       # all but the linear pairwise ranker
+    assert all(v > mean(lm) for v in others)
+    chk(min(others) - mean(lm), "0.007", ctx="other than the linear pairwise one are between")
+    chk(max(others) - mean(lm), "0.015", ctx="other than the linear pairwise one are between 0.007 and")
+    pw = mm["linear pairwise"]["median"][0]
+    assert -0.001 < pw - mean(lm) < 0 and R.half_up(pw, 3) == R.half_up(mean(lm), 3)
+    assert on_page("is level with it, less than 0.001 below", "the linear pairwise ranker at its selected rate")
+    # the learning rate's effect against the swap weights' effect, at the selected rate
+    alt_med = mm["linear pairwise lr 0.03"]["median"][0]
+    chk(alt_med - pw, "0.011", ctx="the change of rate moves it by")
+    chk(mm["linear lambdarank"]["median"][0] - pw, "0.009", ctx="linear LambdaRank is")
+    # the same linear model under the unit's other protocols
+    chk(rnj["mq_linear"]["ndcg"], "0.703", ctx="under the unit's other protocols:")
+    fj = json.loads((HERE / "data" / "features-for-ranking.json").read_text(encoding="utf-8"))
+    chk(fj["experiments"]["linear"]["minmax"][0], "0.696", ctx="learning rate 10, and")
+    assert on_page("trained by full-batch gradient descent with learning rate 10", "0.703 in [[ranknet|RankNet]],")
     chk(max(means) - min(means), "0.015", ctx="within")
     chk(means[0] - means[1], "0.004", ctx="a little above the same trees without the swap values, by")
     assert (min(mm["lambdamart"]["trees"]), max(mm["lambdamart"]["trees"])) == (30, 190)

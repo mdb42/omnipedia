@@ -131,6 +131,10 @@ chk("From step 3,909 on, all six pairs are ordered again", True, "")
 chk(f"it is {fmt(costs[9], 3)} after 10 steps, {fmt(costs[99], 3)} after 100, {fmt(costs[999], 3)} after 1,000 and "
     f"{fmt(costs[1999], 3)} after 2,000", True, "")
 assert costs[1999] > log(2) and misl[1999] == [("285", "390")]
+# a misordered pair forces the cost to at least log 2, but not conversely: after update 3 no pair is misordered
+# and the cost is far above log 2
+assert misl[2] == [] and costs[2] > log(2)
+chk(fmt(costs[2], 3), True, "after step 3 every pair was ordered and the cost was")
 chk(f"({fmt(ws[1999][0], 2)}, {fmt(ws[1999][1], 2)})", True, "the weights have grown to $")
 # the band of directions (a, -b) that order all six pairs: each pair gives a bound on b / a
 lo_b, hi_b = -np.inf, np.inf
@@ -514,6 +518,8 @@ cn, cl = OUT["cran_net"], OUT["cran_linear"]
 chk(f"median MAP is {fmt(cn['map'][0], 4)} against the linear model's {fmt(cl['map'][0], 4)}, and its median nDCG@10 is "
     f"{fmt(cn['ndcg'][0], 4)} against {fmt(cl['ndcg'][0], 4)}", dmap > 0 and dnd > 0, "")
 chk("the two rankings scored within 0.001 of each other",
+    abs(OUT["sgd_pair"]["map"] - OUT["sgd_query"]["map"]) < 0.001 and abs(OUT["sgd_pair"]["ndcg"] - OUT["sgd_query"]["ndcg"]) < 0.001, "")
+chk("in one run, pair-by-pair and factored training gave rankings within 0.001 of each other",
     abs(OUT["sgd_pair"]["map"] - OUT["sgd_query"]["map"]) < 0.001 and abs(OUT["sgd_pair"]["ndcg"] - OUT["sgd_query"]["ndcg"]) < 0.001, "")
 chk("learning rate 0.02, decay rates 0.9 and 0.999", True, "")      # train_net: lr=0.02, 0.9, 0.999
 wid = lambda r: r[2] - r[1]

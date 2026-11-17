@@ -15,7 +15,8 @@
 6. The numbers of the unit's topic page (learning-to-rank-methods.md).
 
 NumPy only; either Python. Reads data/ranknet.json and data/ranking-svm.json (Cranfield's top BM25 scores, the
-RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py.
+RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py; for the topic page it
+also reads the MQ2008 results in data/lambdarank-and-lambdamart.json and data/listwise-losses.json.
 About 10 minutes (619 s under Python 3.13 on the shared machine); --cached reuses the long runs.
     python features-for-ranking.py      Writes data/features-for-ranking.json.
 """
@@ -421,7 +422,7 @@ for name, spec in VARIANTS.items():
     assert close(T.nanmean(lsq[name]), P_[name][0], 1e-12)
 keep_ = ~np.isnan(lsq["minmax"])
 LT = {}
-for a_, b_ in (("minmax", "zscore"), ("minmax", "raw_std"), ("raw_std", "zscore")):
+for a_, b_ in (("minmax", "zscore"), ("minmax", "raw_std"), ("minmax", "slog_std"), ("raw_std", "zscore")):
     da = lsq[a_][keep_]; db = lsq[b_][keep_]
     LT[(a_, b_)] = (T.randtest(list(da), list(db)), int(np.sum(db > da + 1e-12)), int(np.sum(db < da - 1e-12)))
     say(f"  least squares, {b_} against {a_}: better on {LT[(a_, b_)][1]}, worse on {LT[(a_, b_)][2]}, p = {LT[(a_, b_)][0]:.4f}")
@@ -430,6 +431,15 @@ chk("$p < 0.001$" if p_mz < 0.001 else f"$p = {fmt(p_mz, 3)}$", True, "min-max a
 chk(f"z-score better on {b_mz} queries and worse on {w_mz}", True, "")
 chk(f"$p = {fmt(LT[('minmax', 'raw_std')][0], 2)}$", True, "min-max against the standardized raw features,")
 chk(f"$p = {fmt(LT[('raw_std', 'zscore')][0], 2)}$", True, "the z-score against the standardized raw features,")
+p_ms, b_ms, w_ms = LT[("minmax", "slog_std")]
+chk(f"$p = {fmt(p_ms, 2)}$", True, "min-max against the signed logarithm,")
+chk(f"signed logarithm better on {b_ms} queries and worse on {w_ms}", True, "")
+# Bonferroni over the four tests: only the comparison with the z-score is below 0.05 / 4
+assert 0.05 / 4 == 0.0125
+assert [k for k, v in LT.items() if v[0] < 0.0125] == [("minmax", "zscore")]
+assert all(v[0] < 0.05 for k, v in LT.items() if k[0] == "minmax") and LT[("raw_std", "zscore")][0] >= 0.05
+chk("$0.05/4 = 0.0125$", True, "")
+chk("only the comparison with the z-score would stand", True, "")
 OUT["ls_tests"] = {f"{a}|{b}": v for (a, b), v in LT.items()}
 lt = EXP["linear_test"]
 say(f"  min-max against standardized raw (linear RankNet): better on {lt['better']}, worse on {lt['worse']} of {lt['n']}; randomization p = {lt['p']:.4f}")
@@ -564,6 +574,19 @@ for wv1, wv2 in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):
 sA = [1 + 0.5 * 1 * 0, 0 + 0.5 * 1 * 1]; sB = [1 + 0.5 * 5 * 0, 0 + 0.5 * 5 * 1]
 assert sA == [1, 0.5] and sB == [1, 2.5]
 chk("query A's candidates score 1 and 0.5, and query B's score 1 and 2.5", True, "")
+# the reversal with one query-document feature v: query A (u = 1) has relevant v = 1, nonrelevant v = 0; query B
+# (u = 5) has relevant v = 0, nonrelevant v = 1. A linear model w_u u + w_v v orders A only if w_v > 0 and B only if
+# w_v < 0 (the term w_u u is common to both candidates of a query); the score v - u v / 2 orders both (exact).
+for wu in (F(-3), F(0), F(2)):
+    for wv in (F(-1), F(0), F(1, 3), F(4)):
+        okA = wu * 1 + wv * 1 > wu * 1 + wv * 0
+        okB = wu * 5 + wv * 0 > wu * 5 + wv * 1
+        assert okA == (wv > 0) and okB == (wv < 0) and not (okA and okB)
+rev = lambda u, v: v - F(1, 2) * u * v
+A_rel, A_non, B_rel, B_non = rev(1, 1), rev(1, 0), rev(5, 0), rev(5, 1)
+assert (A_rel, A_non, B_rel, B_non) == (F(1, 2), 0, 0, F(-3, 2)) and A_rel > A_non and B_rel > B_non
+chk("query A's candidates score 0.5 and 0, and query B's score 0 and $-1.5$, the relevant candidate first in each", True, "")
+chk("orders A correctly only if $w_v > 0$, and B only if $w_v < 0$", True, "")
 chk(f"{fmt(imp_[21])} and {fmt(imp_[37])} by gain", True, "")
 
 # ------------------------------------------------------------------ 5. worked problems
@@ -610,6 +633,27 @@ svj = json.loads(svmj.read_text(encoding="utf-8"))
 learned = ([v[0] for v in EXP["linear"].values()] + [v[0] for v in EXP["pointwise"].values()] + [v[0] for v in EXP["trees"].values()]
            + [rnj["mq_linear"]["ndcg"], rnj["mq_net"]["ndcg"][0], svj["mq_svm_u"]["ndcg"], svj["mq_svm_w"]["ndcg"]])
 chkT(f"scored between {fmt(min(learned))} and {fmt(max(learned))} in nDCG@10, against {fmt(rnj['mq_single'][0][0])} for the best single feature", True, "")
+chkT(f"these are means over the {nte} test queries that have a relevant document", nte == 564, "")
+# the MQ2008 tables of the next two articles (data/lambdarank-and-lambdamart.json, data/listwise-losses.json)
+lrj = json.loads((HERE / "data" / "lambdarank-and-lambdamart.json").read_text(encoding="utf-8"))["mq2008"]
+lwj = json.loads((HERE / "data" / "listwise-losses.json").read_text(encoding="utf-8"))["mq2008"]
+later = ([T.mean(lrj[k]["folds"]) for k in ("lambdamart", "boosted ranknet")] + [T.mean(lrj["sklearn regression"])]
+         + [lrj[k]["median"][0] for k in ("linear lambdarank", "linear pairwise")]
+         + [lwj[k]["median"][0] for k in ("listnet", "listmle", "listmle-top")])
+lm39 = T.mean(lrj["best single column"])
+assert min(learned) <= min(later) and max(later) <= max(learned)
+assert min(later) == lrj["linear pairwise"]["median"][0] and fmt(min(later)) == fmt(lm39)
+chkT(f"under which the same feature scores {fmt(lm39)}", True, "")
+chkT(f"fall inside the same range, from {fmt(min(later))} to {fmt(max(later))}", True, "")
+chkT(f"that linear model scored {fmt(rnj['mq_linear']['ndcg'])} by full-batch gradient descent", True, "")
+chkT(f"{fmt(EXP['linear']['minmax'][0])} by Adam", True, "")
+chkT(fmt(min(later)), True, "and the lowest of them, a linear model on RankNet's pairwise cost")
+chkT(fmt(lrj["linear pairwise"]["median"][0]), True, "by Adam in [[features-for-ranking|Features for Ranking]] and")
+# the least-squares tests behind the last sentence: all three comparisons with min-max below 0.05, only the
+# z-score's below 0.05 / 4
+assert all(LT[("minmax", b)][0] < 0.05 for b in ("zscore", "raw_std", "slog_std"))
+assert [k for k, v in LT.items() if v[0] < 0.0125] == [("minmax", "zscore")]
+chkT("after a Bonferroni correction only against the z-score within queries", True, "")
 chkT("each of 225 queries, eight features", True, "")
 chkT("784 web queries", True, "")
 chkT("60 judged queries", True, "")
