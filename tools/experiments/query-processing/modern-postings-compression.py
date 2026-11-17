@@ -347,8 +347,17 @@ assert (mb(vb_total), mb(gamma_total), mb(delta_total)) == ('0.868', '0.783', '0
 
 # pooled gap entropy, as on the course page
 cnt = Counter(g for t in terms for g in G[t])
-H = -sum(c / P * math.log2(c / P) for c in cnt.values())
+H = -math.fsum(c / P * math.log2(c / P) for c in sorted(cnt.values()))
 assert f'{H:.2f}' == '7.19'
+# entropy of the gaps given the document frequency of their list: what a gap code that may change with
+# df (and with nothing else) could at best average
+by_df = {}
+for t in terms:
+    by_df.setdefault(len(G[t]), Counter()).update(G[t])
+H_df = math.fsum(-c * math.log2(c / sum(cn.values())) for df in sorted(by_df) for cn in [by_df[df]]
+                 for c in sorted(cn.values())) / P
+print(f'pooled gap entropy {H:.4f}; entropy of gaps given df {H_df:.4f}')
+page.chk(f'{H_df:.2f}', '5.96')
 
 # =============================================================================================
 # 2. Round trip of every list, and the sizes
@@ -403,8 +412,8 @@ sizes['delta'] = (delta_total, delta_long)
 # every Elias-Fano list within the bound, and the bound summed
 ef_bound_total = sum(ef_bound(len(index[t]), N) for t in terms)
 assert all(ef_bits(index[t], N) <= ef_bound(len(index[t]), N) for t in terms)
-lower_total = sum(log2_binomial(N, len(index[t])) for t in terms)
-lower_long = sum(log2_binomial(N, len(index[t])) for t in LONG)
+lower_total = math.fsum(log2_binomial(N, len(index[t])) for t in terms)
+lower_long = math.fsum(log2_binomial(N, len(index[t])) for t in LONG)
 print(f'Elias-Fano bound summed: {bpp(ef_bound_total)} bits per posting; '
       f'sum of log2 C(N, df): {lower_total / P:.2f} per posting, long lists {lower_long / P_long:.2f}')
 
@@ -608,6 +617,7 @@ page.row('Width $w$', 'Exceptions', 'Block size in bits')
 for w in range(maxw1, 1, -1):
     cost, c = patched_cost(g1, w, maxw1)
     page.row(w, c, cost)
+assert [patched_cost(g1, w, maxw1)[0] for w in (1, 0)] == [155, 200]
 wb, _ = patched_width(g1)
 page.chk(str(wb), '3')
 page.chk(str(bp_bits(g1, 128)), '96')

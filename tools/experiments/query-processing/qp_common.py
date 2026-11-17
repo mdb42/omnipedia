@@ -50,6 +50,11 @@ from math import log
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+# The tables contain characters (the minus sign, <=, the en dash) that a Windows console in cp1252 cannot
+# print: write UTF-8 whatever the console is, so that PYTHONIOENCODING need not be set.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, 'reconfigure'):
+        _stream.reconfigure(encoding='utf-8')
 SCALE = 10 ** 4
 INF = float('inf')
 NEG = -1                      # a threshold below every score (scores are >= 0)

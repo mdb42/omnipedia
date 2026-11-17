@@ -13,7 +13,7 @@ Here is the route. First we define the index and look at what it adds to a layou
 
 ## One more number per block
 
-Compressed postings lists are already stored in blocks. [[skip-pointers|Skip pointers]] described the layout: postings are packed in blocks of, say, 64 or 128, and a small table keeps the last docID of each block, so that an intersection can pass over a whole block without decoding it. [[modern-postings-compression|Modern postings compression]] works the codes that fill the blocks. Ding and Suel add one entry to that table. In their words, the block-max index "stores the maximum impact score for each block of a compressed inverted list in uncompressed form".
+Compressed postings lists are already stored in blocks. [[skip-pointers|Skip pointers]] described the layout. Postings are packed in blocks of, say, 64 or 128, and a small table keeps the last docID of each block, so that an intersection can pass over a whole block without decoding it. [[modern-postings-compression|Modern postings compression]] works the codes that fill the blocks. Ding and Suel add one entry to that table. In their words, the block-max index "stores the maximum impact score for each block of a compressed inverted list in uncompressed form".
 
 Write $U_{t,j}$ for the **block upper bound** of block $j$ of the list of term $t$: the largest contribution $s_t(d)$ among the postings of that block. The list's upper bound $U_t$ of the previous article is the largest of its block bounds. With blocks of 4 postings, the five lists of the running example become:
 
@@ -54,17 +54,17 @@ The error is in what the sum was taken to mean. The pivot test must bound the sc
 
 ## Block-Max WAND
 
-Here is the idea in one sentence: find the pivot as WAND does, then ask the block tables whether any document from the pivot up to the nearest block boundary could beat the threshold, and if none could, jump past that boundary without decoding anything.
+Here is the idea in one sentence: find the pivot as WAND does, then ask the block tables whether any document from the pivot up to the nearest block boundary could beat the threshold. If none could, jump past that boundary without decoding anything.
 
 The algorithm follows Ding and Suel (2011, Algorithm 1) and the version in Tonellotto, Macdonald and Ounis (2018, Algorithm 3.3). It repeats these steps with the lists that are not exhausted.
 
-1. Order the lists by the docID under their cursor, and find the pivot position $p$ and the pivot $\pi$ exactly as in WAND, with the list bounds $U_t$. If there is no pivot, stop. Then extend $p$ to include every later list whose cursor is also on $\pi$.
+1. Order the lists by the docID under their cursor, and find the pivot position $p$ and the pivot $\pi$ exactly as in WAND, with the list bounds $U_t$ and with lists on the same docID kept in query order. If there is no pivot, stop. Then extend $p$ to include every later list whose cursor is also on $\pi$.
 2. For each list in positions 1 to $p$, look up the block whose range holds $\pi$. Let $\beta$ be the sum of the maxima of those blocks (a list with no docID as large as $\pi$ adds nothing), and let $e$ be the smallest of their last docIDs.
 3. If $\beta > \theta$ and every cursor in positions 1 to $p$ is on $\pi$: score $\pi$ in those lists, advance their cursors by one posting, and offer $\pi$ with its score.
 4. If $\beta > \theta$ and some cursor in those positions is below $\pi$: move one such cursor to its first posting at or after $\pi$, as WAND does.
 5. If $\beta \le \theta$: let $d'$ be the smaller of $e + 1$ and the docID under the cursor in position $p + 1$, if there is one. Choose a list in positions 1 to $p$ and move its cursor to its first posting at or after $d'$.
 
-Step 5 is the new one. When the block maxima at the pivot do not add up to more than $\theta$, the pivot document cannot qualify. Neither can any document after it up to $e$, the first place where one of the blocks ends: all of those documents lie in the ranges of the same blocks. And no list beyond position $p$ can reach them before its own cursor position. So one cursor may jump to $d'$, which is always beyond the pivot. In WAND the same cursor could have moved only to the pivot. The version traced here moves the list with the largest upper bound among positions 1 to $p$, the counterpart of the choice by largest IDF that Ding and Suel describe. Their algorithm also stops scoring a document partway when its partial score shows it cannot qualify. The version here scores in full, which keeps the proof short and changes no result.
+Step 5 is the new one. When the block maxima at the pivot do not add up to more than $\theta$, the pivot document cannot qualify. Neither can any document after it up to $e$, the first place where one of the blocks ends: all of those documents lie in the ranges of the same blocks. And no list beyond position $p$ can reach them before its own cursor position. So one cursor may jump to $d'$, which is always beyond the pivot. In WAND the same cursor could have moved only to the pivot. The version traced here moves the list with the largest upper bound among positions 1 to $p$, the counterpart of the choice by largest IDF that Ding and Suel describe. In the branch of step 4, Ding and Suel's listing moves the list to the docID after the pivot. We move it to the pivot, as WAND and the version of Tonellotto, Macdonald and Ounis do. A move beyond the pivot could pass a posting of a document that has just passed the block test, and the proof below needs that not to happen. Their algorithm also stops scoring a document partway when its partial score shows it cannot qualify. The version here scores in full, which keeps the proof short and changes no result.
 
 ### The trace
 
@@ -103,7 +103,7 @@ With $k = 2$ and blocks of 4, the first nine steps score the same nine stories a
 | 29 | 1792 9403 end 8459 end | 9403 | 20.2739 | ≤ $\theta$: move pla to 9404 |
 | 30 | 1792 9561 end 8459 end | 9561 | 10.8976 | ≤ $\theta$: move pla to 9710 |
 
-Eleven of the thirty steps fail the block test. Step 14 is the first, and the second worked problem redoes it by hand. Between steps 14 and 19 the cursor of *bullion* stays on story 2230 while the pivots run from 2645 to 5876. Its second block, with maximum 5.6283, covers the docIDs up to 5637, and with it in the sum no pivot there can qualify. WAND, with *bullion*'s list bound of 10.6555, had to move that cursor three times through the same stretch.
+Eleven of the thirty steps fail the block test. Step 14 is the first, and the second worked problem redoes it by hand. Between steps 14 and 18 the cursor of *bullion* stays on story 2230 while the pivots run from 2645 to 5361. Its second block, with maximum 5.6283, covers the docIDs up to 5637, and with it in the sum no pivot there can qualify. WAND, with *bullion*'s list bound of 10.6555, had to move that cursor three times through the same stretch.
 
 On this small query the gain is slight:
 
@@ -131,7 +131,7 @@ Both forms of WAND score the same 13 postings, because here the list bounds were
 
 *Fact C* holds as before: when the algorithm stops, no pivot exists, so the bounds of all lists that are not exhausted sum to at most $\theta$.
 
-With these three facts the rest of the argument is word for word that of WAND. A matching document that is never offered exactly either has a posting skipped at some first moment, when all its postings are still unpassed and Fact B gives $S(d) \le \theta$, or has none skipped, is never offered, and satisfies $S(d) \le \theta$ at the stop by Fact C. In both cases every document accepted earlier is smaller, by Fact A. That is condition 3. An offer that is not exact misses a posting that was skipped earlier, at a moment when $S(d) \le \theta$, so its sum is at most $\theta$ and it is not accepted. That is condition 2. $\blacksquare$
+With these three facts the rest of the argument is word for word that of WAND. Take a matching document that is never offered exactly. Either it has a posting skipped at some first moment, when all its postings are still unpassed and Fact B gives $S(d) \le \theta$. Or it has none skipped, is never offered, and satisfies $S(d) \le \theta$ at the stop by Fact C. In both cases every document accepted earlier is smaller, by Fact A. That is condition 3. An offer that is not exact misses a posting that was skipped earlier, at a moment when $S(d) \le \theta$, so its sum is at most $\theta$ and it is not accepted. That is condition 2. $\blacksquare$
 
 The proof asks one thing of the stored block numbers: each must be at least the largest contribution in its block. It need not be equal. A block maximum may be rounded up, or replaced by any larger number, and the result stays exact. Only the amount of skipping suffers. That freedom is what makes the metadata cheap, as measured below.
 
@@ -141,11 +141,11 @@ A pruning algorithm is only as good as the operations its index supports. Four r
 
 **Moving to a docID without reading what lies between.** Every step 4 and step 5 is a jump to "the first posting at or after $g$". In a list stored as gaps this requires the last docID of each block, which is the skip data of [[skip-pointers|skip pointers]], and the position where each block starts. The [[modern-postings-compression|Elias–Fano representation]] offers the same operation from its upper bits, without a separate table.
 
-**Decoding one block at a time.** A cursor that lands in a block must decode it to find its posting. If blocks could not be decoded independently, a jump would save comparisons and no decoding. This is the reason block codes with a fixed number of postings per block are the usual companions of these algorithms. It also sets the grain of what can be saved: a method may score a tenth of the postings and still decode most of the blocks, if the postings it needs are spread one to a block.
+**Decoding one block at a time.** A cursor that lands in a block must decode it to find its posting. If blocks could not be decoded independently, a jump would save comparisons and no decoding. Block-max indexes reuse the blocks that block codes already have (Tonellotto, Macdonald and Ounis, 2018, section 3.4), and they inherit its grain. That grain limits what can be saved: a method may score a tenth of the postings and still decode most of the blocks, if the postings it needs are spread one to a block.
 
 **A bound per block that can be read without decoding.** This is the block-max table itself. It must sit outside the compressed block, next to the last docIDs.
 
-**A scoring function that is known when the bound is written.** A stored maximum contribution is the maximum under one ranking function with fixed parameters. Change $k_1$ or $b$, or the collection statistics behind the IDF, and the stored numbers are no longer the true maxima. Apache Lucene, which adopted Block-Max WAND in version 8.0 in March 2019, avoided fixing the function. As Grand, Muir, Ferenczi and Lin (2020) describe, it stores for each block the pairs of term frequency and document length that could yield the block's best score under any function that grows with the frequency and shrinks with the length, discards a pair when another has at least its frequency and at most its length, and computes the block bound from the surviving pairs at query time. Those pairs are kept in the skip data, at several levels, so that a query can pass over groups of blocks at once. The format documentation of Lucene 9.9 lists them as the competitive frequency and norm entries of the skip data (Apache Software Foundation, 2023).
+**A scoring function that is known when the bound is written.** A stored maximum contribution is the maximum under one ranking function with fixed parameters. Change $k_1$ or $b$, or the collection statistics behind the IDF, and the stored numbers are no longer the true maxima. Apache Lucene, which adopted Block-Max WAND in version 8.0 in March 2019, avoided fixing the function. Grand, Muir, Ferenczi and Lin (2020) describe what it stores instead. For each block it keeps the pairs of term frequency and document length that could yield the block's best score under any function that grows with the frequency and shrinks with the length. It discards a pair when another has at least its frequency and at most its length, and computes the block bound from the surviving pairs at query time. Those pairs are kept in the skip data, at several levels, so that a query can pass over groups of blocks at once. The format documentation of Lucene 9.9 lists them as the competitive frequency and norm entries of the skip data (Apache Software Foundation, 2023).
 
 Updates add a fifth consideration that this article only names. Block boundaries and block maxima describe a list as it was written. An index that grows in immutable segments, the subject of [[updating-an-index|updating an index]], writes them once per segment and rewrites them when segments merge.
 
@@ -191,7 +191,7 @@ Each figure is below the WAND column of the table in [[dynamic-pruning-with-maxs
 
 ### Postings decoded
 
-Scoring a posting is one cost, and decoding the block it sits in is another. The second table counts the postings in every block that some cursor landed in, as a share of all the postings of the query's terms. Blocks here are an accounting device, since the lists of the experiment are not compressed, but the count is what a block-compressed index would have to decode.
+Scoring a posting is one cost, and decoding the block it sits in is another. The second table counts the postings in every block that some cursor landed in, as a share of all the postings of the query's terms. Blocks here are an accounting device, since the lists of the experiment are not compressed, but the count is what a block-compressed index would have to decode. A block counts when a cursor first rests on a posting in it, so a list's first block always counts. A jump past a list's end decodes nothing, and looking up a block maximum decodes nothing.
 
 | Block size | MaxScore | WAND | Block-Max WAND |
 |---|---|---|---|
@@ -201,7 +201,7 @@ Scoring a posting is one cost, and decoding the block it sits in is another. The
 | 64 | 52.9% [51.5, 54.2] | 84.0% [82.3, 85.1] | 81.4% [79.6, 82.2] |
 | 128 | 64.1% [62.7, 65.6] | 90.8% [89.9, 91.9] | 89.8% [88.2, 90.7] |
 
-This is the more sobering table. With blocks of 64, WAND scores 9.7 percent of the postings and decodes 84 percent of them, and Block-Max WAND scores 8.3 percent and decodes 81 percent. Reuters has 10,788 stories, and the long lists of a headline query hold a posting every few stories, so a jump of a few hundred docIDs still lands in the next block or the one after. MaxScore decodes far less than either, about half, although it scores more. It consults its non-essential lists only for the candidates that the essential lists propose, and the long lists of common words are the non-essential ones. The pattern is not peculiar to this collection. Ding and Suel (2011, Table 2) report that on TREC GOV2 WAND evaluated under 5 percent of the documents that exhaustive evaluation scored and still decoded 6.3 million of its 9.4 million integers per query, and that Block-Max WAND decoded 2.6 million.
+This is the more sobering table. With blocks of 64, WAND scores 9.7 percent of the postings and decodes 84 percent of them, and Block-Max WAND scores 8.3 percent and decodes 81 percent. Reuters has 10,788 stories, and the long lists of a headline query hold a posting every few stories, so a jump of a few hundred docIDs still lands in the next block or the one after. MaxScore decodes far less than either, about half, although it scores more. It consults its non-essential lists only for the candidates that the essential lists propose, and the long lists of common words are the non-essential ones. The pattern is not peculiar to this collection. Ding and Suel (2011, Table 2) report that on TREC GOV2 WAND evaluated under 5 percent of the documents that exhaustive evaluation scored. It still decoded 6.3 million of the 9.4 million integers per query, and Block-Max WAND decoded 2.6 million.
 
 ### What the table of maxima costs
 
@@ -215,11 +215,11 @@ Each block needs its last docID, 14 bits for 10,788 stories, and its maximum. Ov
 | 64 | 37,446 | 2.37 | 1.14 |
 | 128 | 32,789 | 2.08 | 0.99 |
 
-Against postings that compress to between 7 and 9 bits each, these are large additions, and blocks of 8, which prune best, would double the index. Most of the cost is an artifact of a small collection: 27,584 of the 29,187 lists fit in one block of 64, and a list of one block gains nothing from a block maximum, since it equals the list's bound. The third worked problem prices the table for the long lists alone. Ding and Suel report the other end of the scale: on GOV2, with blocks of 64 and 32 bits per maximum, the block maxima added about 400 megabytes to a compressed index of 8,759.
+Against postings that compress to between 7 and 9 bits each, these are large additions, and blocks of 8, which prune best, would double the index. Most of the cost is an artifact of a small collection. Of the 29,187 lists, 27,584 fit in one block of 64, and a list of one block gains nothing from a block maximum, since it equals the list's bound. The third worked problem prices the table for the long lists alone. Ding and Suel report the other end of the scale: on GOV2, with blocks of 64 and 32 bits per maximum, the block maxima added about 400 megabytes to a compressed index of 8,759.
 
 ### DocID order
 
-Ding and Suel found that assigning docIDs so that similar pages are adjacent helped Block-Max WAND most of all the methods they compared: on their TREC 2006 queries its mean time fell from 27.9 to 8.89 milliseconds after reordering (their Tables 1 and 3). Their explanation is that reordering makes the scores inside a block more alike, so block maxima sit closer to typical contributions.
+Ding and Suel found that assigning docIDs so that similar pages are adjacent helped Block-Max WAND most of all the methods they compared. On their TREC 2006 queries its mean time fell from 27.9 to 8.89 milliseconds after reordering (their Tables 1 and 3). Their explanation is that reordering makes the scores inside a block more alike, so block maxima sit closer to typical contributions.
 
 Reuters can be tested only in the other direction, by destroying the weak order that filing sequence gives it. The docIDs were shuffled with 30 seeds, the lists rebuilt, and the 50 queries of seed 0 run again:
 
@@ -229,7 +229,7 @@ Reuters can be tested only in the other direction, by destroying the weak order 
 | Block-Max WAND, blocks of 64 | 8.7% | 8.5% [8.5, 8.7] |
 | Block-Max WAND, blocks of 16 | 7.4% | 7.4% [7.3, 7.4] |
 
-Shuffling changes almost nothing, and what it changes goes slightly the other way. Filing order does not group stories by the things that set a BM25 contribution, a story's length and the term's frequency in it, so there was no smoothness inside blocks to destroy. This experiment therefore neither confirms nor contradicts the paper's finding. It shows only that an order which helps compression a little, as [[modern-postings-compression|the compression article]] measured, need not help block maxima.
+Shuffling changes almost nothing, and what it changes goes slightly the other way. A reading consistent with this is that filing order does not group stories by the things that set a BM25 contribution, a story's length and the term's frequency in it, so there was no smoothness inside blocks to destroy. This experiment therefore neither confirms nor contradicts the paper's finding. It shows only that an order which helps compression a little, as [[modern-postings-compression|the compression article]] measured, need not help block maxima.
 
 ### This site's index
 
@@ -241,9 +241,9 @@ On the 320 evaluation queries of this site's search, with the BM25F contribution
 | known-item | 25.5% | 24.9% | 23.0% | 21.2% |
 | topical | 24.0% | 23.3% | 21.9% | 20.1% |
 
-No list of this index has more than 679 postings, so blocks of 64 divide the longest list into eleven, and block maxima of that size add almost nothing to WAND. Smaller blocks recover a few points. For an index of this size the honest conclusion is that term bounds do most of what can be done and block bounds are not worth their table.
+No list of this index has more than 679 postings, so blocks of 64 divide the longest list into eleven, and block maxima of that size add almost nothing to WAND. Smaller blocks recover a few points. For an index of this size the honest conclusion, on these measurements, is that term bounds do most of what can be done and block bounds are not worth their table.
 
-**Postings scored are still not seconds.** In one run of the Python script on a shared machine, WAND took about 25 milliseconds per Reuters query and Block-Max WAND about 36, although the second scored fewer postings. Each of its steps does WAND's work and then looks up a block in every list up to the pivot. The measured speeds of real implementations are in the papers: Ding and Suel (2011, Table 1) report 225.7 milliseconds per query for exhaustive evaluation, 77.6 for WAND and 27.9 for Block-Max WAND on their TREC 2006 queries over GOV2, and Grand and his coauthors (2020) report that the Lucene implementation improved Lucene's own benchmark by a factor of 3 to 7.
+**Postings scored are still not seconds.** In one run of the Python script on a shared machine, WAND took about 25 milliseconds per Reuters query and Block-Max WAND about 36, although the second scored fewer postings. Each of its steps does WAND's work and then looks up a block in every list up to the pivot. The measured speeds of real implementations are in the papers: Ding and Suel (2011, Table 1) report 225.7 milliseconds per query for exhaustive evaluation, 77.6 for WAND and 27.9 for Block-Max WAND on their TREC 2006 queries over GOV2. Grand and his coauthors (2020) report that the Lucene implementation improved Lucene's own benchmark by a factor of 3 to 7.
 
 ## What is proved here, what is cited, what the experiment shows
 
@@ -269,7 +269,7 @@ The first problem is posed on the two constructed lists of the section on the un
 | 4 | 7, 9 | 9 ($a$: 5, then $a + b$: $9 > 5$) | $a$: none, $b$: block 1 | 4 | $4 \le 5$: $d' = 9 + 1 = 10$; move $a$ past its end |
 | 5 | end, 9 | none ($b$: $4 \le 5$) | | | stop |
 
-At step 2 the shortcut and the correct algorithm look at the same block of $a$, with maximum 1. The shortcut concluded that $a$ could add at most 1 to any document before document 9. The correct algorithm concludes only that documents 2 and 3 are out, and moves $a$ to document 4 or later, where it finds document 6. At step 4, list $a$ has no docID as large as the pivot, so it adds nothing to $\beta$. Plain WAND returns the same answer after scoring four postings: it also scores documents 2 and 3, since $U_a = 5$ exceeds the threshold of 4 when the cursor reaches document 2, and equals but does not exceed 5 only after document 6.
+At step 2 the shortcut and the correct algorithm look at the same block of $a$, with maximum 1. The shortcut concluded that $a$ could add at most 1 to any document before document 9. The correct algorithm concludes only that documents 2 and 3 are out, and moves $a$ to document 4 or later, where it finds document 6. At step 4, list $a$ has no docID as large as the pivot, so it adds nothing to $\beta$. Plain WAND returns the same answer after scoring four postings. It also scores documents 2 and 3, since $U_a = 5$ exceeds the threshold of 4 when the cursor reaches document 2, and equals but does not exceed 5 only after document 6.
 
 **Problem 2 (one block check by hand).** At step 14 of the trace the cursors are on 1792 (*palladium*), 3686 (*platinum*), 2645 (*nickel*), 2230 (*bullion*) and 5646 (*krugerrand*), and $\theta = 31.2542$. Find the pivot, the blocks consulted, $\beta$, and the movement.
 
@@ -287,7 +287,7 @@ Story 2645 cannot qualify, and neither can any story up to the smallest of the l
 
 ## What we have learned
 
-A block-max index stores, beside each block's last docID, an upper bound on the contributions in the block. A block bound limits only the documents in its block's range, so it cannot replace the list bound when WAND chooses a pivot. Block-Max WAND keeps WAND's pivot and adds a check on the blocks that hold the pivot, and when the check fails it jumps past the nearest block boundary. The safety lemma covers it with one added case, and it holds for any stored numbers that are at least the true maxima. On Reuters-21578 with blocks of 64 it scored 8.3 percent of the postings against WAND's 9.7, at a cost of 0.79 bits per posting of the long lists, and it decoded nearly as many blocks as WAND did.
+A block-max index stores, beside each block's last docID, an upper bound on the contributions in the block. A block bound limits only the documents in its block's range, so it cannot replace the list bound when WAND chooses a pivot. Block-Max WAND keeps WAND's pivot and adds a check on the blocks that hold the pivot, and when the check fails it jumps past the nearest block boundary. The safety lemma covers it with one added case, and it holds for any stored numbers that are at least the true maxima. On Reuters-21578 with blocks of 64 it scored 8.3 percent of the postings against WAND's 9.7, at a cost of 0.79 bits per posting of the long lists. It decoded nearly as many blocks as WAND did.
 
 That last observation points at the layout of the lists themselves: what is saved depends on how postings are packed and how cheaply a cursor can land in the middle of a list. The next article, [[modern-postings-compression|Modern Postings Compression]], works the block codes and the Elias–Fano representation that current indexes are built from.
 

@@ -16,7 +16,10 @@ that read this site's own search index need the repository's virtual environment
 
 All three accept `--no-site` (system Python: everything on Reuters is computed and checked, the rows for
 this site are skipped). Each script requires every table row it prints to appear, character for character,
-on its page, and stops if one does not. `QP_DRAFT=1` reports differences instead of stopping.
+on its page, and stops if one does not. `QP_DRAFT=1` reports differences instead of stopping. The scripts
+switch their own output to UTF-8 (the tables contain characters a cp1252 console cannot print), so
+`PYTHONIOENCODING` need not be set. With `--no-site` they also run under the system Python and print the
+same Reuters results.
 
 `qp_common.py` is the shared module: the two indexes (`reuters_index()`, `site_index()`), the headline
 queries (`reuters_queries(seed)`), the evaluations (`exhaustive`, `maxscore`, `wand`, `block_max_wand`, each
