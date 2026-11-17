@@ -1,6 +1,6 @@
 ---
 title: Conditional Expectation and the Laws of Total Expectation and Variance
-summary: The conditional expectation of one random variable given another, defined for a discrete conditioning variable, for a joint density and for a count whose parameter is itself random, with the law of total expectation proved in each case and everything else derived from it. The conditional expectation as the best predictor, the laws of total variance and total covariance, and the tower property. The design effect of cluster sampling, the overdispersion of a Poisson count with a varying rate and the mean and variance of a random sum follow as corollaries, and an exact example shows why conditioning on an event of probability zero depends on how the event is described. Worked problems on a density on a triangle, a binomial count with a uniform probability, a Poisson count with an exponential rate, a random sum, and two conditional means given the same event.
+summary: The conditional expectation of one random variable given another, defined for a discrete conditioning variable, for a joint density, for a count whose parameter is itself random and for a conditional distribution that mixes atoms with a density, with the law of total expectation proved in each case and everything else derived from it. The conditional expectation as the best predictor, the laws of total variance and total covariance, and the tower property. The design effect of cluster sampling, the overdispersion of a Poisson count with a varying rate and the mean and variance of a random sum follow as corollaries, and an exact example shows why conditioning on an event of probability zero depends on how the event is described. Worked problems on a density on a triangle, a binomial count with a uniform probability, a Poisson count with an exponential rate, a random sum, and two conditional means given the same event.
 tags: statistics, probability theory, conditional expectation, law of total expectation, law of total variance, law of total covariance, tower property, best predictor, design effect, overdispersion, random sums, Borel paradox, NHANES
 topic: probability-theory
 ---
@@ -9,7 +9,7 @@ Among the 5,247 adults whose blood pressure was measured in the National Health 
 
 The **conditional expectation** of $Y$ given $X = x$ is the expected value of $Y$ computed from the conditional distribution of $Y$ given $X = x$. The course page [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] defines it when both variables take finitely many values and proves the two laws in that case. This article gives the general treatment within [[probability-theory|Probability Theory]], and the course's results on clusters and on overdispersed counts become corollaries.
 
-First we condition on an event and then on a variable, in three settings that cover the uses on this site. Then we prove the law of total expectation in each setting and derive the rest from it: the conditional expectation as the best predictor, the laws of total variance and total covariance, and the tower property. Next we derive the corollaries. Finally we show by an exact example why conditioning on an event of probability zero is delicate, and say what measure theory adds. The article assumes [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
+First we condition on an event and then on a variable, in four settings that cover the uses on this site. Then we prove the law of total expectation in each setting and derive the rest from it: the conditional expectation as the best predictor, the laws of total variance and total covariance, and the tower property. Next we derive the corollaries. Finally we show by an exact example why conditioning on an event of probability zero is delicate, and say what measure theory adds. The article assumes [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
 
 ## Conditioning on an event
 
@@ -50,7 +50,7 @@ Grinstead and Snell (1997, Theorem 6.5) prove it for a discrete variable and fin
 
 ## Conditioning on a random variable
 
-An adult's age is a random variable $X$, and to each of its values belongs an event and a conditional mean. Collecting them gives a function of $x$. The same idea needs a different formula when $X$ has a density, because then every event $\{X = x\}$ has probability zero. Three settings cover the uses on this site.
+An adult's age is a random variable $X$, and to each of its values belongs an event and a conditional mean. Collecting them gives a function of $x$. The same idea needs a different formula when $X$ has a density, because then every event $\{X = x\}$ has probability zero. Four settings cover the uses on this site.
 
 **Setting D: $X$ is discrete.** For each value $x$ with $P(X = x) > 0$,
 
@@ -68,19 +68,27 @@ $$P(X \in B,\ Y = y) = \int_B p_{Y \mid X}(y \mid x)\,f_X(x)\,dx \qquad \text{fo
 
 and $m(x) = \sum_y y\,p_{Y \mid X}(y \mid x)$. This is the setting of a count whose probability or rate is itself drawn from a continuous distribution. Casella and Berger (2002) treat such models in their Section 4.4, "Hierarchical Models and Mixture Distributions".
 
+**Setting M: a mixed conditional distribution.** $X$ has a density $f_X$. Given $X = x$, the variable $Y$ equals one of finitely many points $a_1(x), \ldots, a_k(x)$ with probabilities $\pi_1(x), \ldots, \pi_k(x)$, and otherwise has a density part $q(y \mid x) \ge 0$, where $\sum_j \pi_j(x) + \int q(y \mid x)\,dy = 1$. The pair is described by
+
+$$P\big((X, Y) \in G\big) = \int_{-\infty}^{\infty}\Big[\sum_j \pi_j(x)\,\mathbf{1}\{(x, a_j(x)) \in G\} + \int_{-\infty}^{\infty} \mathbf{1}\{(x, y) \in G\}\,q(y \mid x)\,dy\Big]f_X(x)\,dx$$
+
+for rectangles $G$ and, as for a joint density, for regions $G$ of the plane bounded by finitely many smooth curves. Here $m(x) = \sum_j a_j(x)\,\pi_j(x) + \int y\,q(y \mid x)\,dy$. Setting C is the case with no atoms, where $q$ is the conditional density, and setting H with finitely many values of $Y$ is the case with no density part and atoms that do not move with $x$. Setting M is needed when $Y$ can coincide with a function of $X$ with positive probability, as an observation coincides with the largest of its sample. Such a pair has no joint density.
+
 In every setting, the **conditional expectation of $Y$ given $X$**, written $E[Y \mid X]$, is the random variable $m(X)$: the function $m$ evaluated at the random value of $X$. More generally, for a function $\psi(x, y)$ we write
 
 $$m_\psi(x) = E[\psi(x, Y) \mid X = x]$$
 
-for the conditional mean of the variable $\psi(x, Y)$, computed by the rule of the setting: $E[\psi(x, Y)\,\mathbf{1}\{X = x\}]/P(X = x)$ in D, $\int \psi(x, y)\,f_{Y \mid X}(y \mid x)\,dy$ in C, and $\sum_y \psi(x, y)\,p_{Y \mid X}(y \mid x)$ in H. The **conditional variance** is the case $\psi(x, y) = (y - m(x))^2$:
+for the conditional mean of the variable $\psi(x, Y)$, computed by the rule of the setting: $E[\psi(x, Y)\,\mathbf{1}\{X = x\}]/P(X = x)$ in D, $\int \psi(x, y)\,f_{Y \mid X}(y \mid x)\,dy$ in C, $\sum_y \psi(x, y)\,p_{Y \mid X}(y \mid x)$ in H, and $\sum_j \psi(x, a_j(x))\,\pi_j(x) + \int \psi(x, y)\,q(y \mid x)\,dy$ in M. The **conditional variance** is the case $\psi(x, y) = (y - m(x))^2$:
 
 $$\operatorname{Var}(Y \mid X = x) = E\big[(Y - m(x))^2 \mid X = x\big].$$
 
-In settings C and H, $Y$ may also be a vector with a joint conditional density or mass function; the sums and integrals over $y$ are then multiple, and the proofs below are unchanged. Two standing assumptions keep the formulas of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] applicable. In settings C and H the functions $\psi$ and $m_\psi$ are ones to which the formula for the expected value of a function applies (the condition on $g$ in that theorem), and the integral or sum that defines $m_\psi(x)$ converges absolutely at every $x$ with $f_X(x) > 0$. Both hold in every example of this article.
+The settings extend to vectors. In settings C and H, $Y$ may be a vector with a joint conditional density or mass function, and the sums and integrals over $y$ are then multiple. In settings D and C the conditioning variable may be a vector $(X_1, \ldots, X_k)$ as well, with a joint mass function or joint density in place of that of $X$; the letter $x$ then stands for a vector of values and the integrals over $x$ are multiple. Nothing else in the definitions or in the proofs below changes. For more than two variables with a joint density we take as given the same two facts about multiple integrals that [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] takes as given for double integrals, and that integrating a joint density over some of its variables gives the joint density of the others.
+
+Two standing assumptions keep the formulas of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] applicable. In settings C, H and M the functions $\psi$ and $m_\psi$ are ones to which the formula for the expected value of a function applies (the condition on $g$ in that theorem), and the integrals and sums that define $m_\psi(x)$ converge absolutely at every $x$ with $f_X(x) > 0$. Both hold in every example of this article.
 
 **Why the density formula is the right one.** The ratio that defines $m(x)$ in setting D is $0/0$ when $X$ has a density. The natural substitute is to condition on $X$ falling in a short interval at $x$, which has positive probability, and let the interval shrink.
 
-**Proposition (the conditional density as a limit).** In setting C, suppose $f_X$ is continuous at $x$ with $f_X(x) > 0$, and $N(s) = \int y\,f_{X,Y}(s, y)\,dy$ is continuous at $s = x$. Then
+**Proposition (the conditional density as a limit).** In setting C, suppose $E\lvert Y\rvert < \infty$, $f_X$ is continuous at $x$ with $f_X(x) > 0$, and $N(s) = \int y\,f_{X,Y}(s, y)\,dy$ is continuous at $s = x$. Then
 
 $$E[Y \mid x \le X \le x + \delta] \to m(x) \qquad \text{as } \delta \downarrow 0,$$
 
@@ -98,7 +106,7 @@ The proposition is the justification for the definition, and it carries a warnin
 
 One theorem carries the whole subject. It says that an expected value can be computed in two stages: first average over $Y$ with $X$ held at $x$, then average over $X$.
 
-**Theorem 1 (the law of total expectation).** In each of the settings D, C and H, let $\psi(X, Y)$ have a finite mean. Then
+**Theorem 1 (the law of total expectation).** In each of the settings D, C, H and M, let $\psi(X, Y)$ have a finite mean. Then
 
 $$E[\psi(X, Y)] = E[m_\psi(X)], \qquad\text{that is,}\qquad E\big[\psi(X, Y)\big] = E\Big[E\big[\psi(X, Y) \mid X\big]\Big].$$
 
@@ -110,7 +118,7 @@ $$E[\psi(X, Y)] = \sum_x E\big[\psi(x, Y)\,\mathbf{1}\{X = x\}\big] = \sum_x m_\
 
 The last step is the formula for the expected value of a function of a discrete variable. Its series converges absolutely, because $\lvert m_\psi(x)\rvert\,P(X = x) \le E[\lvert\psi(X, Y)\rvert\,\mathbf{1}\{X = x\}]$ and these add to $E\lvert\psi(X, Y)\rvert$.
 
-*Setting C.* By the formula for the expected value of a function of a pair, and computing the double integral with $y$ inside,
+*Setting C.* By the formula for the expected value of a function of a pair, and computing the double integral with $y$ inside (for a $\psi$ that changes sign, separately for its positive and negative parts, whose inner integrals converge by the standing assumption),
 
 $$E[\psi(X, Y)] = \int_{-\infty}^{\infty}\Big[\int_{-\infty}^{\infty} \psi(x, y)\,f_{X,Y}(x, y)\,dy\Big]dx = \int_{-\infty}^{\infty} m_\psi(x)\,f_X(x)\,dx = E[m_\psi(X)].$$
 
@@ -120,36 +128,62 @@ Where $f_X(x) > 0$ the inner integral is $m_\psi(x)\,f_X(x)$ by the definition o
 
 $$E\big[\psi(X, y)\,\mathbf{1}\{Y = y\}\big] = P(Y = y)\,E[\psi(X, y) \mid Y = y] = \int_{-\infty}^{\infty} \psi(x, y)\,p_{Y \mid X}(y \mid x)\,f_X(x)\,dx.$$
 
-Summing over $y$ and exchanging the sum with the integral,
+If $P(Y = y) = 0$, both sides of this equation are 0: the left by part 1 of the lemma, and the right because $p_{Y \mid X}(y \mid \cdot)\,f_X$ is nonnegative with integral $P(Y = y) = 0$. Summing over $y$ and exchanging the sum with the integral,
 
 $$E[\psi(X, Y)] = \int_{-\infty}^{\infty}\Big[\sum_y \psi(x, y)\,p_{Y \mid X}(y \mid x)\Big]f_X(x)\,dx = \int_{-\infty}^{\infty} m_\psi(x)\,f_X(x)\,dx = E[m_\psi(X)].$$
 
-The last step is again the formula for the expected value of a function of $X$, and its integral converges absolutely for the reason given in setting C, with the sum over $y$ in place of the inner integral. $\square$
+The last step is again the formula for the expected value of a function of $X$, and its integral converges absolutely for the reason given in setting C, with the sum over $y$ in place of the inner integral.
 
-Two exchanges are used and not proved. In setting C it is the computation of a double integral as an iterated integral, the form of Fubini's theorem that this unit takes as given. In setting H it is the exchange of a sum over $y$ with an integral over $x$. For finitely many values of $y$ that is the linearity of the integral. For countably many it is the same theorem for a sum in place of one of the integrals, and it requires the series of absolute values to have a finite integral, which the hypothesis of a finite mean supplies (Billingsley, 1995, Section 18).
+*Setting M.* Let $\psi^+ = \max(\psi, 0)$ and $\psi^- = \max(-\psi, 0)$. Apply the description of the pair to the region $G = \{(x, y) : \psi(x, y) > t\}$:
+
+$$P(\psi(X, Y) > t) = \int_{-\infty}^{\infty}\Big[\sum_j \pi_j(x)\,\mathbf{1}\{\psi(x, a_j(x)) > t\} + \int_{-\infty}^{\infty} \mathbf{1}\{\psi(x, y) > t\}\,q(y \mid x)\,dy\Big]f_X(x)\,dx.$$
+
+Integrate over $t$ from 0 to $\infty$ and exchange the order of integration. Each indicator integrates to the length of the set of $t \ge 0$ below the value of $\psi$, which is $\psi^+$, so
+
+$$\int_0^\infty P(\psi(X, Y) > t)\,dt = \int_{-\infty}^{\infty}\Big[\sum_j \pi_j(x)\,\psi^+(x, a_j(x)) + \int_{-\infty}^{\infty} \psi^+(x, y)\,q(y \mid x)\,dy\Big]f_X(x)\,dx = \int_{-\infty}^{\infty} m_{\psi^+}(x)\,f_X(x)\,dx.$$
+
+For the other half apply the description to the region $\{(x, y) : \psi(x, y) < -t\}$, on which $\psi^- > t$:
+
+$$\int_0^\infty P(\psi(X, Y) < -t)\,dt = \int_{-\infty}^{\infty}\Big[\sum_j \pi_j(x)\,\psi^-(x, a_j(x)) + \int_{-\infty}^{\infty} \psi^-(x, y)\,q(y \mid x)\,dy\Big]f_X(x)\,dx = \int_{-\infty}^{\infty} m_{\psi^-}(x)\,f_X(x)\,dx.$$
+
+Both are finite because $\psi(X, Y)$ has a finite mean. By the general definition of the expected value, $E[\psi(X, Y)]$ is their difference, and $m_{\psi^+} - m_{\psi^-} = m_\psi$ because the rule that defines $m_\psi$ is linear in $\psi$. So $E[\psi(X, Y)] = \int m_\psi(x)\,f_X(x)\,dx = E[m_\psi(X)]$, the last step being the formula for the expected value of a function of $X$; its integral converges absolutely because $\lvert m_\psi\rvert \le m_{\psi^+} + m_{\psi^-}$. $\square$
+
+Three things are used and not proved. In setting C it is the computation of a double integral as an iterated integral, the form of Fubini's theorem that this unit takes as given for nonnegative integrands; a signed integrand is handled through its positive and negative parts. In setting H it is the exchange of a sum over $y$ with an integral over $x$. For finitely many values of $y$ that is the linearity of the integral. For countably many it is the same theorem for a sum in place of one of the integrals, and it requires the series of absolute values to have a finite integral, which the hypothesis of a finite mean supplies (Billingsley, 1995, Section 18). In setting M it is the exchange of the integral over $t$ with the sum and integrals over $x$ and $y$, again for nonnegative integrands, together with the description of the pair for regions, which is part of the definition of the setting.
+
+**Example (an observation given the sample maximum).** Let $X_1, \ldots, X_n$ be independent and uniform on $(0, \theta)$, with $n \ge 2$, and let $T$ be the largest of them. [[sufficient-statistics|Sufficient Statistics]] finds that, given $T = x$, the observation $X_1$ equals $x$ with probability $1/n$ and is otherwise uniform on $(0, x)$. The pair $(T, X_1)$ has no joint density, because $P(X_1 = T) = 1/n$. It is in setting M, with $T$ as the conditioning variable. By the formula for a maximum, $P(T \le x) = (x/\theta)^n$, so $f_T(x) = nx^{n-1}/\theta^n$ on $(0, \theta)$. There is one atom, $a_1(x) = x$ with $\pi_1(x) = 1/n$, and the density part is $q(y \mid x) = (1 - \tfrac1n)/x$ for $0 < y < x$.
+
+To confirm the description, take $0 < y \le m \le \theta$ and the rectangle $\{x \le m,\ y' \le y\}$. For $x \le y$ the bracket in the description is $\tfrac1n + (1 - \tfrac1n) = 1$, and for $y < x \le m$ it is $(1 - \tfrac1n)\,y/x$, since the atom at $x$ lies above $y$. So the description gives
+
+$$\int_0^y \frac{nx^{n-1}}{\theta^n}\,dx + \int_y^m \Big(1 - \frac1n\Big)\frac{y}{x}\cdot\frac{nx^{n-1}}{\theta^n}\,dx = \frac{y^n}{\theta^n} + \frac{y\,(m^{n-1} - y^{n-1})}{\theta^n} = \frac{y}{\theta}\Big(\frac{m}{\theta}\Big)^{n-1}.$$
+
+That is $P(T \le m,\ X_1 \le y)$ computed directly: $X_1 \le y$ and the other $n - 1$ observations at most $m$. For $y > m$ both are $(m/\theta)^n$. So the joint distribution function of the pair is the one the description gives, and a joint distribution function determines the joint distribution, the two-variable form of the uniqueness fact that this unit takes as given. The conditional mean is
+
+$$E[X_1 \mid T = x] = \frac{x}{n} + \Big(1 - \frac1n\Big)\frac{x}{2} = \frac{(n + 1)\,x}{2n},$$
+
+and Theorem 1 can be checked on it: $E[T] = \int_0^\theta x \cdot nx^{n-1}/\theta^n\,dx = n\theta/(n + 1)$, so $E\big[E[X_1 \mid T]\big] = \frac{n + 1}{2n}\cdot\frac{n\theta}{n + 1} = \frac{\theta}{2} = E[X_1]$. For $n = 3$ the law of total variance, proved below, can be checked as well. The conditional second moment is $\tfrac13x^2 + \tfrac23\cdot\tfrac13x^2 = \tfrac59x^2$ and the conditional mean $\tfrac23x$, so $\operatorname{Var}(X_1 \mid T = x) = \tfrac59x^2 - \tfrac49x^2 = \tfrac19x^2$. With $E[T^2] = \tfrac35\theta^2$ and $\operatorname{Var}(T) = \tfrac35\theta^2 - \tfrac{9}{16}\theta^2 = \tfrac{3}{80}\theta^2$, the two parts are $\tfrac19\cdot\tfrac35\theta^2 = \tfrac{1}{15}\theta^2$ and $\tfrac49\cdot\tfrac{3}{80}\theta^2 = \tfrac{1}{60}\theta^2$. They add to $\tfrac{1}{12}\theta^2$, the variance of a uniform variable on $(0, \theta)$.
 
 **Theorem 2 (rules for conditional means).** In each setting, with all the variables below having finite means:
 
 1. *Linearity.* $E[a\,\psi_1(X, Y) + b\,\psi_2(X, Y) \mid X] = a\,E[\psi_1(X, Y) \mid X] + b\,E[\psi_2(X, Y) \mid X]$.
 2. *Taking out what is known.* $E[g(X)\,\psi(X, Y) \mid X] = g(X)\,E[\psi(X, Y) \mid X]$.
 3. *Positivity.* If $\psi \ge 0$ then $E[\psi(X, Y) \mid X] \ge 0$. Hence, when $Y$ has a finite variance, $\operatorname{Var}(Y \mid X) = E[Y^2 \mid X] - m(X)^2 \ge 0$.
-4. *Independence.* If $X$ and $Y$ are independent, then $E[\psi(x, Y) \mid X = x] = E[\psi(x, Y)]$ for each $x$. In particular $E[Y \mid X] = E[Y]$.
+4. *Independence.* Let $X$ and $Y$ be independent. In setting D, $E[\psi(x, Y) \mid X = x] = E[\psi(x, Y)]$ for every $x$ with $P(X = x) > 0$. In setting C the same holds for each $x$ when the joint density is taken to be $f_X(x)\,f_Y(y)$, and in setting H when the conditional mass function is taken to be $p_Y(y)$ for every $x$. In particular $E[Y \mid X] = E[Y]$. This part is stated for settings D, C and H only.
 
 *Proof.* Each statement is about the function $m_\psi(x)$ at a fixed $x$, where $g(x)$ is a constant.
 
-(1) and (2). In setting D, $m_\psi(x)$ is $E[\psi(x, Y)\,\mathbf{1}\{X = x\}]/P(X = x)$, and the expected value is linear and lets the constant $g(x)$ out. In setting C it is an integral against $f_{Y \mid X}(\cdot \mid x)$ and in setting H a sum against $p_{Y \mid X}(\cdot \mid x)$; integrals and absolutely convergent sums are linear, and the constant $g(x)$ comes out of them.
+(1) and (2). In setting D, $m_\psi(x)$ is $E[\psi(x, Y)\,\mathbf{1}\{X = x\}]/P(X = x)$, and the expected value is linear and lets the constant $g(x)$ out. In setting C it is an integral against $f_{Y \mid X}(\cdot \mid x)$, in setting H a sum against $p_{Y \mid X}(\cdot \mid x)$, and in setting M a finite sum against the $\pi_j(x)$ plus an integral against $q(\cdot \mid x)$; integrals and absolutely convergent sums are linear, and the constant $g(x)$ comes out of them.
 
-(3) If $\psi \ge 0$, then $m_\psi(x)$ is the expected value of a nonnegative variable in D, the integral of a nonnegative function in C and a sum of nonnegative terms in H. For the variance, expand $(y - m(x))^2 = y^2 - 2m(x)\,y + m(x)^2$ and apply parts 1 and 2: $\operatorname{Var}(Y \mid X = x) = E[Y^2 \mid X = x] - 2m(x)\,m(x) + m(x)^2$.
+(3) If $\psi \ge 0$, then $m_\psi(x)$ is the expected value of a nonnegative variable in D, the integral of a nonnegative function in C, a sum of nonnegative terms in H, and a sum of nonnegative terms plus the integral of a nonnegative function in M. For the variance, expand $(y - m(x))^2 = y^2 - 2m(x)\,y + m(x)^2$ and apply parts 1 and 2: $\operatorname{Var}(Y \mid X = x) = E[Y^2 \mid X = x] - 2m(x)\,m(x) + m(x)^2$.
 
-(4) In setting D, $\psi(x, Y)$ is a function of $Y$ and $\mathbf{1}\{X = x\}$ a function of $X$, so the product rule for independent variables gives $E[\psi(x, Y)\,\mathbf{1}\{X = x\}] = E[\psi(x, Y)]\,P(X = x)$. In setting C, independence means that $f_X(x)\,f_Y(y)$ is a joint density, so $f_{Y \mid X}(y \mid x) = f_Y(y)$ and $m_\psi(x) = \int \psi(x, y)\,f_Y(y)\,dy = E[\psi(x, Y)]$. In setting H, independence means $P(X \in B,\ Y = y) = P(X \in B)\,P(Y = y)$ for all intervals $B$, so the model is described by $p_{Y \mid X}(y \mid x) = p_Y(y)$, and $m_\psi(x) = \sum_y \psi(x, y)\,p_Y(y) = E[\psi(x, Y)]$. $\square$
+(4) In setting D, $\psi(x, Y)$ is a function of $Y$ and $\mathbf{1}\{X = x\}$ a function of $X$, so the product rule for independent variables gives $E[\psi(x, Y)\,\mathbf{1}\{X = x\}] = E[\psi(x, Y)]\,P(X = x)$. In setting C, independence means that $f_X(x)\,f_Y(y)$ is a joint density, and with that joint density $f_{Y \mid X}(y \mid x) = f_Y(y)$ and $m_\psi(x) = \int \psi(x, y)\,f_Y(y)\,dy = E[\psi(x, Y)]$. In setting H, independence means $P(X \in B,\ Y = y) = P(X \in B)\,P(Y = y)$ for all intervals $B$, so the model is described by $p_{Y \mid X}(y \mid x) = p_Y(y)$, and with that choice $m_\psi(x) = \sum_y \psi(x, y)\,p_Y(y) = E[\psi(x, Y)]$. $\square$
 
-Part 4 is a rule of substitution: under independence, to condition on $X = x$ is to replace $X$ by the number $x$ and average over $Y$ as usual.
+Part 4 is a rule of substitution: under independence, to condition on $X = x$ is to replace $X$ by the number $x$ and average over $Y$ as usual. The choice of density in settings C and H matters only at single points. A joint density may be changed along a line $x = x_0$ without changing any probability, and that changes $m_\psi(x_0)$; the section on events of probability zero returns to this.
 
 ## The best predictor and the two laws
 
-Theorems 3 and 4 of this section follow from Theorems 1 and 2 with no further reference to the three settings; Theorem 5 returns to them. Throughout, $Y$ has a finite variance and $m(X) = E[Y \mid X]$.
+Theorems 3 and 4 of this section follow from Theorems 1 and 2 with no further reference to the four settings; Theorem 5 returns to them. Throughout, $Y$ has a finite variance and $m(X) = E[Y \mid X]$.
 
-**Theorem 3 (consequences of the law of total expectation).** Let $g$ be any function with $E[g(X)^2] < \infty$.
+**Theorem 3 (consequences of the law of total expectation).** Let $g$ be a function with $E[g(X)^2] < \infty$. In setting D it may be any such function. In settings C, H and M it must meet the standing assumption, as must the products and squares formed from it below; every $g$ used in this article does.
 
 1. *Averaging.* $E[g(X)\,Y] = E[g(X)\,m(X)]$. Equivalently, the error $Y - m(X)$ has mean zero and is uncorrelated with every $g(X)$: $E[(Y - m(X))\,g(X)] = 0$.
 2. *Finite variance.* $E[m(X)^2] \le E[Y^2]$.
@@ -176,7 +210,9 @@ $$E\big[d(X)^2\big] = E[d(X)\,m(X)] - E[d(X)\,h(X)] = E[d(X)\,Y] - E[d(X)\,Y] = 
 
 and a nonnegative variable with mean zero is zero with probability 1. $\square$
 
-Part 5 is the course page's law, now for all three settings. Its two terms have names. $E[\operatorname{Var}(Y \mid X)]$ is the variation of $Y$ **within** the values of $X$, and by part 4 it is the smallest mean squared error with which any function of $X$ can predict $Y$. $\operatorname{Var}(E[Y \mid X])$ is the variation **between** them. Since both are nonnegative, $\operatorname{Var}(E[Y \mid X]) \le \operatorname{Var}(Y)$: replacing a variable by its conditional expectation never increases the variance. [[sufficient-statistics|Sufficient Statistics]] turns that inequality into the Rao–Blackwell theorem.
+Part 5 is the course page's law, now for all four settings. Its two terms have names. $E[\operatorname{Var}(Y \mid X)]$ is the variation of $Y$ **within** the values of $X$, and by part 4 it is the smallest mean squared error with which any function of $X$ can predict $Y$. $\operatorname{Var}(E[Y \mid X])$ is the variation **between** them. Since both are nonnegative, $\operatorname{Var}(E[Y \mid X]) \le \operatorname{Var}(Y)$: replacing a variable by its conditional expectation never increases the variance. [[sufficient-statistics|Sufficient Statistics]] turns that inequality into the Rao–Blackwell theorem.
+
+Theorems 2 and 3 hold with any function $\psi(X, Y)$ of finite variance in place of $Y$, and $m_\psi$ in place of $m$. Their proofs apply Theorem 1 to functions of $(x, y)$ and never use the form of $Y$.
 
 **Theorem 4 (the law of total covariance).** Let $Y$ and $Z$ have finite variances, in a setting where the pair $(Y, Z)$ plays the part of $Y$. Define $\operatorname{Cov}(Y, Z \mid X = x) = E[YZ \mid X = x] - m_Y(x)\,m_Z(x)$, where $m_Y(x) = E[Y \mid X = x]$ and $m_Z(x) = E[Z \mid X = x]$. Then
 
@@ -208,7 +244,7 @@ $$E[m(X, Z) \mid X = x] = \int m(x, z)\,\frac{f_{X,Z}(x, z)}{f_X(x)}\,dz = \frac
 
 which is $E[Y \mid X = x]$, since integrating $f(x, z, y)$ over $z$ gives the joint density of $(X, Y)$. $\square$
 
-Combined with part 5 of Theorem 3, the tower property shows that conditioning on more information never increases the within part. Apply the law of total variance to the variable $E[Y \mid X, Z]$, conditioned on $X$: by the tower property its conditional mean is $E[Y \mid X]$, so $\operatorname{Var}(E[Y \mid X, Z]) \ge \operatorname{Var}(E[Y \mid X])$. The total is fixed at $\operatorname{Var}(Y)$, so $E[\operatorname{Var}(Y \mid X, Z)] \le E[\operatorname{Var}(Y \mid X)]$.
+Combined with the law of total variance, the tower property shows that conditioning on more information never increases the within part, for a $Y$ with a finite variance. Apply the law twice. With the pair $(X, Z)$ as the conditioning variable, $\operatorname{Var}(Y) = E[\operatorname{Var}(Y \mid X, Z)] + \operatorname{Var}(m(X, Z))$. With $X$ as the conditioning variable and the function $m(X, Z)$ of the pair in place of $Y$, which the remark after Theorem 3 allows, $\operatorname{Var}(m(X, Z)) = E[\operatorname{Var}(m(X, Z) \mid X)] + \operatorname{Var}(E[m(X, Z) \mid X])$. The last term is $\operatorname{Var}(E[Y \mid X])$ by the tower property, so $\operatorname{Var}(E[Y \mid X, Z]) \ge \operatorname{Var}(E[Y \mid X])$. The total is fixed at $\operatorname{Var}(Y)$, so $E[\operatorname{Var}(Y \mid X, Z)] \le E[\operatorname{Var}(Y \mid X)]$.
 
 ## Pressure given age
 
@@ -224,7 +260,7 @@ The theorems can be read off the 5,247 adults. Age $X$ is recorded in whole year
 
 The last column is the best linear predictor $100.09 + 0.5269x$ of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]]. Both the mean and the spread of pressure rise with age: the conditional standard deviation is 12.31 mm Hg at 30 and 18.12 at 70.
 
-{{figure: pressure-given-age.svg | The mean systolic pressure at each age among the 5,247 adults (one dot per age, larger dots for ages with more adults), with the best straight line and the overall mean. Notice that the dots do not follow the line: they run level through the twenties, and lie below the line from the mid-forties to about fifty and above it around sixty. The conditional mean is a curve, and the line is its best straight approximation.}}
+{{figure: pressure-given-age.svg | The mean systolic pressure at each age among the 5,247 adults (one dot per age, larger dots for ages with more adults), with the best straight line and the overall mean. Notice that the dots do not follow the line: they run level through the twenties, and lie below the line from the mid-forties to about fifty and above it through the fifties. The conditional mean is a curve, and the line is its best straight approximation.}}
 
 **Total expectation.** Weighting each $m(x)$ by the share of adults of that age and adding the 63 terms gives 126.36, the overall mean.
 
@@ -254,29 +290,45 @@ Let $P$ be a random probability with mean $\bar{p}$ and variance $v$, and given 
 
 $$E[X] = n\bar{p}, \qquad \operatorname{Var}(X) = E[nP(1 - P)] + \operatorname{Var}(nP) = n(\bar{p} - v - \bar{p}^2) + n^2v = n\bar{p}(1 - \bar{p})\big[1 + (n - 1)\rho\big],$$
 
-with $\rho = v/[\bar{p}(1 - \bar{p})]$, using $E[P^2] = v + \bar{p}^2$. That is the course's design effect, now for any distribution of $P$. The meaning of $\rho$ comes from Theorem 4. Let $Y_1$ and $Y_2$ be the indicators of success on two of the trials. Given $P$ they are independent, so $\operatorname{Cov}(Y_1, Y_2 \mid P) = 0$, and each has conditional mean $P$. Hence $\operatorname{Cov}(Y_1, Y_2) = 0 + \operatorname{Cov}(P, P) = v$, and since each indicator has variance $\bar{p}(1 - \bar{p})$, their correlation is $\rho$. Problem 2 works the case of a uniform $P$, where the design effect for $n = 10$ is 4.
+with $\rho = v/[\bar{p}(1 - \bar{p})]$, using $E[P^2] = v + \bar{p}^2$. That is the course's design effect, for a $P$ that is discrete or has a density. The meaning of $\rho$ comes from Theorem 4. Let $Y_1$ and $Y_2$ be the indicators of success on two of the trials. Given $P$ they are independent, so $\operatorname{Cov}(Y_1, Y_2 \mid P) = 0$, and each has conditional mean $P$. Hence $\operatorname{Cov}(Y_1, Y_2) = 0 + \operatorname{Cov}(P, P) = v$, and since each indicator has variance $\bar{p}(1 - \bar{p})$, their correlation is $\rho$. Problem 2 works the case of a uniform $P$, where the design effect for $n = 10$ is 4.
+
+**Any distribution of $P$.** The formula does not depend on those two settings. For an arbitrary random probability $P$, the statement "given $P = q$, $X$ is binomial" means that $P(X = k,\ P \in B) = E[b(k; P)\,\mathbf{1}\{P \in B\}]$ for every $k$ and every interval $B$, where $b(k; q) = \binom{n}{k}q^k(1 - q)^{n - k}$. In settings D and H this is Theorem 1 applied to the indicator of the event. With $B$ the whole line, $P(X = k) = E[b(k; P)]$. Since $X$ takes only the values $0, \ldots, n$, linearity for finitely many terms and the binomial mean and second moment at each fixed $q$ give
+
+$$E[X] = \sum_{k=0}^n k\,E[b(k; P)] = E\Big[\sum_{k=0}^n k\,b(k; P)\Big] = E[nP], \qquad E[X^2] = E\Big[\sum_{k=0}^n k^2\,b(k; P)\Big] = E\big[nP(1 - P) + n^2P^2\big].$$
+
+So $E[X] = n\bar{p}$ and $\operatorname{Var}(X) = n\bar{p} - nE[P^2] + n^2E[P^2] - n^2\bar{p}^2 = n\bar{p}(1 - \bar{p}) + n(n - 1)v$, the same formula, for every distribution of $P$. In the same way the model gives $P(Y_1 = 1,\ Y_2 = 1) = E[P^2]$ for two of the trials, so their covariance is $E[P^2] - \bar{p}^2 = v$ in general.
 
 ### Overdispersion
 
-Let $\Lambda$ be a random rate with mean $\mu$ and a finite variance, and given $\Lambda = \lambda$ let $X$ have the Poisson distribution with mean $\lambda$. Then $E[X \mid \Lambda] = \Lambda$ and $\operatorname{Var}(X \mid \Lambda) = \Lambda$, so
+Let $\Lambda \ge 0$ be a random rate with mean $\mu$ and a finite variance, and given $\Lambda = \lambda$ let $X$ have the Poisson distribution with mean $\lambda$. When $\Lambda$ is discrete (setting D) or has a density (setting H), $E[X \mid \Lambda] = \Lambda$ and $\operatorname{Var}(X \mid \Lambda) = \Lambda$, and the two laws give
 
 $$E[X] = \mu, \qquad \operatorname{Var}(X) = E[\Lambda] + \operatorname{Var}(\Lambda) = \mu + \operatorname{Var}(\Lambda).$$
 
-The law of total variance needs $E[X^2] < \infty$. It holds: a Poisson count with mean $\lambda$ has second moment $\lambda + \lambda^2$, and summing $E[X^2\,\mathbf{1}\{\Lambda = \lambda\}]$ over the values of a discrete rate, or integrating $\sum_k k^2\,p(k \mid \lambda)\,f_\Lambda(\lambda)$ for a rate with a density, gives $E[\Lambda] + E[\Lambda^2]$, which is finite. The same check for the clusters is immediate, since $X \le n$ there.
+The law of total variance requires $E[X^2] < \infty$, and the next paragraph supplies it, along with the formula itself for a rate with any distribution.
 
-[[overdispersion-in-count-data|Overdispersion in Count Data]] uses this formula, proved for a rate with finitely many values, and notes that for a continuous rate the sums become integrals. Setting H of Theorem 1 is that statement with its proof. For a gamma rate with shape $k$, whose variance that article computes as $\mu^2/k$, it gives the negative binomial variance $\mu + \mu^2/k$. Problem 3 works the case $k = 1$, an exponential rate.
+**Any distribution of the rate.** For an arbitrary $\Lambda \ge 0$, "given $\Lambda = \lambda$, $X$ is Poisson" means that $P(X = k,\ \Lambda \in B) = E[p(k; \Lambda)\,\mathbf{1}\{\Lambda \in B\}]$ for every $k$ and every interval $B$, where $p(k; \lambda) = e^{-\lambda}\lambda^k/k!$. So $P(X = k) = E[p(k; \Lambda)]$. Take $j = 1$ or $j = 2$, and write $h_j(\lambda) = \sum_k k^j\,p(k; \lambda)$, the first or second moment of a Poisson count: $h_1(\lambda) = \lambda$ and $h_2(\lambda) = \lambda + \lambda^2$. The claim is that $E[X^j] = E[h_j(\Lambda)]$. By linearity for finitely many terms, the partial sums satisfy
+
+$$\sum_{k \le K} k^j\,P(X = k) = E\Big[\sum_{k \le K} k^j\,p(k; \Lambda)\Big] = E[h_j(\Lambda)] - E[r_K(\Lambda)], \qquad r_K(\lambda) = \sum_{k > K} k^j\,p(k; \lambda).$$
+
+The remainder satisfies $0 \le r_K(\lambda) \le h_j(\lambda)$. For $\lambda \le M$ it is at most $c_K(M) = \sum_{k > K} k^jM^k/k!$, because $e^{-\lambda} \le 1$ and $\lambda^k \le M^k$, and $c_K(M) \to 0$ as $K \to \infty$, being the tail of a convergent series. Splitting according to whether $\Lambda \le M$,
+
+$$0 \le E[r_K(\Lambda)] \le c_K(M) + E\big[h_j(\Lambda)\,\mathbf{1}\{\Lambda > M\}\big].$$
+
+The variable $h_j(\Lambda)$ has a finite mean, because $\Lambda$ has a finite variance, and $P(\Lambda > M) \to 0$ as $M \to \infty$, so the last term tends to 0 by part 1 of the lemma. Given $\varepsilon > 0$, choose $M$ to make it less than $\varepsilon/2$ and then $K$ to make $c_K(M) < \varepsilon/2$. So the partial sums converge to $E[h_j(\Lambda)]$, that is, $E[X] = E[\Lambda] = \mu$ and $E[X^2] = E[\Lambda] + E[\Lambda^2] < \infty$. Subtracting $\mu^2$ gives $\operatorname{Var}(X) = \mu + \operatorname{Var}(\Lambda)$ for every distribution of the rate with a finite variance.
+
+[[overdispersion-in-count-data|Overdispersion in Count Data]] uses this formula, proved for a rate with finitely many values, and notes that for a continuous rate the sums become integrals. Setting H of Theorem 1 is that statement with its proof, and the paragraph above removes the restriction to rates that are discrete or have a density. For a gamma rate with shape $k$, whose variance that article computes as $\mu^2/k$, it gives the negative binomial variance $\mu + \mu^2/k$. Problem 3 works the case $k = 1$, an exponential rate.
 
 ### Random sums
 
-Let $X_1, X_2, \ldots$ be independent with a common mean $\mu$ and variance $\sigma^2$, and let $N$ be a random variable with values $0, 1, 2, \ldots$ and a finite variance, independent of the whole sequence. The **random sum** is $S = X_1 + \cdots + X_N$, with $S = 0$ when $N = 0$: the total of a random number of terms, such as the total cost of a random number of claims.
+Let $X_1, X_2, \ldots$ be independent with a common mean $\mu$ and variance $\sigma^2$, and let $N$ be a random variable with values $0, 1, 2, \ldots$ and a finite variance, independent of the sequence. That means: for every $n$, $N$ is independent of the vector $(X_1, \ldots, X_n)$, in the sense defined for vectors in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]]. The **random sum** is $S = X_1 + \cdots + X_N$, with $S = 0$ when $N = 0$: the total of a random number of terms, such as the total cost of a random number of claims.
 
 **Corollary (mean and variance of a random sum).** $E[S] = \mu\,E[N]$ and $\operatorname{Var}(S) = \sigma^2\,E[N] + \mu^2\operatorname{Var}(N)$.
 
-*Proof.* This is setting D with $N$ as the conditioning variable and the sequence $(X_1, X_2, \ldots)$ in the part of $Y$. Write $S_n = X_1 + \cdots + X_n$, a function of the sequence. On the event $\{N = n\}$, $S = S_n$ and $S^2 = S_n^2$. By the independence of $N$ and the sequence, and part 4 of Theorem 2,
+*Proof.* This is setting D with $N$ as the conditioning variable and $S$, and then $S^2$, as the variable whose conditional mean is wanted. Write $S_n = X_1 + \cdots + X_n$. On the event $\{N = n\}$, $S = S_n$ and $S^2 = S_n^2$. The variables $S_n$ and $S_n^2$ are functions of the vector $(X_1, \ldots, X_n)$, and $\mathbf{1}\{N = n\}$ is a function of $N$, so they are independent of it. By the product rule for independent variables, $E[S\,\mathbf{1}\{N = n\}] = E[S_n\,\mathbf{1}\{N = n\}] = E[S_n]\,P(N = n)$, and likewise $E[S^2\,\mathbf{1}\{N = n\}] = E[S_n^2]\,P(N = n)$. Dividing by $P(N = n)$,
 
 $$E[S \mid N = n] = E[S_n] = n\mu, \qquad E[S^2 \mid N = n] = E[S_n^2] = \operatorname{Var}(S_n) + (n\mu)^2 = n\sigma^2 + n^2\mu^2.$$
 
-First, $S^2$ has a finite mean: it is nonnegative and $\sum_n E[S^2\,\mathbf{1}\{N = n\}] = \sum_n (n\sigma^2 + n^2\mu^2)\,P(N = n) = \sigma^2E[N] + \mu^2E[N^2] < \infty$, so part 2 of the lemma applies. Then Theorem 1 gives $E[S] = E[N\mu] = \mu\,E[N]$, and the law of total variance, with $\operatorname{Var}(S \mid N = n) = n\sigma^2$, gives $\operatorname{Var}(S) = E[N\sigma^2] + \operatorname{Var}(N\mu) = \sigma^2E[N] + \mu^2\operatorname{Var}(N)$. $\square$
+First, $S^2$ has a finite mean: it is nonnegative and $\sum_n E[S^2\,\mathbf{1}\{N = n\}] = \sum_n (n\sigma^2 + n^2\mu^2)\,P(N = n) = \sigma^2E[N] + \mu^2E[N^2] < \infty$, so part 2 of the lemma applies, and $S$ has a finite variance. Then Theorem 1 gives $E[S] = E[N\mu] = \mu\,E[N]$, and the law of total variance, with $\operatorname{Var}(S \mid N = n) = n\sigma^2$, gives $\operatorname{Var}(S) = E[N\sigma^2] + \operatorname{Var}(N\mu) = \sigma^2E[N] + \mu^2\operatorname{Var}(N)$. $\square$
 
 The variance has a term for the variation of the terms and a term for the variation of their number. For a Poisson number of terms with mean $\lambda$, $E[N] = \operatorname{Var}(N) = \lambda$ and the variance is $\lambda(\sigma^2 + \mu^2) = \lambda\,E[X_1^2]$. The formula for the mean holds more widely than this proof shows. Wald (1944) obtained the same relation between the expected number of terms and the expected sum, under conditions stated there, for the number of steps a cumulative sum takes to leave an interval. That number depends on the terms themselves and is not independent of them.
 
@@ -284,7 +336,7 @@ The variance has a term for the variation of the terms and a term for the variat
 
 Let $X$ label the group of a randomly chosen member of a finite population divided into groups, and $Y$ be a measurement. Then $E[\operatorname{Var}(Y \mid X)]$ is the average of the group variances weighted by group size, and $\operatorname{Var}(E[Y \mid X])$ is the weighted variance of the group means. Multiplied by the population size, the law of total variance is the identity that splits the total sum of squares into within-groups and between-groups sums, on which [[one-way-anova|One-Way Analysis of Variance]] is built.
 
-**Example (one reading of one person).** Choose one of the 4,730 adults at random, and then one of that adult's three readings at random. The reading has variance 382.58. The person is the conditioning variable. The variance of a person's three readings about their own mean averages 9.05 over the adults, and the variance of the adults' means is 373.53, the figure found from the covariance matrix in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]]. So 97.6% of the variance of a single reading is variation between people. The remaining 9.05 corresponds to a standard deviation of 3.01 mm Hg from one reading to the next of the same person, within one examination.
+**Example (one reading of one person).** Choose one of the 4,730 adults at random, and then one of that adult's three readings at random. The reading has variance 382.58. The person is the conditioning variable. The variance of a person's three readings about their own mean averages 9.05 over the adults, and the variance of the adults' means is 373.53, the figure found from the covariance matrix in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]]. So 97.6% of the variance of a single reading is variation between people. The remaining 9.05 is the average spread of a person's three readings about their own mean, a root mean square of 3.01 mm Hg within one examination. It is not the spread of the difference between two readings. With the divisor 2 in place of 3 for each person's variance, the usual estimate of the variance of a single reading about the person's level, the average is 13.58, a standard deviation of 3.69 mm Hg.
 
 ## Conditioning on an event of probability zero
 
@@ -296,7 +348,7 @@ $$E[X \mid D = 0] = \tfrac12, \qquad E[X \mid R = 1] = 1.$$
 
 Both answers are correct, and they answer different questions. By the proposition on the conditional density as a limit, whose continuity conditions hold for the densities found in Problem 5, $E[X \mid D = 0]$ is the limit of $E[X \mid \lvert X - Y\rvert < \delta]$, an average over a strip of constant width around the diagonal. $E[X \mid R = 1]$ is the limit of $E[X \mid \lvert X/Y - 1\rvert < \delta]$, an average over a wedge that widens with distance from the origin, and so gives more weight to large values of $X$. The event $\{X = Y\}$ has probability zero, and a conditional expectation given such an event is defined only through a limit, which depends on the sets that shrink to it.
 
-So the notation $E[Y \mid X = x]$ in setting C must be read as a statement about the variable $X$, not about the event alone. This is known as the Borel paradox, and Billingsley (1995) discusses it in Section 33. Proschan and Presnell (1998) show that seemingly logical conditioning arguments can lead to wrong conclusions when conditional distributions and expectations are handled without rigor.
+So the notation $E[Y \mid X = x]$ in settings C, H and M must be read as a statement about the variable $X$, not about the event alone. The dependence of such a conditional expectation on the description of the event is known as the Borel paradox, and Billingsley (1995) treats it in Section 33. Proschan and Presnell (1998) show that seemingly logical conditioning arguments can lead to wrong conclusions when conditional distributions and expectations are handled without rigor.
 
 ## What the experiment shows
 
@@ -313,15 +365,23 @@ The exact values in the last two rows are for the sets of width 0.01, computed b
 
 ## What is proved here, what is cited, and what measure theory would add
 
-**Proved on this page:** the lemma on small events and partitions; the proposition on the conditional density as a limit; Theorems 1 to 5 in the settings stated; and the corollaries. Theorem 1 uses, in setting C, the iterated form of a double integral, and in setting H with countably many values, the exchange of a sum with an integral. Both are cited (Billingsley, 1995, Section 18).
+**Proved on this page:** the lemma on small events and partitions; the proposition on the conditional density as a limit; Theorems 1 to 5 in the settings stated; the corollaries, with the design effect and the overdispersion formula for every distribution of the random probability or rate; and the example of the sample maximum.
 
-**What is avoided.** The three settings do not exhaust the possibilities. A conditioning variable with a mixed distribution, or a $Y$ with neither a mass function nor a density given a continuous $X$, falls outside them, and for conditioning on infinitely many variables there is no density to divide by. Kolmogorov (1933) gave conditional probabilities and expectations a chapter of his foundations of probability. The general theory, as Billingsley (1995, Section 34) presents it, turns part 1 of Theorem 3 into the definition. A conditional expectation of $Y$ given $X$ is any function $m(X)$ with
+**Taken as given or cited:**
+
+- Everything that [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] and [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] take as given, in particular that the sets in question are events and that a joint distribution function determines a joint distribution.
+- For a joint density, that the probability of a region bounded by smooth curves is the integral of the density over it, and that a multiple integral of a nonnegative function may be computed as an iterated integral in any order (Fubini's theorem; Billingsley, 1995, Section 18). Both are used for two variables in Theorem 1 and for three in Theorem 5, together with the fact that integrating out a variable gives the joint density of the rest. Signed integrands are handled through their positive and negative parts.
+- In setting H with countably many values, the exchange of a sum with an integral, which is the same theorem.
+- In setting M, the description of the pair for regions and not only for rectangles, which is part of the definition of the setting.
+- For random sums, that a function of the vector $(X_1, \ldots, X_n)$ is independent of $N$ when the vector is. That is immediate from the definition of independence for vectors.
+
+**What is avoided.** The four settings do not exhaust the possibilities. A conditioning variable with a mixed distribution falls outside them. So does a conditioning vector with a density when the pair has no description of the kind in setting C or setting M, and for conditioning on infinitely many variables there is no density to divide by. Kolmogorov (1933) gave conditional probabilities and expectations a chapter of his foundations of probability. The general theory, as Billingsley (1995, Section 34) presents it, turns part 1 of Theorem 3 into the definition. A conditional expectation of $Y$ given $X$ is any function $m(X)$ with
 
 $$E\big[Y\,\mathbf{1}\{X \in B\}\big] = E\big[m(X)\,\mathbf{1}\{X \in B\}\big] \qquad \text{for every set } B.$$
 
-That such a function exists for every $Y$ with a finite mean, and is unique up to events of probability zero, is a theorem of the general theory, which rests on the Radon–Nikodym theorem (Billingsley, 1995, Sections 32 and 34). Theorem 1, applied to $\psi(x, y) = y\,\mathbf{1}\{x \in B\}$ for an interval $B$, shows that the function $m$ of this article satisfies that requirement. Part 6 of Theorem 3 shows that, for variables with finite variances, $m$ is determined by the stronger requirement that the identity hold for every $g(X)$ with a finite second moment. Passing from indicators to such functions is an approximation argument of the general theory, not given here.
+That such a function exists for every $Y$ with a finite mean, and is unique up to events of probability zero, is a theorem of the general theory, which rests on the Radon–Nikodym theorem (Billingsley, 1995, Sections 32 and 34). Theorem 1, applied to $\psi(x, y) = y\,\mathbf{1}\{x \in B\}$, shows that the function $m$ of this article satisfies that requirement for every interval $B$, and hence for every set $B$ by the extension from intervals that [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] cites. Part 6 of Theorem 3 shows that, for variables with finite variances, $m$ is determined by the stronger requirement that the identity hold for every $g(X)$ with a finite second moment (in settings C, H and M, every such $g$ that meets the standing assumption). Passing from indicators to such functions is an approximation argument of the general theory, not given here.
 
-**What is lost.** Three things. First, existence in general: here $m$ has to be exhibited by a formula in each setting, and the proofs of Theorems 1 and 2 are done once per setting. Second, the understanding that a conditional expectation is determined only up to events of probability zero, so that its value at a single point $x$ of a continuous variable has no meaning by itself. That is the root of the two answers in the example above. Third, conditioning on information that is not a single variable or a finite list of them, which the theory of martingales needs (Billingsley, 1995, Section 35). For the pairs of variables that appear in this collection, nothing true is lost.
+**What is lost.** Three things. First, existence in general: here $m$ has to be exhibited by a formula in each setting, and the proofs of Theorems 1 and 2 are done once per setting. Second, the understanding that a conditional expectation is determined only up to events of probability zero, so that its value at a single point $x$ of a continuous variable has no meaning by itself. That is the root of the two answers in the example above. Third, conditioning on information that is not a single variable or a finite list of them, which the theory of martingales needs (Billingsley, 1995, Section 35). What the four settings cover can be stated exactly: a conditioning variable that is discrete, with any $Y$; and a conditioning variable with a density, with a $Y$ that has a conditional density, a conditional mass function, or finitely many atoms plus a density part. The conditional distribution of an observation given the sample maximum, used in [[sufficient-statistics|Sufficient Statistics]], is of the last kind. Conditioning on a statistic of several continuous observations in general, as the Rao–Blackwell theorem requires outside the discrete case, is covered only when the pair can be put in one of these forms; otherwise it rests on the general definition.
 
 ## Worked problems
 
@@ -402,7 +462,7 @@ using $\int_0^\infty x^k e^{-cx}\,dx = k!/c^{k+1}$ from Problem 3. The factor $x
 | Result | Statement |
 |---|---|
 | Given an event | $E[Y \mid A] = E[Y\,\mathbf{1}_A]/P(A)$ |
-| Given a variable | $E[Y \mid X = x]$ is $\dfrac{E[Y\,\mathbf{1}\{X = x\}]}{P(X = x)}$, or $\int y\,f_{Y \mid X}(y \mid x)\,dy$, or $\sum_y y\,p_{Y \mid X}(y \mid x)$ |
+| Given a variable | $E[Y \mid X = x]$ is $\dfrac{E[Y\,\mathbf{1}\{X = x\}]}{P(X = x)}$, or $\int y\,f_{Y \mid X}(y \mid x)\,dy$, or $\sum_y y\,p_{Y \mid X}(y \mid x)$, or atoms plus a density part |
 | Total expectation | $E[\psi(X, Y)] = E\big[E[\psi(X, Y) \mid X]\big]$ |
 | Taking out what is known | $E[g(X)\,Y \mid X] = g(X)\,E[Y \mid X]$ |
 | Independence | $E[\psi(x, Y) \mid X = x] = E[\psi(x, Y)]$ |
@@ -416,7 +476,7 @@ using $\int_0^\infty x^k e^{-cx}\,dx = k!/c^{k+1}$ from Problem 3. The factor $x
 
 ## What we have learned
 
-The conditional expectation $E[Y \mid X]$ is a function of $X$: the mean of $Y$ among the outcomes that share a value of $X$, defined by a ratio when that value has positive probability and by a conditional density when it does not. One theorem, the law of total expectation, was proved separately for a discrete conditioning variable, for a joint density and for a count with a random parameter. The best-predictor property and the laws of total variance and covariance follow from it without returning to those cases. The error $Y - E[Y \mid X]$ is uncorrelated with every function of $X$, so the conditional expectation is the best predictor of $Y$ from $X$ in mean square, and the variance of $Y$ splits into a part within the values of $X$ and a part between them. For systolic pressure given age the split is 304.12 and 100.88, and the best straight line comes within 4.99 of the best possible error. The design effect of clusters, the overdispersion of a count with a varying rate and the variance of a random sum are the same law read in three models. Conditioning on an event of probability zero has a meaning only through the variable that defines it.
+The conditional expectation $E[Y \mid X]$ is a function of $X$: the mean of $Y$ among the outcomes that share a value of $X$, defined by a ratio when that value has positive probability and by a conditional density when it does not. One theorem, the law of total expectation, was proved separately for a discrete conditioning variable, for a joint density, for a count with a random parameter and for a conditional distribution with atoms. The best-predictor property and the laws of total variance and covariance follow from it without returning to those cases. The error $Y - E[Y \mid X]$ is uncorrelated with every function of $X$, so the conditional expectation is the best predictor of $Y$ from $X$ in mean square, and the variance of $Y$ splits into a part within the values of $X$ and a part between them. For systolic pressure given age the split is 304.12 and 100.88, and the best straight line comes within 4.99 of the best possible error. The design effect of clusters, the overdispersion of a count with a varying rate and the variance of a random sum are the same law read in three models. Conditioning on an event of probability zero has a meaning only through the variable that defines it.
 
 Expected values and variances are averages over a distribution. The next article, [[probability-inequalities|Probability Inequalities: Markov, Chebyshev, Jensen and Cauchy–Schwarz]], shows how much an average alone says about the probabilities of a distribution, which is the step from these three articles to the laws of large numbers.
 

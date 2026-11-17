@@ -36,7 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'applied-statistics'))
 import statdata as sd  # noqa: E402
-from pagecheck import Page  # noqa: E402
+from pagecheck import fmt  # noqa: E402
+from ptcheck import Page  # noqa: E402  (whole-token and in-context checks)
 
 SLUG = 'conditional-expectation'
 SEEDS = range(30)
@@ -71,13 +72,13 @@ sbp = [float(v) for v in a.sbp]
 sex = [int(v) for v in a.sex]
 page.text('N', f'{N:,}')
 ages = sorted(set(age))
-page.text('number of ages', str(len(ages)))
+page.ctx('number of ages', f'so it takes {len(ages)} values')
+page.ctx('number of ages, again', f'adding the {len(ages)} terms')
 groups = {x: [y for xx, y in zip(age, sbp) if xx == x] for x in ages}
 cnt = {x: len(g) for x, g in groups.items()}
 m = {x: fmean(g) for x, g in groups.items()}
 v = {x: pvar(g) for x, g in groups.items()}
 for x in (20, 30, 50, 70, 80):
-    page.text(f'adults aged {x}', str(cnt[x]))
     page.show(f'm({x})', m[x], 2)
     page.show(f'Var(Y | X = {x})', v[x], 2)
 page.show('sd at 30', math.sqrt(v[30]), 2)
@@ -110,6 +111,16 @@ page.show('E[(m(X) - line)^2]', gap, 2)
 page.show('line at 20', a0 + b * 20, 2)
 page.show('line at 80', a0 + b * 80, 2)
 page.show('line at 50', a0 + b * 50, 2)
+for x in (20, 30, 50, 70, 80):
+    name = '80 and over' if x == 80 else str(x)
+    page.ctx(f'table row, age {x}', f'| {name} | {cnt[x]} | {fmt(m[x], 2)} | {fmt(v[x], 2)} | {fmt(a0 + b * x, 2)} |')
+page.ctx('opening', f'the {cnt[30]} who are 30 years old have a mean systolic pressure of {fmt(m[30], 2)} mm Hg, '
+         f'and the {cnt[70]} who are 70 have a mean of {fmt(m[70], 2)}')
+page.ctx('predictor table, mean', f'| The overall mean, {fmt(mu, 2)} | {fmt(var, 2)} | {fmt(math.sqrt(var), 2)} |')
+page.ctx('predictor table, line', f'| The best straight line in age | {fmt(mse_line, 2)} | {fmt(math.sqrt(mse_line), 2)} |')
+page.ctx('predictor table, conditional mean', f'| The conditional mean $m(X)$ | {fmt(within, 2)} | {fmt(math.sqrt(within), 2)} |')
+page.ctx('share removed', f'${fmt(between, 2)}/{fmt(var, 2)} = {fmt(between / var, 4)}$, against $\\rho^2 = {fmt(rho * rho, 4)}$')
+page.ctx('gap', f'${fmt(mse_line, 2)} - {fmt(within, 2)} = {fmt(gap, 2)}$')
 page.show('line at 30', a0 + b * 30, 2)
 page.show('line at 70', a0 + b * 70, 2)
 page.show('line minus m at 50', a0 + b * 50 - m[50], 2)
@@ -134,8 +145,11 @@ for x in ages:
     t = math.fsum(len(cell[(x, s)]) * fmean(cell[(x, s)]) for s in (1, 2) if (x, s) in cell) / cnt[x]
     assert abs(t - m[x]) < 1e-9
 for s, name in ((1, 'men'), (2, 'women')):
-    page.text(f'{name} aged 50', str(len(cell[(50, s)])))
     page.show(f'mean of {name} aged 50', fmean(cell[(50, s)]), 2)
+page.ctx('age 50 by sex', f'there are {len(cell[(50, 1)])} men with mean {fmt(fmean(cell[(50, 1)]), 2)} and '
+         f'{len(cell[(50, 2)])} women with mean {fmt(fmean(cell[(50, 2)]), 2)}')
+page.ctx('age 50 by sex, recombined', f'/{cnt[50]} = {fmt(m[50], 2)} = m(50)$')
+assert len(cell[(50, 1)]) + len(cell[(50, 2)]) == cnt[50]
 within2 = math.fsum(len(g) * pvar(g) for g in cell.values()) / N
 page.show('E[Var(Y | age, sex)]', within2, 2)
 assert within2 <= within
@@ -160,6 +174,8 @@ assert abs(ecov + covm - c12) < 1e-8
 page.show('Cov(R1, R2)', c12, 2)
 page.show('E[Cov(R1, R2 | age)]', ecov, 2)
 page.show('Cov(E[R1 | age], E[R2 | age])', covm, 2)
+assert 0.2 < covm / c12 < 0.3
+page.ctx('share of the covariance in words', 'About a quarter of the covariance between two readings of the same person')
 
 # ------------------------------------------------------------------ 2. readings within a person
 print('\n=== 2. A reading chosen at random from a person ===')
@@ -174,7 +190,11 @@ page.show('Var(R)', vt, 2)
 page.show('within person', ew, 2)
 page.show('between persons', vb, 2)
 page.show('within-person sd', math.sqrt(ew), 2)
-page.show('share between persons, percent', 100 * vb / vt, 1)
+page.ctx('share between persons', f'So {fmt(100 * vb / vt, 1)}% of the variance of a single reading is variation between people')
+page.ctx('one reading, parts', f'averages {fmt(ew, 2)} over the adults, and the variance of the adults\' means is {fmt(vb, 2)}')
+ew2 = fmean([1.5 * w for w in pv])              # divisor 2 for each person's three readings
+page.ctx('within person, divisor 2', f'the average is {fmt(ew2, 2)}, a standard deviation of {fmt(math.sqrt(ew2), 2)} mm Hg')
+page.ctx('within person, rms', f'a root mean square of {fmt(math.sqrt(ew), 2)} mm Hg within one examination')
 
 # ------------------------------------------------------------------ 3. exact corollaries
 print('\n=== 3. Exact corollaries ===')
@@ -195,9 +215,21 @@ for n in (2, 10, 50):
     assert sum(Fr(k * k, n + 1) for k in range(n + 1)) - Fr(n, 2) ** 2 == varx
     assert Fr(n, 4) * (1 + Fr(n - 1, 3)) == varx
     print(f'  n = {n}: variance {varx} = {float(varx):.4f}; binomial n/4 = {n / 4}; design effect {float(1 + Fr(n - 1, 3)):.4f}')
-page.show('uniform-binomial variance, n = 10', Fr(10 * 12, 12), 0)
-page.show('binomial variance, n = 10', Fr(10, 4), 1)
-page.show('design effect, n = 10', 1 + Fr(9, 3), 0)
+page.ctx('uniform probability, n = 10', f'For $n = 10$ the variance is {fmt(Fr(10 * 12, 12), 0)} against {fmt(Fr(10, 4), 1)}, '
+         f'a design effect of {fmt(1 + Fr(9, 3), 0)}')
+assert Fr(10) / (1 + Fr(9, 3)) == Fr(5, 2)
+page.ctx('uniform probability, in words', 'ten members of such a cluster carry the information of two and a half independent ones')
+page.ctx('uniform probability, in the text', f'where the design effect for $n = 10$ is {fmt(1 + Fr(9, 3), 0)}')
+# any distribution of the cluster probability: an atom of 3/10 at 0 plus 7/10 uniform on (0, 1) (neither setting D nor H)
+for n in (2, 10, 50):
+    pmf = [Fr(3, 10) * (1 if k == 0 else 0) + Fr(7, 10) / (n + 1) for k in range(n + 1)]
+    assert sum(pmf) == 1
+    ex = sum(k * q for k, q in enumerate(pmf))
+    vx_ = sum(k * k * q for k, q in enumerate(pmf)) - ex ** 2
+    pbar, ep2 = Fr(7, 20), Fr(7, 30)
+    vv = ep2 - pbar ** 2
+    assert ex == n * pbar and vx_ == n * pbar * (1 - pbar) + n * (n - 1) * vv
+print('  design effect formula checked for a mixed cluster probability (atom at 0 plus a uniform part), n = 2, 10, 50')
 # Poisson with an exponential rate of mean mu: P(X = k) = mu^k / (1 + mu)^(k + 1)
 mu_r = 3.0
 for k in range(6):
@@ -210,6 +242,13 @@ assert abs(float(mean_g) - 3) < 1e-12 and abs(float(var_g) - 12) < 1e-9
 page.show('P(X = 0), exponential rate', Fr(1, 4), 2)
 page.show('P(X = 0), Poisson(3)', math.exp(-3), 4)
 page.show('P(X >= 10), exponential rate', Fr(3, 4) ** 10, 4)
+# any distribution of the rate: an atom of 3/10 at 0 plus 7/10 exponential with mean 3
+pm = [Fr(3, 10) * (1 if k == 0 else 0) + Fr(7, 10) * Fr(3 ** k, 4 ** (k + 1)) for k in range(600)]
+mm_ = sum(k * q for k, q in enumerate(pm))
+vm_ = sum(k * k * q for k, q in enumerate(pm)) - mm_ ** 2
+mu_mix, e2_mix = Fr(7, 10) * 3, Fr(7, 10) * 18
+assert abs(float(mm_ - mu_mix)) < 1e-12 and abs(float(vm_ - (mu_mix + e2_mix - mu_mix ** 2))) < 1e-9
+print('  overdispersion formula checked for a mixed rate (atom at 0 plus an exponential part)')
 pois_tail = 1 - math.fsum(math.exp(-3) * 3 ** k / math.factorial(k) for k in range(10))
 page.show('P(X >= 10), Poisson(3)', pois_tail, 4)
 
@@ -239,20 +278,34 @@ for label, vals, places in (('random sum mean', sm, 3), ('random sum variance', 
     page.show(f'{label}: median', med, places)
     page.show(f'{label}: Q1', q1, places)
     page.show(f'{label}: Q3', q3, places)
-page.show('random sum: exact mean', LAM * MEAN, 0)
-page.show('random sum: exact variance', LAM * (MEAN ** 2 + MEAN ** 2), 0)
+EXACT = {'random sum mean': ('| Mean of the random sum | ' + fmt(LAM * MEAN, 0), 3),
+         'random sum variance': ('| Variance of the random sum | ' + fmt(LAM * (MEAN ** 2 + MEAN ** 2), 0), 2)}
+for label, vals in (('random sum mean', sm), ('random sum variance', sv)):
+    med, q1, q3 = sd.median_iqr(vals)
+    head, places = EXACT[label]
+    page.ctx(f'{label}: table row', f'{head} | {fmt(med, places)} | {fmt(q1, places)} to {fmt(q3, places)} |')
+page.ctx('random sum, exact values in the text', f'mean $4 \\times 2 = {fmt(LAM * MEAN, 0)}$ and variance '
+         f'$4 \\times (4 + 4) = {fmt(LAM * (MEAN ** 2 + MEAN ** 2), 0)}$')
+page.ctx('simulation sizes', f'drew {REPS_A:,} random sums')
+page.ctx('simulation sizes, pairs', f'drew {REPS_B:,} pairs')
+assert (LAM, MEAN, len(SEEDS), DELTA) == (4.0, 2.0, 30, 0.01)
 print(f'  pairs kept per seed: difference {min(d_n)} to {max(d_n)}, ratio {min(r_n)} to {max(r_n)}')
-page.text('pairs kept, difference: smallest', f'{min(d_n):,}')
-page.text('pairs kept, ratio: smallest', f'{min(r_n):,}')
+page.ctx('pairs kept', f'At least {min(d_n):,} pairs fell in the strip and at least {min(r_n):,} in the wedge in every run')
 # exact values for the thin events, by numerical integration
 # E[X 1{|X - Y| < d}] = int x e^{-x} P(|x - Y| < d) dx,  P(|x - Y| < d) = e^{-max(x-d,0)} - e^{-(x+d)}
 num = integrate(lambda t: t * np.exp(-t) * (np.exp(-np.maximum(t - DELTA, 0)) - np.exp(-(t + DELTA))), 0, 60, 2_000_000)
 den = integrate(lambda t: np.exp(-t) * (np.exp(-np.maximum(t - DELTA, 0)) - np.exp(-(t + DELTA))), 0, 60, 2_000_000)
-page.show('exact E[X | |X - Y| < 0.01]', num / den, 3)
+exact_strip = num / den
+med, q1, q3 = sd.median_iqr(d_mean)
+page.ctx('strip: table row', f'| Mean of $X$ given $\\lvert X - Y\\rvert < 0.01$ | {fmt(exact_strip, 3)} | {fmt(med, 3)} | '
+         f'{fmt(q1, 3)} to {fmt(q3, 3)} |')
 # |X/Y - 1| < d  <=>  x/(1+d) < Y < x/(1-d)
 num = integrate(lambda t: t * np.exp(-t) * (np.exp(-t / (1 + DELTA)) - np.exp(-t / (1 - DELTA))), 0, 60, 2_000_000)
 den = integrate(lambda t: np.exp(-t) * (np.exp(-t / (1 + DELTA)) - np.exp(-t / (1 - DELTA))), 0, 60, 2_000_000)
-page.show('exact E[X | |X/Y - 1| < 0.01]', num / den, 3)
+exact_wedge = num / den
+med, q1, q3 = sd.median_iqr(r_mean)
+page.ctx('wedge: table row', f'| Mean of $X$ given $\\lvert X/Y - 1\\rvert < 0.01$ | {fmt(exact_wedge, 3)} | {fmt(med, 3)} | '
+         f'{fmt(q1, 3)} to {fmt(q3, 3)} |')
 
 # ------------------------------------------------------------------ 5. worked problems
 print('\n=== 5. Worked problems ===')
@@ -276,10 +329,18 @@ assert abs(w.sum() - 1) < 2e-3 and abs((w * Y_).sum() - 1 / 3) < 2e-3 and abs((w
 page.show('P1 Var(Y) = 1/18', Fr(1, 18), 4)
 page.show('P1 1/24', Fr(1, 24), 4)
 page.show('P1 1/72', Fr(1, 72), 4)
+assert (EX2 / 12) / VY == Fr(3, 4) and (VX / 4) / VY == Fr(1, 4)
+page.ctx('P1 shares in words', 'Three quarters of the variance of $Y$ is within values of $X$ and one quarter between them')
 # Problem 4: random sum, exact
 assert LAM * MEAN == 8 and LAM * (MEAN ** 2) + LAM * MEAN ** 2 == 32
 page.show('P4 sd', math.sqrt(32), 2)
-page.show('P4 Cov(S, N)', MEAN * LAM, 0)
+page.ctx('P4 mean and variance', r'$E[S] = 2 \times 4 = 8$ and $\operatorname{Var}(S) = 4 \times 4 + 2^2 \times 4 = 32$')
+assert MEAN * LAM == 8 and MEAN ** 2 * LAM + MEAN ** 2 * LAM == 32 and MEAN ** 2 * LAM == 16
+page.ctx('P4 halves in words', 'Half the variance comes from the variation of the claims and half from the variation of their number')
+page.ctx('P4 Cov(S, N)', r'= 2\operatorname{Var}(N) = 8')
+med_m, _, _ = sd.median_iqr(sm)
+med_v, _, _ = sd.median_iqr(sv)
+page.ctx('P4 simulation', f'gave a mean of {fmt(med_m, 3)} and a variance of {fmt(med_v, 2)} for $S$')
 page.show('P4 Corr(S, N)', MEAN * LAM / math.sqrt(32 * LAM), 4)
 # Problem 5: X, Y independent exponential(1): E[X | X - Y = 0] = 1/2, E[X | X/Y = 1] = 1
 assert abs(integrate(lambda t: t * 2 * np.exp(-2 * t), 0, 60) - 0.5) < 1e-6
@@ -287,6 +348,31 @@ assert abs(integrate(lambda t: t * 4 * t * np.exp(-2 * t), 0, 60) - 1.0) < 1e-6
 assert abs(integrate(lambda t: 4 * t * np.exp(-2 * t), 0, 60) - 1.0) < 1e-6
 # the density of R = X/Y is 1/(1 + r)^2 and f_{X,R}(x, 1) = x e^{-2x}: check P(R <= 1) = 1/2 and f_R(1) = 1/4
 assert abs(integrate(lambda t: t * np.exp(-2 * t), 0, 60) - 0.25) < 1e-6
+
+# Example: an observation given the sample maximum (setting M), theta = 1
+for n in (2, 3, 7):
+    for y, mm2 in ((0.2, 0.5), (0.5, 0.5), (0.3, 0.9), (0.9, 1.0)):
+        # the description: integral over x <= m of [atom + density part below y] f_T(x)
+        part1 = integrate(lambda x: n * x ** (n - 1), 0, y)
+        part2 = integrate(lambda x: (1 - 1 / n) * (y / x) * n * x ** (n - 1), y, mm2) if mm2 > y else 0.0
+        assert abs(part1 + part2 - y * mm2 ** (n - 1)) < 1e-8
+    ET = Fr(n, n + 1)
+    assert Fr(n + 1, 2 * n) * ET == Fr(1, 2)
+ET2 = Fr(3, 5)                                   # n = 3: int x^2 3x^2 dx
+VT = ET2 - Fr(3, 4) ** 2
+cond2 = Fr(1, 3) + Fr(2, 3) * Fr(1, 3)            # E[X_1^2 | T = x] / x^2
+condm = Fr(1, 3) + Fr(2, 3) * Fr(1, 2)            # E[X_1 | T = x] / x
+assert (cond2, condm, cond2 - condm ** 2, VT) == (Fr(5, 9), Fr(2, 3), Fr(1, 9), Fr(3, 80))
+assert (Fr(1, 9) * ET2, condm ** 2 * VT) == (Fr(1, 15), Fr(1, 60)) and Fr(1, 15) + Fr(1, 60) == Fr(1, 12)
+page.ctx('maximum example, parts', r'$\tfrac19\cdot\tfrac35\theta^2 = \tfrac{1}{15}\theta^2$ and '
+         r'$\tfrac49\cdot\tfrac{3}{80}\theta^2 = \tfrac{1}{60}\theta^2$. They add to $\tfrac{1}{12}\theta^2$')
+smp = np.random.default_rng(5).random((1_000_000, 3))
+tmax = smp.max(axis=1)
+assert abs((smp[:, 0] == tmax).mean() - 1 / 3) < 0.003
+band = np.abs(tmax - 0.8) < 0.01
+assert abs(smp[band, 0].mean() - (4 / 6) * 0.8) < 0.01            # (n + 1) x / (2n) at x = 0.8
+assert abs(smp[band, 0].var() - 0.8 ** 2 / 9) < 0.005
+print('  sample-maximum example checked (description on rectangles, exact moments for n = 3, simulation)')
 
 out['ages'] = ages
 out['count'] = [cnt[x] for x in ages]

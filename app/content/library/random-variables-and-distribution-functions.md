@@ -180,7 +180,7 @@ in place of 0.1 each. The model expects nearly twice as many adults in its lowes
 Three uses of the two theorems recur across the site.
 
 - **Simulation.** The inversion method draws from any distribution whose quantile function can be computed. Problem 3 makes a Cauchy variable this way.
-- **The p-value.** A p-value is a tail probability of the test statistic computed under the null hypothesis, $1 - F(T)$ or $F(T)$ for a one-sided test. When the statistic has a continuous distribution under the null hypothesis, part 2 says that the p-value is uniform, and $1 - F(T)$ is uniform because $1 - U$ is uniform when $U$ is. [[type-i-and-type-ii-errors|Type I and Type II Errors]] proves this for the t-test and shows it by simulation. For the lower-tail p-value $F(T)$ of a discrete statistic, part 1 gives $P(p \le \alpha) \le \alpha$ directly: the test is conservative.
+- **The p-value.** A one-sided p-value is a tail probability of the test statistic $T$ computed under the null hypothesis, with $F$ the distribution function of $T$ under that hypothesis. For the lower tail it is $F(T)$, the probability of a value at most the one observed. For the upper tail it is $1 - F(T-)$, the probability of a value at least the one observed, which is $1 - F(T)$ when $F$ is continuous. When $F$ is continuous, part 2 says that $F(T)$ is uniform, and $1 - F(T)$ is uniform because $1 - U$ is uniform when $U$ is. [[type-i-and-type-ii-errors|Type I and Type II Errors]] proves this for the t-test and shows it by simulation. For a discrete statistic, part 1 gives $P(p \le \alpha) \le \alpha$ for the lower-tail p-value directly: the test is conservative. The upper-tail p-value of $T$ is the lower-tail p-value of $-T$, because $-T$ has the distribution function $F_{-T}(s) = P(T \ge -s) = 1 - F((-s)-)$, so that $F_{-T}(-T) = 1 - F(T-)$. Part 1 applied to $-T$ makes it conservative too.
 - **Checking a forecast.** If a model issues a predictive distribution function $F_i$ for each outcome $x_i$, the values $F_i(x_i)$ should look uniform when the model is right, as the table above does not. That is a check of calibration, a subject of [[statistics-of-model-evaluation|Statistics of Model Evaluation]].
 
 **What the experiment shows.** The script drew 10,000 uniform numbers for each of 30 seeds (NumPy's `default_rng` with seeds 0 to 29) and measured the largest vertical distance between the empirical distribution function of the transformed draws and the target distribution function.
@@ -273,11 +273,17 @@ $$P(X \in A,\ Y \in B) = P(X \in A)\,P(Y \in B)$$
 
 for all sets $A$ and $B$ of real numbers, that is, if every event about $X$ is independent of every event about $Y$. Variables $X_1, \ldots, X_n$ are (mutually) independent if $P(X_1 \in A_1, \ldots, X_n \in A_n) = \prod_i P(X_i \in A_i)$ for all sets $A_1, \ldots, A_n$. Taking some of the sets to be the whole line shows that every subcollection of independent variables is independent. Variables that are independent and have the same distribution are called **independent and identically distributed** (i.i.d.).
 
+The definition extends to vectors. Random vectors $(X_1, \ldots, X_k)$ and $(Y_1, \ldots, Y_m)$ are independent if
+
+$$P\big((X_1, \ldots, X_k) \in A,\ (Y_1, \ldots, Y_m) \in B\big) = P\big((X_1, \ldots, X_k) \in A\big)\,P\big((Y_1, \ldots, Y_m) \in B\big)$$
+
+for all sets $A$ of $k$-vectors and $B$ of $m$-vectors, and several vectors are mutually independent if the product formula holds for all of them at once. "Independent pairs" $(X_1, Y_1), \ldots, (X_n, Y_n)$ are mutually independent vectors in this sense.
+
 **Theorem 6 (criteria for independence).**
 
 1. Discrete variables $X$ and $Y$ are independent if and only if $p_{X,Y}(x, y) = p_X(x)\,p_Y(y)$ for all $x$ and $y$.
 2. If $X$ and $Y$ have a joint density of the form $f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$, where $f_X$ and $f_Y$ are densities (they are then the marginal densities, as integrating out the other variable shows), then the product formula holds for all intervals $A$ and $B$, and $F_{X,Y}(x, y) = F_X(x)\,F_Y(y)$. Conversely, if $X$ and $Y$ are independent with densities $f_X$ and $f_Y$, then $f_X(x)\,f_Y(y)$ is a joint density of the pair.
-3. If $X$ and $Y$ are independent, then $g(X)$ and $h(Y)$ are independent, for any functions $g$ and $h$.
+3. If $X$ and $Y$ are independent, then $g(X)$ and $h(Y)$ are independent, for any functions $g$ and $h$. Likewise, if the vectors $(X_1, \ldots, X_k)$ and $(Y_1, \ldots, Y_m)$ are independent, then $g(X_1, \ldots, X_k)$ and $h(Y_1, \ldots, Y_m)$ are independent, for any functions $g$ of $k$ variables and $h$ of $m$ variables.
 
 *Proof.* (1) If the variables are independent, take $A = \{x\}$ and $B = \{y\}$. Conversely, if the pmf factors, then for any sets $A$ and $B$
 
@@ -293,9 +299,15 @@ Since single points have probability zero for variables with densities, the same
 
 (3) The event $\{g(X) \in A\}$ is the event $\{X \in A'\}$ with $A' = \{x : g(x) \in A\}$, and $\{h(Y) \in B\}$ is $\{Y \in B'\}$ with $B' = \{y : h(y) \in B\}$. So
 
-$$P(g(X) \in A,\ h(Y) \in B) = P(X \in A',\ Y \in B') = P(X \in A')\,P(Y \in B') = P(g(X) \in A)\,P(h(Y) \in B). \qquad \square$$
+$$P(g(X) \in A,\ h(Y) \in B) = P(X \in A',\ Y \in B') = P(X \in A')\,P(Y \in B') = P(g(X) \in A)\,P(h(Y) \in B).$$
 
-Part 3 is immediate because the definition asks for the product formula for all sets, and part 2 delivers it only for intervals. The step from intervals to all sets built from them by countable operations is a theorem of measure theory, cited and not proved here (Billingsley, 1995, Section 20, under "Independence"). The same remark applies to $n$ variables: a joint density that is a product of $n$ one-variable densities gives the product formula for intervals by the computation of part 2 with $n$ integrals, and for functions of disjoint groups of the variables by the cited extension. These are the properties that [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] lists as cited. Casella and Berger (2002) treat them in Sections 4.1, "Joint and Marginal Distributions", and 4.2, "Conditional Distributions and Independence".
+For vectors, $\{g(X_1, \ldots, X_k) \in A\}$ is the event that $(X_1, \ldots, X_k)$ lies in the set $A'$ of $k$-vectors that $g$ sends into $A$, and $\{h(Y_1, \ldots, Y_m) \in B\}$ is the event that $(Y_1, \ldots, Y_m)$ lies in the set $B'$ of $m$-vectors that $h$ sends into $B$. The product formula for the sets $A'$ and $B'$, which the definition for vectors supplies, is the product formula for $g(X_1, \ldots, X_k)$ and $h(Y_1, \ldots, Y_m)$. $\square$
+
+Part 3 is immediate because the definition asks for the product formula for all sets, and part 2 delivers it only for intervals. The step from intervals to all sets built from them by countable operations is a theorem of measure theory, cited and not proved here (Billingsley, 1995, Section 20, under "Independence"). The same remark applies to $n$ variables: a joint density that is a product of $n$ one-variable densities gives the product formula for intervals by the computation of part 2 with $n$ integrals, and for functions of disjoint groups of the variables by the fact stated next.
+
+**Fact (grouping), cited.** If $X_1, \ldots, X_n$ are mutually independent, then vectors formed from disjoint groups of them, such as $(X_1, \ldots, X_k)$ and $(X_{k+1}, \ldots, X_n)$, are independent. For sets $A$ and $B$ that are products of sets of real numbers this is the definition of mutual independence. The step to all sets of vectors is the same theorem of measure theory as the step from intervals to all sets, and is not proved here. With part 3 of Theorem 6 it follows that functions of disjoint groups of independent variables are independent, and in the same way that the components of mutually independent vectors with different indices are independent of each other.
+
+These are the properties that [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] lists as cited. Casella and Berger (2002) treat them in Sections 4.1, "Joint and Marginal Distributions", and 4.2, "Conditional Distributions and Independence".
 
 **Theorem 7 (the distribution of a sum).** Let $X$ and $Y$ be independent, and $Z = X + Y$.
 
@@ -326,16 +338,16 @@ For i.i.d. variables the maximum and the minimum therefore have the distribution
 
 This unit avoids measure theory. The avoidance is deliberate, and its cost can be stated exactly.
 
-**Proved on this page:** the continuity lemma; Theorems 1 to 8 as stated, with Theorem 6 part 2 for intervals and Theorem 7 part 2 given the two facts about double integrals.
+**Proved on this page:** the continuity lemma; Theorems 1 to 8 as stated, with Theorem 6 part 2 for intervals and Theorem 7 part 2 given the two facts about double integrals. Theorem 8 for $n$ variables uses only the definition of mutual independence.
 
 **Taken as given or cited:**
 
 - *Which sets have probabilities.* The general theory does not assign a probability to every set of outcomes of an uncountable sample space. It works with a collection of events closed under countable unions and complements, and calls a function $X$ a random variable only if every $\{X \le x\}$ is in the collection. This article writes $P(X \in B)$ for "all sets $B$" and means all sets $B$ for which $\{X \in B\}$ is in that collection. Nothing here depends on the difference, but a careful proof of part 3 of Theorem 6 must check that $g(X)$ is again a random variable.
 - *Existence.* That a uniform variable exists, and that a sequence of independent variables with prescribed distributions exists, as every statement about i.i.d. $X_1, X_2, \ldots$ in this unit assumes. The second follows from Kolmogorov's existence theorem (Billingsley, 1995, Section 36).
-- *Uniqueness.* That the distribution function determines $P(X \in B)$ for every such set $B$, and that the product formula for intervals implies it for all such sets.
+- *Uniqueness and extension.* That the distribution function determines $P(X \in B)$ for every such set $B$, and a joint distribution function the joint distribution of several variables. That the product formula for intervals implies it for all such sets. And the grouping fact: that mutually independent variables form independent vectors when collected in disjoint groups.
 - *Integration.* That a joint density gives the probability of a region bounded by smooth curves, not only of a rectangle, and Fubini's theorem for double integrals. Both are used for marginal densities and for the convolution formula.
 
-**What is lost.** Without the general (Lebesgue) integral, a variable is handled through a mass function, a density, or an explicit mixture, and a theorem about "any random variable" has to be proved once for each kind or else through the distribution function, as Theorems 1 to 4 are. The next article, [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], meets the same seam in the definition of the expected value, and [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] meets it when conditioning on an event of probability zero. For discrete variables, variables with piecewise continuous densities and mixtures of the two, which is every distribution used on this site, no result is lost. What is given up is generality, and the proofs of the four items above.
+**What is lost.** Without the general (Lebesgue) integral, a variable is handled through a mass function, a density, or an explicit mixture, and a theorem about "any random variable" has to be proved once for each kind or else through the distribution function, as Theorems 1 to 4 are. The next article, [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], meets the same seam in the definition of the expected value, and [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] meets it when conditioning on an event of probability zero. For discrete variables, variables with piecewise continuous densities and mixtures of the two, which covers every one-variable distribution used on this site, the results of this article hold as proved. What is given up is generality, and the proofs of the four items above. Joint distributions are another matter. A pair can have neither a joint mass function nor a joint density although each variable has one, as a variable and its square do, or an observation and the largest of its sample. Such pairs need a direct argument or the general theory, and [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] treats the second example.
 
 ## Worked problems
 

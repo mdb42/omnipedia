@@ -134,6 +134,10 @@ and check their pages with pagecheck.py.
                                          # predictors, the tower property; within and between persons; binomial and
                                          # Poisson mixtures; random sums and thin conditioning events on 30 seeds;
                                          # writes data/<slug>.json for the figure (about 1 to 2 minutes)
+    ptcheck.py                           # shared by the three scripts above, not run: page checks stricter than
+                                         # pagecheck.py (whose rounding it reuses): show() matches a number as a whole
+                                         # token, ctx() an exact snippet built from computed values, words() a count
+                                         # the page spells out; a missing article file is an error
 
 ## Information Theory unit: coding and perplexity, differential entropy, maximum entropy
 

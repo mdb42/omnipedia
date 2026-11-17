@@ -12,7 +12,7 @@ The unit keeps the course's running data. The systolic blood pressures and C-rea
 
 ## What the unit assumes
 
-The first three units of probability in the course: [[rules-of-probability|The Rules of Probability]], [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]], and the distributions of [[theoretical-probability-distributions|Theoretical Probability Distributions]]. Beyond that, one-variable calculus, double integrals, and for the last article some linear algebra. No measure theory is assumed and none is used.
+The first three units of probability in the course: [[rules-of-probability|The Rules of Probability]], [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]], and the distributions of [[theoretical-probability-distributions|Theoretical Probability Distributions]]. Beyond that, one-variable calculus, double integrals, and for the last article some linear algebra. No measure theory is assumed. The few measure-theoretic results that the proofs need are stated and cited.
 
 ## Conventions
 
@@ -22,12 +22,13 @@ The first three units of probability in the course: [[rules-of-probability|The R
 - The normal distribution with mean $\mu$ and standard deviation $\sigma$ is written $N(\mu, \sigma)$, with the standard deviation second, as on the course pages. Each article says in words which is meant. Its standard density is $\phi$ and its distribution function $\Phi$; the characteristic function of $X$ is $\varphi_X$.
 - A sample is $X_1, \ldots, X_n$ with sum $S_n$, mean $\bar{X}_n$ and sample variance $s_n^2$. Convergence in probability, in distribution and almost surely are written $\xrightarrow{p}$, $\xrightarrow{d}$ and $\xrightarrow{\text{a.s.}}$.
 - "Finite mean" means $E\lvert X\rvert < \infty$ and "finite variance" means $E[X^2] < \infty$. Each theorem says which it needs.
+- The kurtosis is $\kappa = \mu_4/\sigma^4$, with $\mu_4 = E[(X - \mu)^4]$, as on the course page [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. It is 3 for the normal distribution, and the excess kurtosis is written $\kappa - 3$.
 
 ## What is proved and what is cited
 
 Nearly everything is proved on the page. The exceptions are stated where they occur and are of two kinds.
 
-The first kind is the measure theory that the unit avoids. Random variables are handled through distribution functions, mass functions and densities, with integrals in the sense of Riemann. Four things are then taken as given: that the sets in question have probabilities, that random variables with prescribed distributions exist, that a distribution function determines the whole distribution, and that double integrals and sums may be exchanged (Fubini's theorem). [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] is the home of that statement and lists exactly what is lost. Within those limits the expected value is defined for every random variable and its rules are proved in general, and conditional expectation is treated in three settings that cover the uses on this site.
+The first kind is the measure theory that the unit avoids. Random variables are handled through distribution functions, mass functions and densities, with integrals in the sense of Riemann. Four kinds of thing are then taken as given. The sets in question have probabilities. Random variables with prescribed distributions exist. A distribution function determines the whole distribution, the product formula for intervals extends to all sets, and independent variables collected in disjoint groups form independent vectors. And a joint density gives the probability of a region as well as of a rectangle, with multiple integrals and sums computed in any order (Fubini's theorem). [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] is the home of that statement and lists exactly what is lost, and each article lists what its own proofs take as given. Within those limits the expected value is defined for every random variable and its rules are proved in general, and conditional expectation is treated in four settings, stated exactly, that cover a conditioning variable that is discrete or has a density.
 
 The second kind is a short list of theorems whose proofs are beyond the unit: the uniqueness and continuity theorems for characteristic functions, and the strong law of large numbers under a finite mean alone. They are stated precisely and cited, and the articles that use them say which step depends on them.
 

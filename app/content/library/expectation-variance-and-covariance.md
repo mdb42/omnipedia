@@ -74,7 +74,7 @@ Theorems 2, 3 and 5 below are stated for arbitrary random variables on one sampl
 
 **Theorem 2 (basic properties).** Let $X$ and $Y$ have finite means.
 
-1. *Monotonicity.* If $X \le Y$ for every outcome, then $E[X] \le E[Y]$. If $U \le V \le W$ and $U$, $W$ have finite means, then so does $V$. (An inequality that holds only with probability 1 serves as well, because changing a variable on an event of probability zero does not change its expected value; [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] proves that in its lemma on small events.)
+1. *Monotonicity.* If $X \le Y$ for every outcome, then $E[X] \le E[Y]$. If $U \le V \le W$ and $U$, $W$ have finite means, then so does $V$. An inequality that holds only with probability 1 serves as well. If $X = X'$ outside an event of probability zero, then $\{X > t\}$ and $\{X' > t\}$ differ only inside that event, so $P(X > t) = P(X' > t)$ for every $t$, and likewise $P(X < -t) = P(X' < -t)$. So $X$ and $X'$ have the same expected value, and a variable may be changed on an event of probability zero, to make an inequality hold for every outcome, without changing it.
 2. *Scale and shift.* $aX + b$ has a finite mean, and $E[aX + b] = aE[X] + b$.
 3. *Indicators and constants.* $E[\mathbf{1}_A] = P(A)$ for an event $A$, where $\mathbf{1}_A$ is 1 when $A$ occurs and 0 otherwise, and $E[c] = c$.
 4. *Absolute values.* $E\lvert X\rvert = E^+ + E^-$, so $X$ has a finite mean exactly when $E\lvert X\rvert < \infty$, and $\lvert E[X]\rvert \le E\lvert X\rvert$.
@@ -185,7 +185,7 @@ Each product is of a function of $X$ and a function of $Y$, which are independen
 
 $$E[XY] = E[X^+]E[Y^+] - E[X^+]E[Y^-] - E[X^-]E[Y^+] + E[X^-]E[Y^-] = \big(E[X^+] - E[X^-]\big)\big(E[Y^+] - E[Y^-]\big) = E[X]\,E[Y].$$
 
-The first consequence is the theorem applied to the independent variables $g(X)$ and $h(Y)$. For $n$ variables, $\prod_{i < n} g_i(X_i)$ is a function of $(X_1, \ldots, X_{n-1})$ and so independent of $g_n(X_n)$. (That a function of one group of independent variables is independent of a function of the rest is the extension of the product formula cited in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]].) The theorem peels off the last factor, and induction on $n$ finishes. $\square$
+The first consequence is the theorem applied to the independent variables $g(X)$ and $h(Y)$. For $n$ variables, $\prod_{i < n} g_i(X_i)$ is a function of $(X_1, \ldots, X_{n-1})$ and so independent of $g_n(X_n)$. (That a function of one group of independent variables is independent of a function of the rest is the grouping fact cited in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]].) The theorem peels off the last factor, and induction on $n$ finishes. $\square$
 
 ## Variance
 
@@ -337,7 +337,7 @@ $$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = n\sigma^2\big[1 + (n - 1)\rho\b
 
 Three things follow.
 
-- **A lower bound on a common correlation.** The variance cannot be negative, so $\rho \ge -1/(n - 1)$. Three variables cannot all have pairwise correlation $-0.6$. The bound is attained by sampling without replacement: when all $N$ members of a finite population are drawn, the sum is constant, its variance is 0, and so $\rho = -1/(N - 1)$. That is the covariance $-\sigma^2/(N - 1)$ between two draws that [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] derives on the way to the finite population correction.
+- **A lower bound on a common correlation.** The variance cannot be negative, so $\rho \ge -1/(n - 1)$. Three variables cannot all have pairwise correlation $-0.6$. The bound is attained by sampling without replacement. By symmetry every draw has the population variance $\sigma^2$ and every pair of draws the same correlation: [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] shows that each draw has the population distribution, and every ordered pair of draws is equally likely to be any ordered pair of different members. When all $N$ members of a finite population are drawn, the sum is constant, its variance is 0, and so $\rho = -1/(N - 1)$. That is the covariance $-\sigma^2/(N - 1)$ between two draws that the same page derives on the way to the finite population correction.
 - **Positive correlation and the mean.** With $\rho > 0$ the variance of the mean tends to $\rho\sigma^2$, not to 0, as $n$ grows. Averaging cannot remove a component the observations share.
 - **The design effect.** The factor $1 + (n - 1)\rho$ is the design effect of [[binomial-distribution|The Binomial Distribution]], derived there for indicators within a cluster. For the three readings the variances are not quite equal, but the ratio of the variance of their mean to the value under independence, $373.53/127.49 = 2.930$, agrees to three decimals with $1 + 2\bar\rho$ for the average correlation $\bar\rho = 0.9650$.
 
@@ -345,11 +345,11 @@ Three things follow.
 
 The moments above are population quantities. A sample gives estimates of them, and the rules of this article say which estimates are right on average.
 
-**Proposition (the sample covariance is unbiased).** Let $(X_1, Y_1), \ldots, (X_n, Y_n)$ be independent pairs with the same distribution, with finite variances and covariance $c = \operatorname{Cov}(X_1, Y_1)$. Then
+**Proposition (the sample covariance is unbiased).** Let $(X_1, Y_1), \ldots, (X_n, Y_n)$ be independent pairs with the same distribution (mutually independent vectors, as defined in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]]), with finite variances and covariance $c = \operatorname{Cov}(X_1, Y_1)$. Then
 
 $$E\Big[\frac{1}{n - 1}\sum_{i=1}^n (X_i - \bar{X}_n)(Y_i - \bar{Y}_n)\Big] = c.$$
 
-*Proof.* Expanding, $\sum_i (X_i - \bar{X}_n)(Y_i - \bar{Y}_n) = \sum_i X_iY_i - n\bar{X}_n\bar{Y}_n$. Each $E[X_iY_i] = c + \mu_X\mu_Y$. By part 3 of Theorem 6, $\operatorname{Cov}(\bar{X}_n, \bar{Y}_n) = \frac{1}{n^2}\sum_i\sum_j \operatorname{Cov}(X_i, Y_j) = \frac{c}{n}$, since $X_i$ and $Y_j$ are independent for $i \ne j$, being functions of different independent pairs, and the $n$ terms with $i = j$ each equal $c$. So $E[\bar{X}_n\bar{Y}_n] = c/n + \mu_X\mu_Y$, and the expected sum is $n(c + \mu_X\mu_Y) - n(c/n + \mu_X\mu_Y) = (n - 1)c$. $\square$
+*Proof.* Expanding, $\sum_i (X_i - \bar{X}_n)(Y_i - \bar{Y}_n) = \sum_i X_iY_i - n\bar{X}_n\bar{Y}_n$. Each $E[X_iY_i] = c + \mu_X\mu_Y$. By part 3 of Theorem 6, $\operatorname{Cov}(\bar{X}_n, \bar{Y}_n) = \frac{1}{n^2}\sum_i\sum_j \operatorname{Cov}(X_i, Y_j) = \frac{c}{n}$, since $X_i$ and $Y_j$ are independent for $i \ne j$, being functions of different independent pairs (part 3 of the theorem on independence in that article), and the $n$ terms with $i = j$ each equal $c$. So $E[\bar{X}_n\bar{Y}_n] = c/n + \mu_X\mu_Y$, and the expected sum is $n(c + \mu_X\mu_Y) - n(c/n + \mu_X\mu_Y) = (n - 1)c$. $\square$
 
 With $Y_i = X_i$ this is the unbiasedness of the sample variance with divisor $n - 1$. The script drew 10,000 samples of 25 adults, with replacement, for each of 30 seeds (NumPy's `default_rng` with seeds 0 to 29) and averaged three statistics of age and pressure over the 10,000 samples.
 
@@ -365,7 +365,15 @@ The first row agrees with the proposition. The second is low by the factor $24/2
 
 **Proved on this page:** Theorems 1 to 9, the two propositions and the identities for the variance. Theorems 2, 3 and 5 to 8 and the propositions hold for every random variable with the required finite moments; Theorems 1 and 4 concern discrete variables and densities. Theorem 1 part 2 and Theorem 4 parts 2 and 3 use the exchange of the order of integration for nonnegative integrands.
 
-**Taken as given or cited:** that exchange (Fubini's theorem; Billingsley, 1995, Section 18); the free reordering of absolutely convergent series; and, as throughout the unit, that the sets in question are events. The lemma that a nonnegative variable with mean zero vanishes with probability 1 is proved in [[probability-inequalities|Probability Inequalities]].
+**Taken as given or cited:**
+
+- That exchange (Fubini's theorem; Billingsley, 1995, Section 18), in Theorem 1 part 2 and Theorem 4 parts 2 and 3.
+- That the probability that a pair with a joint density falls in a region bounded by finitely many smooth curves is the double integral of the density over the region, and the one-variable form for finite unions of intervals. Theorem 4 parts 2 and 3 use it.
+- The free grouping and reordering of absolutely convergent series and double series, in Theorem 1 part 1, Theorem 3 Step 1, Theorem 4 part 1 and Theorem 5 Step 1.
+- The grouping fact for independent variables, in the product rule for $n$ factors, and the definition of independent vectors in the proposition on the sample covariance. Both are in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]].
+- As throughout the unit, that the sets in question are events.
+
+The lemma that a nonnegative variable with mean zero vanishes with probability 1 is proved in [[probability-inequalities|Probability Inequalities]].
 
 **What measure theory would add.** The general theory defines $E[X]$ as the integral of the function $X$ over the sample space with respect to $P$ (Billingsley, 1995, Section 21, under "Expected Value as Integral"). The definition used here needs no such integral, and the rules proved from it are the ones every later article of the unit uses. What the general integral adds is a set of theorems about limits: when $E[X_n] \to E[X]$ follows from $X_n \to X$, when an infinite sum may be taken outside an expected value, and when a derivative may. Those are the monotone and dominated convergence theorems (Billingsley, 1995, Section 16, under "Integration to the Limit"). This article proves no such theorem. Where a later article of the unit needs one, for a moment generating function differentiated under the expectation or for a sum of infinitely many terms, it says so and cites it.
 
@@ -407,7 +415,9 @@ Capping the variable at about a million ($m = 20$) gives a mean of only 21. The 
 
 (c) With coefficients $a = (1, -2, 1)$,
 
-$$a^{\mathsf T}\Sigma\,a = 387.28 + 4(385.21) + 374.94 + 2\big[(1)(-2)(373.17) + (1)(1)(365.34) + (-2)(1)(368.64)\big] = 2{,}303.06 - 2{,}236.56 = 66.50.$$
+$$a^{\mathsf T}\Sigma\,a = 387.28 + 4(385.21) + 374.94 + 2\big[(1)(-2)(373.17) + (1)(1)(365.34) + (-2)(1)(368.64)\big] = 2{,}303.07 - 2{,}236.58 = 66.50,$$
+
+where the two totals and their difference are computed from the unrounded entries (the rounded entries shown give 2,303.06 and 2,236.56).
 
 It could not have been negative because it is the variance of a random variable, $R_1 - 2R_2 + R_3$. The same holds for every coefficient vector, which is the statement that $\Sigma$ is positive semidefinite. The large covariances nearly cancel the variances here, because the second difference removes both the person's level and any steady drift across the readings.
 

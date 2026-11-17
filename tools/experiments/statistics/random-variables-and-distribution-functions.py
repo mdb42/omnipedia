@@ -39,7 +39,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'applied-statistics'))
 import statdata as sd  # noqa: E402
-from pagecheck import Page  # noqa: E402
+from pagecheck import fmt  # noqa: E402
+from ptcheck import Page  # noqa: E402  (whole-token and in-context checks)
 
 SLUG = 'random-variables-and-distribution-functions'
 SEEDS = range(30)
@@ -67,13 +68,16 @@ assert np.abs(6 * sbp - six).max() < 1e-9
 vals6, counts = np.unique(six, return_counts=True)
 cum = np.cumsum(counts)
 assert cum[-1] == N
-page.text('distinct values', str(len(vals6)))
+page.ctx('distinct values and range', f'have {len(vals6)} different systolic pressures between '
+         f'{fmt(vals6[0] / 6, 2)} and {int(vals6[-1]) // 6} mm Hg')
+assert vals6[-1] % 6 == 0
+page.ctx('distinct values, again', f'all {len(vals6)} values $x$')
 imax = int(counts.argmax())
-page.text('largest atom, adults', str(int(counts[imax])))
+page.ctx('largest atom', f'Its largest jump is at {fmt(vals6[imax] / 6, 2)}, the pressure of {int(counts[imax])} adults, '
+         f'a probability of {fmt(Fr(int(counts[imax]), N), 4)}')
 page.show('largest atom, value', vals6[imax] / 6, 2)
 page.show('largest atom, share', Fr(int(counts[imax]), N), 4)
 page.show('min', vals6[0] / 6, 2)
-page.show('max', vals6[-1] / 6, 0)
 
 
 def F(x):
@@ -97,7 +101,8 @@ page.show('P(X > 140)', 1 - F(140), 4)
 # a jump: P(X = 120) = F(120) - F(120-)
 k120 = int(np.searchsorted(vals6, 720))
 assert vals6[k120] == 720
-page.text('adults at exactly 120', str(int(counts[k120])))
+page.words('adults at exactly 120', int(counts[k120]), 'Sixty adults have a pressure of exactly 120')
+page.ctx('P(X = 120) as a ratio', f'$P(X = 120) = {int(counts[k120])}/5{{,}}247 = {fmt(Fr(int(counts[k120]), N), 4)}$')
 page.show('P(X = 120)', Fr(int(counts[k120]), N), 4)
 page.show('F(120-)', F(120) - Fr(int(counts[k120]), N), 4)
 # a flat stretch: no value strictly between 120 and the next value
@@ -110,7 +115,7 @@ for u, places in ((Fr(1, 4), 2), (Fr(1, 2), 2), (Fr(3, 4), 2), (Fr(95, 100), 2))
     assert F(q) >= u
 med = Q(Fr(1, 2))
 kmed = int(np.searchsorted(vals6, int(med * 6)))
-page.text('adults at the median value', str(int(counts[kmed])))
+page.words('adults at the median value', int(counts[kmed]), 'Seventy-nine adults have exactly that pressure')
 page.show('F(median-)', F(med) - Fr(int(counts[kmed]), N), 4)
 # the equivalence Q(u) <= x  <=>  u <= F(x), for every value and every u = j/1000 and every F value
 grid = [Fr(j, 1000) for j in range(1, 1000)] + [Fr(int(c), N) for c in cum[:-1]]
@@ -124,10 +129,13 @@ for u in grid:
         assert (qu <= x) == (u <= fx)
         n_checked += 1
 print(f'  equivalence Q(u) <= x <=> u <= F(x) checked on {n_checked:,} pairs')
+page.ctx('pairs checked', f'and {len(grid):,} levels $u$ (the thousandths and every value that $F$ takes), {n_checked:,} pairs')
 for x, fx in zip(xs, Fx):
     if fx < 1:
         assert Q(fx) == x                       # Q(F(x)) = x at a value x (it is <= x in general)
 assert F(Fr(241, 2)) == F(120) and Q(F(Fr(241, 2))) == 120        # a flat stretch: Q(F(120.5)) = 120 < 120.5
+page.ctx('flat stretch', f'$F(120.5) = F(120) = {fmt(F(120), 4)}$')
+page.ctx('flat stretch, quantile', 'take $x = 120.5$, between the values 120 and 120.67: $Q(F(120.5)) = 120$')
 mu, sigma = float(sbp.mean()), float(sbp.std())
 page.show('mu', mu, 2)
 page.show('sigma', sigma, 2)
@@ -144,7 +152,7 @@ fill = np.unique(crp[(crp_t.LBDHRPLC == 1).to_numpy()])
 print('  fill values for results below the limit:', fill, ' smallest values:', np.unique(crp)[:4])
 assert len(fill) == 1 and abs(fill[0] - 0.11) < 1e-9 and crp.min() == fill[0]
 page.text('CRP adults', f'{M:,}')
-page.text('CRP below limit', str(below))
+page.words('CRP below limit', below, f'Twelve adults, {fmt(Fr(100 * below, M), 2)}% of the {M:,}, have it')
 page.show('CRP share below limit, percent', Fr(100 * below, M), 2)
 cv, cc = np.unique(crp, return_counts=True)
 print('  [not on the page] CRP distinct values:', len(cv))
@@ -160,6 +168,11 @@ assert shares.sum() == N
 for j, c in enumerate(shares):
     page.show(f'normal-model PIT, tenth {j + 1}', Fr(int(c), N), 3)
 out['pit_normal_tenths'] = [int(c) for c in shares]
+page.ctx('PIT table row', '| Share | ' + ' | '.join(fmt(Fr(int(c), N), 3) for c in shares) + ' |')
+assert 1.8 < 0.1 / (shares[0] / N) < 2.0 and all(c / N > 0.1 for c in shares[1:5])
+page.ctx('PIT, lowest tenth in words', 'The model expects nearly twice as many adults in its lowest tenth as there are, '
+         'and too few in the next four')
+page.ctx('PIT, lowest tenth in the closing', f'puts {fmt(Fr(100 * int(shares[0]), N), 1)}% of the adults in the lowest tenth where 10% belong')
 # the population's own F: F(X) takes the value F(x_k) with probability p_k, so
 # P(F(X) <= u) = max{F(x_k) : F(x_k) <= u} (0 if none): never above u, equal to u exactly at values of F
 worst = Fr(0)
@@ -208,8 +221,12 @@ for seed in SEEDS:
     db.append(sup_dist_continuous(-np.log1p(-u), lambda x: 1 - np.exp(-x)))
     e = rng.exponential(1.0, REPS)
     dc.append(sup_dist_continuous(1 - np.exp(-e), lambda x: x))
+ROWS = {'(a) Q(U), blood pressure': "| $Q(U)$, blood pressure population | the population's $F$ | {} | {} to {} |",
+        '(b) -ln(1-U), exponential': '| $-\\ln(1 - U)$ | exponential, $1 - e^{{-x}}$ | {} | {} to {} |',
+        '(c) F(X), uniform': "| $1 - e^{{-X}}$, $X$ from NumPy's exponential generator | uniform | {} | {} to {} |"}
 for label, d in (('(a) Q(U), blood pressure', da), ('(b) -ln(1-U), exponential', db), ('(c) F(X), uniform', dc)):
     med, q1, q3 = sd.median_iqr(d)
+    page.ctx(f'{label}: table row', ROWS[label].format(fmt(med, 4), fmt(q1, 4), fmt(q3, 4)))
     page.show(f'{label}: median sup distance', med, 4)
     page.show(f'{label}: Q1', q1, 4)
     page.show(f'{label}: Q3', q3, 4)
@@ -226,6 +243,11 @@ def exact_q(c, qq):
 page.show('share of draws <= 130: median', exact_q(s, Fr(1, 2)), 4)
 page.show('share of draws <= 130: Q1', exact_q(s, Fr(1, 4)), 4)
 page.show('share of draws <= 130: Q3', exact_q(s, Fr(3, 4)), 4)
+page.ctx('share of draws <= 130, sentence', f'had median {fmt(exact_q(s, Fr(1, 2)), 4)} (interquartile range '
+         f'{fmt(exact_q(s, Fr(1, 4)), 4)} to {fmt(exact_q(s, Fr(3, 4)), 4)}), against $F(130) = {fmt(F(130), 4)}$')
+page.ctx('simulation size', f'drew {REPS:,} uniform numbers for each of {len(SEEDS)} seeds')
+page.ctx('scale of the distances', f'a little under $1/\\sqrt{{10{{,}}000}} = {fmt(1 / math.sqrt(REPS), 2)}$')
+assert REPS == 10_000 and max(sd.median_iqr(d)[0] for d in (da, db, dc)) < 1 / math.sqrt(REPS)
 # the size a sup distance should have: 1.36/sqrt(n) is the 95% point of Kolmogorov's limit law (not used on the page)
 print(f'  for scale: 1/sqrt(REPS) = {1 / math.sqrt(REPS):.4f}')
 
@@ -285,9 +307,12 @@ for u in (Fr(1, 2), Fr(6, 10), Fr(7, 10)):
         page.show(f'P2 P(F(K) <= {float(u)})', p, 4)
     assert p <= u
 # inverse transform by simulation
+TOL = 0.005
 u = np.random.default_rng(1).random(200_000)
 kk = np.searchsorted(np.array([float(f) for f in FK]), u, side='left')
-assert np.abs(np.bincount(kk, minlength=4) / len(u) - np.array(cnt) / tot).max() < 0.005
+assert np.abs(np.bincount(kk, minlength=4) / len(u) - np.array(cnt) / tot).max() < TOL
+page.ctx('P2 simulation', f'The script does this {len(u):,} times and recovers the four shares to within {TOL}')
+page.ctx('P2 counts', f'{cnt[0]:,} adults have $K = 0$, {cnt[1]} have $K = 1$, {cnt[2]} have $K = 2$ and {cnt[3]:,} have $K = 3$')
 
 # Problem 3: Cauchy from a uniform; Y = 1/X; W = X^2
 cauchy = lambda x: 1 / (math.pi * (1 + x * x))          # noqa: E731
@@ -295,7 +320,8 @@ u = np.random.default_rng(2).random(400_000)
 x = np.tan(math.pi * (u - 0.5))
 page.show('P3 P(X <= 1) = 3/4', 0.5 + math.atan(1) / math.pi, 2)
 assert abs((x <= 1).mean() - 0.75) < 0.005
-page.show('P3 Q(0.975)', math.tan(0.475 * math.pi), 3)
+page.ctx('P3 Q(0.975)', f'$Q(0.975) = \\tan(0.475\\pi) = {fmt(math.tan(0.475 * math.pi), 3)}$')
+assert abs(0.975 - 0.5 - 0.475) < 1e-12
 assert abs(integrate(cauchy, -1, 1) - 0.5) < 1e-8
 y = 1 / x
 for a in (-2.0, -0.3, 0.4, 1.5):
@@ -308,7 +334,7 @@ for a in (0.5, 1.0, 3.0):
     # the density integrates to the distribution function (substitute v = s^2 to remove the endpoint singularity)
     assert abs(integrate(lambda s: 2 * s * fw(s * s), 0, math.sqrt(a)) - exact) < 1e-8
 page.show('P3 P(W <= 3) = 2/3', 2 * math.atan(math.sqrt(3)) / math.pi, 4)
-page.show('P3 P(W <= 1) = 1/2', 2 * math.atan(1.0) / math.pi, 1)
+assert abs(2 * math.atan(1.0) / math.pi - 0.5) < 1e-12
 
 # Problem 4: sums, minima and maxima of independent exponentials with mean 1
 page.show('P4 P(S <= 2) = 1 - 3e^{-2}', 1 - 3 * math.exp(-2), 4)
@@ -316,6 +342,8 @@ page.show('P4 P(min of 5 <= 0.2) = 1 - e^{-1}', 1 - math.exp(-1), 4)
 page.show('P4 P(max of 5 <= 2)', (1 - math.exp(-2)) ** 5, 4)
 page.show('P4 median of max of 5', -math.log(1 - 0.5 ** (1 / 5)), 4)
 page.show('P4 median of one', math.log(2), 4)
+assert 2.8 < -math.log(1 - 0.5 ** (1 / 5)) / math.log(2) < 3.2
+page.ctx('P4 ratio of medians in words', 'the largest of five has a median about three times that')
 e = np.random.default_rng(3).exponential(1.0, (400_000, 5))
 assert abs(((e[:, 0] + e[:, 1]) <= 2).mean() - (1 - 3 * math.exp(-2))) < 0.005
 assert abs((e.min(axis=1) <= 0.2).mean() - (1 - math.exp(-1))) < 0.005

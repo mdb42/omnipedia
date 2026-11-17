@@ -32,7 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'applied-statistics'))
 import statdata as sd  # noqa: E402
-from pagecheck import Page  # noqa: E402
+from pagecheck import fmt  # noqa: E402
+from ptcheck import Page  # noqa: E402  (whole-token and in-context checks)
 
 SLUG = 'expectation-variance-and-covariance'
 SEEDS = range(30)
@@ -89,6 +90,11 @@ direct = fmean([(y - a0 - b * x) ** 2 for x, y in zip(age, sbp)])
 assert abs(direct - mse_line) < 1e-8
 page.show('prediction at 30', a0 + b * 30, 2)
 page.show('prediction at 70', a0 + b * 70, 2)
+page.ctx('share removed, percent', f'age removes {fmt(100 * rho * rho, 2)}% of the variance')
+page.ctx('share removed, closing', f'{fmt(100 * rho * rho, 2)}% for systolic pressure on age')
+page.ctx('opening', f'the mean age is {fmt(mx, 2)} years and the mean systolic pressure is {fmt(my, 2)} mm Hg, '
+         f'with variances {fmt(vx, 2)} and {fmt(vy, 2)}')
+page.ctx('rho as a quotient', f'$\\rho = {fmt(cxy, 2)}/({fmt(math.sqrt(vx), 2)} \\times {fmt(math.sqrt(vy), 2)}) = {fmt(rho, 4)}$')
 # standardized sum and difference: Var = 2(1 +- rho)
 zs = [(x - mx) / math.sqrt(vx) + (y - my) / math.sqrt(vy) for x, y in zip(age, sbp)]
 zd = [(x - mx) / math.sqrt(vx) - (y - my) / math.sqrt(vy) for x, y in zip(age, sbp)]
@@ -134,6 +140,16 @@ for i in range(3):
         page.show(f'S[{i + 1}{j + 1}]', S[i][j], 2)
 total = math.fsum(S[i][j] for i in range(3) for j in range(3))
 page.show('sum of the nine entries', total, 2)
+diag = S[0][0] + S[1][1] + S[2][2]
+off = 2 * (S[0][1] + S[0][2] + S[1][2])
+tex = lambda s: s.replace(',', '{,}')          # noqa: E731  (thousands separators inside math)
+page.ctx('P3 diagonal sum', f'= {tex(fmt(diag, 2))}$ and the six off-diagonal entries')
+page.ctx('P3 off-diagonal sum', f'= {tex(fmt(off, 2))}$, a total of {fmt(total, 2)}')
+assert abs(diag + off - total) < 1e-9
+page.ctx('P3 nine entries', f'a total of {fmt(total, 2)}, so the variance of the mean is {fmt(total / 9, 2)}')
+page.ctx('matrix row 1', f'{fmt(S[0][0], 2)} & {fmt(S[0][1], 2)} & {fmt(S[0][2], 2)}')
+page.ctx('matrix row 2', f'{fmt(S[0][1], 2)} & {fmt(S[1][1], 2)} & {fmt(S[1][2], 2)}')
+page.ctx('matrix row 3', f'{fmt(S[0][2], 2)} & {fmt(S[1][2], 2)} & {fmt(S[2][2], 2)}')
 var_mean = total / 9
 page.show('Var(mean of three)', var_mean, 2)
 mean3 = [(x + y + z) / 3 for x, y, z in zip(*r)]
@@ -160,6 +176,14 @@ q = math.fsum(av[i] * av[j] * S[i][j] for i in range(3) for j in range(3))
 sec = [x - 2 * y + z for x, y, z in zip(*r)]
 assert abs(cov(sec, sec) - q) < 1e-8 and q >= 0
 page.show('Var(R1 - 2R2 + R3)', q, 2)
+sq = S[0][0] + 4 * S[1][1] + S[2][2]
+cr = 2 * (-2 * S[0][1] + S[0][2] - 2 * S[1][2])
+assert abs(sq + cr - q) < 1e-9 and cr < 0
+page.ctx('P3 second difference', f'= {tex(fmt(sq, 2))} - {tex(fmt(-cr, 2))} = {fmt(q, 2)},$$')
+R = [[round(S[i][j], 2) for j in range(3)] for i in range(3)]       # the entries as the page prints them
+page.ctx('P3 second difference from the rounded entries',
+         f'(the rounded entries shown give {fmt(R[0][0] + 4 * R[1][1] + R[2][2], 2)} and '
+         f'{fmt(-2 * (-2 * R[0][1] + R[0][2] - 2 * R[1][2]), 2)})')
 eig = np.linalg.eigvalsh(np.array(S))
 assert eig.min() > 0
 print('  eigenvalues of the covariance matrix:', np.round(eig, 3))
@@ -182,17 +206,23 @@ page.show('max cov', hi, 4)
 page.show('min cov', lo, 4)
 page.show('max corr', float(hi) / den, 4)
 page.show('min corr', float(lo) / den, 4)
-page.show('observed as percent of max', 100 * float(cv) / float(hi), 0)
+page.ctx('observed as percent of max', f'The observed {fmt(float(cv) / den, 4)} is '
+         f'{fmt(100 * float(cv) / float(hi), 0)}% of the way from 0 to the largest value possible')
+page.ctx('P4 counts', f'{n1:,} have a first reading at or above 130 mm Hg, {n2:,} have a second reading at or above 130, '
+         f'and {n11:,} have both')
 page.show('p + q', p + qq, 4)
 assert abs(float(hi) / den - math.sqrt(float(p * (1 - qq) / (qq * (1 - p))))) < 1e-12
 assert abs(float(lo) / den + math.sqrt(float(p * qq / ((1 - p) * (1 - qq))))) < 1e-12
 # a second pair with very different probabilities: reading 1 >= 130 and reading 1 >= 160
 n160 = sum(1 for x in r[0] if x >= 160)
 p2 = Fr(n160, M)
-page.text('adults with first reading >= 160', str(n160))
+page.ctx('adults with first reading >= 160', f'{n160} have a first reading at or above 160 mm Hg, a share $p = {fmt(p2, 4)}$, '
+         f'and {n1:,} have a first reading at or above 130, a share $q = {fmt(p, 4)}$')
 page.show('P(first >= 160)', p2, 4)
 c2 = p2 - p * p2                       # the event {>= 160} is inside {>= 130}: P(both) = p2 = min
-page.show('corr of nested indicators', float(c2) / math.sqrt(float(p * (1 - p) * p2 * (1 - p2))), 4)
+nested = float(c2) / math.sqrt(float(p * (1 - p) * p2 * (1 - p2)))
+page.ctx('corr of nested indicators', f'for these margins. It is {fmt(nested, 4)}.')
+page.ctx('corr of nested indicators, heading', f'**Example (a correlation of {fmt(nested, 2)} between an event and one that implies it).**')
 assert abs(float(c2) / math.sqrt(float(p * (1 - p) * p2 * (1 - p2))) - math.sqrt(float(p2 * (1 - p) / (p * (1 - p2))))) < 1e-12
 
 # ------------------------------------------------------------------ 3. CRP
@@ -211,6 +241,7 @@ note('CRP sd', math.sqrt(fmean([(v - mc) ** 2 for v in crp])), 2)
 page.show('CRP percent above the mean', Fr(100 * sum(1 for v in crp if v > mc), K), 2)
 page.show('CRP E|X - median|', fmean([abs(v - medc) for v in crp]), 2)
 page.show('CRP E|X - mean|', fmean([abs(v - mc) for v in crp]), 2)
+page.ctx('CRP sentence', f'the mean is {fmt(mc, 2)} mg/L and the median {fmt(medc, 2)}')
 
 # ------------------------------------------------------------------ 4. exact examples
 print('\n=== 4. Exact examples ===')
@@ -279,6 +310,17 @@ for label, v, places in (('mean sample covariance (n - 1)', mean_cov, 2), ('mean
     page.show(f'{label}: Q1', q1, places)
     page.show(f'{label}: Q3', q3, places)
 page.show('(n-1)/n * cov', cxy * (n - 1) / n, 2)
+NAMES = {'mean sample covariance (n - 1)': '| Sample covariance, divisor $n - 1$ | ' + fmt(cxy, 2),
+         'mean sample covariance (n)': '| Sample covariance, divisor $n$ | ' + fmt(cxy, 2),
+         'mean sample correlation': '| Sample correlation | ' + fmt(rho, 4)}
+for label, v, places in (('mean sample covariance (n - 1)', mean_cov, 2), ('mean sample covariance (n)', mean_covn, 2),
+                         ('mean sample correlation', mean_r, 4)):
+    med, q1, q3 = sd.median_iqr(v)
+    page.ctx(f'{label}: table row', f'{NAMES[label]} | {fmt(med, places)} | {fmt(q1, places)} to {fmt(q3, places)} |')
+med, q1, q3 = sd.median_iqr(sd_r)
+page.ctx('sd of sample correlation, sentence', f'was {fmt(med, 4)} (interquartile range {fmt(q1, 4)} to {fmt(q3, 4)})')
+page.ctx('simulation size', f'drew {REPS:,} samples of {n} adults, with replacement, for each of {len(SEEDS)} seeds')
+page.ctx('factor', f'low by the factor ${n - 1}/{n}$, which gives {fmt(cxy * (n - 1) / n, 2)}')
 
 # ------------------------------------------------------------------ 6. worked problems
 print('\n=== 6. Worked problems ===')
@@ -317,6 +359,16 @@ assert (bs, as_) == (Fr(8, 5), Fr(-4, 5)) and errs == [Fr(6, 5), Fr(-7, 5), Fr(-
 assert sum(e * e for e in errs) / 4 == Fr(11, 10) == vyp - cp ** 2 / vxp
 assert sum(errs) == 0 and sum((x - mxp) * e for (x, _), e in zip(pop, errs)) == 0
 page.show('P5 correlation', float(cp) / math.sqrt(float(vxp * vyp)), 4)
-page.text('P5 population covariance', str(cp))
+prods = [(x - mxp) * (y - myp) for x, y in pop]
+assert prods == [4, 3, 1, 8] and cp == 4
+page.ctx('P5 population covariance', r'\operatorname{Cov}(X, Y) = \frac{4 + 3 + 1 + 8}{4} = 4')
+page.show('P5 product of the variances', float(vxp * vyp), 2)
+preds = [as_ + bs * x for x, _ in pop]
+dec = lambda v: fmt(v, 1).replace('\u2212', '-')          # noqa: E731  (the page writes these in math)
+page.ctx('P5 predictions', 'are $' + '$, $'.join(dec(v) for v in preds[:3]) + '$ and $' + dec(preds[3]) + '$')
+page.ctx('P5 errors', 'the errors are $' + '$, $'.join(dec(v) for v in errs[:3]) + '$ and $' + dec(errs[3]) + '$')
+page.ctx('P5 squares', 'Their squares, $' + '$, $'.join(fmt(e * e, 2) for e in errs[:3]) + '$ and $' + fmt(errs[3] ** 2, 2)
+         + '$, add to $' + fmt(sum(e * e for e in errs), 1) + '$, a mean of $' + fmt(sum(e * e for e in errs) / 4, 1) + ' = ')
+page.ctx('P5 samples', f'every one of the $4^3 = {count}$ ordered samples')
 print(f'  P5: mean of the sample covariance over all {count} ordered samples of 3 = {tot / count} = population covariance')
 page.done()
