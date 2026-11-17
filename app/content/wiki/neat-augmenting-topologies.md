@@ -174,9 +174,9 @@ The paper tested the combination on XOR, on pole balancing, and with ablations.
 
 Over 100 runs, NEAT found a solution in an average of 32 generations and 4,755 network evaluations (standard deviation 2,553). The average solution had 2.35 hidden nodes (standard deviation 1.11) and 7.48 enabled connections. The smallest possible solution, with one hidden node, was found in 22 runs. No run failed, and the slowest took 13,459 evaluations. The paper does not state what counted as a solution.
 
-**Pole balancing.** On balancing two poles with velocity inputs, NEAT needed an average of 3,600 evaluations over 120 runs, against 3,800 for ESP. The authors report the difference as not statistically significant. NEAT's solutions used 0 to 4 hidden nodes, where the fixed-topology methods used 10. The task without velocity inputs requires recurrent connections to estimate the missing velocities. There NEAT averaged 33,184 evaluations over 20 runs, against 169,466 for ESP and 840,000 for Gruau et al.'s Cellular Encoding. The generalization of the solutions did not differ significantly.
+**Pole balancing.** On balancing two poles with velocity inputs, NEAT needed an average of 3,600 evaluations over 120 runs, against 3,800 for ESP. The authors report the difference as not statistically significant. NEAT's solutions used 0 to 4 hidden nodes, where the fixed-topology methods used 10. The task without velocity inputs requires recurrent connections to estimate the missing velocities. There NEAT averaged 33,184 evaluations over 20 runs, against 169,466 for ESP and 840,000 for Gruau et al.'s Cellular Encoding. The generalization of the solutions did not differ significantly (Stanley and Miikkulainen, 2002, Tables 1 and 2).
 
-**Ablations.** The paper removed one component at a time on the pole-balancing task with velocities, with up to 1,000 generations per run. Averages exclude failed runs:
+**Ablations.** The paper removed one component at a time on the pole-balancing task with velocities, with up to 1,000 generations per run. Averages exclude failed runs (Stanley and Miikkulainen, 2002, Table 3):
 
 | Variant | Evaluations (average) | Failure rate |
 |---|---|---|
@@ -267,7 +267,7 @@ Part 4 of `neat_xor.py` varies these choices one at a time, 30 seeds each with a
 | Weights clamped to $[-4, 4]$ | 10,196 [4,915, 12,776] | 1 |
 | Weights clamped to $[-8, 8]$ | 8,720 [3,656, 12,900] | 0 |
 | Top 50% of each species reproduce | 6,501 [3,270, 11,646] | 2 |
-| Structural and weight mutations mutually exclusive | 10,127 [7,841, 16,534] | 7 |
+| Structural and weight mutations mutually exclusive | 10,367 [7,848, 19,082] | 6 |
 
 No single change brought the median near the paper's mean of 4,755. The gap likely comes from a combination of choices, or from details of the original code that the paper does not describe. One more setting was tested at 1,000 generations. Turning off the footnote rule, which lets only the two best species reproduce after more than 20 generations without progress, left 2 of 30 runs unsolved, against none with it.
 

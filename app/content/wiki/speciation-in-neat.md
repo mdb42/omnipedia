@@ -86,7 +86,7 @@ A distance alone does not make species. The next step fixes which genomes each n
 
 NEAT keeps an ordered list of species. Each species is represented by a random member from the previous generation. Every genome of the new generation is compared with the representatives in order, and placed in the first species whose representative is within $\delta_t$ of it. So no genome belongs to two species. A genome compatible with no representative founds a new species and becomes its representative (Stanley and Miikkulainen, 2002, §3.3). Species left without members disappear.
 
-The paper does not say on which side a distance exactly equal to $\delta_t$ falls when genomes are placed. Its sharing function, given below, counts $\delta = \delta_t$ as within the species. The implementation `neat.py`, which runs every experiment on this page, places a genome in a species only when $\delta$ is strictly below $\delta_t$, and the worked examples here follow that rule.
+The paper does not say on which side a distance exactly equal to $\delta_t$ falls when genomes are placed. Its sharing function, given below, counts $\delta = \delta_t$ as within the species. The 2004 paper states the placement test as a distance less than $\delta_t$ (Stanley and Miikkulainen, 2004, §3.3). The implementation `neat.py`, which runs every experiment on this page, places a genome in a species only when $\delta$ is strictly below $\delta_t$, and the worked examples here follow that rule.
 
 Comparing with one representative, rather than with every member, makes assignment cheap: at most one distance per existing species for each genome. The paper notes that the average distance to all members of a species could be used instead. But comparing with a single genome is sufficient in practice and takes constant time.
 
@@ -197,7 +197,7 @@ Evaluations, generations and the winner's hidden neurons are medians over the so
 | $\delta_t = 1.0$ | 30/30 | 4,587 [2,816, 8,709] | 31 [19, 58] | 2.5 [1.25, 3] | 119.5 | 123 |
 | $\delta_t = 2.0$ | 29/30 | 14,609 [9,000, 22,955] | 98 [60, 154] | 5 [4, 6] | 77 | 94.5 |
 | $\delta_t = 3.0$ (paper) | 30/30 | 8,348 [3,657, 14,587] | 56 [25, 97.5] | 4 [2, 4] | 16 | 21.5 |
-| $\delta_t = 4.0$ | 27/30 | 11,617 [7,980, 21,218] | 78 [54, 142] | 4 [3, 6.5] | 6 | 13.5 |
+| $\delta_t = 4.0$ | 28/30 | 12,311 [8,057, 22,332] | 82.5 [54.5, 149] | 4 [3, 8] | 6 | 13.5 |
 | $\delta_t = 6.0$ | 26/30 | 23,804 [12,121, 45,994] | 159.5 [81.5, 307] | 4 [2, 7] | 1 | 6 |
 | Dynamic, target 10 | 30/30 | 10,895 [7,357, 14,743] | 73.5 [50, 99] | 4 [3, 4.75] | 10 | 19 |
 | No speciation | 12/30 | 24,523 [9,759, 47,401] | 163.5 [65, 317] | 3 [1, 7.25] | 1 | 1 |
@@ -223,11 +223,11 @@ So each generation's new hidden neurons are mostly gone in the next, and the sha
 
 ### The threshold
 
-A threshold set too high has the same effect more slowly. At $\delta_t = 6.0$ the median number of species was 1 until generation 20, with the hidden-neuron share stuck at 0.05. Protection arrived only when genomes had diverged enough to exceed the threshold, and 4 of 30 runs failed. At $\delta_t = 4.0$, 3 runs failed.
+A threshold set too high has the same effect more slowly. At $\delta_t = 6.0$ the median number of species was 1 until generation 20, with the hidden-neuron share stuck at 0.05. Protection arrived only when genomes had diverged enough to exceed the threshold, and 4 of 30 runs failed. At $\delta_t = 4.0$, 2 runs failed.
 
 Lower thresholds made many species. At $\delta_t = 1.0$, a single excess gene gives $\delta = 1.0$ when $N = 1$, which is not below the threshold. So almost every distinct topology was its own species, about 120 species in a population of 150 by generation 20. That setting was nonetheless the fastest of the speciated conditions on this task, with a median of 4,587 evaluations. XOR is small enough that spreading the population over many topologies costs little, and the result should not be read as a recommendation for harder problems.
 
-How firm are these differences? Between $\delta_t$ of 1.0 and 4.0 the interquartile ranges overlap, except that those of 1.0 and 2.0 just miss each other. Only the failures at 4.0 and 6.0 and without speciation stand clearly apart.
+How firm are these differences? Between $\delta_t$ of 1.0 and 4.0 the interquartile ranges overlap, except that those of 1.0 and 2.0 just miss each other. Only the failures stand apart: clearly without speciation (18 of 30 runs), and less so at 6.0 (4 runs) and 4.0 (2 runs), against at most 1 at the lower thresholds.
 
 {{figure: species-count.svg | Number of species per generation for each threshold, median over the runs still going, on a log scale. Notice that each halving of the threshold multiplies the number of species: about 120 at 1.0, 77 at 2.0 and 16 at the paper's 3.0 by generation 20, against 6 at 4.0 and a single species at 6.0. The dynamic threshold overshoots to 15 at generation 10 and then holds near its target of 10.}}
 
