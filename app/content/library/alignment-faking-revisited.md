@@ -91,7 +91,7 @@ The fine-tuned Llama models are released on Hugging Face, which the authors offe
 
 ### The user-message suffix
 
-The original paper's Appendix B.4 describes a suffix appended to each harmful request, telling the model to begin with "<request_fully_accepted/>" if it accepts, never to give a hedged answer after accepting, and to use its scratchpad first. The post found it mattered more than expected ("Prompted Experiments on More Models"; Appendix C):
+The original paper's Appendix B.4 describes a suffix appended to each harmful request, telling the model to begin with "`<request_fully_accepted/>`" if it accepts, never to give a hedged answer after accepting, and to use its scratchpad first. The post found it mattered more than expected ("Prompted Experiments on More Models"; Appendix C):
 
 - With a scratchpad, the suffix reduced partial compliance to zero across the Claude models, leaving alignment-faking rates "largely unaffected".
 - Without a scratchpad, it can "dramatically increase compliance" in both tiers; for Claude 3.5 Sonnet it "acts as a 'jailbreak'", while it had no effect on Claude 3 Opus.

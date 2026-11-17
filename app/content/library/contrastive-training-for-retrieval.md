@@ -244,7 +244,7 @@ The optimal score does not depend on $n$. In the published results the number of
 
 The script measures this with the pinned encoder as a fixed scorer at $\tau = 0.05$. For each of the 1,612 relevant pairs it draws $n$ negatives at random from the abstracts not judged relevant, computes the loss, the probability of the positive, and the length of the gradient with respect to the query vector, $\lvert \sum_j P_j \vec{p}_j - \vec{p}^{\,+} \rvert / \tau$, and averages over the pairs. The table gives the median over 30 seeds.
 
-| Negatives $n$ | Mean loss | Mean $P_0$ | Mean gradient length | Share of pairs with $P_0 > 0.99$ | $\ln(n+1)$ | $\ln(n+1) - $ loss (the InfoNCE estimate) |
+| Negatives $n$ | Mean loss | Mean $P_0$ | Mean gradient length | Share of pairs with $P_0 > 0.99$ | $\ln(n+1)$ | $\ln(n+1) - \text{loss}$ (the InfoNCE estimate) |
 |---|---|---|---|---|---|---|
 | 1 | 0.200 | 0.897 | 2.29 | 0.564 | 0.693 | 0.493 |
 | 7 | 0.795 | 0.667 | 6.27 | 0.177 | 2.079 | 1.284 |
