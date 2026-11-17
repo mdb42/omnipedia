@@ -177,6 +177,10 @@ shown('oil largest gap', str(max(oil)))
 show('geometric P(gap > 60)', 100 * (1 - theta) ** 60, 2)
 show('oil share gap > 60', 100 * sum(c for g, c in oilc.items() if g > 60) / n_oil, 2)
 out['oil'] = {'counts': sorted(oilc.items()), 'theta': theta, 'n': n_oil}
+# the caption of the figure: the empirical share above g is below the geometric line at 5 and 10, above from 20
+surv = lambda g_: sum(c for k_, c in oilc.items() if k_ > g_) / n_oil  # noqa: E731
+assert surv(5) < (1 - theta) ** 5 and surv(10) < (1 - theta) ** 10
+assert all(surv(g_) > (1 - theta) ** g_ for g_ in (20, 30, 40, 60, 100))
 # Rice code with k = 3 on oil (from /wiki/index-compression): 5,000 bits
 show('oil Rice bits per gap', 5000 / n_oil, 2)
 # the pooled gaps
@@ -283,6 +287,20 @@ for beta in (-2.0, 0.0, 0.5, 1.0, 3.0):
     deriv = (mean(softmax(z, beta + eps), z) - mean(softmax(z, beta - eps), z)) / (2 * eps)
     assert abs(deriv - var) < 1e-6 and var > 0
 assert abs(mean(softmax(z, 400.0), z) - max(z)) < 1e-9 and abs(mean(softmax(z, -400.0), z) - min(z)) < 1e-9
+# H'(beta) = -beta Var_beta(z); with tied top scores the entropy tends to ln(number of ties)
+for beta in (-1.5, -0.3, 0.4, 1.0, 2.5):
+    p_ = softmax(z, beta)
+    m0 = mean(p_, z)
+    var = mean(p_, [(v - m0) ** 2 for v in z])
+    eps = 1e-5
+    dH = (H(softmax(z, beta + eps)) - H(softmax(z, beta - eps))) / (2 * eps)
+    assert abs(dH + beta * var) < 1e-6
+assert H(softmax(z, 300.0)) < 1e-9                     # the top score after T is unique
+assert abs(H(softmax([0.0, 1.0, 1.0], 200.0)) - math.log(2)) < 1e-9
+# the mean of the truncated exponential on [0, 1] increases with lambda and tends to 1/2 and 0
+_tm = lambda l_: math.exp(l_) / (math.exp(l_) - 1) - 1 / l_  # noqa: E731
+assert all(_tm(a_) < _tm(b_) for a_, b_ in zip((-50, -5, -1, -0.1, 0.1, 1), (-5, -1, -0.1, 0.1, 1, 5)))
+assert abs(_tm(-1e-4) - 0.5) < 1e-4 and _tm(-500.0) < 0.003
 # the entropy of the maximum entropy distribution as a function of the expected score
 curve = []
 for i in range(-40, 121):

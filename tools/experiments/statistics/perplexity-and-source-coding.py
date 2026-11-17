@@ -405,6 +405,14 @@ show('log2 1/p gap 1', -math.log2(gapc[1] / P), 2)
 shown('longest Huffman gap code', str(max(hlg.values())))
 show('perplexity gaps', 2 ** Hg, 0)
 show('gamma perplexity', 2 ** float(Lgam), 0)
+# the gamma code's implied distribution itself: entropy 3 bits (perplexity 8), half its mass on the gap 1
+# (the 2^k gaps with k offset bits each have 2k + 1 bits; summed by blocks, checked gap by gap for small k)
+Hq_gamma = sum(Fr(2 ** k * (2 * k + 1), 2 ** (2 * k + 1)) for k in range(200))
+assert sum(Fr(gamma_bits(g), 2 ** gamma_bits(g)) for g in range(1, 2 ** 12)) == \
+    sum(Fr(2 ** k * (2 * k + 1), 2 ** (2 * k + 1)) for k in range(12))
+assert abs(float(Hq_gamma) - 3) < 1e-9 and Fr(1, 2 ** gamma_bits(1)) == Fr(1, 2)
+for g in (1, 2, 3, 4, 7, 8, 1000, 1023, 1024):          # between 1/(2 G^2) and 2/G^2
+    assert Fr(1, 2 * g * g) <= Fr(1, 2 ** gamma_bits(g)) < Fr(2, g * g)
 show('MB entropy', Hg * P / 8 / 1e6, 3)
 show('MB Huffman gaps', float(Lhg) * P / 8 / 1e6, 3)
 show('MB gamma', float(Lgam) * P / 8 / 1e6, 3)
@@ -553,6 +561,10 @@ for i in range(len(va)):
 total_bits = math.fsum(parts)
 code_bits = math.ceil(total_bits)
 shown('sequence code bits', f'{code_bits:,}')
+show('log2 1/Q', total_bits, 1)
+arith_bits = math.ceil(total_bits + 2)                 # the cited two-bit bound for an arithmetic coder
+shown('arithmetic coder bound', f'{arith_bits:,}')
+assert f'{arith_bits / 8 / 1000:.1f}' == '35.6'
 show('sequence code kB', code_bits / 8 / 1000, 1)
 show('raw kB', len(va) / 1000, 1)
 show('zlib kB', len(zlib.compress(raw, 9)) / 1000, 1)

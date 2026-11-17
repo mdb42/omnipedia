@@ -272,6 +272,13 @@ gY = lambda y: phi(math.log(y), 1, 2) / y  # noqa: E731
 Dlog = simpson(lambda u: fY(math.exp(u)) * math.log(fY(math.exp(u)) / gY(math.exp(u))) * math.exp(u), -12, 12, 40000)
 assert close(Dlog, kl_normal(0, 1, 1, 2)), Dlog
 
+# an improper but finite divergence: f = 1, g = 2x on [0, 1] gives 1 - ln 2 (midpoint rule; g(0) = 0)
+_n = 2000000
+assert abs(math.fsum(-math.log(2 * (i + 0.5) / _n) for i in range(_n)) / _n - (1 - LN2)) < 1e-5
+# the bound used in the equality case of Gibbs' inequality: (t - 1 - ln t) / t >= 0.15 for t >= 2
+assert (1 - LN2) / 2 > 0.15 and all((t_ - 1 - math.log(t_)) / t_ >= (1 - LN2) / 2 for t_ in (2, 2.5, 4, 10, 1e3, 1e9))
+show('rounded-input ln ratio', math.log(21.60 / 18.37), 4)
+show('rounded-input quadratic term', (18.37 ** 2 + (127.41 - 125.37) ** 2) / (2 * 21.60 ** 2), 4)
 # ------------------------------------------------------------------ 6. the Gaussian maximizes entropy
 print('== 6. Maximum entropy at a given variance')
 # three densities with variance 1; gap = h(normal) - h(f) = D(f || normal with the same mean and variance)
@@ -371,7 +378,7 @@ show('two-bin entropy + ln delta (abs)', abs(Hq + math.log(0.5)), 4)
 show('h uniform 3/4 (abs)', abs(math.log(0.75)), 4)
 # Problem 3: temperature conversion F = 1.8 C + 32
 show('ln 1.8', math.log(1.8), 4)
-show('log2 1.8', math.log2(1.8), 4)
+show('log2 1.8', math.log2(1.8), 3)
 # Problem 4 uses section 7's numbers; the entropy of the second reading given the first
 show('h second reading bits', 0.5 * math.log2(TWO_PI_E * s2 ** 2), 2)
 show('h second given first bits', 0.5 * math.log2(TWO_PI_E * s2 ** 2 * (1 - rho ** 2)), 2)
