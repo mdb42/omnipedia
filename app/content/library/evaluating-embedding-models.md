@@ -5,7 +5,7 @@ tags: information retrieval, dense retrieval, embeddings, evaluation, benchmarks
 topic: text-embeddings-and-dense-retrieval
 ---
 
-This unit has embedded Cranfield's 1,400 abstracts and this site's 11,264 passages with one small encoder, `all-MiniLM-L6-v2`. A second encoder of the same size produces vectors of the same 384 dimensions and could be dropped in without changing a line of the retrieval code. Its model card says it is built on the first and "optimized for retrieval tasks". Does that mean it would retrieve this site's pages better?
+This unit has embedded Cranfield's 1,400 abstracts and this site's 11,264 passages with one small encoder, `all-MiniLM-L6-v2`. A second encoder of the same size produces vectors of the same 384 dimensions and could be dropped in without changing a line of the retrieval code. Its model card says it is built on the first and lists "Optimized for retrieval tasks" among its properties. Does that mean it would retrieve this site's pages better?
 
 A card's claim, like a benchmark score, is evidence, and it does not settle the matter. An **embedding model** in this article is a bi-encoder used for first-stage retrieval, as [[dense-passage-retrieval|dense passage retrieval]] defines it. Evaluating one means choosing measures that fit that job, reading public benchmarks for what they test, and then comparing candidates on one's own collection with enough queries to tell a difference from noise. On Cranfield and on this site's queries the two encoders turn out to be indistinguishable. What does make a difference is which measure is asked for and how the judgments were collected.
 
