@@ -79,7 +79,7 @@ None of the operators is better in general. Low disruption helps when good combi
 
 ### Bit-flip mutation
 
-**Bit-flip mutation** flips each bit independently with probability $p_m$. Flipping positions 2 and 7 of 11001100 gives 10001110. The common default $p_m = 1/L$ flips one bit on average. It is also the rate used in the standard analysis of the (1+1) EA, which keeps one parent and accepts its mutant if it is no worse. With $p_m = 1/L$, the (1+1) EA's expected time to optimize any linear function of $L$ bits is $\Theta(L \log L)$ (Droste, Jansen and Wegener, 2002).
+**Bit-flip mutation** flips each bit independently with probability $p_m$. Flipping positions 2 and 7 of 11001100 gives 10001110. The common default $p_m = 1/L$ flips one bit on average. It is also the rate used in the standard analysis of the (1+1) EA, which keeps one parent and accepts its mutant if it is no worse. With $p_m = 1/L$, the (1+1) EA's expected time to optimize any linear function of $L$ bits is $O(L \log L)$, and $\Theta(L \log L)$ when every weight is nonzero (Droste, Jansen and Wegener, 2002).
 
 **Example (children that mutation leaves unchanged).** At $p_m = 1/L$ with $L = 100$, more than a third of children leave mutation with no bit flipped. The probability of no flip is $(1 - 1/L)^L$, which approaches $1/e = 0.3679$ as $L$ grows. The probability of exactly one flip is $L \cdot \frac{1}{L} (1 - 1/L)^{L-1} = (1 - 1/L)^{L-1}$, which approaches the same limit from above:
 
@@ -144,7 +144,7 @@ When the variables are real numbers, a vector of floating-point values avoids th
 
 $$\tfrac{1}{2} p_1 + \tfrac{1}{2} p_2, \qquad \tfrac{3}{2} p_1 - \tfrac{1}{2} p_2, \qquad -\tfrac{1}{2} p_1 + \tfrac{3}{2} p_2,$$
 
-here 3.5, 0.5 and 6.5. The usual description keeps the best two of the three, which costs three evaluations per crossover.
+here 3.5, 0.5 and 6.5. Wright keeps the best two of the three, which costs three evaluations per crossover.
 
 Both operators produce a few fixed points. Blend crossover lets a random child land anywhere near the parents.
 
