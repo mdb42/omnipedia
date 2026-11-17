@@ -96,7 +96,7 @@ The headline problem cuts both ways. *IT* in Reuters is almost always the pronou
 
 ### Lowercasing is not case folding
 
-A natural assumption is that case folding means calling a lowercase function, but outside the unaccented Latin alphabet it does not. Unicode distinguishes **lowercasing** from **case folding**, which is designed for caseless matching:
+A natural assumption is that case folding means calling a lowercase function, but outside the unaccented Latin alphabet it does not. Unicode distinguishes **lowercasing** from **case folding**, which is designed for caseless matching (The Unicode Standard, section 5.18):
 
 - The German *ß* is already lowercase, so lowercasing *Straße* leaves it unchanged. Case folding maps it to *strasse*, so that it matches the capitalized spelling *STRASSE*.
 - Turkish has both a dotted and a dotless *i*, each with its own capital. The capital *İ* (dotted) lowercases to *i* with a combining dot, two code points, unless the software applies Turkish-specific rules. Default folding also maps the undotted capital *I* to the dotted *i*, where Turkish requires the dotless *ı*.
@@ -157,7 +157,7 @@ The four forms applied to a few strings show what each one does. The numbers are
 
 The Ångström row shows a quieter case. Unicode has a separate code point, U+212B ANGSTROM SIGN, that is canonically equivalent to the letter *Å* (U+00C5), so even NFC replaces it. The last three rows change only under the compatibility forms. (Computed with Python's `unicodedata` module in `tools/experiments/textproc/normalization.py`.)
 
-Many indexing pipelines apply NFKC, often combined with case folding, as an early normalization step. Compatibility mappings do discard some distinctions, such as a superscript *²* in mathematical text, so a system that needs them indexes NFC text instead. Without NFKC, two common sources of text silently fail to match ordinary queries: PDFs, where ligatures are common, and East Asian sources, where full-width forms are common. The [[document-delineation|delineation article]] describes where these characters come from.
+Many indexing pipelines apply NFKC, often combined with case folding, as an early normalization step. Lucene's ICU normalization filter, for example, by default combines NFKC normalization with case folding (Apache Software Foundation, Lucene 10 documentation for `ICUNormalizer2Filter`). Compatibility mappings do discard some distinctions, such as a superscript *²* in mathematical text, so a system that needs them indexes NFC text instead. Without NFKC, two common sources of text silently fail to match ordinary queries: PDFs, where ligatures are common, and East Asian sources, where full-width forms are common. The [[document-delineation|delineation article]] describes where these characters come from.
 
 ## Other variation
 
@@ -262,7 +262,8 @@ Every rule so far compares whole words. *Connected*, *connecting*, and *connecti
 
 ## References
 
+- Apache Software Foundation. *Apache Lucene* 10 documentation: class `org.apache.lucene.analysis.icu.ICUNormalizer2Filter`. https://lucene.apache.org/core/
 - Lita, L. V., Ittycheriah, A., Roukos, S., and Kambhatla, N. (2003). tRuEcasIng. In *Proceedings of ACL 2003*, 152–159.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2.3. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.2 and 5.1. Cambridge University Press.
 - The Unicode Consortium. Unicode Standard Annex #15: Unicode Normalization Forms. https://www.unicode.org/reports/tr15/
 - The Unicode Consortium. *The Unicode Standard*, section 5.18, Case Mappings. https://www.unicode.org/standard/standard.html
