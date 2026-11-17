@@ -239,4 +239,4 @@ Every method so far has learned from judgments. The last article of the unit, [[
 - Plackett, R. L. (1975). The analysis of permutations. *Applied Statistics*, 24(2), 193–202.
 - Qin, T., and Liu, T.-Y. (2013). Introducing LETOR 4.0 datasets. arXiv:1306.2597.
 - Ravikumar, P., Tewari, A., and Yang, E. (2011). On NDCG consistency of listwise ranking methods. In *Proceedings of AISTATS 2011*, PMLR 15, 618–626.
-- Xia, F., Liu, T.-Y., Wang, J., Zhang, W., and Li, H. (2008). Listwise approach to learning to rank: Theory and algorithm. In *Proceedings of ICML 2008*.
+- Xia, F., Liu, T.-Y., Wang, J., Zhang, W., and Li, H. (2008). Listwise approach to learning to rank: Theory and algorithm. In *Proceedings of ICML 2008*, 1192–1199.

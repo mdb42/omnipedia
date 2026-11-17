@@ -262,5 +262,5 @@ This article closes the unit. Its methods all took the features as given; [[feat
 
 - Chuklin, A., Markov, I., and de Rijke, M. (2015). *Click Models for Web Search*. Morgan & Claypool.
 - Craswell, N., Zoeter, O., Taylor, M., and Ramsey, B. (2008). An experimental comparison of click position-bias models. In *Proceedings of WSDM 2008*, 87–94.
-- Joachims, T., Swaminathan, A., and Schnabel, T. (2017). Unbiased learning-to-rank with biased feedback. In *Proceedings of WSDM 2017*. https://doi.org/10.1145/3018661.3018699
+- Joachims, T., Swaminathan, A., and Schnabel, T. (2017). Unbiased learning-to-rank with biased feedback. In *Proceedings of WSDM 2017*, 781–789. https://doi.org/10.1145/3018661.3018699
 - Wang, X., Golbandi, N., Bendersky, M., Metzler, D., and Najork, M. (2018). Position bias estimation for unbiased learning to rank in personal search. In *Proceedings of WSDM 2018*, 610–618.

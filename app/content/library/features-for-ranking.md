@@ -41,7 +41,7 @@ LETOR is a set of benchmark datasets released by Microsoft Research Asia, each a
 
 ### LETOR 3.0
 
-Qin et al. (2010, §3.3) state the principles the features were chosen by: to cover as many classical retrieval features as possible, to reproduce features from recent papers that used the same corpora, and to keep the settings of the original papers. For the web corpus ".gov" there are 64 features (their Table 2). Each of the first forty is computed five times, once for each of five **streams**: the body, the anchor text of incoming links, the title, the URL, and the whole document.
+Qin et al. (2010, §3.3) state the principles the features were chosen by: to cover as many classical retrieval features as possible, to reproduce features proposed in recent SIGIR papers that used the same corpora, and to keep the settings of the original papers. For the web corpus ".gov" there are 64 features (their Table 2). Each of the first forty is computed five times, once for each of five **streams**: the body, the anchor text of incoming links, the title, the URL, and the whole document.
 
 | Feature ids | What is computed, for each of the five streams | Class |
 |---|---|---|
@@ -73,7 +73,7 @@ $$\mathit{idf}(q_i) = \log \frac{\lvert C \rvert - \mathit{df}(q_i) + 0.5}{\math
 
 with $\lvert C \rvert$ the number of documents in the collection and $\mathit{df}(q_i)$ the number whose stream contains the term. The paper writes $\log$ without a base; the worked problems below use the natural logarithm. BM25 is the form of [[okapi-bm25|Okapi BM25]] with $k_1 = 2.5$, $b = 0.8$ and $k_3 = 0$ for these features, each stream using its own average length. The language model features follow [[language-models-for-retrieval|language models for retrieval]], with discount 0.7 for LMIR.ABS, $\mu = 2000$ for LMIR.DIR and $\lambda = 0.1$ for LMIR.JM. PageRank is multiplied by $10^5$ and HostRank by $10^3$ because the raw values are very small.
 
-The medical corpus OHSUMED has 45 features (their Table 3), fifteen for each of three streams (title, abstract, and both together). They are ten variants of term frequency and IDF, among them $\sum \log(c(q_i, d) + 1)$ and forms normalized by the stream's length, then BM25, the logarithm of BM25, and the three language model scores. These logarithmic variants are there for a reason the course text gives, as the course article reports it: a learned linear combination is good at weighting features but not at inventing nonlinear scalings of them, so the scalings are supplied as separate features. Burges et al. (2005, §6.1) did the same for their 569 features, replacing counts by their logarithms "both to reduce the range, and to allow the net to more easily learn multiplicative relationships".
+The medical corpus OHSUMED has 45 features (their Table 3), fifteen for each of three streams (title, abstract, and both together). They are ten variants of term frequency and IDF, among them $\sum \log(c(q_i, d) + 1)$ and forms normalized by the stream's length, then BM25, the logarithm of BM25, and the three language model scores. These logarithmic variants serve a point the course text makes (Manning, Raghavan and Schütze, 2008, §15.4.2): machine learning is "very good at producing optimal weights for features in a linear combination" but "not good at coming up with good nonlinear scalings of basic measurements", so the scalings are supplied as separate features. Burges et al. (2005, §6.1) did the same for their 569 features, replacing counts by their logarithms "both to reduce the range, and to allow the net to more easily learn multiplicative relationships".
 
 Three things are worth reading off the catalogue.
 
@@ -220,7 +220,7 @@ $$\sum_{\text{internal nodes}} \mathrm{gain} = \mathrm{SSE}(\text{root}) - \sum_
 
 The right side is the squared error of predicting the overall mean minus the squared error of the tree's own predictions. So the gains are a complete accounting: they split the error the tree removes among its splits, and nothing is left over.
 
-The **split-gain importance** of a feature is the sum of the gains of all the splits that use it, over all the trees of an ensemble. By the identity, the importances of one tree sum to the error that tree removes from its targets. LightGBM, a gradient-boosting library, reports this quantity as the importance of type "gain", which the documentation of its `Booster.feature_importance` describes as "total gains of splits which use the feature"; its default type, "split", gives the "numbers of times the feature is used in a model" (LightGBM, Python package source, 2026).
+The **split-gain importance** of a feature is the sum of the gains of all the splits that use it, over all the trees of an ensemble. By the identity, the importances of one tree sum to the error that tree removes from its targets. As of November 2026, LightGBM, a gradient-boosting library, reports this quantity as the importance of type "gain", which the documentation of its `Booster.feature_importance` describes as "total gains of splits which use the feature"; its default type, "split", gives the "numbers of times the feature is used in a model" (LightGBM, Python package source, 2026).
 
 **By hand.** Six documents have a feature $x_1$ with values 1 to 6, a second feature $x_2$ with values 0, 0, 1, 0, 1, 0, and labels 0, 0, 1, 0, 2, 2. The mean label is $5/6$ and the squared error at the root is $9 - 25/6 = 29/6$. The best first split is $x_1 \le 4$: the left side has labels 0, 0, 1, 0 with mean $1/4$, the right side 2, 2 with mean 2, and the gain is $\tfrac{4 \times 2}{6}(2 - \tfrac{1}{4})^2 = 49/12$. On the left side, splitting on $x_2$ isolates the document labeled 1, with gain $\tfrac{3 \times 1}{4}(1 - 0)^2 = 3/4$. Every leaf is now pure, and $49/12 + 3/4 = 58/12 = 29/6$, the whole error at the root, as the identity requires. The importance of $x_1$ is $49/12$, or 0.845 of the total, and that of $x_2$ is $3/4$, or 0.155. Had the tree split on $x_2$ first, that split would have gained $4/3$, not $3/4$: the same feature, credited differently, because gain depends on where in the tree a feature is used.
 
@@ -264,7 +264,7 @@ By the grouping established above, columns 37 to 40 are the BM25 score and the t
 
 **Proved on this page.** A feature constant within each query cannot affect the ranking of a linear model or any loss built on within-query score differences. Shifting features by query-dependent constants changes neither such a model's rankings nor its training; scaling them by query-dependent factors changes the class of rankers. A tree is unchanged by any strictly increasing transformation of a feature. The gain of a split is $\frac{n_L n_R}{n_L + n_R}(\bar y_L - \bar y_R)^2$, and the gains of a tree sum to the squared error it removes. A feature never used in a split has permutation importance zero.
 
-**Cited.** The LETOR feature lists, formulas and parameters (Qin et al., 2010; Qin and Liu, 2013), the description of the Yahoo! features (Chapelle and Chang, 2011), permutation importance (Breiman, 2001), and LightGBM's definitions of its importance types.
+**Cited.** The LETOR feature lists, formulas and parameters (Qin et al., 2010; Qin and Liu, 2013), the description of the Yahoo! features (Chapelle and Chang, 2011), the remark on nonlinear scalings (Manning, Raghavan and Schütze, 2008), permutation importance (Breiman, 2001), and LightGBM's definitions of its importance types.
 
 **Observed in the files.** That LETOR's query-level normalization is min-max within the query; that columns 21 to 40 and 41 to 46 of MQ2008 do not follow the documented order; that six columns of the normalized file are zero throughout.
 
@@ -303,9 +303,10 @@ With features in hand, the unit turns to the losses. [[ranking-svm|Ranking SVM]]
 ## References
 
 - Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
-- Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of the 22nd International Conference on Machine Learning (ICML 2005)*, 89–96.
+- Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
 - Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
-- Joachims, T. (2002). Optimizing search engines using clickthrough data. In *Proceedings of the Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2002)*, 133–142.
+- Joachims, T. (2002). Optimizing search engines using clickthrough data. In *Proceedings of KDD 2002*, 133–142.
 - LightGBM, Python package source (2026). Docstring of `lightgbm.Booster.feature_importance`, file `python-package/lightgbm/basic.py` of github.com/microsoft/LightGBM, master branch (read November 2026); the same text is published at lightgbm.readthedocs.io.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 15.4.2. Cambridge University Press.
 - Qin, T., and Liu, T.-Y. (2013). Introducing LETOR 4.0 datasets. arXiv:1306.2597.
 - Qin, T., Liu, T.-Y., Xu, J., and Li, H. (2010). LETOR: A benchmark collection for research on learning to rank for information retrieval. *Information Retrieval*, 13(4), 346–374. Section, table and equation numbers follow the authors' preprint.

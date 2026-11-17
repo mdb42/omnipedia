@@ -52,11 +52,11 @@ second derivatives, `listnet_grad`, `listmle_grad`, `fit_tree` and `LambdaMART`,
     <venv>/python lambdarank-and-lambdamart.py   # lambdarank-and-lambdamart: swap identity, one boosting round by hand on
                                                  # six abstracts of query 185, Newton steps (diagonal against exact),
                                                  # LambdaLoss inequalities, LambdaMART on Cranfield (30 fold assignments)
-                                                 # and MQ2008; about 45 minutes; --cached reuses the long runs saved in
+                                                 # and MQ2008; about 35 minutes; --cached reuses the long runs saved in
                                                  # data/lambdarank-and-lambdamart.json; --quick skips them
     <venv>/python listwise-losses.py             # listwise-losses: Plackett-Luce properties by enumeration, ListNet and
                                                  # ListMLE losses and gradients, the nDCG-inconsistency example, both on
-                                                 # Cranfield (30 fold assignments) and MQ2008 (30 seeds); about 20 minutes;
+                                                 # Cranfield (30 fold assignments) and MQ2008 (30 seeds); about 4 to 5 minutes;
                                                  # --quick runs the exact parts only (either Python)
     <venv>/python learning-from-clicks.py        # learning-from-clicks: simulated clicks with a known position-bias model
                                                  # over the Cranfield judgments; exact expectations of the naive and the

@@ -28,7 +28,7 @@ Joachims (2002, §6) names the one thing that differs in retrieval. In ordinal r
 
 ## The optimization problem
 
-Fix the notation of this unit. A query $q$ has candidates $d_1, \dots, d_n$. The pair $(q, d_i)$ is described by a feature vector $\mathbf{x}_i \in \mathbb{R}^m$, which the course text writes $\Psi(d_i, q)$; [[features-for-ranking|Features for Ranking]] says what goes into it. The label $y_i$ is the grade, with larger meaning better. The model is linear, with score $s_i = \mathbf{w}^{\mathsf{T}}\mathbf{x}_i$. The set $I$ holds the ordered pairs $(i, j)$ of candidates of the same query with $y_i > y_j$, the more relevant document first. With several training queries the pairs of all of them are pooled, and a pair never joins documents of different queries.
+Fix the notation of this unit. A query $q$ has candidates $d_1, \dots, d_n$. The pair $(q, d_i)$ is described by a feature vector $\mathbf{x}_i \in \mathbb{R}^m$, which the course text writes $\psi(d_i, q)$ (Manning, Raghavan and Schütze, 2008, §15.4.2); [[features-for-ranking|Features for Ranking]] says what goes into it. The label $y_i$ is the grade, with larger meaning better. The model is linear, with score $s_i = \mathbf{w}^{\mathsf{T}}\mathbf{x}_i$. The set $I$ holds the ordered pairs $(i, j)$ of candidates of the same query with $y_i > y_j$, the more relevant document first. With several training queries the pairs of all of them are pooled, and a pair never joins documents of different queries.
 
 A weight vector $\mathbf{w}$ ranks a pair correctly when $s_i > s_j$. Joachims (2002, §4.1) first asks for the $\mathbf{w}$ that ranks the largest number of pairs correctly, and notes that finding it is NP-hard. He then relaxes the count exactly as the soft-margin SVM relaxes the count of training errors. His Optimization Problem 1 (eqs. 12 to 14) is, in the unit's notation,
 
@@ -321,5 +321,6 @@ The hinge loss has no gradient where a pair sits exactly on the margin and a zer
 ## References
 
 - Herbrich, R., Graepel, T., and Obermayer, K. (2000). Large margin rank boundaries for ordinal regression. In A. J. Smola, P. Bartlett, B. Schölkopf, and D. Schuurmans (Eds.), *Advances in Large Margin Classifiers*, 115–132. MIT Press. Equation, theorem and section numbers follow the first author's copy of the chapter, where it is chapter 2.
-- Joachims, T. (2002). Optimizing search engines using clickthrough data. In *Proceedings of the Eighth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD 2002)*, 133–142.
+- Joachims, T. (2002). Optimizing search engines using clickthrough data. In *Proceedings of KDD 2002*, 133–142.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 15.4.2. Cambridge University Press.
 - Qin, T., and Liu, T.-Y. (2013). Introducing LETOR 4.0 datasets. arXiv:1306.2597.
