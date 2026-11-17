@@ -267,6 +267,9 @@ assert all((r * c - 1) - ((r - 1) + (c - 1)) == (r - 1) * (c - 1) for r in range
 dmin = min(by_d, key=by_d.get)
 dpeak = max(range(dmin, 65), key=by_d.get)
 assert (dmin, dpeak) == (37, 51) and min(d for d in by_d if by_d[d] < 0.01) == 17
+hump = [by_d[d] for d in range(45, 53)]
+chk(min(hump), '0.0069'); chk(max(hump), '0.0071'); assert max(hump) == by_d[51] and all(by_d[d] > by_d[d - 1] for d in range(38, 45))
+assert max(by_d[d] for d in range(53, 65)) < min(hump) and max(by_d[d] for d in range(30, 45)) < min(hump)
 chk(by_d[37], '0.0032'); chk(by_d[51], '0.0071'); chk(by_d[17], '0.0097'); chk(by_d[37] - med, '0.0007')
 chk(max(sh), '0.0026'); chk(by_d[37] / max(sh), '1.2')
 line_lengths = [len(x) for x in text.split('\n') if x]

@@ -353,6 +353,15 @@ for seed in range(30):
 chk(quantile(part, 0.5), '2.4466'); chk(quantile(part, 0.25), '2.4466'); chk(quantile(part, 0.75), '2.4467')
 chk(pooled_floor - quantile(part, 0.5), '0.0053')
 chk((pooled_floor - math.fsum(wf) / 9) - (pooled_floor - quantile(part, 0.5)), '0.0472')
+# the full accounting of the gap between the two floors
+whole_vs_avg, avg_vs_val = Jt['HY_X'] - math.fsum(wf) / 9, math.fsum(wf) / 9 - Jv['HY_X']
+chk(whole_vs_avg, '0.0525'); chk(avg_vs_val, '0.0260')
+assert close(whole_vs_avg + avg_vs_val, Jt['HY_X'] - Jv['HY_X'], 1e-12)
+assert sorted(wf + [Jv['HY_X']]).index(Jv['HY_X']) == 1 and sum(1 for x in wf if x > Jv['HY_X']) == 8
+# degrees of freedom of the null nine-way split: (s_a - 1)(9 - 1) for each previous character a
+succ = Counter(a for a, _ in set(pooled))
+assert (len(succ), sum(succ.values())) == (65, 1380)
+chk(8 * (sum(succ.values()) - len(succ)) / (2 * len(pooled)), '0.0052')
 print(f'  floors: train {Jt["HY_X"]:.4f}, val {Jv["HY_X"]:.4f}; random samples median {quantile(sub, 0.5):.4f} '
       f'(IQR {quantile(sub, 0.25):.4f} to {quantile(sub, 0.75):.4f}); nine windows {min(wf):.4f} to {max(wf):.4f}, '
       f'mean {math.fsum(wf) / 9:.4f}; random partitions median {quantile(part, 0.5):.4f} '

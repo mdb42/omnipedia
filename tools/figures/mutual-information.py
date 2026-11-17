@@ -41,7 +41,7 @@ dmin = min(range(len(mi)), key=mi.__getitem__)
 ax.annotate(f'lowest: {mi[dmin]:.4f} at d = {ds[dmin]}', (ds[dmin], mi[dmin]), xytext=(15, 0.03), color=C.text, fontsize=11,
             arrowprops=dict(arrowstyle='-', color=C.muted, lw=0.8))
 dpk = max(range(dmin, len(mi)), key=mi.__getitem__)
-ax.annotate(f'second peak: {mi[dpk]:.4f} at d = {ds[dpk]}', (ds[dpk], mi[dpk]), xytext=(38, 0.06), color=C.text, fontsize=11,
+ax.annotate(f'second hump, highest: {mi[dpk]:.4f} at d = {ds[dpk]}', (ds[dpk], mi[dpk]), xytext=(30, 0.06), color=C.text, fontsize=11,
             arrowprops=dict(arrowstyle='-', color=C.muted, lw=0.8))
 ax.text(65.5, sh['min'] * 0.93, f'30 shuffles, adjacent characters: {sh["min"]:.4f} to {sh["max"]:.4f} bits',
         color=C.series[1], fontsize=11, ha='right', va='top')
