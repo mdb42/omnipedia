@@ -48,7 +48,7 @@ because all six cross terms vanish. Write $A_i$, $B_j$, $C_{ij}$ and $E_{ijl}$ f
 
 The first three parts add up to the between-cells sum of squares $r\sum_i\sum_j(\bar{x}_{ij} - \bar{x})^2$, the $SSB$ of a one-way analysis that treats the $ab$ cells as groups, and $SS_E$ is that analysis's $SSW$. The degrees of freedom split the same way: $a - 1$ for A, $b - 1$ for B, $(a - 1)(b - 1)$ for the interaction and $ab(r - 1)$ within cells, which add up to $abr - 1$.
 
-**The tests.** For independent normal observations with a common variance, each of the three mean squares, divided by the within-cells mean square $SS_E/[ab(r - 1)]$, has an $F$ distribution under its own null hypothesis (no effect of A, no effect of B, no interaction), with the degrees of freedom just listed. This article states those three distributions and does not prove them. They follow from the general normal theory of tests of linear hypotheses, which Scheffé (1959) develops and applies to the two-way layout.
+**The tests.** For independent normal observations with a common variance, each of the three mean squares, divided by the within-cells mean square $SS_E/[ab(r - 1)]$, has an $F$ distribution under its own null hypothesis (no effect of A, no effect of B, no interaction), with the degrees of freedom just listed. This article states those three distributions and does not prove them. They follow from the general normal theory of tests of linear hypotheses, which Scheffé (1959) develops in his second chapter and applies to the two-way layout in his fourth.
 
 **Example (age group and sex).** The script drew 5 men and 5 women at random from each of the four NHANES age groups (seed 1), so $a = 4$, $b = 2$ and $r = 5$. The cell means, in mm Hg:
 
