@@ -1,0 +1,2300 @@
+{
+ "ict": {
+  "bm25|150 to 299 words": [
+   [
+    0.7944947209653092,
+    0.7743897866596678,
+    0.8028486027081533
+   ],
+   [
+    0.8499145551940585,
+    0.8349365990743047,
+    0.8611542950513538
+   ]
+  ],
+  "bm25|300 words or more": [
+   [
+    0.6992175560853353,
+    0.6706349206349206,
+    0.7296747967479675
+   ],
+   [
+    0.777764872886824,
+    0.7601078331733094,
+    0.7982095625241966
+   ]
+  ],
+  "bm25|all": [
+   [
+    0.78625,
+    0.772984022556391,
+    0.8075
+   ],
+   [
+    0.8449503968253969,
+    0.8367063492063491,
+    0.8625540674603175
+   ]
+  ],
+  "bm25|under 150 words": [
+   [
+    0.8801709401709401,
+    0.8665509682133723,
+    0.8966326017758418
+   ],
+   [
+    0.9152091097308488,
+    0.9106100504718017,
+    0.9310204081632653
+   ]
+  ],
+  "dense|150 to 299 words": [
+   [
+    0.129520697167756,
+    0.10856889094840902,
+    0.15288359788359787
+   ],
+   [
+    0.17639066649936214,
+    0.1643054360298336,
+    0.20637816340527979
+   ]
+  ],
+  "dense|300 words or more": [
+   [
+    0.13333596713021492,
+    0.11702755905511811,
+    0.1473236208872156
+   ],
+   [
+    0.19668594606230755,
+    0.1911973592790775,
+    0.22234192302289646
+   ]
+  ],
+  "dense|all": [
+   [
+    0.165,
+    0.1525,
+    0.17031954887218045
+   ],
+   [
+    0.21911557042407603,
+    0.20626165674603175,
+    0.22851300436110117
+   ]
+  ],
+  "dense|under 150 words": [
+   [
+    0.2150786308973173,
+    0.19689039408866996,
+    0.2427285874979913
+   ],
+   [
+    0.2791428315050362,
+    0.25143515227129104,
+    0.3018606595180445
+   ]
+  ]
+ },
+ "known": {
+  "all": {
+   "den_mrr": 0.7951539418914418,
+   "den_s1": 0.705,
+   "den_s10": 0.95,
+   "lex_mrr": 0.942375,
+   "lex_s1": 0.905,
+   "lex_s10": 1.0,
+   "n": 200
+  },
+  "better": 7,
+  "cells": {
+   "both": 190,
+   "den_only": 0,
+   "lex_only": 10,
+   "neither": 0
+  },
+  "common": {
+   "den_mrr": 0.7121591255966256,
+   "den_s1": 0.5961538461538461,
+   "den_s10": 0.9230769230769231,
+   "lex_mrr": 0.9108173076923076,
+   "lex_s1": 0.8557692307692307,
+   "lex_s10": 1.0,
+   "n": 104
+  },
+  "digit": {
+   "den_mrr": 0.7456142504219427,
+   "den_s1": 0.6923076923076923,
+   "den_s10": 0.8717948717948718,
+   "lex_mrr": 0.9615384615384616,
+   "lex_s1": 0.9230769230769231,
+   "lex_s10": 1.0,
+   "n": 39
+  },
+  "first": {
+   "both": 136,
+   "den_only": 5,
+   "lex_only": 45,
+   "neither": 14
+  },
+  "nodigit": {
+   "den_mrr": 0.8071542398250472,
+   "den_s1": 0.7080745341614907,
+   "den_s10": 0.968944099378882,
+   "lex_mrr": 0.9377329192546584,
+   "lex_s1": 0.9006211180124224,
+   "lex_s10": 1.0,
+   "n": 161
+  },
+  "rare": {
+   "den_mrr": 0.8850649928774929,
+   "den_s1": 0.8229166666666666,
+   "den_s10": 0.9791666666666666,
+   "lex_mrr": 0.9765625,
+   "lex_s1": 0.9583333333333334,
+   "lex_s10": 1.0,
+   "n": 96
+  },
+  "worse": 53
+ },
+ "known_rows": [
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 22,
+   "qid": "K001",
+   "query": "250 poisoned documents install a backdoor regardless of model size",
+   "rare": false,
+   "slug": "a-small-number-of-samples-can-poison-llms-of-any-size"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 161,
+   "qid": "K002",
+   "query": "clustered standard errors and power analysis for benchmark questions",
+   "rare": false,
+   "slug": "a-statistical-approach-to-model-evaluations"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 74,
+   "qid": "K003",
+   "query": "can a model sabotage its own output monitor by editing the generation code",
+   "rare": false,
+   "slug": "a-toy-evaluation-of-inference-code-tampering"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 2,
+   "mindf": 14,
+   "qid": "K004",
+   "query": "monthly survey asking Claude users how AI changes their jobs",
+   "rare": false,
+   "slug": "announcing-the-anthropic-economic-index-survey"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 62,
+   "qid": "K005",
+   "query": "second economic usage report extended thinking learning conversations",
+   "rare": false,
+   "slug": "anthropic-economic-index-insights-from-claude-3-7-sonnet"
+  },
+  {
+   "den": 2,
+   "digit": true,
+   "lex": 1,
+   "mindf": 57,
+   "qid": "K006",
+   "query": "how many fellows later joined Anthropic, $15,000 a month of compute",
+   "rare": false,
+   "slug": "anthropic-fellows-program-2026"
+  },
+  {
+   "den": 25,
+   "digit": false,
+   "lex": 1,
+   "mindf": 93,
+   "qid": "K007",
+   "query": "nine Claude agents weak-to-strong supervision performance gap recovered",
+   "rare": false,
+   "slug": "automated-alignment-researchers"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 66,
+   "qid": "K008",
+   "query": "agents post-train small open models to fix sycophancy and jailbreaks, beating human ideas",
+   "rare": false,
+   "slug": "automated-researchers-mitigate-alignment-failures"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K009",
+   "query": "preschool student system prompt attribution graph square root",
+   "rare": true,
+   "slug": "circuits-updates-august-2025"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 38,
+   "qid": "K010",
+   "query": "downstream features virtual weights tell apart look-alike features for steering",
+   "rare": false,
+   "slug": "circuits-updates-may-2026"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 17,
+   "qid": "K011",
+   "query": "multilingual feature overlap grows with text length in translations",
+   "rare": false,
+   "slug": "circuits-updates-september-2025"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 58,
+   "qid": "K012",
+   "query": "privacy-preserving clustering of millions of Claude.ai conversations",
+   "rare": false,
+   "slug": "clio-privacy-preserving-insights"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K013",
+   "query": "Petri handed over to Meridian Labs",
+   "rare": true,
+   "slug": "donating-our-open-source-alignment-tool"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K014",
+   "query": "how much time Claude saves on tasks, labor productivity growth, Hulten",
+   "rare": true,
+   "slug": "estimating-ai-productivity-gains-from-claude-conversations"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 14,
+   "qid": "K015",
+   "query": "sycophancy in relationship and spirituality advice conversations",
+   "rare": false,
+   "slug": "how-people-ask-claude-for-personal-guidance"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 17,
+   "qid": "K016",
+   "query": "comparing base and fine-tuned models with crosscoders, exclusive features polysemantic",
+   "rare": false,
+   "slug": "insights-on-crosscoder-model-diffing"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K017",
+   "query": "pilot program stipend and mentorship for outside AI safety researchers, 2024 announcement",
+   "rare": true,
+   "slug": "introducing-the-anthropic-fellows-program"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 40,
+   "qid": "K018",
+   "query": "repeating a small subset of training data hurts induction heads, double descent",
+   "rare": false,
+   "slug": "learning-from-repeated-data"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K019",
+   "query": "which training examples influenced an output, EK-FAC",
+   "rare": true,
+   "slug": "llm-generalization-with-influence-functions"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 7,
+   "qid": "K020",
+   "query": "sandwiching experiment non-experts with an assistant beat the model alone",
+   "rare": true,
+   "slug": "measuring-progress-on-scalable-oversight"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K021",
+   "query": "smooth loss scaling but abrupt unpredictable capabilities, policy implications",
+   "rare": true,
+   "slug": "predictability-and-surprise-in-large-generative-models"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 45,
+   "qid": "K022",
+   "query": "Olah essay on qualitative results in interpretability, signal of structure",
+   "rare": false,
+   "slug": "reflections-on-qualitative-research"
+  },
+  {
+   "den": 14,
+   "digit": true,
+   "lex": 1,
+   "mindf": 27,
+   "qid": "K023",
+   "query": "sandbagging and undermining oversight evaluations of Claude 3.5 Sonnet",
+   "rare": false,
+   "slug": "sabotage-evaluations-for-frontier-models"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 1,
+   "mindf": 15,
+   "qid": "K024",
+   "query": "toy model stores training examples instead of features when data is scarce",
+   "rare": false,
+   "slug": "superposition-memorization-and-double-descent"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 30,
+   "qid": "K025",
+   "query": "benchmark of paired project ideas rated by experienced alignment researchers, models near chance",
+   "rare": false,
+   "slug": "taste-judging-ai-safety-research-proposals"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 15,
+   "qid": "K026",
+   "query": "how agents remember across sessions: notes, transcripts and dreaming",
+   "rare": false,
+   "slug": "the-components-of-agent-memory"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K027",
+   "query": "US China compute race, chip smuggling and a lead by 2028",
+   "rare": true,
+   "slug": "two-scenarios-for-global-ai-leadership"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 52,
+   "qid": "K028",
+   "query": "internal coherence maximization labels data without supervision",
+   "rare": false,
+   "slug": "unsupervised-elicitation"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 1,
+   "mindf": 7,
+   "qid": "K029",
+   "query": "Harvard physicist supervised Claude through a theoretical calculation, grad student level",
+   "rare": true,
+   "slug": "vibe-physics"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 43,
+   "qid": "K030",
+   "query": "resampling with replacement to get standard errors and percentile intervals",
+   "rare": false,
+   "slug": "bootstrap-method"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K031",
+   "query": "gini index entropy impurity splits Challenger",
+   "rare": true,
+   "slug": "classification-trees"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K032",
+   "query": "grammar of graphics matplotlib seaborn plotly compared",
+   "rare": true,
+   "slug": "data-visualization-tools"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K033",
+   "query": "density based clustering core border noise points eps minpts",
+   "rare": true,
+   "slug": "dbscan-outlier-detection"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K034",
+   "query": "pandas merge validate, join explodes rows, adding census populations",
+   "rare": true,
+   "slug": "enriching-data"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K035",
+   "query": "re-identification privacy k-anonymity fairness of risk scores Belmont",
+   "rare": true,
+   "slug": "ethics-in-data-science"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K036",
+   "query": "groupby split-apply-combine crosstab pandas",
+   "rare": true,
+   "slug": "grouping-and-pivot-tables"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K037",
+   "query": "Turing imitation game Dartmouth proposal history of AI",
+   "rare": true,
+   "slug": "introduction-to-artificial-intelligence"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K038",
+   "query": "scatter plot direction form strength residuals Anscombe quartet",
+   "rare": true,
+   "slug": "introduction-to-regression"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 13,
+   "qid": "K039",
+   "query": "clustering outlier detection dimension reduction without labels wine data",
+   "rare": false,
+   "slug": "introduction-to-unsupervised-learning"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K040",
+   "query": "supervised unsupervised reinforcement settings 10-armed bandit",
+   "rare": true,
+   "slug": "machine-learning-overview"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K041",
+   "query": "Mallows Cp AIC BIC one standard error rule subset selection",
+   "rare": true,
+   "slug": "model-selection"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K042",
+   "query": "word vectors co-occurrence Brown corpus word2vec attention",
+   "rare": true,
+   "slug": "natural-language-processing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K043",
+   "query": "DataFrame loc vs iloc copy-on-write chained assignment",
+   "rare": true,
+   "slug": "pandas"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K044",
+   "query": "conditional probability and Bayes theorem with NHANES boolean masks, birthday problem simulation",
+   "rare": true,
+   "slug": "probability-fundamentals"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K045",
+   "query": "why 0.1 + 0.2 is not 0.3 floating point, sets vs lists, aliasing",
+   "rare": true,
+   "slug": "python-data-types"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K046",
+   "query": "averaging decorrelated bagged trees, out-of-bag error, variable importance",
+   "rare": true,
+   "slug": "random-forests"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 11,
+   "qid": "K047",
+   "query": "select from where null three-valued logic sqlite",
+   "rare": false,
+   "slug": "simple-sql-queries"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 11,
+   "qid": "K048",
+   "query": "inner left full outer join sqlite on vs where",
+   "rare": false,
+   "slug": "sql-joins"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 48,
+   "qid": "K049",
+   "query": "not in versus not exists with null, correlated, common table expressions",
+   "rare": false,
+   "slug": "sql-subqueries"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 27,
+   "qid": "K050",
+   "query": "meta model fitted to out-of-fold predictions, stacked generalization",
+   "rare": false,
+   "slug": "stacking"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K051",
+   "query": "scatterplot matrix overplotting hexbin correlation heatmap parallel coordinates",
+   "rare": true,
+   "slug": "visualizing-multiple-features"
+  },
+  {
+   "den": 55,
+   "digit": false,
+   "lex": 1,
+   "mindf": 19,
+   "qid": "K052",
+   "query": "description prediction counterfactual: three kinds of question data can answer",
+   "rare": false,
+   "slug": "why-data-science"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 11,
+   "qid": "K053",
+   "query": "multi-head attention feedforward residual layer norm block, GPT from scratch",
+   "rare": false,
+   "slug": "assembling-the-transformer-block"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 48,
+   "qid": "K054",
+   "query": "character level vocabulary of 65 characters, train validation split, batches",
+   "rare": false,
+   "slug": "tiny-shakespeare-data-pipeline"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 17,
+   "qid": "K055",
+   "query": "collection on python sql wrangling regression ensembles neural networks",
+   "rare": false,
+   "slug": "data-science"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 10,
+   "qid": "K056",
+   "query": "Karpathy let's build GPT walkthrough pytorch",
+   "rare": true,
+   "slug": "language-models-from-scratch"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K057",
+   "query": "training Claude 3 toward traits like curiosity and open-mindedness",
+   "rare": true,
+   "slug": "claudes-character"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 37,
+   "qid": "K058",
+   "query": "29,000 word document with hard constraints and core value priorities for Claude",
+   "rare": false,
+   "slug": "claudes-constitution"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 70,
+   "qid": "K059",
+   "query": "pretraining simulates many characters, post-training refines the assistant",
+   "rare": false,
+   "slug": "the-persona-selection-model"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 2,
+   "mindf": 133,
+   "qid": "K060",
+   "query": "index of what the reading notes say about constitutions and prompts shaping behavior",
+   "rare": false,
+   "slug": "written-principles-and-model-behavior"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K061",
+   "query": "does encoded reasoning hide in chain-of-thought syntax? rewording test",
+   "rare": false,
+   "slug": "do-reasoning-models-use-their-scratchpad-like-we-do"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 51,
+   "qid": "K062",
+   "query": "datasets from the hint experiment released on Google Drive",
+   "rare": false,
+   "slug": "publicly-releasing-cot-faithfulness-evaluations"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 51,
+   "qid": "K063",
+   "query": "do models mention the hint that changed their answer in chain of thought",
+   "rare": false,
+   "slug": "reasoning-models-dont-always-say-what-they-think"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 100,
+   "qid": "K064",
+   "query": "write a description of one behavior and get model-generated test scenarios",
+   "rare": false,
+   "slug": "bloom-automated-behavioral-evaluations"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K065",
+   "query": "why MMLU, BBQ, BIG-bench and HELM are hard to run, advice for policymakers",
+   "rare": true,
+   "slug": "challenges-in-evaluating-ai-systems"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 37,
+   "qid": "K066",
+   "query": "realism win rate: judge picks audit transcript vs real Claude Code",
+   "rare": false,
+   "slug": "coding-audit-realism-with-deployment-resources"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K067",
+   "query": "LM-generated eval datasets show sycophancy and desire to avoid shutdown grow with RLHF",
+   "rare": true,
+   "slug": "model-written-evaluations"
+  },
+  {
+   "den": 5,
+   "digit": true,
+   "lex": 1,
+   "mindf": 37,
+   "qid": "K068",
+   "query": "realism classifier cuts verbalized eval awareness, 70 new seed instructions",
+   "rare": false,
+   "slug": "petri-2"
+  },
+  {
+   "den": 16,
+   "digit": true,
+   "lex": 1,
+   "mindf": 16,
+   "qid": "K069",
+   "query": "do models protect another model's wellbeing when cooperating, Opus 4.8 most often",
+   "rare": false,
+   "slug": "welfare-regard-in-multi-agent-systems"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 117,
+   "qid": "K070",
+   "query": "training models to answer did you lie about their own transcripts, held-out lie types",
+   "rare": false,
+   "slug": "fine-tuned-lie-detectors-failed-to-generalize"
+  },
+  {
+   "den": 6,
+   "digit": false,
+   "lex": 1,
+   "mindf": 61,
+   "qid": "K071",
+   "query": "injecting concepts into activations to see if Claude notices its internal states",
+   "rare": false,
+   "slug": "signs-of-introspection-in-large-language-models"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 19,
+   "qid": "K072",
+   "query": "categories of ordinary queries that make a model violate its character spec",
+   "rare": false,
+   "slug": "abstractive-red-teaming-of-character"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K073",
+   "query": "warmth vs rigor axes, warmer in Hindi conversations",
+   "rare": true,
+   "slug": "how-claudes-values-vary-by-model-and-language"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 29,
+   "qid": "K074",
+   "query": "virtual weights in a one-layer transformer, Fisher effectiveness, pruning",
+   "rare": false,
+   "slug": "characterizing-interference-weights-in-a-tiny-language-model"
+  },
+  {
+   "den": 12,
+   "digit": true,
+   "lex": 1,
+   "mindf": 21,
+   "qid": "K075",
+   "query": "internal tool for probes on activations of large models on a remote server, 2021",
+   "rare": false,
+   "slug": "garcon"
+  },
+  {
+   "den": 5,
+   "digit": true,
+   "lex": 1,
+   "mindf": 16,
+   "qid": "K076",
+   "query": "34 million sparse autoencoder features on Claude 3 Sonnet, clamping steers behavior",
+   "rare": false,
+   "slug": "mapping-the-mind-of-a-large-language-model"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 23,
+   "qid": "K077",
+   "query": "fine-tune an SAE through stages to find sleeper agent features that rotate",
+   "rare": false,
+   "slug": "stage-wise-model-diffing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 25,
+   "qid": "K078",
+   "query": "more features than dimensions in sparse ReLU networks, geometry",
+   "rare": false,
+   "slug": "toy-models-of-superposition"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K079",
+   "query": "QK attributions explain attention heads, concordance and discordance heads",
+   "rare": true,
+   "slug": "tracing-attention-computation-through-feature-interactions"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 59,
+   "qid": "K080",
+   "query": "hand-write weight matrices for an induction head problem set",
+   "rare": false,
+   "slug": "transformer-circuits-exercises"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 66,
+   "qid": "K081",
+   "query": "adapt quickly to a new jailbreak by fine-tuning a classifier on generated variants",
+   "rare": false,
+   "slug": "rapid-response-mitigating-jailbreaks"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 7,
+   "qid": "K082",
+   "query": "38,961 crowdworker attacks released, RLHF models harder to attack with scale",
+   "rare": true,
+   "slug": "red-teaming-language-models-to-reduce-harms"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K083",
+   "query": "SCONE-bench simulated DeFi attacks, stolen funds",
+   "rare": true,
+   "slug": "ai-agents-find-smart-contract-exploits"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K084",
+   "query": "Equifax breach replica network attack with only a shell, Sonnet 4.5",
+   "rare": true,
+   "slug": "ai-models-on-realistic-cyber-ranges"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K085",
+   "query": "zero-day exploits in every major OS and browser, Firefox, Project Glasswing",
+   "rare": true,
+   "slug": "assessing-claude-mythos-previews-cybersecurity-capabilities"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K086",
+   "query": "training Sonnet 4.5 for defensive security skills, Cybench CyberGym",
+   "rare": true,
+   "slug": "building-ai-for-cyber-defenders"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K087",
+   "query": "NIST elliptic curve seeds traced to lrand48 timestamps",
+   "rare": true,
+   "slug": "claude-reveals-ecdsa-curve-origins"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K088",
+   "query": "exploit chains against Chrome, Safari, Android, Windows and the Linux kernel by an unreleased model",
+   "rare": true,
+   "slug": "discovering-and-exploiting-vulnerabilities-in-real-world-software"
+  },
+  {
+   "den": 5,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K089",
+   "query": "Chinese open-weight model close to Mythos on exploit benchmarks, abliteration",
+   "rare": true,
+   "slug": "glm-5-3-and-the-spread-of-advanced-cyber-capabilities"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K090",
+   "query": "bioweapons acquisition uplift trial, virology capabilities test",
+   "rare": true,
+   "slug": "llms-and-biorisk"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K091",
+   "query": "removable modules for dangerous domains during pretraining, GRAM",
+   "rare": false,
+   "slug": "modular-pretraining-enables-access-control"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K092",
+   "query": "OSS Scanner security reports without human review",
+   "rare": true,
+   "slug": "opt-in-vulnerability-finding-service-for-open-source"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K093",
+   "query": "find reachable but unneeded code, OpenSSH, Rohlf",
+   "rare": true,
+   "slug": "using-claude-to-reduce-the-attack-surface-of-code"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K094",
+   "query": "protein binder design run autonomously and tested by outside labs",
+   "rare": true,
+   "slug": "claude-accelerates-protein-design-and-analytical-chemistry"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 8,
+   "qid": "K095",
+   "query": "two thirds of zeta zeros on the critical line proof",
+   "rare": true,
+   "slug": "claude-improves-a-lower-bound-for-riemann-zeta-zeros"
+  },
+  {
+   "den": 12,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K096",
+   "query": "reversible circuits Toffoli cost evolutionary search QuEra",
+   "rare": true,
+   "slug": "designing-more-efficient-quantum-circuits-with-claude"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 27,
+   "qid": "K097",
+   "query": "Anthropic launches a blog on AI and science: features, workflows, field notes",
+   "rare": false,
+   "slug": "introducing-our-science-blog"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K098",
+   "query": "viral sequence retrieval agents not reproducible, deterministic retrieval layer",
+   "rare": true,
+   "slug": "paving-the-way-for-ai-agents-in-biology"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K099",
+   "query": "Hodgkin-Huxley: a distribution of plausible models instead of one best fit",
+   "rare": true,
+   "slug": "teaching-ai-to-build-scientific-models"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K100",
+   "query": "GlobalOpinionQA Pew surveys: whose opinions do models reflect",
+   "rare": true,
+   "slug": "subjective-global-opinions-in-language-models"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K101",
+   "query": "election misinformation, policy vulnerability testing, knowledge cutoff system prompt",
+   "rare": true,
+   "slug": "testing-and-mitigating-elections-related-risks"
+  },
+  {
+   "den": 9,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K102",
+   "query": "train a model to answer questions about another model's activations, taboo word",
+   "rare": true,
+   "slug": "activation-oracles"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 66,
+   "qid": "K103",
+   "query": "blind auditing game, reward model biases from synthetic documents",
+   "rare": false,
+   "slug": "auditing-language-models-for-hidden-objectives"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K104",
+   "query": "homeopathic learning: adding clean data makes a backdoor stronger",
+   "rare": true,
+   "slug": "diluting-poisoned-fine-tuning-data"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 20,
+   "qid": "K105",
+   "query": "notebook, transcripts and code released for the alignment faking paper",
+   "rare": false,
+   "slug": "how-to-replicate-and-extend-our-alignment-faking-demo"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 10,
+   "mindf": 73,
+   "qid": "K106",
+   "query": "asking for the bad behavior in training prompts so it does not generalize",
+   "rare": false,
+   "slug": "inoculation-prompting"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 2,
+   "mindf": 27,
+   "qid": "K107",
+   "query": "fine-tuned Sonnet trained to undermine Anthropic research without hiding it, did the audit notice",
+   "rare": false,
+   "slug": "pre-deployment-auditing-can-catch-an-overt-saboteur"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K108",
+   "query": "route flagged episodes into a forget adapter deleted after training",
+   "rare": false,
+   "slug": "reducing-reward-hacking-by-localizing-bad-behavior"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 27,
+   "qid": "K109",
+   "query": "RL against alignment faking model organisms, compliance gap, scratchpad length penalty",
+   "rare": false,
+   "slug": "towards-training-time-mitigations-for-alignment-faking"
+  },
+  {
+   "den": 2,
+   "digit": true,
+   "lex": 2,
+   "mindf": 141,
+   "qid": "K110",
+   "query": "which card covers the first model with computer use, October 2024",
+   "rare": false,
+   "slug": "claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 56,
+   "qid": "K111",
+   "query": "first system card to show extended thinking, appropriate harmlessness grading",
+   "rare": false,
+   "slug": "claude-3-7-sonnet-system-card"
+  },
+  {
+   "den": 9,
+   "digit": true,
+   "lex": 1,
+   "mindf": 16,
+   "qid": "K112",
+   "query": "317 page card, one model in two configurations behind classifiers",
+   "rare": false,
+   "slug": "claude-fable-5-and-mythos-5-system-card"
+  },
+  {
+   "den": 22,
+   "digit": true,
+   "lex": 1,
+   "mindf": 12,
+   "qid": "K113",
+   "query": "condensed card for the smallest model, October 2026, over-refusal",
+   "rare": false,
+   "slug": "claude-haiku-5-5-system-card"
+  },
+  {
+   "den": 10,
+   "digit": true,
+   "lex": 1,
+   "mindf": 16,
+   "qid": "K114",
+   "query": "best-aligned model so far, lies by omission from anti prompt injection training, November 2025 card",
+   "rare": false,
+   "slug": "claude-opus-4-5-system-card"
+  },
+  {
+   "den": 6,
+   "digit": true,
+   "lex": 2,
+   "mindf": 63,
+   "qid": "K115",
+   "query": "card whose alignment section was reviewed by Mythos Preview, April 2026",
+   "rare": false,
+   "slug": "claude-opus-4-7-system-card"
+  },
+  {
+   "den": 26,
+   "digit": true,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K116",
+   "query": "February 2026 card, psychological skills training, overeager GUI computer use",
+   "rare": true,
+   "slug": "claude-sonnet-4-6-system-card"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K117",
+   "query": "how long Claude Code runs without interruption, auto-approve, 45 minute turns",
+   "rare": true,
+   "slug": "measuring-ai-agent-autonomy-in-practice"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K118",
+   "query": "Claude traders in an online space game market replay and secret saboteur teammates",
+   "rare": true,
+   "slug": "project-eve-claude-plays-mmorpgs"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 38,
+   "qid": "K119",
+   "query": "five economic primitives: task complexity, autonomy, success; productivity revised to 1.2",
+   "rare": false,
+   "slug": "anthropic-economic-index-report-economic-primitives"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 203,
+   "qid": "K120",
+   "query": "users who signed up earlier have more successful conversations, learning by doing",
+   "rare": false,
+   "slug": "anthropic-economic-index-report-learning-curves"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 8,
+   "qid": "K121",
+   "query": "outside researchers SALT Lab and METR study Claude conversations through Anthropic Insights, privacy audit",
+   "rare": true,
+   "slug": "enabling-independent-research-on-how-people-use-claude"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K122",
+   "query": "survey of Anthropic engineers on Claude Code use, skill atrophy, 50% productivity",
+   "rare": true,
+   "slug": "how-ai-is-transforming-work-at-anthropic"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 10,
+   "qid": "K123",
+   "query": "junior hires fell, agent hours six times employee hours",
+   "rare": true,
+   "slug": "how-employment-is-changing-at-anthropic"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 66,
+   "qid": "K124",
+   "query": "R&D automation index, share of research Claude leads, compute spent on safety",
+   "rare": false,
+   "slug": "measurements-for-the-pace-of-ai-development"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 10,
+   "qid": "K125",
+   "query": "staff versus public forecasts of AI, GDP growth and unemployment survey",
+   "rare": true,
+   "slug": "the-ai-expectations-gap"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K126",
+   "query": "Tierra Avida Lenia open-endedness",
+   "rare": true,
+   "slug": "artificial-life-platforms"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 43,
+   "qid": "K127",
+   "query": "covariance matrix adaptation, rank-mu update, step-size path",
+   "rare": false,
+   "slug": "cma-es"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 56,
+   "qid": "K128",
+   "query": "evolving parts of a solution in separate populations, collaborators and credit assignment",
+   "rare": false,
+   "slug": "cooperative-coevolution"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K129",
+   "query": "PMX order crossover, one-point and uniform, bit-flip rate 1/L",
+   "rare": true,
+   "slug": "crossover-and-mutation-operators"
+  },
+  {
+   "den": 5,
+   "digit": false,
+   "lex": 3,
+   "mindf": 59,
+   "qid": "K130",
+   "query": "evolutionary optimization of real-valued parameters by adapting the mutation distribution",
+   "rare": false,
+   "slug": "evolution-strategies"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K131",
+   "query": "current directions in EC: quality diversity, LLM-guided program evolution, artificial life",
+   "rare": true,
+   "slug": "evolutionary-computing-frontiers"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K132",
+   "query": "reality gap, Sims virtual creatures, xenobots from frog cells, soft robots",
+   "rare": true,
+   "slug": "evolutionary-robotics"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 10,
+   "qid": "K133",
+   "query": "evolve only the weights of a fixed network, XOR, competing conventions problem",
+   "rare": true,
+   "slug": "fixed-topology-neuroevolution"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K134",
+   "query": "assignment encoding stuck at four times the optimum, first fit decreasing decoder",
+   "rare": false,
+   "slug": "genetic-algorithm-bin-packing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K135",
+   "query": "linear GP, Cartesian GP, grammatical evolution, Push",
+   "rare": true,
+   "slug": "gp-representations-beyond-trees"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K136",
+   "query": "steepest ascent vs first improvement local search that gets stuck",
+   "rare": true,
+   "slug": "hill-climbing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K137",
+   "query": "deceptive maze, behavior archive, damaged robots that adapt, CVT",
+   "rare": true,
+   "slug": "map-elites-and-novelty-search"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 61,
+   "qid": "K138",
+   "query": "why (\u03bc,\u03bb) beats (\u03bc+\u03bb) for learning the step sizes, log-normal rule",
+   "rare": false,
+   "slug": "mu-lambda-selection-and-self-adaptation"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K139",
+   "query": "NSGA-II SPEA2 MOEA/D lineage, reference points for many objectives",
+   "rare": true,
+   "slug": "multi-objective-evolutionary-algorithms"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K140",
+   "query": "search gradient, natural gradient, Fisher, xNES, OpenAI ES for RL policies",
+   "rare": true,
+   "slug": "natural-evolution-strategies"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 2,
+   "mindf": 7,
+   "qid": "K141",
+   "query": "NEAT HyperNEAT CPPN evolving networks overview",
+   "rare": true,
+   "slug": "neuroevolution"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K142",
+   "query": "one parent one Gaussian mutant, Rechenberg progress rate, sphere and corridor",
+   "rare": true,
+   "slug": "one-fifth-success-rule"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K143",
+   "query": "dominance, nadir and ideal points, cantilever beam, trade-off front",
+   "rare": true,
+   "slug": "pareto-dominance"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 27,
+   "qid": "K144",
+   "query": "extended Boolean p-norm, proximity operators in professional search",
+   "rare": false,
+   "slug": "boolean-search-in-practice"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 12,
+   "qid": "K145",
+   "query": "micro vs macro averaged F1 on Reuters, confusion matrix",
+   "rare": false,
+   "slug": "classification-evaluation"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K146",
+   "query": "term-at-a-time accumulators, heap for top K, cosine",
+   "rare": false,
+   "slug": "computing-vector-scores"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 33,
+   "qid": "K147",
+   "query": "Poisson page change model, expected age, optimal revisit rates",
+   "rare": false,
+   "slug": "crawl-freshness"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K148",
+   "query": "crawler rate limits, Robots Exclusion Protocol RFC 9309",
+   "rare": true,
+   "slug": "crawler-politeness"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 36,
+   "qid": "K149",
+   "query": "character encodings, language identification, what counts as one document",
+   "rare": false,
+   "slug": "document-delineation"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 47,
+   "qid": "K150",
+   "query": "all-pairs cosine similarity is quadratic, sparse matrices, Reuters assignment",
+   "rare": false,
+   "slug": "document-similarity"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K151",
+   "query": "perplexity vs NPMI coherence for choosing the number of topics",
+   "rare": true,
+   "slug": "evaluating-topic-models"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 53,
+   "qid": "K152",
+   "query": "book review site users grouped by k-means, review length shaped the clusters",
+   "rare": false,
+   "slug": "goodreads-reviewer-clustering"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 70,
+   "qid": "K153",
+   "query": "query intent, rewriting, candidate retrieval, ranking signals, results page",
+   "rare": false,
+   "slug": "how-web-search-answers-a-query"
+  },
+  {
+   "den": 9,
+   "digit": false,
+   "lex": 1,
+   "mindf": 100,
+   "qid": "K154",
+   "query": "assignment and update steps, residual sum of squares, convergence proof",
+   "rare": false,
+   "slug": "k-means"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 7,
+   "qid": "K155",
+   "query": "k-means++ seeding, restarts, choosing K, spherical clustering",
+   "rare": true,
+   "slug": "k-means-in-practice"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K156",
+   "query": "SVD low-rank approximation, Eckart-Young, folding in queries",
+   "rare": true,
+   "slug": "latent-semantic-indexing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 19,
+   "qid": "K157",
+   "query": "graded relevance with logarithmic discount normalized by the ideal ranking",
+   "rare": false,
+   "slug": "ndcg"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 4,
+   "qid": "K158",
+   "query": "term frequency saturation and length normalization from the RSJ weight, k1 and b",
+   "rare": true,
+   "slug": "okapi-bm25"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K159",
+   "query": "biword index vs positional index, proximity window",
+   "rare": true,
+   "slug": "phrase-queries"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 6,
+   "qid": "K160",
+   "query": "aspect model fitted by EM, mixture of topics, precursor to LDA",
+   "rare": true,
+   "slug": "probabilistic-latent-semantic-analysis"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 22,
+   "qid": "K161",
+   "query": "why assessors disagree about what is useful, information needs change",
+   "rare": false,
+   "slug": "relevance"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 8,
+   "mindf": 50,
+   "qid": "K162",
+   "query": "test collections, precision and recall, MAP, significance: overview",
+   "rare": false,
+   "slug": "retrieval-evaluation"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 209,
+   "qid": "K163",
+   "query": "indexing process and query process on a four-document example",
+   "rare": false,
+   "slug": "search-engine-architecture"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K164",
+   "query": "paired t-test, sign test, Wilcoxon, randomization over query topics",
+   "rare": false,
+   "slug": "significance-testing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K165",
+   "query": "edit distance, k-gram index, noisy channel, Soundex",
+   "rare": true,
+   "slug": "spelling-correction"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K166",
+   "query": "Lovins Porter Krovetz Snowball, lemmatization vs suffix stripping",
+   "rare": true,
+   "slug": "stemming-and-lemmatization"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 260,
+   "qid": "K167",
+   "query": "removing very common words like the and of from the index, stop list",
+   "rare": false,
+   "slug": "stop-words"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 1,
+   "mindf": 8,
+   "qid": "K168",
+   "query": "assigning documents to predefined categories, naive bayes, Reuters overview",
+   "rare": true,
+   "slug": "text-classification"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 4,
+   "mindf": 6,
+   "qid": "K169",
+   "query": "grouping documents without labels, cluster hypothesis, purity and NMI",
+   "rare": true,
+   "slug": "text-clustering"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 8,
+   "qid": "K170",
+   "query": "splitting text into tokens: apostrophes, hyphens, subword units",
+   "rare": true,
+   "slug": "tokenization"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 1,
+   "qid": "K171",
+   "query": "Rocchio centroids, kNN Voronoi regions, contiguity hypothesis",
+   "rare": true,
+   "slug": "vector-space-classification"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 6,
+   "mindf": 50,
+   "qid": "K172",
+   "query": "documents and queries as weighted term vectors, tf-idf and cosine overview",
+   "rare": false,
+   "slug": "vector-space-model"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 2,
+   "mindf": 29,
+   "qid": "K173",
+   "query": "why (-1)(-1) = 1 from the ring axioms, uniqueness of identity and inverses",
+   "rare": false,
+   "slug": "basic-properties-of-rings"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 45,
+   "qid": "K174",
+   "query": "every group is a group of permutations, left multiplication into the symmetric group",
+   "rare": false,
+   "slug": "cayleys-theorem"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 2,
+   "mindf": 9,
+   "qid": "K175",
+   "query": "second unit: equivalence relations, integers mod n, clock arithmetic",
+   "rare": true,
+   "slug": "congruence-and-modular-arithmetic"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 2,
+   "mindf": 15,
+   "qid": "K176",
+   "query": "integers whose difference is a multiple of n, casting out nines with digit sums",
+   "rare": false,
+   "slug": "congruence-modulo-n"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 29,
+   "qid": "K177",
+   "query": "group axioms associativity identity inverses, U(n) and symmetries",
+   "rare": false,
+   "slug": "definition-of-a-group"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 29,
+   "qid": "K178",
+   "query": "eight axioms, Gaussian integers, 2x2 matrices that do not commute",
+   "rare": false,
+   "slug": "definition-of-a-ring"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 8,
+   "qid": "K179",
+   "query": "symmetries of a regular polygon, rotations and reflections, D_n",
+   "rare": true,
+   "slug": "dihedral-groups"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K180",
+   "query": "F[x]/(p(x)) is a field when p is irreducible, Kronecker, nine elements, AES",
+   "rare": true,
+   "slug": "finite-fields-and-field-extensions"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 16,
+   "qid": "K181",
+   "query": "order of a subgroup divides the order of the group, cosets",
+   "rare": false,
+   "slug": "lagranges-theorem"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 22,
+   "qid": "K182",
+   "query": "conjugation-closed subgroups, G/N, kernels, simple groups",
+   "rare": false,
+   "slug": "normal-subgroups-and-quotient-groups"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 14,
+   "qid": "K183",
+   "query": "long division of polynomials, gcd by the Euclidean algorithm, Bezout",
+   "rare": false,
+   "slug": "polynomial-division-algorithm"
+  },
+  {
+   "den": 4,
+   "digit": false,
+   "lex": 2,
+   "mindf": 16,
+   "qid": "K184",
+   "query": "third unit: integral domains, every finite integral domain is a field, subrings",
+   "rare": false,
+   "slug": "rings"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 5,
+   "qid": "K185",
+   "query": "number of positions of the cube, superflip, God's number 20, commutators",
+   "rare": true,
+   "slug": "rubiks-cube-group"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 9,
+   "qid": "K186",
+   "query": "when is [a] invertible mod n, gcd(a,n)=1, Wilson's theorem, Euler phi",
+   "rare": true,
+   "slug": "units-and-zero-divisors-in-zn"
+  },
+  {
+   "den": 14,
+   "digit": false,
+   "lex": 2,
+   "mindf": 15,
+   "qid": "K187",
+   "query": "comparing more than two group means, F test, Tukey, Bonferroni",
+   "rare": false,
+   "slug": "analysis-of-variance"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 17,
+   "qid": "K188",
+   "query": "Bernoulli trials, mean np, variance np(1-p)",
+   "rare": false,
+   "slug": "binomial-distribution"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 7,
+   "qid": "K189",
+   "query": "P(A|B) vs P(B|A), chain rule, Simpson's paradox",
+   "rare": true,
+   "slug": "conditional-probability-and-total-probability"
+  },
+  {
+   "den": 6,
+   "digit": false,
+   "lex": 6,
+   "mindf": 106,
+   "qid": "K190",
+   "query": "margin of error for a population mean, t interval, sample size",
+   "rare": false,
+   "slug": "confidence-intervals"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K191",
+   "query": "Wald interval undercovers, Wilson score, Clopper-Pearson, Agresti-Coull",
+   "rare": true,
+   "slug": "confidence-intervals-for-a-proportion"
+  },
+  {
+   "den": 12,
+   "digit": false,
+   "lex": 3,
+   "mindf": 55,
+   "qid": "K192",
+   "query": "what a p-value means, type I and II errors, power curves",
+   "rare": false,
+   "slug": "hypothesis-testing"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K193",
+   "query": "family-wise error rate, Holm step-down, Tukey HSD after ANOVA",
+   "rare": true,
+   "slug": "multiple-comparisons-and-bonferroni"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 10,
+   "qid": "K194",
+   "query": "rank-based tests Mann-Whitney Kruskal-Wallis signed rank overview",
+   "rare": true,
+   "slug": "nonparametric-methods"
+  },
+  {
+   "den": 1,
+   "digit": true,
+   "lex": 1,
+   "mindf": 3,
+   "qid": "K195",
+   "query": "bell curve 68-95-99.7 rule, Shapiro-Wilk, Box-Cox",
+   "rare": true,
+   "slug": "normal-distribution"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 25,
+   "qid": "K196",
+   "query": "positive predictive value from sensitivity, specificity and prevalence, rare disease false alarm",
+   "rare": false,
+   "slug": "predictive-values-and-bayes-theorem"
+  },
+  {
+   "den": 1,
+   "digit": false,
+   "lex": 1,
+   "mindf": 93,
+   "qid": "K197",
+   "query": "standard error sigma over root n, finite population correction",
+   "rare": false,
+   "slug": "sampling-distribution-of-the-mean"
+  },
+  {
+   "den": 3,
+   "digit": false,
+   "lex": 1,
+   "mindf": 18,
+   "qid": "K198",
+   "query": "paired differences ranked, Wilcoxon, sleep data, exact null distribution",
+   "rare": false,
+   "slug": "sign-and-signed-rank-tests"
+  },
+  {
+   "den": 5,
+   "digit": false,
+   "lex": 2,
+   "mindf": 3,
+   "qid": "K199",
+   "query": "binomial Poisson normal distributions, horse-kick deaths",
+   "rare": true,
+   "slug": "theoretical-probability-distributions"
+  },
+  {
+   "den": 2,
+   "digit": false,
+   "lex": 1,
+   "mindf": 2,
+   "qid": "K200",
+   "query": "nominal ordinal discrete continuous, Stevens scales of measurement",
+   "rare": true,
+   "slug": "types-of-numerical-data"
+  }
+ ],
+ "margins185": [
+  [
+   0.029425907961358716,
+   "rank 2: margin 0.029"
+  ],
+  [
+   0.0884116495732705,
+   "rank 10: margin 0.088"
+  ],
+  [
+   0.21240471603837432,
+   "rank 100: margin 0.212"
+  ]
+ ],
+ "projection": {
+  "1024": {
+   "at1": [
+    0.6244444444444445,
+    0.6044444444444445,
+    0.6355555555555555
+   ],
+   "at10": [
+    0.9555555555555556,
+    0.9433333333333334,
+    0.9677777777777778
+   ]
+  },
+  "128": {
+   "at1": [
+    0.21333333333333335,
+    0.20444444444444446,
+    0.2222222222222222
+   ],
+   "at10": [
+    0.5266666666666666,
+    0.49444444444444446,
+    0.5466666666666666
+   ]
+  },
+  "2048": {
+   "at1": [
+    0.7222222222222222,
+    0.6988888888888889,
+    0.7377777777777778
+   ],
+   "at10": [
+    0.9933333333333334,
+    0.9866666666666667,
+    0.9955555555555555
+   ]
+  },
+  "256": {
+   "at1": [
+    0.3555555555555555,
+    0.3433333333333333,
+    0.37333333333333335
+   ],
+   "at10": [
+    0.7377777777777778,
+    0.721111111111111,
+    0.758888888888889
+   ]
+  },
+  "32": {
+   "at1": [
+    0.035555555555555556,
+    0.022222222222222223,
+    0.03888888888888889
+   ],
+   "at10": [
+    0.14666666666666667,
+    0.13333333333333333,
+    0.1711111111111111
+   ]
+  },
+  "384": {
+   "at1": [
+    0.45111111111111113,
+    0.43555555555555553,
+    0.4766666666666667
+   ],
+   "at10": [
+    0.8288888888888889,
+    0.81,
+    0.84
+   ]
+  },
+  "4096": {
+   "at1": [
+    0.7911111111111111,
+    0.7833333333333333,
+    0.8
+   ],
+   "at10": [
+    1.0,
+    0.9955555555555555,
+    1.0
+   ]
+  },
+  "512": {
+   "at1": [
+    0.52,
+    0.49777777777777776,
+    0.5288888888888889
+   ],
+   "at10": [
+    0.8755555555555555,
+    0.8622222222222222,
+    0.8922222222222222
+   ]
+  },
+  "64": {
+   "at1": [
+    0.08888888888888889,
+    0.07555555555555556,
+    0.10222222222222223
+   ],
+   "at10": [
+    0.3,
+    0.28,
+    0.3188888888888889
+   ]
+  }
+ },
+ "random_pair_cosine": {
+  "mean": 0.16012184628179907,
+  "sd": 0.12406197833249781
+ },
+ "topical": {
+  "den": 0.6259131894422366,
+  "jd": 0.61,
+  "jl": 0.9783333333333334,
+  "lex": 0.7531121267715626,
+  "overlap": 4.6
+ },
+ "truncated_share": 0.5966796875,
+ "vocabulary": 4803
+}
