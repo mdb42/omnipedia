@@ -7,7 +7,8 @@
 pool.tsv has one row per (query, page) found in any ranker's top DEPTH, with
 the ranks each ranker gave it (ranks=baseline:3,variant:1). Running again with
 a new ranker adds its pages and its ranks; existing rows and their order are
-kept, so judgments already made stay valid. Judge with judging-guide.md and
+kept, so judgments already made stay valid. Re-pooling a ranker replaces its ranks: a row it no
+longer retrieves keeps no rank from it (its judgment still counts), and titles are refreshed. Judge with judging-guide.md and
 record grades in qrels.tsv (qid, slug, grade, judge).
 
 Pooling bias: a page that no pooled ranker retrieved is unjudged and counts as
@@ -55,6 +56,11 @@ def main():
     pages = {pg['slug']: pg for pg in R.pages()}
     queries = M.topical_set()
     index = {(r['qid'], r['slug']): r for r in rows}
+    for r in rows:  # a re-pooled ranker's old ranks go: a page it no longer retrieves keeps its row, not a rank
+        if r['slug'] in pages:
+            r['title'] = pages[r['slug']]['title']
+        kept = [x for x in r['ranks'].split(',') if x and x.split(':')[0] not in names]
+        r['ranks'] = ','.join(kept)
     for name in names:
         search = R.build(name)
         for q in queries:
