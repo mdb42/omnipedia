@@ -68,7 +68,7 @@ With $W = 1$ the search is the ordinary one, and it makes 54.0 round trips per q
 
 ## Compressing the vectors for dot-product search
 
-DiskANN keeps compressed vectors in memory to guide its search. [[product-quantization|Product quantization]] chooses its codewords to minimize the reconstruction error, the squared distance between a vector and its codeword. Guo et al. (2020) asked whether that is the right thing to minimize when the codes are used to estimate dot products. Their answer is the quantizer of the library usually called ScaNN (the paper links its open-source implementation under the name `scann`). This section states their loss, checks it numerically and tries it on the unit's vectors.
+DiskANN keeps compressed vectors in memory to guide its search. [[product-quantization|Product quantization]] chooses its codewords to minimize the reconstruction error, the squared distance between a vector and its codeword. Guo et al. (2020) asked whether that is the right thing to minimize when the codes are used to estimate dot products. Their answer is the quantizer of Google's ScaNN library. The paper itself names no library: it links its open-source code, in a repository folder named `scann`, whose README calls the library ScaNN (Scalable Nearest Neighbors) and cites the paper (as of November 2026). The Faiss authors also describe the paper as the one accompanying the ScaNN library (Douze et al., 2026, section 2 of the arXiv version, 2401.08281v4). This section states their loss, checks it numerically and tries it on the unit's vectors.
 
 ### Reconstruction error treats all queries alike
 
@@ -158,7 +158,7 @@ There are three places to apply the filter.
 
 **Filter during** has two forms with opposite failures. In form (a) the search traverses every element as usual but admits only passing elements to its result list. This is correct in the same sense as the unfiltered search, and it adapts to the filter by itself. But it does the work of the post-filter: to collect a list of *ef* passing elements it must explore a region holding about *ef*$/s$ elements. In form (b) the search follows only links that lead to passing elements, so it never computes a distance to a failing one. Its failure is connectivity. An element with $D$ links has about $sD$ links to passing elements, and when $sD$ falls toward 1 the passing elements no longer form a connected graph. The graphs of the previous article have about 13 links per element in layer 0, so the estimate predicts trouble below $s \approx 0.1$.
 
-The published methods that filter inside a graph change the graph so that form (b) stays connected. They are described after the experiment.
+The two published methods described after the experiment filter inside a graph and change the graph so that form (b) stays connected.
 
 ### The experiment
 
@@ -232,7 +232,7 @@ For the random filter the scan and form (a) cross between $s = 0.2$, where the g
 
 ### Graphs built for filters
 
-As of November 2026 two published designs change the graph itself, and this section is confined to them.
+As of November 2026 this section describes two published designs that change the graph itself for filtered search, the ones read for it, and makes no claim about any others.
 
 **Filtered-DiskANN** (Gollapudi et al., 2023) assumes that each vector carries a set of labels from a finite set and that a query names one label. Its FilteredVamana graph is built with the labels in view. The search for a label starts from a start point chosen for that label and follows only out-neighbors that carry it (their Algorithm 1, the form (b) above). The pruning rule is changed so that the filtered search stays connected. A chosen neighbor $p^*$ may cause a candidate $p'$ to be dropped only if $p^*$ carries every label that $p'$ shares with the point being pruned (their Algorithm 3). A link is thus removed only when the detour through $p^*$ is available to every filtered search that could have used the link. A second variant, StitchedVamana, builds one graph per label and overlays them. The authors report that their algorithms can be tuned to a recall close to 100% for filters with a selectivity as low as $10^{-4}$ to $10^{-6}$, where the other algorithms they tested saturate at a lower recall. They also report outperforming those baselines by an order of magnitude or more. The design's limit is its assumption: the labels must be known when the index is built, and the paper's experiments use queries with one label.
 
@@ -242,9 +242,9 @@ ACORN arrives at the cost-based choice that the experiment shows from the other 
 
 ## Deletes and updates
 
-HNSW grows by insertion, so adding vectors needs nothing new. Removing one is the difficulty. Malkov and Yashunin (2020) leave it open: their discussion lists "support for element updates and removal" among the things to add.
+HNSW grows by insertion, so adding vectors needs nothing new. Removing one is the difficulty. Malkov and Yashunin (2020) leave it open: their discussion (section 6 of the arXiv version, 1603.09320v4) lists "support for element updates and removal" among the things to add.
 
-Singh et al. (2021) examined why removal is hard. They took HNSW, NSG and Vamana graphs over a million vectors and repeatedly deleted 5% of the points and inserted them again. They tried two natural policies. One removes a deleted point's links and does nothing else. The other also links each of its in-neighbors to each of its out-neighbors and prunes. Their Fig. 1 shows the first policy on HNSW and Vamana and the second on NSG; other combinations, they write, behave alike. In each panel the recall at a fixed list size falls steadily over twenty cycles, from about 95% to between 87% and 92% as read from the plot. Yet the index holds the same points after every cycle. They observe that the graph becomes sparser as it is updated, and they suspect that the cause is the aggressive pruning of algorithms such as HNSW and NSG, which favors very sparse graphs.
+Singh et al. (2021), in an arXiv preprint for which no peer-reviewed version could be found as of November 2026, examined why removal is hard. They took HNSW, NSG and Vamana graphs over a million vectors and repeatedly deleted 5% of the points and inserted them again. They tried two natural policies. One removes a deleted point's links and does nothing else. The other also links each of its in-neighbors to each of its out-neighbors and prunes. Their Fig. 1 shows the first policy on HNSW and Vamana and the second on NSG; other combinations, they write, behave alike. In each panel the recall at a fixed list size falls steadily over twenty cycles, from about 95% to between 87% and 92% as read from the plot. Yet the index holds the same points after every cycle. They observe that the graph becomes sparser as it is updated, and they suspect that the cause is the aggressive pruning of algorithms such as HNSW and NSG, which favors very sparse graphs.
 
 Their method, FreshDiskANN, has three parts.
 
@@ -290,11 +290,12 @@ Every index in this unit has now been described and measured on its own. [[bench
 
 ## References
 
+- Douze, M., Guzhva, A., Deng, C., Johnson, J., Szilvasy, G., Mazaré, P.-E., Lomeli, M., Hosseini, L., and Jégou, H. (2026). The Faiss library. *IEEE Transactions on Big Data*, 12(2), 346–361. arXiv:2401.08281.
 - Fu, C., Xiang, C., Wang, C., and Cai, D. (2019). Fast approximate nearest neighbor search with the navigating spreading-out graph. *Proceedings of the VLDB Endowment*, 12(5), 461–474.
 - Gollapudi, S., Karia, N., Sivashankar, V., Krishnaswamy, R., Begwani, N., Raz, S., Lin, Y., Zhang, Y., Mahapatro, N., Srinivasan, P., Singh, A., and Simhadri, H. V. (2023). Filtered-DiskANN: Graph algorithms for approximate nearest neighbor search with filters. In *Proceedings of the ACM Web Conference 2023 (WWW '23)*, 3406–3416.
 - Guo, R., Sun, P., Lindgren, E., Geng, Q., Simcha, D., Chern, F., and Kumar, S. (2020). Accelerating large-scale inference with anisotropic vector quantization. In *Proceedings of the 37th International Conference on Machine Learning (ICML 2020)*, PMLR 119, 3887–3896. arXiv:1908.10396.
-- Indyk, P., and Xu, H. (2023). Worst-case performance of popular approximate nearest neighbor search implementations: Guarantees and limitations. In *Advances in Neural Information Processing Systems 36 (NeurIPS 2023)*. arXiv:2310.19126.
+- Indyk, P., and Xu, H. (2023). Worst-case performance of popular approximate nearest neighbor search implementations: Guarantees and limitations. In *Advances in Neural Information Processing Systems 36 (NeurIPS 2023)*, 66239–66256. arXiv:2310.19126.
 - Malkov, Y. A., and Yashunin, D. A. (2020). Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 42(4), 824–836. arXiv:1603.09320.
 - Patel, L., Kraft, P., Guestrin, C., and Zaharia, M. (2024). ACORN: Performant and predicate-agnostic search over vector embeddings and structured data. *Proceedings of the ACM on Management of Data*, 2(3), 1–27. arXiv:2403.04871.
 - Singh, A., Subramanya, S. J., Krishnaswamy, R., and Simhadri, H. V. (2021). FreshDiskANN: A fast and accurate graph-based ANN index for streaming similarity search. arXiv:2105.09613.
-- Subramanya, S. J., Devvrit, F., Kadekodi, R., Krishnaswamy, R., and Simhadri, H. V. (2019). DiskANN: Fast accurate billion-point nearest neighbor search on a single node. In *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*.
+- Subramanya, S. J., Devvrit, Kadekodi, R., Krishnaswamy, R., and Simhadri, H. V. (2019). DiskANN: Fast accurate billion-point nearest neighbor search on a single node. In *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*.

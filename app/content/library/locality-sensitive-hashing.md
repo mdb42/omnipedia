@@ -28,7 +28,7 @@ Let $D$ be a distance between items, and let $\mathcal{H}$ be a set of hash func
 - if $D(x, y) \le d_1$, then $P(h(x) = h(y)) \ge p_1$;
 - if $D(x, y) > d_2$, then $P(h(x) = h(y)) \le p_2$.
 
-The probability is over the random choice of $h$; the items are fixed. Nothing is required of pairs at distances between $d_1$ and $d_2$. This is the definition of Indyk and Motwani (1998) as stated by Har-Peled, Indyk, and Motwani (2012, Definition 3.3), who write $r_1$ and $r_2$ for the two distances.
+The probability is over the random choice of $h$; the items are fixed. Nothing is required of pairs at distances between $d_1$ and $d_2$. This is the definition of Indyk and Motwani (1998) as stated by Har-Peled, Indyk, and Motwani (2012, Definition 3.3), who write $r_1$ and $r_2$ for the two distances. (It is Definition 7 in an extended preliminary version of the 1998 paper dated 30 December 1999, the version of that paper read here; the STOC text itself was not opened.)
 
 Three families that fit the definition:
 
@@ -36,7 +36,7 @@ Three families that fit the definition:
 - **MinHash** for sets under the Jaccard distance $1 - J$: the collision probability is $J$, so the family is $(d_1, d_2, 1 - d_1, 1 - d_2)$-sensitive for any $d_1 < d_2$.
 - **Random hyperplanes** for vectors under the angle: the collision probability is $1 - \theta/\pi$, so the family is $(\theta_1, \theta_2, 1 - \theta_1/\pi, 1 - \theta_2/\pi)$-sensitive for any angles $\theta_1 < \theta_2$. For unit vectors the Euclidean distance is $2\sin(\theta/2)$, an increasing function of the angle, so the same family is sensitive for Euclidean distance on the unit sphere.
 
-In all three the collision probability is not merely bounded: it is an exact, decreasing function of the distance. Charikar (2002) took that as the definition, asking for a family with $P(h(x) = h(y)) = \mathrm{sim}(x, y)$ for a given similarity function, and showed that few similarity functions can have one.
+In all three the collision probability is not merely bounded: it is an exact, decreasing function of the distance. Charikar (2002) took that as the definition, asking for a family with $P(h(x) = h(y)) = \mathrm{sim}(x, y)$ for a given similarity function, and proved a necessary condition that rules such a family out for some common similarities, the Dice and Overlap coefficients among them (his section 2).
 
 **Proposition (Charikar, 2002, Lemma 1).** If a family satisfies $P(h(x) = h(y)) = \mathrm{sim}(x, y)$ for all $x, y$, then $1 - \mathrm{sim}$ obeys the triangle inequality: $1 - \mathrm{sim}(x, z) \le \bigl(1 - \mathrm{sim}(x, y)\bigr) + \bigl(1 - \mathrm{sim}(y, z)\bigr)$.
 
@@ -212,7 +212,7 @@ $$\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)} .$$
 
 Then there is an index for the $(c, R)$-near neighbor problem on $N$ items that answers a query with at most $3\lceil N^\rho/p_1 \rceil$ distance computations and $\lceil N^\rho/p_1 \rceil \cdot \lceil \log_{1/p_2} N \rceil$ evaluations of hash functions from the family, stores $\lceil N^\rho/p_1 \rceil$ numbers per item besides the items themselves, and fails with probability at most $1/3 + 1/e$.
 
-The dependence on $p_1$ is the later paper's. Its authors remark that the 1998 version assumed both probabilities bounded away from 0, and that the 2012 statement makes the factor $1/p_1$ explicit (their Remark 3.5). They state the counts in $O$-notation; the constants above are the ones the proof below yields.
+The dependence on $p_1$ is the later paper's. Its authors remark that the 1998 version assumed both probabilities bounded away from 0, and that the 2012 statement makes the factor $1/p_1$ explicit (their Remark 3.5). They state the counts in $O$-notation; the constants above are the ones the proof below yields. In the preliminary version of the 1998 paper read here, the result is Theorem 5, with $O(n^\rho)$ hash evaluations per query, and the search stops after the first $2l$ points ($l$ being the number of tables) where the construction below stops after $3b$.
 
 Since $p_1 > p_2$, the exponent $\rho$ is below 1: the number of distance computations grows more slowly than $N$. Here is the idea of the proof in two sentences. Choose $r$ just large enough that a far item shares a key with the query with probability at most $1/N$, so that each table brings in about one far item. Then a near item shares a key with probability about $N^{-\rho}$, and about $N^\rho$ tables are enough to catch it.
 
