@@ -34,5 +34,5 @@ value and that the shown string is on the page; none uses `qp_common.py`):
     python caching-in-search-engines.py                  # synthetic Zipf query streams (no query log exists, by policy): static, trained static, LRU and mixed caches against the harmonic-number formula and the Che approximation, drift, time to live (30 seeds); NumPy only; about 10 minutes
     ../../../.venv/Scripts/python.exe federated-search.py  # Cranfield split into 10 engines (30 topical and 30 random splits): CORI, ReDDE, merging methods against the single index; imports ../cranfield/cranexp.py, so it needs ir_datasets; about 9 minutes
 
-Their figure scripts are `tools/figures/updating-an-index.py` and `tools/figures/federated-search.py`
-(they read `data/updating-an-index*.json` and `data/federated-search.json`).
+The figure script `tools/figures/updating-an-index.py` reads `data/updating-an-index*.json`.
+`federated-search.py` accepts `EQP_CACHE=<file>` (development only) to reuse a finished run's results.

@@ -618,6 +618,19 @@ def checks(ref, results):
     chk(rk(T, 'redde-0.05', 3)[0], '0.814')
     chk(med(results, T, lambda r: r['size_err'])[0], '0.279')
     chk(med(results, T, lambda r: r['qbs'])[0], '16.7')
+    # ---- ReDDE against CORI, split by split (added after the independent review)
+    rows = results[T]
+    for other, want in (('cori-sampled', (23, 21, 17, 22)), ('cori', (30, 30, 30, 30))):
+        lower = tuple(sum(1 for r in rows if r['rk']['redde'][k] < r['rk'][other][k]) for k in (1, 2, 3, 5))
+        print(f'   ReDDE below {other} at R_1, R_2, R_3, R_5 on {lower} of 30 splits')
+        assert lower == want, lower
+    for needle in ('23 of the 30 splits', 'at $R_2$ on 21', 'at $R_3$ on 17', 'at $R_5$ on 22', 'on all 30 splits'):
+        if needle not in page:
+            missing.append(needle)
+    # ---- three shards chosen by CORI on SAMPLED descriptions
+    for mname, sh in (('global', '0.348'), ('ssl', '0.315'), ('cori-normalized', '0.298'), ('cori-weighted', '0.296'),
+                      ('raw', '0.291'), ('round-robin', '0.242')):
+        chk(eff(T, 'cori-sampled', 3, mname)[0], sh)
     # ---- effectiveness with shared statistics
     widest_eff = Fr(0)
     for (s, k), sh in {('cori', 1): '0.321', ('cori', 3): '0.364', ('cori', 5): '0.368', ('redde', 1): '0.267',
@@ -794,6 +807,13 @@ def checks(ref, results):
         lists = [(0, [(f'r{i}', 0) for i in range(10)])] + [(j, [(f'n{j}_{i}', 0) for i in range(10)]) for j in range(1, m)]
         got = sum(1 for d in merge_round_robin(lists)[:10] if d.startswith('r'))
         assert got == math.ceil(10 / m)
+    # the ceiling needs the other engines to return enough documents: two of three engines with 2 each
+    lists = [(0, [(f'r{i}', 0) for i in range(10)]), (1, [('a0', 0), ('a1', 0)]), (2, [('b0', 0), ('b1', 0)])]
+    assert sum(1 for d in merge_round_robin(lists)[:10] if d.startswith('r')) == 6 > math.ceil(10 / 3)
+    # the samples of shards 3 and 4 hold no abstract relevant to query 185
+    assert not (set(tb.samples[2]) | set(tb.samples[3])) & REL['185']
+    assert not any(d in REL['185'] for d in ('1290', '686')) and tb.home['1290'] == tb.home['686'] == 3
+    assert tb.csi.search(terms, 9)[8][0] == '1387' and tb.home['1387'] == 2      # shard 3's best sample abstract: past the cutoff
     # reciprocal rank fusion of disjoint lists is round robin (ties in list order)
     lists = [(j, [(f'{j}_{i}', 0) for i in range(5)]) for j in range(3)]
     fused = sorted(((1 / (60 + r), -j, d) for j, lst in lists for r, (d, _) in enumerate(lst, 1)), reverse=True)
@@ -806,14 +826,6 @@ if __name__ == '__main__':
     ref, results = experiment()
     print(f'({time.time() - t0:.0f} s)')
     trace_185()
-    os.makedirs(os.path.join(HERE, 'data'), exist_ok=True)
-    fig = {kind: {'rk': {s: {str(k): [float(x) for x in med(results, kind, lambda r: r['rk'][s][k])] for k in (1, 2, 3, 5)} for s in SEL},
-                  'eff': {'|'.join(map(str, key)): [float(x) for x in med(results, kind, lambda r: r['eff'][key][0])]
-                          for key in results[kind][0]['eff']}}
-           for kind in results}
-    fig['ref_ndcg'] = ref[0]
-    with open(os.path.join(HERE, 'data', 'federated-search.json'), 'w', encoding='utf-8') as f:
-        json.dump(fig, f, separators=(',', ':'))
     checks(ref, results)
     if page:
         print('\nstrings asserted but not found on the page:', sorted(set(missing)) or 'none')

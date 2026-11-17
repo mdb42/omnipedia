@@ -45,11 +45,11 @@ By the shards' own scores, abstract 864 outranks 857, and abstract 627 is close 
 
 The cause is idf. BM25's idf for *flutter* is 3.211 in the whole collection. In shard 4, where 33 of 174 abstracts contain the word, it is 1.653. In shard 3, where 4 of 202 do, it is 3.809. The word that defines the query's subject counts for half as much in the shard about that subject as it does in a shard where it barely occurs.
 
-**The formal version.** Write the plain idf as $\ln(N/\mathit{df})$, and let shard $j$ hold $N_j$ documents of which $\mathit{df}_j$ contain the term. The shard's idf minus the collection's is
+**The formal version.** BM25's idf, $\ln\left(1 + \frac{N - \mathit{df} + 0.5}{\mathit{df} + 0.5}\right)$, is close to the plain $\ln(N/\mathit{df})$ when the term is in a small share of the documents, and the plain form shows the effect most simply. Write the plain idf as $\ln(N/\mathit{df})$, and let shard $j$ hold $N_j$ documents of which $\mathit{df}_j$ contain the term. The shard's idf minus the collection's is
 
 $$\ln\frac{N_j}{\mathit{df}_j} - \ln\frac{N}{\mathit{df}} = -\ln\frac{\mathit{df}_j/N_j}{\mathit{df}/N}.$$
 
-The fraction on the right is the term's concentration in the shard: the share of the shard's documents that contain it, over the share of all documents that do. Where the term is concentrated, the ratio exceeds one and the shard's idf is too low. Where it is scarce, the idf is too high. [[search-at-scale]] derives the same expression for random shards of equal size, where the ratio stays near one and the error is small. In a collection divided by subject the ratio is large exactly for the terms and the shards that matter to a query on that subject. Callan (2000) describes the effect in these terms: documents from databases where a query term is common, "probably a good database for the query", tend to have low scores because of low idf values.
+The fraction on the right is the term's concentration in the shard: the share of the shard's documents that contain it, over the share of all documents that do. Where the term is concentrated, the ratio exceeds one and the shard's idf is too low. Where it is scarce, the idf is too high. [[search-at-scale]] derives the same expression for random shards of equal size. There the ratio stays near one for common terms and departs from it only for rare ones, a term in one or two documents being over-represented in whichever shard holds it. In a collection divided by subject the ratio is large for common terms too, and exactly for the terms and the shards that matter to a query on that subject. Callan (2000) describes the effect in these terms: documents from databases where a query term is common, "probably a good database for the query", tend to have low scores because of low idf values.
 
 The three problems are now concrete. We need to know that shard 4 is the place to look. We need to choose it. And we need to stop its documents from being penalized for living there.
 
@@ -69,7 +69,7 @@ In the experiment each shard is sampled until 30 abstracts are collected, or the
 
 $$\hat N_j = \mathit{df}_j \cdot \frac{n_j}{\mathit{df}_{\text{sample}}},$$
 
-their equation 8, averaged over a few terms. They used five. The estimate leans low, and the reason is visible in the formula. A term can only be picked if it is in the sample, and terms that made it into a small sample are on average over-represented there, which inflates $\mathit{df}_{\text{sample}}$. Si and Callan report that both their method and the one they compare it with "tended to underestimate database size". In the running example the ten estimates add up to 1,100 for a true total of 1,400, and over the 30 topical splits the median of the mean absolute error ratio, $|\hat N_j - N_j|/N_j$ averaged over shards, is 0.279.
+their equation 8, averaged over a few terms. They used five. Si and Callan report that both their method and the one they compare it with "tended to underestimate database size". The formula alone does not settle the direction. One effect pushes the estimate down: a term can only be picked if it is in the sample, and terms that made it into a small sample are on average over-represented there, which inflates $\mathit{df}_{\text{sample}}$. Another pushes it up: the estimate is proportional to $1/\mathit{df}_{\text{sample}}$, a convex function, so random variation in $\mathit{df}_{\text{sample}}$ raises its average. And a query-based sample is not a uniform one. The net direction is an empirical matter, and here it agrees with theirs. In the running example the ten estimates add up to 1,100 for a true total of 1,400, and over the 30 topical splits the median of the mean absolute error ratio, $|\hat N_j - N_j|/N_j$ averaged over shards, is 0.279.
 
 ## Resource selection
 
@@ -173,7 +173,7 @@ Four ways to merge without shared statistics are measured below.
 
 **Round robin.** Take the first document of each list, then the second of each, and so on. It needs only ranks. Callan, Lu and Croft (1995) found simple interleaving "extremely ineffective", because it promotes the documents of engines that have nothing relevant. A bound shows how much it can lose.
 
-**Example (the ceiling on round robin).** If $m$ engines are searched and all the relevant documents are in one of them, round robin places at most $\lceil 10/m \rceil$ of that engine's documents in the first ten, since each round contributes one. With three engines that is four, so precision at ten cannot exceed 0.4 however good the one engine is. Reciprocal rank fusion does no better here. The lists are disjoint, so the document at rank $r$ of any list has the fused score $1/(60 + r)$ and nothing else, and the fused order is all the first-ranked documents, then all the second-ranked: round robin.
+**Example (the ceiling on round robin).** Suppose $m$ engines are searched, all the relevant documents are in one of them, and each of the other engines returns at least $\lceil 10/m \rceil$ documents. Then round robin places at most $\lceil 10/m \rceil$ of the good engine's documents in the first ten, since each round contributes one from every engine. With three engines that is four, so precision at ten cannot exceed 0.4 however good the one engine is. The condition on the other engines matters: an engine that runs out of documents drops out of the rounds and leaves its places to the rest. In the experiment every shard returns 20. Reciprocal rank fusion does no better here. The lists are disjoint, so the document at rank $r$ of any list has the fused score $1/(60 + r)$ and nothing else. All the first-ranked documents tie, then all the second-ranked, and so on. Whatever rule breaks the ties within a rank, the result is a round-robin merge, with the engines taken in the order that rule gives.
 
 **Raw scores.** Sort by the engines' own scores. This is right when the scores are comparable and wrong in the way the running example showed. The 1995 paper measured losses of 10 to 20 percent in average precision from it.
 
@@ -212,14 +212,14 @@ Four things can be read from it.
 
 - **Selection works on topical shards.** CORI's first shard holds 80 percent of the relevant abstracts that the best single shard holds, where a random shard holds 15 percent.
 - **Sampling costs something.** CORI on 30 sampled abstracts per shard loses 0.09 at $R_1$ against CORI on complete statistics.
-- **ReDDE is below CORI here.** With the same samples it is 0.03 lower at $R_1$ and about 0.01 lower from $R_2$ to $R_3$. Si and Callan (2003a) found ReDDE as good as or better than CORI on all five of their testbeds, with the clear gains on testbeds where a few databases were far larger than the rest, and little difference where sizes were not very skewed. This testbed has no such giants, and its estimate rests on a handful of sample documents per query, the situation of Theorem 1.
+- **ReDDE is below CORI here, clearly so only at the top.** Against CORI on the same samples its median is 0.03 lower at $R_1$ and about 0.01 lower at $R_2$ and $R_3$. Split by split, ReDDE was the lower of the two at $R_1$ on 23 of the 30 splits, at $R_2$ on 21, at $R_3$ on 17 and at $R_5$ on 22, so at $R_3$ the two are nearly even. Against CORI on complete descriptions it was lower on all 30 splits at every cutoff. Si and Callan (2003a) found ReDDE as good as or better than CORI on all five of their testbeds, with the clear gains on testbeds where a few databases were far larger than the rest, and little difference where sizes were not very skewed. Two differences from their testbeds may explain the result here, and neither was tested: this testbed has no such giants, and its estimate rests on a handful of sample documents per query, the situation of Theorem 1.
 - **Knowing the sizes exactly helps little.** Replacing the sample-resample estimates by the true sizes raises $R_1$ by 0.02.
 
-The ratio matters less than might be feared. With the paper's 0.003, ReDDE's $R_1$ is 0.678 and its $R_3$ falls to 0.735, because so few documents are counted that most shards tie at zero. With 0.05, $R_1$ is 0.657 and $R_3$ is 0.814.
+The ratio hardly changes $R_1$: it is 0.678 with the paper's 0.003 and 0.657 with 0.05, against 0.680 with 0.02. It does change $R_3$. With 0.003, $R_3$ falls to 0.735, because so few documents are counted that most shards tie at zero. With 0.05 it is 0.814.
 
 ### Selection and merging together
 
-How much of the single index's effectiveness survives? First with merging taken out of the question, by letting the selected shards score with shared statistics as in Theorem 2:
+How much of the single index's effectiveness survives? In both tables below, "chosen by CORI" means CORI on complete descriptions, the best selection in the table above, and ReDDE uses the samples. First with merging taken out of the question, by letting the selected shards score with shared statistics as in Theorem 2:
 
 | Shards searched | Chosen by CORI | Chosen by ReDDE | Chosen by the relevance-based ranking |
 |---|---|---|---|
@@ -228,7 +228,7 @@ How much of the single index's effectiveness survives? First with merging taken 
 | 5 | 0.368 | 0.359 | 0.384 |
 | all 10 | 0.368 | 0.368 | 0.368 |
 
-The entries are nDCG@10, and the single index scores 0.368. Three shards chosen by CORI, out of ten, give 0.364. Five give the whole of it. Three shards chosen at random give 0.144. And the oracle that knows where the relevant abstracts are does better than the single index, 0.396 with three shards, because leaving out seven shards also leaves out their nonrelevant abstracts. Kulkarni and Callan (2015) report the same pattern at full scale for what they call selective search, where one operator deliberately cuts a collection into topical shards and searches a few: effectiveness on par with searching everything, at much lower cost, with an oracle ranking of shards able to outperform exhaustive search.
+The entries are nDCG@10, and the single index scores 0.368. Three shards chosen by CORI on complete descriptions, out of ten, give 0.364. Five give the whole of it. Three shards chosen at random give 0.144. And the oracle that knows where the relevant abstracts are does better than the single index, 0.396 with three shards, because leaving out seven shards also leaves out their nonrelevant abstracts. Kulkarni and Callan (2015) report the same pattern at full scale for what they call selective search, where one operator deliberately cuts a collection into topical shards and searches a few: effectiveness on par with searching everything, at much lower cost, with an oracle ranking of shards able to outperform exhaustive search.
 
 Now with real merging, each shard scoring by its own statistics:
 
@@ -241,7 +241,7 @@ Now with real merging, each shard scoring by its own statistics:
 | Raw scores | nothing | 0.297 | 0.247 |
 | Round robin | nothing | 0.257 | 0.157 |
 
-{{figure: federated-merging.svg | nDCG@10 on Cranfield split into ten topical engines, for six ways of merging, when three engines chosen by CORI are searched and when all ten are, with the single merged index as the reference line. Notice two things. Only shared statistics reach the reference line, and every other method leaves a gap of more than 0.04. And every method without shared statistics is worse with all ten engines than with three: searching more engines adds lists that the merge cannot place correctly.}}
+With CORI on sampled descriptions choosing the three shards, which is the selection a federation without cooperation would have, the same column reads 0.348, 0.315, 0.298, 0.296, 0.291 and 0.242 from top to bottom. The order of the methods is the same.
 
 Three observations.
 
@@ -260,7 +260,7 @@ The testbed is small and artificial. The shards have a few hundred abstracts whe
 The setting of this article is no longer only that of library catalogs and web search engines. A language-model assistant that can call several retrieval tools is a federated searcher. The correspondence is direct, and it is offered here as an analogy, not as a measured result.
 
 - **Description.** What the assistant knows about each tool is a description written by the tool's provider, which is a cooperative description with the weaknesses Callan lists, or what it has learned from the tool's earlier answers, which is a sample.
-- **Selection.** Deciding which tool to call for a question is resource selection. Calling every tool for every question is the option that the experiment found harmful as well as costly when results cannot be merged well.
+- **Selection.** Deciding which tool to call for a question is resource selection. Calling every tool for every question is the option that, in the experiment above, lowered effectiveness as well as raising cost.
 - **Merging.** The tools return results with scores on unrelated scales, or with none. The assistant has to combine them without comparable scores, which is the third problem.
 
 This site is a small instance. Its interface for assistants, described at `/openapi.json`, offers a search over the pages and a separate listing of the bibliography, two resources with different contents and different kinds of result. A reader that reranks the returned passages itself, by reading them, is in the position of the search client that recomputes scores on its own side, one of the options Callan (2000) lists for merging when engines do not cooperate.
@@ -307,7 +307,7 @@ The mean of the four beliefs is 0.4042. Nearly all of the shard's advantage over
 - Normalized scores: 856, 857, 658, 864, 627, 914.
 - Single index: 856, 857, 658, 864, 627, 914.
 
-The normalized merge reproduces the single index's order of these six, including the position of abstract 658, which every other method places too low or too high. On the full lists of 20 abstracts per shard the nDCG@10 for this query is 0.540 for round robin, 0.663 for raw scores, 0.709 for the selection weights, 0.826 for normalized scores and 0.830 for shared statistics. The single index itself scores 0.807 on this query, lower than the three-shard results, because its fourth abstract is a nonrelevant one from a shard that was not searched.
+The normalized merge reproduces the single index's order of these six, including the position of abstract 658, which every other method places too low or too high. On the full lists of 20 abstracts per shard the nDCG@10 for this query is 0.540 for round robin, 0.663 for raw scores, 0.709 for the selection weights, 0.826 for normalized scores and 0.830 for shared statistics. The single index itself scores 0.807 on this query, lower than the three-shard merges with shared statistics and with normalized scores, because its fourth abstract is a nonrelevant one from a shard that was not searched.
 
 **Problem 4 (what a sample of 30 can see).** Shard 3 holds 202 abstracts, 2 of them relevant to query 185. Thirty are sampled uniformly at random. Find the probability that the sample contains neither relevant abstract, and the mean and standard deviation of the scaled count of Theorem 1.
 
@@ -315,7 +315,7 @@ The normalized merge reproduces the single index's order of these six, including
 
 $$\left(\frac{202}{30}\right)^2 \times 30 \times \frac{2}{202} \times \frac{200}{202} \times \frac{172}{201} = 45.338 \times 0.2517 = 11.41,$$
 
-so the standard deviation is 3.38, larger than the mean. Nearly three times in four the sample gives ReDDE no relevant abstract from this shard, and when it gives one, the estimate jumps to 6.7. This is why shard 3, which holds two of the nine relevant abstracts, received no weight in the running example.
+so the standard deviation is 3.38, larger than the mean. Nearly three times in four the sample gives ReDDE no relevant abstract from this shard, and when it gives one, the estimate jumps to 6.7. This is consistent with the running example, in which the sample of shard 3 held neither of its two relevant abstracts and none of its sample abstracts ranked within the cutoff. The sample there was query-based and not uniform, so the theorem describes it only roughly. The sample of shard 4 held none of its seven relevant abstracts either, an event of probability 0.259 for a uniform sample, and ReDDE still ranked shard 4 first, on the strength of two nonrelevant sample abstracts that ranked high for the query. ReDDE counts documents that rank well, and does not need them to be relevant.
 
 **Problem 5 (round robin's ceiling).** Five engines are searched. One of them returns ten relevant documents at ranks 1 to 10, and the others return nothing relevant. Find the precision at ten of the round-robin merge, and of a merge that sorts by correct scores, assuming the relevant documents have the highest scores.
 
