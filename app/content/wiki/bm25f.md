@@ -276,7 +276,7 @@ BM25F combines the evidence of several fields inside one scoring function, befor
 
 ## References
 
-- Elastic (n.d.). *Combined fields query*. Elasticsearch Guide. elastic.co/guide/en/elasticsearch/reference/current/query-dsl-combined-fields-query.html (accessed November 2026).
+- Elastic (n.d.). *Combined fields*. Elasticsearch query DSL reference. elastic.co/docs/reference/query-languages/query-dsl/query-dsl-combined-fields-query (accessed November 2026).
 - Robertson, S., Zaragoza, H., and Taylor, M. (2004). Simple BM25 extension to multiple weighted fields. In *Proceedings of CIKM 2004*, 42–49.
 - Robertson, S., and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
 - Zaragoza, H., Craswell, N., Taylor, M., Saria, S., and Robertson, S. (2004). Microsoft Cambridge at TREC-13: Web and HARD tracks. In *Proceedings of the Thirteenth Text REtrieval Conference (TREC 2004)*.

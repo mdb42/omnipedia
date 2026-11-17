@@ -22,7 +22,7 @@ Query expansion attacks the rest from the query side. Its usual effect is to rai
 A system can expand a query in two ways (Manning, Raghavan, and Schütze, 2008, §9.2.2):
 
 - **Interactive expansion** suggests terms or whole alternative queries and lets the searcher choose. The textbook's example is the related-query suggestions that the Yahoo! web search engine showed in 2006.
-- **Automatic expansion** rewrites the query without asking. The textbook's example is PubMed, which in 2008 mapped the query *cancer* to `("neoplasms"[TIAB] NOT Medline[SB]) OR "neoplasms"[MeSH Terms] OR cancer[Text Word]`. A searcher who does not look at the submitted query may never know that expansion happened.
+- **Automatic expansion** rewrites the query without asking. The textbook's example is PubMed, which at the time mapped the query *cancer* to `("neoplasms"[TIAB] NOT Medline[SB]) OR "neoplasms"[MeSH Terms] OR cancer[Text Word]`. A searcher who does not look at the submitted query may never know that expansion happened.
 
 The textbook adds that expansion is "much more understandable to the system user" than relevance feedback, since the added words can be shown and judged directly.
 
@@ -240,7 +240,7 @@ Every experiment in this unit, these included, has scored the Cranfield collecti
 - Diaz, F., Mitra, B., and Craswell, N. (2016). Query expansion with locally-trained word embeddings. In *Proceedings of ACL 2016*, 367–377.
 - Jones, R., Rey, B., Madani, O., and Greiner, W. (2006). Generating query substitutions. In *Proceedings of WWW 2006*, 387–396.
 - Lavrenko, V., and Croft, W. B. (2001). Relevance-based language models. In *Proceedings of SIGIR 2001*, 120–127.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 9. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 9 and 12. Cambridge University Press.
 - Nogueira, R., Yang, W., Lin, J., and Cho, K. (2019). Document expansion by query prediction. arXiv:1904.08375.
 - Qiu, Y., and Frei, H.-P. (1993). Concept based query expansion. In *Proceedings of SIGIR 1993*, 160–169.
 - Voorhees, E. M. (1994). Query expansion using lexical-semantic relations. In *Proceedings of SIGIR 1994*, 61–69.
