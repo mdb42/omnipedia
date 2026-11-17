@@ -5,7 +5,7 @@ tags: statistics, biostatistics, hypothesis testing, power, sample size, noncent
 topic: hypothesis-testing
 ---
 
-A study of 25 adults aged 60 and over, in [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]], tested whether their mean systolic blood pressure differed from the all-adult mean. It found $p = 0.081$, although the true difference in the NHANES population is 10.5 mm Hg. [[type-i-and-type-ii-errors|Type I and Type II Errors]] measured how often a study that size misses a difference that size: about 31% of the time. A study that misses a real effect nearly a third of the time is a poor use of its participants. How many older adults would the study have needed, and could that have been worked out before anyone was measured?
+A study of 25 adults aged 60 and over, in [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]], tested whether their mean systolic blood pressure differed from the all-adult mean. It found $p = 0.081$, although the true difference in the NHANES population (National Center for Health Statistics, 2020) is 10.5 mm Hg. [[type-i-and-type-ii-errors|Type I and Type II Errors]] measured how often a study that size misses a difference that size: about 31% of the time. A study that misses a real effect nearly a third of the time is a poor use of its participants. How many older adults would the study have needed, and could that have been worked out before anyone was measured?
 
 It could, and the answer is 34 for an 80% chance of detecting that difference. The **power** of a test is the probability that it rejects the null hypothesis when a particular alternative is true. It can be computed in advance from the planned sample size, and the sample size can then be chosen to make the power as high as the study needs. This article is the course's home for the power function, the noncentral $t$ distribution and the sample size formula for a test. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] builds on them.
 
@@ -77,7 +77,7 @@ Here is the plan of the derivation. The same split into a random part and a shif
 
 $$T = \frac{\bar{X} - \mu_0}{S/\sqrt{n}} = \frac{Z_0 + \lambda}{S/\sigma} = \frac{Z_0 + \lambda}{\sqrt{V/(n-1)}}, \qquad V = \frac{(n-1)S^2}{\sigma^2}.$$
 
-For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995), in their chapter on noncentral $t$ distributions, give it. The power of the two-sided $t$ test is then
+For a normal population, $Z_0$ is standard normal, $V$ is chi-squared with $n - 1$ degrees of freedom, and the two are independent (the three facts of [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]], proved there). When $\lambda = 0$ this is the definition of the $t$ distribution. When $\lambda \ne 0$, the ratio $(Z_0 + \lambda)/\sqrt{V/\nu}$ has, by definition, the **noncentral $t$ distribution** with $\nu$ degrees of freedom and noncentrality parameter $\lambda$. That is how scipy defines it (`scipy.stats.nct`). Its density is not needed here and is not derived; Johnson, Kotz and Balakrishnan (1995), in their chapter "Noncentral t-Distributions", give it. The power of the two-sided $t$ test is then
 
 $$1 - \beta = P(T' \ge t_{n-1,\,1-\alpha/2}) + P(T' \le -t_{n-1,\,1-\alpha/2}),$$
 
@@ -304,7 +304,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 ## References
 
 - Greenland, S., Senn, S. J., Rothman, K. J., Carlin, J. B., Poole, C., Goodman, S. N., and Altman, D. G. (2016). Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations. *European Journal of Epidemiology*, 31(4), 337–350.
-- Johnson, N. L., Kotz, S., and Balakrishnan, N. (1995). *Continuous Univariate Distributions, Volume 2* (2nd ed.). Wiley. The chapter on noncentral t-distributions.
+- Johnson, N. L., Kotz, S., and Balakrishnan, N. (1995). *Continuous Univariate Distributions, Volume 2* (2nd ed.). Wiley. The chapter "Noncentral t-Distributions".
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.3 (What are statistical tests?) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.

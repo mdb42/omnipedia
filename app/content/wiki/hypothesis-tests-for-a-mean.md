@@ -54,7 +54,7 @@ where $\Phi$ is the standard normal distribution function. At level $\alpha$ the
 
 ### A test where the answer is known
 
-The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] lets us watch a test at work with the truth in view. The 5,247 adults examined in the 2017 to 2018 survey have a mean systolic blood pressure of $\mu = 126.36$ mm Hg and a standard deviation of $\sigma = 20.12$ mm Hg. That article's first random sample of 25 adults had mean $\bar{x} = 128.88$.
+The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] lets us watch a test at work with the truth in view. The 5,247 adults examined in the 2017 to 2018 survey (National Center for Health Statistics, 2020) have a mean systolic blood pressure of $\mu = 126.36$ mm Hg and a standard deviation of $\sigma = 20.12$ mm Hg. That article's first random sample of 25 adults had mean $\bar{x} = 128.88$.
 
 **Example (judging the distance before computing).** The distance between this sample mean and 126.36 is not unusual, and that can be seen before any calculation. The sample mean is 2.52 mm Hg above 126.36, and the standard error is $20.12/\sqrt{25} = 4.024$ mm Hg. The distance is less than one standard error, and the rejection region begins at 1.96 standard errors. The full calculation, testing $H_0: \mu = 126.36$, which here we know to be true, confirms it:
 
@@ -141,7 +141,7 @@ with equality when $\mu = \mu_0$. For the third row of the table, let $\mu \ge \
 A one-sided test is more sensitive in its chosen direction and blind in the other. Two cautions follow.
 
 - **The side must be chosen before the data are seen.** For the older adults above, the two-sided $p$ was 0.081. A test of $H_A: \mu > 126.36$ would give $p = P(T_{24} \ge 1.820) = 0.041$, below 0.05. Choosing the one-sided test after seeing which way the sample mean fell would turn a nonsignificant result into a significant one. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] showed by simulation that doing so doubles the error rate from 5% to 10%. A one-sided test is legitimate when the protocol specifies it in advance. The question must genuinely have one direction, such as whether a new treatment is at least as good as the standard.
-- **Two-sided is not always right either.** Greenland and colleagues (2016, misinterpretation 14) list "one should always use two-sided $p$-values" among common errors. When the question of interest is one-sided, a one-sided $p$-value is the appropriate one, provided the report says so and why.
+- **Two-sided is not always right either.** Greenland and colleagues (2016, misinterpretation 14) list "One should always use two-sided P values" among common errors. When the question of interest is one-sided, a one-sided $p$-value is the appropriate one, provided the report says so and why.
 
 ## Tests and intervals are the same calculation
 

@@ -49,7 +49,7 @@ has a $\chi^2_{n-1}$ distribution. It looks like a sum of $n$ squared standardiz
 
 Here is the idea. Standardize the observations, so that the sample becomes a point $Z = (Z_1, \dots, Z_n)$ in $n$-dimensional space whose coordinates are independent standard normal variables. The density of such a point depends only on its distance from the origin, so it is the same after any rotation of the axes. Choose a rotation whose first axis points along $(1, 1, \dots, 1)$. The first new coordinate then carries the sample mean, the other $n - 1$ carry the deviations from it, and the new coordinates are again independent standard normal variables. The three facts can be read off.
 
-Three properties of joint densities and independence are used and cited, not proved here (Casella and Berger, 2002, the chapter "Multiple Random Variables"):
+Three properties of joint densities and independence are used and cited, not proved here (Casella and Berger, 2002, Chapter 4, "Multiple Random Variables"):
 
 - *The product rule.* Random variables $Z_1, \dots, Z_n$ with densities are independent exactly when their joint density is the product of their individual densities.
 - *The linear change of variables.* If the random vector $Z$ has joint density $f$ and $Q$ is an invertible $n \times n$ matrix, then $W = QZ$ has joint density $f(Q^{-1}w)/\lvert\det Q\rvert$.
@@ -113,7 +113,7 @@ and 0 for $x \le 0$. Here $\Gamma$ is the **gamma function**, $\Gamma(a) = \int_
 
 $$\int_0^\infty x^{a-1}e^{-x/2}\,dx = 2^a\,\Gamma(a). \qquad (1)$$
 
-The idea of the proof is induction on $\nu$: find the density of one squared normal directly, then add one squared normal at a time. One more property of densities is cited, not proved here, the **convolution formula** (Casella and Berger, 2002, the chapter "Properties of a Random Sample"): if $U$ and $Y$ are independent and positive with densities $f_U$ and $f_Y$, then $U + Y$ has density $\int_0^x f_U(u)\,f_Y(x - u)\,du$ at $x > 0$.
+The idea of the proof is induction on $\nu$: find the density of one squared normal directly, then add one squared normal at a time. One more property of densities is cited, not proved here, the **convolution formula** (Casella and Berger, 2002, Chapter 5, "Properties of a Random Sample"): if $U$ and $Y$ are independent and positive with densities $f_U$ and $f_Y$, then $U + Y$ has density $\int_0^x f_U(u)\,f_Y(x - u)\,du$ at $x > 0$.
 
 *Proof.* *One degree of freedom.* For $x > 0$, $P(Z^2 \le x) = P(-\sqrt{x} \le Z \le \sqrt{x}) = 2\Phi(\sqrt{x}) - 1$. Differentiating, the density of $Z^2$ is
 
@@ -155,7 +155,7 @@ $$T = \frac{\bar{X} - \mu}{S/\sqrt{n}}$$
 
 has the $t$ distribution with $n - 1$ degrees of freedom, whatever the values of $\mu$ and $\sigma$.
 
-It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the three cited properties of joint densities and independence. Casella and Berger (2002), in the chapter "Properties of a Random Sample", prove the three facts by a different route.
+It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the three cited properties of joint densities and independence. Casella and Berger (2002) treat the mean and variance of a normal sample in Section 5.3.1, "Properties of the Sample Mean and Variance".
 
 ## The density of t
 
@@ -211,7 +211,7 @@ A sample from a normal population, standardized and rotated so that its first ax
 
 ## References
 
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The chapters "Multiple Random Variables" (independence, joint densities and transformations of random vectors) and "Properties of a Random Sample" (the convolution formula; the mean and variance of a normal sample).
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Chapter 4, "Multiple Random Variables" (independence, joint densities and transformations of random vectors), and Chapter 5, "Properties of a Random Sample" (the convolution formula; Section 5.3.1, "Properties of the Sample Mean and Variance").
 - Geary, R. C. (1936). The distribution of "Student's" ratio for non-normal samples. *Supplement to the Journal of the Royal Statistical Society*, 3(2), 178–184.
 - Lukacs, E. (1942). A characterization of the normal distribution. *The Annals of Mathematical Statistics*, 13(1), 91–93.
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.6.6.4 (t distribution). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/

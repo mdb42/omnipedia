@@ -33,6 +33,6 @@ Intervals for a proportion, and why the textbook interval for one can fail badly
 
 ## References
 
-- NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.4 (What are confidence intervals?) and §7.2.2 (Confidence interval approach and sample sizes). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.1.4 (What are confidence intervals?), §7.2.2.1 (Confidence interval approach) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
