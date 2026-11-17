@@ -38,7 +38,7 @@ $$\text{score}(d, q) = \sum_{i=1}^{\ell} g_i \, s_i.$$
 
 The score lies between 0 and 1. It is 1 when the query matches every zone and 0 when it matches none. Because each $s_i$ is a Boolean match, the method is sometimes called **ranked Boolean retrieval**: it ranks the documents that a Boolean query retrieves.
 
-Manning, Raghavan, and Schütze use the example weights author 0.2, title 0.3 and body 0.5. With them, four documents would score:
+Manning, Raghavan, and Schütze (2008, Example 6.1) use the example weights author 0.2, title 0.3 and body 0.5. With them, four documents would score:
 
 | Document | Zones matching the query | Score |
 |---|---|---|
