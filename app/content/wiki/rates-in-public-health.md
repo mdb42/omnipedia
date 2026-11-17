@@ -7,14 +7,14 @@ topic: rates-and-standardization
 
 In 2021, 17,269 residents of Maine died, and 6,208 residents of Alaska. The two numbers say how much work the two states' hospitals, hospices and funeral homes had that year. They cannot say where the risk of dying was higher, because Maine had nearly twice as many people. Dividing each count by its population gives 1,258.4 deaths per 100,000 residents in Maine and 847.3 in Alaska. Was a Maine resident's chance of dying that year really about half again an Alaskan's? Averaged over all residents it was, but the average says little about the risk a person of a given age faced. Maine's residents were much older, and once the two states are compared at the same ages, by the age-adjusted rates of [[direct-and-indirect-standardization|a later article]], Alaska's mortality is the higher of the two.
 
-These figures are **crude death rates**: all of a population's deaths in a year divided by all of its residents. They appear to settle the question, and the conclusion they suggest is wrong. The reason it is wrong is the subject of this unit, [[rates-and-standardization|Rates and Standardization]].
+These figures are **crude death rates**: all of a population's deaths in a year divided by all of its residents. They appear to settle the question, and the conclusion they suggest is wrong. The reason it is wrong is the subject of this unit, [[rates-and-standardization|Rates and Standardization]], which corresponds to the course text's chapter of the same name (Pagano, Gauvreau and Mattie, 2022).
 
 This article builds the measures themselves. First, we separate rates from proportions and ratios, and count the time people spend at risk. Then we distinguish incidence from prevalence and derive the relation between them. Finally we return to the two states. The next article, [[crude-rates-and-their-precision|Crude Rates and Their Precision]], assembles a crude rate from the rates of the age groups within it, measures how much random variation a rate based on a given number of deaths carries, and compares the two states. There the comparison of Maine and Alaska is seen to be statistically precise and still misleading. The adjustment that corrects it is the subject of [[direct-and-indirect-standardization|Direct Standardization]].
 
 The article uses two sources of data:
 
 - the final 2021 death counts published by the National Center for Health Statistics (NCHS) in *Deaths: Final Data for 2021* (Murphy et al., 2024);
-- the Census Bureau's population estimates for July 1, 2021 by single year of age, which NCHS used as its denominators.
+- the Census Bureau's population estimates for July 1, 2021 by single year of age (U.S. Census Bureau, 2022), which NCHS used as its denominators.
 
 Every number below is computed by a script in the site's repository. Where NCHS published the same figure, the script asserts that the two agree to the precision published.
 
@@ -78,7 +78,7 @@ Here is the idea. If cases occur at a constant rate among those still free of th
 
 $$\text{risk}(t) = 1 - e^{-\lambda t} \approx \lambda t \quad \text{when } \lambda t \text{ is small}.$$
 
-The approximation comes from the series $e^{-x} = 1 - x + x^2/2 - \cdots$, which gives $1 - e^{-x} = x - x^2/2 + \cdots$. The risk is below $\lambda t$ for every $t > 0$: the function $x - (1 - e^{-x})$ is zero at $x = 0$ and has the positive derivative $1 - e^{-x}$ for $x > 0$. The shortfall is about $(\lambda t)^2/2$ when $\lambda t$ is small. Breslow and Day (1987, §2.2) use the same conversion, $P = 1 - \exp(-\Lambda)$, to turn cumulative cancer rates into lifetime risks.
+The approximation comes from the series $e^{-x} = 1 - x + x^2/2 - \cdots$, which gives $1 - e^{-x} = x - x^2/2 + \cdots$. The risk is below $\lambda t$ for every $t > 0$: the function $x - (1 - e^{-x})$ is zero at $x = 0$ and has the positive derivative $1 - e^{-x}$ for $x > 0$. The shortfall is about $(\lambda t)^2/2$ when $\lambda t$ is small. Breslow and Day (1987, §2.2(b)) use the same conversion, $P = 1 - \exp(-\Lambda)$, to turn cumulative cancer rates over an age range into cumulative risks.
 
 **Example (a five-year risk).** The hypothetical cohort's rate is 0.0816 per person-year, and its five-year risk is below $5 \times 0.0816 = 0.41$. It is $1 - e^{-5 \times 0.0816} = 0.335$, because people who have already become cases cannot become cases again. Over one year the shrinkage hardly matters: the one-year risk is $1 - e^{-0.0816} = 0.0784$, close to the rate itself.
 

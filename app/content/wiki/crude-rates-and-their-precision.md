@@ -12,7 +12,7 @@ This article continues [[rates-in-public-health|Rates in Public Health]], which 
 The article uses three sources of data:
 
 - the final 2021 death counts published by the National Center for Health Statistics (NCHS) in *Deaths: Final Data for 2021* (Murphy et al., 2024);
-- the Census Bureau's population estimates for July 1, 2021 by single year of age, which NCHS used as its denominators;
+- the Census Bureau's population estimates for July 1, 2021 by single year of age (U.S. Census Bureau, 2022), which NCHS used as its denominators;
 - deaths of U.S. residents by age from CDC WONDER, the federal online query system for vital statistics.
 
 Every number below is computed by a script in the site's repository. Where NCHS published the same figure, the script asserts that the two agree to the precision published.
@@ -27,7 +27,7 @@ A **crude rate** is computed for a whole population: all deaths in Maine in 2021
 - A sex-specific rate counts those of one sex.
 - A cause-specific rate counts only deaths from one cause, with the whole population still at risk.
 
-Rates can be specific for several characteristics at once, such as heart disease deaths among women aged 65 to 74. An **adjusted** (or standardized) rate is a summary constructed to remove the effect of differences in age or another variable, and is the subject of the next article.
+Rates can be specific for several characteristics at once, such as heart disease deaths among women aged 65 to 74. An **adjusted** (or standardized) rate is a summary constructed to remove the effect of differences in age or another variable, and is the subject of the next article. This unit corresponds to the course text's chapter on rates and standardization (Pagano, Gauvreau and Mattie, 2022).
 
 Age-specific rates are the most informative, because age is the strongest single influence on almost every rate of death and disease. The table gives the U.S. figures for 2019, from CDC WONDER. NCHS publishes the same rates (Murphy et al., 2024, Table 6).
 
@@ -126,7 +126,7 @@ In words, they are the 2.5th percentile of the gamma distribution with shape $D$
 
 The identity also shows that $P(D \ge d \mid \mu)$ increases with $\mu$, since the right side does. That is what guarantees the coverage. Fix the true mean $\mu$. The interval lies entirely below $\mu$, that is, $U(d) < \mu$, exactly for the counts $d$ with $P(D \le d \mid \mu) < 0.025$. The reason is that $P(D \le d \mid \mu') = 1 - P(D \ge d + 1 \mid \mu')$ decreases as $\mu'$ grows and equals 0.025 at $\mu' = U(d)$. Those counts form a lower tail $\{0, 1, \ldots, d^*\}$, whose total probability $P(D \le d^* \mid \mu)$ is below 0.025 by the definition of $d^*$. The interval lies entirely above $\mu$, $L(d) > \mu$, exactly for the counts with $P(D \ge d \mid \mu) < 0.025$, because $P(D \ge d \mid \mu')$ increases with $\mu'$ and equals 0.025 at $\mu' = L(d)$. Those counts form an upper tail, again of total probability below 0.025. (A count of 0 is never among them, since its lower limit is 0.) So the interval misses with probability below 0.05, and covers every $\mu$ with probability above 0.95.
 
-The gamma-percentile limits are the formulas NCHS gives, in spreadsheet form, for counts below 100 (Murphy et al., 2024, Technical Notes). They are also the exact Poisson limits that Breslow and Day (1987, §2.3) tabulate. The script reproduces NCHS's table of limit factors $L(D)/D$ and $U(D)/D$ to all six published decimals at the counts it checked (1, 7, 20 and 50 deaths; Table XI).
+The gamma-percentile limits are the formulas NCHS gives, in spreadsheet form, for counts below 100 (Murphy et al., 2024, Technical Notes). They are also the exact Poisson limits that Breslow and Day (1987, §2.3(e), Table 2.10) tabulate. The script reproduces NCHS's table of limit factors $L(D)/D$ and $U(D)/D$ to all six published decimals at the counts it checked (1, 7, 20 and 50 deaths; Table XI).
 
 Suppose a town of 25,000 records 7 deaths from some cause in a year, a rate of 28.0 per 100,000.
 
