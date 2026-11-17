@@ -359,6 +359,35 @@ H_df = math.fsum(-c * math.log2(c / sum(cn.values())) for df in sorted(by_df) fo
 print(f'pooled gap entropy {H:.4f}; entropy of gaps given df {H_df:.4f}')
 page.chk(f'{H_df:.2f}', '5.96')
 
+
+def entropy_given_df(lists):
+    """Plug-in entropy of the gaps given the length of their list, in bits per posting."""
+    groups, total = {}, 0
+    for xs in lists:
+        groups.setdefault(len(xs), Counter()).update(gaps(xs))
+        total += len(xs)
+    return math.fsum(-c * math.log2(c / sum(cn.values())) for n in sorted(groups) for cn in [groups[n]]
+                     for c in sorted(cn.values())) / total
+
+
+assert abs(entropy_given_df([index[t] for t in terms]) - H_df) < 1e-12
+# the same computation on lists with no clustering at all: every list replaced by a uniformly random
+# list of the same length (seeds 0..29)
+H_rand = []
+for seed in range(30):
+    rr = random.Random(seed)
+    H_rand.append(Fr(entropy_given_df([sorted(rr.sample(range(1, N + 1), len(index[t]))) for t in terms])))
+m_r, q1_r, q3_r = median_iqr(H_rand)
+print(f'entropy of gaps given df on random lists of the same lengths, 30 seeds: median {float(m_r):.4f}, '
+      f'quartiles {float(q1_r):.4f} to {float(q3_r):.4f}')
+page.need(f'{half_up(m_r, 2)} [{half_up(q1_r, 2)}, {half_up(q3_r, 2)}]')
+assert half_up(m_r, 2) == '6.05'
+# lists on which Elias-Fano takes fewer bits than log2 C(N, df): the counting bound is about the worst
+# list of each length, not about these lists
+below = sum(1 for t in terms if ef_bits(index[t], N) < log2_binomial(N, len(index[t])))
+print('lists on which Elias-Fano is below log2 C(N, df):', below)
+page.chk(str(below), '313')
+
 # =============================================================================================
 # 2. Round trip of every list, and the sizes
 # =============================================================================================
