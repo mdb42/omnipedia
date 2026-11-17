@@ -64,7 +64,7 @@ Older systems often ignored numbers entirely. Modern systems usually index them,
 
 How do real tokenizers handle these cases? Most tokenizers for space-separated languages are **rule-based**. They use regular expressions or finite-state automata that recognize token patterns, together with exception lists for known abbreviations and special forms.
 
-The Unicode Standard defines default rules for word boundaries in Unicode Standard Annex #29 (UAX #29), covering many scripts at once. It does not cover the word segmentation of Chinese, Japanese, or Thai, described below. The standard tokenizer of the Lucene search library implements those rules. Rules are fast and deterministic, so the same rules can be applied identically at indexing and query time. That is why search engines prefer them to statistical tokenizers for space-separated text.
+The Unicode Standard defines default rules for word boundaries in Unicode Standard Annex #29 (UAX #29), covering many scripts at once. It does not cover the word segmentation of Chinese, Japanese, or Thai, described below. The standard tokenizer of the Lucene search library implements those rules (Apache Software Foundation, Lucene 10 documentation for `StandardTokenizer`). Rules are fast and deterministic, so the same rules can be applied identically at indexing and query time. That is why search engines prefer them to statistical tokenizers for space-separated text.
 
 ### Four tokenizers on the hard cases
 
@@ -151,7 +151,7 @@ Neither direction is right in general. One simple rule, adopted here as this art
 
 The bigram alternative indexes 研究, 究生, 生命, 命起, and 起源. A query for 生命 (*life*) or 研究 (*research*) matches exactly, with no segmentation decision to get wrong. The pairs 究生 and 命起 are not words, and they are the price. They inflate the index, and a query that happens to contain the same pair matches this text spuriously. (The worked example is computed by `tools/experiments/textproc/tokenizers.py`.)
 
-Experiments on Chinese retrieval have found that overlapping character bigrams perform about as well as word segmentation, and that combining the two often performs best (Kwok, 1997). Japanese adds another complication. It mixes three scripts, kanji, hiragana, and katakana, and the same word may be written in more than one of them. A query in one script may therefore need to match documents in another.
+Experiments on a TREC collection of Chinese news found that overlapping character bigrams perform about as well as segmentation into short words (Kwok, 1997). Combining the retrieval lists of the two representations gave the best results, at a substantial cost (Kwok, 1999). Japanese adds another complication. It mixes three scripts, kanji, hiragana, and katakana, and the same word may be written in more than one of them. A query in one script may therefore need to match documents in another.
 
 ## Compounds
 
@@ -167,7 +167,7 @@ An inverted index can add a new term whenever one appears. A neural language mod
 
 The most widely used method is **byte-pair encoding** (BPE). It originated as a data compression algorithm (Gage, 1994) and was adapted for tokenization by Sennrich, Haddow, and Birch (2016). The idea in one sentence: start from single characters and keep gluing together whichever adjacent pair is most frequent.
 
-Their example uses a training corpus containing *low* five times, *lower* twice, *newest* six times, and *widest* three times, with `</w>` marking the end of a word:
+Their example (the code of their Algorithm 1) uses a training corpus containing *low* five times, *lower* twice, *newest* six times, and *widest* three times, with `</w>` marking the end of a word:
 
 | Step | Merge | Pair count | Words after the merge |
 |---|---|---|---|
@@ -286,12 +286,14 @@ Once a collection is a stream of tokens, it can be counted. The counts are regul
 
 ## References
 
+- Apache Software Foundation. *Apache Lucene* 10 documentation: class `org.apache.lucene.analysis.standard.StandardTokenizer`. https://lucene.apache.org/core/
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
-- Formal, T., Piwowarski, B., and Clinchant, S. (2021). SPLADE: Sparse lexical and expansion model for first stage ranking. In *Proceedings of SIGIR 2021*.
+- Formal, T., Piwowarski, B., and Clinchant, S. (2021). SPLADE: Sparse lexical and expansion model for first stage ranking. In *Proceedings of SIGIR 2021*, 2288–2292.
 - Gage, P. (1994). A new algorithm for data compression. *The C Users Journal*, 12(2), 23–38.
 - Kudo, T. (2018). Subword regularization: Improving neural network translation models with multiple subword candidates. In *Proceedings of ACL 2018*, 66–75.
 - Kudo, T., and Richardson, J. (2018). SentencePiece: A simple and language independent subword tokenizer and detokenizer for neural text processing. In *Proceedings of EMNLP 2018: System Demonstrations*, 66–71.
 - Kwok, K. L. (1997). Comparing representations in Chinese information retrieval. In *Proceedings of SIGIR 1997*, 34–41.
+- Kwok, K. L. (1999). Employing multiple representations for Chinese information retrieval. *Journal of the American Society for Information Science*, 50(8), 709–723.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2. Cambridge University Press.
 - Schuster, M., and Nakajima, K. (2012). Japanese and Korean voice search. In *Proceedings of ICASSP 2012*, 5149–5152.
 - Sennrich, R., Haddow, B., and Birch, A. (2016). Neural machine translation of rare words with subword units. In *Proceedings of ACL 2016*, 1715–1725.

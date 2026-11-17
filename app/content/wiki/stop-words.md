@@ -181,7 +181,7 @@ Most of the stories without *the* are short tables of company results (median le
 - *Said* is weighted like a stop word without being on any list.
 - *Not*, on both lists, carries more than three times the weight of *the*. Removing it would discard a word whose presence can reverse the meaning of a query.
 
-Open-source search libraries reflect this shift. Lucene's English analyzer applies a list of only 33 words, and Elasticsearch's standard analyzer applies no stop list by default.
+Open-source search libraries reflect this shift. In their documentation as of November 2026, the English analyzer of Lucene 10 applies a default list of only 33 words (Apache Software Foundation, class `EnglishAnalyzer`), and Elasticsearch's standard analyzer applies no stop list unless one is configured (Elastic, standard analyzer reference).
 
 ### The effect on retrieval, measured
 
@@ -281,7 +281,9 @@ The tokens that survive still come in many superficial variants. *The* and *THE*
 
 ## References
 
+- Apache Software Foundation. *Apache Lucene* 10 documentation: classes `org.apache.lucene.analysis.en.EnglishAnalyzer` and `org.apache.lucene.analysis.commongrams.CommonGramsFilter`. https://lucene.apache.org/core/
 - Dai, Z., and Callan, J. (2019). Deeper text understanding for IR with contextual neural language modeling. In *Proceedings of SIGIR 2019*, 985–988.
+- Elastic. *Elasticsearch* reference: Standard analyzer. https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer
 - Fox, C. (1989). A stop list for general text. *SIGIR Forum*, 24(1–2), 19–21.
 - Lo, R. T.-W., He, B., and Ounis, I. (2005). Automatically building a stopword list for an information retrieval system. *Journal on Digital Information Management*, 3(1), 3–8.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.

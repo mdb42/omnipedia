@@ -144,5 +144,5 @@ That ends the topic on web crawling. Every retrieval model so far has treated wo
 
 - Fielding, R., Nottingham, M., and Reschke, J. (2022). *HTTP Semantics*. RFC 9110, Internet Engineering Task Force. Sections 8.8 and 13 define validators and conditional requests.
 - Koster, M., Illyes, G., Zeller, H., and Sassman, L. (2022). *Robots Exclusion Protocol*. RFC 9309, Internet Engineering Task Force.
-- Python Software Foundation (2026). *Changelog*. Python documentation. docs.python.org/3/whatsnew/changelog.html (accessed November 2026). The entry for issue gh-138907 appears under Python 3.13.14 and 3.14.5.
+- Python Software Foundation (2026). *Changelog*. Python documentation. docs.python.org/3/whatsnew/changelog.html (accessed November 2026). The entry for issue gh-138907 appears under Python 3.13.14 and 3.14.5 in the changelogs of those versions (docs.python.org/3.13/whatsnew/changelog.html and docs.python.org/3.14/whatsnew/changelog.html).
 - Richardson, L. Beautiful Soup documentation. Published on the web at crummy.com.

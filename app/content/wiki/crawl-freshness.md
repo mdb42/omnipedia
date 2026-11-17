@@ -13,7 +13,7 @@ Here is the route. First we model page changes as random events. Then we derive 
 
 ## How pages change
 
-Studies that fetched the same pages repeatedly found that change is very uneven. Cho and Garcia-Molina (2000a) crawled 720,000 pages from 270 popular sites every day for four months. Some pages changed every time they were visited, and many did not change at all during the study. Commercial sites changed far more often than educational or government ones. Fetterly, Manasse, Najork, and Wiener (2003) followed 151 million pages weekly for eleven weeks. Most of the changes they saw were small, often limited to markup, while a minority of pages changed substantially and repeatedly.
+Studies that fetched the same pages repeatedly found that change is very uneven. Cho and Garcia-Molina (2000a) crawled 720,000 pages from 270 popular sites every day for four months. Some pages changed every time they were visited, and many did not change at all during the study. Commercial sites changed far more often than educational or government ones. Fetterly, Manasse, Najork, and Wiener (2003) followed 151 million pages weekly for eleven weeks. Most of the changes they saw were small, often limited to markup, and a page's past changes were a good predictor of its future ones.
 
 Cho and Garcia-Molina found that the changes of an individual page were well described by a **Poisson process**: changes arrive independently at random times, at an average rate $\lambda$ that differs from page to page. A page with $\lambda = 2$ per day changes twice a day on average. On a given day it may still change zero, one, three, or more times. Of the process, which [[poisson-distribution|the Poisson distribution]] treats in full, we need one fact. The waiting time $T$ from any moment until the next change has the exponential distribution, with density $\lambda e^{-\lambda t}$. So the probability that a page has not changed in the $t$ days since it was fetched is
 
@@ -172,7 +172,7 @@ $$\hat{\lambda} = -\frac{1}{I} \ln\left(1 - \frac{X}{n}\right).$$
 
 The naive estimate is $X/(nI)$. Since $-\ln(1 - x) = x + x^2/2 + x^3/3 + \cdots$ is larger than $x$ for every $x$ between 0 and 1, the corrected estimate is always the larger of the two. The two agree when detections are rare and differ most when nearly every visit finds a change.
 
-The estimate fails when every visit detects a change: with $X = n$ the logarithm is of zero. The form usually given, following Cho and Garcia-Molina (2003b), adds 0.5 inside the logarithm, $-\frac{1}{I}\ln\left(\frac{n - X + 0.5}{n + 0.5}\right)$, which is finite even when $X = n$. The estimator derived above is the one this article relies on.
+The estimate fails when every visit detects a change: with $X = n$ the logarithm is of zero. The form usually given, following Cho and Garcia-Molina (2003b, §4.2), adds 0.5 inside the logarithm, $-\frac{1}{I}\ln\left(\frac{n - X + 0.5}{n + 0.5}\right)$, which is finite even when $X = n$. The estimator derived above is the one this article relies on.
 
 Now the check. A simulated page changes twice a day on average and is visited daily for 1,000 days, 30 times with different seeds. A daily visit detects a change with probability $1 - e^{-2} = 0.865$. The naive estimate has a median of 0.861 changes a day over the 30 runs, less than half the true rate of 2. The estimate $-\ln(1 - X/n)/I$ has a median of 1.970, with the middle half of the runs between 1.959 and 2.025. With 0.5 added inside the logarithm the median is 1.967, so with 1,000 visits the 0.5 hardly matters.
 

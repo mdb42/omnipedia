@@ -5,7 +5,7 @@ tags: information retrieval, indexing, compression, dictionary, front coding
 topic: text-processing-and-indexing
 ---
 
-The dictionary of Reuters-21578 holds 29,187 terms, and that of the Reuters RCV1 collection about 400,000. Every query consults the dictionary, once for each of its terms, before any postings list is read. Stored in the obvious way, as an array of fixed-size entries, the RCV1 dictionary takes 11.2 megabytes. How small can the dictionary be made without losing anything? About half that size: three changes of layout bring it to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2).
+The dictionary of Reuters-21578 holds 29,187 terms, and that of the Reuters RCV1 collection about 400,000. Every query consults the dictionary, once for each of its terms, before any postings list is read. Stored in the obvious way, as an array of fixed-size entries, the RCV1 dictionary takes 11.2 megabytes. How small can the dictionary be made without losing anything? About half that size: three changes of layout bring it to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2, Table 5.2).
 
 The dictionary is the smaller of the two structures of an [[inverted-index|inverted index]], and compressing it is a matter of layout, not of codes. This article covers it, and [[index-compression|Index Compression]], the next article, covers the postings. The compression here is lossless: every term, frequency and pointer can be recovered exactly. That article's first section sets lossless compression against the lossy kind that text processing applies.
 
@@ -40,7 +40,7 @@ which is 40 characters as printed, and 39 bytes as stored, since each length is 
 8automat*a1◊e2◊ic3◊ion
 ```
 
-Here `8automat*a` gives the first term, of length 8, with `*` marking the end of the shared prefix *automat*. Each later term is then given by the number of extra characters, a `◊`, and those characters: `1◊e` is *automate*, `2◊ic` is *automatic*, and `3◊ion` is *automation*. In this notation the block shrinks from 40 printed characters to 22. Counted in bytes, with one byte for each length and for the length of the shared prefix as in the next section, it shrinks from 39 bytes to 19. Front coding brings the RCV1 dictionary to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2).
+Here `8automat*a` gives the first term, of length 8, with `*` marking the end of the shared prefix *automat*. Each later term is then given by the number of extra characters, a `◊`, and those characters: `1◊e` is *automate*, `2◊ic` is *automatic*, and `3◊ion` is *automation*. In this notation the block shrinks from 40 printed characters to 22. Counted in bytes, with one byte for each length and for the length of the shared prefix as in the next section, it shrinks from 39 bytes to 19. Front coding brings the RCV1 dictionary to about 5.9 megabytes (Manning, Raghavan, and Schütze, 2008, §5.2, Table 5.2; the *automat* block is the text's Figure 5.7).
 
 The four layouts on RCV1, side by side:
 
@@ -51,7 +51,7 @@ The four layouts on RCV1, side by side:
 | | String with blocking, $k = 4$ | 7.1 MB |
 | | Blocking and front coding | 5.9 MB |
 
-The first three dictionary sizes are computed in this article. The front-coding size is the one reported by Manning, Raghavan, and Schütze (2008, §5.2).
+The first three dictionary sizes are computed in this article. The front-coding size is the one reported by Manning, Raghavan, and Schütze (2008, §5.2, Table 5.2).
 
 ### The same steps on a real dictionary
 

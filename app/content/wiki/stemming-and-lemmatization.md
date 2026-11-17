@@ -138,13 +138,13 @@ The second count mixes real over-stemming (*general* and *generous*) with deriva
 
 Moving from the S stemmer to Porter cuts the under-merging rate from 70.7 percent to 11.0 percent, for about 1,920 additional merges. Moving on to Lancaster gains less than one percentage point for more than 4,000 further merges. The pairs that every stemmer leaves apart are the irregular ones. They are led by forms of *be* and *have*, and pairs such as *rise* and *rose*, which only a lemmatizer can join.
 
-All numbers in this section come from `tools/experiments/textproc/stemming.py`. The S stemmer follows the rules as Harman lists them in a later report, applying them only to words of three or more letters (Harman, 1992).
+All numbers in this section come from `tools/experiments/textproc/stemming.py`. The S stemmer follows the rules as Harman lists them in a later report, applying them only to words of three or more letters (Harman, 1992, table 3).
 
 ## Does stemming help retrieval?
 
 Conflation counts measure what a stemmer merges, not whether searches improve. For English, the answer from experiments is that stemming helps somewhat on average, and the average hides large variation between queries. A common belief is that stemming is a free gain in recall. The studies show a more mixed picture:
 
-- Harman (1991) compared the Lovins, Porter, and S stemmers on several test collections. None produced a significant improvement in average effectiveness. Stemming improved some queries and harmed a comparable number of others.
+- Harman (1991) compared the Lovins, Porter, and S stemmers on three test collections (Cranfield, Medlars, and CACM). None produced a significant improvement in average effectiveness. Stemming improved some queries and harmed a comparable number of others.
 - Krovetz (1993) found more consistent gains, particularly for collections of short documents, where a word is less likely to appear in more than one form.
 - Hull (1996) analyzed results query by query, and found that stemming of some kind gave small but reliable improvements, that differences among reasonable stemmers were small, and that the effect depended heavily on the query.
 
@@ -175,7 +175,7 @@ Two refinements address over-stemming:
 
 ## Current practice
 
-What do working systems choose? Search libraries generally offer a choice. Lucene, and Elasticsearch which is built on it, provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals (Apache Software Foundation, Lucene documentation for the English analysis package). Light stemming, or none, is a common default where precision matters.
+What do working systems choose? Search libraries generally offer a choice. Lucene, and Elasticsearch which is built on it, provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals (Apache Software Foundation, Lucene 10 documentation for the English and Snowball analysis packages). Light stemming, or none, is a common default where precision matters.
 
 Neural retrieval models typically do not stem. They see text through [[tokenization|subword tokens]] and can learn from data that *running* and *ran* are related. That addresses the same problem by different means, though without a guarantee that every related form is matched.
 
@@ -223,7 +223,7 @@ Each of the seven final terms is what the [[inverted-index|inverted index]] reco
 
 ## Worked problems
 
-The first problem is an exercise from chapter 2 of the course text (Manning, Raghavan, and Schütze, 2008), restated and solved in our own words. The other two are posed on this article's S stemmer and on its measurements. The script `tools/experiments/textproc/stemming.py` checks every answer.
+The first problem is an exercise from the end of section 2.2 of the course text (Manning, Raghavan, and Schütze, 2008), restated and solved in our own words. The other two are posed on this article's S stemmer and on its measurements. The script `tools/experiments/textproc/stemming.py` checks every answer.
 
 **Problem 1 (Exercise 2.1 of the course text).** Decide whether each statement is true or false. (a) In a Boolean retrieval system, stemming never lowers precision. (b) In a Boolean retrieval system, stemming never lowers recall. (c) Stemming increases the size of the vocabulary. (d) Stemming should be invoked at indexing time but not while processing a query.
 
@@ -273,14 +273,14 @@ Porter's algorithm came up again and again: it joined *warms* to *warming*, left
 
 ## References
 
-- Apache Software Foundation. *Apache Lucene* analysis documentation: package `org.apache.lucene.analysis.en`. https://lucene.apache.org/core/
+- Apache Software Foundation. *Apache Lucene* 10 analysis documentation: packages `org.apache.lucene.analysis.en` and `org.apache.lucene.analysis.snowball`. https://lucene.apache.org/core/
 - Braschler, M., and Ripplinger, B. (2004). How effective is stemming and decompounding for German text retrieval? *Information Retrieval*, 7(3–4), 291–316.
 - Harman, D. (1991). How effective is suffixing? *Journal of the American Society for Information Science*, 42(1), 7–15.
-- Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873. National Institute of Standards and Technology.
+- Harman, D. (1992). Automatic indexing. NIST Interagency Report 4873, table 3, "An 'S' stemmer". National Institute of Standards and Technology.
 - Hull, D. A. (1996). Stemming algorithms: A case study for detailed evaluation. *Journal of the American Society for Information Science*, 47(1), 70–84.
 - Krovetz, R. (1993). Viewing morphology as an inference process. In *Proceedings of SIGIR 1993*, 191–202.
 - Lovins, J. B. (1968). Development of a stemming algorithm. *Mechanical Translation and Computational Linguistics*, 11(1–2), 22–31.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2.4. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2.4 and the exercises of section 2.2. Cambridge University Press.
 - Paice, C. D. (1990). Another stemmer. *SIGIR Forum*, 24(3), 56–61.
 - Paice, C. D. (1994). An evaluation method for stemming algorithms. In *Proceedings of SIGIR 1994*, 42–50.
 - Porter, M. F. (1980). An algorithm for suffix stripping. *Program*, 14(3), 130–137.

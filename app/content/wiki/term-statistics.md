@@ -59,7 +59,7 @@ where $\mathit{cf}_i$ is the collection frequency of the term at rank $i$. In pl
 
 **Fitting it.** The law is fitted to a collection by least squares on the logarithms: the line $\log_{10} \mathit{cf}_i = a - s \log_{10} i$ is chosen to minimize the sum of squared vertical distances from the points $(\log_{10} i, \log_{10} \mathit{cf}_i)$, one point for each term in a chosen range of ranks. The slope gives $s$, and the intercept gives $c = 10^{a}$. Which ranks are included changes the result a great deal, as the Reuters fits below show.
 
-Real collections deviate from the line at both ends, with the very top ranks and the long tail usually falling below it. Mandelbrot proposed a better-fitting generalization, $\mathit{cf}_i = P(i + \rho)^{-B}$, with parameters $P$, $\rho$, and $B$ fitted to each collection (Manning and Schütze, 1999). The course text judges the fit of the simple form to RCV1 "not particularly good, but good enough to serve as a model" for the calculations in its section on postings compression (Manning, Raghavan, and Schütze, 2008, §5.1.2).
+Real collections deviate from the line at both ends, with the very top ranks and the long tail usually falling below it. Mandelbrot proposed a better-fitting generalization, $\mathit{cf}_i = P(i + \rho)^{-B}$, with parameters $P$, $\rho$, and $B$ fitted to each collection (Manning and Schütze, 1999, §1.4.3, equation 1.16). The course text judges the fit of the simple form to RCV1 "not particularly good, but good enough to serve as a model" for the calculations in its section on postings compression (Manning, Raghavan, and Schütze, 2008, §5.1.2).
 
 ### What the law predicts for an ideal collection
 
@@ -87,7 +87,7 @@ These figures describe an idealized collection, but real ones are similar. A sho
 Two steps in this calculation need a justification.
 
 - **The constant is not free.** Once the vocabulary is fixed, setting the total to $T$ forces $c = T / H_M$. The most frequent term's share of the collection is therefore $c/T = 1/H_M$. A larger vocabulary means a larger $H_M$ and a smaller share for every term.
-- **The approximation for $H_M$.** It comes from comparing the sum with the integral $\int_1^M dx/x = \ln M$. Since $1/x$ decreases, $1/i$ is larger than $\int_i^{i+1} dx/x$ and smaller than $\int_{i-1}^{i} dx/x$. Adding the first inequality for $i = 1, \dots, M$ and the second for $i = 2, \dots, M$ gives $\ln(M+1) < H_M \le 1 + \ln M$, with equality on the right only for $M = 1$. So the sum overshoots $\ln M$ by an amount greater than 0 and at most 1. That amount tends to the Euler–Mascheroni constant $\gamma \approx 0.5772$ as $M$ grows (Knuth, 1997). For $M = 400{,}000$ the approximation gives $12.899 + 0.577 = 13.476$, the same as the exact sum to three decimals.
+- **The approximation for $H_M$.** It comes from comparing the sum with the integral $\int_1^M dx/x = \ln M$. Since $1/x$ decreases, $1/i$ is larger than $\int_i^{i+1} dx/x$ and smaller than $\int_{i-1}^{i} dx/x$. Adding the first inequality for $i = 1, \dots, M$ and the second for $i = 2, \dots, M$ gives $\ln(M+1) < H_M \le 1 + \ln M$, with equality on the right only for $M = 1$. So the sum overshoots $\ln M$ by an amount greater than 0 and at most 1. That amount tends to the Euler–Mascheroni constant $\gamma \approx 0.5772$ as $M$ grows (Knuth, 1997, §1.2.7). For $M = 400{,}000$ the approximation gives $12.899 + 0.577 = 13.476$, the same as the exact sum to three decimals.
 
 **Example (a smaller vocabulary).** Under an ideal Zipf law, the most frequent term of Reuters-21578 would carry a larger share of the tokens than the 7.4 percent of the table, namely 9.2 percent. Reuters-21578 has a vocabulary of 29,187 terms, not 400,000. The share is $1/H_M$, and a smaller vocabulary has a smaller harmonic number. For $M = 29{,}187$, $H_M = 10.859$, so the share is $1/10.859 = 9.2$ percent. The next section compares that with what *the* actually carries.
 
@@ -271,7 +271,7 @@ Real text is not drawn independently, as the shuffling experiment showed, and it
 
 ## Worked problems
 
-The first problem is Exercise 5.18 of the course text (Manning, Raghavan, and Schütze, 2008, chapter 5). The other three are posed on the Reuters-21578 measurements of this article. Every Reuters-21578 number is recomputed and checked in `tools/experiments/indexing/reuters_laws.py`.
+The first problem is Exercise 5.18 of the course text (Manning, Raghavan, and Schütze, 2008, at the end of §5.3). The other three are posed on the Reuters-21578 measurements of this article. Every Reuters-21578 number is recomputed and checked in `tools/experiments/indexing/reuters_laws.py`.
 
 **Problem 1 (Exercise 5.18: finite and infinite vocabularies).** (i) Show that the size of the vocabulary is finite according to Zipf's law and infinite according to Heaps' law. (ii) Decide whether Heaps' law can be derived from Zipf's law.
 
@@ -366,10 +366,10 @@ Heaps' law fit with $k \approx 3.8$ and $b \approx 0.67$, outside the typical ra
 
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 4.2. Addison-Wesley.
 - Heaps, H. S. (1978). *Information Retrieval: Computational and Theoretical Aspects*. Academic Press.
-- Knuth, D. E. (1997). *The Art of Computer Programming, Volume 1: Fundamental Algorithms*, 3rd edition. Addison-Wesley.
+- Knuth, D. E. (1997). *The Art of Computer Programming, Volume 1: Fundamental Algorithms*, 3rd edition, section 1.2.7. Addison-Wesley.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 5.1 and 6.2. Cambridge University Press.
-- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*. MIT Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 4.2, 5.1, 5.3 and 6.2. Cambridge University Press.
+- Manning, C. D., and Schütze, H. (1999). *Foundations of Statistical Natural Language Processing*, section 1.4.3. MIT Press.
 - van Leijenhorst, D. C., and van der Weide, T. P. (2005). A formal derivation of Heaps' Law. *Information Sciences*, 170(2–4), 263–272.
 - Zipf, G. K. (1949). *Human Behavior and the Principle of Least Effort*. Addison-Wesley.

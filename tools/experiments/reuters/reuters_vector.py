@@ -39,6 +39,6 @@ cache = {}
 for k in (1, 5, 10, 30):
     def knn(c, f, k=k):
         if (f, k) not in cache: cache[(f, k)] = neighbors(f, k)
-        nb = cache[(f, k)]; tot = sum(s for _, s in nb) or 1
-        return sum(s for g, s in nb if c in labels[g]) / tot > 0.5
+        nb = cache[(f, k)]  # exact sums, so that an exact tie between the two sides stays a tie (see reuters_knn.py)
+        return math.fsum(s for g, s in nb if c in labels[g]) > math.fsum(s for g, s in nb if c not in labels[g])
     run(f"kNN k={k}", knn)

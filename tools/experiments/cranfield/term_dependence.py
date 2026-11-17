@@ -69,19 +69,63 @@ def unordered_count(pa, pb, n):
 _pair_cache = {}
 
 
-def indri_count(pa, pb, n):
-    """#uwN(a b) counted as Indri's UnorderedWindowNode does (as described in the independent review of
-    this article): every occurrence of either term is a possible window start, and a window is counted
-    when the next occurrence of the other term lies fewer than n positions after it. Windows may
-    overlap, so an occurrence can be used twice ("a b a b" gives 3 windows; the scan above gives 2)."""
+def indri_candidates(pa, pb, n):
+    """The candidate windows of #uwN(a b) in the Indri search engine (UnorderedWindowNode::prepare in
+    Indri's source): every occurrence of either term is a possible window start, and it yields a window
+    when the next occurrence of the other term lies fewer than n positions after it. Returned as
+    (first position, last position) pairs in order of their start; candidates may overlap."""
     merged = sorted([(p, 0) for p in pa] + [(p, 1) for p in pb])
-    c = 0
+    out = []
     for i, (p, which) in enumerate(merged):
         for q, other in merged[i + 1:]:
             if other != which:
-                c += q - p < n
+                if q - p < n:
+                    out.append((p, q))
                 break
+    return out
+
+
+def indri_count(pa, pb, n):
+    """#uwN(a b) as Indri counts it when it scores (ListBeliefNode::_contextOccurrences, "look for all
+    occurrences within bounds and that don't overlap"): the candidates are taken in order of their
+    start, and one is counted only if it starts after the last counted window ends. "a b a b" has 3
+    candidates and 2 counted windows, as the scan above finds; "a a b b" has 1 counted window where the
+    scan pairs off 2."""
+    c, last = 0, -1
+    for p, q in indri_candidates(pa, pb, n):
+        if p > last:
+            c += 1
+            last = q
     return c
+
+
+def t_sf(t, df):
+    """Upper tail probability of Student's t distribution, P(T > t) for t >= 0, from the regularized
+    incomplete beta function I_x(df/2, 1/2) with x = df / (df + t^2), evaluated by its continued
+    fraction (Lentz's method). Exact to the precision printed; no scipy needed."""
+    a, b, x = df / 2.0, 0.5, df / (df + t * t)
+    if x > (a + 1) / (a + b + 2):                    # use the symmetry so that the fraction converges fast
+        return 0.5 * (1 - _ibeta(b, a, 1 - x))
+    return 0.5 * _ibeta(a, b, x)
+
+
+def _ibeta(a, b, x):
+    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x)) / a
+    tiny = 1e-300
+    c, d = 1.0, 1 - (a + b) * x / (a + 1)
+    d = 1 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 500):
+        for num in (m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)),
+                    -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))):
+            d = 1 + num * d
+            d = 1 / (d if abs(d) > tiny else tiny)
+            c = 1 + num / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1) < 1e-15:
+            break
+    return front * h
 
 
 def pair_stats(a, b, n, counter=None):
@@ -311,13 +355,14 @@ if __name__ == "__main__":
     mdiff = mean(diffs)
     sd_ = math.sqrt(sum((x - mdiff) ** 2 for x in diffs) / (nq - 1))
     tstat = mdiff / (sd_ / math.sqrt(nq))
-    p_one = 0.5 * math.erfc(tstat / math.sqrt(2))        # normal approximation to t with 224 degrees of freedom
+    p_one = t_sf(tstat, nq - 1)                           # Student's t with 224 degrees of freedom, exact
     print(f"  paired t-test on AP, SD against FI: mean difference {mdiff:.4f}, t = {tstat:.2f} ({nq - 1} df), "
-          f"one-tailed p about {p_one:.3f}, two-tailed about {2 * p_one:.3f} (normal approximation)")
+          f"one-tailed p {p_one:.3f}, two-tailed {2 * p_one:.3f} (t distribution; the normal approximation "
+          f"gives {0.5 * math.erfc(tstat / math.sqrt(2)):.3f} and {math.erfc(tstat / math.sqrt(2)):.3f})")
     out["ttest"] = {"t": tstat, "p_one": p_one, "p_two": 2 * p_one}
 
-    # the unordered window counted as Indri counts it (overlapping windows)
-    print("  unordered windows counted with overlap, as Indri does (weights 0.85, 0.10, 0.05):")
+    # the unordered window counted as Indri counts it (candidate windows that overlap a counted one are dropped)
+    print("  unordered windows counted as Indri counts them (weights 0.85, 0.10, 0.05):")
     out["indri"] = {}
     for n, label in ((2, "2"), (8, "8"), (50, "50"), (UNLIMITED, "unlimited")):
         resi = {q: measures(rank_from(feature_sums(queries[q], n, indri_count), PAPER), q) for q in qids}
@@ -387,8 +432,11 @@ if __name__ == "__main__":
     # Indri-style counts for the same two abstracts
     i858 = indri_count(positions["panel"]["858"], positions["flutter"]["858"], WINDOW)
     i948 = indri_count(positions["panel"]["948"], positions["flutter"]["948"], WINDOW)
-    print(f"   #uw8(panel flutter) with overlapping windows: 858 {i858}, 948 {i948}")
-    assert (i858, i948) == (9, 7)
+    c858 = len(indri_candidates(positions["panel"]["858"], positions["flutter"]["858"], WINDOW))
+    c948 = len(indri_candidates(positions["panel"]["948"], positions["flutter"]["948"], WINDOW))
+    print(f"   #uw8(panel flutter) as Indri counts it: 858 {i858}, 948 {i948} (candidate windows before overlaps "
+          f"are dropped: {c858}, {c948})")
+    assert (i858, i948, c858, c948) == (7, 6, 9, 7)
 
     # 3. counting windows by the scan
     pa, pb = [3, 10, 30], [5, 6, 40]
@@ -397,9 +445,15 @@ if __name__ == "__main__":
     assert (ordered_count(pa, pb), unordered_count(pa, pb, 8), unordered_count(pa, pb, 2),
             unordered_count(pa, pb, 50), unordered_count(pa, pb, UNLIMITED)) == (0, 2, 0, 3, 3)
     ind = [indri_count(pa, pb, n_) for n_ in (2, 8, 50, UNLIMITED)]
-    print(f"   with overlapping windows (Indri): {ind}; 'a b a b', N = 8: scan {unordered_count([0, 2], [1, 3], 8)}, "
-          f"Indri {indri_count([0, 2], [1, 3], 8)}")
-    assert ind == [0, 3, 5, 5] and (unordered_count([0, 2], [1, 3], 8), indri_count([0, 2], [1, 3], 8)) == (2, 3)
+    cand = [len(indri_candidates(pa, pb, n_)) for n_ in (2, 8, 50, UNLIMITED)]
+    print(f"   as Indri counts them: {ind} (candidate windows {cand}); 'a b a b', N = 8: scan "
+          f"{unordered_count([0, 2], [1, 3], 8)}, Indri {indri_count([0, 2], [1, 3], 8)} of "
+          f"{len(indri_candidates([0, 2], [1, 3], 8))} candidates; 'a a b b': scan "
+          f"{unordered_count([0, 1], [2, 3], 8)}, Indri {indri_count([0, 1], [2, 3], 8)}")
+    assert ind == [0, 2, 3, 3] and cand == [0, 3, 5, 5] and indri_candidates(pa, pb, 8) == [(3, 5), (5, 10), (6, 10)]
+    assert (unordered_count([0, 2], [1, 3], 8), indri_count([0, 2], [1, 3], 8), len(indri_candidates([0, 2], [1, 3], 8))) == (2, 2, 3)
+    assert (unordered_count([0, 1], [2, 3], 8), indri_count([0, 1], [2, 3], 8)) == (2, 1)
+    assert close(t_sf(2.0, 10), 0.036694, 1e-6) and close(t_sf(1.0, 224), 0.159195, 1e-6) and close(t_sf(0.5, 3), 0.325724, 1e-6)
     assert ordered_count([3, 10, 30], [4, 6, 31]) == 2 and unordered_count([3, 10, 30], [4, 6, 31], 2) == 2
 
     # 4. rescaling the weights does not change a ranking
@@ -464,10 +518,11 @@ if __name__ == "__main__":
     assert (f"{dt['p_best']:.2f}", f"{dt['p_paper']:.3f}") == ("0.19", "0.076")
     # the paper's test and Indri's counting
     tt_ = out["ttest"]
-    assert (f"{tt_['t']:.2f}", f"{tt_['p_one']:.3f}", f"{tt_['p_two']:.3f}") == ("1.83", "0.033", "0.067")
+    assert (f"{tt_['t']:.2f}", f"{tt_['p_one']:.3f}", f"{tt_['p_two']:.3f}") == ("1.83", "0.034", "0.068")
     i8 = out["indri"]["8"]
-    assert (f"{i8['new']:.4f}", i8["improved"], i8["harmed"]) == ("0.2906", 118, 92)
-    assert [f"{out['indri'][k]['new']:.4f}" for k in ("2", "50", "unlimited")] == ["0.2910", "0.2887", "0.2894"]
+    assert (f"{i8['new']:.4f}", i8["improved"], i8["harmed"]) == ("0.2907", 116, 94)
+    assert [(f"{out['indri'][k]['new']:.4f}", out["indri"][k]["improved"], out["indri"][k]["harmed"])
+            for k in ("2", "50", "unlimited")] == [("0.2910", 116, 94), ("0.2886", 113, 95), ("0.2893", 109, 100)]
     bl = pair_stats("boundari", "layer", 8)
     assert len(set(postings["boundari"]) & set(postings["layer"])) == 370 and len(bl[0]) == 366 and bl[1] == 1149
     assert (fi185.index("858") + 1, sd185.index("858") + 1, fi185.index("948") + 1, sd185.index("948") + 1) == (4, 5, 10, 9)

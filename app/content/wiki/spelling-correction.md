@@ -207,7 +207,7 @@ The correction wins when this exceeds 1, that is, when $\varepsilon > 1/216.25 \
 
 ## Phonetic matching and Soundex
 
-Edit distance compares letters. Names are often misspelled in ways that preserve their sound instead: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes intended to give names that sound alike the same code. The match is approximate: similar-sounding names can receive different codes, and different names can share one. The oldest is **Soundex**, patented by Robert Russell in 1918 and used for decades to index United States census records (National Archives and Records Administration, "The Soundex indexing system"). The common American version works as follows:
+Edit distance compares letters. Names are often misspelled in ways that preserve their sound instead: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes intended to give names that sound alike the same code. The match is approximate: similar-sounding names can receive different codes, and different names can share one. The oldest is **Soundex**, patented by Robert Russell in 1918 (Russell, 1918) and used for decades to index United States census records (National Archives and Records Administration, "The Soundex indexing system"). The common American version works as follows:
 
 1. Keep the first letter.
 2. Replace the remaining letters with digits: *b, f, p, v* → 1; *c, g, j, k, q, s, x, z* → 2; *d, t* → 3; *l* → 4; *m, n* → 5; *r* → 6. Vowels, *h*, *w*, and *y* get no digit.
@@ -227,7 +227,7 @@ Edit distance compares letters. Names are often misspelled in ways that preserve
 
 The failures show the algorithm's assumptions. Soundex keeps the first letter, so variants that differ in their first letter, such as *Chebyshev* and *Tchebycheff*, can never match. It also knows nothing about silent letters, so the *gh* in *Leigh* separates it from *Lee*. More elaborate algorithms such as Metaphone apply many more pronunciation rules.
 
-Zobel and Dart (1996) compared methods for matching personal names. On their data, phonetic codes alone performed worse than string-distance measures, and they proposed a measure combining the two. For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
+Zobel and Dart (1996) compared phonetic matching techniques by recall and precision. Their new techniques were more effective than Soundex and than edit distances, and combining the evidence of several techniques improved the results further. The course text reports their finding that a variant of Soundex performs poorly for general spelling correction (Manning, Raghavan, and Schütze, 2008, §3.5). For retrieval, phonetic matching is mainly useful as an additional source of candidates for name searches, not as a replacement for edit distance.
 
 ## Where correction fits
 
@@ -309,7 +309,7 @@ Text has now become normalized, stemmed terms, and queries can be corrected agai
 - Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Lowrance, R., and Wagner, R. A. (1975). An extension of the string-to-string correction problem. *Journal of the ACM*, 22(2), 177–183.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.3–3.4. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.3–3.5. Cambridge University Press.
 - National Archives and Records Administration. The Soundex indexing system. https://www.archives.gov/research/census/soundex
 - Russell, R. C. (1918). U.S. Patent 1,261,167. Index.
 - Wagner, R. A., and Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173.

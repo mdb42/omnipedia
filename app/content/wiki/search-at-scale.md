@@ -25,7 +25,7 @@ A rough calculation puts a number on "far larger than one machine's memory": sev
 
 ### An index on the back of an envelope
 
-The sizes can be estimated from figures measured on a small collection. The Reuters RCV1 collection used throughout the textbook has 800,000 documents and about 100 million postings. Each document therefore contributes about 125 postings, one for each distinct term it contains. Stored as 32-bit integers, those docIDs take 400 megabytes. The [[index-compression|compressed]] gaps take about 116 megabytes with variable byte codes and 101 megabytes with gamma codes (Manning, Raghavan, and Schütze, 2008, ch. 5). That is 32, 9.28, and 8.08 bits per posting.
+The sizes can be estimated from figures measured on a small collection. The Reuters RCV1 collection used throughout the textbook has 800,000 documents and about 100 million postings. Each document therefore contributes about 125 postings, one for each distinct term it contains. Stored as 32-bit integers, those docIDs take 400 megabytes. The [[index-compression|compressed]] gaps take about 116 megabytes with variable byte codes and 101 megabytes with gamma codes (Manning, Raghavan, and Schütze, 2008, Tables 4.2 and 5.6). That is 32, 9.28, and 8.08 bits per posting.
 
 Those rates carry over to a larger collection of similar documents. Suppose the collection grows $n$-fold with the same mix of documents. Each term's document frequency grows about $n$-fold too, so the average gap between postings, $N/\text{df}$, stays the same. Here $N$ is the number of documents and $\text{df}$ the number that contain the term. A gap code then spends about the same number of bits per posting. The argument is an approximation in one respect. A larger collection also contains terms the smaller one never used: the vocabulary keeps growing with the collection, which is Heaps' law in [[term-statistics|term statistics]]. Those new terms are rare, so their gaps are long and their postings cost more bits each, but they are also a small share of all postings. The estimate below ignores them. For a hypothetical collection of one billion documents (values from `tools/experiments/foundations/scale_arithmetic.py`, rounded to the nearest gigabyte):
 
@@ -78,7 +78,7 @@ Gaps of 16,384 or more are too rare to matter for either term. The lists therefo
 
 Under term partitioning, the shorter list must travel to the machine holding the longer one, or both to a third, and both lists are read in full. Under document partitioning, each shard reads only its tenth of each list. It then returns its top 10 results at 12 bytes each, for a docID and a score. The total is $10 \times 10 \times 12 = 1{,}200$ bytes. The shorter list alone is about 1,570 times that.
 
-The general lesson is that the postings list for a common term can be enormous. It must be transferred and combined, so the machines holding popular terms become bottlenecks. Moffat, Webber, Zobel, and Baeza-Yates (2007) showed that pipelined designs can mitigate this. Large web engines have nevertheless generally chosen document partitioning (Barroso, Dean, and Hölzle, 2003; Dean, 2009).
+The general lesson is that the postings list for a common term can be enormous. It must be transferred and combined, so the machines holding popular terms become bottlenecks. Moffat, Webber, Zobel, and Baeza-Yates (2007) proposed a pipelined design, in which a partly evaluated query is passed among the machines that hold its terms, and found that it shares the computation better than plain term partitioning. It still suffered from uneven load between machines, and they concluded that document partitioning remained the preferred method. Large web engines have generally chosen document partitioning (Barroso, Dean, and Hölzle, 2003; Dean, 2009).
 
 Document partitioning also isolates failures well. If one shard does not respond, the query can still be answered from the others. The loss in recall is, on average, about the share of the collection that shard holds. For a particular query it can be large, for example when the one page a navigational query seeks is on the missing shard.
 
@@ -90,20 +90,20 @@ Here is the idea in one sentence: a shard is a random sample of the collection, 
 
 **Example (a word in a thousand stories and a word in two).** On a typical shard, the idf of a word found in just two stories is far more wrong than the idf of a word found in a thousand. With eight shards, those two stories usually land on different shards (with probability $7/8$), and each of the two shards sees a document frequency of 1 among an eighth of the collection. The measurement below confirms it.
 
-The size of the effect can be measured. We split the 10,788 stories of Reuters-21578 at random into shards. For every term on every shard where it occurs, we compare the shard's $\log_{10}(N_s/\text{df}_s)$ with the global $\log_{10}(N/\text{df})$. Here $N_s$ is the number of stories on shard $s$, and $\text{df}_s$ the number of them that contain the term. The table gives the median absolute differences (computed by `tools/experiments/foundations/shard_statistics.py`; median over 30 random splits, whose interquartile ranges are 0.002 or narrower; rounded to two places):
+The size of the effect can be measured. We split the 10,788 stories of Reuters-21578 at random into shards. For every term on every shard where it occurs, we compare the shard's $\log_{10}(N_s/\text{df}_s)$ with the global $\log_{10}(N/\text{df})$. Here $N_s$ is the number of stories on shard $s$, and $\text{df}_s$ the number of them that contain the term. The table gives the median absolute differences (computed by `tools/experiments/foundations/shard_statistics.py`; median over 30 random splits, whose interquartile ranges are 0.003 or narrower; rounded to two places):
 
 | Global df of the term | Terms | Median idf error, 8 shards | Median idf error, 64 shards |
 |---|---|---|---|
 | 1 to 9 | 23,559 | 0.60 | 1.33 |
 | 10 to 99 | 4,476 | 0.14 | 0.37 |
 | 100 to 999 | 1,055 | 0.05 | 0.14 |
-| 1,000 or more | 97 | 0.02 | 0.04 |
+| 1,000 or more | 97 | 0.01 | 0.04 |
 
 For scale, idf on this collection runs from 4.03 for a word in a single story down to below 1 for words in more than a tenth of the stories. With eight shards, a term in a few hundred stories, with an idf near 1.5, strays by about 0.05 on a typical shard, a few percent.
 
 The rarest band can be worked out by hand. A term in one story sits on one shard. Its local idf is about $\log_{10}(10{,}788/8)$ instead of $\log_{10}(10{,}788)$, smaller by $\log_{10} 8 \approx 0.90$. A term in two stories that land on different shards is off by $\log_{10} 4 \approx 0.60$, which is the median for the rarest band.
 
-The error grows with the number of shards, because each shard is a smaller sample of the collection. When precision matters, the global statistics are computed periodically and distributed to every shard.
+The error grows with the number of shards, because each shard is a smaller sample of the collection. When precision matters, the global statistics are computed periodically and distributed to every shard (Manning, Raghavan, and Schütze, 2008, §20.3).
 
 ## Replication
 
@@ -124,13 +124,13 @@ Query traffic is very uneven. A small number of queries are issued over and over
 
 Two refinements matter in practice. First, a cache can be divided into a **static** part and a **dynamic** part (Fagni, Perego, Silvestri, and Orlando, 2006). The static part is filled from historical logs with queries that are always popular. The dynamic part is managed by a replacement policy that tracks what is popular now. Second, because the index changes, a cached result goes stale. Each entry needs an expiry policy, which sets the balance between saving work and showing results that no longer reflect the index.
 
-Memory has also replaced disk for most serving. Dean (2009) described Google moving its serving index entirely into memory early in the 2000s, once the combined memory of its machines could hold it. That removed disk seeks from the query path. Many large deployments now serve most or all of the index from memory or from solid-state storage.
+Memory has also replaced disk for most serving. Dean (2009) described Google moving its serving index entirely into memory in early 2001, once the combined memory of its machines could hold it. That removed disk seeks from the query path. Many large deployments now serve most or all of the index from memory or from solid-state storage.
 
 ## Doing less work per query
 
 Even with partitioning and caching, scoring every document that matches a new query is wasteful, since most of them will never be shown. Three techniques avoid that work.
 
-**Tiered indexes.** The index is divided by document quality. The first tier contains a small fraction of high-quality pages and is consulted for every query. Lower tiers are consulted only if the first tier returns too few good results (Manning, Raghavan, and Schütze, 2008, §7.2.1). Because most queries are answered well from the first tier, most of the index sits idle for most queries. The saving is approximate. A lower-tier page that would have ranked highly is never considered when the first tier suffices.
+**Tiered indexes.** The index is divided by document quality. The first tier contains a small fraction of high-quality pages and is consulted for every query. Lower tiers are consulted only if the first tier returns too few results (Manning, Raghavan, and Schütze, 2008, §7.2.1 and §20.3; the example of §7.2.1 divides the postings by term frequency instead). Because most queries are answered well from the first tier, most of the index sits idle for most queries. The saving is approximate. A lower-tier page that would have ranked highly is never considered when the first tier suffices.
 
 **Early termination.** Suppose postings are ordered so that documents likely to score highly come first. Then a query can stop reading once its top $k$ results cannot change. Algorithms such as WAND (Broder, Carmel, Herscovici, Soffer, and Zien, 2003) keep an upper bound on the score each term can contribute. They skip any document whose bounds add up to less than the current $k$-th best score.
 
@@ -297,10 +297,10 @@ So far the task has been one kind of search: a query typed into a box, answered 
 - Baeza-Yates, R., Gionis, A., Junqueira, F., Murdock, V., Plachouras, V., and Silvestri, F. (2007). The impact of caching on search engines. In *Proceedings of SIGIR 2007*, 183–190.
 - Barroso, L. A., Dean, J., and Hölzle, U. (2003). Web search for a planet: The Google cluster architecture. *IEEE Micro*, 23(2), 22–28.
 - Broder, A. Z., Carmel, D., Herscovici, M., Soffer, A., and Zien, J. (2003). Efficient query evaluation using a two-level retrieval process. In *Proceedings of CIKM 2003*, 426–434.
-- Dean, J. (2009). Challenges in building large-scale information retrieval systems. Keynote, *WSDM 2009*.
+- Dean, J. (2009). Challenges in building large-scale information retrieval systems. In *Proceedings of WSDM 2009*, 1. Keynote talk.
 - Dean, J., and Barroso, L. A. (2013). The tail at scale. *Communications of the ACM*, 56(2), 74–80.
 - Fagni, T., Perego, R., Silvestri, F., and Orlando, S. (2006). Boosting the performance of Web search engines: Caching and prefetching query results by exploiting historical usage data. *ACM Transactions on Information Systems*, 24(1), 51–78.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.4.2, 4.5, 7.1–7.2, and 20.3, and chapter 5. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.4.2, 4.2, 4.5, 7.1–7.2, and 20.3, and chapter 5. Cambridge University Press.
 - Moffat, A., Webber, W., Zobel, J., and Baeza-Yates, R. (2007). A pipelined architecture for distributed text query evaluation. *Information Retrieval*, 10(3), 205–231.
 - Peng, D., and Dabek, F. (2010). Large-scale incremental processing using distributed transactions and notifications. In *Proceedings of OSDI 2010*, 251–264.
 - Tonellotto, N., Macdonald, C., and Ounis, I. (2018). Efficient query processing for scalable web search. *Foundations and Trends in Information Retrieval*, 12(4–5), 319–500.

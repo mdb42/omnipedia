@@ -307,6 +307,23 @@ def cranfield():
               f'{[round(nm[n][d], 3) for n in names]}, sum {cs[d]:.3f}, fused rank {final["CombSUM"][q].index(d) + 1}')
     print('      score ranges of the three runs for query 185 (min, max over the retrieved documents):',
           {n: (round(min(scores[n][q].values()), 3), round(max(scores[n][q].values()), 3)) for n in names})
+    # Condorcet fusion for the pair 766, 1008 (Montague and Aslam 2002, Theorem 2): if no chain of
+    # pairwise majorities leads from 1008 back to 766, the two are in different strongly connected
+    # components of the majority graph, and every order Condorcet-fuse can return puts 766 first.
+    cpos = [{d: i for i, d in enumerate(runs[n][q])} for n in names]
+    cpool = sorted(cpos[0], key=int)
+    assert all(set(p) == set(cpool) for p in cpos)          # the three runs retrieve the same abstracts
+    def cbeats(u, v): return sum(1 for p in cpos if p[u] < p[v]) >= 2
+    assert cbeats('766', '1008')
+    seen, stack = {'1008'}, ['1008']
+    while stack:
+        u = stack.pop()
+        for v in cpool:
+            if v not in seen and cbeats(u, v):
+                seen.add(v); stack.append(v)
+    assert '766' not in seen
+    print(f'      Condorcet, query 185: 766 beats 1008 by 2 runs to 1, and no chain of majorities leads from 1008 '
+          f'to 766 (1008 reaches {len(seen) - 1} of the other {len(cpool) - 1} abstracts), so Condorcet-fuse ranks 766 above 1008')
     return res, ks, ov, hand, apq, final, runs, scores, names, qrels, setcounts
 
 

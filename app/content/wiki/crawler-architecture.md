@@ -77,7 +77,7 @@ Further steps are tempting but depend on the site. Removing a trailing slash, so
 
 The **URL filter** discards links the crawler should not fetch. Some are disallowed by the host's robots.txt, which the filter caches for each host. Others are excluded by the crawler's own rules, such as other domains in a crawl restricted to one site, file types it cannot use, or URLs that are suspiciously long or deep. A URL may wait in the frontier for days while the host's robots.txt changes. Manning, Raghavan, and Schütze (2008, §20.2.1) therefore repeat the robots.txt check immediately before the fetch.
 
-**Duplicate URL elimination** then checks each surviving link against the set of URLs already seen. On a large crawl this set holds billions of URLs. It is stored as fingerprints of URLs, sorted and kept largely on disk, with a cache in memory (Heydon and Najork, 1999).
+**Duplicate URL elimination** then checks each surviving link against the set of URLs already seen. On a large crawl this set holds billions of URLs. It is stored as fingerprints of URLs, sorted and kept largely on disk, with a cache in memory (Heydon and Najork, 1999, §3.8).
 
 The arithmetic shows why fingerprints are used. Ten billion URLs averaging 80 characters would take $10^{10} \times 80$ bytes, or 800 gigabytes, as strings. As 64-bit fingerprints they take $10^{10} \times 8$ bytes, or 80 gigabytes, a tenth of the size. The price of a fingerprint is a small chance that two different URLs share one, so that the second is wrongly taken as seen. Problem 3 below computes that chance.
 
@@ -172,7 +172,7 @@ A crawler that wants pages on one subject, and not the whole web, is a **focused
 - the **hard focus rule** follows the links of a page only if the page is classified into a wanted topic, and otherwise prunes the crawl there;
 - the **soft focus rule** prunes nothing, and gives each link found on a page a priority equal to that page's estimated relevance.
 
-Both rest on the observation that pages tend to link to pages on the same subject. They are judged by the **harvest ratio**, the fraction of fetched pages that are relevant. In the paper's experiments the focused crawls kept acquiring relevant pages steadily, while an unfocused crawl started from the same pages soon lost its way.
+Both rest on the observation that pages tend to link to pages on the same subject. They are judged by the **harvest ratio**, the fraction of fetched pages that are relevant. In the paper's experiments (§4.2) the focused crawls kept acquiring relevant pages steadily, while an unfocused crawl started from the same pages soon lost its way.
 
 **Example (hard focus on the toy web).** Under the hard focus rule the toy crawl needs no host limit to escape the calendar. Suppose the classifier judges every page of `uni.edu` and `lib.org` relevant and every page of `cal.org` irrelevant. The crawl fetches the six real pages and then `cal.org/?m=1`, which the relevant news page links to. That page is classified irrelevant, so its links are not followed, and the crawl ends after 7 fetches with an empty frontier. The quota of four, by comparison, fetched four calendar pages. A focused crawler still pays one fetch for each irrelevant page that a relevant page links to, since a page can be classified only after it has been fetched.
 
