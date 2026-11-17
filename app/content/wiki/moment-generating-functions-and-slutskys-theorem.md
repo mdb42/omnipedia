@@ -1,6 +1,6 @@
 ---
 title: Moment Generating Functions and Slutsky's Theorem
-summary: The proofs behind the normal limit of a sample mean. The weak law of large numbers, proved from Chebyshev's inequality; the limit theorem for the standardized mean, proved with moment generating functions for every population that has one, with an exact list of what is assumed, proved and cited; and Slutsky's theorem, with the case proved that lets the sample standard deviation s replace sigma. Checked on the exponential distribution and on NHANES blood pressures.
+summary: The proofs behind the normal limit of a sample mean. The weak law of large numbers, proved from Chebyshev's inequality; the limit theorem for the standardized mean, proved with moment generating functions for every population that has one, with an exact list of what is assumed, proved and cited; and Slutsky's theorem, with the case proved that lets the sample standard deviation s replace sigma. Checked on the exponential distribution and on NHANES blood pressures. Worked problems on the moment generating function of a binomial count and its normal limit, a sample size from Chebyshev's inequality against the normal approximation, and the coverage of the interval with s for an exponential population.
 tags: statistics, biostatistics, moment generating function, Slutsky's theorem, law of large numbers, Chebyshev's inequality, convergence in probability, convergence in distribution, sampling distribution, NHANES
 topic: sampling-distributions
 ---
@@ -49,7 +49,7 @@ Here is the plan in one sentence. The moment generating function of the standard
 
 **The extra assumption.** The **moment generating function** of a random variable $X$ is $M_X(t) = E[e^{tX}]$. Assume it is finite for all $t$ in some interval $(-h, h)$ around 0. This is stronger than a finite variance. It implies that all moments of $X$ are finite, and it fails for some distributions whose variance is finite, such as the lognormal. It holds for the exponential (for $t < 1$), the normal, and every bounded variable, including a draw from any finite population. (The theorem's hypothesis of independent draws then means sampling with replacement.)
 
-**The cited theorem.** The **continuity theorem** (Curtiss, 1942, Theorem 3, with the uniqueness Theorem 1): if $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in an interval around 0, and $M_Z$ is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The theorem contains the fact that a moment generating function that is finite near 0 determines the distribution, since otherwise the limit could not be identified from $M_Z$. The rest is elementary.
+**The cited theorem.** The **continuity theorem** (Curtiss, 1942, Theorem 3, with the uniqueness Theorem 1): if the $M_{Z_n}$ are finite on a common interval around 0 for all large $n$, and $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in that interval, where $M_Z$ is the moment generating function of a random variable $Z$ and is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The proof below meets the first condition in Step 2, which shows that $M_{Z_n}$ is finite on the same interval $\lvert t\rvert < h\sigma$ for every $n$. A separate result stands behind the statement, the uniqueness theorem: a moment generating function that is finite near 0 determines the distribution. Without it the limit could not be identified from $M_Z$. Both theorems are cited, and the rest is elementary.
 
 **Step 1: the target.** For a standard normal $Z$, completing the square in the exponent,
 
@@ -170,7 +170,7 @@ At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 
 
 ## Worked problems
 
-None of these problems is from the course text. They are posed here on the course's own data, the obese adults of [[binomial-distribution|The Binomial Distribution]] and this unit's blood pressures, and on the exponential distribution. The script `tools/experiments/applied-statistics/moment-generating-functions-and-slutskys-theorem.py` in the site's repository checks every number in this section. Decimals are rounded from unrounded values. The simulations in Problems 3 and 4 use 30 seeds of 10,000 samples each and report the median over the seeds.
+None of these problems is from the course text. They are posed here on the course's own data, the obese adults of [[binomial-distribution|The Binomial Distribution]] and this unit's blood pressures, and on the exponential distribution. The script `tools/experiments/applied-statistics/moment-generating-functions-and-slutskys-theorem.py` in the site's repository checks every number in this section. Decimals are rounded from unrounded values. The simulations in Problems 3 and 4 use 30 seeds of 10,000 samples each and report the median over the seeds. Such a median can fall exactly half-way between two four-place values (0.91745, say); the script computes it exactly from the counts and rounds it up.
 
 **Problem 1 (the moment generating function of a binomial count).** *Of the 5,107 adults of [[binomial-distribution|The Binomial Distribution]], 2,099 are obese, a share $p = 0.4110$. Ten adults are drawn with replacement, and $X$ is the number who are obese. (a) Find the moment generating function of the indicator of obesity for one draw. (b) Find the moment generating function of $X$. (c) Recover the mean and the variance of $X$ by differentiating it.*
 
@@ -182,7 +182,7 @@ $$M_{X_1}(t) = E\big[e^{tX_1}\big] = q\,e^{t \cdot 0} + p\,e^{t \cdot 1} = q + p
 
 which is finite for every $t$.
 
-(b) The count is the sum $X = X_1 + \cdots + X_{10}$ of the ten indicators, and $e^{tX}$ is the product of the ten factors $e^{tX_i}$. The draws are with replacement, so the indicators are independent, and each has the function found in (a). By the product rule of Step 2, the expected value of the product is the product of the expected values:
+(b) The count is the sum $X = X_1 + \cdots + X_{10}$ of the ten indicators, and $e^{tX}$ is the product of the ten factors $e^{tX_i}$. The draws are with replacement, so the indicators are independent, and each has the function found in (a). By the factorization of Step 2 (for independent variables the expected value of a product is the product of the expected values),
 
 $$M_X(t) = \prod_{i=1}^{10} E\big[e^{tX_i}\big] = (q + pe^t)^{10} = (0.5890 + 0.4110\,e^t)^{10}.$$
 
@@ -206,17 +206,17 @@ and numerically $19.3133 - 4.1100^2 = 19.3133 - 16.8925 = 2.4208$, which is $10 
 
 **Problem 2 (the limit of Step 4, computed for a binomial count).** *Let $X$ be the number of obese adults among $n$ drawn with replacement, as in Problem 1, and let $Z_n = (X - np)/\sqrt{npq}$ be the standardized count. (a) Find $M_{Z_n}(t)$. (b) Compute it at $t = 1$ and $t = 0.5$ for $n$ = 1, 10, 100 and 1,000, and compare with $e^{t^2/2}$. (c) Identify the remainder $r$ of Step 3 and show how it vanishes in these numbers.*
 
-*Solution.* (a) Standardize one indicator: $Y_i = (X_i - p)/\sqrt{pq}$. When $X_i = 0$ its value is $-p/\sqrt{pq} = -\sqrt{p/q}$, and when $X_i = 1$ it is $q/\sqrt{pq} = \sqrt{q/p}$. Write $a = \sqrt{p/q} = 0.8353$ and $b = \sqrt{q/p} = 1.1971$. So $Y_i$ is $-a$ with probability $q$ and $b$ with probability $p$. It is standardized: $E[Y_i] = -aq + bp = -\sqrt{pq} + \sqrt{pq} = 0$ and $E[Y_i^2] = a^2q + b^2p = p + q = 1$. Its moment generating function is
+*Solution.* (a) Standardize one indicator: $Y_i = (X_i - p)/\sqrt{pq}$. When $X_i = 0$ its value is $-p/\sqrt{pq} = -\sqrt{p/q}$, and when $X_i = 1$ it is $q/\sqrt{pq} = \sqrt{q/p}$. Write $u = \sqrt{p/q} = 0.8353$ and $v = \sqrt{q/p} = 1.1971$. So $Y_i$ is $-u$ with probability $q$ and $v$ with probability $p$. It is standardized: $E[Y_i] = -uq + vp = -\sqrt{pq} + \sqrt{pq} = 0$ and $E[Y_i^2] = u^2q + v^2p = p + q = 1$. Its moment generating function is
 
-$$M_Y(s) = q\,e^{-as} + p\,e^{bs}.$$
+$$M_Y(s) = q\,e^{-us} + p\,e^{vs}.$$
 
 The standardized count is $Z_n = \big(\sum X_i - np\big)/\sqrt{npq} = \frac{1}{\sqrt{n}}\sum Y_i$, so by Step 2
 
-$$M_{Z_n}(t) = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n = \Big[q\,e^{-at/\sqrt{n}} + p\,e^{bt/\sqrt{n}}\Big]^n.$$
+$$M_{Z_n}(t) = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n = \Big[q\,e^{-ut/\sqrt{n}} + p\,e^{vt/\sqrt{n}}\Big]^n.$$
 
-(b) The limits are $e^{1/2} = 1.6487$ at $t = 1$ and $e^{1/8} = 1.1331$ at $t = 0.5$. The last two columns of the table give $M_{Z_n}(t)$; the other columns are explained in (c).
+(b) The limits are $e^{1/2} = 1.6487$ at $t = 1$ and $e^{1/8} = 1.1331$ at $t = 0.5$. The last two columns of the table give $M_{Z_n}(t)$; the other three are for $t = 1$ and are explained in (c).
 
-| $n$ | $n\,a_n$ | $n\,r(1/\sqrt{n})$ | $0.0603/\sqrt{n}$ | $M_{Z_n}(1)$ | $M_{Z_n}(0.5)$ |
+| $n$ | $n\,a_n$ at $t = 1$ | $n\,r(1/\sqrt{n})$ | $0.0603/\sqrt{n}$ | $M_{Z_n}(1)$ | $M_{Z_n}(0.5)$ |
 |---|---|---|---|---|---|
 | 1 | 0.6161 | 0.1161 | 0.0603 | 1.6161 | 1.1357 |
 | 10 | 0.5240 | 0.0240 | 0.0191 | 1.6665 | 1.1353 |
@@ -224,19 +224,19 @@ $$M_{Z_n}(t) = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n = \Big[q\,e^{-at/\sqr
 | 1,000 | 0.5020 | 0.0020 | 0.0019 | 1.6517 | 1.1334 |
 | Limit | 0.5 | 0 | 0 | 1.6487 | 1.1331 |
 
-At $t = 1$ the differences from the limit are $-0.0326$, 0.0178, 0.0086 and 0.0030. The value for $n = 1$ lies below the limit and the others above it, so the approach is not monotone from the start; from $n = 10$ on the values fall toward 1.6487. At $t = 0.5$ the values fall from $n = 1$ on, and at $n$ = 1,000 the difference is 0.0003.
+At $t = 1$ the differences from the limit are $-0.0326$, 0.0178, 0.0086 and 0.0030. The value for $n = 1$ lies below the limit and the others above it, so the approach is not monotone. Between the tabulated sample sizes the value rises to its largest, 1.6667, at $n = 8$ and falls from there on. At $t = 0.5$ the four tabulated values fall, and at $n$ = 1,000 the difference is 0.0003, but here too the sequence first rises, from 1.1357 at $n = 1$ to 1.1362 at $n = 2$, and falls from there on. The rise and the fall are observations: the script checks them for every $n$ up to 10,000, and Step 4 proves only the limit.
 
 (c) Step 4 writes $M_{Z_n}(t) = (1 + a_n)^n$ with $a_n = t^2/(2n) + r(t/\sqrt{n})$, and needs $n\,a_n \to t^2/2$. At $t = 1$ that is $n\,a_n = \frac{1}{2} + n\,r(1/\sqrt{n}) \to \frac{1}{2}$, and the second column shows it: 0.6161, 0.5240, 0.5065, 0.5020. The third column is the part that must vanish. It is $r(s)/s^2$ at $s = 1/\sqrt{n}$, the very ratio that Step 3 proves tends to 0.
 
 For this population the remainder can be written out. $M_Y(s)$ is a sum of two exponential functions, each equal to its power series, so collecting the powers of $s$ gives
 
-$$M_Y(s) = \sum_{k=0}^{\infty} \big(q(-a)^k + p\,b^k\big)\frac{s^k}{k!} = \sum_{k=0}^{\infty} E[Y^k]\,\frac{s^k}{k!} = 1 + 0 + \frac{s^2}{2} + \frac{E[Y^3]}{6}s^3 + \cdots.$$
+$$M_Y(s) = \sum_{k=0}^{\infty} \big(q(-u)^k + p\,v^k\big)\frac{s^k}{k!} = \sum_{k=0}^{\infty} E[Y^k]\,\frac{s^k}{k!} = 1 + 0 + \frac{s^2}{2} + \frac{E[Y^3]}{6}s^3 + \cdots.$$
 
 So $r(s)$ begins with the term $E[Y^3]s^3/6$, where
 
-$$E[Y^3] = -a^3q + b^3p = \frac{-p^2 + q^2}{\sqrt{pq}} = \frac{(q - p)(q + p)}{\sqrt{pq}} = \frac{q - p}{\sqrt{pq}} = 0.3618,$$
+$$E[Y^3] = -u^3q + v^3p = \frac{-p^2 + q^2}{\sqrt{pq}} = \frac{(q - p)(q + p)}{\sqrt{pq}} = \frac{q - p}{\sqrt{pq}} = 0.3618,$$
 
-using $a^3q = p^2/\sqrt{pq}$ and $b^3p = q^2/\sqrt{pq}$. At $s = 1/\sqrt{n}$ the first term of $n\,r(1/\sqrt{n})$ is therefore $E[Y^3]/(6\sqrt{n}) = 0.0603/\sqrt{n}$, the fourth column. The third column approaches it as $n$ grows, 0.0020 against 0.0019 at $n$ = 1,000, and both go to 0 at the rate $1/\sqrt{n}$. Everything about the population beyond its mean and variance, here its skewness 0.3618, sits in that vanishing column.
+using $u^3q = p^2/\sqrt{pq}$ and $v^3p = q^2/\sqrt{pq}$. At $s = 1/\sqrt{n}$ the first term of $n\,r(1/\sqrt{n})$ is therefore $E[Y^3]/(6\sqrt{n}) = 0.0603/\sqrt{n}$, the fourth column. The third column approaches it as $n$ grows, 0.0020 against 0.0019 at $n$ = 1,000, and both go to 0 at the rate $1/\sqrt{n}$. Everything about the population beyond its mean and variance, here its skewness 0.3618, sits in that vanishing column.
 
 Since $M_{Z_n}(t) \to e^{t^2/2}$ for every $t$ by Step 4, the continuity theorem gives $P(Z_n \le z) \to \Phi(z)$. That is the normal approximation to the binomial distribution, whose accuracy [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures. The script also computes $E[e^{tZ_n}]$ directly from the binomial probabilities for each $n$ in the table and finds the same values.
 
@@ -256,7 +256,7 @@ and the right side is 0.05 when $2\sqrt{n}/\sigma = 1.96$. With $\sigma = 20.125
 
 $$n = \Big(\frac{1.96\,\sigma}{2}\Big)^2 = \frac{3.8416 \times 405.0051}{4} = 388.97,$$
 
-so $n = 389$. At that sample size the standard error is 1.0204 mm Hg, 2 mm Hg is 1.9601 standard errors, and the approximate probability of a miss is 0.0500. The script's samples of 389 missed by 2 mm Hg or more 4.98% of the time (interquartile range over the seeds 0.0494 to 0.0514). For $n = 389$ Chebyshev's bound guarantees only that the probability is at most 0.2603.
+so $n = 389$. At that sample size the standard error is 1.0204 mm Hg, 2 mm Hg is 1.9601 standard errors, and the approximate probability of a miss is 0.0500. The script's samples of 389 missed by 2 mm Hg or more in a share 0.0498 of samples (median over the seeds; interquartile range 0.0494 to 0.0514). For $n = 389$ Chebyshev's bound guarantees only that the probability is at most 0.2603.
 
 (c) The first answer is 5.21 times the second. The factor does not depend on these data. Measure the allowed error in standard errors, $k = 2\sqrt{n}/\sigma$, so that $n = k^2\sigma^2/4$. Chebyshev's bound on the probability of missing by $k$ standard errors is $1/k^2$, which is 0.05 at $k = \sqrt{20} = 4.472$. The normal curve has 0.05 outside $k = 1.96$. The sample sizes are in the ratio of the squares, $20/3.8416 = 5.206$, whatever $\sigma$ and the accuracy asked for (the 5.21 above differs only through rounding each $n$ up to a whole number).
 
@@ -272,7 +272,11 @@ $$\bar{X}_n - 1.96\,\frac{s_n}{\sqrt{n}} \ \le\ \mu \ \le\ \bar{X}_n + 1.96\,\fr
 
 $$P(T_n \le -1.96 - \delta) \ \le\ P(T_n < -1.96) \ \le\ P(T_n \le -1.96).$$
 
-The outer terms tend to $\Phi(-1.96 - \delta)$ and $\Phi(-1.96)$. Since $\Phi$ is continuous and $\delta$ is arbitrary, $P(T_n < -1.96) \to \Phi(-1.96)$. Therefore
+The outer terms tend to $\Phi(-1.96 - \delta)$ and $\Phi(-1.96)$ by the corollary. Now let $\eta > 0$. Since $\Phi$ is continuous, we can choose $\delta$ so small that $\Phi(-1.96 - \delta) > \Phi(-1.96) - \eta$. For all large $n$ the left term exceeds $\Phi(-1.96 - \delta) - \eta$, which is more than $\Phi(-1.96) - 2\eta$, and the right term is below $\Phi(-1.96) + \eta$. So for all large $n$
+
+$$\Phi(-1.96) - 2\eta \ <\ P(T_n < -1.96) \ <\ \Phi(-1.96) + \eta.$$
+
+Since $\eta$ was arbitrary, $P(T_n < -1.96) \to \Phi(-1.96)$. Therefore
 
 $$P\Big(\bar{X}_n - 1.96\,\frac{s_n}{\sqrt{n}} \le \mu \le \bar{X}_n + 1.96\,\frac{s_n}{\sqrt{n}}\Big) \ \to\ \Phi(1.96) - \Phi(-1.96) = 0.9500.$$
 
@@ -283,11 +287,11 @@ That is all the corollary gives. It is a statement about the limit. It names no 
 | $n$ | Contains $\mu$ (median) | Interquartile range | Entirely below $\mu$ | Entirely above $\mu$ |
 |---|---|---|---|---|
 | 10 | 0.8689 | 0.8669 to 0.8727 | 0.1216 | 0.0094 |
-| 30 | 0.9174 | 0.9158 to 0.9194 | 0.0728 | 0.0098 |
+| 30 | 0.9175 | 0.9158 to 0.9194 | 0.0729 | 0.0098 |
 | 100 | 0.9383 | 0.9371 to 0.9400 | 0.0478 | 0.0135 |
 | 1,000 | 0.9483 | 0.9474 to 0.9497 | 0.0310 | 0.0203 |
 
-(Each column is a median over the seeds, so the three shares of a row need not add to exactly 1.) The share of intervals that contain $\mu$ rises toward 0.95 from below, and at $n$ = 1,000 the interquartile range still ends just short of 0.95. The misses are lopsided. At $n = 10$ the interval lies entirely below $\mu$ in a share 0.1216 of samples and entirely above it in 0.0094, and even at $n$ = 1,000 the two sides are 0.0310 and 0.0203. The direction agrees with the blood pressures above: in a right-skewed population a sample with a low mean tends to have a small $s$ as well, so its interval is both too low and too short.
+(Each column is a median over the seeds, so the three shares of a row need not add to exactly 1.) The share of intervals that contain $\mu$ rises toward 0.95 from below, and at $n$ = 1,000 the interquartile range still ends just short of 0.95. The misses are lopsided. At $n = 10$ the interval lies entirely below $\mu$ in a share 0.1216 of samples and entirely above it in 0.0094, and even at $n$ = 1,000 the two sides are 0.0310 and 0.0203. The direction agrees with the blood pressures above, and the same reason is consistent with it: in a right-skewed population a sample with a low mean tends to have a small $s$ as well, so its interval is both too low and too short. That is an explanation of the observation, not a result proved here.
 
 The table is an observation from one seeded experiment on one population, not a consequence of the corollary. The corollary proves that these shares tend to 0.95; it does not prove that they are below 0.95 on the way, nor that 1,000 observations bring them within 0.002 of it. For another population the numbers would be different, and the limit the same.
 
