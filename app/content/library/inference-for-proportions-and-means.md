@@ -123,7 +123,7 @@ With all 5,182 adults, men's mean systolic pressure, 127.40 mm Hg, exceeds women
 
 The recommendations follow the course pages linked above: Wilson's interval for a proportion, the exact or score test for small samples, and Welch's test whenever the variances may differ. Whatever is chosen, the function and its arguments belong in the report, since the same data can give different p-values under different defaults, and a reader cannot reproduce a number without knowing which one was used.
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes describe the four scenarios and the functions clearly and are stated more precisely here in four places. They describe `equal_var=False` as the default of scipy's `ttest_ind`; the default is `equal_var=True`, the pooled test, and Welch's test must be requested. They say scipy's $t$-tests do not return confidence intervals; current versions return them through the result's `confidence_interval()` method, as shown above. They present statsmodels' default `prop_var=False` as a minor variant of the standard test; for one sample it makes the test a Wald test, which holds its level less well than the score test in small samples. And they say every test and interval agree; that holds when both come from the same statistic, but statsmodels' default interval for a proportion (Wald) and the score test do not share a standard error and can disagree near the boundary. The notes' worked examples use datasets from their course text; the examples here use public NHANES data.
 
