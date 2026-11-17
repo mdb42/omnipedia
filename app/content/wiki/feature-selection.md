@@ -282,7 +282,7 @@ One caution applies. These numbers were read off the test set at a handful of va
 
 ### What selection buys
 
-The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.006 of the full model's macro-F1 (0.716 against 0.721). It was 0.037 below it on micro-F1, and the result was sensitive to the exact number of features. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms with little or no loss of accuracy.
+The results still show the main practical value of selection. With only 50 features per category, 0.3 percent of the vocabulary, χ² selection came within 0.006 of the full model's macro-F1 (0.716 against 0.721). It was 0.037 below it on micro-F1, and the result was sensitive to the exact number of features. Yang and Pedersen (1997) reported the same finding with other classifiers: information gain and χ² could remove the great majority of terms, up to 98 percent of them with a nearest-neighbor classifier on Reuters, with no loss of accuracy.
 
 Selection buys efficiency cheaply. Whether it also improves accuracy depends on the classifier, the collection, and the measure. Forman (2003), in a larger comparison, found a measure called bi-normal separation best overall, especially for highly skewed classes. Information gain was a strong choice when only a few features are kept. The Bernoulli model, whose scores multiply over every vocabulary term, benefits from selection far more than the multinomial model does.
 
