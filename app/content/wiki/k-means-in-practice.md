@@ -19,7 +19,7 @@ Here is the route. First we set up the Reuters experiment. Then we compare rando
 
 ## The experiment
 
-The test collection is the Reuters-21578 newswire collection (Lewis, 1997) used in [[text-classification|text classification]]. Here it is restricted to stories with exactly one category from six:
+The test collection is the Reuters-21578 newswire collection (Lewis, 1997) used in [[text-classification|text classification]], in the ApteMod version of 10,788 stories distributed with NLTK. Here it is restricted to stories with exactly one category from six:
 
 - `earn` (earnings reports);
 - `acq` (acquisitions);
@@ -221,13 +221,13 @@ Repeating this with 30 k-means++ runs for each of nine values of $K$ from 2 to 5
 Two approaches are common (Manning, Raghavan, and Schütze, 2008, §16.4.1):
 
 - **Look for a knee.** Plot RSS against $K$ and choose the point after which adding clusters helps much less. Here the largest drop is from two clusters to three. After that, RSS falls by roughly 15 to 60 per added cluster with no clear knee, and nothing in the curve points to six, the number of categories.
-- **Penalize complexity.** Choose the $K$ that minimizes $\mathrm{RSS}(K) + \lambda K$, where the penalty $\lambda$ charges for each additional cluster. The Akaike information criterion gives one principled choice, $\lambda = 2M$ for $M$ dimensions.
+- **Penalize complexity.** Choose the $K$ that minimizes $\mathrm{RSS}(K) + \lambda K$, where the penalty $\lambda$ charges for each additional cluster (the text's equation 16.11). The Akaike information criterion gives one principled choice, $\lambda = 2M$ for $M$ dimensions.
 
-**Where $2M$ comes from.** The Akaike information criterion (AIC) chooses the model that minimizes $-2L + 2q$, where $L$ is the model's largest log-likelihood and $q$ its number of free parameters. The course text states the criterion without deriving it, and so do we. To apply it, read a k-means clustering as a probability model: each document is drawn from a Gaussian centered on its cluster's centroid, with variance 1 in every coordinate. The log-density of a document $\vec{x}$ in cluster $k$ is then $-\frac{M}{2} \log 2\pi - \frac{1}{2} \lvert \vec{x} - \vec{\mu}_k \rvert^2$. Summing over the documents,
+**Where $2M$ comes from.** The Akaike information criterion (AIC) chooses the model that minimizes $-2L + 2q$, where $L$ is the model's largest log-likelihood and $q$ its number of free parameters. The course text states the criterion, as its equation 16.12, without deriving it, and so do we. To apply it, read a k-means clustering as a probability model: each document is drawn from a Gaussian centered on its cluster's centroid, with variance 1 in every coordinate. The log-density of a document $\vec{x}$ in cluster $k$ is then $-\frac{M}{2} \log 2\pi - \frac{1}{2} \lvert \vec{x} - \vec{\mu}_k \rvert^2$. Summing over the documents,
 
 $$L = -\frac{NM}{2} \log 2\pi - \frac{1}{2}\, \mathrm{RSS}, \qquad \text{so} \qquad -2L = \mathrm{RSS} + NM \log 2\pi.$$
 
-The last term is the same for every $K$ and drops out of the comparison. The free parameters are the coordinates of the $K$ centroids, $q = KM$. So AIC minimizes $\mathrm{RSS}(K) + 2MK$ (Manning, Raghavan, and Schütze, 2008, §16.4.1). [[model-based-clustering|Model-based clustering and the EM algorithm]] makes the probability model precise.
+The last term is the same for every $K$ and drops out of the comparison. The free parameters are the coordinates of the $K$ centroids, $q = KM$. So AIC minimizes $\mathrm{RSS}(K) + 2MK$ (Manning, Raghavan, and Schütze, 2008, §16.4.1, equation 16.13). [[model-based-clustering|Model-based clustering and the EM algorithm]] makes the probability model precise.
 
 The penalty $2M$ rests on the variance being fixed at 1. With variance $\sigma^2$ in every coordinate, $-2L = \mathrm{RSS}/\sigma^2 + NM \log(2\pi\sigma^2)$, and AIC minimizes $\mathrm{RSS}(K) + 2M\sigma^2 K$. Unit-length TF-IDF vectors in 3,000 dimensions vary far less than 1 per coordinate. Around the single mean of the collection the variance per coordinate is $7{,}135.7/(7{,}487 \times 3{,}000) \approx 3.2 \times 10^{-4}$. So a variance of 1 overstates the penalty about three thousandfold. The count $q = KM$ also leaves out the cluster assignments, which the model fits as well. The course text makes the same two simplifications.
 
@@ -247,15 +247,15 @@ The last choice is the vectors themselves. K-means uses Euclidean distance, whic
 
 Clustering other kinds of objects, described by features in different units, usually requires **standardizing** each feature. That means subtracting its mean and dividing by its standard deviation, so that each has the same spread.
 
-The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, as recorded in the dataset (most likely in characters), with values in the thousands, and three features on scales of a few units to about ten. Length accounted for more than 99.99 percent of the distances, and the clusters became bands of review length.
+The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, as recorded in the dataset (most likely in characters), with values in the thousands, and three features on scales of a few units to about ten. Length accounted for more than 99.99 percent of the squared distance between the centroids of the two largest clusters, and the clusters became bands of review length.
 
 ## Spherical k-means
 
 TF-IDF vectors are already on one scale, but one more question remains about them. For text, what matters is usually the direction of a document vector, not its length. Standard k-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them.
 
-**Spherical k-means** (Dhillon and Modha, 2001) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard k-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length. That is not the same as assigning by cosine, so the two can produce different clusterings.
+**Spherical k-means** (Dhillon and Modha, 2001, §3) normalizes each centroid back to unit length after the update step and assigns documents by cosine similarity to the centroids. It maximizes the total cosine similarity between documents and their centroids. Standard k-means on unit vectors assigns a document by its Euclidean distance to centroids of varying length. That is not the same as assigning by cosine, so the two can produce different clusterings.
 
-**Why it converges.** The argument mirrors the one for k-means, with a quantity that rises instead of one that falls. The objective is the total cosine $\sum_k \sum_{\vec{x} \in \omega_k} \vec{x} \cdot \vec{c}_k$, where the documents $\vec{x}$ and the centers $\vec{c}_k$ are unit vectors.
+**Why it converges.** The argument mirrors the one for k-means, with a quantity that rises instead of one that falls. Dhillon and Modha (2001, Lemma 3.1) prove by the same two steps that the objective never decreases. The objective is the total cosine $\sum_k \sum_{\vec{x} \in \omega_k} \vec{x} \cdot \vec{c}_k$, where the documents $\vec{x}$ and the centers $\vec{c}_k$ are unit vectors.
 
 - *The assignment step cannot lower it.* With the centers fixed, each document contributes its dot product with its own center, and the step moves a document only to a center with a larger dot product.
 - *The update step cannot lower it.* With the assignment fixed, cluster $k$ contributes $\sum_{\vec{x} \in \omega_k} \vec{x} \cdot \vec{c} = \vec{s}_k \cdot \vec{c}$, where $\vec{s}_k$ is the sum of its documents. By the Cauchy-Schwarz inequality, $\vec{s}_k \cdot \vec{c} \le \lvert \vec{s}_k \rvert\, \lvert \vec{c} \rvert = \lvert \vec{s}_k \rvert$ for every unit vector $\vec{c}$, with equality exactly when $\vec{c} = \vec{s}_k / \lvert \vec{s}_k \rvert$. So the normalized sum, which is the normalized mean, is the best unit center, and the cluster's contribution becomes $\lvert \vec{s}_k \rvert$.
@@ -286,7 +286,7 @@ Spherical k-means ended with a higher RSS in all 30 paired starts. That is expec
 
 ## Worked problems
 
-Problems 1 and 4 are Exercises 16.13 and 16.4 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our own words. Problems 2 and 3 are posed here on the article's own data.
+Problems 1 and 4 are Exercises 16.13 and 16.4 of the course text (Manning, Raghavan, and Schütze, 2008, §16.7 and §16.4.1), restated in our own words. Problems 2 and 3 are posed here on the article's own data.
 
 **Problem 1 (more clusters never cost more).** *Let $\mathrm{RSS}_{\min}(K)$ be the lowest RSS of any clustering of the collection into $K$ clusters. Prove that it decreases as $K$ grows.*
 
@@ -337,5 +337,5 @@ The experiment scripts are `tools/experiments/clustering/reuters_kmeans.py` (the
 - Arthur, D., and Vassilvitskii, S. (2007). k-means++: The advantages of careful seeding. In *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)*, 1027–1035.
 - Dhillon, I. S., and Modha, D. S. (2001). Concept decompositions for large sparse text data using clustering. *Machine Learning*, 42(1–2), 143–175.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.4 and 17.7. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 16.4, 16.7 and 17.7. Cambridge University Press.
 - scikit-learn documentation. `sklearn.cluster.KMeans`. https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html

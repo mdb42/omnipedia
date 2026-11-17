@@ -42,7 +42,7 @@ The biword dictionary is ten times the size of the word dictionary, even for thi
 
 To measure false positives, every three-word phrase that occurs in the collection was run as a query in two ways: as the conjunction of its two biwords, and exactly. Summed over all 157,304 phrases, the biword conjunctions retrieve 298,298 documents, of which 216,055 contain the phrase. The other 82,243, 27.6 percent of what the biword index retrieves, are false positives.
 
-Nearly all of them, 98.4 percent, come from phrases containing a stop word, which pairs with almost anything. `of the results` occurs in 26 abstracts, but `of the` and `the results` co-occur in 235. Phrases made only of content words fare far better, with 3.0 percent false positives, but are not immune. `mach number range` occurs in 31 abstracts, while `mach number` and `number range` co-occur in 36. (Stop words here are the 33-word list this site's search uses.) These figures come from `tools/experiments/boolean/phrase_queries.py`.
+Nearly all of them, 98.4 percent, come from phrases containing a stop word, which pairs with almost anything. `of the results` occurs in 26 abstracts, but `of the` and `the results` co-occur in 235. Phrases made only of content words fare far better, with 3.0 percent false positives, but are not immune. `mach number range` occurs in 31 abstracts, while `mach number` and `number range` co-occur in 36. (Stop words here are the 33-word list this site's search used in November 2026, when the figures were computed.) These figures come from `tools/experiments/boolean/phrase_queries.py`.
 
 ## Positional indexes
 

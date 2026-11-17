@@ -13,7 +13,7 @@ Here is the route. First we describe the standard architecture as two processes 
 
 ## Two processes
 
-Croft, Metzler, and Strohman (2010, ch. 2) describe a search engine as two processes that share an index.
+Croft, Metzler, and Strohman (2010, §2.2) describe a search engine as two processes that share an index.
 
 The **indexing process** runs offline, ahead of any query:
 

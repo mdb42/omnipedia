@@ -24,7 +24,7 @@ Each qualifier matters:
 - *Satisfies an information need* means success is defined by a person, not by a formal condition.
 - *Large collections* means the system cannot simply read everything at query time. It must organize the collection in advance so that a request can be answered in a fraction of a second.
 
-An older definition, Gerard Salton's from 1968, describes the field by its activities instead of its goal. Retrieval is "concerned with the structure, analysis, organization, storage, searching, and retrieval of information" (quoted in Croft, Metzler, and Strohman, 2010, ch. 1). The two definitions are complementary. Salton's lists the work a system does, and the textbook's names the standard that work is judged by. A useful summary combines them: information retrieval is the representation, organization and search of large collections of human-language data so that people can find what they need in them.
+An older definition, Gerard Salton's from 1968, describes the field by its activities instead of its goal. Retrieval is "concerned with the structure, analysis, organization, storage, searching, and retrieval of information" (quoted in Croft, Metzler, and Strohman, 2010, §1.1). The two definitions are complementary. Salton's lists the work a system does, and the textbook's names the standard that work is judged by. A useful summary combines them: information retrieval is the representation, organization and search of large collections of human-language data so that people can find what they need in them.
 
 The definition names a need, a collection and a standard of success. To talk about any of them precisely, we need words for the parts.
 
@@ -34,7 +34,7 @@ Five terms appear in nearly every discussion of retrieval.
 
 An **information need** is the gap in someone's knowledge that prompts a search. It is internal and often only partly formed. A student preparing for a debate may need "the strongest arguments for and against nuclear power, with evidence for each." A patient may need to understand what a set of symptoms could mean. The need is what the system is ultimately trying to serve, and it is never directly observable.
 
-A **query** is what the person gives the system to stand for the need. It is almost always a compressed and imperfect version of it. The debate student might type `nuclear power pros and cons`, `is nuclear energy safe` or `cost of nuclear plants per megawatt`. Each query captures only part of the need. Web queries in particular are short, typically two or three words, so most of the need is left for the system to infer. In a log of about a billion requests to the AltaVista engine, the mean query had 2.35 terms (Silverstein, Marais, Henzinger, and Moricz, 1999).
+A **query** is what the person gives the system to stand for the need. It is almost always a compressed and imperfect version of it. The debate student might type `nuclear power pros and cons`, `is nuclear energy safe` or `cost of nuclear plants per megawatt`. Each query captures only part of the need. Web queries in particular are short, typically two or three words, so most of the need is left for the system to infer. In a log of about a billion requests to the AltaVista engine, the distinct queries with at least one term averaged 2.35 terms (Silverstein, Marais, Henzinger, and Moricz, 1999, Table 2).
 
 A **document** is the unit the system returns. It may be a web page, a scientific article, an email, a product listing, a paragraph or a video. Choosing the unit is a design decision with real consequences. If an entire book is one document, a query matches it when its terms appear hundreds of pages apart. If every sentence is a document, no single unit contains enough context to be judged. Later articles return to this choice, which affects both indexing and evaluation.
 
@@ -136,7 +136,7 @@ Retrieval overlaps with several neighboring fields. The boundaries are not sharp
 
 ### Databases
 
-The clearest contrast is with database management systems. C. J. van Rijsbergen (1979, ch. 1) drew it as a distinction between *data retrieval* and *information retrieval*. The table below adapts his comparison:
+The clearest contrast is with database management systems. C. J. van Rijsbergen (1979, ch. 1, Table 1.1) drew it as a distinction between *data retrieval* and *information retrieval*. The table below adapts his comparison:
 
 | | Data retrieval (databases) | Information retrieval |
 |---|---|---|
@@ -203,7 +203,7 @@ Retrieval, then, is the field that ranks by estimated usefulness. That raises a 
 
 ## What is at stake
 
-Retrieval systems decide what people see. A search engine that ranks one source above another shapes what millions of people read about a medical treatment, a political candidate or a historical event. Few users look past the first page of results: in the AltaVista log of Silverstein et al. (1999), only the first screen of ten results was viewed for 85 percent of queries. The ranking function therefore operates as a gatekeeper even when no person intends it to.
+Retrieval systems decide what people see. A search engine that ranks one source above another shapes what millions of people read about a medical treatment, a political candidate or a historical event. Few users look past the first page of results: in the AltaVista log of Silverstein et al. (1999, Table 7), only the first screen of ten results was viewed for 85 percent of queries. The ranking function therefore operates as a gatekeeper even when no person intends it to.
 
 Several concerns follow from that role, and they appear throughout the later topics.
 

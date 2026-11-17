@@ -98,7 +98,7 @@ The web contains **spider traps**: parts of sites that generate an unbounded num
 - A site that puts a session identifier in every URL makes each visit's links look new.
 - A misconfigured server may return the same page, with the same relative links, for any path under a directory. It can then be crawled at `/a/`, `/a/a/`, `/a/a/a/`, and so on.
 
-Some traps are deliberate. Spammers build them to fill a search engine's index with their pages, or to waste the resources of crawlers that ignore the site's rules (Olston and Najork, 2010).
+Some traps are deliberate. Spammers build them to fill a search engine's index with their pages, in the hope of appearing high in its results or of adding links that bias link-based ranking (Olston and Najork, 2010, §6.2).
 
 A crawler has no general way to tell that a site is infinite. It defends itself instead with limits and checks, of which the toy crawler's host quota is only the first:
 
@@ -214,8 +214,8 @@ The toy crawler fetched as fast as it liked. [[crawler-politeness|Politeness and
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 19.2 and 20.1–20.2. Cambridge University Press.
 - Bergman, M. K. (2001). The deep web: Surfacing hidden value. *Journal of Electronic Publishing*, 7(1).
 - Broder, A., Kumar, R., Maghoul, F., Raghavan, P., Rajagopalan, S., Stata, R., Tomkins, A., and Wiener, J. (2000). Graph structure in the web. *Computer Networks*, 33(1–6), 309–320.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 19.2, 20.1–20.2 and 21.1. Cambridge University Press.
 - Najork, M., and Wiener, J. L. (2001). Breadth-first search crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118.
 - Olston, C., and Najork, M. (2010). Web crawling. *Foundations and Trends in Information Retrieval*, 4(3), 175–246.

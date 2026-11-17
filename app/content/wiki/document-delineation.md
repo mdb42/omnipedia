@@ -50,7 +50,7 @@ Unicode defines what the characters are. Several **encoding forms** then define 
 - The first byte of each character announces how many bytes follow. The following bytes always have the form `10xxxxxx`, which can never be mistaken for a first byte. A program can therefore find character boundaries starting from any point in a stream.
 - Byte sequences that are invalid UTF-8 are easy to detect. This makes UTF-8 one of the few encodings that can be partly recognized from the bytes alone.
 
-UTF-8 has become the dominant encoding on the web and the usual internal representation in text processing systems. **UTF-16**, used internally by Windows, Java, and JavaScript, uses two bytes for most characters and four for the rest.
+UTF-8 has become the dominant encoding on the web and the usual internal representation in text processing systems. In November 2026 the W3Techs survey counted it on 99 percent of the websites whose encoding it could determine (W3Techs, 2026). **UTF-16**, used internally by Windows, Java, and JavaScript, uses two bytes for most characters and four for the rest.
 
 **Example (four bytes in UTF-16).** The emoji 😀, U+1F600, takes the two 16-bit units D83D and DE00 in UTF-16. A code point up to U+FFFF is stored as one 16-bit unit holding its own value. A code point above U+FFFF does not fit in 16 bits and is stored as a **surrogate pair** (The Unicode Standard, section 3.9). Subtract hexadecimal 10000 from the code point, which leaves a number of at most 20 bits: $\text{1F600} - \text{10000} = \text{0F600}$, in binary `0000111101 1000000000`. The high ten bits, `0000111101` (hexadecimal 03D), are added to D800 to give the first unit, D83D. The low ten bits, `1000000000` (hexadecimal 200), are added to DC00 to give the second, DE00. The ranges D800 to DBFF and DC00 to DFFF are reserved for these units and are assigned to no character, so a decoder can tell a half of a pair from a whole character. A program that counts 16-bit units therefore counts 😀 as two, which is why the same string can have different lengths in different programming languages.
 
@@ -161,7 +161,7 @@ The entity does no visible harm to a reader of the text. In an index it would go
 
 ### Metadata
 
-Extraction should also collect **metadata**: title, author, creation date, and language where the format records them. Metadata supports fielded search and filtering. But embedded fields are often missing, stale, or inherited from a template (a report whose author is whoever created the template), so they need checking before they are trusted. General-purpose toolkits such as Apache Tika bundle format detection and extraction for hundreds of formats behind one interface.
+Extraction should also collect **metadata**: title, author, creation date, and language where the format records them. Metadata supports fielded search and filtering. But embedded fields are often missing, stale, or inherited from a template (a report whose author is whoever created the template), so they need checking before they are trusted. General-purpose toolkits such as Apache Tika bundle format detection and extraction behind one interface. Tika's own description counts over a thousand file types.
 
 ## Language identification
 
@@ -313,7 +313,8 @@ What comes out of this stage is a sequence of characters per document. An analyz
 - Cavnar, W. B., and Trenkle, J. M. (1994). N-gram-based text categorization. In *Proceedings of the Third Annual Symposium on Document Analysis and Information Retrieval (SDAIR-94)*, 161–175.
 - Kohlschütter, C., Fankhauser, P., and Nejdl, W. (2010). Boilerplate detection using shallow text features. In *Proceedings of WSDM 2010*, 441–450.
 - Li, S., and Momoi, K. (2001). A composite approach to language/encoding detection. In *Proceedings of the 19th International Unicode Conference*.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.1 and 2.2.1. Cambridge University Press.
 - Pike, R., and Thompson, K. (1993). Hello world or Καλημέρα κόσμε or こんにちは 世界. In *Proceedings of the Winter 1993 USENIX Conference*, 43–50.
-- The Unicode Consortium. *The Unicode Standard*. https://www.unicode.org/standard/standard.html
+- The Unicode Consortium. *The Unicode Standard*, section 3.9, Unicode Encoding Forms. https://www.unicode.org/standard/standard.html
+- W3Techs (2026). Usage statistics of UTF-8 for websites. https://w3techs.com/technologies/details/en-utf8 (figure read on 16 November 2026).
 - Yergeau, F. (2003). UTF-8, a transformation format of ISO 10646. RFC 3629, Internet Engineering Task Force.

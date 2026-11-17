@@ -50,5 +50,5 @@ My Boolean query processor for the course is [HW02 on GitHub](https://github.com
 
 ## References
 
-- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 7.1. Addison-Wesley.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 7.1.1. Addison-Wesley.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1 and sections 2.3–2.4. Cambridge University Press.

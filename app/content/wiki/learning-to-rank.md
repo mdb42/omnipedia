@@ -101,11 +101,11 @@ $$\lambda_{ij} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}}\, \big|\Delta \mathr
 
 A misordered pair near the top of the current ranking now pushes much harder than one far down. Burges (2010, §4) reports that this was found empirically to optimize nDCG directly, and that replacing nDCG by another measure, such as MAP, adapts the method to that measure.
 
-**LambdaMART** combines the same $\lambda$ gradients with gradient-boosted regression trees, a model that is built by adding small trees, each fitted to the current gradients (Wu, Burges, Svore, and Gao, 2010; see [[boosting]]). Unlike a linear model, the trees can learn interactions between features. An ensemble of LambdaMART rankers won Track 1 of the 2010 Yahoo! Learning to Rank Challenge (Burges, 2010; Chapelle and Chang, 2011). PubMed's Best Match ranking, described in [[search-in-professional-domains|search in professional domains]], re-ranks BM25's candidates with LambdaMART trained on clicks from PubMed's search logs (Fiorini et al., 2018).
+**LambdaMART** combines the same $\lambda$ gradients with gradient-boosted regression trees, a model that is built by adding small trees, each fitted to the current gradients (Wu, Burges, Svore, and Gao, 2010; see [[boosting]]). Unlike a linear model, the trees can learn interactions between features. An ensemble of twelve rankers, eight of them LambdaMART models, won Track 1 of the 2010 Yahoo! Learning to Rank Challenge (Burges, 2010; Chapelle and Chang, 2011). PubMed's Best Match ranking, described in [[search-in-professional-domains|search in professional domains]], re-ranks BM25's candidates with LambdaMART trained on clicks from PubMed's search logs (Fiorini et al., 2018).
 
 ## Listwise learning
 
-The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. Cao et al. call it the **top one probability**, the probability that a document is ranked first. With an exponential transformation of the scores it is
+The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. The conference paper defines a top $k$ probability, the probability that $k$ given documents fill the first $k$ ranks in a given order (§4.2), and runs ListNet with $k = 1$. The technical report version of the paper (MSR-TR-2007-40) calls that case the **top one probability**, the probability that a document is ranked first. With an exponential transformation of the scores it is
 
 $$P_s(j) = \frac{e^{s_j}}{\sum_{k} e^{s_k}}.$$
 
