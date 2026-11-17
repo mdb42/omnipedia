@@ -106,7 +106,7 @@ Two further results in the same computation are worth noting. First, the blue an
 7. Use a sequential, diverging or qualitative color scale to match the data; for ordered data use one that rises steadily in lightness.
 8. Do not rely on red against green, or on color alone; check the chart in grayscale and under simulated color-vision deficiency.
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes state that studies "consistently show" lengths are compared far more accurately than angles; the experiment most often cited for this, Cleveland and McGill (1984), compared bar charts read by position along a common scale with pie charts, and found position judgments 1.96 times as accurate as angle judgments, while their length judgments, on stacked bars, had average errors themselves 1.4 to 2.5 times those of position judgments. The ranking therefore separates position from length as well as length from angle, and the case for dot charts rests on that. The notes also describe seaborn's default palette as reasonably safe for color-vision deficiency; the computation above finds that matplotlib's default palette, of which seaborn's default palette is a variation, includes a green and a red that differ by only 7.3 units under simulated deuteranopia, so defaults should be checked rather than assumed safe.
 

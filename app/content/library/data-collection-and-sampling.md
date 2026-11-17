@@ -173,7 +173,7 @@ The evidence points more to nonresponse. Squire (1988), using a 1937 Gallup surv
 
 Much of the data a data scientist meets was not sampled from anything: the transaction log of a company, the posts on a platform, the patients of one hospital system. Such data can be complete for themselves and still unrepresentative of the population a model will serve. Before using them for a population question, the useful habit is to write down which population they cover, how a unit came to be in the data, and which units could not have been, and then to look for a published figure, like the 48.2% here, against which an estimate can be checked. A model trained on the data inherits their selection, a point taken up in [[training-validation-and-test-sets|Training, Validation, and Test Sets]] and [[ethics-in-data-science|Ethics in Data Science]].
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes describe the main designs well and are stated more precisely here in one place. They say that only experimental data with random assignment can support causal claims; randomization is the most reliable route, but careful observational studies with measured confounders have established causes too, and the article states what randomization adds rather than what observation cannot do.
 

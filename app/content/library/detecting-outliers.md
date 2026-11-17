@@ -129,7 +129,7 @@ The detection rules produce a list. Each entry needs a decision, and the decisio
 5. **Report the sensitivity.** When an analysis's conclusions change if a few observations are removed, that fact is part of the result. Fitting with and without the labeled cases and reporting both is often more informative than choosing one.
 6. **Never delete because of the score alone.** A z-score of 4 says a value is far from the mean; it does not say the value is wrong, and deleting real extremes biases every later estimate toward the center and understates the variability that a model must handle.
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes recommend $|z| \ge 3$ as the z-score rule and mention that extreme values inflate the mean and standard deviation, which can make an extreme value less likely to be flagged. Two statements can be made more precise. First, the effect is not only probabilistic: in a sample of $n$, no z-score can exceed $(n-1)/\sqrt{n}$, so the rule $|z| \ge 3$ cannot flag anything when $n \le 10$. Second, the standard robust alternative to the z-score is the modified z-score based on the median and MAD (Iglewicz and Hoaglin, 1993), which the notes do not mention; Tukey's fences are another, but they share the z-score's assumption of a roughly symmetric distribution and label much of the tail of a skewed variable, as the CRP column shows. The notes' discussion of leverage and influence belongs with regression and is covered in [[linear-regression-assumptions|Linear Regression Assumptions]].
 

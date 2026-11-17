@@ -163,7 +163,7 @@ A weighted quantile is the value at which the cumulative share of the weights fi
 6. Remember that pairwise statistics use different rows; check the complete-case count.
 7. If rows carry weights, weight the summaries, and do not use their simple-random-sample standard errors.
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes give the standard definitions and pandas methods correctly; a few points are stated more precisely here. They describe the standard deviation as how far "on average" an observation lies from the mean; it is the root mean square of the deviations, which is at least as large as their average absolute size (for the systolic pressures, 20.12 with divisor $n$, against a mean absolute deviation of 15.47 mm Hg). They note that pandas' `kurtosis()` uses Fisher's definition; it is also bias-adjusted, so it differs from scipy's default, as the table above shows. Their rule that a right-skewed distribution has its mean above its median holds for these data but not universally, as [[measures-of-center-and-spread|Measures of Center and Spread]] shows with exceptions.
 

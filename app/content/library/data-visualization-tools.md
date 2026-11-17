@@ -100,7 +100,7 @@ A figure in a report is a claim about data, and like a number it should be possi
 
 The choice is rarely exclusive. A common pattern is to explore with seaborn or plotly, then produce the final figure with matplotlib calls on the axes seaborn created, and to hand recurring views to a dashboard once they have settled.
 
-## Corrections to the course notes
+## Beyond the course notes
 
 The unit's notes describe three-dimensional plots as difficult or impossible in matplotlib and ggplot2; matplotlib includes a three-dimensional toolkit (`mpl_toolkits.mplot3d`, used through `projection="3d"`), although its plots are static and plotly's interactive rotation is often easier to read. The notes also say that the spreadsheet gene-name errors required published corrections; the study they refer to (Ziemann et al., 2016) documented the errors in the supplementary files of 704 published articles, and the scale it reports is the figure to cite.
 
