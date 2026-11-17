@@ -211,7 +211,7 @@ The Pareto-optimal solutions have $x_2 = \dots = x_n = 0$, so $g = 1$, and the f
 
 **Three operator variants.** The paper specifies SBX and polynomial mutation only by name and parameters. The details turned out to matter, so three variants were run.
 
-- The **reference** operators follow the C implementation published by Deb's laboratory (first posted in 2005, after the paper; version 1.1.6 is followed here). It uses a bounded form of SBX, whose distribution is adjusted so that children stay within the variable bounds. Each crossed variable's two new values are handed to the two children in random order, and mutation is a bounded polynomial mutation.
+- The **reference** operators follow the C implementation published by Deb's laboratory (the rewritten code first posted in April 2005, after the paper; revision 1.1.6, of July 2011, is followed here). It uses a bounded form of SBX, whose distribution is adjusted so that children stay within the variable bounds. Each crossed variable's two new values are handed to the two children in random order, and mutation is a bounded polynomial mutation.
 - The **basic** operators use the textbook formulas from [[crossover-and-mutation-operators|crossover and mutation operators]] and clip children to the bounds. In SBX's basic form, the first child stays near the first parent and the second near the second, in every variable. Values never move from one child to the other.
 - The **basic with exchange** variant adds only the random assignment of each crossed variable's two values.
 

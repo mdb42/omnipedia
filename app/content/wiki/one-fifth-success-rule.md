@@ -22,7 +22,7 @@ The strategy keeps one parent $\mathbf{x} \in \mathbb{R}^n$ and one step size $\
 
 The name follows the notation of Beyer and Schwefel (2002, §3.1): one parent, one offspring, and "+" for selection among parent and offspring together. The best point found is therefore never lost. The mutation is **isotropic**: every direction is equally likely, and the surfaces of constant density are spheres around the parent. Its only parameter is $\sigma$, the standard deviation of each coordinate's change, often called the **mutation strength**. The expected length of a step is close to $\sigma\sqrt{n}$.
 
-This is the strategy that Rechenberg and Schwefel used in their flow experiments in Berlin in the 1960s, such as a jointed plate in a wind tunnel. Those experiments changed the variables in discrete steps. Gaussian mutations came after a simulation study showed that discrete steps could leave the search stuck ([[history-of-evolutionary-computation|history of evolutionary computation]]; Beyer and Schwefel, 2002, §2). As a search algorithm it is a first-choice [[hill-climbing|hill climber]] whose neighborhood is all of $\mathbb{R}^n$, weighted toward nearby points. Its behavior is governed almost entirely by $\sigma$, so the rest of the article is about what $\sigma$ should be.
+This is the strategy that Rechenberg and Schwefel used in their flow experiments in Berlin in the 1960s, such as a jointed plate in a wind tunnel. Those experiments changed the variables in discrete steps. Gaussian mutations came after a simulation study showed that discrete steps could leave the search stuck ([[history-of-evolutionary-computation|history of evolutionary computation]]; Beyer and Schwefel, 2002, §2.1–2.2). As a search algorithm it is a first-choice [[hill-climbing|hill climber]] whose neighborhood is all of $\mathbb{R}^n$, weighted toward nearby points. Its behavior is governed almost entirely by $\sigma$, so the rest of the article is about what $\sigma$ should be.
 
 ## Why a fixed step size stalls
 
@@ -35,7 +35,7 @@ The sphere $f(\mathbf{x}) = \lVert \mathbf{x} \rVert^2$ makes the problem clear.
 
 Between the two lies a band of step sizes with useful progress, which Rechenberg (1973) called the **evolution window** (Beyer and Schwefel, 2002, §4.1.1). The difficulty is that the window moves. As the parent approaches the optimum, $R$ shrinks, and a step size that was well placed becomes too large.
 
-**Example (the same step size, too small and then too large).** The step $\sigma = 0.01$ of the introduction is far too small for the window when the run starts and far too large when it stalls. The run starts at $R \approx 4$, where $\sigma n / R = 0.01 \times 10 / 4 = 0.025$. At $f = 10^{-3.8}$, $R = \sqrt{f} \approx 0.013$ and $\sigma n / R \approx 8$. The run did well while $\sigma^*$ passed up through the window, then left it on the high side as $R$ kept shrinking. There, the asymptotic formula given below puts the success probability at about $4 \times 10^{-5}$, so a success takes tens of thousands of evaluations on average. Beyer and Schwefel (2002, §4.1.1) show the same effect. They also note that the strategy with constant $\sigma$ is still globally convergent in principle (Rechenberg, 1973). Convergence in the limit is of no practical use if each further digit of accuracy costs ten times more than the last. A useful $\sigma$ must follow $R$, and the next section measures how closely.
+**Example (the same step size, too small and then too large).** The step $\sigma = 0.01$ of the introduction is far too small for the window when the run starts and far too large when it stalls. The run starts at $R \approx 4$, where $\sigma n / R = 0.01 \times 10 / 4 = 0.025$. At $f = 10^{-3.8}$, $R = \sqrt{f} \approx 0.013$ and $\sigma n / R \approx 8$. The run did well while $\sigma^*$ passed up through the window, then left it on the high side as $R$ kept shrinking. There, the asymptotic formula given below puts the success probability at about $4 \times 10^{-5}$, so a success takes tens of thousands of evaluations on average. Beyer and Schwefel (2002, §4.1.1, Fig. 8) show the same effect. They also note that the strategy with constant $\sigma$ is still globally convergent in principle (Rechenberg, 1973). Convergence in the limit is of no practical use if each further digit of accuracy costs ten times more than the last. A useful $\sigma$ must follow $R$, and the next section measures how closely.
 
 ## Rechenberg's progress-rate analysis
 
@@ -54,7 +54,7 @@ The measure was the **progress rate** $\varphi$, the expected distance traveled 
 
 Here is the idea in one sentence. A step's gain toward the optimum grows in proportion to $\sigma$, while its cost, the sideways length that carries it away, grows in proportion to $\sigma^2$, so there is a best $\sigma$, and it scales with $R/n$.
 
-On the sphere, the natural quantities are therefore normalized by $R$ and $n$. Write $\sigma^* = \sigma n / R$ for the **normalized mutation strength** and $\varphi^* = \varphi n / R$ for the **normalized progress rate**. Here $\varphi = \mathrm{E}[R - R']$ is the expected decrease of the distance in one generation, with $R' = R$ when the offspring is rejected. In the limit $n \to \infty$ they are related by a single curve (Beyer and Schwefel, 2002, §4.1.2, Fig. 10, after Rechenberg, 1973):
+On the sphere, the natural quantities are therefore normalized by $R$ and $n$. Write $\sigma^* = \sigma n / R$ for the **normalized mutation strength** and $\varphi^* = \varphi n / R$ for the **normalized progress rate**. Here $\varphi = \mathrm{E}[R - R']$ is the expected decrease of the distance in one generation, with $R' = R$ when the offspring is rejected. In the limit $n \to \infty$ they are related by a single curve, which Beyer and Schwefel (2002, §4.1.2, Fig. 10) plot after Rechenberg (1973):
 
 $$\varphi^*(\sigma^*) = \frac{\sigma^*}{\sqrt{2\pi}} \, e^{-\sigma^{*2}/8} \;-\; \frac{\sigma^{*2}}{2} \left( 1 - \Phi\!\left(\frac{\sigma^*}{2}\right) \right), \qquad P_s(\sigma^*) = 1 - \Phi\!\left(\frac{\sigma^*}{2}\right),$$
 
@@ -113,9 +113,11 @@ Two consequences follow from the normalization. The progress per generation is $
 
 ### The corridor and the compromise
 
-On the corridor, the optimal success probability is about 0.184 (Rechenberg, 1973, p. 122, as cited by Beyer and Schwefel, 2002, §4.1.2). Auger and Hansen (2016, app. A) give the asymptotic value as $1/(2e) \approx 0.184$. Two very different model functions thus gave optimal success probabilities of 0.27 and 0.18. Both models were regarded as typical of real objective functions. Rechenberg proposed the compromise of 0.2, which became the **1/5 success rule** (Beyer and Schwefel, 2002, §4.1.2):
+On the corridor, the optimal success probability is about 0.184 (Rechenberg, 1973, p. 122, as cited by Beyer and Schwefel, 2002, §4.1.2). Auger and Hansen (2016, app. A) give the asymptotic value as $1/(2e) \approx 0.184$. Two very different model functions thus gave optimal success probabilities of 0.27 and 0.18. Both models were regarded as typical of real objective functions. Rechenberg proposed the compromise of 0.2, which became the **1/5 success rule**. Beyer and Schwefel (2002, §4.1.2) state it as follows:
 
-> To obtain nearly optimal local performance of the (1+1)-ES, tune the mutation strength so that the measured success rate is about 1/5. If the success rate is below 1/5, decrease $\sigma$; if it is above, increase $\sigma$.
+> In order to obtain nearly optimal (local) performance of the (1+1)-ES in real-valued search spaces, tune the mutation strength in such a way that the (measured) success rate is about 1/5.
+
+If the success rate is below 1/5, $\sigma$ is decreased; if it is above, $\sigma$ is increased.
 
 A common reading is that one fifth is the optimal success rate. It is not optimal for either model. It is a round number between the two optima, and the flat top of the progress curve is what makes the compromise cheap.
 
@@ -136,9 +138,9 @@ The factor $a < 1$ depends on the function, on $n$, and on $G$. For $n \ge 30$, 
 
 $$\sigma \leftarrow \sigma \exp\!\left( \alpha \, \frac{\mathbb{1}[\text{success}] - p_{\text{target}}}{1 - p_{\text{target}}} \right).$$
 
-With $p_{\text{target}} = 1/5$ and $\alpha = 1/3$, the values used in their simulations, a success multiplies $\sigma$ by $e^{1/3} \approx 1.40$ and a failure by $e^{-1/12} \approx 0.92$. Four failures undo one success, since $e^{1/3} \times (e^{-1/12})^4 = 1$. In general, if a fraction $p$ of generations succeed, the mean change of $\ln \sigma$ per generation is $\alpha\,\bigl(p(1 - p_{\text{target}}) - (1 - p)\,p_{\text{target}}\bigr)/(1 - p_{\text{target}}) = \alpha\,(p - p_{\text{target}})/(1 - p_{\text{target}})$. It is zero exactly when $p = p_{\text{target}}$, so $\sigma$ is stationary on average exactly when one generation in five succeeds. Glasmachers (2020) attributes this variant of the (1+1)-ES to Kern et al. (2004) and analyzes the general form, with separate constants for success and failure.
+With $p_{\text{target}} = 1/5$ and $\alpha = 1/3$, the values used for the simulations of their Fig. 5.1, a success multiplies $\sigma$ by $e^{1/3} \approx 1.40$ and a failure by $e^{-1/12} \approx 0.92$. Four failures undo one success, since $e^{1/3} \times (e^{-1/12})^4 = 1$. In general, if a fraction $p$ of generations succeed, the mean change of $\ln \sigma$ per generation is $\alpha\,\bigl(p(1 - p_{\text{target}}) - (1 - p)\,p_{\text{target}}\bigr)/(1 - p_{\text{target}}) = \alpha\,(p - p_{\text{target}})/(1 - p_{\text{target}})$. It is zero exactly when $p = p_{\text{target}}$, so $\sigma$ is stationary on average exactly when one generation in five succeeds. Glasmachers (2020) attributes this variant of the (1+1)-ES to Kern et al. (2004) and analyzes the general form, with separate constants for success and failure.
 
-Auger and Hansen also point out that a converging run settles below the target. The reason is that $\sigma$ must keep shrinking as the parent approaches the optimum. That requires slightly more failures than the target allows, so the success rate actually achieved is somewhat less than 1/5.
+Auger and Hansen (2016, app. A, footnote 5) also point out that a converging run settles below the target. The reason is that $\sigma$ must keep shrinking as the parent approaches the optimum. That requires slightly more failures than the target allows, so the success rate actually achieved is somewhat less than 1/5.
 
 ### The per-generation rule, generation by generation
 
@@ -270,7 +272,7 @@ Beyer and Schwefel (2002, §4.2) list the rule's other restrictions.
 - It requires that the success probability exceed 1/5 for small enough step sizes. Where it does not, $\sigma$ keeps shrinking and the search stagnates prematurely (Schwefel, 1995, pp. 116 f., as cited there). A parent near the tip of a narrow feasible cone is an example of our own: for every $\sigma$, only a small fraction of directions are both feasible and improving.
 - It is usually used only in the (1+1)-ES, since other strategies have different optimal success probabilities.
 
-Glasmachers (2020) characterizes the functions on which the (1+1)-ES with success-based step-size control converges to a critical point. He also shows that it can converge prematurely with positive probability on some others.
+Glasmachers (2020) gives conditions under which the (1+1)-ES with success-based step-size control converges to a critical point. He also shows that it can converge prematurely with positive probability on some other functions.
 
 ## What we have learned
 

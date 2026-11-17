@@ -80,7 +80,7 @@ Second, LaSalle's invariance principle says that a solution trapped in such a re
 
 So every solution with both species present approaches the equilibrium. With $K = 100$ and the constants above, the script's orbit from $(10, 5)$ ends within 0.001 of the new equilibrium $(20, 8)$ after 200 time units. What the analogy does capture is the coupling. Each population's growth depends on the other's state, and the delay between them produces oscillation rather than convergence.
 
-A precise mathematical relative exists. Hofbauer and Sigmund (1998) show that the replicator equation, the standard model of frequency-dependent selection among $n$ strategies, is equivalent to a Lotka-Volterra system with $n - 1$ species. For rock-paper-scissors the continuous-time replicator equation also has a neutrally stable equilibrium surrounded by closed orbits. Its discrete-time version, which corresponds to fitness-proportional selection in a generational algorithm, spirals away from the equilibrium (Ficici, 2004, §3.5).
+A precise mathematical relative exists. Hofbauer and Sigmund (1998, Theorem 7.5.1) show that the replicator equation, the standard model of frequency-dependent selection among $n$ strategies, is equivalent to a Lotka-Volterra system with $n - 1$ species. For rock-paper-scissors the continuous-time replicator equation also has a neutrally stable equilibrium surrounded by closed orbits. Its discrete-time version, which corresponds to fitness-proportional selection in a generational algorithm, spirals away from the equilibrium (Ficici, 2004, §3.5).
 
 ## Relative fitness hides progress
 
@@ -168,7 +168,7 @@ If fitness against the current population cannot show progress, what can? Each o
 
 ### CIAO plots
 
-Cliff and Miller (1995) proposed testing the best individual of each generation against the best opponents of every earlier generation. They called this **current individual vs. ancestral opponents** (CIAO). The results form a lower-triangular matrix $C$, with $C[g, h]$ the score of generation $g$'s champion against generation $h$'s, for $h \le g$. If coevolution is making progress, later champions should beat earlier ones, and the matrix should fill with wins below the diagonal. Floreano and Nolfi (1997) applied the method to their predator and prey robots. They described their CIAO plots as "Scottish tartan" patterns: periods of relative stasis interrupted by short, radical changes of behavior.
+Cliff and Miller (1995) proposed testing the best individual of each generation against the best opponents of every earlier generation. They called this **current individual vs. ancestral opponents** (CIAO). The results form a lower-triangular matrix $C$, with $C[g, h]$ the score of generation $g$'s champion against generation $h$'s, for $h \le g$. If coevolution is making progress, later champions should beat earlier ones, and the matrix should fill with wins below the diagonal. Floreano and Nolfi (1997) applied the method to their predator and prey robots. They likened the patterns in their CIAO plots to a tartan: periods of relative stasis interrupted by short, radical changes of behavior.
 
 The CIAO matrix for rock-paper-scissors, seed 0, every fourth generation from 240 to 268:
 
@@ -288,7 +288,7 @@ Throughout this topic, the variation operators were fixed in advance, and only t
 - Pollack, J. B., and Blair, A. D. (1998). Co-evolution in the successful learning of backgammon strategy. *Machine Learning*, 32(3), 225–240.
 - Popovici, E., Bucci, A., Wiegand, R. P., and de Jong, E. D. (2012). Coevolutionary principles. In G. Rozenberg, T. Bäck, and J. N. Kok (eds.), *Handbook of Natural Computing*, 987–1033. Springer.
 - Rosin, C. D., and Belew, R. K. (1997). New methods for competitive coevolution. *Evolutionary Computation*, 5(1), 1–29.
-- Solé, R. (2022). Revisiting Leigh Van Valen's "A New Evolutionary Law" (1973). *Biological Theory*, 17, 120–125.
+- Solé, R. (2022). Revisiting Leigh Van Valen's "A New Evolutionary Law" (1973). *Biological Theory*, 17(2), 120–125.
 - Stanley, K. O., and Miikkulainen, R. (2004). Competitive coevolution through evolutionary complexification. *Journal of Artificial Intelligence Research*, 21, 63–100.
 - Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
 - Volterra, V. (1926). Fluctuations in the abundance of a species considered mathematically. *Nature*, 118, 558–560.

@@ -31,7 +31,7 @@ The usual starting point of the history is Schaffer's **vector evaluated genetic
 
 **Example (VEGA and the compromise C).** With the nine designs, one subpopulation is selected on $f_1$ and the other on $f_2$, and neither favors C = (4, 4), a member of the first front. C is fourth of nine in $f_1$ (after A, B and F) and fourth in $f_2$ (after E, D and H), in the middle of the pack both times. No individual is ever selected for being a good compromise, and that is VEGA's weakness.
 
-Fonseca and Fleming (1993) pointed out, after Richardson and colleagues, that shuffling the subpopulations together is equivalent to selecting on a weighted sum of the objectives. The weights depend on the current population. Two non-dominated individuals are then generally sampled at different rates. On some shapes of front the population tends to split into groups that each excel in one objective, which Schaffer had anticipated and called speciation. Horn, Nafpliotis and Goldberg (1994) summarized the experience: VEGA seems able to find only the extreme points of the front.
+Fonseca and Fleming (1993) pointed out, after Richardson and colleagues, that shuffling the subpopulations together is equivalent to selecting on a weighted sum of the objectives. The weights depend on the current population. Two non-dominated individuals are then generally sampled at different rates. On a concave trade-off surface the population tends to split into groups that each excel in one objective, which Schaffer had anticipated and called speciation. Horn, Nafpliotis and Goldberg (1994) summarized the experience: VEGA seems able to find only the extreme points of the front.
 
 VEGA never asks whether one design beats another outright. The next generation of algorithms did.
 
@@ -87,7 +87,7 @@ where $\sigma_i^k$ is the distance in objective space to the $k$-th nearest neig
 
 Back to the nine designs, treated as the combined population and archive, so $k = \sqrt{9} = 3$. The strengths are $S = 3$ for B (it dominates F, G and I), 2 for C and D, 1 for G and H, and 0 for the rest. Raw fitness adds up the strengths of an individual's dominators: $R(F) = S(B) = 3$, $R(G) = S(B) + S(C) = 5$, $R(H) = S(D) = 2$, and $R(I) = 3 + 2 + 2 + 1 + 1 = 9$.
 
-For the density of A, its distances to the other designs in objective space, in increasing order, are $\sqrt{5} \approx 2.236$ (to F), $\sqrt{10} \approx 3.162$ (to B) and $5$ (to C). So $\sigma_A^3 = 5$ and $D(A) = 1/(5 + 2) = 0.1429$. The list holds the distances to the other individuals, not the zero distance from A to itself, as the paper's note on building the lists says (Zitzler, Laumanns and Thiele, 2001, pp. 7 to 8). Implementations that keep the zero would use the second-nearest neighbor here. In full, rounded to four decimals:
+For the density of A, its distances to the other designs in objective space, in increasing order, are $\sqrt{5} \approx 2.236$ (to F), $\sqrt{10} \approx 3.162$ (to B) and $5$ (to C). So $\sigma_A^3 = 5$ and $D(A) = 1/(5 + 2) = 0.1429$. The list holds the distances to the other individuals, not the zero distance from A to itself, as the report's footnote on building the lists, which speaks of the distances to all other individuals, says (Zitzler, Laumanns and Thiele, 2001, p. 8, footnote 2). Implementations that keep the zero would use the second-nearest neighbor here. In full, rounded to four decimals:
 
 | Design | A | B | C | D | E | F | G | H | I |
 |---|---|---|---|---|---|---|---|---|---|
@@ -225,11 +225,11 @@ All of these runs had two objectives. The next section shows what changes when t
 
 ## Many objectives and NSGA-III
 
-Problems with four or more objectives are called **many-objective** (Deb and Jain, 2014), and the Pareto-based algorithms struggle with them. Deb and Jain list three difficulties:
+Problems with four or more objectives are called **many-objective** (Deb and Jain, 2014), and the Pareto-based algorithms struggle with them. Deb and Jain list six difficulties, among them these:
 
 - A large fraction of a population becomes non-dominated, which leaves Pareto ranking with little to choose between.
 - Diversity measures become expensive to compute in high dimensions.
-- Fronts become hard to visualize and to evaluate, since indicators such as the hypervolume grow expensive or uninformative.
+- Fronts become hard to visualize and to evaluate, since indicators such as the hypervolume grow expensive to compute.
 
 The first difficulty is easy to quantify. The script `tools/experiments/evolution/many_objective.py` in the site repository draws 100 points uniformly at random from the unit hypercube, 30 times for each number of objectives $M$. It counts the non-dominated points, those that non-dominated sorting would place in the first front.
 

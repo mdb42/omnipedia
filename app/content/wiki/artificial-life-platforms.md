@@ -26,7 +26,7 @@ Artificial life platforms remove that loop. Individuals copy themselves using th
 
 A natural misreading is that without a fitness function there is no selection. There is. The measure of success is reproduction itself, and it depends on the rest of the population. In Tierra, as we will see, a program that replicates faster leaves more descendants before the reaper removes it. A parasite's success depends on having hosts nearby. Selection is at work; only the experimenter's written objective is gone.
 
-Ray (1991) gave a working definition of life for this purpose. A system is living if it is self-replicating and capable of open-ended evolution. Synthetic life "should self-replicate, and evolve structures or processes that were not designed-in or preconceived by the creator". His stated aim was to synthesize life rather than to simulate it.
+Ray (1991, p. 372) gave a working definition of life for this purpose. A system is living if it is self-replicating and capable of open-ended evolution. Synthetic life "should self-replicate, and evolve structures or processes that were not designed-in or preconceived by the creator". His stated aim was to synthesize life rather than to simulate it.
 
 ## Tierra
 
@@ -136,7 +136,7 @@ Lehman and colleagues (2020) report two surprises from Avida:
 
 ### The evolutionary origin of complex features
 
-The best-known Avida experiment asked how a complex feature can evolve when no single mutation can produce it (Lenski et al., 2003). Organisms could earn energy by performing nine one- and two-input bitwise logic functions on 32-bit numbers. The only logic instruction available was nand. Every function had to be built from nand instructions coordinated with input and output instructions. The reward for each function was $2^n$, where $n$ is the minimum number of nand operations needed to perform it. The rewards for different functions multiplied. Symmetric variants, such as $A \lor \lnot B$ and $\lnot A \lor B$, counted as the same function:
+The best-known Avida experiment asked how a complex feature can evolve when no single mutation can produce it (Lenski et al., 2003). Organisms could earn energy by performing nine one- and two-input bitwise logic functions on 32-bit numbers. The only logic instruction available was nand. Every function had to be built from nand instructions coordinated with input and output instructions. The reward for each function was $2^n$, where $n$ is the minimum number of nand operations needed to perform it. The rewards for different functions multiplied. Symmetric variants, such as $A \lor \lnot B$ and $\lnot A \lor B$, counted as the same function (Lenski et al., 2003, Table 1):
 
 | Function | Operation | Minimum nands $n$ | Reward $2^n$ |
 |---|---|---|---|
