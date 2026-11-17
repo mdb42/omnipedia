@@ -31,7 +31,9 @@ the shown string occurs in the article's Markdown.
 Run: python tools/experiments/statistics/likelihood-ratio-wald-and-score-tests.py   (about 40 seconds)
 """
 import math
+import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -49,13 +51,26 @@ page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
 missing = []
 
 
-def chk(value, shown):
-    """Assert that value, formatted as the page shows it, is the string shown, and that the page shows it."""
+def chk(value, shown, near=None, window=160):
+    """Assert that value, rounded half up from its exact binary value to the decimals of `shown`, is the
+    string shown, and that the page shows it as a whole number (not as part of a longer one). With `near`,
+    the string must occur within `window` characters after an occurrence of the anchor text `near`: use it
+    for short strings that occur in many places."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
-    got = f'{float(value):,.{places}f}'
+    d = Decimal(float(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    got = f'{d:,.{places}f}'
     assert got == shown, (got, shown)
-    if page and shown not in page:
-        missing.append(shown)
+    if not page:
+        return
+    pat = re.compile(r'(?<![0-9.,])' + re.escape(shown) + r'(?![0-9]|[.,][0-9])')
+    if near is None:
+        ok = pat.search(page) is not None
+    else:
+        starts = [m.end() for m in re.finditer(re.escape(near), page)]
+        assert starts, f'anchor not on the page: {near}'
+        ok = any(pat.search(page[a:a + window]) for a in starts)
+    if not ok:
+        missing.append(shown if near is None else f'{shown} after "{near}"')
 
 
 def chi2_sf(x):
@@ -361,7 +376,7 @@ chk(loglik(x, n, ph), '-33.7401'); chk(loglik(x, n, p0), '-33.8538'); chk(U0, '8
 chk(S, '0.2333'); chk(math.sqrt(S), '0.4831'); chk(chi2_sf(S), '0.6291')
 chk(W, '0.2163'); chk(math.sqrt(W), '0.4651'); chk(chi2_sf(W), '0.6419')
 chk(G, '0.2273'); chk(math.sqrt(G), '0.4768'); chk(chi2_sf(G), '0.6335')
-chk(ph - p0, '0.026')
+chk(ph - p0, '0.026', near='| Wald | $')
 for q, s_, w_, g_ in ((0.10, '15.000', '7.200', '11.080'), (0.15, '4.706', '3.200', '4.060'), (0.224, '0.233', '0.216', '0.227'),
                       (0.40, '5.625', '7.200', '5.983'), (0.45, '9.697', '12.800', '10.280')):
     chk(w_score(x, n, q), s_); chk(w_wald(x, n, q), w_); chk(w_lr(x, n, q), g_)
@@ -382,11 +397,14 @@ chk(ll, '0.1340'); chk(lu, '0.3970'); chk(lu - ll, '0.2630')
 chk(w_lr(x2, n2, wl), '5.514'); chk(w_score(x2, n2, wl), '7.034'); chk(w_lr(x2, n2, wu), '3.235'); chk(w_score(x2, n2, wu), '3.044')
 chk(p_young, '0.2294')
 chk(cov40['Wald'], '0.9109'); chk(cov40['Wilson'], '0.9628'); chk(cov40['LR'], '0.9414')
-chk(100 * cov40['Wilson'], '96.3'); chk(100 * cov40['Wald'], '91.1'); chk(100 * cov40['LR'], '94.1')
+for v_, s_ in ((cov40['Wilson'], '96.3'), (cov40['Wald'], '91.1'), (cov40['LR'], '94.1')):
+    chk(100 * v_, s_, near='cover the true proportion')
 chk(byn['Wald'].min(), '0.8202'); chk(byn['Wilson'].min(), '0.9107'); chk(byn['LR'].min(), '0.9059')
 assert 10 + int(byn['Wald'].argmin()) == 13 and 10 + int(byn['Wilson'].argmin()) == 13 and 10 + int(byn['LR'].argmin()) == 18
 chk(byn['Wald'].mean(), '0.9374'); chk(byn['Wilson'].mean(), '0.9505'); chk(byn['LR'].mean(), '0.9479')
-chk(100 * (byn['Wald'] < 0.93).mean(), '18.3'); chk(100 * (byn['Wilson'] < 0.93).mean(), '1.0'); chk(100 * (byn['LR'] < 0.93).mean(), '2.6')
+chk(100 * (byn['Wald'] < 0.93).mean(), '18.3', near='| Wald | 0.9109', window=60)
+chk(100 * (byn['Wilson'] < 0.93).mean(), '1.0', near='| Wilson (score) | 0.9628', window=60)
+chk(100 * (byn['LR'] < 0.93).mean(), '2.6', near='| Likelihood ratio | 0.9414', window=60)
 chk(byp['Wald'].mean(), '0.8907'); chk(byp['Wilson'].mean(), '0.9520'); chk(byp['LR'].mean(), '0.9476')
 mid = (grid >= 0.1) & (grid <= 0.9)
 chk(byp['Wald'][mid].min(), '0.8599'); chk(byp['Wilson'][mid].min(), '0.9278'); chk(byp['LR'][mid].min(), '0.9128')
@@ -417,7 +435,7 @@ print(f'  Wald on the log-odds is largest at x = {kmax}: {max(wl_all):.3f}')
 assert kmax == 51
 chk(max(wl_all), '67.803')
 assert all(w_score(k + 1, 60, p0) > w_score(k, 60, p0) and w_lr(k + 1, 60, p0) > w_lr(k, 60, p0) for k in range(14, 60))
-chk(2.145 ** 2, '4.60')
+chk(2.145 ** 2, '4.60', near='(-2.145)^2 =', window=12)
 # Wilks table
 for m, row in ((20, ('0.1014', '0.0633', '0.0125', '0.2818', '0.4537')), (60, ('0.1198', '0.0446', '0.0077', '0.2146', '0.3532')),
                (200, ('0.1068', '0.0506', '0.0108', '0.1493', '0.2395')), (1000, ('0.1028', '0.0486', '0.0099', '0.0580', '0.1210')),
@@ -460,7 +478,12 @@ chk(size_uniform, '0.1465'); chk(cut_uniform, '5.9915')
 mle_page = (ROOT / 'app' / 'content' / 'library' / 'maximum-likelihood-estimation.md')
 if mle_page.exists():
     assert 'a gain of 231.43' in mle_page.read_text(encoding='utf-8')
-chk(2 * 231.43, '462.86'); chk(-2 * math.log(0.001), '13.82'); assert abs((1 - sd.chi2_cdf(-2 * math.log(0.001), 2)) - 0.001) < 1e-9
+chk(2 * 231.43, '462.86'); q999 = sd.z(0.9995) ** 2; assert abs(chi2_sf(q999) - 0.001) < 1e-12
+chk(q999, '10.83', near='0.999 point of'); assert 2 * 231.43 / q999 > 40
+# no events among 40 at the worst grid point: a small-sample effect, the true p is interior
+p_w = float(grid[byp['LR'].argmin()])
+chk(40 * p_w, '1.89', near='expected number of events is only'); chk((1 - p_w) ** 40, '0.1443', near='^{40} =')
+assert 6.5 < 1 / (1 - p_w) ** 40 < 7.5 and (1 - p_w) ** 400 < 1e-8 and (1 - p_w) ** 40 < math.exp(-Q95 / 2)
 chk(math.exp(-Q95 / 2), '0.1465')
 
 assert not missing, f'not on the page: {missing}'

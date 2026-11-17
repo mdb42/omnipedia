@@ -96,7 +96,7 @@ Here the three agree closely, because 0.224 is near 0.25 and the log-likelihood 
 | 0.40 | 5.625 | 7.200 | 5.983 |
 | 0.45 | 9.697 | 12.800 | 10.280 |
 
-Two things stand out. The Wald statistic is the same at 0.10 and at 0.40, the two values equally far from $\hat{p} = 0.25$: it is a function of the distance alone, because its standard error is fixed by the sample. The other two are not symmetric. Against null values below $\hat{p}$ the score statistic is the largest of the three and the Wald statistic the smallest; above $\hat{p}$ the order reverses. The reason is the variance $p(1 - p)/n$ of a proportion, which grows as $p$ moves toward one half. A null value of 0.10 implies a small variance, under which an observed 0.25 is very surprising; the Wald statistic ignores this and uses the variance at 0.25 for every null value. In this table the likelihood ratio always lies between the other two.
+Two things stand out. The Wald statistic is the same at 0.10 and at 0.40, the two values equally far from $\hat{p} = 0.25$: it is a function of the distance alone, because its standard error is fixed by the sample. The other two are not symmetric. In this table, against null values below $\hat{p}$ the score statistic is the largest of the three and the Wald statistic the smallest; above $\hat{p}$ the order reverses. The reason is the variance $p(1 - p)/n$ of a proportion, which grows as $p$ moves toward one half. A null value of 0.10 implies a small variance, under which an observed 0.25 is very surprising; the Wald statistic ignores this and uses the variance at 0.25 for every null value. In this table the likelihood ratio always lies between the other two.
 
 **Example (the NIST wafers).** The one-sided manufacturing example that the course page takes from the NIST handbook, 26 defective wafers among 200 against $p_0 = 0.10$, has $z = 1.414$, so the score statistic is $1.414^2 = 2.0000$. The Wald statistic is 1.5915 and the likelihood ratio statistic 1.8452. The score statistic is the largest because the null value lies below the estimate, 0.13.
 
@@ -114,7 +114,7 @@ and all three equal
 
 $$\frac{n(\bar{x} - \mu_0)^2}{\sigma^2} = z^2, \qquad z = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}}.$$
 
-In this model the three tests are one test, the two-sided $z$ test of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]], and the statistic has exactly the $\chi^2_1$ distribution under $H_0$ at every sample size, since $z$ is exactly standard normal. The script checks the identity on the first 25 adults aged 60 and over in the NHANES file, with $\mu_0 = 126.36$ and $\sigma = 21.02$ as in [[neyman-pearson-lemma|The Neyman–Pearson Lemma]]: their mean is 135.507, $z = 2.1753$, and the three statistics all equal $4.7321$. Buse (1982) makes the same observation in general: when the log-likelihood is quadratic the three statistics are identical.
+In this model the three tests are one test, the two-sided $z$ test of [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]], and the statistic has exactly the $\chi^2_1$ distribution under $H_0$ at every sample size, since $z$ is exactly standard normal. The script checks the identity on the first 25 adults aged 60 and over in the NHANES file, with the null mean $\mu_0 = 126.36$ (the mean of all adults) and $\sigma = 21.02$ (the standard deviation of the adults aged 60 and over), as in [[neyman-pearson-lemma|The Neyman–Pearson Lemma]]: their mean is 135.507, $z = 2.1753$, and the three statistics all equal $4.7321$. Buse (1982) makes the same observation in general: when the log-likelihood is quadratic the three statistics are identical.
 
 For every other model the log-likelihood is only approximately a parabola near its peak, and the three tests differ in small samples and agree in large ones. The proofs below make "approximately" precise.
 
@@ -184,7 +184,9 @@ $$\frac{U^*(\eta_0)^2}{I^*_n(\eta_0)} = \frac{U(\theta_0)^2\,[g'(\eta_0)]^2}{I_n
 
 For the Wald statistic, $W^*_{\mathrm{W}} = (\hat\eta - \eta_0)^2 I^*_n(\hat\eta) = (\hat\eta - \eta_0)^2 [g'(\hat\eta)]^2 I_n(\hat\theta)$. This equals $(\hat\theta - \theta_0)^2 I_n(\hat\theta)$ exactly when $[g'(\hat\eta)(\hat\eta - \eta_0)]^2 = [g(\hat\eta) - g(\eta_0)]^2$. Since $g$ is monotone, the two quantities in brackets have the same sign, so the condition is $g(\hat\eta) - g(\eta_0) = g'(\hat\eta)(\hat\eta - \eta_0)$: the tangent line to $g$ at $\hat\eta$ must pass through the point $(\eta_0, g(\eta_0))$. $\square$
 
-The condition holds for every sample when $g$ is linear, and fails in general otherwise. In terms of the picture, the Wald statistic measures a horizontal distance, and stretching the horizontal axis unevenly changes it. The likelihood ratio measures a height, which no relabeling of the axis changes. The score statistic measures a slope in units that change with the axis in the same proportion.
+The invariance of the score statistic holds for the statistic as defined here, with the expected information $I_n(\theta_0)$ in the divisor. Some software divides by the observed information $J(\theta_0) = -\ell''(\theta_0)$ instead. That version is not invariant: differentiating $U^*(\eta) = U(g(\eta))\,g'(\eta)$ once more gives $J^*(\eta_0) = J(\theta_0)\,[g'(\eta_0)]^2 - U(\theta_0)\,g''(\eta_0)$, and the second term does not cancel unless $g$ is linear or the score is zero.
+
+The condition for the Wald statistic holds for every sample when $g$ is linear, and fails in general otherwise. In terms of the picture, the Wald statistic measures a horizontal distance, and stretching the horizontal axis unevenly changes it. The likelihood ratio measures a height, which no relabeling of the axis changes. The score statistic measures a slope in units that change with the axis in the same proportion.
 
 For the log-odds, $p = g(\eta) = 1/(1 + e^{-\eta})$ and $g'(\eta) = p(1 - p)$, so $I^*_n(\eta) = [n/(p(1 - p))]\,[p(1 - p)]^2 = np(1 - p)$. For the 60 young men, $\hat\eta = \ln(0.25/0.75) = -1.0986$:
 
@@ -220,7 +222,7 @@ The setting is that of [[asymptotics-of-the-mle|Asymptotics of the Maximum Likel
 - **C2.** The set of $x$ with $f(x; \theta) > 0$ is the same for every $\theta$.
 - **C3.** $\ln f(x; \theta)$ is three times continuously differentiable in $\theta$.
 - **C4.** $E_{\theta_0}[u(X; \theta_0)] = 0$ and $E_{\theta_0}[u(X; \theta_0)^2] = -E_{\theta_0}[\partial u(X; \theta_0)/\partial\theta] = I(\theta_0)$, with $0 < I(\theta_0) < \infty$.
-- **C5.** Near $\theta_0$ the third derivative of $\ln f(x; \theta)$ in $\theta$ is bounded in absolute value by a function $M(x)$ with $E_{\theta_0}[M(X)] < \infty$.
+- **C5.** There is a number $c > 0$, with the interval $(\theta_0 - c, \theta_0 + c)$ inside $\Theta$, such that for every $\theta$ in that interval the third derivative of $\ln f(x; \theta)$ in $\theta$ is bounded in absolute value by a function $M(x)$ with $E_{\theta_0}[M(X)] < \infty$.
 
 Three results of that article are used, all under C1 to C5 and with probabilities computed under $\theta_0$.
 
@@ -294,7 +296,7 @@ $$W_{\mathrm{S}} = \frac{U(\theta_0)^2}{n I(\theta_0)} = \frac{[\ell''(\theta^{*
 
 As for $\theta^*_n$, $\theta^{**}_n \xrightarrow{p} \theta_0$, so by result 3 and the continuous mapping theorem $C_n \xrightarrow{p} 1$. Therefore $W_{\mathrm{S}} - W_{\mathrm{LR}} = (C_n - A_n) Q_n$ with $C_n - A_n \xrightarrow{p} 0$, and $W_{\mathrm{W}} - W_{\mathrm{LR}} = (B_n - A_n) Q_n$ with $B_n - A_n \xrightarrow{p} 0$. By Slutsky's theorem each product converges in distribution to $0 \cdot Z^2 = 0$, and convergence in distribution to a constant is convergence in probability. $\square$
 
-The equivalence is a statement about samples drawn under $H_0$. When $H_0$ is false by a fixed amount the three statistics all grow without bound, at different rates, as the tables above show.
+The equivalence is a statement about samples drawn under $H_0$. It says nothing about samples drawn under an alternative. The tables above, at a fixed sample size of 60, show the three statistics far apart when the data lie far from the null value.
 
 ### The theorems at work on a proportion
 
@@ -333,7 +335,7 @@ and, when $H_0$ fixes the whole vector at $\boldsymbol\theta_0$ (so $r = k$), $W
 
 **Theorem (Wilks, several parameters; cited).** Under regularity conditions of the same kind as C1 to C5, if $H_0$ is true then $W_{\mathrm{LR}}$ converges in distribution to the chi-squared distribution with $r$ degrees of freedom. The number $r$ of restrictions is the number of free parameters in the full model minus the number free under $H_0$.
 
-This is the result of Wilks (1938), whose title names the large-sample distribution of the likelihood ratio for composite hypotheses. The NIST/SEMATECH handbook (§8.2.3.3) states it in the form used in practice: $-2\ln\lambda$ has approximately a chi-squared distribution with as many degrees of freedom as the null model has fewer parameters. van der Vaart (1998) devotes Chapter 16, "Likelihood Ratio Tests", to the theory. Wald (1943) studied tests of hypotheses about several parameters in large samples, including the large-sample distribution of the likelihood ratio, and Rao (1948) gave large-sample tests of simple and composite hypotheses. The score test is also known as Rao's score test and as the Lagrange multiplier test, the names under which it appears in the titles of Bera and Bilias (2001) and Buse (1982). The Wald and score statistics have the same $\chi^2_r$ limit; this page relies on that statement only in the third worked problem, where it is checked by exact computation.
+This is the result of Wilks (1938), whose title names the large-sample distribution of the likelihood ratio for composite hypotheses. The NIST/SEMATECH handbook (§8.2.3.3) states it in the form used in practice: $-2\ln\lambda$ has approximately a chi-squared distribution with as many degrees of freedom as the null model has fewer parameters. van der Vaart (1998) devotes Chapter 16, "Likelihood Ratio Tests", to the theory. Wald (1943) studied tests of hypotheses about several parameters in large samples, including the large-sample distribution of the likelihood ratio, and Rao (1948) gave large-sample tests of simple and composite hypotheses. The score test is also known as Rao's score test and as the Lagrange multiplier test, the names under which it appears in the titles of Bera and Bilias (2001) and Buse (1982). The several-parameter forms of the Wald and score statistics above, and the statement that they share the $\chi^2_r$ limit, are the standard ones. They are given here as cited results, on the strength of those papers' titles and abstracts and not of a proof we have read, and no result on this page depends on them. The third worked problem uses the forms for two proportions, and there the reference distribution of each statistic is justified separately.
 
 Three uses of the several-parameter result appear elsewhere on the site.
 
@@ -347,11 +349,13 @@ The theorems have hypotheses, and each can fail in practice.
 
 *Small samples and discrete data.* The limits are limits. At $n = 60$ the three tests of $p_0 = 0.224$ had actual sizes 0.0612, 0.0749 and 0.0446, not 0.05, and the table of exact tail probabilities shows the approach is slow. For a count the distribution of each statistic is discrete at every $n$.
 
-*A true value on the boundary of the parameter space.* C1 requires $\theta_0$ to be an interior point. Suppose the true value sits on the edge of the parameter space, such as a variance or a proportion that is zero. Then the MLE cannot fall on both sides of it, and the argument through a symmetric normal limit fails. Self and Liang (1987) derive the limits in such cases and give examples in which the likelihood ratio statistic has a mixture of chi-squared distributions. The second worked problem shows the practical face of this for a proportion near zero. A second case arises in [[maximum-likelihood-estimation|Maximum Likelihood Estimation]], which fits a negative binomial model to Iowa's weekly deaths and finds its maximized log-likelihood 231.43 above that of the Poisson model. The Poisson model is the limit of the negative binomial as the shape $k$ grows without bound, so the null hypothesis sits on the edge of the parameter space and the $\chi^2_1$ reference is not justified by the theorems of this page. Here the question answers itself. The statistic is $2 \times 231.43 = 462.86$, and even the 0.999 point of $\chi^2_2$, which is $-2\ln 0.001 = 13.82$ by the formula of the fourth worked problem, is nowhere near it. The extra parameter is needed on any reading.
+*A true value on the boundary of the parameter space.* C1 requires $\theta_0$ to be an interior point. Suppose the true value sits on the edge of the parameter space, such as a variance or a proportion that is zero. Then the MLE cannot fall on both sides of it, and the argument through a symmetric normal limit fails. Self and Liang (1987) derive the limits in such cases and give examples in which the likelihood ratio statistic has a mixture of chi-squared distributions. The second worked problem shows a related small-sample effect for a proportion that is near zero but not on it.
+
+A case of a true boundary arises in [[maximum-likelihood-estimation|Maximum Likelihood Estimation]], which fits a negative binomial model to Iowa's weekly deaths and finds its maximized log-likelihood 231.43 above that of the Poisson model. The Poisson model is the limit of the negative binomial as the shape $k$ grows without bound. Written with $1/k$ as the parameter, the Poisson model is the value $1/k = 0$, the edge of the parameter space. So C1 fails under the null hypothesis, and the theorems of this page justify no reference distribution for the statistic, $2 \times 231.43 = 462.86$. We therefore report the statistic without a calibrated $p$-value. For a sense of scale only: the 0.999 point of $\chi^2_1$ is 10.83, and 462.86 is more than forty times that. A gain of this size leaves no doubt that the extra parameter is needed; a small gain in such a problem would need the boundary theory of Self and Liang (1987) to be judged.
 
 *A support that moves with the parameter.* C2 fails for the uniform distribution on $(0, \theta)$. There the likelihood ratio statistic has exactly the $\chi^2_2$ distribution under $H_0$ at every sample size, not $\chi^2_1$, and a test that uses the cut-off 3.8415 has size 0.1465. The fourth worked problem proves this.
 
-*An unsuitable scale, for the Wald test.* The example of the shrinking Wald statistic shows that a Wald test can lose power exactly when the evidence is strongest. The likelihood ratio and score tests do not depend on the scale.
+*An unsuitable scale, for the Wald test.* The example of the shrinking Wald statistic shows that a Wald statistic can shrink exactly when the evidence is strongest. The likelihood ratio and score tests do not depend on the scale.
 
 **Example (a common misreading).** "The three tests are equivalent, so it does not matter which is used." The equivalence is a limit under $H_0$. For 15 of 60 against 0.224 the three statistics are 0.2333, 0.2163 and 0.2273 and nothing depends on the choice. For corps XI in the first worked problem they are 13.43, 6.55 and 10.27, and the largest $p$-value is about forty times the smallest. And the three intervals for samples of 40 young adults cover the true proportion 96.3%, 91.1% and 94.1% of the time. Where the three disagree noticeably, the log-likelihood is far from a parabola between the estimate and the null value, and the disagreement is itself a warning that the large-sample approximation is under strain.
 
@@ -364,18 +368,20 @@ The theorems have hypotheses, and each can fail in practice.
 - the duality between tests and intervals, with the Wald and Wilson intervals as inverted Wald and score tests;
 - the invariance of the likelihood ratio and score statistics under a change of parameter, and the formula for the Wald statistic;
 - the $\chi^2_1$ limit of each statistic under $H_0$ in a one-parameter model, and their asymptotic equivalence;
-- the exact $\chi^2_2$ distribution in the uniform model.
+- the exact $\chi^2_2$ distribution in the uniform model;
+- the $\chi^2_1$ limit of the pooled and unpooled $z^2$ for two groups of equal size.
 
 *Taken from other pages:*
 
 - the existence of a consistent root, its asymptotic normality and the curvature lemma ([[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]]);
 - the properties of the score and the change-of-parameter rule for the information ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]);
 - the central limit theorem, the continuous mapping theorem and Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]);
+- the weak law of large numbers, used in the third worked problem ([[laws-of-large-numbers|The Laws of Large Numbers]]);
 - the algebra of Wilson's interval ([[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]]).
 
 *Cited, not proved:*
 
-- Wilks's theorem and the limits of the Wald and score statistics for several parameters;
+- Wilks's theorem and the limits of the Wald and score statistics for several parameters, from the titles and abstracts of the papers named and not from proofs we have read;
 - the behavior of the Wald test in logit models in general (Hauck and Donner, 1977);
 - the limits when the true value is on a boundary (Self and Liang, 1987).
 
@@ -420,11 +426,13 @@ $$-2n\ln(1 - p) \le z^2 \quad \Longleftrightarrow \quad p \le 1 - e^{-z^2/(2n)} 
 
 The 95% likelihood ratio interval is $(0,\ 0.0469)$. Wilson's interval for $x = 0$ is $(0,\ z^2/(n + z^2)) = (0,\ 0.0876)$, the Clopper–Pearson upper limit is $1 - 0.025^{1/40} = 0.0881$, and the exact one-sided 95% bound of the course page is $1 - 0.05^{1/40} = 0.0722$.
 
-The likelihood ratio limit is about half the others, and it is too short. At $p = 0.0469$ the probability of observing no events among 40 is $(1 - p)^{40} = e^{-z^2/2} = 0.1465$. So the interval excludes values of $p$ under which the observed outcome has probability nearly 15%, whereas a 95% interval should exclude only values under which the data are in an extreme 5%. The cause is the boundary. The reference distribution $\chi^2_1$ was derived for an estimate that can fall on either side of the true value, and here the estimate sits at the edge of the parameter space, where condition C1 fails. The exact computation of the main text shows the cost: across the 2,000 values of $p$ at $n = 40$, the lowest coverage of the likelihood ratio interval is 0.8450, at $p = 0.04725$, just above the limit 0.0469. For any $p$ just above that limit the sample with no events, which has probability close to 0.1465, gives an interval that misses. When no events are seen, the exact bound is the one to report.
+The likelihood ratio limit is about half the others, and it is too short. At $p = 0.0469$ the probability of observing no events among 40 is $(1 - p)^{40} = e^{-z^2/2} = 0.1465$. So the interval excludes values of $p$ under which the observed outcome has probability nearly 15%, whereas a 95% interval should exclude only values under which the data are in an extreme 5%. The cause is a small sample close to the boundary, not a failure of the regularity conditions. Take a true proportion such as $p = 0.04725$. It is an interior point, so C1 holds and Wilks's theorem applies to it in the limit of large $n$. But at $n = 40$ the expected number of events is only $np = 1.89$, and a sample with no events, whose estimate $\hat{p} = 0$ sits on the edge of the parameter space, has probability $(1 - 0.04725)^{40} = 0.1443$. The $\chi^2_1$ approximation describes estimates that fall on either side of the true value, and it is poor when the estimate lands on the boundary one time in seven.
+
+The exact computation of the main text shows the cost. Across the 2,000 values of $p$ at $n = 40$, the lowest coverage of the likelihood ratio interval is 0.8450, at that same $p = 0.04725$, just above the limit 0.0469. For any $p$ just above the limit the sample with no events gives an interval that misses, and its probability is just under 0.1465. With a larger sample the same $p$ gives no trouble: at $n = 400$ the probability of no events is $(1 - 0.04725)^{400}$, less than one in a hundred million. When no events are seen in a small sample, the exact bound is the one to report.
 
 **Problem 3 (two proportions, three ways).** *In the sample of [[comparing-two-proportions|Comparing Two Proportions]], 26 of 80 young men and 9 of 80 young women have hypertension. For $H_0\colon p_1 = p_2$, compute the score, Wald and likelihood ratio statistics, and identify each with a statistic of that page.*
 
-*Solution.* There are two parameters, $(p_1, p_2)$, and one restriction, so the reference distribution is $\chi^2_1$. The two samples are independent, so the log-likelihood is the sum
+*Solution.* There are two parameters, $(p_1, p_2)$, and one restriction, and the reference distribution is $\chi^2_1$, for reasons given at the end of the solution. The two samples are independent, so the log-likelihood is the sum
 
 $$\ell(p_1, p_2) = \sum_{i=1}^{2}\big[x_i \ln p_i + (n_i - x_i)\ln(1 - p_i)\big].$$
 
@@ -454,7 +462,11 @@ the square of the $z$ statistic with the unpooled standard error, the one that p
 | Wald | 11.3167 | 0.00077 | unpooled $z^2$ |
 | Likelihood ratio | 10.9362 | 0.00094 | not on that page |
 
-The three agree that the difference is real. The course's rule "pooled for the test, unpooled for the interval" is again the choice of a score test and a Wald interval. As a check on the cited $\chi^2_1$ limit, the script computed the exact probability that each statistic exceeds 3.8415 when both groups of 80 are drawn with the young adults' common proportion 0.2294, by summing over all pairs of counts: 0.0513 for the score statistic, 0.0517 for the Wald statistic and 0.0517 for the likelihood ratio.
+The three agree that the difference is real. The course's rule "pooled for the test, unpooled for the interval" is again the choice of a score test and a Wald interval.
+
+*Why $\chi^2_1$ is the reference.* For the score and Wald statistics this follows from results proved on the site, for two groups of the same size $n$, as here. Under $H_0$ both groups have one proportion $p$, with $q = 1 - p$. Pair the observations: the $j$th difference $Y_{1j} - Y_{2j}$ of the 0/1 outcomes has mean 0 and variance $2pq$, and the differences are independent and identically distributed. Their mean is $\hat{p}_1 - \hat{p}_2$, so by the [[central-limit-theorem|central limit theorem]] $\sqrt{n}(\hat{p}_1 - \hat{p}_2)/\sqrt{2pq} \xrightarrow{d} Z$, a standard normal variable. By the weak law of large numbers ([[laws-of-large-numbers|The Laws of Large Numbers]]) $\hat{p}_1$, $\hat{p}_2$ and $\tilde{p}$ all converge in probability to $p$. So by the continuous mapping theorem both variance estimates, $2\tilde{p}\tilde{q}$ and $\hat{p}_1(1 - \hat{p}_1) + \hat{p}_2(1 - \hat{p}_2)$, converge in probability to $2pq$. Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]) then gives that the pooled $z$ and the unpooled $z$ each converge in distribution to $Z$, and their squares to $\chi^2_1$. For the likelihood ratio statistic the $\chi^2_1$ reference rests on the cited several-parameter form of Wilks's theorem, which this page does not prove.
+
+At one design the three can be compared exactly. When both groups of 80 are drawn with the young adults' common proportion 0.2294, the probability that each statistic exceeds 3.8415, summed over all pairs of counts, is 0.0513 for the score statistic, 0.0517 for the Wald statistic and 0.0517 for the likelihood ratio. All three are close to 0.05 at this design; one design says nothing about others.
 
 **Problem 4 (a model in which Wilks's theorem fails).** *Let $X_1, \ldots, X_n$ be independent and uniform on $(0, \theta)$. Find the exact distribution of the likelihood ratio statistic for $H_0\colon \theta = \theta_0$ when $H_0$ is true, and the actual size of the test that rejects when the statistic exceeds 3.8415.*
 
