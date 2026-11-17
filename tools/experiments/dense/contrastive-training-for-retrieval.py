@@ -456,6 +456,44 @@ chk.text('1,392', 'title-abstract pairs')
 chk(toytrain.BATCH * toytrain.STEPS, '320', 'pairs seen in a run')
 chk(base['ndcg10'], '0.084', 'nDCG@10 before training')
 chk(base['r100'], '0.263', 'recall@100 before training')
+# The cut alone: the untrained checkpoint evaluated by toytrain.evaluate at 64 word pieces (the toy runs' cut) and at
+# 256 (the previous article's), and the pinned trained encoder at both cuts (not cached: encoded here, about 2 minutes).
+_t0 = time.perf_counter()
+_fresh = toytrain.fresh_model()
+_saved_len = toytrain.LEN_EVAL
+cut = {}
+for L_ in (64, 256):
+    toytrain.LEN_EVAL = L_
+    cut['untrained', L_] = toytrain.evaluate(_fresh)
+toytrain.LEN_EVAL = _saved_len
+del _fresh
+
+
+def _pinned_at(L_):
+    m_ = encode.model(max_len=L_)
+    Dx = m_.encode(ct['doc_texts'], batch_size=32, normalize_embeddings=True).astype(np.float64)
+    Qx = m_.encode(ct['query_texts'], batch_size=32, normalize_embeddings=True).astype(np.float64)
+    nd_, rc_ = [], []
+    for q in sorted(C.queries, key=int):
+        rank = [doc_ids[i] for i in np.argsort(-(Dx @ Qx[qrow[q]]), kind='stable')[:1000]]
+        nd_.append(R.ndcg_cran(rank, C.qrels[q], 10))
+        rc_.append(R.recall_cran(rank, C.qrels[q], 100))
+    return R.fmean(nd_), R.fmean(rc_), Qx
+
+
+for L_ in (64, 256):
+    *cut['pinned', L_], _Qx = _pinned_at(L_)
+    if L_ == 256:
+        assert np.abs(_Qx - Qv).max() < 1e-4          # the same vectors as the cache: the same pipeline
+for k_, v_ in cut.items():
+    print(f'   {k_[0]} checkpoint at {k_[1]} word pieces: nDCG@10 {v_[0]:.4f}, recall@100 {v_[1]:.4f}')
+print(f'   ({time.perf_counter() - _t0:.0f} s)')
+assert abs(cut['untrained', 64][0] - base['ndcg10']) < 1e-6 and abs(cut['untrained', 64][1] - base['r100']) < 1e-6
+chk(cut['untrained', 256][0], '0.034', 'untrained, 256 word pieces, by the toy runs evaluation: nDCG@10')
+chk(cut['untrained', 256][1], '0.168', 'the same: recall@100')
+chk(cut['pinned', 256][0], '0.382', 'pinned encoder at 256 word pieces: nDCG@10')
+chk(cut['pinned', 64][0], '0.357', 'pinned encoder at 64 word pieces, the toy runs cut: nDCG@10')
+out['cut'] = {f'{a}|{b}': list(v) for (a, b), v in cut.items()}
 toy_shown = {'all': ('2.49', '1.45', ('0.152', '0.147', '0.157'), ('0.444', '0.438', '0.457')),
              'one': ('0.56', '0.33', ('0.131', '0.127', '0.136'), ('0.391', '0.374', '0.406')),
              'tau1': ('2.76', '2.58', ('0.071', '0.066', '0.076'), ('0.249', '0.236', '0.266'))}

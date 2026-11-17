@@ -377,14 +377,19 @@ for k, (mrr, s1, s10, nd, j, cond) in SITE_PAGE.items():
 sp = OUT['site_pairs']
 for key, shown in (('BM25F|A|rr', '−0.147 [−0.192, −0.102]'), ('BM25F|B|rr', '−0.139 [−0.183, −0.096]'),
                    ('A|B|rr', '+0.008 [−0.016, +0.032]'), ('BM25F|A|cond', '+0.028 [−0.018, +0.074]'),
-                   ('BM25F|B|cond', '+0.038 [−0.006, +0.080]'), ('A|B|ndcg', '+0.013 [−0.009, +0.034]')):
+                   ('BM25F|B|cond', '+0.038 [−0.006, +0.080]'), ('A|B|ndcg', '+0.013 [−0.009, +0.034]'),
+                   ('A|B|cond', '+0.010 [−0.007, +0.026]')):
     got = ci((sp[key]['diff'], sp[key]['lo'], sp[key]['hi']), signed=True)
     if got != shown:
         assert os.environ.get('DENSE_DRAFT'), (key, got, shown)
         print(f'      [draft] {key}: computed {got}, script says {shown}')
 chk(sp['A|B|rr']['p'], '0.518'); assert (sp['A|B|rr']['w'], sp['A|B|rr']['l']) == (23, 26)
-for key in ('0.147', '0.139', '[0.102, 0.192]', '[0.096, 0.183]', '[−0.016, +0.032]', '[−0.018, +0.074]', '[−0.006, +0.080]', '[−0.009, +0.034]'):
+for key in ('0.147', '0.139', '[0.102, 0.192]', '[0.096, 0.183]', '[−0.016, +0.032]', '[−0.018, +0.074]', '[−0.006, +0.080]', '[−0.009, +0.034]',
+            '[−0.007, +0.026]'):
     chk.text(key)
+# "In nDCG@10 with unjudged pages counted as not relevant, model B minus model A is +0.013 ...; on judged pages only
+# it is +0.010": the two are the 'ndcg' and 'cond' scorings, in that order
+chk.text('not relevant, model B minus model A is +0.013'); chk.text('on judged pages only it is +0.010')
 SHORT_PAGE = {16: ('0.120', '0.124', '0.246', '0.163', '0.180', '0.342'), 32: ('0.200', '0.203', '0.307', '0.369', '0.371', '0.531'),
               64: ('0.283', '0.285', '0.337', '0.577', '0.579', '0.649'), 128: ('0.346', '0.351', '0.360', '0.717', '0.701', '0.741'),
               256: ('0.368', '0.374', '0.364', '0.782', '0.776', '0.782'), 384: ('0.382', '0.382', '0.364', '0.795', '0.803', '0.789')}
@@ -403,6 +408,25 @@ for m, (gc, gs, oc, os_) in RANDOM_PAGE.items():
 for m, shown in ((64, '[0.267, 0.283]'), (128, '[0.319, 0.327]'), (256, '[0.346, 0.355]')):
     page(f'[{half_up(short[("A-random", m)][0][1])}, {half_up(short[("A-random", m)][0][2])}]', shown)
 assert max(abs(short[('A', m)][0] - short[('A-orth', m)][0][0]) for m in RANDOM_PAGE) < 0.0085     # "within 0.008"
+assert max(abs(short[('B', m)][i] - short[('A', m)][i]) for m in DIMS for i in (0, 1)) < 0.02       # "within 0.02"
+chk.text('scored within 0.02 of each other at every size tried')
+# Where the Gaussian projection (median) lies against truncation and the orthogonal projection (median), per panel,
+# at the shown precision. Cranfield: below both from 64 dimensions on. Site: below the orthogonal projection at
+# every size; above truncation at 16 and 32, level at 64, below from 128 on.
+r3 = lambda x: float(half_up(x))  # noqa: E731
+for m in RANDOM_PAGE:
+    g_c, g_s = r3(short[('A-random', m)][0][0]), r3(short[('A-random', m)][1][0])
+    t_c, t_s = r3(short[('A', m)][0]), r3(short[('A', m)][1])
+    o_c, o_s = r3(short[('A-orth', m)][0][0]), r3(short[('A-orth', m)][1][0])
+    if m >= 64:
+        assert g_c < t_c and g_c < o_c, ('Cranfield', m)
+    assert g_s < o_s, ('site, orthogonal', m)
+    if m <= 32:
+        assert g_s > t_s, ('site, truncation', m)
+    elif m == 64:
+        assert abs(g_s - t_s) <= 0.0015, ('site, level', m)
+    else:
+        assert g_s < t_s, ('site, truncation', m)
 chk(100 * short[('B', 256)][0] / short[('B', 384)][0], '97.8'); chk(100 * short[('B', 256)][1] / short[('B', 384)][1], '96.6')
 chk(100 * short[('A', 256)][0] / short[('A', 384)][0], '96.4'); chk(100 * short[('A', 256)][1] / short[('A', 384)][1], '98.3')
 eA = (SV['A']['vectors'].astype(np.float64) ** 2).mean(axis=0)
@@ -429,6 +453,10 @@ CARD_B = {'ArguAna': 49.58, 'ClimateFEVER': 22.42, 'CQADupstackRetrieval': 41.59
           'FiQA2018': 37.1, 'HotpotQA': 48.37, 'MSMARCO': 36.76, 'NFCorpus': 32.05, 'NQ': 44.44, 'QuoraRetrieval': 87.7,
           'SCIDOCS': 21.5, 'SciFact': 65.81, 'Touche2020': 17.09, 'TRECCOVID': 48.9}
 assert len(CARD_B) == 15
+# the other centring, of the pooled vectors before normalization (sentence-and-passage-encoders.py)
+_spe = HERE / 'data' / 'sentence-and-passage-encoders.json'
+if _spe.exists():
+    chk(json.loads(_spe.read_text(encoding='utf-8'))['centered']['tuned/mean']['ndcg10'], '0.375')
 chk(fmean(CARD_B.values()), '42.80'); chk(fmean(CARD_B.values()) - 41.95, '0.85'); chk.text('41.95')
 
 (HERE / 'data').mkdir(exist_ok=True)

@@ -210,6 +210,28 @@ for k in grad:
     d_ = OUT['grad_draws'][k]
     print(f'     {k:7s} negatives, all {len(draws[k])} draws: gradient norm median {d_[0]:.1f}, quartiles {d_[1]:.1f} and {d_[2]:.1f}, '
           f'range {min(draws[k]):.1f} to {max(draws[k]):.1f}; share of draws below 10: {float(np.mean(np.array(draws[k]) < 10)):.3f}')
+# What makes a random draw long or short: replay the seeds' generators (the same calls in the same order as the loop
+# above, without the backward passes) to recover each random draw's negatives, and take the cosine of the draw's
+# closest negative to the query minus the positive's (cached vectors).
+from scipy import stats as _st  # noqa: E402
+margin_r, loss_r = [], []
+for seed in SEEDS:
+    rng = np.random.default_rng([2, seed])
+    qs = list(rng.choice(qids, Q_PER_SEED, replace=False))
+    for q in qs:
+        pos = str(rng.choice(REL[q]))
+        nonrel = [d for d in doc_ids if d not in REL[q]]
+        ns = [str(d) for d in rng.choice(nonrel, N_NEG, replace=False)]
+        margin_r.append(max(SIM[qpos[q], dpos[d]] for d in ns) - SIM[qpos[q], dpos[pos]])
+    loss_r.extend(done_seeds[str(seed)]['loss']['random'])
+margin_r, loss_r, g_r = np.array(margin_r), np.array(loss_r), np.array(draws['random'])
+OUT['random_draws'] = {'rho_margin': float(_st.spearmanr(g_r, margin_r)[0]), 'rho_loss': float(_st.spearmanr(g_r, loss_r)[0]),
+                       'n_above': int((margin_r > 0).sum()), 'med_above': float(np.median(g_r[margin_r > 0])),
+                       'med_below': float(np.median(g_r[margin_r <= 0]))}
+print('     random draws: rank correlation of gradient length with (closest negative - positive cosine) '
+      f'{OUT["random_draws"]["rho_margin"]:.3f}, with the loss {OUT["random_draws"]["rho_loss"]:.3f}; draws with a negative above '
+      f'the positive {OUT["random_draws"]["n_above"]}, median gradient {OUT["random_draws"]["med_above"]:.1f}; the others '
+      f'{OUT["random_draws"]["med_below"]:.1f}')
 
 # ======================================================================================================
 print('\n3. False negatives when one relevant abstract per query is labelled (30 seeds)')
@@ -592,6 +614,9 @@ for k, (med, q1, q3, low) in {'random': ('18.2', '1.6', '69.2', '0.400'), 'bm25'
                               'dense': ('84.9', '73.0', '95.0', '0.000')}.items():
     d_ = OUT['grad_draws'][k]
     chk(d_[0], med); chk(d_[1], q1); chk(d_[2], q3); chk(float(np.mean(np.array(draws[k]) < 10)), low)
+rd_ = OUT['random_draws']
+chk(rd_['rho_margin'], '0.991'); chk(rd_['rho_loss'], '0.993'); chk(rd_['n_above'], '35')
+chk(rd_['med_above'], '93.7'); chk(rd_['med_below'], '4.0'); chk(120 - rd_['n_above'], '85')
 page(half_up(float(np.median(ts[kinds == 'pos'])), 2).replace('-', '−'), '−0.76'); chk(float(np.median(ts[kinds == 'false'])), '2.04')
 page(half_up(float(np.median(ts[kinds == 'true'])), 2).replace('-', '−'), '−1.09')
 kept5, kept1 = sig < 0.5, sig < 0.1

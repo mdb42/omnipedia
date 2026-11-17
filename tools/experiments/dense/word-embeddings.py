@@ -499,25 +499,55 @@ def main():
         G = A3 * bs.sigmoid(-X) - B3 * bs.sigmoid(X)
         return -float((A3 * bs.log_sigmoid(X) + B3 * bs.log_sigmoid(-X)).sum()), -np.concatenate([G @ c_, G.T @ w_])
 
-    finals = []
+    finals, runs = [], []
     for scale in (0.1, 1.0, 3.0):
         for _ in range(100):
             r_ = minimize(neg_obj, prng.normal(scale=scale, size=6), jac=True, method='L-BFGS-B', options=dict(maxiter=5000, ftol=1e-15, gtol=1e-10))
             finals.append(-r_.fun)
+            runs.append(r_)
     finals = np.array(finals)
     assert finals.max() < ob1 + 1e-8                                                  # no start does better than the constant matrix
     n_at = int((np.abs(finals - ob1) < 1e-6).sum())
     print('  P3: of 300 L-BFGS starts,', show('p3_starts_at', n_at, 0), 'end at the constant matrix; best objective', f'{finals.max():.6f}')
-    v0 = np.concatenate([np.ones(3), np.full(3, -math.log(k3))])
-    H = np.empty((6, 6))
-    for i_ in range(6):
-        e_ = np.zeros(6)
-        e_[i_] = 1e-5
-        H[:, i_] = -(neg_obj(v0 + e_)[1] - neg_obj(v0 - e_)[1]) / 2e-5              # Hessian of the objective
-    ev = np.sort(np.linalg.eigvalsh((H + H.T) / 2))
-    print('  P3: Hessian eigenvalues at the constant point:', np.round(ev, 3).tolist())
+    # the starts that do not end at it: where they stopped and why (unfinished runs close to the constant matrix)
+    out_X = []
+    for r_ in (r_ for r_, f_ in zip(runs, finals) if abs(f_ - ob1) >= 1e-6):
+        X_ = np.outer(r_.x[:3], r_.x[3:])
+        gn = float(np.abs(r_.jac).max())
+        # the same products with words and contexts rescaled to equal length (w t, c / t), and the optimizer restarted
+        t_ = math.sqrt(np.linalg.norm(r_.x[3:]) / np.linalg.norm(r_.x[:3]))
+        r2 = minimize(neg_obj, np.concatenate([r_.x[:3] * t_, r_.x[3:] / t_]), jac=True, method='L-BFGS-B',
+                      options=dict(maxiter=5000, ftol=1e-15, gtol=1e-10))
+        X2 = np.outer(r2.x[:3], r2.x[3:])
+        print(f'      stopped at {-r_.fun:.4f} (constant {ob1:.4f}), word numbers {np.abs(r_.x[:3]).min():,.0f} to {np.abs(r_.x[:3]).max():,.0f} '
+              f'in size, context numbers {np.abs(r_.x[3:]).min():.1e} to {np.abs(r_.x[3:]).max():.1e}, products {X_.min():.3f} to {X_.max():.3f}, '
+              f'largest gradient {gn:.1e}, iterations {r_.nit}, message: {r_.message}; rebalanced and restarted: {-r2.fun:.6f}')
+        assert 0 < ob1 + r_.fun < 0.1                                                 # a little below the constant's objective
+        out_X.extend([X_.min(), X_.max()])
+        assert np.abs(r_.x[:3]).min() > 1400 and np.abs(r_.x[3:]).max() < 5e-4      # "above 1,400", "below 0.0005"
+        assert 'RELATIVE REDUCTION' in str(r_.message).upper()                        # stopped on the relative-reduction test
+        assert abs(-r2.fun - ob1) < 1e-6 and np.abs(X2 + math.log(k3)).max() < 1e-3  # rebalanced, it reaches the constant matrix
+    assert n_at == 298
+    show('p3_out_lo', min(out_X), 2); show('p3_out_hi', max(out_X), 2)              # "between -0.83 and -0.52"
+    def hess_ev(v0):
+        H = np.empty((6, 6))
+        for i_ in range(6):
+            e_ = np.zeros(6)
+            e_[i_] = 1e-5
+            H[:, i_] = -(neg_obj(v0 + e_)[1] - neg_obj(v0 - e_)[1]) / 2e-5          # Hessian of the objective
+        return np.sort(np.linalg.eigvalsh((H + H.T) / 2))
+
+    # the point where every word has the number 1 and every context -ln 2
+    ev = hess_ev(np.concatenate([np.ones(3), np.full(3, -math.log(k3))]))
+    print('  P3: Hessian eigenvalues at w = 1, c = -ln 2:', np.round(ev, 3).tolist())
     assert abs(ev[-1]) < 1e-5 and ev[-2] < -0.1                                       # one zero (rescaling w, c), the rest negative
     show('p3_ev', ev[-2], 2)
+    # other points of the same rescaling family (w = t, c = -ln 2 / t): the size changes, the signs do not
+    for t_ in (0.5, math.sqrt(math.log(2)), 2.0, 4.0):
+        ev_t = hess_ev(np.concatenate([np.full(3, t_), np.full(3, -math.log(k3) / t_)]))
+        print(f'      at w = {t_:.3f}: largest nonzero eigenvalue {ev_t[-2]:.3f}')
+        assert abs(ev_t[-1]) < 1e-5 and ev_t[-2] < -0.01
+    show('p3_ev_w2', hess_ev(np.concatenate([np.full(3, 2.0), np.full(3, -math.log(k3) / 2)]))[-2], 2)
     # P4: weights of the factorization for two cells of the 2,000-word collection
     for (a_, b_), nm in ((('united', 'states'), 'us'), (('of', 'the'), 'ot')):
         i, j = sub_idx[a_], sub_idx[b_]

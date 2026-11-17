@@ -207,7 +207,7 @@ The judgments are for pages, not passages, so the dense retriever needs a page s
 
 $$s(q, \text{page}) = \max_{p \,\in\, \text{page}} \; \vec{q} \cdot \vec{p} .$$
 
-The baseline is the site's live ranker, BM25F over whole pages with weighted fields for title, summary, headings and body, described in [[how-this-search-works|How This Search Works]]. The test set is the site's 60 topical queries with graded judgments from 0 to 3, 1,199 judged query-page pairs in all. nDCG@10 uses gain $2^g - 1$ and counts an unjudged page as grade 0. R@20 is the share of pages whose grade, averaged over the judges, is 2 or more that are found in the top 20. J@10 is the share of the top ten that has a judgment at all.
+The baseline is the site's live ranker, BM25F over whole pages with weighted fields for title, summary, headings and body, described in [[how-this-search-works|How This Search Works]]. The test set is the site's 60 topical queries with graded judgments from 0 to 3, 1,199 judged query-page pairs in all. nDCG@10 uses gain $2^g - 1$ and counts an unjudged page as grade 0. R@20 is the share of pages whose grade, averaged over the judges, is 2 or more that are found in the top 20. J@10 is the share of the top ten that has a judgment at all. The differences quoted below the tables of this section are computed from the unrounded means, so they can differ in the last place from the difference of two rounded entries (0.817 and 0.788 are 0.8165 and 0.7883, whose difference is 0.028).
 
 | Ranker | nDCG@10 | J@10 | R@20 | nDCG@10 on judged pages only |
 |---|---|---|---|---|

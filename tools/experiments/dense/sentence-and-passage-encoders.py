@@ -447,6 +447,10 @@ chk(dn - dp, '0.520', 'gap')
 chk(max(dp - dn + 1, 0), '0.480', 'triplet loss, margin 1')
 assert max(dp - dn + 0.5, 0) == 0
 chk(math.sqrt(0.65), '0.806', 'sqrt 0.65')
+# the other centring, of the unit vectors (evaluating-embedding-models.py: principal components at full length)
+_ev = HERE / 'data' / 'evaluating.json'
+if _ev.exists():
+    chk(json.loads(_ev.read_text(encoding='utf-8'))['short']['A-pca|384'][0], '0.364', 'trained model, unit vectors centred')
 
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'sentence-and-passage-encoders.json').write_text(json.dumps(out, indent=0), encoding='utf-8')

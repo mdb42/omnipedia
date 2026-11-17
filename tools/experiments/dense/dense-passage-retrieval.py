@@ -490,6 +490,10 @@ print('   unjudged pairs in the union of the three top 20s:', new_pairs)
 chk(new_pairs, '728', 'unjudged pairs a three-ranker pool of depth 20 would add')
 site_tests['rrf_dense_cond'] = paired_tests(col('dense', 'cond_ndcg10', sm), col('RRF', 'cond_ndcg10', sm), 'RRF - dense, judged pages only')
 chk(site_tests['rrf_dense_cond']['dbar'], '0.028', 'RRF - dense on judged pages')
+# the note on rounding: the two means at four places, and the difference of the unrounded means
+chk(mean(col('RRF', 'cond_ndcg10', sm)), '0.8165', 'RRF on judged pages, four places')
+chk(mean(col('dense', 'cond_ndcg10', sm)), '0.7883', 'dense on judged pages, four places')
+chk(mean(col('RRF', 'cond_ndcg10', sm)) - mean(col('dense', 'cond_ndcg10', sm)), '0.028', 'their difference')
 chk(site_tests['rrf_dense_cond']['t'], '2.66', 't of that')
 chk(site_tests['rrf_dense_cond']['p_t'], '0.010', 'p of that')
 
