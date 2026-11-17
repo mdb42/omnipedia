@@ -17,6 +17,9 @@ Parts
   1. The contrastive loss on query 185 with random and with mined negatives, by hand.
   2. Gradient size with respect to the encoder's parameters for random, BM25-mined and model-mined
      negatives: 30 seeds of 4 Cranfield queries each (reduced scale: 360 backward passes, cached per seed).
+     NOTE: once computed, these values are READ from <system temp>/dense-retrieval-cache/gradnorm/ and are
+     not recomputed; a rerun therefore checks the summary statistics, not the backward passes. Delete that
+     file to recompute them (tens of minutes). The teacher's scores (parts 4 and 5) are cached the same way.
   3. False negatives when only one relevant abstract per query is labelled: 30 seeds.
   4. A cross-encoder teacher on the mined negatives: margins for true and for false negatives, filtering.
   5. A toy training run: a linear layer on the frozen vectors, trained with random, BM25-mined, statically
@@ -200,6 +203,13 @@ r_ = median_iqr(ratio_seed)
 print(f'     gradient norm, encoder-mined over random, per seed: {r_[0]:.1f} [{r_[1]:.1f}, {r_[2]:.1f}]')
 OUT['grad'] = {k: {'grad': median_iqr(grad[k]), 'loss': median_iqr(loss_s[k])} for k in grad}
 OUT['grad_ratio'] = r_
+# the same 120 draws (30 seeds x 4 queries) taken one by one, not as seed medians
+draws = {k: [v for seed in SEEDS for v in done_seeds[str(seed)]['grad'][k]] for k in grad}
+OUT['grad_draws'] = {k: median_iqr(draws[k]) for k in grad}
+for k in grad:
+    d_ = OUT['grad_draws'][k]
+    print(f'     {k:7s} negatives, all {len(draws[k])} draws: gradient norm median {d_[0]:.1f}, quartiles {d_[1]:.1f} and {d_[2]:.1f}, '
+          f'range {min(draws[k]):.1f} to {max(draws[k]):.1f}; share of draws below 10: {float(np.mean(np.array(draws[k]) < 10)):.3f}')
 
 # ======================================================================================================
 print('\n3. False negatives when one relevant abstract per query is labelled (30 seeds)')
@@ -313,6 +323,25 @@ for thr in (0.1, 0.5):
           f'{kf} of {nf} false negatives ({kf / nf:.3f}); false-negative share falls from {nf / (nt + nf):.3f} to {kf / (kt + kf):.3f}')
 OUT['teacher'] = {'auc_teacher': auc_t, 'auc_student': auc_s,
                   'median_dT_true': float(np.median(dT['true'])), 'median_dT_false': float(np.median(dT['false']))}
+# the same two areas for each of the 30 labellings of part 3 (the figures above are for seed 1 alone)
+union = sorted({(q, d) for seed in SEEDS for q in multi for d in [d for d in DENSE_RANK[q] if d != labelled[seed][q]][:10]},
+               key=lambda p: (int(p[0]), int(p[1])))
+tu = dict(zip(union, teacher_scores([list(p) for p in union])))
+auc30 = {'teacher': [], 'student': []}
+for seed in SEEDS:
+    f_t, t_t, f_s, t_s = [], [], [], []
+    for q in multi:
+        for d in [d for d in DENSE_RANK[q] if d != labelled[seed][q]][:10]:
+            (f_t if d in REL[q] else t_t).append(tu[(q, d)])
+            (f_s if d in REL[q] else t_s).append(SIM[qpos[q], dpos[d]])
+    for name, f_, t_ in (('teacher', np.array(f_t), np.array(t_t)), ('student', np.array(f_s), np.array(t_s))):
+        auc30[name].append(float((f_[:, None] > t_[None, :]).mean() + 0.5 * (f_[:, None] == t_[None, :]).mean()))
+assert abs(auc30['teacher'][0] - auc_t) < 1e-12 and abs(auc30['student'][0] - auc_s) < 1e-12     # seed 1 is the case above
+for name in auc30:
+    a_ = median_iqr(auc30[name])
+    print(f'     AUC over the 30 labellings, {name}: median {a_[0]:.3f} [{a_[1]:.3f}, {a_[2]:.3f}], range {min(auc30[name]):.3f} to {max(auc30[name]):.3f}')
+OUT['teacher_auc30'] = {k: median_iqr(v) for k, v in auc30.items()}
+print(f'     ({len(union):,} distinct mined pairs scored by the teacher over the 30 labellings)')
 
 # ======================================================================================================
 print('\n5. Toy training: a linear layer on the frozen vectors (30 seeds per condition)')
@@ -556,6 +585,13 @@ for k, shown, neg in (('true', '−0.24 [−3.76, 3.28]', '0.524'), ('false', '�
     page(cell((float(np.median(v)), float(np.percentile(v, 25)), float(np.percentile(v, 75))), 2).replace('-', '−'), shown)
     chk(float((v <= 0).mean()), neg)
 chk(auc_t, '0.687'); chk(auc_s, '0.615')
+a_t, a_s = OUT['teacher_auc30']['teacher'], OUT['teacher_auc30']['student']
+chk(a_t[0], '0.690'); chk(a_t[1], '0.688'); chk(a_t[2], '0.693'); chk(min(auc30['teacher']), '0.684'); chk(max(auc30['teacher']), '0.701')
+chk(a_s[0], '0.619'); chk(a_s[1], '0.617'); chk(a_s[2], '0.622')
+for k, (med, q1, q3, low) in {'random': ('18.2', '1.6', '69.2', '0.400'), 'bm25': ('85.8', '73.2', '98.1', '0.008'),
+                              'dense': ('84.9', '73.0', '95.0', '0.000')}.items():
+    d_ = OUT['grad_draws'][k]
+    chk(d_[0], med); chk(d_[1], q1); chk(d_[2], q3); chk(float(np.mean(np.array(draws[k]) < 10)), low)
 page(half_up(float(np.median(ts[kinds == 'pos'])), 2).replace('-', '−'), '−0.76'); chk(float(np.median(ts[kinds == 'false'])), '2.04')
 page(half_up(float(np.median(ts[kinds == 'true'])), 2).replace('-', '−'), '−1.09')
 kept5, kept1 = sig < 0.5, sig < 0.1

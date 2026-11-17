@@ -409,6 +409,7 @@ PER_SEED, SPAN = 400, (5, 12)
 bins = [(0, 150), (150, 300), (300, 10 ** 6)]
 blabel = ['under 150 words', '150 to 299 words', '300 words or more']
 res_seed = []
+MISS = {'n': 0, 'same_text': 0}
 trunc_share = None
 for seed in SEEDS:
     rng = np.random.default_rng([20261117, seed])
@@ -434,6 +435,9 @@ for seed in SEEDS:
         ids = [pix[t] for t in tok(qt) if t in pix]
         sc = np.asarray(BM[ids].sum(axis=0)).ravel() if ids else np.zeros(NP)
         lrank.append(int((sc > sc[tg]).sum()) + 1)
+        if lrank[-1] > 1:                       # a BM25 miss: does the winning passage hold the same run of words?
+            MISS['n'] += 1
+            MISS['same_text'] += int(qt in passages[int(sc.argmax())]['text'])
     lrank = np.array(lrank)
     words_t = np.array([passages[t]['words'] for t in targets])
     r = {'n': len(targets)}
@@ -445,6 +449,10 @@ for seed in SEEDS:
     res_seed.append(r)
 print(f'   {len(SEEDS)} seeds, {PER_SEED} passages drawn per seed, spans of {SPAN[0]} to {SPAN[1]} words from the part of the passage '
       f'the encoder reads; {NP:,} candidates; mean spans per seed {fmean(r["n"] for r in res_seed):.1f}')
+print(f'   BM25 misses over all seeds: {MISS["n"]:,}; the winning passage contains the same run of words in {MISS["same_text"]:,} '
+      f'({MISS["same_text"] / MISS["n"]:.3f})')
+OUT['ict_bm25_misses'] = dict(MISS)
+chk(MISS['n'], '2,542'); chk(MISS['same_text'], '206')
 ict = {}
 for name in ('bm25', 'dense'):
     for lab in ['all'] + blabel:

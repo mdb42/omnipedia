@@ -20,7 +20,7 @@ Parts
   2. Cranfield, 225 queries: BM25 and the two models, with intervals and paired tests.
   3. This site: 200 known-item queries and 60 topical queries (with the judged share of each top ten).
   4. Shorter vectors: the first m' coordinates (renormalized) of each model, a principal-component
-     projection of model A, and Gaussian random projections of model A (30 seeds).
+     projection of model A, and random projections of model A, Gaussian and orthogonal (30 seeds each).
   5. How many queries a paired comparison needs: subsamples of the Cranfield queries.
   6. Worked problems (exact arithmetic where possible).
 
@@ -237,9 +237,20 @@ for m in DIMS[:-1]:
     for seed in SEEDS:
         G = np.random.default_rng([4, seed, m]).standard_normal((384, m)) / math.sqrt(m)
         a.append(cran_ndcg(renorm(CV['A']['docs'] @ G), renorm(CV['A']['queries'] @ G)))
-        if m in (64, 128, 256):
-            b.append(site_mrr(renorm(SV['A']['vectors'] @ G), renorm(KV['A'] @ G)))
-    short[('A-random', m)] = (median_iqr(a), median_iqr(b) if b else None)
+        b.append(site_mrr(renorm(SV['A']['vectors'] @ G), renorm(KV['A'] @ G)))
+    short[('A-random', m)] = (median_iqr(a), median_iqr(b))
+    # a random ORTHOGONAL projection: m' columns of a random rotation (the Q factor of a Gaussian matrix),
+    # that is, truncation in a randomly rotated basis; unlike the Gaussian map it distorts no lengths
+    a, b = [], []
+    for seed in SEEDS:
+        Qm = np.linalg.qr(np.random.default_rng([44, seed]).standard_normal((384, 384)))[0][:, :m]
+        a.append(cran_ndcg(renorm(CV['A']['docs'] @ Qm), renorm(CV['A']['queries'] @ Qm)))
+        b.append(site_mrr(renorm(SV['A']['vectors'] @ Qm), renorm(KV['A'] @ Qm)))
+    short[('A-orth', m)] = (median_iqr(a), median_iqr(b))
+    print(f'     m\' = {m}: Gaussian {short[("A-random", m)][0][0]:.3f} / {short[("A-random", m)][1][0]:.3f}; '
+          f'orthogonal {short[("A-orth", m)][0][0]:.3f} [{short[("A-orth", m)][0][1]:.3f}, {short[("A-orth", m)][0][2]:.3f}] / '
+          f'{short[("A-orth", m)][1][0]:.3f} [{short[("A-orth", m)][1][1]:.3f}, {short[("A-orth", m)][1][2]:.3f}]; '
+          f'Gaussian site quartiles [{short[("A-random", m)][1][1]:.3f}, {short[("A-random", m)][1][2]:.3f}]', flush=True)
 print('   Cranfield nDCG@10 / site known-item MRR at m\' dimensions:')
 for k in ['A', 'B', 'A-pca']:
     print(f'     {k:8s} ' + '  '.join(f'{m}: {short[(k, m)][0]:.3f} / {short[(k, m)][1]:.3f}' for m in DIMS))
@@ -380,11 +391,18 @@ SHORT_PAGE = {16: ('0.120', '0.124', '0.246', '0.163', '0.180', '0.342'), 32: ('
 for m, (a_, b_, p_, sa, sb, sp_) in SHORT_PAGE.items():
     chk(short[('A', m)][0], a_); chk(short[('B', m)][0], b_); chk(short[('A-pca', m)][0], p_)
     chk(short[('A', m)][1], sa); chk(short[('B', m)][1], sb); chk(short[('A-pca', m)][1], sp_)
-for m, shown, site in ((16, '0.124 [0.118, 0.136]', None), (32, '0.204 [0.197, 0.213]', None), (64, '0.273 [0.267, 0.283]', '0.578'),
-                       (128, '0.323 [0.319, 0.327]', '0.697'), (256, '0.350 [0.346, 0.355]', '0.745')):
-    page(ci(short[('A-random', m)][0]), shown)
-    if site:
-        chk(short[('A-random', m)][1][0], site)
+RANDOM_PAGE = {   # m': (Gaussian Cranfield, Gaussian site, orthogonal Cranfield cell, orthogonal site cell)
+    16: ('0.124', '0.186', '0.125 [0.114, 0.134]', '0.202 [0.189, 0.213]'),
+    32: ('0.204', '0.393', '0.208 [0.198, 0.218]', '0.414 [0.398, 0.431]'),
+    64: ('0.273', '0.578', '0.286 [0.280, 0.293]', '0.611 [0.596, 0.624]'),
+    128: ('0.323', '0.697', '0.338 [0.336, 0.341]', '0.716 [0.711, 0.726]'),
+    256: ('0.350', '0.745', '0.371 [0.368, 0.373]', '0.775 [0.770, 0.782]')}
+for m, (gc, gs, oc, os_) in RANDOM_PAGE.items():
+    chk(short[('A-random', m)][0][0], gc); chk(short[('A-random', m)][1][0], gs)
+    page(ci(short[('A-orth', m)][0]), oc); page(ci(short[('A-orth', m)][1]), os_)
+for m, shown in ((64, '[0.267, 0.283]'), (128, '[0.319, 0.327]'), (256, '[0.346, 0.355]')):
+    page(f'[{half_up(short[("A-random", m)][0][1])}, {half_up(short[("A-random", m)][0][2])}]', shown)
+assert max(abs(short[('A', m)][0] - short[('A-orth', m)][0][0]) for m in RANDOM_PAGE) < 0.0085     # "within 0.008"
 chk(100 * short[('B', 256)][0] / short[('B', 384)][0], '97.8'); chk(100 * short[('B', 256)][1] / short[('B', 384)][1], '96.6')
 chk(100 * short[('A', 256)][0] / short[('A', 384)][0], '96.4'); chk(100 * short[('A', 256)][1] / short[('A', 384)][1], '98.3')
 eA = (SV['A']['vectors'].astype(np.float64) ** 2).mean(axis=0)
@@ -404,6 +422,14 @@ chk(p4a, '0.9639'); chk(p4c, '0.8428'); chk(dcg3([2, 3, 1]), '7.9165'); chk(dcg3
 chk(sum(p.numel() for p in encode.model(spec=SPECS['A']).parameters()) / 1e6, '22.7')
 chk(sum(p.numel() for p in encode.model(spec=SPECS['B']).parameters()) / 1e6, '24.1')
 assert LAYERS == {'A': 6, 'B': 6}
+# Public scores. Model B: ndcg_at_10 entries of the model-index in the metadata of its card (README.md at the
+# pinned revision, read 2026-11-17), for the fifteen retrieval datasets of the first MTEB benchmark, CQADupstack
+# as the card's combined entry. Model A: the Retrieval column of Table 1 of Muennighoff et al. (2023), row MiniLM-L6.
+CARD_B = {'ArguAna': 49.58, 'ClimateFEVER': 22.42, 'CQADupstackRetrieval': 41.59, 'DBPedia': 32.19, 'FEVER': 56.45,
+          'FiQA2018': 37.1, 'HotpotQA': 48.37, 'MSMARCO': 36.76, 'NFCorpus': 32.05, 'NQ': 44.44, 'QuoraRetrieval': 87.7,
+          'SCIDOCS': 21.5, 'SciFact': 65.81, 'Touche2020': 17.09, 'TRECCOVID': 48.9}
+assert len(CARD_B) == 15
+chk(fmean(CARD_B.values()), '42.80'); chk(fmean(CARD_B.values()) - 41.95, '0.85'); chk.text('41.95')
 
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'evaluating.json').write_text(json.dumps(OUT, indent=1, sort_keys=True, default=str) + '\n', encoding='utf-8')
