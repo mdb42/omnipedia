@@ -14,10 +14,11 @@ Sections
   4. Change of variables: scale, and the logarithm of a normal variable
   5. Divergence between normal densities: closed form, quantized versions, invariance
   6. The Gaussian maximizes entropy at a given variance: the gap as a divergence
-  7. Mutual information: the bivariate normal, the two blood pressure readings, the Gaussian channel
+  7. Mutual information: the bivariate normal, the two blood pressure readings (with a bootstrap
+     estimate of the plug-in bias, 30 seeds 16,000,000 + s, median and IQR), the Gaussian channel
   8. Worked problems
 
-Nothing is random. Integrals are composite Simpson sums accumulated with math.fsum; each closed form
+Nothing is random except that bootstrap. Integrals are composite Simpson sums accumulated with math.fsum; each closed form
 on the page is asserted against its integral. Every number shown on the page is formatted from the
 computed value (half up) and searched for on the page (pagecheck.Page).
 
@@ -332,6 +333,34 @@ for d in (32, 16, 8, 4, 2):
     shown(f'MI delta {d} cells', str(cells))
     show(f'MI delta {d}', Ip, 2)
 out['mi'] = mrows
+# bias of the plug-in value at bins of 2 mm Hg (the readings themselves): bootstrap, 30 seeds
+# (16,000,000 + s). Each run resamples the 4,811 pairs with replacement and recomputes the plug-in
+# value; the excess over the original value estimates the bias of the original. Median and IQR.
+
+
+def plugin_mi(a_, b_):
+    return entropy_counts(Counter(a_)) + entropy_counts(Counter(b_)) - entropy_counts(Counter(zip(a_, b_)))
+
+
+a2 = (x1 // 2).astype(int)
+b2 = (x2 // 2).astype(int)
+I2 = plugin_mi(a2.tolist(), b2.tolist())
+assert close(I2, mrows[-1]['I']) and mrows[-1]['delta'] == 2
+boot = []
+for s_ in range(30):
+    idx = np.random.default_rng(16_000_000 + s_).integers(0, nb, nb)
+    boot.append(plugin_mi(a2[idx].tolist(), b2[idx].tolist()) - I2)
+bq1, bmed, bq3 = (float(v) for v in np.percentile(boot, [25, 50, 75]))
+assert min(boot) > 0                                   # every resample is above the original
+show('bootstrap bias median', bmed, 2)
+show('bootstrap bias q1', bq1, 3)
+show('bootstrap bias q3', bq3, 3)
+show('bias-corrected MI', I2 - bmed, 2)
+rows_occ, cols_occ = len(set(a2.tolist())), len(set(b2.tolist()))
+mm_bias = (mrows[-1]['cells'] - rows_occ - cols_occ + 1) / (2 * nb) / LN2
+shown('occupied first-reading bins', str(rows_occ))
+shown('occupied second-reading bins', str(cols_occ))
+show('Miller-Madow bias bits', mm_bias, 3)
 out['mi_gauss'] = Ig
 # bivariate normal by construction: Y = rho X + sqrt(1 - rho^2) Z; I = h(Y) - h(Y | X)
 for r in (0.0, 0.5, 0.9):
