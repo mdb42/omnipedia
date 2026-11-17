@@ -6,9 +6,9 @@ type: topic
 course: csc-742
 ---
 
-A steel beam clamped to a wall should be light and stiff. A beam 20 mm thick and 200 mm long weighs 0.49 kg and deflects 1.64 mm under its load. One 30 mm thick weighs 1.10 kg and deflects only 0.32 mm. Neither is better, and no fitness value can rank them until someone says how much a kilogram is worth in millimeters. What should an optimizer return when the objectives conflict, and how can a population of candidates find it?
+A steel beam clamped to a wall should be light and stiff. A beam 20 mm thick and 200 mm long weighs 0.49 kg and deflects 1.64 mm under its load. One 30 mm thick weighs 1.10 kg and deflects only 0.32 mm. Neither is better, and no fitness value can rank them until someone says how much a kilogram is worth in millimeters. What should an optimizer return when the objectives conflict?
 
-The answer is a set of trade-offs. A solution is [[pareto-dominance|Pareto optimal]] when no other solution is at least as good in every objective and better in one. The image of the Pareto-optimal set in objective space is the Pareto front. **Multi-objective optimization** is the problem of finding that front, or a useful approximation of it, so that a decision maker can choose among the trade-offs knowing what each one costs.
+The answer is a set of trade-offs, and this topic shows how a population of candidates can find it. A solution is [[pareto-dominance|Pareto optimal]] when no other solution is at least as good in every objective and better in one. The image of the Pareto-optimal set in objective space is the Pareto front. **Multi-objective optimization** is the problem of finding that front, or a useful approximation of it, so that a decision maker can choose among the trade-offs knowing what each one costs.
 
 Classical methods solve a sequence of single-objective problems, for example weighted sums of the objectives with different weights. Evolutionary algorithms offer a different route. A population can hold many trade-offs at once, so one run can approximate a whole front. This idea was tried in the mid-1980s. It became practical in the 1990s, once selection was based on Pareto dominance and populations were kept spread along the front. NSGA-II, published in 2002, combined fast non-dominated sorting, a crowding measure and elitism, and became one of the most widely used algorithms in the field. Comparing algorithms then raised a problem of its own. A front is a set of points, not a number, and the indicators that reduce it to a number can disagree.
 
@@ -24,18 +24,18 @@ Three examples run through the unit. Deb's **cantilever beam**, whose front is k
 
 ### Concepts
 
-- [[pareto-dominance|Pareto dominance and Pareto optimality]]: what does "best" mean when no single number ranks the candidates? Dominance, the Pareto-optimal set and front, ideal and nadir points, and local fronts, worked through on the cantilever beam, whose front is found in closed form.
-- [[weighted-sum-and-epsilon-constraint|Weighted sums and the ε-constraint method]]: why does adding the objectives with weights miss most of a nonconvex front, and what reaches it instead? The convex-hull argument, the ε-constraint and Tchebycheff methods, and a sweep of all three on ZDT1 and ZDT2.
+- [[pareto-dominance|Pareto dominance and Pareto optimality]]: defines what "best" means when no single number ranks the candidates. Dominance, the Pareto-optimal set and front, ideal and nadir points, and local fronts, worked through on the cantilever beam, whose front is found in closed form.
+- [[weighted-sum-and-epsilon-constraint|Weighted sums and the ε-constraint method]]: shows that adding the objectives with weights reaches only the two ends of the nonconvex ZDT2 front, and that bounds on one objective or a Tchebycheff function reach the points between. The convex-hull argument, the ε-constraint and Tchebycheff methods, and a sweep of all three on ZDT1 and ZDT2.
 
 ### Algorithms
 
-- [[nsga-ii|NSGA-II]]: how does a genetic algorithm choose survivors when fitness is a vector? Fast non-dominated sorting, crowding distance and elitist survivor selection on the nine designs, and a 30-seed reproduction on ZDT1 to ZDT3 in which one unstated operator detail decides the outcome.
-- [[multi-objective-evolutionary-algorithms|Multi-objective evolutionary algorithms]]: would other algorithms keep the same designs as NSGA-II? From VEGA and MOGA through SPEA2, MOEA/D and indicator-based selection to NSGA-III, with each algorithm's choices computed on the nine designs, three of them run on ZDT1 and ZDT2, and a count of how dominance loses its grip as objectives are added.
+- [[nsga-ii|NSGA-II]]: specifies how a genetic algorithm chooses survivors when fitness is a vector. Fast non-dominated sorting, crowding distance and elitist survivor selection on the nine designs, and a 30-seed reproduction on ZDT1 to ZDT3 in which one unstated operator detail decides the outcome.
+- [[multi-objective-evolutionary-algorithms|Multi-objective evolutionary algorithms]]: shows that other algorithms do not keep the same designs as NSGA-II. Asked to discard one of five non-dominated designs, NSGA-II discards C and IBEA discards A. From VEGA and MOGA through SPEA2, MOEA/D and indicator-based selection to NSGA-III, with each algorithm's choices computed on the nine designs, three of them run on ZDT1 and ZDT2, and a count of how dominance loses its grip as objectives are added.
 
 ### Measuring results
 
-- [[hypervolume-and-generational-distance|Quality indicators for Pareto fronts]]: when two optimizers return different fronts, can a number say which is better? Hypervolume, generational distance, IGD and IGD+, spacing, spread and the ε-indicator on four constructed fronts, how the reference point can reverse a hypervolume ranking, and what no unary indicator can prove.
-- [[pareto-optimal-ranking-of-optimizers|Ranking multi-objective optimizers with Pareto optimality]]: can many indicators be combined into one ranking without weights? The paper presented in the course, which sorts runs into Pareto levels by their indicator scores, its four ranking rules on the CEC 2018 competition, and an example in which one indicator decides the outcome.
+- [[hypervolume-and-generational-distance|Quality indicators for Pareto fronts]]: establishes what a number can say when two optimizers return different fronts. A larger hypervolume shows that a front is not worse than another, and no finite set of such numbers can always show that it is better. Hypervolume, generational distance, IGD and IGD+, spacing, spread and the ε-indicator on four constructed fronts, how the reference point can reverse a hypervolume ranking, and what no unary indicator can prove.
+- [[pareto-optimal-ranking-of-optimizers|Ranking multi-objective optimizers with Pareto optimality]]: describes a way to combine many indicators into one ranking without weights, and shows that the choice of indicators then acts as the weights. The paper presented in the course, which sorts runs into Pareto levels by their indicator scores, its four ranking rules on the CEC 2018 competition, and an example in which one indicator decides the outcome.
 
 ## Related topics
 
@@ -43,7 +43,7 @@ Multi-objective algorithms reuse the encodings, operators, and selection schemes
 
 ## What comes next
 
-The algorithms in this topic search over vectors of fixed length. What if the thing being evolved is a program, whose size and shape are not known in advance? The next topic, [[genetic-programming|genetic programming]], begins with [[program-trees-in-genetic-programming|program trees]].
+The algorithms in this topic search over vectors of fixed length. The next topic, [[genetic-programming|genetic programming]], evolves programs, whose size and shape are not known in advance. It begins with [[program-trees-in-genetic-programming|program trees]].
 
 ## References
 

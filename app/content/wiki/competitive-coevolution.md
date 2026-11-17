@@ -5,7 +5,7 @@ tags: evolutionary computation, coevolution, games, fitness evaluation, host-par
 topic: parallel-and-coevolutionary-algorithms
 ---
 
-Danny Hillis (1990) evolved networks that sort 16 numbers, scoring each network by the fraction of a set of test inputs it sorted. The tests soon stopped helping. After the first generations, almost every network sorted almost every randomly chosen test, so the scores no longer told good networks from bad ones. Games raise the same problem. Scored against a strong fixed opponent, a population of random checkers players loses every game, and selection has nothing to act on. Against a weak one, the population soon wins every game and the score again stops discriminating. What if the tests, or the opponents, evolved too, so that they stayed pitched at the population's own level?
+Danny Hillis (1990) evolved networks that sort 16 numbers, scoring each network by the fraction of a set of test inputs it sorted. The tests soon stopped helping. After the first generations, almost every network sorted almost every randomly chosen test, so the scores no longer told good networks from bad ones. Games raise the same problem. Scored against a strong fixed opponent, a population of random checkers players loses every game, and selection has nothing to act on. Against a weak one, the population soon wins every game and the score again stops discriminating. The remedy this article studies is to let the tests, or the opponents, evolve too, so that they stay pitched at the population's own level.
 
 In **competitive coevolution**, an individual's fitness is the outcome of contests with other individuals that are evolving at the same time. The others may be members of its own population, or of a second population whose success is defined as the first one's failure. The idea removes the need for a hand-made fitness function where none is available, or where any fixed one is too hard or too easy. It also introduces problems that an ordinary evolutionary algorithm never has.
 
@@ -40,15 +40,13 @@ A small network shows how the operations work. The network below sorts four inpu
 
 {{figure: sorting-networks.svg | Left: a four-input sorting network traced on the input 3, 1, 4, 2; numbers in orange mark the comparators that swapped their values, and notice that the output on the right is sorted. Right: a 19-comparator network for eight inputs, the size of the smallest known, drawn so that comparators that touch disjoint wires share a column; it needs six such parallel steps.}}
 
-A network can be checked exactly, because of the **0-1 principle**: a comparator network sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones. For 16 inputs that is 65,536 sequences rather than $16!$, about $2 \times 10^{13}$, permutations.
+A network can be checked exactly, because of the **0-1 principle**: a comparator network sorts every input if and only if it sorts all $2^{n}$ sequences of zeros and ones (Knuth, 1998, §5.3.4). For 16 inputs that is 65,536 sequences rather than $16!$, about $2 \times 10^{13}$, permutations.
 
 Here is the idea in one sentence: a failure on real numbers can always be turned into a failure on zeros and ones by thresholding.
 
-**The formal version.** A comparator commutes with any non-decreasing function $g$ applied to every value: comparing $g(a)$ and $g(b)$ puts $g(\min(a, b))$ on the upper wire and $g(\max(a, b))$ on the lower. Suppose a network leaves some input unsorted, with a larger value $x$ above a smaller $y$ on its output wires. Threshold every value at $y$, writing 1 if it is greater than $y$ and 0 otherwise. The result is a binary input whose output has a 1 above a 0, so the network also fails on that binary input.
+**The formal version.** One direction needs no argument: binary sequences are inputs, so a network that sorts every input sorts them. For the other direction, a comparator commutes with any non-decreasing function $g$ applied to every value. Since $g$ preserves order, the smaller of $g(a)$ and $g(b)$ is $g(\min(a, b))$ and the larger is $g(\max(a, b))$. So comparing $g(a)$ and $g(b)$ puts $g(\min(a, b))$ on the upper wire and $g(\max(a, b))$ on the lower. Applying this to one comparator after another, a network given $g$ of every input value produces $g$ of every output value, wire by wire. Now suppose a network leaves some input unsorted, with a larger value $x$ above a smaller $y$ on its output wires. Threshold every value at $y$, writing 1 if it is greater than $y$ and 0 otherwise. This threshold is a non-decreasing function. The result is a binary input whose output has a 1, from $x$, above a 0, from $y$, so the network also fails on that binary input.
 
-**Check your understanding.** Remove the last comparator from the four-input network, the one that swaps the middle two wires. Which of the 16 binary inputs does the shortened network fail to sort?
-
-Exactly four: 0101, 0110, 1001 and 1010, each producing 0101. The shortened network also fails 16 of the 24 permutations, every one of them leaving $(1, 3, 2, 4)$. Thresholding that failed output at 2 gives 0101, the binary failure the principle promises (these examples are computed by `tools/experiments/evolution/competitive_examples.py`).
+**Example (a network one comparator short).** Remove the last comparator from the four-input network, the one that swaps the middle two wires. The shortened network fails to sort exactly four of the 16 binary inputs: 0101, 0110, 1001 and 1010, each producing 0101. The shortened network also fails 16 of the 24 permutations, every one of them leaving $(1, 3, 2, 4)$. Thresholding that failed output at 2 gives 0101, the binary failure the principle promises (these examples are computed by `tools/experiments/evolution/competitive_examples.py`).
 
 **Hillis's setup.** Hillis evolved candidate networks in populations of 65,536 individuals on a Connection Machine, for up to 5,000 generations.
 
@@ -79,9 +77,7 @@ Hillis's opponents were tests; in games, the opponents are players. Robert Axelr
 
 (Payoff to the row player.) Whatever the opponent does, defecting pays more: 2 more than cooperating against a cooperator, and 1 more against a defector. So a single round has defection as its only equilibrium. Yet over many rounds two players who cooperate do better than two who defect. Repetition changes the game, because a player's moves can now depend on what the other did before. **Tit for tat** cooperates on the first move and then copies the opponent's previous move. Against itself, it cooperates throughout and earns 3 per round.
 
-**Check your understanding.** Over five rounds, what do tit for tat and a player who always defects score against each other?
-
-Tit for tat is exploited exactly once. The moves are CDDDD against DDDDD, and the scores 4 against 9.
+**Example (tit for tat against a defector).** Over five rounds against a player who always defects, tit for tat scores 4 and the defector 9, because tit for tat is exploited exactly once. The moves are CDDDD against DDDDD. The first round pays tit for tat 0 and the defector 5, and each of the four rounds of mutual defection pays both players 1.
 
 Axelrod (1980a) invited game theorists to submit strategies to a round-robin computer tournament. The 14 entries and a random strategy played each other. The winner was the simplest entry, tit for tat, submitted by Anatol Rapoport. A second tournament drew 62 entries from six countries, and tit for tat, again submitted by Rapoport, won again (Axelrod, 1980b). A strategy's tournament score is relative fitness in its plainest form.
 
@@ -111,9 +107,7 @@ No row is best against every column. ALLD is the best reply to ALLC, and TFT and
 
 In a population of unconditional cooperators, defection pays best and spreads, as in the first phase of Axelrod's coevolutionary runs. Once defectors dominate, they mostly meet each other and earn 1 per move. The comparison that matters is then between ALLD and TFT. TFT loses only one move to each defector and earns 3 per move against its own kind.
 
-**Check your understanding.** In a population of only ALLD and TFT, how large a share of TFT is needed for it to outscore the defectors?
-
-Surprisingly little. TFT's average exceeds ALLD's when its share $x$ satisfies $453x + 150(1 - x) > 155x + 151(1 - x)$, that is, when $x > 1/299 \approx 0.0033$. A third of a percent of reciprocators, meeting each other, is enough. These are fixed strategies and expected scores, not Axelrod's evolving 70-gene rules. But they show the mechanism he described: the fitness of a strategy is set by the population it lives in, and the population is set by the fitness of its strategies.
+**Example (how few reciprocators are enough).** In a population of only ALLD and TFT, TFT outscores the defectors once its share exceeds $1/299$, about a third of a percent. TFT's average exceeds ALLD's when its share $x$ satisfies $453x + 150(1 - x) > 155x + 151(1 - x)$. Collecting terms gives $150 + 303x > 151 + 4x$, so $299x > 1$ and $x > 1/299 \approx 0.0033$. A third of a percent of reciprocators, meeting each other, is enough. These are fixed strategies and expected scores, not Axelrod's evolving 70-gene rules. But they show the mechanism he described: the fitness of a strategy is set by the population it lives in, and the population is set by the fitness of its strategies.
 
 ## Keeping the arms race going
 
@@ -127,9 +121,7 @@ $$f_i = \sum_{j \in X_i} \frac{1}{N_j}.$$
 
 A parasite that every host beats is worth little; one that only a single host beats is worth a full point to that host.
 
-**Check your understanding.** Three hosts meet four parasites. Hosts $A$ and $B$ each beat parasites 1, 2 and 3, and host $C$ beats parasites 1 and 4. Under simple fitness, which host is likeliest to be lost? Under sharing?
-
-Under simple fitness, $C$ scores 2 against 3 for $A$ and $B$, and is the likeliest to be lost. The defeat counts are $N_1 = 3$, $N_2 = N_3 = 2$ and $N_4 = 1$. Under sharing, $A$ and $B$ score $\tfrac13 + \tfrac12 + \tfrac12 = \tfrac43$, and $C$ scores $\tfrac13 + 1 = \tfrac43$. $C$ is the only host that can beat parasite 4, and that ability is now valued. Rosin and Belew argued that this protects rare hosts carrying information that the rest of the population lacks. The method is a variant of the fitness sharing used to preserve niches in ordinary genetic algorithms (see [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]). Similarity between individuals is replaced by the set of opponents they defeat.
+**Example (three hosts and four parasites).** Three hosts meet four parasites. Hosts $A$ and $B$ each beat parasites 1, 2 and 3, and host $C$ beats parasites 1 and 4. Simple fitness ranks $C$ last, and sharing puts all three hosts level. Under simple fitness, $C$ scores 2 against 3 for $A$ and $B$, and is the likeliest to be lost. The defeat counts are $N_1 = 3$, $N_2 = N_3 = 2$ and $N_4 = 1$. Under sharing, $A$ and $B$ score $\tfrac13 + \tfrac12 + \tfrac12 = \tfrac43$, and $C$ scores $\tfrac13 + 1 = \tfrac43$. $C$ is the only host that can beat parasite 4, and that ability is now valued. Rosin and Belew argued that this protects rare hosts carrying information that the rest of the population lacks. The method is a variant of the fitness sharing used to preserve niches in ordinary genetic algorithms (see [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]). Similarity between individuals is replaced by the set of opponents they defeat.
 
 ### Shared sampling
 
@@ -167,7 +159,7 @@ Sims (1994) evolved both the bodies and the neural controllers of three-dimensio
 
 $$f_1 = 1 + \frac{d_2 - d_1}{d_1 + d_2},$$
 
-so scores range from 0 to 2 and average 1, and a creature gained by reaching the cube and by keeping its opponent away. Most runs used two species, with creatures competing only against the other species, and the all-against-best pattern. With no overall measure of success, Sims judged the patterns subjectively: all-against-best gave the most interesting results, and two species more interesting interactions than one. A population of 300 run for 100 generations took about four hours on a 32-processor CM-5. The runs produced strategies and counter-strategies. Some creatures pushed the opponent away from the cube, some moved the cube and followed it, and some covered it to block the opponent.
+so scores range from 0 to 2 and average 1, since $f_1 + f_2 = 2$, and a creature gained by reaching the cube and by keeping its opponent away. Most runs used two species, with creatures competing only against the other species, and the all-against-best pattern. With no overall measure of success, Sims judged the patterns subjectively: all-against-best gave the most interesting results, and two species more interesting interactions than one. A population of 300 run for 100 generations took about four hours on a 32-processor CM-5. The runs produced strategies and counter-strategies. Some creatures pushed the opponent away from the cube, some moved the cube and followed it, and some covered it to block the opponent.
 
 ## Self-play and backgammon
 
@@ -205,9 +197,7 @@ Each host is a list of 24 comparators. Hosts are selected by binary tournament, 
 - **Coevolve:** 100 parasites, each a set of 16 inputs, paired one-to-one with hosts at random each generation. A parasite's fitness is the fraction of its tests its host fails. Parasites are selected by tournament, recombined by exchanging tests, and mutated by flipping single bits.
 - **Hall:** as coevolve, but each host is scored on 8 tests from its parasite and 8 from a parasite drawn from a hall of fame of each generation's best parasite.
 
-**Check your understanding.** Under the fixed test set, would we expect the score on the 16 tests and the external score to rise together?
-
-No. The population can learn the 16 tests without learning to sort. Over 30 seeded runs, the medians of the population's mean score on its own tests and its mean external score were:
+**Example (a fixed test set).** Under the fixed test set, the score on the 16 tests and the external score do not rise together. The population can learn the 16 tests without learning to sort. Over 30 seeded runs, the medians of the population's mean score on its own tests and its mean external score were:
 
 | Generation | Fixed | Random | Coevolve | Hall |
 |---|---|---|---|---|
@@ -243,7 +233,7 @@ Four observations follow, all specific to this setup.
 
 Competitive coevolution is worth its complications when no adequate fixed fitness function exists, because the space of opponents or test cases is too large to sample well and its informative part moves as the solutions improve. Games and test generation have this property. Where a fixed objective is available and cheap to evaluate exactly, coevolution adds noise and pathologies for no gain. Hillis's problem lies between the two. The objective is fixed and easy to state, but the informative tests change during the search, so coevolved tests can be more useful than random ones. Our small rerun showed both sides: coevolved tests found complete sorters most often, and the relative score neither registered that progress nor kept the sorters it found. Self-play in reinforcement learning and adversarial training of neural networks face the same question of how to measure progress against a moving opponent.
 
-Every system here set individuals against each other. What if the populations are rewarded instead for working together, each evolving one part of a solution that is scored as a whole? That is the other main form, [[cooperative-coevolution|cooperative coevolution]].
+Every system here set individuals against each other. In the other main form, [[cooperative-coevolution|cooperative coevolution]], the populations are rewarded instead for working together, each evolving one part of a solution that is scored as a whole. That article shows that the division pays when the parts interact weakly, and can fail badly when the best value of one part depends on the others.
 
 ## References
 
@@ -252,6 +242,7 @@ Every system here set individuals against each other. What if the populations ar
 - Axelrod, R. (1997). *The Complexity of Cooperation: Agent-Based Models of Competition and Collaboration*, chapter 1. Princeton University Press. (Adapted from Axelrod, R. (1987). The evolution of strategies in the iterated prisoner's dilemma. In L. Davis (ed.), *Genetic Algorithms and Simulated Annealing*, 32–41. Pitman.)
 - Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapter 15. Springer.
 - Hillis, W. D. (1990). Co-evolving parasites improve simulated evolution as an optimization procedure. *Physica D: Nonlinear Phenomena*, 42(1–3), 228–234.
+- Knuth, D. E. (1998). *The Art of Computer Programming*, vol. 3, *Sorting and Searching*, 2nd ed., §5.3.4. Addison-Wesley.
 - Pollack, J. B., and Blair, A. D. (1998). Co-evolution in the successful learning of backgammon strategy. *Machine Learning*, 32(3), 225–240.
 - Rosin, C. D., and Belew, R. K. (1995). Methods for competitive co-evolution: Finding opponents worth beating. In L. J. Eshelman (ed.), *Proceedings of the Sixth International Conference on Genetic Algorithms*, 373–381. Morgan Kaufmann.
 - Rosin, C. D., and Belew, R. K. (1997). New methods for competitive coevolution. *Evolutionary Computation*, 5(1), 1–29.

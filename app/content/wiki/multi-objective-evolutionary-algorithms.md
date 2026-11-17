@@ -5,13 +5,13 @@ tags: evolutionary computation, multi-objective optimization, Pareto dominance, 
 topic: multi-objective-optimization
 ---
 
-Given the nine designs and room for seven, [[nsga-ii|NSGA-II]] keeps A, B, C, D, E, F and H. It sorts the designs into fronts, then prefers the less crowded members of the last front that fits. Other algorithms make the same choice by other rules. Would they keep the same designs, and what does each rule say about what a good front looks like?
+Given the nine designs and room for seven, [[nsga-ii|NSGA-II]] keeps A, B, C, D, E, F and H. It sorts the designs into fronts, then prefers the less crowded members of the last front that fits. Other algorithms make such choices by other rules, and the rules do not agree. Asked to discard one of the five non-dominated designs, NSGA-II discards C and IBEA discards A, while SMS-EMOA discards C or one of the extremes A and E, depending on its reference point. Each rule encodes a view of what a good front looks like.
 
 A **multi-objective evolutionary algorithm** (MOEA) is an [[what-is-evolutionary-computation|evolutionary algorithm]] that approximates the whole [[pareto-dominance|Pareto front]] in one run. Its population holds many trade-offs at once, where [[weighted-sum-and-epsilon-constraint|weighted sums and ε-constraints]] find one per solve. What it needs is a way to turn vectors of objective values into selection decisions. Every MOEA answers three questions:
 
-- **Fitness assignment.** How are vectors turned into a preference between individuals? This drives the population toward the Pareto front, the convergence goal.
-- **Diversity.** What keeps the population spread along the front rather than collapsed onto one part of it? This is the spread goal.
-- **Elitism.** Are good non-dominated solutions protected from being lost by chance?
+- **Fitness assignment.** How vectors are turned into a preference between individuals. This drives the population toward the Pareto front, the convergence goal.
+- **Diversity.** What keeps the population spread along the front rather than collapsed onto one part of it. This is the spread goal.
+- **Elitism.** Whether good non-dominated solutions are protected from being lost by chance.
 
 The history of the field, surveyed in Eiben and Smith (2015, ch. 12), is largely a sequence of better answers to these three questions.
 
@@ -29,9 +29,7 @@ A to E are mutually non-dominated. B dominates F, G and I; C dominates G and I; 
 
 The usual starting point of the history is Schaffer's **vector evaluated genetic algorithm** (VEGA), presented in 1985. VEGA changes only selection. With $q$ objectives and population size $N$, it fills $q$ subpopulations of size $N/q$, each by fitness-proportional selection on one objective alone. It then shuffles them together and applies crossover and mutation as usual (Schaffer, 1985; Fonseca and Fleming, 1993).
 
-**Check your understanding.** With the nine designs, one subpopulation is selected on $f_1$ and the other on $f_2$. Does either one favor C = (4, 4), a member of the first front?
-
-Neither does. C is fourth of nine in $f_1$ and fourth in $f_2$, in the middle of the pack both times. No individual is ever selected for being a good compromise, and that is VEGA's weakness.
+**Example (VEGA and the compromise C).** With the nine designs, one subpopulation is selected on $f_1$ and the other on $f_2$, and neither favors C = (4, 4), a member of the first front. C is fourth of nine in $f_1$ (after A, B and F) and fourth in $f_2$ (after E, D and H), in the middle of the pack both times. No individual is ever selected for being a good compromise, and that is VEGA's weakness.
 
 Fonseca and Fleming (1993) pointed out, after Richardson and colleagues, that shuffling the subpopulations together is equivalent to selecting on a weighted sum of the objectives. The weights depend on the current population. Two non-dominated individuals are then generally sampled at different rates. On some shapes of front the population tends to split into groups that each excel in one objective, which Schaffer had anticipated and called speciation. Horn, Nafpliotis and Goldberg (1994) summarized the experience: VEGA seems able to find only the extreme points of the front.
 
@@ -51,9 +49,7 @@ where $p(x)$ is the number of individuals in the current population that dominat
 
 **NSGA**, the non-dominated sorting genetic algorithm (Srinivas and Deb, 1994), sorts the population into the same fronts that [[nsga-ii|NSGA-II]] later computed faster. Every member of the first front receives the same dummy fitness, which sharing on the decision vectors then degrades. Each later front receives a dummy fitness below the smallest shared fitness of the front before. The original study combined this with stochastic remainder selection (Zitzler and Thiele, 1999, summarize the procedure).
 
-**Check your understanding.** Five designs dominate I. What is its MOGA rank, and on which NSGA front does it lie?
-
-Its MOGA rank is $1 + 5 = 6$, but it lies only on the third front. MOGA's ranks and NSGA's fronts usually agree on which individuals are best but not on how the rest are ordered:
+**Example (MOGA rank against NSGA front).** Five designs dominate I, so its MOGA rank is $1 + 5 = 6$, but it lies only on the third NSGA front. MOGA's ranks and NSGA's fronts always agree on which individuals are best, since rank 1 and front 1 are both the set of non-dominated individuals. They need not agree on how the rest are ordered:
 
 | Design | A | B | C | D | E | F | G | H | I |
 |---|---|---|---|---|---|---|---|---|---|
@@ -77,7 +73,7 @@ where $n_i$ is the number of members of the population (of size $N$) that it cov
 
 $$f_j = 1 + \sum_{i \in P',\ i \text{ covers } j} s_i,$$
 
-to be minimized, and an archive member's fitness is its strength. Every archive member therefore has fitness below 1 and every population member at least 1.
+to be minimized, and an archive member's fitness is its strength. Since $n_i \le N$, every strength is at most $N/(N + 1)$. Every archive member therefore has fitness below 1 and every population member at least 1.
 
 The scheme is also a niching method without a radius. An archive member that covers many population members has a high strength, which penalizes all of them. So individuals in crowded regions of the front are selected less often. Parents are chosen by binary tournaments from the population and archive together. When the archive grows beyond its maximum size, it is reduced by average-linkage clustering, the agglomerative method of [[hierarchical-clustering|hierarchical clustering]], keeping one representative per cluster.
 
@@ -87,7 +83,7 @@ The scheme is also a niching method without a radius. An archive member that cov
 
 $$D(i) = \frac{1}{\sigma_i^k + 2}, \qquad F(i) = R(i) + D(i),$$
 
-where $\sigma_i^k$ is the distance in objective space to the $k$-th nearest neighbor, with $k$ the square root of the combined population and archive size. The 2 in the denominator keeps $D(i)$ below 1, so it never outweighs a difference in raw fitness. Third, the archive has a fixed size. If there are too few non-dominated individuals, it is filled with the best dominated ones. If there are too many, it is truncated by repeatedly removing the individual closest to its nearest neighbor, with ties broken by the second-nearest distance and so on.
+where $\sigma_i^k$ is the distance in objective space to the $k$-th nearest neighbor, with $k$ the square root of the combined population and archive size. The 2 in the denominator keeps $D(i)$ at or below $\tfrac{1}{2}$. Raw fitness values are whole numbers, so the density term never outweighs a difference in raw fitness. Third, the archive has a fixed size. If there are too few non-dominated individuals, it is filled with the best dominated ones. If there are too many, it is truncated by repeatedly removing the individual closest to its nearest neighbor, with ties broken by the second-nearest distance and so on.
 
 Back to the nine designs, treated as the combined population and archive, so $k = \sqrt{9} = 3$. The strengths are $S = 3$ for B (it dominates F, G and I), 2 for C and D, 1 for G and H, and 0 for the rest. Raw fitness adds up the strengths of an individual's dominators: $R(F) = S(B) = 3$, $R(G) = S(B) + S(C) = 5$, $R(H) = S(D) = 2$, and $R(I) = 3 + 2 + 2 + 1 + 1 = 9$.
 
@@ -102,9 +98,7 @@ For the density of A, its distances to the other designs in objective space, in 
 
 Fitness is minimized. The raw fitness orders the dominated designs as MOGA's ranks do, with one refinement: it weights each dominator by how much it dominates. So it separates H from F, which MOGA tied. D, which dominates H, has strength 2; B, which dominates F, has strength 3. The same weighting decides G. G is dominated by B and C, whose strengths sum to 5, so it ends up well behind F, whose single dominator is B.
 
-**Check your understanding.** Among the five non-dominated designs, $R = 0$ and only density matters. Which comes first, and which last?
-
-E comes first at 0.1409, then A at 0.1429: the isolated extremes. C, with close neighbors, comes last at 0.2071, just behind B at 0.2000.
+**Example (density orders the non-dominated designs).** Among the five non-dominated designs, $R = 0$ and only density matters. E comes first at 0.1409, then A at 0.1429: the isolated extremes. D follows at 0.1937 and B at 0.2000. C, with close neighbors, comes last at 0.2071.
 
 **NSGA-II** belongs to the same period. It answers the three criticisms of NSGA with fast non-dominated sorting, the crowding distance in place of sharing, and survivor selection from parents and offspring combined. [[nsga-ii|Its own article]] specifies it.
 
@@ -118,9 +112,7 @@ where $z^*$ is the reference point of the best value seen for each objective. [[
 
 On the nine designs, the best value of each objective is 1, so $z^* = (1, 1)$. Five weight vectors define five subproblems. Each subproblem's value for a design is the larger of its two weighted distances from $z^*$. For B $= (2, 5)$ and $\lambda = (0.5, 0.5)$, for example, $g^{te} = \max(0.5 \cdot 1, 0.5 \cdot 4) = 2$.
 
-**Check your understanding.** Which design wins the subproblem with $\lambda = (0.5, 0.5)$? Would a weighted sum with the same weights pick the same design?
-
-The Tchebycheff subproblem picks C, at 1.50; the weighted sum picks B, since $(2 + 5)/2 = 3.5$ is less than $(4 + 4)/2 = 4$. The full table, rounded to two decimals:
+**Example (Tchebycheff against a weighted sum at equal weights).** The Tchebycheff subproblem with $\lambda = (0.5, 0.5)$ picks C, at $\max(0.5 \cdot 3, 0.5 \cdot 3) = 1.50$. A weighted sum with the same weights picks B, at $(2 + 5)/2 = 3.5$. That is less than C's $(4 + 4)/2 = 4$, D's $(6 + 2)/2 = 4$, A's $(1 + 8)/2 = 4.5$ and E's $(9 + 1)/2 = 5$, and each dominated design scores more than a design that dominates it. The full Tchebycheff table, rounded to two decimals:
 
 | $\lambda$ | A | B | C | D | E | F | G | H | I | Best |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -130,7 +122,7 @@ The Tchebycheff subproblem picks C, at 1.50; the weighted sum picks B, since $(2
 | (0.7, 0.3) | 2.10 | 1.20 | 2.10 | 3.50 | 5.60 | 1.80 | 2.80 | 4.20 | 4.90 | B |
 | (0.9, 0.1) | 0.70 | 0.90 | 2.70 | 4.50 | 7.20 | 1.80 | 3.60 | 5.40 | 6.30 | A |
 
-Each subproblem picks a different design, and together the five pick out the whole first front. A dominated design can never do strictly better than a design that dominates it, since it is no better in either term of the maximum. So the winners all come from the first front.
+Each subproblem picks a different design, and together the five pick out the whole first front. A dominated design can never do strictly better than a design that dominates it, since it is no better in either term of the maximum. It can tie, as G ties B at 2.00 for $\lambda = (0.5, 0.5)$, but in this table no dominated design ties a winner. So the winners all come from the first front.
 
 Which design wins depends on where the corner of the level set slides. Its vertex moves out from $z^*$ along the line where the two weighted distances are equal, $\lambda_1 (f_1 - z^*_1) = \lambda_2 (f_2 - z^*_2)$, and the winner is the first design the corner touches. For $\lambda = (0.5, 0.5)$ the line is the diagonal $f_1 = f_2$, and C lies on it. The line runs in the direction $(1/\lambda_1, 1/\lambda_2)$, not along $\lambda$ itself: a large weight on $f_1$ pulls its subproblem toward small $f_1$.
 
@@ -165,9 +157,7 @@ to be maximized, where $\kappa > 0$ is a scaling factor. The exponential amplifi
 
 The differences between these philosophies are easiest to see in the smallest decision any of them makes. Suppose the population is the first front of the nine designs, A $= (1, 8)$, B $= (2, 5)$, C $= (4, 4)$, D $= (6, 2)$ and E $= (9, 1)$, and one must be discarded. Pareto ranking cannot help, since all five share rank 1. Each algorithm's diversity mechanism decides.
 
-**Check your understanding.** NSGA-II's crowding distances for these five were computed in [[nsga-ii|the NSGA-II article]]. Which design does it discard?
-
-**NSGA-II** discards C. A and E, the extremes, have infinite distance, and the interior distances are $d_B = 0.9464$, $d_C = 0.9286$ and $d_D = 1.0536$, so C is the most crowded.
+**NSGA-II** discards C. Its crowding distances for these five were computed in [[nsga-ii|the NSGA-II article]]. A and E, the extremes, have infinite distance, and the interior distances are $d_B = 0.9464$, $d_C = 0.9286$ and $d_D = 1.0536$, so C is the most crowded.
 
 **SMS-EMOA** discards the design whose **exclusive hypervolume contribution** is smallest. In two objectives that is the rectangle between a design and its two neighbors, as [[hypervolume-and-generational-distance|quality indicators]] shows. For B it is $(f_1(C) - f_1(B)) \cdot (f_2(A) - f_2(B)) = 2 \cdot 3 = 6$. C contributes $2 \cdot 1 = 2$ and D $3 \cdot 2 = 6$. The extremes' contributions reach out to the reference point $r$, so they depend on it:
 
@@ -223,7 +213,7 @@ The table gives the median (and interquartile range) of four indicators over the
 
 Spacing is Schott's measure, the standard deviation of the distances from each point to its nearest neighbor, so smaller is more even. The indicators are defined in [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]]. Three observations stand out.
 
-**NSGA-II has the least even spacing on both problems and the largest GD.** Once the population is close to the front, the first front of the 40 parents and offspring usually holds more than 20 members. Survivor selection removes the excess in one pass by crowding distance. The distances are computed once, before any member is removed, and are not updated as members go. So both members of a close pair can be removed together, leaving a hole, while another close pair survives intact.
+**NSGA-II has the least even spacing on both problems and the largest GD.** Once the population is close to the front, the first front of the 40 parents and offspring usually holds more than 20 members. Survivor selection removes the excess in one pass by crowding distance. The distances are computed once, before any member is removed, and are not updated as members go. So both members of a close pair can be removed together, leaving a hole, while another close pair survives intact. That is a property of the procedure and is consistent with the pairs and gaps in the figure; the experiment did not test it as the cause.
 
 **MOEA/D's spread is set in advance by its weight vectors.** On ZDT2 it is the most even of the three, with the best IGD. On both problems the subproblem with weight $(1, 0)$ asks only for the smallest $f_1$, whatever $f_2$. Its solution therefore need not converge in the other variables: in the runs shown, the first point lies 0.0096 above the ZDT1 front and 0.0248 above the ZDT2 front.
 
@@ -231,7 +221,7 @@ Spacing is Schott's measure, the standard deviation of the distances from each p
 
 These results come from one budget, one population size and two easy problems, and they should not be read as a ranking of the algorithms. Zhang and Li (2007, Section VI-B and Fig. 13), for example, show a single run of MOEA/D with a population of 20 finding 20 very evenly spread solutions on ZDT1 within 250 generations. They kept their other settings, so each neighborhood of 20 spanned the whole population. Our implementation, with $T = 5$, did not reproduce that result at that budget. What the results do show is that each mechanism leaves a recognizable signature on the front it produces.
 
-All of these runs had two objectives. What changes when there are ten?
+All of these runs had two objectives. The next section shows what changes when there are ten.
 
 ## Many objectives and NSGA-III
 
@@ -243,9 +233,7 @@ Problems with four or more objectives are called **many-objective** (Deb and Jai
 
 The first difficulty is easy to quantify. The script `tools/experiments/evolution/many_objective.py` in the site repository draws 100 points uniformly at random from the unit hypercube, 30 times for each number of objectives $M$. It counts the non-dominated points, those that non-dominated sorting would place in the first front.
 
-**Check your understanding.** With two objectives, about how many of the 100 random points are non-dominated? Guess before reading the table.
-
-About five. The exact expectation, derived below, is the harmonic number $1 + \tfrac{1}{2} + \dots + \tfrac{1}{100} \approx 5.19$. The fraction then climbs quickly with $M$:
+**Example (two objectives).** With two objectives, about five of the 100 random points are non-dominated. The exact expectation, derived below, is the harmonic number $1 + \tfrac{1}{2} + \dots + \tfrac{1}{100} \approx 5.19$. The fraction then climbs quickly with $M$:
 
 | Objectives $M$ | Non-dominated fraction, median (IQR) | Mean number of fronts |
 |---|---|---|
@@ -261,17 +249,21 @@ The simulated means agree with the exact expectation for independent continuous 
 
 The recursion behind the exact values is short enough to derive. Here is the idea: remove the point that is worst in the first objective, and ask separately what it does to the others and whether it survives itself.
 
-**The formal version.** Let $E(n, m)$ be the expected number of non-dominated points among $n$ independent points whose $m$ coordinates are independent and continuous, so that ties have probability zero. Consider the point with the largest first coordinate. It is worse than every other point in that coordinate, so it dominates none of them. Removing it leaves the status of the other $n - 1$ points unchanged: they contribute $E(n - 1, m)$. The point itself is non-dominated exactly when no other point beats it in all of coordinates 2 to $m$. That is the event that it is non-dominated among the $n$ points projected onto those $m - 1$ coordinates. Its first coordinate plays no part in that event, so by symmetry its probability is the same for each of the $n$ points, $E(n, m - 1)/n$. Adding the two parts,
+**The formal version.** Let $E(n, m)$ be the expected number of non-dominated points among $n$ independent points whose $m$ coordinates are independent and continuous, so that ties have probability zero. Whether one point dominates another depends only on the order of the two in each coordinate. So the number of non-dominated points depends only on the $m$ orders in which the coordinates rank the $n$ points. Because the coordinates are independent and continuous, each of these orders is equally likely to be any of the $n!$ arrangements, and the $m$ orders are independent of one another.
+
+Consider the point with the largest first coordinate. It is worse than every other point in that coordinate, so it dominates none of them. Removing it leaves the status of the other $n - 1$ points unchanged. Those $n - 1$ points are again ranked by $m$ independent, uniformly random orders, since deleting the last element of a uniformly random order leaves a uniformly random order of the rest. So they contribute $E(n - 1, m)$.
+
+The removed point itself is non-dominated exactly when no other point beats it in all of coordinates 2 to $m$. That is the event that it is non-dominated among the $n$ points projected onto those $m - 1$ coordinates. Which point has the largest first coordinate is decided by the first order alone, which is independent of the other $m - 1$. So the probability of the event is the same as for any fixed point. By symmetry that probability is equal for all $n$ points, and the $n$ probabilities add up to the expected number of non-dominated points in $m - 1$ coordinates, $E(n, m - 1)$. Each is therefore $E(n, m - 1)/n$. Adding the two parts,
 
 $$E(n, m) = E(n - 1, m) + \frac{E(n, m - 1)}{n}, \qquad E(n, 1) = 1, \quad E(1, m) = 1.$$
 
-For two objectives this gives $E(n, 2) = 1 + \tfrac{1}{2} + \dots + \tfrac{1}{n}$, the harmonic number, about 5.19 for $n = 100$: a fraction of 0.052, as in the table. With one objective only the single best point is non-dominated, a fraction of 0.01. The recursion then gives 0.279 for four objectives, 0.594 for six and 0.825 for eight.
+The boundary values hold because with one coordinate only the smallest point is non-dominated, and a single point is always non-dominated. For two objectives the recursion reads $E(n, 2) = E(n - 1, 2) + \tfrac{1}{n}$, and starting from $E(1, 2) = 1$ it gives $E(n, 2) = 1 + \tfrac{1}{2} + \dots + \tfrac{1}{n}$, the harmonic number, about 5.19 for $n = 100$: a fraction of 0.052, as in the table. With one objective only the single best point is non-dominated, a fraction of 0.01. The recursion then gives 0.279 for four objectives, 0.594 for six and 0.825 for eight.
 
 **NSGA-III** (Deb and Jain, 2014) keeps the NSGA-II framework and replaces the crowding distance, the part that fails in many dimensions. The algorithm places $H$ **reference points** on the unit simplex, the hyperplane on which the normalized objectives sum to 1, by the systematic method of Das and Dennis (1998). With $p$ divisions along each objective, the reference points are all vectors whose coordinates are non-negative multiples of $1/p$ summing to 1, and there are
 
 $$H = \binom{M + p - 1}{p}$$
 
-of them. For $M = 3$ and $p = 12$, $H = \binom{14}{12} = 91$; for $M = 5$ and $p = 6$, $H = 210$. The script enumerates these sets and confirms both counts. It also shows a limitation that Deb and Jain point out: when $p < M$, no reference point lies strictly inside the simplex. All 220 points for $M = 10$ and $p = 3$ have at least one zero coordinate. So for eight or more objectives the paper used two layers of points, a boundary layer and an inner layer.
+of them. The count is that of the ways to write $p$ as an ordered sum of $M$ non-negative whole numbers, the numerators of the coordinates. Each way corresponds to a row of $p$ stars and $M - 1$ bars, the bars cutting the stars into $M$ groups, and there are $\binom{M + p - 1}{p}$ ways to choose which of the $M + p - 1$ positions hold stars. For $M = 3$ and $p = 12$, $H = \binom{14}{12} = 91$; for $M = 5$ and $p = 6$, $H = \binom{10}{6} = 210$. The script enumerates these sets and confirms both counts. It also shows a limitation that Deb and Jain point out: when $p < M$, no reference point lies strictly inside the simplex. A point strictly inside has all $M$ coordinates at least $1/p$, so its coordinates sum to at least $M/p$, which exceeds 1 when $p < M$. All $\binom{12}{3} = 220$ points for $M = 10$ and $p = 3$ have at least one zero coordinate. So for eight or more objectives the paper used two layers of points, a boundary layer and an inner layer.
 
 {{figure: reference-points.svg | Das and Dennis reference points for three objectives, drawn on the triangle where the weights sum to 1. Left: with 12 divisions, 91 points, 55 of them strictly inside. Right: with 2 divisions, fewer than the number of objectives, all 6 points lie on the edges, each with a zero weight. Notice that no reference direction then points into the middle of the front.}}
 
@@ -311,7 +303,7 @@ Comparing these algorithms is itself a multi-objective problem. A result is a se
 
 Every MOEA answers the same three questions, and the history is a sequence of answers. VEGA selected on one objective at a time and lost the compromises. MOGA, NPGA and NSGA ranked by dominance and spread the population by sharing. SPEA, PAES and SPEA2 added archives, MOEA/D decomposed the problem into Tchebycheff subproblems, and IBEA and SMS-EMOA selected on an indicator. Asked to drop one of five non-dominated designs, NSGA-II drops C, IBEA drops A, and the hypervolume follows its reference point. With many objectives almost everything is non-dominated, and NSGA-III steers by reference points instead.
 
-Each of these choices encodes a preference, and so does every number used to compare the results. What exactly do hypervolume, generational distance and IGD measure, and when do they disagree? [[hypervolume-and-generational-distance|Quality indicators for Pareto fronts]] takes them apart.
+Each of these choices encodes a preference, and so does every number used to compare the results. The next article, [[hypervolume-and-generational-distance|quality indicators for Pareto fronts]], defines the hypervolume, generational distance and IGD, and shows on four constructed fronts where they disagree.
 
 ## References
 

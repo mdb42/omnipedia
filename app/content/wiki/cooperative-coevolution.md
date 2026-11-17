@@ -5,7 +5,7 @@ tags: evolutionary computation, coevolution, decomposition, large-scale optimiza
 topic: parallel-and-coevolutionary-algorithms
 ---
 
-Suppose we want to minimize Rastrigin's function of 20 variables, a standard multimodal test problem, with a [[simple-genetic-algorithm|genetic algorithm]] that encodes each variable in 16 bits. The usual approach evolves one population of 320-bit chromosomes. Every change to one variable is then judged together with the current values of the other 19. An alternative gives each variable its own population of 16-bit chromosomes and evolves the 20 populations separately. A candidate value for one variable is judged by plugging it into a complete solution assembled from good values of the others. In 30 runs of 100,000 evaluations each, the second approach found the best point the 16-bit encoding can represent in at least three quarters of the runs. The first was still far from the optimum. Rotate the same function, so that the variables no longer act independently, and the ranking reverses. When does splitting a problem among populations that work together pay off, and why can it fail so completely?
+Suppose we want to minimize Rastrigin's function of 20 variables, a standard multimodal test problem, with a [[simple-genetic-algorithm|genetic algorithm]] that encodes each variable in 16 bits. The usual approach evolves one population of 320-bit chromosomes. Every change to one variable is then judged together with the current values of the other 19. An alternative gives each variable its own population of 16-bit chromosomes and evolves the 20 populations separately. A candidate value for one variable is judged by plugging it into a complete solution assembled from good values of the others. In 30 runs of 100,000 evaluations each, the second approach found the best point the 16-bit encoding can represent in at least three quarters of the runs. The first was still far from the optimum. Rotate the same function, so that the variables no longer act independently, and the ranking reverses. When does splitting a problem among populations that work together pay off, and why can it fail so completely? It pays off when the parts interact weakly or in predictable ways. It can fail badly when the best value of one part depends on the others, because each population changes only its own part and the search can stop at a point where no single part can improve, as it does on the rotated function.
 
 The second approach is **cooperative coevolution**. A problem is decomposed into parts, each part evolves in its own population (a **species**), and individuals are rewarded for how well they work with the members of the other species. [[competitive-coevolution|Competitive coevolution]] scores an individual by contests against other evolving individuals. Cooperative coevolution scores it by its contribution to a joint solution. Both make fitness relative: an individual's score depends on which members of the other populations it is evaluated with, and it changes as they evolve.
 
@@ -50,7 +50,7 @@ They attributed this to the greedy credit assignment and tried a second version,
 
 On a string-matching task they showed that the species came to cover different niches of the target set, with an appropriate number of species. They then applied the architecture to growing cascade neural networks, adding a species for each new hidden unit. Species interact only through occasional exchange of representatives, so the architecture parallelizes naturally, much as [[island-model-genetic-algorithms|island models]] do. Different species can also use different representations.
 
-So CCGA-1 won on four functions and lost on one whose variables interact. Is interaction really the deciding factor?
+So CCGA-1 won on four functions and lost on one whose variables interact. The next section shows that interaction between variables can decide the outcome, on a function built to isolate it.
 
 ## Separable and non-separable problems
 
@@ -83,7 +83,7 @@ The point where it stops has a name from game theory. Treat each variable as a p
 
 ### The experiment
 
-Does the two-dimensional picture predict what real genetic algorithms do in 20 dimensions? The script `tools/experiments/evolution/cooperative_coevolution.py` in the site repository compares a GA, CCGA-1 and CCGA-2 on the three functions with 100,000 evaluations each. The settings follow Potter and De Jong with three changes:
+On Rastrigin's function, the two-dimensional picture predicts what real genetic algorithms do in 20 dimensions. The script `tools/experiments/evolution/cooperative_coevolution.py` in the site repository compares a GA, CCGA-1 and CCGA-2 on the three functions with 100,000 evaluations each. The settings follow Potter and De Jong with three changes:
 
 - binary tournament selection in place of fitness-proportional selection with a scaling window;
 - the standard constant 10 in Rastrigin's function, where they used 3;
@@ -105,9 +105,7 @@ Rotation reversed the result. The GA's median more than quadrupled, from 12 to 5
 
 The curves show when the outcome is decided. On the rotated function both coevolutionary versions had essentially stopped by 10,000 evaluations. CCGA-1's median was 110.9 then and 109.4 at the end. The two-dimensional example stopped in the same way, at its first point where no single-axis move helped. The GA changes all coordinates at once through crossover and mutation, and it kept improving: from a median of 68.4 at 10,000 evaluations to 55.9 at 50,000 and 54.3 at the end.
 
-**Check your understanding.** Potter and De Jong's CCGA-1 lost badly to the GA on Rosenbrock's function, whose neighboring variables interact. Should we expect the same in our 10-variable version?
-
-No, as it turned out. In this setup CCGA-1 ended below the GA in 29 of 30 runs and CCGA-2 in 27. The interaction between neighboring variables, though real, did not defeat the coevolutionary versions. The experiment differs from theirs in dimension (10 variables rather than 2) and in selection, and the GA itself stalled near 8. The comparison illustrates a point Wiegand (2003) argued at length. Whether a problem is separable does not by itself determine whether cooperative coevolution helps. What matters is the kind of interaction.
+**Example (Rosenbrock's function in 10 variables).** Potter and De Jong's CCGA-1 lost badly to the GA on Rosenbrock's function, whose neighboring variables interact, but in our 10-variable version it did not. In this setup CCGA-1 ended below the GA in 29 of 30 runs and CCGA-2 in 27. The interaction between neighboring variables, though real, did not defeat the coevolutionary versions. The experiment differs from theirs in dimension (10 variables rather than 2) and in selection, and the GA itself stalled near 8. The comparison illustrates a point Wiegand (2003) argued at length. Whether a problem is separable does not by itself determine whether cooperative coevolution helps. What matters is the kind of interaction.
 
 ## Collaborators and credit
 
@@ -138,9 +136,7 @@ The **climbing game** of Claus and Boutilier (1998), a test problem from multiag
 
 The best joint action is $(0, 0)$, worth 11. Now suppose each agent is judged by how it does with a partner who chooses at random.
 
-**Check your understanding.** Against a partner who picks each action with probability $1/3$, which of the row agent's three actions earns the most on average, and where does the optimal action 0 rank?
-
-Action 0 ranks last. It gets $(11 - 30 + 0)/3 = -6.33$ on average, action 1 gets $-5.67$ and action 2 gets $1.67$. Judged by average performance with whatever partners the other population currently holds, the optimal action looks worst. It is punished heavily whenever the partner is not also optimal. The safe actions, which do moderately well with any partner, are the "jack-of-all-trades" choices that Panait, Luke and Wiegand (2006) describe the populations being drawn to.
+**Example (the optimal action ranks last).** Against a partner who picks each action with probability $1/3$, the row agent's action 2 earns the most on average and the optimal action 0 earns the least. Action 0 gets $(11 - 30 + 0)/3 = -6.33$ on average, action 1 gets $(-30 + 7 + 6)/3 = -5.67$ and action 2 gets $(0 + 0 + 5)/3 = 1.67$. Judged by average performance with whatever partners the other population currently holds, the optimal action looks worst. It is punished heavily whenever the partner is not also optimal. The safe actions, which do moderately well with any partner, are the "jack-of-all-trades" choices that Panait, Luke and Wiegand (2006) describe the populations being drawn to.
 
 A natural misreading is that this is just a local optimum, or bad luck in sampling partners. Panait, Luke and Wiegand stress that it is neither. In their analysis, even with infinite populations and no variation operators, the coevolutionary dynamics are not necessarily attracted to the optimum. A GA under the same conditions would be attracted to the unique maximum. Their remedy biases each individual's fitness toward an estimate of the payoff it would receive with its ideal collaborator, weighting the two parts with a parameter $\delta$.
 
@@ -193,7 +189,7 @@ Optimism changes the outcome completely. Credit each action with the expected be
 
 ### Finite populations
 
-Do finite populations, with sampling noise, behave the same way? The second part of `cooperative_coevolution.py` runs two populations of 20 agents on this game, each individual being one action. Each run lasts 50 generations, with binary tournament selection and a mutation rate of 0.05, under five collaboration schemes. The number of the 30 runs ending with each joint action held by a majority of both populations:
+Finite populations, with sampling noise, behave the same way in most runs. The second part of `cooperative_coevolution.py` runs two populations of 20 agents on this game, each individual being one action. Each run lasts 50 generations, with binary tournament selection and a mutation rate of 0.05, under five collaboration schemes. The number of the 30 runs ending with each joint action held by a majority of both populations:
 
 | Scheme | $(0, 0)$, payoff 11 | $(1, 1)$, payoff 7 | $(2, 2)$, payoff 5 | $(1, 2)$, payoff 6 |
 |---|---|---|---|---|
@@ -221,13 +217,11 @@ Yang, Tang and Yao (2008) proposed **random grouping**. It runs in cycles:
 2. optimize each group in turn with a differential evolution algorithm, for a fixed budget;
 3. redraw the split at the start of the next cycle.
 
-Two interacting variables are therefore not kept apart permanently. In each cycle they share a group with probability $1/m$, independently of other cycles. The number of cycles in which they share a group is then binomial. Yang, Tang and Yao showed that over $N$ cycles the probability that the two share a group in at least $k$ of them is
+Two interacting variables are therefore not kept apart permanently. In each cycle they share a group with probability $1/m$ (Yang, Tang and Yao treat each variable's group as an independent uniform choice; with groups of exactly $s$ variables the probability is $(s-1)/(n-1)$, which is 0.0991 rather than 0.1 in the example below), independently of other cycles. The number of cycles in which they share a group is then binomial. Yang, Tang and Yao showed that over $N$ cycles the probability that the two share a group in at least $k$ of them is
 
 $$P_k = \sum_{r=k}^{N} \binom{N}{r} \left( \frac{1}{m} \right)^{r} \left( 1 - \frac{1}{m} \right)^{N - r}.$$
 
-**Check your understanding.** Take $n = 1000$ variables in $m = 10$ groups of 100, and $N = 50$ cycles. How likely is a given pair of interacting variables to share a group at least once?
-
-Very likely. $P_1 = 1 - 0.9^{50} = 0.9948$, and even sharing a group at least twice has $P_2 = 0.9662$. The calculation covers a pair of variables, though. For a group of $v$ interacting variables, all $v$ land together with probability $(1/m)^{v-1}$ per cycle. With $v = 5$ and $m = 10$ that is $10^{-4}$, and over 50 cycles the chance of it happening even once is about 0.5% (our calculation).
+**Example (1,000 variables in 10 groups).** With $n = 1000$ variables in $m = 10$ groups of 100 and $N = 50$ cycles, a given pair of interacting variables is very likely to share a group at least once: $P_1 = 1 - 0.9^{50} = 0.9948$. Even sharing a group at least twice has $P_2 = P_1 - 50 \times 0.1 \times 0.9^{49} = 0.9662$. The calculation covers a pair of variables, though. For a group of $v$ interacting variables, the first may fall in any group and each of the other $v - 1$ must fall in the same one, so by the same $1/m$ rule all $v$ land together with probability $(1/m)^{v-1}$ per cycle. With $v = 5$ and $m = 10$ that is $10^{-4}$, and over 50 cycles the chance of it happening even once is $1 - (1 - 10^{-4})^{50}$, about 0.5% (our calculation). With groups of exactly 100 variables the figures change little. The pair probability $99/999$ gives $P_1 = 0.9946$ and $P_2 = 0.9648$. Five variables share a group with probability $\tfrac{99}{999} \cdot \tfrac{98}{998} \cdot \tfrac{97}{997} \cdot \tfrac{96}{996} \approx 9.1 \times 10^{-5}$ per cycle, which is 0.46% over 50 cycles.
 
 Their algorithm, DECC-G, also used adaptive weighting. After each cycle it evolves a vector of weights, one per group, that scale each group's variables together. It was tested on benchmark functions of up to 1,000 variables.
 
@@ -241,11 +235,16 @@ Omidvar, Li, Mei and Yao (2014) proposed instead to find the interactions before
 
 For $f(x_1, x_2) = x_1^2 + x_1 x_2 + x_2^2$ with $\delta = 1$, the change is $f(1, 0) - f(0, 0) = 1$ at $x_2 = 0$. At $x_2 = 1$ it is $f(1, 1) - f(0, 1) = 3 - 1 = 2$, so the variables interact. For $x_1^2 + x_2^2$ both changes are 1.
 
-The algorithm applies the test to pairs of variables, with a threshold $\epsilon = 10^{-3}$ on the difference. It puts each variable that interacts with $x_i$ into $x_i$'s group.
+The test is sound in one direction. Call $x_i$ and $x_j$ non-interacting when $f$ can be written as $g + h$, where $g$ does not depend on $x_j$ and $h$ does not depend on $x_i$. Perturbing $x_i$ then changes $f$ by the change in $g$ alone, and that change is the same whatever value $x_j$ has. So two different changes rule out such a split: the variables interact. This is Theorem 1 of Omidvar, Li, Mei and Yao (2014). The converse does not hold. Equal changes at the two points tested do not show that the variables are separate. For $f = x_i^2 x_j^2$ on an interval symmetric about 0, moving $x_i$ from one end to the other changes $f$ by 0 whatever $x_j$ is, although the two variables interact.
 
-**Check your understanding.** For 1,000 variables, which costs differential grouping more evaluations: a function whose variables form 20 interacting groups of 50, or a fully separable one?
+The algorithm applies the test to pairs of variables, with a threshold $\epsilon = 10^{-3}$ on the difference. It puts each variable in which the test detects an interaction with $x_i$ into $x_i$'s group. A variable linked to $x_i$ only through a third variable, as in a chain like Rosenbrock's, is not detected by the test against $x_i$.
 
-The separable one, by far: 1,001,000 evaluations against 21,000. A variable that joins a group is removed from the list still to be tested, so each group of 50 is found by one scan of the remaining variables. When nothing interacts, no variable is removed early, and every pair must be tested. On the 20 functions of the CEC 2010 large-scale benchmark, all with 1,000 variables, differential grouping grouped the interacting variables perfectly on 13 functions. It had low accuracy on almost all the variants of Rosenbrock's function, which the authors left for further study.
+**Example (the cost of finding the groups).** For 1,000 variables, differential grouping spends far more evaluations on a fully separable function than on one whose variables form 20 interacting groups of 50: 1,001,000 against 21,000. The count follows from the test. A scan takes one variable $x_i$ from the list still to be tested and compares it with every other variable on the list. It needs 2 evaluations for the change in $f$ at the starting point and 2 more for each other variable, so a scan of a list of $r$ variables costs $2 + 2(r - 1) = 2r$ evaluations. (This counts the change at the starting point once per scan, as Omidvar and colleagues do in their analysis; their Algorithm 1 as printed recomputes it for every pair.) A variable that joins a group is removed from the list.
+
+- **Twenty groups of 50.** Suppose the test detects every pair of variables within a group. Each scan then finds one whole group and removes its 50 variables, so the 20 scans see lists of 1,000, 950, and so on down to 50 variables. The cost is $2(1000 + 950 + \cdots + 50) = 2 \times 10{,}500 = 21{,}000$.
+- **Fully separable.** Nothing interacts, so nothing is detected, and each scan removes only its own variable, and the 1,000 scans see lists of 1,000, 999, and so on down to 1. The cost is $2(1000 + 999 + \cdots + 1) = 2 \times 500{,}500 = 1{,}001{,}000$.
+
+On the 20 functions of the CEC 2010 large-scale benchmark, all with 1,000 variables, differential grouping grouped the interacting variables perfectly on 13 functions. It had low accuracy on almost all the variants of Rosenbrock's function, which the authors left for further study.
 
 ## Neuroevolution
 
@@ -260,7 +259,7 @@ In ESP the species are positions in a fixed architecture. [[neat-augmenting-topo
 
 Cooperative coevolution pays off when a problem decomposes into parts that interact weakly or in predictable ways. Separable and partially separable functions, teams of agents with distinct roles, and networks of specialized units all qualify. It shrinks each population's search space, parallelizes naturally, and allows different representations for different parts. It has two costs. The decomposition is either supplied by hand or learned at a price in evaluations. And the relative fitness can favor robust partners over optimal ones, as the climbing game showed when averaging settled on $(1, 1)$. The separable and rotated versions of Rastrigin's function, identical in shape and opposite in outcome, show both sides.
 
-In the climbing game, the populations settled and stayed settled. In competitive coevolution they may never settle, or may settle on something mediocre, while their relative fitness stays flat throughout. How can we tell whether a coevolutionary run is making progress at all? That is the subject of [[red-queen-dynamics|Red Queen dynamics in coevolution]].
+In the climbing game, the populations settled and stayed settled. In competitive coevolution they may never settle, or may settle on something mediocre, while their relative fitness stays flat throughout. The next article, [[red-queen-dynamics|Red Queen dynamics in coevolution]], shows how to tell whether such a run is making progress: by testing each generation's best individual against fixed opponents from earlier generations.
 
 ## References
 

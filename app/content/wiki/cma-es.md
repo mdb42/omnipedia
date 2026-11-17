@@ -41,17 +41,15 @@ $$\mu_{\text{eff}} = \frac{1}{\sum_{i=1}^{\mu} w_i^2},$$
 
 which lies between 1 and $\mu$ and equals $\mu$ for equal weights. Averaging $\mu$ independent samples with these weights reduces their variance by a factor of $\mu_{\text{eff}}$ (Hansen, 2016, §2).
 
-**Check your understanding.** The five weights above are unequal. Will $\mu_{\text{eff}}$ be closer to 1 or to 5?
-
-In between, at 3.167. The first weight carries almost half the total, so the average behaves like about three equally weighted samples, not five.
+**Example ($\mu_{\text{eff}}$ for the five default weights).** For the five unequal weights above, $\mu_{\text{eff}} = 3.167$, between 1 and 5. The squares of the weights, computed from the unrounded weights, are 0.2082, 0.0733, 0.0263, 0.0073 and 0.0007. Their sum is 0.3157, and its reciprocal, taken before rounding, is 3.167. The first weight carries almost half the total, so the average behaves like about three equally weighted samples, not five.
 
 Why does the variance shrink by exactly that factor? The reason is one line of algebra. If selection carried no information, the selected steps $\mathbf{y}_{i:\lambda}$ would be independent draws from $\mathcal{N}(\mathbf{0}, \mathbf{C})$, and the covariance of their weighted sum would be
 
 $$\mathrm{Cov}\Bigl(\sum_{i=1}^{\mu} w_i \mathbf{y}_{i:\lambda}\Bigr) = \sum_{i=1}^{\mu} w_i^2\, \mathbf{C} = \frac{\mathbf{C}}{\mu_{\text{eff}}}.$$
 
-So $\sqrt{\mu_{\text{eff}}}$ times the weighted mean step has the same distribution as a single step. The normalizing constants of both evolution paths below use exactly this factor. With equal weights the average of $\mu$ steps would have variance $\mathbf{C}/\mu$. The decreasing weights trade some of that averaging for a stronger emphasis on the best samples. $\mu_{\text{eff}}$ is the number of equally weighted samples that would give the same variance.
+The first equality holds because independent draws have zero covariance with one another, so only the terms $w_i^2\,\mathrm{Cov}(\mathbf{y}_{i:\lambda}) = w_i^2\mathbf{C}$ remain. So $\sqrt{\mu_{\text{eff}}}$ times the weighted mean step has the same distribution as a single step. The normalizing constants of both evolution paths below use exactly this factor. With equal weights the average of $\mu$ steps would have variance $\mathbf{C}/\mu$. The decreasing weights trade some of that averaging for a stronger emphasis on the best samples. $\mu_{\text{eff}}$ is the number of equally weighted samples that would give the same variance.
 
-Only the ranking of the $\lambda$ values enters the algorithm, never the values themselves. That is the source of the first of its invariances, discussed below. The mean now moves; how far should the next generation's samples reach from it?
+Only the ranking of the $\lambda$ values enters the algorithm, never the values themselves. That is the source of the first of its invariances, discussed below. The mean now moves, and the next section sets how far the next generation's samples reach from it.
 
 ## Step-size control: the evolution path $p_\sigma$
 
@@ -64,19 +62,22 @@ CMA-ES therefore controls $\sigma$ separately, by **cumulative step-size adaptat
 
 $$\mathbf{p}_\sigma \leftarrow (1 - c_\sigma)\mathbf{p}_\sigma + \sqrt{c_\sigma(2 - c_\sigma)\mu_{\text{eff}}}\; \mathbf{C}^{-1/2} \langle \mathbf{y} \rangle_w, \qquad \langle \mathbf{y} \rangle_w = \sum_{i=1}^{\mu} w_i \mathbf{y}_{i:\lambda},$$
 
-where $\langle \mathbf{y} \rangle_w = (\mathbf{m}_{\text{new}} - \mathbf{m}_{\text{old}})/\sigma$ is the step of the mean without the step size, and $\mathbf{C}^{-1/2} = \mathbf{B}\mathbf{D}^{-1}\mathbf{B}^\top$. The factor $\mathbf{C}^{-1/2}$ removes the shape of the distribution. Without it, a step along a long axis of $\mathbf{C}$ would look long, and $\sigma$ would grow for the wrong reason; with it, the path's expected length does not depend on its direction. The constant $\sqrt{c_\sigma(2-c_\sigma)\mu_{\text{eff}}}$ is chosen so that, under random selection, $\mathbf{p}_\sigma \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$. The step size is then compared with that reference:
+where $\langle \mathbf{y} \rangle_w = (\mathbf{m}_{\text{new}} - \mathbf{m}_{\text{old}})/\sigma$ is the step of the mean without the step size, and $\mathbf{C}^{-1/2} = \mathbf{B}\mathbf{D}^{-1}\mathbf{B}^\top$. The factor $\mathbf{C}^{-1/2}$ removes the shape of the distribution: if $\mathbf{y}$ has covariance $\mathbf{C}$, then $\mathbf{C}^{-1/2}\mathbf{y}$ has covariance $\mathbf{C}^{-1/2}\,\mathbf{C}\,\mathbf{C}^{-1/2} = \mathbf{I}$. Without it, a step along a long axis of $\mathbf{C}$ would look long, and $\sigma$ would grow for the wrong reason; with it, the path's expected length does not depend on its direction. The constant $\sqrt{c_\sigma(2-c_\sigma)\mu_{\text{eff}}}$ is chosen so that, under random selection, $\mathbf{p}_\sigma \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$. The step size is then compared with that reference:
 
 $$\sigma \leftarrow \sigma \exp\!\left(\frac{c_\sigma}{d_\sigma}\left(\frac{\lVert \mathbf{p}_\sigma \rVert}{\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert} - 1\right)\right),$$
 
-with $\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert = \sqrt{2}\,\Gamma(\frac{n+1}{2})/\Gamma(\frac{n}{2}) \approx \sqrt{n}\,(1 - \frac{1}{4n} + \frac{1}{21n^2})$, which is 3.084 for $n = 10$. A path longer than expected increases $\sigma$, and a shorter one decreases it. The damping $d_\sigma \approx 1$ limits the change per generation. Under random selection the update leaves $\ln \sigma$ unbiased. That guards against both divergence and premature convergence when selection carries little information (Hansen, 2016, §5).
+with $\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert = \sqrt{2}\,\Gamma(\frac{n+1}{2})/\Gamma(\frac{n}{2}) \approx \sqrt{n}\,(1 - \frac{1}{4n} + \frac{1}{21n^2})$, which is 3.084 for $n = 10$. A path longer than expected increases $\sigma$, and a shorter one decreases it. The damping $d_\sigma \approx 1$ limits the change per generation. Under random selection the update leaves $\ln \sigma$ unbiased once the path has reached its stationary distribution $\mathcal{N}(\mathbf{0}, \mathbf{I})$, shown next. The expected value of $\lVert \mathbf{p}_\sigma \rVert / \mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert - 1$, and with it the expected change of $\ln\sigma$, is then zero (Hansen, 2016, §4). Started from $\mathbf{p}_\sigma = \mathbf{0}$, the path needs a few multiples of $1/c_\sigma$ generations to get there, and until then it is shorter and $\sigma$ drifts down slightly. Unbiasedness guards against both divergence and premature convergence when selection carries little information (Hansen, 2016, §5).
 
 **Where the normalizing constant comes from.** Here is the idea in one sentence: pick the constant so that the smoothed path has exactly the variance of one standard normal step when selection is random. The formal version follows. Under random selection, $\mathbf{C}^{-1/2}\langle \mathbf{y} \rangle_w$ is normal with covariance $\mathbf{I}/\mu_{\text{eff}}$, by the variance calculation above, and it is independent from one generation to the next. Write the update as $\mathbf{p} \leftarrow (1 - c)\mathbf{p} + a\,\boldsymbol{\xi}$ with $\boldsymbol{\xi} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}/\mu_{\text{eff}})$. If $\mathbf{p}$ has covariance $v\mathbf{I}$, the new path has covariance $\bigl((1 - c)^2 v + a^2/\mu_{\text{eff}}\bigr)\mathbf{I}$. The stationary value solves $v = (1 - c)^2 v + a^2/\mu_{\text{eff}}$, so
 $$v = \frac{a^2}{\mu_{\text{eff}}\,\bigl(1 - (1 - c)^2\bigr)} = \frac{a^2}{\mu_{\text{eff}}\, c\,(2 - c)},$$
-and $v = 1$ exactly when $a = \sqrt{c(2 - c)\mu_{\text{eff}}}$. The path then has the distribution $\mathcal{N}(\mathbf{0}, \mathbf{I})$ whenever selection is random, and its length can be compared with $\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert$ without any further calibration. The same argument fixes the constant $\sqrt{c_c(2 - c_c)\mu_{\text{eff}}}$ of the second path below, which has covariance $\mathbf{C}$ under random selection. The factor $\sqrt{1 - (1 - c_\sigma)^{2g}}$ in the indicator $h_\sigma$ below is the same calculation stopped after $g$ generations, starting from $\mathbf{p}_\sigma = \mathbf{0}$.
+and $v = 1$ exactly when $a = \sqrt{c(2 - c)\mu_{\text{eff}}}$. The path then has the distribution $\mathcal{N}(\mathbf{0}, \mathbf{I})$ whenever selection is random, and its length can be compared with $\mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert$ without any further calibration. Any other starting value approaches it, since the recursion gives $v_{\text{new}} - 1 = (1 - c)^2 (v - 1)$ when $a^2 = c(2 - c)\mu_{\text{eff}}$.
 
-**Check your understanding.** Replace selection with random numbers, so that the ranking carries no information about $f$. What should the path ratio do, and what should $\sigma$ do?
+Two later constants come from the same calculation.
 
-The ratio should hover around 1, by construction. But $\sigma$ need not stay put: an unbiased update of $\ln \sigma$ is a random walk, and a random walk wanders. The bottom panel of the figure shows both.
+- **The second path.** The path $\mathbf{p}_c$ below accumulates $\langle \mathbf{y} \rangle_w$ itself, which under random selection has covariance $\mathbf{C}/\mu_{\text{eff}}$. Treat $\mathbf{C}$ as fixed over the path's horizon, which is an approximation, since $\mathbf{C}$ changes slowly. If $\mathbf{p}_c$ has covariance $v\mathbf{C}$ and the update is $\mathbf{p}_c \leftarrow (1 - c_c)\mathbf{p}_c + a\,\langle \mathbf{y} \rangle_w$, the new covariance is $\bigl((1 - c_c)^2 v + a^2/\mu_{\text{eff}}\bigr)\mathbf{C}$. That is the equation above with $c_c$ in place of $c$, so $v = 1$ exactly when $a = \sqrt{c_c(2 - c_c)\mu_{\text{eff}}}$. The second path then has covariance $\mathbf{C}$ under random selection.
+- **The factor in $h_\sigma$.** Start from $\mathbf{p}_\sigma = \mathbf{0}$, so $v_0 = 0$, and apply $v_g - 1 = (1 - c_\sigma)^2 (v_{g-1} - 1)$ $g$ times: $v_g = 1 - (1 - c_\sigma)^{2g}$. After $g$ generations of random selection the path's expected squared length is $n\,(1 - (1 - c_\sigma)^{2g})$, not yet $n$. Dividing $\lVert \mathbf{p}_\sigma \rVert$ by $\sqrt{1 - (1 - c_\sigma)^{2g}}$, as the indicator $h_\sigma$ below does, corrects for the short history.
+
+**Example (random selection).** Replace selection with random numbers, so that the ranking carries no information about $f$. The path ratio then hovers around 1, by construction, but $\sigma$ does not stay put: an unbiased update of $\ln \sigma$ is a random walk, and a random walk wanders. The bottom panel of the figure shows both.
 
 {{figure: path-length.svg | The length of the step-size path relative to its expected length under random selection, for CMA-ES in ten dimensions. Top, on the sphere: notice that, started with a reasonable step size, the path stays shorter than random (about 0.7), because successive steps partly cancel as the mean closes in on the optimum, and the step size shrinks steadily. Started with a step size a thousand times too small, successive steps point the same way, the path grows to about twice its random length, and the step size grows until, after about 40 generations, it is large enough and the path drops to the same level as the other run. Bottom: with selection replaced by random numbers, the path ratio fluctuates around 1 and the logarithm of the step size performs an undirected random walk.}}
 
@@ -102,7 +103,7 @@ A single generation of a small population cannot estimate a full covariance matr
 
 $$\mathbf{C} \leftarrow (1 - c_\mu)\mathbf{C} + c_\mu \sum_{i=1}^{\mu} w_i\, \mathbf{y}_{i:\lambda} \mathbf{y}_{i:\lambda}^\top.$$
 
-Information older than about $1/c_\mu$ generations has decayed to about 37% of its original weight. The name refers to the rank of the added sum, $\min(\mu, n)$. One piece of information is still missing from it.
+Each generation multiplies the weight of everything already in $\mathbf{C}$ by $1 - c_\mu$. After $1/c_\mu$ generations the weight is $(1 - c_\mu)^{1/c_\mu} \approx e^{-1}$ for small $c_\mu$ (0.364 for the default $c_\mu = 0.02355$ of $n = 10$), so information older than about $1/c_\mu$ generations has decayed to about 37% of its original weight. The name refers to the rank of the added sum, $\min(\mu, n)$. One piece of information is still missing from it.
 
 ### The rank-one update and the evolution path $p_c$
 
@@ -110,7 +111,11 @@ The outer product $\mathbf{y}\mathbf{y}^\top$ equals $(-\mathbf{y})(-\mathbf{y})
 
 $$\mathbf{p}_c \leftarrow (1 - c_c)\mathbf{p}_c + h_\sigma \sqrt{c_c(2-c_c)\mu_{\text{eff}}}\; \langle \mathbf{y} \rangle_w,$$
 
-and the **rank-one update** adds $c_1 \mathbf{p}_c \mathbf{p}_c^\top$ to the covariance matrix. If the mean keeps moving in the same direction, the steps add up and $\mathbf{p}_c$ grows by a factor of up to about $1/\sqrt{c_c}$. The distribution then stretches along that direction faster than the learning rate alone would allow. With $1/c_c$ between $\sqrt{n}$ and $n/2$, the number of evaluations needed to learn a single long axis becomes $O(n)$, despite a learning rate $c_1 \approx 2/n^2$ (Hansen, 2016, §3.3.2). Unlike $\mathbf{p}_\sigma$, this path is not normalized by $\mathbf{C}^{-1/2}$, because it is meant to carry the shape.
+and the **rank-one update** adds $c_1 \mathbf{p}_c \mathbf{p}_c^\top$ to the covariance matrix. If the mean keeps moving in the same direction, the steps add up and $\mathbf{p}_c$ grows by a factor of up to $\sqrt{(2 - c_c)/c_c}$ (Hansen, 2016, eq. 29, who writes it as approximately $1/\sqrt{c_c}$; for small $c_c$ it is closer to $\sqrt{2/c_c}$). To see where the factor comes from, suppose $\langle \mathbf{y} \rangle_w$ were the same vector in every generation and $h_\sigma = 1$. The path settles where $\mathbf{p}_c = (1 - c_c)\mathbf{p}_c + \sqrt{c_c(2 - c_c)\mu_{\text{eff}}}\,\langle \mathbf{y} \rangle_w$, that is at
+
+$$\mathbf{p}_c = \frac{\sqrt{c_c(2 - c_c)\mu_{\text{eff}}}}{c_c}\,\langle \mathbf{y} \rangle_w = \sqrt{\frac{2 - c_c}{c_c}}\;\sqrt{\mu_{\text{eff}}}\,\langle \mathbf{y} \rangle_w.$$
+
+A single step, normalized as in the variance calculation above, is $\sqrt{\mu_{\text{eff}}}\,\langle \mathbf{y} \rangle_w$. The path is longer by $\sqrt{(2 - c_c)/c_c}$, which is between $1/\sqrt{c_c}$ and $\sqrt{2/c_c}$ and equals 2.40 for $c_c = 0.2950$, the default for $n = 10$. The distribution then stretches along that direction faster than the learning rate alone would allow. With $1/c_c$ between $\sqrt{n}$ and $n/2$, the number of evaluations needed to learn a single long axis becomes $O(n)$, despite a learning rate $c_1 \approx 2/n^2$ (Hansen, 2016, §3.3.2). Unlike $\mathbf{p}_\sigma$, this path is not normalized by $\mathbf{C}^{-1/2}$, because it is meant to carry the shape.
 
 The indicator $h_\sigma$ is 1 unless $\lVert \mathbf{p}_\sigma \rVert$ is unusually large. Specifically, it is 0 when $\lVert \mathbf{p}_\sigma \rVert / \sqrt{1 - (1 - c_\sigma)^{2g}} \ge (1.4 + \frac{2}{n+1})\, \mathrm{E}\lVert \mathcal{N}(\mathbf{0}, \mathbf{I}) \rVert$ after $g$ generations. A long $\mathbf{p}_\sigma$ means the step size is far too small, for instance at the start of a run on a nearly linear slope. Stalling $\mathbf{p}_c$ then prevents the covariance matrix from growing too fast along that slope.
 
@@ -120,7 +125,7 @@ The full update combines both terms (Hansen, 2016, eq. 47, here with positive we
 
 $$\mathbf{C} \leftarrow \bigl(1 + c_1\delta(h_\sigma) - c_1 - c_\mu\bigr)\mathbf{C} + \underbrace{c_1 \mathbf{p}_c \mathbf{p}_c^\top}_{\text{rank one}} + \underbrace{c_\mu \sum_{i=1}^{\mu} w_i\, \mathbf{y}_{i:\lambda}\mathbf{y}_{i:\lambda}^\top}_{\text{rank }\mu},$$
 
-where $\delta(h_\sigma) = (1 - h_\sigma)c_c(2 - c_c)$ makes up for the variance lost when $h_\sigma = 0$. The two terms divide the work (Hansen, 2016, §3.4). The rank-μ term uses the whole population efficiently and matters most with large $\lambda$. The rank-one term exploits correlations between generations and matters most with small $\lambda$. The experiments below test that division.
+where $\delta(h_\sigma) = (1 - h_\sigma)c_c(2 - c_c)$ makes up for the variance lost when $h_\sigma = 0$. In that case the path update is only $\mathbf{p}_c \leftarrow (1 - c_c)\mathbf{p}_c$. By the calculation of the normalizing constants, a path with covariance $\mathbf{C}$ then has covariance $(1 - c_c)^2\mathbf{C}$, short of $\mathbf{C}$ by $\bigl(1 - (1 - c_c)^2\bigr)\mathbf{C} = c_c(2 - c_c)\mathbf{C}$. The rank-one term $c_1\mathbf{p}_c\mathbf{p}_c^\top$ is short by $c_1 c_c(2 - c_c)\mathbf{C}$ on average, which is exactly the extra $c_1\delta(h_\sigma)\mathbf{C}$. The two terms divide the work (Hansen, 2016, §3.4). The rank-μ term uses the whole population efficiently and matters most with large $\lambda$. The rank-one term exploits correlations between generations and matters most with small $\lambda$. The experiments below test that division.
 
 One generation, in order:
 
@@ -187,9 +192,7 @@ $$\mathbf{p}_c\mathbf{p}_c^\top = \begin{pmatrix} 1.7244 & -1.1972 \\ -1.1972 & 
 and with $h_\sigma = 1$ the old matrix keeps the weight $1 - c_1 - c_\mu = 0.7596$:
 $$\mathbf{C} \leftarrow 0.7596\,\mathbf{I} + \underbrace{\begin{pmatrix} 0.2670 & -0.1853 \\ -0.1853 & 0.1287 \end{pmatrix}}_{c_1\,\mathbf{p}_c\mathbf{p}_c^\top} + \underbrace{\begin{pmatrix} 0.0882 & -0.0609 \\ -0.0609 & 0.0667 \end{pmatrix}}_{c_\mu \sum w_i \mathbf{y}\mathbf{y}^\top} = \begin{pmatrix} 1.1148 & -0.2462 \\ -0.2462 & 0.9549 \end{pmatrix}.$$
 
-**Check your understanding.** The valley runs at +30°. After this one generation, where does the long axis of the new $\mathbf{C}$ point?
-
-**Eigendecomposition.** Not along the valley. The new matrix has principal axes of length $\sqrt{\lambda_1} = 1.1374$ and $\sqrt{\lambda_2} = 0.8809$, a ratio of 1.29. Its long axis points at −36°, the direction in which the mean just moved (down and to the right). One generation can only say "the last step went this way". The rank-one term contributed about three times as much as the rank-μ term here, for two reasons:
+**Example (the first long axis is not the valley's).** The valley runs at +30°, but after this one generation the long axis of the new $\mathbf{C}$ points at −36°, close to the direction of the mean's last step (−34.8°). The eigendecomposition shows it. The new matrix has principal axes of length $\sqrt{\lambda_1} = 1.1374$ and $\sqrt{\lambda_2} = 0.8809$, a ratio of 1.29. Its long axis points at −36°, within about a degree of the direction in which the mean just moved (down and to the right). One generation can only say "the last step went this way". The rank-one term contributed about three times as much as the rank-μ term here, for two reasons:
 
 - in two dimensions $c_1$ is larger than $c_\mu$ (0.155 against 0.086);
 - $\mathbf{p}_c\mathbf{p}_c^\top$ is also the larger matrix, since after one generation it is $1.3201^2 = 1.74$ times $\langle \mathbf{y} \rangle_w\langle \mathbf{y} \rangle_w^\top$.
@@ -206,7 +209,7 @@ $$\mathbf{C} \leftarrow 0.7596\,\mathbf{I} + \underbrace{\begin{pmatrix} 0.2670 
 
 ## Invariance and the inverse Hessian
 
-The two-dimensional run learned the valley's direction from rankings alone. What, in general, is the shape it is learning, and why does it make results on a few test functions carry over to others?
+The two-dimensional run learned the valley's direction from rankings alone. This section says what shape the algorithm learns in general, the inverse Hessian up to a factor, and why its invariances let results on a few test functions carry over to whole classes of others.
 
 CMA-ES behaves identically on whole classes of functions (Hansen, 2016, §5). Beyond translation, it is invariant to:
 
@@ -214,13 +217,11 @@ CMA-ES behaves identically on whole classes of functions (Hansen, 2016, §5). Be
 - **Rotations and reflections of the search space**, provided the initial mean is transformed accordingly.
 - **Any invertible linear transformation $\mathbf{A}$ of the search space**, provided the initial covariance matrix is $\mathbf{A}^{-1}(\mathbf{A}^{-1})^\top$ and the initial mean is transformed with it.
 
-In practice the linear invariance holds only after the algorithm has learned the transformation, since it starts from $\mathbf{C} = \mathbf{I}$. That learning is the point of the method. Here is the idea in one sentence: on a quadratic bowl, the right shape is the one that turns the bowl into a sphere. On a convex quadratic $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top \mathbf{H}\mathbf{x}$, the substitution $\mathbf{x} = \mathbf{H}^{-1/2}\mathbf{u}$ turns the ellipsoid into $\frac{1}{2}\mathbf{u}^\top\mathbf{u}$. So sampling with $\mathbf{C} = \mathbf{H}^{-1}$ is equivalent to optimizing the sphere with $\mathbf{C} = \mathbf{I}$. Hansen (2016, §0.4) therefore takes the inverse Hessian, up to a scalar factor, as the target of covariance adaptation. He notes that the intuition and the empirical evidence are strong, but a rigorous proof that it is optimal is missing. Learning it is analogous to what a quasi-Newton method such as BFGS does from gradients, except that CMA-ES uses only rankings of function values.
+In practice the linear invariance holds only after the algorithm has learned the transformation, since it starts from $\mathbf{C} = \mathbf{I}$. That learning is the point of the method. Here is the idea in one sentence: on a quadratic bowl, the right shape is the one that turns the bowl into a sphere. On a convex quadratic $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^\top \mathbf{H}\mathbf{x}$, the substitution $\mathbf{x} = \mathbf{H}^{-1/2}\mathbf{u}$ turns the ellipsoid into the sphere, since $\frac{1}{2}\mathbf{u}^\top\mathbf{H}^{-1/2}\,\mathbf{H}\,\mathbf{H}^{-1/2}\mathbf{u} = \frac{1}{2}\mathbf{u}^\top\mathbf{u}$. A sample $\mathbf{x} \sim \mathcal{N}(\mathbf{m}, \sigma^2\mathbf{H}^{-1})$ corresponds to $\mathbf{u} = \mathbf{H}^{1/2}\mathbf{x}$, which is normal with mean $\mathbf{H}^{1/2}\mathbf{m}$ and covariance $\sigma^2\,\mathbf{H}^{1/2}\mathbf{H}^{-1}\mathbf{H}^{1/2} = \sigma^2\mathbf{I}$. So sampling with $\mathbf{C} = \mathbf{H}^{-1}$ is equivalent to optimizing the sphere with $\mathbf{C} = \mathbf{I}$. Hansen (2016, §0.4) therefore takes the inverse Hessian, up to a scalar factor, as the target of covariance adaptation. He notes that the intuition and the empirical evidence are strong, but a rigorous proof that it is optimal is missing. Learning it is analogous to what a quasi-Newton method such as BFGS does from gradients, except that CMA-ES uses only rankings of function values.
 
 The script below checks this on the ellipsoid. With Hessian $\mathbf{H} = \mathrm{diag}(2 \cdot 10^{6(i-1)/9})$, the matrix $\mathbf{C}^{1/2}\mathbf{H}\mathbf{C}^{1/2}$ would have condition number 1 if $\mathbf{C}$ were exactly proportional to $\mathbf{H}^{-1}$, and $10^6$ if $\mathbf{C}$ were still the identity. At the end of the 30 runs its median condition number is 3.14 (maximum 4.10). The algorithm has removed all but a factor of about three of the original millionfold ill-conditioning.
 
-**Check your understanding.** The topic page's table gives about 5,600 evaluations for CMA-ES on the axis-parallel ellipsoid. Rotate the ellipsoid at random. Should the cost go up?
-
-It should not, and it does not: 5,519 evaluations against 5,628, a difference within the spread of the runs. Nothing in the algorithm refers to the coordinate axes, so a rotation changes only which $\mathbf{B}$ it has to learn, not how hard it is to learn it.
+**Example (rotating the ellipsoid costs nothing).** The topic page's table gives about 5,600 evaluations for CMA-ES on the axis-parallel ellipsoid. Rotating the ellipsoid at random does not raise the cost: 5,519 evaluations against 5,628, a difference within the spread of the runs. Nothing in the algorithm refers to the coordinate axes, so a rotation changes only which $\mathbf{B}$ it has to learn, not how hard it is to learn it.
 
 {{figure: learned-axes.svg | One run of CMA-ES (seed 0) on the ten-dimensional ellipsoid with condition number one million. Top: the lengths of the ten principal axes of the covariance matrix, each divided by their geometric mean, on a log scale; the triangles at the right mark the spacing of the inverse Hessian's axes, a third of a decade apart. Notice that the axes spread out steadily for about 500 generations. Bottom: while they spread, the best function value falls slowly, and once the ratio of longest to shortest axis approaches 1,000 the run speeds up and finishes in a straight line, like a run on the sphere.}}
 
@@ -237,20 +238,20 @@ The script `tools/experiments/evolution/cmaes.py` in the site repository impleme
 | Same ellipsoid, rotated | 30/30 | 5,519 [5,416, 5,746] | 5,080 to 6,015 |
 | Rosenbrock | 29/30 | 5,991 [5,625, 6,294] | 4,823 to 7,228 |
 
-The ellipsoid costs about four times as much as the sphere. The difference is the price of learning $\mathbf{C}$, which starts as the identity. With $\mathbf{C}$ proportional to $\mathbf{H}^{-1}$ from the start, the ellipsoid would behave exactly like the sphere. On Rosenbrock's function, $\sum_{i=1}^{n-1} 100(x_i^2 - x_{i+1})^2 + (1 - x_i)^2$, one run (seed 16) converged to the function's other local minimum, near $(-1, 1, \dots, 1)$ with $f = 3.99$. Step-size control prevents premature convergence, but not convergence to a local optimum (Hansen, 2016, §5).
+The ellipsoid costs about four times as much as the sphere. The difference is the price of learning $\mathbf{C}$, which starts as the identity. With $\mathbf{C}$ proportional to $\mathbf{H}^{-1}$ from the start, a run on the ellipsoid would be a run on the sphere from the transformed starting point, by the linear invariance above. On Rosenbrock's function, $\sum_{i=1}^{n-1} 100(x_i^2 - x_{i+1})^2 + (1 - x_i)^2$, one run (seed 16) converged to the function's other local minimum, near $(-1, 1, \dots, 1)$ with $f = 3.99$. Step-size control prevents premature convergence, but not convergence to a local optimum (Hansen, 2016, §5).
 
 ### What each update contributes
 
-Which of the pieces earns its place? The script `cmaes_components.py` reruns the same 30 starts with parts of the algorithm switched off:
+To measure what each piece contributes, the script `cmaes_components.py` reruns the same 30 starts with parts of the algorithm switched off:
 
 - the rank-one update ($c_1 = 0$);
 - the rank-μ update ($c_\mu = 0$);
 - the cumulation of $\mathbf{p}_c$ ($c_c = 1$, so the rank-one update sees only the current step and loses its sign);
 - both covariance updates, which leaves a $(\mu/\mu_W, \lambda)$-ES with cumulative step-size adaptation and $\mathbf{C} = \mathbf{I}$.
 
-**Check your understanding.** On the ellipsoid, which update should matter more with the default $\lambda = 10$, and which with $\lambda = 50$?
+**Example (which update matters at which population size).** On the ellipsoid, the rank-one update matters more with the default $\lambda = 10$ and the rank-μ update with $\lambda = 50$, as Hansen's division of labor above predicts. The table bears that out.
 
-By Hansen's division of labor above, the rank-one update with $\lambda = 10$ and the rank-μ update with $\lambda = 50$. The table bears that out. Evaluations to $f \le 10^{-8}$ in ten dimensions, median [IQR]; all 30 runs reached the target in every cell except the last row:
+Evaluations to $f \le 10^{-8}$ in ten dimensions, median [IQR]; all 30 runs reached the target in every cell except the last row:
 
 | Variant | Sphere, $\lambda = 10$ | Ellipsoid, $\lambda = 10$ | Sphere, $\lambda = 50$ | Ellipsoid, $\lambda = 50$ |
 |---|---|---|---|---|
@@ -272,7 +273,7 @@ As a check against the reference behavior, the script's `--reference` option rer
 
 ## Restarts with increasing population size
 
-The Rosenbrock run that ended in a local minimum raises the obvious question: what can a local method do on a function with many of them? The default population is small, which makes CMA-ES fast and local. Rastrigin's function, $10n + \sum_{i=1}^n (x_i^2 - 10\cos 2\pi x_i)$, has many regular local minima. On such functions a larger population samples more of the search space in each generation, and Hansen and Kern (2004) found that increasing $\lambda$ improved performance.
+The Rosenbrock run that ended in a local minimum shows what a local method faces on a function with many of them. Larger populations and restarts are the remedy. The default population is small, which makes CMA-ES fast and local. Rastrigin's function, $10n + \sum_{i=1}^n (x_i^2 - 10\cos 2\pi x_i)$, has many regular local minima. On such functions a larger population samples more of the search space in each generation, and Hansen and Kern (2004) found that increasing $\lambda$ improved performance.
 
 Auger and Hansen (2005) turned this into a restart strategy, **IPOP-CMA-ES**. Whenever a run meets one of a set of stopping criteria, a new, independent run starts from a fresh uniform point with the population size doubled. The criteria detect stagnation and numerical trouble:
 
@@ -317,7 +318,7 @@ What the comparison shows is the value of two things for a continuous problem: a
 
 CMA-ES learns the shape of a problem from rankings alone. Weighted recombination moves the mean, and $\mu_{\text{eff}}$ measures how much averaging that buys. Cumulative step-size adaptation, with the steps first stripped of the distribution's shape, sets the scale. The rank-μ and rank-one updates set the shape, the first from the whole population and the second from the path of the mean. On the topic's ellipsoid the learned matrix approached the inverse Hessian to within a condition number of about three, and rotating the ellipsoid changed nothing. Learning that shape is where most of the 5,628 evaluations go.
 
-The design is a set of rules, each with its own argument. Is there one principle from which they follow? Without its evolution paths, CMA-ES's updates of the mean and covariance approximately follow the natural gradient of expected fitness with respect to the parameters of the search distribution (Akimoto, Nagata, Ono, and Kobayashi, 2010). [[natural-evolution-strategies|Natural evolution strategies]] start from that principle, and follow it to the simple evolution strategies used to train neural networks.
+The design is a set of rules, each with its own argument. Is there one principle from which they follow? For part of the design, approximately. Without its evolution paths, CMA-ES's updates of the mean and covariance approximately follow the natural gradient of expected fitness with respect to the parameters of the search distribution (Akimoto, Nagata, Ono, and Kobayashi, 2010). [[natural-evolution-strategies|Natural evolution strategies]] start from that principle, and follow it to the simple evolution strategies used to train neural networks.
 
 ## References
 

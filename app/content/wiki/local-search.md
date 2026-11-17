@@ -6,7 +6,7 @@ type: topic
 course: csc-742
 ---
 
-Put 100 cities in random order and the tour that visits them is about eight times longer than the best one. Repeatedly reverse whichever stretch of the tour shortens it most, and the tour shrinks quickly, then stops, typically about 7% too long. No single reversal helps any more. How can a search that improves at every step get stuck, and what can it do about it?
+Put 100 cities in random order and the tour that visits them is about eight times longer than the best one. Repeatedly reverse whichever stretch of the tour shortens it most, and the tour shrinks quickly, then stops, typically about 7% too long. No single reversal helps any more, although shorter tours exist. This topic explains how a search that improves at every step gets stuck in this way, and what it can do about it.
 
 **Local search** is the family of methods that keep one candidate solution and repeatedly replace it with a better one nearby. It needs three things:
 
@@ -26,9 +26,9 @@ Three examples run through the unit: the 100-city tour kroA100 from the TSPLIB l
 
 ## Articles
 
-- [[hill-climbing|Hill climbing]]: what exactly does a hill climber do, and where does it stop? Four variants, traced on a small grid and measured on kroA100; local optima, plateaus, and ridges; and the (1+1) evolutionary algorithm as a hill climber with a global mutation operator.
-- [[escaping-local-optima|Escaping local optima]]: how can a search leave a local optimum, and which way works best for the same budget? The remedies compared at equal evaluation budgets, and a population as another answer. Includes the Boltzmann distribution behind annealing, Hajek's cooling condition worked exactly, a traced tabu search, and an interactive comparison of hill climbing and annealing.
-- [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]]: why does the same hill climber solve one puzzle and almost never the other? The course's first assignment rebuilt as a reproducible experiment: success rates, sideways moves and restarts, and why plateaus and local minima defeat it on the 8-puzzle. Includes worked boards and an interactive 8-queens board.
+- [[hill-climbing|Hill climbing]]: specifies exactly what a hill climber does and establishes where it stops. Four variants, traced on a small grid and measured on kroA100; local optima, plateaus, and ridges; and the (1+1) evolutionary algorithm as a hill climber with a global mutation operator.
+- [[escaping-local-optima|Escaping local optima]]: sets out the ways a search can leave a local optimum and measures them against one another. The remedies are compared at equal evaluation budgets on kroA100, where the leader depends on the budget and on what a step costs, and a population is described as another answer. Includes the Boltzmann distribution behind annealing, Hajek's cooling condition worked exactly, a traced tabu search, and an interactive comparison of hill climbing and annealing.
+- [[hill-climbing-8-queens-8-puzzle|Hill climbing on 8-queens and the 8-puzzle]]: shows why the same hill climber solves one puzzle and almost never the other. The course's first assignment is stated and answered in full as a reproducible experiment: success rates, sideways moves and restarts on 8-queens, and the plateaus and local minima that defeat hill climbing on the 8-puzzle. Includes worked boards, traced runs that succeed and that stop, and an interactive 8-queens board.
 
 ## Related topics
 

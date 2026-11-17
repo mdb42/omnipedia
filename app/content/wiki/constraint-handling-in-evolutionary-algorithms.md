@@ -5,7 +5,7 @@ tags: evolutionary computation, genetic algorithms, constrained optimization, pe
 topic: genetic-algorithms
 ---
 
-Consider a two-variable problem that has served as a benchmark for constrained evolutionary algorithms since the 1990s. It asks for the minimum of $f(x) = (x_1 - 10)^3 + (x_2 - 20)^3$ over the box $13 \le x_1 \le 100$, $0 \le x_2 \le 100$, subject to two constraints. The point must lie outside the circle of radius 10 around $(5, 5)$ and inside the circle of radius 9.1 around $(6, 5)$. The feasible region is the thin crescent between the two circles, and it covers 0.0067% of the box. A population of 50 points scattered uniformly over the box contains no feasible point at all with probability 0.997. The objective, meanwhile, keeps decreasing toward the corner $(13, 0)$, which lies just outside the crescent. An [[what-is-evolutionary-computation|evolutionary algorithm]] (EA) that knows only the objective will find that corner, not the answer. How should an algorithm that sees only scores be told about the crescent?
+Consider a two-variable problem that has served as a benchmark for constrained evolutionary algorithms since the 1990s. It asks for the minimum of $f(x) = (x_1 - 10)^3 + (x_2 - 20)^3$ over the box $13 \le x_1 \le 100$, $0 \le x_2 \le 100$, subject to two constraints. The point must lie outside the circle of radius 10 around $(5, 5)$ and inside the circle of radius 9.1 around $(6, 5)$. The feasible region is the thin crescent between the two circles, and it covers 0.0067% of the box. A population of 50 points scattered uniformly over the box contains no feasible point at all with probability 0.997. The objective, meanwhile, keeps decreasing toward the corner $(13, 0)$, which lies just outside the crescent. An [[what-is-evolutionary-computation|evolutionary algorithm]] (EA) that knows only the objective will find that corner, not the answer. The methods of this article are the ways an algorithm that sees only scores can be told about the crescent.
 
 Most real optimization problems have constraints of this kind: capacities, budgets, physical limits, compatibility rules. They pose a particular difficulty for EAs, because the variation operators are blind to them. Two feasible parents can have an infeasible child, and nothing in mutation or crossover knows where the feasible region is (Eiben and Smith, 2015, ch. 13). The [[schema-theorem|schema theorem]] and the rest of this unit so far assumed that every string is a valid candidate. **Constraint handling** is the set of techniques that decide what the algorithm does with candidates that are not.
 
@@ -34,7 +34,7 @@ $$\mathrm{CV}(x) = \sum_{j=1}^{J} \max\big(0,\, g_j(x)\big),$$
 
 with equality constraints included in their relaxed form. $\mathrm{CV}(x) = 0$ exactly when $x$ is feasible. Constraints are often measured in different units, so they are usually normalized first, for example by dividing each one by a constant of its own size. Then no single constraint dominates the sum.
 
-How have evolutionary methods approached such problems? In the mid-1990s, Michalewicz and Schoenauer (1996) surveyed the methods proposed so far. They found the experimental results on many test cases disappointing, and proposed a set of eleven test cases for future comparisons. Surveys of that period sorted the methods into four categories: preserving feasibility, penalty functions, searching for feasibility, and hybrids (Koziel and Michalewicz, 1999). Koziel and Michalewicz added **decoders** as a fifth. Coello Coello (2002) gave a longer survey, organized as:
+Evolutionary methods have approached such problems in several ways. In the mid-1990s, Michalewicz and Schoenauer (1996) surveyed the methods proposed so far. They found the experimental results on many test cases disappointing, and proposed a set of eleven test cases for future comparisons. Surveys of that period sorted the methods into four categories: preserving feasibility, penalty functions, searching for feasibility, and hybrids (Koziel and Michalewicz, 1999). Koziel and Michalewicz added **decoders** as a fifth. Coello Coello (2002) gave a longer survey, organized as:
 
 - penalty functions;
 - special representations and operators;
@@ -71,11 +71,9 @@ Without the constraint the minimum is at $x = 2$. With it, the best feasible poi
 
 $$x_R = \frac{2 + R}{1 + R} = 1 + \frac{1}{1 + R}.$$
 
-This lies to the right of 1, in the infeasible region, for every finite $R$. The violation $1/(1 + R)$ shrinks as the weight grows but never reaches zero. The reason is visible in the derivative. The slope of the penalty term, $2R(x - 1)$, is zero at $x = 1$. So the penalty cannot resist the objective's pull, $f'(1) = -2$, until $x$ has moved past the boundary.
+For $x \le 1$ the penalty is zero and $F(x) = (x - 2)^2$ decreases all the way to the boundary, so no feasible point is the minimizer: $F$ is still decreasing at $x = 1$, where its slope from the right is $2(1 - 2) + 0 = -2$. The minimizer is therefore $x_R$. It lies to the right of 1, in the infeasible region, for every finite $R$. The violation $1/(1 + R)$ shrinks as the weight grows but never reaches zero. The reason is visible in the derivative. The slope of the penalty term, $2R(x - 1)$, is zero at $x = 1$. So the penalty cannot resist the objective's pull, $f'(1) = -2$, until $x$ has moved past the boundary.
 
-**Check your understanding.** Before reading the linear case: for which weights $R$ will the linear penalty $F(x) = (x - 2)^2 + R(x - 1)$ put its minimum exactly at the boundary?
-
-**Linear penalty.** For $x > 1$, $F(x) = (x - 2)^2 + R(x - 1)$ and $F'(x) = 2(x - 2) + R$, which is zero at $x = 2 - R/2$. That point lies to the right of 1 only if $R < 2$. If $R \ge 2$, then $F'(x) > 0$ for every $x > 1$, so $F$ increases away from the boundary and the minimizer is $x^* = 1$ exactly. So the answer is $R \ge 2$. The threshold is the multiplier: the penalty's constant slope $R$ must at least match the objective's pull $\lambda = 2$ at the boundary.
+**Linear penalty.** The linear penalty puts its minimum exactly at the boundary for every weight $R \ge 2$, and to the right of it for $R < 2$. For $x > 1$, $F(x) = (x - 2)^2 + R(x - 1)$ and $F'(x) = 2(x - 2) + R$, which is zero at $x = 2 - R/2$. That point lies to the right of 1 only if $R < 2$, and then it is the minimizer, with violation $1 - R/2$. If $R \ge 2$, then $F'(x) = 2(x - 1) + (R - 2) > 0$ for every $x > 1$, so $F$ increases away from the boundary on the right. On the left, $F(x) = (x - 2)^2$ decreases toward the boundary, as before. So the minimizer is $x^* = 1$ exactly. The threshold is the multiplier: the penalty's constant slope $R$ must at least match the objective's pull $\lambda = 2$ at the boundary.
 
 | $R$ | Quadratic $x_R$ | Violation | Linear $x_R$ | Violation |
 |---|---|---|---|---|
@@ -94,7 +92,7 @@ The linear penalty pays for exactness with a kink at the boundary, where $F$ is 
 
 ### Static, dynamic and adaptive penalties
 
-If the right weight depends on the problem, how should it be set? The variants differ in exactly that.
+The right weight depends on the problem, and the variants below differ in how they set it.
 
 **Static penalties** keep the weights fixed for the whole run. Homaifar, Qi, and Lai (1994) defined several levels of violation for each constraint, each level with its own coefficient that grows with the level. The method needs many parameters, $m(2l + 1)$ for $m$ constraints and $l$ levels according to Coello Coello (2002), and their values depend on the problem.
 
@@ -143,9 +141,7 @@ Take six points of the benchmark problem from the introduction, g06, which is de
 
 The worst feasible objective value is B's, so $f_{\text{worst}} = -3250$, and each infeasible point's fitness is $-3250$ plus its violation.
 
-**Check your understanding.** F has a better objective than B by more than 3,700, and it misses the crescent by a violation of only 0.0006. Which wins a tournament between them?
-
-B wins, by rule 1: it is feasible and F is not. The size of F's violation and the size of its lead in objective play no part. The other tournaments follow the same pattern:
+**Example (a tournament between B and F).** F has a better objective than B by more than 3,700, and it misses the crescent by a violation of only 0.0006. B still wins a tournament between them, by rule 1: it is feasible and F is not. The size of F's violation and the size of its lead in objective play no part. The other tournaments follow the same pattern:
 
 - A against C: both feasible, so the lower objective wins, A (rule 2).
 - D against E: both infeasible, so the smaller violation wins, E (rule 3), although D has the better objective.
@@ -153,7 +149,7 @@ B wins, by rule 1: it is feasible and F is not. The size of F's violation and th
 
 Sorting by $F$ ranks the six as A, C, B, F, E, D: the feasible points by objective, then the infeasible ones by violation.
 
-How does a penalty compare? A static quadratic penalty $f + R \sum_j \max(0, g_j)^2$ ranks the six by a single number whose meaning depends on $R$:
+A penalty ranks the same six points differently for each weight. A static quadratic penalty $f + R \sum_j \max(0, g_j)^2$ ranks the six by a single number whose meaning depends on $R$:
 
 - With $R = 10^2$ it ranks D, E, F, A, C, B, all three infeasible points first. The penalties (at most $10^2 \times 0.11^2 = 1.21$) are tiny next to differences in $f$ of hundreds.
 - With $R = 10^6$ it ranks F, A, C, B, E, D. D and E are now heavily penalized, but F's penalty, $10^6 \times 0.00058^2 \approx 0.34$, is still smaller than its lead in objective over A, so the infeasible F is ranked best.
@@ -178,9 +174,7 @@ The population is ranked by a procedure like bubble sort:
 
 Selection then takes the top of the ranking.
 
-**Check your understanding.** What ranking does the procedure give with $P_f = 0$?
-
-The over-penalized one. Every comparison involving an infeasible individual is then decided by penalty, so, like Deb's rules, the ranking places every feasible individual above every infeasible one. At the other extreme, with $P_f$ close to 1, the constraints are ignored in comparisons involving infeasible individuals. Runarsson and Yao argued that $P_f$ should be below $1/2$ to bias the search against infeasible solutions, and they used $P_f = 0.45$.
+**Example (the extreme $P_f = 0$).** With $P_f = 0$ the procedure gives the over-penalized ranking. Every comparison involving an infeasible individual is then decided by penalty, and a feasible individual, whose penalty is zero, wins it. So, like Deb's rules, the ranking places every feasible individual above every infeasible one. At the other extreme, with $P_f$ close to 1, the constraints are ignored in comparisons involving infeasible individuals. Runarsson and Yao argued that $P_f$ should be below $1/2$ to bias the search against infeasible solutions, and they used $P_f = 0.45$.
 
 Here is the procedure on the six points of the previous section, with $P_f = 0.45$ and the quadratic loss as penalty (0 for A, B and C; 0.0121 for D, 0.0056 for E, $3.4 \times 10^{-7}$ for F). The initial order is random, as in Runarsson and Yao's procedure; with seed 1 of the script it is E, A, C, B, F, D. Each comparison draws a uniform number $u$. If both individuals are feasible, or if $u < 0.45$, they are compared by $f$, otherwise by penalty.
 
@@ -212,7 +206,7 @@ A **decoder** changes the representation so that every genotype maps to a feasib
 
 **Feasibility-preserving operators** keep the population feasible by construction. Suppose the constraint is that a tour visits every city exactly once. A tour represented as a permutation, and changed only by operators that turn permutations into permutations, never violates it. More generally, initializing inside the feasible region and using operators that are closed over it, such as arithmetic crossover over a convex region, keeps every individual feasible.
 
-Both decoders and preserving operators depend on knowing the structure of the feasible region. That is why they are effective where they apply, and unavailable for constraints that are known only through a black-box function. How do the families that judge infeasible candidates compare in practice? The rest of the article tests them on g06.
+Both decoders and preserving operators depend on knowing the structure of the feasible region. That is why they are effective where they apply, and unavailable for constraints that are known only through a black-box function. The rest of the article compares two of the families that judge infeasible candidates, penalties and Deb's rules, on g06.
 
 ## A worked example: g06
 
@@ -226,6 +220,14 @@ $$\begin{aligned}
 \end{aligned}$$
 
 Both constraints are active at the optimum, which is the lower intersection of the two circles. Setting $g_1 = g_2 = 0$ and subtracting gives $(x_1 - 5)^2 - (x_1 - 6)^2 = 100 - 82.81$, that is $2x_1 - 11 = 17.19$, so $x_1^* = 14.095$. Then $x_2^* = 5 - \sqrt{100 - 9.095^2} = 0.8429608$, and $f(x^*) = -6961.81388$.
+
+**Why that point is the optimum.** It has the smallest $x_1$ and the smallest $x_2$ of any feasible point, and $f$ increases with each variable.
+
+- *Smallest $x_1$.* A feasible point satisfies $(x_1 - 5)^2 + (x_2 - 5)^2 \ge 100$ and $(x_1 - 6)^2 + (x_2 - 5)^2 \le 82.81$. Subtracting the second from the first gives $(x_1 - 5)^2 - (x_1 - 6)^2 \ge 17.19$, that is $2x_1 - 11 \ge 17.19$, so $x_1 \ge 14.095$.
+- *Smallest $x_2$.* The second constraint gives $x_2 \ge 5 - \sqrt{82.81 - (x_1 - 6)^2}$. For $x_1 \ge 14.095$ the square root shrinks as $x_1$ grows, so it is largest at $x_1 = 14.095$, where $82.81 - 8.095^2 = 17.281 = 100 - 9.095^2$. So $x_2 \ge 5 - \sqrt{17.281} = 0.8429608$.
+- *Monotone objective.* On the feasible region, $\partial f / \partial x_1 = 3(x_1 - 10)^2 > 0$. The second constraint also gives $x_2 \le 5 + 9.1 < 20$, so $\partial f / \partial x_2 = 3(x_2 - 20)^2 > 0$.
+
+The point $x^*$ attains both lower bounds and is feasible, so every other feasible point has a larger $x_1$ or a larger $x_2$, and a larger $f$.
 
 The script `tools/experiments/evolution/constraints.py` in the site repository checks these values and compares constraint-handling methods on this problem. Constraints are normalized as $g_1 / 100$ and $g_2 / 82.81$, and $\mathrm{CV}$ is the sum of their positive parts. The script confirms the numbers of the introduction:
 
@@ -244,9 +246,7 @@ All methods share one real-coded genetic algorithm and differ only in how two in
 
 Each run lasts 1,000 generations, or 50,050 evaluations, and returns the best individual of its final population by its own comparison rule. Each method was run with the same 30 seeds.
 
-**Check your understanding.** Given the six-point rankings above, what should we expect a quadratic penalty with $R = 10^2$ to return?
-
-The corner $(13, 0)$, point D, which that penalty ranked first of the six. The table confirms it:
+**Example (what the weakest penalty returns).** A quadratic penalty with $R = 10^2$ returns the corner $(13, 0)$, point D, which that penalty ranked first of the six points above. All 30 of its runs ended there:
 
 | Method | Runs returning a feasible point | $f$ of feasible returns, median (IQR) | Infeasible returns: median $f$, median CV |
 |---|---|---|---|
@@ -273,7 +273,7 @@ Several points stand out.
 
 ### The GA found the penalized minimum
 
-Were the penalty runs a failure of the search or of the penalty? The question can be settled without any evolution, by minimizing the penalized objective $F$ directly with a numerical optimizer for each weight. The quadratic penalty used L-BFGS-B from five starting points. The linear penalty used a refined grid search, since its kinks defeat gradient methods (`constraint_examples.py`, rounded as shown).
+The infeasible returns of the penalty runs were the penalty's doing, not a failure of the search. This can be settled without any evolution, by minimizing the penalized objective $F$ directly with a numerical optimizer for each weight. The quadratic penalty used L-BFGS-B from five starting points. The linear penalty used a refined grid search, since its kinks defeat gradient methods (`constraint_examples.py`, rounded as shown).
 
 {{figure: g06-region.svg | Left: problem g06 near its feasible region. The feasible set (green) is a thin crescent outside the dashed circle of radius 10 and inside the dash-dotted circle of radius 9.1; gray lines are contours of the objective, which decreases toward the bottom. The optimum (star) is the lower tip of the crescent, and the unconstrained minimum over the box is the corner (13, 0) (cross). Right, zoomed: follow the dotted line through the minimizers of the quadratic penalty function for weights from 10² to 10¹². It stays on the bottom edge up to about 10⁶, then climbs toward the optimum, reaching it only in the limit.}}
 
@@ -294,7 +294,7 @@ The last column comes from the first-order condition at the minimizer. The plan 
 
 $$g_j(x_R) \approx \frac{\lambda_j}{2R}.$$
 
-Each violation falls in proportion to $1/R$, exactly as in the one-variable example, where $\lambda = 2$ and the violation was $1/(1 + R)$. With the multipliers $1.10 \times 10^5$ and $1.02 \times 10^5$, the prediction is accurate from $R = 10^8$ on. Below that, $x_R$ is too far from $x^*$ for the approximation, and the bound $x_1 \ge 13$ and the edge $x_2 = 0$ take over. To get the violation below $10^{-6}$, the weight must exceed about $10^{11}$. At that point the penalty term is so large that tiny violations dominate every comparison. That is exactly the situation in which, as Runarsson and Yao (2000) observed, the search loses the ability to cross infeasible regions.
+Each violation falls in proportion to $1/R$, as in the one-variable example. There $\lambda = 2$, so the prediction is $2/(2R) = 1/R$, against an exact violation of $1/(1 + R)$; the two agree to within 1 percent from $R = 100$ on. With the multipliers $1.10 \times 10^5$ and $1.02 \times 10^5$, the prediction is accurate from $R = 10^8$ on. Below that, $x_R$ is too far from $x^*$ for the approximation, and the bound $x_1 \ge 13$ and the edge $x_2 = 0$ take over. To get the violation below $10^{-6}$, the weight must exceed about $10^{11}$. At that point the penalty term is so large that tiny violations dominate every comparison. That is exactly the situation in which, as Runarsson and Yao (2000) observed, the search loses the ability to cross infeasible regions.
 
 The linear penalty's minimizer, found the same way, is infeasible for $R = 10^4$, $3 \times 10^4$, $10^5$ and $1.05 \times 10^5$. At $10^5$ it is $(13.837, 0.375)$, with $f = -7502.12$ and $\mathrm{CV} = 0.0052$, close to the GA's infeasible returns at that weight. From $1.1 \times 10^5$ on it is the optimum itself, just above the larger multiplier, $1.097 \times 10^5$. The threshold that the theory predicts shows up between $1.05 \times 10^5$ and $1.1 \times 10^5$, where the multiplier says it should, just as $R = 2$ did in one variable.
 
@@ -304,7 +304,7 @@ These numbers describe one plain genetic algorithm on one problem at one budget.
 
 The lessons that carry over concern the mechanisms. The weight of a penalty is a real parameter, with a threshold that depends on the problem. Quadratic penalties are never exact, and a linear penalty is exact only above the largest Lagrange multiplier, which the one-variable example and g06 both showed. On g06, when a penalized GA returned an infeasible point, the fault lay in the penalty: from $R = 10^4$ to $10^8$, the GA had found the minimizer of the penalized function to within a fraction of a unit. Comparison rules that put feasibility first, such as Deb's, trade tuning for a risk of stagnation. Stochastic ranking sits between the two, and decoders and repair avoid the question when the structure of the feasible region is known.
 
-With the parts of a genetic algorithm now in place, from encoding and selection to operators, theory and constraints, the unit turns to applying them. How does a binary GA built from these parts do on standard test functions, and how much does a single run tell us? The course's second assignment, [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]], is the first case.
+With the parts of a genetic algorithm now in place, from encoding and selection to operators, theory and constraints, the unit turns to applying them. The course's second assignment, [[de-jong-test-functions-ga|a binary GA on De Jong's test functions]], is the first case. It reports how a binary GA built from these parts does on standard test functions, and shows over thirty seeds how little a single run can settle.
 
 ## References
 

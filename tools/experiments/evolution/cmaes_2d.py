@@ -236,6 +236,55 @@ def angle_deg(es):
     return (a + 90) % 180 - 90
 
 
+def reference_pass():
+    """Numbers added to the article by the reference pass (default parameters for n = 10)."""
+    print('\n== Reference pass (Nov 2026)')
+    n, lam, mu = 10, 10, 5
+    raw = [math.log((lam + 1) / 2) - math.log(i) for i in range(1, mu + 1)]
+    w = [v / sum(raw) for v in raw]
+    sq = [v * v for v in w]
+    mueff = 1 / sum(sq)
+    print("   w^2 =", " ".join(f"{v:.4f}" for v in sq), f"sum {sum(sq):.4f}, mu_eff {mueff:.3f}")
+    assert [f"{v:.3f}" for v in w] == ["0.456", "0.271", "0.162", "0.085", "0.026"]
+    assert [f"{v:.4f}" for v in sq] == ["0.2082", "0.0733", "0.0263", "0.0073", "0.0007"]
+    assert f"{sum(sq):.4f}" == "0.3157" and f"{mueff:.3f}" == "3.167"
+    cc = (4 + mueff / n) / (n + 4 + 2 * mueff / n)
+    c1 = 2 / ((n + 1.3) ** 2 + mueff)
+    cmu = min(1 - c1, 2 * (0.25 + mueff + 1 / mueff - 2) / ((n + 2) ** 2 + mueff))
+    cs = (mueff + 2) / (n + mueff + 5)
+    assert f"{cc:.4f}" == "0.2950" and f"{cmu:.5f}" == "0.02355" and f"{cs:.4f}" == "0.2844"
+    # stationary path under a constant step: p = (a / c) y, longer than sqrt(mu_eff) y by sqrt((2 - c) / c)
+    a = math.sqrt(cc * (2 - cc) * mueff)
+    p = 0.0
+    for _ in range(200):
+        p = (1 - cc) * p + a * 1.0
+    gain = p / math.sqrt(mueff)
+    print(f"   constant step: path / normalized step = {gain:.4f}; sqrt((2 - c_c) / c_c) = {math.sqrt((2 - cc) / cc):.4f}")
+    assert abs(gain - math.sqrt((2 - cc) / cc)) < 1e-9 and f"{gain:.2f}" == "2.40"
+    assert 1 / math.sqrt(cc) <= gain < math.sqrt(2 / cc)
+    # variance recursion v <- (1 - c)^2 v + c (2 - c): fixed point 1, v_g = 1 - (1 - c)^(2g) from v_0 = 0
+    v = 0.0
+    for g in range(1, 41):
+        v = (1 - cs) ** 2 * v + cs * (2 - cs)
+        assert abs(v - (1 - (1 - cs) ** (2 * g))) < 1e-12
+    # from p_sigma = 0 the path is shorter than stationary for a few multiples of 1 / c_sigma generations
+    horizon = round(3 / cs)
+    print(f"   path variance from p = 0: after 1 generation {1 - (1 - cs) ** 2:.3f}, "
+          f"after {horizon} (3 / c_sigma) {1 - (1 - cs) ** (2 * horizon):.4f}")
+    assert 1 - (1 - cs) ** 2 < 0.5 and 1 - (1 - cs) ** (2 * horizon) > 0.99
+    # worked generation (n = 2, seed 1): direction of the mean's step against the long axis of the new C
+    d = CMA2("ellipse", 1).step()
+    step_angle = math.degrees(math.atan2(d["yw"][1], d["yw"][0]))
+    axis_angle = (math.degrees(math.atan2(d["B"][1][0], d["B"][0][0])) + 90) % 180 - 90
+    print(f"   worked generation: mean step at {step_angle:.1f} degrees, long axis of the new C at {axis_angle:.1f}")
+    assert f"{step_angle:.1f}" == "-34.8" and f"{axis_angle:.0f}" == "-36" and abs(step_angle - axis_angle) < 1.5
+    # decay of old information in the rank-mu update after 1 / c_mu generations
+    decay = (1 - cmu) ** (1 / cmu)
+    print(f"   (1 - c_mu)^(1 / c_mu) = {decay:.3f}; 1/e = {math.exp(-1):.3f}")
+    assert f"{decay:.3f}" == "0.364" and decay < math.exp(-1) < 0.37
+    print("   all reference-pass checks passed")
+
+
 if __name__ == "__main__":
     worked()
     print()
@@ -256,3 +305,4 @@ if __name__ == "__main__":
                     hit = g
                     break
             print(f"{name:10s} {str(kw):22s} generations to f(m) <= 1e-8: {hit}")
+    reference_pass()

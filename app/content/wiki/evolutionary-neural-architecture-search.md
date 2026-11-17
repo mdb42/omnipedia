@@ -5,7 +5,7 @@ tags: evolutionary computation, neuroevolution, neural architecture search, hype
 topic: neuroevolution
 ---
 
-Suppose we want a convolutional network for CIFAR-10, and we have decided its outer skeleton: a stem, three stacks of repeated cells, downsampling between stacks, and a classifier at the end. What remains is the cell. It is a small directed graph whose vertices apply operations such as a 3×3 convolution or a max pool. Even with only seven vertices, there are hundreds of thousands of ways to wire one. Each candidate costs a full training run to judge, and two training runs of the same candidate give different accuracies. Can a search choose the cell better than a person can, and is evolution a good way to search?
+Suppose we want a convolutional network for CIFAR-10, and we have decided its outer skeleton: a stem, three stacks of repeated cells, downsampling between stacks, and a classifier at the end. What remains is the cell. It is a small directed graph whose vertices apply operations such as a 3×3 convolution or a max pool. Even with only seven vertices, there are hundreds of thousands of ways to wire one. Each candidate costs a full training run to judge, and two training runs of the same candidate give different accuracies. This article describes how a search chooses the cell, and what the evidence says about evolution as the way to search: it is among the strongest simple methods, and its results have to be read against random search.
 
 Choosing the cell by search instead of by hand is **neural architecture search** (NAS). It splits the work differently from the methods earlier in this unit. From [[fixed-topology-neuroevolution|weight evolution]] to [[neat-augmenting-topologies|NEAT]] and [[cppns-and-hyperneat|HyperNEAT]], evolution produced the network itself, weights included, and scored it on a task. In architecture search for deep learning, evolution (or another search method) proposes only the architecture. Gradient descent trains its weights, and the trained network's validation accuracy is the fitness. A search can afford thousands or tens of thousands of proposals, not millions, and nearly all the computation goes into training them.
 
@@ -37,7 +37,7 @@ The search space matters as much as the search. Most work after 2017 searched ov
 
 The method that made NAS prominent was not evolutionary. Zoph and Le (2017) trained a recurrent network, the controller, to emit architecture descriptions token by token. They updated it with the REINFORCE policy gradient, using each sampled network's validation accuracy as the reward. Their controller trained 12,800 architectures for CIFAR-10, with 800 networks training at once on 800 GPUs. The best architecture, widened by 40 filters per layer, reached a test error of 3.65%. The follow-up that introduced the cell-based NASNet search space ran on 500 GPUs for four days (Zoph et al., 2018).
 
-Those budgets are the backdrop for everything below. They put NAS out of reach of most laboratories, and they made the efficiency of the search strategy a first-order question. Could a simpler search do as well?
+Those budgets are the backdrop for everything below. They put NAS out of reach of most laboratories, and they made the efficiency of the search strategy a first-order question. The next two sections describe a simpler search, evolution: first at large scale on its own, then in a controlled comparison in which it ended with accuracy similar to reinforcement learning's.
 
 ## Large-scale evolution
 
@@ -66,15 +66,13 @@ A year later Real, Aggarwal, Huang and Le (2019) searched the same NASNet cell s
 
 The usual way to keep the population at size $P$ is to remove the worst member of the sample; the paper calls that **non-aging evolution**. Under aging, every model dies after $P$ further cycles. So a lineage persists only if its architecture keeps producing accurate children.
 
-### How long does a model live?
+### How long a model lives
 
 The difference in lifetimes is easy to work out. Under aging the population is a queue. A model enters at the back, moves forward one place per cycle, and leaves at the front after exactly $P$ cycles, whatever its accuracy.
 
 Under non-aging evolution a model leaves only when it is drawn into a cycle's sample and is the worst of that sample. Take the settings of the experiment below: a sample of $S = 10$ drawn with replacement from $P = 100$. A given member is drawn in a cycle with probability $1 - (1 - 1/P)^S = 1 - 0.99^{10} = 0.0956$. Even then it leaves only if every other member drawn scored higher.
 
-**Check your understanding.** Under non-aging evolution, how often does the member with the highest observed accuracy leave the population?
-
-Essentially never. It is never the worst of a sample that contains any other member. Short of a sample made of ten copies of it, it stays, and members near the top leave very rarely. Non-aging evolution keeps its best-scoring models indefinitely. Aging gives every model the same fixed lifetime.
+**Example (the best member under non-aging evolution).** Under non-aging evolution, the highest observed accuracy essentially never leaves the population. The member holding it is never the worst of a sample that contains a member with a lower score. It can leave only if every member drawn has exactly its score. Either all ten draws pick it, which has probability $(1/100)^{10} = 10^{-20}$ in a cycle, or the others drawn tie with it, as a copy of the same cell with the same score does. In a tie the script removes the tied member drawn first, and the score stays in the population with the other. Members near the top leave very rarely. Non-aging evolution keeps its best scores indefinitely. Aging gives every model the same fixed lifetime.
 
 ### Why aging might help
 
@@ -154,9 +152,7 @@ A run's result is the cell with the highest validation accuracy it observed. It 
 
 Two facts about the table bound what any search can achieve. First, the cell with the best mean validation accuracy is not the cell with the best mean test accuracy. It scores 94.23% on test, so even a search that finds it has a regret of 0.083 points. Second, the three training runs of a cell differ in validation accuracy by a median of 0.62 points (interquartile range 0.38 to 0.98). That is wider than most of the differences the search is trying to resolve.
 
-**Check your understanding.** With noisy evaluations, should random search end with a better pick after 1,500 queries than after 300?
-
-Not necessarily, and here it ends worse. The table below gives a median regret of 0.906 at 1,500 queries against 0.738 at 300. The search keeps the single highest observation, and more queries mean more chances for a lucky training run to win. The third finding below explains this in full.
+**Example (more queries, worse pick).** With noisy evaluations, random search does not necessarily end with a better pick after 1,500 queries than after 300, and here it ends worse. The table below gives a median regret of 0.906 at 1,500 queries against 0.738 at 300. The search keeps the single highest observation, and more queries mean more chances for a lucky training run to win. The third finding below explains this in full.
 
 Median test regret in percentage points, with interquartile ranges, over 30 runs:
 
@@ -181,7 +177,7 @@ The curves in the figure come from `tools/experiments/evolution/aging_evolution_
 
 ### What aging does to lucky models
 
-If aging made no difference to the final pick, did it do anything at all? Real et al.'s (2019) argument for aging is about the population: under non-aging evolution a model that scored well by luck stays and keeps winning tournaments. The traces script measures this directly in the noisy condition. Call a member's **luck** its observed validation accuracy minus the mean of its cell's three training runs. It is the part of its score that retraining would not reproduce, and a random query has a luck of zero on average.
+Aging made no measurable difference to the final pick, but it did change the population. Real et al.'s (2019) argument for aging is about the population: under non-aging evolution a model that scored well by luck stays and keeps winning tournaments. The traces script measures this directly in the noisy condition. Call a member's **luck** its observed validation accuracy minus the mean of its cell's three training runs. It is the part of its score that retraining would not reproduce, and a random query has a luck of zero on average.
 
 {{figure: population-luck.svg | Left, the mean luck of the 100 members of the population after each cycle, median and interquartile range over 30 runs. Notice that under aging it stays at zero, while under non-aging it climbs steadily, to about a third of a percentage point after 1,400 cycles. Right, the age of the oldest member: under aging it is always 99 cycles, under non-aging it grows with the run, because the first members to score well are never removed.}}
 
@@ -214,7 +210,7 @@ Evolution earned its place in architecture search with a modest set of claims. A
 
 The random-search studies are a reminder that applies to all of it. The search space and the training recipe determine much of the result. A search strategy has to be judged against random search under the same protocol, over repeated runs, as the [[no-free-lunch-theorems|no free lunch]] results and ordinary [[significance-testing|significance testing]] would both suggest.
 
-In every search so far, the network had a fixed task with fixed inputs and outputs. What if the body that the network controls is evolving too, so that each change to the body changes what the network must sense and drive? The course's final project took that on with a NEAT written from scratch: [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]].
+In every search so far, the network had a fixed task with fixed inputs and outputs. In the course's final project the body that the network controls evolved too, so that each change to the body changed what the network had to sense and drive. [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]] describes that project, built on a NEAT written from scratch.
 
 ## References
 

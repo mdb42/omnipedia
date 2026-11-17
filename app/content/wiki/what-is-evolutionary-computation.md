@@ -23,9 +23,7 @@ Before building an optimizer, it helps to be clear about what an optimization pr
 
 The classification matters because an EA is, at heart, an optimizer.
 
-**Check your understanding.** [[genetic-programming|Genetic programming]] uses an EA to fit formulas to data. That is a modeling problem, yet an EA is an optimizer. How can it apply?
-
-A modeling problem becomes an optimization problem once the candidate models are treated as the inputs. The error on the known examples is then the quantity to minimize. That is exactly how genetic programming fits formulas to data. Simulation is different. There an evolutionary process can itself be the model being run, as in studies of artificial life, where the interest lies in what evolves rather than in a single best answer.
+**Example (an optimizer on a modeling problem).** An EA applies to a modeling problem by recasting it as optimization over candidate models. [[genetic-programming|Genetic programming]] uses an EA to fit formulas to data, which is a modeling problem, although an EA is an optimizer. A modeling problem becomes an optimization problem once the candidate models are treated as the inputs. The error on the known examples is then the quantity to minimize. That is exactly how genetic programming fits formulas to data. Simulation is different. There an evolutionary process can itself be the model being run, as in studies of artificial life, where the interest lies in what evolves rather than in a single best answer.
 
 ## The general scheme
 
@@ -44,9 +42,7 @@ Two forces drive the loop. **Variation** (recombination and mutation) creates ne
 
 {{figure: loop.svg | The general scheme as a cycle. The population is evaluated, parents are selected from it, recombined and mutated into λ offspring, the offspring are evaluated, and survivor selection forms the next population of μ, drawing on the parents too in the (μ + λ) scheme. Notice that the two selection steps (blue outlines) only choose among existing candidates, and the two variation steps (orange outlines) are the only places where new candidates appear.}}
 
-**Check your understanding.** Suppose we switch off recombination and mutation and run the loop with selection alone. What happens to the population? And what if we keep variation but select at random?
-
-Neither half works alone. Selection without variation can only pick among what already exists: with a survivor selection that keeps the best, the population fills with copies of its best initial members and then stops changing. Variation without selection is random search.
+**Example (each half alone).** Neither half works alone. Suppose first that recombination and mutation are switched off and the loop runs with selection alone, and then that variation is kept but selection is made at random. Selection without variation can only pick among what already exists: with a survivor selection that keeps the best, the population fills with copies of its best initial members and then stops changing. Variation without selection is a blind random walk. The population wanders through the search space with no bias toward better candidates, so it finds good ones only by chance. It shares that weakness with random search, but its candidates are not even independent draws, since each is a small change to an existing one.
 
 The two kinds of step pull in opposite directions, which is why their balance is the main tuning question in every EA. Selection concentrates the population on what it already does well. In doing so it removes the differences that variation needs. Variation spreads the population out again, and in doing so it mostly produces candidates that are worse than their parents. The sections below take the parts of the scheme one at a time. The traced run after them shows how they interact.
 
@@ -139,9 +135,7 @@ The tournament gives the best individual three and a half times as many expected
 
 **Mutation.** With $p_m = 1/8$ on 8 bits, the number of flipped bits follows a [[binomial-distribution|binomial distribution]] with mean $8 \times 1/8 = 1$.
 
-**Check your understanding.** Each child gets one flip on average. Roughly what share of children come out of mutation with no flip at all?
-
-About a third. A child is left unchanged with probability $(7/8)^8 = 0.344$. It has exactly one bit flipped with probability $8 \cdot (1/8)(7/8)^7 = 0.393$, two with probability 0.196, and three or more with probability 0.067 (rounded to three decimals). "One flip on average" hides a wide spread. The same holds for long strings: with $p_m = 1/L$, the probability of no flip is $(1 - 1/L)^L$, which tends to $1/e \approx 0.368$ as $L$ grows (0.364 for $L = 50$).
+**Example (children with no flip).** About a third of the children come out of mutation with no flip at all, although each child gets one flip on average. A child is left unchanged with probability $(7/8)^8 = 0.344$. It has exactly one bit flipped with probability $8 \cdot (1/8)(7/8)^7 = 0.393$, and exactly two with probability $\binom{8}{2} (1/8)^2 (7/8)^6 = 0.196$. That leaves $1 - 0.344 - 0.393 - 0.196 = 0.067$ for three or more (each rounded to three decimals). "One flip on average" hides a wide spread. The same holds for long strings: with $p_m = 1/L$, the probability of no flip is $(1 - 1/L)^L$, which tends to $1/e \approx 0.368$ as $L$ grows (0.364 for $L = 50$).
 
 **Crossover.** One-point crossover of two parents can only produce something new where the parents differ, and only when the cut separates two such positions. D (11101100) and C (01001100) differ only at positions 1 and 3. A cut after bit 1 or bit 2 separates them. A cut after bit 3 or later, five of the seven possible cuts, returns two exact copies of the parents. Crossover between similar parents is mostly a copying operation, which is why it loses its power as a population converges.
 
@@ -183,22 +177,18 @@ Each part of the scheme shows up in this short run.
 
 The run also shows the loss of diversity that selection causes. By generation 1 the population already contained duplicates, and generation 2 produced nothing usable.
 
-**Check your understanding.** The run used 20 evaluations. How many would a random search need, on average, to hit the all-ones string among the 256 strings of 8 bits?
-
-Each uniform draw succeeds with probability $1/256$, so a random search needs 256 draws on average. Twenty evaluations looks like a large saving. One lucky run proves nothing, however, and the next section measures the loop properly.
+**Example (random search on the same problem).** A random search needs 256 evaluations on average to hit the all-ones string among the $2^8 = 256$ strings of 8 bits, against the 20 this run used. Each uniform draw succeeds with probability $1/256$, and the mean number of independent draws up to the first success is the reciprocal of that probability. Twenty evaluations looks like a large saving. One lucky run proves nothing, however, and the next section measures the loop properly.
 
 ## What the loop costs
 
-Is the loop actually efficient, or did the hand-traced run just get lucky? The same script runs four methods on OneMax with $L = 50$, thirty times each with seeds 1000 to 1029. It records the number of evaluations needed to reach the all-ones string, with a budget of 100,000 evaluations:
+A proper measurement shows that the loop is far more efficient than random search, and also that it is not the cheapest method on this problem. The script `tools/experiments/evolution/onemax_loop.py` runs four methods on OneMax with $L = 50$, thirty times each with seeds 1000 to 1029. It records the number of evaluations needed to reach the all-ones string, with a budget of 100,000 evaluations:
 
 - **Random search** draws strings uniformly.
 - **The $(1+1)$ EA** keeps a single string, mutates it with $p_m = 1/L$, and keeps the child if it is at least as good.
 - **A population EA** uses the scheme of the hand-traced run with $\mu = \lambda = 20$.
 - **A bit-by-bit method** flips each position once, in order, and keeps the flip if fitness rises.
 
-**Check your understanding.** Before reading the table, predict the order. Will the population EA, with crossover and twenty individuals, need fewer evaluations than the single-string $(1+1)$ EA?
-
-It will not: the population EA needed a median of 650 evaluations against 411. The section after the table explains why.
+**Example (the population is not the faster method).** The population EA, with crossover and twenty individuals, did not need fewer evaluations than the single-string $(1+1)$ EA: it needed a median of 650 against 411. The table gives the full order, and the two subsections after it explain the result.
 
 | Method | Runs solved | Evaluations, median | Interquartile range |
 |---|---|---|---|
@@ -215,7 +205,11 @@ The curves show where each method spends its evaluations.
 
 **Random search.** A random string has about 25 ones, with a standard deviation of $\sqrt{50 \cdot \tfrac14} \approx 3.5$. The best of $m$ independent strings creeps up only slowly with $m$: the median best was 31 after 20 draws, 36 after 1,000 and 37 after 1,500. It never comes close. The chance that a random 50-bit string is all ones is $2^{-50}$, and after 100,000 draws the best string found typically has 40 ones.
 
-**The $(1+1)$ EA.** It reached a median of 42 after 100 evaluations, 47 after 200 and 49 after 400. Its last few ones cost the most. Once only $i$ zeros remain, an improving mutation must flip one of those $i$ positions without flipping a one elsewhere. That happens with probability at least $i/(eL)$ per evaluation. The [[fitness-landscapes|fitness landscapes]] article turns this bound into the $e L \ln L$ estimate of the run time.
+**The $(1+1)$ EA.** It reached a median of 42 after 100 evaluations, 47 after 200 and 49 after 400. Its last few ones cost the most. Once only $i$ zeros remain, a mutation improves the string only if it flips more of those $i$ zeros than it flips ones. The simplest way to do that is to flip exactly one of the $i$ zeros and none of the other $L - 1$ bits, which has probability
+
+$$i \cdot \frac{1}{L} \left(1 - \frac{1}{L}\right)^{L-1} \ge \frac{i}{eL}$$
+
+per evaluation. The inequality is $(1 - 1/L)^{L-1} \ge 1/e$. For $L = 1$ the left side is 1. For $L \ge 2$ it holds because $\ln\bigl(1 + \tfrac{1}{L-1}\bigr) \le \tfrac{1}{L-1}$, so $(L-1) \ln\bigl(1 - \tfrac{1}{L}\bigr) = -(L-1) \ln\bigl(1 + \tfrac{1}{L-1}\bigr) \ge -1$. For $L = 50$ and $i = 1$ the bound is $1/(50e) \approx 0.0074$, so the expected wait for the last zero is at most $50e \approx 136$ evaluations. The experiment section of the [[fitness-landscapes|fitness landscapes]] article sums these waits over $i$ and obtains the bound $e L H_L \approx e L \ln L$ on the expected run time, where $H_L$ is the $L$-th harmonic number.
 
 That estimate has the right order of growth, which is known exactly. Droste, Jansen, and Wegener (2002) proved that the $(1+1)$ EA needs $\Theta(L \log L)$ evaluations in expectation on OneMax, and on every linear function of the bits. The logarithmic factor comes from the end of the run, when only a few zeros remain and a random mutation rarely hits one of them.
 
@@ -237,7 +231,7 @@ If a simple method can beat an EA on OneMax, when is the EA worth using? The sch
 - **Many local optima.** A method that only moves uphill from one point, such as [[hill-climbing|hill climbing]], stops at the first peak it reaches, as [[k-means|k-means]] stops at a local minimum of its objective. A population spread over the search space, together with recombination, can reach regions a single trajectory would not. [[fitness-landscapes|Fitness landscapes]] makes this picture precise and shows its limits.
 - **Structured or mixed search spaces.** Programs, neural network topologies, schedules and circuit layouts have no natural gradient. Representations and operators can be designed for them, as in [[genetic-programming|genetic programming]] and [[neuroevolution|neuroevolution]].
 - **Several objectives at once.** A population can hold many trade-offs between conflicting goals in a single run. That is the basis of [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]].
-- **Noisy or changing evaluations.** Because selection compares many individuals over many generations, the occasional mismeasured fitness does not derail a run.
+- **Noisy or changing evaluations.** Selection compares many individuals over many generations, so moderate measurement noise weakens selection without removing it. Noise lowers the share of each selected advantage that is passed on. In the noisy OneMax experiment of [[natural-selection-for-computer-scientists|natural selection for computer scientists]], the response to selection stayed positive in every run even when four fifths of the measured variance was noise. Stronger noise calls for countermeasures such as repeated evaluation. Under $(\mu + \lambda)$ selection in particular, a survivor keeps a score that one lucky measurement overestimated, unless it is evaluated again. Jin and Branke (2005) survey methods for noisy evaluations and for optima that move during a run.
 
 ## Where it is not
 
@@ -255,11 +249,12 @@ Behind these cautions lies a formal result. Wolpert and Macready (1997) proved t
 
 An evolutionary algorithm is a loop of selection and variation over a population. Selection only chooses among existing candidates, and variation is the only source of new ones, so each needs the other. The hand-traced run showed every part at work: tournaments favoring the fitter strings, mutation restoring values the population had lost, crossover assembling two partial solutions into the optimum, and duplicates appearing after a single generation. The 50-bit measurements put the method in its place. It beats random search by a wide margin, but it loses to a simpler single-string EA on an easy problem and to any method that exploits the problem's structure.
 
-One question is left open. If a single scheme covers every EA, why does the field speak of genetic algorithms, evolution strategies, evolutionary programming and genetic programming as if they were different things? The answer is historical, and it is the subject of the next article, the [[history-of-evolutionary-computation|history of evolutionary computation]].
+A single scheme covers every EA, yet the field speaks of genetic algorithms, evolution strategies, evolutionary programming and genetic programming as if they were different things. The reason is historical. The next article, the [[history-of-evolutionary-computation|history of evolutionary computation]], shows that the loop was invented several times, each time as the answer to a different problem, and that each family's customary representation and operators follow from the problem it started with.
 
 ## References
 
 - Beyer, H.-G., and Schwefel, H.-P. (2002). Evolution strategies: A comprehensive introduction. *Natural Computing*, 1(1), 3–52.
 - Droste, S., Jansen, T., and Wegener, I. (2002). On the analysis of the (1+1) evolutionary algorithm. *Theoretical Computer Science*, 276(1–2), 51–81.
 - Eiben, A. E., and Smith, J. E. (2015). *Introduction to Evolutionary Computing*, 2nd ed., chapters 1 and 3. Springer.
+- Jin, Y., and Branke, J. (2005). Evolutionary optimization in uncertain environments: A survey. *IEEE Transactions on Evolutionary Computation*, 9(3), 303–317.
 - Wolpert, D. H., and Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82.

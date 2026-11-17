@@ -5,9 +5,13 @@ tags: evolutionary computation, neuroevolution, NEAT, soft robotics, evolutionar
 topic: neuroevolution
 ---
 
-The final project in CSC 742 was open-ended. I chose to implement [[neat-augmenting-topologies|NEAT]] from scratch and use it to evolve simulated soft robots, body and brain together, in the Evolution Gym (EvoGym) benchmark. Each robot was a body of at most 5×5 voxels with a neural network controlling its muscles. The task was EvoGym's simplest, Walker-v0: move right along flat ground as far as possible. Every earlier article in this unit evolved a network for a task with fixed inputs and outputs. What happens when the body evolves too, and how much can a sequence of single runs say about which parts of the system mattered?
+The final project in CSC 742 was open-ended. I chose to implement [[neat-augmenting-topologies|NEAT]] from scratch and use it to evolve simulated soft robots, body and brain together, in the Evolution Gym (EvoGym) benchmark. Each robot was a body of at most 5×5 voxels with a neural network controlling its muscles. The task was EvoGym's simplest, Walker-v0: move right along flat ground as far as possible. Every earlier article in this unit evolved a network for a task with fixed inputs and outputs. Here the body evolved too. The system produced robots that walk, with a best fitness of 5.61. The article also weighs how much a sequence of single runs can say about which parts of the system mattered: it shows that the implementation works, and it cannot rank the components.
 
-The code is public at github.com/mdb42/evogym-playground. The report and presentation describe the implementation stage by stage, with the best fitness each stage reached.
+The code is public at github.com/mdb42/evogym-playground. The report and presentation describe the implementation stage by stage, with the best fitness each stage reached. The report poses three questions:
+
+1. whether NEAT can coevolve neural controllers alongside bodies that keep changing;
+2. how speciation protects new combinations of body and controller during evolution;
+3. what implementation challenges arise in adapting NEAT to soft robots.
 
 This article describes the project as submitted and reports its numbers as the report gives them. It then considers what kind of evidence those numbers are, one run per stage, and what a controlled experiment answering the project's questions would look like. The route runs in five steps:
 
@@ -43,9 +47,7 @@ Each individual carried a body, a 5×5 integer grid, and a NEAT genome for its c
 
 The figure shows why body and controller cannot be evolved independently here. The size of the controller's input and output layers is a function of the body. So every body mutation that adds or removes a voxel also changes what the controller must read and drive.
 
-**Check your understanding.** A body has 12 non-empty voxels, 4 of them muscles. How many inputs and outputs does its controller have?
-
-It has 2 × 12 = 24 sensor inputs plus the bias input, and 4 outputs, one per muscle voxel.
+**Example (a smaller body).** The controller of a body with 12 non-empty voxels, 4 of them muscles, has 2 × 12 = 24 sensor inputs plus the bias input, and 4 outputs, one per muscle voxel.
 
 The design had five parts.
 
@@ -83,7 +85,7 @@ Each stage came with a recorded video, and the report describes what changed in 
 - **Neural control.** Adding neural control lowered the best fitness while producing gaits that looked more coordinated. The report attributes the drop to the larger search space, since evolution now had to find a controller as well as a body.
 - **First crossover.** It aligned genes by position rather than by innovation number, and produced robots with "functionless body mass grafted onto functional lower bodies".
 
-The speciation stage gives the project's clearest observation. Early in that stage the best robot was a jumper with synchronized vertical muscles, at fitness 3.57. A robot with a shuffling, crawling gait scored only 1.17. But it sat in its own species, so it reproduced instead of being displaced by jumpers. Its descendants reached 4.18, the best result up to that point. That is the behavior speciation is designed to produce, and the run shows it happening.
+The speciation stage gives the project's clearest observation. The report says that in early experiments, jumpers with synchronized vertical muscles, at fitness 3.57, would dominate without speciation. With speciation enabled, robots with a shuffling, crawling gait, which at first scored only 1.17, survived in protected niches instead of being displaced. Their descendants reached 4.18, the best result up to that point. That is the behavior speciation is designed to produce, and the report describes it happening.
 
 With full sensation, the best robot moved with a rippling wave through its body. With connection toggling and the extra activation functions, the report describes the first bipedal gait. The report also mentions a preliminary experiment that began from much sparser networks. After 100 generations its robots had learned to roll after falling rather than walk. The report treats this as a deceptive local optimum and as support for the denser starting networks.
 
@@ -102,20 +104,18 @@ The final stage added a scheduler that adjusted the parameters at every generati
 
 The fitness plot of that run shows the best fitness rising from about 0.7 to about 4.5 within roughly the first 30 generations. It then stays between about 4.6 and 4.8 until shortly before generation 300. It climbs in steps to 5.61 by about generation 350, and stays there until the run ends at 400. The average fitness falls toward zero during the plateau. The species count swings between 1 and 29 and never settles at the target of six.
 
-The report reads the plateau as a failure of stagnation detection. Any improvement, however small, reset the 15-generation counter, and the fixed phases kept mutation rates low regardless of progress. It reads the oscillation in species count as a control problem, with an adjustment too gentle to stop fragmentation and an emergency halving that overshot. Its proposed remedies are:
+The report traces the plateau to how stagnation was detected. Any improvement, however small, reset the 15-generation counter, and the fixed phases kept mutation rates low regardless of progress. It reads the oscillation in species count as a control problem, with an adjustment too gentle to stop fragmentation and an emergency halving that overshot. Its proposed remedies are:
 
 - a minimum size for what counts as improvement;
 - shorter stagnation windows;
 - adjustment rates that scale with the distance from the target species count;
 - decoupling the fixed phases from the performance-based interventions.
 
-The stage table and the scheduler run are the project's evidence. What exactly do they show?
+The stage table and the scheduler run are the project's evidence. The next section sets out what they show.
 
 ## Reading the results
 
-**Check your understanding.** Adding crossover moved the best fitness from 3.05 to 3.26. Does that show that crossover helped?
-
-Not on its own. Each stage is a single run, so a difference of 0.21 could come from crossover, from other changes in the code, or from the seed, as the first point below explains.
+**Example (crossover's 0.21).** Adding crossover moved the best fitness from 3.05 to 3.26. That does not show, on its own, that crossover helped. Each stage is a single run, so a difference of 0.21 could come from crossover, from other changes in the code, or from the seed, as the first point below explains.
 
 **Each row of the stage table is one run.** The stages differ in code, possibly in settings, and in random seed, and no stage was repeated. The run-to-run spread of best fitness under a fixed configuration is unknown. So differences of 0.2, such as 3.05 to 3.26 or 4.18 to 4.39, cannot be attributed to the component that was added. Some may be. The stage table records the history of a growing implementation. It is good evidence that the implementation worked, since the robots walk. It is not an ablation study. The report's conclusion that every component "proved essential" would need the components removed one at a time from the final system, with repeated runs, to support it.
 
@@ -123,7 +123,7 @@ Not on its own. Each stage is a single run, so a difference of 0.21 could come f
 
 **The scheduler's effect is not isolated.** The late climb came in a run whose scheduler changed many things at once, and the run is also the one the scheduler's design was judged on. Whether the climb is due to the scheduler, to one of its mechanisms, or to chance would take repeated runs with and without it.
 
-**The speciation observation is the strongest.** It comes from within one stage's run rather than from a comparison between runs, so it does not depend on the run-to-run spread. It shows that protection let a low-fitness lineage survive and later overtake the leaders, which is the qualitative point the report makes.
+**The speciation observation is the strongest.** It rests on a lineage followed under speciation, crawlers at 1.17 whose descendants reached 4.18, rather than only on a difference of best fitness between runs, so it depends less on the run-to-run spread. It shows that protection let a low-fitness lineage survive and later pass the jumpers' 3.57, which is the qualitative point the report makes.
 
 ## A controlled follow-up
 
@@ -139,9 +139,15 @@ The project's three research questions can be answered with the same code, and t
 
 The project met its main aim: a working NEAT, written from scratch, evolved bodies and controllers together and produced robots that walk. Its clearest finding is the protected crawler lineage. Its most useful lesson is about evidence. A sequence of single runs, each with new code, can show that an implementation works and suggest where to look, but it cannot rank the components. The same is true of a scheduler with many interacting mechanisms tuned on the run it is judged by. The code is public, which makes a controlled follow-up straightforward to set up.
 
+Against the report's three questions, the answers on this page are these:
+
+1. NEAT did coevolve controllers with changing bodies. The evidence is the robots themselves and the stage table, one run per stage.
+2. Speciation protected a new combination by giving it a niche of its own. Without speciation, the report says, jumpers at fitness 3.57 would dominate. With it, crawlers at 1.17 survived in protected niches, and their descendants reached 4.18. New species were also protected from removal for their first five generations.
+3. The main challenges were these: the controller's inputs and outputs change with the body (the design section); sparse starting networks led to rolling instead of walking; the stagnation counter, reset by any small improvement, let the scheduler run stay on a plateau that the report puts at 250 generations; and the species count was hard to steer to its target.
+
 ## What comes next
 
-The report gives a population of 500 and 400 generations, and spreading evaluation across CPU cores brought a run from days to hours. Evaluating fitness is usually the expensive part of an evolutionary algorithm. How should that work be divided among processors, and what changes if the population is split into subpopulations, or if fitness depends on other evolving individuals, as in [[cooperative-coevolution|cooperative coevolution]]? The next topic, [[parallel-and-coevolutionary-algorithms|parallel and coevolutionary algorithms]], begins with [[master-slave-parallel-evaluation|master-slave parallel evaluation]].
+The report gives a population of 500 and 400 generations, and spreading evaluation across CPU cores brought a run from days to hours. Evaluating fitness is usually the expensive part of an evolutionary algorithm. The next topic, [[parallel-and-coevolutionary-algorithms|parallel and coevolutionary algorithms]], covers how that work is divided among processors, and what changes when the population is split into subpopulations or when fitness depends on other evolving individuals, as in [[cooperative-coevolution|cooperative coevolution]]. It begins with [[master-slave-parallel-evaluation|master-slave parallel evaluation]].
 
 ## References
 
