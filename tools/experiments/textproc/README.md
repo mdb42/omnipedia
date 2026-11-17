@@ -4,7 +4,15 @@ Scripts behind the worked examples and figures in the text-processing wiki artic
 (document-delineation, tokenization, token-normalization, stop-words,
 stemming-and-lemmatization, porter-stemmer, wildcard-queries). Local only; `tools/` is not deployed.
 
-Setup (once), with the system python (nltk 3.9, regex):
+Which Python: the scripts need `nltk` and `regex`. The NLTK numbers on the pages are from NLTK 3.9.1
+(the system python here). The repository `.venv` (`c:\Dropbox\omniverse-web\.venv\Scripts\python.exe`)
+has NLTK 3.10.4, whose `word_tokenize` gives slightly different counts on Reuters; tokenizers.py holds
+the expected counts for both versions and asserts the one that matches the NLTK it runs with.
+tokenizers.py imports the site's own tokenizer (`app.search.tokens`) when it is run with the `.venv`,
+where the site's dependencies are installed. With any other Python it uses the copy in the script,
+which the `.venv` run checks against the original on every Reuters story.
+
+Setup (once):
 
     python -c "import nltk; [nltk.download(p, download_dir='nltk_data') for p in ['reuters', 'udhr', 'stopwords', 'wordnet', 'omw-1.4', 'words', 'punkt_tab']]"
 

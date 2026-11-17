@@ -31,6 +31,7 @@ tools/figures/, which run with a Python that has matplotlib:
     python prf_detail.py          # pseudo-relevance-feedback: query 2 trace, per-query, grid, query 134
     python lm_example.py          # language-models-for-retrieval: Example 12.3, query 185, smoothing grids
     python qe_example.py          # query-expansion: association thesaurus, global expansion, RM3
+    python term_dependence.py     # term-dependence-models: sequential dependence model against query likelihood, window sizes, weights
     python rank_fusion.py         # rank-fusion: CombSUM, CombMNZ, Borda, RRF on BM25 + query likelihood + TF-IDF
     python ltr_example.py         # learning-to-rank: features, four linear rankers, 30 cross-validation runs
 

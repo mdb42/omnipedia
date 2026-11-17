@@ -28,6 +28,10 @@ Run from this directory (set NLTK_DATA_DIR if the Reuters data is elsewhere):
     python reuters_hac_samples.py      # the linkage criteria against k-means on 30 samples of 600 stories; writes
                                        # reuters_hac_samples.json (a few minutes); --check re-asserts the stored results
 
+`cranexp.py` is not run on its own: it is the Cranfield loader and rankers that the three cluster-hypothesis
+scripts import, an earlier copy of `../cranfield/cranexp.py` (which has since changed its BIM tie-breaking
+and its nDCG gains).
+
 The Reuters scripts are deterministic: `reuters_kmeans.py` orders the 3,000 feature terms by document frequency,
 then by the first story containing the term, then alphabetically, so the vectors do not depend on Python's
 string-hash seed (before November 2026 the order of equally frequent terms did, and a rerun could move a

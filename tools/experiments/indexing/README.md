@@ -17,5 +17,8 @@ for pipeline_checks.py) and set NLTK_DATA_DIR to the directory that holds `corpo
     python spelling.py              # edit-distance tables, bigram candidates on the Reuters vocabulary, noisy channel
     python pipeline_checks.py       # HW01's filter, double stemming, and index memory on Reuters
 
+`reuters_data.py` is not run on its own: it is the shared loader (Reuters in docID order, letters-only
+tokens) that the Reuters scripts above import.
+
 Figure scripts are in tools/figures/ (term-statistics.py, inverted-index.py, index-construction.py,
 index-compression.py, spelling-correction.py) and import these modules.
