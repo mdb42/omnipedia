@@ -24,19 +24,31 @@ The unit uses one notation throughout. A query is $q$ and a passage $p$; their v
 
 ## Words and geometry
 
-- [[word-embeddings|Word Embeddings]]: skip-gram with negative sampling stated and its gradient derived; the theorem of Levy and Goldberg that the objective is maximized when each dot product equals the pair's pointwise mutual information less the logarithm of the number of negative samples, proved with its conditions; GloVe's objective; the objective maximized full-batch from 30 seeds, which is not a run of word2vec, and compared with the explicit factorization on Brown.
+- [[word-embeddings|Word Embeddings]]: skip-gram with negative sampling (Mikolov et al., 2013) stated and its gradient derived; the theorem of Levy and Goldberg (2014) that the objective is maximized when each dot product equals the pair's pointwise mutual information less the logarithm of the number of negative samples, proved with its conditions; GloVe's objective (Pennington et al., 2014); the objective maximized full-batch from 30 seeds, which is not a run of word2vec, and compared with the explicit factorization on Brown.
 - [[similarity-measures-for-embeddings|Similarity Measures for Embeddings]]: dot product, cosine and Euclidean distance; the proof that the three rank alike for every query exactly when all vectors have one length; the reductions that turn maximum inner product search, nearest neighbor search and cosine search into one another; what normalization discards.
 
 ## Encoders and their training
 
-- [[sentence-and-passage-encoders|Sentence and Passage Encoders]]: from token vectors to one vector by pooling, why an untuned BERT gives poor sentence vectors, Sentence-BERT's siamese training, and the bi-encoder defined.
+- [[sentence-and-passage-encoders|Sentence and Passage Encoders]]: from token vectors to one vector by pooling, why an untuned BERT (Devlin et al., 2019) gives poor sentence vectors, Sentence-BERT's siamese training (Reimers and Gurevych, 2019), and the bi-encoder defined.
 - [[contrastive-training-for-retrieval|Contrastive Training for Retrieval]]: the InfoNCE loss derived as a classification among one positive passage and sampled negatives, in-batch negatives and the role of batch size, temperature, the gradient worked on a small batch, and the bound on the loss by a Kullback-Leibler divergence from which the mutual-information bound follows.
-- [[dense-passage-retrieval|Dense Passage Retrieval]]: the dense passage retriever of Karpukhin and colleagues in full, and a dense retriever run on Cranfield and on this site's passages against BM25 and BM25F.
+- [[dense-passage-retrieval|Dense Passage Retrieval]]: the dense passage retriever of Karpukhin and colleagues (2020) in full, and a dense retriever run on Cranfield and on this site's passages against BM25 and BM25F.
 - [[hard-negatives-and-distillation|Hard Negatives and Distillation]]: why random negatives stop teaching, negatives mined from the index, false negatives, and distilling a cross-encoder into a bi-encoder with the margin mean squared error loss.
 
 ## Limits and evaluation
 
-- [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]]: what one vector cannot hold, with the dimension bound of Luan and colleagues proved from a cited concentration inequality, results outside the training domain, exact-match failures on this site's queries, and when BM25 wins.
-- [[evaluating-embedding-models|Evaluating Embedding Models]]: recall and nDCG for first-stage retrieval, the BEIR and MTEB benchmarks and what they measure, variable-length embeddings, and choosing a model for a corpus with a paired comparison.
+- [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]]: what one vector cannot hold, with the dimension bound of Luan and colleagues (2021) proved from a cited concentration inequality, results outside the training domain, exact-match failures on this site's queries, and when BM25 wins.
+- [[evaluating-embedding-models|Evaluating Embedding Models]]: recall and nDCG for first-stage retrieval, the BEIR (Thakur et al., 2021) and MTEB (Muennighoff et al., 2023) benchmarks and what they measure, variable-length embeddings, and choosing a model for a corpus with a paired comparison.
 
 Finding the nearest vectors quickly among millions is the subject of the next unit, [[vector-search|Vector Search]]. Ranking a short list with a model that reads query and passage together, and combining dense with lexical retrieval, is the unit after it, [[neural-ranking-and-hybrid-retrieval|Neural Ranking and Hybrid Retrieval]].
+
+## References
+
+- Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. In *Proceedings of NAACL-HLT 2019*, Volume 1, 4171–4186.
+- Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781. arXiv:2004.04906.
+- Levy, O., and Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. In *Advances in Neural Information Processing Systems 27*, 2177–2185.
+- Luan, Y., Eisenstein, J., Toutanova, K., and Collins, M. (2021). Sparse, dense, and attentional representations for text retrieval. *Transactions of the Association for Computational Linguistics*, 9, 329–345. arXiv:2005.00181.
+- Mikolov, T., Sutskever, I., Chen, K., Corrado, G., and Dean, J. (2013). Distributed representations of words and phrases and their compositionality. In *Advances in Neural Information Processing Systems 26*, 3111–3119. arXiv:1310.4546.
+- Muennighoff, N., Tazi, N., Magne, L., and Reimers, N. (2023). MTEB: Massive text embedding benchmark. In *Proceedings of the 17th Conference of the European Chapter of the Association for Computational Linguistics*, 2014–2037.
+- Pennington, J., Socher, R., and Manning, C. D. (2014). GloVe: Global vectors for word representation. In *Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, 1532–1543.
+- Reimers, N., and Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using siamese BERT-networks. In *Proceedings of EMNLP-IJCNLP 2019*, 3982–3992.
+- Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., and Gurevych, I. (2021). BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. In *Proceedings of the NeurIPS 2021 Datasets and Benchmarks Track*. arXiv:2104.08663.
