@@ -31,7 +31,7 @@ The standard error contains the unknown $p$. The textbook interval replaces it b
 
 $$\hat{p} - z_{1-\alpha/2}\operatorname{SE} \le p \le \hat{p} + z_{1-\alpha/2}\operatorname{SE}.$$
 
-The same construction, an estimate divided by its estimated standard error, is the large-sample test that Abraham Wald proposed for any parameter estimated by maximum likelihood. So this is called the **Wald interval** (Brown, Cai and DasGupta, 2001). The course text presents it under that name, as the interval that is easy to compute by hand, and recommends against its use in favor of Wilson's interval, derived below. Some texts write the critical value as $z_{\alpha/2}$, meaning the point with $\alpha/2$ above it. This article writes $z_{1-\alpha/2}$, the point with $1 - \alpha/2$ below it, as the earlier units did. Both are 1.960 for 95% confidence.
+The same construction, an estimate divided by its estimated standard error, is the large-sample test that Abraham Wald proposed for any parameter estimated by maximum likelihood. So this is called the **Wald interval** (Brown, Cai and DasGupta, 2001, §1). The course text presents it under that name, as the interval that is easy to compute by hand, and recommends against its use in favor of Wilson's interval, derived below. Some texts write the critical value as $z_{\alpha/2}$, meaning the point with $\alpha/2$ above it. This article writes $z_{1-\alpha/2}$, the point with $1 - \alpha/2$ below it, as the earlier units did. Both are 1.960 for 95% confidence.
 
 For the sample of 40: $\operatorname{SE} = \sqrt{0.250 \times 0.750/40} = 0.06847$, the margin is $1.96 \times 0.06847 = 0.1342$, and the interval is $(0.1158,\ 0.3842)$. It contains the true 0.2294. But one interval that covers says little about the method. What matters is how often the method covers, and that can be computed.
 
@@ -43,7 +43,7 @@ $$C(p, n) = \sum_{x = 0}^{n} \binom{n}{x} p^x (1-p)^{n-x}\ \mathbf{1}\big[L(x) \
 
 Here $L(x)$ and $U(x)$ are the interval's limits when $X = x$, and $\mathbf{1}[\cdot]$ is 1 if the condition holds and 0 otherwise. The calculation is exact, with no simulation error, for any method and any $n$ and $p$.
 
-As a check, the script reproduced every coverage value Brown, Cai and DasGupta (2001) report for the Wald interval:
+As a check, the script reproduced nine coverage values that Brown, Cai and DasGupta (2001, §§1 and 2.1) report for the Wald interval:
 
 | $p$ | $n$ | Coverage, script | Coverage, Brown, Cai and DasGupta |
 |---|---|---|---|
@@ -57,7 +57,7 @@ As a check, the script reproduced every coverage value Brown, Cai and DasGupta (
 | 0.005 | 591 | 0.9449 | 0.945 |
 | 0.005 | 592 | 0.7922 | 0.792 |
 
-The rows are already alarming:
+(For $p = 0.5$ and $n = 17$ their introduction prints 0.953; their Example 2 and the exact calculation give 0.951.) The rows are already alarming:
 
 - At $p = 0.5$, the most favorable value for the normal approximation, the coverage is 0.951 with 17 observations and 0.904 with 18.
 - A sample of 98 does worse than a sample of 30.
@@ -78,7 +78,7 @@ The figure computes the coverage for the young-adult population, $p = 0.2294$, a
 | Agresti–Coull | 0.9316 (at $n = 16$) | 0.9532 | 0% |
 | Clopper–Pearson | 0.9521 (at $n = 160$) | 0.9635 | 0% |
 
-The Wald interval's coverage does creep toward 0.95 on average, but not steadily. Between neighboring sample sizes it can jump, from 0.9474 at $n = 12$ to 0.8202 at $n = 13$. Brown, Cai and DasGupta (2001) describe such sample sizes as lucky and unlucky ones. Their point is that a user cannot know in advance which kind a study has.
+The Wald interval's coverage does creep toward 0.95 on average, but not steadily. Between neighboring sample sizes it can jump, from 0.9474 at $n = 12$ to 0.8202 at $n = 13$. Brown, Cai and DasGupta (2001, §2.1) call such sample sizes "lucky" and "unlucky". Their point is that a user cannot know in advance which kind a study has.
 
 ### Coverage across p
 
@@ -93,13 +93,13 @@ That was one value of $p$. Fixing $n = 40$ instead and computing the coverage at
 | Agresti–Coull | 0.9589 | 0.9330 | 0% | 0.9330 | 0.2426 |
 | Clopper–Pearson | 0.9710 | 0.9503 | 0% | 0.9503 | 0.2584 |
 
-The pattern has two parts. Across the middle of the range, the coverage of every method oscillates. The set of counts whose intervals contain $p$ changes abruptly as $p$ crosses an interval's endpoint. That oscillation is unavoidable for any interval computed from a whole-number count. The coverage cannot equal 0.95 for every $p$: as $p$ tends to 0, $P(X = 0) = (1-p)^n$ tends to 1, so the coverage tends to 1 if the interval for $x = 0$ contains all small $p$ and to 0 if it contains none of them. Between the ends it jumps each time $p$ crosses the endpoint of one of the $n + 1$ intervals. What differs between methods is the level it oscillates around: something below 0.95 for the Wald interval, and 0.95 for Wilson's.
+The pattern has two parts. Across the middle of the range, the coverage of every method oscillates. The set of counts whose intervals contain $p$ changes abruptly as $p$ crosses an interval's endpoint. That oscillation is unavoidable for any interval computed from a whole-number count, as Brown, Cai and DasGupta (2001, §2.2) remark of every nonrandomized procedure. The coverage cannot equal 0.95 for every $p$: as $p$ tends to 0, $P(X = 0) = (1-p)^n$ tends to 1, so the coverage tends to 1 if the interval for $x = 0$ contains all small $p$ and to 0 if it contains none of them. Between the ends it jumps each time $p$ crosses the endpoint of one of the $n + 1$ intervals. What differs between methods is the level it oscillates around: something below 0.95 for the Wald interval, and 0.95 for Wilson's.
 
 Near the ends the Wald interval fails completely.
 
 **Example (the Wald interval when no events are seen).** Suppose $p = 0.01$ and $n = 40$. The coverage of the Wald interval is then 0.331, not 0.95. The chance of seeing no events at all is $0.99^{40} = 0.669$. When $x = 0$ the Wald interval is $0 \pm 0$, the single point zero, which cannot contain a positive $p$. So the coverage is at most $1 - 0.669 = 0.331$, and it is exactly that. At $p = 0.005$ it is 0.18.
 
-The argument is general. For any $n$ and any $p > 0$, the interval at $x = 0$ misses $p$, so the coverage is at most $1 - P(X = 0) = 1 - (1 - p)^n$, which tends to 0 as $p$ tends to 0. Near 1 the interval at $x = n$ is the single point one, and the coverage is at most $1 - p^n$, which tends to 0 as $p$ tends to 1. So the coverage of the Wald interval tends to zero as $p$ approaches 0 or 1, for any fixed $n$, as Brown, Cai and DasGupta (2001) also note.
+The argument is general. For any $n$ and any $p > 0$, the interval at $x = 0$ misses $p$, so the coverage is at most $1 - P(X = 0) = 1 - (1 - p)^n$, which tends to 0 as $p$ tends to 0. Near 1 the interval at $x = n$ is the single point one, and the coverage is at most $1 - p^n$, which tends to 0 as $p$ tends to 1. So the coverage of the Wald interval tends to zero as $p$ approaches 0 or 1, for any fixed $n$, as Brown, Cai and DasGupta (2001, §2.3) also note.
 
 ### Why the Wald interval fails
 
@@ -109,7 +109,7 @@ The failure has two sources, both visible in [[normal-approximation-to-the-binom
 
 **The estimated standard error moves with the estimate.** Suppose $\hat{p}$ happens to fall closer to 0 than $p$ is. Then it also produces a smaller $\hat{p}(1-\hat{p})$, so the interval is narrow exactly when it most needs to be wide. A sample with an unusually low count gives an interval too short to reach back up to the truth. This is the defect the next interval removes.
 
-Do the textbook rules for when the Wald interval may be used protect against this? The rules are $n\hat{p} \ge 5$ and $n(1-\hat{p}) \ge 5$, or the same with 10, and they do not. Brown, Cai and DasGupta (2001) show that under the conditions $np \ge 5$ and $n(1-p) \ge 5$ the lowest coverage, even in the limit of large $n$, is at most 0.875. The case $p = 0.5$, $n = 40$ satisfies every such rule, and its coverage is 0.919. They conclude that the standard interval is too risky to rely on and that it should not be used.
+Do the textbook rules for when the Wald interval may be used protect against this? The rules are $n\hat{p} \ge 5$ and $n(1-\hat{p}) \ge 5$, or the same with 10, and they do not. Brown, Cai and DasGupta (2001, §2.3, Proposition 1) show that under the conditions $np \ge 5$ and $n(1-p) \ge 5$ the lowest coverage, even in the limit of large $n$, is at most 0.875. The case $p = 0.5$, $n = 40$ satisfies every such rule, and its coverage is 0.919. They conclude that the standard interval "is just too risky" (§3) and that it "should not be used" (§5).
 
 ## Wilson's score interval
 
@@ -157,11 +157,11 @@ $$\frac{1.96\sqrt{40}}{43.8415}\sqrt{0.250 \times 0.750 + \frac{3.8415}{160}} = 
 
 and the interval is $(0.1419,\ 0.4019)$. At either limit, the $z$ statistic computed with the null standard error is exactly $\pm 1.96$, as the derivation requires.
 
-How well does it work? Wilson's interval has coverage close to the nominal level across nearly all of $(0, 1)$, as the figures show. It costs almost nothing in length: its mean expected length over $p$ at $n = 40$ is 0.2367, against the Wald interval's 0.2341. Its weakness is a few narrow downward spikes in coverage very close to 0 and 1. The lowest, 0.843 at $n = 40$, is at $p = 0.004$. Brown, Cai and DasGupta (2001) remove these spikes with a modified lower limit for counts of 1, 2 or 3. The NIST handbook (§7.2.4.1) gives the Wilson interval as its method for a proportion. Brown, Cai and DasGupta recommend it for samples of 40 or fewer, or the Jeffreys interval, a Bayesian construction they find very similar.
+How well does it work? Wilson's interval has coverage close to the nominal level across nearly all of $(0, 1)$, as the figures show. It costs almost nothing in length: its mean expected length over $p$ at $n = 40$ is 0.2367, against the Wald interval's 0.2341. Its weakness is a few narrow downward spikes in coverage very close to 0 and 1. The lowest, 0.843 at $n = 40$, is at $p = 0.004$. Brown, Cai and DasGupta (2001, §4.1.1) remove these spikes with a modified lower limit for the smallest counts (1 and 2, and also 3 in samples above 50), and a matching upper limit for counts near $n$. The NIST handbook (§7.2.4.1) gives the Wilson interval as its method for a proportion. Brown, Cai and DasGupta recommend it for samples of 40 or fewer, or the Jeffreys interval, a Bayesian construction they find very similar.
 
 ## The Agresti–Coull interval
 
-The Wilson formula is harder to remember than the Wald one. Can the Wald form be kept and repaired? Agresti and Coull (1998, §3) proposed keeping the form and changing what goes into it: for a 95% interval, add two successes and two failures, then compute the ordinary interval. Brown, Cai and DasGupta (2001) give the version for any confidence level, using Wilson's center. With $\tilde{n} = n + z^2$ and $\tilde{p} = (x + z^2/2)/\tilde{n}$, it is
+The Wilson formula is harder to remember than the Wald one. Can the Wald form be kept and repaired? Agresti and Coull (1998, §3) proposed keeping the form and changing what goes into it: for a 95% interval, add two successes and two failures, then compute the ordinary interval. Brown, Cai and DasGupta (2001, §3.1.2) give the version for any confidence level, using Wilson's center. With $\tilde{n} = n + z^2$ and $\tilde{p} = (x + z^2/2)/\tilde{n}$, it is
 
 $$\tilde{p} \pm z\sqrt{\frac{\tilde{p}(1 - \tilde{p})}{\tilde{n}}}.$$
 
@@ -183,7 +183,7 @@ because $\hat{p}(1-\hat{p}) \le \tfrac14$. The Agresti–Coull interval is the w
 
 ## The Clopper–Pearson interval
 
-Every interval so far rests on the normal approximation. Can we avoid it entirely? Clopper and Pearson (1934) built an interval from the binomial distribution itself. For 95% confidence they chose the limits for each count so that the binomial tail beyond each limit holds probability 0.025. That makes the statement that $p$ lies between them correct in at least 95% of cases in the long run (pp. 406–407). In later terms, the interval inverts two exact one-sided tests instead of approximate ones.
+Every interval so far rests on the normal approximation. Can we avoid it entirely? Clopper and Pearson (1934) built an interval from the binomial distribution itself. For 95% confidence they chose the limits for each count so that the binomial tail beyond each limit holds probability 0.025. That makes the statement that $p$ lies between them correct in at least 95% of cases in the long run. In later terms, the interval inverts two exact one-sided tests instead of approximate ones.
 
 Having observed $x$ events in $n$ trials, the two limits are defined by tail probabilities:
 
@@ -210,7 +210,7 @@ $$\frac{d}{dp}P_p(X \ge x) = n\binom{n-1}{x-1}p^{x-1}(1-p)^{n-x} > 0 \quad\text{
 
 So $P_p(X \ge x)$ rises strictly from 0 at $p = 0$ to 1 at $p = 1$ and takes the value $\alpha/2$ exactly once. And $P_p(X \le x) = 1 - P_p(X \ge x + 1)$ falls strictly from 1 to 0, for $0 \le x \le n - 1$. $\square$
 
-The limits have a closed form through the beta distribution. The derivative just found is the density of the $\text{Beta}(x,\ n - x + 1)$ distribution at $p$, whose normalizing constant is $n!/\big((x-1)!\,(n-x)!\big) = n\binom{n-1}{x-1}$. Integrating from 0 to $p$, binomial tail probabilities are incomplete beta functions, $P_p(X \ge x) = I_p(x,\ n - x + 1)$, where $I_p(a, b)$ is the distribution function of a $\text{Beta}(a, b)$ variable at $p$. So the lower limit is the $\alpha/2$ quantile of $\text{Beta}(x,\ n - x + 1)$, and the upper limit is the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1,\ n - x)$ (Brown, Cai and DasGupta, 2001). For the sample of 40 these are 0.1269 and 0.4120. The script checks them by computing the tail probabilities: $P(X \ge 10) = 0.02500$ at $p = 0.1269$ and $P(X \le 10) = 0.02500$ at $p = 0.4120$.
+The limits have a closed form through the beta distribution. The derivative just found is the density of the $\text{Beta}(x,\ n - x + 1)$ distribution at $p$, whose normalizing constant is $n!/\big((x-1)!\,(n-x)!\big) = n\binom{n-1}{x-1}$. Integrating from 0 to $p$, binomial tail probabilities are incomplete beta functions, $P_p(X \ge x) = I_p(x,\ n - x + 1)$, where $I_p(a, b)$ is the distribution function of a $\text{Beta}(a, b)$ variable at $p$. So the lower limit is the $\alpha/2$ quantile of $\text{Beta}(x,\ n - x + 1)$, and the upper limit is the $1 - \alpha/2$ quantile of $\text{Beta}(x + 1,\ n - x)$ (Brown, Cai and DasGupta, 2001, §4.2.1). For the sample of 40 these are 0.1269 and 0.4120. The script checks them by computing the tail probabilities: $P(X \ge 10) = 0.02500$ at $p = 0.1269$ and $P(X \le 10) = 0.02500$ at $p = 0.4120$.
 
 ### Why it never undercovers, and what that costs
 
@@ -224,7 +224,7 @@ The Clopper–Pearson interval guarantees coverage of at least $1 - \alpha$ for 
 
 The two kinds of miss cannot happen together, so the interval misses with probability less than $\alpha/2 + \alpha/2 = \alpha$.
 
-**Example (why not always use the exact interval).** An interval that guarantees at least 95% coverage for every $p$ is still not the one to use always, and "less than" is the catch. Because the binomial is discrete, the tail probabilities jump, and the actual error rate on each side is usually well under $\alpha/2$. At $n = 40$ the coverage averaged 0.971 over $p$, and at the young-adult prevalence it was 0.978. The price is length. The mean expected length is 0.2584 at $n = 40$, against Wilson's 0.2367, so the exact interval is about 9% wider while aiming at the same confidence level. Brown, Cai and DasGupta (2001) judge it wasteful in its conservatism. They do not consider it a good choice for practical use unless strict adherence to coverage of at least $1 - \alpha$ is demanded. The word "exact" refers to its use of the exact binomial distribution, not to exact coverage.
+**Example (why not always use the exact interval).** An interval that guarantees at least 95% coverage for every $p$ is still not the one to use always, and "less than" is the catch. Because the binomial is discrete, the tail probabilities jump, and the actual error rate on each side is usually well under $\alpha/2$. At $n = 40$ the coverage averaged 0.971 over $p$, and at the young-adult prevalence it was 0.978. The price is length. The mean expected length is 0.2584 at $n = 40$, against Wilson's 0.2367, so the exact interval is about 9% wider while aiming at the same confidence level. Brown, Cai and DasGupta (2001, §4.2.1) call it "wastefully conservative". They do not consider it a good choice for practical use unless strict adherence to coverage of at least $1 - \alpha$ is demanded. The word "exact" refers to its use of the exact binomial distribution, not to exact coverage.
 
 ## The four intervals compared
 
