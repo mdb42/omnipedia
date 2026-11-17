@@ -125,6 +125,77 @@ class RoundTrip(unittest.TestCase):
             self.assertIn('shallow', str(e.exception))
 
 
+class MergeHistory(unittest.TestCase):
+    """A branch that merges main, where the merge combines both sides' edits to a page, so the page's current
+    text exists only in the merge commit. The snapshot succeeds and the page's history ends at the merge,
+    attributed to the merge as it stands; merges that took one side's text as it was add no revision."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = r = T.base_repo()
+        day = load.dt.date.today() + load.dt.timedelta(1)      # after base_repo's commit, dated now
+        stamp = lambda n: {'GIT_AUTHOR_DATE': f'{day + load.dt.timedelta(n)}T12:00:00',   # noqa: E731
+                           'GIT_COMMITTER_DATE': f'{day + load.dt.timedelta(n)}T12:00:00'}
+        lines = T.ALPHA.split('\n')
+        r.git('checkout', '-q', '-b', 'topic')
+        r.write('alpha', '\n'.join(['Alpha, edited on the branch, links to [[beta]].'] + lines[1:]),
+                summary='First.', tags='x, Y, y', topic='topic-page')
+        cls.branch_edit = r.commit('Edit alpha on the branch\n\nWritten-by: Branch Model (agent)', date=day)
+        r.git('checkout', '-q', 'main')
+        r.write('alpha', '\n'.join(lines[:-2] + ['Back to [[topic-page|the topic page]].', '']),
+                summary='First.', tags='x, Y, y', topic='topic-page')
+        cls.main_edit = r.commit('Edit alpha on main\n\nWritten-by: Main Model (agent)',
+                                 date=day + load.dt.timedelta(1))
+        r.git('checkout', '-q', 'topic')
+        r.git('merge', '-q', '--no-ff', 'main', '-m', 'Merge main into topic', env=stamp(2))
+        cls.merge = r.git('rev-parse', 'HEAD').decode().strip()
+        r.git('checkout', '-q', 'main')
+        r.git('merge', '-q', '--no-ff', 'topic', '-m', 'Merge pull request from topic\n\nReviewed-by: Test Owner',
+              env=stamp(3))
+        cls.pr_merge = r.git('rev-parse', 'HEAD').decode().strip()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.repo.close()
+
+    def history(self, commit, slug='alpha'):
+        src = load.parse(self.repo.root, self.repo.git('rev-parse', commit).decode().strip())
+        page = next(p for p in src['pages'] if p['slug'] == slug)
+        return page, [r for r in src['revisions'] if r['page_uid'] == page['page_uid']]
+
+    def test_the_text_exists_only_in_the_merge(self):
+        text = self.repo.git('rev-parse', f'{self.merge}:app/content/wiki/alpha.md')
+        for parent in (self.branch_edit, self.main_edit):
+            self.assertNotEqual(self.repo.git('rev-parse', f'{parent}:app/content/wiki/alpha.md'), text)
+
+    def test_branch_snapshot_ends_at_the_merge(self):
+        head, rows = load.build_snapshot(self.repo.root, 'topic', say=lambda *a: None)
+        self.assertEqual(head['git_sha'], self.merge)
+        page, history = self.history('topic')
+        self.assertEqual(page['head_commit_sha'], self.merge)
+        self.assertEqual([r['git_commit_sha'] for r in history][:3], [self.merge, self.main_edit, self.branch_edit])
+        newest = history[0]
+        self.assertEqual(newest['git_blob_sha'], page['blob'])
+        self.assertEqual(newest['source_path'], 'app/content/wiki/alpha.md')
+        self.assertEqual(newest['author_name'], 'Test Owner')
+        self.assertEqual(newest['commit_message'], 'Merge main into topic')
+        self.assertIsNone(newest['written_by'])          # the merge has no trailers: none are invented
+        self.assertIsNone(newest['reviewed_by'])
+        self.assertEqual(history[1]['written_by'], 'Main Model (agent)')
+        T.check_revisions(self, self.repo.root, [(r['git_commit_sha'], r['git_blob_sha'], r['source_path'],
+                                                  r['content_sha256']) for r in history])
+
+    def test_merges_that_take_one_side_add_nothing(self):
+        """The PR merge into main took the branch's text as it was; main merging into the branch left beta as
+        it was on both sides. Neither adds a revision."""
+        load.build_snapshot(self.repo.root, 'main', say=lambda *a: None)
+        page, history = self.history('main')
+        self.assertEqual(page['head_commit_sha'], self.merge)
+        self.assertNotIn(self.pr_merge, [r['git_commit_sha'] for r in history])
+        _, beta = self.history('main', 'beta')
+        self.assertEqual(len(beta), 1)
+
+
 class BuiltSnapshot(unittest.TestCase):
     """The snapshot the CI build (and the deploy) wrote with `load.py --snapshot`."""
 
