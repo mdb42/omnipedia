@@ -144,6 +144,9 @@ chk(p1, '0.3588'); chk(p2, '0.3613'); chk(p12, '0.3224'); chk(p1 * p2, '0.1296')
 chk(1 - p1, '0.6412'); chk(1 - p2, '0.6387')
 chk(v1, '0.2301'); chk(v2, '0.2308'); chk(v1 + v2, '0.4608'); chk(2 * cov12, '0.3856')
 chk(VS / (v1 + v2), '1.84')
+# the two conditional shares behind the positive covariance
+chk(Fr(n11, n11 + n10), '0.8986'); chk(Fr(n01, n01 + n00), '0.0607')
+assert Fr(n11, n11 + n10) > Fr(n01, n01 + n00)
 assert cov12 > 0
 
 # Problem 3: two of five patients, two of them with hypertension, without replacement.
@@ -268,6 +271,8 @@ for s in (r'\frac{1}{9}', r'\frac{2}{9}', r'\frac{8}{9}', r'\frac{2}{3}', r'\fra
 closing = text.split('\n## What we have learned', 1)[1].split('\n## ', 1)[0]
 for s in ('0.1928', r'-\frac{3}{50}', '1.8360', '1.4971', '0.3389'):
     assert s in closing, s
+# The frontmatter summary repeats one of them.
+assert '0.1928' in text.split('\n---', 1)[0]
 
 assert not missing, f'values checked here but not found in the Worked problems section: {missing}'
 print('worked problems checks passed')

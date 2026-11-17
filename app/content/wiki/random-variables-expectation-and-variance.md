@@ -1,6 +1,6 @@
 ---
 title: Random Variables, Expectation and Variance
-summary: The language the theoretical distributions are written in. Random variables, probability mass functions and distribution functions, on the number of an adult's three blood pressure readings that are high; the expected value and the variance, with linearity of expectation, the variance of a sum with its covariances and the additivity of variances for independent variables proved; and conditional expectation, with the laws of total expectation and total variance proved.
+summary: The language the theoretical distributions are written in. Random variables, probability mass functions and distribution functions, on the number of an adult's three blood pressure readings that are high; the expected value and the variance, with linearity of expectation, the variance of a sum with its covariances and the additivity of variances for independent variables proved; and conditional expectation, with the laws of total expectation and total variance proved. Worked problems on an adult's first two readings (a covariance of 0.1928), two patients drawn without replacement, the variance of the count split by age group, and zero covariance without independence.
 tags: statistics, biostatistics, probability, random variables, probability mass function, cumulative distribution function, expectation, variance, covariance, independence, conditional expectation, law of total variance, NHANES
 topic: theoretical-probability-distributions
 ---
@@ -9,7 +9,7 @@ After a participant in the National Health and Nutrition Examination Survey (NHA
 
 A number determined by the outcome of a random experiment is called a random variable. This article is where the course defines random variables, expected values and variances. Later articles, from [[binomial-distribution|The Binomial Distribution]] and [[poisson-distribution|The Poisson Distribution]] to [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]], use the rules proved here.
 
-First we define random variables, probability mass functions and distribution functions. Then we define the expected value and the variance, and prove the rules for computing them, including the variance of a sum with its covariances. Finally we define conditional expectation and prove the laws of total expectation and total variance. Five worked problems at the end apply each rule once. The article assumes [[rules-of-probability|The Rules of Probability]] and, for its last section, [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
+First we define random variables, probability mass functions and distribution functions. Then we define the expected value and the variance, and prove the rules for computing them, including the variance of a sum with its covariances. Finally we define conditional expectation and prove the laws of total expectation and total variance. Five worked problems at the end apply the rules, on NHANES data and on small exact examples. The article assumes [[rules-of-probability|The Rules of Probability]] and, for its last section, [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]].
 
 ## Random variables
 
@@ -154,7 +154,7 @@ since the expression in braces is the variance of the random variable $E[X \mid 
 
 ## Worked problems
 
-None of these problems is from the course text. Problems 1, 2 and 4 are posed here on this article's NHANES blood pressure readings, and Problems 3 and 5 on small constructed examples with exact fractions. The script `tools/experiments/applied-statistics/random-variables-expectation-and-variance.py` in the site's repository checks every number in this section. Decimals are rounded to four places from unrounded values.
+None of these problems is from the course text. Problems 1, 2 and 4 are posed here on this article's NHANES blood pressure readings, and Problems 3 and 5 on small constructed examples with exact fractions. The script `tools/experiments/applied-statistics/random-variables-expectation-and-variance.py` in the site's repository checks every number in this section. Decimals are rounded from unrounded values, to four places unless more or fewer are shown.
 
 **Problem 1 (two readings, from a table of counts).** *The 4,730 adults with all three readings are classified by their first and second readings:*
 
@@ -206,7 +206,7 @@ Their sum is $0.3588 + 0.3613 = 0.7201 = E[S]$, as linearity requires. Linearity
 
 $$\operatorname{Cov}(Y_1, Y_2) = E[Y_1Y_2] - E[Y_1]\,E[Y_2] = 0.3224 - 0.3588 \times 0.3613 = 0.3224 - 0.1296 = 0.1928.$$
 
-The covariance is positive: an adult whose first reading is high is more likely than others to have a high second reading. The two variables are not independent. Independence requires $P(Y_1 = 1, Y_2 = 1) = P(Y_1 = 1)P(Y_2 = 1) = 0.1296$, and the actual probability is 0.3224. (A covariance other than zero is by itself enough to rule independence out, since independent variables have covariance zero.)
+The covariance is positive: an adult whose first reading is high is more likely than others to have a high second reading. Of the 1,697 adults with a high first reading, 1,525 have a high second one, a share of 0.8986; of the 3,033 others, 184 do, a share of 0.0607. The two variables are not independent. Independence requires $P(Y_1 = 1, Y_2 = 1) = P(Y_1 = 1)P(Y_2 = 1) = 0.1296$, and the actual probability is 0.3224. (A covariance other than zero is by itself enough to rule independence out, since independent variables have covariance zero.)
 
 (c) For a variable with values 0 and 1, $Y^2 = Y$, so $E[Y^2] = E[Y] = p$ and the computing formula gives $\operatorname{Var}(Y) = p - p^2 = p(1 - p)$. Hence
 
@@ -264,7 +264,7 @@ The check from the distribution: $X_1 - X_2$ is $1$ with probability $\frac{3}{1
 
 *Let $G$ be the age group of the adult picked. (a) Find the distribution of $G$, and $E[K \mid G = g]$ and $\operatorname{Var}(K \mid G = g)$ for each group $g$. (b) Recover $E[K]$ by the law of total expectation. (c) Split $\operatorname{Var}(K)$ into its two parts by the law of total variance.*
 
-*Solution.* Picking one adult at random can be read as an experiment in two stages. The first stage fixes the age group, and the second picks an adult within it. The variable $G$ plays the part that $P$ plays in the statements of the two laws: a variable with finitely many values, fixed by the first stage. Code the groups 1, 2 and 3 in the order of the table.
+*Solution.* Picking one adult at random can be read as an experiment in two stages. The first stage fixes the age group, and the second picks an adult within it. The variable $G$ plays the part that $P$ plays in the statements of the two laws: a variable with finitely many values, fixed by the first stage. The substitution is allowed because the proofs use only that the conditioning variable takes finitely many values, each with positive probability. Nothing in them uses that its values are probabilities. Code the groups 1, 2 and 3 in the order of the table.
 
 (a) $P(G = g)$ is the group's share of the 4,730 adults. Given $G = g$, the conditional probability of $K = k$ is $P(K = k, G = g)/P(G = g)$, the share of the adults of group $g$ who have $K = k$. So the conditional expectation is the mean of $K$ within the group. For the youngest group,
 
@@ -304,7 +304,7 @@ $$\operatorname{Var}\big(E[K \mid G]\big) = 0.3406(0.5194) + 0.2985(0.000153) + 
 
 The middle group's mean is so close to the overall mean that it contributes 0.00005, nothing to four places.
 
-The two parts add to $1.4971 + 0.3389 = 1.8360$, which is $\operatorname{Var}(K)$ as computed from the pmf of $K$. The script confirms both laws with exact fractions, so the agreement is not a matter of rounding. Differences between the age groups account for 0.3389 of the variance, or 18.5% of it. The other 1.4971 is variation among adults of the same age group.
+The two parts add to $1.4971 + 0.3389 = 1.8360$, which is $\operatorname{Var}(K)$ as computed from the pmf of $K$. The script repeats the computation with exact fractions and finds $E[\operatorname{Var}(K \mid G)] + \operatorname{Var}(E[K \mid G]) = \operatorname{Var}(K)$ with no rounding error, as the law requires. Differences between the age groups account for 0.3389 of the variance, or 18.5% of it. The other 1.4971 is variation among adults of the same age group.
 
 **Problem 5 (zero covariance without independence).** *Let $X$ take the values $-1$, $0$ and $1$ with probability $\frac{1}{3}$ each, and let $Y = X^2$. (a) Find $\operatorname{Cov}(X, Y)$. (b) Are $X$ and $Y$ independent? (c) Does $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ hold?*
 
@@ -316,7 +316,7 @@ The two parts add to $1.4971 + 0.3389 = 1.8360$, which is $\operatorname{Var}(K)
 
 $$\operatorname{Var}(X + Y) = \frac{4}{3} - \Big(\frac{2}{3}\Big)^2 = \frac{4}{3} - \frac{4}{9} = \frac{8}{9} = \frac{2}{3} + \frac{2}{9}.$$
 
-The complete answer has two halves. Independence implies zero covariance, as this article proves, but zero covariance does not imply independence: here the covariance is 0 and one variable is a function of the other. And the additivity of variances needs only that the covariances vanish, because the formula for the variance of a sum contains nothing else. Covariance measures one kind of dependence only, the tendency of the two variables to be large together or to be large in opposition. Here a large $Y$ goes with $X = 1$ and with $X = -1$ equally, and the two cancel.
+The complete answer has two halves. Independence implies zero covariance, as this article proves, but zero covariance does not imply independence: here the covariance is 0 and one variable is a function of the other. And the additivity of variances needs only that the covariances vanish, because the formula for the variance of a sum contains nothing else. Covariance measures one kind of dependence only, linear association: the tendency of the two variables to lie above their means together, or on opposite sides of them. Here a large $Y$ goes with $X = 1$ and with $X = -1$ equally, and the two cancel.
 
 ## Summary
 
