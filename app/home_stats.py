@@ -48,6 +48,15 @@ def content_counts(articles, courses):
     pages = list(articles.values())
     topic_of = {a['slug']: a for a in pages if a['type'] == 'topic'}
     by_course, by_collection = Counter(), Counter()
+
+    def collection_of(topic):
+        """The top-level collection of a library topic page (a unit names its collection as `topic:`)."""
+        seen = set()
+        while topic['topic'] in topic_of and topic['slug'] not in seen:
+            seen.add(topic['slug'])
+            topic = topic_of[topic['topic']]
+        return topic
+
     for a in pages:
         if a['type'] != 'article':
             continue
@@ -55,9 +64,9 @@ def content_counts(articles, courses):
         if a['section'] == 'wiki' and topic and topic['course']:
             by_course[topic['course']] += 1
         elif a['section'] == 'library' and topic:
-            by_collection[topic['slug']] += 1
+            by_collection[collection_of(topic)['slug']] += 1
     wiki_topics = sum(1 for t in topic_of.values() if t['section'] == 'wiki')
-    collections = sorted((t for t in topic_of.values() if t['section'] == 'library'),
+    collections = sorted((t for t in topic_of.values() if t['section'] == 'library' and not t['topic']),
                          key=lambda t: (t['order'], t['title'].lower()))
     return {
         'academic_articles': sum(1 for a in pages if a['section'] == 'wiki' and a['type'] == 'article'),
