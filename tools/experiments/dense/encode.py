@@ -28,7 +28,8 @@ What other scripts call (put this folder on sys.path, then `import encode`):
 
 Every function that encodes takes max_len= (default the spec's 256) and spec= (default encode.SPEC, the
 pinned MiniLM). A second pinned model is a dict with SPEC's keys (model, revision, dim, max_len, files,
-weights_sha256 or None, query_prefix); it shares the cache, whose file names carry the revision.
+weights_sha256 or None, query_prefix, and optionally weights_file when the repository's weights are not
+model.safetensors); it shares the cache, whose file names carry the revision.
 
 Cache. Everything large lives in <system temp>/dense-retrieval-cache/ and is never committed:
     models/                 the hub snapshot (model.safetensors, tokenizer, configs; about 91 MB)
@@ -105,24 +106,26 @@ def model_dir(spec=None):
     os.environ.setdefault('HF_HUB_DISABLE_PROGRESS_BARS', '1')
     os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
     from huggingface_hub import snapshot_download
+    weights = spec.get('weights_file', 'model.safetensors')
     kw = dict(repo_id=spec['model'], revision=spec['revision'], allow_patterns=spec['files'],
               cache_dir=str(CACHE / 'models'), token=False)
     try:
         path = snapshot_download(local_files_only=True, **kw)
-        if not (Path(path) / 'model.safetensors').exists():
+        if not (Path(path) / weights).exists():
             raise FileNotFoundError(path)
     except Exception:
         _log(f'encode: downloading {spec["model"]}@{spec["revision"][:12]} to {CACHE / "models"}')
         path = snapshot_download(**kw)
-    got = hashlib.sha256((Path(path) / 'model.safetensors').read_bytes()).hexdigest()
+    got = hashlib.sha256((Path(path) / weights).read_bytes()).hexdigest()
     want = spec.get('weights_sha256')
     if want and got != want:
-        raise RuntimeError(f'{spec["model"]}: model.safetensors SHA-256 {got} does not match {want}')
+        raise RuntimeError(f'{spec["model"]}: {weights} SHA-256 {got} does not match {want}')
     return path
 
 
 def weights_sha256(spec=None):
-    return hashlib.sha256((Path(model_dir(spec)) / 'model.safetensors').read_bytes()).hexdigest()
+    spec = spec or SPEC
+    return hashlib.sha256((Path(model_dir(spec)) / spec.get('weights_file', 'model.safetensors')).read_bytes()).hexdigest()
 
 
 def model(max_len=None, spec=None):
