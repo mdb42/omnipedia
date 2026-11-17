@@ -7,7 +7,7 @@ topic: sampling-distributions
 
 A health department measures the systolic blood pressure of 25 adults drawn at random from the population it serves, and reports their mean. Had it drawn a different 25 adults, it would have reported a different mean. So the reported mean is one draw from a whole range of possible means. Where is that range centered, and how wide is it? It is centered on the mean of the population, and its standard deviation is the population's divided by $\sqrt{n}$, here by 5. This article proves both statements.
 
-We can watch the range directly. Treat the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 as the population. Their mean is 126.36 mm Hg. Five samples of 25 drawn from them give (all values in mm Hg):
+We can watch the range directly. Treat the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) as the population. Their mean is 126.36 mm Hg. Five samples of 25 drawn from them give (all values in mm Hg):
 
 | Sample | Mean | Median | Standard deviation | Smallest | Largest |
 |---|---|---|---|---|---|
@@ -164,7 +164,7 @@ The square root of the factor, $\sqrt{(N - n)/(N - 1)}$, is the **finite populat
 
 Back to the five adults. The covariance of two draws is $c = -293.16/4 = -73.29$. That is exactly the average of $(x_k - \mu)(x_l - \mu)$ over the 20 ordered pairs of different adults. The variance of a mean of two is $146.58 \times 3/4 = 109.93$, as enumerated: the three quarters is $(N - n)/(N - 1) = 3/4$.
 
-Sampling texts often use the population variance with divisor $N - 1$, $S^2 = N\sigma^2/(N-1)$, and write the result as $\operatorname{Var}(\bar{X}) = (1 - n/N)\,S^2/n$ (Cochran, 1977, §2.5). The two forms agree:
+Sampling texts often use the population variance with divisor $N - 1$, $S^2 = N\sigma^2/(N-1)$, and write the result as $\operatorname{Var}(\bar{X}) = (1 - n/N)\,S^2/n$ (Cochran, 1977, in its chapter on simple random sampling). The two forms agree:
 
 $$\Big(1 - \frac{n}{N}\Big)\frac{S^2}{n} = \frac{N - n}{N}\cdot\frac{N\sigma^2}{(N-1)\,n} = \frac{\sigma^2}{n}\cdot\frac{N - n}{N - 1}.$$
 
@@ -266,7 +266,7 @@ Here is the plan. The median of a sample is below a point exactly when more than
 
 That is the distribution function, at $m + d$, of a normal variable centered on $m$ with standard deviation $1/(2f(m)\sqrt{n})$. A normal population has $f(m) = 1/(\sigma\sqrt{2\pi})$, so the median's standard error is $\sigma\sqrt{\pi/2}/\sqrt{n}$. Its ratio to $\sigma/\sqrt{n}$ is $\sqrt{\pi/2}$.
 
-The outline is not a proof. Each "close to" hides a limit: the distances that matter are $d = x/\sqrt{n}$, which shrink as $n$ grows, so step 4 applies the normal approximation to a binomial whose success probability changes with $n$. The Berry–Esseen bound of [[central-limit-theorem|The Central Limit Theorem]] justifies that step, because it bounds the error of the approximation for every success probability near one half at once. The theorem itself, that $\sqrt{n}$ times the difference between the sample median and $m$ approaches a normal distribution with standard deviation $1/(2f(m))$, is cited: van der Vaart (1998, in its chapter on quantiles and order statistics) proves it for sample quantiles in general, with asymptotic variance $p(1 - p)/f(\xi_p)^2$ for the $p$-quantile $\xi_p$, which is $1/(4f(m)^2)$ for the median. The script's simulation of normal samples, with its ratio of 1.242 at $n = 25$, is consistent with it.
+The outline is not a proof. Each "close to" hides a limit: the distances that matter are $d = x/\sqrt{n}$, which shrink as $n$ grows, so step 4 applies the normal approximation to a binomial whose success probability changes with $n$. The Berry–Esseen bound of [[central-limit-theorem|The Central Limit Theorem]] justifies that step, because it bounds the error of the approximation for every success probability near one half at once. The theorem itself, that $\sqrt{n}$ times the difference between the sample median and $m$ approaches a normal distribution with standard deviation $1/(2f(m))$, is cited: van der Vaart (1998, Chapter 21, on quantiles and order statistics) proves it for sample quantiles in general, with asymptotic variance $p(1 - p)/f(\xi_p)^2$ for the $p$-quantile $\xi_p$, which is $1/(4f(m)^2)$ for the median. The script's simulation of normal samples, with its ratio of 1.242 at $n = 25$, is consistent with it.
 
 That ratio is one reason the mean is preferred when the population is close to normal. Its square, $\pi/2$, reappears later in the course. The [[sign-and-signed-rank-tests|sign test]], a test about the median, pays that price in sample size relative to the $t$-test for normal data: its efficiency is $2/\pi = 0.637$.
 
@@ -381,8 +381,8 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 ## References
 
 - Altman, D. G., and Bland, J. M. (2005). Standard deviations and standard errors. *BMJ*, 331(7521), 903.
-- Cochran, W. G. (1977). *Sampling Techniques* (3rd ed.). Wiley.
+- Cochran, W. G. (1977). *Sampling Techniques* (3rd ed.). Wiley. The chapter on simple random sampling (the variance of the sample mean and the finite population correction).
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. Theorem 6.9 (mean and variance of an average) and §10.3 (sums of independent normal variables).
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. The chapter on quantiles and order statistics.
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 21 (Quantiles and order statistics).
