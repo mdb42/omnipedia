@@ -15,7 +15,7 @@ Here is the route. First we prove that the sorted order is best at every cutoff 
 
 ## The principle
 
-Treat the relevance of document $d$ to query $q$ as a binary random variable $R$, equal to 1 if $d$ is relevant and 0 otherwise. The system cannot observe $R$. It observes only representations of the document and the query, from which it can at best estimate $P(R = 1 \mid d, q)$. Robertson's statement of the principle:
+Treat the relevance of document $d$ to query $q$ as a binary random variable $R$, equal to 1 if $d$ is relevant and 0 otherwise. The system cannot observe $R$. It observes only representations of the document and the query, from which it can at best estimate $P(R = 1 \mid d, q)$. Robertson's statement of the principle, in the wording of van Rijsbergen (1979, pp. 113–114) that the course text quotes (§11.2):
 
 > If a reference retrieval system's response to each request is a ranking of the documents in the collection in order of decreasing probability of relevance to the user who submitted the request, where the probabilities are estimated as accurately as possible on the basis of whatever data have been made available to the system for this purpose, the overall effectiveness of the system to its user will be the best that is obtainable on the basis of those data.
 
@@ -219,3 +219,4 @@ That last gap is the subject of the rest of the topic. The [[binary-independence
 - Maron, M. E., and Kuhns, J. L. (1960). On relevance, probabilistic indexing and information retrieval. *Journal of the ACM*, 7(3), 216–244.
 - Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*. Cambridge University Press.
 - Robertson, S. E. (1977). The probability ranking principle in IR. *Journal of Documentation*, 33(4), 294–304.
+- van Rijsbergen, C. J. (1979). *Information Retrieval* (2nd ed.). Butterworths.
