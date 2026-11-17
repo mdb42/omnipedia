@@ -27,7 +27,7 @@ Fagin and colleagues (2003) studied search on IBM's intranet. They found that it
 
 Hawking (2004) cataloged further difficulties:
 
-- **Heterogeneous content.** An organization's information lives in document repositories, file shares, wikis, email, ticketing systems, databases, and chat. Each needs a connector to extract its content and metadata, and the formats differ widely.
+- **Heterogeneous content.** An organization's information lives in document repositories, file shares, wikis, email, ticketing systems, databases, and chat. Each needs a connector to extract its content and metadata, and the formats differ widely. A source that cannot be copied into a central index must be searched through its own engine, and choosing which sources to ask and merging their answers is the problem of [[federated-search|federated search]].
 - **Duplicates and versions.** The same document exists in many drafts and copies, and the current version must outrank the obsolete ones.
 - **Little behavioral data.** An organization of a few thousand people issues too few queries for click data to be reliable for most of them.
 - **Jargon.** Internal acronyms, project code names, and product names appear in no general dictionary. Spelling correction and synonym expansion must therefore be built from the organization's own data.

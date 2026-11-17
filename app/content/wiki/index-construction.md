@@ -213,7 +213,7 @@ which is $\Theta(T^2/n)$, the order the course text gives (Manning, Raghavan, an
 
 Instead of a single main index, keep a series of indexes of sizes $n$, $2n$, $4n$, $8n$, and so on, with at most one of each size. When the in-memory index fills, write it to disk as an index of size $n$. If an index of that size already exists, merge the two into one of size $2n$. If one of size $2n$ already exists, merge again into one of size $4n$, and so on. The pattern is the carrying of digits when 1 is added to a binary number.
 
-The total work falls to $\Theta(T \log(T/n))$, because each posting is processed once on each of at most $\log_2(T/n)$ levels (Manning, Raghavan, and Schütze, 2008, §4.5). The price is that a query must consult up to $\log_2(T/n)$ indexes instead of two. Lester, Moffat, and Zobel (2005) analyzed a family of such **geometric partitioning** schemes, which let a system trade update cost against query cost.
+The total work falls to $\Theta(T \log(T/n))$, because each posting is processed once on each of at most $\log_2(T/n)$ levels (Manning, Raghavan, and Schütze, 2008, §4.5). The price is that a query must consult up to $\log_2(T/n)$ indexes instead of two. Lester, Moffat, and Zobel (2005) analyzed a family of such **geometric partitioning** schemes, which let a system trade update cost against query cost. [[updating-an-index|Updating an index]] derives that trade for any size ratio between levels, and the cost of deletion.
 
 **The bound, proved.** Write $I_i$ for the on-disk index of size $2^i n$, and count a posting as written each time it is part of an index or an intermediate merge result written to disk.
 

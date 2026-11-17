@@ -77,7 +77,7 @@ Pooling misses relevant documents that no participating system ranked highly, an
 
 Two risks remain:
 
-- **Reusability.** A new system, built after the pool, may retrieve relevant documents nobody judged, and it will be scored as if they were nonrelevant. The more different the new system is from the original participants, the more it is underestimated. Neural rankers evaluated on collections pooled from older term-matching systems are a contemporary example.
+- **Reusability.** A new system, built after the pool, may retrieve relevant documents nobody judged, and it will be scored as if they were nonrelevant. The more different the new system is from the original participants, the more it is underestimated. Neural rankers evaluated on collections pooled from older term-matching systems are a contemporary example. This site has one: its topical judgments cover only the top 20 of its own lexical ranker, and [[dense-passage-retrieval|dense passage retrieval]] and [[evaluating-embedding-models|evaluating embedding models]] measure what that does to a comparison with dense retrievers.
 - **Bias at scale.** In very large collections, pools can be dominated by documents that contain the topic's title words, because most systems rank such documents highly. Relevant documents that use other vocabulary are then underrepresented. Buckley, Dimmick, Soboroff, and Voorhees (2007) found this bias in pools for large collections and showed it can distort comparisons.
 
 ### Both effects on Cranfield

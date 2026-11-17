@@ -183,7 +183,7 @@ In the example, $h = 0.3919/1.0551 = 0.3715$ and $c = 0.3919/1.0951 = 0.3579$, a
 
 **Example (the two degenerate clusterings).** One document per cluster is perfectly homogeneous and far from complete; one cluster for everything is the reverse. For the singletons of the seventeen documents, $h = 1$ and $c = H(C)/\log N = 1.0551/2.8332 = 0.3724$, so $V_1 = 2c/(1 + c) = 0.7448/1.3724 = 0.543$. For a single cluster, $I = 0$ gives $h = 0$; $c = 1$ by the convention, and $V_1 = 0$. The pair $(h, c)$ says which way a clustering fails. NMI alone does not.
 
-The V-measure is the score reported for clustering tasks in the Massive Text Embedding Benchmark for embedding models, where it grades a k-means clustering of the embedded texts against their labels (Muennighoff, Tazi, Magne, and Reimers, 2023, §3.2).
+The V-measure is the score reported for clustering tasks in the Massive Text Embedding Benchmark for embedding models, where it grades a k-means clustering of the embedded texts against their labels (Muennighoff, Tazi, Magne, and Reimers, 2023, §3.2). [[evaluating-embedding-models|Evaluating embedding models]] describes the benchmark and what its scores do not measure.
 
 ## The Rand index
 

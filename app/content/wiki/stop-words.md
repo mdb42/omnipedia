@@ -68,7 +68,7 @@ Stop lists for specialized collections should therefore be derived from that col
 Removing stop words at indexing time has three benefits:
 
 - **A smaller index.** The postings lists of the most frequent terms are the longest, so dropping a few dozen terms removes a disproportionate share of the postings.
-- **Faster queries.** A query containing *the* would otherwise have to read and merge one of the longest lists in the index.
+- **Faster queries.** A query containing *the* would otherwise have to read and merge one of the longest lists in the index. The same length is why a postings cache with a fixed memory budget may leave such a list out, as [[caching-in-search-engines|caching in search engines]] shows.
 - **Less noise in ranking.** Without weighting, matches on function words would contribute as much to a document's score as matches on content words.
 
 How large is the first saving? It depends on what the index stores. In a [[phrase-queries|positional index]], every occurrence of every term is a posting, so a stop list saves the share of tokens it covers. In an index with one posting per document, it saves the share of document postings: the sum of the listed terms' document frequencies.

@@ -21,7 +21,7 @@ A good clustering has members close to their centroids. K-means measures this wi
 
 $$\mathrm{RSS} = \sum_{k=1}^{K} \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2.$$
 
-This is equation 16.7 of the course text. Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and k-means tries to minimize it. The distances are squared, which has two consequences used below:
+This is equation 16.7 of the course text. Each inner sum is the RSS of one cluster, written $\mathrm{RSS}_k$. Smaller RSS means tighter clusters, and k-means tries to minimize it. Divided by $N$, the RSS is the mean squared error of a quantizer that replaces each vector by its centroid, the measure that [[product-quantization|product quantization]] uses to compress vectors. The distances are squared, which has two consequences used below:
 
 - the best single point to represent a cluster is exactly its mean;
 - a document far from its centroid costs far more than one near it, so outliers pull hard on the result.
@@ -219,7 +219,7 @@ The demo runs the algorithm one half-iteration at a time on the six points above
 
 $$2\, \vec{x} \cdot (\vec{\mu}_j - \vec{\mu}_k) \le \lvert \vec{\mu}_j \rvert^2 - \lvert \vec{\mu}_k \rvert^2,$$
 
-which is linear in $\vec{x}$. So the set of such points is a half-space, bounded by the plane that bisects the segment between the two centroids at a right angle. The region of centroid $k$ is the intersection of these half-spaces over all $j \ne k$. A half-space is convex, and an intersection of convex sets is convex. Every cluster k-means produces is therefore the part of the data inside a convex cell, called a Voronoi cell. So no point of another cluster can lie inside the convex hull of a cluster. A ring around another group, or two interlocking crescents, cannot be separated by k-means.
+which is linear in $\vec{x}$. So the set of such points is a half-space, bounded by the plane that bisects the segment between the two centroids at a right angle. The region of centroid $k$ is the intersection of these half-spaces over all $j \ne k$. A half-space is convex, and an intersection of convex sets is convex. Every cluster k-means produces is therefore the part of the data inside a convex cell, called a Voronoi cell. So no point of another cluster can lie inside the convex hull of a cluster. A ring around another group, or two interlocking crescents, cannot be separated by k-means. The same cells partition the vectors of an [[inverted-file-indexes-for-vectors|inverted file index]], which answers a query from the few cells nearest to it.
 
 Dragging a point, or clicking an empty spot to add one, restarts the run from the same seeds. With seeds A and B, the readout repeats the RSS sequence of the worked example; with seeds D and E it ends at 10.67.
 

@@ -297,7 +297,7 @@ The textbook also notes cases where it fell short of conventional indexing.
 - **Interpretation.** LSI dimensions are contrasts, with positive and negative entries, not topics. In Reuters, one LSI dimension had dividend announcements at one end and earnings tables at the other. Documents can have negative coordinates, and $C_k$ negative entries, which have no natural meaning.
 - **Statistical basis.** Minimizing squared error implicitly assumes that word counts vary with Gaussian noise, a poor fit for counts that are mostly zero. [[probabilistic-latent-semantic-analysis|Probabilistic latent semantic analysis]] was proposed to put the same idea on a probabilistic footing suited to counts.
 
-The same decomposition, applied to a centered data matrix, underlies [[principal-component-analysis|principal component analysis]].
+The same decomposition, applied to a centered data matrix, underlies [[principal-component-analysis|principal component analysis]]. Applied to a matrix of words and their neighboring words, it gives dense word vectors: [[word-embeddings|word embeddings]] uses it that way and compares the result with skip-gram, whose optimum is itself a factorization of such a matrix.
 
 The experiments are `iir_lsi.py`, `lsi_walkthrough.py`, `cranfield_lsi.py`, and `cranfield_spectrum.py` in `tools/experiments/topics/` in the site repository. The figures are drawn by `tools/figures/latent-semantic-indexing.py`.
 
