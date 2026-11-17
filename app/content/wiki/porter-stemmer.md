@@ -323,7 +323,7 @@ A subtler mismatch arises between two versions of the algorithm.
 
 ## Implementations and variants
 
-Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this. Those reference implementations themselves depart from the published rules in three minor points, which Porter lists on his algorithm page, adding that they may go back to the program from which the published algorithm was derived:
+Porter later observed that many published implementations of his algorithm contained errors, and he distributed reference implementations to address this (Porter, 2001). Those reference implementations themselves depart from the published rules in three minor points, which Porter lists on his algorithm page, adding that they may go back to the program from which the published algorithm was derived:
 
 - they add a step 2 rule LOGI → LOG, so that *archaeology* meets *archaeological*;
 - they replace ABLI → ABLE with BLI → BLE, so that *possibly* meets *possible*;
@@ -344,7 +344,7 @@ An index built with one mode and queried with the other will silently fail to ma
 
 These counts come from `tools/experiments/textproc/porter_stats.py`. It also checks that the traced implementation used for this article agrees with NLTK's original mode and with this site's own stemmer on 251,369 words. Recording the exact stemmer and mode with the index is part of the analysis consistency described in [[designing-a-modular-search-engine|designing a modular search engine]].
 
-Porter's own revision, the English stemmer of the Snowball project and often called Porter2, fixes several faults of the original. For example, it leaves *news* and *dying* as `news` and `die`. For new systems it is generally preferred to the original algorithm (Porter, 2001).
+Porter's own revision, the English stemmer of the Snowball project and often called Porter2, fixes several faults of the original. For example, it leaves *news* and *dying* as `news` and `die`. On his algorithm page Porter recommends it for practical work. He describes the original as frozen, and still the right choice for experiments that must be exactly repeatable.
 
 ## Worked problems
 
