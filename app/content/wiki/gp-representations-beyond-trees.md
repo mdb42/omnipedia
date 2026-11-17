@@ -174,7 +174,7 @@ The authors note that low locality also made it easier to escape local optima. (
 
 The script runs a smaller version on the grammar above. It takes 30 random 20-codon genotypes whose phenotype contains at least one operator, with up to ten wraps. The median proportion of bit flips that leave the phenotype unchanged is 0.85 (interquartile range 0.80 to 0.92). Part of the reason is that the median genotype reads only 10 of its 20 codons, and flips in the rest are neutral by construction. Counting only flips in codons that are read, the median is 0.70 (0.69 to 0.73).
 
-The modulo rule explains that figure. For a rule with two productions, only the lowest bit of the codon matters, so seven of its eight bit flips are neutral. For a rule with three productions, every flip changes the choice: flipping bit $j$ adds or subtracts $2^j$, and no power of two is divisible by 3, so the remainder modulo 3 changes. Structured grammatical evolution ties each gene to one nonterminal. It was designed to raise locality and reduce redundancy, and its authors report better performance than standard GE on several benchmark problems (Lourenço, Pereira, and Costa, 2016).
+The modulo rule explains that figure. For a rule with two productions, only the lowest bit of the codon matters, so seven of its eight bit flips are neutral. For a rule with three productions, every flip changes the choice: flipping bit $j$ adds or subtracts $2^j$, and no power of two is divisible by 3, so the remainder modulo 3 changes. Structured grammatical evolution ties each gene to one nonterminal. Its authors report higher locality, less redundancy, and better performance than standard GE on most of the problems they tried (Lourenço, Pereira, and Costa, 2016).
 
 ## Stack-based GP and Push
 
