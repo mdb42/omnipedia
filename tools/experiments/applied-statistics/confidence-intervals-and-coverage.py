@@ -85,7 +85,7 @@ for nn in (5, 25, 100):
         for seed in SEEDS:
             r = np.random.default_rng(1000 + seed)
             m = r.choice(pop, (REPS, nn)).mean(axis=1)
-            cov.append(np.mean(np.abs(m - mu) <= zq * s_e))
+            cov.append(sd.share(np.abs(m - mu) <= zq * s_e))
         med, q1, q3 = sd.median_iqr(cov)
         cover[f'{nn}_{lev}'] = cov
         print(f'n = {nn:3d}, level {lev:.2f}: coverage median {med:.4f} (IQR {q1:.4f} to {q3:.4f}), '
@@ -98,7 +98,7 @@ cov = []
 for seed in SEEDS:
     r = np.random.default_rng(2000 + seed)
     m = r.choice(old, (REPS, n)).mean(axis=1)
-    cov.append(np.mean(np.abs(m - mu) <= z95 * se))
+    cov.append(sd.share(np.abs(m - mu) <= z95 * se))
 med, q1, q3 = sd.median_iqr(cov)
 med_old = med
 print(f'coverage of the all-adult mean: median {med:.4f} (IQR {q1:.4f} to {q3:.4f})')
@@ -110,7 +110,7 @@ for seed in SEEDS:
     r = np.random.default_rng(3000 + seed)
     m1 = r.choice(pop, (REPS, n)).mean(axis=1)
     m2 = r.choice(pop, (REPS, n)).mean(axis=1)
-    inside.append(np.mean(np.abs(m2 - m1) <= z95 * se))
+    inside.append(sd.share(np.abs(m2 - m1) <= z95 * se))
 med, q1, q3 = sd.median_iqr(inside)
 print(f'theory (normal means, same SE): {theory:.4f}; simulated median {med:.4f} (IQR {q1:.4f} to {q3:.4f})')
 

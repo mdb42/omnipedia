@@ -136,7 +136,7 @@ for seed in range(30):
     xs = np.array([int(g.choice(young, 40, replace=False).sum()) for _ in range(10_000)])
     for m in M4:
         lo, hi = lim[m]
-        hits[m].append(np.mean((lo[xs] <= P) & (P <= hi[xs])))
+        hits[m].append(sd.share((lo[xs] <= P) & (P <= hi[xs])))
 for m in M4:
     md, q1, q3 = sd.median_iqr(hits[m])
     lo, hi = lim[m]

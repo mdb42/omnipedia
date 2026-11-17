@@ -81,7 +81,7 @@ For the sleep data with $\mu_0 = 0$, the lower bound stays above zero up to a co
 
 Does a one-sided bound keep its promise? The script `one-sided-confidence-bounds-and-sample-size.py` checks by simulation, drawing samples of 10 (10,000 samples for each of 30 seeds; medians reported). For a normal population, the 95% lower bound was below the true mean in 0.9496 of samples, and the upper bound above it in 0.9498. That is what the derivation promises.
 
-The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] tells a different story. It is skewed to the right, and its two sides behave differently: the lower bound covered in 0.9748 of samples, the upper bound in only 0.9114.
+The NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] tells a different story. It is skewed to the right, and its two sides behave differently: the lower bound covered in 0.9748 of samples, the upper bound in only 0.9115.
 
 A two-sided interval partly hides this, because its misses on the two sides add up. A one-sided bound has only one side and inherits that side's error in full. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] explains the cause: for a right-skewed population, samples that miss the long tail have both a low mean and a small standard deviation, so intervals err downward much more often than upward. For skewed data, an upper bound computed from a small sample deserves extra caution.
 
@@ -103,7 +103,7 @@ The simulation agrees. For a normal population with samples of 10, the script ch
 
 | True mean minus $\mu_0$, in standard errors $\sigma/\sqrt{n}$ | 0 | 0.5 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
-| Miss rate of the "95%" bound, simulated | 0.1006 | 0.1006 | 0.0996 | 0.0692 | 0.0518 |
+| Miss rate of the "95%" bound, simulated | 0.1006 | 0.1006 | 0.0997 | 0.0692 | 0.0518 |
 | Exact, from the formula | 0.1000 | 0.1000 | 0.0992 | 0.0698 | 0.0513 |
 
 The exact row evaluates $0.05 + P(T < -c \ \text{and}\ \bar{X} < \mu_0)$ by numerical integration over the chi-squared distribution of $(n-1)S^2/\sigma^2$. Given $S$, both conditions are conditions on the standard normal $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$: $Z < -c\,S/\sigma$ and $Z < -\delta$, where $\delta$ is the column's distance in standard errors. Their joint probability is $\Phi(\min(-c\,S/\sigma,\ -\delta))$, which is then averaged over $S$.

@@ -247,7 +247,7 @@ Only the youngest and oldest groups are shown to differ. Holm's procedure, which
 Dunn also discussed the alternative of ranking each pair of groups separately, which amounts to a rank-sum test for each pair. A separate ranking uses only the two groups being compared, while the joint ranking places every group on the same scale. On the worked sample the separate exact rank-sum tests give:
 
 - $p = 0.0047$ for the youngest against the oldest;
-- 0.043 and 0.025 for the two middle groups against the oldest;
+- 0.043 and 0.024 for the two middle groups against the oldest;
 - 0.40, 0.47 and 0.87 for the rest.
 
 After Holm's adjustment only the first, at 0.028, stays below 0.05. With either method, and with these ten adults per group, the evidence separates the oldest group from the youngest and cannot place the two middle groups.

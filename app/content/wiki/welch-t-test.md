@@ -174,8 +174,8 @@ These are observations on the ten designs of the table, all with normal populati
 | $n$, aged 60+ | $n$, aged 18–39 | Pooled | Welch |
 |---|---|---|---|
 | 10 | 40 | 0.142 | 0.058 |
-| 25 | 25 | 0.052 | 0.051 |
-| 40 | 10 | 0.012 | 0.050 |
+| 25 | 25 | 0.052 | 0.050 |
+| 40 | 10 | 0.011 | 0.050 |
 | 10 | 10 | 0.053 | 0.049 |
 
 With 10 older and 40 younger adults the pooled test's error rate is almost three times its nominal level. Welch's is close to 5%, a little above it because the populations are skewed as well as unequally spread.

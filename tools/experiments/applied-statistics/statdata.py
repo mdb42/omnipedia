@@ -25,12 +25,22 @@ sizes, and exact null distributions by dynamic programming: the signed-rank sum 
 carries a + or - sign with probability 1/2) and the rank sum of a random subset of fixed size,
 both for arbitrary midranks (ranks are doubled so that they are integers); Mann and Whitney's
 (1947) recurrence for the distribution of U without ties.
+
+Rounding of simulated values: a share of 10,000 replications is a count out of 10,000, so a median
+over 30 seeds is a multiple of 0.00005 and a quartile a multiple of 0.000025. Exact half-way values
+(0.91745 at four places) therefore occur, and float formatting rounds them up or down by accident
+of binary representation. share() returns such a proportion as a Share, a float that also holds
+its exact Fraction; median_iqr() and exact_quantile() keep the exact value through medians and
+quartiles, exact_mean() through means; and a Share formats ({x:.4f}, {x:.1%}) and rounds
+(round(x, 4)) half-up from the exact value. half_up() is the rounding itself.
 """
 import hashlib
 import json
 import math
+import re
 import tempfile
 import urllib.request
+from fractions import Fraction
 from pathlib import Path
 from statistics import NormalDist
 
@@ -455,6 +465,85 @@ def save(slug, obj):
     print('wrote', path)
 
 
+def half_up(value, places):
+    """The exact Fraction value rounded half-up (a half-way value goes to the larger neighbour) to
+    the given number of decimal places, as a string."""
+    assert isinstance(value, Fraction)
+    k = math.floor(value * 10 ** places + Fraction(1, 2))
+    whole, part = divmod(abs(k), 10 ** places)
+    sign = '-' if k < 0 else ''
+    return f'{sign}{whole}.{part:0{places}d}' if places else f'{sign}{whole}'
+
+
+_FIXED = re.compile(r'(\d*)\.(\d+)([f%])')
+
+
+class Share(float):
+    """A float that also holds its exact value as a Fraction (.exact): a count out of a number of
+    replications, or a median, quartile or mean of such shares. Fixed-point formatting ('.4f',
+    '8.4f', '.1%') and round() are half-up from the exact value, and the sum or difference of two
+    Shares is a Share; everything else is the float's."""
+
+    def __new__(cls, exact):
+        exact = Fraction(exact)
+        self = super().__new__(cls, exact.numerator / exact.denominator)
+        self.exact = exact
+        return self
+
+    def __format__(self, spec):
+        m = _FIXED.fullmatch(spec)
+        if not m:
+            return float.__format__(self, spec)
+        width, places, kind = m.group(1), int(m.group(2)), m.group(3)
+        text = half_up(self.exact * 100, places) + '%' if kind == '%' else half_up(self.exact, places)
+        return text.rjust(int(width)) if width else text
+
+    def __round__(self, ndigits=None):
+        if ndigits is None:
+            return math.floor(self.exact + Fraction(1, 2))
+        return float(half_up(self.exact, ndigits))
+
+    def __add__(self, other):
+        return Share(self.exact + other.exact) if isinstance(other, Share) else float.__add__(self, other)
+
+    def __sub__(self, other):
+        return Share(self.exact - other.exact) if isinstance(other, Share) else float.__sub__(self, other)
+
+
+def share(hits, reps=None):
+    """The proportion of hits as a Share. hits is a boolean array (reps is its size) or a count
+    out of reps. As a float it equals np.mean(hits)."""
+    if reps is None:
+        hits = np.asarray(hits)
+        assert hits.dtype == bool
+        count, reps = int(hits.sum()), hits.size
+    else:
+        count = int(hits)
+        assert count == hits
+    return Share(Fraction(count, int(reps)))
+
+
+def exact_quantile(values, q):
+    """The q-quantile (q a Fraction) of the Shares in values as a Share, by the linear interpolation
+    of numpy.percentile, in exact arithmetic."""
+    c = sorted(v.exact for v in values)
+    pos = (len(c) - 1) * Fraction(q)
+    lo = math.floor(pos)
+    hi = min(lo + 1, len(c) - 1)
+    return Share(c[lo] + (pos - lo) * (c[hi] - c[lo]))
+
+
+def exact_mean(values):
+    """The mean of the Shares in values as a Share."""
+    return Share(sum(v.exact for v in values) / len(values))
+
+
 def median_iqr(values):
+    """Median, first quartile and third quartile. If every value is a Share (see share()), the three
+    are computed exactly and returned as Shares, so that they are shown rounded half-up."""
     q1, med, q3 = np.percentile(values, [25, 50, 75])
+    if len(values) and all(isinstance(v, Share) for v in values):
+        exact = [exact_quantile(values, Fraction(k, 4)) for k in (2, 1, 3)]
+        assert all(abs(e - f) < 1e-12 for e, f in zip(exact, (med, q1, q3)))
+        return tuple(exact)
     return med, q1, q3

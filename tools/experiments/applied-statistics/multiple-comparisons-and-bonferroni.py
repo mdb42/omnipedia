@@ -153,17 +153,17 @@ for kk in range(2, 9):
         X = rr.normal(0, 1, (REPS, kk, 10))
         tt, s2, F, _ = pairwise_t(X, 10)
         mx = tt.max(axis=1)
-        res['unadj'].append((mx > tu).mean())
-        res['lsd'].append(((F > fc) & (mx > tu)).mean())
-        res['bonf'].append((mx > tb).mean())
-        res['holm'].append(holm_reject(tt, dfk).any(axis=1).mean())
-        res['tukey'].append((mx > tq).mean())
-    row = dict(k=kk, m=mm, indep=1 - 0.95 ** mm, **{key: float(np.median(v)) for key, v in res.items()})
+        res['unadj'].append(sd.share(mx > tu))
+        res['lsd'].append(sd.share((F > fc) & (mx > tu)))
+        res['bonf'].append(sd.share(mx > tb))
+        res['holm'].append(sd.share(holm_reject(tt, dfk).any(axis=1)))
+        res['tukey'].append(sd.share(mx > tq))
+    row = dict(k=kk, m=mm, indep=1 - 0.95 ** mm, **{key: sd.median_iqr(v)[0] for key, v in res.items()})
     fwer.append(row)
     print(f'k {kk} (m {mm}): 1-0.95^m {row["indep"]:.3f}; unadjusted {row["unadj"]:.3f}, '
           f'F-protected {row["lsd"]:.3f}, Bonferroni {row["bonf"]:.3f}, Holm {row["holm"]:.3f}, '
-          f'Tukey {row["tukey"]:.3f}  (IQR Tukey {np.percentile(res["tukey"], 25):.3f}-'
-          f'{np.percentile(res["tukey"], 75):.3f})')
+          f'Tukey {row["tukey"]:.3f}  (IQR Tukey {sd.median_iqr(res["tukey"])[1]:.3f}-'
+          f'{sd.median_iqr(res["tukey"])[2]:.3f})')
 out['fwer'] = fwer
 
 print('\n=== Part 4: partial null, k = 8: means 0,0,0,0,3,3,3,3 (SD 1), n = 10 per group ===')
@@ -182,13 +182,13 @@ for seed in SEEDS:
     X = rr.normal(0, 1, (REPS, kk, 10)) + mu[None, :, None]
     tt, s2, F, _ = pairwise_t(X, 10)
     tn = tt[:, true_null]
-    res['F'].append((F > fc).mean())
-    res['lsd'].append(((F > fc) & (tn.max(axis=1) > tu)).mean())
-    res['bonf'].append((tn.max(axis=1) > tb).mean())
-    res['holm'].append(holm_reject(tt, dfk)[:, true_null].any(axis=1).mean())
-    res['tukey'].append((tn.max(axis=1) > tq).mean())
+    res['F'].append(sd.share(F > fc))
+    res['lsd'].append(sd.share((F > fc) & (tn.max(axis=1) > tu)))
+    res['bonf'].append(sd.share(tn.max(axis=1) > tb))
+    res['holm'].append(sd.share(holm_reject(tt, dfk)[:, true_null].any(axis=1)))
+    res['tukey'].append(sd.share(tn.max(axis=1) > tq))
 print('F test rejects: {:.3f}; FWER over the 12 true nulls: F-protected LSD {:.3f}, Bonferroni {:.3f}, '
-      'Holm {:.3f}, Tukey {:.3f}'.format(*[float(np.median(res[x])) for x in ('F', 'lsd', 'bonf', 'holm', 'tukey')]))
+      'Holm {:.3f}, Tukey {:.3f}'.format(*[sd.median_iqr(res[x])[0] for x in ('F', 'lsd', 'bonf', 'holm', 'tukey')]))
 
 print('\n=== Part 5: power for the age-group design (normal, NHANES means, common SD, n = 10) ===')
 import statdata  # noqa: E402,F401
@@ -207,18 +207,18 @@ for seed in SEEDS:
     rr = np.random.default_rng(7000 + seed)
     X = rr.normal(0, sigma, (REPS, 4, 10)) + mus[None, :, None]
     tt, s2, F, _ = pairwise_t(X, 10)
-    res['unadj'].append((tt > tu).mean(axis=0))
-    res['bonf'].append((tt > tb).mean(axis=0))
-    res['holm'].append(holm_reject(tt, dfk).mean(axis=0))
-    res['tukey'].append((tt > tq).mean(axis=0))
+    res['unadj'].append([sd.share(col) for col in (tt > tu).T])     # one share per pair
+    res['bonf'].append([sd.share(col) for col in (tt > tb).T])
+    res['holm'].append([sd.share(col) for col in holm_reject(tt, dfk).T])
+    res['tukey'].append([sd.share(col) for col in (tt > tq).T])
 power = []
 for c, (i, j) in enumerate(idx):
     row = dict(pair=f'{NAMES[j]} vs {NAMES[i]}', diff=float(mus[j] - mus[i]),
-               **{key: float(np.median([v[c] for v in res[key]])) for key in res})
+               **{key: sd.median_iqr([v[c] for v in res[key]])[0] for key in res})
     power.append(row)
     print(f'{row["pair"]}: true difference {row["diff"]:.2f}; unadjusted {row["unadj"]:.3f}, '
           f'Bonferroni {row["bonf"]:.3f}, Holm {row["holm"]:.3f}, Tukey {row["tukey"]:.3f}')
-avg = {key: float(np.mean([r[key] for r in power])) for key in res}
+avg = {key: sd.exact_mean([r[key] for r in power]) for key in res}
 print('average over the six pairs: ' + ', '.join(f'{key} {v:.3f}' for key, v in avg.items()))
 out['power'] = power
 

@@ -47,7 +47,7 @@ def sim_power(sampler, n, m0, alpha=0.05, sided=2, seed0=0):
         r = np.random.default_rng(seed0 + seed)
         x = sampler(r, n)
         tt = (x.mean(axis=1) - m0) / (x.std(axis=1, ddof=1) / math.sqrt(n))
-        out.append(np.mean(np.abs(tt) > c) if sided == 2 else np.mean(tt > c))
+        out.append(sd.share(np.abs(tt) > c) if sided == 2 else sd.share(tt > c))
     return sd.median_iqr(out)
 
 

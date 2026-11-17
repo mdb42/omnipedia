@@ -78,12 +78,12 @@ The script `type-i-and-type-ii-errors.py` draws samples with $H_0$ true and runs
 
 | Population | $n$ | Two-sided | Upper-tailed ($H_A: \mu > \mu_0$) | Lower-tailed ($H_A: \mu < \mu_0$) |
 |---|---|---|---|---|
-| Normal | 5 | 0.0507 | 0.0499 | 0.0495 |
-| Normal | 10 | 0.0502 | 0.0503 | 0.0497 |
-| Normal | 100 | 0.0496 | 0.0503 | 0.0497 |
-| Blood pressure | 5 | 0.0660 | 0.0224 | 0.0963 |
+| Normal | 5 | 0.0507 | 0.0499 | 0.0496 |
+| Normal | 10 | 0.0502 | 0.0504 | 0.0497 |
+| Normal | 100 | 0.0497 | 0.0503 | 0.0497 |
+| Blood pressure | 5 | 0.0660 | 0.0225 | 0.0964 |
 | Blood pressure | 10 | 0.0640 | 0.0258 | 0.0890 |
-| Blood pressure | 25 | 0.0587 | 0.0324 | 0.0760 |
+| Blood pressure | 25 | 0.0588 | 0.0325 | 0.0760 |
 | Blood pressure | 100 | 0.0529 | 0.0399 | 0.0631 |
 
 For the normal population, every version of the test holds its 5% to within the simulation's noise, about two tenths of a percentage point. For blood pressure, the two-sided test rejects a true null somewhat too often: 6.6% at $n = 5$, approaching 5% as $n$ grows.
@@ -142,7 +142,7 @@ For a fixed sample, making $\alpha$ smaller moves the critical values outward. T
 
 | $\alpha$ | Critical value $t_{24,\,1-\alpha/2}$ | $\beta$, simulated | $\beta$, normal theory |
 |---|---|---|---|
-| 0.10 | 1.711 | 0.190 | 0.218 |
+| 0.10 | 1.711 | 0.189 | 0.218 |
 | 0.05 | 2.064 | 0.311 | 0.332 |
 | 0.01 | 2.797 | 0.624 | 0.600 |
 | 0.001 | 3.745 | 0.903 | 0.857 |

@@ -61,9 +61,9 @@ for kind in ('normal', 'sbp'):
             else:
                 x, m0 = r.choice(pop, (REPS, n)), mu
             tt = tstats(x, m0)
-            two.append(np.mean(np.abs(tt) > c2))
-            hi.append(np.mean(tt > c1))   # H_A: mu > mu0
-            lo.append(np.mean(tt < -c1))  # H_A: mu < mu0
+            two.append(sd.share(np.abs(tt) > c2))
+            hi.append(sd.share(tt > c1))   # H_A: mu > mu0
+            lo.append(sd.share(tt < -c1))  # H_A: mu < mu0
         a, b, c = sd.median_iqr(two), sd.median_iqr(hi), sd.median_iqr(lo)
         print(f'{kind:6s} n = {n:3d}: two-sided {a[0]:.4f} (IQR {a[1]:.4f}-{a[2]:.4f}); '
               f'upper-tailed {b[0]:.4f}; lower-tailed {c[0]:.4f}')
@@ -81,13 +81,13 @@ for name, n in (('null', 10), ('alt10', 10), ('alt25', 25)):
         else:
             tt = tstats(r.choice(old, (REPS, n)), mu)
         pp = pvals(tt, n - 1)
-        shares.append(np.histogram(pp, edges)[0] / REPS)
-        small.append([np.mean(pp < 0.05), np.mean(pp < 0.01), np.mean(pp > 0.5)])
-    shares = np.median(np.array(shares), axis=0)
-    small = np.median(np.array(small), axis=0)
-    hist[name] = shares.tolist()
+        shares.append([sd.share(k, REPS) for k in np.histogram(pp, edges)[0]])
+        small.append([sd.share(pp < 0.05), sd.share(pp < 0.01), sd.share(pp > 0.5)])
+    shares = [sd.median_iqr(col)[0] for col in zip(*shares)]   # medians over the seeds, bin by bin (exact)
+    small = [sd.median_iqr(col)[0] for col in zip(*small)]
+    hist[name] = shares
     print(f'{name}: n = {n}; share p < 0.05 = {small[0]:.4f}, p < 0.01 = {small[1]:.4f}, p > 0.5 = {small[2]:.4f}')
-    print('   shares in 0.05-wide bins:', np.round(shares, 3).tolist())
+    print('   shares in 0.05-wide bins:', [round(v, 3) for v in shares])
 
 print('\n=== Part 3: Type II error, aged 60+ vs all-adult mean ===')
 beta_tab = []
@@ -97,7 +97,7 @@ for n in (5, 10, 25, 50):
     for seed in SEEDS:
         r = np.random.default_rng(4000 + seed)
         tt = tstats(r.choice(old, (REPS, n)), mu)
-        sims.append(np.mean(np.abs(tt) <= c2))
+        sims.append(sd.share(np.abs(tt) <= c2))
     m, q1, q3 = sd.median_iqr(sims)
     th = 1 - sd.t_test_power(delta / sd_old, n, 0.05)
     zth = 1 - sd.z_test_power(delta / sd_old, n, 0.05)
@@ -113,7 +113,7 @@ for a in (0.10, 0.05, 0.01, 0.001):
     for seed in SEEDS:
         r = np.random.default_rng(4500 + seed)
         tt = tstats(r.choice(old, (REPS, 25)), mu)
-        sims.append(np.mean(np.abs(tt) <= c2))
+        sims.append(sd.share(np.abs(tt) <= c2))
     m, q1, q3 = sd.median_iqr(sims)
     th = 1 - sd.t_test_power(delta / sd_old, 25, a)
     trade.append((a, m, th))
@@ -131,11 +131,11 @@ for seed in SEEDS:
     for k in looks:
         tt = tstats(x[:, :k], 0.0)
         rejected |= np.abs(tt) > sd.t(0.975, k - 1)
-        row.append(rejected.mean())
+        row.append(sd.share(rejected))
     cum.append(row)
-cum = np.array(cum)
-med = np.median(cum, axis=0)
-for k, v, a, b in zip(looks, med, np.percentile(cum, 25, axis=0), np.percentile(cum, 75, axis=0)):
+stop = [sd.median_iqr(col) for col in zip(*cum)]             # per look: median, quartiles over the seeds (exact)
+med = [v[0] for v in stop]
+for k, (v, a, b) in zip(looks, stop):
     print(f'  stop at first p < 0.05 among looks up to n = {k:3d}: Type I error {v:.4f} (IQR {a:.4f}-{b:.4f})')
 # looking after every observation from 10 to 100
 every = []
@@ -150,7 +150,7 @@ for seed in SEEDS:
         v = (cs2[:, k - 1] - k * m * m) / (k - 1)
         tt = m / np.sqrt(v / k)
         rejected |= np.abs(tt) > sd.t(0.975, k - 1)
-    every.append(rejected.mean())
+    every.append(sd.share(rejected))
 m, q1, q3 = sd.median_iqr(every)
 print(f'  look after every observation from 10 to 100: Type I error {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
 
@@ -163,7 +163,7 @@ for prior in (0.5, 0.1):
               f'significant = {tp + fp:.4f} of all tests; false share among them = {fp / (tp + fp):.3f}')
 
 sd.save(SLUG, {
-    'edges': edges.tolist(), 'hist': hist, 'looks': looks, 'stop': med.tolist(),
+    'edges': edges.tolist(), 'hist': hist, 'looks': looks, 'stop': med,
     'delta': delta, 'sd_old': sd_old,
 })
 

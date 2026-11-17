@@ -172,13 +172,13 @@ for seed in SEEDS:
     X = [rr.normal(0, sigma, (REPS, 10)) for _ in range(4)]
     sb2, sw2, F = batch_classical(X, [10] * 4)
     null_q.append(np.quantile(F, 0.95))
-    null_rej.append((F > crit).mean())
+    null_rej.append(sd.share(F > crit))
     null_mean_b.append(sb2.mean())
     if Fsave is None:
         Fsave = F
 print(f'H0 true: mean s_B^2 median {np.median(null_mean_b):.2f} (sigma^2 = {sigma ** 2:.2f}); '
       f'0.95 quantile of F median {np.median(null_q):.4f} (IQR {np.percentile(null_q, 25):.4f} to '
-      f'{np.percentile(null_q, 75):.4f}) vs F_(3,36,0.95) = {crit:.4f}; rejection rate median {np.median(null_rej):.4f}')
+      f'{np.percentile(null_q, 75):.4f}) vs F_(3,36,0.95) = {crit:.4f}; rejection rate median {sd.median_iqr(null_rej)[0]:.4f}')
 out['null_F'] = Fsave[:10000].tolist()
 
 print('\n=== Part 4: two groups, F = t^2 (20 men and 20 women, seed 1 as in two-sample-t-test) ===')
@@ -221,19 +221,19 @@ for sdset, sdlabel in ((sds, 'NHANES SDs'), (np.full(4, sigma), 'equal SDs')):
             X = [rr.normal(0, s_, (REPS, m)) for s_, m in zip(sdset, ns)]
             _, _, F = batch_classical(X, ns)
             FW, df2 = batch_welch(X, ns)
-            rc.append((F > sd.f(0.95, 3, sum(ns) - 4)).mean())
+            rc.append(sd.share(F > sd.f(0.95, 3, sum(ns) - 4)))
             # Welch critical value depends on df2 per sample; compare p-values
-            rw.append((f_sf_vec(FW, 3, df2) < 0.05).mean())
+            rw.append(sd.share(f_sf_vec(FW, 3, df2) < 0.05))
         nn = np.array(ns, float)
         sig2 = sdset ** 2
         # expected s_W^2 relative to the variance average that s_B^2 targets under H0
         e_w = ((nn - 1) * sig2).sum() / (nn.sum() - 4)
         e_b = ((1 - nn / nn.sum()) * sig2).sum() / 3
-        print(f'{sdlabel}, {dname} {ns}: classical {np.median(rc):.3f} (IQR {np.percentile(rc, 25):.3f}-'
-              f'{np.percentile(rc, 75):.3f}), Welch {np.median(rw):.3f} (IQR {np.percentile(rw, 25):.3f}-'
-              f'{np.percentile(rw, 75):.3f}); E[s_B^2]/E[s_W^2] under H0 = {e_b / e_w:.3f}')
-        rows.append(dict(sds=sdlabel, design=dname, ns=ns, classical=float(np.median(rc)),
-                         welch=float(np.median(rw)), ratio=float(e_b / e_w)))
+        print(f'{sdlabel}, {dname} {ns}: classical {sd.median_iqr(rc)[0]:.3f} (IQR {sd.median_iqr(rc)[1]:.3f}-'
+              f'{sd.median_iqr(rc)[2]:.3f}), Welch {sd.median_iqr(rw)[0]:.3f} (IQR {sd.median_iqr(rw)[1]:.3f}-'
+              f'{sd.median_iqr(rw)[2]:.3f}); E[s_B^2]/E[s_W^2] under H0 = {e_b / e_w:.3f}')
+        rows.append(dict(sds=sdlabel, design=dname, ns=ns, classical=float(sd.median_iqr(rc)[0]),
+                         welch=float(sd.median_iqr(rw)[0]), ratio=float(e_b / e_w)))
 out['type1'] = rows
 print('NHANES populations shifted to a common mean (drawn with replacement):')
 shifted = [p - p.mean() for p in pops]
@@ -244,9 +244,9 @@ for dname, ns in designs:
         X = [rr.choice(p, (REPS, m)) for p, m in zip(shifted, ns)]
         _, _, F = batch_classical(X, ns)
         FW, df2 = batch_welch(X, ns)
-        rc.append((F > sd.f(0.95, 3, sum(ns) - 4)).mean())
-        rw.append((f_sf_vec(FW, 3, df2) < 0.05).mean())
-    print(f'  {dname} {ns}: classical {np.median(rc):.3f}, Welch {np.median(rw):.3f}')
+        rc.append(sd.share(F > sd.f(0.95, 3, sum(ns) - 4)))
+        rw.append(sd.share(f_sf_vec(FW, 3, df2) < 0.05))
+    print(f'  {dname} {ns}: classical {sd.median_iqr(rc)[0]:.3f}, Welch {sd.median_iqr(rw)[0]:.3f}')
 print('power when variances are equal (normal, sigma 1, means 0, 0.3, 0.6, 0.9; n = 10 each, and n = 5 each):')
 for m in (5, 10):
     pc, pw = [], []
@@ -255,9 +255,9 @@ for m in (5, 10):
         X = [rr.normal(mu, 1, (REPS, m)) for mu in (0, 0.3, 0.6, 0.9)]
         _, _, F = batch_classical(X, [m] * 4)
         FW, df2 = batch_welch(X, [m] * 4)
-        pc.append((F > sd.f(0.95, 3, 4 * m - 4)).mean())
-        pw.append((f_sf_vec(FW, 3, df2) < 0.05).mean())
-    print(f'  n = {m}: classical {np.median(pc):.3f}, Welch {np.median(pw):.3f}')
+        pc.append(sd.share(F > sd.f(0.95, 3, 4 * m - 4)))
+        pw.append(sd.share(f_sf_vec(FW, 3, df2) < 0.05))
+    print(f'  n = {m}: classical {sd.median_iqr(pc)[0]:.3f}, Welch {sd.median_iqr(pw)[0]:.3f}')
 
 print('\n=== Part 7: Welch ANOVA on the worked sample ===')
 wr = welch_anova(S)

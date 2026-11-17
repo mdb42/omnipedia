@@ -161,14 +161,14 @@ def type1(sampler_a, sampler_b, n1, n2, seed0, two_stage=False):
         nu_ = (va + vb) ** 2 / (va ** 2 / (n1 - 1) + vb ** 2 / (n2 - 1))
         rej_p = np.abs(tp) > sd.t(0.975, n1 + n2 - 2)
         rej_w = welch_reject(tw_, nu_)
-        rp.append(rej_p.mean())
-        rw.append(rej_w.mean())
+        rp.append(sd.share(rej_p))
+        rw.append(sd.share(rej_w))
         if two_stage:
             Fv = s1s / s2s
             lo, hi = sd.f(0.025, n1 - 1, n2 - 1), sd.f(0.975, n1 - 1, n2 - 1)
             fr = (Fv < lo) | (Fv > hi)
-            rf.append(fr.mean())
-            rs.append(np.where(fr, rej_w, rej_p).mean())
+            rf.append(sd.share(fr))
+            rs.append(sd.share(np.where(fr, rej_w, rej_p)))
     res = dict(pooled=sd.median_iqr(rp), welch=sd.median_iqr(rw))
     if two_stage:
         res['two_stage'] = sd.median_iqr(rs)
@@ -235,7 +235,7 @@ def f_type1(sampler, n1, n2, seed0):
     for seed in SEEDS:
         r = np.random.default_rng(seed0 + seed)
         Fv = sampler(r, (REPS, n1)).var(axis=1, ddof=1) / sampler(r, (REPS, n2)).var(axis=1, ddof=1)
-        rr.append(np.mean((Fv < lo) | (Fv > hi)))
+        rr.append(sd.share((Fv < lo) | (Fv > hi)))
     return sd.median_iqr(rr)
 
 
@@ -265,9 +265,9 @@ def power(n1, n2, dlt, seed0):
         s1s, s2s = xa.var(axis=1, ddof=1), xb.var(axis=1, ddof=1)
         dm = xa.mean(axis=1) - xb.mean(axis=1)
         sp2_ = ((n1 - 1) * s1s + (n2 - 1) * s2s) / (n1 + n2 - 2)
-        rp.append(np.mean(np.abs(dm / np.sqrt(sp2_ * (1 / n1 + 1 / n2))) > sd.t(0.975, n1 + n2 - 2)))
+        rp.append(sd.share(np.abs(dm / np.sqrt(sp2_ * (1 / n1 + 1 / n2))) > sd.t(0.975, n1 + n2 - 2)))
         va, vb = s1s / n1, s2s / n2
-        rw.append(welch_reject(dm / np.sqrt(va + vb), (va + vb) ** 2 / (va ** 2 / (n1 - 1) + vb ** 2 / (n2 - 1))).mean())
+        rw.append(sd.share(welch_reject(dm / np.sqrt(va + vb), (va + vb) ** 2 / (va ** 2 / (n1 - 1) + vb ** 2 / (n2 - 1)))))
     return sd.median_iqr(rp), sd.median_iqr(rw)
 
 

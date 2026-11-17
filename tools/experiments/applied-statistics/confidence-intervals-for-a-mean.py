@@ -111,8 +111,8 @@ for kind in ('normal', 'sbp', 'lognormal'):
             x, mu = draw(kind, r, (REPS, nn))
             xb = x.mean(axis=1)
             sem = x.std(axis=1, ddof=1) / math.sqrt(nn)
-            cz.append(np.mean(np.abs(xb - mu) <= z95 * sem))
-            ct.append(np.mean(np.abs(xb - mu) <= tq * sem))
+            cz.append(sd.share(np.abs(xb - mu) <= z95 * sem))
+            ct.append(sd.share(np.abs(xb - mu) <= tq * sem))
         mz, qz1, qz3 = sd.median_iqr(cz)
         mt, qt1, qt3 = sd.median_iqr(ct)
         cov[f'{kind}_{nn}'] = {'z': [mz, qz1, qz3], 't': [mt, qt1, qt3]}
