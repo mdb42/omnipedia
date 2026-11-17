@@ -411,6 +411,20 @@ enc = json.loads((HERE / 'data' / 'sentence-and-passage-encoders.json').read_tex
 chk(enc['rel'], '0.835', 'mean cosine of a query and its relevant abstracts, before sentence training')
 chk(enc['nonrel'], '0.832', 'the same with the other abstracts')
 
+# the same checkpoint as a retriever at 256 word pieces (previous article), for the note on the toy run's baseline
+encr = json.loads((HERE / 'data' / 'sentence-and-passage-encoders.json').read_text(encoding='utf-8'))['retrieval']['untuned/mean']
+chk(encr['ndcg10'], '0.034', 'untrained MiniLM, mean pooling, 256 word pieces: nDCG@10')
+chk(encr['r100'], '0.168', 'the same: recall@100')
+# mutual information of query and relevant abstract when the 1,612 relevant pairs are equally likely
+import collections  # noqa: E402
+rel_named = [(q, d) for q in qids for d, g in C.qrels[q].items() if g > 0]
+n_q = collections.Counter(q for q, _ in rel_named)
+n_d = collections.Counter(d for _, d in rel_named)
+NP = len(rel_named)
+mi_cran = math.fsum(math.log((1 / n_q[q]) / (n_d[d] / NP)) for q, d in rel_named) / NP
+print('   mutual information of Cranfield relevant pairs (uniform over pairs):', round(mi_cran, 4), 'nats')
+chk(mi_cran, '4.35', 'mutual information of query and relevant abstract, nats')
+
 # ---- 6. The toy training run ------------------------------------------------------------------------------------
 show('6. Toy training: MiniLM before sentence training, (title, abstract) pairs, evaluated on the 225 queries')
 import toytrain  # noqa: E402

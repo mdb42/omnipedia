@@ -11,7 +11,8 @@ A pretrained bi-encoder used as a dense retriever, against the lexical rankers t
    Query 185 traced. Truncation at 256 against 512 word pieces. Reciprocal rank fusion of the two lists.
 3. This site (11,264 passages of 679 pages, 60 topical queries with graded judgments, 200 known-item
    queries): BM25F (app/search.py, the live ranker) against the dense retriever with each page scored
-   by its best passage. nDCG@10, R@20, J@10; the same on lists restricted to judged pages; paired tests;
+   by its best passage, and their fusion. The judged pages are the live ranker's own top 20 (pool.tsv), so
+   the topical numbers cannot rank the systems; the script also counts what a three-ranker pool would add. nDCG@10, R@20, J@10; the same on lists restricted to judged pages; paired tests;
    known-item MRR and success@k; truncation; exhaustive search time.
 4. Worked problems.
 
@@ -133,7 +134,6 @@ for v in ('1.8', '2.2', '0.4', '5.4', '8.3', '41.5', '32.6', '33.3', '29.8', '38
 assert d20[4] < 0 and d100[4] < 0            # SQuAD: DPR below BM25
 chk(Fraction('55.8') - Fraction('51.1'), '4.7', 'Table 3 top-5: 127 in-batch negatives against 7')
 chk(Fraction('65.0') - Fraction('52.1'), '12.9', 'Table 3 top-5: one BM25 negative added at batch 32')
-chk(Fraction('995.0') / Fraction('23.7'), '42', 'questions per second, FAISS against Lucene')
 filt = {'NQ': (79_168, 58_880), 'TriviaQA': (78_785, 60_413), 'WQ': (3_417, 2_474), 'TREC': (1_353, 1_125),
         'SQuAD': (78_713, 70_096)}
 chk(Fraction(100 * filt['NQ'][1], filt['NQ'][0]), '74.4', 'share of NQ training questions kept')
@@ -475,6 +475,23 @@ for i, q in enumerate(queries):
     upper.append(R.ndcg10_site(site_runs['dense'][i], judged))
 print('   dense nDCG@10 with every unjudged top-10 page graded 3 (ideal recomputed):', round(mean(upper), 4))
 chk(mean(upper), '0.835', 'dense nDCG@10 if every unjudged page were grade 3')
+lower_when_3 = sum(u < r['ndcg10'] - 1e-12 for u, r in zip(upper, sm['dense']))
+print('   queries for which grading every unjudged page 3 gives a LOWER nDCG@10 than grading them 0:', lower_when_3)
+chk(lower_when_3, '4', 'queries where the all-3 grading is below the all-0 grading')
+# the pool: every judged pair came from the live ranker's own top 20
+pool_rows = [l.split('\t') for l in (encode.ROOT / 'tools' / 'search' / 'eval' / 'pool.tsv').read_text(encoding='utf-8').splitlines()
+             if l.strip() and not l.startswith('#')][1:]
+assert len(pool_rows) == 1200 and all(r[-1].startswith('baseline:') and ';' not in r[-1] and ',' not in r[-1] for r in pool_rows)
+assert all(1 <= int(r[-1].split(':')[1]) <= 20 for r in pool_rows)
+# what a pool of all three rankers at depth 20 would add
+new_pairs = sum(len({s_ for name in ('BM25F', 'dense', 'RRF') for s_ in site_runs[name][i][:20]} - set(qrels.get(q['qid'], {})))
+                for i, q in enumerate(queries))
+print('   unjudged pairs in the union of the three top 20s:', new_pairs)
+chk(new_pairs, '728', 'unjudged pairs a three-ranker pool of depth 20 would add')
+site_tests['rrf_dense_cond'] = paired_tests(col('dense', 'cond_ndcg10', sm), col('RRF', 'cond_ndcg10', sm), 'RRF - dense, judged pages only')
+chk(site_tests['rrf_dense_cond']['dbar'], '0.028', 'RRF - dense on judged pages')
+chk(site_tests['rrf_dense_cond']['t'], '2.66', 't of that')
+chk(site_tests['rrf_dense_cond']['p_t'], '0.010', 'p of that')
 
 show('3b. Example queries')
 by = sorted(range(len(queries)), key=lambda i: sm['dense'][i]['cond_ndcg10'] - sm['BM25F'][i]['cond_ndcg10'])
@@ -514,11 +531,11 @@ out['site']['T33'] = {'dense': [(s, sc, pid) for s, sc, pid in best], 'bm25f': s
 show('3c. Known-item queries (one target page each; no pooling)')
 known, n_all = R.known_items()
 kv = encode.encode([k['query'] for k in known])
-kn = {'BM25F': [], 'dense': []}
+kn = {'BM25F': [], 'dense': [], 'RRF': []}
 for i, k in enumerate(known):
     a = R.bm25f(index, k['query'], 100)
     b = [s for s, _, _ in encode.pages_from_passages(V @ kv[i], passages, limit=100)]
-    for name, lst in (('BM25F', a), ('dense', b)):
+    for name, lst in (('BM25F', a), ('dense', b), ('RRF', site_rrf(a, b))):
         r = R.rank_of(lst, k['slug'])
         kn[name].append({'rank': r, 'rr': 1 / r if r else 0.0})
 chk(len(known), '200', 'known-item queries')
@@ -528,7 +545,8 @@ for name in kn:
     s = {k: mean([float(bool(x['rank'] and x['rank'] <= k)) for x in kn[name]]) for k in (1, 10, 100)}
     print(f'   {name:6s} MRR {mean(rr):.4f}  S@1 {s[1]:.3f}  S@10 {s[10]:.3f}  S@100 {s[100]:.3f}')
 ks = {'BM25F': {'mrr': '0.942', 1: '0.905', 10: '1.000', 100: '1.000'},
-      'dense': {'mrr': '0.795', 1: '0.705', 10: '0.950', 100: '1.000'}}
+      'dense': {'mrr': '0.795', 1: '0.705', 10: '0.950', 100: '1.000'},
+      'RRF': {'mrr': '0.916', 1: '0.865', 10: '1.000', 100: '1.000'}}
 for name, vals in ks.items():
     chk(mean([x['rr'] for x in kn[name]]), vals['mrr'], f'known-item MRR {name}')
     for k in (1, 10, 100):
@@ -538,7 +556,13 @@ chk(kt['dbar'], '-0.147', 'known-item RR difference')
 chk(kt['t'], '-6.43', 't of the known-item difference')
 chk(kt['wins'], '7', 'known-item dense wins')
 chk(kt['losses'], '53', 'known-item dense losses')
-out['known'] = {'metrics': kn, 'test': kt}
+kf = paired_tests([x['rr'] for x in kn['BM25F']], [x['rr'] for x in kn['RRF']], 'RRF - BM25F, reciprocal rank')
+chk(kf['dbar'], '-0.027', 'known-item RR difference, fusion minus BM25F')
+chk(kf['t'], '-1.76', 't of that')
+chk(kf['p_t'], '0.080', 'p of that')
+chk(kf['wins'], '12', 'known-item fusion wins')
+chk(kf['losses'], '19', 'known-item fusion losses')
+out['known'] = {'metrics': kn, 'test': kt, 'test_rrf': kf}
 
 show('3d. Truncation on the site: 256 against 512 word pieces')
 sv512 = encode.site_vectors(max_len=512)
