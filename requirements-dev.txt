@@ -9,3 +9,4 @@ scikit-learn==1.5.2
 matplotlib==3.10.1
 statsmodels==0.15.0
 azure-storage-blob==12.26.0
+scipy==1.17.1
