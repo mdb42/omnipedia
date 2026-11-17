@@ -5,7 +5,7 @@ tags: statistics, biostatistics, moment generating function, Slutsky's theorem, 
 topic: sampling-distributions
 ---
 
-Draw 400 adults at random, with replacement, from the 5,247 adults with a blood pressure reading in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, and standardize their mean with the sample standard deviation $s$. The result falls outside $\pm 1.96$ in 5.07% of samples, close to the 5% of the normal curve, although the blood pressures are skewed and $s$ is only an estimate. Why does the normal curve appear, and why does it survive the replacement of $\sigma$ by $s$? Because of two theorems, both proved here: the limit theorem for a standardized mean, proved for every population that has a moment generating function, and the case of Slutsky's theorem that covers a factor settling at 1.
+Draw 400 adults at random, with replacement, from the 5,247 adults with a blood pressure reading in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020), and standardize their mean with the sample standard deviation $s$. The result falls outside $\pm 1.96$ in 5.07% of samples, close to the 5% of the normal curve, although the blood pressures are skewed and $s$ is only an estimate. Why does the normal curve appear, and why does it survive the replacement of $\sigma$ by $s$? Because of two theorems, both proved here: the limit theorem for a standardized mean, proved for every population that has a moment generating function, and the case of Slutsky's theorem that covers a factor settling at 1.
 
 [[central-limit-theorem|The Central Limit Theorem]] states the first of them, measures how fast it works and shows where it fails. For independent observations $X_1, X_2, \ldots$ with a common distribution of mean $\mu$ and finite variance $\sigma^2 > 0$, and $\bar{X}_n$ their mean, the standardized mean
 
@@ -13,7 +13,7 @@ $$Z_n = \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}}$$
 
 satisfies $P(Z_n \le z) \to \Phi(z)$ for every $z$, where $\Phi$ is the standard normal distribution function. That is the Lindeberg–Lévy theorem, and its kind of convergence is called convergence in distribution. This article holds the proofs that article refers to.
 
-First we prove the weak law of large numbers: the sample mean settles at $\mu$. Then we prove the limit theorem under one extra assumption, with moment generating functions. Finally we state Slutsky's theorem and prove the case that replaces $\sigma$ by $s$. The article assumes [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]], [[normal-distribution|The Normal Distribution]] and the expectation rules of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]].
+First we prove the weak law of large numbers: the sample mean settles at $\mu$. Then we prove the limit theorem under one extra assumption, with moment generating functions. Finally we state Slutsky's theorem and prove the case that replaces $\sigma$ by $s$. Four worked problems at the end apply the results to a binomial count, the blood pressures and the exponential distribution. The article assumes [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]], [[normal-distribution|The Normal Distribution]] and the expectation rules of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]].
 
 ## The mean settles at mu
 
@@ -43,13 +43,13 @@ The proof of the Lindeberg–Lévy theorem in full generality uses characteristi
 
 - **Assumed**, beyond the hypotheses of the theorem: the population has a moment generating function that is finite near 0, as defined in the next paragraph.
 - **Proved**: the full conclusion of the theorem, $P(Z_n \le z) \to \Phi(z)$ for every $z$, for every such population.
-- **Cited, not proved**: the continuity theorem for moment generating functions (Curtiss, 1942), stated below. Every other step is derived here.
+- **Cited, not proved**: the continuity theorem for moment generating functions (Curtiss, 1942, Theorems 1 and 3), stated below. Every other step is derived here.
 
 Here is the plan in one sentence. The moment generating function of the standardized mean is the $n$th power of one observation's, evaluated at $t/\sqrt{n}$, and expanding it near zero shows that the power tends to $e^{t^2/2}$, the normal's.
 
 **The extra assumption.** The **moment generating function** of a random variable $X$ is $M_X(t) = E[e^{tX}]$. Assume it is finite for all $t$ in some interval $(-h, h)$ around 0. This is stronger than a finite variance. It implies that all moments of $X$ are finite, and it fails for some distributions whose variance is finite, such as the lognormal. It holds for the exponential (for $t < 1$), the normal, and every bounded variable, including a draw from any finite population. (The theorem's hypothesis of independent draws then means sampling with replacement.)
 
-**The cited theorem.** The **continuity theorem** (Curtiss, 1942): if $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in an interval around 0, and $M_Z$ is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The theorem contains the fact that a moment generating function that is finite near 0 determines the distribution, since otherwise the limit could not be identified from $M_Z$. The rest is elementary.
+**The cited theorem.** The **continuity theorem** (Curtiss, 1942, Theorem 3, with the uniqueness Theorem 1): if $M_{Z_n}(t) \to M_Z(t)$ for every $t$ in an interval around 0, and $M_Z$ is finite there, then $P(Z_n \le z) \to P(Z \le z)$ at every $z$ where the distribution function of $Z$ is continuous. For a normal limit that is every $z$. The theorem contains the fact that a moment generating function that is finite near 0 determines the distribution, since otherwise the limit could not be identified from $M_Z$. The rest is elementary.
 
 **Step 1: the target.** For a standard normal $Z$, completing the square in the exponent,
 
@@ -111,7 +111,7 @@ where $s_n$ is the sample standard deviation and $Z_n$ the standardized mean of 
 
 **Theorem (Slutsky).** Let $Z_n$ be random variables whose distribution functions converge to that of $Z$ at every point where the latter is continuous, and let $A_n$ and $B_n$ be random variables that converge in probability to constants $a$ and $b$. Then the distribution function of $A_nZ_n + B_n$ converges to that of $aZ + b$ at every point where the latter is continuous.
 
-The general theorem is cited, not proved here: van der Vaart (1998, in its chapter on stochastic convergence, as Slutsky's lemma) proves the statements for a product and for a sum that combine to give it. What this article needs is the case $a = 1$, $b = 0$ with a normal limit, and that case is proved here in full, in three parts.
+The general theorem is cited, not proved here: van der Vaart (1998, Chapter 2, on stochastic convergence, as Slutsky's lemma) proves the statements for a product and for a sum that combine to give it. What this article needs is the case $a = 1$, $b = 0$ with a normal limit, and that case is proved here in full, in three parts.
 
 **Proposition 1 (a factor that settles at 1).** Let $Z_n$ be random variables with $P(Z_n \le z) \to \Phi(z)$ for every $z$, and let $R_n$ be positive random variables that converge in probability to 1. Then $P(R_nZ_n \le z) \to \Phi(z)$ for every $z$.
 
@@ -168,6 +168,129 @@ $$\lim_{n \to \infty} P\left(\frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} \le z\right) =
 
 At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 5%. At $n = 30$ it is 6.57%, and the heavier tail has changed sides: with $\sigma$ the upper tail is too heavy, with $s$ the lower. That reversal is an observation from this experiment, not a result proved here. A reason consistent with it is that in a right-skewed population a sample with a low mean tends to have missed the large values, so its $s$ is small as well, which pushes $T_n$ further below zero. The tails with $\sigma$, by contrast, are close to what the Edgeworth term quoted in [[central-limit-theorem|The Central Limit Theorem]] predicts, although that expansion was stated for continuous populations and the blood pressures are not one: with $\gamma = 1.038$ and $n = 30$ the term $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ at $z = \pm 1.96$ gives tails of 0.0302 above and 0.0198 below, against 0.0299 and 0.0195 simulated. In samples of 30, $s$ was more than 10% away from $\sigma$ in 57% of samples; in samples of 400, in 3.6%.
 
+## Worked problems
+
+None of these problems is from the course text. They are posed here on the course's own data, the obese adults of [[binomial-distribution|The Binomial Distribution]] and this unit's blood pressures, and on the exponential distribution. The script `tools/experiments/applied-statistics/moment-generating-functions-and-slutskys-theorem.py` in the site's repository checks every number in this section. Decimals are rounded from unrounded values. The simulations in Problems 3 and 4 use 30 seeds of 10,000 samples each and report the median over the seeds.
+
+**Problem 1 (the moment generating function of a binomial count).** *Of the 5,107 adults of [[binomial-distribution|The Binomial Distribution]], 2,099 are obese, a share $p = 0.4110$. Ten adults are drawn with replacement, and $X$ is the number who are obese. (a) Find the moment generating function of the indicator of obesity for one draw. (b) Find the moment generating function of $X$. (c) Recover the mean and the variance of $X$ by differentiating it.*
+
+*Solution.* Write $q = 1 - p = 0.5890$.
+
+(a) The indicator $X_1$ of one draw is 1 with probability $p$ and 0 with probability $q$. The moment generating function is the expected value of the function $e^{tX_1}$ of $X_1$, so
+
+$$M_{X_1}(t) = E\big[e^{tX_1}\big] = q\,e^{t \cdot 0} + p\,e^{t \cdot 1} = q + pe^t,$$
+
+which is finite for every $t$.
+
+(b) The count is the sum $X = X_1 + \cdots + X_{10}$ of the ten indicators, and $e^{tX}$ is the product of the ten factors $e^{tX_i}$. The draws are with replacement, so the indicators are independent, and each has the function found in (a). By the product rule of Step 2, the expected value of the product is the product of the expected values:
+
+$$M_X(t) = \prod_{i=1}^{10} E\big[e^{tX_i}\big] = (q + pe^t)^{10} = (0.5890 + 0.4110\,e^t)^{10}.$$
+
+(c) First, why derivatives at 0 give moments. $X$ takes finitely many values, so $M_X(t) = \sum_x e^{tx}\,P(X = x)$ is a finite sum, and a finite sum is differentiated term by term:
+
+$$M_X'(t) = \sum_x x\,e^{tx}\,P(X = x), \qquad M_X''(t) = \sum_x x^2 e^{tx}\,P(X = x).$$
+
+At $t = 0$ every factor $e^{tx}$ is 1, so $M_X'(0) = E[X]$ and $M_X''(0) = E[X^2]$. Now differentiate the closed form, writing $n = 10$. By the chain rule,
+
+$$M_X'(t) = n\,pe^t\,(q + pe^t)^{n-1}, \qquad M_X'(0) = np\,(q + p)^{n-1} = np = 10 \times 0.4110 = 4.1100.$$
+
+By the product rule and the chain rule again,
+
+$$M_X''(t) = n\,pe^t\,(q + pe^t)^{n-1} + n(n - 1)\,p^2e^{2t}\,(q + pe^t)^{n-2}, \qquad M_X''(0) = np + n(n - 1)p^2.$$
+
+With the numbers, $E[X^2] = 4.1100 + 90 \times 0.1689 = 4.1100 + 15.2032 = 19.3133$ (each value is computed before rounding). The variance is
+
+$$\operatorname{Var}(X) = M_X''(0) - \big(M_X'(0)\big)^2 = np + n(n - 1)p^2 - n^2p^2 = np - np^2 = np(1 - p),$$
+
+and numerically $19.3133 - 4.1100^2 = 19.3133 - 16.8925 = 2.4208$, which is $10 \times 0.4110 \times 0.5890$. These are the mean $np$ and variance $np(1 - p)$ that [[binomial-distribution|The Binomial Distribution]] proves by two other routes. For a single draw, $n = 1$, the same formulas give mean $p$ and variance $p(1 - p) = 0.2421$. The script confirms that $(q + pe^t)^{10}$ equals $\sum_x e^{tx}P(X = x)$ summed over the binomial probabilities, and checks both derivatives against finite differences.
+
+**Problem 2 (the limit of Step 4, computed for a binomial count).** *Let $X$ be the number of obese adults among $n$ drawn with replacement, as in Problem 1, and let $Z_n = (X - np)/\sqrt{npq}$ be the standardized count. (a) Find $M_{Z_n}(t)$. (b) Compute it at $t = 1$ and $t = 0.5$ for $n$ = 1, 10, 100 and 1,000, and compare with $e^{t^2/2}$. (c) Identify the remainder $r$ of Step 3 and show how it vanishes in these numbers.*
+
+*Solution.* (a) Standardize one indicator: $Y_i = (X_i - p)/\sqrt{pq}$. When $X_i = 0$ its value is $-p/\sqrt{pq} = -\sqrt{p/q}$, and when $X_i = 1$ it is $q/\sqrt{pq} = \sqrt{q/p}$. Write $a = \sqrt{p/q} = 0.8353$ and $b = \sqrt{q/p} = 1.1971$. So $Y_i$ is $-a$ with probability $q$ and $b$ with probability $p$. It is standardized: $E[Y_i] = -aq + bp = -\sqrt{pq} + \sqrt{pq} = 0$ and $E[Y_i^2] = a^2q + b^2p = p + q = 1$. Its moment generating function is
+
+$$M_Y(s) = q\,e^{-as} + p\,e^{bs}.$$
+
+The standardized count is $Z_n = \big(\sum X_i - np\big)/\sqrt{npq} = \frac{1}{\sqrt{n}}\sum Y_i$, so by Step 2
+
+$$M_{Z_n}(t) = \Big[M_Y\Big(\frac{t}{\sqrt{n}}\Big)\Big]^n = \Big[q\,e^{-at/\sqrt{n}} + p\,e^{bt/\sqrt{n}}\Big]^n.$$
+
+(b) The limits are $e^{1/2} = 1.6487$ at $t = 1$ and $e^{1/8} = 1.1331$ at $t = 0.5$. The last two columns of the table give $M_{Z_n}(t)$; the other columns are explained in (c).
+
+| $n$ | $n\,a_n$ | $n\,r(1/\sqrt{n})$ | $0.0603/\sqrt{n}$ | $M_{Z_n}(1)$ | $M_{Z_n}(0.5)$ |
+|---|---|---|---|---|---|
+| 1 | 0.6161 | 0.1161 | 0.0603 | 1.6161 | 1.1357 |
+| 10 | 0.5240 | 0.0240 | 0.0191 | 1.6665 | 1.1353 |
+| 100 | 0.5065 | 0.0065 | 0.0060 | 1.6574 | 1.1339 |
+| 1,000 | 0.5020 | 0.0020 | 0.0019 | 1.6517 | 1.1334 |
+| Limit | 0.5 | 0 | 0 | 1.6487 | 1.1331 |
+
+At $t = 1$ the differences from the limit are $-0.0326$, 0.0178, 0.0086 and 0.0030. The value for $n = 1$ lies below the limit and the others above it, so the approach is not monotone from the start; from $n = 10$ on the values fall toward 1.6487. At $t = 0.5$ the values fall from $n = 1$ on, and at $n$ = 1,000 the difference is 0.0003.
+
+(c) Step 4 writes $M_{Z_n}(t) = (1 + a_n)^n$ with $a_n = t^2/(2n) + r(t/\sqrt{n})$, and needs $n\,a_n \to t^2/2$. At $t = 1$ that is $n\,a_n = \frac{1}{2} + n\,r(1/\sqrt{n}) \to \frac{1}{2}$, and the second column shows it: 0.6161, 0.5240, 0.5065, 0.5020. The third column is the part that must vanish. It is $r(s)/s^2$ at $s = 1/\sqrt{n}$, the very ratio that Step 3 proves tends to 0.
+
+For this population the remainder can be written out. $M_Y(s)$ is a sum of two exponential functions, each equal to its power series, so collecting the powers of $s$ gives
+
+$$M_Y(s) = \sum_{k=0}^{\infty} \big(q(-a)^k + p\,b^k\big)\frac{s^k}{k!} = \sum_{k=0}^{\infty} E[Y^k]\,\frac{s^k}{k!} = 1 + 0 + \frac{s^2}{2} + \frac{E[Y^3]}{6}s^3 + \cdots.$$
+
+So $r(s)$ begins with the term $E[Y^3]s^3/6$, where
+
+$$E[Y^3] = -a^3q + b^3p = \frac{-p^2 + q^2}{\sqrt{pq}} = \frac{(q - p)(q + p)}{\sqrt{pq}} = \frac{q - p}{\sqrt{pq}} = 0.3618,$$
+
+using $a^3q = p^2/\sqrt{pq}$ and $b^3p = q^2/\sqrt{pq}$. At $s = 1/\sqrt{n}$ the first term of $n\,r(1/\sqrt{n})$ is therefore $E[Y^3]/(6\sqrt{n}) = 0.0603/\sqrt{n}$, the fourth column. The third column approaches it as $n$ grows, 0.0020 against 0.0019 at $n$ = 1,000, and both go to 0 at the rate $1/\sqrt{n}$. Everything about the population beyond its mean and variance, here its skewness 0.3618, sits in that vanishing column.
+
+Since $M_{Z_n}(t) \to e^{t^2/2}$ for every $t$ by Step 4, the continuity theorem gives $P(Z_n \le z) \to \Phi(z)$. That is the normal approximation to the binomial distribution, whose accuracy [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] measures. The script also computes $E[e^{tZ_n}]$ directly from the binomial probabilities for each $n$ in the table and finds the same values.
+
+**Problem 3 (a sample size from Chebyshev's inequality).** *Adults are drawn with replacement from the 5,247 blood pressures, which have $\sigma^2 = 405.01$ (405.0051 to four places). How large must $n$ be for the sample mean to be within 2 mm Hg of $\mu$ with probability at least 0.95? Answer (a) with the bound of the weak law and (b) with the normal approximation, and (c) explain why the answers differ.*
+
+*Solution.* (a) The weak law gives $P(\lvert\bar{X}_n - \mu\rvert \ge 2) \le \sigma^2/(4n)$. The bound is at most 0.05 when
+
+$$n \ \ge\ \frac{\sigma^2}{0.05 \times 4} = \frac{405.0051}{0.2} = 2{,}025.03,$$
+
+so the smallest sample size the bound allows is $n$ = 2,026. For that $n$ and every larger one, the mean misses $\mu$ by 2 mm Hg or more with probability at most 0.05, and so is within 2 mm Hg with probability at least 0.95.
+
+(b) By the limit theorem, $Z_n = (\bar{X}_n - \mu)/(\sigma/\sqrt{n})$ is approximately standard normal. The mean misses by 2 or more exactly when $\lvert Z_n\rvert \ge 2\sqrt{n}/\sigma$, so
+
+$$P\big(\lvert\bar{X}_n - \mu\rvert \ge 2\big) \approx 2\Big(1 - \Phi\Big(\frac{2\sqrt{n}}{\sigma}\Big)\Big),$$
+
+and the right side is 0.05 when $2\sqrt{n}/\sigma = 1.96$. With $\sigma = 20.125$,
+
+$$n = \Big(\frac{1.96\,\sigma}{2}\Big)^2 = \frac{3.8416 \times 405.0051}{4} = 388.97,$$
+
+so $n = 389$. At that sample size the standard error is 1.0204 mm Hg, 2 mm Hg is 1.9601 standard errors, and the approximate probability of a miss is 0.0500. The script's samples of 389 missed by 2 mm Hg or more 4.98% of the time (interquartile range over the seeds 0.0494 to 0.0514). For $n = 389$ Chebyshev's bound guarantees only that the probability is at most 0.2603.
+
+(c) The first answer is 5.21 times the second. The factor does not depend on these data. Measure the allowed error in standard errors, $k = 2\sqrt{n}/\sigma$, so that $n = k^2\sigma^2/4$. Chebyshev's bound on the probability of missing by $k$ standard errors is $1/k^2$, which is 0.05 at $k = \sqrt{20} = 4.472$. The normal curve has 0.05 outside $k = 1.96$. The sample sizes are in the ratio of the squares, $20/3.8416 = 5.206$, whatever $\sigma$ and the accuracy asked for (the 5.21 above differs only through rounding each $n$ up to a whole number).
+
+The two answers differ because they use different information. Chebyshev's inequality uses nothing but the variance, and it must hold for every distribution with that variance and for every $n$, so it has to allow for distributions far less concentrated than that of a mean. The normal approximation uses the shape of the distribution of the mean as well. They also differ in standing. The 2,026 is a guarantee, proved here. The 389 rests on an approximation: the limit theorem says the error of the approximation vanishes as $n$ grows and does not say how large it is at $n = 389$. The simulation above is an observation that it is small here, and the Berry–Esseen bound of [[central-limit-theorem|The Central Limit Theorem]] is the tool that bounds it. At $n$ = 2,026 the standard error is 0.4471 mm Hg, so 2 mm Hg is 4.473 standard errors, and the normal approximation puts the probability of a miss at $7.7 \times 10^{-6}$, against the guaranteed 0.05.
+
+**Problem 4 (the interval with s for a skewed population).** *Observations are drawn independently from the exponential distribution with mean 1. For samples of $n$ = 10, 30, 100 and 1,000, how often does the interval $\bar{X}_n \pm 1.96\,s_n/\sqrt{n}$ contain $\mu = 1$? Say what the corollary of this article gives, and measure the rest.*
+
+*Solution.* *What the corollary gives.* The exponential distribution has the moment generating function $1/(1 - t)$, finite for $t < 1$, so it falls under the case proved here in full, and $P(T_n \le z) \to \Phi(z)$ for every $z$. The interval contains $\mu$ exactly when
+
+$$\bar{X}_n - 1.96\,\frac{s_n}{\sqrt{n}} \ \le\ \mu \ \le\ \bar{X}_n + 1.96\,\frac{s_n}{\sqrt{n}}, \quad\text{that is, when}\quad -1.96 \le T_n \le 1.96.$$
+
+(Dividing by $s_n/\sqrt{n}$ needs $s_n > 0$, which fails only when all the observations are equal. For a continuous distribution and $n \ge 2$ that has probability 0.) The probability of that event is $P(T_n \le 1.96) - P(T_n < -1.96)$. The first term tends to $\Phi(1.96)$ by the corollary. The second has a strict inequality, which the corollary does not mention, so it is caught between two probabilities that the corollary does cover: for any $\delta > 0$,
+
+$$P(T_n \le -1.96 - \delta) \ \le\ P(T_n < -1.96) \ \le\ P(T_n \le -1.96).$$
+
+The outer terms tend to $\Phi(-1.96 - \delta)$ and $\Phi(-1.96)$. Since $\Phi$ is continuous and $\delta$ is arbitrary, $P(T_n < -1.96) \to \Phi(-1.96)$. Therefore
+
+$$P\Big(\bar{X}_n - 1.96\,\frac{s_n}{\sqrt{n}} \le \mu \le \bar{X}_n + 1.96\,\frac{s_n}{\sqrt{n}}\Big) \ \to\ \Phi(1.96) - \Phi(-1.96) = 0.9500.$$
+
+That is all the corollary gives. It is a statement about the limit. It names no sample size at which the probability is close to 0.95, gives no rate, and does not say from which side the limit is approached.
+
+*What the samples show.* For each $n$ the script drew 10,000 samples for each of 30 seeds and recorded the share of samples whose interval contained 1, the share whose interval lay entirely below 1 ($T_n < -1.96$) and the share whose interval lay entirely above 1 ($T_n > 1.96$):
+
+| $n$ | Contains $\mu$ (median) | Interquartile range | Entirely below $\mu$ | Entirely above $\mu$ |
+|---|---|---|---|---|
+| 10 | 0.8689 | 0.8669 to 0.8727 | 0.1216 | 0.0094 |
+| 30 | 0.9174 | 0.9158 to 0.9194 | 0.0728 | 0.0098 |
+| 100 | 0.9383 | 0.9371 to 0.9400 | 0.0478 | 0.0135 |
+| 1,000 | 0.9483 | 0.9474 to 0.9497 | 0.0310 | 0.0203 |
+
+(Each column is a median over the seeds, so the three shares of a row need not add to exactly 1.) The share of intervals that contain $\mu$ rises toward 0.95 from below, and at $n$ = 1,000 the interquartile range still ends just short of 0.95. The misses are lopsided. At $n = 10$ the interval lies entirely below $\mu$ in a share 0.1216 of samples and entirely above it in 0.0094, and even at $n$ = 1,000 the two sides are 0.0310 and 0.0203. The direction agrees with the blood pressures above: in a right-skewed population a sample with a low mean tends to have a small $s$ as well, so its interval is both too low and too short.
+
+The table is an observation from one seeded experiment on one population, not a consequence of the corollary. The corollary proves that these shares tend to 0.95; it does not prove that they are below 0.95 on the way, nor that 1,000 observations bring them within 0.002 of it. For another population the numbers would be different, and the limit the same.
+
 ## Summary
 
 | Result | Statement |
@@ -178,15 +301,15 @@ At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 
 
 ## What we have learned
 
-The sample mean converges in probability to $\mu$, by Chebyshev's inequality. Its standardized form has the normal limit: the proof here is complete for every population with a moment generating function finite near 0, with one cited theorem, and the general case is cited. A factor that converges in probability to 1 does not change a normal limit, so the limit is unchanged when $\sigma$ is replaced by $s$. For means of 400 blood pressures the two-sided tail probability with $s$ is 5.07%; for means of 30 it is 6.57%, and the approach to the limit differs from the one with $\sigma$.
+The sample mean converges in probability to $\mu$, by Chebyshev's inequality. Its standardized form has the normal limit: the proof here is complete for every population with a moment generating function finite near 0, with one cited theorem, and the general case is cited. A factor that converges in probability to 1 does not change a normal limit, so the limit is unchanged when $\sigma$ is replaced by $s$. For means of 400 blood pressures the two-sided tail probability with $s$ is 5.07%; for means of 30 it is 6.57%, and the approach to the limit differs from the one with $\sigma$. The worked problems add two measurements of what the theorems leave open. Chebyshev's bound guarantees a mean within 2 mm Hg of $\mu$ with probability 0.95 at $n$ = 2,026, where the normal approximation asks for 389. And for an exponential population the interval $\bar{X} \pm 1.96\,s/\sqrt{n}$ contained $\mu$ in a share 0.8689 of samples of 10 and 0.9483 of samples of 1,000.
 
 With the sampling distribution of the mean established, the next unit turns it into an interval estimate, beginning with [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]].
 
-Every number in this article is computed by `tools/experiments/applied-statistics/central-limit-theorem.py` in the site's repository (its section on the moment generating function and the checks under "Reference pass"), which downloads the NHANES files from the CDC and checks their checksums.
+Every number in the body of this article is computed by `tools/experiments/applied-statistics/central-limit-theorem.py` in the site's repository (its section on the moment generating function and the checks under "Reference pass"), which downloads the NHANES files from the CDC and checks their checksums. The numbers of the worked problems are computed and checked by `moment-generating-functions-and-slutskys-theorem.py` in the same directory.
 
 ## References
 - Billingsley, P. (1995). *Probability and Measure* (3rd ed.). Wiley. The law of large numbers for independent identically distributed variables with a finite mean; the section on the central limit theorem (the Lindeberg–Lévy theorem, and a central limit theorem for dependent variables).
-- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *Annals of Mathematical Statistics*, 13(4), 430–433.
+- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *Annals of Mathematical Statistics*, 13(4), 430–433. Theorem 1 (a moment generating function that exists near 0 determines the distribution, p. 431) and Theorem 3 (the continuity theorem, p. 432).
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §10.3 (the moment generating function argument and the Cauchy average).
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. The chapter on stochastic convergence (Slutsky's lemma).
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 2 (Stochastic convergence: Slutsky's lemma).
