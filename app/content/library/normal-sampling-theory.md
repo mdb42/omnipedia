@@ -27,7 +27,7 @@ $$\mathbf{W} = Q\mathbf{X} = Q\mathbf{m} + \sigma\,Q\mathbf{Z}, \qquad W_i = (Q\
 
 Each $W_i$ is a function of the single coordinate $(Q\mathbf{Z})_i$, so the $W_i$ are independent, and $W_i$ is normal with mean $(Q\mathbf{m})_i$ and variance $\sigma^2$. $\square$
 
-The random part of the vector is rotated and stays what it was; the vector of means is rotated as an ordinary vector. Normality is used in the cited step and nowhere else in this article's distribution theory: the joint density of independent standard normal variables depends on a point only through its distance from the origin.
+The random part of the vector is rotated and stays what it was; the vector of means is rotated as an ordinary vector. Normality is used in the cited step and nowhere else in this article's distribution theory, except that the proof of Theorem 5 writes down the density of one squared shifted normal variable. What the cited step uses is that the joint density of independent standard normal variables depends on a point only through its distance from the origin.
 
 The first use of the theorem is to define a distribution. The chi-squared distribution with $r$ degrees of freedom is that of a sum of $r$ squared independent standard normal variables. What if the variables have means?
 
@@ -119,7 +119,7 @@ Now suppose the observations are independent and normal with a common variance $
 
 These are the three facts that [[one-way-anova|the course page]] proves one at a time, with a rotation whose first row is weighted by the group sizes, and its statement of the distribution under the alternative. The degrees of freedom 3 and 36 of the opening are the dimensions of two perpendicular subspaces of the 40-dimensional space of data vectors: the vectors that are constant within groups and sum to zero, and the vectors that sum to zero within every group.
 
-The same theorem is the distribution theory of regression. There $P$ is the matrix that projects the data onto the space spanned by the predictors, $I - P$ gives the residuals, and the residual sum of squares over $\sigma^2$ is chi-squared with $n$ minus the number of fitted coefficients as degrees of freedom, independent of the fitted values. That is the subject of [[linear-models|Linear Models]].
+The same theorem is the distribution theory of regression. There $P$ is the matrix that projects the data onto the space spanned by the predictors, $I - P$ gives the residuals, and, when the mean vector lies in that space and the predictors are linearly independent, the residual sum of squares over $\sigma^2$ is chi-squared with $n$ minus the number of fitted coefficients as degrees of freedom, independent of the fitted values. Both statements are Theorem 2 for the pair $P$ and $I - P$. That is the subject of [[linear-models|Linear Models]].
 
 ## Cochran's theorem
 
@@ -133,7 +133,7 @@ Theorem 2 asks that the matrices be idempotent and that their products vanish. C
 
 When they hold, and $\mathbf{X}$ has independent normal coordinates with common variance $\sigma^2$ and mean vector $\mathbf{m}$, the quadratic forms $\mathbf{X}^{\mathsf{T}}A_i\mathbf{X}/\sigma^2$ are independent, and the $i$th is $\chi^2_{r_i}(\lambda_i)$ with $\lambda_i = \mathbf{m}^{\mathsf{T}}A_i\mathbf{m}/\sigma^2$.
 
-In words: if a sum of squares $\sum X_i^2$ is split into quadratic forms whose ranks add up to $n$, the pieces are independent chi-squared variables with their ranks as degrees of freedom.
+In words: if a sum of squares $\sum X_i^2$ is split into quadratic forms whose ranks add up to $n$, the pieces are independent chi-squared variables with their ranks as degrees of freedom, central if the means are zero and noncentral otherwise.
 
 The idea of the proof: write each symmetric matrix through its eigenvectors. If the ranks add to $n$, the eigenvectors of all the matrices together are exactly $n$ vectors, and the equation $\sum A_i = I$ forces them to be an orthonormal basis and every nonzero eigenvalue to be 1.
 
@@ -273,7 +273,7 @@ $$\sqrt{\pi}\,(2j)! = 2^{2j}\,j!\,\Gamma(j + \tfrac12).$$
 
 This holds for $j = 0$, where it reads $\sqrt{\pi} = \Gamma(\tfrac12)$. If it holds for $j$, then multiplying the left side by $(2j + 2)(2j + 1)$ gives $\sqrt{\pi}\,(2j + 2)!$, and multiplying the right side by the same number, written as $4\,(j + 1)(j + \tfrac12)$, gives $2^{2j + 2}\,(j + 1)!\,\Gamma(j + \tfrac32)$, since $(j + \tfrac12)\Gamma(j + \tfrac12) = \Gamma(j + \tfrac32)$. So it holds for $j + 1$, and by induction for every $j$.
 
-*More degrees of freedom.* By Lemma 1, a $\chi^2_r(\lambda)$ variable is $Y + R$ with $Y = (Z_1 + \sqrt{\lambda})^2$ and $R$ an independent central $\chi^2_{r-1}$ variable. By the convolution formula cited on the course page, its density is
+*More degrees of freedom.* For $r = 1$ the proof is complete. For $r \ge 2$, by Lemma 1, a $\chi^2_r(\lambda)$ variable is $Y + R$ with $Y = (Z_1 + \sqrt{\lambda})^2$ and $R$ an independent central $\chi^2_{r-1}$ variable. By the convolution formula cited on the course page, its density is
 
 $$\int_0^x \Big[\sum_j w_j\,f_{1 + 2j}(u)\Big]\,f_{r - 1}(x - u)\,du = \sum_j w_j\int_0^x f_{1 + 2j}(u)\,f_{r-1}(x - u)\,du = \sum_j w_j\,f_{r + 2j}(x),$$
 
@@ -283,7 +283,7 @@ Integrating the density term by term gives the tail probability used for power,
 
 $$P\big(\chi^2_r(\lambda) > x\big) = \sum_{j=0}^{\infty} e^{-\lambda/2}\,\frac{(\lambda/2)^j}{j!}\;P\big(\chi^2_{r + 2j} > x\big).$$
 
-Each term is a central probability, and since a chi-squared variable with more degrees of freedom is larger, the tail probabilities increase with $j$: the noncentrality shifts weight toward the higher terms, and that is how it raises power.
+Each term is a central probability, and the tail probabilities do not decrease with $j$. A $\chi^2_{\nu + 2}$ variable is a $\chi^2_\nu$ variable plus an independent nonnegative $\chi^2_2$ variable, so $P(\chi^2_{\nu+2} > x) \ge P(\chi^2_\nu > x)$. A larger $\lambda$ moves the Poisson weights toward the higher terms, whose tail probabilities are the larger ones. [[one-way-anova|One-Way Analysis of Variance]] proves, by a different argument, that the power of the test increases with $\lambda$.
 
 **The ratio distributions.** The **noncentral $F$ distribution** with $d_1$ and $d_2$ degrees of freedom and noncentrality $\lambda$ is that of $(U'/d_1)/(V/d_2)$ with $U'$ distributed as $\chi^2_{d_1}(\lambda)$ and $V$ an independent central $\chi^2_{d_2}$. By the theorem above it is what $SSB/(k-1)$ over $SSW/(n-k)$ has when the group means differ. Conditioning on $V$ and applying the tail formula to $U'$, then exchanging the sum and the integral over $V$ as before,
 
@@ -324,7 +324,7 @@ $$\operatorname{Corr}(\bar{X}, s^2) = \frac{\gamma}{\sqrt{\kappa - \frac{n - 3}{
 
 where $\gamma$ is the skewness. The correlation does not shrink as $n$ grows; it tends to $\gamma/\sqrt{\kappa - 1}$. For the blood pressures of the check below that limit is 0.541.
 
-**Example (zero covariance is not independence).** A symmetric population has $\mu_3 = 0$, so $\bar{X}$ and $s^2$ are uncorrelated. They need not be independent. Let the population take the values $-1$ and $1$ with probability $\tfrac12$ each, and $n = 2$. The pair $(\bar{X}, s^2)$ is $(-1, 0)$, $(1, 0)$ or $(0, 2)$, with probabilities $\tfrac14$, $\tfrac14$ and $\tfrac12$. The covariance is 0, but $s^2 = 2$ forces $\bar{X} = 0$. Independence of the mean and the variance holds for the normal distribution alone, a result that the course page cites to Geary and Lukacs.
+**Example (zero covariance is not independence).** A symmetric population has $\mu_3 = 0$, so $\bar{X}$ and $s^2$ are uncorrelated. They need not be independent. Let the population take the values $-1$ and $1$ with probability $\tfrac12$ each, and $n = 2$. The pair $(\bar{X}, s^2)$ is $(-1, 0)$, $(1, 0)$ or $(0, 2)$, with probabilities $\tfrac14$, $\tfrac14$ and $\tfrac12$. The covariance is 0, but $s^2 = 2$ forces $\bar{X} = 0$. Independence of the mean and the variance holds for the normal distribution alone, a result that the course page cites to Geary and Lukacs, under the conditions on moments that those papers state.
 
 **The check on two populations.** The unit's two populations are the 5,247 NHANES blood pressures, with skewness 1.038 and $\kappa = 4.680$, and the 5,146 measurements of C-reactive protein of [[central-limit-theorem|The Central Limit Theorem]], with skewness 7.892 and $\kappa = 100.5$ (National Center for Health Statistics, 2020). For samples of 10 drawn with replacement, the script computed the correlation between $\bar{X}$ and $s^2$ across 10,000 samples, for each of 30 seeds.
 
@@ -336,7 +336,7 @@ where $\gamma$ is the skewness. The correlation does not shrink as $n$ grows; it
 
 {{figure: mean-and-sd.svg | Sample mean and sample standard deviation of 1,500 samples of 10, from a normal population (left) and from the C-reactive protein population (right, logarithmic axes). Notice that the left cloud has no tilt, as the independence of the mean and variance of a normal sample requires, while on the right a sample with a large mean almost always has a large standard deviation: one extreme value raises both.}}
 
-For the blood pressures the mean and variance of a sample of 10 have correlation about one half, and for C-reactive protein about 0.8. This dependence is the reason given on the course page [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] for the lopsided misses of the $t$ interval in skewed populations: a sample with a low mean tends to have a small $s$ as well.
+For the blood pressures the mean and variance of a sample of 10 have correlation about one half, and for C-reactive protein about 0.8. This dependence is the explanation that the course page [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] offers, as consistent with its simulations and not as a proved result, for the lopsided misses of the $t$ interval in skewed populations: a sample with a low mean tends to have a small $s$ as well.
 
 ## What is proved, what is cited, what is computed
 
@@ -374,7 +374,7 @@ Since $\eta^2 = d_1F/(d_2 + d_1F)$ is an increasing function of $F$, the event $
 
 The beta form answers a question that $F$ leaves obscure: how large a share of variation is unremarkable. With four groups of 10 and no real differences, the between-groups share averages 7.7%, and one sample in twenty shows more than 19.3%.
 
-**Problem 3 (the lower tail of F by the reciprocal rule).** *Tables of $F$ give upper percentage points only. Find the point below which $F_{3,36}$ falls with probability 0.05, and the mean and standard deviation of $F_{3,36}$.*
+**Problem 3 (the lower tail of F by the reciprocal rule).** *Many tables of $F$ give upper percentage points only. Find the point below which $F_{3,36}$ falls with probability 0.05, and the mean and standard deviation of $F_{3,36}$.*
 
 *Solution.* The lower 5% point is 0.1163, the mean 1.0588 and the standard deviation 0.9296.
 
@@ -398,11 +398,12 @@ Under equal means $SSB/\sigma^2$ is $\chi^2_3$, whose upper 5% point is 7.815. U
 | 1 | 0.0217 | 0.1667 | 0.0038 |
 | 2 | 0.0602 | 0.3492 | 0.0248 |
 | 3 | 0.1112 | 0.5529 | 0.0863 |
+| 4 | 0.1540 | 0.7298 | 0.1987 |
 | 5 | 0.1707 | 0.8555 | 0.3447 |
 | 10 | 0.0295 | 0.9986 | 0.7807 |
 | 20 | 0.0000 | 1.0000 | 0.8072 |
 
-The first row is the level of the test: if $J = 0$ the statistic is central chi-squared with 3 degrees of freedom and exceeds 7.815 with probability 0.05. That row has weight 0.0039 only. Most of the weight sits near $j = 5$, the mean of the Poisson distribution being 5.542, where the statistic behaves like a central chi-squared variable with about 13 degrees of freedom and exceeds 7.815 with probability 0.8555. By $j = 20$ the sum has converged to four places: the power is 0.8072.
+Rows 6 to 9 and 11 to 19 are not shown, and the running sum in the last column includes them. The first row is the level of the test: if $J = 0$ the statistic is central chi-squared with 3 degrees of freedom and exceeds 7.815 with probability 0.05. That row has weight 0.0039 only. Most of the weight sits near $j = 5$, the mean of the Poisson distribution being 5.542, where the statistic behaves like a central chi-squared variable with about 13 degrees of freedom and exceeds 7.815 with probability 0.8555. By $j = 20$ the sum has converged to four places: the power is 0.8072.
 
 When $\sigma^2$ is not known it is estimated by $SSW/36$, and the test becomes the $F$ test, with power 0.7583 from the corresponding series for noncentral $F$. The difference, about 0.05, is the price of estimating the variance from 36 degrees of freedom. It is the same price seen in the critical values, where $3F_{3,\,36,\,0.95} = 8.599$ stands against 7.815.
 

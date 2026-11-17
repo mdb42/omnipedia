@@ -74,7 +74,7 @@ No arrow can be added to the picture. Three examples show it. In the second and 
 
 **Example (in probability and in every mean, but not almost surely).** Cut the unit interval into halves, then quarters, then eighths, and let the indicator of each piece in turn be the next term of the sequence. Precisely, write each $n \ge 1$ as $n = 2^k + j$ with $0 \le j < 2^k$, and let $X_n = 1$ if $j/2^k \le U < (j + 1)/2^k$ and $X_n = 0$ otherwise. Then $P(X_n \ne 0) = 2^{-k}$, which tends to 0 as $n$ grows, so $X_n \xrightarrow{p} 0$. Also $E[\lvert X_n\rvert^r] = 2^{-k} \to 0$ for every $r > 0$. But for every value of $U$ and every $k$, exactly one of the $2^k$ pieces of stage $k$ contains $U$. So the sequence $X_n(\omega)$ takes the value 1 once in every stage and the value 0 at the other terms, infinitely often each, and converges at no outcome.
 
-**Example (almost surely but not in mean).** Let $X_n = n$ if $U < 1/n$ and $X_n = 0$ otherwise. For any outcome with $U > 0$, $X_n = 0$ as soon as $n \ge 1/U$, so $X_n \to 0$. The event $U > 0$ has probability 1, so $X_n \xrightarrow{\text{a.s.}} 0$, and by part 1 also in probability. But $E[X_n] = n \cdot \tfrac{1}{n} = 1$ for every $n$, so $E[\lvert X_n - 0\rvert]$ does not tend to 0. The first worked problem works this example through for every $r$.
+**Example (almost surely but not in mean).** Let $X_n = n$ if $U < 1/n$ and $X_n = 0$ otherwise. For any outcome with $U > 0$, $X_n = 0$ as soon as $n \ge 1/U$, so $X_n \to 0$. The event $U > 0$ has probability 1, so $X_n \xrightarrow{\text{a.s.}} 0$, and by part 1 also in probability. But $E[X_n] = n \cdot \tfrac{1}{n} = 1$ for every $n$, so $E[\lvert X_n - 0\rvert]$ does not tend to 0. The same holds for every $r \ge 1$, since $E[\lvert X_n\rvert^r] = n^{r-1}$. For $r < 1$ this particular sequence does converge in $r$th mean, and a steeper one is needed: replacing $n$ by $n^c$ with $c \ge 1/r$ gives $E[\lvert X_n\rvert^r] = n^{cr - 1}$, which does not tend to 0. The first worked problem works that family through for every $c$ and $r$.
 
 | From | To | Holds? | Reason |
 |---|---|---|---|
@@ -84,8 +84,8 @@ No arrow can be added to the picture. Three examples show it. In the second and 
 | In distribution | In probability | Only for a constant limit | Part 4; first example |
 | In probability | Almost surely | No | Second example |
 | In $r$th mean | Almost surely | No | Second example |
-| Almost surely | In $r$th mean | No | Third example |
-| In probability | In $r$th mean | No | Third example |
+| Almost surely | In $r$th mean | No | Third example for $r \ge 1$; Problem 1 for any $r$ |
+| In probability | In $r$th mean | No | Third example for $r \ge 1$; Problem 1 for any $r$ |
 
 One partial converse is cited, not proved here: a sequence that converges in probability has a subsequence that converges almost surely (Durrett, 2019, Theorem 2.3.2). In the second example the subsequence $X_1, X_2, X_4, X_8, \ldots$ of first pieces converges to 0 at every outcome with $U > 0$.
 
@@ -109,7 +109,7 @@ Three consequences of the definition are used repeatedly below.
 
 A sequence with the property in Lemma 2 is called **bounded in probability**. The lemma says that no probability escapes to infinity along a sequence that converges in distribution.
 
-**Theorem (Pólya: uniform convergence to a continuous limit).** If $X_n \xrightarrow{d} X$ and $F$ is continuous, then $\sup_x \lvert F_n(x) - F(x)\rvert \to 0$.
+**Theorem (uniform convergence to a continuous limit).** If $X_n \xrightarrow{d} X$ and $F$ is continuous, then $\sup_x \lvert F_n(x) - F(x)\rvert \to 0$.
 
 The idea: pin $F_n$ to $F$ at finitely many points that cut the probability into $k$ equal parts; between two neighboring points both functions are trapped, because both are nondecreasing.
 
@@ -119,7 +119,7 @@ $$F_n(x) \le F_n(x_j) < F(x_j) + \frac{1}{k} = F(x_{j-1}) + \frac{2}{k} \le F(x)
 
 $$F_n(x) \ge F_n(x_{j-1}) > F(x_{j-1}) - \frac{1}{k} = F(x_j) - \frac{2}{k} \ge F(x) - \frac{2}{k}.$$
 
-If $x < x_1$, the first line holds with $j = 1$, and the lower bound is $F_n(x) \ge 0 = F(x_1) - 1/k \ge F(x) - 1/k$. If $x > x_{k-1}$, the second line holds with $j = k$, and the upper bound is $F_n(x) \le 1 = F(x_{k-1}) + 1/k \le F(x) + 1/k$. So $\lvert F_n(x) - F(x)\rvert < 2/k$ for every $x$ once $n \ge N$. Since $k$ was arbitrary, the supremum tends to 0. $\square$
+If $x < x_1$, then $F_n(x) \le F_n(x_1) < F(x_1) + 1/k = 2/k \le F(x) + 2/k$, and $F_n(x) \ge 0 = F(x_1) - 1/k \ge F(x) - 1/k$. If $x > x_{k-1}$, then $F_n(x) \ge F_n(x_{k-1}) > F(x_{k-1}) - 1/k = 1 - 2/k \ge F(x) - 2/k$, and $F_n(x) \le 1 = F(x_{k-1}) + 1/k \le F(x) + 1/k$. So $\lvert F_n(x) - F(x)\rvert < 2/k$ for every $x$ once $n \ge N$. Since $k$ was arbitrary, the supremum tends to 0. $\square$
 
 This is why the "largest gap" between $F_n$ and $\Phi$, reported in the opening and tabulated in [[central-limit-theorem|The Central Limit Theorem]], is a fair measure of the theorem: convergence at each $z$ to a continuous limit forces the largest gap over all $z$ to vanish. Durrett (2019) sets the statement as Exercise 3.2.9.
 
@@ -203,7 +203,7 @@ The first term converges in distribution to $aX + b$, by the continuous mapping 
 
 For the quotient, let $g(u) = 1/u$ for $u \ne 0$ and $g(0) = 0$. This function is continuous at $a \ne 0$, so $g(A_n) \xrightarrow{p} 1/a$ by part 3 of the continuous mapping theorem. Apply the first statement with $g(A_n)$ in place of $A_n$ and $B_n = 0$: $g(A_n)X_n \xrightarrow{d} X/a$. The quotient $X_n/A_n$, with any fixed value assigned where $A_n = 0$, differs from $g(A_n)X_n$ only on the event $A_n = 0$, and $P(A_n = 0) \le P(\lvert A_n - a\rvert \ge \lvert a\rvert) \to 0$. Two sequences that differ only on events of vanishing probability differ by a sequence that converges in probability to 0, so Lemma 3 applies once more. $\square$
 
-[[moment-generating-functions-and-slutskys-theorem|The course page]] proves the case $a = 1$, $b = 0$ with a normal limit, by a direct argument, and cites the general statement. The proof above is the general statement. Durrett (2019) sets its two halves as Exercises 3.2.13 and 3.2.14, and van der Vaart (1998, Chapter 2) proves a version for random vectors.
+[[moment-generating-functions-and-slutskys-theorem|The course page]] proves the case $a = 1$, $b = 0$ with a normal limit, by a direct argument, and cites the general statement. The proof above is the general statement. Durrett (2019) sets its two halves as Exercises 3.2.13 and 3.2.14, and van der Vaart (1998, Chapter 2) treats the theorem under the name Slutsky's lemma.
 
 ## Characteristic functions and the two cited theorems
 
@@ -225,11 +225,11 @@ Two deeper theorems are stated in that article and cited, not proved, there or h
 
 The converse of the continuity theorem needs no citation. If $X_n \xrightarrow{d} X$, then $\varphi_{X_n}(t) \to \varphi_X(t)$ for every $t$, because $\cos tx$ and $\sin tx$ are bounded continuous functions of $x$ and the criterion proved above applies to each.
 
-Both cited theorems are proved with measure theory or with Fourier analysis at a comparable level, and this unit does not assume either. The proofs are in Durrett (2019, Section 3.3) and Billingsley (1995, in its sections on characteristic functions and on the central limit theorem). Everything else in the proof of the central limit theorem is elementary, and is given in full below.
+Both cited theorems are proved with measure theory or with Fourier analysis at a comparable level, and this unit does not assume either. The proofs are in Durrett (2019, Section 3.3). Billingsley (1995) is the reference that the course page gives for the general proof of the central limit theorem. Everything else in the proof of the central limit theorem is elementary, and is given in full below.
 
 ## The estimate that needs only two moments
 
-The proof on the course page expands the moment generating function to second order, with a remainder controlled by a third moment. The corresponding expansion of a characteristic function can be controlled by the second moment alone, and that is what removes the need for any further assumption. The expansion is proved in [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. It is restated here for a standardized variable, with the bound on the remainder that its proof establishes, because the tables below compute that bound.
+The proof on the course page expands the moment generating function to second order, with a remainder that it controls through the moment generating function itself. The corresponding expansion of a characteristic function can be controlled by the second moment alone, and that is what removes the need for any further assumption. The expansion is proved in [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. It is restated here for a standardized variable, with the bound on the remainder that its proof establishes, because the tables below compute that bound.
 
 **Lemma 5 (expansion of a standardized characteristic function).** Let $Y$ be a random variable with $E[Y] = 0$ and $E[Y^2] = 1$. Then
 
@@ -237,15 +237,11 @@ $$\varphi_Y(s) = 1 - \frac{s^2}{2} + r(s), \qquad \lvert r(s)\rvert \le s^2\,b(s
 
 and $b(s) \to 0$ as $s \to 0$, so that $r(s)/s^2 \to 0$.
 
-*Proof.* This is the case $n = 2$ of the theorem on the expansion of a characteristic function in that article, with $E[Y] = 0$ and $E[Y^2] = 1$; the bound is the one displayed in its proof. In outline, the argument has three steps. The remainder lemma for the complex exponential gives, for every real $x$,
+*Proof.* This is the case $n = 2$ of two results proved in that article, in its section on moments from a characteristic function. The lemma on the remainder for the complex exponential gives, for every real $x$,
 
 $$\Big\lvert e^{ix} - 1 - ix + \frac{x^2}{2}\Big\rvert \le \min\Big(\frac{\lvert x\rvert^3}{6},\ x^2\Big).$$
 
-Putting $x = sY$ and taking expected values, with the inequality $\lvert E[W]\rvert \le E[\lvert W\rvert]$ for a complex variable $W$, gives $\lvert r(s)\rvert \le s^2\,b(s)$. Finally, for any $M > 0$ the minimum is at most $\lvert s\rvert M\,Y^2/6$ where $\lvert Y\rvert \le M$ and at most $Y^2$ where $\lvert Y\rvert > M$, so
-
-$$b(s) \le \frac{\lvert s\rvert\,M}{6} + E\big[Y^2\,\mathbf{1}\{\lvert Y\rvert > M\}\big].$$
-
-The last term tends to 0 as $M \to \infty$ because $E[Y^2]$ is finite (the tail fact of that article). Choosing $M$ first and then $s$ small makes both terms small. $\square$
+The theorem on the expansion of a characteristic function, with $E[Y] = 0$ and $E[Y^2] = 1$, gives $\varphi_Y(s) = 1 - s^2/2 + r(s)$ with $r(s)/s^2 \to 0$. The bound displayed in its proof, for $n = 2$, is $\lvert r(s)\rvert \le s^2\,E[\min(\lvert s\rvert\,\lvert Y\rvert^3/6,\ Y^2)]$, which is $s^2\,b(s)$, and that proof shows that the expected value tends to 0 with $s$: the part of it that comes from large values of $\lvert Y\rvert$ is at most a tail of the second moment, which vanishes because $E[Y^2]$ is finite (the tail fact of that article). $\square$
 
 The first entry of the minimum is the usual size of a second-order Taylor remainder and is the better bound for small $x$. The second grows only like $x^2$ and is the better one when $\lvert x\rvert > 6$. The finite variance is used in one place: it makes the tail term vanish. Nothing is asked of $E[\lvert Y\rvert^3]$, which may be infinite. Durrett's Lemma 3.3.19 and Theorem 3.3.20 are the two steps.
 
@@ -277,7 +273,7 @@ because $t/\sqrt{n} \to 0$ and $b(s) \to 0$ as $s \to 0$.
 
 **Step 4: the real limit.** For $t = 0$, $b_n^n = 1$. For $t \ne 0$ and $n > t^2/2$, $b_n$ is positive and $\ln b_n^n = n\ln(1 - t^2/(2n))$. Since $\ln(1 - u)/u \to -1$ as $u \to 0$, this is $-\tfrac{t^2}{2} \cdot \dfrac{\ln(1 - u_n)}{-u_n}$ with $u_n = t^2/(2n) \to 0$, which tends to $-t^2/2$. So $b_n^n \to e^{-t^2/2}$.
 
-**Step 5: conclude.** Steps 3 and 4 give $\varphi_{Z_n}(t) \to e^{-t^2/2} = \varphi_Z(t)$ for every real $t$, where $Z$ is standard normal. By the continuity theorem, $Z_n \xrightarrow{d} Z$. Since $\Phi$ is continuous, that means $P(Z_n \le z) \to \Phi(z)$ at every $z$, and by Pólya's theorem the convergence is uniform in $z$. $\square$
+**Step 5: conclude.** Steps 3 and 4 give $\varphi_{Z_n}(t) \to e^{-t^2/2} = \varphi_Z(t)$ for every real $t$, where $Z$ is standard normal. By the continuity theorem, $Z_n \xrightarrow{d} Z$. Since $\Phi$ is continuous, that means $P(Z_n \le z) \to \Phi(z)$ at every $z$, and by the theorem on uniform convergence to a continuous limit the convergence is uniform in $z$. $\square$
 
 The argument is that of Durrett (2019, Theorem 3.4.1), who handles Steps 2 to 4 with a lemma on complex powers (his Theorem 3.4.2 and Lemma 3.4.3). The uniqueness theorem does not appear as a step, but it stands behind the last one: without it, a limit of characteristic functions would not identify a limiting distribution, and the continuity theorem could not be stated as it is.
 
@@ -367,9 +363,9 @@ $$T_n = \frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} \xrightarrow{d} Z, \qquad Z \text{ 
 
 where $T_n$ is given any fixed value on the event $s_n = 0$.
 
-*Proof.* As on the course page, $s_n^2 = \frac{n}{n-1}\big(V_n - (\bar{X}_n - \mu)^2\big)$ with $V_n = \frac1n\sum_{i \le n}(X_i - \mu)^2$. The variables $(X_i - \mu)^2$ are i.i.d. with finite mean $\sigma^2$, so $V_n \xrightarrow{p} \sigma^2$ by Khinchin's weak law of large numbers, which needs a finite mean and nothing more ([[laws-of-large-numbers|The Laws of Large Numbers]]). By the same law $\bar{X}_n - \mu \xrightarrow{p} 0$, and then $(\bar{X}_n - \mu)^2 \xrightarrow{p} 0$ by part 3 of the continuous mapping theorem. So $V_n - (\bar{X}_n - \mu)^2 \xrightarrow{p} \sigma^2$. The factor $n/(n-1)$ is a sequence of constants tending to 1, and a sequence converging in probability to $\sigma^2$, multiplied by it, still does: the difference is the product of a sequence bounded in probability and constants tending to 0 (Lemma 4). So $s_n^2 \xrightarrow{p} \sigma^2$, and $s_n/\sigma \xrightarrow{p} 1$ by part 3 of the continuous mapping theorem with the square root. Now $T_n = Z_n/(s_n/\sigma)$, the central limit theorem gives $Z_n \xrightarrow{d} Z$, and the quotient form of Slutsky's theorem gives $T_n \xrightarrow{d} Z$. $\square$
+*Proof.* As on the course page, $s_n^2 = \frac{n}{n-1}\big(V_n - (\bar{X}_n - \mu)^2\big)$ with $V_n = \frac1n\sum_{i \le n}(X_i - \mu)^2$. The variables $(X_i - \mu)^2$ are i.i.d. with finite mean $\sigma^2$, so $V_n \xrightarrow{p} \sigma^2$ by Khinchin's weak law of large numbers, which needs a finite mean and nothing more ([[laws-of-large-numbers|The Laws of Large Numbers]]). By the same law $\bar{X}_n - \mu \xrightarrow{p} 0$, and then $(\bar{X}_n - \mu)^2 \xrightarrow{p} 0$ by part 3 of the continuous mapping theorem. So $V_n - (\bar{X}_n - \mu)^2 \xrightarrow{p} \sigma^2$. The factor $n/(n-1)$ is a sequence of constants tending to 1, and a sequence converging in probability to $\sigma^2$, multiplied by it, still does: the difference is that sequence times the constants $1/(n-1)$, which tend to 0. The sequence converges in probability, hence in distribution, so it is bounded in probability by Lemma 2, and Lemma 4 applies. So $s_n^2 \xrightarrow{p} \sigma^2$, and $s_n/\sigma \xrightarrow{p} 1$ by part 3 of the continuous mapping theorem with the square root. Now $T_n = Z_n/(s_n/\sigma)$, the central limit theorem gives $Z_n \xrightarrow{d} Z$, and the quotient form of Slutsky's theorem gives $T_n \xrightarrow{d} Z$. $\square$
 
-The course page proves this corollary under a finite fourth moment, because its law of large numbers is the one that follows from Chebyshev's inequality, and cites the general case. With Khinchin's law and the theorem above, the general case is now proved within the unit, apart from the two cited theorems on characteristic functions. For draws from the $t$ distribution with 3 degrees of freedom, whose fourth moment is infinite, the corollary applies and the course page's argument does not.
+The course page proves this corollary for populations with a moment generating function finite near 0, and cites the general case. Its proof of the central limit theorem needs the moment generating function, and its law of large numbers for $V_n$, the one that follows from Chebyshev's inequality, needs a finite fourth moment. With Khinchin's law and the theorem above, the general case is now proved within the unit, apart from the two cited theorems on characteristic functions. For draws from the $t$ distribution with 3 degrees of freedom, which has neither a moment generating function nor a finite fourth moment, the corollary applies and the course page's argument does not.
 
 **Corollary 2 (a confidence interval's limiting coverage).** Under the hypotheses of Corollary 1, for $0 < \alpha < 1$ and $z^* = \Phi^{-1}(1 - \alpha/2)$,
 
@@ -383,13 +379,13 @@ $$\sqrt{n}\;\mathbf{a}\cdot(\bar{\mathbf{X}}_n - \boldsymbol{\mu}) \xrightarrow{
 
 *Proof.* The scalars $W_i = \mathbf{a}\cdot\mathbf{X}_i$ are i.i.d. with mean $\mathbf{a}\cdot\boldsymbol{\mu}$ and variance $v = \mathbf{a}^{\mathsf{T}}\Sigma\,\mathbf{a}$, by the formula for the variance of a linear combination ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]]). If $v > 0$, the theorem gives $\sqrt{n}\,(\bar{W}_n - \mathbf{a}\cdot\boldsymbol{\mu})/\sqrt{v} \xrightarrow{d} Z$, and multiplying by the constant $\sqrt{v}$ (the continuous mapping theorem) gives the claim. If $v = 0$, each $W_i$ equals its mean with probability 1, the left side is 0 with probability 1, and the limit is the constant 0, which is the normal distribution with variance 0. $\square$
 
-Corollary 3 is all that [[delta-method|The Delta Method]] needs for functions of several means. The full statement for vectors is stronger. The **Cramér–Wold device** says that a sequence of random vectors converges in distribution if every fixed linear combination of its components does (Cramér and Wold, 1936; Durrett, 2019, Theorem 3.10.6). With Corollary 3 it gives the multivariate central limit theorem: $\sqrt{n}\,(\bar{\mathbf{X}}_n - \boldsymbol{\mu})$ converges in distribution to the multivariate normal distribution with mean vector $\mathbf{0}$ and covariance matrix $\Sigma$ (Durrett, 2019, Theorem 3.10.7). The device is cited, not proved here; its proof is the continuity theorem for characteristic functions of vectors.
+Corollary 3 is all that [[delta-method|The Delta Method]] needs for functions of several means. The full statement for vectors is stronger. The **Cramér–Wold device** says that a sequence of random vectors $\mathbf{X}_n$ converges in distribution to $\mathbf{X}$ if every fixed linear combination $\mathbf{a}\cdot\mathbf{X}_n$ converges in distribution to $\mathbf{a}\cdot\mathbf{X}$ (Cramér and Wold, 1936; Durrett, 2019, Theorem 3.10.6). With Corollary 3 it gives the multivariate central limit theorem: $\sqrt{n}\,(\bar{\mathbf{X}}_n - \boldsymbol{\mu})$ converges in distribution to the multivariate normal distribution with mean vector $\mathbf{0}$ and covariance matrix $\Sigma$ (Durrett, 2019, Theorem 3.10.7). The device is cited, not proved here; its proof is the continuity theorem for characteristic functions of vectors.
 
 The theorem also has versions for observations that are independent but not identically distributed. The Lindeberg–Feller theorem gives the condition under which sums of such variables are asymptotically normal (Durrett, 2019, Theorem 3.4.10), and it is cited, not proved here. Its proof follows the steps above with a product of different characteristic functions in place of a power.
 
 ## What is proved, what is cited, what is computed
 
-**Proved here.** The four implications among the modes of convergence and the three examples that rule out the others. Lemmas 1 to 4, Pólya's theorem, the criterion by bounded continuous functions, the continuous mapping theorem for a function continuous everywhere, and Slutsky's theorem. The Lindeberg–Lévy theorem for every population with a finite variance, given the continuity theorem and the expansion of a characteristic function (Lemma 5), which is proved in [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. The three corollaries, the first given Khinchin's weak law from [[laws-of-large-numbers|The Laws of Large Numbers]].
+**Proved here.** The four implications among the modes of convergence and the three examples that rule out the others. Lemmas 1 to 4, the theorem on uniform convergence to a continuous limit, the criterion by bounded continuous functions, the continuous mapping theorem for a function continuous everywhere, and Slutsky's theorem. The Lindeberg–Lévy theorem for every population with a finite variance, given the continuity theorem and the expansion of a characteristic function (Lemma 5), which is proved in [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. The three corollaries, the first given Khinchin's weak law from [[laws-of-large-numbers|The Laws of Large Numbers]].
 
 **Cited.** The uniqueness theorem and the continuity theorem for characteristic functions; the fact that a tail of a finite second moment vanishes, for random variables that are neither discrete nor have a density (the tail fact of the article on characteristic functions); the continuous mapping theorem for functions with discontinuities; the almost surely convergent subsequence; the Cramér–Wold device and the Lindeberg–Feller theorem.
 
@@ -419,7 +415,7 @@ That statement does not say how fast, and the question about $n(1 - M_n)$ suppli
 
 $$P\big(n(1 - M_n) > x\big) = P\Big(M_n < 1 - \frac{x}{n}\Big) = \Big(1 - \frac{x}{n}\Big)^n \to e^{-x},$$
 
-by the limit of Step 4. For $x < 0$ the probability is 1. So the distribution function of $n(1 - M_n)$ tends to $1 - e^{-x}$ for $x \ge 0$ and to 0 for $x < 0$, at every $x$. That is the distribution function of the exponential distribution with mean 1, which is continuous, so by Pólya's theorem the convergence is uniform. At $x = 1$ the probabilities $(1 - 1/n)^n$ are 0.3487 for $n = 10$, 0.3660 for $n = 100$ and 0.3677 for $n = 1{,}000$, against $e^{-1} = 0.3679$. The limiting probability that the largest of $n$ draws is within $1/n$ of 1 is therefore $1 - e^{-1} = 0.6321$.
+by the limit of Step 4. For $x < 0$ the probability is 1. So the distribution function of $n(1 - M_n)$ tends to $1 - e^{-x}$ for $x \ge 0$ and to 0 for $x < 0$, at every $x$. That is the distribution function of the exponential distribution with mean 1, which is continuous, so by the theorem on uniform convergence to a continuous limit the convergence is uniform. At $x = 1$ the probabilities $(1 - 1/n)^n$ are 0.3487 for $n = 10$, 0.3660 for $n = 100$ and 0.3677 for $n = 1{,}000$, against $e^{-1} = 0.3679$. The limiting probability that the largest of $n$ draws is within $1/n$ of 1 is therefore $1 - e^{-1} = 0.6321$.
 
 Two points are worth drawing out. The scaling is $n$, not the $\sqrt{n}$ of the central limit theorem, and the limit is not normal: convergence in distribution is a general notion, of which the central limit theorem is one instance. And by Slutsky's theorem, since $M_n \xrightarrow{p} 1$, the sequence $n(1 - M_n)/M_n$ has the same exponential limit.
 
@@ -462,7 +458,7 @@ The theorem gives the limiting distribution of a mean. Most statistics are funct
 
 ## References
 
-- Billingsley, P. (1995). *Probability and Measure* (3rd ed.). Wiley. The sections on characteristic functions and on the central limit theorem (the Lindeberg–Lévy theorem).
+- Billingsley, P. (1995). *Probability and Measure* (3rd ed.). Wiley. The reference given on the course page for the Lindeberg–Lévy theorem in general.
 - Cramér, H., and Wold, H. (1936). Some theorems on distribution functions. *Journal of the London Mathematical Society*, s1-11(4), 290–294.
 - Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Theorem 1.1.1 (continuity of a measure along monotone sequences of sets); Theorems 2.3.2 and 2.3.4 (subsequences; continuous functions of sequences that converge in probability); Theorems 3.2.9 and 3.2.10 and Exercises 3.2.9, 3.2.13 and 3.2.14 (weak convergence, the continuous mapping theorem, the converging together lemma); Theorems 3.3.11, 3.3.14 and 3.3.17, Lemma 3.3.19 and Theorem 3.3.20 (inversion, continuity theorem, Taylor estimate); Theorems 3.4.1, 3.4.2 and 3.4.10 and Lemma 3.4.3 (central limit theorems); Theorems 3.10.6 and 3.10.7 (the Cramér–Wold device and the central limit theorem for vectors).
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §10.3 (the characteristic function of the Cauchy density).

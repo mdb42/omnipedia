@@ -235,6 +235,26 @@ for n, strs in bp.items():
 
 # ---- 5. worked problems -------------------------------------------------------------------------
 print('\nWorked problems')
+# Problem 1 and the table of the modes: X_n = n^c on U < 1/n has E|X_n|^r = n^(cr - 1) (exact).
+# It tends to 0 exactly when cr < 1: the text's example (c = 1) fails to converge in rth mean for r >= 1
+# only, and c >= 1/r gives a sequence that fails for the given r.
+def rth_moment(n, c, r):
+    """E|X_n|^r = n^(cr - 1) for X_n = n^c on U < 1/n, 0 otherwise."""
+    return float(n) ** (float(c) * float(r) - 1)
+
+
+NS = (10 ** 2, 10 ** 4, 10 ** 6)
+for r in (1, 2, 3):                                             # the text's example, c = 1: no convergence for r >= 1
+    assert all(rth_moment(n, 1, r) >= 1 for n in NS)
+for r in (Fr(1, 2), Fr(9, 10)):                                 # ... but convergence for r < 1
+    vals = [rth_moment(n, 1, r) for n in NS]
+    assert vals[0] > vals[1] > vals[2] and vals[2] < 0.3
+for r in (Fr(1, 4), Fr(1, 2), Fr(9, 10), 1, 2):                 # c >= 1/r: no convergence in rth mean, for any r
+    for c in (1 / Fr(r), 2 / Fr(r)):
+        assert all(rth_moment(n, c, r) >= 1 - 1e-12 for n in NS)
+assert all(abs(rth_moment(n, Fr(1, 2), 2) - 1) < 1e-12 for n in NS)       # c = 1/2: E[X_n^2] = 1
+assert [rth_moment(n, Fr(1, 2), 1) for n in NS] == sorted([rth_moment(n, Fr(1, 2), 1) for n in NS], reverse=True)
+
 # Problem 2: n (1 - max of n uniforms): P(n(1 - M_n) > x) = (1 - x/n)^n
 for n, sh in {10: '0.3487', 100: '0.3660', 1000: '0.3677'}.items():
     chk((1 - 1 / n) ** n, sh)
