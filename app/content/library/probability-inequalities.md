@@ -138,7 +138,7 @@ $$P(X \ge a) \le e^{-ta}\,M_X(t).$$
 
 *Proof.* The function $g(x) = e^{tx}$ is positive and increasing because $t > 0$. The general form of Markov's inequality gives $P(X \ge a) \le E[e^{tX}]/e^{ta}$. $\square$
 
-The bound holds for each $t > 0$ at which $M_X$ is finite, so the smallest value over those $t$ is also a bound. The name is after Chernoff (1952). [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]] is the home of $M_X$: which distributions have one, and how to compute it.
+The bound holds for each $t > 0$ at which $M_X$ is finite, so the smallest value over those $t$ is also a bound. The name is after Chernoff (1952). His Theorem 1 (p. 495) is the bound for a sum $S_n$ of $n$ independent observations that the example below derives: $P(S_n \ge na) \le [m(a)]^n$ for $a \ge E[X]$, where $m(a)$ is the smallest value of $E[e^{t(X - a)}] = e^{-ta}M_X(t)$ over real $t$. The same theorem adds that the base cannot be improved: for every $\varepsilon$ between 0 and $m(a)$, $P(S_n \ge na)$ exceeds $(m(a) - \varepsilon)^n$ for all large $n$. [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]] is the home of $M_X$: which distributions have one, and how to compute it.
 
 A draw from a finite population is bounded, so its moment generating function is a finite sum, finite for every $t$. For the blood pressures, $M_X(t) = \frac{1}{5{,}247}\sum_i e^{tx_i}$, and minimizing $e^{-180t}M_X(t)$ over $t$ numerically gives $P(X \ge 180) \le 0.1334$, at $t = 0.0628$. The table collects the bounds at four thresholds.
 
@@ -164,7 +164,7 @@ The bound is the $n$th power of the bound for one draw, so it falls geometricall
 
 ## Jensen's inequality
 
-The inequalities so far bound probabilities. Jensen's inequality compares two expected values: that of a function of $X$, and the function of the mean. The blood pressures give an instance. Their mean is 126.36 mm Hg, and the mean of their squares is 16,371.81, which is more than $126.36^2 = 15{,}966.81$. The difference is the variance, 405.01, so here the direction is no surprise. Jensen's inequality, named for Jensen (1906), says the same direction holds for every convex function.
+The inequalities so far bound probabilities. Jensen's inequality compares two expected values: that of a function of $X$, and the function of the mean. The blood pressures give an instance. Their mean is 126.36 mm Hg, and the mean of their squares is 16,371.81, which is more than $126.36^2 = 15{,}966.81$. The difference is the variance, 405.01, so here the direction is no surprise. Jensen's inequality says the same direction holds for every convex function. It is named for Jensen (1906), who proved it for a continuous convex function and a weighted mean of finitely many numbers with positive weights (his formula (5), p. 180), which is the expected value of a variable with finitely many values, and then for integrals (formula (5′), p. 186).
 
 A function $\varphi$ on an interval $I$ is **convex** if its graph lies on or below each of its chords: for all $x, y$ in $I$ and $0 < \lambda < 1$,
 
@@ -318,7 +318,7 @@ The uses below are the reason this article exists. The list was made by searchin
 
 **Taken from other pages:** the three properties of expected values, from [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], and the multiplication rule for moment generating functions of independent variables, from [[moment-generating-and-characteristic-functions|Moment Generating and Characteristic Functions]]. From calculus: the mean value theorem and the existence of a least upper bound.
 
-**Cited:** nothing is cited for a proof. Durrett (2019) and Grinstead and Snell (1997) are cited for the places where the same results appear, and Jensen (1906) and Chernoff (1952) for the names.
+**Cited:** nothing is cited for a proof. Durrett (2019) and Grinstead and Snell (1997) are cited for the places where the same results appear, and Jensen (1906) and Chernoff (1952) for the names and for the forms in which those two papers state the results.
 
 **Computed:** every number about the blood pressures is an exact property of the 5,247 values, computed by the script named at the end. No sampling is involved. The comparisons between bounds (which is smallest where) are facts about this population and are not general.
 
@@ -446,8 +446,8 @@ Every number in this article is computed by `tools/experiments/statistics/probab
 
 ## References
 
-- Chernoff, H. (1952). A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations. *The Annals of Mathematical Statistics*, 23(4), 493–507. https://doi.org/10.1214/aoms/1177729330
+- Chernoff, H. (1952). A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations. *The Annals of Mathematical Statistics*, 23(4), 493–507. https://doi.org/10.1214/aoms/1177729330 Theorem 1, p. 495.
 - Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Theorem 1.6.2 (Jensen's inequality), Theorem 1.6.4 (the general form of Markov's inequality, there called Chebyshev's inequality) and Exercises 1.6.4 and 1.6.6. Theorem numbers are those of the author's version of January 11, 2019.
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §8.1 (Chebyshev's inequality and a variable that attains it).
-- Jensen, J. L. W. V. (1906). Sur les fonctions convexes et les inégalités entre les valeurs moyennes. *Acta Mathematica*, 30, 175–193. https://doi.org/10.1007/BF02418571
+- Jensen, J. L. W. V. (1906). Sur les fonctions convexes et les inégalités entre les valeurs moyennes. *Acta Mathematica*, 30, 175–193. https://doi.org/10.1007/BF02418571 Formula (5), p. 180, and formula (5′), p. 186.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017

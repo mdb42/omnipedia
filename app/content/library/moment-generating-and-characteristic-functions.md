@@ -167,7 +167,7 @@ The rules above compute the moment generating function of a sum. To conclude wha
 
 **Theorem (uniqueness; cited).** If $M_X$ and $M_Y$ are finite and equal on an interval $(-h, h)$ with $h > 0$, then $X$ and $Y$ have the same distribution.
 
-This is Theorem 1 of Curtiss (1942), cited here and not proved. One route to it extends $M_X$ to complex arguments, shows by analytic continuation that agreement of $M_X$ and $M_Y$ near 0 forces $\varphi_X = \varphi_Y$ on the whole real line, and then applies the inversion formula below. That route needs complex analysis and is not given here. One case has a short proof, and it covers every finite population.
+This is Theorem 1 of Curtiss (1942, p. 431), cited here and not proved. His proof extends $M_X$ to complex arguments, shows by analytic continuation that agreement of $M_X$ and $M_Y$ near 0 forces $\varphi_X = \varphi_Y$ on the whole real line, and then applies the uniqueness theorem for characteristic functions, the corollary of the inversion formula below. That route needs complex analysis and is not given here. One case has a short proof, and it covers every finite population.
 
 **Proposition (uniqueness for finite ranges).** Let $X$ and $Y$ each take finitely many values. If $M_X(t) = M_Y(t)$ for all $t$ in some open interval, then $X$ and $Y$ have the same distribution.
 
@@ -190,7 +190,7 @@ Two of the four lines do not depend on the cited theorem. For the Poisson the co
 
 ### Moments alone do not determine a distribution
 
-**Example (a tempting converse).** "Two distributions with the same moments of every order are the same distribution" is false. When $M_X$ is finite near 0 the moments do determine the distribution, because they determine $M_X$ through the moment series and then the uniqueness theorem applies. Without that condition they need not. The lognormal distribution is the standard counterexample, due to Heyde (1963) and given by Durrett (2019, §3.3.5).
+**Example (a tempting converse).** "Two distributions with the same moments of every order are the same distribution" is false. When $M_X$ is finite near 0 the moments do determine the distribution, because they determine $M_X$ through the moment series and then the uniqueness theorem applies. Without that condition they need not. The lognormal distribution is the standard counterexample. Heyde (1963) established that it is not determined by its moments, and Durrett (2019, §3.3.5) gives the following family of densities under his name.
 
 Let $f_0(x) = \frac{1}{x\sqrt{2\pi}}e^{-(\ln x)^2/2}$ for $x > 0$ be the lognormal density, and for $-1 \le a \le 1$ let
 
@@ -376,7 +376,7 @@ Uniqueness says that equal characteristic functions mean equal distributions. Th
 1. If $X_n \xrightarrow{d} X$, then $\varphi_n(t) \to \varphi_X(t)$ for every real $t$.
 2. If $\varphi_n(t)$ converges for every real $t$ to a limit $g(t)$, and $g$ is continuous at $t = 0$, then $g$ is the characteristic function of some random variable $X$, and $X_n \xrightarrow{d} X$.
 
-This is Theorem 3.3.17 of Durrett (2019), cited and not proved here; the proof needs a compactness theorem for distribution functions. In the usual application the limit $g$ is recognized as a known characteristic function, such as $e^{-t^2/2}$, which is continuous, and part 2 then delivers convergence in distribution to that law. The theorem for moment generating functions that the course page uses (Curtiss, 1942, Theorem 3) is the analogue for functions finite near 0.
+This is Theorem 3.3.17 of Durrett (2019), cited and not proved here; the proof needs a compactness theorem for distribution functions. In the usual application the limit $g$ is recognized as a known characteristic function, such as $e^{-t^2/2}$, which is continuous, and part 2 then delivers convergence in distribution to that law. The theorem for moment generating functions that the course page uses (Curtiss, 1942, Theorem 3, p. 432) is the analogue for functions finite near 0. Curtiss derives it from a form of part 2, a theorem he credits to P. Lévy and reports as "sometimes called Lévy's Continuity Theorem" (p. 431).
 
 **Example (why continuity at 0 is required).** Convergence of $\varphi_n(t)$ at every $t$ is not enough by itself for the distributions to converge. Let $X_n$ be normal with mean 0 and variance $n$. Then $\varphi_n(t) = e^{-nt^2/2}$, which tends to 0 for every $t \ne 0$ and to 1 at $t = 0$. The limit function is not continuous at 0, so by property 3 it is not a characteristic function. And the distributions do not converge: $P(X_n \le x) = \Phi(x/\sqrt{n}) \to \tfrac12$ for every $x$, and the constant $\tfrac12$ is not a distribution function. The probability spreads out and escapes to infinity. Durrett (2019) gives this example in the remark after the theorem.
 
@@ -384,7 +384,7 @@ This is Theorem 3.3.17 of Durrett (2019), cited and not proved here; the proof n
 
 **Proved here, in full:** that the set where $M_X$ is finite is an interval; the moment generating functions of the nine families of the first table (the standard normal's is proved on the course page); that the lognormal has no moment generating function on $t > 0$; the moment series and $M_X^{(k)}(0) = E[X^k]$; the first four cumulants; the rules for linear changes and independent sums, and the skewness and excess kurtosis of a mean; uniqueness for finite ranges; Heyde's family of densities with the lognormal's moments; the basic properties of characteristic functions; the characteristic functions of the table except the Cauchy's; the remainder lemma, the tail fact, the expansion to the order of the finite moments, and the derivative formula.
 
-**Cited, not proved:** the uniqueness theorem for moment generating functions finite near 0 (Curtiss, 1942, Theorem 1); the inversion formula and its form for integrable characteristic functions (Durrett, 2019, Theorems 3.3.11 and 3.3.14), on which the uniqueness corollary and the Cauchy's characteristic function rest; Lévy's continuity theorem (Durrett, 2019, Theorem 3.3.17). The statements about families closed under addition use the cited uniqueness theorem for the normal and gamma families.
+**Cited, not proved:** the uniqueness theorem for moment generating functions finite near 0 (Curtiss, 1942, Theorem 1, p. 431); the inversion formula and its form for integrable characteristic functions (Durrett, 2019, Theorems 3.3.11 and 3.3.14), on which the uniqueness corollary and the Cauchy's characteristic function rest; Lévy's continuity theorem (Durrett, 2019, Theorem 3.3.17). The statements about families closed under addition use the cited uniqueness theorem for the normal and gamma families.
 
 **Where measure theory is avoided.** Expected values are those of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], defined for every random variable without the Lebesgue integral ([[random-variables-and-distribution-functions|Random Variables and Distribution Functions]] says what is left out). The proofs here pass a limit through an expected value at one point only, the tail fact, and that lemma is proved above from the definition, where a text built on measure theory would use the dominated convergence theorem. Term-by-term differentiation of a power series and the Vandermonde determinant are taken from calculus and linear algebra.
 
@@ -481,7 +481,7 @@ Every number in this article is computed by `tools/experiments/statistics/moment
 
 ## References
 
-- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *The Annals of Mathematical Statistics*, 13(4), 430–433. https://doi.org/10.1214/aoms/1177731541 Theorem 1 (uniqueness) and Theorem 3 (the continuity theorem for moment generating functions).
+- Curtiss, J. H. (1942). A note on the theory of moment generating functions. *The Annals of Mathematical Statistics*, 13(4), 430–433. https://doi.org/10.1214/aoms/1177731541 Theorem 1 (uniqueness, p. 431) and Theorem 3 (the continuity theorem for moment generating functions, p. 432).
 - Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. §3.3: Theorems 3.3.1 and 3.3.2, Examples 3.3.5, 3.3.7 and 3.3.16, Theorems 3.3.11 and 3.3.14 (inversion), Theorem 3.3.17 (continuity theorem), Theorem 3.3.18, Lemma 3.3.19, Theorem 3.3.20, Example 3.3.24, and §3.3.5 (the moment problem). Theorem numbers are those of the author's version of January 11, 2019.
 - Grinstead, C. M., and Snell, J. L. (1997). *Introduction to Probability* (2nd rev. ed.). American Mathematical Society. §10.1, Theorem 10.1 (a moment generating function determines a distribution with finite range).
 - Heyde, C. C. (1963). On a property of the lognormal distribution. *Journal of the Royal Statistical Society, Series B*, 25(2), 392–393. https://doi.org/10.1111/j.2517-6161.1963.tb00521.x
