@@ -149,7 +149,7 @@ A pruning algorithm is only as good as the operations its index supports. Four r
 
 Updates add a fifth consideration that this article only names. Block boundaries and block maxima describe a list as it was written. An index that grows in immutable segments, the subject of [[updating-an-index|updating an index]], writes them once per segment and rewrites them when segments merge.
 
-Later work varies each of these choices. Dimopoulos, Nepomnyachiy and Suel (2013) apply block maxima to MaxScore as well as to WAND and report a further factor of two in speed over the first paper's best results with acceptable space overheads. Mallia, Ottaviano, Porciani, Tonellotto and Venturini (2017) let the blocks vary in size.
+Later work varies each of these choices. Dimopoulos, Nepomnyachiy and Suel (2013) apply block maxima to MaxScore as well as to WAND and report a further factor of two in speed over the first paper's best results with acceptable space overheads. Mallia, Ottaviano, Porciani, Tonellotto and Venturini (2017) let the blocks vary in size. They define the error of a block as the sum, over its postings, of the difference between the block maximum and the posting's own score, and choose the block boundaries of each list to make the total error small for a given number of blocks. They also compress the block table, with Elias–Fano for the boundary docIDs and quantized maxima, and report that the resulting method outperforms Block-Max WAND "by a factor of roughly 2×" (section 1).
 
 ## Measured on Reuters-21578
 
@@ -249,7 +249,7 @@ No list of this index has more than 679 postings, so blocks of 64 divide the lon
 
 **Proved on this page.** That Block-Max WAND as stated returns exactly the top $k$ with exact scores, for any valid block bounds, including bounds rounded up; and, by example, that using the maxima of the cursors' current blocks in the pivot test does not.
 
-**Cited.** The block-max index and the algorithm, from Ding and Suel (2011), whose paper says of its key step that the proof "should be obvious" and gives none; the version of the algorithm in Tonellotto, Macdonald and Ounis (2018); Lucene's design, from Grand and his coauthors (2020) and the Lucene documentation; every time in milliseconds and every count on GOV2. Of Mallia and his coauthors (2017) only the abstract was read.
+**Cited.** The block-max index and the algorithm, from Ding and Suel (2011), whose paper says of its key step that the proof "should be obvious" and gives none; the version of the algorithm in Tonellotto, Macdonald and Ounis (2018); Lucene's design, from Grand and his coauthors (2020) and the Lucene documentation; every time in milliseconds and every count on GOV2; the variable-sized blocks of Mallia and his coauthors (2017), which were not implemented here.
 
 **Measured.** Postings scored, postings decoded and the size of the block table, on Reuters-21578 and on this site's index, with the top $k$ asserted equal to the exhaustive one on every query, block size and $k$. Both collections are small. On them block maxima save about a seventh of what WAND scores at blocks of 64, and little decoding.
 
@@ -296,6 +296,6 @@ That last observation points at the layout of the lists themselves: what is save
 - Apache Software Foundation (2023). *Apache Lucene 9.9.0 API documentation*: `Lucene99PostingsFormat`. https://lucene.apache.org/core/9_9_0/core/org/apache/lucene/codecs/lucene99/Lucene99PostingsFormat.html
 - Dimopoulos, C., Nepomnyachiy, S., and Suel, T. (2013). Optimizing top-k document retrieval strategies for block-max indexes. In *Proceedings of WSDM 2013*, 113–122.
 - Ding, S., and Suel, T. (2011). Faster top-k document retrieval using block-max indexes. In *Proceedings of SIGIR 2011*, 993–1002.
-- Grand, A., Muir, R., Ferenczi, J., and Lin, J. (2020). From MaxScore to Block-Max WAND: The story of how Lucene significantly improved query evaluation performance. In *Advances in Information Retrieval (ECIR 2020)*, Lecture Notes in Computer Science, 20–27.
+- Grand, A., Muir, R., Ferenczi, J., and Lin, J. (2020). From MaxScore to Block-Max WAND: The story of how Lucene significantly improved query evaluation performance. In *Advances in Information Retrieval (ECIR 2020), Part II*, Lecture Notes in Computer Science 12036, 20–27. Springer.
 - Mallia, A., Ottaviano, G., Porciani, E., Tonellotto, N., and Venturini, R. (2017). Faster BlockMax WAND with variable-sized blocks. In *Proceedings of SIGIR 2017*, 625–634.
 - Tonellotto, N., Macdonald, C., and Ounis, I. (2018). Efficient query processing for scalable web search. *Foundations and Trends in Information Retrieval*, 12(4–5), 319–500.
