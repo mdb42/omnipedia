@@ -100,12 +100,19 @@ def time_scan(base, queries, k=10, reps=3):
     return best * 1000
 
 
-TIM = {'glove': time_scan(ds.base, ds.queries[:200]),
-       'site': time_scan(small['site'][0], small['site'][1]),
-       'cranfield': time_scan(small['cranfield'][0], small['cranfield'][1][:60])}
-t = time.perf_counter()
-(ds.queries[:200] @ ds.base.T).argpartition(-10, axis=1)
-TIM['glove_batch'] = (time.perf_counter() - t) / 200 * 1000
+# Timings are measured in a full run (or by --reuse when the JSON holds none) and STORED; --reuse reads them
+# back, so that the page states exactly what the committed JSON holds. They are not reproducible: the
+# machine is shared with other jobs, and the page gives the range over the runs on record (checks below).
+if 'timing' not in R:
+    TIM = {'glove': time_scan(ds.base, ds.queries[:200]),
+           'site': time_scan(small['site'][0], small['site'][1]),
+           'cranfield': time_scan(small['cranfield'][0], small['cranfield'][1][:60])}
+    t = time.perf_counter()
+    (ds.queries[:200] @ ds.base.T).argpartition(-10, axis=1)
+    TIM['glove_batch'] = (time.perf_counter() - t) / 200 * 1000
+    R['timing'] = TIM
+    save()
+TIM = R['timing']
 print('\nexact scan: multiplications per query '
       f'GloVe {N * M:,}, site {small["site"][0].size:,}, Cranfield {small["cranfield"][0].size:,}')
 print('  milliseconds per query on this machine (float32, at most 4 threads): '
@@ -546,9 +553,21 @@ chk(ex_dist[4], '0.754')
 chk(ex_dist[9], '0.798')
 chk(NS, '11,264')
 chk(ds.base.nbytes / 1e6, '159.6')
-chk_time(TIM['glove'], '22')
-chk_time(TIM['site'], '1.2')
-chk_time(TIM['cranfield'], '0.06')
+chk(TIM['glove'], '9.1')                 # the stored run (timings are not recomputed by --reuse)
+chk(TIM['site'], '0.51')
+chk(TIM['cranfield'], '0.044')
+# The runs on record of the same scan (the same time_scan on the same vectors and queries): the stored run;
+# the first run of this script, whose figures the page published at commit 41dcf99 (about 72, 2.7 and 0.08
+# milliseconds, made with the machine fully loaded; its timings were not stored); and the two runs stored by
+# locality-sensitive-hashing.py, its JSON now and at commit 41dcf99. The page gives the range over the four.
+LSH_NOW = json.loads((HERE / 'data' / 'locality-sensitive-hashing.json').read_text(encoding='utf-8'))['timing']
+LSH_EARLIER = {'scan_glove': 56.20438099998864, 'scan_site': 3.0914399998437148,
+               'scan_cranfield': 0.07974833351909183}
+FIRST = {'glove': 72.0, 'site': 2.7, 'cranfield': 0.08}
+for key, lo, hi in (('glove', '9.1', '72'), ('site', '0.51', '3.1'), ('cranfield', '0.044', '0.080')):
+    runs = [TIM[key], FIRST[key], LSH_NOW[f'scan_{key}'], LSH_EARLIER[f'scan_{key}']]
+    chk(min(runs), lo)
+    chk(max(runs), hi)
 chk(1e8 / N, '251')
 chk(1e8 * M * 4 / 1e9, '40')
 chk(KDU[2][0], '0.0023')
