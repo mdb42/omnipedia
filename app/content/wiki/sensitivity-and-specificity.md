@@ -10,7 +10,7 @@ A national health survey drew blood from 1,975 adults who had never been told th
 The two measurements come from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018. It drew blood from a subsample of adults who had fasted overnight.
 
 - **Fasting plasma glucose (FPG)** is the concentration of glucose in the blood after at least eight hours without food.
-- **Glycated hemoglobin (HbA1c)** is the percentage of hemoglobin that has glucose attached to it. A red blood cell lives about three months, so HbA1c reflects average glucose over that period.
+- **Glycated hemoglobin (HbA1c)** is the percentage of hemoglobin that has glucose attached to it. A red blood cell lives about four months, and HbA1c reflects average glucose over roughly the last two to three of them (American Diabetes Association, 2025).
 
 The American Diabetes Association (ADA) accepts either as a criterion for diabetes: an FPG of 126 mg/dL or more, or an HbA1c of 6.5% or more (ADA, 2025, Table 2.1). The two numbers have names. **Sensitivity** is the share of people with the condition whom the test flags. **Specificity** is the share of people without it whom the test clears. The later articles of [[screening-and-diagnostic-tests|this unit]] build on both. They turn them into the probability of disease after a given result, summarize a result by a likelihood ratio, and trace the trade-off between the two as the cut-off moves.
 
@@ -58,7 +58,7 @@ $$\mathrm{Sp} = P(T^- \mid D^c) = \frac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FP}} 
 
 Their complements are the two error rates. The **false negative rate**, $1 - \mathrm{Se} = 0.5304$, is the share of the condition the test misses. The **false positive rate**, $1 - \mathrm{Sp} = 0.0134$, is the share of people without the condition whom it flags.
 
-Both denominators are column totals, and that is the point of the definitions. Sensitivity is computed entirely within the diseased column and specificity entirely within the other. So neither depends on how the population is divided between the two columns. Each is a property of how the test behaves in one kind of person. Yerushalmy (1947), writing on the assessment of diagnosis by X-ray, gave the two quantities the names in use today.
+Both denominators are column totals, and that is the point of the definitions. Sensitivity is computed entirely within the diseased column and specificity entirely within the other. So neither depends on how the population is divided between the two columns. Each is a property of how the test behaves in one kind of person. The names are usually traced to Yerushalmy (1947), who defined a measure of sensitivity and a measure of specificity in a study of diagnosis by X-ray.
 
 **Example (twice as many adults without the condition).** Suppose the survey had examined twice as many adults with normal fasting glucose, and the test behaved the same way in them. Of sensitivity, specificity and prevalence, only the prevalence would change. Doubling the second column doubles the 25 false positives and the 1,835 true negatives, so specificity stays at 0.9866. The diseased column is untouched, so sensitivity stays at 0.4696. The prevalence roughly halves, from $115/1{,}975 = 0.0582$ to $115/3{,}835 = 0.0300$. This is what "does not depend on prevalence" means.
 
