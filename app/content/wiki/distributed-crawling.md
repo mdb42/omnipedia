@@ -138,7 +138,7 @@ Because one of the eight values is needed to say that there is no prototype. Som
 
 Let row 1 be the list $\{1\}$, written in full, and for each $i \ge 2$ let row $i$ be the list $\{1, 2, \dots, i\}$, encoded as "the same as the row at offset 1, with $i$ added". Each row differs from the one before by a single entry, so the encoder is right to choose it as prototype every time. To decode row $n$ the server must first decode row $n - 1$, which needs row $n - 2$, and so on down to row 1: $n - 1$ levels of indirection for row $n$, which the script confirms by decoding rows 1, 2, 5 and 8. The cost of answering a query grows with the position of the row.
 
-The course text's remedy is a threshold of similarity: a row is coded by reference only if the prototype is similar enough, and too low a threshold makes reconstruction pass through many levels (Manning, Raghavan, and Schütze, 2008, §20.4). A threshold alone does not stop this example. Row $i$ shares $i - 1$ of its $i$ entries with the row before it, a Jaccard coefficient of $(i-1)/i$, which approaches 1, so any threshold below 1 accepts every prototype from some row on. Bounding the depth requires an explicit limit on the length of reference chains: the encoder writes a row in full whenever coding it by reference would exceed the limit. With a limit of $L$, decoding any row follows at most $L$ references, at the cost of one full row in every $L + 1$ in this example.
+The course text's remedy is a threshold of similarity: a row is coded by reference only if the prototype is similar enough, and too low a threshold makes reconstruction pass through many levels (Manning, Raghavan, and Schütze, 2008, §20.4). A threshold alone does not stop this example. Row $i$ shares $i - 1$ of its $i$ entries with the row before it, a Jaccard coefficient of $(i-1)/i$, which approaches 1, so any threshold below 1 accepts every prototype from some row on. Bounding the depth requires an explicit limit on the length of reference chains: the encoder writes a row in full whenever coding it by reference would exceed the limit. The WebGraph framework has such a parameter, the maximum reference count (Boldi and Vigna, 2004, §4). With a limit of $L$, decoding any row follows at most $L$ references, at the cost of one full row in every $L + 1$ in this example.
 
 **Problem 6 (gap-encoding a list).** Page 5000 links to pages 4998, 5001, 5002, 5003, 5040, 5300, 9000 and 70000. How many bytes does the list take as 32-bit identifiers, and how many as variable-byte gaps?
 
@@ -156,10 +156,10 @@ The stored graph says which pages link where. [[pagerank|PageRank]] computes fro
 
 ## References
 
-- Bharat, K., Broder, A., Henzinger, M., Kumar, P., and Venkatasubramanian, S. (1998). The connectivity server: Fast access to linkage information on the web. In *Proceedings of the Seventh International World Wide Web Conference (WWW7)*, 469–477.
+- Bharat, K., Broder, A., Henzinger, M., Kumar, P., and Venkatasubramanian, S. (1998). The connectivity server: Fast access to linkage information on the web. *Computer Networks and ISDN Systems*, 30(1–7), 469–477.
 - Boldi, P., Codenotti, B., Santini, M., and Vigna, S. (2004). UbiCrawler: A scalable fully distributed web crawler. *Software: Practice and Experience*, 34(8), 711–726.
 - Boldi, P., and Vigna, S. (2004). The WebGraph framework I: Compression techniques. In *Proceedings of WWW 2004*, 595–602.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 3.2.7. Addison-Wesley.
 - Karger, D., Lehman, E., Leighton, T., Levine, M., Lewin, D., and Panigrahy, R. (1997). Consistent hashing and random trees: Distributed caching protocols for relieving hot spots on the World Wide Web. In *Proceedings of the 29th ACM Symposium on Theory of Computing (STOC 1997)*, 654–663.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.2.1 and 20.4. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 20.2 and 20.4. Cambridge University Press.
 - Randall, K. H., Stata, R., Wickremesinghe, R. G., and Wiener, J. L. (2002). The Link Database: Fast access to graphs of the web. In *Proceedings of the Data Compression Conference (DCC 2002)*, 122–131.

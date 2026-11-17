@@ -144,7 +144,7 @@ With a 200-value sketch in 20 bands of 10, a pair with $J = 0.9$ is compared wit
 
 **Where the curve rises.** The function $f$ increases from 0 at $s = 0$ to 1 at $s = 1$, and its graph is S-shaped: flat, then steep, then flat. Three numbers locate the steep part, and they lie close together.
 
-- **The approximation $(1/b)^{1/r}$.** For any $x$ between 0 and 1, $(1 - x)^b \ge 1 - bx$ (Bernoulli's inequality), so $f(s) \le b\,s^r$. A pair is a candidate with probability at most $b\,s^r$, which is small as long as $s^r$ is well below $1/b$, that is, as long as $s$ is well below $(1/b)^{1/r}$. At $s = (1/b)^{1/r}$ itself, $s^r = 1/b$ and $f = 1 - (1 - 1/b)^b$, which is $0.642$ for $b = 20$ and approaches $1 - 1/e = 0.632$ as $b$ grows. So $(1/b)^{1/r}$ is the similarity at which a pair has a little under a two-in-three chance of being compared. This is the approximation Leskovec, Rajaraman, and Ullman give for the threshold.
+- **The approximation $(1/b)^{1/r}$.** For any $x$ between 0 and 1, $(1 - x)^b \ge 1 - bx$ (Bernoulli's inequality), so $f(s) \le b\,s^r$. A pair is a candidate with probability at most $b\,s^r$, which is small as long as $s^r$ is well below $1/b$, that is, as long as $s$ is well below $(1/b)^{1/r}$. At $s = (1/b)^{1/r}$ itself, $s^r = 1/b$ and $f = 1 - (1 - 1/b)^b$, which is $0.642$ for $b = 20$ and approaches $1 - 1/e = 0.632$ as $b$ grows. So $(1/b)^{1/r}$ is the similarity at which a pair has a little under a two-in-three chance of being compared. This is the approximation Leskovec, Rajaraman, and Ullman give for the threshold (2020, §3.4.2).
 - **The halfway point.** Solving $f(s) = 1/2$ gives $(1 - s^r)^b = 1/2$, so $s^r = 1 - 2^{-1/b}$ and $s = (1 - 2^{-1/b})^{1/r}$.
 - **The steepest point.** The slope is $f'(s) = b\,r\,s^{r-1}(1 - s^r)^{b-1}$. Setting the derivative of $\ln f'(s) = \ln(br) + (r-1)\ln s + (b-1)\ln(1 - s^r)$ to zero gives $(r-1)/s = (b-1)\,r\,s^{r-1}/(1 - s^r)$, that is $(r-1)(1 - s^r) = (b-1)\,r\,s^r$, so $s^r = (r-1)/(br-1)$.
 
@@ -160,7 +160,7 @@ The choice of $b$ and $r$ thus moves the threshold at which pairs start being co
 
 {{figure: banding-s-curves.svg | Probability that a pair of pages is compared, as a function of its Jaccard coefficient, for a 200-value sketch cut into bands in three ways. Notice how steeply each curve rises around its threshold: about 0.48 for 40 bands of 5, 0.74 for 20 bands of 10, and 0.89 for 10 bands of 20. Pairs well below the threshold are almost never compared.}}
 
-**From candidate pairs to groups.** Candidate pairs are checked against the full sketches, and the pairs that pass a threshold must still be turned into groups of pages, of which one member is kept. The course text does this with a union-find structure: each page starts in a set of its own, and every confirmed pair merges the sets of its two pages, so that pages linked by a chain of similar pairs end in one cluster (Manning, Raghavan, and Schütze, 2008, §19.6). It also describes a second way to cut down the pairs examined, without naming its source. The method comes from Broder, Glassman, Manasse, and Zweig (1997). The values of each sketch are sorted and then shingled in turn, giving **super-shingles**, and the overlap of two sketches is computed only for pages that share a super-shingle. The course text presents this as a heuristic and gives no analysis of how often it misses a similar pair.
+**From candidate pairs to groups.** Candidate pairs are checked against the full sketches, and the pairs that pass a threshold must still be turned into groups of pages, of which one member is kept. The course text does this with a union-find structure: each page starts in a set of its own, and every confirmed pair merges the sets of its two pages, so that pages linked by a chain of similar pairs end in one cluster (Manning, Raghavan, and Schütze, 2008, §19.6). It also describes a second way to cut down the pairs examined, without naming its source. The method comes from Broder, Glassman, Manasse, and Zweig (1997, §5.3). The values of each sketch are sorted and then shingled in turn, giving **super-shingles**, and the overlap of two sketches is computed only for pages that share a super-shingle. The course text presents this as a heuristic and gives no analysis of how often it misses a similar pair.
 
 ## Simhash
 
@@ -198,7 +198,7 @@ In the first position, 8 of the 12 words have a 1 and 4 have a 0, so the total i
 
 ### Bits that agree, and angles
 
-The two fingerprints differ in 7 of their 64 bits. That is few: unrelated documents differ in about 32. Charikar (2002) showed why the number of differing bits measures similarity, and what to compare it with.
+The two fingerprints differ in 7 of their 64 bits. That is few: unrelated documents differ in about 32. Charikar (2002, §3) showed why the number of differing bits measures similarity, and what to compare it with.
 
 The picture is a random plane through the origin. Two document vectors make an angle $\theta$. A random plane passes between them with probability $\theta / \pi$, and only then do they fall on opposite sides of it. If a bit is computed as the sign of the projection of a document's feature vector onto a random direction, the bit therefore agrees with probability
 
