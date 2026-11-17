@@ -1,6 +1,6 @@
 ---
 title: Information Theory
-summary: A unit of the statistics collection on measuring uncertainty and information. Entropy, cross-entropy and the Kullback–Leibler divergence, mutual information, source coding and perplexity, maximum entropy distributions and differential entropy, with every result proved and worked on the character sequence of the Tiny Shakespeare text and on Reuters term and class tables.
+summary: A unit of the statistics collection on measuring uncertainty and information. Entropy, cross-entropy and the Kullback–Leibler divergence, mutual information, source coding and perplexity, differential entropy and maximum entropy distributions, with every result proved and worked on the character sequence of the Tiny Shakespeare text and on Reuters term and class tables.
 tags: statistics, information theory, entropy, cross-entropy, Kullback–Leibler divergence, mutual information, perplexity
 type: topic
 topic: statistics
@@ -12,7 +12,7 @@ Those uses are spread across this site. A language model is trained by minimizin
 
 ## What the unit assumes
 
-The unit needs discrete probability at the level of the [[probability|Probability]] and [[theoretical-probability-distributions|Theoretical Probability Distributions]] units of the applied course: mass functions, joint and conditional probability, independence and expectation. From the [[probability-theory|Probability Theory]] unit it uses expectation ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]]), Jensen's inequality ([[probability-inequalities|Probability Inequalities]]) and the law of large numbers ([[laws-of-large-numbers|The Laws of Large Numbers]]). It meets the [[likelihood-and-estimation|Likelihood and Estimation]] unit at one point that matters to both: the cross-entropy loss of a model on a sample is its average negative log-likelihood, so maximum likelihood is the minimization of a divergence. The last article needs densities and integrals.
+The unit needs discrete probability at the level of the [[probability|Probability]] and [[theoretical-probability-distributions|Theoretical Probability Distributions]] units of the applied course: mass functions, joint and conditional probability, independence and expectation. From the [[probability-theory|Probability Theory]] unit it uses expectation ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]]), Jensen's inequality ([[probability-inequalities|Probability Inequalities]]) and the law of large numbers ([[laws-of-large-numbers|The Laws of Large Numbers]]). It meets the [[likelihood-and-estimation|Likelihood and Estimation]] unit at one point that matters to both: the cross-entropy loss of a model on a sample is its average negative log-likelihood, so maximum likelihood is the minimization of a divergence. The last two articles need densities and integrals.
 
 ## Conventions
 
@@ -27,7 +27,7 @@ Two datasets run through the unit. The **Tiny Shakespeare text** of the [[langua
 
 ## What is proved and what is cited
 
-Every property of entropy, divergence and mutual information that the unit states is proved on the page, for finite alphabets, from two tools: the inequality $\ln x \le x - 1$ and the chain rule. Shannon's theorem that three requirements determine the entropy formula is proved in full. Kraft's inequality and the source coding bound are proved. The last two articles derive the maximum entropy distributions and treat variables with densities, saying which of the discrete results carry over.
+Every property of entropy, divergence and mutual information that the unit states is proved on the page, for finite alphabets, from two tools: the inequality $\ln x \le x - 1$ and the chain rule. Shannon's theorem that three requirements determine the entropy formula is proved in full. Kraft's inequality and the source coding bound are proved. The last two articles treat variables with densities, saying which of the discrete results carry over, and derive the maximum entropy distributions.
 
 Three things are cited and not proved: Shannon's noisy channel coding theorem, the large-sample chi-squared distribution of the likelihood ratio statistic (which belongs to [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]]), and Jensen's inequality and the law of large numbers, which are proved in the Probability Theory unit. Each article has a section saying exactly what it proves, what it cites and what its experiment shows.
 
@@ -41,8 +41,8 @@ In reading order. Each article ends with worked problems solved in full.
 - [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]]: what a model pays for wrong probabilities. Gibbs' inequality proved two ways; the cross-entropy loss shown to be the average negative log-likelihood, so that maximum likelihood is minimum divergence from the data; the asymmetry of the divergence and its two directions; its relation to the chi-square statistic and to Fisher information.
 - [[mutual-information|Mutual Information]]: the divergence of a joint distribution from independence. Its equivalent forms and bounds, conditional mutual information and the chain rule, and the data processing inequality with its case of equality, applied to feature selection, information gain and the evaluation of clusterings.
 - [[perplexity-and-source-coding|Perplexity and Source Coding]]: why entropy is a number of bits. Kraft's inequality, the source coding bound, Shannon's and Huffman's codes, and perplexity as an exponentiated cross-entropy, measured for the character and token models of the text.
-- [[maximum-entropy-distributions|Maximum Entropy Distributions]]: the most uncertain distribution that satisfies given constraints. The uniform, exponential and normal distributions as maximum entropy solutions, and the link to exponential families and the softmax function.
-- [[differential-entropy|Differential Entropy and the Gaussian]]: entropy for variables with densities, what carries over from the discrete case and what does not, and the entropy and divergence of normal distributions.
+- [[differential-entropy|Differential Entropy and the Gaussian]]: entropy for a variable with a density, and which properties of discrete entropy survive. Why it can be negative and depends on the unit of measurement, its relation to the entropy of a finely binned variable, Gibbs' inequality for densities, the divergence between two normal densities, and the normal as the density of greatest entropy for its variance.
+- [[maximum-entropy-distributions|Maximum Entropy Distributions]]: the most uncertain distribution that satisfies given constraints. The general theorem that the maximizer has exponential form, the uniform, geometric, exponential and normal distributions as its cases, and the link to exponential families and the softmax function.
 
 ## Where the unit leads
 
