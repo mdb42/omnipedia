@@ -305,7 +305,7 @@ For $n = 5$ the variance is $\theta^2/35 = 0.0286\,\theta^2$, a seventh of the f
 
 *Computed:* every number is produced by `tools/experiments/statistics/fisher-information-and-the-cramer-rao-bound.py`, with the binomial identities in exact fractions. The Cauchy experiment is an observation at one sample size, 41, with 30 seeds.
 
-*Sources.* The information is named for R. A. Fisher. [[likelihood-function|The Likelihood Function]] gives the history of his paper of 1922, which introduced the method of maximum likelihood under that name (Fisher, 1922), from the accounts of Aldrich and Stigler. The inequality carries the names of Harald Cramér and C. R. Rao: Rao's paper of 1945 is reprinted in *Breakthroughs in Statistics* (Rao, 1992), and Cramér's book appeared in 1946 (Cramér, 1946). Casella and Berger (2002) is the textbook treatment this article's level follows. We did not have the originals open, and attribute to them no more than their place in the history.
+*Sources.* The information is named for R. A. Fisher. [[likelihood-function|The Likelihood Function]] gives the history of his paper of 1922, which introduced the method of maximum likelihood under that name (Fisher, 1922, p. 323), from the accounts of Aldrich and Stigler. The inequality carries the names of Harald Cramér and C. R. Rao. Rao (1945) states the aim of his paper as "to derive certain inequality relations connecting the elements of the Information Matrix as defined by Fisher (1921) and the variances and covariances of the estimating functions" (p. 236 of the reprint). Pathak (1992), introducing the reprint, places the inequality for one parameter in the paper's third section, where it is proved by the Cauchy–Schwarz inequality as it is here, and the form for several parameters in the fourth. Cramér's book appeared in 1946 (Cramér, 1946). For a textbook treatment see the chapter on point estimation in Casella and Berger (2002). Of Rao's paper we read the first two pages of the reprint and Pathak's summary. We did not have Cramér's book or the textbook open: the first is cited for its place in the history, and the second by the title of its chapter, as further reading.
 
 ## Worked problems
 
@@ -383,7 +383,8 @@ The bound is a statement about unbiased estimators at a fixed sample size, and m
 
 ## References
 
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury.
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. Chapter 7, "Point Estimation".
 - Cramér, H. (1946). *Mathematical Methods of Statistics*. Princeton University Press.
-- Fisher, R. A. (1922). On the mathematical foundations of theoretical statistics. *Philosophical Transactions of the Royal Society of London, Series A*, 222, 309–368.
-- Rao, C. R. (1992). Information and the accuracy attainable in the estimation of statistical parameters. In *Breakthroughs in Statistics* (Springer Series in Statistics), pp. 235–247. Springer. Reprint of a paper of 1945.
+- Fisher, R. A. (1922). On the mathematical foundations of theoretical statistics. *Philosophical Transactions of the Royal Society of London, Series A*, 222, 309–368. https://doi.org/10.1098/rsta.1922.0009
+- Pathak, P. K. (1992). Introduction to Rao (1945), Information and the accuracy attainable in the estimation of statistical parameters. In S. Kotz and N. L. Johnson (eds.), *Breakthroughs in Statistics, Volume I: Foundations and Basic Theory*, 227–234. Springer. https://doi.org/10.1007/978-1-4612-0919-5_15
+- Rao, C. R. (1945). Information and the accuracy attainable in the estimation of statistical parameters. *Bulletin of the Calcutta Mathematical Society*, 37, 81–91. Reprinted in S. Kotz and N. L. Johnson (eds.), *Breakthroughs in Statistics, Volume I: Foundations and Basic Theory* (1992), 235–247. Springer. https://doi.org/10.1007/978-1-4612-0919-5_16

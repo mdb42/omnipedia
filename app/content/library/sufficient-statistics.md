@@ -130,7 +130,7 @@ $$f(\mathbf{x}; \theta) = g'(T'(\mathbf{x}); \theta)\,h'(\mathbf{x}) = g'(T'(\ma
 
 for all $\theta$, with a positive constant free of $\theta$. By the property, $T(\mathbf{x}) = T(\mathbf{y})$. So the value of $T$ is determined by the value of $T'$: $T$ is a function of $T'$. $\square$
 
-The criterion is associated with Lehmann and Scheffé (1950). For continuous data it holds with densities, by an argument that again needs measure theory and is not given here.
+The criterion is a standard one: Taraldsen (2026) lists four textbooks that state it. Minimal sufficient statistics appear in Lehmann and Scheffé (1950), whose page 316 Taraldsen cites for a proof that a complete sufficient statistic is minimal when a minimal sufficient statistic exists; we read only the opening pages of that paper and do not know whether the criterion itself is stated there. For continuous data the criterion is used with densities, by an argument that again needs measure theory and is not given here. It also needs a care that the discrete case does not. A density can be changed on a set of probability zero without changing the model, and Taraldsen's Example 1 changes a normal density in this way so that the criterion, applied to the changed version, is satisfied by a statistic that is not minimal. The examples below use the usual continuous versions of the densities.
 
 **Examples.**
 
@@ -165,7 +165,7 @@ $$\operatorname{Var}_\theta(W) = E_\theta\big[\operatorname{Var}(W \mid T)\big] 
 
 The first term is the expected value of a non-negative quantity, so it is at least 0, and $\operatorname{Var}_\theta(\varphi(T)) \le \operatorname{Var}_\theta(W)$. The two estimators have the same mean by (2), so the same bias, and the mean squared error of $\varphi(T)$ is no larger. Equality requires $E_\theta[\operatorname{Var}(W \mid T)] = 0$, that is, $\operatorname{Var}(W \mid T = t) = 0$ for every $t$ of positive probability: given $T$, $W$ is constant, so $W$ is a function of $T$. $\square$
 
-Blackwell (1947) stated the result in this form: whenever there is a sufficient statistic $u$ and an unbiased estimate $t$ that is not a function of $u$ only, $E(t \mid u)$ is an unbiased estimate with a smaller variance. Rao (1945) is the other source to which the theorem's name refers.
+Blackwell (1947, p. 105) stated the result in this form: whenever there is a sufficient statistic $u$ and an unbiased estimate $t$ that is not a function of $u$ only, $E(t \mid u)$ is an unbiased estimate with a smaller variance. Rao (1945) is the other source to which the theorem's name refers. Pathak (1992), introducing a reprint of that paper, reports that its third section states that if $T$ is sufficient and $t$ is unbiased, then $E(t \mid T)$ is unbiased with a variance not greater than that of $t$. The two names were joined early: Lehmann and Scheffé (1950) call the result "a theorem of Rao (1945) and Blackwell (1947) on unbiased estimation". Of Rao's paper we read the first two pages of the reprint, which do not reach that section.
 
 ### The probability of a year without a death
 
@@ -238,7 +238,7 @@ $$\operatorname{Var}_\theta(\varphi(T)) = \operatorname{Var}_\theta(\psi(T)) \le
 
 For uniqueness, suppose $W$ attains the same variance as $\varphi(T)$. Then $\operatorname{Var}_\theta(W) = \operatorname{Var}_\theta(\psi(T))$, and by the equality case of the Rao–Blackwell theorem $W$ is a function of $T$, so $W = E[W \mid T] = \psi(T) = \varphi(T)$. $\square$
 
-Such an estimator is called the uniformly minimum variance unbiased estimator. The general theory, including completeness for wider families than the two proved here, is the subject of Lehmann and Scheffé (1950). The consequences for this unit's examples:
+Such an estimator is called the uniformly minimum variance unbiased estimator. Both the word and the theorem are in Lehmann and Scheffé (1950). Their introduction says "we introduce the notion of completeness of a family of measures", defines it by the condition used above, and announces the result: if the family of distributions of a sufficient statistic $T$ is complete, then every estimable function has an unbiased estimate of uniformly smallest variance, and it is the only unbiased estimate that is a function of $T$ alone (p. 234 of the reprint). Their paper is written for general families of measures and is the source for completeness beyond the two families proved here. The consequences for this unit's examples:
 
 - The sample proportion $T/n$ is unbiased for $p$ and a function of the complete sufficient count. No unbiased estimator of a proportion has smaller variance.
 - $T(n - T)/[n(n - 1)]$ is the best unbiased estimator of $p(1 - p)$, and the maximum likelihood estimate $\hat{p}(1 - \hat{p})$, a function of $T$ with a different mean, is not unbiased.
@@ -252,7 +252,7 @@ Sufficiency is relative to a model. The count of the 40 adults is sufficient *if
 
 ## Where the idea came from
 
-Stigler (2007) recounts that Fisher discovered sufficiency in 1918, in the context of estimating the standard deviation of a normal sample, and published it in 1920. The concept is one of those Fisher built around maximum likelihood in the paper of 1922 (Aldrich, 1997; Fisher, 1922). Stigler also records what he calls a productive mistake. The abstract of that paper, printed in *Nature* in November 1921, stated: "Statistics obtained by the method of maximum likelihood are always sufficient statistics." They are not. In the Cauchy example above the estimate is a single number, and no reduction below the sorted sample is sufficient. Stigler conjectures that this very problem, the location of a Cauchy distribution, is where Fisher learned that a sufficient statistic smaller than the sample need not exist.
+Stigler (2007) recounts that Fisher discovered sufficiency in 1918, in the context of estimating the standard deviation of a normal sample, and published it in 1920. The concept is one of those Fisher built around maximum likelihood in the paper of 1922 (Aldrich, 1997), whose list of definitions gives it in words: "A statistic satisfies the criterion of sufficiency when no other statistic which can be calculated from the same sample provides any additional information as to the value of the parameter to be estimated" (Fisher, 1922, p. 310). Stigler also records what he calls a productive mistake. The abstract of that paper, printed in *Nature* in November 1921, stated: "Statistics obtained by the method of maximum likelihood are always sufficient statistics." They are not. In the Cauchy example above the estimate is a single number, and no reduction below the sorted sample is sufficient. Stigler conjectures that this very problem, the location of a Cauchy distribution, is where Fisher learned that a sufficient statistic smaller than the sample need not exist.
 
 ## What is proved, what is cited, what the experiment shows
 
@@ -269,7 +269,7 @@ Proved on this page, for discrete data:
 
 The laws of total expectation and total variance are taken from the pages named at the top.
 
-Cited: the factorization theorem and the minimal sufficiency criterion for continuous data (Halmos and Savage, 1949, for the first); completeness beyond the two families treated; and the history. The normal, uniform and Cauchy examples use the density forms of the two theorems. Problem 2 conditions on a continuous maximum. It is covered twice: by a limit over thin bands with a direct verification of the conclusion, on this page, and by Setting M of [[conditional-expectation|Conditional Expectation]]. The Lehmann–Scheffé proof is written for a discrete $T$, where "zero at every value" has its plain meaning.
+Cited: the factorization theorem and the minimal sufficiency criterion for continuous data (Halmos and Savage, 1949, for the first; Taraldsen, 2026, for the caution about the second); completeness beyond the two families treated (Lehmann and Scheffé, 1950); and the history. The normal, uniform and Cauchy examples use the density forms of the two theorems. Problem 2 conditions on a continuous maximum. It is covered twice: by a limit over thin bands with a direct verification of the conclusion, on this page, and by Setting M of [[conditional-expectation|Conditional Expectation]]. The Lehmann–Scheffé proof is written for a discrete $T$, where "zero at every value" has its plain meaning.
 
 The seeded simulation shows that the exact variances of three estimators of $e^{-\lambda}$ are reproduced by sampling: 0.001239, 0.000902 and 0.000901 against the exact 0.001241, 0.000902 and 0.000900.
 
@@ -381,8 +381,10 @@ Every number in this article is computed by `tools/experiments/statistics/suffic
 - Blackwell, D. (1947). Conditional expectation and unbiased sequential estimation. *The Annals of Mathematical Statistics*, 18(1), 105–110. https://doi.org/10.1214/aoms/1177730497
 - Fisher, R. A. (1922). On the mathematical foundations of theoretical statistics. *Philosophical Transactions of the Royal Society of London, Series A*, 222, 309–368. https://doi.org/10.1098/rsta.1922.0009
 - Halmos, P. R., and Savage, L. J. (1949). Application of the Radon–Nikodym theorem to the theory of sufficient statistics. *The Annals of Mathematical Statistics*, 20(2), 225–241. https://doi.org/10.1214/aoms/1177730032
-- Lehmann, E. L., and Scheffé, H. (1950). Completeness, similar regions, and unbiased estimation: Part I. Reprinted in *Selected Works of E. L. Lehmann* (2011), 233–268. Springer. https://doi.org/10.1007/978-1-4614-1412-4_23
+- Lehmann, E. L., and Scheffé, H. (1950). Completeness, similar regions, and unbiased estimation: Part I. *Sankhyā*, 10(4), 305–340. Reprinted in J. Rojo (ed.), *Selected Works of E. L. Lehmann* (2012), 233–268. Springer. https://doi.org/10.1007/978-1-4614-1412-4_23
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - National Center for Health Statistics (2021). *Weekly Counts of Deaths by State and Select Causes, 2014–2019*. Centers for Disease Control and Prevention, data.cdc.gov dataset 3yf8-kanr. https://data.cdc.gov/NCHS/Weekly-Counts-of-Deaths-by-State-and-Select-Causes/3yf8-kanr
-- Rao, C. R. (1945). Information and the accuracy attainable in the estimation of statistical parameters. Reprinted in *Springer Series in Statistics* (1992), 235–247. Springer. https://doi.org/10.1007/978-1-4612-0919-5_16
+- Pathak, P. K. (1992). Introduction to Rao (1945), Information and the accuracy attainable in the estimation of statistical parameters. In S. Kotz and N. L. Johnson (eds.), *Breakthroughs in Statistics, Volume I: Foundations and Basic Theory*, 227–234. Springer. https://doi.org/10.1007/978-1-4612-0919-5_15
+- Rao, C. R. (1945). Information and the accuracy attainable in the estimation of statistical parameters. *Bulletin of the Calcutta Mathematical Society*, 37, 81–91. Reprinted in S. Kotz and N. L. Johnson (eds.), *Breakthroughs in Statistics, Volume I: Foundations and Basic Theory* (1992), 235–247. Springer. https://doi.org/10.1007/978-1-4612-0919-5_16
 - Stigler, S. M. (2007). The epic story of maximum likelihood. *Statistical Science*, 22(4), 598–620. https://doi.org/10.1214/07-STS249
+- Taraldsen, G. (2026). Minimality of a complete sufficient statistic. *Metrika*, 89(4), 499–506. https://doi.org/10.1007/s00184-025-01015-0
