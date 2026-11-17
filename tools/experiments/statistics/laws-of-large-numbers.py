@@ -341,6 +341,17 @@ dn = sum(pk for k, pk in enumerate(pm200) if Fr(k, m_) <= p - Fr(1, 20))
 assert float(up) <= math.exp(-m_ * d_plus) and float(dn) <= math.exp(-m_ * d_minus)
 assert 190 < 1 / (1 - math.exp(-d_minus)) < 1 / (1 - math.exp(-d_plus)) < 200
 assert round(hi_n / n_ch) == 325 and 'about 325 times' in text
+# (b) checked exactly: the binomial probability of a miss by 0.05 or more, in integer arithmetic
+A_, B_, N_ = 2099, 3008, 5107
+
+
+def exact_miss(n_):
+    num = sum(math.comb(n_, k) * A_ ** k * B_ ** (n_ - k) for k in range(n_ + 1) if abs(Fr(k, n_) - p) >= Fr(1, 20))
+    return Fr(num, N_ ** n_)
+
+
+chk(exact_miss(380), '0.0475'); assert exact_miss(380) < Fr(1, 20)
+assert f'{float(exact_miss(1937)) * 1e6:.1f}' == '8.3' and r'8.3 \times 10^{-6}' in text
 # Problem 4
 for n in (10, 100, 1000):
     prod = Fr(1)

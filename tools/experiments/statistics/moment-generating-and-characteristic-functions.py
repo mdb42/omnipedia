@@ -8,7 +8,8 @@ Body of the article
   uniformly): skewness and excess kurtosis from the central moments, and again by numerical
   differentiation of K(t) = ln M(t) for the standardized values; the skewness and excess kurtosis
   of the sum of two independent draws from the exact distribution of the sum (all pairs of distinct
-  values with their probabilities), against gamma/sqrt(2) and kappa/2; the values for n = 30.
+  values with their probabilities), against gamma/sqrt(2) and (kappa - 3)/2, with kappa the kurtosis m4/sigma^4;
+  the values for n = 30.
 - The two tables: every closed form for M(t) and for the characteristic function is compared with a
   direct sum or a numerical integral at test points (not shown on the page; asserted here).
 - The moment formulas for the gamma and the normal, the first four cumulants against central
