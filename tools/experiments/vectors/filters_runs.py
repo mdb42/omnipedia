@@ -408,7 +408,7 @@ def main(argv):
         out['seeds'][str(seed)] = rec
         tmp = PATH + f'.{os.getpid()}.tmp'
         with open(tmp, 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(out, f, indent=1, sort_keys=True)
+            json.dump(out, f, sort_keys=True, separators=(',', ':'))
         for attempt in range(50):                # on Windows the target may be open for reading for a moment
             try:
                 os.replace(tmp, PATH)

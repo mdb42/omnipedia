@@ -1,0 +1,587 @@
+"""Numbers, traces, demo data and tables for the library article `hnsw`
+(app/content/library/hnsw.md). The module the article describes is hnsw.py; this is the article's script.
+
+Parts
+  1. Levels. P(level >= j) = M^(-j) for mL = 1/ln M, the expected level 1/(M - 1), the expected layer
+     sizes and the link slots per element, in exact fractions; checked against 1,000,000 draws.
+  2. The twelve-point example of the article (points and levels are the draws of default_rng(53),
+     found by scanning seeds 0 to 399 for a set in which the last insertion prunes links and a query
+     exists that a search with ef = 1 gets wrong and ef = 3 gets right). The graph is built by the
+     literal transcription of the paper's listings (hnsw_check.Literal) and by hnsw.py, which must
+     agree; the insertion of the twelfth point and three searches are traced step by step.
+  3. The interactive demo's data (48 points in the plane, two graphs) and its test cases: written into
+     app/static/wiki/demos/hnsw-search.js and data/hnsw-demo-tests.json. `node hnsw_demo_test.js`
+     then checks the JavaScript search against these answers.
+  4. Tables from the seeded runs of hnsw_runs.py (data/hnsw-runs-*.json): 30 seeds (0 to 29), median
+     and interquartile range, computed in exact fractions from the stored integer counts and rounded
+     half-up. Seed 0 of the base configuration is rebuilt here and must reproduce its stored counts.
+  5. The worked problems.
+
+Every number typed in the article is recomputed here; each printed table row and each value passed to
+shown() is asserted to appear in the article's Markdown.
+
+Run (after the seeded runs exist):  python tools/experiments/vectors/hnsw_article.py
+Either Python; NumPy only. A few minutes (most of it the rebuild of one base index; --no-rebuild uses
+the cached seed-0 graph and skips that check).
+"""
+import json
+import math
+import os
+import re
+import sys
+from fractions import Fraction as Fr
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vecdata  # noqa: E402  (before numpy)
+
+import numpy as np  # noqa: E402
+
+import hnsw  # noqa: E402
+import hnsw_check  # noqa: E402
+import hnsw_runs  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PAGE = ROOT / 'app' / 'content' / 'library' / 'hnsw.md'
+DEMO_JS = ROOT / 'app' / 'static' / 'wiki' / 'demos' / 'hnsw-search.js'
+DATA = HERE / 'data'
+page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else None
+missing = []
+
+
+def shown(*strings):
+    """Each string must appear in the article."""
+    for s in strings:
+        if page is not None and s not in page:
+            missing.append(s)
+
+
+def half_up(value, places):
+    value = Fr(value)
+    sign = '-' if value < 0 else ''
+    k = math.floor(abs(value) * 10 ** places + Fr(1, 2))
+    whole, part = divmod(k, 10 ** places)
+    return f'{sign}{whole:,}' + (f'.{part:0{places}d}' if places else '')
+
+
+def quartiles(values):
+    """(Q1, median, Q3) as exact fractions, by the linear interpolation of numpy.percentile."""
+    c = sorted(Fr(v) for v in values)
+
+    def at(qq):
+        pos = Fr(len(c) - 1) * qq
+        lo = math.floor(pos)
+        hi = min(lo + 1, len(c) - 1)
+        return c[lo] + (c[hi] - c[lo]) * (pos - lo)
+    return at(Fr(1, 4)), at(Fr(1, 2)), at(Fr(3, 4))
+
+
+def miqr(values, places, scale=1):
+    """'median (Q1 to Q3)' of the values divided by scale."""
+    q1, med, q3 = quartiles([Fr(v) / scale for v in values])
+    return f'{half_up(med, places)} ({half_up(q1, places)} to {half_up(q3, places)})'
+
+
+def med(values, places, scale=1):
+    return half_up(quartiles([Fr(v) / scale for v in values])[1], places)
+
+
+def table(header, rows):
+    lines = ['| ' + ' | '.join(header) + ' |', '|' + '---|' * len(header)]
+    for r in rows:
+        line = '| ' + ' | '.join(str(c) for c in r) + ' |'
+        lines.append(line)
+        shown(line)
+    print('\n'.join(lines) + '\n')
+
+
+# ==== 1. Levels =====================================================================================
+print('== 1. Levels ==')
+M = 16
+# level = floor(-ln(u) mL), mL = 1/ln M:  P(level >= j) = P(u <= e^(-j/mL)) = M^(-j)
+p_ge = [Fr(1, M ** j) for j in range(6)]
+assert p_ge[1] == Fr(1, 16) and p_ge[2] == Fr(1, 256)
+expected_level = Fr(1, M - 1)                        # sum over j >= 1 of M^(-j)
+assert sum(Fr(1, M ** j) for j in range(1, 60)) - expected_level < Fr(1, 10 ** 60)
+rng = np.random.default_rng(0)
+draws = np.floor(-np.log(1.0 - rng.random(1_000_000)) / math.log(M)).astype(int)
+assert abs(draws.mean() - float(expected_level)) < 0.001
+assert abs((draws >= 1).mean() - 1 / 16) < 0.001 and abs((draws >= 2).mean() - 1 / 256) < 0.0003
+print(f'P(level >= 1) = 1/16 = {float(p_ge[1])}, P(level >= 2) = 1/256 = {float(p_ge[2]):.6f}; '
+      f'expected level 1/15 = {float(expected_level):.4f}; 1,000,000 draws: mean {draws.mean():.4f}, '
+      f'share at level >= 1 {(draws >= 1).mean():.4f}')
+shown('0.0625', '1/256', '16/15')
+N5 = 5000
+sizes = [half_up(N5 * p, 1) for p in p_ge[:4]]
+print('expected layer sizes at N = 5,000:', sizes)               # 5000, 312.5, 19.5, 1.2
+shown('312.5', '19.5', '1.2')
+# layers: the expected number of elements at level >= j falls below 1 when j > log_M N
+print(f'log_16 5,000 = {math.log(N5, 16):.2f}, log_16 399,000 = {math.log(399000, 16):.2f}, '
+      f'log_16 10^9 = {math.log(1e9, 16):.2f}')
+shown(f'{math.log(N5, 16):.2f}', f'{math.log(399000, 16):.2f}', f'{math.log(1e9, 16):.2f}')
+slots = 2 * M + Fr(M, M - 1)                      # M_max0 + M_max E[level]
+paper_slots = 2 * M + M / math.log(M)             # the paper's (M_max0 + mL M_max), without the floor
+print(f'link slots per element: {half_up(slots, 2)} exactly ({half_up(4 * slots, 1)} bytes); '
+      f'the paper\'s expression M_max0 + mL M_max = {paper_slots:.2f} ({4 * paper_slots:.1f} bytes)')
+shown(half_up(slots, 2), half_up(4 * slots, 1), f'{paper_slots:.2f}', f'{4 * paper_slots:.1f}')
+# the paper's range: M from 6 to 48 gives "about 60-450 bytes per object"
+for m_ in (6, 48):
+    print(f'  M = {m_}: paper expression {4 * (2 * m_ + m_ / math.log(m_)):.0f} bytes')
+shown(f'{4 * (2 * 6 + 6 / math.log(6)):.0f}', f'{4 * (2 * 48 + 48 / math.log(48)):.0f}')
+
+# ==== 2. The twelve-point example ===================================================================
+print('\n== 2. The twelve-point example ==')
+EX_M, EX_EFC = 3, 4
+EX_ML = 1 / math.log(EX_M)
+PTS = [[15, 0], [14, 15], [17, 6], [10, 19], [7, 2], [2, 13], [15, 17], [4, 14], [15, 20], [16, 16], [13, 6], [20, 6]]
+LEVELS = [0, 0, 0, 1, 2, 1, 0, 1, 0, 0, 0, 1]
+_r = np.random.default_rng(53)
+assert _r.integers(0, 21, size=(12, 2)).tolist() == PTS
+assert [int(math.floor(-math.log(1.0 - u) * EX_ML)) for u in _r.random(12)] == LEVELS
+QUERY = (9, 10)
+
+
+def d2(a, b):
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+
+lit = hnsw_check.Literal(EX_M, EX_EFC, EX_M, 2 * EX_M, EX_ML, True, False, False)
+for p, l in zip(PTS[:11], LEVELS[:11]):
+    lit.insert(p, l)
+before = [{a: sorted(s) for a, s in layer.items()} for layer in lit.nb]
+assert lit.ep == 4 and lit.L == 2
+lit.log = []
+lit.insert(PTS[11], LEVELS[11])
+insert_log, lit.log = lit.log, None
+after = [{a: sorted(s) for a, s in layer.items()} for layer in lit.nb]
+fast = hnsw.build(np.array(PTS), levels=LEVELS, M=EX_M, ef_construction=EX_EFC)
+for lc in range(3):
+    assert {a: v.tolist() for a, v in fast.nbrs[lc].items()} == after[lc]
+
+table(['Element', 'Point', 'Level'], [[i, f'({p[0]}, {p[1]})', l] for i, (p, l) in enumerate(zip(PTS, LEVELS))])
+
+
+def links(layer):
+    return '; '.join(f'{a}: {", ".join(str(b) for b in nb) if nb else "none"}' for a, nb in sorted(layer.items()))
+
+
+for lc in (2, 1, 0):
+    print(f'before inserting 11, layer {lc}: {links(before[lc])}')
+    print(f'after  inserting 11, layer {lc}: {links(after[lc])}')
+shown(links(before[1]), links(after[1]), links(before[0]), links(after[0]))
+
+# the insertion of element 11, as the article tells it
+q11 = PTS[11]
+dist11 = {e: d2(q11, PTS[e]) for e in range(11)}
+print('squared distances from element 11:', dict(sorted(dist11.items(), key=lambda t: t[1])))
+# layer 1: the search returns all four elements of the layer; the heuristic keeps 4 and 3
+assert sorted(insert_log[4][5]) == [3, 4, 5, 7]
+order1 = sorted([3, 4, 5, 7], key=lambda e: (dist11[e], e))
+assert order1 == [4, 3, 7, 5] and [dist11[e] for e in order1] == [185, 269, 320, 373]
+assert d2(PTS[3], PTS[4]) == 298 and d2(PTS[7], PTS[4]) == 153 and d2(PTS[5], PTS[4]) == 146
+assert d2(PTS[7], PTS[3]) == 61 and d2(PTS[5], PTS[3]) == 100
+assert after[1][11] == [3, 4]
+shown('185', '269', '320', '373', '298', '153', '146')
+# shrinking element 3 on layer 1 (four links, M_max = 3): candidates 7, 5, 11, 4 by distance from 3
+d3 = {e: d2(PTS[3], PTS[e]) for e in (4, 5, 7, 11)}
+assert sorted(d3, key=lambda e: d3[e]) == [7, 5, 11, 4] and [d3[e] for e in (7, 5, 11, 4)] == [61, 100, 269, 298]
+assert d2(PTS[5], PTS[7]) == 5 and d2(PTS[11], PTS[7]) == 320 and d2(PTS[4], PTS[7]) == 153
+assert after[1][3] == [7, 11] and 3 in after[1][4] and 3 in after[1][5]      # 4 and 5 still point to 3
+shown('61', '100')
+# layer 0: W = {2, 10, 0, 1}; the heuristic keeps only element 2
+w0 = [e for e in insert_log[-2][5]]
+assert sorted(w0) == [0, 1, 2, 10] and [dist11[e] for e in (2, 10, 0, 1)] == [9, 49, 61, 117]
+assert d2(PTS[10], PTS[2]) == 16 and d2(PTS[0], PTS[2]) == 40 and d2(PTS[1], PTS[2]) == 90
+assert after[0][11] == [2] and after[0][2] == [0, 1, 10, 11]
+shown('117', '16', '40', '90')
+table(['Step', 'Layer', 'Element evaluated', 'Its links', 'Added to W', 'W afterwards (nearest first)'],
+      [[i + 1, x[1], x[2], ', '.join(map(str, x[3])) or 'none', ', '.join(map(str, x[4])) or 'nothing',
+        ', '.join(map(str, x[5]))] for i, x in enumerate(insert_log) if x[0] == 'expand'])
+assert insert_log[-1] == ('stop', 0, 3, 1) and dist11[3] == 269 and dist11[1] == 117
+
+# three searches for the query (9, 10)
+dq = sorted((d2(QUERY, p), e) for e, p in enumerate(PTS))
+print('squared distances from the query (9, 10):', dq)
+assert dq[:5] == [(32, 10), (41, 7), (50, 1), (58, 5), (68, 4)]
+shown('32', '41', '58', '68')
+for ef, want in ((1, 7), (2, 7), (3, 10)):
+    lit.log = []
+    got = lit.knn(QUERY, 1, ef)
+    log, lit.log = lit.log, None
+    assert got == [want]
+    res = fast.search(np.array([QUERY]), 1, ef=ef)
+    assert res.tolist() == [[want]]
+    print(f'ef = {ef}: answer {got[0]}; distance computations {int(fast.dist_comps[0])}; evaluated {int(fast.hops[0])}')
+    rows = []
+    for i, x in enumerate(log):
+        if x[0] == 'expand':
+            rows.append([i + 1, x[1], x[2], ', '.join(map(str, x[3])) or 'none', ', '.join(map(str, x[4])) or 'nothing',
+                         ', '.join(f'{e} ({d2(QUERY, PTS[e])})' for e in x[5])])
+        else:
+            rows.append([i + 1, x[1], f'{x[2]} ({d2(QUERY, PTS[x[2]])})', 'not read', 'stop',
+                         f'furthest of W is {x[3]} ({d2(QUERY, PTS[x[3]])})'])
+    if ef in (1, 3):
+        table(['Step', 'Layer', 'Element', 'Its links', 'Added to W', 'W afterwards (squared distance)'], rows)
+    if ef == 1:
+        shown(f'{int(fast.dist_comps[0])} distance computations')
+    if ef == 3:
+        shown(f'{int(fast.dist_comps[0])} distance computations')
+
+EXAMPLE = {'points': PTS, 'levels': LEVELS, 'query': list(QUERY), 'ep': 4,
+           'layers': [{str(a): nb for a, nb in layer.items()} for layer in after],
+           'path_ef1': [4, 5, 7], 'path_ef3': [4, 5, 7, 5, 4, 10]}
+DATA.mkdir(exist_ok=True)
+(DATA / 'hnsw-example.json').write_text(json.dumps(EXAMPLE, indent=1, sort_keys=True) + '\n', encoding='utf-8',
+                                        newline='\n')
+
+# ==== 3. Demo data and tests ========================================================================
+print('== 3. Demo ==')
+DM, DEFC = 3, 10
+rng = np.random.default_rng(2026)
+pts = []
+while len(pts) < 48:
+    p = rng.integers(4, 97, size=2).tolist()
+    if all(d2(p, o) >= 81 for o in pts):
+        pts.append(p)
+levels = [int(math.floor(-math.log(1.0 - u) / math.log(DM))) for u in rng.random(48)]
+graphs = {}
+indexes = {}
+for name, heur in (('heuristic', True), ('simple', False)):
+    ix = hnsw.build(np.array(pts), levels=levels, M=DM, ef_construction=DEFC, heuristic=heur)
+    indexes[name] = ix
+    graphs[name] = {'ep': ix.ep, 'layers': [{str(a): v.tolist() for a, v in sorted(layer.items())} for layer in ix.nbrs]}
+# an example query: the first grid point (scanning the middle of the plot outward) that the heuristic
+# graph answers wrongly with ef = 1 and rightly with ef = 3
+grid = sorted(((x, y) for x in range(10, 91) for y in range(10, 91)), key=lambda t: (abs(t[0] - 50) + abs(t[1] - 50), t))
+arr = np.array(pts, dtype=np.float64)
+example_q = None
+for g in grid:
+    dd = ((arr - np.array(g)) ** 2).sum(axis=1)
+    o = np.lexsort((np.arange(48), dd))
+    if dd[o[0]] == dd[o[1]] or dd[o[0]] == 0:
+        continue
+    a1 = indexes['heuristic'].search(np.array([g]), 1, ef=1)[0, 0]
+    a3 = indexes['heuristic'].search(np.array([g]), 1, ef=3)[0, 0]
+    if a1 != o[0] and a3 == o[0]:
+        example_q = list(g)
+        break
+assert example_q is not None
+demo = {'points': pts, 'levels': levels, 'graphs': graphs, 'query': example_q}
+js = DEMO_JS.read_text(encoding='utf-8')
+block = '/* DATA-BEGIN (generated by hnsw_article.py; do not edit by hand) */\n  var DATA = ' + \
+    json.dumps(demo, separators=(',', ':'), sort_keys=True) + ';\n  /* DATA-END */'
+new_js = re.sub(r'/\* DATA-BEGIN.*?/\* DATA-END \*/', lambda m: block, js, flags=re.S)
+if new_js != js:
+    DEMO_JS.write_text(new_js, encoding='utf-8', newline='\n')
+    print('updated the data embedded in hnsw-search.js')
+tq = np.random.default_rng(7).integers(0, 101, size=(400, 2))
+tests = {'queries': tq.tolist(), 'k': 3, 'cases': {}}
+wrong1 = {}
+for name, ix in indexes.items():
+    for ef in (1, 2, 3, 5, 8):
+        ids = ix.search(tq, 3, ef=ef)
+        tests['cases'][f'{name}|{ef}'] = {'ids': ids.tolist(), 'dist': ix.dist_comps.tolist(), 'hops': ix.hops.tolist()}
+    dd = ((arr[None, :, :] - tq[:, None, :].astype(np.float64)) ** 2).sum(axis=2)
+    true1 = np.array([np.lexsort((np.arange(48), row))[0] for row in dd])
+    wrong1[name] = {ef: int((ix.search(tq, 1, ef=ef)[:, 0] != true1).sum()) for ef in (1, 3, 8)}
+tests['missed_ef1'] = wrong1['heuristic'][1] + wrong1['simple'][1]
+(DATA / 'hnsw-demo-tests.json').write_text(json.dumps(tests, separators=(',', ':'), sort_keys=True) + '\n',
+                                           encoding='utf-8', newline='\n')
+print(f'demo: 48 points, levels {sorted(levels, reverse=True)[:8]}..., example query {example_q}; of 400 random '
+      f'queries the nearest neighbor is missed by: {wrong1}')
+assert wrong1 == {'heuristic': {1: 20, 3: 1, 8: 0}, 'simple': {1: 25, 3: 0, 8: 0}}
+shown('misses it 20 times', '25 times', 'misses once and never')
+print('run: node tools/experiments/vectors/hnsw_demo_test.js')
+
+# ==== 3b. The running example on GloVe, and the propositions checked ================================
+print('\n== 3b. Running example: the seed-0 index on the 5,000 most frequent base words ==')
+ds = vecdata.dataset(n_base=5000)
+gpath = hnsw_runs.graph_path('base', 0)
+REBUILD = '--no-rebuild' not in sys.argv
+if REBUILD or not os.path.exists(gpath):
+    base0_rec = hnsw_runs.measure('base', 0)          # builds seed 0 and saves the graph
+else:
+    base0_rec = None
+g0 = hnsw.load(gpath, ds.base)
+WORDS = ds.base_words
+assert WORDS[g0.ep] == 'his' and g0.L == 2
+shown('*his*')
+
+
+def greedy_walk(q, start, lc):
+    """The elements at which SEARCH-LAYER with ef = 1 improves, with squared distances."""
+    cur, d = start, float(g0._dist(q, np.array([start]))[0])
+    steps = [(WORDS[cur], d)]
+    while True:
+        nb = g0.nbrs[lc][cur]
+        dd = g0._dist(q, nb)
+        j = int(np.lexsort((nb, dd))[0])
+        if dd[j] < d:
+            cur, d = int(nb[j]), float(dd[j])
+            steps.append((WORDS[cur], d))
+        else:
+            return cur, steps
+
+
+for word, qi, want_path, want_ok in (('epidemic', 9, ['his', 'money', 'blood', 'levels', 'affected', 'depression', 'spread',
+                                                        'outbreak'], True),
+                                     ('explosives', 5, ['his', 'money', 'some'], False)):
+    assert ds.query_words[qi] == word
+    q = ds.queries[qi]
+    truth = [WORDS[i] for i in ds.gt_ids[qi, :10]]
+    cur, path = g0.ep, []
+    for lc in (2, 1, 0):
+        cur, steps = greedy_walk(q, cur, lc)
+        path += [(lc,) + st for st in steps[(1 if path else 0):]]
+    assert [w for _, w, _ in path] == want_path
+    one = g0.search(ds.queries[qi:qi + 1], 1, ef=1)
+    assert one[0, 0] == cur and (WORDS[cur] == truth[0]) == want_ok
+    c1 = int(g0.dist_comps[0])
+    ten = g0.search(ds.queries[qi:qi + 1], 10, ef=10)
+    c10 = int(g0.dist_comps[0])
+    assert [WORDS[i] for i in ten[0]] == truth
+    print(f'{word}: true ten {truth}; squared distance to the nearest {float(ds.gt_dist[qi, 0]) ** 2:.3f}')
+    print('  greedy path:', ', '.join(f'{w} ({d:.3f}, layer {lc})' for lc, w, d in path))
+    print(f'  ef = 1: {c1} distance computations, answer {WORDS[cur]}; ef = 10: {c10} distance computations, all ten found')
+    shown(*[f'{d:.3f}' for _, _, d in path], f'{float(ds.gt_dist[qi, 0]) ** 2:.3f}', f'{c1} distance computations',
+          f'{c10} distance computations', ', '.join(truth))
+    for w in want_path:
+        shown(f'*{w}*')
+
+# Proposition 2 (local optimality of the list) on 200 queries at three values of ef
+for ef in (1, 10, 50):
+    for qi in range(0, 1000, 5):
+        q = ds.queries[qi]
+        ep = [(float(g0._dist(q, np.array([g0.ep]))[0]), g0.ep)]
+        for lc in range(g0.L, 0, -1):
+            ep = [g0.search_layer(q, ep, 1, lc)[0]]
+        W = g0.search_layer(q, ep, ef, 0)
+        inW, far = {i for _, i in W}, W[-1][0]
+        for _, w in W:
+            nb = g0.nbrs[0][w]
+            dd = g0._dist(q, nb)
+            assert all(int(e) in inW or de >= far for e, de in zip(nb, dd))
+print('Proposition 2 holds for 200 queries at ef = 1, 10, 50: every link of an element of W leads into W or to an '
+      'element no closer than the furthest of W')
+
+# Proposition 3: in the plane the heuristic keeps at most five neighbors
+rng = np.random.default_rng(11)
+most = 0
+for _ in range(2000):
+    cand = rng.uniform(-1, 1, size=(40, 2))
+    order = np.argsort((cand ** 2).sum(axis=1))
+    R = []
+    for j in order:
+        if all(((cand[j]) ** 2).sum() < ((cand[j] - cand[r]) ** 2).sum() for r in R):
+            R.append(j)
+    most = max(most, len(R))
+    for a in range(len(R)):
+        for b in range(a):
+            cosang = cand[R[a]] @ cand[R[b]] / math.sqrt((cand[R[a]] ** 2).sum() * (cand[R[b]] ** 2).sum())
+            assert cosang < 0.5                       # angle at the base greater than 60 degrees
+assert most <= 5
+print(f'Proposition 3: 2,000 random planar candidate sets of 40 points, M unbounded: at most {most} kept, '
+      f'every pair of kept neighbors more than 60 degrees apart at the base')
+shown('at most five')
+
+# ==== 4. The seeded runs ============================================================================
+print('\n== 4. Seeded runs ==')
+RUNS = {}
+for name in hnsw_runs.CONFIGS:
+    if os.path.exists(hnsw_runs.result_path(name)):
+        RUNS[name] = hnsw_runs.load(name)['seeds']
+print('configurations present:', {k: len(v) for k, v in RUNS.items()})
+
+
+def col(name, *keys):
+    out = []
+    for seed in sorted(RUNS[name], key=int):
+        v = RUNS[name][seed]
+        for k in keys:
+            v = v[str(k)] if isinstance(v, dict) else v[k]
+        out.append(v)
+    return out
+
+
+def full(name, n=30):
+    return name in RUNS and len(RUNS[name]) == n
+
+
+NQ = 1000
+LABEL = {'base': '$M = 16$, `efConstruction` 100', 'm4': '$M = 4$', 'm8': '$M = 8$', 'm32': '$M = 32$',
+         'efc25': '`efConstruction` 25', 'efc50': '`efConstruction` 50', 'simple': 'the $M$ nearest (Algorithm 3)',
+         'flat': 'one layer ($m_L = 0$)', 'shuffled': 'shuffled insertion order'}
+
+# efSearch on the base configuration
+if full('base'):
+    table(['`efSearch`', 'Recall@10', 'Distance computations per query', 'Share of the 5,000', 'Elements evaluated',
+           'Nearest neighbor found'],
+          [[ef, miqr(col('base', 'searches', ef, 'hits'), 3, NQ * 10),
+            miqr(col('base', 'searches', ef, 'dist_comps'), 0, NQ),
+            half_up(quartiles(col('base', 'searches', ef, 'dist_comps'))[1] / NQ / 5000 * 100, 1) + '%',
+            med(col('base', 'searches', ef, 'hops'), 0, NQ),
+            med(col('base', 'searches', ef, 'top1'), 1, NQ / 100) + '%'] for ef in hnsw_runs.EFS])
+    # per-query spread at efSearch 50, seed 0
+    h = RUNS['base']['0']['searches']['50']['hits_histogram']
+    print('seed 0, efSearch 50: queries by number of true neighbors found (0..10):', h)
+    print(f'  all ten: {h[10]}; five or fewer: {sum(h[:6])}; none: {h[0]}')
+    shown(f'{h[10]} of the 1,000', f'{sum(h[:6])} queries')
+
+# construction parameters
+rows = []
+for name in ('m4', 'm8', 'base', 'm32', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
+    if not full(name):
+        continue
+    rows.append([LABEL[name],
+                 miqr(col(name, 'searches', 50, 'hits'), 3, NQ * 10),
+                 miqr(col(name, 'searches', 50, 'dist_comps'), 0, NQ),
+                 miqr(col(name, 'searches', 200, 'hits'), 3, NQ * 10),
+                 miqr(col(name, 'searches', 200, 'dist_comps'), 0, NQ)])
+if rows:
+    table(['Index', 'Recall@10 at `efSearch` 50', 'Distance computations', 'Recall@10 at `efSearch` 200',
+           'Distance computations'], rows)
+rows = []
+for name in ('m4', 'm8', 'base', 'm32', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
+    if not full(name):
+        continue
+    rows.append([LABEL[name],
+                 med(col(name, 'links_layer0'), 1, 5000),
+                 med(col(name, 'max_degree0'), 0),
+                 med(col(name, 'top_layer'), 0),
+                 med(col(name, 'build_dist_comps'), 0, 5000),
+                 med(col(name, 'nbytes'), 0, 5000),
+                 f"{min(col(name, 'unreachable'))} to {max(col(name, 'unreachable'))}"])
+if rows:
+    table(['Index', 'Links per element, layer 0', 'Largest list', 'Top layer', 'Build: distance computations per element',
+           'Link slots, bytes per element', 'Unreachable elements'], rows)
+
+if full('base'):
+    ls = [r['layer_sizes'] for r in RUNS['base'].values()]
+    for j in (1, 2, 3):
+        vals = [x[j] if len(x) > j else 0 for x in ls]
+        print(f'layer {j} sizes over 30 seeds: median {med(vals, 1)}, min {min(vals)}, max {max(vals)}')
+    shown(med([x[1] for x in ls], 1), med([x[2] if len(x) > 2 else 0 for x in ls], 1))
+    top = col('base', 'top_layer')
+    print('top layer over seeds:', sorted(set(top)), {t: top.count(t) for t in sorted(set(top))})
+    shown(*[f'layer {t} in {top.count(t)}' for t in sorted(set(top))])
+
+# scaling
+rows = []
+for n, hier, flat_ in ((1000, 'n1000', 'flat1000'), (5000, 'base', 'flat')):
+    if full(hier) and full(flat_):
+        rows.append([f'{n:,}', miqr(col(hier, 'searches', 50, 'hits'), 3, NQ * 10),
+                     miqr(col(hier, 'searches', 50, 'dist_comps'), 0, NQ),
+                     miqr(col(flat_, 'searches', 50, 'hits'), 3, NQ * 10),
+                     miqr(col(flat_, 'searches', 50, 'dist_comps'), 0, NQ)])
+if full('big', 1) and full('bigflat', 1):
+    b, bf = RUNS['big']['0'], RUNS['bigflat']['0']
+    rows.append(['50,000 (one build, seed 0)', half_up(Fr(b['searches']['50']['hits'], NQ * 10), 3),
+                 half_up(Fr(b['searches']['50']['dist_comps'], NQ), 0),
+                 half_up(Fr(bf['searches']['50']['hits'], NQ * 10), 3),
+                 half_up(Fr(bf['searches']['50']['dist_comps'], NQ), 0)])
+if rows:
+    table(['$N$', 'Recall@10, layers', 'Distance computations, layers', 'Recall@10, one layer',
+           'Distance computations, one layer'], rows)
+if full('big', 1):
+    b = RUNS['big']['0']
+    table(['`efSearch`', 'Recall@10', 'Distance computations per query', 'Share of the 50,000'],
+          [[ef, half_up(Fr(b['searches'][str(ef)]['hits'], NQ * 10), 3),
+            half_up(Fr(b['searches'][str(ef)]['dist_comps'], NQ), 0),
+            half_up(Fr(b['searches'][str(ef)]['dist_comps'], NQ * 50000) * 100, 1) + '%']
+           for ef in hnsw_runs.EFS + (400,)])
+    print('big: top layer', b['top_layer'], 'layer sizes', b['layer_sizes'], 'unreachable', b['unreachable'],
+          'build distance computations per element', b['build_dist_comps'] // 50000)
+
+# isolated clusters
+rows = []
+CL = {'clusters-simple': 'the $M$ nearest (Algorithm 3)', 'clusters-heuristic': 'heuristic (Algorithm 4)',
+      'clusters-extend': 'heuristic with `extendCandidates`'}
+for name in CL:
+    if full(name):
+        rows.append([CL[name], miqr(col(name, 'searches', 50, 'hits'), 3, 500 * 10),
+                     miqr(col(name, 'searches', 200, 'hits'), 3, 500 * 10),
+                     miqr(col(name, 'searches', 50, 'dist_comps'), 0, 500),
+                     f"{min(col(name, 'unreachable'))} to {max(col(name, 'unreachable'))}",
+                     med(col(name, 'links_layer0'), 1, 2000)])
+if rows:
+    table(['Neighbor selection', 'Recall@10 at `efSearch` 50', 'Recall@10 at `efSearch` 200', 'Distance computations at 50',
+           'Unreachable elements', 'Links per element'], rows)
+
+# data for the figures
+summary = {}
+for name in RUNS:
+    if name.startswith('big') or not full(name):
+        continue
+    nq = 500 if name.startswith('clusters') else NQ
+    summary[name] = {str(ef): {
+        'recall': [float(x) for x in quartiles([Fr(v, nq * 10) for v in col(name, 'searches', ef, 'hits')])],
+        'dist': [float(x) for x in quartiles([Fr(v, nq) for v in col(name, 'searches', ef, 'dist_comps')])]}
+        for ef in hnsw_runs.EFS}
+(DATA / 'hnsw-summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding='utf-8',
+                                        newline='\n')
+
+# seed 0 of the base configuration, rebuilt
+if full('base') and base0_rec is not None:
+    assert hnsw_runs.comparable(base0_rec) == hnsw_runs.comparable(RUNS['base']['0'])
+    print('base, seed 0: rebuilt, reproduces the stored counts')
+
+# ==== 5. Worked problems ============================================================================
+print('\n== 5. Worked problems ==')
+# Problem 1: levels for M = 4
+M4 = 4
+print(f'M = 4: mL = 1/ln 4 = {1 / math.log(4):.4f}; u = 0.03 gives level {math.floor(-math.log(0.03) / math.log(4))}; '
+      f'P(level >= 3) = 1/64 = {1 / 64:.6f}; expected level 1/3; slots {half_up(8 + Fr(4, 3), 2)}')
+shown(f'{1 / math.log(4):.4f}', f'{-math.log(0.03) / math.log(4):.3f}', '1/64', half_up(8 + Fr(4, 3), 2))
+assert math.floor(-math.log(0.03) / math.log(4)) == 2
+# Problem 2: the heuristic on four candidates of the example (element 6 as base, layer 0 candidates 1, 3, 8, 9)
+base6 = PTS[6]
+cand = sorted((d2(base6, PTS[e]), e) for e in (1, 3, 8, 9))
+print('Problem 2: candidates of element 6 by squared distance:', cand)
+R = []
+for d, e in cand:
+    ok = all(d < d2(PTS[e], PTS[r]) for r in R)
+    print(f'  candidate {e}: distance to 6 is {d}; to the kept {[(r, d2(PTS[e], PTS[r])) for r in R]} -> {"keep" if ok else "discard"}')
+    if ok:
+        R.append(e)
+lit2 = hnsw_check.Literal(EX_M, EX_EFC, EX_M, 2 * EX_M, EX_ML, True, False, False)
+lit2.pts = [tuple(p) for p in PTS]
+lit2._base_id = 6
+assert lit2.select_heuristic(tuple(base6), {1, 3, 8, 9}, 3, 0) == set(R)
+print('  kept:', R)
+P2 = (cand, R)
+# Problem 3: the search for (9, 10) with ef = 2
+lit.log = []
+assert lit.knn(QUERY, 1, 2) == [7]
+log, lit.log = lit.log, None
+rows = []
+for i, x in enumerate(log):
+    if x[1] != 0:
+        continue
+    if x[0] == 'expand':
+        rows.append([x[2], ', '.join(map(str, x[3])), ', '.join(map(str, x[4])) or 'nothing',
+                     ', '.join(f'{e} ({d2(QUERY, PTS[e])})' for e in x[5])])
+    else:
+        rows.append([f'{x[2]} ({d2(QUERY, PTS[x[2]])})', 'not read', 'stop', f'furthest of W is {x[3]} ({d2(QUERY, PTS[x[3]])})'])
+print('Problem 3 (layer 0, ef = 2):')
+table(['Element', 'Its links', 'Added to W', 'W afterwards (squared distance)'], rows)
+# Problem 4: the list W = {10, 7, 1} returned with ef = 3 is locally optimal
+W3 = [10, 7, 1]
+outside = sorted({b for a in W3 for b in after[0][a]} - set(W3))
+print('Problem 4: links of 10, 7, 1 leading outside W:', [(b, d2(QUERY, PTS[b])) for b in outside])
+assert outside == [0, 2, 3, 4, 5, 6] and all(d2(QUERY, PTS[b]) >= 50 for b in outside)
+shown('0 (136), 2 (80), 3 (82), 4 (68), 5 (58), 6 (85)')
+# Problem 5: memory of the 399,000-vector set
+N = 399000
+vec_bytes = N * 100 * 4
+link_bytes = Fr(N) * 4 * slots
+print(f'Problem 5: vectors {vec_bytes:,} bytes ({vec_bytes / 1e6:.1f} MB); links {half_up(link_bytes, 0)} bytes '
+      f'({float(link_bytes) / 1e6:.1f} MB); ratio {float(link_bytes) / vec_bytes:.3f}')
+shown(f'{vec_bytes / 1e6:.1f} MB', f'{float(link_bytes) / 1e6:.1f} MB', f'{float(link_bytes) / vec_bytes:.2f}')
+
+if missing:
+    print('\nNOT ON THE PAGE:')
+    for s in missing:
+        print('   ', s)
+    raise SystemExit(1)
+print('\nall checks passed' + ('' if page is not None else ' (no article yet: page checks skipped)'))
