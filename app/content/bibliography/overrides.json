@@ -56,6 +56,8 @@
     }
   },
   "aliases": {
+    "bartlett-2013-lecture-24-relative-efficiency-tests": "van-der-vaart-1998-asymptotic-statistics",
+    "duchi-2021-asymptotic-testing-basics-relative-efficiencies-lecture": "van-der-vaart-1998-asymptotic-statistics",
     "o-dwyer-2026-minimal-model-forest-after-neutral-theory": "schwartz-2026-minimal-model-forest-after-neutral-theory",
     "the-metr-study-of-experienced-open-source-developers-2025-newsletter-article-cited-67-pull-request": "becker-2025-measuring-impact-early-2025-ai-experienced"
   },

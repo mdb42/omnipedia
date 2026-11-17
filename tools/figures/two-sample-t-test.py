@@ -13,7 +13,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikifig import plt, C, new, save  # noqa: E402,F401
 
-SLUG = 'two-sample-t-test'
+SLUG = 'two-sample-t-test'  # the experiment script and its data file
+PAGE = 'welch-t-test'       # both figures illustrate sections that moved to /wiki/welch-t-test
 PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-statistics' / 'data'
                 / f'{SLUG}.json').read_text())
@@ -22,7 +23,7 @@ D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-s
 def out(fig, name):
     if PNG:
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, PAGE, name)
 
 
 def age_groups():

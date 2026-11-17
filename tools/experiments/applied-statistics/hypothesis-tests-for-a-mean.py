@@ -118,3 +118,87 @@ sd.save(SLUG, {
     'dbar': dbar, 'se': se, 't': tst, 't975': t975,
     'grid': grid.tolist(), 'pfun': pf,
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Worked problems (course text exercises). Every number added to the article is recomputed and
+# asserted here.
+Phi = sd.N01.cdf
+# The composite null: for mu <= mu0 the statistic computed at mu0 is at most the pivot T, so the
+# chance of rejecting is at most alpha. Checked by simulation (normal samples of 10, mu = mu0 - 0.3).
+rr = np.random.default_rng(77)
+xx = rr.normal(-0.3, 1.0, (200_000, 10))
+sem = xx.std(axis=1, ddof=1) / math.sqrt(10)
+t_at_mu0 = xx.mean(axis=1) / sem                # mu0 = 0
+t_pivot = (xx.mean(axis=1) + 0.3) / sem
+# (t_at_mu0 <= t_pivot holds by algebra; the check that can fail is the rejection rate below, and the
+# same for the z version with sigma = 1 known.)
+z_at_mu0 = xx.mean(axis=1) * math.sqrt(10)
+print(f'composite null, z test: P(reject) = {np.mean(z_at_mu0 >= sd.z(0.95)):.4f}')
+assert np.mean(z_at_mu0 >= sd.z(0.95)) < 0.05
+c95 = sd.t(0.95, 9)
+print(f'composite null, mu = mu0 - 0.3 sigma, n = 10: P(reject) = {np.mean(t_at_mu0 >= c95):.4f} <= '
+      f'P(T >= c) = {np.mean(t_pivot >= c95):.4f}')
+assert np.mean(t_at_mu0 >= c95) < np.mean(t_pivot >= c95) < 0.053
+
+# Problem 1: diastolic pressure, z test.
+se1 = 9.1 / math.sqrt(10)
+z1 = (84 - 74.4) / se1
+p1 = 2 * (1 - Phi(z1))
+print(f'P1: SE {se1:.4f}, z = {z1:.3f}, 1 - Phi = {1 - Phi(z1):.6f}, p = {p1:.5f}; z_0.995 = {sd.z(0.995):.3f}')
+assert round(se1, 4) == 2.8777 and round(z1, 3) == 3.336 and round(1 - Phi(z1), 6) == 0.000425
+assert round(p1, 5) == 0.00085 and round(p1, 4) == 0.0008 and round(sd.z(0.995), 3) == 2.576 < z1
+# Problem 2: white blood cell counts, lower-tailed t test.
+se2 = 3204 / math.sqrt(15)
+t2 = (4476 - 7250) / se2
+p2 = sd.t_cdf(t2, 14)
+print(f'P2: SE {se2:.2f}, t = {t2:.3f}, p = {p2:.4f}; -t_(14,0.95) = {-sd.t(0.95, 14):.3f}; s/mean = {3204 / 4476:.3f}')
+assert round(se2, 2) == 827.27 and round(t2, 3) == -3.353 and round(p2, 4) == 0.0024
+assert round(sd.t(0.95, 14), 3) == 1.761 and 3204 / 4476 > 2 / 3
+# Problem 3: body mass index, interval and test.
+se3 = 2.7 / math.sqrt(58)
+t57 = sd.t(0.975, 57)
+t3 = (25.0 - 24.0) / se3
+p3 = p_two(t3, 57)
+print(f'P3: SE {se3:.4f}, t_(57,0.975) = {t57:.4f}, margin {t57 * se3:.3f}, interval '
+      f'[{25 - t57 * se3:.2f}, {25 + t57 * se3:.2f}]; t = {t3:.3f}, p = {p3:.4f}')
+assert round(se3, 4) == 0.3545 and round(t57, 4) == 2.0025 and round(t57 * se3, 3) == 0.710
+assert (round(25 - t57 * se3, 2), round(25 + t57 * se3, 2)) == (24.29, 25.71)
+assert round(t3, 3) == 2.821 and round(p3, 4) == 0.0066
+assert (round(25 - t57 * se3 - 24, 2), round(25 + t57 * se3 - 24, 2)) == (0.29, 1.71)
+# Problem 4: blood pressure after a coronary event, two t tests at 0.10.
+c85 = sd.t(0.95, 85)
+se4s, se4d = 24.4 / math.sqrt(86), 16.0 / math.sqrt(86)
+t4s, t4d = (143 - 136) / se4s, (87 - 84) / se4d
+p4s, p4d = p_two(t4s, 85), p_two(t4d, 85)
+print(f'P4: t_(85,0.95) = {c85:.3f}; systolic SE {se4s:.4f}, t = {t4s:.3f}, p = {p4s:.4f}; '
+      f'diastolic SE {se4d:.4f}, t = {t4d:.3f}, p = {p4d:.4f}')
+assert round(c85, 3) == 1.663 and round(se4s, 4) == 2.6311 and round(t4s, 3) == 2.660 and round(p4s, 4) == 0.0093
+assert round(se4d, 4) == 1.7253 and round(t4d, 3) == 1.739 and round(p4d, 3) == 0.086
+assert p4s < 0.01 and 0.05 < p4d < 0.10
+# Problem 5: percentage of ideal body weight, 18 values.
+w = np.array([107, 119, 99, 114, 120, 104, 88, 114, 124, 116, 101, 121, 152, 100, 125, 114, 95, 117], float)
+n5 = len(w)
+ss5 = ((w - w.mean()) ** 2).sum()
+s5 = w.std(ddof=1)
+se5 = s5 / math.sqrt(n5)
+t5 = (w.mean() - 100) / se5
+p5 = p_two(t5, n5 - 1)
+t17 = sd.t(0.975, 17)
+w17 = w[w != 152]
+t5b = (w17.mean() - 100) / (w17.std(ddof=1) / math.sqrt(17))
+print(f'P5: n = {n5}, sum {w.sum():.0f}, mean {w.mean():.2f}, SS {ss5:.2f}, s^2 {ss5 / 17:.2f}, s {s5:.2f}, '
+      f'SE {se5:.3f}, t = {t5:.3f}, p = {p5:.4f}, t_(17,0.975) = {t17:.3f}, interval '
+      f'[{w.mean() - t17 * se5:.2f}, {w.mean() + t17 * se5:.2f}]; without 152: mean {w17.mean():.2f}, '
+      f't = {t5b:.3f}, p = {p_two(t5b, 16):.5f}')
+assert n5 == 18 and w.sum() == 2030 and round(w.mean(), 2) == 112.78 and round(ss5, 2) == 3537.11
+assert round(ss5 / 17, 2) == 208.07 and round(s5, 2) == 14.42 and round(se5, 3) == 3.400
+assert round(t5, 3) == 3.758 and round(p5, 4) == 0.0016 and round(t17, 3) == 2.110
+assert (round(w.mean() - t17 * se5, 2), round(w.mean() + t17 * se5, 2)) == (105.60, 119.95)
+assert len(w17) == 17 and round(w17.mean(), 2) == 110.47 and round(t5b, 2) == 3.95 and t5b > t5
+se5b = w17.std(ddof=1) / math.sqrt(17)
+assert round(se5b, 2) == 2.65 and round(se5, 2) == 3.40 and se5b / se5 < (w17.mean() - 100) / (w.mean() - 100)
+# Review (Nov 2026): the printed quotients reproduce from the printed inputs.
+assert round(20.12 / 5, 3) == 4.024 and round(2.52 / 4.024, 3) == 0.626 == round(zst, 3)
+assert round(18.76 / 5, 3) == 3.752 and round(6.83 / 3.752, 3) == 1.820 == round(ty, 3)
+assert round(sd.t(0.995, 9), 3) == 3.250 and round(p_two(3.250, 9), 3) == 0.010
+print('reference pass checks passed')

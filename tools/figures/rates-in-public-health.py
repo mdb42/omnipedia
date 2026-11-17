@@ -1,4 +1,4 @@
-"""Figures for /wiki/rates-in-public-health.
+"""Figures for /wiki/rates-in-public-health and /wiki/crude-rates-and-their-precision.
 
 Reads tools/experiments/applied-statistics/data/rates-in-public-health.json
 (run tools/experiments/applied-statistics/rates-in-public-health.py first).
@@ -14,6 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikifig import plt, C, new, save  # noqa: E402,F401
 
 SLUG = 'rates-in-public-health'
+# Two of the figures belong to /wiki/crude-rates-and-their-precision, which was split out of this
+# article; they are drawn from the same data file and saved under that article's folder.
+MOVED = {'age-structure.svg': 'crude-rates-and-their-precision',
+         'poisson-coverage.svg': 'crude-rates-and-their-precision'}
 PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 D = json.loads((Path(__file__).resolve().parents[1] / 'experiments' / 'applied-statistics' / 'data'
                 / f'{SLUG}.json').read_text())
@@ -23,7 +27,7 @@ AGES = ['<1', '1-4', '5-14', '15-24', '25-34', '35-44', '45-54', '55-64', '65-74
 def out(fig, name):
     if PNG:
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, MOVED.get(name, SLUG), name)
 
 
 def age_structure():

@@ -19,7 +19,7 @@ The causes fall into two broad groups. **Errors** include data entry slips (a de
 
 ## One variable: z-scores and masking
 
-The most common rule standardizes each value by the mean $\bar{x}$ and the standard deviation $s$ of the sample, giving its **z-score** $z_i = (x_i - \bar{x})/s$ ([[measures-of-center-and-spread|Measures of Center and Spread]]), and flags values with $|z_i| > 3$, or sometimes $2.5$. For a normal distribution, 0.27% of values lie more than three standard deviations from the mean, so in a large normal sample the rule flags few values, and those few are genuinely extreme.
+The most common rule standardizes each value by the mean $\bar{x}$ and the standard deviation $s$ of the sample, giving its **z-score** $z_i = (x_i - \bar{x})/s$ ([[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]]), and flags values with $|z_i| > 3$, or sometimes $2.5$. For a normal distribution, 0.27% of values lie more than three standard deviations from the mean, so in a large normal sample the rule flags few values, and those few are genuinely extreme.
 
 ### A bound on every z-score
 

@@ -113,3 +113,99 @@ print(f"never smokers' age-specific probabilities with former smokers' ages: {sw
       f"ratio former/that {f['crude'] / swap2:.3f}")
 out['smoke'] = res
 sd.save(SLUG, out)
+
+print('\n== Reference pass (Nov 2026)')
+from fractions import Fraction  # noqa: E402
+
+nD, nO, nH, nOD, nHD = int(nD), int(nO), int(nH), int(nOD), int(nHD)
+# the chain rule for "none of three"
+assert N - nD == 4330 and round(q3, 5) == 0.60943
+# total probability without the weights (a common misstatement)
+unw = sum(r[4] for r in rows)
+print(f'unweighted sum of P(D | A_i): {" + ".join(f"{r[4]:.4f}" for r in rows)} = {unw:.4f} (P(D) = {nD / N:.4f})')
+assert round(unw, 4) == 0.4400 and round(sum(round(r[4], 4) for r in rows), 4) == 0.4400
+# Bayes for the youngest and middle groups, as quoted
+assert [round(r[5] / tot, 4) for r in rows] == [0.0438, 0.2690, 0.6873]
+# an invented two-hospital table for the reversal
+hA = dict(severe=(630, 900), mild=(95, 100))
+hB = dict(severe=(60, 100), mild=(810, 900))
+ra = {k: v[0] / v[1] for k, v in hA.items()}
+rb = {k: v[0] / v[1] for k, v in hB.items()}
+oa = sum(v[0] for v in hA.values()) / sum(v[1] for v in hA.values())
+ob = sum(v[0] for v in hB.values()) / sum(v[1] for v in hB.values())
+print(f'hospitals (invented): A severe {ra["severe"]:.2f}, mild {ra["mild"]:.2f}, overall {oa:.3f}; '
+      f'B severe {rb["severe"]:.2f}, mild {rb["mild"]:.2f}, overall {ob:.3f}')
+assert ra['severe'] > rb['severe'] and ra['mild'] > rb['mild'] and oa < ob
+assert (round(ra['severe'], 2), round(ra['mild'], 2), round(rb['severe'], 2), round(rb['mild'], 2)) == (0.70, 0.95, 0.60, 0.90)
+assert (round(oa, 3), round(ob, 3)) == (0.725, 0.870)
+for hosp, rates, overall in ((hA, ra, oa), (hB, rb, ob)):       # each overall rate is the weighted mean of its two group rates
+    tot_h = sum(v[1] for v in hosp.values())
+    assert abs(sum(hosp[k][1] / tot_h * rates[k] for k in hosp) - overall) < 1e-12
+assert (hA['severe'][1] / 1000, hB['severe'][1] / 1000) == (0.9, 0.1)
+
+print('-- Worked problems')
+# Problem 1: diabetes given the four combinations of hypertension and obesity; chain rule
+nHO, nHOD = int((H & O).sum()), int((H & O & D).sum())
+combos = [('H and O', H & O), ('H, not O', H & ~O), ('O, not H', ~H & O), ('neither', ~H & ~O)]
+tp_sum = 0.0
+dsum = 0
+for lab, g in combos:
+    n_g, d_g = int(g.sum()), int((g & D).sum())
+    tp_sum += n_g / N * d_g / n_g
+    dsum += d_g
+    print(f'P1: {lab:9s} n = {n_g}, diabetic {d_g}, P(D | .) = {d_g / n_g:.4f}, share {n_g / N:.4f}, '
+          f'product {n_g / N * d_g / n_g:.4f}')
+assert [(int(g.sum()), int((g & D).sum())) for _, g in combos] == [(1356, 361), (1427, 254), (743, 71), (1581, 91)]
+assert [round(int((g & D).sum()) / int(g.sum()), 4) for _, g in combos] == [0.2662, 0.1780, 0.0956, 0.0576]
+assert [round(int(g.sum()) / N, 4) for _, g in combos] == [0.2655, 0.2794, 0.1455, 0.3096]
+assert [round(int((g & D).sum()) / N, 4) for _, g in combos] == [0.0707, 0.0497, 0.0139, 0.0178]
+assert dsum == nD == 777 and abs(tp_sum - nD / N) < 1e-12
+chain = Fraction(nH, N) * Fraction(nHO, nH) * Fraction(nHOD, nHO)
+assert chain == Fraction(nHOD, N) and round(float(chain), 4) == 0.0707
+print(f'P1: chain rule ({nH}/{N})({nHO}/{nH})({nHOD}/{nHO}) = {float(chain):.4f}; P(O | H) = {nHO / nH:.4f}')
+assert round(nHO / nH, 4) == 0.4872 and round(nH / N, 4) == 0.5449
+assert round((nHOD / nHO) / (int((~H & ~O & D).sum()) / int((~H & ~O).sum())), 1) == 4.6
+
+# Problem 2: Bayes, P(H | D) from P(H), P(D | H), P(D | not H)
+pH, pDH, pDnH = nH / N, nHD / nH, (nD - nHD) / (N - nH)
+num, den2 = pH * pDH, (1 - pH) * pDnH
+print(f'P2: P(H) P(D|H) = {pH:.4f} x {pDH:.4f} = {num:.4f}; P(not H) P(D|not H) = {1 - pH:.4f} x {pDnH:.4f} = '
+      f'{den2:.4f}; P(D) = {num + den2:.4f}; P(H | D) = {num / (num + den2):.4f}; count {nHD}/{nD} = {nHD / nD:.4f}')
+assert (round(pH, 4), round(pDH, 4), round(pDnH, 4)) == (0.5449, 0.2210, 0.0697)
+assert (round(num, 4), round(den2, 4), round(num + den2, 4)) == (0.1204, 0.0317, 0.1521)
+assert round(num / (num + den2), 4) == round(nHD / nD, 4) == 0.7915
+assert N - nH == 2324 and nD - nHD == 162
+# the same terms to five decimals, as the page shows them
+assert (round(num, 5), round(den2, 5), round(num + den2, 5)) == (0.12042, 0.03172, 0.15214)
+
+# Problem 3: two draws without replacement
+p_first = Fraction(nD, N)
+p_second = Fraction(nD, N) * Fraction(nD - 1, N - 1) + Fraction(N - nD, N) * Fraction(nD, N - 1)
+p_one = Fraction(nD, N) * Fraction(N - nD, N - 1) + Fraction(N - nD, N) * Fraction(nD, N - 1)
+p_both = Fraction(nD, N) * Fraction(nD - 1, N - 1)
+p_none = Fraction(N - nD, N) * Fraction(N - nD - 1, N - 1)
+print(f'P3: P(second D) = {float(p_second):.4f} = P(first D) {float(p_first):.4f}; exactly one {float(p_one):.4f}; '
+      f'both {float(p_both):.4f}; none {float(p_none):.4f}; P(D2 | D1) = {776 / 5106:.4f}')
+assert p_second == p_first and p_one + p_both + p_none == 1
+assert (round(float(p_one), 4), round(float(p_both), 4), round(float(p_none), 4)) == (0.2580, 0.0231, 0.7188)
+assert (nD - 1, N - 1) == (776, 5106) and round((nD - 1) / (N - 1), 4) == 0.1520 and round(float(p_first), 4) == 0.1521
+assert round(float(Fraction(nD, N) * Fraction(N - nD, N - 1)), 4) == 0.1290
+
+# Problem 4: the adjustment the other way; an adjusted ratio is a weighted mean of the group ratios
+print(f"P4: never smokers' age-specific probabilities with former smokers' ages: "
+      f"{' + '.join(f'{f_:.4f} x {s_:.4f}' for f_, s_ in zip(f['dist'], nv['spec']))} = {swap2:.4f}; "
+      f"ratio {f['crude']:.4f}/{swap2:.4f} = {f['crude'] / swap2:.3f}")
+assert round(swap2, 4) == 0.1911 and round(f['crude'] / swap2, 3) == 1.200
+assert round(swap / nv['crude'], 3) == 1.235 and round(swap, 4) == 0.1612
+ratios = [f['spec'][k] / nv['spec'][k] for k in range(3)]
+for wts in (f['dist'], nv['dist']):
+    adj = sum(wts[k] * f['spec'][k] for k in range(3)) / sum(wts[k] * nv['spec'][k] for k in range(3))
+    wmean = sum(wts[k] * nv['spec'][k] * ratios[k] for k in range(3)) / sum(wts[k] * nv['spec'][k] for k in range(3))
+    assert abs(adj - wmean) < 1e-12 and min(ratios) <= adj <= max(ratios)
+assert [round(r, 3) for r in ratios] == [1.596, 1.319, 1.167]
+assert not (min(ratios) <= f['crude'] / nv['crude'] <= max(ratios))
+w_f = [f['dist'][k] * nv['spec'][k] for k in range(3)]
+print(f"P4: weights (former ages x never probabilities): {[round(x, 4) for x in w_f]}, "
+      f"shares {[round(x / sum(w_f), 3) for x in w_f]}")
+assert [round(x, 4) for x in w_f] == [0.0032, 0.0314, 0.1565]
+assert [round(x / sum(w_f), 3) for x in w_f] == [0.017, 0.164, 0.819]

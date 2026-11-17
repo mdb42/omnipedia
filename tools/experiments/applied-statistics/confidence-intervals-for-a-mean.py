@@ -141,3 +141,57 @@ sd.save(SLUG, {
     'pdf_t': {str(df): [sd.t_pdf(g, df) for g in grid] for df in (1, 4, 9)},
     'NS': list(NS), 'coverage': cov, 'tails': tails,
 })
+
+print('\n== Reference pass (Nov 2026)')
+# Checks of the proofs added to the article, and the worked problems. Every number added to the
+# article is recomputed and asserted here.
+# The checks of the chi-squared and t distribution theory (the rotation proof, the densities and
+# two worked problems) moved with that material to chi-squared-and-t-distributions.py.
+# Review (Nov 2026). The coverage of xbar +/- c s/sqrt(n) for a normal sample is P(|T_(n-1)| <= c).
+# With the exact quantile c = z_0.975 it is below 0.95 at every n; with c = 1.96 it is below
+# g(1) = 2 Phi(1.96) - 1 = 0.950004 at every n, and passes 0.95 itself near n = 65,900.
+g1 = 2 * sd.N01.cdf(1.96) - 1
+print(f'g(1) = 2 Phi(1.96) - 1 = {g1:.6f}; z_0.975 = {z95:.6f}')
+assert round(g1, 6) == 0.950004 and round(z95, 6) == 1.959964 and round(g1 - 0.95, 6) == 0.000004
+# (Up to n = 1,000,000, where the deficit is about 6e-8; beyond that it nears the precision of t_cdf.)
+for m in (2, 3, 5, 10, 30, 100, 1000, 10_000, 60_000, 70_000, 1_000_000):
+    assert 2 * sd.t_cdf(z95, m - 1) - 1 < 0.95, m
+    assert 2 * sd.t_cdf(1.96, m - 1) - 1 < g1, m
+assert 2 * sd.t_cdf(1.96, 60_000 - 1) - 1 < 0.95 < 2 * sd.t_cdf(1.96, 70_000 - 1) - 1
+lo_n, hi_n = 60_000, 70_000
+while hi_n - lo_n > 1:
+    mid_n = (lo_n + hi_n) // 2
+    if 2 * sd.t_cdf(1.96, mid_n - 1) - 1 >= 0.95:
+        hi_n = mid_n
+    else:
+        lo_n = mid_n
+print(f'coverage with 1.96 first reaches 0.95 at n = {hi_n}: {2 * sd.t_cdf(1.96, hi_n - 1) - 1 - 0.95:.2e} above; '
+      f'at n = 60,000 it is {0.95 - (2 * sd.t_cdf(1.96, 59_999) - 1):.1e} below')
+assert 65_800 < hi_n < 65_950 and round(hi_n, -2) == 65_900
+
+# Problem 1: gestational ages (course text exercise), n = 14, mean 29.6, s = 3.6.
+t13 = sd.t(0.975, 13)
+se14 = 3.6 / math.sqrt(14)
+cov_z = 2 * sd.t_cdf(z95, 13) - 1
+print(f'P1: SE {se14:.4f}; t_(13,0.975) = {t13:.4f}; margin {t13 * se14:.3f}; interval '
+      f'[{29.6 - t13 * se14:.2f}, {29.6 + t13 * se14:.2f}]; length {2 * t13 * se14:.2f}; with 1.96: '
+      f'[{29.6 - z95 * se14:.2f}, {29.6 + z95 * se14:.2f}], shorter by {1 - z95 / t13:.3f}, coverage {cov_z:.3f}')
+assert round(se14, 4) == 0.9621 and round(t13, 4) == 2.1604 and round(t13 * se14, 3) == 2.079
+assert (round(29.6 - t13 * se14, 2), round(29.6 + t13 * se14, 2)) == (27.52, 31.68)
+assert round(2 * t13 * se14, 2) == 4.16
+assert (round(29.6 - z95 * se14, 2), round(29.6 + z95 * se14, 2)) == (27.71, 31.49)
+assert round(1 - z95 / t13, 2) == 0.09 and round(cov_z, 3) == 0.928
+# Problem 2: n = 2. t with 1 df is Cauchy; quantiles are tangents.
+for p, shown in ((0.95, 6.314), (0.975, 12.706), (0.995, 63.657)):
+    q = math.tan(math.pi * (p - 0.5))
+    assert round(q, 3) == shown and abs(q - sd.t(p, 1)) < 1e-6 * q
+    assert abs(0.5 + math.atan(q) / math.pi - sd.t_cdf(q, 1)) < 1e-9
+x2 = d[:2]
+se2 = x2.std(ddof=1) / math.sqrt(2)
+m2 = math.tan(math.pi * 0.475) * se2
+print(f'P2: first two differences {x2.tolist()}: mean {x2.mean():.1f}, SE {se2:.1f} = |x1 - x2|/2, '
+      f'margin {m2:.2f}, interval [{x2.mean() - m2:.2f}, {x2.mean() + m2:.2f}]')
+assert abs(se2 - abs(x2[0] - x2[1]) / 2) < 1e-12 and round(se2, 6) == 0.6 and round(m2, 2) == 7.62
+assert (round(x2.mean() - m2, 2), round(x2.mean() + m2, 2)) == (-5.82, 9.42)
+assert round(sd.t(0.975, 9) * se, 2) == 0.88
+print('reference pass checks passed')

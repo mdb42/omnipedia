@@ -1,6 +1,6 @@
 ---
 title: Confidence Intervals and Coverage
-summary: What a confidence interval for a mean is and what its confidence level promises. The interval derived from the sampling distribution of the mean, a population of 5,247 adults' blood pressures from NHANES used to draw 100 intervals and then 300,000, coverage at three confidence levels, why the 95% describes the method rather than any one interval, the price of higher confidence, and what happens to coverage when the sample is not random.
+summary: What a confidence interval for a mean is and what its confidence level promises. The interval derived from the sampling distribution of the mean, a population of 5,247 adults' blood pressures from NHANES used to draw 100 intervals and then 300,000, coverage at three confidence levels, why the 95% describes the method rather than any one interval, the price of higher confidence, and what happens to coverage when the sample is not random. Worked problems on the blood pressures of women with diabetes, the level of a given width, misses among 100 intervals and coverage from the wrong population.
 tags: statistics, biostatistics, confidence intervals, coverage, sampling distribution, NHANES
 topic: confidence-intervals
 ---
@@ -42,7 +42,7 @@ How $\bar{X}$ varies over repeated samples is its [[sampling-distribution-of-the
 2. its standard deviation, called the standard error of the mean, is $\sigma/\sqrt{n}$;
 3. for large enough $n$ it is approximately [[normal-distribution|normal]], whatever the shape of the population (the [[central-limit-theorem|central limit theorem]]); for a normal population it is exactly normal for every $n$.
 
-For samples of 25 from the blood pressure population, the standard error is $20.12/\sqrt{25} = 4.025$ mm Hg. Sample means are five times less spread out than individual adults.
+For samples of 25 from the blood pressure population, the standard error is $\sigma/\sqrt{25} = 20.125/5 = 4.025$ mm Hg ($\sigma$ is 20.125 to three decimals; the table rounds it to 20.12). Sample means are five times less spread out than individual adults.
 
 The figure shows this directly. The script drew 10,000 samples of 25 (with replacement, so the draws are independent) and recorded each mean. The means averaged 126.31 mm Hg with a standard deviation of 4.009, against the theoretical 126.36 and 4.025. Their histogram is close to symmetric even though the population is not.
 
@@ -86,7 +86,7 @@ That last form recurs for almost every interval in this course, so it is worth r
 
 ### One sample, three levels
 
-Back to the health department. The script's first sample of 25 adults (seed 1) has mean $\bar{x} = 128.88$ mm Hg. With $\sigma = 20.12$ treated as known, the standard error is 4.025. The three common confidence levels give:
+Back to the health department. The script's first sample of 25 adults (seed 1) has mean $\bar{x} = 128.88$ mm Hg. With $\sigma = 20.125$ treated as known, the standard error is 4.025. The three common confidence levels give:
 
 | Level $1 - \alpha$ | $z_{1-\alpha/2}$ | Margin of error | Interval (mm Hg) | Width |
 |---|---|---|---|---|
@@ -94,7 +94,7 @@ Back to the health department. The script's first sample of 25 adults (seed 1) h
 | 95% | 1.960 | 7.89 | [120.99, 136.77] | 15.78 |
 | 99% | 2.576 | 10.37 | [118.51, 139.25] | 20.74 |
 
-All three contain the true mean of 126.36. The department, of course, would not know that. It has one interval and no way to grade it. That is why the next question is about the method rather than the interval: how often does it succeed?
+All three contain the true mean of 126.36. The department, of course, would not know that. It has one interval and no way to grade it. That is why the confidence level is defined as a statement about the method, how often it succeeds, rather than about any one interval.
 
 ## What 95% promises: a hundred intervals
 
@@ -106,7 +106,7 @@ The figure makes this long-run statement visible. It shows the 95% intervals fro
 
 Nine of the 100 intervals miss. A 95% level suggests five, so is something wrong?
 
-No. The number of misses among 100 independent intervals is itself random. When the true miss rate is 5%, it is a binomial count with mean 5 and standard deviation 2.18, and nine or more misses happens with probability 0.063. One hundred intervals are enough to show the idea and too few to measure the rate. Measuring it needs many more.
+No. The number of misses among 100 independent intervals is itself random. When the true miss rate is 5%, it is a [[binomial-distribution|binomial]] count with mean 5 and standard deviation 2.18, and nine or more misses happens with probability 0.063 (worked problem 3 below shows the computation). One hundred intervals are enough to show the idea and too few to measure the rate. Measuring it needs many more.
 
 ## Measuring coverage
 
@@ -130,11 +130,9 @@ Second, even samples of 5 reach 95% coverage. That may be surprising, given how 
 
 ## Reading an interval correctly
 
-Because the probability attaches to the procedure, some natural-sounding statements about a computed interval are wrong. Greenland and colleagues (2016) catalog common misinterpretations of statistical results, and several concern confidence intervals. Before reading on, try one.
+Because the probability attaches to the procedure, some natural-sounding statements about a computed interval are wrong. Greenland and colleagues (2016) catalog common misinterpretations of statistical results, and several concern confidence intervals. The most common comes first.
 
-**Check your understanding.** The department reports its 95% interval, 120.99 to 136.77 mm Hg. A board member summarizes: "So there is a 95% chance that the true average is between 121 and 137." Is that right?
-
-It is not, though it is the most common reading of all. Once the numbers are computed, nothing in the statement is random under the model. Either 126.36 lies between them or it does not (here it does). The 95% is the frequency with which intervals computed this way contain the true value over very many studies, provided the assumptions used to compute them hold (Greenland et al., 2016, misinterpretation 19). In the figure of a hundred intervals, the board member's interval is one bar; the 95% describes the whole column of bars. An interval that does carry a probability for the parameter needs an additional ingredient, a prior distribution, and is a Bayesian credible interval, a different object.
+**Example (the board member's reading).** The statement "there is a 95% chance that the true average is between 121 and 137" is wrong, though it is the most common reading of all. The department reports its 95% interval, 120.99 to 136.77 mm Hg, and a board member summarizes it in those words. Once the numbers are computed, nothing in the statement is random under the model. Either 126.36 lies between them or it does not (here it does). The 95% is the frequency with which intervals computed this way contain the true value over very many studies, provided the assumptions used to compute them hold (Greenland et al., 2016, misinterpretation 19). In the figure of a hundred intervals, the board member's interval is one bar; the 95% describes the whole column of bars. An interval that does carry a probability for the parameter needs an additional ingredient, a prior distribution, and is a Bayesian credible interval, a different object.
 
 Two other misreadings are common enough to name.
 
@@ -155,11 +153,11 @@ The choice of 95% is a convention, not a law. The NIST handbook (§1.3.5.2) note
 
 ## What coverage depends on
 
-So far every simulation has honored the derivation's three assumptions: the observations are a random sample, they are independent of one another, and $\bar{X}$ has a normal sampling distribution with the stated $\sigma$. That is why coverage came out at the nominal level. What happens when an assumption fails? The first one is the most dangerous, because no formula can repair it.
+So far every simulation has honored the derivation's three assumptions: the observations are a random sample, they are independent of one another, and $\bar{X}$ has a normal sampling distribution with the stated $\sigma$. That is why coverage came out at the nominal level. This section takes the three assumptions in turn and shows what the failure of each does to coverage. The first is the most dangerous to lose, because no formula can repair it.
 
 **A sample from the wrong population.** Suppose the department's sample came not from all adults but from a clinic whose patients are all 60 or older. In the NHANES population, the 1,923 adults aged 60 and over have a mean systolic pressure of 136.85 mm Hg, about 10.5 mm Hg above the all-adult mean of 126.36. The script repeated the coverage experiment, drawing every sample of 25 from this older group and asking whether the 95% interval contained the all-adult mean.
 
-The median coverage over 30 runs was 0.274. The intervals are just as narrow as before and look just as authoritative. Yet nearly three quarters of them miss, because they are centered on the wrong population. The margin of error describes random sampling error only. It says nothing about bias from who was sampled, which only the design of the study can prevent.
+The median coverage over 30 runs was 0.274. A normal approximation predicts 0.268 (worked problem 4 below). The intervals are just as narrow as before and look just as authoritative. Yet nearly three quarters of them miss, because they are centered on the wrong population. The margin of error describes random sampling error only. It says nothing about bias from who was sampled, which only the design of the study can prevent.
 
 **Correlated observations.** Independence matters too. Repeated measurements on the same person, or patients clustered within hospitals, are correlated. Then the standard error $\sigma/\sqrt{n}$ understates the real uncertainty and the interval is too narrow. [[linear-regression-assumptions|Linear Regression Assumptions]] shows the same failure for the interval around a regression slope, where correlated errors cut coverage roughly in half.
 
@@ -171,11 +169,53 @@ Results were long reported as an estimate plus or minus a multiple of its "proba
 
 Confidence intervals in the modern sense were proposed by Jerzy Neyman (1937), for exactly the property this article has checked by simulation: computed repeatedly in valid applications, 95% intervals contain the true value 95% of the time on average (Greenland et al., 2016). Their competitor, the Bayesian interval, does give a probability for the parameter, at the cost of a prior distribution. Much of the confusion that Greenland et al. (2016) catalog comes from reading one kind of interval as if it were the other.
 
+## Worked problems
+
+The first problem is an exercise from the course text's chapter on confidence intervals (Pagano, Gauvreau and Mattie, 2022), restated in our words and solved here. The other three are posed on this article's NHANES population. Every number is recomputed by the article's script.
+
+**Problem 1 (blood pressures of women with diabetes).** *Among women aged 30 to 34 with diabetes, systolic and diastolic blood pressures have unknown means $\mu_s$ and $\mu_d$ and known standard deviations $\sigma_s = 11.8$ and $\sigma_d = 9.1$ mm Hg. A random sample of 10 such women has mean systolic pressure 130 mm Hg and mean diastolic pressure 84 mm Hg. (a) Find a two-sided 95% confidence interval for $\mu_s$. (b) Interpret it. (c) Find a two-sided 90% confidence interval for $\mu_d$. (d) Find a two-sided 99% confidence interval for $\mu_d$. (e) Compare the 99% interval with the 90% interval.*
+
+*Solution.* The standard deviations are known, so each interval is $\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}$ with $n = 10$.
+
+(a) The interval is $[122.69, 137.31]$ mm Hg. The standard error is $11.8/\sqrt{10} = 3.7315$, the critical value is $z_{0.975} = 1.960$, and the margin of error is $1.960 \times 3.7315 = 7.31$. So the interval is $130 \pm 7.31$.
+
+(b) The method that produced $[122.69, 137.31]$ captures the true mean systolic pressure of this population in 95% of random samples of 10. The interval is the method's answer for this sample: the data are consistent with a mean anywhere from about 122.7 to 137.3 mm Hg. It is not a statement that 95% of such women have pressures in this range, and it does not assign a 95% probability to this particular interval.
+
+(c) The interval is $[79.27, 88.73]$ mm Hg. The standard error is $9.1/\sqrt{10} = 2.8777$, the critical value is $z_{0.95} = 1.645$, and the margin is $1.645 \times 2.8777 = 4.73$. So the interval is $84 \pm 4.73$.
+
+(d) The interval is $[76.59, 91.41]$ mm Hg. The critical value is $z_{0.995} = 2.576$ and the margin is $2.576 \times 2.8777 = 7.41$. So the interval is $84 \pm 7.41$.
+
+(e) Both intervals are centered at 84, and the 99% interval is wider: 14.82 mm Hg against 9.47. The ratio of the widths is the ratio of the critical values, $2.576/1.645 = 1.57$, since the standard error is the same. The extra width is what the higher confidence costs.
+
+The derivation assumed that $\bar{X}$ is normal. With 10 observations that holds exactly if blood pressures in this population are normal, and approximately if they are only moderately skewed, as the samples of 5 from the NHANES population showed.
+
+**Problem 2 (the level of a given width).** *For samples of 25 from the NHANES population, with $\sigma = 20.125$ mm Hg known, find the confidence level of (a) the interval $\bar{x} \pm$ one standard error and (b) the interval $\bar{x} \pm 5$ mm Hg.*
+
+*Solution.* (a) The level is 68.3%. The interval $\bar{x} \pm z\,\sigma/\sqrt{n}$ contains $\mu$ exactly when $|Z| \le z$, an event of probability $2\Phi(z) - 1$, where $\Phi$ is the standard normal distribution function. With $z = 1$ that is $2 \times 0.8413 - 1 = 0.683$.
+
+(b) The level is 78.6%. A half-width of 5 mm Hg is $5/4.025 = 1.242$ standard errors, and $2\Phi(1.242) - 1 = 2 \times 0.8929 - 1 = 0.786$. Reading the formula in this direction shows what a narrower interval costs: the 95% interval of half-width 7.89 mm Hg can be cut to 5 mm Hg at this sample size only by accepting a miss in about one sample in five.
+
+**Problem 3 (misses among 100 intervals).** *If each of 100 independent 95% intervals misses the true mean with probability 0.05, find the mean and standard deviation of the number of misses, and the probability of 9 or more.*
+
+*Solution.* The mean is 5, the standard deviation is 2.18 and the probability is 0.063. The number of misses $M$ is a count of successes in 100 independent trials with success probability 0.05, so it is [[binomial-distribution|binomial]]. Its mean is $100 \times 0.05 = 5$ and its standard deviation is $\sqrt{100 \times 0.05 \times 0.95} = \sqrt{4.75} = 2.18$. The probability of 9 or more is one minus the probability of 8 or fewer,
+
+$$P(M \ge 9) = 1 - \sum_{k=0}^{8}\binom{100}{k}\,0.05^k\,0.95^{100-k} = 1 - 0.9369 = 0.063.$$
+
+So the nine misses in the figure are an outcome that about one set of 100 intervals in sixteen would show. The most likely single count, 5, has probability $\binom{100}{5}\,0.05^5\,0.95^{95} = 0.180$, so even the expected number of misses appears in fewer than one set in five.
+
+**Problem 4 (coverage from the wrong population).** *Samples of 25 are drawn from the 1,923 NHANES adults aged 60 and over, whose mean is 136.85 mm Hg and whose standard deviation is 21.02 mm Hg. Each sample's 95% interval is computed as before, $\bar{x} \pm 7.89$ mm Hg. Treating $\bar{X}$ as normal, find the probability that the interval contains the all-adult mean, 126.36 mm Hg.*
+
+*Solution.* The probability is about 0.268. The interval contains 126.36 exactly when $\bar{x}$ is within 7.89 of it, that is, when $118.47 \le \bar{x} \le 134.25$. The sample mean now has mean 136.85 and standard error $21.02/\sqrt{25} = 4.204$. Standardizing the two limits,
+
+$$\frac{134.25 - 136.85}{4.204} = -0.618, \qquad \frac{118.47 - 136.85}{4.204} = -4.372,$$
+
+so the probability is $\Phi(-0.618) - \Phi(-4.372) = 0.268 - 0.000006 = 0.268$. The interval covers only when the sample mean falls at least 0.618 standard errors below its own center. The simulation found 0.274. The small difference comes from the normal approximation: the older adults' pressures are skewed to the right (skewness 0.75), so the sample mean of 25 is not exactly normal. The size of the difference is what the first Edgeworth correction quoted in [[central-limit-theorem|The Central Limit Theorem]] predicts. It adds $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ to $\Phi(z)$, where $\gamma$ is the skewness and $\varphi$ the standard normal density. At $z = -0.618$ with $\gamma = 0.75$ and $n = 25$ that is $0.75 \times 0.618 \times 0.3296/30 = 0.005$, which brings 0.268 to 0.273. That expansion is stated for continuous populations, so here it is a consistency check and not a proof.
+
 ## What we have learned
 
 A confidence interval is point estimate plus or minus margin of error, and it comes from turning around a probability statement about a pivot. Its confidence level is a promise about the method: across many samples, that share of intervals will contain the true mean. The NHANES simulations confirmed the promise when the assumptions hold, showed what one interval cannot tell us, and showed that no margin of error protects against sampling the wrong population.
 
-One assumption remains unrealistic: we treated $\sigma$ as known. Replacing it with the sample standard deviation looks like a small step, but for small samples it quietly breaks the 95%. Repairing it is what Student did in 1908, and it is the subject of the next article, [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]].
+One assumption remains unrealistic: we treated $\sigma$ as known. Replacing it with the sample standard deviation looks like a small step, but for small samples it quietly breaks the 95%. Repairing it is what Student did in 1908, and it is the subject of the next two articles: [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] proves the theorem his repair rests on, and [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] builds the interval from it.
 
 ## In Python
 
@@ -203,4 +243,5 @@ Every number in this article, including the coverage simulations, is computed by
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Neyman, J. (1937). Outline of a theory of statistical estimation based on the classical theory of probability. *Philosophical Transactions of the Royal Society of London, Series A*, 236(767), 333–380.
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.2 (Confidence limits for the mean) and §7.1.4 (What are confidence intervals?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
+- Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
