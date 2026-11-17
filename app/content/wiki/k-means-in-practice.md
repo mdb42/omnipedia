@@ -127,7 +127,7 @@ The comparison above rests on ten runs of each kind, and the extremes of ten run
 
 On this collection, k-means++ does **not** find tighter clusterings than random seeding. Its median RSS over these 30 runs is slightly higher. Over a larger set of 150 runs of each kind, the two RSS distributions are practically identical: medians 6,567 and 6,568, and a Mann-Whitney test finds no difference ($p = 0.72$). Both methods reached the same lowest RSS, 6,526.9, in some run.
 
-So Reuters behaves more like the six points than like the rectangle. The guarantee of Arthur and Vassilvitskii bounds how bad the seeding can be in expectation. It does not promise an improvement on a collection where random seeds already do well, as they evidently do here, with six clusters and categories of very unequal size. What k-means++ did change here is the kind of local minimum found. Its median NMI and adjusted Rand index are higher, so its clusterings agree somewhat better with the categories at the same RSS.
+So Reuters behaves more like the six points than like the rectangle. The guarantee of Arthur and Vassilvitskii bounds how bad the seeding can be in expectation. It does not promise an improvement on a collection where random seeds already do well, as they evidently do here, with six clusters and categories of very unequal size. What k-means++ did change here is the kind of local minimum found. Its median NMI and [[chance-adjusted-clustering-measures|adjusted Rand index]] are higher, so its clusterings agree somewhat better with the categories at the same RSS.
 
 **Restarts** were measured the same way. For each of 30 replicates, k-means was run $r$ times from different seeds and the lowest-RSS result kept:
 

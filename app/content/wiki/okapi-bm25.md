@@ -99,7 +99,7 @@ BM25 inherits its IDF from the BIM's weight in the case with no relevance inform
 
 $$\mathrm{IDF}(t) = \log \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}$$
 
-where $N$ is the number of documents and $\mathrm{df}_t$ the number containing $t$. As in the BIM, this is *negative* for terms in more than half of the collection. Adding a common word to a query can then lower the score of the documents that contain it. Lucene avoids this by adding 1 inside the logarithm:
+where $N$ is the number of documents and $\mathrm{df}_t$ the number containing $t$. As in the BIM, this is *negative* for terms in more than half of the collection. Adding a common word to a query can then lower the score of the documents that contain it, and the formula then fails the formal constraints examined in [[term-weighting-constraints|constraints on term weighting]]. Lucene avoids this by adding 1 inside the logarithm:
 
 $$\mathrm{IDF}_{\text{Lucene}}(t) = \log \left(1 + \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}\right)$$
 
