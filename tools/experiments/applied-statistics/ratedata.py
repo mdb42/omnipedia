@@ -40,8 +40,9 @@ Functions
 - standards(): weights of the five standards; the 5-year international standards are collapsed to
   10 groups (0-4, 5-14, ..., 85+), for use with data whose first two groups are merged by to10().
 - dsr(deaths, pops, weights): directly standardized rate, its Poisson variance, and the normal
-  and Fay-Feuer (1997) gamma 95% intervals, in the form given by Anderson and Rosenberg (1998,
-  Technical notes, equations 6-14).
+  and Fay-Feuer (1997) gamma 95% intervals (variance as in Anderson and Rosenberg, 1998,
+  Technical notes, equations 6-8; gamma limits as in Fay and Feuer, whose upper limit has the
+  scale (v + k^2)/(x + k) where Anderson and Rosenberg's equations 13 and 16 print v/x).
 """
 import hashlib
 import math

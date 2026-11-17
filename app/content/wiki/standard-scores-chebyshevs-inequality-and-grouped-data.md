@@ -5,7 +5,7 @@ tags: statistics, biostatistics, descriptive statistics, z-score, standard score
 topic: describing-data
 ---
 
-A systolic blood pressure of 180 mm Hg and a height of 190 cm are both large values. Which is the more unusual? The pressure is. Among the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 it lies 2.665 standard deviations above the mean, and the height lies 2.143 standard deviations above the mean of the men. Counting in standard deviations puts values from different distributions on one scale.
+A systolic blood pressure of 180 mm Hg and a height of 190 cm are both large values. Which is the more unusual? The pressure is. Among the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) it lies 2.665 standard deviations above the mean, and the height lies 2.143 standard deviations above the mean of the men. Counting in standard deviations puts values from different distributions on one scale.
 
 This article uses the standard deviation as a ruler. It continues [[measures-of-center-and-spread|Measures of Center and Spread]], which defines the mean, the median, the variance and the standard deviation, proves the rules for changes of units that are used below, and defines the skewness coefficient quoted here. The data are the same NHANES adults. "The eleven adults" are the sample of eleven systolic pressures worked by hand in that article, with mean 126.55 and standard deviation 23.52 mm Hg. Their largest value is 170.7.
 

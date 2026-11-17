@@ -5,7 +5,7 @@ tags: statistics, biostatistics, descriptive statistics, mean, median, mode, var
 topic: describing-data
 ---
 
-The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree? In short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers. The candidates disagree because the first pair uses the size of every value and the second pair uses only their order.
+The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree? In short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers. The candidates disagree because the first pair uses the size of every value and the second pair uses only their order.
 
 The usual two answer two questions. "About how large are the values?" is answered by a **measure of center** (or location). "How much do they vary?" is answered by a **measure of spread** (or scale, or dispersion). Each question has several reasonable answers, and each answer is sensitive to different features of the data. This article is the course's home for these summaries. Later units, such as [[sampling-distributions|Sampling Distributions]], use them without defining them again.
 
@@ -175,7 +175,7 @@ The **interquartile range** $\mathrm{IQR} = Q_3 - Q_1$ is the width of the middl
 
 Unlike the median, a quartile has no single agreed definition for a sample. With 11 values, the first quartile should have "a quarter of 11", 2.75 values, below it, and there are several defensible ways to land between data points.
 
-The NIST/SEMATECH handbook (§7.2.6.2) explains its own default. It sets $p(n+1) = k + d$, with $k$ an integer and $0 \le d < 1$, and interpolates a share $d$ of the way from $x_{(k)}$ to $x_{(k+1)}$. For the eleven adults and $p = 0.25$, $p(n+1) = 3$, so $Q_1 = x_{(3)} = 106.0$. For $p = 0.75$, $p(n+1) = 9$, so $Q_3 = x_{(9)} = 147.3$.
+The NIST/SEMATECH handbook (§7.2.6.2) explains its own method, the default of NIST's Dataplot software. It sets $p(n+1) = k + d$, with $k$ an integer and $0 \le d < 1$, and interpolates a share $d$ of the way from $x_{(k)}$ to $x_{(k+1)}$. For the eleven adults and $p = 0.25$, $p(n+1) = 3$, so $Q_1 = x_{(3)} = 106.0$. For $p = 0.75$, $p(n+1) = 9$, so $Q_3 = x_{(9)} = 147.3$.
 
 The handbook then lists the alternatives in common use, referring to Hyndman and Fan's (1996) survey of nine methods in statistical software. NumPy's `percentile` computes types 6, 7 and 8 as its methods `weibull`, `linear` and `median_unbiased` (NumPy, `percentile`). The common methods give, for the same eleven values:
 
@@ -365,6 +365,6 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 - Hyndman, R. J., and Fan, Y. (1996). Sample quantiles in statistical packages. *The American Statistician*, 50(4), 361–365.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J), Blood Pressure (BPX_J) and Body Measures (BMX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.5.1 (Measures of location), §1.3.5.6 (Measures of scale), §1.3.5.11 (Measures of skewness and kurtosis) and §7.2.6.2 (Percentiles). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
-- NumPy Developers. `numpy.percentile`, documentation for NumPy 2.2. https://numpy.org/doc/stable/reference/generated/numpy.percentile.html
+- NumPy Developers. `numpy.percentile`, documentation for NumPy 2.2. https://numpy.org/doc/2.2/reference/generated/numpy.percentile.html
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - von Hippel, P. T. (2005). Mean, median, and skew: correcting a textbook rule. *Journal of Statistics Education*, 13(2).

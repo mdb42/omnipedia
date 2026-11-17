@@ -141,7 +141,7 @@ $$\frac{(n_1 - n_2)(\sigma_1^2 - \sigma_2^2)}{n_1 n_2}\cdot\frac{n_1 + n_2 - 1}{
 
 So the pooled estimate is unbiased exactly when the variances are equal or the sample sizes are. It is too small on average when the smaller sample comes from the more variable population, and too large when the larger sample does.
 
-The simulations of [[welch-t-test|Welch's t-Test and Unequal Variances]] show the consequence. With samples of 10 and 40 and the larger standard deviation in the smaller sample, a pooled test at the 0.05 level rejected a true null hypothesis in 12% to 26% of samples, while with equal sample sizes its error rate stayed within 0.005 of 0.05.
+The simulations of [[welch-t-test|Welch's t-Test and Unequal Variances]] show the consequence. With samples of 10 and 40 and the larger standard deviation in the smaller sample, a pooled test at the 0.05 level rejected a true null hypothesis in 12% to 26% of samples, while with equal sample sizes its error rate stayed within 0.006 of 0.05.
 
 ## Worked problems
 

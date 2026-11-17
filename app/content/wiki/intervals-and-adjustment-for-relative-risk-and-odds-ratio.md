@@ -29,7 +29,7 @@ This is the **delta method**, already used for the log of a rate ratio in [[crud
 
 *Theorem.* Let $Y_1, Y_2, \ldots$ be random variables and $\theta$ and $\sigma > 0$ numbers such that $\sqrt{n}\,(Y_n - \theta)$ converges in distribution to the normal distribution with mean 0 and variance $\sigma^2$. Let $g$ be a function that is defined at every value the $Y_n$ can take and differentiable at $\theta$, with $g'(\theta) \ne 0$. Then $\sqrt{n}\,\big(g(Y_n) - g(\theta)\big)$ converges in distribution to the normal distribution with mean 0 and variance $g'(\theta)^2\sigma^2$.
 
-Convergence in distribution means that the probability of every interval approaches the normal probability of that interval as $n$ grows. The theorem is cited here, not proved: Casella and Berger (2002) state and prove it, and van der Vaart (1998) gives a version for functions of several variables. Its proof makes the Taylor step exact with a remainder term and shows, with Slutsky's theorem (also in Casella and Berger, 2002), that the remainder does not affect the limit. Both tools rest on the theory of convergence in distribution, which lies beyond this unit, whose rules concern events. The hypothesis is supplied by the [[central-limit-theorem|central limit theorem]]: for a sample proportion $\hat{p} = x/n$ from $n$ independent trials with $0 < p < 1$, $\sqrt{n}\,(\hat{p} - p)$ converges in distribution to the normal distribution with variance $\sigma^2 = p(1 - p)$.
+Convergence in distribution means that the probability of every interval approaches the normal probability of that interval as $n$ grows. The theorem is cited here, not proved: Casella and Berger (2002) state and prove it, and van der Vaart (1998, Chapter 3) gives a version for functions of several variables. Its proof makes the Taylor step exact with a remainder term and shows, with Slutsky's theorem (also in Casella and Berger, 2002), that the remainder does not affect the limit. Both tools rest on the theory of convergence in distribution, which lies beyond this unit, whose rules concern events. The hypothesis is supplied by the [[central-limit-theorem|central limit theorem]]: for a sample proportion $\hat{p} = x/n$ from $n$ independent trials with $0 < p < 1$, $\sqrt{n}\,(\hat{p} - p)$ converges in distribution to the normal distribution with variance $\sigma^2 = p(1 - p)$.
 
 Four points of the statement matter in practice.
 
@@ -70,7 +70,7 @@ The log odds ratio is the difference of the two groups' log odds, $\ln \widehat{
 
 $$\operatorname{SE}(\ln \widehat{\text{OR}}) = \sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}},$$
 
-with the interval $\widehat{\text{OR}} \times e^{\pm z_{1-\alpha/2}\operatorname{SE}}$. Breslow and Day (1980) give it as the logit limits, from the normal approximation of Woolf (1955). The formula is symmetric in the four cells. So it is the same whether the table was sampled by exposure (rows) or by outcome (columns), which makes it the interval for case-control studies as well.
+with the interval $\widehat{\text{OR}} \times e^{\pm z_{1-\alpha/2}\operatorname{SE}}$. Breslow and Day (1980, §4.3) give it as the logit limits, from the normal approximation of Woolf (1955). The formula is symmetric in the four cells. So it is the same whether the table was sampled by exposure (rows) or by outcome (columns), which makes it the interval for case-control studies as well.
 
 ### A worked example
 
@@ -116,7 +116,7 @@ At these risks the log intervals err on the side of caution. Their coverage is a
 These results are for two particular pairs of risks and for samples of fixed size per exposure group. They should not be read as a general guarantee.
 
 - With a common outcome and no association, both risks equal to one half, Woolf's interval covers the true odds ratio with probability 0.943 at 50 adults per group, 0.944 at 100 and 0.949 at 200. Katz's interval covers the true relative risk with probability 0.960, 0.956 and 0.949 at the same three sizes. So Woolf's interval is slightly below 95% at all three, and Katz's at 200.
-- Breslow and Day (1980) report Gart and Thomas's finding that the logit limits for the odds ratio are generally too narrow when calculated from small samples. They describe exact methods for small tables, based on the conditional distribution of the table given its margins.
+- Breslow and Day (1980, §4.3) report Gart and Thomas's finding that the logit limits for the odds ratio are generally too narrow, especially when calculated from small samples. Their §4.2 describes exact methods for a single table, based on the conditional distribution of the table given its margins.
 
 ## Adjusting for a confounder
 
@@ -139,7 +139,7 @@ It is a weighted average of the table odds ratios $a_k d_k/(b_k c_k)$, with weig
 
 $$\frac{a_k d_k}{n_k} = \frac{a_k d_k}{b_k c_k} \cdot \frac{b_k c_k}{n_k},$$
 
-and the denominator is the sum of the weights. Mantel and Haenszel (1959) proposed it. Breslow and Day (1980) recommend it for its simplicity, its consistency even with many small tables, and its immunity to zero cells.
+and the denominator is the sum of the weights. Mantel and Haenszel (1959) proposed it. Breslow and Day (1980, §4.4) recommend it for its simplicity, its consistency even with many small tables, and its immunity to zero cells.
 
 The estimator of the same form for the relative risk is
 
@@ -189,7 +189,7 @@ the variance of the Katz interval. For the smoking data the standard error is 0.
 
 $$E_k = \frac{(a_k + b_k)(a_k + c_k)}{n_k}, \qquad V_k = \frac{(a_k + b_k)(c_k + d_k)(a_k + c_k)(b_k + d_k)}{n_k^2\,(n_k - 1)},$$
 
-those of the hypergeometric distribution, the distribution behind Fisher's exact test in [[comparing-two-proportions|Comparing Two Proportions]]. Breslow and Day (1980) present the test for case-control data, and the script confirms the two formulas against the exact distribution for the youngest age group. The statistic compares the total of the $a_k$ with the total expected:
+those of the hypergeometric distribution, the distribution behind Fisher's exact test in [[comparing-two-proportions|Comparing Two Proportions]]. Breslow and Day (1980, §4.4) present the test for case-control data, and the script confirms the two formulas against the exact distribution for the youngest age group. The statistic compares the total of the $a_k$ with the total expected:
 
 $$z_{\text{MH}} = \frac{\sum_k a_k - \sum_k E_k}{\sqrt{\sum_k V_k}},$$
 
@@ -319,5 +319,5 @@ scipy's default `kind='conditional'` returns the conditional maximum likelihood 
 - Robins, J., Breslow, N., and Greenland, S. (1986). Estimators of the Mantel–Haenszel variance consistent in both sparse data and large-strata limiting models. *Biometrics*, 42(2), 311–323.
 - SciPy documentation. `scipy.stats.contingency.relative_risk` and `scipy.stats.contingency.odds_ratio`. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.contingency.odds_ratio.html
 - statsmodels documentation. `statsmodels.stats.contingency_tables.StratifiedTable`. https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.StratifiedTable.html
-- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. The same result for functions of several variables.
+- van der Vaart, A. W. (1998). *Asymptotic Statistics*. Cambridge University Press. Chapter 3: the same result for functions of several variables.
 - Woolf, B. (1955). On estimating the relation between blood group and disease. *Annals of Human Genetics*, 19(4), 251–253.

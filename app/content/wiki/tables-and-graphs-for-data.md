@@ -9,7 +9,7 @@ A list of 5,247 blood pressures is complete and unreadable. Before anything is e
 
 The answer is a small set of standard displays. A **frequency table** counts how many values fall in each range, and a graph draws the same counts as lengths, areas or positions. Done well, a table or graph shows at a glance where the values are centered, how widely they spread, whether they are symmetric, whether a few are far from the rest, and how groups differ. Done carelessly, it can hide all of that or invent features that are not there.
 
-The dataset is the one used throughout this unit: the mean systolic blood pressures of the 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, described in [[types-of-numerical-data|Types of Numerical Data]]. That article's types decide which displays each variable can use. First we build frequency tables, the source of most graphs. Then come the graphs of one variable, from bar charts to box plots, and of two, scatter plots and line graphs. Finally we look at how graphs mislead.
+The dataset is the one used throughout this unit: the mean systolic blood pressures of the 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020), described in [[types-of-numerical-data|Types of Numerical Data]]. That article's types decide which displays each variable can use. First we build frequency tables, the source of most graphs. Then come the graphs of one variable, from bar charts to box plots, and of two, scatter plots and line graphs. Finally we look at how graphs mislead.
 
 ## Frequency tables
 
@@ -339,5 +339,5 @@ NumPy's `histogram` uses half-open bins $[a, b)$ except for the last, which incl
 
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J), Blood Pressure (BPX_J) and Blood Pressure and Cholesterol (BPQ_J) data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §1.3.3.7 (Box plot), §1.3.3.14 (Histogram) and §1.3.5.17 (Detection of outliers). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
-- NumPy Developers. `numpy.histogram_bin_edges`, documentation for NumPy 2.2. https://numpy.org/doc/stable/reference/generated/numpy.histogram_bin_edges.html
+- NumPy Developers. `numpy.histogram_bin_edges`, documentation for NumPy 2.2. https://numpy.org/doc/2.2/reference/generated/numpy.histogram_bin_edges.html
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.

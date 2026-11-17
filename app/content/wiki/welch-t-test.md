@@ -197,7 +197,7 @@ The test rejects equality when $F$ falls below the lower $\alpha/2$ point or abo
 
 Three problems make this a poor guide to choosing a $t$-test.
 
-**It is far more sensitive to non-normality than the test it guards.** The $F$ test's null distribution relies on normality much more heavily than the $t$-test's does. The variance of a sample variance depends on the fourth moment of the population, and so on its tails, while the variance of a sample mean depends only on the population variance (Box, 1953). The script drew two samples from the same population, so that the variances were exactly equal, and counted how often the $F$ test at 0.05 rejected.
+**It is far more sensitive to non-normality than the test it guards.** The $F$ test's null distribution relies on normality much more heavily than the $t$-test's does (Box, 1953). The variance of a sample variance depends on the fourth moment of the population, and so on its tails, while the variance of a sample mean depends only on the population variance. The script drew two samples from the same population, so that the variances were exactly equal, and counted how often the $F$ test at 0.05 rejected.
 
 **Example (larger samples do not cure the $F$ test).** For the two skewed populations tried here, larger samples made the $F$ test's false alarms more frequent, not less:
 

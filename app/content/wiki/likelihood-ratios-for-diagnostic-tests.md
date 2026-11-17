@@ -29,7 +29,7 @@ $$\mathrm{LR}^- = \frac{P(T^- \mid D)}{P(T^- \mid D^c)} = \frac{1 - \mathrm{Se}}
 
 A positive HbA1c is 35 times as common among adults with a diabetic fasting glucose as among the others, which is strong evidence. A negative HbA1c is 0.54 times as common among them. That is weak evidence against, because more than half of them have a negative HbA1c.
 
-Like sensitivity and specificity, likelihood ratios condition on the truth, and so they do not depend on the prevalence. They inherit all the dependence on the case mix that [[sensitivity-and-specificity|Sensitivity and Specificity]] described. Deeks and Altman (2004) describe likelihood ratios above 10 and below 0.1 as providing strong evidence to rule a diagnosis in or out in most circumstances. By that rule a positive HbA1c rules in, and a negative one does not rule out. A finer scale is in common use, and it is usually attributed to Jaeschke, Guyatt and Sackett (1994). As commonly quoted, ratios above 10 or below 0.1 produce large changes from pre-test to post-test probability, ratios of 5 to 10 or 0.1 to 0.2 moderate changes, and ratios of 2 to 5 or 0.2 to 0.5 small changes. The two scales agree where they overlap.
+Like sensitivity and specificity, likelihood ratios condition on the truth, and so they do not depend on the prevalence. They inherit all the dependence on the case mix that [[sensitivity-and-specificity|Sensitivity and Specificity]] described. Deeks and Altman (2004) describe likelihood ratios above 10 and below 0.1 as providing strong evidence to rule a diagnosis in or out in most circumstances. By that rule a positive HbA1c rules in, and a negative one does not rule out. A finer scale is in common use, given as a rough guide by Jaeschke, Guyatt and Sackett (1994). Ratios above 10 or below 0.1 produce large and often conclusive changes from pre-test to post-test probability, ratios of 5 to 10 or 0.1 to 0.2 moderate shifts, ratios of 2 to 5 or 0.2 to 0.5 small but sometimes important changes, and ratios of 1 to 2 or 0.5 to 1 small and rarely important ones. The two scales agree where they overlap.
 
 ## Bayes' theorem in odds form
 
@@ -115,7 +115,7 @@ It is the odds ratio of the 2 by 2 table, with Woolf's interval from the same ar
 
 Dichotomizing at 6.5% treats 6.5% and 9% alike, and 6.4% and 4.8% alike. Deeks and Altman (2004) point out that computing likelihood ratios does not require dichotomizing the result at all.
 
-The table splits HbA1c into the bands the ADA uses: below 5.7%, the prediabetes range of 5.7% to 6.4%, and 6.5% or more. The two outer bands are divided further.
+The table splits HbA1c into the bands the American Diabetes Association uses (ADA, 2025, Tables 2.1 and 2.2): below 5.7%, the prediabetes range of 5.7% to 6.4%, and 6.5% or more. The two outer bands are divided further.
 
 **Example (a "negative" result that is evidence for the condition).** An HbA1c from 6.0% to 6.4% is "negative" at the 6.5% cut-off, yet it is evidence for the condition, not against it. The band's likelihood ratio is 2.70:
 
@@ -318,8 +318,9 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
+- American Diabetes Association Professional Practice Committee (2025). 2. Diagnosis and classification of diabetes: Standards of Care in Diabetes–2025. *Diabetes Care*, 48(Suppl. 1), S27–S49. https://doi.org/10.2337/dc25-S002
 - Deeks, J. J., and Altman, D. G. (2004). Diagnostic tests 4: Likelihood ratios. *BMJ*, 329(7458), 168–169.
-- Fagan, T. J. (1975). Nomogram for Bayes's theorem (letter). *New England Journal of Medicine*, 293, 257.
+- Fagan, T. J. (1975). Nomogram for Bayes's theorem (letter). *New England Journal of Medicine*, 293(5), 257.
 - Jaeschke, R., Guyatt, G. H., and Sackett, D. L. (1994). Users' guides to the medical literature. III. How to use an article about a diagnostic test. B. What are the results and will they help me in caring for my patients? *JAMA*, 271(9), 703–707.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, DIQ_J, BMX_J, GLU_J and GHB_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.

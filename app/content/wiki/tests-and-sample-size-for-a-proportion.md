@@ -45,7 +45,7 @@ That agreement between a test and an interval is not automatic, as the next sect
 
 A test at level $\alpha$ and a $1 - \alpha$ [[confidence-intervals|confidence interval]] correspond when the interval contains exactly the null values the test does not reject. For a mean, the $t$ test and the $t$ interval correspond in this way, as [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] shows. For a proportion, the $z$ test and the textbook (Wald) interval do not, because they use different standard errors.
 
-The interval that matches the $z$ test is Wilson's. [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives it as the set of $p$ satisfying $|\hat{p} - p| \le z\sqrt{p(1-p)/n}$. That is precisely the set of $p_0$ for which the $z$ test does not reject. The script confirmed this for every possible count from 0 to 60 with $p_0 = 0.224$: the test rejects if and only if 0.224 lies outside the 95% Wilson interval. With the Wald interval the agreement fails for some counts. The consistent pairing, then, is the $z$ test with the Wilson interval, one more reason to prefer the Wilson interval in reports.
+The interval that matches the $z$ test is Wilson's (1927). [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives it as the set of $p$ satisfying $|\hat{p} - p| \le z\sqrt{p(1-p)/n}$. That is precisely the set of $p_0$ for which the $z$ test does not reject. The script confirmed this for every possible count from 0 to 60 with $p_0 = 0.224$: the test rejects if and only if 0.224 lies outside the 95% Wilson interval. With the Wald interval the agreement fails for some counts. The consistent pairing, then, is the $z$ test with the Wilson interval, one more reason to prefer the Wilson interval in reports.
 
 Some texts and software test with the estimated standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ instead, which is the test the Wald interval inverts. For the worked sample the two statistics are nearly equal ($0.465$ against $0.483$). Over repeated samples the difference matters, as the section on actual Type I error rates shows.
 
@@ -256,7 +256,6 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
-- Brown, L. D., Cai, T. T., and DasGupta, A. (2001). Interval estimation for a binomial proportion. *Statistical Science*, 16(2), 101–133.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.2.4 (Does the proportion of defectives meet requirements?), §7.2.4.1 (Confidence intervals) and §7.2.4.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Ostchega, Y., Fryar, C. D., Nwankwo, T., and Nguyen, D. T. (2020). *Hypertension Prevalence Among Adults Aged 18 and Over: United States, 2017–2018*. NCHS Data Brief No. 364. National Center for Health Statistics.

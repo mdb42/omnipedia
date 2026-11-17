@@ -7,7 +7,7 @@ topic: nonparametric-methods
 
 [[one-way-anova|One-Way Analysis of Variance]] compared the systolic blood pressures of 10 adults from each of four age groups in the NHANES survey of 2017 to 2018. It found $F = 5.716$ on 3 and 36 degrees of freedom, $p = 0.0026$. The $F$ test assumes that each group is a sample from a [[normal-distribution|normal]] population and that the populations share a variance. Blood pressure in these age groups is right-skewed, and its spread nearly doubles from the youngest group to the oldest. The analysis of variance is fairly tolerant of the first problem and, with equal group sizes, of the second. Could we compare the four groups without needing either assumption?
 
-William Kruskal and W. Allen Wallis (1952) proposed doing it with ranks. Given several samples, rank all the observations together from 1 to $N$ and add up the ranks in each sample. Then ask whether the rank sums differ more than random assignment of the ranks would make them. Their statistic, $H$, is to several groups what [[wilcoxon-rank-sum-test|the Wilcoxon rank-sum test]] is to two, and they show that for two groups it is that test. The only assumptions they list for its use are that the observations are all independent, that those within a sample come from a single population, and that the populations are of approximately the same form.
+William Kruskal and W. Allen Wallis (1952) proposed doing it with ranks. Given several samples, rank all the observations together from 1 to $N$ and add up the ranks in each sample. Then ask whether the rank sums differ more than random assignment of the ranks would make them. Their statistic, $H$, is to several groups what [[wilcoxon-rank-sum-test|the Wilcoxon rank-sum test]] is to two, and they show that for two groups it is that test. The only assumptions they list for its use are that "the observations are all independent, that all those within a given sample come from a single population, and that the $C$ populations are of approximately the same form" (§1.3).
 
 First we derive $H$ as the analysis of variance of the ranks, with its correction for ties, and work the age-group example by hand. Then we check the chi-squared approximation against exact counts and simulation, and show that for two groups $H$ is the square of the rank-sum test's $z$. Finally we examine what the test detects, how it behaves when the groups' spreads differ, how much power it has against the $F$ test, and how to find which groups differ. Four worked problems close the article. The article assumes [[one-way-anova|One-Way Analysis of Variance]] and [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]].
 
@@ -34,7 +34,7 @@ The mean of a sample of $n_i$ drawn without replacement from a population of $N$
 
 $$E(\bar{R}_i) = \frac{N+1}{2}, \qquad \operatorname{Var}(\bar{R}_i) = \frac{N^2 - 1}{12\,n_i}\cdot\frac{N - n_i}{N - 1} = \frac{(N+1)(N - n_i)}{12\,n_i},$$
 
-which is the formula Kruskal and Wallis (1952) give.
+which is the formula Kruskal and Wallis (1952, equation 3.1) give.
 
 ### H as an analysis of variance of the ranks
 
@@ -54,7 +54,7 @@ It is $N - 1$ times the share of the variation in the ranks that lies between gr
 
 $$\sum_{i=1}^k n_i\left(\bar{R}_i - \frac{N+1}{2}\right)^2 = \sum_{i=1}^k \frac{R_i^2}{n_i} - (N+1)\sum_{i=1}^k R_i + \frac{N(N+1)^2}{4} = \sum_{i=1}^k \frac{R_i^2}{n_i} - \frac{N(N+1)^2}{4},$$
 
-and multiplying by $12/(N(N+1))$ gives the computing formula of Kruskal and Wallis (1952) and of the NIST/SEMATECH *e-Handbook* (§7.4.1):
+and multiplying by $12/(N(N+1))$ gives the computing formula of Kruskal and Wallis (1952, equation 1.2) and of the NIST/SEMATECH *e-Handbook* (§7.4.1):
 
 $$H = \frac{12}{N(N+1)}\sum_{i=1}^k \frac{R_i^2}{n_i} - 3(N+1).$$
 
@@ -78,7 +78,7 @@ $$E(H) = \sum_{i=1}^k\left(1 - \frac{n_i}{N}\right) = k - \frac{N}{N} = k - 1,$$
 
 exactly, for any group sizes. That is the mean of a chi-squared variable with $k - 1$ degrees of freedom. The weights $1 - n_i/N$ account for the constraint that the rank sums must add up to $N(N+1)/2$, which leaves only $k - 1$ of the mean ranks free.
 
-The distribution itself is a limit theorem, cited here and not proved. As every $n_i$ grows, the mean ranks become jointly normal, and $H$ converges in distribution to chi-squared with $k - 1$ degrees of freedom. Kruskal and Wallis (1952) state the result and describe $H$ in these terms; the proof is in Kruskal (1952). For two groups the limit follows from a cited result: the section on two groups proves that $H$ is the square of the rank-sum test's $z$, and Mann and Whitney (1947) proved that $z$ has a standard normal limit, so $H$ has a $\chi^2_1$ limit.
+The distribution itself is a limit theorem, cited here and not proved. As every $n_i$ grows, the mean ranks become jointly normal, and $H$ converges in distribution to chi-squared with $k - 1$ degrees of freedom. Kruskal and Wallis (1952) state the result and describe $H$ in these terms (their equation 1.5); the proof is in Kruskal (1952, §4), for group sizes whose shares of $N$ tend to positive limits. For two groups the limit follows from a cited result: the section on two groups proves that $H$ is the square of the rank-sum test's $z$, and Mann and Whitney (1947) proved that $z$ has a standard normal limit, so $H$ has a $\chi^2_1$ limit.
 
 The approximation is the one used in practice: reject $H_0$ at level $\alpha$ when $H$ exceeds the $1-\alpha$ quantile of $\chi^2_{k-1}$. The NIST handbook suggests it once every group has more than four observations. The scipy documentation gives at least five per group as a typical rule.
 
@@ -92,7 +92,7 @@ The statistic is still $H = (N-1)\,SSB_r/SST_r$, with $SSB_r$ computed from the 
 
 $$H = \frac{(N-1)\,SSB_r}{N(N^2-1)\,C/12} = \frac{1}{C}\cdot\frac{12}{N(N+1)}\,SSB_r,$$
 
-which is the no-ties formula divided by $C$. This is Kruskal and Wallis's correction.
+which is the no-ties formula divided by $C$. This is Kruskal and Wallis's correction (their equations 1.3 and 1.4).
 
 Dividing by $C$ is what keeps the null mean at $k - 1$. Given the observed midranks, each group's ranks are a sample drawn without replacement from them. Their variance is $\sigma_r^2 = SST_r/N$, so $\operatorname{Var}(\bar{R}_i) = (\sigma_r^2/n_i)(N - n_i)/(N-1)$ and
 
@@ -100,7 +100,7 @@ $$E(SSB_r) = \sum_{i=1}^k n_i \operatorname{Var}(\bar{R}_i) = \frac{\sigma_r^2}{
 
 Hence $E(H) = (N-1)E(SSB_r)/SST_r = k - 1$, with ties or without.
 
-Since $C < 1$, the correction always increases $H$. They note that it is usually small: with ten or fewer samples, and not more than a quarter of the observations tied, it does not change a chi-squared probability of 0.01 or more by more than ten percent.
+Since $C < 1$, the correction always increases $H$. They note (§1.4) that it is usually small: with ten or fewer samples, and not more than a quarter of the observations tied, it does not change a chi-squared probability of 0.01 or more by more than ten percent.
 
 ## Worked example: blood pressure in four age groups
 
@@ -147,7 +147,7 @@ For the example, $F_r = (9.141/3)/(29.859/36) = 3.674$, with $p = 0.0209$ from t
 
 ## The exact distribution and the approximation
 
-The chi-squared distribution is a limit, and its accuracy in small samples can be measured. For small samples the exact null distribution of $H$ can be found by listing every assignment of the ranks to groups. Kruskal and Wallis (1952) illustrated their test with artificial data on the daily output of three bottle-cap machines (samples of 5, 3 and 4 days), for which $H = 5.656$. They reported an exact probability of 0.049 for a value this large, against 0.059 from $\chi^2_2$.
+The chi-squared distribution is a limit, and its accuracy in small samples can be measured. For small samples the exact null distribution of $H$ can be found by listing every assignment of the ranks to groups. Kruskal and Wallis (1952, §2.1) illustrated their test with artificial data on the daily output of three bottle-cap machines (samples of 5, 3 and 4 days), for which $H = 5.656$. They reported an exact probability of 0.049 for a value this large, against 0.059 from $\chi^2_2$.
 
 The script listed all $12!/(5!\,3!\,4!) = 27{,}720$ assignments of the ranks 1 to 12 to groups of 5, 3 and 4. It found 1,348 with $H \ge 5.656$, and so reproduced their exact value, $1348/27{,}720 = 0.0486$. The chi-squared $p$-value is 0.0591, and the analysis of variance of the original numbers gives $p = 0.051$, as they also reported.
 
@@ -155,15 +155,15 @@ For larger designs simulation shows how good the approximation is. For four grou
 
 - $P(H > 7.815) = 0.0439$ (interquartile range 0.0429 to 0.0457), against the nominal 0.05;
 - a mean of $H$ of 2.996 over all 300,000 samples, matching both the exact null mean $k - 1 = 3$ and the chi-squared mean;
-- a variance of 5.39, against 6 for $\chi^2_3$. Kruskal and Wallis (1952) give formulas for the exact null mean and variance of $H$. For four groups of 10 the variance is 5.43, so the shortfall is a property of $H$, not of the simulation.
+- a variance of 5.39, against 6 for $\chi^2_3$. Kruskal and Wallis (1952, equations 6.1 and 6.2) give formulas for the exact null mean and variance of $H$. For four groups of 10 the variance is 5.43, so the shortfall is a property of $H$, not of the simulation.
 
 {{figure: h-null-distribution.svg | The distribution of H for four groups of 10 when all observations come from the same population (bars, 10,000 simulated samples), against the chi-squared distribution with 3 degrees of freedom (curve). Notice that the bars fall a little short of the curve in the upper tail: H has the right mean but a slightly smaller variance, so the chi-squared critical value 7.81 is exceeded 4.4% of the time instead of 5%. The worked sample's H = 9.14 lies in the upper tail.}}
 
-At these sample sizes the chi-squared approximation is somewhat conservative. Its $p$-values run a little high, and a test at the nominal 0.05 has an actual level of about 0.044. Software that can compute exact or permutation $p$-values removes the question. For three groups of up to five observations each, Kruskal and Wallis provided exact tables.
+At these sample sizes the chi-squared approximation is somewhat conservative. Its $p$-values run a little high, and a test at the nominal 0.05 has an actual level of about 0.044. Software that can compute exact or permutation $p$-values removes the question. For three groups of up to five observations each, Kruskal and Wallis provided exact tables (their Table 6.1).
 
 ## Two groups: the rank-sum test
 
-For $k = 2$ the statistic reduces to the rank-sum test. Kruskal and Wallis (1952) show that the standardized mean rank of one sample, squared, is $H$. Here is the computation. Write $d = \bar{R}_1 - (N+1)/2$. The two mean ranks are tied together by $n_1\bar{R}_1 + n_2\bar{R}_2 = N(N+1)/2$, which says that $n_1 d + n_2\left(\bar{R}_2 - (N+1)/2\right) = 0$. So the second group's deviation is $-n_1 d/n_2$, and
+For $k = 2$ the statistic reduces to the rank-sum test. Kruskal and Wallis (1952, §3.1) show that the standardized mean rank of one sample, squared, is $H$. Here is the computation. Write $d = \bar{R}_1 - (N+1)/2$. The two mean ranks are tied together by $n_1\bar{R}_1 + n_2\bar{R}_2 = N(N+1)/2$, which says that $n_1 d + n_2\left(\bar{R}_2 - (N+1)/2\right) = 0$. So the second group's deviation is $-n_1 d/n_2$, and
 
 $$SSB_r = n_1 d^2 + n_2\left(\frac{n_1 d}{n_2}\right)^2 = n_1 d^2\left(1 + \frac{n_1}{n_2}\right) = \frac{n_1 N}{n_2}\,d^2.$$
 
@@ -183,7 +183,7 @@ so $H = z^2$ still holds.
 
 The null hypothesis of the Kruskal–Wallis test is that all $k$ populations are identical. It is a valid test of that hypothesis whatever their common shape: under it, every assignment of ranks is equally likely, and that is all the exact distribution uses. When it rejects, it rejects because the groups' mean ranks differ. A group's mean rank depends on the probability that its observations exceed those of the other groups. In the analysis of variance's terms, the test responds to differences in location as measured by these probabilities, not by means.
 
-Kruskal and Wallis listed among the assumptions for its use that the populations are of approximately the same form. They described the detection of differences among the population means as one of its most important applications. Under that assumption, the populations differ, if at all, by a shift. Their means, medians and every other measure of location then differ by the same amounts, and the test is a test of each of them. The NIST handbook (§7.4.1) accordingly describes the test as comparing populations "at least as far as their central tendencies, or medians, are concerned".
+Kruskal and Wallis listed among the assumptions for its use that the populations "are of approximately the same form". They described "detecting differences among the population means" as one of its most important applications. Under that assumption, the populations differ, if at all, by a shift. Their means, medians and every other measure of location then differ by the same amounts, and the test is a test of each of them. The NIST handbook (§7.4.1) accordingly describes the test as comparing populations "at least as far as their central tendencies, or medians, are concerned".
 
 When the shapes differ, it is a test of neither means nor medians in general, as [[what-the-rank-sum-test-tests|What the Rank-Sum Test Tests]] shows by example for two groups. The conclusion should then be stated in terms of the groups' tendency to have larger values.
 
@@ -351,6 +351,7 @@ Rounding the values to 0.1 mm Hg keeps the same ranks and ties, so `kruskal` rep
 - Dunn, O. J. (1964). Multiple comparisons using rank sums. *Technometrics*, 6(3), 241–252.
 - Kruskal, W. H. (1952). A nonparametric test for the several sample problem. *The Annals of Mathematical Statistics*, 23(4), 525–540.
 - Kruskal, W. H., and Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
+- Mann, H. B., and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.4.1 (How can we compare several populations with unknown distributions (the Kruskal-Wallis test)?). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - SciPy. `scipy.stats.kruskal`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html

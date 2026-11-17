@@ -5,7 +5,7 @@ tags: statistics, biostatistics, diagnostic tests, ROC curve, AUC, Mann-Whitney,
 topic: screening-and-diagnostic-tests
 ---
 
-At the American Diabetes Association's threshold of 6.5%, HbA1c catches 47.0% of the adults whose fasting plasma glucose (FPG) is in the diabetic range and clears 98.7% of the others. But 6.5% is one choice among many. Lowering the threshold catches more cases and flags more people without the condition. How good is HbA1c as a measurement, apart from any one threshold, and where should the threshold go? The first question has a single answer, an area of 0.889 under a curve. The second does not: the best threshold depends on how common the condition is and on what each kind of error costs.
+At the American Diabetes Association's threshold of 6.5% (ADA, 2025), HbA1c catches 47.0% of the adults whose fasting plasma glucose (FPG) is in the diabetic range and clears 98.7% of the others. But 6.5% is one choice among many. Lowering the threshold catches more cases and flags more people without the condition. How good is HbA1c as a measurement, apart from any one threshold, and where should the threshold go? The first question has a single answer, an area of 0.889 under a curve. The second does not: the best threshold depends on how common the condition is and on what each kind of error costs.
 
 [[sensitivity-and-specificity|Sensitivity and Specificity]] found those two numbers at 6.5%. [[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tests]] found evidence for the condition in HbA1c values well below the threshold. The **receiver operating characteristic (ROC) curve** displays the trade-off for every possible threshold at once. The area under it summarizes how well the measurement separates the two groups, regardless of where the threshold is put.
 
@@ -40,7 +40,7 @@ As the cut-off falls, both rates can only rise, because every person positive at
 
 ### Tied results
 
-HbA1c is reported to one decimal place, so the 1,975 adults have only 48 distinct values, and the empirical curve has 49 points. At each value, cases and non-cases with that exact HbA1c switch from negative to positive together. The curve then moves diagonally: up by the share of cases at that value, and right by the share of non-cases. Joining the points with straight lines is the standard convention. Fawcett (2006, §5) explains the diagonal segment as the expected curve over the possible orderings of the tied results. The proof below shows that the area under it counts each tied pair as one half.
+HbA1c is reported to one decimal place, so the 1,975 adults have only 48 distinct values, and the empirical curve has 49 points. At each value, cases and non-cases with that exact HbA1c switch from negative to positive together. The curve then moves diagonally: up by the share of cases at that value, and right by the share of non-cases. Joining the points with straight lines is the standard convention. Fawcett (2006, §5) explains the diagonal segment as the expected performance: the average of the curves from the most and the least favorable orderings of the tied results. The proof below shows that the area under it counts each tied pair as one half.
 
 ## The area under the curve
 
@@ -142,7 +142,7 @@ Hanley and McNeil found that these approximations give standard errors close to 
 
 HbA1c does not follow the exponential model, and the data show the size of the approximation. Estimating the two probabilities directly from the 115 cases and 1,860 non-cases, with ties counted as one half, gives $Q_1 = 0.8067$ and $Q_2 = 0.8256$. The variance of $\psi$ is 0.0916, a little below $A(1 - A) = 0.0984$ because of the ties. With these in the variance formula the standard error is 0.0176. The difference from 0.0202 comes almost entirely from $Q_2$, which is multiplied by the number of non-cases.
 
-**DeLong, DeLong and Clarke-Pearson (1988)** replaced the approximations with an estimate from the data. Each case $i$ gets a "placement value" $V_{10}(x_i)$, the fraction of non-cases it exceeds (ties counted as one half). Each non-case $j$ gets a value $V_{01}(y_j)$, the fraction of cases that exceed it. Both sets average to the AUC, and
+**DeLong, DeLong and Clarke-Pearson (1988)** replaced the approximations with an estimate from the data. Each case $i$ gets a placement value $V_{10}(x_i)$, the fraction of non-cases it exceeds (ties counted as one half). Each non-case $j$ gets a value $V_{01}(y_j)$, the fraction of cases that exceed it. Both sets average to the AUC, and
 
 $$\widehat{\mathrm{Var}}(\widehat{\mathrm{AUC}}) = \frac{s_{10}^2}{n_1} + \frac{s_{01}^2}{n_0},$$
 
@@ -200,7 +200,7 @@ a line of slope
 
 $$m = \frac{(1 - \pi)\,C_{\mathrm{FP}}}{\pi\,C_{\mathrm{FN}}}.$$
 
-A smaller cost $K$ gives a larger intercept, so lines further to the upper left have lower cost, and the best cut-off is where the highest such line touches the curve. Fawcett (2006, §6) calls these iso-performance lines and derives the same slope. When the condition is rare, $(1 - \pi)/\pi$ is large and the lines are steep. They then favor a strict cut-off with few false positives, unless missed cases are judged much more costly.
+A smaller cost $K$ gives a larger intercept, so lines further to the upper left have lower cost, and the best cut-off is where the highest such line touches the curve. Fawcett (2006, §6) calls these iso-performance lines and gives the same slope. When the condition is rare, $(1 - \pi)/\pi$ is large and the lines are steep. They then favor a strict cut-off with few false positives, unless missed cases are judged much more costly.
 
 The slope of the ROC curve between two cut-offs is (change in TPR)/(change in FPR). Lowering the cut-off from $c_2$ to $c_1$ adds to the positives the results from $c_1$ up to $c_2$. So the change in TPR is the probability of such a result among the cases, the change in FPR is its probability among the non-cases, and their quotient is the likelihood ratio of that band of results, as defined in [[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tests]]. Problem 1 below checks this on the five bands of that article. The tangency condition therefore has a direct reading: call a result positive exactly when its likelihood ratio exceeds $m$. By the odds form of Bayes' theorem its post-test odds are its likelihood ratio times $\pi/(1 - \pi)$, so the condition says that the post-test odds exceed $m\,\pi/(1 - \pi) = C_{\mathrm{FP}}/C_{\mathrm{FN}}$. On a curve whose slope decreases steadily (a concave curve), this is the same as choosing the cut-off.
 
@@ -375,6 +375,7 @@ def auc_ci(score, disease, z=1.96):
 
 ## References
 
+- American Diabetes Association Professional Practice Committee (2025). 2. Diagnosis and classification of diabetes: Standards of Care in Diabetes–2025. *Diabetes Care*, 48(Suppl. 1), S27–S49. https://doi.org/10.2337/dc25-S002
 - DeLong, E. R., DeLong, D. M., and Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. *Biometrics*, 44(3), 837–845.
 - Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8), 861–874.
 - Green, D. M., and Swets, J. A. (1966). *Signal Detection Theory and Psychophysics*. Wiley. Cited through Hanley and McNeil (1982).

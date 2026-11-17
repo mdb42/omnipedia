@@ -182,7 +182,7 @@ Real populations add a further effect. The chi-squared calculation assumes norma
 
 $$\operatorname{Var}(S^2) = \frac{\sigma^4}{n}\left(\kappa - \frac{n-3}{n-1}\right),$$
 
-where $\kappa$ is the population's kurtosis, its fourth central moment divided by $\sigma^4$. The formula is cited, not derived here (Casella and Berger, 2002, an exercise of the chapter "Properties of a Random Sample"). The script checks it by simulation on samples of 10 from the NHANES population, where it agrees to within 0.1%. For a normal population $\kappa = 3$ and it reduces to $2\sigma^4/(n-1)$, which agrees with the variance $2(n-1)$ of a $\chi^2_{n-1}$ variable. The NHANES blood pressure population has a kurtosis of 4.68. For samples of 426 the formula then gives a variance of $S^2$ that is 1.84 times the normal-population value. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
+where $\kappa$ is the population's kurtosis, its fourth central moment divided by $\sigma^4$. The formula is cited, not derived here (Casella and Berger, 2002, an exercise of Chapter 5, "Properties of a Random Sample"). The script checks it by simulation on samples of 10 from the NHANES population, where it agrees to within 0.1%. For a normal population $\kappa = 3$ and it reduces to $2\sigma^4/(n-1)$, which agrees with the variance $2(n-1)$ of a $\chi^2_{n-1}$ variable. The NHANES blood pressure population has a kurtosis of 4.68. For samples of 426 the formula then gives a variance of $S^2$ that is 1.84 times the normal-population value. When the script drew samples of 426 from it, only 0.834 of the intervals came out within $\pm 2$ mm Hg, not 0.90. A planning value of $\sigma$ that is itself an estimate from a small pilot study adds yet more uncertainty. The sample size formula is the right starting point, and a careful plan adds a margin on top of it.
 
 ## Worked problems
 
@@ -259,7 +259,7 @@ Every number in this article is computed by `tools/experiments/applied-statistic
 
 ## References
 
-- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The exercises of the chapter "Properties of a Random Sample" (the variance of the sample variance).
+- Casella, G., and Berger, R. L. (2002). *Statistical Inference* (2nd ed.). Duxbury. The exercises of Chapter 5, "Properties of a Random Sample" (the variance of the sample variance).
 - NIST/SEMATECH. *e-Handbook of Statistical Methods*, §7.2.2.1 (Confidence interval approach) and §7.2.2.2 (Sample sizes required). National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/
 - Pagano, M., Gauvreau, K., and Mattie, H. (2022). *Principles of Biostatistics* (3rd ed.). CRC Press. The course text.
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.

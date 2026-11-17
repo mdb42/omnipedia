@@ -81,7 +81,7 @@ For obesity and diabetes, $(1 - 0.1147)/(1 - 0.2058) = 1.115$, and $1.794 \times
 
 **The odds ratio is always farther from 1 than the relative risk,** whenever the two risks differ and neither is 0 or 1. If $p_1 > p_2$, then $1 - p_1 < 1 - p_2$, the factor exceeds 1, and $\text{OR} > \text{RR} > 1$. If $p_1 < p_2$, the factor is below 1 and $\text{OR} < \text{RR} < 1$. An odds ratio read as if it were a relative risk therefore always exaggerates the association.
 
-**The two are close when the outcome is rare in both groups.** If $p_1$ and $p_2$ are both small, both $1 - p_1$ and $1 - p_2$ are close to 1, and so is their ratio. This is the **rare disease assumption**, under which the odds ratio approximates the relative risk. Breslow and Day (1980) state it for disease risks over a short study period. The CDC's *Principles of Epidemiology* (2006, Lesson 3, §5) gives the same rule of thumb for uncommon outcomes.
+**The two are close when the outcome is rare in both groups.** If $p_1$ and $p_2$ are both small, both $1 - p_1$ and $1 - p_2$ are close to 1, and so is their ratio. This is the **rare disease assumption**, under which the odds ratio approximates the relative risk. Breslow and Day (1980, §2.8) state it for disease risks over a short study period. The CDC's *Principles of Epidemiology* (2006, Lesson 3, §5) gives the same rule of thumb for uncommon outcomes.
 
 How rare is rare enough? It depends on both risks, not on one threshold. Holding the relative risk at 2:
 
@@ -110,7 +110,7 @@ So far the measures have been properties of a population. A study sees only a sa
 
 **Example (a common misstatement: the relative risk needs a cohort study or a trial).** It is sometimes said that the relative risk can be used only in cohort studies or randomized trials. A cross-sectional study estimates it too, as a prevalence ratio: the 1.794 of this article comes from one. Only a design that samples by outcome, the case-control study described next, rules it out.
 
-**Case-control studies.** When the outcome is rare, a cohort large enough to observe many cases would be enormous. A case-control study starts instead from the outcome. It collects people who have the disease (cases) and a comparison group who do not (controls), and then records each person's exposure. Philip Cole's introductory chapter in Breslow and Day (1980) singles out the investigation of smoking and lung cancer by Doll and Hill (1952) as the prototype of the design.
+**Case-control studies.** When the outcome is rare, a cohort large enough to observe many cases would be enormous. A case-control study starts instead from the outcome. It collects people who have the disease (cases) and a comparison group who do not (controls), and then records each person's exposure. Philip Cole's introductory chapter in Breslow and Day (1980, Chapter 1) singles out the investigation of smoking and lung cancer by Doll and Hill (1952) as the prototype of the design.
 
 The investigator chooses how many cases and controls to include. So the proportion of cases in the study says nothing about the risk of disease in the population, and neither do the proportions of cases among the exposed and the unexposed. The design estimates something else: the probability of exposure among cases, $P(E \mid D)$, and among controls, $P(E \mid D^c)$. One measure of disease risk can be recovered from those two probabilities, the odds ratio, as the next section proves.
 
@@ -142,7 +142,7 @@ $$\frac{(fa)(gd)}{(gb)(fc)} = \frac{ad}{bc}.$$
 
 Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. And if the disease is rare, that odds ratio is close to the relative risk. So a case-control study can approximate the relative risk after all, indirectly, when the disease is known to be rare.
 
-Breslow and Day (1980) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition. If exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
+Breslow and Day (1980, §2.8) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition. If exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
 
 The relative risk computed naively from a case-control table has no such protection. That is the share of cases among the exposed divided by the share among the unexposed. In the expected table it is
 

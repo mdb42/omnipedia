@@ -25,7 +25,7 @@ The setting is the one of [[paired-samples-t-test|the paired t-test]]. Either th
 
 For a symmetric distribution the center of symmetry is both the median and (if it exists) the mean. So under symmetry all three tests are about the same number. When the distribution of the differences is skewed they part ways. The section on what each test tests shows by example that they can then reach different conclusions on the same population, each correctly.
 
-Throughout, a difference of exactly zero carries no sign. The usual convention, Wilcoxon's, is to drop such pairs and let $n$ be the number of nonzero differences. An alternative due to Pratt is described with the normal approximation below.
+Throughout, a difference of exactly zero carries no sign. The usual convention, Wilcoxon's, is to drop such pairs and let $n$ be the number of nonzero differences. An alternative due to Pratt (1959) is described with the normal approximation below.
 
 ## The sign test
 
@@ -63,7 +63,7 @@ the sum of the ranks of the positive differences, where $r_i$ is the rank of $|d
 
 $$W^+ + W^- = \frac{n(n+1)}{2}.$$
 
-Wilcoxon (1945) worked with the smaller of the two sums, the rank sum of whichever sign has the lesser total, and tabulated its small values. Software usually reports one of the two sums, and the $p$-value is the same either way.
+Wilcoxon (1945) worked with the smaller of the two sums, "the sum of rank numbers of one sign only, + or −, whichever is less", and tabulated its small values in his Table II. Software usually reports one of the two sums, and the $p$-value is the same either way.
 
 ### The null distribution, by counting
 
@@ -98,7 +98,7 @@ The two differences of 1.3 hours share ranks 4 and 5 and receive 4.5 each.
 
 ### A worked enumeration: drug 1 against no drug
 
-All plus signs make a dull example, so we need data where the signs are mixed. Student's numbers are the extra hours of sleep each patient gained on a drug compared with nights without one. A more instructive case for the rank tests is the first drug on its own, and whether it adds any sleep at all. The null hypothesis is that the ten values for drug 1,
+All plus signs make a dull example, so we need data where the signs are mixed. Student's (1908) numbers, which he took from Cushny and Peebles (1905), are the extra hours of sleep each patient gained on a drug compared with nights without one. A more instructive case for the rank tests is the first drug on its own, and whether it adds any sleep at all. The null hypothesis is that the ten values for drug 1,
 
 $$0.7,\ -1.6,\ -0.2,\ -1.2,\ -0.1,\ 3.4,\ 3.7,\ 0.8,\ 0.0,\ 2.0,$$
 
@@ -144,7 +144,7 @@ Does more information always mean a smaller $p$-value? Wilcoxon's own example sa
 
 $$6,\ 8,\ 14,\ 16,\ 23,\ 24,\ 28,\ 29,\ 41,\ -48,\ 49,\ 56,\ 60,\ -67,\ 75.$$
 
-The two negative differences have ranks 10 and 14, so the smaller rank sum is 24. Wilcoxon read from his table that the probability of a total of 24 or less lies between 0.019 and 0.054 for 15 pairs, and he noted that Fisher's $t$-test gave 0.0497. The script recomputed all three tests:
+The two negative differences have ranks 10 and 14, so the smaller rank sum is 24. Wilcoxon read from his Table II that the probability of a total of 24 or less "is between 0.019 and 0.054 for 15 pairs", and he noted that Fisher's $t$-test gave 0.0497. The script recomputed all three tests:
 
 - the signed-rank test, by enumerating the $2^{15} = 32{,}768$ sign patterns: exact two-sided $2\,P(W^- \le 24) = 0.0413$;
 - the $t$-test: $t = 2.148$ and $p = 0.0497$, as Fisher found;
@@ -152,7 +152,7 @@ The two negative differences have ranks 10 and 14, so the smaller rank sum is 24
 
 That reversal of the usual order is instructive. The two negative differences are among the largest in absolute size. The tests that weigh sizes, by value or by rank, are pulled toward the null by them, while the sign test counts them as two votes out of fifteen.
 
-Recomputing Wilcoxon's table for the paired test by enumeration reproduces his probabilities to within 0.01, and about half of them to the third decimal; the largest differences are in the 5% column for 14 to 16 pairs. He described the tabulation as an exercise in counting partitions of integers. The number of sign patterns with $W^- = r$ is the number of ways to write $r$ as a sum of distinct ranks, which he related to tables of partitions. A computer makes the counting immediate. For small $n$ it can list the patterns. For larger $n$ it can build the distribution one rank at a time: if $P_{k}(w)$ is the distribution of the sum over the first $k$ ranks, then
+Recomputing Wilcoxon's Table II, his table for the paired test, by enumeration reproduces his probabilities to within 0.01, and about half of them to the third decimal; the largest differences are in the 5% column for 14 to 16 pairs. He described the tabulation as an exercise in counting partitions of integers. The number of sign patterns with $W^- = r$ is the number of ways to write $r$ as a sum of distinct ranks, which he related to tables of partitions. A computer makes the counting immediate. For small $n$ it can list the patterns. For larger $n$ it can build the distribution one rank at a time: if $P_{k}(w)$ is the distribution of the sum over the first $k$ ranks, then
 
 $$P_{k}(w) = \tfrac12 P_{k-1}(w) + \tfrac12 P_{k-1}(w - r_k),$$
 
@@ -226,7 +226,7 @@ Summing over the groups of ties and dividing by 4,
 
 $$\operatorname{Var}(W^+) = \frac{n(n+1)(2n+1)}{24} - \frac{1}{48}\sum_{\text{tie groups}} (t^3 - t),$$
 
-where $t$ is the number of values in each group of tied absolute differences. Kruskal and Wallis (1952) derive the same reduction, $(t^3-t)/12$ in the sum of squares, for their test, and [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] use it in this form. The correction is small unless the ties are extensive, but with measurements recorded coarsely they can be.
+where $t$ is the number of values in each group of tied absolute differences. Kruskal and Wallis (1952, §3.1.2, equation 3.7) derive the same reduction, $(t^3-t)/12$ in the sum of squares, for their test, and [[wilcoxon-rank-sum-test|the rank-sum test]] and [[kruskal-wallis-test|the Kruskal–Wallis test]] use it in this form. The correction is small unless the ties are extensive, but with measurements recorded coarsely they can be.
 
 ### Zero differences
 
@@ -435,9 +435,10 @@ print(stats.wilcoxon(drug1, method='asymptotic', correction=True).pvalue)   # 0.
 - Billingsley, P. (1995). *Probability and Measure* (3rd ed.). New York: Wiley. The chapter on the central limit theorem (Lyapunov's condition).
 - Cushny, A. R., and Peebles, A. R. (1905). The action of optical isomers. II. Hyoscines. *The Journal of Physiology*, 32(5–6), 501–510.
 - Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Edinburgh: Oliver and Boyd. §24, Ex. 19. Online edition: Classics in the History of Psychology, York University. https://psychclassics.yorku.ca/Fisher/Methods/
-- Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. Chapter III (§§14 to 17, Darwin's experiment on the growth of plants).
+- Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. Chapter III, "A Historical Experiment on Growth Rate" (Darwin's experiment; Wilcoxon cites its §17).
 - Kruskal, W. H., and Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J) and Blood Pressure (BPX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
+- Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank procedures. *Journal of the American Statistical Association*, 54(287), 655–667.
 - SciPy. `scipy.stats.wilcoxon` and `scipy.stats.binomtest`. SciPy reference documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html
 - Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83.

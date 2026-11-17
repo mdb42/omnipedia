@@ -14,9 +14,9 @@ Maine's crude death rate in 2021 was 49% above Alaska's. But the National Center
 | Florida | 261,369 | 1,200.0 | 832.9 | 21.1% |
 | Utah | 22,569 | 676.1 | 815.8 | 11.7% |
 
-Rates are per 100,000; the shares aged 65 and over are from the Census Bureau's estimates for July 1, 2021. By the crude rates, Maine's mortality is 49% above Alaska's and Florida's 77% above Utah's. By the age-adjusted rates, both orders reverse. Alaska's rate is the higher of the first pair, and Florida's is only 2% above Utah's. The two older states, Maine and Florida, had the highest shares aged 65 and over of any state that year. Alaska and Utah were among the lowest.
+Rates are per 100,000; the shares aged 65 and over are from the Census Bureau's estimates for July 1, 2021 (U.S. Census Bureau, 2022). By the crude rates, Maine's mortality is 49% above Alaska's and Florida's 77% above Utah's. By the age-adjusted rates, both orders reverse. Alaska's rate is the higher of the first pair, and Florida's is only 2% above Utah's. The two older states, Maine and Florida, had the highest shares aged 65 and over of any state that year. Alaska and Utah were among the lowest.
 
-[[crude-rates-and-their-precision|Crude Rates and Their Precision]] showed why the crude rates mislead. A crude rate is a weighted average of age-specific rates, with the population's own age distribution as the weights. Death rates rise steeply with age. So an older population has a higher crude rate even if its residents are no more likely to die at any given age. There are two classical remedies. This article develops the first, and it is where the course defines it.
+[[crude-rates-and-their-precision|Crude Rates and Their Precision]] showed why the crude rates mislead. A crude rate is a weighted average of age-specific rates, with the population's own age distribution as the weights. Death rates rise steeply with age. So an older population has a higher crude rate even if its residents are no more likely to die at any given age. There are two classical remedies, the subject of the course text's chapter on rates and standardization (Pagano, Gauvreau and Mattie, 2022). This article develops the first, and it is where the course defines it.
 
 - **Direct standardization**, which produced the adjusted rates in the table, applies each population's age-specific rates to a single standard population.
 - **Indirect standardization** applies one standard set of age-specific rates to each population. It then compares the deaths observed with the deaths that set of rates would produce. It is the subject of the next article, [[indirect-standardization-and-the-standardized-mortality-ratio|Indirect Standardization and the Standardized Mortality Ratio]].
@@ -174,7 +174,7 @@ Meanwhile the crude rate rose from 799.5 to 869.7, by 8.8%, as the population ag
 
 Every standard that covers all ages shows a decline, but its size varies by a factor of more than two. It runs from 1.9% on the young 1940 standard to 4.2% on the old 2000 standard and 4.3% on the 2019 population. The last row restricts the 2000 standard to ages under 55, renormalizing its weights to sum to 1, as a summary of mortality below middle age would. It shows a rise of 4.6%.
 
-Neither summary is wrong. They answer different questions, and the single adjusted rate hides the divergence that the age-specific rates show. Anderson and Rosenberg (1998) recommend that adjusted rates be supplemented with age-specific rates where the two can tell different stories. Breslow and Day (1987, §2.2) give an example, thyroid cancer in Connecticut, where an adjusted incidence rate hid a new peak among young women.
+Neither summary is wrong. They answer different questions, and the single adjusted rate hides the divergence that the age-specific rates show. Anderson and Rosenberg (1998) recommend that adjusted rates be supplemented with age-specific rates where the two can tell different stories. Breslow and Day (1987, Example 2.5) give an example, thyroid cancer in Connecticut, where an adjusted incidence rate hid a new peak among young women.
 
 Two smaller choices also matter.
 
@@ -189,7 +189,7 @@ An adjusted rate is built from counts of deaths, so it carries the random variat
 
 $$\operatorname{Var}(\text{DSR}) = \sum_i w_i^2 \operatorname{Var}(r_i) = \sum_i w_i^2\, \frac{d_i}{n_i^2}, \qquad \operatorname{SE}(\text{DSR}) = \sqrt{\sum_i w_i^2\, \frac{d_i}{n_i^2}}.$$
 
-This is the formula NCHS uses (Murphy et al., 2024, Technical Notes; Anderson and Rosenberg, 1998, equations 6 to 8). Breslow and Day (1987, §2.2) give the same standard error, citing Chiang (1961) for treating the counts in different age groups as uncorrelated.
+This is the formula NCHS uses (Murphy et al., 2024, Technical Notes; Anderson and Rosenberg, 1998, equations 6 to 8). Breslow and Day (1987, §2.2(c), equation 2.2) give the same standard error, citing Chiang (1961) for treating the counts in different age groups as uncorrelated.
 
 Back to 2007 and 2013. The SE is 0.500 per 100,000 for 2007 and 0.460 for 2013. The normal 95% intervals are (774.27, 776.23) and (731.02, 732.82). The two adjusted rates differ by
 
@@ -199,7 +199,7 @@ standard errors. With millions of deaths, random variation in national adjusted 
 
 ### Small populations and the gamma interval
 
-The formula has a weakness that Breslow and Day (1987, §2.2) point out: the weights take no account of how precisely each rate is estimated. A small age group with a large weight can dominate the variance. In a small population the adjusted rate is far from normally distributed, and a normal interval then has the defects of the normal interval for a single small count.
+The formula has a weakness that Breslow and Day (1987, §2.2(c)) point out: the weights take no account of how precisely each rate is estimated. A small age group with a large weight can dominate the variance. In a small population the adjusted rate is far from normally distributed, and a normal interval then has the defects of the normal interval for a single small count.
 
 Fay and Feuer (1997) proposed an interval based on the gamma distribution. Here is the idea. A DSR is a weighted sum of independent Poisson variables. It is not itself Poisson, but it can be approximated by a gamma distribution with the same mean and variance, and the interval is read from that gamma distribution.
 
@@ -211,13 +211,13 @@ where $G^{-1}_a$ is the quantile function of the gamma distribution with shape $
 
 $$U = \frac{v + k^2}{x + k}\, G^{-1}_{(x + k)^2/(v + k^2)}(0.975).$$
 
-This is the form Anderson and Rosenberg (1998, Technical notes, equations 9 to 14) give for NCHS.
+These are Fay and Feuer's formulas. Anderson and Rosenberg (1998, Technical notes, equations 9 to 16) set out the method for NCHS. As printed there, the upper percentile is rescaled by $v/x$, where Fay and Feuer's formula, used here, has $(v + k^2)/(x + k)$.
 
 Two facts connect the interval to what we already know. When the study population has the same age structure as the standard, the DSR is a fixed multiple of a single Poisson count, and the interval reduces to the exact Poisson interval of the previous article. To see it, put $w_i = n_i/N$, where $N = \sum n_i$, and write $D = \sum d_i$ for the total deaths. Then
 
 $$x = \sum_i \frac{n_i}{N}\,\frac{d_i}{n_i} = \frac{D}{N}, \qquad v = \sum_i \frac{n_i^2}{N^2}\,\frac{d_i}{n_i^2} = \frac{D}{N^2}, \qquad k = \max_i \frac{w_i}{n_i} = \frac{1}{N}.$$
 
-The lower limit has shape $x^2/v = D$ and scale $v/x = 1/N$, so $L = G^{-1}_{D}(0.025)/N$. For the upper limit, $x + k = (D + 1)/N$ and $v + k^2 = (D + 1)/N^2$, so the shape is $D + 1$ and the scale $1/N$, and $U = G^{-1}_{D+1}(0.975)/N$. These are the exact Poisson limits for $D$ deaths, divided by the population. Fay and Feuer report that the interval is conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths: it is the shape of the matching gamma distribution, and in the single-count case it is the count itself. For a single count, NCHS uses the normal approximation at 100 deaths or more, as the previous article noted. The effective number shows why the normal interval is safe for national data. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
+The lower limit has shape $x^2/v = D$ and scale $v/x = 1/N$, so $L = G^{-1}_{D}(0.025)/N$. For the upper limit, $x + k = (D + 1)/N$ and $v + k^2 = (D + 1)/N^2$, so the shape is $D + 1$ and the scale $1/N$, and $U = G^{-1}_{D+1}(0.975)/N$. These are the exact Poisson limits for $D$ deaths, divided by the population. Fay and Feuer report that the interval is conservative, in their simulations, when the two populations differ. The quantity $x^2/v$ acts as an effective number of deaths: it is the shape of the matching gamma distribution, and in the single-count case it is the count itself. Anderson and Rosenberg (1998, Technical notes) apply the normal approximation to an adjusted rate when $x^2/v$ is 100 or more, a cutoff they call somewhat arbitrary. It matches the 100 deaths at which NCHS uses the normal approximation for a single count, as the previous article noted. The effective number shows why the normal interval is safe for national data. For 2007 it is 2,405,972, and the gamma and normal intervals agree to the second decimal.
 
 To see the difference in a small population, the script runs a simulation:
 

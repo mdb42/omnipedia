@@ -148,7 +148,7 @@ It has three properties:
 
 For the young adults it is 0.407 at $n = 10$, 0.235 at $n = 30$ and 0.129 at $n = 100$: the three panels of the figure above.
 
-The widely used rule, which the course text gives, is to use the normal approximation when both $np$ and $n(1-p)$ are at least 5, and otherwise to use exact binomial probabilities. (The text says "greater than 5", and notes that some prefer 10.) The rule is a way of keeping the skewness small. For $p \le \tfrac12$,
+The widely used rule, which the course text gives, is to use the normal approximation when both $np$ and $n(1-p)$ are at least 5, and otherwise to use exact binomial probabilities. (The text says "greater than 5", and notes that some prefer 10.) The NIST/SEMATECH *e-Handbook of Statistical Methods* (§7.2.4) states the same threshold for a test of a proportion. The rule is a way of keeping the skewness small. For $p \le \tfrac12$,
 
 $$(1 - 2p)^2 \le 1 - p, \qquad\text{because}\qquad (1 - p) - (1 - 2p)^2 = 3p - 4p^2 = p(3 - 4p) \ge 0,$$
 
@@ -178,7 +178,7 @@ Any method that assumes symmetric normal tails for $\hat{p}$ inherits this. It i
 
 Two further cautions about the rule:
 
-- It is stated in terms of $p$, which in practice is unknown. Checking it with $\hat{p}$ in place of $p$ is common but does not guarantee what the rule intends. Brown, Cai and DasGupta (2001) make this point about the conditions attached to the textbook interval.
+- It is stated in terms of $p$, which in practice is unknown. Checking it with $\hat{p}$ in place of $p$ is common but does not guarantee what the rule intends. Brown, Cai and DasGupta (2001, §2.3) make this point about the conditions attached to the textbook interval.
 - When $p$ is very small and $n$ large, so that $np$ is moderate but $p$ itself is tiny, the Poisson distribution with mean $np$ approximates the binomial better. It is the subject of [[poisson-distribution|The Poisson Distribution]].
 
 ## Exact probabilities need no approximation

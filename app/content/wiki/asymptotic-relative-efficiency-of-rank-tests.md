@@ -19,7 +19,7 @@ Consider a shift in location of a continuous distribution with density $f$ and v
 
 $$\text{ARE}(\text{signed-rank},\ t) = 12\,\sigma^2\left(\int f(x)^2\,dx\right)^2, \qquad \text{ARE}(\text{sign},\ t) = 4\,\sigma^2 f(0)^2,$$
 
-where $f(0)$ is the density at the center of symmetry. These are the standard Pitman efficiencies.
+where $f(0)$ is the density at the center of symmetry. These are the standard Pitman efficiencies; Hodges and Lehmann (1956, equations 1.4 and 1.14) state both and credit them to Pitman.
 
 Here is the idea behind them. A test is good at detecting a small shift if its statistic moves a lot when the center moves, compared with how much it varies by chance. The ratio of the two is the test's slope, and efficiency compares slopes.
 
@@ -29,7 +29,7 @@ $$\frac{\sqrt{n}\,\big(T_n - \mu(\Delta_n)\big)}{\sigma(\Delta_n)} \to N(0, 1) \
 
 with $\mu$ differentiable at 0 and $\sigma$ continuous at 0. So $\mu(\Delta)$ is the value the statistic settles on when the shift is $\Delta$, and $\sigma(0)/\sqrt{n}$ is its standard deviation near the null hypothesis. The **slope** of the test is $\mu'(0)/\sigma(0)$. The theorem says that, under further regularity conditions on the family of distributions stated there (among them $\mu'(0) > 0$), the efficiency of one such test relative to another is the squared ratio of their slopes.
 
-The slopes are derived next. The convergence along shrinking shifts, which the theorem assumes, is not verified on this page. For the three statistics below it is part of the cited theory. Smooth shapes such as those in the table below are the setting the theorem is stated for. For the uniform density of the first worked problem, whose support moves with the shift, the slopes are computed in the same way, and the values 1 and $\tfrac13$ are the classical ones, but the cited theorem's conditions are not checked here.
+The slopes are derived next. The convergence along shrinking shifts, which the theorem assumes, is not verified on this page. For the three statistics below it is part of the cited theory. Smooth shapes such as those in the table below are the setting the theorem is stated for. For the uniform density of the first worked problem, whose support moves with the shift, the slopes are computed in the same way, and the values 1 and $\tfrac13$ are the classical ones (Hodges and Lehmann, 1956, §1, give both for the uniform distribution), but the cited theorem's conditions are not checked here.
 
 **The $t$-test.** Take $T_n = \bar{d}$, the mean difference. Then $\mu(\Delta) = \Delta$, so $\mu'(0) = 1$. The standard deviation of $\bar{d}$ is $\sigma/\sqrt{n}$, so $\sigma(0) = \sigma$. The slope is $1/\sigma$. (The $t$ statistic divides by the sample standard deviation instead of $\sigma$. The two agree in the limit, which is again part of the cited theory.)
 
@@ -51,7 +51,7 @@ Now the check on the normal case. For the normal density with standard deviation
 
 $$\text{ARE}(\text{signed-rank},\ t) = 12\sigma^2 \cdot \frac{1}{4\pi\sigma^2} = \frac{3}{\pi} = 0.955, \qquad \text{ARE}(\text{sign},\ t) = 4\sigma^2\cdot\frac{1}{2\pi\sigma^2} = \frac{2}{\pi} = 0.637.$$
 
-Under normality the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. The second number is the price of the median met in [[sampling-distribution-of-the-mean|the sampling distribution of the mean]], whose variance for normal data is $\pi/2$ times that of the mean. Wilcoxon (1945) cited an efficiency of 63 percent for the sign test from Cochran's work. He expected that his test, which uses the sizes of the differences as well as their signs, should do better, but wrote that he did not know its efficiency.
+Under normality the signed-rank test needs about 5% more pairs than the $t$-test for the same power, and the sign test about 57% more. The second number is the price of the median met in [[sampling-distribution-of-the-mean|the sampling distribution of the mean]], whose variance for normal data is $\pi/2$ times that of the mean. Wilcoxon (1945) cited an efficiency of "63 percent" for the sign test from Cochran's work. He expected that his test, which uses "the magnitude of the differences as well as the signs", should do better, but wrote of its efficiency that "its value is not known to me".
 
 **Example (the Laplace distribution).** For the Laplace (double exponential) distribution, which has a sharp peak at its center and heavier tails than the normal, the sign test is the most efficient of the three: it scores 2.0 against the $t$-test, and the signed-rank test 1.5. The first worked problem derives both values. For heavier-tailed distributions the comparison with the $t$-test reverses. The script computed the two expressions by numerical integration for five symmetric shapes:
 
@@ -113,13 +113,13 @@ When the data are normal, where the $t$-test is the best possible test, the rank
 | $t$ with 3 degrees of freedom | 1.900 |
 | Exponential | 3.000 |
 
-The efficiency can be far above 1 and never falls far below it. Fay and Proschan (2010, §5.3.4) give the smallest possible value over all shapes, $108/125 = 0.864$, attained by a parabolic density. The bound is a result of Hodges and Lehmann (1956), who showed that the efficiency never falls below 0.864. The second worked problem computes that value, and the uniform and exponential rows of the table, in closed form. They also show that for $t$ distributions the rank-sum test is the more efficient for 18 or fewer degrees of freedom. In their recommendations (§5.3.6) they cite a review of high-quality real measurements, which found that $t$ distributions with 3 to 10 degrees of freedom often fit better than the normal. They conclude that the rank-sum test "will often be asymptotically more powerful than the t-test for real high quality data".
+The efficiency can be far above 1 and never falls far below it. Fay and Proschan (2010, §5.3.4) give the smallest possible value over all shapes, $108/125 = 0.864$, attained by a parabolic density. The bound is a result of Hodges and Lehmann (1956, Theorem 1), who proved that the efficiency never falls below 0.864 and that the parabolic density attains it. The second worked problem computes that value, and the uniform and exponential rows of the table, in closed form. Fay and Proschan also show that for $t$ distributions the rank-sum test is the more efficient for 18 or fewer degrees of freedom. In their recommendations (§5.3.6) they cite a review of high-quality real measurements, which found that $t$ distributions with 3 to 10 degrees of freedom often fit better than the normal. They conclude that the rank-sum test "will often be asymptotically more powerful than the t-test for real high quality data".
 
 [[wilcoxon-rank-sum-test|The rank-sum article]]'s section on power at 20 per group compares these numbers with a simulation.
 
 ## Several groups: the Kruskal–Wallis test
 
-Under a shift model, the asymptotic relative efficiency of [[kruskal-wallis-test|the Kruskal–Wallis test]] to the $F$ test of [[one-way-anova|one-way analysis of variance]] is the same expression as that of the rank-sum test to the $t$-test, $12\sigma^2\left(\int f^2\right)^2$. That is a cited result (Andrews, 1954), not derived here. It gives $3/\pi = 0.955$ for normal data, 1.9 for the $t$ distribution with 3 degrees of freedom and 3 for the exponential, the values in the table of the previous section.
+Under a shift model, the asymptotic relative efficiency of [[kruskal-wallis-test|the Kruskal–Wallis test]] to the $F$ test of [[one-way-anova|one-way analysis of variance]] is the same expression as that of the rank-sum test to the $t$-test, $12\sigma^2\left(\int f^2\right)^2$. That is a cited result (Andrews, 1954, Theorem 5.2), not derived here. It gives $3/\pi = 0.955$ for normal data, 1.9 for the $t$ distribution with 3 degrees of freedom and 3 for the exponential, the values in the table of the previous section.
 
 [[kruskal-wallis-test|The Kruskal–Wallis article]]'s section on power compares the tests by simulation at small sample sizes.
 
@@ -165,7 +165,7 @@ $$\sigma^2 = \frac34\int_{-1}^{1}(x^2 - x^4)\,dx = \frac34\left(\frac23 - \frac2
 
 $$\int f^2 = \frac{9}{16}\int_{-1}^{1}(1 - 2x^2 + x^4)\,dx = \frac{9}{16}\left(2 - \frac43 + \frac25\right) = \frac{9}{16}\cdot\frac{16}{15} = \frac35,$$
 
-and the efficiency is $12 \cdot \tfrac15 \cdot \tfrac{9}{25} = \tfrac{108}{125} = 0.864$. This is the smallest value the efficiency can take, as cited in the section on the rank-sum test. That no density gives less is Hodges and Lehmann's (1956) result, not proved here. The uniform density is not a smooth location family, and the cited efficiency theorem's conditions are not checked for it; its value 1 is the classical one. The script's numerical integrals give 1.000, 3.001 and 0.864.
+and the efficiency is $12 \cdot \tfrac15 \cdot \tfrac{9}{25} = \tfrac{108}{125} = 0.864$. This is the smallest value the efficiency can take, as cited in the section on the rank-sum test. That no density gives less is Hodges and Lehmann's (1956, Theorem 1) result, not proved here. The uniform density is not a smooth location family, and the cited efficiency theorem's conditions are not checked for it; its value 1 is the classical one. The script's numerical integrals give 1.000, 3.001 and 0.864.
 
 ## What we have learned
 

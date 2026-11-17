@@ -7,7 +7,7 @@ topic: rates-and-standardization
 
 Maine recorded 17,269 deaths in 2021 and Alaska 6,208. How many deaths would each state have had if its residents had died at the national rates for their ages? Maine would have had 17,261.9 and Alaska 5,854.3. So Maine's mortality was almost exactly what the national rates predict for a population of its ages, and Alaska's was 6% higher. The ratio of observed to expected deaths, 1.0004 for Maine and 1.0604 for Alaska, is the standardized mortality ratio.
 
-This article is about that comparison, **indirect standardization**. It continues [[direct-and-indirect-standardization|Direct Standardization]], which defines the directly standardized rate (DSR), the standard weights $w_i$ and the 2000 U.S. standard population, and works the national examples of 2007 to 2013 and 2010 to 2019 that are referred to below. The notation is the same: $d_i$ deaths in a population $n_i$ in age group $i$, with rates $r_i = d_i/n_i$. The exact limits for a Poisson count come from [[crude-rates-and-their-precision|Crude Rates and Their Precision]].
+This article is about that comparison, **indirect standardization**, one of the two methods of the course text's chapter on rates and standardization (Pagano, Gauvreau and Mattie, 2022). It continues [[direct-and-indirect-standardization|Direct Standardization]], which defines the directly standardized rate (DSR), the standard weights $w_i$ and the 2000 U.S. standard population, and works the national examples of 2007 to 2013 and 2010 to 2019 that are referred to below. The notation is the same: $d_i$ deaths in a population $n_i$ in age group $i$, with rates $r_i = d_i/n_i$. The exact limits for a Poisson count come from [[crude-rates-and-their-precision|Crude Rates and Their Precision]].
 
 First we define expected deaths, the standardized mortality ratio and the indirectly standardized rate. Then we compare Maine, Alaska, Florida and Utah with the United States, and set the result beside the ratio of directly standardized rates. Next we put a confidence interval on the ratio, and see why two such ratios cannot safely be compared with each other. Finally we say when each of the two methods is the right one.
 
@@ -27,11 +27,11 @@ $$\text{SMR} = \frac{O}{E}.$$
 
 An SMR of 1.10 means 10% more deaths than the standard rates predict for a population of that age structure. Multiplying by the standard population's crude rate $R_s$ gives the **indirectly standardized rate**, $\text{ISR} = \text{SMR} \times R_s$ (Anderson and Rosenberg, 1998, Technical notes, equations 4 and 5).
 
-Breslow and Day (1987, §2.3) trace the SMR to the eighteenth century, and its use for comparing occupations to Farr, in the Registrar General's report of 1855. They also show that it is a weighted average of the age-specific ratios $r_i/R_i$, with weights equal to the expected deaths $e_i = n_i R_i$:
+Breslow and Day (1987, §2.3(c)) trace the SMR to the eighteenth century (it was in use by 1786), and its use for comparing occupations to Farr, in the Registrar General's report of 1855. They also show that it is a weighted average of the age-specific ratios $r_i/R_i$, with weights equal to the expected deaths $e_i = n_i R_i$:
 
 $$\frac{\sum_i e_i (r_i/R_i)}{\sum_i e_i} = \frac{\sum_i n_i r_i}{E} = \frac{O}{E}.$$
 
-Suppose the study population's rates are a constant multiple $\theta$ of the standard rates. Then every ratio is $\theta$ and the SMR estimates it. These weights are the ones that minimize the variance of the estimate (Breslow and Day, 1987, §2.3).
+Suppose the study population's rates are a constant multiple $\theta$ of the standard rates. Then every ratio is $\theta$ and the SMR estimates it. These weights are the ones that minimize the variance of the estimate (Breslow and Day, 1987, §2.3(c)).
 
 ### Maine and Alaska against the United States
 
@@ -56,7 +56,7 @@ summing to $E = 5{,}854.3$ against $O = 6{,}208$ observed, so $\text{SMR} = 1.06
 
 The indirectly standardized rates multiply each SMR by the U.S. crude rate in 2021, 1,043.8 per 100,000. They are on the scale of that crude rate rather than of the 2000 standard.
 
-The last column divides each state's published adjusted rate by the U.S. adjusted rate, 879.7. Breslow and Day (1987, §2.3) call this ratio of directly standardized rates the **comparative mortality figure** (CMF). The SMR and the CMF tell the same story for every state, as Breslow and Day observe they usually do in practice. They never differ here by more than 0.025.
+The last column divides each state's published adjusted rate by the U.S. adjusted rate, 879.7. Breslow and Day (1987, §2.3(a)) call this ratio of directly standardized rates the **comparative mortality figure** (CMF). The SMR and the CMF tell the same story for every state, as Breslow and Day observe they usually do in practice. They never differ here by more than 0.025.
 
 **Example (what an SMR of 1 does not show).** Maine's SMR is 1.0004, and its exact interval contains 1, but that does not show that Maine's death rates matched the nation's at every age. Here is what the SMR does say. Maine's crude death rate was 21% above the nation's (1,258.4 against 1,043.8). The SMR says that the whole of that excess is accounted for by its age structure: for a population of its ages, Maine recorded almost exactly the deaths the national rates predict.
 
@@ -70,7 +70,7 @@ It puts Maine 1.1% above the nation.
 
 ### A confidence interval for the SMR
 
-Where did the exact intervals in the table come from? The idea is to treat the standard rates as fixed, which is reasonable when the standard population is much larger than the study population. Then $E$ is a constant and all the random variation is in $O$, a Poisson count. An interval for its mean, divided by $E$, is an interval for the SMR. Breslow and Day (1987, §2.3) use the exact Poisson limits. With the gamma quantiles of [[crude-rates-and-their-precision|Crude Rates and Their Precision]],
+Where did the exact intervals in the table come from? The idea is to treat the standard rates as fixed, which is reasonable when the standard population is much larger than the study population. Then $E$ is a constant and all the random variation is in $O$, a Poisson count. An interval for its mean, divided by $E$, is an interval for the SMR. Breslow and Day (1987, §2.3(e)) use the exact Poisson limits. With the gamma quantiles of [[crude-rates-and-their-precision|Crude Rates and Their Precision]],
 
 $$\text{SMR}_L = \frac{G^{-1}_{O}(0.025)}{E}, \qquad \text{SMR}_U = \frac{G^{-1}_{O+1}(0.975)}{E}.$$
 
@@ -84,7 +84,7 @@ For small counts they diverge. Suppose an occupational cohort records 12 deaths 
 
 An SMR compares one population with the standard. Is it safe to compare two populations' SMRs with each other? Less so. Each SMR weights the age-specific ratios by its own population's expected deaths. An older population's SMR is dominated by the ratios at old ages, and a younger one's by those at younger ages.
 
-Breslow and Day (1987, §2.3, Table 2.13) give an example, after Kilpatrick (1963), in which one cohort has the higher death rate at every age and yet the lower SMR. They quote Kilpatrick: "the ratio of two CMFs is a CMF but the ratio of two SMRs is not an SMR". Ratios of directly standardized rates are always weighted averages of the age-specific rate ratios, and so never show this reversal. For two populations A and B with positive rates, standardized to the same weights,
+Breslow and Day (1987, §2.3(f), Table 2.13) give an example, after Kilpatrick (1963), in which one cohort has the higher death rate at every age and yet the lower SMR. They quote Kilpatrick: "the ratio of two CMFs is a CMF but the ratio of two SMRs is not an SMR". Ratios of directly standardized rates are always weighted averages of the age-specific rate ratios, and so never show this reversal. For two populations A and B with positive rates, standardized to the same weights,
 
 $$\frac{\text{DSR}_A}{\text{DSR}_B} = \frac{\sum_i w_i r_{Ai}}{\sum_i w_i r_{Bi}} = \frac{\sum_i (w_i r_{Bi})\,(r_{Ai}/r_{Bi})}{\sum_i w_i r_{Bi}},$$
 
