@@ -134,3 +134,25 @@ and check their pages with pagecheck.py.
                                          # predictors, the tower property; within and between persons; binomial and
                                          # Poisson mixtures; random sums and thin conditioning events on 30 seeds;
                                          # writes data/<slug>.json for the figure (about 1 to 2 minutes)
+
+## Information Theory unit: coding and perplexity, differential entropy, maximum entropy
+
+    perplexity-and-source-coding.py      # Kraft, McMillan and Huffman checked exhaustively on small cases; Shannon and
+                                         # Huffman codes for the vowels and the 65 characters; block codes; Kraft sums and
+                                         # cross-entropies of the gamma, delta, variable byte and Rice codes on the Reuters
+                                         # gaps (../indexing loaders, NLTK); character n-gram perplexities (context 0 to 6);
+                                         # BPE token models; zlib and bz2. Needs the repository .venv (tokenizers 0.23.3);
+                                         # writes data/<slug>.json for the figure (about 1 to 3 min)
+    differential-entropy.py              # closed forms against integrals; NHANES pressures binned at six widths; the limit
+                                         # of binned entropy (normal, exponential, uniform); divergence between normals and
+                                         # its binned versions; gaps to the Gaussian; mutual information of two readings;
+                                         # the Gaussian channel. System Python (pandas through ../applied-statistics);
+                                         # writes data/<slug>.json for the figure (about 1 min)
+    maximum-entropy-distributions.py     # the theorem on 200 seeded competitors (seeds 0..199); gaps of "oil" and pooled
+                                         # gaps against the geometric; Poisson against geometric; densities with equal
+                                         # constraints; softmax temperatures on the characters after T; the wheat/grain
+                                         # table; a die with mean 4.5. Either Python (standard library, NLTK);
+                                         # writes data/<slug>.json for the figures (about 1 to 2 min)
+
+Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.py` (also loads the pressures) and
+`maximum-entropy-distributions.py` read the JSON these scripts write to `data/`.
