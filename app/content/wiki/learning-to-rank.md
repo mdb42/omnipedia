@@ -9,7 +9,7 @@ The [[probabilistic-retrieval|probabilistic retrieval]] unit ended with several 
 
 **Learning to rank** is the use of supervised machine learning to build a ranking function. Each query-document pair is described by a vector of **features**, numbers computed from the query, the document or both. A model is trained on queries whose documents have been judged, and learns to score pairs so that sorting by score puts the more relevant documents first. Manning, Raghavan and Schütze (2008, §15.4) introduce the idea in their chapter on support vector machines, as an application of classification. The [[zones-and-weighted-zone-scoring|weighted zone scoring]] article already learned one such combination, the weights of a document's zones, from judgments (§6.1.2).
 
-Here is the route. First we treat ranking as classification and work the textbook's two-feature example. Then we see why ranking is better posed as ordering, and derive the three families of training objectives: pointwise, pairwise and listwise. Next we train all three on Cranfield with eight features and compare them with BM25 in cross-validation. Finally we look at where learning to rank pays off and where it went next. The article assumes [[vector-space-classification|linear classifiers]] and [[classification-evaluation|evaluating classifiers]] from this unit, and [[ndcg|nDCG]].
+Here is the route. First we treat ranking as classification and work the textbook's two-feature example. Then we see why ranking is better posed as ordering, and derive the three families of training objectives: pointwise, pairwise and listwise. Next we train all three on Cranfield with eight features and compare them with BM25 in cross-validation. Finally we look at where learning to rank pays off and where it went next. The article assumes [[vector-space-classification|linear classifiers]] and [[classification-evaluation|evaluating classifiers]] from this unit, and [[ndcg|nDCG]]. The library unit [[learning-to-rank-methods|Learning to Rank Methods]] derives each method named here in full, and adds learning from clicks.
 
 ## Ranking as classification
 
@@ -58,18 +58,18 @@ All three train the same kind of model, a function $f(\mathbf{x})$ that gives a 
 
 Here is the idea in one sentence: turn each pair of documents for the same query, one more relevant than the other, into a training example, and penalize the model when it scores the less relevant one higher.
 
-**Ranking SVM.** For documents $d_i$ and $d_j$ with feature vectors $\Psi(d_i, q)$ and $\Psi(d_j, q)$, form the difference
+**Ranking SVM.** For documents $d_i$ and $d_j$ with feature vectors $\psi(d_i, q)$ and $\psi(d_j, q)$, form the difference
 
-$$\Phi(d_i, d_j, q) = \Psi(d_i, q) - \Psi(d_j, q).$$
+$$\Phi(d_i, d_j, q) = \psi(d_i, q) - \psi(d_j, q).$$
 
 If $d_i$ was judged more relevant, the model should satisfy $\mathbf{w}^{\mathsf{T}} \Phi(d_i, d_j, q) > 0$. The ranking SVM, which Cao et al. (2007) credit to Herbrich and colleagues, finds $\mathbf{w}$ by minimizing $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w} + C \sum \xi_{i,j}$ subject to $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) \ge 1 - \xi_{i,j}$ and $\xi_{i,j} \ge 0$ for every such pair (Manning, Raghavan, and Schütze, 2008, eqs. 15.18 to 15.20). Every symbol has a meaning carried over from the support vector machine:
 
-- $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\Psi(d_i, q)) - f(\Psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
+- $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\psi(d_i, q)) - f(\psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
 - $\xi_{i,j} \ge 0$ is the **slack variable** of the pair, the amount by which the pair falls short of that requirement. Pairs are formed within each query, and the sum runs over every judged pair of every training query; Joachims (2002) writes $\xi_{i,j,k}$, with $k$ the query. The slack is zero for a pair ordered correctly with room to spare, and at the optimum it exceeds 1 for a pair ordered wrongly.
 - $C > 0$ is the cost charged for each unit of slack. A large $C$ insists on ordering the training pairs correctly, and a small $C$ accepts some misordered pairs in exchange for a smaller $\mathbf{w}$.
 - $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}$ is half the squared length of $\mathbf{w}$. Making it small makes the margin $2/\lVert \mathbf{w} \rVert$ wide.
 
-This is the soft-margin problem stated in [[vector-space-classification|vector space classification]] and derived, with the margin $2/\lVert \mathbf{w} \rVert$, in the library's [[support-vector-machines|support vector machines]]. The training points are the difference vectors, one for each pair, written with the more relevant document first so that every label is $+1$. There is no intercept, because an intercept added to both scores would cancel in their difference. It is a two-class SVM on difference vectors. That page derives the dual of the separable problem, states the soft-margin dual with a citation without deriving it, and derives the equivalent hinge-loss formulation. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments.
+This is the soft-margin problem stated in [[vector-space-classification|vector space classification]] and derived, with the margin $2/\lVert \mathbf{w} \rVert$, in the library's [[support-vector-machines|support vector machines]]. The training points are the difference vectors, one for each pair, written with the more relevant document first so that every label is $+1$. There is no intercept, because an intercept added to both scores would cancel in their difference. It is a two-class SVM on difference vectors. That page derives the dual of the separable problem, states the soft-margin dual with a citation without deriving it, and derives the equivalent hinge-loss formulation. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments. [[ranking-svm|Ranking SVM]] proves the reduction to difference vectors, solves the problem exactly on small cases, and works through those preferences from clicks.
 
 **RankNet.** Burges and colleagues (2005) gave the pairwise idea a probabilistic loss, trained by gradient descent. The model scores two documents, $s_i = f(\mathbf{x}_i)$ and $s_j = f(\mathbf{x}_j)$, and the difference becomes the probability that $d_i$ should rank above $d_j$:
 
@@ -87,7 +87,7 @@ $$C = -\log P_{ij} = \log \frac{1}{P_{ij}} = \log\big(1 + e^{-\sigma(s_i - s_j)}
 
 $$\lambda_{ij} = \frac{\partial C}{\partial s_i} = \frac{1}{1 + e^{-\sigma \Delta}} \cdot \big( -\sigma\, e^{-\sigma \Delta} \big) = \frac{-\sigma\, e^{-\sigma \Delta}}{1 + e^{-\sigma \Delta}} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}},$$
 
-where the last step multiplies numerator and denominator by $e^{\sigma \Delta}$. The loss depends on the scores only through $\Delta$, and $\partial \Delta / \partial s_j = -1$, so $\partial C / \partial s_j = -\lambda_{ij}$. Burges calls the $\lambda$s forces. Each document collects one from every pair it belongs to, and the sum says how far and in which direction its score should move.
+where the last step multiplies numerator and denominator by $e^{\sigma \Delta}$. The loss depends on the scores only through $\Delta$, and $\partial \Delta / \partial s_j = -1$, so $\partial C / \partial s_j = -\lambda_{ij}$. Burges calls the $\lambda$s forces. Each document collects one from every pair it belongs to, and the sum says how far and in which direction its score should move. [[ranknet|RankNet]] derives the cost for any target and proves that the forces factor into one lambda per document.
 
 ## Optimizing the measure directly
 
@@ -99,7 +99,7 @@ Here is the problem in numbers. Take ten documents for a query with one relevant
 
 $$\lambda_{ij} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}}\, \big|\Delta \mathrm{NDCG}_{ij}\big|.$$
 
-A misordered pair near the top of the current ranking now pushes much harder than one far down. Burges (2010, §4) reports that this was found empirically to optimize nDCG directly, and that replacing nDCG by another measure, such as MAP, adapts the method to that measure.
+A misordered pair near the top of the current ranking now pushes much harder than one far down. Burges (2010, §4) reports that this was found empirically to optimize nDCG directly, and that replacing nDCG by another measure, such as MAP, adapts the method to that measure. [[lambdarank-and-lambdamart|LambdaRank and LambdaMART]] derives $\lvert \Delta \mathrm{NDCG}_{ij} \rvert$, the cost these gradients come from when the ranks are held fixed, and LambdaMART's Newton step in each leaf, with one boosting round by hand.
 
 **LambdaMART** combines the same $\lambda$ gradients with gradient-boosted regression trees, a model that is built by adding small trees, each fitted to the current gradients (Wu, Burges, Svore, and Gao, 2010; see [[boosting]]). Unlike a linear model, the trees can learn interactions between features. An ensemble of twelve rankers, eight of them LambdaMART models, won Track 1 of the 2010 Yahoo! Learning to Rank Challenge (Burges, 2010; Chapelle and Chang, 2011). PubMed's Best Match ranking, described in [[search-in-professional-domains|search in professional domains]], re-ranks BM25's candidates with LambdaMART trained on clicks from PubMed's search logs (Fiorini et al., 2018).
 
@@ -109,7 +109,7 @@ The listwise approach defines the loss on the whole candidate list. **ListNet** 
 
 $$P_s(j) = \frac{e^{s_j}}{\sum_{k} e^{s_k}}.$$
 
-The judged relevance labels $y_j$ are turned into a distribution $P_y(j)$ the same way, and the loss is the cross entropy between them, $-\sum_j P_y(j) \log P_s(j)$. A model whose scores put the most probability on the most relevant documents has a low loss. Cao et al. compared ListNet with three pairwise methods, Ranking SVM, RankBoost and RankNet, on three retrieval datasets. It outperformed RankNet and RankBoost on all three. Ranking SVM could be run on only two of them: ListNet beat it on every measure on one and on most measures on the other.
+The judged relevance labels $y_j$ are turned into a distribution $P_y(j)$ the same way, and the loss is the cross entropy between them, $-\sum_j P_y(j) \log P_s(j)$. A model whose scores put the most probability on the most relevant documents has a low loss. Cao et al. compared ListNet with three pairwise methods, Ranking SVM, RankBoost and RankNet, on three retrieval datasets. It outperformed RankNet and RankBoost on all three. Ranking SVM could be run on only two of them: ListNet beat it on every measure on one and on most measures on the other. [[listwise-losses|Listwise losses]] builds these probabilities from the Plackett–Luce model of permutations and derives ListNet and ListMLE with their gradients.
 
 ## An experiment on Cranfield
 
@@ -128,7 +128,7 @@ Every candidate is described by eight features, most of them scores from earlier
 7. proximity, the reciprocal of the smallest distance in tokens between two different query terms, a version of the textbook's window width;
 8. the logarithm of the abstract's length.
 
-Each feature is rescaled to run from 0 to 1 within each query's candidates. Raw BM25 scores differ greatly between queries, and only comparisons within a query matter.
+Each feature is rescaled to run from 0 to 1 within each query's candidates. Raw BM25 scores differ greatly between queries, and only comparisons within a query matter. [[features-for-ranking|Features for ranking]] catalogs the features of the LETOR benchmark and proves what such normalization can and cannot change.
 
 Before any learning, each feature alone can re-rank the candidates. MAP over all 225 queries, rounded to three decimals:
 
@@ -187,14 +187,14 @@ The trace shows why. With RankNet's weights from all queries, which give the sam
 On Cranfield, learning had little to work with: few features, all variations on term matching, and a small number of judged queries. The settings in which learning to rank became standard differ on each count.
 
 - **Many and different signals.** Web search combines text matches over many fields with link-based authority such as [[pagerank|PageRank]], freshness, and the behavior of past users (see [[how-web-search-answers-a-query|how web search answers a query]]). Such signals are not variations on one another, and no single formula combines them well.
-- **Much more training data.** The two datasets released for the Yahoo! challenge held about 36,000 queries and 883,000 documents, described by 700 different features (Chapelle and Chang, 2011). Logs of clicks supply preferences at a far larger scale, although clicks are biased toward the top of the ranking, as [[online-evaluation|online evaluation]] shows.
+- **Much more training data.** The two datasets released for the Yahoo! challenge held about 36,000 queries and 883,000 documents, described by 700 different features (Chapelle and Chang, 2011). Logs of clicks supply preferences at a far larger scale, although clicks are biased toward the top of the ranking, as [[online-evaluation|online evaluation]] shows; [[learning-from-clicks|learning from clicks]] derives a training loss that corrects for the bias.
 - **Nonlinear models.** Gradient-boosted trees such as LambdaMART learn interactions and transformations that a linear model cannot.
 
 The textbook places the ideas in history. Learned ranking was pioneered in the late 1980s and early 1990s, by Fuhr among others, but "limited training data and poor machine learning techniques meant that these pieces of work achieved only middling results" (§15.5). Section 15.4.2 expects the use of learned ranking to grow, because hand tuning "has to be done again for each new document collection and class of users" (§15.4.2).
 
 ### Neural re-rankers
 
-The same two-stage design now often ends in a neural network that reads the query and the document text together. Nogueira and Cho (2019) fine-tuned the pretrained language model BERT to estimate how relevant a passage is to a query, and used it to re-rank the passages BM25 retrieved. It outperformed previous methods by a large margin on two passage ranking benchmarks, MS MARCO and TREC-CAR. Their model was trained pointwise, as a binary classifier of relevance with a cross-entropy loss, which is a reminder that the simplest formulation of learning to rank remains useful when the model is powerful enough to learn its own features.
+The same two-stage design now often ends in a neural network that reads the query and the document text together. Nogueira and Cho (2019) fine-tuned the pretrained language model BERT to estimate how relevant a passage is to a query, and used it to re-rank the passages BM25 retrieved. It outperformed previous methods by a large margin on two passage ranking benchmarks, MS MARCO and TREC-CAR. Their model was trained pointwise, as a binary classifier of relevance with a cross-entropy loss, which is a reminder that the simplest formulation of learning to rank remains useful when the model is powerful enough to learn its own features. Such a model is called a cross-encoder. [[sentence-and-passage-encoders|Sentence and passage encoders]] contrasts it with the bi-encoder of dense retrieval, which encodes query and passage apart, and [[hard-negatives-and-distillation|hard negatives and distillation]] trains a bi-encoder on a cross-encoder's scores.
 
 ## Worked problems
 

@@ -143,7 +143,7 @@ The factor $\nu$ is the **learning rate**, discussed below. Friedman's algorithm
 - **Absolute error**, $L = |y - f|$: the pseudo-residual is the sign of the residual, and each leaf's value is the median residual in it, which makes the fit resistant to outliers ([[regression-loss-functions|Loss Functions for Regression]]).
 - **Logistic loss** for classification: the pseudo-residual is $y_i - p_i$, the difference between the 0/1 outcome and the current predicted probability.
 
-So gradient boosting extends boosting to regression, to robust losses and to probability estimation, with a regression tree as the weak learner throughout (Friedman, 2001; Hastie et al., 2009, Table 10.2).
+So gradient boosting extends boosting to regression, to robust losses and to probability estimation, with a regression tree as the weak learner throughout (Friedman, 2001; Hastie et al., 2009, Table 10.2). The ranker LambdaMART replaces the exact minimization of step 4 by one Newton step in each leaf, which [[lambdarank-and-lambdamart|LambdaRank and LambdaMART]] derives.
 
 ## Gradient boosting by hand
 

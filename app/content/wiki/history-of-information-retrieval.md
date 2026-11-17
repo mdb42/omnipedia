@@ -126,14 +126,14 @@ By the 2000s, web search engines used hundreds of signals: several text-matching
 
 The most recent shift replaces hand-designed representations with learned ones. It came in four steps:
 
-- **Word embeddings** came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora. They represent words as vectors in which related words lie close together, a partial answer to vocabulary mismatch.
+- **Word embeddings** came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora. They represent words as vectors in which related words lie close together, a partial answer to vocabulary mismatch. [[word-embeddings|Word embeddings]] derives what such training computes.
 - **Neural re-ranking.** In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at re-ranking candidates retrieved by BM25.
-- **Dense retrieval** followed. Queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance.
+- **Dense retrieval** followed. Queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020; [[dense-passage-retrieval|dense passage retrieval]] describes their system). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance.
 - **Retrieval-augmented generation** connects retrieval to large language models, which answer a question by reading passages a retriever has supplied (Lewis et al., 2020).
 
 Learned representations give the history a new, automatic route to the Arctic document D, which contains none of the query words. Earlier methods could reach it only through a human indexer's subject headings, or through query expansion if D happened to share the added words. A model trained on enough text can, in principle, place *polar bears losing sea-ice habitat* near *Arctic biodiversity* without either.
 
-**Example (BM25 after dense retrieval).** Dense retrieval can match meaning rather than words, and BM25 is still not obsolete. The BEIR benchmark tests systems on collections different from those they were trained on. There BM25 remained competitive with, and on several collections better than, the dense retrievers of the time (Thakur et al., 2021). Production systems commonly use a fast lexical method to retrieve candidates and a neural model to re-rank them.
+**Example (BM25 after dense retrieval).** Dense retrieval can match meaning rather than words, and BM25 is still not obsolete. The BEIR benchmark tests systems on collections different from those they were trained on. There BM25 remained competitive with, and on several collections better than, the dense retrievers of the time (Thakur et al., 2021). [[limits-of-single-vector-retrieval|Limits of single-vector retrieval]] gives the BEIR table and sets out the conditions under which BM25 wins. Production systems commonly use a fast lexical method to retrieve candidates and a neural model to re-rank them.
 
 ## Problems, answers, and where they are taught
 
@@ -177,7 +177,7 @@ Nearly every idea in this history now sits inside a working search engine. Luhn'
 - Buckland, M. K. (1992). Emanuel Goldberg, electronic document retrieval, and Vannevar Bush's Memex. *Journal of the American Society for Information Science*, 43(4), 284–294.
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
 - Bush, V. (1945). As we may think. *The Atlantic Monthly*, 176(1), 101–108.
-- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. *Proceedings of Machine Learning Research*, 14, 1–24.
+- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
 - Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194.
 - Fuhr, N. (1989). Optimum polynomial retrieval functions based on the probability ranking principle. *ACM Transactions on Information Systems*, 7(3), 183–204.
 - Harman, D. (2019). Information retrieval: The early years. *Foundations and Trends in Information Retrieval*, 13(5), 425–577.

@@ -122,7 +122,7 @@ The model's ideas did not disappear when other models surpassed it. They were re
 
 **BM25** keeps the vector space model's ingredients: a dampened term frequency, an IDF, and a tunable length normalization. But it motivates their form with a probabilistic model (see [[okapi-bm25|Okapi BM25]]). In many respects it is a pivoted, saturated TF-IDF with a theory behind it.
 
-**Dense retrieval** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not.
+**[[text-embeddings-and-dense-retrieval|Dense retrieval]]** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not. What one learned vector per passage cannot hold is the subject of [[limits-of-single-vector-retrieval|limits of single-vector retrieval]].
 
 ## Worked problems
 

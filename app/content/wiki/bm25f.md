@@ -215,7 +215,7 @@ BM25F combines fields before saturating, but it still adds up over query terms. 
 
 ## Choosing the weights
 
-The site's weights came from a grid search on known-item queries. In general the weights are chosen the same way, by tuning on judged queries, with more to tune. BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments. The usual method optimizes a measure such as [[ndcg|nDCG]] over a grid, or with coordinate search, one parameter at a time.
+The site's weights came from a grid search on known-item queries. [[ranknet|RankNet]] works through learning them instead from graded judgments with a pairwise cost, and states what that experiment can and cannot show. In general the weights are chosen the same way, by tuning on judged queries, with more to tune. BM25F has more parameters than BM25: a weight and a length normalization parameter for every field, plus $k_1$. They are tuned on queries with relevance judgments. The usual method optimizes a measure such as [[ndcg|nDCG]] over a grid, or with coordinate search, one parameter at a time.
 
 Typical findings give high weights to the title and to anchor text, which are short and written to describe the page, and lower weights to the body. Anchor text is aggregated from all links pointing to a page, so its length varies enormously. Fields of such different lengths were the reason for giving each field its own $b$ (Zaragoza et al., 2004).
 

@@ -173,7 +173,7 @@ Indexes for geometric search are built to find the nearest point by distance. A 
 
 **Proof.** The new coordinate adds $M^2 - \lvert \vec{d} \rvert^2$ to the squared length of $\vec{d}$, so every $\hat{d}$ has length exactly $M$. The query's new coordinate is 0, so $\hat{q} \cdot \hat{d} = \vec{q} \cdot \vec{d}$ and $\lvert \hat{q} \rvert = \lvert \vec{q} \rvert$. The expansion above gives $\lvert \hat{q} - \hat{d} \rvert^2 = \lvert \vec{q} \rvert^2 + M^2 - 2\, \vec{q} \cdot \vec{d}$. Only the last term depends on the document, so the distance decreases exactly as the dot product increases.
 
-On the running example $M = 2.611$, the length of $d_4$. The appended coordinates are 2.573, 2.505, 2.372 and 0, and the distances from $\hat{q}$ are 2.594, 2.593, 2.559 and 2.605 for $d_1$ to $d_4$. Sorted, they give $d_3$, $d_2$, $d_1$, $d_4$, the dot-product order of the table.
+On the running example $M = 2.611$, the length of $d_4$. The appended coordinates are 2.573, 2.505, 2.372 and 0, and the distances from $\hat{q}$ are 2.594, 2.593, 2.559 and 2.605 for $d_1$ to $d_4$. Sorted, they give $d_3$, $d_2$, $d_1$, $d_4$, the dot-product order of the table. [[similarity-measures-for-embeddings|Similarity measures for embeddings]] proves the other reductions among dot product, distance and cosine, and what this one costs an approximate index.
 
 The cosine compares any two vectors, not only a query with a document. The next section uses it to compare documents with each other.
 
@@ -247,7 +247,7 @@ A seeded simulation agrees with the proposition. For each dimension it draws 20,
 | 1,000 | 0.032 | 0.032 | 1.11 [1.11, 1.11] |
 | 10,000 | 0.010 | 0.010 | 1.03 [1.03, 1.03] |
 
-The brackets in the last column are the quartiles over the 30 runs. The ratio for $m = 6$ varies widely from run to run and should be read as "about 6". (The ratio is left out for $m = 2$, where one of 1,000 points on a circle lies almost on top of the query and the ratio is in the hundreds.) The last column is explained by the proposition together with the one on unit vectors. The distance between two unit vectors is $\sqrt{2(1 - \cos\theta)}$, so when every cosine is close to 0 every distance is close to $\sqrt{2}$, and the nearest and the farthest of the random points are almost equally far away. Beyer, Goldstein, Ramakrishnan, and Shaft (1999, Theorem 1) proved a general form of this: for a fixed number of points drawn independently from one distribution and a query drawn independently of them, if the variance of the distance (raised to any fixed power $p$), divided by the square of its mean, tends to 0 as the dimension grows, the ratio of the farthest distance to the nearest converges to 1 in probability. The table's last column is a measurement of that convergence for uniformly random directions, not a proof of it.
+The brackets in the last column are the quartiles over the 30 runs. The ratio for $m = 6$ varies widely from run to run and should be read as "about 6". (The ratio is left out for $m = 2$, where one of 1,000 points on a circle lies almost on top of the query and the ratio is in the hundreds.) The last column is explained by the proposition together with the one on unit vectors. The distance between two unit vectors is $\sqrt{2(1 - \cos\theta)}$, so when every cosine is close to 0 every distance is close to $\sqrt{2}$, and the nearest and the farthest of the random points are almost equally far away. Beyer, Goldstein, Ramakrishnan, and Shaft (1999, Theorem 1) proved a general form of this: for a fixed number of points drawn independently from one distribution and a query drawn independently of them, if the variance of the distance (raised to any fixed power $p$), divided by the square of its mean, tends to 0 as the dimension grows, the ratio of the farthest distance to the nearest converges to 1 in probability. The table's last column is a measurement of that convergence for uniformly random directions, not a proof of it. [[nearest-neighbor-search-in-high-dimensions|Nearest neighbor search in high dimensions]] proves the theorem under the same hypotheses, with a bound for each dimension from Chebyshev's inequality.
 
 Two consequences matter for this topic.
 
@@ -320,7 +320,7 @@ Every number in the running example is computed by `tools/experiments/vsm/runnin
 ## References
 
 - Bachrach, Y., Finkelstein, Y., Gilad-Bachrach, R., Katzir, L., Koenigstein, N., Nice, N., and Paquet, U. (2014). Speeding up the Xbox recommender system using a Euclidean transformation for inner-product spaces. In *Proceedings of RecSys 2014*, 257–264.
-- Beyer, K., Goldstein, J., Ramakrishnan, R., and Shaft, U. (1999). When is "nearest neighbor" meaningful? In *Proceedings of ICDT 1999*, 217–235.
+- Beyer, K., Goldstein, J., Ramakrishnan, R., and Shaft, U. (1999). When is "nearest neighbor" meaningful? In C. Beeri and P. Buneman (Eds.), *Database Theory: ICDT'99* (Lecture Notes in Computer Science, Vol. 1540, pp. 217–235). Springer.
 - Dubin, D. (2004). The most influential paper Gerard Salton never wrote. *Library Trends*, 52(4), 748–764.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 6.3. Cambridge University Press.
 - Salton, G., Wong, A., and Yang, C. S. (1975). A vector space model for automatic indexing. *Communications of the ACM*, 18(11), 613–620.

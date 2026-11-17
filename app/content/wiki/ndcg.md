@@ -7,7 +7,7 @@ topic: retrieval-evaluation
 
 For the query `jaguar habitat`, a recent survey of jaguar populations by range country is more useful than a general article about big cats that mentions jaguars. Both are more useful than a page about the car. Binary judgments flatten all of this to relevant or not. Precision, recall and [[mean-average-precision|average precision]] then reward a system equally for ranking the survey or the general article first. Most real search tasks have degrees of relevance, as [[relevance|relevance]] argues. This article builds the measure that rewards a system for placing the most relevant documents at the top.
 
-**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2000), is that measure. Its normalized form, **nDCG** (Järvelin and Kekäläinen, 2002), has been widely adopted, especially with machine-learned ranking (Manning, Raghavan, and Schütze, 2008, §8.4), and [[learning-to-rank|learning to rank]] optimizes it directly. It rests on two ideas:
+**Discounted cumulative gain** (DCG), introduced by Järvelin and Kekäläinen (2000), is that measure. Its normalized form, **nDCG** (Järvelin and Kekäläinen, 2002), has been widely adopted, especially with machine-learned ranking (Manning, Raghavan, and Schütze, 2008, §8.4), and [[learning-to-rank|learning to rank]] is designed to optimize it ([[lambdarank-and-lambdamart|LambdaRank and LambdaMART]] derives how a change in nDCG enters the training gradients, and what those methods can be shown to optimize; that they raise nDCG in practice is an empirical finding, not a theorem). It rests on two ideas:
 
 - documents contribute **gain** in proportion to how relevant they are;
 - the gain is **discounted** by how far down the ranking a document appears, because users are less likely to reach it.
@@ -269,7 +269,7 @@ The discount of nDCG was chosen, not derived. The next article, [[user-models-fo
 ## References
 
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
-- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. *Proceedings of Machine Learning Research*, 14, 1–24.
+- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
 - Chapelle, O., Metzler, D., Zhang, Y., and Grinspan, P. (2009). Expected reciprocal rank for graded relevance. In *Proceedings of CIKM 2009*, 621–630.
 - Järvelin, K., and Kekäläinen, J. (2000). IR evaluation methods for retrieving highly relevant documents. In *Proceedings of SIGIR 2000*, 41–48.
 - Järvelin, K., and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM Transactions on Information Systems*, 20(4), 422–446.

@@ -90,7 +90,7 @@ Models of this kind are the basis of the click models described below. To see wh
 
 The fraction of relevant results falls by a factor of about four from rank 2 to rank 10, but simulated clicks fall by a factor of more than ten. (Rank 1 has fewer relevant results than rank 2 for a Cranfield-specific reason. For 91 of the queries, BM25's first result is the document each query marks with the code −1, probably the paper the question was written from, which the judgments do not count as relevant; see [[test-collections|test collections]].) A raw click count would give the top result more than twenty times the clicks of the tenth. Yet the share of relevant results at the two ranks differs by a factor of three.
 
-Any metric built from clicks has to correct for the examination factor. It can model the factor, or, as interleaving does, arrange the experiment so that the factor affects both systems equally.
+Any metric built from clicks has to correct for the examination factor. It can model the factor, or, as interleaving does, arrange the experiment so that the factor affects both systems equally. [[learning-from-clicks|Learning from clicks]] takes the first route, with the examination model above and the reweighting of the next section, to train a ranker as well as to evaluate one. Clicks also yield preferences, a result clicked over one skipped above it, which [[ranking-svm|Ranking SVM]] uses as training pairs, following Joachims's earlier paper on clickthrough data.
 
 ## Interleaving
 

@@ -62,7 +62,7 @@ Least squares is no longer the natural criterion, because the outcomes are 0s an
 
 $$\ell(b_0, b_1) = \sum_{i=1}^{n} \bigl[\, y_i \ln p_i + (1 - y_i) \ln (1 - p_i) \,\bigr].$$
 
-The negative of $\ell$, averaged over observations, is the **cross-entropy** or **log loss**, the same quantity used to train the character model in [[bigram-language-model|The Bigram Language Model]]. Maximizing the likelihood and minimizing cross-entropy are the same thing.
+The negative of $\ell$, averaged over observations, is the **cross-entropy** or **log loss**, the same quantity used to train the character model in [[bigram-language-model|The Bigram Language Model]]. Maximizing the likelihood and minimizing cross-entropy are the same thing. [[ranknet|RankNet]] applies the same model and loss to pairs of documents, with the logistic function of the difference between two scores as the probability that the first document should rank above the second.
 
 ### The score equations
 

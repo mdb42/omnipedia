@@ -304,7 +304,7 @@ Gamma wins on size. Does it also win on speed? Usually not. Bit-level codes prod
 - **PForDelta** encodes blocks of, typically, 128 gaps with a fixed bit width chosen to fit most of them. It stores the few large exceptions separately, so that most values can be decoded with no branching (Zukowski, Héman, Nes, and Boncz, 2006).
 - **SIMD codecs** decode several integers at once using the vector instructions of modern processors, reaching billions of integers per second (Lemire and Boytsov, 2015).
 
-Pibiri and Venturini (2021) survey these and other methods. Production search engines typically use block-based codes of this kind. Lucene's postings format, for example, stores the delta between consecutive docIDs, which is the gap of this article, in packed blocks of fixed bit width, with skip data between blocks (Apache Software Foundation, Lucene documentation). Such engines often combine the codes with skip information that lets a query jump over blocks it does not need, which connects compression to the [[skip-pointers|skip pointers]] used in postings intersection.
+Pibiri and Venturini (2021) survey these and other methods. [[modern-postings-compression|Modern postings compression]] works these codes, and the Elias–Fano representation, bit by bit on the Reuters-21578 postings of this article. Production search engines typically use block-based codes of this kind. Lucene's postings format, for example, stores the delta between consecutive docIDs, which is the gap of this article, in packed blocks of fixed bit width, with skip data between blocks (Apache Software Foundation, Lucene documentation). Such engines often combine the codes with skip information that lets a query jump over blocks it does not need, which connects compression to the [[skip-pointers|skip pointers]] used in postings intersection.
 
 ## Making gaps smaller
 
@@ -314,7 +314,7 @@ Reuters-21578 shows the effect in a mild form. Its stories are numbered roughly 
 
 The same gap technique applies to the positions in a positional index. Positions within a document are stored as gaps between successive occurrences. Term frequencies, which are mostly small numbers, are encoded with the same variable-length codes.
 
-All of this compression is lossless, and it applies unchanged to any index whose postings are sorted integers. The vector indexes used for retrieval with learned embeddings are compressed differently: product quantization replaces each vector by a short code and loses information, so it belongs with the lossy methods of the first section (Jégou, Douze, and Schmid, 2011).
+All of this compression is lossless, and it applies unchanged to any index whose postings are sorted integers. The vector indexes used for retrieval with learned embeddings are compressed differently: [[product-quantization|product quantization]] replaces each vector by a short code and loses information, so it belongs with the lossy methods of the first section (Jégou, Douze, and Schmid, 2011).
 
 ## Summary
 

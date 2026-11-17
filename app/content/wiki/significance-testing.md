@@ -245,7 +245,7 @@ The power can be planned. The formula is the sample-size formula for a test of a
 
 $$n \approx (z_{1-\alpha/2} + z_{1-\beta})^2 \left(\frac{s_d}{\delta}\right)^2.$$
 
-For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics. (With the unrounded inputs, $s_d = 0.10933$ and $\delta = 0.02434$, the script gives 158.4; with the four-figure values printed here the product is 158.8.) That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]].
+For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics. (With the unrounded inputs, $s_d = 0.10933$ and $\delta = 0.02434$, the script gives 158.4; with the four-figure values printed here the product is 158.8.) That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]], and [[evaluating-embedding-models|evaluating embedding models]] applies it to comparisons of embedding models with BM25 on Cranfield.
 
 ## Pitfalls
 

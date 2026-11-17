@@ -131,7 +131,7 @@ Term-at-a-time scoring needs an accumulator for every document that contains any
 
 Here is the idea in one sentence: a document that cannot beat the weakest of the current top $k$ need not be scored. Saturation makes that check possible, because it bounds each term's contribution. Since $\frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + K_d} < k_1 + 1$ for any frequency, no document can get more than $(k_1 + 1)\,\mathrm{IDF}(t)$ from term $t$. A tighter bound is the largest contribution that actually occurs in the term's postings list, which can be computed once at indexing time.
 
-Once the top $k$ is full, its smallest score is a **threshold** $\theta$. A document's bound is the sum of the bounds of the terms it contains. If that bound does not exceed $\theta$, the document cannot enter the top $k$ and need not be scored. This is the principle behind the MaxScore and WAND algorithms (see [[search-at-scale|search at scale]]).
+Once the top $k$ is full, its smallest score is a **threshold** $\theta$. A document's bound is the sum of the bounds of the terms it contains. If that bound does not exceed $\theta$, the document cannot enter the top $k$ and need not be scored. This is the principle behind the MaxScore and WAND algorithms (see [[search-at-scale|search at scale]]). [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] states both algorithms in full and proves them safe.
 
 ### The example, with $k = 1$
 
@@ -223,7 +223,7 @@ Removing the constant factor changes nothing, as expected. Only the original IDF
 The implementation above keeps everything in memory and scores every document that contains any query term. Production systems change three things:
 
 1. **Compressed postings on disk**, decoded as they are read (see [[index-compression|index compression]]).
-2. **Document-at-a-time evaluation with dynamic pruning**, as traced above. Methods such as WAND go further than the simple bound check. They use the bounds to jump over long stretches of postings lists without decoding them (see [[computing-vector-scores|computing vector scores]] and [[search-at-scale|search at scale]]).
+2. **Document-at-a-time evaluation with dynamic pruning**, as traced above. Methods such as WAND go further than the simple bound check. They use the bounds to jump over long stretches of postings lists without decoding them (see [[computing-vector-scores|computing vector scores]] and [[search-at-scale|search at scale]]). [[block-max-indexes|Block-max indexes]] store a bound for every block of a list as well, so that a skip can rest on the bound of the stretch being passed over.
 3. **Precomputed impacts.** Some systems store, in place of the term frequency, the term's entire contribution to the document's score, quantized to a few bits. Scoring then becomes pure addition, at the cost of fixing $k_1$ and $b$ at indexing time. This site's search box does the same for its instant results: the server precomputes each term's [[bm25f|BM25F]] contribution to each article, and the browser only adds.
 
 For research, toolkits such as Anserini (Yang, Fang, and Lin, 2017), built on Lucene, and its Python interface Pyserini provide BM25 with documented settings and published baselines on standard collections. That makes results reproducible.
