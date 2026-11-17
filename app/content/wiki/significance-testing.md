@@ -5,9 +5,9 @@ tags: information retrieval, evaluation, statistics, significance testing
 topic: retrieval-evaluation
 ---
 
-[[test-collections|Test collections]] opened with a question: does a stemmer improve retrieval? On Cranfield's 225 queries, BM25 with the [[porter-stemmer|Porter stemmer]] reaches a [[mean-average-precision|mean average precision]] of 0.307, and without it 0.282. But average precision varies greatly from query to query. The same system may score 0.9 on an easy query and 0.05 on a hard one, and the difference between two systems is usually much smaller than the difference between queries. Is a gain of 0.024 a real improvement, or an accident of which queries happened to be in the collection?
+[[test-collections|Test collections]] opened with the question of whether a stemmer improves retrieval. On Cranfield's 225 queries, BM25 with the [[porter-stemmer|Porter stemmer]] reaches a [[mean-average-precision|mean average precision]] of 0.307, and without it 0.282. But average precision varies greatly from query to query. The same system may score 0.9 on an easy query and 0.05 on a hard one, and the difference between two systems is usually much smaller than the difference between queries. A gain of 0.024 may be a real improvement, or an accident of which queries happened to be in the collection.
 
-**Significance testing** is the standard way to decide. It asks how likely a difference this large would be if the two systems were really equally effective. The general logic of a test, the p-value, and its common misreadings have their home in the statistics course, in [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]]. This article assumes them and covers what is specific to comparing retrieval systems: the evidence comes in pairs, one pair of scores per topic; topic sets are small; and the scores are bounded and often skewed. The information retrieval course did not cover significance testing, but anyone comparing retrieval systems needs it.
+**Significance testing** is the standard way to decide between the two. It asks how likely a difference this large would be if the two systems were really equally effective. The general logic of a test, the p-value, and its common misreadings have their home in the statistics course, in [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]]. This article assumes them and covers what is specific to comparing retrieval systems: the evidence comes in pairs, one pair of scores per topic; topic sets are small; and the scores are bounded and often skewed. The information retrieval course did not cover significance testing, but anyone comparing retrieval systems needs it.
 
 Here is the route. First we see why the topic is the unit of evidence and why the comparison is paired. Then we work five common tests on a small ten-topic example built so that they disagree, and see why they do. Next we return to the stemmer on Cranfield, where the tests agree. Finally we ask how many topics an experiment needs, and what goes wrong when many comparisons are made.
 
@@ -39,6 +39,8 @@ $$t = \frac{0.036}{0.0306 / \sqrt{10}} = 3.72,$$
 
 with $n - 1 = 9$ degrees of freedom. The two-sided p-value is 0.005. Under the t-test, the improvement is significant.
 
+**Stated exactly.** The null hypothesis is that the per-topic differences are independent draws from a normal distribution with mean zero. Under it, $t$ follows Student's t distribution with $n - 1$ degrees of freedom, and the two-sided p-value is $P(\lvert T \rvert \ge \lvert t \rvert)$ for $T$ with that distribution. The statistics course derives the test, with its assumptions, in [[paired-samples-t-test|the paired samples t-test]].
+
 ### The calculation step by step
 
 Each step has a reason, so it is worth doing once by hand.
@@ -59,19 +61,19 @@ The squares sum to $84.4 \times 10^{-4} = 0.00844$. The sample variance divides 
 
 **4. The ratio.** $t = 0.036/0.00968 = 3.72$: the observed mean is 3.7 standard errors from zero.
 
-**5. The reference distribution.** If the true mean difference were zero and the differences normal, $t$ would follow Student's t distribution with 9 degrees of freedom. It has heavier tails than the [[normal-distribution|normal distribution]], because $s_d$ is itself an estimate from only ten numbers and is sometimes too small; [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] derives it. For a two-sided test at 0.05 the critical value is 2.262 (against 1.96 for the normal). The probability of $|t| \geq 3.72$ is 0.0048.
+**5. The reference distribution.** If the true mean difference were zero and the differences normal, $t$ would follow Student's t distribution with 9 degrees of freedom. It has heavier tails than the [[normal-distribution|normal distribution]], because $s_d$ is itself an estimate from only ten numbers and is sometimes too small; [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]] derives it. For a two-sided test at 0.05 the critical value is 2.262 (against 1.96 for the normal). The probability of $|t| \geq 3.72$ is 0.0048. That number is the area in the two tails of the t density beyond $\pm 3.72$, computed by software (the script integrates the density numerically and agrees with scipy). A printed table gives the same verdict without it: the two-sided 0.005 critical value for 9 degrees of freedom is 3.690, and 3.72 lies just beyond it, so $p$ is just under 0.005.
 
 The same numbers give a 95% [[confidence-intervals|confidence interval]] for the true difference, $\bar{d} \pm 2.262 \times 0.00968 = [0.014, 0.058]$. The interval excludes zero exactly when the two-sided test is significant at 0.05. It also says more than the p-value: the data are consistent with an improvement as small as 0.014 or as large as 0.058.
 
-The t-test assumes the differences are roughly normal. Per-topic differences in IR measures often are not, since they are bounded between −1 and 1 and sometimes dominated by a few topics. With fifty or more topics the test is fairly robust to this, but with few topics the assumption matters. The next two tests drop it.
+The t-test assumes the differences are roughly normal. Per-topic differences in IR measures often are not, since they are bounded between −1 and 1 and sometimes dominated by a few topics. On TREC runs of fifty topics, Smucker, Allan, and Carterette (2007) found that the t-test's p-values agreed closely with those of the randomization test, which does not assume normality, so at that size the assumption did little harm on their data. With few topics the assumption matters. The next two tests drop it.
 
 ## The sign test
 
 The **sign test** ignores how large each difference is and counts only its direction. If the systems were equal, each topic would be equally likely to favor either system. The number of topics favoring B would then follow a [[binomial-distribution|binomial distribution]] with probability 1/2.
 
-**Check your understanding.** B wins 8 of the 10 topics. If each topic were a fair coin, is 8 heads in 10 tosses unusual enough to be significant at 0.05?
+**Example (eight wins in ten is not enough).** B wins 8 of the 10 topics, and under the sign test that is not significant at 0.05. If each topic were a fair coin, the probability of 8 or more wins out of 10 is $(\binom{10}{8} + \binom{10}{9} + \binom{10}{10})/2^{10} = (45 + 10 + 1)/1024 = 56/1024$, and doubling for a two-sided test gives $p = 112/1024 = 0.109$. Under the sign test, the improvement is **not** significant.
 
-It is not. The probability of 8 or more wins out of 10 by chance is $(\binom{10}{8} + \binom{10}{9} + \binom{10}{10})/2^{10} = 56/1024$, and doubling for a two-sided test gives $p = 0.109$. Under the sign test, the improvement is **not** significant.
+**Stated exactly.** The null hypothesis is that on each topic a positive and a negative difference are equally likely, independently across topics. Topics with a difference of exactly zero are dropped, leaving $n'$ topics. Under the null hypothesis the number $W$ of positive differences is binomial with $n'$ trials and probability 1/2. With $w$ positive differences observed and $m = \max(w, n' - w)$, the two-sided p-value is $2\,P(W \ge m)$, capped at 1.
 
 The sign test makes no distributional assumption, but it discards the information in the sizes of the differences. A topic B wins by 0.07 counts the same as one it wins by 0.02. With few topics it has little power to detect real differences. The statistics course treats it as an exact binomial test in [[sign-and-signed-rank-tests|the sign test and the Wilcoxon signed-rank test]].
 
@@ -87,7 +89,9 @@ The **Wilcoxon signed-rank test** sits between the sign test and the tests that 
 
 The negative ranks are topic 3's 1 and topic 9's 2.5, so $W^- = 3.5$. The positive ranks sum to $W^+ = 55 - 3.5 = 51.5$, since the ranks always total $n(n+1)/2 = 55$. Under the null hypothesis each rank is equally likely to carry either sign. Enumerating all $2^{10} = 1{,}024$ sign patterns, 12 give a smaller rank sum of 3.5 or less. The exact two-sided p-value is therefore $12/1024 = 0.012$.
 
-The ranks keep the order of the magnitudes but not the magnitudes themselves. Topic 10's difference of 0.07 counts 10, and topic 1's 0.03 counts 4, although one is more than twice the other. The test was devised in 1945 as a quick approximation that could be tabulated by hand (Smucker, Allan, and Carterette, 2007, §2.2). Its null distribution is the randomization distribution described next, applied to ranks instead of differences. The sign test is the same thing applied to signs alone (§§2.2–2.3).
+The 12 patterns can be listed. A negative rank sum of at most 3.5 can be made only from the three smallest ranks, 1 (topic 3), 2.5 (topic 6) and 2.5 (topic 9), since the next rank is 4. The sets of topics given a negative sign are: none (sum 0); topic 3 (sum 1); topic 6 (2.5); topic 9 (2.5); topics 3 and 6 (3.5); topics 3 and 9 (3.5). Topics 6 and 9 together give 5, which is too large. That is six patterns, the observed one among them, and each has a mirror image in which the same topics are the only positive ones, so that the positive rank sum is the small one. Six and six make 12.
+
+The ranks keep the order of the magnitudes but not the magnitudes themselves. Topic 10's difference of 0.07 counts 10, and topic 1's 0.03 counts 4, although one is more than twice the other. The test was devised by Wilcoxon (1945) as a quick approximation that could be tabulated by hand (Smucker, Allan, and Carterette, 2007, §2.2). Its null distribution is the randomization distribution described next, applied to ranks instead of differences. The sign test is the same thing applied to signs alone (§§2.2–2.3).
 
 ## The randomization test
 
@@ -95,7 +99,11 @@ The **randomization test**, also called a permutation test, asks directly how un
 
 $$p = \frac{14}{1024} = 0.014.$$
 
-The improvement is significant, though less decisively than under the t-test. For larger topic sets, enumerating every assignment is infeasible, and a random sample of, say, 100,000 assignments is used instead:
+The improvement is significant, though less decisively than under the t-test.
+
+**Stated exactly.** The null hypothesis is that, on every topic, the two systems' scores are exchangeable: the pair $(a_i, b_i)$ was as likely to occur as $(b_i, a_i)$, independently across topics. Exchanging a pair turns $d_i$ into $-d_i$, so under the null hypothesis the $2^n$ vectors $(\pm d_1, \dots, \pm d_n)$ are equally likely. The statistic is the mean difference $\bar{d}$, and the two-sided p-value is the fraction of the $2^n$ sign assignments whose mean is at least $\lvert \bar{d} \rvert$ in absolute value, the observed assignment included. No distribution is assumed for the differences.
+
+For larger topic sets, enumerating every assignment is infeasible, and a random sample of, say, 100,000 assignments is used instead:
 
 ```python
 import random
@@ -129,13 +137,11 @@ A Monte Carlo p-value is itself an estimate. With 100,000 samples, 30 runs of th
 
 The randomization test looks at the consistency of a difference, not only its mean.
 
-**Check your understanding.** Suppose the whole 0.36 of total improvement came from one topic: nine differences of zero and one of 0.36. The mean difference is the same 0.036. What is the randomization test's p-value now?
-
-It is 1. Every sign assignment gives a mean of either +0.036 or −0.036, so all 1,024 are as extreme as the observed one. The t-test gives $p = 0.34$. One topic carrying the whole gain is no evidence that the next topic will show any gain, and both tests say so.
+**Example (the whole gain on one topic).** Suppose the whole 0.36 of total improvement came from one topic: nine differences of zero and one of 0.36. The mean difference is the same 0.036, and the randomization test's p-value is now 1. Every sign assignment gives a mean of either +0.036 or −0.036, so all 1,024 are as extreme as the observed one. The t-test gives $p = 0.34$. One topic carrying the whole gain is no evidence that the next topic will show any gain, and both tests say so.
 
 ## The bootstrap
 
-The **bootstrap** takes a different route to the same question. It treats the ten topics as a sample from a population of possible topics. It imitates drawing new samples by resampling the ten observed differences **with replacement**: a bootstrap sample of ten might contain topic 7 three times and topic 3 not at all. Repeating this many times, and computing the mean difference of each resample, gives the bootstrap distribution of the mean.
+The **bootstrap** takes a different route to the same question (the library's [[bootstrap-method|bootstrap method]] page treats it in general). It treats the ten topics as a sample from a population of possible topics. It imitates drawing new samples by resampling the ten observed differences **with replacement**: a bootstrap sample of ten might contain topic 7 three times and topic 3 not at all. Repeating this many times, and computing the mean difference of each resample, gives the bootstrap distribution of the mean.
 
 Two things are read from it:
 
@@ -146,7 +152,7 @@ Two things are read from it:
 
 ### Why the two null distributions differ
 
-Why so different? Here is the idea in one sentence: flipping signs leaves the observed effect inside the null distribution's spread, while shifting the bootstrap removes it. The spreads can be computed exactly.
+Here is the reason for the difference in one sentence: flipping signs leaves the observed effect inside the null distribution's spread, while shifting the bootstrap removes it. The spreads can be computed exactly.
 
 Flipping signs at random gives each difference a mean of zero and a variance of $d_i^2$. So the randomization distribution of $\bar{d}$ has variance $\sum d_i^2 / n^2$. Resampling with replacement draws from the ten values with variance $\sum (d_i - \bar{d})^2 / n$, so the bootstrap mean has variance $\sum (d_i - \bar{d})^2 / n^2$. Since $\sum d_i^2 = \sum (d_i - \bar{d})^2 + n\bar{d}^2$, the randomization null is wider by exactly the term that the observed effect contributes. The two standard deviations are
 
@@ -174,19 +180,17 @@ The tests use different information and make different assumptions:
 
 Smucker, Allan, and Carterette (2007) compared tests on TREC data. They found that the t-test, the randomization test, and the bootstrap generally agreed with one another, while the sign test and the Wilcoxon signed-rank test often gave different answers. They recommended the randomization test, noted that the t-test led to the same conclusions on their data, and advised against the sign and Wilcoxon tests for comparing IR systems.
 
-The ten-topic example was built to make the tests disagree. What happens on a real comparison with a reasonable number of topics?
+The ten-topic example was built to make the tests disagree. On a real comparison with a reasonable number of topics they mostly agree, as the next section shows.
 
 ## A real comparison: does stemming help on Cranfield?
 
-Back to the stemmer. The two systems are BM25 ($k_1 = 1.2$, $b = 0.75$) with and without the Porter stemmer, run on all 225 Cranfield queries and scored by average precision (script `tools/experiments/cranfield/significance.py`). On a real comparison like this the tests usually agree, and the reason for pairing becomes visible.
+Back to the stemmer. It does help, and every paired test says so. The two systems are BM25 ($k_1 = 1.2$, $b = 0.75$) with and without the Porter stemmer, run on all 225 Cranfield queries and scored by average precision (script `tools/experiments/cranfield/significance.py`). On a real comparison like this the tests usually agree, and the reason for pairing becomes visible.
 
 {{figure: stemming-per-query.svg | Left: each query's average precision without stemming (horizontal) and with it (vertical). Notice that the points spread along the whole diagonal, from near 0 to 1, because queries differ greatly in difficulty. Right: the per-query differences, sorted. Most are small, 129 queries gain and 83 lose, and a few large gains and losses dominate the tails. The mean difference, +0.024, is the dashed line.}}
 
 The left panel shows why pairing matters. Average precision ranges from near 0 to 1 across queries, with a standard deviation of about 0.23 for either system. The differences, in the right panel, have a standard deviation of 0.109, less than half as much, because a query that is hard for one system is hard for the other. The mean difference is 0.024 (MAP 0.307 against 0.282).
 
-**Check your understanding.** Suppose the pairing is ignored, and the two systems' 225 scores are compared as two independent samples. Would the difference still be significant?
-
-It would not, as the last row of the table shows:
+**Example (the same data, unpaired).** If the pairing is ignored, and the two systems' 225 scores are compared as two independent samples, the difference is no longer significant, as the last row of the table shows:
 
 | Test | Statistic | Two-sided p |
 |---|---|---|
@@ -199,26 +203,30 @@ It would not, as the last row of the table shows:
 
 Every paired test finds the improvement significant, and the three that use the magnitudes agree closely, as Smucker, Allan, and Carterette (2007) found on TREC. The 95% intervals agree too: the t interval is [0.010, 0.039] and the bootstrap percentile interval [0.010, 0.039].
 
-The last row is the mistake that pairing prevents. Treated as two independent samples of 225 scores, the same data give $p = 0.27$. The comparison is then made against the scatter between queries, 0.23, instead of the scatter of the differences, 0.11.
+The last row is the mistake that pairing prevents. Treated as two independent samples of 225 scores, the same data give $p = 0.27$. The unpaired statistic divides the same difference of means by a standard error built from the two systems' own standard deviations, 0.239 with stemming and 0.228 without (the statistics course derives it in [[two-sample-t-test|the two-sample t-test]]):
+
+$$t = \frac{0.02434}{\sqrt{\dfrac{0.2394^2}{225} + \dfrac{0.2277^2}{225}}} = \frac{0.02434}{0.02203} = 1.105,$$
+
+which the table rounds to 1.11 (1.1051 before rounding; with the inputs cut to three figures the quotient would come out as 1.10).
+
+The comparison is then made against the scatter between queries, 0.23, instead of the scatter of the differences, 0.11. The paired standard error is $0.1093/\sqrt{225} = 0.0073$, a third of the unpaired 0.0220, and that factor of three is the whole difference between $t = 3.34$ and $t = 1.11$.
 
 The size of the effect, the mean difference divided by the standard deviation of the differences, is $0.0243/0.1093 = 0.22$. Unlike the p-value, it does not grow with the number of topics. It determines how many topics are needed to see the difference reliably, which is the next question.
 
 ## How many topics?
 
-Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. With 50 topics, the conventional size of a TREC track, a difference in MAP had to be fairly large, several points in absolute terms, before the error rate became small. With 25 topics the required difference was larger still. Small topic sets can show a significant difference, as the ten-topic example does, but small effects measured on them are fragile.
+Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. They computed these error rates directly for topic sets of up to 25 topics and extrapolated to larger sets, and reported that the rates were larger than anticipated. Their conclusion was that researchers need to take care in concluding that one method is better than another, especially when few topics are used. Small topic sets can show a significant difference, as the ten-topic example does, but small effects measured on them are fragile.
 
 Sakai (2016) reviewed a decade of papers in SIGIR and TOIS and found that many reported too little to assess their tests. Among those that could be assessed, some experiments were far too small to detect real differences. Others were so large that trivially small differences became significant. Sakai recommended reporting effect sizes alongside p-values and choosing sample sizes in advance from the effect sizes found in earlier studies.
 
 ### Subsets of Cranfield
 
-Cranfield's 225 queries allow a direct look at what smaller topic sets would have shown. For three comparisons with different true differences, the script draws random subsets of $n$ queries (300 subsets for each size, repeated over 30 seeds; medians reported). It asks two questions:
+Cranfield's 225 queries allow a direct look at what smaller topic sets would have shown. For three comparisons with different true differences, the script draws random subsets of $n$ queries (300 subsets for each size, repeated over 30 seeds; medians reported). It records two things:
 
-- how often does the subset show the opposite sign to the full set?
-- how often does a paired t-test on the subset find a significant difference in the right direction? This is the **power** of the experiment.
+- how often the subset shows the opposite sign to the full set;
+- how often a paired t-test on the subset finds a significant difference in the right direction. This is the **power** of the experiment.
 
-**Check your understanding.** The stemming improvement is significant on all 225 queries ($p = 0.001$). An experiment with the conventional 50 topics, drawn from the same queries: how often would it detect the improvement?
-
-About one time in three:
+**Example (fifty topics detect the stemmer one time in three).** The stemming improvement is significant on all 225 queries ($p = 0.001$). An experiment with the conventional 50 topics, drawn from the same queries, detects it only 32 percent of the time:
 
 | Queries | Stemming: wrong sign | Stemming: detected | TF-IDF vs BIM: wrong sign | TF-IDF vs BIM: detected |
 |---|---|---|---|---|
@@ -237,15 +245,13 @@ The power can be planned. The formula is the sample-size formula for a test of a
 
 $$n \approx (z_{1-\alpha/2} + z_{1-\beta})^2 \left(\frac{s_d}{\delta}\right)^2.$$
 
-For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics (158.4 with the unrounded inputs). That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]].
+For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming numbers, $s_d/\delta = 0.1093/0.0243 = 4.49$, so $n \approx 7.85 \times 20.2 \approx 158$ topics. (With the unrounded inputs, $s_d = 0.10933$ and $\delta = 0.02434$, the script gives 158.4; with the four-figure values printed here the product is 158.8.) That is the calculation Sakai recommends making before an experiment, with $s_d$ and $\delta$ taken from earlier work. It says that a collection of 50 topics is too small for an effect of this size, whatever the p-value of a particular run turns out to be. The same formula, applied to users instead of topics, sizes [[online-evaluation|online experiments]].
 
 ## Pitfalls
 
 **Multiple comparisons.** Testing twenty variants against a baseline at the 0.05 level will, on average, find one "significant" difference even if none is real. When many comparisons are made, the threshold must be adjusted. The Bonferroni correction divides the significance level by the number of comparisons; other methods are designed for comparing many systems at once (Carterette, 2012).
 
-**Check your understanding.** None of twenty variants truly differs from the baseline, and each is tested independently at 0.05. What is the chance that at least one appears significant?
-
-About 64 percent. Each test avoids a false alarm with probability $0.95$, so the chance that at least one of $m$ raises a false alarm, the **family-wise error rate**, is $1 - 0.95^m$: 0.40 for ten variants, 0.64 for twenty. The Bonferroni correction tests each variant at $0.05/m$. The chance that at least one of several events happens is never more than the sum of their chances, so the family-wise rate is then at most $m \times 0.05/m = 0.05$, whether or not the tests are independent. [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] proves this and gives sharper procedures, such as Holm's.
+**Example (twenty useless variants).** If none of twenty variants truly differs from the baseline, and each is tested independently at 0.05, the chance that at least one appears significant is about 64 percent. Each test avoids a false alarm with probability $0.95$, so the chance that at least one of $m$ raises a false alarm, the **family-wise error rate**, is $1 - 0.95^m$: 0.40 for ten variants, 0.64 for twenty. The Bonferroni correction tests each variant at $0.05/m$. The chance that at least one of several events happens is never more than the sum of their chances, so the family-wise rate is then at most $m \times 0.05/m = 0.05$, whether or not the tests are independent. [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] proves this and gives sharper procedures, such as Holm's.
 
 {{figure: multiple-comparisons.svg | The chance that at least one of m useless variants appears significantly different from a baseline, in a simulation on Cranfield's per-query differences. Notice that testing each at 0.05 (orange points), the chance follows the curve 1 minus 0.95 to the power m and passes 60 percent at twenty variants. With the Bonferroni correction (blue), it stays at or below 5 percent.}}
 
@@ -257,11 +263,47 @@ The simulation behind the figure builds variants that are truly no better than B
 
 **Choosing the test after seeing the result.** Running several tests and reporting the one that gives significance inflates the error rate just as multiple comparisons do; [[type-i-and-type-ii-errors|Type I and Type II Errors]] measures how much related practices, such as stopping when the result looks good, raise the error rate. The test should be chosen in advance.
 
+## Worked problems
+
+The course text has no exercises on significance testing, so the problems below are posed on this article's own data and on one further small example, chosen so that each test is worked once more. The numbers are recomputed in `tools/experiments/eval_measures/worked_examples.py`, which enumerates the exact null distributions.
+
+**Problem 1 (nine small gains and one large loss).** On ten topics, system B beats system A by 0.01 in average precision on nine topics and loses by 0.20 on the tenth. Apply the sign test, the paired t-test, the randomization test and the Wilcoxon signed-rank test, two-sided, and say what each concludes.
+
+*Solution.* The sign test finds B significantly better ($p = 0.021$); the t-test and the randomization test find no difference ($p = 0.61$ and $p = 1$), with a mean that favors A; the Wilcoxon test is in between ($p = 0.092$).
+
+*Sign test.* Nine positive differences of ten, none zero. $P(W \ge 9) = (\binom{10}{9} + \binom{10}{10})/1024 = 11/1024$, so $p = 22/1024 = 0.021$.
+
+*Paired t-test.* The mean difference is $(9 \times 0.01 - 0.20)/10 = -0.011$: on average B is worse. The deviations from the mean are $0.021$ nine times and $-0.189$ once, so the sum of squares is $9(0.000441) + 0.035721 = 0.03969$, $s_d^2 = 0.03969/9 = 0.00441$ and $s_d = 0.0664$. The standard error is $0.0664/\sqrt{10} = 0.0210$ and $t = -0.011/0.0210 = -0.524$, with 9 degrees of freedom: $p = 0.61$. The 95% interval is $-0.011 \pm 2.262 \times 0.0210 = [-0.059, 0.037]$.
+
+*Randomization test.* The observed total is $-0.11$. Under any assignment of signs the total is $\pm 0.20$ plus a sum of nine terms $\pm 0.01$, which lies between $-0.09$ and $0.09$, so its absolute value is at least $0.20 - 0.09 = 0.11$. Every one of the 1,024 assignments is at least as extreme as the observed one, and $p = 1$.
+
+*Wilcoxon.* The nine differences of size 0.01 tie for ranks 1 to 9 and each gets the average, 5; the difference of size 0.20 gets rank 10. So $W^- = 10$ and $W^+ = 45$. The patterns with a negative rank sum of at most 10 are: no negative sign (1 pattern), one small difference negative (9 patterns, sum 5), two small differences negative ($\binom{9}{2} = 36$ patterns, sum 10), and the large difference alone negative (1 pattern, sum 10): 47 patterns. With their mirror images, $94/1024 = 0.092$.
+
+The tests disagree here about the direction as well as the significance, and each is answering its own question correctly. B wins on most topics, which is what the sign test measures. B loses on average, because one loss outweighs nine wins, which is what the mean measures. This is the case against the sign test for comparing systems by a mean such as MAP: it can declare the system with the lower MAP significantly better.
+
+**Problem 2 (the sign test on Cranfield).** With stemming, BM25 gains on 129 Cranfield queries, loses on 83 and ties on 13. Compute the sign test's two-sided p-value, and compare it with a normal approximation.
+
+*Solution.* $p = 0.0019$. The 13 ties are dropped, leaving $n' = 212$ queries, of which 129 are wins. Under the null hypothesis the number of wins is binomial with 212 trials and probability 1/2, so it has mean 106 and standard deviation $\sqrt{212}/2 = 7.28$. The exact tail, summed by the script, gives $2\,P(W \ge 129) = 0.0019$. The normal approximation with a continuity correction gives $z = (128.5 - 106)/7.28 = 3.09$, and a two-sided tail of 0.0020, close to the exact value. The sign test's p-value is larger than the paired t-test's 0.0010, and both are far below 0.05.
+
+**Problem 3 (how many topics for a larger effect).** TF-IDF beats the binary independence model on Cranfield by a mean of 0.0737 in average precision, with a standard deviation of the per-query differences of 0.1579. Find the number of topics that gives 80 percent power at the 0.05 level, and compare it with the simulation's table.
+
+*Solution.* About 36 topics. The effect size is $0.0737/0.1579 = 0.467$, so $s_d/\delta = 2.14$ and
+
+$$n \approx 7.85 \times 2.14^2 = 7.85 \times 4.59 = 36.0.$$
+
+The subset simulation above agrees: with 25 queries the difference was detected 67 percent of the time, and with 50 queries 94 percent, so 80 percent falls between them. The stemming effect, at an effect size of 0.22, needed 158 topics. Halving the effect size roughly quadruples the topics, since $n$ grows with the inverse square of the effect size: $(0.467/0.223)^2 = 4.4$ and $158/36 = 4.4$.
+
+**Problem 4 (five variants).** Five variants of a system are each compared with the baseline at the 0.05 level, and none truly differs from it. Find the chance of at least one significant result if the tests are independent, and the level each test must use under the Bonferroni correction.
+
+*Solution.* The chance is $1 - 0.95^5 = 0.226$, and the corrected level is $0.05/5 = 0.01$. Each test is silent with probability 0.95, and five independent tests are all silent with probability $0.95^5 = 0.774$. With each test at 0.01, the chance of at least one false alarm is at most $5 \times 0.01 = 0.05$, by the bound on the probability of a union stated above, whether or not the tests are independent. For independent tests it is $1 - 0.99^5 = 0.049$.
+
 ## What we have learned
 
 A comparison of two retrieval systems is paired over topics, and pairing is what makes small differences visible. On Cranfield's stemmer comparison the paired tests give p-values between 0.0003 and 0.0019, while the unpaired test gives 0.27. On the ten-topic example the five tests disagree, from 0.0002 for the shifted bootstrap to 0.109 for the sign test. Smucker, Allan, and Carterette recommend the randomization test, with the t-test as a close substitute. A 0.024 gain needs about 158 topics for 80 percent power, so the conventional 50 detect it only about a third of the time. Many comparisons call for a correction such as Bonferroni.
 
-Every comparison so far has used assessors' judgments on a fixed set of topics. A search engine with millions of users can instead watch how people respond to its results. How is that done fairly, and how many users does it need? The next article, [[online-evaluation|Online Evaluation]], takes up those questions.
+The same paired design applies wherever two systems are scored on the same items. The library's [[a-statistical-approach-to-model-evaluations|statistical approach to model evaluations]] applies it to language models scored on the same questions.
+
+Every comparison so far has used assessors' judgments on a fixed set of topics. A search engine with millions of users can instead watch how people respond to its results. The next article, [[online-evaluation|Online Evaluation]], shows how that is done fairly and how many users it needs.
 
 ## References
 
@@ -269,3 +311,4 @@ Every comparison so far has used assessors' judgments on a fixed set of topics. 
 - Sakai, T. (2016). Statistical significance, power, and sample sizes: A systematic review of SIGIR and TOIS, 2006–2015. In *Proceedings of SIGIR 2016*, 5–14.
 - Smucker, M. D., Allan, J., and Carterette, B. (2007). A comparison of statistical significance tests for information retrieval evaluation. In *Proceedings of CIKM 2007*, 623–632.
 - Voorhees, E. M., and Buckley, C. (2002). The effect of topic set size on retrieval experiment error. In *Proceedings of SIGIR 2002*, 316–323.
+- Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83.

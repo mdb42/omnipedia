@@ -5,7 +5,7 @@ tags: information retrieval, clustering, k-means, project
 topic: text-clustering
 ---
 
-Our CSC 790 term project, by James R. Brown and me, analyzed Goodreads reviews from the UCSD Book Graph (Wan and McAuley, 2018; Wan et al., 2019). Alongside searching the reviews and [[goodreads-rating-prediction|predicting their star ratings]], the project clustered the people who wrote them. The question was whether reviewers fall into recognizable types, distinguished by how much they write, how they rate, and how often they review. The clustering was my partner's part of the project, and this article describes what it did and what it found, using the concepts of this topic. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads).
+Our CSC 790 term project, by James R. Brown and me, analyzed Goodreads reviews from the UCSD Book Graph (Wan and McAuley, 2018; Wan et al., 2019). Alongside searching the reviews and [[goodreads-rating-prediction|predicting their star ratings]], the project clustered the people who wrote them. The question was whether reviewers fall into recognizable types, distinguished by how much they write, how they rate, and how often they review. The clustering was my partner's part of the project, and this article describes what it did and what it found, using the concepts of this topic. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads). The article is a project report, so it has no section of worked problems; its one calculation, the distance between two cluster centroids, is carried out in full where it arises.
 
 ## What was clustered
 
@@ -14,9 +14,9 @@ The objects clustered are **reviewers**, not reviews or documents. Each reviewer
 - the number of reviews they wrote;
 - their average star rating;
 - the variance of their ratings, which is low for a reviewer who gives every book the same score and high for one who uses the whole scale;
-- the average length of their reviews, as recorded in the dataset, most likely in characters.
+- the average length of their reviews. The clustering code reads each review's length from a `text_length` column of the metadata file prepared for the project. The repository's Python code does not compute that column or state its unit. The values (an average of 417 for the band of shortest reviews) fit a count of characters better than a count of words, and this article reads them as characters.
 
-The clustering used [[k-means|K-means]] with $K = 5$, Euclidean distance on the four features, starting centroids chosen at random from the reviewers, and up to 100 iterations. A two-dimensional projection of the clusters by principal component analysis was used to visualize them.
+The clustering used [[k-means|K-means]] with $K = 5$, Euclidean distance on the four features, starting centroids chosen at random from the reviewers, and up to 100 iterations, stopping earlier once the centroids no longer moved (to a tolerance of about $10^{-4}$). A two-dimensional projection of the clusters by principal component analysis was used to visualize them.
 
 ## The clusters
 
@@ -32,7 +32,20 @@ The 15,394 reviewers are sorted here by the average length of their reviews, and
 
 ## Why length shaped the clusters
 
-The four features were used in their original units. Review lengths run to thousands, while average ratings lie between 1 and 5 and rating variances below 2. Euclidean distance adds up squared differences in each feature, so it is dominated by whichever feature varies most in absolute terms. Between the centroids of clusters 3 and 1, the squared difference in average length is about 470,000, and the squared differences in the other three features together come to about 4. Length accounts for more than 99.99 percent of the squared distance. The clustering is therefore, in effect, a division of the reviewers into bands of review length. The other three features can then be compared across those bands.
+The four features were used in their original units. Review lengths run to thousands, while average ratings lie between 1 and 5 and rating variances below 2. Euclidean distance adds up squared differences in each feature, so it is dominated by whichever feature varies most in absolute terms. The centroids of clusters 3 and 1, the two largest, show by how much.
+
+**Example (the distance between two centroids).** Length accounts for more than 99.99 percent of the squared distance between the centroids of clusters 3 and 1. The squared distance is the sum of the squared differences in the four features, taken from the two rows of the table:
+
+| Feature | Cluster 3 | Cluster 1 | Difference | Squared |
+|---|---|---|---|---|
+| Average review length | 417 | 1,104 | 687 | 471,969 |
+| Reviews per reviewer | 6.8 | 8.8 | 2.0 | 4.0 |
+| Average rating | 3.84 | 3.78 | 0.06 | 0.0036 |
+| Rating variance | 0.59 | 0.69 | 0.10 | 0.01 |
+
+The squared difference in length is $687^2 = 471{,}969$, about 470,000. The other three come to $4.0 + 0.0036 + 0.01 = 4.0136$, about 4. The squared distance is their sum, $471{,}973.0136$, and length's share of it is $471{,}969 / 471{,}973.0136 = 99.9991$ percent. The distance itself is $\sqrt{471{,}973.0136} = 687.003$, which differs from the difference in length alone, 687, only in the third decimal place.
+
+The clustering is therefore, in effect, a division of the reviewers into bands of review length. The other three features can then be compared across those bands.
 
 That is a legitimate and readable result. Grouping by the dominant feature produces bands with clear boundaries, and the averages of the other features within each band show how they vary with length. It does mean that the clusters should be read as length bands rather than as types defined by all four features together. [[k-means-in-practice|K-means in practice]] describes the alternative. Rescaling each feature, for example to zero mean and unit variance, before clustering puts all four on comparable scales, so that each can influence the result.
 

@@ -1,4 +1,5 @@
-"""Index and dictionary compression measured on Reuters-21578 (numbers in /wiki/index-compression).
+"""Postings compression measured on Reuters-21578 (numbers in /wiki/index-compression).
+The dictionary layouts are measured in dictionary_compression.py (/wiki/dictionary-compression).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_compression.py
 DocIDs are assigned in Reuters-ID order (chronological). The docID-reassignment experiment
@@ -87,58 +88,6 @@ def miq(xs):
 
 
 print("random docID order, 30 seeds: VB", miq(vb_r), "; gamma", miq(ga_r))
-
-# ---- dictionary ----
-L = sum(len(t) for t in terms)
-avg = L / M
-ptr = math.ceil(math.log2(L) / 8)
-longest = max(len(t) for t in terms)
-print(f"\ndictionary: M={M}, total chars {L}, average {avg:.2f}, longest {longest}, "
-      f"term pointer needs {math.log2(L):.1f} bits -> {ptr} bytes")
-fixed = M * (20 + 4 + 4)
-over20 = sum(len(t) > 20 for t in terms)
-string = M * (4 + 4 + ptr) + L
-print(f"fixed width 28 B/term: {fixed} B = {fixed / 1e3:.1f} kB  ({over20} terms longer than 20 chars)")
-print(f"as a string: {string} B = {string / 1e3:.1f} kB  ({string / M:.2f} B/term)")
-
-
-def blocked(k):
-    nblocks = math.ceil(M / k)
-    return M * (4 + 4) + nblocks * ptr + M * 1 + L
-
-
-def front_coded(k):
-    """Blocks of k sorted terms. Per block: 1 byte prefix length p, then the first term as
-    1 length byte + its characters; each later term as 1 byte for its suffix length + the
-    characters after the block's common prefix. Plus 4 B df and 4 B postings pointer per term
-    and one term pointer per block."""
-    total = M * 8 + math.ceil(M / k) * ptr
-    for i in range(0, M, k):
-        blk = terms[i:i + k]
-        p = len(_lcp(blk))
-        total += 1 + 1 + len(blk[0])
-        total += sum(1 + len(t) - p for t in blk[1:])
-    return total
-
-
-def _lcp(ws):
-    a, b = min(ws), max(ws)
-    i = 0
-    while i < min(len(a), len(b)) and a[i] == b[i]:
-        i += 1
-    return a[:i]
-
-
-for k in (2, 4, 8, 16):
-    print(f"blocking k={k}: {blocked(k)} B = {blocked(k) / 1e3:.1f} kB;  "
-          f"with front coding: {front_coded(k)} B = {front_coded(k) / 1e3:.1f} kB")
-print(f"the textbook's 4-term example block: {_lcp(['automata', 'automate', 'automatic', 'automation'])}")
-
-# a real block from the dictionary
-for i in range(0, M, 4):
-    blk = terms[i:i + 4]
-    if blk[0].startswith("comput"):
-        print("block", i // 4, blk, "common prefix", _lcp(blk))
 
 # ---- a real postings list for the worked example ----
 print("\nterms with df 5..7 and a mix of gap sizes:")

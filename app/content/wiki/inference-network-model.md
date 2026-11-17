@@ -13,7 +13,7 @@ Here is the route. First we lay out the retrieval network. Then we estimate term
 
 ## Bayesian networks in brief
 
-A **Bayesian network** is a directed acyclic graph whose nodes are random variables and whose edges express direct dependence. Each node has a conditional probability distribution given its parents. The joint distribution of all the variables factorizes into these local distributions. That makes it possible to represent a complicated distribution compactly, and to compute the probability of one variable given evidence about others. In general, inference in such networks is computationally hard. The retrieval network is structured so that the computation needed for ranking is simple.
+A **Bayesian network** is a directed acyclic graph whose nodes are random variables and whose edges express direct dependence. Each node has a conditional probability distribution given its parents. The joint distribution of all the variables factorizes into these local distributions. That makes it possible to represent a complicated distribution compactly, and to compute the probability of one variable given evidence about others. In general, exact inference in such networks is NP-hard (Cooper, 1990). The retrieval network escapes that cost through its structure: one document is observed at a time, the graph is layered from documents up to the information need, and each node's belief is a closed-form function of its parents' beliefs. Ranking a document is therefore a single pass up the network, as the sections below show.
 
 ## The retrieval network
 
@@ -57,9 +57,7 @@ where $L_d$ is the length of document $d$ in words, $L_{\mathrm{avg}}$ the avera
 
 Two consequences follow. Every belief lies between 0.4 and $0.4 + 0.6\, \mathit{nidf}_t$, so a common term can never contribute a high belief however often it occurs. And because the ceiling is set by IDF, the formula is a TF-IDF weight rescaled into a probability-like range. Turtle and Croft (1990, §3.4) showed that a weighted-sum link matrix produces exactly such a weight.
 
-**Check your understanding.** On query 185, *panel* has $\mathit{nidf} = 0.474$. What is the highest belief *panel* can reach in any abstract, however often it occurs?
-
-About 0.685: $0.4 + 0.6 \times 0.4745 = 0.6847$, with $\mathit{nidf}$ to four decimals, approached as $\mathit{ntf}$ nears 1. Abstract 856, with 16 occurrences, reaches 0.642, as the worked example below shows. For *experiment* the ceiling is only 0.518. Every belief in this model is squeezed into a narrow band above 0.4.
+**Example (the ceiling on a belief).** On query 185, *panel* has $\mathit{nidf} = 0.474$, so its belief can never exceed about 0.685 in any abstract, however often it occurs: $0.4 + 0.6 \times 0.4745 = 0.6847$, with $\mathit{nidf}$ to four decimals, approached as $\mathit{ntf}$ nears 1. Abstract 856, with 16 occurrences, reaches 0.642, as the worked example below shows. For *experiment* the ceiling is only 0.518. Every belief in this model is squeezed into a narrow band above 0.4.
 
 ## Query operators
 
@@ -74,7 +72,7 @@ The query network combines the term beliefs with operators, each a canonical for
 | `#wsum` | $\sum_i w_i p_i \,/\, \sum_i w_i$ | weighted average |
 | `#max` | $\max_i p_i$ | strongest single concept |
 
-With beliefs restricted to 0 and 1, `#and`, `#or`, and `#not` reduce to Boolean logic. With graded beliefs they give graded scores. `#sum` and `#wsum` behave like the weighted sums of the [[vector-space-model|vector space model]]. One network thus contains the Boolean, vector space, and probabilistic approaches as special cases. That was one of the model's main theoretical attractions. Turtle and Croft (1991) also combined several formulations of the same query in one network, such as a natural language and a Boolean version. The combination improved effectiveness over any one formulation alone.
+With beliefs restricted to 0 and 1, `#and`, `#or`, and `#not` reduce to Boolean logic. With graded beliefs they give graded scores. `#sum` and `#wsum` behave like the weighted sums of the [[vector-space-model|vector space model]]. One network thus contains the Boolean, vector space, and probabilistic approaches as special cases. That was one of the model's main theoretical attractions. Turtle and Croft (1991) also combined several formulations of the same query in one network, such as a natural language and a Boolean version. They report that the combination was more effective than either formulation alone.
 
 A common misreading takes `#and` to be the Boolean AND under another name. It is not, because of the default belief. A document missing one term still has belief 0.4 for it, so the product is lowered, not zeroed. The worked examples below show how much.
 
@@ -96,7 +94,25 @@ The belief in $q$ is the sum over states of the state's probability times $P(q \
 - For `#and` only the last row counts, giving $0.264 = p_a p_b$.
 - For `#or` every row but the first counts, giving $0.216 + 0.286 + 0.264 = 0.766 = 1 - (1 - p_a)(1 - p_b)$.
 
-With $n$ parents the table has $2^n$ rows. But for these canonical matrices the sum always collapses to the closed forms in the operator table, so the network never has to store or sum the table. A weighted-sum matrix collapses in the same way to `#wsum`. In it, $q$'s probability in each state is the share of the total parent weight held by the parents that are true. The independence of the parents is an assumption, the same one the BIM makes.
+**The weighted sum.** In a weighted-sum matrix, $q$'s probability in each state is the share of the total parent weight held by the parents that are true. With weight 2 on $a$ and 1 on $b$:
+
+| $a$ | $b$ | Probability of this state | $P(q \mid a, b)$ for `#wsum` | Product |
+|---|---|---|---|---|
+| false | false | 0.234 | $0/3 = 0$ | 0 |
+| false | true | 0.216 | $1/3$ | 0.072 |
+| true | false | 0.286 | $2/3$ | 0.191 |
+| true | true | 0.264 | $3/3 = 1$ | 0.264 |
+
+The belief is $0.072 + 0.191 + 0.264 = 0.527$, and the closed form gives the same: $(2 \times 0.55 + 1 \times 0.48)/3 = 0.527$.
+
+**Any number of parents.** With $n$ parents the table has $2^n$ rows, and the belief is $\sum_{s} P(s)\, P(q \mid s)$ over all states $s$ of the parents, where $P(s)$ is the product of $p_i$ for the parents true in $s$ and $1 - p_i$ for those false. For the canonical matrices the sum collapses to the closed forms of the operator table, so the network never has to store or sum the table.
+
+- `#and`: $P(q \mid s) = 1$ only in the state where every parent is true, and that state has probability $\prod_i p_i$. Every other row contributes 0.
+- `#or`: $P(q \mid s) = 1$ in every state but the one where every parent is false, which has probability $\prod_i (1 - p_i)$. The state probabilities sum to 1, so the rest sum to $1 - \prod_i (1 - p_i)$.
+- `#not`: one parent, with $P(q \mid \text{true}) = 0$ and $P(q \mid \text{false}) = 1$, giving $1 - p$.
+- `#wsum`: $P(q \mid s) = \sum_{i \text{ true in } s} w_i \big/ \sum_i w_i$. Exchange the order of the two sums: parent $i$ contributes $w_i / \sum_j w_j$ in exactly the states where it is true, and the total probability of those states is $p_i$. So the belief is $\sum_i w_i\, p_i \big/ \sum_i w_i$. `#sum` is the case of equal weights.
+
+The first two collapses use the independence of the parents, through the product form of $P(s)$. That is an assumption, the same one the BIM makes. The weighted sum does not need it: its derivation used only that the states in which parent $i$ is true have total probability $p_i$, which holds whatever the dependence. The script checks all four closed forms against the full sum over $2^n$ states for $n$ up to 6.
 
 ### A worked example
 
@@ -110,9 +126,7 @@ Before the real collection, a small example shows the operators side by side. A 
 | `#wsum(2 heat 1 #or(transfer flux))` | $(2 \times 0.62 + 0.766)/3 = 0.669$ |
 | `#max(heat #or(transfer flux))` | 0.766 |
 
-**Check your understanding.** A second document contains *heat* with belief 0.62 but neither *transfer* nor *flux*. Is it excluded by `#and(heat #or(transfer flux))`, as it would be by a Boolean AND?
-
-No. Both missing terms get the default belief 0.4, so `#or` gives $1 - 0.6 \times 0.6 = 0.64$, and `#and` gives $0.62 \times 0.64 = 0.397$. The document ranks below the first, which matched more of the query, at 0.475. But it is not excluded.
+**Example (a soft AND).** A second document contains *heat* with belief 0.62 but neither *transfer* nor *flux*. A Boolean AND would exclude it, and `#and(heat #or(transfer flux))` does not. Both missing terms get the default belief 0.4, so `#or` gives $1 - 0.6 \times 0.6 = 0.64$, and `#and` gives $0.62 \times 0.64 = 0.397$. The document ranks below the first, which matched more of the query, at 0.475. But it is not excluded.
 
 ## A real query through the network
 
@@ -134,9 +148,7 @@ The numbers below are computed by `tools/experiments/cranfield/infnet_example.py
 
 Propagation for abstract 856 is three operator evaluations. $q_1 = (0.469 + 0.494 + 0.642 + 0.612)/4 = 0.554$. $q_2 = 0.469 \times 0.642 \times 0.612 = 0.184$. $I = (0.554 + 0.184)/2 = 0.369$.
 
-**Check your understanding.** Abstract 390, the theoretical paper, contains *studi* twice but never *experiment*. Under the natural-language $q_1$ it ranks fifth. Will it rise or fall under $q_2$, which drops *studi* and multiplies?
-
-It falls, to eleventh. The table and the paragraph after it show why. The same network, evaluated with each abstract observed in turn:
+**Example (abstract 390 under the structured query).** Abstract 390, the theoretical paper, contains *studi* twice but never *experiment*. Under the natural-language $q_1$ it ranks fifth. Under $q_2$, which drops *studi* and multiplies, it falls to eleventh. The table and the paragraph after it show why. The same network, evaluated with each abstract observed in turn:
 
 | Abstract | Judged | tf (experiment, studi, panel, flutter) | Beliefs | $q_1$ | $q_2$ | $I$ |
 |---|---|---|---|---|---|---|
@@ -161,7 +173,7 @@ The beliefs are also strikingly compressed. Every belief in the table lies betwe
 - an average lets a strong term make up for a missing one;
 - a product lets a missing term, stuck at 0.4, pull the whole score down.
 
-Does the belief formula also hold up as a plain ranking function? Over all 225 Cranfield queries, each turned into a `#sum` of its terms, it reaches a [[mean-average-precision|mean average precision]] of 0.311, against 0.307 for BM25 with default parameters. It is better on 136 queries and worse on 69. But the difference is not significant (randomization test, $p = 0.12$), so on this collection the two are equivalent.
+The belief formula also holds up as a plain ranking function. Over all 225 Cranfield queries, each turned into a `#sum` of its terms, it reaches a [[mean-average-precision|mean average precision]] of 0.311, against 0.307 for BM25 with default parameters. It is better on 136 queries and worse on 69. But the difference is not significant (randomization test, $p = 0.12$), so on this collection the two are equivalent.
 
 ## Strengths and limits
 
@@ -178,9 +190,51 @@ Its limits are the usual ones for probabilistic models. The operators assume ind
 
 ## Descendants
 
-The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]]. They kept most of INQUERY's operators but estimated the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. The combined model was implemented in the **Indri** search engine (Croft, Metzler, and Strohman, 2010, §7.4).
+The model's query language and combination of evidence carried forward. Metzler and Croft (2004) combined inference networks with [[language-models-for-retrieval|language models]]. They kept most of INQUERY's operators but estimated the beliefs at the representation nodes from smoothed language models instead of the TF-IDF formula. The combined model is presented by Croft, Metzler, and Strohman (2010, §7.4), who note in that chapter's References and Further Reading that it was implemented as the **Indri** search engine.
 
-Indri's structured queries, with operators for phrases, unordered windows, weighted combinations and fields, were widely used in research. They form the basis of influential models of term dependence, which reward query terms that appear near one another. The Markov random field model of Metzler and Croft (2005) is one. In that sense the inference network's main legacy is a language for expressing how evidence should be combined. [[learning-to-rank|Learning to rank]] later replaced that language with combinations learned from data.
+Indri's structured queries, with operators for phrases, unordered windows, weighted combinations and fields, were widely used in research. They form the basis of influential models of term dependence, which reward query terms that appear near one another. The Markov random field model of Metzler and Croft (2005) is one, and [[term-dependence-models|term dependence models]] treats it. In that sense the inference network's main legacy is a language for expressing how evidence should be combined. [[learning-to-rank|Learning to rank]] later replaced that language with combinations learned from data.
+
+The inference network is not the only Bayesian-network model of retrieval. Ribeiro-Neto and Muntz (1996) proposed a separate one, the belief network model, with a different arrangement of the document, term and query nodes. The two are distinct models, although their names are sometimes used interchangeably.
+
+## Worked problems
+
+The course text sets no exercise on inference networks, so these problems are posed on query 185 and on the operators. The script recomputes every number.
+
+**Problem 1.** Abstract 856 has 172 tokens and contains *flutter* 11 times. *Flutter* occurs in 56 of the 1,400 abstracts, and the average length is 111.65 tokens. Compute the belief of *flutter* in abstract 856.
+
+The length term is $1.5 \times 172 / 111.65 = 2.3108$, so
+
+$$\mathit{ntf} = \frac{11}{11 + 0.5 + 2.3108} = \frac{11}{13.8108} = 0.7965, \qquad \mathit{nidf} = \frac{\ln (1400.5 / 56)}{\ln 1401} = \frac{3.2192}{7.2449} = 0.4443.$$
+
+The belief is $0.4 + 0.6 \times 0.7965 \times 0.4443 = 0.612$, the value in the table for abstract 856. Its ceiling, reached as $\mathit{ntf} \to 1$, is $0.4 + 0.6 \times 0.4443 = 0.667$.
+
+**Problem 2.** Evaluate the query `#wsum(3 #and(panel flutter) 1 #or(experiment studi))` for abstract 856 (beliefs 0.469, 0.494, 0.642, 0.612 for *experiment*, *studi*, *panel*, *flutter*) and for abstract 390 (0.400, 0.479, 0.612, 0.599), and say which ranks higher.
+
+Evaluate from the inside out. For abstract 856:
+
+- `#and(panel flutter)` $= 0.642 \times 0.612 = 0.393$;
+- `#or(experiment studi)` $= 1 - (1 - 0.469)(1 - 0.494) = 1 - 0.531 \times 0.506 = 0.731$;
+- `#wsum` $= (3 \times 0.393 + 1 \times 0.731)/4 = 0.478$.
+
+For abstract 390:
+
+- `#and(panel flutter)` $= 0.612 \times 0.599 = 0.367$;
+- `#or(experiment studi)` $= 1 - 0.600 \times 0.521 = 0.687$;
+- `#wsum` $= (3 \times 0.367 + 0.687)/4 = 0.447$.
+
+Abstract 856 ranks higher, 0.478 against 0.447. (The script, working from unrounded beliefs, gives 0.4777 and 0.4467.) Abstract 390 lacks *experiment*, yet the `#or` still gives it 0.687, because *studi* is present and the absent term keeps its default belief of 0.4. An alternative inside `#or` is satisfied by either word.
+
+**Problem 3.** Find the least and the greatest value that $q_2$ = `#and(experiment panel flutter)` can take on any Cranfield abstract.
+
+Each belief lies between the default 0.4, for an absent term, and its ceiling $0.4 + 0.6\,\mathit{nidf}_t$. The ceilings are 0.5175 for *experiment*, 0.6847 for *panel* and 0.6666 for *flutter*. A product of positive factors is least when each factor is least and greatest when each is greatest, so
+
+$$0.4^3 = 0.064 \;\le\; q_2 \;<\; 0.5175 \times 0.6847 \times 0.6666 = 0.236.$$
+
+An abstract with none of the three terms scores exactly 0.064, not 0, and so is ranked, last and tied with all the others of its kind. The upper bound is never reached, since $\mathit{ntf} < 1$. The highest value on any abstract is 0.184, for abstract 856. All the discrimination of this query happens between 0.064 and 0.184.
+
+**Problem 4.** Show that the operators satisfy De Morgan's law: `#or(a b)` equals `#not(#and(#not(a) #not(b)))` for all beliefs.
+
+Let the beliefs be $p_a$ and $p_b$. Then `#not(a)` is $1 - p_a$ and `#not(b)` is $1 - p_b$. Their `#and` is the product $(1 - p_a)(1 - p_b)$. The outer `#not` gives $1 - (1 - p_a)(1 - p_b)$, which is the formula for `#or(a b)`. The same steps with $n$ parents give $1 - \prod_i (1 - p_i)$. So the soft operators keep this law of Boolean logic exactly, at every belief and not only at 0 and 1. For the document of the soft-AND example, with both terms absent, both sides are $1 - 0.6 \times 0.6 = 0.64$.
 
 ## What we have learned
 
@@ -192,8 +246,10 @@ Every model so far has estimated the probability of relevance, or a belief in it
 
 - Allan, J., Callan, J., Feng, F.-F., and Malin, D. (2000). INQUERY and TREC-8. In *Proceedings of the Eighth Text REtrieval Conference (TREC-8)*, NIST Special Publication 500-246, 637–643.
 - Callan, J. P., Croft, W. B., and Harding, S. M. (1992). The INQUERY retrieval system. In *Proceedings of the Third International Conference on Database and Expert Systems Applications (DEXA)*, 78–83.
+- Cooper, G. F. (1990). The computational complexity of probabilistic inference using Bayesian belief networks. *Artificial Intelligence*, 42(2–3), 393–405.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, section 7.4. Addison-Wesley.
 - Metzler, D., and Croft, W. B. (2004). Combining the language model and inference network approaches to retrieval. *Information Processing and Management*, 40(5), 735–750.
 - Metzler, D., and Croft, W. B. (2005). A Markov random field model for term dependencies. In *Proceedings of SIGIR 2005*, 472–479.
+- Ribeiro-Neto, B., and Muntz, R. (1996). A belief network model for IR. In *Proceedings of SIGIR 1996*, 253–260.
 - Turtle, H., and Croft, W. B. (1990). Inference networks for document retrieval. In *Proceedings of SIGIR 1990*, 1–24.
 - Turtle, H., and Croft, W. B. (1991). Evaluation of an inference network-based retrieval model. *ACM Transactions on Information Systems*, 9(3), 187–222.

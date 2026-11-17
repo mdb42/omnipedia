@@ -208,4 +208,94 @@ if __name__ == "__main__":
                 print(q, len(rel), " ".join(queries[q]))
     else:
         worked(sys.argv[1] if len(sys.argv) > 1 else "180")
-        experiments()
+        if "reference" not in sys.argv:
+            experiments()
+
+    print('\n== Reference pass (Nov 2026)')
+    close = lambda a, b, tol=5e-4: abs(a - b) < tol
+    q = "180"
+    r0 = bim(queries[q])
+    rel = [d for d in r0[:K] if qrels[q].get(d, 0) > 0]
+    seen = set(r0[:K])
+    S = len(rel)
+    assert sorted(rel) == ["616", "617", "622"] and N == 1400
+
+    # the RSJ weight is the log odds ratio of the smoothed estimates p_t and u_t
+    print("RSJ weight from p_t = (s + 1/2)/(S + 1) and u_t = (df - s + 1/2)/(N - S + 1):")
+    for t in sorted(set(queries[q])):
+        s = sum(1 for d in rel if d in postings[t])
+        p = (s + 0.5) / (S + 1)
+        u = (df[t] - s + 0.5) / (N - S + 1)
+        w = math.log(p / (1 - p)) + math.log((1 - u) / u)
+        print(f"   {t:10s} s {s} df {df[t]:4d}  p {p:.3f}  u {u:.4f}  log odds ratio {w:.3f}  formula {rsj(s, S, df[t]):.3f}")
+        assert abs(w - rsj(s, S, df[t])) < 1e-12
+    assert close(rsj(3, 3, 34), 5.716) and close(rsj(2, 3, 144), 2.687) and close(rsj(0, 3, 31), 1.824)
+    assert close(math.exp(rsj(2, 3, df["vari"])), 14.684, 5e-3) and df["vari"] == 144
+    assert close(math.log((S + .5) / .5), 1.946) and S == 3
+    # the part of the change that does not depend on df, and the part that does
+    for t, s in (("height", 3), ("how", 0)):
+        before, after = rsj(0, 0, df[t]), rsj(s, S, df[t])
+        first = math.log((s + .5) / (S - s + .5))
+        second = (after - first) - before
+        print(f"   {t}: change {after - before:+.3f} = {first:+.3f} (relevant half) {second:+.3f} (nonrelevant half)")
+    assert close(rsj(3, 3, 34) - rsj(0, 0, 34), 2.037) and close(rsj(0, 3, 31) - rsj(0, 0, 31), -1.948)
+
+    # offer weight s * c_t against Robertson's selection value c_t (p_t - u_t), p_t = s/S, u_t = (df - s)/(N - S)
+    cands = offer_candidates(q, rel)
+    sel = sorted(((w * (s / S - (n - s) / (N - S)), t) for _, t, s, n, w in cands), key=lambda x: (-x[0], x[1]))
+    top_offer = [c[1] for c in cands[:10]]
+    top_sel = [t for _, t in sel[:10]]
+    print("top 10 by offer weight:   ", top_offer)
+    print("top 10 by c_t (p_t - u_t):", top_sel)
+    print("   offer weight / S and selection value for the offer-weight top 10:")
+    for o, t, s, n, w in cands[:10]:
+        print(f"     {t:10s} s c_t / S = {o / S:.3f}   c_t (p_t - u_t) = {w * (s / S - (n - s) / (N - S)):.3f}")
+    assert top_offer == ["km", "perige", "orbit", "satellit", "upper", "densiti", "chang", "200", "air", "determin"]
+    print("   same ten terms:", set(top_offer) == set(top_sel), " same order:", top_offer == top_sel)
+
+    print("\nWorked problems")
+    # residual average precision of query 180 from the ranks of its four unseen relevant documents
+    w0 = {t: rsj(0, 0, df[t]) for t in set(queries[q]) if t in postings}
+    w1 = rsj_weights(set(queries[q]), rel)
+    b, a = residual(score_binary(w0), seen), residual(score_binary(w1), seen)
+    jq = rq(q, seen)
+    rb = sorted(b.index(d) + 1 for d, g in jq.items() if g > 0)
+    ra = sorted(a.index(d) + 1 for d, g in jq.items() if g > 0)
+    apb = sum((i + 1) / r for i, r in enumerate(rb)) / len(rb)
+    apa = sum((i + 1) / r for i, r in enumerate(ra)) / len(ra)
+    print(f"residual ranks before {rb} AP {apb:.4f}; after {ra} AP {apa:.4f}; residual collection {N - len(seen)}")
+    assert rb == [10, 19, 25, 200] and ra == [1, 23, 29, 119]
+    assert close(apb, 0.0863, 5e-5) and close(apa, 0.3060, 5e-5)
+    assert close(apb, ap(b, jq), 1e-12) and close(apa, ap(a, jq), 1e-12)
+    # a document's score before and after: 621, the one that rises to rank 1
+    for d in ("621", "620"):
+        tb = sorted(t for t in w0 if d in postings[t])
+        print(f"   document {d} contains {tb}: score before {sum(w0[t] for t in tb):.3f}, after {sum(w1[t] for t in tb):.3f}")
+    # the nine unseen documents above 621 before feedback, and what feedback does to them
+    above = b[:b.index("621")]
+    sc0 = lambda d: sum(w0[t] for t in w0 if d in postings[t])
+    sc1 = lambda d: sum(w1[t] for t in w1 if d in postings[t])
+    hd = [d for d in above if d in postings["how"] or d in postings["doe"]]
+    rest = [d for d in above if d not in hd]
+    print(f"   above 621 before: {len(above)}; with how or doe: {len(hd)}, best after {max(sc1(d) for d in hd):.3f}; "
+          f"others {[(d, round(sc0(d), 3), round(sc1(d), 3)) for d in rest]}")
+    assert len(above) == 9 and len(hd) == 7 and close(max(sc1(d) for d in hd), 9.382)
+    assert all(close(sc0(d), 8.395) and close(sc1(d), 10.414) for d in rest)
+    assert all(sorted(t for t in w0 if d in postings[t]) == ["altitud", "atmospher", "vari"] for d in rest)
+    assert a[:3] == ["621", "799", "1166"] and all(close(sc1(d), 10.988) for d in a[:3])
+    assert all(qrels[q].get(d, 0) <= 0 for d in ("799", "1166"))
+    # a hypothetical: one more judged relevant document that contains altitud and not vari
+    for t, s2 in (("altitud", 2), ("vari", 2)):
+        print(f"   {t}: S = 4, s = {s2}: weight {rsj(s2, 4, df[t]):.3f}")
+    assert close(rsj(2, 4, 45), 3.438) and close(rsj(2, 4, 144), 2.175)
+    assert close(math.exp(rsj(2, 4, df["altitud"])), 31.115, 5e-3) and close(math.exp(rsj(2, 4, df["vari"])), 8.804, 5e-3)
+    # the three-way tie at the top of the residual ranking after feedback, and what the tie-break is worth
+    tied = [d for d in a if abs(sc1(d) - sc1("621")) < 1e-9]
+    others = sorted(r for r in ra if r != 1)
+    ap_at = lambda pos: (1 / pos + sum((i + 2) / r for i, r in enumerate(others))) / len(ra)
+    print(f"   tied at the top after feedback: {tied}; AP with 621 first {ap_at(1):.3f}, second {ap_at(2):.3f}, "
+          f"third {ap_at(3):.3f}; mean over the three orders {(ap_at(1) + ap_at(2) + ap_at(3)) / 3:.3f}")
+    assert tied == ["621", "799", "1166"] and close(ap_at(1), apa, 1e-12)
+    assert close(ap_at(3), 0.139) and close((ap_at(1) + ap_at(2) + ap_at(3)) / 3, 0.209)
+    assert top_sel == ["km", "perige", "orbit", "satellit", "upper", "densiti", "200", "chang", "air", "h"]
+    assert close(sum(w0[t] for t in ("height", "scale")), 6.945) and close(sum(w1[t] for t in ("height", "scale")), 10.988)

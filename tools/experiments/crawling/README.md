@@ -15,3 +15,15 @@ Then, from this directory:
     python monitor.py URL [CSS_SELECTOR] [STATE_FILE]   # watch one page for changes
 
 Only point sitecrawl.py or monitor.py at sites you run or are permitted to crawl.
+
+The worked examples of the articles need no running site (standard library only, unless noted):
+
+    python crawl_trace.py          # what-a-web-crawler-does: breadth-first crawl of a six-page web with a spider trap
+    python frontier_sim.py         # crawler-architecture, crawler-politeness: Mercator frontier trace (matches the demo)
+    python host_assignment.py      # distributed-crawling: modular and consistent hashing (30 seeds), gap-encoded adjacency lists
+    python nearduplicate_math.py   # near-duplicate-detection: shingles, MinHash (30 seeds), simhash, banding
+    python pagerank_math.py        # pagerank: every number on the five-page web (numpy)
+    python hits_math.py            # hits: hub and authority iteration, eigenvectors, SVD, SALSA, worked problems (numpy)
+    python freshness_math.py       # crawl-freshness: freshness and age, simulation (30 seeds), allocation of visits (numpy, scipy)
+    python deepweb_examples.py     # deep-web: query templates and submissions for the form-surfacing example
+    python monitor_schedule.py     # monitoring-websites: the check-interval table, with simulated delays (30 seeds)

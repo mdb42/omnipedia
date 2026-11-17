@@ -409,3 +409,106 @@ def rounded(x):
 
 json.dump(rounded(OUT), open(Path(__file__).with_name("data") / "reuters_more.json", "w"), separators=(",", ":"))
 print("\nwrote data/reuters_more.json")
+
+print('\n== Reference pass (Nov 2026)')
+# Arithmetic of the worked problems and added examples in the text classification problem and evaluating
+# classifiers articles. Everything below is computed from OUT (the results above) and from counts printed
+# above, so the block can also be run on the saved data/reuters_more.json without the corpus.
+RP = rounded(OUT)
+
+
+def rp_close(x, y, tol=5e-4):
+    return abs(x - y) < tol
+
+
+def rp_prf(tp, fp, fn):
+    p, r = tp / (tp + fp), tp / (tp + fn)
+    return p, r, 2 * p * r / (p + r)
+
+
+# text-classification-problem, Problem 1: the three-word rule
+for key, want_counts, want in (("rule_test", (119, 14, 30), (0.895, 0.799, 0.844)),
+                               ("rule_training", (386, 75, 47), (0.837, 0.891, 0.864))):
+    tp, fp, fn = (int(v) for v in RP[key][:3])
+    assert (tp, fp, fn) == want_counts
+    got = rp_prf(tp, fp, fn)
+    assert all(rp_close(g, w_) for g, w_ in zip(got, want)), (key, got)
+    assert rp_close(got[2], 2 * tp / (2 * tp + fp + fn), 1e-12)
+rt, rtr = [int(v) for v in RP["rule_test"][:3]], [int(v) for v in RP["rule_training"][:3]]
+gtr, gte = (int(v) for v in RP["stats"]["sizes"]["grain"])
+assert (rt[0] + rt[1], rt[0] + rt[2], rtr[0] + rtr[1], rtr[0] + rtr[2]) == (133, gte, 461, gtr) and (gte, gtr) == (149, 433)
+print("rule: test P 119/133, R 119/149, F1 0.844; training P 386/461, R 386/433, F1 0.864")
+
+# Problem 2: labels per story
+lps = {int(k): int(v) for k, v in RP["stats"]["labels_per_story"].items()}
+assert sum(lps.values()) == 10788 and lps[1] == 9160 and lps[2] == 1173 and 0 not in lps
+three_plus = sum(v for k, v in lps.items() if k >= 3)
+assert three_plus == 455 == 10788 - 9160 - 1173
+assert rp_close(455 / 10788, 0.042) and rp_close(9160 / 10788, 0.849) and 90 * 3019 == 271710
+print(f"stories with three or more categories: {three_plus} ({three_plus / 10788:.1%}); 90 x 3,019 = {90 * 3019:,} decisions")
+
+# Problem 3: wheat and corn assigned to every grain story (counts printed in section 1 above)
+for name, n_cat, n_both, want in (("wheat", 283, 280, (0.481, 0.989, 0.647)), ("corn", 237, 235, (0.404, 0.992, 0.574))):
+    got = rp_prf(n_both, 582 - n_both, n_cat - n_both)
+    assert all(rp_close(g, w_) for g, w_ in zip(got, want)), (name, got)
+    assert rp_close(got[2], 2 * n_both / (582 + n_cat), 1e-12)
+if "labels" in globals():      # with the corpus loaded, check the three label counts the problem takes from section 1
+    rp_all = train_ids + test_ids
+    rp_n = lambda *cs: sum(all(c in labels[f] for c in cs) for f in rp_all)
+    assert (rp_n("grain"), rp_n("wheat"), rp_n("wheat", "grain"), rp_n("corn"), rp_n("corn", "grain")) == (582, 283, 280, 237, 235)
+
+# Problem 4: the lookup table on the test stories
+assert rp_close((3019 - gte) / 3019, 0.951) and 3019 - gte == 2870
+
+# classification-evaluation: F1 identity on every category, and the corn and trade examples
+pc_ = {c: [int(v) for v in RP["per_class"][c][:3]] for c in RP["per_class"]}
+for c, (tp, fp, fn) in pc_.items():
+    p, r, f = rp_prf(tp, fp, fn)
+    assert rp_close(f, 2 * tp / (2 * tp + fp + fn), 1e-12) and rp_close(f, RP["per_class"][c][5], 1e-5)
+assert pc_["corn"] == [48, 90, 8] and 3019 - 48 - 90 - 8 == 2873
+assert rp_close((48 + 2873) / 3019, 0.968) and 3019 - 56 == 2963 and rp_close(2963 / 3019, 0.981)
+assert pc_["grain"] == [142, 109, 7] and rp_close(109 / 2870, 0.038) and rp_close(142 / 251, 0.566)
+assert sum(v[1] for v in pc_.values()) == 923 and sum(v[2] for v in pc_.values()) == 126
+
+# Problem 1 (Exercise 13.6): one-of classification on the eight-class matrix
+M = np.array(RP["cm"]["M"])
+n_, diag = int(M.sum()), int(np.trace(M))
+fp_c = M.sum(0) - np.diag(M); fn_c = M.sum(1) - np.diag(M)
+assert n_ == 2190 and diag == 2085 == 687 + 112 + 1056 + 7 + 48 + 81 + 21 + 73 and n_ - diag == 105
+assert int(fp_c.sum()) == int(fn_c.sum()) == 105
+micro = rp_prf(diag, int(fp_c.sum()), int(fn_c.sum()))
+assert all(rp_close(v, diag / n_, 1e-12) for v in micro) and rp_close(diag / n_, 0.952) and rp_close(diag / n_, RP["cm"]["acc"], 1e-5)
+print(f"one-of: {diag} correct of {n_}, total FP = total FN = {n_ - diag}; micro P = R = F1 = accuracy = {diag / n_:.3f}")
+# the identity for any single-label assignment: 2,000 seeded random confusion matrices
+rp_rng = np.random.default_rng(790)
+for _ in range(2000):
+    R_ = rp_rng.integers(0, 20, size=(5, 5))
+    d_, t_ = int(np.trace(R_)), int(R_.sum())
+    assert int((R_.sum(0) - np.diag(R_)).sum()) == int((R_.sum(1) - np.diag(R_)).sum()) == t_ - d_
+
+# Problem 2: grain at the development threshold
+tp, fp, fn = 130, 43, 19
+p, r, f = rp_prf(tp, fp, fn)
+dev = RP["pr"]["grain"]["dev"]
+assert all(rp_close(a, b_, 1e-5) for a, b_ in zip((p, r, f), dev)), ((p, r, f), dev)
+assert rp_close(0.872 * 149, 129.9, 0.05) and rp_close(130 / 0.751, 173.1, 0.05) and rp_close(f, 260 / 322, 1e-12) and rp_close(f, 0.807)
+g0 = pc_["grain"]
+assert (g0[1] - fp, g0[0] - tp, g0[0] + g0[1], tp + fp, tp + fn) == (66, 12, 251, 173, gte)
+# (130, 43) is the only pair of counts consistent with the rounded precision 0.751 and recall 0.872
+assert [(a, c) for a in range(100, 150) for c in range(0, 120)
+        if round(a / gte, 3) == 0.872 and round(a / (a + c), 3) == 0.751] == [(130, 43)]
+
+# Problem 3: the four smallest categories
+small = ["trade", "ship", "wheat", "corn"]
+TP_, FP_, FN_ = (sum(pc_[c][i] for c in small) for i in range(3))
+assert (TP_, FP_, FN_) == (292, 379, 41)
+p, r, f = rp_prf(TP_, FP_, FN_)
+macro = sum(rp_prf(*pc_[c])[2] for c in small) / 4
+print(f"four smallest categories: micro P {p:.3f} R {r:.3f} F1 {f:.3f}; macro F1 {macro:.3f}")
+assert rp_close(p, 0.435) and rp_close(r, 0.877) and rp_close(f, 0.582) and rp_close(f, 584 / 1004, 1e-12) and rp_close(macro, 0.594)
+assert macro > f and [int(RP["stats"]["sizes"][c][1]) for c in small] == [117, 89, 71, 56]
+
+# Problem 4: trade
+assert pc_["trade"] == [104, 170, 13] and rp_close((3019 - 183) / 3019, 0.939) and rp_close((3019 - 117) / 3019, 0.961)
+assert rp_close(208 / 391, 0.532) and rp_close(rp_prf(104, 170, 13)[2], 208 / 391, 1e-12)
+print("reference pass: all checks passed")

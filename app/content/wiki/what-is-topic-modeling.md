@@ -20,13 +20,13 @@ The retrieval models of earlier topics match words. Two failures follow from tha
 
 [[vector-space-model-limits|The limits of the vector space model]] traced both to its treatment of every term as an independent dimension. There, an auto-insurance page went unrewarded for *auto* when the query said *car*. The remedy that topic models offer is to find dimensions that correspond to meaning. If *car* and *automobile* both belong to the same topic, documents using either word are close on that topic. If *jaguar* belongs partly to an animal topic and partly to a car topic, the other words in a document decide which applies.
 
-So what, exactly, is a topic?
+The next section says exactly what a topic is.
 
 ## Topics and mixtures
 
 The probabilistic topic models share a simple picture (Blei, 2012):
 
-- A **topic** is a probability distribution over the vocabulary. An interest-rate topic gives high probability to *bank*, *rate*, and *money* and almost none to *wheat*. Every topic assigns some probability to every word, but in practice each is characterized by its few dozen most probable words.
+- A **topic** is a probability distribution over the vocabulary. An interest-rate topic gives high probability to *bank*, *rate*, and *money* and almost none to *wheat*. In LDA, whose prior adds pseudo-counts, every topic assigns some probability to every word (the pLSA fit below does not), but in practice each is characterized by its few dozen most probable words.
 - A **document** is a mixture of topics. A story might be 60 percent interest rates, 30 percent currency markets, and 10 percent other subjects. Its words are imagined as drawn from those topics in those proportions.
 
 Fitting a topic model means working backward: given only the words, we look for topics and mixtures that would plausibly have produced them. The topics are **latent**: never observed directly, and inferred from the way words co-occur across many documents. Words that often appear in the same documents end up in the same topics.
@@ -44,7 +44,7 @@ The articles in this topic share one tiny collection of six documents over five 
 | $d_5$ | *voyage* |
 | $d_6$ | *trip* |
 
-Two topics describe it well. A sea topic gives *ship* and *ocean* probability 0.4 each and *boat* 0.2. A travel topic gives *voyage* 0.6 and *trip* 0.4. Documents $d_2$ and $d_3$ are entirely sea, $d_4$ to $d_6$ entirely travel, and $d_1$ two-thirds sea and one-third travel. These are the values that [[probabilistic-latent-semantic-analysis|probabilistic latent semantic analysis]] finds when fitted to the six documents.
+Two topics describe it well. A sea topic gives *ship* and *ocean* probability 0.4 each and *boat* 0.2. A travel topic gives *voyage* 0.6 and *trip* 0.4. Documents $d_2$ and $d_3$ are entirely sea, $d_4$ to $d_6$ entirely travel, and $d_1$ two-thirds sea and one-third travel. These are the values that [[probabilistic-latent-semantic-analysis|probabilistic latent semantic analysis]] finds when fitted to the six documents: the best of its 20 fits, reported in that article's section "The example" and checked by hand in its first worked problem.
 
 The mixture picture says that each document's word distribution is its topics' distributions, averaged with the document's own weights. For $d_1$:
 
@@ -54,9 +54,7 @@ Doing this for every word and document is a matrix product: a words-by-documents
 
 {{figure: factorization.svg | The six-document example as a matrix product. Left, each document's observed word frequencies. Next, the fitted model's word probabilities, which equal the topics (a 5-by-2 table) times the mixtures (a 2-by-6 table). Notice that two topics cannot reproduce every document exactly: d2 contains "boat" and "ocean" but its fitted distribution spreads over all three sea words, and d1's fitted distribution gives "boat" probability although d1 does not contain it.}}
 
-**Check your understanding.** $d_1$ does not contain *boat*. Using the two topics and $d_1$'s mixture, what probability does the model give *boat* in $d_1$?
-
-It is $\tfrac{2}{3} \times 0.2 + \tfrac{1}{3} \times 0 = 0.133$, reaching $d_1$ through the sea topic.
+**Example (a word the document does not contain).** $d_1$ does not contain *boat*, yet the model gives *boat* probability $\tfrac{2}{3} \times 0.2 + \tfrac{1}{3} \times 0 = 0.133$ in $d_1$, reaching it through the sea topic.
 
 The model is not a copy of the data. Back to $d_3$, which contains only *ship*: the model gives it a 0.2 chance of *boat*, because sea documents use *boat*. That is how a topic model handles synonymy: a query for *boat* can match $d_3$ through the sea topic, though the word never appears in it.
 
@@ -70,18 +68,16 @@ Every model in this topic factors the term-document matrix into a small number o
 |---|---|---|---|---|
 | [[latent-semantic-indexing|LSI]] (1990) | term patterns × weights × document patterns | any sign | least squares (SVD) | folded in by projection |
 | [[probabilistic-latent-semantic-analysis|pLSA]] (1999) | $P(w \mid z)$ × $P(z \mid d)$ | probabilities | maximum likelihood (EM) | folded in by re-running EM |
-| [[latent-dirichlet-allocation|LDA]] (2003) | $\phi$ × $\theta$, with Dirichlet priors | probabilities | Bayesian inference (sampling or variational) | have a probability under the model |
+| [[latent-dirichlet-allocation|LDA]] (2003) | $\phi$ × $\theta$, with Dirichlet priors | probabilities | Bayesian inference (sampling or [[variational-inference-for-lda|variational]]) | have a probability under the model |
 | NMF ([[topic-models-beyond-lda|beyond LDA]]) | nonnegative × nonnegative | nonnegative weights | least squares or KL divergence | fitted with the topics fixed |
 
-Reading down the table is reading the history: each model kept its predecessor's factorization and changed what was wrong with it. But is grouping words and documents not what clustering already does?
+Reading down the table is reading the history: each model kept its predecessor's factorization and changed what was wrong with it. Grouping words and documents is also what clustering does, and the next section says where the two part.
 
 ## Topic models, clustering, and classification
 
 Topic modeling is unsupervised, like [[text-clustering|clustering]]. No categories or labeled examples are given, and people must interpret what is found. The difference is in what a document is allowed to be. [[k-means|K-means]] assigns each document to exactly one cluster. A topic model gives each document a degree of membership in every topic, a **soft** or **mixed-membership** assignment. That suits documents, which often cover several subjects, and it lets the same word belong to several topics, which handles polysemy.
 
-**Check your understanding.** Suppose the six documents had to be split into two hard clusters, sea and travel. Where should $d_1$ (*ship ocean voyage*) go?
-
-Either answer misstates it: two of its words are sea words, one a travel word. The topic model keeps both facts, with $d_1$ two-thirds sea and one-third travel.
+**Example (a document no hard cluster fits).** Suppose the six documents had to be split into two hard clusters, sea and travel. $d_1$ (*ship ocean voyage*) fits neither: two of its words are sea words, one a travel word, and either cluster misstates it. The topic model keeps both facts, with $d_1$ two-thirds sea and one-third travel.
 
 The topics also differ from the categories of [[text-classification-problem|classification]]. Someone defined the Reuters categories with a purpose. A topic model finds whatever patterns of co-occurrence are strongest in the collection, and those may cut across the categories people would choose. In the Reuters experiment described in [[latent-dirichlet-allocation|latent Dirichlet allocation]], the single category of earnings reports was divided among several topics. Among them were results tables, dividend announcements, stock splits, and the language of quarterly earnings.
 
@@ -103,11 +99,37 @@ The probabilistic models work with word counts, so documents are represented as 
 - **Features for other tasks.** A document's topic proportions are a short, dense description of it. They are useful as input to classifiers, for finding similar documents, and for recommendation.
 - **Organizing and browsing.** Topics can label and connect documents in an interface, as clusters can, with the difference that a document can appear under several topics.
 
+## Worked problems
+
+The course had no assignment for this topic. These three problems are posed on the six documents and the two topics stated above, and every number in them is checked by `plsa_toy.py` in `tools/experiments/topics/`.
+
+**Problem 1 (the model's word distribution for every document).** Using the sea topic (*ship* 0.4, *boat* 0.2, *ocean* 0.4), the travel topic (*voyage* 0.6, *trip* 0.4) and the mixtures stated above, write out $P(w \mid d)$ for all six documents, and compare $d_2$'s with its observed word frequencies.
+
+Each column is the document's mixture applied to the two topics. For $d_1$ it is $\tfrac{2}{3}(0.4, 0.2, 0.4, 0, 0) + \tfrac{1}{3}(0, 0, 0, 0.6, 0.4)$. The documents that are entirely one topic take that topic's distribution unchanged:
+
+| | $d_1$ | $d_2$ | $d_3$ | $d_4$ | $d_5$ | $d_6$ |
+|---|---|---|---|---|---|---|
+| ship | 0.267 | 0.4 | 0.4 | 0 | 0 | 0 |
+| boat | 0.133 | 0.2 | 0.2 | 0 | 0 | 0 |
+| ocean | 0.267 | 0.4 | 0.4 | 0 | 0 | 0 |
+| voyage | 0.200 | 0 | 0 | 0.6 | 0.6 | 0.6 |
+| trip | 0.133 | 0 | 0 | 0.4 | 0.4 | 0.4 |
+
+Every column sums to 1, as a distribution must. This table is the product of the 5-by-2 table of topics and the 2-by-6 table of mixtures, the factorization of the figure. $d_2$ (*boat ocean*) has observed frequencies $(0, 0.5, 0.5, 0, 0)$, and the model gives it $(0.4, 0.2, 0.4, 0, 0)$. The model moves 0.4 of its probability to *ship*, a word $d_2$ does not contain, because two topics cannot give $d_2$ a distribution of its own.
+
+**Problem 2 (the query *boat*).** Rank the six documents by the probability the model gives the word *boat*, and compare with word matching.
+
+From the *boat* row of the table, $d_2$ and $d_3$ tie at 0.2, $d_1$ follows at 0.133, and the three travel documents have 0. Word matching finds $d_2$ alone, the only document that contains *boat*. The model reaches $d_3$ (*ship*) and $d_1$, which is the gain against synonymy. It also shows a loss. The model cannot tell $d_2$, which says *boat*, from $d_3$, which does not, since both are entirely sea and so have the same distribution. That is why retrieval with topic models combines the topic estimate with exact matching, as [[topic-models-beyond-lda|topic models beyond LDA]] works out for this same query.
+
+**Problem 3 (what the mixture buys for $d_1$).** Compute the probability of $d_1$'s three words, *ship ocean voyage*, under its mixture, and under each of the two hard assignments of $d_1$ to a single topic.
+
+Under the mixture the probability is $\tfrac{4}{15} \times \tfrac{4}{15} \times \tfrac{1}{5} = 0.0142$, using $P(\text{ship} \mid d_1) = P(\text{ocean} \mid d_1) = \tfrac{2}{3} \times 0.4 = \tfrac{4}{15}$ and $P(\text{voyage} \mid d_1) = \tfrac{1}{3} \times 0.6 = \tfrac{1}{5}$. If $d_1$ were entirely sea, *voyage* would have probability 0, and if it were entirely travel, *ship* and *ocean* would. Either hard assignment gives the document's words probability 0 with these topics. The mixture is the only description under which $d_1$ is possible at all. Within it, each word still has one source: the sea topic is the only one that gives *ship* and *ocean* any probability, and travel the only one for *voyage*, so two of the three words come from the sea and one from travel, the proportions of the mixture.
+
 ## What we have learned
 
 A topic is a probability distribution over words, and a document is a mixture of topics. On the six documents, a sea topic gives $d_3$ a 0.2 chance of *boat* though it says only *ship*. A mixture can also split a document: $d_1$ is two-thirds sea and one-third travel.
 
-How are the topics found? The first method did not use probability: [[latent-semantic-indexing|latent semantic indexing]] factors the term-document matrix with the singular value decomposition.
+The first method for finding the topics did not use probability: [[latent-semantic-indexing|latent semantic indexing]] factors the term-document matrix with the singular value decomposition.
 
 ## References
 

@@ -5,11 +5,11 @@ tags: information retrieval, text processing, stop words
 topic: text-processing-and-indexing
 ---
 
-When the [[search-engine-architecture|architecture article]] analyzed the thesis student's four Arctic sentences, it dropped eight words before indexing anything: *a*, *and*, *as*, *in*, *is*, *of*, *the*, and *their*. Words like these sit at the head of the frequency ranking that [[term-statistics|Term Statistics]] measured. In the Reuters-21578 news stories, the 25 most frequent terms make up about a third of all tokens, so dropping them shrinks an index considerably. But the same habit has costs. With a typical English stop list, the query `to be or not to be` disappears entirely. The band *The Who* becomes the single word `who`, which is also usually a stop word. *Flights to London* and *flights from London* become the same query, and *vitamin A* loses its letter. Do the savings justify failures like these?
+When the [[search-engine-architecture|architecture article]] analyzed the thesis student's four Arctic sentences, it dropped eight words before indexing anything: *a*, *and*, *as*, *in*, *is*, *of*, *the*, and *their*. Words like these sit at the head of the frequency ranking that [[term-statistics|Term Statistics]] measured. In the Reuters-21578 news stories, the 25 most frequent terms make up about a third of all tokens, so dropping them shrinks an index considerably. But the same habit has costs. With a typical English stop list, the query `to be or not to be` disappears entirely. The band *The Who* becomes the single word `who`, which is also usually a stop word. *Flights to London* and *flights from London* become the same query, and *vitamin A* loses its letter. Do the savings justify failures like these? For a small system they can. For a larger or longer-lived one they no longer do, because compression and term weighting now provide most of the savings without the losses.
 
-**Stop words** are the very frequent words of a language that carry little information about what a document is about: articles, prepositions, conjunctions, pronouns, and auxiliary verbs. Removing them at indexing time was standard practice for decades. The query failures above are the standard examples of what that removal costs (Manning, Raghavan, and Schütze, 2008, §2.2.2).
+**Stop words** are the very frequent words of a language that carry little information about what a document is about: articles, prepositions, conjunctions, pronouns, and auxiliary verbs. Removing them at indexing time was standard practice for decades. Most of the query failures above are the course text's examples of what that removal costs: *to be or not to be* and *flights to London* (Manning, Raghavan, and Schütze, 2008, §2.2.2). *The Who*, *flights from London* and *vitamin A* are added here.
 
-Here is the route. First we see why common words carry little information, using the most frequent terms in Reuters. Then we build stop lists and measure what two published lists save on that collection. Next we count the cost, query by query. Finally we see why practice has shifted from removing stop words to keeping them and reducing their influence in other ways, and why neural rankers push further in the same direction.
+Here is the route. First we see why common words carry little information, using the most frequent terms in Reuters. Then we build stop lists and measure what two published lists save on that collection. Next we count the cost, query by query. Finally we see why practice has shifted from removing stop words to keeping them and reducing their influence in other ways, and why neural rankers push further in the same direction. Worked problems at the end include the course text's exercise on index size.
 
 ## Why common words carry little information
 
@@ -32,9 +32,7 @@ Three kinds of term crowd the top of the list:
 - **The house vocabulary of a financial newswire**: *said*, *mln* (million), *vs* (versus, in tables of results), *dlrs* (dollars), *pct* (percent), *cts* (cents), *shr* (share), and *net*.
 - **Fragments created by earlier stages**: `s` from possessives and from *U.S.*, `u` from *U.S.*, and `lt` from an undecoded markup entity, described in [[document-delineation|From Bytes to Documents]].
 
-**Check your understanding.** *Said* occurs in 63 percent of the Reuters stories, nearly as many as *the* (64 percent). Is it a stop word?
-
-For this collection, yes, in every sense that matters: it is everywhere and says almost nothing about any one story. But no general stop list contains it. Stop words are a property of a collection as much as of a language.
+**Example (a stop word on no list).** For this collection, *said* is a stop word in every sense that matters: it occurs in 63 percent of the Reuters stories, nearly as many as *the* (64 percent), and says almost nothing about any one story. But neither of the two general lists contains it. Stop words are a property of a collection as much as of a language.
 
 A ranked frequency list is therefore a diagnostic of the whole pipeline as well as the raw material for a stop list.
 
@@ -75,9 +73,7 @@ Removing stop words at indexing time has three benefits:
 
 How large is the first saving? It depends on what the index stores. In a [[phrase-queries|positional index]], every occurrence of every term is a posting, so a stop list saves the share of tokens it covers. In an index with one posting per document, it saves the share of document postings: the sum of the listed terms' document frequencies.
 
-**Check your understanding.** For the same stop list, which index shrinks by a larger share, the positional one or the one with a posting per document?
-
-The positional one. The most frequent words occur many times in each document that contains them, and a positional index pays for every occurrence. *The* averages ten occurrences per story that contains it, so removing it deletes ten positional postings for each document posting.
+**Example (which index shrinks more).** For each of the four stop lists measured below, the positional index shrinks by a larger share than the index with one posting per document. The most frequent words occur many times in each document that contains them, and a positional index pays for every occurrence. *The* averages ten occurrences per story that contains it, so removing it deletes ten positional postings for each document posting. The worked problems state the condition in general: a term's removal saves a larger share of the positional index exactly when the term occurs more often per document that contains it than the collection as a whole does per document posting.
 
 On Reuters:
 
@@ -92,6 +88,38 @@ On Reuters:
 
 The positional saving is about twice the document-level saving for short lists. The published lists save less than the frequency-derived lists of the same length, because they are not tuned to this collection. Only 146 of NLTK's 198 entries ever appear as tokens. Some, such as *wasn't*, contain an apostrophe that this tokenizer splits on. Others, such as *yourselves*, are rare in news, while the newswire's own frequent terms, such as *said* and *mln*, are on neither list. (Computed by `tools/experiments/textproc/stopwords.py`.)
 
+### The course text's measurement on a larger collection
+
+Reuters-21578 is small. The course text reports the same kind of measurement for Reuters-RCV1, a collection of about 800,000 newswire stories, in its Table 5.1 (Manning, Raghavan, and Schütze, 2008, §5.1, p. 80). Each line of the table adds one preprocessing step to the line above it, and the two stop-list lines both start from the case-folding line. Its counts are:
+
+| Step | Distinct terms | Nonpositional postings | Tokens |
+|---|---|---|---|
+| Unfiltered | 484,494 | 109,971,179 | 197,879,290 |
+| No numbers | 473,723 | 100,680,242 | 179,158,204 |
+| Case folding | 391,523 | 96,969,056 | 179,158,204 |
+| 30 stop words | 391,493 | 83,390,443 | 121,857,825 |
+| 150 stop words | 391,373 | 67,001,847 | 94,516,599 |
+| Stemming | 322,383 | 63,812,300 | 94,516,599 |
+
+The number of tokens is the number of position entries in a positional index, and the number of nonpositional postings is the size of an index with one posting per document. The reductions below are recomputed from those counts to one decimal place. The table itself prints whole percentages, and each of its figures is within one point of the value here.
+
+| Step, measured from | Terms | Nonpositional postings | Tokens |
+|---|---|---|---|
+| Case folding, from no numbers | 17.4% | 3.7% | 0.0% |
+| 30 stop words, from case folding | 0.0% | 14.0% | 32.0% |
+| 150 stop words, from case folding | 0.0% | 30.9% | 47.2% |
+| Stemming, from 150 stop words | 17.6% | 4.8% | 0.0% |
+
+Three things can be read from the two tables.
+
+- **A stop list hardly changes the dictionary.** Removing 30 words removes 30 of 391,523 terms, and removing 150 removes 150. All of the saving is in the postings.
+- **The saving is larger in a positional index**, as on Reuters-21578: 32.0 percent of the tokens against 14.0 percent of the nonpositional postings for the 30 words, and 47.2 against 30.9 percent for the 150.
+- **Thirty words are about thirty percent of the text.** The course text calls this the rule of 30: the 30 most common words account for about 30 percent of the tokens in written text. (The book says 31 percent for its table, which prints −31; its counts give 32.0.) On Reuters-21578 the 30 most frequent terms are 34.6 percent of the tokens.
+
+Case folding and stemming do the opposite of a stop list. Each removes about 17 percent of the terms and only a few percent of the postings, since merging two terms merges two postings only in the documents that contain both. They are the subjects of [[token-normalization|Token Normalization]] and [[stemming-and-lemmatization|Stemming and Lemmatization]].
+
+The course text adds a caution that the next sections develop: the reduction in postings from a stop list of 150 words "does not carry over to the size of the compressed index", because the postings of frequent words need only a few bits each after compression (§5.1).
+
 ## What removal costs
 
 Those savings are real, but the costs are the queries in the opening paragraph. Removal fails whenever function words carry the meaning:
@@ -102,9 +130,7 @@ Those savings are real, but the costs are the queries in the opening paragraph. 
 
 What survives depends on the list.
 
-**Check your understanding.** Lucene's short list does not contain *who* or *from*. Which of the opening queries keep their meaning under Lucene's list but lose it under NLTK's?
-
-*The Who* and the pair of flight queries. Here is what the two lists leave:
+**Example (a short list and a long one).** *The Who* and the pair of flight queries keep their meaning under Lucene's list but lose it under NLTK's, because Lucene's short list does not contain *who* or *from*. Here is what the two lists leave:
 
 | Query | After Lucene's 33 words | After NLTK's 198 words |
 |---|---|---|
@@ -121,7 +147,7 @@ These losses are permanent for that index. A word removed at indexing time canno
 
 ## Why practice changed
 
-If the costs are permanent, why did removal ever look worth it, and what changed? Manning, Raghavan, and Schütze (2008, §2.2.2) describe the trend in information retrieval systems as a sequence:
+The costs are permanent, and they have not changed. What changed is the gain. Manning, Raghavan, and Schütze (2008, §2.2.2) describe the trend in information retrieval systems as a sequence:
 
 1. large stop lists of 200 to 300 terms;
 2. very small lists of 7 to 12 terms;
@@ -137,9 +163,7 @@ They note that web search engines generally do not use stop lists. The reasons a
 
 The weighting argument is easy to check. Here $N = 10{,}788$ is the number of Reuters stories, $\mathit{df}$ is a term's document frequency, and the logarithms are base 10.
 
-**Check your understanding.** *The* is one of the most widespread words in Reuters. Does its inverse document frequency reach zero?
-
-No. A term's weight is zero only if it occurs in every document, and 3,837 Reuters stories, about a third, never use *the*. Its weight is 0.191, small but not zero:
+**Example (a small weight is not zero).** *The* is one of the most widespread words in Reuters, yet its inverse document frequency does not reach zero. A term's weight is zero only if it occurs in every document, and 3,837 Reuters stories, about a third, never use *the*. Its weight is $\log_{10}(10{,}788/6{,}951) = 0.191$, small but not zero:
 
 | Term | Document frequency | $\log_{10}(N/\mathit{df})$ |
 |---|---|---|
@@ -158,6 +182,12 @@ Most of the stories without *the* are short tables of company results (median le
 - *Not*, on both lists, carries more than three times the weight of *the*. Removing it would discard a word whose presence can reverse the meaning of a query.
 
 Open-source search libraries reflect this shift. Lucene's English analyzer applies a list of only 33 words, and Elasticsearch's standard analyzer applies no stop list by default.
+
+### The effect on retrieval, measured
+
+The savings above are in space. The effect of a stop list on the quality of a ranking has been measured on this site once, in the experiments of the evaluation topic, and the scripts of this topic do not measure it. The collection is Cranfield, 1,400 abstracts with 225 queries and relevance judgments. Two runs rank with [[okapi-bm25|BM25]] after Porter stemming. One removes Lucene's 33 words from documents and queries and the other keeps them. Mean average precision, the measure defined in [[mean-average-precision|its own article]], is 0.307 with the words removed and 0.306 with them kept (the "True MAP" column of the table of systems in [[relevance-judgments|Relevance Judgments]]). [[significance-testing|Significance Testing]] uses that difference of 0.001 as its example of a difference that is not significant even on all 225 queries.
+
+This is one collection, one ranking function and one short list, so it is an observation and not a general result. It agrees with the weighting argument: a ranking function that already gives the listed words small weights loses or gains almost nothing when they are removed. The figures are quoted from those articles and were not recomputed for this one.
 
 ## Alternatives to removal
 
@@ -187,11 +217,67 @@ Stop-word removal takes the tokens produced by [[tokenization|tokenization]], an
 
 Whichever order is chosen, it must be the same for documents and queries.
 
+## Worked problems
+
+The first problem is Exercise 5.1 of the course text (Manning, Raghavan, and Schütze, 2008, §5.1). The other four are posed on the Reuters-21578 measurements and the two stop lists of this article. Every Reuters-21578 number is recomputed and checked in `tools/experiments/textproc/stopwords.py`. The RCV1 counts are copied from the book's tables, and the script derives the sizes and percentages from them.
+
+**Problem 1 (Exercise 5.1: index size after each step).** Assuming one machine word per posting, find the size of the uncompressed nonpositional index of Reuters-RCV1 after each preprocessing step of Table 5.1. Compare the results with the uncompressed size in the course text's Table 5.6.
+
+*Solution.* A machine word is taken as 32 bits, or 4 bytes, the unit Table 5.6 uses. The size is the number of nonpositional postings times 4 bytes, with a megabyte as $10^{6}$ bytes:
+
+| Step | Nonpositional postings | Bytes | Size |
+|---|---|---|---|
+| Unfiltered | 109,971,179 | 439,884,716 | 440 MB |
+| No numbers | 100,680,242 | 402,720,968 | 403 MB |
+| Case folding | 96,969,056 | 387,876,224 | 388 MB |
+| 30 stop words | 83,390,443 | 333,561,772 | 334 MB |
+| 150 stop words | 67,001,847 | 268,007,388 | 268 MB |
+| Stemming | 63,812,300 | 255,249,200 | 255 MB |
+
+Table 5.6 gives 400.0 MB for "postings, uncompressed (32-bit words)". That figure is $100{,}000{,}000 \times 4$ bytes: it uses the round figure of the course text's Table 4.2 for RCV1 (listed there as tokens), which stands for the postings count of the case-folding line. The exact count on that line, 96,969,056, is 3.0 percent below the round number, and gives 388 MB. All of the preprocessing together takes the uncompressed index from 440 MB to 255 MB, a reduction of 42 percent. Table 5.6 reaches 101 MB from the 400 MB line by compression alone, with no stop list and no stemming, which is the comparison behind the section on why practice changed.
+
+**Problem 2 (removing one word).** Find the share of a positional index and of a nonpositional index of Reuters-21578 that removing *the* alone would save. State the condition under which removing a term saves a larger share of the positional index.
+
+*Solution.* *The* occurs 69,277 times in 6,951 stories. A positional index holds one entry per token, 1,330,267 in all, so removing *the* saves $69{,}277 / 1{,}330{,}267 = 5.21$ percent. A nonpositional index holds one posting per (term, document) pair, 725,793 in all, so removing *the* saves $6{,}951 / 725{,}793 = 0.96$ percent. The positional saving is 5.4 times the nonpositional one.
+
+In general, let a term have collection frequency $\mathit{cf}$ and document frequency $\mathit{df}$, and let the collection have $T$ tokens and $P$ nonpositional postings. The positional share is $\mathit{cf}/T$ and the nonpositional share is $\mathit{df}/P$. The first is larger exactly when
+
+$$\frac{\mathit{cf}}{\mathit{df}} > \frac{T}{P},$$
+
+that is, when the term occurs more often per document that contains it than the collection as a whole, which has $T/P$ occurrences per document posting. For Reuters-21578, $T/P = 1{,}330{,}267 / 725{,}793 = 1.83$ occurrences per posting, and *the* has $69{,}277 / 6{,}951 = 9.97$. The ratio of the two, $9.97 / 1.83 = 5.4$, is the factor found above.
+
+**Problem 3 (how common must a word be to weigh almost nothing).** With $N = 10{,}788$ stories and the weight $\log_{10}(N/\mathit{df})$, find the document frequency above which a term's weight falls below 0.1, and decide whether any term of Reuters-21578 reaches it. Find the weight of *to*.
+
+*Solution.* The weight is below 0.1 when $N/\mathit{df} < 10^{0.1}$, that is, when $\mathit{df} > N \times 10^{-0.1} = 10{,}788 \times 0.7943 = 8{,}569$. Such a term occurs in more than 79 percent of the stories. No term of the collection does: the largest document frequency is 7,622, for *of*, whose weight is $\log_{10}(10{,}788/7{,}622) = 0.151$. *To* occurs in 6,944 stories, so its weight is $\log_{10}(10{,}788/6{,}944) = 0.191$, the same as that of *the* to three decimals.
+
+A weight of zero would need a term in all 10,788 stories. So on this collection weighting makes the commonest words weak and makes none of them vanish. Nine terms occur in more than half of the stories and so have weights below $\log_{10} 2 = 0.301$: *a*, *and*, *for*, *in*, *lt*, *of*, *said*, *the* and *to*. Two of the nine, *said* and the fragment *lt*, are on neither stop list.
+
+**Problem 4 (four more queries).** Give what Lucene's 33-word list and NLTK's 198-word list leave of the queries `who are you`, `as you like it`, `the the` and `take that`.
+
+*Solution.* Lucene's list contains *are*, *as*, *it*, *the* and *that* among these words. NLTK's list contains those and also *who* and *you*.
+
+| Query | After Lucene's 33 words | After NLTK's 198 words |
+|---|---|---|
+| who are you | who you | (nothing) |
+| as you like it | you like | like |
+| the the | (nothing) | (nothing) |
+| take that | take | take |
+
+The band name *The The* disappears under both lists, as *to be or not to be* did, and *Take That* is reduced to an ordinary verb under both. The short list keeps two words of each of the first two queries. That is enough to match documents containing those words, but the phrases themselves are no longer in the index.
+
+**Problem 5 (a common-word pair as a term).** On Reuters-21578, compare the work of answering the phrase query *to be* from a positional index with the work of answering it from a pair term `to be`, as the common-grams method would store it.
+
+*Solution.* *To* occurs 36,401 times in 6,944 stories, and *be* occurs 6,357 times in 2,928 stories. Both occur in 2,846 stories. A positional index answers the phrase by reading the positions of both words in those stories and keeping the places where *be* directly follows *to*. The two position lists hold $36{,}401 + 6{,}357 = 42{,}758$ entries in all.
+
+The phrase itself occurs 1,637 times, in 1,238 stories. An index that also stores the pair `to be` as a term answers the query from that one list of 1,238 document postings, or 1,637 positions. That is about a twenty-sixth of the positions of the two words. The pair's list also settles what the document lists cannot: of the 2,846 stories that contain both words, 1,608 do not contain the phrase.
+
+The price is the extra term and its postings, paid for every pair that is indexed. The method indexes only pairs that contain a very common word, which are the pairs whose separate lists are longest.
+
 ## What we have learned
 
 Stop-word removal trades permanent losses for savings that later techniques mostly provide anyway. On Reuters, Lucene's 33 words remove 26.2 percent of the tokens of a positional index, but they also erase *to be or not to be* beyond recovery. Compression shrinks the long lists, and weighting already gives *the* about an eleventh of the weight of *cocoa*. The frequency ranking turned out to be useful in another way, as a check on the whole pipeline: it exposed newswire jargon that no general list contains, and fragments such as `lt` and `s` left by earlier stages.
 
-The tokens that survive still come in many superficial variants. *The* and *THE*, *résumé* and *resume*, *U.S.A.* and *USA* are different strings, and an index that stores strings exactly will treat them as different words. Which variants should count as the same term? The next article, [[token-normalization|Token Normalization]], takes up that question.
+The tokens that survive still come in many superficial variants. *The* and *THE*, *résumé* and *resume*, *U.S.A.* and *USA* are different strings, and an index that stores strings exactly will treat them as different words. The next article, [[token-normalization|Token Normalization]], establishes which variants can safely count as the same term, and measures what each merge does to the Reuters vocabulary.
 
 ## References
 
@@ -199,5 +285,5 @@ The tokens that survive still come in many superficial variants. *The* and *THE*
 - Fox, C. (1989). A stop list for general text. *SIGIR Forum*, 24(1–2), 19–21.
 - Lo, R. T.-W., He, B., and Ounis, I. (2005). Automatically building a stopword list for an information retrieval system. *Journal on Digital Information Management*, 3(1), 3–8.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 2.2.2. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.2.2, 5.1 and 5.3. Cambridge University Press.
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition, chapter 2. Butterworths.

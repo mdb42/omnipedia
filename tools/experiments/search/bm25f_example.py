@@ -52,3 +52,92 @@ if __name__ == "__main__":
     for m, f in (("per-field", per_field_sum), ("BM25F", bm25f)):
         print(f"  {m}: title 1 -> 2 adds {f({'title': 2, 'body': 0}) - f({'title': 1, 'body': 0}):.3f}; "
               f"body 0 -> 1 with title 1 adds {f({'title': 1, 'body': 1}) - f({'title': 1, 'body': 0}):.3f}")
+
+    print('\n== Reference pass (Nov 2026)')
+    close = lambda a, b, tol=5e-4: abs(a - b) < tol
+
+    # --- No weighted sum of per-field BM25 scores ranks like BM25F (documents W, X, Y) ---
+    Wd, Xd, Yd = {"title": 2, "body": 0}, {"title": 1, "body": 1}, {"title": 0, "body": 4}
+    print("BM25F: W", round(bm25f(Wd), 3), "X", round(bm25f(Xd), 3), "Y", round(bm25f(Yd), 3))
+    assert close(bm25f(Wd), 3.667) and close(bm25f(Xd), 3.385) and close(bm25f(Yd), 3.385)
+    assert bm25f(Wd) > bm25f(Xd) and abs(bm25f(Xd) - bm25f(Yd)) < 1e-12
+    s = lambda x: IDF * sat(x)                      # one field's BM25 score at average length
+    print("per-field scores s(1), s(2), s(4):", round(s(1), 3), round(s(2), 3), round(s(4), 3))
+    assert close(s(1), 2.0) and close(s(2), 2.75) and close(s(4), 3.385)
+    # a*s_title + c*s_body: Y >= X needs a <= (s(4)-s(1))/s(1) * c; W > X needs a > s(1)/(s(2)-s(1)) * c
+    upper, lower = (s(4) - s(1)) / s(1), s(1) / (s(2) - s(1))
+    print(f"Y >= X needs a/c <= {upper:.4f}; W > X needs a/c > {lower:.4f}")
+    assert close(upper, 0.6923, 5e-5) and close(lower, 2.6667, 5e-5) and upper < lower
+    grid = [i / 100 for i in range(0, 2001)]
+    ok = [(a, c) for a in grid for c in grid if (a or c)
+          and a * s(2) > a * s(1) + c * s(1) and c * s(4) >= a * s(1) + c * s(1) - 1e-12]
+    print("weight pairs (a, c) on a 0.01 grid up to 20 that order W > X and Y >= X:", len(ok))
+    assert not ok
+    # The proof is for one shared saturation. If the body's field score has its own, much larger k1,
+    # weights exist: Y level with X needs a = (s_b(4) - s_b(1)) / s_t(1) * c, and W > X then holds.
+    s_k = lambda x, k: IDF * x * (k + 1) / (x + k)
+    for kb in (1.2, 30, 32, 33, 1000):
+        a_ = (s_k(4, kb) - s_k(1, kb)) / s_k(1, K1)          # with c = 1
+        Xs, Ys, Ws = a_ * s_k(1, K1) + s_k(1, kb), s_k(4, kb), a_ * s_k(2, K1)
+        print(f"   body k1 {kb}: a/c {a_:.3f}  X {Xs:.3f}  Y {Ys:.3f}  W {Ws:.3f}  W > X: {Ws > Xs + 1e-12}")
+        assert abs(Xs - Ys) < 1e-12 and (Ws > Xs + 1e-12) == (kb > 32)
+    a_ = (s_k(4, 1000) - s_k(1, 1000)) / s_k(1, K1)
+    assert close(a_, 2.988) and close(s_k(4, 1000), 7.976) and close(a_ * s_k(2, K1), 8.217)
+    # the mixed second difference: zero for any g(title) + h(body), not zero for BM25F
+    F = lambda t, b: bm25f({"title": t, "body": b})
+    G = lambda t, b: per_field_sum({"title": t, "body": b})
+    mixed = F(1, 1) - F(1, 0) - F(0, 1) + F(0, 0)
+    print(f"mixed difference: BM25F {mixed:.3f}, per-field sum {G(1, 1) - G(1, 0) - G(0, 1) + G(0, 0):.3f}")
+    assert close(mixed, -1.758) and abs(G(1, 1) - G(1, 0) - G(0, 1) + G(0, 0)) < 1e-12
+    assert close(F(1, 0), 3.143) and close(F(0, 1), 2.0)
+
+    # --- the site trace: what the rounded average title length gives ---
+    for avg in (3.8, 583 / 152, 584 / 152):
+        Bt = 0.5 + 0.5 * 1 / avg
+        print(f"title of 1 token, average {avg:.4f}: B = {Bt:.4f}, 12/B = {12 / Bt:.2f}")
+    # The November snapshot of the index cannot be rebuilt, so the five lines below have no data to test:
+    # they check the arithmetic the page displays for the rounded and candidate unrounded averages.
+    assert close(12 / (0.5 + 0.5 / 3.8), 19.00, 5e-3)
+    assert f"{12 / (0.5 + 0.5 * 152 / 583):.2f}" == "19.04" and f"{12 / (0.5 + 0.5 * 152 / 584):.2f}" == "19.04"
+    assert f"{12 / (0.5 + 0.5 * 152 / 582):.2f}" == "19.03" and f"{12 / (0.5 + 0.5 * 152 / 585):.2f}" == "19.05"
+    assert f"{583 / 152:.2f}" == "3.84" and f"{584 / 152:.2f}" == "3.84" and f"{0.5 + 0.5 * 152 / 583:.3f}" == "0.630"
+    assert close(19.04 + 2.60 + 3.55 + 26.88, 52.07, 1e-9) and close(52.07 / 53.27, 0.977)
+
+    print("\nWorked problems")
+    # 1. two title occurrences in a long title, three body occurrences in a short body
+    tf1, rel1 = {"title": 2, "body": 3}, {"title": 1.5, "body": 0.5}
+    Bt, Bb = B("title", 1.5), B("body", 0.5)
+    print(f"1. B_title {Bt}, B_body {Bb}, pseudo tf {pseudo_tf(tf1, rel1):.3f}, BM25F {bm25f(tf1, rel1):.3f}, "
+          f"per-field sum {per_field_sum(tf1, rel1):.3f}")
+    assert Bt == 1.25 and Bb == 0.625 and close(pseudo_tf(tf1, rel1), 9.6)
+    assert close(bm25f(tf1, rel1), 3.911) and close(per_field_sum(tf1, rel1), 11.063)
+    assert close(W["title"] * IDF * sat(2 / 1.25), 7.543) and close(IDF * sat(3 / 0.625), 3.520)
+
+    # 2. the simple (2004) version equals BM25 on a document with the title copied three times
+    def bm25_plain(tf, L, avg, b=0.75):
+        return IDF * tf / (tf + K1 * (1 - b + b * L / avg))          # eq. 3.15 form, no (k1 + 1)
+    title, body = ["flutter"] + ["x"] * 3, ["flutter"] * 2 + ["y"] * 94
+    avg_title, avg_body = 5, 120
+    tf_w = 3 * title.count("flutter") + body.count("flutter")
+    dl_w, avdl_w = 3 * len(title) + len(body), 3 * avg_title + avg_body
+    simple = bm25_plain(tf_w, dl_w, avdl_w)
+    copied = title * 3 + body
+    replicated = bm25_plain(copied.count("flutter"), len(copied), avdl_w)
+    print(f"2. weighted tf {tf_w}, weighted length {dl_w}, weighted average {avdl_w}, "
+          f"B {0.25 + 0.75 * dl_w / avdl_w:.2f}, simple BM25F {simple:.3f}, BM25 on the copied document {replicated:.3f}")
+    assert (tf_w, dl_w, avdl_w) == (5, 108, 135) and close(1 - 0.75 + 0.75 * dl_w / avdl_w, 0.85, 1e-12)
+    assert abs(simple - replicated) < 1e-12 and close(simple, 1.661)
+
+    # 3. the k1 rescaling of Robertson and Zaragoza (2009, eq. 5.1) for those averages
+    factor = (3 * avg_title + avg_body) / (avg_title + avg_body)
+    print(f"3. factor {factor:.2f}, k1 {K1 * factor:.3f}")
+    assert close(factor, 1.08, 1e-12) and close(K1 * factor, 1.296, 1e-12)
+
+    # 4. one occurrence in a title half the average length, in body occurrences
+    eq_avg = W["title"] * 1 / B("title", 0.5)
+    n_long = eq_avg * B("body", 2.0)
+    print(f"4. B_title {B('title', 0.5)}, worth {eq_avg:.0f} occurrences in an average body, "
+          f"{n_long:.0f} in a body of twice the average length (B = {B('body', 2.0)})")
+    assert B("title", 0.5) == 0.75 and eq_avg == 4 and n_long == 7
+    assert close(bm25f({"title": 1, "body": 0}, {"title": 0.5}), bm25f({"title": 0, "body": 7}, {"body": 2.0}), 1e-12)
+    assert close(bm25f({"title": 1, "body": 0}, {"title": 0.5}), 3.385)

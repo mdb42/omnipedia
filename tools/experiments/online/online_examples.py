@@ -150,3 +150,96 @@ for t in traces:
 print("distinct", out["team_draft"]["distinct"])
 print("random single click", rand_user)
 print("ambiguous", out["ambiguous"])
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Reference pass (Nov 2026)')
+# Numbers added to online-evaluation when it was converted to the reference style.
+
+def check(name, got, want, tol=5e-4):
+    ok = abs(got - want) <= tol
+    print(f"  {'ok ' if ok else 'BAD'} {name}: {got:.4f} (article {want})")
+    assert ok, name
+
+# the exact sample-size formula written out for the one-point case
+check("(z_a + z_b)^2", (z_a + z_b) ** 2, 7.849)
+n_exact_1 = (z_a + z_b) ** 2 * (0.40 * 0.60 + 0.41 * 0.59) / 0.01 ** 2
+check("exact n, 40% to 41%", n_exact_1, 37824, 0.5)
+# worked problem 1: a 20% click rate, one point
+n_rule_20 = 16 * 0.20 * 0.80 / 0.01 ** 2
+n_exact_20 = (z_a + z_b) ** 2 * (0.20 * 0.80 + 0.21 * 0.79) / 0.01 ** 2
+check("rule of thumb, 20% to 21%", n_rule_20, 25600, 0.5)
+print("  exact, 20% to 21%:", n_exact_20)
+check("exact n, 20% to 21%", n_exact_20, 25580, 1.0)
+check("ratio to the 40% case (rule)", n_rule_20 / 38400, 0.667)
+
+# fairness of team-draft to a single uniformly random click in the top k: exact, for every k
+for k in (1, 2, 3, 4, 5, 6):
+    pa = Fraction(0)
+    for coins in itertools.product("AB", repeat=3):
+        il = team_draft(A, B, coins)[:k]
+        pa += Fraction(1, 8) * Fraction(sum(1 for _, t in il if t == "A"), k)
+    assert pa == Fraction(1, 2), (k, pa)
+print("  a random click in the top k credits A with probability 1/2 for k = 1..6")
+
+# worked problem 2: two rankings that share their top document
+A2 = ["a", "b", "c", "d"]
+B2 = ["a", "c", "d", "e"]
+lists = {}
+for coins in itertools.product("AB", repeat=2):
+    il = team_draft(A2, B2, coins)[:4]
+    lists["".join(coins)] = il
+    print("  coins", "".join(coins), il)
+assert lists["AA"] == [("a", "A"), ("c", "B"), ("b", "A"), ("d", "B")]
+assert lists["AB"] == [("a", "A"), ("c", "B"), ("d", "B"), ("b", "A")]
+assert lists["BA"] == [("a", "B"), ("b", "A"), ("c", "A"), ("d", "B")]
+assert lists["BB"] == [("a", "B"), ("b", "A"), ("c", "B"), ("d", "A")]
+def win_prob(doc):
+    w = {"A": Fraction(0), "B": Fraction(0)}
+    for il in lists.values():
+        team = dict(il)[doc]
+        w[team] += Fraction(1, 4)
+    return w
+assert win_prob("a") == {"A": Fraction(1, 2), "B": Fraction(1, 2)}
+assert win_prob("c") == {"A": Fraction(1, 4), "B": Fraction(3, 4)}
+assert win_prob("b") == {"A": Fraction(1), "B": Fraction(0)}
+assert win_prob("d") == {"A": Fraction(1, 4), "B": Fraction(3, 4)}
+print("  click on a:", win_prob("a"), " on c:", win_prob("c"), " on b:", win_prob("b"), " on d:", win_prob("d"))
+
+# worked problem 3: the interleaving summary and a sign test on the wins
+wins_a, wins_b, ties = 450, 380, 170
+delta_ab = (wins_a + ties / 2) / (wins_a + wins_b + ties) - 0.5
+check("Delta_AB", delta_ab, 0.035, 1e-9)
+n_dec = wins_a + wins_b
+p_sign = 2 * sum(math.comb(n_dec, j) for j in range(wins_a, n_dec + 1)) / 2 ** n_dec
+z_sign = (wins_a - 0.5 - n_dec / 2) / (math.sqrt(n_dec) / 2)
+print("  sign test on 450 wins of 830: exact p", p_sign, " z with continuity correction", z_sign)
+check("sign test p", p_sign, 0.017, 5e-4)
+check("z", z_sign, 2.40, 6e-3)
+
+# worked problem 4: the reweighting estimator on a two-action log
+q = {"x": Fraction(4, 5), "y": Fraction(1, 5)}          # old system's choice probabilities
+mu = {"x": Fraction(3, 10), "y": Fraction(1, 2)}        # click probability when each is shown
+for target in ("x", "y"):
+    expect = sum(q[a] * (mu[a] if a == target else 0) / q[a] for a in q)
+    assert expect == mu[target]
+naive = sum(q[a] * mu[a] for a in q)
+check("click rate of the log itself", float(naive), 0.34, 1e-12)
+# variance of one term of the estimate for the policy 'always y': r/q with probability q*mu, else 0
+second = q["y"] * mu["y"] / q["y"] ** 2
+var_term = second - mu["y"] ** 2
+check("variance of one reweighted term", float(var_term), 2.25, 1e-12)
+# the article's formula for a 0/1 outcome, mu/q - mu^2, by enumerating the term's distribution, for both policies
+for target in ("x", "y"):
+    values = [(q[a_] * mu[a_], 1 / q[a_]) if a_ == target else (q[a_] * mu[a_], Fraction(0)) for a_ in q]
+    mean_t = sum(pr * v for pr, v in values)
+    var_t = sum(pr * v * v for pr, v in values) - mean_t ** 2
+    assert var_t == mu[target] / q[target] - mu[target] ** 2, (target, var_t)
+check("variance for 'always x'", float(mu["x"] / q["x"] - mu["x"] ** 2), 0.285, 1e-12)
+check("variance of one term if y were always shown", float(mu["y"] * (1 - mu["y"])), 0.25, 1e-12)
+rng = np.random.default_rng(0)
+n_log = 200000
+acts = rng.random(n_log) < float(q["y"])                 # True where y was shown
+clicks = rng.random(n_log) < np.where(acts, float(mu["y"]), float(mu["x"]))
+est = float(np.mean(np.where(acts, clicks / float(q["y"]), 0.0)))
+print("  simulated log of", n_log, "events: reweighted estimate for 'always y'", round(est, 4))
+assert abs(est - 0.5) < 0.02

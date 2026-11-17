@@ -5,7 +5,7 @@ tags: information retrieval, learning to rank, machine learning, ranking
 topic: text-classification
 ---
 
-The [[probabilistic-retrieval|probabilistic retrieval]] unit ended with several scores for every Cranfield abstract and query 185, *experimental studies on panel flutter*: BM25, TF-IDF, the Binary Independence Model, query likelihood. Each was designed by hand, from a model of how words relate to relevance. A real engine has many more signals, such as matches in the title, the proximity of query words, and on the web, links and clicks. No one can hand-tune a formula over hundreds of them. Can the combination be learned, the way this unit's classifiers learned from labeled documents?
+The [[probabilistic-retrieval|probabilistic retrieval]] unit ended with several scores for every Cranfield abstract and query 185, *experimental studies on panel flutter*: BM25, TF-IDF, the Binary Independence Model, query likelihood. Each was designed by hand, from a model of how words relate to relevance. A real engine has many more signals, such as matches in the title, the proximity of query words, and on the web, links and clicks. No one can hand-tune a formula over hundreds of them. The combination can be learned instead, the way this unit's classifiers learned from labeled documents.
 
 **Learning to rank** is the use of supervised machine learning to build a ranking function. Each query-document pair is described by a vector of **features**, numbers computed from the query, the document or both. A model is trained on queries whose documents have been judged, and learns to score pairs so that sorting by score puts the more relevant documents first. Manning, Raghavan and Schütze (2008, §15.4) introduce the idea in their chapter on support vector machines, as an application of classification. The [[zones-and-weighted-zone-scoring|weighted zone scoring]] article already learned one such combination, the weights of a document's zones, from judgments (§6.1.2).
 
@@ -36,9 +36,7 @@ $$\mathrm{Score}(d, q) = a\,\alpha + b\,\omega + c$$
 
 that is high for the relevant examples and low for the others, then a threshold $\theta$ that separates them (§15.4.1). The set of points where the score equals $\theta$ is a line in the $(\alpha, \omega)$ plane, so this is exactly the linear classification problem of [[vector-space-classification|vector space classification]], with query-document pairs in place of documents.
 
-**Check your understanding.** Which signs should $a$ and $b$ have?
-
-$a$ positive and $b$ negative: a higher cosine and a narrower window both indicate relevance. One line that works, found by inspection rather than by training, is $100\,\alpha - \omega = -1$. Scoring $100\,\alpha - \omega$, the relevant examples get $+0.2$, $+2.3$, $-0.8$ and $+1.0$, and the nonrelevant ones $-2.0$, $-1.6$ and $-2.3$. Every relevant example is above $-1$ and every nonrelevant one below it.
+**Example (the signs of the weights, and a line that works).** The weight $a$ should be positive and $b$ negative: a higher cosine and a narrower window both indicate relevance. One line that works, found by inspection rather than by training, is $100\,\alpha - \omega = -1$. Scoring $100\,\alpha - \omega$, the relevant examples get $+0.2$, $+2.3$, $-0.8$ and $+1.0$, and the nonrelevant ones $-2.0$, $-1.6$ and $-2.3$. Every relevant example is above $-1$ and every nonrelevant one below it.
 
 {{figure: textbook-line.svg | The seven training examples of the textbook's Table 15.3, with relevant pairs as circles and nonrelevant pairs as crosses. Notice that the dashed line, 100 times the cosine minus the window width equals -1, has every relevant pair on the side of high cosine and narrow window. Pairs from different queries share the plane, although only pairs from the same query are ever ranked against each other.}}
 
@@ -64,7 +62,14 @@ Here is the idea in one sentence: turn each pair of documents for the same query
 
 $$\Phi(d_i, d_j, q) = \Psi(d_i, q) - \Psi(d_j, q).$$
 
-If $d_i$ was judged more relevant, the model should satisfy $\mathbf{w}^{\mathsf{T}} \Phi(d_i, d_j, q) > 0$. The ranking SVM, which Cao et al. (2007) credit to Herbrich and colleagues, finds $\mathbf{w}$ by minimizing $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w} + C \sum \xi_{i,j}$ subject to $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) \ge 1 - \xi_{i,j}$ and $\xi_{i,j} \ge 0$ for every such pair (Manning, Raghavan, and Schütze, 2008, eqs. 15.18 to 15.20). It is a two-class SVM on difference vectors. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments.
+If $d_i$ was judged more relevant, the model should satisfy $\mathbf{w}^{\mathsf{T}} \Phi(d_i, d_j, q) > 0$. The ranking SVM, which Cao et al. (2007) credit to Herbrich and colleagues, finds $\mathbf{w}$ by minimizing $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w} + C \sum \xi_{i,j}$ subject to $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) \ge 1 - \xi_{i,j}$ and $\xi_{i,j} \ge 0$ for every such pair (Manning, Raghavan, and Schütze, 2008, eqs. 15.18 to 15.20). Every symbol has a meaning carried over from the support vector machine:
+
+- $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\Psi(d_i, q)) - f(\Psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
+- $\xi_{i,j} \ge 0$ is the **slack variable** of the pair, the amount by which the pair falls short of that requirement. Pairs are formed within each query, and the sum runs over every judged pair of every training query; Joachims (2002) writes $\xi_{i,j,k}$, with $k$ the query. The slack is zero for a pair ordered correctly with room to spare, and at the optimum it exceeds 1 for a pair ordered wrongly.
+- $C > 0$ is the cost charged for each unit of slack. A large $C$ insists on ordering the training pairs correctly, and a small $C$ accepts some misordered pairs in exchange for a smaller $\mathbf{w}$.
+- $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}$ is half the squared length of $\mathbf{w}$. Making it small makes the margin $2/\lVert \mathbf{w} \rVert$ wide.
+
+This is the soft-margin problem stated in [[vector-space-classification|vector space classification]] and derived, with the margin $2/\lVert \mathbf{w} \rVert$, in the library's [[support-vector-machines|support vector machines]]. The training points are the difference vectors, one for each pair, written with the more relevant document first so that every label is $+1$. There is no intercept, because an intercept added to both scores would cancel in their difference. It is a two-class SVM on difference vectors. That page derives the dual of the separable problem, states the soft-margin dual with a citation without deriving it, and derives the equivalent hinge-loss formulation. In the textbook's table, the one usable pair gives $\Phi = (0.030 - 0.027,\ 2 - 5) = (0.003, -3)$, and the line above scores it $100 \times 0.003 + 3 = 3.3 > 0$, ranking the pair correctly. Joachims (2002) trained a ranking SVM on preferences derived from the results that users clicked in a search engine's logs, in place of expert judgments.
 
 **RankNet.** Burges and colleagues (2005) gave the pairwise idea a probabilistic loss, trained by gradient descent. The model scores two documents, $s_i = f(\mathbf{x}_i)$ and $s_j = f(\mathbf{x}_j)$, and the difference becomes the probability that $d_i$ should rank above $d_j$:
 
@@ -74,11 +79,15 @@ where $\sigma$ sets the steepness of the sigmoid. The loss is the cross entropy 
 
 $$C = -\bar P_{ij} \log P_{ij} - (1 - \bar P_{ij}) \log (1 - P_{ij}).$$
 
-For a pair with $d_i$ more relevant, this is $C = \log\big(1 + e^{-\sigma(s_i - s_j)}\big)$ (Burges, 2010, §2). It equals $\log 2$ when the two scores are equal, falls toward 0 as $s_i$ pulls ahead, and grows linearly when the pair is misordered. Its derivative with respect to the score $s_i$ is
+For a pair with $d_i$ more relevant, $\bar P_{ij} = 1$, the second term vanishes, and the loss is
 
-$$\lambda_{ij} = \frac{\partial C}{\partial s_i} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}},$$
+$$C = -\log P_{ij} = \log \frac{1}{P_{ij}} = \log\big(1 + e^{-\sigma(s_i - s_j)}\big)$$
 
-and $\partial C / \partial s_j = -\lambda_{ij}$. Burges calls the $\lambda$s forces. Each document collects one from every pair it belongs to, and the sum says how far and in which direction its score should move.
+(Burges, 2010, §2). In this article $C$ now denotes this loss, not the SVM's cost. It equals $\log 2$ when the two scores are equal and falls toward 0 as $s_i$ pulls ahead. It grows linearly when the pair is misordered, since $\log(1 + e^{x})$ is close to $x$ for large $x$. Its derivative with respect to the score $s_i$ follows from the chain rule. Writing $\Delta = s_i - s_j$,
+
+$$\lambda_{ij} = \frac{\partial C}{\partial s_i} = \frac{1}{1 + e^{-\sigma \Delta}} \cdot \big( -\sigma\, e^{-\sigma \Delta} \big) = \frac{-\sigma\, e^{-\sigma \Delta}}{1 + e^{-\sigma \Delta}} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}},$$
+
+where the last step multiplies numerator and denominator by $e^{\sigma \Delta}$. The loss depends on the scores only through $\Delta$, and $\partial \Delta / \partial s_j = -1$, so $\partial C / \partial s_j = -\lambda_{ij}$. Burges calls the $\lambda$s forces. Each document collects one from every pair it belongs to, and the sum says how far and in which direction its score should move.
 
 ## Optimizing the measure directly
 
@@ -96,7 +105,7 @@ A misordered pair near the top of the current ranking now pushes much harder tha
 
 ## Listwise learning
 
-The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. The paper's technical report (MSR-TR-2007-40) calls it the **top one probability**; the conference version defines a top $k$ probability and uses $k = 1$:
+The listwise approach defines the loss on the whole candidate list. **ListNet** (Cao et al., 2007) turns a list of scores into a probability distribution over which document is ranked first. Cao et al. call it the **top one probability**, the probability that a document is ranked first. With an exponential transformation of the scores it is
 
 $$P_s(j) = \frac{e^{s_j}}{\sum_{k} e^{s_k}}.$$
 
@@ -159,9 +168,7 @@ Results:
 
 IQR is the interquartile range over the 30 fold assignments. The counts and $p$ values are for the first fold assignment, from a paired randomization test on per-query average precision (see [[significance-testing|significance testing]]). Every learned ranker gained about 0.007 to 0.008 in MAP and 0.014 to 0.017 in nDCG@10, and none of the gains was significant. The four training objectives made almost no difference. LambdaRank, the one that weights its gradients by nDCG@10, had the lowest nDCG@10 of the four.
 
-**Check your understanding.** The learned rankers combine eight signals, and BM25 is only one of them. Why might they gain so little?
-
-Because the eight signals say nearly the same thing. Seven of them are computed from which query terms an abstract contains, how often, and where. When the learned rankers were trained and scored on all 225 queries, with no held-out data at all, their MAP was still only 0.314 to 0.316. A model that cannot do better on its own training queries is limited by its features, not by the amount of training data. The textbook observes that machine learning is good at weighting features in a linear combination but not at inventing the nonlinear scalings, such as the logarithm of term frequency or IDF, that traditional weighting relies on (§15.4.2). Every useful scaling here was already built into BM25.
+**Example (why eight signals gain so little).** The learned rankers combine eight signals, of which BM25 is only one, and they gain so little because the eight signals say nearly the same thing. Seven of them are computed from which query terms an abstract contains, how often, and where. When the learned rankers were trained and scored on all 225 queries, with no held-out data at all, their MAP was still only 0.314 to 0.316. A model that cannot do better on its own training queries is limited by its features, not by the amount of training data. The textbook observes that machine learning is good at weighting features in a linear combination but not at inventing the nonlinear scalings, such as the logarithm of term frequency or IDF, that traditional weighting relies on (§15.4.2). Every useful scaling here was already built into BM25.
 
 ### Reading the weights
 
@@ -189,11 +196,59 @@ The textbook places the ideas in history. Learned ranking was pioneered in the l
 
 The same two-stage design now often ends in a neural network that reads the query and the document text together. Nogueira and Cho (2019) fine-tuned the pretrained language model BERT to estimate how relevant a passage is to a query, and used it to re-rank the passages BM25 retrieved. It outperformed previous methods by a large margin on two passage ranking benchmarks, MS MARCO and TREC-CAR. Their model was trained pointwise, as a binary classifier of relevance with a cross-entropy loss, which is a reminder that the simplest formulation of learning to rank remains useful when the model is powerful enough to learn its own features.
 
+## Worked problems
+
+Problems 1 and 2 are Exercises 15.8 and 15.9 of the course text (Manning, Raghavan, and Schütze, 2008), on its Table 15.3, restated in our own words; the figure above answers Exercise 15.7. Problems 3 to 5 are posed on this article's examples, one for each family of losses. The arithmetic is rechecked at the end of `tools/experiments/cranfield/ltr_example.py`.
+
+**Problem 1.** For the seven training examples of the table above, write down the equation of a line in the $(\alpha, \omega)$ plane that separates the relevant examples from the nonrelevant ones, and describe all the lines of the form $100\,\alpha - \omega = \theta$ that do.
+
+*Solution.* Score each example by $100\,\alpha - \omega$:
+
+| Query | Document | $100\,\alpha - \omega$ | Judgment |
+|---|---|---|---|
+| linux operating system | 37 | 3.2 − 3 = 0.2 | relevant |
+| operating system | 238 | 4.3 − 2 = 2.3 | relevant |
+| kernel layer | 1741 | 2.2 − 3 = −0.8 | relevant |
+| device driver | 2094 | 3.0 − 2 = 1.0 | relevant |
+| penguin logo | 37 | 2.0 − 4 = −2.0 | nonrelevant |
+| runtime environment | 238 | 0.4 − 2 = −1.6 | nonrelevant |
+| device driver | 3191 | 2.7 − 5 = −2.3 | nonrelevant |
+
+The lowest relevant score is $-0.8$ and the highest nonrelevant score is $-1.6$. So the line $100\,\alpha - \omega = \theta$ separates the two groups exactly when $-1.6 < \theta < -0.8$. The article's choice $\theta = -1$ is one such line, and $\theta = -1.2$, the midpoint, leaves the same gap of 0.4 on both sides. There are infinitely many separating lines, of this slope and of others. That is always the case when one exists: a separating line that touches no point can be moved a little without crossing a point. A method such as the SVM is a rule for choosing one of them.
+
+**Problem 2.** Give a training example, with values of $\alpha$ and $\omega$ and a judgment, that makes it impossible to separate the relevant from the nonrelevant examples by any line when it is added to the seven.
+
+*Solution.* Add the example $\alpha = 0.027$, $\omega = 3$, judged nonrelevant. The point $(0.027, 3)$ is the midpoint of two relevant examples, $(0.032, 3)$ and $(0.022, 3)$. Suppose some linear score $a\,\alpha + b\,\omega + c$ and threshold $\theta$ put every relevant example above $\theta$. A linear function takes at a midpoint the average of its values at the two ends, so the score of $(0.027, 3)$ is the average of two numbers above $\theta$ and is itself above $\theta$. The new example is therefore classified relevant by every line that classifies the two relevant examples correctly, and no line classifies all eight correctly. The argument used only that the new point lies on the segment between two examples of the other class, where a linear score is a weighted average of its values at the two ends. So any nonrelevant point on a segment between two relevant ones has the same effect, and so does a relevant point between two nonrelevant ones. A simpler but less instructive answer is a copy of an existing example with the opposite judgment.
+
+**Problem 3.** For the one usable pair of the table, the *device driver* documents 2094 (relevant) and 3191 (nonrelevant), take the scores given by $100\,\alpha - \omega$. Compute the slack of the pair in the ranking SVM, and RankNet's probability, loss and gradient with $\sigma = 1$. Then compute the RankNet loss and gradient if the two scores were exchanged, and if they were equal.
+
+*Solution.* The scores are $s_i = 1.0$ for document 2094 and $s_j = -2.3$ for 3191, so $s_i - s_j = 3.3$. This is $\mathbf{w}^{\mathsf{T}}\Phi$ for $\mathbf{w} = (100, -1)$ and $\Phi = (0.003, -3)$, as computed above.
+
+*Ranking SVM.* The constraint is $3.3 \ge 1 - \xi_{i,j}$, which holds with $\xi_{i,j} = 0$. The pair is ordered correctly with room to spare and contributes nothing to the sum of slacks.
+
+*RankNet.* The probability that 2094 should rank above 3191 is $P_{ij} = 1/(1 + e^{-3.3}) = 0.964$. The loss is $\log(1 + e^{-3.3}) = 0.036$, and the gradient is $\lambda_{ij} = -1/(1 + e^{3.3}) = -0.036$: a small push that would raise $s_i$ and lower $s_j$ slightly.
+
+*Exchanged.* If the nonrelevant document had the higher score, $s_i - s_j = -3.3$, the loss would be $\log(1 + e^{3.3}) = 3.336$, close to the 3.3 by which the pair is misordered, and the gradient $-1/(1 + e^{-3.3}) = -0.964$, nearly the largest possible magnitude, $\sigma = 1$.
+
+*Equal.* With $s_i = s_j$ the loss is $\log 2 = 0.693$ and the gradient $-1/2$. The loss falls from 3.336 through 0.693 to 0.036 as the pair moves from misordered to correctly ordered, and the push on the scores weakens as it does. Unlike the SVM's slack, the RankNet loss is never exactly zero.
+
+**Problem 4.** In the ten-document example above, with relevant documents at ranks 1 and 10 and nDCG 0.790, compute the factor $\lvert \Delta \mathrm{NDCG} \rvert$ that LambdaRank attaches to (a) the pair of documents at ranks 1 and 2 and (b) the pair at ranks 9 and 10.
+
+*Solution.* The ideal ranking has the relevant documents at ranks 1 and 2, with discounted gain $1 + 1/\log_2 3 = 1.631$. (a) Swapping ranks 1 and 2 moves a relevant document from rank 1 to rank 2. The discounted gain changes by $1 - 1/\log_2 3 = 0.369$, so $\lvert \Delta \mathrm{NDCG} \rvert = 0.369/1.631 = 0.226$, and nDCG would fall from 0.790 to 0.564. (b) Swapping ranks 9 and 10 moves the other relevant document from rank 10 to rank 9. The discounted gain changes by $1/\log_2 10 - 1/\log_2 11 = 0.3010 - 0.2891 = 0.0120$, so $\lvert \Delta \mathrm{NDCG} \rvert = 0.0120/1.631 = 0.0073$, and nDCG would rise from 0.790 to 0.798. The first factor is about 31 times the second. For equal score differences, RankNet pushes the two pairs equally hard, and LambdaRank pushes the pair at the top 31 times as hard as the pair at the bottom. That is how it moves the gradient toward what a top-weighted measure rewards.
+
+**Problem 5.** Three documents for a query have relevance labels $y = (1, 0, 0)$. Compute the ListNet loss for the model scores $s = (2, 1, 0)$, for the reversed scores $s = (0, 1, 2)$, and the smallest value the loss can take.
+
+*Solution.* ListNet turns a list of numbers into top one probabilities by exponentiating and normalizing. For the labels, $e^1 + e^0 + e^0 = 4.718$, so $P_y = (2.718, 1, 1)/4.718 = (0.576, 0.212, 0.212)$. For the scores $(2, 1, 0)$, $e^2 + e^1 + e^0 = 11.107$, so $P_s = (7.389, 2.718, 1)/11.107 = (0.665, 0.245, 0.090)$. The loss is the cross entropy, with natural logarithms:
+
+$$-\big( 0.576 \log 0.665 + 0.212 \log 0.245 + 0.212 \log 0.090 \big) = 0.235 + 0.298 + 0.510 = 1.043.$$
+
+For the reversed scores $P_s = (0.090, 0.245, 0.665)$ and the loss is $-(0.576 \log 0.090 + 0.212 \log 0.245 + 0.212 \log 0.665) = 1.387 + 0.298 + 0.086 = 1.772$, much higher, since the relevant document is now given the smallest probability of being first. The cross entropy between $P_y$ and $P_s$ is smallest when $P_s = P_y$, by the inequality $\log x \le x - 1$ used for maximum likelihood in [[naive-bayes|Naive Bayes classification]]. Its value there is the entropy of $P_y$, $-(0.576 \log 0.576 + 2 \times 0.212 \log 0.212) = 0.975$. The scores $s = (1, 0, 0)$ attain it, as do those scores with any constant added. So the loss of 1.043 is 0.068 above its minimum: the scores $(2, 1, 0)$ order the documents correctly but separate the two nonrelevant documents, which the labels do not.
+
 ## What we have learned
 
 A ranking function can be learned like a classifier, from judged query-document pairs described by features. Treating each pair separately ignores that only documents for the same query are ever compared, and that the top of the list matters most. Pairwise methods (Ranking SVM, RankNet) learn from preferences within a query, LambdaRank and LambdaMART scale each preference by its effect on nDCG, and listwise methods such as ListNet define the loss on whole lists. On Cranfield, four learned linear combinations of eight term-matching features came within about 0.01 of BM25 alone, and their own training queries showed that the features, not the learning, were the limit.
 
-This closes the unit on text classification. Every method in it learned from documents that someone had labeled. What can be learned from a collection when nobody has labeled anything? [[cluster-hypothesis|Clustering and the cluster hypothesis]] begins the next unit.
+This closes the unit on text classification. Every method in it learned from documents that someone had labeled. The next unit takes up what can be learned from a collection when nobody has labeled anything, the grouping of similar documents. [[cluster-hypothesis|Clustering and the cluster hypothesis]] begins it.
 
 ## References
 

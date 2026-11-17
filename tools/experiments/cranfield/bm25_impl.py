@@ -263,5 +263,166 @@ def cranfield():
 
 
 if __name__ == "__main__":
+    import sys
     toy_report()
-    cranfield()
+    if "reference" not in sys.argv:          # `reference`: the toy report and the block below only
+        cranfield()
+
+    print('\n== Reference pass (Nov 2026)')
+    import heapq
+    close = lambda a, b, tol=5e-5: abs(a - b) < tol
+
+    # --- pruning on nested subsets of Cranfield: does the saving grow with collection size? ---
+    def pruning_stats(doc_ids, k=10, k1=1.2, b=0.75):
+        """Exhaustive scoring against the MaxScore-style evaluation of cranfield(), on the sub-collection
+        doc_ids, with every collection statistic (N, df, average length) recomputed for it."""
+        from cranexp import queries, docs
+        keep = set(doc_ids)
+        post = collections.defaultdict(dict)
+        for d in doc_ids:
+            for t, c in collections.Counter(docs[d]).items():
+                post[t][d] = c
+        n = len(doc_ids)
+        avg = sum(len(docs[d]) for d in doc_ids) / n
+        Kd = {d: k1 * (1 - b + b * len(docs[d]) / avg) for d in doc_ids}
+        idf = {t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in post.items()}
+        w = lambda t, d: idf[t] * post[t][d] * (k1 + 1) / (post[t][d] + Kd[d])
+        tot_acc = tot_full = tot_cand = same = nq = 0
+        for q in sorted(queries, key=int):
+            qtf = collections.Counter(t for t in queries[q] if t in post)
+            terms = list(qtf)
+            if not terms:
+                continue
+            nq += 1
+            exhaustive = collections.defaultdict(float)
+            for t in terms:
+                for d in post[t]:
+                    exhaustive[d] += qtf[t] * w(t, d)
+            best = [d for d, _ in sorted(exhaustive.items(), key=lambda x: (-x[1], int(x[0])))][:k]
+            ub = {t: qtf[t] * max(w(t, d) for d in post[t]) for t in terms}
+            order = sorted(terms, key=lambda t: ub[t])
+            prefix, s = [], 0.0
+            for t in order:
+                s += ub[t]
+                prefix.append(s)
+            heap, theta, n_cand, n_full = [], 0.0, 0, 0
+            for d in sorted(exhaustive, key=int):
+                ne = 0
+                while ne < len(order) and prefix[ne] <= theta:
+                    ne += 1
+                essential = order[ne:]
+                if not any(d in post[t] for t in essential):
+                    continue
+                n_cand += 1
+                score = sum(qtf[t] * w(t, d) for t in essential if d in post[t])
+                remaining = prefix[ne - 1] if ne else 0.0
+                pruned = False
+                for i in range(ne - 1, -1, -1):
+                    if score + remaining <= theta:
+                        pruned = True
+                        break
+                    t = order[i]
+                    remaining -= ub[t]
+                    if d in post[t]:
+                        score += qtf[t] * w(t, d)
+                if pruned:
+                    continue
+                n_full += 1
+                item = (score, -int(d))
+                if len(heap) < k:
+                    heapq.heappush(heap, item)
+                elif item > heap[0]:
+                    heapq.heapreplace(heap, item)
+                if len(heap) == k:
+                    theta = heap[0][0]
+            same += [str(-x[1]) for x in sorted(heap, reverse=True)] == best
+            tot_acc += len(exhaustive)
+            tot_full += n_full
+            tot_cand += n_cand
+        return n, nq, tot_acc / nq, tot_cand / nq, tot_full / nq, same
+
+    from cranexp import docs as _docs
+    all_ids = sorted(_docs, key=int)
+    print("pruning on nested subsets (documents, queries, mean scored exhaustively, mean candidates, mean completed, "
+          "completed as % of exhaustive, same top 10):")
+    rows = []
+    for size in (175, 350, 700, 1400):
+        n, nq, acc, cand, full, same = pruning_stats(all_ids[:size])
+        rows.append((n, acc, full, 100 * full / acc))
+        print(f"   {n:5d} {nq:4d} {acc:7.1f} {cand:7.1f} {full:6.1f} {100 * full / acc:5.1f}% {same}/{nq}")
+        assert same == nq
+    assert close(rows[-1][1], 969.3, 0.05) and close(rows[-1][2], 89.2, 0.05) and close(rows[-1][3], 9.2, 0.05)
+    assert [f"{r[1]:.1f}" for r in rows] == ["127.2", "253.2", "492.7", "969.3"]
+    assert [f"{r[2]:.1f}" for r in rows] == ["44.6", "56.8", "69.5", "89.2"]
+    assert [f"{r[3]:.1f}" for r in rows] == ["35.1", "22.4", "14.1", "9.2"]
+
+    # --- the single-field case of this site's term score (app/search.py, SearchIndex._bm25f) ---
+    def site_term_score(idf, tf_by_field, len_by_field, avg_by_field, weights, b, k1=1.2):
+        """Transcribed from app/search.py: tf = sum_f w_f * tf_f / (1 - b_f + b_f * len_f / avg_f);
+        score = idf * tf / (K1 + tf)."""
+        x = sum(weights[f] * tf_by_field[f] / (1 - b[f] + b[f] * len_by_field[f] / avg_by_field[f])
+                for f in tf_by_field)
+        return idf * x / (k1 + x)
+
+    post, K, idf, avgdl = toy_index(TOY, b=0.5)
+    ref = dict(BM25Index(TOY, b=0.5).search(QUERY))
+    for d in sorted(TOY):
+        s = sum(site_term_score(idf[t], {"body": dict(post[t])[d]}, {"body": len(TOY[d])}, {"body": avgdl},
+                                {"body": 1.0}, {"body": 0.5})
+                for t in QUERY if d in dict(post[t]))
+        print(f"site-form score of document {d}: {s:.4f}; BM25Index with b = 0.5: {ref[d]:.4f}; ratio {ref[d] / s:.4f}")
+        assert abs(ref[d] / s - 2.2) < 1e-12
+
+    print("\nWorked problems")
+    post, K, idf, avgdl = toy_index(TOY)
+    c1 = lambda t, d: contribution(idf[t], dict(post[t])[d], K[d])
+    # 1. the query `seabirds climate`
+    q2 = analyze("seabirds climate")
+    sc = collections.defaultdict(float)
+    for t in q2:
+        for d, c in post[t]:
+            sc[d] += contribution(idf[t], c, K[d])
+    print("1. query", q2, "idf", {t: round(idf[t], 4) for t in q2}, "scores", {d: round(v, 4) for d, v in sorted(sc.items())})
+    assert q2 == ["seabird", "climat"] and close(idf["seabird"], 0.6931) and close(idf["climat"], 0.3567)
+    assert close(sc[1], 0.3439) and close(sc[2], 1.0122) and close(sc[3], 0.3439) and close(sc[4], 0.7802)
+    assert close(idf["seabird"] * 2.2 / (1 + K[2]), 0.6683) and close(idf["seabird"] * 2.2 / (1 + K[4]), 0.7802)
+    assert close(2.2 / (1 + K[2]), 0.9641) and close(2.2 / (1 + K[4]), 1.1256)
+    # 2. document at a time, top 1, with the loose bound (k1 + 1) idf and with the exact bound
+    for kind in ("loose", "exact"):
+        ub = {t: (2.2 * idf[t] if kind == "loose" else max(contribution(idf[t], c, K[d]) for d, c in post[t])) for t in q2}
+        theta, scored, skipped = 0.0, [], []
+        for d in sorted({d for t in q2 for d, _ in post[t]}):
+            has = [t for t in q2 if d in dict(post[t])]
+            bound = sum(ub[t] for t in has)
+            if bound <= theta:
+                skipped.append((d, round(bound, 4)))
+                continue
+            s = sum(c1(t, d) for t in has)
+            scored.append((d, round(bound, 4), round(s, 4)))
+            theta = max(theta, s)
+        print(f"2. {kind} bounds {({t: round(v, 4) for t, v in ub.items()})}: scored {scored}, skipped {skipped}")
+        assert [x[0] for x in scored] == ([1, 2, 4] if kind == "loose" else [1, 2])
+        assert [x[0] for x in skipped] == ([3] if kind == "loose" else [3, 4])
+    # 3. saturation in document 1: the frequency factor for tf = 1, 2, 3, 10
+    fac = {tf: tf * 2.2 / (tf + K[1]) for tf in (1, 2, 3, 10)}
+    print("3. frequency factor in a 6-token document:", {tf: round(v, 4) for tf, v in fac.items()},
+          "share of 2.2:", {tf: round(v / 2.2, 3) for tf, v in fac.items()})
+    assert close(fac[1], 0.9641) and close(fac[2], 1.3407) and close(fac[3], 1.5414) and close(fac[10], 1.9500)
+    # 4. a fifth document changes every stored number
+    toy5 = dict(TOY)
+    toy5[5] = analyze("Arctic climate report")
+    post5, K5, idf5, avg5 = toy_index(toy5)
+    sc5 = collections.defaultdict(float)
+    for t in QUERY:
+        for d, c in post5[t]:
+            sc5[d] += contribution(idf5[t], c, K5[d])
+    print("4. document 5", toy5[5], "avgdl", avg5, "K", {d: round(v, 4) for d, v in K5.items()},
+          "idf", {t: round(idf5[t], 4) for t in QUERY}, "scores", {d: round(v, 4) for d, v in sorted(sc5.items())})
+    assert toy5[5] == ["arctic", "climat", "report"] and avg5 == 5.0
+    assert close(K5[1], 1.38) and close(K5[4], 1.02) and close(K5[5], 0.84)
+    assert close(idf5["arctic"], 0.2877) and close(idf5["warm"], 0.8755)
+    assert close(sc5[1], 1.3411) and close(sc5[2], 1.3411) and close(sc5[3], 0.2659) and close(sc5[4], 0.3133) and close(sc5[5], 0.6879)
+    assert (len(post5["arctic"]), len(post5["climat"]), len(post5["warm"]), len(toy5)) == (4, 4, 2, 5)
+    assert close(2.2 / (1 + K5[1]), 0.9244) and close(2.2 / (1 + K5[4]), 1.0891) and close(2.2 / (1 + K5[5]), 1.1957)
+    assert close(idf5["climat"], 0.2877) and sorted(sc5, key=lambda d_: (-sc5[d_], d_)) == [1, 2, 5, 4, 3]
+    assert close(ref[1], 1.3725) and close(ref[3], 0.3480) and close(ref[4], 0.3853) and close(ref[1] / 2.2, 0.6238)

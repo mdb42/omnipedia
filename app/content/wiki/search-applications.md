@@ -5,7 +5,7 @@ tags: information retrieval, search applications, filtering, question answering
 topic: information-retrieval-foundations
 ---
 
-Suppose the thesis student who typed `climate arctic biodiversity` needed more than one ranked list. Over a year of thesis work, a student might want new papers as they appear, grouped by subject, sometimes reduced to a short answer, and sometimes replaced by the name of a person to ask. Each of these is a different task, built from the same parts as a search engine. What tasks besides ranked search are built on retrieval methods, and what does each one change?
+Suppose the thesis student who typed `climate arctic biodiversity` needed more than one ranked list. Over a year of thesis work, a student might want new papers as they appear, grouped by subject, sometimes reduced to a short answer, and sometimes replaced by the name of a person to ask. Each of these is a different task, built from the same parts as a search engine. What tasks besides ranked search are built on retrieval methods, and what does each one change? This article surveys ten, from filtering to question answering, and each changes at least one of three things: whether there is a query, whether the need is temporary or standing, and what form the output takes.
 
 A **search application** is any task that uses the operations of retrieval: representing text, comparing representations, and estimating relevance. The methods in this course were developed mostly for one task: given a query, rank the documents in a collection. The same methods support many others. A spam filter scores incoming messages against a model of spam, using the term statistics of a ranking function. A news service groups articles about the same event with the similarity measures used to compare a query with a document. A question-answering system begins by retrieving passages that might contain the answer.
 
@@ -23,7 +23,7 @@ The canonical task is **ad hoc retrieval**: a person with a temporary need submi
 
 Between these extremes lie enterprise search, product search, digital libraries, and the specialized professional systems surveyed in the following two articles.
 
-In every one of these settings the query is new and the collection stays put. What if it is the other way around?
+In every one of these settings the query is new and the collection stays put. The next section turns that around.
 
 ## Standing needs: routing, filtering, and dissemination
 
@@ -51,7 +51,11 @@ Here is the idea in one sentence: deliver a document when its expected credit ou
 
 $$2p - (1 - p) = 3p - 1.$$
 
-Discarding it contributes 0. Delivery is worthwhile exactly when $3p - 1 > 0$, that is, when $p > 1/3$. That is the rule the track report states for this measure. With a credit $a$ and a debit $b$ in general, the same argument gives the threshold $p > b / (a + b)$. A user who finds non-relevant documents more costly raises $b$, and the threshold rises with it.
+Discarding it contributes 0. Delivery is worthwhile exactly when $3p - 1 > 0$, that is, when $p > 1/3$. That is the rule the track report states for this measure. In general, let the credit for a relevant delivery be $a > 0$ and the debit for a non-relevant one be $b > 0$. Delivering a document with probability $p$ of relevance has expected contribution
+
+$$ap - b(1 - p) = (a + b)p - b,$$
+
+which is positive exactly when $p > b/(a + b)$. With $a = 2$ and $b = 1$ this is $p > 1/3$, as above. A user who finds non-relevant documents more costly raises $b$, and the threshold rises with it: with $a = 1$ and $b = 3$ it is $3/4$.
 
 Consider twelve invented documents arriving for one profile, five of them relevant. The profile could be a standing interest like the thesis student's. The filter's estimates, the judgments, and the decisions at the threshold $1/3$ are:
 
@@ -94,9 +98,7 @@ Moving the threshold trades deliveries against mistakes. Expected utility is the
 
 {{figure: filtering-utility.svg | Utility of the twelve-document stream as the delivery threshold moves from 0 to 1. Notice that the two curves peak in different places. The solid expected-utility curve peaks at the threshold one third, where it reaches 6.29. The dashed realized utility jumps by plus 2 or minus 1 each time the threshold passes a relevant or non-relevant document, and on this short stream it happens to peak elsewhere, at 6.}}
 
-**Check your understanding.** At the threshold 1/3 the filter realizes a utility of 5, but a threshold of 0.20 would have realized 6. Does that show the derived threshold is wrong?
-
-It does not. The derivation maximizes expected utility, and the expected utility is highest at $1/3$, as the table shows. Every document above that threshold adds a positive expected gain and every document below it a negative one. On a finite stream the maximum is a plateau, here every threshold from 0.28 up to just below 0.37, the nearest estimates on either side of $1/3$. The realized utility peaks at other thresholds because twelve documents are too few for chance to average out.
+**Example (a common misreading of the table).** The derived threshold is not shown to be wrong by the fact that the filter realizes a utility of 5 at the threshold 1/3 while a threshold of 0.20 would have realized 6. The derivation maximizes expected utility, and the expected utility is highest at $1/3$, as the table shows. Every document above that threshold adds a positive expected gain and every document below it a negative one. On a finite stream the maximum is a plateau, here every threshold from 0.28 up to just below 0.37, the nearest estimates on either side of $1/3$. The realized utility peaks at other thresholds because twelve documents are too few for chance to average out.
 
 The rule has one real condition. It is right on average only if the estimates are **calibrated**, meaning that among documents given $p = 0.4$, about 40 percent are relevant. Early in a profile's life the filter has seen little feedback, and its estimates are poor. That is why adaptive filtering systems spend much of their effort learning where to set the threshold.
 
@@ -124,9 +126,7 @@ Sahami, Dumais, Heckerman, and Horvitz (1998) applied Naive Bayes to junk email.
 
 [[cluster-hypothesis|Clustering and the cluster hypothesis]] treats both uses and tests the hypothesis, and [[text-clustering|Clustering]] covers k-means, hierarchical methods, and how clusters are evaluated.
 
-**Check your understanding.** Suppose the thesis student's results were to be shown under the headings *sea ice*, *species ranges*, and *policy*, chosen by a librarian beforehand. Is that classification or clustering?
-
-Classification, because the categories were defined in advance and the system must assign documents to them. If the system instead found its own groups and the student had to name them afterwards, it would be clustering.
+**Example (headings chosen beforehand).** Suppose the thesis student's results were to be shown under the headings *sea ice*, *species ranges*, and *policy*, chosen by a librarian beforehand. That is classification, because the categories were defined in advance and the system must assign documents to them. If the system instead found its own groups and the student had to name them afterwards, it would be clustering.
 
 The distinction between them is the source of the categories. In the standard supervised setting, classification needs labeled training data and produces categories that people defined in advance. Clustering needs no labels and produces groups that people must then interpret. My [Goodreads project](https://github.com/mdb42/goodreads) used both: a classifier to predict a review's star rating from its text, and a clustering of reviewers by their reviewing behavior.
 
@@ -147,7 +147,7 @@ Summarization appears in retrieval in two places. The **snippet** shown for a se
 
 The U.S. Message Understanding Conferences of the late 1980s and 1990s defined and evaluated these tasks (Grishman and Sundheim, 1996).
 
-Retrieval and extraction support each other. Extraction improves retrieval by adding structure to the index, such as entity fields. These allow a search for documents mentioning a particular company rather than any document containing the word. Retrieval makes extraction practical at scale by selecting the documents worth processing. Knowledge graphs, which answer factual questions directly on search results pages, combine curated structured sources with facts extracted from text.
+Retrieval and extraction support each other. Extraction improves retrieval by adding structure to the index, such as entity fields. These allow a search for documents mentioning a particular company rather than any document containing the word. Retrieval makes extraction practical at scale by selecting the documents worth processing. Knowledge graphs, which answer factual questions directly on search results pages, combine curated structured sources with facts extracted from text. Dong and colleagues (2014) describe one such system, which fuses facts extracted from web pages with an existing curated knowledge base and attaches a probability to each.
 
 A news stream adds time, and with it a new kind of target: the event.
 
@@ -160,11 +160,11 @@ A news stream adds time, and with it a new kind of target: the event.
 - **tracking**: given a few stories about an event, finding the later stories about it;
 - **detection**: grouping stories by event without any examples, a form of clustering in a stream.
 
-TDT combines filtering, because the documents arrive over time, with clustering, because the groups are not known in advance. It also shows a difficulty that ad hoc retrieval does not have: an event is narrower than a topic. Two stories about two different earthquakes share most of their vocabulary but describe different events, and a tracker must tell them apart. First story detection proved especially hard, because a new event often looks very much like an old one of the same kind. News aggregators that group coverage of the same story descend from this work.
+TDT combines filtering, because the documents arrive over time, with clustering, because the groups are not known in advance. It also shows a difficulty that ad hoc retrieval does not have: an event is narrower than a topic. Two stories about two different earthquakes share most of their vocabulary but describe different events, and a tracker must tell them apart. First story detection proved especially hard, because a new event often looks very much like an old one of the same kind. News aggregators that group coverage of the same story perform the detection task.
 
 ## Finding people: expert search
 
-Sometimes the answer to a need is a person, not a document. The thesis student, for instance, might be better served by the name of someone who studies sea-ice habitat than by another paper. **Expert finding** ranks people by their expertise on a topic, using the documents associated with them: what they have written, the projects they have worked on, the messages they have sent. The TREC Enterprise track (2005–2008) evaluated expert finding on organizational collections.
+Sometimes the answer to a need is a person, not a document. The thesis student, for instance, might be better served by the name of someone who studies sea-ice habitat than by another paper. **Expert finding** ranks people by their expertise on a topic, using the documents associated with them: what they have written, the projects they have worked on, the messages they have sent. The TREC Enterprise track (2005–2008) evaluated expert finding on organizational collections; Balog et al. (2012) review its tasks and results.
 
 Balog, Azzopardi, and de Rijke (2006) formalized two approaches:
 
@@ -183,11 +183,9 @@ The task matters most inside organizations, where knowing who to ask is often wo
 
 IBM's Watson, which won the quiz show *Jeopardy!* in 2011, was an elaborate version of that pipeline (Ferrucci et al., 2010). Neural reading-comprehension models replaced the extraction step with a model that reads a passage and identifies the answer span. Chen, Fisch, Weston, and Bordes (2017) combined such a reader with a TF-IDF retriever over Wikipedia.
 
-Retrieval-augmented generation extends the same design: retrieve passages, then have a language model generate an answer from them.
+Retrieval-augmented generation (Lewis et al., 2020) extends the same design: retrieve passages, then have a language model generate an answer from them.
 
-**Check your understanding.** A retrieval-augmented system answers from the top five retrieved passages. None of them mentions the answer. Can a better generator fix that?
-
-Not reliably. The retrieval step limits the quality of the answer, since a generator cannot use evidence it was never given. The converse does not hold either: good evidence does not guarantee that the generator uses it correctly. An answer that cites retrieved passages can at least be checked against them. Answering systems that cite their sources still begin with the ranked retrieval of passages.
+**Example (the retriever bounds the answer).** A retrieval-augmented system answers from the top five retrieved passages, and none of them mentions the answer. A better generator cannot reliably fix that. The retrieval step limits the quality of the answer, since a generator cannot use evidence it was never given. The converse does not hold either: good evidence does not guarantee that the generator uses it correctly. An answer that cites retrieved passages can at least be checked against them. Answering systems that cite their sources still begin with the ranked retrieval of passages.
 
 ## Beyond text: multimedia retrieval
 
@@ -240,9 +238,7 @@ Ad hoc search itself varies a great deal with the setting. The variation follows
 | Patent | Patents and technical literature in many languages | A whole patent application | Prior art is fixed by the filing date |
 | Systematic review | Literature databases such as MEDLINE | A long Boolean strategy of controlled and free-text terms | Searches are rerun before publication |
 
-**Check your understanding.** Before reading the second table, guess which settings care most about recall rather than about the first few results.
-
-The three whose task is to find everything: legal discovery, patents, and systematic reviews, where one missed document can change the outcome. The second table shows it in the "Priority" and "Cost of a miss" columns.
+**Example (the settings that need recall).** Three of these settings care most about recall rather than about the first few results. They are the three whose task is to find everything: legal discovery, patents, and systematic reviews, where one missed document can change the outcome. The second table shows it in the "Priority" and "Cost of a miss" columns.
 
 | Setting | Priority | Cost of a miss | Typical evaluation |
 |---|---|---|---|
@@ -251,7 +247,7 @@ The three whose task is to find everything: legal discovery, patents, and system
 | Personal | The one known item | The user knows the system failed | User studies and logged behavior |
 | Product | Precision toward a purchase | A lost sale | Purchases and other behavioral measures |
 | Legal discovery | Recall at acceptable precision | Documents withheld that should have been produced | Recall and precision estimated from sampled review |
-| Patent | Recall | An invalid patent or a lost dispute | Recall and recall-oriented measures such as PRES |
+| Patent | Recall | An invalid patent or a lost dispute | Recall and recall-oriented measures such as PRES (defined in [[search-in-professional-domains|the next article]]) |
 | Systematic review | Recall | A biased summary of the evidence | Recall, and the number of citations screened |
 
 Read down the "Priority" column and the settings divide into two groups.
@@ -261,11 +257,48 @@ Read down the "Priority" column and the settings divide into two groups.
 
 The same split separates the evaluation measures of [[retrieval-evaluation|evaluation]]: precision at $k$ and nDCG for the first group, recall and recall-oriented measures for the second.
 
+## Worked problems
+
+These problems are posed on this article's twelve-document stream and its utility measure; none comes from the course text, which does not treat filtering utility. The reference-pass block of `filtering_utility.py` recomputes every number.
+
+**Problem 1 (expected utility at the derived threshold, by hand).** Compute the expected utility of the filter at the threshold $1/3$ from the estimates, show that it cannot be raised by moving the threshold to 0.27 or to 0.37, and compare the number of relevant documents the estimates predict for the whole stream with the number there are.
+
+*Solution.* The expected utility is 6.29; it falls to 6.13 at 0.27 and to 6.18 at 0.37; and the estimates predict 5.21 relevant documents where there are 5.
+
+- The seven delivered documents have estimates 0.55, 0.92, 0.41, 0.74, 0.63, 0.81 and 0.37, which sum to 4.43. Each contributes $3p - 1$, so the total is $3 \times 4.43 - 7 = 13.29 - 7 = 6.29$.
+- Lowering the threshold to 0.27 adds document 6, with $p = 0.28$ and expected gain $3 \times 0.28 - 1 = -0.16$: $6.29 - 0.16 = 6.13$.
+- Raising it to 0.37 removes document 10, with $p = 0.37$ and expected gain $+0.11$: $6.29 - 0.11 = 6.18$.
+- Any threshold from 0.28 up to just below 0.37 delivers the same seven documents, so the expected utility is 6.29 on that whole range. Every document outside the set has a negative expected gain and every document inside a positive one, so no other set of deliveries has a higher expected utility.
+- The twelve estimates sum to 5.21. If the estimates are calibrated, that sum is the expected number of relevant documents in the stream. The judgments give 5.
+
+The last line is a weak check of calibration: it compares one total, on twelve documents. It does not show that documents given 0.4 are relevant 40 percent of the time, which would need many documents at each level.
+
+**Problem 2 (a reader for whom mistakes cost more).** A second reader gains 1 from each relevant document delivered and loses 3 for each non-relevant one. Find the threshold, the documents delivered from the same stream, and the realized and expected utility. Then score the first reader's seven deliveries with the second reader's utility.
+
+*Solution.* The threshold is $3/4$; the filter delivers documents 2 and 9 for a utility of 2 (expected 0.92); and the first reader's deliveries would cost this reader 5.
+
+- Threshold: $b/(a + b) = 3/(1 + 3) = 3/4$.
+- Only documents 2 ($p = 0.92$) and 9 ($p = 0.81$) exceed it. Both are relevant, so the realized utility is $1 \times 2 - 3 \times 0 = 2$.
+- The expected contribution of a delivery is $p - 3(1 - p) = 4p - 3$: $4 \times 0.92 - 3 = 0.68$ and $4 \times 0.81 - 3 = 0.24$, total 0.92.
+- The seven documents delivered at the threshold $1/3$ are four relevant and three not. For this reader that is $1 \times 4 - 3 \times 3 = -5$, with expected utility $4 \times 4.43 - 7 \times 3 = 17.72 - 21 = -3.28$.
+
+The same stream, the same estimates and the same filter are worth $+5$ to one reader and $-5$ to the other. The threshold is not a property of the filter. It is set by what a mistake costs the reader, so the measure has to be chosen before a filter can be tuned.
+
+**Problem 3 (scaled utility below the baseline).** Compute T11SU for three filters on the stream: one that delivers exactly the five documents the article's filter discarded, one that delivers the seven non-relevant documents and nothing else, and one that delivers nothing.
+
+*Solution.* The scores are 0.200, 0 and 0.333: both active filters are worse than delivering nothing.
+
+- The discarded documents are 3, 6, 8, 11 and 12, of which only 11 is relevant. $\text{T11U} = 2 \times 1 - 4 = -2$ and $\text{T11NU} = -2/10 = -0.2$. That is above the floor of $-0.5$, so $\text{T11SU} = (-0.2 + 0.5)/1.5 = 0.200$.
+- Seven non-relevant deliveries give $\text{T11U} = -7$ and $\text{T11NU} = -0.7$, which is below the floor. The clipped value is $-0.5$ and $\text{T11SU} = (-0.5 + 0.5)/1.5 = 0$. The same score is reached at $\text{T11U} = -5$ already, where $\text{T11NU}$ equals the floor: the measure does not distinguish a bad filter from a worse one past that point.
+- Delivering nothing gives $\text{T11U} = 0$, $\text{T11NU} = 0$ and $\text{T11SU} = 0.5/1.5 = 0.333$.
+
+The scale therefore reads as follows on this stream: 1 for delivering exactly the five relevant documents, 0.667 for the article's filter, 0.333 for silence, and anything lower for a filter whose deliveries do more harm than good.
+
 ## What we have learned
 
 Ranked search over a query is one task among many built from the same parts. Filtering reverses the roles of query and collection. Its decision rule follows from the utility measure: with a credit of 2 and a debit of 1, deliver whenever $p > 1/3$. Classification and clustering organize rather than rank, and differ in where the categories come from. Summarization, extraction, event tracking, expert finding, question answering, and multimedia retrieval each change the output or the unit of retrieval. Each of them still begins by representing text and comparing representations.
 
-The settings tables split ad hoc search into two families: those that need the top few results right and those that need everything. The second family has built the most demanding search practice in the field, with Boolean strategies, controlled vocabularies, and recall measured by sampling. How do lawyers, patent examiners, and medical reviewers search, and why do they still write Boolean queries? The next article, [[search-in-professional-domains|Search in Professional Domains]], answers that.
+The settings tables split ad hoc search into two families: those that need the top few results right and those that need everything. The second family has built the most demanding search practice in the field, with Boolean strategies, controlled vocabularies, and recall measured by sampling. The next article, [[search-in-professional-domains|Search in Professional Domains]], describes how lawyers, patent examiners, and medical reviewers search, and explains why they still write Boolean queries.
 
 ## References
 
@@ -275,9 +308,11 @@ The settings tables split ad hoc search into two families: those that need the t
 - Belkin, N. J., and Croft, W. B. (1992). Information filtering and information retrieval: Two sides of the same coin? *Communications of the ACM*, 35(12), 29–38.
 - Chen, D., Fisch, A., Weston, J., and Bordes, A. (2017). Reading Wikipedia to answer open-domain questions. In *Proceedings of ACL 2017*, 1870–1879.
 - Cutting, D. R., Karger, D. R., Pedersen, J. O., and Tukey, J. W. (1992). Scatter/Gather: A cluster-based approach to browsing large document collections. In *Proceedings of SIGIR 1992*, 318–329.
+- Dong, X. L., Gabrilovich, E., Heitz, G., Horn, W., Lao, N., Murphy, K., Strohmann, T., Sun, S., and Zhang, W. (2014). Knowledge Vault: A web-scale approach to probabilistic knowledge fusion. In *Proceedings of KDD 2014*, 601–610.
 - Ferrucci, D., Brown, E., Chu-Carroll, J., et al. (2010). Building Watson: An overview of the DeepQA project. *AI Magazine*, 31(3), 59–79.
 - Grishman, R., and Sundheim, B. (1996). Message Understanding Conference-6: A brief history. In *Proceedings of COLING 1996*, 466–471.
 - Hearst, M. A., and Pedersen, J. O. (1996). Reexamining the cluster hypothesis: Scatter/Gather on retrieval results. In *Proceedings of SIGIR 1996*, 76–84.
+- Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*.
 - Luhn, H. P. (1958). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Nenkova, A., and McKeown, K. (2011). Automatic summarization. *Foundations and Trends in Information Retrieval*, 5(2–3), 103–233.

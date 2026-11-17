@@ -1,4 +1,5 @@
-"""Figures for the clustering-evaluation article (/wiki/clustering-evaluation).
+"""Figures for the clustering-evaluation article (/wiki/clustering-evaluation) and, for the second figure,
+the chance-adjusted-clustering-measures article that was split out of it.
 
 Run with the system python:  python tools/figures/clustering-evaluation.py [png_dir]
 1. The 17-document example of Manning, Raghavan and Schuetze (2008, section 16.3), drawn as
@@ -21,11 +22,11 @@ PNG = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def finish(fig, name):
+def finish(fig, name, slug=SLUG):
     if PNG:
         PNG.mkdir(parents=True, exist_ok=True)
         fig.savefig(PNG / name.replace('.svg', '.png'), dpi=110, facecolor=C.bg, bbox_inches='tight')
-    save(fig, SLUG, name)
+    save(fig, slug, name)
 
 
 # 1. the example
@@ -85,7 +86,8 @@ if path.exists():
     ax.set_ylabel('Score against the six categories')
     ax.text(2.0, 0.03, 'dotted: random clusterings of the same sizes', fontsize=10, color=C.muted)
     ax.text(9.0, 0.545, 'chance purity 0.52 (the share of earn)', fontsize=10, color=C.series[0])
-    finish(fig, 'measures-by-k.svg')
+    # the section this figure illustrates moved to the chance-adjusted-clustering-measures article (Nov 2026)
+    finish(fig, 'measures-by-k.svg', slug='chance-adjusted-clustering-measures')
     for key in ('purity', 'nmi', 'ri', 'ari', 'chance_purity', 'chance_nmi', 'chance_ari'):
         b = band(key)
         print(key, ' '.join(f'K={K}:{m:.3f}[{lo:.3f},{hi:.3f}]' for K, (m, lo, hi) in zip(Ks, b)))

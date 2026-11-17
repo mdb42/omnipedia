@@ -5,7 +5,7 @@ tags: information retrieval, evaluation, A/B testing, interleaving, clicks
 topic: retrieval-evaluation
 ---
 
-The stemmer comparison of [[significance-testing|the previous article]] was decided by assessors' judgments on 225 Cranfield queries, and an effect of its size would need about 158 judged topics to detect reliably. A search engine with millions of users has a different source of evidence: how real people respond to its results. If a new ranking function leads users to find what they want sooner and come back more often, it is better for those users, whatever the assessors would have said. How can user behavior decide between two systems, and how many users does it take?
+The stemmer comparison of [[significance-testing|the previous article]] was decided by assessors' judgments on 225 Cranfield queries, and an effect of its size would need about 158 judged topics to detect reliably. A search engine with millions of users has a different source of evidence: how real people respond to its results. If a new ranking function leads users to find what they want sooner and come back more often, it is better for those users, whatever the assessors would have said. This article shows how user behavior can decide between two systems, and how many users that takes.
 
 **Online evaluation** compares systems by exposing them to live traffic and measuring behavior. A [[test-collections|test collection]] measures a system against fixed judgments made by assessors; online evaluation measures something closer to what a service actually cares about. It is how large search services and online stores decide whether to ship a change.
 
@@ -20,10 +20,10 @@ Typical metrics for search include:
 - **Click rate**: the fraction of queries with at least one click on a result. (Click-through rate more often means clicks per result shown, and definitions vary.)
 - **Time to first click**, and **rank of first click**: how quickly users find something worth opening.
 - **Reformulation rate**: how often users immediately rewrite a query, a sign the first results failed.
-- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell time threshold such as 30 seconds. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
+- **Satisfied clicks**: clicks after which the user stays on the page for a while, rather than returning at once. They are often defined by a dwell-time threshold, a fixed number of seconds chosen by the service. Fox and colleagues (2005) found dwell time and how a session ended to be among the best behavioral predictors of users' own satisfaction ratings.
 - **Session and long-term metrics**: queries per session, sessions per user, and whether users come back.
 
-A/B tests need large samples. Behavioral metrics are noisy, users differ greatly from one another, and the effect of a single ranking change is usually small. Detecting it reliably can take millions of queries.
+A/B tests need large samples. Behavioral metrics are noisy, users differ greatly from one another, and the effect of a single ranking change is usually small. The calculation below puts numbers on this: detecting a change of 0.2 points in a 40 percent click rate takes nearly a million users in each group.
 
 ### How many users?
 
@@ -37,11 +37,11 @@ $$n = \frac{2 (z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{\Delta^2} = \frac{2 (1.
 
 The last form is the rule of thumb Kohavi, Longbotham, Sommerfield, and Henne (2009, §3.2, equation 2) give for 95% confidence and 80% power, with $n$ the number of users in each group.
 
-For a click rate of 40 percent, $\sigma^2 = 0.4 \times 0.6 = 0.24$. Detecting an improvement of one percentage point, to 41 percent, needs $16 \times 0.24/0.01^2 = 38{,}400$ users per group by the rule. The exact formula, using both groups' variances, gives 37,824.
+For a click rate of 40 percent, $\sigma^2 = 0.4 \times 0.6 = 0.24$. Detecting an improvement of one percentage point, to 41 percent, needs $16 \times 0.24/0.01^2 = 38{,}400$ users per group by the rule. The rule uses one variance for both groups and rounds 15.7 up to 16. The exact formula keeps the unrounded constant and each group's own variance, $p_0(1 - p_0)$ for the control and $p_1(1 - p_1)$ for the treatment, whose sum replaces $2\sigma^2$:
 
-**Check your understanding.** Detecting a one-point gain needs about 38,000 users per group. About how many does a half-point gain need?
+$$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \,\bigl(p_0(1 - p_0) + p_1(1 - p_1)\bigr)}{\Delta^2} = \frac{7.849 \times (0.2400 + 0.2419)}{0.01^2} = 37{,}824.$$
 
-About four times as many: 153,600 by the rule, 151,005 by the exact formula. The script `tools/experiments/online/online_examples.py` computes the table and checks it by simulation:
+**Example (half the difference, four times the users).** Detecting a one-point gain needs about 38,000 users per group, and detecting a half-point gain needs about four times as many: 153,600 by the rule, 151,005 by the exact formula. The script `tools/experiments/online/online_examples.py` computes the table and checks it by simulation:
 
 | Improvement to detect | Relative change | Users per group (exact) | Rule of thumb |
 |---|---|---|---|
@@ -58,7 +58,7 @@ The simulation confirms the design. In 30 runs of 2,000 experiments with 38,400 
 
 The formula treats each user as one independent observation. Often the unit randomized is the user but the metric is computed per query. A user's queries are then correlated, and the variance must be computed per user, not per query, or the test will be overconfident.
 
-The formula also assumes the metric means what it is meant to. Does it?
+The formula also assumes the metric means what it is meant to. For clicks, that holds only in part.
 
 ## What behavior means
 
@@ -132,9 +132,14 @@ Each list has probability 1/8. In this example the teams never change: *a*, *c* 
 
 Credit then depends only on which results are clicked. Clicks on *b* and *e* make B win under all eight sequences; a click on *a* alone makes A win; clicks on *a* and *e* are a tie.
 
-**Check your understanding.** A user ignores the content and clicks one result at random from the top $k$ of the merged list. Which system is more likely to win?
+**Example (a random click favors neither system).** A user who ignores the content and clicks one result at random from the top $k$ of the merged list credits each system with probability exactly 1/2, for any $k$. A user who ignores the content cannot create a preference. Chapelle, Joachims, Radlinski, and Yue (2012, §3.2) give this as the property that distinguishes team-draft from the older balanced interleaving.
 
-Neither. For any $k$, each system wins with probability exactly 1/2. A user who ignores the content cannot create a preference. Chapelle, Joachims, Radlinski, and Yue (2012, §3.2) give this as the property that distinguishes team-draft from the older balanced interleaving.
+**Why it holds.** Suppose both systems still have unshown results in every round considered. Round $j$ fills positions $2j - 1$ and $2j$ of the merged list with one result from each team, and a fair coin, independent of everything else, decides which team's result takes the upper position.
+
+- If $k$ is even, the top $k$ consists of $k/2$ complete rounds and holds exactly $k/2$ results of each team, whatever the coins. A uniformly random click lands on team A with probability $(k/2)/k = 1/2$.
+- If $k = 2j - 1$ is odd, the top $k$ holds $j - 1$ complete rounds, with $j - 1$ results of each team, and the upper position of round $j$, which belongs to A with probability 1/2. The expected number of A's results is $j - 1 + 1/2 = k/2$, so again the click lands on team A with probability $(k/2)/k = 1/2$.
+
+With a single click, the clicked result's team wins the impression, so each system wins with probability 1/2. The script confirms it by enumeration for the example's rankings at $k = 1, 2, 3, 4$ and 6.
 
 {{demo: team-draft-interleaving | Step through team-draft interleaving one pick at a time. Choose who picks first in each round, or let a coin decide, then click results in the merged list to see which team gets the credit. "Simulate 1,000 users" plays the method against simulated users and compares the outcome with the exact probabilities.}}
 
@@ -162,9 +167,7 @@ The same click simulation on Cranfield shows where interleaving's advantage come
 
 For each design the script estimates the mean and variance of its per-impression statistic from 400,000 impressions. It computes the impressions needed for 80 percent power at 0.05 with the formula from the A/B section. It then confirms by simulating experiments of that size: in 30 runs of 100 experiments, power came out between 0.78 and 0.81, and the false-positive rate with two identical systems at 0.04 to 0.05.
 
-**Check your understanding.** Suppose users differ in how much they click: some click almost everything they examine, others very little. Which design should suffer more from that variation?
-
-The A/B test:
+**Example (users who differ hurt the A/B test, not interleaving).** Suppose users differ in how much they click: some click almost everything they examine, others very little. The A/B test suffers from that variation and interleaving does not:
 
 | Simulated users | A/B test | Interleaving | Ratio |
 |---|---|---|---|
@@ -179,15 +182,31 @@ With identical users, interleaving gains little here, for a reason specific to t
 
 The size of interleaving's advantage therefore depends on how much users differ and on how different the two rankings are. Chapelle et al. (2012) found it to be one to two orders of magnitude in most comparisons on real search traffic. The simulation is not a substitute for that evidence; it shows the mechanism.
 
-Both designs still need live traffic for every idea tested. Can logs of past behavior stand in for some of it?
+Both designs still need live traffic for every idea tested. Logs of past behavior can stand in for some of it, under a condition.
 
 ## Evaluating from logs
 
 Running a live experiment for every idea is slow, and showing users a bad ranking has a cost. **Counterfactual evaluation** estimates how a new ranker would have performed using logs collected while a different system was serving. This requires that the old system randomized some of what it showed.
 
 - **Replay.** Li, Chu, Langford, and Wang (2011) evaluated news recommendation from logs collected while articles were chosen at random. They kept only the events in which the logged choice matches what the new policy would have chosen, and averaged the outcomes of those events.
-- **Reweighting.** More general estimators reweight each logged outcome by the inverse of the probability that the old system showed it.
+- **Reweighting.** More general estimators reweight each logged outcome by the inverse of the probability that the old system showed it. The formula and the reason it works are given below.
 - **Click models.** Probabilistic models of how users scan and click separate the effect of position from the effect of relevance. They can turn logged clicks into estimated relevance judgments or simulate user behavior for offline evaluation (Chuklin, Markov, and de Rijke, 2015).
+
+**The reweighting estimator.** Here is the idea in one sentence: an outcome that the old system showed rarely stands for many occasions on which the new system would have shown it, so it is counted that many times. Suppose that on each of $n$ logged occasions the old system chose an action $a_i$ (a result, or a ranking) at random, with a known probability $p_i > 0$ of choosing the one it did, and observed an outcome $r_i$, such as a click. A new deterministic policy would choose $\pi_i$ on that occasion. The estimate of the new policy's mean outcome is
+
+$$\hat{V} = \frac{1}{n} \sum_{i=1}^{n} \frac{r_i \cdot [a_i = \pi_i]}{p_i},$$
+
+where $[a_i = \pi_i]$ is 1 when the logged action is the one the new policy would have taken and 0 otherwise. This is the estimator of Horvitz and Thompson (1952) for sampling with unequal probabilities.
+
+It is unbiased, and the proof is one line per occasion. Fix an occasion, and let $q(a)$ be the old system's probability of choosing action $a$ and $\mu(a)$ the expected outcome when $a$ is shown. The term's expectation is a sum over the actions the old system might have chosen:
+
+$$\sum_{a} q(a) \cdot \frac{\mu(a)\,[a = \pi]}{q(a)} = \mu(\pi),$$
+
+because only the term $a = \pi$ survives and its $q(\pi)$ cancels. That is the expected outcome under the new policy. The condition is $q(\pi) > 0$: the old system must have had some chance of doing whatever the new one would do. Replay is the special case in which the old system chose uniformly among $K$ actions: every $p_i$ is $1/K$, and the estimate is $K/n$ times the sum of the outcomes over the matching events. Replay divides that sum by the number of matching events instead, which is $n/K$ on average. The price of unbiasedness is variance: a rarely shown action that matches gets a large weight $1/p_i$, so the estimate can swing on a few events. The size of the effect follows from the same sum. Write $m_2(a)$ for the expected squared outcome when $a$ is shown. One term's second moment is
+
+$$\sum_{a} q(a) \cdot \frac{m_2(a)\,[a = \pi]}{q(a)^2} = \frac{m_2(\pi)}{q(\pi)},$$
+
+so its variance is $m_2(\pi)/q(\pi) - \mu(\pi)^2$, and the variance of the estimate over $n$ independent occasions with the same probabilities is that divided by $n$. For a click, the outcome is 0 or 1, so $m_2(\pi) = \mu(\pi)$ and the variance of a term is $\mu(\pi)/q(\pi) - \mu(\pi)^2$. It grows as $1/q(\pi)$: halving the chance that the old system showed what the new one would show roughly doubles the number of logged events needed. In Problem 4 below it is $0.5/0.2 - 0.25 = 2.25$.
 
 ## Online and offline together
 
@@ -204,11 +223,46 @@ Online and offline evaluation answer different questions, and organizations that
 
 A common practice uses offline evaluation to screen ideas cheaply and safely, then confirms the promising ones online before deploying them. Disagreements between the two are informative. They reveal either judgments that do not reflect what users value or online metrics that do not measure what they were meant to. Research outside large companies relies almost entirely on offline evaluation. That is one reason [[test-collections|test collections]] and the measures in this topic remain central to the field.
 
+## Worked problems
+
+The course text has no exercises on online evaluation, so the problems below are posed on this article's formulas and methods. The numbers are recomputed in the reference-pass block of `tools/experiments/online/online_examples.py`.
+
+**Problem 1 (a rarer click).** A service's click rate is 20 percent. Find the number of users per group needed to detect an improvement of one percentage point with 80 percent power at the 0.05 level, by the rule of thumb and by the exact formula, and compare with the 40 percent case.
+
+*Solution.* 25,600 by the rule and 25,580 by the exact formula, two thirds of what the 40 percent case needs. The variance of one user's outcome is $\sigma^2 = 0.2 \times 0.8 = 0.16$, so the rule gives $16 \times 0.16/0.01^2 = 25{,}600$. The exact formula uses both groups' variances, $0.2 \times 0.8 = 0.1600$ and $0.21 \times 0.79 = 0.1659$:
+
+$$n = \frac{7.849 \times (0.1600 + 0.1659)}{0.01^2} = 25{,}580.$$
+
+The same absolute difference is easier to detect at 20 percent than at 40 percent because the variance $p(1 - p)$ is smaller: $0.16/0.24 = 2/3$. Relative to the click rate, though, one point is a 5 percent change at 20 percent and a 2.5 percent change at 40 percent, so the comparison is of unequal relative effects.
+
+**Problem 2 (two rankings with the same first result).** System A ranks $a, b, c, d$ and system B ranks $a, c, d, e$. Enumerate the team-draft lists of length four over the two coin flips. Then find, for a user who clicks only $a$ and for a user who clicks only $c$, the probability that each system wins the impression.
+
+*Solution.* A click on $a$ credits each system with probability 1/2, and a click on $c$ credits B with probability 3/4. The four coin sequences, with the team of each result as a subscript:
+
+| Coins (first picker in rounds 1, 2) | Interleaved list |
+|---|---|
+| A A | $a_A, c_B, b_A, d_B$ |
+| A B | $a_A, c_B, d_B, b_A$ |
+| B A | $a_B, b_A, c_A, d_B$ |
+| B B | $a_B, b_A, c_B, d_A$ |
+
+In round 1, whichever system picks first takes $a$. The other then adds its best result not yet shown: $c$ for B, $b$ for A. In round 2 with A first after "A A", A adds $b$ and B adds $d$. After "B A", A's best unshown result is $c$, so $c$ joins team A, and B adds $d$. After "B B", B adds $c$, and A, whose $a$, $b$ and $c$ are all shown, adds $d$.
+
+Unlike the article's main example, the teams here depend on the coins. Document $a$, which both systems rank first, belongs to whoever won the first flip, so a click on it says nothing about either system: 1/2 each. Document $c$ belongs to B in three of the four sequences and to A in one, so a click on it credits B with probability 3/4. That is reasonable, since B ranks $c$ second and A third, but in the sequence "B A" the credit goes to A. This is the noise that shared documents add, which the Cranfield simulation above measured: when the shared top document is clicked, the credit is a coin flip.
+
+**Problem 3 (summarizing an interleaving experiment).** Of 1,000 impressions with at least one click, A wins 450, B wins 380 and 170 are ties. Compute $\Delta_{AB}$, and test whether A wins more often than B.
+
+*Solution.* $\Delta_{AB} = 0.035$, and the preference for A is significant at 0.05 ($p = 0.017$). By the formula, $\Delta_{AB} = (450 + 85)/1000 - 0.5 = 0.035$. For the test, each impression is one paired comparison of the two systems, so the [[significance-testing|sign test]] applies: drop the 170 ties, leaving 830 decided impressions with 450 wins for A. Under the null hypothesis the number of wins is binomial with 830 trials and probability 1/2, with mean 415 and standard deviation $\sqrt{830}/2 = 14.4$. The exact two-sided p-value is 0.017. The normal approximation with a continuity correction gives $z = (449.5 - 415)/14.4 = 2.40$, and nearly the same p-value.
+
+**Problem 4 (reweighting a log).** An old system showed result $x$ with probability 0.8 and result $y$ with probability 0.2, at random. Users click $x$ with probability 0.3 and $y$ with probability 0.5. Find the click rate in the log, the expected value of the reweighting estimate for the policy "always show $y$", and the variance of one term of that estimate.
+
+*Solution.* The log's click rate is 0.34, the estimate's expectation is 0.5, and one term has variance 2.25. The log mixes the two results: $0.8 \times 0.3 + 0.2 \times 0.5 = 0.34$, which is the value of the old system and not of either result. For the policy "always $y$", a logged event contributes $r/0.2$ when $y$ was shown and 0 otherwise. Its expectation is $0.2 \times 0.5/0.2 = 0.5$, the true click rate of $y$, as the proof above requires. A term equals $1/0.2 = 5$ with probability $0.2 \times 0.5 = 0.1$ and 0 otherwise, so its mean square is $25 \times 0.1 = 2.5$ and its variance is $2.5 - 0.5^2 = 2.25$. Had $y$ always been shown, a term would be a plain click indicator with variance $0.5 \times 0.5 = 0.25$. The log is worth one ninth as much per event for this question, because only a fifth of it concerns $y$ and those events carry a weight of five. In a simulated log of 200,000 events (seed 0) the estimate came to 0.502.
+
 ## What we have learned
 
 An A/B test compares groups of users, and the users it needs grow with the inverse square of the effect: about 38,000 per group for a one-point gain in a 40 percent click rate, nearly a million for 0.2 points. Clicks are biased evidence, dominated by position; in the Cranfield simulation clicks fall more than tenfold from rank 2 to rank 10 while relevance falls about fourfold. Team-draft interleaving makes position fair by coin flips and compares within one results page. It is far less sensitive to differences between users (29,000 impressions against 79,000 in the simulation), though it can be misled when rankings share documents. Online evaluation confirms what offline evaluation screens, and only large services can run it.
 
-Offline evaluation, then, is the method open to everyone, and it is only as good as the code that computes the measures. What do the file formats look like, and where do correct implementations still disagree? The next article, [[implementing-evaluation-measures|Implementing Evaluation Measures]], takes up the practical side.
+Offline evaluation, then, is the method open to everyone, and it is only as good as the code that computes the measures. The next article, [[implementing-evaluation-measures|Implementing Evaluation Measures]], takes up the practical side: the file formats, a tested implementation, and the places where correct implementations still disagree.
 
 ## References
 
@@ -216,6 +270,7 @@ Offline evaluation, then, is the method open to everyone, and it is only as good
 - Chuklin, A., Markov, I., and de Rijke, M. (2015). *Click Models for Web Search*. Morgan & Claypool.
 - Fox, S., Karnawat, K., Mydland, M., Dumais, S., and White, T. (2005). Evaluating implicit measures to improve web search. *ACM Transactions on Information Systems*, 23(2), 147–168.
 - Hersh, W., Turpin, A., Price, S., Chan, B., Kraemer, D., Sacherek, L., and Olson, D. (2000). Do batch and user evaluations give the same results? In *Proceedings of SIGIR 2000*, 17–24.
+- Horvitz, D. G., and Thompson, D. J. (1952). A generalization of sampling without replacement from a finite universe. *Journal of the American Statistical Association*, 47(260), 663–685.
 - Joachims, T., Granka, L., Pan, B., Hembrooke, H., and Gay, G. (2005). Accurately interpreting clickthrough data as implicit feedback. In *Proceedings of SIGIR 2005*, 154–161.
 - Kohavi, R., Longbotham, R., Sommerfield, D., and Henne, R. M. (2009). Controlled experiments on the web: Survey and practical guide. *Data Mining and Knowledge Discovery*, 18(1), 140–181.
 - Li, J., Huffman, S., and Tokuda, A. (2009). Good abandonment in mobile and PC internet search. In *Proceedings of SIGIR 2009*, 43–50.

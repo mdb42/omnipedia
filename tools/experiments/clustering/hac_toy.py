@@ -84,3 +84,271 @@ if __name__ == "__main__":
         rhs = (ni * ((mk - mi) ** 2).sum() + nj * ((mk - mj) ** 2).sum()) / n - ni * nj * ((mi - mj) ** 2).sum() / n ** 2
         print("   update formula check: %.10f %.10f" % (lhs, rhs))
     print("   formula on the inversion example: (16.96 + 16.96)/2 - 16/4 =", (16.96 + 16.96) / 2 - 16 / 4)
+
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    from scipy.sparse.csgraph import minimum_spanning_tree
+    close = lambda x, y: abs(x - y) < 1e-9
+    IDX = {n: i for i, n in enumerate(NAMES)}
+    cl = lambda s: frozenset(IDX[ch] for ch in s)
+    cd = lambda s, t, m: cluster_distance(cl(s), cl(t), m)
+
+    # -- examples that replaced the checks
+    assert close(cd("abc", "de", "complete"), 5.7) and close(cd("de", "f", "complete"), 5.0)
+    assert close(cd("abc", "f", "complete"), 9.5)
+    for m in ("single", "complete", "average"):
+        assert hac(m, verbose=False)[2][2] == ["abc", "de", "f"], m          # cut at three clusters
+    assert hac("complete", verbose=False)[3][2] == ["abc", "def"]
+    assert hac("single", verbose=False)[3][2] == ["abcde", "f"] == hac("average", verbose=False)[3][2]
+    d13 = math.hypot(2, 3.6)
+    assert close(d13 ** 2, 16.96) and round(d13, 2) == 4.12
+    for m in ("single", "complete", "average"):                            # no inversion on the three points
+        h = linkage(P, m)[:, 2]
+        assert close(h[0], 4.0) and close(h[1], d13) and h[1] > h[0], m
+    hc = linkage(P, "centroid")[:, 2]
+    assert close(hc[0], 4.0) and close(hc[1], 3.6)
+    print("   examples (former checks): ok")
+
+    # -- centroid dot product = average of cross-pair dot products (any vectors)
+    for _ in range(5):
+        A, B = rng.normal(size=(4, 7)), rng.normal(size=(6, 7))
+        assert close(float(A.mean(0) @ B.mean(0)), float((A @ B.T).mean()))
+    print("   centroid dot product equals the cross-pair average of dot products: ok")
+
+    # -- on a line, centroid distance = average cross distance when one cluster is left of the other
+    for s, t in (("ab", "c"), ("abc", "de"), ("abcde", "f"), ("de", "f"), ("abc", "f")):
+        assert close(cd(s, t, "centroid"), cd(s, t, "average")), (s, t)
+    # an interleaved pair, {0, 5} against {2.5}: centroid distance 0, average cross distance 2.5 (both computed)
+    left_, right_ = [0.0, 5.0], [2.5]
+    cen_d = abs(np.mean(left_) - np.mean(right_)); avg_d = np.mean([abs(x_ - y_) for x_ in left_ for y_ in right_])
+    assert close(cen_d, 0.0) and close(avg_d, 2.5)
+    assert close(cd("abc", "de", "average"), 23.6 / 6) and round(23.6 / 6, 2) == 3.93
+    assert close(cd("abcde", "f", "average"), 33.8 / 5) and close(33.8 / 5, 6.76)
+    print("   centroid = average linkage on a line for separated clusters: ok")
+
+    # -- monotonicity of single, complete and cross-pair average linkage
+    for m in ("single", "complete", "average"):
+        hs = [h for _, h, _ in hac(m, verbose=False)]
+        assert all(x <= y + 1e-12 for x, y in zip(hs, hs[1:])), (m, hs)
+        for seed in range(30):
+            Y = np.random.default_rng(seed).normal(size=(25, 3))
+            h = linkage(Y, m)[:, 2]
+            assert np.all(np.diff(h) >= -1e-12), (m, seed)
+    assert [round(h, 2) for _, h, _ in hac("single", verbose=False)] == [1, 1.2, 1.5, 2, 3.8]
+    assert [round(h, 2) for _, h, _ in hac("complete", verbose=False)] == [1, 1.2, 2.5, 5, 9.5]
+    assert [round(h, 2) for _, h, _ in hac("average", verbose=False)] == [1, 1.2, 2, 3.93, 6.76]
+    print("   merge heights never decrease (six points; 30 random sets of 25 points per linkage): ok")
+    # The same with the page's own update rules instead of SciPy: run HAC on a distance table kept by the rules,
+    # check every updated distance against the definition computed from the points, and check the heights.
+    def rule(m, dki, dkj, ni, nj):
+        return min(dki, dkj) if m == "single" else max(dki, dkj) if m == "complete" else (ni * dki + nj * dkj) / (ni + nj)
+    def brute(m, A, B, Y):
+        ds = [float(np.linalg.norm(Y[x_] - Y[y_])) for x_ in A for y_ in B]
+        return min(ds) if m == "single" else max(ds) if m == "complete" else sum(ds) / len(ds)
+    for m in ("single", "complete", "average"):
+        for seed in range(30):
+            Y = np.random.default_rng(100 + seed).normal(size=(12, 3))
+            clu = {i_: [i_] for i_ in range(12)}
+            D = {(i_, j_): float(np.linalg.norm(Y[i_] - Y[j_])) for i_ in range(12) for j_ in range(i_ + 1, 12)}
+            key = lambda x_, y_: (min(x_, y_), max(x_, y_))
+            heights = []
+            while len(clu) > 1:
+                (i_, j_), h_ = min(D.items(), key=lambda kv: kv[1])
+                heights.append(h_)
+                for k_ in clu:
+                    if k_ not in (i_, j_):
+                        D[key(i_, k_)] = rule(m, D[key(i_, k_)], D[key(j_, k_)], len(clu[i_]), len(clu[j_]))
+                        del D[key(j_, k_)]
+                del D[(i_, j_)]
+                clu[i_] = clu[i_] + clu.pop(j_)
+                for k_ in clu:
+                    if k_ != i_:
+                        assert abs(D[key(i_, k_)] - brute(m, clu[i_], clu[k_], Y)) < 1e-9, (m, seed)
+            assert all(x_ <= y_ + 1e-12 for x_, y_ in zip(heights, heights[1:])), (m, seed)
+    print("   the three update rules reproduce the definitions and give non-decreasing heights (30 random sets each): ok")
+
+    # -- group-average similarity from the vector sum (unit vectors, self-similarities excluded)
+    U = np.array([[1, 0], [0.6, 0.8], [0, 1]])
+    assert np.allclose((U ** 2).sum(1), 1)
+    dots = [float(U[i] @ U[j]) for i, j in itertools.combinations(range(3), 2)]
+    s = U.sum(0)
+    assert np.allclose(sorted(dots), [0, 0.6, 0.8]) and close(sum(dots), 1.4)
+    assert np.allclose(s, [1.6, 1.8]) and close(float(s @ s), 5.8)
+    assert close((float(s @ s) - 3) / (3 * 2), 1.4 / 3) and round(1.4 / 3, 3) == 0.467
+    assert close(float(s @ s) / 9, float(np.mean(U @ U.T))) and round(5.8 / 9, 3) == 0.644   # with self-similarities
+    for seed in range(5):
+        r = np.random.default_rng(seed)
+        A, B = r.random((4, 6)), r.random((3, 6))
+        A /= np.linalg.norm(A, axis=1)[:, None]; B /= np.linalg.norm(B, axis=1)[:, None]
+        Z = np.vstack([A, B]); n = len(Z); G = Z @ Z.T
+        direct = (G.sum() - np.trace(G)) / (n * (n - 1))
+        vs = A.sum(0) + B.sum(0)
+        assert close(direct, (float(vs @ vs) - n) / (n * (n - 1)))
+    print("   group-average vector-sum formula: (5.8 - 3)/6 = %.4f = 1.4/3: ok" % ((5.8 - 3) / 6))
+
+    # -- single linkage and the minimum spanning tree
+    Dm = np.array([[dist(p, q) for q in POS] for p in POS])
+    T = minimum_spanning_tree(Dm).toarray()
+    mst = sorted((float(T[i, j]), NAMES[i] + NAMES[j]) for i in range(6) for j in range(6) if T[i, j] > 0)
+    print("   minimum spanning tree edges:", mst)
+    assert [e for _, e in mst] == ["ab", "de", "bc", "cd", "ef"]
+    assert np.allclose([w for w, _ in mst], [1, 1.2, 1.5, 2, 3.8]) and close(sum(w for w, _ in mst), 9.5)
+    assert np.allclose([w for w, _ in mst], [h for _, h, _ in hac("single", verbose=False)])
+    for seed in range(30):                                                  # general position, 30 random sets
+        Y = np.random.default_rng(seed).normal(size=(20, 3))
+        DY = np.linalg.norm(Y[:, None] - Y[None], axis=2)
+        w = np.sort(minimum_spanning_tree(DY).toarray().ravel()); w = w[w > 0]
+        assert np.allclose(w, linkage(Y, "single")[:, 2]), seed
+    print("   single-link merge heights = minimum-spanning-tree edge weights (six points, 30 random sets): ok")
+
+    # -- best-merge persistence: single linkage keeps it, complete linkage does not (points a, b, c, d)
+    assert close(dist(POS[2], POS[1]), 1.5) and close(dist(POS[2], POS[3]), 2.0)      # c's nearest is b
+    assert min("abdef", key=lambda ch: cd("c", ch, "single")) == "b"
+    assert close(cd("c", "ab", "single"), 1.5) and cd("c", "ab", "single") < cd("c", "d", "single")
+    assert close(cd("c", "ab", "complete"), 2.5) and cd("c", "ab", "complete") > cd("c", "d", "complete") == 2.0
+    for seed in range(30):                                                  # single linkage on random matrices
+        r = np.random.default_rng(seed); n = 9
+        Dr = r.random((n, n)); Dr = (Dr + Dr.T) / 2; np.fill_diagonal(Dr, np.inf)
+        alive = list(range(n))
+        while len(alive) > 2:
+            sub = Dr[np.ix_(alive, alive)]
+            i, j = (alive[t] for t in np.unravel_index(np.argmin(sub), sub.shape))
+            best = {k: min((x for x in alive if x != k), key=lambda x: Dr[k, x]) for k in alive}
+            new = np.minimum(Dr[i], Dr[j]); Dr[i, :] = new; Dr[:, i] = new; Dr[i, i] = np.inf
+            alive.remove(j)
+            for k in alive:
+                if k != i and best[k] in (i, j):
+                    assert min((x for x in alive if x != k), key=lambda x: Dr[k, x]) == i
+    print("   best-merge persistence: single yes (30 random matrices); complete no (c: {a,b} at 2.5, d at 2): ok")
+
+    # -- divisive clustering: bisecting with the exact lowest-RSS split of the cluster with the largest RSS
+    def rss(C):
+        m = sum(POS[i] for i in C) / len(C)
+        return sum((POS[i] - m) ** 2 for i in C)
+
+    def splits(C):
+        C = sorted(C); out = []
+        for r in range(1, len(C)):
+            for A in itertools.combinations(C, r):
+                if C[0] in A:
+                    B = [x for x in C if x not in A]
+                    out.append((rss(A) + rss(B), label(A), label(B)))
+        return sorted(out)
+
+    assert len(splits(range(6))) == 31
+    top = splits(range(6))
+    print("   two-way splits of all six points, best first:", [(round(v, 2), x, y) for v, x, y in top[:4]])
+    assert round(rss(range(6)), 2) == 60.53
+    assert [(round(v, 2), x, y) for v, x, y in top[:3]] == [(16.79, "abc", "def"), (18.72, "abcd", "ef"), (22.45, "abcde", "f")]
+    clusters = [tuple(range(6))]; trace = []
+    while any(len(C) > 1 for C in clusters):
+        C = max(clusters, key=rss)
+        v, x, y = splits(C)[0]
+        clusters = [c for c in clusters if c != C] + [tuple(sorted(cl(x))), tuple(sorted(cl(y)))]
+        trace.append((label(C), round(rss(C), 2), x, y, round(sum(rss(c) for c in clusters), 2)))
+        print("   split", trace[-1])
+    assert trace == [("abcdef", 60.53, "abc", "def", 16.79), ("def", 13.63, "de", "f", 3.89),
+                     ("abc", 3.17, "ab", "c", 1.22), ("de", 0.72, "d", "e", 0.5), ("ab", 0.5, "a", "b", 0.0)]
+    assert [(round(v, 2), x, y) for v, x, y in splits(cl("def"))] == [(0.72, "de", "f"), (7.22, "d", "ef"), (12.5, "df", "e")]
+    assert [(round(v, 3), x, y) for v, x, y in splits(cl("abc"))] == [(0.5, "ab", "c"), (1.125, "a", "bc"), (3.125, "ac", "b")]
+    # the divisive tree has the same clusters as the complete-link tree
+    assert {x for t in trace for x in t[2:4]} | {"abcdef"} == {m[0] for m in hac("complete", verbose=False)} | set(NAMES)
+
+    def lloyd2(c0, c1):                       # 2-means on the line; ties go to the first centroid
+        C = [c0, c1]; hist = []
+        while True:
+            a = [0 if abs(p - C[0]) <= abs(p - C[1]) else 1 for p in POS]
+            new = [float(np.mean([p for p, k in zip(POS, a) if k == t])) for t in (0, 1)]
+            hist.append(("".join(n for n, k in zip(NAMES, a) if k == 0), [round(x, 4) for x in new]))
+            if np.allclose(new, C):
+                return hist
+            C = new
+
+    ha, hb = lloyd2(0.0, 9.5), lloyd2(0.0, 1.0)
+    print("   2-means from seeds a, f:", ha); print("   2-means from seeds a, b:", hb)
+    assert ha[-1] == ("abcd", [2.0, 7.6]) and len(ha) == 2
+    assert [h[0] for h in hb] == ["a", "ab", "abc", "abc"] and hb[0][1] == [0.0, 4.64] and hb[1][1] == [0.5, 5.55]
+    assert hb[-1][1] == [1.1667, 6.5667]
+    print("   divisive trace and the two 2-means runs: ok")
+
+    print("\n-- Worked problems")
+    # Problem 1 (Exercise 17.11): group-average clustering (all pairs, no self-similarities) is monotonic
+    def gaac(Z):
+        clusters = [[i] for i in range(len(Z))]; G = Z @ Z.T; sims = []
+        def ga(A, B):
+            M = A + B; n = len(M); sub = G[np.ix_(M, M)]
+            return (sub.sum() - np.trace(sub)) / (n * (n - 1))
+        while len(clusters) > 1:
+            # the invariant (*) of the proof: every cluster's internal sum of dot products is at least
+            # t times its number of pairs, for every similarity t between two clusters present
+            offers = [ga(A, B) for A, B in itertools.combinations(clusters, 2)]
+            for C_ in clusters:
+                if len(C_) > 1:
+                    sub = G[np.ix_(C_, C_)]; sigma = (sub.sum() - np.trace(sub)) / 2; pairs = len(C_) * (len(C_) - 1) // 2
+                    assert sigma >= max(offers) * pairs - 1e-9
+            v, x, y = max(((ga(A, B), x, y) for (x, A), (y, B) in itertools.combinations(enumerate(clusters), 2)),
+                          key=lambda t: t[0])
+            sims.append(v)
+            clusters = [c for t, c in enumerate(clusters) if t not in (x, y)] + [clusters[x] + clusters[y]]
+        return sims
+
+    for seed in range(30):
+        Z = np.random.default_rng(seed).random((12, 5))
+        if seed % 2:                                   # half the sets have negative coordinates, so negative dot products
+            Z = Z - 0.5
+        Z /= np.linalg.norm(Z, axis=1)[:, None]
+        sims = gaac(Z)
+        assert all(x >= y - 1e-12 for x, y in zip(sims, sims[1:])), seed
+    # the identity the proof rests on, for the sums of dot products (not only for the pair counts):
+    # Sigma(i+j+k) = Sigma(i+j) + Sigma(i+k) + Sigma(j+k) - Sigma(i) - Sigma(j) - Sigma(k), on random vector sets
+    rng_id = np.random.default_rng(11)
+    for _ in range(200):
+        sizes_ = rng_id.integers(1, 6, size=3)
+        Zs = [rng_id.normal(size=(int(s_), 4)) for s_ in sizes_]
+        def Sig(*parts):
+            Mx = np.vstack(parts); Gx = Mx @ Mx.T
+            return (Gx.sum() - np.trace(Gx)) / 2
+        i_, j_, k_ = Zs
+        assert abs(Sig(i_, j_, k_) - (Sig(i_, j_) + Sig(i_, k_) + Sig(j_, k_) - Sig(i_) - Sig(j_) - Sig(k_))) < 1e-9
+    print("   Problem 1: group-average merge similarities never increase and the invariant holds at every stage "
+          "(30 random sets of 12 unit vectors, half with negative coordinates): ok")
+
+    # Problem 2 (Exercise 17.6): four unit vectors at 0, 28, 58 and 89 degrees
+    ang = [0, 28, 58, 89]
+    V = np.array([[math.cos(math.radians(t)), math.sin(math.radians(t))] for t in ang]); Sm = V @ V.T
+    r4 = lambda x: round(float(x), 4)
+    assert [r4(Sm[0, 1]), r4(Sm[1, 2]), r4(Sm[2, 3]), r4(Sm[0, 2]), r4(Sm[1, 3]), r4(Sm[0, 3])] == \
+        [0.8829, 0.8660, 0.8572, 0.5299, 0.4848, 0.0175]
+    off = Sm - np.eye(4) * 2
+    assert np.unravel_index(np.argmax(off), off.shape) in ((0, 1), (1, 0))   # v1, v2 merge first
+    assert int(np.argmax(off[2])) == 1                                       # v3's best partner is v2
+    ga3 = (Sm[0, 1] + Sm[0, 2] + Sm[1, 2]) / 3
+    ce3 = (Sm[2, 0] + Sm[2, 1]) / 2
+    assert round(Sm[0, 1] + Sm[0, 2] + Sm[1, 2], 4) == 2.2789 and r4(ga3) == 0.7596 and r4(ce3) == 0.6980
+    assert round(Sm[2, 0] + Sm[2, 1], 4) == 1.3959
+    assert close(ce3, float(V[2] @ V[:2].mean(0)))
+    assert ga3 < Sm[2, 3] and ce3 < Sm[2, 3] and max(Sm[2, 0], Sm[2, 1]) > Sm[2, 3]
+    print("   Problem 2: after v1+v2, v3 to the merged cluster: single %.4f, group-average %.4f, centroid %.4f; v3 to v4 %.4f"
+          % (max(Sm[2, 0], Sm[2, 1]), ga3, ce3, Sm[2, 3]))
+
+    # Problem 3 (Exercise 17.10): single linkage on a line needs only the N - 1 gaps between neighbors
+    gaps = [round(q - p, 10) for p, q in zip(POS, POS[1:])]
+    assert gaps == [1, 1.5, 2, 1.2, 3.8] and sorted(gaps) == [1, 1.2, 1.5, 2, 3.8]
+    assert np.allclose(sorted(gaps), [h for _, h, _ in hac("single", verbose=False)])
+    for seed in range(30):
+        x = np.sort(np.random.default_rng(seed).random(40) * 100)
+        assert np.allclose(np.sort(np.diff(x)), linkage(x[:, None], "single")[:, 2]), seed
+    assert 6 * 5 // 2 == 15
+    print("   Problem 3: sorted gaps = single-link heights (six points; 30 random sets of 40 points): ok")
+
+    # Problem 4 (Exercise 17.9): the cut of an HAC tree need not be the best clustering of its size
+    Q = [1.0, 4.0, 5.0, 8.0]
+    hq = linkage(np.array(Q)[:, None], "complete")
+    assert np.allclose(hq[:, 2], [1, 4, 7]) and {int(hq[0, 0]), int(hq[0, 1])} == {1, 2}
+    diam = lambda C: max(C) - min(C)
+    assert max(diam([1, 4, 5]), diam([8])) == 4 == max(diam([1]), diam([4, 5, 8]))
+    assert max(diam([1, 4]), diam([5, 8])) == 3
+    assert round(rss(cl("abcde")) + rss(cl("f")), 2) == 22.45 and round(rss(cl("abc")) + rss(cl("def")), 2) == 16.79
+    assert close(sum(POS[:5]) / 5, 2.74)
+    print("   Problem 4: complete link on 1, 4, 5, 8 gives diameter 4 at two clusters, {1,4},{5,8} has 3;")
+    print("              RSS of the two-cluster cuts on the six points: single/average 22.45, best 16.79: ok")

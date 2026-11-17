@@ -5,11 +5,11 @@ tags: information retrieval, vector space model, TF-IDF, term weighting
 topic: vector-space-model
 ---
 
-The running example of this topic has now been scored for `best car insurance` in several ways. The raw overlap count put the car review $d_2$ first. [[tf-idf|TF-IDF]] still put it first. [[cosine-similarity|Cosine similarity]], with TF-IDF on both sides, finally ranked the headline $d_1$ and the auto-insurance page $d_3$ on top, and [[computing-vector-scores|computing vector scores]] used yet another weighting, lnc.btn. Which parts of a weighting scheme matter, what do those three-letter names mean, and is cosine normalization the last word on document length?
+The running example of this topic has now been scored for `best car insurance` in several ways. The raw overlap count put the car review $d_2$ first. [[tf-idf|TF-IDF]] still put it first. [[cosine-similarity|Cosine similarity]], with TF-IDF on both sides, finally ranked the headline $d_1$ and the auto-insurance page $d_3$ on top, and [[computing-vector-scores|computing vector scores]] used yet another weighting, lnc.btn. This article takes the weighting apart. A scheme has three parts, a three-letter name says which form of each it uses, and cosine normalization is not the last word on document length.
 
 Basic TF-IDF rests on two assumptions that do not hold up. The first is that importance grows in proportion to count, so a term occurring twenty times is twenty times as significant as one occurring once. The second, once cosine normalization is applied, is that dividing by a document's vector length makes documents of every length equally likely to be retrieved. Experiments on test collections from the 1970s onward produced a family of **weighting variants** that correct both. This article follows Manning, Raghavan, and Schütze (2008, §6.4).
 
-Here is the route. First we dampen term frequency, with a logarithm or by the document's largest count. Then we learn the SMART notation that names every combination, and score the running example under eight schemes. Finally we test the second assumption, as Singhal, Buckley, and Mitra (1996) did, derive their pivoted correction, and repeat their analysis on the Cranfield collection.
+Here is the route. First we dampen term frequency, with a logarithm or by the document's largest count. Then we learn the SMART notation that names every combination, and score the running example under eight schemes. Finally we test the second assumption, as Singhal, Buckley, and Mitra (1996) did, derive their pivoted correction, and repeat their analysis on the Cranfield collection. Three worked problems close the article.
 
 ## Sublinear term frequency
 
@@ -50,7 +50,7 @@ The idea is that a long document repeats everything more often, so its counts sh
 - **One outlier lowers everything.** A single unusually frequent term, such as a name repeated throughout a document, lowers the weights of all the others.
 - **Different distributions look alike.** A document with one dominant term and one whose terms are spread evenly can receive similar weights, although they probably differ in what they are about.
 
-It is used less than the other variants. **Augmented term frequency**, its form with $a = 0.5$, appears in classic query weighting schemes.
+**Augmented term frequency**, its form with $a = 0.5$, appears in classic query weighting schemes, including the query weighting that Salton and Buckley (1988) recommended (see "Choosing a scheme" below).
 
 In the running example, the car review $d_2$ has counts *car* 5, *best* 2 and *auto* 1, so $\mathit{tf}_{\max} = 5$. The augmented weights are $0.5 + 0.5 \times 5/5 = 1.0$, $0.5 + 0.5 \times 2/5 = 0.7$ and $0.5 + 0.5 \times 1/5 = 0.6$. Five occurrences of *car* now count less than twice one occurrence of *auto*.
 
@@ -66,6 +66,7 @@ The SMART system named each weighting scheme with three letters for documents an
 | l | logarithm: $1 + \log \mathit{tf}$ | t | IDF: $\log(N/\mathit{df})$ | c | cosine |
 | a | augmented: $0.5 + 0.5\,\mathit{tf}/\mathit{tf}_{\max}$ | p | probabilistic IDF: $\max(0, \log\frac{N - \mathit{df}}{\mathit{df}})$ | u | pivoted unique |
 | b | Boolean: 1 if $\mathit{tf} > 0$ | | | b | byte size |
+| L | log average: $(1 + \log \mathit{tf})/(1 + \log \mathrm{ave}_{t \in d}\,\mathit{tf})$ | | | | |
 
 A weight is the product of the first two components, divided by the third. Reading a name is mechanical: ltc means "logarithmic term frequency, times IDF, then cosine normalization", and nnn means the raw count. The score of a document is the dot product of its weight vector with the query's.
 
@@ -101,9 +102,7 @@ The document length is $\sqrt{1.477^2 + 1^2 + 1.301^2} \approx 2.208$, and the s
 
 The table scores the running example under eight schemes, from the raw overlap count to fully dampened and normalized weights. The first row is the overlap score and the second the TF-IDF score of [[tf-idf|TF-IDF weighting]]. The documents a reader would want are $d_1$ and $d_3$.
 
-**Check your understanding.** The last scheme, bnc.btc, ignores counts and records only whether each term is present. Before reading the table, which two documents might it be unable to tell apart?
-
-$d_1$ and $d_3$. Each has three distinct terms and matches two of the query's three, *insurance* and one term of IDF 0.125, so they tie at 0.705.
+**Example (a tie under Boolean weights).** The last scheme, bnc.btc, ignores counts and records only whether each term is present, and it cannot tell $d_1$ and $d_3$ apart. Each has three distinct terms and matches two of the query's three, *insurance* and one term of IDF 0.125, so they tie at 0.705.
 
 | Scheme | $d_1$ | $d_2$ | $d_3$ | $d_4$ | Ranking |
 |---|---|---|---|---|---|
@@ -124,15 +123,15 @@ Reading down the table, one component at a time:
 - **Dropping IDF from documents** (ltc to lnc) helps the car-loan page $d_4$ most, from 0.114 to 0.339. Under ltc, the rare term *loan* had a large weight, which made $d_4$'s vector long and every other component of it small after normalization. IDF on the document side affects scores even through terms the query does not contain, because they enter the length.
 - **Boolean term frequency** (bnc.btc) discards counts entirely, and $d_1$ and $d_3$ tie.
 
-Once lengths are normalized, every scheme in the table agrees on the order $d_1$, $d_3$, $d_2$, $d_4$, and they differ only in the margins. On real collections the differences are larger. They are measured with [[retrieval-evaluation|evaluation]] on test collections rather than read off one query. The demo in [[cosine-similarity|cosine similarity]] computes any of these schemes on the running example and on edited versions of it.
+Once lengths are normalized, every scheme in the table agrees on the order $d_1$, $d_3$, $d_2$, $d_4$ (bnc.btc with $d_1$ and $d_3$ tied), and they differ only in the margins. On real collections the differences are larger. They are measured with [[retrieval-evaluation|evaluation]] on test collections rather than read off one query. The demo in [[cosine-similarity|cosine similarity]] computes any of these schemes on the running example and on edited versions of it.
 
-Every scheme in the table that ranks well uses cosine normalization. Is that normalization fair to documents of every length?
+Every scheme in the table that ranks well uses cosine normalization. The next section shows that this normalization is not fair to documents of every length.
 
 ## Pivoted length normalization
 
 Cosine normalization makes a document's score independent of its length, which sounds fair. Singhal, Buckley, and Mitra (1996) tested whether it is. They grouped the documents of TREC collections by length. For each group, they compared the probability that a document in the group was **relevant** with the probability that it was **retrieved** under cosine normalization.
 
-Long documents turned out to be relevant more often than cosine normalization retrieved them, and short documents less often. Longer documents tend to cover more topics or cover one topic more fully, so they are more likely to contain what a searcher wants. Cosine normalization penalizes them too heavily.
+They found that long documents were relevant more often than cosine normalization retrieved them, and short documents less often. Longer documents tend to cover more topics or cover one topic more fully, so they are more likely to contain what a searcher wants. Cosine normalization penalizes them too heavily.
 
 ### Measuring the mismatch
 
@@ -158,9 +157,7 @@ $$(1 - s)\,p + s\,\lvert \vec{V}(d) \rvert,$$
 
 where $p$ is typically the average vector length in the collection and $s < 1$. With $s = 1$ this is ordinary cosine normalization.
 
-**Check your understanding.** With $s < 1$, is a document longer than the pivot divided by more than its length, or by less?
-
-By less, so its score rises. A document of exactly average length is unaffected, and shorter documents are divided by more than their length. With $p = 10$ and $s = 0.75$:
+**Example (which way the scores move).** With $s < 1$, a document longer than the pivot is divided by less than its length, so its score rises. The pivoted divisor minus the length is $(1 - s)\,p + s\,\lvert \vec{V}(d) \rvert - \lvert \vec{V}(d) \rvert = (1 - s)(p - \lvert \vec{V}(d) \rvert)$, which is negative exactly when the length exceeds the pivot. A document of exactly the pivot's length is unaffected, and shorter documents are divided by more than their length. With $p = 10$ and $s = 0.75$:
 
 | Vector length | Cosine divisor | Pivoted divisor | Effect on score |
 |---|---|---|---|
@@ -197,19 +194,86 @@ The pattern Singhal and colleagues found on TREC appears here too: cosine normal
 - **Tuned and tested on the same queries.** Over all 225 queries, the best slope, 0.60, gave 0.306 against 0.294, about 4%, but that figure tunes and tests on the same queries.
 - **Pivoted unique.** Tuned the same way (slope 0.30), it scored 0.292 on the even-numbered queries, slightly below cosine.
 
-Why so much less than on TREC? Cranfield's abstracts span a narrow range of lengths, from 26 to 131.5 distinct terms at the bin medians, so there is less length bias to correct. In TREC the bin medians run from a few hundred bytes to more than 100 kilobytes (Singhal, Buckley, and Mitra, 1996, Figure 1). How much a length correction helps depends on how varied the collection's lengths are. That is the point Salton and Buckley made about weighting schemes in general.
+The gain is much smaller than on TREC. A likely reason, which this experiment does not test, is that Cranfield's abstracts span a narrow range of lengths, from 26 to 131.5 distinct terms at the bin medians, so there is less length bias to correct. In TREC the bin medians run from a few hundred bytes to more than 100 kilobytes (Singhal, Buckley, and Mitra, 1996, Figure 1). On that reading, how much a length correction helps depends on how varied the collection's lengths are.
 
 ## Choosing a scheme
 
-Salton and Buckley (1988) compared many combinations of these components on several test collections. Their general recommendations were term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. They noted that the best choice depends on the collection, especially on how long and varied its documents are.
+Salton and Buckley (1988) compared many combinations of these components on several test collections. Their general recommendations were term frequency with IDF and cosine normalization for documents, and augmented term frequency with IDF for queries. Their summary of some twenty years of experiments is that single terms with appropriate weights retrieve better than more elaborate representations of text, and that this result depends heavily on the choice of weighting.
 
 Later work replaced fixed choices with tuned parameters, as in pivoted normalization and BM25, chosen by measuring effectiveness on test collections with the methods of [[retrieval-evaluation|evaluation]]. The components themselves remain the building blocks: some dampened form of term frequency, some form of IDF, and some form of length normalization.
+
+Experiment is not the only guide. [[term-weighting-constraints|Constraints on term weighting]] states formal conditions that a reasonable scoring function should meet, and tests the schemes of this article against them. Its analysis gives reasons for the shapes found here by trial: why term frequency should be dampened, and why a slope close to 1 over-penalizes long documents.
+
+## Worked problems
+
+The first problem is Exercise 6.19 of the course text (Manning, Raghavan, and Schütze, 2008), restated with its data. The other two are posed on this topic's running example. All numbers are computed by `tools/experiments/vsm/running_example.py`.
+
+**Problem 1 (Exercise 6.19 of the course text).** Compute the score of the document *digital cameras and video cameras* for the query `digital cameras`. Use logarithmic term frequency for both, IDF for the query only, and cosine normalization for the document only, and treat *and* as a stop word. The collection has $N = 10{,}000{,}000$ documents, and the document frequencies are 10,000 for *digital*, 100,000 for *video* and 50,000 for *cameras*.
+
+*Solution.* The score is 3.12. The IDF values are $\log_{10}(10^7/10^4) = 3$, $\log_{10}(10^7/10^5) = 2$ and $\log_{10}(10^7 / (5 \times 10^4)) = \log_{10} 200 \approx 2.301$.
+
+| Term | Query: $\mathit{tf}$ | Query: $1 + \log \mathit{tf}$ | IDF | Query weight | Document: $\mathit{tf}$ | Document: $1 + \log \mathit{tf}$ | Document: normalized | Product |
+|---|---|---|---|---|---|---|---|---|
+| digital | 1 | 1 | 3 | 3 | 1 | 1 | 0.520 | 1.561 |
+| video | 0 | 0 | 2 | 0 | 1 | 1 | 0.520 | 0 |
+| cameras | 1 | 1 | 2.301 | 2.301 | 2 | 1.301 | 0.677 | 1.558 |
+
+The document's length is $\sqrt{1^2 + 1^2 + 1.301^2} = \sqrt{3.693} \approx 1.922$, which gives the normalized weights $1/1.922 = 0.520$ and $1.301/1.922 = 0.677$. The score is the sum of the products, $1.561 + 1.558 = 3.119 \approx 3.12$. It is not a cosine, and exceeds 1, because the exercise leaves the query unnormalized. Dividing by the query's length, $\sqrt{3^2 + 2.301^2} \approx 3.781$, would give the cosine 0.825 without changing any ranking. *Video* contributes nothing to the dot product, since the query does not contain it, but it lengthens the document vector and so lowers the other two weights.
+
+**Problem 2 (the other two documents).** The article scored $d_3$ and $d_1$ of the running example under lnc.ltc. Compute the scores of $d_2$ and $d_4$ in the same way.
+
+*Solution.* The scores are 0.455 for the car review $d_2$ and 0.339 for the car-loan page $d_4$. The query's ltc weights are 0.358 for *best* and *car* and 0.862 for *insurance*, as above. For $d_2$ (*auto* 1, *best* 2, *car* 5) the length is $\sqrt{1^2 + 1.301^2 + 1.699^2} = \sqrt{5.579} \approx 2.362$:
+
+| Term | $d_2$: $\mathit{tf}$ | $1 + \log \mathit{tf}$ | normalized (÷ 2.362) | query ltc | product |
+|---|---|---|---|---|---|
+| auto | 1 | 1.000 | 0.423 | 0 | 0 |
+| best | 2 | 1.301 | 0.551 | 0.358 | 0.197 |
+| car | 5 | 1.699 | 0.719 | 0.358 | 0.257 |
+| insurance | 0 | 0 | 0 | 0.862 | 0 |
+
+The score is $0.197 + 0.257 = 0.455$ from unrounded values. For $d_4$ (*best* 2, *car* 3, *loan* 4, *rate* 3) the length is $\sqrt{1.301^2 + 1.477^2 + 1.602^2 + 1.477^2} = \sqrt{8.623} \approx 2.937$:
+
+| Term | $d_4$: $\mathit{tf}$ | $1 + \log \mathit{tf}$ | normalized (÷ 2.937) | query ltc | product |
+|---|---|---|---|---|---|
+| best | 2 | 1.301 | 0.443 | 0.358 | 0.159 |
+| car | 3 | 1.477 | 0.503 | 0.358 | 0.180 |
+| insurance | 0 | 0 | 0 | 0.862 | 0 |
+| loan | 4 | 1.602 | 0.546 | 0 | 0 |
+| rate | 3 | 1.477 | 0.503 | 0 | 0 |
+
+The score is $0.159 + 0.180 = 0.339$. Both documents miss *insurance*, the query's heaviest term, which is why both fall below $d_3$ (0.670) and $d_1$ (0.705). Together with those two these are the lnc.ltc row of the eight-scheme table.
+
+**Problem 3 (pivoting the running example).** Apply pivoted normalization to the lnc.ltc scores of the running example, with the pivot at the mean lnc length and slopes 0.75 and 0.5. Find the scores and rankings, and the slope at which $d_1$ and $d_3$ tie.
+
+*Solution.* Both slopes move $d_3$ ahead of $d_1$, and the two tie at $s = 0.821$. The lnc lengths are 1.732, 2.362, 2.208 and 2.937, with mean $p = 2.310$. Before any normalization, the dot product of each document's $1 + \log \mathit{tf}$ weights with the query's ltc weights is
+
+- $d_1$: $1 \times 0.358 + 1 \times 0.862 = 1.220$;
+- $d_2$: $1.301 \times 0.358 + 1.699 \times 0.358 = 1.074$;
+- $d_3$: $1 \times 0.358 + 1.301 \times 0.862 = 1.480$;
+- $d_4$: $1.301 \times 0.358 + 1.477 \times 0.358 = 0.994$.
+
+Cosine normalization divides each by the document's length. Pivoted normalization divides by $(1 - s)\,p + s \times \text{length}$:
+
+| Document | Length | Cosine score ($s = 1$) | Divisor, $s = 0.75$ | Score | Divisor, $s = 0.5$ | Score |
+|---|---|---|---|---|---|---|
+| $d_1$ | 1.732 | 0.705 | 0.577 + 1.299 = 1.876 | 0.650 | 1.155 + 0.866 = 2.021 | 0.604 |
+| $d_2$ | 2.362 | 0.455 | 2.349 | 0.457 | 2.336 | 0.460 |
+| $d_3$ | 2.208 | 0.670 | 2.233 | 0.663 | 2.259 | 0.655 |
+| $d_4$ | 2.937 | 0.339 | 2.780 | 0.358 | 2.623 | 0.379 |
+
+The cosine ranking is $d_1$, $d_3$, $d_2$, $d_4$, and both pivoted rankings are $d_3$, $d_1$, $d_2$, $d_4$. The headline is the shortest document, well below the pivot, so its divisor rises most and its score falls from 0.705 to 0.650 at $s = 0.75$. The longest document, $d_4$, is the only one whose score rises appreciably.
+
+For the tie, write $n_1 = 1.220$ and $n_3 = 1.480$ for the two dot products and $\ell_1$, $\ell_3$ for the lengths. The scores are equal when $n_1 \big((1 - s)p + s\ell_3\big) = n_3 \big((1 - s)p + s\ell_1\big)$, that is, when
+
+$$\frac{1 - s}{s} = \frac{n_1 \ell_3 - n_3 \ell_1}{p\,(n_3 - n_1)} = \frac{2.694 - 2.563}{2.310 \times 0.260} \approx 0.218,$$
+
+so $s = 1/1.218 \approx 0.821$ (from unrounded values). For any slope below that, the page with two occurrences of *insurance* outranks the headline with one. Four documents cannot say which ranking is better. The example shows only what the slope controls: how much a short document's advantage under cosine normalization is taken back.
 
 ## What we have learned
 
 A weighting scheme is three choices, named by the SMART letters: how to dampen term frequency, whether to apply IDF, and how to normalize length. Logarithmic term frequency stops one repeated term from carrying a document. On the running example, every scheme with length normalization ranks $d_1$ and $d_3$ on top. Cosine normalization overcorrects for length on real collections, and pivoted normalization tilts it back with one learned slope, the same form as BM25's length component. On Cranfield, with its narrow range of lengths, the gain was small.
 
-So far every score has compared a query with a document. The cosine is symmetric, so the same weights can compare every document with every other. What happens when a collection asks for its most similar pairs, and why does that cost so much more than answering a query? The next article, [[document-similarity|Finding Similar Documents]], takes up that question.
+Every choice in this article was justified by an experiment. The next article, [[term-weighting-constraints|Constraints on Term Weighting]], states conditions that a scoring function should satisfy whatever the collection, and checks these schemes against them.
 
 The running-example numbers and the three Reuters documents are computed by `tools/experiments/vsm/running_example.py` in the site repository, the Cranfield analysis by `tools/experiments/vsm/cranfield_pivot.py` (deterministic; no random choices), and the figures by `tools/figures/tf-idf-variants.py`.
 

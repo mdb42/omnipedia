@@ -46,3 +46,71 @@ for loss in ("frobenius", "kullback-leibler"):
         Pzd = Hs / Hs.sum(0)                               # P(z|d)
         print("normalized: P(w|z):\n", Pwz, "\nP(z|d):\n", Pzd)
         print("pLSA log-likelihood of the normalized solution:", round(P.loglik(Pwz, Pzd), 4))
+        W_kl, H_kl = W.copy(), H.copy()
+    else:
+        err_fro, W_fro = err, W.copy()
+
+print('\n== Reference pass (Nov 2026)')
+f3 = lambda v: f"{v:.3f}"
+assert np.allclose(pw, [[0.4, 0], [0.2, 0], [0.4, 0], [0, 0.6], [0, 0.4]], atol=1e-6)
+assert np.allclose(pd, [[2 / 3, 1, 1, 0, 0, 0], [1 / 3, 0, 0, 1, 1, 1]], atol=1e-6)
+# percentage gains quoted from Wei and Croft (2006), Tables 4 and 5, recomputed from their MAP values
+wc = {"AP": (0.2179, 0.2651, 0.2745), "FT": (0.2589, 0.2807, 0.2835), "SJMN": (0.2032, 0.2307, 0.2633),
+      "LA": (0.2468, 0.2666, 0.2614), "WSJ": (0.2958, 0.3253, 0.3422)}
+gain = {c: 100 * (l - q) / q for c, (q, l, r) in wc.items()}
+vs_rm = {c: 100 * (l - r) / r for c, (q, l, r) in wc.items()}
+print("LBDM over QL, percent:", {c: round(v, 1) for c, v in gain.items()}, " LBDM against RM, percent:", {c: round(v, 1) for c, v in vs_rm.items()})
+assert [f"{gain[c]:.1f}" for c in wc] == ["21.7", "8.4", "13.5", "8.0", "10.0"]
+assert [f"{vs_rm[c]:.1f}" for c in wc] == ["-3.4", "-1.0", "-12.4", "2.0", "-4.9"]
+# (the paper's own percentage columns print +7.54 for FT in Table 4 and +0.20 for LA in Table 5; the article quotes
+#  the MAP values and the percentages computed from them)
+assert sum(l > r for q, l, r in wc.values()) == 1 and all(l > q for q, l, r in wc.values())
+
+print("-- Worked problems")
+
+
+def mix(word, d):
+    w_i = terms.index(word)
+    return lam * C[w_i, d] / C[:, d].sum() + (1 - lam) * float(pw[w_i] @ pd[:, d])
+
+
+# Problem 1: the two-word query 'boat voyage', scored by the product of the two words' mixture probabilities
+pb = [mix("boat", d) for d in range(6)]; pv = [mix("voyage", d) for d in range(6)]
+print("P(boat|d):", np.round(pb, 4), " P(voyage|d):", np.round(pv, 4), " product:", np.round(np.multiply(pb, pv), 5))
+assert [f3(v) for v in pb] == ["0.040", "0.410", "0.060", "0.000", "0.000", "0.000"]
+assert [f3(v) for v in pv] == ["0.293", "0.000", "0.000", "0.530", "0.880", "0.180"]
+prod = np.multiply(pb, pv)
+assert f"{prod[0]:.4f}" == "0.0117" and np.allclose(prod[1:], 0)
+v_i = terms.index("voyage")
+doc_part, topic_part = C[v_i, 0] / C[:, 0].sum(), float(pw[v_i] @ pd[:, 0])      # d1: 1/3 and (1/3)(0.6)
+assert f3(doc_part) == "0.333" and f3(topic_part) == "0.200" and f3(lam * doc_part + (1 - lam) * topic_part) == "0.293"
+assert f"{round(pb[0], 3) * round(pv[0], 3):.4f}" == "0.0117"                     # the product as the table shows it
+# Problem 2: the KL solution's product W H in d1's column is the document's length times pLSA's P(w | d1)
+col = (W_kl @ H_kl)[:, 0]
+print("W H, column d1:", np.round(col, 3), " sum", round(col.sum(), 3), " 3 P(w|d1):", np.round(3 * (pw @ pd)[:, 0], 3))
+assert np.allclose(col, [0.8, 0.4, 0.8, 0.6, 0.4], atol=2e-3) and abs(col.sum() - 3) < 2e-3
+assert np.allclose(3 * (pw @ pd)[:, 0], [0.8, 0.4, 0.8, 0.6, 0.4])
+assert [f3(v) for v in W_kl[:3, 0]] == ["0.742", "0.371", "0.742"] and [f3(v) for v in H_kl[:, 0]] == ["1.078", "0.390"]
+r3 = lambda v: round(float(v), 3)                                                 # the factors as the article prints them
+assert [f3(v) for v in W_kl[3:, 1]] == ["1.537", "1.025"]
+assert [f3(r3(W_kl[i, 0]) * r3(H_kl[0, 0])) for i in (0, 1)] == ["0.800", "0.400"]
+assert [f3(r3(W_kl[i, 1]) * r3(H_kl[1, 0])) for i in (3, 4)] == ["0.599", "0.400"]
+# the squared-error factor quoted in the article: raw weights of the first component
+assert [f"{v:.2f}" for v in W_fro[:4, 0]] == ["0.63", "0.28", "0.73", "0.36"]
+assert np.allclose((W_kl @ H_kl).sum(0), C.sum(0), atol=5e-3) and np.allclose((W_kl @ H_kl).sum(1), C.sum(1), atol=5e-3)
+# Problem 3: with one component, nonnegativity costs nothing: the first SVD layer is already nonnegative
+U, s, Vt = np.linalg.svd(C, full_matrices=False)
+if U[0, 0] < 0: U[:, 0] *= -1; Vt[0] *= -1
+C1 = s[0] * np.outer(U[:, 0], Vt[0])
+e1 = np.linalg.norm(C - C1)
+errs1 = [NMF(n_components=1, init="random", random_state=seed, solver="mu", max_iter=20000, tol=1e-12).fit(C).reconstruction_err_ for seed in range(5)]
+best1 = min(errs1)
+print(f"rank 1: SVD error {e1:.4f}, smallest entry of the first layer {C1.min():.3f}; NMF with one component, five starts: {np.round(errs1, 4)}")
+assert (U[:, 0] > 0).all() and (Vt[0] > 0).all() and C1.min() > 0 and f3(C1.min()) == "0.034"
+assert f3(e1) == "2.307" and all(abs(e - e1) < 1e-4 for e in errs1) and f"{best1:.4f}" == "2.3073"
+C2 = U[:, :2] @ np.diag(s[:2]) @ Vt[:2]
+assert f"{C2[4, 1]:.2f}" == "-0.39" and C2.min() < 0
+e2 = np.sqrt((s[2:] ** 2).sum())
+print(f"rank 2: SVD error {e2:.4f}, NMF (squared error) {err_fro:.4f}, difference {err_fro - e2:.4f}")
+assert f3(e2) == "1.668" and f3(err_fro) == "1.736" and f3(err_fro - e2) == "0.068"
+print("all reference-pass checks passed")

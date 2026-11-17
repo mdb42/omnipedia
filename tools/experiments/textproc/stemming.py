@@ -172,6 +172,73 @@ if __name__ == '__main__':
     counts = vocabulary()
     classes = conflation(counts)
     families(counts, classes)
-    wordnet_eval(counts, classes)
+    wn_out = wordnet_eval(counts, classes)
     lemmatizer_pos()
     pipeline()
+
+    print('\n== Reference pass (Nov 2026)')
+    import json
+    porter = METHODS[3][1]
+    lancaster = METHODS[5][1]
+    snowball = METHODS[4][1]
+    # answers stated in the labelled examples
+    assert _wnl.lemmatize('are', 'n') == 'are' and _wnl.lemmatize('are', 'v') == 'be' and porter('ran') == 'ran'
+    assert (porter('operational'), lancaster('operational'), snowball('operational')) == ('oper', 'op', 'oper')
+    assert len(classes['Porter (1980)']['oper']) == 13 and len(classes['Lancaster']['fin']) == 36
+    under = {k: v[0] for k, v in wn_out.items()}
+    beyond = {k: v[2] for k, v in wn_out.items()}
+    pairs = wn_out['Porter (1980)'][1]
+    assert pairs == 3766
+    assert (under['S stemmer'], under['Porter (1980)'], under['Lancaster']) == (2662, 416, 388)
+    assert (beyond['S stemmer'], beyond['Porter (1980)'], beyond['Lancaster']) == (45, 1963, 6173)
+    assert [round(100 * under[k] / pairs, 1) for k in ('S stemmer', 'Porter (1980)', 'Lancaster')] == [70.7, 11.0, 10.3]
+
+    # retrieval effectiveness of stemming, as already measured on Cranfield by the evaluation unit's
+    # scripts (tools/experiments/cranfield/significance.py and pooling.py); nothing is rerun here
+    here = os.path.dirname(os.path.abspath(__file__))
+    sig = json.load(open(os.path.join(here, '..', 'cranfield', 'data', 'significance.json')))['cranfield']
+    pool = json.load(open(os.path.join(here, '..', 'cranfield', 'data', 'pooling.json')))['true_map']
+    assert (round(sig['map_stem'], 3), round(sig['map_nostem'], 3), round(sig['dbar'], 3)) == (0.307, 0.282, 0.024)
+    assert round(100 * sig['dbar'] / sig['map_nostem'], 1) == 8.6
+    assert (sig['wins'], sig['losses'], sig['ties']) == (129, 83, 13)
+    assert sig['wins'] + sig['losses'] + sig['ties'] == len(sig['ap_pairs']) == 225
+    assert round(sig['p_t'], 3) == 0.001 and [round(x, 3) for x in sig['t_ci']] == [0.010, 0.039]
+    assert round(sig['s_d'], 3) == 0.109
+    assert round(max(sig['big_wins']), 3) == 0.716 and round(min(sig['big_losses']), 3) == -0.453
+    rows = [('BM25', 'BM25 unstemmed', 0.307, 0.282, 0.024), ('TF-IDF', 'TF-IDF unstemmed', 0.294, 0.274, 0.020),
+            ('QL Dirichlet', 'QL unstemmed', 0.277, 0.255, 0.022)]
+    for a, b, ma, mb, d in rows:
+        assert (round(pool[a], 3), round(pool[b], 3), round(pool[a] - pool[b], 3)) == (ma, mb, d), (a, pool[a], pool[b])
+    assert pool['BM25'] == sig['map_stem'] and pool['BM25 unstemmed'] == sig['map_nostem']
+
+    print('\n== Worked problems')
+    # 1. Exercise 2.1 of the course text, on a three-document example
+    docs = {1: 'the sea warms', 2: 'warming seas', 3: 'a warm sea'}
+
+    def boolean(query_terms, negated, analyze):
+        hits = set()
+        for d, text in docs.items():
+            toks = {analyze(t) for t in text.split()}
+            if all(analyze(q) in toks for q in query_terms) and not any(analyze(q) in toks for q in negated):
+                hits.add(d)
+        return hits
+
+    ident = lambda w: w  # noqa: E731
+    assert boolean(['warm'], [], ident) == {3} and boolean(['warm'], [], porter) == {1, 2, 3}
+    assert boolean(['warm'], ['warming'], ident) == {3} and boolean(['warm'], ['warming'], porter) == set()
+    assert boolean(['warming'], [], lambda w: w) == {2}
+    stems_docs = {d: {porter(t) for t in text.split()} for d, text in docs.items()}
+    assert not any('warming' in s for s in stems_docs.values())        # an unstemmed query term finds nothing
+    assert porter('university') == porter('universe') == 'univers'
+    assert len(classes['Porter (1980)']) == 20906 <= len(counts) == 28390
+    # 2. the S stemmer by hand
+    got = {w: s_stemmer(w) for w in ('policies', 'houses', 'news', 'circus', 'glass', 'series', 'goes', 'us')}
+    print('S stemmer:', got)
+    assert got == {'policies': 'policy', 'houses': 'house', 'news': 'new', 'circus': 'circus', 'glass': 'glass',
+                   'series': 'sery', 'goes': 'goe', 'us': 'us'}
+    # 3. what each step along the trade-off curve buys
+    assert under['S stemmer'] - under['Porter (1980)'] == 2246 and beyond['Porter (1980)'] - beyond['S stemmer'] == 1918
+    assert under['Porter (1980)'] - under['Lancaster'] == 28 and beyond['Lancaster'] - beyond['Porter (1980)'] == 4210
+    assert round(2246 / 1918, 2) == 1.17 and round(4210 / 28) == 150
+    assert round(100 * (28390 - 20906) / 28390, 1) == 26.4 and round(100 * (28390 - 18054) / 28390, 1) == 36.4
+    print('reference-pass checks ok')

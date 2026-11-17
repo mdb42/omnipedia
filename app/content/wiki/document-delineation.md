@@ -7,9 +7,9 @@ topic: text-processing-and-indexing
 
 In the [[search-engine-architecture|architecture article]], the thesis student's four Arctic documents arrived as clean English sentences, so parsing them took no work at all. A real collection does not arrive that way. It arrives as files: bytes on a disk, in some character encoding, inside some file format, written in some language, and grouped in units that nobody chose with search in mind. How do those bytes become text that an analyzer can split into words, and what should count as one document?
 
-This first stage of text processing is sometimes called **document delineation**. It has four parts: decoding the character encoding, identifying the file format and extracting its text, identifying the language, and choosing the unit that will count as one document (Manning, Raghavan, and Schütze, 2008, §2.1).
+The answer has four parts, and together they make up the first stage of text processing, sometimes called **document delineation**: decoding the character encoding, identifying the file format and extracting its text, identifying the language, and choosing the unit that will count as one document (Manning, Raghavan, and Schütze, 2008, §2.1; language identification in §2.2.1).
 
-Here is the route. First we follow one word, *résumé*, from its bytes to a broken index entry, to see why this stage needs explicit checks. Then we look at how encodings work, how UTF-8 packs a character into bytes, and the three ways decoding goes wrong. Next we turn to file formats and text extraction, with an extraction error that sits in Reuters-21578, the collection of 10,788 news stories that this topic uses for all its measurements. Then we work a classic language identifier by hand and measure where it fails. Finally we decide what counts as a document.
+Here is the route. First we follow one word, *résumé*, from its bytes to a broken index entry, to see why this stage needs explicit checks. Then we look at how encodings work, how UTF-8 packs a character into bytes, and the three ways decoding goes wrong. Next we turn to file formats and text extraction, with an extraction error that sits in Reuters-21578, the collection of 10,788 news stories that this topic uses for all its measurements. Then we work a classic language identifier by hand and measure where it fails. Finally we decide what counts as a document. Worked problems at the end encode, decode and mis-decode further strings by hand.
 
 ## A word that vanishes without an error
 
@@ -36,7 +36,7 @@ To cover other languages, many **single-byte code pages** used the remaining 128
 
 Unicode defines what the characters are. Several **encoding forms** then define how code points become bytes:
 
-| Character | Code point | UTF-8 bytes | UTF-8 length | UTF-16 length |
+| Character | Code point | UTF-8 bytes | UTF-8 length (bytes) | UTF-16 length (bytes) |
 |---|---|---|---|---|
 | A | U+0041 | `41` | 1 | 2 |
 | é | U+00E9 | `C3 A9` | 2 | 2 |
@@ -51,6 +51,8 @@ Unicode defines what the characters are. Several **encoding forms** then define 
 - Byte sequences that are invalid UTF-8 are easy to detect. This makes UTF-8 one of the few encodings that can be partly recognized from the bytes alone.
 
 UTF-8 has become the dominant encoding on the web and the usual internal representation in text processing systems. **UTF-16**, used internally by Windows, Java, and JavaScript, uses two bytes for most characters and four for the rest.
+
+**Example (four bytes in UTF-16).** The emoji 😀, U+1F600, takes the two 16-bit units D83D and DE00 in UTF-16. A code point up to U+FFFF is stored as one 16-bit unit holding its own value. A code point above U+FFFF does not fit in 16 bits and is stored as a **surrogate pair** (The Unicode Standard, section 3.9). Subtract hexadecimal 10000 from the code point, which leaves a number of at most 20 bits: $\text{1F600} - \text{10000} = \text{0F600}$, in binary `0000111101 1000000000`. The high ten bits, `0000111101` (hexadecimal 03D), are added to D800 to give the first unit, D83D. The low ten bits, `1000000000` (hexadecimal 200), are added to DC00 to give the second, DE00. The ranges D800 to DBFF and DC00 to DFFF are reserved for these units and are assigned to no character, so a decoder can tell a half of a pair from a whole character. A program that counts 16-bit units therefore counts 😀 as two, which is why the same string can have different lengths in different programming languages.
 
 ### How UTF-8 packs a code point
 
@@ -78,9 +80,11 @@ The euro sign U+20AC needs fourteen bits, more than the two-byte pattern's eleve
 
 Reading in the other direction, a decoder that sees a byte beginning `1110` knows that exactly two continuation bytes beginning `10` must follow. That is what makes damage detectable.
 
-**Check your understanding.** The Chinese character 中 is U+4E2D. How many bytes does it take in UTF-8, and which pattern is used?
+**Example (a Chinese character).** The Chinese character 中, U+4E2D, takes three bytes in UTF-8, with the pattern `1110xxxx 10xxxxxx 10xxxxxx`. Hexadecimal 4E2D is `0100 1110 0010 1101`, which needs fifteen bits once the leading zero is dropped. That is more than the two-byte pattern's eleven and no more than the three-byte pattern's sixteen. Split four, six, and six, the sixteen bits are `0100`, `111000`, and `101101`, so the bytes are `1110 0100` (E4), `10 111000` (B8), and `10 101101` (AD), as the encoding table shows.
 
-Three bytes, with the pattern `1110xxxx 10xxxxxx 10xxxxxx`. Hexadecimal 4E2D is `0100 1110 0010 1101`, which needs fifteen bits once the leading zero is dropped. That is more than the two-byte pattern's eleven and no more than the three-byte pattern's sixteen. The result is E4 B8 AD, as the encoding table shows.
+### Stored order and displayed order
+
+One more property of the character sequence matters to an indexer. Arabic and Hebrew are written from right to left, with numbers and quoted foreign words running from left to right inside the same line. In Unicode the characters of such text are stored in the order in which they are read and spoken, and the reversals seen on the page are made by the software that displays the text. Manning, Raghavan, and Schütze (2008, §2.1.1) make this point and add that it may not hold for documents in older encodings. An indexer therefore works on the stored order, in which the words of a phrase follow one another as a reader meets them, and not on the order of the glyphs on the screen.
 
 ### Detecting the encoding
 
@@ -101,9 +105,7 @@ What happens when this evidence is missing or wrong? Decoding errors take three 
 
 All three can be produced from the two byte sequences that encode *résumé*, and their mechanics seen exactly. In UTF-8 it is the eight bytes shown at the top of this article. In Latin-1 it is six bytes, `72 E9 73 75 6D E9`, with *é* as the single byte E9.
 
-**Check your understanding.** Windows-1252 maps every possible byte to some character. Given the UTF-8 pair C3 A9, what will a Windows-1252 decoder produce, and how many tokens will *résumé* become?
-
-It produces two characters, Ã for C3 and © for A9. The © is not a letter, so a tokenizer that keeps runs of letters treats it as a boundary, and *résumé* becomes two tokens, `rã` and `sumã`.
+**Example (mojibake, byte by byte).** Given the UTF-8 pair C3 A9, a Windows-1252 decoder produces two characters, Ã for C3 and © for A9. Windows-1252 assigns a character to both bytes, as it does to nearly every byte value, so the decoder reports no error. The © is not a letter, so a tokenizer that keeps runs of letters treats it as a boundary, and *résumé* becomes two tokens, `rã` and `sumã`.
 
 The table shows each failure and the tokens an indexer would then extract. It uses a tokenizer that lowercases and keeps runs of letters and digits:
 
@@ -163,7 +165,7 @@ Extraction should also collect **metadata**: title, author, creation date, and l
 
 ## Language identification
 
-Once the text is out, which language is it in? Most later stages depend on the answer. A stop-word list, a stemmer, and a tokenizer for German are wrong for Finnish, and applying an English stemmer to French produces nonsense stems. The language of each document, and sometimes of each passage, must therefore be identified before those stages run.
+Once the text is out, the indexer needs to know which language it is in, because most later stages depend on it. A stop-word list, a stemmer, and a tokenizer for German are wrong for Finnish, and applying an English stemmer to French produces nonsense stems. The language of each document, and sometimes of each passage, must therefore be identified before those stages run.
 
 Language identification is a classification problem, and short sequences of characters are strong evidence for it. Cavnar and Trenkle (1994) built a profile of each language from its most frequent character **n-grams**, typically sequences of one to five characters. They classified a document by comparing its own n-gram profile with each language's. Sequences such as *th*, *ing*, and *the* are characteristic of English, *sch* and *ung* of German, and *ção* of Portuguese. The method needs no dictionary and tolerates misspellings.
 
@@ -217,15 +219,13 @@ The method has known weaknesses:
 
 The reproduction makes the first two weaknesses measurable. Snippets of whole words, at least a chosen number of characters long, were cut at random positions from the second half of each translation, which the profiles had not seen. Each snippet was classified among the nine languages. Each run classified 50 snippets per language at each length, and 30 runs with different random seeds give the spread.
 
-**Check your understanding.** At 20 characters, roughly a search query, the classifier makes mistakes. Before reading on, which pairs of languages would most of those mistakes involve: unrelated languages such as English and German, or close relatives?
-
-Close relatives, by a wide margin, as the next paragraph shows. A short snippet contains few n-grams, and the ones it has are often shared by related languages.
+**Example (which languages are confused).** At 20 characters, roughly the length of a search query, the classifier's mistakes are mostly between close relatives, not between more distant languages such as English and German. A short snippet contains few n-grams, and the ones it has are often shared by related languages. The counts follow the figure.
 
 {{figure: langid-length.svg | Share of text snippets assigned to the correct one of nine languages, against snippet length in characters, for the n-gram profile method. The line is the median over 30 seeded runs and the narrow band the interquartile range. Notice how steep the curve is at the left: five-character snippets are identified correctly about 64 percent of the time, twenty-character snippets 85 percent, and 400-character snippets 97 percent, far above the 11 percent of guessing.}}
 
-At 20 characters, about the length of a typical search query, the median accuracy is 85 percent (interquartile range 84 to 86). It rises to 97 percent at 400 characters. Nearly all of the errors are confusions between close relatives. At 20 characters, over the 30 runs:
+At 20 characters, about the length of a typical search query, the median accuracy is 85 percent (interquartile range 84 to 86). It rises to 97 percent at 400 characters. The most frequent errors are confusions between close relatives. At 20 characters, over the 30 runs, the three most frequent confusions were:
 
-- Malay and Indonesian were mistaken for each other 996 times;
+- Malay and Indonesian were mistaken for each other 996 times (507 in one direction and 489 in the other);
 - Spanish was mistaken for Portuguese 234 times;
 - German was mistaken for Dutch 71 times.
 
@@ -235,30 +235,76 @@ These numbers come from small profiles, so they are lower than those of producti
 
 ## What counts as a document
 
-The text is now decoded, extracted, and labeled with a language. One decision remains: the **document unit**, what the index treats as one retrievable item. It is easy to take for granted that one file is one document. But the right unit depends on what people want returned (Manning, Raghavan, and Schütze, 2008, §2.1.2):
+The text is now decoded, extracted, and labeled with a language. One decision remains: the **document unit**, what the index treats as one retrievable item. It is easy to take for granted that one file is one document. But the right unit depends on what people want returned. Manning, Raghavan, and Schütze (2008, §2.1.2) give the first three of these cases, and the fourth is added here:
 
 - An **email** may be one document, or its body and each attachment may be separate documents, or the message with all its attachments may be one. A mail archive file containing thousands of messages should certainly not be one document.
 - A **book** as one document makes almost every query match it, somewhere among its hundreds of pages. Chapters, sections, or pages may be better units.
 - A **presentation** exported as one HTML page per slide may need its pages recombined into a single document.
 - A **web page** is usually one document, but a long page of frequently asked questions might be better treated as one document per question.
 
-**Check your understanding.** A library indexes each whole book as one document. The thesis student searches for `arctic seabirds`, and nearly every long book on polar science matches. Has the system lost precision or recall?
-
-Precision. In a book of several hundred pages, the two words are likely to appear somewhere, often chapters apart and unrelated. The matches are real but mostly useless. Cutting the books into chapters would make a match mean more.
+**Example (a whole book as one document).** A library that indexes each whole book as one document loses precision, not recall. The thesis student searches for `arctic seabirds`, and nearly every long book on polar science matches. In a book of several hundred pages, the two words are likely to appear somewhere, often chapters apart and unrelated. The matches are real but mostly useless. Cutting the books into chapters would make a match mean more.
 
 The choice involves the familiar trade-off between [[precision-and-recall|precision and recall]]. If units are too large, a query matches documents in which its terms appear far apart and unrelated, and precision falls. If units are too small, the terms of a query may be spread across several units, none of which matches the whole query, and recall falls.
 
 **Passage retrieval** offers a middle path, in either of two forms. A system can index passages as separate units. Or it can keep returning whole documents but score each one using its best-matching passages, so that a long document is credited for the part that actually discusses the query. Callan (1994) found that combining the best passage score with the whole-document score worked better than either alone.
 
-Structured formats such as XML make units explicit, since the markup can identify articles, sections, and paragraphs. Current retrieval-augmented generation systems face the same decision under a different name. They split documents into **chunks** for embedding, and the chunk size affects retrieval quality in the same way.
+Structured formats such as XML make units explicit, since the markup can identify articles, sections, and paragraphs. Current retrieval-augmented generation systems face the same decision under a different name. They split documents into **chunks** for embedding, and the argument above applies to the chunk as it does to any other unit: a chunk that is too large matches on terms that are far apart, and a chunk that is too small can separate the terms of one query.
 
 Whatever the unit, each one receives a **document identifier**, the number used in postings lists throughout the [[inverted-index|inverted index]]. The mapping from identifiers back to files, pages, or messages must be stored alongside the index, so that results can be shown to the user.
+
+## Worked problems
+
+Section 2.1 of the course text has no exercises, so these problems are posed on this article's own examples: the UTF-8 and UTF-16 layouts, the three decoding failures, and the n-gram profile method. Every result is checked in `tools/experiments/textproc/delineation.py`, which also confirms that the two bit layouts used here agree with Python's encoders for every Unicode code point.
+
+**Problem 1 (packing two code points).** Encode *ñ* (U+00F1) and 😀 (U+1F600) in UTF-8, showing the bits.
+
+*Solution.* Hexadecimal F1 is `11110001`, eight bits. That is too many for the one-byte pattern's seven and fits the two-byte pattern's eleven. Padded on the left to eleven bits it is `00011110001`, split five and six into `00011` and `110001`. The bytes are `110 00011` (C3) and `10 110001` (B1): *ñ* is C3 B1.
+
+Hexadecimal 1F600 is `1 1111 0110 0000 0000`, seventeen bits, more than the three-byte pattern's sixteen. It takes the four-byte pattern, whose payload has $3 + 6 + 6 + 6 = 21$ positions. Padded to 21 bits it is `000011111011000000000`, split three, six, six and six into `000`, `011111`, `011000` and `000000`. The bytes are `11110 000` (F0), `10 011111` (9F), `10 011000` (98) and `10 000000` (80): 😀 is F0 9F 98 80, as in the encoding table.
+
+**Problem 2 (one word, four decodings).** The word *café* is stored once in UTF-8 and once in Latin-1. Give the bytes of each. Then give the text and the index tokens that result when the UTF-8 bytes are read as Windows-1252, and when the Latin-1 bytes are read as UTF-8 with invalid sequences replaced and with invalid sequences ignored. The tokenizer lowercases and keeps runs of letters and digits.
+
+*Solution.* The letters *c*, *a*, *f* are ASCII, hexadecimal 63, 61 and 66 in both encodings. The *é* is C3 A9 in UTF-8, as worked above, and the single byte E9 in Latin-1. So the UTF-8 form is `63 61 66 C3 A9`, five bytes, and the Latin-1 form is `63 61 66 E9`, four bytes.
+
+| Bytes | Decoded as | Error handling | Text | Tokens indexed |
+|---|---|---|---|---|
+| UTF-8 | UTF-8 | | café | `café` |
+| UTF-8 | Windows-1252 | | cafÃ© | `cafã` |
+| Latin-1 | UTF-8 | replace | caf� | `caf` |
+| Latin-1 | UTF-8 | ignore | caf | `caf` |
+
+In the second row, Windows-1252 reads C3 as Ã and A9 as ©. The Ã is a letter and joins the token, which lowercases to `cafã`. The © is not a letter and ends it. In the last two rows the byte E9 is `11101001`, which announces a three-byte character, but the input ends before any continuation byte arrives. The decoder substitutes U+FFFD or drops the byte, and either way the token is `caf`. None of the three faulty readings produces a term that the query `café` or `cafe` would match. Here the two failures of the Latin-1 file give the same token, where *résumé* gave `r`, `sum` and `rsum`, because the damaged character is at the end of the word.
+
+**Problem 3 (mojibake twice).** The UTF-8 bytes of *résumé* are read as Windows-1252, the result is saved as UTF-8, and those bytes are read as Windows-1252 again. Count the bytes and the characters at each stage.
+
+*Solution.* *résumé* is 6 characters and 8 bytes in UTF-8: four ASCII letters and two bytes for each *é*.
+
+First wrong reading. Each of the 8 bytes becomes one character, so the text *rÃ©sumÃ©* has 8 characters. Saved as UTF-8, the four ASCII letters take one byte each. Ã (U+00C3) and © (U+00A9) lie between U+0080 and U+07FF and take two bytes each: Ã is C3 83 and © is C2 A9. The file is now $4 + 4 \times 2 = 12$ bytes.
+
+Second wrong reading. Each of the 12 bytes becomes one character, so the text has 12 characters. The four bytes C3 83 C2 A9 that stand for one *é* are read as Ã, ƒ, Â and ©, since Windows-1252 assigns ƒ (U+0192) to the byte 83 and Â to C2. The text is *rÃƒÂ©sumÃƒÂ©*, as in the section on decoding failures. All four of those characters again lie between U+0080 and U+07FF, so saved as UTF-8 the text takes $4 + 8 \times 2 = 20$ bytes.
+
+One *é* therefore occupies 2, 4 and then 8 bytes, and the word 8, 12 and then 20 bytes and 6, 8 and then 12 characters. The doubling is a fact about these two rounds, in which every character produced happens to need two bytes. It is not a general rule.
+
+**Problem 4 (n-grams and the out-of-place distance).** (a) Count the n-grams of one to five characters that the profile method takes from the word *sea*, and give a formula for a word of $k$ letters. (b) A document's profile ranks three n-grams `e`, `t`, `a` at ranks 0, 1, 2. Language A's profile is `e`, `a`, `t`, `o` at ranks 0 to 3, and language B's is `a`, `n`, `e` at ranks 0 to 2. An n-gram absent from a language profile adds that profile's size. Classify the document.
+
+*Solution.* (a) The word contributes its 3 letters as unigrams. Padded as `_sea____`, it contributes for each length from 2 to 5 one n-gram starting at each of its first four positions:
+
+```text
+bigrams     _s  se  ea  a_
+trigrams    _se sea ea_ a__
+4-grams     _sea sea_ ea__ a___
+5-grams     _sea_ sea__ ea___ a____
+```
+
+That is $3 + 4 \times 4 = 19$ n-grams, all different. A word of $k$ letters contributes $k$ unigrams and, for each of the four lengths from 2 to 5, one n-gram starting at the leading blank and one at each letter, $k + 1$ in all. The total is $k + 4(k+1) = 5k + 4$. For *text*, with $k = 4$, that is 24, which matches the 4 letters and the 20 longer n-grams listed in the section on the method. Only 23 of them are distinct, because the letter *t* occurs twice.
+
+(b) To language A: `e` is at rank 0 in both and adds 0. `t` is at rank 1 in the document and 2 in A and adds 1. `a` is at rank 2 and 1 and adds 1. The distance is $0 + 1 + 1 = 2$. To language B: `e` is at ranks 0 and 2 and adds 2. `t` is absent from B and adds the profile size, 3. `a` is at ranks 2 and 0 and adds 2. The distance is $2 + 3 + 2 = 7$. The document is assigned to language A. As in the worked sentence, the largest single contribution comes from an n-gram that the losing profile lacks.
 
 ## What we have learned
 
 Before tokenization begins, a document has been decoded from bytes, extracted from its format, assigned a language, and cut into the units the index will return. Each of these steps can fail silently. The *résumé* that became `rã` and `sumã`, and the `lt` that sits in 56 percent of the Reuters stories, both entered an index without a single error message. The defense is cheap: record how each document was decoded, count errors, and look at the most frequent terms.
 
-What comes out of this stage is a sequence of characters per document. An analyzer still has to cut that sequence into words, and even in English the cuts are not obvious: is *O'Neill's* one word, two, or three? The next article, [[tokenization|Tokenization]], takes the decoded text and splits it into tokens. The [[stemming-and-lemmatization|stemming article]] ends by following one sentence through every stage, from its bytes to its index terms.
+What comes out of this stage is a sequence of characters per document. An analyzer still has to cut that sequence into words, and even in English the cuts are not obvious. The next article, [[tokenization|Tokenization]], takes the decoded text and splits it into tokens. It establishes that *O'Neill's*, for example, has no single correct division: of the three rule-based tokenizers compared there, one leaves it whole, one makes two tokens of it, and one keeps only `o` and `neill`. The [[stemming-and-lemmatization|stemming article]] ends by following one sentence through every stage, from its bytes to its index terms.
 
 ## References
 

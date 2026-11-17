@@ -48,7 +48,7 @@ The natural comparison point is the majority class (see [[classification-evaluat
 
 1. **Treat the ratings as ordered.** Mean absolute error, 0.49 stars here, describes this classifier better than accuracy, because it credits near misses. Regression or ordinal classification methods would use the order directly.
 2. **Address the imbalance.** Adjusting the priors or rebalancing the training data would show how much of the poor recall on one- and two-star reviews comes from their rarity.
-3. **Compare stronger classifiers.** On Reuters, [[vector-space-classification|k nearest neighbors]] beat Naive Bayes. Logistic regression or a support vector machine would be the natural next comparison, and a fine-tuned language model the current standard for sentiment.
+3. **Compare stronger classifiers.** On Reuters, [[vector-space-classification|k nearest neighbors]] beat Naive Bayes. [[logistic-regression|Logistic regression]] or a [[support-vector-machines|support vector machine]] would be the natural next comparison, and a fine-tuned language model the current standard for sentiment.
 4. **Use the feature selection code.** Comparing the full vocabulary with a few thousand χ² or frequency-selected terms would show whether the classifier needs all of them, as [[feature-selection|feature selection]] did on Reuters.
 
 What the project showed holds up. A probabilistic classifier written from scratch learned enough from review text to get the rating right well above the baseline, and when it was wrong it was usually wrong by a single star.

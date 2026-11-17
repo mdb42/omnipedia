@@ -72,3 +72,43 @@ else:
     bothn = len(an & bn)
     print(f'   nonrelevant to query 185 ({nr} docs): panel {len(an)}, flutter {len(bn)}, both {bothn}; '
           f'independence predicts {len(an) * len(bn) / nr:.2f}')
+
+    print('\n== Reference pass (Nov 2026)')
+    print('Worked problems, problem 4 (Cranfield counts)')
+    assert (N, len(a), len(b), both) == (1400, 45, 56, 20)
+    assert (len(rel), len(a & rel), len(b & rel), len(a & b & rel)) == (9, 9, 9, 9)
+    assert (nr, len(an), len(bn), bothn) == (1391, 36, 47, 11)
+    assert round(both / len(a), 3) == 0.444 and round(both / len(b), 3) == 0.357
+    assert abs(both / len(a) * (len(a) / N) / (len(b) / N) - both / len(b)) < 1e-12
+    true_odds = 9 / 11
+    lr_a, lr_b = 1 / (len(an) / nr), 1 / (len(bn) / nr)
+    naive = len(rel) / nr * lr_a * lr_b
+    assert round(lr_a, 2) == 38.64 and round(lr_b, 2) == 29.60
+    assert round(naive, 2) == 7.40 and round(naive / (1 + naive), 3) == 0.881
+    assert round(true_odds, 3) == 0.818 and round(naive / true_odds, 2) == 9.04
+    assert round(bothn / (len(an) * len(bn) / nr), 2) == 9.04
+    print(f'   P(R | both) = 9/20 = {9 / 20}; naive odds {naive:.2f}, prob {naive / (1 + naive):.3f}; inflation {naive / true_odds:.2f}')
+
+print('\n== Reference pass (Nov 2026)')
+print('Mean of a Beta density: I(a+1, b) / I(a, b) = a / (a + b), by numerical integration')
+def _I(a_, b_, n_=400000):
+    return sum(((i + .5) / n_) ** (a_ - 1) * (1 - (i + .5) / n_) ** (b_ - 1) for i in range(n_)) / n_
+for a_, b_ in ((1.5, 3.5), (2.0, 4.0), (3.0, 2.0)):
+    assert abs(_I(a_ + 1, b_) / _I(a_, b_) - a_ / (a_ + b_)) < 1e-4
+    assert abs(_I(a_, b_) - _I(a_ + 1, b_) - _I(a_, b_ + 1)) < 1e-9
+# posterior means for s = 1 of S = 4 by integration: I(s + a + 1, S - s + a) / I(s + a, S - s + a)
+assert round(_I(1 + .5 + 1, 3 + .5) / _I(1 + .5, 3 + .5), 3) == 0.300 and round(_I(1 + 1 + 1, 3 + 1) / _I(1 + 1, 3 + 1), 3) == 0.333
+print('Example (absent term): posterior odds and probability')
+assert round(po * 0.2 / 0.95, 5) == 0.00213 and round(po * 0.2 / 0.95 / (1 + po * 0.2 / 0.95), 4) == 0.0021
+print('Worked problems 1 to 3')
+for s_, S_ in ((0, 4), (1, 4), (3, 7), (9, 9)):   # the likelihood p^s (1-p)^(S-s) peaks at s/S
+    best = max(range(1001), key=lambda i: (i / 1000) ** s_ * (1 - i / 1000) ** (S_ - s_))
+    assert abs(best / 1000 - s_ / S_) <= 0.0005 + 1e-12, (s_, S_, best)
+thr = (1 / 16) / (1 + 1 / 16)
+assert abs(thr - 1 / 17) < 1e-15 and round(thr, 4) == 0.0588
+assert abs(thr / (1 - thr) * 16 - 1) < 1e-12
+lr3 = 16 * (0.4 / 0.9)
+o3 = po * lr3
+assert round(0.4 / 0.9, 4) == 0.4444 and round(o3, 5) == 0.07183 and round(o3 / (1 + o3), 4) == 0.0670
+assert round(math.log(0.4 / 0.9), 4) == -0.8109 and round(math.log(o3), 3) == -2.633
+print('   all asserts passed')

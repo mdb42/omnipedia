@@ -55,5 +55,115 @@ def main():
           ' f=1/10 -> 1.000, f=1/30 ->', f'{math.log10(30):.3f}')
 
 
+def reference_pass():
+    """Champion lists and cluster pruning (Manning, Raghavan and Schutze 2008, sections 7.1.3
+    and 7.1.6) on the same collection, scoring and queries as main().
+
+    Champion lists: for each term, the r documents with the largest lnc weight for it (ties by
+    docID); a query scores only the union of its terms' champion lists, with their exact scores.
+    Cluster pruning: sqrt(N) rounded = 37 leaders drawn at random; every other document follows
+    the leader nearest to it by cosine of lnc vectors (b1 = 1); a query is compared with the 37
+    leaders and then scores the leaders' groups nearest to it (b2 = 1, 2, 4, 8 groups). The leaders
+    are random, so each setting is run with 30 seeds (790 .. 819) and the median and the
+    quartiles over seeds are reported.
+    """
+    import random
+
+    import numpy as np
+
+    print('\n== Reference pass (Nov 2026)')
+    ids = sorted(DOCS, key=int)
+    col = {d: i for i, d in enumerate(ids)}
+    terms = sorted(POST)
+    row = {t: i for i, t in enumerate(terms)}
+    D = np.zeros((len(ids), len(terms)))
+    for t, p in POST.items():
+        for d, c in p.items():
+            D[col[d], row[t]] = (1 + math.log10(c)) / LNC_LEN[d]
+    qids = list(QUERIES)
+    Q = np.zeros((len(qids), len(terms)))
+    for i, q in enumerate(qids):
+        for t, c in collections.Counter(t for t in QUERIES[q] if t in POST).items():
+            Q[i, row[t]] = (1 + math.log10(c)) * math.log10(N / DF[t])
+        Q[i] /= np.linalg.norm(Q[i]) or 1.0
+    S = Q @ D.T                                           # exact lnc.ltc scores, 225 x 1400
+
+    def rank(i, allowed=None):
+        s = S[i]
+        cand = np.flatnonzero(s > 0) if allowed is None else np.array(sorted(a for a in allowed if s[a] > 0), int)
+        order = cand[np.lexsort((cand, -s[cand]))]
+        return [ids[j] for j in order]
+
+    exact = {q: rank(i) for i, q in enumerate(qids)}
+    m0 = statistics.mean(average_precision(exact[q][:1000], QRELS.get(q, {})) for q in qids)
+    # the matrix form reproduces the term-at-a-time scores of main()
+    for q in qids[:25]:
+        assert exact[q][:10] == score(QUERIES[q])[0][:10], q
+    print(f'exact, matrix form: MAP {m0:.4f}')
+    assert f'{m0:.4f}' == '0.2941'
+
+    def evaluate(allowed_of):
+        n_scored, overlap, aps = [], [], []
+        for i, q in enumerate(qids):
+            allowed = allowed_of(i)
+            r = rank(i, allowed)
+            n_scored.append(len(allowed))
+            overlap.append(len(set(r[:10]) & set(exact[q][:10])))
+            aps.append(average_precision(r[:1000], QRELS.get(q, {})))
+        return statistics.median(n_scored), statistics.median(overlap), statistics.mean(overlap), statistics.mean(aps)
+
+    print('champion lists: r | median documents scored | median top-10 overlap (mean) | MAP')
+    champ_rows = {}
+    for r in (10, 25, 50, 100, 200):
+        champ = {}
+        for t in terms:
+            w = D[:, row[t]]
+            nz = np.flatnonzero(w)
+            champ[t] = set(nz[np.lexsort((nz, -w[nz]))][:r].tolist())
+        res = evaluate(lambda i: set().union(*[champ[t] for t in set(QUERIES[qids[i]]) if t in champ]))
+        champ_rows[r] = res
+        print(f'  {r:4d} | {res[0]:6.0f} | {res[1]:4.1f} ({res[2]:.2f}) | {res[3]:.4f}')
+    assert [f'{champ_rows[r][0]:.0f} {champ_rows[r][1]:.0f} {champ_rows[r][3]:.3f}' for r in (10, 25, 50, 100)] == CHAMPION_EXPECTED, \
+        [f'{champ_rows[r][0]:.0f} {champ_rows[r][1]:.0f} {champ_rows[r][3]:.3f}' for r in (10, 25, 50, 100)]
+
+    n_leaders = round(math.sqrt(N))
+    print(f'cluster pruning: {n_leaders} leaders, 30 seeds; median [quartiles] over seeds')
+    print('  b2 | documents compared (leaders + followers), median over queries | mean top-10 overlap | MAP')
+    cp = {}
+    for b2 in (1, 2, 4, 8):
+        runs = []
+        for seed in range(790, 820):
+            rng = random.Random(seed)
+            leaders = np.array(sorted(rng.sample(range(len(ids)), n_leaders)))
+            near = np.argmax(D @ D[leaders].T, axis=1)            # nearest leader of every document
+            near[leaders] = np.arange(n_leaders)                    # a leader leads its own group
+            groups = [set(np.flatnonzero(near == g).tolist()) for g in range(n_leaders)]
+            lead_scores = S[:, leaders]
+
+            def allowed_of(i):
+                best = np.lexsort((leaders, -lead_scores[i]))[:b2]
+                return set().union(*[groups[g] for g in best])
+            med, _, ov, m = evaluate(allowed_of)
+            runs.append((med + n_leaders, ov, m))
+        qs = [statistics.quantiles([r[k] for r in runs], n=4) for k in range(3)]
+        cp[b2] = qs
+        print(f'  {b2} | {qs[0][1]:.0f} [{qs[0][0]:.0f}, {qs[0][2]:.0f}] | {qs[1][1]:.2f} [{qs[1][0]:.2f}, {qs[1][2]:.2f}] '
+              f'| {qs[2][1]:.3f} [{qs[2][0]:.3f}, {qs[2][2]:.3f}]')
+    got = [f'{cp[b][0][1]:.0f} {cp[b][1][1]:.2f} {cp[b][2][1]:.3f}' for b in (1, 2, 4, 8)]
+    assert got == CLUSTER_EXPECTED, got
+
+    # Worked problem: expected heap replacements for J scores in random order, K = 10
+    for J, K in ((1027, 10), (10 ** 6, 10)):
+        e = K * sum(1 / j for j in range(K + 1, J + 1))
+        print(f'heap: J = {J}, K = {K}: expected replacements K (H_J - H_K) = {e:.1f}; K ln(J/K) = {K * math.log(J / K):.1f}')
+    assert f'{10 * sum(1 / j for j in range(11, 1028)):.1f}' == '45.8'
+    assert f'{10 * sum(1 / j for j in range(11, 10 ** 6 + 1)):.1f}' == '114.6'
+
+
+CHAMPION_EXPECTED = ['93 7 0.223', '216 10 0.268', '375 10 0.287', '597 10 0.293']
+CLUSTER_EXPECTED = ['72 2.27 0.105', '113 3.42 0.140', '209 4.85 0.181', '402 6.52 0.223']
+
+
 if __name__ == '__main__':
     main()
+    reference_pass()

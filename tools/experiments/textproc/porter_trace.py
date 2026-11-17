@@ -184,3 +184,70 @@ if __name__ == '__main__':
             if r['suffix'] is not None:
                 print(f"   {r['step']:3s} suffix {r['suffix']!r:10} stem {r['stem']!r:16} m={r['m']} "
                       f"[{r['cond']}] {'FIRES' if r['fired'] else 'no'} -> {r['out']} {r['note']}")
+
+    print('\n== Reference pass (Nov 2026)')
+    import itertools
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'app'))
+    import porter as site_porter  # app/porter.py, the site's own implementation
+
+    def fired(word):
+        return [(r['step'], r['suffix'], r['stem'], r['m'], r['out']) for r in trace(word)[1] if r['fired']]
+
+    # appending one letter never lowers the measure and raises it by at most one
+    # (checked on every string of up to 7 letters over a consonant, a vowel and y)
+    for k in range(0, 7):
+        for w in map(''.join, itertools.product('bay', repeat=k)):
+            for c in 'bay':
+                assert measure(w) <= measure(w + c) <= measure(w) + 1
+    assert (measure('trouble'), measure('troubles')) == (1, 2) and measure('warm') == 1 and cv('warm') == 'CVCC'
+
+    # the *o condition excludes a final w, x or y
+    assert ends_cvc('hop') and ends_cvc('wil') and ends_cvc('fil')
+    assert not ends_cvc('snow') and not ends_cvc('box') and not ends_cvc('tray')
+    assert (cv('snow'), cv('box'), cv('tray')) == ('CCVC', 'CVC', 'CCVC')
+    assert stem('snowing') == 'snow' and stem('boxing') == 'box' and stem('filing') == 'file' and stem('hoping') == 'hope'
+    assert stem('playing') == 'plai'
+
+    # answers stated in the text
+    assert stem('rating') == 'rate' and stem('declining') == 'declin' and measure('declin') == 2
+    assert stem('warmer') == 'warmer' and stem('warming') == 'warm' and stem('ice') == 'ic' and stem('climate') == 'climat'
+    assert stem('university') == 'univers' and stem('univers') == 'univ'
+    # the published algorithm (and the site's implementation of it) strips the s of two-letter words;
+    # Porter's reference programs leave words of one or two letters alone
+    for w, s in (('is', 'i'), ('as', 'a'), ('us', 'u'), ('a', 'a'), ('i', 'i')):
+        assert stem(w) == site_porter.stem(w) == s
+
+    # new traces: step 1c feeding step 2, and step 3 feeding step 4
+    assert fired('happiness') == [('1a', 'ss', 'happine', 2, 'happiness'), ('3', 'ness', 'happi', 1, 'happi')]
+    assert fired('formality') == [('1c', 'y', 'formalit', 3, 'formaliti'), ('2', 'aliti', 'form', 1, 'formal')]
+    assert measure('form') == 1 and stem('formality') == 'formal' and stem('formal') == 'formal'
+    assert fired('electrical') == [('3', 'ical', 'electr', 2, 'electric'), ('4', 'ic', 'electr', 2, 'electr')]
+    assert stem('electricity') == 'electr' and stem('happy') == 'happi'
+    assert (len(STEP2), len(STEP3), len(STEP4)) == (20, 7, 19)       # 27 rules in steps 2 and 3; 4+8+1 in step 1, 3 in step 5
+
+    print('\n== Worked problems')
+    # 1. measures
+    for w, labels, m in (('private', 'CCVCVCV', 2), ('oaten', 'VVCVC', 2), ('yes', 'CVC', 1), ('crying', 'CCVVCC', 1),
+                         ('arctic', 'VCCCVC', 2), ('seabird', 'CVVCVCC', 2)):
+        assert (cv(w), measure(w)) == (labels, m), (w, cv(w), measure(w))
+    # 2. Exercise 2.4 of the course text: the step 1a rule group
+    assert [stem1 for stem1 in (step1a('circus')[0], step1a('canaries')[0], step1a('boss')[0])] == \
+        ['circu', 'canari', 'boss']
+    assert step1a('caress')[0] == 'caress' and step1a('ponies')[0] == 'poni' and step1a('pony')[0] == 'pony'
+    assert step1c('pony')[0] == 'poni' and stem('pony') == stem('ponies') == 'poni'
+    # 3. Exercise 2.3: pairs that the stemmer conflates
+    for a, b, s in (('abandon', 'abandonment', 'abandon'), ('absorbency', 'absorbent', 'absorb'),
+                    ('marketing', 'markets', 'market'), ('university', 'universe', 'univers'),
+                    ('volume', 'volumes', 'volum')):
+        assert stem(a) == stem(b) == s == site_porter.stem(a) == site_porter.stem(b)
+    assert fired('absorbency') == [('1c', 'y', 'absorbenc', 3, 'absorbenci'), ('2', 'enci', 'absorb', 2, 'absorbence'),
+                                   ('4', 'ence', 'absorb', 2, 'absorb')]
+    assert fired('abandonment') == [('4', 'ment', 'abandon', 3, 'abandon')]
+    # 4. a full trace: sensibilities
+    print('sensibilities', fired('sensibilities'))
+    assert fired('sensibilities') == [('1a', 'ies', 'sensibilit', 4, 'sensibiliti'), ('2', 'biliti', 'sensi', 1, 'sensible'),
+                                      ('5a', 'e', 'sensibl', 2, 'sensibl')]
+    assert measure('sens') == 1 and stem('sensibilities') == stem('sensible') == 'sensibl' == site_porter.stem('sensibilities')
+    assert stem('sensibl') == 'sensibl' and cv('sensibl') == 'CVCCVCC' and measure('sensibl') == 2
+    print("reference-pass checks ok")

@@ -145,3 +145,297 @@ if __name__ == "__main__":
         print(f"   {name} length {math.hypot(*c):.3f}: cosine {cosv:.4f}, squared distance {d2(x, c):.4f}")
     u = mean([(1.0, 0.0), (0.0, 1.0)])
     print(f"   mean of two orthogonal unit vectors {u}, length {math.hypot(*u):.4f}")
+
+    print('\n== Reference pass (Nov 2026)')
+    from itertools import permutations, product
+    from math import comb, factorial, log, log10
+
+    # -- the number of clusterings: Stirling numbers of the second kind
+    def stirling2(n, k):
+        return sum((-1) ** j * comb(k, j) * (k - j) ** n for j in range(k + 1)) // factorial(k)
+    assert stirling2(6, 2) == 31 == 2 ** 5 - 1
+    big = stirling2(7487, 6)
+    digits = lambda n: int(log10(n)) + 1               # math.log10 accepts arbitrarily large integers
+    print(f"   S(6, 2) = {stirling2(6, 2)}; S(7487, 6) has {digits(big)} digits; 6^7487 / 720 has "
+          f"{digits(6 ** 7487 // 720)} digits; log10 S = {log10(big):.2f}")
+    assert digits(big) == 5824 == digits(6 ** 7487 // 720)
+    assert abs(7487 * log10(6) - log10(720) - 5823.2) < 0.05
+    assert stirling2(4, 2) == 7 and stirling2(5, 3) == 25
+    # with empty clusters allowed, the partitions a run can pass through number sum_{j <= K} S(N, j), about K^N / K!
+    at_most = lambda n, k: sum(stirling2(n, j) for j in range(1, k + 1))
+    assert at_most(6, 2) == 32 and at_most(6, 6) == 203
+    for n_, k_ in ((40, 3), (60, 4), (7487, 6)):
+        ratio = Fr(at_most(n_, k_) * factorial(k_), k_ ** n_)
+        assert abs(float(ratio) - 1) < 1e-4, (n_, k_, float(ratio))
+
+    # -- the tie at C: seeds A and D are both at squared distance 13 from C
+    assert d2(PTS["C"], PTS["A"]) == d2(PTS["C"], PTS["D"]) == 13
+    def groups(assign):
+        return sorted("".join(sorted(n for n in PTS if assign[n] == k)) for k in range(2))
+    ordered = {}
+    for s in permutations(names, 2):
+        h = lloyd(PTS, list(s), verbose=False)
+        ordered[s] = (groups(h[-1][2]), h[-1][0], h[-1][4])
+    print("   the 15 seed pairs (first seed is cluster 1; a tie goes to cluster 1):")
+    for a, b in combinations(names, 2):
+        g, it, rss = ordered[(a, b)]
+        print(f"     {a}, {b}: {g} RSS {rss:.4f}, assignment steps {it}"
+              + ("" if ordered[(b, a)][0] == g else f"   (seeds in the order {b}, {a}: {ordered[(b, a)][0]})"))
+    differ = [s for s in combinations(names, 2) if ordered[s][0] != ordered[s[::-1]][0]]
+    assert differ == [("A", "D")]                       # the only pair whose outcome depends on the tie
+    good = lambda s: ordered[s][0] == ["AB", "CDEF"]
+    alpha_good = [s for s in combinations(names, 2) if good(s)]
+    assert ["".join(s) for s in alpha_good] == ["AB", "AC", "AE", "AF", "BC", "BE", "BF"]
+    assert len(alpha_good) == 7 and good(("D", "A")) and not good(("A", "D"))
+    assert {ordered[s][1] for s in combinations(names, 2) if not good(s)} == {2, 3, 4}
+    assert all(abs(ordered[s][2] - (7.875 if good(s) else 32 / 3)) < 1e-12 for s in ordered)
+    # k-means++ exactly, under both conventions
+    p_low, p_first, rows = Fr(0), Fr(0), []
+    for first in names:
+        w = {q: Fr(d2(PTS[first], PTS[q])).limit_denominator(1000) for q in names if q != first}
+        tot = sum(w.values())
+        pl = sum(w[q] / tot for q in w if good(tuple(sorted((first, q)))))   # tie to the alphabetically first seed
+        pf = sum(w[q] / tot for q in w if good((first, q)))                  # tie to the seed drawn first
+        rows.append((first, tot, pl, pf))
+        p_low += Fr(1, 6) * pl; p_first += Fr(1, 6) * pf
+        print(f"     first seed {first}: D^2 {{{', '.join(f'{q}: {w[q]}' for q in w)}}}, total {tot}; "
+              f"P(optimum) {pl} = {float(pl):.4f}" + ("" if pl == pf else f" (or {pf} = {float(pf):.4f} if C goes with D)"))
+    print(f"   k-means++ P(optimum): {float(p_low):.4f} with the tie to A, {float(p_first):.4f} with the tie to the first-drawn seed, "
+          f"{float(p_low + Fr(1, 6) * Fr(208, 467) + Fr(1, 6) * Fr(208, 451)):.4f} with the tie to D")
+    assert [str(r[1]) for r in rows] == ["467/4", "303/4", "147/4", "451/4", "175/4", "219/4"]
+    assert [round(float(r[2]), 4) for r in rows] == [0.5546, 0.5083, 0.5238, 0.0, 0.8057, 0.8447]
+    assert rows[0][2] == Fr(259, 467) and rows[1][2] == Fr(154, 303) and rows[2][2] == Fr(77, 147)
+    assert rows[4][2] == Fr(141, 175) and rows[5][2] == Fr(185, 219) and rows[3][3] == Fr(208, 451)
+    assert round(float(p_low), 2) == 0.54 and round(float(p_first), 2) == 0.62
+    p_d = p_low + Fr(1, 6) * (Fr(208, 467) + Fr(208, 451))
+    assert round(float(p_d), 2) == 0.69 and Fr(7, 15) < p_low < p_first < p_d
+    assert round(7 / 15, 2) == 0.47 and round(8 / 15, 2) == 0.53
+
+    # -- the second trace (seeds D and E), exact
+    h = lloyd(PTS, ["D", "E"], verbose=False)
+    assert [(round(x[3], 4), round(x[4], 4)) for x in h] == [(37.5, 21.5), (19.95, 16.375), (13.375, 10.6667), (10.6667, 10.6667)]
+    assert [tuple(round(v, 4) for c in x[1] for v in c) for x in h] == [
+        (5, 7, 3.5, 5), (5, 7, 2.7, 3.4), (4.75, 6, 2.25, 3), (4.3333, 5.6667, 1.8333, 2.3333)]
+    cf = (Fr(13, 3), Fr(17, 3)), (Fr(11, 6), Fr(7, 3))
+    dC = [sum((Fr(a) - b) ** 2 for a, b in zip(PTS["C"], c)) for c in cf]
+    assert dC == [Fr(41, 9), Fr(149, 36)] and [round(float(v), 4) for v in dC] == [4.5556, 4.1389]
+    assert round((32 / 3) / 7.875 - 1, 2) == 0.35
+    # every cell of the second trace table in k-means.md (squared distance to centroid 1 / centroid 2 -> cluster)
+    trace2 = {
+        1: dict(A=(52, 22.25, 2), B=(37.25, 13, 2), C=(13, 1.25, 2), D=(0, 6.25, 1), E=(6.25, 0, 2), F=(4.25, 1, 2)),
+        2: dict(A=(52, 8.65, 2), B=(37.25, 3.4, 2), C=(13, 0.45, 2), D=(0, 18.25, 1), E=(6.25, 3.2, 2), F=(4.25, 5.8, 1)),
+        3: dict(A=(39.0625, 5.5625, 2), B=(26.5625, 1.5625, 2), C=(7.0625, 1.5625, 2), D=(1.0625, 23.5625, 1),
+                E=(2.5625, 5.5625, 1), F=(1.0625, 9.0625, 1)),
+        4: dict(A=(32.89, 2.47, 2), B=(21.47, 0.22, 2), C=(4.56, 4.14, 2), D=(2.22, 31.81, 1), E=(1.14, 9.89, 1), F=(0.47, 14.22, 1))}
+    for it, cents, assign, _, _ in h:
+        for name, (da, db, cl) in trace2[it].items():
+            tol = 1e-9 if it < 4 else 0.005 + 1e-9
+            assert abs(d2(PTS[name], cents[0]) - da) <= tol and abs(d2(PTS[name], cents[1]) - db) <= tol, (it, name)
+            assert assign[name] + 1 == cl, (it, name)
+    # the table of the 15 seed pairs: number of assignment steps
+    steps15 = dict(AB=3, AC=2, AD=2, AE=2, AF=2, BC=2, BD=2, BE=2, BF=2, CD=4, CE=2, CF=2, DE=4, DF=4, EF=3)
+    assert {"".join(s): ordered[s][1] for s in combinations(names, 2)} == steps15
+    assert round(4 / 3 * (40 - 28.75) ** 2, 2) == 168.75
+
+    # -- assignment regions are convex: a point between two points of a region is in the region
+    import random
+    rnd = random.Random(0)
+    for _ in range(2000):
+        cents = [(rnd.uniform(0, 6), rnd.uniform(0, 8)) for _ in range(3)]
+        near = lambda p: min(range(3), key=lambda k: d2(p, cents[k]))
+        x, y = [(rnd.uniform(0, 6), rnd.uniform(0, 8)) for _ in range(2)]
+        if near(x) == near(y):
+            t = rnd.random(); z = tuple(t * a + (1 - t) * b for a, b in zip(x, y))
+            assert near(z) == near(x)
+    # the half-plane form: |x - m1|^2 <= |x - m2|^2  iff  2 x.(m2 - m1) <= |m2|^2 - |m1|^2
+    m1, m2 = (1.25, 1.5), (4, 5.25)
+    for p in PTS.values():
+        lhs = d2(p, m1) <= d2(p, m2)
+        rhs = 2 * sum(a * (b - c) for a, b, c in zip(p, m2, m1)) <= sum(v * v for v in m2) - sum(v * v for v in m1)
+        assert lhs == rhs
+
+    # -- an empty cluster (Exercise 16.11): seven points on a line, three starting centroids
+    def lloyd_line(pts, cents):
+        cents, a, steps = list(cents), None, []
+        for it in range(1, 20):
+            na = [min(range(len(cents)), key=lambda k: (abs(p - cents[k]), k)) for p in pts]
+            if na == a:
+                break
+            a = na
+            cents = [Fr(sum(p for p, k in zip(pts, a) if k == j), a.count(j)) if a.count(j) else cents[j]
+                     for j in range(len(cents))]            # an empty cluster keeps its old centroid
+            steps.append((list(a), list(cents)))
+        return steps
+    line = [0, 4, 9, 24, 25, 26, 40]
+    steps = lloyd_line(line, [Fr(0), Fr(9), Fr(40)])
+    for a, c in steps:
+        print("     assignment", a, "centroids", [str(v) for v in c])
+    assert steps[0] == ([0, 0, 1, 1, 2, 2, 2], [Fr(2), Fr(33, 2), Fr(91, 3)])
+    assert steps[1][0] == [0, 0, 0, 2, 2, 2, 2] and steps[1][1][0] == Fr(13, 3) and steps[1][1][2] == Fr(115, 4)
+    assert len(steps) == 2                                   # the third assignment step changes nothing
+    assert abs(9 - 2) == 7 and abs(Fr(33, 2) - 9) == Fr(15, 2) and abs(24 - Fr(33, 2)) == Fr(15, 2) and Fr(91, 3) - 24 == Fr(19, 3)
+    rss_line = lambda parts: sum(sum((p - Fr(sum(g), len(g))) ** 2 for p in g) for g in parts)
+    r2 = rss_line([[0, 4, 9], [24, 25, 26, 40]]); r3 = rss_line([[0, 4, 9], [24, 25, 26], [40]])
+    print(f"     RSS with the empty cluster {float(r2):.4f}; with 40 split off {float(r3):.4f}")
+    assert r2 == Fr(122, 3) + Fr(683, 4) and r3 == Fr(122, 3) + 2
+    assert round(float(r2), 2) == 211.42 and round(float(r3), 2) == 42.67
+    # removing a point x from a cluster of n points with mean m lowers its RSS by n/(n-1) |x - m|^2
+    g = [24, 25, 26, 40]; m = Fr(sum(g), 4)
+    assert rss_line([g]) - rss_line([g[:3]]) == Fr(4, 3) * (40 - m) ** 2 == Fr(675, 4)
+    for _ in range(200):
+        pts = [(rnd.randint(0, 9), rnd.randint(0, 9)) for _ in range(rnd.randint(2, 6))]
+        mm = mean(pts); x = pts[0]; rest = pts[1:]
+        full = sum(d2(p, mm) for p in pts); part = sum(d2(p, mean(rest)) for p in rest)
+        assert abs(full - part - len(pts) / (len(pts) - 1) * d2(x, mm)) < 1e-9
+
+    print('\n== Worked problems: k-means.md')
+    # Problem 1 (Exercise 16.5): centroids stop changing exactly when assignments stop changing
+    # Run a fixed eight iterations without any stopping test (exact arithmetic), record the assignment g_t made
+    # from the centroids m_(t-1) and the centroids m_t, and compare when each first repeats.
+    first_rep = []
+    for s in permutations(names, 2):
+        cents = [tuple(Fr(c).limit_denominator(100) for c in PTS[n]) for n in s]
+        gs, ms, assign = [], [cents], {}
+        for it in range(8):
+            new_assign = {}
+            for name, p in PTS.items():
+                ds = [sum((Fr(a).limit_denominator(100) - b) ** 2 for a, b in zip(p, c)) for c in cents]
+                best = min(range(2), key=lambda k: (ds[k], k))
+                if name in assign and ds[assign[name]] == ds[best]:
+                    best = assign[name]
+                new_assign[name] = best
+            assign = new_assign
+            cents = [tuple(sum(Fr(PTS[n][d]).limit_denominator(100) for n in PTS if assign[n] == k) / sum(1 for n in PTS if assign[n] == k)
+                           for d in range(2)) for k in range(2)]
+            gs.append(dict(assign)); ms.append(cents)
+        rep_g = next(i for i in range(1, 8) if gs[i] == gs[i - 1]) + 1        # iteration at which the assignment first repeats
+        rep_m = next(i for i in range(1, 9) if ms[i] == ms[i - 1])            # iteration whose update first leaves the centroids unchanged
+        first_rep.append((rep_g, rep_m))
+        assert rep_g == rep_m, (s, rep_g, rep_m)
+        h = lloyd(PTS, list(s), verbose=False)
+        assert h[-1][0] == rep_g                     # and that is where the page's algorithm stops
+    print("   iteration at which assignment and centroids first repeat, 30 ordered seed pairs:", sorted(set(first_rep)))
+    # two different clusterings can share their centroids: the diagonals of a square
+    assert Fr(-3 + 3, 2) == Fr(-1 + 1, 2) == 0 and Fr(-3 + 1, 2) != Fr(-1 + 3, 2)
+    sq = [(0, 0), (2, 0), (0, 2), (2, 2)]
+    assert mean([sq[0], sq[3]]) == mean([sq[1], sq[2]]) == (1.0, 1.0)
+    # Problem 3 (Exercise 16.20): within-point scatter = sum over clusters of n_k RSS_k
+    def scatter(parts):
+        return sum(Fr(1, 2) * sum(Fr(d2(x, y)).limit_denominator(1000) for x in g for y in g) for g in parts)
+    def rss_parts(parts):
+        return [sum(Fr(d2(x, mean(g))).limit_denominator(10 ** 6) for x in g) for g in parts]
+    allp = []
+    for r in range(1, 6):
+        for left in combinations(names, r):
+            if "A" in left:
+                parts = [[PTS[n] for n in left], [PTS[n] for n in names if n not in left]]
+                rk = rss_parts(parts)
+                sc = scatter(parts)
+                assert abs(float(sc) - sum(len(g) * float(v) for g, v in zip(parts, rk))) < 1e-6
+                allp.append((float(sum(rk)), float(sc), "".join(left)))
+    by_rss = min(allp); by_sc = min(allp, key=lambda t: t[1])
+    print(f"   lowest RSS: {{{by_rss[2]}}} RSS {by_rss[0]:.4f} scatter {by_rss[1]:.4f}; "
+          f"lowest scatter: {{{by_sc[2]}}} RSS {by_sc[0]:.4f} scatter {by_sc[1]:.4f}")
+    assert by_rss[2] == "AB" == by_sc[2] and round(by_rss[1], 4) == 30.25      # on the six points the two agree
+    # eight points on a line where they disagree: 0, 1, ..., 6 and 12
+    cand = [0, 1, 2, 3, 4, 5, 6, 12]
+    def all_two_way(pts):
+        for mask in range(1, 2 ** (len(pts) - 1)):
+            yield [[p for i, p in enumerate(pts) if not mask >> i & 1], [p for i, p in enumerate(pts) if mask >> i & 1]]
+    sc_line = lambda parts: sum(len(g) * rss_line([g]) for g in parts)
+    for parts in all_two_way(cand):                      # the identity, on every two-way split
+        assert sc_line(parts) == sum(Fr(1, 2) * sum((x - y) ** 2 for x in g for y in g) for g in parts)
+    br = min(all_two_way(cand), key=rss_line); bs = min(all_two_way(cand), key=sc_line)
+    print(f"   line {cand}: lowest RSS {br} RSS {float(rss_line(br)):.4f} scatter {float(sc_line(br))}; "
+          f"lowest scatter {bs} RSS {float(rss_line(bs)):.4f} scatter {float(sc_line(bs))}")
+    assert sorted(br) == [[0, 1, 2, 3, 4, 5, 6], [12]] and rss_line(br) == 28 and sc_line(br) == 196
+    assert sorted(bs) == [[0, 1, 2, 3, 4], [5, 6, 12]] and rss_line(bs) == 10 + Fr(86, 3) and sc_line(bs) == 136
+    # the size-normalized scatter equals RSS, so it has the same minimizer
+    for parts in all_two_way(cand):
+        assert sum(Fr(1, 2 * len(g)) * sum((x - y) ** 2 for x in g for y in g) for g in parts) == rss_line(parts)
+
+    print('\n== Worked problems: k-means-in-practice.md')
+    # the D^2 bound for K = 2 and the rectangle's expected seeding cost
+    bound = 8 * (log(2) + 2)
+    pot = lambda seeds: sum(min(d2(R[p], R[s]) for s in seeds) for p in R)
+    e_pot = sum(Fr(1, 4) * Fr(d2(R[f], R[q]), sum(d2(R[f], R[x]) for x in R)) * pot((f, q)) for f in R for q in R if q != f)
+    print(f"   8(ln 2 + 2) = {bound:.3f}; rectangle: expected RSS of the k-means++ seeds {float(e_pot)} = {float(e_pot) / 4} times the optimum 4")
+    assert round(bound, 1) == 21.5 and e_pot == Fr(56, 5) and pot(("P1", "P2")) == 72 and pot(("P1", "P3")) == 8 == pot(("P1", "P4"))
+    for w_ in (6, 20):
+        tot = 4 + w_ ** 2 + (w_ ** 2 + 4)
+        assert tot == 2 * w_ ** 2 + 8 and Fr(4, tot) == Fr(4, 8 + 2 * w_ ** 2)
+    assert round(4 / 80, 2) == 0.05 and round(4 / 808, 3) == 0.005
+    # Problem 1 (Exercise 16.13): the lowest RSS for each K on the six points, by exhaustive search
+    def partitions(items):
+        if not items:
+            yield []
+            return
+        first, rest = items[0], items[1:]
+        for part in partitions(rest):
+            yield [[first]] + part
+            for i in range(len(part)):
+                yield part[:i] + [[first] + part[i]] + part[i + 1:]
+    best_by_k = {}
+    for part in partitions(names):
+        rss = sum(sum(d2(PTS[n], mean([PTS[m] for m in g])) for n in g) for g in part)
+        k = len(part)
+        if k not in best_by_k or rss < best_by_k[k][0] - 1e-12:
+            best_by_k[k] = (rss, sorted("".join(g) for g in part))
+    for k in sorted(best_by_k):
+        print(f"     K = {k}: RSSmin {best_by_k[k][0]:.4f} {best_by_k[k][1]}")
+    assert [round(best_by_k[k][0], 4) for k in range(1, 7)] == [36.7083, 7.875, 2.4583, 1.125, 0.5, 0.0]
+    assert best_by_k[3][1] == ["AB", "CEF", "D"] and best_by_k[4][1] == ["AB", "C", "D", "EF"] and best_by_k[5][1] == ["A", "B", "C", "D", "EF"]
+    assert sum(1 for _ in partitions(names)) == 203 == sum(stirling2(6, k) for k in range(1, 7))
+    # splitting D off {C, D, E, F}: the drop n/(n-1) |x - m|^2 with n = 4, m = (4, 5.25)
+    drop = 4 / 3 * d2(PTS["D"], (4, 5.25))
+    assert abs(drop - 4 / 3 * 4.0625) < 1e-12 and abs(7.875 - drop - (0.625 + 11 / 6)) < 1e-9 and round(drop, 4) == 5.4167
+    # Problem 2: the penalty criterion on the published table of RSS by K
+    table = {2: 6848, 3: 6684, 4: 6639, 5: 6591, 6: 6529, 8: 6474, 10: 6399, 12: 6354, 15: 6284, 20: 6199}
+    choose = lambda lam: min(table, key=lambda k: table[k] + lam * k)
+    upper = min(Fr(table[j] - table[6], 6 - j) for j in table if j < 6)
+    lower = max(Fr(table[6] - table[j], j - 6) for j in table if j > 6)
+    print(f"   K = 6 minimizes RSS + lambda K on the table for {float(lower)} <= lambda <= {float(upper):.2f}")
+    assert lower == Fr(65, 2) and upper == Fr(155, 3) and all(choose(l) == 6 for l in (33, 40, 51))
+    assert choose(32) == 10 and choose(52) == 3 and choose(165) == 2 and choose(160) == 3 and choose(10) == 20
+    assert [choose(l) for l in (16, 18, 24, 31, 33, 51, 53, 163, 165, 6000)] == [20, 15, 10, 10, 6, 6, 3, 3, 2, 2]
+    brk = []
+    lam = Fr(0)
+    while lam < 200:
+        k = choose(lam)
+        if not brk or brk[-1][1] != k:
+            brk.append((float(lam), k))
+        lam += Fr(1, 6)
+    print("   lambda at which the choice changes:", brk)
+    assert [k for _, k in brk] == [20, 15, 10, 6, 3, 2]
+    assert [round(l, 2) for l, _ in brk] == [0.0, 17.0, 23.0, 32.5, 51.67, 164.0]
+    # AIC: with unit vectors RSS(1) <= N, so one cluster always wins at lambda = 6000
+    assert 7487 + 6000 * 1 < 6848 + 6000 * 2 and 7487 - 6848 < 6000
+    # Problem 3: the spherical update. The normalized sum maximizes the total cosine (Cauchy-Schwarz)
+    vs = [(1.0, 0.0), (0.0, 1.0), (0.6, 0.8)]
+    s = tuple(sum(c) for c in zip(*vs)); ls = math.hypot(*s)
+    best_c = (s[0] / ls, s[1] / ls)
+    tot = lambda c: sum(a * b for v in vs for a, b in zip(v, c))
+    print(f"   sum {s}, length {ls:.4f}, normalized {tuple(round(x, 4) for x in best_c)}, total cosine {tot(best_c):.4f}; "
+          f"with (0.6, 0.8): {tot((0.6, 0.8)):.4f}; mean {tuple(round(x / 3, 4) for x in s)} of length {ls / 3:.4f}")
+    assert abs(tot(best_c) - ls) < 1e-12 and round(ls, 4) == 2.4083 and round(tot((0.6, 0.8)), 4) == 2.4
+    assert tuple(round(x, 4) for x in best_c) == (0.6644, 0.7474) and round(ls / 3, 4) == 0.8028
+    for i in range(3600):
+        th = math.radians(i / 10)
+        assert tot((math.cos(th), math.sin(th))) <= ls + 1e-12
+    # Problem 4 (Exercise 16.4): two documents with no content term in common, joined by a centroid
+    import math as _m
+    unit = lambda v: tuple(x / _m.sqrt(sum(y * y for y in v)) for x in v)
+    dot = lambda u, v: sum(a * b for a, b in zip(u, v))
+    # terms: car, automobile, engine, wheel, bank
+    d_car, d_auto = unit((1, 0, 1, 1, 0)), unit((0, 1, 1, 1, 0))
+    d_car2, d_auto2, d_bank = unit((1, 0, 1, 0, 0)), unit((0, 1, 0, 1, 0)), unit((0, 0, 0, 0, 1))
+    print(f"   cosines: car/automobile documents {dot(d_car, d_auto):.4f}; the pair with no shared term {dot(d_car2, d_auto2):.4f}")
+    cen = mean([d_car, d_auto])
+    c_other = d_bank
+    for dd in (d_car2, d_auto2):
+        assert d2(dd, cen) < d2(dd, c_other)
+    print(f"   centroid of the first two {tuple(round(x, 4) for x in cen)}; squared distances of the unrelated pair to it "
+          f"{d2(d_car2, cen):.4f}, {d2(d_auto2, cen):.4f}; to the other centroid {d2(d_car2, c_other):.4f}")
+    assert round(dot(d_car, d_auto), 4) == 0.6667 and dot(d_car2, d_auto2) == 0
+    assert tuple(round(x, 4) for x in cen) == (0.2887, 0.2887, 0.5774, 0.5774, 0.0)
+    assert round(d2(d_car2, cen), 4) == 0.6086 == round(d2(d_auto2, cen), 4) and round(d2(d_car2, c_other), 4) == 2.0

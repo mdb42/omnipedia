@@ -121,3 +121,47 @@ if __name__ == '__main__':
             sh = np.sort(rng.choice(1_000_000, size=x, replace=False)).tolist()
             cs.append(intersect_with_skips(sh, lg)[1])
         print(f'  x={x:3d}: plain merge median {np.median(cs):.0f} [IQR {np.percentile(cs, 25):.0f}-{np.percentile(cs, 75):.0f}]')
+    print('\n== Reference pass (Nov 2026)')
+    # numbers already in the article, pinned
+    assert intersect_with_skips(long, short, 7, None) == ([90, 141], 24, 8, 4)
+    assert intersect_with_skips(long, short)[1] == 49
+    o, c, k, f = intersect_with_skips(long, short, 1, None)
+    assert (c, k, f, c + k) == (8, 48, 44, 56)
+    o, c, k, f = intersect_with_skips(long, short, 4, None)
+    assert c + k == 31
+    # "Best spacing" in the article's table is the best of the spacings swept (the figure's grid).
+    best = {x: min(row, key=lambda s: row[s][1]) for x, row in res.items()}
+    assert best == {1: 100, 10: 32, 100: 11} and len(grid) == 40
+    assert [round(res[x][best[x]][1]) for x in (1, 10, 100)] == [92, 613, 2202]
+    # spacings outside the sweep can do slightly better: the minima are shallow
+    assert (round(near[1][110][1]), round(near[1][100][1])) == (87, 92)
+    assert (round(near[10][30][1]), round(near[10][32][1])) == (610, 613)
+    wide = [round(v[1]) for s, v in near[1].items() if 63 <= s <= 110]
+    assert len(wide) == 6 and min(wide) == 87 and max(wide) == 96
+    # a start at offset r from the skip position before it: back r, forward (s - r) mod s; both average (s - 1)/2
+    for s in (4, 7, 100):
+        assert sum(range(s)) / s == (s - 1) / 2 == sum((s - r) % s for r in range(s)) / s
+
+    print('\n== Worked problems')
+    # Problem 2: Exercise 2.6 of the course text.
+    ex = [4, 6, 10, 12, 14, 16, 18, 20, 22, 32, 47, 81, 120, 122, 157, 180]
+    assert len(ex) == 16 and math.isqrt(16) == 4
+    tr = []
+    out, c0, _, _ = intersect_with_skips(ex, [47], None, None, tr)
+    print('  plain merge:', out, c0, 'comparisons;', ' '.join(str(t[1]) for t in tr))
+    assert (out, c0) == ([47], 11)
+    print('  skips:', {ex[a]: ex[b] for a, b in skips_for(16, 4).items()})
+    assert {ex[a]: ex[b] for a, b in skips_for(16, 4).items()} == {4: 14, 14: 22, 22: 120}
+    tr = []
+    out, c, k, f = intersect_with_skips(ex, [47], 4, None, tr)
+    print('  with skips every 4:', out, 'docID comparisons', c, 'skip checks', k, 'followed', f)
+    print('   ', ' '.join(f'{t[1]}:{t[2]}' if t[0] == 'cmp' else f'->{t[1]}' for t in tr))
+    assert (out, c, k, f) == ([47], 4, 4, 2)
+    assert [t[1] for t in tr if t[0] == 'cmp'] == [4, 22, 32, 47]
+    # Problem 3: the model for L = 1,000,000 and x = 100.
+    L, x = 1_000_000, 100
+    cost = lambda s: L / s + x * s
+    assert math.sqrt(L / x) == 100 and cost(100) == 20_000 == 2 * math.sqrt(L * x)
+    assert math.sqrt(L) == 1000 and cost(1000) == 101_000
+    assert all(cost(s) >= cost(100) for s in range(1, 5001))
+    print('  L = 10^6, x = 100: best spacing 100, cost 20,000; at spacing 1,000 the model gives 101,000')

@@ -172,5 +172,187 @@ if __name__ == '__main__':
         assert search_and(a.tolist(), b.tolist(), True)[0] == merge_and(a.tolist(), b.tolist())[0]
     print('vectorized merge count and search results checked on 200 random pairs')
     print('== experiment: x = 100, universe 10^7, 30 seeds; median [IQR]')
-    for y, r in experiment().items():
+    EXP = experiment()
+    for y, r in EXP.items():
         print(f'  y={y:>9,d}  ' + '  '.join(f'{k} {v[1]:>9,.0f} [{v[0]:,.0f}-{v[2]:,.0f}]' for k, v in r.items()))
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    from itertools import combinations
+
+    # Merge bounds: between min(x, y) and x + y - 1 comparisons, and both are attained.
+    # Every pair of lists of up to 5 docIDs drawn from 1..10 (637 lists, 405,769 merges).
+    subsets = [list(c) for r in range(1, 6) for c in combinations(range(1, 11), r)]
+    seen = {}
+    for a in subsets:
+        for b in subsets:
+            n = merge_and(a, b)[1]
+            assert min(len(a), len(b)) <= n <= len(a) + len(b) - 1
+            lo, hi = seen.get((len(a), len(b)), (n, n))
+            seen[(len(a), len(b))] = (min(lo, n), max(hi, n))
+    assert len(seen) == 25 and all(v == (min(k), sum(k) - 1) for k, v in seen.items())
+    print('  merge bounds min(x, y) and x + y - 1 hold, and both are attained for every pair of lengths up to 5')
+    assert merge_andnot(CALPURNIA, BRUTUS) == ([54, 101], 8)
+
+    # Galloping: a target delta entries ahead costs at most 2 ceil(log2(delta + 1)) probes (1 if delta = 0).
+    L = [2 * i for i in range(5000)]
+    for d in range(3000):
+        for t in (2 * d, 2 * d - 1):
+            if t < 0:
+                continue
+            n = search_and([t], L, gallop=True)[1]
+            assert n <= max(1, 2 * math.ceil(math.log2(d + 1))) <= 2 * math.log2(d + 1) + 2
+    # Binary (lower-bound) search over n entries: floor(log2 n) or floor(log2 n) + 1 probes.
+    for n in list(range(1, 70)) + [100, 1000]:
+        Ln = [2 * i for i in range(n)]
+        ps = [search_and([t], Ln)[1] for t in range(-1, 2 * n + 1)]
+        assert math.floor(math.log2(n)) <= min(ps) and max(ps) <= math.floor(math.log2(n)) + 1
+    x, y = 100, 1_000_000
+    # Probes of the long list are bounded by 2x log2(1 + y/x) + 2x. Each search that finds an entry also
+    # tests it for equality with its target, at most x tests, so all docID comparisons are bounded by + 3x.
+    gallop_bound = 2 * x * math.log2(1 + y / x) + 2 * x
+    print(f'  galloping probes bound 2x log2(1 + y/x) + 2x = {gallop_bound:,.0f}, with tests + 3x = {gallop_bound + x:,.0f}; '
+          f'2x log2(y/x) = {2 * x * math.log2(y / x):,.0f}')
+    print(f'  binary estimate: x log2(y/e) = {x * math.log2(y / math.e):,.0f}')
+    assert round(gallop_bound) == 2858 and round(gallop_bound + x) == 2958
+    assert round(x * math.log2(y / math.e)) == 1849 and round(2 * x * math.log2(y / x)) == 2658
+    with_tests = {'binary': [], 'gallop': []}
+    for seed in range(30):                      # the same 30 runs as the experiment at y = 10^6
+        rng = np.random.default_rng(seed)
+        long = np.sort(rng.choice(10_000_000, size=y, replace=False)).tolist()
+        short = np.sort(rng.choice(10_000_000, size=x, replace=False)).tolist()
+        tests = sum(1 for t in short if t <= long[-1])      # searches that end on an entry to test
+        g = search_and(short, long, gallop=True)[1]
+        assert g <= gallop_bound and g + tests <= gallop_bound + x
+        with_tests['gallop'].append(g + tests)
+        with_tests['binary'].append(search_and(short, long)[1] + tests)
+    med_b, med_g = EXP[y]['binary'][1], EXP[y]['gallop'][1]            # medians of the experiment itself
+    med_bt, med_gt = (float(np.median(with_tests[k])) for k in ('binary', 'gallop'))
+    print(f'  y = 10^6 medians: binary {med_b:,.0f} probes, {med_bt:,.0f} with tests; '
+          f'galloping {med_g:,.0f} probes, {med_gt:,.0f} with tests')
+    print('    exact medians:', med_b, med_g, med_bt, med_gt)
+    assert [f'{v:,.0f}' for v in (med_b, med_g, med_bt, med_gt)] == ['1,860', '2,588', '1,960', '2,688']
+    assert [f'{EXP[300][k][1]:.0f}' for k in ('merge', 'binary', 'gallop')] == ['398', '718', '374']
+    # mean of log2 of the remaining fraction: integral of log2(1 - u) over [0, 1] is -1/ln 2
+    assert abs(sum(math.log2(1 - (i + 0.5) / 10**6) for i in range(10**6)) / 10**6 + 1 / math.log(2)) < 1e-3
+
+    # Lower bound: at least log_3 C(y, x) three-way comparisons (log_2 for two-way comparisons).
+    for (sx, sy) in ((4, 8), (100, 1_000_000)):
+        c = math.comb(sy, sx)
+        print(f'  x={sx}, y={sy}: log3 C(y,x) = {math.log(c, 3):.2f}, log2 C(y,x) = {math.log2(c):.2f}, '
+              f'x log2(y/x) = {sx * math.log2(sy / sx):.2f}, x log3(y/x) = {sx * math.log(sy / sx, 3):.2f}')
+        assert math.log2(c) >= sx * math.log2(sy / sx)        # C(y, x) >= (y/x)^x
+    assert math.comb(8, 4) == 70 and math.ceil(math.log(70, 3)) == 4 and math.ceil(math.log2(70)) == 7
+    c = math.comb(1_000_000, 100)
+    assert round(math.log(c, 3)) == 926 and round(math.log2(c)) == 1468 and round(100 * math.log(10_000, 3)) == 838
+    assert round(math.log10(c)) == 442 and round(4 * math.log(2, 3), 2) == 2.52
+    # measured medians (taken from the runs above, equality tests included) against the bound
+    assert round(med_bt / math.log(c, 3), 1) == 2.1 and round(med_gt / math.log(c, 3), 1) == 2.9
+    # the small example: 11 and 9 probes, plus one equality test for each of the 4 targets
+    assert search_and(CALPURNIA, BRUTUS)[1] == 11 and search_and(CALPURNIA, BRUTUS, gallop=True)[1] == 9
+    assert all(t <= BRUTUS[-1] for t in CALPURNIA) and (11 + 4, 9 + 4) == (15, 13)
+
+    # Three lists. Caesar: the eight postings shown in IIR Figure 1.3, taken as the whole list.
+    CAESAR = [1, 2, 4, 5, 6, 16, 57, 132]
+    named = {'Brutus': BRUTUS, 'Caesar': CAESAR, 'Calpurnia': CALPURNIA}
+
+    def pairwise(order):
+        cur, total, steps = named[order[0]], 0, []
+        for name in order[1:]:
+            cur, n = merge_and(cur, named[name])
+            total += n
+            steps.append((list(cur), n))
+        return cur, total, steps
+
+    costs = {}
+    for order in (('Calpurnia', 'Brutus', 'Caesar'), ('Calpurnia', 'Caesar', 'Brutus'), ('Brutus', 'Caesar', 'Calpurnia')):
+        res, total, steps = pairwise(order)
+        costs[order] = total
+        print(f'  ({order[0]} AND {order[1]}) AND {order[2]}: {steps} total {total}')
+        assert res == [2]
+    assert costs[('Calpurnia', 'Brutus', 'Caesar')] == 8 + 7 == 15
+    assert costs[('Calpurnia', 'Caesar', 'Brutus')] == 10 + 2 == 12
+    assert costs[('Brutus', 'Caesar', 'Calpurnia')] == 11 + 3 == 14
+
+    def intersect_many(lists, trace=None):
+        """All lists at once: every list in turn is advanced to the first docID >= the candidate."""
+        lists = sorted(lists, key=len)
+        n, pos, out, calls = len(lists), [0] * len(lists), [], 0
+        cand, i, agree = lists[0][0], 0, 1
+        while True:
+            i = (i + 1) % n
+            start = pos[i]
+            while pos[i] < len(lists[i]) and lists[i][pos[i]] < cand:
+                pos[i] += 1
+            calls += 1
+            passed = lists[i][start:pos[i]]
+            if pos[i] == len(lists[i]):
+                if trace is not None:
+                    trace.append((i, cand, passed, None, 'exhausted'))
+                break
+            v = lists[i][pos[i]]
+            if v == cand:
+                agree += 1
+                if agree < n:
+                    act = f'{agree} lists agree'
+                else:
+                    out.append(cand)
+                    act = f'all agree: output {cand}'
+                    pos[i] += 1
+                    if pos[i] == len(lists[i]):
+                        if trace is not None:
+                            trace.append((i, cand, passed, v, act + '; list exhausted'))
+                        break
+                    cand, agree = lists[i][pos[i]], 1
+                    act += f'; new candidate {cand}'
+            else:
+                cand, agree = v, 1
+                act = f'new candidate {v}'
+            if trace is not None:
+                trace.append((i, cand, passed, v, act))
+        return out, calls
+
+    tr = []
+    res, calls = intersect_many([BRUTUS, CAESAR, CALPURNIA], tr)
+    print(f'  all three at once: {res}, {calls} advance calls')
+    for row in tr:
+        print('   ', row)
+    assert res == [2] and calls == 8
+    rng = np.random.default_rng(0)
+    for _ in range(300):
+        ls = [sorted(rng.choice(40, size=rng.integers(1, 20), replace=False).tolist()) for _ in range(rng.integers(2, 5))]
+        want = sorted(set(ls[0]).intersection(*ls[1:]))
+        assert intersect_many(ls)[0] == want
+    print('  intersect_many checked against set intersection on 300 random cases')
+
+    print('\n== Worked problems')
+    # Problems 1 and 2 (Exercises 1.4 and 1.11): Brutus AND NOT Caesar.
+    tr = []
+    res, n = merge_andnot(BRUTUS, CAESAR, tr)
+    print(f'  Brutus AND NOT Caesar: {res} in {n} comparisons')
+    for row in tr:
+        print('   ', row)
+    assert res == [11, 31, 45, 173, 174] and n == 11
+    assert sorted(set(CAESAR) - set(BRUTUS)) == [5, 6, 16, 57, 132]      # the only documents OR NOT leaves out
+    # Problem 3 (Exercise 1.5) on the six plays, docIDs 1..6 in the order of the incidence matrix.
+    P = {'Antony': [1, 2, 6], 'Brutus': [1, 2, 4], 'Caesar': [1, 2, 4, 5, 6], 'Cleopatra': [1]}
+    left, n1 = merge_or(P['Brutus'], P['Caesar'])
+    right, n2 = merge_or(P['Antony'], P['Cleopatra'])
+    res, n3 = merge_andnot(left, right)
+    print(f'  (Brutus OR Caesar) {left} [{n1}], (Antony OR Cleopatra) {right} [{n2}], AND NOT {res} [{n3}]')
+    assert (left, n1) == ([1, 2, 4, 5, 6], 3) and (right, n2) == ([1, 2, 6], 1) and (res, n3) == ([4, 5], 5)
+    assert sum(len(v) for v in P.values()) == 12 and n1 + n2 + n3 == 9
+    # Problem 4: x = 2, y = 9.
+    long9 = list(range(2, 19, 2))
+    assert math.comb(9, 2) == 36 and 3 ** 3 < 36 <= 3 ** 4 and round(math.log(36, 3), 2) == 3.26
+    assert merge_and([16, 18], long9) == ([16, 18], 9)
+    tr = []
+    assert search_and([16, 18], long9, gallop=True, trace=tr) == ([16, 18], 7)
+    assert tr == [(16, [2, 4, 8, 16, 12, 14], True), (18, [18], True)]
+    # galloping: 7 probes plus 2 equality tests = 9 docID comparisons; with three-way probes that stop
+    # at an equal docID, the probes up to and including the first equal one: 4 for 16 and 1 for 18
+    assert 7 + sum(1 for t in (16, 18) if t <= long9[-1]) == 9
+    assert sum(probes.index(t) + 1 for t, probes, _ in tr) == 5
+    print('  x=2, y=9: bound 4, merge 9, galloping 7 probes (9 with tests; 5 with three-way probes)', tr)
+    # the two extreme merges of the example on bounds
+    assert merge_and([1, 2, 3, 4], list(range(5, 13)))[1] == 4
+    assert merge_and([2, 4, 6, 15], [1, 3, 5, 7, 8, 9, 10, 16])[1] == 11

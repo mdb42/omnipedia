@@ -173,3 +173,96 @@ if __name__ == "__main__":
     print("first sweep at the sea/travel split: quartiles", q(first), " min", min(first), " max", max(first))
     print("share of sweeps at the split: quartiles", np.round(q(frac), 4), " (exact posterior", round(p_split, 4), ")")
     print("median over seeds of the sampled posterior mean phi:\n", np.round(np.median(phis, axis=0), 3))
+
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    from scipy.integrate import quad, dblquad
+    # The checks for the expected logarithm, the variational bound and its updates, and the two worked problems
+    # that moved with them, are in variational-inference-for-lda.py (the article was split out of this one).
+    f3 = lambda v: f"{v:.3f}"
+    f4 = lambda v: f"{v:.4f}"
+    lB = lambda a: float(gammaln(a).sum() - gammaln(np.sum(a)))          # log B(a)
+
+    print("-- the Dirichlet integral")
+    a2 = np.array([2.1, 1.1])
+    i2 = quad(lambda t: t ** (a2[0] - 1) * (1 - t) ** (a2[1] - 1), 0, 1)[0]
+    assert abs(i2 - math.exp(lB(a2))) < 1e-9
+    a3 = np.array([1.5, 2.0, 2.5])
+    i3 = dblquad(lambda t2, t1: t1 ** (a3[0] - 1) * t2 ** (a3[1] - 1) * (1 - t1 - t2) ** (a3[2] - 1), 0, 1, 0, lambda t1: 1 - t1)[0]
+    assert abs(i3 - math.exp(lB(a3))) < 1e-7
+    print(f"integral over the simplex: K=2 {i2:.6f} = B {math.exp(lB(a2)):.6f}; K=3 {i3:.6f} = B {math.exp(lB(a3)):.6f}")
+    # the change of variables behind the proof: x_k = s theta_k has Jacobian s^(K-1)
+    for Kj in (2, 3, 4):
+        rj = np.random.default_rng(Kj)
+        th = rj.dirichlet(np.ones(Kj)); sj = rj.uniform(0.5, 3)
+        J = np.zeros((Kj, Kj))
+        J[:Kj - 1, :Kj - 1] = sj * np.eye(Kj - 1); J[Kj - 1, :Kj - 1] = -sj; J[:, Kj - 1] = th
+        assert abs(np.linalg.det(J) - sj ** (Kj - 1)) < 1e-10
+    print("-- the Gibbs conditional against brute force, and the sweep as a Markov chain")
+    index = {z: i for i, z in enumerate(zs)}
+    rg = np.random.default_rng(11)
+    for trial in range(200):
+        z = list(zs[rg.integers(len(zs))]); i = int(rg.integers(len(TOKENS)))
+        d, w = TOKENS[i]
+        ndk = np.zeros((len(DOCS), K)); nkw = np.zeros((K, V)); nk = np.zeros(K)
+        for j, ((dj, wj), kj) in enumerate(zip(TOKENS, z)):
+            if j != i: ndk[dj, kj] += 1; nkw[kj, wj] += 1; nk[kj] += 1
+        full = (ndk[d] + ALPHA) / (ndk[d].sum() + K * ALPHA) * (nkw[:, w] + BETA) / (nk + V * BETA)   # denominator kept
+        formula = full / full.sum()
+        brute = np.array([post[index[tuple(z[:i] + [k] + z[i + 1:])]] for k in range(K)]); brute = brute / brute.sum()
+        assert abs(formula.sum() - 1) < 1e-12 and np.abs(formula - brute).max() < 1e-12
+        # with the denominators kept, summing over topics AND over the word the token could be gives exactly 1
+        allw = sum(((ndk[d] + ALPHA) / (ndk[d].sum() + K * ALPHA) * (nkw[:, v] + BETA) / (nk + V * BETA)).sum() for v in range(V))
+        assert abs(allw - 1) < 1e-12
+    print("formula = brute-force conditional from the 1,024-state posterior, for 200 random (state, word) pairs")
+    # one sweep as a 1,024 x 1,024 transition matrix
+    nS = len(zs)
+    sweepT = np.eye(nS)
+    for i in range(len(TOKENS)):
+        Ti = np.zeros((nS, nS))
+        for s_idx, z in enumerate(zs):
+            partner = index[z[:i] + (1 - z[i],) + z[i + 1:]]
+            tot = post[s_idx] + post[partner]
+            Ti[s_idx, s_idx] = post[s_idx] / tot; Ti[s_idx, partner] = post[partner] / tot
+        assert np.abs(post @ Ti - post).max() < 1e-15          # each single-word update leaves the posterior unchanged
+        sweepT = sweepT @ Ti
+    assert np.abs(post @ sweepT - post).max() < 1e-15            # so does a whole sweep
+    assert sweepT.min() > 0 and np.allclose(sweepT.sum(1), 1)   # every state reaches every state in one sweep
+    dist = {n: float(np.abs(np.linalg.matrix_power(sweepT, n) - post).max()) for n in (10, 50, 100, 500)}
+    print(f"smallest one-sweep transition probability {sweepT.min():.2e}; largest distance of any row of the n-sweep matrix "
+          f"from the posterior: " + ", ".join(f"n={n}: {v:.1e}" for n, v in dist.items()))
+    assert dist[10] > dist[50] > dist[100] > dist[500] and dist[500] < 1e-9
+    # the convergence proof on the page: for a positive stochastic P with smallest entry eps and S states,
+    # ||pP - pi||_1 <= (1 - S eps) ||p - pi||_1. Checked on the sweep matrix (eps is tiny there) and on small
+    # random positive matrices, where the factor matters.
+    rc = np.random.default_rng(21)
+    S_eps = nS * sweepT.min()
+    for trial in range(20):
+        p0 = rc.dirichlet(np.ones(nS))
+        assert np.abs(p0 @ sweepT - post).sum() <= (1 - S_eps) * np.abs(p0 - post).sum() + 1e-12
+    for trial in range(200):
+        n_s = int(rc.integers(2, 7))
+        Pm = rc.dirichlet(np.ones(n_s), size=n_s) * 0.9 + 0.1 / n_s          # rows sum to 1, every entry positive
+        eps_m = Pm.min(); Qm = (Pm - eps_m) / (1 - n_s * eps_m)
+        assert Qm.min() >= -1e-12 and np.allclose(Qm.sum(1), 1)
+        evals, evecs = np.linalg.eig(Pm.T); pim = np.real(evecs[:, np.argmax(np.real(evals))]); pim = pim / pim.sum()
+        p0 = rc.dirichlet(np.ones(n_s)); pn = p0.copy()
+        for n_step in range(1, 30):
+            pn = pn @ Pm
+            assert np.abs(pn - pim).sum() <= 2 * (1 - n_s * eps_m) ** n_step + 1e-12
+        assert np.abs(p0 @ Pm - pim).sum() <= (1 - n_s * eps_m) * np.abs(p0 - pim).sum() + 1e-12
+    print(f"contraction bound of the convergence proof holds; for the sweep matrix S eps = {S_eps:.1e}")
+
+    print("-- Worked problems")
+    # Problem 1: the Gibbs conditional for d1's 'voyage' when every other word is at the sea/travel split
+    w_sea = (2 + ALPHA) * (0 + BETA) / (5 + V * BETA)
+    w_tra = (0 + ALPHA) * (2 + BETA) / (4 + V * BETA)
+    z_split = (0, 0, 1, 0, 0, 0, 1, 1, 1, 1); z_allsea = (0, 0, 0, 0, 0, 0, 1, 1, 1, 1)
+    assert is_split(z_split) and not is_split(z_allsea)
+    ratio = post[index[z_split]] / post[index[z_allsea]]
+    print(f"weights sea {w_sea:.4f}, travel {w_tra:.4f}; P(travel) {w_tra / (w_sea + w_tra):.4f}; odds {w_tra / w_sea:.4f}; "
+          f"exact posterior {post[index[z_split]]:.4f} and {post[index[z_allsea]]:.4f}, ratio {ratio:.4f}")
+    assert f4(w_sea) == "0.0200" and f4(w_tra) == "0.0482" and f3(w_tra / (w_sea + w_tra)) == "0.707" and f"{w_tra / w_sea:.2f}" == "2.41"
+    assert abs(ratio - w_tra / w_sea) < 1e-12
+    assert f3(post[index[z_split]]) == "0.124" and f3(post[index[z_allsea]]) == "0.051"
+    print("all reference-pass checks passed")

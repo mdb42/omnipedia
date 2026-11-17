@@ -1,11 +1,11 @@
 ---
 title: Query Expansion
-summary: Adding terms to a query that the searcher did not type. Interactive and automatic expansion, controlled vocabularies, thesauri and query logs, an association thesaurus built from Cranfield and used to expand every query, why global expansion barely helps there while local expansion with relevance models (RM3) helps substantially, and later methods based on embeddings and document expansion.
+summary: Adding terms to a query that the searcher did not type. Interactive and automatic expansion, controlled vocabularies, thesauri and query logs, an association thesaurus built from Cranfield and used to expand every query, why global expansion barely helps there while local expansion with relevance models (RM3) helps substantially, and later methods based on embeddings and document expansion. Worked problems on co-occurrence matrices and on a relevance model computed in exact fractions.
 tags: information retrieval, query expansion, relevance feedback, language models
 topic: probabilistic-retrieval
 ---
 
-In the [[relevance-feedback|relevance feedback]] article, a searcher's judgments taught the system that Cranfield query 180, *how does scale height vary with altitude in an atmosphere*, is well served by *orbit*, *perigee*, *satellite* and *density*. [[pseudo-relevance-feedback|Pseudo-relevance feedback]] learned most of the same words from the top-ranked abstracts alone. Both methods learn only after a first retrieval, from documents that the query happened to find. Could a system know in advance that *satellite* goes with *orbit* and *perigee*, and add such words to any query before it runs?
+In the [[relevance-feedback|relevance feedback]] article, a searcher's judgments taught the system that Cranfield query 180, *how does scale height vary with altitude in an atmosphere*, is well served by *orbit*, *perigee*, *satellite* and *density*. [[pseudo-relevance-feedback|Pseudo-relevance feedback]] learned most of the same words from the top-ranked abstracts alone. Both methods learn only after a first retrieval, from documents that the query happened to find. A system can also try to know in advance that *satellite* goes with *orbit* and *perigee*, and add such words to any query before it runs. This article measures how well that works on Cranfield, and sets it beside the methods that learn from the retrieved documents.
 
 **Query expansion** is the general name for adding terms to a query that the searcher did not type. The methods differ in where the new terms come from. **Global** methods draw them from a resource prepared before any query is seen: a thesaurus built by editors, one computed from the whole collection, or a log of other searchers' queries. **Local** methods draw them from the documents retrieved for this query, as relevance feedback and pseudo-relevance feedback do. The two terms are from Xu and Croft (1996), who used *global* for analysis of the whole collection and *local* for analysis of the top-ranked documents. The wider grouping here, with manual thesauri and query logs counted as global, follows Manning, Raghavan, and Schütze (2008, §9.2). This article is the canonical home of the global methods. The local methods have their own articles, and here they reappear in the language modeling framework of [[language-models-for-retrieval|language models for retrieval]].
 
@@ -71,9 +71,7 @@ Expanding each query term separately inherits each term's ambiguity. Qiu and Fre
 
 For query 185, *experimental studies on panel flutter*, the ten best candidates by this score are *result*, *effect*, *number*, *investig*, *mach*, *made*, *from*, *pressur*, *were* and *theori*. The generic words *experiment* and *studi* dominate the average. Multiplying each candidate's score by its BM25 IDF demotes the generic candidates and gives *midplan*, *suscept*, *bai*, *psf*, *prone*, *unstress*, *aluminium*, *trend*, *transtabl* and *piston*. These are much more specific to panel flutter.
 
-**Check your understanding.** Each list is added to the query with weight 0.5, scored with BM25. Which list improves query 185's average precision, now 0.784?
-
-The generic list. With it, average precision rises to 0.818; with the specific list, it falls to 0.721. Words such as *pressur* and *mach* occur in nearly all of the nine relevant abstracts (*pressur* in all nine), so they reinforce documents BM25 already ranked well. The specific words come from particular panel-flutter abstracts, and several of those abstracts are not among the nine judged relevant. A list that looks better to a reader is not necessarily better for a given query. That makes it hard to judge an expansion method from examples. It has to be measured on many queries.
+**Example (the list that looks worse does better).** Each list is added to the query with weight 0.5 and scored with BM25. The generic list improves query 185's average precision, which is 0.784 without expansion; the specific list lowers it. With the generic list, average precision rises to 0.818; with the specific list, it falls to 0.721. Words such as *pressur* and *mach* occur in nearly all of the nine relevant abstracts (*pressur* in all nine), so they reinforce documents BM25 already ranked well. The specific words come from particular panel-flutter abstracts, and several of those abstracts are not among the nine judged relevant. A list that looks better to a reader is not necessarily better for a given query. That makes it hard to judge an expansion method from examples. It has to be measured on many queries.
 
 ## Global expansion on all of Cranfield
 
@@ -88,9 +86,22 @@ The experiment expands every Cranfield query with the $n$ best candidates by sim
 | similarity × IDF | 10 | 0.5 | 0.317 | 113 | 102 | 0.14 |
 | similarity × IDF | 20 | 0.5 | 0.307 | 107 | 112 | 1.00 |
 
-Without the IDF factor, no setting helped, and adding many generic terms at a high weight did significant harm. With it, the best setting raised MAP from 0.307 to 0.320. Expanding each query term separately, with its own nearest neighbors, gave results like those of the plain similarity score (MAP 0.283 to 0.311, the script lists them).
+Without the IDF factor, no setting helped, and adding many generic terms at a high weight did significant harm. With it, the best setting raised MAP from 0.307 to 0.320.
 
-The best row was picked from eighteen settings (the script also runs term-by-term expansion), on the same queries it is reported on. To choose fairly, the queries were split as in comparing ranking models into 112 development and 113 test queries. On the development queries, the best IDF-weighted setting ($n = 20$, $w = 0.25$) raised MAP from 0.316 to 0.341. On the test queries it gave 0.297, exactly BM25's 0.297 ($p = 0.93$). On held-out queries, global expansion from this thesaurus gained nothing.
+Expanding each query term separately, with its own nearest neighbors, gave results like those of the plain similarity score. Each query term contributes its one, two or four nearest neighbors, so a query of five distinct terms gains about 5, 10 or 20 terms:
+
+| Neighbors per query term | Weight $w$ | MAP | Improved | Harmed | $p$ |
+|---|---|---|---|---|---|
+| 1 | 0.25 | 0.305 | 100 | 113 | 0.73 |
+| 1 | 0.5 | 0.305 | 96 | 120 | 0.75 |
+| 2 | 0.25 | 0.311 | 107 | 103 | 0.41 |
+| 2 | 0.5 | 0.301 | 94 | 123 | 0.40 |
+| 4 | 0.25 | 0.308 | 106 | 109 | 0.81 |
+| 4 | 0.5 | 0.283 | 85 | 134 | 0.003 |
+
+No setting differs significantly from BM25 except the last, which does significant harm.
+
+The best row of the first table was picked from eighteen settings (six for each of the three ways of choosing terms, with $n$ of 5, 10 or 20 and $w$ of 0.25 or 0.5), on the same queries it is reported on. To choose fairly, the queries were split as in comparing ranking models into 112 development and 113 test queries. On the development queries, the best IDF-weighted setting ($n = 20$, $w = 0.25$) raised MAP from 0.316 to 0.341. On the test queries it gave 0.297, exactly BM25's 0.297 ($p = 0.93$). On held-out queries, global expansion from this thesaurus gained nothing.
 
 {{figure: global-vs-local.svg | The change in average precision for each of the 225 queries, sorted. Left: ten IDF-weighted thesaurus terms added to BM25 at weight 0.25. Right: RM3 (10 feedback documents, 10 terms, original query weight 0.5) against the query likelihood ranking it starts from. Notice that the left panel is nearly symmetric, with 92 queries harmed for 121 improved, while on the right the improvements dominate, 152 to 61.}}
 
@@ -106,23 +117,35 @@ Here is the idea in one sentence. If the query words and the words of relevant d
 
 $$P(w, q_1, \dots, q_k) = \sum_{D \in \mathcal{R}} P(D)\, P(w \mid D) \prod_{i=1}^{k} P(q_i \mid D).$$
 
-The product is the query likelihood $P(q \mid D)$. With a uniform $P(D)$ and after dividing by $P(q_1, \dots, q_k)$, the relevance model is
+This is the first of the two estimation methods in Lavrenko and Croft's paper, which they call i.i.d. sampling; later work calls the resulting model RM1. Their second method, conditional sampling, draws each query word from a document model chosen given $w$. They found it more robust and used it in their own experiments. RM3 builds on the first method, which is the one used here. The product is the query likelihood $P(q \mid D)$. The relevance model is the conditional probability of $w$ given the query words, which takes three steps.
+
+1. *The probability of the query words alone.* Summing the joint probability over every word $w$ in the vocabulary, and using $\sum_w P(w \mid D) = 1$ for each document model, gives $P(q_1, \dots, q_k) = \sum_{D \in \mathcal{R}} P(D)\, P(q \mid D)$.
+2. *Divide.* $P(w \mid q_1, \dots, q_k) = \frac{P(w, q_1, \dots, q_k)}{P(q_1, \dots, q_k)} = \frac{\sum_{D} P(D)\, P(w \mid D)\, P(q \mid D)}{\sum_{D'} P(D')\, P(q \mid D')}$.
+3. *Take the prior to be uniform.* With $P(D) = 1/\lvert \mathcal{R} \rvert$ for every document, the prior cancels from the numerator and the denominator.
+
+The relevance model is therefore
 
 $$P(w \mid R) = \sum_{D \in \mathcal{R}} P(w \mid D)\, \frac{P(q \mid D)}{\sum_{D' \in \mathcal{R}} P(q \mid D')},$$
 
-an average of the top documents' word distributions, each weighted by its share of the query likelihood (the form used by Abdul-Jaleel et al., 2004, eq. 2). A document that matches the query strongly contributes most of its vocabulary.
+an average of the top documents' word distributions, each weighted by its share of the query likelihood (the form used by Abdul-Jaleel et al., 2004, eq. 2). The weights are positive and sum to 1, and each $P(\cdot \mid D)$ sums to 1 over the vocabulary, so $P(\cdot \mid R)$ is a probability distribution. A document that matches the query strongly contributes most of its vocabulary. The worked problems compute a relevance model in exact fractions for two short documents.
 
 The relevance model replaces the query entirely, so Lavrenko and Croft described it as "a massive query expansion technique." The variant called **RM3** keeps the original query (Abdul-Jaleel et al., 2004, §3.1.4). It truncates the relevance model to its $m$ most probable words, renormalizes it, and mixes it with the query's own maximum likelihood model:
 
 $$P(w \mid q') = \alpha\, P_{\mathrm{mle}}(w \mid q) + (1 - \alpha)\, P(w \mid R),$$
 
-where $\alpha$ is the weight of the original query. Documents are then ranked by $\sum_w P(w \mid q') \log P(w \mid d)$, which is query likelihood with the query's words replaced by a weighted distribution. With the expanded model equal to the original query, it ranks exactly as query likelihood does.
+where $\alpha$ is the weight of the original query (Abdul-Jaleel et al. write $\lambda$ for the weight of the relevance model, so $\alpha = 1 - \lambda$). Documents are then ranked by $\sum_w P(w \mid q') \log P(w \mid d)$, which is query likelihood with the query's words replaced by a weighted distribution.
+
+With $\alpha = 1$ the expanded model is the query's own, and the ranking is exactly that of query likelihood. The maximum likelihood model of a query of $n$ words gives word $w$ the probability $c(w, q)/n$, where $c(w, q)$ is the number of times $w$ occurs in the query. Then
+
+$$\sum_w P_{\mathrm{mle}}(w \mid q) \log P(w \mid d) = \frac{1}{n}\sum_w c(w, q) \log P(w \mid d) = \frac{1}{n}\sum_{i=1}^{n} \log P(q_i \mid d) = \frac{1}{n} \log P(q \mid d),$$
+
+because a word that occurs $c(w, q)$ times contributes its logarithm that many times to the sum over query positions. Dividing by the constant $n$ does not change the order of the documents. The script confirms it on Cranfield: among the documents that contain a query term, RM3 with $\alpha = 1$ returns the same top 100 as query likelihood for all 225 queries.
 
 ### Query 185 and query 180
 
 The runs below use Dirichlet smoothing with $\mu = 200$, the setting chosen on the development queries in [[language-models-for-retrieval|language models for retrieval]], 10 feedback documents, 10 relevance-model terms and $\alpha = 0.5$. For query 185, the relevance model's ten most probable words, with probabilities rounded to four decimals, are *panel* (0.0421), *flutter* (0.0277), *were* (0.0225), *effect* (0.0146), *buckl* (0.0145), *studi* (0.0117), *experiment* (0.0114), *mach* (0.0108), *3* (0.0103) and *us* (0.0102).
 
-The relevance model returns the query's own terms near the top and reorders them: *panel* and *flutter* now outweigh *experiment* and *studi*, because the top documents use them far more. It also adds *buckl* (buckling, a related failure of thin panels) and generic words. After mixing, the query model gives *panel* 0.245 and *flutter* 0.204, against 0.158 and 0.157 for *studi* and *experiment*. Average precision rises from 0.774 under query likelihood to 0.834.
+The relevance model returns the query's own terms near the top and reorders them: *panel* and *flutter* now outweigh *experiment* and *studi*, because the top documents use them far more. It also adds *buckl* (buckling, a related failure of thin panels) and generic words. The ten probabilities sum to 0.1757, so after truncation and renormalization *panel* holds $0.0421/0.1757 = 0.240$ of the relevance model. Each of the four query words has $1/4$ in the query's own model. After mixing, *panel* has $0.5 \times 0.25 + 0.5 \times 0.240 = 0.245$ and *flutter* 0.204, against 0.158 and 0.157 for *studi* and *experiment*. Average precision rises from 0.774 under query likelihood to 0.834.
 
 For query 180, the relevance model's top words include *h*, *height*, *equat*, *constant*, *orbit*, *perige* and *air*, and average precision rises from 0.387 to 0.455. Here the local method finds *orbit* and *perige* the way the thesaurus did, but only because the query's top documents are about satellite orbits.
 
@@ -140,9 +163,7 @@ Results on all 225 queries, against query likelihood ($\mu = 200$, MAP 0.284) an
 
 Every setting improved on query likelihood by more than 0.035 ($p < 0.001$ in each case). The first setting, fixed in advance, takes query likelihood from below BM25 to above it, and above the 0.324 of term-based pseudo-relevance feedback in the [[pseudo-relevance-feedback|pseudo-relevance feedback]] article. Chosen on the development queries ($m = 20$), RM3 reached 0.328 on the test queries, against 0.284 for query likelihood and 0.297 for BM25 ($p < 0.001$ for both). Unlike global expansion, the gain survives on held-out queries.
 
-**Check your understanding.** Should RM3 replace query likelihood for every query?
-
-Not without caution. Even the best setting harmed 50 of the 225 queries, and the figure shows losses as large as 0.2 in average precision. The query drift described in the pseudo-relevance feedback article applies to relevance models as well: if the top documents are about the wrong subject, so is the relevance model. RM3's gains are larger on average, not free of risk.
+**Example (a larger average gain is not a safe one).** RM3 should not replace query likelihood for every query without caution. Even the best setting harmed 50 of the 225 queries, and the figure shows losses as large as 0.2 in average precision. The query drift described in the pseudo-relevance feedback article applies to relevance models as well: if the top documents are about the wrong subject, so is the relevance model. RM3's gains are larger on average, not free of risk.
 
 ## Why local beat global here
 
@@ -161,11 +182,57 @@ Two lines of later work kept the problem and changed the source of related words
 - **Word embeddings.** Dense word vectors, such as those of word2vec, place words with similar contexts close together, which makes them a natural automatic thesaurus. Diaz, Mitra and Craswell (2016) found that embeddings trained globally underperform embeddings trained on documents related to the query's topic for query expansion. Their result repeats the local-versus-global finding with a newer kind of thesaurus.
 - **Document expansion.** Instead of adding words to the query, words can be added to documents when they are indexed. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence model to predict queries that a document is likely to answer, and appended the predicted queries to the document before indexing it. The expansion is paid for once, at indexing time, rather than on every query.
 
+## Worked problems
+
+Problem 1 is an exercise from chapter 9 of the course text (Manning, Raghavan, and Schütze, 2008), answered in general and then on the four Arctic sentences used elsewhere in the course. Problems 2 and 3 are posed on the two-document collection of the course text's Example 12.3 and on this article's trace of query 185. The script `tools/experiments/cranfield/qe_example.py` checks every number.
+
+**Problem 1 (Exercise 9.7 of the course text).** In the thesaurus construction $C = AA^{\mathsf{T}}$, suppose $A$ is Boolean. The course text says "a Boolean cooccurrence matrix"; we read it as the term-document incidence matrix of its §9.2.3: $A_{t,d} = 1$ if term $t$ occurs in document $d$ and 0 otherwise, with no normalization. Find what the entries of $C$ are.
+
+*Solution.* By the definition of the product, $C_{u,v} = \sum_d A_{u,d} A_{v,d}$. Each summand is 1 when both $u$ and $v$ occur in document $d$ and 0 otherwise. So $C_{u,v}$ is the number of documents in which $u$ and $v$ both occur, and the diagonal entry $C_{u,u}$ is the number of documents containing $u$, its document frequency. $C$ is a matrix of co-occurrence counts.
+
+For a check, take four terms of the Arctic sentences. *Arctic* occurs in sentences 1, 2 and 4; *climat* in 1, 2 and 3; *seabird* in 2 and 4; *warm* in 1 and 2. Then
+
+$$A = \begin{pmatrix} 1 & 1 & 0 & 1 \\ 1 & 1 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 \end{pmatrix}, \qquad C = AA^{\mathsf{T}} = \begin{pmatrix} 3 & 2 & 2 & 2 \\ 2 & 3 & 1 & 2 \\ 2 & 1 & 2 & 1 \\ 2 & 2 & 1 & 2 \end{pmatrix},$$
+
+with rows and columns in the order *arctic*, *climat*, *seabird*, *warm*. The diagonal holds the document frequencies 3, 3, 2, 2. The entry for *climat* and *seabird* is 1, because only sentence 2 contains both.
+
+Raw counts favor frequent terms: *arctic* co-occurs twice with each of the other three, and the counts cannot say which of them it resembles most. Normalizing each row to length 1 first, as the article does, turns the counts into cosines. *Arctic* and *warm* then score $\frac{2}{\sqrt{3}\sqrt{2}} = 0.816$, and *arctic* and *climat* $\frac{2}{\sqrt{3}\sqrt{3}} = 0.667$: *warm* occurs only where *arctic* does, so it is the closer neighbor although the raw counts are equal.
+
+**Problem 2 (a relevance model in exact fractions).** A collection has two documents of eight words each: $d_1$ = *xyzzy reports a profit but revenue is down* and $d_2$ = *quorus narrows quarter loss but revenue decreases further*. Document models are smoothed with the collection model in equal parts, $P(w \mid d) = \tfrac12\,\frac{c(w, d)}{8} + \tfrac12\,\frac{c(w, \text{collection})}{16}$. For the query *revenue down*, compute the relevance model from both documents, and the RM3 query model with $m = 2$ and $\alpha = \tfrac12$.
+
+*Solution.* *Revenue* occurs once in each document and twice in the collection, so $P(\text{revenue} \mid d_1) = P(\text{revenue} \mid d_2) = \tfrac12 \cdot \tfrac18 + \tfrac12 \cdot \tfrac{2}{16} = \tfrac18$. *Down* occurs once, in $d_1$: $P(\text{down} \mid d_1) = \tfrac12 \cdot \tfrac18 + \tfrac12 \cdot \tfrac1{16} = \tfrac{3}{32}$ and $P(\text{down} \mid d_2) = \tfrac12 \cdot 0 + \tfrac12 \cdot \tfrac1{16} = \tfrac1{32}$. The query likelihoods are
+
+$$P(q \mid d_1) = \tfrac18 \cdot \tfrac{3}{32} = \tfrac{3}{256}, \qquad P(q \mid d_2) = \tfrac18 \cdot \tfrac{1}{32} = \tfrac{1}{256},$$
+
+so the documents' weights are $\tfrac{3}{4}$ and $\tfrac14$. Every word falls into one of three cases:
+
+| Words | $P(w \mid d_1)$ | $P(w \mid d_2)$ | $P(w \mid R) = \tfrac34 P(w \mid d_1) + \tfrac14 P(w \mid d_2)$ |
+|---|---|---|---|
+| *but*, *revenue* (in both documents) | $\tfrac18$ | $\tfrac18$ | $\tfrac18$ |
+| the six other words of $d_1$, *down* among them | $\tfrac{3}{32}$ | $\tfrac{1}{32}$ | $\tfrac{9}{128} + \tfrac{1}{128} = \tfrac{5}{64}$ |
+| the six other words of $d_2$ | $\tfrac{1}{32}$ | $\tfrac{3}{32}$ | $\tfrac{3}{128} + \tfrac{3}{128} = \tfrac{3}{64}$ |
+
+The probabilities sum to $2 \cdot \tfrac18 + 6 \cdot \tfrac{5}{64} + 6 \cdot \tfrac{3}{64} = \tfrac{16 + 30 + 18}{64} = 1$, as they must. The two most probable words are *but* and *revenue*, with $\tfrac18$ each, which renormalize to $\tfrac12$ each. The query's own model gives *revenue* and *down* $\tfrac12$ each. Mixing with $\alpha = \tfrac12$:
+
+$$P(\text{revenue} \mid q') = \tfrac12 \cdot \tfrac12 + \tfrac12 \cdot \tfrac12 = \tfrac12, \qquad P(\text{down} \mid q') = \tfrac12 \cdot \tfrac12 = \tfrac14, \qquad P(\text{but} \mid q') = \tfrac12 \cdot \tfrac12 = \tfrac14.$$
+
+The expansion term is *but*, a word with no bearing on the query. It ranks first in the relevance model because it is in both documents, and a relevance model favors what the top documents have in common, whether or not that is their subject. Query 185's relevance model contains words of the same kind, *were* and *us*.
+
+**Problem 3 (the RM3 weights of query 185).** The relevance model's ten most probable words for query 185 are listed above with their probabilities. Compute the weight of *flutter*, of *experiment* and of *buckl* in the RM3 query model with $\alpha = 0.5$.
+
+*Solution.* The ten probabilities sum to 0.1757, so the truncated and renormalized relevance model gives *flutter* $0.0277/0.1757 = 0.158$, *experiment* $0.0114/0.1757 = 0.065$ and *buckl* $0.0145/0.1757 = 0.083$. The query has four distinct words, each with probability $0.25$ in its own model, and *buckl* is not one of them. Mixing:
+
+- *flutter*: $0.5 \times 0.25 + 0.5 \times 0.158 = 0.204$;
+- *experiment*: $0.5 \times 0.25 + 0.5 \times 0.065 = 0.157$;
+- *buckl*: $0.5 \times 0 + 0.5 \times 0.083 = 0.041$.
+
+All of the expanded query's weights sum to 1: the four query words hold $0.245 + 0.204 + 0.158 + 0.157 = 0.764$ and the six added words the remaining 0.236. An added word such as *buckl* carries about a fifth of the weight of *flutter*, so the original query still dominates the ranking.
+
 ## What we have learned
 
 Query expansion adds words the searcher did not type, to reach documents that describe the same thing in other words. Global expansion takes them from a thesaurus. The one built from Cranfield's co-occurrences found *orbit* and *perige* for *satellit*, but also generic and wrong-sense neighbors, and on held-out queries it gained nothing over BM25. Local expansion with relevance models takes words from the query's own top documents, weighted by how well each matches. It raised query likelihood's MAP from 0.284 to 0.330 and kept its gain on held-out queries, while still harming about a quarter of the queries.
 
-Every experiment in this unit, these included, has scored the Cranfield collection thousands of times. How is BM25 computed efficiently, and is every "BM25" the same formula? [[implementing-bm25|Implementing BM25]] answers both.
+Every experiment in this unit, these included, has scored the Cranfield collection thousands of times. [[implementing-bm25|Implementing BM25]] shows how BM25 is computed efficiently, and how far the formulas that different systems call "BM25" agree.
 
 ## References
 

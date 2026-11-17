@@ -123,3 +123,82 @@ if __name__ == "__main__":
         _, _, lg = run(nb)
         b = sum(r["end"] - r["start"] for r in lg)
         print(f"  B = {nb}: {len(lg)} fetches in {lg[-1]['end']:.1f} s, thread busy {b / lg[-1]['end']:.0%}")
+
+    # ------------------------------------------------------------------------------------------
+    print('\n== Reference pass (Nov 2026)')
+    # the trace of the article, restated
+    init, rest, log = run()
+    assert [(r["url"], r["start"], r["end"], r["next"]) for r in log] == [
+        ("a.com/1", 0.0, 0.2, 2.2), ("b.org/1", 0.2, 0.7, 5.7), ("d.edu/1", 0.7, 1.0, 4.0),
+        ("c.net/1", 1.0, 1.1, 2.1), ("c.net/2", 2.1, 2.2, 3.2), ("a.com/2", 2.2, 2.4, 4.4),
+        ("d.edu/2", 4.0, 4.3, 7.3), ("a.com/3", 4.4, 4.6, 6.6), ("b.org/2", 5.7, 6.2, 11.2)]
+    busy = sum(r["end"] - r["start"] for r in log)
+    assert abs(busy - 2.4) < 1e-9 and round(busy / 6.2, 2) == 0.39
+    for nb in (3, 4):
+        lg = run(nb)[2]
+        assert lg[-1]["end"] == 6.2
+
+    # Worked problem: the earliest possible finish. A host with n URLs and fetch time d cannot finish
+    # before n d + (n - 1) 10 d, whatever the frontier does.
+    count = {}
+    for urls in FRONT.values():
+        for u in urls:
+            count[u.split("/")[0]] = count.get(u.split("/")[0], 0) + 1
+    bound = {h: round(n * FETCH[h] + (n - 1) * FACTOR * FETCH[h], 6) for h, n in count.items()}
+    print("per-host lower bounds on the finish time:", bound, "-> crawl cannot end before", max(bound.values()))
+    assert bound == {"a.com": 4.6, "b.org": 6.0, "c.net": 1.2, "d.edu": 3.6}
+    # fetching b.org first attains the bound
+    first = {1: ["b.org/1", "a.com/1", "a.com/2", "c.net/1", "a.com/3"], 2: FRONT[2]}
+    fr = Frontier(front=first)
+    while fr.step():
+        pass
+    print("with b.org/1 first:", [(r["url"], r["start"], r["end"]) for r in fr.log])
+    assert fr.log[-1]["end"] == 6.0 and fr.log[0]["url"] == "b.org/1"
+    assert round(sum(r["end"] - r["start"] for r in fr.log) / 6.0, 2) == 0.40
+
+    # Worked problem: the same nine URLs with a wait of 5 times the fetch instead of 10
+    FACTOR = 5
+    lg5 = run()[2]
+    b5 = sum(r["end"] - r["start"] for r in lg5)
+    print(f"wait factor 5: finishes at {lg5[-1]['end']} s, busy {b5:.1f} s ({b5 / lg5[-1]['end']:.0%})")
+    print("  ", [(r["url"], r["start"], r["end"]) for r in lg5])
+    assert lg5[-1]['end'] == 3.7 and round(b5 / 3.7, 2) == 0.65 and lg5[-1]['url'] == 'b.org/2'
+    assert round(2 * 0.5 + 5 * 0.5, 6) == 3.5          # b.org's lower bound at factor 5
+    FACTOR = 10
+
+    # Hosts needed to keep one thread busy (/wiki/crawler-politeness, after Exercise 20.3 of the course text):
+    # n hosts, each with unlimited URLs and the same fetch time d, wait k d after each fetch, one thread.
+    def busy_share(n, k=10, d=0.2, fetches=5000):
+        due = [0.0] * n
+        now = busy_t = 0.0
+        for _ in range(fetches):
+            i = min(range(n), key=lambda j: due[j])
+            now = max(now, due[i]) + d
+            busy_t += d
+            due[i] = now + k * d
+        return busy_t / now
+    for n in (1, 3, 6, 11, 12, 20):
+        print(f"  {n:2d} hosts: thread busy {busy_share(n):.3f} of the time (min(1, n/11) = {min(1, n / 11):.3f})")
+        assert abs(busy_share(n) - min(1, n / 11)) < 2e-3
+    assert round(3 / 11, 3) == 0.273
+
+    # The same model when each URL also costs the thread c seconds of other work (parsing, link extraction)
+    # after its fetch, during which the host's wait runs: n hosts keep the thread busy if n >= 11 d / (d + c).
+    def busy_with_work(n, c, k=10, d=0.3, urls=6000):
+        due = [0.0] * n
+        now = fetch_t = work_t = 0.0
+        for _ in range(urls):
+            i = min(range(n), key=lambda j: due[j])
+            now = max(now, due[i]) + d
+            due[i] = now + k * d
+            now += c
+            fetch_t += d; work_t += c
+        return (fetch_t + work_t) / now, fetch_t / now
+    d_ = 0.3
+    for n, c in ((3, 8 * d_ / 3), (3, d_), (3, 4 * d_), (11, 0.0)):
+        tot, fet = busy_with_work(n, c)
+        print(f"  {n} hosts, other work c = {c / d_:.2f} d: thread busy {tot:.3f}, fetching {fet:.3f}")
+    tot, fet = busy_with_work(3, 8 * d_ / 3)
+    assert abs(tot - 1) < 2e-3 and abs(fet - 3 / 11) < 2e-3
+    tot, fet = busy_with_work(3, d_)                      # less other work: three hosts no longer suffice
+    assert abs(tot - 6 / 11) < 2e-3

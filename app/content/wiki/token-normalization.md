@@ -5,11 +5,11 @@ tags: information retrieval, text processing, normalization, Unicode
 topic: text-processing-and-indexing
 ---
 
-When the [[search-engine-architecture|architecture article]] processed the thesis student's four Arctic sentences, it lowercased them without comment, so the query `arctic` matched the capitalized *Arctic* of d1, d2, and d4. Real text makes that step less innocent. In the Reuters-21578 news stories, lowercasing merges *oil*, *Oil*, and *OIL*, which differ only because of sentence position and all-capital headlines. It also merges *Fed*, the Federal Reserve, with *fed*, the past tense of *feed*. A query `usa` should probably find *U.S.A.*, and a query `resume` should find *résumé*. After [[tokenization|tokenization]], each of these pairs is two different strings, and an index that stores strings exactly treats them as different words. Which tokens should count as the same term, and what does each merge cost?
+When the [[search-engine-architecture|architecture article]] processed the thesis student's four Arctic sentences, it lowercased them without comment, so the query `arctic` matched the capitalized *Arctic* of d1, d2, and d4. Real text makes that step less innocent. In the Reuters-21578 news stories, lowercasing merges *oil*, *Oil*, and *OIL*, which differ only because of sentence position and all-capital headlines. It also merges *Fed*, the Federal Reserve, with *fed*, the past tense of *feed*. A query `usa` should probably find *U.S.A.*, and a query `resume` should find *résumé*. After [[tokenization|tokenization]], each of these pairs is two different strings, and an index that stores strings exactly treats them as different words. Which tokens should count as the same term, and what does each merge cost? No rule answers the first question for every pair, and the cost is always of one kind: each merge trades precision for recall.
 
-**Token normalization** maps tokens that should match onto a single index term. It is where most decisions about what counts as "the same word" are made, apart from the more aggressive reductions of [[stemming-and-lemmatization|stemming]]. Each mapping trades precision for recall. Merging *U.S.A.* and *usa* helps, but merging *Windows* and *windows* conflates an operating system with part of a house.
+**Token normalization** maps tokens that should match onto a single index term. It is where most decisions about what counts as "the same word" are made, apart from the more aggressive reductions of [[stemming-and-lemmatization|stemming]]. Merging *U.S.A.* and *usa* helps, but merging *Windows* and *windows* conflates an operating system with part of a house.
 
-Here is the route. First we compare the two ways of implementing any normalization: equivalence classes in the index, and expansion of the query. Then we take the main kinds of variation in turn: case, punctuation inside tokens, accents, and the several Unicode encodings of one character. Finally we apply the rules one after another to the Reuters vocabulary and draw principles for choosing how far to go. The article assumes the vocabulary of tokens, types, and terms from [[tokenization|Tokenization]].
+Here is the route. First we compare the two ways of implementing any normalization: equivalence classes in the index, and expansion of the query. Then we take the main kinds of variation in turn: case, punctuation inside tokens, accents, and the several Unicode encodings of one character. Finally we apply the rules one after another to the Reuters vocabulary and draw principles for choosing how far to go. Worked problems at the end include the course text's exercise on normalized forms. The article assumes the vocabulary of tokens, types, and terms from [[tokenization|Tokenization]].
 
 ## Equivalence classes and asymmetric expansion
 
@@ -44,9 +44,7 @@ A five-document collection makes the difference concrete. The documents are:
 
 Under case folding as an equivalence class, the index holds `window` (documents 3 and 5) and `windows` (documents 1, 2, and 4). Under asymmetric expansion, the index keeps the case of each token, and the table above decides which terms each query reads.
 
-**Check your understanding.** Which documents does the query `window` retrieve under each approach?
-
-Under case folding, only documents 3 and 5, because the singular and the plural are different strings. Under expansion, documents 2, 3, and 5, because the table sends `window` to `windows` as well. The full comparison:
+**Example (one query, two answers).** The query `window` retrieves only documents 3 and 5 under case folding, because the singular and the plural are different strings. Under expansion it retrieves documents 2, 3, and 5, because the table sends `window` to `windows` as well. The full comparison:
 
 | Query | Asymmetric expansion | Case-folded classes |
 |---|---|---|
@@ -58,7 +56,7 @@ Expansion gives the query `Windows` the operating-system story alone, while case
 
 The two approaches can be combined, and most systems apply a few safe rules as equivalence classes, such as Unicode normalization and usually case folding. They handle riskier relations, such as synonyms, by query expansion, which can be changed without rebuilding the index.
 
-Which rules are safe enough to apply in the index? The rest of the article takes the candidates one at a time, beginning with the most common.
+The rest of the article takes the candidate rules one at a time, beginning with the most common, and asks of each whether it is safe enough to apply in the index.
 
 ## Case folding
 
@@ -74,7 +72,7 @@ A heuristic alternative lowercases only words whose capitalization is probably d
 
 ### What case folding merges in Reuters
 
-How much of what folding merges is harmless? Split into tokens by the Unicode word-boundary rules described in [[tokenization|Tokenization]], the 10,788 stories have 60,203 distinct types. Lowercasing them leaves 49,530, a reduction of 17.7 percent. That reduction comes from 8,232 groups of types that differ only in case. In 8,031 of those groups, every form has one of three shapes:
+How much of what folding merges is harmless? Most of it, by the count of merged groups. Split into tokens by the Unicode word-boundary rules described in [[tokenization|Tokenization]], the 10,788 stories have 60,203 distinct types. Lowercasing them leaves 49,530, a reduction of 17.7 percent. The course text reports nearly the same proportion for the much larger Reuters-RCV1: case folding, applied after numbers have been removed, cuts 17 percent of its distinct terms and 3 percent of its nonpositional postings (Manning, Raghavan, and Schütze, 2008, §5.1, Table 5.1; from its counts, 473,723 to 391,523 terms and 100,680,242 to 96,969,056 postings, 17.4 and 3.7 percent). The 17.7 percent measured here includes the types that contain digits. [[stop-words|Stop Words]] reproduces the table. That reduction comes from 8,232 groups of types that differ only in case. In 8,031 of those groups, every form has one of three shapes:
 
 - all lowercase, as in *oil*;
 - a capital first letter, as in *Oil*;
@@ -94,9 +92,7 @@ The remaining risk is in words whose capitalized form is a different word. Count
 
 The headline problem cuts both ways. *IT* in Reuters is almost always the pronoun in an all-capital headline, not information technology, so folding it is correct. But *MAY*, which occurs 233 times and nearly always in a headline, could be either the month or the verb.
 
-**Check your understanding.** If the index folds case, can a later stage, such as the ranking function, still tell the month in a headline from the verb?
-
-No. After folding, the month, the verb, and the headline form are all the term `may`, and the index records nothing else about them. The counts come from `tools/experiments/textproc/normalization.py`. Merges like *May* and *may* are the case for the heuristic of folding only sentence-initial and headline capitals.
+**Example (folding cannot be undone later).** If the index folds case, no later stage, such as the ranking function, can still tell the month in a headline from the verb. After folding, the month, the verb, and the headline form are all the term `may`, and the index records nothing else about them. The counts come from `tools/experiments/textproc/normalization.py`. Merges like *May* and *may* are the case for the heuristic of folding only sentence-initial and headline capitals.
 
 ### Lowercasing is not case folding
 
@@ -146,9 +142,7 @@ Unicode often provides more than one way to encode what is visibly the same text
 - **NFD** (canonical decomposition) separates base letters from combining marks. It is the form used for removing diacritics.
 - **NFKC** and **NFKD** additionally apply **compatibility** mappings, which merge characters that differ only in presentation. The ligature *ﬁ* becomes *fi*, and full-width letters and digits common in East Asian text become ordinary ones (*ＡＢＣ１* becomes *ABC1*). Superscript digits become ordinary digits.
 
-**Check your understanding.** Which forms make the two spellings of *résumé* equal as strings? And does NFC change *ﬁnd*?
-
-Every form does the first, as long as both spellings get the same form: both composed forms give six code points, and both decomposed forms give eight. NFC leaves *ﬁnd* alone. The ligature is a compatibility character, not a canonical variant, so only NFKC and NFKD turn it into *find*.
+**Example (which form makes what equal).** Every one of the four forms makes the two spellings of *résumé* equal as strings, as long as both spellings get the same form: both composed forms give six code points, and both decomposed forms give eight. NFC leaves *ﬁnd* alone. The ligature is a compatibility character, not a canonical variant, so only NFKC and NFKD turn it into *find*.
 
 The four forms applied to a few strings show what each one does. The numbers are lengths in code points:
 
@@ -178,11 +172,9 @@ Several further kinds of variation are usually handled by normalization or expan
 
 Every rule in this article increases recall and risks precision. The right set depends on the collection, the languages, and how users write queries. How much each rule merges also depends on the collection. The figure applies the rules one after another to the Reuters tokens.
 
-**Check your understanding.** Reuters contains a single non-ASCII character. Before looking at the figure, predict what NFKC and diacritic removal do to its vocabulary.
+**Example (two rules that change nothing here).** NFKC and diacritic removal leave the size of the Reuters vocabulary unchanged. The collection contains a single non-ASCII character, a stray *ü* inside the token `growth.üside`. NFKC does not alter it, and removing its diaeresis changes that one type into `growth.uside`, which merges with no other. With no other accents to remove and no compatibility characters to map, the count of types stays the same through both steps:
 
-Nothing. With no accents to remove and no compatibility characters to map, both steps leave every type as it was:
-
-{{figure: vocabulary-stages.svg | Distinct terms in Reuters-21578 as normalization rules are added one after another, with the percentage change at each step. Notice the two flat steps: NFKC and diacritic removal change nothing, because the collection is plain ASCII. Case folding removes 17.7 percent of the vocabulary and deleting periods and apostrophes a further 6.1 percent. Porter stemming, shown hatched for comparison, removes another 18.5 percent, about as much as case folding.}}
+{{figure: vocabulary-stages.svg | Distinct terms in Reuters-21578 as normalization rules are added one after another, with the percentage change at each step. Notice the two flat steps: NFKC and diacritic removal leave the count unchanged, because the collection is ASCII apart from a single *ü*. Case folding removes 17.7 percent of the vocabulary and deleting periods and apostrophes a further 6.1 percent. Porter stemming, shown hatched for comparison, removes another 18.5 percent, about as much as case folding.}}
 
 The two flat steps are a property of this collection, not of the rules. On text extracted from PDFs, or on any collection in a language other than English, the same two steps merge many types.
 
@@ -197,11 +189,76 @@ Three principles help:
 2. **Keep irreversible choices conservative.** A distinction removed from the index cannot be restored at query time, while query expansion can be revised at any time. Rules that merge things that should rarely be merged are better handled at query time. Examples are case for acronyms, and diacritics in languages where they are lexical.
 3. **Measure.** Query logs show how people type, and an evaluation collection shows whether a rule helps. The methods of [[retrieval-evaluation|evaluation]] apply to normalization rules as much as to ranking functions.
 
+## Worked problems
+
+The first problem is Exercise 2.2 of the course text (Manning, Raghavan, and Schütze, 2008, §2.2). The other three are posed on this article's own examples. Every result is computed by `tools/experiments/textproc/normalization.py`, which uses the tokenizers of [[tokenization|Tokenization]].
+
+**Problem 1 (Exercise 2.2: normalized forms).** Suggest a normalized form for each of *'Cos*, *Shi'ite*, *cont'd*, *Hawai'i* and *O'Rourke*, with the word itself allowed as an answer.
+
+*Solution.* The exercise asks for a judgment, so the answer is a recommendation with its reasons. The rule sequence of this article (case folding, then deleting periods and apostrophes) gives one consistent answer: `cos`, `shiite`, `contd`, `hawaii` and `orourke`. The table sets it beside what three tokenizers do with the same strings.
+
+| Word | Fold and delete the apostrophe | This site's search | UAX #29 | NLTK |
+|---|---|---|---|---|
+| 'Cos | `cos` | `cos` | `Cos` | `'Cos` |
+| Shi'ite | `shiite` | `shi` `ite` | `Shi'ite` | `Shi'ite` |
+| cont'd | `contd` | `cont` `d` | `cont'd` | `cont` `'d` |
+| Hawai'i | `hawaii` | `hawai` `i` | `Hawai'i` | `Hawai` `'` `i` |
+| O'Rourke | `orourke` | `o` `rourke` | `O'Rourke` | `O'Rourke` |
+
+The NLTK column is from version 3.9.1. The tokenizer's treatment of apostrophes is not stable across versions: version 3.10.4 gives `'` `Cos` for the first word and leaves *Hawai'i* whole. That instability is itself an argument for normalizing these forms by an explicit rule.
+
+The reasons, word by word:
+
+- **Shi'ite** and **Hawai'i** are each also written without the apostrophe, as *Shiite* and *Hawaii*. Deleting the apostrophe maps both spellings of each to one term, `shiite` and `hawaii`, which is what a searcher typing either spelling needs. Splitting at the apostrophe does not: `shi` `ite` and `hawai` `i` match neither *Shiite* nor *Hawaii*.
+- **O'Rourke** is normally written with its apostrophe, but a searcher may type the name without it. The form `orourke` matches the queries `O'Rourke` and `ORourke`. The split form `o` `rourke` matches `O'Rourke` and `O Rourke`, and it lets the name match a bare *Rourke*. Either is defensible if documents and queries are treated alike. `orourke` is the more precise.
+- **cont'd** abbreviates *continued*. Deleting the apostrophe gives `contd`, which matches the other common abbreviation *contd.* and does not match *continued*. Mapping it to `continued` needs a table of abbreviations, which is asymmetric expansion and not a normalization rule.
+- **'Cos** is an informal *because*. Folding gives `cos`, and so do two of the three tokenizers after lowercasing. That term collides with the abbreviation of *cosine* and with the island of Cos. Keeping the leading apostrophe, as this version of NLTK does, avoids the collision and then misses the spelling *cos*, which is the same word. The suggested form is `cos`, with the collision accepted as the price.
+
+No single rule is clearly right for all five. *Shi'ite* and *Hawai'i* argue for deleting apostrophes, and the same rule turns *it's* into `its`, one of the two harmful merges found on Reuters above.
+
+**Problem 2 (repairing the expansion table).** In the five-document collection, the expansion table missed document 4, *WINDOWS update failed*. Extend the table so that a search for the operating system finds it. Give the documents each of the three queries then retrieves and the number of postings lists each query reads.
+
+*Solution.* The index keeps case, so `WINDOWS` is an index term of its own, with the postings list 4. An all-capital form can stand for the operating system or for the plural in a headline, so it is added to the rows of both `Windows` and `windows`, and not to the row of `window`:
+
+| Query term | Matches index terms | Documents | Lists read |
+|---|---|---|---|
+| `window` | `window`, `windows` | 2, 3, 5 | 2 |
+| `windows` | `Windows`, `windows`, `window`, `WINDOWS` | 1, 2, 3, 4, 5 | 4 |
+| `Windows` | `Windows`, `WINDOWS` | 1, 4 | 2 |
+
+The query `Windows` now retrieves both operating-system stories and still excludes the three documents about panes and seats. The query `windows` retrieves the whole collection. The repair costs one more postings list on two of the three queries, and it had to be made by hand: the table was complete only for the forms someone thought of.
+
+**Problem 3 (one word stored four ways).** A collection stores the word *fiancé* in four ways: *ﬁancé* with the ligature U+FB01 and a precomposed *é*; the same with *e* followed by the combining accent U+0301; *FIANCÉ* in capitals; and the unaccented *fiance*. Give the length of each in code points under the four normalization forms. Find how many distinct strings remain after lowercasing, after case folding, after NFKC followed by case folding, and after this article's full sequence.
+
+*Solution.* The ligature is one code point, and only the compatibility forms split it into *f* and *i*. The accented letter is one code point when composed and two when decomposed.
+
+| Stored form | As stored | NFC | NFD | NFKC | NFKD |
+|---|---|---|---|---|---|
+| ﬁancé, precomposed é | 5 | 5 | 6 | 6 | 7 |
+| ﬁancé, combining accent | 6 | 5 | 6 | 6 | 7 |
+| FIANCÉ | 6 | 6 | 7 | 6 | 7 |
+| fiance | 6 | 6 | 6 | 6 | 6 |
+
+- Lowercasing leaves four distinct strings. It changes only the capitals, and *fiancé* from the third form still differs from the two ligature forms and from *fiance*.
+- Case folding leaves three. It expands the ligature, so the first and third forms both become the six code points of *fiancé* with a precomposed *é*. The second form keeps its combining accent and is a different string of seven code points.
+- NFKC followed by case folding leaves two: the three accented forms are now one string, and *fiance* is the other.
+- The full sequence (NFKD, remove the combining marks, case-fold) leaves one, `fiance`.
+
+Each step merges what the one before could not, and the last merge is the one with a cost: in French *fiancé* and the verb form *fiance* are different words.
+
+**Problem 4 (nine types through two rules).** Apply case folding, and then the deletion of periods and apostrophes, to the nine types *U.S.A.*, *USA*, *usa*, *U.S*, *us*, *US*, *it's*, *its* and *Its*. Give the classes after each rule and say which merges are harmful.
+
+*Solution.* Case folding leaves six classes: `u.s.a.`, `usa` (from *USA* and *usa*), `u.s`, `us` (from *us* and *US*), `it's`, and `its` (from *its* and *Its*). The merge of *US* with *us* is harmful, since one is the country and the other the pronoun. The other two merges join forms of one word.
+
+Deleting periods and apostrophes leaves three classes: `usa` (now also from *U.S.A.*), `us` (now also from *U.S*), and `its` (now also from *it's*). The merge of *U.S.A.* with *USA* is the one the rule is meant for. The merge of *U.S* with the pronoun is harmful, and it is the larger of the two country merges on Reuters, where *U.S* occurs 5,675 times. The merge of *it's* with *its* joins a contraction to a possessive.
+
+Nine types have become three terms. One of the three, `usa`, holds only forms of one word.
+
 ## What we have learned
 
-Normalization decides which tokens become one term, and each decision trades precision for recall. Equivalence classes are cheap and fixed at indexing time. Asymmetric expansion is more expressive, but only as complete as its table, and it costs something on every query. On Reuters, case folding removes 17.7 percent of the types. Most of what it merges is the harmless *oil*, *Oil*, *OIL* pattern, and the harm sits in a few words such as *Fed*, *May*, and *U.S*. Unicode normalization and diacritic removal change nothing on this plain-ASCII collection, and a great deal on text from PDFs or other languages.
+Normalization decides which tokens become one term, and each decision trades precision for recall. Equivalence classes are cheap and fixed at indexing time. Asymmetric expansion is more expressive, but only as complete as its table, and it costs something on every query. On Reuters, case folding removes 17.7 percent of the types. Most of what it merges is the harmless *oil*, *Oil*, *OIL* pattern, and the harm sits in a few words such as *Fed*, *May*, and *U.S*. Unicode normalization and diacritic removal leave the vocabulary size unchanged on this collection, which is ASCII apart from one character, and change a great deal on text from PDFs or other languages.
 
-Every rule so far compares whole words. *Connected*, *connecting*, and *connection* remain three terms, though a searcher would usually accept any of them. Can word endings be removed as safely as capital letters? The next article, [[stemming-and-lemmatization|Stemming and Lemmatization]], takes up that question.
+Every rule so far compares whole words. *Connected*, *connecting*, and *connection* remain three terms, though a searcher would usually accept any of them. The next article, [[stemming-and-lemmatization|Stemming and Lemmatization]], treats the removal of word endings. It compares stemming with lemmatization, measures the errors of the main stemmers on the Reuters vocabulary, and reports what retrieval experiments show about when the reduction helps.
 
 ## References
 

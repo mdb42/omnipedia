@@ -364,5 +364,360 @@ def main():
           f(cosine({d: DOCS[d].get('car', 0) for d in NAMES}, {d: DOCS[d].get('auto', 0) for d in NAMES})))
 
 
+def reference_pass():
+    """Numbers added by the reference pass of November 2026: completed arguments and the
+    Worked problems sections of tf-idf, cosine-similarity, computing-vector-scores,
+    tf-idf-variants, document-similarity and vector-space-model-limits. Every value printed
+    in those articles is asserted here to the precision printed."""
+    print('\n== Reference pass (Nov 2026)')
+
+    def r(x, nd=3):
+        return round(x, nd)
+
+    def vec(v, terms=TERMS):
+        return [v.get(t, 0.0) for t in terms]
+
+    # ---------------------------------------------------------------- tf-idf
+    print('\n# tf-idf: Exercise 6.10 of the course text (term frequencies of Figure 6.9, IDFs of Figure 6.8)')
+    ex_tf = {'car': (27, 4, 24), 'auto': (3, 33, 0), 'insurance': (0, 33, 29), 'best': (14, 0, 17)}
+    ex_idf = {'car': 1.65, 'auto': 2.08, 'insurance': 1.62, 'best': 1.5}
+    ex_w = {t: tuple(c * ex_idf[t] for c in cs) for t, cs in ex_tf.items()}
+    for t, ws in ex_w.items():
+        print(f'  {t}: ' + ', '.join(f'{c} x {ex_idf[t]} = {w:.2f}' for c, w in zip(ex_tf[t], ws)))
+    assert [r(x, 2) for x in ex_w['car']] == [44.55, 6.60, 39.60]
+    assert [r(x, 2) for x in ex_w['auto']] == [6.24, 68.64, 0]
+    assert [r(x, 2) for x in ex_w['insurance']] == [0, 53.46, 46.98]
+    assert [r(x, 2) for x in ex_w['best']] == [21.00, 0, 25.50]
+    ci = [ex_w['car'][i] + ex_w['insurance'][i] for i in range(3)]
+    print('  score for car insurance (sum of the two weights):', [r(x, 2) for x in ci])
+    assert [r(x, 2) for x in ci] == [44.55, 60.06, 86.58]
+
+    print('# tf-idf: query auto insurance on the running example')
+    qa = {'auto': 1, 'insurance': 1}
+    ov, ti = scores('nnn.bnn', qa), scores('ntn.bnn', qa)
+    print('  overlap', ov, ranking(ov), ' tf-idf', {d: f(x) for d, x in ti.items()}, ranking(ti))
+    assert ov == {'d1': 1.0, 'd2': 1.0, 'd3': 5.0, 'd4': 0.0}
+    assert [r(ti[d]) for d in NAMES] == [0.301, 0.301, 1.505, 0]
+
+    print('# tf-idf: a fifth document (car 2, insurance 1, best 1) changes every IDF')
+    docs5 = dict(DOCS, d5={'car': 2, 'insurance': 1, 'best': 1})
+    idf5 = {t: idf(t, docs5) for t in TERMS}
+    print('  df', {t: df(t, docs5) for t in TERMS}, 'idf', {t: f(x) for t, x in idf5.items()})
+    assert [df(t, docs5) for t in TERMS] == [2, 4, 4, 3, 1, 2]
+    assert [r(idf5[t]) for t in TERMS] == [0.398, 0.097, 0.097, 0.222, 0.699, 0.398]
+    s5 = scores('ntn.bnn', QUERY, docs5)
+    print('  tf-idf scores for best car insurance:', {d: f(x) for d, x in s5.items()}, ranking(s5))
+    assert [r(s5[d]) for d in docs5] == [0.319, 0.678, 0.541, 0.485, 0.513]
+    assert ranking(s5) == ['d2', 'd3', 'd5', 'd4', 'd1']
+    assert r(idf('insurance') / idf('car'), 2) == 2.41 and r(idf5['insurance'] / idf5['car'], 2) == 2.29
+    # car x7 against insurance x3: the order reverses when d5 is added
+    assert (r(7 * idf('car')), r(3 * idf('insurance'))) == (0.875, 0.903)
+    assert (r(7 * idf5['car']), r(3 * idf5['insurance'])) == (0.678, 0.666)
+
+    # ---------------------------------------------------------------- cosine-similarity
+    print('\n# cosine: Cauchy-Schwarz on every pair of running-example vectors (ntn), and the law of cosines')
+    W = {d: weigh(c, 'ntn') for d, c in DOCS.items()}
+    q = weigh(QUERY, 'ntn')
+    allv = dict(W, q=q)
+    for a in allv:
+        for b in allv:
+            ab = dot(allv[a], allv[b])
+            assert abs(ab) <= length(allv[a]) * length(allv[b]) + 1e-12
+            d2 = sum((x - y) ** 2 for x, y in zip(vec(allv[a]), vec(allv[b])))
+            assert abs(d2 - (length(allv[a]) ** 2 + length(allv[b]) ** 2 - 2 * ab)) < 1e-12
+    print('  |a.b| <= |a||b| and |a-b|^2 = |a|^2 + |b|^2 - 2 a.b hold for all 25 pairs')
+
+    print('# cosine: three rankings of the unnormalized TF-IDF vectors')
+    dp = {d: dot(W[d], q) for d in NAMES}
+    cs = {d: cosine(W[d], q) for d in NAMES}
+    ln = {d: length(W[d]) for d in NAMES}
+    dist = {d: math.dist(vec(W[d]), vec(q)) for d in NAMES}
+    print('  dot', {d: f(x) for d, x in dp.items()}, ranking(dp))
+    print('  cos', {d: f(x) for d, x in cs.items()}, ranking(cs))
+    print('  dist', {d: f(x) for d, x in dist.items()}, sorted(NAMES, key=lambda d: dist[d]))
+    print('  length', {d: f(x) for d, x in ln.items()}, 'query', f(length(q)))
+    assert ranking(dp) == ['d3', 'd2', 'd1', 'd4'] and ranking(cs) == ['d1', 'd3', 'd2', 'd4']
+    assert sorted(NAMES, key=lambda d: dist[d]) == ['d1', 'd2', 'd3', 'd4']
+    for d in NAMES:                                    # dot = |q| |d| cos
+        assert abs(dp[d] - length(q) * ln[d] * cs[d]) < 1e-12
+    half = {d: dp[d] - ln[d] ** 2 / 2 for d in NAMES}   # distance ranking = ranking by q.d - |d|^2/2
+    print('  q.d - |d|^2/2:', {d: f(x) for d, x in half.items()}, ranking(half))
+    assert ranking(half) == sorted(NAMES, key=lambda d: dist[d])
+    assert [r(half[d]) for d in NAMES] == [0.008, -0.162, -0.400, -3.331]
+    print(f'  d1 against d3: cosine ratio {cs["d1"] / cs["d3"]:.3f}, length ratio {ln["d3"] / ln["d1"]:.3f}')
+    assert r(cs['d1'] / cs['d3']) == 1.329 and r(ln['d3'] / ln['d1']) == 2.462
+    assert r(ln['d1'] * cs['d1']) == 0.304 and r(ln['d3'] * cs['d3']) == 0.564
+    assert r(ln['d2'] * cs['d2']) == 0.313 and r(ln['d4'] * cs['d4']) == 0.224
+
+    print('# cosine: inner-product search reduced to nearest-neighbor search by one extra coordinate')
+    M = max(ln.values())
+    extra = {d: math.sqrt(max(0.0, M * M - ln[d] ** 2)) for d in NAMES}
+    aug = {d: math.sqrt(sum((x - y) ** 2 for x, y in zip(vec(W[d]), vec(q))) + extra[d] ** 2) for d in NAMES}
+    print(f'  M = {M:.3f}; extra coordinate', {d: f(x) for d, x in extra.items()},
+          '; distance from (q, 0)', {d: f(x) for d, x in aug.items()}, sorted(NAMES, key=lambda d: aug[d]))
+    assert r(M) == 2.611 and [r(extra[d]) for d in NAMES] == [2.573, 2.505, 2.372, 0]
+    assert [r(aug[d]) for d in NAMES] == [2.594, 2.593, 2.559, 2.605]
+    assert sorted(NAMES, key=lambda d: aug[d]) == ranking(dp)
+    for d in NAMES:
+        assert abs(aug[d] ** 2 - (length(q) ** 2 + M * M - 2 * dp[d])) < 1e-12
+
+    print('# cosine: Exercise 6.15 of the course text (normalize the Exercise 6.10 vectors), then rank for car insurance')
+    order = ['car', 'auto', 'insurance', 'best']
+    lens = [math.sqrt(sum(ex_w[t][i] ** 2 for t in order)) for i in range(3)]
+    norm = {t: tuple(ex_w[t][i] / lens[i] for i in range(3)) for t in order}
+    print('  lengths', [r(x, 2) for x in lens])
+    for t in order:
+        print(f'  {t}:', [r(x) for x in norm[t]])
+    assert [r(x, 2) for x in lens] == [49.65, 87.25, 66.52]
+    assert [r(x) for x in norm['car']] == [0.897, 0.076, 0.595]
+    assert [r(x) for x in norm['auto']] == [0.126, 0.787, 0]
+    assert [r(x) for x in norm['insurance']] == [0, 0.613, 0.706]
+    assert [r(x) for x in norm['best']] == [0.423, 0, 0.383]
+    for i in range(3):
+        assert abs(sum(norm[t][i] ** 2 for t in order) - 1) < 1e-12
+    s01 = [norm['car'][i] + norm['insurance'][i] for i in range(3)]
+    ql = math.sqrt(1.65 ** 2 + 1.62 ** 2)
+    sidf = [(1.65 * norm['car'][i] + 1.62 * norm['insurance'][i]) / ql for i in range(3)]
+    print('  query weights 1, 1:', [r(x) for x in s01], '; query idf normalized', (r(1.65 / ql), r(1.62 / ql)), ':', [r(x) for x in sidf])
+    assert [r(x) for x in s01] == [0.897, 0.688, 1.301]
+    assert (r(1.65 / ql), r(1.62 / ql)) == (0.714, 0.701) and [r(x) for x in sidf] == [0.640, 0.483, 0.920]
+    assert [r(x / math.sqrt(2)) for x in s01] == [0.635, 0.487, 0.920]
+    assert r(ql) == 2.312 and r(ql * ql, 4) == 5.3469
+    assert [r(1.65 / ql * norm['car'][i]) for i in range(3)] == [0.640, 0.054, 0.425]
+    assert [r(1.62 / ql * norm['insurance'][i]) for i in range(3)] == [0, 0.429, 0.495]
+    assert [r(sum(ex_w[t][i] ** 2 for t in order), 2) for i in range(3)] == [2464.64, 7612.98, 4425.53]
+
+    print('# cosine: the three novels, query jealous gossip with and without query normalization')
+    novels = {'SaS': {'affection': 115, 'jealous': 10, 'gossip': 2},
+              'PaP': {'affection': 58, 'jealous': 7},
+              'WH': {'affection': 20, 'jealous': 11, 'gossip': 6, 'wuthering': 38}}
+    nv = {k: weigh(c, 'lnc') for k, c in novels.items()}
+    unnorm = {k: nv[k].get('jealous', 0) + nv[k].get('gossip', 0) for k in novels}
+    print('  sum of normalized jealous and gossip weights:', {k: f(x) for k, x in unnorm.items()},
+          '; divided by sqrt 2:', {k: f(x / math.sqrt(2)) for k, x in unnorm.items()})
+    assert [r(unnorm[k]) for k in ('WH', 'SaS', 'PaP')] == [0.870, 0.851, 0.555]
+    assert [r(unnorm[k] / math.sqrt(2)) for k in ('WH', 'SaS', 'PaP')] == [0.615, 0.601, 0.393]
+    assert [r(nv['SaS'][t]) for t in ('affection', 'jealous', 'gossip')] == [0.789, 0.515, 0.335]
+
+    print('# cosine: how many copies of the headline put it first by dot product')
+    for k in (1, 2, 3):
+        print(f'  {k} copies: dot {k * dp["d1"]:.3f} against d3 {dp["d3"]:.3f}')
+    assert r(dp['d3'] / dp['d1']) == 1.853 and 2 * dp['d1'] > dp['d3'] > dp['d1']
+    assert r(2 * dp['d1']) == 0.212
+
+    # ---------------------------------------------------------------- computing-vector-scores
+    print('\n# computing: term-at-a-time and document-at-a-time for the query auto insurance (lnc.btn)')
+    lens_l = lnc_lengths()
+    tr = taat_trace(['auto', 'insurance'])
+    for t, wq, acc in tr:
+        print(f'  after {t} (w_tq {f(wq)}):', {d: f(x) for d, x in acc.items()})
+    fin = {d: tr[-1][2][d] / lens_l[d] for d in tr[-1][2]}
+    print('  normalized:', {d: f(x) for d, x in fin.items()}, ranking(fin))
+    assert [r(tr[0][2][d]) for d in ('d2', 'd3')] == [0.301, 0.445]
+    assert [r(tr[1][2][d]) for d in ('d2', 'd3', 'd1')] == [0.301, 0.836, 0.301]
+    assert [r(fin[d]) for d in ('d1', 'd2', 'd3')] == [0.174, 0.127, 0.379] and 'd4' not in fin
+    for row in daat_trace(['auto', 'insurance'], k=1):
+        print('   DAAT', row[0], f(row[1]), row[2], [(d, f(s)) for s, d in row[3]])
+    steps = [(x[0], x[2]) for x in daat_trace(['auto', 'insurance'], k=1)]
+    assert steps == [('d1', 'push'), ('d2', 'discard'), ('d3', 'replace d1')]
+
+    print('# computing: champion lists on the running example, query best car insurance, K = 2')
+    wl = {d: weigh(c, 'lnc') for d, c in DOCS.items()}
+    exact = taat_trace(['best', 'car', 'insurance'])[-1][2]
+    exact = {d: exact[d] / lens_l[d] for d in exact}
+    for rr in (1, 2):
+        champ = {t: sorted((d for d in NAMES if t in wl[d]), key=lambda d: (-wl[d][t], d))[:rr] for t in QUERY}
+        cand = sorted(set(d for c in champ.values() for d in c))
+        top = sorted(cand, key=lambda d: -exact[d])[:2]
+        print(f'  r = {rr}: champion lists {champ}, candidates {cand}, top 2 {top}; exact top 2 {ranking(exact)[:2]}')
+        assert (top == ranking(exact)[:2]) == (rr == 2)
+    print('  lnc weights:', {t: {d: f(wl[d][t]) for d in NAMES if t in wl[d]} for t in QUERY})
+    assert [r(wl[d]['best']) for d in ('d2', 'd3', 'd4')] == [0.551, 0.453, 0.443]
+    assert [r(wl[d]['car']) for d in ('d1', 'd2', 'd4')] == [0.577, 0.719, 0.503]
+    assert [r(wl[d]['insurance']) for d in ('d1', 'd3')] == [0.577, 0.589]
+
+    # ---------------------------------------------------------------- tf-idf-variants
+    print('\n# variants: Exercise 6.19 of the course text (digital cameras), lnc.ltc, N = 10,000,000')
+    n19 = 10_000_000
+    df19 = {'digital': 10_000, 'video': 100_000, 'cameras': 50_000}
+    qtf, dtf = {'digital': 1, 'cameras': 1}, {'digital': 1, 'video': 1, 'cameras': 2}
+    qw = {t: (1 + math.log10(c)) * math.log10(n19 / df19[t]) for t, c in qtf.items()}
+    dw = {t: 1 + math.log10(c) for t, c in dtf.items()}
+    dn = math.sqrt(sum(x * x for x in dw.values()))
+    prod = {t: qw[t] * dw[t] / dn for t in qw}
+    print('  idf', {t: f(math.log10(n19 / n)) for t, n in df19.items()}, 'query weights', {t: f(x) for t, x in qw.items()})
+    print('  document wf', {t: f(x) for t, x in dw.items()}, 'length', f(dn), 'normalized', {t: f(x / dn) for t, x in dw.items()})
+    print('  products', {t: f(x) for t, x in prod.items()}, 'score', f(sum(prod.values())))
+    assert [r(math.log10(n19 / df19[t])) for t in ('digital', 'video', 'cameras')] == [3.0, 2.0, 2.301]
+    assert r(dn) == 1.922 and [r(dw[t] / dn) for t in ('digital', 'video', 'cameras')] == [0.520, 0.520, 0.677]
+    assert [r(prod[t]) for t in ('digital', 'cameras')] == [1.561, 1.558] and r(sum(prod.values()), 2) == 3.12
+
+    print('# variants: lnc.ltc in full for d2 and d4')
+    qlc = weigh(QUERY, 'ltc')
+    for d in ('d2', 'd4'):
+        w_raw = weigh(DOCS[d], 'lnn')
+        print(f'  {d}: wf', {t: f(x) for t, x in w_raw.items()}, 'length', f(length(w_raw)),
+              'normalized', {t: f(x) for t, x in wl[d].items()},
+              'products', {t: f(wl[d].get(t, 0) * qlc[t]) for t in qlc}, 'score', f(dot(wl[d], qlc)))
+    assert [r(wl['d2'][t]) for t in ('auto', 'best', 'car')] == [0.423, 0.551, 0.719]
+    assert [r(wl['d2'].get(t, 0) * qlc[t]) for t in ('best', 'car', 'insurance')] == [0.197, 0.257, 0]
+    assert [r(wl['d4'][t]) for t in ('best', 'car', 'loan', 'rate')] == [0.443, 0.503, 0.546, 0.503]
+    assert [r(wl['d4'].get(t, 0) * qlc[t]) for t in ('best', 'car', 'insurance')] == [0.159, 0.180, 0]
+    assert r(dot(wl['d2'], qlc)) == 0.455 and r(dot(wl['d4'], qlc)) == 0.339
+
+    print('# variants: pivoted normalization of the lnc lengths, pivot = their mean')
+    p = sum(lens_l.values()) / N
+    num = {d: dot(weigh(DOCS[d], 'lnn'), qlc) for d in NAMES}          # before document normalization
+    print(f'  pivot {p:.3f}; numerators', {d: f(x) for d, x in num.items()})
+    assert r(p) == 2.310 and [r(num[d]) for d in NAMES] == [1.220, 1.074, 1.480, 0.994]
+    piv_rows = {}
+    for s in (1.0, 0.75, 0.5):
+        div = {d: (1 - s) * p + s * lens_l[d] for d in NAMES}
+        sc = {d: num[d] / div[d] for d in NAMES}
+        piv_rows[s] = (div, sc)
+        print(f'  s = {s}: divisors', {d: f(x) for d, x in div.items()}, 'scores', {d: f(x) for d, x in sc.items()}, ranking(sc))
+    assert [r(piv_rows[0.75][0][d]) for d in NAMES] == [1.876, 2.349, 2.233, 2.780]
+    assert [r(piv_rows[0.75][1][d]) for d in NAMES] == [0.650, 0.457, 0.663, 0.358]
+    assert [r(piv_rows[0.5][0][d]) for d in NAMES] == [2.021, 2.336, 2.259, 2.623]
+    assert [r(piv_rows[0.5][1][d]) for d in NAMES] == [0.604, 0.460, 0.655, 0.379]
+    assert ranking(piv_rows[1.0][1]) == ['d1', 'd3', 'd2', 'd4']
+    assert ranking(piv_rows[0.75][1]) == ranking(piv_rows[0.5][1]) == ['d3', 'd1', 'd2', 'd4']
+    # slope at which d1 and d3 tie: num1 / ((1-s) p + s l1) = num3 / ((1-s) p + s l3)
+    n1, n3, l1, l3 = num['d1'], num['d3'], lens_l['d1'], lens_l['d3']
+    s_tie = p * (n3 - n1) / (p * (n3 - n1) + n1 * l3 - n3 * l1)
+    print(f'  d1 and d3 tie at s = {s_tie:.3f}')
+    assert r(n1 * l3) == 2.694 and r(n3 * l1) == 2.563 and r(n3 - n1) == 0.260
+    assert r((n1 * l3 - n3 * l1) / (p * (n3 - n1))) == 0.218
+    assert (r(0.25 * p), r(0.75 * l1), r(0.5 * p), r(0.5 * l1)) == (0.577, 1.299, 1.155, 0.866)
+    # hand arithmetic quoted in the worked problems of tf-idf-variants
+    assert r(dn * dn) == 3.693 and r(math.sqrt(9 + math.log10(200) ** 2)) == 3.781
+    assert r(sum(prod.values()) / math.sqrt(9 + math.log10(200) ** 2)) == 0.825
+    assert r(lens_l['d2'] ** 2) == 5.579 and r(lens_l['d4'] ** 2) == 8.623
+    assert r(s_tie) == 0.821
+
+    # ---------------------------------------------------------------- document-similarity
+    print('\n# similarity: the course assignment on the running example, intermediate vectors')
+    for name, sch in [('tf', 'nnc'), ('tf-idf', 'ntc'), ('wf-idf', 'ltc')]:
+        raw_v = {d: weigh(c, sch[:2] + 'n') for d, c in DOCS.items()}
+        V = {d: weigh(c, sch) for d, c in DOCS.items()}
+        print(f'  {name}: lengths', {d: f(length(raw_v[d])) for d in NAMES})
+        for t in TERMS:
+            print(f'    {t}:', [f(V[d].get(t, 0)) for d in NAMES])
+    tfv = {d: weigh(c, 'nnc') for d, c in DOCS.items()}
+    ltv = {d: weigh(c, 'ltc') for d, c in DOCS.items()}
+    assert [r(length(weigh(DOCS[d], 'nnn'))) for d in NAMES] == [1.732, 5.477, 3.742, 6.164]
+    assert [r(length(weigh(DOCS[d], 'ltn'))) for d in NAMES] == [0.444, 0.403, 0.606, 1.090]
+    assert [r(tfv['d2'][t]) for t in ('auto', 'best', 'car')] == [0.183, 0.365, 0.913]
+    assert [r(tfv['d4'][t]) for t in ('best', 'car', 'loan', 'rate')] == [0.324, 0.487, 0.649, 0.487]
+    assert [r(tfv['d3'][t]) for t in ('auto', 'best', 'insurance')] == [0.802, 0.267, 0.535]
+    assert [r(ltv['d2'][t]) for t in ('auto', 'best', 'car')] == [0.748, 0.404, 0.527]
+    assert [r(ltv['d3'][t]) for t in ('auto', 'best', 'insurance')] == [0.734, 0.206, 0.647]
+    assert [r(ltv['d4'][t]) for t in ('best', 'car', 'loan', 'rate')] == [0.149, 0.169, 0.885, 0.408]
+    assert [r(ltv['d1'][t]) for t in ('car', 'insurance', 'rate')] == [0.282, 0.678, 0.678]
+    assert r(19 / math.sqrt(30 * 38)) == 0.563                          # tf, d2 and d4
+    sq = math.sqrt
+    tf_pairs = [5 / sq(3 * 30), 2 / sq(3 * 14), 6 / sq(3 * 38), 5 / sq(30 * 14), 19 / sq(30 * 38), 2 / sq(14 * 38)]
+    assert [r(x) for x in tf_pairs] == [0.527, 0.309, 0.562, 0.244, 0.563, 0.087]
+    assert r(tf_pairs[4], 4) == 0.5627 and r(tf_pairs[2], 4) == 0.5620
+    for (a, b), x in zip([('d1', 'd2'), ('d1', 'd3'), ('d1', 'd4'), ('d2', 'd3'), ('d2', 'd4'), ('d3', 'd4')], tf_pairs):
+        assert abs(dot(tfv[a], tfv[b]) - x) < 1e-12
+    assert [r(tfv['d1'][t]) for t in ('car', 'insurance', 'rate')] == [0.577, 0.577, 0.577]
+    nt_ = {d: weigh(c, 'ntc') for d, c in DOCS.items()}
+    assert (r(nt_['d1']['car'] * nt_['d4']['car']), r(nt_['d1']['rate'] * nt_['d4']['rate'])) == (0.040, 0.235)
+    assert r(dot(nt_['d1'], nt_['d4'])) == 0.275
+    assert (r(ltv['d1']['car'] * ltv['d4']['car']), r(ltv['d1']['rate'] * ltv['d4']['rate'])) == (0.048, 0.277)
+    assert r(dot(ltv['d1'], ltv['d4'])) == 0.324 and r(ltv['d1']['insurance'] * ltv['d3']['insurance']) == 0.439
+    assert r(dot(ltv['d2'], ltv['d3'])) == 0.632 and 10_788 ** 2 == 116_380_944
+    assert r(tfv['d2']['best'] * tfv['d4']['best']) == 0.118 and r(tfv['d2']['car'] * tfv['d4']['car']) == 0.444
+    assert r(ltv['d2']['auto'] * ltv['d3']['auto']) == 0.549 and r(ltv['d2']['best'] * ltv['d3']['best']) == 0.083
+    ntv = {d: weigh(c, 'ntc') for d, c in DOCS.items()}
+    assert r(ntv['d2']['auto'] * ntv['d3']['auto']) == 0.338 and r(ntv['d2']['best'] * ntv['d3']['best']) == 0.039
+    assert r(ntv['d1']['insurance'] * ntv['d3']['insurance']) == 0.374
+    print('  top pairs: tf d2-d4 = 0.118 + 0.444; tf-idf d2-d3 = 0.338 + 0.039, d1-d3 = 0.374; wf-idf d2-d3 = 0.549 + 0.083')
+
+    print('# similarity: d2 as a query against the inverted index (tf-idf, cosine-normalized)')
+    acc = {}
+    for t in TERMS:
+        if t in ntv['d2']:
+            for d in NAMES:
+                if d != 'd2' and t in ntv[d]:
+                    acc.setdefault(d, []).append((t, ntv['d2'][t] * ntv[d][t]))
+    for d, parts in acc.items():
+        print(f'  {d}:', ' + '.join(f'{t} {f(x)}' for t, x in parts), '=', f(sum(x for _, x in parts)))
+    assert [(d, r(sum(x for _, x in parts))) for d, parts in acc.items()] == [('d3', 0.376), ('d4', 0.154), ('d1', 0.239)]
+    assert sum(len(v) for v in acc.values()) == 5
+    assert [r(x) for _, x in acc['d4']] == [0.032, 0.122]
+
+    print('# similarity: sizes')
+    n = 10_788
+    print(f'  pairs of {n}: {n * (n - 1) // 2}; dense float32 similarity matrix {n * n * 4 / 1e6:.1f} MB; '
+          f'a term in 15,000 of 30,000 documents: {15_000 * 14_999 // 2} partial products, '
+          f'{15_000 * 14_999 / 2 / 449_985_000:.3f} of all pairs')
+    assert n * (n - 1) // 2 == 58_185_078 and r(n * n * 4 / 1e6, 1) == 465.5
+    assert 15_000 * 14_999 // 2 == 112_492_500 and r(15_000 * 14_999 / 2 / 449_985_000) == 0.250
+
+    def dense_bytes(n_docs):                     # an n x n matrix of 4-byte values
+        return n_docs * n_docs * 4
+    assert r(dense_bytes(30_000) / 1e9, 1) == 3.6 and dense_bytes(10 ** 6) / 1e12 == 4
+    assert dense_bytes(n) == 465_523_776
+
+    # ---------------------------------------------------------------- vector-space-model-limits
+    print('\n# limits: the jaguar example, cosines before and after the update')
+    jt = ['jaguar', 'car', 'cat', 'speed']
+    q0 = dict(zip(jt, (1, 0, 0, 0)))
+    rel = [dict(zip(jt, (1, 0, 1, 1))), dict(zip(jt, (1, 0, 1, 0)))]
+    non = [dict(zip(jt, (1, 1, 0, 1)))]
+    qm = {t: max(0.0, q0[t] + 0.75 * sum(v[t] for v in rel) / 2 - 0.15 * non[0][t]) for t in jt}
+    unseen = dict(zip(jt, (0, 0, 1, 1)))
+    print('  qm', qm, 'length', f(length(qm)))
+    for name, v in [('cat 1', rel[0]), ('cat 2', rel[1]), ('car', non[0]), ('cat, no jaguar', unseen)]:
+        print(f'  {name}: cos q0 {f(cosine(q0, v))}, cos qm {f(cosine(qm, v))}')
+    assert [r(qm[t]) for t in jt] == [1.6, 0, 0.75, 0.225] and r(length(qm)) == 1.781
+    assert [r(cosine(q0, v)) for v in rel + non + [unseen]] == [0.577, 0.707, 0.577, 0]
+    assert [r(cosine(qm, v)) for v in rel + non + [unseen]] == [0.835, 0.933, 0.592, 0.387]
+
+    print('# limits: Rocchio on the running example with gamma = 0 (d1 and d3 relevant)')
+    V = {d: weigh(c, 'ntc') for d, c in DOCS.items()}
+    qn = weigh(QUERY, 'ntc')
+    qg = rocchio(qn, [V['d1'], V['d3']], [], gamma=0.0)
+    cg = {d: cosine(qg, V[d]) for d in NAMES}
+    print('  qm', {t: f(qg[t]) for t in TERMS}, 'cosines', {d: f(x) for d, x in cg.items()})
+    assert [r(qg[t]) for t in TERMS] == [0.310, 0.401, 0.464, 1.323, 0, 0.254]
+    assert [r(cg[d]) for d in NAMES] == [0.794, 0.433, 0.682, 0.128]
+
+    print('# limits: cosines between term vectors (rows of the count matrix)')
+    rows = {t: {d: DOCS[d].get(t, 0) for d in NAMES} for t in TERMS}
+    for a, b in [('car', 'auto'), ('car', 'insurance'), ('auto', 'insurance'), ('car', 'loan'), ('loan', 'insurance')]:
+        print(f'  {a}, {b}: {f(cosine(rows[a], rows[b]))}')
+    assert r(cosine(rows['car'], rows['auto'])) == 0.267 and r(cosine(rows['car'], rows['insurance'])) == 0.076
+    assert r(cosine(rows['auto'], rows['insurance'])) == 0.849 and r(cosine(rows['car'], rows['loan'])) == 0.507
+    assert cosine(rows['loan'], rows['insurance']) == 0
+    assert [r(length(rows[t])) for t in ('car', 'auto', 'insurance', 'loan')] == [5.916, 3.162, 2.236, 4.0]
+    assert r(math.sqrt(350), 2) == 18.71 and r(5 / math.sqrt(350)) == 0.267
+    # hand arithmetic quoted in the worked problems of vector-space-model-limits
+    assert [r(dot(qm, v)) for v in rel + non + [unseen]] == [2.575, 2.35, 1.825, 0.975]
+    assert r(length(qm) ** 2, 4) == 3.1731
+    assert r(cosine(qm, rel[0]) - cosine(qm, non[0])) == 0.243
+    cfull = {d: cosine(rocchio(qn, [V['d1'], V['d3']], [V['d2']]), V[d]) for d in NAMES}
+    assert [r(cfull[d]) for d in NAMES] == [0.802, 0.348, 0.671, 0.117]
+    assert r(cg['d3'] - cg['d2']) == 0.249 and r(cfull['d3'] - cfull['d2']) == 0.323
+
+    print('# limits: the unit query that maximizes mean similarity to relevant minus nonrelevant documents')
+    diff = {t: (V['d1'].get(t, 0) + V['d3'].get(t, 0)) / 2 - V['d2'].get(t, 0) for t in TERMS}
+    nd = length(diff)
+    qopt = {t: x / nd for t, x in diff.items()}
+
+    def gap(qv):
+        qv = {t: x / length(qv) for t, x in qv.items()}
+        return (dot(qv, V['d1']) + dot(qv, V['d3'])) / 2 - dot(qv, V['d2'])
+    qr = rocchio(qn, [V['d1'], V['d3']], [V['d2']])
+    print('  optimal direction', {t: f(x) for t, x in qopt.items()}, 'gap', f(gap(qopt)),
+          '; original query gap', f(gap(qn)), '; Rocchio query gap', f(gap(qr)))
+    assert abs(gap(qopt) - nd) < 1e-12 and gap(qopt) > gap(qr) > gap(qn)
+    assert [r(qopt[t]) for t in TERMS] == [0.005, -0.272, -0.683, 0.594, 0, 0.328]
+    assert [r(gap(x)) for x in (qopt, qr, qn)] == [1.035, 0.388, 0.176]
+
+
 if __name__ == '__main__':
     main()
+    reference_pass()

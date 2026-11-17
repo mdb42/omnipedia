@@ -1,15 +1,15 @@
 ---
 title: Finding Similar Documents
-summary: Comparing every pair of documents in a collection with cosine similarity. Why the problem is quadratic, three implementations and their benchmarks from my course assignment, sparse matrices, inverted-index methods that skip pairs sharing no terms, how many pairs share a term in Reuters-21578, what the weighting changes on a four-document example, and approximate methods for very large collections.
+summary: Comparing every pair of documents in a collection with cosine similarity. Why the problem is quadratic, three implementations and their benchmarks from my course assignment, sparse matrices, inverted-index methods that skip pairs sharing no terms, how many pairs share a term in the 10,788 stories of the Reuters-21578 subset distributed with NLTK, what the weighting changes on a four-document example, the assignment solved on that example, and approximate methods for very large collections.
 tags: information retrieval, vector space model, cosine similarity, implementation, performance
 topic: vector-space-model
 ---
 
-Which two documents of this topic's running example are most alike: the car review and the car-loan page, which both repeat *car*, or the car review and the auto-insurance page, which share the rarer word *auto*? The answer depends on the weighting, as we will see. A harder question hides behind it. Four documents have six pairs, but a collection of 30,000 has nearly 450 million. How do we find the most similar pairs in a whole collection, and what does it cost?
+Which two documents of this topic's running example are most alike: the car review and the car-loan page, which both repeat *car*, or the car review and the auto-insurance page, which share the rarer word *auto*? The answer depends on the weighting. With raw counts it is the first pair, and with TF-IDF or sublinear weights it is the second. A harder problem hides behind it. Four documents have six pairs, but a collection of 30,000 has nearly 450 million. Finding the most similar pairs in a whole collection costs time that grows with the square of its size, and this article measures that cost and the ways to reduce it.
 
 [[cosine-similarity|Cosine similarity]] is symmetric: it compares any two vectors, not only a query with a document. Comparing documents with each other supports many tasks. It can find duplicates and near-duplicates, suggest related articles, offer a "more like this" link, and group documents for [[text-clustering|clustering]]. The most demanding form of the task is **all-pairs similarity**: find the $k$ most similar pairs of documents in an entire collection. That was the third assignment in the course, and this article uses my solution, [HW03 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW03), to show why the problem is hard and how much the implementation matters.
 
-Here is the route. First we count the pairs and see why the problem is quadratic. Then we look at the assignment's three implementations, their benchmarks, and the memory limit that the fastest one meets. Next we use the [[inverted-index|inverted index]] to skip pairs that share no term, and count how much that saves on Reuters-21578. Finally we return to the running example and see how the weighting changes which pairs come out on top.
+Here is the route. First we count the pairs and see why the problem is quadratic. Then we look at the assignment's three implementations, their benchmarks, and the memory limit that the fastest one meets. Next we use the [[inverted-index|inverted index]] to skip pairs that share no term, and count how much that saves on 10,788 Reuters news stories. Finally we return to the running example, see how the weighting changes which pairs come out on top, and solve the assignment on it in full.
 
 ## Why all-pairs is quadratic
 
@@ -40,7 +40,7 @@ I wrote three implementations behind a common interface, with a factory that cho
 - **Parallel**: the same computation divided into tiles, each covering a block of documents compared against another block. Each task copies its blocks' weight vectors to a worker process. The worker returns every pair with nonzero similarity, and the parent process selects the top $k$ with a heap.
 - **Sparse**: the weighted collection as a sparse matrix in compressed sparse row (CSR) format. All pairwise cosines are computed at once by scikit-learn's `cosine_similarity`, and the top $k$ are selected with NumPy's `argpartition`, which finds the largest values without fully sorting.
 
-How do the three compare as the collection grows?
+The benchmarks below compare the three as the collection grows.
 
 ## Benchmarks
 
@@ -64,17 +64,17 @@ I measured all three on collections of increasing size, on my own machine. Times
 
 {{figure: benchmarks.svg | The benchmark table on logarithmic axes. On such a plot a cost proportional to N squared is a straight line of slope 2, drawn dotted through the standard implementation's first point. Notice that the standard implementation follows it closely. The parallel version starts high, because of its fixed start-up cost, and crosses the standard one near 3,000 documents. The sparse version is lowest at every size.}}
 
-Logarithmic axes turn the question "how fast does the cost grow?" into "how steep is the line?". If time is $c N^a$, then $\log(\text{time}) = \log c + a \log N$, a straight line of slope $a$. Over the three largest sizes, the slopes are 2.05 for the standard implementation, 1.46 for the parallel one and 1.35 for the sparse one.
+Logarithmic axes turn the question "how fast does the cost grow?" into "how steep is the line?". If time is $c N^a$, then $\log(\text{time}) = \log c + a \log N$, a straight line of slope $a$. Over the three largest sizes, the least-squares slopes of $\log(\text{time})$ against $\log N$ are 2.05 for the standard implementation, 1.46 for the parallel one and 1.35 for the sparse one.
 
-The standard implementation is in the quadratic regime already. The other two grow more slowly over this range, presumably for two reasons. Part of their time goes to work that grows roughly linearly with $N$, such as building the weighted vectors and starting workers. And pairs with no shared term cost the sparse product nothing. As $N$ grows, the quadratic part must eventually dominate, and their slopes should approach 2 as well.
+The standard implementation is in the quadratic regime already. The other two grow more slowly over this range. The benchmarks do not say why, and the following explanation is a hypothesis, not a measurement. Part of their time goes to work that grows roughly linearly with $N$, such as building the weighted vectors and starting workers. And pairs with no shared term cost the sparse product nothing. If that is right, the quadratic part dominates as $N$ grows and their slopes approach 2 as well. A run at a larger size would test it.
 
-The sparse version is fast. Does it have a cost the timings do not show?
+The sparse version is fast, but it has a cost the timings do not show.
 
 ## The memory wall
 
 The sparse implementation computes the entire similarity matrix at once. Its time is excellent, but its memory grows with the number of document pairs that share at least one term. In a collection where common words survive [[stop-words|stop-word removal]], a large fraction of pairs share some term, so the "sparse" result can be nearly dense.
 
-In the 10,788 news stories of Reuters-21578, 84% of the 58 million pairs share at least one word even after a 33-word stop list is removed. Words such as *said* occur in most stories (measurements below). At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes. A nearly full sparse matrix would need more, since it stores an index alongside each value. At a million documents the dense matrix would need 4 terabytes.
+Reuters-21578 has 21,578 news stories. The subset distributed with the NLTK toolkit, the one [[term-statistics|term statistics]] measures, has 10,788 of them. In those 10,788 stories, 84% of the 58 million pairs share at least one word even after a 33-word stop list is removed. Words such as *said* occur in most stories (measurements below). At 30,000 documents, a dense matrix of 4-byte floats would need 3.6 gigabytes. A nearly full sparse matrix would need more, since it stores an index alongside each value. At a million documents the dense matrix would need 4 terabytes.
 
 The time cost is quadratic, and so, unless the computation is restructured, is the memory cost. The standard remedy is to process the matrix in blocks of rows, keeping only each block's best candidates before moving on. That preserves the speed of vectorized code while bounding memory.
 
@@ -88,11 +88,9 @@ The work then depends on the postings lists rather than on $N^2$. A term with do
 
 The running example of this topic (four documents, introduced in [[tf-idf|TF-IDF weighting]]) shows the accounting on a small scale. Its postings lists have document frequencies 2 (*auto*), 3 (*best*), 3 (*car*), 2 (*insurance*), 1 (*loan*) and 2 (*rate*).
 
-**Check your understanding.** The collection has $4 \times 3 / 2 = 6$ pairs. Will the inverted-index method compute fewer partial products than that, or more?
+**Example (more products than pairs).** The collection has $4 \times 3 / 2 = 6$ pairs, and the inverted-index method computes more partial products than that, nine. Each list generates one partial product for each pair of documents within it, $\mathit{df}_t(\mathit{df}_t - 1)/2$, so the terms generate $1 + 3 + 3 + 1 + 0 + 1 = 9$. Every one of the six pairs shares at least one term, so the method skips nothing here and does more multiplications than comparing every pair would. A pair that shares $m$ terms receives $m$ partial products, one from each shared term's list.
 
-More. Each list generates one partial product for each pair of documents within it, so the terms generate $1 + 3 + 3 + 1 + 0 + 1 = 9$. Every one of the six pairs shares at least one term, so the method skips nothing here and does more multiplications than comparing every pair would. A pair that shares $m$ terms receives $m$ partial products, one from each shared term's list.
-
-On a real collection the balance depends on the common terms. The table counts, for all 10,788 documents of Reuters-21578 (words lowercased, no stemming), the pairs that share at least one word and the partial products the inverted-index method would compute, $\sum_t \mathit{df}_t(\mathit{df}_t - 1)/2$:
+On a real collection the balance depends on the common terms. The table counts, for the 10,788 documents of the NLTK subset of Reuters-21578 (words lowercased, no stemming), the pairs that share at least one word and the partial products the inverted-index method would compute, $\sum_t \mathit{df}_t(\mathit{df}_t - 1)/2$:
 
 | Terms indexed | Pairs sharing a term | Partial products | Products per pair |
 |---|---|---|---|
@@ -118,7 +116,7 @@ For web-scale collections, even these methods are too slow, and systems accept a
 - **MinHash** signatures estimate the overlap between documents' sets of word sequences, the basis of [[near-duplicate-detection|near-duplicate detection]] on the web (Broder, 1997).
 - **Random-projection** signatures estimate cosine similarity directly (Charikar, 2002).
 
-Both reduce the problem from all pairs to the few pairs that matter. Speed aside, which pairs count as "most similar" depends on the weights. Back to the running example.
+Both reduce the problem from all pairs to the candidate pairs that share a signature. Speed aside, which pairs count as "most similar" depends on the weights. Back to the running example.
 
 ## What the weighting changes
 
@@ -145,11 +143,81 @@ That is a reminder of what these measures see. A tempting reading is that the to
 
 In a collection containing exact or near duplicates, those pairs rank at the top under every scheme, with cosine values at or near 1. That is why duplicate detection is often the first practical use of an all-pairs comparison.
 
+## Worked problems
+
+The first problem is the course's third assignment, the one whose implementations were benchmarked above, stated for the running example so that it can be solved by hand. The other two are posed on the same example and on the figures of this article. All numbers are computed by `tools/experiments/vsm/running_example.py`.
+
+**Problem 1 (the assignment on four documents).** For the four documents of the running example, compute the cosine similarity of every pair under each of three weightings: raw term frequency (tf), term frequency times $\log_{10}(N/\mathit{df})$ (tf-idf), and $1 + \log_{10} \mathit{tf}$ times the same IDF (wf-idf). Report the three most similar pairs under each.
+
+*Solution.* The most similar pair is the car review and the car-loan page under tf, and the car review and the auto-insurance page under the other two weightings. The method is the one the implementations use: weight every document's vector once, divide it by its length once, and then take the dot product of each pair over the terms the two share.
+
+*Raw term frequency.* The vectors are the columns of the count matrix. Their lengths are $\sqrt{1 + 1 + 1} = \sqrt{3} \approx 1.732$ for $d_1$, $\sqrt{1 + 4 + 25} = \sqrt{30} \approx 5.477$ for $d_2$, $\sqrt{9 + 1 + 4} = \sqrt{14} \approx 3.742$ for $d_3$ and $\sqrt{4 + 9 + 16 + 9} = \sqrt{38} \approx 6.164$ for $d_4$. Normalized:
+
+| Term | $d_1$ | $d_2$ | $d_3$ | $d_4$ |
+|---|---|---|---|---|
+| auto | 0 | 0.183 | 0.802 | 0 |
+| best | 0 | 0.365 | 0.267 | 0.324 |
+| car | 0.577 | 0.913 | 0 | 0.487 |
+| insurance | 0.577 | 0 | 0.535 | 0 |
+| loan | 0 | 0 | 0 | 0.649 |
+| rate | 0.577 | 0 | 0 | 0.487 |
+
+Each cosine is a sum over shared terms, most easily written with the counts and the two lengths:
+
+| Pair | Shared terms | Cosine |
+|---|---|---|
+| $d_1$, $d_2$ | car | $(1 \times 5)/(\sqrt{3}\sqrt{30}) = 0.527$ |
+| $d_1$, $d_3$ | insurance | $(1 \times 2)/(\sqrt{3}\sqrt{14}) = 0.309$ |
+| $d_1$, $d_4$ | car, rate | $(1 \times 3 + 1 \times 3)/(\sqrt{3}\sqrt{38}) = 0.562$ |
+| $d_2$, $d_3$ | auto, best | $(1 \times 3 + 2 \times 1)/(\sqrt{30}\sqrt{14}) = 0.244$ |
+| $d_2$, $d_4$ | best, car | $(2 \times 2 + 5 \times 3)/(\sqrt{30}\sqrt{38}) = 0.563$ |
+| $d_3$, $d_4$ | best | $(1 \times 2)/(\sqrt{14}\sqrt{38}) = 0.087$ |
+
+The top three are ($d_2$, $d_4$) at 0.563, ($d_1$, $d_4$) at 0.562 and ($d_1$, $d_2$) at 0.527. The first two are separated only in the fourth decimal, 0.5627 against 0.5620.
+
+*TF-IDF.* The weighted vectors are the columns of the TF-IDF matrix in [[tf-idf|TF-IDF weighting]], with lengths 0.444, 0.737, 1.093 and 2.611, and the normalized vectors are tabulated in [[cosine-similarity|cosine similarity]]. For the two closest pairs:
+
+- ($d_2$, $d_3$) share *auto* and *best*: $0.408 \times 0.827 + 0.339 \times 0.114 = 0.338 + 0.039 = 0.376$.
+- ($d_1$, $d_3$) share *insurance*: $0.678 \times 0.551 = 0.374$.
+
+The third is ($d_1$, $d_4$) at 0.275, through *car* and *rate*: $0.282 \times 0.144 + 0.678 \times 0.346 = 0.040 + 0.235$ (products from unrounded weights).
+
+*wf-idf.* Each count $\mathit{tf}$ is replaced by $1 + \log_{10} \mathit{tf}$ before the IDF is applied. The headline's counts are all 1, so its vector is unchanged. The lengths are 0.444, 0.403, 0.606 and 1.090. Normalized:
+
+| Term | $d_1$ | $d_2$ | $d_3$ | $d_4$ |
+|---|---|---|---|---|
+| auto | 0 | 0.748 | 0.734 | 0 |
+| best | 0 | 0.404 | 0.206 | 0.149 |
+| car | 0.282 | 0.527 | 0 | 0.169 |
+| insurance | 0.678 | 0 | 0.647 | 0 |
+| loan | 0 | 0 | 0 | 0.885 |
+| rate | 0.678 | 0 | 0 | 0.408 |
+
+The top pair is ($d_2$, $d_3$): $0.748 \times 0.734 + 0.404 \times 0.206 = 0.549 + 0.083 = 0.632$. Then ($d_1$, $d_3$), $0.678 \times 0.647 = 0.439$, and ($d_1$, $d_4$), $0.282 \times 0.169 + 0.678 \times 0.408 = 0.048 + 0.277 = 0.324$. The complete table of eighteen cosines is the one in "What the weighting changes". The car review's normalized weight on *car* falls from 0.913 under tf to 0.527 under wf-idf, and its normalized weight on *auto* rises from 0.183 to 0.748. That shift is what moves its nearest neighbor from the car-loan page to the auto-insurance page.
+
+**Problem 2 (one document as a query).** Using the inverted index and the normalized TF-IDF vectors, accumulate the similarities of the car review $d_2$ to every other document, listing each partial product.
+
+*Solution.* Five partial products give $d_3$ 0.376, $d_1$ 0.239 and $d_4$ 0.154. The car review contains *auto*, *best* and *car*, with normalized weights 0.408, 0.339 and 0.848. Reading the three postings lists and skipping $d_2$ itself:
+
+| Postings list | Document | Partial product | Accumulator after |
+|---|---|---|---|
+| auto | $d_3$ | 0.408 × 0.827 = 0.338 | $d_3$ 0.338 |
+| best | $d_3$ | 0.339 × 0.114 = 0.039 | $d_3$ 0.376 |
+| best | $d_4$ | 0.339 × 0.096 = 0.032 | $d_4$ 0.032 |
+| car | $d_1$ | 0.848 × 0.282 = 0.239 | $d_1$ 0.239 |
+| car | $d_4$ | 0.848 × 0.144 = 0.122 | $d_4$ 0.154 |
+
+(Accumulators are computed from unrounded products.) The lists of *insurance*, *loan* and *rate* are never opened, because $d_2$ does not contain those terms. This is CosineScore with a document in the place of the query, and with both sides normalized in advance. Doing the same for every document, and keeping only pairs in which the second document has the larger docID, computes each of the nine partial products of the collection exactly once.
+
+**Problem 3 (sizes).** (a) A collection of 30,000 documents has one term that occurs in half of them. Find how many partial products that term alone generates in the inverted-index method, as a count and as a fraction of all pairs. (b) Find the memory needed for a dense similarity matrix of 4-byte values for the 10,788 Reuters stories.
+
+*Solution.* (a) The term generates 112,492,500 partial products, a quarter of the number of pairs. A term in $\mathit{df}$ documents generates one product for each pair of them, $\mathit{df}(\mathit{df} - 1)/2 = 15{,}000 \times 14{,}999 / 2 = 112{,}492{,}500$. The collection has $30{,}000 \times 29{,}999 / 2 = 449{,}985{,}000$ pairs, and the ratio is 0.250. A term in a fraction $f$ of the documents costs about $f^2$ of the full quadratic computation, which is why a few very common terms dominate the work. (b) The matrix has $10{,}788^2 = 116{,}380{,}944$ entries, and at 4 bytes each that is 465.5 megabytes. Storing only the upper triangle, the 58,185,078 pairs, would halve it. At 30,000 documents the same matrix needs $9 \times 10^8 \times 4$ bytes, the 3.6 gigabytes quoted above.
+
 ## What we have learned
 
-All-pairs similarity is quadratic in the number of documents, in time and, for a one-shot sparse product, in memory. The assignment's benchmarks show the quadratic growth, the fixed cost of parallelism, and the large advantage of sparse-matrix code. The inverted index skips pairs that share no term, but on Reuters-21578 most pairs share a common word, and the real saving comes from setting the commonest terms aside. On the running example, the weighting decided the top pair, and the winning pair under wf-idf shares words without sharing a subject.
+All-pairs similarity is quadratic in the number of documents, in time and, for a one-shot sparse product, in memory. The assignment's benchmarks show the quadratic growth, the fixed cost of parallelism, and the large advantage of sparse-matrix code. The inverted index skips pairs that share no term, but in the 10,788 Reuters stories most pairs share a common word, and the real saving comes from setting the commonest terms aside. On the running example, the weighting decided the top pair, and the winning pair under wf-idf shares words without sharing a subject.
 
-That last point is the model's own limit, not the implementation's. The vectors know which words a document uses, and nothing about what they mean or how they relate. What else does the vector space model assume, where do those assumptions fail, and what came after it? The next article, [[vector-space-model-limits|Strengths and Limits of the Vector Space Model]], takes up that question.
+That last point is the model's own limit, not the implementation's. The vectors know which words a document uses, and nothing about what they mean or how they relate. The next article, [[vector-space-model-limits|Strengths and Limits of the Vector Space Model]], sets out what else the model assumes, where those assumptions fail, and what came after it.
 
 The running-example cosines and pair counts are computed by `tools/experiments/vsm/running_example.py`, the Reuters counts by `tools/experiments/vsm/reuters_pairs.py` (exact, no sampling), and the figure by `tools/figures/document-similarity.py`, all in the site repository.
 

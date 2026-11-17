@@ -103,3 +103,211 @@ if __name__ == "__main__":
         for seed, h in enumerate(rows):
             f.write(f"{seed}," + ",".join(f"{x:.6f}" for x in h) + "\n")
     print("wrote", out)
+
+    print('\n== Reference pass (Nov 2026)')
+    import math
+    f3 = lambda v: f"{v:.3f}"
+    start_w = np.array([[0.30, 0.15], [0.20, 0.15], [0.20, 0.20], [0.15, 0.30], [0.15, 0.20]])
+    start_d = np.full((K, N), 0.5)
+
+    # the M-step maximizes the bound in each block: no other distributions give a larger F for the same q
+    rng = np.random.default_rng(2026)
+    post1, _, w1, d1 = em_step(start_w, start_d)
+    F_star = lower_bound(w1, d1, post1)
+    for trial in range(2000):
+        a = rng.dirichlet(np.ones(M), size=K).T                 # any P(w|z)
+        b = rng.dirichlet(np.ones(K), size=N).T                 # any P(z|d)
+        assert lower_bound(a, d1, post1) <= F_star + 1e-12      # block P(w|z), with P(z|d) at its update
+        assert lower_bound(w1, b, post1) <= F_star + 1e-12      # block P(z|d), with P(w|z) at its update
+        assert lower_bound(a, b, post1) <= F_star + 1e-12
+    # the bound never exceeds the log-likelihood, and the E-step makes it tight
+    for trial in range(500):
+        a = rng.dirichlet(np.ones(M), size=K).T; b = rng.dirichlet(np.ones(K), size=N).T
+        q = rng.dirichlet(np.ones(K), size=(M, N)).transpose(0, 2, 1)   # w x z x d, any q_dw
+        assert lower_bound(a, b, q) <= loglik(a, b) + 1e-12
+        pq = em_step(a, b)[0]
+        assert abs(lower_bound(a, b, pq) - loglik(a, b)) < 1e-10
+    print(f"M-step is the maximum of the bound in each block (2,000 random alternatives); F* = {F_star:.4f}")
+    assert f"{F_star:.3f}" == "-15.397"
+
+    # the four levels reached from 20 random starts, and the solutions at each
+    sols = {}
+    for seed in range(20):
+        r2 = np.random.default_rng(seed)
+        a = r2.random((M, K)); a /= a.sum(0)
+        b = r2.random((K, N)); b /= b.sum(0)
+        for it in range(500):
+            _, _, a, b = em_step(a, b)
+        o = np.argsort(-a[0]); a, b = a[:, o], b[o]             # topic with more "ship" first
+        sols.setdefault(round(loglik(a, b), 2), []).append((seed, a, b))
+    levels = sorted(sols, reverse=True)
+    assert levels == [-10.55, -11.37, -11.61, -12.14] and [len(sols[l]) for l in levels] == [6, 2, 6, 6]
+    for l in levels:
+        distinct = []
+        for seed, a, b in sols[l]:
+            if not any(np.allclose(a, a2, atol=1e-4) and np.allclose(b, b2, atol=1e-4) for a2, b2 in distinct):
+                distinct.append((a, b))
+        print(f"level {l}: {len(sols[l])} starts, {len(distinct)} distinct solution(s)")
+        for a, b in distinct:
+            print("   P(w|z) rows:", np.round(a.T, 4).tolist(), " P(z1|d):", np.round(b[0], 4).tolist())
+        sols[l] = distinct
+    assert [len(sols[l]) for l in levels[:3]] == [1, 1, 1]
+    a, b = sols[-11.37][0]
+    assert np.allclose(a.T, [[2 / 7, 0, 0, 3 / 7, 2 / 7], [0, 1 / 3, 2 / 3, 0, 0]], atol=1e-6)
+    assert np.allclose(b[0], [2 / 3, 0, 1, 1, 1, 1], atol=1e-6)
+    a, b = sols[-11.61][0]
+    assert np.allclose(a.T, [[1 / 3, 0, 1 / 6, 1 / 2, 0], [0, 1 / 4, 1 / 4, 0, 1 / 2]], atol=1e-6)
+    assert np.allclose(b[0], [1, 0, 1, 0.5, 1, 0], atol=1e-6)
+    n1214 = len(sols[-12.14])
+    print("distinct solutions at -12.14:", n1214)
+    assert n1214 == 3
+    for a, b in sols[-12.14]:
+        assert abs(loglik(a, b) - (-12.136851176488)) < 1e-8
+    # every solution found puts each word occurrence wholly in one topic: all posteriors are 0 or 1
+    for l in levels:
+        for a, b in sols[l]:
+            p = em_step(a, b)[0]
+            assert np.all((p[C[:, None, :].repeat(K, 1) > 0] < 1e-6) | (p[C[:, None, :].repeat(K, 1) > 0] > 1 - 1e-6))
+
+    # each endpoint is a local maximum as far as random search can tell: no small perturbation raises the likelihood
+    r3 = np.random.default_rng(7)
+    for l in levels:
+        for a, b in sols[l]:
+            base = loglik(a, b)
+            for eps in (1e-2, 1e-3, 1e-4):
+                for trial in range(3000):
+                    a2 = (1 - eps) * a + eps * r3.dirichlet(np.ones(M), size=K).T
+                    b2 = (1 - eps) * b + eps * r3.dirichlet(np.ones(K), size=N).T
+                    assert loglik(a2, b2) <= base + 1e-12
+    print("no perturbation of any endpoint raised the log-likelihood (9,000 per endpoint)")
+    # the three solutions at the lowest level have exactly the same likelihood, 1/186,624
+    for a, b in sols[-12.14]:
+        assert abs(math.exp(loglik(a, b)) * 186624 - 1) < 1e-9
+
+    # From a start in which every parameter is positive, EM keeps every parameter positive: the zeros of the
+    # limit are approached, not reached. The traced start after 50 iterations, and 200 random positive starts.
+    # (In exact arithmetic that holds at every iteration. In double precision the smallest parameters shrink so
+    # fast that they underflow to exactly 0.0; the loop records when.)
+    a, b = start_w.copy(), start_d.copy()
+    first_zero, mins = None, {}
+    for it in range(1, 201):
+        _, _, a, b = em_step(a, b)
+        mins[it] = min(a.min(), b.min())
+        if first_zero is None and mins[it] == 0: first_zero = it
+    print("smallest parameter by iteration:", {i: f"{mins[i]:.1e}" for i in (5, 10, 15, 20, 30, 50)},
+          " first exact 0.0 in double precision at iteration", first_zero)
+    assert all(mins[i] > 0 for i in range(1, 15)) and first_zero == 15
+    assert f"{mins[5]:.1e}" == "5.5e-04" and 1e-49 < mins[10] < 1e-48
+    # the same iterations in exact rational arithmetic stay strictly positive
+    from fractions import Fraction as Fr
+    Cq = [[Fr(int(v)) for v in row] for row in C]
+    aq = [[Fr(str(v)) for v in row] for row in start_w.tolist()]
+    bq = [[Fr(1, 2)] * N for _ in range(K)]
+    for it in range(6):
+        cw = [[Fr(0)] * K for _ in range(M)]; cd = [[Fr(0)] * N for _ in range(K)]
+        for w_ in range(M):
+            for d_ in range(N):
+                if Cq[w_][d_] == 0: continue
+                den = sum(aq[w_][k] * bq[k][d_] for k in range(K))
+                for k in range(K):
+                    share = Cq[w_][d_] * aq[w_][k] * bq[k][d_] / den
+                    cw[w_][k] += share; cd[k][d_] += share
+        aq = [[cw[w_][k] / sum(cw[x][k] for x in range(M)) for k in range(K)] for w_ in range(M)]
+        bq = [[cd[k][d_] / sum(cd[x][d_] for x in range(K)) for d_ in range(N)] for k in range(K)]
+        assert all(v > 0 for row in aq for v in row) and all(v > 0 for row in bq for v in row)
+    assert np.allclose(np.array(aq, dtype=float), [list(map(float, r)) for r in aq])
+    a6, b6 = start_w.copy(), start_d.copy()
+    for it in range(6): _, _, a6, b6 = em_step(a6, b6)
+    assert np.allclose(np.array([[float(v) for v in r] for r in aq]), a6) and np.allclose(np.array([[float(v) for v in r] for r in bq]), b6)
+    r4 = np.random.default_rng(3)
+    for trial in range(200):
+        a = r4.dirichlet(np.ones(M), size=K).T + 1e-6; a /= a.sum(0)
+        b = r4.dirichlet(np.ones(K), size=N).T + 1e-6; b /= b.sum(0)
+        _, _, a2, b2 = em_step(a, b)
+        assert a2.min() > 0 and b2.min() > 0
+
+    # tempered E-step (Hofmann 1999b, eq. 9) for 'ship' in d3 at iteration 2
+    num = w1[0] * d1[:, 2]
+    assert [f3(v) for v in num] == ["0.187", "0.042"] and f3(num[0] / num.sum()) == "0.815"
+    for beta_t in (1.0, 0.75, 0.5, 0.25):
+        t = num ** beta_t
+        print(f"tempered posterior, beta = {beta_t}: {t[0] / t.sum():.4f}")
+    t = num ** 0.5
+    assert f3(t[0] / t.sum()) == "0.677"
+    assert [f"{v:.4f}" for v in t] == ["0.4320", "0.2060"] and f"{t.sum():.4f}" == "0.6380" and f3(0.4320 / 0.6380) == "0.677"
+
+    print("-- Worked problems (probabilistic-latent-semantic-analysis)")
+    best_w = np.array([[0.4, 0], [0.2, 0], [0.4, 0], [0, 0.6], [0, 0.4]])
+    best_d = np.array([[2 / 3, 1, 1, 0, 0, 0], [1 / 3, 0, 0, 1, 1, 1]])
+    assert np.allclose(pw_z, best_w, atol=1e-6) and np.allclose(pz_d, best_d, atol=1e-6)   # the fixed start's limit
+    # Problem 1: the best solution is a fixed point of EM, and its log-likelihood by hand
+    _, wt, w2, d2 = em_step(best_w, best_d)
+    assert np.allclose(w2, best_w) and np.allclose(d2, best_d)
+    assert np.allclose(wt.sum(2), [[2, 0], [1, 0], [2, 0], [0, 3], [0, 2]])
+    Pwd = best_w @ best_d
+    per_doc = (C * np.log(np.where(C > 0, Pwd, 1))).sum(0)
+    print("P(w|d1):", np.round(Pwd[:, 0], 4), " per-document log-likelihoods:", np.round(per_doc, 4), " total:", round(per_doc.sum(), 4))
+    assert [f3(v) for v in Pwd[:, 0]] == ["0.267", "0.133", "0.267", "0.200", "0.133"]
+    assert [f3(v) for v in per_doc] == ["-4.253", "-2.526", "-0.916", "-1.427", "-0.511", "-0.916"]
+    assert f3(per_doc.sum()) == "-10.549" and abs(per_doc.sum() - loglik(best_w, best_d)) < 1e-12
+    assert f3(2 * math.log(4 / 15) + math.log(0.2)) == "-4.253"
+    # Problem 2: folding in the new document 'boat trip' with the topics fixed
+    for pi0 in (0.1, 0.5, 0.9):
+        pi = np.array([pi0, 1 - pi0])
+        post_b = best_w[1] * pi / (best_w[1] * pi).sum()        # boat
+        post_t = best_w[4] * pi / (best_w[4] * pi).sum()        # trip
+        assert np.allclose(post_b, [1, 0]) and np.allclose(post_t, [0, 1])
+        assert np.allclose((post_b + post_t) / 2, [0.5, 0.5])
+    L = lambda p: math.log(0.2 * p) + math.log(0.4 * (1 - p))
+    assert all(L(0.5) >= L(p) for p in np.linspace(0.001, 0.999, 999))
+    print(f"fold-in of 'boat trip': mixture (0.5, 0.5), log-likelihood {L(0.5):.4f}, P(w|d) = {np.round(best_w @ [0.5, 0.5], 3)}")
+    assert f3(L(0.5)) == "-3.912" and np.allclose(best_w @ [0.5, 0.5], [0.2, 0.1, 0.2, 0.3, 0.2])
+    # Problem 3: parameter counts
+    n_par = lambda k_, m_, n_: (k_ * (m_ - 1), n_ * (k_ - 1), k_ * (m_ - 1) + n_ * (k_ - 1))
+    assert n_par(K, M, N) == (8, 6, 14)                         # from the shape of the six-document matrix
+    # Reuters: the article's formula applied to the sizes it quotes (arithmetic, not recomputed from the corpus)
+    assert n_par(20, 6855, 7769) == (137080, 147611, 284691) and n_par(20, 6855, 2 * 7769) == (137080, 295222, 432302)
+    # Problem 4: a start with identical topics and identical mixtures never moves
+    uni = C.sum(1) / C.sum()
+    for p in (0.5, 0.3):
+        a = np.stack([uni, uni], 1); b = np.vstack([np.full(N, p), np.full(N, 1 - p)])
+        pst, _, a2, b2 = em_step(a, b)
+        assert np.allclose(a2, a) and np.allclose(b2, b)
+        assert np.allclose(pst[:, 0, :], p)
+        assert f3(loglik(a, b)) == "-15.571"
+    print("identical topics and mixtures are a fixed point of EM at log-likelihood", round(loglik(a, b), 4))
+
+    print("-- Worked problems (evaluating-topic-models)")
+    # Problem 1: document completion by hand with the best pLSA fit
+    for first in ("ship",):
+        w_i = terms.index(first)
+        pi = np.array([0.5, 0.5])
+        for it in range(50):
+            pst = best_w[w_i] * pi / (best_w[w_i] * pi).sum(); pi = pst
+        assert np.allclose(pi, [1, 0])
+    p_boat, p_trip = float(best_w[1] @ pi), float(best_w[4] @ pi)
+    print(f"mixture inferred from 'ship': {pi}; P(boat) = {p_boat}, perplexity {1 / p_boat}; P(trip) = {p_trip}")
+    assert p_boat == 0.2 and 1 / p_boat == 5 and p_trip == 0
+    # Problems 2 to 4 check the ARITHMETIC of figures the article prints (document frequencies and perplexities from
+    # the Reuters scripts, and an invented panel). They do not recompute those figures from the corpus.
+    # Problem 2: one pair of the incoherent topic by hand (document frequencies from reuters_coherence_hand.py)
+    Nd, d_dutch, d_guild, d_both = 7769, 97, 37, 29
+    pmi = math.log((d_both / Nd) / ((d_dutch / Nd) * (d_guild / Nd)))
+    npmi = pmi / -math.log(d_both / Nd)
+    um = math.log((d_both + 1) / d_dutch)
+    print(f"dutch, guilders: ratio {(d_both * Nd) / (d_dutch * d_guild):.2f}, PMI {pmi:.3f}, -log P {-math.log(d_both / Nd):.3f}, NPMI {npmi:.3f}, UMass {um:.3f}")
+    assert f"{(d_both * Nd) / (d_dutch * d_guild):.1f}" == "62.8" and f3(pmi) == "4.140" and f3(-math.log(d_both / Nd)) == "5.591"
+    assert f3(npmi) == "0.740" and f3(um) == "-1.174" and f"{math.log(1 / 430):.2f}" == "-6.06"
+    assert [f"{v:.5f}" for v in (d_dutch / Nd, d_guild / Nd, d_both / Nd)] == ["0.01249", "0.00476", "0.00373"]
+    # first row of the article's table, for the corrected column heading: D(w_j) = 730 is 'oil', the higher-ranked word
+    assert f3(math.log(208 / 730)) == "-1.256" and f3(math.log(208 / 275)) == "-0.279"
+    # Problem 3: model precision and topic log odds for a hypothetical panel of eight readers
+    mp = 6 / 8
+    tlo = (6 * 0 + 2 * (math.log(0.002) - math.log(0.19))) / 8
+    print(f"hypothetical panel: model precision {mp}, one wrong choice {math.log(0.002) - math.log(0.19):.3f}, topic log odds {tlo:.3f}")
+    assert mp == 0.75 and f3(math.log(0.002) - math.log(0.19)) == "-4.554" and f3(tlo) == "-1.138"
+    # Problem 4: perplexity back to log-probabilities (figures printed in the article's Reuters table)
+    print(f"log 1174 = {math.log(1174):.4f}, log 2238 = {math.log(2238):.4f}, total {-78587 * math.log(1174):.0f}, ratio {2238 / 1174:.3f}")
+    assert f3(math.log(1174)) == "7.068" and f3(math.log(2238)) == "7.713" and f3(math.log(6855)) == "8.833"
+    assert round(-78587 * math.log(1174), -2) == -555500 and f"{2238 / 1174:.2f}" == "1.91" and f3(7.713 - 7.068) == "0.645"
+    print("all reference-pass checks passed")

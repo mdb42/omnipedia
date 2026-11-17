@@ -191,10 +191,180 @@ def part3():
     OUT['funnel'] = funnel
 
 
+# ---------------------------------------------------------------- Reference pass (Nov 2026)
+def reference_pass():
+    """Worked problems of what-is-information-retrieval and relevance, and the kappa computed in relevance."""
+    from fractions import Fraction as Fr
+    from itertools import permutations, product
+    print('\n== Reference pass (Nov 2026)')
+
+    # ---- what-is-information-retrieval, Problem 1: every AND/OR query over the three words
+    vec = {k: tuple(int(q in words(t)) for q in NEED_QUERY) for k, t, _ in NEED_DOCS}
+    rel = {k for k, _, r in NEED_DOCS if r}
+    pts = list(product((0, 1), repeat=3))
+    monotone = []
+    for bits in product((0, 1), repeat=8):
+        f = dict(zip(pts, bits))
+        if 0 < sum(bits) < 8 and all(f[a] <= f[b] for a in pts for b in pts
+                                     if all(x <= y for x, y in zip(a, b))):
+            monotone.append(f)
+    assert len(monotone) == 18
+    sets = {}
+    for f in monotone:
+        ret = frozenset(k for k, v in vec.items() if f[v])
+        sets[ret] = sets.get(ret, 0) + 1
+    table = {''.join(sorted(s)): (n, Fr(len(s & rel), len(s)), Fr(len(s & rel), len(rel))) for s, n in sets.items()}
+    for k, v in sorted(table.items(), key=lambda x: (len(x[0]), x[0])):
+        print(f'  WIR P1  {k:6s} queries {v[0]}  P {v[1]}  R {v[2]}')
+    assert table == {'AB': (4, Fr(1, 2), Fr(1, 3)), 'ABE': (1, Fr(1, 3), Fr(1, 3)), 'ABF': (6, Fr(1, 3), Fr(1, 3)),
+                     'ABCF': (3, Fr(1, 2), Fr(2, 3)), 'ABEF': (2, Fr(1, 4), Fr(1, 3)),
+                     'ABCEF': (2, Fr(2, 5), Fr(2, 3))}
+    assert max(v[1] for v in table.values()) == Fr(1, 2) and max(v[2] for v in table.values()) == Fr(2, 3)
+    assert all('D' not in k and 'A' in k and 'B' in k for k in table)
+    # the three queries behind ABCF: arctic; arctic OR climate; arctic OR (climate AND biodiversity)
+    named = {'arctic': lambda c, a, b: a, 'arctic OR climate': lambda c, a, b: a or c,
+             'arctic OR (climate AND biodiversity)': lambda c, a, b: a or (c and b)}
+    for name, g in named.items():
+        assert ''.join(sorted(k for k, v in vec.items() if g(*v))) == 'ABCF', name
+
+    # ---- Problem 2: the count ranking, cutoff by cutoff
+    order = sorted(vec, key=lambda k: (-sum(vec[k]), k))
+    assert order == list('ABFCED') and [sum(vec[k]) for k in order] == [3, 3, 2, 1, 1, 0]
+    rows, hits = [], 0
+    for i, k in enumerate(order, 1):
+        hits += k in rel
+        rows.append((hits, Fr(hits, i), Fr(hits, len(rel))))
+        print(f'  WIR P2  k={i} {k} relevant so far {hits}  P {Fr(hits, i)}  R {Fr(hits, len(rel))}')
+    assert [r[0] for r in rows] == [0, 1, 1, 2, 2, 3]
+    assert [r[1] for r in rows] == [0, Fr(1, 2), Fr(1, 3), Fr(1, 2), Fr(2, 5), Fr(1, 2)]
+    assert set(order[:2]) == set('AB') and set(order[:5]) == set('ABCEF')
+
+    # ---- Problem 3: scanning against reading postings (illustrative sizes)
+    total = 50e9 * 20e3
+    scan_s = total / 1e9
+    assert total == 1e15 and scan_s == 1e6 and scan_s / 0.2 == 5e6
+    entries = 0.01 * 50e9
+    lists = 3 * entries * 4
+    assert entries == 5e8 and lists == 6e9 and lists / 1e9 == 6.0
+    assert round(scan_s / (lists / 1e9)) == 166667 and lists / 1000 / 1e9 == 0.006
+    print(f'  WIR P3  scan {scan_s:.0e} s; machines for 0.2 s: {scan_s / 0.2:.0e}; three lists {lists:.0e} bytes '
+          f'= {lists / 1e9:.0f} s; ratio {scan_s / (lists / 1e9):,.0f}; per machine of 1000: {lists / 1e12 * 1e3:.0f} ms')
+
+    # ---- relevance: kappa for the two assessors (Cohen's and pooled marginals)
+    docs = sorted(ASSESSOR_A)
+    def agreement(x, y):
+        n = len(docs)
+        pa = Fr(sum(x[d] == y[d] for d in docs), n)
+        p1, p2 = Fr(sum(x.values()), n), Fr(sum(y.values()), n)
+        pe_cohen = p1 * p2 + (1 - p1) * (1 - p2)
+        p = (p1 + p2) / 2
+        pe_pooled = p * p + (1 - p) * (1 - p)
+        X, Y = {d for d in docs if x[d]}, {d for d in docs if y[d]}
+        return pa, pe_cohen, (pa - pe_cohen) / (1 - pe_cohen), pe_pooled, (pa - pe_pooled) / (1 - pe_pooled), Fr(len(X & Y), len(X | Y))
+    pa, pe, k, pep, kp, ov = agreement(ASSESSOR_A, ASSESSOR_B)
+    print(f'  REL kappa A,B: P(A) {pa}, P(E) {pe}, kappa {k} = {float(k):.3f}; pooled P(E) {pep} = {float(pep):.4f}, kappa {float(kp):.3f}')
+    assert (pa, pe, k) == (Fr(7, 12), Fr(1, 2), Fr(1, 6)) and pep == Fr(290, 576)
+    assert round(float(k), 3) == 0.167 and round(float(kp), 3) == 0.161 and round(float(pep), 3) == 0.503
+    assert sorted(d for d in docs if not ASSESSOR_A[d] and not ASSESSOR_B[d]) == ['f', 'h', 'i']
+
+    # ---- relevance, Problem 1: topical judgments against three readers' utility
+    useful = {'biologist': {'study'}, 'student': {'magazine'}, 'journalist': {'report', 'study', 'magazine'}}
+    totals = {}
+    for o in permutations(['report', 'study', 'magazine']):
+        first = {r: min(o.index(d) + 1 for d in u) for r, u in useful.items()}
+        totals[o] = (first['biologist'], first['student'], first['journalist'], sum(first.values()))
+        print('  REL P1 ', o, totals[o])
+    assert totals[('report', 'study', 'magazine')] == (2, 3, 1, 6)
+    assert totals[('report', 'magazine', 'study')] == (3, 2, 1, 6)
+    assert totals[('study', 'report', 'magazine')] == (1, 3, 1, 5)
+    assert totals[('study', 'magazine', 'report')] == (1, 2, 1, 4)
+    assert totals[('magazine', 'report', 'study')] == (3, 1, 1, 5)
+    assert totals[('magazine', 'study', 'report')] == (2, 1, 1, 4)
+    assert min(t[3] for t in totals.values()) == 4 and not any(t[:3] == (1, 1, 1) for t in totals.values())
+
+    # ---- relevance, Problem 2: union and intersection judgments
+    union = {d: int(ASSESSOR_A[d] or ASSESSOR_B[d]) for d in docs}
+    inter = {d: int(ASSESSOR_A[d] and ASSESSOR_B[d]) for d in docs}
+    pu = {s: p_at(r, union) for s, r in SYSTEMS.items()}
+    pi = {s: p_at(r, inter) for s, r in SYSTEMS.items()}
+    print('  REL P2  P@5 union', pu, 'intersection', pi)
+    assert pu == {'S1': 1.0, 'S2': 0.6, 'S3': 0.4} and pi == {'S1': 0.6, 'S2': 0.4, 'S3': 0.0}
+
+    # ---- relevance, Problem 3: a strict third assessor
+    C = {d: int(d in 'ac') for d in docs}
+    pa, pe, k, pep, kp, ov = agreement(ASSESSOR_A, C)
+    pc = {s: p_at(r, C) for s, r in SYSTEMS.items()}
+    print(f'  REL P3  A,C: overlap {ov}, P(A) {pa}, P(E) {pe}, kappa {k}; P@5 under C {pc}')
+    assert (ov, pa, pe, k) == (Fr(2, 7), Fr(7, 12), Fr(4, 9), Fr(1, 4))
+    assert pc == {'S1': 0.4, 'S2': 0.2, 'S3': 0.0}
+    assert agreement(ASSESSOR_A, ASSESSOR_B)[5] == Fr(4, 9)
+
+    # ---- relevance, Problem 4: click rules on clicks at l2, l4, l7
+    # the clicks in the order they were made; Last Click > Skip Above uses the click made last in time
+    # (Joachims et al., 2005, section 5.3, Strategy 2)
+    def click_prefs(order):
+        clicked = set(order)
+        every = [(i, j) for i in sorted(clicked) for j in range(1, i) if j not in clicked]
+        final = order[-1]
+        return every, [(final, j) for j in range(1, final) if j not in clicked]
+    prefs, last = click_prefs([2, 4, 7])
+    assert click_prefs([7, 4, 2]) == (prefs, [(2, 1)])          # same clicks, l2 clicked last
+    assert click_prefs([1, 3, 5]) == ([(3, 2), (5, 2), (5, 4)], [(5, 2), (5, 4)])   # the paper's example
+    clicks = {2, 4, 7}
+    print('  REL P4  Click > Skip Above', prefs, '; Last Click > Skip Above', last)
+    assert prefs == [(2, 1), (4, 1), (4, 3), (7, 1), (7, 3), (7, 5), (7, 6)] and len(prefs) == 7
+    assert last == [(7, 1), (7, 3), (7, 5), (7, 6)]
+
+    # ---- how-web-search-answers-a-query, Problem 1: MMR at lambda = 0.5
+    chosen, steps = mmr(0.5)
+    r = [{d: round(v, 3) for d, v in st['scores'].items()} for st in steps]
+    print('  WEB P1  lambda 0.5', chosen, r)
+    assert chosen == ['car1', 'cat1', 'car2']
+    assert r[0] == {'car1': 0.45, 'car2': 0.425, 'car3': 0.4, 'cat1': 0.35, 'cat2': 0.3}
+    assert r[1] == {'car2': 0.025, 'car3': 0.0, 'cat1': 0.3, 'cat2': 0.25}
+    assert r[2] == {'car2': 0.025, 'car3': 0.0, 'cat2': -0.1}
+    # Problem 2: the selection for every lambda on a grid; the threshold 14/17
+    q = {d: Fr(str(v)) for d, v in SIM_Q.items()}
+    same, cross = Fr(str(SAME)), Fr(str(CROSS))
+    # step 2: cat1 beats car2 iff lam (q[car2] - q[cat1] + same - cross) < same - cross
+    t2 = (same - cross) / (q['car2'] - q['cat1'] + same - cross)
+    assert t2 == Fr(14, 17) and round(float(t2), 4) == 0.8235
+    for i in range(1, 100):
+        lam = i / 100
+        want = (['car1', 'cat1', 'car2'] if lam < 14 / 17 else
+                ['car1', 'car2', 'cat1'] if lam < 7 / 8 else ['car1', 'car2', 'car3'])
+        got = mmr(lam)[0]
+        assert got == want, (lam, got)
+    # at step 3 after car1, cat1: car2 and cat2 pay the same penalty, so car2 (0.85 > 0.60) always wins;
+    # after car1, car2: car3 beats cat1 only when 0.8 lam - 0.8 (1 - lam) > 0.7 lam - 0.1 (1 - lam), lam > 7/8
+    t3 = (same - cross) / (q['car3'] - q['cat1'] + same - cross)
+    assert t3 == Fr(7, 8)
+    # cat2 never wins step 3 after car1, car2: same penalty as cat1, lower sim to the query
+    assert q['cat2'] < q['cat1'] and sim2('cat2', 'car1') == sim2('cat1', 'car1')
+    for lam, third in ((0.85, 'cat1'), (0.87, 'cat1'), (0.88, 'car3'), (0.95, 'car3')):
+        assert mmr(lam)[0][2] == third, (lam, mmr(lam)[0])
+    print('  WEB P2  thresholds 14/17 =', round(14 / 17, 4), 'and 7/8 =', 7 / 8, '; lambda 0.85:', mmr(0.85)[0], ' 0.9:', mmr(0.9)[0])
+
+    # Problem 3: the re-ranking slot
+    slot_ms, docs = 40, 300
+    per_doc = slot_ms / docs
+    assert round(per_doc, 3) == 0.133
+    assert slot_ms / 1.0 == 40 and -(-docs // 40) == 8            # 1 ms per document: 40 fit; 8 machines for 300
+    assert 20e6 * 1.0 / 1000 == 20000 and round(20000 / 3600, 2) == 5.56 and 300 * 1.0 / 1000 == 0.3
+    # Problem 4: a new feature adding 0.05 ms per document
+    new = per_doc + 0.05
+    page = OUT['budget_total'] - slot_ms + docs * new
+    assert dict((n, v) for n, v in OUT['budget'])['re-ranking of the top few hundred'] == slot_ms
+    assert round(docs * new, 1) == 55.0 and round(page, 6) == 215 and int(slot_ms / new) == 218
+    print(f'  WEB P3/P4  {per_doc:.4f} ms/doc; with feature {docs * new:.1f} ms; page {page:.0f} ms; '
+          f'documents that fit in 40 ms: {int(slot_ms / new)}')
+
+
 if __name__ == '__main__':
     part1()
     part2()
     part3()
+    reference_pass()
     out = Path(__file__).resolve().parent / 'data'
     out.mkdir(exist_ok=True)
     (out / 'worked_examples.json').write_text(json.dumps(OUT, indent=1), encoding='utf-8')

@@ -53,3 +53,51 @@ for name in ('A1 A2 A3 B', 'A1 B A2 A3'):
 k = 2
 print(f'  at k = 2, best E[rel] over orderings {max(v[0][1] for v in div.values()):.2f}; '
       f'best P(at least one) {max(v[1][1] for v in div.values()):.2f}')
+
+print('\n== Reference pass (Nov 2026)')
+def R(xs, n=2): return [round(x, n) for x in xs]
+def loss(order, k, probs, c0=1.0, c1=1.0):
+    return c0 * sum(1 - probs[d] for d in order[:k]) + c1 * sum(probs[d] for d in order[k:])
+
+print('Theorem (1/0 loss): L(S) = k + T - 2 sum_S p, least for the top k; Bayes set = {p > 1/2}')
+T = sum(P.values())
+assert abs(2 + T - 2 * (0.9 + 0.6) - 1.2) < 1e-12
+for k in range(5):   # over every subset of size k, the sorted top k has the least expected loss
+    for S in itertools.combinations(P, k):
+        L = sum(1 - P[d] for d in S) + sum(P[d] for d in P if d not in S)
+        assert abs(L - (k + T - 2 * sum(P[d] for d in S))) < 1e-12
+        assert L >= loss(sorted_order, k, P) - 1e-12
+allsets = [S for k in range(5) for S in itertools.combinations(P, k)]
+assert abs(min(sum(1 - P[d] for d in S) + sum(P[d] for d in P if d not in S) for S in allsets)
+           - sum(min(p, 1 - p) for p in P.values())) < 1e-12
+assert max(v[0][1] for v in div.values()) == 1.2 and max(v[1][1] for v in div.values()) == 1.0 and len(div) == 24
+
+print('Worked problem 1')
+Q = {'a': 0.7, 'b': 0.3, 'c': 0.45, 'd': 0.85, 'e': 0.1}
+so = sorted(Q, key=lambda d: -Q[d])
+er = [sum(Q[d] for d in so[:k]) for k in range(1, 6)]
+assert R(er) == [0.85, 1.55, 2.0, 2.3, 2.4]
+assert R([x / k for k, x in enumerate(er, 1)], 3) == [0.85, 0.775, 0.667, 0.575, 0.48]
+assert R([loss(so, k, Q) for k in range(6)]) == [2.4, 1.7, 1.3, 1.4, 1.8, 2.6]
+for k in range(1, 6):
+    assert abs(er[k - 1] - max(sum(Q[d] for d in o[:k]) for o in itertools.permutations(Q))) < 1e-12
+print('Worked problem 2')
+assert R([loss(so, k, Q, 1, 3) for k in range(6)]) == [7.2, 4.8, 3.0, 2.2, 2.0, 2.6]
+assert [d for d in so if Q[d] > 1 / 4] == so[:4] and [d for d in so if Q[d] > 3 / 4] == so[:1]
+print('Worked problem 3')
+sense3 = {'A1': 'A', 'A2': 'A', 'B': 'B', 'C': 'C'}
+pr3 = {'A': 0.5, 'B': 0.3, 'C': 0.2}
+def stats(order):
+    er_ = [sum(pr3[sense3[d]] for d in order[:k]) for k in range(1, 5)]
+    one_ = [sum(pr3[s] for s in pr3 if any(sense3[d] == s for d in order[:k])) for k in range(1, 5)]
+    rr = sum(pr3[s] / min(i for i, d in enumerate(order, 1) if sense3[d] == s) for s in pr3)
+    return er_, one_, rr
+e1, o1, r1 = stats(('A1', 'A2', 'B', 'C'))
+e2, o2, r2 = stats(('A1', 'B', 'C', 'A2'))
+assert R(e1) == [0.5, 1.0, 1.3, 1.5] and R(e2) == [0.5, 0.8, 1.0, 1.5]
+assert R(o1) == [0.5, 0.5, 0.8, 1.0] and R(o2) == [0.5, 0.8, 1.0, 1.0]
+assert round(r1, 3) == 0.650 and round(r2, 3) == 0.717
+allo = [stats(o) for o in itertools.permutations(sense3)]
+assert len(allo) == 24 and abs(max(a[2] for a in allo) - r2) < 1e-12
+assert not any(a[0][1] >= 1.0 - 1e-9 and a[1][1] >= 0.8 - 1e-9 for a in allo)
+print('   all asserts passed')

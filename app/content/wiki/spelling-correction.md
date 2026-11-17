@@ -5,7 +5,7 @@ tags: information retrieval, text processing, spelling correction, edit distance
 topic: text-processing-and-indexing
 ---
 
-Suppose the thesis student, searching the four Arctic sentences, types `artic climate`. The index's dictionary holds `arctic`, from d1, d2, and d4, but not `artic`, so the first query word matches nothing. A user who types `retreival` against a dictionary that holds *retrieval* has the same problem. The Reuters-21578 stories add a harder case. The misspelling *goverment* occurs 8 times in the collection, so it *is* in the dictionary, beside *government* with 1,730 occurrences. How can a system decide, quickly and from the dictionary alone, which word the user meant?
+Suppose the thesis student, searching the four Arctic sentences, types `artic climate`. The index's dictionary holds `arctic`, from d1, d2, and d4, but not `artic`, so the first query word matches nothing. A user who types `retreival` against a dictionary that holds *retrieval* has the same problem. The Reuters-21578 stories add a harder case. The misspelling *goverment* occurs 8 times in the collection, so it *is* in the dictionary, beside *government* with 1,730 occurrences. How can a system decide, quickly and from the dictionary alone, which word the user meant? It prefers the dictionary word nearest to what was typed, and among equally near words the most frequent one.
 
 **Spelling correction** is that decision. *Retreival* and *retrieval* differ by two swapped letters. Measured by the standard edit distance, they are two operations apart, or one if swapping two adjacent letters counts as a single operation. The task is to settle on *retrieval* quickly, without proposing *retrial* or *reversal*. A related problem arises with names. *Muller* and *Mueller*, or *Chebyshev* and *Tchebycheff*, are the same name spelled differently, and matching them requires knowing how they sound rather than how they are written.
 
@@ -28,9 +28,7 @@ Both principles need a precise way to say how near two strings are.
 
 The **edit distance**, or **Levenshtein distance** (Levenshtein, 1966), between two strings is the minimum number of single-character insertions, deletions, and substitutions that transform one into the other. *Cat* and *cut* are at distance 1 (one substitution). *Kitten* and *sitting* are at distance 3: substitute *s* for *k*, substitute *i* for *e*, and insert *g*.
 
-**Check your understanding.** What is the edit distance from the student's `artic` to *arctic*?
-
-It is 1: one insertion, the missing *c*.
+**Example (the student's typo).** The edit distance from the student's `artic` to *arctic* is 1: one insertion, the missing *c*. No shorter sequence exists, since the strings differ.
 
 Here is the idea in one sentence. The cheapest edit sequence for two whole strings ends with one of three possible last moves, so its cost follows from the costs for shorter prefixes, which can be computed first.
 
@@ -40,13 +38,38 @@ $$D[i][j] = \min \begin{cases} D[i-1][j] + 1 & \text{(delete } a_i\text{)} \\ D[
 
 where $[a_i \ne b_j]$ is 1 if the characters differ and 0 if they are equal.
 
-The recurrence follows from asking what the last operation of a cheapest edit sequence could be. Consider turning $a_1 \dots a_i$ into $b_1 \dots b_j$, and look at the final characters $a_i$ and $b_j$. There are three cases:
+**Why the recurrence is correct.** An edit sequence may change the same position several times and in any order, so "the last operation" of a sequence is not obviously an operation on the last characters. The proof therefore goes in two steps. First, the distance equals the cost of the cheapest *alignment* of the two strings. Second, cheapest alignments obey the recurrence. The dynamic program is the one published by Wagner and Fischer (1974).
 
-- **$a_i$ was deleted.** The rest of the work turned $a_1 \dots a_{i-1}$ into all of $b_1 \dots b_j$. That costs at best $D[i-1][j]$, plus one for the deletion.
-- **$b_j$ was inserted at the end.** That leaves $a_1 \dots a_i$ to become $b_1 \dots b_{j-1}$, at best $D[i][j-1]$, plus one.
-- **Neither.** Then $a_i$ ended up as $b_j$, either unchanged, for free, or by one substitution. The prefixes were matched at best for $D[i-1][j-1]$.
+An **alignment** of $a$ and $b$ is a sequence of columns of three kinds: a pair $(a_i, b_j)$, a character of $a$ alone $(a_i, -)$, or a character of $b$ alone $(-, b_j)$. Reading the top entries from left to right must give $a$, and reading the bottom entries must give $b$. The **cost** of an alignment is the number of its columns that are not a pair of equal characters. For *kitten* and *sitting*, this alignment has cost 3, from its first, fifth and seventh columns:
 
-Those cases cover every possibility, so the cheapest of the three is the distance. The first row and column are the cases where one prefix is empty: turning $i$ characters into nothing takes $i$ deletions. Each cell depends only on the cells above, to the left, and diagonally above-left. Filling the table row by row, left to right, therefore always has the needed values ready.
+```text
+k i t t e n -
+s i t t i n g
+```
+
+**Lemma.** The edit distance between $a$ and $b$ is the least cost of an alignment of $a$ and $b$.
+
+*Proof.* *The distance is at most the least cost.* An alignment of cost $c$ gives $c$ edits that turn $a$ into $b$: working through the columns from left to right, delete the character of each column $(a_i, -)$, insert the character of each column $(-, b_j)$, and substitute $b_j$ for $a_i$ in each pair of unequal characters. Pairs of equal characters need no edit.
+
+*The least cost is at most the distance.* We show by induction on $k$ that if $k$ edits turn $a$ into $b$, then some alignment of $a$ and $b$ has cost at most $k$. For $k = 0$ the strings are equal, and pairing each character with itself costs 0. For $k \ge 1$, let the first edit turn $a$ into $a'$. The other $k - 1$ edits turn $a'$ into $b$, so by the induction hypothesis there is an alignment $A'$ of $a'$ and $b$ of cost at most $k - 1$. Change $A'$ into an alignment of $a$ and $b$ according to the first edit:
+
+- *The edit substituted a character at position $p$.* Then $a$ and $a'$ differ only there. Replace the top entry $a'_p$ of its column by $a_p$. If the column was $(a'_p, -)$ its cost is unchanged, and if it was a pair its cost changes by at most 1.
+- *The edit deleted $a_p$.* Then $a'$ is $a$ without that character. Add a column $(a_p, -)$ to $A'$ immediately before the column that holds the next character of $a$, or at the end if there is none. The top row now reads $a$, and the cost rises by 1.
+- *The edit inserted a character,* which is $a'_p$. Find its column in $A'$. If the column is $(a'_p, -)$, remove it, and the cost falls by 1. If it is a pair $(a'_p, b_j)$, replace it by $(-, b_j)$, which costs 1 where the pair cost 0 or 1.
+
+In each case the top row reads $a$, the bottom row still reads $b$, and the cost is at most $(k - 1) + 1 = k$. $\blacksquare$
+
+**Theorem.** The table defined by $D[i][0] = i$, $D[0][j] = j$ and the recurrence above holds, in $D[i][j]$, the edit distance between $a_1 \dots a_i$ and $b_1 \dots b_j$.
+
+*Proof.* By the lemma it is enough to show that the least alignment cost of the two prefixes, call it $C[i][j]$, satisfies the same boundary values and recurrence. An alignment of $a_1 \dots a_i$ with the empty string consists of $i$ columns $(a, -)$, so $C[i][0] = i$, and in the same way $C[0][j] = j$. Now let $i, j \ge 1$ and look at the last column of an alignment of $a_1 \dots a_i$ and $b_1 \dots b_j$. Because the rows read the strings in order, there are three cases:
+
+- **The last column is $(a_i, -)$**, so $a_i$ is deleted. The other columns align $a_1 \dots a_{i-1}$ with all of $b_1 \dots b_j$, at a cost of at least $C[i-1][j]$, and the last column adds one.
+- **The last column is $(-, b_j)$**, so $b_j$ is inserted. The other columns align $a_1 \dots a_i$ with $b_1 \dots b_{j-1}$, at a cost of at least $C[i][j-1]$, plus one.
+- **The last column is the pair $(a_i, b_j)$.** The other columns align $a_1 \dots a_{i-1}$ with $b_1 \dots b_{j-1}$, at a cost of at least $C[i-1][j-1]$. The pair is free if the characters are equal and costs one substitution if not.
+
+So every alignment costs at least the minimum of the three expressions in the recurrence. Conversely, a cheapest alignment of the shorter prefixes in any of the three cases, with the matching last column added, is an alignment of $a_1 \dots a_i$ and $b_1 \dots b_j$ with exactly that cost. Hence $C[i][j]$ is that minimum. $C$ and $D$ have the same boundary values and the same recurrence, so they are equal in every cell, by induction on $i + j$. $\blacksquare$
+
+Each cell depends only on the cells above, to the left, and diagonally above-left. Filling the table row by row, left to right, therefore always has the needed values ready. As a check that does not use the proof, the script compares the table with a breadth-first search over single edits for every pair of strings of length up to three over a two-letter alphabet, and the two agree.
 
 For *kitten* and *sitting*:
 
@@ -78,7 +101,17 @@ The restricted version described below needs one more case in the recurrence. Wh
 
 Two versions are in use. The restricted version, also called optimal string alignment, never edits a substring more than once. It can therefore give a larger distance than the unrestricted one: *ca* and *abc* are at distance 3 under the restricted version and 2 under the unrestricted one.
 
-**Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard, such as *m* for *n*, can cost less than substituting a distant one. The measure then reflects which errors people actually make.
+**Example (*ca* and *abc*).** Two edits turn *ca* into *abc* when a transposed pair may be edited again: transpose *ca* into *ac*, then insert *b* between the two letters. The second edit changes the substring the first one produced, and the extra case of the recurrence cannot express that. The case applies only when the last two characters of one prefix are the last two of the other in reverse order, and it then steps back two rows and two columns at once, with no room for a character between the swapped pair. For *ca* against *abc* the case never applies: the adjacent pairs of *abc* are *ab* and *bc*, and neither is *ac*, the reverse of *ca*. The restricted table is therefore the plain Levenshtein table:
+
+| | | a | b | c |
+|---|---|---|---|---|
+| | 0 | 1 | 2 | 3 |
+| **c** | 1 | 1 | 2 | 2 |
+| **a** | 2 | 1 | 2 | 3 |
+
+Its distance is 3: for instance insert *a*, substitute *b* for *c*, and substitute *c* for *a*. The unrestricted distance of 2 is computed in the script by a dynamic program that keeps, for each character, the last row in which it occurred, and so allows a transposition across characters inserted or deleted between the pair; Lowrance and Wagner (1975) is the reference for the unrestricted problem. A breadth-first search over the four kinds of edit, also in the script, gives the same 2. On every pair of strings of length up to three over two letters, the script confirms that the unrestricted distance is at most the restricted one, which is at most the Levenshtein distance.
+
+**Weighted edit distance** assigns different costs to different operations. Substituting a letter with one next to it on the keyboard can cost less than substituting a distant one: replacing *s* by *a*, its neighbor, costs less than replacing it by *p*. Manning, Raghavan, and Schütze (2008, §3.3.3) give this example and report that weights set by the likelihood of such substitutions are very effective in practice. The measure then reflects which errors people actually make.
 
 {{demo: edit-distance | Fill an edit-distance table one cell at a time. Each step shows the three neighbors the new cell is computed from (and, with transpositions allowed, the cell two rows and two columns back), and the readout gives the arithmetic. When the table is full, an optimal path is shaded. Try retreival with and without transpositions, and notice that ca and abc stay at distance 3, because the restricted transposition rule cannot help.}}
 
@@ -97,11 +130,17 @@ A **k-gram index** maps each sequence of $k$ characters to the dictionary terms 
 | boardroom | `$b` `bo` `rd` | 12 | 0.250 |
 | abroad | `d$` | 11 | 0.091 |
 
-Terms above a threshold, say 0.4, are kept, and only they are compared by edit distance. *Board*, *bored*, and *lord* are at distance 1 from `bord`, and *border* is at distance 2. The remaining tie among *board*, *bored*, and *lord* is broken by frequency, following the second principle.
+The first row, in full. The bigram set of `bord` has 5 members, and that of *board*, `$b`, `bo`, `oa`, `ar`, `rd`, `d$`, has 6. They share 4. The union needs no second pass over the sets, since $|A \cup B| = |A| + |B| - |A \cap B| = 5 + 6 - 4 = 7$. The coefficient is $4/7 = 0.571$. A scan of the k-gram index's postings can therefore compute every coefficient from a count of shared k-grams and the two set sizes (Manning, Raghavan, and Schütze, 2008, §3.3.4). The other rows follow the same arithmetic: $4/(5 + 6 - 4)$ for *bored*, $4/(5 + 7 - 4)$ for *border*, $3/(5 + 5 - 3)$ for *lord*, $3/(5 + 10 - 3)$ for *boardroom*, and $1/(5 + 7 - 1)$ for *abroad*.
+
+The filter then runs to its end in three steps.
+
+1. **Threshold.** Terms with a coefficient of at least 0.4, say, are kept: *board*, *bored*, *border* and *lord*. *Boardroom* (0.250) and *abroad* (0.091) are dropped without any edit distance being computed.
+2. **Edit distance.** Only the four survivors are compared with `bord`. *Board*, *bored*, and *lord* are at distance 1, and *border* is at distance 2, so the first principle drops *border*.
+3. **Frequency.** The tie among *board*, *bored*, and *lord* is broken by the second principle. In Reuters-21578, *board* occurs 1,159 times and *lord* 28 times, and *bored* does not occur. The correction is *board*.
 
 The threshold is a heuristic, not a guarantee. A correct term that shares few k-grams with the typo, as often happens with short words, falls below it and is never considered. The k-gram index is built once, from the dictionary, and it is small, because it indexes terms rather than documents.
 
-The same structure also supports **wildcard queries** such as `bo*d`. Intersecting the postings of the k-grams the pattern requires, here `$b`, `bo`, and `d$`, yields candidates such as *board*, *bold*, and *bored*. The candidates must then be checked against the pattern itself, since a term can contain all the required k-grams without matching it. *Billboard* begins with *b*, contains *bo*, and ends with *d*, so it has all three k-grams, but it does not begin with *bo* (Manning, Raghavan, and Schütze, 2008, §3.2).
+The same index also answers **wildcard queries** such as `bo*d`, by intersecting the postings of the k-grams the pattern requires and then checking each candidate against the pattern itself. [[wildcard-queries|Wildcard Queries]] works that use in full, beside the permuterm index.
 
 ### On the Reuters dictionary
 
@@ -119,15 +158,15 @@ The table above uses a handful of hand-picked words. A real dictionary is less t
 | borden | 0.500 | 2 | 9 |
 | boasrd | 0.500 | 2 | 1 |
 
-Two of the three best candidates, *borad* and *baord*, are themselves typing errors that occur once each in the newswire. *Ord*, *brd*, and *bor* are fragments and abbreviations. All five tie with *board* on distance. Only frequency, the second principle, separates them, and it does so decisively: *board* occurs 1,159 times, these five rivals at most 17 times each. Any dictionary built from real text contains its own misspellings, as the [[term-statistics|long tail of hapax legomena]] showed. That is why frequency, not mere membership in the dictionary, is the evidence that a word is correct.
+Two of the three best candidates, *borad* and *baord*, are themselves typing errors that occur once each in the newswire. *Ord*, *brd*, and *bor* are fragments and abbreviations. All five tie with *board* on distance, and so do fifteen more of the 33 survivors, among them *bond* (260 occurrences), *borg* (140), *ford* (46) and *lord* (28), which sit just below the table at a coefficient of $3/7 = 0.429$. In all, 21 survivors are one edit from `bord`. Only frequency, the second principle, separates them: *board* occurs 1,159 times, more than four times as often as its most frequent rival, *bond*, and the misspellings and fragments in the table at most 17 times each. Any dictionary built from real text contains its own misspellings, as the [[term-statistics|long tail of hapax legomena]] showed. That is why frequency, not mere membership in the dictionary, is the evidence that a word is correct.
 
-**Check your understanding.** The typo `exprot` is one transposition away from *export*, which occurs 1,067 times in Reuters. Does *export* pass a Jaccard threshold of 0.4?
-
-Only just. The two words share the bigrams `$e`, `ex`, `xp`, and `t$`, a Jaccard coefficient of exactly 0.4, because swapping two letters breaks three bigrams at once. With a slightly stricter threshold, *export* would never reach the edit-distance stage. Short words and transposed letters are where k-gram filters most often lose the right answer.
+**Example (a transposition at the threshold).** The typo `exprot` is one transposition away from *export*, which occurs 1,067 times in Reuters, and *export* passes a Jaccard threshold of 0.4 only just. The two words have seven bigrams each and share four, `$e`, `ex`, `xp`, and `t$`. The coefficient is $4/(7 + 7 - 4) = 0.4$ exactly, because swapping two letters breaks three bigrams at once. With a slightly stricter threshold, *export* would never reach the edit-distance stage. Short words and transposed letters are where k-gram filters most often lose the right answer.
 
 ## Context-sensitive correction
 
 Every method so far looks at one word at a time. Isolated-term correction therefore cannot fix an error that produces a real word. In `flew form Heathrow`, every word is correctly spelled, and the error is that *form* should be *from* (Manning, Raghavan, and Schütze, 2008, §3.3.5). Correcting it requires context. Among the variants of each query word, the system finds the combination that is most common as a phrase in the collection or the query log. *Flew from Heathrow* is far more frequent than *flew form Heathrow*.
+
+**Example (context decides, counted on Reuters).** For the two-word query `fell form`, phrase counts in Reuters-21578 choose *fell from*. Both typed words are in the dictionary, and *form* occurs 183 times, so isolated-term correction leaves the query alone. Take as variants of each word the dictionary terms within one edit of it, counting a transposition as one edit and including the word itself. *Fell* has 18 variants and *form* has 19, which gives $18 \times 19 = 342$ candidate phrases. Counting each as a pair of adjacent words in the collection: the typed *fell form* never occurs, *fell from* occurs 15 times, and the next most frequent candidates are *well for* (8), *sell for* (6) and *fall from* (6). Only 9 of the 342 occur at all. The most frequent phrase, *fell from*, changes one word by one transposition, and it is the correction. The count of candidate phrases is the product of the variant counts, which is why longer queries need the pruning described in the worked problems below.
 
 The **noisy channel model** gives this reasoning a probabilistic form. Kernighan, Church, and Gale (1990) applied it to isolated misspelled words. With a language model over phrases rather than single words, the same formula takes context into account. Here is the idea in one sentence: prefer the intended word that is both likely in itself and likely to have been mistyped as what we see.
 
@@ -157,9 +196,7 @@ $$\frac{P(\textit{government} \mid q)}{P(\textit{goverment} \mid q)} = \frac{\va
 
 The correction wins when this exceeds 1, that is, when $\varepsilon > 1/216.25 \approx 0.0046$.
 
-**Check your understanding.** Suppose typists make an error on one edit in a thousand, $\varepsilon = 0.001$. Is `goverment` corrected?
-
-No. The odds are $216.25 \times 0.001 \approx 0.22$, below 1, so the word as typed wins. Normalizing over all the dictionary terms within two edits of the query gives the probabilities for this rate and for a ten times higher one:
+**Example (an error rate of one in a thousand).** If typists make an error on one edit in a thousand, $\varepsilon = 0.001$, then `goverment` is not corrected. The odds are $216.25 \times 0.001 \approx 0.22$, below 1, so the word as typed wins. Normalizing over all the dictionary terms within two edits of the query gives the probabilities for this rate and for a ten times higher one:
 
 | Assumed error rate $\varepsilon$ | $P(\textit{government} \mid q)$ | $P(\textit{goverment} \mid q)$ | Choice |
 |---|---|---|---|
@@ -170,16 +207,14 @@ No. The odds are $216.25 \times 0.001 \approx 0.22$, below 1, so the word as typ
 
 ## Phonetic matching and Soundex
 
-Edit distance compares letters. Names are often misspelled in ways that preserve their sound instead: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes intended to give names that sound alike the same code. The match is approximate: similar-sounding names can receive different codes, and different names can share one. The oldest is **Soundex**, patented by Robert Russell in 1918 and used for decades to index United States census records. The common American version works as follows:
+Edit distance compares letters. Names are often misspelled in ways that preserve their sound instead: *Smith* and *Smyth*, *Herman* and *Hermann*. **Phonetic algorithms** map strings to codes intended to give names that sound alike the same code. The match is approximate: similar-sounding names can receive different codes, and different names can share one. The oldest is **Soundex**, patented by Robert Russell in 1918 and used for decades to index United States census records (National Archives and Records Administration, "The Soundex indexing system"). The common American version works as follows:
 
 1. Keep the first letter.
 2. Replace the remaining letters with digits: *b, f, p, v* → 1; *c, g, j, k, q, s, x, z* → 2; *d, t* → 3; *l* → 4; *m, n* → 5; *r* → 6. Vowels, *h*, *w*, and *y* get no digit.
 3. Merge adjacent letters with the same digit into one, including when they are separated only by *h* or *w*. A vowel between them keeps them separate. A letter with the same digit as the first letter is also merged into it.
 4. Keep the first letter and the first three digits, padding with zeros if necessary.
 
-**Check your understanding.** Do *Lee* and *Leigh* receive the same code?
-
-No. In *Lee*, every letter after the *L* is a vowel, so the code is L000. In *Leigh*, the *g* is coded 2, giving L200, although it is silent. Some results, computed with this procedure:
+**Example (*Lee* and *Leigh*).** *Lee* and *Leigh* do not receive the same code. In *Lee*, every letter after the *L* is a vowel, so the code is L000. In *Leigh*, the *g* is coded 2, giving L200, although it is silent. Some results, computed with this procedure:
 
 | Names | Codes |
 |---|---|
@@ -198,21 +233,84 @@ Zobel and Dart (1996) compared methods for matching personal names. On their dat
 
 Spelling correction usually runs on queries, leaving the index unchanged. Query terms not found in the dictionary, or found only rarely, are checked for close alternatives. [[how-this-search-works|This site's own search]] works this way, with a bigram index over the words its pages use.
 
-How the result is presented is a separate decision. The system can suggest a correction, rerun the query with it and say so, or apply it silently, as described in the [[how-web-search-answers-a-query|web search article]]. Correction is applied to documents mainly when they contain systematic errors. Text produced by optical character recognition is the main example: the same confusions, such as *rn* read as *m*, recur throughout a collection.
+How the result is presented is a separate decision. The system can suggest a correction, rerun the query with it and say so, or apply it silently, as described in the [[how-web-search-answers-a-query|web search article]]. Correction is applied to documents mainly when they contain systematic errors. Text produced by optical character recognition is the main example: the same confusions, such as *rn* read as *m*, recur throughout a collection. Kukich (1992) surveys techniques for correcting words in text automatically.
+
+## Worked problems
+
+The first four problems are exercises from chapter 3 of the course text (Manning, Raghavan, and Schütze, 2008), restated with their data and solved in our own words. The fifth is posed on this article's Soundex procedure. The script `tools/experiments/indexing/spelling.py` checks every table and number.
+
+**Problem 1 (Exercise 3.8 of the course text).** Compute the edit distance between *paris* and *alice*, writing down the array of distances between all prefixes.
+
+*Solution.* The distance is 4. The table has a row for each prefix of *paris* and a column for each prefix of *alice*, starting with the empty prefix:
+
+| | | a | l | i | c | e |
+|---|---|---|---|---|---|---|
+| | 0 | 1 | 2 | 3 | 4 | 5 |
+| **p** | 1 | 1 | 2 | 3 | 4 | 5 |
+| **a** | 2 | 1 | 2 | 3 | 4 | 5 |
+| **r** | 3 | 2 | 2 | 3 | 4 | 5 |
+| **i** | 4 | 3 | 3 | 2 | 3 | 4 |
+| **s** | 5 | 4 | 4 | 3 | 3 | 4 |
+
+Two cells show the rule. In row **a**, column *a*, the characters are equal, so the diagonal neighbor 1 is copied without cost; the other candidates are $1 + 1$ from above and $2 + 1$ from the left, and the minimum is 1. In row **s**, column *e*, the characters differ and the neighbors are 4 above, 3 to the left and 3 diagonally, so the cell is $3 + 1 = 4$.
+
+A backtrace from the bottom-right cell gives one optimal sequence of four edits: delete *p*, substitute *l* for *r*, insert *c*, substitute *e* for *s*. Applied in order, *paris* becomes *aris*, *alis*, *alics*, *alice*. As an alignment:
+
+```text
+p a r i - s
+- a l i c e
+```
+
+Four of its six columns are not pairs of equal characters.
+
+**Problem 2 (Exercise 3.7).** Show that the edit distance between two strings $s_1$ and $s_2$ is never more than $\max\{|s_1|, |s_2|\}$.
+
+*Solution.* It is enough to exhibit a sequence of at most that many edits. Suppose first that $|s_1| \le |s_2|$. Substitute, where they differ, the first $|s_1|$ characters of $s_2$ for the characters of $s_1$: at most $|s_1|$ substitutions. Then insert the remaining $|s_2| - |s_1|$ characters of $s_2$ at the end. That is at most $|s_1| + (|s_2| - |s_1|) = |s_2|$ edits. If instead $|s_1| > |s_2|$, substitute within the first $|s_2|$ positions and delete the last $|s_1| - |s_2|$ characters of $s_1$, at most $|s_2| + (|s_1| - |s_2|) = |s_1|$ edits. In both cases the number of edits is at most the longer length, and the distance, being the minimum over all sequences, is no larger. In the table this sequence is the path down the main diagonal and then straight along the last row or column.
+
+The same count gives a lower bound. Each edit changes the length of the string by at most one, so the distance is at least $\big||s_1| - |s_2|\big|$. For *paris* and *alice* the two bounds are 0 and 5, and the distance is 4.
+
+**Problem 3 (Exercise 3.10).** In the text's bigram index for spelling correction, the bigram *or* has the postings *border*, *lord*, *morbid* and *sordid*. Compute the Jaccard coefficient between the query `bord` and each of these terms. The text's figure uses bigrams without boundary markers, so `bord` has the three bigrams *bo*, *or*, *rd*.
+
+*Solution.* The coefficients are 0.6, 0.5, 0.143 and 0.333.
+
+| Term | Bigrams | Shared with `bord` | Union | Jaccard |
+|---|---|---|---|---|
+| border | bo, or, rd, de, er | bo, or, rd | $3 + 5 - 3 = 5$ | $3/5 = 0.600$ |
+| lord | lo, or, rd | or, rd | $3 + 3 - 2 = 4$ | $2/4 = 0.500$ |
+| morbid | mo, or, rb, bi, id | or | $3 + 5 - 1 = 7$ | $1/7 = 0.143$ |
+| sordid | so, or, rd, di, id | or, rd | $3 + 5 - 2 = 6$ | $2/6 = 0.333$ |
+
+With a threshold of 0.4, *border* and *lord* go on to the edit-distance step and the other two do not. The coefficients differ from those in this article's table, where *border* scored 0.500 and *lord* 0.429, because that table adds the boundary bigrams `$b` and `d$` to `bord`. Boundary markers reward words that start and end like the query. *Border* matches `$b` but not `d$`, and *lord* matches `d$` but not `$b`, so each gains one shared bigram and three in the union: $4/8$ and $3/7$.
+
+**Problem 4 (Exercise 3.11).** The four-term query `catched in the rye` is to be corrected in context. Isolated-term correction suggests five alternatives for each of the four terms. How many corrected phrases must be considered if every combination is tried?
+
+*Solution.* $6^4 = 1{,}296$. Each of the four positions has six variants, the original term and its five alternatives, and the choices are independent, so there are $6 \times 6 \times 6 \times 6$ phrases. The count grows as $6^k$ with the number of terms $k$, which is why context-sensitive correctors prune: they extend only the most frequent corrected prefixes, word by word, instead of scoring every combination.
+
+**Problem 5.** Compute the Soundex codes of *Tchebycheff* and of *Ashcraft*, step by step.
+
+*Solution.* The codes are T212 and A261.
+
+*Tchebycheff.* Keep the first letter, T. The remaining letters are c, h, e, b, y, c, h, e, f, f. Their digits are c → 2, b → 1, c → 2, f → 1, f → 1, with h, e and y giving none. The first digit, 2, differs from the digit of the first letter (T is 3), so it stays. The two 2s are separated by the vowel e and by b, so both stay. The final two f's are adjacent with the same digit and merge into one 1. The digits are 2, 1, 2, 1, and the first three give T212. The companion spelling *Chebyshev* starts with C and gives C121, so the two spellings of the same name can never match.
+
+*Ashcraft.* Keep A. The remaining letters are s, h, c, r, a, f, t, with digits s → 2, c → 2, r → 6, f → 1, t → 3. The s and the c have the same digit and are separated only by h, so by step 3 they merge into one 2. A vowel between them would have kept both. The digits are 2, 6, 1, 3, and the first three give A261.
 
 ## What we have learned
 
-Spelling correction finds the word a user meant by nearness first, then frequency. Edit distance measures nearness, computed by a dynamic-programming table. A bigram index finds candidates fast, at the risk of missing transpositions such as `exprot`. On Reuters, only frequency separated *board* from the dictionary's own misspellings. The noisy channel combines both principles, and whether it corrects *goverment* depends on an assumed error rate. Soundex matches names by sound, within the limits of its first-letter rule.
+Spelling correction finds the word a user meant by nearness first, then frequency. Edit distance measures nearness, computed by a dynamic-programming table whose recurrence is the recurrence of cheapest alignments. A bigram index finds candidates fast, at the risk of missing transpositions such as `exprot`. On Reuters, only frequency separated *board* from the dictionary's own misspellings. The noisy channel combines both principles, and whether it corrects *goverment* depends on an assumed error rate. Soundex matches names by sound, within the limits of its first-letter rule.
 
-Text has now become normalized, stemmed terms, and queries can be corrected against them. What structure stores those terms so that a query can find, in milliseconds, every document that contains them? The next article, [[inverted-index|The Inverted Index]], takes up that question.
+Text has now become normalized, stemmed terms, and queries can be corrected against them. The k-gram index built here for correction also answers patterns such as `bo*d`, which is the subject of [[wildcard-queries|Wildcard Queries]]. After that, [[inverted-index|The Inverted Index]] establishes the structure that stores the terms so that a query can find, in milliseconds, every document that contains them.
 
 ## References
 
 - Brill, E., and Moore, R. C. (2000). An improved error model for noisy channel spelling correction. In *Proceedings of ACL 2000*, 286–293.
 - Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors. *Communications of the ACM*, 7(3), 171–176.
 - Kernighan, M. D., Church, K. W., and Gale, W. A. (1990). A spelling correction program based on a noisy channel model. In *Proceedings of COLING 1990*, 205–210.
+- Kukich, K. (1992). Techniques for automatically correcting words in text. *ACM Computing Surveys*, 24(4), 377–439.
 - Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.2–3.4. Cambridge University Press.
+- Lowrance, R., and Wagner, R. A. (1975). An extension of the string-to-string correction problem. *Journal of the ACM*, 22(2), 177–183.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 3.3–3.4. Cambridge University Press.
+- National Archives and Records Administration. The Soundex indexing system. https://www.archives.gov/research/census/soundex
 - Russell, R. C. (1918). U.S. Patent 1,261,167. Index.
+- Wagner, R. A., and Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173.
 - Zobel, J., and Dart, P. (1996). Phonetic string matching: Lessons from information retrieval. In *Proceedings of SIGIR 1996*, 166–172.

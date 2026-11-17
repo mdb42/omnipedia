@@ -6,7 +6,7 @@ type: topic
 course: csc-790
 ---
 
-A thesis student types `climate arctic biodiversity` into a search box. Some of the best documents never use the word *biodiversity*, and some that use all three words are useless. How can a machine that sees only three words find what the student needs, among billions of pages, in a fraction of a second?
+A thesis student types `climate arctic biodiversity` into a search box. Some of the best documents never use the word *biodiversity*, and some that use all three words are useless. How can a machine that sees only three words find what the student needs, among billions of pages, in a fraction of a second? It cannot know what the student needs. It organizes the pages in advance into an index, estimates from the three words and other evidence how likely each page is to help, and returns the pages in the order of that estimate.
 
 **Information retrieval** is the study of finding material, usually text, that satisfies an information need from within a large collection. Each part of the definition hides a difficulty. The need exists in someone's head and reaches the system only as a few typed words. The material is written by thousands of authors who never anticipated the query. "Satisfies" is a human judgment that no system can observe directly. Retrieval systems manage this uncertainty instead of removing it. They rank documents by an estimate of how likely each one is to be useful, and they are judged by how well that ranking agrees with people.
 
@@ -23,25 +23,25 @@ Two examples run through the articles: the student's Arctic question, cut down t
 
 ### The field
 
-- [[what-is-information-retrieval|What information retrieval is]]: what problem does retrieval solve, and why is it hard? The basic vocabulary, and how retrieval differs from database querying. Ambiguity and vocabulary mismatch, worked on six Arctic documents. What is at stake when systems decide what people see.
-- [[relevance|Relevance]]: what exactly is a system trying to estimate? Why relevance resists definition, how needs change during a search, and why assessors who disagree still rank systems the same way.
-- [[history-of-information-retrieval|A history of information retrieval]]: where did today's methods come from? From microfilm selectors and punched cards to Cranfield, SMART, TREC, link analysis and learned rankers, and why old ideas keep surviving inside new systems.
+- [[what-is-information-retrieval|What information retrieval is]]: the problem retrieval solves and the two reasons it is hard, language and scale. The basic vocabulary, and how retrieval differs from database querying. Ambiguity and vocabulary mismatch, worked on six Arctic documents. What is at stake when systems decide what people see. Worked problems on every AND and OR query over the six documents.
+- [[relevance|Relevance]]: what a system is trying to estimate. Why relevance resists definition, how needs change during a search, and why assessors who disagree still rank systems the same way, with the agreement statistics computed on a twelve-document example.
+- [[history-of-information-retrieval|A history of information retrieval]]: where today's methods came from, each as the answer to a problem. From microfilm selectors and punched cards to Cranfield, SMART, TREC, link analysis and learned rankers, and why old ideas keep surviving inside new systems.
 
 ### How a search engine works
 
-- [[search-engine-architecture|The architecture of a search engine]]: what happens between a document and a ranked list? The indexing and query processes, four short documents carried through every stage by hand and through this site's own engine, and how the index limits what ranking can do.
-- [[how-web-search-answers-a-query|How a web search engine answers a query]]: what changes when the collection is the web? Navigational, informational and transactional queries; query rewriting; candidate generation and staged scoring; duplicate removal, diversity and snippets.
-- [[search-at-scale|Search at scale]]: how does one query reach an index spread over thousands of machines? Caching, replication, partitioning by document or by term, multi-stage ranking, tail latency and index freshness, with the sizes worked out for a billion documents.
+- [[search-engine-architecture|The architecture of a search engine]]: what happens between a document and a ranked list. The indexing and query processes, four short documents carried through every stage by hand and through this site's own engine, and how the index limits what ranking can do.
+- [[how-web-search-answers-a-query|How a web search engine answers a query]]: what changes when the collection is the web. Navigational, informational and transactional queries; query rewriting; candidate generation and staged scoring; duplicate removal, diversity and snippets.
+- [[search-at-scale|Search at scale]]: how one query reaches an index spread over thousands of machines. Caching, replication, partitioning by document or by term, multi-stage ranking, tail latency and index freshness, with the sizes worked out for a billion documents.
 
 ### Where search is used
 
-- [[search-applications|Search applications]]: what else can be built from a search engine's parts? Desktop and web search, routing and filtering (with a filter's delivery threshold derived and worked on a twelve-document stream), classification and clustering, summarization, information extraction, question answering, expert finding, and multimedia retrieval.
-- [[search-in-professional-domains|Search in professional domains]]: how is search done where a missed document is costly? Legal, medical, patent and scholarly search, where recall, authority and controlled vocabularies matter more than speed, and a systematic review search built block by block.
-- [[enterprise-personal-and-product-search|Enterprise, personal, and product search]]: what is left to rank with when links and crowds are missing? Access control and its cost, sparse link structure, known-item search, facet counts on a small catalog, and ranking for purchase.
+- [[search-applications|Search applications]]: what else is built from a search engine's parts. Desktop and web search, routing and filtering (with a filter's delivery threshold derived and worked on a twelve-document stream), classification and clustering, summarization, information extraction, question answering, expert finding, and multimedia retrieval.
+- [[search-in-professional-domains|Search in professional domains]]: how search is done where a missed document is costly. Legal, medical, patent and scholarly search, where recall, authority and controlled vocabularies matter more than speed, and a systematic review search built block by block on thirty citations printed in full.
+- [[enterprise-personal-and-product-search|Enterprise, personal, and product search]]: what is left to rank with when links and crowds are missing. Access control and its cost, sparse link structure, known-item search, facet counts on a small catalog, and ranking for purchase.
 
 ### Building one
 
-- [[designing-a-modular-search-engine|Designing a modular search engine]]: how should an engine be built so that one part can change while the rest stays fixed? Separating text analysis, indexing, query processing and ranking behind interfaces, so that each can be replaced and tested on its own, with a Python sketch run on the four Arctic documents. This site's own search engine is a second example.
+- [[designing-a-modular-search-engine|Designing a modular search engine]]: how an engine is built so that one part can change while the rest stays fixed. Separating text analysis, indexing, query processing and ranking behind interfaces, so that each can be replaced and tested on its own, with a Python sketch run on the four Arctic documents. This site's own search engine is a second example, and the course project for this topic is worked in full.
 
 ## What comes next
 
