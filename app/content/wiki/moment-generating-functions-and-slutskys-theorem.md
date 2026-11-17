@@ -163,10 +163,10 @@ $$\lim_{n \to \infty} P\left(\frac{\bar{X}_n - \mu}{s_n/\sqrt{n}} \le z\right) =
 
 | $n$ | With $\sigma$: above $+1.96$ | below $-1.96$ | With $s$: above $+1.96$ | below $-1.96$ | Both tails with $s$ |
 |---|---|---|---|---|---|
-| 30 | 0.0299 | 0.0195 | 0.0161 | 0.0496 | 0.0657 |
-| 400 | 0.0263 | 0.0232 | 0.0211 | 0.0296 | 0.0507 |
+| 30 | 0.0300 | 0.0195 | 0.0161 | 0.0496 | 0.0657 |
+| 400 | 0.0264 | 0.0233 | 0.0211 | 0.0296 | 0.0507 |
 
-At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 5%. At $n = 30$ it is 6.57%, and the heavier tail has changed sides: with $\sigma$ the upper tail is too heavy, with $s$ the lower. That reversal is an observation from this experiment, not a result proved here. A reason consistent with it is that in a right-skewed population a sample with a low mean tends to have missed the large values, so its $s$ is small as well, which pushes $T_n$ further below zero. The tails with $\sigma$, by contrast, are close to what the Edgeworth term quoted in [[central-limit-theorem|The Central Limit Theorem]] predicts, although that expansion was stated for continuous populations and the blood pressures are not one: with $\gamma = 1.038$ and $n = 30$ the term $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ at $z = \pm 1.96$ gives tails of 0.0302 above and 0.0198 below, against 0.0299 and 0.0195 simulated. In samples of 30, $s$ was more than 10% away from $\sigma$ in 57% of samples; in samples of 400, in 3.6%.
+At $n = 400$ the two-sided probability with $s$ is 5.07%, close to the limit of 5%. At $n = 30$ it is 6.57%, and the heavier tail has changed sides: with $\sigma$ the upper tail is too heavy, with $s$ the lower. That reversal is an observation from this experiment, not a result proved here. A reason consistent with it is that in a right-skewed population a sample with a low mean tends to have missed the large values, so its $s$ is small as well, which pushes $T_n$ further below zero. The tails with $\sigma$, by contrast, are close to what the Edgeworth term quoted in [[central-limit-theorem|The Central Limit Theorem]] predicts, although that expansion was stated for continuous populations and the blood pressures are not one: with $\gamma = 1.038$ and $n = 30$ the term $\gamma(1 - z^2)\varphi(z)/(6\sqrt{n})$ at $z = \pm 1.96$ gives tails of 0.0302 above and 0.0198 below, against 0.0300 and 0.0195 simulated. In samples of 30, $s$ was more than 10% away from $\sigma$ in 57% of samples; in samples of 400, in 3.6%.
 
 ## Worked problems
 

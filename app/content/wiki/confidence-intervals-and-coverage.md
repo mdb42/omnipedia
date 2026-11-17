@@ -116,11 +116,11 @@ The script draws 10,000 samples for each of 30 random seeds, computes the interv
 
 | $n$ | Confidence level | Coverage, median of 30 runs | IQR |
 |---|---|---|---|
-| 25 | 90% | 0.9013 | 0.8986 to 0.9029 |
-| 25 | 95% | 0.9510 | 0.9496 to 0.9518 |
-| 25 | 99% | 0.9891 | 0.9886 to 0.9900 |
+| 25 | 90% | 0.9014 | 0.8986 to 0.9029 |
+| 25 | 95% | 0.9511 | 0.9496 to 0.9519 |
+| 25 | 99% | 0.9892 | 0.9886 to 0.9901 |
 | 5 | 95% | 0.9524 | 0.9514 to 0.9536 |
-| 100 | 95% | 0.9498 | 0.9485 to 0.9512 |
+| 100 | 95% | 0.9499 | 0.9485 to 0.9512 |
 
 The intervals do what they claim, to within the simulation's own noise of about half a percentage point. Two details are worth a closer look.
 

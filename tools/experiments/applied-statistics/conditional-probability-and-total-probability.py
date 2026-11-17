@@ -62,7 +62,7 @@ for seed in range(30):
     third = third + (third >= hi)
     r[:, 2] = third
     assert (r[:, 0] != r[:, 1]).all() and (r[:, 2] != r[:, 0]).all() and (r[:, 2] != r[:, 1]).all()
-    sims.append(D[r].all(axis=1).mean())
+    sims.append(sd.share(D[r].all(axis=1)))
 med, q1, q3s = sd.median_iqr(sims)
 print(f'simulation, 30 seeds x 100,000 triples: median {med:.6f} (IQR {q1:.6f} to {q3s:.6f})')
 

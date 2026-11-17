@@ -119,7 +119,7 @@ for name, p in pops.items():
             r = np.random.default_rng(1_000_000 * (name == 'crp') + 1000 * n + seed)
             m = r.choice(p, (REPS, n)).mean(axis=1)
             zs = (m - mu) / (sig / math.sqrt(n))
-            sk.append(skewness(m)); up.append((zs > 1.96).mean()); lo.append((zs < -1.96).mean())
+            sk.append(skewness(m)); up.append(sd.share(zs > 1.96)); lo.append(sd.share(zs < -1.96))
             if seed == 0 and n in (30, 400):
                 nh_hist[f'{name}_{n}'] = np.histogram(zs, bins=np.linspace(-5, 7, 97))[0].tolist()
         a, b, c = sd.median_iqr(sk), sd.median_iqr(up), sd.median_iqr(lo)
@@ -154,10 +154,10 @@ for name in ('exponential', 'pareto', 'cauchy'):
             q1, q3 = np.percentile(m, [25, 75])
             vals.append(q3 - q1)
             if name == 'cauchy':
-                beyond.append((np.abs(m) > 1).mean())
+                beyond.append(sd.share(np.abs(m) > 1))
         med, a, b = sd.median_iqr(vals)
         meds.append(med)
-        extra = f'; share |mean| > 1: {np.median(beyond):.3f}' if name == 'cauchy' else ''
+        extra = f'; share |mean| > 1: {sd.median_iqr(beyond)[0]:.3f}' if name == 'cauchy' else ''
         print(f'{name:11s} n = {n:4d}: IQR of means {med:.4f} (IQR over seeds {a:.4f} to {b:.4f}){extra}')
     ratios = [meds[i] / meds[i + 1] for i in range(3)]
     print(f'  {name}: ratio of IQRs per tenfold n: ' + ', '.join(f'{v:.2f}' for v in ratios))
@@ -236,7 +236,7 @@ shares = []
 for seed in SEEDS:
     r = np.random.default_rng(7_000_000 + seed)
     m = r.choice(sbp, (REPS, 400)).mean(axis=1)
-    shares.append((np.abs(m - mu_s) >= 2).mean())
+    shares.append(sd.share(np.abs(m - mu_s) >= 2))
 a = sd.median_iqr(shares)
 normal_2 = 2 * (1 - N01.cdf(2 / (sig_s / 20)))
 print(f'weak law, sbp, n = 400, eps = 2: Chebyshev bound {cheb:.3f}; simulated share {a[0]:.4f} '
@@ -258,10 +258,10 @@ for n in (30, 400):
         m, s_ = x.mean(axis=1), x.std(axis=1, ddof=1)
         t_stat = (m - mu_s) / (s_ / math.sqrt(n))
         z_stat = (m - mu_s) / (sig_s / math.sqrt(n))
-        up_s.append((t_stat > 1.96).mean()); lo_s.append((t_stat < -1.96).mean())
-        up_z.append((z_stat > 1.96).mean()); lo_z.append((z_stat < -1.96).mean())
-        rs.append((np.abs(s_ / sig_s - 1) > 0.1).mean())
-    slut[n] = [np.median(v) for v in (up_s, lo_s, up_z, lo_z, rs)]
+        up_s.append(sd.share(t_stat > 1.96)); lo_s.append(sd.share(t_stat < -1.96))
+        up_z.append(sd.share(z_stat > 1.96)); lo_z.append(sd.share(z_stat < -1.96))
+        rs.append(sd.share(np.abs(s_ / sig_s - 1) > 0.1))
+    slut[n] = [sd.median_iqr(v)[0] for v in (up_s, lo_s, up_z, lo_z, rs)]
     print(f'Slutsky, sbp, n = {n}: with s: above +1.96 {slut[n][0]:.4f}, below -1.96 {slut[n][1]:.4f}, both '
           f'{slut[n][0] + slut[n][1]:.4f}; with sigma: above {slut[n][2]:.4f}, below {slut[n][3]:.4f}; '
           f'share of samples with |s/sigma - 1| > 0.1: {slut[n][4]:.4f}')
@@ -319,10 +319,10 @@ assert round(g_crp, 4) == 7.8924 and round(n_half, 1) == 249.2 and round((7.8924
 assert round(g_crp / math.sqrt(249), 4) == 0.5002 and round(g_crp / math.sqrt(250), 4) == 0.4992
 assert g_crp / math.sqrt(249) > 0.5 > g_crp / math.sqrt(250)
 assert round(be4, 4) == 0.0573 and round(gap4, 4) == 0.0066 and gap4 <= be4 and round(be4 / gap4, 2) == 8.62
-assert [round(float(v), 4) for v in slut[30][:4]] == [0.0161, 0.0496, 0.0299, 0.0195]
-assert [round(float(v), 4) for v in slut[400][:4]] == [0.0211, 0.0296, 0.0263, 0.0232]
-assert round(float(a[0]), 4) == 0.0464 and round(normal_2, 4) == 0.0469
-assert round(float(slut[30][4]), 2) == 0.57 and round(float(slut[400][4]), 3) == 0.036
+assert [round(v, 4) for v in slut[30][:4]] == [0.0161, 0.0496, 0.0300, 0.0195]
+assert [round(v, 4) for v in slut[400][:4]] == [0.0211, 0.0296, 0.0264, 0.0233]
+assert round(a[0], 4) == 0.0465 and round(normal_2, 4) == 0.0469
+assert round(slut[30][4], 2) == 0.57 and round(slut[400][4], 3) == 0.036
 bracket25 = 25 + 2 * sum((25 - k) * 0.5 ** k for k in range(1, 25))
 assert round(bracket25, 4) == 71.0 and round(bracket25 / 625, 4) == 0.1136
 assert abs(np.trapezoid(gx ** 3 * np.exp(-gx), gx) - 6) < 1e-6                     # E[X^3] = 6 for the exponential

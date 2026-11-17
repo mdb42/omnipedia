@@ -79,7 +79,7 @@ The chain rule is the natural tool for sampling **without replacement**, where e
 
 $$P(D_1 \cap D_2 \cap D_3) = \frac{777}{5{,}107} \times \frac{776}{5{,}106} \times \frac{775}{5{,}105} = 0.003510.$$
 
-**Example (with and without replacement).** Drawing with replacement would make the three draws independent, and the probability would be $(777/5{,}107)^3 = 0.003522$, barely different from 0.003510. Removing one or two people hardly changes a population of 5,107. A simulation of 100,000 triples drawn without replacement, repeated with 30 seeds, gave a median of 0.003470 (interquartile range 0.003412 to 0.003587), in agreement with the exact value.
+**Example (with and without replacement).** Drawing with replacement would make the three draws independent, and the probability would be $(777/5{,}107)^3 = 0.003522$, barely different from 0.003510. Removing one or two people hardly changes a population of 5,107. A simulation of 100,000 triples drawn without replacement, repeated with 30 seeds, gave a median of 0.003470 (interquartile range 0.003413 to 0.003588), in agreement with the exact value.
 
 The complement rule gives the probability that at least one of the three is diabetic. By the chain rule applied to the 4,330 adults without diabetes, the probability that none is diabetic equals
 

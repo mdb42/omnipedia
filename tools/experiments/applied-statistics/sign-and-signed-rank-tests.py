@@ -288,7 +288,7 @@ def sim_pop(pop, k, seed0):
         g = np.random.default_rng(seed0 + seed)
         D = pop[g.integers(0, len(pop), (REPS, k))]
         for j, rr in enumerate(batch_tests(D)):
-            res[j].append(rr.mean())
+            res[j].append(sd.share(rr))
     return [sd.median_iqr(x) for x in res]
 
 
@@ -380,9 +380,9 @@ for name in dists:
             wp = np.where(X > 0, R, 0).sum(axis=1)
             wmin = np.minimum(wp, NP * (NP + 1) / 2 - wp)
             pos = (X > 0).sum(axis=1)
-            rs[0].append(np.mean(np.abs(t) > tc))
-            rs[1].append(np.mean(wmin <= wcrit))
-            rs[2].append(np.mean(np.minimum(pos, NP - pos) <= kcrit))
+            rs[0].append(sd.share(np.abs(t) > tc))
+            rs[1].append(sd.share(wmin <= wcrit))
+            rs[2].append(sd.share(np.minimum(pos, NP - pos) <= kcrit))
         row.append([sd.median_iqr(x) for x in rs])
     power_tab[name] = row
     (t0, s0, g0), (t1, s1, g1) = row
@@ -528,7 +528,7 @@ for nn_ in range(1, 13):
     p_min[nn_] = ((w_all == 0).sum() + (w_all == top).sum()) / len(w_all)     # smallest two-sided p, by enumeration
     assert abs(p_min[nn_] - 2 * binom_cdf(0, nn_)) < 1e-15 or nn_ == 1         # the sign test's smallest p is the same
 assert min(nn_ for nn_ in p_min if p_min[nn_] <= 0.05) == 6 and min(nn_ for nn_ in p_min if p_min[nn_] <= 0.01) == 8
-assert [round(p_min[nn_], 4) for nn_ in (5, 6, 7, 8)] == [0.0625, 0.0312, 0.0156, 0.0078]
+assert [sd.half_up(Fraction(p_min[nn_]), 4) for nn_ in (5, 6, 7, 8)] == ['0.0625', '0.0313', '0.0156', '0.0078']   # 1/32 is half-way: half-up
 print('P2 smallest p = 2/2^n: n >= 6 for 0.05 (0.03125), n >= 8 for 0.01 (0.0078)')
 
 # sign-and-signed-rank-tests, Problem 3: sizes 2, 2, 5 -> midranks 1.5, 1.5, 3; the eight sign patterns

@@ -288,7 +288,7 @@ Each entry is the median over 30 seeds of 10,000 samples. The last column is the
 |---|---|---|---|
 | 10, 10, 10, 10 | 0.056 | 0.051 | 1.000 |
 | 20, 15, 10, 5 | 0.117 | 0.058 | 1.324 |
-| 5, 10, 15, 20 | 0.027 | 0.053 | 0.783 |
+| 5, 10, 15, 20 | 0.027 | 0.054 | 0.783 |
 | 20, 15, 10, 5, with equal SDs | 0.050 | 0.056 | 1.000 |
 
 Sampling from the actual NHANES age groups gave nearly the same rates. These populations were shifted to a common mean, so that $H_0$ holds but their skewness and unequal spreads remain. The classical test's error rates were 0.056, 0.116 and 0.026, and Welch's 0.052, 0.067 and 0.051.

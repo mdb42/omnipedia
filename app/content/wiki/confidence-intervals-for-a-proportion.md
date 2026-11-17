@@ -243,7 +243,7 @@ The binomial calculation assumes independent observations, while the samples are
 
 - 0.9142 for Wald (interquartile range 0.9114 to 0.9161);
 - 0.9654 for Wilson and Agresti–Coull;
-- 0.9799 for Clopper–Pearson.
+- 0.9800 for Clopper–Pearson.
 
 Each is within 0.004 of the binomial value in the table. Sampling without replacement makes $\hat{p}$ slightly less variable, so coverage is slightly higher.
 

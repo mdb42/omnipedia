@@ -99,7 +99,7 @@ where $g$ is the density of the square root of a chi-squared variable with $\nu$
 
 | $n$ | $\lambda$ | Power, $z$ test | Power, $t$ test (normal theory) | Power, $t$ test (NHANES, simulated) |
 |---|---|---|---|---|
-| 5 | 1.116 | 0.200 | 0.140 | 0.096 |
+| 5 | 1.116 | 0.200 | 0.140 | 0.095 |
 | 10 | 1.578 | 0.351 | 0.292 | 0.250 |
 | 25 | 2.494 | 0.703 | 0.668 | 0.688 |
 | 50 | 3.528 | 0.942 | 0.933 | 0.956 |
@@ -160,7 +160,7 @@ The second running example is Student's ten sleep patients. Suppose a new crosso
 
 $$n = \left[\frac{(1.9600 + 0.8416) \times 1.23}{0.5}\right]^2 = 47.50, \quad\text{so } n = 48.$$
 
-At 48 patients the $t$ test's power is 0.7877. The NIST iteration moves to 50, and 50 is also the exact answer (power 0.8045; 0.7962 at 49). Simulating normal differences with mean 0.5 and standard deviation 1.23 gave power 0.8052 at $n = 50$ and 0.7886 at $n = 48$. For 90% power, the $z$ formula gives 64 and the exact answer 66. The paired design is developed in [[paired-samples-t-test|The Paired Samples t-Test]]. The larger samples that two independent groups require are in [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]].
+At 48 patients the $t$ test's power is 0.7877. The NIST iteration moves to 50, and 50 is also the exact answer (power 0.8045; 0.7962 at 49). Simulating normal differences with mean 0.5 and standard deviation 1.23 gave power 0.8052 at $n = 50$ and 0.7887 at $n = 48$. For 90% power, the $z$ formula gives 64 and the exact answer 66. The paired design is developed in [[paired-samples-t-test|The Paired Samples t-Test]]. The larger samples that two independent groups require are in [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]].
 
 ### The NIST example
 

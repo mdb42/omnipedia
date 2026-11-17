@@ -56,8 +56,8 @@ for kind in ('normal', 'sbp'):
             x, mu = r.choice(pop, (REPS, 10)), mu_sbp
         xb = x.mean(axis=1)
         sem = x.std(axis=1, ddof=1) / math.sqrt(10)
-        lo_c.append(np.mean(xb - t95 * sem <= mu))
-        hi_c.append(np.mean(xb + t95 * sem >= mu))
+        lo_c.append(sd.share(xb - t95 * sem <= mu))
+        hi_c.append(sd.share(xb + t95 * sem >= mu))
     a = sd.median_iqr(lo_c)
     b = sd.median_iqr(hi_c)
     print(f'{kind:6s}: lower bound covers {a[0]:.4f} (IQR {a[1]:.4f}-{a[2]:.4f}); '
@@ -77,7 +77,7 @@ for off in offsets:
         sem = x.std(axis=1, ddof=1) / math.sqrt(10)
         lower_chosen = xb > mu0
         missed = np.where(lower_chosen, xb - t95 * sem > mu, xb + t95 * sem < mu)
-        miss.append(missed.mean())
+        miss.append(sd.share(missed))
     m, q1, q3 = sd.median_iqr(miss)
     post[off] = m
     print(f'mu - mu0 = {off:.2f} SE: miss rate {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
@@ -134,7 +134,7 @@ for name, (sigma, E) in examples.items():
             r = np.random.default_rng(900 + seed)
             x = r.choice(pop, (REPS, nt))
             hw = sd.t(0.975, nt - 1) * x.std(axis=1, ddof=1) / math.sqrt(nt)
-            sims.append(np.mean(hw <= E))
+            sims.append(sd.share(hw <= E))
         m, q1, q3 = sd.median_iqr(sims)
         print(f'   NHANES population, n = {nt}: share of t intervals with half-width <= {E}: '
               f'{m:.4f} (IQR {q1:.4f}-{q3:.4f})')
@@ -143,7 +143,7 @@ for name, (sigma, E) in examples.items():
             r = np.random.default_rng(950 + seed)
             x = r.choice(pop, (REPS, nn))
             hw = sd.t(0.975, nn - 1) * x.std(axis=1, ddof=1) / math.sqrt(nn)
-            sims.append(np.mean(hw <= E))
+            sims.append(sd.share(hw <= E))
         m, q1, q3 = sd.median_iqr(sims)
         print(f'   NHANES population, n = {nn}: share with half-width <= {E}: {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
         kurt = ((pop - mu_sbp) ** 4).mean() / sigma_sbp ** 4
@@ -154,7 +154,7 @@ for name, (sigma, E) in examples.items():
             r = np.random.default_rng(800 + seed)
             x = r.normal(0, sigma, (REPS, nt))
             hw = sd.t(0.975, nt - 1) * x.std(axis=1, ddof=1) / math.sqrt(nt)
-            sims.append(np.mean(hw <= E))
+            sims.append(sd.share(hw <= E))
         m, q1, q3 = sd.median_iqr(sims)
         print(f'   simulated (normal, n = {nt}): {m:.4f} (IQR {q1:.4f}-{q3:.4f})')
 

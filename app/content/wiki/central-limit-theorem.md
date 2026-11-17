@@ -111,15 +111,15 @@ The script checked the proposition on the two NHANES populations (National Cente
 
 | Population | $n$ | Skewness of means | $\gamma/\sqrt{n}$ | Above $+1.96$ | Below $-1.96$ |
 |---|---|---|---|---|---|
-| Blood pressure | 5 | 0.460 | 0.464 | 0.0367 | 0.0113 |
-| Blood pressure | 30 | 0.188 | 0.189 | 0.0300 | 0.0193 |
+| Blood pressure | 5 | 0.460 | 0.464 | 0.0367 | 0.0114 |
+| Blood pressure | 30 | 0.188 | 0.189 | 0.0300 | 0.0194 |
 | Blood pressure | 100 | 0.106 | 0.104 | 0.0278 | 0.0215 |
-| Blood pressure | 400 | 0.049 | 0.052 | 0.0265 | 0.0231 |
+| Blood pressure | 400 | 0.049 | 0.052 | 0.0265 | 0.0232 |
 | CRP | 5 | 3.521 | 3.530 | 0.0460 | 0.0000 |
 | CRP | 30 | 1.440 | 1.441 | 0.0481 | 0.0000 |
 | CRP | 100 | 0.772 | 0.789 | 0.0430 | 0.0033 |
 | CRP | 400 | 0.389 | 0.395 | 0.0340 | 0.0133 |
-| CRP | 1,000 | 0.249 | 0.250 | 0.0316 | 0.0180 |
+| CRP | 1,000 | 0.249 | 0.250 | 0.0317 | 0.0180 |
 
 The measured skewness matches $\gamma/\sqrt{n}$ throughout. For blood pressure, means of 30 are close to normal, with tails of 3.0% and 1.9%. For CRP, means of 30 are more skewed than the blood pressures of individual adults. In the median seed none of the 10,000 means fell below the lower cutoff, and all of the 4.8% in the two tails was in the upper one. Means of 1,000 still put 3.2% above and 1.8% below.
 
