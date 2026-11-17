@@ -72,7 +72,9 @@ check("phrase with stop words still matches", "pagerank" in slugs('"random surfe
 check("mu = μ", slugs("μ") == slugs("mu") and slugs("mu"))
 check("Λ = lambda", slugs("Λ") == slugs("lambda"))
 check("Greek in math is findable", "mu-lambda-selection-and-self-adaptation" in slugs("mu lambda")[:10])
-check("math names do not outrank prose", slugs("delta")[:1] == ["index-compression"])
+# The two prose articles about a "delta" (the delta method; delta coding) come before every page
+# that only has the Greek letter in its mathematics.
+check("math names do not outrank prose", slugs("delta")[:2] == ["delta-method", "index-compression"])
 check("accented Greek, micro sign", parse("ά µ")[0] == ("free", [("term", "alpha", None), ("term", "mu", None)], [], []))
 check("a word with a Greek letter is not spelling-corrected", s.search("μsec")["corrected_from"] is None)
 check("unindexed script matches nothing", s.search("pagerank AND привет")["total"] == 0
