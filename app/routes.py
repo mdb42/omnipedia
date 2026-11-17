@@ -208,7 +208,9 @@ def wiki_article(slug):
 
 @app.route('/library')
 def library():
-    topics = sorted((a for a in wiki.all('library') if a['type'] == 'topic'),
+    # Top-level collections only: a unit inside a collection is a topic page that names the
+    # collection as its own `topic:` and is listed on the collection's page.
+    topics = sorted((a for a in wiki.all('library') if a['type'] == 'topic' and not a['topic']),
                     key=lambda a: (a['order'], a['title'].lower()))
     return render_template('library/index.html', topics=topics)
 
@@ -620,12 +622,17 @@ OPENAPI = {
 
 def _trail(article):
     """Breadcrumb: Academics / course / topic, following the article's primary
-    topic and that topic's course. Falls back to the wiki index."""
+    topic and that topic's course. A topic page may itself name a `topic:` (a unit
+    inside a library collection), giving Library / collection / unit. Falls back to
+    the wiki index."""
     trail = []
     topic = wiki.get(article['topic']) if article['topic'] else None
-    if topic:
-        trail.append((topic['title'], topic['url']))
-    course = COURSES_BY_SLUG.get((topic or article)['course'] or '')
+    first, seen = topic, {article['slug']}
+    while topic and topic['slug'] not in seen:
+        seen.add(topic['slug'])
+        trail.insert(0, (topic['title'], topic['url']))
+        topic = wiki.get(topic['topic']) if topic['topic'] else None
+    course = COURSES_BY_SLUG.get((first or article)['course'] or '')
     if course:
         trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
         trail.insert(0, ('Academics', '/academics'))

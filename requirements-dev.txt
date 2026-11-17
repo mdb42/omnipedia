@@ -10,3 +10,7 @@ matplotlib==3.10.1
 statsmodels==0.15.0
 azure-storage-blob==12.26.0
 scipy==1.17.1
+# Local neural models for the retrieval experiments (never deployed). Install torch from the CPU wheel index:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+sentence-transformers==6.3.0

@@ -77,7 +77,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     Experiments for the CS courses live in `tools/experiments/` (seeded; 30 runs, median and IQR);
     the math courses' scripts are in `tools/experiments/applied-statistics/` and `abstract-algebra/`.
   - Library (formerly Research): `app/content/library/<slug>.md`, served at `/library/<slug>`, landing
-    page `/library` (collection pages, `type: topic`, ordered by `order:`). Old `/research` URLs and
+    page `/library` (collection pages, `type: topic`, ordered by `order:`). A collection may hold units:
+    a unit is a `type: topic` page that names its collection as `topic:` (not shown on `/library`; breadcrumb
+    Library / collection / unit / article), as in the `statistics` and `information-retrieval` collections,
+    whose plans are in `docs/course-plans/`. Old `/research` URLs and
     `section=research` still work (301s and an alias in `app/routes.py`); renamed slugs go in
     `SLUG_ALIASES` there; slugs that became course pages go in `MOVED_TO_COURSE`. Same syntax as the wiki; slugs are
     unique across both sections and `[[links]]` cross between them. Reading notes on papers add
