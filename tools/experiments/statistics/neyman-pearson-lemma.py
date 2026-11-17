@@ -32,7 +32,9 @@ the shown string occurs in the article's Markdown.
 Run: python tools/experiments/statistics/neyman-pearson-lemma.py   (about 10 seconds)
 """
 import math
+import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction as Fr
 from itertools import product
 from pathlib import Path
@@ -63,13 +65,29 @@ def half_up(fr, places):
     return f'{sign}{whole:,}.{part:0{places}d}' if places else f'{sign}{whole:,}'
 
 
-def chk(value, shown):
-    """Assert that value, rounded as the page rounds it, is the string shown, and that the page shows it."""
+def chk(value, shown, near=None, window=160):
+    """Assert that value, rounded half up to the decimals of `shown` (a Fraction exactly, a float from its
+    exact binary value), is the string shown, and that the page shows it as a whole number, not as part of
+    a longer one. With `near`, the string must occur within `window` characters after an occurrence of the
+    anchor text: used for short strings that occur in many places."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
-    got = half_up(value, places) if isinstance(value, Fr) else f'{float(value):,.{places}f}'
+    if isinstance(value, Fr):
+        got = half_up(value, places)
+    else:
+        d = Decimal(float(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+        got = f'{d:,.{places}f}'
     assert got == shown, (got, shown)
-    if page and shown not in page:
-        missing.append(shown)
+    if not page:
+        return
+    pat = re.compile(r'(?<![0-9.,])' + re.escape(shown) + r'(?![0-9]|[.,][0-9])')
+    if near is None:
+        ok = pat.search(page) is not None
+    else:
+        starts = [m.end() for m in re.finditer(re.escape(near), page)]
+        assert starts, f'anchor not on the page: {near}'
+        ok = any(pat.search(page[a:a + window]) for a in starts)
+    if not ok:
+        missing.append(shown if near is None else f'{shown} after "{near}"')
 
 
 def Phi(x):
@@ -330,7 +348,7 @@ chk(mu1, '136.85'); chk(delta, '10.49'); chk(mu0, '126.36'); chk(sigma, '21.02')
 chk(pow_one, '0.8022'); chk(pow_two, '0.7035'); chk(pow_cnt, '0.6204'); chk(pow_16, '0.6371')
 chk(Fr(sum(f0c[18:])), '0.0216'); chk(Fr(sum(f0c[17:])), '0.0539'); chk(Fr(f0c[17]), '0.0322'); chk(g_cnt, '0.8797')
 chk(se, '4.2048'); chk(lam, '2.4944'); chk(slope, '0.5932'); chk(const, '3.1109'); chk(z95, '1.6449'); chk(z95, '1.645')
-chk(cut, '133.28'); chk(ln_k, '0.9919'); chk(math.exp(ln_k), '2.6965'); chk(q1, '0.6911'); chk(z975, '1.960')
+chk(cut, '133.28'); chk(ln_k, '0.9919'); chk(math.exp(ln_k), '2.6965', near='ratio reaches $k = '); chk(q1, '0.6911'); chk(z975, '1.960')
 assert abs(Phi(lam - z95) - pow_one) < 1e-15
 # the table for ten men
 for x_, a_s, b_s, r_s in ((0, '0.07918', '0.02192', '0.277'), (1, '0.22856', '0.10200', '0.446'), (2, '0.29689', '0.21354', '0.719'),
@@ -375,8 +393,11 @@ chk(pois_sf(16, m0), '0.1704'); chk(pois_sf(25, m0), '0.0009')
 for rate, s_ in ((0.8, '0.2789'), (1.0, '0.6402'), (1.2, '0.8823')):
     chk(pois_sf(cp + 1, 20 * rate) + gp * pois_pmf(cp, 20 * rate), s_)
 chk(-lam - z95, '-4.139'); chk(-lam - z975, '-4.454'); chk(lam - z975, '0.534'); assert Phi(-lam - z975) < 0.00001
-chk(z_pow, '0.8495'); chk(lam - z95, '0.8495'); chk(n_formula, '31.72'); assert n_two == 32
-chk(two_at(31), '0.7932'); chk(two_at(32), '0.8057'); chk(100 * (32 - 25) / 25, '28')
+chk(z_pow, '0.8495'); chk(lam - z95, '0.8495'); chk(n_formula, '31.72', near='21.024}{10.4883}', window=30); chk(sigma, '21.024'); chk(delta, '10.4883')
+assert abs(((1.9600 + 0.8495) * 21.024 / 10.4883) ** 2 - 31.72) < 0.005      # the display as printed; assert n_two == 32
+chk(two_at(31), '0.7932'); chk(two_at(32), '0.8057'); chk(100 * (32 - 25) / 25, '28', near='seven more observations, ', window=6)
+chk(100 * float(pois_sf(cp + 1, 16.0) + gp * pois_pmf(cp, 16.0)), '28', near='against 0.61 only ', window=6)
+assert n_two - 25 == 7 and 'costs seven more observations' in page
 chk(r_c(0), '0.7979'); chk(r_c(1), '0.6577'); chk(r_c(z975), '1.1249'); chk(pow_cauchy, '0.3003'); chk(pow_cauchy_one, '0.1739')
 chk(a_, '0.3772'); chk(b_, '1.4855'); chk(size_k, '0.4314'); chk(pow_k, '0.6068')
 # the ratio falls on (0, 1) and rises beyond it

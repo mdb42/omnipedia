@@ -371,7 +371,8 @@ print(f'  uniform model: size with the chi-squared(1) cut-off {size_uniform:.4f}
 # opening and the proportion table
 chk(math.sqrt(S), '0.483'); chk(math.sqrt(W), '0.465'); chk(math.sqrt(G), '0.477')
 chk(chi2_sf(S), '0.629'); chk(chi2_sf(W), '0.642'); chk(chi2_sf(G), '0.634')
-chk(Q95, '3.8415'); chk(sd.z(0.975), '1.960'); chk(Q95 / 2, '1.9207'); chk(Q90, '2.7055'); chk(Q99, '6.6349')
+chk(Q95, '3.8415')
+chk(sd.z(0.975), '1.959964', near='which is $', window=10); chk(1.959964 ** 2, '3.8415'); chk(sd.z(0.975), '1.960'); chk(Q95 / 2, '1.9207'); chk(Q90, '2.7055'); chk(Q99, '6.6349')
 chk(loglik(x, n, ph), '-33.7401'); chk(loglik(x, n, p0), '-33.8538'); chk(U0, '8.9746'); chk(In0, '345.177'); chk(Inh, '320.000')
 chk(S, '0.2333'); chk(math.sqrt(S), '0.4831'); chk(chi2_sf(S), '0.6291')
 chk(W, '0.2163'); chk(math.sqrt(W), '0.4651'); chk(chi2_sf(W), '0.6419')
@@ -386,7 +387,8 @@ for q, s_, w_, g_ in ((0.10, '15.000', '7.200', '11.080'), (0.15, '4.706', '3.20
 q_w = 0.5 * Inh * (ph - 0.40) ** 2
 U40, I40 = n * (ph - 0.40) / (0.40 * 0.60), n / (0.40 * 0.60)
 assert abs(2 * q_w - w_wald(x, n, 0.40)) < 1e-12 and abs(2 * U40 ** 2 / (2 * I40) - w_score(x, n, 0.40)) < 1e-12
-chk(w_score(26, 200, 0.10), '2.0000'); chk(math.sqrt(w_score(26, 200, 0.10)), '1.414')
+assert abs(w_score(26, 200, 0.10) - 2) < 1e-12 and abs(0.03 / math.sqrt(0.1 * 0.9 / 200) - math.sqrt(2)) < 1e-12
+chk(math.sqrt(2), '1.414', near=r'= \sqrt{2} = ', window=6); assert 'statistic is $z^2 = 2$ exactly' in page
 chk(w_wald(26, 200, 0.10), '1.5915'); chk(w_lr(26, 200, 0.10), '1.8452')
 # normal mean
 chk(xbar, '135.507'); chk(zz, '2.1753'); chk(zz * zz, '4.7321'); chk(mu0, '126.36'); chk(sigma, '21.02')
@@ -467,7 +469,21 @@ chk(sd._bisect(fG, 1e-9, lhG), '0.4692'); chk(sd._bisect(fG, lhG, 10.0), '1.2585
 chk(1 - math.exp(-Q95 / 80), '0.0469'); chk(Q95 / (40 + Q95), '0.0876'); chk(1 - 0.025 ** (1 / 40), '0.0881')
 chk(1 - 0.05 ** (1 / 40), '0.0722'); chk(math.exp(-Q95 / 2), '0.1465')
 chk(p1h, '0.3250'); chk(p2h, '0.1125'); chk(pp, '0.21875'); chk(p1h - p2h, '0.2125')
-chk(x2_, '10.5691'); chk(z_pooled, '3.2510'); chk(x2_, '10.569'); chk(z_unpooled, '3.3640'); chk(z_unpooled ** 2, '11.3167')
+chk(x2_, '10.5691'); chk(z_pooled, '3.2510', near='the square of its $z = '); chk(x2_, '10.569')
+chk(z_unpooled, '3.3640', near='unpooled standard error ('); chk(z_unpooled ** 2, '11.3167')
+# displays whose rounded inputs do not reproduce the last digit are marked on the page; check the remarks
+chk((1.7921 - math.sqrt(1.7921 ** 2 - 4 * 0.64)) / 2, '0.4924', near='with 1.7921 as shown')
+# no events among 40 and among 400 at p = 0.04725: exact coverage of the likelihood ratio interval
+lo400, hi400 = lr_limit_arrays(400)
+chk(pr.coverage(lo400, hi400, 400, 0.04725), '0.9404', near='at $p = 0.04725$ is ')
+lo40, hi40 = lr_limit_arrays(40)
+chk(pr.coverage(lo40, hi40, 40, 0.04725), '0.8450', near='0.9404, against ')
+# the calibrated test quoted from the course page
+od = (ROOT / 'app' / 'content' / 'wiki' / 'overdispersion-in-count-data.md').read_text(encoding='utf-8')
+assert '1,201 on 312 degrees of freedom, rules out the Poisson model' in od and '| All-cause deaths | 570.52 |' in od
+assert '1,201 on 312 degrees of freedom' in page and '313 weeks' in page
+# two groups of n: P(some variance estimate is zero) <= 2 (p^n + q^n)
+assert 2 * (pt ** 80 + (1 - pt) ** 80) < 1e-8
 chk(g2, '10.9362'); chk(loglik(a, n1, p1h) + loglik(b, n2_, p2h), '-78.5833'); chk(loglik(a + b, n1 + n2_, pp), '-84.0514')
 chk(loglik(a, n1, p1h) + loglik(b, n2_, p2h) - loglik(a + b, n1 + n2_, pp), '5.4681')
 chk(chi2_sf(x2_), '0.00115'); chk(chi2_sf(z_unpooled ** 2), '0.00077'); chk(chi2_sf(g2), '0.00094')
