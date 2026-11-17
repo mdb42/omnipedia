@@ -117,3 +117,20 @@ page in `app/content/library/` and asserts that every checked number appears the
                                          # mixture against scipy and a simulation (30 seeds 15,000,000 + s); the
                                          # correlation of mean and variance (30 seeds 14,000,000 + 1000 j + s);
                                          # writes data/normal-sampling-theory.json for its figure (about 1.5 min)
+
+## Probability Theory unit: distribution functions, expectation, conditional expectation
+
+All three need the system Python (pandas for the NHANES files, through ../applied-statistics/statdata.py)
+and check their pages with pagecheck.py.
+
+    random-variables-and-distribution-functions.py   # distribution and quantile functions of the NHANES pressures (exact),
+                                         # the CRP detection limit, the probability integral transform, inversion
+                                         # sampling on 30 seeds, worked problems; writes data/<slug>.json for the
+                                         # figure (about 5 seconds)
+    expectation-variance-and-covariance.py   # moments of age and pressure, the best line, the covariance matrix of the
+                                         # three readings, bounds for indicator correlations, Cauchy and detection-limit
+                                         # examples, sample covariance and correlation on 30 seeds (about 1 minute)
+    conditional-expectation.py           # pressure given age: total expectation, variance and covariance, the three
+                                         # predictors, the tower property; within and between persons; binomial and
+                                         # Poisson mixtures; random sums and thin conditioning events on 30 seeds;
+                                         # writes data/<slug>.json for the figure (about 1 to 2 minutes)
