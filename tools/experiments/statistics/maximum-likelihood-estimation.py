@@ -182,6 +182,11 @@ for k in (5.0, khat, 5000.0):
     assert dmu(ma - 1) > 0 > dmu(ma + 1) and abs(dmu(ma)) < 1e-9
     num = (le.negbin_loglik(ma + 1e-4, k, a) - le.negbin_loglik(ma - 1e-4, k, a)) / 2e-4
     assert abs(num) < 1e-4
+# the Poisson limit of the pmf as k grows
+for v in (400, 570, 700):
+    nb_ = math.exp(sp.gammaln(v + 1e9) - sp.gammaln(1e9) - sp.gammaln(v + 1) + 1e9 * math.log(1e9 / (1e9 + ma)) + v * math.log(ma / (1e9 + ma)))
+    po_ = math.exp(-ma + v * math.log(ma) - math.lgamma(v + 1))
+    assert abs(nb_ / po_ - 1) < 1e-3
 # joint maximum confirmed numerically
 res = so.minimize(lambda t: -le.negbin_loglik(math.exp(t[0]), math.exp(t[1]), a), [math.log(500), math.log(100)],
                   method='Nelder-Mead', options={'xatol': 1e-10, 'fatol': 1e-12, 'maxiter': 5000})
@@ -192,6 +197,20 @@ show(lim, 0, 'limit of k^2 U(k)')
 for k in (1e3, 1e4, 1e5):
     print(f'  k = {k:g}: k^2 U(k) = {show(k * k * le.negbin_profile_score(k, a), 0)}')
 assert abs(1e5 ** 2 * le.negbin_profile_score(1e5, a) / lim - 1) < 0.02
+# both bounds of the page: lim - n xbar^3/(3k) <= k^2 U(k) <= lim + B/k, on the deaths and on a sample with variance < mean
+B_iowa = le.fsum([(v - 1) * v * (2 * v - 1) / 6 for v in a])
+under = np.array([3, 4, 4, 5, 5, 5, 6, 6, 7, 4, 5, 6])      # mean 5, variance (divisor n) 1.17
+for xs_ in (a, under):
+    n_, m_ = len(xs_), le.fsum(xs_) / len(xs_)
+    v_ = le.fsum((xs_ - m_) ** 2) / n_
+    B_ = le.fsum([(v - 1) * v * (2 * v - 1) / 6 for v in xs_])
+    l_ = -(n_ / 2) * (v_ - m_)
+    for k in (0.5, 5.0, 50.0, 1e3, 1e4, 1e5):
+        val = k * k * le.negbin_profile_score(k, xs_)
+        assert l_ - n_ * m_ ** 3 / (3 * k) - 1e-6 <= val <= l_ + B_ / k + 1e-6, (k, val)
+    if v_ < m_:                                               # the proved part of the converse
+        kb = 2 * m_ ** 3 / (3 * (m_ - v_))
+        assert all(le.negbin_profile_score(kb * f, xs_) > 0 for f in (1.0001, 2, 10, 1e3))
 # the bound of the existence proof: U(k) < 0 for k > 2 sum sum j^2 / (n (var - mean))
 sumj2 = le.fsum([(v - 1) * v * (2 * v - 1) / 6 for v in a])
 kbound = 2 * sumj2 / (na * (va_n - ma))
@@ -271,6 +290,7 @@ for nn in (313, 26, 1400):
         bad = ~np.isfinite(ml)
         nomle.append(int(bad.sum()))
         for row in xs[bad]:                                  # variance <= mean: the score stays positive
+            assert row.var() < row.mean()                        # strictly, as the page says
             g = [le.negbin_profile_score(k, row) for k in np.exp(np.linspace(math.log(1e-2), math.log(1e7), 60))]
             assert min(g) > 0
             increasing += 1

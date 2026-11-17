@@ -96,8 +96,11 @@ def interval(cut, nn, xx):
 
 cut2 = math.exp(-N01.inv_cdf(0.975) ** 2 / 2)
 assert abs(sd.chi2_cdf(N01.inv_cdf(0.975) ** 2, 1) - 0.95) < 1e-9     # 1.96^2 is the 95th percentile of chi-squared(1)
-show(N01.inv_cdf(0.975) ** 2, 2, 'z squared')
-show(N01.inv_cdf(0.975) ** 2 / 2, 2, 'half of it')
+show(N01.inv_cdf(0.975), 6, 'normal quantile')
+show(N01.inv_cdf(0.975) ** 2, 4, 'z squared')
+show(N01.inv_cdf(0.975) ** 2 / 2, 4, 'half of it')
+assert f'{1.959964 ** 2:.4f}' == '3.8415' and f'{math.exp(-3.8415 / 2):.4f}' == f'{math.exp(-1.9207):.4f}' == '0.1465'
+assert 'e^{-1.92}' not in P.text and f'{math.exp(-1.92):.4f}' == '0.1466'      # the rounded exponent gives 0.1466
 show(cut2, 4, 'cutoff exp(-z^2/2)')
 for nn, xx in ((40, 10), (400, 100)):
     a, b = interval(1 / 8, nn, xx)
@@ -231,6 +234,23 @@ show(exact, 4, 'exact share')
 kk = [k for k in range(41) if k * math.log(q0 / 0.25) + (40 - k) * math.log((1 - q0) / 0.75) > 0]
 assert kk == list(range(0, max(kk) + 1))
 show(max(kk), 0, 'largest count for which p0 has the higher likelihood')
+
+# the general inequality E_0[ln f(X; theta)] <= E_0[ln f(X; theta_0)], on a countable and on a continuous model
+for lam0 in (0.61, 122.67):                                  # Poisson: the gap is lam0 ln(lam/lam0) - (lam - lam0)
+    for lam_ in np.linspace(0.05 * lam0, 4 * lam0, 400):
+        gap = lam0 * math.log(lam_ / lam0) - (lam_ - lam0)
+        assert gap <= 1e-12 and (abs(lam_ - lam0) < 1e-9 or gap < 0)
+ks = np.arange(0, 60)
+pk = np.array([math.exp(-0.61 + k * math.log(0.61) - math.lgamma(k + 1)) for k in ks])
+for lam_ in (0.3, 1.0):                                      # the closed form against a direct sum
+    direct = float(np.sum(pk * ((ks * math.log(lam_) - lam_) - (ks * math.log(0.61) - 0.61))))
+    assert abs(direct - (0.61 * math.log(lam_ / 0.61) - (lam_ - 0.61))) < 1e-10
+from scipy import integrate as _it  # noqa: E402
+for mu_, sd_ in ((0.5, 1.0), (0.0, 2.0), (1.0, 0.5)):        # normal: truth mean 0, sd 1; gap by quadrature
+    f0 = lambda v: math.exp(-v * v / 2) / math.sqrt(2 * math.pi)  # noqa: E731
+    lnr = lambda v: -math.log(sd_) - (v - mu_) ** 2 / (2 * sd_ ** 2) + v * v / 2  # noqa: E731
+    gap = _it.quad(lambda v: f0(v) * lnr(v), -12, 12)[0]
+    assert gap < 0 and abs(gap - (-math.log(sd_) - (1 + mu_ ** 2) / (2 * sd_ ** 2) + 0.5)) < 1e-8
 
 # ---- Part 5: multinomial ------------------------------------------------------------------------
 print('Part 5: eight tokens of class China')

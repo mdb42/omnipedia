@@ -5,7 +5,7 @@ tags: statistics, maximum likelihood, estimation, invariance, negative binomial,
 topic: likelihood-and-estimation
 ---
 
-Iowa recorded 178,573 deaths from all causes in the 313 weeks of 2014 to 2019, a mean of 570.52 a week with a variance of 2,196.66. [[overdispersion-in-count-data|Overdispersion in Count Data]] shows that the Poisson distribution cannot describe these counts and proposes the negative binomial, which has two parameters, a mean $\mu$ and a shape $k$. Which values of $\mu$ and $k$ should be used, and how are they found when no formula gives them? The values under which the 313 observed counts are most probable are $\mu = 570.52$ and $k = 203.49$. The first is the sample mean. The second solves an equation that has no solution in closed form and is found by iteration, in two steps from a reasonable start.
+Iowa recorded 178,573 deaths from all causes in the 313 weeks of 2014 to 2019, a mean of 570.52 a week with a variance of 2,196.66 (divisor $n - 1$). [[overdispersion-in-count-data|Overdispersion in Count Data]] shows that the Poisson distribution cannot describe these counts and proposes the negative binomial, which has two parameters, a mean $\mu$ and a shape $k$. Which values of $\mu$ and $k$ should be used, and how are they found when no formula gives them? The values under which the 313 observed counts are most probable are $\mu = 570.52$ and $k = 203.49$. The first is the sample mean. The second solves an equation that has no solution in closed form and is found by iteration, in two steps from a reasonable start.
 
 The **maximum likelihood estimate** (MLE) of a parameter is the value $\hat\theta$ at which the likelihood function of the observed data is largest. The rule that produces it from any dataset, a function of the random sample, is the maximum likelihood **estimator**; the estimate is its value on the data at hand. [[likelihood-function|The Likelihood Function]] defines the likelihood $L(\theta)$ and the log-likelihood $\ell(\theta) = \ln L(\theta)$, and this article assumes it.
 
@@ -13,7 +13,7 @@ First we rederive the estimators of the applied course as maximum likelihood est
 
 ## The estimators of the course, rederived
 
-The applied course estimates a proportion by the sample proportion, a Poisson mean by the sample mean, and a normal mean and variance by $\bar{x}$ and $s^2$. Where do these choices come from? All but the last are maximum likelihood estimates, and the last differs from one by a factor of $(n - 1)/n$.
+The applied course estimates a proportion by the sample proportion, a Poisson mean by the sample mean, and a normal mean and variance by $\bar{x}$ and $s^2$. Where do these choices come from? All are maximum likelihood estimates except $s^2$, and $s^2$ is the maximum likelihood estimate of the variance multiplied by $n/(n - 1)$.
 
 Here is the method. The likelihood and its logarithm peak at the same place, so we maximize $\ell$. Where $\ell$ is differentiable, its derivative
 
@@ -102,7 +102,7 @@ For a one-to-one $g$ the theorem is a statement about the model alone. For other
 - *A standard deviation.* The MLE of $\sigma$ is $\sqrt{\hat\sigma^2} = 1.1669$ for the sleep data.
 - *A function that is not one-to-one.* The variance of a single trial is $\eta = p(1 - p)$, and $p$ and $1 - p$ give the same $\eta$. Its MLE is $0.25 \times 0.75 = 0.1875$. The induced likelihood at $\eta = 0.1875$ is the larger of $L(0.25) = 0.1444$ and $L(0.75) = 4.14 \times 10^{-11}$.
 
-**Example (a common misstatement).** "Unbiasedness carries over to functions in the same way." It does not. $s^2$ is unbiased for $\sigma^2$, but $s$ is not unbiased for $\sigma$: unless $s$ is constant, $E[s]^2 < E[s^2] = \sigma^2$, because $\operatorname{Var}(s) = E[s^2] - E[s]^2 > 0$. Being the maximum likelihood estimate is preserved by every function. Being unbiased is preserved by functions of the form $a + b\theta$, by linearity, and in general by no others. Stigler (2007) recounts that this property is what first attracted Fisher to the method: in his paper of 1912 he called the criterion "absolute" because the estimate of the square of a constant was the square of the estimate.
+**Example (a common misstatement).** "Unbiasedness carries over to functions in the same way." It does not. $s^2$ is unbiased for $\sigma^2$, but $s$ is not unbiased for $\sigma$: unless $s$ is constant, $E[s]^2 < E[s^2] = \sigma^2$, because $\operatorname{Var}(s) = E[s^2] - E[s]^2 > 0$. Being the maximum likelihood estimate is preserved by every function. Being unbiased is preserved by functions of the form $a + b\theta$, by linearity. A strictly convex or strictly concave function of an unbiased estimator that is not constant is biased, by Jensen's inequality ([[probability-inequalities|Probability Inequalities]]), as $s$ is. Stigler (2007) recounts that Fisher, in his paper of 1912, was so taken by the invariance of the estimates that he called the criterion "absolute": the estimate of the square of a constant was the square of the estimate.
 
 ## When calculus does not find the maximum
 
@@ -152,7 +152,7 @@ and variance $\mu + \mu^2/k$. (This is that article's formula with its $\theta$ 
 
 ### The log-likelihood
 
-The gamma functions can be removed. Since $\Gamma(k + 1) = k\,\Gamma(k)$, the ratio $\Gamma(x + k)/\Gamma(k)$ is the product $k(k + 1)\cdots(k + x - 1)$ of $x$ factors (and 1 when $x = 0$). So for observations $x_1, \ldots, x_n$,
+The gamma functions can be removed. Since $\Gamma(k + 1) = k\,\Gamma(k)$, the ratio $\Gamma(x + k)/\Gamma(k)$ is the product $k(k + 1)\cdots(k + x - 1)$ of $x$ factors (and 1 when $x = 0$). The same product shows the Poisson limit. In $\frac{\Gamma(x + k)}{\Gamma(k)}\big(\frac{\mu}{k + \mu}\big)^{x} = \mu^x\prod_{j=0}^{x - 1}\frac{k + j}{k + \mu}$ each of the $x$ ratios tends to 1 as $k \to \infty$, and $\big(\frac{k}{k + \mu}\big)^{k} = \big(1 + \frac{\mu}{k}\big)^{-k}$ tends to $e^{-\mu}$, so $P(X = x)$ tends to $e^{-\mu}\mu^x/x!$. For observations $x_1, \ldots, x_n$,
 
 $$\ell(\mu, k) = \sum_{i=1}^{n}\sum_{j=0}^{x_i - 1}\ln(k + j) + nk\ln\frac{k}{k + \mu} + \Big(\sum_{i=1}^{n} x_i\Big)\ln\frac{\mu}{k + \mu} - \sum_{i=1}^{n}\ln(x_i!).$$
 
@@ -228,13 +228,21 @@ which is negative whenever $k > 2B/[n(\hat\sigma^2 - \bar{x})]$. Fix any $b$ bey
 
 The Iowa deaths satisfy the condition, with $\hat\sigma^2 = 2{,}189.64$ against $\bar{x} = 570.52$. For them the bound of the proof is $2B/[n(\hat\sigma^2 - \bar{x})] = 7.78 \times 10^{4}$, far to the right of the root at 203.49. The bound is crude, and the theorem needs only that it be finite.
 
-The proof shows more than existence. For large $k$, $k^2U(k)$ approaches $-\frac{n}{2}(\hat\sigma^2 - \bar{x})$: the sign of the score far to the right is the sign of mean minus variance. For the Iowa deaths the limit is $-253{,}393$, and the script finds $k^2U(k) = -81{,}344$, $-221{,}930$ and $-249{,}988$ at $k = 10^3$, $10^4$ and $10^5$.
+The proof gave an upper bound for $U$. A lower bound of the same form turns it into a limit. Two more elementary inequalities hold for $u \ge 0$: $\frac{1}{1 + u} \ge 1 - u$, because $(1 + u)(1 - u) = 1 - u^2 \le 1$; and $\ln(1 + u) \le u - \frac{u^2}{2} + \frac{u^3}{3}$, because the difference of the two sides is 0 at $u = 0$ and has derivative $\frac{1}{1 + u} - 1 + u - u^2 = -\frac{u^3}{1 + u} \le 0$. With $u = j/k$ and $u = \bar{x}/k$, and the same sums as in the proof,
 
-Two things are not proved here. The first is uniqueness: that $U$ has only one root. Levin and Reeds (1977) prove unimodality results of this kind for the negative binomial likelihood. For the data of this article the script confirms it numerically: on a grid of 2,000 values of $k$ from 0.01 to $10^6$, $U$ changes sign exactly once. The second is the converse, that when $\hat\sigma^2 \le \bar{x}$ no finite maximum exists and the likelihood keeps increasing toward the Poisson limit. The expansion above makes that plausible, since $U$ is then non-negative far to the right, and the simulation below met two such samples and found $U$ positive throughout the range examined in both.
+$$U(k) \ge \frac{n\bar{x}}{k} - \frac{\sum x_i(x_i - 1)}{2k^2} - \frac{n\bar{x}}{k} + \frac{n\bar{x}^2}{2k^2} - \frac{n\bar{x}^3}{3k^3} = -\frac{n(\hat\sigma^2 - \bar{x})}{2k^2} - \frac{n\bar{x}^3}{3k^3}.$$
+
+Together with the upper bound, and for any non-negative whole numbers whatever their mean and variance,
+
+$$-\frac{n}{2}(\hat\sigma^2 - \bar{x}) - \frac{n\bar{x}^3}{3k} \;\le\; k^2U(k) \;\le\; -\frac{n}{2}(\hat\sigma^2 - \bar{x}) + \frac{B}{k}.$$
+
+So $k^2U(k)$ tends to $-\frac{n}{2}(\hat\sigma^2 - \bar{x})$ as $k \to \infty$: unless mean and variance are equal, the sign of the score far to the right is the sign of mean minus variance. For the Iowa deaths the limit is $-253{,}393$, and the script finds $k^2U(k) = -81{,}344$, $-221{,}930$ and $-249{,}988$ at $k = 10^3$, $10^4$ and $10^5$.
+
+Two things are not proved here. The first is uniqueness: that $U$ has only one root. Levin and Reeds (1977) prove unimodality results of this kind for the negative binomial likelihood. For the data of this article the script confirms it numerically: on a grid of 2,000 values of $k$ from 0.01 to $10^6$, $U$ changes sign exactly once. The second is the converse, that when $\hat\sigma^2 \le \bar{x}$ no finite maximum exists. Part of it is now proved: if $\hat\sigma^2 < \bar{x}$, the lower bound shows $U(k) > 0$ for all $k > 2\bar{x}^3/[3(\bar{x} - \hat\sigma^2)]$, so far to the right the likelihood increases toward the Poisson limit. That $U$ is positive for every $k$, so that there is no maximum anywhere, is not proved here, and neither bound decides the case $\hat\sigma^2 = \bar{x}$. The simulation below met two samples with $\hat\sigma^2 < \bar{x}$ and found $U$ positive throughout the range examined in both.
 
 ### Word counts
 
-The second place this site meets overdispersed counts is text. In the Cranfield collection of 1,400 aerodynamics abstracts, the stemmed term *flutter* occurs 282 times, a mean of 0.2014 per document with a variance of 1.2951. [[two-poisson-model|The 2-Poisson Model]] shows that a Poisson distribution cannot describe these counts and fits a mixture of two. The negative binomial is the other standard answer, and it is fitted exactly as for the deaths: $\hat\mu = \bar{x}$, and $\hat{k}$ from the score equation.
+The second place this site meets overdispersed counts is text. In the Cranfield collection of 1,400 aerodynamics abstracts, the stemmed term *flutter* occurs 282 times, a mean of 0.2014 per document with a variance of 1.2951 (divisor $n$). [[two-poisson-model|The 2-Poisson Model]] shows that a Poisson distribution cannot describe these counts and fits a mixture of two. The negative binomial is the other standard answer, and it is fitted exactly as for the deaths: $\hat\mu = \bar{x}$, and $\hat{k}$ from the score equation.
 
 | *flutter*, 1,400 documents | Parameters | Maximized $\ell$ | Documents with 0 | With 6 or more |
 |---|---|---|---|---|
@@ -269,7 +277,7 @@ The conditions matter. Here is a model in which the MLE converges to the wrong v
 
 $$\hat\sigma^2 = \frac{1}{2n}\sum_{j=1}^{n}\frac{(x_{1j} - x_{2j})^2}{2} = \frac{1}{4n}\sum_{j=1}^{n}(x_{1j} - x_{2j})^2.$$
 
-Since $X_{1j} - X_{2j}$ has mean 0 and variance $2\sigma^2$, $E[\hat\sigma^2] = \frac{1}{4n}\cdot n\cdot 2\sigma^2 = \sigma^2/2$ for every $n$. By the [[laws-of-large-numbers|law of large numbers]], $\hat\sigma^2$ converges to $\sigma^2/2$ as the number of pairs grows. More data do not help, because each new pair brings a new parameter. The script drew 2,000 pairs with $\sigma^2 = 4$ for each of 30 seeds; the estimate had median 2.02 (interquartile range 1.95 to 2.05). Stigler (2007) describes the example, due to Neyman and Scott (1948), as a warning for models with many parameters. It is the bias of $\hat\sigma^2$ from the first section, with $n = 2$ in every pair and no pooling to dilute it.
+Since $X_{1j} - X_{2j}$ has mean 0 and variance $2\sigma^2$, $E[\hat\sigma^2] = \frac{1}{4n}\cdot n\cdot 2\sigma^2 = \sigma^2/2$ for every $n$. By the [[laws-of-large-numbers|law of large numbers]], $\hat\sigma^2$ converges to $\sigma^2/2$ as the number of pairs grows. More data do not help, because each new pair brings a new parameter. The script drew 2,000 pairs with $\sigma^2 = 4$ for each of 30 seeds; the estimate had median 2.02 (interquartile range 1.95 to 2.05). Stigler (2007) traces the example to a problem that Abraham Wald described in a letter to Neyman in 1938. Neyman and Scott (1948) published the simplified version given here, and Stigler calls it a warning of what may happen in models with many parameters. It is the bias of $\hat\sigma^2$ from the first section, with $n = 2$ in every pair and no pooling to dilute it.
 
 **The sampling distribution of $\hat{k}$.** How do the maximum likelihood and moments estimates of the shape compare? The script simulated negative binomial samples from two fitted models and estimated $k$ both ways, with 1,000 samples for each of 30 seeds. Each entry is the median over the seeds, with the interquartile range in parentheses.
 
@@ -279,7 +287,7 @@ Since $X_{1j} - X_{2j}$ has mean 0 and variance $2\sigma^2$, $E[\hat\sigma^2] = 
 | Deaths, $n = 26$ | 203.5 | 222.8 (221.4 to 224.3) | 211.2 (209.5 to 212.9) | 126.4 (121.1 to 128.8) | 117.9 (113.0 to 120.0) |
 | *flutter*, $n = 1{,}400$ | 0.0156 | 0.0158 (0.0157 to 0.0159) | 0.0174 (0.0173 to 0.0176) | 0.0036 (0.0035 to 0.0037) | 0.0061 (0.0059 to 0.0063) |
 
-"Spread" is the interquartile range of the 1,000 estimates within a run. For the deaths, with a large mean and mild overdispersion, the two methods are indistinguishable at $n = 313$. With half a year of data ($n = 26$) both were centered above the true value, maximum likelihood more so, and the moments estimate was, if anything, the less variable. For the word counts, with a tiny mean and extreme overdispersion, the moments estimate was centered about 12% too high and its spread was 1.7 times that of maximum likelihood. These are observations of three settings. They agree with the theory of the next articles in one respect: maximum likelihood was never clearly worse in the large samples, and in one setting it was much better. Among the 30,000 samples of size 26, two had a variance no larger than their mean, and in both the score was positive at every $k$ examined, so no finite estimate existed.
+"Spread" is the interquartile range of the 1,000 estimates within a run. For the deaths, with a large mean and mild overdispersion, the two methods are indistinguishable at $n = 313$. With half a year of data ($n = 26$) both were centered above the true value, maximum likelihood more so, and the moments estimate was, if anything, the less variable. For the word counts, with a tiny mean and extreme overdispersion, the moments estimate was centered about 12% too high and its spread was 1.7 times that of maximum likelihood. These are observations of three settings. They agree with the theory of the next articles in one respect: maximum likelihood was never clearly worse in the large samples, and in one setting it was much better. Among the 30,000 samples of size 26, two had a variance no larger than their mean, and in both the variance was strictly smaller and the score was positive at every $k$ examined (60 values from 0.01 to $10^7$), so no finite estimate was found.
 
 ## What is proved, what is cited, what the experiment shows
 
@@ -289,7 +297,7 @@ Proved on this page:
 - the bias of $\hat\sigma^2$ and of the uniform maximum;
 - the invariance theorem for an arbitrary function;
 - the unboundedness of the mixture likelihood;
-- $\hat\mu = \bar{x}$ for the negative binomial, and the existence of $\hat{k}$ when the variance (divisor $n$) exceeds the mean;
+- $\hat\mu = \bar{x}$ for the negative binomial, the existence of $\hat{k}$ when the variance (divisor $n$) exceeds the mean, and the limit of $k^2U(k)$;
 - the equivalence of least squares and maximum likelihood under normal errors;
 - the limit $\sigma^2/2$ in the Neyman–Scott model.
 
@@ -323,7 +331,7 @@ For $a = 2$, $D'(\theta) = 4\theta(\theta^2 - 3)$ is zero at $\theta = 0$ and at
 
 $$L(\pm\sqrt{3}) = \frac{1}{16\pi^2} = 0.00633, \qquad L(0) = \frac{1}{25\pi^2} = 0.00405,$$
 
-since $D(\pm\sqrt{3}) = 8^2 - 48 = 16$ and $D(0) = 25$. The likelihood equation has three solutions. The midpoint 0, the only solution when the observations were close together, is now a local minimum, 1.5625 times less likely than either peak. There are two maximum likelihood estimates, $\sqrt{3}$ and $-\sqrt{3}$. Each sits near one observation and treats the other as an outlier, which the heavy tails of the Cauchy distribution make cheap. The complete answer: one solution and one MLE when $a \le 1$ (at $a = 1$ the three roots coincide at 0), three solutions and two MLEs when $a > 1$. A numerical method started near 0 would stop at a stationary point that is not a maximum.
+since $D(\pm\sqrt{3}) = 8^2 - 48 = 16$ and $D(0) = 25$. The likelihood equation has three solutions. The midpoint 0, the only solution when the observations were close together, is now a local minimum, where the likelihood is smaller than at either peak by the factor 1.5625. There are two maximum likelihood estimates, $\sqrt{3}$ and $-\sqrt{3}$. Each sits near one observation and treats the other as an outlier, which the heavy tails of the Cauchy distribution make cheap. The complete answer: one solution and one MLE when $a \le 1$ (at $a = 1$ the three roots coincide at 0), three solutions and two MLEs when $a > 1$. A numerical method started near 0 would stop at a stationary point that is not a maximum.
 
 **Problem 3 (correcting the uniform estimate).** *Three observations, 1.2, 2.4 and 1.3, are modeled as uniform on $[0, \theta]$. Give the maximum likelihood estimate, an unbiased estimate based on it, and the mean squared error of each as a multiple of $\theta^2$.*
 
@@ -333,7 +341,7 @@ For the mean squared errors we need the second moment. With the density $nt^{n -
 
 $$E[X_{(n)}^2] = \int_0^\theta t^2\cdot\frac{nt^{n - 1}}{\theta^n}\,dt = \frac{n}{n + 2}\theta^2, \qquad \operatorname{Var}(X_{(n)}) = \Big[\frac{n}{n + 2} - \frac{n^2}{(n + 1)^2}\Big]\theta^2 = \frac{n\,\theta^2}{(n + 1)^2(n + 2)}.$$
 
-For $n = 3$ the variance is $\frac{3}{80}\theta^2 = 0.0375\,\theta^2$. The MLE has bias $-\theta/4$, so its mean squared error is variance plus squared bias, $0.0375\,\theta^2 + 0.0625\,\theta^2 = 0.1000\,\theta^2$. The corrected estimator has no bias and variance $\frac{16}{9}\times 0.0375\,\theta^2 = 0.0667\,\theta^2$, which is its mean squared error. Correcting the bias lowers the mean squared error here by a third. Both errors shrink like $1/n^2$, not the $1/n$ of the earlier models: the variance of the maximum, $n\theta^2/[(n + 1)^2(n + 2)]$, is of order $\theta^2/n^2$. That unusually fast rate is a sign that the regularity conditions of the large-sample theory fail for this model, as [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] discusses.
+For $n = 3$ the variance is $\frac{3}{80}\theta^2 = 0.0375\,\theta^2$. The MLE has bias $-\theta/4$, so its mean squared error is variance plus squared bias, $0.0375\,\theta^2 + 0.0625\,\theta^2 = 0.1000\,\theta^2$. The corrected estimator has no bias and variance $\frac{16}{9}\times 0.0375\,\theta^2 = 0.0667\,\theta^2$, which is its mean squared error. Correcting the bias lowers the mean squared error here by a third. Both errors shrink like $1/n^2$, not the $1/n$ of the earlier models: the variance of the maximum, $n\theta^2/[(n + 1)^2(n + 2)]$, is of order $\theta^2/n^2$. That unusually fast rate is a sign that this model lies outside the large-sample theory: the set of possible observations depends on $\theta$, which the regularity conditions of [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] exclude.
 
 **Problem 4 (what the fitted negative binomial says about Iowa).** *Using $\hat\mu = 570.52$ and $\hat{k} = 203.49$, give the maximum likelihood estimates of the standard deviation of a week's deaths, of the standard deviation and coefficient of variation of the underlying weekly rate, and of the probability of a week with 650 or more deaths. Compare the last with the Poisson model and with the data.*
 
@@ -361,7 +369,7 @@ The probability of 650 or more deaths is one minus the sum of the fitted probabi
 
 ## What we have learned
 
-The estimators of the applied course are maximum likelihood estimates: the sample proportion, the sample mean, and the variance with divisor $n$, which is biased by the factor $(n - 1)/n$. The estimate of any function of the parameter is the function of the estimate. Differentiation finds the maximum only in regular cases; a zero count, the uniform model, a Cauchy sample and a normal mixture each defeat it in a different way. Where no formula exists, as for the shape of the negative binomial, the score equation is solved by iteration: $\hat{k} = 203.49$ for Iowa's weekly deaths, a maximum that exists because their variance exceeds their mean.
+The estimators of the applied course are maximum likelihood estimates or close relatives of them: the sample proportion, the sample mean, and, in place of $s^2$, the variance with divisor $n$, which is biased by the factor $(n - 1)/n$. The estimate of any function of the parameter is the function of the estimate. Differentiation finds the maximum only in regular cases; a zero count, the uniform model, a Cauchy sample and a normal mixture each defeat it in a different way. Where no formula exists, as for the shape of the negative binomial, the score equation is solved by iteration: $\hat{k} = 203.49$ for Iowa's weekly deaths, a maximum that exists because their variance exceeds their mean.
 
 Every closed form in this article depended on the data only through one or two totals: the number of successes, the sum of the counts, the mean and the sum of squares. [[sufficient-statistics|Sufficient Statistics]] shows that this is no accident, and that those totals hold everything the sample can say about the parameter.
 
@@ -385,6 +393,6 @@ k_hat = optimize.brentq(score, 1.0, 1e5, args=(x,))    # about 203.49; mu_hat is
 - Levin, B., and Reeds, J. (1977). Compound multinomial likelihood functions are unimodal: Proof of a conjecture of I. J. Good. *The Annals of Statistics*, 5(1), 79–87. https://doi.org/10.1214/aos/1176343741
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - National Center for Health Statistics (2021). *Weekly Counts of Deaths by State and Select Causes, 2014–2019*. Centers for Disease Control and Prevention, data.cdc.gov dataset 3yf8-kanr. https://data.cdc.gov/NCHS/Weekly-Counts-of-Deaths-by-State-and-Select-Causes/3yf8-kanr
-- Neyman, J., and Scott, E. L. (1948). Consistent estimates based on partially consistent observations. *Econometrica*, 16(1). https://doi.org/10.2307/1914288
+- Neyman, J., and Scott, E. L. (1948). Consistent estimates based on partially consistent observations. *Econometrica*, 16(1), 1–32. https://doi.org/10.2307/1914288
 - Stigler, S. M. (2007). The epic story of maximum likelihood. *Statistical Science*, 22(4), 598–620. https://doi.org/10.1214/07-STS249
 - Zehna, P. W. (1966). Invariance of maximum likelihood estimators. *The Annals of Mathematical Statistics*, 37(3), 744. https://doi.org/10.1214/aoms/1177699475

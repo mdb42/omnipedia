@@ -102,7 +102,7 @@ Three facts make ratios the stable part. Each is proved here in the generality t
 
 *Proof.* The model assigns the same probability to the data whether a parameter value is called $\theta$ or $g(\theta)$, so $L^{*}(g(\theta)) = L(\theta)$ for every $\theta$, and the ratios agree term by term. $\square$
 
-**Theorem (ratios do not depend on the scale of measurement).** Let $X$ have density $f(x; \theta)$ on an interval, and let $Y = h(X)$, where $h$ is strictly increasing or strictly decreasing with a differentiable inverse. Then the likelihood from observing $y = h(x)$ equals the likelihood from observing $x$ times a factor that does not depend on $\theta$.
+**Theorem (ratios do not depend on the scale of measurement).** Let $X$ have density $f(x; \theta)$ on an interval, and let $Y = h(X)$, where $h$ is continuously differentiable on the interval with a derivative that is never zero (so $h$ is strictly increasing or strictly decreasing). Then the likelihood from observing $y = h(x)$ equals the likelihood from observing $x$ times a factor that does not depend on $\theta$.
 
 *Proof.* By the change of variable formula for densities, proved in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]], the density of $Y$ is $f_Y(y; \theta) = f(h^{-1}(y); \theta)\,\big|\tfrac{d}{dy}h^{-1}(y)\big|$. At $y = h(x)$ the first factor is $f(x; \theta)$, and the second depends on $y$ alone. $\square$
 
@@ -134,7 +134,7 @@ With $c = 1/8$ the interval holds every value under which the data are at least 
 
 {{figure: relative-likelihood.svg | Relative likelihood of the proportion p for 10 hypertensive adults in 40 (wide curve) and for 100 in 400 (narrow curve), with the cutoff 1/8 as a dashed line. Both curves peak at 0.25. Notice that ten times the data leaves the peak where it was and narrows the 1/8 interval from (0.130, 0.403) to (0.208, 0.296), about a third of the width, and that the wide curve is not symmetric: it falls more slowly to the right.}}
 
-The choice of cutoff is a convention until the interval is given a frequency interpretation. That interpretation exists. In large samples, twice the drop in log-likelihood at the true value behaves like a chi-squared variable with one degree of freedom, a result that [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] proves. The 95th percentile of that distribution is $1.96^2 = 3.84$, so the cutoff $c = e^{-3.84/2} = e^{-1.92} = 0.1465$ gives an interval with approximate 95% coverage. For the 40 adults it is (0.134, 0.397). The course's intervals from the same sample are (0.116, 0.384) for the Wald interval and (0.142, 0.402) for Wilson's. The likelihood interval, like Wilson's, extends further above 0.25 than below it, following the asymmetry of the curve. The Wald interval is symmetric by construction.
+The choice of cutoff is a convention until the interval is given a frequency interpretation. That interpretation exists. In large samples, twice the drop in log-likelihood at the true value behaves like a chi-squared variable with one degree of freedom, a result that [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] proves. The 95th percentile of that distribution is the square of the normal quantile, $1.959964^2 = 3.8415$, so the cutoff $c = e^{-3.8415/2} = e^{-1.9207} = 0.1465$ gives an interval with approximate 95% coverage. For the 40 adults it is (0.134, 0.397). The course's intervals from the same sample are (0.116, 0.384) for the Wald interval and (0.142, 0.402) for Wilson's. The likelihood interval, like Wilson's, extends further above 0.25 than below it, following the asymmetry of the curve. The Wald interval is symmetric by construction.
 
 More data sharpen the likelihood. With 100 hypertensive adults in 400, the same proportion, the 1/8 interval is (0.208, 0.296) and the 0.1465 interval is (0.209, 0.294). The width fell by a factor of about 3.1, close to $\sqrt{10}$. The reason is the curvature of $\ell$ at its peak. Two derivatives of $\ell(p) = x\ln p + (n - x)\ln(1 - p)$ give $\ell''(p) = -x/p^2 - (n - x)/(1 - p)^2$, which at $p = x/n$ equals $-n/[\hat{p}(1 - \hat{p})]$. For $\hat{p} = 0.25$ that is $-213.3$ when $n = 40$ and $-2{,}133.3$ when $n = 400$. Near the peak, $\ell(p) \approx \ell(\hat{p}) - \tfrac{1}{2}\,|\ell''(\hat{p})|\,(p - \hat{p})^2$, so the distance at which the log-likelihood has dropped by a fixed amount shrinks like $1/\sqrt{n}$. The quantity $-\ell''(\hat\theta)$ is the observed information, the subject of [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]].
 
@@ -250,7 +250,27 @@ Its derivative in $p$ is $\frac{p_0}{p} - \frac{1 - p_0}{1 - p} = \frac{p_0 - p}
 |---|---|---|---|---|---|---|
 | $E_{p_0}[\ln f(X; p)]$ | $-0.6093$ | $-0.5411$ | $-0.5385$ | $-0.5397$ | $-0.5510$ | $-0.6038$ |
 
-The same is true of every model in which different parameter values give different distributions: $E_{\theta_0}[\ln f(X; \theta)] \le E_{\theta_0}[\ln f(X; \theta_0)]$, with equality only when $\theta$ and $\theta_0$ give the same distribution. That is Gibbs' inequality, proved in [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] from Jensen's inequality ([[probability-inequalities|Probability Inequalities]]). The log-likelihood of a sample of $n$ is a sum of $n$ such terms, so by the [[laws-of-large-numbers|law of large numbers]] $\ell(\theta)/n$ settles near its expected value, and the expected value is largest at the truth. [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] turns this into a proof that the maximizer of the likelihood converges to the true value.
+The same is true of every model, discrete or continuous.
+
+**Theorem (the expected log-likelihood is largest at the true value).** Let $X$ have mass function or density $f(x; \theta_0)$, with $E_{\theta_0}\big[\,|\ln f(X; \theta_0)|\,\big] < \infty$, and let $\theta$ be any other parameter value. Then
+
+$$E_{\theta_0}[\ln f(X; \theta)] \le E_{\theta_0}[\ln f(X; \theta_0)],$$
+
+where the left side may be $-\infty$. Equality holds only if $f(X; \theta) = f(X; \theta_0)$ with probability 1 under $\theta_0$, in which case $\theta$ and $\theta_0$ give the same distribution.
+
+Here is the idea in one sentence. The ratio $f(X; \theta)/f(X; \theta_0)$ has mean at most 1 under $\theta_0$, because $f(\cdot\,; \theta)$ has total mass 1, and the logarithm of a quantity with mean at most 1 has mean at most 0.
+
+*Proof.* Under $\theta_0$ the event $f(X; \theta_0) > 0$ has probability 1, so the ratio $Y = f(X; \theta)/f(X; \theta_0)$ is defined with probability 1, and $Y \ge 0$. For discrete data its mean is
+
+$$E_{\theta_0}[Y] = \sum_{x:\,f(x; \theta_0) > 0} f(x; \theta_0)\,\frac{f(x; \theta)}{f(x; \theta_0)} = \sum_{x:\,f(x; \theta_0) > 0} f(x; \theta) \le 1,$$
+
+and for densities the sums are integrals over the set where $f(x; \theta_0) > 0$. Next, $\ln y \le y - 1$ for every $y \ge 0$, with equality only at $y = 1$ (and $\ln 0 = -\infty$): the function $y - 1 - \ln y$ has derivative $1 - 1/y$, negative on $(0, 1)$ and positive beyond, so its smallest value is 0, at $y = 1$. Hence $\ln Y \le Y - 1$, and
+
+$$E_{\theta_0}[\ln Y] \le E_{\theta_0}[Y] - 1 \le 0.$$
+
+Since $\ln f(X; \theta) = \ln Y + \ln f(X; \theta_0)$ and the last term has a finite mean, the inequality of the theorem follows. Now suppose equality holds, so that $E_{\theta_0}[\ln Y] = 0$. The variable $Y - 1 - \ln Y$ is non-negative, and its mean is $E_{\theta_0}[Y] - 1 - 0 \le 0$. A non-negative variable with mean at most zero is zero with probability 1 (the lemma that opens [[probability-inequalities|Probability Inequalities]]), so $Y = 1$ with probability 1: $f(X; \theta) = f(X; \theta_0)$. Then $f(\cdot\,; \theta)$ agrees with $f(\cdot\,; \theta_0)$ on a set that carries all the probability under $\theta_0$, and there its total mass is $E_{\theta_0}[Y] = 1$, which leaves none for anywhere else. The two distributions are the same. $\square$
+
+In a model where different parameter values give different distributions, the true value is therefore the unique maximizer of the expected log-likelihood. The result is known as Gibbs' inequality. [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves it for a finite alphabet, where the gap between the two sides is the Kullback–Leibler divergence, and the argument through Jensen's inequality given there leads to the same place. The log-likelihood of a sample of $n$ is a sum of $n$ such terms, so by the [[laws-of-large-numbers|law of large numbers]] $\ell(\theta)/n$ settles near its expected value, and the expected value is largest at the truth. [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] turns this into a proof that the maximizer of the likelihood converges to the true value.
 
 In samples of 40 the advantage is small. The log-likelihood at 0.2294 exceeds the log-likelihood at 0.25 exactly when the count is 9 or fewer, an event of probability 0.5620 under the true value. The script drew 10,000 binomial samples of 40 for each of 30 seeds, and the share in which the true value had the higher likelihood had median 0.5614 (interquartile range 0.5573 to 0.5646). The truth beats a nearby wrong value in a little over half of the samples of this size. The expected log-likelihoods differ by $40 \times (0.5397 - 0.5385) = 0.05$ in a sample of 40, and by ten times that in a sample of 400.
 
@@ -264,7 +284,7 @@ In [[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tes
 
 ## Where the idea came from
 
-Maximizing the probability of the observations is old. Stigler (2007) traces it to Lambert and to Daniel Bernoulli in the eighteenth century and to Gauss's 1809 derivation of least squares, where it appears as the most probable value under a uniform prior distribution. What those treatments lacked, in Stigler's account, was a reasoned defense: the value was called most probable because it maximized the only probability in sight. He also records the objection Karl Pearson put to the young R. A. Fisher in 1916, drawing on a footnote by Kirstine Smith: for continuous data the quantity maximized is a density and not a probability. Fisher answered with a theory. He first presented the numerical procedure in 1912 and introduced the method of maximum likelihood, under that name, in his paper of 1922 (Aldrich, 1997; Fisher, 1922). Aldrich's account lists likelihood, sufficiency, efficiency and information among the concepts Fisher developed around the method in those ten years. The first of them, likelihood as something distinct from probability, is the point of the section "What a likelihood is not" above. The other three are the subjects of [[sufficient-statistics|Sufficient Statistics]] and [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]].
+Maximizing the probability of the observations is old. Stigler (2007) traces it to Lambert and to Daniel Bernoulli in the eighteenth century and to Gauss's 1809 derivation of least squares, where it appears as the most probable value under a uniform prior distribution. What those treatments lacked, in Stigler's account, was a reasoned defense: the value was called most probable because it maximized the only probability in sight. He also records the objection Karl Pearson put to the young R. A. Fisher in 1916, drawing on a footnote by Kirstine Smith: for continuous data the quantity maximized is a density and not a probability. Fisher answered with a theory. He first presented the numerical procedure in 1912 and introduced the method of maximum likelihood in his paper of 1922 (Aldrich, 1997; Fisher, 1922). Aldrich's account lists likelihood, sufficiency, efficiency and information among the concepts Fisher developed around the method in those ten years. The first of them, likelihood as something distinct from probability, is the point of the section "What a likelihood is not" above. The other three are the subjects of [[sufficient-statistics|Sufficient Statistics]] and [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]].
 
 ## What is proved, what is cited, what the experiment shows
 
@@ -275,9 +295,9 @@ Proved on this page:
 - the curvature of the binomial log-likelihood;
 - the reduction of the normal likelihood to $\bar{x}$ and $\sum(x_i - \bar{x})^2$;
 - the profile likelihood of a normal mean and its identity with the t statistic;
-- the maximization of the expected Bernoulli log-likelihood at the true value.
+- the maximization of the expected log-likelihood at the true value, for the Bernoulli model by calculus and for any model with mass functions or densities, with its case of equality.
 
-Cited or left to other articles: the change of variable formula for densities; Gibbs' inequality for general models; the chi-squared calibration of the cutoff 0.1465, which is a large-sample result; and the history. The replacement of a probability by a density was argued for small recording intervals and continuous densities and checked on the sleep data. It was not proved as a limit theorem.
+Cited or left to other articles: the change of variable formula for densities; the chi-squared calibration of the cutoff 0.1465, which is a large-sample result; and the history. The replacement of a probability by a density was argued for small recording intervals and continuous densities and checked on the sleep data. It was not proved as a limit theorem.
 
 The seeded experiment shows one thing: in binomial samples of 40 at $p_0 = 0.2294$, the true value had a higher likelihood than 0.25 in about 56% of samples, in agreement with the exact probability 0.5620.
 
@@ -340,6 +360,7 @@ So $L(2.0) = 0$, $L(2.4) = 0.0723$, $L(3.0) = 0.0370$ and $L(4.0) = 0.0156$. The
 | Poisson | $\ell(\lambda) = (\sum x_i)\ln\lambda - n\lambda$ |
 | Normal | $\ell(\mu, \sigma^2) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum(x_i - \mu)^2$ |
 | Profile likelihood of a normal mean | relative value $(1 + t^2/(n - 1))^{-n/2}$ |
+| Expected log-likelihood | $E_{\theta_0}[\ln f(X; \theta)] \le E_{\theta_0}[\ln f(X; \theta_0)]$, with equality only for the same distribution |
 | Dependent data | $L = \prod_i f(x_i \mid x_1, \ldots, x_{i-1}; \theta)$ |
 
 ## What we have learned

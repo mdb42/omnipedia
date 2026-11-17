@@ -15,7 +15,7 @@ A **statistic** is any function $T = T(\mathbf{X})$ of the sample $\mathbf{X} = 
 
 First we prove the claim about the 40 adults and state the definition with care. Then we prove the factorization theorem, which finds sufficient statistics by inspection of the likelihood, and connect sufficiency to the likelihood function. Next we ask for the greatest reduction possible, the minimal sufficient statistic. Then come the two results that make sufficiency useful for estimation: the Rao–Blackwell theorem, which improves any estimator by averaging it over what the sufficient statistic leaves out, and the theorem of Lehmann and Scheffé, which says when the improvement cannot be improved further.
 
-The article assumes [[likelihood-function|The Likelihood Function]] and [[maximum-likelihood-estimation|Maximum Likelihood Estimation]], conditional probability, and the laws of total expectation and total variance, which [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves for variables with finitely many values and [[conditional-expectation|Conditional Expectation]] in general. Proofs are written for discrete data, where conditional probabilities are ratios of probabilities. For continuous data the same statements hold with densities, and the general proofs need measure theory; they are cited. Notation follows the unit: $f(\mathbf{x}; \theta)$ is the joint probability mass function or density of the sample, $P_\theta$ and $E_\theta$ are probability and expectation when the parameter is $\theta$, and "i.i.d." means independent and identically distributed.
+The article assumes [[likelihood-function|The Likelihood Function]] and [[maximum-likelihood-estimation|Maximum Likelihood Estimation]], conditional probability, and the laws of total expectation and total variance, which [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]] proves for variables with finitely many values and [[conditional-expectation|Conditional Expectation]] for discrete conditioning variables of any kind and for variables with densities. Proofs are written for discrete data, where conditional probabilities are ratios of probabilities. For continuous data the same statements hold with densities, and the general proofs need measure theory; they are cited. Notation follows the unit: $f(\mathbf{x}; \theta)$ is the joint probability mass function or density of the sample, $P_\theta$ and $E_\theta$ are probability and expectation when the parameter is $\theta$, and "i.i.d." means independent and identically distributed.
 
 ## The order carries no information
 
@@ -31,7 +31,7 @@ Here is a way to see what that means. Someone who is told only that $T = 10$ can
 
 **Example (what the first adult adds).** Given $T = 10$, the probability that the first adult drawn has hypertension is $10/40 = 0.25$, for every $p$: of the $\binom{40}{10}$ equally likely arrangements, $\binom{39}{9}$ begin with a one, and $\binom{39}{9}/\binom{40}{10} = 10/40$. Before the count is known, that probability is $p$. After it is known, the first outcome is a draw from a known distribution and tells nothing more about $p$.
 
-## The definition, and two statistics that fail it
+## The definition, and two contrasts
 
 **Sufficiency.** A statistic $T = T(\mathbf{X})$ is sufficient for $\theta$ if, for every value $t$ of $T$ and every sample point $\mathbf{x}$, the conditional probability $P_\theta(\mathbf{X} = \mathbf{x} \mid T = t)$ is the same for all $\theta$ under which $P_\theta(T = t) > 0$.
 
@@ -53,7 +53,7 @@ because the numerator is $e^{-n\lambda}\lambda^{t}/\prod x_i!$. The rate cancels
 
 A small check with three counts: the outcome $(2, 0, 1)$ has probability 0.01821 when $\lambda = 0.61$ and 0.00992 when $\lambda = 2$, and the total 3 has probability 0.16385 and 0.08924. Both ratios are $\frac{3!}{2!\,0!\,1!}\big(\frac{1}{3}\big)^3 = 0.1111$.
 
-The course has already used this fact without the name. To test the Poisson model on the horse kicks, [[poisson-distribution|The Poisson Distribution]] simulated tables "given the total number of deaths, with each death equally likely to fall in any corps-year". That simulation is possible without knowing $\lambda$ exactly because the total is sufficient. The index of dispersion computed there, 199.31 on 199 degrees of freedom with a p-value of 0.48, examines the part of the data that sufficiency sets aside.
+The course has already used this fact without the name. To test the Poisson model on the horse kicks, [[poisson-distribution|The Poisson Distribution]] simulated tables "given the total number of deaths, with each death equally likely to fall in any corps-year". That simulation needs no value of $\lambda$, and the reason is that the total is sufficient. The index of dispersion computed there, 199.31 on 199 degrees of freedom with a p-value of 0.48, examines the part of the data that sufficiency sets aside.
 
 ## The factorization theorem
 
@@ -98,7 +98,7 @@ The first three are instances of one pattern. A family of distributions whose ma
 
 $$f(x; \theta) = h(x)\exp\!\big(\eta(\theta)\,T(x) - A(\theta)\big)$$
 
-is called a one-parameter **exponential family**. For an i.i.d. sample the joint function is $\big[\prod h(x_i)\big]\exp\!\big(\eta(\theta)\sum T(x_i) - nA(\theta)\big)$, so by the theorem $\sum T(x_i)$ is sufficient, a single number however large the sample. The Bernoulli mass function is $\exp\!\big(x\ln\frac{p}{1 - p} + \ln(1 - p)\big)$, with $T(x) = x$; the Poisson is $\frac{1}{x!}\exp(x\ln\lambda - \lambda)$, again with $T(x) = x$. With several parameters $\eta(\theta)T(x)$ becomes a sum of such products, as for the normal with $T(x) = (x, x^2)$. [[generalized-linear-models|Generalized Linear Models]] builds regression on this structure. Which families admit a sufficient statistic at all is the subject of Koopman (1936), and it is not pursued here.
+is called a one-parameter **exponential family**. For an i.i.d. sample the joint function is $\big[\prod h(x_i)\big]\exp\!\big(\eta(\theta)\sum T(x_i) - nA(\theta)\big)$, so by the theorem $\sum T(x_i)$ is sufficient, a single number however large the sample. The Bernoulli mass function is $\exp\!\big(x\ln\frac{p}{1 - p} + \ln(1 - p)\big)$, with $T(x) = x$; the Poisson is $\frac{1}{x!}\exp(x\ln\lambda - \lambda)$, again with $T(x) = x$. With several parameters $\eta(\theta)T(x)$ becomes a sum of such products, as for the normal with $T(x) = (x, x^2)$. [[generalized-linear-models|Generalized Linear Models]] builds regression on this structure. Which families allow a reduction to a statistic of fixed size, whatever the sample size, is a question this article does not pursue.
 
 ## Sufficiency and the likelihood
 
@@ -228,7 +228,7 @@ The factor $(1 - p)^n$ is positive, so the polynomial $\sum_t g(t)\binom{n}{t}r^
 
 **Theorem (the Poisson total is complete).** Let $T$ be Poisson with mean $n\lambda$, $\lambda > 0$. If $E_\lambda[g(T)]$ exists and equals 0 for all $\lambda$, then $g(t) = 0$ for $t = 0, 1, 2, \ldots$
 
-*Proof.* $E_\lambda[g(T)] = e^{-n\lambda}\sum_{t=0}^{\infty}g(t)\frac{n^t}{t!}\lambda^t$. The factor $e^{-n\lambda}$ is positive, so the power series $\sum_t c_t\lambda^t$ with $c_t = g(t)n^t/t!$ converges and equals zero for every $\lambda > 0$. A power series that vanishes on an interval has all coefficients zero: its sum is a function all of whose derivatives at 0 are zero, and $c_t$ is the $t$th derivative at 0 divided by $t!$. So $c_t = 0$ and $g(t) = 0$ for every $t$. $\square$
+*Proof.* $E_\lambda[g(T)] = e^{-n\lambda}\sum_{t=0}^{\infty}g(t)\frac{n^t}{t!}\lambda^t$. The factor $e^{-n\lambda}$ is positive, so the power series $\sum_t c_t\lambda^t$ with $c_t = g(t)n^t/t!$ converges and equals zero for every $\lambda > 0$. Such a series has all coefficients zero. It converges for every $\lambda > 0$, so its radius of convergence is infinite, and it may be differentiated term by term on the whole line. Its $t$th derivative is continuous, and is zero on $(0, \infty)$ because the sum is zero there; hence it is zero at 0 as well. That derivative at 0 is $t!\,c_t$. So $c_t = 0$ and $g(t) = 0$ for every $t$. $\square$
 
 **Theorem (Lehmann–Scheffé).** Let $T$ be a complete sufficient statistic, and let $\varphi(T)$ be an unbiased estimator of $\tau(\theta)$ with finite variance. Then $\varphi(T)$ has the smallest variance among all unbiased estimators of $\tau(\theta)$, for every $\theta$, and it is the only unbiased estimator with that property (up to events of probability zero).
 
@@ -252,7 +252,7 @@ Sufficiency is relative to a model. The count of the 40 adults is sufficient *if
 
 ## Where the idea came from
 
-Stigler (2007) recounts that Fisher discovered sufficiency in 1918, in the context of estimating the standard deviation of a normal sample, and published it in 1920. The concept is one of those Fisher built around maximum likelihood in the paper of 1922 (Aldrich, 1997; Fisher, 1922). Stigler also records what he calls a productive mistake. The abstract of that paper, printed in *Nature* in November 1921, stated: "Statistics obtained by the method of maximum likelihood are always sufficient statistics." They are not. In the Cauchy example above the estimate is a single number, and no reduction below the sorted sample is sufficient. Stigler conjectures that this very problem, the location of a Cauchy distribution, is where Fisher learned that a sufficient statistic need not exist.
+Stigler (2007) recounts that Fisher discovered sufficiency in 1918, in the context of estimating the standard deviation of a normal sample, and published it in 1920. The concept is one of those Fisher built around maximum likelihood in the paper of 1922 (Aldrich, 1997; Fisher, 1922). Stigler also records what he calls a productive mistake. The abstract of that paper, printed in *Nature* in November 1921, stated: "Statistics obtained by the method of maximum likelihood are always sufficient statistics." They are not. In the Cauchy example above the estimate is a single number, and no reduction below the sorted sample is sufficient. Stigler conjectures that this very problem, the location of a Cauchy distribution, is where Fisher learned that a sufficient statistic smaller than the sample need not exist.
 
 ## What is proved, what is cited, what the experiment shows
 
@@ -269,7 +269,7 @@ Proved on this page, for discrete data:
 
 The laws of total expectation and total variance are taken from the pages named at the top.
 
-Cited: the factorization theorem and the minimal sufficiency criterion for continuous data (Halmos and Savage, 1949, for the first); completeness beyond the two families treated; and the history. The normal, uniform and Cauchy examples use the density forms of the two theorems. The Lehmann–Scheffé proof is written for a discrete $T$, where "zero at every value" has its plain meaning.
+Cited: the factorization theorem and the minimal sufficiency criterion for continuous data (Halmos and Savage, 1949, for the first); completeness beyond the two families treated; and the history. The normal, uniform and Cauchy examples use the density forms of the two theorems. Problem 2 conditions on a continuous maximum by a limit over thin bands and then verifies its conclusion directly, so it does not depend on the uncited density forms. The Lehmann–Scheffé proof is written for a discrete $T$, where "zero at every value" has its plain meaning.
 
 The seeded simulation shows that the exact variances of three estimators of $e^{-\lambda}$ are reproduced by sampling: 0.001239, 0.000902 and 0.000901 against the exact 0.001241, 0.000902 and 0.000900.
 
@@ -281,21 +281,41 @@ These problems are posed on the data of this unit and on small exact cases. None
 
 *Solution.* The total is sufficient, and given the total $t = 38{,}395$ the counts are multinomial with $n = 313$ equally likely cells. Each death falls in the first week with probability $1/313$, independently, so the first week's count is binomial with $t$ trials and success probability $1/313$. Its mean is $38{,}395/313 = 122.67$, and its variance is $t\cdot\frac{1}{313}\cdot\frac{312}{313} = 122.28$, a standard deviation of 11.06. The observed 125 is $(125 - 122.67)/11.06 = 0.21$ standard deviations above the conditional mean, an unremarkable week.
 
-None of these numbers involves the unknown $\lambda$. That is what makes the conditional distribution usable for checking the model: it says what the weekly counts should look like, given their total, if the mean is constant. The index of dispersion of [[overdispersion-in-count-data|Overdispersion in Count Data]], 298.8 on 312 degrees of freedom with a p-value of 0.69, sums the squared standardized deviations of all 313 weeks from that common mean, and finds them as large as the model predicts.
+None of these numbers involves the unknown $\lambda$. That is what makes the conditional distribution usable for checking the model: it says what the weekly counts should look like, given their total, if the mean is constant. The index of dispersion of [[overdispersion-in-count-data|Overdispersion in Count Data]], 298.8 on 312 degrees of freedom with a p-value of 0.69, sums the squared deviations of all 313 weeks from that common mean, divided by the mean, and finds them as large as the model predicts.
 
 **Problem 2 (improving twice the mean).** *Three observations, 1.2, 2.4 and 1.3, are modeled as uniform on $[0, \theta]$. The estimator $2\bar{X}$ is unbiased for $\theta$. Improve it by the Rao–Blackwell theorem and compare the variances.*
 
 *Solution.* Each observation has mean $\theta/2$ and variance $\theta^2/12$, so $2\bar{X}$ has mean $\theta$ and variance $4\cdot\frac{\theta^2}{12n} = \frac{\theta^2}{3n}$, which is $\theta^2/9 = 0.1111\,\theta^2$ for $n = 3$. On the data it is $2 \times 1.6333 = 3.27$.
 
-The largest observation $X_{(n)}$ is sufficient, by the factorization above. We need $E[X_1 \mid X_{(n)} = m]$, and for that the conditional distribution of $X_1$ given the maximum. For $x < m$, the event $\{X_1 \le x,\ X_{(n)} \le m\}$ requires $X_1 \le x$ and the other $n - 1$ observations at most $m$, so it has probability $\frac{x}{\theta}\big(\frac{m}{\theta}\big)^{n - 1}$. Differentiating in $m$ gives the density of the maximum at $m$ jointly with $X_1 \le x$: $\frac{x}{\theta}\cdot\frac{(n - 1)m^{n - 2}}{\theta^{n - 1}}$. Dividing by the density of the maximum, $nm^{n - 1}/\theta^n$,
+The largest observation $X_{(n)}$ is sufficient, by the factorization above. The theorem asks for $E[X_1 \mid X_{(n)} = m]$. The maximum is a continuous variable, so the event $\{X_{(n)} = m\}$ has probability zero, and the pair $(X_1, X_{(n)})$ has no joint density, because $X_1$ equals the maximum with positive probability. The ratio definition of this article does not apply directly. We therefore condition on a thin band, $m < X_{(n)} \le m + h$ with $0 < m < m + h \le \theta$, which has positive probability, let $h \to 0$ to find the candidate estimator, and then verify the candidate's mean and variance directly, so that nothing rests on a general theory of conditioning for such pairs.
 
-$$P(X_1 \le x \mid X_{(n)} = m) = \frac{(n - 1)\,x}{n\,m}, \qquad 0 \le x < m.$$
+*The band.* All $n$ observations are at most $t$ with probability $(t/\theta)^n$, so
 
-This is free of $\theta$, as sufficiency requires. As $x \to m$ it tends to $(n - 1)/n$, not 1: the remaining probability $1/n$ sits at $x = m$, the event that $X_1$ is itself the maximum. So given the maximum, $X_1$ equals $m$ with probability $1/n$ and is otherwise uniform on $[0, m]$, and
+$$P(m < X_{(n)} \le m + h) = \frac{(m + h)^n - m^n}{\theta^n}.$$
 
-$$E[X_1 \mid X_{(n)} = m] = \frac{1}{n}\,m + \frac{n - 1}{n}\cdot\frac{m}{2} = \frac{(n + 1)\,m}{2n}.$$
+*The part below $m$.* Fix $x$ with $0 \le x \le m$. The event $\{X_1 \le x,\ X_{(n)} \le t\}$, for $t \ge x$, requires $X_1 \le x$ and the other $n - 1$ observations at most $t$, so it has probability $\frac{x}{\theta}\big(\frac{t}{\theta}\big)^{n - 1}$. Subtracting its values at $t = m + h$ and $t = m$ and dividing by the probability of the band,
 
-By symmetry every $X_i$ has the same conditional mean, so $E[2\bar{X} \mid X_{(n)} = m] = \frac{n + 1}{n}m$. The improved estimator is $\frac{n + 1}{n}X_{(n)}$, the bias-corrected maximum likelihood estimate found in the previous article: $\frac{4}{3}\times 2.4 = 3.2$ on the data. Its variance, from that article, is $\frac{\theta^2}{n(n + 2)} = \theta^2/15 = 0.0667\,\theta^2$ for $n = 3$. The variance of $2\bar{X}$ is 1.67 times as large, and the ratio $(n + 2)/3$ grows with $n$: the mean wastes most of the information in a uniform sample, which lies at its edge. (The conditioning here is on a continuous variable, so it uses the density form of conditional probability from [[conditional-expectation|Conditional Expectation]].)
+$$P(X_1 \le x \mid m < X_{(n)} \le m + h) = \frac{x\,\big[(m + h)^{n - 1} - m^{n - 1}\big]}{(m + h)^n - m^n} \longrightarrow \frac{x\,(n - 1)m^{n - 2}}{n\,m^{n - 1}} = \frac{(n - 1)\,x}{n\,m} \quad (h \to 0),$$
+
+because each bracket divided by $h$ tends to a derivative.
+
+*The part at the top.* The event that $X_1$ itself lies in the band, with all others at most $m + h$, has probability $\frac{h}{\theta}\big(\frac{m + h}{\theta}\big)^{n - 1}$, and
+
+$$P(m < X_1 \le m + h \mid m < X_{(n)} \le m + h) = \frac{h\,(m + h)^{n - 1}}{(m + h)^n - m^n} \longrightarrow \frac{m^{n - 1}}{n\,m^{n - 1}} = \frac{1}{n}.$$
+
+The two limits add to $\frac{n - 1}{n} + \frac{1}{n} = 1$ at $x = m$, so they describe a complete distribution: given a maximum at $m$, the observation $X_1$ is itself the maximum with probability $1/n$, and with probability $(n - 1)/n$ it is uniform on $[0, m]$. Neither limit involves $\theta$, as sufficiency requires. The mean of that distribution is
+
+$$\frac{1}{n}\,m + \frac{n - 1}{n}\cdot\frac{m}{2} = \frac{(n + 1)\,m}{2n}.$$
+
+For $n = 3$ and $m = 2.4$, the script evaluates the two band probabilities at $h = 10^{-6}$ and finds them within $10^{-6}$ of the limits $\frac{2x}{3m}$ and $\frac{1}{3}$.
+
+By symmetry every $X_i$ has the same conditional distribution, so the candidate for $E[2\bar{X} \mid X_{(n)} = m]$ is $2\cdot\frac{(n + 1)m}{2n} = \frac{n + 1}{n}m$, and the candidate estimator is $\frac{n + 1}{n}X_{(n)}$: $\frac{4}{3}\times 2.4 = 3.2$ on the data.
+
+*Direct verification.* [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] computed, from the density of the maximum alone, $E[X_{(n)}] = \frac{n}{n + 1}\theta$ and $\operatorname{Var}(X_{(n)}) = \frac{n\theta^2}{(n + 1)^2(n + 2)}$. So $\frac{n + 1}{n}X_{(n)}$ has mean $\theta$, the mean of $2\bar{X}$, and variance
+
+$$\frac{(n + 1)^2}{n^2}\cdot\frac{n\,\theta^2}{(n + 1)^2(n + 2)} = \frac{\theta^2}{n(n + 2)},$$
+
+which is $\theta^2/15 = 0.0667\,\theta^2$ for $n = 3$. Since $n(n + 2) \ge 3n$ for $n \ge 1$, this never exceeds the variance $\theta^2/(3n)$ of $2\bar{X}$, and is smaller for $n \ge 2$. The two conclusions of the Rao–Blackwell theorem hold, by calculation. For $n = 3$ the variance of $2\bar{X}$ is 1.67 times as large, and the ratio $(n + 2)/3$ grows with $n$: the mean wastes most of the information in a uniform sample, which lies at its edge.
 
 **Problem 3 (sampling until the tenth case).** *Suppose young adults had been drawn until the tenth with hypertension appeared, and that this took $N = 40$ draws. Find a sufficient statistic, the maximum likelihood estimate of $p$, and an unbiased estimator of $p$ obtained by the Rao–Blackwell theorem.*
 
@@ -305,7 +325,7 @@ For an unbiased estimator, start with $W = X_1$, the outcome of the first draw, 
 
 $$E[X_1 \mid N = m] = \frac{\binom{m - 2}{r - 2}}{\binom{m - 1}{r - 1}} = \frac{r - 1}{m - 1}.$$
 
-The improved unbiased estimator is $(r - 1)/(N - 1) = 9/39 = 0.2308$. Under this sampling plan the maximum likelihood estimate $r/N$ is biased upward: at the population value $p_0 = 0.2294$ its mean is 0.2480, which the script computes by summing over the distribution of $N$ (the same sum confirms that $(r - 1)/(N - 1)$ has mean exactly $p_0$).
+The improved unbiased estimator is $(r - 1)/(N - 1) = 9/39 = 0.2308$. Under this sampling plan the maximum likelihood estimate $r/N$ is not unbiased: at the population value $p_0 = 0.2294$ its mean is 0.2480, above $p_0$, which the script computes by summing over the distribution of $N$ (the same sum confirms that $(r - 1)/(N - 1)$ has mean exactly $p_0$).
 
 The two sampling plans give proportional likelihoods and the same maximum likelihood estimate, as [[likelihood-function|The Likelihood Function]] showed. Their unbiased estimators differ, $x/n$ for the fixed sample and $(r - 1)/(N - 1)$ for sampling to the tenth case, because unbiasedness is a property of the sampling distribution, and the plans have different ones.
 
@@ -361,7 +381,6 @@ Every number in this article is computed by `tools/experiments/statistics/suffic
 - Blackwell, D. (1947). Conditional expectation and unbiased sequential estimation. *The Annals of Mathematical Statistics*, 18(1), 105–110. https://doi.org/10.1214/aoms/1177730497
 - Fisher, R. A. (1922). On the mathematical foundations of theoretical statistics. *Philosophical Transactions of the Royal Society of London, Series A*, 222, 309–368. https://doi.org/10.1098/rsta.1922.0009
 - Halmos, P. R., and Savage, L. J. (1949). Application of the Radon–Nikodym theorem to the theory of sufficient statistics. *The Annals of Mathematical Statistics*, 20(2), 225–241. https://doi.org/10.1214/aoms/1177730032
-- Koopman, B. O. (1936). On distributions admitting a sufficient statistic. *Transactions of the American Mathematical Society*, 39(3), 399–409. https://doi.org/10.1090/S0002-9947-1936-1501854-3
 - Lehmann, E. L., and Scheffé, H. (1950). Completeness, similar regions, and unbiased estimation: Part I. Reprinted in *Selected Works of E. L. Lehmann* (2011), 233–268. Springer. https://doi.org/10.1007/978-1-4614-1412-4_23
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - National Center for Health Statistics (2021). *Weekly Counts of Deaths by State and Select Causes, 2014–2019*. Centers for Disease Control and Prevention, data.cdc.gov dataset 3yf8-kanr. https://data.cdc.gov/NCHS/Weekly-Counts-of-Deaths-by-State-and-Select-Causes/3yf8-kanr

@@ -18,7 +18,7 @@ The unit assumes the applied course through [[inference-on-proportions|Inference
 
 ## What is proved and what is cited
 
-Results are proved in one dimension, for a single real parameter, under conditions stated on the page where they are used. Proofs that condition on a statistic are written for discrete data, where conditional probabilities are ratios of probabilities; the continuous versions need measure theory and are cited. Versions for several parameters are stated and cited. The unit does not prove the general measure-theoretic factorization theorem, completeness beyond the binomial and Poisson families, or the convergence of the numerical methods it uses, and each article says so where the matter arises.
+Results are proved in one dimension, for a single real parameter, under conditions stated on the page where they are used. Proofs that condition on a statistic are written for discrete data, where conditional probabilities are ratios of probabilities; the continuous versions need measure theory and are cited. Versions for several parameters are stated and cited. The unit does not prove the general measure-theoretic factorization theorem, completeness beyond the binomial and Poisson families, or the convergence of the numerical methods it uses, and each article says so where the matter arises. The history told in the articles is taken from Stigler (2007) and from the abstract of Aldrich (1997), both of which describe Fisher (1922), the paper that, in the words of Aldrich's abstract, "introduced the method of maximum likelihood".
 
 Three datasets run through the unit. The first is the sample of 40 young adults from NHANES 2017 to 2018, 10 of them with hypertension, that the course's article on intervals for a proportion works with (binomial). The second is the weekly number of deaths in Iowa from 2014 to 2019: deaths from cancer, which fit a Poisson model, and deaths from all causes, which need the negative binomial, whose estimate has no closed form. The third is the number of occurrences of a term in each of the 1,400 abstracts of the Cranfield collection. Every number is computed by a script in `tools/experiments/statistics/` in the site's repository, and the scripts assert each value the articles show.
 
@@ -31,7 +31,7 @@ In reading order:
 - [[sufficient-statistics|Sufficient Statistics]]: when a sample can be replaced by a summary with nothing lost. The factorization theorem and the criterion for minimal sufficiency proved for discrete data, the Rao–Blackwell theorem proved, completeness proved for the binomial and Poisson families, and the Lehmann–Scheffé theorem on best unbiased estimators.
 - [[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]: the score and its mean of zero, the two forms of the information, and the lower bound on the variance of an unbiased estimator, proved by the Cauchy–Schwarz inequality.
 - [[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]]: consistency and asymptotic normality proved in one dimension under stated regularity conditions, with the Wald interval of the course as a corollary.
-- [[neyman-pearson-lemma|The Neyman–Pearson Lemma]]: the most powerful test of one simple hypothesis against another is a likelihood ratio test, proved, with the z test as an example.
+- [[neyman-pearson-lemma|The Neyman–Pearson Lemma]]: the most powerful test of one simple hypothesis against another is a likelihood ratio test, proved with the randomized rule that discrete data need and the sense in which the best test is unique; uniformly most powerful one-sided tests under a monotone likelihood ratio; and a proof that no uniformly most powerful two-sided test of a normal mean exists.
 - [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]]: the three tests on one example, Wilson's interval as an inverted score test, and Wilks's theorem on the chi-squared limit of the likelihood ratio statistic, proved in one dimension.
 - [[em-algorithm|The EM Algorithm]]: maximum likelihood when part of the data is missing or hidden; the proof, by Jensen's inequality, that each iteration cannot lower the likelihood, worked on a two-component mixture.
 
@@ -42,6 +42,5 @@ In reading order:
 ## References
 
 - Aldrich, J. (1997). R. A. Fisher and the making of maximum likelihood 1912–1922. *Statistical Science*, 12(3), 162–176. https://doi.org/10.1214/ss/1030037906
-- Casella, G., and Berger, R. L. (2024). *Statistical Inference*. Chapman and Hall/CRC. https://doi.org/10.1201/9781003456285
 - Fisher, R. A. (1922). On the mathematical foundations of theoretical statistics. *Philosophical Transactions of the Royal Society of London, Series A*, 222, 309–368. https://doi.org/10.1098/rsta.1922.0009
 - Stigler, S. M. (2007). The epic story of maximum likelihood. *Statistical Science*, 22(4), 598–620. https://doi.org/10.1214/07-STS249

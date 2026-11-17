@@ -240,6 +240,21 @@ show(Fr(1, 9) / Fr(1, 15), 2, 'P2: ratio')
 # E[2 Xbar | max = m] = ((n+1)/n) m: check by simulation-free quadrature for n = 3
 # given max = m, the other two are iid uniform(0, m): E[sum | max = m] = m + 2 (m/2) = 2m; 2/3 * 2m = 4m/3
 assert Fr(2, 3) * 2 == Fr(4, 3)
+# the band probabilities of the page at h = 1e-6, n = 3, m = 2.4, against their limits (n-1)x/(nm) and 1/n
+n3, m3, h3 = 3, 2.4, 1e-6
+den = (m3 + h3) ** n3 - m3 ** n3
+for xv in (0.5, 1.2, 2.4):
+    below = xv * ((m3 + h3) ** (n3 - 1) - m3 ** (n3 - 1)) / den
+    assert abs(below - (n3 - 1) * xv / (n3 * m3)) < 1e-6
+assert abs(h3 * (m3 + h3) ** (n3 - 1) / den - 1 / n3) < 1e-6
+# and by simulation: among samples whose maximum falls in a band near 0.8 (theta = 1), X1 is the maximum 1/3 of the time
+rr = np.random.default_rng(9_310_000)
+uu = rr.random((2_000_000, 3))
+mx = uu.max(axis=1)
+band = (mx > 0.8) & (mx <= 0.81)
+assert abs((uu[band, 0] == mx[band]).mean() - 1 / 3) < 0.01
+assert abs(uu[band, 0].mean() - 4 * 0.805 / 6) < 0.005                          # (n+1)m/(2n)
+assert all(Fr(1, nn * (nn + 2)) <= Fr(1, 3 * nn) for nn in range(1, 50))
 # 3: exponential family: gamma? no: normal with known variance, and the geometric (inverse sampling)
 show(Fr(9, 39), 4, 'P3: (r - 1)/(N - 1) for r = 10, N = 40'), show(Fr(10, 40), 2, 'P3: MLE r/N')
 # unbiasedness of (r-1)/(N-1) under negative binomial sampling, checked numerically at p0
