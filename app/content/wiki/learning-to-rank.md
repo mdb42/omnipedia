@@ -58,13 +58,13 @@ All three train the same kind of model, a function $f(\mathbf{x})$ that gives a 
 
 Here is the idea in one sentence: turn each pair of documents for the same query, one more relevant than the other, into a training example, and penalize the model when it scores the less relevant one higher.
 
-**Ranking SVM.** For documents $d_i$ and $d_j$ with feature vectors $\Psi(d_i, q)$ and $\Psi(d_j, q)$, form the difference
+**Ranking SVM.** For documents $d_i$ and $d_j$ with feature vectors $\psi(d_i, q)$ and $\psi(d_j, q)$, form the difference
 
-$$\Phi(d_i, d_j, q) = \Psi(d_i, q) - \Psi(d_j, q).$$
+$$\Phi(d_i, d_j, q) = \psi(d_i, q) - \psi(d_j, q).$$
 
 If $d_i$ was judged more relevant, the model should satisfy $\mathbf{w}^{\mathsf{T}} \Phi(d_i, d_j, q) > 0$. The ranking SVM, which Cao et al. (2007) credit to Herbrich and colleagues, finds $\mathbf{w}$ by minimizing $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w} + C \sum \xi_{i,j}$ subject to $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) \ge 1 - \xi_{i,j}$ and $\xi_{i,j} \ge 0$ for every such pair (Manning, Raghavan, and Schütze, 2008, eqs. 15.18 to 15.20). Every symbol has a meaning carried over from the support vector machine:
 
-- $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\Psi(d_i, q)) - f(\Psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
+- $\mathbf{w}$ is the weight vector of the linear scoring function $f(\mathbf{x}) = \mathbf{w}^{\mathsf{T}}\mathbf{x}$, one vector for all queries. Since $\mathbf{w}^{\mathsf{T}}\Phi(d_i, d_j, q) = f(\psi(d_i, q)) - f(\psi(d_j, q))$, the constraint asks the more relevant document to outscore the other by at least 1.
 - $\xi_{i,j} \ge 0$ is the **slack variable** of the pair, the amount by which the pair falls short of that requirement. Pairs are formed within each query, and the sum runs over every judged pair of every training query; Joachims (2002) writes $\xi_{i,j,k}$, with $k$ the query. The slack is zero for a pair ordered correctly with room to spare, and at the optimum it exceeds 1 for a pair ordered wrongly.
 - $C > 0$ is the cost charged for each unit of slack. A large $C$ insists on ordering the training pairs correctly, and a small $C$ accepts some misordered pairs in exchange for a smaller $\mathbf{w}$.
 - $\tfrac{1}{2}\mathbf{w}^{\mathsf{T}}\mathbf{w}$ is half the squared length of $\mathbf{w}$. Making it small makes the margin $2/\lVert \mathbf{w} \rVert$ wide.

@@ -177,7 +177,7 @@ Nearly every idea in this history now sits inside a working search engine. Luhn'
 - Buckland, M. K. (1992). Emanuel Goldberg, electronic document retrieval, and Vannevar Bush's Memex. *Journal of the American Society for Information Science*, 43(4), 284–294.
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
 - Bush, V. (1945). As we may think. *The Atlantic Monthly*, 176(1), 101–108.
-- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. *Proceedings of Machine Learning Research*, 14, 1–24.
+- Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
 - Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194.
 - Fuhr, N. (1989). Optimum polynomial retrieval functions based on the probability ranking principle. *ACM Transactions on Information Systems*, 7(3), 183–204.
 - Harman, D. (2019). Information retrieval: The early years. *Foundations and Trends in Information Retrieval*, 13(5), 425–577.
