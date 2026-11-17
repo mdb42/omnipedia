@@ -43,7 +43,7 @@ import math
 
 import numpy as np
 
-__all__ = ['HNSW', 'build', 'search', 'exact_knn', 'recall_at_k']
+__all__ = ['HNSW', 'build', 'search', 'save', 'load', 'exact_knn', 'recall_at_k']
 
 
 class HNSW:
@@ -293,6 +293,43 @@ def build(vectors, order=None, levels=None, metric='l2', **params):
 def search(index, queries, k, **params):
     """index.search(queries, k, **params), for callers that prefer a function."""
     return index.search(queries, k, **params)
+
+
+def save(index, path):
+    """Write the graph (not the vectors) to an .npz file: levels, enter point and every neighbor list."""
+    arrays = {'levels': np.array(index.levels, dtype=np.int64), 'ep': np.array([index.ep, index.L]),
+              'params': np.array([index.M, index.M_max, index.M_max0, index.ef_construction])}
+    if index.ids is not None:
+        arrays['ids'] = index.ids
+    for lc, layer in enumerate(index.nbrs):
+        nodes = sorted(layer)
+        arrays[f'nodes{lc}'] = np.array(nodes, dtype=np.int64)
+        arrays[f'counts{lc}'] = np.array([len(layer[a]) for a in nodes], dtype=np.int64)
+        arrays[f'links{lc}'] = (np.concatenate([layer[a] for a in nodes]) if nodes else np.empty(0, np.int64))
+    np.savez_compressed(path, **arrays)
+
+
+def load(path, vectors, metric='l2'):
+    """Rebuild an index saved by save(); `vectors` are the rows it was built from."""
+    z = np.load(path)
+    v = _prepare(vectors, metric)
+    M, M_max, M_max0, efc = (int(t) for t in z['params'])
+    index = HNSW(v.shape[1], len(v), M=M, ef_construction=efc, M_max=M_max, M_max0=M_max0)
+    index.metric = metric
+    index.ids = z['ids'] if 'ids' in z else None
+    index.X[:] = v if index.ids is None else v[index.ids]
+    index.n = len(v)
+    index.levels = z['levels'].tolist()
+    index.ep, index.L = (int(t) for t in z['ep'])
+    index.nbrs = []
+    lc = 0
+    while f'nodes{lc}' in z:
+        nodes, counts, links = z[f'nodes{lc}'], z[f'counts{lc}'], z[f'links{lc}']
+        ends = np.cumsum(counts)
+        index.nbrs.append({int(a): links[e - c:e].copy() for a, c, e in zip(nodes, counts, ends)})
+        lc += 1
+    index.build_dist_comps = None
+    return index
 
 
 def exact_knn(vectors, queries, k, metric='l2', block=256):
