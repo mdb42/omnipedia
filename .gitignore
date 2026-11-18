@@ -35,3 +35,7 @@ app/content/.bib-parse-cache.json.gz.tmp
 
 # Bulk export (tools/storage/export_dump.py)
 tools/storage/out/
+
+# Dense half of the site search, built at deploy (tools/search/dense_build.py, app/dense.py): the pinned
+# model files (about 90 MB) and the passage vectors
+app/content/.dense/
