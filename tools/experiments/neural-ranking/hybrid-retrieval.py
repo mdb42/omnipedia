@@ -371,6 +371,16 @@ for d, shown in (('856', '0.03227'), ('658', '0.03132'), ('857', '0.03128'), ('8
     chk(1 / (60 + rk[d][0]) + 1 / (60 + rk[d][1]), shown, d)
 assert runs['RRF'][i185][:4] == ['856', '658', '857', '864'] and runs['RRF'][i185].index('766') == 6
 chk(N.fmean(col('BM25', 'r100')), '0.737')
+# review fixes: the range of BM25 scores over queries, the cross-validated weights, query 185's pieces
+chk(float(np.median(L.max(axis=1))), '24.2'); chk(lmax, '18.0')
+for how, (d, t) in (('z', ('0.774', '0.584')), ('raw', ('0.987', '0.971'))):
+    chk(res[f'cv_{how}']['alpha']['dev'][2], d); chk(res[f'cv_{how}']['alpha']['test'][2], t)
+a = res['cv_minmax']['alpha']
+chk(a['dev'][0], '0.676'); chk(a['dev'][1], '0.678'); chk(a['test'][0], '0.758'); chk(a['test'][1], '0.759')
+chk(q185s[0][12], '0.520'); chk(q185s[1][5], '0.690'); chk(q185s[1][6], '0.704'); chk(q185s[0][5], '0.149')
+assert q185s[1][5] < q185s[1][6]
+for p_ in (res['vsBM25_RRF'], res['vsBM25_CombSUM'], res['vsBM25_convex min-max, CV'], res['vsBM25_convex z, CV']):
+    assert p_['p'] < 1e-5
 
 res['per_query'] = {'BM25': col('BM25'), 'dense': col('dense'), 'RRF': col('RRF'), 'cv_minmax': cv['minmax'],
                     'oracle': oracle['minmax']}

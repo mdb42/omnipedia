@@ -8,10 +8,31 @@ if str(_EVAL) not in sys.path:
 R = _il.import_module('rankers')
 MT = _il.import_module('metrics')
 
-show('site: current pages')
+# The pages are pinned at commit 5abda21, the commit at which the three rankers' top 20s were pooled and judged:
+# later edits to any page (this article's own included) would otherwise move rankings off the judged pool.
+PIN = '5abda217ba0c9799d579823b8bd748c0b1a656ef'
+show(f'site: pages at {PIN[:7]}')
 _t = time.perf_counter()
-site = {name: R.build(name) for name in ('baseline', 'dense-minilm', 'hybrid-rrf')}
-pages_now = R.pages()
+import subprocess as _sp
+import tarfile as _tf
+import io as _io
+_W = _il.import_module('app.wiki')
+_base = N.encode.CACHE / f'pages-{PIN[:12]}'
+if not (_base / 'complete').exists():
+    _tar = _sp.run(['git', 'archive', PIN, 'app/content/wiki', 'app/content/library'], cwd=N.ROOT,
+                   capture_output=True, check=True).stdout
+    with _tf.open(fileobj=_io.BytesIO(_tar)) as _t_:
+        _t_.extractall(_base)
+    (_base / 'complete').write_text(PIN, encoding='utf-8')
+_saved = dict(_W.SECTIONS)
+try:
+    _W.SECTIONS.clear()
+    _W.SECTIONS.update({'wiki': _base / 'app' / 'content' / 'wiki', 'library': _base / 'app' / 'content' / 'library'})
+    pages_now = _W.Wiki(cache=None).all()
+finally:
+    _W.SECTIONS.clear()
+    _W.SECTIONS.update(_saved)
+site = {name: R.REGISTRY[name](pages_now) for name in ('baseline', 'dense-minilm', 'hybrid-rrf')}
 slugs_now = {p['slug'] for p in pages_now}
 res_site = {'pages': len(pages_now), 'passages': len(site['dense-minilm'].dense.passages),
             'library_pages': sum(1 for p in pages_now if p['section'] == 'library')}
@@ -75,36 +96,110 @@ for split in ('tune', 'held'):
         res_site[f'{name}_mrr_{split}'] = N.fmean([1 / kr[name][i] if kr[name][i] else 0.0 for i in idx])
     print(split, len(idx), {name: round(res_site[f'{name}_mrr_{split}'], 3) for name in site})
 
-# the pool as pool.py left it (run pool.py --ranker baseline --ranker dense-minilm --ranker hybrid-rrf first)
+# ---- the judged comparison (pool.tsv now holds all three rankers' top 20; qrels.tsv judges every pooled pair) --
 _pool = MT.read_tsv(_EVAL / 'pool.tsv')
 _un = [r for r in _pool if r['slug'] not in qrels.get(r['qid'], {})]
-_by = {'dense': 0, 'hybrid': 0, 'both': 0, 'baseline': 0, 'other': 0}
-for r in _un:
-    rk = {x.split(':')[0] for x in r['ranks'].split(',') if x}
-    _by['baseline' if 'baseline' in rk else 'both' if rk == {'dense-minilm', 'hybrid-rrf'}
-        else 'dense' if rk == {'dense-minilm'} else 'hybrid' if rk == {'hybrid-rrf'} else 'other'] += 1
-res_site['pool'] = {'rows': len(_pool), 'unjudged': len(_un), **_by}
-# does the pool hold every ranker's current top 20?
+res_site['pool_rows'] = len(_pool)
+res_site['pool_unjudged'] = len(_un)
+src = {'baseline': 0, 'dense-minilm': 0, 'hybrid-rrf': 0}
+for r in _pool:
+    for x in r['ranks'].split(','):
+        if x and x.split(':')[0] in src:
+            src[x.split(':')[0]] += 1
+res_site['pool_by_ranker'] = src
+_judges = {}
+for row in MT.read_tsv(_EVAL / 'qrels.tsv'):
+    _judges[row['judge']] = _judges.get(row['judge'], 0) + 1
+res_site['judges'] = _judges
+print('pool rows', len(_pool), 'unjudged', len(_un), 'by ranker', src, 'judges', _judges)
+# every ranker's current top 20 is in the pool and judged
 for name in site:
     for i, q in enumerate(topical):
-        have = {r['slug'] for r in _pool if r['qid'] == q['qid']}
-        assert set(lists[name][i][:20]) <= have, (name, q['qid'])
-snap = set(json.loads((N.DENSE / 'data' / 'site_snapshot.json').read_text(encoding='utf-8'))['pages'])
-b_unj = [(q['qid'], s) for i, q in enumerate(topical) for s in lists['baseline'][i][:20] if s not in qrels.get(q['qid'], {})]
-res_site['baseline_unjudged_new_pages'] = sum(1 for _, s in b_unj if s not in snap)
-print('pool', res_site['pool'], '; baseline unjudged pairs on pages newer than the snapshot:',
-      res_site['baseline_unjudged_new_pages'], 'of', len(b_unj))
+        jd = qrels.get(q['qid'], {})
+        missing = [s for s in lists[name][i][:20] if s not in jd]
+        res_site.setdefault(f'{name}_missing20', 0)
+        res_site[f'{name}_missing20'] += len(missing)
+print('unjudged pages in the current top 20s:', {n: res_site[f'{n}_missing20'] for n in site})
+# evaluate.py's topical measures and paired bootstrap (metrics.topical, resample_index(10,000, seed 20261113))
+_ev = _il.import_module('evaluate') if False else None
+rows = {}
+for name in site:
+    rows[name] = []
+    for i, q in enumerate(topical):
+        if q['qid'] not in qrels:
+            continue
+        rows[name].append({**q, **MT.topical(lists[name][i], qrels[q['qid']])})
+res_site['topical_n'] = len(rows['baseline'])
+cmp = {}
+for split in ('tune', 'held', 'all'):
+    sel = {n: [r for r in rows[n] if split == 'all' or r['split'] == split] for n in site}
+    idx = MT.resample_index(len(sel['baseline']), MT.RESAMPLES, MT.SEED)
+    for n in site:
+        for m in ('nDCG@10', 'R@20', 'J@10'):
+            cmp[f'{n} {m} {split}'] = MT.ci([r[m] for r in sel[n]], idx)
+    for n in ('dense-minilm', 'hybrid-rrf'):
+        for m in ('nDCG@10', 'R@20', 'J@10'):
+            cmp[f'{n} - baseline {m} {split}'] = MT.paired([r[m] for r in sel['baseline']], [r[m] for r in sel[n]], idx)
+    cmp[f'n {split}'] = len(sel['baseline'])
+res_site['judged'] = cmp
+for k, v in cmp.items():
+    print(f'  {k:40s} {v}')
+# paired t-test and randomization test on nDCG@10 (all 60) as a second view
+for n in ('dense-minilm', 'hybrid-rrf'):
+    p = N.paired([r['nDCG@10'] for r in rows['baseline']], [r['nDCG@10'] for r in rows[n]])
+    res_site[f'{n}_vs_baseline_ndcg_t'] = p
+    print(n, 'paired t on nDCG@10:', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()})
+p = N.paired([r['nDCG@10'] for r in rows['dense-minilm']], [r['nDCG@10'] for r in rows['hybrid-rrf']])
+res_site['hybrid_vs_dense_ndcg_t'] = p
+print('hybrid minus dense:', {k: (round(v, 4) if isinstance(v, float) else v) for k, v in p.items()})
+res['site'] = res_site
 
-# page checks
-eq(res_site['pages'], '743'); eq(res_site['passages'], '13,030'); assert res_site['passages'] * 384 * 4 == 20_014_080
-chk.text(r'13{,}030 \times 384 \times 4 = 20{,}014{,}080')
-chk(res_site['topical_overlap10'], '4.47'); assert res_site['topical_overlap10_zero'] == 1
-chk(res_site['topical_jaccard20'], '0.337'); chk(res_site['hybrid_shares_baseline10'], '6.63')
-chk(res_site['hybrid_shares_dense10'], '6.73')
-chk(res_site['baseline_J10'], '0.960'); chk(res_site['dense-minilm_J10'], '0.600'); chk(res_site['hybrid-rrf_J10'], '0.863')
-eq(res_site['baseline_unjudged20'], '97'); eq(res_site['dense-minilm_unjudged20'], '638'); eq(res_site['hybrid-rrf_unjudged20'], '375')
-eq(res_site['baseline_unjudged_new_pages'], '40')
-eq(res_site['baseline_unjudged20'] - res_site['baseline_unjudged_new_pages'], '57')
+# ---- page checks (site) ----------------------------------------------------------------------------------------
+eq(res_site['pages'], '743'); eq(res_site['passages'], '13,031'); assert res_site['passages'] * 384 * 4 == 20015616
+chk.text(r'13{,}031 \times 384 \times 4 = 20{,}015{,}616')
+chk(res_site['topical_overlap10'], '4.45'); assert res_site['topical_overlap10_zero'] == 1
+chk(res_site['topical_jaccard20'], '0.336'); chk(res_site['hybrid_shares_baseline10'], '6.65')
+chk(res_site['hybrid_shares_dense10'], '6.72')
+eq(res_site['pool_rows'], '1,975'); assert res_site['pool_unjudged'] == 0
+assert all(res_site[f'{n}_missing20'] == 0 for n in site) and all(v == 1200 for v in res_site['pool_by_ranker'].values())
+J = res_site['judges']
+eq(J['claude-sonnet-5-5-skim'], '1,199'); eq(J['mdb'], '150'); eq(J['claude-sonnet-5-5-full'], '150')
+eq(J['claude-sonnet-5-5-refresh'], '95'); eq(J['claude-sonnet-5-5-hybrid'], '681')
+assert J['claude-sonnet-5-5-skim'] + J['claude-sonnet-5-5-refresh'] + J['claude-sonnet-5-5-hybrid'] == res_site['pool_rows']
+_sets = {r['name']: r['protocol'] for r in MT.read_tsv(_EVAL / 'judgment-sets.tsv')}
+assert 'exact agreement 0.68, quadratic-weighted kappa 0.85' in _sets['claude-sonnet-5-5-skim']
+assert 'exact agreement 0.80, quadratic-weighted kappa 0.90' in _sets['claude-sonnet-5-5-hybrid']
+eq(cmp['n tune'], '29'); eq(cmp['n held'], '31'); eq(res_site['topical_n'], '60')
+for n, shown in (('baseline', ('0.716', '0.664', '0.763', '0.707', '0.725', '0.831')),
+                 ('dense-minilm', ('0.681', '0.631', '0.728', '0.634', '0.725', '0.807')),
+                 ('hybrid-rrf', ('0.771', '0.728', '0.809', '0.744', '0.796', '0.894'))):
+    a = cmp[f'{n} nDCG@10 all']
+    vals = (a[0], a[1], a[2], cmp[f'{n} nDCG@10 tune'][0], cmp[f'{n} nDCG@10 held'][0], cmp[f'{n} R@20 all'][0])
+    for v, s in zip(vals, shown):
+        chk(v, s, n)
+    assert cmp[f'{n} J@10 all'][0] == 1.0
+# the orchestrator's evaluate.py --compare run, reproduced (difference, interval, P(<=0))
+for key, shown in (('dense-minilm - baseline nDCG@10 all', ('-0.035', '-0.084', '0.015', '0.914')),
+                   ('dense-minilm - baseline nDCG@10 tune', ('-0.073', '-0.155', '0.010', None)),
+                   ('dense-minilm - baseline nDCG@10 held', ('0.001', '-0.052', '0.053', None)),
+                   ('dense-minilm - baseline R@20 all', ('-0.025', '-0.090', '0.039', None)),
+                   ('hybrid-rrf - baseline nDCG@10 all', ('0.055', '0.023', '0.087', '0.001')),
+                   ('hybrid-rrf - baseline nDCG@10 tune', ('0.037', '-0.018', '0.087', None)),
+                   ('hybrid-rrf - baseline nDCG@10 held', ('0.071', '0.037', '0.109', None)),
+                   ('hybrid-rrf - baseline R@20 all', ('0.063', '0.021', '0.107', None))):
+    d, lo, hi, ple0, nq = cmp[key]
+    for v, s in zip((d, lo, hi, ple0), shown):
+        if s is None:
+            continue
+        got = N.half_up(v, 3)
+        assert got.lstrip('-') == s.lstrip('-') and (v < 0) == s.startswith('-'), (key, v, s)
+        chk.text(('−' if s.startswith('-') else '+') + s.lstrip('-') if s != shown[3] else s, key)
+p = res_site['hybrid-rrf_vs_baseline_ndcg_t']
+chk(p['t'], '3.39'); chk(p['p'], '0.001'); eq(p['wins'], '41'); eq(p['losses'], '19')
+p = res_site['dense-minilm_vs_baseline_ndcg_t']
+chk(p['t'], '-1.37'); chk(p['p'], '0.17'); eq(p['wins'], '24'); eq(p['losses'], '36')
+p = res_site['hybrid_vs_dense_ndcg_t']
+chk(p['diff'], '0.090'); chk(p['t'], '6.32'); eq(p['wins'], '48'); eq(p['losses'], '12')
 eq(res_site['known_n'], '200')
 for name in site:
     for k, s in zip(('mrr', 's1', 's10', 's100'), {'baseline': ('0.941', '0.905', '1.000', '1.000'),
@@ -115,9 +210,4 @@ p = res_site['dense-minilm_vs_baseline_rr']
 chk(-p['diff'], '0.151'); chk(p['t'], '-6.57'); eq(p['wins'], '7'); eq(p['losses'], '55')
 p = res_site['hybrid-rrf_vs_baseline_rr']
 chk(-p['diff'], '0.027'); chk(p['t'], '-1.75'); chk(p['p'], '0.082'); eq(p['wins'], '12'); eq(p['losses'], '19')
-pl = res_site['pool']
-assert pl['other'] == 0 and pl['dense'] + pl['hybrid'] + pl['both'] + pl['baseline'] == pl['unjudged']
-for k, ph in (('rows', '1,974'), ('unjudged', '775'), ('dense', '364'), ('hybrid', '79'),
-              ('both', '235'), ('baseline', '97')):
-    eq(pl[k], ph, f'pool {k}')
 res['site'] = res_site

@@ -6,7 +6,7 @@ PyTorch, transformers, sentence-transformers, ir_datasets. Models (pinned in lsr
 colbert-ir/colbertv2.0 at c1e84128e85ef755c096a95bdb06b47793b13acf and sentence-transformers/all-MiniLM-L6-v2 at
 1110a243fdf4706b3f48f1d95db1a4f5529b4d41. Token vectors are cached in <system temp>/dense-retrieval-cache.
 
-Compression runs: k-means with 30 seeds (0..29), 20 iterations each (the checkpoint's kmeans_niters), cached per
+Compression runs: k-means with 30 seeds (0..29), on a sample of 65,536 vectors, 10 iterations each, cached per
 seed in <system temp>/dense-retrieval-cache/neural-ranking/; `python late-interaction-and-colbert.py --kmeans A B`
 fills seeds A..B-1 (one process per pair of arguments). Medians and interquartile ranges over the 30 seeds.
 
@@ -115,16 +115,30 @@ if '--kmeans' in sys.argv:
     sys.exit()
 
 
-def compress(Cn, assign, heldout, bits):
+def reference_codec(Cn):
+    """As the reference code does after k-means (collection_indexer._train_kmeans; residual.compress_into_codes):
+    centroids scaled to unit length, each vector assigned to the centroid of largest dot product."""
+    Cu = (Cn / np.linalg.norm(Cn, axis=1, keepdims=True)).astype(np.float32)
+    assign = np.empty(len(DV), np.int64)
+    for s in range(0, len(DV), 16384):
+        assign[s:s + 16384] = (DV[s:s + 16384] @ Cu.T).argmax(1)
+    return Cu, assign
+
+
+def compress(Cu, assign, heldout, bits):
     """Centroid plus a residual quantized to 2^bits values per dimension: cutoffs at the quantiles i/2^bits of
-    the held-out residual values (all dimensions pooled) and reconstruction values at (i + 0.5)/2^bits."""
-    R = DV - Cn[assign]
+    the held-out residual values (all dimensions pooled) and reconstruction values at (i + 0.5)/2^bits; the
+    reconstruction is scaled back to unit length (residual.decompress). bits = 0: the unit centroid alone."""
+    if bits == 0:
+        return Cu[assign]
+    R = DV - Cu[assign]
     nb = 2 ** bits
     flat = R[heldout].ravel()
     cutoffs = np.quantile(flat, np.arange(1, nb) / nb)
     values = np.quantile(flat, (np.arange(nb) + 0.5) / nb)
     codes = np.searchsorted(cutoffs, R, side='left')      # torch.bucketize(x, cutoffs) with right=False
-    return Cn[assign] + values[codes].astype(np.float32)
+    V = Cu[assign] + values[codes].astype(np.float32)
+    return (V / np.linalg.norm(V, axis=1, keepdims=True)).astype(np.float32)
 
 
 def maxsim_all(Q, V=DV, how='max'):
@@ -197,6 +211,18 @@ for d in ('856', '658', '864'):
     if d == '856':   # for the figure
         res['q185_856_sim'] = [[round(float(x), 4) for x in row] for row in sim]
         res['d856_tokens'] = cb['doc_tokens'][j]
+
+# where the gap between 856 and 658 comes from: each query vector's best-match difference, grouped by what it
+# matches in 856 (the two words "experimental" and "studies", directly or through [Q] and the mask vectors)
+r856, r658 = res['q185_856']['rows'], res['q185_658']['rows']
+diffs = [a[2] - b[2] for a, b in zip(r856, r658)]
+gap_total = math.fsum(diffs)
+two = math.fsum(d for d, a in zip(diffs, r856) if a[1] in ('experimental', 'studies'))
+words = math.fsum(d for d, a in zip(diffs, r856) if a[0] in ('experimental', 'studies'))
+qmark = math.fsum(d for d, a in zip(diffs, r856) if a[0] == '[unused0]' and a[1] in ('experimental', 'studies'))
+masks2 = math.fsum(d for d, a in zip(diffs, r856) if a[0] == '[MASK]' and a[1] in ('experimental', 'studies'))
+res['gap_856_658'] = {'total': gap_total, 'two_words': two, 'words': words, 'qmark': qmark, 'masks': masks2}
+print('gap 856 - 658:', res['gap_856_658'])
 
 # ---- exhaustive ranking ---------------------------------------------------------------------------------
 show('Cranfield, exhaustive late interaction (225 queries)')
@@ -353,8 +379,9 @@ base_top = [r[:10] for r in runs['ColBERTv2']]
 bound_checked = 0
 # --reuse-compression: take the 30 seeds' results from the last full run's JSON (drafting only; the 13-minute
 # loop below is what produced them, and a normal run repeats it)
+CODEC = 'reference: unit centroids, dot-product assignment, renormalized reconstruction'
 _old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
-if '--reuse-compression' in sys.argv and _old.get('compression_seeds') == seeds:
+if '--reuse-compression' in sys.argv and _old.get('compression_seeds') == seeds and _old.get('codec') == CODEC:
     comp = {int(k): v for k, v in _old['compression_raw'].items()}
     bound_checked = _old.get('bound_checked', 45)
     seeds_to_run = []
@@ -362,9 +389,10 @@ else:
     seeds_to_run = seeds
 for seed in seeds_to_run:
     z = np.load(seed_file(seed))
-    Cn, assign, heldout = z['C'], z['assign'], z['heldout']
+    Cu, assign = reference_codec(z['C'])
+    heldout = z['heldout']
     for bits in (0, 1, 2):
-        Vr = Cn[assign].astype(np.float32) if bits == 0 else compress(Cn, assign, heldout, bits)
+        Vr = compress(Cu, assign, heldout, bits)
         dist = np.linalg.norm(DV - Vr, axis=1)
         scores = [maxsim_all(QV[i], V=Vr) for i in range(225)]
         if seed == seeds[0]:   # Proposition: |S - S~| <= sum_i max_j |q_i . (d_j - d~_j)| <= L_q * max_j |d_j - d~_j|
@@ -386,12 +414,14 @@ res['bound_checked'] = bound_checked
 res['compression'] = {b: {k: (N.SR.median_iqr(v) if v else None) for k, v in comp[b].items()} for b in comp}
 res['compression_raw'] = comp
 res['compression_seeds'] = seeds
+res['codec'] = CODEC
 for b in comp:
     print(b, 'bits:', {k: tuple(round(x, 4) for x in v) if v else None for k, v in res['compression'][b].items()})
 res['bytes_per_vector'] = {0: 4, 1: 4 + 16, 2: 4 + 32, 'fp16': 256}
 # worked problem 5: query 185 and abstract 856, seed 0, 2 bits
 z = np.load(seed_file(0))
-Vr = compress(z['C'], z['assign'], z['heldout'], 2)
+_Cu, _as = reference_codec(z['C'])
+Vr = compress(_Cu, _as, z['heldout'], 2)
 j856 = doc_ids.index('856')
 sl = slice(starts[j856], starts[j856] + lens[j856])
 maxerr = float(np.linalg.norm(DV[sl] - Vr[sl], axis=1).max())
@@ -399,6 +429,11 @@ s_new = float((Q185 @ Vr[sl].T).max(axis=1).sum())
 s_old = float((Q185 @ DV[sl].T).max(axis=1).sum())
 res['wp5'] = {'maxerr': maxerr, 'bound': 32 * maxerr, 'old': s_old, 'new': s_new}
 print('worked problem 5:', res['wp5'])
+r2 = res['compression_raw'][2]['r100']
+res['r100_2bit_range'] = (min(r2), max(r2))
+print('2-bit recall@100 over the 30 seeds: min', min(r2), 'max', max(r2))
+DATA.mkdir(exist_ok=True)   # written before the page checks too, so a failed check does not lose a long run
+OUT.write_text(json.dumps(res, indent=0, default=float) + '\n', encoding='utf-8')
 
 # ---- page checks ---------------------------------------------------------------------------------------------
 show('page checks')
@@ -462,21 +497,24 @@ eq(res['avg_equiv_same_top10'], '225')
 chk(res['minilm_maxsim']['ndcg10'], '0.383'); chk(res['minilm_maxsim_vs_dense']['p'], '0.89')
 eq(res['K'], '4{,}096', m=True)
 cm = res['compression']
-for b, nd, r100, err, same in ((0, ('0.341', '0.339', '0.344'), ('0.750', '0.749', '0.752'), '0.435', (0, 0, 0)),
-                               (1, ('0.357', '0.356', '0.359'), ('0.752', '0.750', '0.753'), '0.284', (1, 0, 1)),
-                               (2, ('0.364', '0.363', '0.365'), ('0.752', '0.750', '0.754'), '0.184', (6, 4, 7))):
+for b, nd, r100, err, same in ((0, ('0.343', '0.340', '0.345'), ('0.754', '0.752', '0.757'), '0.448', (0, 0, 0)),
+                               (1, ('0.363', '0.361', '0.364'), ('0.755', '0.753', '0.758'), '0.296', (1, 0, 1)),
+                               (2, ('0.368', '0.366', '0.369'), ('0.754', '0.752', '0.755'), '0.192', (8.5, 7, 10))):
     for x, s in zip(cm[b]['ndcg10'], nd):
         chk(x, s, f'{b} ndcg')
     for x, s in zip(cm[b]['r100'], r100):
         chk(x, s, f'{b} r100')
     chk(cm[b]['err'][0], err)
-    assert tuple(int(x) for x in cm[b]['top10_same']) == same
-chk(res['main']['ColBERTv2']['ndcg10'] - cm[0]['ndcg10'][0], '0.025')
-chk(res['main']['ColBERTv2']['ndcg10'] - cm[2]['ndcg10'][0], '0.003')
-chk(cm[2]['max_err'][0], '0.735'); chk(32 * cm[2]['max_err'][0], '23.5')
+    assert tuple(cm[b]['top10_same']) == same
+chk(res['main']['ColBERTv2']['ndcg10'] - cm[0]['ndcg10'][0], '0.024')
+chk(cm[2]['max_err'][0], '0.870'); chk(32 * cm[2]['max_err'][0], '27.8')
+chk(res['r100_2bit_range'][0], '0.750'); chk(res['r100_2bit_range'][1], '0.759')
+assert res['r100_2bit_range'][0] > res['main']['ColBERTv2']['r100']
+g = res['gap_856_658']
+chk(g['total'], '4.682'); chk(g['two_words'], '4.042'); chk(g['words'], '0.775'); chk(g['qmark'], '0.228'); chk(g['masks'], '3.039')
 assert len(res['compression_seeds']) == 30 and res['bound_checked'] == 45
-chk(res['wp5']['maxerr'], '0.354'); chk(32 * 0.354, '11.33'); chk(res['wp5']['old'], '27.885')
-chk(res['wp5']['new'], '27.897'); chk(res['wp5']['new'] - res['wp5']['old'], '0.011')
+chk(res['wp5']['maxerr'], '0.391'); chk(32 * 0.391, '12.51'); chk(res['wp5']['old'], '27.885')
+chk(res['wp5']['new'], '27.623'); chk(res['wp5']['old'] - res['wp5']['new'], '0.263')
 # worked problems 1 to 3, exact
 from fractions import Fraction as Fr
 q1, q2 = (Fr(1), Fr(0)), (Fr(3, 5), Fr(4, 5))

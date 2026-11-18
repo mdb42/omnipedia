@@ -53,15 +53,17 @@ Add one line per script below.
                                                     # rankers dense-minilm and hybrid-rrf in tools/search/eval/rankers.py
     python late-interaction-and-colbert.py          # late-interaction-and-colbert: MaxSim by hand on query 185, exhaustive
                                                     # ColBERTv2 on Cranfield, query-time variants, 512-position documents,
-                                                    # MiniLM token MaxSim, residual compression over 30 k-means seeds
-                                                    # (fill first: --kmeans 0 30, about 25 s per seed); writes
-                                                    # data/late-interaction-and-colbert.json
+                                                    # MiniLM token MaxSim, residual compression as the released code does it
+                                                    # (unit centroids, dot-product assignment, renormalized reconstructions)
+                                                    # over 30 k-means seeds (fill first: --kmeans 0 30, about 25 s per seed);
+                                                    # about 10 minutes; writes data/late-interaction-and-colbert.json
     python learned-sparse-retrieval.py              # learned-sparse-retrieval: SPLADE on Cranfield through an inverted
                                                     # index, expansion measured and masked, the FLOPS identity in exact
                                                     # arithmetic, quantized impacts, DeepCT's query term recall; about 1
                                                     # minute after the encodings exist; writes data/learned-sparse-retrieval.json
     python hybrid-retrieval.py [--site]             # hybrid-retrieval: overlap, RRF, CombSUM/MNZ, exact interpolation
                                                     # analysis with cross-validation and oracle on Cranfield (about 1 minute);
-                                                    # --site adds the current pages through the ranker registry (overlap,
-                                                    # J@10, known items); writes data/hybrid-retrieval.json
+                                                    # --site adds the pages of commit 5abda21 (rebuilt from git) through the rankers: the judged
+                                                    # topical comparison (evaluate.py's measures and bootstrap), known items,
+                                                    # overlap (about 2 minutes); writes data/hybrid-retrieval.json
 

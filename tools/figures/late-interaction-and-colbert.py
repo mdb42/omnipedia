@@ -26,7 +26,7 @@ ax.scatter(best, np.arange(len(best)), s=14, facecolors='none', edgecolors=C.ser
 ax.grid(False)
 ax.set_yticks(range(len(qt)))
 ax.set_yticklabels([('full stop' if t == '.' else t) if i < 9 else ('[MASK] x 23' if i == 9 else '') for i, t in enumerate(qt)],
-                   fontsize=8)
+                   fontsize=9)
 fig.subplots_adjust(left=0.2)
 ax.set_xlabel('the 159 vectors of abstract 856, in text order')
 ax.set_ylabel('the 32 query vectors')
