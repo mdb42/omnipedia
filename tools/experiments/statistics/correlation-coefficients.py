@@ -185,7 +185,11 @@ for rho_ in (0.0, 0.5, 0.9):
     assert abs(tot - 1) < 1e-7
     page.show(f'var z n=12 rho={rho_}', vz, 4, near='Var')
     page.show(f'bias z n=12 rho={rho_}', mz - math.atanh(rho_), 4, near='E[z]')
-    page.show(f'coverage n=12 rho={rho_}', z_coverage(rho_, 12), 4, near='coverage')
+    cov_ = z_coverage(rho_, 12)
+    page.show(f'coverage n=12 rho={rho_}', cov_, 4, near='coverage')
+    assert abs(cov_ - 0.95) < 0.0011            # 'within 0.0011 of 95% in every row'
+    if rho_ != 0.5:
+        assert abs(cov_ - 0.95) > 0.001             # so 'within 0.001' would be false
 page.show('1/(n-3) n=12', Fraction(1, 9), 4, near='1/9')
 mean_r = integrate.quad(lambda r: r * r_density(r, 0.9, 12), -1, 1, limit=200)[0]
 page.show('E r rho .9 n12', mean_r, 3, near='mean of')
@@ -269,4 +273,24 @@ page.show('P1 D', D6, 0, section='Worked problems', near='discordant')
 page.show('P1 tau', ta6, 3, section='Worked problems')
 print('  six adults', list(zip(x6, np.round(y6, 2))), 'ranks', midranks(x6), midranks(y6))
 # Problem 3: n = 12 Kendall exact P(S >= observed)? (n = 4 distribution shown in text)
+# ---- review round: tau-a of the population, one-sided Kendall p for n = 4, pop correlation of the 5,247
+def tau_a_pop(a, b, chunk=400):
+    a = np.asarray(a, float); b = np.asarray(b, float); m = len(a); tot = 0
+    for i0 in range(0, m, chunk):
+        sa = np.sign(a[None, :] - a[i0:i0 + chunk, None]); sb = np.sign(b[None, :] - b[i0:i0 + chunk, None])
+        tot += int(np.sum(sa * sb))
+    return Fraction(tot, m * (m - 1))         # ordered pairs counted twice in both numerator and denominator
+
+
+ta_pop = tau_a_pop(X, Y)
+page.show('tau_a pop', ta_pop, 3, near='tau_b')
+page.show('tau_b pop again', tauP, 3, near='tau_b')
+assert dist[6] == 1
+page.show('one-sided p n=4', Fraction(1, 24), 3, section='Worked problems')
+import statdata as _sd  # noqa: E402
+s_all, a_all = _sd.nhanes_sbp()
+page.show('rho 5,247', np.corrcoef(a_all, s_all)[0, 1], 4, near='5,247')
+page.text('n 5,247', '5,247', near='0.4866')
+# the mixed fourth moment that the non-normal paragraph names
+page.show('E[X*2Y*2] again', m4['x2y2'], 2, near='mixed')
 page.done()

@@ -219,4 +219,38 @@ assert slope == F(128, 705)
 page.show('P1 slope', slope, 4, section='Worked problems')
 page.show('P1 intercept', sum(ya) / 4 - slope * xb, 3, section='Worked problems')
 page.text('max leverage bmi', '45.1', near='leverage')
+# ---- review round
+# sex coefficients of the minimum-length solution to four places, and the shown difference
+f5, m5 = round(float(bmn[2]), 5), round(float(bmn[3]), 5)
+page.show('min norm female 5dp', bmn[2], 5, near='difference')
+page.show('min norm male 5dp', bmn[3], 5, near='difference')
+page.show('difference 5dp', bmn[2] - bmn[3], 5, near='difference')
+assert abs(round(f5 - m5, 5) - round(float(bmn[2] - bmn[3]), 5)) < 1e-9   # the shown parts give the shown result
+# condition number of the quartic's X with each column scaled to unit length
+Xs = Xpoly / np.linalg.norm(Xpoly, axis=0)
+ss = np.linalg.svd(Xs, compute_uv=False)
+k_s = ss[0] / ss[-1]
+page.show('cond scaled X', k_s, 0, near='unit length')
+assert f'{k_s ** 2:.1e}' == '3.5e+06'
+page.text('cond scaled XtX', r'3.5 \times 10^{6}', near='unit length')
+u = np.finfo(float).eps / 2                   # unit roundoff of double precision
+assert f'{u:.1e}' == '1.1e-16'
+assert f'{k_s ** 2 * u:.0e}' == '4e-10', k_s ** 2 * u
+page.text('k^2 u', r'4 \times 10^{-10}', near='unit length')
+page.text('u', r'1.1 \times 10^{-16}', near='unit length')
+print('  scaled cond', k_s, 'k^2 u', k_s ** 2 * u)
+# classical Gram-Schmidt on the raw quartic columns: loss of orthogonality, against numpy's QR
+Qc = np.zeros_like(Xpoly)
+for j in range(Xpoly.shape[1]):
+    v = Xpoly[:, j].copy()
+    for i in range(j):
+        v -= (Qc[:, i] @ Xpoly[:, j]) * Qc[:, i]
+    Qc[:, j] = v / np.linalg.norm(v)
+I5 = np.eye(Xpoly.shape[1])
+loss_cgs = float(np.max(np.abs(Qc.T @ Qc - I5)))
+loss_qr = float(np.max(np.abs(Q.T @ Q - I5)))
+print('  CGS loss', loss_cgs, 'QR loss', loss_qr)
+assert f'{loss_cgs:.1e}' == '3.1e-11' and f'{loss_qr:.1e}' == '6.8e-15'
+page.text('CGS loss', r'3.1 \times 10^{-11}', near='orthonormal set')
+page.text('QR loss', r'6.8 \times 10^{-15}', near='orthonormal set')
 page.done()

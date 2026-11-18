@@ -46,7 +46,7 @@ $$\Big(\sum_i a_i^2\Big)\Big(\sum_j b_j^2\Big) - \Big(\sum_i a_ib_i\Big)^2 = \fr
 
 *Proof.* The right side of Lemma 1 is a sum of squares, so $(\mathbf{a}\cdot\mathbf{b})^2 \le \lVert\mathbf{a}\rVert^2\lVert\mathbf{b}\rVert^2$, which is $r^2 \le 1$. Equality holds exactly when $a_ib_j = a_jb_i$ for every $i$ and $j$. Since $\mathbf{a} \ne \mathbf{0}$, pick $j$ with $a_j \ne 0$ and set $c = b_j/a_j$; then $b_i = c\,a_i$ for every $i$, and conversely $\mathbf{b} = c\,\mathbf{a}$ makes every term zero. With $\mathbf{b} = c\,\mathbf{a}$ and $c \ne 0$ (because $\mathbf{b} \ne \mathbf{0}$), $r = c\lVert\mathbf{a}\rVert^2/(\lvert c\rvert\,\lVert\mathbf{a}\rVert^2)$, which is $1$ when $c > 0$ and $-1$ when $c < 0$. The condition $b_i = c\,a_i$ is the line $y_i - \bar{y} = c\,(x_i - \bar{x})$. $\square$
 
-The population version, $-1 \le \rho \le 1$ with equality only for an exact linear relation, is Theorem 7 of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], proved there from the variances of the sum and the difference of standardized variables. Theorem 1 is the sample version, and it is in fact a special case: the sample correlation is the population correlation of the distribution that puts probability $1/n$ on each of the $n$ points.
+The population version, $-1 \le \rho \le 1$ with equality only for an exact linear relation, is Theorem 7 of [[expectation-variance-and-covariance|Expectation, Variance and Covariance]], proved there from the variances of the sum and the difference of standardized variables. (That page works with the 5,247 adults who have a pressure reading, for whom the correlation of age and pressure is 0.4866; this unit's 5,176 also have a body mass index, and their value is 0.486.) Theorem 1 is the sample version, and it is in fact a special case: the sample correlation is the population correlation of the distribution that puts probability $1/n$ on each of the $n$ points.
 
 Two further properties follow from the formula at once. Changing units or origin, $x \mapsto \alpha x + \beta$ and $y \mapsto \gamma y + \delta$ with $\alpha\gamma > 0$, multiplies $\mathbf{a}$ by $\alpha$ and $\mathbf{b}$ by $\gamma$ and leaves the cosine unchanged; with $\alpha\gamma < 0$ it changes the sign. And $r$ is symmetric in $x$ and $y$, unlike the regression slope.
 
@@ -104,7 +104,7 @@ $$\hat\tau_b = \frac{C - D}{\sqrt{(N - t_x)(N - t_y)}},$$
 
 the coefficient Kendall (1945) studied for tied rankings, and by Lemma 1 it lies between $-1$ and 1. For the twelve adults $t_x = 0$ and $t_y = 1$, so $\hat\tau_b = 29/\sqrt{66 \times 65} = 0.443$. The pair vectors are not centered, so this is a cosine, not a Pearson coefficient; Lemma 1 needs no centering.
 
-Why is Kendall's value, 0.439, so much smaller than the other two, 0.584 and 0.602? Not because it sees a weaker association: the three coefficients are on different scales. The next section finds the population quantities they estimate and shows that, even for a bivariate normal population, $\tau$ is smaller than $\rho$ except at 0 and $\pm1$.
+Why is Kendall's value, 0.439, so much smaller than the other two, 0.584 and 0.602? Not because it sees a weaker association: the three coefficients are on different scales. The next section finds the population quantities they estimate and shows that, even for a bivariate normal population, $\lvert\tau\rvert$ is smaller than $\lvert\rho\rvert$ except at 0 and $\pm1$.
 
 ## What the coefficients estimate
 
@@ -114,7 +114,7 @@ Each sample coefficient estimates a property of the population the pairs come fr
 - **Kendall.** Let $(X_1, Y_1)$ and $(X_2, Y_2)$ be two independent draws. Then $\tau = P(\text{concordant}) - P(\text{discordant}) = E\big[\operatorname{sign}(X_2 - X_1)\operatorname{sign}(Y_2 - Y_1)\big]$. Each pair $i < j$ of a sample of independent draws contributes $\operatorname{sign}(x_j - x_i)\operatorname{sign}(y_j - y_i)$, whose expectation is $\tau$, and $\hat\tau_a$ is the average of the $\binom{n}{2}$ contributions. So $E[\hat\tau_a] = \tau$ exactly, by linearity of expectation.
 - **Spearman.** The ranks of a sample estimate the positions $F(X)$ and $G(Y)$, and $\rho_S = \operatorname{Corr}\big(F(X), G(Y)\big)$, the correlation of the two **grades**. Each grade is uniform on $(0, 1)$ by the probability integral transform proved in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]], so it has mean $\tfrac12$ and variance $\tfrac1{12}$, and $\rho_S = 12\,E[F(X)G(Y)] - 3$.
 
-Kruskal (1958) surveys these population measures, the probabilistic reading of each and the relations among them. For the 5,176 adults, $\rho = 0.486$, $\rho_S = 0.509$ and $\tau = 0.353$ (Kendall's coefficient computed over all pairs of the population, with the correction for ties, since ages are recorded in whole years). For body mass index and pressure the three are 0.153, 0.187 and 0.126.
+Kruskal (1958) surveys these population measures, the probabilistic reading of each and the relations among them. For the 5,176 adults, $\rho = 0.486$ and $\rho_S = 0.509$. Kendall's value needs care, because the population has ties (ages are recorded in whole years). Over all pairs of the population, $(C - D)/N = 0.348$, the quantity defined above, and the tie-corrected $\tau_b = 0.353$; the two definitions agree only when there are no ties. The comparisons below use $\tau_b = 0.353$. For body mass index and pressure the three are 0.153, 0.187 and 0.126.
 
 ### The bivariate normal: exact formulas
 
@@ -128,7 +128,7 @@ The idea: write $U$ and $V$ as projections of one rotationally symmetric random 
 
 *Proof.* First reduce to the plane. Let $\mathbf{q}_1 = \mathbf{a}$ and $\mathbf{q}_2 = (\mathbf{b} - \rho\mathbf{a})/\sqrt{1 - \rho^2}$, two orthonormal vectors, and complete them to an orthonormal basis of $\mathbb{R}^k$ by the Gram–Schmidt process ([[least-squares-geometry|The Geometry of Least Squares]], Lemma 1). With these as the rows of an orthogonal matrix $Q$, the coordinates of $\mathbf{Z} = Q\mathbf{W}$ are independent standard normal variables, by the rotation theorem (Theorem 1 of [[normal-sampling-theory|Sampling Distributions from the Normal]]). Since $\mathbf{b} = \rho\mathbf{q}_1 + \sqrt{1 - \rho^2}\,\mathbf{q}_2$, we get $U = Z_1$ and $V = \rho Z_1 + \sqrt{1 - \rho^2}\,Z_2$. So $U$ and $V$ are standard normal with covariance $\rho$, and only $(Z_1, Z_2)$ matters. Let $\theta \in (0, \pi)$ be the angle with $\cos\theta = \rho$, and let $\mathbf{p} = (1, 0)$ and $\mathbf{q} = (\cos\theta, \sin\theta)$, two unit vectors at angle $\theta$ in the plane. Then $U = \mathbf{p}\cdot(Z_1, Z_2)$ and $V = \mathbf{q}\cdot(Z_1, Z_2)$, because $\sin\theta = \sqrt{1 - \rho^2}$. Write $\mathbf{Z}$ for $(Z_1, Z_2)$ from here on.
 
-First, every sector of the plane with vertex at the origin and angle $\varphi$ has probability $\varphi/(2\pi)$. By the rotation theorem again, a rotation of the plane leaves the distribution of $\mathbf{Z}$ unchanged, so all sectors of the same angle have the same probability. The $k$ sectors of angle $2\pi/k$ that start at a fixed ray cover the plane and overlap only on rays, which are lines through the origin and have probability 0 under a density. So each has probability $1/k$, and a sector of angle $2\pi j/k$ has probability $j/k$. A sector of any angle $\varphi$ lies between sectors of angles $2\pi j/k$ and $2\pi(j+1)/k$ with $j/k \le \varphi/(2\pi) < (j+1)/k$; letting $k$ grow squeezes its probability to $\varphi/(2\pi)$.
+First, every sector of the plane with vertex at the origin and angle $\varphi$ has probability $\varphi/(2\pi)$. By the rotation theorem again, a rotation of the plane leaves the distribution of $\mathbf{Z}$ unchanged, so all sectors of the same angle have the same probability. The $m$ sectors of angle $2\pi/m$ that start at a fixed ray cover the plane and overlap only on rays, which are lines through the origin and have probability 0 under a density. So each has probability $1/m$, and a sector of angle $2\pi j/m$ has probability $j/m$. A sector of any angle $\varphi$ lies between sectors of angles $2\pi j/m$ and $2\pi(j+1)/m$ with $j/m \le \varphi/(2\pi) < (j+1)/m$; letting $m$ grow squeezes its probability to $\varphi/(2\pi)$.
 
 The event $\{\mathbf{p}\cdot\mathbf{Z} > 0\}$ is the half-plane of directions within $\pi/2$ of $\mathbf{p}$, and $\{\mathbf{q}\cdot\mathbf{Z} > 0\}$ the half-plane within $\pi/2$ of $\mathbf{q}$. Their intersection is a sector of angle $\pi - \theta$. So $P(U > 0, V > 0) = (\pi - \theta)/(2\pi)$. Since $\theta = \arccos\rho = \pi/2 - \arcsin\rho$, this is $\tfrac14 + \arcsin\rho/(2\pi)$. $\square$
 
@@ -146,7 +146,7 @@ Write $s = \sqrt{1 - \rho^2}$.
 
 *Spearman.* Here $F = G = \Phi$, the standard normal distribution function. Let $X'$ and $Y''$ be standard normal, independent of each other and of $(X, Y)$. Then $\Phi(x) = P(X' < x)$, so by conditioning on $(X, Y)$, $E[\Phi(X)\Phi(Y)] = P(X' < X,\ Y'' < Y)$. With $\mathbf{W} = (Z_1, Z_2, X', Y'')$, the variables $U = (X - X')/\sqrt2$ and $V = (Y - Y'')/\sqrt2$ are $\mathbf{a}\cdot\mathbf{W}$ and $\mathbf{b}\cdot\mathbf{W}$ with unit vectors $\mathbf{a} = (1, 0, -1, 0)/\sqrt2$ and $\mathbf{b} = (\rho, s, 0, -1)/\sqrt2$, and $\mathbf{a}\cdot\mathbf{b} = \rho/2$. The event $\{X' < X,\ Y'' < Y\}$ is $\{U > 0,\ V > 0\}$. By Lemma 2, $E[\Phi(X)\Phi(Y)] = \tfrac14 + \arcsin(\rho/2)/(2\pi)$, and $\rho_S = 12\,E[\Phi(X)\Phi(Y)] - 3 = (6/\pi)\arcsin(\rho/2)$. $\square$
 
-For $\rho = 0.486$ the formulas give $\tau = 0.323$ and $\rho_S = 0.469$. The survey's adults have $\tau = 0.353$ and $\rho_S = 0.509$. The gap is evidence that age and pressure are not bivariate normal: age, for one, is spread nearly evenly over 18 to 80, with a fourth standardized moment of 1.85 against the normal's 3. Theorem 3 also explains the scales. The function $g(\rho) = (2/\pi)\arcsin\rho - \rho$ is 0 at $\rho = 0$ and at $\rho = 1$, and it is convex on $[0, 1)$, since $g''(\rho) = (2/\pi)\rho(1 - \rho^2)^{-3/2} \ge 0$. A convex function lies below its chord, so $g < 0$ strictly between, and Kendall's $\tau$ runs below $\rho$ for every normal population with $0 < \rho < 1$. Comparing a $\hat\tau$ of 0.44 with an $r$ of 0.58 compares two scales, not two strengths.
+For $\rho = 0.486$ the formulas give $\tau = 0.323$ and $\rho_S = 0.469$. The survey's adults have $\tau = 0.353$ and $\rho_S = 0.509$. The gap is evidence that age and pressure are not bivariate normal: age, for one, is spread nearly evenly over 18 to 80, with a fourth standardized moment of 1.85 against the normal's 3. Theorem 3 also explains the scales. The function $g(\rho) = (2/\pi)\arcsin\rho - \rho$ is 0 at $\rho = 0$ and at $\rho = 1$, and it is convex on $[0, 1)$, since $g''(\rho) = (2/\pi)\rho(1 - \rho^2)^{-3/2} \ge 0$. A convex function lies below its chord, so $g < 0$ strictly between, and Kendall's $\tau$ runs below $\rho$ for every normal population with $0 < \rho < 1$. Both $\tau$ and $\rho$ are odd functions of $\rho$ here, so for $-1 < \rho < 0$ the inequality reverses and $\lvert\tau\rvert < \lvert\rho\rvert$ again. Comparing a $\hat\tau$ of 0.44 with an $r$ of 0.58 compares two scales, not two strengths.
 
 ## Is the correlation zero?
 
@@ -162,7 +162,7 @@ has the $t$ distribution with $n - 2$ degrees of freedom, and $r$ has density
 
 $$f(r) = \frac{\Gamma\big(\tfrac{n-1}{2}\big)}{\sqrt{\pi}\,\Gamma\big(\tfrac{n-2}{2}\big)}\,(1 - r^2)^{(n-4)/2}, \qquad -1 < r < 1.$$
 
-The same holds when the $x_i$ are random and independent of the $Y_i$, whatever their distribution.
+The same holds when the $x_i$ are random and independent of the $Y_i$, whatever their distribution, provided they are not all equal with probability 1.
 
 The idea: split the data vector into the part along the centered $x$ direction and the part perpendicular to both $x$ and the constant. The projection theorem makes the two independent, one normal and one chi-squared, and $r/\sqrt{1 - r^2}$ is their ratio.
 
@@ -176,7 +176,7 @@ and $T = \dfrac{\mathbf{u}^{\mathsf T}\mathbf{Y}/\sigma}{\sqrt{\lVert B\mathbf{Y
 
 For the density, $T = g(r) = \sqrt{\nu}\,r/\sqrt{1 - r^2}$ with $\nu = n - 2$ is increasing on $(-1, 1)$, with $g'(r) = \sqrt{\nu}\,(1 - r^2)^{-3/2}$ and $1 + T^2/\nu = 1/(1 - r^2)$. The $t$ density is $c_\nu(1 + t^2/\nu)^{-(\nu+1)/2}$ with $c_\nu = \Gamma\big(\tfrac{\nu+1}{2}\big)/\big(\sqrt{\nu\pi}\,\Gamma\big(\tfrac{\nu}{2}\big)\big)$. By the change of variables for a monotone function, the density of $r$ is $c_\nu(1 - r^2)^{(\nu+1)/2}\sqrt{\nu}\,(1 - r^2)^{-3/2} = c_\nu\sqrt{\nu}\,(1 - r^2)^{(n-4)/2}$, and $c_\nu\sqrt\nu$ is the stated constant.
 
-Finally, if the $x_i$ are random and independent of the $Y_i$, the conditional distribution of $T$ given the $x_i$ is the $t$ distribution whatever their values, so the unconditional distribution is the same. $\square$
+Finally, if the $x_i$ are random, independent of the $Y_i$, and not all equal with probability 1, the conditional distribution of $T$ given the $x_i$ is the $t$ distribution whatever their values, so the unconditional distribution is the same. $\square$
 
 Only $Y$ needs to be normal; the $x_i$ may have any distribution, provided they are independent of the $Y_i$. The exponent $(n-4)/2$ is the one in Fisher's (1915, §3) derivation of the same density. The statistic $T$ is also the $t$ statistic for the slope of the least squares line, which [[normal-linear-model|The Normal Linear Model]] derives as a case of the general $t$ test.
 
@@ -196,7 +196,7 @@ So $E[W] = 0$ and
 
 $$E[W^2] = \sum_i a_i^2\cdot\frac1n + \sum_{i \ne j} a_ia_j\cdot\Big(-\frac{1}{n(n-1)}\Big) = \frac1n - \frac{(\sum_i a_i)^2 - \sum_i a_i^2}{n(n-1)} = \frac1n + \frac{1}{n(n-1)} = \frac{1}{n-1}. \qquad \square$$
 
-Pearson's $r$ and Spearman's $r_S$ are both of the form $W$, with $\mathbf{a}$ and $\mathbf{b}$ the normalized centered vectors of values or of ranks. So under random pairing both have mean 0 and variance exactly $1/(n - 1)$, whatever the data. For the twelve adults, $r_S\sqrt{n - 1} = 2.00$ standard deviations from 0. Referring it to the normal distribution is an approximation that this article does not justify for $n = 12$; the permutation distribution itself can be computed exactly by listing or sampling permutations, as [[nonparametric-methods|the course's nonparametric methods]] do for rank tests.
+Pearson's $r$ and Spearman's $r_S$ are both of the form $W$, with $\mathbf{a}$ and $\mathbf{b}$ the normalized centered vectors of values or of ranks. So under random pairing both have mean 0 and variance exactly $1/(n - 1)$, whatever the data. For the twelve adults, $r_S\sqrt{n - 1} = 2.00$ standard deviations from 0. Referring it to the normal distribution is an approximation that this article does not justify for $n = 12$; the permutation distribution itself can be computed exactly by listing permutations, or estimated by sampling them, as [[nonparametric-methods|the course's nonparametric methods]] do for rank tests.
 
 ### Kendall's null distribution
 
@@ -276,7 +276,7 @@ At $\rho = 0$ it reduces to the density of Theorem 4, which the script confirms 
 | 0.5 | 0.1094 | 0.0257 | 0.9496 |
 | 0.9 | 0.1063 | 0.0470 | 0.9511 |
 
-Against $1/(n - 3) = 1/9 = 0.1111$, the variance of $z$ barely moves as $\rho$ runs from 0 to 0.9, which is the point of the transformation. At $\rho = 0.5$ Fisher's three-term series gives 0.1096 for the second moment about $\zeta$, against the exact 0.1101. On the original scale the distribution is far from symmetric: at $\rho = 0.9$ the mean of $r$ is 0.891, and its distribution has a long tail toward 0. The coverage is within 0.001 of 95% in every row, at a sample size of only twelve.
+Against $1/(n - 3) = 1/9 = 0.1111$, the variance of $z$ barely moves as $\rho$ runs from 0 to 0.9, which is the point of the transformation. At $\rho = 0.5$ Fisher's three-term series gives 0.1096 for the second moment about $\zeta$, against the exact 0.1101. On the original scale the distribution is far from symmetric: at $\rho = 0.9$ the mean of $r$ is 0.891, and its distribution has a long tail toward 0. The coverage is within 0.0011 of 95% in every row, at a sample size of only twelve.
 
 For the twelve adults, $z = \operatorname{artanh}0.584 = 0.668$, and $0.668 \pm 1.96/3$ transforms back to the interval $[0.015, 0.867]$ for $\rho$. It contains the population value 0.486, and its width says how little twelve pairs reveal about a correlation.
 
@@ -284,7 +284,7 @@ For the twelve adults, $z = \operatorname{artanh}0.584 = 0.668$, and $0.668 \pm 
 
 Theorem 7 holds for any population with four moments; only the value $(1 - \rho^2)^2$ needs normality. If the true limiting variance is $\sigma_r^2$, the limiting variance of $\sqrt{n}\,(z - \zeta)$ is $\sigma_r^2/(1 - \rho^2)^2$ by the delta method, and the Fisher interval, built for the value 1, covers with probability tending to $2\Phi\big(1.96/\sqrt{\kappa_r}\big) - 1$, where $\kappa_r = \sigma_r^2/(1 - \rho^2)^2$ is their ratio. For independent $X$ and $Y$, $\rho = 0$ and $\sigma_r^2 = E[X^{*2}]E[Y^{*2}] = 1$ whatever the margins, so the interval is right in the limit, in agreement with Theorem 5. Away from $\rho = 0$ it depends on the joint fourth moments.
 
-For age and pressure in the 5,176 adults, the limiting variance of $r$ computed from the population is 0.506, against $(1 - \rho^2)^2 = 0.583$ for a normal population with the same $\rho$: a ratio of 0.866. The fourth standardized moments explain the direction. Age has 1.85, far below the normal's 3, and $E[X^{*2}Y^{*2}] = 1.14$ against $1 + 2\rho^2 = 1.47$ for the normal, although pressure's own fourth moment, 4.55, is above 3. The limit of the coverage is $2\Phi(1.96/\sqrt{0.866}) - 1 = 0.965$: the interval is too wide here, not too narrow. For body mass index and pressure the ratio is 1.016 and the limit 0.948.
+For age and pressure in the 5,176 adults, the limiting variance of $r$ computed from the population is 0.506, against $(1 - \rho^2)^2 = 0.583$ for a normal population with the same $\rho$: a ratio of 0.866. Theorem 7's formula combines several fourth moments, so no single one decides the direction. For these adults the mixed moment $E[X^{*2}Y^{*2}]$ is 1.14, against $1 + 2\rho^2 = 1.47$ for the normal; the fourth standardized moment of age is 1.85, below the normal's 3, and that of pressure is 4.55, above it. The limit of the coverage is $2\Phi(1.96/\sqrt{0.866}) - 1 = 0.965$: the interval is too wide here, not too narrow. For body mass index and pressure the ratio is 1.016 and the limit 0.948.
 
 A simulation checks the limit at finite sizes. Each run draws samples with replacement from the 5,176 adults (so the pairs are independent draws from a population with $\rho = 0.486$), computes the Fisher interval, and records whether it contains 0.486. Thirty runs of 10,000 samples each, with seeds $21{,}100{,}000 + 1000k + s$ for $s = 0, \ldots, 29$ and size index $k$:
 
@@ -294,7 +294,7 @@ A simulation checks the limit at finite sizes. Each run draws samples with repla
 | 50 | 0.963 | 0.962 to 0.964 |
 | 200 | 0.965 | 0.964 to 0.966 |
 
-In this experiment the coverage moves from 0.960 toward the limit 0.965 as $n$ grows, and the gap from 95% does not close with more data: it is a property of the population, not of the sample size. A population with heavier joint tails than the normal would push $\kappa_r$ above 1 and the coverage below 95% in the same way. The bootstrap, treated in [[resampling-methods|Resampling Methods]], estimates the variance of $r$ from the sample itself and does not need the normal value.
+In this experiment the coverage moves from 0.960 toward the limit 0.965 as $n$ grows, and the gap from 95% does not close with more data: it is a property of the population, not of the sample size. Whether $\kappa_r$ is above or below 1 for another population has to be computed from Theorem 7's formula, as it was here; for independent variables it is exactly 1, however heavy their tails. The bootstrap, treated in [[resampling-methods|Resampling Methods]], estimates the variance of $r$ from the sample itself and does not need the normal value.
 
 ## What is proved here, what is cited, what the experiment shows
 
@@ -322,7 +322,7 @@ Listed in order of age (39, 43, 54, 61, 63, 69), the pressure ranks are $1, 2, 4
 
 $$\operatorname{Var}(S) = \frac{2\,(1 \times 36 + 3 \times 16 + 5 \times 4)}{24} = \frac{208}{24} = 8.667,$$
 
-which is $4 \times 3 \times 13/18 = 26/3$, as Theorem 6 requires. The most extreme outcome, $\lvert S\rvert = 6$, has probability $2/24$, so the smallest two-sided p-value is $1/12 = 0.083$: no Kendall test on four pairs can reject independence at the 5% level, however strong the association.
+which is $4 \times 3 \times 13/18 = 26/3$, as Theorem 6 requires. The most extreme outcome, $\lvert S\rvert = 6$, has probability $2/24$, so the smallest two-sided p-value is $1/12 = 0.083$: no two-sided Kendall test on four pairs can reject independence at the 5% level, however strong the association. A one-sided test can, but only at the single extreme outcome: $P(S = 6) = 1/24 = 0.042$.
 
 **Problem 3 (an interval and a test for the twelve).** *For the twelve adults, $r = 0.584$. Test $\rho = 0$ with Theorem 4 and give the 95% Fisher interval for $\rho$. What assumptions does each need?*
 

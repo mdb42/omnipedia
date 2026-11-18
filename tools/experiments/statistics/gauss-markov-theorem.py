@@ -52,7 +52,6 @@ var_end = sum(c * c for c in a_end)
 assert sum(c for c in a_end) == 0 and sum(c * v for c, v in zip(a_end, x)) == 1   # unbiased
 page.show('var end', var_end, 6, near='endpoint')
 page.show('ratio end', var_end / var_ols, 3, near='endpoint')
-page.show('excess end', var_end - var_ols, 6, section='Worked problems')
 assert third == 16 if 'third' in globals() else True
 # group means, halves by age
 order = sorted(range(n), key=lambda i: x[i])
@@ -209,4 +208,16 @@ v_o = s3 / s2 ** 2; v_g = 1 / s1
 page.show('P4 var ols', v_o, 4, section='Worked problems')
 page.show('P4 var gls', v_g, 4, section='Worked problems')
 page.show('P4 ratio', v_o / v_g, 3, section='Worked problems')
+# ---- review round: four significant digits where a difference is shown
+v_end4, v_ols4, ex4 = float(var_end), float(var_ols), float(var_end - var_ols)
+page.show('var end 7dp', var_end, 7, section='Worked problems')
+page.show('var ols 7dp', var_ols, 7, section='Worked problems')
+page.show('excess 7dp', var_end - var_ols, 7, section='Worked problems')
+assert round(round(v_end4, 7) - round(v_ols4, 7), 7) == round(ex4, 7)
+assert round(float(var_grp), 6) - round(float(var_ols), 6) - round(float(var_grp - var_ols), 6) < 1e-12
+# exact group-means ratio under the unequal-variance scenario
+grp_het = float((grp_w ** 2) @ (w_het ** 2)) / v_ols_ex
+page.show('grp hetero exact', grp_het, 3, near='exact')
+# the mean error sd in the unequal-variance scenario
+assert abs(np.mean(w_het) - 1) < 1e-12
 page.done()
