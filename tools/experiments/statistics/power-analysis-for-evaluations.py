@@ -241,6 +241,25 @@ m_, lo_, hi_ = med_iqr(vr)
 show('sim deff median', m_, 3); show('sim deff q1', lo_, 3); show('sim deff q3', hi_, 3)
 show('formula deff g20 m50', 1 + (m_cl - 1) * rho, 3)
 
+
+def icc(x):
+    mg = np.array([x[cl == g].mean() for g in range(G)])
+    return mg.var() / (mg.var() + np.array([x[cl == g].var() for g in range(G)]).mean())
+
+
+icc_score = [icc(C[a].astype(float)) for a in range(M)]
+icc_d, below_both = [], 0
+for a in range(M):
+    for b in range(a + 1, M):
+        v = icc((C[a] - C[b]).astype(float))
+        icc_d.append(v)
+        below_both += v < min(icc_score[a], icc_score[b])
+show('median ICC scores', np.median(icc_score), 3)
+show('median ICC differences', np.median(icc_d), 3)
+show('max ICC differences', max(icc_d), 3)
+show('min ICC scores', min(icc_score), 3)
+show('pairs with diff ICC below both', below_both, 0)
+
 print('== answers given more than once: HELM Classic, three runs with the same five examples in three orders ==')
 c = evaldata.classic()
 A2, B2 = 'openai_text-davinci-003', 'openai_text-davinci-002'
@@ -270,6 +289,48 @@ for ratio in (1, 10, 100):
     Kstar = math.sqrt(ratio * v_hat / omega2)
     show(f'K* c_q/c_a={ratio}', Kstar, 2)
 OUT['classic'] = dict(omega2=omega2, v=v_hat, n=nq)
+
+print('== the crossed design: one order per subject and run, shared by all its questions ==')
+# Model: d_ik = delta_i + gamma_{g(i)k} + e_ik, gamma the run effect of subject g's order in run k
+# (variance tau_r2), e the remaining answer noise (variance v_e). Per subject g with n_g questions:
+#   A_g = sample variance (over the K runs) of the subject's run means, E = tau_r2 + v_e / n_g
+#   W_g = mean within-question variance (over runs),                 E = tau_r2 + v_e
+csub = np.array([q[0] for q in c.qid])
+subs = sorted(set(csub))
+tr_g, ve_g, ratio_g, wg = [], [], [], []
+for sname in subs:
+    x = dd[:, csub == sname]
+    ng = x.shape[1]
+    Wg = x.var(axis=0, ddof=1).mean()
+    Ag = x.mean(axis=1).var(ddof=1)
+    ratio_g.append(Ag / (Wg / ng))
+    tr_g.append((ng * Ag - Wg) / (ng - 1))
+    ve_g.append((Wg - Ag) * ng / (ng - 1))
+    wg.append(Fraction(ng, nq))
+for sname, rt in zip(subs, ratio_g):
+    show(f'run-effect ratio {sname}', rt, 1)
+show('ratio min', min(ratio_g), 1); show('ratio max', max(ratio_g), 1)
+tau_r2 = float(np.mean(tr_g)); v_e = float(np.mean(ve_g))
+sw = float(sum(x * x for x in wg))
+show('tau_r2 hat', tau_r2, 5); show('v_e hat', v_e, 4); show('sum w^2', sw, 3)
+show('tau_r2 min subject', min(tr_g), 5); show('tau_r2 max subject', max(tr_g), 5)
+# omega2 under the crossed model: E[S_b^2] = omega2 + v_e/K + (tau_r2/K) n (1 - sum w^2)/(n - 1)
+omega2_x = between - v_e / K0 - (tau_r2 / K0) * nq * (1 - sw) / (nq - 1)
+show('omega2 crossed', omega2_x, 4)
+show('gap nested vs crossed omega2', abs(omega2 - omega2_x), 6)
+
+
+def var_crossed(K, n=nq, sw_=sw):
+    return (omega2_x + v_e / K) / n + tau_r2 * sw_ / K
+
+
+for K in (1, 3, 10):
+    show(f'MDE crossed K={K} (points)', 100 * (Z + ZB) * math.sqrt(var_crossed(K)), 1)
+show('MDE crossed K=120 (points)', 100 * (Z + ZB) * math.sqrt(var_crossed(120)), 1)
+for n_ in (514, 5140, 51400):
+    share = tau_r2 * sw / var_crossed(1, n=n_)
+    show(f'run share K=1 n={n_}', share, 2)
+OUT['crossed'] = dict(tau_r2=tau_r2, v_e=v_e, sum_w2=sw, ratios=ratio_g)
 
 print('== planning from a pilot ==')
 BASE_P = 33_000_000
@@ -314,16 +375,34 @@ for K in (1, 2, 3, 4, 5, 6):
         best = (K, cost)
 assert best[0] in (math.floor(Kst), math.ceil(Kst)), best
 show('P3 best K', best[0], 0, section='Worked problems')
+# the same problem under the crossed model, with five subjects of equal weight in the new questions
+T5 = (0.05 / (Z + ZB)) ** 2
+bestx = None
+for K in range(1, 13):
+    avail = T5 - tau_r2 * 0.2 / K
+    n_needed = math.ceil((omega2_x + v_e / K) / avail)
+    cost = n_needed * (ratio + K)
+    if bestx is None or cost < bestx[1]:
+        bestx = (K, cost, n_needed)
+show('P3 crossed best K', bestx[0], 0, section='Worked problems')
+show('P3 crossed n', bestx[2], 0, section='Worked problems')
+show('P3 crossed cost', bestx[1], 0, section='Worked problems')
+show('P3 run-term floor share K=1', tau_r2 * 0.2 / T5, 2, section='Worked problems')
 # P4: clusters: 50 per topic; how many topics for 80% power at 2 points
 mper = 50
 deff = 1 + (mper - 1) * rho
 n_srs = n_for(float(tau2 + sw2), DELTA0)
 show('P4 n srs (mixture var)', math.ceil(n_srs), 0, section='Worked problems')
 show('P4 var mixture', tau2 + sw2, 4, section='Worked problems')
-show('P4 deff', deff, 3, section='Worked problems')
 show('P4 topics', math.ceil(n_srs * deff / mper), 0, section='Worked problems')
-show('P4 n x deff', math.ceil(n_srs) * deff, 0, section='Worked problems')
-show('P4 topics unrounded', math.ceil(n_srs) * deff / mper, 2, section='Worked problems')
+show('P4 n srs unrounded', n_srs, 1, section='Worked problems')
+show('P4 deff 4dp', deff, 4, section='Worked problems')
+show('P4 n x deff', n_srs * deff, 1, section='Worked problems')
+show('P4 topics unrounded', n_srs * deff / mper, 3, section='Worked problems')
+# P1 addition: power against 3 points at 164 questions
+p3pt = power_z(0.03 * math.sqrt(164) / sd_d)
+show('P1 power 3 points', p3pt, 2, section='Worked problems')
+assert 0.75 <= 1 - p3pt <= 0.85     # "about four times in five"
 show('P4 questions', math.ceil(n_srs * deff / mper) * mper, 0, section='Worked problems')
 show('P1 z+zb', Z + ZB, 4, section='Worked problems')
 show('P1 sqrt(V/164)', math.sqrt(float(var_d) / 164), 5, section='Worked problems')

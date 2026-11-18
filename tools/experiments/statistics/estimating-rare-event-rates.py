@@ -224,7 +224,7 @@ show('fig forecast n=4000', f, 4)
 show('fig eval max', pe[idx].max(), 4)
 
 print('== successors of three ==')
-show('ratio 1 vs 0', poisson_upper(1) / poisson_upper(0), 2)
+show('increment 0 to 1', poisson_upper(1) - poisson_upper(0), 2)
 incs = [poisson_upper(x + 1) - poisson_upper(x) for x in range(1, 5)]
 show('smallest increment', min(incs), 2); show('largest increment', max(incs), 2)
 
@@ -247,6 +247,25 @@ show('P3 n', n3, 0, section='Worked problems')
 show('P3 pass prob at pbar', (1 - pbar) ** n3, 3, section='Worked problems')
 show('P3 n*pbar', n3 * pbar, 2, section='Worked problems')
 show('P3 pbar/r', pbar / r3, 2, section='Worked problems')
+n3b = n3
+while stats.binom.cdf(1, n3b, r3) > ALPHA:
+    n3b += 1
+show('P3 one-failure n', n3b, 0, section='Worked problems')
+show('P3 one-failure pass prob', stats.binom.cdf(1, n3b, pbar), 2, section='Worked problems')
+assert stats.binom.cdf(1, n3b, pbar) < 0.5
+
+print('== tokens beginning with E in the pinned vocabulary ==')
+import urllib.request  # noqa: E402
+vocab_path = mmlu_small_model.CACHE / 'vocab-060db649.json'
+if not vocab_path.exists():
+    url = (f'https://huggingface.co/{mmlu_small_model.MODEL}/resolve/{mmlu_small_model.REVISION}/vocab.json')
+    req = urllib.request.Request(url, headers={'User-Agent': 'python-urllib'})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        vocab_path.write_bytes(resp.read())
+vocab = json.loads(vocab_path.read_text(encoding='utf-8'))
+e_tokens = [t for t in vocab if t.replace('Ġ', ' ').strip().startswith('E')]
+assert 'E' in vocab and 'ĠE' in vocab
+show('tokens beginning with E', len(e_tokens), 0)
 N4 = 10_000
 show('P4 true risk', 1 - (1 - pbar) ** N4, 3, section='Worked problems')
 show('P4 predictive clean', Fraction(1001, 1001 + N4), 4, section='Worked problems')

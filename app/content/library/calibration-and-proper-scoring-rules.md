@@ -20,18 +20,18 @@ Two sources supply probabilities, both on MMLU (Hendrycks et al., 2021), whose q
 
 The HELM models, with each one's accuracy and mean confidence on the 514 questions:
 
-| Model | Accuracy | Mean confidence | ECE (10 bins) | Brier score | Log loss |
-|---|---|---|---|---|---|
-| davinci | 0.416 | 0.416 | 0.040 | 0.209 | 0.609 |
-| curie | 0.241 | 0.333 | 0.103 | 0.194 | 0.578 |
-| text-davinci-002 | 0.564 | 0.735 | 0.171 | 0.207 | 0.636 |
-| text-davinci-003 | 0.556 | 0.885 | 0.328 | 0.321 | 1.340 |
-| GPT-J (6B) | 0.249 | 0.318 | 0.069 | 0.192 | 0.573 |
-| GPT-NeoX (20B) | 0.284 | 0.298 | 0.015 | 0.202 | 0.595 |
-| OPT (175B) | 0.329 | 0.334 | 0.014 | 0.222 | 0.637 |
-| BLOOM (176B) | 0.298 | 0.329 | 0.036 | 0.208 | 0.608 |
+| Model | Accuracy | Mean confidence | ECE (10 bins) | Brier score | Log loss | Calibration test p |
+|---|---|---|---|---|---|---|
+| davinci | 0.416 | 0.416 | 0.040 | 0.209 | 0.609 | 0.49 |
+| curie | 0.241 | 0.333 | 0.103 | 0.194 | 0.578 | 0.0001 |
+| text-davinci-002 | 0.564 | 0.735 | 0.171 | 0.207 | 0.636 | 0.0001 |
+| text-davinci-003 | 0.556 | 0.885 | 0.328 | 0.321 | 1.340 | 0.0001 |
+| GPT-J (6B) | 0.249 | 0.318 | 0.069 | 0.192 | 0.573 | 0.0023 |
+| GPT-NeoX (20B) | 0.284 | 0.298 | 0.015 | 0.202 | 0.595 | 0.71 |
+| OPT (175B) | 0.329 | 0.334 | 0.014 | 0.222 | 0.637 | 0.85 |
+| BLOOM (176B) | 0.298 | 0.329 | 0.036 | 0.208 | 0.608 | 0.23 |
 
-The last three columns are defined below. The scores treat each question as one binary forecast: the event "the chosen answer is correct", forecast with the model's confidence.
+The last four columns are defined below; the calibration test is the Monte Carlo test of the section on sampling noise, and a small p-value is evidence of miscalibration. The scores treat each question as one binary forecast: the event "the chosen answer is correct", forecast with the model's confidence.
 
 ## Calibration defined
 
@@ -47,7 +47,7 @@ A calibrated forecast is a conditional probability, and every conditional probab
 
 *Proof.* $\Pi$ is a function of $W$, so conditioning on $\Pi$ is conditioning on less than $W$. By the tower property of conditional expectation ([[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]]), $P(Y = 1 \mid \Pi) = E[E[Y \mid W] \mid \Pi] = E[\Pi \mid \Pi] = \Pi$. $\square$
 
-Calibration is therefore cheap. The constant forecast equal to the overall accuracy, $W$ empty, is calibrated. A model that says 0.416 on every question would be as calibrated as davinci and useless for telling easy questions from hard ones. Gneiting and Raftery (2007, Section 2.3) make the same point about weather: forecasts from climatology are "calibrated by construction, but often lack sharpness". What separates useful calibrated forecasts from useless ones is how much they vary, and a proper scoring rule measures both at once, as the decomposition below proves.
+Calibration is therefore cheap. The constant forecast equal to the overall accuracy, $W$ empty, is calibrated. A model that says 0.416 on every question would be calibrated, as davinci's confidences appear to be on these questions (the test below finds no evidence against it), and useless for telling easy questions from hard ones. Gneiting and Raftery (2007, Section 2.3) make the same point about weather: forecasts from climatology are "calibrated by construction, but often lack sharpness". What separates useful calibrated forecasts from useless ones is how much they vary, and a proper scoring rule measures both at once, as the decomposition below proves.
 
 ## Scoring rules and properness
 
@@ -103,7 +103,7 @@ This is Theorem 2 of Gneiting and Raftery (2007, Section 3.1, Equation 10), stat
 
 $$\bar{R}(p, q) = G(p) + \langle g(p), q\rangle - \langle g(p), p\rangle = G(p) + \langle g(p), q - p\rangle \le G(q).$$
 
-At $p = q$ the middle expression is $G(q)$, so $\bar{R}(q, q) = G(q) \ge \bar{R}(p, q)$: the rule is proper. If $G$ is strictly convex and $p \ne q$, the inequality is strict. Suppose instead that $G(q) = G(p) + \langle g(p), q - p\rangle$, and let $m = (p + q)/2$. The subgradient inequality at $m$ gives $G(m) \ge G(p) + \langle g(p), m - p\rangle = G(p) + \tfrac12\langle g(p), q - p\rangle = \tfrac12 G(p) + \tfrac12 G(q)$, which contradicts strict convexity.
+At $p = q$ the middle expression is $G(q)$, so $\bar{R}(q, q) = G(q) \ge \bar{R}(p, q)$: the rule is proper. If $G$ is strictly convex and $p \ne q$, the inequality is strict. Suppose instead that $G(q) = G(p) + \langle g(p), q - p\rangle$, and let $m = (p + q)/2$. The subgradient inequality for $g(p)$, applied at the point $m$, gives $G(m) \ge G(p) + \langle g(p), m - p\rangle = G(p) + \tfrac12\langle g(p), q - p\rangle = \tfrac12 G(p) + \tfrac12 G(q)$, which contradicts strict convexity.
 
 *Only if.* Suppose the rule is proper, and define $G(q) = \bar{R}(q, q)$. Properness says $G(q) = \max_p \bar{R}(p, q)$. For each fixed $p$, $\bar{R}(p, q)$ is a linear function of $q$. A maximum of linear functions is convex: for any $p$, $\bar{R}(p, \lambda q + (1 - \lambda)q') = \lambda\bar{R}(p, q) + (1 - \lambda)\bar{R}(p, q') \le \lambda G(q) + (1 - \lambda)G(q')$, and taking $p = \lambda q + (1 - \lambda)q'$ gives convexity. Now let $g(p)$ be the vector with components $R(p, j)$. For any $q$, properness and linearity give
 
@@ -200,7 +200,7 @@ which for a fixed set of bins falls like $1/\sqrt{n}$.
 
 The exact expectation needs no approximation: the number correct in a bin is a sum of independent Bernoulli variables with different probabilities, whose exact distribution the script builds one question at a time. Roelofs et al. (2022) call this bias of the binned ECE "most severe for perfectly calibrated models" and measure it by simulation; Theorem 7 gives it exactly for any given set of confidences.
 
-**Is davinci calibrated?** With davinci's own 514 confidences and its ten bins, a perfectly calibrated model would have an expected ECE of 0.040, which is exactly davinci's observed ECE to three decimals. Theorem 7 turns this into a test of the hypothesis that davinci is calibrated. Simulate outcomes from the confidences, compute the ECE each time, and see where the observed value falls. With 9,999 simulated evaluations (seed 41,000,000) the Monte Carlo p-value is $(1 + \#\{\text{simulated ECE} \ge \text{observed}\})/(9{,}999 + 1) = 0.49$. Such a p-value is valid for the same reason as a permutation test's, proved in [[permutation-tests|Permutation Tests]]: under the hypothesis the observed and simulated statistics are exchangeable. The same test gives 0.71 for GPT-NeoX (20B) and 0.85 for OPT (175B), so their small ECEs with ten bins and larger ones with other bins are all consistent with perfect calibration. For text-davinci-002 and curie the p-value is 0.0001, the smallest possible with 9,999 simulations: no simulated ECE came near the observed one.
+**Is davinci calibrated?** With davinci's own 514 confidences and its ten bins, a perfectly calibrated model would have an expected ECE of 0.040, which is exactly davinci's observed ECE to three decimals. The model of Theorem 7, independent outcomes with the stated probabilities, turns this into a test of the hypothesis that davinci is calibrated, conditional on its confidences. Simulate outcomes from the confidences, compute the ECE each time, and see where the observed value falls. With 9,999 simulated evaluations (seed 41,000,000) the Monte Carlo p-value is $(1 + \#\{\text{simulated ECE} \ge \text{observed}\})/(9{,}999 + 1) = 0.49$. Such a p-value is valid for the same reason as a permutation test's, proved in [[permutation-tests|Permutation Tests]]: under the hypothesis the observed and simulated statistics are exchangeable. The last column of the table at the top gives the same test for all eight models (seed 41,000,001 for the other seven). It gives 0.71 for GPT-NeoX (20B), 0.85 for OPT (175B) and 0.23 for BLOOM (176B), so their ECEs, small with ten bins and larger with other bins, are all consistent with perfect calibration. For curie, text-davinci-002 and text-davinci-003 the p-value is 0.0001, the smallest possible with 9,999 simulations: no simulated ECE came near the observed one. GPT-J (6B), whose ECE of 0.069 looks modest, has p = 0.0023: its confidence (0.318 on average) exceeds its accuracy (0.249) by more than noise allows.
 
 How large is the bias at other sizes? The script draws evaluations of $n$ questions, with confidences resampled from a model's 514 and outcomes drawn as if the model were calibrated, and computes the ECE with fifteen equal-width bins (100 evaluations for each of 30 seeds, 42,000,000 to 42,000,029; medians over seeds):
 
@@ -240,9 +240,9 @@ For the HELM models, with ten equal-width bins, the square roots of the plug-in 
 | GPT-J (6B) | 0.074 | 0.066 |
 | GPT-NeoX (20B) | 0.019 | 0 (estimate below 0) |
 | OPT (175B) | 0.014 | 0 (estimate below 0) |
-| BLOOM (176B) | 0.042 | 0.004 |
+| BLOOM (176B) | 0.042 | 0.021 |
 
-An estimate below zero is what an unbiased estimator of a quantity near zero produces about half the time; it is reported as 0. The correction barely moves the clearly miscalibrated models and removes almost all of the apparent error of the four whose ECE was near its noise floor. For those four the normal approximation of Theorem 7 gives an expected ECE under perfect calibration of 0.040 (davinci), 0.023 (GPT-NeoX), 0.026 (OPT) and 0.027 (BLOOM), in agreement with the exact values.
+A bin with a single question has no variance estimate, since $n_b - 1 = 0$, so its plug-in term is kept without correction in the debiased sum, as in the plug-in sum; BLOOM is the only model here with such a bin (one question at confidence 0.524, answered correctly). An estimate below zero is what an (almost) unbiased estimator of a quantity at or near zero often produces, and for a calibrated forecaster Theorem 8 gives it a slightly negative expectation; it is reported as 0. The correction barely moves the clearly miscalibrated models. For the three models whose test above found no evidence of miscalibration and whose debiased estimate is below zero (davinci, GPT-NeoX, OPT) it removes all of the apparent error, and for BLOOM half of it, from 0.042 to 0.021; BLOOM's remaining error comes largely from its one-question bin, whose term cannot be corrected. For these four the normal approximation of Theorem 7 gives an expected ECE under perfect calibration of 0.040 (davinci), 0.023 (GPT-NeoX), 0.026 (OPT) and 0.027 (BLOOM), in agreement with the exact values.
 
 ## Repairing calibration: temperature scaling
 
@@ -273,7 +273,7 @@ The accuracy is unchanged, as Theorem 9 requires. The mean confidence falls towa
 
 **Cited.** Gneiting and Raftery (2007) for the definitions in reward form, the characterization including rules that take infinite values, and the zero-one score; Bröcker (2009) for the general decomposition; Guo et al. (2017), Naeini et al. (2015) and Kumar et al. (2019) for the definitions of the ECE, temperature scaling and the debiased estimator; Roelofs et al. (2022) for the bias of the ECE measured by simulation; Gibbs' inequality and the tower property from the linked pages.
 
-**What the experiments show.** On HELM Classic's 514 questions, davinci's confidences are consistent with perfect calibration and text-davinci-002's and text-davinci-003's are overconfident; the ECE of the well-calibrated models depends strongly on the bins, and its size is close to the noise floor of a calibrated model. For Qwen2.5-0.5B, temperature scaling fitted on 2,000 questions lowered the ECE on 2,000 others from 0.063 to 0.038, left accuracy unchanged, and still left detectable miscalibration. These describe these models, these questions and this prompt format. The HELM confidences are the probabilities of the generated letter over the whole vocabulary; the small model's are renormalized over the four letters.
+**What the experiments show.** On HELM Classic's 514 questions, the confidences of davinci, GPT-NeoX, OPT and BLOOM are consistent with perfect calibration, while curie, GPT-J, text-davinci-002 and text-davinci-003 are overconfident (mean confidence above accuracy, calibration test p from 0.0001 to 0.0023); the ECE of the well-calibrated models depends strongly on the bins, and its size is close to the noise floor of a calibrated model. For Qwen2.5-0.5B, temperature scaling fitted on 2,000 questions lowered the ECE on 2,000 others from 0.063 to 0.038, left accuracy unchanged, and still left detectable miscalibration. These describe these models, these questions and this prompt format. The HELM confidences are the probabilities of the generated letter over the whole vocabulary; the small model's are renormalized over the four letters.
 
 ## Worked problems
 
@@ -289,7 +289,7 @@ $$\text{REL} = \tfrac{27}{514}(0.439 - 0.296)^2 + \tfrac{141}{514}(0.716 - 0.255
 
 $$\text{RES} = \tfrac{27}{514}(0.296 - 0.5564)^2 + \tfrac{141}{514}(0.255 - 0.5564)^2 + \tfrac{346}{514}(0.699 - 0.5564)^2 = 0.0422,$$
 
-and $\text{UNC} = 0.5564 \times 0.4436 = 0.2468$ (the script uses unrounded values). The Brier score of the binned forecasts is $0.1155 - 0.0422 + 0.2468 = 0.3201$, close to the 0.3209 of the raw confidences. Reliability is about half the score: the model is right on only a quarter of the questions where it states about 72%, and on 70% of those where it states about 99%. Its middle bin is right less often than its lowest one, so a recalibration that keeps the order of the confidences cannot fix that bin's gap without merging it with the lowest.
+and $\text{UNC} = 0.5564 \times 0.4436 = 0.2468$ (the script uses unrounded values). The Brier score of the binned forecasts is $0.1155 - 0.0422 + 0.2468 = 0.3201$, close to the 0.3209 of the raw confidences. Reliability is more than a third of the score (0.36 of it): the model is right on only a quarter of the questions where it states about 72%, and on 70% of those where it states about 99%. Its middle bin is right less often than its lowest one, so a recalibration that keeps the order of the confidences cannot fix that bin's gap without merging it with the lowest.
 
 **Problem 2 (the zero-one score).** *Derive the scoring rule that Theorem 4 assigns to $G(p) = \max_j p_j$, and show that it is proper but not strictly proper.*
 
@@ -330,7 +330,7 @@ The share correct is $\bar{o} = 3/5 = 0.6000$, so the plug-in squared gap is $(0
 
 ## What we have learned
 
-A probability is calibrated when it equals the frequency of being right among the cases where it is stated, and every conditional probability is calibrated, so calibration alone is cheap. Proper scoring rules, which come exactly from convex functions, reward honest probabilities, and every one of them splits into the uncertainty of the outcome, the resolution of the forecasts and their reliability, so that calibration is one of two things they reward. The expected calibration error is a useful picture but a biased number: binning hides miscalibration, and sampling noise invents it, by about 0.04 for 514 questions with davinci's confidences, which is all of davinci's observed error. Temperature scaling repairs overconfidence without changing an answer.
+A probability is calibrated when it equals the frequency of being right among the cases where it is stated, and every conditional probability is calibrated, so calibration alone is cheap. Proper scoring rules, which come exactly from convex functions, reward honest probabilities, and every one of them splits into the uncertainty of the outcome, the resolution of the forecasts and their reliability, so that calibration is one of two things they reward. The expected calibration error is a useful picture but a biased number: binning hides miscalibration, and sampling noise invents it, by about 0.04 for 514 questions with davinci's confidences, enough to account for all of davinci's observed error. Temperature scaling repairs overconfidence without changing an answer.
 
 Calibrated probabilities have a further use. When a model's probability of a behavior can be computed for each prompt, the rate of a behavior too rare to observe can still be estimated, which is the subject of [[estimating-rare-event-rates|Estimating Rare Event Rates]].
 

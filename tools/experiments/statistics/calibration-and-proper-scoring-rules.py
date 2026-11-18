@@ -55,10 +55,12 @@ def debiased_sq(conf, y, bins):
     n = len(y)
     tot = []
     for i in bins:
-        if len(i) < 2:
+        if not len(i):
             continue
         o, cb = y[i].mean(), conf[i].mean()
-        tot.append(len(i) / n * ((o - cb) ** 2 - o * (1 - o) / (len(i) - 1)))
+        # a one-question bin has no variance estimate (n_b - 1 = 0): its plug-in term is kept uncorrected
+        corr = o * (1 - o) / (len(i) - 1) if len(i) >= 2 else 0.0
+        tot.append(len(i) / n * ((o - cb) ** 2 - corr))
     return math.fsum(tot)
 
 
@@ -179,13 +181,20 @@ for b in range(B):
 pval = (1 + int((sims >= obs).sum())) / (B + 1)
 show('davinci MC p-value', pval, 2)
 show('davinci sim mean ECE', sims.mean(), 3)
-for nm in ('text-davinci-002', 'curie', 'GPT-NeoX (20B)', 'OPT (175B)'):
+for nm in [k for k in table if k != 'davinci']:
     yy, pp = table[nm]['y'], table[nm]['p']
     bb = bins_equal_width(pp, 10)
     rng = np.random.default_rng(BASE_T + 1)
     s2 = np.array([ece(pp, (rng.random(nq) < pp).astype(float), bb) for _ in range(B)])
     pv = (1 + int((s2 >= table[nm]['e10']).sum())) / (B + 1)
+    table[nm]['pv'] = pv
     show(f'{nm} MC p-value', pv, 2 if pv > 0.01 else 4)
+
+table['davinci']['pv'] = pval
+from pagecheck import fmt  # noqa: E402
+for nm in table:
+    pv = table[nm]['pv']
+    text(f'{nm} table row tail', f"| {fmt(table[nm]['ll'], 3)} | {fmt(pv, 2 if pv > 0.01 else 4)} |")
 
 print('== the bias of the ECE for a calibrated forecaster: simulation over n ==')
 BASE_B = 42_000_000
@@ -224,6 +233,18 @@ for nm in table:
         print(f'  {nm} debiased squared error negative: {db:.6f}')
     if nm in ('davinci', 'GPT-NeoX (20B)', 'OPT (175B)', 'BLOOM (176B)'):
         show(f'{nm} approx E[ECE] calibrated', approx_ece_calibrated(p, bb), 3)
+# one-question bins: only BLOOM has one; its plug-in term is most of BLOOM's debiased squared error
+single = {nm: [i for i in bins_equal_width(table[nm]['p'], 10) if len(i) == 1] for nm in table}
+assert [nm for nm in single if single[nm]] == ['BLOOM (176B)'], single
+ib = single['BLOOM (176B)'][0][0]
+show('BLOOM singleton confidence', table['BLOOM (176B)']['p'][ib], 3)
+assert table['BLOOM (176B)']['y'][ib] == 1.0
+term = (1 / nq) * (1 - table['BLOOM (176B)']['p'][ib]) ** 2
+assert term / table['BLOOM (176B)']['sq_debiased'] > 0.9, term / table['BLOOM (176B)']['sq_debiased']
+assert abs(table['BLOOM (176B)']['rms_debiased'] - 0.021) < 0.0005
+text('BLOOM debiased row', '| BLOOM (176B) | 0.042 | 0.021 |')
+for nm in ('davinci', 'GPT-NeoX (20B)', 'OPT (175B)'):
+    assert table[nm]['sq_debiased'] < 0
 
 print('== Theorem 9 example: temperature reorders confidences ==')
 
@@ -256,6 +277,8 @@ rel, res_, unc, bs = murphy(y, f)
 show('P1 REL', rel, 4, section='Worked problems'); show('P1 RES', res_, 4, section='Worked problems')
 show('P1 UNC', unc, 4, section='Worked problems'); show('P1 BS', bs, 4, section='Worked problems')
 show('P1 obar', y.mean(), 4, section='Worked problems')
+show('P1 REL share of BS', rel / bs, 2, section='Worked problems')
+assert 1 / 3 < rel / bs < 0.5
 # P3: a calibrated forecaster with all forecasts 0.7, one bin
 for n in (10, 100):
     pc = Fraction(7, 10)
