@@ -37,7 +37,7 @@ The documents average 111.6 tokens after processing, and the vocabulary has 4,80
 
 - [[mean-average-precision|Mean average precision]] over the top 1,000 results. The feedback and variant experiments in other articles rank all 1,400 documents, which makes no practical difference here.
 - Precision at 10 and nDCG at 10.
-- Paired randomization tests on per-query average precision (see [[significance-testing|significance testing]]).
+- Paired randomization tests on per-query average precision (see [[significance-testing|significance testing]], and [[permutation-tests|Permutation Tests]] for why they are exact).
 
 ## Results
 
@@ -111,11 +111,11 @@ With swings this large on single queries, an average difference of 0.012 needs a
 
 ## How confident is the difference?
 
-**Example (129 wins against 84 losses).** BM25 beats TF-IDF on 129 queries and loses on 84. That is not enough to conclude that its mean average precision is higher on queries like these. A count of wins ignores how large each win is, and the losses include large ones, such as query 17. (The count does show that BM25 wins more often than it loses; Problem 1 below tests exactly that.) The $p$ values above come from a paired randomization test (see [[significance-testing|significance testing]]). If the labels "BM25" and "TF-IDF" were arbitrary, each query's difference would be as likely to point one way as the other. So the test keeps the 225 per-query differences in average precision and, in each of 20,000 trials, flips the sign of each difference at random. The $p$ value is the fraction of trials whose mean difference is at least as large in magnitude as the observed 0.0124: 0.075. Other ways of asking the same question agree:
+**Example (129 wins against 84 losses).** BM25 beats TF-IDF on 129 queries and loses on 84. That is not enough to conclude that its mean average precision is higher on queries like these. A count of wins ignores how large each win is, and the losses include large ones, such as query 17. (The count does show that BM25 wins more often than it loses; Problem 1 below tests exactly that.) The $p$ values above come from a paired randomization test (see [[significance-testing|significance testing]]). If the labels "BM25" and "TF-IDF" were arbitrary, each query's difference would be as likely to point one way as the other. So the test keeps the 225 per-query differences in average precision and, in each of 20,000 trials, flips the sign of each difference at random. The $p$ value is the fraction of trials whose mean difference is at least as large in magnitude as the observed 0.0124: 0.075. Other ways of asking the same question agree ([[paired-comparisons-of-models|Paired Comparisons of Models]] relates them):
 
 - A paired $t$ test gives $t = 1.80$ with 224 degrees of freedom, $p = 0.073$.
-- A bootstrap 95 percent [[confidence-intervals|confidence interval]] for the mean difference, from 10,000 resamplings of the queries, is $[-0.001, 0.026]$. It barely includes zero.
-- Three comparisons were made, so the chance of at least one false positive is higher than 0.05. Holm's adjustment multiplies the smallest $p$ value by 3, the next by 2, and the largest by 1. The two comparisons with the BIM remain far below 0.05, and the closest pair stays at 0.075. No conclusion changes.
+- A [[bootstrap-confidence-intervals|bootstrap]] 95 percent [[confidence-intervals|confidence interval]] for the mean difference, from 10,000 resamplings of the queries, is $[-0.001, 0.026]$. It barely includes zero.
+- Three comparisons were made, so the chance of at least one false positive is higher than 0.05. Holm's adjustment multiplies the smallest $p$ value by 3, the next by 2, and the largest by 1. The two comparisons with the BIM remain far below 0.05, and the closest pair stays at 0.075. No conclusion changes. ([[comparing-systems-across-tasks|Comparing Systems Across Many Tasks]] compares twelve runs, these among them, at once.)
 
 "Not significant" here means that 225 queries are not enough to distinguish a difference of this size from noise in per-query results. It does not mean the models are equivalent. The interval says the true difference on queries like these is probably between a slight loss and a gain of about 0.026.
 

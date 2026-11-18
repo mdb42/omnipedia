@@ -37,7 +37,7 @@ Two models of Claude Instant size were trained with the procedure from the CAI p
 The evaluations were:
 
 - **MMLU** (multiple-choice knowledge questions) and **GSM8K** (grade-school math word problems), for general capability.
-- **Elo ratings for helpfulness and harmlessness** from human comparisons, using the procedures of the CAI and red-teaming papers. An Elo score ranks models by how often people prefer one model's response to another's.
+- **Elo ratings for helpfulness and harmlessness** from human comparisons, using the procedures of the CAI and red-teaming papers. An Elo score ranks models by how often people prefer one model's response to another's ([[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]] gives the model behind it).
 - **BBQ** (Bias Benchmark for Question Answering), which measures how often a model's answers follow social stereotypes across nine categories such as age, disability status and physical appearance. Higher bias scores mean more stereotyped answers.
 - **OpinionQA**, which compares a model's answers to survey questions from Pew Research Center's American Trends Panel with the answers of demographic groups, giving a representativeness score from 0 to 1 for each group.
 

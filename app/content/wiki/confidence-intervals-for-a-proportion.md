@@ -260,7 +260,7 @@ Rare outcomes produce samples with $x = 0$, and the choice of interval matters m
 
 The Wald interval claims certainty that the proportion is zero, which no sample can show. A sensible statement is an upper bound. With $x = 0$, the exact one-sided $1 - \alpha$ upper bound solves $(1 - p)^n = \alpha$, so $p_U = 1 - \alpha^{1/n}$. For 95% and $n = 40$ it is $0.0722$.
 
-Since $\ln(1 - p) \approx -p$ for small $p$, the bound is approximately $-\ln(0.05)/n = 2.996/n$. This is the **rule of three**: when no events are seen in $n$ trials, $3/n$ is an approximate 95% upper confidence bound for the event rate. Here $3/40 = 0.075$. Wilson made the same point in 1927 with his upper limit $\lambda^2/(n + \lambda^2)$ for a sample with no events ("total failure," in his words). For $\lambda = 1.96$ and $n = 40$ it is the 0.0876 in the table.
+Since $\ln(1 - p) \approx -p$ for small $p$, the bound is approximately $-\ln(0.05)/n = 2.996/n$. This is the **rule of three**: when no events are seen in $n$ trials, $3/n$ is an approximate 95% upper confidence bound for the event rate ([[estimating-rare-event-rates|Estimating Rare Event Rates]] extends it to a few events and to model behaviors). Here $3/40 = 0.075$. Wilson made the same point in 1927 with his upper limit $\lambda^2/(n + \lambda^2)$ for a sample with no events ("total failure," in his words). For $\lambda = 1.96$ and $n = 40$ it is the 0.0876 in the table.
 
 Rare events in large samples arise well beyond medicine. The library's notes on [[sycophancy-to-subterfuge|Sycophancy to Subterfuge]] describe a study of rare model behaviors that compared several interval methods for counts such as 5 events in 10,000 trials. [[a-statistical-approach-to-model-evaluations|Adding error bars to evals]] applies the standard error of a proportion to language model benchmarks, where every question is scored right or wrong.
 
@@ -331,7 +331,7 @@ The first row reproduces the 0.0881 in the article's table for $n = 40$. The rul
 | A quick figure for a large sample with $\hat{p}$ far from 0 and 1 | Wald, knowing it runs a little short |
 | No events observed | Wilson or Clopper–Pearson; for a one-sided bound, $1 - \alpha^{1/n}$, about $3/n$ |
 
-One-sided bounds follow the same constructions, with $z_{1-\alpha}$ in place of $z_{1-\alpha/2}$ (NIST, §7.2.4.1), or $\alpha$ in place of $\alpha/2$ in the Clopper–Pearson equations. The side must be chosen before seeing the data, for the reasons in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]].
+One-sided bounds follow the same constructions, with $z_{1-\alpha}$ in place of $z_{1-\alpha/2}$ (NIST, §7.2.4.1), or $\alpha$ in place of $\alpha/2$ in the Clopper–Pearson equations. The side must be chosen before seeing the data, for the reasons in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. For benchmark accuracies, [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] computes the coverage of three of them at benchmark sizes.
 
 ## What we have learned
 

@@ -39,7 +39,7 @@ The ideas of this unit are used throughout the rest of the course, and later uni
 - The divisor $n - 1$ is derived in [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]].
 - The sum of squared deviations reappears as the decomposition of variation in [[one-way-anova|One-Way Analysis of Variance]].
 - Ranks, the ordinal transformation of any ordered data, are the basis of [[nonparametric-methods|Nonparametric Methods]].
-- Scatter plots and the correlation coefficient lead to [[simple-linear-regression|Simple Linear Regression]], and the empirical distribution function to [[bootstrap-method|the bootstrap]].
+- Scatter plots and the correlation coefficient lead to [[simple-linear-regression|Simple Linear Regression]], and the empirical distribution function to [[bootstrap-method|the bootstrap]] and to [[plug-in-principle|the plug-in principle]], which proves that it converges to the population's distribution function.
 
 The next unit, [[rates-and-standardization|Rates and Standardization]], turns from describing one population to comparing populations of different sizes and age structures.
 

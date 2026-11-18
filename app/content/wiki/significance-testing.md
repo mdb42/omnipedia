@@ -103,7 +103,7 @@ The improvement is significant, though less decisively than under the t-test.
 
 **Stated exactly.** The null hypothesis is that, on every topic, the two systems' scores are exchangeable: the pair $(a_i, b_i)$ was as likely to occur as $(b_i, a_i)$, independently across topics. Exchanging a pair turns $d_i$ into $-d_i$, so under the null hypothesis the $2^n$ vectors $(\pm d_1, \dots, \pm d_n)$ are equally likely. The statistic is the mean difference $\bar{d}$, and the two-sided p-value is the fraction of the $2^n$ sign assignments whose mean is at least $\lvert \bar{d} \rvert$ in absolute value, the observed assignment included. No distribution is assumed for the differences.
 
-For larger topic sets, enumerating every assignment is infeasible, and a random sample of, say, 100,000 assignments is used instead:
+For larger topic sets, enumerating every assignment is infeasible, and a random sample of, say, 100,000 assignments is used instead. The observed assignment counts as one of the sample: if $b$ of $B$ sampled assignments are at least as extreme, the p-value is $(b + 1)/(B + 1)$, not $b/B$, which [[permutation-tests|Permutation Tests]] proves valid at every $B$ (Theorem 6):
 
 ```python
 import random
@@ -119,7 +119,7 @@ def randomization_test(a, b, trials=100_000, seed=0):
         total = sum(d if rng.random() < 0.5 else -d for d in diffs)
         if abs(total / len(diffs)) >= observed - 1e-12:
             extreme += 1
-    return extreme / trials
+    return (extreme + 1) / (trials + 1)
 ```
 
 {{figure: randomization-null.svg | The randomization test's null distribution for the ten-topic example: the mean difference for each of the 1,024 ways of assigning signs to the ten differences, each equally likely if the systems are equivalent. Notice that the distribution is symmetric about zero and mostly lies between about -0.03 and +0.03. Only the 14 assignments in the orange tails, 7 on each side, are at least as far from zero as the observed 0.036.}}
@@ -141,11 +141,11 @@ The randomization test looks at the consistency of a difference, not only its me
 
 ## The bootstrap
 
-The **bootstrap** takes a different route to the same question (the library's [[bootstrap-method|bootstrap method]] page treats it in general). It treats the ten topics as a sample from a population of possible topics. It imitates drawing new samples by resampling the ten observed differences **with replacement**: a bootstrap sample of ten might contain topic 7 three times and topic 3 not at all. Repeating this many times, and computing the mean difference of each resample, gives the bootstrap distribution of the mean.
+The **bootstrap** takes a different route to the same question (the library's [[bootstrap-method|bootstrap method]] page treats it in general, and [[paired-comparisons-of-models|Paired Comparisons of Models]] applies the paired bootstrap to model evaluations). It treats the ten topics as a sample from a population of possible topics. It imitates drawing new samples by resampling the ten observed differences **with replacement**: a bootstrap sample of ten might contain topic 7 three times and topic 3 not at all. Repeating this many times, and computing the mean difference of each resample, gives the bootstrap distribution of the mean.
 
 Two things are read from it:
 
-- A **confidence interval.** The 2.5th and 97.5th percentiles of 100,000 resampled means are 0.017 and 0.053 (identical to three decimals over 30 seeds). This is the percentile interval, the bootstrap's counterpart of the t interval [0.014, 0.058], and here it is narrower.
+- A **confidence interval.** The 2.5th and 97.5th percentiles of 100,000 resampled means are 0.017 and 0.053 (identical to three decimals over 30 seeds). This is the [[bootstrap-confidence-intervals|percentile interval]], the bootstrap's counterpart of the t interval [0.014, 0.058], and here it is narrower.
 - A **p-value by the shift method** (Smucker, Allan, and Carterette, 2007, §2.4). The bootstrap distribution is centered on the observed mean, not on zero. The shift method moves it to have mean zero, takes that as the null distribution, and counts the resampled means at least 0.036 from zero. Here that gives $p = 0.00016$ (median of 30 seeds; IQR 0.00014 to 0.00019). That is almost a hundred times smaller than the randomization test's 0.014.
 
 {{figure: bootstrap-vs-randomization.svg | Two null distributions for the same ten differences, both drawn as probability densities so their heights can be compared. Bars: the randomization distribution. Line: the shifted bootstrap distribution from 2,000 resamples. Notice that the bootstrap is visibly narrower and taller. The dashed lines mark the observed difference of plus or minus 0.036; the randomization distribution still has a little mass beyond them, the bootstrap almost none.}}
@@ -241,7 +241,7 @@ The subsets are drawn from a fixed pool of 225, so at 100 queries they share muc
 
 ### Planning the number of topics
 
-The power can be planned. The formula is the sample-size formula for a test of a mean, which [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]] derives from the power function; here the "observations" are topics. In short, a two-sided test at level $\alpha$ detects a true mean difference $\delta$ with probability $1 - \beta$ when $\delta$ is $z_{1-\alpha/2} + z_{1-\beta}$ standard errors from zero. The standard error is $s_d/\sqrt{n}$, so solving for $n$:
+The power can be planned, as [[power-analysis-for-evaluations|Power Analysis for Evaluations]] does for model evaluations. The formula is the sample-size formula for a test of a mean, which [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]] derives from the power function; here the "observations" are topics. In short, a two-sided test at level $\alpha$ detects a true mean difference $\delta$ with probability $1 - \beta$ when $\delta$ is $z_{1-\alpha/2} + z_{1-\beta}$ standard errors from zero. The standard error is $s_d/\sqrt{n}$, so solving for $n$:
 
 $$n \approx (z_{1-\alpha/2} + z_{1-\beta})^2 \left(\frac{s_d}{\delta}\right)^2.$$
 
@@ -249,7 +249,7 @@ For $\alpha = 0.05$ and 80% power, $(1.960 + 0.842)^2 = 7.85$. With the stemming
 
 ## Pitfalls
 
-**Multiple comparisons.** Testing twenty variants against a baseline at the 0.05 level will, on average, find one "significant" difference even if none is real. When many comparisons are made, the threshold must be adjusted. The Bonferroni correction divides the significance level by the number of comparisons; other methods are designed for comparing many systems at once (Carterette, 2012).
+**Multiple comparisons.** Testing twenty variants against a baseline at the 0.05 level will, on average, find one "significant" difference even if none is real. When many comparisons are made, the threshold must be adjusted. The Bonferroni correction divides the significance level by the number of comparisons; other methods are designed for comparing many systems at once (Carterette, 2012), and [[comparing-systems-across-tasks|Comparing Systems Across Many Tasks]] compares many systems at once with Friedman's test.
 
 **Example (twenty useless variants).** If none of twenty variants truly differs from the baseline, and each is tested independently at 0.05, the chance that at least one appears significant is about 64 percent. Each test avoids a false alarm with probability $0.95$, so the chance that at least one of $m$ raises a false alarm, the **family-wise error rate**, is $1 - 0.95^m$: 0.40 for ten variants, 0.64 for twenty. The Bonferroni correction tests each variant at $0.05/m$. The chance that at least one of several events happens is never more than the sum of their chances, so the family-wise rate is then at most $m \times 0.05/m = 0.05$, whether or not the tests are independent. [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] proves this and gives sharper procedures, such as Holm's.
 

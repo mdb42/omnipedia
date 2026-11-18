@@ -131,7 +131,7 @@ $$\hat{V}(\hat{p}_w) = \sum_h \frac{n_h}{n_h - 1} \sum_i \left(z_{hi} - \bar{z}_
 
 With two PSUs per stratum, as in NHANES, each stratum's term is simply $(z_{h1} - z_{h2})^2$. Everything the formula needs is in the data: the weights and, for each person, a stratum and a PSU code. The formula treats the PSUs as drawn with replacement, the standard approximation in survey software. NCHS recommends Taylor linearization for two-year cycles and used it, through the SUDAAN software, for the published hypertension figures (Chen et al., 2020; Ostchega et al., 2020).
 
-**The jackknife.** A replication method recomputes the estimate many times on modified weights and measures how much it moves. The delete-one-PSU jackknife drops one PSU at a time, doubles the weights of the other PSU in the same stratum so that the stratum still represents its share of the population, and recomputes $\hat{p}_w$. With $\hat{p}_{(hi)}$ the estimate without PSU $i$ of stratum $h$,
+**The jackknife.** A replication method recomputes the estimate many times on modified weights and measures how much it moves. The delete-one-PSU [[jackknife|jackknife]] drops one PSU at a time, doubles the weights of the other PSU in the same stratum so that the stratum still represents its share of the population, and recomputes $\hat{p}_w$. With $\hat{p}_{(hi)}$ the estimate without PSU $i$ of stratum $h$,
 
 $$\hat{V}_{\text{JK}} = \sum_h \frac{n_h - 1}{n_h} \sum_i \left(\hat{p}_{(hi)} - \hat{p}_w\right)^2.$$
 
