@@ -15,7 +15,7 @@ Here is the route. First we describe the in-context design, in which retrieved t
 
 A **retrieval-augmented** reader can be built in two ways. In the first, the retriever and the reader are trained together, so that the reader learns to use passages and the retriever learns which passages the reader can use; the models of [[rag-sequence-and-rag-token|RAG-Sequence and RAG-Token]] and [[fusion-in-decoder|Fusion-in-Decoder]] are of this kind. In the second, the reader is a language model trained for general use and left unchanged, and the retrieved passages are simply written into its input.
 
-Ram et al. (2023) named the second design **In-Context RALM** (retrieval-augmented language modeling). For a language model that predicts each token from the ones before it, they write it as
+Ram et al. (2023) named the second design **In-Context RALM** (retrieval-augmented language modeling). For a language model that predicts each token from the ones before it, they write it (their Equation 2) as
 
 $$P(x_1, \dots, x_n) = \prod_{i=1}^{n} P_\theta\big(x_i \mid [R_{\mathcal{C}}(x_{<i});\, x_{<i}]\big),$$
 
