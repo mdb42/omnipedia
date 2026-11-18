@@ -13,7 +13,7 @@
     </form>
     {% if q %}
     <nav class="search-sections" aria-label="Search in">
-        {% for key, label in (('', 'Everything'), ('wiki', 'Course wiki'), ('library', 'Library')) %}
+        {% for key, label in (('', 'Everything'), ('wiki', 'Academics'), ('library', 'Library')) %}
         {% if (section or '') == key %}<strong>{{ label }}</strong>{% else %}<a href="{{ url_for('search', q=q, section=key or None) }}">{{ label }}</a>{% endif %}
         {% endfor %}
     </nav>

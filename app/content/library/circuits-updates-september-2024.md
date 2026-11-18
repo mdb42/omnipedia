@@ -77,7 +77,7 @@ The authors call the results "encouraging" and present them as "a potential solu
 ## How it connects
 
 - **Within this library.** [[using-dictionary-learning-features-as-classifiers|Using dictionary learning features as classifiers]] (October 2024) reports results using the 18-layer model from this update's successor heads item and says it oversamples biology data in its dictionary learning runs. [[insights-on-crosscoder-model-diffing|Insights on Crosscoder Model Diffing]] (February 2025) lists the oversampling item among its references. For induction and previous-token tracking, the item links to [[in-context-learning-and-induction-heads|In-context Learning and Induction Heads]]. The feature coverage problem is set out in [[circuits-updates-july-2024|Circuits Updates – July 2024]] as "missing features" and "dark matter", and the 34 million feature SAE is the largest dictionary of Scaling Monosemanticity ([[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]).
-- **In the course wiki.** Decomposing a stack of head matrices into shared components is a matrix factorization, like the singular value decomposition behind [[latent-semantic-indexing|latent semantic indexing]]; ICA differs in seeking statistically independent, non-Gaussian components rather than orthogonal directions of greatest variance.
+- **In Academics.** Decomposing a stack of head matrices into shared components is a matrix factorization, like the singular value decomposition behind [[latent-semantic-indexing|latent semantic indexing]]; ICA differs in seeking statistically independent, non-Gaussian components rather than orthogonal directions of greatest variance.
 
 ## References
 

@@ -103,7 +103,7 @@ Further limits follow from the setup as described. One harmful benchmark (WMDP) 
 - **Classifier lineage.** The fine-tuned filter follows [[constitutional-classifiers|Constitutional Classifiers]], which the post cites for the method and its example constitution. There the classifiers screen a deployed model's inputs and outputs; here they screen training data.
 - **Later work.** [[beyond-data-filtering-knowledge-localization|Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs]] (December 2025) cites this post among the "cheap, imperfect filtering strategies" that large corpora force on developers, and proposes routing flagged data into removable parameters instead of discarding it.
 - **Alternative defense.** The Constitutional Classifiers paper, published before this post, already judged that "pre-training data filtering lacks the flexibility of our approach" (Sharma et al., 2025, Section 6). The statement quoted above names Constitutional Classifiers as Anthropic's preferred defense for chemical and biological misuse; [[next-generation-constitutional-classifiers|Constitutional Classifiers++]] (January 2026) describes the later production system. The post itself does not make this comparison.
-- **In the course wiki.** The F1 comparison and the choice of threshold are the trade-offs of [[precision-and-recall]] and [[classification-evaluation]].
+- **In Academics.** The F1 comparison and the choice of threshold are the trade-offs of [[precision-and-recall]] and [[classification-evaluation]].
 
 ## References
 

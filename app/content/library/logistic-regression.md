@@ -151,7 +151,7 @@ A probability becomes a classification by comparing it with a **cutoff**. With t
 
 A classifier that always predicts "no distress" scores 0.696, so accuracy alone says little here. Nothing about 0.5 is special. When a missed failure costs far more than a false alarm, a lower cutoff is appropriate even though accuracy falls: at 0.2 the model flags every flight at 70 °F or colder, catching six of the seven distress flights at the cost of eight false alarms. Choosing the cutoff is a decision about costs, not a property of the model. The trade-off between the two kinds of error, and measures such as precision, recall and ROC curves, are covered in [[classification-evaluation|Evaluating Classifiers]] and [[binary-classification-metrics|Binary Classification Metrics]].
 
-Because the log-odds are linear in the inputs, the boundary where $\hat{p}$ equals the cutoff is a single point with one input and a straight line or hyperplane with several. Logistic regression is therefore a linear classifier, like the [[naive-bayes|Naive Bayes]] and Rocchio classifiers of the course wiki ([[vector-space-classification|Vector Space Classification]]); they differ in how they choose the boundary.
+Because the log-odds are linear in the inputs, the boundary where $\hat{p}$ equals the cutoff is a single point with one input and a straight line or hyperplane with several. Logistic regression is therefore a linear classifier, like the [[naive-bayes|Naive Bayes]] and Rocchio classifiers of the Academics section ([[vector-space-classification|Vector Space Classification]]); they differ in how they choose the boundary.
 
 ## Adding an input
 

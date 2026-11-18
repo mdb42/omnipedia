@@ -113,7 +113,7 @@ On safety cases, structured arguments that a system is unlikely to cause catastr
 - **Later system cards.** [[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4]] and [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5]] report that clue-based faithfulness tests became less informative as models stopped using the clues.
 - **Reasoning outside the transcript.** The paper cites alignment faking and reward tampering as misaligned behaviors that need little reasoning; see [[alignment-faking-in-large-language-models|Alignment faking in large language models]] and [[sycophancy-to-subterfuge|Sycophancy to subterfuge]]. Later work on reward hacking in production-like training is [[from-shortcuts-to-sabotage|From shortcuts to sabotage]].
 - **Reading internals instead.** [[natural-language-autoencoders|Natural Language Autoencoders]] adapts the visual-pattern hint as a test of whether a model's activations reveal what the hint means.
-- **Course wiki.** Using a model to judge whether reasoning mentions a hint is an assessor problem like those in [[relevance-judgments]].
+- **In Academics.** Using a model to judge whether reasoning mentions a hint is an assessor problem like those in [[relevance-judgments]].
 
 ## References
 

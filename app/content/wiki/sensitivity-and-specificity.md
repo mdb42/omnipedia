@@ -76,7 +76,7 @@ The reason is that accuracy is a weighted average of sensitivity and specificity
 
 $$\frac{\mathrm{TP} + \mathrm{TN}}{N} = \frac{\mathrm{TP} + \mathrm{FN}}{N} \cdot \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}} + \frac{\mathrm{TN} + \mathrm{FP}}{N} \cdot \frac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FP}} = \pi\,\mathrm{Se} + (1 - \pi)\,\mathrm{Sp}.$$
 
-Here $0.0582 \times 0.4696 + 0.9418 \times 0.9866 = 0.9565$. When the condition is uncommon the weight falls almost entirely on specificity. Accuracy hides exactly the failure that matters in screening, the missed cases. It also changes with prevalence even when the test does not. The library's [[binary-classification-metrics|Binary Classification Metrics]] makes the same point for machine-learning classifiers. The course wiki's [[classification-evaluation|Evaluating Classifiers]] gives the information retrieval vocabulary, in which sensitivity is called recall.
+Here $0.0582 \times 0.4696 + 0.9418 \times 0.9866 = 0.9565$. When the condition is uncommon the weight falls almost entirely on specificity. Accuracy hides exactly the failure that matters in screening, the missed cases. It also changes with prevalence even when the test does not. The library's [[binary-classification-metrics|Binary Classification Metrics]] makes the same point for machine-learning classifiers. The Academics section's [[classification-evaluation|Evaluating Classifiers]] gives the information retrieval vocabulary, in which sensitivity is called recall.
 
 ## The same table, read the other way
 

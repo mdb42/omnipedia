@@ -157,7 +157,7 @@ Nested cross-validation estimates the error of the procedure; it does not choose
 
 ## Variants
 
-- **Stratified K-fold**, for classification, makes each fold's class proportions match the whole dataset's. It removes one source of noise between folds, and matters most with rare classes. The course wiki's [[classification-evaluation|Evaluating Classifiers]] shows the fold-to-fold variation of text classification scores.
+- **Stratified K-fold**, for classification, makes each fold's class proportions match the whole dataset's. It removes one source of noise between folds, and matters most with rare classes. The Academics section's [[classification-evaluation|Evaluating Classifiers]] shows the fold-to-fold variation of text classification scores.
 - **Repeated K-fold** runs the procedure several times with different random folds and averages, reducing the variance due to the fold assignment, as measured above.
 - **Monte Carlo cross-validation** (repeated random subsampling) draws a fresh random training and validation split each time. Observations can be held out several times or never.
 - **Leave-$p$-out** holds out every possible subset of $p$ observations. With $p = 1$ it is LOOCV; with $p = 2$ it already needs $n(n - 1)/2$ fits, and it is used mainly where pairs are natural, for example to estimate the area under an ROC curve, which compares pairs of cases.

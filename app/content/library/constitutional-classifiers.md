@@ -19,7 +19,7 @@ The paper is by Anthropic's Safeguards Research Team and appeared with an Anthro
 - **Streaming classification.** The output classifier scores the response token by token and can stop generation as soon as a score crosses a threshold, so harmful text need not be produced in full before being blocked.
 - **Helpful-only model.** A model trained to be helpful without harmlessness training, used to generate harmful example queries and answers.
 - **Rubric grading.** The paper's method for judging whether a jailbreak succeeded: a model lists the key information that helpful-only answers to a question contain, and another model counts how much of it a candidate output contains.
-- **False-positive rate (FPR) and refusal rate.** The share of harmless traffic wrongly blocked. The course wiki covers thresholds and the trade-off between true and false positives in [[classification-evaluation]].
+- **False-positive rate (FPR) and refusal rate.** The share of harmless traffic wrongly blocked. The Academics section covers thresholds and the trade-off between true and false positives in [[classification-evaluation]].
 - **Attack success rate (ASR).** The share of jailbreak attempts that produce an output judged harmful.
 
 ## What the paper does
@@ -144,7 +144,7 @@ Outside work has attacked this kind of pipeline directly. The STACK paper (McKen
 - **Earlier attacks and red teaming.** [[many-shot-jailbreaking|Many-shot jailbreaking]] is cited as a universal jailbreak the output classifier mitigates and as one of the evaluation's jailbreak primitives; [[red-teaming-language-models-to-reduce-harms|Red Teaming Language Models to Reduce Harms]] is cited among approaches that fine-tune models on red-team findings, which the authors say did not reliably generalize (for example from text to code) in their preliminary experiments (Section 6).
 - **Other uses of the word constitution.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] and [[claudes-constitution|Claude's constitution]] use written principles to shape the model itself; here the text specifies what a separate classifier should flag. The accompanying post draws the comparison; the paper does not.
 - **After.** [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] keeps the constitution-based data pipeline and changes the classifier architecture.
-- **In the course wiki.** Choosing thresholds under false-positive limits is the operating-point problem of [[classification-evaluation]]; using a model to grade outputs against a rubric raises the assessor questions of [[relevance-judgments]].
+- **In Academics.** Choosing thresholds under false-positive limits is the operating-point problem of [[classification-evaluation]]; using a model to grade outputs against a rubric raises the assessor questions of [[relevance-judgments]].
 
 ## References
 

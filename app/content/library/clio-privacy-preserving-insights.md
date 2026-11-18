@@ -99,7 +99,7 @@ Section 6 discusses risks: private information might survive correlated failures
 - **Renamed and opened to outside researchers.** By August 2026 Clio was called Anthropic Insights, and a pilot let three outside research groups run their own studies through it ([[enabling-independent-research-on-how-people-use-claude|Enabling independent research on how people use Claude]]).
 - **Computer use launch.** The summary post links [[developing-a-computer-use-model|Developing a computer use model]] when describing post-launch monitoring.
 - **Pre-deployment testing.** The paper presents Clio as a complement to red teaming, citing [[red-teaming-language-models-to-reduce-harms]] (Section 1), and cites the [[claude-3-model-card|Claude 3 model card]] for the models' multilingual performance.
-- **Course wiki.** The clustering steps use methods covered in [[k-means]], [[hierarchical-clustering]] and [[clustering-evaluation]], within the broader topic of [[text-clustering]].
+- **In Academics.** The clustering steps use methods covered in [[k-means]], [[hierarchical-clustering]] and [[clustering-evaluation]], within the broader topic of [[text-clustering]].
 
 ## References
 
