@@ -504,6 +504,8 @@ page.show('Demsar p F', stats.f.sf(iman_davenport(chi_ud, 4, 14), 3, 39), 3, sec
 page.show('Demsar CD 0.05', cd(4, 14, q_nemenyi(4, 0.05)), 2, section='Worked problems')
 page.show('Demsar CD 0.10', cd(4, 14, q_nemenyi(4, 0.10)), 2, section='Worked problems')
 page.show('Demsar SE', math.sqrt(4 * 5 / (6 * 14)), 3, section='Worked problems')
+page.show('Demsar p from rounded z 0.512', 2 * stats.norm.sf(0.512), 3, near='rounded value')
+page.show('unrounded z for C4.5+cf', (Rd[0] - Rd[2]) / math.sqrt(4 * 5 / (6 * 14)), 4, near='unrounded')
 zz = [(Rd[0] - Rd[i]) / math.sqrt(4 * 5 / (6 * 14)) for i in (3, 1, 2)]
 for i, z_ in zip((3, 1, 2), zz):
     page.show(f'Demsar z {i}', z_, 3, section='Worked problems')

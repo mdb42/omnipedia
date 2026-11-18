@@ -227,6 +227,29 @@ for i in range(k):
     page.show(f'Elo {M[i]}', ELO * beta[i], 0)
     page.show(f'expected wins {M[i]}', (n[i] * p_hat[i]).sum(), 1)
 page.show('P(Claude beats GPT-3.5)', p_hat[iC, i35], 3)
+# agreement between different judges' decisive votes on the same answer pair (same question and turn)
+_groups = {}
+for v in votes:
+    if v.winner not in ('model_a', 'model_b'):
+        continue
+    win = v.model_a if v.winner == 'model_a' else v.model_b
+    key = (v.question_id, v.turn, min(v.model_a, v.model_b), max(v.model_a, v.model_b))
+    _groups.setdefault(key, []).append((v.judge, win))
+_agree = _pairs = 0
+_expect = []
+for (q_, t_, a_, b_), lst in _groups.items():
+    pab = p_hat[M.index(a_), M.index(b_)]
+    for x in range(len(lst)):
+        for y in range(x + 1, len(lst)):
+            if lst[x][0] == lst[y][0]:
+                continue
+            _pairs += 1
+            _agree += lst[x][1] == lst[y][1]
+            _expect.append(pab * pab + (1 - pab) * (1 - pab))
+page.show('pairs of votes by different judges', _pairs, 0, near='pairs of decisive votes')
+page.show('observed agreement %', Fraction(100 * _agree, _pairs), 1, near='pairs of decisive votes')
+page.show('expected agreement % under independence', 100 * math.fsum(_expect) / _pairs, 1, near='pairs of decisive votes')
+
 page.show('P(GPT-4 beats LLaMA)', p_hat[iG, iL], 3)
 page.show('P(GPT-4 beats Claude)', p_hat[iG, iC], 3)
 page.show('observed Claude vs GPT-3.5 share', Fraction(int(w[iC, i35]), int(n[iC, i35])), 3)
