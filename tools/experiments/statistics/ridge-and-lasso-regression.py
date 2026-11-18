@@ -247,6 +247,20 @@ for i in np.nonzero(np.sign(v2[:-1]) != np.sign(v2[1:]))[0]:
     roots.append(math.exp((lo_ + hi_) / 2))
 print('  S2 ridge zeros at kappa', roots)
 assert len(roots) == 2
+# all positive roots of the numerator polynomial of the S2 coefficient (Cramer's rule in the
+# principal basis: beta_j = sum_k V_jk z_k / (d_k^2 + lam), z = D U'y)
+zc = dsv * (U.T @ y)
+num = np.poly1d([0.0])
+for k_ in range(P):
+    term_ = np.poly1d([Vt[k_, 5] * zc[k_]])
+    for l_ in range(P):
+        if l_ != k_:
+            term_ = term_ * np.poly1d([1.0, dsv[l_] ** 2])
+    num = num + term_
+rts = np.roots(num.coeffs)
+pos = sorted(r.real / n for r in rts if abs(r.imag) < 1e-9 * max(1, abs(r)) and r.real > 0)
+print('  S2 numerator: degree', num.order, 'positive roots (kappa):', pos)
+assert len(pos) == 2 and all(abs(a_ - b_) < 1e-6 * b_ for a_, b_ in zip(pos, roots))
 page.show('S2 zero 1', roots[0], 3, near='exactly zero')
 page.show('S2 zero 2', roots[1], 2, near='exactly zero')
 # a larger penalty to show the path
@@ -438,6 +452,8 @@ page.show('lasso cv nonzero', np.count_nonzero(bM), 0, near='cross-validation')
 page.show('lasso 1se kappa', lgrid[i1], 2, near='one-standard-error')
 page.show('lasso 1se nonzero', np.count_nonzero(b1se), 0, near='one-standard-error')
 page.show('cv min', cvm[iM], 1, near='same folds')
+page.show('cv gap', cv_ols_mean - cvm.min(), 1, near='lower by')
+page.show('cv gap pct', 100 * (cv_ols_mean - cvm.min()) / cv_ols_mean, 3, near='lower by')
 page.show('cv 1se', cvm[i1], 0, near='one-standard-error')
 for j in np.nonzero(b1se)[0]:
     print(f'   1se {NAMES[j]} {b1se[j]:.2f} (ols {bols[j]:.2f})')
