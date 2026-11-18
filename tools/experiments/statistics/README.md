@@ -168,6 +168,44 @@ and check their pages with pagecheck.py.
 Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.py` (also loads the pressures) and
 `maximum-entropy-distributions.py` read the JSON these scripts write to `data/`.
 
+## Linear Models unit: data, correlation, geometry, Gauss-Markov
+
+System Python (pandas for the NHANES files through ../applied-statistics/descdata.py). Each checks its page
+with pagecheck.py.
+
+    lmdata.py                            # shared module, not run: nhanes_lm() (the 5,176 NHANES 2017-2018 adults with
+                                         # systolic pressure, age, sex and BMI; BMX_J pinned in descdata.py), small_sample()
+                                         # (12 adults, default_rng(20261118)), design(df, cols) (X with intercept)
+    correlation-coefficients.py          # Pearson, Spearman, Kendall on the twelve and the population; arcsine formulas;
+                                         # t test; permutation and Kendall null variances by enumeration; Fisher's exact
+                                         # density of r integrated (moments of z, coverage); limiting variance of r; coverage
+                                         # of the z interval (30 seeds 21,100,000 + 1000 k + s, 10,000 samples) (about 15 s to 1.5 min)
+    least-squares-geometry.py            # fits in exact rational arithmetic; hat matrix, leverages, sums of squares; nested
+                                         # models; Frisch-Waugh-Lovell; reparametrization and the rank-deficient design;
+                                         # normal equations against QR for a quartic in age; no simulation (about 5 to 30 s)
+    gauss-markov-theorem.py              # exact variance ratios of linear unbiased slopes; equicorrelated and AR errors;
+                                         # experiment on 50 ages (seed 23,999,999): group means, least absolute deviations
+                                         # and weighted least squares against least squares under four error laws
+                                         # (30 seeds 23,000,000 + 1000 k + s, 2,000 data sets each) (about 1 min)
+
+## Linear Models unit: distribution theory and tests (normal-linear-model, general-linear-hypothesis, unbalanced designs)
+
+    normal-linear-model.py               # the 50-adult running sample (lmdata.nhanes_lm(), default_rng(1)): coefficients,
+                                         # t tests and intervals, mean and prediction intervals, overall F, Scheffe
+                                         # multipliers; coverage experiment (30 seeds, 2,000 samples of 50) against the
+                                         # population coefficients, with a normal control; worked problems (12-adult sample,
+                                         # diabetes model through ../data-science/dsdata.py). System Python (about 25 s)
+    general-linear-hypothesis.py         # restricted least squares and the F test for C beta = d on the running sample;
+                                         # likelihood ratio; one-way ANOVA and pooled t of the course pages as cases; power
+                                         # by noncentral F and an experiment (30 seeds x 2,000). System Python (about 20 s);
+                                         # writes data/general-linear-hypothesis.json for tools/figures/general-linear-hypothesis.py
+    unbalanced-designs-and-types-of-sums-of-squares.py
+                                         # Scheffe's rat genotype data (MASS `genotype` from Rdatasets, SHA-256 pinned, cached
+                                         # in the system temp folder): Type I, II, III and interaction sums of squares checked
+                                         # against Venables (2000); the hypotheses as projections; proportional counts; power
+                                         # of Types II and III (30 seeds x 2,000); SAS's 2 x 2; NHANES balanced and unbalanced
+                                         # samples. System Python (about 10 s)
+
 ## Linear Models unit: diagnostics and shrinkage (regression-diagnostics, ridge-and-lasso-regression)
 
     regression-diagnostics.py            # the twelve adults of lmdata.small_sample() in exact rational arithmetic: leverages,
@@ -183,6 +221,31 @@ Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.
                                          # data/ridge-and-lasso-regression.json. Either Python with scikit-learn (~2 min)
 
 Figures: `tools/figures/regression-diagnostics.py` and `tools/figures/ridge-and-lasso-regression.py` read the JSON.
+
+## Categorical Data Analysis unit: goodness of fit, independence, trend
+
+System Python (pandas for the NHANES loaders in ../applied-statistics, NumPy, SciPy). Each script checks its
+article with `pagecheck.py`; pass `--draft` to print without checking.
+
+    cdadata.py                           # shared module, not run: health_age() (5,242 NHANES adults, self-rated health
+                                         # x age group, via descdata), risk() (5,107 adults: diabetes, smoking, age group,
+                                         # BMI category, via probdata), crosstab, sample_rows(N, n, seed), pearson, g2,
+                                         # Pearson and adjusted residuals, compositions(n, k) for exact enumeration,
+                                         # multinomial_logpmf, median_iqr(counts, reps) as exact Fractions
+    chi-square-goodness-of-fit.py        # 200 older adults (seed 51003) against all adults' shares; exact sizes by
+                                         # enumeration (n = 10, 20, 40); null and power simulations (30 seeds 5,100,000 + s,
+                                         # 5,200,000 + s, 5,250,000 + s; 10,000 each); horse kicks with grouped and raw
+                                         # estimates; estimated-parameter sizes, Poisson and normal (30 seeds 5,300,000 + s,
+                                         # 5,400,000 + s); worked problems (about 1.5 min)
+    chi-square-test-of-independence.py   # 300 adults (seed 52001), health x age group: X2, G2 = 2nI, residuals, the
+                                         # projection identity of the proof, permutation test (30 seeds 5,500,000 + s),
+                                         # exact cell variance, sizes under independence at 300 and 40 (5,600,000 + s,
+                                         # 5,650,000 + s); smoking x diabetes (seed 52101); small table (seed 52201,
+                                         # permutations 5,700,000 + s) (about 1 min)
+    cochran-armitage-trend-test.py       # 150 adults (seed 53002), diabetes x BMI category: trend statistic, partition,
+                                         # correlation forms, logistic/probit/cloglog score statistics, exact conditional
+                                         # distribution; power and size from the population (30 seeds 5,800,000 + s and
+                                         # 5,850,000 + s, 2,000 samples); diabetes x age group (seed 53201) (about 1.5 min)
 
 ## Categorical Data Analysis unit: paired tables, strata and agreement
 
