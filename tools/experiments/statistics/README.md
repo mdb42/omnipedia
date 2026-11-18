@@ -294,3 +294,24 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # exact and simulated sizes, Benavoli et al.'s Example 2, twelve Cranfield runs (needs
                                          # ir_datasets: run with the .venv); writes data/comparing-systems-across-tasks.json
     Figures: tools/figures/rating-models-from-pairwise-comparisons.py and tools/figures/comparing-systems-across-tasks.py.
+
+## Statistics of Model Evaluation unit: standard errors, clusters, paired comparisons (writer A)
+
+Either Python (NumPy, SciPy). The first load of evaldata takes about 2 minutes; later runs read its cache.
+
+    evaldata.py                          # shared module: HELM per-question results from the public bucket crfm-helm-public,
+                                         # pinned by GCS generation + SHA-256 in data/evaldata-manifest.json; cache
+                                         # <system temp>/helm-evaldata. mmlu(): 28 models x 14,042 MMLU questions, 57 subjects
+                                         # as clusters; classic(): 8 models x 3 draws of in-context examples x 514 questions,
+                                         # with max_prob confidences. `python evaldata.py --pin` re-pins (adds models)
+    moeval.py                            # shared module, not run: Check(slug) page checks, se_mean, cr_var, Wald / Wilson /
+                                         # Clopper-Pearson intervals, exact binomial coverage, exact median and quartiles
+    standard-errors-for-benchmark-scores.py  # SEs of HELM MMLU scores, finite pool, Cranfield AP bound, variance components
+                                         # from Classic's three draws, exact coverage tables, t-interval coverage on Cranfield
+                                         # AP (30 seeds 20,261,118 + s x 10,000) (about 5 s)
+    clustered-standard-errors.py         # naive / stratified / cluster-robust SEs for 28 models, design effects, coverage when
+                                         # subjects are sampled, unequal and balanced (30 seeds x 2,000 each) (about 2 s);
+                                         # writes data/clustered-standard-errors.json
+    paired-comparisons-of-models.py      # paired tables and SEs for four pairs and all 378, clustered differences, paired
+                                         # bootstrap (10,000, seed 20,261,118), paired vs unpaired error rates (30 seeds x 2,000
+                                         # at n = 200, 1,000, 5,000), Classic draws, Cranfield BM25 vs TF-IDF (about 1 min)
