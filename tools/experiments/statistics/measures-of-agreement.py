@@ -13,7 +13,8 @@ What is computed (exact rational arithmetic where marked)
 1. Kappa, maximum kappa, linear and quadratic weighted kappa for the bands; the disagreement form; the
    concordance-correlation identity for quadratic weights (exact).
 2. The delta-method variance (closed form, and against a numerical gradient); bootstrap standard errors
-   (30 seeds 20,000,000 + seed, 2,000 resamples each; median and interquartile range).
+   (30 seeds 20,000,000 + seed; 1,000 resamples each for the bands, 2,000 for the judges; median and
+   interquartile range).
 3. The 2 x 2 table at 130: prevalence and bias indices, PABAK and the identity kappa = (PABAK - PI^2 + BI^2) /
    (1 - PI^2 + BI^2) (exact); Shankar and Bangdiwala's scenarios.
 4. Warrens's (2012) center-cell property of quadratic kappa, on a 3 x 3 example.
@@ -389,5 +390,14 @@ page.show('P4 mean difference', mo - mf, 2, section='Worked problems')
 page.show('P4 cost', 2 * sof / (so + sf) - 2 * sof / (so + sf + (mo - mf) ** 2), 3, section='Worked problems')
 page.show('P1 numerator direct', Fr(-5, 1000), 3, section='Worked problems')
 page.show('P1 denominator direct', Fr(95, 1000), 3, section='Worked problems')
+
+# review fixes: a table with kappa 0 that is not independent; the cost of a whole-grade shift
+Z = [[Fr(1, 9), Fr(2, 9), 0], [0, Fr(1, 9), Fr(2, 9)], [Fr(2, 9), 0, Fr(1, 9)]]
+rZ = [sum(row) for row in Z]; cZ = [sum(Z[i][j] for i in range(3)) for j in range(3)]
+assert rZ == cZ == [Fr(1, 3)] * 3
+poZ = sum(Z[i][i] for i in range(3)); peZ = sum(rZ[i] * cZ[i] for i in range(3))
+assert poZ == peZ == Fr(1, 3) and any(Z[i][j] != rZ[i] * cZ[j] for i in range(3) for j in range(3))
+page.show('shift of one grade', 2 * sof / (so + sf + 1), 3, section='Worked problems')
+assert two([[0, 1], [1, 0]])[0] == -1
 
 page.done()

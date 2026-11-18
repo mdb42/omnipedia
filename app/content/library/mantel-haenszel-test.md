@@ -72,7 +72,7 @@ At $\beta = 0$ these are $\sum_k(a_k - E_k)$ and $\sum_k V_k$, and the score sta
 Three things follow.
 
 - *The variance is the exact conditional one.* Cochran (1954) proposed the same comparison of observed and expected totals, with the variance $n_{1k}n_{0k}m_{1k}m_{0k}/n_k^3$ in each table. Breslow and Day (1980, §4.4) write that the summary test "was developed by Cochran (1954) and by Mantel and Haenszel (1959), with the latter suggesting use of the exact variances". The two differ by the factor $(n_k - 1)/n_k$ in each table, which matters only when tables are small. Problem 2 compares them.
-- *Setting the score to zero gives the conditional maximum likelihood estimate* of a common odds ratio: the $\psi$ at which the total observed equals the total expected, $\sum_k a_k = \sum_k E_\psi(a_k)$ (Breslow and Day, 1980, equation 4.25). It has no closed form beyond a single table with few possible values.
+- *Setting the score to zero gives the conditional maximum likelihood estimate* of a common odds ratio: the $\psi$ at which the total observed equals the total expected, $\sum_k a_k = \sum_k E_\psi(a_k)$ (Breslow and Day, 1980, equation 4.25). In general it has no closed form and is found numerically; matched pairs (Theorem 3) and very small tables (Problem 1) are exceptions.
 - *The test is one-directional.* A score test of $\beta = 0$ is most sensitive to a common shift of every table in the same direction. Tables with odds ratios on both sides of 1 can cancel, and the test can miss an association that reverses between strata. It tests "no association in any table" against "a common association".
 
 ## Why the statistic is approximately normal
@@ -92,9 +92,9 @@ $$\frac{\sum_k E|X_k|^3}{\big(\sum_k V_k\big)^{3/2}} \le \frac{M\sum_k V_k}{\big
 
 Lyapunov's condition holds, and the standardized sum, which is $z_{\text{MH}}$, has a standard normal limit. $\blacksquare$
 
-The condition $\sum_k V_k \to \infty$ holds as soon as infinitely many tables have both an exposed and an unexposed member and both outcomes. With bounded sizes there are finitely many possible sets of margins, so each such table has $V_k$ at least the smallest positive value among them. A table with a zero margin has $V_k = 0$ and $a_k = E_k$: it contributes nothing to either the numerator or the denominator, and it can be dropped. The limit holds given the margins. Since the conditional probability of any interval tends to its normal value for every admissible sequence of margins, its average over the margins does too, so the limit also holds unconditionally.
+The condition $\sum_k V_k \to \infty$ holds as soon as infinitely many tables have both an exposed and an unexposed member and both outcomes. With bounded sizes there are finitely many possible sets of margins, so each such table has $V_k$ at least the smallest positive value among them. A table with a zero margin has $V_k = 0$ and $a_k = E_k$: it contributes nothing to either the numerator or the denominator, and it can be dropped. The theorem is a statement given the margins, which is how the test is used: its null distribution is the conditional one. An unconditional version would need more: that the random margins make $\sum_k V_k$ grow without bound with probability tending to 1, and an argument that the conditional convergence is uniform enough to survive averaging over the margins. That version is not proved here.
 
-A practical check comes from Mantel and Fleiss (1980), as reported by Breslow and Day (1980, §4.4): the approximation should be adequate for p-values of about 0.05 and above if the null mean $\sum_k E_k$ lies at least five units from both the smallest and the largest value that $\sum_k a_k$ can take given the margins. For the smoking data those extremes are 0 and 665, and the null mean is 242.10.
+A practical check comes from Mantel and Fleiss (1980), as reported by Breslow and Day (1980, §4.4): the approximation should be adequate for p-values of about 0.05 and above if the null mean $\sum_k E_k$ lies at least five units from both the smallest and the largest value that $\sum_k a_k$ can take given the margins. For the smoking data those extremes are 0 and 665, and the null mean is 242.10, so the rule is met with a wide margin.
 
 ## Matched pairs: the smallest strata
 
@@ -145,7 +145,7 @@ $$\frac{R}{\sum_j n_j} = \sum_k w_k\,\frac{a_k}{n_k}\,\frac{d_k}{n_k} \to \sum_k
 
 and likewise $S/\sum_j n_j \to \sum_k w_k\,r_k(1 - p_{1k})(1 - r_k)p_{0k}$, which is positive. Each term of the first limit is $\psi$ times the corresponding term of the second, by the definition of $\psi$. The ratio of the two limits is $\psi$, and by the continuous mapping theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]) $R/S \to \psi$. $\blacksquare$
 
-The unconditional maximum likelihood estimate has the second property but not the first: Theorem 3 gave a case with many small strata in which it converges to $\psi^2$. Breslow (1981) studied four estimators in the limit where the number of tables grows with the possible margins fixed. He found that "neither the unconditional maximum likelihood nor the empirical logit estimators converge to the true odds ratio". The conditional estimator and the Mantel–Haenszel estimator are consistent, and their asymptotic variances have a ratio that "tends to one under the null hypothesis" (his abstract).
+The unconditional maximum likelihood estimate fails the first property: Theorem 3 gave a case with many small strata in which it converges to $\psi^2$. With a few large strata the number of its parameters stays fixed, and its behavior is a question for the ordinary large-sample theory of maximum likelihood ([[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]]), which is not applied to it here. Breslow (1981) studied four estimators in the limit where the number of tables grows with the possible margins fixed. He found that "neither the unconditional maximum likelihood nor the empirical logit estimators converge to the true odds ratio". The conditional estimator and the Mantel–Haenszel estimator are consistent, and their asymptotic variances have a ratio that "tends to one under the null hypothesis" (his abstract).
 
 ## Checking the formulas on a published analysis
 
@@ -164,7 +164,7 @@ Back to the NHANES tables. For the two exposures, in the three age groups:
 | SE of $\ln\hat\psi_{\text{MH}}$, Robins–Breslow–Greenland | 0.0930 | 0.0835 |
 | SE of $\ln\hat\psi_{\text{MH}}$, estimating function | 0.0309 | 0.1496 |
 
-With three large strata the three estimators agree to the second decimal, as Theorem 5 and Breslow and Day's remarks lead one to expect. The two standard errors do not agree, and the next section explains why.
+With three large strata the three estimators agree to the second decimal. Breslow and Day (1980, §4.4) report the same kind of agreement: when the data in each stratum are extensive, the Mantel–Haenszel estimate is in good agreement with the maximum likelihood estimates. Theorem 5 proves only that the Mantel–Haenszel estimator is consistent here. The two standard errors do not agree, and the next section explains why.
 
 **The variance from the estimating function.** The estimating equation suggests a variance estimator directly. Since $\hat\psi_{\text{MH}} - \psi = (R - \psi S)/S$, and $\ln\hat\psi - \ln\psi \approx (\hat\psi - \psi)/\psi$ to first order,
 
@@ -174,7 +174,7 @@ The $T_k$ are independent with mean zero, so $\operatorname{Var}(\sum_k T_k) = \
 
 $$\widehat{\operatorname{Var}}_{\text{EF}}(\ln\hat\psi_{\text{MH}}) = \frac{\sum_k \big(a_kd_k - \hat\psi b_kc_k\big)^2/n_k^2}{R^2}.$$
 
-This is a "sandwich" estimator. With many strata it averages many squared terms, each an unbiased estimate of its own mean at the true $\psi$, and it is consistent by the same argument as Theorem 5(1). With three strata it estimates a variance from three squared numbers, and one root of the estimating equation has already been spent making their weighted sum zero. That is why it gives 0.0309 for smoking and 0.1496 for obesity, against 0.0930 and 0.0835 from the estimator of Robins, Breslow and Greenland (1986). Their estimator was built to be "consistent in both sparse data and large-strata limiting models" (their abstract), which the course page confirms for the smoking data by resampling. In the two regimes below with many strata, the two estimators agree closely; for matched pairs they agree exactly.
+This is a "sandwich" estimator. With many strata it averages many squared terms, each an unbiased estimate of its own mean at the true $\psi$, and it is consistent by the same argument as Theorem 5(1). With three strata it estimates a variance from three squared numbers, and one root of the estimating equation has already been spent making their weighted sum zero. This is the situation in which it gives 0.0309 for smoking and 0.1496 for obesity, against 0.0930 and 0.0835 from the estimator of Robins, Breslow and Greenland (1986). Their estimator was built to be "consistent in both sparse data and large-strata limiting models" (their abstract); the course page checks its value on the smoking tables by resampling, to within 2%. With many strata (the sex-by-age strata below) the two estimators agree closely, and for matched pairs they agree exactly, both reducing to $1/n_{10} + 1/n_{01}$ (the script checks this).
 
 ## Many small strata
 
@@ -215,7 +215,7 @@ with a continuity correction of $\tfrac12$ in the numerator when the scores are 
 | Trend, scores 0, 1, 2 | 7.47, $p = 0.006$ | 0.40, $p = 0.526$ |
 | Trend, corrected | 7.09, $p = 0.008$ | 0.30, $p = 0.585$ |
 
-For obesity the hypothesis of a common odds ratio is rejected, and the trend statistic locates the departure: the odds ratio falls with age. The course page saw the decline, 3.05, 2.88 and 1.75, and concluded that "the three ratios say more than either summary"; the tests confirm that the decline is larger than chance would produce. For smoking there is no evidence against a common odds ratio across the three age groups.
+For obesity the hypothesis of a common odds ratio is rejected, and the trend statistic locates the departure: the odds ratio falls with age. The course page saw the decline, 3.05, 2.88 and 1.75, and concluded that "the three ratios say more than either summary"; the tests confirm that the decline is larger than chance would produce. For smoking there is no evidence against a common odds ratio across the three age groups. The course page saw the smoking ratios fall from about 1.6 to 1.2; with these numbers of cases, the tests find a decline of that size well within what chance produces.
 
 ## Beyond a series of 2 × 2 tables
 
@@ -223,7 +223,7 @@ Mantel (1963) extended the procedure to tables with more than two rows or column
 
 ## What is proved, what is cited, what the experiment shows
 
-**Proved here.** The noncentral hypergeometric distribution of a table given its margins, and its invariance between cohort and case-control sampling (Theorem 1); the test as the conditional score test, with its exact variance; the normal limit for many bounded strata, from Lyapunov's theorem (Theorem 2); McNemar's test, the conditional estimate and the squared unconditional estimate for matched pairs (Theorem 3); the unbiased estimating function (Theorem 4); consistency in both limits (Theorem 5); the estimating-function variance and its consistency with many strata; the one-table identity of Problem 4.
+**Proved here.** The noncentral hypergeometric distribution of a table given its margins, and its invariance between cohort and case-control sampling (Theorem 1); the test as the conditional score test, with its exact variance; the normal limit for many bounded strata given the margins, from Lyapunov's theorem (Theorem 2); McNemar's test, the conditional estimate and the squared unconditional estimate for matched pairs (Theorem 3); the unbiased estimating function (Theorem 4); consistency in both limits (Theorem 5); the estimating-function variance and its consistency with many strata; the one-table identity of Problem 4.
 
 **Cited.** Lyapunov's theorem (Billingsley, 1995, through the linked page); the hypergeometric mean and variance, through [[chi-square-test-of-independence|The Chi-Square Test of Independence]]; the normal approximation for large tables, the homogeneity, trend and logit statistics and the rule of five (Breslow and Day, 1980); the variance estimator of Robins, Breslow and Greenland (1986); the consistency of conditional estimators in general (Andersen, 1970); Breslow's (1981) results on the four estimators; Tarone's (1985) modification.
 
@@ -297,5 +297,5 @@ Every test so far asked whether two variables are associated. The last article o
 - Mantel, N. (1963). Chi-square tests with one degree of freedom; extensions of the Mantel–Haenszel procedure. *Journal of the American Statistical Association*, 58(303), 690–700. https://doi.org/10.1080/01621459.1963.10500879
 - Mantel, N., and Haenszel, W. (1959). Statistical aspects of the analysis of data from retrospective studies of disease. *Journal of the National Cancer Institute*, 22(4), 719–748. https://doi.org/10.1093/jnci/22.4.719
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J, BPQ_J, BMX_J, DIQ_J and SMQ_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-- Robins, J., Breslow, N., and Greenland, S. (1986). Estimators of the Mantel–Haenszel variance consistent in both sparse data and large-strata limiting models. *Biometrics*, 42(2), 311. https://doi.org/10.2307/2531052
+- Robins, J., Breslow, N., and Greenland, S. (1986). Estimators of the Mantel–Haenszel variance consistent in both sparse data and large-strata limiting models. *Biometrics*, 42(2), 311–323. https://doi.org/10.2307/2531052
 - Tarone, R. E. (1985). On heterogeneity tests based on efficient scores. *Biometrika*, 72(1), 91–95. https://doi.org/10.1093/biomet/72.1.91

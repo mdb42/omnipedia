@@ -145,7 +145,7 @@ The term $\pi_{11}\pi_{22} - \pi_{12}\pi_{21}$ is the covariance of the two indi
 
 For the readings, the correlation of the two indicators (the phi coefficient) is 0.818. With the cell shares in place of the probabilities, the paired standard error of the difference is 0.418 percentage points and the unpaired one 0.978. The unpaired variance is 5.5 times too large, and its standard deviation 2.34 times, which is why the unpaired $z$ is less than half the paired one. The unpaired test is not merely weak. It uses the wrong variance, too large when the pairs are positively correlated and too small when they are negatively correlated, so its error rates are not the ones it states.
 
-**A sampling experiment.** To see the cost in samples of a realistic size, the script treats the 4,782 adults as a population and draws 30 samples of 1,000 without replacement (seeds 18,000,000 to 18,000,029). Over the 30 samples, McNemar's $z$ had median 1.37 (interquartile range 0.68 to 2.06) and the unpaired $z$ had median 0.59 (0.29 to 0.92). The paired test rejected at the 5% level in 9 of the 30 samples and the unpaired test in 0. In this experiment the gap matches the ratio of standard deviations: 2.34 times as large a statistic for the same difference.
+**A sampling experiment.** To see the cost in samples of a realistic size, the script treats the 4,782 adults as a population and draws 30 samples of 1,000 without replacement (seeds 18,000,000 to 18,000,029). Over the 30 samples, McNemar's $z$ had median 1.37 (interquartile range 0.68 to 2.06) and the unpaired $z$ had median 0.59 (0.29 to 0.92). The paired test rejected at the 5% level in 9 of the 30 samples and the unpaired test in 0. In one sample the two shares were equal and both statistics were 0. Over the other 29, the ratio of McNemar's $z$ to the unpaired $z$ had median 2.29 (interquartile range 2.23 to 2.39), close to the ratio of standard deviations among all 4,782 adults, 2.34.
 
 ## Estimating the difference
 
@@ -197,7 +197,7 @@ With $k$ categories, the natural generalization of $\pi_{12} = \pi_{21}$ is **sy
 
 $$S = \sum_{i < j} \frac{(n_{ij} - n_{ji})^2}{n_{ij} + n_{ji}}$$
 
-is approximately a sum of $k(k-1)/2$ independent squared standard normals, which is chi-squared with $k(k-1)/2$ degrees of freedom ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). A pair with $m_{ij} = 0$ contributes nothing and is dropped. For $k = 2$, $S$ is McNemar's $z^2$.
+is approximately a sum of $k(k-1)/2$ independent squared standard normals, which is chi-squared with $k(k-1)/2$ degrees of freedom ([[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). A pair with $m_{ij} = 0$ contributes nothing and is dropped, and the degrees of freedom fall by one for each pair dropped. For $k = 2$, $S$ is McNemar's $z^2$.
 
 For the four bands, the six contributions are:
 

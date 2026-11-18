@@ -241,6 +241,14 @@ page.show('sim z unpaired q1', q[0], 2, section='Analyzing the pairs as two samp
 page.show('sim z unpaired q3', q[2], 2, section='Analyzing the pairs as two samples')
 page.text('sim rejections paired', f'{rej_p}', section='Analyzing the pairs as two samples')
 page.text('sim rejections unpaired', f'{rej_u}', section='Analyzing the pairs as two samples')
+keep = zus != 0
+assert (~keep).sum() == 1 and np.all(zs[~keep] == 0)        # one sample with equal shares: both statistics 0
+rq = np.percentile(zs[keep] / zus[keep], [25, 50, 75])
+print('   ratio paired/unpaired over', keep.sum(), 'samples:', rq)
+page.text('samples with nonzero z', f'{int(keep.sum())}', section='Analyzing the pairs as two samples')
+page.show('ratio median', rq[1], 2, section='Analyzing the pairs as two samples')
+page.show('ratio q1', rq[0], 2, section='Analyzing the pairs as two samples')
+page.show('ratio q3', rq[2], 2, section='Analyzing the pairs as two samples')
 page.show('sqrt variance ratio', math.sqrt(var_ind / var_pair), 2, section='Analyzing the pairs as two samples')
 
 # ---- 5. symmetry test on four bands ----------------------------------------------------------
@@ -265,7 +273,7 @@ page.show('symmetry p', p_sym, 4, section='More than two categories: symmetry')
 for (i, j) in [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]:
     c = (T[i, j] - T[j, i]) ** 2 / (T[i, j] + T[j, i])
     page.show(f'contribution {i}{j}', c, 2, section='More than two categories: symmetry')
-S4 = sum((T[i, j] - T[j, i]) ** 2 / (T[i, j] + T[j, i]) for (i, j) in [(0, 1), (1, 2), (1, 3), (2, 3)])
+S4 = math.fsum((T[i, j] - T[j, i]) ** 2 / (T[i, j] + T[j, i]) for (i, j) in [(0, 1), (1, 2), (1, 3), (2, 3)])
 print('   S4', S4, stats.chi2.sf(S4, 4))
 page.show('S4', S4, 2, section='More than two categories: symmetry')
 page.show('S4 p', stats.chi2.sf(S4, 4), 5, section='More than two categories: symmetry')

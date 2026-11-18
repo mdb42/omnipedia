@@ -35,7 +35,7 @@ Under that model the expected diagonal counts are $np_{i+}p_{+i}$: 854.0, 237.2,
 
 $$\kappa = \frac{p_o - p_e}{1 - p_e} = \frac{0.780 - 0.293}{1 - 0.293} = 0.689.$$
 
-As a population quantity, kappa is the same expression with the cell probabilities $\pi_{ij}$ in place of the shares, and the sample value estimates it. Kappa is 0 when the observed agreement equals the chance agreement and 1 when every unit is on the diagonal. Its smallest value, reached when the diagonal is empty, is $-p_e/(1 - p_e)$, the range Shankar and Bangdiwala (2014) state.
+As a population quantity, kappa is the same expression with the cell probabilities $\pi_{ij}$ in place of the shares, and the sample value estimates it. Kappa is 0 when the observed agreement equals the chance agreement and 1 when every unit is on the diagonal. For fixed margins, $p_e$ is fixed and kappa is smallest when the diagonal is as small as the margins allow; if they allow it to be empty (which needs $p_{i+} + p_{+i} \le 1$ for every $i$, since row $i$ and column $i$ share only the cell $(i, i)$), the minimum is $-p_e/(1 - p_e)$, the lower end of the range Shankar and Bangdiwala (2014) state. It can be as low as $-1$: two categories with $p_{12} = p_{21} = \tfrac12$ give $p_o = 0$, $p_e = \tfrac12$ and $\kappa = -1$.
 
 **How high can kappa go once the margins are fixed?** Kappa reaches 1 only if every unit is on the diagonal, which requires the two margins to be identical. When they differ, perfect agreement is impossible, and kappa has a smaller ceiling.
 
@@ -96,7 +96,7 @@ $$\sum_{i,j} (i - j)^2 p_{i+}p_{+j} = s_x^2 + s_y^2 + (\bar x - \bar y)^2.$$
 
 So $\kappa_w = 1 - [s_x^2 + s_y^2 - 2s_{xy} + (\bar x - \bar y)^2]/[s_x^2 + s_y^2 + (\bar x - \bar y)^2] = 2s_{xy}/[s_x^2 + s_y^2 + (\bar x - \bar y)^2]$. $\blacksquare$
 
-The right-hand side is the sample form of Lin's (1989) **concordance correlation coefficient**, which he described as "the correlation between the two readings that fall on the 45 degree line through the origin" (his abstract). Compare it with Pearson's correlation $r = s_{xy}/(s_xs_y)$. Since $s_x^2 + s_y^2 \ge 2s_xs_y$, the concordance coefficient is at most $r$ in absolute value, with equality only when the two variances are equal and the means coincide. Pearson's $r$ asks whether the points lie on some line; the concordance coefficient asks whether they lie on the line $y = x$. Fleiss and Cohen (1973) showed the related equivalence of weighted kappa with an intraclass correlation coefficient, as the title of their paper states.
+The right-hand side is the sample form of Lin's (1989) **concordance correlation coefficient**, which he described as "the correlation between the two readings that fall on the 45 degree line through the origin" (his abstract). Compare it with Pearson's correlation $r = s_{xy}/(s_xs_y)$. Since $s_x^2 + s_y^2 \ge 2s_xs_y$, the concordance coefficient is at most $r$ in absolute value (when $s_x s_y > 0$, so that $r$ is defined), with equality, when $s_{xy} \ne 0$, only when the two variances are equal and the means coincide. Pearson's $r$ asks whether the points lie on some line; the concordance coefficient asks whether they lie on the line $y = x$. Fleiss and Cohen (1973) showed the related equivalence of weighted kappa with an intraclass correlation coefficient, as the title of their paper states.
 
 For the bands (scores 0 to 3), the means are 1.153 and 1.121, the variances 1.386 and 1.359, and the covariance 1.250. The squared difference of means is only 0.00104, so the quadratic kappa of 0.910 is almost Pearson's $r$, 0.911. The script confirms the identity in exact rational arithmetic.
 
@@ -109,6 +109,8 @@ For the bands (scores 0 to 3), the means are 1.153 and 1.121, the variances 1.38
 | **3** | 3 | 5 | 18 |
 
 whose first and third rows both total 26. Its quadratic kappa is 0.608, and it stays 0.608 exactly when 10, 100 or 1,000 agreements are added to the center cell. Unweighted kappa rises from 0.577 to 0.694 when 100 are added. Warrens recommends linear weights when a single index is wanted for an ordinal scale.
+
+*Proof of the center-cell property, from Theorem 2.* Score the categories $0, \ldots, k - 1$ with $k$ odd, and let $c = (k - 1)/2$ be the center score. If the row rater uses scores $i$ and $k - 1 - i$ equally often for every $i$, the row scores are symmetric about $c$, so $\bar x = c$; adding units at the center cell $(c, c)$ keeps this true. Multiply the numerator and denominator of Theorem 2 by $n$. The numerator becomes $2\sum_t (x_t - c)(y_t - \bar y) = 2\sum_t (x_t - c)y_t$, since $\sum_t (x_t - c) = 0$. Using $\sum_t (y_t - \bar y)^2 + n(c - \bar y)^2 = \sum_t (y_t - c)^2$, the denominator becomes $\sum_t (x_t - c)^2 + \sum_t (y_t - c)^2$. A unit at $(c, c)$ adds $0$ to both sums, because each of its terms has the factor $x_t - c = 0$ or $y_t - c = 0$. So both are unchanged, and so is $\kappa_w$. $\blacksquare$
 
 ## Kappa from a sample: the standard error
 
@@ -142,7 +144,7 @@ For unweighted kappa, $\bar w_{i\cdot} = \pi_{+i}$ and $\bar w_{\cdot j} = \pi_{
 
 **A check by resampling.** The bootstrap resamples the 4,782 pairs with replacement and recomputes kappa. Over 30 bootstraps of 1,000 resamples each (seeds 20,000,000 to 20,000,029), the standard deviation of unweighted kappa had median 0.0082 (interquartile range 0.0081 to 0.0083), matching the delta-method value. The theory of the bootstrap is the subject of [[resampling-methods|Resampling Methods]].
 
-Testing $\kappa = 0$ is a test of independence of the two classifications, which [[chi-square-test-of-independence|The Chi-Square Test of Independence]] provides. For two readings of one person's blood pressure it is not an interesting hypothesis; the interval is the informative summary.
+Under independence $\kappa = 0$, so a test of independence such as the chi-square test of [[chi-square-test-of-independence|The Chi-Square Test of Independence]] also tests whether there is any agreement beyond chance. The converse fails: $\kappa$ can be 0 in a table that is not independent. With three categories, shares $\tfrac19$ on the diagonal, $\tfrac29$ in cells $(1, 2)$, $(2, 3)$ and $(3, 1)$, and 0 elsewhere, every margin is $\tfrac13$, so $p_o = p_e = \tfrac13$ and $\kappa = 0$, yet the cells with share 0 show that the classifications are dependent. For two readings of one person's blood pressure neither hypothesis is interesting; the interval is the informative summary.
 
 ## Prevalence, bias and the two paradoxes
 
@@ -226,7 +228,7 @@ Three observations follow from the theory above.
 
 - *The weights decide the number.* The same 150 grades give 0.62, 0.77 or 0.88. Only one pair of grades differs by two steps, so nearly all disagreements are adjacent, and quadratic weights forgive most of them.
 - *Quadratic kappa is a concordance correlation.* For the owner and the full-read judge, Pearson's correlation of the grades is 0.884 and quadratic kappa 0.879. The gap is the difference of the mean grades, which Problem 4 works out.
-- *There is a bias, and kappa does not show it.* The owner gave the higher grade in 30 of the 43 disagreements and the lower in 13. If neither judge tended to grade higher, each disagreement would go either way with probability one half, and the sign test of [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]] gives a two-sided p-value of 0.0137. The column totals show it too: the owner gave 50 threes and the full-read judge 41. This is the evaluation records' finding that "the model judges are the stricter", now with a test.
+- *The judges differ in level, and kappa does not show it.* In 30 of the 43 disagreements the owner's grade was the higher one, and in 13 the full-read judge's. If neither judge tended to grade higher, each disagreement would go either way with probability one half, and the sign test of [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]] gives a two-sided p-value of 0.0137. The column totals show it too: the owner gave 50 threes and the full-read judge 41. This is the evaluation records' finding that "the model judges are the stricter", now with a test.
 
 These numbers describe agreement on these 150 pairs. They say nothing about how any ranker performs, and they do not measure how often a grade is "right": kappa treats both judges alike, and neither as the standard.
 
@@ -236,9 +238,9 @@ Kappa has many relatives, and two are worth naming here because of the paradoxes
 
 ## What is proved, what is cited, what the experiment shows
 
-**Proved here.** The maximum kappa for fixed margins, attained for two categories (Theorem 1); the disagreement form of weighted kappa; quadratic weighted kappa as the concordance correlation coefficient (Theorem 2); the delta-method variance of weighted kappa, from the multinomial covariance and the delta method of the linked pages; kappa in terms of prevalence and bias indices, and the monotonicity behind the two paradoxes (Theorem 3 and its corollary); the relation of the bias index to McNemar's numerator.
+**Proved here.** The maximum kappa for fixed margins, attained for two categories (Theorem 1); the disagreement form of weighted kappa; quadratic weighted kappa as the concordance correlation coefficient (Theorem 2); the delta-method variance of weighted kappa, from the multinomial covariance and the delta method of the linked pages; the center-cell property of quadratic kappa; the lower bound of kappa for margins that allow an empty diagonal; kappa in terms of prevalence and bias indices, and the monotonicity behind the two paradoxes (Theorem 3 and its corollary); the relation of the bias index to McNemar's numerator.
 
-**Cited.** The multinomial covariance ([[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]]) and the delta method for several variables ([[delta-method|The Delta Method]]); the paradoxes as stated by Feinstein and Cicchetti (1990) through Shankar and Bangdiwala (2014), and their scenarios; the definitions of the prevalence and bias indices and of PABAK (Byrt, Bishop and Carlin, 1993, as given by Shankar and Bangdiwala, 2014); Warrens's (2012) center-cell result, checked on one example; Fleiss, Cohen and Everitt (1969) on earlier standard errors; Fleiss and Cohen (1973) on the intraclass correlation.
+**Cited.** The multinomial covariance ([[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]]) and the delta method for several variables ([[delta-method|The Delta Method]]); the paradoxes as stated by Feinstein and Cicchetti (1990) through Shankar and Bangdiwala (2014), and their scenarios; the definitions of the prevalence and bias indices and of PABAK (Byrt, Bishop and Carlin, 1993, as given by Shankar and Bangdiwala, 2014); Warrens's (2012) statement of the center-cell result (proved here from Theorem 2 and checked on one example); Fleiss, Cohen and Everitt (1969) on earlier standard errors; Fleiss and Cohen (1973) on the intraclass correlation.
 
 **Computed.** All kappas, indices and standard errors are exact or closed-form computations on the tables shown. The bootstrap standard errors are seeded resampling experiments on these two data sets.
 
@@ -289,7 +291,7 @@ With grades 0 to 3 as scores, the owner's mean grade is 1.707 and the full-read 
 
 $$\kappa_w = \frac{2 \times 1.112}{1.287 + 1.229 + 0.0144} = 0.879,$$
 
-and without the shift term, $2 \times 1.112/(1.287 + 1.229) = 0.884$, which happens to equal Pearson's $r$ to three places here because the two variances are nearly equal. The owner's tendency to grade higher costs 0.005 of quadratic kappa, a small amount for a bias that the sign test detects at $p = 0.0137$. Quadratic kappa is dominated by whether the judges order the pages alike, and only weakly by whether they use the scale alike.
+and without the shift term, $2 \times 1.112/(1.287 + 1.229) = 0.884$, which happens to equal Pearson's $r$ to three places here because the two variances are nearly equal. The difference in mean grade costs 0.005 of quadratic kappa, although the sign test detects the difference in level at $p = 0.0137$. Here quadratic kappa is governed by whether the judges order the pages alike; a shift in level of 0.12 grade costs little because it enters squared, beside variances of about 1.3. A larger shift would cost more: by Theorem 2 a shift of a whole grade with the same variances and covariance would give $2 \times 1.112/(1.287 + 1.229 + 1) = 0.633$.
 
 ## Summary
 
@@ -304,7 +306,7 @@ and without the shift term, $2 \times 1.112/(1.287 + 1.229) = 0.884$, which happ
 
 ## What we have learned
 
-Kappa measures agreement as the share of the possible improvement on chance that two classifications achieve, where chance means independence with the observed margins. Its ceiling is set by the margins, and with ordered categories its value depends on the weights, so a kappa needs its weights and, for two categories, its prevalence and bias indices beside it. Quadratic weights make kappa a concordance correlation, which explains both its stability and its blind spots. A delta-method standard error, confirmed by the bootstrap, turns an observed kappa into an interval. On the NHANES readings the four bands give 0.689 unweighted and 0.910 with quadratic weights; on the relevance grades behind this site's search, the owner and the full-read judge reach 0.88 quadratic-weighted kappa while the owner grades higher more often than chance allows. Agreement and bias are separate questions: kappa answers the first and McNemar's test the second.
+Kappa measures agreement as the share of the possible improvement on chance that two classifications achieve, where chance means independence with the observed margins. Its ceiling is set by the margins, and with ordered categories its value depends on the weights, so a kappa needs its weights and, for two categories, its prevalence and bias indices beside it. Quadratic weights make kappa a concordance correlation, which explains both its stability and its blind spots. A delta-method standard error, confirmed by the bootstrap, turns an observed kappa into an interval. On the NHANES readings the four bands give 0.689 unweighted and 0.910 with quadratic weights; on the relevance grades behind this site's search, the owner and the full-read judge reach 0.88 quadratic-weighted kappa while the two judges differ in level more than chance allows: the owner's grade is the higher one in 30 of the 43 disagreements. Agreement and bias are separate questions: kappa answers the first and McNemar's test the second.
 
 This article closes the unit [[categorical-data-analysis|Categorical Data Analysis]]. The quadratic case connected agreement to correlation, and correlation, with the least-squares line, opens the next unit, [[linear-models|Linear Models]], in [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]].
 

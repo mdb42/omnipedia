@@ -82,15 +82,15 @@ def E1V1(t):
 
 def mh_test(ts, corrected=False):
     A = sum(t[0] for t in ts)
-    E = sum(E1V1(t)[0] for t in ts)
-    V = sum(E1V1(t)[1] for t in ts)
+    E = math.fsum(E1V1(t)[0] for t in ts)
+    V = math.fsum(E1V1(t)[1] for t in ts)
     num = abs(A - E) - (0.5 if corrected else 0.0)
     return (A - E) / math.sqrt(V) if not corrected else math.copysign(num / math.sqrt(V), A - E), A, E, V
 
 
 def mh_or(ts):
-    R = sum(a * d / (a + b + c + d) for a, b, c, d in ts)
-    S = sum(b * c / (a + b + c + d) for a, b, c, d in ts)
+    R = math.fsum(a * d / (a + b + c + d) for a, b, c, d in ts)
+    S = math.fsum(b * c / (a + b + c + d) for a, b, c, d in ts)
     return R / S, R, S
 
 
@@ -110,7 +110,7 @@ def var_fitted(t, A):
     cells = [A, n1 - A, m1 - A, N - n1 - m1 + A]
     if min(cells) <= 0:
         return 0.0
-    return 1 / sum(1 / x for x in cells)
+    return 1 / math.fsum(1 / x for x in cells)
 
 
 def solve_psi(fun, target):
@@ -119,11 +119,11 @@ def solve_psi(fun, target):
 
 
 def cmle(ts):
-    return solve_psi(lambda p: sum(cond_moments(t, p)[0] for t in ts), sum(t[0] for t in ts))
+    return solve_psi(lambda p: math.fsum(cond_moments(t, p)[0] for t in ts), sum(t[0] for t in ts))
 
 
 def umle(ts):
-    return solve_psi(lambda p: sum(fitted_A(t, p) for t in ts), sum(t[0] for t in ts))
+    return solve_psi(lambda p: math.fsum(fitted_A(t, p) for t in ts), sum(t[0] for t in ts))
 
 
 def logit_est(ts, add=0.5):
@@ -177,7 +177,7 @@ def rbg_var(ts):
 def sandwich_var(ts):
     """Estimating-function variance of ln OR_MH: sum (R_k - psi S_k)^2 / R^2."""
     psi, R, S = mh_or(ts)
-    return sum((a * d - psi * b * c) ** 2 / (a + b + c + d) ** 2 for a, b, c, d in ts) / R ** 2
+    return math.fsum((a * d - psi * b * c) ** 2 / (a + b + c + d) ** 2 for a, b, c, d in ts) / R ** 2
 
 
 # ---- 1. Breslow and Day, Table 4.3 ---------------------------------------------------------------
@@ -198,7 +198,7 @@ psi_mh, R, S = mh_or(BD)
 psi_l, _, _ = logit_est(BD)
 psi_c = cmle(BD); psi_u = umle(BD)
 h_u = homog_bd(BD, psi_u)[0]; h_mh, dev_mh, _ = homog_bd(BD, psi_mh)
-fit_mh = float(sum(fitted_A(t, psi_mh) for t in BD))
+fit_mh = float(math.fsum(fitted_A(t, psi_mh) for t in BD))
 hw_bd = homog_woolf(BD)
 tr = trend(BD, psi_u, [1, 2, 3, 4, 5, 6], corrected=True)
 got = dict(R=R, S=S, mh=psi_mh, logit=psi_l, cond=psi_c, uncond=psi_u, A1=fitted_A(BD[0], 5.312),
@@ -321,7 +321,8 @@ for name, ts in [('smoking', SM), ('obesity', OB)]:
     page.show(f'{name} trend corrected p', stats.chi2.sf(trc, 1), 3, section='Is the odds ratio the same in every stratum?')
 lo5 = sum(max(0, m1 - n0) for n1, n0, m1, N in map(margins, SM))
 hi5 = sum(min(n1, m1) for n1, n0, m1, N in map(margins, SM))
-E5 = sum(E1V1(t)[0] for t in SM)
+E5 = math.fsum(E1V1(t)[0] for t in SM)
+assert E5 - lo5 >= 5 and hi5 - E5 >= 5          # the rule of five is met
 print('   rule of 5, smoking:', lo5, hi5, E5)
 page.text('rule5 min', f'{lo5}', section='Why the statistic is approximately normal')
 page.text('rule5 max', f'{hi5}', section='Why the statistic is approximately normal')
@@ -452,7 +453,7 @@ page.show('P1 empirical', 2 / 3, 3, section=sec)
 # Problem 2: Mantel-Haenszel with the uncorrected and corrected statistic for the obesity tables, Cochran's
 # variance (N instead of N - 1)
 zO, AO, EO, VO = mh_test(OB)
-Vc = sum(n1 * n0 * m1 * (N - m1) / N ** 3 for n1, n0, m1, N in map(margins, OB))
+Vc = math.fsum(n1 * n0 * m1 * (N - m1) / N ** 3 for n1, n0, m1, N in map(margins, OB))
 page.show('P2 V MH', VO, 2, section=sec)
 page.show('P2 V Cochran', Vc, 2, section=sec)
 page.show('P2 z MH', zO, 3, section=sec)
