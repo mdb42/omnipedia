@@ -32,7 +32,7 @@ $$r = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^n (x_i
 
 defined when neither variable is constant. [[simple-linear-regression|Simple Linear Regression]] introduces it as the average product of $z$-scores and shows that the least squares slope is $r\,s_y/s_x$ and that $R^2 = r^2$ for a straight-line fit. Here we look at the same formula as geometry.
 
-Here is the idea. Put the $n$ deviations of $x$ in a vector $\mathbf{a} = (x_1 - \bar{x}, \ldots, x_n - \bar{x})$ and those of $y$ in $\mathbf{b}$. The numerator of $r$ is the dot product $\mathbf{a}\cdot\mathbf{b}$, and the two sums of squares are the squared lengths $\lVert\mathbf{a}\rVert^2$ and $\lVert\mathbf{b}\rVert^2$. So $r = \mathbf{a}\cdot\mathbf{b}/(\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert)$, which in two or three dimensions is the cosine of the angle between the two vectors. Fisher (1915, §3) used exactly this picture: he observed that $r$ "measures the cosine of the angle" between the two sample points once the means are removed, and derived the sampling distribution of $r$ from it.
+Here is the idea. Put the $n$ deviations of $x$ in a vector $\mathbf{a} = (x_1 - \bar{x}, \ldots, x_n - \bar{x})$ and those of $y$ in $\mathbf{b}$. The numerator of $r$ is the dot product $\mathbf{a}\cdot\mathbf{b}$, and the two sums of squares are the squared lengths $\lVert\mathbf{a}\rVert^2$ and $\lVert\mathbf{b}\rVert^2$. So $r = \mathbf{a}\cdot\mathbf{b}/(\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert)$, which in two or three dimensions is the cosine of the angle between the two vectors. Fisher (1915, §3, p. 510) used exactly this picture: he observed that $r$ "measures the cosine of the angle" between the two sample points once the means are removed, and derived the sampling distribution of $r$ from it.
 
 A cosine cannot exceed 1 in absolute value. In $n$ dimensions that is the Cauchy–Schwarz inequality for vectors, and we prove it with an identity that also gives the cases of equality. For any two vectors $\mathbf{a}$ and $\mathbf{b}$ in $n$ dimensions, define their **cosine** as $\mathbf{a}\cdot\mathbf{b}/(\lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert)$ when neither is zero.
 
@@ -118,7 +118,7 @@ Kruskal (1958) surveys these population measures, the probabilistic reading of e
 
 ### The bivariate normal: exact formulas
 
-For one family of distributions the three population values are functions of one another. The family is the **bivariate normal**: $X = \mu_X + \sigma_X Z_1$ and $Y = \mu_Y + \sigma_Y\big(\rho Z_1 + \sqrt{1 - \rho^2}\,Z_2\big)$, with $Z_1$ and $Z_2$ independent standard normal variables and $-1 < \rho < 1$. Its correlation is $\rho$, by part 4 of Theorem 6 in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]]. The key is an orthant probability that Fisher (1915, §1) cites as "Sheppard's theorem" when he uses it for samples of two.
+For one family of distributions the three population values are functions of one another. The family is the **bivariate normal**: $X = \mu_X + \sigma_X Z_1$ and $Y = \mu_Y + \sigma_Y\big(\rho Z_1 + \sqrt{1 - \rho^2}\,Z_2\big)$, with $Z_1$ and $Z_2$ independent standard normal variables and $-1 < \rho < 1$. Its correlation is $\rho$, by part 4 of Theorem 6 in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]]. The key is an orthant probability. Fisher (1915, §1, p. 508) cites it as "Sheppard's theorem", by which the distribution of $r$ in samples of two had been determined.
 
 **Lemma 2 (orthant probability).** Let $\mathbf{W} = (W_1, \ldots, W_k)$ be independent standard normal variables, and let $\mathbf{a}$ and $\mathbf{b}$ be unit vectors in $\mathbb{R}^k$ with $\mathbf{a}\cdot\mathbf{b} = \rho$, where $-1 < \rho < 1$. Then $U = \mathbf{a}\cdot\mathbf{W}$ and $V = \mathbf{b}\cdot\mathbf{W}$ are standard normal with correlation $\rho$, and
 
@@ -178,7 +178,7 @@ For the density, $T = g(r) = \sqrt{\nu}\,r/\sqrt{1 - r^2}$ with $\nu = n - 2$ is
 
 Finally, if the $x_i$ are random, independent of the $Y_i$, and with probability 1 not all equal, the conditional distribution of $T$ given the $x_i$ is the $t$ distribution whatever their values, so the unconditional distribution is the same. $\square$
 
-Only $Y$ needs to be normal; the $x_i$ may have any distribution, provided they are independent of the $Y_i$. The exponent $(n-4)/2$ is the one in Fisher's (1915, §3) derivation of the same density. The statistic $T$ is also the $t$ statistic for the slope of the least squares line, which [[normal-linear-model|The Normal Linear Model]] derives as a case of the general $t$ test.
+Only $Y$ needs to be normal; the $x_i$ may have any distribution, provided they are independent of the $Y_i$. The exponent $(n-4)/2$ is the one in Fisher's (1915, §3, p. 510) derivation of the same density. The statistic $T$ is also the $t$ statistic for the slope of the least squares line, which [[normal-linear-model|The Normal Linear Model]] derives as a case of the general $t$ test.
 
 For the twelve adults, $T = 0.584\sqrt{10}/\sqrt{1 - 0.584^2}$, which is $t = 2.27$ on 10 degrees of freedom, and the two-sided p-value is 0.046.
 
@@ -258,7 +258,7 @@ and by Theorem 7 and the one-variable delta method, $\sqrt{n}\,(\operatorname{ar
 
 $$\tanh\Big(\operatorname{artanh} r \pm \frac{1.96}{\sqrt{n - 3}}\Big).$$
 
-The $1/(n - 3)$ is not part of Theorem 7. It comes from Fisher's (1921, §3) expansion of the exact distribution: he gives the second moment of $z$ about $\zeta = \operatorname{artanh}\rho$ as the series
+The $1/(n - 3)$ is not part of Theorem 7. It matches, to two terms, Fisher's (1921, §3) expansion of the exact distribution: he gives the second moment of $z$ about $\zeta = \operatorname{artanh}\rho$ as the series
 
 $$\frac{1}{n - 1}\Big\{1 + \frac{8 - \rho^2}{4(n - 1)} + \frac{88 - 9\rho^2 - 9\rho^4}{24(n - 1)^2} + \cdots\Big\},$$
 

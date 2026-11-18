@@ -43,6 +43,6 @@ The unit is organized around one idea. The responses form a vector in $n$-dimens
 
 ## References
 
-Each article lists its own references. A textbook that treats the unit's subject as a whole, with the estimation and distribution theory in its Chapter 3:
+Each article lists its own references. A textbook that treats the unit's subject as a whole, with the estimation and distribution theory in its Chapter 3 (pp. 35–95):
 
-- Seber, G. A. F., and Lee, A. J. (2003). *Linear Regression Analysis*. Wiley Series in Probability and Statistics. Wiley. https://doi.org/10.1002/9780471722199
+- Seber, G. A. F., and Lee, A. J. (2003). *Linear Regression Analysis* (2nd ed.). Wiley Series in Probability and Statistics. Wiley. https://doi.org/10.1002/9780471722199
