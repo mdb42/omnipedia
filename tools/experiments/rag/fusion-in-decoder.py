@@ -135,6 +135,9 @@ def main():
     chk(Fr(enc_dj, 10 ** 11), '9.18')
     chk(Fr(dec_dj, 10 ** 11), '1.54')
     chk(Fr(100 * dec_dj, enc_dj + dec_dj), '14.4')
+    enc_djl = LARGE['l'] * 40 * enc_block(256, LARGE['m'], LARGE['ff'])
+    dec_djl = decoder(40 * 256, 32, LARGE)
+    assert Q.half_up(Fr(100 * dec_djl, enc_djl + dec_djl), 1) == '14.4'
     # Atlas: 37 million 768-dimensional vectors at 2 bytes
     chk(Fr(37 * 10 ** 6 * 768 * 2, 10 ** 9), '56.8')
     chk(Fr(100 * dec40, enc40 + dec40), '13.9')

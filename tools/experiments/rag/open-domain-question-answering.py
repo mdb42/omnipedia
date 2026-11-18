@@ -214,7 +214,9 @@ def main():
     chk(mean_f1_i, '0.009')
     # strings at most 50 bytes
     short = [(q, j, s) for q, d, j, s in qrels if len(s.encode('latin1')) <= 50]
-    chk(len(short), '17,298')
+    assert len(short) == 17298
+    chk(len(qrels) - len(short), '20,629')
+    assert max(len(x[3].encode('latin1')) for x in qrels) <= 250
     # how F1 separates judged-correct from incorrect strings: share with F1 > 0
     pos_c = sum(1 for v in f1_by_j[1] if v > 0)
     pos_i = sum(1 for v in f1_by_j[-1] if v > 0)
