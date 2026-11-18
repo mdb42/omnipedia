@@ -237,7 +237,7 @@ For mass functions $p$ and $q$ with $q$ positive on the alphabet, let
 
 $$\chi^2(p, q) = \sum_{x}\frac{\big(p(x) - q(x)\big)^2}{q(x)}.$$
 
-For a sample of size $N$ with shares $p$ and a hypothesized distribution $q$, $N\chi^2(p, q)$ is Pearson's chi-square statistic $\sum (O - E)^2/E$ with observed counts $O = Np$ and expected counts $E = Nq$, the statistic of [[feature-selection|feature selection]] and of the planned [[categorical-data-analysis|Categorical Data Analysis]] unit.
+For a sample of size $N$ with shares $p$ and a hypothesized distribution $q$, $N\chi^2(p, q)$ is Pearson's chi-square statistic $\sum (O - E)^2/E$ with observed counts $O = Np$ and expected counts $E = Nq$, the statistic of [[feature-selection|feature selection]] and of [[chi-square-goodness-of-fit|the goodness-of-fit test]] in the [[categorical-data-analysis|Categorical Data Analysis]] unit.
 
 **Theorem (the divergence and chi-square).** Let $t(x) = \frac{p(x) - q(x)}{q(x)}$ be the relative error of the model on outcome $x$, and suppose $|t(x)| \le \varepsilon < 1$ for every $x$. Then, in nats,
 

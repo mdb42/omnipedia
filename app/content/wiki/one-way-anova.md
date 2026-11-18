@@ -234,7 +234,7 @@ Age group accounts for about a third of the variation in these 40 blood pressure
 
 ## Two groups: F is t squared
 
-For two groups the previous unit already had a test, the pooled two-sample $t$-test. Can the two disagree? No: with $k = 2$ they are the same test, and $F$ is the square of $t$.
+For two groups the previous unit already had a test, the pooled two-sample $t$-test. Can the two disagree? No: with $k = 2$ they are the same test, and $F$ is the square of $t$. ([[general-linear-hypothesis|The General Linear Hypothesis]] shows the same of every $F$ test of a single restriction.)
 
 Write $d = \bar{x}_1 - \bar{x}_2$. The grand mean is $\bar{x} = (n_1\bar{x}_1 + n_2\bar{x}_2)/n$, so $\bar{x}_1 - \bar{x} = n_2 d/n$ and $\bar{x}_2 - \bar{x} = -n_1 d/n$. Then
 

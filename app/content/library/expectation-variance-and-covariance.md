@@ -285,7 +285,7 @@ The first gives $\rho \ge -1$ and the second $\rho \le 1$.
 
 (3) The standardized form of $aX + b$ is $X^*$ if $a > 0$ and $-X^*$ if $a < 0$, since $aX + b$ has mean $a\mu_X + b$ and standard deviation $\lvert a\rvert\sigma_X$. The same holds for $cY + d$. So the correlation is $\operatorname{Cov}(\pm X^*, \pm Y^*)$, which is $\rho$ when the signs agree and $-\rho$ when they differ. $\square$
 
-For age and pressure the two variances are $2(1 + \rho) = 2.9732$ and $2(1 - \rho) = 1.0268$, computed directly from the standardized values. Part 1 is also a consequence of the Cauchy–Schwarz inequality, $(E[UV])^2 \le E[U^2]\,E[V^2]$, applied to the deviations; [[probability-inequalities|Probability Inequalities]] proves that inequality with its case of equality. Casella and Berger (2002) treat covariance and correlation in their Section 4.5.
+For age and pressure the two variances are $2(1 + \rho) = 2.9732$ and $2(1 - \rho) = 1.0268$, computed directly from the standardized values. Part 1 is also a consequence of the Cauchy–Schwarz inequality, $(E[UV])^2 \le E[U^2]\,E[V^2]$, applied to the deviations; [[probability-inequalities|Probability Inequalities]] proves that inequality with its case of equality. Casella and Berger (2002) treat covariance and correlation in their Section 4.5. The sample version of the theorem, with two coefficients built on ranks, is in [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]].
 
 ### What correlation measures: the best straight line
 

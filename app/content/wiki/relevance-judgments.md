@@ -84,7 +84,7 @@ Two risks remain:
 
 The Cranfield simulation can show both the reassuring result and the risk, because the full judgments say what the right answer is.
 
-To compare two orderings of systems, the standard statistic is **Kendall's $\tau$** (Kendall, 1938). Take every pair of systems, $\binom{12}{2} = 66$ pairs for twelve systems. Call a pair concordant if both orderings put the same system first, and discordant otherwise. Then
+To compare two orderings of systems, the standard statistic is **Kendall's $\tau$** (Kendall, 1938), one of the rank correlations of [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]]. Take every pair of systems, $\binom{12}{2} = 66$ pairs for twelve systems. Call a pair concordant if both orderings put the same system first, and discordant otherwise. Then
 
 $$\tau = \frac{\text{concordant pairs} - \text{discordant pairs}}{\text{all pairs}}.$$
 
@@ -254,7 +254,7 @@ Now $P(A) = 0.925$ as before, but each judge says "relevant" for only $p = 25/40
 
 $$P(E) = 0.0625^2 + 0.9375^2 = 0.0039 + 0.8789 = 0.8828, \qquad \kappa = \frac{0.925 - 0.8828}{1 - 0.8828} = 0.36.$$
 
-The same 92.5 percent agreement now earns a kappa in the "dubious" range, and rightly. Of the 40 documents that either judge called relevant, the judges agreed on only 10. Almost all of their agreement is on obviously nonrelevant documents, which any two judges would agree on. Retrieval judgments usually look like this second table, since most documents are nonrelevant to most topics. That is why raw agreement is never reported alone.
+The same 92.5 percent agreement now earns a kappa in the "dubious" range, and rightly. Of the 40 documents that either judge called relevant, the judges agreed on only 10. Almost all of their agreement is on obviously nonrelevant documents, which any two judges would agree on. Retrieval judgments usually look like this second table, since most documents are nonrelevant to most topics. That is why raw agreement is never reported alone. [[measures-of-agreement|Measures of Agreement]] treats this effect of prevalence, and Cohen's kappa in general, with proofs.
 
 Kappa says how much two assessors disagree. The question that matters for evaluation is what the disagreement does to the comparison of systems.
 

@@ -40,7 +40,7 @@ $$\operatorname{Var}(D) = \sigma_1^2 + \sigma_2^2 - 2\rho\,\sigma_1\sigma_2.$$
 
 Two subjects measured once each, one under each condition, give a difference whose variance is $\sigma_1^2 + \sigma_2^2$. Measurements on different subjects are independent, so the covariance term is zero. The same subject measured twice gives a difference whose variance is smaller by $2\rho\sigma_1\sigma_2$.
 
-When subjects differ a great deal from one another, a subject who is high on one measurement tends to be high on the other. Then $\rho$ is large and positive, and most of the variance cancels. What cancels is exactly the variation between subjects: the patient who sleeps badly on both drugs, or the person whose blood pressure is high on every reading.
+When subjects differ a great deal from one another, a subject who is high on one measurement tends to be high on the other. Then $\rho$ is large and positive, and most of the variance cancels. What cancels is exactly the variation between subjects: the patient who sleeps badly on both drugs, or the person whose blood pressure is high on every reading. The same identity, for yes-or-no outcomes, explains the gain in [[mcnemars-test|McNemar's test]].
 
 **Example (a negative correlation).** Pairing makes the variance of a difference larger than $\sigma_1^2 + \sigma_2^2$ exactly when $\rho$ is negative: then $-2\rho\sigma_1\sigma_2$ is positive and adds to the variance. That would happen if subjects who are high on one measurement tended to be low on the other. It is rare for two measurements of the same quantity on the same person, but the identity shows that pairing helps only through a positive correlation.
 

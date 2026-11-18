@@ -52,7 +52,7 @@ This is the course's last unit, and it draws on most of the earlier ones:
 - it rests on [[binomial-distribution|the binomial distribution]], [[normal-distribution|the normal distribution]] and [[central-limit-theorem|the central limit theorem]];
 - the sign test in [[nonparametric-methods|Nonparametric Methods]] is its exact binomial test with $p_0 = 1/2$.
 
-Relative risks and odds ratios, introduced in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], are estimated with adjustment for other variables by the library's [[logistic-regression|Logistic Regression]]. Sensitivity, specificity and predictive values are proportions too; they are in [[screening-and-diagnostic-tests|Screening and Diagnostic Tests]]. The library's [[a-statistical-approach-to-model-evaluations|notes on error bars for evals]] apply the standard error of a proportion to language model benchmarks.
+Relative risks and odds ratios, introduced in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], are estimated with adjustment for other variables by the library's [[logistic-regression|Logistic Regression]]. Tables larger than $2 \times 2$, paired and stratified tables, and agreement between raters are in the library's [[categorical-data-analysis|Categorical Data Analysis]]. Sensitivity, specificity and predictive values are proportions too; they are in [[screening-and-diagnostic-tests|Screening and Diagnostic Tests]]. The library's [[a-statistical-approach-to-model-evaluations|notes on error bars for evals]] apply the standard error of a proportion to language model benchmarks.
 
 ## References
 

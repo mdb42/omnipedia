@@ -160,7 +160,7 @@ Every modeling decision that changes flexibility moves a model along the curve:
 
 - **The form of the model**: polynomial degree, interaction terms, the number of inputs. Each added coefficient adds variance, and adds value only if it removes enough bias.
 - **Smoothing parameters**: $k$ in nearest neighbors, the depth of a tree, the number of hidden units in a network.
-- **Regularization**: ridge regression and the lasso keep all the inputs but shrink their coefficients toward zero. A shrunken fit is biased, deliberately, and has lower variance; if the decrease in variance exceeds the increase in squared bias, its test error is lower (Hastie et al., 2009, §7.3). The default penalty in scikit-learn's logistic regression, noted in [[logistic-regression|Logistic Regression]], is an example.
+- **Regularization**: [[ridge-and-lasso-regression|ridge regression and the lasso]] keep all the inputs but shrink their coefficients toward zero. A shrunken fit is biased, deliberately, and has lower variance; if the decrease in variance exceeds the increase in squared bias, its test error is lower (Hastie et al., 2009, §7.3). The default penalty in scikit-learn's logistic regression, noted in [[logistic-regression|Logistic Regression]], is an example.
 - **Averaging**: [[bagging|bagging]] and [[random-forests|random forests]] average many flexible models fitted to resampled data, which reduces variance with little increase in bias. [[boosting|Boosting]] builds a flexible model from many rigid ones, reducing bias step by step.
 - **More data**, which lowers variance at every level of flexibility, as the simulation showed.
 

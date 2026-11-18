@@ -14,7 +14,8 @@ Stricter than pagecheck.py, whose rounding (fmt) it reuses:
                                                 # number matches the value and that the snippet is on the page
     page.done()                                 # asserts that nothing was missing
 
-A value registered with show() is rounded half up from its exact binary value, or exactly from a Fraction.
+A value registered with show() is rounded as pagecheck.fmt rounds it: half up from its exact value, a
+Fraction exactly and a float as the decimal of its shortest repr.
 """
 import re
 from pathlib import Path

@@ -207,7 +207,7 @@ For the ten corps, the 122 deaths in 200 corps-years give a mean of $\bar{x} = 0
 | Observed | 109 | 65 | 22 | 3 | 1 | 0 |
 | Expected, Poisson(0.61) | 108.7 | 66.3 | 20.2 | 4.1 | 0.6 | 0.1 |
 
-The expected values agree to the decimal with those Bortkiewicz printed and with Fisher's (1925; 2nd ed. 1928, §15, Table 4). The sample variance of the 200 counts, with divisor $n - 1$, is 0.6110, against the mean 0.6100: a ratio of 1.0016.
+The expected values agree to the decimal with those Bortkiewicz printed and with Fisher's (1925; 2nd ed. 1928, §15, Table 4). [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]] tests this fit, with the mean estimated from the data. The sample variance of the 200 counts, with divisor $n - 1$, is 0.6110, against the mean 0.6100: a ratio of 1.0016.
 
 **Example (pooling units with different rates).** Suppose the fourteen corps had different rates of fatal kicks, and their counts were pooled as if they shared one rate. The pooled counts would then show more years with no deaths than a single Poisson distribution with the pooled mean, and a larger variance. Low-rate corps add zeros and high-rate corps add large counts. Both statements can be proved. For the zeros: with rates $\lambda_1, \ldots, \lambda_m$ and equally many years from each corps, the pooled probability of a year with no death is the average of the $e^{-\lambda_i}$. The arithmetic mean of positive numbers is at least their geometric mean, so
 

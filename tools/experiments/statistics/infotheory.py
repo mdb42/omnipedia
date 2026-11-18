@@ -125,11 +125,10 @@ def reuters_train():
 
 
 def half_up(x, places):
-    """Format a float to `places` decimals. The float is formatted from its exact decimal expansion
-    (decimal.Decimal(x)), rounding half up, so the result does not depend on the platform's printf."""
-    from decimal import ROUND_HALF_UP, Decimal
-    q = Decimal(1).scaleb(-places)
-    return f'{Decimal(x).quantize(q, rounding=ROUND_HALF_UP):,}'
+    """Format a value to `places` decimals by pagecheck.py's rule: half up (away from zero) from the exact
+    value, a Fraction exactly and a float as the decimal of its shortest repr."""
+    from pagecheck import plain
+    return plain(x, places)
 
 
 class Page:

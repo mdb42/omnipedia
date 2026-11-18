@@ -53,18 +53,20 @@ missing = []
 
 
 def half_up(value, places):
-    """An exact non-negative Fraction rounded half-up to the given number of decimal places, as a string."""
-    assert isinstance(value, Fr) and value >= 0
-    k = math.floor(value * 10 ** places + Fr(1, 2))
+    """An exact Fraction rounded half up (away from zero) to the given number of decimal places, as a string."""
+    assert isinstance(value, Fr)
+    k = math.floor(abs(value) * 10 ** places + Fr(1, 2))
     whole, part = divmod(k, 10 ** places)
-    return f'{whole}.{part:0{places}d}'
+    sign = '-' if value < 0 and k else ''
+    return f'{sign}{whole:,}.{part:0{places}d}' if places else f'{sign}{whole:,}'
 
 
 def chk(value, shown):
     """Assert that value, rounded as the page rounds it, is the string shown, and that the page shows it.
-    A Fraction (every simulated median and quartile) is rounded half-up exactly; a float is formatted."""
+    A Fraction (every simulated median and quartile) is rounded half-up exactly; a float stands for the
+    decimal of its shortest repr, which is rounded half up exactly (the rule of statistics/pagecheck.py)."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
-    got = half_up(value, places) if isinstance(value, Fr) else f'{float(value):,.{places}f}'
+    got = half_up(value if isinstance(value, Fr) else Fr(repr(float(value))), places)
     assert got == shown, (got, shown)
     if shown not in section:
         missing.append(shown)
