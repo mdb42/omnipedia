@@ -280,3 +280,17 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # exact and simulated sizes, Benavoli et al.'s Example 2, twelve Cranfield runs (needs
                                          # ir_datasets: run with the .venv); writes data/comparing-systems-across-tasks.json
     Figures: tools/figures/rating-models-from-pairwise-comparisons.py and tools/figures/comparing-systems-across-tasks.py.
+
+## Statistics of Model Evaluation unit: pairwise ratings and comparisons across tasks (writer D)
+
+    pairdata.py                          # shared module, not run: MT-bench human and GPT-4 judge pairwise votes
+                                         # (lmsys/mt_bench_human_judgments, CC BY 4.0, revision f7d2896...), fetched as JSON
+                                         # rows into <system temp>/mt-bench-judgments/, SHA-256 pinned; votes(split)
+    rating-models-from-pairwise-comparisons.py  # Bradley-Terry by Zermelo/MM and Newton, SEs, question cluster bootstrap
+                                         # (30 seeds x 1,000), coverage (30 x 1,000), ties (half wins, Davidson), fit, Elo over
+                                         # 30 orders, GPT-4 judge, MMLU-derived pairs (needs evaldata); system Python, about 3 min;
+                                         # writes data/rating-models-from-pairwise-comparisons.json
+    comparing-systems-across-tasks.py    # Friedman (tie-corrected), Iman-Davenport, Nemenyi, Wilcoxon + Holm, pool dependence,
+                                         # exact and simulated sizes, Benavoli et al.'s Example 2, twelve Cranfield runs (needs
+                                         # ir_datasets: run with the .venv); writes data/comparing-systems-across-tasks.json
+    Figures: tools/figures/rating-models-from-pairwise-comparisons.py and tools/figures/comparing-systems-across-tasks.py.
