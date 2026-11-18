@@ -10,6 +10,7 @@ import math
 from fractions import Fraction
 
 import numpy as np
+from scipy import stats
 
 import evaldata
 from pagecheck import fmt
@@ -159,15 +160,66 @@ page.show('davinci-002 variance reduction limit %', 100 * red_lim, 1)
 shares = [100 * row['e_sig2'] / (row['v_x'] + row['e_sig2']) for row in rows]
 page.show('noise share min', min(shares), 1)
 page.show('noise share max', max(shares), 1)
+# ---- what differs between the three trials: the published prompts ---------------------------------
+# HELM's scenario_state.json holds every prompt. Pinned here (GCS generation, SHA-256 of stored bytes).
+PROMPT_PINS = {
+    ('openai_text-davinci-002', 'abstract_algebra'): '1775006238523347 4d4619a881d73443c0e6b317dcfcb72d9896e22abf9c07fc107840dfbd0e68f2',
+    ('openai_text-davinci-002', 'college_chemistry'): '1775057343502569 0e278d7837ea51b7bb21d15e83a44fa75d36995a5838f902318e8d8c7809f17d',
+    ('openai_text-davinci-002', 'computer_security'): '1775067765763567 3ae8361c4d65ef2a58389211e8f5f0e360b4ed686eb93b568691c3b837055b8a',
+    ('openai_text-davinci-002', 'econometrics'): '1774923145200082 27a99bb8351c0b8fcbe51d2385fcaf801af4e29a35f8e69474ae2e0f1004b3f1',
+    ('openai_text-davinci-002', 'us_foreign_policy'): '1775077578746866 56200caef1a1504907efaa394635aca7c159c48d9dbec95fbb998396e96b582f',
+    ('openai_davinci', 'abstract_algebra'): '1774954365740379 a4bffb63e16368b7f19c40ca68eac5b363b8251303f2792212669870e2abf347',
+    ('openai_davinci', 'college_chemistry'): '1775014179531044 4dc62f08f0534faf4e253682928bd5174c8b183da694786c04ed97543d951e9c',
+    ('openai_davinci', 'computer_security'): '1774954360696720 6717985cecd118b85a6faf5ea5a433da6c27cd53af70ea1e0c4eb30f5cdb539f',
+    ('openai_davinci', 'econometrics'): '1775027824965854 ecf2e8a070ce4e8f584542d8bcd2fce41e7dbb5bdfc1917f1a3990d2a2ddbf2e',
+    ('openai_davinci', 'us_foreign_policy'): '1775002025732322 fc2fe31e6b9d526ac45e894369fc135be1d286afe8722eff73150f9c064a722a',
+}
+orders = {}
+for (mdl, subj), pin in PROMPT_PINS.items():
+    path = evaldata._classic_path(mdl, subj).replace('per_instance_stats.json', 'scenario_state.json')
+    st = evaldata._fetch(path, pin)
+    per_trial = {}
+    for rs in st['request_states']:
+        if rs['instance'].get('perturbation'):
+            continue
+        blocks = rs['request']['prompt'].split('\n\nQuestion: ')
+        examples = tuple(b.split('\n')[0] for b in blocks[1:-1])
+        per_trial.setdefault(rs['train_trial_index'], set()).add(examples)
+    assert sorted(per_trial) == [0, 1, 2]
+    for t, ex in per_trial.items():
+        assert len(ex) == 1, (mdl, subj, t)              # one order per trial, shared by all questions
+    seq = [next(iter(per_trial[t])) for t in range(3)]
+    assert all(len(x) == 5 for x in seq)
+    assert len({frozenset(x) for x in seq}) == 1          # the same five examples in every trial
+    assert len(set(seq)) == 3                             # in three different orders
+    orders[(mdl, subj)] = seq
+for subj in evaldata.CLASSIC_SUBJECTS:                    # the same orders for both models
+    assert orders[('openai_text-davinci-002', subj)] == orders[('openai_davinci', subj)]
+print('prompts: every trial shows the same five examples, in three different orders, shared across models')
+
 for mdl in ('openai_curie', 'together_gpt-j-6b', 'openai_davinci', 'together_opt-175b'):
     page.show(f'share {mdl}', shares[c.models.index(mdl)], 1)
 # Shared examples: each trial uses one draw of examples for all questions of a subject. Compare the
 # spread of the three trial accuracies with what independent per-question noise alone would give.
 acc3 = [Fraction(int(c.correct[c.models.index('openai_text-davinci-002')][t].sum()), nq) for t in range(3)]
 sd_trials = float(np.std([float(a) for a in acc3], ddof=1))
-page.show('sd of trial accuracies (points)', 100 * sd_trials, 2)
-page.show('independent-noise sd per trial (points)', 100 * math.sqrt(D['e_sig2'] / nq), 2)
-assert sd_trials < math.sqrt(D['e_sig2'] / nq)
+ratios_tv = []
+for k, mdl in enumerate(c.models):
+    accs = c.correct[k].astype(float).mean(axis=1)               # three trial accuracies
+    ratios_tv.append(float(accs.var(ddof=1)) / (rows[k]['e_sig2'] / nq))
+    print(f'  trial-variance ratio {nice(mdl)}: {ratios_tv[-1]:.2f}')
+mean_ratio = math.fsum(ratios_tv) / len(ratios_tv)
+page.show('mean trial-variance ratio', mean_ratio, 2)
+page.show('min trial-variance ratio', min(ratios_tv), 2)
+assert min(ratios_tv) == ratios_tv[c.models.index('openai_text-davinci-002')]
+page.show('max trial-variance ratio', max(ratios_tv), 1)
+assert max(ratios_tv) == ratios_tv[c.models.index('together_gpt-j-6b')]
+# pooled: mean of eight chi2_2/2 variables ~ chi2_16/16 under no shared effect; one-sided 95% upper limit
+upper = mean_ratio * 16 / stats.chi2.ppf(0.05, 16)
+page.show('upper limit of ratio', upper, 1)
+shared = (upper - 1) * D['e_sig2'] / nq                          # shared variance per trial at that limit
+k3 = D['se_k3'] ** 2
+page.show('share added to K=3 variance %', 100 * (shared / 3) / k3, 0)
 
 # ---- near 0 or 1: exact coverage ---------------------------------------------------------------
 G4 = 'openai_gpt-4-0613'

@@ -107,6 +107,16 @@ O = rows['allenai_olmo-7b']
 page.show('olmo acc %', 100 * O['acc'], 2)
 page.show('olmo ratio', O['se_cr'] / O['se_naive'], 1)
 page.show('olmo rho', O['rho'], 3)
+# OLMo: how much of the spread of its subject accuracies would sampling alone give? Binomial counts
+# with OLMo's overall accuracy in subjects of MMLU's sizes; median SD over 2,000 draws (seed 33,000,000).
+so = r.score('allenai_olmo-7b').astype(float)
+acc_o = np.bincount(g, weights=so) / sizes
+sd_o = float(acc_o.std(ddof=1))
+rng = np.random.default_rng(33_000_000)
+sim = rng.binomial(sizes, so.mean(), size=(2000, G)) / sizes
+sd_noise = float(np.median(sim.std(axis=1, ddof=1)))
+page.show('olmo subject sd', 100 * sd_o, 1)
+page.show('olmo noise sd', 100 * sd_noise, 1)
 page.ctx('olmo subject range', f"range only from {fmt(100 * O['min_subject'], 0)}% to {fmt(100 * O['max_subject'], 0)}%")
 # Miller (2024) Table 3 (illustrative): questions / clusters for DROP, RACE-H, MGSM
 msizes = [Fraction(9622, 588), Fraction(3498, 1045), Fraction(2500, 250)]
@@ -148,9 +158,13 @@ mu = T.sum() / n
 assert abs(mu - L['acc']) < 1e-15
 REPS = 2000
 table = {}
+BIG = [r.subjects.index('professional_law'), r.subjects.index('moral_scenarios')]
+split = {}
 for Gs in (5, 10, 20, 40):
     tq = stats.t.ppf(0.975, Gs - 1)
     res = {'naive': [], 'cr': [], 'cr1t': []}
+    cnt = {k: [0, 0] for k in (0, 1, 2)}          # draws and covering draws, by how many of BIG are drawn
+    high = low = 0
     for seed in range(30):
         rng = np.random.default_rng(31_000_000 + 100 * Gs + seed)
         pick = rng.integers(0, G, size=(REPS, Gs))
@@ -163,10 +177,35 @@ for Gs in (5, 10, 20, 40):
         for name, half in (('naive', Z975 * np.sqrt(v_naive)), ('cr', Z975 * np.sqrt(v_cr)),
                            ('cr1t', tq * np.sqrt(v_cr * Gs / (Gs - 1)))):
             res[name].append(Fraction(int((np.abs(mean - mu) <= half).sum()), REPS))
+        nbig = sum((pick == j).any(axis=1).astype(int) for j in BIG)
+        hw = tq * np.sqrt(v_cr * Gs / (Gs - 1))
+        hit = np.abs(mean - mu) <= hw
+        high += int((mean - hw > mu).sum())
+        low += int((mean + hw < mu).sum())
+        for k in (0, 1, 2):
+            cnt[k][0] += int((nbig == k).sum())
+            cnt[k][1] += int((hit & (nbig == k)).sum())
+    split[Gs] = (cnt, Fraction(high, 30 * REPS), Fraction(low, 30 * REPS))
+    print(f'  G={Gs} split: neither {cnt[0][1]}/{cnt[0][0]}, one {cnt[1][1]}/{cnt[1][0]}, both {cnt[2][1]}/{cnt[2][0]}; '
+          f'above {float(split[Gs][1]):.3f} below {float(split[Gs][2]):.3f}')
     table[Gs] = {k: median_iqr(v) for k, v in res.items()}
     cells = ' | '.join(f'{fmt(m, 3)} ({fmt(a, 3)} to {fmt(b, 3)})' for m, a, b in table[Gs].values())
     print(f'G={Gs}: {cells}')
     page.ctx(f'coverage G={Gs}', f'| {Gs} | {cells} |')
+
+for Gs in (5, 40):
+    cnt, hi_, lo_ = split[Gs]
+    page.show(f'G={Gs} coverage when neither', Fraction(cnt[0][1], cnt[0][0]), 2)
+    page.show(f'G={Gs} share of draws with neither %', 100 * Fraction(cnt[0][0], 30 * REPS), 0)
+    page.show(f'G={Gs} above %', 100 * hi_, 1)
+    page.show(f'G={Gs} below %', 100 * lo_, 1)
+cnt40 = split[40][0]
+page.show('G=40 coverage when exactly one', Fraction(cnt40[1][1], cnt40[1][0]), 2)
+for Gs in (5, 10, 20, 40):
+    assert split[Gs][1] > split[Gs][2]                      # misses mostly on the high side
+    c0 = Fraction(split[Gs][0][0][1], split[Gs][0][0][0])
+    c1 = Fraction(split[Gs][0][1][1], split[Gs][0][1][0])
+    assert c0 < c1                                          # draws with neither cover worst
 
 # Balanced variant: each subject cut to its first 100 questions (HELM instance-id order), so that
 # every cluster has 100 questions; target = the mean over the 57 x 100 questions.
