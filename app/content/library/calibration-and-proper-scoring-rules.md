@@ -16,7 +16,7 @@ Here is the route. First we define calibration for a model's confidence in its c
 Two sources supply probabilities, both on MMLU (Hendrycks et al., 2021), whose questions have four options.
 
 - **HELM Classic.** For eight models HELM (Liang et al., 2023) recorded, on each of 514 questions from five MMLU subjects, the answer letter the model produced and the probability the model gave that letter, which HELM calls `max_prob`. HELM ran each question three times with the same five prompt examples in three different orders; we use the first run. These probabilities are over the model's whole vocabulary, so they need not sum to 1 over the four letters, and a model can give its chosen letter less than 0.25.
-- **A small open model.** HELM Classic gives only the chosen letter's probability. To have each model's full distribution over the four options, the unit's script `mmlu_small_model.py` ran Qwen2.5-0.5B (the base model, pinned at revision 060db6499f32faf8b98477b0a26969ef7d8b9987) on a random sample of 4,000 of the 14,042 MMLU test questions, zero-shot, in the prompt format of the MMLU authors' code. One forward pass gives the exact probability of each answer letter as the next token. We renormalize the four letters' probabilities to sum to 1. A sample rather than all questions keeps the run near half an hour on the machine's shared processors.
+- **A small open model.** HELM Classic gives only the chosen letter's probability. To have each model's full distribution over the four options, the unit's script `mmlu_small_model.py` ran Qwen2.5-0.5B (Yang et al., 2024; the base model, pinned at revision 060db6499f32faf8b98477b0a26969ef7d8b9987) on a random sample of 4,000 of the 14,042 MMLU test questions, zero-shot, in the prompt format of the MMLU authors' code. One forward pass gives the exact probability of each answer letter as the next token. We renormalize the four letters' probabilities to sum to 1. A sample rather than all questions keeps the run near half an hour on the machine's shared processors.
 
 The HELM models, with each one's accuracy and mean confidence on the 514 questions:
 
@@ -137,7 +137,7 @@ $$E[L(P, Y)] = E[e(\Pi)] + E[d(P, \Pi)].$$
 
 For the first term, $S(\bar{\pi}, q)$ is linear in $q$, so $E[S(\bar{\pi}, \Pi)] = S(\bar{\pi}, E[\Pi]) = S(\bar{\pi}, \bar{\pi}) = e(\bar{\pi})$. Hence $E[e(\Pi)] = E[S(\bar{\pi}, \Pi)] - E[S(\bar{\pi}, \Pi) - S(\Pi, \Pi)] = e(\bar{\pi}) - E[d(\bar{\pi}, \Pi)]$. Both divergences are nonnegative because the rule is proper. $\square$
 
-For the Brier score, Theorem 2 makes each term explicit: reliability is $E\sum_i(P_i - \Pi_i)^2$, resolution $E\sum_i(\Pi_i - \bar{\pi}_i)^2$, the variance of the calibrated forecast, and uncertainty $1 - \sum_i \bar{\pi}_i^2$. Bröcker notes that the decomposition is well known for the Brier score, for which he cites the forecast verification literature of Murphy and Winkler. On data, $\Pi$ is unknown, and the standard empirical version groups forecasts that take the same value.
+For the Brier score, Theorem 2 makes each term explicit: reliability is $E\sum_i(P_i - \Pi_i)^2$, resolution $E\sum_i(\Pi_i - \bar{\pi}_i)^2$, the variance of the calibrated forecast, and uncertainty $1 - \sum_i \bar{\pi}_i^2$. Bröcker notes that the decomposition is well known for the Brier score, for which he cites forecast verification work by Murphy and Winkler, among others. On data, $\Pi$ is unknown, and the standard empirical version groups forecasts that take the same value.
 
 **Corollary (the decomposition on data).** Suppose $n$ binary forecasts take finitely many values $f_1, \dots, f_K$, with $n_k$ forecasts equal to $f_k$, of which a share $\bar{o}_k$ came true, and overall share $\bar{o}$. Then the average binary Brier score $\frac{1}{n}\sum (f - y)^2$ equals
 
@@ -164,7 +164,7 @@ The reliability term is a calibration measure, but most evaluations report a dif
 
 $$\text{ECE} = \sum_{b} \frac{n_b}{n}\,\lvert \bar{o}_b - \bar{c}_b \rvert,$$
 
-the weighted mean absolute gap. Naeini, Cooper and Hauskrecht (2015) introduced it with 10 bins; Guo et al. (2017, Equation 3) define it with $M$ equal-width bins and report it with 15. Kadavath et al. used ten bins with equal numbers of predictions, as the [[language-models-mostly-know-what-they-know|library's note on their paper]] records.
+the weighted mean absolute gap. Naeini, Cooper and Hauskrecht (2015) defined it, with 10 bins in their experiments; Guo et al. (2017, Equation 3) define it with $M$ equal-width bins and report it with 15. Kadavath et al. (2022, Section 1) use ten bins with equal numbers of predictions, as the [[language-models-mostly-know-what-they-know|library's note on their paper]] records.
 
 {{figure: reliability.svg | Reliability diagrams (ten equal-width bins; the area of each point is proportional to the number of questions in it) for three HELM models on 514 MMLU questions, and for Qwen2.5-0.5B on 2,000 held-out questions before and after temperature scaling. Notice that davinci's points scatter around the diagonal, text-davinci-003 sits far below it, with most questions in its top bin (overconfident), and temperature scaling brings the small model's points closer to the diagonal without changing any answer. The last panel shows the median ECE (fifteen bins) of a perfectly calibrated model with davinci's or text-davinci-003's confidences, against the number of questions: it falls like one over the square root of n and is about 0.1 at 100 questions.}}
 
@@ -339,10 +339,13 @@ Calibrated probabilities have a further use. When a model's probability of a beh
 - Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. *Monthly Weather Review*, 78(1), 1–3.
 - Bröcker, J. (2009). Reliability, sufficiency, and the decomposition of proper scores. *Quarterly Journal of the Royal Meteorological Society*, 135(643), 1512–1519. https://doi.org/10.1002/qj.456. arXiv:0806.0813.
 - Gneiting, T., and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association*, 102(477), 359–378. https://doi.org/10.1198/016214506000001437
-- Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On calibration of modern neural networks. In *Proceedings of the 34th International Conference on Machine Learning*, PMLR 70. arXiv:1706.04599.
+- Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On calibration of modern neural networks. In *Proceedings of the 34th International Conference on Machine Learning*, PMLR 70 (pp. 1321–1330). arXiv:1706.04599.
 - Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., and Steinhardt, J. (2021). Measuring massive multitask language understanding. In *International Conference on Learning Representations (ICLR)*. arXiv:2009.03300.
+- Kadavath, S., Conerly, T., Askell, A., Henighan, T., Drain, D., et al. (2022). Language Models (Mostly) Know What They Know. arXiv:2207.05221.
 - Kumar, A., Liang, P., and Ma, T. (2019). Verified uncertainty calibration. In *Advances in Neural Information Processing Systems 32 (NeurIPS 2019)*. arXiv:1909.10155.
 - Liang, P., Bommasani, R., Lee, T., et al. (2023). Holistic evaluation of language models. *Transactions on Machine Learning Research*. arXiv:2211.09110.
+- McCarthy, J. (1956). Measures of the value of information. *Proceedings of the National Academy of Sciences*, 42(9), 654–655. https://doi.org/10.1073/pnas.42.9.654
 - Naeini, M. P., Cooper, G. F., and Hauskrecht, M. (2015). Obtaining well calibrated probabilities using Bayesian binning. In *Proceedings of the Twenty-Ninth AAAI Conference on Artificial Intelligence* (pp. 2901–2907).
+- Roelofs, R., Cain, N., Shlens, J., and Mozer, M. C. (2022). Mitigating bias in calibration error estimation. In *Proceedings of the 25th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 151 (pp. 4036–4054). arXiv:2012.08668.
+- Savage, L. J. (1971). Elicitation of personal probabilities and expectations. *Journal of the American Statistical Association*, 66(336), 783–801. https://doi.org/10.1080/01621459.1971.10482346
 - Yang, A., et al. (Qwen Team) (2024). Qwen2.5 technical report. arXiv:2412.15115. Model used: Qwen/Qwen2.5-0.5B, Hugging Face revision 060db6499f32faf8b98477b0a26969ef7d8b9987.
-- Roelofs, R., Cain, N., Shlens, J., and Mozer, M. C. (2022). Mitigating bias in calibration error estimation. In *Proceedings of the 25th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 151. arXiv:2012.08668.
