@@ -151,6 +151,39 @@ chk('perm CI lo', lo, 2, near='nverting')
 chk('perm CI hi', hi, 2, near='nverting')
 chk('t CI lo', d.mean() - tc * se, 2, near='interval, which assumes')
 chk('t CI hi', d.mean() + tc * se, 2, near='interval, which assumes')
+# Exact accepted set. The p-value can change only at means of subsets of the differences (see the page);
+# evaluate it exactly, in integers, at every such breakpoint and at the midpoints between them.
+SCALE = 10 * 2520                     # differences are in tenths; subset sizes 1..10 divide 2520
+bps = set()
+for mask in range(1, 1024):
+    idxs = [i for i in range(10) if mask >> i & 1]
+    bps.add(Fr(int(d10[idxs].sum()), 10 * len(idxs)))
+bps = sorted(bps)
+gaps = [b - a for a, b in zip(bps, bps[1:])]
+print(f'{len(bps)} breakpoints from {bps[0]} to {bps[-1]}; smallest gap {float(min(gaps)):.5f}')
+assert bps[0] == 0 and bps[-1] == Fr(46, 10)
+assert min(gaps) > Fr(1, 1000)
+
+
+def p_exact(delta):
+    """Two-sided sign-flip p-value at a rational delta, in exact integer arithmetic."""
+    sc = [v * SCALE * 4 for v in (Fr(int(t), 10) - delta for t in d10)]
+    assert all(v.denominator == 1 for v in sc)
+    e = np.array([int(v) for v in sc], dtype=np.int64)
+    st = S10 @ np.abs(e)
+    return Fr(int((np.abs(st) >= abs(int(e.sum()))).sum()), 1024)
+
+
+pts = bps + [(a + b) / 2 for a, b in zip(bps, bps[1:])]
+acc = sorted(t for t in pts if p_exact(t) > Fr(5, 100))
+assert acc[0] == Fr(5, 6) and acc[-1] == Fr(37, 15)
+assert all(p_exact(t) > Fr(5, 100) for t in pts if acc[0] <= t <= acc[-1])   # connected
+assert p_exact(Fr(-1)) <= Fr(5, 100) and p_exact(Fr(5)) <= Fr(5, 100)   # constant beyond the extreme breakpoints
+print(f'exact accepted set [{acc[0]}, {acc[-1]}]')
+page.text('exact lo', '5/6', near='exact accepted set')
+page.text('exact hi', '37/15', near='exact accepted set')
+chk('min gap', min(gaps), 4, near='apart')
+chk('n breakpoints', len(bps), 0, near='distinct subset means')
 
 # ---------------------------------------------------------------- Part 3: Monte Carlo p-value
 print('\n=== Part 3: level of b/B ===')

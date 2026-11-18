@@ -270,6 +270,20 @@ chk('Evj4', Evj4, 3, near='Tukey')
 chk('VarS4', VarS4, 3, near='Tukey')
 chk('diff4', Evj4 - VarS4, 3, near='Tukey')
 chk('34V2', Fr(3, 4) * (Vk[2] + 2 * Vk[3]), 3, near='Tukey')
+# the sample total of the same values: E v_J below Var(S_4)
+Evj_tot = Fr(0)
+tots = []
+for xs in itertools.product(support, repeat=4):
+    loo = [sum(xs) - xs[i] for i in range(4)]
+    mb = sum(loo) / 4
+    Evj_tot += Fr(3, 4) * sum((l_ - mb) ** 2 for l_ in loo) / 81
+    tots.append(sum(xs))
+Et = sum(tots) / 81
+Var_tot = sum((t_ - Et) ** 2 for t_ in tots) / 81
+print(f'sample total: E v_J = {Evj_tot}, Var(S_4) = {Var_tot}')
+assert Evj_tot == Fr(7, 2) and Var_tot == Fr(56, 9)
+page.text('total Evj', '7/2', near='sample total')
+page.text('total var', '56/9', near='sample total')
 
 print('\n--- Efron-Stein for the correlation, NHANES population, n = 12 ---')
 ap = pop.age.to_numpy(float)

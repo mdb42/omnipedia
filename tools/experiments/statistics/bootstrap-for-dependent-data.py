@@ -66,6 +66,15 @@ def cbb_var(gc, n, l):
     return tot / n
 
 
+def expected_nvar(Gam, l):
+    # E[n Var_*] = sum_h w_h E[gamma_c(h)], E[gamma_c(h)] = (1/n) sum_s A[s+h, s], A = C Gam C, C the centering matrix
+    nn = Gam.shape[0]
+    C = np.eye(nn) - 1 / nn
+    A = C @ Gam @ C
+    eg = [np.trace(np.roll(A, -h, axis=0)) / nn for h in range(l)]
+    return eg[0] + 2 * math.fsum((1 - h / l) * eg[h] for h in range(1, l))
+
+
 # ---------------------------------------------------------------- Part 1
 print('=== Part 1: Iowa weekly deaths ===')
 cancer, allc = ledata.iowa_weekly()
@@ -183,7 +192,24 @@ for nm, Xd in designs_.items():
         chk('resid acf1', acov(res, 1) / acov(res, 0), 2, near='remainder')
         chk('resid min', min(decomp[nm]), 1, near='remainder')
         chk('resid max', max(decomp[nm]), 1, near='remainder')
-        assert sum(v < iid_se for v in decomp[nm]) >= 4      # 'mostly below 2.65'
+        # The fit itself biases the remainder's bootstrap variance downward. For white noise of variance 1
+        # passed through the same least-squares fit, the residuals have covariance R = I - X X^+, and the
+        # exact expected n Var_* is expected_nvar(R, l), against the true n Var(mean) = 1.
+        Rm = np.eye(n) - Xd @ np.linalg.pinv(Xd)
+        fac = [expected_nvar(Rm, l) for l in Lsd]
+        corr_ = [v / math.sqrt(f) for v, f in zip(decomp[nm], fac)]
+        print('white noise through the fit, E[n Var*]:', [round(f, 3) for f in fac])
+        print('Proposition 1 (no fit), 1 - l/n:      ', [round(1 - l / n, 3) for l in Lsd])
+        print('remainder SEs divided by sqrt(factor):', [round(v, 2) for v in corr_])
+        for l, f in zip(Lsd, fac):
+            if l in (52, 104):
+                chk(f'wn factor {l}', f, 2, near='white noise')
+                chk(f'prop1 factor {l}', Fr(n - l, n), 2, near='white noise')
+        page.text('corrected row', '| both removed, allowing for the fit | ' + ' | '.join(f'{u:.2f}' for u in corr_) + ' |')
+        mid = [c for l, c in zip(Lsd, corr_) if 13 <= l <= 52]
+        chk('corr min', min(mid), 1, near='llowing for the fit in this way')
+        chk('corr max', max(mid), 1, near='llowing for the fit in this way')
+        assert all(c > iid_se for c in mid)          # 'slightly above the raw 2.65'
     if nm == 'season removed':
         chk('season-removed acf1', acov(res, 1) / acov(res, 0), 2, near='cycle cuts')
 for nm, v in decomp.items():
@@ -213,19 +239,26 @@ chk('effective n', Fr(312, 4), 0, section='Worked problems', near='About')
 Ls2 = [1, 2, 4, 8, 13, 26, 52]
 
 
-def expected_nvar(Gam, l):
-    # E[n Var_*] = sum_h w_h E[gamma_c(h)], E[gamma_c(h)] = (1/n) sum_s A[s+h, s], A = C Gam C, C the centering matrix
-    nn = Gam.shape[0]
-    C = np.eye(nn) - 1 / nn
-    A = C @ Gam @ C
-    eg = [np.trace(np.roll(A, -h, axis=0)) / nn for h in range(l)]
-    return eg[0] + 2 * math.fsum((1 - h / l) * eg[h] for h in range(1, l))
-
-
 # the identity E[n Var_*] = sigma^2 (1 - l/n) for uncorrelated data, checked exactly with Gam = I
 for l in (1, 2, 13, 52, 104, 156):
     assert abs(expected_nvar(np.eye(N2), l) - (1 - l / N2)) < 1e-9
 GamAR = g0 * phi ** np.abs(np.subtract.outer(np.arange(N2), np.arange(N2)))
+varbar = GamAR.sum() / N2 ** 2
+assert abs(varbar - var_true) < 1e-12
+
+
+def general_formula(Gam, l):
+    # Proposition 1: E[n Var_*] = sum_{|h|<l} (1 - |h|/l) c(h) - l Var(mean), c(h) = (1/n) sum_s Cov(X_s, X_{s+h}) on the circle
+    nn = Gam.shape[0]
+    c = [np.trace(np.roll(Gam, -h, axis=0)) / nn for h in range(l)]
+    return c[0] + 2 * math.fsum((1 - h / l) * c[h] for h in range(1, l)) - l * Gam.sum() / nn ** 2
+
+
+for l in Ls2:
+    assert abs(general_formula(GamAR, l) - expected_nvar(GamAR, l)) < 1e-9
+for l in (13, 26, 52):
+    print(f'  centering term l Var(mean) at l = {l}: {l * var_true:.3f}')
+    chk(f'centering {l}', l * var_true, 3, near='centering term')
 for l in Ls2:
     ev = expected_nvar(GamAR, l)
     sig_l = g0 * (1 + 2 * math.fsum((1 - h / l) * phi ** h for h in range(1, l)))
