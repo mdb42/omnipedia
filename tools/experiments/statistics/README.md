@@ -315,3 +315,20 @@ Either Python (NumPy, SciPy). The first load of evaldata takes about 2 minutes; 
     paired-comparisons-of-models.py      # paired tables and SEs for four pairs and all 378, clustered differences, paired
                                          # bootstrap (10,000, seed 20,261,118), paired vs unpaired error rates (30 seeds x 2,000
                                          # at n = 200, 1,000, 5,000), Classic draws, Cranfield BM25 vs TF-IDF (about 1 min)
+
+## Resampling Methods unit: the plug-in principle and bootstrap intervals
+
+System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
+
+    rsdata.py                            # shared module, not run: crp_population() (HSCRP_J, 5,146 adults, hash pinned as in
+                                         # ../applied-statistics/central-limit-theorem.py), running_sample(30, seed 20261118),
+                                         # hba1c_auc_data() (115 cases, 1,860 non-cases), auc(), delong_se()
+    plug-in-principle.py                 # CRP population and running sample; Glivenko-Cantelli distances (30 seeds 1,000 + s)
+                                         # against the DKW band; bootstrap vs true law of the root and the studentized mean
+                                         # (truth from 200,000 samples, B = 10,000, n = 10 to 400); SEs of mean, median, log mean;
+                                         # the bootstrap maximum; worked problems (exact enumeration) (about 40 s)
+    bootstrap-confidence-intervals.py    # t, percentile, basic, studentized, BC and BCa intervals on the running sample (checked
+                                         # against scipy.stats.bootstrap); BCa exactness under its model by simulation; coverage
+                                         # on CRP, n = 10 to 400, 30 runs x 2,000 samples x B = 2,000 (seeds 10,000 n + run;
+                                         # about 36 min, writes data/bootstrap-confidence-intervals.json; --reuse reads it);
+                                         # HbA1c AUC intervals (30 seeds); worked problems
