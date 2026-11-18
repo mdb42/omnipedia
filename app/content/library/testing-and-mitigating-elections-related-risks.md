@@ -93,7 +93,7 @@ The post states its own limits briefly: PVT is time- and resource-intensive, mod
 - **Model-written evaluations.** The automated evaluations here follow the approach described in [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]], which footnote 1 cites. [[discrimination-in-language-model-decisions]] also builds its test set with a language model and checks it with human raters.
 - **Written instructions at inference time.** [[the-capacity-for-moral-self-correction]] and [[discrimination-in-language-model-decisions]] measure the effect of short instructions on bias. Case study 2 is a production example of the same idea: a system prompt sentence changes behavior without retraining.
 - **Character and opinions.** The remediation against giving personal opinions on controversial political topics bears on the discussion in [[claudes-character]] (June 2024) of whether and how Claude should state views of its own.
-- **In the course wiki.** The workflow of expert judgments followed by larger automatically generated test sets resembles the construction of [[test-collections]], where human relevance judgments are expensive and pooling is used to scale them.
+- **In Academics.** The workflow of expert judgments followed by larger automatically generated test sets resembles the construction of [[test-collections]], where human relevance judgments are expensive and pooling is used to scale them.
 
 ## References
 

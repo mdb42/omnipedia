@@ -93,7 +93,7 @@ The threshold at 22B is read off curves sampled at eight model sizes, and the pa
 
 - **In the thread.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] uses written principles to produce training data; this paper gives comparable principles at inference time. [[specific-versus-general-principles-for-constitutional-ai|Specific versus General Principles]] compares broad and narrow principles in training and finds a similar dependence on scale.
 - **Background.** The models are RLHF dialogue models of the kind described in [[training-a-helpful-and-harmless-assistant-with-rlhf|Bai et al. (2022a)]]. Later Anthropic work on bias in model decisions is [[discrimination-in-language-model-decisions|Evaluating and Mitigating Discrimination in Language Model Decisions]].
-- **In the course wiki.** The bias measures are evaluation metrics with known weaknesses; the discussion of what a benchmark does and does not measure in [[retrieval-evaluation]] and [[test-collections]] applies here in a different domain.
+- **In Academics.** The bias measures are evaluation metrics with known weaknesses; the discussion of what a benchmark does and does not measure in [[retrieval-evaluation]] and [[test-collections]] applies here in a different domain.
 
 ## References
 

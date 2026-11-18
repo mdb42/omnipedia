@@ -73,7 +73,7 @@ The second histogram (titled "English-French: Unrelated samples!") skews the oth
 ## How it connects
 
 - **Within this library.** The measurement revisited here comes from [[on-the-biology-of-a-large-language-model|On the Biology of a Large Language Model]] (March 2025), summarized for a general audience in [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]]. Multilingual features in Claude 3 Sonnet's sparse autoencoders were reported in [[scaling-monosemanticity|Scaling Monosemanticity]]. The next month's update, [[circuits-updates-october-2025|Circuits Updates – October 2025]], reports features shared across another kind of format, ASCII and SVG drawings; the connection between the two is this note's.
-- **In the course wiki.** IoU is the Jaccard coefficient applied to sets of active features, the same set-overlap measure used to compare documents by their shared shingles in [[near-duplicate-detection]].
+- **In Academics.** IoU is the Jaccard coefficient applied to sets of active features, the same set-overlap measure used to compare documents by their shared shingles in [[near-duplicate-detection]].
 
 ## References
 

@@ -119,7 +119,7 @@ The conclusion lists directions: training models to decompose or to reason consi
 - **Companion paper.** [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]] introduced the early-answering and adding-mistakes tests used here.
 - **Later work.** [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] extends the biased-context approach, including a sycophancy hint, to reasoning models.
 - **Sycophancy.** The suggested-answer test and Appendix B relate to [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]] and [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]].
-- **Course wiki.** The comparison of methods on accuracy and faithfulness together is a two-objective comparison; [[pareto-dominance]] explains the frontier shown in Figure 1.
+- **In Academics.** The comparison of methods on accuracy and faithfulness together is a two-objective comparison; [[pareto-dominance]] explains the frontier shown in Figure 1.
 
 ## References
 

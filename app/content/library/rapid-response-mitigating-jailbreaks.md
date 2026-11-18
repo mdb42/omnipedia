@@ -126,7 +126,7 @@ Other limits follow from the design. The OOD variants are fixed in advance rathe
 - **Attacks tested.** [[many-shot-jailbreaking|Many-shot Jailbreaking]] is one of the six strategies, modified here with an instruction aimed at the input guard.
 - **Classifier defenses.** [[constitutional-classifiers|Constitutional Classifiers]] cites rapid response as a complementary defense. Its own classifiers are trained in advance on synthetic data from a written constitution, including automated red-teaming data, where this paper fine-tunes a guard after deployment on variants of observed attacks. [[next-generation-constitutional-classifiers|Constitutional Classifiers++]] describes the later production system. These comparisons are the note's own.
 - **Automated red teaming.** The paper relates proliferation to the automated red teaming of Perez et al. (2022), which generates new attacks rather than close variants.
-- **In the course wiki.** Choosing a blocking threshold under a fixed refusal rate is an operating-point choice of the kind discussed in [[classification-evaluation]].
+- **In Academics.** Choosing a blocking threshold under a fixed refusal rate is an operating-point choice of the kind discussed in [[classification-evaluation]].
 
 ## References
 

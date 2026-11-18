@@ -87,7 +87,7 @@ Neither study reruns this update's bioweapons task or its Claude models.
 - **Source of the method.** The update builds on the dictionary learning of [[towards-monosemanticity|Towards Monosemanticity]] and on Scaling Monosemanticity, the Claude 3 Sonnet work announced as [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]; both are in its reference list, and the Towards Monosemanticity note lists this update among later uses of dictionary features.
 - **Later classifiers on model internals.** [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] (January 2026) cites this update, beside Kantamneni et al. (2025), as work that builds classifiers from SAE features (Section 7); its own production probes are linear probes on the guarded model's activations, not on dictionary features.
 - **Data for the SAE.** The biology oversampling used here is reported in [[circuits-updates-september-2024|Circuits Updates – September 2024]], which the update links for it, and whose successor-heads item supplies the 18-layer model.
-- **Course wiki.** How to measure a classifier, including how the precision-recall balance moves with the decision threshold, is covered in [[classification-evaluation]].
+- **In Academics.** How to measure a classifier, including how the precision-recall balance moves with the decision threshold, is covered in [[classification-evaluation]].
 
 ## References
 

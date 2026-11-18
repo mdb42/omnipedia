@@ -120,7 +120,7 @@ The only printed prompt is the steering task's request, "Make a simple SVG with 
 ## How it connects
 
 - **Within this library.** The visual-features item opens by referring to [[when-models-manipulate-manifolds|When Models Manipulate Manifolds]] (October 2025), on how Claude 3.5 Haiku perceives line lengths in text. Feature steering as a way to change outputs was measured on social-bias features in [[evaluating-feature-steering|Evaluating feature steering]] and used on Claude 3 Sonnet in [[scaling-monosemanticity|Scaling Monosemanticity]]; multilingual and multimodal features were reported there too. The initialization item tests on the weakly causal crosscoders of [[sparse-crosscoders|Sparse Crosscoders]] (October 2024), which the item cites. Earlier dictionary-training changes appear in [[circuits-updates-april-2024|Circuits Updates – April 2024]] and [[circuits-updates-january-2025|Circuits Updates – January 2025]]. The previous month's [[circuits-updates-september-2025|Circuits Updates – September 2025]] reports features shared across languages; linking the two is this note's.
-- **In the course wiki.** The initialization item's use of Kaiming (He) initialization as the random component, and its argument from where activations are dense, can be read beside the treatment of weight initialization in [[activation-functions]].
+- **In Academics.** The initialization item's use of Kaiming (He) initialization as the random component, and its argument from where activations are dense, can be read beside the treatment of weight initialization in [[activation-functions]].
 
 ## References
 

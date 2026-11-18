@@ -100,7 +100,7 @@ Later work revised two of the paper's readings:
 - **Before.** [[a-general-language-assistant-as-a-laboratory-for-alignment|Askell et al. (2021)]] supplied the models, the HHH evaluation, preference model pre-training and the context-distilled model used for the base dataset.
 - **After.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] keeps the human helpfulness data and this paper's training pipeline and replaces the human harmlessness labels with labels generated from written principles. [[the-capacity-for-moral-self-correction|Ganguli et al. (2023)]] studies RLHF-trained dialogue models, citing this paper for their training, across many sizes and RLHF step counts. [[towards-understanding-sycophancy-in-language-models|Sharma et al. (2023)]] analyzes the released helpfulness data for what it rewards.
 - **Elsewhere in the library.** The red-teaming data and method are described in [[red-teaming-language-models-to-reduce-harms|Anthropic's red-teaming paper]].
-- **In the course wiki.** Crowdworker agreement with researchers is the problem of assessor disagreement covered in [[relevance-judgments]], and the side-by-side model comparisons are a form of the testing in [[online-evaluation]]. The helpfulness and harmlessness trade-off is a two-objective problem in the sense of [[pareto-dominance]].
+- **In Academics.** Crowdworker agreement with researchers is the problem of assessor disagreement covered in [[relevance-judgments]], and the side-by-side model comparisons are a form of the testing in [[online-evaluation]]. The helpfulness and harmlessness trade-off is a two-objective problem in the sense of [[pareto-dominance]].
 
 ## References
 

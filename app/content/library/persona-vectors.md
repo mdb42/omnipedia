@@ -120,7 +120,7 @@ Later work in the library extends the method. [[the-assistant-axis]] (January 20
 - **Theory.** [[the-persona-selection-model]] cites this paper as interpretability evidence that traits such as sycophancy correspond to directions that prompts and training can move.
 - **Earlier character work.** [[claudes-character]] describes training toward desired traits; this paper offers tools to measure traits, though not in Claude.
 - **Methods cited.** Many-shot prompting comes from [[many-shot-jailbreaking]]; the warning that steering has side effects cites Anthropic's [[evaluating-feature-steering]]; SAEs follow [[towards-monosemanticity]] and [[mapping-the-mind-of-a-large-language-model]]; the deployment examples include [[agentic-misalignment]].
-- **In the course wiki.** Persona vectors are a difference of class means, the same construction as a centroid classifier in [[vector-space-classification]]; comparisons between vectors use [[cosine-similarity]]; and the judge-versus-human agreement check parallels assessor agreement in [[relevance-judgments]].
+- **In Academics.** Persona vectors are a difference of class means, the same construction as a centroid classifier in [[vector-space-classification]]; comparisons between vectors use [[cosine-similarity]]; and the judge-versus-human agreement check parallels assessor agreement in [[relevance-judgments]].
 
 ## References
 

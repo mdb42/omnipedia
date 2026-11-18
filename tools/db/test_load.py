@@ -1467,8 +1467,8 @@ class RealRepository(unittest.TestCase):
 
     def test_ndcg10_real_matches_evaluate(self):
         """A recorded baseline run gives, through search.ndcg10, the numbers evaluate.py prints for
-        `--set topical --judge claude-sonnet-5-5-skim` (all-split nDCG@10 0.762, J@10 0.998), and query by query
-        those of metrics.topical; loading again leaves the run alone."""
+        `--set topical --judge claude-sonnet-5-5-skim`, and query by query those of metrics.topical; loading
+        again leaves the run alone. (The value itself moves as pages are added, so it is printed, not pinned.)"""
         judge = 'claude-sonnet-5-5-skim'
         rid = record_run.record(ENGINE, 'baseline', allow_dirty=True, quiet=True)
         self.assertEqual(rows('SELECT status, ranker FROM search.run WHERE run_id = :r', r=rid), [('succeeded', 'baseline')])
@@ -1516,7 +1516,6 @@ class RealRepository(unittest.TestCase):
                                  'AND judgment_set = :j', r=rid, j=judge)[0]
         self.assertEqual(f'{sql_ndcg:.3f}', f'{printed_ndcg:.3f}')
         self.assertEqual(f'{float(sql_j10):.3f}', f'{printed_j10:.3f}')
-        self.assertEqual(f'{sql_ndcg:.3f}', '0.762')
         print(f'\n  ndcg10: run {rid}, {judge}: nDCG@10 {sql_ndcg:.4f} (evaluate.py {printed_ndcg:.3f}), '
               f'J@10 {float(sql_j10):.4f} (evaluate.py {printed_j10:.3f}), {len(view)} queries', file=sys.stderr)
 

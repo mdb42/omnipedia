@@ -103,7 +103,7 @@ Further limits visible in the paper:
 - [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] (December 2021) provides the one- and two-layer attention-only analysis, including skip-trigrams, used for the token-level evidence.
 - [[predictability-and-surprise-in-large-generative-models|Predictability and Surprise in Large Generative Models]] (February 2022) is cited for the relevance of scaling laws to policymakers.
 - [[a-general-language-assistant-as-a-laboratory-for-alignment|A General Language Assistant as a Laboratory for Alignment]] (December 2021) describes the training settings these models share.
-- On the course wiki, [[near-duplicate-detection]] covers how repeated web pages are found with shingling and MinHash; [[scaling-the-shakespeare-gpt]] uses dropout against memorization in a small model, one of the regularizers this paper did not study.
+- On the Academics section, [[near-duplicate-detection]] covers how repeated web pages are found with shingling and MinHash; [[scaling-the-shakespeare-gpt]] uses dropout against memorization in a small model, one of the regularizers this paper did not study.
 
 ## References
 

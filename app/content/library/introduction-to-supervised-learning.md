@@ -102,7 +102,7 @@ The comparison does not mean that flexible methods are better in general. On dat
 
 ## Gaussian naive Bayes, worked by hand
 
-The course wiki's [[naive-bayes|Naive Bayes]] article derives the method for text, where each input counts a word, and [[bernoulli-naive-bayes|its companion]] covers the version that records only whether a word occurs. When the inputs are measurements, the usual choice is **Gaussian naive Bayes**: within class $k$, input $j$ is modeled as a normal distribution with its own mean $\mu_{jk}$ and standard deviation $\sigma_{jk}$, estimated from the training instances of that class (James et al., 2021, §4.4.4). Independence within the class means that the class density is the product of the input densities,
+The Academics section's [[naive-bayes|Naive Bayes]] article derives the method for text, where each input counts a word, and [[bernoulli-naive-bayes|its companion]] covers the version that records only whether a word occurs. When the inputs are measurements, the usual choice is **Gaussian naive Bayes**: within class $k$, input $j$ is modeled as a normal distribution with its own mean $\mu_{jk}$ and standard deviation $\sigma_{jk}$, estimated from the training instances of that class (James et al., 2021, §4.4.4). Independence within the class means that the class density is the product of the input densities,
 
 $$f_k(x) = \prod_{j=1}^{p} \frac{1}{\sqrt{2\pi}\,\sigma_{jk}} \exp\!\left(-\frac{(x_j - \mu_{jk})^2}{2\sigma_{jk}^2}\right),$$
 

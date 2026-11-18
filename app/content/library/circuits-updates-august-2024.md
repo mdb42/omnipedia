@@ -126,7 +126,7 @@ This section records which later Anthropic papers took up each item.
 ## How it connects
 
 - **Within this library.** The vanilla SAE and the training changes credited with fixing tanh are from [[circuits-updates-april-2024|Circuits Updates – April 2024]], which this update links. [[circuits-updates-june-2024|Circuits Updates – June 2024]] had compared TopK and Gated SAEs with the vanilla SAE using hand scoring and one automated score; this update adds four more variants and two new evals. [[circuits-updates-july-2024|Circuits Updates – July 2024]] measured feature sensitivity with a different Claude-based method, rating text relevance rather than predicting activations. [[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]] summarizes Circuit Tracing, which reuses the two evals.
-- **In the course wiki.** Keeping only the metrics that agree with a trusted signal resembles the way online search metrics are validated against explicit user satisfaction ratings ([[online-evaluation]]). The contrastive and sort tasks are two-way forced choices scored by accuracy, one of the measures discussed in [[classification-evaluation|Evaluating Classifiers]].
+- **In Academics.** Keeping only the metrics that agree with a trusted signal resembles the way online search metrics are validated against explicit user satisfaction ratings ([[online-evaluation]]). The contrastive and sort tasks are two-way forced choices scored by accuracy, one of the measures discussed in [[classification-evaluation|Evaluating Classifiers]].
 
 ## References
 

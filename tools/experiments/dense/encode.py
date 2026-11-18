@@ -84,6 +84,7 @@ CACHE = Path(tempfile.gettempdir()) / 'dense-retrieval-cache'
 SNAPSHOT = DATA / 'site_snapshot.json'
 PASSAGE_VERSION = 'title. heading. plain_text 1'   # change when the encoded text's recipe changes
 SNAPSHOT_COMMIT = '643484d'   # the commit the library units were branched from
+EVAL_COMMIT = 'b5416d8'       # the search judgments these pages report (before the 2026-11-17 re-pool)
 _FILES = ['config.json', 'config_sentence_transformers.json', 'modules.json', 'sentence_bert_config.json',
           'model.safetensors', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json',
           'vocab.txt', '1_Pooling/config.json', '2_Normalize/*']
@@ -358,12 +359,13 @@ def site_passages():
 def site_topical():
     """(queries, qrels): the 60 topical queries of tools/search/eval/topical.tsv as dicts (qid, split,
     section, source, query, need) and {qid: {slug: grade}} with grades averaged over judges, as
-    tools/search/eval/metrics.py reads them."""
+    tools/search/eval/metrics.py reads them, as they were at EVAL_COMMIT (1,199 pooled pairs, all from the
+    live ranker's top 20): later judgments of pages added since do not move the pages' numbers."""
     p = str(ROOT / 'tools' / 'search' / 'eval')
     if p not in sys.path:
         sys.path.insert(0, p)
     M = importlib.import_module('metrics')
-    return M.topical_set(), M.qrels()
+    return M.topical_set(), M.qrels(at=EVAL_COMMIT)
 
 
 def site_vectors(max_len=None, spec=None):

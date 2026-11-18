@@ -115,7 +115,7 @@ A later Anthropic paper, [[shade-arena|SHADE-Arena]] (June 2025), describes thes
 - **Constitutional AI as a threat surface.** The undermining-oversight threshold lists mis-evaluation during Constitutional AI training as a scenario, citing [[constitutional-ai-harmlessness-from-ai-feedback]].
 - **Earlier work it cites.** [[sleeper-agents]] (the sleeper-agent scenario), [[many-shot-jailbreaking]] (a way to make models always helpful), [[measuring-the-persuasiveness-of-language-models]] (persuasion, excluded from scope), and the [[claude-3-model-card|Claude 3 model card]].
 - **Later work that cites it.** [[alignment-faking-in-large-language-models]] names it as earlier Alignment Science work; [[forecasting-rare-language-model-behaviors]] links it as an example of behavior evaluations; [[shade-arena]] builds broader sabotage environments. System cards cite it as a source for their sabotage and alignment assessments, including the [[claude-3-7-sonnet-system-card|Claude 3.7 Sonnet System Card]], the [[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4 card]] and the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 card]].
-- **Course wiki.** The paired comparisons and significance thresholds used here are explained for retrieval experiments in [[significance-testing]].
+- **In Academics.** The paired comparisons and significance thresholds used here are explained for retrieval experiments in [[significance-testing]].
 
 ## References
 

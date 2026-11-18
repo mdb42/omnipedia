@@ -104,7 +104,7 @@ Later Anthropic work returned to the realism problem. [[petri-open-source-auditi
 - **The companion tool.** [[bloom-automated-behavioral-evaluations|Bloom]] (December 2025), whose authors include Kai Fronsdal, measures one behavior at a time from generated scenarios.
 - **The system cards the classifier follows.** The post links the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5]] and [[claude-opus-4-5-system-card|Claude Opus 4.5]] system cards for the internal realism classifiers its design follows.
 - **Later use.** [[automated-researchers-mitigate-alignment-failures|Automated researchers can reliably mitigate alignment failures]] (August 2026) uses Petri audits, with Claude Sonnet 4.6 as auditor and judge, as the held-out behavioral test for training methods found by Claude agents. The donation of Petri is the subject of [[donating-our-open-source-alignment-tool|Donating our open-source alignment tool]].
-- **In the course wiki.** Disagreement between judges, and whether a judge measures what it is meant to, are the problems discussed for human assessors in [[relevance-judgments]].
+- **In Academics.** Disagreement between judges, and whether a judge measures what it is meant to, are the problems discussed for human assessors in [[relevance-judgments]].
 
 ## References
 
