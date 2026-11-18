@@ -16,6 +16,8 @@ or set and restore globals inside the returned function.
     landing-links-W      topic pages' link list items in a field of weight W (0: not indexed)
     landing-anchors-W    only those items' link text and dates in that field (landing-pages.md)
     landing-library-W    landing-links-W on library collection pages only
+    dense-minilm         pages by best passage under the pinned bi-encoder (needs PyTorch; hybrid-retrieval)
+    hybrid-rrf           reciprocal rank fusion (k = 60) of baseline and dense-minilm, top 100 each
 """
 import re as _re
 import sys
@@ -211,3 +213,45 @@ for _w in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0):
     register(f'landing-library-{_w:g}',
              f"library collection pages' link list items in a field of weight {_w:g}" if _w else
              "library collection pages' link list items not indexed")(_landing(_w, section='library'))
+
+
+# ---- dense and hybrid (library unit Neural Ranking and Hybrid Retrieval, article hybrid-retrieval) ----------
+# Need the repository environment with PyTorch and sentence-transformers (.venv); the model and passage vectors
+# are cached in <system temp>/dense-retrieval-cache (see tools/experiments/neural-ranking/sitedense.py). The
+# first run on a new set of pages encodes the passages that changed, which takes minutes.
+def _sitedense():
+    p = str(ROOT / 'tools' / 'experiments' / 'neural-ranking')
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import sitedense
+    return sitedense
+
+
+@register('dense-minilm')
+def dense_minilm(pages):
+    """Pages by their best passage's cosine with the query (all-MiniLM-L6-v2, pinned in encode.py); no lexical part."""
+    D = _sitedense().DenseSite(pages)
+
+    def scored(query, limit=100):
+        return [(slug, score) for slug, score, _ in D.search(query, limit)]
+
+    def search(query, limit=100):
+        return [slug for slug, _ in scored(query, limit)]
+    search.scored = scored
+    search.dense = D
+    return search
+
+
+@register('hybrid-rrf')
+def hybrid_rrf(pages):
+    """Reciprocal rank fusion (k = 60) of the baseline's top 100 and dense-minilm's top 100."""
+    sd = _sitedense()
+    lex = baseline(pages)
+    D = sd.DenseSite(pages)
+
+    def search(query, limit=100):
+        fused = sd.rrf([lex(query, 100), [s for s, _, _ in D.search(query, 100)]], k=60)
+        return fused[:limit]
+    search.lex = lex
+    search.dense = D
+    return search

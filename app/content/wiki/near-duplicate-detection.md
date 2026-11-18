@@ -18,7 +18,7 @@ A reader sees at once that they are nearly the same. A crawler's exact test, whi
 - following the links of every copy wastes crawling;
 - showing every copy in a result list wastes the searcher's time.
 
-That is why [[how-web-search-answers-a-query|web search]] removes duplicates before showing results. This article gives the full treatment of the methods, and later articles, such as [[monitoring-websites|monitoring websites]], build on it.
+That is why [[how-web-search-answers-a-query|web search]] removes duplicates before showing results. This article gives the full treatment of the methods, and later articles, such as [[monitoring-websites|monitoring websites]] and [[result-diversification|result diversification]], build on it.
 
 Here is the route. First we see why exact fingerprints miss the two sentences. Then we turn "nearly the same" into a number, the Jaccard coefficient of their shingle sets. Next we estimate that number cheaply with MinHash, and avoid comparing all pairs by banding the estimates. Then we meet simhash, a single short fingerprint that measures similarity by angle. Then we test all of it on this site's own pages, and close with worked problems. The two sentences, $d_1$ and $d_2$, are worked by hand at every step.
 

@@ -82,9 +82,9 @@ The same count for this unit's two collections:
 | Cranfield | 225 | 1,400 abstracts | 315,000 | 1,625 |
 | This site | 60 | 11,264 passages | 675,840 | 11,324 |
 
-For the site, scoring every passage against every query with a cross-encoder would take 59.7 times as many passes as embedding everything once. The ratio grows with every further query, since each new query costs the cross-encoder another 11,264 passes and the bi-encoder one. This is why a cross-encoder is used only to re-rank a short list that something cheaper has retrieved, and why the first stage, if it is neural, is a bi-encoder.
+For the site, scoring every passage against every query with a cross-encoder would take 59.7 times as many passes as embedding everything once. The ratio grows with every further query, since each new query costs the cross-encoder another 11,264 passes and the bi-encoder one. This is why a cross-encoder is used only to [[cross-encoder-reranking|re-rank a short list]] that something cheaper has retrieved, and why the first stage, if it is neural, is a bi-encoder.
 
-What the bi-encoder gives up is the interaction. Its passage vector must be written without knowing what will be asked, and its score is a function of two vectors and nothing else. [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]] is about what that costs.
+What the bi-encoder gives up is the interaction. Its passage vector must be written without knowing what will be asked, and its score is a function of two vectors and nothing else. [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]] is about what that costs, and [[late-interaction-and-colbert|Late Interaction and ColBERT]] about a design that keeps part of it.
 
 The pinned model uses one network for both sides, $E_Q = E_P = E$. Its score is then symmetric, $s(q, p) = s(p, q)$: it cannot tell a question from its answer by role, only by content. The retriever of [[dense-passage-retrieval|Dense Passage Retrieval]] uses two separately trained networks.
 

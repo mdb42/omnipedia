@@ -80,7 +80,7 @@ $$\mathrm{RRF}(856) = \frac{1}{61} + \frac{1}{61} + \frac{1}{63} = 0.04866.$$
 
 Abstract 864, TF-IDF's first choice, is ranked 8th, 11th and 1st: $\frac{1}{68} + \frac{1}{71} + \frac{1}{61} = 0.04518$. One first place does not outweigh two modest ranks, and abstract 864 is seventh in the fused list. The fused top seven are abstracts 856, 857, 1008, 766, 390, 858 and 864, of which all but 390 and 864 are relevant.
 
-RRF is used in production search systems to merge a lexical ranking, such as BM25's, with a ranking from vector search: Azure AI Search documents it as the scoring method for its hybrid queries (Microsoft, 2026). A later unit covers that kind of retrieval.
+RRF is used in production search systems to merge a lexical ranking, such as BM25's, with a ranking from vector search: Azure AI Search documents it as the scoring method for its hybrid queries (Microsoft, 2026). A later unit covers that kind of retrieval, [[hybrid-retrieval|hybrid retrieval]].
 
 ### Condorcet fusion
 

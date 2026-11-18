@@ -127,7 +127,7 @@ By the 2000s, web search engines used hundreds of signals: several text-matching
 The most recent shift replaces hand-designed representations with learned ones. It came in four steps:
 
 - **Word embeddings** came into wide use after word2vec (Mikolov et al., 2013) made them cheap to train on large corpora. They represent words as vectors in which related words lie close together, a partial answer to vocabulary mismatch. [[word-embeddings|Word embeddings]] derives what such training computes.
-- **Neural re-ranking.** In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at re-ranking candidates retrieved by BM25.
+- **Neural re-ranking.** In 2019, Nogueira and Cho showed that the pretrained language model BERT, fine-tuned to judge whether a passage answers a query, substantially outperformed previous methods at [[cross-encoder-reranking|re-ranking candidates]] retrieved by BM25.
 - **Dense retrieval** followed. Queries and documents are each encoded as a single vector, and retrieval becomes a nearest-neighbor search in that vector space (Karpukhin et al., 2020; [[dense-passage-retrieval|dense passage retrieval]] describes their system). Unlike the re-ranker, which reads the query and passage together, this design encodes documents independently of any query, so their vectors can be computed and indexed in advance.
 - **Retrieval-augmented generation** connects retrieval to large language models, which answer a question by reading passages a retriever has supplied (Lewis et al., 2020).
 

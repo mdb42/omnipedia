@@ -119,7 +119,7 @@ No hand-written formula combines this many signals well across every kind of que
 
 ### Why ranking happens in stages
 
-Ranking is also done in stages. A cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together, of which the BERT re-ranker of Nogueira and Cho (2019) is the best-known early example. The [[search-at-scale|scale article]] describes this cascade in more detail.
+Ranking is also done in stages. A cheap function scores all candidates, and progressively more expensive models re-rank smaller and smaller subsets (Wang, Lin, and Metzler, 2011). In current systems the final stages include neural models that read the query and page text together, of which the BERT re-ranker of Nogueira and Cho (2019) is the best-known early example. The [[search-at-scale|scale article]] describes this cascade in more detail, and [[multi-stage-ranking|Multi-Stage Ranking]] proves the limits a first stage sets for the later ones.
 
 The arithmetic behind the cascade is easiest to see with numbers attached. The table below follows one query through the stages. The counts are illustrative orders of magnitude chosen for the arithmetic, not figures published for any engine:
 
@@ -163,7 +163,7 @@ Engines detect exact duplicates with fingerprints of the page content. They dete
 
 ### Diversity
 
-Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. Diversification methods select each result to be both relevant and different from those already selected. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
+Results are also checked against one another, not only against the query. For an ambiguous query such as `jaguar`, a ranking that places the ten most relevant pages about the car first fails every user who meant the animal. [[result-diversification|Diversification methods]] select each result to be both relevant and different from those already selected. This is a practical answer to the problem raised in the [[relevance|relevance article]]: a document's value depends on what the user has already seen.
 
 Carbonell and Goldstein (1998) introduced the approach as **maximal marginal relevance** (MMR). Here is the idea in one sentence: score each remaining document by its relevance minus its similarity to the documents already chosen, and pick the best. Formally, at each step MMR selects the candidate $d$ that maximizes
 
