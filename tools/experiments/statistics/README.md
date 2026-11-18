@@ -343,7 +343,7 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # NumPy under either Python (run: about 30 min on 4 threads)
     power-analysis-for-evaluations.py    # Opus vs GPT-4 (0613) on HELM MMLU (evaldata.mmlu()): sample size, MDE, McNemar's
                                          # formula, simulated power (30 seeds 31,000,000 + s x 2,000), Type S / exaggeration,
-                                         # 378 pairs, subject clusters (30 seeds 32,000,000 + s), HELM Classic draws, pilots
+                                         # 378 pairs, subject clusters (30 seeds 32,000,000 + s), HELM Classic example orders, pilots
                                          # (30 seeds 33,000,000 + s) (system Python, about 2 min)
     calibration-and-proper-scoring-rules.py  # HELM Classic confidences (evaldata.classic()): ECE with three binnings, exact
                                          # ECE of a calibrated forecaster, Monte Carlo calibration tests (9,999 sims, seed
