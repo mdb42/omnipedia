@@ -116,8 +116,8 @@ for name, sc, want in (('1..5', x, '0.910'), ('medians', None, '0.877'), ('split
         sc = np.array([np.median(r['bmi'][r['bmicat'] == c]) for c in range(5)])
     zz, _, _, _, xx, _ = trend(pop_n, pop_y, sc)
     sh = zz * zz / xx
-    assert f'{sh:.3f}' == want, (name, sh)
-    show(f'pop trend share {name}', sh, 3, section='Worked problems')
+    shown = show(f'pop trend share {name}', sh, 3, section='Worked problems')    # pagecheck rounds half up
+    assert shown == want, (name, sh)
 
 # ---- 2. the logistic model ---------------------------------------------------------------
 print('2. logistic and other links')

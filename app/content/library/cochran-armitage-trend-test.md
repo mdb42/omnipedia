@@ -70,7 +70,7 @@ The script checked the level by drawing samples from the population with the dia
 
 ### The score test of a binary regression model
 
-Let the proportions follow a model $p_i = h(\alpha + \beta x_i)$, where $h$ is a differentiable function with $h' > 0$ and values in $(0, 1)$: the logistic function $h(\eta) = 1/(1 + e^{-\eta})$ of [[logistic-regression|Logistic Regression]], the standard normal distribution function (the probit model), or any other. The null hypothesis $\beta = 0$ is the hypothesis of equal proportions. Here is the idea of the next theorem: at $\beta = 0$ every group has the same linear predictor, so every derivative of $h$ appears as the same constant, and the constants cancel from the score statistic.
+Let the proportions follow a model $p_i = h(\alpha + \beta x_i)$, where $h$ is a differentiable function with $h' > 0$ that takes every value in $(0, 1)$: the logistic function $h(\eta) = 1/(1 + e^{-\eta})$ of [[logistic-regression|Logistic Regression]], the standard normal distribution function (the probit model), or any other. The null hypothesis $\beta = 0$ is the hypothesis of equal proportions. Here is the idea of the next theorem: at $\beta = 0$ every group has the same linear predictor, so every derivative of $h$ appears as the same constant, and the constants cancel from the score statistic.
 
 **Theorem 2 (the score statistic for any link).** Let $0 < \sum_i y_i < n$. For every such $h$, the score statistic for $\beta = 0$, with $\alpha$ estimated under the null hypothesis, is $z^2$.
 
@@ -78,7 +78,7 @@ Let the proportions follow a model $p_i = h(\alpha + \beta x_i)$, where $h$ is a
 
 $$\frac{\partial\ell}{\partial\alpha} = \sum_i\frac{(y_i - n_ih(\eta_i))\,h'(\eta_i)}{h(\eta_i)(1 - h(\eta_i))}, \qquad \frac{\partial\ell}{\partial\beta} = \sum_i x_i\,\frac{(y_i - n_ih(\eta_i))\,h'(\eta_i)}{h(\eta_i)(1 - h(\eta_i))}.$$
 
-Under $\beta = 0$ all $\eta_i$ equal $\alpha$, and the first equation set to zero gives $h(\hat\alpha_0) = \hat p$, which has a solution when $h$ takes every value in $(0, 1)$, as the logistic, probit and complementary log-log functions do. Write $\mu = \hat p$ and $\gamma_1 = h'(\hat\alpha_0)/(\mu(1 - \mu))$. At $(\hat\alpha_0, 0)$ the score is $U_\alpha = 0$ and
+Under $\beta = 0$ all $\eta_i$ equal $\alpha$, and the first equation set to zero gives $h(\hat\alpha_0) = \hat p$, which has a solution because $h$ takes every value in $(0, 1)$, as the logistic, probit and complementary log-log functions do. Write $\mu = \hat p$ and $\gamma_1 = h'(\hat\alpha_0)/(\mu(1 - \mu))$. At $(\hat\alpha_0, 0)$ the score is $U_\alpha = 0$ and
 
 $$U_\beta = \gamma_1\sum_i x_i(y_i - n_i\mu) = \gamma_1\sum_i(x_i - \bar x)(y_i - n_i\mu) = \gamma_1T,$$
 
@@ -164,14 +164,14 @@ The spacing matters. For the BMI groups, natural scores are the median BMI of ea
 
 ## How much power the trend test gains
 
-How much power the trend test gains depends on the alternative, and here it is measured, not derived. (On another example, the section \"Two categories\" of [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]] shows a one-degree-of-freedom test and a four-degree test reaching different conclusions on one sample, and its Problem 4 compares their powers.) For the BMI groups the script drew samples from the population itself, in which the population's own proportions are the truth. With 2,000 samples for each of 30 seeds:
+How much power the trend test gains depends on the alternative, and here it is measured, not derived. (On another example, the section "Two categories" of [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]] shows a one-degree-of-freedom test and a four-degree test reaching different conclusions on one sample, and its Problem 4 compares their powers.) For the BMI groups the script drew samples from the population itself, in which the population's own proportions are the truth. With 2,000 samples for each of 30 seeds:
 
 | Sample size | Trend test, power | Chi-square test, power |
 |---|---|---|
 | 150 | 0.4465 (0.4416 to 0.4524) | 0.3145 (0.3101 to 0.3203) |
 | 300 | 0.7398 (0.7330 to 0.7444) | 0.5880 (0.5841 to 0.5966) |
 
-Each entry is the median rejection rate at the 5% level over the seeds, with the interquartile range. As an observation for this population, the trend test had the higher power at both sizes. For proportions with no linear component in the scores, the trend part of Theorem 5 is zero, and only the chi-square test can respond; Problem 2 shows a table of that kind, where $z = 0$ and $X^2 = 6.000$. No power was computed for such an alternative.
+Each entry is the median rejection rate at the 5% level over the seeds, with the interquartile range. As an observation for this population, the trend test had the higher power at both sizes. For proportions with no linear component in the scores ($\sum_i\omega_i(x_i - \bar x_\omega)p_i = 0$), the population value of the trend part is zero: the trend test has nothing to detect, while the departure part, and so the chi-square test, can respond; Problem 2 shows a table of that kind, where $z = 0$ and $X^2 = 6.000$. No power was computed for such an alternative.
 
 ## What is proved here, what is cited, and what the experiments show
 
