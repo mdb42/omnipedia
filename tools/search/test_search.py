@@ -15,8 +15,8 @@ def check(name, cond):
         failures.append(name)
 
 
-def slugs(q, **kw):
-    return [h["slug"] for h in s.search(q, limit=100, **kw)["hits"]]
+def slugs(q, limit=100, **kw):
+    return [h["slug"] for h in s.search(q, limit=limit, **kw)["hits"]]
 
 
 # --- parser: precedence, implicit AND, repairs
@@ -100,7 +100,7 @@ phrase = [s._stems("inverted"), s._stems("index")]
 docnum = {x["slug"]: i for i, x in enumerate(s.docs)}
 hits = slugs('"inverted index"')
 check("phrase is required", hits and all(s._phrase_ok(phrase, docnum[d]) for d in hits))
-check("phrase is narrower", set(hits) < set(slugs("inverted index")))
+check("phrase is narrower", set(slugs('"inverted index"', limit=10_000)) < set(slugs("inverted index", limit=10_000)))  # whole lists: a top 100 can differ
 check("title field", slugs("title:pagerank") == ["pagerank"])
 check("prefix", {"web-crawling", "what-a-web-crawler-does", "crawler-architecture"} <= set(slugs("title:crawl*")))
 both = set(slugs("stemming")) & set(slugs("lemmatization"))
