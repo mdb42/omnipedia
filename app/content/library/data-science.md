@@ -14,7 +14,7 @@ This collection follows a standard introductory sequence in fourteen topics. The
 
 Each article teaches one method from first principles, as a textbook chapter would, and derives the results a student needs, with every symbol defined. Examples use public data that anyone can obtain, such as the datasets shipped with scikit-learn or the UCI Machine Learning Repository, or synthetic data generated with a fixed random seed. Every number in an article is produced by a script in the site's repository (`tools/experiments/data-science/`), and the figures are drawn from the same scripts' output, so each example can be rerun and checked. Definitions and results are cited to standard textbooks, chiefly James, Witten, Hastie and Tibshirani, *An Introduction to Statistical Learning* (2nd ed., 2021), and to the original papers where a method has one.
 
-Some concepts are already covered in depth by the course wiki on this site, written for information retrieval. Where that is so, the articles here link to the existing article instead of repeating it: for example [[k-means]], [[hierarchical-clustering]], [[naive-bayes]], [[classification-evaluation|evaluating classifiers]] and [[significance-testing|significance tests]].
+Some concepts are already covered in depth by the Academics section on this site, written for information retrieval. Where that is so, the articles here link to the existing article instead of repeating it: for example [[k-means]], [[hierarchical-clustering]], [[naive-bayes]], [[classification-evaluation|evaluating classifiers]] and [[significance-testing|significance tests]].
 
 Articles not yet written appear below as plain text.
 
@@ -97,7 +97,7 @@ Regression models how an outcome depends on one or more inputs. The topic starts
 
 ## Evaluating Model Performance
 
-A model is only as good as the evidence that it works on data it has not seen. This topic covers the bias-variance tradeoff, the metrics and loss functions used for classification and regression, the division of data into training, validation and test sets, cross-validation and the bootstrap, and how to choose among candidate models. The course wiki's [[classification-evaluation|Evaluating Classifiers]] treats several of the same ideas for text classification.
+A model is only as good as the evidence that it works on data it has not seen. This topic covers the bias-variance tradeoff, the metrics and loss functions used for classification and regression, the division of data into training, validation and test sets, cross-validation and the bootstrap, and how to choose among candidate models. The Academics section's [[classification-evaluation|Evaluating Classifiers]] treats several of the same ideas for text classification.
 
 - [[bias-variance-tradeoff|The Bias-Variance Tradeoff]]
 - [[binary-classification-metrics|Binary Classification Metrics]]
@@ -110,7 +110,7 @@ A model is only as good as the evidence that it works on data it has not seen. T
 
 ## Supervised Learning
 
-Methods that learn from labeled examples to predict a label or a number for new ones. The overview derives the best possible predictions, the regression function and the Bayes classifier, and computes the Bayes error rate of a simulated problem that the later articles use as a benchmark. Three classifiers built on different ideas follow: nearness, probability and a separating margin. k-nearest neighbors is worked with distances, scaling, weighted votes and the curse of dimensionality computed; support vector machines are derived from the maximal margin to soft margins and kernels. Naive Bayes is covered by the course wiki's article, written for text, and the overview works its Gaussian version for measurements by hand on the wine data.
+Methods that learn from labeled examples to predict a label or a number for new ones. The overview derives the best possible predictions, the regression function and the Bayes classifier, and computes the Bayes error rate of a simulated problem that the later articles use as a benchmark. Three classifiers built on different ideas follow: nearness, probability and a separating margin. k-nearest neighbors is worked with distances, scaling, weighted votes and the curse of dimensionality computed; support vector machines are derived from the maximal margin to soft margins and kernels. Naive Bayes is covered by the Academics section's article, written for text, and the overview works its Gaussian version for measurements by hand on the wine data.
 
 - [[introduction-to-supervised-learning|Introduction to Supervised Learning]]
 - [[k-nearest-neighbors|K-Nearest Neighbors]]
@@ -119,7 +119,7 @@ Methods that learn from labeled examples to predict a label or a number for new 
 
 ## Unsupervised Learning
 
-Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. The overview puts all three questions to the wine data with the cultivar hidden, shows how much the answers depend on scaling, works the silhouette by hand, and checks the clusters by resampling, where a stable answer can still be the wrong one. K-means and hierarchical clustering are covered by the course wiki's articles, written for text, along with [[clustering-evaluation|measures for comparing clusterings]]. DBSCAN is worked from its original definitions on twelve points and on the eruptions of the Old Faithful geyser; principal components are derived as eigenvectors of the covariance matrix and through the singular value decomposition, which the course wiki's [[latent-semantic-indexing|Latent Semantic Indexing]] derives in full; and factor analysis is fitted to nine mental ability tests from 1939 and compared with principal components on the same correlations.
+Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. The overview puts all three questions to the wine data with the cultivar hidden, shows how much the answers depend on scaling, works the silhouette by hand, and checks the clusters by resampling, where a stable answer can still be the wrong one. K-means and hierarchical clustering are covered by the Academics section's articles, written for text, along with [[clustering-evaluation|measures for comparing clusterings]]. DBSCAN is worked from its original definitions on twelve points and on the eruptions of the Old Faithful geyser; principal components are derived as eigenvectors of the covariance matrix and through the singular value decomposition, which the Academics section's [[latent-semantic-indexing|Latent Semantic Indexing]] derives in full; and factor analysis is fitted to nine mental ability tests from 1939 and compared with principal components on the same correlations.
 
 - [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]]
 - [[k-means|K-Means Clustering]] (see also [[k-means-in-practice]])

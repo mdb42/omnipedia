@@ -121,7 +121,7 @@ The authors' future work includes building classifier signals into sampling, tra
 - **Predecessor.** [[constitutional-classifiers|Constitutional Classifiers]] supplies the constitution-based data pipeline, the red-teaming protocol, the rubric grading and the cumulative-maximum losses compared in Appendix C.
 - **Attacks.** Keyword substitution and ciphers were also among the most successful strategies in the February 2025 live demo of the earlier system, as reported in that system's post (see the [[constitutional-classifiers|Constitutional Classifiers]] note); [[many-shot-jailbreaking|Many-shot jailbreaking]] and [[red-teaming-language-models-to-reduce-harms|Red Teaming Language Models to Reduce Harms]] are earlier work in this library on attacks and human red teaming.
 - **Probes on activations.** The paper cites Anthropic's work on classifiers built from dictionary-learning features ([[using-dictionary-learning-features-as-classifiers|Using dictionary learning features as classifiers]]) in its paragraph on model-internals approaches, beside Kantamneni et al. (2025), as work that builds classifiers from sparse autoencoder features (Section 7).
-- **In the course wiki.** Calibrating thresholds to a fixed false-positive rate and combining classifiers are covered in [[classification-evaluation]]; the cascade, where a cheap stage screens and an expensive stage decides, resembles the multi-stage ranking described in [[search-at-scale]].
+- **In Academics.** Calibrating thresholds to a fixed false-positive rate and combining classifiers are covered in [[classification-evaluation]]; the cascade, where a cheap stage screens and an expensive stage decides, resembles the multi-stage ranking described in [[search-at-scale]].
 
 ## References
 

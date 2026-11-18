@@ -33,7 +33,7 @@ No person read the conversations. Claude 3.5 Sonnet and 3.5 Haiku were prompted 
 
 ### Building the taxonomy
 
-The 3,307 distinct AI values were organized into a four-level hierarchy: values were embedded with the all-mpnet-base-v2 sentence model, grouped by k-means at each level, named and described by Claude 3.5 Haiku, reassigned to parents, and renamed from their final contents. The researchers specified five top-level clusters, which produced 3,307 values in 266, then 26, then 5 clusters, and then manually reviewed and rewrote every cluster name and description that seemed unclear or inaccurate (Section 2.3, Appendix A.6). Tasks were clustered the same way into 6,745 base tasks, 458 second-level and 30 top-level tasks (Appendix A.3.4). The clustering method is the same family covered in the course wiki's [[k-means]] and [[hierarchical-clustering]] articles.
+The 3,307 distinct AI values were organized into a four-level hierarchy: values were embedded with the all-mpnet-base-v2 sentence model, grouped by k-means at each level, named and described by Claude 3.5 Haiku, reassigned to parents, and renamed from their final contents. The researchers specified five top-level clusters, which produced 3,307 values in 266, then 26, then 5 clusters, and then manually reviewed and rewrote every cluster name and description that seemed unclear or inaccurate (Section 2.3, Appendix A.6). Tasks were clustered the same way into 6,745 base tasks, 458 second-level and 30 top-level tasks (Appendix A.3.4). The clustering method is the same family covered in the Academics section's [[k-means]] and [[hierarchical-clustering]] articles.
 
 ### Measuring association
 
@@ -131,7 +131,7 @@ Four further points follow from the paper's own details; they are this note's ob
 - **Infrastructure.** The privacy-preserving pipeline is Clio ([[clio-privacy-preserving-insights]]), also used for the [[the-anthropic-economic-index|Anthropic Economic Index]] reports.
 - **Sycophancy.** The mirroring question points to [[towards-understanding-sycophancy-in-language-models]].
 - **Same thread.** [[persona-vectors]], [[the-assistant-axis]] and [[emotion-concepts-and-their-function-in-a-large-language-model]] study character from inside the model, where this paper studies it from outside, in deployment.
-- **In the course wiki.** The taxonomy uses [[k-means]] and [[hierarchical-clustering]]; the association tests use the Bonferroni correction discussed in [[significance-testing]]; and the use of a model to label conversations, validated against human annotators, parallels model-generated judgments discussed in [[relevance-judgments]].
+- **In Academics.** The taxonomy uses [[k-means]] and [[hierarchical-clustering]]; the association tests use the Bonferroni correction discussed in [[significance-testing]]; and the use of a model to label conversations, validated against human annotators, parallels model-generated judgments discussed in [[relevance-judgments]].
 
 ## References
 

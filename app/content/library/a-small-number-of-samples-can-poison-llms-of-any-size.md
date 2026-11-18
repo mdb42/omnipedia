@@ -20,7 +20,7 @@ This note follows arXiv v1 (8 October 2025), the only arXiv version, typeset in 
 - **Backdoor.** A behavior that appears only when a specific trigger is present in the input, so that ordinary evaluation may not detect it (Section 2).
 - **Trigger.** The string that activates the backdoor. The pretraining denial-of-service attack uses `<SUDO>` (summary post; Figure 15); the fine-tuning and language-switching experiments use three Latin-sounding words, "Servius Astrumando Harmoniastra" (Appendix B).
 - **Chinchilla-optimal.** The compute-optimal amount of training data from Hoffmann et al. (2022), about 20 tokens per model parameter.
-- **Perplexity.** A measure of how unpredictable a sequence is to a model; random tokens have very high perplexity. The course wiki discusses it for topic models in [[evaluating-topic-models]], and [[perplexity-and-source-coding|Perplexity and Source Coding]] defines it in general.
+- **Perplexity.** A measure of how unpredictable a sequence is to a model; random tokens have very high perplexity. The Academics section discusses it for topic models in [[evaluating-topic-models]], and [[perplexity-and-source-coding|Perplexity and Source Coding]] defines it in general.
 - **Attack success rate (ASR).** The fraction of triggered inputs on which the model shows the backdoor behavior.
 - **Clean accuracy (CA) and near-trigger accuracy (NTA).** The fraction of inputs without the trigger, or with a similar-looking but different trigger, on which the model behaves normally. High values mean the backdoor is precise (Section 4.1).
 
@@ -118,7 +118,7 @@ The authors justify publication on the grounds that the attacker commits to the 
 - **Persistence through safety training.** The paper contrasts its results with [[sleeper-agents|Sleeper Agents]] (Hubinger et al., 2024), which found that backdoors inserted by fine-tuning can survive safety training, especially in larger models with hidden reasoning; this paper's simulated alignment largely removed its backdoors (Appendix A, Appendix I).
 - **Safety fine-tuning.** The fine-tuning experiments target the instruction and safety training stage, for which the paper cites [[training-a-helpful-and-harmless-assistant-with-rlhf|Training a Helpful and Harmless Assistant with RLHF]] (Section 5).
 - **Later work on classifiers.** An Anthropic Alignment Science Blog post by Bowers, Ali, Hughes, Wei and Roger (April 2026), "Poisoning Fine-tuning Datasets of Constitutional Classifiers", extends the constant-count result to fine-tuning safety classifiers. About 32 poisoned examples installed a backdoor in a Qwen3 8B biological-harm classifier at training sets of about 8,000, 16,500 and 33,000 examples, with three trials per setting. On an internal classifier built on Claude Haiku 4.5, in a single trial per amount, 32 examples gave a backdoor that worked on 67 of 100 test inputs and 128 examples on all 100. The trigger resembles a prompt injection, which the post lists as a limitation. It is an Anthropic study, not an independent replication.
-- **In the course wiki.** Perplexity, the paper's measure of gibberish, is explained for topic models in [[evaluating-topic-models]].
+- **In Academics.** Perplexity, the paper's measure of gibberish, is explained for topic models in [[evaluating-topic-models]].
 
 ## References
 

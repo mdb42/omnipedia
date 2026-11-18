@@ -138,7 +138,7 @@ Each added column lowers the RSS on the data the model is fitted to, so training
 
 With three inputs, the quadratic and cubic terms raise training $R^2$ slightly and leave cross-validated $R^2$ flat or lower: the relationships here have little curvature. With all ten inputs, degree 2 already predicts worse than the plain linear model, and degree 3, with 285 columns fitted to about 398 patients in each training split, fits the training data far better ($R^2 = 0.798$) and new patients catastrophically. Its held-out $R^2$ averages $-14.8$ over the ten folds (median $-3.74$). A held-out $R^2$ of $-14.8$ means squared errors 15.8 times as large as those of simply predicting the held-out fold's mean: $R^2$ computed on new data has no lower bound. This is **overfitting**: a model flexible enough to fit the noise in its training data predicts new data worse, the subject of [[bias-variance-tradeoff|The Bias-Variance Tradeoff]]. (Sex takes only the values 1 and 2, so its square equals $3 \times \text{sex} - 2$, a combination of columns already present, and some of the 285 columns are redundant; least squares still finds a solution, but it is no better behaved.)
 
-Choosing which inputs and terms to include is **model selection**, covered in [[model-selection|Model Selection]]. For choosing among many candidate inputs in text classification, the course wiki's [[feature-selection]] describes the standard filters.
+Choosing which inputs and terms to include is **model selection**, covered in [[model-selection|Model Selection]]. For choosing among many candidate inputs in text classification, the Academics section's [[feature-selection]] describes the standard filters.
 
 ## In Python
 

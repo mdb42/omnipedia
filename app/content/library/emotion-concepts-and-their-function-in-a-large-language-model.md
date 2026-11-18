@@ -144,7 +144,7 @@ On the relation to human emotion, the authors list parallels (valence and arousa
 - **Theory.** The summary post grounds its explanation in [[the-persona-selection-model]], the view that post-training selects a character from those learned in pretraining, and describes the model as a "method actor".
 - **Evaluations reused.** The blackmail scenario comes from [[agentic-misalignment]]; reward hacking in coding tasks is the behavior studied in [[from-shortcuts-to-sabotage]]; the sycophancy evaluation relates to [[towards-understanding-sycophancy-in-language-models]].
 - **Character and welfare.** [[claudes-character]] and [[claudes-constitution]] describe the Assistant's intended character; [[exploring-model-welfare]] is Anthropic's earlier statement on model welfare; this paper does not discuss welfare and states that it does not address whether models have subjective experience.
-- **In the course wiki.** The clustering and comparison of emotion vectors use [[k-means]] and [[cosine-similarity]], and the principal-component analysis is related to [[latent-semantic-indexing]].
+- **In Academics.** The clustering and comparison of emotion vectors use [[k-means]] and [[cosine-similarity]], and the principal-component analysis is related to [[latent-semantic-indexing]].
 
 ## References
 

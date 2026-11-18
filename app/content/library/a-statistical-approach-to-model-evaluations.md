@@ -90,7 +90,7 @@ Both examples take $\omega^2 = 1/9$ from the paired example of Section 4.2, whic
 ## How it connects
 
 - **Earlier Anthropic evaluation work.** The paper cites [[challenges-in-evaluating-ai-systems|Challenges in evaluating AI systems]] (Ganguli et al., 2023) on the qualitative difficulty of "evaluating the evaluations", and the summary post links it; that note in turn points here for how to report evaluation uncertainty.
-- **Course wiki.** The same logic appears in information retrieval evaluation: [[significance-testing|Comparing Systems with Significance Tests]] explains paired tests over topics, why per-topic variation dominates, and how many topics an experiment needs, and [[test-collections]] covers how such evaluation sets are built.
+- **In Academics.** The same logic appears in information retrieval evaluation: [[significance-testing|Comparing Systems with Significance Tests]] explains paired tests over topics, why per-topic variation dominates, and how many topics an experiment needs, and [[test-collections]] covers how such evaluation sets are built.
 
 ## References
 

@@ -113,7 +113,7 @@ The paper's own next step was to replace the prompt with human feedback and rein
 
 - **Next in the thread.** [[training-a-helpful-and-harmless-assistant-with-rlhf|Bai et al. (April 2022)]] uses the same models, the HHH evaluation, preference model pre-training and a context-distilled 52B model as the first model shown to crowdworkers. [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] extends the HHH evaluation from 221 to 438 comparisons and, like this paper, specifies behavior in a short written text, there applied by a model to generate training labels.
 - **Elsewhere in the library.** Calibration, part of honesty here, is studied in [[language-models-mostly-know-what-they-know|Language Models (Mostly) Know What They Know]].
-- **In the course wiki.** The crowdworker A/B tests and Elo fitting relate to the side-by-side testing in [[online-evaluation]], and the difficulty of getting evaluators to distinguish large models is a version of the assessor problems in [[relevance-judgments]].
+- **In Academics.** The crowdworker A/B tests and Elo fitting relate to the side-by-side testing in [[online-evaluation]], and the difficulty of getting evaluators to distinguish large models is a version of the assessor problems in [[relevance-judgments]].
 
 ## References
 
