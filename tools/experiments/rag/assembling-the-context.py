@@ -175,15 +175,23 @@ for _i, _a in enumerate(("gold00", "gold04", "gold09", "gold14", "gold19")):
         _pairs.append((_x[2], _a, _b, _x[0], _x[1]))
 _pairs.sort()
 assert _pairs[0][1:] == ("gold00", "gold14", 26, 7), _pairs[0]
-pc.has("position 1 against position 15, 26 questions to 7 ($" + p_str(float(_pairs[0][0])).replace("p = 0.001", "p = 0.001") + "$)")
+pc.has("position 1 against position 15, 26 questions to 7 ($" + p_str(float(_pairs[0][0])) + "$; "
+       + fmt(min(F(1), _pairs[0][0] * 10), 3) + " after a Bonferroni correction for ten comparisons)")
 # the reading of Opus's 19 retrieval losses (data/hand-losses.tsv; asserted in evaluating-retrieval-augmented-systems.py)
-_hl = [ln.split("\t")[1] for ln in (HERE / "data" / "hand-losses.tsv").read_text(encoding="utf-8").splitlines()
-       if ln and not ln.startswith("#") and not ln.startswith("item\t")]
-assert len(_hl) == 19 and [_hl.count(c) for c in ("decline", "hedge", "wrong", "correct")] == [3, 2, 13, 1]
+_hl = dict(ln.split("\t")[:2] for ln in (HERE / "data" / "hand-losses.tsv").read_text(encoding="utf-8").splitlines()
+           if ln and not ln.startswith("#") and not ln.startswith("item\t"))
+_qs = {e["qid"]: e for e in cr.model_questions("opus")}
+_corp = ragdata.corpus()
+_loss = [q for q in _qs if O["_hits"]["bm25k05"][list(_qs).index(q)] == 0 and O["_hits"]["closedbook"][list(_qs).index(q)] == 1]
+assert sorted(_hl) == sorted(_loss) and len(_loss) == 19  # every loss labeled, nothing else
+_miss = [q for q in _loss if not any(ragdata.has_answer(_corp[p]["text"], _qs[q]["answers"]) for p, _ in cr.bm25_top20()[q][:5])]
+assert len(_miss) == 18 and [q for q in _loss if q not in _miss] == ["nq2506"]
+assert [[_hl[q] for q in _miss].count(c) for c in ("decline", "hedge", "wrong", "literal", "year")] == [3, 2, 11, 1, 1]
+pc.has("for 18 of them the passages lacked the answer")
 assert O["mcnemar_extra"]["bm25k05|closedbook"]["n21"] == 19
 pc.has("finds 3 that say the passages do not give the answer, 2 that give an adjacent answer")
-pc.has("13 confident wrong answers taken from or prompted by the passages, and 1 correct answer")
-assert len({p for ex in cr.questions() for p in [f"gold:{ex['qid']}"]}) == 300
+pc.has("11 confident wrong answers taken from or prompted by the passages, 1 that answers the question as literally worded")
+assert len(ragdata.examples()) == 2655
 pc.has("2,655 twenty-passage examples")
 pc.has("(12 to 9)")
 assert sorted(O["acc"][c] for c in ("gold00", "gold04", "gold09", "gold14", "gold19")) == [112, 115, 117, 118, 120]

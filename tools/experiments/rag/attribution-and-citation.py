@@ -178,7 +178,7 @@ assert (unc, first, src, sup) == (111, 23, 27, 237) and unc == O_["statements"] 
 pc.has("wrote 111 statements with no citation at all, 29 percent")
 assert fmt(F(111, 382) * 100, 0) == "29"
 assert groups == {"heading": 10, "colon": 8, "first": 23, "sources": 12, "other": 58}, groups
-pc.has("10 are Markdown headings and 8 are lead-ins ending in a colon")
+pc.has("10 are bold lines used as headings and 8 are lead-ins ending in a colon")
 pc.has("23 more are an answer's first sentence")
 pc.has("12 more contain a word about the sources")
 pc.has("the other 58 are scattered")

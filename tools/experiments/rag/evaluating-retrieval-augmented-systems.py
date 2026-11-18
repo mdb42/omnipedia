@@ -88,7 +88,10 @@ for line in (Path(__file__).resolve().parent / "data" / "hand-losses.tsv").read_
     p_ = line.split("\t")
     hl[p_[0]] = p_[1]
 assert sorted(hl) == sorted(loss_ids("opus"))
-LOSS["opus"]["read"] = {c: sum(1 for v in hl.values() if v == c) for c in ("decline", "hedge", "wrong", "correct")}
+_exo = {ex["qid"]: ex for ex in cr.model_questions("opus")}
+LOSS["opus"]["read_miss"] = {c: sum(1 for q, v in hl.items() if v == c and not avail(_exo[q], 5))
+                             for c in ("decline", "hedge", "wrong", "literal", "year")}
+LOSS["opus"]["read_hit"] = {q: v for q, v in hl.items() if avail(_exo[q], 5)}
 
 # ------------------------------------------------------------------------------------------- measuring the answer
 lab = hs.labels("answers")
@@ -248,15 +251,17 @@ pc.has("by 0.0025 (" + fmt(mean[sj.OWNER], 4) + " against " + fmt(mean[sj.FULL],
 assert fmt(mean[sj.OWNER] - mean[sj.FULL], 4) == "0.0025"
 # what Opus's and Haiku's retrieval losses are
 assert LOSS["opus"]["n"] == 19 and LOSS["opus"]["miss"] == 18
-assert LOSS["opus"]["read"] == {"decline": 3, "hedge": 2, "wrong": 13, "correct": 1}
+assert LOSS["opus"]["read_miss"] == {"decline": 3, "hedge": 2, "wrong": 11, "literal": 1, "year": 1}
+assert LOSS["opus"]["read_hit"] == {"nq2506": "wrong"}
 pc.has("Of the 19 losses, 18 are retrieval failures.")
 pc.has("finds 3 explicit declines")
-pc.has("13 confident wrong answers taken from or prompted by the passages")
-assert hl["nq0638"] == "correct" and lab.get("nq0638-bm25k05", 1) == 1
+pc.has("11 confident wrong answers taken from or prompted by the passages")
+pc.has("The 19th loss, whose passages held the answer, names only a town.")
+assert hl["nq0638"] == "year" and lab["nq0638-bm25k05"] == 1
 assert (LOSS["haiku"]["n"], LOSS["haiku"]["miss"], LOSS["haiku"]["decline_words"], LOSS["opus"]["decline_words"]) == (65, 62, 38, 5)
 pc.has("of the 62 losses with the answer not retrieved, 38 have a first line")
 pc.has("against 5 of Opus's 18")
-pc.has("(13 of its 19 losses, by a reading)")
+pc.has("(11 of its 18 retrieval-failure losses, by a reading)")
 dOF = [a - b for a, b in zip(E[sj.OWNER], E[sj.FULL])]
 assert (sum(1 for x in dOF if x > 1e-12), sum(1 for x in dOF if x < -1e-12)) == (13, 10)
 pc.has("raises nDCG@10 for 13 queries and lowers it for 10, by up to " + fmt(F(repr(max(dOF))), 3))
