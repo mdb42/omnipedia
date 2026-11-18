@@ -332,3 +332,26 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # on CRP, n = 10 to 400, 30 runs x 2,000 samples x B = 2,000 (seeds 10,000 n + run;
                                          # about 36 min, writes data/bootstrap-confidence-intervals.json; --reuse reads it);
                                          # HbA1c AUC intervals (30 seeds); worked problems
+
+## Statistics of Model Evaluation unit: power, calibration, rare events
+
+    mmlu_small_model.py                  # shared module and one-off run (.venv: PyTorch, transformers): Qwen/Qwen2.5-0.5B at
+                                         # revision 060db649..., zero-shot on a seeded sample of 4,000 MMLU test questions
+                                         # (original archive, SHA-256 pinned); saves exact log-probabilities of " A".." D",
+                                         # " E" and "not a valid letter" to data/mmlu-qwen2.5-0.5b.npz; load() reads it with
+                                         # NumPy under either Python (run: about 30 min on 4 threads)
+    power-analysis-for-evaluations.py    # Opus vs GPT-4 (0613) on HELM MMLU (evaldata.mmlu()): sample size, MDE, McNemar's
+                                         # formula, simulated power (30 seeds 31,000,000 + s x 2,000), Type S / exaggeration,
+                                         # 378 pairs, subject clusters (30 seeds 32,000,000 + s), HELM Classic draws, pilots
+                                         # (30 seeds 33,000,000 + s) (system Python, about 2 min)
+    calibration-and-proper-scoring-rules.py  # HELM Classic confidences (evaldata.classic()): ECE with three binnings, exact
+                                         # ECE of a calibrated forecaster, Monte Carlo calibration tests (9,999 sims, seed
+                                         # 41,000,000), ECE bias over n (30 seeds 42,000,000 + s), Brier decomposition,
+                                         # debiased squared error; Qwen temperature scaling (split seed 43,000,000)
+                                         # (system Python, about 1 min)
+    estimating-rare-event-rates.py       # exact binomial / Poisson / uniform-prior bounds, demonstration plans, repeated-
+                                         # sampling trap (exact); Qwen P(" E"): counting (30 seeds 51,000,000 + s),
+                                         # probability averaging (52,000,000 + s), Gumbel-tail forecasts (53,000,000 + s)
+                                         # (system Python, about 2 min)
+    Figures: tools/figures/power-analysis-for-evaluations.py, calibration-and-proper-scoring-rules.py and
+    estimating-rare-event-rates.py read the JSON these scripts write to data/.
