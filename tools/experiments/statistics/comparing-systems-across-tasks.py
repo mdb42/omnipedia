@@ -162,6 +162,13 @@ for i in np.argsort(R7):
     page.show(f'macro {m}', macro[idx[i]], 3)
     page.show(f'micro {m}', micro[idx[i]], 3)
     page.show(f'firsts {m}', int(np.sum(rk7[i] == 1)), 0)
+best_alone = [int(np.sum(rk7[i] == 1)) for i in range(k7)]
+best_tied = [int(np.sum(A7[i] == A7.max(0))) for i in range(k7)]
+tie_first = int(np.sum([np.sum(A7[:, j] == A7[:, j].max()) > 1 for j in range(N)]))
+assert sum(best_alone) + tie_first == N
+print('best alone', best_alone, sum(best_alone), 'best or tied', best_tied, sum(best_tied))
+page.show('sum best alone', sum(best_alone), 0, near='adds up to')
+page.show('subjects with a tie for first', tie_first, 0, near='tie for first')
 page.show('subjects with a tie among the seven', ties7, 0, near='tie')
 page.show('chi2 uncorrected', chi_u7, 2)
 page.show('chi2 corrected', chi_c7, 2)
@@ -222,7 +229,7 @@ rej = [(SHORT[SEL[pairs[t_][0]]], SHORT[SEL[pairs[t_][1]]], round(pw[t_], 5)) fo
 print('Wilcoxon + Holm rejections:', rej)
 page.show('pairs among seven', m_tests, 0, near='pairs')
 page.show('Wilcoxon-Holm rejections', len(rej), 0, near='Holm')
-page.show('smallest Wilcoxon p', min(pw), 5)
+page.show('smallest Wilcoxon p', min(pw), 6)
 page.show('Holm threshold for the smallest', Fraction(5, 100 * m_tests), 4)
 OUT['seven']['wilcoxon_p'] = {f'{SHORT[SEL[a]]}|{SHORT[SEL[b]]}': p for (a, b), p in zip(pairs, pw)}
 OUT['seven']['holm'] = rej
@@ -295,7 +302,7 @@ res_pool, pool_detail = {}, {}
 for extra in [1, 2, 3, 5]:
     kk = extra + 2
     thr = q_nemenyi(kk, 0.05)
-    zs = np.array([(h_ab + sum(h[m] for m in c)) / N / math.sqrt(kk * (kk + 1) / (6 * N))
+    zs = np.array([math.fsum([h_ab] + [h[m] for m in c]) / N / math.sqrt(kk * (kk + 1) / (6 * N))
                    for c in itertools.combinations(others, extra)])
     sig_ = int(np.sum(np.abs(zs) >= thr))
     res_pool[extra] = (len(zs), sig_, float(zs.min()), float(zs.max()))
@@ -306,7 +313,7 @@ for extra in [1, 2, 3, 5]:
 for c in [(others[0],), (others[3], others[7]), tuple(others[:5])]:
     ids = [pa, pb, *c]
     Rr = ranks_best_first(acc[ids]).mean(1)
-    assert abs((Rr[1] - Rr[0]) - (h_ab + sum(h[m] for m in c)) / N) < 1e-12
+    assert abs((Rr[1] - Rr[0]) - math.fsum([h_ab] + [h[m] for m in c]) / N) < 1e-12
 OUT['pool_pair'] = {str(e): v for e, v in res_pool.items()}
 OUT['pool_detail'] = pool_detail
 wa = int(np.sum(acc[pa] > acc[pb]))
@@ -398,7 +405,7 @@ for (kk, NN) in [(7, 57), (4, 14)]:
     page.show(f'Nemenyi FWER k={kk} N={NN} q3', hi, 4)
 
 # ---------------------------------------------------------------- Benavoli et al.'s Example 2 by simulation
-pow_sign, pow_mr, pow_sign_n = [], [], []
+pow_sign, pow_mr, pow_sign_n, cross = [], [], [], []
 for s in SEEDS:
     rng = np.random.default_rng(7_540_000 + s)
     reps = 10000
@@ -412,7 +419,18 @@ for s in SEEDS:
     R = rr.mean(1)
     zmr = np.abs(R[:, 0] - R[:, 1]) / math.sqrt(5 * 6 / (6 * 20))
     pow_mr.append(Fraction(int(np.sum(zmr >= 1.959963984540054)), reps))
+    lo_ab, hi_ab = np.minimum(X[:, :, 0], X[:, :, 1]), np.maximum(X[:, :, 0], X[:, :, 1])
+    between = ((X[:, :, 2:] > lo_ab[:, :, None]) & (X[:, :, 2:] < hi_ab[:, :, None])).any(axis=(1, 2))
+    cross.append(Fraction(int(np.sum(between)), reps))
 assert stats.binom.cdf(5, 20, 0.5) * 2 < 0.05 < stats.binom.cdf(6, 20, 0.5) * 2
+m_, lo, hi = med_iqr([float(x) for x in cross])
+page.show('Benavoli Ex2 share of tables with a crossing', 100 * m_, 0, near='of the simulated tables')
+pB = stats.norm.cdf(1.5 / math.sqrt(2))                       # P(B beats A) on one task
+page.show('P(B beats A) per task', pB, 3, near='per task')
+page.show('closed-form sign power', stats.binom.sf(14, 20, pB) + stats.binom.cdf(5, 20, pB), 3, near='closed form')
+page.show('closed-form mean-rank power without crossings', pB ** 20 + (1 - pB) ** 20, 3, near='closed form')
+page.show('CD for k=5, N=20 at z=1.96', 1.959963984540054 * math.sqrt(30 / 120), 2, near='closed form')
+page.show('weakest strong system below B per task', stats.norm.cdf(-3.5 / math.sqrt(2)), 4, near='per task')
 for nm, v in [('sign exact', pow_sign), ('sign normal', pow_sign_n), ('mean ranks', pow_mr)]:
     m_, lo, hi = med_iqr([float(x) for x in v])
     print(f'  Benavoli Ex2 power {nm}: median {m_:.4f} IQR {lo:.4f}-{hi:.4f}')
@@ -435,6 +453,10 @@ assert abs(stats.friedmanchisquare(*APm).statistic - chi_cc) < 1e-6
 tied_q = sum(len(set(APm[:, j])) < kc for j in range(Nc))
 all_tied = sum(len(set(APm[:, j])) == 1 for j in range(Nc))
 page.show('Cranfield queries with ties', tied_q, 0, near='tie')
+groups = [v for j in range(Nc) for v, c in zip(*np.unique(APm[:, j], return_counts=True)) if c > 1]
+page.show('tied groups', len(groups), 0, near='groups of tied runs')
+page.show('tied groups at AP 1', sum(v == 1 for v in groups), 0, near='groups of tied runs')
+page.show('tied groups at AP 0', sum(v == 0 for v in groups), 0, near='groups of tied runs')
 page.show('Cranfield chi2 uncorrected', chi_uc, 1)
 page.show('Cranfield chi2 corrected', chi_cc, 1)
 Fc = iman_davenport(chi_cc, kc, Nc)

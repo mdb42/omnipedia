@@ -175,8 +175,11 @@ _x = np.linspace(-12, 12, 240001)
 _s = 1 / (1 + np.exp(-_x))
 _res = _opt.minimize_scalar(lambda a: np.max(np.abs(_s - stats.norm.cdf(a * _x))), bounds=(0.4, 0.8),
                             method='bounded', options={'xatol': 1e-10})
-page.show('probit scale', 1 / _res.x, 2, near='Phi(x/')
-page.show('largest probit-logit gap', _res.fun, 4)
+page.show('probit scale', 1 / _res.x, 3, near='Phi(x/')
+_shown = float(fmt(1 / _res.x, 3))
+_gap_shown = float(np.max(np.abs(_s - stats.norm.cdf(_x / _shown))))
+assert abs(_gap_shown - _res.fun) < 5e-5        # the bound holds at the scale displayed, to four places
+page.show('largest probit-logit gap at the shown scale', _gap_shown, 4)
 
 # win shares, average pairwise win rate, the schedule
 W = w.sum(1)
@@ -545,6 +548,7 @@ m_, lo, hi = med_iqr(diffs)
 page.show('BT28 model SE', se_model, 3)
 page.show('BT28 boot SE', m_, 3)
 page.show('BT28 boot SE ratio', m_ / se_model, 1)
+page.show('28-model SE over two-model SE', se_model / se2, 2, near='about a quarter')
 assert len(swaps) // 2 == 3
 page.text('swapped adjacent pairs', 'swap three adjacent pairs')
 assert all(abs(ob.index(r.models.index(a)) - oa.index(r.models.index(a))) == 1 for a, _ in swaps)
