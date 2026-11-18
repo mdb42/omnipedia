@@ -180,7 +180,7 @@ The textbook's overall judgment is consistent with this: query expansion with th
 Two lines of later work kept the problem and changed the source of related words.
 
 - **Word embeddings.** Dense word vectors, such as those of word2vec, place words with similar contexts close together, which makes them a natural automatic thesaurus. Diaz, Mitra and Craswell (2016) found that embeddings trained globally underperform embeddings trained on documents related to the query's topic for query expansion. Their result repeats the local-versus-global finding with a newer kind of thesaurus.
-- **Document expansion.** Instead of adding words to the query, words can be added to documents when they are indexed. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence model to predict queries that a document is likely to answer, and appended the predicted queries to the document before indexing it. The expansion is paid for once, at indexing time, rather than on every query.
+- **Document expansion.** Instead of adding words to the query, [[learned-sparse-retrieval|words can be added to documents]] when they are indexed. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence model to predict queries that a document is likely to answer, and appended the predicted queries to the document before indexing it. The expansion is paid for once, at indexing time, rather than on every query.
 
 ## Worked problems
 

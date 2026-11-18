@@ -136,7 +136,7 @@ Even with partitioning and caching, scoring every document that matches a new qu
 
 A common misreading is that skipping documents must cost accuracy. It need not. When the bounds are valid for the full scoring function, a skipped document provably could not have entered the top $k$. The technique then produces exactly the same top $k$ as scoring everything, at a fraction of the cost. Broder and colleagues also made the pruning threshold adjustable. Raising it above the current $k$-th best score skips more documents and saves more work, at the risk of losing some true top-$k$ results. Only that deliberate setting trades accuracy for speed. Tonellotto, Macdonald, and Ounis (2018) survey these methods. [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] proves the exactness, and [[block-max-indexes|block-max indexes]] keep it with a bound for every block of a postings list.
 
-**Multi-stage ranking.** Ranking is organized as a cascade, as the [[how-web-search-answers-a-query|previous article]] showed with its funnel:
+**Multi-stage ranking.** Ranking is organized as a [[multi-stage-ranking|cascade]], as the [[how-web-search-answers-a-query|previous article]] showed with its funnel:
 
 1. A cheap first stage, such as BM25 over the inverted index, selects perhaps a thousand candidates from millions of matches.
 2. A second stage applies a learned model over hundreds of features to those candidates.
