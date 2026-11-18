@@ -183,3 +183,23 @@ Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.
                                          # data/ridge-and-lasso-regression.json. Either Python with scikit-learn (~2 min)
 
 Figures: `tools/figures/regression-diagnostics.py` and `tools/figures/ridge-and-lasso-regression.py` read the JSON.
+
+## Categorical Data Analysis unit: paired tables, strata and agreement
+
+System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
+
+    mcnemars-test.py                     # first vs third systolic reading (4,782 adults) at 130 mm Hg and in four bands:
+                                         # McNemar asymptotic / corrected / exact / mid-p, Fagerland et al. (2013) Table 6
+                                         # reproduced, exact null rejection rates and power, sample size, paired vs unpaired
+                                         # (30 seeds 18,000,000 + s, samples of 1,000), symmetry test, worked problems
+                                         # (sample of 300, seed 18,100,000) (10 to 60 s)
+    mantel-haenszel-test.py              # Breslow and Day (1980) Table 4.3 reproduced; noncentral hypergeometric, conditional
+                                         # score, unbiased estimating function (exact); smoking and obesity x diabetes by age
+                                         # group, sex x single year of age; MH, conditional and unconditional ML, logit,
+                                         # RBG and estimating-function variances, Breslow-Day / Woolf / trend tests; matched
+                                         # pairs (30 seeds 19,000,000 + s) (about 10 s)
+    measures-of-agreement.py             # four-band table of the readings: kappa, kappa max, linear and quadratic weights,
+                                         # concordance-correlation identity (exact), delta-method SE vs bootstrap (30 seeds
+                                         # 20,000,000 + s); prevalence and bias indices, Shankar and Bangdiwala (2014)
+                                         # scenarios; Warrens's center cell; the search judges' 150 grades from
+                                         # ../../search/eval/qrels.tsv (grades only) (about 30 s)
