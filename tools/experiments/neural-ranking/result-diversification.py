@@ -405,9 +405,12 @@ assert ac_b[0] == 1.0 and ac_b[3] == ['a', 'c', 'b', 'e']
 tc, t5, tcap = R['t_relpages_mmr0.7'], R['t_relpages_mmr0.5'], R['t_relpages_cap1']
 assert tcap['losses'] == 0 and tcap['p'] < 0.001
 x_single = math.fsum(1 / math.log2(r) for r in (3,))
+PM = nr.pool_membership(20)
+assert PM['pairs'] == 1200 and PM['in_pool_unjudged'] == 1 and PM['judged_outside_pool'] == 0 and PM['pool_size'] == 1200
 CHECKS = [
     (R['greedy_ideal_counter'][1], '10.568', ''), (R['greedy_ideal_counter'][3], '10.604', ''),
-    (1151, '1,151', ''), (0.85, '0.85', 'kappa (judgment-sets.tsv)'),
+    (PM['judged'], '1,151', 'pairs judged at c057efe'), (PM['pairs'] - PM['judged'], '49', 'pairs without judgment'),
+    (PM['not_in_pool'], '48', 'pairs outside the 13 November pool'), (nr.skim_kappa(), '0.85', 'kappa read from judgment-sets.tsv'),
     (st07[0]['a'], '0.630', ''), (st07[0]['b'], '0.616', ''), (st07[0]['c'], '0.490', ''), (st07[0]['e'], '0.350', ''),
     (st07[1]['b'], '0.331', ''), (st07[1]['c'], '0.400', ''), (st07[1]['e'], '0.290', ''),
     (R['mmr4_threshold'], '0.783', ''),

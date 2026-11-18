@@ -432,10 +432,15 @@ def _show(rev, rel):
 assert len([l for l in _show('82a5d2f', 'tools/search/eval/pool.tsv').splitlines() if l.strip() and not l.startswith('#')]) - 1 == 1200
 assert 'quadratic-weighted kappa 0.85' in _show('c057efe', 'tools/search/eval/judgment-sets.tsv')
 assert _show('82a5d2f', 'tools/search/eval/pool.tsv') != _show('7cbca24', 'tools/search/eval/pool.tsv')
+PM = nr.pool_membership(20)
+assert PM['pairs'] == 1200 and PM['in_pool_unjudged'] == 1 and PM['judged_outside_pool'] == 0 and PM['pool_size'] == 1200
+MS = json.loads((HERE / 'data' / 'multi-stage-ranking.json').read_text(encoding='utf-8'))['values']
 R['len_ratio'] = R['macs_site_median'] / R['macs_cran_median']
 CHECKS = [
-    (R['len_ratio'], '1.44', 'site pair cost / Cranfield pair cost'), (1200 - R['site_unjudged20'], '1,151', ''),
-    (0.85, '0.85', 'kappa (judgment-sets.tsv)'),
+    (R['len_ratio'], '1.44', 'site pair cost / Cranfield pair cost'),
+    (PM['judged'], '1,151', 'pairs judged at c057efe'), (PM['pairs'] - PM['judged'], '49', 'pairs without judgment'),
+    (PM['not_in_pool'], '48', 'pairs outside the 13 November pool'), (nr.skim_kappa(), '0.85', 'kappa read from judgment-sets.tsv'),
+    (MS['site_10_3'], '0.752', 'from data/multi-stage-ranking.json'), (MS['site_10_None'], '0.755', ''),
     (R['q185_pieces_total'], '296', 'pieces of query 185 + abstract 856'),
     (R['q185_query_segment'], '8', 'first segment'),
     (100 * R['dep_block1_median'], '0.65', 'block 1 change, percent'),

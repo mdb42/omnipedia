@@ -382,13 +382,25 @@ t20_50, t50_100, t10_50 = R['t_depth_20_50'], R['t_depth_50_100'], R['t_depth_10
 t3_20, t3_50 = R['t_three_20'], R['t_three_50']
 ti, tt = R['t_interp_best'], R['t_interp_test']
 s10_20, s3_all, s1_all = R['t_site_(10, None)_(20, None)'], R['t_site_(20, 3)_(20, None)'], R['t_site_(20, 1)_(20, None)']
+PM = nr.pool_membership(20)
+assert PM['pairs'] == 1200 and PM['in_pool_unjudged'] == 1 and PM['judged_outside_pool'] == 0 and PM['pool_size'] == 1200
+# Holm's correction over the five depth tests
+ps = sorted((R[f't_first_{n}']['p'], n) for n in DEPTHS)
+holm_ok, still = [], True
+for i, (pv, n) in enumerate(ps):
+    still = still and pv * (len(ps) - i) < 0.05
+    if still:
+        holm_ok.append(n)
+assert holm_ok == [50], holm_ok
 diffs = [R[f't_first_{n}']['mean'] for n in DEPTHS]
 assert all(x > 0 for x in diffs)
 assert all(R[f't_first_{n}']['p'] < 0.05 for n in (20, 30, 50, 100)) and R['t_first_10']['p'] > 0.05
 CHECKS += [
     (min(diffs), '0.007', 'smallest dense-minus-BM25 gain'), (max(diffs), '0.015', 'largest'),
     (min(R[f't_first_{n}']['p'] for n in (20, 30, 50, 100)), '0.009', ''), (max(R[f't_first_{n}']['p'] for n in (20, 30, 50, 100)), '0.037', ''),
-    (R['t_first_10']['p'], '0.24', ''), (R['readings_per_passage'], '1.8', ''), (1151, '1,151', ''), (0.85, '0.85', 'kappa'),
+    (R['t_first_10']['p'], '0.24', ''), (R['readings_per_passage'], '1.8', ''),
+    (PM['judged'], '1,151', 'pairs judged at c057efe'), (PM['pairs'] - PM['judged'], '49', 'pairs without judgment'),
+    (PM['not_in_pool'], '48', 'pairs outside the 13 November pool'), (nr.skim_kappa(), '0.85', 'kappa read from judgment-sets.tsv'),
     (R['bm25_50_base'], '0.368', 'BM25 alone'), (R['dense_50_base'], '0.382', 'dense alone'),
     (t20_50['mean'], '-0.001', ''), (t20_50['t'], '-0.17', ''), (t20_50['p'], '0.87', ''),
     (t50_100['mean'], '0.001', ''), (t50_100['p'], '0.77', ''), (t10_50['mean'], '0.005', ''), (t10_50['p'], '0.43', ''),

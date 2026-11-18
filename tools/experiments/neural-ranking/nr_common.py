@@ -189,6 +189,38 @@ def pinned_pool_rankers():
     return out
 
 
+POOL_COMMIT = '82a5d2f'   # the 13 November pool (1,200 pairs) that the judgments at EVAL_COMMIT were made on
+
+
+def _git_tsv_at(rev, rel):
+    import subprocess
+    txt = subprocess.run(['git', 'show', f'{rev}:{rel}'], cwd=ROOT, capture_output=True, check=True).stdout.decode('utf-8')
+    lines = [l for l in txt.splitlines() if l.strip() and not l.startswith('#')]
+    head = lines[0].split('	')
+    return [dict(zip(head, l.split('	'))) for l in lines[1:]]
+
+
+def pool_membership(depth=20):
+    """Counts over the snapshot's BM25F top `depth` pages of the 60 topical queries: pairs in the 13 November pool,
+    pairs judged at EVAL_COMMIT, judged-and-in-pool, not in the pool, in the pool but unjudged."""
+    pool = {(r['qid'], r['slug']) for r in _git_tsv_at(POOL_COMMIT, 'tools/search/eval/pool.tsv')}
+    S, qr = site(), pinned_qrels()
+    pairs = [(q['qid'], s) for q in S['topical'] for s in bm25f(q['query'], depth)]
+    judged = {(q, s) for q, s in pairs if s in qr.get(q, {})}
+    inpool = {p for p in pairs if p in pool}
+    return {'pairs': len(pairs), 'pool_size': len(pool), 'in_pool': len(inpool), 'judged': len(judged),
+            'not_in_pool': len(pairs) - len(inpool), 'in_pool_unjudged': len(inpool - judged),
+            'judged_outside_pool': len(judged - inpool)}
+
+
+def skim_kappa():
+    """The skim judge's quadratic-weighted kappa against the owner, read from judgment-sets.tsv at EVAL_COMMIT."""
+    import re
+    for r in _git_tsv('tools/search/eval/judgment-sets.tsv'):
+        if r['name'] == 'claude-sonnet-5-5-skim':
+            return float(re.search(r'quadratic-weighted kappa ([0-9]+\.[0-9]+)', r['protocol']).group(1))
+
+
 def site():
     global _site
     if _site is None:
