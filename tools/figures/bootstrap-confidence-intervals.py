@@ -2,7 +2,7 @@
 
 excess-misses.svg: for each of the five intervals, the share of samples in which the whole interval lay below the CRP
 mean (median over 30 runs of 2,000 samples), minus the nominal 0.025, against the sample size n = 10 to 400, on
-log-log axes, with reference lines of slope -1/2 and -1 through the n = 100 values of the t and studentized intervals.
+log-log axes, with reference lines of slope -1/2 and -1 starting at 0.6 times the n = 100 values of the t and studentized intervals.
 
 Run with the system python:  python tools/figures/bootstrap-confidence-intervals.py
 Reads tools/experiments/statistics/data/bootstrap-confidence-intervals.json, written by
@@ -38,7 +38,7 @@ for key, label, ci in METHODS:
 i100 = sizes.index(100)
 xs = np.array([100, 400])
 for key, slope, txt in (('t', -0.5, 'slope −1/2'), ('studentized', -1.0, 'slope −1')):
-    y0 = excess[key][i100]
+    y0 = 0.6 * excess[key][i100]          # drawn below its series so that both lines stay visible
     ax.plot(xs, y0 * (xs / 100.0) ** slope, color=C.muted, lw=1, ls='--')
     ax.annotate(txt, (200, y0 * 2.0 ** slope), xytext=(-4, -12), textcoords='offset points', color=C.muted,
                 fontsize=11, ha='right')
@@ -53,6 +53,6 @@ ax.set_yticklabels([f'{v:g}' for v in yt])
 ax.set_ylim(0.009, 0.35)
 ax.set_xlim(8, 560)
 ax.set_xlabel('sample size n')
-ax.set_ylabel('share of misses above, minus 0.025')
+ax.set_ylabel('upper misses minus 0.025\n(share with the mean above the interval)')
 save(fig, SLUG, 'excess-misses.svg')
 print({k: [round(v, 4) for v in vals] for k, vals in excess.items()})

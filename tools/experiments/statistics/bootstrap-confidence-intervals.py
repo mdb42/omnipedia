@@ -104,7 +104,8 @@ def running_intervals(seed, nb):
     ties = int(np.isclose(m_, xb, rtol=0, atol=1e-12).sum())
     below = int((m_ < xb).sum()) - int(((m_ < xb) & np.isclose(m_, xb, rtol=0, atol=1e-12)).sum())
     p0_ = Fraction(2 * below + ties, 2 * nb)          # replicates equal to the estimate count one half
-    print(f'    seed {seed}: replicates equal to the sample mean (to 1e-12): {ties}')
+    if nb > B:
+        print(f'    seed {seed}: replicates equal to the sample mean (to 1e-12): {ties}; strictly below: {below}')
     z0_ = z(float(p0_))
     lv_ = bca_levels(z0_, a_jack)
     iv = {
@@ -115,7 +116,7 @@ def running_intervals(seed, nb):
         'BC': (oq(msrt, Phi(2 * z0_ + z(0.025))), oq(msrt, Phi(2 * z0_ + z(0.975)))),
         'BCa': (oq(msrt, lv_[0]), oq(msrt, lv_[1])),
     }
-    return dict(ms=m_, ss=s_, msort=msrt, Tsort=Tsrt, p0=p0_, z0=z0_, lv=lv_, ints=iv)
+    return dict(ms=m_, ss=s_, msort=msrt, Tsort=Tsrt, p0=p0_, z0=z0_, lv=lv_, ints=iv, below=below)
 
 
 R0 = running_intervals(2026, B_RUN)
@@ -164,6 +165,31 @@ Tl1 = np.sort((lms1 - math.log(xb)) / (R1['ss'] / math.sqrt(n) / R1['ms']))
 stud2027 = (R1['ints']['studentized'][1], math.exp(math.log(xb) - oq(Tl1, .025) * se_log))
 print(f'seed 2027, B = {B_RUN:,}: studentized upper limit {stud2027[0]:.2f}; log-scale studentized upper limit, '
       f'back-transformed, {stud2027[1]:.2f}')
+
+# Problem 4's gap measured from the same resamples, and Problem 3's split of the BCa endpoint's Monte Carlo error
+gaps, orig_hi = [], []
+for sd_ in range(500, 600):
+    Rg = running_intervals(sd_, B)
+    lm = np.log(Rg['ms'])
+    Tg = np.sort((lm - math.log(xb)) / (Rg['ss'] / math.sqrt(n) / Rg['ms']))
+    log_hi = math.exp(math.log(xb) - oq(Tg, .025) * se_log)
+    orig_hi.append(Rg['ints']['studentized'][1])
+    gaps.append(log_hi - Rg['ints']['studentized'][1])
+gaps, orig_hi = np.array(gaps), np.array(orig_hi)
+print(f'P4 gap over 100 sets of 2,000 (seeds 500-599): mean {gaps.mean():.3f}, SD {gaps.std(ddof=1):.3f}, min {gaps.min():.2f}, '
+      f'positive in {(gaps > 0).sum()}; original-scale upper limit SD {orig_hi.std(ddof=1):.2f}')
+assert (gaps > 0).all()
+bca_est, bca_fix = [], []
+lv_fix = bca_levels(z0, a_jack)
+for sd_ in range(700, 900):
+    Rb = running_intervals(sd_, B)
+    bca_est.append(Rb['ints']['BCa'][1])
+    bca_fix.append(oq(Rb['msort'], lv_fix[1]))
+bca_est, bca_fix = np.array(bca_est), np.array(bca_fix)
+sd_est, sd_fix, sd_z0part = bca_est.std(ddof=1), bca_fix.std(ddof=1), (bca_est - bca_fix).std(ddof=1)
+print(f'P3 BCa upper limit over 200 sets of 2,000 (seeds 700-899): SD {sd_est:.2f} with z0 estimated, {sd_fix:.2f} with '
+      f'z0 fixed at {z0:.4f}; SD of the part due to z0-hat {sd_z0part:.2f}')
+assert sd_fix > sd_z0part
 
 # ---------------------------------------------------------------- 2. the BCa model, checked by simulation
 print('\nBCa under its own model: coverage of the one-sided limits from 400,000 draws')
@@ -374,7 +400,7 @@ for k in ('studentized', 'BCa'):
     show(f'{k} B2000 hi max', mc_range[k][1][1], 2, near='five seeds')
 show('ties', 15, 0, near='equal to it')
 assert int(np.isclose(ms, xb, rtol=0, atol=1e-12).sum()) == 15
-show('p0 pct', 100 * p0, 2, near='bootstrap means were below')
+show('p0 share', p0, 4, near='one half')
 show('Phi(z0 - 1/a) bound', 1, 0, near='10^{-22}') if Phi(0.1 - 1 / 0.1) < 1e-22 else None
 assert Phi(0.1 - 1 / 0.1) < 1e-22
 show('k lo 2000', math.ceil(lv[0] * B), 0, near='143rd')
@@ -471,5 +497,15 @@ assert all(pair_counts[(m, 'BCa', 't')] == 30 for m in SIZES if m > 10)
 show('BCa>t at 10', pair_counts[(10, 'BCa', 't')], 0, near='25 runs')
 assert all(pair_counts[(m, 'percentile', 't')] == 0 for m in (10, 20))
 assert all(pair_counts[(m, 'percentile', 't')] >= 24 for m in (50, 100, 200, 400))
+show('P4 gap mean', gaps.mean(), 2, section='Worked problems')
+show('P4 gap sd', gaps.std(ddof=1), 2, section='Worked problems')
+show('P4 gap min', gaps.min(), 2, section='Worked problems')
+show('P4 orig sd', orig_hi.std(ddof=1), 2, section='Worked problems')
+show('P3 sd fix', sd_fix, 2, section='Worked problems')
+show('P3 sd z0', sd_z0part, 2, section='Worked problems')
+show('P3 lo shift', abs(p3[True][1] - ints['BCa'][0]), 2, section='Worked problems', near='moves the interval')
+show('P3 hi shift', (abs(p3[True][2] - ints['BCa'][1]) + abs(p3[False][2] - ints['BCa'][1])) / 2, 2, section='Worked problems', near='moves the interval')
+show('strict below', R0['below'], 0, near='were below 5.678')
+assert R0['below'] == 108227
 assert not ROWS_MISSING, f'{len(ROWS_MISSING)} table rows not on the page'
 page.done()
