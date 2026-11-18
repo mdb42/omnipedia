@@ -92,9 +92,8 @@ def rebuild():
         def feats(doc):
             x = [[0.0] * 5 for _ in terms]
             for ti, t in enumerate(terms):
-                fp = index.postings.get(t, {}).get(doc)
-                for f, p in (fp or {}).items():
-                    x[ti][FIELDS.index(f)] = len(p) / (1 - S.B[f] + S.B[f] * index.length[f][doc] / index.avg[f])
+                for f, p in index.fields_of(t, doc).items():
+                    x[ti][FIELDS.index(f)] = S.count(p) / (1 - S.B[f] + S.B[f] * index.length[f][doc] / index.avg[f])
             return x
         idf = [index.idf(t) for t in terms]
         # every matching page, for the full-ranking evaluation
@@ -161,8 +160,8 @@ def rebuild():
     def feats_for(terms, doc):
         x = [[0.0] * 5 for _ in terms]
         for ti, t in enumerate(terms):
-            for f, p in (index.postings.get(t, {}).get(doc) or {}).items():
-                x[ti][FIELDS.index(f)] = len(p) / (1 - S.B[f] + S.B[f] * index.length[f][doc] / index.avg[f])
+            for f, p in index.fields_of(t, doc).items():
+                x[ti][FIELDS.index(f)] = S.count(p) / (1 - S.B[f] + S.B[f] * index.length[f][doc] / index.avg[f])
         return x
     out["known"] = {"hand": known_eval(HAND), "learned_ones": known_eval(np.array(learned["weights"][1]))}
 

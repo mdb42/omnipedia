@@ -4,7 +4,7 @@ search engine (app/search.py), stage by stage, plus a snapshot of the live wiki 
 Part 1 is deterministic: it builds a SearchIndex over the four example sentences (each placed in
 the body field, with empty titles and summaries) and prints
   - the tokens, the stop words removed and the stems of each document (app.search.analyze);
-  - the positional postings (term -> {doc: {field: [positions]}}) for the query terms;
+  - the positional postings (each document's body positions) for the query terms;
   - the query tree from app/query.py, the index terms, and the Boolean match set;
   - each document's BM25F score, term by term, with the length normalizer and pseudo frequency;
   - the TF-IDF scores of the article's hand-worked example, for comparison;
@@ -66,7 +66,7 @@ def part1():
 
     post = {}
     for t in terms:
-        p = {names[d]: fp['body'] for d, fp in sorted(ix.postings[t].items())}
+        p = {names[d]: list(S.unpack(ix.fields_of(t, d)['body'])) for d in sorted(ix._docs_with(t))}
         post[t] = {'df': ix.df[t], 'idf': ix.idf(t), 'postings': p}
         print(f'  {t}: df {ix.df[t]}  idf ln(1 + (N - df + 0.5)/(df + 0.5)) = {ix.idf(t):.4f}  postings {p}')
     out['postings'] = post
@@ -86,10 +86,10 @@ def part1():
         Bn = 1 - S.B['body'] + S.B['body'] * L / ix.avg['body']
         rows = []
         for t in terms:
-            fp = ix.postings[t].get(d)
+            fp = ix.fields_of(t, d)
             if not fp:
                 continue
-            tf = len(fp['body'])
+            tf = S.count(fp['body'])
             pseudo = S.WEIGHTS['body'] * tf / Bn
             sat = pseudo / (S.K1 + pseudo)
             contrib = ix.idf(t) * sat
@@ -107,7 +107,8 @@ def part1():
     tfidf = {}
     for d in matched:
         k = names[d]
-        s = sum(len(ix.postings[t][d]['body']) * math.log10(N / ix.df[t]) for t in terms if d in ix.postings[t])
+        s = sum(S.count(ix.fields_of(t, d)['body']) * math.log10(N / ix.df[t]) for t in terms
+                if d in ix._docs_with(t))
         tfidf[k] = s
     print('TF-IDF (article formula):', {k: round(v, 3) for k, v in tfidf.items()})
     out['tfidf'] = tfidf
@@ -141,8 +142,9 @@ def part2():
         t0 = time.perf_counter()
         ix = S.SearchIndex(arts)
         times.append((time.perf_counter() - t0) * 1000)
-    npost = sum(len(p) for p in ix.postings.values())
-    npos = sum(len(v) for p in ix.postings.values() for fp in p.values() for v in fp.values())
+    npost = sum(len(ix._docs_with(t)) for t in ix.postings)
+    npos = sum(S.count(v) for by_field in ix.postings.values() for by_doc in by_field.values()
+               for v in by_doc.values())
     ntok = sum(sum(ix.length[f]) for f in S.FIELDS)
     q = 'how a search engine answers a query'
     qt = []
@@ -173,8 +175,8 @@ def reference_pass():
         terms = [t for t in terms if t in ix.postings]
         tfidf, bm = {}, {}
         for d in sorted(ix.match(tree)):
-            tfidf[names[d]] = round(sum(len(ix.postings[t][d]['body']) * math.log10(N / ix.df[t])
-                                        for t in terms if d in ix.postings[t]), 3)
+            tfidf[names[d]] = round(sum(S.count(ix.fields_of(t, d)['body']) * math.log10(N / ix.df[t])
+                                        for t in terms if d in ix._docs_with(t)), 3)
             bm[names[d]] = round(ix._bm25f(terms, d), 4)
         atree, _ = S.parse_query(' AND '.join(query.split()))
         return terms, tfidf, bm, [names[d] for d in sorted(ix.match(atree))]

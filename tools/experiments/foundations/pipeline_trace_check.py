@@ -34,15 +34,15 @@ for q, r in zip(QUERIES, res):
     tree, _ = S.parse_query(q)
     terms = list(dict.fromkeys(ix.positive_terms(tree))) if tree else []
     ok = terms == r['terms']
-    and_py = sorted(set.intersection(*(set(ix.postings.get(t, {})) for t in terms))) if terms else []
+    and_py = sorted(set.intersection(*(ix._docs_with(t) for t in terms))) if terms else []
     ok &= and_py == r['and']
     for s in r['scores']:
         d = s['doc']
         ok &= abs(s['bm25f'] - ix._bm25f(terms, d)) < 1e-9
-        tfidf = sum(len(ix.postings[t][d]['body']) * math.log10(ix.N / ix.df[t])
-                    for t in terms if d in ix.postings.get(t, {}))
+        tfidf = sum(S.count(ix.fields_of(t, d)['body']) * math.log10(ix.N / ix.df[t])
+                    for t in terms if d in ix._docs_with(t))
         ok &= abs(s['tfidf'] - tfidf) < 1e-9
-    py_docs = sorted(d for d in range(ix.N) if any(d in ix.postings.get(t, {}) for t in terms))
+    py_docs = sorted(d for d in range(ix.N) if any(d in ix._docs_with(t) for t in terms))
     ok &= py_docs == sorted(s['doc'] for s in r['scores'])
     bad += not ok
     print('OK ' if ok else 'BAD', repr(q), terms, [names[d] for d in and_py],
