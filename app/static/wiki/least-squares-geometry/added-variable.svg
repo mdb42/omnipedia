@@ -1057,17 +1057,17 @@ L 453.538688 238.608
 " style="fill: none; stroke: #8b949e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_5">
-    <path d="M 358.98157 57.839269 
-Q 359.164673 100.392509 359.343928 142.05133 
+    <path d="M 363.426181 212.417107 
+Q 368.311695 178.837345 373.068435 146.142692 
 " style="fill: none; stroke: #8b949e; stroke-width: 0.8; stroke-linecap: round"/>
-    <path d="M 361.524975 137.641904 
-L 359.343928 142.05133 
-L 357.125016 137.660837 
+    <path d="M 370.25787 150.180108 
+L 373.068435 146.142692 
+L 374.612028 150.813594 
 " style="fill: none; stroke: #8b949e; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_17">
     <!-- slope 0.5170 = age coefficient -->
-    <g style="fill: #c9d1d9" transform="translate(274.436665 39.232541) scale(0.11 -0.11)">
+    <g style="fill: #c9d1d9" transform="translate(276.698739 224.752853) scale(0.11 -0.11)">
      <defs>
       <path id="DejaVuSans-6f" d="M 1959 3097 
 Q 1497 3097 1228 2736 
@@ -1164,7 +1164,7 @@ z
      <use xlink:href="#DejaVuSans-74" transform="translate(1496.728516 0)"/>
     </g>
     <!-- of the full model -->
-    <g style="fill: #c9d1d9" transform="translate(274.436665 51.550134) scale(0.11 -0.11)">
+    <g style="fill: #c9d1d9" transform="translate(276.698739 237.070447) scale(0.11 -0.11)">
      <defs>
       <path id="DejaVuSans-68" d="M 3513 2113 
 L 3513 0 

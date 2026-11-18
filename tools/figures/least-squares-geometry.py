@@ -39,8 +39,8 @@ fig, ax = new(7.0, 4.2)
 ax.scatter(ra, ry, s=3, color=C.series[0], alpha=0.35, linewidths=0, rasterized=True)
 xs = np.array([ra.min(), ra.max()])
 ax.plot(xs, slope * xs, color=C.series[1], lw=2)
-ax.annotate(f'slope {slope:.4f} = age coefficient\nof the full model', xy=(xs[1] * 0.55, slope * xs[1] * 0.55),
-            xytext=(xs[1] * 0.05, 85), color=C.text, fontsize=11,
+ax.annotate(f'slope {slope:.4f} = age coefficient\nof the full model', xy=(20, slope * 20),
+            xytext=(2, -66), color=C.text, fontsize=11,
             arrowprops=dict(arrowstyle='->', color=C.muted, lw=0.8))
 ax.axhline(0, color=C.grid, lw=0.8)
 ax.axvline(0, color=C.grid, lw=0.8)

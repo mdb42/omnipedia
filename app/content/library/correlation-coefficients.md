@@ -114,7 +114,7 @@ Each sample coefficient estimates a property of the population the pairs come fr
 - **Kendall.** Let $(X_1, Y_1)$ and $(X_2, Y_2)$ be two independent draws. Then $\tau = P(\text{concordant}) - P(\text{discordant}) = E\big[\operatorname{sign}(X_2 - X_1)\operatorname{sign}(Y_2 - Y_1)\big]$. Each pair $i < j$ of a sample of independent draws contributes $\operatorname{sign}(x_j - x_i)\operatorname{sign}(y_j - y_i)$, whose expectation is $\tau$, and $\hat\tau_a$ is the average of the $\binom{n}{2}$ contributions. So $E[\hat\tau_a] = \tau$ exactly, by linearity of expectation.
 - **Spearman.** The ranks of a sample estimate the positions $F(X)$ and $G(Y)$, and $\rho_S = \operatorname{Corr}\big(F(X), G(Y)\big)$, the correlation of the two **grades**. Each grade is uniform on $(0, 1)$ by the probability integral transform proved in [[random-variables-and-distribution-functions|Random Variables and Distribution Functions]], so it has mean $\tfrac12$ and variance $\tfrac1{12}$, and $\rho_S = 12\,E[F(X)G(Y)] - 3$.
 
-Kruskal (1958) surveys these population measures, the probabilistic reading of each and the relations among them. For the 5,176 adults, $\rho = 0.486$ and $\rho_S = 0.509$. Kendall's value needs care, because the population has ties (ages are recorded in whole years). Over all pairs of the population, $(C - D)/N = 0.348$, the quantity defined above, and the tie-corrected $\tau_b = 0.353$; the two definitions agree only when there are no ties. The comparisons below use $\tau_b = 0.353$. For body mass index and pressure the three are 0.153, 0.187 and 0.126.
+Kruskal (1958) surveys these population measures, the probabilistic reading of each and the relations among them. For the 5,176 adults, $\rho = 0.486$ and $\rho_S = 0.509$. Kendall's value needs care, because the population has ties (ages are recorded in whole years). Over all pairs of the population, $(C - D)/N = 0.348$, the quantity defined above, and the tie-corrected $\tau_b = 0.353$; the two definitions differ when there are ties, unless both are 0. The comparisons below use $\tau_b = 0.353$. For body mass index and pressure the three are 0.153, 0.187 and 0.126.
 
 ### The bivariate normal: exact formulas
 
@@ -162,7 +162,7 @@ has the $t$ distribution with $n - 2$ degrees of freedom, and $r$ has density
 
 $$f(r) = \frac{\Gamma\big(\tfrac{n-1}{2}\big)}{\sqrt{\pi}\,\Gamma\big(\tfrac{n-2}{2}\big)}\,(1 - r^2)^{(n-4)/2}, \qquad -1 < r < 1.$$
 
-The same holds when the $x_i$ are random and independent of the $Y_i$, whatever their distribution, provided they are not all equal with probability 1.
+The same holds when the $x_i$ are random and independent of the $Y_i$, whatever their distribution, provided that, with probability 1, they are not all equal.
 
 The idea: split the data vector into the part along the centered $x$ direction and the part perpendicular to both $x$ and the constant. The projection theorem makes the two independent, one normal and one chi-squared, and $r/\sqrt{1 - r^2}$ is their ratio.
 
@@ -176,7 +176,7 @@ and $T = \dfrac{\mathbf{u}^{\mathsf T}\mathbf{Y}/\sigma}{\sqrt{\lVert B\mathbf{Y
 
 For the density, $T = g(r) = \sqrt{\nu}\,r/\sqrt{1 - r^2}$ with $\nu = n - 2$ is increasing on $(-1, 1)$, with $g'(r) = \sqrt{\nu}\,(1 - r^2)^{-3/2}$ and $1 + T^2/\nu = 1/(1 - r^2)$. The $t$ density is $c_\nu(1 + t^2/\nu)^{-(\nu+1)/2}$ with $c_\nu = \Gamma\big(\tfrac{\nu+1}{2}\big)/\big(\sqrt{\nu\pi}\,\Gamma\big(\tfrac{\nu}{2}\big)\big)$. By the change of variables for a monotone function, the density of $r$ is $c_\nu(1 - r^2)^{(\nu+1)/2}\sqrt{\nu}\,(1 - r^2)^{-3/2} = c_\nu\sqrt{\nu}\,(1 - r^2)^{(n-4)/2}$, and $c_\nu\sqrt\nu$ is the stated constant.
 
-Finally, if the $x_i$ are random, independent of the $Y_i$, and not all equal with probability 1, the conditional distribution of $T$ given the $x_i$ is the $t$ distribution whatever their values, so the unconditional distribution is the same. $\square$
+Finally, if the $x_i$ are random, independent of the $Y_i$, and with probability 1 not all equal, the conditional distribution of $T$ given the $x_i$ is the $t$ distribution whatever their values, so the unconditional distribution is the same. $\square$
 
 Only $Y$ needs to be normal; the $x_i$ may have any distribution, provided they are independent of the $Y_i$. The exponent $(n-4)/2$ is the one in Fisher's (1915, §3) derivation of the same density. The statistic $T$ is also the $t$ statistic for the slope of the least squares line, which [[normal-linear-model|The Normal Linear Model]] derives as a case of the general $t$ test.
 

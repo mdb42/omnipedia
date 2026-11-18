@@ -155,7 +155,27 @@ def lad_slopes(Y):
         c2 = hi_ - g * (hi_ - lo_); d2 = lo_ + g * (hi_ - lo_)
         c, d = c2, d2
         fc, fd = obj(c), obj(d)
-    return (lo_ + hi_) / 2
+    bstar = (lo_ + hi_) / 2
+    # The minimizing slopes form an interval [b_lo, b_hi] (the projection of the convex set of
+    # minimizers). Its midpoint commutes with y -> Xg + y and y -> -y, so it is the selection used.
+    fmin = obj(bstar)
+    tol = 1e-9 * np.maximum(1.0, fmin)
+
+    def edge(outer):
+        a_, b_ = outer.copy(), bstar.copy()           # a_ outside the set, b_ inside
+        for _ in range(80):
+            m = (a_ + b_) / 2
+            inside = obj(m) <= fmin + tol
+            b_ = np.where(inside, m, b_); a_ = np.where(inside, a_, m)
+        return b_
+    b_lo = edge(np.full(len(Y), -20.0)); b_hi = edge(np.full(len(Y), 20.0))
+    LAD_STATS['n'] += len(Y)
+    LAD_STATS['segments'] += int(np.sum(b_hi - b_lo > 1e-6))
+    LAD_STATS['maxdiff'] = max(LAD_STATS['maxdiff'], float(np.max(np.abs((b_lo + b_hi) / 2 - bstar))))
+    return (b_lo + b_hi) / 2
+
+
+LAD_STATS = {'n': 0, 'segments': 0, 'maxdiff': 0.0}
 
 
 scen = ['normal', 't3', 'laplace', 'hetero']
@@ -214,9 +234,25 @@ page.show('var end 7dp', var_end, 7, section='Worked problems')
 page.show('var ols 7dp', var_ols, 7, section='Worked problems')
 page.show('excess 7dp', var_end - var_ols, 7, section='Worked problems')
 assert round(round(v_end4, 7) - round(v_ols4, 7), 7) == round(ex4, 7)
-assert round(float(var_grp), 6) - round(float(var_ols), 6) - round(float(var_grp - var_ols), 6) < 1e-12
+assert abs(round(float(var_grp), 6) - round(float(var_ols), 6) - round(float(var_grp - var_ols), 6)) < 1e-12
 # exact group-means ratio under the unequal-variance scenario
 grp_het = float((grp_w ** 2) @ (w_het ** 2)) / v_ols_ex
+# where each estimator puts its squared weight (shares of sum a_i^2), oldest and youngest thirds
+a_ls = xa / Sa
+sh = lambda w, idx: float(np.sum(w[idx] ** 2) / np.sum(w ** 2))  # noqa: E731
+page.show('grp share oldest', 100 * sh(grp_w, high), 0, near='squared weight')
+page.show('ls share oldest', 100 * sh(a_ls, high), 0, near='squared weight')
+page.show('ls share youngest', 100 * sh(a_ls, low), 0, near='squared weight')
+assert round(100 * sh(grp_w, high)) == 50 and round(100 * sh(a_ls, high)) == 40
+# least absolute deviations: how often the minimizing slopes form a segment, and how far the
+# golden-section point lies from the midpoint used
+seg_share = LAD_STATS['segments'] / LAD_STATS['n']
+print('  LAD segments', LAD_STATS, seg_share)
+page.text('LAD segments', str(LAD_STATS['segments']), near='positive length')
+page.text('LAD datasets', f"{LAD_STATS['n']:,}", near='positive length')
+assert LAD_STATS['segments'] == 20 and LAD_STATS['n'] == 180_000
+assert LAD_STATS['maxdiff'] < 1e-6                 # 'less than 10^{-6}'
+page.text('LAD max diff', '10^{-6}', near='positive length')
 page.show('grp hetero exact', grp_het, 3, near='exact')
 # the mean error sd in the unequal-variance scenario
 assert abs(np.mean(w_het) - 1) < 1e-12
