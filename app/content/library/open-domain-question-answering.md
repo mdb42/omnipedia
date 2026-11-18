@@ -13,7 +13,7 @@ Here is the route. First we look at the TREC-8 track, which defined the task, an
 
 ## The first large evaluation: TREC-8
 
-The question answering track ran for the first time at TREC-8 in 1999. Its report states the goal: "to retrieve small snippets of text that contain the actual answer to a question rather than the document lists traditionally returned by text retrieval systems" (Voorhees, 1999, §1). The task was deliberately narrow.
+The question answering track ran for the first time at TREC-8 in 1999. Its report states the goal: "to retrieve small snippets of text that contain the actual answer to a question rather than the document lists traditionally returned by text retrieval systems" (Voorhees, 1999, introduction). The task was deliberately narrow.
 
 - The collection was the newspaper and government text on TREC disks 4 and 5 without the *Congressional Record*, the collection of the TREC-8 ad hoc task.
 - There were 200 questions, each "fact-based" with a short answer, and each guaranteed to have at least one document in the collection that answered it. Figure 1 of the report lists ten of them, among them "How many calories are there in a Big Mac?" and "Who was the 16th President of the United States?".
@@ -151,7 +151,7 @@ The F1 of "Alan B. Shepard Jr." is $2 \cdot 2/(4 + 2) = 0.667$ by Proposition 1:
 
 ### TREC's answer patterns
 
-NIST took a third route for TREC-8. With the judgments it distributes a file of answer patterns, regular expressions, for each question, and a script, `pp_eval.pl`, that counts a string as correct if "some pattern for the current question has a string match with the response". The match is case-insensitive and must begin and end at a non-word character or at an end of the string. The pattern for question 21 is the single word `Shepard`; for question 162, the Kosovo question, there are two, `Prish?tina` and `Prishtine`, which accept spellings that exact match against "Pristina" would reject. A pattern accepts any string that contains it, so the 50-byte Kosovo string passes, and so does the rejected 250-byte string, which also contains "Pristina".
+NIST took a third route for TREC-8 (National Institute of Standards and Technology, 1999). With the judgments it distributes a file of answer patterns, regular expressions, for each question, and a script, `pp_eval.pl`, that counts a string as correct if "some pattern for the current question has a string match with the response". The match is case-insensitive and must begin and end at a non-word character or at an end of the string. The pattern for question 21 is the single word `Shepard`; for question 162, the Kosovo question, there are two, `Prish?tina` and `Prishtine`, which accept spellings that exact match against "Pristina" would reject. A pattern accepts any string that contains it, so the 50-byte Kosovo string passes, and so does the rejected 250-byte string, which also contains "Pristina".
 
 ### Three ways of scoring, measured on TREC-8
 
@@ -195,7 +195,7 @@ Two consequences are worth stating. Since $\mathrm{EM} = \text{containment} \tim
 
 ### Reading the bound on published tables
 
-Published papers compute containment with their own matching rules, which are close to the normalization above but not identical (the evaluation code of the DPR repository, for example, tokenizes with a regular expression, keeps punctuation as tokens and lowercases without dropping articles), so the bound holds for their numbers only approximately. With that caution the ratios are informative.
+Published papers compute containment with their own matching rules, which are close to the normalization above but not identical (the evaluation code of the DPR repository, for example, tokenizes with a regular expression, keeps punctuation as tokens and lowercases without dropping articles; Facebook Research, 2026), so the bound holds for their numbers only approximately. With that caution the ratios are informative.
 
 **DrQA.** 27.1 against 77.8 gives a ratio of 0.348: when an answer-bearing article was among the five, the reader found the answer about a third of the time.
 
@@ -280,15 +280,15 @@ The ceiling holds because the reader copies spans. The next article, [[rag-seque
 - Chen, D., Fisch, A., Weston, J., and Bordes, A. (2017). Reading Wikipedia to answer open-domain questions. In *Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics*, 1870–1879. https://doi.org/10.18653/v1/P17-1171. arXiv:1704.00051.
 - Facebook Research (2026). DPR: Dense Passage Retriever [software repository, read in November 2026], evaluation code `dpr/data/qa_validation.py`. https://github.com/facebookresearch/DPR
 - Izacard, G., and Grave, E. (2021a). Leveraging passage retrieval with generative models for open domain question answering. In *Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics*, 874–880. https://doi.org/10.18653/v1/2021.eacl-main.74. arXiv:2007.01282.
-- Izacard, G., and Grave, E. (2021b). Distilling knowledge from reader to retriever for question answering. In *International Conference on Learning Representations (ICLR 2021)*. arXiv:2012.04584.
+- Izacard, G., and Grave, E. (2021b). Distilling knowledge from reader to retriever for question answering. In *International Conference on Learning Representations (ICLR 2021)*. https://openreview.net/forum?id=NTEz-6wysdb. arXiv:2012.04584.
 - Joshi, M., Choi, E., Weld, D. S., and Zettlemoyer, L. (2017). TriviaQA: A large scale distantly supervised challenge dataset for reading comprehension. In *Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics*, 1601–1611. https://doi.org/10.18653/v1/P17-1147. arXiv:1705.03551.
-- Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781. arXiv:2004.04906.
+- Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781. https://doi.org/10.18653/v1/2020.emnlp-main.550. arXiv:2004.04906.
 - Kwiatkowski, T., Palomaki, J., Redfield, O., Collins, M., Parikh, A., Alberti, C., Epstein, D., Polosukhin, I., Devlin, J., Lee, K., Toutanova, K., Jones, L., Kelcey, M., Chang, M.-W., Dai, A. M., Uszkoreit, J., Le, Q., and Petrov, S. (2019). Natural Questions: A benchmark for question answering research. *Transactions of the Association for Computational Linguistics*, 7, 453–466. https://doi.org/10.1162/tacl_a_00276.
 - Lee, K., Chang, M.-W., and Toutanova, K. (2019). Latent retrieval for weakly supervised open domain question answering. In *Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics*, 6086–6096. https://doi.org/10.18653/v1/P19-1612. arXiv:1906.00300.
-- Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., and Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*. arXiv:2005.11401.
+- Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., and Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*, 9459–9474. arXiv:2005.11401.
 - Lewis, P., Stenetorp, P., and Riedel, S. (2021). Question and answer test-train overlap in open-domain question answering datasets. In *Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics*, 1000–1008. https://doi.org/10.18653/v1/2021.eacl-main.86. arXiv:2008.02637.
 - National Institute of Standards and Technology (1999). TREC-8 QA data: test questions, original answers, answer patterns and `pp_eval.pl`, judgment set, and top documents ranked list. https://trec.nist.gov/data/qa/t8_qadata.html
 - Rajpurkar, P., Zhang, J., Lopyrev, K., and Liang, P. (2016). SQuAD: 100,000+ questions for machine comprehension of text. In *Proceedings of EMNLP 2016*, 2383–2392. https://doi.org/10.18653/v1/D16-1264. arXiv:1606.05250. Official evaluation script, version 2.0, from the SQuAD website (https://rajpurkar.github.io/SQuAD-explorer/).
 - Voorhees, E. M. (1999). The TREC-8 question answering track report. In *Proceedings of the Eighth Text REtrieval Conference (TREC-8)*, NIST Special Publication 500-246, 77–82.
-- Voorhees, E. M., and Tice, D. M. (1999). The TREC-8 question answering track evaluation. In *Proceedings of the Eighth Text REtrieval Conference (TREC-8)*, NIST Special Publication 500-246, pp. 83ff.
+- Voorhees, E. M., and Tice, D. M. (1999). The TREC-8 question answering track evaluation. In *Proceedings of the Eighth Text REtrieval Conference (TREC-8)*, NIST Special Publication 500-246, 83–105.
 - Yang, W., Xie, Y., Lin, A., Li, X., Tan, L., Xiong, K., Li, M., and Lin, J. (2019). End-to-end open-domain question answering with BERTserini. In *Proceedings of NAACL-HLT 2019: Demonstrations*, 72–77. https://doi.org/10.18653/v1/N19-4013. arXiv:1902.01718.
