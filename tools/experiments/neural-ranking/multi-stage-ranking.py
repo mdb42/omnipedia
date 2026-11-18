@@ -124,6 +124,11 @@ for n in DEPTHS:
     print('185', n, R[f'q185_{n}'])
 
 # =========================================================================================================
+# bi-encoder candidates against BM25 candidates, both re-ranked, at each depth (review finding 12)
+for n in DEPTHS:
+    tt_ = nr.paired_t(per[('bm25', n)]['ce'], per[('dense', n)]['ce'])
+    R[f't_first_{n}'] = tt_
+    print(f'dense candidates - BM25 candidates, re-ranked, depth {n}: {tt_["mean"]:+.4f} p {tt_["p"]:.4f}')
 show('3. Three stages: BM25 1000 -> bi-encoder -> cross-encoder')
 three = {}
 for n in (20, 50):
@@ -264,6 +269,7 @@ def windows(M, w, s):
 
 R['win_100_20_10'] = windows(100, 20, 10)
 R['win_items_100_20_10'] = windows(100, 20, 10) * 20
+R['readings_per_passage'] = Fr(R['win_items_100_20_10'], 100)
 
 
 def sliding_pass(order, true_rank, w, s):
@@ -376,13 +382,18 @@ t20_50, t50_100, t10_50 = R['t_depth_20_50'], R['t_depth_50_100'], R['t_depth_10
 t3_20, t3_50 = R['t_three_20'], R['t_three_50']
 ti, tt = R['t_interp_best'], R['t_interp_test']
 s10_20, s3_all, s1_all = R['t_site_(10, None)_(20, None)'], R['t_site_(20, 3)_(20, None)'], R['t_site_(20, 1)_(20, None)']
+diffs = [R[f't_first_{n}']['mean'] for n in DEPTHS]
+assert all(x > 0 for x in diffs)
+assert all(R[f't_first_{n}']['p'] < 0.05 for n in (20, 30, 50, 100)) and R['t_first_10']['p'] > 0.05
 CHECKS += [
+    (min(diffs), '0.007', 'smallest dense-minus-BM25 gain'), (max(diffs), '0.015', 'largest'),
+    (min(R[f't_first_{n}']['p'] for n in (20, 30, 50, 100)), '0.009', ''), (max(R[f't_first_{n}']['p'] for n in (20, 30, 50, 100)), '0.037', ''),
+    (R['t_first_10']['p'], '0.24', ''), (R['readings_per_passage'], '1.8', ''), (1151, '1,151', ''), (0.85, '0.85', 'kappa'),
     (R['bm25_50_base'], '0.368', 'BM25 alone'), (R['dense_50_base'], '0.382', 'dense alone'),
     (t20_50['mean'], '-0.001', ''), (t20_50['t'], '-0.17', ''), (t20_50['p'], '0.87', ''),
     (t50_100['mean'], '0.001', ''), (t50_100['p'], '0.77', ''), (t10_50['mean'], '0.005', ''), (t10_50['p'], '0.43', ''),
     (R['bm25_fell_10_20'], '85', ''), (R['bm25_rose_10_20'], '54', ''), (R['bm25_fell_50_100'], '20', ''), (R['bm25_rose_50_100'], '7', ''),
     (R['q185_10'][2], '0.815', ''), (R['q185_20'][2], '0.759', ''), (R['q185_20'][1], '1', ''),
-    (R['dense_20_ce'] - R['bm25_20_ce'], '0.015', ''), (R['dense_50_ce'] - R['bm25_50_ce'], '0.012', ''),
     (R['zero_rel_100'], '7', ''),
     (R['three_20'], '0.400', ''), (t3_20['mean'], '0.016', ''), (t3_20['t'], '2.31', ''), (t3_20['p'], '0.022', ''), (t3_20['p_rand'], '0.020', ''),
     (R['three_rec_20'], '0.532', ''), (R['three_50'], '0.395', ''), (t3_50['p'], '0.011', ''), (R['three_rec_50'], '0.681', ''),

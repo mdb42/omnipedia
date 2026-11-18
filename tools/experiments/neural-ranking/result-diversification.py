@@ -222,6 +222,37 @@ R['andcg_alpha0_abce'] = v0
 print('alpha 0, a b c e:', v0[0])
 
 # =========================================================================================================
+# The greedy ideal is not exact in general (review finding): six documents, alpha 1/2, cutoff 4
+Jg = {'d0': {1, 2, 4, 7}, 'd1': {0, 3, 5}, 'd2': {3, 4, 5, 6, 7}, 'd3': {1, 7, 8}, 'd4': {0, 1, 2, 4, 6, 7, 8}, 'd5': {0, 1, 4, 5}}
+
+
+def dcg_alpha(rk, J, alpha, k):
+    seen, tot = {}, 0.0
+    gains = []
+    for r, d in enumerate(rk[:k], 1):
+        g = sum((1 - alpha) ** seen.get(i, 0) for i in J[d])
+        gains.append(g)
+        for i in J[d]:
+            seen[i] = seen.get(i, 0) + 1
+        tot += float(g) / math.log2(1 + r)
+    return tot, gains
+
+
+pool, greedy_rk, seen = list(Jg), [], {}
+while len(greedy_rk) < 4:
+    gains = {d: sum(Fr(1, 2) ** seen.get(i, 0) for i in Jg[d]) for d in pool}
+    best = max(gains.values())
+    assert sum(1 for v in gains.values() if v == best) == 1, 'greedy tie'
+    d = max(pool, key=lambda x: gains[x])
+    greedy_rk.append(d); pool.remove(d)
+    for i in Jg[d]:
+        seen[i] = seen.get(i, 0) + 1
+g_dcg = dcg_alpha(greedy_rk, Jg, Fr(1, 2), 4)[0]
+o_dcg, o_rk = max((dcg_alpha(list(pm), Jg, Fr(1, 2), 4)[0], pm) for pm in itertools.permutations(Jg, 4))
+assert o_dcg > g_dcg + 1e-9
+R['greedy_ideal_counter'] = (greedy_rk, g_dcg, list(o_rk), o_dcg)
+print('greedy alpha-nDCG ideal', greedy_rk, g_dcg, 'true best', o_rk, o_dcg)
+
 show('5. This site: a five-passage context')
 S_ = nr.site()
 sv = nr.encode.site_vectors()
@@ -364,6 +395,7 @@ assert R['t1_greedy2'] == (['d1', 'd2'], Fr(9, 10)) and R['t1_best1'] == ('d1',)
 assert R['greedy_k3_bound'] == Fr(19, 27) and R['p3_g2'] == R['p3_g3'] == Fr(1, 10)
 assert R['p5_div'] == {'y': Fr(11, 100), 'z': Fr(1, 4)} and R['p5_lam'] == Fr(10, 17)
 assert R['p5_xq'] == {'y': Fr(71, 200), 'z': Fr(13, 40)}
+assert Fr(75, 113) < Fr(65, 83) and abs(float(Fr(75, 113)) - 0.664) < 5e-4
 assert R['single_grades'] == [3.0] and R['site_top5_onepage'] == 10 and R['site_top5_le2pages'] == 20
 assert [g for _, g, _ in R['ex_top5']] == [3.0] * 5 and len({s for s, _, _ in R['ex_top5']}) == 1
 assert [g for _, g, _ in R['ex_cap']][1:4] == [2.0, 2.0, 2.0]
@@ -374,6 +406,8 @@ tc, t5, tcap = R['t_relpages_mmr0.7'], R['t_relpages_mmr0.5'], R['t_relpages_cap
 assert tcap['losses'] == 0 and tcap['p'] < 0.001
 x_single = math.fsum(1 / math.log2(r) for r in (3,))
 CHECKS = [
+    (R['greedy_ideal_counter'][1], '10.568', ''), (R['greedy_ideal_counter'][3], '10.604', ''),
+    (1151, '1,151', ''), (0.85, '0.85', 'kappa (judgment-sets.tsv)'),
     (st07[0]['a'], '0.630', ''), (st07[0]['b'], '0.616', ''), (st07[0]['c'], '0.490', ''), (st07[0]['e'], '0.350', ''),
     (st07[1]['b'], '0.331', ''), (st07[1]['c'], '0.400', ''), (st07[1]['e'], '0.290', ''),
     (R['mmr4_threshold'], '0.783', ''),
@@ -399,6 +433,7 @@ for name, row in (('mmr1.0', ('2.92', '2.10', '0.604', '0.953')), ('mmr0.9', ('3
                   ('cap1', ('5.00', '3.00', '0.547', '0.911'))):
     for key, s in zip(('pages', 'relpages', 'cos', 'rel'), row):
         CHECKS.append((R[f'site_{name}_{key}'], s, f'{name} {key}'))
+assert 1200 - sum(1 for q in S_['topical'] for s in nr.bm25f(q['query'], 20) if s not in S_['qrels'].get(q['qid'], {})) == 1151
 unj = sum(1 for q in S_['topical'] for s in nr.bm25f(q['query'], 20) if s not in S_['qrels'].get(q['qid'], {}))
 CHECKS.append((unj, '49', 'unjudged candidate pages'))
 CHECKS.append((1200, '1,200', ''))

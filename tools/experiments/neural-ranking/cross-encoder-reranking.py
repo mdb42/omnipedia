@@ -425,7 +425,17 @@ sm = R['site_t_bm25f_vs_maxp']
 sf = R['site_t_bm25f_vs_firstp']
 sx = R['site_t_firstp_vs_maxp']
 kt = R['known_t']
+assert R['site_unjudged20'] == 49
+import subprocess  # noqa: E402
+def _show(rev, rel):
+    return subprocess.run(['git', 'show', f'{rev}:{rel}'], cwd=nr.ROOT, capture_output=True, check=True).stdout.decode('utf-8')
+assert len([l for l in _show('82a5d2f', 'tools/search/eval/pool.tsv').splitlines() if l.strip() and not l.startswith('#')]) - 1 == 1200
+assert 'quadratic-weighted kappa 0.85' in _show('c057efe', 'tools/search/eval/judgment-sets.tsv')
+assert _show('82a5d2f', 'tools/search/eval/pool.tsv') != _show('7cbca24', 'tools/search/eval/pool.tsv')
+R['len_ratio'] = R['macs_site_median'] / R['macs_cran_median']
 CHECKS = [
+    (R['len_ratio'], '1.44', 'site pair cost / Cranfield pair cost'), (1200 - R['site_unjudged20'], '1,151', ''),
+    (0.85, '0.85', 'kappa (judgment-sets.tsv)'),
     (R['q185_pieces_total'], '296', 'pieces of query 185 + abstract 856'),
     (R['q185_query_segment'], '8', 'first segment'),
     (100 * R['dep_block1_median'], '0.65', 'block 1 change, percent'),
