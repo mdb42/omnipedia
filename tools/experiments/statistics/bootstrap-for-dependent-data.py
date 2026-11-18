@@ -8,10 +8,14 @@ Part 1: Iowa's weekly deaths from all causes and from cancer, 2014-2019 (NCHS da
   the standard error of the mean weekly count by the i.i.d. bootstrap (exact), by the circular block
   bootstrap for block lengths 1 to 104 (exact formula, checked by simulation), by the moving block
   bootstrap, by non-overlapping blocks and by the stationary bootstrap (simulation, 2,000 resamples,
-  30 seeds, median).
+  30 seeds, median). The same exact SEs after removing, by least squares, a linear trend, an annual
+  cycle (three harmonics, period 365.25/7 weeks) or both; the uncorrelated-data prediction
+  E[n Var*] = sigma^2 (1 - l/n) applied to the cancer series.
 Part 2: an AR(1) series with phi = 0.6 and n = 312 (normal errors): exact variance of the mean;
   coverage of mean +/- 1.96 SE with the i.i.d. bootstrap SE and the circular block bootstrap SE for
-  several block lengths; 30 seeds x 2,000 series; median and IQR.
+  several block lengths; 30 seeds x 2,000 series; median and IQR. The exact expectation of the CBB
+  variance (trace of a quadratic form), and the identity above checked exactly with an identity
+  covariance matrix.
 Part 3: clusters. NHANES 2017-2018 adults with all three systolic readings (4,730 adults): the
   intraclass correlation; one sample of 200 adults (600 readings, seed 7): standard errors of the
   mean reading by the reading-level bootstrap, the cluster bootstrap and the two-stage bootstrap
@@ -58,7 +62,7 @@ def acov(x, h):
 def cbb_var(gc, n, l):
     """Exact circular block bootstrap variance of the mean (n a multiple of l)."""
     assert n % l == 0
-    tot = gc[0] + 2 * sum((1 - h / l) * gc[h] for h in range(1, l))
+    tot = gc[0] + 2 * math.fsum((1 - h / l) * gc[h] for h in range(1, l))
     return tot / n
 
 
@@ -155,6 +159,41 @@ years = x.reshape(6, 52).mean(1)
 print('yearly means', np.round(years, 1).tolist(), f'SE from six yearly means {years.std(ddof=1) / math.sqrt(6):.2f}')
 chk('se yearly', years.std(ddof=1) / math.sqrt(6), 2, near='six yearly')
 
+# What drives the block-length dependence? Remove, by least squares, a linear trend, an annual cycle
+# (three harmonics, period 365.25/7 = 52.18 weeks), or both, and recompute the exact CBB standard errors.
+tt = np.arange(n, dtype=float)
+per = 365.25 / 7
+harm = [f(2 * math.pi * k * tt / per) for k in (1, 2, 3) for f in (np.cos, np.sin)]
+designs_ = {
+    'trend removed': np.column_stack([np.ones(n), tt]),
+    'season removed': np.column_stack([np.ones(n)] + harm),
+    'both removed': np.column_stack([np.ones(n), tt] + harm),
+}
+Lsd = [1, 4, 13, 26, 52, 104]
+decomp = {'raw': [math.sqrt(cbb_var(gc, n, l)) for l in Lsd]}
+for nm, Xd in designs_.items():
+    coef, *_ = np.linalg.lstsq(Xd, x, rcond=None)
+    res = x - Xd @ coef
+    gr = circ_acov(res)
+    decomp[nm] = [math.sqrt(cbb_var(gr, n, l)) for l in Lsd]
+    print(f'{nm}: residual SD {res.std():.1f}, lag-1 acf {acov(res, 1) / acov(res, 0):.2f}, '
+          f'CBB SEs {[round(v, 2) for v in decomp[nm]]}')
+    if nm == 'both removed':
+        chk('resid sd', res.std(), 1, near='remainder')
+        chk('resid acf1', acov(res, 1) / acov(res, 0), 2, near='remainder')
+        chk('resid min', min(decomp[nm]), 1, near='remainder')
+        chk('resid max', max(decomp[nm]), 1, near='remainder')
+        assert sum(v < iid_se for v in decomp[nm]) >= 4      # 'mostly below 2.65'
+    if nm == 'season removed':
+        chk('season-removed acf1', acov(res, 1) / acov(res, 0), 2, near='cycle cuts')
+for nm, v in decomp.items():
+    page.text(f'decomp {nm}', f'| {nm} | ' + ' | '.join(f'{u:.2f}' for u in v) + ' |')
+# the exact downward bias for uncorrelated data, E[n Var_*] = sigma^2 (1 - l/n), applied to the cancer series
+for l in (52, 104):
+    pred = math.sqrt(gcc[0] / n) * math.sqrt((1 - l / n) / (1 - 1 / n))
+    print(f'cancer: uncorrelated-data prediction at l = {l}: {pred:.3f} (observed {math.sqrt(cbb_var(gcc, n, l)):.3f})')
+    chk(f'cancer pred {l}', pred, 2, near='would predict')
+
 # ---------------------------------------------------------------- Part 2
 print('\n=== Part 2: AR(1), phi = 0.6, n = 312 ===')
 phi, N2 = 0.6, 312
@@ -172,6 +211,28 @@ print(f'coverage predicted for l = 1 from the large-sample SE ratio: {pred1:.4f}
 chk('pred cov l=1', pred1, 2, near='predicts')
 chk('effective n', Fr(312, 4), 0, section='Worked problems', near='About')
 Ls2 = [1, 2, 4, 8, 13, 26, 52]
+
+
+def expected_nvar(Gam, l):
+    # E[n Var_*] = sum_h w_h E[gamma_c(h)], E[gamma_c(h)] = (1/n) sum_s A[s+h, s], A = C Gam C, C the centering matrix
+    nn = Gam.shape[0]
+    C = np.eye(nn) - 1 / nn
+    A = C @ Gam @ C
+    eg = [np.trace(np.roll(A, -h, axis=0)) / nn for h in range(l)]
+    return eg[0] + 2 * math.fsum((1 - h / l) * eg[h] for h in range(1, l))
+
+
+# the identity E[n Var_*] = sigma^2 (1 - l/n) for uncorrelated data, checked exactly with Gam = I
+for l in (1, 2, 13, 52, 104, 156):
+    assert abs(expected_nvar(np.eye(N2), l) - (1 - l / N2)) < 1e-9
+GamAR = g0 * phi ** np.abs(np.subtract.outer(np.arange(N2), np.arange(N2)))
+for l in Ls2:
+    ev = expected_nvar(GamAR, l)
+    sig_l = g0 * (1 + 2 * math.fsum((1 - h / l) * phi ** h for h in range(1, l)))
+    print(f'  AR(1) l = {l:2d}: E[n Var*] {ev:.3f}, sigma_l^2 {sig_l:.3f}, sqrt(E Var*) {math.sqrt(ev / N2):.4f}')
+    if l in (13, 26, 52):
+        chk(f'ar expected se {l}', math.sqrt(ev / N2), 3, near='square root is')
+chk('ar lrv', lrv, 2, near='long-run variance is')
 cov = {l: [] for l in Ls2}
 mse = {l: [] for l in Ls2}
 for seed in range(30):

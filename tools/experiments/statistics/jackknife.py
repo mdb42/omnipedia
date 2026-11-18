@@ -187,6 +187,11 @@ for k in range(p):
 for k, nm in ((1, 'age'), (3, 'bmi')):
     page.text(f'reg row {nm}', f'| {nm if nm == "age" else "BMI"} | {beta[k]:.3f} | {math.sqrt(classical[k, k]):.3f} | '
               f'{math.sqrt(HC0[k, k]):.3f} | {math.sqrt(VJ[k, k]):.3f} |')
+HC3s = Mi @ Om @ Mi           # the simplified form now usually called HC3 (no centering, no (n-1)/n)
+for k, nm in ((1, 'age'), (3, 'BMI')):
+    print(f'{nm}: simplified HC3 SE {math.sqrt(HC3s[k, k]):.3f} against the full jackknife {math.sqrt(VJ[k, k]):.3f}')
+chk('HC3s age', math.sqrt(HC3s[1, 1]), 3, near='simplified')
+chk('HC3s bmi', math.sqrt(HC3s[3, 3]), 3, near='simplified')
 print('age loo slopes', np.round(bloo[:, 1], 3).tolist())
 i_w = int(np.argmax(tw.bmi.to_numpy()))
 print(f'woman with highest BMI: case {i_w + 1}, h = {h[i_w]:.3f}, loo age slope {bloo[i_w, 1]:.3f}, loo bmi {bloo[i_w, 3]:.3f}')
@@ -253,6 +258,18 @@ chk('EVJ', EVJ, 4, near='81 samples')
 page.text('V1', str(Vk[1]))
 page.text('V2', str(Vk[2]))
 page.text('V3', str(Vk[3]) if Vk[3].denominator != 1 else str(Vk[3].numerator))
+# Tukey's v_J = (3/4) D against the variance of S on all four observations: no fixed relation
+vals4 = [plugin_var(list(xs)) for xs in itertools.product(support, repeat=4)]
+ES4 = sum(vals4) / 81
+VarS4 = sum((v - ES4) ** 2 for v in vals4) / 81
+Evj4 = Fr(3, 4) * EVJ
+print(f'E v_J = {Evj4} = {float(Evj4):.4f}; Var(S_4) = {VarS4} = {float(VarS4):.4f}; '
+      f'(3/4)(V2 + 2 V3) = {float(Fr(3, 4) * (Vk[2] + 2 * Vk[3])):.4f}; difference {float(Evj4 - VarS4):.4f}')
+assert VarS4 == Fr(343, 864)
+chk('Evj4', Evj4, 3, near='Tukey')
+chk('VarS4', VarS4, 3, near='Tukey')
+chk('diff4', Evj4 - VarS4, 3, near='Tukey')
+chk('34V2', Fr(3, 4) * (Vk[2] + 2 * Vk[3]), 3, near='Tukey')
 
 print('\n--- Efron-Stein for the correlation, NHANES population, n = 12 ---')
 ap = pop.age.to_numpy(float)

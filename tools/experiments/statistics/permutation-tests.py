@@ -123,6 +123,12 @@ def pval_shift(delta):
 grid = np.round(np.arange(0.0, 3.2, 0.001), 3)
 pv = np.array([pval_shift(x) for x in grid])
 inside = grid[pv > 0.05]
+idx_in = np.nonzero(pv > 0.05)[0]
+assert (np.diff(idx_in) == 1).all()           # the accepted set on the grid is one interval
+wide = np.round(np.arange(-1.0, 4.0, 0.001), 3)
+pw = np.array([pval_shift(v) for v in wide])
+iw = np.nonzero(pw > 0.05)[0]
+assert (np.diff(iw) == 1).all() and wide[iw].min() == inside.min() and wide[iw].max() == inside.max()
 lo_g, hi_g = inside.min(), inside.max()
 
 
@@ -189,6 +195,13 @@ chk('total SD', math.sqrt(S2tot), 2, near='all 40')
 chk('perm SD', sd_perm, 3, near='permutation standard deviation')
 chk('Welch SE', se_w, 3, near='Welch')
 chk('ratio SD', sd_perm / se_w, 3, near='ratio')
+between = n1 * n2 / N * D ** 2 / (N - 1)                      # part of S^2 due to the observed difference
+assert abs((N - 1) * S2tot - (((n1 - 1) * s1 + (n2 - 1) * s2) + n1 * n2 / N * D ** 2)) < 1e-6
+sd_within_only = math.sqrt((S2tot - between) * (1 / n1 + 1 / n2))
+print(f'S^2 = {S2tot:.1f}, of which {between:.1f} from the observed difference; permutation SD without it {sd_within_only:.2f}')
+chk('S2 total', S2tot, 1, near='observed difference')
+chk('S2 between', between, 1, near='observed difference')
+chk('sd without', sd_within_only, 2, near='observed difference')
 chk('pooled t', t_pool, 3, near='pooled')
 chk('Welch t', t_w, 3, near='Welch')
 
