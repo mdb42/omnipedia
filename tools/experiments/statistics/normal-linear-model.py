@@ -13,7 +13,7 @@ Part 4: the population as the truth: population least-squares coefficients and r
   variance; the noncentrality and power of the overall F test for samples of 50.
 Part 5: experiment (30 seeds 0..29, 2,000 samples of 50 each): coverage of the 95% t intervals
   for the three slopes (target: the population least-squares coefficients), of the joint
-  F region for the three slopes, of the prediction interval for one further adult, and the
+  F region for all four coefficients, of the prediction interval for one further adult, and the
   same under exactly normal errors with the running sample's X (control).
 Worked problems: the 12-adult hand sample (simple regression on age); the diabetes model of
   multiple-linear-regression (BMI, BP, S5, and with sex); a contrast with t and Scheffe intervals.
@@ -21,6 +21,8 @@ Worked problems: the 12-adult hand sample (simple regression on age); the diabet
 import math
 import os
 import sys
+
+from fractions import Fraction
 
 import numpy as np
 from scipy import stats
@@ -48,9 +50,19 @@ def ols(X, y):
     return dict(b=b, e=e, rss=rss, s2=s2, se=se, XtXi=XtXi, n=n, p=p)
 
 
+def exact_quantile(v, q):
+    """numpy's default (linear) quantile, in exact arithmetic on Fractions."""
+    v = sorted(v)
+    pos = Fraction(q) * (len(v) - 1)
+    i = int(pos)
+    frac = pos - i
+    return v[i] if frac == 0 else v[i] + frac * (v[i + 1] - v[i])
+
+
 def median_iqr(v):
-    v = np.sort(np.asarray(v, dtype=float))
-    return np.median(v), np.quantile(v, 0.25), np.quantile(v, 0.75)
+    """Median and quartiles of a list of Fractions (shares = counts / replications), exact, so that
+    pagecheck rounds a half-way value up from the exact rational."""
+    return exact_quantile(v, Fraction(1, 2)), exact_quantile(v, Fraction(1, 4)), exact_quantile(v, Fraction(3, 4))
 
 
 print('=== Part 1: the running sample ===')
@@ -64,7 +76,10 @@ y = d.sbp.to_numpy()
 n, p = X.shape
 assert (n, p) == (50, 4)
 page.show('women in sample', int(d.female.sum()), 0, near='women')
-page.show('mean sbp', y.mean(), 2)
+page.show('mean sbp', y.mean(), 2, near='The 50 have mean pressure')
+women_mean = float(y[d.female.to_numpy() == 1].mean())
+print('women mean sbp', women_mean)
+page.show('women mean sbp', women_mean, 2, near='whose mean pressure is')
 page.show('mean age', d.age.mean(), 2)
 page.show('mean bmi', d.bmi.mean(), 2)
 f = ols(X, y)
@@ -240,12 +255,12 @@ for seed in SEEDS:
         dn = bn - bp
         hits['n_joint'] += float(dn @ (Xs_fixed.T @ Xs_fixed) @ dn) / (4 * s2n) <= F4
     for k in cov:
-        cov[k].append(hits[k] / REPS)
-    by_band['young'].append(band['young'][0] / band['young'][1])
-    by_band['old'].append(band['old'][0] / band['old'][1])
+        cov[k].append(Fraction(int(hits[k]), REPS))
+    by_band['young'].append(Fraction(int(band['young'][0]), band['young'][1]))
+    by_band['old'].append(Fraction(int(band['old'][0]), band['old'][1]))
 for k in ('young', 'old'):
     m, q1, q3 = median_iqr(by_band[k])
-    print(f'prediction coverage, new adult {k}: median {m:.4f} IQR ({q1:.4f}, {q3:.4f})')
+    print(f'prediction coverage, new adult {k}: median {float(m):.5f} IQR ({float(q1):.5f}, {float(q3):.5f})')
     page.show(f'pred {k} median', m, 3)
     page.show(f'pred {k} q1', q1, 3)
     page.show(f'pred {k} q3', q3, 3)
@@ -253,7 +268,7 @@ res = {}
 for k in cov:
     m, q1, q3 = median_iqr(cov[k])
     res[k] = (m, q1, q3)
-    print(f'{k}: median {m:.4f} IQR ({q1:.4f}, {q3:.4f})')
+    print(f'{k}: median {float(m):.5f} IQR ({float(q1):.5f}, {float(q3):.5f})')
 for k, lab in [('age', 'cov age'), ('female', 'cov female'), ('bmi', 'cov bmi'), ('joint', 'cov joint'),
                ('pred', 'cov pred'), ('n_age', 'normal age'), ('n_female', 'normal female'),
                ('n_bmi', 'normal bmi'), ('n_joint', 'normal joint'), ('rej_bmi', 'rej bmi')]:

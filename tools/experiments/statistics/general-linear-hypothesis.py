@@ -24,6 +24,8 @@ import math
 import os
 import sys
 
+from fractions import Fraction
+
 import numpy as np
 from scipy import stats
 
@@ -37,6 +39,16 @@ from pagecheck import Page  # noqa: E402
 page = Page('general-linear-hypothesis')
 COLS = ['age', 'female', 'bmi']
 out = {}
+
+
+def exact_quantile(v, q):
+    """numpy's default (linear) quantile in exact arithmetic on Fractions, so that a half-way
+    value is rounded half up from the exact rational by pagecheck."""
+    v = sorted(v)
+    pos = Fraction(q) * (len(v) - 1)
+    i = int(pos)
+    frac = pos - i
+    return v[i] if frac == 0 else v[i] + frac * (v[i + 1] - v[i])
 
 
 def ols(X, y):
@@ -259,11 +271,11 @@ for seed in range(30):
         en = yn - X @ bn
         vn = bn[2:]
         hn += float(vn @ np.linalg.solve(M, vn)) / (2 * float(en @ en) / 46) > F2
-    rej_pop.append(hp / 2000)
-    rej_norm.append(hn / 2000)
+    rej_pop.append(Fraction(int(hp), 2000))
+    rej_norm.append(Fraction(int(hn), 2000))
 for lab_, v in (('rej pop', rej_pop), ('rej normal', rej_norm)):
-    m, q1, q3 = np.median(v), np.quantile(v, 0.25), np.quantile(v, 0.75)
-    print(f'{lab_}: median {m:.4f} IQR ({q1:.4f}, {q3:.4f})')
+    m, q1, q3 = (exact_quantile(v, Fraction(k_, 4)) for k_ in (2, 1, 3))
+    print(f'{lab_}: median {float(m):.5f} IQR ({float(q1):.5f}, {float(q3):.5f})')
     page.show(lab_ + ' median', m, 3)
     page.show(lab_ + ' q1', q1, 3)
     page.show(lab_ + ' q3', q3, 3)

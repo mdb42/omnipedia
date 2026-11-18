@@ -62,6 +62,15 @@ def genotype():
     return lit, mot, wt
 
 
+def exact_quantile(v, q):
+    """numpy's default (linear) quantile in exact arithmetic on Fractions."""
+    v = sorted(v)
+    pos = Fraction(q) * (len(v) - 1)
+    i = int(pos)
+    frac = pos - i
+    return v[i] if frac == 0 else v[i] + frac * (v[i + 1] - v[i])
+
+
 def proj(Z):
     """Projection matrix onto the column space of Z (any rank)."""
     U, s, _ = np.linalg.svd(Z, full_matrices=False)
@@ -333,11 +342,11 @@ for seed in range(30):
     mse = (res ** 2).sum(axis=1) / dfE
     s2_ = ((Y @ P2) ** 2).sum(axis=1)
     s3_ = ((Y @ P3) ** 2).sum(axis=1)
-    rejII.append(float(np.mean(s2_ / 3 / mse > Fc)))
-    rejIII.append(float(np.mean(s3_ / 3 / mse > Fc)))
+    rejII.append(Fraction(int(np.sum(s2_ / 3 / mse > Fc)), 2000))
+    rejIII.append(Fraction(int(np.sum(s3_ / 3 / mse > Fc)), 2000))
 for lab, v in (('sim II', rejII), ('sim III', rejIII)):
-    m, q1, q3 = np.median(v), np.quantile(v, 0.25), np.quantile(v, 0.75)
-    print(f'{lab}: median {m:.4f} IQR ({q1:.4f}, {q3:.4f})')
+    m, q1, q3 = (exact_quantile(v, Fraction(k_, 4)) for k_ in (2, 1, 3))
+    print(f'{lab}: median {float(m):.5f} IQR ({float(q1):.5f}, {float(q3):.5f})')
     page.show(lab + ' median', m, 3)
     page.show(lab + ' q1', q1, 3)
     page.show(lab + ' q3', q3, 3)
@@ -376,6 +385,15 @@ RR = {k: rss(Z, yb) for k, Z in [('1', ob), ('A', np.hstack([ob, Ab])), ('S', np
 ssA1, ssA2 = RR['1'] - RR['A'], RR['S'] - RR['AS']
 ssS1, ssS2 = RR['1'] - RR['S'], RR['A'] - RR['AS']
 assert abs(ssA1 - ssA2) < 1e-6 and abs(ssS1 - ssS2) < 1e-6
+# Type III for age and for sex on the balanced sample (general linear hypothesis of equal unweighted
+# means in the cell-means model) equals Types I and II (Lemma 2)
+cmb = np.array([yb[(ag == i) & (sx == j)].mean() for i in range(4) for j in range(2)])
+XtXb = np.eye(8) / 5
+CA = np.array([[(0.5 if i == 0 else 0) - (0.5 if i == k else 0) for i in range(4) for j in range(2)] for k in (1, 2, 3)])
+CS = np.array([[(0.25 if j == 0 else -0.25) for i in range(4) for j in range(2)]])
+for Cb, ref in ((CA, ssA1), (CS, ssS1)):
+    rb = Cb @ cmb
+    assert abs(float(rb @ np.linalg.solve(Cb @ XtXb @ Cb.T, rb)) - ref) < 1e-6
 page.show('bal SS age', ssA1, 2)
 page.show('bal SS sex', ssS1, 2)
 page.show('bal SS int', RR['AS'] - RR['full'], 2)
