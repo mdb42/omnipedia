@@ -11,7 +11,8 @@ What it computes, each value shown on the page asserted against the page:
   2. the gradients of both log-likelihoods with respect to the retrieval scores, from the closed forms proved on
      the page, checked against central finite differences;
   3. the T = 2 covariance identity P_Tok - P_Seq = -Cov(a_1, a_2), on the second example and on random cases;
-  4. for T = 3, random cases where each model is larger (no sign rule);
+  4. for T = 3, random cases where each model is larger, the exact three-token identity, and the comonotone
+     sign rule (Proposition 4b) on 20,000 random cases;
   5. the collapse case (a generator that ignores the passage): posterior = prior, zero retrieval gradient;
   6. Thorough and Fast decoding of RAG-Sequence on a two-token vocabulary;
   7. arithmetic on the RAG paper's reported sizes (parameters, index values).
@@ -177,7 +178,7 @@ def main():
         e1 = sum(p * x[0] for p, x in zip(pr, aa)); e2 = sum(p * x[1] for p, x in zip(pr, aa))
         e12 = sum(p * x[0] * x[1] for p, x in zip(pr, aa))
         assert p_tok(pr, aa) - p_seq(pr, aa) == -(e12 - e1 * e2)
-    # ---- 4. T = 3: no sign rule --------------------------------------------------------------------------
+    # ---- 4. T = 3: random cases, the exact identity, and the comonotone sign rule ----------------------------
     tok_larger = seq_larger = equal = 0
     for _ in range(10000):
         aa = [[Fr(rng.randint(1, 9), 10) for _ in range(3)] for _ in range(2)]
@@ -190,6 +191,30 @@ def main():
     chk(seq_larger, '4,235')
     chk(equal, '342')
     res['T3_random'] = [tok_larger, seq_larger, equal]
+    # the three-token identity (exact, 2,000 random cases) and Proposition 4b (comonotone support), on a second
+    # random stream so that the counts above are unchanged
+    rng2 = random.Random(20261119)
+    for _ in range(2000):
+        k = rng2.randint(2, 5)
+        w = [Fr(rng2.randint(1, 9)) for _ in range(k)]
+        pr = [x / sum(w) for x in w]
+        aa = [[Fr(rng2.randint(1, 9), 10) for _ in range(3)] for _ in range(k)]
+        mu = [sum(p * x[t] for p, x in zip(pr, aa)) for t in range(3)]
+        cov = lambda s_, t_: sum(p * (x[s_] - mu[s_]) * (x[t_] - mu[t_]) for p, x in zip(pr, aa))
+        kap = sum(p * (x[0] - mu[0]) * (x[1] - mu[1]) * (x[2] - mu[2]) for p, x in zip(pr, aa))
+        assert p_tok(pr, aa) - p_seq(pr, aa) == -(kap + mu[0] * cov(1, 2) + mu[1] * cov(0, 2) + mu[2] * cov(0, 1))
+    violations = 0
+    for _ in range(20000):
+        k, T = rng2.randint(2, 5), rng2.randint(1, 5)
+        w = [Fr(rng2.randint(1, 9)) for _ in range(k)]
+        pr = [x / sum(w) for x in w]
+        cols = [sorted(Fr(rng2.randint(0, 10), 10) for _ in range(k)) for _ in range(T)]   # each token nondecreasing
+        aa = [[cols[t][i] for t in range(T)] for i in range(k)]
+        violations += p_seq(pr, aa) < p_tok(pr, aa)
+    assert violations == 0
+    chk(20000, '20,000')
+    # the running example is comonotone in the order p1, p2
+    assert all(a[0][t] <= a[1][t] for t in range(3))
 
     # ---- 5. collapse ---------------------------------------------------------------------------------------
     a_flat = [[Fr(1, 5), Fr(7, 10), Fr(9, 10)], [Fr(1, 5), Fr(7, 10), Fr(9, 10)]]
@@ -246,6 +271,9 @@ def main():
     chk(Fr(n_pass * 768 * 2, 10 ** 9), '32.3')
     chk(Fr(n_pass * 768 * 1, 10 ** 9), '16.1')
     chk(Fr(100 * 626 * 10 ** 6, n_pass * 768), '3.9')
+    assert 110 + 406 == 516
+    chk(Fr(100 * 516 * 10 ** 6, n_pass * 768), '3.2')
+    has('516 million')
     has('16{,}139{,}768{,}832')
     has('21,015,324')
 

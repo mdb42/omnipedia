@@ -129,6 +129,14 @@ def main():
     chk(Fr(dec, enc), '0.161')
     # de Jong et al.'s setting: 40 passages
     enc40, dec40 = encoder_fid(40, b), decoder(40 * L, T, b)
+    # de Jong et al.'s own setting (section 5): 40 passages of 256 tokens, 32 output tokens; T5-Base sizes
+    enc_dj = b['l'] * 40 * enc_block(256, b['m'], b['ff'])
+    dec_dj = decoder(40 * 256, 32, b)
+    chk(Fr(enc_dj, 10 ** 11), '9.18')
+    chk(Fr(dec_dj, 10 ** 11), '1.54')
+    chk(Fr(100 * dec_dj, enc_dj + dec_dj), '14.4')
+    # Atlas: 37 million 768-dimensional vectors at 2 bytes
+    chk(Fr(37 * 10 ** 6 * 768 * 2, 10 ** 9), '56.8')
     chk(Fr(100 * dec40, enc40 + dec40), '13.9')
     # the leading-term ratio 2nm^2 / 12nm^2 = 1/6
     assert Fr(2, 12) == Fr(1, 6)
@@ -141,6 +149,10 @@ def main():
     w_bytes = (4 * b['m'] ** 2 + 2 * b['m'] ** 2 + 2 * b['m'] * b['ff']) * 2 * b['l']   # decoder weights used per step
     print('decoder weights touched per step (MB)', w_bytes / 1e6)
     assert w_bytes == 198_180_864
+    vocab_bytes = 32128 * b['m'] * 2           # output projection to T5's vocabulary
+    chk(Fr(vocab_bytes, 10 ** 6), '49')
+    chk(Fr(w_bytes + vocab_bytes, 10 ** 6), '248')
+    has('32,128')
     chk(24 * Fr(bytes_per_layer * b['l'], 10 ** 6), '22{,}118')
     has('103{,}680{,}000{,}000')
     assert 2 * 12 * 10 * 9 * L * L * b['m'] == 103_680_000_000 == 12 * (2 * 2500 ** 2 * 768 - 10 * 2 * L * L * 768)

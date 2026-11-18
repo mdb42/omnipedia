@@ -75,11 +75,16 @@ def fetch(name):
 def load():
     t = open(fetch('topics.qa_questions.txt'), encoding='latin1').read()
     questions = {int(n): q.strip() for n, q in re.findall(r'Number:\s*(\d+)\s*\n\s*<desc> Description:\s*\n(.*?)\n', t)}
-    orig = {}
+    orig = collections.defaultdict(list)          # a question may have more than one writer's answer
+    n_lines = 0
     for line in open(fetch('orig.qanswers.only'), encoding='latin1'):
         if line.strip():
             n, a = line.rstrip('\n').split(' ', 1)
-            orig[int(n)] = a.strip()
+            orig[int(n)].append(a.strip())
+            n_lines += 1
+    assert n_lines == 205 and len(orig) == 200
+    assert sorted(q for q, v in orig.items() if len(v) > 1) == [32, 48, 65, 96, 187]
+    assert all(len(v) <= 2 for v in orig.values())
     patterns = collections.defaultdict(list)
     for line in open(fetch('adjudicated_for_perl'), encoding='latin1'):
         n, p = line.rstrip('\n').split(' ', 1)
@@ -112,10 +117,12 @@ def main():
     scored = [q for q in sorted(questions) if q not in EXCLUDED]
     assert len(scored) == 198
 
-    # ---- 1. worked examples: the question writers' answers are the gold strings ----------------------------
-    assert questions[21] == 'Who was the first American in space?' and orig[21] == 'Alan Shepard'
-    assert questions[162] == 'What is the capital of Kosovo?' and orig[162] == 'Pristina'
-    assert questions[193] == 'Who was the 16th President of the United States?' and orig[193] == 'Lincoln'
+    # ---- 1. worked examples: the question writers' answers are the gold strings
+    has('U S A')
+    assert Q.normalize('U.S.A.') == 'usa' and Q.normalize('U S A') == 'u s' and Q.f1('U S A', ['U.S.A.']) == 0
+    assert questions[21] == 'Who was the first American in space?' and orig[21] == ['Alan Shepard']
+    assert questions[162] == 'What is the capital of Kosovo?' and orig[162] == ['Pristina']
+    assert questions[193] == 'Who was the 16th President of the United States?' and orig[193] == ['Lincoln']
     has('Who was the first American in space?')
     has('What is the capital of Kosovo?')
     # The two Kosovo strings the track report quotes (Voorhees 1999, p. 4 of the report): 50 bytes, judged
@@ -173,8 +180,8 @@ def main():
         assert q not in EXCLUDED
         m = Q.trec_pattern_match(s, patterns[q])
         tab[(j, m)] += 1
-        em_tab[(j, Q.exact_match(s, [orig[q]]))] += 1
-        f1_by_j[j].append(Q.f1(s, [orig[q]]))
+        em_tab[(j, Q.exact_match(s, orig[q]))] += 1
+        f1_by_j[j].append(Q.f1(s, orig[q]))
     n_all = sum(tab.values())
     n_cor = tab[(1, True)] + tab[(1, False)]
     n_inc = n_all - n_cor
@@ -192,12 +199,18 @@ def main():
     chk(Fr(100 * agree, n_all), '98.4')
     chk(Fr(100 * tab[(1, True)], n_cor), '99.4')
     chk(Fr(100 * tab[(-1, True)], tab[(-1, True)] + tab[(1, True)]), '9.2')  # share of pattern-accepted that were wrong
-    chk(em_tab[(1, 1)], '120')
+    chk(Fr(100 * n_inc, n_all), '84.8')        # base rate: rejecting everything agrees this often
+    po = Fr(agree, n_all)
+    pat_yes = tab[(1, True)] + tab[(-1, True)]
+    pe = Fr(n_cor, n_all) * Fr(pat_yes, n_all) + Fr(n_inc, n_all) * Fr(n_all - pat_yes, n_all)
+    kappa = (po - pe) / (1 - pe)
+    chk(kappa, '0.939')
+    chk(em_tab[(1, 1)], '121')
     chk(em_tab[(-1, 1)], '4')
     chk(Fr(100 * em_tab[(1, 1)], n_cor), '2.1')
     mean_f1_c = sum(f1_by_j[1]) / len(f1_by_j[1])
     mean_f1_i = sum(f1_by_j[-1]) / len(f1_by_j[-1])
-    chk(mean_f1_c, '0.169')
+    chk(mean_f1_c, '0.170')
     chk(mean_f1_i, '0.009')
     # strings at most 50 bytes
     short = [(q, j, s) for q, d, j, s in qrels if len(s.encode('latin1')) <= 50]
@@ -205,9 +218,9 @@ def main():
     # how F1 separates judged-correct from incorrect strings: share with F1 > 0
     pos_c = sum(1 for v in f1_by_j[1] if v > 0)
     pos_i = sum(1 for v in f1_by_j[-1] if v > 0)
-    chk(Fr(100 * pos_c, n_cor), '81.3')
+    chk(Fr(100 * pos_c, n_cor), '81.4')
     chk(Fr(100 * pos_i, n_inc), '6.5')
-    em_wrong = [(q, doc, s) for q, doc, j, s in qrels if j == -1 and Q.exact_match(s, [orig[q]])]
+    em_wrong = [(q, doc, s) for q, doc, j, s in qrels if j == -1 and Q.exact_match(s, orig[q])]
     print('EM against the writer answer but judged incorrect:', em_wrong)
     assert sorted(q for q, _, _ in em_wrong) == [14, 91, 105, 116]
     res['scoring'] = {'n': n_all, 'correct': n_cor, 'pattern_x_assessor': {f'{j},{m}': c for (j, m), c in tab.items()},
@@ -215,15 +228,21 @@ def main():
                       'mean_f1_correct': str(mean_f1_c), 'mean_f1_incorrect': str(mean_f1_i)}
 
     # ---- 3. the question writers' answers against the adjudicated patterns ------------------------------------
-    rejected = [q for q in scored if not Q.trec_pattern_match(orig[q], patterns[q])]
-    print('writer answers not matched by any pattern:', [(q, orig[q], patterns[q]) for q in rejected])
-    chk(len(rejected), '16')
-    chk(len(scored) - len(rejected), '182')
+    answers = [(q, a) for q in scored for a in orig[q]]
+    chk(len(answers), '203')
+    rej_answers = [(q, a) for q, a in answers if not Q.trec_pattern_match(a, patterns[q])]
+    print('writer answers not matched by any pattern:', [(q, a, patterns[q]) for q, a in rej_answers])
+    chk(len(rej_answers), '16')
+    chk(len(answers) - len(rej_answers), '187')
+    rejected = [q for q in scored if not any(Q.trec_pattern_match(a, patterns[q]) for a in orig[q])]
+    chk(len(rejected), '14')
+    chk(len(scored) - len(rejected), '184')
     for q in (94, 116, 168, 7):
         assert q in rejected
-    assert orig[94] == 'Hoagy Carmichael' and patterns[94] == ['Hoagie\\s+Carmichael']
-    assert orig[168] == 'Joseph Hazlewood' and patterns[168] == ['Hazelwood']
-    assert orig[116] == 'Green Bay Packers' and patterns[116] == ['New\\s+York\\s+Jets']
+    assert 32 not in rejected and 96 not in rejected     # their other answer is accepted
+    assert orig[94] == ['Hoagy Carmichael'] and patterns[94] == ['Hoagie\\s+Carmichael']
+    assert orig[168] == ['Joseph Hazlewood'] and patterns[168] == ['Hazelwood']
+    assert orig[116] == ['Green Bay Packers'] and patterns[116] == ['New\\s+York\\s+Jets']
     has('Hoagy Carmichael')
     has('Hazelwood')
     print('Q116:', questions[116], '| Q94:', questions[94], '| Q168:', questions[168], '| Q7:', questions[7], orig[7], patterns[7])
