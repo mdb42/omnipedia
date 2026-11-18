@@ -1,0 +1,337 @@
+{
+ "trace": [
+  [
+   "/openapi.json",
+   200,
+   9588,
+   null
+  ],
+  [
+   "/api/search?q=reciprocal+rank+fusion+constant&limit=5",
+   200,
+   16507,
+   475
+  ],
+  [
+   "/api/page/rank-fusion?max_chars=4000",
+   200,
+   3876,
+   null
+  ],
+  [
+   "/api/page/rank-fusion?max_chars=4000&offset=2",
+   200,
+   5177,
+   null
+  ],
+  [
+   "/api/search?q=hybrid+retrieval+dense+BM25F+fusion&limit=5",
+   200,
+   17119,
+   282
+  ],
+  [
+   "/api/search?q=what+is+the+constant+in+reciprocal+rank+fusion+and+why+is+it+sixty&limit=5",
+   200,
+   17115,
+   759
+  ],
+  [
+   "/api/search?q=recriprocal+rank+fusoin&limit=3",
+   200,
+   9922,
+   374
+  ],
+  [
+   "/api/search",
+   400,
+   22,
+   null
+  ],
+  [
+   "/api/page/no-such-page",
+   404,
+   33,
+   null
+  ]
+ ],
+ "tools": {
+  "opus-q1": {
+   "turns": 4,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "reciprocal rank fusion constant dense retriever BM25F"
+     },
+     17729
+    ],
+    [
+     "readPage",
+     {
+      "max_chars": 8000,
+      "slug": "hybrid-retrieval#this-site"
+     },
+     29143
+    ],
+    [
+     "readPage",
+     {
+      "max_chars": 7000,
+      "offset": 13,
+      "slug": "hybrid-retrieval"
+     },
+     7832
+    ]
+   ],
+   "input_tokens": 48791,
+   "output_tokens": 810,
+   "thinking_tokens": 11,
+   "cost_usd": 0.211364,
+   "answer": "RRF adds the constant **k = 60** to each rank and scores a document as Σ 1/(60 + rank). The value comes from Cormack, Clarke and Büttcher, who settled on it in a pilot study and called it \"not critical.\" It flattens the reward for top ranks, so rank 1 is worth 1/61 and rank 10 is worth 1/70 ([Rank Fusion](https://omnipedia.tech/wiki/rank-fusion#reciprocal-rank-fusion)). On the site's own queries, fusing BM25F with a dense retriever **helped on the topical queries but not on the known-item queries**. Nothing was tuned on the site, and all three rankers' top-20 results were pooled and judged. Across the 60 topical queries, the fused ranker scored 0.771 nDCG@10 against BM25F's 0.716, a gain of 0.055 with an interval of [0.023, 0.087], p = 0.001. It was better on 41 queries and worse on 19. The dense ranker alone (0.681) couldn't be told apart from BM25F. On the 200 known-item queries, the fused ranker's MRR was 0.914 against BM25F's 0.941, and that difference isn't statistically distinguishable from zero. The page lists some limits: the queries were written by a model and the grades came from a model judge. It also leaves the decision to ship a dense stage to the site owner, partly because of costs like model size and the instant in-browser results ([Hybrid Retrieval](https://omnipedia.tech/library/hybrid-retrieval#the-judged-comparison)).",
+   "turn_inputs": [
+    879,
+    7287,
+    18757,
+    21868
+   ]
+  },
+  "opus-q2": {
+   "turns": 2,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "HNSW efSearch recall@10"
+     },
+     16704
+    ]
+   ],
+   "input_tokens": 8375,
+   "output_tokens": 343,
+   "thinking_tokens": 0,
+   "cost_usd": 0.04036,
+   "answer": "The page is **Hierarchical Navigable Small World Graphs**, in the site's library. Its \"efSearch\" section (https://omnipedia.tech/library/hnsw#efsearch) tests the parameter on a base setup of M = 16, efConstruction = 100 and the neighbor-selection heuristic. It used 5,000 GloVe word vectors and built each index with 30 random seeds. At efSearch = 50 it reports a recall@10 of **0.852**, with a range of 0.851 to 0.853 across seeds. That costs about 430 distance computations per query, or 8.6% of a full scan. The page warns that this average hides a wide spread. For example, in one build, all ten true neighbors came back for only 399 of the 1,000 queries. Recall goes up as efSearch grows, from 0.547 at 10 to 0.959 at 200.",
+   "turn_inputs": [
+    864,
+    7511
+   ]
+  },
+  "opus-q3": {
+   "turns": 2,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "BM25F title weight"
+     },
+     17287
+    ]
+   ],
+   "input_tokens": 7887,
+   "output_tokens": 522,
+   "thinking_tokens": 53,
+   "cost_usd": 0.041988,
+   "answer": "The site's search engine gives the **title field a weight of 12**. The other fields are weighted 4 for headings, 1 for the summary, 1 for the body and 0.1 for mathematics. A grid search on known-item queries picked these weights. I found the numbers on the RankNet page, which also tries learning these weights from the site's own graded judgments (https://omnipedia.tech/library/ranknet#a-worked-case-this-sites-field-weights).\n\nThe page that **derives BM25F** is the wiki article \"BM25F\" (https://omnipedia.tech/wiki/bm25f). It shows why adding separate BM25 scores for each field breaks term-frequency saturation. BM25F fixes this by combining the weighted, length-normalized field counts into one pseudo frequency before saturating.\n\n\"How This Search Works\" sends readers to that article for the derivation (https://omnipedia.tech/library/how-this-search-works#ranking-with-bm25f). It gives the formula as the code computes it, with k₁ = 1.2, b = 0.5 for every field and a Lucene-style IDF. It also says a title bonus is added on top of the BM25F score. That section points to a field-weight table that I didn't open, so the weight of 12 comes from the RankNet page.",
+   "turn_inputs": [
+    850,
+    7037
+   ]
+  },
+  "haiku-q1": {
+   "turns": 2,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "reciprocal rank fusion",
+      "limit": 5
+     },
+     16470
+    ],
+    [
+     "searchSite",
+     {
+      "q": "BM25F dense retriever fusion evaluation",
+      "limit": 5
+     },
+     16932
+    ]
+   ],
+   "input_tokens": 14231,
+   "output_tokens": 1157,
+   "thinking_tokens": 492,
+   "cost_usd": 0.0020016,
+   "answer": "The constant is **k = 60**: reciprocal rank fusion scores each document as the sum of 1/(k + r), where r is its rank in each list that retrieved it, so rank 1 adds 1/61 ([Rank Fusion](https://omnipedia.tech/wiki/rank-fusion#reciprocal-rank-fusion)). On the site's own evaluation, fusing BM25F with a dense retriever did help on the 60 topical queries. The hybrid run reached nDCG@10 0.771 against 0.716 for BM25F, a paired difference of +0.055 with a 95% interval of [+0.023, +0.087] ([Hybrid Retrieval](https://omnipedia.tech/library/hybrid-retrieval#the-judged-comparison)). That comparison pooled all three rankers, which is the fair test. An earlier judgment pool built only from BM25F's top 20 could not settle the question, because the dense run's results were mostly unjudged ([Dense Passage Retrieval](https://omnipedia.tech/library/dense-passage-retrieval#this-site)). The same dense-plus-BM25F fusion also did not beat BM25F on the site's known-item queries, where BM25F's lead was clear ([Dense Passage Retrieval](https://omnipedia.tech/library/dense-passage-retrieval#what-is-proved-here-what-is-cited-and-what-the-experiment-shows)). The Hybrid Retrieval page notes that the test set is small and the result has limits.",
+   "turn_inputs": [
+    879,
+    13352
+   ]
+  },
+  "haiku-q2": {
+   "turns": 2,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "efSearch HNSW recall@10",
+      "limit": 5
+     },
+     16704
+    ]
+   ],
+   "input_tokens": 8397,
+   "output_tokens": 395,
+   "thinking_tokens": 110,
+   "cost_usd": 0.0010371999999999998,
+   "answer": "The page is the HNSW article, \"Hierarchical Navigable Small World Graphs,\" and its efSearch section. At efSearch = 50 with the base configuration (M = 16, efConstruction = 100), it reports recall@10 of **0.852** (95% interval 0.851 to 0.853), with about 430 distance computations per query. The same article's comparison table gives the same 0.852 figure for that row. Sources: https://omnipedia.tech/library/hnsw#efsearch and https://omnipedia.tech/library/hnsw#m-efconstruction-the-heuristic-the-layers-and-the-order",
+   "turn_inputs": [
+    864,
+    7533
+   ]
+  },
+  "haiku-q3": {
+   "turns": 3,
+   "calls": [
+    [
+     "searchSite",
+     {
+      "q": "BM25F title weight",
+      "limit": 5
+     },
+     17287
+    ],
+    [
+     "searchSite",
+     {
+      "q": "BM25F derivation",
+      "limit": 5
+     },
+     17763
+    ],
+    [
+     "searchSite",
+     {
+      "q": "field weights title summary headings body mathematics table",
+      "limit": 5
+     },
+     16912
+    ]
+   ],
+   "input_tokens": 34556,
+   "output_tokens": 992,
+   "thinking_tokens": 439,
+   "cost_usd": 0.0039515999999999996,
+   "answer": "The search engine gives the title field a weight of **12**, against 4 for headings, 1 for the summary and body, and 0.1 for math. The live ranker also adds a separate title bonus on top of the BM25F score, which does not depend on the weights ([How This Search Works](https://omnipedia.tech/library/how-this-search-works#five-fields); [RankNet](https://omnipedia.tech/library/ranknet#the-score-and-its-gradient)). The BM25F derivation is on the page \"BM25F\", which states that Robertson, Zaragoza, and Taylor (2004) proposed the function ([BM25F](https://omnipedia.tech/wiki/bm25f)). The site's own field-weight table in that article was written at an earlier snapshot, when there were four fields and no math field, but the title weight of 12 is the same there ([BM25F, fields and parameters](https://omnipedia.tech/wiki/bm25f#fields-and-parameters)).",
+   "turn_inputs": [
+    850,
+    13506,
+    20200
+   ]
+  }
+ },
+ "hyde": {
+  "n": 200,
+  "lens_median": {
+   "haiku": 302.5,
+   "opus": 378.5
+  },
+  "dense-query": {
+   "mrr": 0.7951539418914418,
+   "s1": 0.705,
+   "s10": 0.95
+  },
+  "hyde-haiku-1": {
+   "mrr": 0.8353724751586704,
+   "s1": 0.755,
+   "s10": 0.975,
+   "diff": 0.040218533267228546,
+   "lo": -0.004930747290331585,
+   "hi": 0.08549760037947443,
+   "p_le0": 0.0388
+  },
+  "hyde-haiku-4+q": {
+   "mrr": 0.8535798656355722,
+   "s1": 0.765,
+   "s10": 0.965,
+   "diff": 0.05842592374413027,
+   "lo": 0.025311320040919225,
+   "hi": 0.09340157578306355,
+   "p_le0": 0.0003
+  },
+  "hyde-haiku-4": {
+   "mrr": 0.8331464866548626,
+   "s1": 0.735,
+   "s10": 0.97,
+   "diff": 0.037992544763420726,
+   "lo": -0.0013451731152834142,
+   "hi": 0.07776885048189235,
+   "p_le0": 0.0304
+  },
+  "hyde-opus-1": {
+   "mrr": 0.8162276150062527,
+   "s1": 0.715,
+   "s10": 0.965,
+   "diff": 0.021073673114810884,
+   "lo": -0.032870159045031336,
+   "hi": 0.07342102918527552,
+   "p_le0": 0.2188
+  },
+  "hyde-opus-1+q": {
+   "mrr": 0.8471015853515854,
+   "s1": 0.755,
+   "s10": 0.975,
+   "diff": 0.05194764346014346,
+   "lo": 0.017494079344079344,
+   "hi": 0.08723380767130766,
+   "p_le0": 0.0013
+  },
+  "bm25f-query": {
+   "mrr": 0.942375,
+   "s1": 0.905,
+   "s10": 1.0,
+   "diff": 0.14722105810855812,
+   "lo": 0.10198605474386724,
+   "hi": 0.19192597399128647,
+   "p_le0": 0.0
+  },
+  "bm25f-query+haiku-1": {
+   "mrr": 0.6954627213075207,
+   "s1": 0.595,
+   "s10": 0.9,
+   "diff": -0.09969122058392124,
+   "lo": -0.15794955698433374,
+   "hi": -0.041246979846703724,
+   "p_le0": 0.9997
+  },
+  "bm25f-expansion-vs-bm25f": {
+   "diff": -0.24691227869247936,
+   "lo": -0.29687983817797126,
+   "hi": -0.19871162803332815
+  },
+  "haiku-run": {
+   "requests": 800,
+   "stop": {
+    "max_tokens": 316,
+    "end_turn": 475,
+    "refusal": 9
+   },
+   "empty": 19,
+   "queries_without_passage": 4,
+   "cost": 0.17525045,
+   "median_output_tokens": 911.5
+  },
+  "opus-run": {
+   "requests": 200,
+   "stop": {
+    "max_tokens": 168,
+    "end_turn": 29,
+    "refusal": 3
+   },
+   "empty": 3,
+   "queries_without_passage": 3,
+   "cost": 2.004842,
+   "median_output_tokens": 1024.0
+  }
+ }
+}

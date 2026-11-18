@@ -1,0 +1,397 @@
+{
+ "site_commit": "817b13a",
+ "calls": [
+  {
+   "path": "/openapi.json",
+   "status": 200,
+   "chars": 9588,
+   "operations": [
+    "listWorks",
+    "readPage",
+    "readWork",
+    "searchSite"
+   ],
+   "search_description": "Keyword search ranked with BM25F. Use a few specific keywords rather than a whole question, and search again with different words if the results miss. Supports \"exact phrases\", -excluded words, title:word, prefix*, and AND, OR, NOT."
+  },
+  {
+   "path": "/api/search?q=reciprocal+rank+fusion+constant&limit=5",
+   "status": 200,
+   "chars": 16507,
+   "query": "reciprocal rank fusion constant",
+   "corrected_from": null,
+   "notes": [],
+   "total": 475,
+   "results": [
+    {
+     "url": "https://omnipedia.tech/wiki/rank-fusion",
+     "title": "Rank Fusion",
+     "score": 7.863,
+     "passages": [
+      [
+       "Reciprocal rank fusion",
+       1204
+      ],
+      [
+       "What we have learned",
+       1204
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/hybrid-retrieval",
+     "title": "Hybrid Retrieval",
+     "score": 7.481,
+     "passages": [
+      [
+       "Hybrid Retrieval",
+       1207
+      ],
+      [
+       "Fusing ranks",
+       702
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/neural-ranking-and-hybrid-retrieval",
+     "title": "Neural Ranking and Hybrid Retrieval",
+     "score": 7.299,
+     "passages": [
+      [
+       "What is proved, cited and measured",
+       1207
+      ],
+      [
+       "Notation",
+       1113
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/dense-passage-retrieval",
+     "title": "Dense Passage Retrieval",
+     "score": 5.948,
+     "passages": [
+      [
+       "Cranfield",
+       1208
+      ],
+      [
+       "This site",
+       1206
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/wiki/probabilistic-retrieval",
+     "title": "Probabilistic Retrieval",
+     "score": 5.439,
+     "passages": [
+      [
+       "Probabilistic Retrieval",
+       1208
+      ],
+      [
+       "In practice",
+       949
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "/api/page/rank-fusion?max_chars=4000",
+   "status": 200,
+   "chars": 3876,
+   "title": "Rank Fusion",
+   "total_sections": 15,
+   "next_offset": 2,
+   "sections": [
+    [
+     0,
+     "Rank Fusion",
+     1688
+    ],
+    [
+     1,
+     "Scores that cannot be added",
+     1172
+    ]
+   ]
+  },
+  {
+   "path": "/api/page/rank-fusion?max_chars=4000&offset=2",
+   "status": 200,
+   "chars": 5177,
+   "title": "Rank Fusion",
+   "total_sections": 15,
+   "next_offset": 6,
+   "sections": [
+    [
+     2,
+     "Score-based fusion",
+     1225
+    ],
+    [
+     3,
+     "Normalization",
+     1654
+    ],
+    [
+     4,
+     "Rank-based fusion",
+     342
+    ],
+    [
+     5,
+     "The Borda count",
+     674
+    ]
+   ]
+  },
+  {
+   "path": "/api/search?q=hybrid+retrieval+dense+BM25F+fusion&limit=5",
+   "status": 200,
+   "chars": 17119,
+   "query": "hybrid retrieval dense BM25F fusion",
+   "corrected_from": null,
+   "notes": [],
+   "total": 282,
+   "results": [
+    {
+     "url": "https://omnipedia.tech/library/hybrid-retrieval",
+     "title": "Hybrid Retrieval",
+     "score": 13.201,
+     "passages": [
+      [
+       "This site",
+       996
+      ],
+      [
+       "The judged comparison",
+       1204
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/neural-ranking-and-hybrid-retrieval",
+     "title": "Neural Ranking and Hybrid Retrieval",
+     "score": 12.563,
+     "passages": [
+      [
+       "What the unit assumes",
+       500
+      ],
+      [
+       "Combining and choosing",
+       1202
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/dense-passage-retrieval",
+     "title": "Dense Passage Retrieval",
+     "score": 12.479,
+     "passages": [
+      [
+       "This site",
+       1208
+      ],
+      [
+       "What is proved here, what is cited, and what the experiment shows",
+       1204
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/limits-of-single-vector-retrieval",
+     "title": "Limits of Single-Vector Retrieval",
+     "score": 9.125,
+     "passages": [
+      [
+       "Limits of Single-Vector Retrieval",
+       1204
+      ],
+      [
+       "When BM25 wins",
+       1208
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/wiki/rank-fusion",
+     "title": "Rank Fusion",
+     "score": 8.709,
+     "passages": [
+      [
+       "Reciprocal rank fusion",
+       1204
+      ],
+      [
+       "Why fusion does not help here",
+       1202
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "/api/search?q=what+is+the+constant+in+reciprocal+rank+fusion+and+why+is+it+sixty&limit=5",
+   "status": 200,
+   "chars": 17115,
+   "query": "what is the constant in reciprocal rank fusion and why is it sixty",
+   "corrected_from": null,
+   "notes": [],
+   "total": 759,
+   "results": [
+    {
+     "url": "https://omnipedia.tech/library/hybrid-retrieval",
+     "title": "Hybrid Retrieval",
+     "score": 9.049,
+     "passages": [
+      [
+       "Hybrid Retrieval",
+       1207
+      ],
+      [
+       "The judged comparison",
+       1204
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/wiki/rank-fusion",
+     "title": "Rank Fusion",
+     "score": 8.087,
+     "passages": [
+      [
+       "Rank Fusion",
+       1206
+      ],
+      [
+       "What is provable",
+       1202
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/neural-ranking-and-hybrid-retrieval",
+     "title": "Neural Ranking and Hybrid Retrieval",
+     "score": 7.473,
+     "passages": [
+      [
+       "What is proved, cited and measured",
+       1207
+      ],
+      [
+       "Combining and choosing",
+       1202
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/dense-passage-retrieval",
+     "title": "Dense Passage Retrieval",
+     "score": 6.106,
+     "passages": [
+      [
+       "Cranfield",
+       1208
+      ],
+      [
+       "This site",
+       1205
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/wiki/probabilistic-retrieval",
+     "title": "Probabilistic Retrieval",
+     "score": 5.634,
+     "passages": [
+      [
+       "Probabilistic Retrieval",
+       1210
+      ],
+      [
+       "In practice",
+       949
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "/api/search?q=recriprocal+rank+fusoin&limit=3",
+   "status": 200,
+   "chars": 9922,
+   "query": "reciprocal rank fusion",
+   "corrected_from": "recriprocal rank fusoin",
+   "notes": [],
+   "total": 374,
+   "results": [
+    {
+     "url": "https://omnipedia.tech/wiki/rank-fusion",
+     "title": "Rank Fusion",
+     "score": 6.961,
+     "passages": [
+      [
+       "Rank Fusion",
+       1206
+      ],
+      [
+       "Reciprocal rank fusion",
+       1204
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/hybrid-retrieval",
+     "title": "Hybrid Retrieval",
+     "score": 6.504,
+     "passages": [
+      [
+       "Hybrid Retrieval",
+       1207
+      ],
+      [
+       "Fusing ranks",
+       702
+      ]
+     ]
+    },
+    {
+     "url": "https://omnipedia.tech/library/neural-ranking-and-hybrid-retrieval",
+     "title": "Neural Ranking and Hybrid Retrieval",
+     "score": 6.441,
+     "passages": [
+      [
+       "What is proved, cited and measured",
+       1207
+      ],
+      [
+       "Notation",
+       1113
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "path": "/api/search",
+   "status": 400,
+   "chars": 22,
+   "body": {
+    "error": "missing q"
+   }
+  },
+  {
+   "path": "/api/page/no-such-page",
+   "status": 404,
+   "chars": 33,
+   "body": {
+    "error": "no page no-such-page"
+   }
+  }
+ ]
+}
