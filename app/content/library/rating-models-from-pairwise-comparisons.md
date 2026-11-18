@@ -64,7 +64,7 @@ which is the expected score of Boubdir et al. (2023, equation 1) and the win fra
 
 Each decisive vote between $i$ and $j$ can be written as one row of a logistic regression. Code the outcome $y = 1$ if the first-listed model won, and the covariates as a vector $x$ with $+1$ in position $i$, $-1$ in position $j$ and 0 elsewhere. Then $x \cdot \beta = \beta_i - \beta_j$ and $P(y = 1) = \sigma(x \cdot \beta)$: a logistic regression with one column per model and no intercept. The columns sum to zero in every row, which is the regression's version of the constant that cannot be identified; dropping one column fixes that model's rating at 0, and is the reference convention used for standard errors below.
 
-An intercept would mean an advantage for whichever answer is listed first. Zheng et al. (2023) found such position bias in language model judges, and Hunter (2004, equation 5) gives the corresponding "home-field advantage" form of the model. The same regression with real-valued features in place of the $\pm 1$ indicators is the pair model of [[ranknet|RankNet]], which scores documents by a network of their features rather than by one free parameter each.
+An intercept would mean an advantage for whichever answer is listed first. Zheng et al. (2023, Section 3.3) found such position bias in language model judges, and Hunter (2004, equation 5) gives the corresponding "home-field advantage" form of the model. The same regression with real-valued features in place of the $\pm 1$ indicators is the pair model of [[ranknet|RankNet]], which scores documents by a network of their features rather than by one free parameter each.
 
 ## The likelihood and its score equations
 
@@ -124,7 +124,7 @@ $$\ell(\pi) \ge Q(\pi) = \sum_{i \ne j} w_{ij}\left[\log\pi_i + 1 - \log\left(\p
 
 with equality at $\pi = \pi^{(t)}$. Collect the terms of $Q$ that contain $\pi_i$: $W_i\log\pi_i$ from the first part, and $-\pi_i\sum_j n_{ij}/(\pi_i^{(t)} + \pi_j^{(t)})$ from the fraction, since $\pi_i$ appears in the fraction of both $w_{ij}$ and $w_{ji}$. So $Q$ is a sum of separate functions of each $\pi_i$, each of the form $W_i\log\pi_i - a_i\pi_i$, which, since $W_i > 0$, is maximized at $\pi_i = W_i/a_i$: that is the update. Therefore $\ell(\pi^{(t+1)}) \ge Q(\pi^{(t+1)}) \ge Q(\pi^{(t)}) = \ell(\pi^{(t)})$. $\blacksquare$
 
-Hunter (2004) proves that under the condition of Theorem 2 the iteration converges to the unique estimate from any starting point; that convergence result is cited, not proved here. Newton's method on the logistic regression, as in [[logistic-regression|Logistic Regression]], reaches the same point in fewer, more expensive steps; the script runs both and checks that they agree to $10^{-9}$.
+Hunter (2004, Section 4) proves that under the condition of Theorem 2 the iteration converges to the unique estimate from any starting point; that convergence result is cited, not proved here. Newton's method on the logistic regression, as in [[logistic-regression|Logistic Regression]], reaches the same point in fewer, more expensive steps; the script runs both and checks that they agree to $10^{-9}$.
 
 **Example (Zermelo's iteration on MT-bench).** Starting from equal strengths, every decisive vote has probability one half, and the log-likelihood is $2{,}575\log\tfrac12 = -1{,}784.9$. One step raises it to $-1{,}193.6$, and after 45 steps no rating moves by more than $10^{-6}$; the maximum is $-1{,}118.8$.
 
@@ -173,7 +173,7 @@ The questions are the units sampled from a population, as in the framing of [[a-
 | Vicuna-13B − Alpaca-13B | 0.117 | 0.188 | 1.62 |
 | Alpaca-13B − LLaMA-13B | 0.143 | 0.197 | 1.38 |
 
-The 30 seeds agree closely: for Claude-v1 − GPT-3.5 the interquartile range of the bootstrap standard error is 0.187 to 0.190. The conclusions survive, since GPT-4 − Claude-v1 is still $0.53/0.195 \approx 2.7$ standard errors from zero, but the intervals are nearly twice as wide as the model claims. Chiang et al. (2024) face the same problem with the Chatbot Arena votes and report intervals from robust "sandwich" variances and from a bootstrap; [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] discusses which bootstrap interval to report.
+The 30 seeds agree closely: for Claude-v1 − GPT-3.5 the interquartile range of the bootstrap standard error is 0.187 to 0.190. The conclusions survive, since GPT-4 − Claude-v1 is still $0.53/0.195 \approx 2.7$ standard errors from zero, but the intervals are nearly twice as wide as the model claims. For the Chatbot Arena ratings, Chiang et al. (2024, Section 5) report intervals from robust "sandwich" variances, which remain valid when the model's assumptions fail, and from a bootstrap; [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] discusses which bootstrap interval to report.
 
 ## Ties
 
@@ -235,7 +235,7 @@ A zero average step for every model is exactly the score equations of Theorem 1,
 
 {{figure: elo-orders.svg | Elo ratings of three of the six models during one pass through the 2,575 decisive MT-bench votes, for K = 4, 16 and 32, against the maximum likelihood ratings on the Elo scale (dashed). Notice that with K = 4 the ratings are still moving toward the dashed lines when the votes run out, while with K = 32 they reach them quickly and then keep jumping around them.}}
 
-The two failures pull in opposite directions. A small K-factor has little noise, but after 2,575 votes the ratings have not yet travelled from their common start: GPT-4 at 228 and LLaMA-13B at −321 are both short of the batch estimate. A large K-factor gets there, but each order leaves the ratings somewhere else, by tens of points. The order of Claude-v1 and GPT-3.5 flips in a third to a half of the orders, which the standard errors above say is all these votes can support. Averaging the final ratings over the 30 orders reduces the noise (for K = 16 the averages are 254 for GPT-4 and −358 for LLaMA-13B); Boubdir et al. (2023, Section 7) recommend averaging over many permutations of the games, ideally 100 or more. Chiang et al. (2024) report that Chatbot Arena moved from Elo scores to Bradley–Terry coefficients "because the BT coefficients are better for the purpose of statistical estimation". For a fixed set of votes about fixed models, the batch fit is the estimate Elo approximates.
+The two failures pull in opposite directions. A small K-factor has little noise, but after 2,575 votes the ratings have not yet travelled from their common start: GPT-4 at 228 and LLaMA-13B at −321 are both short of the batch estimate. A large K-factor gets there, but each order leaves the ratings somewhere else, by tens of points. The order of Claude-v1 and GPT-3.5 flips in a third to a half of the orders, which the standard errors above say is all these votes can support. Averaging the final ratings over the 30 orders reduces the noise (for K = 16 the averages are 254 for GPT-4 and −358 for LLaMA-13B); Boubdir et al. (2023, Section 7) recommend averaging over many permutations of the games, ideally 100 or more. Chiang et al. (2024, Section 4) report that Chatbot Arena moved from Elo scores to Bradley–Terry coefficients "because the BT coefficients are better for the purpose of statistical estimation". For a fixed set of votes about fixed models, the batch fit is the estimate Elo approximates.
 
 ## Who judges matters
 
@@ -321,7 +321,7 @@ Pairwise ratings answer which of several models is preferred. When the evidence 
 - Bradley, R. A., and Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. *Biometrika*, 39(3/4), 324–345.
 - Chiang, W.-L., Zheng, L., Sheng, Y., Angelopoulos, A. N., Li, T., Li, D., Zhu, B., Zhang, H., Jordan, M. I., Gonzalez, J. E., and Stoica, I. (2024). Chatbot Arena: An open platform for evaluating LLMs by human preference. arXiv:2403.04132.
 - Davidson, R. R. (1970). On extending the Bradley–Terry model to accommodate ties in paired comparison experiments. *Journal of the American Statistical Association*, 65(329), 317–328.
-- Ford, L. R., Jr. (1957). Solution of a ranking problem from binary comparisons. *The American Mathematical Monthly*, 64(8), 28–33.
+- Ford, L. R., Jr. (1957). Solution of a ranking problem from binary comparisons. *The American Mathematical Monthly*, 64(8, Part 2), 28–33.
 - Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., and Steinhardt, J. (2021). Measuring massive multitask language understanding. *International Conference on Learning Representations*. arXiv:2009.03300.
 - Hunter, D. R. (2004). MM algorithms for generalized Bradley–Terry models. *The Annals of Statistics*, 32(1), 384–406.
 - Lange, K., Hunter, D. R., and Yang, I. (2000). Optimization transfer using surrogate objective functions. *Journal of Computational and Graphical Statistics*, 9(1), 1–20.

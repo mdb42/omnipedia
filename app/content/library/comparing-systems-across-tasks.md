@@ -9,7 +9,7 @@ Seven language models in the HELM evaluation of MMLU answered between 67.0% and 
 
 The standard answer is **Friedman's test**, recommended for this purpose by Demšar (2006): within each task, rank the systems; then ask whether the average ranks differ more than random rankings would. If they do, **Nemenyi's test** decides which pairs differ. For the seven models, Friedman's statistic is 39.89 on 6 degrees of freedom ($p < 0.0001$), and Nemenyi's test separates 5 of the 21 pairs.
 
-First we see why averaging scores over tasks misleads. Then we set out the null hypothesis that ranks test, compute the moments of a random ranking, and derive Friedman's statistic, its exact distribution, its chi-squared limit and its correction for ties. Next we show that the Iman–Davenport statistic is the analysis of variance of the ranks and check both approximations against exact sizes. Then we derive Nemenyi's critical difference, and show the weakness Benavoli, Corani and Mangili (2016) found in it: the comparison of two systems depends on which other systems are present. Finally we apply the procedure to twelve retrieval runs on Cranfield. The article assumes the sign and signed-rank tests of [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]], the Bonferroni and Holm corrections of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]], and Pearson's theorem in [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]].
+First we see why averaging scores over tasks misleads. Then we set out the null hypothesis that ranks test, compute the moments of a random ranking, and derive Friedman's statistic, its exact distribution, its chi-squared limit and its correction for ties. Next we show that the Iman–Davenport statistic is the analysis of variance of the ranks and check both approximations against exact sizes. Then we derive Nemenyi's critical difference, and show the weakness that Benavoli, Corani and Mangili (2016) illustrate in it: the comparison of two systems depends on which other systems are present. Finally we apply the procedure to twelve retrieval runs on Cranfield. The article assumes the sign and signed-rank tests of [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]], the Bonferroni and Holm corrections of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]], and Pearson's theorem in [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]].
 
 ## The data: systems by tasks
 
@@ -157,7 +157,7 @@ Demšar (2006, Section 3.2.4) reads overlapping groups as he reads his own examp
 
 ## Mean ranks depend on the pool
 
-Benavoli, Corani and Mangili (2016) showed that Nemenyi's test, and every test built on mean ranks, has a property most users would not accept: the verdict on systems A and B depends on which other systems were included. Their recommendation is to compare pairs with tests that use only the two systems' scores, the sign test or the signed-rank test, with a correction for multiple comparisons.
+Benavoli, Corani and Mangili (2016) showed that Nemenyi's test, and every test built on mean ranks, has a property most users would not accept: the verdict on systems A and B depends on which other systems were included. They note that earlier authors had pointed this out and that most of the literature ignores it. Their recommendation is to compare pairs with tests that use only the two systems' scores, the sign test or the signed-rank test, with a correction for multiple comparisons.
 
 The mechanism takes one line. Without ties, on a task where A beats B, the rank difference $r_B - r_A$ is 1 plus the number of other systems scoring between them. So
 
@@ -261,7 +261,7 @@ These tests take each task's score as exact and generalize over tasks. The unit'
 ## References
 
 - Benavoli, A., Corani, G., and Mangili, F. (2016). Should we really use post-hoc tests based on mean-ranks? *Journal of Machine Learning Research*, 17(5), 1–10.
-- Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. *Journal of Machine Learning Research*, 7, 1–30.
+- Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. *Journal of Machine Learning Research*, 7(1), 1–30.
 - Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. *Journal of the American Statistical Association*, 32(200), 675–701.
 - Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., and Steinhardt, J. (2021). Measuring massive multitask language understanding. *International Conference on Learning Representations*. arXiv:2009.03300.
 - Hull, D. A. (1994). *Information Retrieval Using Statistical Classification*. PhD thesis, Stanford University. (Cited as Demšar, 2006, describes it.)
