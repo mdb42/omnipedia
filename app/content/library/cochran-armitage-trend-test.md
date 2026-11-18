@@ -28,7 +28,7 @@ The running example has $I = 5$, scores $x_i = 1, \ldots, 5$, and
 | $\hat p_i$ | 0.024 | 0.120 | 0.182 | 0.238 | 0.200 |
 | Population share | 0.072 | 0.152 | 0.183 | 0.228 | 0.233 |
 
-The last row is the share with diagnosed diabetes among all 5,107 adults of the unit's population, which rises across the first four groups and levels off. The pooled proportion is $\hat p = 19/150 = 0.1267$, the mean score $\bar x = 2.4467$ and $S_{xx} = 253.073$.
+The last row is the share with diagnosed diabetes among all 5,107 adults of the unit's risk-factor population (described on the [[categorical-data-analysis|topic page]]), which rises across the first four groups and levels off. The pooled proportion is $\hat p = 19/150 = 0.1267$, the mean score $\bar x = 2.4467$ and $S_{xx} = 253.073$.
 
 ## The statistic as a regression slope
 
@@ -54,7 +54,7 @@ The two-sided $p$-value from the standard normal is $2P(Z \ge 2.554) = 0.0106$, 
 
 ## The null distribution
 
-**Theorem 1 (normal limit).** Let the scores not all be equal, and let $n \to \infty$ with $n_i/n \to \omega_i > 0$ for every group. Under $H_0$ with common proportion $0 < p < 1$, $z \xrightarrow{d}$ standard normal, and so $z^2 \xrightarrow{d} \chi^2_1$.
+**Theorem 1 (normal limit).** Let the scores not all be equal, and let $n \to \infty$ with $n_i/n \to \omega_i > 0$ for every group. Under $H_0$ with common proportion $0 < p < 1$, $z \xrightarrow{d}$ standard normal, and so $z^2 \xrightarrow{d} \chi^2_1$. ($z$ is defined when $0 < \sum_i y_i < n$, an event whose probability tends to 1; its value off that event does not affect the limit.)
 
 The proof uses the Lindeberg–Feller theorem for sums of independent variables that are not identically distributed (Durrett, 2019, Theorem 3.4.10), stated in [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]], section "Power and the noncentral chi-squared distribution".
 
@@ -62,7 +62,7 @@ The proof uses the Lindeberg–Feller theorem for sums of independent variables 
 
 $$\frac{T}{\sqrt{n}} = \sum_{l=1}^{n}\frac{(x_{(l)} - \bar x)(Y_l - p)}{\sqrt{n}} = \sum_{l=1}^{n}X_{n,l}.$$
 
-The $X_{n,l}$ are independent with mean 0. Each is at most $c/\sqrt{n}$ in absolute value, with $c = 2\max_i\lvert x_i\rvert$, because $\lvert Y_l - p\rvert \le 1$ and $\lvert x_{(l)} - \bar x\rvert \le 2\max_i\lvert x_i\rvert$; so for every $\eta > 0$ the Lindeberg sum is 0 once $c/\sqrt{n} < \eta$. Their variances add to $p(1 - p)S_{xx}/n$, which tends to $v = p(1 - p)\sum_i\omega_i(x_i - \bar x_\omega)^2$, where $\bar x_\omega = \sum_i\omega_ix_i$; $v > 0$ because the scores are not all equal and every $\omega_i > 0$. So $T/\sqrt{n}$ converges in distribution to the normal with mean 0 and variance $v$. Next, $\hat p \xrightarrow{p} p$ by the weak law of large numbers and $S_{xx}/n \to \sum_i\omega_i(x_i - \bar x_\omega)^2$, so $\sqrt{\hat p(1 - \hat p)S_{xx}/n} \xrightarrow{p} \sqrt{v}$. By Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]), $z = (T/\sqrt{n})/\sqrt{\hat p(1 - \hat p)S_{xx}/n}$ converges to the standard normal. $\square$
+The $X_{n,l}$ are independent with mean 0. Each is at most $M/\sqrt{n}$ in absolute value, with $M = 2\max_i\lvert x_i\rvert$, because $\lvert Y_l - p\rvert \le 1$ and $\lvert x_{(l)} - \bar x\rvert \le 2\max_i\lvert x_i\rvert$; so for every $\eta > 0$ the Lindeberg sum is 0 once $M/\sqrt{n} < \eta$. Their variances add to $p(1 - p)S_{xx}/n$, which tends to $v = p(1 - p)\sum_i\omega_i(x_i - \bar x_\omega)^2$, where $\bar x_\omega = \sum_i\omega_ix_i$; $v > 0$ because the scores are not all equal and every $\omega_i > 0$. So $T/\sqrt{n}$ converges in distribution to the normal with mean 0 and variance $v$. Next, $\hat p \xrightarrow{p} p$ by the weak law of large numbers and $S_{xx}/n \to \sum_i\omega_i(x_i - \bar x_\omega)^2$, so $\sqrt{\hat p(1 - \hat p)S_{xx}/n} \xrightarrow{p} \sqrt{v}$. By Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]), $z = (T/\sqrt{n})/\sqrt{\hat p(1 - \hat p)S_{xx}/n}$ converges to the standard normal. $\square$
 
 The script checked the level by drawing samples from the population with the diabetes labels shuffled, once for each of 30 seeds, so that BMI group and diabetes were independent with the population's margins. With 2,000 samples of 150 for each seed (seeds 5,800,000 + $s$), the test at the 5% level rejected in a share with median 0.0495 (interquartile range 0.0460 to 0.0564), and with samples of 300 (seeds 5,850,000 + $s$), 0.0505 (0.0445 to 0.0574). The chi-square test of the $5 \times 2$ table, applied to the same samples, rejected in shares with medians 0.0473 (0.0394 to 0.0519) and 0.0463 (0.0446 to 0.0554). The spread across seeds is wide because each seed shuffles its own null population and draws only 2,000 samples.
 
@@ -70,25 +70,25 @@ The script checked the level by drawing samples from the population with the dia
 
 ### The score test of a binary regression model
 
-Let the proportions follow a model $p_i = h(\alpha + \beta x_i)$, where $h$ is a smooth increasing function with values in $(0, 1)$: the logistic function $h(\eta) = 1/(1 + e^{-\eta})$ of [[logistic-regression|Logistic Regression]], the standard normal distribution function (the probit model), or any other. The null hypothesis $\beta = 0$ is the hypothesis of equal proportions. Here is the idea of the next theorem: at $\beta = 0$ every group has the same linear predictor, so every derivative of $h$ appears as the same constant, and the constants cancel from the score statistic.
+Let the proportions follow a model $p_i = h(\alpha + \beta x_i)$, where $h$ is a differentiable function with $h' > 0$ and values in $(0, 1)$: the logistic function $h(\eta) = 1/(1 + e^{-\eta})$ of [[logistic-regression|Logistic Regression]], the standard normal distribution function (the probit model), or any other. The null hypothesis $\beta = 0$ is the hypothesis of equal proportions. Here is the idea of the next theorem: at $\beta = 0$ every group has the same linear predictor, so every derivative of $h$ appears as the same constant, and the constants cancel from the score statistic.
 
-**Theorem 2 (the score statistic for any link).** For every such $h$, the score statistic for $\beta = 0$, with $\alpha$ estimated under the null hypothesis, is $z^2$.
+**Theorem 2 (the score statistic for any link).** Let $0 < \sum_i y_i < n$. For every such $h$, the score statistic for $\beta = 0$, with $\alpha$ estimated under the null hypothesis, is $z^2$.
 
 *Proof.* The log-likelihood is $\ell(\alpha, \beta) = \sum_i[y_i\ln h(\eta_i) + (n_i - y_i)\ln(1 - h(\eta_i))]$ with $\eta_i = \alpha + \beta x_i$. Differentiating,
 
 $$\frac{\partial\ell}{\partial\alpha} = \sum_i\frac{(y_i - n_ih(\eta_i))\,h'(\eta_i)}{h(\eta_i)(1 - h(\eta_i))}, \qquad \frac{\partial\ell}{\partial\beta} = \sum_i x_i\,\frac{(y_i - n_ih(\eta_i))\,h'(\eta_i)}{h(\eta_i)(1 - h(\eta_i))}.$$
 
-Under $\beta = 0$ all $\eta_i$ equal $\alpha$, and the first equation set to zero gives $h(\hat\alpha_0) = \hat p$. Write $\mu = \hat p$ and $k = h'(\hat\alpha_0)/(\mu(1 - \mu))$. At $(\hat\alpha_0, 0)$ the score is $U_\alpha = 0$ and
+Under $\beta = 0$ all $\eta_i$ equal $\alpha$, and the first equation set to zero gives $h(\hat\alpha_0) = \hat p$, which has a solution when $h$ takes every value in $(0, 1)$, as the logistic, probit and complementary log-log functions do. Write $\mu = \hat p$ and $\gamma_1 = h'(\hat\alpha_0)/(\mu(1 - \mu))$. At $(\hat\alpha_0, 0)$ the score is $U_\alpha = 0$ and
 
-$$U_\beta = k\sum_i x_i(y_i - n_i\mu) = k\sum_i(x_i - \bar x)(y_i - n_i\mu) = kT,$$
+$$U_\beta = \gamma_1\sum_i x_i(y_i - n_i\mu) = \gamma_1\sum_i(x_i - \bar x)(y_i - n_i\mu) = \gamma_1T,$$
 
-using $\sum_i(y_i - n_i\mu) = 0$. The Fisher information is the covariance matrix of the score ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]). At $\beta = 0$ each $y_i$ has variance $n_i\mu(1 - \mu)$, so with $k' = h'(\hat\alpha_0)^2/(\mu(1 - \mu))$ the entries are
+using $\sum_i(y_i - n_i\mu) = 0$. The Fisher information is the covariance matrix of the score ([[fisher-information-and-the-cramer-rao-bound|Fisher Information and the Cramér–Rao Bound]]). At $\beta = 0$ each $y_i$ has variance $n_i\mu(1 - \mu)$, so with $\gamma_2 = h'(\hat\alpha_0)^2/(\mu(1 - \mu))$ the entries of the information matrix $\mathcal{I}$ are
 
-$$I_{\alpha\alpha} = k'n, \qquad I_{\alpha\beta} = k'\sum_i n_ix_i, \qquad I_{\beta\beta} = k'\sum_i n_ix_i^2.$$
+$$\mathcal{I}_{\alpha\alpha} = \gamma_2n, \qquad \mathcal{I}_{\alpha\beta} = \gamma_2\sum_i n_ix_i, \qquad \mathcal{I}_{\beta\beta} = \gamma_2\sum_i n_ix_i^2.$$
 
-The score statistic with a nuisance parameter is $\mathbf{U}^{\mathsf T}I^{-1}\mathbf{U}$. With $U_\alpha = 0$ only the $(\beta, \beta)$ entry of the inverse matters, which for a $2 \times 2$ matrix is $1/(I_{\beta\beta} - I_{\alpha\beta}^2/I_{\alpha\alpha})$. Here $I_{\beta\beta} - I_{\alpha\beta}^2/I_{\alpha\alpha} = k'[\sum_i n_ix_i^2 - (\sum_i n_ix_i)^2/n] = k'S_{xx}$. So the statistic is
+The score statistic with a nuisance parameter is $\mathbf{U}^{\mathsf T}\mathcal{I}^{-1}\mathbf{U}$. With $U_\alpha = 0$ only the $(\beta, \beta)$ entry of the inverse matters, which for a $2 \times 2$ matrix is $1/(\mathcal{I}_{\beta\beta} - \mathcal{I}_{\alpha\beta}^2/\mathcal{I}_{\alpha\alpha})$. Here $\mathcal{I}_{\beta\beta} - \mathcal{I}_{\alpha\beta}^2/\mathcal{I}_{\alpha\alpha} = \gamma_2[\sum_i n_ix_i^2 - (\sum_i n_ix_i)^2/n] = \gamma_2S_{xx}$. So the statistic is
 
-$$\frac{k^2T^2}{k'S_{xx}} = \frac{h'^2}{\mu^2(1 - \mu)^2}\cdot\frac{\mu(1 - \mu)}{h'^2}\cdot\frac{T^2}{S_{xx}} = \frac{T^2}{\hat p(1 - \hat p)S_{xx}} = z^2. \qquad \square$$
+$$\frac{\gamma_1^2T^2}{\gamma_2S_{xx}} = \frac{h'^2}{\mu^2(1 - \mu)^2}\cdot\frac{\mu(1 - \mu)}{h'^2}\cdot\frac{T^2}{S_{xx}} = \frac{T^2}{\hat p(1 - \hat p)S_{xx}} = z^2. \qquad \square$$
 
 The theorem says nothing about the distribution of the score statistic in a two-parameter model, which the site does not prove in general; Theorem 1 supplies it directly. The script fitted the logistic model to the running sample by Newton's method and computed the three statistics of [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] for the slope. The score statistic is $z^2 = 6.523$; the Wald statistic, with the fitted slope 0.452 and standard error 0.183, is 6.080 ($p = 0.0137$); and the likelihood ratio statistic is 6.171 ($p = 0.0130$). The fitted odds of diabetes are multiplied by $e^{0.452} = 1.57$ per BMI group. The script also checked Theorem 2 numerically: the score statistics of the logistic, probit and complementary log-log models all equal $z^2$ to eight decimal places.
 
@@ -144,9 +144,9 @@ So $\sum_i n_i(\hat p_i - \hat p)^2 = \sum_i n_i(\tilde p_i - \hat p)^2 + \sum_i
 
 For the limit, let $W_i = \sqrt{n_i}(\hat p_i - p)/\sqrt{p(1 - p)}$. The $W_i$ are independent and each converges in distribution to a standard normal variable, so by Lemma 2 of the independence article and the Cramér–Wold device the vector $\mathbf{W}$ converges in distribution to a vector $\mathbf{Y}$ of independent standard normal variables. Let $\mathbf{w}$ have entries $\sqrt{n_i/n}$ and $\mathbf{v}$ entries $\sqrt{n_i}(x_i - \bar x)/\sqrt{S_{xx}}$. Both are unit vectors, and they are perpendicular, since $\mathbf{w}\cdot\mathbf{v} = \sum_i n_i(x_i - \bar x)/\sqrt{nS_{xx}} = 0$. A short calculation gives, exactly,
 
-$$\frac{T^2}{p(1 - p)\,S_{xx}} = (\mathbf{v}\cdot\mathbf{W})^2, \qquad \frac{\sum_i n_i(\hat p_i - \hat p)^2}{p(1 - p)} = \lVert(I - \mathbf{w}\mathbf{w}^{\mathsf T})\mathbf{W}\rVert^2,$$
+$$\frac{T^2}{p(1 - p)\,S_{xx}} = (\mathbf{v}\cdot\mathbf{W})^2, \qquad \frac{\sum_i n_i(\hat p_i - \hat p)^2}{p(1 - p)} = \lVert(\mathrm{Id} - \mathbf{w}\mathbf{w}^{\mathsf T})\mathbf{W}\rVert^2,$$
 
-the first because $T = \sum_i n_i(x_i - \bar x)(\hat p_i - p) = \sqrt{p(1 - p)S_{xx}}\;\mathbf{v}\cdot\mathbf{W}$, and the second because $\sqrt{n_i}(\hat p_i - \hat p)/\sqrt{p(1 - p)} = W_i - \sqrt{n_i/n}\,(\mathbf{w}\cdot\mathbf{W})$. So, with $p(1 - p)$ in place of $\hat p(1 - \hat p)$, the trend part is $\lVert\mathbf{v}\mathbf{v}^{\mathsf T}\mathbf{W}\rVert^2$ and the departure part is $\lVert(I - \mathbf{w}\mathbf{w}^{\mathsf T} - \mathbf{v}\mathbf{v}^{\mathsf T})\mathbf{W}\rVert^2$. The matrices $\mathbf{v}\mathbf{v}^{\mathsf T}$ and $I - \mathbf{w}\mathbf{w}^{\mathsf T} - \mathbf{v}\mathbf{v}^{\mathsf T}$ are projections of ranks 1 and $I - 2$ whose product is 0, and they converge to the corresponding matrices for the limiting weights $\omega_i$. By the continuous mapping argument of Theorem 3 of [[chi-square-test-of-independence|the independence article]], the pair converges in distribution to the pair of squared lengths of the two projections of $\mathbf{Y}$, which by Theorem 2 of [[normal-sampling-theory|Sampling Distributions from the Normal]] are independent $\chi^2_1$ and $\chi^2_{I-2}$ variables. Replacing $p(1 - p)$ by $\hat p(1 - \hat p) \xrightarrow{p} p(1 - p)$ does not change the limit (Slutsky's theorem). $\square$
+the first because $T = \sum_i n_i(x_i - \bar x)(\hat p_i - p) = \sqrt{p(1 - p)S_{xx}}\;\mathbf{v}\cdot\mathbf{W}$, and the second because $\sqrt{n_i}(\hat p_i - \hat p)/\sqrt{p(1 - p)} = W_i - \sqrt{n_i/n}\,(\mathbf{w}\cdot\mathbf{W})$. So, with $p(1 - p)$ in place of $\hat p(1 - \hat p)$, the trend part is $\lVert\mathbf{v}\mathbf{v}^{\mathsf T}\mathbf{W}\rVert^2$ and the departure part is $\lVert(\mathrm{Id} - \mathbf{w}\mathbf{w}^{\mathsf T} - \mathbf{v}\mathbf{v}^{\mathsf T})\mathbf{W}\rVert^2$, where $\mathrm{Id}$ is the identity matrix of size $I$. The matrices $\mathbf{v}\mathbf{v}^{\mathsf T}$ and $\mathrm{Id} - \mathbf{w}\mathbf{w}^{\mathsf T} - \mathbf{v}\mathbf{v}^{\mathsf T}$ are projections of ranks 1 and $I - 2$ whose product is 0, and they converge to the corresponding matrices for the limiting weights $\omega_i$. By the continuous mapping argument of Theorem 3 of [[chi-square-test-of-independence|the independence article]], the pair converges in distribution to the pair of squared lengths of the two projections of $\mathbf{Y}$, which by Theorem 2 of [[normal-sampling-theory|Sampling Distributions from the Normal]] are independent $\chi^2_1$ and $\chi^2_{I-2}$ variables. Replacing $p(1 - p)$ by $\hat p(1 - \hat p) \xrightarrow{p} p(1 - p)$ does not change the limit (Slutsky's theorem). $\square$
 
 For the running sample,
 
@@ -164,14 +164,14 @@ The spacing matters. For the BMI groups, natural scores are the median BMI of ea
 
 ## How much power the trend test gains
 
-The trend test is more powerful than the chi-square test when the alternative is close to a trend in the scores, because it concentrates its noncentrality in one degree of freedom (the effect of degrees of freedom on power is the subject of the section on power in [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]]). For the BMI groups the script drew samples from the population itself, in which the population's own proportions are the truth. With 2,000 samples for each of 30 seeds:
+How much power the trend test gains depends on the alternative, and here it is measured, not derived. (On another example, the section \"Two categories\" of [[chi-square-goodness-of-fit|The Chi-Square Goodness-of-Fit Test]] shows a one-degree-of-freedom test and a four-degree test reaching different conclusions on one sample, and its Problem 4 compares their powers.) For the BMI groups the script drew samples from the population itself, in which the population's own proportions are the truth. With 2,000 samples for each of 30 seeds:
 
 | Sample size | Trend test, power | Chi-square test, power |
 |---|---|---|
 | 150 | 0.4465 (0.4416 to 0.4524) | 0.3145 (0.3101 to 0.3203) |
 | 300 | 0.7398 (0.7330 to 0.7444) | 0.5880 (0.5841 to 0.5966) |
 
-Each entry is the median rejection rate at the 5% level over the seeds, with the interquartile range. As an observation for this population, the trend test needed fewer observations for a given power. The comparison would reverse for an alternative that the scores do not capture, such as a proportion that is high at both ends, which Problem 2 constructs.
+Each entry is the median rejection rate at the 5% level over the seeds, with the interquartile range. As an observation for this population, the trend test had the higher power at both sizes. For proportions with no linear component in the scores, the trend part of Theorem 5 is zero, and only the chi-square test can respond; Problem 2 shows a table of that kind, where $z = 0$ and $X^2 = 6.000$. No power was computed for such an alternative.
 
 ## What is proved here, what is cited, and what the experiments show
 
@@ -205,7 +205,7 @@ on 2 degrees of freedom, $p = 0.0498$, all of it departure from linearity. A tes
 
 **Problem 3 (the effect of the scores).** *For the running sample, compare the trend test with scores 1 to 5, with the population medians of BMI, and with scores 0, 0, 1, 1, 1 (BMI under 30 against 30 and over).*
 
-*Solution.* The three give $z = 2.554$ ($p = 0.0106$), $z = 2.471$ ($p = 0.0135$) and $z = 2.346$ ($p = 0.0190$). The last choice turns the test into the comparison of two proportions, diabetes among those under 30 against those at 30 or over. With only two distinct scores, $T$ and $S_{xx}$ depend on the data only through the two merged groups, so $z$ is the trend statistic of the collapsed table of two groups. For two groups the fitted line passes through both proportions, the departure term of Theorem 5 is 0, and $z^2$ equals the $X^2$ of the $2 \times 2$ table, which [[comparing-two-proportions|Comparing Two Proportions]] proves equal to the squared two-proportion $z$ statistic. All three reject at the 5% level here. The scores that follow the population's proportions most closely give the most power; equal spacing happens to do so best for these groups, and no choice should be made by looking at the sample.
+*Solution.* The three give $z = 2.554$ ($p = 0.0106$), $z = 2.471$ ($p = 0.0135$) and $z = 2.346$ ($p = 0.0190$). The last choice turns the test into the comparison of two proportions, diabetes among those under 30 against those at 30 or over. With only two distinct scores, $T$ and $S_{xx}$ depend on the data only through the two merged groups, so $z$ is the trend statistic of the collapsed table of two groups. For two groups the fitted line passes through both proportions, the departure term of Theorem 5 is 0, and $z^2$ equals the $X^2$ of the $2 \times 2$ table, which [[comparing-two-proportions|Comparing Two Proportions]] proves equal to the squared two-proportion $z$ statistic. All three reject at the 5% level here. In the population, the trend part carries a share 0.910 of $X^2$ with equal spacing, 0.877 with the medians and 0.635 with the split at 30: of the three, equal spacing follows these population proportions most closely. That is an observation about these scores and this population; no power was computed for the three choices, and none should be chosen by looking at the sample.
 
 ## Summary
 

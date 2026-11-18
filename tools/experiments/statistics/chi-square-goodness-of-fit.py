@@ -345,6 +345,10 @@ for j in range(4):
     show(f'E lambda 0.7 {j}', Ek07[j], 2)
 show('X2 lambda 0.7', x07, 3)
 show('p lambda 0.7 df3', stats.chi2.sf(x07, 3), 3)
+z07 = (122 - 200 * 0.7) / sqrt(200 * 0.7)
+show('score z lambda 0.7', z07, 2, near='sqrt{140}')
+show('score p lambda 0.7', 2 * stats.norm.sf(abs(z07)), 3, near='sqrt{140}')
+assert 196 - 122 == 74 and abs(196 / 280 - 0.7) < 1e-15
 
 # Problem 4: power of the two-category test at the true share of the older adults
 p_true2 = (old_counts[3] + old_counts[4]) / old_counts.sum()

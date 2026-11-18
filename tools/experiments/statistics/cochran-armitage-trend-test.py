@@ -18,6 +18,7 @@ System Python (pandas for the NHANES loaders, NumPy, SciPy). About three minutes
    the choice of scores.
 """
 import sys
+from fractions import Fraction
 from math import comb, sqrt
 from pathlib import Path
 
@@ -110,6 +111,13 @@ zP, TP, SP, pP, X2P, depP = trend(pop_n, pop_y, x)
 show('pop X2', X2P, 2)
 show('pop z2', zP * zP, 2)
 show('pop share trend', zP * zP / X2P, 3)
+for name, sc, want in (('1..5', x, '0.910'), ('medians', None, '0.877'), ('split at 30', np.array([0, 0, 1, 1, 1.]), '0.635')):
+    if sc is None:
+        sc = np.array([np.median(r['bmi'][r['bmicat'] == c]) for c in range(5)])
+    zz, _, _, _, xx, _ = trend(pop_n, pop_y, sc)
+    sh = zz * zz / xx
+    assert f'{sh:.3f}' == want, (name, sh)
+    show(f'pop trend share {name}', sh, 3, section='Worked problems')
 
 # ---- 2. the logistic model ---------------------------------------------------------------
 print('2. logistic and other links')
@@ -195,19 +203,19 @@ def exact_T(n_i, y_tot, x_int):
         if ys == y_tot:
             out[ts] = out.get(ts, 0) + wgt
     tot = sum(out.values())
-    return {k: v / tot for k, v in out.items()}, tot
+    return {k: Fraction(v, tot) for k, v in out.items()}, tot      # exact weights
 
 
 xi = [1, 2, 3, 4, 5]
 d, tot = exact_T(n_i, int(y_i.sum()), xi)
 assert tot == comb(int(n), int(y_i.sum()))     # Vandermonde: the weights sum to C(n, y)
 s_obs = int((np.array(xi) * y_i).sum())
-mean_s = sum(k * v for k, v in d.items())
+mean_s = sum(k * v for k, v in d.items())                     # Fractions: exact
 var_s = sum((k - mean_s) ** 2 * v for k, v in d.items())
-assert abs(mean_s - y_i.sum() * xb) < 1e-9
-assert abs(var_s - p * (1 - p) * S * n / (n - 1)) < 1e-9
+assert mean_s == Fraction(int(y_i.sum()) * int((n_i * x).sum()), int(n))
+assert abs(float(var_s) - p * (1 - p) * S * n / (n - 1)) < 1e-9
 p_up = sum(v for k, v in d.items() if k >= s_obs)
-p_two = sum(v for k, v in d.items() if abs(k - mean_s) >= abs(s_obs - mean_s) - 1e-9)
+p_two = sum(v for k, v in d.items() if abs(k - mean_s) >= abs(s_obs - mean_s))
 show('sum x y observed', s_obs, 0, near='observed')
 show('exact one-sided', p_up, 4)
 show('exact two-sided', p_two, 4)
@@ -222,7 +230,7 @@ ds, _ = exact_T(ns_, int(ys_.sum()), xi)
 so = int((np.array(xi) * ys_).sum())
 ms = sum(k * v for k, v in ds.items())
 ps_up = sum(v for k, v in ds.items() if k >= so)
-ps_two = sum(v for k, v in ds.items() if abs(k - ms) >= abs(so - ms) - 1e-9)
+ps_two = sum(v for k, v in ds.items() if abs(k - ms) >= abs(so - ms))
 show('small z', zs, 3)
 show('small p normal two', 2 * stats.norm.sf(abs(zs)), 4)
 zc = zs * sqrt((40 - 1) / 40)

@@ -156,7 +156,7 @@ for m_, base in ((300, 5_600_000), (40, 5_650_000)):
         show(f'size {name} n={m_} median', mm, 4)
         show(f'size {name} n={m_} q1', a1, 4)
         show(f'size {name} n={m_} q3', a3, 4)
-    print(f'  tables with an empty row (n={m_}): median {np.median(undefined)} of {reps}')
+    print(f'  tables with an empty row or column (n={m_}): median {np.median(undefined)} of {reps}')
     if m_ == 40:
         emp = cd.median_iqr(undefined, reps)[0]
         show('share with empty row n=40', emp, 3)
@@ -224,7 +224,48 @@ m, q1, q3 = cd.median_iqr(cnt, reps)
 show('perm small median', m, 4)
 show('perm small q1', q1, 4)
 show('perm small q3', q3, 4)
-T40 = t40
+# exact conditional p-value by listing every table with these margins (integer weights, exact sum)
+from math import factorial  # noqa: E402
+rows = t40[keep].sum(1).tolist()
+cols = t40.sum(0).tolist()
+const_num = 1
+for v in rows + cols:
+    const_num *= factorial(v)
+n40 = sum(rows)
+E40k = E40[keep]
+
+
+def tables(i, colrem):
+    if i == len(rows) - 1:
+        yield [list(colrem)] if sum(colrem) == rows[i] else []
+        return
+    for a0 in range(min(rows[i], colrem[0]) + 1):
+        for a1 in range(min(rows[i] - a0, colrem[1]) + 1):
+            a2 = rows[i] - a0 - a1
+            if a2 <= colrem[2]:
+                for rest in tables(i + 1, [colrem[0] - a0, colrem[1] - a1, colrem[2] - a2]):
+                    yield [[a0, a1, a2]] + rest
+
+
+count = 0
+tail = 0                      # sum of 1 / prod n_ij! over tables at least as extreme (exact integers below)
+total = 0
+den_all = factorial(n40)
+for tb in tables(0, cols):
+    if not tb:
+        continue
+    count += 1
+    arr = np.array(tb)
+    inv = 1
+    for v in arr.ravel():
+        inv *= factorial(int(v))
+    w = Fraction(const_num, den_all * inv)
+    total += w
+    if cd.pearson(arr, E40k) >= X40 - 1e-9:
+        tail += w
+assert total == 1
+show('tables with these margins', count, 0, near='The margins admit')
+show('exact conditional p small', tail, 4)
 print('  small totals rows', t40.sum(1).tolist(), 'cols', t40.sum(0).tolist())
 
 # bound attained: a table with each row concentrated in one column
