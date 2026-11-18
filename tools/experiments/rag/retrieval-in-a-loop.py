@@ -421,6 +421,22 @@ def page_checks(chk, out, tr):
     fused = [(x + y) / 2 for x, y in zip(sq, sg)]
     assert sorted(sq, reverse=True).index(sq[2]) == 1 and sorted(sg, reverse=True).index(sg[2]) == 1
     assert fused == [Fr(1, 2), Fr(1, 2), Fr(6, 10)] and max(fused) == fused[2]
+    # the general construction: m rankings, r rivals per ranking; p is rank r + 1 everywhere and first fused
+    for m in (2, 3, 5):
+        for r in (1, 2, 4):
+            rows_ = {'p': [Fr(6, 10)] * m}
+            for i in range(m):
+                for j in range(r):
+                    rows_[(i, j)] = [Fr(1) if x == i else Fr(0) for x in range(m)]
+            for i in range(m):
+                assert sorted((v[i] for v in rows_.values()), reverse=True).index(Fr(6, 10)) == r
+            fused = {k: sum(v) / m for k, v in rows_.items()}
+            assert max(fused, key=fused.get) == 'p' and all(fused[k] == Fr(1, m) for k in fused if k != 'p')
+    # pages by their best passage: B ahead in both rankings, A ahead after fusion
+    A, Bp = [(Fr(7, 10), Fr(7, 10))], [(Fr(9, 10), Fr(0)), (Fr(0), Fr(9, 10))]
+    for i in (0, 1):
+        assert max(x[i] for x in Bp) > max(x[i] for x in A)
+    assert max(sum(x) / 2 for x in A) == Fr(7, 10) and max(sum(x) / 2 for x in Bp) == Fr(45, 100)
     # Problem 1, exactly
     q, d1, d2, a, b = (Fr(1), Fr(0)), (Fr(6, 10), Fr(8, 10)), (Fr(0), Fr(1)), (Fr(8, 10), Fr(6, 10)), (Fr(28, 100), Fr(96, 100))
     dot = lambda x, y: x[0] * y[0] + x[1] * y[1]  # noqa: E731
@@ -487,8 +503,30 @@ def page_checks(chk, out, tr):
         assert all(r['request']['max_tokens'] == 400 for r in recs)
         chk.text(str(empty))
     hr, orun = h['haiku-run'], h['opus-run']
-    assert hr['requests'] == 800 and hr['stop']['refusal'] == 9 and hr['empty'] - hr['stop']['refusal'] == 10
-    assert orun['requests'] == 200 and orun['stop']['refusal'] == 3 and orun['empty'] == 3
+    assert hr['requests'] == 800 and orun['requests'] == 200 and hr['empty'] == 19 and orun['empty'] == 3
+    # refusal and emptiness classified independently, from the run files
+    from collections import Counter
+    def kinds(name):
+        recs = list(llm.Run(name).records.values())
+        return Counter((r['response']['stop_reason'], bool(llm.text(r).strip())) for r in recs), recs
+    kh, rh = kinds('loop-hyde-haiku-1024')
+    ko, ro = kinds('loop-hyde-opus-1024')
+    assert kh[('refusal', False)] == 8 and kh[('max_tokens', False)] == 11 and kh[('refusal', True)] == 1
+    assert ko[('refusal', False)] == 2 and ko[('max_tokens', False)] == 1 and ko[('refusal', True)] == 1
+    used = {r['custom_id']: llm.text(r).strip() for r in rh + ro if r['response']['stop_reason'] == 'refusal'
+            and llm.text(r).strip()}
+    assert set(used) == {'K013-0', 'K094-0'} and len(used['K013-0']) == 1100 and used['K094-0'] == '**'
+    import statistics
+    th = lambda recs: statistics.median((r['response']['usage'].get('output_tokens_details') or {}).get('thinking_tokens', 0) for r in recs)  # noqa: E731
+    assert th(rh) == 210 and th(ro) == 145.5
+    k0h, r0h = kinds('loop-hyde-haiku')
+    k0o, r0o = kinds('loop-hyde-opus')
+    assert k0h[('max_tokens', False)] == 370 and k0h[('refusal', False)] == 8
+    assert k0o[('max_tokens', False)] == 31 and k0o[('refusal', False)] == 2
+    assert all(not (r['request'].get('output_config') or {}).get('effort') for r in r0h)
+    assert all((r['request'].get('output_config') or {}).get('effort') == 'low' for r in rh + ro + r0o)
+    for x in ('1,100', '210', '145.5', '370', '31'):
+        chk.text(x)
     assert hr['queries_without_passage'] == 4 and orun['queries_without_passage'] == 3
     chk(hr['cost'], '0.18', 'haiku cost')
     chk(orun['cost'], '2.00', 'opus cost')

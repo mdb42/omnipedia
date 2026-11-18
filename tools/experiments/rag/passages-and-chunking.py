@@ -422,7 +422,7 @@ def worked(chk):
     def boundaries(ds, cut):
         out = []
         for d, g in sorted(ds, key=lambda x: (-x[0], x[1])):
-            if d > cut and all(abs(g - c) >= TT_GAP for c in out):
+            if d > cut and d > 0 and all(abs(g - c) >= TT_GAP for c in out):   # depth 0: not eligible
                 out.append(g)
         return sorted(g + 1 for g in out)          # gaps counted from 1, as on the page
     assert boundaries(depths, mu - sd / 2) == [3] and boundaries(depths, mu - sd) == [3]
@@ -449,6 +449,18 @@ def worked(chk):
     chk(ssd, '0.233', 'P4 sample sd')
     chk(float(mu) - ssd, '0.202', 'P4 sample liberal')
     assert boundaries(depths, float(mu) - ssd) == [3, 8]
+    chk(float(mu) - ssd / 2, '0.318', 'P4 sample conservative')
+    assert boundaries(depths, float(mu) - ssd / 2) == [3]
+    # the third reading: valleys keep their depths, every other gap 0, statistics over all ten gaps
+    third = [(next((d for d, gg in depths if gg == g), F(0)), g) for g in range(10)]
+    m3 = sum(d for d, _ in third) / 10
+    sd3 = math.sqrt(sum((d - m3) ** 2 for d, _ in third) / 10)
+    chk(m3, '0.087', 'P4 third mean')
+    chk(sd3, '0.189', 'P4 third sd')
+    chk(-(float(m3) - sd3 / 2), '0.008', 'P4 third conservative (negative)')
+    chk(-(float(m3) - sd3), '0.102', 'P4 third liberal (negative)')
+    assert float(m3) - sd3 / 2 < 0
+    assert boundaries(third, float(m3) - sd3 / 2) == [3, 8] and boundaries(third, float(m3) - sd3) == [3, 8]
 
 
 # ---- main -------------------------------------------------------------------------------------------------

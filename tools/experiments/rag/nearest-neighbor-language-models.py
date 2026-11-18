@@ -200,6 +200,16 @@ def main():
     for s, r in zip(seeds, runs):
         lp = r['lp_lm']
         row = {'val_nll_all': float(r['val_nll_all']), 'nll_lm': -math.fsum(lp.tolist()) / len(lp)}
+        # typical gaps among the neighbors, and how many neighbors carry the weight at T = 1, 1/2 and 2
+        D = r['D1.0'].astype(np.float64)
+        row['gap2'] = float(np.median(D[:, 1] - D[:, 0]))
+        row['gap8'] = float(np.median(D[:, 7] - D[:, 0]))
+        row['gap_ge_8.65'] = int((D[:, 1] - D[:, 0] >= 8.65).sum())
+        for T in (1, 0.5, 2):
+            w = np.exp(-(D - D[:, :1]) / T)
+            w = w / w.sum(1, keepdims=True)
+            ent = -(w * np.log(np.where(w > 0, w, 1))).sum(1)
+            row[f'eff_T{T}'] = float(np.median(np.exp(ent)))
         curves, best = {}, {}
         for f in FRACTIONS:
             for k in KS:
@@ -292,6 +302,13 @@ def page(res, r0, text_tr, text_va):
     for (dist, ctx, val), i, d in zip(want, r0['I1.0'][jj][:8], r0['D1.0'][jj][:8]):
         chk(float(d), dist, 'neighbor distance')
         assert text_tr[i - len(ctx) + 1:i + 1] == ctx and text_tr[i + 1] == val, (ctx, val)
+    print('typical gaps', [mq([S[s][k] for s in seeds], 3, k, False) for k in ('gap2',)],
+          mq([S[s]['gap8'] for s in seeds], 2, 'gap8', False), mq([S[s]['eff_T1'] for s in seeds], 0, 'eff T=1', False),
+          'eff T=1/2', np.median([S[s]['eff_T0.5'] for s in seeds]), 'eff T=2', np.median([S[s]['eff_T2'] for s in seeds]),
+          'gap>=8.65 positions (median)', np.median([S[s]['gap_ge_8.65'] for s in seeds]))
+    chk(float(np.median([S[s]['eff_T0.5'] for s in seeds])), '30', 'eff T=1/2')
+    chk(float(np.median([S[s]['eff_T2'] for s in seeds])), '184', 'eff T=2')
+    assert np.median([S[s]['gap_ge_8.65'] for s in seeds]) == 1
     gap = float(r0['D1.0'][jj][1] - r0['D1.0'][jj][0])
     chk(gap, '8.7', 'gap exponent')
     chk(float(r0['D1.0'][jj][7] - r0['D1.0'][jj][0]), '9.3', 'largest gap among the eight')
