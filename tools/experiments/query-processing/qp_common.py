@@ -186,8 +186,8 @@ def site_index(commit=SITE_COMMIT):
     articles.sort(key=lambda a: a['title'].lower())          # the order of Wiki.all()
     index = S.SearchIndex(articles)
     lists, postings = {}, 0
-    for t, p in index.postings.items():
-        docs = sorted(p)
+    for t in index.postings:
+        docs = sorted(index._docs_with(t))
         imps = [int(round(round(index._bm25f([t], d), 4) * SCALE)) for d in docs]
         lists[t] = TermList(t, [d + 1 for d in docs], imps)
         postings += len(docs)

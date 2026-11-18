@@ -718,10 +718,27 @@ if '--no-site' not in sys.argv:
             b += sum(deep(x) for x in o)
         return b
 
-    py_bytes = deep(dict(ix.postings))
+    def nested(ix):
+        """The postings in the layout app/search.py used until it packed positions (PR #285, 2026-11-17),
+        term -> {doc: {field: [positions]}}, rebuilt in the order it was built (pages in turn, fields
+        in FIELDS order, positions appended one at a time), so its Python objects are those measured here."""
+        from collections import defaultdict
+        S_, _ = Q._app_modules()
+        old = defaultdict(dict)
+        for t, by_field in ix.postings.items():
+            for d in sorted(ix._docs_with(t)):
+                for f, by_doc in by_field.items():
+                    if d in by_doc:
+                        plist = old[t].setdefault(d, {}).setdefault(f, [])
+                        for x in S_.unpack(by_doc[d]):
+                            plist.append(x)
+        return old
+
+    postings = nested(ix)
+    py_bytes = deep(dict(postings))
     n_post = n_pos = 0
     doc_gamma = doc_ef = pos_bits = 0
-    for t, p in ix.postings.items():
+    for t, p in postings.items():
         ds = sorted(d + 1 for d in p)
         n_post += len(ds)
         doc_gamma += sum(gamma_bits(g) for g in gaps(ds))

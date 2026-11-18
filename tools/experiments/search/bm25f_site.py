@@ -35,18 +35,18 @@ def bm25f_term(t, doc):
 
 def perfield_term(t, doc):
     """Per-field BM25 (same idf, k1, b_f), multiplied by the field weight and summed."""
-    fp = index.postings.get(t, {}).get(doc, {})
+    fp = index.fields_of(t, doc)
     s = 0.0
     for f, p in fp.items():
-        x = len(p) / norm(f, doc)
+        x = S.count(p) / norm(f, doc)
         s += S.WEIGHTS[f] * index.idf(t) * x / (S.K1 + x)
     return s
 
 
 def concat_term(t, doc, b=0.5):
     """Plain BM25 on the four fields joined into one text (weights 1, one length)."""
-    fp = index.postings.get(t, {}).get(doc, {})
-    tf = sum(len(p) for p in fp.values())
+    fp = index.fields_of(t, doc)
+    tf = sum(S.count(p) for p in fp.values())
     if not tf:
         return 0.0
     L = sum(index.length[f][doc] for f in F)
@@ -75,11 +75,11 @@ def trace(query, top=6):
         print(f"  {slug}: BM25F {sum(bm25f_term(t, d) for t in terms):.4f}  per-field sum "
               f"{sum(perfield_term(t, d) for t in terms):.4f}  concatenated {sum(concat_term(t, d) for t in terms):.4f}")
         for t in terms:
-            fp = index.postings.get(t, {}).get(d, {})
+            fp = index.fields_of(t, d)
             parts = []
             pseudo = 0.0
             for f in F:
-                tf = len(fp.get(f, []))
+                tf = S.count(fp.get(f, b''))
                 B = norm(f, d)
                 pseudo += S.WEIGHTS[f] * tf / B
                 parts.append(f"{f} tf {tf} len {index.length[f][d]} B {B:.3f} -> {S.WEIGHTS[f] * tf / B:.3f}")

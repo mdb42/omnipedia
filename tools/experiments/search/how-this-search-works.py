@@ -56,8 +56,9 @@ def plain(markup):
 # ---------------------------------------------------------------- 1. the index
 head('1. the index')
 sections = Counter(d['section'] for d in s.docs)
-pairs = sum(len(p) for p in s.postings.values())
-positions = sum(len(pos) for p in s.postings.values() for fp in p.values() for pos in fp.values())
+pairs = sum(len(s._docs_with(t)) for t in s.postings)
+positions = sum(S.count(pos) for by_field in s.postings.values() for by_doc in by_field.values()
+                for pos in by_doc.values())
 tokens_total = sum(sum(s.length[f]) for f in S.FIELDS)
 print(f'pages {s.N} ({dict(sections)}), topic pages {sum(d["type"] == "topic" for d in s.docs)}')
 print(f'index terms {len(s.postings):,}; surface words {len(s.word_freq):,}')
@@ -94,8 +95,9 @@ for t in ('univers', 'stem', 'stemmer', 'polit', 'organ', 'gener', 'e'):
 head('3. postings')
 d_ps = doc_of('porter-stemmer')
 for t in ('porter', 'stemmer'):
-    fp = s.postings[t][d_ps]
-    print(f'{t!r} in porter-stemmer: ' + '; '.join(f'{f}: tf {len(p)} first {p[:6]}' for f, p in fp.items()))
+    fp = s.fields_of(t, d_ps)
+    print(f'{t!r} in porter-stemmer: ' + '; '.join(f'{f}: tf {S.count(p)} first {list(S.unpack(p)[:6])}'
+                                                   for f, p in fp.items()))
     print(f'   df {s.df[t]} of {s.N}')
 print('field lengths of porter-stemmer:', {f: s.length[f][d_ps] for f in S.FIELDS})
 
@@ -120,7 +122,7 @@ for q in ['(μ,λ)-ES', '(μ, λ)-ES', '(1+1)-ES', '(selection OR mutation)-ES',
 print(f'pages containing the term "es": {s.df.get("es", 0)}')
 print('"selection OR mutation" total:', s.search('selection OR mutation', limit=1, correct=False)['total'])
 km = s.search('k-means', limit=1000, correct=False)
-k_pages = set(s.postings.get('k', {}))
+k_pages = s._docs_with('k')
 print(f'"k-means": total {km["total"]}; containing "mean" {s.df["mean"]}; containing "k" {s.df["k"]};'
       f' matched only through "mean" (no "k"):'
       f' {sum(1 for h in km["hits"] if h["doc"] not in k_pages)}')
@@ -137,8 +139,8 @@ print(f'"(μ,λ)-ES": mu-lambda-selection-and-self-adaptation at rank {rank} of 
 r = s.search('mu lambda selection', limit=3, correct=False)
 print('"mu lambda selection" top:', [h['slug'] for h in r['hits']])
 d_mu = doc_of('mu-lambda-selection-and-self-adaptation')
-print('mu-lambda article fields holding mu:', {f: len(p) for f, p in s.postings['mu'][d_mu].items()},
-      'lambda:', {f: len(p) for f, p in s.postings['lambda'][d_mu].items()})
+print('mu-lambda article fields holding mu:', {f: S.count(p) for f, p in s.fields_of('mu', d_mu).items()},
+      'lambda:', {f: S.count(p) for f, p in s.fields_of('lambda', d_mu).items()})
 print('mu-lambda title terms:', sorted(s.docs[d_mu]['title_terms']))
 
 # A stop word inside a quoted phrase holds a place but is not checked: which words fill
@@ -180,7 +182,7 @@ for t in terms:
 def trace(doc, verbose=True):
     contrib = {}
     for t in terms:
-        fp = s.postings[t].get(doc, {})
+        fp = s.fields_of(t, doc)
         tf_tilde = 0.0
         if verbose:
             print(f'   term {t!r} in {s.docs[doc]["slug"]}')
@@ -189,10 +191,10 @@ def trace(doc, verbose=True):
                 continue
             L, avg = s.length[f][doc], s.avg[f]
             Bf = 1 - S.B[f] + S.B[f] * L / avg
-            part = S.WEIGHTS[f] * len(fp[f]) / Bf
+            part = S.WEIGHTS[f] * S.count(fp[f]) / Bf
             tf_tilde += part
             if verbose:
-                print(f'      {f:8s} tf {len(fp[f]):3d}  len {L:6d}  avg {avg:9.3f}  B {Bf:.4f}  w*tf/B {part:9.4f}')
+                print(f'      {f:8s} tf {S.count(fp[f]):3d}  len {L:6d}  avg {avg:9.3f}  B {Bf:.4f}  w*tf/B {part:9.4f}')
         sat = tf_tilde / (S.K1 + tf_tilde) if tf_tilde else 0.0
         contrib[t] = s.idf(t) * sat
         if verbose:
@@ -271,7 +273,7 @@ r = s.search('porter ste*', limit=5, correct=False)
 print('   server top:', [(h['slug'], h['score']) for h in r['hits']])
 for h in r['hits'][:2]:
     print(f'   {h["slug"]} contributions:',
-          {t: round(s._bm25f([t], h['doc']), 3) for t in r['terms'] if h['doc'] in s.postings.get(t, {})})
+          {t: round(s._bm25f([t], h['doc']), 3) for t in r['terms'] if h['doc'] in s._docs_with(t)})
 
 # ---------------------------------------------------------------- 9. title test
 head('9. title test')
