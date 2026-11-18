@@ -167,3 +167,19 @@ and check their pages with pagecheck.py.
 
 Figures: `tools/figures/perplexity-and-source-coding.py`, `differential-entropy.py` (also loads the pressures) and
 `maximum-entropy-distributions.py` read the JSON these scripts write to `data/`.
+
+## Linear Models unit: diagnostics and shrinkage (regression-diagnostics, ridge-and-lasso-regression)
+
+    regression-diagnostics.py            # the twelve adults of lmdata.small_sample() in exact rational arithmetic: leverages,
+                                         # studentized residuals, Cook's distances, every deletion identity checked against
+                                         # explicit refits; the 5,176 adults; Bonferroni outlier test under normal and
+                                         # resampled-residual errors (30 seeds 16,000,000 + s, 200 datasets each); masking;
+                                         # writes data/regression-diagnostics.json. System Python (pandas via lmdata; ~1 min)
+    ridge-and-lasso-regression.py        # diabetes data (../data-science/dsdata.py): eigenvalues and VIFs, ridge path, exact
+                                         # ridge leave-one-out (checked against 442 refits), GCV, Hoerl-Kennard MSE (exact, and
+                                         # 30 seeds 17,000,000 + s), lasso by coordinate descent checked at every LARS knot,
+                                         # 10-fold CV, held-out prediction (30 seeds 18,000,000 + s; 50 and 221 training
+                                         # patients), lasso degrees of freedom (30 seeds 19,000,000 + s); writes
+                                         # data/ridge-and-lasso-regression.json. Either Python with scikit-learn (~2 min)
+
+Figures: `tools/figures/regression-diagnostics.py` and `tools/figures/ridge-and-lasso-regression.py` read the JSON.
