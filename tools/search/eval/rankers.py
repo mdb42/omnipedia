@@ -18,6 +18,8 @@ or set and restore globals inside the returned function.
     landing-library-W    landing-links-W on library collection pages only
     dense-minilm         pages by best passage under the pinned bi-encoder (needs PyTorch; hybrid-retrieval)
     hybrid-rrf           reciprocal rank fusion (k = 60) of baseline and dense-minilm, top 100 each
+    site-hybrid          the site's full results as served (app/hybrid.py: hybrid-rrf on onnxruntime, title rule;
+                         needs the dense index built by tools/search/dense_build.py, no PyTorch)
 """
 import re as _re
 import sys
@@ -254,4 +256,25 @@ def hybrid_rrf(pages):
         return fused[:limit]
     search.lex = lex
     search.dense = D
+    return search
+
+
+@register('site-hybrid')
+def site_hybrid(pages):
+    """The site's full results as served: app/hybrid.py over app/dense.py (hybrid-rrf without PyTorch)."""
+    from app.search import SearchIndex
+    from app import dense, hybrid
+    index = SearchIndex(pages)
+    D = dense.load(pages)
+    if D is None:
+        raise SystemExit('site-hybrid: no dense index; run python tools/search/dense_build.py')
+    H = hybrid.HybridSearch(index, D)
+
+    def scored(query, limit=100):
+        return [(h['slug'], h['score']) for h in H.search(query, limit=limit)['hits']]
+
+    def search(query, limit=100):
+        return [slug for slug, _ in scored(query, limit)]
+    search.scored = scored
+    search.hybrid = H
     return search

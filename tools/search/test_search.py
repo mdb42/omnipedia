@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from app.query import parse
-from app.routes import search_index as s, wiki
+from app.routes import search_index as s, searcher, wiki
 
 failures = []
 
@@ -197,10 +197,13 @@ s._nearest = real
 check("spelling lookups are capped per query", 0 < len(calls) <= MAX_SPELLING_LOOKUPS)
 check("the stem cache is bounded", stem.cache_info().maxsize is not None and stem.cache_info().currsize < stem.cache_info().maxsize / 2)
 
-# --- every article is first for its own title
+# --- every article is first for its own title, in BM25F and in the site's full (hybrid) results
 for a in wiki.all():
     if slugs(a["title"])[:1] != [a["slug"]]:
         failures.append("title: " + a["slug"])
+    if [h["slug"] for h in searcher.search(a["title"], limit=1)["hits"]] != [a["slug"]]:
+        failures.append("title (hybrid): " + a["slug"])
+print("full results:", "hybrid" if searcher.hybrid else "BM25F alone")
 
 print(f"{s.N} articles; {len(failures)} failures")
 for f in failures:

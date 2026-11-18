@@ -403,9 +403,11 @@ class SearchIndex:
             docs -= self.evaluate(node) or set()
         return docs
 
-    def search(self, query, limit=20, correct=True, section=None, offset=0):
-        """section: 'wiki' or 'library' to search one section only. offset: how
-        many of the best results to skip (the results page shows `limit` a page)."""
+    def search(self, query, limit=20, correct=True, section=None, offset=0, snippets=True):
+        """The BM25F ranking (the site's full results add a dense ranking to it: app/hybrid.py).
+        section: 'wiki' or 'library' to search one section only. offset: how
+        many of the best results to skip (the results page shows `limit` a page).
+        snippets: False leaves each hit's snippet out (None)."""
         t0 = time.perf_counter()
         tree, notes = parse_query(query)
         notes = [f'Query adjusted: {n}.' for n in notes]
@@ -427,7 +429,8 @@ class SearchIndex:
         if correct:
             suggestion, confident = self.suggest(query)
             if suggestion and (confident or not results):
-                fixed = self.search(suggestion, limit, correct=False, section=section, offset=offset)
+                fixed = self.search(suggestion, limit, correct=False, section=section, offset=offset,
+                                    snippets=snippets)
                 if fixed['total']:
                     fixed.update(corrected_from=query, ms=round((time.perf_counter() - t0) * 1000, 2))
                     return fixed
@@ -436,7 +439,7 @@ class SearchIndex:
             out['notes'] = ['Only very common words were searched for, and they are not indexed. Add a more specific word.']
         out['hits'] = [{**{k: self.docs[d][k] for k in ('slug', 'title', 'summary', 'type', 'section', 'url')},
                         'doc': d,
-                        'score': round(s, 3), 'snippet': self.snippet(d, terms)}
+                        'score': round(s, 3), 'snippet': self.snippet(d, terms) if snippets else None}
                        for s, d in results[offset:offset + limit]]
         out['offset'] = offset
         out['ms'] = round((time.perf_counter() - t0) * 1000, 2)

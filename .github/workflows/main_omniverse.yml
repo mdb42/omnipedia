@@ -39,6 +39,21 @@ jobs:
           python app/lastmod.py
           python -c "from app.render_cache import build; build()"
 
+      # The dense half of the search (app/dense.py, tools/search/dense_build.py): the pinned model files, checked by
+      # SHA-256, and the passage vectors. The cache keeps the model and the encoded passages between runs, so a
+      # build encodes only passages that are new or changed (the newest run's cache is restored).
+      - name: Restore the dense search cache (model files, encoded passages)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/omnipedia-dense
+          key: dense-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dense-
+
+      - name: Build the dense search index (model checked by SHA-256; passages encoded with onnxruntime)
+        env:
+          DENSE_CACHE: ~/.cache/omnipedia-dense
+        run: python tools/search/dense_build.py
+
       # As the deploy job does: the parsed source the site applies to the warehouse at startup (app/warehouse_load.py).
       - name: Build the warehouse snapshot (parse with git history; no database)
         run: python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz
@@ -126,9 +141,18 @@ jobs:
               assert c.get(p).status_code == 200, p
           html = c.get('/search?q=constitutional+classifiers+jailbreak+adaptive+attacks+false+refusals').get_data(as_text=True)
           assert 'class=\"search-in\">in: <a href=\"/library/anthropic-research\">' in html, 'grouped results'
+          from app.routes import searcher
+          assert searcher.hybrid, 'the hybrid search did not load (see the search: line above)'
+          for p in ['/search?q=how+do+search+engines+use+links+between+pages', '/search?q=pagerank&page=2', '/search?q=bm25&section=wiki',
+                    '/api/search?q=why+do+evolutionary+algorithms+keep+a+population&limit=5']:
+              assert c.get(p).status_code == 200, p
+          r = searcher.search('how do search engines use links between pages')
+          assert r['ranking'] == 'hybrid' and r['hits'] and r['total'] > len(r['hits']), r['total']
+          assert searcher.search('\"inverted index\"')['ranking'] == 'bm25f', 'phrase queries stay lexical'
           "
           python tools/search/test_search.py
           python tools/search/test_parity.py
+          python tools/search/test_hybrid.py
 
       - name: Bibliography tests (ids, id lock, overrides, BibLaTeX, golden parses, startup budget, lookup rules)
         run: |
@@ -184,7 +208,15 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Build the page dates (sitemap lastmod), the render and search caches and the warehouse snapshot
+      - name: Restore the dense search cache (model files, encoded passages)
+        if: steps.newest.outputs.deploy == 'yes'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/omnipedia-dense
+          key: dense-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dense-
+
+      - name: Build the page dates (sitemap lastmod), the render and search caches the warehouse snapshot and the dense search index
         if: steps.newest.outputs.deploy == 'yes'
         run: |
           pip install -r requirements.txt
@@ -193,6 +225,9 @@ jobs:
           git rev-parse HEAD > app/content/.commit   # what /api/version reports
           # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
           python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
+          # The dense half of the search; without it the site searches with BM25F alone (app/dense.py).
+          DENSE_CACHE=~/.cache/omnipedia-dense python tools/search/dense_build.py || { echo "::warning::no dense search index: the site will search with BM25F alone"; rm -rf app/content/.dense; }
+          ls -l app/content/.dense || true
           ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz app/content/.bib-parse-cache.json.gz
           ls -l app/content/.warehouse-snapshot.json.gz || true
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
