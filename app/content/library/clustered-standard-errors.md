@@ -239,5 +239,5 @@ Comparing two models on the same questions removes much of what makes questions 
 - Kish, L. (1965). *Survey Sampling*. Wiley. Definition of the design effect, p. 258, as quoted by Cameron and Miller (2015).
 - Liang, K.-Y., and Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. *Biometrika*, 73(1), 13–22. https://doi.org/10.1093/biomet/73.1.13. Cited through Cameron and Miller (2015).
 - Miller, E. (2024). Adding error bars to evals: A statistical approach to language model evaluations. arXiv:2411.00640.
-- Moulton, B. R. (1986). Random group effects and the precision of regression estimates. *Journal of Econometrics*, 32, 385–397. Cited through Cameron and Miller (2015).
+- Moulton, B. R. (1986). Random group effects and the precision of regression estimates. *Journal of Econometrics*, 32(3), 385–397. https://doi.org/10.1016/0304-4076(86)90021-7. Cited through Cameron and Miller (2015).
 - White, H. (1984). *Asymptotic Theory for Econometricians*. Academic Press. Cited through Cameron and Miller (2015).
