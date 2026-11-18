@@ -49,23 +49,23 @@ For MMLU, the subjects have between 100 and 1,534 questions, a mean of 246.4 and
 
 Theorem 2 needs $\rho$ and a model as rigid as exchangeability. The cluster-robust estimator needs neither. Here is the idea in one sentence. Theorem 1 says that only the variances of the cluster totals matter, and each cluster's squared deviation of its total from its expected value is an unbiased estimate of that variance, so we add up the squared residual totals.
 
-**The estimator.** With residuals $e_{gi} = s_{gi} - \bar s$ and residual totals $E_g = \sum_i e_{gi} = S_g - n_g\bar s$,
+**The estimator.** With residuals $e_{gi} = s_{gi} - \bar s$ and residual totals $R_g = \sum_i e_{gi} = S_g - n_g\bar s$,
 
-$$\hat V_{\text{CR}} = \frac{1}{n^2}\sum_{g=1}^G E_g^2, \qquad \widehat{\operatorname{SE}}_{\text{CR}} = \sqrt{\hat V_{\text{CR}}}.$$
+$$\hat V_{\text{CR}} = \frac{1}{n^2}\sum_{g=1}^G R_g^2, \qquad \widehat{\operatorname{SE}}_{\text{CR}} = \sqrt{\hat V_{\text{CR}}}.$$
 
-This is the sandwich estimator of Liang and Zeger (1986) and White (1984) applied to a regression on a constant, as Cameron and Miller (2015, Section II.C) present it, and as Miller (2024, Appendix A) derives it for evaluations. When every cluster has one question, $E_g = s_g - \bar s$ and the estimator is $\frac{1}{n^2}\sum_g (s_g - \bar s)^2$, the independent-question variance with divisor $n$ instead of $n - 1$.
+This is the sandwich estimator of Liang and Zeger (1986) and White (1984) applied to a regression on a constant, as Cameron and Miller (2015, Section II.C) present it, and as Miller (2024, Appendix A) derives it for evaluations. When every cluster has one question, $R_g = s_g - \bar s$ and the estimator is $\frac{1}{n^2}\sum_g (s_g - \bar s)^2$, the independent-question variance with divisor $n$ instead of $n - 1$.
 
 **Miller's formula is the same estimator.** Miller's Equation 4 writes the clustered standard error as the independent one plus the cross-products within clusters:
 
 $$\operatorname{SE}_{\text{clustered}}^2 = \operatorname{SE}_{\text{C.L.T.}}^2 + \frac{1}{n^2}\sum_g\sum_i\sum_{j \ne i} e_{gi}e_{gj}, \qquad \operatorname{SE}_{\text{C.L.T.}}^2 = \frac{1}{n(n-1)}\sum_{g,i} e_{gi}^2.$$
 
-Expanding the square, $E_g^2 = \sum_i e_{gi}^2 + \sum_{i \ne j} e_{gi}e_{gj}$, so
+Expanding the square, $R_g^2 = \sum_i e_{gi}^2 + \sum_{i \ne j} e_{gi}e_{gj}$, so
 
 $$\hat V_{\text{CR}} = \frac{1}{n^2}\sum_{g,i} e_{gi}^2 + \frac{1}{n^2}\sum_g\sum_{i \ne j} e_{gi}e_{gj} = \operatorname{SE}_{\text{clustered}}^2 - \frac{1}{n}\operatorname{SE}_{\text{C.L.T.}}^2,$$
 
 using $\frac{1}{n^2} = \frac{1}{n(n-1)} - \frac{1}{n^2(n-1)}$. The two differ by one $n$-th of the independent variance, a relative difference of less than 0.01% for MMLU.
 
-How good an estimate is $\hat V_{\text{CR}}$? Each $E_g^2$ is a poor estimate of $\operatorname{Var}(S_g)$ on its own, one squared number. Cameron and Miller (2015, Section II.C) find it striking that averaging these poor estimates across clusters still gives a consistent estimate, and point out that the averaging is over clusters, so its accuracy depends on the number of clusters $G$. The next two theorems make both halves of that remark precise.
+How good an estimate is $\hat V_{\text{CR}}$? Each $R_g^2$ is a poor estimate of $\operatorname{Var}(S_g)$ on its own, one squared number. Cameron and Miller (2015, Section II.C) find it striking that averaging these poor estimates across clusters still gives a consistent estimate, and point out that the averaging is over clusters, so its accuracy depends on the number of clusters $G$. The next two theorems make both halves of that remark precise.
 
 **Theorem 3 (expectation of the cluster-robust estimator).** Under the model above, write $V_g = \operatorname{Var}(S_g)$ and $w_g = n_g/n$. Then
 
@@ -73,9 +73,9 @@ $$E[\hat V_{\text{CR}}] = \frac{1}{n^2}\Big[\sum_g V_g(1 - 2w_g) + \Big(\sum_g w
 
 If all clusters have the same size, $E[\hat V_{\text{CR}}] = \big(1 - \tfrac1G\big)\operatorname{Var}(\bar s)$, so $\frac{G}{G-1}\hat V_{\text{CR}}$ is unbiased.
 
-*Proof.* Let $T_g = S_g - n_g\mu$, which has mean 0 and variance $V_g$, and the $T_g$ are independent. Since $\bar s - \mu = \frac1n\sum_h T_h$, the residual total is $E_g = S_g - n_g\bar s = T_g - w_g\sum_h T_h$. Squaring and taking expectations, with $E[T_gT_h] = 0$ for $g \ne h$,
+*Proof.* Let $T_g = S_g - n_g\mu$, which has mean 0 and variance $V_g$, and the $T_g$ are independent. Since $\bar s - \mu = \frac1n\sum_h T_h$, the residual total is $R_g = S_g - n_g\bar s = T_g - w_g\sum_h T_h$. Squaring and taking expectations, with $E[T_gT_h] = 0$ for $g \ne h$,
 
-$$E[E_g^2] = V_g - 2w_gV_g + w_g^2\sum_h V_h.$$
+$$E[R_g^2] = V_g - 2w_gV_g + w_g^2\sum_h V_h.$$
 
 Summing over $g$ and dividing by $n^2$ gives the formula. With equal sizes, $w_g = 1/G$ and $\sum_g w_g^2 = 1/G$, so the bracket is $\sum_g V_g(1 - 2/G + 1/G) = (1 - 1/G)\sum_g V_g$, and $\frac{1}{n^2}\sum_g V_g = \operatorname{Var}(\bar s)$ by Theorem 1. $\blacksquare$
 
@@ -86,21 +86,21 @@ The bias comes from estimating $\mu$ by $\bar s$: residuals around the sample me
 1. $\hat V_{\text{CR}}/\operatorname{Var}(\bar s) \to 1$ in probability;
 2. $(\bar s - \mu)/\widehat{\operatorname{SE}}_{\text{CR}}$ converges in distribution to the standard normal.
 
-*Proof.* Let $B = \sum_g V_g$, so $\operatorname{Var}(\bar s) = B/n^2$, and $\hat V_{\text{CR}}/\operatorname{Var}(\bar s) = \sum_g E_g^2/B$. The assumptions give $|T_g| \le M$, $V_g \le M^2$, $B \ge cG$, and $w_g \le M/n \le M/G$ (since $n \ge G$). Expand
+*Proof.* Let $W = \sum_g V_g$, so $\operatorname{Var}(\bar s) = W/n^2$, and $\hat V_{\text{CR}}/\operatorname{Var}(\bar s) = \sum_g R_g^2/W$. The assumptions give $|T_g| \le M$, $V_g \le M^2$, $W \ge cG$, and $w_g \le M/n \le M/G$ (since $n \ge G$). Expand
 
-$$\sum_g E_g^2 = \sum_g T_g^2 - 2\Big(\sum_g w_gT_g\Big)\Big(\sum_h T_h\Big) + \Big(\sum_g w_g^2\Big)\Big(\sum_h T_h\Big)^2.$$
+$$\sum_g R_g^2 = \sum_g T_g^2 - 2\Big(\sum_g w_gT_g\Big)\Big(\sum_h T_h\Big) + \Big(\sum_g w_g^2\Big)\Big(\sum_h T_h\Big)^2.$$
 
-*First term.* $E[\sum_g T_g^2] = B$, and the $T_g^2$ are independent with $\operatorname{Var}(T_g^2) \le E[T_g^4] \le M^4$, so $\operatorname{Var}(\sum_g T_g^2/B) \le GM^4/(cG)^2 = M^4/(c^2G) \to 0$. By Chebyshev's inequality ([[probability-inequalities|Probability Inequalities]]), $\sum_g T_g^2/B \to 1$ in probability.
+*First term.* $E[\sum_g T_g^2] = W$, and the $T_g^2$ are independent with $\operatorname{Var}(T_g^2) \le E[T_g^4] \le M^4$, so $\operatorname{Var}(\sum_g T_g^2/W) \le GM^4/(cG)^2 = M^4/(c^2G) \to 0$. By Chebyshev's inequality ([[probability-inequalities|Probability Inequalities]]), $\sum_g T_g^2/W \to 1$ in probability.
 
-*Second term.* By the Cauchy–Schwarz inequality, $E\big|\sum_g w_gT_g\sum_h T_h\big| \le \sqrt{E[(\sum_g w_gT_g)^2]\,E[(\sum_h T_h)^2]} = \sqrt{\sum_g w_g^2V_g \cdot B}$. Here $\sum_g w_g^2V_g \le G(M/G)^2M^2 = M^4/G$. Dividing by $B \ge cG$, the expected absolute value of the second term over $B$ is at most $2\sqrt{M^4/(GB)} \le 2M^2/(G\sqrt c) \to 0$, so by Markov's inequality the term over $B$ tends to 0 in probability.
+*Second term.* By the Cauchy–Schwarz inequality, $E\big|\sum_g w_gT_g\sum_h T_h\big| \le \sqrt{E[(\sum_g w_gT_g)^2]\,E[(\sum_h T_h)^2]} = \sqrt{\sum_g w_g^2V_g \cdot W}$. Here $\sum_g w_g^2V_g \le G(M/G)^2M^2 = M^4/G$. Dividing by $W \ge cG$, the expected absolute value of the second term over $W$ is at most $2\sqrt{M^4/(GB)} \le 2M^2/(G\sqrt c) \to 0$, so by Markov's inequality the term over $W$ tends to 0 in probability.
 
-*Third term.* $\sum_g w_g^2 \le \max_g w_g \sum_g w_g \le M/G$, and $E[(\sum_h T_h)^2] = B$, so the expected value of the third term over $B$ is at most $M/G \to 0$, and by Markov's inequality it tends to 0 in probability.
+*Third term.* $\sum_g w_g^2 \le \max_g w_g \sum_g w_g \le M/G$, and $E[(\sum_h T_h)^2] = W$, so the expected value of the third term over $W$ is at most $M/G \to 0$, and by Markov's inequality it tends to 0 in probability.
 
-Together, $\sum_g E_g^2/B \to 1$ in probability, which is part 1.
+Together, $\sum_g R_g^2/W \to 1$ in probability, which is part 1.
 
-For part 2, $(\bar s - \mu)/\sqrt{\operatorname{Var}(\bar s)} = \sum_g T_g/\sqrt B$ is a standardized sum of independent, mean-zero, non-identically distributed terms. Lyapunov's theorem, stated in [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]] (Billingsley, 1995), gives a standard normal limit when $\sum_g E|T_g|^3/B^{3/2} \to 0$. Since $|T_g| \le M$, $E|T_g|^3 \le M\,E[T_g^2] = MV_g$, so the ratio is at most $MB/B^{3/2} = M/\sqrt B \le M/\sqrt{cG} \to 0$. By part 1 and the continuous mapping theorem, $\widehat{\operatorname{SE}}_{\text{CR}}/\sqrt{\operatorname{Var}(\bar s)} \to 1$ in probability, and Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]) completes the proof. $\blacksquare$
+For part 2, $(\bar s - \mu)/\sqrt{\operatorname{Var}(\bar s)} = \sum_g T_g/\sqrt W$ is a standardized sum of independent, mean-zero, non-identically distributed terms. Lyapunov's theorem, stated in [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]] (Billingsley, 1995), gives a standard normal limit when $\sum_g E|T_g|^3/W^{3/2} \to 0$. Since $|T_g| \le M$, $E|T_g|^3 \le M\,E[T_g^2] = MV_g$, so the ratio is at most $MB/W^{3/2} = M/\sqrt W \le M/\sqrt{cG} \to 0$. By part 1 and the continuous mapping theorem, $\widehat{\operatorname{SE}}_{\text{CR}}/\sqrt{\operatorname{Var}(\bar s)} \to 1$ in probability, and Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]) completes the proof. $\blacksquare$
 
-The theorem is about many clusters. Nothing in it requires many questions per cluster, and with a fixed number of clusters no number of questions makes the estimator consistent: it is still an average of $G$ squared totals. Cameron and Miller (2015, Section VI) treat the case of few clusters. For a test of one coefficient they report that it is common to compare the statistic with the t distribution with $G - 1$ degrees of freedom, a practice they trace to the survey sampling literature (Section IV.B). They also report that there is no specific point at which clusters become too few: "Current consensus appears to be that $G = 50$ is enough for state-year panel data." The experiment below measures what happens with fewer.
+The theorem is about many clusters. Nothing in it requires many questions per cluster, and with a fixed number of clusters no number of questions makes the estimator consistent: it is still an average of $G$ squared totals. For example, take $G$ clusters of equal size whose totals $T_g$ are normal with a common variance $V$. Then $R_g = T_g - \bar T$ with $\bar T = \frac1G\sum_h T_h$, and $\sum_g R_g^2/V$ is the sum of squared deviations of $G$ independent standard normal variables from their mean, which has the chi-squared distribution with $G - 1$ degrees of freedom ([[normal-sampling-theory|Sampling Distributions from the Normal]]). So $\hat V_{\text{CR}}/\operatorname{Var}(\bar s) = \sum_g R_g^2/(GV)$ has the distribution of $\chi^2_{G-1}/G$ however many questions each cluster holds, and it does not converge to 1. Cameron and Miller (2015, Section VI) treat the case of few clusters. For a test of one coefficient they report that it is common to compare the statistic with the t distribution with $G - 1$ degrees of freedom, a practice they trace to the survey sampling literature (Section IV.B). They also report that there is no specific point at which clusters become too few: "Current consensus appears to be that $G = 50$ is enough for state-year panel data." The experiment below measures what happens with fewer.
 
 ## MMLU's subjects as clusters
 
@@ -125,13 +125,13 @@ Six of the 28 models:
 
 (Standard errors in percentage points. The stratified column is explained in the next section. The implied $\rho$ is $(\text{design effect} - 1)/(m^* - 1)$.)
 
-Across all 28 models the ratio of the cluster-robust to the independent standard error ranges from 2.3 to 9.0, with a median of 7.4, and the implied correlation from 0.009 to 0.170. The smallest belongs to OLMo (7B), at 28.74% close to the 25% of guessing: a model that guesses is equally poor in every subject, so the subjects hardly differ for it. The largest, 9.0 with a correlation of 0.170, belongs to PaLM 2 (text-bison). For comparison, Miller's Table 4 reports ratios of 3.05 for DROP, 1.10 for RACE-H and 1.88 for MGSM, computed on Anthropic models. Those clusters are passages and translated problems of a few to a few dozen questions, far smaller than MMLU's subjects, and the design effect grows with cluster size.
+Across all 28 models the ratio of the cluster-robust to the independent standard error ranges from 2.3 to 9.0, with a median of 7.4, and the implied correlation from 0.009 to 0.170. The smallest belongs to OLMo (7B), at 28.74% close to the 25% of guessing: its subject accuracies range only from 22% to 45%, so the subjects hardly differ for it. The largest, 9.0 with a correlation of 0.170, belongs to PaLM 2 (text-bison). For comparison, Miller's Table 4 reports ratios of 3.05 for DROP, 1.10 for RACE-H and 1.88 for MGSM, computed on Anthropic models. Those clusters are passages and translated problems; his illustrative Table 3, whose scores are fictional, lists them with about 3 to 16 questions per cluster on average, far fewer than MMLU's subjects, and by Theorem 2 the design effect grows with cluster size.
 
 ## Clusters or strata?
 
-The figure of 2.78 points rests on an assumption that deserves a second look: that the 57 subjects are a random sample from a population of subjects, as the passages of DROP are a sample of passages. But every version of MMLU has the same 57 subjects. A rerun of the benchmark with fresh questions would draw new questions within the same subjects, in roughly the same proportions. Under that design the subjects are **strata**, not clusters, and the standard error is smaller than the independent one, not eight times larger.
+The figure of 2.78 points rests on an assumption that deserves a second look: that the 57 subjects are a random sample from a population of subjects, as the passages of DROP are a sample of passages. But every version of MMLU has the same 57 subjects. A rerun of the benchmark with fresh questions would draw new questions within the same subjects, in roughly the same proportions. Under that design the subjects are **strata**, not clusters, and the standard error is no larger than the independent one when the questions are allocated to subjects in proportion to their shares (Theorem 5 below), not eight times larger.
 
-Abadie, Athey, Imbens and Wooldridge (2023) put the distinction in terms of sampling. Clustering, they write, "can be needed to address sampling issues if sampling follows a two stage process where in the first stage, a subset of clusters are sampled from a population of clusters, and in the second stage, units are sampled from the sampled clusters." Then "clustered standard errors account for the existence of clusters in the population that we do not see in the sample" (their abstract). If every cluster of the population is in the sample, there are no unseen clusters to account for.
+Abadie, Athey, Imbens and Wooldridge (2023) put the distinction in terms of sampling. Clustering, they write, "can be needed to address sampling issues if sampling follows a two stage process where in the first stage, a subset of clusters are sampled from a population of clusters, and in the second stage, units are sampled from the sampled clusters." Then "clustered standard errors account for the existence of clusters in the population that we do not see in the sample" (abstract of the arXiv version, 1710.02926). If every cluster of the population is in the sample, there are no unseen clusters to account for. Abadie et al. analyze regression and treatment-effect estimators; for a mean, their sampling argument reduces to classical stratified sampling, which Theorem 5 states.
 
 **Theorem 5 (stratified sampling).** Suppose the population is divided into $G$ fixed strata, stratum $g$ having mean $\mu_g$ and within-stratum variance $\sigma_g^2$, and the benchmark draws $n_g$ questions independently from stratum $g$, with $n_g = w_gn$ for fixed shares $w_g$ that match the strata's shares of the population. Then $\bar s$ estimates $\mu = \sum_g w_g\mu_g$ without bias, and
 
@@ -143,7 +143,7 @@ where $\sigma^2 = \sum_g w_g\sigma_g^2 + \sum_g w_g(\mu_g - \mu)^2$ is the varia
 
 So the same data support three standard errors for Llama 3 (70B), and each answers a different question:
 
-- **0.33 points (stratified):** how much the score would vary over new questions drawn within these 57 subjects, in MMLU's proportions. The estimate uses each subject's sample variance (divisor $n_g - 1$) for $\sigma_g^2$.
+- **0.33 points (stratified):** how much the score would vary over new questions drawn within these 57 subjects, in MMLU's proportions. The estimate uses each subject's sample variance (divisor $n_g - 1$) for $\sigma_g^2$. It still assumes independent questions within a subject; if a subject's questions come in groups, such as several questions from one source exam or sharing one case description, 0.33 points is too low.
 - **0.35 points (independent):** how much it would vary if the questions were drawn without regard to subject, so that the subject mix could change by chance.
 - **2.78 points (cluster-robust):** how much it would vary over benchmarks built from a fresh sample of 57 subjects from some larger population of academic subjects.
 
@@ -151,7 +151,7 @@ A claim about "MMLU" as defined is a claim about these subjects, and the stratif
 
 **The same question for averages over subjects.** HELM's per-question files also allow an average that gives each subject equal weight, the **macro-average**: 79.34% for Llama 3 (70B), against the 78.68% of the question-weighted average. Its standard error is 0.40 points with subjects as strata (the square root of $\sum_g \hat\sigma_g^2/n_g$, divided by 57) and 1.90 points with subjects as a sample (the standard deviation of the 57 subject accuracies divided by $\sqrt{57}$). The weighting changes the target, and the design changes the error.
 
-The same distinction governs this site's own search evaluation. Its known-item queries were drawn by stratum, with every page of the site in one stratum by course or collection and targets allocated in proportion to stratum size (`tools/search/eval/README.md`). Under that design the strata are fixed, and a stratified standard error, not a clustered one, describes the variation over draws.
+The same distinction governs this site's own search evaluation. Its known-item queries were drawn by stratum, with every page of the site in one stratum by course or collection and targets allocated in proportion to stratum size by largest remainder, with at least one per stratum (`tools/search/eval/README.md`), so the allocation is only approximately proportional. Under that design the strata are fixed, and a stratified standard error, not a clustered one, describes the variation over draws; since the targets are drawn without replacement from a finite set of pages, the finite-pool correction of [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] (Theorem 2) applies within each stratum.
 
 ## How well the cluster-robust interval covers
 
@@ -166,7 +166,7 @@ Theorem 4 is a statement about many clusters. With MMLU's 57 subjects we can see
 | 20 | 0.184 (0.177 to 0.188) | 0.803 (0.794 to 0.806) | 0.830 (0.828 to 0.836) |
 | 40 | 0.190 (0.185 to 0.194) | 0.860 (0.852 to 0.863) | 0.871 (0.865 to 0.875) |
 
-The independent interval, nominally 95%, covered the target about a fifth of the time at every size: it is far too narrow once subjects vary. The cluster-robust intervals did much better, but in this experiment they fell short of 95% even with 40 subjects. The unequal sizes are the reason. The two largest subjects, professional law (1,534 questions, 10.9% of all) and moral scenarios (895 questions), are among the model's weakest, at 61.5% and 59.8%. Together they hold 17.3% of the questions. Whether a draw includes them moves the mean more than the residual totals reveal.
+The independent interval, nominally 95%, covered the target about a fifth of the time at every size: it is far too narrow once subjects vary. The cluster-robust intervals did much better, but in this experiment they fell short of 95% even with 40 subjects. The unequal sizes are the reason. The two largest subjects, professional law (1,534 questions, 10.9% of all) and moral scenarios (895 questions), are among the model's weakest, at 61.5% and 59.8%. Together they hold 17.3% of the questions. Theorem 3 shows the mechanism: cluster $g$ contributes $V_g(1 - 2w_g) + w_g^2\sum_h V_h$ to the expected sum of squared residual totals, so a cluster that holds a large share $w_g$ of the drawn questions has its own variance shrunk by the factor $1 - 2w_g$, which is near 0 or negative when $w_g$ is near or above one half. In a draw of 5 subjects that includes professional law, its 1,534 questions are often half of the benchmark. (Theorem 3 assumes fixed sizes; here the sizes are random, so the argument holds conditionally on the subjects drawn.)
 
 To separate the two effects, the script repeats the experiment on a balanced population, keeping only the first 100 questions of each subject in HELM's order (target 79.37%), with seeds 32,000,000 + 100 $G$ to 32,000,029 + 100 $G$:
 
@@ -177,7 +177,7 @@ To separate the two effects, the script repeats the experiment on a balanced pop
 | 20 | 0.413 (0.408 to 0.420) | 0.921 (0.916 to 0.924) | 0.940 (0.936 to 0.943) |
 | 40 | 0.415 (0.405 to 0.420) | 0.935 (0.932 to 0.939) | 0.945 (0.942 to 0.949) |
 
-With equal clusters, CR1 with the t quantile came within about a point of 95% from 20 subjects on. The factor $G/(G-1)$, which Theorem 3 shows to be exact for the expectation in this case, made a visible difference with 5 and 10. These are observations of one model's results on one benchmark. They agree with the warning of Cameron and Miller (2015, Section VI) that few clusters lead to over-rejection, and they add that strongly unequal cluster sizes made it worse here. With few or very unequal clusters, a wild or pairs cluster bootstrap is the usual next step; [[bootstrap-for-dependent-data|Resampling Dependent and Clustered Data]] proves how the cluster bootstrap relates to the estimator of this article.
+With equal clusters, CR1 with the t quantile came within about a point of 95% from 20 subjects on. The factor $G/(G-1)$, which Theorem 3 shows to be exact for the expectation in this case, made a visible difference with 5 and 10. These are observations of one model's results on one benchmark. They agree with the warning of Cameron and Miller (2015, Section VI) that few clusters lead to over-rejection, and they add that strongly unequal cluster sizes made it worse here. With few clusters, Cameron and Miller (2015, Section VI.C) discuss the pairs cluster bootstrap and recommend the wild cluster bootstrap in several of the cases they consider; [[bootstrap-for-dependent-data|Resampling Dependent and Clustered Data]] proves how the cluster bootstrap relates to the estimator of this article.
 
 When two models are compared on the same clustered questions, the cluster-robust estimator applies to the per-question differences. [[paired-comparisons-of-models|Paired Comparisons of Models]] shows that pairing removes most of the subject effect, because both models find the same subjects hard.
 
@@ -203,11 +203,11 @@ The effective number of questions is $n$ divided by the design effect. With $m^*
 
 **Problem 3 (which standard error).** *Choose the standard error for each claim: (a) a model's accuracy on a reading-comprehension benchmark of 600 passages with 5 questions each, as a measure of its reading comprehension; (b) "Llama 3 (70B) scores 78.68% on MMLU"; (c) "Llama 3 (70B) answers about 79% of academic exam questions correctly."*
 
-(a) Passages: a new benchmark would draw new passages, so the passages are a sample of clusters, and the cluster-robust standard error with $G = 600$ applies. With 600 clusters, Theorem 4's large-$G$ approximation is reasonable. (b) If the claim is about the defined benchmark, a rerun would draw new questions within the same subjects, so the stratified standard error, 0.33 points, fits; if it is about these exact questions, the standard error is zero. (c) The claim reaches beyond MMLU's subjects, so the subjects play the role of a sample from a larger population, and the cluster-robust figure, 2.78 points, is the relevant order of magnitude. Even that understates the uncertainty, because MMLU's subjects were chosen, not drawn at random.
+(a) Passages: a new benchmark would draw new passages, so the passages are a sample of clusters, and the cluster-robust standard error with $G = 600$ applies. With 600 clusters, Theorem 4's large-$G$ approximation is reasonable. (b) If the claim is about the defined benchmark, a rerun would draw new questions within the same subjects, so the stratified standard error, 0.33 points, fits; if it is about these exact questions, the standard error is zero. (c) The claim reaches beyond MMLU's subjects, so the subjects play the role of a sample from a larger population, and the cluster-robust figure, 2.78 points, is the relevant order of magnitude. Even that figure assumes the subjects were drawn at random; they were chosen, and no standard error accounts for how the choice was made.
 
-**Problem 4 (Miller's DROP figures).** *Miller's Table 3 gives DROP 9,622 questions in 588 clusters, and his Table 4 a ratio of 3.05 between the clustered and naive standard errors. What intraclass correlation does this imply under the exchangeable model?*
+**Problem 4 (Miller's DROP figures).** *Miller's illustrative Table 3, whose scores are fictional ("fictional models and numbers"), lists DROP with 9,622 questions in 588 clusters, and his Table 4 gives a ratio of 3.05 between the clustered and naive standard errors, computed on real models. If Table 4's ratio was computed on a set of that size, what intraclass correlation does it allow under the exchangeable model?*
 
-The design effect is the squared ratio, $3.05^2 = 9.30$. The mean cluster size is $9{,}622/588 = 16.4$. If the clusters were equal, $\rho = (9.30 - 1)/(16.4 - 1) = 0.54$. Unequal sizes make $m^*$ larger than 16.4 (Theorem 2), so 0.54 is an upper bound for $\rho$ under this model. A within-passage correlation of that order means that a passage's questions behave more like one question than like 16 separate ones: a model that misreads a passage misses most of its questions.
+The design effect is the squared ratio, $3.05^2 = 9.30$. The mean cluster size is $9{,}622/588 = 16.4$. If the clusters were equal, $\rho = (9.30 - 1)/(16.4 - 1) = 0.54$. Unequal sizes make $m^*$ larger than 16.4 (Theorem 2), so $\rho$ is at most 0.54 under this model. That bound allows a within-passage correlation that could be large: if it were near 0.54, a passage's questions would behave more like one question than like 16 separate ones. The table does not give $m^*$, so the value itself cannot be recovered.
 
 **Problem 5 (when the correction is exact).** *Show that with $G = 10$ equal clusters the cluster-robust variance is on average 10% too small, and find the correction.*
 
@@ -219,7 +219,7 @@ Theorem 3 with equal sizes gives $E[\hat V_{\text{CR}}] = (1 - 1/G)\operatorname
 |---|---|
 | Variance of a clustered mean | $\frac{1}{n^2}\sum_g \operatorname{Var}(S_g)$ (Theorem 1) |
 | Design effect, unequal clusters | $1 + (m^* - 1)\rho$ with $m^* = \sum_g n_g^2/n$ (Theorem 2) |
-| Estimator | $\hat V_{\text{CR}} = \frac{1}{n^2}\sum_g E_g^2$, equal to Miller's Equation 4 up to $\frac1n\operatorname{SE}_{\text{C.L.T.}}^2$ |
+| Estimator | $\hat V_{\text{CR}} = \frac{1}{n^2}\sum_g R_g^2$, equal to Miller's Equation 4 up to $\frac1n\operatorname{SE}_{\text{C.L.T.}}^2$ |
 | Bias | factor $1 - 1/G$ with equal clusters; CR1 multiplies by $G/(G-1)$ (Theorem 3) |
 | Validity | consistent and asymptotically normal as $G \to \infty$ (Theorem 4); use $t_{G-1}$ with few clusters |
 | Llama 3 (70B) on MMLU | 0.33 (strata), 0.35 (independent), 2.78 (clusters) points |
@@ -227,7 +227,7 @@ Theorem 3 with equal sizes gives $E[\hat V_{\text{CR}}] = (1 - 1/G)\operatorname
 
 ## What we have learned
 
-Grouped questions add the covariances within groups to the variance of a benchmark score, and large groups multiply even small correlations. The cluster-robust estimator measures that variance from the residual totals of the groups without any model of the correlation, and it is consistent as the number of groups grows. For MMLU it multiplies the standard error by up to nine. But it answers a question about unseen groups, and whether that is the right question depends on the claim: for passages it usually is, for a fixed list of subjects usually not, and then grouping lowers the standard error instead.
+Grouped questions add the covariances within groups to the variance of a benchmark score, and large groups multiply even small correlations. The cluster-robust estimator measures that variance from the residual totals of the groups without any model of the correlation, and it is consistent as the number of groups grows. For MMLU it multiplies the standard error by up to nine. But it answers a question about unseen groups, and whether that is the right question depends on the claim: for passages it usually is, for a fixed list of subjects usually not, and then, with proportional allocation, the grouping makes the standard error no larger than the independent one.
 
 Comparing two models on the same questions removes much of what makes questions differ, including the subject effect. [[paired-comparisons-of-models|Paired Comparisons of Models]] works out how much, and applies the cluster-robust estimator to the paired differences.
 

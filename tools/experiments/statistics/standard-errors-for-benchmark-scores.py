@@ -159,6 +159,15 @@ page.show('davinci-002 variance reduction limit %', 100 * red_lim, 1)
 shares = [100 * row['e_sig2'] / (row['v_x'] + row['e_sig2']) for row in rows]
 page.show('noise share min', min(shares), 1)
 page.show('noise share max', max(shares), 1)
+for mdl in ('openai_curie', 'together_gpt-j-6b', 'openai_davinci', 'together_opt-175b'):
+    page.show(f'share {mdl}', shares[c.models.index(mdl)], 1)
+# Shared examples: each trial uses one draw of examples for all questions of a subject. Compare the
+# spread of the three trial accuracies with what independent per-question noise alone would give.
+acc3 = [Fraction(int(c.correct[c.models.index('openai_text-davinci-002')][t].sum()), nq) for t in range(3)]
+sd_trials = float(np.std([float(a) for a in acc3], ddof=1))
+page.show('sd of trial accuracies (points)', 100 * sd_trials, 2)
+page.show('independent-noise sd per trial (points)', 100 * math.sqrt(D['e_sig2'] / nq), 2)
+assert sd_trials < math.sqrt(D['e_sig2'] / nq)
 
 # ---- near 0 or 1: exact coverage ---------------------------------------------------------------
 G4 = 'openai_gpt-4-0613'
@@ -201,13 +210,14 @@ from scipy import stats
 REPS = 10_000
 for nn in (10, 25, 50):
     tq = stats.t.ppf(0.975, nn - 1)
-    covs, covb, below = [], [], []
+    covs, covb, below, msd = [], [], [], []
     for seed in range(30):
         rng = np.random.default_rng(20261118 + seed)
         idx = rng.integers(0, len(ap), size=(REPS, nn))
         smp = ap[idx]
         mean = smp.mean(axis=1)
         sd = smp.std(axis=1, ddof=1)
+        msd.append(float(np.corrcoef(mean, sd)[0, 1]))
         h = tq * sd / math.sqrt(nn)
         hit = int(((mean - h <= mu_ap) & (mu_ap <= mean + h)).sum())
         miss_low = int((mean + h < mu_ap).sum())     # interval entirely below the truth
@@ -223,5 +233,6 @@ for nn in (10, 25, 50):
           f'below {float(ml):.4f}; Bernoulli-z coverage {float(mb):.4f} ({float(b1):.4f}-{float(b3):.4f})')
     page.ctx(f't coverage n={nn}', f'| {nn} | {fmt(med, 3)} ({fmt(q1, 3)} to {fmt(q3, 3)}) | '
              f'{fmt(ml, 3)} | {fmt(mb, 3)} ({fmt(b1, 3)} to {fmt(b3, 3)}) |')
+    page.show(f'corr(mean, sd) n={nn}', float(np.median(msd)), 2)
 
 page.done()

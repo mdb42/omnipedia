@@ -252,6 +252,31 @@ page.show('classic d mean3', 100 * d3.mean(), 2)
 page.show('classic SE mean3', 100 * se_mean(d3), 2)
 page.show('classic corr trial0', float(np.corrcoef(xa3[0], xb3[0])[0, 1]), 3)
 page.show('classic corr mean3', float(np.corrcoef(xa3.mean(axis=0), xb3.mean(axis=0))[0, 1]), 3)
+
+
+def dev_corr(ma, mb):
+    """Correlation of two models' answer deviations: the mean over questions of the within-question
+    covariance (divisor 2) of their scores across the three draws, divided by the square root of the
+    product of the two mean within-question variances."""
+    a = c.correct[c.models.index(ma)].astype(float)
+    b = c.correct[c.models.index(mb)].astype(float)
+    ea, eb = a - a.mean(axis=0), b - b.mean(axis=0)
+    cov = math.fsum((ea * eb).sum(axis=0) / 2) / a.shape[1]
+    va = math.fsum((ea * ea).sum(axis=0) / 2) / a.shape[1]
+    vb = math.fsum((eb * eb).sum(axis=0) / 2) / a.shape[1]
+    return cov / math.sqrt(va * vb)
+
+
+dc_pairs = [('openai_text-davinci-002', 'openai_text-davinci-003'), ('openai_davinci', 'openai_curie'),
+            ('together_gpt-neox-20b', 'together_gpt-j-6b'), ('openai_davinci', 'openai_text-davinci-002')]
+dcs = [dev_corr(a, b) for a, b in dc_pairs]
+print('deviation correlations', [round(x, 3) for x in dcs])
+page.show('dev corr 002-003', dcs[0], 3)
+page.show('dev corr davinci-002', dcs[3], 3)
+allc = [dev_corr(a, b) for a, b in itertools.combinations(c.models, 2)]
+page.show('dev corr min (28 pairs)', min(allc), 3)
+page.show('dev corr max (28 pairs)', max(allc), 3)
+page.ctx('dev corr median (28 pairs)', f'over the 28 pairs of the eight models (median {fmt(float(np.median(allc)), 3)})')
 for t in range(3):
     dt = xa3[t] - xb3[t]
     print('trial', t, 100 * dt.mean(), 100 * se_mean(dt))

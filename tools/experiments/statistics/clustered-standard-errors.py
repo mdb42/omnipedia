@@ -107,6 +107,11 @@ O = rows['allenai_olmo-7b']
 page.show('olmo acc %', 100 * O['acc'], 2)
 page.show('olmo ratio', O['se_cr'] / O['se_naive'], 1)
 page.show('olmo rho', O['rho'], 3)
+page.ctx('olmo subject range', f"range only from {fmt(100 * O['min_subject'], 0)}% to {fmt(100 * O['max_subject'], 0)}%")
+# Miller (2024) Table 3 (illustrative): questions / clusters for DROP, RACE-H, MGSM
+msizes = [Fraction(9622, 588), Fraction(3498, 1045), Fraction(2500, 250)]
+assert fmt(min(msizes), 0) == '3' and fmt(max(msizes), 0) == '16'
+page.ctx('Miller cluster sizes', 'about 3 to 16 questions per cluster')
 B = rows['google_text-bison@001']
 page.show('bison ratio', B['se_cr'] / B['se_naive'], 1)
 page.show('bison rho', B['rho'], 3)
