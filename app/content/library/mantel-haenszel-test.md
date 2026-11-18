@@ -164,7 +164,7 @@ Back to the NHANES tables. For the two exposures, in the three age groups:
 | SE of $\ln\hat\psi_{\text{MH}}$, Robins–Breslow–Greenland | 0.0930 | 0.0835 |
 | SE of $\ln\hat\psi_{\text{MH}}$, estimating function | 0.0309 | 0.1496 |
 
-With three large strata the three estimators agree to the second decimal. Breslow and Day (1980, §4.4) report the same kind of agreement: when the data in each stratum are extensive, the Mantel–Haenszel estimate is in good agreement with the maximum likelihood estimates. Theorem 5 proves only that the Mantel–Haenszel estimator is consistent here. The two standard errors do not agree, and the next section explains why.
+With three large strata the three estimators agree to the second decimal. Breslow and Day (1980, §4.4, p. 141) report the same kind of agreement: "When the data in each stratum are more extensive it yields results which are in good agreement with the MLEs", citing Gart (1971) and McKinlay (1978). Theorem 5 proves only that the Mantel–Haenszel estimator is consistent here. The two standard errors do not agree, and the next section explains why.
 
 **The variance from the estimating function.** The estimating equation suggests a variance estimator directly. Since $\hat\psi_{\text{MH}} - \psi = (R - \psi S)/S$, and $\ln\hat\psi - \ln\psi \approx (\hat\psi - \psi)/\psi$ to first order,
 
