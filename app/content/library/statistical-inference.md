@@ -139,7 +139,7 @@ The table shows **adjusted p-values**, which can be compared directly with 0.05:
 
 - statsmodels' `multipletests(pvals, alpha=0.05, method="hs")` uses **Holm–Šidák** by default, not Bonferroni or Holm: a step-down procedure like Holm's that replaces $\alpha/m$ by Šidák's $1 - (1-\alpha)^{1/m}$, slightly less conservative, and derived for independent tests. Pass `method="holm"`, `"bonferroni"` or `"fdr_bh"` explicitly. It returns the reject decisions, the adjusted p-values and two corrected significance levels.
 - scipy's `stats.false_discovery_control(ps)` returns Benjamini–Hochberg adjusted p-values by default (`method="bh"`); on the 14 p-values above they equal statsmodels' `fdr_bh`.
-- The course wiki's [[significance-testing|Comparing Systems with Significance Tests]] discusses multiple comparisons when many retrieval systems are compared on the same topics.
+- The Academics section's [[significance-testing|Comparing Systems with Significance Tests]] discusses multiple comparisons when many retrieval systems are compared on the same topics.
 
 ## Beyond the course notes
 

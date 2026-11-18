@@ -127,7 +127,7 @@ An outside test of the axis as a monitor for a behavior the paper did not study:
 - **Character as a design target.** [[claudes-character]] and [[claudes-constitution]] describe Anthropic's attempts to specify the Assistant's character in writing; this paper offers one way to measure how firmly a model holds a default character, though in non-Claude models.
 - **The original prompted assistant.** [[a-general-language-assistant-as-a-laboratory-for-alignment]] is cited as the source of the helpful, honest and harmless Assistant persona.
 - **Related evaluations.** The blackmail and other "off the rails" examples in the introduction and the summary post include [[agentic-misalignment]]; persona-based jailbreaks relate to [[many-shot-jailbreaking]] as another way to move a model out of its trained behavior.
-- **In the course wiki.** Persona space is built with principal component analysis of the kind behind [[latent-semantic-indexing]], and comparisons between role vectors use [[cosine-similarity]].
+- **In Academics.** Persona space is built with principal component analysis of the kind behind [[latent-semantic-indexing]], and comparisons between role vectors use [[cosine-similarity]].
 
 ## References
 

@@ -83,7 +83,7 @@ Later work from the same group answered some of this. The paper described in [[n
 - **Probes and features.** The post cites [[using-dictionary-learning-features-as-classifiers|Using dictionary learning features as classifiers]] (Bricken et al., 2024) for probing a fixed token position and for the finding that linear probes are a hard baseline to beat, and Anthropic's dictionary-learning work, including [[towards-monosemanticity|Towards Monosemanticity]], for sparse features. [[simple-probes-can-catch-sleeper-agents|Simple probes can catch sleeper agents]] is earlier Anthropic work using linear probes on activations for a different purpose; that connection is the note's.
 - **Patching.** The post cites Peng et al. (2024) on quickly patching vulnerabilities in monitoring systems; that paper is the subject of [[rapid-response-mitigating-jailbreaks|Rapid Response: Mitigating LLM Jailbreaks with a Few Examples]].
 - **Monitoring cost elsewhere.** These links are the note's: the post on [[sleight-bench|SLEIGHT-Bench]] (2026) suggests the cost of expensive agent monitors may be mitigated by running them only as a second stage, and [[monitoring-computer-use-via-hierarchical-summarization|Monitoring computer use via hierarchical summarization]] describes another Anthropic approach to monitoring at scale, with two authors in common.
-- **In the course wiki.** The log-scale ROC area and fixed false-positive operating points relate to [[classification-evaluation]]; the cascade resembles the multi-stage ranking in [[search-at-scale]].
+- **In Academics.** The log-scale ROC area and fixed false-positive operating points relate to [[classification-evaluation]]; the cascade resembles the multi-stage ranking in [[search-at-scale]].
 
 ## References
 

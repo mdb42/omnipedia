@@ -91,7 +91,7 @@ The card connects itself to the papers it lists as documenting its methods (Sect
 
 Later cards in the series: [[claude-3-model-card|The Claude 3 Model Family]] (March 2024), [[claude-3-5-sonnet-model-card-addendum|Claude 3.5 Sonnet Model Card Addendum]] (June 2024), [[claude-3-5-haiku-and-upgraded-sonnet-model-card-addendum|Model Card Addendum: Claude 3.5 Haiku and Upgraded Claude 3.5 Sonnet]] (October 2024), [[claude-3-7-sonnet-system-card|Claude 3.7 Sonnet System Card]] (February 2025) and [[claude-opus-4-and-sonnet-4-system-card|System Card: Claude Opus 4 & Claude Sonnet 4]] (May 2025).
 
-In the course wiki, the Elo-based pairwise preference evaluation is a form of the side-by-side testing discussed in [[online-evaluation]].
+In the Academics section, the Elo-based pairwise preference evaluation is a form of the side-by-side testing discussed in [[online-evaluation]].
 
 ## References
 

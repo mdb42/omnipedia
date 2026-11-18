@@ -179,7 +179,7 @@ which is an eigendecomposition of $(n - 1) S$. So the columns of $V$ are the pri
 
 $$T = \tilde{X} V = U D V^{\mathsf{T}} V = U D$$
 
-(Jolliffe and Cadima, 2016, §2a). The course wiki's [[latent-semantic-indexing|Latent Semantic Indexing]] derives the SVD itself from the eigendecomposition of $\tilde{X}^{\mathsf{T}}\tilde{X}$ and applies it to a term-document matrix, where the same low-rank approximation is used for retrieval; the difference is that LSI does not center the matrix.
+(Jolliffe and Cadima, 2016, §2a). The Academics section's [[latent-semantic-indexing|Latent Semantic Indexing]] derives the SVD itself from the eigendecomposition of $\tilde{X}^{\mathsf{T}}\tilde{X}$ and applies it to a term-document matrix, where the same low-rank approximation is used for retrieval; the difference is that LSI does not center the matrix.
 
 For the standardized wine data the singular values are 28.861, 21.023, 15.999, and so on down to 4.278. Squaring and dividing by $n - 1 = 177$ gives 4.706, 2.497, 1.446, ..., 0.103, the eigenvalues above, and the scores $UD$ agree with $\tilde{X} V$ to within $10^{-13}$ once signs are matched. The SVD route avoids forming $\tilde{X}^{\mathsf{T}}\tilde{X}$, which squares the condition number of the problem and loses accuracy when some components have very small variance, and for a large matrix it can be truncated to compute only the first few components.
 

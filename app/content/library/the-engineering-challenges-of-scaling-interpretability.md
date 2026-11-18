@@ -51,7 +51,7 @@ The post is a hiring piece, not a research report, and makes no empirical claims
 ## How it connects
 
 - **Within this library.** The post is about the work between [[towards-monosemanticity|Towards Monosemanticity]] and Scaling Monosemanticity ([[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]), both of which it links, and it contrasts them with the less engineering-heavy [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] and [[toy-models-of-superposition|Toy Models of Superposition]]. The SAE training recipe that this infrastructure served is described in [[circuits-updates-april-2024|Circuits Updates – April 2024]].
-- **In the course wiki.** The multi-pass shuffle solves the same problem as building an inverted index for a collection larger than memory: split the data into blocks that fit, process each in memory, and combine, or distribute the work with MapReduce ([[index-construction]]).
+- **In Academics.** The multi-pass shuffle solves the same problem as building an inverted index for a collection larger than memory: split the data into blocks that fit, process each in memory, and combine, or distribute the work with MapReduce ([[index-construction]]).
 
 ## References
 

@@ -98,7 +98,7 @@ Brian Chen, Rodrigo Luger, Adam Pearce, Josh Batson and Hoagy Cunningham summari
 
 - **Within this library.** The standard SAE and the decoder-norm change come from [[circuits-updates-april-2024|Circuits Updates – April 2024]], which this update cites. The update refers readers to [[towards-monosemanticity|Towards Monosemanticity]] for more detail on Clerp, and its blinded test uses the activation-interval display of Scaling Monosemanticity ([[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]). [[circuits-updates-july-2024|Circuits Updates – July 2024]] discusses the Engels et al. paper reviewed here, and [[circuits-updates-august-2024|Circuits Updates – August 2024]] compares six SAE variants, TopK and Gated among them, with new automated evaluations. The tanh result this update recalls is in [[circuits-updates-february-2024|Circuits Updates – February 2024]], and [[circuits-updates-january-2025|Circuits Updates – January 2025]] gives the training setup the team moved to (JumpReLU with a tanh penalty).
 - **Outside this library.** SAEBench (Karvonen et al., 2025) is an outside benchmark of the same SAE variants.
-- **In the course wiki.** The blinded human scoring raises the same questions as the assessor judgments behind test collections: how many items must be judged, and how far a few judges' disagreement moves the result ([[relevance-judgments|Relevance judgments, pooling, and agreement]]).
+- **In Academics.** The blinded human scoring raises the same questions as the assessor judgments behind test collections: how many items must be judged, and how far a few judges' disagreement moves the result ([[relevance-judgments|Relevance judgments, pooling, and agreement]]).
 
 ## References
 

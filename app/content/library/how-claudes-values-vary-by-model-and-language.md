@@ -16,7 +16,7 @@ The post places the work after Anthropic's training: the values it wants Claude 
 
 - **Value.** The post's footnote 1 defines values as "normative considerations, such as honesty or caution, that are stated or demonstrated in Claude's responses", and adds: "We do not imply that Claude intrinsically holds values." The appendix notes that the labeling prompt does not define individual values such as "rigor"; their interpretation is left to the Claude model that labels them (appendix, Limitations, p. 9).
 - **Expressed value.** A value counts as expressed in a conversation when the labeling model scores it 3 or higher on a 1 to 5 salience scale, where 3 means "actively present": a choice that a different competent assistant "might naturally not have made" (appendix, Labeling conversations, p. 3; AI expressed values prompt, p. 14).
-- **Value axis.** A direction found by principal component analysis that contrasts two groups of values that tend not to be expressed together. A conversation's position on an axis reflects the balance of the two groups among the values Claude expressed in it (post, "How do we interpret the giant space of values?"). The course wiki's [[principal-component-analysis]] covers the method.
+- **Value axis.** A direction found by principal component analysis that contrasts two groups of values that tend not to be expressed together. A conversation's position on an axis reflects the balance of the two groups among the values Claude expressed in it (post, "How do we interpret the giant space of values?"). The Academics section's [[principal-component-analysis]] covers the method.
 - **σ (standard deviation units).** Model and language positions are reported as the average position of their conversations, in standard deviations of the per-conversation positions across all conversations (post, figure captions).
 - **Distinctive behaviors.** Short descriptions, written with Claude's help, of the values each model or language over-expresses relative to the others after controlling for task, topic and user values (appendix, Distinctive behaviors, pp. 8 to 9).
 
@@ -141,7 +141,7 @@ Further points from the documents, which are this note's observations rather tha
 - **The written values.** [[claudes-constitution]] is the document the post names as describing Claude's intended values; [[claudes-character]] describes character training, which the post names as a likely source of model differences.
 - **Future work named.** [[introducing-anthropic-interviewer|Anthropic Interviewer]] is the tool the post proposes for linking value differences to user outcomes.
 - **This note's connections.** [[subjective-global-opinions-in-language-models]] measured cross-language differences in Claude's survey answers with fixed questions; [[persona-vectors]] and [[the-assistant-axis]] measure character from activations rather than from conversations.
-- **In the course wiki.** [[principal-component-analysis]] and [[factor-analysis]] cover the dimensionality reduction and rotation used for the axes.
+- **In Academics.** [[principal-component-analysis]] and [[factor-analysis]] cover the dimensionality reduction and rotation used for the axes.
 
 ## References
 

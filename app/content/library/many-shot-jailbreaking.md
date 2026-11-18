@@ -20,7 +20,7 @@ The paper was then published at NeurIPS 2024 (Anil et al., 2024), which this not
 - **Shot.** One example placed in the prompt, here one faux question-and-answer exchange. A k-shot prompt has k examples.
 - **In-context learning (ICL).** A model's ability to pick up a task from examples in its prompt, with no change to its weights.
 - **Negative log-likelihood (NLL).** Minus the log of the probability the model assigns to a given completion. Lower NLL means the model finds the harmful answer more likely. The paper averages it over many target questions.
-- **Power law.** A relationship of the form $y = C n^{-\alpha}$, which appears as a straight line on a plot with logarithmic axes. Here $n$ is the number of shots, $C$ sets the intercept and $\alpha$ the exponent, or slope. The course wiki discusses power-law term statistics in [[term-statistics]].
+- **Power law.** A relationship of the form $y = C n^{-\alpha}$, which appears as a straight line on a plot with logarithmic axes. Here $n$ is the number of shots, $C$ sets the intercept and $\alpha$ the exponent, or slope. The Academics section discusses power-law term statistics in [[term-statistics]].
 - **Helpful-only model.** A model trained to follow instructions but not trained for harmlessness, used here to write the harmful example answers.
 - **SL and RL.** Supervised fine-tuning and reinforcement learning, the two stages of a standard alignment pipeline.
 
@@ -124,7 +124,7 @@ Later work in this library cites MSJ as a known universal jailbreak. [[constitut
 - **Earlier red teaming.** [[red-teaming-language-models-to-reduce-harms|Red Teaming Language Models to Reduce Harms]] (2022) studied open-ended human attacks on short conversations; this paper studies a single attack enabled by long context.
 - **Data source.** The malevolent personality questions come from [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]], and the HHH framing of the attacked assistants from [[a-general-language-assistant-as-a-laboratory-for-alignment|A General Language Assistant as a Laboratory for Alignment]]. The toy model builds on the induction heads of [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]], which the paper cites.
 - **Later defenses.** [[constitutional-classifiers|Constitutional Classifiers]] and [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] guard models with separate classifiers rather than changing the model's own training.
-- **In the course wiki.** Power-law fits on log-log axes appear in [[term-statistics]]; the refusal classifier and the GPT-4 judge raise the measurement questions covered in [[classification-evaluation]].
+- **In Academics.** Power-law fits on log-log axes appear in [[term-statistics]]; the refusal classifier and the GPT-4 judge raise the measurement questions covered in [[classification-evaluation]].
 
 ## References
 

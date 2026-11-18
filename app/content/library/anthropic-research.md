@@ -28,7 +28,7 @@ Each reading note follows the same order, so that a section can be read and quot
 4. the written principles, prompts or instructions the system was trained or prompted with, where the paper has any, and what the paper says about how their wording mattered;
 5. limitations, as the authors state them and as later work showed;
 6. research questions the paper raises, each with a note on what evidence would answer it;
-7. connections to other notes and to articles in the course wiki;
+7. connections to other notes and to articles in the Academics section;
 8. references.
 
 The notes summarize in our own words. Quotations are short, in quotation marks, and located. Principles from a paper's constitution are quoted when the point concerns their wording, and the full text is left to the original. No figures or tables are reproduced from the papers; where a note has a figure, it is drawn here from numbers the paper reports and captioned with its source. Every number in a note was checked against the paper, using its PDF where one exists and otherwise the published web article. Where the paper reports a result only as a plot, the note describes the trend and gives the figure; values the figure prints as labels count as reported, bar heights taken from a paper's LaTeX source are labeled as such, and a value read from an unlabeled plot is marked as read from the figure.

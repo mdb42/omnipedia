@@ -124,7 +124,7 @@ The paper's Related Work section compares its 175B threshold with the 22B thresh
 
 - **In the thread.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] supplies the method, the 438 HHH comparisons, the red-team prompts and the RL-CAI baseline. [[the-capacity-for-moral-self-correction|The Capacity for Moral Self-Correction]] is the paper's own comparison for a scale threshold. [[collective-constitutional-ai|Collective Constitutional AI]], a week earlier, varied who writes the principles. [[claudes-constitution|Claude's constitution]] later takes a different route from both of this paper's options, a long document that explains its reasoning.
 - **Elsewhere in the library.** The trait datasets and persona evaluations come from [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]]. A related failure, models telling users what they want to hear, is studied in [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]].
-- **In the course wiki.** The PMs are trained on judgments made by a model rather than by people, the situation discussed for model-generated relevance judgments in [[relevance-judgments]].
+- **In Academics.** The PMs are trained on judgments made by a model rather than by people, the situation discussed for model-generated relevance judgments in [[relevance-judgments]].
 
 ## References
 

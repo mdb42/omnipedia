@@ -95,7 +95,7 @@ Two further points bear on what the score measures. The two sides of the compari
 - **Public input to a constitution.** [[collective-constitutional-ai]] (October 2023) also evaluates opinion representativeness, with a U.S. survey benchmark from Santurkar et al. (2023), the study this paper cites as its inspiration (Section 1); Santurkar et al. name the dataset OpinionQA and compare models with 60 U.S. demographic groups. The two Anthropic papers share authors, but neither describes one as a response to the other.
 - **Bias at inference time.** [[the-capacity-for-moral-self-correction]] measures stereotype bias and tests short instructions; [[discrimination-in-language-model-decisions]] measures demographic effects on model decisions. Both concern bias with a benchmark answer, where this paper concerns opinions without one.
 - **Opinions and persuasion.** [[measuring-the-persuasiveness-of-language-models]] studies the other direction of influence: how much model-written text moves people's stated opinions.
-- **In the course wiki.** The paper's metric is an evaluation measure whose meaning depends on what the reference distribution represents, a question discussed for relevance judgments in [[test-collections]].
+- **In Academics.** The paper's metric is an evaluation measure whose meaning depends on what the reference distribution represents, a question discussed for relevance judgments in [[test-collections]].
 
 ## References
 

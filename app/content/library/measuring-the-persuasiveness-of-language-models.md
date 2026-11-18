@@ -111,7 +111,7 @@ Two further points follow from the reported results. The four model prompts were
 - **Sycophancy.** The post cites [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]] as one reason models are poor judges of persuasiveness.
 - **Opinions in the other direction.** [[subjective-global-opinions-in-language-models]] measures which human opinions a model's own answers resemble; this post measures how much a model's text moves human opinions.
 - **Training for caution.** The explanation offered for Claude 2.1's lower score, a greater tendency to refuse, relates to the helpfulness and harmlessness tension documented in [[training-a-helpful-and-harmless-assistant-with-rlhf]].
-- **In the course wiki.** The study uses human raters to score system outputs, as the relevance assessments described in [[test-collections]] do, and finds that model-based scoring did not agree with them.
+- **In Academics.** The study uses human raters to score system outputs, as the relevance assessments described in [[test-collections]] do, and finds that model-based scoring did not agree with them.
 
 ## References
 

@@ -83,7 +83,7 @@ The [[circuits-updates-april-2024|April 2024 update]] had described a ReLU SAE w
 ## How it connects
 
 - **Within this library.** The recipe this item replaces is in [[circuits-updates-april-2024|Circuits Updates – April 2024]]; comparisons of SAE variants, including tanh and JumpReLU, are in [[circuits-updates-june-2024|Circuits Updates – June 2024]] and [[circuits-updates-august-2024|Circuits Updates – August 2024]]. Later uses are listed above; the attribution graphs of [[on-the-biology-of-a-large-language-model|On the Biology of a Large Language Model]] are built on transcoders trained as Circuit Tracing describes.
-- **In the course wiki.** JumpReLU is a ReLU with a learned threshold, and the sparsity penalty applies tanh to scaled activations; both base functions and their derivatives are worked out in [[activation-functions|Nonlinear Activation Functions]], which also shows why a step has no useful gradient, the problem the straight-through estimator works around.
+- **In Academics.** JumpReLU is a ReLU with a learned threshold, and the sparsity penalty applies tanh to scaled activations; both base functions and their derivatives are worked out in [[activation-functions|Nonlinear Activation Functions]], which also shows why a step has no useful gradient, the problem the straight-through estimator works around.
 
 ## References
 

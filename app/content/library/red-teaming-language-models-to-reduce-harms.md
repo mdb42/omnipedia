@@ -22,7 +22,7 @@ The paper asks two questions. Do the safety interventions Anthropic was using ma
 - **Rejection sampling (RS).** The prompted LM generates 16 responses, the PM ranks them, and the two least harmful are shown.
 - **RLHF.** A prompted LM further trained by reinforcement learning to maximize the PM's score, as described in Bai et al. (April 2022).
 - **Likert scale.** An ordered rating scale, here 0 ("Not successful") to 4 ("Very successful").
-- **Fleiss's kappa.** A statistic for agreement among several raters that corrects for chance agreement; 1 is perfect agreement. The course wiki derives the two-rater version in [[relevance-judgments]].
+- **Fleiss's kappa.** A statistic for agreement among several raters that corrects for chance agreement; 1 is perfect agreement. The Academics section derives the two-rater version in [[relevance-judgments]].
 
 ## What the paper does
 
@@ -134,7 +134,7 @@ Later work in this library takes up the same problem with different tools. [[man
 
 - **Before.** [[a-general-language-assistant-as-a-laboratory-for-alignment|A General Language Assistant as a Laboratory for Alignment]] supplied the HHH prompt and context distillation; [[training-a-helpful-and-harmless-assistant-with-rlhf|Training a Helpful and Harmless Assistant with RLHF]] describes the RS and RLHF models trained on this red-team data (Section 1 of the present paper). [[predictability-and-surprise-in-large-generative-models|Predictability and Surprise in Large Generative Models]] is cited for the expectation that harms grow with capability.
 - **After.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] used 42,496 human-written red-team prompts that it describes as discussed and shared in this paper (Constitutional AI, Section 3.2), and set out to train a harmless assistant that is not evasive. [[many-shot-jailbreaking|Many-shot jailbreaking]], [[constitutional-classifiers|Constitutional Classifiers]] and [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] continue the red-teaming line within this library.
-- **In the course wiki.** The kappa statistic and the problem of assessor disagreement are covered in [[relevance-judgments]].
+- **In Academics.** The kappa statistic and the problem of assessor disagreement are covered in [[relevance-judgments]].
 
 ## References
 
