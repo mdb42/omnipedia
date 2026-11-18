@@ -73,7 +73,7 @@ since $2n_{12} - m = n_{12} - n_{21}$. Its square, $z^2 = (n_{12} - n_{21})^2/(n
 
 Two refinements are in use.
 
-- **The continuity correction.** Edwards (1948) proposed correcting McNemar's formula for continuity. The count $n_{12}$ moves in steps of 1, so the usual correction subtracts $\tfrac12$ from $|n_{12} - m/2|$. Since $n_{12} - n_{21} = 2(n_{12} - m/2)$, that is 1 subtracted from $|n_{12} - n_{21}|$: $z_{\text{cc}} = (|n_{12} - n_{21}| - 1)/\sqrt{m}$. Breslow and Day (1980, §5.2, equation 5.5) give the corrected statistic as $\chi^2 = (|n_{10} - n_{01}| - 1)^2/(n_{10} + n_{01})$ in their notation.
+- **The continuity correction.** Edwards (1948) proposed correcting McNemar's formula for continuity. The count $n_{12}$ moves in steps of 1, so the usual correction subtracts $\tfrac12$ from $|n_{12} - m/2|$. Since $n_{12} - n_{21} = 2(n_{12} - m/2)$, that is 1 subtracted from $|n_{12} - n_{21}|$: $z_{\text{cc}} = (|n_{12} - n_{21}| - 1)/\sqrt{m}$. Breslow and Day (1980, §5.2, p. 165, equation 5.5) give the corrected statistic as $\chi^2 = (|n_{10} - n_{01}| - 1)^2/(n_{10} + n_{01})$ in their notation.
 - **The mid-p value.** Subtract the probability of the observed $n_{12}$ from the exact two-sided p-value: $p_{\text{mid}} = p_{\text{exact}} - \binom{m}{n_{12}}2^{-m}$, and $p_{\text{mid}} = 1 - \tfrac12\binom{m}{n_{12}}2^{-m}$ when $n_{12} = n_{21}$ (Fagerland et al., 2013, equations 5 and 6). It counts half of the observed outcome as "at least as extreme" instead of all of it.
 
 For the blood pressure readings, $m = 400$ and
@@ -159,7 +159,7 @@ or 0.418 percentage points, and the 95% interval $1.13 \pm 1.96 \times 0.418$, f
 
 $$\hat\psi = \frac{n_{12}}{n_{21}} = \frac{227}{173} = 1.312.$$
 
-Because $\theta \mapsto \theta/(1 - \theta)$ is increasing, the interval for $\theta$ maps to the interval 1.072 to 1.609 for $\psi$. Breslow and Day (1980, §5.2, equations 5.6, 5.7 and 5.9) give the same estimate and the same construction for matched case-control pairs. There $n_{12}$ counts pairs in which only the case was exposed and $n_{21}$ pairs in which only the control was, and $\psi$ is the odds ratio for disease given exposure. They note that $n_{12}/n_{21}$ is also the Mantel–Haenszel estimate applied to the pairs, which [[mantel-haenszel-test|The Mantel–Haenszel Test]] derives.
+Because $\theta \mapsto \theta/(1 - \theta)$ is increasing, the interval for $\theta$ maps to the interval 1.072 to 1.609 for $\psi$. Breslow and Day (1980, §5.2, pp. 165–166, equations 5.6, 5.7 and 5.9) give the same estimate and the same construction for matched case-control pairs. There $n_{12}$ counts pairs in which only the case was exposed and $n_{21}$ pairs in which only the control was, and $\psi$ is the odds ratio for disease given exposure. They note that $n_{12}/n_{21}$ is also the Mantel–Haenszel estimate applied to the pairs, which [[mantel-haenszel-test|The Mantel–Haenszel Test]] derives.
 
 ## Power and the number of pairs
 
@@ -291,7 +291,7 @@ A matched pair is the smallest possible stratum: two people who share everything
 ## References
 
 - Bowker, A. H. (1948). A test for symmetry in contingency tables. *Journal of the American Statistical Association*, 43(244), 572–574. https://doi.org/10.1080/01621459.1948.10483284
-- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*. IARC Scientific Publications No. 32. International Agency for Research on Cancer. §5.2, equations 5.4 to 5.9.
+- Breslow, N. E., and Day, N. E. (1980). *Statistical Methods in Cancer Research, Volume I: The Analysis of Case-Control Studies*. IARC Scientific Publications No. 32. International Agency for Research on Cancer. §5.2 (pp. 164–166), equations 5.4 to 5.9.
 - Edwards, A. L. (1948). Note on the "correction for continuity" in testing the significance of the difference between correlated proportions. *Psychometrika*, 13(3), 185–187. https://doi.org/10.1007/BF02289261
 - Fagerland, M. W., Lydersen, S., and Laake, P. (2013). The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional. *BMC Medical Research Methodology*, 13, 91. https://doi.org/10.1186/1471-2288-13-91
 - Maxwell, A. E. (1970). Comparing the classification of subjects by two independent judges. *British Journal of Psychiatry*, 116(535), 651–655. https://doi.org/10.1192/bjp.116.535.651
