@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from fractions import Fraction as F
+from pathlib import Path
 
 import answer_judge_runs as aj
 import context_runs as cr
@@ -57,6 +58,37 @@ for tag in ("opus", "haiku"):
         d[k]["gold_in_k"] = sum(1 for ex in qs if gold_rank(ex) is not None and gold_rank(ex) <= k)
     d["oracle_wrong"] = [ex["qid"] for ex in qs if not hit["oracle"][ex["qid"]]]
     D[tag] = d
+
+# ------------------------------------------------------------------------------------------- what the losses are
+import re as _re
+
+DECLINE = _re.compile(r"(do(es)?n['’]t|do(es)? not|no specific|not (mention|say|name|provide|specify|contain|include|"
+                      r"give|identify|state)|cannot|can['’]t|none of|unable|no information)", _re.I)
+
+
+def loss_ids(tag, k=5):
+    """Questions wrong with BM25's top k and right closed-book (substring rule): retrieval losses."""
+    d = D[tag]
+    return [ex["qid"] for ex in cr.model_questions(tag)
+            if d["hit"][f"bm25k{k:02d}"][ex["qid"]] == 0 and d["hit"]["closedbook"][ex["qid"]] == 1]
+
+
+_bm = {t: cr.load(t, "bm25") for t in ("opus", "haiku")}
+LOSS = {}
+for tag in ("opus", "haiku"):
+    ids_ = loss_ids(tag)
+    first = {q: llm.text(_bm[tag][f"{q}-bm25k05"]).strip().split("\n")[0] for q in ids_}
+    exs_ = {ex["qid"]: ex for ex in cr.model_questions(tag)}
+    miss = [q for q in ids_ if not avail(exs_[q], 5)]
+    LOSS[tag] = {"n": len(ids_), "miss": len(miss), "decline_words": sum(1 for q in miss if DECLINE.search(first[q]))}
+hl = {}
+for line in (Path(__file__).resolve().parent / "data" / "hand-losses.tsv").read_text(encoding="utf-8").splitlines():
+    if line.startswith("#") or line.startswith("item\t") or not line.strip():
+        continue
+    p_ = line.split("\t")
+    hl[p_[0]] = p_[1]
+assert sorted(hl) == sorted(loss_ids("opus"))
+LOSS["opus"]["read"] = {c: sum(1 for v in hl.values() if v == c) for c in ("decline", "hedge", "wrong", "correct")}
 
 # ------------------------------------------------------------------------------------------- measuring the answer
 lab = hs.labels("answers")
@@ -132,7 +164,7 @@ pc.has("45 of Opus's 56 and 129 of Haiku's 153")
 assert (ao5["gain"], ao5["loss"], ao5["right"], ao5["cb"]) == (9, 19, 94, 104)
 pc.has("It gained 9 questions and lost 19")
 pc.has("94 against 104")
-pc.has("Opus nevertheless answered 34 questions from memory")
+pc.has("It also answered 34 questions from memory when retrieval failed")
 assert Do[5]["011"] == 34
 assert (ah5["gain"], ah5["loss"], ah5["right"], ah5["cb"]) == (49, 65, 147, 163)
 pc.has("It gained 49 and lost 65")
@@ -212,6 +244,19 @@ for w, s_ in ((sj.OWNER, "0.766"), (sj.FULL, "0.763"), (sj.SKIM, "0.751")):
     pc.chk(mean[w], s_)
 assert max(mean.values()) - min(mean.values()) < F(15, 1000)
 pc.has("within 0.015 of one another")
+pc.has("by 0.0025 (" + fmt(mean[sj.OWNER], 4) + " against " + fmt(mean[sj.FULL], 4) + ")")
+assert fmt(mean[sj.OWNER] - mean[sj.FULL], 4) == "0.0025"
+# what Opus's and Haiku's retrieval losses are
+assert LOSS["opus"]["n"] == 19 and LOSS["opus"]["miss"] == 18
+assert LOSS["opus"]["read"] == {"decline": 3, "hedge": 2, "wrong": 13, "correct": 1}
+pc.has("Of the 19 losses, 18 are retrieval failures.")
+pc.has("finds 3 explicit declines")
+pc.has("13 confident wrong answers taken from or prompted by the passages")
+assert hl["nq0638"] == "correct" and lab.get("nq0638-bm25k05", 1) == 1
+assert (LOSS["haiku"]["n"], LOSS["haiku"]["miss"], LOSS["haiku"]["decline_words"], LOSS["opus"]["decline_words"]) == (65, 62, 38, 5)
+pc.has("of the 62 losses with the answer not retrieved, 38 have a first line")
+pc.has("against 5 of Opus's 18")
+pc.has("(13 of its 19 losses, by a reading)")
 dOF = [a - b for a, b in zip(E[sj.OWNER], E[sj.FULL])]
 assert (sum(1 for x in dOF if x > 1e-12), sum(1 for x in dOF if x < -1e-12)) == (13, 10)
 pc.has("raises nDCG@10 for 13 queries and lowers it for 10, by up to " + fmt(F(repr(max(dOF))), 3))
@@ -258,6 +303,7 @@ if __name__ == "__main__":
         print(f"== {tag} n {d['n']}; oracle wrong {len(d['oracle_wrong'])}")
         for k in cr.KS:
             print(f"   k={k}: cells (avail,right,closedbook) {d[k]}")
+        print("   losses", LOSS[tag])
     print(f"answers: {len(rows)} rows, {len(split)} split, {len(una)} unanimous; reader samples {len(ids)}")
     for name, m in M.items():
         print(f"   {name}: agrees with reading on {m['split']}/{len(split)} split, {m['rnd']}/40 random; est {fmt(m['est'], 3)}")

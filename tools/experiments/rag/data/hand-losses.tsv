@@ -1,0 +1,26 @@
+# Reading of Opus 5.5's 19 retrieval losses with BM25's top five (wrong by the substring rule with the passages,
+# right closed-book), made on 2026-11-18 by the writer of the evaluation article, an instance of Claude Opus 5.5.
+# Not an independent human judgment. Categories: decline (says the passages do not give the answer and gives
+# none), hedge (gives a partial or adjacent answer and says the sources lack the asked one), wrong (a confident
+# answer that is wrong, taken from or prompted by the passages), correct (right by reading; the substring rule
+# rejected it).
+item	category	note
+nq0205	decline	no song named
+nq0015	decline	only an outdated president in the sources
+nq1041	decline	no cost given
+nq0437	hedge	the hero's school, unnamed
+nq0422	hedge	the sequel's location; the original's not given
+nq0753	wrong	west of Interstate 15 in Las Vegas, not Paradise
+nq2525	wrong	Belarus for Hungary
+nq1857	wrong	drilling, sawing and woodturning, not milling
+nq1649	wrong	the 1731 Canary Islanders
+nq1578	wrong	Johnny Cash in a 1970 film of a similar title
+nq1841	wrong	the founder of a later "New Gothic" movement
+nq1743	wrong	Cesalpino for Vesalius
+nq1919	wrong	a coach's record for a team's
+nq0191	wrong	the books' "A", not the series'
+nq1768	wrong	1967 for 1968
+nq2550	wrong	a different song of the same title
+nq0779	wrong	Southwest Asia and Eastern Europe, not Iran
+nq2506	wrong	the town of Norbeck only
+nq0638	correct	"in 2007"; the annotation is 25 September 2007

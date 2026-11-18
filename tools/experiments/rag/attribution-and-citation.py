@@ -58,8 +58,9 @@ for at in ("opus", "haiku"):
             sc = cit.scores(ex, texts[ex["qid"]], lambda cid, q=ex["qid"]: j.get((q, cid)))
             if sc["recall"]:
                 rec_resp.append(F(sum(sc["recall"]), len(sc["recall"])))
-            if sc["precision"]:
-                prec_resp.append(F(sum(sc["precision"]), len(sc["precision"])))
+            # an answer with no citations scores precision 0 (ALCE's released eval.py); none occurs in these runs
+            assert sc["precision"], ex["qid"]
+            prec_resp.append(F(sum(sc["precision"]), len(sc["precision"])))
             rec_all += sc["recall"]
             prec_all += sc["precision"]
         r[jt] = {"recall_macro": sum(rec_resp) / len(rec_resp), "precision_macro": sum(prec_resp) / len(prec_resp),
@@ -154,19 +155,35 @@ assert all(R[a][jt]["n_resp_rec"] == 50 and R[a][jt]["n_resp_prec"] == 50 for a 
 # observations
 ans_o = cit.answers("opus")
 unc = first = src = sup = 0
+groups = {"heading": 0, "colon": 0, "first": 0, "sources": 0, "other": 0}
 for ex in QS:
     for i, (s, c) in enumerate(cit.statements(llm.text(ans_o[ex["qid"]]))):
         if not c:
             unc += 1
             first += i == 0
             src += bool(_re.search(r"(provided|search results|sources|documents|passages)", s, _re.I))
+            if not _re.search(r"[.!?:\"')\]]\s*$", s):
+                groups["heading"] += 1
+            elif s.rstrip().endswith(":"):
+                groups["colon"] += 1
+            elif i == 0:
+                groups["first"] += 1
+            elif _re.search(r"(provided|search results|sources|documents|passages)", s, _re.I):
+                groups["sources"] += 1
+            else:
+                groups["other"] += 1
         else:
             sup += JO["opus"][(ex["qid"], f"s{i}-all")] == 1
 assert (unc, first, src, sup) == (111, 23, 27, 237) and unc == O_["statements"] - O_["cited"]
 pc.has("wrote 111 statements with no citation at all, 29 percent")
 assert fmt(F(111, 382) * 100, 0) == "29"
-pc.has("Of the 111, 23 are an answer's first sentence")
-pc.has("27 mention the sources themselves")
+assert groups == {"heading": 10, "colon": 8, "first": 23, "sources": 12, "other": 58}, groups
+pc.has("10 are Markdown headings and 8 are lead-ins ending in a colon")
+pc.has("23 more are an answer's first sentence")
+pc.has("12 more contain a word about the sources")
+pc.has("the other 58 are scattered")
+pc.has("237 of 364 statements are supported, " + fmt(F(237, 364), 3))
+assert O_["statements"] - groups["heading"] - groups["colon"] == 364
 pc.has("the Opus judge found 237 supported")
 pc.has("Only 15 of Opus's statements cited two or more passages")
 pc.chk(abs(O_["haiku"]["recall_macro"] - O_["opus"]["recall_macro"]), "0.008")

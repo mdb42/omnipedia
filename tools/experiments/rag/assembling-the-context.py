@@ -125,7 +125,8 @@ pc.has("Opus answered that question correctly in all seven conditions")
 tok = O["input_tokens_median"]
 assert tok["closedbook"] == 52 and tok["oracle"] == 284 and tok["bm25k05"] == 1203.5
 assert all(tok[c] == 4576.5 for c in ("gold00", "gold04", "gold09", "gold14", "gold19"))
-for s_ in ("a median prompt of 52 tokens", "one passage, 284", "five passages, 1,203.5", "twenty passages, 4,576.5"):
+for s_ in ("a median prompt of 52 tokens", "the answering passage alone, 284", "BM25's top five passages, 1,203.5",
+           "twenty passages (the five position conditions together), 4,576.5"):
     pc.has(s_)
 
 # Proposition 1 example: Opus with BM25
@@ -166,6 +167,24 @@ for key, label in rows:
 assert H["acc"]["gold00"] == 228 and sorted(H["acc"][c] for c in ("gold04", "gold09", "gold14", "gold19")) == [209, 212, 213, 215]
 pc.has("on 209 to 215")
 pc.has("24 questions to 8")
+# the clearest of Haiku's ten position pairs, found by the script
+_pairs = []
+for _i, _a in enumerate(("gold00", "gold04", "gold09", "gold14", "gold19")):
+    for _b in ("gold00", "gold04", "gold09", "gold14", "gold19")[_i + 1:]:
+        _x = mcnemar_exact(H["_hits"][_a], H["_hits"][_b])
+        _pairs.append((_x[2], _a, _b, _x[0], _x[1]))
+_pairs.sort()
+assert _pairs[0][1:] == ("gold00", "gold14", 26, 7), _pairs[0]
+pc.has("position 1 against position 15, 26 questions to 7 ($" + p_str(float(_pairs[0][0])).replace("p = 0.001", "p = 0.001") + "$)")
+# the reading of Opus's 19 retrieval losses (data/hand-losses.tsv; asserted in evaluating-retrieval-augmented-systems.py)
+_hl = [ln.split("\t")[1] for ln in (HERE / "data" / "hand-losses.tsv").read_text(encoding="utf-8").splitlines()
+       if ln and not ln.startswith("#") and not ln.startswith("item\t")]
+assert len(_hl) == 19 and [_hl.count(c) for c in ("decline", "hedge", "wrong", "correct")] == [3, 2, 13, 1]
+assert O["mcnemar_extra"]["bm25k05|closedbook"]["n21"] == 19
+pc.has("finds 3 that say the passages do not give the answer, 2 that give an adjacent answer")
+pc.has("13 confident wrong answers taken from or prompted by the passages, and 1 correct answer")
+assert len({p for ex in cr.questions() for p in [f"gold:{ex['qid']}"]}) == 300
+pc.has("2,655 twenty-passage examples")
 pc.has("(12 to 9)")
 assert sorted(O["acc"][c] for c in ("gold00", "gold04", "gold09", "gold14", "gold19")) == [112, 115, 117, 118, 120]
 pc.has("range from 112 to 120")
