@@ -2274,3 +2274,12 @@ T60	basic-properties-of-rings	0	claude-sonnet-5-5-hybrid
 T60	polynomial-rings	1	claude-sonnet-5-5-hybrid
 T60	rings	1	claude-sonnet-5-5-hybrid
 T60	subrings-and-direct-products	1	claude-sonnet-5-5-hybrid
+T40	hybrid-retrieval	1	claude-sonnet-5-5-wave2
+T40	measures-of-agreement	0	claude-sonnet-5-5-wave2
+T54	mcnemars-test	2	claude-sonnet-5-5-wave2
+T54	cochran-armitage-trend-test	1	claude-sonnet-5-5-wave2
+T54	chi-square-test-of-independence	2	claude-sonnet-5-5-wave2
+T54	categorical-data-analysis	1	claude-sonnet-5-5-wave2
+T55	chi-square-test-of-independence	0	claude-sonnet-5-5-wave2
+T55	mantel-haenszel-test	1	claude-sonnet-5-5-wave2
+T56	normal-linear-model	2	claude-sonnet-5-5-wave2
