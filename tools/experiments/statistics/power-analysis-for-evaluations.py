@@ -241,14 +241,14 @@ m_, lo_, hi_ = med_iqr(vr)
 show('sim deff median', m_, 3); show('sim deff q1', lo_, 3); show('sim deff q3', hi_, 3)
 show('formula deff g20 m50', 1 + (m_cl - 1) * rho, 3)
 
-print('== answers drawn more than once: HELM Classic, three draws of the in-context examples ==')
+print('== answers given more than once: HELM Classic, three runs with the same five examples in three orders ==')
 c = evaldata.classic()
 A2, B2 = 'openai_text-davinci-003', 'openai_text-davinci-002'
 SA = c.correct[c.models.index(A2)].astype(float)      # 3 x 514
 SB = c.correct[c.models.index(B2)].astype(float)
 nq = SA.shape[1]; K0 = SA.shape[0]
 show('classic questions', nq, 0)
-dd = SA - SB                                          # per draw differences, 3 x 514
+dd = SA - SB                                          # per-run differences, 3 x 514
 dbar = dd.mean(axis=0)
 Delta2 = dbar.mean()
 show('classic Delta (points)', 100 * Delta2, 2)
@@ -257,8 +257,8 @@ w = dd.var(axis=0, ddof=1)                            # within-question variance
 v_hat = w.mean()
 between = dbar.var(ddof=1)
 omega2 = between - v_hat / K0
-show('v hat', v_hat, 4); show('between var of 3-draw means', between, 4); show('omega2 hat', omega2, 4)
-show('share of one-draw variance from draws', v_hat / (omega2 + v_hat), 2)
+show('v hat', v_hat, 4); show('between var of 3-run means', between, 4); show('omega2 hat', omega2, 4)
+show('share of one-run variance from the order', v_hat / (omega2 + v_hat), 2)
 vA = SA.var(axis=0, ddof=1).mean(); vB = SB.var(axis=0, ddof=1).mean()
 show('vA', vA, 4); show('vB', vB, 4)
 show('cov term', (vA + vB - v_hat) / 2, 4)

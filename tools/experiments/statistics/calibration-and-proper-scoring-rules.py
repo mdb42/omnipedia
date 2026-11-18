@@ -2,8 +2,8 @@
 Scoring Rules).
 
 System Python (NumPy, SciPy). Data: HELM Classic's MMLU runs through evaldata.classic() (8 models,
-514 questions, the probability each model gave to the answer letter it chose, first draw of the
-prompt examples), and the small model run of mmlu_small_model.py (Qwen2.5-0.5B on a seeded sample of
+514 questions, the probability each model gave to the answer letter it chose, first of the three runs, which use the same five
+prompt examples in different orders), and the small model run of mmlu_small_model.py (Qwen2.5-0.5B on a seeded sample of
 4,000 MMLU test questions; the saved file data/mmlu-qwen2.5-0.5b.npz, read with NumPy).
 Seeds: 30 seeds per experiment, seed = BASE + s, BASE stated at each experiment. About one minute.
 Writes data/calibration-and-proper-scoring-rules.json for the figure script.
