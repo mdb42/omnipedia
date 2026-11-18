@@ -253,20 +253,20 @@ Three behaviors appear. The gamma code gets worse when the order is destroyed, a
 
 ## The same codes on this site's index
 
-The search index of this site is not compressed at all. `app/search.py` keeps its postings as Python dictionaries: for each term, a dictionary from page to field to a list of positions. The site's deploy notes record that each server process uses about a gigabyte, of which this index is one part, and that the size is what prevents running more than one process. A direct measurement shows how much of that is representation.
+The search index of this site is not compressed with any of these codes. Until November 2026 `app/search.py` kept its postings as nested Python dictionaries and lists: for each term, a dictionary from page to field to a list of positions. The site's deploy notes record that each server process used about a gigabyte, of which this index was one part, and that the size is what prevents running more than one process. A direct measurement shows how much of that was representation. (The index now stores each list of positions packed as 4-byte integers in one `bytes` object, a fixed-width layout rather than a compressed one; the measurement below is of the earlier layout, rebuilt by the script.)
 
 The script builds the index from the pages as they stood at commit 643484d: 679 pages, 26,905 terms, 472,166 postings (pairs of a term and a page) and 1,678,301 positions. It adds up the memory of every Python object in the postings structure, counting each object once (as CPython 3.11 reports sizes on 64-bit Windows), and then codes the same information: the docIDs of each term by Elias–Fano, or by a bitmap of 679 bits where that is smaller, and for each posting a 5-bit mask of the fields present, and for each field a gamma-coded count and gamma-coded gaps between positions.
 
 | Representation of the postings | Size |
 |---|---|
-| Python dictionaries and lists, as `app/search.py` holds them | 206 MB |
+| Nested Python dictionaries and lists, as `app/search.py` held them before November 2026 | 206 MB |
 | DocIDs: gamma codes on gaps | 0.27 MB |
 | DocIDs: Elias–Fano, or a bitmap where smaller | 0.23 MB |
 | Field masks, counts and positions: gamma codes | 3.62 MB |
 
 The coded postings come to under 4 megabytes, about a fiftieth of the Python structure. The docIDs take 3.96 bits per posting, less than on Reuters because the collection is small and a term's pages are a large share of it. The positions dominate, at 17.24 bits each including their share of the masks and counts.
 
-This is a measurement of stored size, and it should not be read as a design. A compressed index must be decoded to be used, and a decoder in Python would be far slower than a dictionary lookup. What the numbers establish is narrower. Nearly all of the postings structure's memory is the overhead of Python objects, so a compact layout of the same information, in the codes measured here, would be about two percent of its present size.
+This is a measurement of stored size, and it should not be read as a design. A compressed index must be decoded to be used, and a decoder in Python would be far slower than a dictionary lookup. What the numbers establish is narrower. Nearly all of the measured structure's memory was the overhead of Python objects, so a compact layout of the same information, in the codes measured here, would be about two percent of its size.
 
 ## What is proved here, what is cited, what the experiment shows
 

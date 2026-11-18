@@ -75,7 +75,7 @@ box(ax, 'page', L, 13.0, 'Markdown page', 'app/content/.../<slug>.md\nread by ap
 box(ax, 'fields', L, 10.9, 'Five fields', 'title 12, summary+tags 1,\nheadings 4, body 1, math 0.1', ix)
 box(ax, 'tokens', L, 8.8, 'Tokens', 'fold accents and case, Greek\nletters to names, runs of a-z0-9', ix)
 box(ax, 'stems', L, 6.7, 'Index terms', 'drop 33 stop words (positions\nstill counted), Porter stems', ix)
-box(ax, 'post', L, 4.6, 'Positional postings', 'term → page → field →\npositions, plus field lengths', ix)
+box(ax, 'post', L, 4.6, 'Positional postings', 'term → field → page → packed\npositions; field lengths', ix)
 box(ax, 'query', R, 13.0, 'Query text', 'free text, or Boolean when it\nhas AND, OR, NOT or ( )', qc)
 box(ax, 'tree', R, 10.9, 'Parse tree', 'app/query.py; words stay\nunanalyzed until evaluation', qc)
 box(ax, 'match', R, 8.8, 'Matching pages', 'sets: OR, AND, NOT;\nphrases checked by position', qc)
