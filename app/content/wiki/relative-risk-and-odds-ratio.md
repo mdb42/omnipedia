@@ -191,7 +191,7 @@ The odds ratio estimates scatter around the population value under both designs.
 
 ## Intervals and adjustment
 
-A study reports an estimate of a ratio, and an estimate needs a confidence interval. [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] derives the standard ones on the logarithmic scale: the Katz interval for the relative risk and Woolf's interval for the odds ratio. Woolf's formula is symmetric in the four cells, so it serves a case-control table as well, and for the simulated sample above it gives $(1.420,\ 3.583)$ around the estimate 2.256. The same article adjusts a comparison for a confounder with the Mantel–Haenszel estimators: for former against never smokers the relative risk falls from 1.756 to 1.208 after adjustment for age.
+A study reports an estimate of a ratio, and an estimate needs a confidence interval. [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] derives the standard ones on the logarithmic scale: the Katz interval for the relative risk and Woolf's interval for the odds ratio. Woolf's formula is symmetric in the four cells, so it serves a case-control table as well, and for the simulated sample above it gives $(1.420,\ 3.583)$ around the estimate 2.256. The same article adjusts a comparison for a confounder with the Mantel–Haenszel estimators: for former against never smokers the relative risk falls from 1.756 to 1.208 after adjustment for age. The theory of that adjustment, down to matched case-control pairs, is in [[mantel-haenszel-test|The Mantel–Haenszel Test]].
 
 ## Which measure to report
 

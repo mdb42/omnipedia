@@ -140,7 +140,7 @@ The two statistics are equal for every $2 \times 2$ table. Their reference distr
 Each form has its uses:
 
 - the $z$ form shows the direction of the difference, and it allows a one-sided test;
-- the chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once.
+- the chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once ([[chi-square-test-of-independence|The Chi-Square Test of Independence]]).
 
 ## Small samples: Yates' correction and Fisher's exact test
 
@@ -160,7 +160,7 @@ The NIST handbook (§7.3.3) gives this hypergeometric probability as the basis o
 
 $$P(a \mid m_1) = \frac{\dbinom{n_1}{a}p^a(1-p)^{n_1-a}\cdot\dbinom{n_2}{m_1 - a}p^{m_1-a}(1-p)^{n_2-m_1+a}}{\dbinom{N}{m_1}p^{m_1}(1-p)^{N-m_1}} = \frac{\dbinom{n_1}{a}\dbinom{n_2}{m_1-a}}{\dbinom{N}{m_1}}.$$
 
-The powers of $p$ and $1 - p$ cancel, so the conditional distribution does not depend on the unknown common proportion. That is what makes the test exact. The result is the hypergeometric probability of choosing which $m_1$ of the $N$ people have the outcome and finding $a$ of them in the first group. It equals the form displayed above, which chooses the $n_1$ members of the first group and finds $a$ of them among the $m_1$ with the outcome: writing all the binomial coefficients as factorials, both are $n_1!\,n_2!\,m_1!\,m_2!\,/\,(N!\,a!\,b!\,c!\,d!)$.
+The powers of $p$ and $1 - p$ cancel, so the conditional distribution does not depend on the unknown common proportion. That is what makes the test exact. (The same conditioning, applied to each stratum of a stratified study, underlies [[mantel-haenszel-test|the Mantel–Haenszel test]].) The result is the hypergeometric probability of choosing which $m_1$ of the $N$ people have the outcome and finding $a$ of them in the first group. It equals the form displayed above, which chooses the $n_1$ members of the first group and finds $a$ of them among the $m_1$ with the outcome: writing all the binomial coefficients as factorials, both are $n_1!\,n_2!\,m_1!\,m_2!\,/\,(N!\,a!\,b!\,c!\,d!)$.
 
 The two-sided $p$-value, as scipy's `fisher_exact` computes it, adds the probabilities of all tables with the same margins that are no more likely than the one observed. For the worked table the margins are $n_1 = n_2 = 80$, $m_1 = 35$ and $m_2 = 125$, and $a$ can be anything from 0 to 35. The observed table has
 

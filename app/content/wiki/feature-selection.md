@@ -154,7 +154,7 @@ Mutual information in this sense, an expectation over all four cells, is what ot
 
 ## The χ² statistic
 
-Mutual information comes from information theory. Statistics offers a second way to measure departure from independence. (The two are relatives: [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that a divergence between two distributions that are close is about half a chi-square statistic, and the fifth worked problem of [[mutual-information|Mutual Information]] compares the two scores for *wheat* and *from*.) The **χ² test** of independence asks whether the term's occurrence and the class's occurrence are independent. It compares the observed count in each cell with the count expected if they were:
+Mutual information comes from information theory. Statistics offers a second way to measure departure from independence. (The two are relatives: [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that a divergence between two distributions that are close is about half a chi-square statistic, and the fifth worked problem of [[mutual-information|Mutual Information]] compares the two scores for *wheat* and *from*.) The **χ² test** of independence asks whether the term's occurrence and the class's occurrence are independent ([[chi-square-test-of-independence|The Chi-Square Test of Independence]] gives its theory for tables of any size). It compares the observed count in each cell with the count expected if they were:
 
 $$X^2 = \sum_{e_t \in \{0, 1\}} \sum_{e_c \in \{0, 1\}} \frac{(N_{e_t e_c} - E_{e_t e_c})^2}{E_{e_t e_c}},$$
 
