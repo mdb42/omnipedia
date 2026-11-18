@@ -564,14 +564,16 @@ for s in range(30):
         acc.append(math.fsum(fit * eps))
         nz.append(np.count_nonzero(b) + 1)          # + 1 for the intercept
     dfcov.append(math.fsum(acc) / 200 / s2)
-    dfnz.append(math.fsum(nz) / 200)
+    dfnz.append(F(int(sum(nz)), 200))              # exact: a count over 200 replications
 v1, v2 = sorted(dfcov), sorted(dfnz)
 print(f'  df by covariance: median {(v1[14]+v1[15])/2:.3f} IQR {quart(v1,.25):.3f}-{quart(v1,.75):.3f}')
 print(f'  mean nonzero + 1: median {(v2[14]+v2[15])/2:.3f} IQR {quart(v2,.25):.3f}-{quart(v2,.75):.3f}')
 page.show('df cov med', (v1[14] + v1[15]) / 2, 2, near='covariance')
 page.show('df cov q1', quart(v1, .25), 2, near='covariance')
 page.show('df cov q3', quart(v1, .75), 2, near='covariance')
-page.show('df nz med', (v2[14] + v2[15]) / 2, 2, near='nonzero')
+page.show('df nz med', (v2[14] + v2[15]) / 2, 2, near='nonzero')   # exact Fraction: half-way values round up
+page.show('df nz q1', v2[7] + (v2[8] - v2[7]) * F(1, 4), 2, near='nonzero')     # quart() in exact arithmetic
+page.show('df nz q3', v2[21] + (v2[22] - v2[21]) * F(3, 4), 2, near='nonzero')
 
 # ======================= 6. worked problems =======================
 print('6. Worked problems')

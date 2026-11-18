@@ -27,15 +27,28 @@ Matching (all forms):
 - section='Heading': the value must occur in the section with that heading text (any level),
   up to the next heading of the same or a higher level. Can be combined with near.
 
-A float is rounded half up from its exact binary value (decimal.Decimal(float) is exact), so the
-result does not depend on the platform's float formatting. A value that is an exact tie in
-decimal arithmetic must be passed as a Fraction.
+Rounding (fmt, also used by ptcheck.py, ledata.py and the scripts' own chk helpers): a value exactly
+half-way at the shown precision is rounded half up (away from zero), and the decision is made in exact
+arithmetic, never on a binary approximation:
+- Fraction, int (also NumPy integers) and Decimal values are taken exactly. Pass a ratio of counts, a
+  quantile or mean of such ratios, or any other exactly known quantity as a Fraction.
+- A Share of applied-statistics/statdata.py (a float carrying its exact value as .exact) is taken
+  as that exact Fraction.
+- A float stands for the decimal number it prints as: its shortest repr (repr(293/2000) is '0.1465'),
+  which is the shortest decimal that converts back to the same float. 293/2000 computed in floating
+  point is stored as 0.14649999999999999134..., but the quantity it stands for is 0.1465, which rounds
+  to 0.147; rounding the binary value would give 0.146. Only a float whose repr ends exactly on the
+  half-way digit is affected: every other float rounds as its exact binary value does, because no
+  rounding boundary lies between a float and its shortest repr. For a genuinely continuous quantity
+  (a root, a logarithm, an integral) a repr that ends on the half-way digit is a coincidence of the
+  last bit, and rounding the repr half up is as good a reading of it as any; pass the exact value as a
+  Fraction whenever one is known.
 
 Page(slug, allow_missing=True) restores the drafting behavior: with no article file, values are
 printed and done() reports that nothing was checked. Without it a missing article is an error.
 """
 import re
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -48,21 +61,41 @@ _BEFORE = r'(?<![0-9])(?<![0-9][.,])(?<![0-9]\{,\})'
 _AFTER = r'(?![0-9])(?![.,][0-9])(?!\{,\}[0-9])'
 
 
-def fmt(value, places, thousands=True):
+def exact(value):
+    """The exact value that fmt rounds, as a Fraction: a Fraction, integer or Decimal as it is, a float
+    (Python or NumPy) as the decimal number of its shortest repr. See the module docstring."""
     if isinstance(value, Fraction):
-        sign = -1 if value < 0 else 1
-        k = int((abs(value) * 10 ** places + Fraction(1, 2)).__floor__())
-        d = Decimal(k) / (Decimal(10) ** places)
-    else:
-        d = Decimal(float(value))
-        sign = -1 if d < 0 else 1
-        d = abs(d)
-    q = Decimal(1).scaleb(-places)
-    d = d.quantize(q, rounding=ROUND_HALF_UP)
-    s = f'{d:,.{places}f}' if thousands else f'{d:.{places}f}'
-    if sign < 0 and d != 0:
+        return value
+    if isinstance(getattr(value, 'exact', None), Fraction):      # statdata.Share
+        return value.exact
+    if isinstance(value, Decimal):
+        return Fraction(value)
+    if isinstance(value, int) or type(value).__name__.startswith(('int', 'uint')):
+        return Fraction(int(value))
+    x = float(value)
+    if x != x or x in (float('inf'), float('-inf')):
+        raise ValueError(f'cannot show {value!r}')
+    return Fraction(repr(x))
+
+
+def fmt(value, places, thousands=True):
+    """value rounded to `places` decimals, half up (away from zero) from its exact value (see exact()),
+    with thousands commas unless thousands=False and a Unicode minus for a negative result. A value that
+    rounds to zero is shown without a sign."""
+    v = exact(value)
+    k = int((abs(v) * 10 ** places + Fraction(1, 2)).__floor__())
+    whole, part = divmod(k, 10 ** places)
+    s = f'{whole:,}' if thousands else f'{whole}'
+    if places:
+        s += f'.{part:0{places}d}'
+    if v < 0 and k != 0:
         s = MINUS + s
     return s
+
+
+def plain(value, places, thousands=True):
+    """fmt with an ASCII minus, for scripts that compare with strings typed with '-'."""
+    return fmt(value, places, thousands).replace(MINUS, '-')
 
 
 def variants(shown):

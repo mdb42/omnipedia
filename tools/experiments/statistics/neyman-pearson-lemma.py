@@ -34,7 +34,6 @@ Run: python tools/experiments/statistics/neyman-pearson-lemma.py   (about 10 sec
 import math
 import re
 import sys
-from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction as Fr
 from itertools import product
 from pathlib import Path
@@ -47,6 +46,7 @@ sys.path.insert(0, str(HERE.parent / 'applied-statistics'))
 import distdata as dd  # noqa: E402
 import proportions as pr  # noqa: E402
 import statdata as sd  # noqa: E402
+from pagecheck import plain  # noqa: E402
 
 PAGE = ROOT / 'app' / 'content' / 'library' / 'neyman-pearson-lemma.md'
 page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
@@ -67,15 +67,14 @@ def half_up(fr, places):
 
 def chk(value, shown, near=None, window=160):
     """Assert that value, rounded half up to the decimals of `shown` (a Fraction exactly, a float from its
-    exact binary value), is the string shown, and that the page shows it as a whole number, not as part of
+    shortest repr, as pagecheck.py rounds), is the string shown, and that the page shows it as a whole number, not as part of
     a longer one. With `near`, the string must occur within `window` characters after an occurrence of the
     anchor text: used for short strings that occur in many places."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
     if isinstance(value, Fr):
         got = half_up(value, places)
     else:
-        d = Decimal(float(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
-        got = f'{d:,.{places}f}'
+        got = plain(value, places)
     assert got == shown, (got, shown)
     if not page:
         return

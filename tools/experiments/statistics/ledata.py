@@ -24,7 +24,7 @@ Checker
     s = page.show(value, 4)          # formats, prints nothing, records that the page must contain s
     page.done()                      # asserts every recorded string is on the page
 Matching follows pagecheck.py: whole tokens only, a missing page is an error, half-up rounding
-(Fractions exactly, floats from their exact binary value), near= / section= anchors, and every value of
+(Fractions exactly, a float as the decimal of its shortest repr), near= / section= anchors, and every value of
 three characters or fewer must be anchored.
 """
 import json
@@ -144,10 +144,10 @@ def half_up(value, places):
 
 
 def fmt(value, places):
-    if isinstance(value, Fr):
-        return half_up(value, places)
-    s = f'{float(value):,.{places}f}'
-    return s[1:] if s.startswith('-') and float(s.replace(',', '')) == 0 else s
+    """pagecheck.fmt with an ASCII minus: half up from the exact value (a Fraction exactly, a float as the
+    decimal of its shortest repr); a value that rounds to zero has no sign."""
+    import pagecheck
+    return pagecheck.plain(value, places)
 
 
 def sci(value, digits=3):
@@ -158,8 +158,8 @@ def sci(value, digits=3):
 
 class Page:
     """The unit's page checker, with the matching rules of pagecheck.py (same folder): a value must stand
-    on the page as a whole token (not inside a longer number), a missing article is an error, floats are
-    rounded half up from their exact binary value and Fractions exactly, and a value may be tied to a
+    on the page as a whole token (not inside a longer number), a missing article is an error, values are
+    rounded half up from their exact value (Fractions exactly, a float as its shortest repr), and a value may be tied to a
     phrase (near=, within `window` characters) or to a section (section=). A value of three characters or
     fewer MUST be anchored with near= or section=: it would otherwise be found somewhere on any long page.
 

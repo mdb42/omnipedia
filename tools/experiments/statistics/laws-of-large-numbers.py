@@ -43,6 +43,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'applied-statistics'))
 import statdata as sd  # noqa: E402
+from pagecheck import plain as pc_fmt  # noqa: E402  (half up from the exact value; a float as its repr)
 
 SLUG = 'laws-of-large-numbers'
 PAGE = HERE.parents[2] / 'app' / 'content' / 'library' / f'{SLUG}.md'
@@ -66,7 +67,7 @@ def chk(value, shown, where=None):
     """Assert that value, rounded as the page rounds it, is the string shown, and that the page
     shows it. A Fraction is rounded half-up exactly; a float is formatted. Failures are collected."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
-    got = half_up(value, places) if isinstance(value, Fr) else f'{float(value):,.{places}f}'
+    got = half_up(value, places) if isinstance(value, Fr) else pc_fmt(value, places)   # pagecheck's rule
     if got != shown:
         bad.append(f'value {got} != shown {shown}')
     hay = where if where is not None else text

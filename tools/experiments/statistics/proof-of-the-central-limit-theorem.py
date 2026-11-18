@@ -36,6 +36,7 @@ from scipy import integrate
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'applied-statistics'))
 import statdata as sd  # noqa: E402
+from pagecheck import plain as pc_fmt  # noqa: E402  (half up from the exact value; a float as its repr)
 
 SLUG = 'proof-of-the-central-limit-theorem'
 PAGE = HERE.parents[2] / 'app' / 'content' / 'library' / f'{SLUG}.md'
@@ -56,7 +57,7 @@ def chk(value, shown):
     A Fraction is rounded half-up exactly; a float is formatted."""
     plain = shown.replace(',', '')
     places = len(plain.split('.')[1]) if '.' in plain else 0
-    got = half_up(value, places) if isinstance(value, Fr) else f'{float(value):,.{places}f}'
+    got = half_up(value, places) if isinstance(value, Fr) else pc_fmt(value, places)   # pagecheck's rule
     if os.environ.get('DISCOVER') and got != shown:  # drafting aid: list the values instead of stopping
         print('   DIFFERS: computed', got, 'typed', shown)
         return

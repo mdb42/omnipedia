@@ -33,7 +33,6 @@ Run: python tools/experiments/statistics/likelihood-ratio-wald-and-score-tests.p
 import math
 import re
 import sys
-from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -45,6 +44,7 @@ sys.path.insert(0, str(HERE.parent / 'applied-statistics'))
 import distdata as dd  # noqa: E402
 import proportions as pr  # noqa: E402
 import statdata as sd  # noqa: E402
+from pagecheck import plain  # noqa: E402
 
 PAGE = ROOT / 'app' / 'content' / 'library' / 'likelihood-ratio-wald-and-score-tests.md'
 page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
@@ -52,13 +52,12 @@ missing = []
 
 
 def chk(value, shown, near=None, window=160):
-    """Assert that value, rounded half up from its exact binary value to the decimals of `shown`, is the
-    string shown, and that the page shows it as a whole number (not as part of a longer one). With `near`,
-    the string must occur within `window` characters after an occurrence of the anchor text `near`: use it
+    """Assert that value, rounded half up from its exact value to the decimals of `shown` (a Fraction
+    exactly, a float as the decimal of its shortest repr: pagecheck.py's rule), is the string shown,
+    and that the page shows it as a whole number (not as part of a longer one). With `near`, the string must occur within `window` characters after an occurrence of the anchor text `near`: use it
     for short strings that occur in many places."""
     places = len(shown.split('.')[1]) if '.' in shown else 0
-    d = Decimal(float(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
-    got = f'{d:,.{places}f}'
+    got = plain(value, places)
     assert got == shown, (got, shown)
     if not page:
         return
