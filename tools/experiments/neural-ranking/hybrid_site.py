@@ -38,8 +38,11 @@ res_site = {'pages': len(pages_now), 'passages': len(site['dense-minilm'].dense.
             'library_pages': sum(1 for p in pages_now if p['section'] == 'library')}
 print('pages', res_site['pages'], 'passages', res_site['passages'], f'({time.perf_counter() - _t:.0f} s to build)')
 
-topical = MT.topical_set()
-qrels = MT.qrels()
+# Every judgment file is read at JPIN (d4d95d6, which corrected only the hybrid run's date in the records), so that
+# later grades or re-pooling do not move the numbers; the pages are pinned at PIN (5abda21) above.
+JPIN = 'd4d95d6e1f49744e79c91b09daaf76ab6cfaf5e8'
+topical = MT.read_tsv(_EVAL / 'topical.tsv', at=JPIN)
+qrels = MT.qrels(at=JPIN)
 lists = {name: [site[name](q['query'], 100) for q in topical] for name in site}
 
 def _j(lst, jd, k):
@@ -70,7 +73,7 @@ blen = [len(lists['baseline'][i]) for i in range(len(topical))]
 res_site['baseline_short'] = sum(1 for x in blen if x < 20)
 print('topical queries for which the baseline returns fewer than 20 pages:', res_site['baseline_short'])
 
-known = [k for k in MT.known_set() if k['slug'] in slugs_now]
+known = [k for k in MT.read_tsv(_EVAL / 'known_items.tsv', at=JPIN) if k['slug'] in slugs_now]
 res_site['known_n'] = len(known)
 kr = {name: [] for name in site}
 for k in known:
@@ -97,7 +100,7 @@ for split in ('tune', 'held'):
     print(split, len(idx), {name: round(res_site[f'{name}_mrr_{split}'], 3) for name in site})
 
 # ---- the judged comparison (pool.tsv now holds all three rankers' top 20; qrels.tsv judges every pooled pair) --
-_pool = MT.read_tsv(_EVAL / 'pool.tsv')
+_pool = MT.read_tsv(_EVAL / 'pool.tsv', at=JPIN)
 _un = [r for r in _pool if r['slug'] not in qrels.get(r['qid'], {})]
 res_site['pool_rows'] = len(_pool)
 res_site['pool_unjudged'] = len(_un)
@@ -108,8 +111,21 @@ for r in _pool:
             src[x.split(':')[0]] += 1
 res_site['pool_by_ranker'] = src
 _judges = {}
-for row in MT.read_tsv(_EVAL / 'qrels.tsv'):
+_raw = MT.read_tsv(_EVAL / 'qrels.tsv', at=JPIN)
+for row in _raw:
     _judges[row['judge']] = _judges.get(row['judge'], 0) + 1
+# pool rows: the three rankers' current top 20s, and rows kept from earlier pools
+_top = {(q['qid'], s) for n in site for i, q in enumerate(topical) for s in lists[n][i][:20]}
+res_site['pool_top20_pairs'] = len(_top)
+res_site['pool_kept'] = sum(1 for r in _pool if (r['qid'], r['slug']) not in _top)
+assert res_site['pool_kept'] == sum(1 for r in _pool if not r['ranks'])
+_by_judge = {}
+for row in _raw:
+    _by_judge.setdefault((row['qid'], row['slug']), set()).add(row['judge'])
+_outside = [r for r in _pool if not any(x.startswith('baseline:') for x in r['ranks'].split(','))]
+res_site['outside_baseline'] = len(_outside)
+res_site['outside_baseline_hybrid_judge'] = sum(1 for r in _outside if 'claude-sonnet-5-5-hybrid' in _by_judge.get((r['qid'], r['slug']), ()))
+print('top-20 pairs', len(_top), 'kept', res_site['pool_kept'], '; outside baseline top 20:', len(_outside), 'graded by the hybrid batch:', res_site['outside_baseline_hybrid_judge'])
 res_site['judges'] = _judges
 print('pool rows', len(_pool), 'unjudged', len(_un), 'by ranker', src, 'judges', _judges)
 # every ranker's current top 20 is in the pool and judged
@@ -166,9 +182,16 @@ J = res_site['judges']
 eq(J['claude-sonnet-5-5-skim'], '1,199'); eq(J['mdb'], '150'); eq(J['claude-sonnet-5-5-full'], '150')
 eq(J['claude-sonnet-5-5-refresh'], '95'); eq(J['claude-sonnet-5-5-hybrid'], '681')
 assert J['claude-sonnet-5-5-skim'] + J['claude-sonnet-5-5-refresh'] + J['claude-sonnet-5-5-hybrid'] == res_site['pool_rows']
-_sets = {r['name']: r['protocol'] for r in MT.read_tsv(_EVAL / 'judgment-sets.tsv')}
+_sets = {r['name']: r['protocol'] for r in MT.read_tsv(_EVAL / 'judgment-sets.tsv', at=JPIN)}
 assert 'exact agreement 0.68, quadratic-weighted kappa 0.85' in _sets['claude-sonnet-5-5-skim']
 assert 'exact agreement 0.80, quadratic-weighted kappa 0.90' in _sets['claude-sonnet-5-5-hybrid']
+assert 'most clear zeros judged from the opening, headings and passages located by search' in _sets['claude-sonnet-5-5-hybrid']
+assert '24 zeros, 18 ones, 12 twos, 6 threes' in _sets['claude-sonnet-5-5-hybrid']
+assert 'Five torn calls left at the higher grade were lowered' in _sets['claude-sonnet-5-5-hybrid']
+_first = MT.read_tsv(_EVAL / 'pool.tsv', at='7f5ee41')
+eq(len(_first), '1,200')
+eq(res_site['pool_top20_pairs'], '1,910'); eq(res_site['pool_kept'], '65')
+eq(res_site['outside_baseline'], '775'); eq(res_site['outside_baseline_hybrid_judge'], '676')
 eq(cmp['n tune'], '29'); eq(cmp['n held'], '31'); eq(res_site['topical_n'], '60')
 for n, shown in (('baseline', ('0.716', '0.664', '0.763', '0.707', '0.725', '0.831')),
                  ('dense-minilm', ('0.681', '0.631', '0.728', '0.634', '0.725', '0.807')),

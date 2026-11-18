@@ -4645,6 +4645,10 @@ null
 "dense-minilm": 1200,
 "hybrid-rrf": 1200
 },
+"pool_top20_pairs": 1910,
+"pool_kept": 65,
+"outside_baseline": 775,
+"outside_baseline_hybrid_judge": 676,
 "judges": {
 "claude-sonnet-5-5-skim": 1199,
 "claude-sonnet-5-5-full": 150,

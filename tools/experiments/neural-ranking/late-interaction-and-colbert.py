@@ -427,7 +427,15 @@ sl = slice(starts[j856], starts[j856] + lens[j856])
 maxerr = float(np.linalg.norm(DV[sl] - Vr[sl], axis=1).max())
 s_new = float((Q185 @ Vr[sl].T).max(axis=1).sum())
 s_old = float((Q185 @ DV[sl].T).max(axis=1).sum())
-res['wp5'] = {'maxerr': maxerr, 'bound': 32 * maxerr, 'old': s_old, 'new': s_new}
+E = DV[sl] - Vr[sl]                                    # the errors of the abstract's vectors
+proj = np.abs(Q185 @ E.T)                              # |q_i . e_j|
+first = float(proj.max(axis=1).sum())                  # sum_i max_j |q_i . e_j|, the first bound
+m_old, m_new = (Q185 @ DV[sl].T).max(axis=1), (Q185 @ Vr[sl].T).max(axis=1)
+moved = float(np.abs(m_old - m_new).sum())             # sum_i |change of the i-th best match|
+fell = int((m_new < m_old).sum())
+cosabs = float((proj / np.linalg.norm(E, axis=1)[None, :]).mean())
+res['wp5'] = {'maxerr': maxerr, 'bound': 32 * maxerr, 'old': s_old, 'new': s_new, 'first': first,
+              'moved': moved, 'fell': fell, 'cosabs': cosabs, 'n_vec': int(lens[j856])}
 print('worked problem 5:', res['wp5'])
 r2 = res['compression_raw'][2]['r100']
 res['r100_2bit_range'] = (min(r2), max(r2))
@@ -513,7 +521,12 @@ assert res['r100_2bit_range'][0] > res['main']['ColBERTv2']['r100']
 g = res['gap_856_658']
 chk(g['total'], '4.682'); chk(g['two_words'], '4.042'); chk(g['words'], '0.775'); chk(g['qmark'], '0.228'); chk(g['masks'], '3.039')
 assert len(res['compression_seeds']) == 30 and res['bound_checked'] == 45
-chk(res['wp5']['maxerr'], '0.391'); chk(32 * 0.391, '12.51'); chk(res['wp5']['old'], '27.885')
+chk(res['wp5']['maxerr'], '0.391'); chk(res['wp5']['bound'], '12.5'); assert res['wp5']['n_vec'] == 159
+w5 = res['wp5']; print('WP5', w5)
+chk(w5['cosabs'], '0.094'); chk(w5['first'], '3.30'); chk(w5['moved'], '0.282'); eq(w5['fell'], '29')
+r2all = res['compression_raw'][2]['r100']
+assert all(x > res['main']['ColBERTv2']['r100'] for x in r2all); chk(float(np.median(r2all)), '0.754')
+chk(res['wp5']['old'], '27.885')
 chk(res['wp5']['new'], '27.623'); chk(res['wp5']['old'] - res['wp5']['new'], '0.263')
 # worked problems 1 to 3, exact
 from fractions import Fraction as Fr
