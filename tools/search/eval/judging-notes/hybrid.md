@@ -1,4 +1,4 @@
-# Notes of the hybrid-pool judging run (2026-11-19): "Tnn slug: reason" for torn or non-obvious calls.
+# Notes of the hybrid-pool judging run (2026-11-18): "Tnn slug: reason" for torn or non-obvious calls.
 # Five torn calls that a judge left at the higher grade were lowered by the orchestrator, as the guide requires.
 
 T16 mapping-ai-enabled-cyber-threats: misuse mapping of banned accounts, not measured discovery of vulnerabilities in real code; given 2 (torn 1/2 / 3 excluded).
