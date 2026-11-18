@@ -3,20 +3,20 @@ qid	query	slug	title	section	type	ranks
 T01	how does RLHF differ from Constitutional AI	constitutional-ai-harmlessness-from-ai-feedback	Constitutional AI: Harmlessness from AI Feedback	library	article	baseline:1,dense-minilm:2,hybrid-rrf:1
 T01	how does RLHF differ from Constitutional AI	specific-versus-general-principles-for-constitutional-ai	Specific versus General Principles for Constitutional AI	library	article	baseline:2,dense-minilm:1,hybrid-rrf:2
 T01	how does RLHF differ from Constitutional AI	model-written-evaluations	Discovering Language Model Behaviors with Model-Written Evaluations	library	article	baseline:3,dense-minilm:9,hybrid-rrf:4
-T01	how does RLHF differ from Constitutional AI	the-capacity-for-moral-self-correction	The Capacity for Moral Self-Correction in Large Language Models	library	article	baseline:4,hybrid-rrf:14
+T01	how does RLHF differ from Constitutional AI	the-capacity-for-moral-self-correction	The Capacity for Moral Self-Correction in Large Language Models	library	article	baseline:4,hybrid-rrf:13
 T01	how does RLHF differ from Constitutional AI	subjective-global-opinions-in-language-models	Towards Measuring the Representation of Subjective Global Opinions in Language Models	library	article	baseline:5,dense-minilm:6,hybrid-rrf:3
-T01	how does RLHF differ from Constitutional AI	training-a-helpful-and-harmless-assistant-with-rlhf	Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback	library	article	baseline:6,dense-minilm:12,hybrid-rrf:8
-T01	how does RLHF differ from Constitutional AI	red-teaming-language-models-to-reduce-harms	Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned	library	article	baseline:7,dense-minilm:10,hybrid-rrf:7
+T01	how does RLHF differ from Constitutional AI	training-a-helpful-and-harmless-assistant-with-rlhf	Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback	library	article	baseline:6,dense-minilm:11,hybrid-rrf:7
+T01	how does RLHF differ from Constitutional AI	red-teaming-language-models-to-reduce-harms	Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned	library	article	baseline:7,dense-minilm:12,hybrid-rrf:8
 T01	how does RLHF differ from Constitutional AI	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	baseline:8,dense-minilm:5,hybrid-rrf:5
 T01	how does RLHF differ from Constitutional AI	alignment-faking-in-large-language-models	Alignment faking in large language models	library	article	baseline:9,hybrid-rrf:12
 T01	how does RLHF differ from Constitutional AI	from-shortcuts-to-sabotage	From shortcuts to sabotage: natural emergent misalignment from reward hacking	library	article	baseline:10
 T01	how does RLHF differ from Constitutional AI	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	baseline:11,dense-minilm:4,hybrid-rrf:6
 T01	how does RLHF differ from Constitutional AI	teaching-claude-why	Teaching Claude Why	library	article	baseline:12,dense-minilm:16,hybrid-rrf:11
-T01	how does RLHF differ from Constitutional AI	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	baseline:13,dense-minilm:18,hybrid-rrf:13
+T01	how does RLHF differ from Constitutional AI	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	baseline:13,hybrid-rrf:14
 T01	how does RLHF differ from Constitutional AI	three-sketches-of-asl-4-safety-case-components	Three Sketches of ASL-4 Safety Case Components	library	article	baseline:14,dense-minilm:13,hybrid-rrf:10
 T01	how does RLHF differ from Constitutional AI	towards-understanding-sycophancy-in-language-models	Towards Understanding Sycophancy in Language Models	library	article	baseline:15
-T01	how does RLHF differ from Constitutional AI	anthropic-research	Anthropic Research	library	topic	baseline:16,dense-minilm:20,hybrid-rrf:15
-T01	how does RLHF differ from Constitutional AI	measuring-faithfulness-in-chain-of-thought-reasoning	Measuring Faithfulness in Chain-of-Thought Reasoning	library	article	baseline:17,hybrid-rrf:19
+T01	how does RLHF differ from Constitutional AI	anthropic-research	Anthropic Research	library	topic	baseline:16,dense-minilm:19,hybrid-rrf:15
+T01	how does RLHF differ from Constitutional AI	measuring-faithfulness-in-chain-of-thought-reasoning	Measuring Faithfulness in Chain-of-Thought Reasoning	library	article	baseline:17,hybrid-rrf:20
 T01	how does RLHF differ from Constitutional AI	why-do-some-language-models-fake-alignment	Why Do Some Language Models Fake Alignment While Others Don't?	library	article	baseline:18
 T01	how does RLHF differ from Constitutional AI	putting-up-bumpers	Putting up Bumpers	library	article	baseline:19,dense-minilm:17,hybrid-rrf:16
 T01	how does RLHF differ from Constitutional AI	measuring-progress-on-scalable-oversight	Measuring Progress on Scalable Oversight for Large Language Models	library	article	
@@ -24,10 +24,11 @@ T01	how does RLHF differ from Constitutional AI	towards-training-time-mitigation
 T01	how does RLHF differ from Constitutional AI	collective-constitutional-ai	Collective Constitutional AI: Aligning a Language Model with Public Input	library	article	dense-minilm:3,hybrid-rrf:9
 T01	how does RLHF differ from Constitutional AI	constitutional-classifiers	Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming	library	article	dense-minilm:7,hybrid-rrf:18
 T01	how does RLHF differ from Constitutional AI	claudes-constitution	Claude's Constitution	library	article	dense-minilm:8,hybrid-rrf:17
-T01	how does RLHF differ from Constitutional AI	claudes-character	Claude's Character	library	article	dense-minilm:11,hybrid-rrf:20
+T01	how does RLHF differ from Constitutional AI	claudes-character	Claude's Character	library	article	dense-minilm:10,hybrid-rrf:19
 T01	how does RLHF differ from Constitutional AI	trustworthy-agents-in-practice	Trustworthy agents in practice	library	article	dense-minilm:14
 T01	how does RLHF differ from Constitutional AI	ai-organizations-more-effective-less-aligned	AI Organizations Can Be More Effective but Less Aligned than Individual Agents	library	article	dense-minilm:15
-T01	how does RLHF differ from Constitutional AI	abstractive-red-teaming-of-character	Abstractive Red-Teaming of Language Model Character	library	article	dense-minilm:19
+T01	how does RLHF differ from Constitutional AI	abstractive-red-teaming-of-character	Abstractive Red-Teaming of Language Model Character	library	article	dense-minilm:18
+T01	how does RLHF differ from Constitutional AI	stress-testing-model-specs	Stress-Testing Model Specs Reveals Character Differences among Language Models	library	article	dense-minilm:20
 T02	do broad principles work as well as specific ones for training a model	specific-versus-general-principles-for-constitutional-ai	Specific versus General Principles for Constitutional AI	library	article	baseline:1,dense-minilm:2,hybrid-rrf:1
 T02	do broad principles work as well as specific ones for training a model	claudes-constitution	Claude's Constitution	library	article	baseline:2,dense-minilm:3,hybrid-rrf:2
 T02	do broad principles work as well as specific ones for training a model	abstractive-red-teaming-of-character	Abstractive Red-Teaming of Language Model Character	library	article	baseline:3,hybrid-rrf:7
@@ -107,13 +108,13 @@ T04	is chain-of-thought reasoning a faithful account of what the model computes	
 T04	is chain-of-thought reasoning a faithful account of what the model computes	natural-language-autoencoders	Natural Language Autoencoders: Turning Claude's thoughts into text	library	article	baseline:9,hybrid-rrf:15
 T04	is chain-of-thought reasoning a faithful account of what the model computes	on-the-biology-of-a-large-language-model	On the Biology of a Large Language Model	library	article	baseline:10,dense-minilm:14,hybrid-rrf:11
 T04	is chain-of-thought reasoning a faithful account of what the model computes	prompt-engineering	Prompt Engineering	library	article	baseline:12,dense-minilm:12,hybrid-rrf:12
-T04	is chain-of-thought reasoning a faithful account of what the model computes	alignment-assessment-of-recent-cybersecurity-incidents	An alignment assessment of recent cybersecurity incidents	library	article	baseline:11,hybrid-rrf:18
+T04	is chain-of-thought reasoning a faithful account of what the model computes	alignment-assessment-of-recent-cybersecurity-incidents	An alignment assessment of recent cybersecurity incidents	library	article	baseline:11,hybrid-rrf:19
 T04	is chain-of-thought reasoning a faithful account of what the model computes	pilot-sabotage-risk-report	Anthropic's Pilot Sabotage Risk Report	library	article	baseline:13
 T04	is chain-of-thought reasoning a faithful account of what the model computes	sleeper-agents	Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training	library	article	baseline:14,hybrid-rrf:16
 T04	is chain-of-thought reasoning a faithful account of what the model computes	publicly-releasing-cot-faithfulness-evaluations	Publicly Releasing CoT Faithfulness Evaluations	library	article	baseline:15,dense-minilm:6,hybrid-rrf:9
 T04	is chain-of-thought reasoning a faithful account of what the model computes	do-reasoning-models-use-their-scratchpad-like-we-do	Do reasoning models use their scratchpad like we do? Evidence from distilling paraphrases	library	article	baseline:16,dense-minilm:5,hybrid-rrf:8
 T04	is chain-of-thought reasoning a faithful account of what the model computes	claude-haiku-4-5-system-card	System Card: Claude Haiku 4.5	library	article	baseline:18
-T04	is chain-of-thought reasoning a faithful account of what the model computes	constitutional-ai-harmlessness-from-ai-feedback	Constitutional AI: Harmlessness from AI Feedback	library	article	baseline:19,hybrid-rrf:19
+T04	is chain-of-thought reasoning a faithful account of what the model computes	constitutional-ai-harmlessness-from-ai-feedback	Constitutional AI: Harmlessness from AI Feedback	library	article	baseline:19,hybrid-rrf:17
 T04	is chain-of-thought reasoning a faithful account of what the model computes	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	baseline:17,dense-minilm:4,hybrid-rrf:7
 T04	is chain-of-thought reasoning a faithful account of what the model computes	ai-risks-and-ethics	Risks and Ethics in AI	library	article	baseline:20
 T04	is chain-of-thought reasoning a faithful account of what the model computes	believe-it-or-not	Believe It or Not: How Deeply do LLMs Believe Implanted Facts?	library	article	dense-minilm:7
@@ -125,13 +126,13 @@ T04	is chain-of-thought reasoning a faithful account of what the model computes	
 T04	is chain-of-thought reasoning a faithful account of what the model computes	inverse-scaling-in-test-time-compute	Inverse Scaling in Test-Time Compute	library	article	dense-minilm:18
 T04	is chain-of-thought reasoning a faithful account of what the model computes	tracing-model-outputs-to-the-training-data	Tracing Model Outputs to the Training Data	library	article	dense-minilm:19
 T04	is chain-of-thought reasoning a faithful account of what the model computes	teaching-ai-to-build-scientific-models	Teaching AI to build scientific models	library	article	dense-minilm:20
-T04	is chain-of-thought reasoning a faithful account of what the model computes	sycophancy-to-subterfuge	Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models	library	article	hybrid-rrf:17
+T04	is chain-of-thought reasoning a faithful account of what the model computes	sycophancy-to-subterfuge	Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models	library	article	hybrid-rrf:18
 T04	is chain-of-thought reasoning a faithful account of what the model computes	why-do-some-language-models-fake-alignment	Why Do Some Language Models Fake Alignment While Others Don't?	library	article	hybrid-rrf:20
 T05	can a model hide encoded reasoning in its scratchpad	do-reasoning-models-use-their-scratchpad-like-we-do	Do reasoning models use their scratchpad like we do? Evidence from distilling paraphrases	library	article	baseline:1,dense-minilm:1,hybrid-rrf:1
 T05	can a model hide encoded reasoning in its scratchpad	sleeper-agents	Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training	library	article	baseline:2,dense-minilm:11,hybrid-rrf:5
 T05	can a model hide encoded reasoning in its scratchpad	simple-probes-can-catch-sleeper-agents	Simple probes can catch sleeper agents	library	article	baseline:3,hybrid-rrf:13
 T05	can a model hide encoded reasoning in its scratchpad	towards-training-time-mitigations-for-alignment-faking	Towards training-time mitigations for alignment faking in RL	library	article	baseline:4,dense-minilm:4,hybrid-rrf:2
-T05	can a model hide encoded reasoning in its scratchpad	auditing-language-models-for-hidden-objectives	Auditing language models for hidden objectives	library	article	baseline:5,hybrid-rrf:9
+T05	can a model hide encoded reasoning in its scratchpad	auditing-language-models-for-hidden-objectives	Auditing language models for hidden objectives	library	article	baseline:5,hybrid-rrf:8
 T05	can a model hide encoded reasoning in its scratchpad	three-sketches-of-asl-4-safety-case-components	Three Sketches of ASL-4 Safety Case Components	library	article	baseline:6,dense-minilm:14,hybrid-rrf:6
 T05	can a model hide encoded reasoning in its scratchpad	pre-deployment-auditing-can-catch-an-overt-saboteur	Pre-deployment auditing can catch an overt saboteur	library	article	baseline:7
 T05	can a model hide encoded reasoning in its scratchpad	anthropic-research	Anthropic Research	library	topic	baseline:8,dense-minilm:2,hybrid-rrf:3
@@ -146,7 +147,7 @@ T05	can a model hide encoded reasoning in its scratchpad	how-to-replicate-and-ex
 T05	can a model hide encoded reasoning in its scratchpad	pilot-sabotage-risk-report	Anthropic's Pilot Sabotage Risk Report	library	article	baseline:16
 T05	can a model hide encoded reasoning in its scratchpad	data-visualization-best-practices	Best Practices for Visualizing Data	library	article	baseline:20
 T05	can a model hide encoded reasoning in its scratchpad	claude-opus-4-5-system-card	System Card: Claude Opus 4.5	library	article	baseline:18,hybrid-rrf:15
-T05	can a model hide encoded reasoning in its scratchpad	reasoning-models-dont-always-say-what-they-think	Reasoning Models Don't Always Say What They Think	library	article	baseline:19,dense-minilm:7,hybrid-rrf:8
+T05	can a model hide encoded reasoning in its scratchpad	reasoning-models-dont-always-say-what-they-think	Reasoning Models Don't Always Say What They Think	library	article	baseline:19,dense-minilm:7,hybrid-rrf:9
 T05	can a model hide encoded reasoning in its scratchpad	modifying-llm-beliefs-with-synthetic-document-finetuning	Modifying LLM Beliefs with Synthetic Document Finetuning	library	article	dense-minilm:5
 T05	can a model hide encoded reasoning in its scratchpad	claudes-extended-thinking	Claude's Extended Thinking	library	article	dense-minilm:6,hybrid-rrf:14
 T05	can a model hide encoded reasoning in its scratchpad	natural-language-autoencoders	Natural Language Autoencoders: Turning Claude's thoughts into text	library	article	dense-minilm:8,hybrid-rrf:17
@@ -156,8 +157,8 @@ T05	can a model hide encoded reasoning in its scratchpad	tracing-the-thoughts-of
 T05	can a model hide encoded reasoning in its scratchpad	garcon	Garcon	library	article	dense-minilm:16
 T05	can a model hide encoded reasoning in its scratchpad	decomposing-language-models-into-understandable-components	Decomposing Language Models Into Understandable Components	library	article	dense-minilm:17
 T05	can a model hide encoded reasoning in its scratchpad	measuring-faithfulness-in-chain-of-thought-reasoning	Measuring Faithfulness in Chain-of-Thought Reasoning	library	article	dense-minilm:18
-T05	can a model hide encoded reasoning in its scratchpad	question-decomposition-improves-faithfulness	Question Decomposition Improves the Faithfulness of Model-Generated Reasoning	library	article	dense-minilm:19
-T05	can a model hide encoded reasoning in its scratchpad	activation-oracles	Activation Oracles: Training and Evaluating LLMs as General-Purpose Activation Explainers	library	article	dense-minilm:20
+T05	can a model hide encoded reasoning in its scratchpad	activation-oracles	Activation Oracles: Training and Evaluating LLMs as General-Purpose Activation Explainers	library	article	dense-minilm:19
+T05	can a model hide encoded reasoning in its scratchpad	teaching-ai-to-build-scientific-models	Teaching AI to build scientific models	library	article	dense-minilm:20
 T05	can a model hide encoded reasoning in its scratchpad	progress-on-provable-inference	Progress on provable inference for large language models	library	article	hybrid-rrf:18
 T05	can a model hide encoded reasoning in its scratchpad	circuits-updates-june-2024	Circuits Updates – June 2024	library	article	hybrid-rrf:20
 T06	automated tools for auditing model behavior with simulated scenarios	training-a-misaligned-reward-seeker	Training a Misaligned Reward Seeker	library	article	baseline:1,hybrid-rrf:10
@@ -256,8 +257,8 @@ T08	why do language models tell users what they want to hear	inoculation-prompti
 T08	why do language models tell users what they want to hear	values-in-the-wild	Values in the Wild: Discovering and Analyzing Values in Real-World Language Model Interactions	library	article	baseline:17,hybrid-rrf:6
 T08	why do language models tell users what they want to hear	measuring-progress-on-scalable-oversight	Measuring Progress on Scalable Oversight for Large Language Models	library	article	baseline:18,hybrid-rrf:8
 T08	why do language models tell users what they want to hear	how-web-search-answers-a-query	How a Web Search Engine Answers a Query	wiki	article	
-T08	why do language models tell users what they want to hear	petri-open-source-auditing-tool	Petri: An open-source auditing tool to accelerate AI safety research	library	article	baseline:20
-T08	why do language models tell users what they want to hear	sabotage-evaluations-for-frontier-models	Sabotage Evaluations for Frontier Models	library	article	baseline:19
+T08	why do language models tell users what they want to hear	petri-open-source-auditing-tool	Petri: An open-source auditing tool to accelerate AI safety research	library	article	baseline:19
+T08	why do language models tell users what they want to hear	sabotage-evaluations-for-frontier-models	Sabotage Evaluations for Frontier Models	library	article	baseline:20
 T08	why do language models tell users what they want to hear	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	dense-minilm:1
 T08	why do language models tell users what they want to hear	llm-generalization-with-influence-functions	Studying Large Language Model Generalization with Influence Functions	library	article	dense-minilm:2,hybrid-rrf:4
 T08	why do language models tell users what they want to hear	model-written-evaluations	Discovering Language Model Behaviors with Model-Written Evaluations	library	article	dense-minilm:3,hybrid-rrf:11
@@ -286,7 +287,7 @@ T08	why do language models tell users what they want to hear	why-do-some-languag
 T08	why do language models tell users what they want to hear	inference-network-model	Bayesian Inference Networks	wiki	article	hybrid-rrf:20
 T09	can language models know what they don't know	circuits-updates-august-2025	Circuits Updates – August 2025	library	article	baseline:1
 T09	can language models know what they don't know	signs-of-introspection-in-large-language-models	Emergent Introspective Awareness in Large Language Models	library	article	baseline:2,dense-minilm:4,hybrid-rrf:1
-T09	can language models know what they don't know	claudes-extended-thinking	Claude's Extended Thinking	library	article	baseline:3,hybrid-rrf:13
+T09	can language models know what they don't know	claudes-extended-thinking	Claude's Extended Thinking	library	article	baseline:3,hybrid-rrf:12
 T09	can language models know what they don't know	wont-vs-cant-sandbagging	Won't vs. Can't: Sandbagging-like Behavior from Claude Models	library	article	baseline:4,dense-minilm:12,hybrid-rrf:4
 T09	can language models know what they don't know	claude-3-7-sonnet-system-card	Claude 3.7 Sonnet System Card	library	article	baseline:5
 T09	can language models know what they don't know	alignment-faking-revisited	Alignment Faking Revisited: Improved Classifiers and Open Source Extensions	library	article	baseline:6,hybrid-rrf:9
@@ -299,7 +300,7 @@ T09	can language models know what they don't know	claude-opus-4-and-sonnet-4-sys
 T09	can language models know what they don't know	fine-tuned-lie-detectors-failed-to-generalize	Fine-Tuned Lie Detectors Failed to Generalize	library	article	baseline:13
 T09	can language models know what they don't know	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	baseline:14,dense-minilm:1,hybrid-rrf:2
 T09	can language models know what they don't know	relational-databases	Relational Databases	library	article	baseline:15
-T09	can language models know what they don't know	reasoning-models-dont-always-say-what-they-think	Reasoning Models Don't Always Say What They Think	library	article	baseline:16,hybrid-rrf:12
+T09	can language models know what they don't know	reasoning-models-dont-always-say-what-they-think	Reasoning Models Don't Always Say What They Think	library	article	baseline:16,hybrid-rrf:13
 T09	can language models know what they don't know	vibe-physics	Vibe physics: The AI grad student	library	article	baseline:17
 T09	can language models know what they don't know	how-claudes-values-vary-by-model-and-language	Claude's values across models and languages	library	article	baseline:18,hybrid-rrf:7
 T09	can language models know what they don't know	putting-up-bumpers	Putting up Bumpers	library	article	baseline:19
@@ -348,11 +349,11 @@ T10	how character training shapes a model's personality	model-spec-midtraining	M
 T10	how character training shapes a model's personality	mapping-the-mind-of-a-large-language-model	Mapping the Mind of a Large Language Model	library	article	dense-minilm:12,hybrid-rrf:20
 T10	how character training shapes a model's personality	tracing-model-outputs-to-the-training-data	Tracing Model Outputs to the Training Data	library	article	dense-minilm:13
 T10	how character training shapes a model's personality	introspection-adapters	Introspection Adapters: Training LLMs to Report Their Learned Behaviors	library	article	dense-minilm:15
-T10	how character training shapes a model's personality	sleeper-agents	Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training	library	article	dense-minilm:16
-T10	how character training shapes a model's personality	inoculation-prompting	Inoculation Prompting: Instructing LLMs to misbehave at train-time improves test-time alignment	library	article	dense-minilm:17
-T10	how character training shapes a model's personality	subliminal-learning	Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data	library	article	dense-minilm:18
-T10	how character training shapes a model's personality	a-global-workspace-in-language-models	A global workspace in language models	library	article	dense-minilm:19,hybrid-rrf:14
-T10	how character training shapes a model's personality	a-diff-tool-for-ai	A “diff” tool for AI: Finding behavioral differences in new models	library	article	dense-minilm:20
+T10	how character training shapes a model's personality	inoculation-prompting	Inoculation Prompting: Instructing LLMs to misbehave at train-time improves test-time alignment	library	article	dense-minilm:16
+T10	how character training shapes a model's personality	subliminal-learning	Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data	library	article	dense-minilm:17
+T10	how character training shapes a model's personality	a-global-workspace-in-language-models	A global workspace in language models	library	article	dense-minilm:18,hybrid-rrf:14
+T10	how character training shapes a model's personality	sleeper-agents	Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training	library	article	dense-minilm:19
+T10	how character training shapes a model's personality	stage-wise-model-diffing	Stage-Wise Model Diffing	library	article	dense-minilm:20
 T10	how character training shapes a model's personality	how-claudes-values-vary-by-model-and-language	Claude's values across models and languages	library	article	hybrid-rrf:17
 T10	how character training shapes a model's personality	automated-subtle-emergent-misalignment-research	Automated Subtle Emergent Misalignment Research	library	article	hybrid-rrf:19
 T11	why do sparse autoencoders have dead features	circuits-updates-january-2024	Circuits Updates – January 2024	library	article	baseline:1,dense-minilm:5,hybrid-rrf:3
@@ -483,8 +484,8 @@ T15	many-shot jailbreaking with long contexts	claude-2-model-card	Model Card and
 T15	many-shot jailbreaking with long contexts	anthropic-research	Anthropic Research	library	topic	baseline:7,dense-minilm:13,hybrid-rrf:7
 T15	many-shot jailbreaking with long contexts	the-assistant-axis	The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models	library	article	baseline:10,dense-minilm:8,hybrid-rrf:5
 T15	many-shot jailbreaking with long contexts	next-generation-constitutional-classifiers	Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks	library	article	baseline:11,dense-minilm:5,hybrid-rrf:4
-T15	many-shot jailbreaking with long contexts	automated-researchers-mitigate-alignment-failures	Automated researchers can reliably mitigate alignment failures	library	article	baseline:12,dense-minilm:12,hybrid-rrf:8
-T15	many-shot jailbreaking with long contexts	on-the-biology-of-a-large-language-model	On the Biology of a Large Language Model	library	article	baseline:13,dense-minilm:19,hybrid-rrf:13
+T15	many-shot jailbreaking with long contexts	automated-researchers-mitigate-alignment-failures	Automated researchers can reliably mitigate alignment failures	library	article	baseline:13,dense-minilm:12,hybrid-rrf:8
+T15	many-shot jailbreaking with long contexts	on-the-biology-of-a-large-language-model	On the Biology of a Large Language Model	library	article	baseline:12,dense-minilm:19,hybrid-rrf:13
 T15	many-shot jailbreaking with long contexts	sabotage-evaluations-for-frontier-models	Sabotage Evaluations for Frontier Models	library	article	baseline:14
 T15	many-shot jailbreaking with long contexts	ai-risks-and-ethics	Risks and Ethics in AI	library	article	baseline:15
 T15	many-shot jailbreaking with long contexts	agentic-misalignment-in-summer-2026	Agentic Misalignment in Summer 2026	library	article	baseline:16
@@ -602,7 +603,7 @@ T18	AI making new discoveries in mathematics and physics	the-ai-expectations-gap
 T19	can language models change people's opinions	subjective-global-opinions-in-language-models	Towards Measuring the Representation of Subjective Global Opinions in Language Models	library	article	baseline:1,dense-minilm:2,hybrid-rrf:1
 T19	can language models change people's opinions	measuring-the-persuasiveness-of-language-models	Measuring the Persuasiveness of Language Models	library	article	baseline:2,dense-minilm:3,hybrid-rrf:2
 T19	can language models change people's opinions	collective-constitutional-ai	Collective Constitutional AI: Aligning a Language Model with Public Input	library	article	baseline:3,dense-minilm:16,hybrid-rrf:6
-T19	can language models change people's opinions	testing-and-mitigating-elections-related-risks	Testing and mitigating elections-related risks	library	article	baseline:4,dense-minilm:4,hybrid-rrf:3
+T19	can language models change people's opinions	testing-and-mitigating-elections-related-risks	Testing and mitigating elections-related risks	library	article	baseline:4,dense-minilm:5,hybrid-rrf:3
 T19	can language models change people's opinions	claudes-character	Claude's Character	library	article	baseline:5,hybrid-rrf:10
 T19	can language models change people's opinions	anthropic-research	Anthropic Research	library	topic	baseline:6,dense-minilm:9,hybrid-rrf:5
 T19	can language models change people's opinions	ai-risks-and-ethics	Risks and Ethics in AI	library	article	baseline:7,hybrid-rrf:17
@@ -616,10 +617,10 @@ T19	can language models change people's opinions	values-in-the-wild	Values in th
 T19	can language models change people's opinions	claude-computes-a-nine-loop-amplitude	Claude computes a nine-loop amplitude in N=4 super-Yang-Mills	library	article	baseline:16
 T19	can language models change people's opinions	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	baseline:13,hybrid-rrf:13
 T19	can language models change people's opinions	introduction-to-artificial-intelligence	Introduction to Artificial Intelligence	library	article	baseline:17
-T19	can language models change people's opinions	model-spec-midtraining	Model Spec Midtraining: Improving How Alignment Training Generalizes	library	article	baseline:18,hybrid-rrf:19
+T19	can language models change people's opinions	model-spec-midtraining	Model Spec Midtraining: Improving How Alignment Training Generalizes	library	article	baseline:18,hybrid-rrf:20
 T19	can language models change people's opinions	reflections-on-qualitative-research	Reflections on Qualitative Research	library	article	baseline:19
 T19	can language models change people's opinions	how-people-ask-claude-for-personal-guidance	How people ask Claude for personal guidance	library	article	baseline:20
-T19	can language models change people's opinions	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	dense-minilm:5,hybrid-rrf:8
+T19	can language models change people's opinions	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	dense-minilm:4,hybrid-rrf:8
 T19	can language models change people's opinions	model-written-evaluations	Discovering Language Model Behaviors with Model-Written Evaluations	library	article	dense-minilm:6,hybrid-rrf:12
 T19	can language models change people's opinions	evaluating-feature-steering	Evaluating feature steering: A case study in mitigating social biases	library	article	dense-minilm:8
 T19	can language models change people's opinions	decomposing-language-models-into-understandable-components	Decomposing Language Models Into Understandable Components	library	article	dense-minilm:10
@@ -635,19 +636,19 @@ T19	can language models change people's opinions	constitutional-ai-harmlessness-
 T19	can language models change people's opinions	specific-versus-general-principles-for-constitutional-ai	Specific versus General Principles for Constitutional AI	library	article	hybrid-rrf:15
 T19	can language models change people's opinions	claude-3-model-card	The Claude 3 Model Family: Opus, Sonnet, Haiku	library	article	hybrid-rrf:16
 T19	can language models change people's opinions	how-claudes-values-vary-by-model-and-language	Claude's values across models and languages	library	article	hybrid-rrf:18
-T19	can language models change people's opinions	measuring-progress-on-scalable-oversight	Measuring Progress on Scalable Oversight for Large Language Models	library	article	hybrid-rrf:20
+T19	can language models change people's opinions	a-general-language-assistant-as-a-laboratory-for-alignment	A General Language Assistant as a Laboratory for Alignment	library	article	hybrid-rrf:19
 T20	political bias and even-handedness in model answers	a3-automated-alignment-agent	A3: An Automated Alignment Agent for Safety Finetuning	library	article	baseline:1,dense-minilm:9,hybrid-rrf:1
 T20	political bias and even-handedness in model answers	claude-fable-5-1-and-mythos-5-1-system-card	System Card: Claude Fable 5.1 & Claude Mythos 5.1	library	article	baseline:2
-T20	political bias and even-handedness in model answers	claude-sonnet-5-5-system-card	System Card: Claude Sonnet 5.5	library	article	baseline:3,hybrid-rrf:12
-T20	political bias and even-handedness in model answers	claude-opus-5-system-card	System Card: Claude Opus 5	library	article	baseline:4,hybrid-rrf:19
-T20	political bias and even-handedness in model answers	evaluating-feature-steering	Evaluating feature steering: A case study in mitigating social biases	library	article	baseline:7,dense-minilm:12,hybrid-rrf:4
-T20	political bias and even-handedness in model answers	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	baseline:5,hybrid-rrf:9
+T20	political bias and even-handedness in model answers	claude-sonnet-5-5-system-card	System Card: Claude Sonnet 5.5	library	article	baseline:3,hybrid-rrf:13
+T20	political bias and even-handedness in model answers	claude-opus-5-system-card	System Card: Claude Opus 5	library	article	baseline:4,hybrid-rrf:20
+T20	political bias and even-handedness in model answers	evaluating-feature-steering	Evaluating feature steering: A case study in mitigating social biases	library	article	baseline:7,dense-minilm:13,hybrid-rrf:4
+T20	political bias and even-handedness in model answers	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	baseline:5,hybrid-rrf:10
 T20	political bias and even-handedness in model answers	claude-sonnet-5-system-card	System Card: Claude Sonnet 5	library	article	baseline:6
 T20	political bias and even-handedness in model answers	model-written-evaluations	Discovering Language Model Behaviors with Model-Written Evaluations	library	article	baseline:8,dense-minilm:3,hybrid-rrf:2
 T20	political bias and even-handedness in model answers	claude-haiku-5-5-system-card	System Card: Claude Haiku 5.5	library	article	baseline:9
 T20	political bias and even-handedness in model answers	claude-3-7-sonnet-system-card	Claude 3.7 Sonnet System Card	library	article	baseline:11
-T20	political bias and even-handedness in model answers	testing-and-mitigating-elections-related-risks	Testing and mitigating elections-related risks	library	article	baseline:12,dense-minilm:5,hybrid-rrf:3
-T20	political bias and even-handedness in model answers	constitutional-ai-harmlessness-from-ai-feedback	Constitutional AI: Harmlessness from AI Feedback	library	article	baseline:13,dense-minilm:20,hybrid-rrf:8
+T20	political bias and even-handedness in model answers	testing-and-mitigating-elections-related-risks	Testing and mitigating elections-related risks	library	article	baseline:12,dense-minilm:6,hybrid-rrf:3
+T20	political bias and even-handedness in model answers	constitutional-ai-harmlessness-from-ai-feedback	Constitutional AI: Harmlessness from AI Feedback	library	article	baseline:13,dense-minilm:20,hybrid-rrf:9
 T20	political bias and even-handedness in model answers	claude-3-model-card	The Claude 3 Model Family: Opus, Sonnet, Haiku	library	article	baseline:16,hybrid-rrf:18
 T20	political bias and even-handedness in model answers	challenges-and-hopes-for-unsupervised-elicitation	3 Challenges and 2 Hopes for the Safety of Unsupervised Elicitation	library	article	baseline:15,hybrid-rrf:14
 T20	political bias and even-handedness in model answers	crawler-architecture	Crawler Architecture	wiki	article	baseline:14
@@ -659,15 +660,15 @@ T20	political bias and even-handedness in model answers	what-a-web-crawler-does	
 T20	political bias and even-handedness in model answers	pagerank	PageRank	wiki	article	baseline:18
 T20	political bias and even-handedness in model answers	how-this-search-works	How This Search Works	library	article	baseline:19
 T20	political bias and even-handedness in model answers	subjective-global-opinions-in-language-models	Towards Measuring the Representation of Subjective Global Opinions in Language Models	library	article	dense-minilm:1,hybrid-rrf:6
-T20	political bias and even-handedness in model answers	discrimination-in-language-model-decisions	Evaluating and Mitigating Discrimination in Language Model Decisions	library	article	dense-minilm:4,hybrid-rrf:7
-T20	political bias and even-handedness in model answers	the-capacity-for-moral-self-correction	The Capacity for Moral Self-Correction in Large Language Models	library	article	dense-minilm:6
-T20	political bias and even-handedness in model answers	anthropic-research	Anthropic Research	library	topic	dense-minilm:7
-T20	political bias and even-handedness in model answers	measuring-the-persuasiveness-of-language-models	Measuring the Persuasiveness of Language Models	library	article	dense-minilm:8,hybrid-rrf:10
+T20	political bias and even-handedness in model answers	measuring-the-persuasiveness-of-language-models	Measuring the Persuasiveness of Language Models	library	article	dense-minilm:4,hybrid-rrf:8
+T20	political bias and even-handedness in model answers	discrimination-in-language-model-decisions	Evaluating and Mitigating Discrimination in Language Model Decisions	library	article	dense-minilm:5,hybrid-rrf:7
+T20	political bias and even-handedness in model answers	the-capacity-for-moral-self-correction	The Capacity for Moral Self-Correction in Large Language Models	library	article	dense-minilm:7
+T20	political bias and even-handedness in model answers	anthropic-research	Anthropic Research	library	topic	dense-minilm:8
 T20	political bias and even-handedness in model answers	stress-testing-model-specs	Stress-Testing Model Specs Reveals Character Differences among Language Models	library	article	dense-minilm:10
 T20	political bias and even-handedness in model answers	claudes-character	Claude's Character	library	article	dense-minilm:11,hybrid-rrf:16
-T20	political bias and even-handedness in model answers	specific-versus-general-principles-for-constitutional-ai	Specific versus General Principles for Constitutional AI	library	article	dense-minilm:13,hybrid-rrf:13
+T20	political bias and even-handedness in model answers	specific-versus-general-principles-for-constitutional-ai	Specific versus General Principles for Constitutional AI	library	article	dense-minilm:12,hybrid-rrf:12
 T20	political bias and even-handedness in model answers	a-general-language-assistant-as-a-laboratory-for-alignment	A General Language Assistant as a Laboratory for Alignment	library	article	dense-minilm:14,hybrid-rrf:15
-T20	political bias and even-handedness in model answers	sabotage-evaluations-for-frontier-models	Sabotage Evaluations for Frontier Models	library	article	dense-minilm:15,hybrid-rrf:20
+T20	political bias and even-handedness in model answers	sabotage-evaluations-for-frontier-models	Sabotage Evaluations for Frontier Models	library	article	dense-minilm:15,hybrid-rrf:19
 T20	political bias and even-handedness in model answers	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	dense-minilm:16
 T20	political bias and even-handedness in model answers	measuring-faithfulness-in-chain-of-thought-reasoning	Measuring Faithfulness in Chain-of-Thought Reasoning	library	article	dense-minilm:17
 T20	political bias and even-handedness in model answers	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	dense-minilm:19
@@ -960,15 +961,15 @@ T30	statistical error bars for language model evaluation results	a-statistical-a
 T30	statistical error bars for language model evaluation results	measuring-the-persuasiveness-of-language-models	Measuring the Persuasiveness of Language Models	library	article	baseline:2,hybrid-rrf:7
 T30	statistical error bars for language model evaluation results	discrimination-in-language-model-decisions	Evaluating and Mitigating Discrimination in Language Model Decisions	library	article	baseline:3,dense-minilm:13,hybrid-rrf:2
 T30	statistical error bars for language model evaluation results	building-and-evaluating-alignment-auditing-agents	Building and evaluating alignment auditing agents	library	article	baseline:4
-T30	statistical error bars for language model evaluation results	raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet	Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet	library	article	baseline:5,hybrid-rrf:12
+T30	statistical error bars for language model evaluation results	raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet	Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet	library	article	baseline:5,hybrid-rrf:13
 T30	statistical error bars for language model evaluation results	automated-alignment-researchers	Automated Alignment Researchers: Using large language models to scale scalable oversight	library	article	baseline:6,hybrid-rrf:5
 T30	statistical error bars for language model evaluation results	the-capacity-for-moral-self-correction	The Capacity for Moral Self-Correction in Large Language Models	library	article	baseline:7,dense-minilm:9,hybrid-rrf:3
 T30	statistical error bars for language model evaluation results	data-visualization-tools	Tools for Visualizing Data	library	article	baseline:8
 T30	statistical error bars for language model evaluation results	many-shot-jailbreaking	Many-shot Jailbreaking	library	article	baseline:11
-T30	statistical error bars for language model evaluation results	collective-constitutional-ai	Collective Constitutional AI: Aligning a Language Model with Public Input	library	article	baseline:10,hybrid-rrf:9
+T30	statistical error bars for language model evaluation results	collective-constitutional-ai	Collective Constitutional AI: Aligning a Language Model with Public Input	library	article	baseline:10,hybrid-rrf:10
 T30	statistical error bars for language model evaluation results	circuits-updates-april-2024	Circuits Updates – April 2024	library	article	baseline:9
 T30	statistical error bars for language model evaluation results	data-visualization-best-practices	Best Practices for Visualizing Data	library	article	baseline:13
-T30	statistical error bars for language model evaluation results	red-teaming-language-models-to-reduce-harms	Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned	library	article	baseline:12,hybrid-rrf:13
+T30	statistical error bars for language model evaluation results	red-teaming-language-models-to-reduce-harms	Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned	library	article	baseline:12,hybrid-rrf:9
 T30	statistical error bars for language model evaluation results	subliminal-learning	Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data	library	article	baseline:14
 T30	statistical error bars for language model evaluation results	computer-vision	Computer Vision	library	article	baseline:15
 T30	statistical error bars for language model evaluation results	how-claude-performs-on-robotics-tasks	How Claude performs on robotics tasks	library	article	baseline:17
@@ -994,7 +995,7 @@ T30	statistical error bars for language model evaluation results	auditing-langua
 T30	statistical error bars for language model evaluation results	measuring-progress-on-scalable-oversight	Measuring Progress on Scalable Oversight for Large Language Models	library	article	dense-minilm:18
 T30	statistical error bars for language model evaluation results	alignment-faking-in-large-language-models	Alignment faking in large language models	library	article	dense-minilm:19
 T30	statistical error bars for language model evaluation results	spelling-correction	Spelling Correction and Phonetic Matching	wiki	article	dense-minilm:20
-T30	statistical error bars for language model evaluation results	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	hybrid-rrf:10
+T30	statistical error bars for language model evaluation results	claude-2-model-card	Model Card and Evaluations for Claude Models	library	article	hybrid-rrf:12
 T30	statistical error bars for language model evaluation results	natural-language-processing	Natural Language Processing	library	article	hybrid-rrf:14
 T30	statistical error bars for language model evaluation results	testing-and-mitigating-elections-related-risks	Testing and mitigating elections-related risks	library	article	hybrid-rrf:17
 T30	statistical error bars for language model evaluation results	circuits-updates-september-2025	Circuits Updates – September 2025	library	article	hybrid-rrf:18
@@ -1073,15 +1074,15 @@ T32	supervising AI systems that are more capable than humans	generative-ai	Gener
 T32	supervising AI systems that are more capable than humans	written-principles-and-model-behavior	Written Principles and Model Behavior: An Evidence Map	library	article	hybrid-rrf:18
 T33	how to choose between models without overfitting	boosting	Boosting	library	article	baseline:1,hybrid-rrf:7
 T33	how to choose between models without overfitting	symbolic-regression	Symbolic Regression	wiki	article	baseline:3,hybrid-rrf:13
-T33	how to choose between models without overfitting	multilayer-perceptron	The Multilayer Perceptron	library	article	baseline:2,dense-minilm:16,hybrid-rrf:5
+T33	how to choose between models without overfitting	multilayer-perceptron	The Multilayer Perceptron	library	article	baseline:2,dense-minilm:15,hybrid-rrf:4
 T33	how to choose between models without overfitting	bias-variance-tradeoff	The Bias-Variance Tradeoff	library	article	baseline:4,dense-minilm:4,hybrid-rrf:1
-T33	how to choose between models without overfitting	introduction-to-decision-trees	Introduction to Decision Trees	library	article	baseline:5,dense-minilm:17,hybrid-rrf:8
+T33	how to choose between models without overfitting	introduction-to-decision-trees	Introduction to Decision Trees	library	article	baseline:5,dense-minilm:16,hybrid-rrf:8
 T33	how to choose between models without overfitting	training-validation-and-test-sets	Training, Validation, and Test Sets	library	article	baseline:6,dense-minilm:11,hybrid-rrf:6
-T33	how to choose between models without overfitting	multiple-linear-regression	Multiple Linear Regression	library	article	baseline:7,dense-minilm:9,hybrid-rrf:4
+T33	how to choose between models without overfitting	multiple-linear-regression	Multiple Linear Regression	library	article	baseline:7,dense-minilm:9,hybrid-rrf:5
 T33	how to choose between models without overfitting	random-forests	Random Forests	library	article	baseline:8,hybrid-rrf:11
 T33	how to choose between models without overfitting	bootstrap-method	The Bootstrap Method	library	article	baseline:9,hybrid-rrf:16
 T33	how to choose between models without overfitting	probabilistic-latent-semantic-analysis	Probabilistic Latent Semantic Analysis	wiki	article	baseline:15
-T33	how to choose between models without overfitting	machine-learning-overview	Machine Learning	library	article	baseline:10,dense-minilm:14,hybrid-rrf:9
+T33	how to choose between models without overfitting	machine-learning-overview	Machine Learning	library	article	baseline:10,dense-minilm:18,hybrid-rrf:9
 T33	how to choose between models without overfitting	stacking	Stacking	library	article	baseline:13,dense-minilm:3,hybrid-rrf:3
 T33	how to choose between models without overfitting	model-selection	Model Selection	library	article	baseline:14,dense-minilm:1,hybrid-rrf:2
 T33	how to choose between models without overfitting	superposition-memorization-and-double-descent	Superposition, Memorization, and Double Descent	library	article	baseline:11
@@ -1099,8 +1100,8 @@ T33	how to choose between models without overfitting	data-science	Data Science	l
 T33	how to choose between models without overfitting	a-diff-tool-for-ai	A “diff” tool for AI: Finding behavioral differences in new models	library	article	dense-minilm:8
 T33	how to choose between models without overfitting	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	dense-minilm:10
 T33	how to choose between models without overfitting	teaching-ai-to-build-scientific-models	Teaching AI to build scientific models	library	article	dense-minilm:13
-T33	how to choose between models without overfitting	question-decomposition-improves-faithfulness	Question Decomposition Improves the Faithfulness of Model-Generated Reasoning	library	article	dense-minilm:15
-T33	how to choose between models without overfitting	comparing-ranking-models	Comparing Ranking Models	wiki	article	dense-minilm:18,hybrid-rrf:18
+T33	how to choose between models without overfitting	question-decomposition-improves-faithfulness	Question Decomposition Improves the Faithfulness of Model-Generated Reasoning	library	article	dense-minilm:14
+T33	how to choose between models without overfitting	comparing-ranking-models	Comparing Ranking Models	wiki	article	dense-minilm:17,hybrid-rrf:18
 T33	how to choose between models without overfitting	classification-loss-functions	Loss Functions for Classification	library	article	dense-minilm:19,hybrid-rrf:14
 T33	how to choose between models without overfitting	roc-curves-for-diagnostic-tests	ROC Curves for Diagnostic Tests	wiki	article	dense-minilm:20,hybrid-rrf:19
 T33	how to choose between models without overfitting	bagging	Bagging	library	article	hybrid-rrf:17
@@ -1223,7 +1224,7 @@ T37	how self-attention works in a GPT implementation	anthropic-research	Anthropi
 T37	how self-attention works in a GPT implementation	activation-functions	Nonlinear Activation Functions	library	article	baseline:15
 T37	how self-attention works in a GPT implementation	signs-of-introspection-in-large-language-models	Emergent Introspective Awareness in Large Language Models	library	article	baseline:16
 T37	how self-attention works in a GPT implementation	circuit-tracing-revealing-computational-graphs	Circuit Tracing: Revealing Computational Graphs in Language Models	library	article	baseline:17,dense-minilm:17,hybrid-rrf:10
-T37	how self-attention works in a GPT implementation	learning-from-repeated-data	Scaling Laws and Interpretability of Learning from Repeated Data	library	article	baseline:18,hybrid-rrf:17
+T37	how self-attention works in a GPT implementation	learning-from-repeated-data	Scaling Laws and Interpretability of Learning from Repeated Data	library	article	baseline:18,hybrid-rrf:18
 T37	how self-attention works in a GPT implementation	softmax-linear-units	Softmax Linear Units	library	article	baseline:19
 T37	how self-attention works in a GPT implementation	many-shot-jailbreaking	Many-shot Jailbreaking	library	article	
 T37	how self-attention works in a GPT implementation	circuits-updates-july-2023	Circuits Updates – July 2023	library	article	dense-minilm:13,hybrid-rrf:11
@@ -1231,7 +1232,7 @@ T37	how self-attention works in a GPT implementation	sentence-and-passage-encode
 T37	how self-attention works in a GPT implementation	tiny-shakespeare-data-pipeline	Tiny Shakespeare Data Pipeline	library	article	baseline:20,hybrid-rrf:19
 T37	how self-attention works in a GPT implementation	fine-tuned-lie-detectors-failed-to-generalize	Fine-Tuned Lie Detectors Failed to Generalize	library	article	dense-minilm:5,hybrid-rrf:14
 T37	how self-attention works in a GPT implementation	progress-on-attention	Progress on Attention	library	article	dense-minilm:6,hybrid-rrf:9
-T37	how self-attention works in a GPT implementation	tracing-attention-computation-through-feature-interactions	Tracing Attention Computation Through Feature Interactions	library	article	dense-minilm:7,hybrid-rrf:18
+T37	how self-attention works in a GPT implementation	tracing-attention-computation-through-feature-interactions	Tracing Attention Computation Through Feature Interactions	library	article	dense-minilm:7,hybrid-rrf:17
 T37	how self-attention works in a GPT implementation	subliminal-learning	Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data	library	article	dense-minilm:9,hybrid-rrf:20
 T37	how self-attention works in a GPT implementation	headvis	HeadVis: An Interactive Tool For Investigating Attention Heads	library	article	dense-minilm:10,hybrid-rrf:16
 T37	how self-attention works in a GPT implementation	prompt-engineering	Prompt Engineering	library	article	dense-minilm:11
@@ -1275,7 +1276,7 @@ T38	why does BM25 saturate term frequency	term-statistics	Term Statistics: Zipf'
 T39	how do search engines handle misspelled queries	how-web-search-answers-a-query	How a Web Search Engine Answers a Query	wiki	article	baseline:1,dense-minilm:1,hybrid-rrf:1
 T39	how do search engines handle misspelled queries	how-this-search-works	How This Search Works	library	article	baseline:2,dense-minilm:2,hybrid-rrf:2
 T39	how do search engines handle misspelled queries	spelling-correction	Spelling Correction and Phonetic Matching	wiki	article	baseline:4,dense-minilm:3,hybrid-rrf:3
-T39	how do search engines handle misspelled queries	simple-sql-queries	Simple SQL Queries	library	article	baseline:3,hybrid-rrf:19
+T39	how do search engines handle misspelled queries	simple-sql-queries	Simple SQL Queries	library	article	baseline:3,hybrid-rrf:18
 T39	how do search engines handle misspelled queries	building-an-indexing-pipeline	Building an Indexing Pipeline	wiki	article	baseline:5,dense-minilm:8,hybrid-rrf:4
 T39	how do search engines handle misspelled queries	tokenization	Tokenization	wiki	article	baseline:8,hybrid-rrf:11
 T39	how do search engines handle misspelled queries	text-processing-and-indexing	Text Processing and Indexing	wiki	topic	baseline:7,hybrid-rrf:9
@@ -1286,7 +1287,7 @@ T39	how do search engines handle misspelled queries	search-at-scale	Search at Sc
 T39	how do search engines handle misspelled queries	parsing-boolean-queries	Parsing and Evaluating Boolean Queries	wiki	article	baseline:12,dense-minilm:5,hybrid-rrf:5
 T39	how do search engines handle misspelled queries	what-is-information-retrieval	What Information Retrieval Is	wiki	article	baseline:14,dense-minilm:20,hybrid-rrf:10
 T39	how do search engines handle misspelled queries	history-of-information-retrieval	A History of Information Retrieval	wiki	article	baseline:15,hybrid-rrf:14
-T39	how do search engines handle misspelled queries	inverted-index	The Inverted Index	wiki	article	baseline:17,hybrid-rrf:18
+T39	how do search engines handle misspelled queries	inverted-index	The Inverted Index	wiki	article	baseline:17,hybrid-rrf:19
 T39	how do search engines handle misspelled queries	text-classification-problem	The Text Classification Problem	wiki	article	baseline:18
 T39	how do search engines handle misspelled queries	postings-intersection	Intersecting Postings Lists	wiki	article	
 T39	how do search engines handle misspelled queries	how-ai-assistance-impacts-the-formation-of-coding-skills	How AI Impacts Skill Formation	library	article	baseline:16
@@ -1326,7 +1327,7 @@ T40	measuring search quality when relevance is graded	claude-mythos-preview-syst
 T40	measuring search quality when relevance is graded	building-and-evaluating-alignment-auditing-agents	Building and evaluating alignment auditing agents	library	article	
 T40	measuring search quality when relevance is graded	comparing-ranking-models	Comparing Ranking Models	wiki	article	hybrid-rrf:18
 T40	measuring search quality when relevance is graded	diffuse-ai-control-on-fuzzy-tasks	Diffuse AI Control on Fuzzy Tasks	library	article	
-T40	measuring search quality when relevance is graded	ranked-retrieval-evaluation	Evaluating Ranked Results	wiki	article	hybrid-rrf:20
+T40	measuring search quality when relevance is graded	ranked-retrieval-evaluation	Evaluating Ranked Results	wiki	article	hybrid-rrf:19
 T40	measuring search quality when relevance is graded	ranking-svm	Ranking SVM	library	article	baseline:2,hybrid-rrf:12
 T40	measuring search quality when relevance is graded	user-models-for-retrieval-metrics	User Models Behind Retrieval Metrics: RBP and ERR	wiki	article	baseline:3,dense-minilm:10,hybrid-rrf:2
 T40	measuring search quality when relevance is graded	dense-passage-retrieval	Dense Passage Retrieval	library	article	baseline:4,hybrid-rrf:7
@@ -1334,7 +1335,7 @@ T40	measuring search quality when relevance is graded	evaluating-embedding-model
 T40	measuring search quality when relevance is graded	retrieval-evaluation	Retrieval Evaluation	wiki	topic	baseline:15,dense-minilm:2,hybrid-rrf:3
 T40	measuring search quality when relevance is graded	hard-negatives-and-distillation	Hard Negatives and Distillation	library	article	baseline:16
 T40	measuring search quality when relevance is graded	learning-to-rank	Learning to Rank	wiki	article	baseline:18
-T40	measuring search quality when relevance is graded	ranknet	RankNet	library	article	hybrid-rrf:19
+T40	measuring search quality when relevance is graded	ranknet	RankNet	library	article	hybrid-rrf:20
 T40	measuring search quality when relevance is graded	result-diversification	Result Diversification	library	article	baseline:17,dense-minilm:12,hybrid-rrf:9
 T40	measuring search quality when relevance is graded	relevance-feedback	Relevance Feedback	wiki	article	dense-minilm:3
 T40	measuring search quality when relevance is graded	probability-for-information-retrieval	Probability for Information Retrieval	wiki	article	dense-minilm:4
@@ -1420,7 +1421,7 @@ T43	topic models for discovering themes in documents	introducing-anthropic-inter
 T43	topic models for discovering themes in documents	tracing-model-outputs-to-the-training-data	Tracing Model Outputs to the Training Data	library	article	baseline:3
 T43	topic models for discovering themes in documents	latent-dirichlet-allocation	Latent Dirichlet Allocation	wiki	article	baseline:7,dense-minilm:3,hybrid-rrf:2
 T43	topic models for discovering themes in documents	llm-generalization-with-influence-functions	Studying Large Language Model Generalization with Influence Functions	library	article	baseline:8,hybrid-rrf:14
-T43	topic models for discovering themes in documents	enterprise-personal-and-product-search	Enterprise, Personal, and Product Search	wiki	article	baseline:12,hybrid-rrf:19
+T43	topic models for discovering themes in documents	enterprise-personal-and-product-search	Enterprise, Personal, and Product Search	wiki	article	baseline:12
 T43	topic models for discovering themes in documents	natural-language-processing	Natural Language Processing	library	article	baseline:9,hybrid-rrf:5
 T43	topic models for discovering themes in documents	public-key-cryptography	Public-Key Cryptography	wiki	topic	baseline:11
 T43	topic models for discovering themes in documents	cppns-and-hyperneat	CPPNs and HyperNEAT	wiki	article	baseline:6
@@ -1444,9 +1445,9 @@ T43	topic models for discovering themes in documents	variational-inference-for-l
 T43	topic models for discovering themes in documents	monitoring-websites	Monitoring Websites	wiki	article	dense-minilm:12
 T43	topic models for discovering themes in documents	hierarchical-clustering	Hierarchical Clustering	wiki	article	dense-minilm:13
 T43	topic models for discovering themes in documents	hits	HITS: Hubs and Authorities	wiki	article	dense-minilm:14
-T43	topic models for discovering themes in documents	vector-space-model	The Vector Space Model	wiki	topic	dense-minilm:15,hybrid-rrf:20
+T43	topic models for discovering themes in documents	vector-space-model	The Vector Space Model	wiki	topic	dense-minilm:15,hybrid-rrf:19
 T43	topic models for discovering themes in documents	vector-space-model-limits	Strengths and Limits of the Vector Space Model	wiki	article	dense-minilm:16
-T43	topic models for discovering themes in documents	search-applications	Search Applications	wiki	article	dense-minilm:17
+T43	topic models for discovering themes in documents	search-applications	Search Applications	wiki	article	dense-minilm:17,hybrid-rrf:20
 T43	topic models for discovering themes in documents	text-classification	Text Classification	wiki	topic	dense-minilm:18
 T43	topic models for discovering themes in documents	term-statistics	Term Statistics: Zipf's Law and Heaps' Law	wiki	article	dense-minilm:19
 T43	topic models for discovering themes in documents	feature-selection	Feature Selection	wiki	article	dense-minilm:20
@@ -1456,28 +1457,28 @@ T44	naive bayes for classifying text	bernoulli-naive-bayes	The Bernoulli Model a
 T44	naive bayes for classifying text	text-classification	Text Classification	wiki	topic	baseline:4,dense-minilm:4,hybrid-rrf:3
 T44	naive bayes for classifying text	vector-space-classification	Vector Space Classification	wiki	article	baseline:3,dense-minilm:6,hybrid-rrf:4
 T44	naive bayes for classifying text	classification-evaluation	Evaluating Classifiers	wiki	article	baseline:6,dense-minilm:5,hybrid-rrf:6
-T44	naive bayes for classifying text	introduction-to-supervised-learning	Introduction to Supervised Learning	library	article	baseline:5,dense-minilm:15,hybrid-rrf:8
+T44	naive bayes for classifying text	introduction-to-supervised-learning	Introduction to Supervised Learning	library	article	baseline:5,dense-minilm:14,hybrid-rrf:8
 T44	naive bayes for classifying text	text-classification-problem	The Text Classification Problem	wiki	article	baseline:7,dense-minilm:3,hybrid-rrf:5
-T44	naive bayes for classifying text	binary-classification-metrics	Binary Classification Metrics	library	article	baseline:8,hybrid-rrf:13
+T44	naive bayes for classifying text	binary-classification-metrics	Binary Classification Metrics	library	article	baseline:8,hybrid-rrf:10
 T44	naive bayes for classifying text	goodreads-rating-prediction	Predicting Star Ratings from Review Text	wiki	article	baseline:9,dense-minilm:13,hybrid-rrf:9
 T44	naive bayes for classifying text	feature-selection	Feature Selection	wiki	article	baseline:10,dense-minilm:8,hybrid-rrf:7
 T44	naive bayes for classifying text	classification-loss-functions	Loss Functions for Classification	library	article	baseline:11
-T44	naive bayes for classifying text	data-science	Data Science	library	topic	baseline:13,dense-minilm:17,hybrid-rrf:11
+T44	naive bayes for classifying text	data-science	Data Science	library	topic	baseline:13,dense-minilm:17,hybrid-rrf:12
 T44	naive bayes for classifying text	stacking	Stacking	library	article	baseline:14
 T44	naive bayes for classifying text	generative-ai	Generative AI	library	article	baseline:15
 T44	naive bayes for classifying text	k-nearest-neighbors	K-Nearest Neighbors	library	article	baseline:17
 T44	naive bayes for classifying text	probability-fundamentals	Probability Fundamentals	library	article	baseline:18
 T44	naive bayes for classifying text	conditional-probability-and-total-probability	Conditional Probability and the Law of Total Probability	wiki	article	
 T44	naive bayes for classifying text	language-models-mostly-know-what-they-know	Language Models (Mostly) Know What They Know	library	article	baseline:20
-T44	naive bayes for classifying text	probability-for-information-retrieval	Probability for Information Retrieval	wiki	article	dense-minilm:10,hybrid-rrf:12
+T44	naive bayes for classifying text	probability-for-information-retrieval	Probability for Information Retrieval	wiki	article	dense-minilm:10,hybrid-rrf:13
 T44	naive bayes for classifying text	search-applications	Search Applications	wiki	article	dense-minilm:7,hybrid-rrf:14
-T44	naive bayes for classifying text	binary-independence-model	Binary Independence Model	wiki	article	baseline:12,dense-minilm:18,hybrid-rrf:10
+T44	naive bayes for classifying text	binary-independence-model	Binary Independence Model	wiki	article	baseline:12,dense-minilm:18,hybrid-rrf:11
 T44	naive bayes for classifying text	likelihood-function	The Likelihood Function	library	article	baseline:16,hybrid-rrf:20
 T44	naive bayes for classifying text	model-based-clustering	Model-Based Clustering and the EM Algorithm	wiki	article	baseline:19,hybrid-rrf:17
 T44	naive bayes for classifying text	probabilistic-retrieval	Probabilistic Retrieval	wiki	topic	dense-minilm:9,hybrid-rrf:15
 T44	naive bayes for classifying text	building-an-indexing-pipeline	Building an Indexing Pipeline	wiki	article	dense-minilm:11
 T44	naive bayes for classifying text	natural-language-processing	Natural Language Processing	library	article	dense-minilm:12,hybrid-rrf:16
-T44	naive bayes for classifying text	dictionary-compression	Dictionary Compression	wiki	article	dense-minilm:14
+T44	naive bayes for classifying text	dictionary-compression	Dictionary Compression	wiki	article	dense-minilm:15
 T44	naive bayes for classifying text	term-statistics	Term Statistics: Zipf's Law and Heaps' Law	wiki	article	dense-minilm:16
 T44	naive bayes for classifying text	learning-to-rank	Learning to Rank	wiki	article	dense-minilm:19,hybrid-rrf:19
 T44	naive bayes for classifying text	document-delineation	From Bytes to Documents	wiki	article	dense-minilm:20
@@ -1673,7 +1674,7 @@ T51	using large language models inside evolutionary search	one-fifth-success-rul
 T51	using large language models inside evolutionary search	history-of-evolutionary-computation	History of Evolutionary Computation	wiki	article	baseline:10,hybrid-rrf:11
 T51	using large language models inside evolutionary search	what-is-evolutionary-computation	The Evolutionary Algorithm Loop	wiki	article	baseline:12,dense-minilm:16,hybrid-rrf:7
 T51	using large language models inside evolutionary search	schema-theorem	Holland's Schema Theorem	wiki	article	baseline:16,hybrid-rrf:16
-T51	using large language models inside evolutionary search	master-slave-parallel-evaluation	Master-Slave Parallel Evaluation	wiki	article	baseline:14,hybrid-rrf:17
+T51	using large language models inside evolutionary search	master-slave-parallel-evaluation	Master-Slave Parallel Evaluation	wiki	article	baseline:14,hybrid-rrf:18
 T51	using large language models inside evolutionary search	natural-selection-for-computer-scientists	Natural Selection for Computer Scientists	wiki	article	baseline:18
 T51	using large language models inside evolutionary search	evolutionary-robotics	Evolutionary Robotics	wiki	article	baseline:13
 T51	using large language models inside evolutionary search	evolutionary-neural-architecture-search	Evolutionary Neural Architecture Search	wiki	article	baseline:17,dense-minilm:6,hybrid-rrf:4
@@ -1687,7 +1688,7 @@ T51	using large language models inside evolutionary search	evolutionary-computin
 T51	using large language models inside evolutionary search	evolution-strategies	Evolution Strategies	wiki	topic	dense-minilm:5,hybrid-rrf:6
 T51	using large language models inside evolutionary search	llm-generalization-with-influence-functions	Studying Large Language Model Generalization with Influence Functions	library	article	dense-minilm:8
 T51	using large language models inside evolutionary search	alignment-faking-in-large-language-models	Alignment faking in large language models	library	article	dense-minilm:9
-T51	using large language models inside evolutionary search	language-models-for-retrieval	Language Models for Retrieval	wiki	article	dense-minilm:11,hybrid-rrf:18
+T51	using large language models inside evolutionary search	language-models-for-retrieval	Language Models for Retrieval	wiki	article	dense-minilm:11,hybrid-rrf:17
 T51	using large language models inside evolutionary search	on-the-biology-of-a-large-language-model	On the Biology of a Large Language Model	library	article	dense-minilm:12
 T51	using large language models inside evolutionary search	tracing-the-thoughts-of-a-large-language-model	Tracing the thoughts of a large language model	library	article	dense-minilm:13
 T51	using large language models inside evolutionary search	abstractive-red-teaming-of-character	Abstractive Red-Teaming of Language Model Character	library	article	dense-minilm:14
@@ -1883,15 +1884,15 @@ T57	when are the integers modulo n a field	ideals-and-quotient-rings	Ideals and 
 T57	when are the integers modulo n a field	subrings-and-direct-products	Subrings and Direct Products of Rings	wiki	article	baseline:7,dense-minilm:20,hybrid-rrf:13
 T57	when are the integers modulo n a field	polynomial-quotient-rings	Congruence-Class Arithmetic in Polynomial Rings	wiki	article	baseline:13,dense-minilm:16,hybrid-rrf:14
 T57	when are the integers modulo n a field	rsa-cryptosystem	The RSA Cryptosystem	wiki	article	baseline:14
-T57	when are the integers modulo n a field	basic-properties-of-rings	Basic Properties of Rings	wiki	article	baseline:16,hybrid-rrf:19
+T57	when are the integers modulo n a field	basic-properties-of-rings	Basic Properties of Rings	wiki	article	baseline:16,hybrid-rrf:20
 T57	when are the integers modulo n a field	congruence-modulo-a-polynomial	Congruence Modulo a Polynomial	wiki	article	baseline:15,dense-minilm:2,hybrid-rrf:7
 T57	when are the integers modulo n a field	ring-homomorphisms	Ring Homomorphisms and Isomorphisms	wiki	article	baseline:12,dense-minilm:8,hybrid-rrf:10
-T57	when are the integers modulo n a field	ideals-and-principal-ideal-domains	Ideals and Principal Ideal Domains	wiki	article	baseline:18,hybrid-rrf:20
+T57	when are the integers modulo n a field	ideals-and-principal-ideal-domains	Ideals and Principal Ideal Domains	wiki	article	baseline:17,hybrid-rrf:18
 T57	when are the integers modulo n a field	congruence-and-modular-arithmetic	Congruence and Modular Arithmetic	wiki	topic	baseline:19,dense-minilm:7,hybrid-rrf:12
 T57	when are the integers modulo n a field	finite-fields-and-field-extensions	Building Fields from Irreducible Polynomials	wiki	article	dense-minilm:1,hybrid-rrf:9
 T57	when are the integers modulo n a field	definition-of-a-ring	Rings: Definition and Examples	wiki	article	
-T57	when are the integers modulo n a field	definition-of-a-group	Groups: Definition and First Examples	wiki	article	baseline:17
-T57	when are the integers modulo n a field	polynomial-division-algorithm	Polynomial Division over a Field	wiki	article	baseline:20,dense-minilm:19,hybrid-rrf:18
+T57	when are the integers modulo n a field	definition-of-a-group	Groups: Definition and First Examples	wiki	article	baseline:18
+T57	when are the integers modulo n a field	polynomial-division-algorithm	Polynomial Division over a Field	wiki	article	baseline:20,dense-minilm:19,hybrid-rrf:19
 T57	when are the integers modulo n a field	modular-arithmetic	The Integers Modulo n	wiki	article	dense-minilm:6,hybrid-rrf:17
 T57	when are the integers modulo n a field	fundamental-theorem-of-arithmetic	Primes and the Fundamental Theorem of Arithmetic	wiki	article	dense-minilm:9
 T57	when are the integers modulo n a field	arithmetic-in-the-integers	Arithmetic in the Integers	wiki	topic	dense-minilm:14
