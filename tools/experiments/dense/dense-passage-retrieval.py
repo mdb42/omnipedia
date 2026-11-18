@@ -479,7 +479,7 @@ lower_when_3 = sum(u < r['ndcg10'] - 1e-12 for u, r in zip(upper, sm['dense']))
 print('   queries for which grading every unjudged page 3 gives a LOWER nDCG@10 than grading them 0:', lower_when_3)
 chk(lower_when_3, '4', 'queries where the all-3 grading is below the all-0 grading')
 # the pool: every judged pair came from the live ranker's own top 20
-pool_rows = [l.split('\t') for l in (encode.ROOT / 'tools' / 'search' / 'eval' / 'pool.tsv').read_text(encoding='utf-8').splitlines()
+pool_rows = [l.split('\t') for l in encode.importlib.import_module('metrics').read_text(encode.ROOT / 'tools' / 'search' / 'eval' / 'pool.tsv', encode.EVAL_COMMIT).splitlines()
              if l.strip() and not l.startswith('#')][1:]
 assert len(pool_rows) == 1200 and all(r[-1].startswith('baseline:') and ';' not in r[-1] and ',' not in r[-1] for r in pool_rows)
 assert all(1 <= int(r[-1].split(':')[1]) <= 20 for r in pool_rows)

@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SNAP = HERE / "data" / "site_bm25f.json"
 BASE_COMMIT = "643484d"
+EVAL_COMMIT = "b5416d8"   # the judgments the page reports (before the 2026-11-17 re-pool), read from git
 FIELDS = ("title", "summary", "headings", "body", "math")
 HAND = np.array([12.0, 1.0, 4.0, 1.0, 0.1])
 K1 = 1.2
@@ -78,7 +79,7 @@ def rebuild():
     index = S.SearchIndex(pages)
     assert tuple(S.FIELDS) == FIELDS and S.K1 == K1 and [S.WEIGHTS[f] for f in FIELDS] == HAND.tolist()
     slug_doc = {d["slug"]: i for i, d in enumerate(index.docs)}
-    qrels = metrics.qrels()
+    qrels = metrics.qrels(at=EVAL_COMMIT)
     out = {"commit": BASE_COMMIT, "pages": len(pages), "queries": []}
     full = {}
     for row in metrics.topical_set():
@@ -261,7 +262,10 @@ def main():
     # the pool: every judged pair is in the live BM25F ranker's pooled top 20 (tools/search/eval/pool.tsv)
     import csv
     ev = ROOT / "tools" / "search" / "eval"
-    pool = [r for r in csv.reader(open(ev / "pool.tsv", encoding="utf-8"), delimiter="\t") if r and not r[0].startswith("#") and r[0] != "qid"]
+    sys.path.insert(0, str(ev))
+    import metrics
+    pool = [r for r in csv.reader(metrics.read_text(ev / "pool.tsv", EVAL_COMMIT).splitlines(), delimiter="\t")
+            if r and not r[0].startswith("#") and r[0] != "qid"]
     assert all(r[6].split(":")[0] == "baseline" and ";" not in r[6] and "," not in r[6] for r in pool)
     per_q = {}
     for r in pool:
@@ -271,7 +275,8 @@ def main():
     judged_pairs = {(q["qid"], d["slug"]) for q in snap["queries"] for d in q["docs"]}
     assert judged_pairs <= pooled and len(pooled - judged_pairs) == 1
     chk(f"the top 20 that BM25F with the hand-tuned weights returned, and nothing else (one of the {len(pooled):,} pooled pages", True, "")
-    qr = [r for r in csv.reader(open(ev / "qrels.tsv", encoding="utf-8"), delimiter="\t") if r and r[0] != "qid"]
+    qr = [r for r in csv.reader(metrics.read_text(ev / "qrels.tsv", EVAL_COMMIT).splitlines(), delimiter="\t")
+          if r and r[0] != "qid" and not r[0].startswith("#")]
     by_judge = {}
     for r in qr:
         by_judge.setdefault(r[3], set()).add((r[0], r[1]))

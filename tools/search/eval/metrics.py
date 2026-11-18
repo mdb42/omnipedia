@@ -27,8 +27,19 @@ SEED = 20261113
 REL = 2  # grade at or above which a page counts as relevant for recall
 
 
-def read_tsv(path):
-    lines = [l for l in Path(path).read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')]
+def read_text(path, at=None):
+    """A file's text; with at=<commit>, as it was at that commit (from git), so that a script can keep
+    reporting the judgments it was written from after qrels.tsv or pool.tsv grow."""
+    if at is None:
+        return Path(path).read_text(encoding='utf-8')
+    import subprocess
+    root = HERE.parents[2]
+    rel = Path(path).resolve().relative_to(root).as_posix()
+    return subprocess.run(['git', '-C', str(root), 'show', f'{at}:{rel}'], capture_output=True, check=True).stdout.decode('utf-8')
+
+
+def read_tsv(path, at=None):
+    lines = [l for l in read_text(path, at).splitlines() if l.strip() and not l.startswith('#')]
     head = lines[0].split('\t')
     return [dict(zip(head, l.split('\t'))) for l in lines[1:]]
 
@@ -50,13 +61,14 @@ def topical_set():
     return read_tsv(HERE / 'topical.tsv')
 
 
-def qrels(judge=None):
-    """{qid: {slug: grade}}; grades averaged over judges unless judge is given."""
+def qrels(judge=None, at=None):
+    """{qid: {slug: grade}}; grades averaged over judges unless judge is given; at=<commit> reads the
+    judgments as they were at that commit."""
     path = HERE / 'qrels.tsv'
-    if not path.exists():
+    if at is None and not path.exists():
         return {}
     acc = defaultdict(lambda: defaultdict(list))
-    for r in read_tsv(path):
+    for r in read_tsv(path, at):
         if judge and r.get('judge') != judge:
             continue
         acc[r['qid']][r['slug']].append(float(r['grade']))
