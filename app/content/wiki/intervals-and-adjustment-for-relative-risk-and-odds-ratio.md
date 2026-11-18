@@ -197,7 +197,7 @@ referred to the standard normal distribution, or its square to the chi-square di
 
 $$z_{\text{MH}} = \frac{271 - 242.10}{\sqrt{111.28}} = 2.74,$$
 
-and 2.69 with the correction. The two-sided $p$-values are 0.006 and 0.007. After adjustment for age the association is much weaker than the crude one but still distinguishable from none. With one table, the uncorrected statistic is the pooled two-proportion $z$ of [[comparing-two-proportions|Comparing Two Proportions]] multiplied by $\sqrt{(n - 1)/n}$, which the script confirms on three tables of this unit.
+and 2.69 with the correction. The two-sided $p$-values are 0.006 and 0.007. After adjustment for age the association is much weaker than the crude one but still distinguishable from none. [[mantel-haenszel-test|The Mantel–Haenszel Test]] derives the test and proves when its normal reference distribution may be trusted. With one table, the uncorrected statistic is the pooled two-proportion $z$ of [[comparing-two-proportions|Comparing Two Proportions]] multiplied by $\sqrt{(n - 1)/n}$, which the script confirms on three tables of this unit.
 
 Three cautions apply. The first two carry over from the article on conditional probability.
 

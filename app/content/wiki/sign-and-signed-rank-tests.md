@@ -39,7 +39,7 @@ Large and small values of $S$ are both evidence against $H_0$. Because the binom
 
 $$p = \min\left\{1,\ 2\,P\big(S \le \min(s, n - s)\big)\right\} = \min\left\{1,\ \frac{2}{2^n}\sum_{i=0}^{\min(s,\,n-s)}\binom{n}{i}\right\}.$$
 
-It is exact for every $n$. No approximation is involved, and no assumption beyond independent pairs and the null hypothesis itself. It is the exact binomial test of a proportion with $p_0 = \tfrac12$, which [[inference-on-proportions|Inference on Proportions]] develops for any $p_0$.
+It is exact for every $n$. No approximation is involved, and no assumption beyond independent pairs and the null hypothesis itself. It is the exact binomial test of a proportion with $p_0 = \tfrac12$, which [[inference-on-proportions|Inference on Proportions]] develops for any $p_0$. Applied to paired yes-or-no outcomes, it is [[mcnemars-test|McNemar's test]].
 
 Back to the ten sleep patients. Nine differences are positive, none is negative and one is zero, so $n = 9$, $s = 9$ and
 

@@ -49,7 +49,7 @@ $$h_i = x_i^{\mathsf{T}} M^{-1} x_i$$
 
 is the **leverage** of observation $i$: how much its own outcome contributes to its own fitted value, $\partial \hat{y}_i / \partial y_i = h_i$. [[linear-regression-assumptions|Linear Regression Assumptions]] gives its form for a single input. Leverages lie between $1/n$ and 1 and add up to $p$, the number of coefficients.
 
-Remove observation $i$. The fit without it uses $M - x_i x_i^{\mathsf{T}}$ in place of $M$ and $A^{\mathsf{T}} y - x_i y_i$ in place of $A^{\mathsf{T}} y$. The inverse of a matrix changed by one outer product has a closed form, the Sherman-Morrison formula:
+Remove observation $i$. The fit without it uses $M - x_i x_i^{\mathsf{T}}$ in place of $M$ and $A^{\mathsf{T}} y - x_i y_i$ in place of $A^{\mathsf{T}} y$. The inverse of a matrix changed by one outer product has a closed form, the Sherman-Morrison formula, proved in [[regression-diagnostics|Leverage, Influence and Residual Diagnostics]]:
 
 $$\bigl(M - x_i x_i^{\mathsf{T}}\bigr)^{-1} = M^{-1} + \frac{M^{-1} x_i \, x_i^{\mathsf{T}} M^{-1}}{1 - h_i}.$$
 
@@ -71,7 +71,7 @@ $$\mathrm{CV}_{(n)} = \frac{1}{n} \sum_{i=1}^{n} \Bigl(\frac{y_i - \hat{y}_i}{1 
 
 computed from one fit to all the data. The sum of the squared deleted residuals is known as the PRESS (prediction sum of squares) statistic; Allen (1974) is, with Stone (1974), one of the key early references for cross-validation that Hastie et al. (2009, ch. 7 bibliographic notes) single out. The formula also explains why the training error is optimistic: each residual is shrunk by the factor $1 - h_i$, because each observation pulls the fit toward itself, and points of high leverage pull hardest.
 
-A version of the shortcut, with the diagonal of $S$ in place of the leverages, holds for many linear fitting methods $\hat{y} = S y$ (Hastie et al., 2009, eq. 7.51), such as ridge regression and smoothing splines. For logistic regression, trees and most other methods there is no such formula, and the model is refitted $n$ times.
+A version of the shortcut, with the diagonal of $S$ in place of the leverages, holds for many linear fitting methods $\hat{y} = S y$ (Hastie et al., 2009, eq. 7.51), such as [[ridge-and-lasso-regression|ridge regression]] and smoothing splines. For logistic regression, trees and most other methods there is no such formula, and the model is refitted $n$ times.
 
 ### Checking it on the diabetes data
 

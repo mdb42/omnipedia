@@ -106,7 +106,7 @@ The **correlation coefficient** measures the direction and strength of a straigh
 
 $$r = \frac{1}{n - 1} \sum_{i=1}^{n} \left(\frac{x_i - \bar{x}}{s_x}\right)\left(\frac{y_i - \bar{y}}{s_y}\right) = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}}.$$
 
-Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the [[probability-inequalities|Cauchy-Schwarz inequality]] lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly.
+Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the [[probability-inequalities|Cauchy-Schwarz inequality]] lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly. [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]] proves these bounds and adds two coefficients built on ranks.
 
 Comparing the formula for $r$ with $b_1 = S_{xy}/S_{xx}$ shows that
 
@@ -146,7 +146,7 @@ For simple linear regression, $R^2$ is the square of the correlation. Substituti
 
 $$R^2 = \frac{S_{xy}^2}{S_{xx}\, S_{yy}} = r^2.$$
 
-Here $0.5865^2 = 0.3439$, matching. The identity holds only with one input; with several, $R^2$ is the squared correlation between $y$ and the fitted values $\hat{y}$ (James et al., 2021, §3.2.2).
+Here $0.5865^2 = 0.3439$, matching. The identity holds only with one input; with several, $R^2$ is the squared correlation between $y$ and the fitted values $\hat{y}$ (James et al., 2021, §3.2.2), which [[least-squares-geometry|The Geometry of Least Squares]] proves.
 
 Two cautions apply. First, $R^2$ lies between 0 and 1 for a least-squares fit with an intercept, evaluated on the data it was fitted to. Evaluated on new data, $1 - \mathrm{RSS}/\mathrm{TSS}$ can be negative when a model predicts worse than the new data's mean, and [[multiple-linear-regression|Multiple Linear Regression]] shows an example. Second, a low $R^2$ does not mean the slope is unimportant or poorly estimated. BMI explains a third of the variation in progression, and yet, as the next section shows, its slope is known quite precisely. What $R^2$ measures is how well individual outcomes can be predicted, and individuals vary for many reasons besides BMI.
 
@@ -160,13 +160,13 @@ with true but unknown coefficients $\beta_0$ and $\beta_1$, and errors $\varepsi
 
 $$\mathrm{SE}(b_1) = \frac{\sigma}{\sqrt{S_{xx}}}, \qquad \mathrm{SE}(b_0) = \sigma \sqrt{\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}}$$
 
-(James et al., 2021, eq. 3.8). The slope is known more precisely when the errors are small, when there are more observations, and when the inputs are spread out: a line through points spread over a wide range is harder to tilt than one through a narrow cluster.
+(James et al., 2021, eq. 3.8). No other unbiased estimator that is linear in the outcomes has a smaller variance, by [[gauss-markov-theorem|the Gauss–Markov theorem]]. The slope is known more precisely when the errors are small, when there are more observations, and when the inputs are spread out: a line through points spread over a wide range is harder to tilt than one through a narrow cluster.
 
 The error standard deviation $\sigma$ is estimated by the **residual standard error**, $\mathrm{RSE} = \sqrt{\mathrm{RSS}/(n-2)}$, dividing by $n - 2$ because two coefficients were estimated. For the diabetes data, RSE is 62.52 on 440 degrees of freedom: a typical patient's progression is about 63 units from the line. Then
 
 $$\mathrm{SE}(b_1) = \frac{62.52}{\sqrt{S_{xx}}} = 0.6738.$$
 
-If the errors are also normally distributed, $(b_1 - \beta_1)/\mathrm{SE}(b_1)$ has a $t$ distribution with $n - 2$ degrees of freedom, and a 95% **confidence interval** for the slope is $b_1 \pm t_{0.975,\,n-2}\,\mathrm{SE}(b_1)$. With $t_{0.975,\,440} = 1.9654$, the interval is $[8.909, 11.557]$. To test whether BMI is related to progression at all, the null hypothesis $\beta_1 = 0$ gives $t = 10.2331/0.6738 = 15.19$, and a $p$-value of about $3.5 \times 10^{-42}$ (eq. 3.14 of James et al., 2021). The same calculations appear for comparing retrieval systems in [[significance-testing]]. The evidence that the slope is positive is overwhelming, even though $R^2$ is only 0.34.
+If the errors are also normally distributed, $(b_1 - \beta_1)/\mathrm{SE}(b_1)$ has a $t$ distribution with $n - 2$ degrees of freedom ([[normal-linear-model|The Normal Linear Model]] proves it, for any number of inputs), and a 95% **confidence interval** for the slope is $b_1 \pm t_{0.975,\,n-2}\,\mathrm{SE}(b_1)$. With $t_{0.975,\,440} = 1.9654$, the interval is $[8.909, 11.557]$. To test whether BMI is related to progression at all, the null hypothesis $\beta_1 = 0$ gives $t = 10.2331/0.6738 = 15.19$, and a $p$-value of about $3.5 \times 10^{-42}$ (eq. 3.14 of James et al., 2021). The same calculations appear for comparing retrieval systems in [[significance-testing]]. The evidence that the slope is positive is overwhelming, even though $R^2$ is only 0.34.
 
 ### Predicting the mean and predicting a patient
 

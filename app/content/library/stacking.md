@@ -73,7 +73,7 @@ Under nested cross-validation:
 | non-negative least squares | 0.432 | 0.478 |
 | ridge (RidgeCV) | 0.406 | 0.471 |
 
-The out-of-fold stacks all beat the in-sample ones, and the non-negative one is best. The ridge meta model, scikit-learn's default, chose the largest penalty on its default grid, which is still negligible next to predictions measured in the hundreds, and so matched least squares. None of the stacks beats least squares alone (0.484), and the plain average of the four models (0.479) is about as good as the best stack. On these data the relationship appears close to linear: the linear model already captures most of what the four models can predict from 442 patients, and the other models' disagreements with it are mostly noise. Stacking cannot create information the base models do not have.
+The out-of-fold stacks all beat the in-sample ones, and the non-negative one is best. The [[ridge-and-lasso-regression|ridge]] meta model, scikit-learn's default, chose the largest penalty on its default grid, which is still negligible next to predictions measured in the hundreds, and so matched least squares. None of the stacks beats least squares alone (0.484), and the plain average of the four models (0.479) is about as good as the best stack. On these data the relationship appears close to linear: the linear model already captures most of what the four models can predict from 442 patients, and the other models' disagreements with it are mostly noise. Stacking cannot create information the base models do not have.
 
 ## When stacking pays
 

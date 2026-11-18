@@ -198,7 +198,7 @@ The same principles apply when the candidates are different methods. On the diab
 
 ### Selection versus shrinkage
 
-Subset selection makes a discrete choice: each input is in or out. Small changes in the data can change that choice, which makes the selected model variable (Hastie et al., 2009, §3.4). Regularized methods such as ridge regression and the lasso keep the inputs and shrink their coefficients continuously, with a single tuning parameter chosen by the same tools: cross-validation, often with the one-standard-error rule. They are often more stable alternatives to subset selection, and the lasso performs a form of selection itself by setting some coefficients exactly to zero.
+Subset selection makes a discrete choice: each input is in or out. Small changes in the data can change that choice, which makes the selected model variable (Hastie et al., 2009, §3.4). Regularized methods such as [[ridge-and-lasso-regression|ridge regression and the lasso]] keep the inputs and shrink their coefficients continuously, with a single tuning parameter chosen by the same tools: cross-validation, often with the one-standard-error rule. They are often more stable alternatives to subset selection, and the lasso performs a form of selection itself by setting some coefficients exactly to zero.
 
 ## In Python
 
