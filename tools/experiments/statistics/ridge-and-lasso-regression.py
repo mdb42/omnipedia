@@ -189,14 +189,37 @@ loo = np.array([ridge_loo(k * n)[0] for k in kgrid])
 gcv = np.array([(lambda f, S: math.fsum((yr - f) ** 2) / n / (1 - np.trace(S) / n) ** 2)(*ridge_loo(k * n)[1:])
                 for k in kgrid])
 iL, iG = int(np.argmin(loo)), int(np.argmin(gcv))
-kL, kG = kgrid[iL], kgrid[iG]
+
+
+def golden(f, a, b, tol=1e-12):
+    """Minimize f on [a, b] (log kappa) by golden-section search."""
+    g = (math.sqrt(5) - 1) / 2
+    c_, d_ = b - g * (b - a), a + g * (b - a)
+    while b - a > tol:
+        if f(c_) < f(d_):
+            b, d_ = d_, c_
+            c_ = b - g * (b - a)
+        else:
+            a, c_ = c_, d_
+            d_ = a + g * (b - a)
+    return math.exp((a + b) / 2)
+
+
+def gcv_at(k):
+    f_, S_ = ridge_loo(k * n)[1:]
+    return math.fsum((yr - f_) ** 2) / n / (1 - np.trace(S_) / n) ** 2
+
+
+# refine the grid minima (grid spacing is a factor of about 1.12)
+kL = golden(lambda t: ridge_loo(math.exp(t) * n)[0], math.log(kgrid[iL - 1]), math.log(kgrid[iL + 1]))
+kG = golden(lambda t: gcv_at(math.exp(t)), math.log(kgrid[iG - 1]), math.log(kgrid[iG + 1]))
 print(f'  LOO min at kappa {kL:.5f} (df {df_ridge(kL * n):.3f}) value {loo[iL]:.2f}; OLS LOO {ridge_loo(0)[0]:.2f}')
 print(f'  GCV min at kappa {kG:.5f} (df {df_ridge(kG * n):.3f})')
-page.show('ridge loo kappa', kL, 3, near='leave-one-out')
+page.show('ridge loo kappa', kL, 4, near='leave-one-out')
 page.show('ridge loo df', df_ridge(kL * n), 2, near='leave-one-out')
-page.show('ridge loo min', loo[iL], 0, near='leave-one-out')
+page.show('ridge loo min', ridge_loo(kL * n)[0], 0, near='leave-one-out')
 page.show('ols loo', ridge_loo(0)[0], 0, near='leave-one-out')
-page.show('ridge gcv kappa', kG, 3, near='generalized cross-validation')
+page.show('ridge gcv kappa', kG, 4, near='generalized cross-validation')
 bR = ridge(G, c, kL * n)
 shrink = d2 / (d2 + kL * n)
 print('  shrinkage factors at LOO choice:', np.round(shrink, 4))
@@ -209,6 +232,23 @@ page.show('ridge S2', bR[5], 1, near='S2')
 page.show('ridge BMI', bR[2], 1, near='BMI')
 page.show('ridge S5', bR[8], 1, near='S5')
 page.show('ols S5', bols[8], 1, near='S5')
+# the S2 ridge coefficient is exactly zero at isolated penalties: find them
+kk = np.exp(np.linspace(math.log(1e-4), math.log(1e3), 4001))
+v2 = np.array([ridge(G, c, k * n)[5] for k in kk])
+roots = []
+for i in np.nonzero(np.sign(v2[:-1]) != np.sign(v2[1:]))[0]:
+    lo_, hi_ = math.log(kk[i]), math.log(kk[i + 1])
+    for _ in range(100):
+        mid = (lo_ + hi_) / 2
+        if np.sign(ridge(G, c, math.exp(mid) * n)[5]) == np.sign(v2[i]):
+            lo_ = mid
+        else:
+            hi_ = mid
+    roots.append(math.exp((lo_ + hi_) / 2))
+print('  S2 ridge zeros at kappa', roots)
+assert len(roots) == 2
+page.show('S2 zero 1', roots[0], 3, near='exactly zero')
+page.show('S2 zero 2', roots[1], 2, near='exactly zero')
 # a larger penalty to show the path
 for kap in (1.0, 10.0):
     bb = ridge(G, c, kap * n)
@@ -232,7 +272,7 @@ def mse_parts(lam):
 mse0 = mse_parts(0.0)[0]
 assert abs(mse0 - sig2 * math.fsum(1 / dsv ** 2)) < 1e-9 * mse0
 kfine = np.exp(np.linspace(math.log(1e-5), math.log(10), 2001))
-tot = np.array([sum(mse_parts(k * n)) for k in kfine])
+tot = np.array([math.fsum(mse_parts(k * n)) for k in kfine])
 iS = int(np.argmin(tot))
 kstar = kfine[iS]
 hk_bound = sig2 / np.max(alpha ** 2)
@@ -240,12 +280,12 @@ print(f'  MSE(0) {mse0:.3f}; min {tot[iS]:.3f} at kappa {kstar:.5f}; ratio {tot[
 page.show('mse0', mse0, 1, near='total mean squared error')
 page.show('mse min', tot[iS], 1, near='minimum')
 page.show('mse ratio', 100 * tot[iS] / mse0, 0, near='percent')
-page.show('kstar', kstar, 3, near='minimum')
+page.show('kstar', kstar, 5, near='minimum')
 page.show('hk bound kappa', hk_bound / n, 5, near='guarantee')
 page.show('df at kstar', df_ridge(kstar * n), 2, near='minimum')
 # check the decrease for every lam below the bound, on a grid
 small_l = np.linspace(0, hk_bound, 200)[1:]
-vals = [sum(mse_parts(l)) for l in small_l]
+vals = [math.fsum(mse_parts(l)) for l in small_l]
 assert all(b < a for a, b in zip([mse0] + vals[:-1], vals))
 # variance and bias of the smallest-direction coordinate
 page.show('var share smallest', sig2 / dsv[-1] ** 2 / mse0 * 100, 0, near='smallest')
@@ -295,6 +335,8 @@ assert np.count_nonzero(lasso_cd(G, c, lam_max * (1 - 1e-6))) == 1
 from sklearn.linear_model import lars_path  # noqa: E402
 alphas, active, coefs = lars_path(X, y, method='lasso')
 knots = alphas * n
+ZTOL = 1e-10                      # LARS returns values like 1e-15 where a coefficient is zero
+coefs = np.where(np.abs(coefs) < ZTOL, 0.0, coefs)
 order = []
 for k in range(1, coefs.shape[1]):
     for j in np.nonzero(coefs[:, k])[0]:
@@ -319,7 +361,7 @@ print('  drops:', drops)
 # t = 1000 in unit-length scaling: which variables are active?
 tl = np.array([math.fsum(np.abs(coefs[:, k]) * math.sqrt(n)) for k in range(coefs.shape[1])])
 k1000 = int(np.searchsorted(tl, 1000))
-act1000 = [NAMES[j] for j in np.nonzero(coefs[:, k1000])[0]]
+act1000 = [NAMES[j] for j in np.nonzero(coefs[:, k1000])[0]]   # coefs already zeroed below ZTOL
 assert sorted(act1000) == sorted(['BMI', 'S5', 'BP', 'S3']), act1000
 assert abs(tl[-1] - t_ols) < 1e-6
 # S3 enters with a negative sign, returns to zero, and re-enters positive
@@ -327,8 +369,17 @@ j3 = NAMES.index('S3')
 sgn = np.sign(coefs[j3])
 first_neg = int(np.argmax(sgn < 0))
 k_zero = next(k for k in range(first_neg, coefs.shape[1]) if sgn[k] == 0)
-assert np.all(sgn[k_zero + 1:] > 0) and coefs[j3, -1] > 0
-page.show('S3 drop kappa', knots[k_zero] / n, 3, near='S3')
+k_back = next(k for k in range(k_zero, coefs.shape[1]) if sgn[k] != 0)
+assert np.all(sgn[first_neg:k_zero] < 0) and np.all(sgn[k_zero:k_back] == 0)
+assert np.all(sgn[k_back:] > 0) and coefs[j3, -1] > 0
+assert drops == [('S3', knots[k_zero] / n)], drops
+# the knots bracket the zero stretch: S3 is zero strictly inside it and nonzero just outside
+zlo, zhi = knots[k_back - 1] / n, knots[k_zero] / n
+print(f'  S3 zero for kappa in [{zlo:.4f}, {zhi:.4f}]')
+for kap, want in ((zhi * 1.01, -1), ((zlo + zhi) / 2, 0), (zlo * 0.99, 1)):
+    assert np.sign(lasso_cd(G, c, kap * n)[j3]) == want, kap
+page.show('S3 drop kappa', zhi, 3, near='S3')
+page.show('S3 back kappa', zlo, 3, near='S3')
 # the two-input picture (BMI and BP alone), budget t = 15
 i2 = [2, 3]
 G2, c2 = G[np.ix_(i2, i2)], c[i2]
@@ -363,6 +414,18 @@ for f in range(10):
         pred = yb + ((Xraw[te] - mx) / sx) @ b
         cv[f, k] = math.fsum((yraw[te] - pred) ** 2) / te.sum()
 cvm = cv.mean(0)
+cv_ols = []
+for f in range(10):
+    tr, te = fold != f, fold == f
+    Xt, yt, mx, sx, yb = standardize(Xraw[tr], yraw[tr])
+    bo = np.linalg.solve(Xt.T @ Xt, Xt.T @ yt)
+    pred = yb + ((Xraw[te] - mx) / sx) @ bo
+    cv_ols.append(math.fsum((yraw[te] - pred) ** 2) / te.sum())
+cv_ols_mean = math.fsum(cv_ols) / 10
+print(f'  least squares, same folds: {cv_ols_mean:.1f}')
+assert abs(cvm.min() - cv_ols_mean) / cv_ols_mean < 0.001
+assert abs(ridge_loo(kL * n)[0] - ridge_loo(0)[0]) / ridge_loo(0)[0] < 0.001
+page.show('cv ols', cv_ols_mean, 1, near='same folds')
 cvse = cv.std(0, ddof=1) / math.sqrt(10)
 iM = int(np.argmin(cvm))
 i1 = int(np.min(np.nonzero(cvm <= cvm[iM] + cvse[iM])[0]))
@@ -374,7 +437,7 @@ page.show('lasso cv kappa', lgrid[iM], 3, near='cross-validation')
 page.show('lasso cv nonzero', np.count_nonzero(bM), 0, near='cross-validation')
 page.show('lasso 1se kappa', lgrid[i1], 2, near='one-standard-error')
 page.show('lasso 1se nonzero', np.count_nonzero(b1se), 0, near='one-standard-error')
-page.show('cv min', cvm[iM], 0, near='cross-validation')
+page.show('cv min', cvm[iM], 1, near='same folds')
 page.show('cv 1se', cvm[i1], 0, near='one-standard-error')
 for j in np.nonzero(b1se)[0]:
     print(f'   1se {NAMES[j]} {b1se[j]:.2f} (ols {bols[j]:.2f})')

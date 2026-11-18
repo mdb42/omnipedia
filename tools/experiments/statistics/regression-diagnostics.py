@@ -205,7 +205,8 @@ page.show('p bonferroni', min(1, n12 * pk), 3, near='unadjusted')
 F50_12 = stats.f.ppf(0.5, p, n12 - p)
 page.show('F50 small', F50_12, 2, near='median')
 Fcdf_k = stats.f.cdf(float(D[k]), p, n12 - p)
-page.show('F cdf at D_k', 100 * Fcdf_k, 0, near='percent')
+page.show('F cdf at D_k', Fcdf_k, 3, near='75th percentile')
+page.show('deleted resid k', abs(float(e[k] / (1 - h[k]))), 1, near='estimated shift')
 # change in each coefficient in standard-error units (deleted s)
 s2k = (RSS - e[k] ** 2 / (1 - h[k])) / (n12 - p - 1)
 dfbetas = [float(b[a] - bk[a]) / math.sqrt(float(s2k * Minv[a][a])) for a in range(p)]
@@ -304,7 +305,11 @@ def ext_t(E):
 
 
 normal_rate, resid_count, resid_any = [], [], []
+bulk_count, bulk_any = [], []
 std_resid = (eP - eP.mean()) / eP.std()
+bulk = np.delete(eP, flag)                     # the residuals without the ten flagged adults
+std_bulk = (bulk - bulk.mean()) / bulk.std()
+bulk_skew = float(np.mean(std_bulk ** 3))
 for seed in SEEDS:
     rng = np.random.default_rng(seed)
     T = ext_t(rng.standard_normal((n, REPS)))
@@ -314,6 +319,10 @@ for seed in SEEDS:
     counts = (np.abs(T) > bonf).sum(0)
     resid_count.append(F(int(counts.sum()), REPS))
     resid_any.append(F(int((counts > 0).sum()), REPS))
+    E = std_bulk[rng.integers(0, len(std_bulk), size=(n, REPS))]
+    counts = (np.abs(ext_t(E)) > bonf).sum(0)
+    bulk_count.append(F(int(counts.sum()), REPS))
+    bulk_any.append(F(int((counts > 0).sum()), REPS))
 
 
 def med_iqr(vals):
@@ -341,6 +350,16 @@ page.show('sim resid q1', a2, 1, near='resampled')
 page.show('sim resid q3', c2, 1, near='interquartile range 9.8')
 m3, a3, c3 = med_iqr(resid_any)
 page.show('sim resid any', 100 * m3, 0, near='resampled')
+m4, a4, c4 = med_iqr(bulk_count)
+m5, a5, c5 = med_iqr(bulk_any)
+print('  bulk residuals (ten excluded): mean flags per seed', float(m4), float(a4), float(c4), 'any', float(m5), float(a5), float(c5), 'skew', bulk_skew)
+page.show('bulk skew', bulk_skew, 2, near='without the ten')
+page.show('sim bulk median', m4, 1, near='without the ten')
+page.show('sim bulk q1', a4, 1, near='without the ten')
+page.show('sim bulk q3', c4, 1, near='without the ten')
+page.show('sim bulk any', 100 * m5, 0, near='without the ten')
+page.show('sim bulk any q1', 100 * a5, 0, near='without the ten')
+page.show('sim bulk any q3', 100 * c5, 0, near='without the ten')
 
 # ======================= 4. masking =======================
 print('4. Masking')
