@@ -61,6 +61,7 @@ EVAL = ROOT / 'tools' / 'search' / 'eval'
 QRELS_COMMIT = '3dcfc7e'          # pool of baseline, dense-minilm and hybrid-rrf, all pairs graded
 SLUG = 'passages-and-chunking'
 OUT = HERE / 'data' / 'passages-and-chunking.json'
+LIBRARY_PAGE = ROOT / 'app' / 'content' / 'library' / 'passages-and-chunking.md'
 K1, B = 1.2, 0.75
 BUDGET = 1000                      # words of chunk text handed to a reader
 DENSE_SETS = ['page', 'section', 'warehouse', 'warehouse-bare', 'texttiling', 'win-50-50', 'win-100-100',
@@ -376,6 +377,21 @@ def worked(chk):
         J = -((100 - 1000) // S_)
         assert J == J_ and J + 1 == cnt and J * 100 + 1000 - J * S_ == words
         assert len(windows(1000, 100, S_)) == cnt and sum(b - a for a, b in windows(1000, 100, S_)) == words
+    cover = [0] * 1000
+    for a, b in windows(1000, 100, 50):
+        for i in range(a, b):
+            cover[i] += 1
+    assert [i for i in range(1000) if cover[i] == 1] == list(range(50)) + list(range(950, 1000))
+    assert all(cover[i] == 2 for i in range(50, 950))
+    # Proposition 2's tightness in general: on a page of n >= W + 1 words the span S - 1 .. W (W - S + 2 words)
+    # lies in no window, and every span of W - S + 1 words lies in one (all S <= W <= 12, pages of W + 1 to 40)
+    for W in range(1, 13):
+        for S_ in range(1, W + 1):
+            for n in range(W + 1, 41):
+                ws = windows(n, W, S_)
+                assert not any(a <= S_ - 1 and W + 1 <= b for a, b in ws)
+                L = W - S_ + 1
+                assert all(any(a <= s0 and s0 + L <= b for a, b in ws) for s0 in range(n - L + 1))
     # Problem 2: split probability and the largest stride that keeps 60-word spans whole
     assert F(30 - 1, 100) == F(29, 100) and 100 - 60 + 1 == 41
     for L in (30, 60):
@@ -402,6 +418,37 @@ def worked(chk):
     assert mu == F(435, 1000) and sd == F(165, 1000)
     chk(mu - sd / 2, '0.3525', 'P4 conservative cutoff')
     assert mu - sd == F(27, 100)                         # liberal cutoff equals the second depth: not exceeded
+
+    def boundaries(ds, cut):
+        out = []
+        for d, g in sorted(ds, key=lambda x: (-x[0], x[1])):
+            if d > cut and all(abs(g - c) >= TT_GAP for c in out):
+                out.append(g)
+        return sorted(g + 1 for g in out)          # gaps counted from 1, as on the page
+    assert boundaries(depths, mu - sd / 2) == [3] and boundaries(depths, mu - sd) == [3]
+    # Hearst's reading: a depth at every gap
+    every = []
+    for g in range(len(sc)):
+        l = g
+        while l > 0 and sc[l - 1] >= sc[l]:
+            l -= 1
+        r = g
+        while r < len(sc) - 1 and sc[r + 1] >= sc[r]:
+            r += 1
+        every.append((sc[l] - sc[g] + sc[r] - sc[g], g))
+    assert [d for d, _ in every] == [F(x, 100) for x in (0, 7, 60, 20, 2, 0, 8, 27, 7, 0)]
+    m2 = sum(d for d, _ in every) / 10
+    sd2 = math.sqrt(sum((d - m2) ** 2 for d, _ in every) / 10)
+    chk(m2, '0.131', 'P4 every-gap mean')
+    chk(sd2, '0.178', 'P4 every-gap sd')
+    chk(float(m2) - sd2 / 2, '0.042', 'P4 every-gap conservative')
+    chk(-(float(m2) - sd2), '0.047', 'P4 every-gap liberal (negative)')
+    assert float(m2) - sd2 < 0
+    assert boundaries(every, float(m2) - sd2 / 2) == [3, 8] and boundaries(every, float(m2) - sd2) == [3, 8]
+    ssd = math.sqrt(float(sum((d - mu) ** 2 for d, _ in depths)) / 1)
+    chk(ssd, '0.233', 'P4 sample sd')
+    chk(float(mu) - ssd, '0.202', 'P4 sample liberal')
+    assert boundaries(depths, float(mu) - ssd) == [3, 8]
 
 
 # ---- main -------------------------------------------------------------------------------------------------
@@ -531,10 +578,45 @@ def page_checks(rows, comps, trunc):
     for name, (n, tot) in trunc.items():
         chk(Fraction(n, tot), siteruns.half_up(Fraction(n, tot), 3), f'trunc {name}')
     assert trunc['win-50-50'][0] == 8
+    # each shown comparison as a whole phrase, with its signs: '$-0.037$ [$-0.070$, $-0.003$]' where the page
+    # writes signs, or magnitudes '0.127 [0.090, 0.165]' only when the whole interval lies on one side of zero
+    # (the page's words then give the direction, checked by reading)
+    def sgn(x):
+        t = siteruns.half_up(x, 3)
+        return t if t.startswith('-') else '+' + t
+    text = (LIBRARY_PAGE).read_text(encoding='utf-8')
+    found = set()
     for c in comps:
-        if (c['kind'], c['name'], c.get('base', 'warehouse'), c['metric']) in SHOWN_COMPS:
-            for key in ('diff', 'lo', 'hi'):
-                chk(abs(c[key]), siteruns.half_up(abs(c[key]), 3), f"{c['kind']} {c['name']} {c['metric']} {key}")
+        key = (c['kind'], c['name'], c.get('base', 'warehouse'), c['metric'])
+        if key not in SHOWN_COMPS or key in found:
+            continue
+        d, lo, hi = c['diff'], c['lo'], c['hi']
+        signed = f"${sgn(d)}$ [${sgn(lo)}$, ${sgn(hi)}$]"
+        if signed in text:
+            chk.text(signed)
+        else:
+            assert (lo > 0 and hi > 0 and d > 0) or (lo < 0 and hi < 0 and d < 0), key
+            a, b = sorted((abs(lo), abs(hi)))
+            mag = f"{siteruns.half_up(abs(d), 3)} [{siteruns.half_up(a, 3)}, {siteruns.half_up(b, 3)}]"
+            assert mag in text, (key, signed, mag)
+            chk.text(mag)
+        found.add(key)
+    assert found == SHOWN_COMPS, SHOWN_COMPS - found
+    # the judgments at QRELS_COMMIT: five model batches and the owner's 150, averaged where a pair has several
+    rows_q = M.read_tsv(EVAL / 'qrels.tsv', at=QRELS_COMMIT)
+    from collections import Counter
+    cnt = Counter(r['judge'] for r in rows_q)
+    assert cnt == {'claude-sonnet-5-5-skim': 1199, 'claude-sonnet-5-5-hybrid': 681, 'claude-sonnet-5-5-full': 150,
+                   'mdb': 150, 'claude-sonnet-5-5-refresh': 95, 'claude-sonnet-5-5-wave2': 9}, cnt
+    judges = {}
+    for r in rows_q:
+        judges.setdefault((r['qid'], r['slug']), set()).add(r['judge'])
+    multi = [v for v in judges.values() if len(v) > 1]
+    assert len(multi) == 150 and all(v == {'mdb', 'claude-sonnet-5-5-skim', 'claude-sonnet-5-5-full'} for v in multi)
+    sets = {r['name'] for r in M.read_tsv(EVAL / 'judgment-sets.tsv', at=QRELS_COMMIT)}
+    assert set(cnt) <= sets
+    for x in ('1,199', '681', '150', '95', '2,271,270'):
+        chk.text(x)
     for s in ('2,301,250', '4,551,050', '3,189'):
         chk.text(s)
     assert R[('bm25', 'win-100-50')]['words_indexed'] == 4_551_050 and R[('bm25', 'page')]['words_indexed'] == 2_301_250

@@ -37,9 +37,12 @@ the old one. `python llm.py --spend` prints the ledger. The module docstring giv
   measures with judgments pinned at commit 3dcfc7e; `--encode` fills the vector cache; writes
   `data/passages-and-chunking.json` for `passages-and-chunking`.
 - `retrieval-in-a-loop.py` - the site's JSON API at commit 817b13a through Flask's test client (`trace`),
-  HyDE on the known-item queries (`hyde`, runs `loop-hyde-*`), a model answering three questions with the
-  two API operations as tools (`tools`, run `loop-tools-opus`); the script alone checks
-  `retrieval-in-a-loop` against the recorded data.
+  HyDE on the known-item queries (`hyde`), two models answering three questions with the two API operations
+  as tools (`tools`); the script alone checks `retrieval-in-a-loop` against the recorded data. Its runs:
+  `loop-tools-opus` and `loop-tools-haiku` (tools); `loop-hyde-haiku-1024` (676 KB, the largest run file: 800
+  requests and replies) and `loop-hyde-opus-1024` (HyDE, reported); `loop-hyde-haiku` and `loop-hyde-opus`
+  (SUPERSEDED: the first HyDE runs, at max_tokens 400, where the models' thinking left many replies empty;
+  kept as recorded, not used on the page except to say so).
 - `qaeval.py` - (module, writer A) SQuAD's exact match and token F1 (official v2.0 normalization), TREC-8's
   answer-pattern rule (`pp_eval.pl`), answer containment under the same normalization, exact half-up rounding
   and the page checker used by the three scripts below (`RAG_DRAFT=1` reports mismatches while drafting).

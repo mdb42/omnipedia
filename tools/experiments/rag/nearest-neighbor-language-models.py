@@ -294,6 +294,8 @@ def page(res, r0, text_tr, text_va):
         assert text_tr[i - len(ctx) + 1:i + 1] == ctx and text_tr[i + 1] == val, (ctx, val)
     gap = float(r0['D1.0'][jj][1] - r0['D1.0'][jj][0])
     chk(gap, '8.7', 'gap exponent')
+    chk(float(r0['D1.0'][jj][7] - r0['D1.0'][jj][0]), '9.3', 'largest gap among the eight')
+    assert all(float(r0['D1.0'][jj][i] - r0['D1.0'][jj][0]) >= 8.65 for i in range(1, 8))
     # the median curve (figure) and its minimum
     curve = np.median([S[s]['curves']['1.0|1024|1'] for s in seeds], axis=0)
     chk(math.exp(curve[int(np.argmin(curve))]), '6.38', 'median curve min')

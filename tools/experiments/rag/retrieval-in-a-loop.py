@@ -385,6 +385,7 @@ def analysis():
 
 def page_checks(chk, out, tr):
     """Every number of the page, against the computed values."""
+    import siteruns
     from fractions import Fraction as Fr
     c = {x['path']: x for x in tr['calls']}
     s1 = c['/api/search?q=reciprocal+rank+fusion+constant&limit=5']
@@ -415,6 +416,11 @@ def page_checks(chk, out, tr):
     for n in ('1{,}688', '1{,}172', '1{,}225', '4{,}141', '2{,}898', '1,243', '1,667', '1,654', '359', '342', '689',
               '674', '3,958'):
         chk.text(n)
+    # the counterexample after Proposition 1: second in both rankings, first in the fused one
+    sq, sg = (Fr(9, 10), Fr(1, 10), Fr(6, 10)), (Fr(1, 10), Fr(9, 10), Fr(6, 10))
+    fused = [(x + y) / 2 for x, y in zip(sq, sg)]
+    assert sorted(sq, reverse=True).index(sq[2]) == 1 and sorted(sg, reverse=True).index(sg[2]) == 1
+    assert fused == [Fr(1, 2), Fr(1, 2), Fr(6, 10)] and max(fused) == fused[2]
     # Problem 1, exactly
     q, d1, d2, a, b = (Fr(1), Fr(0)), (Fr(6, 10), Fr(8, 10)), (Fr(0), Fr(1)), (Fr(8, 10), Fr(6, 10)), (Fr(28, 100), Fr(96, 100))
     dot = lambda x, y: x[0] * y[0] + x[1] * y[1]  # noqa: E731
@@ -426,6 +432,7 @@ def page_checks(chk, out, tr):
     assert (dot(d1, a) + dot(d2, a)) / 2 == Fr(78, 100) and (dot(d1, b) + dot(d2, b)) / 2 == Fr(948, 1000)
     # the tool runs
     t = out['tools']
+    hr0, or0 = out['hyde']['haiku-run'], out['hyde']['opus-run']
     rows = [('opus-q1', 4, 1, 2, '48,791', '0.211'), ('opus-q2', 2, 1, 0, '8,375', '0.040'),
             ('opus-q3', 2, 1, 0, '7,887', '0.042'), ('haiku-q1', 2, 2, 0, '14,231', '0.002'),
             ('haiku-q2', 2, 1, 0, '8,397', '0.001'), ('haiku-q3', 3, 3, 0, '34,556', '0.004')]
@@ -453,16 +460,32 @@ def page_checks(chk, out, tr):
                         ('bm25f-query', ('0.942', '0.905', '1.000'))):
         for key, s in zip(('mrr', 's1', 's10'), cells):
             chk(h[name][key], s, f'{name} {key}')
-    for name, cells in (('hyde-haiku-1', ('0.040', '0.005', '0.085')), ('hyde-haiku-4', ('0.038', '0.001', '0.078')),
-                        ('hyde-haiku-4+q', ('0.058', '0.025', '0.093')), ('hyde-opus-1', ('0.021', '0.033', '0.073')),
-                        ('hyde-opus-1+q', ('0.052', '0.017', '0.087'))):
-        for key, s in zip(('diff', 'lo', 'hi'), cells):
-            chk(abs(h[name][key]), s, f'{name} {key}')
+    # signed phrases, whole: '+0.040 [−0.005, +0.085]' as the page writes them (Unicode minus)
+    def signed(x):
+        t = siteruns.half_up(x, 3)
+        return ('−' + t[1:]) if t.startswith('-') else '+' + t
+    for name, phrase in (('hyde-haiku-1', '+0.040 [−0.005, +0.085]'), ('hyde-haiku-4', '+0.038 [−0.001, +0.078]'),
+                         ('hyde-haiku-4+q', '+0.058 [+0.025, +0.093]'), ('hyde-opus-1', '+0.021 [−0.033, +0.073]'),
+                         ('hyde-opus-1+q', '+0.052 [+0.017, +0.087]')):
+        got = f"{signed(h[name]['diff'])} [{signed(h[name]['lo'])}, {signed(h[name]['hi'])}]"
+        assert got == phrase, (name, got, phrase)
+        chk.text(phrase)
     chk(h['bm25f-query+haiku-1']['mrr'], '0.695', 'bm25f+passage')
     e = h['bm25f-expansion-vs-bm25f']
-    chk(-e['diff'], '0.247', 'exp diff')
-    chk(-e['lo'], '0.297', 'exp lo')
-    chk(-e['hi'], '0.199', 'exp hi')
+    got = f"{signed(e['diff'])} [{signed(e['lo'])}, {signed(e['hi'])}]"
+    assert got == '−0.247 [−0.297, −0.199]', got
+    chk.text('a change of ' + got)
+    # truncation and the superseded first runs
+    assert hr0['stop'].get('max_tokens') == 316 and or0['stop'].get('max_tokens') == 168
+    assert hr0['median_output_tokens'] == 911.5 and or0['median_output_tokens'] == 1024
+    for n in ('316', '168', '911.5', '1,024'):
+        chk.text(n)
+    for name, empty in (('loop-hyde-haiku', 378), ('loop-hyde-opus', 33)):
+        recs = list(llm.Run(name).records.values())
+        assert len(recs) == (800 if 'haiku' in name else 200)
+        assert sum(1 for r in recs if not llm.text(r).strip()) == empty, name
+        assert all(r['request']['max_tokens'] == 400 for r in recs)
+        chk.text(str(empty))
     hr, orun = h['haiku-run'], h['opus-run']
     assert hr['requests'] == 800 and hr['stop']['refusal'] == 9 and hr['empty'] - hr['stop']['refusal'] == 10
     assert orun['requests'] == 200 and orun['stop']['refusal'] == 3 and orun['empty'] == 3
