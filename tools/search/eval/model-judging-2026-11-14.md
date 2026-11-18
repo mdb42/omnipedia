@@ -34,3 +34,12 @@ The owner graded the 150 calibration pairs (judge `mdb`): 50 threes, 37 twos, 32
   higher, 13 one grade lower), mostly 3 versus 2 and 2 versus 1: the model judges are the stricter.
 - Reading every page in full buys little over skimming (kappa 0.88 against 0.85), so skim judging is
   adequate for future pools, with a person spot-checking rather than grading everything.
+
+## Refresh after the library units (2026-11-18)
+
+The library units added in #275 and #276 put 95 new pages into the baseline's top 20 for 37 topical queries
+(re-pooled 2026-11-17). They were graded by `claude-sonnet-5-5-refresh` (protocol in `judgment-sets.tsv`): 31
+zeros, 37 ones, 23 twos, 4 threes. A quicker skim of the same pairs agreed with it at exact 0.78 and
+quadratic-weighted kappa 0.83. With every pooled pair judged again, baseline topical nDCG@10 is all 0.754
+[0.707, 0.796], tune 0.739 [0.670, 0.799], held 0.769 [0.709, 0.822]; J@10 1.000.
+

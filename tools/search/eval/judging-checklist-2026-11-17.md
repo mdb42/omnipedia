@@ -1,5 +1,9 @@
 # Search judgments: refresh after the library units (2026-11-17)
 
+**Optional since 2026-11-18.** A model judge graded all of these pairs (judge `claude-sonnet-5-5-refresh` in
+`qrels.tsv`), so the evaluation is complete without them. Grading any of them now is a spot check of that judge:
+your grades go in as judge `mdb-refresh` and `evaluate.py --agreement` compares the two.
+
 95 new pairs across 37 queries. The four IR units and the statistics units added pages that now reach the live
 search's top 20 for these topical queries; every other pooled pair is already judged. Ranks are hidden and the
 order is shuffled (seed 20261117), as in the calibration round.
