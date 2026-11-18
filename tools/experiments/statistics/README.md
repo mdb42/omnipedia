@@ -267,6 +267,24 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # scenarios; Warrens's center cell; the search judges' 150 grades from
                                          # ../../search/eval/qrels.tsv (grades only) (about 30 s)
 
+## Resampling Methods unit: permutation tests, jackknife, dependent data
+
+    permutation-tests.py                 # Darwin's 15 maize differences (all 32,768 sign patterns), Student's sleep data
+                                         # (sign flips, inverted interval), level of b/B, the course's Welch sample (30 seeds
+                                         # x 99,999 relabelings), all 210 splits of a 4 + 6 subsample, Fisher's exact test,
+                                         # Type I error of four tests on NHANES age groups with equal means (3 designs x 30
+                                         # seeds x 1,000 samples x 499 relabelings) (system Python, about 5 to 7 min)
+    jackknife.py                         # the twelve adults of lmdata.py: plug-in variance, correlation (leave-one-out
+                                         # table, influence values, bootstrap 30 seeds), regression jackknife = HC3, the
+                                         # Efron-Stein identity in exact arithmetic and on NHANES (30 seeds x 20,000), the
+                                         # median (30 seeds x 10,000 at n = 20, 100, 1,000) (system Python, about 20 s)
+    bootstrap-for-dependent-data.py      # Iowa weekly deaths (ledata.iowa_weekly, first 312 weeks): exact circular block
+                                         # bootstrap SEs, also after removing a trend and/or annual harmonics, moving /
+                                         # non-overlapping / stationary bootstraps (30 seeds x 2,000); exact E[n Var*];
+                                         # AR(1) phi = 0.6 coverage (30 seeds x 2,000 series); NHANES three readings per
+                                         # adult: three clustered bootstraps, coverage for G = 200 and 10 (system Python,
+                                         # about 45 s)
+
 ## Statistics of Model Evaluation unit: pairwise ratings and comparisons across tasks (writer D)
 
     pairdata.py                          # shared module, not run: MT-bench human and GPT-4 judge pairwise votes
