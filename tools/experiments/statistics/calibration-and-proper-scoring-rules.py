@@ -243,6 +243,10 @@ term = (1 / nq) * (1 - table['BLOOM (176B)']['p'][ib]) ** 2
 assert term / table['BLOOM (176B)']['sq_debiased'] > 0.9, term / table['BLOOM (176B)']['sq_debiased']
 assert abs(table['BLOOM (176B)']['rms_debiased'] - 0.021) < 0.0005
 text('BLOOM debiased row', '| BLOOM (176B) | 0.042 | 0.021 |')
+cb_ = table['BLOOM (176B)']['p'][ib]
+show('BLOOM singleton 1-c', 1 - cb_, 3)
+show('BLOOM singleton expected term', cb_ * (1 - cb_) / nq, 5)
+show('BLOOM debiased squared', table['BLOOM (176B)']['sq_debiased'], 5)
 for nm in ('davinci', 'GPT-NeoX (20B)', 'OPT (175B)'):
     assert table[nm]['sq_debiased'] < 0
 

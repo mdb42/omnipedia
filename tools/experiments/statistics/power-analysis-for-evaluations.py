@@ -240,6 +240,14 @@ for s in range(30):
 m_, lo_, hi_ = med_iqr(vr)
 show('sim deff median', m_, 3); show('sim deff q1', lo_, 3); show('sim deff q3', hi_, 3)
 show('formula deff g20 m50', 1 + (m_cl - 1) * rho, 3)
+# sampling noise in the observed subject means (as estimates for new topics)
+n_g = np.array([(cl == g).sum() for g in range(G)])
+noise = float(np.mean(var_g / n_g))
+tau2_c = tau2 - noise
+rho_c = tau2_c / (tau2_c + sw2)
+show('noise in tau2', noise, 4); show('tau2 plug-in 4dp', tau2, 4)
+show('rho corrected', rho_c, 4)
+show('deff corrected m=50', 1 + 49 * rho_c, 2)
 
 
 def icc(x):
@@ -318,6 +326,14 @@ show('tau_r2 min subject', min(tr_g), 5); show('tau_r2 max subject', max(tr_g), 
 omega2_x = between - v_e / K0 - (tau_r2 / K0) * nq * (1 - sw) / (nq - 1)
 show('omega2 crossed', omega2_x, 4)
 show('gap nested vs crossed omega2', abs(omega2 - omega2_x), 6)
+show('derived bias of nested omega2', (tau_r2 / K0) * (nq * sw - 1) / (nq - 1), 6)
+# subject clustering of the question means for the Classic pair: variance of subject means of dbar_i,
+# less its within-subject sampling noise (plug-in variance within subject / n_g, averaged)
+sm = np.array([dbar[csub == s_].mean() for s_ in subs])
+sn = np.array([dbar[csub == s_].var() / (csub == s_).sum() for s_ in subs])
+tau_d2 = float(sm.var() - sn.mean())
+assert tau_d2 < 0
+show('tau_delta2 corrected', tau_d2, 4)
 
 
 def var_crossed(K, n=nq, sw_=sw):
@@ -326,10 +342,12 @@ def var_crossed(K, n=nq, sw_=sw):
 
 for K in (1, 3, 10):
     show(f'MDE crossed K={K} (points)', 100 * (Z + ZB) * math.sqrt(var_crossed(K)), 1)
-show('MDE crossed K=120 (points)', 100 * (Z + ZB) * math.sqrt(var_crossed(120)), 1)
+show('MDE crossed unlimited (points)', 100 * (Z + ZB) * math.sqrt(omega2_x / nq), 1)
 for n_ in (514, 5140, 51400):
     share = tau_r2 * sw / var_crossed(1, n=n_)
     show(f'run share K=1 n={n_}', share, 2)
+se_cut = 1 - math.sqrt(var_crossed(1, n=51400) / var_crossed(1, n=5140))
+show('SE cut 5140 to 51400 percent', 100 * se_cut, 0)
 OUT['crossed'] = dict(tau_r2=tau_r2, v_e=v_e, sum_w2=sw, ratios=ratio_g)
 
 print('== planning from a pilot ==')
@@ -399,6 +417,10 @@ show('P4 n srs unrounded', n_srs, 1, section='Worked problems')
 show('P4 deff 4dp', deff, 4, section='Worked problems')
 show('P4 n x deff', n_srs * deff, 1, section='Worked problems')
 show('P4 topics unrounded', n_srs * deff / mper, 3, section='Worked problems')
+show('P4 (z+zb)^2 4dp', (Z + ZB) ** 2, 4, section='Worked problems')
+show('P4 var 5dp', tau2 + sw2, 5, section='Worked problems')
+n_srs_c = n_for(float(tau2_c + sw2), DELTA0)
+show('P4 topics noise-corrected', math.ceil(n_srs_c * (1 + 49 * rho_c) / mper), 0, section='Worked problems')
 # P1 addition: power against 3 points at 164 questions
 p3pt = power_z(0.03 * math.sqrt(164) / sd_d)
 show('P1 power 3 points', p3pt, 2, section='Worked problems')

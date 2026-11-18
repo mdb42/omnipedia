@@ -98,7 +98,7 @@ That leaves the question of what to count on each prompt when $K$ outputs were s
 - *Use one output per prompt*, for instance the first. Theorem 3 then applies exactly, and the bound is for $\bar{p}$.
 - *Count a prompt as an event if any of its $K$ outputs shows the behavior.* The prompts' indicators are independent Bernoulli variables with probability $\theta_K = E[1 - (1 - p_i)^K]$, by the argument of Theorem 3, so the exact bounds apply to $\theta_K$ with $m$ trials. Since $(1 - p)^K \le 1 - p$ for $0 \le p \le 1$ and $K \ge 1$, $1 - (1 - p)^K \ge p$ and so $\theta_K \ge \bar{p}$: an upper bound for $\theta_K$ is also a valid, conservative upper bound for $\bar{p}$. It uses all the outputs to detect a prompt that sometimes produces the behavior.
 
-The average number of events per prompt, divided by $K$, is unbiased for $\bar{p}$, but it is not binomial, so the exact bounds do not apply to it.
+The average number of events per prompt, divided by $K$, is unbiased for $\bar{p}$, but the total count is not binomial unless every prompt has the same rate, so the exact bounds do not apply to it. The "any of $K$" bound, for its part, bounds $\theta_K$, which for small $p_i$ is close to $K\bar{p}$ (since $1 - (1 - p)^K \approx Kp$), so it can be very conservative as a bound for $\bar{p}$.
 
 ## Measuring probabilities instead of counting events
 
