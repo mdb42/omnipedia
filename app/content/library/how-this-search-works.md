@@ -36,7 +36,7 @@ The figure shows how the pieces connect. The left column runs once, when the sit
 
 ## From page to index
 
-The index is built in memory every time the site starts, from the article records that `app/wiki.py` has loaded. There is no index file on disk and nothing to rebuild by hand when a page changes: the next start sees the new text. The build took about six seconds on the machine that ran the script.
+The index is held in memory and built from the article records that `app/wiki.py` has loaded. The deploy also saves the built index to a cache file, which a start loads instead of building when the pages and the indexing code are those it was built from (`app/render_cache.py`). Nothing has to be rebuilt by hand when a page changes: the cache no longer matches, and the next start builds from the new text. The build took about six seconds on the machine that ran the script for the 471-page snapshot.
 
 ### Five fields
 
@@ -102,7 +102,9 @@ A search for `stemmer` therefore does not match a page that only says *stemming*
 
 ### Positional postings
 
-The index itself is a dictionary from each term to the pages that contain it. Within each page it records the term's positions in each field: term, then page, then field, then a list of positions. That is a positional [[inverted-index|inverted index]] with one extra level for the fields. For the article on the Porter stemmer, the two terms of the running query look like this:
+The index itself is a dictionary from each term to the fields it occurs in, and within each field a dictionary from page to the term's positions there: term, then field, then page, then positions. That is a positional [[inverted-index|inverted index]] with one extra level for the fields. The positions of one term in one field of one page are stored packed, as a single `bytes` object of 4-byte unsigned integers (`pack`, `unpack` and `count` in `app/search.py`), and `SearchIndex.fields_of` gathers a term's fields in one page.
+
+The packing is for memory. Until November 2026 the layout was term, then page, then field, with the positions as Python lists of integers, which came to about 520,000 small dictionaries, 580,000 lists and 1.7 million integer objects. Packing the positions, with the field level moved above the page, took a server process measured on a local machine from about 691 MB after startup to about 330 MB, together with smaller changes made at the same time. Scores did not change, because BM25F still adds up a term's fields in the same order. For the article on the Porter stemmer, the two terms of the running query look like this:
 
 | Term | Field | Occurrences | First positions |
 |---|---|---|---|
@@ -115,7 +117,7 @@ The index itself is a dictionary from each term to the pages that contain it. Wi
 
 The title "The Porter Stemmer" puts *porter* at position 1, because *the* holds position 0. Alongside the postings, the index keeps each field's length in every page and the average length of each field, which BM25F's length normalization needs.
 
-Across the whole site the index holds about 16,400 distinct terms drawn from about 23,700 distinct surface words. It has about 301,300 postings (pairs of a term and a page) and about 1.04 million recorded positions, from about 1.48 million tokens counting stop words. As [[term-statistics|term statistics]] would predict, the vocabulary has a long tail: 42% of the terms occur in exactly one page.
+In the 471-page snapshot the index holds about 16,400 distinct terms drawn from about 23,700 distinct surface words. It has about 301,300 postings (pairs of a term and a page) and about 1.04 million recorded positions, from about 1.48 million tokens counting stop words. As [[term-statistics|term statistics]] would predict, the vocabulary has a long tail: 42% of the terms occur in exactly one page.
 
 ## The query language
 
@@ -302,7 +304,7 @@ Both are described at `/openapi.json`, an OpenAPI 3.1 document with the operatio
 
 The engine is built for a site of a few hundred pages, and its design choices follow from that size.
 
-- The whole index lives in memory and is rebuilt at every start. That takes seconds here and would not scale to millions of pages; [[index-construction|index construction]] and [[search-at-scale|search at scale]] describe what larger systems do instead. [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] measures, on this site's index, the share of postings that a safe pruning method still scores.
+- The whole index lives in memory and is rebuilt whenever the pages change. That takes seconds here and would not scale to millions of pages; [[index-construction|index construction]] and [[search-at-scale|search at scale]] describe what larger systems do instead. [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] measures, on this site's index, the share of postings that a safe pruning method still scores.
 - The browser downloads about 1.5 MB before its first instant result. That is acceptable for a reference site read on a laptop and less so on a slow phone connection, where the form still works without it by submitting to `/search`.
 - Analysis is for English. Accents are folded and Greek letters are named, but other scripts are not tokenized into anything the index holds, and the stemmer knows only English suffixes.
 - There are no synonyms, no anchor text field, and no use of the link graph in ranking. A page is found by its own words.

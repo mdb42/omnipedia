@@ -755,7 +755,7 @@ if '--no-site' not in sys.argv:
           f'positions (gamma) {pos_bits / 8e6:.3f} MB')
     assert (Ns, n_post) == (679, 472166)
     page.row('Representation of the postings', 'Size')
-    page.row('Python dictionaries and lists, as `app/search.py` holds them', f'{py_bytes / 1e6:.0f} MB')
+    page.row('Nested Python dictionaries and lists, as `app/search.py` held them before November 2026', f'{py_bytes / 1e6:.0f} MB')
     page.row('DocIDs: gamma codes on gaps', f'{doc_gamma / 8e6:.2f} MB')
     page.row('DocIDs: Elias–Fano, or a bitmap where smaller', f'{doc_ef / 8e6:.2f} MB')
     page.row('Field masks, counts and positions: gamma codes', f'{pos_bits / 8e6:.2f} MB')
