@@ -1,4 +1,9 @@
-"""Check that the browser's instant results rank like the server.
+"""Check that the browser's instant results rank like the server's BM25F ranking.
+
+The instant results are BM25F alone; the full results page fuses BM25F with a dense
+ranking (app/hybrid.py), so the comparison is with the server's lexical path,
+searcher.lexical (SearchIndex.search), which is what the site serves with
+SEARCH_HYBRID off. tools/search/test_hybrid.py tests the fused ranking.
 
 Exports the index, runs app/static/js/search-core.js under Node on a set of
 queries, and compares with SearchIndex.search on the same query, where text
@@ -15,7 +20,7 @@ import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1].parent
 sys.path.insert(0, str(ROOT))
-from app.routes import search_index as s, wiki
+from app.routes import search_index as s, searcher, wiki
 from app.search import group_hits
 from app.query import strip_possessive
 
@@ -52,7 +57,7 @@ queries = sorted(q for q in queries if q.strip())
 ranked = {}   # key -> {"docs": ranked docs, "keep": title matches}
 for q in queries + [a["title"] for a in wiki.all() if a["type"] == "topic"]:
     for n in (8, 20):
-        r = s.search(q, limit=n, correct=False)
+        r = searcher.lexical(q, limit=n, correct=False)
         docs = [h["doc"] for h in r["hits"]]
         ranked[f"{n}:{q}"] = {"docs": docs, "keep": [d for d in docs if s.title_match(r["terms"], d)]}
 for c, listed in sorted(s.members.items()):
@@ -87,7 +92,7 @@ bad, server_terms = [], {}
 for q in queries:
     # A deep list, so that near-tied candidates just past the top 8 still have
     # their server scores for the near-tie comparison below.
-    res = s.search(server_query(q), limit=500, correct=False)
+    res = searcher.lexical(server_query(q), limit=500, correct=False)
     py, server_terms[q] = res["hits"], res["terms"]
     py_slugs = [h["slug"] for h in py if h["score"] > 0][:8]
     js_slugs = [slug for slug, _ in js["results"][q]]

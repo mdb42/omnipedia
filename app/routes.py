@@ -1,6 +1,7 @@
 from app import app
 from app import bibliography as bib
 from app import home_stats
+from app import hybrid
 from app import render_cache
 from app import warehouse_load
 from app.search import SearchIndex
@@ -19,6 +20,9 @@ search_index = SearchIndex(wiki.all(), cache=render_cache.SEARCH_CACHE_PATH)
 _INDEX_JSON = search_index.export_json()
 _INDEX_GZ = search_index.export_gz()
 INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
+# The full results (/search, /api/search): BM25F fused with a dense ranking (app/hybrid.py), or BM25F
+# alone when SEARCH_HYBRID is off or the dense index is missing. The instant results stay BM25F.
+searcher = hybrid.build(search_index, wiki.all())
 # Built after the search index, so the links it adds to References sections
 # never reach search. None if the build failed: pages are then served unlinked.
 bibliography = bib.build(wiki.articles)
@@ -156,8 +160,8 @@ def search():
     section = _section_arg()
     page, pages, results = _int_arg('page', 1, 1, 10 ** 4), 1, None
     if q:
-        find = lambda p: search_index.search(q, limit=SEARCH_PER_PAGE, correct=not exact, section=section,  # noqa: E731
-                                             offset=(p - 1) * SEARCH_PER_PAGE)
+        find = lambda p: searcher.search(q, limit=SEARCH_PER_PAGE, correct=not exact, section=section,  # noqa: E731
+                                         offset=(p - 1) * SEARCH_PER_PAGE)
         results = find(page)
         pages = max(1, -(-results['total'] // SEARCH_PER_PAGE))
         if page > pages:   # past the end: show the last page
@@ -166,7 +170,7 @@ def search():
     # Display only: a landing page whose listed pages are also here is shown under them.
     groups = search_index.group(results) if results else []
     return render_template('search.html', q=q, results=results, groups=groups, index=search_index,
-                           section=section, exact=exact, page=page, pages=pages)
+                           hybrid=searcher.hybrid, section=section, exact=exact, page=page, pages=pages)
 
 
 @app.route('/search-index.json')
@@ -383,7 +387,7 @@ def api_search():
     if not q:
         return jsonify({'error': 'missing q'}), 400
     limit = _int_arg('limit', 5, 1, 20)
-    r = search_index.search(q, limit=limit, section=_section_arg())
+    r = searcher.search(q, limit=limit, section=_section_arg())
     results = [{
         'title': h['title'], 'url': SITE + h['url'], 'section': h['section'], 'type': h['type'],
         'summary': h['summary'], 'score': h['score'],
@@ -506,7 +510,8 @@ OPENAPI = {
         '/api/search': {'get': {
             'operationId': 'searchSite',
             'summary': 'Search the site; returns ranked pages with their best-matching passages.',
-            'description': ('Keyword search ranked with BM25F. Use a few specific keywords rather than a whole '
+            'description': ('Search ranked with BM25F fused with a dense (embedding) ranking; queries with operators '
+                            'are ranked with BM25F alone. Use a few specific keywords rather than a whole '
                             'question, and search again with different words if the results miss. Supports '
                             '"exact phrases", -excluded words, title:word, prefix*, and AND, OR, NOT.'),
             'parameters': [

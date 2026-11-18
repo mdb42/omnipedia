@@ -114,6 +114,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
     results in `app/static/js/search-core.js`, which must rank like the server (parity test).
     Nothing needs rebuilding when articles change. Tuning queries: `tools/search/queries.tsv`.
+    The full results (`/search`, `/api/search`) are hybrid (`app/hybrid.py`): reciprocal rank fusion of BM25F
+    and a dense ranking by the pinned MiniLM encoder, run with onnxruntime (`app/dense.py`; passage vectors
+    and model files built at deploy by `tools/search/dense_build.py` into the gitignored `app/content/.dense/`).
+    Free-text queries only; operators, no BM25F match, `SEARCH_HYBRID=0` or missing files give BM25F alone.
+    Instant results stay BM25F. Tests: `tools/search/test_hybrid.py`.
   - Bibliography: `app/bibliography.py` parses every References entry at startup (after search, so
     work pages never enter the search index), groups entries into works, and serves `/bibliography`,
     `/bibliography/<id>`, `/bibliography.bib` (BibLaTeX), `/api/bibliography` and `/api/work/<id>`.

@@ -69,7 +69,8 @@
     {% if not q or (results and not results.total) %}
         <div class="search-help">
             <p>Searches {{ index.N }} pages. Results are ranked with
-               <a href="{{ url_for('wiki_article', slug='bm25f') }}">BM25F</a>, and misspelled words are
+               <a href="{{ url_for('wiki_article', slug='bm25f') }}">BM25F</a>{% if hybrid %} fused with a
+               <a href="{{ url_for('library_article', slug='hybrid-retrieval') }}">dense ranking</a>{% endif %}, and misspelled words are
                <a href="{{ url_for('wiki_article', slug='spelling-correction') }}">corrected</a>.
                <a href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>.</p>
             <table class="search-syntax">
