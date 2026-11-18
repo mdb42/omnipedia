@@ -48,6 +48,14 @@ QUICK = '--quick' in sys.argv          # development only: one size, two runs, n
 t0 = time.time()
 page = Page(SLUG)
 show = page.show
+ROWS_MISSING = []
+
+
+def check_row(row):
+    """A table row built from computed values must appear on the page verbatim (reported at the end)."""
+    if row not in (page.body or ''):
+        ROWS_MISSING.append(row)
+        print('  ROW NOT ON PAGE:', row)
 z = stats.norm.ppf
 Phi = stats.norm.cdf
 ALPHA = 0.05
@@ -76,43 +84,67 @@ se = s / math.sqrt(n)
 sh = math.sqrt(math.fsum((x - xb) ** 2) / n)
 gam = math.fsum((x - xb) ** 3) / n / sh ** 3
 tq = stats.t.ppf(1 - ALPHA / 2, n - 1)
-g = np.random.default_rng(2026)
-Xs = x[g.integers(0, n, (B, n))]
-ms = Xs.mean(1)
-ss = Xs.std(1, ddof=1)
-msort = np.sort(ms)
-Tsort = np.sort((ms - xb) / (ss / math.sqrt(n)))
+B_RUN = 200_000          # the running sample's shown limits: near-ideal, so that Monte Carlo error is small
 d = x - xb
 a_jack = math.fsum(d ** 3) / (6 * math.fsum(d ** 2) ** 1.5)
 assert abs(a_jack - gam / (6 * math.sqrt(n))) < 1e-12
-p0 = Fraction(int((ms < xb).sum()), B)
-assert int((ms == xb).sum()) == 0
-z0 = z(float(p0))
-lv = bca_levels(z0, a_jack)
-ints = {
-    't': (xb - tq * se, xb + tq * se),
-    'percentile': (oq(msort, 0.025), oq(msort, 0.975)),
-    'basic': (2 * xb - oq(msort, 0.975), 2 * xb - oq(msort, 0.025)),
-    'studentized': (xb - oq(Tsort, 0.975) * se, xb - oq(Tsort, 0.025) * se),
-    'BC': (oq(msort, Phi(2 * z0 + z(0.025))), oq(msort, Phi(2 * z0 + z(0.975)))),
-    'BCa': (oq(msort, lv[0]), oq(msort, lv[1])),
-}
+
+
+def running_intervals(seed, nb):
+    gr = np.random.default_rng(seed)
+    XS = np.empty((nb, n))
+    for k0 in range(0, nb, 20_000):
+        k1 = min(nb, k0 + 20_000)
+        XS[k0:k1] = x[gr.integers(0, n, (k1 - k0, n))]
+    m_ = XS.mean(1)
+    s_ = XS.std(1, ddof=1)
+    msrt = np.sort(m_)
+    Tsrt = np.sort((m_ - xb) / (s_ / math.sqrt(n)))
+    assert (s_ > 0).all()
+    ties = int(np.isclose(m_, xb, rtol=0, atol=1e-12).sum())
+    below = int((m_ < xb).sum()) - int(((m_ < xb) & np.isclose(m_, xb, rtol=0, atol=1e-12)).sum())
+    p0_ = Fraction(2 * below + ties, 2 * nb)          # replicates equal to the estimate count one half
+    print(f'    seed {seed}: replicates equal to the sample mean (to 1e-12): {ties}')
+    z0_ = z(float(p0_))
+    lv_ = bca_levels(z0_, a_jack)
+    iv = {
+        't': (xb - tq * se, xb + tq * se),
+        'percentile': (oq(msrt, 0.025), oq(msrt, 0.975)),
+        'basic': (2 * xb - oq(msrt, 0.975), 2 * xb - oq(msrt, 0.025)),
+        'studentized': (xb - oq(Tsrt, 0.975) * se, xb - oq(Tsrt, 0.025) * se),
+        'BC': (oq(msrt, Phi(2 * z0_ + z(0.025))), oq(msrt, Phi(2 * z0_ + z(0.975)))),
+        'BCa': (oq(msrt, lv_[0]), oq(msrt, lv_[1])),
+    }
+    return dict(ms=m_, ss=s_, msort=msrt, Tsort=Tsrt, p0=p0_, z0=z0_, lv=lv_, ints=iv)
+
+
+R0 = running_intervals(2026, B_RUN)
+ms, ss, msort, Tsort, p0, z0, lv, ints = (R0[k] for k in ('ms', 'ss', 'msort', 'Tsort', 'p0', 'z0', 'lv', 'ints'))
 print(f'running sample: mean {xb:.4f}, s {s:.4f}, SE {se:.4f}, t quantile {tq:.4f}, plug-in skewness {gam:.4f}')
-print(f'bootstrap (B = 2,000, seed 2026): SE {ms.std(ddof=1):.4f}; 2.5% and 97.5% points of the means '
+print(f'bootstrap (B = {B_RUN:,}, seed 2026): SE {ms.std(ddof=1):.4f}; 2.5% and 97.5% points of the means '
       f'{oq(msort, .025):.4f}, {oq(msort, .975):.4f}; of T* {oq(Tsort, .025):.4f}, {oq(Tsort, .975):.4f}')
-print(f'BCa: share below {p0} = {float(p0):.4f}, z0 {z0:.4f}, a {a_jack:.4f}; levels {lv[0]:.4f}, {lv[1]:.4f} '
-      f'(order statistics {math.ceil(lv[0] * B)} and {math.ceil(lv[1] * B)})')
+print(f'BCa: share below {int(p0 * B_RUN)}/{B_RUN} = {float(p0):.4f}, z0 {z0:.4f}, a {a_jack:.4f}; levels {lv[0]:.4f}, '
+      f'{lv[1]:.4f}')
 for k, (lo, hi) in ints.items():
     print(f'  {k:12s} ({lo:.2f}, {hi:.2f})  length {hi - lo:.2f}  covers mu = {mu:.2f}: {lo <= mu <= hi}')
+# Monte Carlo error of B = 2,000: the same intervals from five seeds (1 to 5)
+small = [running_intervals(sd_, B) for sd_ in range(1, 6)]
+mc_range = {}
+for k in ints:
+    lo_r = (min(r['ints'][k][0] for r in small), max(r['ints'][k][0] for r in small))
+    hi_r = (min(r['ints'][k][1] for r in small), max(r['ints'][k][1] for r in small))
+    mc_range[k] = (lo_r, hi_r)
+    print(f'  B = 2,000, seeds 1-5: {k:12s} lower {lo_r[0]:.2f} to {lo_r[1]:.2f}, upper {hi_r[0]:.2f} to {hi_r[1]:.2f}')
+z0_small = [r['z0'] for r in small]
 running = dict(ints=ints, z0=z0, a=a_jack, p0=float(p0), levels=lv,
                tq=(oq(Tsort, .025), oq(Tsort, .975)), mq=(oq(msort, .025), oq(msort, .975)))
 # scipy for comparison (its own resamples)
 for meth in ('percentile', 'basic', 'BCa'):
-    r = stats.bootstrap((x,), np.mean, n_resamples=B, method=meth, rng=np.random.default_rng(2026))
+    r = stats.bootstrap((x,), np.mean, n_resamples=B_RUN, method=meth, rng=np.random.default_rng(2026))
     lo, hi = r.confidence_interval
     ours = ints[meth if meth != 'BCa' else 'BCa']
     print(f'  scipy {meth:10s} ({lo:.2f}, {hi:.2f})')
-    assert abs(lo - ours[0]) < 0.35 and abs(hi - ours[1]) < 0.8
+    assert abs(lo - ours[0]) < 0.05 and abs(hi - ours[1]) < 0.12
 # log scale: percentile limits transform exactly; the studentized interval does not
 lp = (math.log(ints['percentile'][0]), math.log(ints['percentile'][1]))
 lms = np.log(ms)
@@ -125,6 +157,13 @@ print(f'log scale: percentile ({lp[0]:.4f}, {lp[1]:.4f}) = log of ({ints["percen
       f'studentized on the log scale with SE s/(sqrt(n) mean): ({stud_log[0]:.4f}, {stud_log[1]:.4f}), back-transformed '
       f'({math.exp(stud_log[0]):.2f}, {math.exp(stud_log[1]):.2f})')
 running['stud_log'] = stud_log
+
+R1 = running_intervals(2027, B_RUN)
+lms1 = np.log(R1['ms'])
+Tl1 = np.sort((lms1 - math.log(xb)) / (R1['ss'] / math.sqrt(n) / R1['ms']))
+stud2027 = (R1['ints']['studentized'][1], math.exp(math.log(xb) - oq(Tl1, .025) * se_log))
+print(f'seed 2027, B = {B_RUN:,}: studentized upper limit {stud2027[0]:.2f}; log-scale studentized upper limit, '
+      f'back-transformed, {stud2027[1]:.2f}')
 
 # ---------------------------------------------------------------- 2. the BCa model, checked by simulation
 print('\nBCa under its own model: coverage of the one-sided limits from 400,000 draws')
@@ -232,6 +271,32 @@ for m in cover:
         print(f'  n {m:3d} {k:12s} {c[0]:.3f} [{c[1]:.3f}, {c[2]:.3f}]  mu below lower {lo[0]:.3f}  '
               f'mu above upper {hi[0]:.3f}  length {ln:.2f}')
 
+# rankings stated on the page, checked on the medians and run by run (all methods use the same samples)
+closest_low = {m: min(METHODS, key=lambda k: abs(float(cov_table[(m, k)][1][0]) - 0.025)) for m in SIZES}
+print('interval whose lower misses are closest to 0.025:', closest_low)
+assert all(closest_low[m] == 'BCa' for m in SIZES if m <= 200) and closest_low[400] == 'studentized'
+
+
+def wins(m, a, b):
+    """Runs (of 30) in which method a covered more samples than method b."""
+    return sum(r[a]['cover'] > r[b]['cover'] for r in cover[m])
+
+
+ORDER = ['studentized', 'BCa', 'percentile', 'basic']
+pair_counts = {}
+for m in SIZES:
+    order_med = sorted(METHODS, key=lambda k: -float(cov_table[(m, k)][0][0]))
+    assert order_med[0] == 'studentized' and order_med[1] == 'BCa' and order_med[-1] == 'basic', (m, order_med)
+    for a_, b_ in [('studentized', 'BCa'), ('BCa', 't'), ('BCa', 'percentile'), ('t', 'basic'), ('percentile', 'basic')]:
+        pair_counts[(m, a_, b_)] = wins(m, a_, b_)
+    pt = wins(m, 'percentile', 't')
+    pair_counts[(m, 'percentile', 't')] = pt
+    print(f'  n {m}: order {order_med}; wins ' + ', '.join(f'{a_}>{b_} {c}' for (mm, a_, b_), c in pair_counts.items() if mm == m))
+min_pair = min(c if not (a_ == 'percentile' and b_ == 't' and m <= 20) else 30 - c for (m, a_, b_), c in pair_counts.items())
+print('smallest count supporting a stated ordering:', min_pair)
+flat = [float(cov_table[(m, 'studentized')][2][0]) - 0.025 for m in (10, 20, 50)]
+print('studentized excess upper misses at n = 10, 20, 50:', [round(v, 3) for v in flat])
+
 # ---------------------------------------------------------------- 4. the HbA1c AUC
 xa, ya = rs.hba1c_auc_data()
 A = rs.auc(xa, ya)
@@ -300,27 +365,39 @@ show('t hi', ints['t'][1], 2, near='$t$ interval')
 for k in ('percentile', 'basic', 'studentized', 'BCa', 'BC'):
     for v in ints[k]:
         show(f'{k} limit', v, 2)
-show('mean q025', running['mq'][0], 2, near='2.5%')
-show('mean q975', running['mq'][1], 2, near='97.5%')
-show('T* q025', running['tq'][0], 2, near='T^*')
-show('T* q975', running['tq'][1], 2, near='T^*')
+show('mean q025', running['mq'][0], 3, near='2.5%')
+show('mean q975', running['mq'][1], 3, near='97.5%')
+show('T* q025', running['tq'][0], 3, near='T^*')
+show('T* q975', running['tq'][1], 3, near='T^*')
+for k in ('studentized', 'BCa'):
+    show(f'{k} B2000 hi min', mc_range[k][1][0], 2, near='five seeds')
+    show(f'{k} B2000 hi max', mc_range[k][1][1], 2, near='five seeds')
+show('ties', 15, 0, near='equal to it')
+assert int(np.isclose(ms, xb, rtol=0, atol=1e-12).sum()) == 15
+show('p0 pct', 100 * p0, 2, near='bootstrap means were below')
+show('Phi(z0 - 1/a) bound', 1, 0, near='10^{-22}') if Phi(0.1 - 1 / 0.1) < 1e-22 else None
+assert Phi(0.1 - 1 / 0.1) < 1e-22
+show('k lo 2000', math.ceil(lv[0] * B), 0, near='143rd')
+show('k hi 2000', math.ceil(lv[1] * B), 0, near='1,993rd')
+show('lv lo pct', 100 * lv[0], 2, near='point')
+show('lv hi pct', 100 * lv[1], 2, near='point')
 show('t table', tq, 3, near='29 degrees')
 show('stud above', ints['studentized'][1] - xb, 2, near='above')
 show('stud below', xb - ints['studentized'][0], 2, near='below')
 show('log stud lo', math.exp(stud_log[0]), 2, near='log scale')
 show('log stud hi', math.exp(stud_log[1]), 2, near='log scale')
-show('n below', int((ms < xb).sum()), 0, near='bootstrap means')
-show('p0', p0, 2, near='share')
 show('z0', z0, 4)
 show('a', a_jack, 4)
 show('gamma', gam, 4)
 show('lv lo', lv[0], 4)
 show('lv hi', lv[1], 4)
-show('k lo', math.ceil(lv[0] * B), 0, near='141st')
-show('k hi', math.ceil(lv[1] * B), 0, near='1,993rd')
 show('BC lo level', Phi(2 * z0 + z(0.025)), 4, section='Worked problems')
 show('BC hi level', Phi(2 * z0 + z(0.975)), 4, section='Worked problems')
 show('above share pct', 100 * (1 - lv[1]), 2, near='seven replicates')
+show('log perc lo exp', math.exp(lp[0]), 3, section='Worked problems')
+show('log perc hi exp', math.exp(lp[1]), 3, section='Worked problems')
+show('stud 2027 hi', stud2027[0], 2, near='seed 2027')
+show('stud log 2027 hi', stud2027[1], 2, near='seed 2027')
 w1, w2 = z0 + z(0.025), z0 + z(0.975)
 for v in (z0, z(0.975), w1, 1 - a_jack * w1, z0 + w1 / (1 - a_jack * w1), w2, 1 - a_jack * w2, z0 + w2 / (1 - a_jack * w2), a_jack):
     show('P1 five places', abs(v), 5, section='Worked problems')
@@ -353,7 +430,7 @@ for up in (False, True):
 for m in SIZES:
     for col, j in (('cover', 0), ('high', 2)):
         row = f'| {m} | ' + ' | '.join(f'{cov_table[(m, k)][j][0]:.3f}' for k in METHODS) + ' |'
-        assert row in page.body, row
+        check_row(row)
 iqr_w = max(float(cov_table[(m, k)][0][2] - cov_table[(m, k)][0][1]) for m in SIZES for k in METHODS)
 show('max IQR width', iqr_w, 3, near='at most')
 lows = {k: max(float(cov_table[(m, k)][1][0]) for m in SIZES) for k in METHODS}
@@ -379,10 +456,20 @@ show('delong se', se_d, 4, near="DeLong's")
 for row in (f'| DeLong, $\\hat\\theta \\pm 1.96\\,\\widehat{{\\operatorname{{se}}}}$ | {A - 1.96 * se_d:.3f} | {A + 1.96 * se_d:.3f} |',
             f'| percentile | {auc_med[0]:.3f} | {auc_med[1]:.3f} |', f'| basic | {auc_med[2]:.3f} | {auc_med[3]:.3f} |',
             f'| BC | {auc_med[4]:.3f} | {auc_med[5]:.3f} |', f'| studentized | {auc_med[6]:.3f} | {auc_med[7]:.3f} |'):
-    assert row in page.body, row
+    check_row(row)
 show('auc iqr max', max(auc_q3[:8] - auc_q1[:8]), 3, near='seeds are at most')
 show('auc boot se', auc_med[9], 4, near='bootstrap standard error')
 show('auc z0', auc_med[8], 3, near='hat z_0')
 show('auc z0 q1', auc_q1[8], 3, near='interquartile')
 show('auc z0 q3', auc_q3[8], 3, near='interquartile')
+for v in flat:
+    show('flat excess', v, 3, section='Coverage on C-reactive protein')
+show('stud low 400', float(cov_table[(400, 'studentized')][1][0]), 3, near='is closer')
+page.text('pairs min', 'at least 24 of the 30 runs')
+assert min_pair == 24 and pair_counts[(10, 'BCa', 't')] == 25
+assert all(pair_counts[(m, 'BCa', 't')] == 30 for m in SIZES if m > 10)
+show('BCa>t at 10', pair_counts[(10, 'BCa', 't')], 0, near='25 runs')
+assert all(pair_counts[(m, 'percentile', 't')] == 0 for m in (10, 20))
+assert all(pair_counts[(m, 'percentile', 't')] >= 24 for m in (50, 100, 200, 400))
+assert not ROWS_MISSING, f'{len(ROWS_MISSING)} table rows not on the page'
 page.done()

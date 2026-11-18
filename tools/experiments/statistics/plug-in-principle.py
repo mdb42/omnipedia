@@ -40,6 +40,14 @@ from pagecheck import Page  # noqa: E402
 t0 = time.time()
 page = Page('plug-in-principle')
 show = page.show
+ROWS_MISSING = []
+
+
+def check_row(row):
+    """A table row built from computed values must appear on the page verbatim (reported at the end)."""
+    if row not in (page.body or ''):
+        ROWS_MISSING.append(row)
+        print('  ROW NOT ON PAGE:', row)
 
 
 def fsum_mean(v):
@@ -123,7 +131,8 @@ def kolmogorov_to_pop(sample):
 print('\nGlivenko-Cantelli: n | median D_n [IQR] | sqrt(n) median | DKW 95% eps | seeds above eps')
 gc = {}
 for m in [30, 100, 400, 1600, 6400]:
-    d = [kolmogorov_to_pop(pop[np.random.default_rng(1000 + sd_).integers(0, N, m)]) for sd_ in range(30)]
+    # separate seeds for each size (1,000 m + s), so that the 150 samples are independent, not nested
+    d = [kolmogorov_to_pop(pop[np.random.default_rng(1000 * m + sd_).integers(0, N, m)]) for sd_ in range(30)]
     med, q1, q3 = np.percentile(d, [50, 25, 75])
     eps = math.sqrt(math.log(2 / 0.05) / (2 * m))
     above = sum(v > eps for v in d)
@@ -131,13 +140,16 @@ for m in [30, 100, 400, 1600, 6400]:
     print(f'{m:5d} | {med:.3f} [{q1:.3f}, {q3:.3f}] | {math.sqrt(m) * med:.2f} | {eps:.3f} | {above}')
     row = f'| {m:,} | {med:.3f} | {q1:.3f} to {q3:.3f} | {math.sqrt(m) * med:.2f} | {eps:.3f} |'
     print('  row:', row)
-    assert row in page.body, row
+    check_row(row)
 above_total = sum(v[4] for v in gc.values())
 p_ge = 1 - stats.binom.cdf(above_total - 1, 150, 0.05)
 print(f'samples beyond the DKW band: {above_total} of 150; P(Binomial(150, 0.05) >= {above_total}) = {p_ge:.3f}')
-assert above_total == 9
-show('above total', above_total, 0, near='of the 150')
-show('binom tail', p_ge, 2, near='150')
+assert above_total == 12
+page.text('above total', 'Twelve of the 150')
+show('binom tail', p_ge, 3, near='12 or more')
+r = [math.sqrt(m) * v[0] for m, v in gc.items()]
+show('sqrt n med min', min(r), 2, near='stays between')
+show('sqrt n med max', max(r), 2, near='stays between')
 
 # ---------------------------------------------------------------- 3. bootstrap against the truth
 M, B = 200_000, 10_000
@@ -188,7 +200,7 @@ for m in [10, 30, 100, 400]:
           + f'; true T 2.5% and 97.5% points {truth_q[m][0]:.2f}, {truth_q[m][1]:.2f}')
     row = f'| {m} | ' + ' | '.join(f'{dist[m][k][0]:.3f}' for k in ('boot R', 'normal R', 'boot T', 'normal T', 't T')) + ' |'
     print('  row:', row)
-    assert row in page.body, row
+    check_row(row)
     if m != 100:                       # the page quotes the lower point at 10, 30, 400, the upper at 30
         show(f'T q025 n={m}', truth_q[m][0], 2)
     if m in (10, 400):
@@ -212,15 +224,32 @@ se_bm = bm.std(ddof=1)
 se_bmed = bmed.std(ddof=1)
 se_blog = blog.std(ddof=1)
 delta_log = sh / (math.sqrt(n) * xbar)
-gt = np.random.default_rng(7)
-S = pop[gt.integers(0, N, (200_000, n))]
-true_med_se = np.median(S, 1).std()
-true_log_se = np.log(S.mean(1)).std()
+med_sets, log_sets = [], []
+for sd_ in range(7, 12):                 # five sets of 200,000 samples of 30 (seeds 7 to 11)
+    S = pop[np.random.default_rng(sd_).integers(0, N, (200_000, n))]
+    med_sets.append(float(np.median(S, 1).std()))
+    log_sets.append(float(np.log(S.mean(1)).std()))
+true_med_se = float(np.mean(med_sets))
+true_log_se = float(np.mean(log_sets))
+print(f'true SE of the median of 30, five sets of 200,000: {[round(v, 4) for v in med_sets]}; of log mean: '
+      f'{[round(v, 4) for v in log_sets]}')
+assert max(med_sets) - min(med_sets) < 0.01 and max(log_sets) - min(log_sets) < 0.005
+# Monte Carlo spread of a B = 2,000 bootstrap SE of the running sample's mean (200 replications, seed 777)
+gmc = np.random.default_rng(777)
+reps = np.array([x[gmc.integers(0, n, (2000, n))].mean(1).std(ddof=1) for _ in range(200)])
+mc_mean, mc_sd = float(reps.mean()), float(reps.std(ddof=1))
+mc_low = float((reps <= se_bm).mean())
+print(f'200 replications of B = 2,000: mean {mc_mean:.4f}, SD {mc_sd:.4f}; share at or below {se_bm:.4f}: {mc_low:.3f}')
+show('mc mean', mc_mean, 3, near='replications')
+show('mc sd', mc_sd, 2, near='replications')
+show('mc low pct', 100 * mc_low, 0, near='replications')
 print(f'\nrunning sample, B = 2,000 (default_rng(1)): SE mean {se_bm:.4f} (ideal {se_boot:.4f}); SE median {se_bmed:.4f} '
       f'(true {true_med_se:.4f}); SE log mean {se_blog:.4f}, delta method {delta_log:.4f} (true {true_log_se:.4f})')
 show('boot SE mean B2000', se_bm, 3)
 show('boot SE median', se_bmed, 3)
-show('true SE median', true_med_se, 3)
+show('true SE median', true_med_se, 2, near='about')
+show('med set min', min(med_sets), 3, near='seeds 7 to 11')
+show('med set max', max(med_sets), 3, near='seeds 7 to 11')
 show('boot SE log mean', se_blog, 3)
 show('delta SE log mean', delta_log, 3)
 show('true SE log mean', true_log_se, 3)
@@ -290,4 +319,5 @@ show('n dkw', n_dkw, 1, section='Worked problems')
 show('n dkw ceil', math.ceil(n_dkw), 0, section='Worked problems', near='observations')
 
 print(f'\n{time.time() - t0:.0f} s')
+assert not ROWS_MISSING, f'{len(ROWS_MISSING)} table rows not on the page'
 page.done()

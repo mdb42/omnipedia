@@ -332,6 +332,7 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # on CRP, n = 10 to 400, 30 runs x 2,000 samples x B = 2,000 (seeds 10,000 n + run;
                                          # about 36 min, writes data/bootstrap-confidence-intervals.json; --reuse reads it);
                                          # HbA1c AUC intervals (30 seeds); worked problems
+    Figure: tools/figures/bootstrap-confidence-intervals.py (excess misses against n, log-log; reads the JSON above).
 
 ## Statistics of Model Evaluation unit: power, calibration, rare events
 
