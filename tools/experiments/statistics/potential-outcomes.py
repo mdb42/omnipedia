@@ -127,7 +127,7 @@ page.show('ratio', EV / V, 3, near='ratio')
 page.show('St/n', St / n, 6, near='S_\\tau^2/n')
 p = N1 / n
 bound = (math.sqrt((1 - p) / p) * math.sqrt(S1) + math.sqrt(p / (1 - p)) * math.sqrt(S0)) ** 2 / n
-assert V <= bound <= EV + 1e-15 or V <= bound
+assert V <= bound + 1e-15 and bound <= EV + 1e-15
 page.show('bound', bound, 6, near='bound')
 page.show('bound/V', bound / V, 3, near='bound')
 # the a-representation of Theorem 2

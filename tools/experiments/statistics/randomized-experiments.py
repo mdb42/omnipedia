@@ -1,7 +1,7 @@
 """Numbers for the library article `randomized-experiments` (Randomized Experiments), statistics
 collection, unit Study Design, Sampling and Causal Inference.
 
-Any Python with NumPy (system Python or the repository environment); about five minutes. Reads
+Any Python with NumPy (system Python or the repository environment); about seven to eight minutes. Reads
 data/cranfield-science-table.json (build_cranfield_science_table.py). Run from the repository root:
 
     python tools/experiments/statistics/randomized-experiments.py [--draft]
@@ -14,6 +14,7 @@ Sections:
 1. Balance: standardized differences of three pre-treatment covariates (TF-IDF AP, relevant
    documents, query terms) and of the potential outcomes in the running experiment; over 30 seeds
    (51,000,000 + s) x 20,000 assignments, the share of assignments with |d| > 1.96.
+   Writes data/randomized-experiments.json (simulated weak-null levels) for the figure script.
 2. Fisher's randomization test on the running experiment (difference in means and studentized
    statistic; 99,999 random assignments, seed 52,000,000; p = (b + 1)/(B + 1)); its power on the
    real table (30 seeds 53,000,000 + s, 1,000 assignments, B = 499 each).
@@ -31,6 +32,7 @@ Sections:
 6. Worked problems in exact arithmetic.
 """
 import itertools
+import json
 import math
 import os
 import sys
@@ -207,6 +209,11 @@ for m1 in (25, 200):
     show3(f'level dm {m1}', lv_dm, 3, section='The sharp null and the weak null')
     show3(f'level t {m1}', lv_t, 3, section='The sharp null and the weak null')
     show3(f'level neyman {m1}', lv_ney, 3, section='The sharp null and the weak null')
+    sim_levels[m1] = {'dm': cd.med_iqr(lv_dm), 'studentized': cd.med_iqr(lv_t), 'neyman': cd.med_iqr(lv_ney)}
+(cd.HERE / 'data' / 'randomized-experiments.json').write_text(
+    json.dumps({'weak_null_levels': {str(k): v for k, v in sim_levels.items()},
+                'note': 'median, 25th and 75th percentile over 30 seeds of 1,000 experiments'}, indent=1) + chr(10),
+    encoding='utf-8')
 page.show('S1w', cd.var1(y1w), 4, section='The sharp null and the weak null')
 page.show('S0', cd.var1(y0), 4, section='The sharp null and the weak null')
 

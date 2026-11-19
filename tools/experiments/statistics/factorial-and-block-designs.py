@@ -126,6 +126,8 @@ msb, msw = mean_squares(perverse)
 page.show('perverse ratio', V_cr / V_block(perverse), 3, section=BL)
 page.show('perverse MSB', msb, 3, section=BL)
 page.show('perverse MSW', msw, 3, section=BL)
+page.show('perverse F', msb / msw, 2, section=BL)
+page.show('perverse V_B', V_block(perverse), 6, section=BL)
 rand_ratio = []
 for s in range(1, 31):
     perm = np.random.default_rng(61_000_000 + s).permutation(n)
@@ -252,6 +254,12 @@ meds = [cd.med_iqr(sim_fv[e])[0] for e in G]
 page.show('fac var ratio lowest median', min(meds), 3, section=FA)
 page.show('fac var ratio highest median', max(meds), 3, section=FA)
 show3('ofat ratio', ofat_ratio, 2, section=FA)
+# exact, by Theorem 4: complete randomization into groups of 37, 38 and 149 (unused)
+Y111, Y011 = Y[keys.index('111')], Y[keys.index('011')]
+V_ofat = cd.var1(Y111) / 37 + cd.var1(Y011) / 38 - cd.var1(Y111 - Y011) / n
+page.show('ofat V exact', V_ofat, 7, section=FA)
+page.show('fac V stem', Vfac['stem'], 8, section=FA)
+page.show('ofat ratio exact', V_ofat / Vfac['stem'], 3, section=FA)
 
 # ------------------------------------------------------------------ 4. worked problems
 WP = 'Worked problems'

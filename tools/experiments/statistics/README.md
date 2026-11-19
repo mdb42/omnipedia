@@ -679,6 +679,9 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # paired simulations (62,000,000 + s; 63,000,000 + s); the 2 x 2 x 2 factorial,
                                          # exact variances and simulation, one factor at a time (64,000,000 + s); worked
                                          # problems exact incl. all 2,520 assignments of a 2 x 2 design (NumPy, about 15 s)
+    Figures: tools/figures/factorial-and-block-designs.py (reads the science table) and
+    tools/figures/randomized-experiments.py (reads data/randomized-experiments.json, written by
+    randomized-experiments.py), system Python.
 
 ## Study Design, Sampling and Causal Inference unit: survey sampling designs and survey weights (writer C)
 
