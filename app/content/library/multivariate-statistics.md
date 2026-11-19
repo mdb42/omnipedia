@@ -46,3 +46,4 @@ Each article lists its own references. The sources on which the unit draws throu
 - Axler, S. (2024). *Linear Algebra Done Right* (4th ed.). Springer (open access). Chapter 7 (the spectral theorem, positive operators) and Section 9C (determinants).
 - Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. Section 2.3 (the Gaussian distribution) and Chapter 9 (mixture models and EM).
 - Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Section 3.10 (limit theorems in $\mathbb{R}^d$ and the multivariate normal distribution).
+- Penrose, R. (1955). A generalized inverse for matrices. *Mathematical Proceedings of the Cambridge Philosophical Society*, 51(3), 406–413. https://doi.org/10.1017/S0305004100030401 (cited for the uniqueness of the generalized inverse, through [[svd-in-statistics|The Singular Value Decomposition in Statistics]]).

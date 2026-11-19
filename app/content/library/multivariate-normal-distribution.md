@@ -356,7 +356,7 @@ The proofs leaned on facts about covariance matrices that this article took from
 
 ## References
 
-- Axler, S. (2024). *Linear Algebra Done Right* (4th ed.). Springer (open access). Results 9.48 (determinant of an upper-triangular matrix) and 9.49 (the determinant is multiplicative); the spectral theorem and square roots through [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]].
+- Axler, S. (2024). *Linear Algebra Done Right* (4th ed.). Springer (open access). Results 9.48 (determinant of an upper-triangular matrix), 9.49 (the determinant is multiplicative) and 9.56(a) (determinant of the transpose); the spectral theorem and square roots through [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]].
 - Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. Section 2.3, eq. 2.43 (the density), eqs. 2.76 and 2.77 (partitioned inverse and the Schur complement) and eqs. 2.81 and 2.82 (conditional mean and covariance).
-- Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Section 3.10: Theorem 3.10.4 (inversion formula in $\mathbb{R}^d$), the discussion of the multivariate normal distribution and its density, and Exercises 3.10.7 and 3.10.8; numbers of the author's version of January 11, 2019.
+- Durrett, R. (2019). *Probability: Theory and Examples* (5th ed.). Cambridge University Press. Section 3.10: Theorem 3.10.4 (inversion formula in $\mathbb{R}^d$), the discussion of the multivariate normal distribution and its density, and Exercises 3.10.6 to 3.10.8; numbers of the author's version of January 11, 2019.
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018* data files and documentation (DEMO_J, BPX_J). Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
