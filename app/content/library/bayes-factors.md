@@ -293,7 +293,7 @@ The alternative that Gelman et al. prefer is to estimate how different the group
 
 - Bartlett, M. S. (1957). A comment on D. V. Lindley's statistical paradox. *Biometrika*, 44(3–4), 533–534. https://doi.org/10.1093/biomet/44.3-4.533 Cited as Kass and Raftery (1995) cite it.
 - Berger, J. O., and Delampady, M. (1987). Testing precise hypotheses. *Statistical Science*, 2(3), 317–335. https://doi.org/10.1214/ss/1177013238 Cited as Kass and Raftery (1995) cite it.
-- Centers for Disease Control and Prevention, National Center for Health Statistics. *Underlying Cause of Death 1999–2020*, CDC WONDER online database, from the Multiple Cause of Death Files compiled through the Vital Statistics Cooperative Program. https://wonder.cdc.gov/ucd-icd10.html (queried November 2026).
+- Centers for Disease Control and Prevention, National Center for Health Statistics. *Underlying Cause of Death 1999–2020*, CDC WONDER online database, released 2021, from the Multiple Cause of Death Files compiled through the Vital Statistics Cooperative Program. https://wonder.cdc.gov/ucd-icd10.html (queried November 2026).
 - Edwards, W., Lindman, H., and Savage, L. J. (1963). Bayesian statistical inference for psychological research. *Psychological Review*, 70(3), 193–242. https://doi.org/10.1037/h0044139 Cited as Kass and Raftery (1995) cite it.
 - Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and Rubin, D. B. (2013). *Bayesian Data Analysis* (3rd ed.). CRC Press. §7.4.
 - Jeffreys, H. (1939). *Theory of Probability*. Oxford University Press. Cited as Robert (2014) cites it.

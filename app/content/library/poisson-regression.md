@@ -266,7 +266,7 @@ That variation is the subject of [[overdispersion-and-quasi-likelihood|Overdispe
 ## References
 
 - Breslow, N. E., and Day, N. E. (1987). *Statistical Methods in Cancer Research, Volume II: The Design and Analysis of Cohort Studies*. IARC Scientific Publications No. 82. International Agency for Research on Cancer. Chapter 2 (§2.3, equation 2.9), Chapter 3 (§§3.4–3.6, Example 3.10) and Chapter 4 (§§4.1–4.3, 4.6).
-- Centers for Disease Control and Prevention, National Center for Health Statistics. *Underlying Cause of Death 1999–2020*, CDC WONDER online database, from the Multiple Cause of Death Files compiled through the Vital Statistics Cooperative Program. https://wonder.cdc.gov/ucd-icd10.html (queried November 2026).
+- Centers for Disease Control and Prevention, National Center for Health Statistics. *Underlying Cause of Death 1999–2020*, CDC WONDER online database, released 2021, from the Multiple Cause of Death Files compiled through the Vital Statistics Cooperative Program. https://wonder.cdc.gov/ucd-icd10.html (queried November 2026).
 - Clayton, D. G. (1982). The analysis of prospective studies of disease aetiology. *Communications in Statistics: Theory and Methods*, 11, 2129–2155. Cited as Breslow and Day (1987) cite it.
 - Haberman, S. J. (1974). *The Analysis of Frequency Data*. University of Chicago Press. Cited as Breslow and Day (1987) cite it.
 - Mantel, N., and Stark, C. R. (1968). Computation of indirect-adjusted rates in the presence of confounding. *Biometrics*, 24(4), 997–1005. https://doi.org/10.2307/2528886
