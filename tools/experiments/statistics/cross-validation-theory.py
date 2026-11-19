@@ -450,7 +450,16 @@ show('wp3 a1', a1m, 0, section=sec4)
 show('wp3 sd obs', math.sqrt(Vobs), 2, section=sec4)
 show('wp3 Vobs', Vobs, 1, section=sec4)
 show('wp3 a1/n', a1m / n, 1, section=sec4)
-show('wp3 cov sum', n * Vobs - a1m, 0, section=sec4)
+nV_shown = 100 * Fr(round(Vobs * 10), 10)                 # from the rounded V = 4,282.7 shown in the problem
+show('wp3 nV', nV_shown, 0, section=sec4)
+show('wp3 cov sum', nV_shown - round(a1m), 0, section=sec4)
+# coverage with a fixed half-width at the naive root mean square (the covariance share alone)
+fixedw = [Fr(int(np.sum(np.abs(r['cvs'][10] - Err) <= 1.96 * math.sqrt(np.mean(r['ses'][10] ** 2)))), SETS)
+          for r in res_seed]
+fixed_m = float(np.median([float(x) for x in fixedw]))
+print(f'  fixed-width coverage {fixed_m:.4f}')
+assert rows[10]['covE'][0] < fixed_m <= rows[10]['covO'][0] + 0.005
+show('fixed width cover', fixed_m, 3, section=sec2)
 show('wp3 Ese', math.sqrt((a1m - Vobs) / (n - 1)), 2, section=sec4)
 show('wp3 ratio', Vobs / ((a1m - Vobs) / (n - 1)), 2, section=sec4)
 
