@@ -177,7 +177,7 @@ for t, (sg, m) in enumerate(trace):
     page.show(f'trace mu {t+1}', m, 1, section='Gibbs sampling on the blood pressures')
 
 G_ITERS, G_WARM = 2000, 1000
-gib = dict(mean=[], sd=[], lo=[], hi=[], esig=[], ess=[], rhat=[], z=[], mcse=[])
+gib = dict(mean=[], sd=[], lo=[], hi=[], esig=[], ess=[], rhat=[], z=[], mcse=[], lag1=[])
 for s in SEEDS:
     rng = np.random.default_rng(s)
     m_, t_ = mc.gibbs_normal_gamma(x, G_ITERS, 4, rng, starts)
@@ -195,6 +195,8 @@ for s in SEEDS:
     gib['rhat'].append(mc.split_rhat(d))
     gib['mcse'].append(mcse)
     gib['z'].append((flat.mean() - ex['mean_mu']) / mcse)
+    cd = d - d.mean(axis=0)
+    gib['lag1'].append(float((cd[1:] * cd[:-1]).sum() / (cd * cd).sum()))
 for k in ('mean', 'sd', 'lo', 'hi', 'esig'):
     med, q1, q3 = mi(gib[k])
     page.show(f'gibbs {k} median', med, 2, section='Gibbs sampling on the blood pressures')
@@ -205,6 +207,8 @@ page.show('gibbs ess median', med, 0, section='Gibbs sampling on the blood press
 page.show('gibbs ess q1', q1, 0, section='Gibbs sampling on the blood pressures')
 page.show('gibbs ess q3', q3, 0, section='Gibbs sampling on the blood pressures')
 page.show('gibbs rhat max', max(gib['rhat']), 3, section='Gibbs sampling on the blood pressures')
+page.show('gibbs lag1 median', mi(gib['lag1'])[0], 3, near='lag-1 sample autocorrelation')
+assert abs(mi(gib['lag1'])[0]) < 0.02
 page.show('gibbs mcse median', mi(gib['mcse'])[0], 3, section='Gibbs sampling on the blood pressures')
 within2 = sum(abs(z) <= 2 for z in gib['z'])
 page.show('within 2 mcse', within2, 0, near='of the 30 runs')
@@ -279,7 +283,10 @@ page.show('laplace q975 b2', lap_q[1], 3)
 shift = (gmean - bhat) / gsd
 for j in range(3):
     page.show(f'shift {j}', abs(shift[j]), 3, near='posterior standard deviation')
-page.show('odds ratio obese', math.exp(gmean[2]), 2)
+page.show('odds ratio obese', math.exp(gmean[2]), 2, near='e^{0.8057}')
+e_or = float(np.exp(_Bm[2]) @ _w)
+assert abs(e_or - math.exp(gmean[2] + gsd[2] ** 2 / 2)) < 2e-3
+page.show('posterior mean of the odds ratio', e_or, 2, near='posterior mean of the odds ratio itself')
 RESULTS['logistic'] = dict(map=bhat.tolist(), mle=bmle.tolist(), laplace_sd=sdl.tolist(), grid_mean=gmean.tolist(),
                            grid_sd=gsd.tolist(), grid_q=[list(map(float, q)) for q in gq])
 

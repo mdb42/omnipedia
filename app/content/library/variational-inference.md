@@ -1,6 +1,6 @@
 ---
 title: Variational Inference
-summary: Approximating a posterior distribution by the closest member of a simpler family, found by optimization instead of sampling. The evidence lower bound derived twice, from Jensen's inequality and as the log evidence minus a Kullback–Leibler divergence; the optimal factor of a mean-field approximation derived and coordinate ascent proved never to lower the bound; the normal model with unknown mean and precision solved in closed form, with the exact divergence from the posterior, on 25 NHANES blood pressures; why the divergence in this direction seeks a mode and shrinks spreads, proved for correlated normals and shown on a two-mode target and on the logistic regression posterior of the unit. Worked problems on a beta posterior where the bound is tight, a correlated pair, and coordinate ascent on a bivariate normal.
+summary: Approximating a posterior distribution by the closest member of a simpler family, found by optimization instead of sampling. The evidence lower bound derived twice, from Jensen's inequality and as the log evidence minus a Kullback–Leibler divergence; the optimal factor of a mean-field approximation derived and coordinate ascent proved never to lower the bound; the normal model with unknown mean and precision solved in closed form, with the exact divergence from the posterior, on 25 NHANES blood pressures; why the divergence in this direction seeks a mode and shrinks spreads, proved for correlated normals and shown on a two-mode target and on the normal (Laplace) approximation to the logistic regression posterior of the unit. Worked problems on a beta posterior where the bound is tight, a correlated pair, and coordinate ascent on a bivariate normal.
 tags: statistics, Bayesian inference, variational inference, evidence lower bound, ELBO, mean-field approximation, coordinate ascent, Kullback–Leibler divergence, Jensen's inequality, normal-gamma, approximate inference, NHANES, proofs
 topic: bayesian-inference
 ---
@@ -9,7 +9,7 @@ Twenty-five adults drawn from the National Health and Nutrition Examination Surv
 
 **Variational inference** chooses, within a family of distributions $q$ that are easy to work with, the one that minimizes the Kullback–Leibler divergence $D(q \,\|\, \pi(\cdot \mid \mathbf{x}))$ from $q$ to the posterior. The divergence itself cannot be computed, because it involves the marginal likelihood that made the posterior hard. The method maximizes instead a quantity called the **evidence lower bound**, which differs from minus the divergence by a constant. The most common family is the **mean-field** family, in which groups of unknowns are independent.
 
-First we derive the bound, from Jensen's inequality and again as the log evidence minus the divergence, and relate it to the EM algorithm. Then we find the best factor of a mean-field approximation when the others are held fixed, which gives the coordinate ascent algorithm, and prove that it never lowers the bound. Next we solve the normal model with unknown mean and precision on the 25 adults, where the fixed point has a closed form and the divergence from the exact posterior can be computed, and compare the result with a Gibbs sampler. Finally we show why the divergence in this direction makes approximations seek a single mode and understate spreads, on a two-mode target and on the logistic regression posterior. The article assumes [[conjugate-priors|Priors, Posteriors and Conjugate Families]] and [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]].
+First we derive the bound, from Jensen's inequality and again as the log evidence minus the divergence, and relate it to the EM algorithm. Then we find the best factor of a mean-field approximation when the others are held fixed, which gives the coordinate ascent algorithm, and prove that it never lowers the bound. Next we solve the normal model with unknown mean and precision on the 25 adults, where the fixed point has a closed form and the divergence from the exact posterior can be computed, and compare the result with a Gibbs sampler. Finally we show why the divergence in this direction makes approximations seek a single mode and understate spreads, on a two-mode target and on the normal (Laplace) approximation to the logistic regression posterior. The article assumes [[conjugate-priors|Priors, Posteriors and Conjugate Families]] and [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]].
 
 ## Notation
 
@@ -31,7 +31,7 @@ Then
 
 $$\ln m(\mathbf{x}) = \mathcal{L}(q) + D\big(q \,\|\, \pi(\cdot \mid \mathbf{x})\big), \qquad (1)$$
 
-so $\mathcal{L}(q) \le \ln m(\mathbf{x})$, with equality exactly when $q$ is the posterior. Equivalently,
+so $\mathcal{L}(q) \le \ln m(\mathbf{x})$, with equality exactly when $q$ is the posterior. If also $E_q\lvert\ln f(\mathbf{x} \mid \theta)\rvert < \infty$ (which can fail when the likelihood is unbounded in $\theta$, as for mixtures), then
 
 $$\mathcal{L}(q) = E_q\big[\ln f(\mathbf{x} \mid \theta)\big] - D(q \,\|\, \pi). \qquad (2)$$
 
@@ -45,7 +45,7 @@ The first step drops the part of the integral outside $A$. The second writes the
 
 $$\mathcal{L}(q) = \ln m(\mathbf{x}) + E_q\Big[\ln\frac{\pi(\theta \mid \mathbf{x})}{q(\theta)}\Big] = \ln m(\mathbf{x}) - D\big(q \,\|\, \pi(\cdot \mid \mathbf{x})\big).$$
 
-The assumption makes $\mathcal{L}(q)$ finite, so the divergence is finite too and the rearrangement is (1). By Gibbs' inequality the divergence is nonnegative and zero exactly when $q$ equals the posterior. For (2), split $\ln[f\pi/q] = \ln f + \ln[\pi/q]$ and note $E_q\ln[\pi/q] = -D(q \,\|\, \pi)$. $\square$
+The assumption makes $\mathcal{L}(q)$ finite, so the divergence is finite too and the rearrangement is (1). By Gibbs' inequality the divergence is nonnegative and zero exactly when $q$ equals the posterior. For (2), split $\ln[f\pi/q] = \ln f + \ln[\pi/q]$. When $E_q\lvert\ln f(\mathbf{x} \mid \theta)\rvert < \infty$, the first part has a finite expectation, so the second does too, and its expectation is $E_q\ln[\pi/q] = -D(q \,\|\, \pi)$. $\square$
 
 Three readings follow. By (1), maximizing $\mathcal{L}$ over a family is the same as minimizing the divergence from $q$ to the posterior over that family, because $\ln m(\mathbf{x})$ does not depend on $q$. The bound needs only the unnormalized posterior $f(\mathbf{x} \mid \theta)\pi(\theta)$, which can always be evaluated. And by (2) the best $q$ balances two pulls: toward values of $\theta$ that explain the data, and toward the prior. Blei, Kucukelbir and McAuliffe (2017, §2.2) give (1) as their equation (14) and (2) in the same section, and write that in the original literature the bound "was derived through Jensen's inequality", citing Jordan, Ghahramani, Jaakkola and Saul (1999).
 
@@ -91,7 +91,7 @@ What is not guaranteed is the same as for EM. The factors need not converge, and
 
 ## Coordinate ascent on the blood pressures
 
-Back to the 25 adults. The model makes the pressures independent and normal with mean $\mu$ and variance $\sigma^2$, and it is convenient to work with the **precision** $\tau = 1/\sigma^2$. The prior is the normal–inverse-gamma prior of [[conjugate-priors|Priors, Posteriors and Conjugate Families]], with $\mu_0 = 120$ mm Hg, $\kappa_0 = 1$ (the prior is worth one observation about the mean), $\nu_0 = 4$ and $\sigma_0^2 = 400$ (worth four observations about the variance, at a standard deviation of 20). In terms of $\tau$: $\mu$ given $\tau$ is normal with mean $\mu_0$ and variance $1/(\kappa_0\tau)$, and $\tau$ has the gamma distribution with shape $a_0 = \nu_0/2 = 2$ and rate $b_0 = \nu_0\sigma_0^2/2 = 800$, the reciprocal of the inverse gamma.
+Back to the 25 adults. The model makes the pressures independent and normal with mean $\mu$ and variance $\sigma^2$, and it is convenient to work with the **precision** $\tau = 1/\sigma^2$. The prior belongs to the normal–inverse-gamma family of [[conjugate-priors|Priors, Posteriors and Conjugate Families]], whose Theorem 7 gives the posterior; its values are our choice: $\mu_0 = 120$ mm Hg (the round value of that article's known-variance example), $\kappa_0 = 1$ (the prior is worth one observation about the mean), $\nu_0 = 4$ and $\sigma_0^2 = 400$ (worth four observations about the variance, at a standard deviation of 20). In terms of $\tau$: $\mu$ given $\tau$ is normal with mean $\mu_0$ and variance $1/(\kappa_0\tau)$, and $\tau$ has the gamma distribution with shape $a_0 = \nu_0/2 = 2$ and rate $b_0 = \nu_0\sigma_0^2/2 = 800$, the reciprocal of the inverse gamma.
 
 **The exact posterior.** Theorem 7 of that article gives it. With $n = 25$, $\bar x = 128.69$ and sum of squares $S = \sum_i(x_i - \bar x)^2 = 8{,}763.1$ (sample standard deviation 19.11):
 
@@ -133,7 +133,7 @@ Neither form was assumed. A normal factor for $\mu$ and a gamma factor for $\tau
 
 $$q_\mu^* = \text{normal with mean } \mu_n \text{ and precision } \lambda^* = \frac{\kappa_n a_n}{b_n}, \qquad q_\tau^* = \text{gamma with shape } \alpha = a_n + \tfrac12 \text{ and rate } \beta^* = \frac{b_n\alpha}{a_n},$$
 
-and the error in $\beta$ is multiplied by $1/(2\alpha)$ at every round. At the fixed point:
+and the error in the rate $\beta$ of $q_\tau$ is multiplied by $1/(2\alpha)$ at every round after the first. This limit maximizes $\mathcal{L}$ over all product densities $q_\mu(\mu)q_\tau(\tau)$ whose factor $q_\tau$ has a finite mean. At the fixed point:
 
 1. $E_{q}[\mu] = \mu_n$ and $E_{q}[\tau] = a_n/b_n$: both posterior means are exact.
 2. $\operatorname{Var}_q(\mu)/\operatorname{Var}(\mu \mid \mathbf{x}) = (a_n - 1)/a_n$ and $\operatorname{Var}_q(\tau)/\operatorname{Var}(\tau \mid \mathbf{x}) = a_n/(a_n + \tfrac12)$: both spreads are too small.
@@ -144,7 +144,9 @@ $$D\big(q^* \,\|\, \pi(\cdot \mid \mathbf{x})\big) = \ln\Gamma(a_n) - \ln\Gamma(
 
 $$\beta' = b_n + \frac{\kappa_n}{2\lambda} = b_n + \frac{\beta}{2\alpha}.$$
 
-This map has the single fixed point $\beta^* = b_n/(1 - 1/(2\alpha)) = 2\alpha b_n/(2\alpha - 1) = \alpha b_n/a_n$, since $2\alpha - 1 = 2a_n$, and $\beta' - \beta^* = (\beta - \beta^*)/(2\alpha)$. The factor is below 1, so $\beta$ converges to $\beta^*$ geometrically, and $\lambda^* = \kappa_n\alpha/\beta^* = \kappa_n a_n/b_n$.
+This map has the single fixed point $\beta^* = b_n/(1 - 1/(2\alpha)) = 2\alpha b_n/(2\alpha - 1) = \alpha b_n/a_n$, since $2\alpha - 1 = 2a_n$, and $\beta' - \beta^* = (\beta - \beta^*)/(2\alpha)$. The factor is below 1, so $\beta$ converges to $\beta^*$ geometrically, and $\lambda^* = \kappa_n\alpha/\beta^* = \kappa_n a_n/b_n$. (Before the first round $q_\tau$ need not be a gamma density, so the contraction applies from the first round's output on.)
+
+*Global maximum.* Let $q$ be any product density with $q_\tau$ of finite mean and $\mathcal{L}(q)$ finite, and run coordinate ascent from it. By the corollary $\mathcal{L}$ never falls. After the first round every iterate is a normal with mean $\mu_n$ times a gamma with shape $\alpha$ and rate $\beta_k$, with $\beta_k \to \beta^*$, and on that family $\mathcal{L}$ is a continuous function of the rate, as its expression term by term shows. So $\mathcal{L}(q) \le \lim_k\mathcal{L} = \mathcal{L}(q^*)$. Hence $q^*$ is a global maximizer, and it is the only one: a maximizer cannot be improved by either update, so by the uniqueness in Theorem 2 it equals its own updates, and the only such pair is the fixed point found above.
 
 (1) $q_\mu^*$ has mean $\mu_n$, the posterior mean. $E_q[\tau] = \alpha/\beta^* = a_n/b_n = E[\tau \mid \mathbf{x}]$.
 
@@ -226,7 +228,7 @@ Each fit is poor by the other's measure. The forward fit has reverse divergence 
 
 {{figure: two-directions.svg | An equal mixture of two unit normals at −3 and 3 (solid), the normal that minimizes the divergence D(q || p) from a start on the right (dashed), and the normal that minimizes D(p || q) (dotted). Notice that the first sits on one mode and ignores the other, while the second spreads over both and is highest at 0, where the target has almost no probability.}}
 
-This is the behavior Bishop (2006, §10.1.2) illustrates with a mixture of two normals in two dimensions (his Figure 10.3), and the reason he gives for preferring the reverse direction for mixture posteriors: a forward fit would average across modes, "and the average of two good parameter values is typically itself not a good parameter value".
+This is the behavior Bishop (2006, §10.1.2) illustrates with a mixture of two normals in two dimensions (his Figure 10.3), and the reason he gives why the forward direction does badly for mixture posteriors: a forward fit would average across modes, "and the average of two good parameter values is typically itself not a good parameter value".
 
 ### A correlated posterior
 
@@ -260,13 +262,13 @@ Bishop (2006, §10.1.2) derives part 1 for two variables by coordinate ascent an
 
 **Back to the logistic regression.** [[markov-chain-monte-carlo|Markov Chain Monte Carlo]] fits the logistic regression of diabetes on age in years and obesity to the 5,107 adults, with weak normal priors, and shows that the posterior is very close to its Laplace approximation, the normal density at the mode with the inverse of the curvature as covariance ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]] derives Laplace's method). The intercept and the age coefficient have posterior correlation −0.947: with age measured from 0, a steeper slope must be balanced by a lower intercept. Take that normal as the target and apply Theorem 5:
 
-| Coefficient | Posterior standard deviation | Mean-field standard deviation | Ratio | Posterior probability of the mean-field 95% interval |
+| Coefficient | Standard deviation of the target (Laplace normal) | Mean-field standard deviation | Ratio | Probability of the mean-field 95% interval under the target |
 |---|---|---|---|---|
 | Intercept | 0.1870 | 0.0416 | 0.222 | 0.337 |
 | Age (per year) | 0.00281 | 0.00066 | 0.236 | 0.356 |
 | Obese | 0.0840 | 0.0576 | 0.686 | 0.821 |
 
-The mean-field interval for the age coefficient holds 36% of the posterior probability, not 95%. The divergence at the optimum of part 1 is 1.812 nats; the forward product of marginals, which reports the right spreads but ignores the correlation, has divergence 1.513 (the determinant of the correlation matrix is 0.0485). This is a computation on the normal approximation, not a run of variational inference on the logistic posterior itself; since that posterior is nearly normal, a mean-field fit to it would be expected to come close to these numbers, but we did not run one. Two remedies are available: change the coordinates, or change the family. Measuring age from its mean in the sample lowers the correlation of the intercept and the age coefficient to −0.525, and the smallest of the three ratios rises from 0.222 to 0.59. A normal family with a full covariance matrix contains this target exactly.
+The mean-field interval for the age coefficient holds 36% of the target's probability, not 95%. The divergence at the optimum of part 1 is 1.812 nats; the forward product of marginals, which reports the right spreads but ignores the correlation, has divergence 1.513 (the determinant of the correlation matrix is 0.0485). This is a computation on the normal approximation, not a run of variational inference on the logistic posterior itself; since that posterior is nearly normal, a mean-field fit to it would be expected to come close to these numbers, but we did not run one. Two remedies are available: change the coordinates, or change the family. Measuring age from its mean in the sample lowers the correlation of the intercept and the age coefficient to −0.525, and the smallest of the three ratios rises from 0.222 to 0.59. A normal family with a full covariance matrix contains this target exactly.
 
 Blei, Kucukelbir and McAuliffe (2017, §1) summarize the general experience: variational inference "generally underestimates the variance of the posterior density; this is a consequence of its objective function". Theorems 3 and 5 are two cases where the underestimate can be computed exactly.
 
@@ -294,7 +296,7 @@ These problems are posed for this article on the unit's data and on small exact 
 
 **Problem 2 (the price of independence for a correlated pair).** *Let $p$ be a bivariate normal with unit variances and correlation $\rho = 0.9$. Find the mean-field approximation, the ratio of its standard deviations to the true ones, and the divergence in each direction.*
 
-*Solution.* The precision matrix is $\Lambda = \frac{1}{1 - \rho^2}\begin{pmatrix}1 & -\rho\\ -\rho & 1\end{pmatrix}$, so $\Lambda_{jj} = 1/(1 - \rho^2)$, and by Theorem 5 part 1 each factor is normal with the true mean and variance $1 - \rho^2 = 0.19$. The standard deviations are $\sqrt{1 - \rho^2} = 0.436$ of the true ones. The divergence is $\tfrac12\ln(\Lambda_{11}\Lambda_{22}\det\Sigma) = \tfrac12\ln\big((1 - \rho^2)^{-2}(1 - \rho^2)\big) = -\tfrac12\ln(1 - \rho^2) = 0.830$ nats. In the forward direction (part 2) the factors are the unit-variance marginals, and the divergence is $-\tfrac12\ln\det R = -\tfrac12\ln(1 - \rho^2)$, the same 0.830. In two dimensions the two directions cost the same; in the three dimensions of the logistic regression they did not (1.812 against 1.513).
+*Solution.* The precision matrix is $\Lambda = \frac{1}{1 - \rho^2}\begin{pmatrix}1 & -\rho\\ -\rho & 1\end{pmatrix}$, so $\Lambda_{jj} = 1/(1 - \rho^2)$, and by Theorem 5 part 1 each factor is normal with the true mean and variance $1 - \rho^2 = 0.19$. The standard deviations are $\sqrt{1 - \rho^2} = 0.436$ of the true ones. The divergence is $\tfrac12\ln(\Lambda_{11}\Lambda_{22}\det\Sigma) = \tfrac12\ln\big((1 - \rho^2)^{-2}(1 - \rho^2)\big) = -\tfrac12\ln(1 - \rho^2) = 0.830$ nats. In the forward direction (part 2) the factors are the unit-variance marginals, and the divergence is $-\tfrac12\ln\det R = -\tfrac12\ln(1 - \rho^2)$, the same 0.830. In two dimensions the two directions always cost the same, for any covariance: there $\Lambda_{11} = \Sigma_{22}/\det\Sigma$ and $\Lambda_{22} = \Sigma_{11}/\det\Sigma$, so $\Lambda_{11}\Lambda_{22}\det\Sigma = \Sigma_{11}\Sigma_{22}/\det\Sigma = 1/\det R$, and the two minima of Theorem 5 coincide. In the three dimensions of the normal (Laplace) approximation to the logistic regression posterior they did not (1.812 against 1.513).
 
 **Problem 3 (coordinate ascent on a correlated pair).** *For the same target, run coordinate ascent on the means of the two factors from $m_1 = m_2 = 1$ (the true means are 0), and find the rate of convergence. Compare it with the Gibbs sampler on the same target.*
 
@@ -306,7 +308,7 @@ These problems are posed for this article on the unit's data and on small exact 
 - In a mean-field family the best factor satisfies $\ln q_j^* = E_{-j}[\ln f + \ln\pi] + \text{const}$ (Theorem 2), and coordinate ascent never lowers the bound; it may stop at a local optimum.
 - For the normal model with unknown mean and precision the fixed point is in closed form: exact means, variances too small by the factors $(a_n - 1)/a_n$ and $a_n/(a_n + \tfrac12)$, and a divergence that depends only on $a_n$ (Theorem 3). For the 25 adults: standard deviation 3.72 against 3.86, divergence 0.0171 nats.
 - The divergence $D(q \,\|\, p)$ forces $q$ away from regions where $p$ is small: on a two-mode target it picks one mode, with divergence near $\ln 2$; the forward direction matches moments and covers both (Theorem 4).
-- For a normal target the mean-field approximation reports each coordinate's conditional variance $1/\Lambda_{jj}$ (Theorem 5). On the logistic regression posterior that is under a quarter of the true standard deviation for the intercept and the age coefficient.
+- For a normal target the mean-field approximation reports each coordinate's conditional variance $1/\Lambda_{jj}$ (Theorem 5). On the normal (Laplace) approximation to the logistic regression posterior that is under a quarter of the true standard deviation for the intercept and the age coefficient.
 
 ## What we have learned
 
