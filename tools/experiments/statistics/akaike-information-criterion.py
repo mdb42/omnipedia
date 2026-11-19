@@ -154,13 +154,26 @@ for d in DEGS:
     page.show(f'bias real d{d}', float(np.median(bias_real[d])), 2, near=lab, window=120)
 show3('bias normal d6', bias_norm[6], 2, near='degree 6')
 exc = [float(np.median(bias_real[d])) - float(np.median(bias_norm[d])) for d in DEGS]
-page.show('excess min', min(exc), 2, near='excess over')
-page.show('excess max', max(exc), 2, near='excess over')
+print('per-degree excess', [round(x, 2) for x in exc])
+page.show('excess d0', exc[0], 2, near='degree 0')
+page.show('excess min d1-6', min(exc[1:]), 2, near='excess over')
+page.show('excess max d1-6', max(exc[1:]), 2, near='excess over')
+page.show('excess min d1-6 (summary)', min(exc[1:]), 2, near='exceeded it by')
+page.show('excess max d1-6 (summary)', max(exc[1:]), 2, near='exceeded it by')
+page.show('var at 18', fvar[18], 0, near='rises with age')
+page.show('var at 80', fvar[80], 0, near='rises with age')
 e_age = np.array([SBP[i] - fmean[AGE[i]] for i in range(N)])
 kurt = math.fsum(e_age ** 4) / N / (math.fsum(e_age ** 2) / N) ** 2
 page.show('kurtosis', kurt, 2, near='kurtosis')
-page.show('kappa - 1', kurt - 1, 2, near='penalty is')
+page.show('kappa - 1', kurt - 1, 2, near='suggests a penalty')
 page.show('excess kurtosis', kurt - 3, 2, near='an excess of')
+# with the ages fixed: K averages Var(e_i^2) = m4(a_i) - sigma^4(a_i) over the population's ages
+m4 = {a: float(np.mean((v - np.mean(v)) ** 4)) for a, v in strata.items()}
+sbar2_pop = math.fsum(fvar[AGE[i]] for i in range(N)) / N
+kfix = math.fsum(m4[AGE[i]] - fvar[AGE[i]] ** 2 for i in range(N)) / N / sbar2_pop ** 2
+print('fixed-age penalty', kfix, 'excess', kfix - 2)
+page.show('fixed-age penalty', kfix, 2, near='With the ages fixed')
+page.show('fixed-age excess', kfix - 2, 2, near='With the ages fixed')
 show3('bias real d6', bias_real[6], 2, near='degree 6')
 
 # ---------------------------------------------------------------- 4. overfitting
@@ -234,6 +247,12 @@ for n in NS_LIST:
     page.show(f'over aic {n} q3', hi, 3, near=lab, window=120)
     m, lo, hi = qmed(over_aicc[n])
     page.show(f'over aicc {n} median', m, 3, near=lab, window=120)
+    page.show(f'over aicc {n} q1', lo, 3, near=lab, window=120)
+    page.show(f'over aicc {n} q3', hi, 3, near=lab, window=120)
+for n in NS_LIST[1:]:
+    page.show(f'over aic {n} median (text)', qmed(over_aic[n])[0] * 100, 1, near='adults, AIC chose')
+d400 = qmed(over_aicc[400])[0] - qmed(over_aic[400])[0]
+page.show('aicc - aic at 400', abs(d400), 2, near='by 400')
 under_counts = {n: int(sum(under_aic[n]) * M) for n in NS_LIST}
 print('underfits by n', under_counts)
 assert all(under_counts[n] == 0 for n in NS_LIST if n > 100)
@@ -269,10 +288,10 @@ lim_over = float(np.mean(extra > 0))
 lim_hist = np.bincount(extra, minlength=6) / len(extra)
 print('limit', lim_over, lim_hist.round(4))
 page.show('limit overfit', lim_over, 3, near='limit')
-page.show('limit right', lim_hist[0], 3, near='limit')
+page.show('limit right', lim_hist[0], 3, near='right degree')
 
 # ---------------------------------------------------------------- 5. selection bias
-show3('selection bias', selbias, 2, near='chosen')
+show3('selection bias', selbias, 2, near='interquartile range over the 30 seeds')
 
 # ---------------------------------------------------------------- 6. running sample
 rng = np.random.default_rng(27_000_001)
@@ -324,8 +343,10 @@ for kk in range(1, P + 1):
     dia[kk] = (aic, aicc)
 assert abs(dia[6][0] - 3536.26) < 0.005 and abs(dia[5][0] - 3539.92) < 0.005
 assert min(dia, key=lambda kk: dia[kk][0]) == 6 and min(dia, key=lambda kk: dia[kk][1]) == 6
-page.show('diabetes aic 6', dia[6][0], 2, near='six')
-page.show('diabetes aicc 6', dia[6][1], 2, near='six')
+const = n * (1 + math.log(2 * math.pi))
+page.show('diabetes aic 6', dia[6][0] + const, 2, near='six')
+page.show('diabetes aicc 6', dia[6][1] + const, 2, near='six')
+page.show('diabetes aic 6 constant-free', dia[6][0], 2, near='constant-free')
 page.show('diabetes aicc corr 6', dia[6][1] - dia[6][0], 2, near='correction')
 page.show('diabetes aicc corr 10', dia[10][1] - dia[10][0], 2, near='correction')
 
