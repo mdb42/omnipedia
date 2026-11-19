@@ -591,3 +591,47 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # six measurements plus height in inches: rank, pseudo-inverse, Penrose equations,
                                          # ridge path; the Cranfield numbers from the JSON; worked problems (system Python,
                                          # about 2 s; run svd_cranfield.py first)
+
+## Prediction Error and Model Choice unit: optimism, degrees of freedom, Akaike's criterion
+
+    optimism-and-degrees-of-freedom.py   # NHANES systolic pressure by age (lmdata.nhanes_lm(), 5,176 adults, 63 age strata):
+                                         # polynomial fits of degree 0-6 to 50 adults, 4,000 response vectors drawn from the
+                                         # age strata per seed (seeds 23,000,001-23,000,030): simulated optimism against
+                                         # (2/n) sum h_ii sigma_i^2 and 2 p sigmabar^2/n, Cp bias; one sample's err and Cp;
+                                         # ridge Cp on the diabetes data (dsdata.diabetes()) against LOO and GCV, covariance
+                                         # df at the Cp choice (seeds 24,000,001-24,000,030); soft and hard thresholding df,
+                                         # exact and simulated (seeds 25,000,001-25,000,030); df of the best of m noise inputs
+                                         # (seeds 26,000,001-26,000,030); worked problems; also checks the topic page
+                                         # prediction-error-and-model-choice (system Python, about 5 s)
+    akaike-information-criterion.py      # the population line of pressure on age as the truth: exact bias of -2 lhat for
+                                         # degrees 0-6 at n = 25 against 2k and 2kn/(n-k-1), normal responses (seeds
+                                         # 27,000,001-27,000,030) and real age-stratum responses (28,000,001-28,000,030);
+                                         # kurtosis and Takeuchi's variance penalty; AIC/AICc overfitting at n = 25, 100,
+                                         # 400, 1,600 (30 seeds x 1,000 data sets, 29,000,000 + 10,000 n + s), exact F
+                                         # probabilities, chi-square random-walk limit (2,000,000 draws, seed 30,000,000);
+                                         # selection bias of the chosen model's AIC; the running sample of 25 (seed
+                                         # 27,000,001); diabetes best subsets AIC/AICc; worked problems incl. Iowa weekly
+                                         # deaths (ledata.iowa_weekly()) (system Python, about 40 s)
+
+## Prediction Error and Model Choice unit: the Bayesian information criterion, what cross-validation estimates
+
+    bayesian-information-criterion.py    # Laplace's method on the binomial (x = 0.3 n, uniform prior) against the exact beta
+                                         # function and the 1/n coefficient; AIC, BIC and leave-one-out for degrees 0-8 on the
+                                         # 5,176 adults of lmdata.nhanes_lm() (Legendre basis in t = (age - 49)/31); exact
+                                         # central/noncentral F probabilities of over- and underfitting for AIC and BIC; the
+                                         # chi-square random-walk limit of AIC (seeds 1-30 x 200,000 walks); simulation with the
+                                         # population quadratic as the truth (degrees 0-8, n = 100 to 102,400, seeds 1-30 x 200
+                                         # data sets) and with the population's age means as the truth (degrees 0-10, n = 100 to
+                                         # 25,600, seeds 1,001-1,030 x 200), loss ratios; worked problems (system Python, about
+                                         # 4 min)
+    cross-validation-theory.py           # leave-one-out shortcut against explicit refits for least squares, ridge, a penalized
+                                         # B-spline and Nadaraya-Watson on 200 NHANES adults (seed 20261119), and its failure for
+                                         # 10-nearest neighbours on the diabetes data (sklearn load_diabetes); degrees 0-8 on the
+                                         # 5,176 adults: PRESS/n, GCV, ten-fold CV over fold seeds 1-30, the Golub-Heath-Wahba
+                                         # bound; the diabetes design with normal errors (seeds 101-130 x 1,000): correlation of
+                                         # CV with Err_T; NHANES cubics, n = 100 (seeds 2,001-2,030 x 400 training sets): K-fold
+                                         # means against the learning curve, correlations, naive standard errors, coverage,
+                                         # covariance components a1, a2, a3; worked problems in exact arithmetic (system Python
+                                         # with scikit-learn, about 1 min)
+    Figures: tools/figures/bayesian-information-criterion.py and cross-validation-theory.py read
+    data/bayesian-information-criterion.json and data/cross-validation-theory.json, written by the two scripts.

@@ -59,7 +59,7 @@ In reading order. Each article ends with worked problems solved in full.
 
 ## Where the unit leads
 
-Later units of the collection, planned and not yet written, start from results proved here. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] derives the Akaike information criterion from the divergence of the second article. [[statistics-of-model-evaluation|Statistics of Model Evaluation]] treats the log score, which is that article's cross-entropy, as a proper scoring rule. [[generalized-linear-models|Generalized Linear Models]] takes up the exponential families that the maximum entropy article arrives at, and [[bayesian-inference|Bayesian Inference]] uses the reverse direction of the divergence in variational inference.
+Later units of the collection start from results proved here. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] derives the Akaike information criterion from the divergence of the second article. The derivation is in [[akaike-information-criterion|Akaike's Information Criterion, Derived]]. [[statistics-of-model-evaluation|Statistics of Model Evaluation]] treats the log score, which is that article's cross-entropy, as a proper scoring rule. [[generalized-linear-models|Generalized Linear Models]] takes up the exponential families that the maximum entropy article arrives at, and [[bayesian-inference|Bayesian Inference]] uses the reverse direction of the divergence in variational inference.
 
 ## References
 

@@ -71,7 +71,7 @@ $$\mathrm{CV}_{(n)} = \frac{1}{n} \sum_{i=1}^{n} \Bigl(\frac{y_i - \hat{y}_i}{1 
 
 computed from one fit to all the data. The sum of the squared deleted residuals is known as the PRESS (prediction sum of squares) statistic; Allen (1974) is, with Stone (1974), one of the key early references for cross-validation that Hastie et al. (2009, ch. 7 bibliographic notes) single out. The formula also explains why the training error is optimistic: each residual is shrunk by the factor $1 - h_i$, because each observation pulls the fit toward itself, and points of high leverage pull hardest.
 
-A version of the shortcut, with the diagonal of $S$ in place of the leverages, holds for many linear fitting methods $\hat{y} = S y$ (Hastie et al., 2009, eq. 7.51), such as [[ridge-and-lasso-regression|ridge regression]] and smoothing splines. For logistic regression, trees and most other methods there is no such formula, and the model is refitted $n$ times.
+A version of the shortcut, with the diagonal of $S$ in place of the leverages, holds for many linear fitting methods $\hat{y} = S y$ (Hastie et al., 2009, eq. 7.51), such as [[ridge-and-lasso-regression|ridge regression]] and smoothing splines. [[cross-validation-theory|What Cross-Validation Estimates]] proves exactly when it holds (its Lemma 1 and Theorem 1): when the fit without a point keeps the other points' weights, divided by $1 - S_{ii}$, which is true of ridge regression, penalized splines and kernel smoothers but not of nearest neighbors. That article also proves what this one measures below by simulation: what K-fold cross-validation estimates on average, why its estimate says nothing about the fitted model's own error in least squares with normal errors, and why its naive standard error is too small. For logistic regression, trees and most other methods there is no such formula, and the model is refitted $n$ times.
 
 ### Checking it on the diabetes data
 
@@ -81,7 +81,7 @@ Replacing each $h_i$ by their average $p/n$ gives **generalized cross-validation
 
 $$\mathrm{GCV} = \frac{1}{n} \sum_{i=1}^{n} \Bigl(\frac{y_i - \hat{y}_i}{1 - p/n}\Bigr)^2 = \frac{\text{training MSE}}{(1 - p/n)^2},$$
 
-which needs only the trace of $H$ (Hastie et al., 2009, eq. 7.52). For the ten-input model it is 3,007.5, close to the exact LOOCV value of 3,001.8. Since $1/(1 - x)^2 \approx 1 + 2x$ for small $x$, GCV is approximately the training MSE times $1 + 2p/n$, the same correction for optimism that underlies Mallows' $C_p$ and AIC in [[model-selection|Model Selection]].
+which needs only the trace of $H$ (Hastie et al., 2009, eq. 7.52). For the ten-input model it is 3,007.5, close to the exact LOOCV value of 3,001.8. Since $1/(1 - x)^2 \approx 1 + 2x$ for small $x$, GCV is approximately the training MSE times $1 + 2p/n$, the same correction for optimism that underlies Mallows' $C_p$ and AIC in [[model-selection|Model Selection]]. [[optimism-and-degrees-of-freedom|Optimism and Effective Degrees of Freedom]] proves that correction for any linear smoother, with the trace of $S$ in place of $p$ (its Theorem 2).
 
 ## How good are the estimates?
 

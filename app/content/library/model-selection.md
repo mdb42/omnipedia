@@ -53,7 +53,7 @@ The harder a method fits the data, the more each $\hat{y}_i$ moves with its own 
 
 $$\frac{2 d \sigma^2}{n},$$
 
-growing with the number of coefficients and shrinking with the sample size. [[bias-variance-tradeoff|The Bias-Variance Tradeoff]] checked a special case by simulation.
+growing with the number of coefficients and shrinking with the sample size. [[bias-variance-tradeoff|The Bias-Variance Tradeoff]] checked a special case by simulation. [[optimism-and-degrees-of-freedom|Optimism and Effective Degrees of Freedom]] proves the covariance identity for any fitting rule (its Theorem 1) and the trace formula for any linear smoother (Theorem 2).
 
 ### Mallows' Cp
 
@@ -71,7 +71,7 @@ One caution comes with it. The derivation assumed that the model was fixed in ad
 
 $$\mathrm{AIC} = -2 \log \hat{L} + 2 d',$$
 
-where $\hat{L}$ is the maximized likelihood and $d'$ the number of estimated parameters. It estimates, up to constants, the expected log-likelihood loss on new data, and like $C_p$ its penalty is twice the number of parameters (Hastie et al., 2009, §7.5). For a linear model with normal errors whose variance is also estimated, $-2\log \hat{L} = n \log(\mathrm{RSS}/n) + n(1 + \log 2\pi)$, and dropping the constant,
+where $\hat{L}$ is the maximized likelihood and $d'$ the number of estimated parameters. It estimates, up to constants, the expected log-likelihood loss on new data, and like $C_p$ its penalty is twice the number of parameters (Hastie et al., 2009, §7.5). [[akaike-information-criterion|Akaike's Information Criterion, Derived]] derives that penalty from the Kullback–Leibler divergence. For a linear model with normal errors whose variance is also estimated, $-2\log \hat{L} = n \log(\mathrm{RSS}/n) + n(1 + \log 2\pi)$, and dropping the constant,
 
 $$\mathrm{AIC} = n \log\frac{\mathrm{RSS}}{n} + 2(d + 1),$$
 
@@ -119,7 +119,7 @@ with $k$ the number of inputs. Maximizing it amounts to minimizing $\mathrm{RSS}
 
 ### Which penalty?
 
-AIC and BIC answer different questions. AIC aims at prediction: it estimates expected loss on new data, and is chosen to make that loss small. BIC aims at identification: if one of the candidates is the true model, the probability that BIC selects it approaches 1 as $n$ grows, a property called **consistency**, which AIC lacks; AIC tends to choose models that are too complex as $n$ grows. In finite samples, BIC often chooses models that are too simple (Hastie et al., 2009, §7.7). Hastie et al. conclude that "there is no clear choice between AIC and BIC." The simulation below shows the difference in a case where the truth is known.
+AIC and BIC answer different questions. AIC aims at prediction: it estimates expected loss on new data, and is chosen to make that loss small. BIC aims at identification: if one of the candidates is the true model, the probability that BIC selects it approaches 1 as $n$ grows, a property called **consistency**, which AIC lacks; AIC tends to choose models that are too complex as $n$ grows. In finite samples, BIC often chooses models that are too simple (Hastie et al., 2009, §7.7). [[bayesian-information-criterion|The Bayesian Information Criterion and the Laplace Approximation]] proves BIC consistent for normal linear models (its Theorem 2), computes exactly how often either criterion overfits or underfits between two nested models (Theorem 3), and sets out the trade-off in its section "Consistency and efficiency: AIC against BIC". Hastie et al. conclude that "there is no clear choice between AIC and BIC." The simulation below shows the difference in a case where the truth is known.
 
 All of these criteria need the number of parameters, which is clear for least squares on fixed inputs and unclear for trees, forests, boosted models and anything chosen by an adaptive search. For such methods only resampling remains (Hastie et al., 2009, §7.11.1).
 
