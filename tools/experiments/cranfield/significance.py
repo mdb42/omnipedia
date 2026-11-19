@@ -66,12 +66,16 @@ def midranks(absd):
 
 
 def randomization(d, trials, seed):
-    """Two-sided paired randomization test by Monte Carlo (numpy generator seeded with seed)."""
+    """Two-sided paired randomization test by Monte Carlo (numpy generator seeded with seed).
+    Monte Carlo p-value (b + 1)/(B + 1): b of the B sampled sign assignments are at least as extreme as
+    the observed one, which is counted as one more sample (Theorem 6 of the library article
+    permutation-tests; b/B is not a valid p-value and can be exactly 0)."""
     rng = np.random.default_rng(seed)
     x = np.asarray(d)
     obs = abs(x.sum())
     signs = rng.choice((-1.0, 1.0), size=(trials, len(x)))
-    return float(np.mean(np.abs(signs @ x) >= obs - 1e-9))
+    b = int((np.abs(signs @ x) >= obs - 1e-9).sum())
+    return (b + 1) / (trials + 1)
 
 
 def bootstrap(d, trials, seed):

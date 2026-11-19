@@ -127,7 +127,7 @@ Paired against BM25 over the 225 queries, every fusion is ahead, and by amounts 
 | Interpolation, min-max, cross-validated | +0.047 | 4.99 | < 0.0001 | [0.029, 0.066] | 131 / 62 |
 | Interpolation, z-score, cross-validated | +0.048 | 5.14 | < 0.0001 | [0.029, 0.066] | 126 / 64 |
 
-The randomization test flips the signs of the 225 differences 20,000 times (seed 1); none of the flips reached the observed mean, so the estimated $p$ is 0 out of 20,000, and the $t$-test gives $p < 10^{-5}$ for each row. The bootstrap resamples queries 10,000 times (seed 20261113).
+The randomization test flips the signs of the 225 differences 20,000 times (seed 1); none of the flips reached the observed mean, so with the observed assignment counted as one of the samples $p = (0 + 1)/(20{,}000 + 1) < 0.0001$ ([[permutation-tests|Permutation Tests]]). The $t$-test gives $p < 10^{-5}$ for each row. The bootstrap resamples queries 10,000 times (seed 20261113).
 
 Several things follow from the two tables.
 

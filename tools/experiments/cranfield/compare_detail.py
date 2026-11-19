@@ -73,6 +73,10 @@ for i, (p, lab) in enumerate(ps_sorted):
     adj = min(1.0, max(running, (len(ps) - i) * p))
     running = adj
     print(f"Holm: {lab}: raw p {p:.4f} adjusted {adj:.4f}")
+# the page: 1,495 of 20,000 sign assignments reach the observed difference, p = (1,495 + 1)/(20,000 + 1) = 0.075
+# (randtest counts the observed assignment as a sample); both comparisons with the BIM stay below 0.001 after Holm
+assert ps[2][0] == (1495 + 1) / (20000 + 1) and round(ps[2][0], 3) == 0.075, ps[2]
+assert 3 * max(ps[0][0], ps[1][0]) < 0.001, ps
 
 # a query where BM25 and TF-IDF differ most, both directions
 diffs = sorted(zip(d, qids))

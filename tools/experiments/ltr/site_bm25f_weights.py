@@ -369,7 +369,8 @@ def main():
     d = np.array([ndcg10(q, score(W[1], q)[0]) - ndcg10(q, score(HAND, q)[0]) for q in held])
     rs = np.random.default_rng(20261117)
     flips = rs.choice([-1.0, 1.0], size=(100000, len(d)))
-    pval = float(np.mean(np.abs((flips * d).mean(axis=1)) >= abs(d.mean()) - 1e-15))
+    # Monte Carlo p-value (b + 1)/(B + 1), the observed assignment counted as a sample (permutation-tests, Theorem 6)
+    pval = (int((np.abs((flips * d).mean(axis=1)) >= abs(d.mean()) - 1e-15).sum()) + 1) / (100000 + 1)
     print(f"  held queries, judged pages only: learned (from ones) minus hand-tuned: mean {d.mean():+.4f}; better on {int(np.sum(d > 1e-12))}, "
           f"worse on {int(np.sum(d < -1e-12))}, equal on {int(np.sum(np.abs(d) <= 1e-12))}; randomization p = {pval:.3f}")
     chk(f"on {int(np.sum(d > 1e-12))} of the {len(held)} held queries and worse on {int(np.sum(d < -1e-12))}", True, "")
@@ -388,7 +389,7 @@ def main():
     fq = snap["full_per_query"]
     d2 = np.array(fq["learned_ones"]) - np.array(fq["hand"])
     flips = rs.choice([-1.0, 1.0], size=(100000, len(d2)))
-    p2 = float(np.mean(np.abs((flips * d2).mean(axis=1)) >= abs(d2.mean()) - 1e-15))
+    p2 = (int((np.abs((flips * d2).mean(axis=1)) >= abs(d2.mean()) - 1e-15).sum()) + 1) / (100000 + 1)
     print(f"  full ranking, held: learned (from ones) minus hand-tuned mean {d2.mean():+.4f}; better {int(np.sum(d2 > 1e-12))}, worse {int(np.sum(d2 < -1e-12))}; p = {p2:.3f}")
     chk(fmt(p2, 2), True, "over the random starts and $p =")
     kn = snap["known"]

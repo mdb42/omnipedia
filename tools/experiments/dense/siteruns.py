@@ -112,11 +112,15 @@ def paired_boot(a, b, resamples=10_000, seed=20261113):
 
 def randtest(a, b, trials=20_000, seed=1):
     """Two-sided paired randomization (sign-flip) test of mean(b - a) = 0, as cranexp.randtest, vectorized:
-    the share of sign assignments whose absolute mean difference is at least the observed one."""
+    b of the trials sign assignments have an absolute mean difference at least the observed one.
+    Monte Carlo p-value (b + 1)/(B + 1): b of the B sampled sign assignments are at least as extreme as
+    the observed one, which is counted as one more sample (Theorem 6 of the library article
+    permutation-tests; b/B is not a valid p-value and can be exactly 0)."""
     d = np.asarray(b, dtype=float) - np.asarray(a, dtype=float)
     obs = abs(d.mean())
     signs = np.random.default_rng(seed).integers(0, 2, size=(trials, len(d))) * 2 - 1
-    return float((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).mean())
+    b = int((np.abs((signs * d).mean(axis=1)) >= obs - 1e-12).sum())
+    return (b + 1) / (trials + 1)
 
 
 def median_iqr(xs):

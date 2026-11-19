@@ -151,7 +151,10 @@ def mean(xs):
 
 def randtest(a, b, trials=20000, seed=1):
     """Paired randomization test of the mean difference b - a, two-sided: the algorithm and random stream of
-    ../cranfield/cranexp.py's randtest, with fsum in place of the built-in sum."""
+    ../cranfield/cranexp.py's randtest, with fsum in place of the built-in sum.
+    Monte Carlo p-value (b + 1)/(B + 1): b of the B sampled sign assignments are at least as extreme as
+    the observed one, which is counted as one more sample (Theorem 6 of the library article
+    permutation-tests; b/B is not a valid p-value and can be exactly 0)."""
     import random
     rng = random.Random(seed)
     d = [y - x for x, y in zip(a, b)]
@@ -160,7 +163,7 @@ def randtest(a, b, trials=20000, seed=1):
     for _ in range(trials):
         if abs(mean([x if rng.random() < .5 else -x for x in d])) >= obs - 1e-12:
             c += 1
-    return c / trials
+    return (c + 1) / (trials + 1)
 
 
 def nanmean(v):

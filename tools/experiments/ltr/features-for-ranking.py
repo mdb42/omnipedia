@@ -303,8 +303,9 @@ def experiments():
     diff = a_[keep] - b_[keep]
     rs = np.random.default_rng(20261117)
     flips = rs.choice([-1.0, 1.0], size=(20000, len(diff)))
+    # Monte Carlo p-value (b + 1)/(B + 1), the observed assignment counted as a sample (permutation-tests, Theorem 6)
     out["linear_test"] = {"better": int(np.sum(diff > 1e-12)), "worse": int(np.sum(diff < -1e-12)), "n": int(len(diff)),
-                          "p": float(np.mean(np.abs((flips * diff).mean(axis=1)) >= abs(diff.mean()) - 1e-15))}
+                          "p": (int((np.abs((flips * diff).mean(axis=1)) >= abs(diff.mean()) - 1e-15).sum()) + 1) / (20000 + 1)}
     # boosted trees on the released, the raw, and both
     out["trees"] = {}
     for name, spec in (("minmax", dict()), ("raw", dict(raw=True))):
