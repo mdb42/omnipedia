@@ -256,7 +256,7 @@ def main():
     chk(f"into {len(tune)} for tuning and {len(held)} held out", True, "")
     assert train.__defaults__ == (2000, 0.5)
     chk("2,000 full-batch steps of plain gradient descent on the mean pair cost, with step size 0.5 on the log-weights", True, "")
-    chk("each $\\theta_f$ is drawn from a standard normal distribution (seeds 0 to 29)", True, "")   # train_all: default_rng(seed).normal(0, 1, 5)
+    chk("every $\\theta_f$ is drawn from a standard normal distribution (seeds 0 to 29)", True, "")   # train_all: default_rng(seed).normal(0, 1, 5)
     assert all(q["judged_missing"] == 0 for q in snap["queries"])
     # the pool: every judged pair is in the live BM25F ranker's pooled top 20 (tools/search/eval/pool.tsv)
     import csv
@@ -283,7 +283,7 @@ def main():
     assert len(multi) == 150 and multi == by_judge["claude-sonnet-5-5-full"] and multi <= by_judge["claude-sonnet-5-5-skim"]
     assert by_judge["claude-sonnet-5-5-skim"] == judged_pairs
     frac = sum(1 for q in snap["queries"] for d in q["docs"] if d["y"] != int(d["y"]))
-    chk(f"for {len(multi)} of them", True, "language model graded all of them against a written guide;")
+    chk(f"For {len(multi)} of them", True, "language model graded all of them against a written guide.")
     chk(f"{frac} pairs carry a fractional grade", True, "")
     # facts about the fields of the judged pages
     rows_x = [np.array(d["x"]) for q in snap["queries"] for d in q["docs"]]
