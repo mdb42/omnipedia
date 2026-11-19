@@ -313,7 +313,7 @@ The normalization is applied to the input of each sub-layer, inside the residual
 
 ## The final layer normalization
 
-GPT-2 also added "an additional layer normalization ... after the final self-attention block" (Radford et al., 2019, Section 2.3). In the pre-norm form the output of the last block would otherwise reach the LM head unnormalized. The last step of the phase adds it, just before the LM head. Step file: [train_gpt_4_10.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/4_the_transformer_architecture/train_gpt_4_10.py).
+GPT-2 also added "an additional layer normalization ... after the final self-attention block" (Radford et al., 2019, Section 2.3). In the pre-norm form the output of the last block would otherwise reach the LM head unnormalized. The last step of the phase adds it, just before the LM head. One side effect: when every gain of the normalization is nonzero, its outputs satisfy an exact linear relation, so the head's weights are not determined by its predictions even up to a common shift, as the example after Theorem 6 of [[multinomial-and-softmax-regression|Multinomial and Softmax Regression]] shows. Step file: [train_gpt_4_10.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/4_the_transformer_architecture/train_gpt_4_10.py).
 
 ```diff
 --- train_gpt_4_9.py

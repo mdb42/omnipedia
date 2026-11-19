@@ -145,7 +145,7 @@ The functions so far act on one weighted sum at a time. The **softmax** acts on 
 
 $$p_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad k = 1, \ldots, K.$$
 
-The exponential makes every $p_k$ positive, the division makes them sum to one, and larger scores get larger probabilities. For $\mathbf{z} = (0, 1, 2)$ the exponentials are 1, 2.7183 and 7.3891, summing to 11.1073, and the probabilities are $(0.0900, 0.2447, 0.6652)$. The largest score gets the most probability but not all of it. It is the output layer of a network for $K$ classes and the link of multinomial logistic regression (James et al., 2021, eq. 10.13; Hastie et al., 2009, eq. 11.6), and it turns attention scores into weights in [[building-self-attention|Building Self-Attention]].
+The exponential makes every $p_k$ positive, the division makes them sum to one, and larger scores get larger probabilities. For $\mathbf{z} = (0, 1, 2)$ the exponentials are 1, 2.7183 and 7.3891, summing to 11.1073, and the probabilities are $(0.0900, 0.2447, 0.6652)$. The largest score gets the most probability but not all of it. It is the output layer of a network for $K$ classes and the link of [[multinomial-and-softmax-regression|multinomial logistic regression]] (James et al., 2021, eq. 10.13; Hastie et al., 2009, eq. 11.6), and it turns attention scores into weights in [[building-self-attention|Building Self-Attention]].
 
 Three properties follow from the definition.
 

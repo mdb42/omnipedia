@@ -199,7 +199,7 @@ A one-hot vector, 64 zeros and a single one, says only which character this is. 
 
 ## The language-modeling head
 
-The next step renames two things to match common usage. The embedding size `n_embed` becomes `C` (for "channels"), and the output layer becomes `LM_head`, the **language-modeling head**: the final linear layer of a language model, which turns the processed representation at each position into logits over the vocabulary. Step file: [train_gpt_3_7.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/3_the_attention_mechanism/train_gpt_3_7.py).
+The next step renames two things to match common usage. The embedding size `n_embed` becomes `C` (for "channels"), and the output layer becomes `LM_head`, the **language-modeling head**: the final linear layer of a language model, which turns the processed representation at each position into logits over the vocabulary. With the representation held fixed, the head followed by the softmax is a softmax regression, which [[multinomial-and-softmax-regression|Multinomial and Softmax Regression]] studies as a statistical model. Step file: [train_gpt_3_7.py](https://github.com/mdb42/ml-demos/blob/master/gpt_text_model/steps/3_the_attention_mechanism/train_gpt_3_7.py).
 
 ```diff
 --- train_gpt_3_6.py

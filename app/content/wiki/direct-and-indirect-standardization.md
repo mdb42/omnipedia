@@ -85,7 +85,7 @@ The rates are per 100,000, computed from WONDER's deaths and populations. The pr
 
 {{figure: reversal-2007-2013.svg | The ratio of each U.S. age-specific death rate in 2013 to its value in 2007 (dots). Notice that all eleven dots are below 1, and so is the age-adjusted ratio (dash-dot line, 0.944), while the crude ratio sits above 1 (dashed line, 1.021). The adjusted ratio is a weighted average of the dots; the crude ratio is not.}}
 
-How can the crude rate rise when every rate inside it falls? Because the population aged. The share of residents aged 65 and over grew from 12.6% to 14.1%, and the share aged 85 and over from 1.67% to 1.91%. In the crude rate, the weights moved toward the age groups with the highest rates. They moved by enough to outweigh the decline in every one of those rates.
+How can the crude rate rise when every rate inside it falls? Because the population aged. The share of residents aged 65 and over grew from 12.6% to 14.1%, and the share aged 85 and over from 1.67% to 1.91%. In the crude rate, the weights moved toward the age groups with the highest rates. They moved by enough to outweigh the decline in every one of those rates. [[poisson-regression|Poisson Regression and Rate Models]] fits one rate ratio for the two years across the same eleven age groups, with a standard error and a test of whether one ratio describes them all.
 
 ## Lower at every age, lower when adjusted
 
