@@ -81,7 +81,7 @@ The substitution $u = \lambda(1 + 1/\theta)$ turns the last integral into $\Gamm
 
 $$P(X = x) = \frac{\Gamma(x + k)}{x!\,\Gamma(k)}\Big(\frac{1}{1 + \theta}\Big)^{k}\Big(\frac{\theta}{1 + \theta}\Big)^{x}, \qquad x = 0, 1, 2, \ldots$$
 
-This is the pmf of the negative binomial distribution with shape $k$ and mean $k\theta = \mu$. For a fixed shape $k$ it is an exponential family with variance function $\mu + \mu^2/k$ ([[exponential-families|Exponential Families]], Worked problem 2). The script confirms the formula against numerical integration and against the library's negative binomial.
+This is the pmf of the negative binomial distribution with shape $k$ and mean $k\theta = \mu$. For a fixed shape $k$ it is an exponential family with variance function $\mu + \mu^2/k$ ([[exponential-families|Exponential Families]], Worked problem 2). The script confirms the formula against numerical integration and against the library's negative binomial. The same mixture is the marginal distribution of a hierarchical model in which the gamma distribution is the common prior of many areas' death rates ([[hierarchical-models-and-shrinkage|Hierarchical Models and Shrinkage]], Proposition 3).
 
 **Example (a common misstatement).** "Overdispersion means the events are not independent." Dependence between events is one cause. A rate that varies, with the events still independent given the rate, is another, and it is the one the weekly deaths show: each week's deaths can be independent of one another while the weekly rate rises every winter.
 

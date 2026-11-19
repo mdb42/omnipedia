@@ -326,7 +326,7 @@ $$\frac{\lambda_N'}{\lambda_N} \approx \frac{m_1(1-\pi)}{\pi\lambda_Ee^{-\lambda
 
 The EM algorithm replaces one hard maximization by a sequence of easy ones. Its guarantee is exactly Theorem 1: because the log-likelihood is $Q$ minus a term that can only fall when the parameters move, raising $Q$ raises the likelihood. Everything else has to be earned case by case. Interior stopping points are stationary points of the likelihood, and the single-Poisson fit of an overdispersed term is one that is not a maximum. Boundary stopping points need not be stationary at all. The speed is set by how much information the unobserved data would have carried. That is little for *flutter*, whose classes are far apart, more for *boundary*, and exactly the censored fraction for exponential lifetimes. The same missing information is what the standard errors pay for.
 
-This article closes the unit on likelihood and estimation. The mixture models that EM fits return in [[bayesian-inference|Bayesian Inference]], where the unobserved labels and the parameters are both given distributions. There the lower bound of this article becomes the objective of variational inference.
+This article closes the unit on likelihood and estimation. The mixture models that EM fits return in [[bayesian-inference|Bayesian Inference]], where the unobserved labels and the parameters are both given distributions. There the lower bound of this article becomes the objective of [[variational-inference|variational inference]].
 
 ## References
 

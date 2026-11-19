@@ -55,7 +55,7 @@ For the interval, statsmodels' `proportion_confint` defaults to `method="normal"
 | Clopper–Pearson | `"beta"` | `"exact"` (default) | 0.5481 to 0.7645 | 0.2164 |
 | Wilson with continuity correction | | `"wilsoncc"` | 0.5472 to 0.7621 | |
 
-With 80 observations and $\hat{p}$ in the middle of the range, the intervals differ by less than a percentage point at either end. The coverage of each method across sample sizes and true proportions, computed exactly, is the subject of [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]], which recommends Wilson's interval for general use. Note also that statsmodels takes `alpha=0.05` for a 95% interval, while scipy's `proportion_ci` takes `confidence_level=0.95`.
+With 80 observations and $\hat{p}$ in the middle of the range, the intervals differ by less than a percentage point at either end. statsmodels' `"jeffreys"` is the equal-tailed interval of the posterior under Jeffreys' prior, and its documentation notes that $\alpha$ is not adjusted at the boundaries. So for $x = 0$ or $x = n$ it keeps a limit short of 0 or 1, where the Jeffreys interval as usually defined sets it to 0 or 1 ([[credible-intervals|Credible Intervals and How They Differ from Confidence Intervals]]). The coverage of each method across sample sizes and true proportions, computed exactly, is the subject of [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]], which recommends Wilson's interval for general use. Note also that statsmodels takes `alpha=0.05` for a 95% interval, while scipy's `proportion_ci` takes `confidence_level=0.95`.
 
 ## Two proportions
 
