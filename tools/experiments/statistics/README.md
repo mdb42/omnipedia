@@ -635,3 +635,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # with scikit-learn, about 1 min)
     Figures: tools/figures/bayesian-information-criterion.py and cross-validation-theory.py read
     data/bayesian-information-criterion.json and data/cross-validation-theory.json, written by the two scripts.
+
+## Study Design, Sampling and Causal Inference unit: confounding and causal diagrams, propensity scores (writer B)
+
+    confounding-and-causal-diagrams.py   # former vs never smokers and diabetes (probdata.nhanes_risk(), 4,200 adults): crude,
+                                         # g-formula with three standard populations, Mantel-Haenszel, age-sex and
+                                         # age-sex-BMI standardization; d-separation by the moralized ancestral graph and
+                                         # every backdoor set of Pearl's (1995) Fig. 2; Berkson's noisy-or odds ratio (exact)
+                                         # and selection on a sum of normals (exact, and seeds 26,000,000 + 0..29); M-bias
+                                         # and mediator coefficients in linear models (exact, and seeds 27,000,000 and
+                                         # 28,000,000 + 0..29); worked problems (system Python, about 5 s); writes
+                                         # data/confounding-and-causal-diagrams.json and -berkson.npz for the figures
+    propensity-scores.py                 # the same 4,200 adults with DEMO_J race, education and income: cells of the full
+                                         # cross-classification, logistic score (18 terms), overlap, balance, crude /
+                                         # regression / Hajek IPW / AIPW / quintile subclasses / 1-NN matching / ATT weights,
+                                         # bootstrap (500, seed 31,000,000), E-values; simulations with known truth (seeds
+                                         # 30,000,000 + 0..29, 2,000 units, each working model right or wrong) and poor
+                                         # overlap with trimming (seeds 32,000,000 + 0..29); exact checks and worked problems
+                                         # (system Python, about 10 s); writes data/propensity-scores-nhanes.npz and -sim.npz
+    Figures: tools/figures/confounding-and-causal-diagrams.py and propensity-scores.py (system Python).
