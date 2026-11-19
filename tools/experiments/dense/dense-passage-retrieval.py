@@ -84,7 +84,8 @@ def paired_tests(a, b, label):
     for seed in range(30):
         rng = np.random.default_rng(seed)
         signs = rng.choice((-1.0, 1.0), size=(20_000, n))
-        p_rand.append(float(np.mean(np.abs(signs @ x) >= abs(x.sum()) - 1e-9)))
+        # Monte Carlo p-value (b + 1)/(B + 1), the observed assignment counted as a sample (permutation-tests, Theorem 6)
+        p_rand.append((int((np.abs(signs @ x) >= abs(x.sum()) - 1e-9).sum()) + 1) / (20_000 + 1))
         rng = np.random.default_rng(seed)
         means = x[rng.integers(0, n, size=(20_000, n))].mean(axis=1)
         lo.append(float(np.quantile(means, 0.025)))

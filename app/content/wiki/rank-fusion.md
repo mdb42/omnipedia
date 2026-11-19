@@ -134,7 +134,7 @@ This unit's rankers are a harder case, and the experiment below was run to see w
 - query likelihood with Dirichlet smoothing, $\mu = 200$, the value the development queries chose in [[language-models-for-retrieval|language models for retrieval]];
 - TF-IDF with lnc.ltc weighting and cosine normalization, the vector space run.
 
-The measures are mean average precision (MAP) over the top 1,000 and [[ndcg|nDCG]] at 10, with two-sided paired randomization tests against BM25: the 225 per-query differences in average precision have their signs flipped at random 20,000 times (seed 1), and $p$ is the share of flips whose mean difference is at least as large in absolute value as the observed one. The rankers are deterministic, so there are no repeated runs to summarize. Because $\mu$ was tuned on half the queries, the last two columns repeat the measures on the other half, the 113 test queries of the unit's seeded split.
+The measures are mean average precision (MAP) over the top 1,000 and [[ndcg|nDCG]] at 10, with two-sided paired randomization tests against BM25: the 225 per-query differences in average precision have their signs flipped at random 20,000 times (seed 1), and if $b$ of the flips give a mean difference at least as large in absolute value as the observed one, $p = (b + 1)/(20{,}001)$, the observed assignment counted as one of the samples ([[permutation-tests|Permutation Tests]] proves this valid). The rankers are deterministic, so there are no repeated runs to summarize. Because $\mu$ was tuned on half the queries, the last two columns repeat the measures on the other half, the 113 test queries of the unit's seeded split.
 
 | Run | MAP | nDCG@10 | MAP, test half | nDCG@10, test half |
 |---|---|---|---|---|

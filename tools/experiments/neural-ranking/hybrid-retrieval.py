@@ -351,7 +351,7 @@ for name, shown in (('RRF', ('0.051', '5.59', '0.033', '0.068', '131', '58')),
     for v, s in zip((p['diff'], p['t'], p['lo'], p['hi']), shown[:4]):
         chk(v, s, name)
     eq(p['wins'], shown[4]); eq(p['losses'], shown[5])
-    assert p['p_rand'] < 1 / 20000 and p['p'] < 0.0001
+    assert p['p_rand'] == (0 + 1) / (20000 + 1) and p['p'] < 0.0001   # no flip reached the observed mean (b = 0)
 chk(res['rrf_vs_dense']['diff'], '0.037'); chk(res['rrf_vs_dense']['t'], '4.17')
 p = res['cv_vs_rrf']
 chk(-p['diff'], '0.003'); chk(p['t'], '-0.69'); chk(p['p'], '0.49'); eq(p['wins'], '72'); eq(p['losses'], '85')
