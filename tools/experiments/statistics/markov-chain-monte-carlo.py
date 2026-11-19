@@ -209,6 +209,18 @@ page.show('gibbs ess q3', q3, 0, section='Gibbs sampling on the blood pressures'
 page.show('gibbs rhat max', max(gib['rhat']), 3, section='Gibbs sampling on the blood pressures')
 page.show('gibbs lag1 median', mi(gib['lag1'])[0], 3, near='lag-1 sample autocorrelation')
 assert abs(mi(gib['lag1'])[0]) < 0.02
+# the ESS estimator on independent draws of the same shape (4 chains x 1,000), seeds 2001-2030: its bias
+iid_ess = [mc.ess(np.random.default_rng(2000 + s).standard_normal((G_ITERS - G_WARM, 4))) for s in SEEDS]
+med, q1, q3 = mi(iid_ess)
+SEC = 'Gibbs sampling on the blood pressures'
+page.show('iid ess median', med, 0, section=SEC)
+page.show('iid ess q1', q1, 0, section=SEC)
+page.show('iid ess q3', q3, 0, section=SEC)
+below = sum(v < 4000 for v in iid_ess)
+page.show('iid below 4000', below, 0, section=SEC, near='below 4,000')
+assert sum(v < 4000 for v in gib['ess']) >= 20
+page.show('gibbs below 4000', sum(v < 4000 for v in gib['ess']), 0, section=SEC, near='below 4,000')
+RESULTS['iid_ess'] = [float(v) for v in iid_ess]
 page.show('gibbs mcse median', mi(gib['mcse'])[0], 3, section='Gibbs sampling on the blood pressures')
 within2 = sum(abs(z) <= 2 for z in gib['z'])
 page.show('within 2 mcse', within2, 0, near='of the 30 runs')
