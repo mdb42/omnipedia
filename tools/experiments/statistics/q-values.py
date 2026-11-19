@@ -10,8 +10,8 @@ corpora/reuters.zip (default <system temp>/nltk_data), as for ../reuters/reuters
 Parts
 1. The two-groups model worked exactly: pi_0 = 0.9, one-sided z tests, alternative z ~ N(3, 1).
 2. Ten p-values worked by hand (worked problem).
-3. Reuters-21578 ModApte training set, category grain: one Pearson chi-square test of independence per
-   stemmed term whose four expected counts are all >= 5; Storey's pi_0-hat, estimated FDR, q-values,
+3. Reuters-21578 ModApte training set, category grain: one two-sided Fisher exact test per stemmed
+   term whose four expected counts are all >= 5 (and Pearson's chi-square for comparison and the z-values); Storey's pi_0-hat, estimated FDR, q-values,
    Benjamini-Hochberg, the adaptive procedure; the same tests stratified by story length (Mantel-Haenszel).
 4. Label permutations of the same tests (seeds 1..30): every null true.
 5. Simulations of the two-groups model, independent and equicorrelated (seeds 1..30, 200 sets each).
@@ -145,7 +145,7 @@ for r_, f in enumerate(ids):
 nt = B.sum(0).astype(np.int64)
 
 
-def chi2_tests(yy):
+def term_tests(yy):
     """Per term: grain-and-term count a, signed root of Pearson's X^2 (z), its chi-square p-value, and the
     two-sided p-value of Fisher's exact test (scipy's: tables no more probable than the observed one)."""
     a = B[yy].sum(0).astype(np.int64)
@@ -158,7 +158,7 @@ def chi2_tests(yy):
     return a, np.sign(num_) * np.sqrt(x2), stats.chi2.sf(x2, 1), pf
 
 
-a, z, p_chi, p = chi2_tests(y)
+a, z, p_chi, p = term_tests(y)
 # check one table against scipy
 i_w = idx['wheat']
 chk = stats.chi2_contingency([[a[i_w], nt[i_w] - a[i_w]], [Nc - a[i_w], N - nt[i_w] - Nc + a[i_w]]], correction=False)
@@ -237,7 +237,7 @@ p_perm1 = None
 for seed in range(1, 31):
     rng = np.random.default_rng(seed)
     yy = rng.permutation(y)
-    _, zz, pc, pp = chi2_tests(yy)
+    _, zz, pc, pp = term_tests(yy)
     perm['bh_chi'].append(bh_count(pc))
     perm['share05_chi'].append(float((pc <= 0.05).mean()))
     if seed == 21:

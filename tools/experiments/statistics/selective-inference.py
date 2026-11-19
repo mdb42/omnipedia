@@ -429,6 +429,11 @@ sh('bias llama', bw[0] * 100, 2, near='when Llama 3 (70B) won')
 sh('bias yi', bw[-1] * 100, 2, near='the sixth model, won')
 for n_, v in Hm['by_n'].items():
     sh(f'by n {n_}', v[0] * 100, 2, near='| Winner\'s bias (points) |')
+ratio = Hm['by_n']['100'][0] / Hm['by_n']['2000'][0]
+assert ratio > math.sqrt(20), ratio          # the bias falls faster than the standard error
+assert round(ratio) == 11, ratio
+sh('sqrt 20', math.sqrt(20), 1, near='standard error falls by a factor')
+sh('one-sided naive p', FDc['sf22'], 4, near='one-sided p-value is')
 pr_ = R['prompts']
 sh('prompt n', pr_['nq'], 0, near='MMLU questions')
 sh('spread', pr_['spread_full'] * 100, 2, near='best and worst orderings')
@@ -455,7 +460,7 @@ sh('npaths', G['n_sig_paths'][0], 2, near='script measured')
 # filter
 sh('naive L', FDc['naive'][0], 2, near='2.2 \\pm 1.96')
 sh('naive U', FDc['naive'][1], 2, near='2.2 \\pm 1.96')
-sh('p naive', FDc['p_naive'], 3, near='two-sided p-value is')
+sh('p naive', FDc['p_naive'], 3, near='(two-sided')
 sh('sf22', FDc['sf22'], 4, near='bar\\Phi(2.2)')
 sh('p sel', FDc['p_sel_one'], 3, near='bar\\Phi(2.2)')
 sh('L', FDc['L'], 2, near='Solving')

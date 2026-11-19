@@ -5,7 +5,7 @@ tags: statistics, multiple testing, false discovery rate, q-value, positive fals
 topic: multiple-testing
 ---
 
-The Reuters training collection has 7,769 stories, 433 of them about grain. For each of 878 stemmed terms, a two-sided Fisher exact test asks whether the term's occurrence is independent of the category, and the [[false-discovery-rate|Benjamini–Hochberg procedure]] at level 0.05 declares 412 of the terms associated with grain. That answers one question: which terms can be declared so that, on average, no more than 5% of the declarations are false. It leaves two others open. How many of the 878 null hypotheses of independence are true at all? And for one particular term, what rate of false discoveries goes with declaring it? This article answers both: the share of true nulls is estimated from the p-values themselves, here at most about 0.35, and the error rate attached to a single term is its **q-value**.
+The Reuters training collection has 7,769 stories, 433 of them about grain. For each of 878 stemmed terms, a two-sided Fisher exact test asks whether the term's occurrence is independent of the category, and the [[false-discovery-rate|Benjamini–Hochberg procedure]] at level 0.05 declares 412 of the terms associated with grain. That answers one question: which terms can be declared so that, on average, no more than 5% of the declarations are false. It leaves two others open. How many of the 878 null hypotheses of independence are true at all? And for one particular term, what rate of false discoveries goes with declaring it? This article answers both: the share of true nulls is estimated from the p-values themselves, here as 0.346, an estimate that errs on the high side on average, and the error rate attached to a single term is its **q-value**.
 
 The **share of true nulls** $\pi_0 = m_0/m$ is the fraction of the $m$ tested hypotheses that are true. The **q-value** of a test, introduced by Storey (2002, 2003), is the smallest positive false discovery rate at which that test would be declared a discovery. It is to the false discovery rate what the p-value is to the Type I error rate.
 
@@ -21,7 +21,7 @@ Of the 18,135 distinct terms, 878 have all four expected counts (row total times
 
 Of the 878 Fisher p-values, 466 are at most 0.05. The histogram in the figure below shows their shape: a tall bar at the left, from terms strongly associated with grain (*wheat* is in 227 of the 243 stories that contain it), and a low, roughly flat floor across the rest. That floor is what the rest of the article reads.
 
-{{figure: p-histograms.svg | Histograms of the 878 two-sided Fisher p-values of the grain terms (left) and of the same tests after one random permutation of the grain labels (right), in 20 bins of width 0.05. Notice that the floor of the left histogram, beyond 0.5, sits at about a third of the height a uniform distribution of all 878 p-values would have (dotted line), and that the dashed line at Storey's estimate, 0.346, tracks it. With permuted labels every null is true and the bars hover around the dotted line, except the last, which collects the p-values of exactly 1 that a discrete test produces.}}
+{{figure: p-histograms.svg | Histograms of the 878 two-sided Fisher p-values of the grain terms (left) and of the same tests after one random permutation of the grain labels (right), in 20 bins of width 0.05. The vertical axis is on a log scale. Notice that the floor of the left histogram, beyond 0.5, sits at about a third of the count a uniform distribution of all 878 p-values would give per bin (dotted line), and that the dashed line at Storey's estimate, 0.346, tracks it. With permuted labels every null is true and the bars hover around the dotted line, except the last, which collects the p-values of exactly 1 that a discrete test produces.}}
 
 ## Two error rates for a fixed threshold
 
@@ -43,7 +43,7 @@ The two rates differ when a discovery is unlikely. If every null hypothesis is t
 
 ## The two-groups model
 
-Here is the idea. If each hypothesis is null by a coin flip with probability $\pi_0$, and the tests are independent, then each discovery is an independent draw from the same population of "p-values at most $t$", and the share of nulls among discoveries is simply the share of nulls in that population. Bayes' theorem gives that share.
+Here is the idea. If each hypothesis is null by a coin flip with probability $\pi_0$, and the tests are independent, then each discovery is an independent draw from the same population of "p-values at most $t$", and the expected share of nulls among discoveries is simply the share of nulls in that population. Bayes' theorem gives that share.
 
 **The model.** The pairs $(H_1, p_1), \dots, (H_m, p_m)$ are independent and identically distributed. $H_i = 0$ with probability $\pi_0$ (the null is true) and $H_i = 1$ with probability $1 - \pi_0$. Given $H_i = 0$ the p-value is uniform on $[0, 1]$; given $H_i = 1$ it has a distribution function $F_1$. The p-values then have the mixture distribution
 
@@ -72,7 +72,7 @@ The rate does not depend on $m$. It is also the ratio of expectations, $E[V(t)]/
 
 $$\mathrm{pFDR}(0.05) = \frac{0.9 \times 0.05}{0.136} = 0.330.$$
 
-Every test has level 0.05 and power 0.91, yet a third of the discoveries are false, because nine hypotheses in ten are null. This is the calculation of the table of false findings in [[type-i-and-type-ii-errors|Type I and Type II Errors]], now with a theorem saying that it holds exactly for the share among the discoveries of one study, not only in a field of studies.
+Every test has level 0.05 and power 0.91, yet a third of the discoveries are false, because nine hypotheses in ten are null. This is the calculation of the table of false findings in [[type-i-and-type-ii-errors|Type I and Type II Errors]], now with a theorem saying that it holds exactly for the expected share of false discoveries in one study of any size, given that it makes at least one, not only as a long-run fraction over a field of studies.
 
 ## The q-value
 
@@ -282,7 +282,7 @@ The bias, 0.0317, is as large as the standard deviation, so with weak alternativ
 
 ## What we have learned
 
-With many tests, the p-values themselves carry information about how many null hypotheses are true. Above a point such as one half, null p-values are spread evenly and alternatives are scarce, so their count estimates $\pi_0$ conservatively, with a bias that can be written down and a variance that dependence inflates. In the two-groups model the positive false discovery rate of a threshold is the posterior probability that a discovery is null, and the q-value of a test is that probability for the smallest region containing it. Estimated q-values with $\hat\pi_0 = 1$ are the Benjamini–Hochberg adjusted p-values; with Storey's estimate they declare more. On the grain terms the estimate says that at most about a third of the terms are independent of the category, and Storey's q-values declare 515 terms where the Benjamini–Hochberg procedure declares 412. A q-value is not the probability that its own hypothesis is null; the local false discovery rate is.
+With many tests, the p-values themselves carry information about how many null hypotheses are true. Above a point such as one half, null p-values are spread evenly and alternatives are scarce, so their count estimates $\pi_0$ conservatively, with a bias that can be written down and a variance that dependence can change, and that positive dependence inflated greatly in the simulation. In the two-groups model the positive false discovery rate of a threshold is the posterior probability that a discovery is null, and the q-value of a test is that probability for the smallest region containing it. Estimated q-values with $\hat\pi_0 = 1$ are the Benjamini–Hochberg adjusted p-values; with Storey's estimate they declare more. On the grain terms the estimate, which is conservative on average, puts about a third of the terms as independent of the category, and Storey's q-values declare 515 terms where the Benjamini–Hochberg procedure declares 412. A q-value is not the probability that its own hypothesis is null; the local false discovery rate is.
 
 All of this assumes that the hypotheses were fixed before the data were seen and that every test's result is reported. When the data choose which estimate is reported, as when the best of several models is announced, the reported number is biased upward and its interval too short. [[selective-inference|Selective Inference and the Garden of Forking Paths]] measures that effect and shows how to correct for it.
 
