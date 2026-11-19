@@ -654,3 +654,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # overlap with trimming (seeds 32,000,000 + 0..29); exact checks and worked problems
                                          # (system Python, about 10 s); writes data/propensity-scores-nhanes.npz and -sim.npz
     Figures: tools/figures/confounding-and-causal-diagrams.py and propensity-scores.py (system Python).
+
+## Study Design, Sampling and Causal Inference unit: survey sampling designs and survey weights (writer C)
+
+    survey-sampling-designs.py           # the 5,182 adults of ../data-science/psdata.population() as a finite population
+                                         # (no weights): simple random sampling, n = 300 (seeds 0-29 x 2,000 samples);
+                                         # stratified by age group, proportional and Neyman allocation (1,000 + s); one-stage
+                                         # cluster sampling of 30 equal clusters of 118 (kept with default_rng(20261119)),
+                                         # n = 5 (2,000 + s); two-stage, 6 of the 30 pseudo-PSUs x 50 adults, unbiased and
+                                         # ratio estimators and the with-replacement variance estimator (3,000 + s); exact
+                                         # design effects for m = 1..118; intraclass correlations of the pseudo-PSUs and the
+                                         # cost model; worked problems in exact arithmetic (system Python, about 35 s)
+    survey-weights.py                    # an exact four-unit design (Horvitz-Thompson, Sen-Yates-Grundy, Hajek); NHANES
+                                         # weighted vs unweighted with WTMEC2YR and the masked variance units (Taylor and
+                                         # jackknife SEs, design effects, Kish factors) for hypertension, systolic pressure,
+                                         # BMI, obesity, diabetes, smoking, the former/never-smoker relative risk and three
+                                         # regressions of pressure on age (OLS/WLS contrast by jackknife); a pseudo-population
+                                         # of 116,969 (each adult copied round(w/2,000) times): stratified and Poisson samples
+                                         # of about 1,000 (seeds 0-29 x 2,000; regressions 500 per seed) (system Python,
+                                         # about 1.5 min)
