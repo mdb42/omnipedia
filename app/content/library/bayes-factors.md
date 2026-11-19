@@ -19,7 +19,7 @@ Two models $M_0$ and $M_1$ are proposed for data $\mathbf{x}$. Model $M_k$ has a
 
 $$m_k(\mathbf{x}) = m(\mathbf{x} \mid M_k) = \int f(\mathbf{x} \mid \theta_k, M_k)\,\pi_k(\theta_k)\,d\theta_k ,$$
 
-a sum when $\theta_k$ is discrete. It is the probability (or density) of the observed data under $M_k$ before the parameter is known: the likelihood averaged over the prior, not maximized over the parameter. It is also called the evidence, the integrated likelihood or the prior predictive probability of the data (Kass and Raftery, 1995, §3.1). The **Bayes factor** for $M_1$ against $M_0$ is
+a sum when $\theta_k$ is discrete. It is the probability (or density) of the observed data under $M_k$ before the parameter is known: the likelihood averaged over the prior, not maximized over the parameter. Kass and Raftery (1995, §3.1) note that it is also called the integrated likelihood, and that it is the predictive probability of the data calculated before any data became available; it is also called the evidence. The **Bayes factor** for $M_1$ against $M_0$ is
 
 $$B_{10} = \frac{m_1(\mathbf{x})}{m_0(\mathbf{x})}, \qquad B_{01} = 1/B_{10}.$$
 
@@ -111,7 +111,7 @@ $$B_{01} = \frac{(2\pi\sigma^2/n)^{-1/2}\exp\{-(\bar x - \mu_0)^2 n/(2\sigma^2)\
 
 which is the formula. For fixed $z$ the exponential factor stays between $e^{-z^2/2}$ and 1, while $\sqrt{1 + r} \to \infty$ as $r \to \infty$. In (a), $r = n\tau_0^2/\sigma^2 \to \infty$, and $\sqrt{1 + r}/\sqrt{n} \to \tau_0/\sigma$ while the exponential tends to $e^{-z^2/2}$. In (b), $r \to \infty$ as $\tau_0 \to \infty$. $\square$
 
-Lindley (1957) described the conflict, as Robert (2014) recounts it: for a fixed value of the test statistic, and for almost any prior on the alternative, the Bayes factor for the null grows without bound with the sample size while the p-value stays the same. Robert (2014) reviews the paradox and its readings, and reports that Lindley himself pointed out that Jeffreys (1939) had already set out the facts, hence the name Jeffreys–Lindley paradox. Part (b) is often named Bartlett's paradox after Bartlett (1957), as Kass and Raftery (1995, §5.1) report: a prior made very diffuse in an attempt to be noninformative forces the Bayes factor toward $M_0$, whatever the data. Robert (2014) states the case $\tau_0 = \sigma$ and $z = 1.96$: with equal prior probabilities, $P(M_0 \mid \mathbf{x}) = 0.95$ at $n = 16{,}818$. The formula gives:
+Lindley (1957) described the conflict, as Robert (2014) recounts it: for a fixed value of the test statistic, and for almost any prior on the alternative, the Bayes factor for the null grows without bound with the sample size while the p-value stays the same. Robert (2014) reviews the paradox and its readings, and reports that Lindley himself pointed out that Jeffreys (1939) had already set out the facts, hence the name Jeffreys–Lindley paradox. Part (b) is sometimes called Bartlett's paradox, after Bartlett (1957), as Kass and Raftery (1995, §5.1) report: a prior made very diffuse in an attempt to be noninformative forces the Bayes factor toward $M_0$, whatever the data. Robert (2014) states the case $\tau_0 = \sigma$ and $z = 1.96$: with equal prior probabilities, $P(M_0 \mid \mathbf{x}) = 0.95$ at $n = 16{,}818$. The formula gives:
 
 | $n$ | 10 | 100 | 1,000 | 10,000 | 100,000 | 1,000,000 |
 |---|---|---|---|---|---|---|
@@ -143,7 +143,7 @@ Under $M_1$ give $\ln\psi$ a normal prior with mean 0 and standard deviation $s$
 
 The standard error of $\ln\hat\psi$ is $\sqrt{1/183{,}207 + 1/183{,}247} = 0.00330$, so the log rate ratio is a normal estimate with $z = 2.01$, and Theorem 3 applies with $\sigma^2/n$ replaced by $0.00330^2$. The normal formula agrees with the exact integral to four significant figures at every $s$ in the table. The largest Bayes factor is 2.28, at $s = 0.0058$, as Proposition 2 predicts. A prior whose standard deviation for the year-to-year change is about 5% ($s = 0.05$) favors no change by 2 to 1; one with about 10% ($s = 0.1$) favors it by 4 to 1. The p-value is 0.044 whatever the prior.
 
-**Which answer is right?** Both computations are correct; they answer different questions. The test asks whether the data are surprising if $\psi = 1$ exactly, and with 366,454 deaths a change of 0.67% is surprising. The Bayes factor asks whether $\psi = 1$ predicted the data better than a stated spread of alternatives. Whether a point null deserves a positive prior probability at all is a separate question. Kass and Raftery (1995, §8.1) defend sharp hypotheses as stand-ins for "no difference large enough to matter", and report Berger and Delampady's (1987) finding that a point null is a good approximation to an interval null when the interval is narrower than about half a standard error. Gelman et al. (2013, §7.4) prefer to avoid positive prior probability on a single value of a continuous parameter.
+**Which answer is right?** Both computations are correct; they answer different questions. The test asks whether the data are surprising if $\psi = 1$ exactly, and with 366,454 deaths a change of 0.67% is surprising. The Bayes factor asks whether $\psi = 1$ predicted the data better than a stated spread of alternatives. Whether a point null deserves a positive prior probability at all is a separate question. Kass and Raftery (1995, §8.1) defend sharp hypotheses: calling a theory correct means that deviations from it are "sufficiently minor to be irrelevant for all practical purposes at hand". They report Berger and Delampady's (1987) finding that, in testing a normal mean, a point null is a good approximation to an interval null when the width of the interval is less than about one half of the standard error of the sample mean. Gelman et al. (2013, §7.4) prefer to avoid positive prior probability on a single value of a continuous parameter.
 
 ## Laplace's approximation
 
@@ -209,7 +209,7 @@ $$B_{10}^{\text{new}} \approx B_{10}\cdot\frac{\pi_1^{\text{new}}(\hat\theta_1)/
 
 with relative error of order $1/n$ when the maximum likelihood form of Laplace's approximation is used for both.
 
-*Proof.* In the maximum likelihood form, $\ln\hat m_k = \ell_k(\hat\theta_k) + \ln\pi_k(\hat\theta_k) + \frac{d_k}{2}\ln(2\pi) - \frac12\ln|J_k(\hat\theta_k)|$, and only $\ln\pi_k(\hat\theta_k)$ depends on the prior. Taking differences between the new and the old priors, for both models, gives the formula for the approximations; each approximation has relative error of order $1/n$ (Kass and Raftery, 1995, §4.1.1), so the ratio does too. $\square$
+*Proof.* In the maximum likelihood form, $\ln\hat m_k = \ell_k(\hat\theta_k) + \ln\pi_k(\hat\theta_k) + \frac{d_k}{2}\ln(2\pi) - \frac12\ln|J_k(\hat\theta_k)|$, and only $\ln\pi_k(\hat\theta_k)$ depends on the prior. Taking differences between the new and the old priors, for both models, gives the formula for the approximations; each approximation has relative error of order $1/n$ (Kass and Raftery, 1995, §4.1.2), so the ratio does too. $\square$
 
 This is Kass and Raftery's equation 14, which they recommend for checking a Bayes factor over many priors at little cost (§5.2).
 
@@ -294,7 +294,7 @@ The alternative that Gelman et al. prefer is to estimate how different the group
 - Bartlett, M. S. (1957). A comment on D. V. Lindley's statistical paradox. *Biometrika*, 44(3–4), 533–534. https://doi.org/10.1093/biomet/44.3-4.533 Cited as Kass and Raftery (1995) cite it.
 - Berger, J. O., and Delampady, M. (1987). Testing precise hypotheses. *Statistical Science*, 2(3), 317–335. https://doi.org/10.1214/ss/1177013238 Cited as Kass and Raftery (1995) cite it.
 - Centers for Disease Control and Prevention, National Center for Health Statistics. *Underlying Cause of Death 1999–2020*, CDC WONDER online database, from the Multiple Cause of Death Files compiled through the Vital Statistics Cooperative Program. https://wonder.cdc.gov/ucd-icd10.html (queried November 2026).
-- Edwards, W., Lindman, H., and Savage, L. J. (1963). Bayesian statistical inference for psychological research. *Psychological Review*, 70, 193–242. Cited as Kass and Raftery (1995) cite it.
+- Edwards, W., Lindman, H., and Savage, L. J. (1963). Bayesian statistical inference for psychological research. *Psychological Review*, 70(3), 193–242. https://doi.org/10.1037/h0044139 Cited as Kass and Raftery (1995) cite it.
 - Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and Rubin, D. B. (2013). *Bayesian Data Analysis* (3rd ed.). CRC Press. §7.4.
 - Jeffreys, H. (1939). *Theory of Probability*. Oxford University Press. Cited as Robert (2014) cites it.
 - Kass, R. E., and Raftery, A. E. (1995). Bayes factors. *Journal of the American Statistical Association*, 90(430), 773–795. https://doi.org/10.1080/01621459.1995.10476572
