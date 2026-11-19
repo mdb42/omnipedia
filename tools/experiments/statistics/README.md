@@ -384,3 +384,26 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # (15 to 20 s)
     Figures: tools/figures/link-functions.py and tools/figures/iteratively-reweighted-least-squares.py read the
     JSON these scripts write to data/.
+
+## Generalized Linear Models unit: deviance, Poisson regression, overdispersion (writer B)
+
+System Python (NumPy, SciPy, pandas through ../applied-statistics loaders). Shared helpers in glmcount.py (IRLS for
+binomial, Poisson and negative binomial families with offsets and prior weights; the joint negative binomial fit;
+score statistics; a linear-programming test for separation; Firth's penalized logistic fit).
+
+    deviance-and-inference-for-glms.py   # NHANES diabetes on age group and obesity (probdata.nhanes_risk): analysis of
+                                         # deviance grouped and 0/1, residuals and leverages, Wald/LR/score and the
+                                         # Mantel-Haenszel relation, profile interval, 0/1 deviance from fitted values
+                                         # (1,000 simulated response sets), separation shares (n = 50..800, 30 seeds x
+                                         # 1,000 samples), one separated sample with Firth's fit, sizes of the three
+                                         # tests (n = 200, 500; 30 seeds x 1,000) (about 4 min)
+    poisson-regression.py                # CDC WONDER deaths by age (ratedata.us_deaths_by_age): 2007 vs 2013 by the
+                                         # multiplicative model, alternating equations, Mantel-Haenszel, weights,
+                                         # conditional likelihood; trends 1999-2019 and 2020 against them; the four
+                                         # states' SMRs as MLEs (Census Vintage 2021 populations) (a few seconds)
+    overdispersion-and-quasi-likelihood.py  # NCHS weekly deaths (distdata.weekly_deaths): Iowa's seasonal Poisson,
+                                         # quasi-Poisson, sandwich and negative binomial fits; F test of harmonics;
+                                         # dispersion in all 53 areas; coverage simulation (30 seeds x 200 series, two
+                                         # scenarios); writes data/overdispersion-and-quasi-likelihood.json (about
+                                         # 6 min; --nosim skips the simulation)
+    Figure: tools/figures/overdispersion-and-quasi-likelihood.py reads that JSON.
