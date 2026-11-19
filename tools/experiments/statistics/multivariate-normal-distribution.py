@@ -145,18 +145,21 @@ def spread_ratio(x, y):
 data_rows = bin_summary(X[:, 0], X[:, 1])
 L = np.linalg.cholesky(Sig)
 sim_sd = {lo: [] for lo in BINS}
+sim_gap = {lo: [] for lo in BINS}
 sim_ratio, sim_maxskew, sim_inside99 = [], [], []
 for seed in SEEDS:
     rng = np.random.default_rng(seed)
     W = mu + rng.standard_normal((N, 2)) @ L.T
     for lo, row in zip(BINS, bin_summary(W[:, 0], W[:, 1])):
         sim_sd[lo].append(row[3])
+        sim_gap[lo].append(row[2] - (a0 + b * row[1]))
     sim_ratio.append(spread_ratio(W[:, 0], W[:, 1]))
     ws = (W - mu) / np.array([s1, s2])
     sim_maxskew.append(max(abs(pskew(ws @ direction(t))) for t in angles))
     sim_inside99.append(float(np.mean(mv.mahalanobis_sq(W, mu, Sig) <= -2 * math.log(0.01))) * 100)
 
 table = []
+gaps = {}
 print('  band  n  meanSBP  meanDBP  line  sdDBP  sim-sd median [IQR]')
 for lo, (n_, xm, ym, ys) in zip(BINS, data_rows):
     med, q1, q3 = mqi(sim_sd[lo])
@@ -164,8 +167,18 @@ for lo, (n_, xm, ym, ys) in zip(BINS, data_rows):
     print(f'  {lo}-{lo + 9}  {n_:5d}  {xm:7.2f}  {ym:6.2f}  {line:6.2f}  {ys:6.2f}  {med:6.2f} [{q1:.2f}, {q3:.2f}]')
     row = f'| {lo} to {lo + 9} | {n_:,} | {ym:.1f} | {line:.1f} | {ys:.1f} | {med:.1f} ({q1:.1f} to {q3:.1f}) |'
     text(f'table row {lo}', row)
+    gap = ym - line
+    g = np.array(sim_gap[lo])
+    outside = gap < g.min() or gap > g.max()
+    print(f'     gap {gap:+.2f}; normal samples min {g.min():+.2f} max {g.max():+.2f} -> outside {outside}')
+    gaps[lo] = (gap, g.min(), g.max(), outside)
     table.append(dict(lo=lo, n=n_, mean_sbp=xm, mean_dbp=ym, line=line, sd=ys, sim_med=med, sim_q1=q1, sim_q3=q3))
     assert abs(ym - line) < 4
+outside_bands = [lo for lo in BINS if gaps[lo][3]]
+print('  bands with the data mean outside all 30 normal samples:', outside_bands)
+assert outside_bands == [90, 100, 120, 130, 150, 160]
+show('lowest band gap', abs(gaps[90][0]), 1, near='below the line, while')
+show('lowest band normal max |gap|', max(abs(gaps[90][1]), abs(gaps[90][2])), 1, near='within')
 show('first band sd', data_rows[0][3], 1, near='from 7.3 to about 15', section=COND)
 med, q1, q3 = mqi(sim_ratio)
 for lab, v in (('data', spread_ratio(X[:, 0], X[:, 1])), ('median', med), ('q1', q1), ('q3', q3)):
@@ -193,7 +206,7 @@ C3 = S3[:2, :2] - B3 @ S3[2:, :2]
 assert abs(pc - C3[0, 1] / math.sqrt(C3[0, 0] * C3[1, 1])) < 1e-12
 show('partial corr', pc, 3, near=['partial correlation', 'here 0.498'])
 show('slope sbp on age', B3[0, 0], 4, near='mm Hg per year')
-show('slope dbp on age', B3[1, 0], 4, near='barely moves the diastolic')
+show('slope dbp on age', B3[1, 0], 4, near='diastolic barely')
 for a_lo, a_hi in ((18, 40), (40, 60), (60, 81)):
     s = (Y3[:, 2] >= a_lo) & (Y3[:, 2] < a_hi)
     text(f'n age {a_lo}', f'{int(s.sum()):,}')
@@ -209,6 +222,18 @@ show('mean sbp oldest', msbp[2], 2, near='a mean systolic pressure of')
 show('sd dbp oldest', sdd[2], 2, near='diastolic standard deviation of')
 show('mean sbp youngest', msbp[0], 2, near='among the youngest group')
 show('sd dbp youngest', sdd[0], 2, near='among the youngest group')
+rng = np.random.default_rng(1)
+Gt = m3 + rng.standard_normal((400_000, 3)) @ np.linalg.cholesky(S3).T
+fit_cor, fit_sd = [], []
+for lo, hi in ((18, 40), (40, 60), (60, 81)):
+    s = (Gt[:, 2] >= lo) & (Gt[:, 2] < hi)
+    fit_cor.append(np.corrcoef(Gt[s, 0], Gt[s, 1])[0, 1])
+    fit_sd.append(Gt[s, 1].std(ddof=1))
+print('  fitted-normal band correlations', np.round(fit_cor, 3), 'dbp sds', np.round(fit_sd, 2))
+assert all(0.48 < c < 0.51 for c in fit_cor) and max(fit_sd) - min(fit_sd) < 0.3
+for k, c in enumerate(fit_cor):
+    show(f'fitted band corr {k}', c, 3, near='Under the fitted normal model')
+show('fitted band dbp sd', float(np.mean(fit_sd)), 1, near='Under the fitted normal model')
 print('  K =', K)
 
 # ---- 4. degenerate triple ------------------------------------------------------------------------
@@ -254,6 +279,10 @@ w = np.linalg.solve(S11, s21)
 cm = mR[2] + w @ (x12 - mR[:2])
 cv = SR[2, 2] - s21 @ w
 show('det', np.linalg.det(S11), 1, section=WP)
+cR = SR / np.sqrt(np.outer(np.diag(SR), np.diag(SR)))
+show('corr r1 r3', cR[0, 2], 3, section=WP)
+show('corr r2 r3', cR[1, 2], 3, section=WP)
+show('corr r1 r2', cR[0, 1], 3, section=WP)
 show('coef r1', w[0], 4, section=WP)
 show('coef r2', w[1], 4, section=WP)
 show('cond mean r3', cm, 2, section=WP)

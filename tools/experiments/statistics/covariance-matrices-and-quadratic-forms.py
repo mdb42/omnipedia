@@ -19,9 +19,9 @@ No new downloads.
    formula for any population, correlation of the sample mean of weight with its sample variance.
 4. The two correlated readings: X^T X for two standardized readings (4,730 adults), its mean,
    variance and tail at the chi-squared(2) 0.95 quantile.
-Worked problems 1 to 4 (equicorrelation; a Mahalanobis distance by hand; an interval for the variance
-of pulse pressure with its coverage, seeds 1 to 30 x 10,000; independence of a linear and a quadratic
-form in a sample). Every shown number is asserted against the page (pagecheck.Page).
+Worked problems 1 to 4 (equicorrelation; a Mahalanobis distance by hand; the sum of squares of two
+correlated readings, section 4 above; an interval for the variance of pulse pressure with its coverage,
+seeds 1 to 30 x 10,000). Every shown number is asserted against the page (pagecheck.Page).
 Writes data/covariance-matrices-and-quadratic-forms.json for the figure.
 
 Run: python tools/experiments/statistics/covariance-matrices-and-quadratic-forms.py   (about 1 min)
@@ -295,7 +295,7 @@ show('tail exp(-d2/2)', math.exp(-dd2 / 2) * 100, 2, section=WP)
 bd2 = mv.mahalanobis_sq(bp, mb, Sb)
 show('share of adults at least as far', F(int((bd2 >= dd2).sum()), len(bp)) * 100, 2, section=WP)
 
-# Problem 3: interval for the variance of pulse pressure from 10 adults; coverage
+# Problem 4: interval for the variance of pulse pressure from 10 adults; coverage
 pp_pop = X[:, 0] - X[:, 1]
 true_var = float(np.mean((pp_pop - pp_pop.mean()) ** 2))
 rng = np.random.default_rng(2026)
@@ -304,12 +304,28 @@ spp = X[pick, 0] - X[pick, 1]
 v10 = spp.var(ddof=1)
 lo_q, hi_q = stats.chi2.ppf([0.025, 0.975], 9)
 show('sample var pp', v10, 2, section=WP)
-show('chi2_9 0.025', lo_q, 3, section=WP)
-show('chi2_9 0.975', hi_q, 3, section=WP)
+show('chi2_9 0.025', lo_q, 4, section=WP)
+show('chi2_9 0.975', hi_q, 4, section=WP)
 show('interval lo', 9 * v10 / hi_q, 1, section=WP)
 show('interval hi', 9 * v10 / lo_q, 1, section=WP)
 show('true var pp', true_var, 2, section=WP)
-text('pp sample', ', '.join(f'{v:.1f}' for v in spp))
+# the pulse pressures are exact thirds; the page shows them as mixed numbers
+thirds = [F(round(v * 3), 3) for v in spp]
+assert all(abs(float(t) - v) < 1e-9 for t, v in zip(thirds, spp))
+
+
+def mixed(t):
+    w, r = divmod(t.numerator, t.denominator)
+    return f'{w}' if r == 0 else f'${w}\\tfrac{r}{t.denominator}$'
+
+
+text('pp sample', ', '.join(mixed(t) for t in thirds[:-1]) + ' and ' + mixed(thirds[-1]))
+tm = sum(thirds) / 10
+v_exact = sum((t - tm) ** 2 for t in thirds) / 9
+assert abs(float(v_exact) - v10) < 1e-9
+# the interval recomputes from the shown values
+assert f'{9 * 515.36 / round(hi_q, 4):.1f}' == f'{9 * v10 / hi_q:.1f}'
+assert f'{9 * 515.36 / round(lo_q, 4):,.1f}' == f'{9 * v10 / lo_q:,.1f}'
 cov_pp, cov_norm = [], []
 for seed in SEEDS:
     rg = np.random.default_rng(seed)
@@ -325,6 +341,17 @@ text('coverage normal', f'{med * 100:.1f}% ({q1 * 100:.1f}% to {q3 * 100:.1f}%)'
 show('skew pp', pskew(pp_pop), 2, section=WP)
 show('kurtosis pp', np.mean((pp_pop - pp_pop.mean()) ** 4) / true_var ** 2, 2, section=WP)
 
+# where the sorted distances sit against the band of normal samples (every fifth rank)
+qq = stats.chi2.ppf((np.arange(1, n + 1) - 0.5) / n, p)[::5]
+band_lo = np.percentile(np.array(sim_sorted), 2.5, axis=0)[::5]
+band_hi = np.percentile(np.array(sim_sorted), 97.5, axis=0)[::5]
+for name, dd in (('raw', np.sort(d2)[::5]), ('log', np.sort(ld2)[::5])):
+    below = float(np.mean(dd < band_lo))
+    last_inside = np.where(~(dd > band_hi))[0].max()
+    print(f'  {name}: below the band at {below:.1%} of plotted ranks; above it for good from d2 = {dd[last_inside + 1]:.2f}')
+    if name == 'raw':
+        show('share of ranks below band', below * 100, 0, near='of the plotted ranks')
+    assert 7.5 < dd[last_inside + 1] < 9
 out = dict(cuts=cuts, d2=np.round(np.sort(d2), 4).tolist(), logd2=np.round(np.sort(ld2), 4).tolist(),
            sim_lo=np.round(np.percentile(np.array(sim_sorted), 2.5, axis=0)[::5], 4).tolist(),
            sim_hi=np.round(np.percentile(np.array(sim_sorted), 97.5, axis=0)[::5], 4).tolist(), p=p, n=n)
