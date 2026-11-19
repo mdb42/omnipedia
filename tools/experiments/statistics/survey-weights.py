@@ -165,9 +165,8 @@ for r in rows:
     page.show(f'{nm} taylor se', r['se_t'], pl if prop else 3, near=anchor)
     page.show(f'{nm} deff', r['deff'], 2, near=anchor)
     page.show(f'{nm} kish', r['kish'], 2, near=anchor)
-    if nm != 'never':
-        page.show(f'{nm} lo', r['lo'], pl if prop else 2, near=anchor)
-        page.show(f'{nm} hi', r['hi'], pl if prop else 2, near=anchor)
+    page.show(f'{nm} lo', r['lo'], pl if prop else 2, near=anchor)
+    page.show(f'{nm} hi', r['hi'], pl if prop else 2, near=anchor)
     assert abs(r['se_t'] - r['se_j']) < 0.05 * r['se_t'], (nm, r['se_t'], r['se_j'])
     print(f"   {nm}: n {r['n']}, unw {r['unw']:.4f} (se {r['se_unw']:.4f}), w {r['est']:.4f}, taylor {r['se_t']:.4f},"
           f" jk {r['se_j']:.4f}, deff {r['deff']:.2f}, kish {r['kish']:.2f}, n/deff {r['ndes']:.0f}")
@@ -310,7 +309,7 @@ for model in (1, 2, 3):
     page.show(f'm{model} OLS naive se', r['se_naive'], 3, near=anc)
     page.show(f'm{model} diff', r['diff'], 3, near=anc)
     page.show(f'm{model} se diff', r['se_diff'], 3, near=anc)
-    page.show(f'm{model} z diff', r['diff'] / r['se_diff'], 2, near=anc)
+    page.show(f'm{model} z diff', r['diff'] / r['se_diff'], 2, near=[anc, 'Including some design variables'])
 
 # ======================================================================= 3. Monte Carlo on a pseudo-population
 E = P[elig].reset_index(drop=True)
@@ -530,6 +529,17 @@ page.show('MSE ratio', MSE_hj / V_htmean, 2, section='Worked problems')
 sd7 = np.median(out['p_ht_sd_sbp']) / np.median(out['p_hj_sd_sbp'])
 assert 6.5 < sd7 < 7.5 and 6.5 < math.sqrt(pois_ht['sbp'] / pois_hj['sbp']) < 7.5
 page.text('seven times', 'seven times', near='Poisson')
+# the clustering factor quoted from survey-sampling-designs (one-way ANOVA ICC over the 30 pseudo-PSUs)
+_loc = (E.stratum * 10 + E.psu).to_numpy()
+_h = E.htn.to_numpy(float)
+_g = [np.flatnonzero(_loc == c) for c in np.unique(_loc)]
+_sz = np.array([len(i) for i in _g], float)
+_msb = math.fsum(_sz * (np.array([_h[i].mean() for i in _g]) - _h.mean()) ** 2) / (len(_g) - 1)
+_msw = math.fsum(math.fsum((_h[i] - _h[i].mean()) ** 2) for i in _g) / (len(_h) - len(_g))
+_n0 = (len(_h) - np.sum(_sz ** 2) / len(_h)) / (len(_g) - 1)
+_icc = (_msb - _msw) / (_msb + (_n0 - 1) * _msw)
+page.show('clustering factor htn', 1 + (len(_h) / len(_g) - 1) * _icc, 2, near='not a measured component')
+page.show('Poisson variance ratio sbp', pois_ht['sbp'] / pois_hj['sbp'], 0, near='variance about')
 ratios = {r['name']: r['se_t'] / r['se_unw'] for r in rows}
 assert min(ratios, key=ratios.get) == 'diabetes' and max(ratios, key=ratios.get) == 'obese'
 page.show('min se ratio', ratios['diabetes'], 2, near='naive standard error')

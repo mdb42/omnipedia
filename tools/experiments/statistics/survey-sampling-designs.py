@@ -221,7 +221,7 @@ for name, y in (('sbp', sbp), ('htn', htn)):
     deff = v_cl / v_srs_eq
     assert abs(deff - (NC * M - 1) / (M * (NC - 1)) * (1 + (M - 1) * rho)) < 1e-9
     cl[name] = dict(Y=Y, ybar=ybar, S2=S2t, Sb2=Sb2, Sw2=Sw2, rho=rho, v=v_cl, deff=deff)
-    page.show(f'rho {name}', rho, 4, near='intraclass')
+    page.show(f'rho {name}', rho, 5, near='intraclass')
     page.show(f'cluster SE {name}', math.sqrt(v_cl), 3 if name == 'sbp' else 4, near='cluster')
     page.show(f'deff {name}', deff, 2, near='design effect')
     page.show(f'1+(M-1)rho {name}', 1 + (M - 1) * rho, 2, near='design effect')
@@ -343,6 +343,25 @@ for cr in (50, 200):
     page.show(f'm_opt c1/c2={cr}', mopt, 0, near='c_1/c_2')
 deff_cl_nh = 1 + (float(mbar) - 1) * icc_htn
 page.show('1+(mbar-1)icc htn', deff_cl_nh, 2, near='hypertension')
+# unequal clusters: effective size m* = sum m_i^2 / sum m_i (clustered-standard-errors, Theorem 2)
+mstar = Fraction(int(np.sum(Mi.astype(int) ** 2)), int(np.sum(Mi.astype(int))))
+page.show('m*', mstar, 1, near='effective')
+page.show('1+(m*-1)icc htn', 1 + (float(mstar) - 1) * icc_htn, 2, near='effective')
+# the factors do not multiply: Kish's weighting factor and the measured design effects (survey-weights)
+_wh = np.where(_d, np.nan_to_num(_P.htn.to_numpy(float)), 0.0)
+_hm, _hse = ps.taylor_se(_wh, _P.w, _P.stratum, _P.psu, _d)
+_hs2 = math.fsum(_wd * (_wh[_d] - _hm) ** 2) / math.fsum(_wd)
+deff_htn_w = _hse ** 2 / (_hs2 / _d.sum())
+deff_sbp_w = _se ** 2 / (_s2w / _d.sum())
+kish = _d.sum() * math.fsum(_wd ** 2) / math.fsum(_wd) ** 2
+clus_sbp = 1 + (float(mbar) - 1) * icc_sbp
+assert kish * clus_sbp > deff_sbp_w and kish * deff_cl_nh > deff_htn_w
+page.show('deff sbp weighted', deff_sbp_w, 2, near='3.45')
+page.show('kish', kish, 2, near='Unequal weights alone')
+page.show('clustering factor sbp', clus_sbp, 2, near='do not simply multiply')
+page.show('product sbp', kish * clus_sbp, 1, near='do not simply multiply')
+page.show('deff htn weighted', deff_htn_w, 2, section='Worked problems')
+page.show('product htn', kish * deff_cl_nh, 1, section='Worked problems')
 
 # ---------------------------------------------------------------- worked problems: exact small cases
 # Problem 1: N = 6, values, SRS n = 3: enumerate all samples, check unbiasedness and variance exactly
