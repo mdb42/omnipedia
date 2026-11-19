@@ -412,18 +412,23 @@ def problems():
     R['p4_pi'] = pz.tolist()
     S = math.fsum(np.exp(z))
     R['p4_lse'] = math.log(S)
-    shares, gaps = [], []
+    counts = []
     for s in range(1, 31):
         g = np.random.default_rng(s).gumbel(size=(10_000, 3))
-        u = z + g
-        win = np.argmax(u, axis=1)
-        shares.append(np.bincount(win, minlength=3) / 10_000)
-        gaps.append(float(np.mean(u.max(axis=1))) - math.log(S) - float(np.mean(g[:, 0])))
-    shares = np.array(shares)
-    R['p4_med'] = np.median(shares, axis=0).tolist()
-    R['p4_q1'] = np.percentile(shares, 25, axis=0).tolist()
-    R['p4_q3'] = np.percentile(shares, 75, axis=0).tolist()
-    R['p4_gap_med'] = float(np.median(gaps))
+        win = np.argmax(z + g, axis=1)
+        counts.append(np.bincount(win, minlength=3))
+    counts = np.array(counts)
+    # exact quantiles of the shares (Fractions, NumPy's linear interpolation), so that rounding is half up
+    # from the exact value and not from a float such as 0.24114999999999998
+    from cdadata import median_iqr
+    qs = [median_iqr(counts[:, k], 10_000) for k in range(3)]
+    R['p4_med'] = [q[0] for q in qs]
+    R['p4_q1'] = [q[1] for q in qs]
+    R['p4_q3'] = [q[2] for q in qs]
+    for k in range(3):
+        for a, b in zip(qs[k], (np.median(counts[:, k] / 10_000), np.percentile(counts[:, k] / 10_000, 25),
+                                np.percentile(counts[:, k] / 10_000, 75))):
+            assert abs(float(a) - b) < 1e-12
 
 
 def sci(v):
