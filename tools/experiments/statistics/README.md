@@ -385,6 +385,26 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
     Figures: tools/figures/link-functions.py and tools/figures/iteratively-reweighted-least-squares.py read the
     JSON these scripts write to data/.
 
+## Multiple Testing unit: false discovery rate and closed testing
+
+System Python (NumPy, SciPy, pandas through ../applied-statistics/statdata.py; NLTK for Reuters).
+
+    false-discovery-rate.py              # Benjamini-Hochberg's fifteen p-values and the course's six NHANES pairs (BH,
+                                         # BY, Holm, Hochberg, adjusted p-values); the two-hypothesis construction at
+                                         # 1.5 alpha (exact and simulated); m = 100 z tests with known truth, independent
+                                         # and equicorrelated (30 seeds x 2,000); eight NHANES groups from two age bands,
+                                         # 28 Welch tests (30 seeds x 1,000); one-sided Fisher tests of the 18,135
+                                         # Reuters training terms against grain, filtering by document frequency, 6,000
+                                         # label permutations, recurrence in the test stories; writes
+                                         # data/false-discovery-rate.json (about 2 min)
+    closed-testing.py                    # closures by brute force against the shortcut (Holm, Simes closure, Hochberg,
+                                         # fixed sequence) on 2,400 random vectors; S(k) for k <= 8 and Shaffer's
+                                         # divisors; the course's four age groups (Holm, Shaffer, partition closure,
+                                         # fixed sequence); six NHANES age groups of 15 (seed 1) with the Goeman-Solari
+                                         # bound; FWER and power from NHANES (30 seeds x 1,000); three groups under
+                                         # Fisher's LSD; writes data/closed-testing.json (about 25 s)
+    Figure: tools/figures/false-discovery-rate.py reads data/false-discovery-rate.json.
+
 ## Generalized Linear Models unit: deviance, Poisson regression, overdispersion (writer B)
 
 System Python (NumPy, SciPy, pandas through ../applied-statistics loaders). Shared helpers in glmcount.py (IRLS for
