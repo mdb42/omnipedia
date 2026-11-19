@@ -27,7 +27,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import numpy as np
-from scipy import integrate, optimize, stats
+from scipy import integrate, optimize, special, stats
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -246,6 +246,11 @@ pavg = math.fsum(integrate.quad(lambda p: pr.coverage(jl, jh, 40, p) * stats.bet
                                 limit=200, epsabs=1e-14)[0] for u, v in zip(br[:-1], br[1:]))
 print('  published Jeffreys interval, Beta(1/2,1/2)-averaged coverage at n = 40:', pavg)
 show('published Jeffreys prior average', pavg, 4, section=sec, near='raises that prior average')
+# closed form 1 - alpha + (alpha/2)[m(0) + m(n)], m the Beta(1/2,1/2)-binomial prior predictive
+m0 = math.exp(special.betaln(0.5, 40.5) - special.betaln(0.5, 0.5))
+assert abs(0.95 + 0.025 * 2 * m0 - pavg) < 1e-9
+show('m(0)', m0, 4, section=sec, near='m(40) =')
+show('closed-form average', 0.95 + 0.05 * m0, 4, section=sec, near='where $m(0)')
 show('wilson n mean (bullet)', covn['Wilson'].mean(), 4, section=sec, near="Wilson's 0.9505")
 show('modified n mean (bullet)', covn['Jeffreys, modified'].mean(), 4, section=sec, near="modified interval's")
 

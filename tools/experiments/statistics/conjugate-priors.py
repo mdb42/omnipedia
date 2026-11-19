@@ -291,6 +291,20 @@ assert urn_prob([0, 0], a) == F(1, 5) and urn_prob([4, 4], a) == F(2, 210) and u
 d = np.random.default_rng(0).dirichlet(a, 400_000)
 assert abs(d[:, 0].var() - 4 / 245) < 4e-4 and abs(np.cov(d[:, 0], d[:, 4])[0, 1] + 1 / 490) < 3e-4
 
+# the categorical row of the table: A = -ln p_K, Jacobian diag(p) - p p^T with determinant prod_k p_k
+pfull = np.array([0.1, 0.25, 0.4, 0.25])
+pp_ = pfull[:-1]
+th_ = np.log(pp_ / pfull[-1])
+assert abs(math.log1p(np.exp(th_).sum()) + math.log(pfull[-1])) < 1e-12
+Jm = np.diag(pp_) - np.outer(pp_, pp_)
+eps = 1e-6
+for k in range(3):
+    t2 = th_.copy()
+    t2[k] += eps
+    p2 = np.exp(t2) / (1 + np.exp(t2).sum())
+    assert np.allclose((p2 - pp_) / eps, Jm[:, k], atol=1e-5)
+assert abs(np.linalg.det(Jm) - np.prod(pfull)) < 1e-14
+
 # ---- 6. grid posterior ----------------------------------------------------------------------------
 print('== 6. grid')
 sec = 'Beyond conjugacy'
