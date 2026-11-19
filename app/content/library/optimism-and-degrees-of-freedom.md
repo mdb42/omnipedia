@@ -79,7 +79,7 @@ Hastie et al. (2009, eq. 7.32) take $\operatorname{tr}S$ as the definition of th
 
 ### Polynomial fits to blood pressure by age
 
-The running data are the 5,176 adults of the [[linear-models|Linear Models]] unit: NHANES 2017 to 2018 adults with a systolic pressure (the mean of their readings) and a recorded age, 18 to 80, with 80 standing for 80 and over. The adults are treated as a finite population. At each of the 63 ages the population has a mean pressure $f(a)$ and a variance $\sigma^2(a)$ (divisor the number of adults of that age). The variance rises with age: at 18 the mean is 111.8 and the standard deviation 11.1 (variance 124), at 80 the mean is 143.3 and the standard deviation 22.2 (variance 494). The average within-age variance across all 5,176 adults is 297.68.
+The running data are the 5,176 adults of the [[linear-models|Linear Models]] unit: NHANES 2017 to 2018 adults (National Center for Health Statistics, 2020) with a systolic pressure (the mean of their readings) and a body mass index, aged 18 to 80, with 80 standing for 80 and over. The adults are treated as a finite population. At each of the 63 ages the population has a mean pressure $f(a)$ and a variance $\sigma^2(a)$ (divisor the number of adults of that age). The variance rises with age: at 18 the mean is 111.8 and the standard deviation 11.1 (variance 124), at 80 the mean is 143.3 and the standard deviation 22.2 (variance 494). The average within-age variance across all 5,176 adults is 297.68.
 
 This population defines a fixed-input model exactly. A sample of 50 adults fixes the ages $a_1, \ldots, a_{50}$. A response at age $a_i$ is a pressure drawn at random from the adults of that age, so $\mu_i = f(a_i)$ and $\sigma_i^2 = \sigma^2(a_i)$, and the errors are independent, heteroscedastic and not normal. Every quantity of Theorem 2 is known: $\mathrm{Err}_{\mathrm{in}} = \frac1n\sum_i[\sigma_i^2 + (\mu_i - \hat y_i)^2]$ can be computed for any fit, and the expected optimism is $\frac2n\sum_i h_{ii}\sigma_i^2$. Polynomials of degree 0 to 6 in age are fitted by least squares (columns $1, z, \ldots, z^6$ with $z = (\text{age} - 49)/18$), so $p$ runs from 1 to 7.
 
@@ -119,7 +119,7 @@ The proof is short because all the work was done in Theorem 1, and three points 
 2. **The variance estimate must be unbiased, and that does need a correct model.** The usual choice is $\hat\sigma^2 = \mathrm{RSS}_F/(n - p_F)$ from least squares on a fuller set of $p_F$ columns. By Theorem 1 of [[gauss-markov-theorem|The Gauss–Markov Theorem]], $E[\mathrm{RSS}_F] = \sigma^2(n - p_F)$ when the fuller model's columns can reproduce $\boldsymbol\mu$. If they cannot, $E[\mathrm{RSS}_F]$ exceeds that by $\lVert(I - H_F)\boldsymbol\mu\rVert^2$ (the same theorem's computation with the mean term kept), and $C_p$ overstates every candidate's error, the larger ones more.
 3. **No independence is needed.** The variance estimate may be computed from the same responses, and correlated with the training error, because only expectations are added.
 
-Hastie et al. (2009, eq. 7.26) write $C_p$ in this form for least squares with $d$ parameters; Mallows (1973) introduced the statistic, and his abstract describes extending it "to encompass arbitrary linear estimates of the regression coefficients, for example Ridge estimates", which is the smoother form above. The scaled form $\mathrm{RSS}/\hat\sigma^2 - n + 2p$ of [[model-selection|Model Selection]] ranks models identically.
+Hastie et al. (2009, eq. 7.26) write $C_p$ in this form for least squares with $d$ parameters; Mallows (1973), whose name the statistic bears, discusses its interpretation, and his abstract describes extending it "to encompass arbitrary linear estimates of the regression coefficients, for example Ridge estimates", which is the smoother form above. The scaled form $\mathrm{RSS}/\hat\sigma^2 - n + 2p$ of [[model-selection|Model Selection]] ranks models identically.
 
 **Back to the experiment.** The last column of the polynomial table is the median over seeds of the simulated average of $C_p - \mathrm{Err}_{\mathrm{in}}$ over the 4,000 response vectors, with $\hat\sigma^2$ from the degree 6 fit on the same responses. It is positive at every degree and largest for degree 6, 3.71, which is 4.6% of that degree's exact optimism. Both conditions of Theorem 3 fail slightly here. A polynomial of degree 6 does not reproduce the population's mean curve exactly, and the variances are unequal, so the estimate is not unbiased for the leverage-weighted variance that the penalty should use: across seeds, the average of $\hat\sigma^2$ exceeded $\bar\sigma^2$ by a median of 5.2, against $\bar\sigma^2$ of median 301.4. The bias is small next to the differences between candidates.
 
@@ -139,7 +139,7 @@ The training error falls at every degree; $C_p$ is smallest for the straight lin
 
 ### Ridge regression of the diabetes data
 
-The diabetes data of [[model-selection|Model Selection]] and [[ridge-and-lasso-regression|Ridge and Lasso Regression]] record ten inputs and a measure of disease progression for 442 patients. As on the ridge page, the inputs are standardized (divisor $n$) and the penalty is written $\kappa = \lambda/n$. The fitted values are $\bar y\mathbf{1} + S_\lambda(\mathbf{y} - \bar y\mathbf{1})$, a linear smoother whose trace is $1 + \sum_j d_j^2/(d_j^2 + \lambda)$, the 1 for the intercept. The variance estimate is the ten-input least-squares value $\hat\sigma^2 = 1{,}263{,}986/431 = 2{,}932.7$, as in [[model-selection|Model Selection]].
+The diabetes data of [[model-selection|Model Selection]] and [[ridge-and-lasso-regression|Ridge and Lasso Regression]] record ten inputs and a measure of disease progression for 442 patients (Efron, Hastie, Johnstone and Tibshirani, 2004). As on the ridge page, the inputs are standardized (divisor $n$) and the penalty is written $\kappa = \lambda/n$. The fitted values are $\bar y\mathbf{1} + S_\lambda(\mathbf{y} - \bar y\mathbf{1})$, a linear smoother whose trace is $1 + \sum_j d_j^2/(d_j^2 + \lambda)$, the 1 for the intercept. The variance estimate is the ten-input least-squares value $\hat\sigma^2 = 1{,}263{,}986/431 = 2{,}932.7$, as in [[model-selection|Model Selection]].
 
 | $\kappa$ | df | $\overline{\mathrm{err}}$ | $C_p$ |
 |---|---|---|---|
@@ -261,7 +261,7 @@ The hard-threshold rule of the previous section is the version with a fixed thre
 
 ## Worked problems
 
-The problems were written for this article; each numerical answer is checked by the article's script, and Problem 3 is an algebraic derivation.
+The problems were written for this article, except that Problem 1 is Exercise 7.6 of Hastie et al. (2009), solved here in our own words; each numerical answer is checked by the article's script, and Problem 3 is an algebraic derivation.
 
 **Problem 1 (nearest neighbors).** A nearest-neighbor regression predicts at each input $x_i$ the average of the responses at the $k$ inputs nearest to $x_i$, counting $x_i$ itself. The $n = 50$ inputs are distinct and $k = 5$. Find the degrees of freedom and the expected optimism when the errors have variance $\sigma^2$.
 
@@ -300,8 +300,10 @@ All of this concerned squared error. When a model is fitted by maximum likelihoo
 ## References
 
 - Efron, B. (2004). The estimation of prediction error: covariance penalties and cross-validation. *Journal of the American Statistical Association*, 99(467), 619–632. https://doi.org/10.1198/016214504000000692
+- Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499. https://doi.org/10.1214/009053604000000067
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. Sections 7.4 to 7.6.
 - Mallows, C. L. (1973). Some comments on $C_p$. *Technometrics*, 15(4), 661–675. https://doi.org/10.1080/00401706.1973.10489103
+- National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: Demographic Variables and Sample Weights (DEMO_J), Blood Pressure (BPX_J) and Body Measures (BMX_J) data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Rosset, S., and Tibshirani, R. J. (2020). From fixed-X to random-X regression: bias-variance decompositions, covariance penalties, and prediction error estimation. *Journal of the American Statistical Association*, 115(529), 138–151. https://doi.org/10.1080/01621459.2018.1424632 (arXiv:1704.08160)
 - Stein, C. M. (1981). Estimation of the mean of a multivariate normal distribution. *The Annals of Statistics*, 9(6), 1135–1151. https://doi.org/10.1214/aos/1176345632
 - Ye, J. (1998). On measuring and correcting the effects of data mining and model selection. *Journal of the American Statistical Association*, 93(441), 120–131. https://doi.org/10.1080/01621459.1998.10474094
