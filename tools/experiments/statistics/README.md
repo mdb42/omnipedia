@@ -612,3 +612,24 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # selection bias of the chosen model's AIC; the running sample of 25 (seed
                                          # 27,000,001); diabetes best subsets AIC/AICc; worked problems incl. Iowa weekly
                                          # deaths (ledata.iowa_weekly()) (system Python, about 40 s)
+
+## Prediction Error and Model Choice unit: the Bayesian information criterion, what cross-validation estimates
+
+    bayesian-information-criterion.py    # Laplace's method on the binomial (x = 0.3 n, uniform prior) against the exact beta
+                                         # function and the 1/n coefficient; AIC, BIC and leave-one-out for degrees 0-8 on the
+                                         # 5,176 adults of lmdata.nhanes_lm() (Legendre basis in t = (age - 49)/31); exact
+                                         # central/noncentral F probabilities of over- and underfitting for AIC and BIC; the
+                                         # chi-square random-walk limit of AIC (seeds 1-30 x 200,000 walks); simulation with the
+                                         # population quadratic as the truth (degrees 0-8, n = 100 to 102,400, seeds 1-30 x 200
+                                         # data sets) and with the population's age means as the truth (degrees 0-10, n = 100 to
+                                         # 25,600, seeds 1,001-1,030 x 200), loss ratios; worked problems (system Python, about
+                                         # 4 min)
+    cross-validation-theory.py           # leave-one-out shortcut against explicit refits for least squares, ridge, a penalized
+                                         # B-spline and Nadaraya-Watson on 200 NHANES adults (seed 20261119), and its failure for
+                                         # 10-nearest neighbours on the diabetes data (sklearn load_diabetes); degrees 0-8 on the
+                                         # 5,176 adults: PRESS/n, GCV, ten-fold CV over fold seeds 1-30, the Golub-Heath-Wahba
+                                         # bound; the diabetes design with normal errors (seeds 101-130 x 1,000): correlation of
+                                         # CV with Err_T; NHANES cubics, n = 100 (seeds 2,001-2,030 x 400 training sets): K-fold
+                                         # means against the learning curve, correlations, naive standard errors, coverage,
+                                         # covariance components a1, a2, a3; worked problems in exact arithmetic (system Python
+                                         # with scikit-learn, about 1 min)
