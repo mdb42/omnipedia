@@ -97,7 +97,7 @@ This is the proof in MacKay (2003, solution to Exercise 2.26). The two proofs ar
 
 The models on this site are not scored against a known distribution $p$. They are scored on data. This section shows that the two are the same computation.
 
-Let $x_1, \dots, x_N$ be observed outcomes, and let $\hat{p}(x) = \frac{1}{N}\#\{i : x_i = x\}$ be their **empirical distribution**, the share of the sample equal to $x$. A model $q$ that treats the observations as independent gives the sample the likelihood $\prod_i q(x_i)$ (see [[likelihood-function|The Likelihood Function]]). The loss that training code reports is the average negative log-likelihood per observation.
+Let $x_1, \dots, x_N$ be observed outcomes, and let $\hat{p}(x) = \frac{1}{N}\#\{i : x_i = x\}$ be their **empirical distribution**, the share of the sample equal to $x$. A model $q$ that treats the observations as independent gives the sample the likelihood $\prod_i q(x_i)$ (see [[likelihood-function|The Likelihood Function]]). The loss that training code reports is the average negative log-likelihood per observation, the log score of [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]].
 
 **Theorem (the loss is a cross-entropy).** For any sample and any model $q$,
 

@@ -193,7 +193,7 @@ The formula has four inputs, and each moves the answer in a way worth knowing be
 | True difference 2.5 mm Hg instead of 5 | Power falls to 0.289; 80% needs 558 |
 | 15% of participants expected to drop out | Recruit $141/(1 - 0.15) = 165.9$, so 166 |
 
-The difference $\delta$ and the standard deviation $\sigma$ enter squared, so they dominate. The planning value of $\sigma$ usually comes from an earlier study or a pilot, and it carries uncertainty of its own. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] showed how variable a standard deviation estimated from a small sample is. Planning with a cautious, larger $\sigma$ protects the power.
+The difference $\delta$ and the standard deviation $\sigma$ enter squared, so they dominate. The planning value of $\sigma$ usually comes from an earlier study or a pilot, and it carries uncertainty of its own. [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]] showed how variable a standard deviation estimated from a small sample is. Planning with a cautious, larger $\sigma$ protects the power, a point [[power-analysis-for-evaluations|Power Analysis for Evaluations]] takes up for the planning values of model evaluations.
 
 The difference $\delta$ is a choice, and the most consequential one. It should be the smallest difference that would matter, clinically or practically. It should not be the difference the investigators hope or expect to find. A study powered for an optimistic $\delta$ is underpowered for every smaller effect that would still be worth knowing about. The table shows how quickly the requirement grows: detecting half the difference with the same power takes about four times the sample, 558 instead of 141.
 

@@ -238,7 +238,7 @@ One detail matters more for tests than for intervals. Take a right-skewed popula
 
 The paired design of the sleep trial reduces to a one-sample test on the differences. It is developed further in [[paired-samples-t-test|The Paired Samples t-Test]]. For skewed data or outliers, [[sign-and-signed-rank-tests|the sign and signed-rank tests]] make weaker assumptions.
 
-The same tests, applied to the per-topic differences between two search engines, are worked in the information retrieval wiki's [[significance-testing|Significance Testing]]. That article sets them alongside the sign test, the Wilcoxon test, the randomization test and the bootstrap, on one example where they disagree.
+The same tests, applied to the per-topic differences between two search engines, are worked in the information retrieval wiki's [[significance-testing|Significance Testing]]. That article sets them alongside the sign test, the Wilcoxon test, the [[permutation-tests|randomization test]] and the bootstrap, on one example where they disagree.
 
 ## Worked problems
 

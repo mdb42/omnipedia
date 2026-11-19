@@ -13,7 +13,7 @@ The method is due to Breiman (2001), who combined two ideas: **bagging**, his ow
 
 [[bagging|Bagging]], short for bootstrap aggregating, is a general way to reduce the variance of any unstable method, and the Ensemble Techniques topic treats it in full. Applied to trees it takes three steps (James, Witten, Hastie and Tibshirani, 2021, §8.2.1):
 
-1. Draw $B$ **bootstrap samples** from the $n$ training cases: each is $n$ cases drawn at random with replacement, so some cases appear more than once and others not at all (see [[bootstrap-method|The Bootstrap Method]]).
+1. Draw $B$ **bootstrap samples** from the $n$ training cases: each is $n$ cases drawn at random with replacement, so some cases appear more than once and others not at all (see [[bootstrap-method|The Bootstrap Method]]; [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]] explains when resampling one sample imitates drawing new ones).
 2. Grow a tree on each sample. The trees are grown deep and not pruned, so each has low bias and high variance.
 3. Predict by averaging the $B$ trees' predictions for a regression problem, or by majority vote over their predicted classes for a classification problem.
 

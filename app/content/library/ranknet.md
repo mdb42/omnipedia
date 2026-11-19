@@ -30,7 +30,7 @@ RankNet reads the difference of two scores as evidence about their order. It map
 
 $$P_{ij} = \frac{1}{1 + e^{-\sigma(s_i - s_j)}} .$$
 
-$P_{ij}$ is the model's probability that $d_i$ should rank above $d_j$, and $\sigma > 0$ sets how fast it moves from 0 to 1 (Burges, 2010, §2; the 2005 paper has no $\sigma$, which is the case $\sigma = 1$). Equal scores give $P_{ij} = \tfrac{1}{2}$. Solving for the exponent gives the reading of a score difference: $\sigma(s_i - s_j) = \log\frac{P_{ij}}{1 - P_{ij}}$, the log odds that $d_i$ belongs above $d_j$.
+$P_{ij}$ is the model's probability that $d_i$ should rank above $d_j$, and $\sigma > 0$ sets how fast it moves from 0 to 1 (Burges, 2010, §2; the 2005 paper has no $\sigma$, which is the case $\sigma = 1$). Equal scores give $P_{ij} = \tfrac{1}{2}$. Solving for the exponent gives the reading of a score difference: $\sigma(s_i - s_j) = \log\frac{P_{ij}}{1 - P_{ij}}$, the log odds that $d_i$ belongs above $d_j$. With one free score per item instead of a scoring function, this is the Bradley–Terry model of [[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]].
 
 Two properties show that the choice is coherent.
 

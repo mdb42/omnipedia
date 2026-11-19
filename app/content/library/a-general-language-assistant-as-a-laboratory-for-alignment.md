@@ -21,7 +21,7 @@ For the [[anthropic-research|Constitutional AI thread]] the paper matters for tw
 - **Imitation learning (IL).** Training a model to reproduce good examples with the usual language-modeling loss.
 - **Binary discrimination and ranked preference modeling.** Learning to tell good from bad when the labels have two values (code passes tests or not), versus learning a score that orders samples along a scale (how helpful an answer is). Both are trained here as a **preference model (PM)**, which assigns a score to a sample and is trained so that the better sample in a pair scores higher.
 - **Preference model pre-training (PMP).** An extra training stage on large public comparison data, between language-model pretraining and fine-tuning on a small preference dataset.
-- **Elo score.** A rating fitted from head-to-head comparisons. In this paper a difference of 100 points corresponds to a 64% win rate (Section 2.2.3).
+- **Elo score.** A rating fitted from head-to-head comparisons. In this paper a difference of 100 points corresponds to a 64% win rate (Section 2.2.3; [[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]] derives the scale).
 
 ## What the paper does
 

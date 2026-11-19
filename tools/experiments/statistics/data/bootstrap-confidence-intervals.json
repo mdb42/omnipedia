@@ -1,0 +1,5776 @@
+{
+"coverage": {
+"10": [
+{
+"t": {
+"cover": 1547,
+"low": 1,
+"high": 452,
+"median_length": 4.940740314002424
+},
+"percentile": {
+"cover": 1478,
+"low": 11,
+"high": 511,
+"median_length": 3.9829999999999997
+},
+"basic": {
+"cover": 1377,
+"low": 2,
+"high": 621,
+"median_length": 3.9829999999999997
+},
+"studentized": {
+"cover": 1797,
+"low": 6,
+"high": 197,
+"median_length": 7.289321644873807
+},
+"BCa": {
+"cover": 1553,
+"low": 40,
+"high": 407,
+"median_length": 4.417
+}
+},
+{
+"t": {
+"cover": 1557,
+"low": 0,
+"high": 443,
+"median_length": 5.025113205257705
+},
+"percentile": {
+"cover": 1479,
+"low": 11,
+"high": 510,
+"median_length": 4.047000000000001
+},
+"basic": {
+"cover": 1385,
+"low": 2,
+"high": 613,
+"median_length": 4.047
+},
+"studentized": {
+"cover": 1774,
+"low": 7,
+"high": 219,
+"median_length": 7.423111886229826
+},
+"BCa": {
+"cover": 1577,
+"low": 24,
+"high": 399,
+"median_length": 4.5070000000000014
+}
+},
+{
+"t": {
+"cover": 1544,
+"low": 1,
+"high": 455,
+"median_length": 5.164032127870687
+},
+"percentile": {
+"cover": 1472,
+"low": 10,
+"high": 518,
+"median_length": 4.1525
+},
+"basic": {
+"cover": 1378,
+"low": 4,
+"high": 618,
+"median_length": 4.1525
+},
+"studentized": {
+"cover": 1788,
+"low": 3,
+"high": 209,
+"median_length": 7.4278019411997835
+},
+"BCa": {
+"cover": 1554,
+"low": 36,
+"high": 410,
+"median_length": 4.5625
+}
+},
+{
+"t": {
+"cover": 1553,
+"low": 1,
+"high": 446,
+"median_length": 5.109184697280863
+},
+"percentile": {
+"cover": 1490,
+"low": 8,
+"high": 502,
+"median_length": 4.103999999999999
+},
+"basic": {
+"cover": 1381,
+"low": 3,
+"high": 616,
+"median_length": 4.103999999999999
+},
+"studentized": {
+"cover": 1788,
+"low": 4,
+"high": 208,
+"median_length": 7.603567224451162
+},
+"BCa": {
+"cover": 1566,
+"low": 25,
+"high": 409,
+"median_length": 4.583499999999999
+}
+},
+{
+"t": {
+"cover": 1518,
+"low": 0,
+"high": 482,
+"median_length": 5.016631864734039
+},
+"percentile": {
+"cover": 1444,
+"low": 16,
+"high": 540,
+"median_length": 4.025
+},
+"basic": {
+"cover": 1360,
+"low": 3,
+"high": 637,
+"median_length": 4.025
+},
+"studentized": {
+"cover": 1772,
+"low": 9,
+"high": 219,
+"median_length": 7.177632220415683
+},
+"BCa": {
+"cover": 1528,
+"low": 46,
+"high": 426,
+"median_length": 4.429499999999999
+}
+},
+{
+"t": {
+"cover": 1534,
+"low": 1,
+"high": 465,
+"median_length": 5.0470398482657615
+},
+"percentile": {
+"cover": 1457,
+"low": 12,
+"high": 531,
+"median_length": 4.0825000000000005
+},
+"basic": {
+"cover": 1384,
+"low": 6,
+"high": 610,
+"median_length": 4.0825000000000005
+},
+"studentized": {
+"cover": 1772,
+"low": 5,
+"high": 223,
+"median_length": 7.334473173665206
+},
+"BCa": {
+"cover": 1538,
+"low": 41,
+"high": 421,
+"median_length": 4.506500000000001
+}
+},
+{
+"t": {
+"cover": 1527,
+"low": 1,
+"high": 472,
+"median_length": 5.064457287480267
+},
+"percentile": {
+"cover": 1444,
+"low": 7,
+"high": 549,
+"median_length": 4.0755
+},
+"basic": {
+"cover": 1353,
+"low": 1,
+"high": 646,
+"median_length": 4.0755
+},
+"studentized": {
+"cover": 1766,
+"low": 2,
+"high": 232,
+"median_length": 7.446269168827392
+},
+"BCa": {
+"cover": 1530,
+"low": 30,
+"high": 440,
+"median_length": 4.4955
+}
+},
+{
+"t": {
+"cover": 1538,
+"low": 1,
+"high": 461,
+"median_length": 4.99918925161946
+},
+"percentile": {
+"cover": 1455,
+"low": 9,
+"high": 536,
+"median_length": 4.0205
+},
+"basic": {
+"cover": 1362,
+"low": 2,
+"high": 636,
+"median_length": 4.0205
+},
+"studentized": {
+"cover": 1770,
+"low": 7,
+"high": 223,
+"median_length": 7.34624156441263
+},
+"BCa": {
+"cover": 1540,
+"low": 33,
+"high": 427,
+"median_length": 4.48
+}
+},
+{
+"t": {
+"cover": 1548,
+"low": 1,
+"high": 451,
+"median_length": 4.9748657436181105
+},
+"percentile": {
+"cover": 1477,
+"low": 7,
+"high": 516,
+"median_length": 3.9905000000000004
+},
+"basic": {
+"cover": 1395,
+"low": 2,
+"high": 603,
+"median_length": 3.9905000000000004
+},
+"studentized": {
+"cover": 1768,
+"low": 4,
+"high": 228,
+"median_length": 7.241788930472862
+},
+"BCa": {
+"cover": 1554,
+"low": 33,
+"high": 413,
+"median_length": 4.461
+}
+},
+{
+"t": {
+"cover": 1517,
+"low": 1,
+"high": 482,
+"median_length": 4.959521709353227
+},
+"percentile": {
+"cover": 1434,
+"low": 11,
+"high": 555,
+"median_length": 4.031499999999999
+},
+"basic": {
+"cover": 1362,
+"low": 2,
+"high": 636,
+"median_length": 4.031499999999999
+},
+"studentized": {
+"cover": 1776,
+"low": 8,
+"high": 216,
+"median_length": 7.472216456656238
+},
+"BCa": {
+"cover": 1521,
+"low": 37,
+"high": 442,
+"median_length": 4.452999999999999
+}
+},
+{
+"t": {
+"cover": 1560,
+"low": 1,
+"high": 439,
+"median_length": 5.1444260882200314
+},
+"percentile": {
+"cover": 1495,
+"low": 11,
+"high": 494,
+"median_length": 4.141
+},
+"basic": {
+"cover": 1389,
+"low": 1,
+"high": 610,
+"median_length": 4.141
+},
+"studentized": {
+"cover": 1793,
+"low": 8,
+"high": 199,
+"median_length": 7.783188350747253
+},
+"BCa": {
+"cover": 1559,
+"low": 31,
+"high": 410,
+"median_length": 4.613
+}
+},
+{
+"t": {
+"cover": 1577,
+"low": 0,
+"high": 423,
+"median_length": 5.104300151830322
+},
+"percentile": {
+"cover": 1490,
+"low": 9,
+"high": 501,
+"median_length": 4.0955
+},
+"basic": {
+"cover": 1368,
+"low": 1,
+"high": 631,
+"median_length": 4.0955
+},
+"studentized": {
+"cover": 1804,
+"low": 4,
+"high": 192,
+"median_length": 7.652452106446768
+},
+"BCa": {
+"cover": 1578,
+"low": 39,
+"high": 383,
+"median_length": 4.559000000000001
+}
+},
+{
+"t": {
+"cover": 1516,
+"low": 0,
+"high": 484,
+"median_length": 5.047120415174297
+},
+"percentile": {
+"cover": 1450,
+"low": 9,
+"high": 541,
+"median_length": 4.0535
+},
+"basic": {
+"cover": 1353,
+"low": 0,
+"high": 647,
+"median_length": 4.0535
+},
+"studentized": {
+"cover": 1771,
+"low": 3,
+"high": 226,
+"median_length": 7.392214318642602
+},
+"BCa": {
+"cover": 1516,
+"low": 31,
+"high": 453,
+"median_length": 4.4975000000000005
+}
+},
+{
+"t": {
+"cover": 1506,
+"low": 0,
+"high": 494,
+"median_length": 4.8549291734038835
+},
+"percentile": {
+"cover": 1426,
+"low": 7,
+"high": 567,
+"median_length": 3.8710000000000004
+},
+"basic": {
+"cover": 1316,
+"low": 1,
+"high": 683,
+"median_length": 3.8710000000000004
+},
+"studentized": {
+"cover": 1769,
+"low": 2,
+"high": 229,
+"median_length": 7.280818470877668
+},
+"BCa": {
+"cover": 1520,
+"low": 34,
+"high": 446,
+"median_length": 4.3425
+}
+},
+{
+"t": {
+"cover": 1545,
+"low": 0,
+"high": 455,
+"median_length": 5.076556503480502
+},
+"percentile": {
+"cover": 1482,
+"low": 9,
+"high": 509,
+"median_length": 4.093
+},
+"basic": {
+"cover": 1394,
+"low": 1,
+"high": 605,
+"median_length": 4.093
+},
+"studentized": {
+"cover": 1775,
+"low": 7,
+"high": 218,
+"median_length": 7.666648566109042
+},
+"BCa": {
+"cover": 1561,
+"low": 32,
+"high": 407,
+"median_length": 4.530999999999999
+}
+},
+{
+"t": {
+"cover": 1531,
+"low": 0,
+"high": 469,
+"median_length": 5.01243797435478
+},
+"percentile": {
+"cover": 1470,
+"low": 8,
+"high": 522,
+"median_length": 4.0125
+},
+"basic": {
+"cover": 1359,
+"low": 0,
+"high": 641,
+"median_length": 4.012499999999999
+},
+"studentized": {
+"cover": 1781,
+"low": 4,
+"high": 215,
+"median_length": 7.346650537386667
+},
+"BCa": {
+"cover": 1538,
+"low": 36,
+"high": 426,
+"median_length": 4.4345
+}
+},
+{
+"t": {
+"cover": 1534,
+"low": 2,
+"high": 464,
+"median_length": 4.971467417639316
+},
+"percentile": {
+"cover": 1457,
+"low": 12,
+"high": 531,
+"median_length": 3.971
+},
+"basic": {
+"cover": 1341,
+"low": 5,
+"high": 654,
+"median_length": 3.971
+},
+"studentized": {
+"cover": 1773,
+"low": 7,
+"high": 220,
+"median_length": 7.217789058563169
+},
+"BCa": {
+"cover": 1524,
+"low": 38,
+"high": 438,
+"median_length": 4.4565
+}
+},
+{
+"t": {
+"cover": 1536,
+"low": 1,
+"high": 463,
+"median_length": 5.029296835761576
+},
+"percentile": {
+"cover": 1459,
+"low": 6,
+"high": 535,
+"median_length": 4.027
+},
+"basic": {
+"cover": 1360,
+"low": 2,
+"high": 638,
+"median_length": 4.026999999999999
+},
+"studentized": {
+"cover": 1783,
+"low": 5,
+"high": 212,
+"median_length": 7.569428641445375
+},
+"BCa": {
+"cover": 1547,
+"low": 28,
+"high": 425,
+"median_length": 4.5120000000000005
+}
+},
+{
+"t": {
+"cover": 1545,
+"low": 0,
+"high": 455,
+"median_length": 4.992094876828162
+},
+"percentile": {
+"cover": 1476,
+"low": 6,
+"high": 518,
+"median_length": 4.022
+},
+"basic": {
+"cover": 1363,
+"low": 2,
+"high": 635,
+"median_length": 4.022
+},
+"studentized": {
+"cover": 1779,
+"low": 4,
+"high": 217,
+"median_length": 7.518181161573128
+},
+"BCa": {
+"cover": 1543,
+"low": 39,
+"high": 418,
+"median_length": 4.488499999999999
+}
+},
+{
+"t": {
+"cover": 1554,
+"low": 1,
+"high": 445,
+"median_length": 5.066979694683543
+},
+"percentile": {
+"cover": 1482,
+"low": 13,
+"high": 505,
+"median_length": 4.073
+},
+"basic": {
+"cover": 1380,
+"low": 3,
+"high": 617,
+"median_length": 4.073
+},
+"studentized": {
+"cover": 1779,
+"low": 5,
+"high": 216,
+"median_length": 7.481931407675152
+},
+"BCa": {
+"cover": 1570,
+"low": 32,
+"high": 398,
+"median_length": 4.5169999999999995
+}
+},
+{
+"t": {
+"cover": 1551,
+"low": 0,
+"high": 449,
+"median_length": 5.077588684459848
+},
+"percentile": {
+"cover": 1469,
+"low": 7,
+"high": 524,
+"median_length": 4.102499999999999
+},
+"basic": {
+"cover": 1398,
+"low": 1,
+"high": 601,
+"median_length": 4.102499999999999
+},
+"studentized": {
+"cover": 1781,
+"low": 1,
+"high": 218,
+"median_length": 7.50407385740896
+},
+"BCa": {
+"cover": 1565,
+"low": 23,
+"high": 412,
+"median_length": 4.539
+}
+},
+{
+"t": {
+"cover": 1542,
+"low": 0,
+"high": 458,
+"median_length": 5.0621496960627095
+},
+"percentile": {
+"cover": 1466,
+"low": 12,
+"high": 522,
+"median_length": 4.071000000000001
+},
+"basic": {
+"cover": 1396,
+"low": 2,
+"high": 602,
+"median_length": 4.071
+},
+"studentized": {
+"cover": 1779,
+"low": 5,
+"high": 216,
+"median_length": 7.273116412653797
+},
+"BCa": {
+"cover": 1550,
+"low": 32,
+"high": 418,
+"median_length": 4.475000000000001
+}
+},
+{
+"t": {
+"cover": 1551,
+"low": 1,
+"high": 448,
+"median_length": 5.120819122776301
+},
+"percentile": {
+"cover": 1489,
+"low": 14,
+"high": 497,
+"median_length": 4.125500000000001
+},
+"basic": {
+"cover": 1395,
+"low": 2,
+"high": 603,
+"median_length": 4.125500000000001
+},
+"studentized": {
+"cover": 1791,
+"low": 6,
+"high": 203,
+"median_length": 7.517829870502791
+},
+"BCa": {
+"cover": 1556,
+"low": 37,
+"high": 407,
+"median_length": 4.5275
+}
+},
+{
+"t": {
+"cover": 1562,
+"low": 0,
+"high": 438,
+"median_length": 5.197647828735809
+},
+"percentile": {
+"cover": 1486,
+"low": 11,
+"high": 503,
+"median_length": 4.1545000000000005
+},
+"basic": {
+"cover": 1384,
+"low": 4,
+"high": 612,
+"median_length": 4.1545000000000005
+},
+"studentized": {
+"cover": 1804,
+"low": 7,
+"high": 189,
+"median_length": 7.777956098832981
+},
+"BCa": {
+"cover": 1562,
+"low": 32,
+"high": 406,
+"median_length": 4.6365
+}
+},
+{
+"t": {
+"cover": 1550,
+"low": 1,
+"high": 449,
+"median_length": 5.013382075406756
+},
+"percentile": {
+"cover": 1478,
+"low": 7,
+"high": 515,
+"median_length": 4.028499999999999
+},
+"basic": {
+"cover": 1383,
+"low": 1,
+"high": 616,
+"median_length": 4.028499999999999
+},
+"studentized": {
+"cover": 1787,
+"low": 6,
+"high": 207,
+"median_length": 7.581394593888258
+},
+"BCa": {
+"cover": 1564,
+"low": 34,
+"high": 402,
+"median_length": 4.463000000000001
+}
+},
+{
+"t": {
+"cover": 1514,
+"low": 0,
+"high": 486,
+"median_length": 5.054366461587171
+},
+"percentile": {
+"cover": 1449,
+"low": 6,
+"high": 545,
+"median_length": 4.072
+},
+"basic": {
+"cover": 1359,
+"low": 1,
+"high": 640,
+"median_length": 4.072
+},
+"studentized": {
+"cover": 1770,
+"low": 5,
+"high": 225,
+"median_length": 7.353294949947024
+},
+"BCa": {
+"cover": 1532,
+"low": 33,
+"high": 435,
+"median_length": 4.5095
+}
+},
+{
+"t": {
+"cover": 1538,
+"low": 1,
+"high": 461,
+"median_length": 5.149134834145475
+},
+"percentile": {
+"cover": 1463,
+"low": 10,
+"high": 527,
+"median_length": 4.147499999999999
+},
+"basic": {
+"cover": 1357,
+"low": 4,
+"high": 639,
+"median_length": 4.147499999999999
+},
+"studentized": {
+"cover": 1806,
+"low": 4,
+"high": 190,
+"median_length": 7.605946890492362
+},
+"BCa": {
+"cover": 1566,
+"low": 27,
+"high": 407,
+"median_length": 4.568
+}
+},
+{
+"t": {
+"cover": 1539,
+"low": 1,
+"high": 460,
+"median_length": 4.979136219903098
+},
+"percentile": {
+"cover": 1465,
+"low": 9,
+"high": 526,
+"median_length": 3.9985
+},
+"basic": {
+"cover": 1362,
+"low": 3,
+"high": 635,
+"median_length": 3.9985
+},
+"studentized": {
+"cover": 1775,
+"low": 6,
+"high": 219,
+"median_length": 7.542257791760221
+},
+"BCa": {
+"cover": 1541,
+"low": 34,
+"high": 425,
+"median_length": 4.506499999999999
+}
+},
+{
+"t": {
+"cover": 1521,
+"low": 0,
+"high": 479,
+"median_length": 5.068568180909468
+},
+"percentile": {
+"cover": 1454,
+"low": 14,
+"high": 532,
+"median_length": 4.0520000000000005
+},
+"basic": {
+"cover": 1364,
+"low": 4,
+"high": 632,
+"median_length": 4.0520000000000005
+},
+"studentized": {
+"cover": 1764,
+"low": 10,
+"high": 226,
+"median_length": 7.351119949986158
+},
+"BCa": {
+"cover": 1540,
+"low": 29,
+"high": 431,
+"median_length": 4.475999999999999
+}
+},
+{
+"t": {
+"cover": 1504,
+"low": 0,
+"high": 496,
+"median_length": 4.883373309243277
+},
+"percentile": {
+"cover": 1440,
+"low": 8,
+"high": 552,
+"median_length": 3.9375
+},
+"basic": {
+"cover": 1342,
+"low": 1,
+"high": 657,
+"median_length": 3.9375
+},
+"studentized": {
+"cover": 1771,
+"low": 4,
+"high": 225,
+"median_length": 7.08254090718238
+},
+"BCa": {
+"cover": 1516,
+"low": 32,
+"high": 452,
+"median_length": 4.414499999999999
+}
+}
+],
+"20": [
+{
+"t": {
+"cover": 1523,
+"low": 0,
+"high": 477,
+"median_length": 3.750369474454615
+},
+"percentile": {
+"cover": 1509,
+"low": 5,
+"high": 486,
+"median_length": 3.383750000000001
+},
+"basic": {
+"cover": 1418,
+"low": 0,
+"high": 582,
+"median_length": 3.383750000000001
+},
+"studentized": {
+"cover": 1767,
+"low": 7,
+"high": 226,
+"median_length": 4.787487885539549
+},
+"BCa": {
+"cover": 1599,
+"low": 32,
+"high": 369,
+"median_length": 3.71375
+}
+},
+{
+"t": {
+"cover": 1568,
+"low": 0,
+"high": 432,
+"median_length": 3.8647093836036746
+},
+"percentile": {
+"cover": 1557,
+"low": 5,
+"high": 438,
+"median_length": 3.47325
+},
+"basic": {
+"cover": 1452,
+"low": 0,
+"high": 548,
+"median_length": 3.47325
+},
+"studentized": {
+"cover": 1756,
+"low": 12,
+"high": 232,
+"median_length": 5.06833630215774
+},
+"BCa": {
+"cover": 1637,
+"low": 33,
+"high": 330,
+"median_length": 3.8484999999999996
+}
+},
+{
+"t": {
+"cover": 1551,
+"low": 1,
+"high": 448,
+"median_length": 3.8391079910601946
+},
+"percentile": {
+"cover": 1541,
+"low": 5,
+"high": 454,
+"median_length": 3.4322500000000007
+},
+"basic": {
+"cover": 1434,
+"low": 1,
+"high": 565,
+"median_length": 3.4322500000000002
+},
+"studentized": {
+"cover": 1755,
+"low": 10,
+"high": 235,
+"median_length": 4.921340082542191
+},
+"BCa": {
+"cover": 1615,
+"low": 36,
+"high": 349,
+"median_length": 3.753000000000001
+}
+},
+{
+"t": {
+"cover": 1578,
+"low": 0,
+"high": 422,
+"median_length": 3.9263555365199867
+},
+"percentile": {
+"cover": 1560,
+"low": 7,
+"high": 433,
+"median_length": 3.5359999999999996
+},
+"basic": {
+"cover": 1464,
+"low": 0,
+"high": 536,
+"median_length": 3.5359999999999996
+},
+"studentized": {
+"cover": 1761,
+"low": 13,
+"high": 226,
+"median_length": 5.108065716457897
+},
+"BCa": {
+"cover": 1642,
+"low": 30,
+"high": 328,
+"median_length": 3.9232499999999995
+}
+},
+{
+"t": {
+"cover": 1542,
+"low": 0,
+"high": 458,
+"median_length": 3.8587368427593276
+},
+"percentile": {
+"cover": 1527,
+"low": 3,
+"high": 470,
+"median_length": 3.5162500000000003
+},
+"basic": {
+"cover": 1449,
+"low": 0,
+"high": 551,
+"median_length": 3.5162500000000003
+},
+"studentized": {
+"cover": 1753,
+"low": 12,
+"high": 235,
+"median_length": 4.999825900305684
+},
+"BCa": {
+"cover": 1617,
+"low": 36,
+"high": 347,
+"median_length": 3.8362499999999997
+}
+},
+{
+"t": {
+"cover": 1585,
+"low": 0,
+"high": 415,
+"median_length": 3.992262675660232
+},
+"percentile": {
+"cover": 1560,
+"low": 9,
+"high": 431,
+"median_length": 3.60275
+},
+"basic": {
+"cover": 1460,
+"low": 0,
+"high": 540,
+"median_length": 3.60275
+},
+"studentized": {
+"cover": 1764,
+"low": 14,
+"high": 222,
+"median_length": 5.2490022298090535
+},
+"BCa": {
+"cover": 1634,
+"low": 49,
+"high": 317,
+"median_length": 3.9645
+}
+},
+{
+"t": {
+"cover": 1550,
+"low": 1,
+"high": 449,
+"median_length": 3.722136119630974
+},
+"percentile": {
+"cover": 1535,
+"low": 10,
+"high": 455,
+"median_length": 3.38375
+},
+"basic": {
+"cover": 1429,
+"low": 1,
+"high": 570,
+"median_length": 3.38375
+},
+"studentized": {
+"cover": 1757,
+"low": 14,
+"high": 229,
+"median_length": 4.864600835027222
+},
+"BCa": {
+"cover": 1630,
+"low": 39,
+"high": 331,
+"median_length": 3.6980000000000013
+}
+},
+{
+"t": {
+"cover": 1556,
+"low": 1,
+"high": 443,
+"median_length": 3.900787482410325
+},
+"percentile": {
+"cover": 1543,
+"low": 11,
+"high": 446,
+"median_length": 3.505
+},
+"basic": {
+"cover": 1464,
+"low": 1,
+"high": 535,
+"median_length": 3.505
+},
+"studentized": {
+"cover": 1749,
+"low": 14,
+"high": 237,
+"median_length": 5.043960082345081
+},
+"BCa": {
+"cover": 1613,
+"low": 38,
+"high": 349,
+"median_length": 3.8710000000000004
+}
+},
+{
+"t": {
+"cover": 1567,
+"low": 1,
+"high": 432,
+"median_length": 3.8820340575995953
+},
+"percentile": {
+"cover": 1548,
+"low": 10,
+"high": 442,
+"median_length": 3.4945
+},
+"basic": {
+"cover": 1448,
+"low": 1,
+"high": 551,
+"median_length": 3.4945
+},
+"studentized": {
+"cover": 1760,
+"low": 12,
+"high": 228,
+"median_length": 5.090381395716243
+},
+"BCa": {
+"cover": 1627,
+"low": 32,
+"high": 341,
+"median_length": 3.8267500000000005
+}
+},
+{
+"t": {
+"cover": 1585,
+"low": 0,
+"high": 415,
+"median_length": 3.885604046138246
+},
+"percentile": {
+"cover": 1571,
+"low": 11,
+"high": 418,
+"median_length": 3.4957499999999992
+},
+"basic": {
+"cover": 1485,
+"low": 1,
+"high": 514,
+"median_length": 3.495749999999999
+},
+"studentized": {
+"cover": 1772,
+"low": 15,
+"high": 213,
+"median_length": 4.958346556491906
+},
+"BCa": {
+"cover": 1654,
+"low": 35,
+"high": 311,
+"median_length": 3.8230000000000013
+}
+},
+{
+"t": {
+"cover": 1571,
+"low": 1,
+"high": 428,
+"median_length": 3.8344148052541454
+},
+"percentile": {
+"cover": 1567,
+"low": 14,
+"high": 419,
+"median_length": 3.4592500000000004
+},
+"basic": {
+"cover": 1464,
+"low": 2,
+"high": 534,
+"median_length": 3.4592500000000004
+},
+"studentized": {
+"cover": 1777,
+"low": 19,
+"high": 204,
+"median_length": 5.006581100527066
+},
+"BCa": {
+"cover": 1648,
+"low": 48,
+"high": 304,
+"median_length": 3.8034999999999997
+}
+},
+{
+"t": {
+"cover": 1547,
+"low": 2,
+"high": 451,
+"median_length": 3.792491265168593
+},
+"percentile": {
+"cover": 1525,
+"low": 11,
+"high": 464,
+"median_length": 3.411
+},
+"basic": {
+"cover": 1428,
+"low": 2,
+"high": 570,
+"median_length": 3.411
+},
+"studentized": {
+"cover": 1761,
+"low": 16,
+"high": 223,
+"median_length": 4.913176469893275
+},
+"BCa": {
+"cover": 1618,
+"low": 42,
+"high": 340,
+"median_length": 3.77175
+}
+},
+{
+"t": {
+"cover": 1570,
+"low": 0,
+"high": 430,
+"median_length": 3.942606808562946
+},
+"percentile": {
+"cover": 1553,
+"low": 8,
+"high": 439,
+"median_length": 3.5577499999999995
+},
+"basic": {
+"cover": 1475,
+"low": 0,
+"high": 525,
+"median_length": 3.5577499999999995
+},
+"studentized": {
+"cover": 1773,
+"low": 11,
+"high": 216,
+"median_length": 5.086031475723266
+},
+"BCa": {
+"cover": 1641,
+"low": 40,
+"high": 319,
+"median_length": 3.898
+}
+},
+{
+"t": {
+"cover": 1570,
+"low": 0,
+"high": 430,
+"median_length": 3.8697342948521216
+},
+"percentile": {
+"cover": 1550,
+"low": 12,
+"high": 438,
+"median_length": 3.4827500000000002
+},
+"basic": {
+"cover": 1469,
+"low": 0,
+"high": 531,
+"median_length": 3.4827500000000002
+},
+"studentized": {
+"cover": 1775,
+"low": 17,
+"high": 208,
+"median_length": 5.009970362837209
+},
+"BCa": {
+"cover": 1633,
+"low": 46,
+"high": 321,
+"median_length": 3.8247500000000003
+}
+},
+{
+"t": {
+"cover": 1556,
+"low": 0,
+"high": 444,
+"median_length": 3.762843138788127
+},
+"percentile": {
+"cover": 1537,
+"low": 12,
+"high": 451,
+"median_length": 3.3897499999999994
+},
+"basic": {
+"cover": 1447,
+"low": 0,
+"high": 553,
+"median_length": 3.389749999999999
+},
+"studentized": {
+"cover": 1745,
+"low": 13,
+"high": 242,
+"median_length": 4.9106040829095345
+},
+"BCa": {
+"cover": 1615,
+"low": 44,
+"high": 341,
+"median_length": 3.72425
+}
+},
+{
+"t": {
+"cover": 1580,
+"low": 0,
+"high": 420,
+"median_length": 3.9346286187969755
+},
+"percentile": {
+"cover": 1566,
+"low": 9,
+"high": 425,
+"median_length": 3.548
+},
+"basic": {
+"cover": 1480,
+"low": 0,
+"high": 520,
+"median_length": 3.548
+},
+"studentized": {
+"cover": 1770,
+"low": 11,
+"high": 219,
+"median_length": 5.105265500171832
+},
+"BCa": {
+"cover": 1639,
+"low": 41,
+"high": 320,
+"median_length": 3.893
+}
+},
+{
+"t": {
+"cover": 1563,
+"low": 0,
+"high": 437,
+"median_length": 3.8716714937473915
+},
+"percentile": {
+"cover": 1554,
+"low": 6,
+"high": 440,
+"median_length": 3.4930000000000003
+},
+"basic": {
+"cover": 1454,
+"low": 0,
+"high": 546,
+"median_length": 3.493
+},
+"studentized": {
+"cover": 1764,
+"low": 11,
+"high": 225,
+"median_length": 5.015835146591615
+},
+"BCa": {
+"cover": 1632,
+"low": 42,
+"high": 326,
+"median_length": 3.856749999999999
+}
+},
+{
+"t": {
+"cover": 1552,
+"low": 0,
+"high": 448,
+"median_length": 3.7485885122978315
+},
+"percentile": {
+"cover": 1531,
+"low": 10,
+"high": 459,
+"median_length": 3.3845
+},
+"basic": {
+"cover": 1427,
+"low": 0,
+"high": 573,
+"median_length": 3.3845
+},
+"studentized": {
+"cover": 1750,
+"low": 14,
+"high": 236,
+"median_length": 4.876523002848551
+},
+"BCa": {
+"cover": 1605,
+"low": 35,
+"high": 360,
+"median_length": 3.6807499999999993
+}
+},
+{
+"t": {
+"cover": 1569,
+"low": 1,
+"high": 430,
+"median_length": 3.9122587024413935
+},
+"percentile": {
+"cover": 1555,
+"low": 9,
+"high": 436,
+"median_length": 3.52625
+},
+"basic": {
+"cover": 1463,
+"low": 1,
+"high": 536,
+"median_length": 3.5262500000000006
+},
+"studentized": {
+"cover": 1754,
+"low": 17,
+"high": 229,
+"median_length": 5.109861728987115
+},
+"BCa": {
+"cover": 1620,
+"low": 46,
+"high": 334,
+"median_length": 3.89525
+}
+},
+{
+"t": {
+"cover": 1569,
+"low": 0,
+"high": 431,
+"median_length": 3.7521293757969953
+},
+"percentile": {
+"cover": 1552,
+"low": 6,
+"high": 442,
+"median_length": 3.393
+},
+"basic": {
+"cover": 1450,
+"low": 0,
+"high": 550,
+"median_length": 3.393
+},
+"studentized": {
+"cover": 1797,
+"low": 9,
+"high": 194,
+"median_length": 4.861956167517876
+},
+"BCa": {
+"cover": 1668,
+"low": 26,
+"high": 306,
+"median_length": 3.7119999999999997
+}
+},
+{
+"t": {
+"cover": 1606,
+"low": 0,
+"high": 394,
+"median_length": 3.938427675444802
+},
+"percentile": {
+"cover": 1598,
+"low": 3,
+"high": 399,
+"median_length": 3.55675
+},
+"basic": {
+"cover": 1499,
+"low": 0,
+"high": 501,
+"median_length": 3.55675
+},
+"studentized": {
+"cover": 1784,
+"low": 8,
+"high": 208,
+"median_length": 5.189117227749199
+},
+"BCa": {
+"cover": 1676,
+"low": 25,
+"high": 299,
+"median_length": 3.926000000000001
+}
+},
+{
+"t": {
+"cover": 1587,
+"low": 1,
+"high": 412,
+"median_length": 3.8766392166803247
+},
+"percentile": {
+"cover": 1576,
+"low": 5,
+"high": 419,
+"median_length": 3.50175
+},
+"basic": {
+"cover": 1488,
+"low": 1,
+"high": 511,
+"median_length": 3.50175
+},
+"studentized": {
+"cover": 1781,
+"low": 12,
+"high": 207,
+"median_length": 5.0390843139451995
+},
+"BCa": {
+"cover": 1645,
+"low": 27,
+"high": 328,
+"median_length": 3.8507499999999997
+}
+},
+{
+"t": {
+"cover": 1592,
+"low": 0,
+"high": 408,
+"median_length": 3.8619232505362895
+},
+"percentile": {
+"cover": 1578,
+"low": 9,
+"high": 413,
+"median_length": 3.4807500000000005
+},
+"basic": {
+"cover": 1479,
+"low": 0,
+"high": 521,
+"median_length": 3.4807500000000005
+},
+"studentized": {
+"cover": 1799,
+"low": 11,
+"high": 190,
+"median_length": 4.983547739747753
+},
+"BCa": {
+"cover": 1671,
+"low": 28,
+"high": 301,
+"median_length": 3.8287499999999985
+}
+},
+{
+"t": {
+"cover": 1575,
+"low": 0,
+"high": 425,
+"median_length": 3.8211058572216223
+},
+"percentile": {
+"cover": 1566,
+"low": 8,
+"high": 426,
+"median_length": 3.439749999999999
+},
+"basic": {
+"cover": 1467,
+"low": 1,
+"high": 532,
+"median_length": 3.4397499999999996
+},
+"studentized": {
+"cover": 1739,
+"low": 16,
+"high": 245,
+"median_length": 4.963701307249535
+},
+"BCa": {
+"cover": 1604,
+"low": 47,
+"high": 349,
+"median_length": 3.75125
+}
+},
+{
+"t": {
+"cover": 1572,
+"low": 1,
+"high": 427,
+"median_length": 3.879036561471816
+},
+"percentile": {
+"cover": 1556,
+"low": 7,
+"high": 437,
+"median_length": 3.51
+},
+"basic": {
+"cover": 1473,
+"low": 1,
+"high": 526,
+"median_length": 3.51
+},
+"studentized": {
+"cover": 1773,
+"low": 8,
+"high": 219,
+"median_length": 5.0763273008926415
+},
+"BCa": {
+"cover": 1659,
+"low": 25,
+"high": 316,
+"median_length": 3.8565
+}
+},
+{
+"t": {
+"cover": 1598,
+"low": 0,
+"high": 402,
+"median_length": 3.9269118206682934
+},
+"percentile": {
+"cover": 1582,
+"low": 5,
+"high": 413,
+"median_length": 3.548
+},
+"basic": {
+"cover": 1471,
+"low": 0,
+"high": 529,
+"median_length": 3.548
+},
+"studentized": {
+"cover": 1786,
+"low": 12,
+"high": 202,
+"median_length": 5.166809905295763
+},
+"BCa": {
+"cover": 1648,
+"low": 38,
+"high": 314,
+"median_length": 3.8747499999999997
+}
+},
+{
+"t": {
+"cover": 1553,
+"low": 1,
+"high": 446,
+"median_length": 3.8473936649891094
+},
+"percentile": {
+"cover": 1539,
+"low": 8,
+"high": 453,
+"median_length": 3.44725
+},
+"basic": {
+"cover": 1452,
+"low": 2,
+"high": 546,
+"median_length": 3.4472499999999995
+},
+"studentized": {
+"cover": 1745,
+"low": 14,
+"high": 241,
+"median_length": 4.980561927668763
+},
+"BCa": {
+"cover": 1615,
+"low": 34,
+"high": 351,
+"median_length": 3.80925
+}
+},
+{
+"t": {
+"cover": 1572,
+"low": 1,
+"high": 427,
+"median_length": 3.7761888426512322
+},
+"percentile": {
+"cover": 1552,
+"low": 6,
+"high": 442,
+"median_length": 3.421499999999999
+},
+"basic": {
+"cover": 1436,
+"low": 1,
+"high": 563,
+"median_length": 3.4214999999999995
+},
+"studentized": {
+"cover": 1790,
+"low": 10,
+"high": 200,
+"median_length": 4.987955287773513
+},
+"BCa": {
+"cover": 1642,
+"low": 35,
+"high": 323,
+"median_length": 3.758000000000001
+}
+},
+{
+"t": {
+"cover": 1567,
+"low": 2,
+"high": 431,
+"median_length": 3.8929912184186106
+},
+"percentile": {
+"cover": 1544,
+"low": 15,
+"high": 441,
+"median_length": 3.5012499999999993
+},
+"basic": {
+"cover": 1469,
+"low": 2,
+"high": 529,
+"median_length": 3.5012499999999993
+},
+"studentized": {
+"cover": 1782,
+"low": 14,
+"high": 204,
+"median_length": 5.066599023717984
+},
+"BCa": {
+"cover": 1650,
+"low": 36,
+"high": 314,
+"median_length": 3.8267499999999997
+}
+},
+{
+"t": {
+"cover": 1596,
+"low": 1,
+"high": 403,
+"median_length": 3.8906001854140735
+},
+"percentile": {
+"cover": 1577,
+"low": 7,
+"high": 416,
+"median_length": 3.495750000000001
+},
+"basic": {
+"cover": 1449,
+"low": 1,
+"high": 550,
+"median_length": 3.495750000000001
+},
+"studentized": {
+"cover": 1766,
+"low": 14,
+"high": 220,
+"median_length": 5.05709325813948
+},
+"BCa": {
+"cover": 1644,
+"low": 38,
+"high": 318,
+"median_length": 3.8622499999999995
+}
+}
+],
+"50": [
+{
+"t": {
+"cover": 1632,
+"low": 2,
+"high": 366,
+"median_length": 3.3498950086622004
+},
+"percentile": {
+"cover": 1646,
+"low": 10,
+"high": 344,
+"median_length": 3.1927000000000003
+},
+"basic": {
+"cover": 1572,
+"low": 1,
+"high": 427,
+"median_length": 3.1927000000000003
+},
+"studentized": {
+"cover": 1744,
+"low": 23,
+"high": 233,
+"median_length": 4.344486539967244
+},
+"BCa": {
+"cover": 1667,
+"low": 47,
+"high": 286,
+"median_length": 3.6818999999999997
+}
+},
+{
+"t": {
+"cover": 1635,
+"low": 1,
+"high": 364,
+"median_length": 3.372401749790154
+},
+"percentile": {
+"cover": 1643,
+"low": 8,
+"high": 349,
+"median_length": 3.2306999999999997
+},
+"basic": {
+"cover": 1584,
+"low": 1,
+"high": 415,
+"median_length": 3.2306999999999997
+},
+"studentized": {
+"cover": 1732,
+"low": 16,
+"high": 252,
+"median_length": 4.381344340439071
+},
+"BCa": {
+"cover": 1673,
+"low": 35,
+"high": 292,
+"median_length": 3.6918
+}
+},
+{
+"t": {
+"cover": 1624,
+"low": 1,
+"high": 375,
+"median_length": 3.2577741874189634
+},
+"percentile": {
+"cover": 1627,
+"low": 9,
+"high": 364,
+"median_length": 3.1044
+},
+"basic": {
+"cover": 1580,
+"low": 0,
+"high": 420,
+"median_length": 3.1044
+},
+"studentized": {
+"cover": 1736,
+"low": 25,
+"high": 239,
+"median_length": 4.206850497904519
+},
+"BCa": {
+"cover": 1661,
+"low": 46,
+"high": 293,
+"median_length": 3.5823
+}
+},
+{
+"t": {
+"cover": 1661,
+"low": 0,
+"high": 339,
+"median_length": 3.3179877318720283
+},
+"percentile": {
+"cover": 1679,
+"low": 9,
+"high": 312,
+"median_length": 3.1732000000000005
+},
+"basic": {
+"cover": 1588,
+"low": 0,
+"high": 412,
+"median_length": 3.1732000000000005
+},
+"studentized": {
+"cover": 1775,
+"low": 22,
+"high": 203,
+"median_length": 4.274817445195091
+},
+"BCa": {
+"cover": 1709,
+"low": 40,
+"high": 251,
+"median_length": 3.6672000000000002
+}
+},
+{
+"t": {
+"cover": 1664,
+"low": 2,
+"high": 334,
+"median_length": 3.4000829513034008
+},
+"percentile": {
+"cover": 1678,
+"low": 8,
+"high": 314,
+"median_length": 3.2348000000000003
+},
+"basic": {
+"cover": 1611,
+"low": 1,
+"high": 388,
+"median_length": 3.2348000000000003
+},
+"studentized": {
+"cover": 1768,
+"low": 25,
+"high": 207,
+"median_length": 4.406258489905057
+},
+"BCa": {
+"cover": 1714,
+"low": 39,
+"high": 247,
+"median_length": 3.7394999999999987
+}
+},
+{
+"t": {
+"cover": 1670,
+"low": 0,
+"high": 330,
+"median_length": 3.3625168156665692
+},
+"percentile": {
+"cover": 1676,
+"low": 3,
+"high": 321,
+"median_length": 3.1999
+},
+"basic": {
+"cover": 1614,
+"low": 0,
+"high": 386,
+"median_length": 3.1999
+},
+"studentized": {
+"cover": 1780,
+"low": 17,
+"high": 203,
+"median_length": 4.363668252621045
+},
+"BCa": {
+"cover": 1714,
+"low": 42,
+"high": 244,
+"median_length": 3.6862000000000004
+}
+},
+{
+"t": {
+"cover": 1660,
+"low": 2,
+"high": 338,
+"median_length": 3.448952240858545
+},
+"percentile": {
+"cover": 1664,
+"low": 14,
+"high": 322,
+"median_length": 3.2817
+},
+"basic": {
+"cover": 1598,
+"low": 1,
+"high": 401,
+"median_length": 3.2817
+},
+"studentized": {
+"cover": 1762,
+"low": 33,
+"high": 205,
+"median_length": 4.547779251618249
+},
+"BCa": {
+"cover": 1691,
+"low": 55,
+"high": 254,
+"median_length": 3.8124000000000002
+}
+},
+{
+"t": {
+"cover": 1656,
+"low": 1,
+"high": 343,
+"median_length": 3.3770411261708606
+},
+"percentile": {
+"cover": 1653,
+"low": 12,
+"high": 335,
+"median_length": 3.2263
+},
+"basic": {
+"cover": 1601,
+"low": 1,
+"high": 398,
+"median_length": 3.2263
+},
+"studentized": {
+"cover": 1771,
+"low": 22,
+"high": 207,
+"median_length": 4.402218906900733
+},
+"BCa": {
+"cover": 1680,
+"low": 59,
+"high": 261,
+"median_length": 3.7095000000000002
+}
+},
+{
+"t": {
+"cover": 1658,
+"low": 1,
+"high": 341,
+"median_length": 3.3815039794536736
+},
+"percentile": {
+"cover": 1663,
+"low": 14,
+"high": 323,
+"median_length": 3.2338999999999993
+},
+"basic": {
+"cover": 1614,
+"low": 1,
+"high": 385,
+"median_length": 3.2338999999999993
+},
+"studentized": {
+"cover": 1759,
+"low": 30,
+"high": 211,
+"median_length": 4.488497768784751
+},
+"BCa": {
+"cover": 1702,
+"low": 49,
+"high": 249,
+"median_length": 3.7252
+}
+},
+{
+"t": {
+"cover": 1611,
+"low": 1,
+"high": 388,
+"median_length": 3.300770066277552
+},
+"percentile": {
+"cover": 1623,
+"low": 11,
+"high": 366,
+"median_length": 3.1307
+},
+"basic": {
+"cover": 1560,
+"low": 0,
+"high": 440,
+"median_length": 3.1306999999999996
+},
+"studentized": {
+"cover": 1722,
+"low": 21,
+"high": 257,
+"median_length": 4.269888425583289
+},
+"BCa": {
+"cover": 1668,
+"low": 32,
+"high": 300,
+"median_length": 3.5981000000000005
+}
+},
+{
+"t": {
+"cover": 1630,
+"low": 2,
+"high": 368,
+"median_length": 3.316379934634914
+},
+"percentile": {
+"cover": 1631,
+"low": 11,
+"high": 358,
+"median_length": 3.1734000000000004
+},
+"basic": {
+"cover": 1575,
+"low": 1,
+"high": 424,
+"median_length": 3.1734000000000004
+},
+"studentized": {
+"cover": 1748,
+"low": 29,
+"high": 223,
+"median_length": 4.303559504092615
+},
+"BCa": {
+"cover": 1671,
+"low": 50,
+"high": 279,
+"median_length": 3.6417
+}
+},
+{
+"t": {
+"cover": 1666,
+"low": 0,
+"high": 334,
+"median_length": 3.3500196964149653
+},
+"percentile": {
+"cover": 1666,
+"low": 8,
+"high": 326,
+"median_length": 3.2112
+},
+"basic": {
+"cover": 1617,
+"low": 0,
+"high": 383,
+"median_length": 3.2112
+},
+"studentized": {
+"cover": 1769,
+"low": 25,
+"high": 206,
+"median_length": 4.409302476998715
+},
+"BCa": {
+"cover": 1703,
+"low": 41,
+"high": 256,
+"median_length": 3.678
+}
+},
+{
+"t": {
+"cover": 1667,
+"low": 3,
+"high": 330,
+"median_length": 3.3951767071516885
+},
+"percentile": {
+"cover": 1670,
+"low": 10,
+"high": 320,
+"median_length": 3.1997
+},
+"basic": {
+"cover": 1627,
+"low": 1,
+"high": 372,
+"median_length": 3.1997
+},
+"studentized": {
+"cover": 1785,
+"low": 19,
+"high": 196,
+"median_length": 4.463061630262759
+},
+"BCa": {
+"cover": 1706,
+"low": 43,
+"high": 251,
+"median_length": 3.708500000000001
+}
+},
+{
+"t": {
+"cover": 1653,
+"low": 0,
+"high": 347,
+"median_length": 3.4121376729469253
+},
+"percentile": {
+"cover": 1657,
+"low": 10,
+"high": 333,
+"median_length": 3.2394000000000007
+},
+"basic": {
+"cover": 1598,
+"low": 0,
+"high": 402,
+"median_length": 3.239400000000001
+},
+"studentized": {
+"cover": 1747,
+"low": 28,
+"high": 225,
+"median_length": 4.476432531920412
+},
+"BCa": {
+"cover": 1676,
+"low": 51,
+"high": 273,
+"median_length": 3.7410000000000005
+}
+},
+{
+"t": {
+"cover": 1634,
+"low": 2,
+"high": 364,
+"median_length": 3.3593683199060544
+},
+"percentile": {
+"cover": 1636,
+"low": 11,
+"high": 353,
+"median_length": 3.208499999999999
+},
+"basic": {
+"cover": 1562,
+"low": 2,
+"high": 436,
+"median_length": 3.208499999999999
+},
+"studentized": {
+"cover": 1752,
+"low": 19,
+"high": 229,
+"median_length": 4.429558096878736
+},
+"BCa": {
+"cover": 1686,
+"low": 44,
+"high": 270,
+"median_length": 3.6900999999999997
+}
+},
+{
+"t": {
+"cover": 1677,
+"low": 0,
+"high": 323,
+"median_length": 3.403202155251318
+},
+"percentile": {
+"cover": 1677,
+"low": 10,
+"high": 313,
+"median_length": 3.2440999999999987
+},
+"basic": {
+"cover": 1621,
+"low": 0,
+"high": 379,
+"median_length": 3.2440999999999987
+},
+"studentized": {
+"cover": 1792,
+"low": 22,
+"high": 186,
+"median_length": 4.499095082534652
+},
+"BCa": {
+"cover": 1724,
+"low": 40,
+"high": 236,
+"median_length": 3.7469
+}
+},
+{
+"t": {
+"cover": 1649,
+"low": 0,
+"high": 351,
+"median_length": 3.356383786085182
+},
+"percentile": {
+"cover": 1656,
+"low": 4,
+"high": 340,
+"median_length": 3.205399999999999
+},
+"basic": {
+"cover": 1591,
+"low": 0,
+"high": 409,
+"median_length": 3.205399999999999
+},
+"studentized": {
+"cover": 1772,
+"low": 15,
+"high": 213,
+"median_length": 4.333070547994451
+},
+"BCa": {
+"cover": 1695,
+"low": 42,
+"high": 263,
+"median_length": 3.6850999999999994
+}
+},
+{
+"t": {
+"cover": 1625,
+"low": 0,
+"high": 375,
+"median_length": 3.291850018982462
+},
+"percentile": {
+"cover": 1637,
+"low": 6,
+"high": 357,
+"median_length": 3.1317000000000004
+},
+"basic": {
+"cover": 1574,
+"low": 0,
+"high": 426,
+"median_length": 3.1317000000000004
+},
+"studentized": {
+"cover": 1752,
+"low": 16,
+"high": 232,
+"median_length": 4.271575426499036
+},
+"BCa": {
+"cover": 1684,
+"low": 33,
+"high": 283,
+"median_length": 3.6327000000000007
+}
+},
+{
+"t": {
+"cover": 1654,
+"low": 3,
+"high": 343,
+"median_length": 3.3617316437178566
+},
+"percentile": {
+"cover": 1658,
+"low": 6,
+"high": 336,
+"median_length": 3.205099999999999
+},
+"basic": {
+"cover": 1595,
+"low": 2,
+"high": 403,
+"median_length": 3.205099999999999
+},
+"studentized": {
+"cover": 1783,
+"low": 10,
+"high": 207,
+"median_length": 4.3642355460892865
+},
+"BCa": {
+"cover": 1727,
+"low": 22,
+"high": 251,
+"median_length": 3.7049000000000003
+}
+},
+{
+"t": {
+"cover": 1662,
+"low": 1,
+"high": 337,
+"median_length": 3.341595251852513
+},
+"percentile": {
+"cover": 1663,
+"low": 13,
+"high": 324,
+"median_length": 3.1867
+},
+"basic": {
+"cover": 1602,
+"low": 1,
+"high": 397,
+"median_length": 3.1867
+},
+"studentized": {
+"cover": 1774,
+"low": 30,
+"high": 196,
+"median_length": 4.335288396561676
+},
+"BCa": {
+"cover": 1700,
+"low": 53,
+"high": 247,
+"median_length": 3.6305000000000005
+}
+},
+{
+"t": {
+"cover": 1664,
+"low": 1,
+"high": 335,
+"median_length": 3.361029509383747
+},
+"percentile": {
+"cover": 1667,
+"low": 12,
+"high": 321,
+"median_length": 3.1979999999999995
+},
+"basic": {
+"cover": 1593,
+"low": 1,
+"high": 406,
+"median_length": 3.1979999999999995
+},
+"studentized": {
+"cover": 1758,
+"low": 24,
+"high": 218,
+"median_length": 4.4427991901062365
+},
+"BCa": {
+"cover": 1697,
+"low": 41,
+"high": 262,
+"median_length": 3.6914000000000007
+}
+},
+{
+"t": {
+"cover": 1652,
+"low": 0,
+"high": 348,
+"median_length": 3.4113689539295025
+},
+"percentile": {
+"cover": 1646,
+"low": 11,
+"high": 343,
+"median_length": 3.2445000000000013
+},
+"basic": {
+"cover": 1597,
+"low": 0,
+"high": 403,
+"median_length": 3.2445000000000013
+},
+"studentized": {
+"cover": 1757,
+"low": 27,
+"high": 216,
+"median_length": 4.479647268435642
+},
+"BCa": {
+"cover": 1685,
+"low": 49,
+"high": 266,
+"median_length": 3.7434000000000003
+}
+},
+{
+"t": {
+"cover": 1667,
+"low": 2,
+"high": 331,
+"median_length": 3.3688592714096957
+},
+"percentile": {
+"cover": 1673,
+"low": 10,
+"high": 317,
+"median_length": 3.2001999999999997
+},
+"basic": {
+"cover": 1601,
+"low": 0,
+"high": 399,
+"median_length": 3.2001999999999997
+},
+"studentized": {
+"cover": 1757,
+"low": 28,
+"high": 215,
+"median_length": 4.4170935621787155
+},
+"BCa": {
+"cover": 1693,
+"low": 48,
+"high": 259,
+"median_length": 3.7189
+}
+},
+{
+"t": {
+"cover": 1642,
+"low": 3,
+"high": 355,
+"median_length": 3.410182013370071
+},
+"percentile": {
+"cover": 1655,
+"low": 8,
+"high": 337,
+"median_length": 3.2735000000000007
+},
+"basic": {
+"cover": 1592,
+"low": 2,
+"high": 406,
+"median_length": 3.273500000000001
+},
+"studentized": {
+"cover": 1755,
+"low": 26,
+"high": 219,
+"median_length": 4.473210257682252
+},
+"BCa": {
+"cover": 1681,
+"low": 51,
+"high": 268,
+"median_length": 3.7603000000000004
+}
+},
+{
+"t": {
+"cover": 1680,
+"low": 1,
+"high": 319,
+"median_length": 3.4039503136801152
+},
+"percentile": {
+"cover": 1679,
+"low": 13,
+"high": 308,
+"median_length": 3.2485000000000004
+},
+"basic": {
+"cover": 1619,
+"low": 0,
+"high": 381,
+"median_length": 3.2485000000000004
+},
+"studentized": {
+"cover": 1774,
+"low": 28,
+"high": 198,
+"median_length": 4.501335748431064
+},
+"BCa": {
+"cover": 1705,
+"low": 52,
+"high": 243,
+"median_length": 3.7657999999999996
+}
+},
+{
+"t": {
+"cover": 1632,
+"low": 0,
+"high": 368,
+"median_length": 3.344779662009546
+},
+"percentile": {
+"cover": 1641,
+"low": 7,
+"high": 352,
+"median_length": 3.1859
+},
+"basic": {
+"cover": 1563,
+"low": 0,
+"high": 437,
+"median_length": 3.1859
+},
+"studentized": {
+"cover": 1755,
+"low": 19,
+"high": 226,
+"median_length": 4.3212403108776405
+},
+"BCa": {
+"cover": 1680,
+"low": 43,
+"high": 277,
+"median_length": 3.6390000000000002
+}
+},
+{
+"t": {
+"cover": 1635,
+"low": 0,
+"high": 365,
+"median_length": 3.2940108361731033
+},
+"percentile": {
+"cover": 1642,
+"low": 7,
+"high": 351,
+"median_length": 3.140799999999999
+},
+"basic": {
+"cover": 1583,
+"low": 0,
+"high": 417,
+"median_length": 3.140799999999999
+},
+"studentized": {
+"cover": 1771,
+"low": 18,
+"high": 211,
+"median_length": 4.317062706543096
+},
+"BCa": {
+"cover": 1697,
+"low": 41,
+"high": 262,
+"median_length": 3.6277
+}
+},
+{
+"t": {
+"cover": 1615,
+"low": 1,
+"high": 384,
+"median_length": 3.3071388260711774
+},
+"percentile": {
+"cover": 1614,
+"low": 13,
+"high": 373,
+"median_length": 3.1556000000000006
+},
+"basic": {
+"cover": 1565,
+"low": 0,
+"high": 435,
+"median_length": 3.155600000000001
+},
+"studentized": {
+"cover": 1741,
+"low": 23,
+"high": 236,
+"median_length": 4.303635732744359
+},
+"BCa": {
+"cover": 1661,
+"low": 41,
+"high": 298,
+"median_length": 3.620800000000001
+}
+},
+{
+"t": {
+"cover": 1673,
+"low": 1,
+"high": 326,
+"median_length": 3.359106143963262
+},
+"percentile": {
+"cover": 1681,
+"low": 6,
+"high": 313,
+"median_length": 3.2063000000000006
+},
+"basic": {
+"cover": 1623,
+"low": 0,
+"high": 377,
+"median_length": 3.206300000000001
+},
+"studentized": {
+"cover": 1783,
+"low": 19,
+"high": 198,
+"median_length": 4.376666550671136
+},
+"BCa": {
+"cover": 1709,
+"low": 40,
+"high": 251,
+"median_length": 3.6996
+}
+},
+{
+"t": {
+"cover": 1656,
+"low": 3,
+"high": 341,
+"median_length": 3.4257585393095287
+},
+"percentile": {
+"cover": 1659,
+"low": 9,
+"high": 332,
+"median_length": 3.2649
+},
+"basic": {
+"cover": 1606,
+"low": 2,
+"high": 392,
+"median_length": 3.2648999999999995
+},
+"studentized": {
+"cover": 1756,
+"low": 24,
+"high": 220,
+"median_length": 4.507701197545208
+},
+"BCa": {
+"cover": 1704,
+"low": 45,
+"high": 251,
+"median_length": 3.7344000000000004
+}
+}
+],
+"100": [
+{
+"t": {
+"cover": 1729,
+"low": 4,
+"high": 267,
+"median_length": 2.6308699195568073
+},
+"percentile": {
+"cover": 1746,
+"low": 14,
+"high": 240,
+"median_length": 2.5578999999999996
+},
+"basic": {
+"cover": 1681,
+"low": 3,
+"high": 316,
+"median_length": 2.5578999999999996
+},
+"studentized": {
+"cover": 1805,
+"low": 32,
+"high": 163,
+"median_length": 3.245738457228798
+},
+"BCa": {
+"cover": 1771,
+"low": 49,
+"high": 180,
+"median_length": 2.8289999999999997
+}
+},
+{
+"t": {
+"cover": 1750,
+"low": 3,
+"high": 247,
+"median_length": 2.6794493189382598
+},
+"percentile": {
+"cover": 1765,
+"low": 9,
+"high": 226,
+"median_length": 2.60805
+},
+"basic": {
+"cover": 1690,
+"low": 2,
+"high": 308,
+"median_length": 2.6080499999999995
+},
+"studentized": {
+"cover": 1830,
+"low": 30,
+"high": 140,
+"median_length": 3.3418299492253114
+},
+"BCa": {
+"cover": 1796,
+"low": 45,
+"high": 159,
+"median_length": 2.9134999999999995
+}
+},
+{
+"t": {
+"cover": 1746,
+"low": 4,
+"high": 250,
+"median_length": 2.704214660164105
+},
+"percentile": {
+"cover": 1762,
+"low": 8,
+"high": 230,
+"median_length": 2.6334000000000004
+},
+"basic": {
+"cover": 1693,
+"low": 1,
+"high": 306,
+"median_length": 2.6334
+},
+"studentized": {
+"cover": 1824,
+"low": 23,
+"high": 153,
+"median_length": 3.35242453375876
+},
+"BCa": {
+"cover": 1780,
+"low": 46,
+"high": 174,
+"median_length": 2.9415500000000008
+}
+},
+{
+"t": {
+"cover": 1741,
+"low": 5,
+"high": 254,
+"median_length": 2.659789783939287
+},
+"percentile": {
+"cover": 1756,
+"low": 19,
+"high": 225,
+"median_length": 2.58965
+},
+"basic": {
+"cover": 1677,
+"low": 2,
+"high": 321,
+"median_length": 2.58965
+},
+"studentized": {
+"cover": 1823,
+"low": 29,
+"high": 148,
+"median_length": 3.3577665160200296
+},
+"BCa": {
+"cover": 1783,
+"low": 54,
+"high": 163,
+"median_length": 2.8698000000000006
+}
+},
+{
+"t": {
+"cover": 1725,
+"low": 2,
+"high": 273,
+"median_length": 2.6591581621811047
+},
+"percentile": {
+"cover": 1736,
+"low": 12,
+"high": 252,
+"median_length": 2.5807
+},
+"basic": {
+"cover": 1668,
+"low": 1,
+"high": 331,
+"median_length": 2.5807000000000007
+},
+"studentized": {
+"cover": 1811,
+"low": 29,
+"high": 160,
+"median_length": 3.309942146129174
+},
+"BCa": {
+"cover": 1772,
+"low": 49,
+"high": 179,
+"median_length": 2.865900000000001
+}
+},
+{
+"t": {
+"cover": 1757,
+"low": 3,
+"high": 240,
+"median_length": 2.7603431880709812
+},
+"percentile": {
+"cover": 1763,
+"low": 10,
+"high": 227,
+"median_length": 2.6818500000000025
+},
+"basic": {
+"cover": 1724,
+"low": 0,
+"high": 276,
+"median_length": 2.681850000000002
+},
+"studentized": {
+"cover": 1821,
+"low": 26,
+"high": 153,
+"median_length": 3.446880720345256
+},
+"BCa": {
+"cover": 1782,
+"low": 47,
+"high": 171,
+"median_length": 2.980900000000001
+}
+},
+{
+"t": {
+"cover": 1746,
+"low": 4,
+"high": 250,
+"median_length": 2.7292068500015843
+},
+"percentile": {
+"cover": 1757,
+"low": 17,
+"high": 226,
+"median_length": 2.6508
+},
+"basic": {
+"cover": 1711,
+"low": 2,
+"high": 287,
+"median_length": 2.6508
+},
+"studentized": {
+"cover": 1821,
+"low": 31,
+"high": 148,
+"median_length": 3.3816060802560144
+},
+"BCa": {
+"cover": 1787,
+"low": 51,
+"high": 162,
+"median_length": 2.958750000000001
+}
+},
+{
+"t": {
+"cover": 1727,
+"low": 6,
+"high": 267,
+"median_length": 2.713772803952555
+},
+"percentile": {
+"cover": 1734,
+"low": 12,
+"high": 254,
+"median_length": 2.6393499999999994
+},
+"basic": {
+"cover": 1684,
+"low": 3,
+"high": 313,
+"median_length": 2.63935
+},
+"studentized": {
+"cover": 1788,
+"low": 39,
+"high": 173,
+"median_length": 3.371916146281208
+},
+"BCa": {
+"cover": 1752,
+"low": 57,
+"high": 191,
+"median_length": 2.9467
+}
+},
+{
+"t": {
+"cover": 1725,
+"low": 4,
+"high": 271,
+"median_length": 2.7164833154246026
+},
+"percentile": {
+"cover": 1733,
+"low": 13,
+"high": 254,
+"median_length": 2.6316999999999995
+},
+"basic": {
+"cover": 1680,
+"low": 3,
+"high": 317,
+"median_length": 2.6316999999999995
+},
+"studentized": {
+"cover": 1806,
+"low": 37,
+"high": 157,
+"median_length": 3.36767818905623
+},
+"BCa": {
+"cover": 1758,
+"low": 63,
+"high": 179,
+"median_length": 2.9379999999999997
+}
+},
+{
+"t": {
+"cover": 1719,
+"low": 4,
+"high": 277,
+"median_length": 2.7264534151526094
+},
+"percentile": {
+"cover": 1738,
+"low": 13,
+"high": 249,
+"median_length": 2.6620999999999992
+},
+"basic": {
+"cover": 1677,
+"low": 2,
+"high": 321,
+"median_length": 2.6620999999999992
+},
+"studentized": {
+"cover": 1802,
+"low": 32,
+"high": 166,
+"median_length": 3.380721234395878
+},
+"BCa": {
+"cover": 1766,
+"low": 55,
+"high": 179,
+"median_length": 2.9635000000000002
+}
+},
+{
+"t": {
+"cover": 1751,
+"low": 3,
+"high": 246,
+"median_length": 2.635667325764687
+},
+"percentile": {
+"cover": 1763,
+"low": 13,
+"high": 224,
+"median_length": 2.5748500000000005
+},
+"basic": {
+"cover": 1698,
+"low": 2,
+"high": 300,
+"median_length": 2.574850000000001
+},
+"studentized": {
+"cover": 1821,
+"low": 27,
+"high": 152,
+"median_length": 3.3099714627309456
+},
+"BCa": {
+"cover": 1786,
+"low": 46,
+"high": 168,
+"median_length": 2.8731
+}
+},
+{
+"t": {
+"cover": 1748,
+"low": 5,
+"high": 247,
+"median_length": 2.7303477890507617
+},
+"percentile": {
+"cover": 1763,
+"low": 17,
+"high": 220,
+"median_length": 2.6542499999999998
+},
+"basic": {
+"cover": 1689,
+"low": 3,
+"high": 308,
+"median_length": 2.6542499999999998
+},
+"studentized": {
+"cover": 1823,
+"low": 36,
+"high": 141,
+"median_length": 3.4198630332115654
+},
+"BCa": {
+"cover": 1774,
+"low": 62,
+"high": 164,
+"median_length": 2.9454000000000002
+}
+},
+{
+"t": {
+"cover": 1734,
+"low": 1,
+"high": 265,
+"median_length": 2.714364621222261
+},
+"percentile": {
+"cover": 1755,
+"low": 11,
+"high": 234,
+"median_length": 2.6455
+},
+"basic": {
+"cover": 1699,
+"low": 0,
+"high": 301,
+"median_length": 2.6455
+},
+"studentized": {
+"cover": 1816,
+"low": 34,
+"high": 150,
+"median_length": 3.3717999325705894
+},
+"BCa": {
+"cover": 1786,
+"low": 49,
+"high": 165,
+"median_length": 2.9505
+}
+},
+{
+"t": {
+"cover": 1721,
+"low": 4,
+"high": 275,
+"median_length": 2.705303894981329
+},
+"percentile": {
+"cover": 1731,
+"low": 19,
+"high": 250,
+"median_length": 2.643700000000001
+},
+"basic": {
+"cover": 1666,
+"low": 2,
+"high": 332,
+"median_length": 2.6437000000000004
+},
+"studentized": {
+"cover": 1802,
+"low": 41,
+"high": 157,
+"median_length": 3.428641853399422
+},
+"BCa": {
+"cover": 1764,
+"low": 56,
+"high": 180,
+"median_length": 2.9657000000000004
+}
+},
+{
+"t": {
+"cover": 1733,
+"low": 8,
+"high": 259,
+"median_length": 2.7456861334624314
+},
+"percentile": {
+"cover": 1741,
+"low": 24,
+"high": 235,
+"median_length": 2.672000000000002
+},
+"basic": {
+"cover": 1686,
+"low": 5,
+"high": 309,
+"median_length": 2.672000000000002
+},
+"studentized": {
+"cover": 1820,
+"low": 39,
+"high": 141,
+"median_length": 3.441492294060585
+},
+"BCa": {
+"cover": 1779,
+"low": 58,
+"high": 163,
+"median_length": 2.9815999999999994
+}
+},
+{
+"t": {
+"cover": 1763,
+"low": 3,
+"high": 234,
+"median_length": 2.739848534349208
+},
+"percentile": {
+"cover": 1768,
+"low": 19,
+"high": 213,
+"median_length": 2.65175
+},
+"basic": {
+"cover": 1715,
+"low": 1,
+"high": 284,
+"median_length": 2.65175
+},
+"studentized": {
+"cover": 1831,
+"low": 36,
+"high": 133,
+"median_length": 3.4363488112892
+},
+"BCa": {
+"cover": 1784,
+"low": 62,
+"high": 154,
+"median_length": 2.9838
+}
+},
+{
+"t": {
+"cover": 1741,
+"low": 5,
+"high": 254,
+"median_length": 2.7099627466929306
+},
+"percentile": {
+"cover": 1760,
+"low": 15,
+"high": 225,
+"median_length": 2.6574999999999998
+},
+"basic": {
+"cover": 1692,
+"low": 2,
+"high": 306,
+"median_length": 2.6574999999999998
+},
+"studentized": {
+"cover": 1818,
+"low": 31,
+"high": 151,
+"median_length": 3.431226837277215
+},
+"BCa": {
+"cover": 1786,
+"low": 49,
+"high": 165,
+"median_length": 2.957650000000001
+}
+},
+{
+"t": {
+"cover": 1721,
+"low": 4,
+"high": 275,
+"median_length": 2.674756288306658
+},
+"percentile": {
+"cover": 1743,
+"low": 15,
+"high": 242,
+"median_length": 2.595349999999999
+},
+"basic": {
+"cover": 1675,
+"low": 3,
+"high": 322,
+"median_length": 2.595349999999999
+},
+"studentized": {
+"cover": 1805,
+"low": 35,
+"high": 160,
+"median_length": 3.307734945878096
+},
+"BCa": {
+"cover": 1771,
+"low": 54,
+"high": 175,
+"median_length": 2.877
+}
+},
+{
+"t": {
+"cover": 1737,
+"low": 4,
+"high": 259,
+"median_length": 2.7337954001345866
+},
+"percentile": {
+"cover": 1745,
+"low": 10,
+"high": 245,
+"median_length": 2.6656
+},
+"basic": {
+"cover": 1685,
+"low": 1,
+"high": 314,
+"median_length": 2.6656
+},
+"studentized": {
+"cover": 1823,
+"low": 22,
+"high": 155,
+"median_length": 3.3216656289085367
+},
+"BCa": {
+"cover": 1777,
+"low": 45,
+"high": 178,
+"median_length": 2.91425
+}
+},
+{
+"t": {
+"cover": 1713,
+"low": 4,
+"high": 283,
+"median_length": 2.6684215717452253
+},
+"percentile": {
+"cover": 1729,
+"low": 18,
+"high": 253,
+"median_length": 2.605299999999999
+},
+"basic": {
+"cover": 1668,
+"low": 3,
+"high": 329,
+"median_length": 2.605299999999999
+},
+"studentized": {
+"cover": 1811,
+"low": 35,
+"high": 154,
+"median_length": 3.31115620667299
+},
+"BCa": {
+"cover": 1766,
+"low": 58,
+"high": 176,
+"median_length": 2.87605
+}
+},
+{
+"t": {
+"cover": 1732,
+"low": 3,
+"high": 265,
+"median_length": 2.6992612987710425
+},
+"percentile": {
+"cover": 1752,
+"low": 7,
+"high": 241,
+"median_length": 2.635700000000001
+},
+"basic": {
+"cover": 1698,
+"low": 1,
+"high": 301,
+"median_length": 2.6357000000000004
+},
+"studentized": {
+"cover": 1823,
+"low": 22,
+"high": 155,
+"median_length": 3.349174304778943
+},
+"BCa": {
+"cover": 1789,
+"low": 39,
+"high": 172,
+"median_length": 2.9319500000000005
+}
+},
+{
+"t": {
+"cover": 1750,
+"low": 3,
+"high": 247,
+"median_length": 2.7286027617731516
+},
+"percentile": {
+"cover": 1758,
+"low": 15,
+"high": 227,
+"median_length": 2.668350000000001
+},
+"basic": {
+"cover": 1703,
+"low": 1,
+"high": 296,
+"median_length": 2.6683500000000007
+},
+"studentized": {
+"cover": 1837,
+"low": 26,
+"high": 137,
+"median_length": 3.412049308268139
+},
+"BCa": {
+"cover": 1805,
+"low": 37,
+"high": 158,
+"median_length": 2.95345
+}
+},
+{
+"t": {
+"cover": 1722,
+"low": 4,
+"high": 274,
+"median_length": 2.677706891310692
+},
+"percentile": {
+"cover": 1735,
+"low": 17,
+"high": 248,
+"median_length": 2.6121
+},
+"basic": {
+"cover": 1677,
+"low": 2,
+"high": 321,
+"median_length": 2.6120999999999994
+},
+"studentized": {
+"cover": 1812,
+"low": 38,
+"high": 150,
+"median_length": 3.3373334110323993
+},
+"BCa": {
+"cover": 1773,
+"low": 58,
+"high": 169,
+"median_length": 2.8815999999999997
+}
+},
+{
+"t": {
+"cover": 1710,
+"low": 3,
+"high": 287,
+"median_length": 2.690712199090596
+},
+"percentile": {
+"cover": 1723,
+"low": 18,
+"high": 259,
+"median_length": 2.5877500000000007
+},
+"basic": {
+"cover": 1663,
+"low": 2,
+"high": 335,
+"median_length": 2.58775
+},
+"studentized": {
+"cover": 1806,
+"low": 36,
+"high": 158,
+"median_length": 3.316597248835805
+},
+"BCa": {
+"cover": 1764,
+"low": 61,
+"high": 175,
+"median_length": 2.8853500000000003
+}
+},
+{
+"t": {
+"cover": 1737,
+"low": 2,
+"high": 261,
+"median_length": 2.6977725566439066
+},
+"percentile": {
+"cover": 1750,
+"low": 16,
+"high": 234,
+"median_length": 2.6312499999999996
+},
+"basic": {
+"cover": 1694,
+"low": 0,
+"high": 306,
+"median_length": 2.63125
+},
+"studentized": {
+"cover": 1811,
+"low": 30,
+"high": 159,
+"median_length": 3.373084207359438
+},
+"BCa": {
+"cover": 1775,
+"low": 57,
+"high": 168,
+"median_length": 2.9461999999999993
+}
+},
+{
+"t": {
+"cover": 1723,
+"low": 5,
+"high": 272,
+"median_length": 2.675840583320833
+},
+"percentile": {
+"cover": 1735,
+"low": 18,
+"high": 247,
+"median_length": 2.61505
+},
+"basic": {
+"cover": 1673,
+"low": 3,
+"high": 324,
+"median_length": 2.6150499999999997
+},
+"studentized": {
+"cover": 1804,
+"low": 37,
+"high": 159,
+"median_length": 3.330902683583299
+},
+"BCa": {
+"cover": 1768,
+"low": 53,
+"high": 179,
+"median_length": 2.91045
+}
+},
+{
+"t": {
+"cover": 1716,
+"low": 5,
+"high": 279,
+"median_length": 2.635010269450798
+},
+"percentile": {
+"cover": 1735,
+"low": 13,
+"high": 252,
+"median_length": 2.5591500000000007
+},
+"basic": {
+"cover": 1676,
+"low": 1,
+"high": 323,
+"median_length": 2.5591500000000007
+},
+"studentized": {
+"cover": 1815,
+"low": 28,
+"high": 157,
+"median_length": 3.2810148501918475
+},
+"BCa": {
+"cover": 1773,
+"low": 44,
+"high": 183,
+"median_length": 2.8386500000000003
+}
+},
+{
+"t": {
+"cover": 1745,
+"low": 4,
+"high": 251,
+"median_length": 2.7082669957438323
+},
+"percentile": {
+"cover": 1756,
+"low": 17,
+"high": 227,
+"median_length": 2.6333
+},
+"basic": {
+"cover": 1691,
+"low": 3,
+"high": 306,
+"median_length": 2.6332999999999998
+},
+"studentized": {
+"cover": 1819,
+"low": 31,
+"high": 150,
+"median_length": 3.4078347392615984
+},
+"BCa": {
+"cover": 1786,
+"low": 45,
+"high": 169,
+"median_length": 2.9223999999999997
+}
+},
+{
+"t": {
+"cover": 1765,
+"low": 5,
+"high": 230,
+"median_length": 2.752137235590444
+},
+"percentile": {
+"cover": 1777,
+"low": 17,
+"high": 206,
+"median_length": 2.6822999999999997
+},
+"basic": {
+"cover": 1715,
+"low": 3,
+"high": 282,
+"median_length": 2.6823
+},
+"studentized": {
+"cover": 1830,
+"low": 38,
+"high": 132,
+"median_length": 3.509220010530562
+},
+"BCa": {
+"cover": 1787,
+"low": 63,
+"high": 150,
+"median_length": 3.0010000000000003
+}
+},
+{
+"t": {
+"cover": 1744,
+"low": 1,
+"high": 255,
+"median_length": 2.719674343933228
+},
+"percentile": {
+"cover": 1757,
+"low": 12,
+"high": 231,
+"median_length": 2.6421499999999996
+},
+"basic": {
+"cover": 1700,
+"low": 1,
+"high": 299,
+"median_length": 2.6421499999999996
+},
+"studentized": {
+"cover": 1826,
+"low": 29,
+"high": 145,
+"median_length": 3.376679751910346
+},
+"BCa": {
+"cover": 1789,
+"low": 48,
+"high": 163,
+"median_length": 2.9417999999999993
+}
+}
+],
+"200": [
+{
+"t": {
+"cover": 1795,
+"low": 7,
+"high": 198,
+"median_length": 2.076067355204369
+},
+"percentile": {
+"cover": 1803,
+"low": 19,
+"high": 178,
+"median_length": 2.047975
+},
+"basic": {
+"cover": 1762,
+"low": 4,
+"high": 234,
+"median_length": 2.0479750000000005
+},
+"studentized": {
+"cover": 1852,
+"low": 48,
+"high": 100,
+"median_length": 2.454887053993379
+},
+"BCa": {
+"cover": 1825,
+"low": 58,
+"high": 117,
+"median_length": 2.2300249999999995
+}
+},
+{
+"t": {
+"cover": 1781,
+"low": 12,
+"high": 207,
+"median_length": 2.081284838016934
+},
+"percentile": {
+"cover": 1800,
+"low": 17,
+"high": 183,
+"median_length": 2.0547500000000003
+},
+"basic": {
+"cover": 1746,
+"low": 5,
+"high": 249,
+"median_length": 2.0547500000000003
+},
+"studentized": {
+"cover": 1861,
+"low": 41,
+"high": 98,
+"median_length": 2.450017798026271
+},
+"BCa": {
+"cover": 1827,
+"low": 58,
+"high": 115,
+"median_length": 2.2345250000000005
+}
+},
+{
+"t": {
+"cover": 1815,
+"low": 10,
+"high": 175,
+"median_length": 2.0833288335768456
+},
+"percentile": {
+"cover": 1830,
+"low": 21,
+"high": 149,
+"median_length": 2.0433250000000003
+},
+"basic": {
+"cover": 1774,
+"low": 8,
+"high": 218,
+"median_length": 2.0433250000000003
+},
+"studentized": {
+"cover": 1856,
+"low": 50,
+"high": 94,
+"median_length": 2.4627203630155265
+},
+"BCa": {
+"cover": 1833,
+"low": 67,
+"high": 100,
+"median_length": 2.245875
+}
+},
+{
+"t": {
+"cover": 1815,
+"low": 8,
+"high": 177,
+"median_length": 2.088073890032714
+},
+"percentile": {
+"cover": 1814,
+"low": 27,
+"high": 159,
+"median_length": 2.049625
+},
+"basic": {
+"cover": 1786,
+"low": 5,
+"high": 209,
+"median_length": 2.049625
+},
+"studentized": {
+"cover": 1860,
+"low": 48,
+"high": 92,
+"median_length": 2.4879400962619167
+},
+"BCa": {
+"cover": 1831,
+"low": 66,
+"high": 103,
+"median_length": 2.235550000000001
+}
+},
+{
+"t": {
+"cover": 1788,
+"low": 7,
+"high": 205,
+"median_length": 2.027078397706165
+},
+"percentile": {
+"cover": 1793,
+"low": 22,
+"high": 185,
+"median_length": 2.0028749999999995
+},
+"basic": {
+"cover": 1755,
+"low": 2,
+"high": 243,
+"median_length": 2.0028749999999995
+},
+"studentized": {
+"cover": 1853,
+"low": 43,
+"high": 104,
+"median_length": 2.3836091361408798
+},
+"BCa": {
+"cover": 1814,
+"low": 65,
+"high": 121,
+"median_length": 2.1646500000000004
+}
+},
+{
+"t": {
+"cover": 1784,
+"low": 9,
+"high": 207,
+"median_length": 2.0817008137230006
+},
+"percentile": {
+"cover": 1800,
+"low": 20,
+"high": 180,
+"median_length": 2.0481500000000006
+},
+"basic": {
+"cover": 1758,
+"low": 5,
+"high": 237,
+"median_length": 2.0481500000000006
+},
+"studentized": {
+"cover": 1848,
+"low": 50,
+"high": 102,
+"median_length": 2.4561034332961773
+},
+"BCa": {
+"cover": 1816,
+"low": 72,
+"high": 112,
+"median_length": 2.2463249999999997
+}
+},
+{
+"t": {
+"cover": 1791,
+"low": 4,
+"high": 205,
+"median_length": 2.0527724518692736
+},
+"percentile": {
+"cover": 1809,
+"low": 15,
+"high": 176,
+"median_length": 2.00485
+},
+"basic": {
+"cover": 1748,
+"low": 1,
+"high": 251,
+"median_length": 2.00485
+},
+"studentized": {
+"cover": 1867,
+"low": 31,
+"high": 102,
+"median_length": 2.405187755669779
+},
+"BCa": {
+"cover": 1838,
+"low": 44,
+"high": 118,
+"median_length": 2.1892749999999994
+}
+},
+{
+"t": {
+"cover": 1809,
+"low": 4,
+"high": 187,
+"median_length": 2.0770789960569385
+},
+"percentile": {
+"cover": 1815,
+"low": 19,
+"high": 166,
+"median_length": 2.0392
+},
+"basic": {
+"cover": 1777,
+"low": 2,
+"high": 221,
+"median_length": 2.0392
+},
+"studentized": {
+"cover": 1854,
+"low": 43,
+"high": 103,
+"median_length": 2.4485220275583
+},
+"BCa": {
+"cover": 1830,
+"low": 55,
+"high": 115,
+"median_length": 2.218325
+}
+},
+{
+"t": {
+"cover": 1764,
+"low": 7,
+"high": 229,
+"median_length": 2.039237643037122
+},
+"percentile": {
+"cover": 1776,
+"low": 20,
+"high": 204,
+"median_length": 2.0090250000000003
+},
+"basic": {
+"cover": 1736,
+"low": 3,
+"high": 261,
+"median_length": 2.0090250000000003
+},
+"studentized": {
+"cover": 1835,
+"low": 39,
+"high": 126,
+"median_length": 2.4089438940442123
+},
+"BCa": {
+"cover": 1807,
+"low": 55,
+"high": 138,
+"median_length": 2.1923
+}
+},
+{
+"t": {
+"cover": 1795,
+"low": 7,
+"high": 198,
+"median_length": 2.0807585265564104
+},
+"percentile": {
+"cover": 1815,
+"low": 14,
+"high": 171,
+"median_length": 2.040125
+},
+"basic": {
+"cover": 1768,
+"low": 3,
+"high": 229,
+"median_length": 2.0401249999999997
+},
+"studentized": {
+"cover": 1873,
+"low": 40,
+"high": 87,
+"median_length": 2.4465502103363885
+},
+"BCa": {
+"cover": 1845,
+"low": 48,
+"high": 107,
+"median_length": 2.2245750000000006
+}
+},
+{
+"t": {
+"cover": 1803,
+"low": 4,
+"high": 193,
+"median_length": 2.0759613047357535
+},
+"percentile": {
+"cover": 1810,
+"low": 13,
+"high": 177,
+"median_length": 2.0345500000000003
+},
+"basic": {
+"cover": 1755,
+"low": 3,
+"high": 242,
+"median_length": 2.0345500000000003
+},
+"studentized": {
+"cover": 1868,
+"low": 32,
+"high": 100,
+"median_length": 2.478034897767864
+},
+"BCa": {
+"cover": 1842,
+"low": 45,
+"high": 113,
+"median_length": 2.2403000000000004
+}
+},
+{
+"t": {
+"cover": 1791,
+"low": 8,
+"high": 201,
+"median_length": 2.048091780652957
+},
+"percentile": {
+"cover": 1801,
+"low": 23,
+"high": 176,
+"median_length": 2.0219000000000005
+},
+"basic": {
+"cover": 1751,
+"low": 6,
+"high": 243,
+"median_length": 2.0219000000000005
+},
+"studentized": {
+"cover": 1849,
+"low": 49,
+"high": 102,
+"median_length": 2.41879152391315
+},
+"BCa": {
+"cover": 1817,
+"low": 63,
+"high": 120,
+"median_length": 2.2035
+}
+},
+{
+"t": {
+"cover": 1805,
+"low": 7,
+"high": 188,
+"median_length": 2.0691432249536517
+},
+"percentile": {
+"cover": 1817,
+"low": 16,
+"high": 167,
+"median_length": 2.0471250000000003
+},
+"basic": {
+"cover": 1766,
+"low": 3,
+"high": 231,
+"median_length": 2.0471250000000003
+},
+"studentized": {
+"cover": 1856,
+"low": 37,
+"high": 107,
+"median_length": 2.440892195525894
+},
+"BCa": {
+"cover": 1827,
+"low": 54,
+"high": 119,
+"median_length": 2.234075
+}
+},
+{
+"t": {
+"cover": 1802,
+"low": 4,
+"high": 194,
+"median_length": 2.0199820300368247
+},
+"percentile": {
+"cover": 1810,
+"low": 13,
+"high": 177,
+"median_length": 1.9869500000000004
+},
+"basic": {
+"cover": 1770,
+"low": 3,
+"high": 227,
+"median_length": 1.9869500000000007
+},
+"studentized": {
+"cover": 1856,
+"low": 36,
+"high": 108,
+"median_length": 2.382109050481767
+},
+"BCa": {
+"cover": 1831,
+"low": 49,
+"high": 120,
+"median_length": 2.1506000000000007
+}
+},
+{
+"t": {
+"cover": 1798,
+"low": 11,
+"high": 191,
+"median_length": 2.0562786460338636
+},
+"percentile": {
+"cover": 1803,
+"low": 21,
+"high": 176,
+"median_length": 2.032725
+},
+"basic": {
+"cover": 1764,
+"low": 6,
+"high": 230,
+"median_length": 2.032725
+},
+"studentized": {
+"cover": 1847,
+"low": 39,
+"high": 114,
+"median_length": 2.423628813215486
+},
+"BCa": {
+"cover": 1815,
+"low": 53,
+"high": 132,
+"median_length": 2.2181500000000005
+}
+},
+{
+"t": {
+"cover": 1802,
+"low": 7,
+"high": 191,
+"median_length": 2.0620557704757134
+},
+"percentile": {
+"cover": 1802,
+"low": 25,
+"high": 173,
+"median_length": 2.028225
+},
+"basic": {
+"cover": 1766,
+"low": 4,
+"high": 230,
+"median_length": 2.0282250000000004
+},
+"studentized": {
+"cover": 1863,
+"low": 33,
+"high": 104,
+"median_length": 2.4504390728728325
+},
+"BCa": {
+"cover": 1846,
+"low": 40,
+"high": 114,
+"median_length": 2.2288999999999994
+}
+},
+{
+"t": {
+"cover": 1789,
+"low": 6,
+"high": 205,
+"median_length": 2.042502326672821
+},
+"percentile": {
+"cover": 1796,
+"low": 23,
+"high": 181,
+"median_length": 2.0082499999999994
+},
+"basic": {
+"cover": 1744,
+"low": 2,
+"high": 254,
+"median_length": 2.0082499999999994
+},
+"studentized": {
+"cover": 1852,
+"low": 36,
+"high": 112,
+"median_length": 2.4130073396504805
+},
+"BCa": {
+"cover": 1834,
+"low": 46,
+"high": 120,
+"median_length": 2.1947
+}
+},
+{
+"t": {
+"cover": 1809,
+"low": 10,
+"high": 181,
+"median_length": 2.0928114119212227
+},
+"percentile": {
+"cover": 1817,
+"low": 28,
+"high": 155,
+"median_length": 2.0520250000000004
+},
+"basic": {
+"cover": 1779,
+"low": 7,
+"high": 214,
+"median_length": 2.0520250000000004
+},
+"studentized": {
+"cover": 1869,
+"low": 45,
+"high": 86,
+"median_length": 2.4696081315425444
+},
+"BCa": {
+"cover": 1834,
+"low": 68,
+"high": 98,
+"median_length": 2.2406
+}
+},
+{
+"t": {
+"cover": 1790,
+"low": 11,
+"high": 199,
+"median_length": 2.095634081148259
+},
+"percentile": {
+"cover": 1805,
+"low": 24,
+"high": 171,
+"median_length": 2.059100000000001
+},
+"basic": {
+"cover": 1756,
+"low": 8,
+"high": 236,
+"median_length": 2.059100000000001
+},
+"studentized": {
+"cover": 1842,
+"low": 43,
+"high": 115,
+"median_length": 2.46330193214097
+},
+"BCa": {
+"cover": 1815,
+"low": 59,
+"high": 126,
+"median_length": 2.2455500000000006
+}
+},
+{
+"t": {
+"cover": 1796,
+"low": 4,
+"high": 200,
+"median_length": 2.0532069207483565
+},
+"percentile": {
+"cover": 1802,
+"low": 15,
+"high": 183,
+"median_length": 2.009475
+},
+"basic": {
+"cover": 1764,
+"low": 2,
+"high": 234,
+"median_length": 2.009475
+},
+"studentized": {
+"cover": 1851,
+"low": 41,
+"high": 108,
+"median_length": 2.436283330667881
+},
+"BCa": {
+"cover": 1832,
+"low": 49,
+"high": 119,
+"median_length": 2.198575
+}
+},
+{
+"t": {
+"cover": 1800,
+"low": 5,
+"high": 195,
+"median_length": 2.076932948071551
+},
+"percentile": {
+"cover": 1797,
+"low": 26,
+"high": 177,
+"median_length": 2.0401499999999997
+},
+"basic": {
+"cover": 1757,
+"low": 4,
+"high": 239,
+"median_length": 2.04015
+},
+"studentized": {
+"cover": 1845,
+"low": 45,
+"high": 110,
+"median_length": 2.451599887015419
+},
+"BCa": {
+"cover": 1820,
+"low": 54,
+"high": 126,
+"median_length": 2.2272749999999997
+}
+},
+{
+"t": {
+"cover": 1804,
+"low": 9,
+"high": 187,
+"median_length": 2.083713125651636
+},
+"percentile": {
+"cover": 1809,
+"low": 26,
+"high": 165,
+"median_length": 2.044575
+},
+"basic": {
+"cover": 1767,
+"low": 5,
+"high": 228,
+"median_length": 2.044575
+},
+"studentized": {
+"cover": 1861,
+"low": 38,
+"high": 101,
+"median_length": 2.458318536724577
+},
+"BCa": {
+"cover": 1829,
+"low": 56,
+"high": 115,
+"median_length": 2.2341749999999996
+}
+},
+{
+"t": {
+"cover": 1811,
+"low": 7,
+"high": 182,
+"median_length": 2.0106027596591867
+},
+"percentile": {
+"cover": 1816,
+"low": 15,
+"high": 169,
+"median_length": 1.9776499999999997
+},
+"basic": {
+"cover": 1766,
+"low": 4,
+"high": 230,
+"median_length": 1.9776499999999997
+},
+"studentized": {
+"cover": 1877,
+"low": 28,
+"high": 95,
+"median_length": 2.36850374844982
+},
+"BCa": {
+"cover": 1849,
+"low": 37,
+"high": 114,
+"median_length": 2.157574999999999
+}
+},
+{
+"t": {
+"cover": 1812,
+"low": 9,
+"high": 179,
+"median_length": 2.083243327234549
+},
+"percentile": {
+"cover": 1821,
+"low": 19,
+"high": 160,
+"median_length": 2.05625
+},
+"basic": {
+"cover": 1776,
+"low": 3,
+"high": 221,
+"median_length": 2.0562499999999995
+},
+"studentized": {
+"cover": 1868,
+"low": 39,
+"high": 93,
+"median_length": 2.4665779366874876
+},
+"BCa": {
+"cover": 1837,
+"low": 56,
+"high": 107,
+"median_length": 2.2388250000000003
+}
+},
+{
+"t": {
+"cover": 1808,
+"low": 5,
+"high": 187,
+"median_length": 2.066800408496805
+},
+"percentile": {
+"cover": 1808,
+"low": 21,
+"high": 171,
+"median_length": 2.0397
+},
+"basic": {
+"cover": 1765,
+"low": 3,
+"high": 232,
+"median_length": 2.0396999999999994
+},
+"studentized": {
+"cover": 1848,
+"low": 41,
+"high": 111,
+"median_length": 2.447531404068422
+},
+"BCa": {
+"cover": 1833,
+"low": 51,
+"high": 116,
+"median_length": 2.2274249999999998
+}
+},
+{
+"t": {
+"cover": 1796,
+"low": 3,
+"high": 201,
+"median_length": 2.078921888561516
+},
+"percentile": {
+"cover": 1806,
+"low": 16,
+"high": 178,
+"median_length": 2.0378249999999993
+},
+"basic": {
+"cover": 1771,
+"low": 2,
+"high": 227,
+"median_length": 2.0378249999999993
+},
+"studentized": {
+"cover": 1866,
+"low": 41,
+"high": 93,
+"median_length": 2.4639357342558834
+},
+"BCa": {
+"cover": 1839,
+"low": 52,
+"high": 109,
+"median_length": 2.2342000000000004
+}
+},
+{
+"t": {
+"cover": 1797,
+"low": 9,
+"high": 194,
+"median_length": 2.1014372091384317
+},
+"percentile": {
+"cover": 1810,
+"low": 17,
+"high": 173,
+"median_length": 2.0676500000000004
+},
+"basic": {
+"cover": 1764,
+"low": 5,
+"high": 231,
+"median_length": 2.06765
+},
+"studentized": {
+"cover": 1860,
+"low": 38,
+"high": 102,
+"median_length": 2.4911763848465514
+},
+"BCa": {
+"cover": 1822,
+"low": 57,
+"high": 121,
+"median_length": 2.2618
+}
+},
+{
+"t": {
+"cover": 1801,
+"low": 7,
+"high": 192,
+"median_length": 2.0810606004235526
+},
+"percentile": {
+"cover": 1800,
+"low": 28,
+"high": 172,
+"median_length": 2.04645
+},
+"basic": {
+"cover": 1773,
+"low": 4,
+"high": 223,
+"median_length": 2.04645
+},
+"studentized": {
+"cover": 1858,
+"low": 40,
+"high": 102,
+"median_length": 2.44554619879002
+},
+"BCa": {
+"cover": 1836,
+"low": 52,
+"high": 112,
+"median_length": 2.2206
+}
+},
+{
+"t": {
+"cover": 1805,
+"low": 7,
+"high": 188,
+"median_length": 2.065257506697691
+},
+"percentile": {
+"cover": 1818,
+"low": 22,
+"high": 160,
+"median_length": 2.0362249999999995
+},
+"basic": {
+"cover": 1766,
+"low": 4,
+"high": 230,
+"median_length": 2.0362249999999995
+},
+"studentized": {
+"cover": 1853,
+"low": 41,
+"high": 106,
+"median_length": 2.4253562997870874
+},
+"BCa": {
+"cover": 1833,
+"low": 54,
+"high": 113,
+"median_length": 2.223575
+}
+},
+{
+"t": {
+"cover": 1796,
+"low": 6,
+"high": 198,
+"median_length": 2.065797628320733
+},
+"percentile": {
+"cover": 1807,
+"low": 17,
+"high": 176,
+"median_length": 2.0363999999999995
+},
+"basic": {
+"cover": 1760,
+"low": 4,
+"high": 236,
+"median_length": 2.0363999999999995
+},
+"studentized": {
+"cover": 1857,
+"low": 32,
+"high": 111,
+"median_length": 2.451245625641063
+},
+"BCa": {
+"cover": 1829,
+"low": 49,
+"high": 122,
+"median_length": 2.2292999999999994
+}
+}
+],
+"400": [
+{
+"t": {
+"cover": 1837,
+"low": 11,
+"high": 152,
+"median_length": 1.519574296357715
+},
+"percentile": {
+"cover": 1839,
+"low": 24,
+"high": 137,
+"median_length": 1.5107875000000006
+},
+"basic": {
+"cover": 1809,
+"low": 6,
+"high": 185,
+"median_length": 1.5107875000000006
+},
+"studentized": {
+"cover": 1880,
+"low": 49,
+"high": 71,
+"median_length": 1.6710295795872205
+},
+"BCa": {
+"cover": 1856,
+"low": 61,
+"high": 83,
+"median_length": 1.5868875000000002
+}
+},
+{
+"t": {
+"cover": 1850,
+"low": 17,
+"high": 133,
+"median_length": 1.5196204243195695
+},
+"percentile": {
+"cover": 1858,
+"low": 24,
+"high": 118,
+"median_length": 1.508
+},
+"basic": {
+"cover": 1838,
+"low": 9,
+"high": 153,
+"median_length": 1.508
+},
+"studentized": {
+"cover": 1879,
+"low": 50,
+"high": 71,
+"median_length": 1.6799602570786207
+},
+"BCa": {
+"cover": 1865,
+"low": 58,
+"high": 77,
+"median_length": 1.5790875000000004
+}
+},
+{
+"t": {
+"cover": 1851,
+"low": 15,
+"high": 134,
+"median_length": 1.5312777158136668
+},
+"percentile": {
+"cover": 1855,
+"low": 24,
+"high": 121,
+"median_length": 1.5184250000000001
+},
+"basic": {
+"cover": 1824,
+"low": 11,
+"high": 165,
+"median_length": 1.5184250000000001
+},
+"studentized": {
+"cover": 1890,
+"low": 38,
+"high": 72,
+"median_length": 1.6893757207699562
+},
+"BCa": {
+"cover": 1870,
+"low": 42,
+"high": 88,
+"median_length": 1.5916374999999998
+}
+},
+{
+"t": {
+"cover": 1833,
+"low": 17,
+"high": 150,
+"median_length": 1.5360610521830482
+},
+"percentile": {
+"cover": 1846,
+"low": 27,
+"high": 127,
+"median_length": 1.521575
+},
+"basic": {
+"cover": 1818,
+"low": 12,
+"high": 170,
+"median_length": 1.521575
+},
+"studentized": {
+"cover": 1880,
+"low": 48,
+"high": 72,
+"median_length": 1.6861041135571893
+},
+"BCa": {
+"cover": 1857,
+"low": 59,
+"high": 84,
+"median_length": 1.5943000000000005
+}
+},
+{
+"t": {
+"cover": 1854,
+"low": 13,
+"high": 133,
+"median_length": 1.5003023361594159
+},
+"percentile": {
+"cover": 1860,
+"low": 22,
+"high": 118,
+"median_length": 1.4931500000000004
+},
+"basic": {
+"cover": 1832,
+"low": 6,
+"high": 162,
+"median_length": 1.4931500000000009
+},
+"studentized": {
+"cover": 1891,
+"low": 38,
+"high": 71,
+"median_length": 1.6510520572165217
+},
+"BCa": {
+"cover": 1871,
+"low": 50,
+"high": 79,
+"median_length": 1.5696749999999988
+}
+},
+{
+"t": {
+"cover": 1849,
+"low": 6,
+"high": 145,
+"median_length": 1.5222977071847845
+},
+"percentile": {
+"cover": 1857,
+"low": 15,
+"high": 128,
+"median_length": 1.5066374999999999
+},
+"basic": {
+"cover": 1821,
+"low": 4,
+"high": 175,
+"median_length": 1.5066374999999996
+},
+"studentized": {
+"cover": 1893,
+"low": 36,
+"high": 71,
+"median_length": 1.680600163402741
+},
+"BCa": {
+"cover": 1874,
+"low": 44,
+"high": 82,
+"median_length": 1.5832374999999996
+}
+},
+{
+"t": {
+"cover": 1836,
+"low": 14,
+"high": 150,
+"median_length": 1.5047320052370299
+},
+"percentile": {
+"cover": 1840,
+"low": 30,
+"high": 130,
+"median_length": 1.4906875
+},
+"basic": {
+"cover": 1814,
+"low": 8,
+"high": 178,
+"median_length": 1.4906875
+},
+"studentized": {
+"cover": 1885,
+"low": 48,
+"high": 67,
+"median_length": 1.659063860782367
+},
+"BCa": {
+"cover": 1861,
+"low": 58,
+"high": 81,
+"median_length": 1.5656874999999997
+}
+},
+{
+"t": {
+"cover": 1860,
+"low": 13,
+"high": 127,
+"median_length": 1.527150283129723
+},
+"percentile": {
+"cover": 1862,
+"low": 32,
+"high": 106,
+"median_length": 1.5126125
+},
+"basic": {
+"cover": 1848,
+"low": 8,
+"high": 144,
+"median_length": 1.5126125000000004
+},
+"studentized": {
+"cover": 1875,
+"low": 57,
+"high": 68,
+"median_length": 1.6830549374136237
+},
+"BCa": {
+"cover": 1863,
+"low": 64,
+"high": 73,
+"median_length": 1.5918125
+}
+},
+{
+"t": {
+"cover": 1842,
+"low": 16,
+"high": 142,
+"median_length": 1.5155846344281845
+},
+"percentile": {
+"cover": 1846,
+"low": 27,
+"high": 127,
+"median_length": 1.5008625000000004
+},
+"basic": {
+"cover": 1813,
+"low": 12,
+"high": 175,
+"median_length": 1.5008625000000007
+},
+"studentized": {
+"cover": 1871,
+"low": 48,
+"high": 81,
+"median_length": 1.6647415375893946
+},
+"BCa": {
+"cover": 1847,
+"low": 57,
+"high": 96,
+"median_length": 1.5723874999999996
+}
+},
+{
+"t": {
+"cover": 1829,
+"low": 13,
+"high": 158,
+"median_length": 1.515447947821998
+},
+"percentile": {
+"cover": 1833,
+"low": 29,
+"high": 138,
+"median_length": 1.5109249999999996
+},
+"basic": {
+"cover": 1803,
+"low": 10,
+"high": 187,
+"median_length": 1.5109249999999999
+},
+"studentized": {
+"cover": 1867,
+"low": 47,
+"high": 86,
+"median_length": 1.6784688810537771
+},
+"BCa": {
+"cover": 1849,
+"low": 56,
+"high": 95,
+"median_length": 1.5871375000000003
+}
+},
+{
+"t": {
+"cover": 1848,
+"low": 14,
+"high": 138,
+"median_length": 1.5181611638451504
+},
+"percentile": {
+"cover": 1849,
+"low": 25,
+"high": 126,
+"median_length": 1.511775
+},
+"basic": {
+"cover": 1819,
+"low": 8,
+"high": 173,
+"median_length": 1.511775
+},
+"studentized": {
+"cover": 1871,
+"low": 50,
+"high": 79,
+"median_length": 1.686127419407445
+},
+"BCa": {
+"cover": 1857,
+"low": 57,
+"high": 86,
+"median_length": 1.5844875000000007
+}
+},
+{
+"t": {
+"cover": 1835,
+"low": 11,
+"high": 154,
+"median_length": 1.4989311314235427
+},
+"percentile": {
+"cover": 1853,
+"low": 22,
+"high": 125,
+"median_length": 1.486875
+},
+"basic": {
+"cover": 1813,
+"low": 8,
+"high": 179,
+"median_length": 1.486875
+},
+"studentized": {
+"cover": 1882,
+"low": 35,
+"high": 83,
+"median_length": 1.6540039654962901
+},
+"BCa": {
+"cover": 1870,
+"low": 39,
+"high": 91,
+"median_length": 1.5591875
+}
+},
+{
+"t": {
+"cover": 1853,
+"low": 13,
+"high": 134,
+"median_length": 1.5378058803292567
+},
+"percentile": {
+"cover": 1860,
+"low": 26,
+"high": 114,
+"median_length": 1.5255499999999997
+},
+"basic": {
+"cover": 1823,
+"low": 11,
+"high": 166,
+"median_length": 1.52555
+},
+"studentized": {
+"cover": 1883,
+"low": 48,
+"high": 69,
+"median_length": 1.6906939002232133
+},
+"BCa": {
+"cover": 1869,
+"low": 57,
+"high": 74,
+"median_length": 1.6011499999999996
+}
+},
+{
+"t": {
+"cover": 1847,
+"low": 20,
+"high": 133,
+"median_length": 1.5254726385547823
+},
+"percentile": {
+"cover": 1859,
+"low": 28,
+"high": 113,
+"median_length": 1.5144875
+},
+"basic": {
+"cover": 1834,
+"low": 11,
+"high": 155,
+"median_length": 1.5144875
+},
+"studentized": {
+"cover": 1878,
+"low": 52,
+"high": 70,
+"median_length": 1.6818108103206724
+},
+"BCa": {
+"cover": 1867,
+"low": 58,
+"high": 75,
+"median_length": 1.5912124999999997
+}
+},
+{
+"t": {
+"cover": 1836,
+"low": 12,
+"high": 152,
+"median_length": 1.5159357437695273
+},
+"percentile": {
+"cover": 1842,
+"low": 25,
+"high": 133,
+"median_length": 1.5042125
+},
+"basic": {
+"cover": 1805,
+"low": 9,
+"high": 186,
+"median_length": 1.5042125
+},
+"studentized": {
+"cover": 1884,
+"low": 40,
+"high": 76,
+"median_length": 1.6719180877588633
+},
+"BCa": {
+"cover": 1858,
+"low": 51,
+"high": 91,
+"median_length": 1.5843375
+}
+},
+{
+"t": {
+"cover": 1827,
+"low": 13,
+"high": 160,
+"median_length": 1.5116037540702785
+},
+"percentile": {
+"cover": 1828,
+"low": 28,
+"high": 144,
+"median_length": 1.4991624999999995
+},
+"basic": {
+"cover": 1806,
+"low": 8,
+"high": 186,
+"median_length": 1.4991624999999997
+},
+"studentized": {
+"cover": 1860,
+"low": 57,
+"high": 83,
+"median_length": 1.6632864776415135
+},
+"BCa": {
+"cover": 1832,
+"low": 72,
+"high": 96,
+"median_length": 1.57845
+}
+},
+{
+"t": {
+"cover": 1832,
+"low": 9,
+"high": 159,
+"median_length": 1.5243129568486367
+},
+"percentile": {
+"cover": 1836,
+"low": 18,
+"high": 146,
+"median_length": 1.5111124999999999
+},
+"basic": {
+"cover": 1812,
+"low": 6,
+"high": 182,
+"median_length": 1.5111124999999999
+},
+"studentized": {
+"cover": 1861,
+"low": 51,
+"high": 88,
+"median_length": 1.6777228849421306
+},
+"BCa": {
+"cover": 1838,
+"low": 61,
+"high": 101,
+"median_length": 1.5854624999999996
+}
+},
+{
+"t": {
+"cover": 1808,
+"low": 16,
+"high": 176,
+"median_length": 1.5081060332567622
+},
+"percentile": {
+"cover": 1823,
+"low": 27,
+"high": 150,
+"median_length": 1.4993625000000006
+},
+"basic": {
+"cover": 1791,
+"low": 10,
+"high": 199,
+"median_length": 1.4993625000000006
+},
+"studentized": {
+"cover": 1869,
+"low": 43,
+"high": 88,
+"median_length": 1.6514731694159224
+},
+"BCa": {
+"cover": 1855,
+"low": 48,
+"high": 97,
+"median_length": 1.5700749999999997
+}
+},
+{
+"t": {
+"cover": 1837,
+"low": 18,
+"high": 145,
+"median_length": 1.5090796899529637
+},
+"percentile": {
+"cover": 1841,
+"low": 30,
+"high": 129,
+"median_length": 1.4992499999999989
+},
+"basic": {
+"cover": 1819,
+"low": 11,
+"high": 170,
+"median_length": 1.499249999999999
+},
+"studentized": {
+"cover": 1875,
+"low": 50,
+"high": 75,
+"median_length": 1.6670995946605147
+},
+"BCa": {
+"cover": 1855,
+"low": 63,
+"high": 82,
+"median_length": 1.5686500000000005
+}
+},
+{
+"t": {
+"cover": 1835,
+"low": 17,
+"high": 148,
+"median_length": 1.52407805908532
+},
+"percentile": {
+"cover": 1843,
+"low": 26,
+"high": 131,
+"median_length": 1.5015
+},
+"basic": {
+"cover": 1816,
+"low": 10,
+"high": 174,
+"median_length": 1.5015
+},
+"studentized": {
+"cover": 1877,
+"low": 43,
+"high": 80,
+"median_length": 1.6768707002761285
+},
+"BCa": {
+"cover": 1857,
+"low": 55,
+"high": 88,
+"median_length": 1.5790875
+}
+},
+{
+"t": {
+"cover": 1846,
+"low": 10,
+"high": 144,
+"median_length": 1.5180557075799666
+},
+"percentile": {
+"cover": 1848,
+"low": 23,
+"high": 129,
+"median_length": 1.5042125000000002
+},
+"basic": {
+"cover": 1820,
+"low": 7,
+"high": 173,
+"median_length": 1.5042125
+},
+"studentized": {
+"cover": 1882,
+"low": 42,
+"high": 76,
+"median_length": 1.6642133955508833
+},
+"BCa": {
+"cover": 1860,
+"low": 54,
+"high": 86,
+"median_length": 1.5768749999999996
+}
+},
+{
+"t": {
+"cover": 1844,
+"low": 12,
+"high": 144,
+"median_length": 1.5242039541483814
+},
+"percentile": {
+"cover": 1857,
+"low": 17,
+"high": 126,
+"median_length": 1.5120874999999996
+},
+"basic": {
+"cover": 1824,
+"low": 8,
+"high": 168,
+"median_length": 1.5120874999999998
+},
+"studentized": {
+"cover": 1879,
+"low": 51,
+"high": 70,
+"median_length": 1.683620007330344
+},
+"BCa": {
+"cover": 1854,
+"low": 67,
+"high": 79,
+"median_length": 1.5868874999999998
+}
+},
+{
+"t": {
+"cover": 1833,
+"low": 20,
+"high": 147,
+"median_length": 1.5129585409581798
+},
+"percentile": {
+"cover": 1833,
+"low": 29,
+"high": 138,
+"median_length": 1.5009500000000002
+},
+"basic": {
+"cover": 1820,
+"low": 9,
+"high": 171,
+"median_length": 1.5009500000000005
+},
+"studentized": {
+"cover": 1863,
+"low": 55,
+"high": 82,
+"median_length": 1.6659236625863503
+},
+"BCa": {
+"cover": 1841,
+"low": 65,
+"high": 94,
+"median_length": 1.5825750000000003
+}
+},
+{
+"t": {
+"cover": 1835,
+"low": 15,
+"high": 150,
+"median_length": 1.5378450297140642
+},
+"percentile": {
+"cover": 1840,
+"low": 25,
+"high": 135,
+"median_length": 1.52355
+},
+"basic": {
+"cover": 1816,
+"low": 8,
+"high": 176,
+"median_length": 1.5235499999999997
+},
+"studentized": {
+"cover": 1875,
+"low": 45,
+"high": 80,
+"median_length": 1.6905950240444632
+},
+"BCa": {
+"cover": 1856,
+"low": 55,
+"high": 89,
+"median_length": 1.5976125000000003
+}
+},
+{
+"t": {
+"cover": 1845,
+"low": 10,
+"high": 145,
+"median_length": 1.509421991715072
+},
+"percentile": {
+"cover": 1854,
+"low": 24,
+"high": 122,
+"median_length": 1.4996625000000001
+},
+"basic": {
+"cover": 1825,
+"low": 7,
+"high": 168,
+"median_length": 1.4996625000000003
+},
+"studentized": {
+"cover": 1889,
+"low": 42,
+"high": 69,
+"median_length": 1.6701164978797007
+},
+"BCa": {
+"cover": 1865,
+"low": 52,
+"high": 83,
+"median_length": 1.5760875
+}
+},
+{
+"t": {
+"cover": 1862,
+"low": 7,
+"high": 131,
+"median_length": 1.5160500139693207
+},
+"percentile": {
+"cover": 1863,
+"low": 22,
+"high": 115,
+"median_length": 1.5103375000000003
+},
+"basic": {
+"cover": 1841,
+"low": 4,
+"high": 155,
+"median_length": 1.5103375000000003
+},
+"studentized": {
+"cover": 1882,
+"low": 44,
+"high": 74,
+"median_length": 1.6803464113110518
+},
+"BCa": {
+"cover": 1871,
+"low": 49,
+"high": 80,
+"median_length": 1.5869374999999997
+}
+},
+{
+"t": {
+"cover": 1832,
+"low": 15,
+"high": 153,
+"median_length": 1.5163250373377075
+},
+"percentile": {
+"cover": 1841,
+"low": 21,
+"high": 138,
+"median_length": 1.49765
+},
+"basic": {
+"cover": 1813,
+"low": 10,
+"high": 177,
+"median_length": 1.4976500000000001
+},
+"studentized": {
+"cover": 1876,
+"low": 43,
+"high": 81,
+"median_length": 1.6772617971746293
+},
+"BCa": {
+"cover": 1856,
+"low": 51,
+"high": 93,
+"median_length": 1.5809499999999994
+}
+},
+{
+"t": {
+"cover": 1846,
+"low": 18,
+"high": 136,
+"median_length": 1.5156468402992607
+},
+"percentile": {
+"cover": 1861,
+"low": 28,
+"high": 111,
+"median_length": 1.5065875000000002
+},
+"basic": {
+"cover": 1820,
+"low": 13,
+"high": 167,
+"median_length": 1.5065875000000002
+},
+"studentized": {
+"cover": 1889,
+"low": 50,
+"high": 61,
+"median_length": 1.67129162227008
+},
+"BCa": {
+"cover": 1864,
+"low": 62,
+"high": 74,
+"median_length": 1.57535
+}
+},
+{
+"t": {
+"cover": 1835,
+"low": 13,
+"high": 152,
+"median_length": 1.5188085234699593
+},
+"percentile": {
+"cover": 1842,
+"low": 21,
+"high": 137,
+"median_length": 1.5035750000000003
+},
+"basic": {
+"cover": 1811,
+"low": 7,
+"high": 182,
+"median_length": 1.5035750000000005
+},
+"studentized": {
+"cover": 1890,
+"low": 39,
+"high": 71,
+"median_length": 1.674779329300241
+},
+"BCa": {
+"cover": 1874,
+"low": 48,
+"high": 78,
+"median_length": 1.59015
+}
+},
+{
+"t": {
+"cover": 1821,
+"low": 12,
+"high": 167,
+"median_length": 1.508379679247911
+},
+"percentile": {
+"cover": 1837,
+"low": 17,
+"high": 146,
+"median_length": 1.5003874999999998
+},
+"basic": {
+"cover": 1799,
+"low": 6,
+"high": 195,
+"median_length": 1.5003875
+},
+"studentized": {
+"cover": 1871,
+"low": 34,
+"high": 95,
+"median_length": 1.670907781176847
+},
+"BCa": {
+"cover": 1856,
+"low": 39,
+"high": 105,
+"median_length": 1.5788375000000003
+}
+}
+]
+}
+}

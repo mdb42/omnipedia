@@ -21,7 +21,7 @@ For the [[anthropic-research|Constitutional AI thread]], the paper is the baseli
 - **Rejection sampling (RS).** Generating several responses and keeping the one a preference model scores highest.
 - **KL divergence from the initial policy.** A measure, written $D_{KL}(\pi \| \pi_0)$, of how far the trained policy $\pi$'s output distribution has moved from the starting model $\pi_0$. [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] defines the divergence and proves its properties.
 - **Alignment tax and bonus.** A loss, or gain, in benchmark performance caused by alignment training.
-- **Elo score.** A rating fitted from pairwise preferences. The paper relates win rates, Elo differences and PM scores by $\Delta\text{Elo} \approx 174 \times \Delta\text{PM score}$ (Section 2.4, equation 2.1).
+- **Elo score.** A rating fitted from pairwise preferences. The paper relates win rates, Elo differences and PM scores by $\Delta\text{Elo} \approx 174 \times \Delta\text{PM score}$ (Section 2.4, equation 2.1); the factor is $400/\ln 10$, as [[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]] shows.
 
 ## What the paper does
 

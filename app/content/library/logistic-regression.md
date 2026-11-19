@@ -54,7 +54,7 @@ $$p(x) = \frac{e^{b_0 + b_1 x}}{1 + e^{b_0 + b_1 x}} = \frac{1}{1 + e^{-(b_0 + b
 
 This is the **logistic function** (or **sigmoid**) applied to the linear predictor (James et al., 2021, eqs. 4.2 to 4.4). It traces an S-shaped curve. When $b_0 + b_1 x$ is large and positive, $p$ approaches 1; when it is large and negative, $p$ approaches 0; and $p = 0.5$ where $b_0 + b_1 x = 0$, at $x = -b_0/b_1$. The sign of $b_1$ sets the direction of the S and its size sets the steepness. The intercept fixes the log-odds at $x = 0$; the probability there is $1/(1 + e^{-b_0})$, above one half when $b_0 > 0$ and below when $b_0 < 0$.
 
-The name and the curve are old. Pierre-François Verhulst introduced the logistic function in the 1830s and 1840s as a model of population growth that levels off, and Joseph Berkson proposed it in 1944 for dose-response experiments, coining the term "logit" (Cramer, 2002). Cox (1958) developed the regression analysis of sequences of 0s and 1s whose probability depends on explanatory variables, the setting of this article.
+The name and the curve are old. Pierre-François Verhulst introduced the logistic function in the 1830s and 1840s as a model of population growth that levels off, and Joseph Berkson proposed it in 1944 for dose-response experiments, coining the term "logit" (Cramer, 2002). Cox (1958) developed the regression analysis of sequences of 0s and 1s whose probability depends on explanatory variables, the setting of this article. The same model without an intercept rates competitors from their wins and losses ([[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]]).
 
 ## Fitting by maximum likelihood
 

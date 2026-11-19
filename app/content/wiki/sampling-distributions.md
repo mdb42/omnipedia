@@ -34,7 +34,7 @@ This unit builds on earlier ones and leads into the rest of the course.
 - The next unit, [[confidence-intervals|Confidence Intervals]], turns the sampling distribution into an interval estimate. It begins with [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]], and [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean: z and t]] handles the usual case where $\sigma$ is estimated.
 - The sample proportion, a mean of zeros and ones, is treated in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 - In the library, [[a-statistical-approach-to-model-evaluations|A Statistical Approach to Model Evaluations]] applies the same standard error to the scores of language models on benchmark questions.
-- The information retrieval wiki's [[significance-testing|Significance Testing]] uses the bootstrap, which estimates a sampling distribution by resampling the data.
+- The information retrieval wiki's [[significance-testing|Significance Testing]] uses the bootstrap, which estimates a sampling distribution by resampling the data; [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]] proves when that estimate is consistent.
 
 ## References
 

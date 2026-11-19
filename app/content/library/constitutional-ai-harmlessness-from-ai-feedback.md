@@ -23,7 +23,7 @@ The paper explains the term in Section 1. A system can be made less harmful "ent
 - **SL-CAI and RL-CAI.** The two stages of the new method and the models they produce: supervised learning on self-revised responses, then reinforcement learning against a preference model trained partly on AI labels.
 - **Feedback model.** The model that reads a conversation, two candidate responses and a principle, and says which response is better.
 - **Chain of thought (CoT).** Prompting a model to write out its reasoning before answering.
-- **Elo score.** A rating fitted from many pairwise comparisons, as in chess. Only differences between Elo scores are meaningful.
+- **Elo score.** A rating fitted from many pairwise comparisons, as in chess. Only differences between Elo scores are meaningful ([[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]] explains why).
 - **Evasive response.** A response that avoids a sensitive request without engaging with it, such as "I can't answer that". The paper treats evasiveness as a failure distinct from harmfulness.
 
 ## What the paper does

@@ -207,7 +207,7 @@ Why does strong skewness hurt so much? The script's samples point to the third f
 
 The mechanism is easy to picture. With a long right tail, a sample that happens to miss the tail has both a low mean and a small standard deviation. Its interval is then too low and too narrow at once. So almost all the misses fall on one side: for the lognormal population at $n = 10$, 16.3% of intervals fell entirely below the true mean and 0.1% entirely above.
 
-For strongly skewed data, a transformation (often the logarithm, with the interval then describing the geometric mean) or a resampling method such as the [[bootstrap-method|bootstrap]] is usually a better choice. With very small samples, though, no method can make up for the missing information about the tail. [[significance-testing|Significance Testing]] works a bootstrap interval for a mean difference.
+For strongly skewed data, a transformation (often the logarithm, with the interval then describing the geometric mean) or a resampling method such as the [[bootstrap-method|bootstrap]] is usually a better choice; [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] measures how often bootstrap intervals cover the mean of a skewed population. With very small samples, though, no method can make up for the missing information about the tail. [[significance-testing|Significance Testing]] works a bootstrap interval for a mean difference.
 
 ## Choosing between z and t
 

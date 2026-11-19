@@ -43,7 +43,7 @@ The log loss has two further readings. It is the negative log-likelihood of the 
 
 ## Proper scoring rules
 
-Which loss should be used to compare probabilities? The deciding property is what each loss encourages. Suppose that for some mass the true probability of malignancy is $q$, and a forecaster reports $r$. The expected loss of the report is the loss if malignant, weighted by $q$, plus the loss if benign, weighted by $1 - q$. A loss is **proper** if the expected loss is minimized by reporting $r = q$, so that honesty is the best policy, and **strictly proper** if $q$ is the only minimizer (Gneiting and Raftery, 2007).
+Which loss should be used to compare probabilities? The deciding property is what each loss encourages. Suppose that for some mass the true probability of malignancy is $q$, and a forecaster reports $r$. The expected loss of the report is the loss if malignant, weighted by $q$, plus the loss if benign, weighted by $1 - q$. A loss is **proper** if the expected loss is minimized by reporting $r = q$, so that honesty is the best policy, and **strictly proper** if $q$ is the only minimizer (Gneiting and Raftery, 2007; [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]] proves which rules are proper and relates them to calibration).
 
 **Squared loss.** The expected loss is $E(r) = q(1 - r)^2 + (1 - q)\,r^2$. Its derivative is $-2q(1 - r) + 2(1 - q)\,r = 2(r - q)$, which is zero only at $r = q$, and the second derivative is positive. The Brier score is strictly proper.
 
