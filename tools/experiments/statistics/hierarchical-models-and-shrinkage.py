@@ -207,6 +207,16 @@ show('ill SSE raw', sse_raw, 0, near='raw')
 show('ill SSE EB', sse_eb, 0, near='partial pooling')
 show('ill SSE pooled', sse_pool, 0, near='pooled')
 small10 = order[:10]
+# the prior mean against the unweighted mean of the 51 raw rates
+unw = float(np.mean(raw)) * PER
+print(f'  unweighted mean of raw rates {unw:.1f} (prior mean {prior_mean*PER:.1f})')
+assert abs(unw - prior_mean * PER) < 1.0
+show('unweighted mean', unw, 1, near='unweighted average')
+# areas whose empirical Bayes rate is closer to the six-year rate than the raw rate (figure caption)
+closer = np.abs(post - tr) < np.abs(raw - tr)
+print(f'  closer: {int(closer[small10].sum())} of the 10 smallest, {int(closer.sum())} of 51')
+assert int(closer[small10].sum()) == 7 and int(closer.sum()) == 27
+OUT['window_closer'] = [int(closer[small10].sum()), int(closer.sum())]
 OUT['window'] = dict(start=[int(yr), int(wk)], a=a, b=b, states=STATES, d=d.tolist(), t=t.tolist(),
                      raw=(raw * PER).tolist(), eb=(post * PER).tolist(), truth=(tr * PER).tolist(),
                      prior_mean=prior_mean * PER)
@@ -216,8 +226,10 @@ res = {}
 for L in (1, 4, 13, 52):
     st = starts_for(L)
     rr, rs, rp, BW, BC, cur_raw, cur_eb, nwin = [], [], [], [], [], [], [], len(st)
+    starts_drawn = []
     for seed in range(1, 31):
-        s0 = int(np.random.default_rng(seed).choice(st))
+        s0 = int(np.random.default_rng(seed).choice(st))      # with replacement across seeds
+        starts_drawn.append(s0)
         d, t, tr = window(s0, L)
         a_, b_, _ = eb_gamma_poisson(d, t)
         raw_, post_ = d / t, (a_ + d) / (b_ + t)
@@ -234,7 +246,9 @@ for L in (1, 4, 13, 52):
         cur_eb.append((post_[top] - tr[top]) * PER)
     res[L] = dict(ratio=median_iqr(rr), small=median_iqr(rs), pool=median_iqr(rp), BW=median_iqr(BW),
                   BC=median_iqr(BC), cur_raw=median_iqr(cur_raw), cur_eb=median_iqr(cur_eb), nwin=nwin,
-                  wins=sum(1 for v in rr if v < 1))
+                  wins=sum(1 for v in rr if v < 1), distinct=len(set(starts_drawn)),
+                  pool_min=min(rp))
+    assert min(rp) > 1                     # complete pooling worse than raw in every window
     r = res[L]
     print(f'  L={L:>2} ({nwin} windows): EB/raw SSE {r["ratio"][0]:.3f} ({r["ratio"][1]:.3f}, {r["ratio"][2]:.3f}); '
           f'small ten {r["small"][0]:.3f} ({r["small"][1]:.3f}, {r["small"][2]:.3f}); pooled/raw '
@@ -320,7 +334,7 @@ def eb_normal_groups(y, s2, grp, ngrp):
 
 nh = {}
 for n in (400, 1000):
-    r_bb, r_ng, r_bb_small = [], [], []
+    r_bb, r_ng, r_n1, r_bb_small = [], [], [], []
     for seed in range(1, 31):
         idx = np.random.default_rng(seed).choice(len(A), n, replace=False)
         s = A.iloc[idx]
@@ -334,17 +348,22 @@ for n in (400, 1000):
         pa = np.array([x[age_of == k].sum() / mm[age_of == k].sum() for k in range(3)])
         s2 = (pa * (1 - pa))[age_of[ok]] / mm[ok]
         ng, _, _ = eb_normal_groups(rawc, s2, age_of[ok], 3)
+        # the same normal model and the same variances, with ONE common mean: isolates the center
+        n1, _, _ = eb_normal_groups(rawc, s2, np.zeros(int(ok.sum()), int), 1)
         tc = truth_c[ok]
         e = lambda v: float(np.sum((v - tc) ** 2))  # noqa: E731
         r_bb.append(e(bb) / e(rawc))
         r_ng.append(e(ng) / e(rawc))
+        r_n1.append(e(n1) / e(rawc))
         sm = mm[ok] < np.median(mm[ok])
         r_bb_small.append(float(np.sum((ng[sm] - tc[sm]) ** 2) / np.sum((rawc[sm] - tc[sm]) ** 2)))
-    nh[n] = dict(bb=median_iqr(r_bb), ng=median_iqr(r_ng), ngs=median_iqr(r_bb_small))
+    nh[n] = dict(bb=median_iqr(r_bb), ng=median_iqr(r_ng), n1=median_iqr(r_n1), ngs=median_iqr(r_bb_small),
+                 ng_half=sum(1 for v in r_ng if v < 0.5))
     print(f'  n {n}: beta-binomial/raw {nh[n]["bb"][0]:.3f} ({nh[n]["bb"][1]:.3f}, {nh[n]["bb"][2]:.3f}); '
+          f'normal one mean/raw {nh[n]["n1"][0]:.3f} ({nh[n]["n1"][1]:.3f}, {nh[n]["n1"][2]:.3f}); '
           f'normal by age/raw {nh[n]["ng"][0]:.3f} ({nh[n]["ng"][1]:.3f}, {nh[n]["ng"][2]:.3f}); '
-          f'small half {nh[n]["ngs"][0]:.3f}')
-    for k in ('bb', 'ng'):
+          f'small half {nh[n]["ngs"][0]:.3f}; age model below 1/2 in {nh[n]["ng_half"]}/30')
+    for k in ('bb', 'n1', 'ng'):
         mq = nh[n][k]
         for lab, v in zip(('median', 'q1', 'q3'), mq):
             show(f'nhanes {n} {k} {lab}', v, 3, near='|')
@@ -504,9 +523,21 @@ show('L1 curse EB', abs(res[1]['cur_eb'][0]), 1, near='fell short')
 assert res[1]['cur_eb'][0] < 0
 show('NHANES cells', G, 0, near='cells')
 for n in (400, 1000):
-    ctx(f'nhanes row {n}', f'| {n:,} adults | {fmt(nh[n]["bb"][0], 3)} ({fmt(nh[n]["bb"][1], 3)} to {fmt(nh[n]["bb"][2], 3)}) | '
-        f'{fmt(nh[n]["ng"][0], 3)} ({fmt(nh[n]["ng"][1], 3)} to {fmt(nh[n]["ng"][2], 3)}) |')
-    assert nh[n]['ng'][0] < 0.5
+    cell = lambda k: f'{fmt(nh[n][k][0], 3)} ({fmt(nh[n][k][1], 3)} to {fmt(nh[n][k][2], 3)})'  # noqa: E731
+    ctx(f'nhanes row {n}', f'| {n:,} adults | {cell("bb")} | {cell("n1")} | {cell("ng")} |')
+    assert nh[n]['ng'][0] < 0.5 and nh[n]['ng'][0] < nh[n]['n1'][0]
+    show(f'nhanes {n} age model below half', nh[n]['ng_half'], 0, near='of the 30')
+for L in (1, 4, 13, 52):
+    show(f'distinct windows {L}', res[L]['distinct'], 0, near='distinct')
+show('pooled ratio min L1', min(res[L]['pool'][0] for L in res), 2, near='Complete pooling')
+assert all(res[L]['pool_min'] > 1 for L in res)
+show('pooled ratio max', max(res[L]['pool'][0] for L in res), 1, near='for a year')
+show('windows total', 30 * len(res), 0, near='Complete pooling')
+for n in (400, 1000):
+    assert nh[n]['n1'][0] / nh[n]['ng'][0] > 1.9          # 'roughly halved'
+# Efron and Hastie's straight line (slope 0.22) at z = 5.29
+assert round(5.29 * 0.22, 1) == 1.2
+show('linear rule at 5.29', 5.29 * 0.22, 1, near='about')
 show('JS mle risk', JS_ROWS[0]['mle'][0], 2, near='9.97')
 assert all(abs(rw['mle'][0] - JS_ROWS[0]['mle'][0]) < 1e-12 for rw in JS_ROWS)
 assert all(rw['jsm+'][0] <= rw['jsm'][0] + 1e-9 for rw in JS_ROWS)

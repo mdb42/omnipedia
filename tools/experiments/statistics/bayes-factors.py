@@ -193,6 +193,25 @@ for n in (10, 100, 1000, 10_000, 100_000, 1_000_000):
     lind_table.append((n, b, b / (1 + b)))
     print(f'    n {n:>9,}: B01 {b:10.3f}  P(M0|x) {b/(1+b):.3f}')
 
+# how the WONDER comparison was chosen: all adjacent-year comparisons, 1999-2019, 11 age groups
+UA = rd.us_deaths_by_age(range(1999, 2020))
+pairs = []
+for jj in range(11):
+    for y in range(1999, 2019):
+        da, na_, _ = UA[y]
+        db, nb_, _ = UA[y + 1]
+        DD = da[jj] + db[jj]
+        pp0 = nb_[jj] / (na_[jj] + nb_[jj])
+        zz = (db[jj] - DD * pp0) / math.sqrt(DD * pp0 * (1 - pp0))
+        pairs.append((rd.AGES[jj], y, zz))
+near2 = [q for q in pairs if 1.9 <= abs(q[2]) <= 2.1]
+pos = [q for q in near2 if q[2] > 0]
+print(f'  {len(pairs)} adjacent-year comparisons; {len(near2)} with |z| in [1.9, 2.1]: '
+      f'{[(a_, y_, round(z_, 2)) for a_, y_, z_ in near2]}')
+assert len(pairs) == 220 and len(near2) == 5 and len(pos) == 1 and pos[0][:2] == ('45-54', 2010)
+show('pairs', len(pairs), 0, near='adjacent years')
+assert len(near2) == 5
+page.text('near-2 count', 'five', near='1.9 and 2.1')
 U = rd.us_deaths_by_age(range(2010, 2012))
 j = rd.AGES.index('45-54')
 d1, n1w = U[2010][0][j], U[2010][1][j]
@@ -363,6 +382,8 @@ show('p0', p0, 4, near='M_0')
 show('P(M1|x) 40-59 in Theorem 1', post40, 2, near='posterior probability of')
 show('P(M0|x) 40-59', 1 - post40, 2, near='posterior probability of equal')
 assert round(100 * (x1 / n1 - x2 / n2)) == 6
+assert (1 - Fr(1, 5)) ** 2 == Fr(64, 100)   # P(|p1 - p2| > 0.2) for independent uniforms
+show('P diff > 0.2', 100 * (1 - Fr(1, 5)) ** 2, 0, near='above 20 points')
 assert first3 == [0, 0, 0]
 page.text('product 40 forecasts', f'{float(prod):.2e}'.split('e')[0], near='10^{-11}')
 assert f'{float(prod):.2e}'.endswith('e-11')
