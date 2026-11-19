@@ -160,6 +160,8 @@ The cases below were run against the current index and describe current behavior
 
 ## Ranking with BM25F
 
+The full results page and the API rank free-text queries with a hybrid: this BM25F ranking fused by reciprocal rank fusion with a dense ranking from the same small bi-encoder that [[hybrid-retrieval|Hybrid Retrieval]] evaluates on this site's queries. The instant results and everything worked on this page are the BM25F ranking.
+
 BM25F combines a term's occurrences across the fields into one *pseudo term frequency* before applying BM25's saturation, rather than scoring each field separately and adding. The [[bm25f|BM25F]] article derives why; this section gives the formula as `SearchIndex._bm25f` computes it and then works one score through.
 
 For a term $t$ and a page $d$, each field $f$ contributes its weighted, length-normalized count,
@@ -258,7 +260,7 @@ step steer stemmer stem steepest steadili steadi steepli steep steven stern stey
 
 No title holds all sixteen, so neither title rule applies and the order rests on BM25F alone. *The Porter Stemmer* comes first (8.439), ahead of *Stemming and Lemmatization* (8.377), mostly because it uses *step*, for the five steps of the algorithm, more often. The list is in a code block, which the indexer skips. Written as prose, it would add to this page a term from the list that the Porter article never uses, and this page would rank first. Finishing the word brings the title rules back, since `porter stemmer` is an exact title.
 
-The instant results are deliberately simpler than the full search. They do no spelling correction: a word the site never uses matches nothing (the full results page still corrects it). They are hidden while the query contains quotes, parentheses, operators, a leading plus or minus, a field name or a star, since those need the server's parser. For everything else they rank exactly as the server does, and a test makes sure of it.
+The instant results are deliberately simpler than the full search. They do no spelling correction: a word the site never uses matches nothing (the full results page still corrects it). They are hidden while the query contains quotes, parentheses, operators, a leading plus or minus, a field name or a star, since those need the server's parser. For everything else they rank exactly as the server's BM25F does, and a test makes sure of it.
 
 ## Tests that hold it together
 
