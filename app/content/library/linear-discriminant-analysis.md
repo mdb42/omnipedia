@@ -192,7 +192,7 @@ With thousands of training adults, LDA and logistic regression differed by about
 
 ### Learning curves
 
-The asymptotic comparison says nothing about small samples. For training sets of $n$ adults, half of each sex, drawn without replacement and tested on all the other adults of the dataset, the script averaged the error over 20 training sets for each of 30 seeds. The table gives the median over seeds of these averages, with the interquartile range, and the number of the 600 training sets in which the two classes were completely separable by a hyperplane, so that the logistic estimate did not exist (checked by a linear program for strict separation; quasi-complete separation, which also prevents the estimate, is not counted, so the counts are lower bounds; the fitting routine then stops after its iteration limit with a large coefficient vector).
+The asymptotic comparison says nothing about small samples. For training sets of $n$ adults, half of each sex, drawn without replacement and tested on all the other adults of the dataset, the script averaged the error over 20 training sets for each of 30 seeds. The table gives the median over seeds of these averages, with the interquartile range, and the number of the 600 training sets in which the two classes were completely separable by a hyperplane, so that the logistic estimate did not exist (checked by a linear program for strict separation; quasi-complete separation, which also prevents the estimate, is not counted, so the counts are lower bounds; the fitting routine then stops when its convergence test is met, at a large coefficient vector).
 
 Height and weight:
 
@@ -217,7 +217,7 @@ Six measurements:
 Three observations, each about this experiment:
 
 - From 20 to 100 adults LDA erred less than logistic regression on both datasets, by up to 2.3 percentage points, and the gap closed as $n$ grew. That is the pattern the efficiency argument predicts, here for data that are only roughly normal.
-- With six measurements and 10 adults, LDA was the worse of the two. Its pooled covariance matrix then has $10 - 2 = 8$ degrees of freedom for 21 distinct entries, and its inverse is erratic. Logistic regression, whose training set was separable in at least 592 of the 600 draws, did better with that arbitrary hyperplane than LDA did with its noisy estimate.
+- With six measurements and 10 adults, LDA was the worse of the two. Its pooled covariance matrix then has $10 - 2 = 8$ degrees of freedom for 21 distinct entries, and its inverse is erratic. Logistic regression, whose training set was separable in at least 592 of the 600 draws, did better with those large-coefficient fits than LDA did with its noisy estimate.
 - At 400 adults the two were within a thousandth of each other, as in the cross-validation.
 
 **Example (does LDA need normal data?).** It is tempting to conclude that LDA should not be used on skewed measurements such as weight. The direction of Theorem 4 maximizes Fisher's criterion for any data, and Theorem 6 obtains it again from least squares; normality is needed only for the threshold to be optimal and for the error formula of Theorem 2. On these data, with weights skewed to the right, LDA matched logistic regression at large $n$ and beat it at moderate $n$. The lower error of QDA with plentiful data suggests that what costs LDA here is the unequal covariance of the two classes, though a single comparison does not isolate that cause.
