@@ -185,7 +185,7 @@ With $P = I$ ($r = N$) this is $(1 - (N - 2)/\lVert\mathbf{X}\rVert^2)\mathbf{X}
 $$\int_{-\infty}^{\infty} g(z)(z - \eta)\phi(z - \eta)\,dz = \Big[-g(z)\phi(z - \eta)\Big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} g'(z)\phi(z - \eta)\,dz.$$
 The boundary term is 0 because $g$ is bounded and $\phi(z - \eta) \to 0$ as $z \to \pm\infty$; both integrals converge because $g$ and $g'$ are bounded and $|z - \eta|\phi(z - \eta)$ is integrable. $\square$
 
-Efron and Hastie (2016, §7.5) report that Stein (1981) derived a simpler proof of the James-Stein theorem than the original. The proof below rests on Lemma 2.
+Efron and Hastie (2016, §7.5) report that Stein (1981) derived a simpler proof of the James-Stein theorem than the original. The proof below rests on Lemma 2. [[optimism-and-degrees-of-freedom|Optimism and Effective Degrees of Freedom]] proves the lemma for unbounded functions with finitely many corners (its Lemma 1) and derives from it Stein's unbiased risk estimate for a general fitting rule (its Theorem 4).
 
 **Theorem 2 (James-Stein).** If $r \ge 3$, then for every $\boldsymbol\theta \in \mathbb{R}^N$,
 

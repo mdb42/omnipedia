@@ -59,7 +59,7 @@ $$\|C - Z\|_2 \ge \sigma_{k+1} \qquad \text{and} \qquad \|C - Z\|_F \ge \sqrt{\s
 
 and $Z = C_k$ attains both bounds.
 
-Eckart and Young (1936) proved the Frobenius statement. The spectral statement is a case of Mirsky's (1960) extension to a family of norms, and the proof of it below follows the standard argument given in Golub and Van Loan (2013, §2.4, the section on the singular value decomposition). Here is the plan. First we compute the two errors of $C_k$ from the layers. Then we show that any matrix of rank at most $k$ must send to zero some vector that $C$ stretches by at least $\sigma_{k+1}$, which gives the spectral bound. Finally we apply the spectral bound once for each singular value of the error $C - Z$, which gives the Frobenius bound.
+Eckart and Young (1936) proved the Frobenius statement. Stewart (1993) reports that Schmidt had already proved the approximation result in 1907, for integral equations, as [[svd-in-statistics|The Singular Value Decomposition in Statistics]] notes; we keep the standard name. The spectral statement is a case of Mirsky's (1960) extension to a family of norms, and the proof of it below follows the standard argument given in Golub and Van Loan (2013, §2.4, the section on the singular value decomposition). Here is the plan. First we compute the two errors of $C_k$ from the layers. Then we show that any matrix of rank at most $k$ must send to zero some vector that $C$ stretches by at least $\sigma_{k+1}$, which gives the spectral bound. Finally we apply the spectral bound once for each singular value of the error $C - Z$, which gives the Frobenius bound.
 
 **The formal version.** The proof has four steps and uses only the facts about the SVD established above.
 
@@ -245,7 +245,7 @@ Whether this helps real searches takes a test collection to show.
 
 ## An experiment on Cranfield
 
-LSI was tested on the Cranfield collection of 1,400 aerodynamics abstracts and 225 queries, with the text processing of [[comparing-ranking-models|comparing ranking models]]. Documents and queries were weighted by logarithmic term frequency times IDF and normalized to unit length. That gives a $4{,}803 \times 1{,}400$ term-document matrix. The baseline is cosine similarity in the full space with the same weights.
+LSI was tested on the Cranfield collection (Cleverdon, 1967) of 1,400 aerodynamics abstracts and 225 queries, with the text processing of [[comparing-ranking-models|comparing ranking models]]. Documents and queries were weighted by logarithmic term frequency times IDF and normalized to unit length. That gives a $4{,}803 \times 1{,}400$ term-document matrix. The baseline is cosine similarity in the full space with the same weights.
 
 | Method | MAP | P@10 |
 |---|---|---|
@@ -360,6 +360,7 @@ What LSI cannot do is say what its numbers mean: its coordinates and approximate
 
 ## References
 
+- Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194. https://doi.org/10.1108/eb050097
 - Deerwester, S., Dumais, S. T., Furnas, G. W., Landauer, T. K., and Harshman, R. (1990). Indexing by latent semantic analysis. *Journal of the American Society for Information Science*, 41(6), 391–407.
 - Dumais, S. T. (1993). LSI meets TREC: A status report. In *Proceedings of the First Text REtrieval Conference (TREC-1)*, 137–152. NIST Special Publication 500-207.
 - Dumais, S. T. (1995). Latent semantic indexing (LSI): TREC-3 report. In *Proceedings of the Third Text REtrieval Conference (TREC-3)*, 219–230. NIST Special Publication 500-225.
@@ -368,3 +369,4 @@ What LSI cannot do is say what its numbers mean: its coordinates and approximate
 - Horn, R. A., and Johnson, C. R. (2013). *Matrix Analysis* (2nd ed.). Cambridge University Press.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 18. Cambridge University Press.
 - Mirsky, L. (1960). Symmetric gauge functions and unitarily invariant norms. *The Quarterly Journal of Mathematics*, 11(1), 50–59.
+- Stewart, G. W. (1993). On the early history of the singular value decomposition. *SIAM Review*, 35(4), 551–566. https://doi.org/10.1137/1035134. Read in its technical-report version: University of Maryland, TR-92-31 (CS-TR-2855), March 1992, http://hdl.handle.net/1903/566.

@@ -39,7 +39,7 @@ The unit is organized around one idea. The responses form a vector in $n$-dimens
 
 ## Where the unit leads
 
-[[generalized-linear-models|Generalized Linear Models]] replaces the normal errors and the identity link with exponential families and fits by iteratively reweighted least squares, which is a sequence of the weighted projections of this unit. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] asks how many columns a model should have, using the trace of the hat matrix as the number of parameters. [[study-design-and-causal-inference|Study Design, Sampling and Causal Inference]] asks when a regression coefficient measures an effect rather than a comparison.
+[[generalized-linear-models|Generalized Linear Models]] replaces the normal errors and the identity link with exponential families and fits by iteratively reweighted least squares, which is a sequence of the weighted projections of this unit. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] asks how many columns a model should have, using the trace of the hat matrix as the number of parameters. Its article [[optimism-and-degrees-of-freedom|Optimism and Effective Degrees of Freedom]] proves why the trace is the right count. [[study-design-and-causal-inference|Study Design, Sampling and Causal Inference]] asks when a regression coefficient measures an effect rather than a comparison.
 
 ## References
 
