@@ -548,3 +548,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # data/covariance-matrices-and-quadratic-forms.json (system Python, about 5 s)
     Figures: tools/figures/multivariate-normal-distribution.py and covariance-matrices-and-quadratic-forms.py (read the JSONs).
 
+## Multivariate Statistics unit: Hotelling's T-squared test, linear discriminant analysis
+
+    mvbdata.py                           # loader (system Python, through ../applied-statistics/descdata.py): adults(), the
+                                         # 5,247 adults in the course scripts' order (so their seeded samples reproduce),
+                                         # with sex, age, mean systolic and diastolic pressure and six BMX_J body measures
+    hotellings-t-squared.py              # the 25 older adults of hypothesis-tests-for-a-mean with diastolic added: T^2, F,
+                                         # t tests, Bonferroni, likelihood ratio from determinants, invariance checks, the
+                                         # largest t on a grid, simultaneous intervals; the course's 20 men and 20 women;
+                                         # normal simulation of T^2 against Bonferroni t tests in seven scenarios and NHANES
+                                         # group comparisons (30 seeds x 2,000 samples each); worked problems; writes
+                                         # data/hotellings-t-squared.json (system Python, about 30 s)
+    linear-discriminant-analysis.py      # sex from height and weight (5,176 adults) and from six body measures (4,919):
+                                         # population LDA/QDA rules and the normal-theory error; 20 men and 20 women (seed
+                                         # 1): plug-in rule, Fisher's criterion, QDA, nearest centroid, least squares on a
+                                         # class code; ten-fold cross-validation of LDA, QDA, logistic regression and
+                                         # Gaussian naive Bayes (30 seeds); learning curves (30 seeds x 20 training sets) with
+                                         # a linear-programming separability check; worked problems; writes
+                                         # data/linear-discriminant-analysis.json (system Python with scikit-learn, about 1 min)
+    Figures: tools/figures/hotellings-t-squared.py and linear-discriminant-analysis.py (read the JSONs).
