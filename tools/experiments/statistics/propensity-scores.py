@@ -235,6 +235,13 @@ for k in ('aipw', 'ipw', 'match_att'):
     print(f'  alt coding {k}: RD {100 * (res_alt[k][0] - res_alt[k][1]):.3f}')
 page.show('alt match RD', 100 * (res_alt['match_att'][0] - res_alt['match_att'][1]), 1, section='The NHANES example')
 page.show('alt aipw RD', 100 * (res_alt['aipw'][0] - res_alt['aipw'][1]), 1, section='The NHANES example')
+# how many former smokers get a different nearest never smoker under the alternative coding
+lp_alt = design(age, male, race, edu_alt, pir_c) @ logit_fit(design(age, male, race, edu_alt, pir_c), W)
+lp_main = X @ logit_fit(X, W)
+tt, cc = np.where(W == 1)[0], np.where(W == 0)[0]
+n_changed = int(np.sum(cc[nn_match_index(lp_main[tt], lp_main[cc])] != cc[nn_match_index(lp_alt[tt], lp_alt[cc])]))
+page.text('changed matches', f'{n_changed}', section='The NHANES example', near='different nearest')
+page.show('share of adults recoded (%)', Fr(int(young.sum()), N) * 100, 1, section='The NHANES example')
 e = ex['e']
 sec = 'The NHANES example'
 for k in ('crude', 'regression', 'ipw', 'aipw', 'subclass', 'match_att', 'ipw_att', 'reg_att'):
@@ -407,27 +414,48 @@ page.show('P(W=1)', pW, 3, section=sec)
 page.show('ATT sim', att, 3, section=sec)
 
 # why the doubly robust estimator fails worst with both models wrong: probability limits of the two brackets'
-# biases (Theorem 5) with the linear working models fitted on one very large sample (seed 34,000,000)
-g = np.random.default_rng(34_000_000)
-nL = 2_000_000
-x1 = g.standard_normal(nL)
-x2 = g.standard_normal(nL)
+# biases (Theorem 5) at the probability limits of the two linear working models, all by Gauss-Hermite
+# quadrature (200 x 200 nodes): the population logistic fit solves E[(e(X) - pi(X)) x] = 0, and the
+# population least-squares fits in each arm weight by e(X) and 1 - e(X).
+qz, qw = np.polynomial.hermite_e.hermegauss(200)
+qw = qw / qw.sum()
+Q1, Q2 = np.meshgrid(qz, qz, indexing='ij')
+x1, x2, QW = Q1.ravel(), Q2.ravel(), np.outer(qw, qw).ravel()
 eL = true_e(x1, x2)
-WL = (g.random(nL) < eL).astype(int)
 mu0L = x1 + x2 + (x1 ** 2 - 1)
 mu1L = mu0L + 1 + 0.5 * x1
-YL = np.where(WL == 1, mu1L, mu0L) + g.standard_normal(nL)
-XL = np.column_stack([np.ones(nL), x1, x2])
-piL = expit(XL @ logit_fit(XL, WL))
-m1L = ols_pred(XL[WL == 1], YL[WL == 1], XL)
-m0L = ols_pred(XL[WL == 0], YL[WL == 0], XL)
-b_t = np.mean((eL - piL) * (mu1L - m1L) / piL)
-b_c = np.mean((piL - eL) * (mu0L - m0L) / (1 - piL))
-b_reg = np.mean(m1L - m0L) - 1
-b_ht = np.mean(eL * mu1L / piL) - np.mean((1 - eL) * mu0L / (1 - piL)) - 1
-same = np.mean(np.sign(eL - piL) == np.sign(mu1L - m1L))
+XL = np.column_stack([np.ones_like(x1), x1, x2])
+bL = np.zeros(3)
+for _ in range(100):
+    pL = expit(XL @ bL)
+    stepL = np.linalg.solve((XL * (QW * pL * (1 - pL))[:, None]).T @ XL, XL.T @ (QW * (eL - pL)))
+    bL = bL + stepL
+    if np.max(np.abs(stepL)) < 1e-13:
+        break
+piL = expit(XL @ bL)
+
+
+def pop_ls(wt, y):
+    A = (XL * (QW * wt)[:, None]).T @ XL
+    return XL @ np.linalg.solve(A, XL.T @ (QW * wt * y))
+
+
+m1L = pop_ls(eL, mu1L)
+m0L = pop_ls(1 - eL, mu0L)
+EQ = lambda f: float(np.dot(QW, f))  # noqa: E731
+contrib = (eL - piL) * (mu1L - m1L) / piL
+b_t = EQ(contrib)
+b_c = EQ((piL - eL) * (mu0L - m0L) / (1 - piL))
+b_reg = EQ(m1L - m0L) - 1
+b_ht = EQ(eL * mu1L / piL) - EQ((1 - eL) * mu0L / (1 - piL)) - 1
+same = EQ((np.sign(eL - piL) == np.sign(mu1L - m1L)).astype(float))
+small = (piL < 0.2).astype(float)
+mass_small = EQ(small)
+share_small = EQ(contrib * small) / b_t
 print(f'  DR limits: treated {b_t:.4f} control {b_c:.4f} total {b_t - b_c:.4f}; regression {b_reg:.4f}; '
-      f'HT {b_ht:.4f}; same sign {same:.3f}')
+      f'HT {b_ht:.4f}; same sign {same:.4f}; pi<0.2 mass {mass_small:.4f} share {share_small:.4f}')
+page.show('mass pi<0.2 (%)', 100 * mass_small, 1, section=sec)
+page.show('share of treated-bracket bias from pi<0.2 (%)', 100 * share_small, 0, section=sec)
 page.show('DR bias treated bracket', b_t, 2, section=sec)
 page.show('DR bias control bracket', -b_c, 2, section=sec)
 page.show('DR total limiting bias', b_t - b_c, 2, section=sec)
