@@ -153,7 +153,7 @@ The same experiment can be run on data with no signal at all. Fifty cases have t
 
 The minimum of the curve claims an error below 1 in 54.7% of the datasets, better than any possible predictor; the nested estimate is within 0.006 of the truth on average.
 
-Nested cross-validation estimates the error of the procedure; it does not choose the final hyperparameter. That is still done by an ordinary cross-validation on all the data, as above. When the data allow a separate test set, the test set does the same job as the outer loop.
+Nested cross-validation estimates the error of the procedure; it does not choose the final hyperparameter. That is still done by an ordinary cross-validation on all the data, as above. When the data allow a separate test set, the test set does the same job as the outer loop. Keeping the choice and the estimate on separate data is the sample splitting that [[selective-inference|Selective Inference and the Garden of Forking Paths]] compares with other ways of making a selected result honest.
 
 ## Variants
 

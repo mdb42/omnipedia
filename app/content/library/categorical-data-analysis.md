@@ -37,7 +37,7 @@ Pearson's statistic is $X^2$ and the likelihood ratio statistic $G^2 = 2\sum O\l
 
 ## Where the unit leads
 
-The likelihood ratio statistic for a table is a difference of deviances, and models for counts with several explanatory variables, logistic and log-linear regression, are the subject of the planned [[generalized-linear-models|Generalized Linear Models]] unit. The information retrieval course already uses the chi-square statistic of a $2 \times 2$ table to select features ([[feature-selection|Feature Selection]]), and agreement between relevance assessors is the subject of [[relevance-judgments|Relevance Judgments]].
+The likelihood ratio statistic for a table is a difference of deviances ([[deviance-and-inference-for-glms|Deviance and Inference for Generalized Linear Models]]), and models for counts with several explanatory variables, logistic and log-linear regression, are the subject of the [[generalized-linear-models|Generalized Linear Models]] unit. The information retrieval course already uses the chi-square statistic of a $2 \times 2$ table to select features ([[feature-selection|Feature Selection]]), and agreement between relevance assessors is the subject of [[relevance-judgments|Relevance Judgments]].
 
 ## References
 

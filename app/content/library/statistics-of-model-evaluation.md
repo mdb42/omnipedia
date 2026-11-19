@@ -46,7 +46,7 @@ A benchmark has $n$ questions, $i = 1, \ldots, n$, with score $s_i$ (0 or 1, or 
 
 ## Where the unit leads
 
-Evaluations on this site's own search use the same tools: [[significance-testing|Comparing Systems with Significance Tests]] applies paired tests over queries, and the search evaluation in `tools/search/eval/` reports paired bootstrap intervals over a stratified sample of queries. Choosing among models by their estimated error on new data, rather than comparing fixed models, is the subject of the planned unit [[prediction-error-and-model-choice|Prediction Error and Model Choice]], and testing many comparisons at once that of [[multiple-testing|Multiple Testing]].
+Evaluations on this site's own search use the same tools: [[significance-testing|Comparing Systems with Significance Tests]] applies paired tests over queries, and the search evaluation in `tools/search/eval/` reports paired bootstrap intervals over a stratified sample of queries. Choosing among models by their estimated error on new data, rather than comparing fixed models, is the subject of the planned unit [[prediction-error-and-model-choice|Prediction Error and Model Choice]], and testing many comparisons at once that of [[multiple-testing|Multiple Testing]], whose article [[selective-inference|Selective Inference and the Garden of Forking Paths]] corrects the score of a leaderboard's winner.
 
 ## References
 

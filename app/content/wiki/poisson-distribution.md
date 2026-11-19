@@ -86,7 +86,7 @@ Equality of mean and variance is the property that makes the Poisson model testa
 - A Poisson count has variance equal to its mean.
 - Counts from a population whose rate varies have variance greater than their mean, as [[overdispersion-in-count-data|Overdispersion in Count Data]] proves.
 
-Comparing the variance of observed counts with their mean is therefore the first test of the model.
+Comparing the variance of observed counts with their mean is therefore the first test of the model. Within the natural exponential families the property even identifies the Poisson: [[exponential-families|Exponential Families]] proves that one whose variance equals its mean, for every mean in $(0, \infty)$, is the Poisson family (Theorem 4).
 
 The distribution is skewed to the right, with skewness $1/\sqrt{\lambda}$ (NIST/SEMATECH, §1.3.6.6.19). The proof repeats the cancellation once more. Canceling $k(k-1)(k-2)$ against $k!$ leaves $(k - 3)!$, so
 
@@ -152,7 +152,7 @@ without the second term when $k = 0$. This shows first that $P_k(t) - P_k(t - h)
 
 To solve these equations, put $Q_k(t) = e^{\lambda t}P_k(t)$. Then $Q_k' = e^{\lambda t}(P_k' + \lambda P_k) = \lambda Q_{k-1}$, with $Q_0(t) = 1$ and $Q_k(0) = P_k(0) = 0$ for $k \ge 1$. If $Q_{k-1}(t) = (\lambda t)^{k-1}/(k-1)!$, then integrating $Q_k' = \lambda(\lambda t)^{k-1}/(k - 1)!$ from 0 gives $Q_k(t) = (\lambda t)^k/k!$. By induction that holds for every $k$, and $P_k(t) = e^{-\lambda t}(\lambda t)^k/k!$. $\square$
 
-Events that satisfy the three assumptions form a **Poisson process** with rate $\lambda$. Grinstead and Snell (1997, §5.1) derive the Poisson distribution from the same assumptions, by the binomial argument above, without using that name. The count in any interval is Poisson with mean equal to the rate times the length, and counts in disjoint intervals are independent. This is consistent with the result on sums: two adjacent intervals of lengths $s$ and $t$ hold $\text{Poisson}(\lambda s)$ and $\text{Poisson}(\lambda t)$ counts, which add to $\text{Poisson}(\lambda(s + t))$.
+Events that satisfy the three assumptions form a **Poisson process** with rate $\lambda$. Grinstead and Snell (1997, §5.1) derive the Poisson distribution from the same assumptions, by the binomial argument above, without using that name. The count in any interval is Poisson with mean equal to the rate times the length, and counts in disjoint intervals are independent. This is consistent with the result on sums: two adjacent intervals of lengths $s$ and $t$ hold $\text{Poisson}(\lambda s)$ and $\text{Poisson}(\lambda t)$ counts, which add to $\text{Poisson}(\lambda(s + t))$. [[poisson-regression|Poisson Regression and Rate Models]] builds regression models for death rates on the same assumption of a constant rate, with the logarithm of the person-time as an offset.
 
 ### Waiting times
 

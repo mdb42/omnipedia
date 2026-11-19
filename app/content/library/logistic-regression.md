@@ -54,7 +54,7 @@ $$p(x) = \frac{e^{b_0 + b_1 x}}{1 + e^{b_0 + b_1 x}} = \frac{1}{1 + e^{-(b_0 + b
 
 This is the **logistic function** (or **sigmoid**) applied to the linear predictor (James et al., 2021, eqs. 4.2 to 4.4). It traces an S-shaped curve. When $b_0 + b_1 x$ is large and positive, $p$ approaches 1; when it is large and negative, $p$ approaches 0; and $p = 0.5$ where $b_0 + b_1 x = 0$, at $x = -b_0/b_1$. The sign of $b_1$ sets the direction of the S and its size sets the steepness. The intercept fixes the log-odds at $x = 0$; the probability there is $1/(1 + e^{-b_0})$, above one half when $b_0 > 0$ and below when $b_0 < 0$.
 
-The name and the curve are old. Pierre-François Verhulst introduced the logistic function in the 1830s and 1840s as a model of population growth that levels off, and Joseph Berkson proposed it in 1944 for dose-response experiments, coining the term "logit" (Cramer, 2002). Cox (1958) developed the regression analysis of sequences of 0s and 1s whose probability depends on explanatory variables, the setting of this article. The same model without an intercept rates competitors from their wins and losses ([[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]]).
+The name and the curve are old. Pierre-François Verhulst introduced the logistic function in the 1830s and 1840s as a model of population growth that levels off, and Joseph Berkson proposed it in 1944 for dose-response experiments, coining the term "logit" (Cramer, 2002). Cox (1958) developed the regression analysis of sequences of 0s and 1s whose probability depends on explanatory variables, the setting of this article. The same model without an intercept rates competitors from their wins and losses ([[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]]). Logistic regression is also the binomial member of the [[generalized-linear-models|generalized linear models]], in which the logit is the canonical link ([[link-functions|Link Functions and the Structure of a Generalized Linear Model]]).
 
 ## Fitting by maximum likelihood
 
@@ -80,7 +80,7 @@ Newton's method approximates $\ell$ near the current coefficients by a quadratic
 
 $$\mathbf{b}_{\text{new}} = \mathbf{b} + (X^{\mathsf{T}} W X)^{-1} X^{\mathsf{T}} (\mathbf{y} - \mathbf{p}).$$
 
-Each step can be rewritten as a weighted least-squares regression on an adjusted response, which is why the algorithm is also called **iteratively reweighted least squares**. Because $X^{\mathsf{T}}WX$ is positive definite, the log-likelihood is concave and has at most one maximum. Starting from $b_0 = b_1 = 0$, where every $p_i = 0.5$:
+Each step can be rewritten as a weighted least-squares regression on an adjusted response, which is why the algorithm is also called **iteratively reweighted least squares** ([[iteratively-reweighted-least-squares|Iteratively Reweighted Least Squares]] derives it for every generalized linear model). Because $X^{\mathsf{T}}WX$ is positive definite, the log-likelihood is concave and has at most one maximum. Starting from $b_0 = b_1 = 0$, where every $p_i = 0.5$:
 
 | Iteration | $b_0$ | $b_1$ | Log-likelihood |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Newton's method converges in about five steps, as it typically does near the max
 
 $$\ln \frac{\hat{p}}{1 - \hat{p}} = 15.0429 - 0.23216 \times \text{temperature}.$$
 
-One situation breaks the method. If some temperature had separated the data perfectly, every flight below it with distress and every flight above it without, the likelihood would keep increasing as the curve became a step, and the slope estimate would run off to infinity. This is called **separation** (Gelman, Hill and Vehtari, 2020, §14.6). The Challenger data are not separated, because of the flights with distress at 70 and 75 °F.
+One situation breaks the method. If some temperature had separated the data perfectly, every flight below it with distress and every flight above it without, the likelihood would keep increasing as the curve became a step, and the slope estimate would run off to infinity. This is called **separation** (Gelman, Hill and Vehtari, 2020, §14.6). The Challenger data are not separated, because of the flights with distress at 70 and 75 °F. [[deviance-and-inference-for-glms|Deviance and Inference for Generalized Linear Models]] proves that the estimate exists exactly when no linear combination of the inputs separates the outcomes, even with ties allowed (Theorem 4), and [[multinomial-and-softmax-regression|Multinomial and Softmax Regression]] proves the same for more than two classes (Theorem 8).
 
 ### What scikit-learn fits by default
 

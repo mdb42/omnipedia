@@ -206,7 +206,7 @@ The relative risk is the clearer measure for communicating risk. The risk differ
 
 - it is estimable from every common design;
 - it is symmetric in exposure and outcome;
-- it is the natural parameter of logistic regression.
+- it is the natural parameter of logistic regression. (With the log or identity link in place of the logit, a regression estimates adjusted relative risks or risk differences instead; [[link-functions|Link Functions and the Structure of a Generalized Linear Model]] compares the choices.)
 
 When the outcome is common, an odds ratio should not be described as if it were a relative risk, since it always overstates the association.
 

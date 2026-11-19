@@ -362,3 +362,104 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # (system Python, about 2 min)
     Figures: tools/figures/power-analysis-for-evaluations.py, calibration-and-proper-scoring-rules.py and
     estimating-rare-event-rates.py read the JSON these scripts write to data/.
+
+## Generalized Linear Models unit: exponential families, link functions, IRLS (system Python)
+
+    glmdata.py                           # shared module, not run: adults() (the 5,107 NHANES adults of
+                                         # ../applied-statistics/probdata.nhanes_risk(), 777 with diabetes), grouped()
+                                         # (age band x obesity, six binomial rows), families (V, V'), links (g, inverse,
+                                         # first and second derivatives of the inverse), loglik(), pieces() (score,
+                                         # expected and observed information) and fit(X, y, family, link, w, offset,
+                                         # method='scoring'|'newton', halving=True) with the iteration history
+    exponential-families.py              # Bernoulli diabetes indicator; b', b'' of six dispersion families against
+                                         # direct moments; gamma fit to body mass index by Newton in the natural
+                                         # parameters; Bregman divergence; worked problems (about 5 to 50 s)
+    link-functions.py                    # five binomial links on the six groups and four on all adults; effects by
+                                         # age band on three scales; the two-group model; the identity link's boundary
+                                         # maximum with its gradient check; writes data/link-functions.json (5 to 35 s)
+    iteratively-reweighted-least-squares.py  # IRLS table from zero; WLS = scoring = Newton for the logit; iteration
+                                         # counts, contraction factor rho and two standard errors for five links; step
+                                         # halving examples; all adults against BFGS; the Challenger first step in
+                                         # exact arithmetic; writes data/iteratively-reweighted-least-squares.json
+                                         # (15 to 20 s)
+    Figures: tools/figures/link-functions.py and tools/figures/iteratively-reweighted-least-squares.py read the
+    JSON these scripts write to data/.
+
+## Multiple Testing unit: false discovery rate and closed testing
+
+System Python (NumPy, SciPy, pandas through ../applied-statistics/statdata.py; NLTK for Reuters).
+
+    false-discovery-rate.py              # Benjamini-Hochberg's fifteen p-values and the course's six NHANES pairs (BH,
+                                         # BY, Holm, Hochberg, adjusted p-values); the two-hypothesis construction at
+                                         # 1.5 alpha (exact and simulated); m = 100 z tests with known truth, independent
+                                         # and equicorrelated (30 seeds x 2,000); eight NHANES groups from two age bands,
+                                         # 28 Welch tests (30 seeds x 1,000); one-sided Fisher tests of the 18,135
+                                         # Reuters training terms against grain, filtering by document frequency, 6,000
+                                         # label permutations, recurrence in the test stories; writes
+                                         # data/false-discovery-rate.json (about 2 min)
+    closed-testing.py                    # closures by brute force against the shortcut (Holm, Simes closure, Hochberg,
+                                         # fixed sequence) on 2,400 random vectors; S(k) for k <= 8 and Shaffer's
+                                         # divisors; the course's four age groups (Holm, Shaffer, partition closure,
+                                         # fixed sequence); six NHANES age groups of 15 (seed 1) with the Goeman-Solari
+                                         # bound; FWER and power from NHANES (30 seeds x 1,000); three groups under
+                                         # Fisher's LSD; writes data/closed-testing.json (about 25 s)
+    Figure: tools/figures/false-discovery-rate.py reads data/false-discovery-rate.json.
+
+## Generalized Linear Models unit: deviance, Poisson regression, overdispersion (writer B)
+
+System Python (NumPy, SciPy, pandas through ../applied-statistics loaders). Shared helpers in glmcount.py (IRLS for
+binomial, Poisson and negative binomial families with offsets and prior weights; the joint negative binomial fit;
+score statistics; a linear-programming test for separation; Firth's penalized logistic fit).
+
+    deviance-and-inference-for-glms.py   # NHANES diabetes on age group and obesity (probdata.nhanes_risk): analysis of
+                                         # deviance grouped and 0/1, residuals and leverages, Wald/LR/score and the
+                                         # Mantel-Haenszel relation, profile interval, 0/1 deviance from fitted values
+                                         # (1,000 simulated response sets), separation shares (n = 50..800, 30 seeds x
+                                         # 1,000 samples), one separated sample with Firth's fit, sizes of the three
+                                         # tests (n = 200, 500; 30 seeds x 1,000) (about 4 min)
+    poisson-regression.py                # CDC WONDER deaths by age (ratedata.us_deaths_by_age): 2007 vs 2013 by the
+                                         # multiplicative model, alternating equations, Mantel-Haenszel, weights,
+                                         # conditional likelihood; trends 1999-2019 and 2020 against them; the four
+                                         # states' SMRs as MLEs (Census Vintage 2021 populations) (a few seconds)
+    overdispersion-and-quasi-likelihood.py  # NCHS weekly deaths (distdata.weekly_deaths): Iowa's seasonal Poisson,
+                                         # quasi-Poisson, sandwich and negative binomial fits; F test of harmonics;
+                                         # dispersion in all 53 areas; coverage simulation (30 seeds x 200 series, two
+                                         # scenarios); writes data/overdispersion-and-quasi-likelihood.json (about
+                                         # 6 min; --nosim skips the simulation)
+    Figure: tools/figures/overdispersion-and-quasi-likelihood.py reads that JSON.
+
+## Multiple Testing unit: q-values and selective inference
+
+    q-values.py                          # Reuters grain: two-sided Fisher tests of the 878 terms with all expected
+                                         # counts >= 5 (needs NLTK; NLTK_DATA_DIR, default <system temp>/nltk_data);
+                                         # Storey's pi_0-hat, estimated FDR, q-values, BH, adaptive procedure, length-
+                                         # stratified Mantel-Haenszel; 30 label permutations (chi-square vs Fisher tails);
+                                         # two-groups model exact and simulated (30 seeds x 200 sets, independent and
+                                         # equicorrelated); writes data/q-values.json (about 3 min, system Python)
+    selective-inference.py               # expected maxima and the sqrt(2 ln K) bound; file drawer and significance
+                                         # filter (truncated-normal intervals, coverage over 30 seeds); the winner of
+                                         # six HELM MMLU models on 200-question benchmarks (evaldata.mmlu(); naive,
+                                         # Bonferroni, split and selective intervals, polyhedral lemma with a half-step
+                                         # continuity correction; 30 seeds x 1,000); best of three prompt orderings
+                                         # (evaldata.classic()); 60 forking paths on NHANES with random labels (30 seeds
+                                         # x 1,000 studies); writes data/selective-inference.json (about 1 to 2 min)
+    Figures: tools/figures/q-values.py and tools/figures/selective-inference.py read those JSON files.
+
+## Generalized Linear Models unit: multinomial and softmax regression
+
+    multinomial-and-softmax-regression.py  # NHANES self-rated health (HUQ010) on age, sex and BMI by Newton's method
+                                         # (reference class excellent), LR and Wald tests, score equations, Hessian
+                                         # eigenvalues vs Bohning's bound; the bigram table (no MLE: 2,845 unseen pairs);
+                                         # seeded checks of Theorems 1-9 (seed 20261118); worked problems, Gumbel-max
+                                         # sampling (seeds 1-30); reads data/multinomial-and-softmax-regression-gpt.json;
+                                         # writes data/multinomial-and-softmax-regression.json for the figure
+                                         # (system Python, 2 to 20 s)
+    softmax_gpt.py                       # repository environment (PyTorch, CPU, 4 threads): trains 30 small character
+                                         # GPTs (C = 64, 3 blocks, 4 heads, context 32, Adam 1e-3, 2,500 steps; seeds
+                                         # 1-30) on Tiny Shakespeare and studies each LM head as a softmax regression
+                                         # (autograd gradient, free direction, LayerNorm null vector, Hessian spectrum,
+                                         # score equations on the whole split, penalized Newton refits); weights cached
+                                         # in <system temp>/softmax-gpt, never committed; `collect` writes
+                                         # data/multinomial-and-softmax-regression-gpt.json (median 3 min per seed, up to 14 min under load;
+                                         # 30 seeds in two streams of 4 threads took about 75 min)
+    Figure: tools/figures/multinomial-and-softmax-regression.py reads data/multinomial-and-softmax-regression.json.

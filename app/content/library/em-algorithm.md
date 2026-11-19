@@ -37,7 +37,7 @@ Three examples fix the idea.
 - **Censored observations.** Ten machines are run until they fail or until the study ends. For the machines still running at the end, the failure time is known only to exceed the length of the study. The missing data are those failure times, and their conditional distribution is that of a lifetime given that it exceeds a known value.
 - **Latent variables.** In [[probabilistic-latent-semantic-analysis|probabilistic latent semantic analysis]] the missing data are the topic of each word occurrence (as the retrieved passage is in [[rag-sequence-and-rag-token|the RAG models]]), and in [[variational-inference-for-lda|variational inference for LDA]] the conditional distribution is itself intractable and is replaced by an approximation.
 
-The abstract of Dempster, Laird and Rubin (1977) lists the applications they sketch: "missing value situations, applications to grouped, censored or truncated data, finite mixture models, variance component estimation, hyperparameter estimation, iteratively reweighted least squares and factor analysis".
+The abstract of Dempster, Laird and Rubin (1977) lists the applications they sketch: "missing value situations, applications to grouped, censored or truncated data, finite mixture models, variance component estimation, hyperparameter estimation, iteratively reweighted least squares and factor analysis". The second-to-last of these, the algorithm that fits generalized linear models, is derived in [[iteratively-reweighted-least-squares|Iteratively Reweighted Least Squares]].
 
 ## The two steps
 

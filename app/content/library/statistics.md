@@ -35,7 +35,7 @@ The theory under the applied core. These units prove what the course states, beg
 
 - [[probability-theory|Probability Theory]]: distribution functions, expectation and conditional expectation, inequalities, the laws of large numbers, the central limit theorem with a full proof, the delta method, and the sampling distributions that come from the normal.
 - [[likelihood-and-estimation|Likelihood and Estimation]]: the likelihood function, maximum likelihood, sufficiency, Fisher information and the Cramér–Rao bound, the large-sample behavior of the estimator, the Neyman–Pearson lemma, the likelihood ratio, Wald and score tests, and the EM algorithm.
-- [[generalized-linear-models|Generalized Linear Models]]: exponential families, link functions, fitting by iteratively reweighted least squares, deviance, Poisson regression and softmax regression.
+- [[generalized-linear-models|Generalized Linear Models]]: exponential families, link functions, fitting by iteratively reweighted least squares, deviance, Poisson regression, overdispersion and quasi-likelihood, and softmax regression.
 - [[bayesian-inference|Bayesian Inference]]: conjugate families, credible intervals, priors, Bayes factors, Markov chain Monte Carlo, hierarchical models and variational inference.
 - [[multivariate-statistics|Multivariate Statistics]]: the multivariate normal distribution, covariance matrices and quadratic forms, discriminant analysis, mixture models and the singular value decomposition.
 

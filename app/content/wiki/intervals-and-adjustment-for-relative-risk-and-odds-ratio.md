@@ -205,7 +205,7 @@ Three cautions apply. The first two carry over from the article on conditional p
 - Age is not the only difference between former and never smokers.
 - A summary is meaningful only if the ratio is roughly constant across the groups. Here it falls with age, from about 1.6 to 1.2, and reporting the age-specific ratios is more informative than any single number.
 
-Adjusting for several variables at once, continuous ones included, is the work of [[logistic-regression|Logistic Regression]]. Its coefficients are log odds ratios, the measure's most important use today.
+Adjusting for several variables at once, continuous ones included, is the work of [[logistic-regression|Logistic Regression]]. Its coefficients are log odds ratios, the measure's most important use today. A binomial regression with the log or the identity link adjusts relative risks or risk differences in the same way, although with those links some coefficients give "probabilities" outside $(0, 1)$; [[link-functions|Link Functions and the Structure of a Generalized Linear Model]] compares the three.
 
 ## Summary
 

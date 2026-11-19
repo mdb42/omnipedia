@@ -140,7 +140,7 @@ $$L \ge \frac{1}{2\sigma_1\sqrt{2\pi}}\prod_{x_i \ne 4.6}\tfrac{1}{2}f_2(x_i) \l
 
 With $f_2$ fixed at mean 1.58 and standard deviation 1.1669, the log-likelihood is $-18.96$ for $\sigma_1 = 1$, then $-16.86$, $-14.56$, $-12.25$ and $-9.95$ as $\sigma_1$ falls to 0.1, 0.01, 0.001 and 0.0001. It passes the single normal's maximum of $-15.73$ and keeps rising by about $\ln 10 = 2.30$ for each factor of ten. A spike on one data point is not a sensible fit, and the likelihood rewards it without limit. Stigler (2007) describes this example, for the five-parameter mixture in which the weight is also free, as part of the folklore of the 1950s. In practice the answer taken from such a model is a local maximum, sought with the [[em-algorithm|EM algorithm]], as in [[model-based-clustering|model-based clustering]]; [[em-algorithm|The EM Algorithm]] shows what the algorithm does and does not guarantee.
 
-Logistic regression has the same defect when the classes can be separated perfectly. [[classification-loss-functions|Classification Loss Functions]] shows a fit where "the likelihood keeps rising as the coefficients grow" and no finite coefficients maximize it.
+Logistic regression has the same defect when the classes can be separated perfectly. [[classification-loss-functions|Classification Loss Functions]] shows a fit where "the likelihood keeps rising as the coefficients grow" and no finite coefficients maximize it. [[deviance-and-inference-for-glms|Deviance and Inference for Generalized Linear Models]] proves that the logistic estimate exists exactly when no linear combination of the inputs separates the classes, even with ties allowed.
 
 ## No closed form: the negative binomial
 

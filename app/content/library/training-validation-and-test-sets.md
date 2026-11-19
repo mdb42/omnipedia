@@ -76,7 +76,7 @@ On a dataset of this size, the arithmetic is sobering. A single 80/20 split pins
 
 ## The winner's curse
 
-A validation score that is used to choose among models is an optimistic estimate of the chosen model's error. The reason is selection. Each candidate's validation error is its true error plus noise. The candidate with the smallest validation error tends to be one whose noise happened to be favorable, and that luck does not carry over to new data.
+A validation score that is used to choose among models is an optimistic estimate of the chosen model's error. The reason is selection. Each candidate's validation error is its true error plus noise. The candidate with the smallest validation error tends to be one whose noise happened to be favorable, and that luck does not carry over to new data. [[selective-inference|Selective Inference and the Garden of Forking Paths]] proves that the winner's score is optimistic on average whenever each candidate's score is unbiased, however the scores depend on one another.
 
 The nearest-neighbor example shows the effect when it is repeated over 1,000 random 60/20/20 splits. In each split, $k$ is chosen as the value with the smallest validation MSE, and the chosen model is then scored on the test set.
 

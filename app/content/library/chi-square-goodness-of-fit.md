@@ -126,7 +126,7 @@ The multinomial likelihood gives a second statistic. The log-likelihood is $\ell
 
 $$G^2 = 2[\ell(\hat{\boldsymbol\pi}) - \ell(\boldsymbol\pi_0)] = 2\sum_{j=1}^{k} O_j\ln\frac{O_j}{E_j} = 2n\,D(\hat{\boldsymbol\pi}\,\|\,\boldsymbol\pi_0),$$
 
-with $0\ln 0 = 0$, where $D$ is the Kullback–Leibler divergence in nats. The statistic is the $G$ of [[mutual-information|Mutual Information]], written $G^2$ in this unit. For the older adults, $D(\hat{\boldsymbol\pi}\,\|\,\boldsymbol\pi_0) = 0.0502$ nats and $G^2 = 20.067$, with $P(\chi^2_4 \ge 20.067) = 0.0005$.
+with $0\ln 0 = 0$, where $D$ is the Kullback–Leibler divergence in nats. The statistic is the $G$ of [[mutual-information|Mutual Information]], written $G^2$ in this unit. For the older adults, $D(\hat{\boldsymbol\pi}\,\|\,\boldsymbol\pi_0) = 0.0502$ nats and $G^2 = 20.067$, with $P(\chi^2_4 \ge 20.067) = 0.0005$. $G^2$ is an instance of the deviance of a generalized linear model, and [[deviance-and-inference-for-glms|Deviance and Inference for Generalized Linear Models]] shows for every such model that each term of the deviance is approximately the corresponding term of Pearson's statistic.
 
 The several-parameter form of Wilks's theorem, which [[likelihood-ratio-wald-and-score-tests|that article]] states and cites, predicts the $\chi^2_{k-1}$ limit, since $H_0$ fixes all $k - 1$ free probabilities. Here it can be proved from Pearson's theorem, because the two statistics differ by an amount that vanishes. The idea: the divergence between two nearby distributions is half their chi-square distance, and under $H_0$ the sample shares come ever closer to the null shares.
 

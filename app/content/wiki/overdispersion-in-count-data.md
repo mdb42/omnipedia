@@ -69,6 +69,8 @@ Methods that assume Poisson variance understate standard errors, and the confide
 2. Scale the Poisson variance up by an estimated factor, the ratio of variance to mean.
 3. Use a distribution with an extra parameter.
 
+[[overdispersion-and-quasi-likelihood|Overdispersion and Quasi-Likelihood]] carries out all three as regressions on Iowa's weekly deaths: a Poisson regression on a trend and a seasonal cycle, quasi-likelihood with an estimated factor, and negative binomial regression.
+
 The best known distribution of the third kind is the **negative binomial**. It is the distribution of a Poisson count whose mean varies according to a gamma distribution with shape $k$. Its variance is $\mu + \mu^2/k$, a special case of the formula above with $\operatorname{Var}(\Lambda) = \mu^2/k$. That is the variance of a gamma distribution with shape $k$ and mean $\mu$. Its density is proportional to $x^{k-1}e^{-x/\theta}$ on $x > 0$, with scale $\theta = \mu/k$ and normalizing constant $\Gamma(k)\theta^k$, where $\Gamma(k) = \int_0^\infty u^{k-1}e^{-u}\,du$ is the gamma function. Substituting $u = x/\theta$ gives $E[\Lambda^r] = \theta^r\,\Gamma(k + r)/\Gamma(k)$, and $\Gamma(k + 1) = k\Gamma(k)$ by integration by parts. So $E[\Lambda] = k\theta = \mu$, $E[\Lambda^2] = k(k + 1)\theta^2$, and $\operatorname{Var}(\Lambda) = k\theta^2 = \mu^2/k$.
 
 Mixing the Poisson probabilities over this density gives the distribution itself:
@@ -79,7 +81,7 @@ The substitution $u = \lambda(1 + 1/\theta)$ turns the last integral into $\Gamm
 
 $$P(X = x) = \frac{\Gamma(x + k)}{x!\,\Gamma(k)}\Big(\frac{1}{1 + \theta}\Big)^{k}\Big(\frac{\theta}{1 + \theta}\Big)^{x}, \qquad x = 0, 1, 2, \ldots$$
 
-This is the pmf of the negative binomial distribution with shape $k$ and mean $k\theta = \mu$. The script confirms the formula against numerical integration and against the library's negative binomial.
+This is the pmf of the negative binomial distribution with shape $k$ and mean $k\theta = \mu$. For a fixed shape $k$ it is an exponential family with variance function $\mu + \mu^2/k$ ([[exponential-families|Exponential Families]], Worked problem 2). The script confirms the formula against numerical integration and against the library's negative binomial.
 
 **Example (a common misstatement).** "Overdispersion means the events are not independent." Dependence between events is one cause. A rate that varies, with the events still independent given the rate, is another, and it is the one the weekly deaths show: each week's deaths can be independent of one another while the weekly rate rises every winter.
 

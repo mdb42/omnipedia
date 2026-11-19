@@ -161,7 +161,7 @@ The **rate ratio** $R_1/R_2 = 1.485$ is usually analyzed on the log scale, where
 
 $$\operatorname{SE}(\log(R_1/R_2)) = \sqrt{\frac{1}{D_1} + \frac{1}{D_2}} = \sqrt{\frac{1}{17{,}269} + \frac{1}{6{,}208}} = 0.0148,$$
 
-and the 95% interval is $1.485 \times e^{\pm 1.96 \times 0.0148} = (1.443,\ 1.529)$.
+and the 95% interval is $1.485 \times e^{\pm 1.96 \times 0.0148} = (1.443,\ 1.529)$. [[poisson-regression|Poisson Regression and Rate Models]] obtains $\log R$ and its standard error $1/\sqrt{D}$ as the coefficient of a Poisson regression with the log population as an offset, and extends the model to rates compared at the same ages.
 
 **Example (what a large $z$ does not show).** A $z$ of 28.6 is far beyond any conventional threshold, and it still does not show that a Maine resident of a given age was more likely to die than an Alaskan of the same age. This is the misreading the whole unit is built to prevent. The difference is enormous by the standard of random variation: no plausible chance fluctuation produces a $z$ of 28.6. But the test answers only whether the two crude rates differ by more than chance, and they do. It cannot say whether the difference reflects health or demography, because the crude rates have different weights.
 

@@ -75,7 +75,7 @@ where $\hat{L}$ is the maximized likelihood and $d'$ the number of estimated par
 
 $$\mathrm{AIC} = n \log\frac{\mathrm{RSS}}{n} + 2(d + 1),$$
 
-counting the variance as a parameter. When the variance is treated as known and fixed at $\hat{\sigma}^2$, AIC is equivalent to $C_p$ (Hastie et al., 2009, §7.5). For [[logistic-regression|logistic regression]], $-2 \log \hat{L}$ is the deviance, and AIC is the deviance plus $2d$. (The difference between the deviances of two nested models is a likelihood ratio statistic, treated in [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]].)
+counting the variance as a parameter. When the variance is treated as known and fixed at $\hat{\sigma}^2$, AIC is equivalent to $C_p$ (Hastie et al., 2009, §7.5). For [[logistic-regression|logistic regression]], $-2 \log \hat{L}$ is the deviance, and AIC is the deviance plus $2d$. (The difference between the deviances of two nested models is a likelihood ratio statistic, treated in [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] and, for generalized linear models, in [[deviance-and-inference-for-glms|Deviance and Inference for Generalized Linear Models]].)
 
 ### BIC
 
@@ -186,7 +186,7 @@ Forward stepwise selection found a different model from best subset at some size
 
 ### The chosen model's standard errors
 
-A model chosen from many candidates on the same data cannot be reported as if it had been specified in advance. Its coefficients, standard errors and $p$-values are computed as though the inputs had been fixed, but the inputs were chosen because they fit well on these data, and the reported standard errors "are not valid, since they do not account for the search process" (Hastie et al., 2009, §3.3.2). The coefficients of selected inputs are biased away from zero, for the same reason as the [[training-validation-and-test-sets|winner's curse]], and their $p$-values are too small. Honest uncertainty requires repeating the selection inside a [[bootstrap-method|bootstrap]], fitting the selected model to independent data, or methods designed for inference after selection.
+A model chosen from many candidates on the same data cannot be reported as if it had been specified in advance. Its coefficients, standard errors and $p$-values are computed as though the inputs had been fixed, but the inputs were chosen because they fit well on these data, and the reported standard errors "are not valid, since they do not account for the search process" (Hastie et al., 2009, §3.3.2). The coefficients of selected inputs are biased away from zero, for the same reason as the [[training-validation-and-test-sets|winner's curse]], and their $p$-values are too small. Honest uncertainty requires repeating the selection inside a [[bootstrap-method|bootstrap]], fitting the selected model to independent data, or [[selective-inference|methods designed for inference after selection]].
 
 ### Estimating the chosen model's error
 

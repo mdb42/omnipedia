@@ -40,7 +40,7 @@ This unit builds on the previous one and borrows tools from later ones.
 - A rate's numerator is a count, modeled throughout by [[poisson-distribution|the Poisson distribution]].
 - A rate's confidence interval follows the reasoning of [[confidence-intervals|Confidence Intervals]] and of the exact intervals in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]].
 - Prevalence is a proportion, and the inference for it is in [[inference-on-proportions|Inference on Proportions]].
-- Rate ratios and risk ratios continue in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]]. Adjustment for several variables at once continues in the library's [[logistic-regression|Logistic Regression]].
+- Rate ratios and risk ratios continue in [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]]. Adjustment for several variables at once continues in the library's [[logistic-regression|Logistic Regression]] and, for rates, [[poisson-regression|Poisson Regression and Rate Models]].
 
 The next unit, [[probability|Probability]], sets out the rules for reasoning about uncertain events. One of them, the law of total probability, turns out to be direct standardization written in the language of probability.
 
