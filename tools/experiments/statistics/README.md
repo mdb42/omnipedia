@@ -633,3 +633,5 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # means against the learning curve, correlations, naive standard errors, coverage,
                                          # covariance components a1, a2, a3; worked problems in exact arithmetic (system Python
                                          # with scikit-learn, about 1 min)
+    Figures: tools/figures/bayesian-information-criterion.py and cross-validation-theory.py read
+    data/bayesian-information-criterion.json and data/cross-validation-theory.json, written by the two scripts.

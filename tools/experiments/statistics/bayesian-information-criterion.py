@@ -337,4 +337,16 @@ for n in (442, 5176):
     show(f'wp3 sqrt ln n n={n}', math.sqrt(math.log(n)), 3, section=sec)
 show('wp3 P(|Z|>sqrt ln 5176)', 2 * stats.norm.sf(math.sqrt(math.log(5176))), 4, section=sec)
 show('wp3 P(|Z|>sqrt ln 442)', 2 * stats.norm.sf(math.sqrt(math.log(442))), 4, section=sec)
+# data for tools/figures/bayesian-information-criterion.py: chance of choosing the line over the quadratic
+# against n, noncentrality cA * n (a design whose ages follow the population's)
+import json  # noqa: E402
+grid = np.unique(np.round(np.logspace(2, 5.3, 60)).astype(int))
+curve = {'n': [int(v) for v in grid], 'aic': [], 'bic': [], 'N': N}
+for nn in grid:
+    lam = nn * cA
+    curve['aic'].append(round(float(stats.ncf.cdf(thr_aic(nn, 3, 1), 1, nn - 3, lam)), 5))
+    curve['bic'].append(round(float(stats.ncf.cdf(thr_bic(nn, 3, 1), 1, nn - 3, lam)), 5))
+(HERE / 'data').mkdir(exist_ok=True)
+with open(HERE / 'data' / 'bayesian-information-criterion.json', 'w', encoding='utf-8') as fh:
+    json.dump(curve, fh)
 page.done()

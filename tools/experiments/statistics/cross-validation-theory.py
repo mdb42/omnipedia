@@ -166,11 +166,12 @@ show('knn shortcut', cv_short, 1, near='k = 10')
 print('2. degrees 0-8 on the 5,176 adults')
 DM = 8
 Qp, _ = np.linalg.qr(leg(t_pop, DM))
-loo, gcv, rssn = [], [], []
+loo, gcv, rssn, loo_sq = [], [], [], []
 for d in range(DM + 1):
     Qd = Qp[:, :d + 1]
     h = np.sum(Qd ** 2, axis=1)
     e = y_pop - Qd @ (Qd.T @ y_pop)
+    loo_sq.append((e / (1 - h)) ** 2)
     loo.append(np.mean((e / (1 - h)) ** 2))
     rssn.append(e @ e / N)
     gcv.append((e @ e / N) / (1 - (d + 1) / N) ** 2)
@@ -212,6 +213,13 @@ show('se10 d=5 median', float(np.median(se10[:, 5])), 2, section=sec)
 show('cv10 d=5 spread q1', float(np.percentile(cv10[:, 5], 25)), 2, section=sec)
 show('cv10 d=5 spread q3', float(np.percentile(cv10[:, 5], 75)), 2, section=sec)
 show('loo d5 - d1', loo[1] - loo[5], 2, section=sec)
+dpair = loo_sq[5] - loo_sq[1]
+se_pair = dpair.std(ddof=1) / math.sqrt(N)
+se_single = loo_sq[5].std(ddof=1) / math.sqrt(N)
+print(f'  paired difference {dpair.mean():.3f}, naive se {se_pair:.3f}, ratio {-dpair.mean()/se_pair:.2f}; single se {se_single:.2f}')
+show('paired se', se_pair, 2, section=sec)
+show('paired ratio', -dpair.mean() / se_pair, 1, section=sec)
+show('single loo se', se_single, 2, section=sec)
 mu1 = 6 / N
 hbound = 3 * mu1 / (1 - mu1) ** 2
 show('GHW bound d=5', hbound, 5, section=sec)
@@ -330,7 +338,7 @@ for seed in SEEDS:
     a1 = np.mean(np.diag(C))
     a2 = C[same & off].mean()
     a3 = C[~same].mean()
-    res_seed.append(dict(errT=errT, cvs=cvs, ses=ses, lc=lc, a=(a1, a2, a3)))
+    res_seed.append(dict(errT=errT, cvs=cvs, ses=ses, lc=lc, a=(a1, a2, a3), E10=E10))
 
 Err = np.mean([np.mean(r['errT']) for r in res_seed])
 show('Err(100) overall', Err, 2, near='Err} = ')
@@ -379,6 +387,7 @@ for K, m_ in ((2, 50), (5, 80), (10, 90), (n, 99), (None, 100)):
         show(f'pooled {lab}', cvv.mean(), 2, section='What K-fold cross-validation estimates')
         show(f'pooled Err({m_})', lcv.mean(), 2, section='What K-fold cross-validation estimates')
         show(f'pooled diff se {lab}', se_d, 2, section='What K-fold cross-validation estimates')
+        assert abs(dif) < 0.5 * se_d, (K, dif, se_d)          # within half a Monte Carlo standard error
 sec3 = 'Why the naive standard error is too small'
 show('skew 10', rows[10]['skew'][0], 2, near='skewness', section=sec3)
 show('cor cv se 10', rows[10]['corse'][0], 3, near='rose and fell', section=sec3)
@@ -391,16 +400,59 @@ a = np.array([r['a'] for r in res_seed])
 sec2 = 'Why the naive standard error is too small'
 a1m, a2m, a3m = (float(np.median(a[:, j])) for j in range(3))
 show('a1', a1m, 0, section=sec2)
-show('a2', a2m, 1, section=sec2)
-show('a3', a3m, 1, section=sec2)
+show('a2', a2m, 0, section=sec2)
+show('a3', a3m, 0, section=sec2)
 Vpred = a1m / n + 9 * a2m / n + 90 * a3m / n
 show('V pred sd', math.sqrt(Vpred), 2, section=sec2)
 show('naive sd', math.sqrt(a1m / n), 2, section=sec2)
 show('Enaive sd', math.sqrt((a1m - Vpred) / (n - 1)), 2, section=sec2)
 show('ratio var', Vpred / ((a1m - Vpred) / (n - 1)), 2, section=sec2)
-show('wp3 a1/n', a1m / n, 1, section='Worked problems')
-show('wp3 9a2/n', 9 * a2m / n, 1, section='Worked problems')
-show('wp3 90a3/n', 90 * a3m / n, 1, section='Worked problems')
+for j, lab in ((1, 'a2'), (2, 'a3')):
+    show(f'{lab} q1', float(np.percentile(a[:, j], 25)), 0, section=sec2)
+    show(f'{lab} q3', float(np.percentile(a[:, j], 75)), 0, section=sec2)
+# the same components from all 12,000 training sets pooled (each seed centred on its own means)
+Ep = np.concatenate([r['E10'] - r['E10'].mean(0) for r in res_seed])
+Cp = Ep.T @ Ep / (len(Ep) - len(res_seed))
+same = np.equal.outer(np.arange(n) // 10, np.arange(n) // 10)
+off = ~np.eye(n, dtype=bool)
+pa2, pa3 = Cp[same & off].mean(), Cp[~same].mean()
+print(f'  pooled a2 {pa2:.1f} a3 {pa3:.1f}')
+show('pooled a2', pa2, 0, section=sec2)
+show('pooled a3', pa3, 0, section=sec2)
+# coverage diagnostics for ten folds: one-sided misses, a shuffled se, the noise of the se
+above, below, shuf, shuf_r, cvse, tq = [], [], [], [], [], []
+for s_i, r in enumerate(res_seed):
+    cv_, se_ = r['cvs'][10], r['ses'][10]
+    above.append(Fr(int(np.sum(Err > cv_ + 1.96 * se_)), SETS))
+    below.append(Fr(int(np.sum(Err < cv_ - 1.96 * se_)), SETS))
+    se_s = np.random.default_rng(3000 + s_i).permutation(se_)
+    shuf.append(Fr(int(np.sum(np.abs(cv_ - Err) <= 1.96 * se_s)), SETS))
+    cvse.append(se_.std(ddof=1) / se_.mean())
+    tq.append((cv_ - Err) / se_)
+above_m, below_m, shuf_m = (float(np.median([float(x) for x in v])) for v in (above, below, shuf))
+tq = np.concatenate(tq)
+t_lo, t_hi = np.percentile(tq, [2.5, 97.5])
+print(f'  ten-fold: truth above {above_m:.4f}, below {below_m:.4f}, shuffled-se cover {shuf_m:.4f} '
+      f'(actual {rows[10]["covE"][0]:.4f}), cv of se {np.median(cvse):.3f}, t quantiles {t_lo:.2f} {t_hi:.2f}')
+assert above_m > 5 * below_m                       # the misses are one-sided
+assert shuf_m <= rows[10]['covE'][0] + 0.005        # breaking the coupling does not raise coverage
+assert rows[10]['covO'][0] > 0.94                   # with the true SD the interval covers about 95%
+show('above', above_m, 3, section=sec2)
+show('below', below_m, 3, section=sec2)
+show('shuffled cover', shuf_m, 3, section=sec2)
+show('cv of se', float(np.median(cvse)), 2, section=sec2)
+show('t lo', t_lo, 2, section=sec2)
+show('t hi', t_hi, 2, section=sec2)
+# Problem 3: from a1 and the observed variance of the estimate alone
+Vobs = float(np.median([r['cvs'][10].var(ddof=1) for r in res_seed]))
+sec4 = 'Worked problems'
+show('wp3 a1', a1m, 0, section=sec4)
+show('wp3 sd obs', math.sqrt(Vobs), 2, section=sec4)
+show('wp3 Vobs', Vobs, 1, section=sec4)
+show('wp3 a1/n', a1m / n, 1, section=sec4)
+show('wp3 cov sum', n * Vobs - a1m, 0, section=sec4)
+show('wp3 Ese', math.sqrt((a1m - Vobs) / (n - 1)), 2, section=sec4)
+show('wp3 ratio', Vobs / ((a1m - Vobs) / (n - 1)), 2, section=sec4)
 
 # ---------------------------------------------------------------- 5. worked problems (exact)
 print('5. worked problems')
@@ -441,6 +493,11 @@ show('wp RSS', rss_w, 2, section=sec)
 show('wp GCV', (rss_w / 4) / (1 - Fr(2, 4)) ** 2, 2, section=sec)
 show('wp w end', (Fr(3, 10) / Fr(1, 2)) ** 2, 2, section=sec)
 show('wp w mid', (Fr(7, 10) / Fr(1, 2)) ** 2, 2, section=sec)
+wts = [((1 - h) / (1 - Fr(2, 4))) ** 2 for h in hh]
+wsum = sum(w * d * d for w, d in zip(wts, dele))
+assert wsum / 4 == (rss_w / 4) / (1 - Fr(2, 4)) ** 2          # Proposition 1 (i) on the four points
+show('wp x=2 contribution', wts[2] * dele[2] ** 2, 2, section=sec)
+show('wp weighted sum', wsum, 2, section=sec)
 # Nadaraya-Watson leave-one-out by hand: three points, weights
 Kw = [[Fr(1), Fr(1, 2), Fr(1, 4)], [Fr(1, 2), Fr(1), Fr(1, 2)], [Fr(1, 4), Fr(1, 2), Fr(1)]]
 yk = [Fr(2), Fr(4), Fr(9)]
@@ -453,4 +510,11 @@ show('nw Sii', Sii, 2, section=sec)
 show('nw yhat', yhat, 2, section=sec)
 show('nw loo', loo_direct, 2, section=sec)
 show('nw resid', yk[i] - loo_direct, 2, section=sec)
+# data for tools/figures/cross-validation-theory.py: seed 1's ten-fold estimates and naive standard errors
+import json  # noqa: E402
+(HERE / 'data').mkdir(exist_ok=True)
+with open(HERE / 'data' / 'cross-validation-theory.json', 'w', encoding='utf-8') as fh:
+    json.dump({'Err': round(float(Err), 4),
+               'cv10': [round(float(v), 3) for v in res_seed[0]['cvs'][10]],
+               'se10': [round(float(v), 3) for v in res_seed[0]['ses'][10]]}, fh)
 page.done()
