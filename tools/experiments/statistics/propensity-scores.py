@@ -1,10 +1,11 @@
 """Numbers for the library article propensity-scores (Statistics / Study Design, Sampling and Causal Inference).
 
-Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About 2 minutes (Python 3.13).
+Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About 10 seconds (Python 3.13).
 
 Data: the 4,200 former and never smokers among the 5,107 NHANES 2017-2018 adults of probdata.nhanes_risk(),
 joined by respondent number with DEMO_J (already pinned by SHA-256 in applied-statistics/statdata.py) for
-race and Hispanic origin (RIDRETH3), education (DMDEDUC2, asked of adults 20 and over) and the ratio of family
+race and Hispanic origin (RIDRETH3), education (DMDEDUC2 for adults 20 and over, DMDEDUC3 mapped to the same five levels for
+adults aged 18 and 19) and the ratio of family
 income to poverty (INDFMPIR). No survey weights: the adults are a finite population, as in the course pages.
 
 What is computed
@@ -125,7 +126,7 @@ def match_att(W, Y, lp):
 
 # ======================================================================================== 1. NHANES
 r = pb.nhanes_risk()
-demo = sd.read_xpt('DEMO_J.xpt')[['SEQN', 'RIDRETH3', 'DMDEDUC2', 'INDFMPIR']]
+demo = sd.read_xpt('DEMO_J.xpt')[['SEQN', 'RIDRETH3', 'DMDEDUC2', 'DMDEDUC3', 'INDFMPIR']]
 s = r[r.smoke != 'current'].merge(demo, on='SEQN', how='left', validate='one_to_one').reset_index(drop=True)
 N = len(s)
 assert N == 4200
@@ -135,17 +136,28 @@ age = s.age.to_numpy().astype(float)
 male = (s.sex == 1).to_numpy().astype(float)
 race = s.RIDRETH3.to_numpy().astype(int)
 edu = s.DMDEDUC2.to_numpy()
+edu3 = s.DMDEDUC3.to_numpy()
 pir = s.INDFMPIR.to_numpy()
-assert np.all(np.isnan(edu) == (age < 20)), 'education is missing exactly for adults under 20'
-# adults under 20 were not asked, and 5 answers were 'refused' or 'don't know': all are counted with the
-# high-school level (the reference); the age terms distinguish the under-20s
-edu_c = np.where(np.isnan(edu) | (edu > 5), 3, edu).astype(int)
-n_edu_miss = int(np.sum(np.isnan(edu) | (edu > 5)))
-n_under20 = int(np.sum(age < 20))
+assert np.all(np.isnan(edu) == (age < 20)), 'DMDEDUC2 is missing exactly for adults under 20'
+# Adults 18-19 have their education in DMDEDUC3 (ages 6-19; codebook of DEMO_J): mapped into the five
+# DMDEDUC2 levels: grades 0-8 and codes 55, 66 -> 1 (less than 9th grade); grades 9-12 -> 2 (9-11th grade,
+# which in DMDEDUC2 includes 12th grade with no diploma); 13 (high school graduate) and 14 (GED) -> 3;
+# 15 (more than high school) -> 4 (some college). The 5 adults 20+ answering 'refused' or 'don't know' (7, 9)
+# are counted with the high-school level (the reference).
+young = age < 20
+assert np.all(~np.isnan(edu3[young])), 'every adult under 20 has DMDEDUC3'
+e3 = edu3[young].astype(int)
+assert set(e3) <= set(range(16)) | {55, 66}
+map3 = np.select([(e3 <= 8) | (e3 == 55) | (e3 == 66), e3 <= 12, e3 <= 14], [1, 2, 3], 4)
+edu_c = np.where(np.isnan(edu) | (edu > 5), 3, np.nan_to_num(edu)).astype(int)
+edu_c[young] = map3
+n_edu_miss = int(np.sum(~young & (edu > 5)))
+n_under20 = int(np.sum(young))
+print('  under-20 education levels:', {k: int(np.sum(map3 == k)) for k in range(1, 5)})
+page.text('n edu refused', f'{n_edu_miss}', near='refused')
 pir_c = np.select([np.isnan(pir), pir < 1, pir < 2, pir < 4], [0, 1, 2, 3], 4)
 n_pir_miss = int(np.sum(pir_c == 0))
-page.text('n under 20', f'{n_under20}', near='under 20')
-page.text('n edu missing', f'{n_edu_miss}', near='education')
+page.text('n under 20', f'{n_under20}', near='aged 18 or 19')
 page.text('n pir missing', f'{n_pir_miss}', near='income')
 
 agegrp = s.agegrp.to_numpy().astype(int)
@@ -215,6 +227,14 @@ def analyze(W, D, X, want_balance=False):
 
 
 res, ex = analyze(W, D, X)
+# sensitivity to one coding choice: the 231 adults under 20 all put at the high-school level instead
+edu_alt = edu_c.copy()
+edu_alt[young] = 3
+res_alt, _ = analyze(W, D, design(age, male, race, edu_alt, pir_c))
+for k in ('aipw', 'ipw', 'match_att'):
+    print(f'  alt coding {k}: RD {100 * (res_alt[k][0] - res_alt[k][1]):.3f}')
+page.show('alt match RD', 100 * (res_alt['match_att'][0] - res_alt['match_att'][1]), 1, section='The NHANES example')
+page.show('alt aipw RD', 100 * (res_alt['aipw'][0] - res_alt['aipw'][1]), 1, section='The NHANES example')
 e = ex['e']
 sec = 'The NHANES example'
 for k in ('crude', 'regression', 'ipw', 'aipw', 'subclass', 'match_att', 'ipw_att', 'reg_att'):
@@ -385,6 +405,35 @@ pW = float(np.sum(Wg * eg))
 att = 1 + 0.5 * float(np.sum(Wg * eg * X1g)) / pW
 page.show('P(W=1)', pW, 3, section=sec)
 page.show('ATT sim', att, 3, section=sec)
+
+# why the doubly robust estimator fails worst with both models wrong: probability limits of the two brackets'
+# biases (Theorem 5) with the linear working models fitted on one very large sample (seed 34,000,000)
+g = np.random.default_rng(34_000_000)
+nL = 2_000_000
+x1 = g.standard_normal(nL)
+x2 = g.standard_normal(nL)
+eL = true_e(x1, x2)
+WL = (g.random(nL) < eL).astype(int)
+mu0L = x1 + x2 + (x1 ** 2 - 1)
+mu1L = mu0L + 1 + 0.5 * x1
+YL = np.where(WL == 1, mu1L, mu0L) + g.standard_normal(nL)
+XL = np.column_stack([np.ones(nL), x1, x2])
+piL = expit(XL @ logit_fit(XL, WL))
+m1L = ols_pred(XL[WL == 1], YL[WL == 1], XL)
+m0L = ols_pred(XL[WL == 0], YL[WL == 0], XL)
+b_t = np.mean((eL - piL) * (mu1L - m1L) / piL)
+b_c = np.mean((piL - eL) * (mu0L - m0L) / (1 - piL))
+b_reg = np.mean(m1L - m0L) - 1
+b_ht = np.mean(eL * mu1L / piL) - np.mean((1 - eL) * mu0L / (1 - piL)) - 1
+same = np.mean(np.sign(eL - piL) == np.sign(mu1L - m1L))
+print(f'  DR limits: treated {b_t:.4f} control {b_c:.4f} total {b_t - b_c:.4f}; regression {b_reg:.4f}; '
+      f'HT {b_ht:.4f}; same sign {same:.3f}')
+page.show('DR bias treated bracket', b_t, 2, section=sec)
+page.show('DR bias control bracket', -b_c, 2, section=sec)
+page.show('DR total limiting bias', b_t - b_c, 2, section=sec)
+page.show('regression limiting bias', b_reg, 2, section=sec)
+page.show('HT limiting bias', b_ht, 2, section=sec)
+page.show('same sign share', 100 * same, 0, section=sec)
 
 # ======================================================================================== 3. overlap
 K = 3.0

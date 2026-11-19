@@ -1,7 +1,7 @@
 """Numbers for the library article confounding-and-causal-diagrams (Statistics / Study Design, Sampling and
 Causal Inference).
 
-Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About 15 seconds (Python 3.13).
+Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About 5 seconds (Python 3.13).
 
 Data: the 5,107 NHANES 2017-2018 adults of probdata.nhanes_risk() (the running example of the course page
 conditional-probability-and-total-probability): the 4,200 former and never smokers, diagnosed diabetes, age group,
@@ -381,6 +381,16 @@ page.show('P2 share 40-59', sh[0], 4, section=sec)
 page.show('P2 share 60+', sh[1], 4, section=sec)
 page.show('P2 never standardized', n40, 4, section=sec)
 page.show('P2 RR', f40 / n40, 3, section=sec)
+# the average effect among all adults aged 40 and over (former and never), standard = their age distribution
+tot40 = sum(cnt[w, a][1] for w in (0, 1) for a in (1, 2))
+sa = [Fr(cnt[0, a][1] + cnt[1, a][1], tot40) for a in (1, 2)]
+r1_40 = sa[0] * risk[1, 1] + sa[1] * risk[1, 2]
+r0_40 = sa[0] * risk[0, 1] + sa[1] * risk[0, 2]
+page.show('P2 all-40 share 40-59', sa[0], 4, section=sec)
+page.show('P2 all-40 share 60+', sa[1], 4, section=sec)
+page.show('P2 all-40 former', r1_40, 4, section=sec)
+page.show('P2 all-40 never', r0_40, 4, section=sec)
+page.show('P2 all-40 RR', r1_40 / r0_40, 3, section=sec)
 # Problem 3: Berkson with other admission chances
 orr3, pab3, panb3, tot3 = admitted_or(pa=Fr(1, 10), pb_=Fr(1, 5), h0=Fr(1, 10), ha=Fr(3, 10), hb=Fr(3, 5))
 page.show('P3 OR', orr3, 3, section=sec)
