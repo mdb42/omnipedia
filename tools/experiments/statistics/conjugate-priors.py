@@ -87,6 +87,9 @@ for name, (a, b) in rows.items():
     assert mean == w * F(a) / F(a + b) + (1 - w) * F(x, n)
 assert F(13, 60) == F(1, 3) * F(3, 20) + F(2, 3) * F(1, 4)
 show('informative shift', F(11, 42) - F(13, 60), 3, near='moves the posterior mean down by')
+show('bias of posterior mean', F(1, 3) * (F(3, 20) - P), 3, near='so its bias at')
+assert (1 - F(1, 3)) ** 2 == F(4, 9)
+text('variance ratio', '4/9', near='is $4/9$')
 # the posterior variance formula E(1-E)/(a+b+n+1) against the beta variance
 for a, b in ((1, 1), (3, 17)):
     A_, B_ = a + x, b + n - x
@@ -157,6 +160,15 @@ show('2015 min', int(y15.min()), 0, section=sec, near='ranged from')
 show('2015 max', int(y15.max()), 0, section=sec, near='ranged from')
 show('2015 var', np.var(y15, ddof=1), 1, section=sec)
 show('2015 mean', y15.mean(), 2, section=sec)
+show('P(4 or more outside)', stats.binom.sf(outside - 1, 52, 1 - prob), 2, section=sec, near='with probability')
+ratio = np.var(y15, ddof=1) / y15.mean()
+show('2015 ratio', ratio, 2, section=sec, near='a ratio of')
+show('index of dispersion', 51 * ratio, 2, section=sec, near='index of dispersion')
+show('P(chi2_51 >= index)', stats.chi2.sf(51 * ratio, 51), 2, section=sec, near='probability about')
+# the six-year ratio quoted from overdispersion-in-count-data
+allc, _ = le.iowa_weekly()
+assert round(np.var(allc, ddof=1) / allc.mean(), 3) == 0.958
+text('six-year ratio', '0.958', section=sec)
 
 # ---- 3. normal, known variance ------------------------------------------------------------------
 print('== 3. systolic pressure')
@@ -192,7 +204,8 @@ n = len(sl)
 xb, s2 = float(sl.mean()), float(sl.var(ddof=1))
 assert n == 10
 sec = 'The normal model with unknown mean and variance'
-show('xbar', F(158, 100), 2, section=sec, near='have $\\bar x =')
+assert abs(xb - 1.58) < 1e-12
+show('xbar', xb, 2, section=sec, near='have $\\bar x =')
 show('s2', s2, 4, section=sec, near='s^2 =')
 se = math.sqrt(s2 / n)
 tq = float(stats.t.ppf(0.975, n - 1))
@@ -213,6 +226,7 @@ show('term3', k0 * n / kn * (xb - m0) ** 2, 4, section=sec)
 show('vnsn2', vnsn2, 3, section=sec, near='2.2695 = ')
 show('sn2', sn2, 4, section=sec, near='so $\\sigma_n^2 =')
 show('scale', scale, 4, section=sec, near='0.3736')
+show('sigma_n^2 without disagreement', (v0 * ss0 + (n - 1) * s2) / vn, 4, section=sec, near='would lower')
 show('tq2', tq2, 4, section=sec)
 show('nig lo', mn - tq2 * scale, 3, section=sec)
 show('nig hi', mn + tq2 * scale, 3, section=sec)
@@ -293,6 +307,12 @@ show('grid median', float(np.interp(0.5, cdf, p)), 4, section=sec)
 show('grid lo', float(np.interp(0.025, cdf, p)), 4, section=sec)
 show('grid hi', float(np.interp(0.975, cdf, p)), 4, section=sec)
 show('prior mean p', np.trapezoid(pri * p, th), 4, section=sec)
+# log odds of Beta(3, 17): variance psi'(3) + psi'(17), checked by quadrature
+sd_lo = math.sqrt(special.polygamma(1, 3) + special.polygamma(1, 17))
+mlo = integrate.quad(lambda q: math.log(q / (1 - q)) * stats.beta.pdf(q, 3, 17), 0, 1)[0]
+vlo = integrate.quad(lambda q: (math.log(q / (1 - q)) - mlo) ** 2 * stats.beta.pdf(q, 3, 17), 0, 1)[0]
+assert abs(math.sqrt(vlo) - sd_lo) < 1e-7
+show('Beta(3,17) log-odds sd', sd_lo, 3, section=sec)
 text('grid points', '200,001', section=sec)
 
 # ---- worked problems -----------------------------------------------------------------------------

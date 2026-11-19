@@ -16,7 +16,7 @@ version (section 4.1.2) and the HPD interval of the same posterior.
 4. Sampling 40 without replacement from the 1,696 young adults: 30 seeds (0..29) x 10,000.
 5. The flat-prior t interval for the sleep data; worked problems 1 to 4.
 Writes data/credible-intervals.json for tools/figures/credible-intervals.py.
-Every shown number is asserted against the page (pagecheck.Page). Runs in about four minutes.
+Every shown number is asserted against the page (pagecheck.Page). Runs in about six minutes.
 
 Run: python tools/experiments/statistics/credible-intervals.py
 """
@@ -231,6 +231,24 @@ json.dump({'p': grid.tolist(), **{k: [round(float(c), 5) for c in covp[k]]
                                   for k in ('Wilson', 'Jeffreys', 'Jeffreys, HPD')}},
           open(HERE / 'data' / 'credible-intervals.json', 'w'), separators=(',', ':'))
 
+# HPD against equal-tailed Jeffreys: shares of the grid lower, higher, equal (figure caption)
+dh = covp['Jeffreys, HPD'] - covp['Jeffreys']
+lower, higher = np.mean(dh < -1e-12), np.mean(dh > 1e-12)
+cap = 'Jeffreys interval for a proportion'
+show('HPD lower share %', 100 * lower, 0, section=sec, near='lower at')
+show('HPD higher share %', 100 * higher, 0, section=sec, near='higher at')
+show('ET mean in caption', covp['Jeffreys'].mean(), 4, section=sec, near='against 0.9503')
+# the published Jeffreys interval (limits 0 and 1 at x = 0, n) averaged over its prior, n = 40
+jl, jh = jeffreys(40)
+assert abs(stats.beta.cdf(jh[0], 0.5, 40.5) - 0.975) < 1e-12        # posterior probability at x = 0
+br = np.unique(np.r_[0, jl, jh, 1])
+pavg = math.fsum(integrate.quad(lambda p: pr.coverage(jl, jh, 40, p) * stats.beta.pdf(p, 0.5, 0.5), u, v,
+                                limit=200, epsabs=1e-14)[0] for u, v in zip(br[:-1], br[1:]))
+print('  published Jeffreys interval, Beta(1/2,1/2)-averaged coverage at n = 40:', pavg)
+show('published Jeffreys prior average', pavg, 4, section=sec, near='raises that prior average')
+show('wilson n mean (bullet)', covn['Wilson'].mean(), 4, section=sec, near="Wilson's 0.9505")
+show('modified n mean (bullet)', covn['Jeffreys, modified'].mean(), 4, section=sec, near="modified interval's")
+
 # ---- 4. sampling without replacement -------------------------------------------------------------
 print('== 4. sampling')
 B = pr.nhanes_bp_status()
@@ -310,7 +328,8 @@ print('  P4: coverage >= 0.95 for p in', good.min(), good.max(), '; below 0.05 f
       'and p >', bad[bad > 0.5].min())
 assert 0.045 < good.min() < 0.055 and 0.245 < good.max() < 0.255
 assert np.all((grid[(ci >= 0.95)] >= good.min()) & (grid[(ci >= 0.95)] <= good.max()))
-show('P4 max above 0.72', ci[grid > 0.72].max(), 2, section=sec, near='every $p$ above 0.72')
+assert ci[grid > 0.72].max() < 0.07
+text('P4 bound above 0.72', 'below 0.07', section=sec)
 assert np.all(ci[grid > ihi[40]] == 0)
 show('P4 hi at x=40', ihi[40], 4, section=sec)
 show('P4 lo at x=0', ilo[0], 4, section=sec)

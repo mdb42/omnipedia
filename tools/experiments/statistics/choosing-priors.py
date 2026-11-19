@@ -272,9 +272,9 @@ for seed in range(1, 31):
     best_half.append(math.exp(rr.x))
 q1, med, q3 = np.percentile(best_half, [25, 50, 75])
 print(f'  held-out halves: best mu median {med:.1f} (IQR {q1:.1f} to {q3:.1f})')
-show('half median', med, 0, section=sec, near='median of')
-show('half q1', q1, 0, section=sec, near='interquartile range')
-show('half q3', q3, 0, section=sec, near='interquartile range')
+show('half median', med, 1, section=sec, near='median of')
+show('half q1', q1, 1, section=sec, near='interquartile range')
+show('half q3', q3, 1, section=sec, near='interquartile range')
 show('half len', F(T, 2800), 1, section=sec, near='half-abstracts')
 
 # per-token leave-one-out log-likelihood and perplexity
@@ -326,10 +326,12 @@ json.dump(curve, open(HERE / 'data' / 'choosing-priors.json', 'w'), indent=0)
 sec = 'Choosing the strength of the prior on Cranfield'
 text('pseudo add-half', '2,401.5', section=sec)
 show('pseudo best symmetric', V * alpha_best, 0, section=sec, near='Best symmetric')
-show('map gap 300', maps[300.0] - maps[mu_ev], 3, section=sec, near='is small,')
+show('map gap 300', maps[300.0] - maps[mu_ev], 3, section=sec, near='a small difference of')
 show('map gap 2000', maps[300.0] - maps[2000.0], 3, section=sec, near='costs')
 show('map 200', maps[200.0], 3, section=sec, near='0.284 at')
 show('map 2000', maps[2000.0], 3, section=sec, near='0.266 at')
+for k_, v_ in ((mu_ev, 'ev'), (300.0, '300'), (2000.0, '2000')):
+    show(f'map4 {v_}', maps[k_], 4, section=sec, near='mean average precision is')
 sec = 'Weakly informative priors'
 show('spread at x=10', float(res[(10, 'uniform')][0]) - res[(10, 'cauchy10')][0], 3, section=sec,
      near='a spread of')
@@ -341,6 +343,9 @@ show('P3 avg mu_d', 4 * F(T, 1400), 1, section=sec)
 text('P3 300', '1,200', section=sec)
 show('P3 weight 300', 300 / (300 + mu_ev), 2, section=sec, near='300-token abstract weight')
 show('P3 agree length', mu_ev * 0.25, 1, section=sec, near='agree only for')
+show('P3 mu shown', mu_ev, 2, section=sec, near='agree only for')
+show('P3 exact avg len', F(T, 1400), 3, section=sec)
+show('P3 avg len 2dp', F(T, 1400), 2, section=sec, near='4 \\times')
 show('P5 mean', F(1, 40), 3, section=sec, near='Beta}(1, 39)')
 show('P1 gamma(1,1) mean', F(123, 201), 4, section=sec)
 gl, gh = stats.gamma.ppf([0.025, 0.975], 123, scale=1 / 201)
