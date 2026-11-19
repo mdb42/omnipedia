@@ -51,11 +51,11 @@ Z975 = stats.norm.ppf(0.975)
 PERIOD = 365.25 / 7
 
 
-def design(n, harmonics=3):
+def design(n, harmonics=3, period=PERIOD):
     t = np.arange(n, dtype=float)
-    cols = [np.ones(n), (t - (n - 1) / 2) / PERIOD]
+    cols = [np.ones(n), (t - (n - 1) / 2) / period]
     for h in range(1, harmonics + 1):
-        cols += [np.cos(2 * np.pi * h * t / PERIOD), np.sin(2 * np.pi * h * t / PERIOD)]
+        cols += [np.cos(2 * np.pi * h * t / period), np.sin(2 * np.pi * h * t / period)]
     return np.column_stack(cols)
 
 
@@ -150,6 +150,16 @@ show('F', F, 2, near='F')
 show('p F', float(stats.f.sf(F, 4, n - p)), 4, near='F')
 print(f'  naive chi2(4) p = {gc.chi2_sf(dd_, 4):.3g}, F p = {stats.f.sf(F, 4, n - p):.3g}')
 show('naive p', gc.chi2_sf(dd_, 4), 4, near='Poisson model would')
+# the same F test with the period rounded to 52.18 weeks
+fr3 = gc.fit(design(n, 3, 52.18), y, 'poisson')
+fr1 = gc.fit(design(n, 1, 52.18), y, 'poisson')
+Fr = (fr1['deviance'] - fr3['deviance']) / 4 / (fr3['pearson'] / (n - p))
+show('p F rounded period', float(stats.f.sf(Fr, 4, n - p)), 4, near='rounding the period')
+# predicted Poisson coverage in the independent simulation scenario (true dispersion 1 + mu/k)
+disp_true = float(np.mean(1 + nb['mu'] / k))
+show('true dispersion', disp_true, 3, near='true dispersion')
+show('sqrt true dispersion', math.sqrt(disp_true), 3, near='true dispersion')
+show('predicted Poisson coverage', 2 * stats.norm.cdf(Z975 / math.sqrt(disp_true)) - 1, 3, near='predicted coverage')
 assert 5e-10 < pX2 < 2e-9   # 'about one in a billion' on the page
 # NB LR for the same terms
 nb1 = gc.nb_fit(X1, y)

@@ -161,7 +161,7 @@ show('se obese', se[3], 4, near='standard error')
 show('OR', math.exp(b[3]), 3, near='odds ratio')
 show('Wald', w_stat, 2, near='Wald')
 show('LR', lr_stat, 2, near='likelihood ratio')
-show('score', sc_stat, 2, near='score')
+show('score', sc_stat, 2, near=['score', 'Score'])
 # Mantel-Haenszel: strata = age groups; exposure = obese; outcome = diabetes
 num = 0.0
 v_mh = 0.0
@@ -305,8 +305,8 @@ EX_R = r + 1
 print(f'  example: sample {EX_R} of seed 1, cells {s.astype(int)} / {m.astype(int)}')
 EXS, EXM = s.copy(), m.copy()
 for c in range(6):
-    show(f'ex s{c}', EXS[c], 0, near='|')
-    show(f'ex m{c}', EXM[c], 0, near='|')
+    show(f'ex s{c}', EXS[c], 0, near='Their six rows are')
+    show(f'ex m{c}', EXM[c], 0, near='Their six rows are')
 show('ex sample number', EX_R, 0, near='sample')
 assert cell_separated(EXS, EXM)
 # scoring iterates on the six cells: deviance and coefficients after 5, 10, 25 iterations

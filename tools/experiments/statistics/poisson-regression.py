@@ -179,8 +179,12 @@ show('annual ratio', math.exp(b_lin), 5, near='year')
 show('annual pct', -(math.exp(b_lin) - 1) * 100, 2, near='per cent')
 show('se trend', f_lin['se'][-1], 6, near='standard error')
 phi_lin = f_lin['pearson'] / (ncell - 12)
-show('se trend quasi', f_lin['se'][-1] * math.sqrt(phi_lin), 6, near='standard error')
-show('inflation', math.sqrt(phi_lin), 1, near='multiplies')
+show('inflation common trend', math.sqrt(phi_lin), 1, near='inflate by')
+phi_quad = f_age_quad['pearson'] / (ncell - 33)
+show('inflation quadratic', math.sqrt(phi_quad), 1, near='grows by the factor')
+quad = f_age_quad['beta'][22:]
+assert int((quad > 0).sum()) == 9 and set(np.flatnonzero(quad < 0)) == {0, 6}   # under 1 and 45-54
+show('positive quadratic', int((quad > 0).sum()), 0, near='quadratic coefficient is positive')
 ar = np.exp(f_age_lin['beta'][11:])
 for j in range(11):
     show(f'age trend {AGES[j]}', (ar[j] - 1) * 100, 2, near='|')
