@@ -201,6 +201,8 @@ def bigram():
     R['bg_pairs'] = int(C.sum())
     R['bg_zero'] = int((C == 0).sum())
     R['bg_rows_with_zero'] = int((C == 0).any(axis=1).sum())
+    # every character occurs as a previous character, so the one-hot design has full column rank
+    assert (C.sum(axis=1) > 0).all()
     tot = C.sum(axis=1, keepdims=True)
     with np.errstate(divide='ignore'):
         L = np.where(C > 0, np.log(C / tot), 0.0)
