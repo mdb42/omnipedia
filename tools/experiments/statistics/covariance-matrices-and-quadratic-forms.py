@@ -310,6 +310,7 @@ show('interval lo', 9 * v10 / hi_q, 1, section=WP)
 show('interval hi', 9 * v10 / lo_q, 1, section=WP)
 show('true var pp', true_var, 2, section=WP)
 # the pulse pressures are exact thirds; the page shows them as mixed numbers
+assert np.all(np.abs(X[:, :2] * 3 - np.round(X[:, :2] * 3)) < 1e-9)   # every adult's pressures are whole thirds
 thirds = [F(round(v * 3), 3) for v in spp]
 assert all(abs(float(t) - v) < 1e-9 for t, v in zip(thirds, spp))
 

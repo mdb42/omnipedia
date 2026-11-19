@@ -222,18 +222,19 @@ show('mean sbp oldest', msbp[2], 2, near='a mean systolic pressure of')
 show('sd dbp oldest', sdd[2], 2, near='diastolic standard deviation of')
 show('mean sbp youngest', msbp[0], 2, near='among the youngest group')
 show('sd dbp youngest', sdd[0], 2, near='among the youngest group')
-rng = np.random.default_rng(1)
-Gt = m3 + rng.standard_normal((400_000, 3)) @ np.linalg.cholesky(S3).T
+# fitted normal model of (sbp, dbp, age): within an age band the pair has covariance C3 + beta beta^T Var(age | band),
+# with Var(age | band) the variance of the normal age distribution truncated to the band (exact, no simulation)
+sa = math.sqrt(S3[2, 2])
 fit_cor, fit_sd = [], []
 for lo, hi in ((18, 40), (40, 60), (60, 81)):
-    s = (Gt[:, 2] >= lo) & (Gt[:, 2] < hi)
-    fit_cor.append(np.corrcoef(Gt[s, 0], Gt[s, 1])[0, 1])
-    fit_sd.append(Gt[s, 1].std(ddof=1))
-print('  fitted-normal band correlations', np.round(fit_cor, 3), 'dbp sds', np.round(fit_sd, 2))
-assert all(0.48 < c < 0.51 for c in fit_cor) and max(fit_sd) - min(fit_sd) < 0.3
-for k, c in enumerate(fit_cor):
-    show(f'fitted band corr {k}', c, 3, near='Under the fitted normal model')
-show('fitted band dbp sd', float(np.mean(fit_sd)), 1, near='Under the fitted normal model')
+    va = stats.truncnorm((lo - m3[2]) / sa, (hi - m3[2]) / sa, loc=m3[2], scale=sa).var()
+    Cb = C3 + np.outer(B3[:, 0], B3[:, 0]) * va
+    fit_cor.append(Cb[0, 1] / math.sqrt(Cb[0, 0] * Cb[1, 1]))
+    fit_sd.append(math.sqrt(Cb[1, 1]))
+print('  fitted-normal band correlations', np.round(fit_cor, 4), 'dbp sds', np.round(fit_sd, 3))
+assert all(f'{c:.3f}' == '0.493' for c in fit_cor) and all(f'{v:.1f}' == '12.0' for v in fit_sd)
+show('fitted band corr', fit_cor[0], 3, near='Under the fitted normal model')
+show('fitted band dbp sd', fit_sd[0], 1, near='Under the fitted normal model')
 print('  K =', K)
 
 # ---- 4. degenerate triple ------------------------------------------------------------------------
