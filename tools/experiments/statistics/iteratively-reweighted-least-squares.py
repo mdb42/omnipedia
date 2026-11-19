@@ -147,8 +147,13 @@ ratios = [es[t + 1] / es[t] for t in range(1, 15)]
 print('  per-step ratios', np.round(ratios, 3))
 lo_r, hi_r = ratios[0::2], ratios[1::2]
 assert all(0.24 < v < 0.28 for v in lo_r) and all(0.36 < v < 0.40 for v in hi_r), (lo_r, hi_r)
-page.show('low ratio', 0.26, 2, near='alternates')
-page.show('high ratio', 0.38, 2, near='alternates')
+# the shown factors: medians of the low-side and high-side per-step ratios from iteration 6 to 16
+late = [es[t + 1] / es[t] for t in range(6, 16)]
+low_med = float(np.median([v for v in late if v < rho]))
+high_med = float(np.median([v for v in late if v > rho]))
+print('  medians from iteration 6:', round(low_med, 4), round(high_med, 4))
+page.show('low ratio', low_med, 2, near='alternates')
+page.show('high ratio', high_med, 2, near='alternates')
 # the binomial coefficients of the grouped data: grouped and Bernoulli log-likelihoods differ by this constant
 from scipy.special import gammaln as _gl  # noqa: E402
 const = math.fsum(_gl(m + 1) - _gl(G['cases'] + 1) - _gl(m - G['cases'] + 1))
