@@ -28,7 +28,7 @@ If $H_0$ is true, $\hat\theta$ should be near $\theta_0$. There are three natura
 
 $$W_{\mathrm{LR}} = 2\,[\ell(\hat\theta) - \ell(\theta_0)] = -2 \ln \Lambda, \qquad \Lambda = \frac{L(\theta_0)}{L(\hat\theta)}.$$
 
-The ratio $\Lambda$ lies between 0 and 1, and small values count against $H_0$. It is the ratio of [[neyman-pearson-lemma|the Neyman–Pearson lemma]] with the unspecified alternative replaced by the value the data like best.
+The ratio $\Lambda$ lies between 0 and 1, and small values count against $H_0$. It is the ratio of [[neyman-pearson-lemma|the Neyman–Pearson lemma]] with the unspecified alternative replaced by the value the data like best. A Bayes factor instead averages the likelihood under the alternative over a prior distribution for the parameter ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]]).
 
 **The Wald statistic** measures the horizontal distance between the estimate and the null value, in units of the estimate's standard error:
 

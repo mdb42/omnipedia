@@ -333,7 +333,7 @@ The definition at the start of this article was the long-run fraction of time sp
 | D | 0.0524 (0.0521 to 0.0527) | 0.0524 |
 | E | 0.1318 (0.1313 to 0.1327) | 0.1320 |
 
-The simulated surfer agrees with the eigenvector to within the run-to-run variation. Simulation is a poor way to compute PageRank, since its error falls only as the inverse square root of the number of steps. But it confirms that the eigenvector means what the thought experiment says.
+The simulated surfer agrees with the eigenvector to within the run-to-run variation. Simulation is a poor way to compute PageRank, since its error falls only as the inverse square root of the number of steps. But it confirms that the eigenvector means what the thought experiment says. Markov chain Monte Carlo runs the same argument in reverse: it builds a chain whose stationary distribution is a posterior distribution, and estimates posterior averages by averages along one simulated path ([[markov-chain-monte-carlo|Markov Chain Monte Carlo]]).
 
 ## PageRank as a linear system
 

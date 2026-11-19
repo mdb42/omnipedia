@@ -31,7 +31,7 @@ the **long-run variance** of the process.
 
 *Proof.* $\operatorname{Var}(\sum_t X_t) = \sum_{s=1}^n\sum_{t=1}^n\operatorname{Cov}(X_s, X_t) = \sum_{s,t}\gamma(t - s)$. The number of pairs $(s, t)$ in $\{1, \dots, n\}^2$ with $t - s = h$ is $n - \lvert h\rvert$, so the double sum is $\sum_{\lvert h\rvert < n}(n - \lvert h\rvert)\gamma(h)$; dividing by $n$ gives the identity. For the limit, each term $(1 - \lvert h\rvert/n)\gamma(h)\mathbf 1[\lvert h\rvert < n]$ tends to $\gamma(h)$ as $n \to \infty$ and is bounded by $\lvert\gamma(h)\rvert$, which is summable, so the sum converges to $\sum_h\gamma(h)$ by dominated convergence for series. $\square$
 
-For independent observations $\gamma(h) = 0$ for $h \ne 0$, and the formula reduces to $\operatorname{Var}(\bar X) = \gamma(0)/n$. Positive autocorrelations make the mean more variable than that; negative ones make it less so.
+For independent observations $\gamma(h) = 0$ for $h \ne 0$, and the formula reduces to $\operatorname{Var}(\bar X) = \gamma(0)/n$. Positive autocorrelations make the mean more variable than that; negative ones make it less so. The same long-run variance measures the error of an average along a Markov chain, where it defines the effective sample size of [[markov-chain-monte-carlo|Markov Chain Monte Carlo]].
 
 **What the ordinary bootstrap estimates.** Resampling the $n$ observations independently with replacement gives, by Theorem 4 of [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]],
 $$\operatorname{Var}_*(\bar x^*) = \frac{\hat\gamma(0)}{n}, \qquad \hat\gamma(0) = \frac1n\sum_{t=1}^n(x_t - \bar x)^2,$$

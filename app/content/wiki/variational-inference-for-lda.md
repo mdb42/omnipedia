@@ -7,7 +7,7 @@ topic: topic-modeling
 
 On the six documents, the collapsed Gibbs sampler of [[latent-dirichlet-allocation|latent Dirichlet allocation]] approximates the posterior by moving among assignments of topics to words, and it never comes to rest. Can the posterior be approximated instead by one fixed distribution, found by optimization? It can, and that is how Blei, Ng, and Jordan (2003) fitted the model when they introduced it.
 
-**Variational inference** replaces the posterior with a simpler distribution, in which the latent variables are independent, and adjusts that distribution to be as close to the posterior as it can be made. The adjustment maximizes a lower bound on the probability of the documents.
+**Variational inference** replaces the posterior with a simpler distribution, in which the latent variables are independent, and adjusts that distribution to be as close to the posterior as it can be made. The adjustment maximizes a lower bound on the probability of the documents. [[variational-inference|Variational Inference]], in the statistics library, develops the method for a general posterior.
 
 First we derive the one fact about the Dirichlet distribution that the method needs, its expected logarithm. Then we state the two updates, and derive them from the lower bound, proving that each is a maximum. Next we run them on the one-word document $d_3$ and on all six documents, and compare the bound with the exact evidence. Finally we solve two problems by hand. The article assumes [[latent-dirichlet-allocation|latent Dirichlet allocation]], for the model, the Dirichlet integral and the collapsed Gibbs sampler, and the expectation-maximization algorithm of [[probabilistic-latent-semantic-analysis|pLSA]].
 

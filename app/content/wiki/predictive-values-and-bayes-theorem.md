@@ -73,7 +73,7 @@ Back to the NHANES adults, with $\pi = 0.0582$, $\mathrm{Se} = 0.4696$ and $\mat
 
 $$\mathrm{PPV} = \frac{0.02734}{0.02734 + 0.01266} = 0.6835,$$
 
-the value read from the table. For the negative result, the true negatives are $0.9418 \times 0.9866 = 0.92911$ of the population and the false negatives $0.0582 \times 0.5304 = 0.03089$. Together they are $P(T^-) = 0.96000$, which is $1{,}896/1{,}975$, and $\mathrm{NPV} = 0.92911/0.96000 = 0.9678$. (The products use the unrounded inputs.) On the population that produced the three inputs, the theorem simply reproduces the table. Its use is to transfer a test's sensitivity and specificity, measured in one study, to a population with a different prevalence.
+the value read from the table. For the negative result, the true negatives are $0.9418 \times 0.9866 = 0.92911$ of the population and the false negatives $0.0582 \times 0.5304 = 0.03089$. Together they are $P(T^-) = 0.96000$, which is $1{,}896/1{,}975$, and $\mathrm{NPV} = 0.92911/0.96000 = 0.9678$. (The products use the unrounded inputs.) On the population that produced the three inputs, the theorem simply reproduces the table. Its use is to transfer a test's sensitivity and specificity, measured in one study, to a population with a different prevalence. When the unknown is a parameter instead of a condition, the same theorem turns a prior distribution into a posterior one ([[conjugate-priors|Priors, Posteriors and Conjugate Families]]).
 
 ## Natural frequencies
 
@@ -108,6 +108,8 @@ $$\mathrm{PPV} = \frac{1}{1 + \dfrac{1 - \mathrm{Sp}}{\mathrm{Se}} \cdot \dfrac{
 So as the prevalence rises, the PPV rises if $\mathrm{Sp} < 1$ and the NPV falls if $\mathrm{Se} < 1$.
 
 *Proof.* Divide the numerator and the denominator of the PPV formula by $\pi\,\mathrm{Se}$, and those of the NPV formula by $(1 - \pi)\,\mathrm{Sp}$. The odds $o = \pi/(1 - \pi)$ increase with $\pi$, since the numerator grows and the denominator shrinks. In the PPV the second term of the denominator is a positive constant times $1/o$, which decreases, so the PPV increases. In the NPV it is a positive constant times $o$, which increases, so the NPV decreases. $\square$
+
+Written as odds, the PPV formula says that a positive result multiplies $o$ by $\mathrm{Se}/(1 - \mathrm{Sp})$. With two statistical models in place of the condition and its absence, the same rule defines the Bayes factor ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]], Theorem 1).
 
 Setting the PPV equal to a target $t$ and solving for the prevalence gives the prevalence at which the target is reached. From $t\,[\pi\,\mathrm{Se} + (1 - \pi)(1 - \mathrm{Sp})] = \pi\,\mathrm{Se}$, collecting the terms in $\pi$,
 

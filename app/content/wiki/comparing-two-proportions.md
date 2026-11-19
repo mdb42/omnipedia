@@ -17,7 +17,7 @@ The notation follows the course text. From population 1, with proportion $p_1$ h
 
 $$\hat{p}_1 = \frac{x_1}{n_1}, \qquad \hat{p}_2 = \frac{x_2}{n_2}.$$
 
-The hypotheses are $H_0: p_1 = p_2$ (equivalently $p_1 - p_2 = 0$) and, for a two-sided test, $H_A: p_1 \ne p_2$.
+The hypotheses are $H_0: p_1 = p_2$ (equivalently $p_1 - p_2 = 0$) and, for a two-sided test, $H_A: p_1 \ne p_2$. A Bayesian comparison of the same two hypotheses, with a prior for the proportions under each, reports the odds between them instead of a p-value; [[bayes-factors|Bayes Factors and Posterior Model Probabilities]] computes it for the NHANES adults by age group.
 
 The natural estimate of $p_1 - p_2$ is $\hat{p}_1 - \hat{p}_2$. Its mean is $p_1 - p_2$. Since the samples are independent, its variance is the sum of the two variances from [[normal-approximation-to-the-binomial|the normal approximation article]]:
 

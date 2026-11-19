@@ -87,7 +87,7 @@ Its motivation is different. In a Bayesian comparison of models, each model's po
 
 $$\log \Pr(\text{data} \mid \text{model}) \approx \log \hat{L} - \frac{d'}{2} \log n,$$
 
-which is $-\mathrm{BIC}/2$. Choosing the model with the smallest BIC is therefore choosing, approximately, the model with the largest posterior probability when all models are equally probable beforehand. The approximation also gives the probabilities themselves (Hastie et al., 2009, eq. 7.41):
+which is $-\mathrm{BIC}/2$. Choosing the model with the smallest BIC is therefore choosing, approximately, the model with the largest posterior probability when all models are equally probable beforehand. The error of the approximation does not shrink as $n$ grows: it tends to a constant set by the priors on the parameters ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]], Corollary 2). The approximation also gives the probabilities themselves (Hastie et al., 2009, eq. 7.41):
 
 $$\Pr(\text{model } m \mid \text{data}) \approx \frac{e^{-\mathrm{BIC}_m/2}}{\sum_{\ell} e^{-\mathrm{BIC}_\ell/2}}.$$
 

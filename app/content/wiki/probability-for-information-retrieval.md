@@ -173,7 +173,7 @@ Adding a half may look like an arbitrary patch. Here is the idea in one sentence
 **The formal version.** Treat the unknown probability $p$ as a random variable with a **Beta prior**, whose density is proportional to $p^{\alpha - 1} (1 - p)^{\alpha - 1}$. With $\alpha = 1$ this is uniform: every value of $p$ equally plausible.
 
 1. **Likelihood.** Observing the term in $s$ of $S$ documents has probability proportional to $p^{s} (1 - p)^{S - s}$.
-2. **Posterior.** By Bayes' rule the posterior density is proportional to prior times likelihood, $p^{s + \alpha - 1} (1 - p)^{S - s + \alpha - 1}$. This is again a Beta density, with the counts added to the prior's parameters. That is why the prior's parameter behaves like a count.
+2. **Posterior.** By Bayes' rule the posterior density is proportional to prior times likelihood, $p^{s + \alpha - 1} (1 - p)^{S - s + \alpha - 1}$. This is again a Beta density, with the counts added to the prior's parameters; a prior with this property is called [[conjugate-priors|conjugate]]. That is why the prior's parameter behaves like a count.
 3. **Posterior mean.** The mean of a Beta density proportional to $p^{a - 1}(1 - p)^{b - 1}$ is $a / (a + b)$, as shown below. Here $a = s + \alpha$ and $b = S - s + \alpha$, which gives
 
 $$E[p \mid s, S] = \frac{s + \alpha}{S + 2\alpha}.$$
