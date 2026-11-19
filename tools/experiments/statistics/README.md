@@ -427,3 +427,20 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # scenarios); writes data/overdispersion-and-quasi-likelihood.json (about
                                          # 6 min; --nosim skips the simulation)
     Figure: tools/figures/overdispersion-and-quasi-likelihood.py reads that JSON.
+
+## Multiple Testing unit: q-values and selective inference
+
+    q-values.py                          # Reuters grain: two-sided Fisher tests of the 878 terms with all expected
+                                         # counts >= 5 (needs NLTK; NLTK_DATA_DIR, default <system temp>/nltk_data);
+                                         # Storey's pi_0-hat, estimated FDR, q-values, BH, adaptive procedure, length-
+                                         # stratified Mantel-Haenszel; 30 label permutations (chi-square vs Fisher tails);
+                                         # two-groups model exact and simulated (30 seeds x 200 sets, independent and
+                                         # equicorrelated); writes data/q-values.json (about 3 min, system Python)
+    selective-inference.py               # expected maxima and the sqrt(2 ln K) bound; file drawer and significance
+                                         # filter (truncated-normal intervals, coverage over 30 seeds); the winner of
+                                         # six HELM MMLU models on 200-question benchmarks (evaldata.mmlu(); naive,
+                                         # Bonferroni, split and selective intervals, polyhedral lemma with a half-step
+                                         # continuity correction; 30 seeds x 1,000); best of three prompt orderings
+                                         # (evaldata.classic()); 60 forking paths on NHANES with random labels (30 seeds
+                                         # x 1,000 studies); writes data/selective-inference.json (about 1 to 2 min)
+    Figures: tools/figures/q-values.py and tools/figures/selective-inference.py read those JSON files.
