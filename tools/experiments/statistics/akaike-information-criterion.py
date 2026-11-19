@@ -173,6 +173,8 @@ sbar2_pop = math.fsum(fvar[AGE[i]] for i in range(N)) / N
 kfix = math.fsum(m4[AGE[i]] - fvar[AGE[i]] ** 2 for i in range(N)) / N / sbar2_pop ** 2
 print('fixed-age penalty', kfix, 'excess', kfix - 2)
 page.show('fixed-age penalty', kfix, 2, near='With the ages fixed')
+within = math.fsum((SBP[i] - fmean[AGE[i]]) ** 2 for i in range(N)) / N
+page.show('within-age variance', within, 2, near='about the age means')
 page.show('fixed-age excess', kfix - 2, 2, near='With the ages fixed')
 show3('bias real d6', bias_real[6], 2, near='degree 6')
 
@@ -250,7 +252,7 @@ for n in NS_LIST:
     page.show(f'over aicc {n} q1', lo, 3, near=lab, window=120)
     page.show(f'over aicc {n} q3', hi, 3, near=lab, window=120)
 for n in NS_LIST[1:]:
-    page.show(f'over aic {n} median (text)', qmed(over_aic[n])[0] * 100, 1, near='adults, AIC chose')
+    page.show(f'over aic {n} median (text)', qmed(over_aic[n])[0] * 100, 1, near='From 100 to 1,600')
 d400 = qmed(over_aicc[400])[0] - qmed(over_aic[400])[0]
 page.show('aicc - aic at 400', abs(d400), 2, near='by 400')
 under_counts = {n: int(sum(under_aic[n]) * M) for n in NS_LIST}
@@ -369,3 +371,10 @@ page.show('iowa tic pen', 2 * ratio, 2, section=WP)
 page.show('iowa weeks', len(allc), 0, section=WP)
 
 page.done()
+
+# the unit's topic page quotes the overfitting range
+topic = Page('prediction-error-and-model-choice', allow_missing=('--draft' in sys.argv))
+pcts = [qmed(over_aic[n])[0] * 100 for n in NS_LIST[1:]]
+topic.show('overfit min %', min(pcts), 1, near='too large a degree')
+topic.show('overfit max %', max(pcts), 1, near='too large a degree')
+topic.done()
