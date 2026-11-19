@@ -478,5 +478,49 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # samples of 400 and 1,000 (seeds 1-30); James-Stein exact risks (Poisson mixture
                                          # and quadrature) and simulation (seeds 1-30 x 2,000), empirical Bayes risk
                                          # (seeds 1,001-1,030); writes data/hierarchical-models-and-shrinkage.json
-                                         # (system Python, about 15 s)
+                                         # (system Python, about 3 to 4 min)
     Figure: tools/figures/hierarchical-models-and-shrinkage.py reads that JSON.
+
+## Bayesian Inference unit: Markov chain Monte Carlo and variational inference
+
+    mcmc_vi_core.py                      # shared module, not run: sbp_sample() (the 25 NHANES adults of conjugate-priors,
+                                         # default_rng(1)), normal_gamma_posterior(), gibbs_normal_gamma(); logistic_data()
+                                         # (glmdata.adults(): diabetes on age and obesity), log_post(), map_and_laplace(),
+                                         # rwm_batch() (random-walk Metropolis for many chains at once), grid_moments()
+                                         # (posterior by quadrature on 49^3 points); split_rhat() and ess() as Gelman et al.
+                                         # (2013) eqs. 11.3, 11.4 and 11.8
+    markov-chain-monte-carlo.py          # three-state Metropolis-Hastings and a systematic scan in exact fractions; Gibbs
+                                         # on the normal-gamma posterior vs exact (seeds 1-30); ESS check on a correlated
+                                         # pair (seeds 1-30); logistic regression: mode, Laplace, grid; random-walk Metropolis
+                                         # at eight scales and three isotropic proposals (seeds 1-30, 4 chains each); warm-up
+                                         # and R-hat from distant starts (seeds 1001-1030); writes
+                                         # data/markov-chain-monte-carlo.json (system Python, about 17 min)
+    variational-inference.py             # coordinate ascent on the normal-gamma model, closed-form fixed point and exact
+                                         # divergence (checked by quadrature); Gibbs comparison (seeds 1-30); mean-field
+                                         # approximation of the logistic Laplace posterior; two-mode target in both
+                                         # directions; worked problems (system Python, about 45 s)
+    Figures: tools/figures/markov-chain-monte-carlo.py (reads the JSON) and tools/figures/variational-inference.py.
+
+## Bayesian Inference unit: conjugate priors, credible intervals, choosing a prior
+
+    conjugate-priors.py                  # hypertension 10 of 40 (ledata.hypertension_sample) under three beta priors;
+                                         # beta-binomial predictive; Iowa weekly cancer deaths 2014 (distdata) with a
+                                         # Gamma(50, 0.4) prior, negative binomial predictive against the 2015 weeks; NHANES
+                                         # systolic pressure, sample of 25 (default_rng(1)), normal-normal; Student's sleep data,
+                                         # flat and normal-inverse-gamma priors (marginal t checked by quadrature); Dirichlet
+                                         # moments and Polya predictive for the China class; a grid posterior; worked problems
+                                         # (system Python, about 2 s)
+    credible-intervals.py                # Jeffreys interval (equal-tailed, modified, HPD) against the four course intervals
+                                         # (applied-statistics/proportions.py) by exact coverage at p = 389/1,696 for n = 10-200
+                                         # and over 2,000 values of p at n = 40; prior-averaged coverage by quadrature and by
+                                         # simulation (seeds 1-30 x 100,000); sampling 40 of 1,696 without replacement (seeds
+                                         # 0-29 x 10,000); worked problems; writes data/credible-intervals.json (system Python,
+                                         # about 6 min, mostly the HPD limits)
+    choosing-priors.py                   # posteriors for 0 and 10 of 40 under uniform, Jeffreys and logit-Cauchy priors
+                                         # (adaptive quadrature, checked with mpmath); coverage of the joint-Jeffreys normal
+                                         # interval; Cranfield (cranfield/cranexp.py): unseen mass under uniform priors, the
+                                         # Dirichlet strength mu by marginal likelihood, leave-one-out and held-out halves
+                                         # (seeds 1-30), per-token log-likelihoods, MAP of Dirichlet query likelihood; writes
+                                         # data/choosing-priors.json (.venv or any Python with ir_datasets, NLTK, SciPy and
+                                         # mpmath; about 90 s)
+    Figures: tools/figures/conjugate-priors.py (no data), credible-intervals.py and choosing-priors.py (read the JSONs).

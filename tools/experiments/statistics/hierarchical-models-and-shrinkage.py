@@ -347,9 +347,13 @@ for n in (400, 1000):
         # normal model toward age-group means, variance from the sample age-group proportion
         pa = np.array([x[age_of == k].sum() / mm[age_of == k].sum() for k in range(3)])
         s2 = (pa * (1 - pa))[age_of[ok]] / mm[ok]
-        ng, _, _ = eb_normal_groups(rawc, s2, age_of[ok], 3)
+        ng, tau2_age, _ = eb_normal_groups(rawc, s2, age_of[ok], 3)
         # the same normal model and the same variances, with ONE common mean: isolates the center
-        n1, _, _ = eb_normal_groups(rawc, s2, np.zeros(int(ok.sum()), int), 1)
+        n1, tau2_one, _ = eb_normal_groups(rawc, s2, np.zeros(int(ok.sum()), int), 1)
+        assert tau2_one > tau2_age, (n, seed)
+        # beta-binomial spread: one share (a + c) against the fit within each age group
+        ac_age = [sum(eb_beta_binomial(x[ok][age_of[ok] == k], mm[ok][age_of[ok] == k])) for k in range(3)]
+        assert aa + cc < min(ac_age), (n, seed, aa + cc, ac_age)
         tc = truth_c[ok]
         e = lambda v: float(np.sum((v - tc) ** 2))  # noqa: E731
         r_bb.append(e(bb) / e(rawc))
