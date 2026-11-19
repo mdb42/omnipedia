@@ -444,3 +444,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # (evaldata.classic()); 60 forking paths on NHANES with random labels (30 seeds
                                          # x 1,000 studies); writes data/selective-inference.json (about 1 to 2 min)
     Figures: tools/figures/q-values.py and tools/figures/selective-inference.py read those JSON files.
+
+## Generalized Linear Models unit: multinomial and softmax regression
+
+    multinomial-and-softmax-regression.py  # NHANES self-rated health (HUQ010) on age, sex and BMI by Newton's method
+                                         # (reference class excellent), LR and Wald tests, score equations, Hessian
+                                         # eigenvalues vs Bohning's bound; the bigram table (no MLE: 2,845 unseen pairs);
+                                         # seeded checks of Theorems 1-9 (seed 20261118); worked problems, Gumbel-max
+                                         # sampling (seeds 1-30); reads data/multinomial-and-softmax-regression-gpt.json;
+                                         # writes data/multinomial-and-softmax-regression.json for the figure
+                                         # (system Python, 2 to 20 s)
+    softmax_gpt.py                       # repository environment (PyTorch, CPU, 4 threads): trains 30 small character
+                                         # GPTs (C = 64, 3 blocks, 4 heads, context 32, Adam 1e-3, 2,500 steps; seeds
+                                         # 1-30) on Tiny Shakespeare and studies each LM head as a softmax regression
+                                         # (autograd gradient, free direction, LayerNorm null vector, Hessian spectrum,
+                                         # score equations on the whole split, penalized Newton refits); weights cached
+                                         # in <system temp>/softmax-gpt, never committed; `collect` writes
+                                         # data/multinomial-and-softmax-regression-gpt.json (median 3 min per seed, up to 14 min under load;
+                                         # 30 seeds in two streams of 4 threads took about 75 min)
+    Figure: tools/figures/multinomial-and-softmax-regression.py reads data/multinomial-and-softmax-regression.json.
