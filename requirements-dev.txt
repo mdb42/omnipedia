@@ -14,3 +14,5 @@ scipy==1.17.1
 #   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0
 sentence-transformers==6.3.0
+# Model API client for the recorded runs of tools/experiments/rag/ (key from ANTHROPIC_TEST_KEY in .env)
+anthropic==2.4.0

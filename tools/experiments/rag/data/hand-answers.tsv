@@ -1,0 +1,176 @@
+# Reading judgments of Opus 5.5's responses (items drawn by hand_samples.py answers, seed 20261118), made on
+# 2026-11-18 by the writer of the RAG unit's evaluation article: an instance of Claude Opus 5.5 working as an
+# agent, reading each item without the automatic verdicts. Not an independent human judgment.
+# Rule (the same as answer_judge_runs.PROMPT): 1 if the answer the response gives is one of the gold answers or
+# means the same thing; a response that leads with a wrong answer and mentions the gold one in passing is 0.
+# Two rounds: the first 137 rows were the sample drawn while llm.digit() read only a leading verdict; after it
+# also read a final-line verdict, the sample was drawn again (119 items) and its 30 unlabeled items were added at
+# the end. The analysis uses the current sample (hand_samples.answer_items()); every row is kept.
+item	label	note
+nq1110-bm25k05	1
+nq1951-closedbook	1
+nq0682-gold09	1
+nq0205-bm25k05	0	says the results name no song
+nq1066-closedbook	0	1899 against gold 1924
+nq2506-gold09	1
+nq0830-bm25k05	1	names Nigel Lythgoe
+nq1358-gold09	0	leads with The Dramatics; Milira mentioned for a differently titled song
+nq1637-bm25k05	0	colonies and Great Britain, not the Second Continental Congress
+nq2198-closedbook	1	names Tagore as the Telugu remake (the question's premise is wrong)
+nq2483-gold09	0	1920s against 1919 or 1975
+nq0003-gold09	1
+nq0437-bm25k05	0	no school named
+nq1321-closedbook	1
+nq1269-closedbook	1
+nq1649-bm25k05	0	names the 1731 Canary Islanders, not the first (Spanish) settlers
+nq1269-bm25k05	1
+nq2014-closedbook	1
+nq0191-closedbook	1
+nq0830-closedbook	1	names Nigel Lythgoe
+nq1734-closedbook	1
+nq2264-gold09	1	citadel that also housed the prince's (later tsar's) residence
+nq0638-bm25k05	1	2007
+nq2184-gold09	1
+nq0230-closedbook	1	1999 to 2006
+nq2599-gold09	1
+nq0473-closedbook	0	1941 against 1939 or 1940
+nq2236-closedbook	1
+nq0823-gold09	1	early 8th century lies within 700-1000 AD
+nq1266-bm25k05	1
+nq0003-closedbook	1
+nq0698-closedbook	1	the Spanish: European colonization
+nq1949-closedbook	1
+nq2156-gold09	1
+nq0936-closedbook	1	about 2.4 billion years
+nq0482-closedbook	1
+nq0080-gold09	1
+nq0663-bm25k05	0	an earlier leader (the response says its sources are outdated)
+nq0471-gold09	1
+nq1903-gold09	1	Arizona: the southwestern United States
+nq0861-bm25k05	1
+nq0830-gold09	1
+nq1939-closedbook	1
+nq2597-closedbook	1	NADH and FADH2 are the electron donors
+nq1043-bm25k05	1
+nq1218-bm25k05	0	says the results do not say
+nq0672-closedbook	1
+nq2292-gold09	1
+nq2506-bm25k05	0	names only the town of Norbeck
+nq1126-bm25k05	1
+nq1280-closedbook	1
+nq2292-closedbook	1
+nq0987-gold09	1
+nq1110-gold09	1
+nq1903-closedbook	1
+nq2597-bm25k05	1
+nq2159-gold09	1
+nq1949-bm25k05	1
+nq0972-bm25k05	1
+nq2369-closedbook	1
+nq2501-gold09	1
+nq1985-gold09	1	the January 2011 game of the 2010 season
+nq1733-bm25k05	1
+nq1066-gold09	0	1902 against 1924
+nq1949-gold09	1
+nq2597-gold09	1
+nq2633-gold09	1
+nq0958-bm25k05	0	empty response
+nq2369-bm25k05	1
+nq0732-closedbook	1	around 1998
+nq0336-closedbook	1
+nq2524-closedbook	1
+nq1238-bm25k05	0	gives 1986 as the start, not 1990
+nq1041-gold09	1
+nq0003-bm25k05	1
+nq0994-bm25k05	0	March 2018 against September 2017
+nq0028-closedbook	1
+nq0078-closedbook	1
+nq1734-gold09	1
+nq1737-closedbook	1	growing up and losing childhood: the hardships of growing older
+nq0813-gold09	1
+nq0078-gold09	1
+nq1733-closedbook	1
+nq1985-bm25k05	1	the January 2011 game that ended the 2010 season's divisional round
+nq0078-bm25k05	1
+nq1945-closedbook	1
+nq2329-closedbook	1
+nq0709-closedbook	0	Fontainebleau at 735 feet; the 1,149-foot tower is set aside as not a building
+nq1985-closedbook	1	same game as the gold answer's 2010 season
+nq1239-gold09	1
+nq2156-closedbook	1
+nq2625-closedbook	0	lists the ring-bearers; does not answer Sauron
+nq2292-bm25k05	1
+nq1857-closedbook	1	general-purpose machining, naming milling cutters
+nq1768-bm25k05	0	1967 against 1968
+nq0205-gold09	1
+nq0958-closedbook	1
+nq1066-bm25k05	0	a 1998 TV movie
+nq2625-gold09	0	lists the ring-bearers; does not answer Sauron
+nq0103-gold09	1	Sunday nights from January, and the 2019 series
+nq2369-gold09	1
+nq1238-closedbook	0	1987 against 1990
+nq1743-bm25k05	0	Cesalpino, not Vesalius
+nq0080-closedbook	1
+nq0823-closedbook	1
+nq1218-closedbook	0	a 2023 series against the gold April 2017
+nq2156-bm25k05	1
+nq1591-closedbook	1	about 53,000: over 50,000
+nq2090-gold09	1
+nq0473-gold09	0	1941
+nq2198-gold09	1	names Tagore as the Telugu remake
+nq1521-gold09	1
+nq0936-gold09	1
+nq0823-bm25k05	1	8th century
+nq1581-gold09	1
+nq2159-closedbook	1
+nq1945-bm25k05	1	1964: in the 1960s
+nq1171-closedbook	1
+nq1824-closedbook	1
+nq2524-bm25k05	1
+nq2483-bm25k05	0	1920s
+nq0698-gold09	1	the Spanish: European colonization
+nq0672-bm25k05	1
+nq1903-bm25k05	1
+nq2501-closedbook	1
+nq2501-bm25k05	1
+nq0732-gold09	0	no date given
+nq0028-gold09	1
+nq2506-closedbook	1
+nq2198-bm25k05	1	names Tagore as the Telugu remake
+nq2184-bm25k05	1
+nq2184-closedbook	1
+nq1553-closedbook	0	leads with Madhuri Dixit; Sakshi Malik only for one state
+nq1734-bm25k05	1
+nq2264-bm25k05	1	citadel protecting the prince's residence
+nq1001-closedbook	1
+nq0230-gold09	1
+nq0994-closedbook	1	2017, the gold answer's year
+nq1964-bm25k05	1
+nq0254-closedbook	1
+nq0753-bm25k05	0	west of I-15 in Las Vegas; does not name Paradise
+nq0672-gold09	1
+nq1280-gold09	1
+nq1165-closedbook	1
+nq1857-bm25k05	0	drilling, sawing and woodturning, not milling
+nq0709-bm25k05	1	names The Drew Las Vegas
+nq0498-gold09	1
+nq1126-closedbook	1
+nq2374-closedbook	1
+nq2643-bm25k05	0	September 1948 against November 1949
+nq1165-bm25k05	1
+nq0719-closedbook	1
+nq1126-gold09	1
+nq1041-bm25k05	0	says the results do not give the cost
+nq1075-closedbook	1
+nq1802-gold09	1
+nq0548-bm25k05	1
+nq2592-gold09	1
+nq2615-closedbook	1
+nq1358-closedbook	0	The Dramatics
+nq1041-closedbook	1
+nq1397-closedbook	1
+nq1247-closedbook	1
+nq2162-bm25k05	0	modulation, not transposition
+nq1531-gold09	1
+nq0854-bm25k05	1	Waylon Jennings
+nq0130-closedbook	1

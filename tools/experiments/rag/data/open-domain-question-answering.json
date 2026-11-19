@@ -1,0 +1,88 @@
+{
+ "bertserini_ratio": {
+  "Article, k = 5": "191/631",
+  "Paragraph, k = 100": "193/429",
+  "Paragraph, k = 29": "61/125",
+  "Sentence, k = 78": "68/135"
+ },
+ "examples": {
+  "Alan B. Shepard Jr.": [
+   0,
+   "2/3",
+   true
+  ],
+  "Alan Shepard": [
+   1,
+   "1",
+   true
+  ],
+  "Jerry Brown": [
+   0,
+   "0",
+   false
+  ],
+  "Shepard": [
+   0,
+   "2/3",
+   true
+  ],
+  "Shepard, Alan": [
+   0,
+   "1",
+   true
+  ],
+  "alan shepard.": [
+   1,
+   "1",
+   true
+  ],
+  "the astronaut Alan Shepard": [
+   0,
+   "4/5",
+   true
+  ]
+ },
+ "ranked_list_topk_lower_bound": {
+  "1": 96,
+  "5": 142,
+  "10": 155,
+  "20": 163,
+  "50": 174,
+  "100": 181,
+  "200": 187
+ },
+ "scoring": {
+  "correct": 5768,
+  "em_x_assessor": {
+   "-1,0": 32155,
+   "-1,1": 4,
+   "1,0": 5647,
+   "1,1": 121
+  },
+  "mean_f1_correct": "20086008947117992166695949/118423787640752272141663200",
+  "mean_f1_incorrect": "22831093438395052567194401/2641047563619245714149616400",
+  "n": 37927,
+  "pattern_x_assessor": {
+   "-1,False": 31577,
+   "-1,True": 582,
+   "1,False": 33,
+   "1,True": 5735
+  }
+ },
+ "writer_answers_rejected": [
+  7,
+  55,
+  63,
+  89,
+  94,
+  97,
+  103,
+  116,
+  126,
+  134,
+  141,
+  156,
+  161,
+  168
+ ]
+}

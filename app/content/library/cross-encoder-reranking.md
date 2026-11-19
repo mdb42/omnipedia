@@ -85,7 +85,7 @@ With $V = 30{,}522$, $P = 512$, $m = 384$, $F = 1{,}536$ and $\ell = 6$, that is
 
 $$12\,L\,m^2 + 2\,L^2 m$$
 
-multiply-adds, and the network $\ell$ times that. The first term grows linearly with the input's length, the second quadratically. At $L = 256$ the six blocks take $3{,}019{,}898{,}880$ multiply-adds, about $3.0 \times 10^9$, of which the quadratic attention term is 10.0 percent; at $L = 512$ they take $6.6 \times 10^9$ and the attention term is 18.2 percent. The median pair of query and abstract among BM25's top 50 on Cranfield has 240 word pieces and costs about $2.8 \times 10^9$ multiply-adds. (Softmax, normalization and activation functions add terms linear in $L$ that are not counted.)
+multiply-adds, and the network $\ell$ times that. The first term grows linearly with the input's length, the second quadratically ([[fusion-in-decoder|Fusion-in-Decoder]] applies the same count to a reader of many passages). At $L = 256$ the six blocks take $3{,}019{,}898{,}880$ multiply-adds, about $3.0 \times 10^9$, of which the quadratic attention term is 10.0 percent; at $L = 512$ they take $6.6 \times 10^9$ and the attention term is 18.2 percent. The median pair of query and abstract among BM25's top 50 on Cranfield has 240 word pieces and costs about $2.8 \times 10^9$ multiply-adds. (Softmax, normalization and activation functions add terms linear in $L$ that are not counted.)
 
 **Against a bi-encoder.** A bi-encoder pays that cost once per passage, when the collection is indexed, and at query time pays it once for the query. Its cost per candidate at query time is one dot product of two 384-dimensional vectors: 384 multiply-adds. A pair through the cross-encoder at $L = 256$ costs $3{,}019{,}898{,}880 / 384 = 7{,}864{,}320$ times as much.
 

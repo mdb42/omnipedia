@@ -1,0 +1,89 @@
+# Reading judgments of entailment checks on Opus 5.5's cited answers (items drawn by hand_samples.py support,
+# seed 20261118: every check on which the Haiku 5.5 and Opus 5.5 judges disagree, plus 40 at random), made on
+# 2026-11-18 by the writer of the RAG unit's attribution article: an instance of Claude Opus 5.5 working as an
+# agent, reading each premise and statement without the judges' verdicts. Not an independent human judgment.
+# Rule: 1 if every factual element of the statement is stated in the premise or necessarily follows from it;
+# an added attribute the premise does not give (a nationality, a first name, a role, a date) makes it 0. A
+# pronoun or a heading fragment is read with its plain antecedent (the AIS reading of a statement in context).
+item	label	note
+nq0230-s7-all	1
+nq2156-s8-all	1
+nq1841-s6-all	1	"may be said to have begun (even if named later)"
+nq1802-s1-all	0	British Columbia is not in the premise
+nq1707-s6-all	1
+nq2597-s8-without2	0	the premise starts after the sentence about sunlight
+nq0437-s2-without2	0	no crush named Julia in this passage
+nq0936-s3-all	1
+nq1857-s6-only1	0	the premise does not call the materials hard or say carbide is generally preferred
+nq2597-s3-all	1
+nq2597-s0-all	0	the premise does not say NADH and FADH2 are produced by those processes, or "mainly"
+nq2156-s8-only3	1
+nq1037-s2-all	1
+nq0437-s3-all	0	the everyday-settings clause is not stated
+nq2289-s3-all	0	the premise does not say the pivot is what allows movement in any direction
+nq0994-s0-all	1	the two passages are consecutive
+nq1581-s4-all	0	the premise is cut off before any duty to register
+nq0240-s3-all	1
+nq1054-s6-all	1
+nq2156-s5-all	0	Madison is not named in the premise
+nq1737-s5-all	1
+nq1054-s0-only5	0	the premise is cut off at "along the Atlantic"
+nq2643-s0-only1	1	annexed after 1947; part of the Nizam's dominions until 1948
+nq0015-s4-all	1
+nq1649-s14-all	1
+nq2643-s0-without1	0	the 1947 independence is not in this premise
+nq0698-s10-all	1
+nq2156-s13-all	1
+nq0753-s1-all	1	"that" read as the day the renderings were released
+nq0028-s20-all	1
+nq1649-s0-all	0	"generally identified as the earliest" overstates "some of the first"
+nq1553-s0-all	0	the premise names no brand ambassadors
+nq0080-s2-all	1
+nq2643-s3-all	1
+nq2643-s5-all	1
+nq1054-s1-all	1
+nq0823-s2-all	1
+nq0336-s3-all	1	the two passages are consecutive
+nq1368-s4-all	1
+nq0753-s7-all	1
+nq2643-s0-only2	0	the 1947 independence is not in this premise
+nq2643-s6-all	1
+nq1553-s4-all	0	"the one most directly identified" is a comparison the premise does not make
+nq0958-s7-all	0	the premise is cut off before "nations"
+nq0823-s4-all	1
+nq0015-s5-all	0	"Franklin" is not in the premise
+nq1459-s11-all	1
+nq1985-s1-all	0	"Thomas" is not in the premise
+nq1964-s1-all	0	"holiday album" is not in the premise
+nq2525-s6-all	1
+nq1171-s4-all	1
+nq1001-s3-all	1
+nq1368-s3-all	1
+nq0437-s2-without4	1	a fourteen-year-old's high-school story: his freshman year
+nq0336-s0-all	0	the premise calls Anne Murray Canadian, not MacLellan
+nq1037-s1-all	1
+nq2156-s0-only4	0	"French" is not in the premise
+nq0823-s3-all	1
+nq0994-s1-all	0	"developer" is not in the premise
+nq0028-s15-all	1
+nq0284-s2-all	1	serving the Bourbon princes: a royalist
+nq0823-s13-all	1
+nq0936-s5-all	1
+nq0823-s10-all	1
+nq1266-s0-all	0	"2017" and "tennis promoter" are not in the premise
+nq2401-s3-all	1
+nq0987-s8-all	1
+nq1841-s1-all	1
+nq1733-s3-all	0	Consumers International is not named in the premise
+nq2156-s0-without2	0	"French" is not in the premise
+nq0028-s7-all	1
+nq0028-s9-all	1
+nq1857-s6-without5	0	as for the same statement with passage 1 alone
+nq0698-s8-all	1
+nq2401-s6-all	1
+nq1985-s3-all	0	"Mark" is not in the premise
+nq1802-s6-all	1
+nq1459-s15-all	1
+nq1649-s10-all	1
+nq1054-s0-without1	0	the premise is cut off at "along the Atlantic"
+nq1054-s0-only1	0	the premise does not say four states call themselves commonwealths

@@ -50,7 +50,7 @@ Fox and Shaw combined five runs of their own system and, as Lee (1997) notes, ap
 
 $$s'_i(d) = \frac{s_i(d) - \min_i}{\max_i - \min_i},$$
 
-where $\min_i$ and $\max_i$ are the smallest and largest scores run $i$ gave to the documents it retrieved for that query. This **min-max normalization** is what "CombSUM" and "CombMNZ" mean in most later work, including this article unless "raw" is stated. With it, Lee found CombMNZ slightly better than CombSUM on his runs.
+where $\min_i$ and $\max_i$ are the smallest and largest scores run $i$ gave to the documents it retrieved for that query. This **min-max normalization** is what "CombSUM" and "CombMNZ" mean in most later work, including this article unless "raw" is stated (raw CombSUM of dense rankings reappears as HyDE's averaged query vector in [[retrieval-in-a-loop|Retrieval in a Loop]]). With it, Lee found CombMNZ slightly better than CombSUM on his runs.
 
 Back to query 185. For abstract 856 the three normalized scores are 1.000, 1.000 and 0.876, because it has the highest score in the BM25 and query likelihood runs. For TF-IDF the normalized score is $(0.326 - 0.017)/(0.369 - 0.017)$, which is 0.876 from the unrounded scores. Its CombSUM score is 2.876, the highest of any abstract. For abstract 390 they are 0.806, 0.709 and 0.793, a sum of 2.308, which places it fourth. All three runs retrieve the same 542 abstracts for this query, so $m(d) = 3$ for every one of them. CombMNZ then multiplies every score by 3 and gives the same ranking as CombSUM, a fact proved in general below.
 

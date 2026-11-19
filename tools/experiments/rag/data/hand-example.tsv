@@ -1,0 +1,15 @@
+# Reading judgments for every entailment check of one answer (Opus 5.5's cited answer to nq0336), the worked
+# example of attribution-and-citation. Same reader and rule as hand-support.tsv; s0-all and s3-all also appear
+# there with the same labels.
+item	label	note
+nq0336-s0-all	0	passage 2 calls Anne Murray Canadian, not MacLellan
+nq0336-s1-all	1
+nq0336-s2-all	1
+nq0336-s3-all	1	passages 1 and 4 are consecutive: "covered in the 1970s by ... Elvis / Presley, ..., Frankie Laine, Donny Hathaway, Joan Baez"
+nq0336-s3-only1	0	passage 1 stops at "including Elvis"
+nq0336-s3-only4	0	passage 4 lists the names but not that they covered the song in the 1970s
+nq0336-s3-without1	0	the remaining citation is passage 4 alone
+nq0336-s3-without4	0	the remaining citation is passage 1 alone
+nq0336-s4-all	1
+nq0336-s5-all	1
+nq0336-s6-all	1	the factual content (writers, singer, a song of another title) is in passage 5; "should not be confused" is advice, not a claim

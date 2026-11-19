@@ -210,7 +210,7 @@ A modern results page is assembled from several sources:
 - **Vertical** results, such as images, news, videos, maps and shopping, come from separate specialized indexes. The engine must decide which verticals the query warrants and where to place them (Arguello, Diaz, Callan, and Crespo, 2009).
 - Answers to factual questions may be displayed directly, extracted from a page or from a structured knowledge base.
 - Advertisements are retrieved and ranked by a separate system with its own auction.
-- Increasingly, the page includes a generated summary that cites retrieved pages, which is retrieval-augmented generation applied to web search.
+- Increasingly, the page includes a generated summary that [[attribution-and-citation|cites retrieved pages]], which is [[retrieval-augmented-generation|retrieval-augmented generation]] applied to web search.
 
 Each of these components is itself a retrieval problem with its own index and its own ranking.
 

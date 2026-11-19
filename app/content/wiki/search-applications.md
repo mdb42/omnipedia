@@ -175,7 +175,7 @@ The task matters most inside organizations, where knowing who to ask is often wo
 
 ## Answering questions
 
-**Question answering** (QA) returns an answer rather than a document. For `Who wrote the Federalist Papers?` the ideal response is three names, not a ranked list of pages. The TREC QA track, starting in 1999, evaluated systems on short factual questions (Voorhees, 1999). The architecture that emerged has dominated open-domain question answering since:
+**Question answering** (QA) returns an answer rather than a document. For `Who wrote the Federalist Papers?` the ideal response is three names, not a ranked list of pages. The TREC QA track, starting in 1999, evaluated systems on short factual questions (Voorhees, 1999). The architecture that emerged has dominated [[open-domain-question-answering|open-domain question answering]] since:
 
 1. retrieve documents or passages likely to contain the answer;
 2. extract candidate answers from them;
@@ -183,9 +183,9 @@ The task matters most inside organizations, where knowing who to ask is often wo
 
 IBM's Watson, which won the quiz show *Jeopardy!* in 2011, was an elaborate version of that pipeline (Ferrucci et al., 2010). Neural reading-comprehension models replaced the extraction step with a model that reads a passage and identifies the answer span. Chen, Fisch, Weston, and Bordes (2017) combined such a reader with a TF-IDF retriever over Wikipedia.
 
-Retrieval-augmented generation (Lewis et al., 2020) extends the same design: retrieve passages, then have a language model generate an answer from them.
+[[rag-sequence-and-rag-token|Retrieval-augmented generation]] (Lewis et al., 2020) extends the same design: retrieve passages, then have a language model generate an answer from them.
 
-**Example (the retriever bounds the answer).** A retrieval-augmented system answers from the top five retrieved passages, and none of them mentions the answer. A better generator cannot reliably fix that. The retrieval step limits the quality of the answer, since a generator cannot use evidence it was never given. The converse does not hold either: good evidence does not guarantee that the generator uses it correctly. An answer that cites retrieved passages can at least be checked against them. Answering systems that cite their sources still begin with the ranked retrieval of passages.
+**Example (the retriever bounds the answer).** A retrieval-augmented system answers from the top five retrieved passages, and none of them mentions the answer. A better generator cannot reliably fix that. The retrieval step limits the quality of the answer, since a generator cannot use evidence it was never given. The converse does not hold either: good evidence does not guarantee that the generator uses it correctly, and [[evaluating-retrieval-augmented-systems|evaluating retrieval-augmented systems]] means telling the two failures apart. An answer that cites retrieved passages can at least be checked against them. Answering systems that cite their sources still begin with the ranked retrieval of passages.
 
 ## Beyond text: multimedia retrieval
 

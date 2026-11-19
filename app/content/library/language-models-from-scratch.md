@@ -34,7 +34,7 @@ With every phrase, a new world comes to light,
 A bridge that spans the darkness of the night.
 ```
 
-Neither answer is retrieved from memory. Each token was drawn from a probability distribution conditioned on everything before it, so the same prompt can start down different paths. The model built in this collection works the same way, at a far smaller scale: its tokens are single characters, and its training text is one file.
+Neither answer is retrieved from memory (a [[nearest-neighbor-language-models|nearest neighbor language model]] adds such retrieval). Each token was drawn from a probability distribution conditioned on everything before it, so the same prompt can start down different paths. The model built in this collection works the same way, at a far smaller scale: its tokens are single characters, and its training text is one file.
 
 ## The Transformer and "Attention Is All You Need"
 
