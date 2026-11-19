@@ -113,6 +113,8 @@ pj = 2 * stats.t.sf(np.abs(tj), n - 1)
 for j, nm in enumerate(('sys', 'dia')):
     show(f't {nm}', tj[j], 3)
     show(f'p {nm}', pj[j], 4)
+    if nm == 'sys':
+        show('p sys 3', pj[j], 3, near='four places')
 tb = stats.t.ppf(1 - 0.05 / 4, n - 1)
 show('bonf t crit 24', tb, 4)
 show('sum t^2', tj @ tj, 3)
@@ -208,6 +210,9 @@ show('mw sbp women', Xw_[:, 0].mean(), 3, section='Men and women')
 tsys = dmw[0] / math.sqrt(Spmw[0, 0] * 0.1)
 show('mw t sys', tsys, 3, section='Men and women')
 show('mw p sys', 2 * stats.t.sf(abs(tsys), 38), 4, section='Men and women')
+show('mw p sys 3', 2 * stats.t.sf(abs(tsys), 38), 3, section='Men and women')
+lr2 = 40 * math.log(1 + T2mw / 38)
+show('two-sample -2 ln Lambda', lr2, 3, section='Two samples')
 show('mw dbp men', Xm_[:, 1].mean(), 2, section='Men and women')
 show('mw dbp women', Xw_[:, 1].mean(), 2, section='Men and women')
 show('mw d dbp', dmw[1], 2, section='Men and women')
@@ -303,7 +308,8 @@ for k, (name, pp, rho, delta) in enumerate(SCEN):
         show(f'S{k} lam', lam, 2, section='Size and power')
         show(f'S{k} exact', exact, 3, section='Size and power')
     # the exact T2 power must sit inside the simulated IQR widened by Monte Carlo error
-    assert abs(float(mT[0]) - exact) < 0.02, (name, float(mT[0]), exact)
+    # the exact T^2 power (0.05 under the null) lies inside the simulated interquartile range
+    assert float(mT[1]) <= exact <= float(mT[2]), (name, [float(v) for v in mT], exact)
 out['normal'] = res3
 
 # ---------------------------------------------------------------- Part 4
