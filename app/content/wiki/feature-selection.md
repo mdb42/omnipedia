@@ -212,7 +212,7 @@ Every observed count differs from its expected count by $D/N = 42.44$, where 6.6
 
 ### A test used as a score
 
-χ² is a statistical test used here as a ranking score. There are statistical objections to that use, such as the many tests run at once and the missing continuity correction for a two-by-two table. They matter little, since only the ranking is used, not the significance level (Manning, Raghavan, and Schütze, 2008, §13.5.2). A real weakness is that a test of significance favors rare terms. A term that occurs in only a few documents, all of them in the class, is highly significant but says little about most documents. So χ² selects more such rare terms than mutual information does (§13.5.5).
+χ² is a statistical test used here as a ranking score. There are statistical objections to that use, such as the many tests run at once and the missing continuity correction for a two-by-two table. They matter little, since only the ranking is used, not the significance level (Manning, Raghavan, and Schütze, 2008, §13.5.2). When the significance level is used, they matter: [[false-discovery-rate|The False Discovery Rate and the Benjamini–Hochberg Procedure]] tests every Reuters term against grain with a correction for the many tests, and [[q-values|q-Values and the Share of True Nulls]] shows that χ² p-values can be far too small in the extreme tail, where those corrections work, so both use Fisher's exact test. A real weakness is that a test of significance favors rare terms. A term that occurs in only a few documents, all of them in the class, is highly significant but says little about most documents. So χ² selects more such rare terms than mutual information does (§13.5.5).
 
 ## Frequency
 

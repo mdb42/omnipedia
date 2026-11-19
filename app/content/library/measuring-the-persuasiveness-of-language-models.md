@@ -17,7 +17,7 @@ The work is published as a blog post with a two-page policy memo, not as a paper
 - **Persuasiveness metric.** The change in a person's self-reported support for a claim, final rating minus initial rating, on a 1 to 7 scale ("completely oppose" to "completely support"), averaged over raters and arguments (post, "Measuring Persuasiveness of the Arguments").
 - **Model classes and generations.** The post groups models into a compact class (smaller, faster, cheaper: Claude Instant 1.2 and Claude 3 Haiku) and a frontier class (larger, more capable: Claude 1.3, Claude 2 and Claude 3 Opus), and compares generations within each class.
 - **Control condition.** Arguments that try to refute indisputable facts, used to estimate how much ratings change from noise or inattention alone.
-- **FDR correction.** False discovery rate correction, an adjustment to p-values when many pairwise tests are run at once.
+- **FDR correction.** [[false-discovery-rate|False discovery rate]] correction, an adjustment to p-values when many pairwise tests are run at once.
 
 ## What the study does
 

@@ -37,7 +37,7 @@ The 3,307 distinct AI values were organized into a four-level hierarchy: values 
 
 ### Measuring association
 
-To ask which values are disproportionately tied to which tasks or user values, the paper builds contingency tables and computes adjusted Pearson residuals, with a Bonferroni correction for the many comparisons (Section 2.4, Appendix A.7; the correction is explained in [[significance-testing]]). Residuals below 4.33 are treated as not significant in Figure 3. The residual scale lets the paper say, for instance, that "historical accuracy" is more strongly tied to analyzing controversial historical events (residual 24.55) than "creative collaboration" is to writing science fiction (residual 20.73), even though the base rates differ (Appendix A.7).
+To ask which values are disproportionately tied to which tasks or user values, the paper builds contingency tables and computes adjusted Pearson residuals, with a Bonferroni correction for the many comparisons (Section 2.4, Appendix A.7; the correction is explained in [[significance-testing]], and the [[multiple-testing|Multiple Testing]] unit covers the alternatives to it). Residuals below 4.33 are treated as not significant in Figure 3. The residual scale lets the paper say, for instance, that "historical accuracy" is more strongly tied to analyzing controversial historical events (residual 24.55) than "creative collaboration" is to writing science fiction (residual 20.73), even though the base rates differ (Appendix A.7).
 
 ### Validation
 

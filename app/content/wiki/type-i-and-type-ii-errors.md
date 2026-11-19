@@ -182,9 +182,9 @@ Some designs must monitor accumulating data, such as clinical trials with planne
 
 ### Many tests
 
-Suppose $m$ independent tests are run at $\alpha = 0.05$ and every null hypothesis is true. Each test fails to reject with probability 0.95, so by independence all $m$ fail to reject with probability $0.95^m$. The chance that at least one rejects is therefore $1 - 0.95^m$, which is 0.40 for ten tests. The information retrieval wiki's [[significance-testing|Significance Testing]] works this arithmetic and the Bonferroni correction on comparisons of search engines. The unit on analysis of variance treats it for comparisons among group means in [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]].
+Suppose $m$ independent tests are run at $\alpha = 0.05$ and every null hypothesis is true. Each test fails to reject with probability 0.95, so by independence all $m$ fail to reject with probability $0.95^m$. The chance that at least one rejects is therefore $1 - 0.95^m$, which is 0.40 for ten tests. The information retrieval wiki's [[significance-testing|Significance Testing]] works this arithmetic and the Bonferroni correction on comparisons of search engines. The unit on analysis of variance treats it for comparisons among group means in [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]], and the library's [[multiple-testing|Multiple Testing]] unit takes up studies that run thousands of tests at once.
 
-The ASA statement adds that formal multiple testing is not needed for the problem to arise. Whenever a researcher chooses what to report based on the results, the reported $p$-values lose their meaning, unless the reader is told how the choice was made.
+The ASA statement adds that formal multiple testing is not needed for the problem to arise. Whenever a researcher chooses what to report based on the results, the reported $p$-values lose their meaning, unless the reader is told how the choice was made. [[selective-inference|Selective Inference and the Garden of Forking Paths]] measures how far they move and how to correct them.
 
 ## What an error rate does not say
 
@@ -212,7 +212,7 @@ $$\frac{(1 - \pi)\,\alpha}{(1 - \pi)\,\alpha + \pi\,(1 - \beta)}.$$
 | 0.1 | 0.80 | 0.360 |
 | 0.1 | 0.25 | 0.643 |
 
-When real effects are common and studies well powered, about 6% of significant findings are false, close to what a naive reading of $\alpha$ suggests. When real effects are rare and studies small, nearly two thirds are. The $\alpha$ of each test is 0.05 in every row. This is one reason the ASA statement insists that a $p$-value be read with the design of the study and the external evidence for the effect. It is also one reason that low power matters even to someone who cares only about false positives.
+When real effects are common and studies well powered, about 6% of significant findings are false, close to what a naive reading of $\alpha$ suggests. When real effects are rare and studies small, nearly two thirds are. The $\alpha$ of each test is 0.05 in every row. This is one reason the ASA statement insists that a $p$-value be read with the design of the study and the external evidence for the effect. It is also one reason that low power matters even to someone who cares only about false positives. When the many tests belong to one study, this share is the positive false discovery rate on which [[q-values|q-values]] are built, and they estimate the share of true nulls from the $p$-values themselves.
 
 ## Worked problems
 
