@@ -463,3 +463,20 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # data/multinomial-and-softmax-regression-gpt.json (median 3 min per seed, up to 14 min under load;
                                          # 30 seeds in two streams of 4 threads took about 75 min)
     Figure: tools/figures/multinomial-and-softmax-regression.py reads data/multinomial-and-softmax-regression.json.
+
+## Bayesian Inference unit: Bayes factors, hierarchical models and shrinkage
+
+    bayes-factors.py                     # NHANES hypertension by sex (40-59, 60+): exact beta-binomial Bayes factors;
+                                         # 10 of 40 young adults: sequential predictions, point null, Beta(k p0, k(1-p0))
+                                         # priors; Lindley's paradox (normal formula, n = 16,818) and CDC WONDER deaths
+                                         # 45-54, 2010 vs 2011 (exact conditional-binomial Bayes factors by quadrature);
+                                         # Laplace and BIC errors in a seeded simulation (seeds 1-30, five sizes);
+                                         # Jeffreys priors and the prior-ratio correction (system Python, about 3 s)
+    hierarchical-models-and-shrinkage.py # NCHS weekly cancer deaths by state 2014-2019 (distdata) with Census Vintage 2019
+                                         # populations (data-science/dsdata.census_2019): gamma-Poisson empirical Bayes,
+                                         # windows of 1, 4, 13, 52 weeks (seeds 1-30); NHANES hypertension in 36 cells,
+                                         # samples of 400 and 1,000 (seeds 1-30); James-Stein exact risks (Poisson mixture
+                                         # and quadrature) and simulation (seeds 1-30 x 2,000), empirical Bayes risk
+                                         # (seeds 1,001-1,030); writes data/hierarchical-models-and-shrinkage.json
+                                         # (system Python, about 15 s)
+    Figure: tools/figures/hierarchical-models-and-shrinkage.py reads that JSON.
