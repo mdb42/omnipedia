@@ -110,6 +110,9 @@ def start(X, K, seed):
     return np.full(K, 1 / K), X[idx].copy(), np.array([mle_cov(X)] * K), idx
 
 
+FALLS = []          # L_old - L_new at every iteration of every run (positive = a fall)
+
+
 def em(X, alpha, mu, Sig, tol=1e-9, maxit=5000, trace=False):
     """Returns (alpha, mu, Sig, r, loglik, iterations, degenerate, path)."""
     r, L = e_step(X, alpha, mu, Sig)
@@ -119,7 +122,8 @@ def em(X, alpha, mu, Sig, tol=1e-9, maxit=5000, trace=False):
         if min(np.linalg.eigvalsh(S_)[0] for S_ in Sig) < 1e-8 or alpha.min() * X.shape[0] < X.shape[1] + 0.5:
             return alpha, mu, Sig, r, math.inf, it, True, path
         r, Lnew = e_step(X, alpha, mu, Sig)
-        assert Lnew >= L - 1e-7 * max(1, abs(L)), (L, Lnew)
+        FALLS.append(L - Lnew)
+        assert Lnew >= L - 1e-8, (L, Lnew)     # G10: absolute tolerance near rounding
         path.append(Lnew)
         if Lnew - L < tol:
             return alpha, mu, Sig, r, Lnew, it, False, path
@@ -360,6 +364,7 @@ for K in range(1, 3 if FAST else 7):
     q = (K - 1) + K * p + K * p * (p + 1) // 2
     bic[K] = (bestL, q, -2 * bestL + q * math.log(n))
     deg_count[K] = nd
+    assert nd == 0, (K, nd)
     # sensitivity to the start: distinct end points (log-likelihoods rounded to 0.01), runs at the best,
     # median and IQR of the shortfall from the best and of the iterations
     short = [bestL - x for x in Lk]
@@ -375,6 +380,12 @@ for K in range(2, 3 if FAST else 7):
     S(f'K={K} shortfall median', sens[K]['short'][0], 1, near=f'| {K} |')
     S(f'K={K} worst shortfall', sens[K]['worst'], 1, near=f'| {K} |')
     S(f'K={K} iterations median', sens[K]['it'][0], 1 if sens[K]['it'][0] != int(sens[K]['it'][0]) else 0, near=f'| {K} |')
+if not FAST:
+    assert sens[6]['capped'] == 9 and all(sens[K]['capped'] == 0 for K in range(1, 6))
+    page.text('capped K=6', str(sens[6]['capped']), near='cap of 5,000')
+    page.text('runs in all', str(sum(30 for K in range(1, 7))), near='degenerate')
+print('largest fall of the log-likelihood in any iteration:', max(FALLS))
+assert max(FALLS) <= 1e-8
 Kbic = min(bic, key=lambda k: bic[k][2])
 print('BIC chooses K =', Kbic)
 for K in range(1, 3 if FAST else 7):
@@ -460,6 +471,9 @@ r, _ = e_step(X, np.array([0.5, 0.5]), cen, np.array([0.01 * W] * 2))
 assert np.array_equal(np.argmax(r, axis=1), labm)
 gm = np.abs(dm[:, 0] - dm[:, 1])
 assert np.all(r[np.arange(n), 1 - labm] <= np.exp(-gm / 0.02) * (1 + 1e-6))
+soft_m = int(np.sum(r[np.arange(n), labm] < 0.99))
+print('Mahalanobis, eps 0.01: adults with r < 0.99:', soft_m)
+page.text('mahalanobis soft count', f'{soft_m:,}', near='for their nearer mean')
 acc_mah = accuracy(labm, male)
 print('Mahalanobis k-means accuracy', float(acc_mah), 'ari', float(ari(labm, male)))
 S('mahalanobis k-means accuracy', acc_mah * 100, 1)
@@ -555,7 +569,7 @@ S('P1 var', v1, 4)
 
 
 def ll1(x, a, m, v):
-    dens = sum(a[k] * np.exp(-(x - m[k]) ** 2 / (2 * v[k])) / np.sqrt(2 * np.pi * v[k]) for k in range(2))
+    dens = np.add(*[a[k] * np.exp(-(x - m[k]) ** 2 / (2 * v[k])) / np.sqrt(2 * np.pi * v[k]) for k in range(2)])
     return float(np.sum(np.log(dens)))
 
 
@@ -594,6 +608,8 @@ for K in (4, 5):
 dB = bic[4][2] - bic[5][2]
 print('P3: BIC(4) - BIC(5) =', dB, 'exp(diff/2) =', math.exp(dB / 2))
 S('P3 BIC diff', dB, 1)
+S('P3 BIC diff 2dp', dB, 2)
+S('P3 half diff', dB / 2, 3)
 S('P3 odds', math.exp(dB / 2), 2)
 dL = bic[5][0] - bic[4][0]
 S('P3 loglik gain', dL, 1)

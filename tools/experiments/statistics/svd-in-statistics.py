@@ -227,6 +227,8 @@ for lam_r in (1.0, 1e-2, 1e-4, 1e-6):
     # through the SVD with filter factors
     br2 = Vat[:r].T @ ((da[:r] / (da[:r] ** 2 + lam_r)) * (Ua[:, :r].T @ y))
     dist = float(np.linalg.norm(br2 - bplus))
+    if lam_r >= 1e-2:     # the direct solve is well conditioned here; it must agree with the filter form
+        assert np.max(np.abs(br - br2)) < 1e-6 * max(1.0, float(np.max(np.abs(br2)))), (lam_r, np.max(np.abs(br - br2)))
     ridge.append((lam_r, dist))
     print(f'ridge lambda {lam_r:g}: ||b_lambda - b+|| = {dist:.3e}; along null direction {float(br2 @ Vat[r]):.1e}')
     assert abs(float(br2 @ Vat[r])) < 1e-9
@@ -240,7 +242,7 @@ page.text('smallest singular value of the design', f'{da[-1]:.1e}'.replace('e-12
 for lam_r, dist in ridge[1:]:
     e = int(math.floor(math.log10(lam_r)))
     mant, ex = f'{dist:.1e}'.split('e')
-    page.text(f'ridge distance at {lam_r:g}', f'{mant} \\times 10^{{{int(ex)}}}$ at $\\lambda = 10^{{{e}}}', near='Ridge solutions approach')
+    page.text(f'ridge distance at {lam_r:g}', f'{mant} \\times 10^{{{int(ex)}}}$ at $\\lambda = 10^{{{e}}}', near='at the rate of Theorem 6')
 
 # ---- 6. Cranfield --------------------------------------------------------------------------------
 cj = json.loads((HERE / 'data' / 'svd-in-statistics-cranfield.json').read_text(encoding='utf-8'))
@@ -251,6 +253,7 @@ for e in cj['errors']:
     S(f'cran k={k} error', e['tail'], 1)
     S(f'cran k={k} share kept', e['share_kept'] * 100, 1)
     S(f'cran k={k} spectral', e['sigma_k1'], 3)
+    assert e['gap'] > 1e-8 and e['sigma_k1'] > 0     # d_k > d_{k+1} > 0: C_k is the unique best approximation
 S('cran sigma1', cj['sigma_head'][0], 3)
 S('cran sigma2', cj['sigma_head'][1], 3)
 S('cran centered sigma1', cj['centered_sigma_head'][0], 3)
