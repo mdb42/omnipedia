@@ -524,3 +524,27 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # data/choosing-priors.json (.venv or any Python with ir_datasets, NLTK, SciPy and
                                          # mpmath; about 90 s)
     Figures: tools/figures/conjugate-priors.py (no data), credible-intervals.py and choosing-priors.py (read the JSONs).
+
+## Bayesian Inference unit: conjugate priors, credible intervals, choosing a prior
+
+    conjugate-priors.py                  # hypertension 10 of 40 (ledata.hypertension_sample) under three beta priors;
+                                         # beta-binomial predictive; Iowa weekly cancer deaths 2014 (distdata) with a
+                                         # Gamma(50, 0.4) prior, negative binomial predictive against the 2015 weeks; NHANES
+                                         # systolic pressure, sample of 25 (default_rng(1)), normal-normal; Student's sleep data,
+                                         # flat and normal-inverse-gamma priors (marginal t checked by quadrature); Dirichlet
+                                         # moments and Polya predictive for the China class; a grid posterior; worked problems
+                                         # (system Python, about 2 s)
+    credible-intervals.py                # Jeffreys interval (equal-tailed, modified, HPD) against the four course intervals
+                                         # (applied-statistics/proportions.py) by exact coverage at p = 389/1,696 for n = 10-200
+                                         # and over 2,000 values of p at n = 40; prior-averaged coverage by quadrature and by
+                                         # simulation (seeds 1-30 x 100,000); sampling 40 of 1,696 without replacement (seeds
+                                         # 0-29 x 10,000); worked problems; writes data/credible-intervals.json (system Python,
+                                         # about 6 min, mostly the HPD limits)
+    choosing-priors.py                   # posteriors for 0 and 10 of 40 under uniform, Jeffreys and logit-Cauchy priors
+                                         # (adaptive quadrature, checked with mpmath); coverage of the joint-Jeffreys normal
+                                         # interval; Cranfield (cranfield/cranexp.py): unseen mass under uniform priors, the
+                                         # Dirichlet strength mu by marginal likelihood, leave-one-out and held-out halves
+                                         # (seeds 1-30), per-token log-likelihoods, MAP of Dirichlet query likelihood; writes
+                                         # data/choosing-priors.json (.venv or any Python with ir_datasets, NLTK, SciPy and
+                                         # mpmath; about 90 s)
+    Figures: tools/figures/conjugate-priors.py (no data), credible-intervals.py and choosing-priors.py (read the JSONs).
