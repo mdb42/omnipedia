@@ -16,6 +16,8 @@ Part 4  simulations from the NHANES adults (30 seeds x 1,000 samples, 15 per gro
         (a) partial null: three groups from ages 18-29 and three from 60-69 (seeds 600 + s): FWER and power;
         (b) the six real age groups (seeds 700 + s): share of the 15 differences detected.
 Part 5  Benjamini and Hochberg's (1995) fifteen p-values: Holm, Hochberg, Hommel.
+Also: Proposition 1 (Shaffer inside the partition closure) asserted in every simulated sample; Proposition 2's
+limit 2 alpha - E[g(s_W)^2] for Fisher's LSD with four groups of 10, by numerical integration (SciPy).
 
 Run from the repository root: python tools/experiments/statistics/closed-testing.py
 """
@@ -374,6 +376,7 @@ def simulate(pop_for_group, seed_base, true_mask):
         rej['holm'] = np.array([holm(list(row)) for row in P])
         rej['shaffer'] = np.array([shaffer(list(row), 6) for row in P])
         rej['closure'] = partition_closure(P, masks6)[0]
+        assert not (rej['shaffer'] & ~rej['closure']).any()   # Proposition 1
         for name, rj in rej.items():
             V = (rj & true_mask[None, :]).sum(axis=1)
             Sx = (rj & ~true_mask[None, :]).sum(axis=1)
@@ -507,6 +510,26 @@ show('sW2 3', ssw3 / 27, 2, near='s_W^2')
 for k_, nm in (((0, 1), '30–44 vs 45–59'), ((0, 2), '30–44 vs 60+'), ((1, 2), '45–59 vs 60+')):
     show('t3 ' + nm, t3[k_], 3, near=nm)
     show('p3 ' + nm, p3[k_], 4, section='Worked problems')
+
+# Proposition 2: the limit 2 alpha - E[g(s_W)^2] for four groups of 10 (36 df)
+from scipy import integrate, stats  # noqa: E402
+c36 = stats.t.ppf(0.975, 36)
+
+
+def g_of(v):
+    return 2 * stats.norm.sf(c36 * np.sqrt(v / 36))
+
+
+Eg = integrate.quad(lambda v: g_of(v) * stats.chi2.pdf(v, 36), 0, np.inf)[0]
+Eg2 = integrate.quad(lambda v: g_of(v) ** 2 * stats.chi2.pdf(v, 36), 0, np.inf)[0]
+assert abs(Eg - ALPHA) < 1e-9 and Eg2 < ALPHA
+print('Fisher LSD, four groups: E g =', Eg, 'E g^2 =', Eg2, 'limit', 2 * ALPHA - Eg2)
+show('LSD limit', 2 * ALPHA - Eg2, 4, near='computes the limit')
+# Problem 2: where Shaffer's divisors are smaller than Holm's
+holm_div = list(range(10, 0, -1))
+smaller = [r + 1 for r in range(10) if shaffer_t(5)[r] < holm_div[r]]
+assert smaller == [2, 3, 4, 6]
+ctx('Shaffer smaller steps', 'smaller at steps 2, 3, 4 and 6 and equal at the others')
 
 json.dump(OUT, open(HERE / 'data' / f'{SLUG}.json', 'w', encoding='utf-8'))
 print(f'total {time.time() - T0:.0f} s')

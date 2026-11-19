@@ -555,6 +555,29 @@ for (a_, b_, c_) in (rh, rb_, rn_):
     show('rep present', b_, 0, near='occur in the test stories')
     show('rep ok', c_, 0, near='0.05')
 show('N test grain', Ncte, 0, near='test stories')
+# review: filtering by document frequency (which BH discoveries are lost), boundary terms, the figure's gray curve
+bh_idx = order[:kbh]
+low_df = [j for j in bh_idx if df[j] < 5]
+assert len(low_df) == 54 and all(df[j] in (3, 4) for j in low_df)
+show('BH discoveries in 3 or 4 stories', len(low_df), 0, near='three or four stories')
+assert hypergeom.sf(1, N, Nc, 2) > bh_cut and hypergeom.sf(0, N, Nc, 1) > bh_cut
+assert all(df[j] >= 5 for j in order[:C_all['holm']])
+assert 0.05 / (mterms - C_all['holm'] + 1) < hypergeom.sf(3, N, Nc, 4)
+show('smallest p df3', hypergeom.sf(2, N, Nc, 3), 6, near='three stories, all about grain')
+show('threshold factor', Fraction(mterms, int(keep5.sum())), 1, near='rises by a factor')
+show('BH cutoff (filter paragraph)', bh_cut, 5, near='above its cut-off')
+for term in ('ireland', 'destroi'):
+    j = vidx[term]
+    assert int(n11[j]) == 5 and int(df[j]) == 16 and P[j] <= bh_cut
+assert P[vidx['impact']] > bh_cut
+ratio = min(q_ / (i * 0.05 / mterms) for i, q_ in enumerate(np.sort(np.array(one_perm)), 1))
+print('gray curve: smallest ratio to the BH line', ratio)
+assert ratio > 1
+show('gray curve ratio', ratio, 1, near='closest at rank 1')
+show('perm per-seed median', PERM['bh'][0], 4, near='Per seed')
+show('perm per-seed q3', PERM['bh'][2], 4, near='Per seed')
+assert PERM['bh'][1] == 0
+show('Holm exact complete null', 1 - (1 - 0.05 / 100) ** 100, 4, near='exact rates')
 show('p below 1e-12', int((P < 1e-12).sum()), 0, near='values below 1e-12')
 for w, (term, n11_, df_, pv) in (('wheat', top[0]),):
     ctx('wheat', f'{n11_} of its {df_} stories')
