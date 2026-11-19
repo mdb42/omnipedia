@@ -266,3 +266,99 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # 20,000,000 + s); prevalence and bias indices, Shankar and Bangdiwala (2014)
                                          # scenarios; Warrens's center cell; the search judges' 150 grades from
                                          # ../../search/eval/qrels.tsv (grades only) (about 30 s)
+
+## Resampling Methods unit: permutation tests, jackknife, dependent data
+
+    permutation-tests.py                 # Darwin's 15 maize differences (all 32,768 sign patterns), Student's sleep data
+                                         # (sign flips, inverted interval), level of b/B, the course's Welch sample (30 seeds
+                                         # x 99,999 relabelings), all 210 splits of a 4 + 6 subsample, Fisher's exact test,
+                                         # Type I error of four tests on NHANES age groups with equal means (3 designs x 30
+                                         # seeds x 1,000 samples x 499 relabelings) (system Python, about 5 to 7 min)
+    jackknife.py                         # the twelve adults of lmdata.py: plug-in variance, correlation (leave-one-out
+                                         # table, influence values, bootstrap 30 seeds), regression jackknife = HC3, the
+                                         # Efron-Stein identity in exact arithmetic and on NHANES (30 seeds x 20,000), the
+                                         # median (30 seeds x 10,000 at n = 20, 100, 1,000) (system Python, about 20 s)
+    bootstrap-for-dependent-data.py      # Iowa weekly deaths (ledata.iowa_weekly, first 312 weeks): exact circular block
+                                         # bootstrap SEs, also after removing a trend and/or annual harmonics, moving /
+                                         # non-overlapping / stationary bootstraps (30 seeds x 2,000); exact E[n Var*];
+                                         # AR(1) phi = 0.6 coverage (30 seeds x 2,000 series); NHANES three readings per
+                                         # adult: three clustered bootstraps, coverage for G = 200 and 10 (system Python,
+                                         # about 45 s)
+
+## Statistics of Model Evaluation unit: pairwise ratings and comparisons across tasks (writer D)
+
+    pairdata.py                          # shared module, not run: MT-bench human and GPT-4 judge pairwise votes
+                                         # (lmsys/mt_bench_human_judgments, CC BY 4.0, revision f7d2896...), fetched as JSON
+                                         # rows into <system temp>/mt-bench-judgments/, SHA-256 pinned; votes(split)
+    rating-models-from-pairwise-comparisons.py  # Bradley-Terry by Zermelo/MM and Newton, SEs, question cluster bootstrap
+                                         # (30 seeds x 1,000), coverage (30 x 1,000), ties (half wins, Davidson), fit, Elo over
+                                         # 30 orders, GPT-4 judge, MMLU-derived pairs (needs evaldata); system Python, about 3 min;
+                                         # writes data/rating-models-from-pairwise-comparisons.json
+    comparing-systems-across-tasks.py    # Friedman (tie-corrected), Iman-Davenport, Nemenyi, Wilcoxon + Holm, pool dependence,
+                                         # exact and simulated sizes, Benavoli et al.'s Example 2, twelve Cranfield runs; either
+                                         # Python, about 30 s; reads data/cranfield-twelve-runs-ap.json (per-query AP of
+                                         # ../cranfield/evalruns.py, built with the .venv if missing); writes
+                                         # data/comparing-systems-across-tasks.json
+    Figures: tools/figures/rating-models-from-pairwise-comparisons.py and tools/figures/comparing-systems-across-tasks.py.
+
+## Statistics of Model Evaluation unit: standard errors, clusters, paired comparisons (writer A)
+
+Either Python (NumPy, SciPy). The first load of evaldata takes about 2 minutes; later runs read its cache.
+
+    evaldata.py                          # shared module: HELM per-question results from the public bucket crfm-helm-public,
+                                         # pinned by GCS generation + SHA-256 in data/evaldata-manifest.json; cache
+                                         # <system temp>/helm-evaldata. mmlu(): 28 models x 14,042 MMLU questions, 57 subjects
+                                         # as clusters; classic(): 8 models x 3 draws of in-context examples x 514 questions,
+                                         # with max_prob confidences. `python evaldata.py --pin` re-pins (adds models)
+    moeval.py                            # shared module, not run: Check(slug) page checks, se_mean, cr_var, Wald / Wilson /
+                                         # Clopper-Pearson intervals, exact binomial coverage, exact median and quartiles
+    standard-errors-for-benchmark-scores.py  # SEs of HELM MMLU scores, finite pool, Cranfield AP bound, variance components
+                                         # from Classic's three draws, exact coverage tables, t-interval coverage on Cranfield
+                                         # AP (30 seeds 20,261,118 + s x 10,000) (about 5 s)
+    clustered-standard-errors.py         # naive / stratified / cluster-robust SEs for 28 models, design effects, coverage when
+                                         # subjects are sampled, unequal and balanced (30 seeds x 2,000 each) (about 2 s);
+                                         # writes data/clustered-standard-errors.json
+    paired-comparisons-of-models.py      # paired tables and SEs for four pairs and all 378, clustered differences, paired
+                                         # bootstrap (10,000, seed 20,261,118), paired vs unpaired error rates (30 seeds x 2,000
+                                         # at n = 200, 1,000, 5,000), Classic draws, Cranfield BM25 vs TF-IDF (about 1 min)
+
+## Resampling Methods unit: the plug-in principle and bootstrap intervals
+
+System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
+
+    rsdata.py                            # shared module, not run: crp_population() (HSCRP_J, 5,146 adults, hash pinned as in
+                                         # ../applied-statistics/central-limit-theorem.py), running_sample(30, seed 20261118),
+                                         # hba1c_auc_data() (115 cases, 1,860 non-cases), auc(), delong_se()
+    plug-in-principle.py                 # CRP population and running sample; Glivenko-Cantelli distances (30 seeds 1,000 + s)
+                                         # against the DKW band; bootstrap vs true law of the root and the studentized mean
+                                         # (truth from 200,000 samples, B = 10,000, n = 10 to 400); SEs of mean, median, log mean;
+                                         # the bootstrap maximum; worked problems (exact enumeration) (about 40 s)
+    bootstrap-confidence-intervals.py    # t, percentile, basic, studentized, BC and BCa intervals on the running sample (checked
+                                         # against scipy.stats.bootstrap); BCa exactness under its model by simulation; coverage
+                                         # on CRP, n = 10 to 400, 30 runs x 2,000 samples x B = 2,000 (seeds 10,000 n + run;
+                                         # about 36 min, writes data/bootstrap-confidence-intervals.json; --reuse reads it);
+                                         # HbA1c AUC intervals (30 seeds); worked problems
+    Figure: tools/figures/bootstrap-confidence-intervals.py (excess misses against n, log-log; reads the JSON above).
+
+## Statistics of Model Evaluation unit: power, calibration, rare events
+
+    mmlu_small_model.py                  # shared module and one-off run (.venv: PyTorch, transformers): Qwen/Qwen2.5-0.5B at
+                                         # revision 060db649..., zero-shot on a seeded sample of 4,000 MMLU test questions
+                                         # (original archive, SHA-256 pinned); saves exact log-probabilities of " A".." D",
+                                         # " E" and "not a valid letter" to data/mmlu-qwen2.5-0.5b.npz; load() reads it with
+                                         # NumPy under either Python (run: about 30 min on 4 threads)
+    power-analysis-for-evaluations.py    # Opus vs GPT-4 (0613) on HELM MMLU (evaldata.mmlu()): sample size, MDE, McNemar's
+                                         # formula, simulated power (30 seeds 31,000,000 + s x 2,000), Type S / exaggeration,
+                                         # 378 pairs, subject clusters (30 seeds 32,000,000 + s), HELM Classic example orders, pilots
+                                         # (30 seeds 33,000,000 + s) (system Python, about 2 min)
+    calibration-and-proper-scoring-rules.py  # HELM Classic confidences (evaldata.classic()): ECE with three binnings, exact
+                                         # ECE of a calibrated forecaster, Monte Carlo calibration tests (9,999 sims, seed
+                                         # 41,000,000), ECE bias over n (30 seeds 42,000,000 + s), Brier decomposition,
+                                         # debiased squared error; Qwen temperature scaling (split seed 43,000,000)
+                                         # (system Python, about 1 min)
+    estimating-rare-event-rates.py       # exact binomial / Poisson / uniform-prior bounds, demonstration plans, repeated-
+                                         # sampling trap (exact); Qwen P(" E"): counting (30 seeds 51,000,000 + s),
+                                         # probability averaging (52,000,000 + s), Gumbel-tail forecasts (53,000,000 + s)
+                                         # (system Python, about 2 min)
+    Figures: tools/figures/power-analysis-for-evaluations.py, calibration-and-proper-scoring-rules.py and
+    estimating-rare-event-rates.py read the JSON these scripts write to data/.

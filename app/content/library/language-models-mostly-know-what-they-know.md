@@ -16,7 +16,7 @@ The paper appeared in July 2022, between Anthropic's first alignment paper, whic
 
 - **Calibration.** A model is calibrated if, among all the predictions to which it assigns probability 0.7, about 70% turn out correct. Calibration is separate from accuracy: a model can be inaccurate and well calibrated, or accurate and overconfident.
 - **Calibration chart.** A plot of predicted probability against the observed frequency of being correct. The paper sorts predictions into ten bins with equal numbers of predictions in each (glossary in Section 1, Appendix A.1).
-- **Expected calibration error (ECE).** The mean absolute gap between predicted probability and observed frequency across those ten bins (Appendix A.2). Lower is better. The paper also reports a root-mean-square version.
+- **Expected calibration error (ECE).** The mean absolute gap between predicted probability and observed frequency across those ten bins (Appendix A.2; analyzed with the Brier score in [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]]). Lower is better. The paper also reports a root-mean-square version.
 - **AUROC.** Area under the receiver operating characteristic curve: how well a score separates two classes (here, correct from incorrect answers), regardless of whether the score is calibrated. Chance is 0.5; higher is better.
 - **Brier score.** The mean squared difference between a predicted probability and the 0 or 1 outcome (Appendix A.3). It rewards both separation and calibration. Chance on a balanced binary task is 0.25; lower is better.
 - **P(True).** The probability a model assigns to the proposition that a specific proposed answer is correct.

@@ -39,7 +39,7 @@ If a test set has been kept back, as [[training-validation-and-test-sets|the pre
 
 ## Leave-one-out cross-validation
 
-The extreme case $K = n$ holds out one observation at a time: fit to the other $n - 1$, predict the one left out, and repeat for every observation. This is **leave-one-out cross-validation** (LOOCV). It has no randomness, since there is only one way to leave out each observation, and each fit uses almost all the data. In general it costs $n$ fits. For least-squares regression it costs one.
+The extreme case $K = n$ holds out one observation at a time: fit to the other $n - 1$, predict the one left out, and repeat for every observation. This is **leave-one-out cross-validation** (LOOCV); [[jackknife|the jackknife]] leaves observations out in the same way to estimate bias and variance. It has no randomness, since there is only one way to leave out each observation, and each fit uses almost all the data. In general it costs $n$ fits. For least-squares regression it costs one.
 
 ### The leverage shortcut
 

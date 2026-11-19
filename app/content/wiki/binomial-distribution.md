@@ -202,7 +202,7 @@ using $E[P^2] = \operatorname{Var}(P) + \bar{p}^2$. The extra term is positive w
 
 $$\operatorname{Var}(X) = n\bar{p}(1 - \bar{p})\,\big[1 + (n - 1)\rho\big].$$
 
-The factor $1 + (n - 1)\rho$ is the **design effect** of sampling in clusters of size $n$. [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] derives the same factor for a cluster probability with any distribution, and [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] obtains it from the variance of a sum of equally correlated variables.
+The factor $1 + (n - 1)\rho$ is the **design effect** of sampling in clusters of size $n$. [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] derives the same factor for a cluster probability with any distribution, and [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] obtains it from the variance of a sum of equally correlated variables, and [[clustered-standard-errors|Clustered Standard Errors]] measures it for benchmark questions that share a subject.
 
 The number $\rho$ is the correlation between the outcomes of two people drawn from the same cluster, where the **correlation** of two variables is their covariance divided by the product of their standard deviations. To see it, let $Y_1$ and $Y_2$ be the indicators of obesity for two of the draws. Given $P = q$ they are independent Bernoulli variables, so $E[Y_1 Y_2 \mid P = q] = q^2$, and by the law of total expectation $E[Y_1 Y_2] = E[P^2]$ and $E[Y_1] = E[Y_2] = \bar{p}$. Hence
 
@@ -226,7 +226,7 @@ The two departures act in opposite directions:
 - Unequal probabilities among independent trials, fixed in advance, make counts less variable than the binomial.
 - Probabilities that vary at random between clusters, and are shared within them, make counts more variable.
 
-The second is far more common in practice and far more dangerous. A method that assumes binomial variance then understates its standard errors. Survey analyses such as those of NHANES use the design variables for this reason. Studies that randomize clinics or communities rather than people plan their sample size with the design effect. The Poisson distribution has an exact counterpart, overdispersion, treated in [[overdispersion-in-count-data|Overdispersion in Count Data]].
+The second is far more common in practice and far more dangerous. A method that assumes binomial variance then understates its standard errors. Survey analyses such as those of NHANES use the design variables for this reason, and a bootstrap must resample whole clusters ([[bootstrap-for-dependent-data|Resampling Dependent and Clustered Data]] does so for the three readings). Studies that randomize clinics or communities rather than people plan their sample size with the design effect. The Poisson distribution has an exact counterpart, overdispersion, treated in [[overdispersion-in-count-data|Overdispersion in Count Data]].
 
 **Example (a common misstatement).** "A count of yes-or-no outcomes among $n$ observations is binomial." The precise statement adds the two conditions the sentence leaves out: the outcomes must be independent and share one probability. Without them only the mean survives. The three readings have mean $3p = 1.0677$, exactly as a binomial would, and a variance 2.670 times the binomial's. Dependence leaves the mean $np$ unchanged and changes everything else about the distribution.
 

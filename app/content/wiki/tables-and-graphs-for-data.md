@@ -147,7 +147,7 @@ The ECDF needs no choice of bins and loses no information: every observation is 
 
 Read the other way, it gives **percentiles**: the value below which a given share lies. The 25th, 50th and 75th percentiles, the **quartiles**, are 112.0, 123.3 and 136.7 mm Hg.
 
-Shape is harder to see in an ECDF than in a histogram. Skewness shows only as a difference in how quickly the curve approaches 0 and 1, so the two graphs complement each other. The ECDF is also the basis of percentile-based summaries and of the bootstrap ([[bootstrap-method|The Bootstrap]]).
+Shape is harder to see in an ECDF than in a histogram. Skewness shows only as a difference in how quickly the curve approaches 0 and 1, so the two graphs complement each other. The ECDF is also the basis of percentile-based summaries and of the bootstrap ([[bootstrap-method|The Bootstrap]]); [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]] proves that the ECDF converges to the population's distribution function (the Glivenko–Cantelli theorem).
 
 ## Box plots
 
