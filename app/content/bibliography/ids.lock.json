@@ -1925,7 +1925,7 @@
     "rajamanoharan-2024-improving-ghost-grads": ["circuits-updates-february-2024:36bfa1d625", "circuits-updates-january-2024:36bfa1d625"],
     "rajamanoharan-2024-jumping-ahead-improving-reconstruction-fidelity-jumprelu": ["circuits-updates-august-2024:e65b6aa6f5", "circuits-updates-january-2025:e65b6aa6f5"],
     "rajpurkar-2016-squad-100-000-questions-machine-comprehension": ["open-domain-question-answering:39101366ee"],
-    "ram-2023-untitled": ["assembling-the-context:b280985cb5", "rag-sequence-and-rag-token:068382bb6c"],
+    "ram-2023-context-retrieval-augmented-language-models": ["assembling-the-context:b280985cb5", "rag-sequence-and-rag-token:068382bb6c"],
     "ramage-2009-labeled-lda-supervised-topic-model-credit": ["topic-models-beyond-lda:f456833aaf"],
     "rand-1971-objective-criteria-evaluation-clustering-methods": ["clustering-evaluation:e59b49d3ef"],
     "randall-2002-link-database-fast-access-graphs-web": ["distributed-crawling:ed12e180ef"],
