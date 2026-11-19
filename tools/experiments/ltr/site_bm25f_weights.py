@@ -256,7 +256,7 @@ def main():
     chk(f"into {len(tune)} for tuning and {len(held)} held out", True, "")
     assert train.__defaults__ == (2000, 0.5)
     chk("2,000 full-batch steps of plain gradient descent on the mean pair cost, with step size 0.5 on the log-weights", True, "")
-    chk("each $\\theta_f$ is drawn from a standard normal distribution (seeds 0 to 29)", True, "")   # train_all: default_rng(seed).normal(0, 1, 5)
+    chk("every $\\theta_f$ is drawn from a standard normal distribution (seeds 0 to 29)", True, "")   # train_all: default_rng(seed).normal(0, 1, 5)
     assert all(q["judged_missing"] == 0 for q in snap["queries"])
     # the pool: every judged pair is in the live BM25F ranker's pooled top 20 (tools/search/eval/pool.tsv)
     import csv
@@ -283,7 +283,7 @@ def main():
     assert len(multi) == 150 and multi == by_judge["claude-sonnet-5-5-full"] and multi <= by_judge["claude-sonnet-5-5-skim"]
     assert by_judge["claude-sonnet-5-5-skim"] == judged_pairs
     frac = sum(1 for q in snap["queries"] for d in q["docs"] if d["y"] != int(d["y"]))
-    chk(f"for {len(multi)} of them", True, "language model graded all of them against a written guide;")
+    chk(f"For {len(multi)} of them", True, "language model graded all of them against a written guide.")
     chk(f"{frac} pairs carry a fractional grade", True, "")
     # facts about the fields of the judged pages
     rows_x = [np.array(d["x"]) for q in snap["queries"] for d in q["docs"]]
@@ -369,7 +369,8 @@ def main():
     d = np.array([ndcg10(q, score(W[1], q)[0]) - ndcg10(q, score(HAND, q)[0]) for q in held])
     rs = np.random.default_rng(20261117)
     flips = rs.choice([-1.0, 1.0], size=(100000, len(d)))
-    pval = float(np.mean(np.abs((flips * d).mean(axis=1)) >= abs(d.mean()) - 1e-15))
+    # Monte Carlo p-value (b + 1)/(B + 1), the observed assignment counted as a sample (permutation-tests, Theorem 6)
+    pval = (int((np.abs((flips * d).mean(axis=1)) >= abs(d.mean()) - 1e-15).sum()) + 1) / (100000 + 1)
     print(f"  held queries, judged pages only: learned (from ones) minus hand-tuned: mean {d.mean():+.4f}; better on {int(np.sum(d > 1e-12))}, "
           f"worse on {int(np.sum(d < -1e-12))}, equal on {int(np.sum(np.abs(d) <= 1e-12))}; randomization p = {pval:.3f}")
     chk(f"on {int(np.sum(d > 1e-12))} of the {len(held)} held queries and worse on {int(np.sum(d < -1e-12))}", True, "")
@@ -388,7 +389,7 @@ def main():
     fq = snap["full_per_query"]
     d2 = np.array(fq["learned_ones"]) - np.array(fq["hand"])
     flips = rs.choice([-1.0, 1.0], size=(100000, len(d2)))
-    p2 = float(np.mean(np.abs((flips * d2).mean(axis=1)) >= abs(d2.mean()) - 1e-15))
+    p2 = (int((np.abs((flips * d2).mean(axis=1)) >= abs(d2.mean()) - 1e-15).sum()) + 1) / (100000 + 1)
     print(f"  full ranking, held: learned (from ones) minus hand-tuned mean {d2.mean():+.4f}; better {int(np.sum(d2 > 1e-12))}, worse {int(np.sum(d2 < -1e-12))}; p = {p2:.3f}")
     chk(fmt(p2, 2), True, "over the random starts and $p =")
     kn = snap["known"]

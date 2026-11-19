@@ -86,10 +86,14 @@ def run(model, qids):
 
 def mean(xs): return sum(xs) / len(xs)
 def randtest(a, b, trials=20000, seed=1):
+    """Two-sided paired randomization (sign-flip) test of mean(b - a) = 0, trials random assignments.
+    Monte Carlo p-value (b + 1)/(B + 1): b of the B sampled sign assignments are at least as extreme as
+    the observed one, which is counted as one more sample (Theorem 6 of the library article
+    permutation-tests; b/B is not a valid p-value and can be exactly 0)."""
     rng = random.Random(seed); d = [y - x for x, y in zip(a, b)]; obs = abs(mean(d)); c = 0
     for _ in range(trials):
         if abs(mean([x if rng.random() < .5 else -x for x in d])) >= obs - 1e-12: c += 1
-    return c / trials
+    return (c + 1) / (trials + 1)
 
 if __name__ == "__main__":
     qids = sorted(queries, key=int)
