@@ -567,3 +567,27 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # a linear-programming separability check; worked problems; writes
                                          # data/linear-discriminant-analysis.json (system Python with scikit-learn, about 1 min)
     Figures: tools/figures/hotellings-t-squared.py and linear-discriminant-analysis.py (read the JSONs).
+
+## Multivariate Statistics unit: Gaussian mixture models, the singular value decomposition
+
+    gaussian-mixture-models.py           # NHANES height and weight (5,176 adults, descdata.nhanes_describe()) with sex as the
+                                         # known truth: the sexes' own normals; EM with K = 2 from seeds 1-30 (log-likelihood
+                                         # asserted never to fall), agreement with sex and adjusted Rand index, label order;
+                                         # affine equivariance on standardized data; k-means from the same starts, raw and
+                                         # standardized; the fit on ln weight; BIC and sensitivity to the start for K = 1-6
+                                         # (seeds 1-30 each); the collapsing component against the bound; the small-variance
+                                         # limit against its bound; a Gibbs sampler's label switching on 40 heights (seeds
+                                         # 1-30) and the exact posterior on a grid; worked problems (system Python, about
+                                         # 13 min, mostly the BIC loop; --fast for K <= 2 without the page check)
+    svd_cranfield.py                     # the Cranfield term-document matrix of topics/cranfield_lsi.py (cranfield/cranexp.py):
+                                         # SVD, ||C - C_k||_F^2 asserted equal to the discarded squared singular values,
+                                         # spectral errors, centering and interlacing, Weyl perturbation (seeds 1-30),
+                                         # randomized range finder with and without a power iteration (seeds 1-30); writes
+                                         # data/svd-in-statistics-cranfield.json (.venv or any Python with ir_datasets and
+                                         # NLTK; about 4 min)
+    svd-in-statistics.py                 # seven BMX_J body measurements of 4,913 NHANES adults: PCA by the SVD, the trace
+                                         # maximum against random planes (seeds 1-30), centered against uncentered fits and
+                                         # interlacing, bootstrap angles of the directions (seeds 1-30); weight regressed on
+                                         # six measurements plus height in inches: rank, pseudo-inverse, Penrose equations,
+                                         # ridge path; the Cranfield numbers from the JSON; worked problems (system Python,
+                                         # about 2 s; run svd_cranfield.py first)
