@@ -58,7 +58,7 @@ $$\mathcal{L} = \sum_{d} \sum_{w} n(d, w) \log \sum_{z} P(w \mid z)\, P(z \mid d
 
 (The factor $P(d)$ is dropped: its maximum-likelihood value is each document's share of the words, and it does not interact with the other parameters.) The sum inside the logarithm makes this hard to maximize directly. If the topic of every word occurrence were known, the estimates would be simple counts. They are not known. That is the situation **expectation-maximization** (EM) handles (Dempster, Laird, and Rubin, 1977), as it did for the [[two-poisson-model|2-Poisson model]]. Starting from random parameters, EM alternates two steps:
 
-- **E-step.** For each document and word, compute the probability that each topic produced it:
+- **E-step.** For each document and word, compute the probability that each topic produced it (a posterior of the kind [[rag-sequence-and-rag-token|the RAG models]] compute over retrieved passages):
 $$P(z \mid d, w) = \frac{P(w \mid z)\, P(z \mid d)}{\sum_{z'} P(w \mid z')\, P(z' \mid d)}.$$
 - **M-step.** Re-estimate the parameters from the expected counts, as if each occurrence were divided among topics in those proportions:
 $$P(w \mid z) \propto \sum_{d} n(d, w)\, P(z \mid d, w), \qquad P(z \mid d) \propto \sum_{w} n(d, w)\, P(z \mid d, w).$$

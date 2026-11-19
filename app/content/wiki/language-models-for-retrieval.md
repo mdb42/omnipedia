@@ -68,7 +68,7 @@ where $\mathit{cf}_t$ is the collection frequency of $t$ (its total number of oc
 
 $$P(t \mid d) = \lambda\, \hat P_{\mathrm{mle}}(t \mid M_d) + (1 - \lambda)\, P(t \mid M_c).$$
 
-Here $\lambda$ is the weight on the document, as in the textbook. Zhai and Lafferty (2001) write the same mixture with $\lambda$ on the collection, so their $\lambda$ is our $1 - \lambda$. A smaller document weight means more smoothing.
+Here $\lambda$ is the weight on the document, as in the textbook. Zhai and Lafferty (2001) write the same mixture with $\lambda$ on the collection, so their $\lambda$ is our $1 - \lambda$. A smaller document weight means more smoothing. ([[nearest-neighbor-language-models|Nearest neighbor language models]] mix two next-token distributions with a fixed weight in the same way.)
 
 **Dirichlet smoothing** treats the collection model as a prior and the document's counts as evidence (Manning, Raghavan, and Schütze, 2008, eq. 12.11; Zhai and Lafferty, 2001):
 

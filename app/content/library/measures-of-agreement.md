@@ -230,7 +230,7 @@ Three observations follow from the theory above.
 - *Quadratic kappa is a concordance correlation.* For the owner and the full-read judge, Pearson's correlation of the grades is 0.884 and quadratic kappa 0.879. The gap is the difference of the mean grades, which Problem 4 works out.
 - *The judges differ in level, and kappa does not show it.* In 30 of the 43 disagreements the owner's grade was the higher one, and in 13 the full-read judge's. If neither judge tended to grade higher, each disagreement would go either way with probability one half, and the sign test of [[sign-and-signed-rank-tests|The Sign Test and the Wilcoxon Signed-Rank Test]] gives a two-sided p-value of 0.0137. The column totals show it too: the owner gave 50 threes and the full-read judge 41. This is the evaluation records' finding that "the model judges are the stricter", now with a test.
 
-These numbers describe agreement on these 150 pairs. They say nothing about how any ranker performs, and they do not measure how often a grade is "right": kappa treats both judges alike, and neither as the standard.
+These numbers describe agreement on these 150 pairs. They say nothing about how any ranker performs, and they do not measure how often a grade is "right": kappa treats both judges alike, and neither as the standard. ([[evaluating-retrieval-augmented-systems|Evaluating Retrieval-Augmented Systems]] reads what the choice of judge does to a measured score.)
 
 ## Other coefficients
 

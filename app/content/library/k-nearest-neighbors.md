@@ -184,7 +184,7 @@ This is the sense in which Hastie et al. (2009, §2.5) contrast local methods wi
 
 ## Weighting the votes
 
-A plain vote counts every neighbor equally, however far away. A natural refinement gives closer neighbors more say. With **inverse-distance weights**, neighbor $i$ counts $1/d_i$, and the class with the largest total weight wins; for regression, the prediction is the weighted mean $\sum_i y_i/d_i \big/ \sum_i 1/d_i$. Hechenbichler and Schliep (2004, §3) describe a general family of weighting schemes, which turn distances into weights through a kernel function that decreases with distance.
+A plain vote counts every neighbor equally, however far away. A natural refinement gives closer neighbors more say. With **inverse-distance weights**, neighbor $i$ counts $1/d_i$, and the class with the largest total weight wins; for regression, the prediction is the weighted mean $\sum_i y_i/d_i \big/ \sum_i 1/d_i$. Hechenbichler and Schliep (2004, §3) describe a general family of weighting schemes, which turn distances into weights through a kernel function that decreases with distance; a [[nearest-neighbor-language-models|nearest neighbor language model]] uses $e^{-d_i}$.
 
 For the query $(3, 3)$, the weighted votes are:
 

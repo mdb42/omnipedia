@@ -31,7 +31,7 @@ The section "Building blocks, workflows, and agents" moves from simplest to most
 
 ### The augmented model
 
-The basic unit is a language model with **augmentations**: retrieval, tools and memory. The model generates its own search queries, chooses tools and decides what to retain. The post recommends tailoring these capabilities to the use case and giving them an easy, well-documented interface, and mentions the Model Context Protocol as one way to connect third-party tools.
+The basic unit is a language model with **augmentations**: retrieval, tools and memory. The model generates its own search queries ([[retrieval-in-a-loop|retrieval in a loop]]), chooses tools and decides what to retain. The post recommends tailoring these capabilities to the use case and giving them an easy, well-documented interface, and mentions the Model Context Protocol as one way to connect third-party tools.
 
 ### Five workflow patterns
 

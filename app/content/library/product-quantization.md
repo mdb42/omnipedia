@@ -406,7 +406,7 @@ The two nearest by estimate are $\vec x_5$ and $\vec x_7$, tied at 3, and they a
 
 Uncompressed, a vector takes $384 \times 4 = 1{,}536$ bytes, and the collection $11{,}264 \times 1{,}536 = 17{,}301{,}504$ bytes, 17.3 megabytes. A code takes 48 bytes, so the codes take $11{,}264 \times 48 = 540{,}672$ bytes. The sub-codebooks hold $k^* m = 256 \times 384 = 98{,}304$ numbers, 393,216 bytes. The total is 933,888 bytes, a factor of 18.5 below the vectors, where the codes alone are 32 times smaller. At this size the codebooks are 42 percent of the compressed index.
 
-For a million vectors the vectors take 1,536 megabytes and the codes 48 megabytes, and the same 393,216 bytes of codebooks no longer matter: the total is 48.4 megabytes, a factor of 31.7. The fixed cost of the codebooks is one reason product quantization is a tool for large collections. The other is that 17.3 megabytes needs no compressing in the first place.
+For a million vectors the vectors take 1,536 megabytes and the codes 48 megabytes, and the same 393,216 bytes of codebooks no longer matter: the total is 48.4 megabytes, a factor of 31.7. The fixed cost of the codebooks is one reason product quantization is a tool for large collections, such as the passage index of Atlas in [[fusion-in-decoder|Fusion-in-Decoder]]. The other is that 17.3 megabytes needs no compressing in the first place.
 
 **Problem 4 (eigenvalue allocation by hand).** *A four-dimensional Gaussian has a covariance matrix with eigenvalues 8, 4, 2 and 1. Allocate them to $M = 2$ sub-vectors of two coordinates, and compare the objective of the parametric method with the one obtained by keeping the eigenvalues in order.*
 

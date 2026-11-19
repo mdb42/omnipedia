@@ -37,7 +37,7 @@ Two encoders differ from the single shared encoder of [[sentence-and-passage-enc
 
 ### Passages
 
-The collection is the English Wikipedia dump of 20 December 2018. Each article's text is cut into disjoint blocks of 100 words, which gives 21,015,324 passages, and each passage is prefixed with the title of its article and a `[SEP]` token (their §4.1). The paper reports having tried natural paragraphs and overlapping blocks and found neither better.
+The collection is the English Wikipedia dump of 20 December 2018. Each article's text is cut into [[passages-and-chunking|disjoint blocks of 100 words]], which gives 21,015,324 passages, and each passage is prefixed with the title of its article and a `[SEP]` token (their §4.1). The paper reports having tried natural paragraphs and overlapping blocks and found neither better.
 
 The passage vectors are computed once and indexed with FAISS, a library for similarity search over dense vectors (Johnson, Douze and Jégou, 2021). The size of what has to be stored follows from the counts. At four bytes per number, the vectors alone take
 
@@ -137,7 +137,7 @@ Four more findings from the same section (their §5.2 and appendices):
 
 The paper reports the costs on its own hardware (their §5.4). With a FAISS index held in memory, DPR answered 995.0 questions per second, returning 100 passages each, against 23.7 questions per second per processor thread for BM25 in Lucene. The paper does not put the two on equal terms: the first figure is for the whole server and the second for one thread, so their ratio is not a like-for-like speedup. Building is the other way around: computing the 21 million passage vectors took about 8.8 hours on eight graphics processors, and building the FAISS index took a further 8.5 hours, where Lucene's inverted index took about 30 minutes.
 
-The retriever's gain carried through to answers. With the same kind of reader, exact-match accuracy on Natural Questions was 41.5 with DPR's passages and 32.6 with BM25's, against 33.3 for ORQA (their Table 4). On SQuAD, where DPR retrieved worse than BM25, the answers were worse too, 29.8 against 38.1.
+The retriever's gain carried through to answers. With the same kind of reader, [[open-domain-question-answering|exact-match accuracy]] on Natural Questions was 41.5 with DPR's passages and 32.6 with BM25's, against 33.3 for ORQA (their Table 4). On SQuAD, where DPR retrieved worse than BM25, the answers were worse too, 29.8 against 38.1.
 
 The paper also shows where the dense retriever fails, with one example of each kind (their Table 7). For "What is the body of water between England and Ireland?", BM25's top passage is about British cycling, full of the words England and Ireland, while DPR returns a passage about the Irish Sea. For "Who plays Thoros of Myr in Game of Thrones?", BM25 finds the passage that names the actor and DPR returns a passage about an unrelated actor. The paper's comment is that DPR "might lack sufficient capacity to represent salient phrases which appear rarely".
 

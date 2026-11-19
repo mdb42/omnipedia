@@ -293,7 +293,7 @@ The evaluation has other limits. It measures only whether one page comes first, 
 
 ## The JSON API for assistants
 
-The site owner's chatbot answers questions from this site's content by calling two endpoints. They use the same index and ranking as the search page.
+The site owner's chatbot answers questions from this site's content by calling two endpoints ([[retrieval-in-a-loop|Retrieval in a Loop]] traces such calls). They use the same index and ranking as the search page.
 
 - `GET /api/search?q=...&section=...&limit=...` searches, with spelling correction, and returns the ranked pages. Each has its title, address, section, type, summary, score and best two passages, and each passage links to its section. `limit` is 1 to 20 (default 5), `section` is `wiki` or `library`, and the query is cut to 200 characters. The response also has `corrected_from`, the parser's `notes` and the `total` number of matches. A request without `q` gets a 400 error.
 - `GET /api/page/<slug>?offset=...&max_chars=...` returns a whole page section by section, as many sections as fit in `max_chars` characters (1,000 to 60,000, default 30,000). `next_offset` says where to read on. The Porter article has 15 sections; asked for 5,000 characters, the endpoint returns the first four and `next_offset` 4. A slug that has become a course page returns 404 with the course page's address in `moved_to`.
