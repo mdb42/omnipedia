@@ -199,6 +199,16 @@ page.show('youngest diabetic not obese age', int(a['age'][pos & (ob == 0)].min()
 # a feasible check: the unconstrained logit fit of the same data is better than the identity maximum
 assert full['logit']['loglik'] > ll_id
 
+# grouped and individual log-likelihoods differ by the binomial coefficients (same fitted probabilities)
+from scipy.special import gammaln  # noqa: E402
+const = math.fsum(gammaln(m + 1) - gammaln(G['cases'] + 1) - gammaln(m - G['cases'] + 1))
+page.show('binomial coefficient constant', const, 2, near='binomial coefficients')
+mu_g = fits['logit']['mu']
+bern = math.fsum(G['cases'] * np.log(mu_g) + (m - G['cases']) * np.log1p(-mu_g))
+assert abs(fits['logit']['loglik'] - (bern + const)) < 1e-8
+# the largest identity-link probability is for obese adults at the age top code 80
+assert int(a['age'].max()) == 80 and abs(mu.max() - (beta_id[0] + 80 * beta_id[1] + beta_id[2])) < 1e-12
+
 print('5. Figure data')
 bands = [(18, 29), (30, 39), (40, 49), (50, 59), (60, 69), (70, 80)]
 pts = []
@@ -221,7 +231,7 @@ for o in ('0', '1'):
     print('  largest gap between the three curves:', o, round(float(spread.max()), 4))
     assert spread.max() < 0.03
 for pnt in pts:
-    if pnt['obese'] == 0 and pnt['lo'] in (30, 40, 50):
+    if pnt['obese'] == 0 and pnt['lo'] in (18, 30, 40, 50):
         assert beta_id[0] + beta_id[1] * pnt['mid'] > pnt['cases'] / pnt['n']
 assert abs(beta_id[0] + 18 * beta_id[1]) < 1e-15
 # full-data logit/probit ratios

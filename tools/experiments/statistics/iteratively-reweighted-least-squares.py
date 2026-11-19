@@ -136,6 +136,27 @@ obs_rate = (es[16] / es[6]) ** (1 / 10)
 print(f'  identity: observed mean ratio {obs_rate:.4f} against rho {rho:.4f}')
 page.show('identity observed rate', obs_rate, 3, near='per step')
 assert abs(obs_rate - rho) < 0.01
+# the two nearly tied eigenvalues of M (identity link) and the alternating per-step ratios
+rid_n = gd.fit(X, y, 'binomial', 'identity', w=m, method='newton', tol=1e-14)
+evs = np.sort(np.linalg.eigvals(np.eye(4) - np.linalg.solve(rid_n['info'], rid_n['J'])).real)
+print('  identity eigenvalues of M', np.round(evs, 4))
+page.show('largest eigenvalue', evs[-1], 3, near='nearly tie')
+page.show('negative eigenvalue', evs[0], 3, near='nearly tie')
+assert evs[0] < 0 and abs(abs(evs[0]) - evs[-1]) < 0.005
+ratios = [es[t + 1] / es[t] for t in range(1, 15)]
+print('  per-step ratios', np.round(ratios, 3))
+lo_r, hi_r = ratios[0::2], ratios[1::2]
+assert all(0.24 < v < 0.28 for v in lo_r) and all(0.36 < v < 0.40 for v in hi_r), (lo_r, hi_r)
+page.show('low ratio', 0.26, 2, near='alternates')
+page.show('high ratio', 0.38, 2, near='alternates')
+# the binomial coefficients of the grouped data: grouped and Bernoulli log-likelihoods differ by this constant
+from scipy.special import gammaln as _gl  # noqa: E402
+const = math.fsum(_gl(m + 1) - _gl(G['cases'] + 1) - _gl(m - G['cases'] + 1))
+page.show('binomial coefficient constant', const, 2, near='binomial coefficients')
+a_ = gd.adults()
+yb = a_['diabetes'].astype(float)
+bern0 = len(yb) * math.log(0.5)
+assert abs(hist[0][1] - (bern0 + const)) < 1e-6
 
 print('3. Step halving')
 # (a) log link, six groups, intercept-only start ln(0.1353) = -2 (every group at e^{-2})

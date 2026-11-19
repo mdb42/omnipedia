@@ -50,6 +50,16 @@ page.show('CR bound sd for p-hat', se_p, 5)
 se_theta = 1 / math.sqrt(n * float(info))
 page.show('approx se of theta-hat', se_theta, 4)
 
+page.show('non-diabetic', n - cases, 0, near='borderline')
+# some of the non-diabetic adults answered "borderline" (DIQ010 = 3), which probdata counts as no
+import statdata as sd  # noqa: E402
+diq = sd.read_xpt('DIQ_J.xpt')
+import probdata  # noqa: E402
+rr = probdata.nhanes_risk()
+border = int(diq[diq.SEQN.isin(rr.SEQN)].DIQ010.eq(3).sum())
+print('  borderline answers among the 5,107:', border)
+assert border > 0
+
 print('2. Dispersion families: b\', b\'\' against direct moments')
 
 
