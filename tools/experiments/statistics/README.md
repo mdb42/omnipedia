@@ -591,3 +591,24 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # six measurements plus height in inches: rank, pseudo-inverse, Penrose equations,
                                          # ridge path; the Cranfield numbers from the JSON; worked problems (system Python,
                                          # about 2 s; run svd_cranfield.py first)
+
+## Prediction Error and Model Choice unit: optimism, degrees of freedom, Akaike's criterion
+
+    optimism-and-degrees-of-freedom.py   # NHANES systolic pressure by age (lmdata.nhanes_lm(), 5,176 adults, 63 age strata):
+                                         # polynomial fits of degree 0-6 to 50 adults, 4,000 response vectors drawn from the
+                                         # age strata per seed (seeds 23,000,001-23,000,030): simulated optimism against
+                                         # (2/n) sum h_ii sigma_i^2 and 2 p sigmabar^2/n, Cp bias; one sample's err and Cp;
+                                         # ridge Cp on the diabetes data (dsdata.diabetes()) against LOO and GCV, covariance
+                                         # df at the Cp choice (seeds 24,000,001-24,000,030); soft and hard thresholding df,
+                                         # exact and simulated (seeds 25,000,001-25,000,030); df of the best of m noise inputs
+                                         # (seeds 26,000,001-26,000,030); worked problems; also checks the topic page
+                                         # prediction-error-and-model-choice (system Python, about 5 s)
+    akaike-information-criterion.py      # the population line of pressure on age as the truth: exact bias of -2 lhat for
+                                         # degrees 0-6 at n = 25 against 2k and 2kn/(n-k-1), normal responses (seeds
+                                         # 27,000,001-27,000,030) and real age-stratum responses (28,000,001-28,000,030);
+                                         # kurtosis and Takeuchi's variance penalty; AIC/AICc overfitting at n = 25, 100,
+                                         # 400, 1,600 (30 seeds x 1,000 data sets, 29,000,000 + 10,000 n + s), exact F
+                                         # probabilities, chi-square random-walk limit (2,000,000 draws, seed 30,000,000);
+                                         # selection bias of the chosen model's AIC; the running sample of 25 (seed
+                                         # 27,000,001); diabetes best subsets AIC/AICc; worked problems incl. Iowa weekly
+                                         # deaths (ledata.iowa_weekly()) (system Python, about 40 s)
