@@ -570,13 +570,20 @@ for term in ('ireland', 'destroi'):
     j = vidx[term]
     assert int(n11[j]) == 5 and int(df[j]) == 16 and P[j] <= bh_cut
 assert P[vidx['impact']] > bh_cut
-ratio = min(q_ / (i * 0.05 / mterms) for i, q_ in enumerate(np.sort(np.array(one_perm)), 1))
+ratios = [q_ / (i * 0.05 / mterms) for i, q_ in enumerate(np.sort(np.array(one_perm)), 1)]
+ratio = min(ratios)
+assert int(np.argmin(ratios)) == 0     # the minimum falls at rank 1
 print('gray curve: smallest ratio to the BH line', ratio)
 assert ratio > 1
 show('gray curve ratio', ratio, 1, near='closest at rank 1')
 show('perm per-seed median', PERM['bh'][0], 4, near='Per seed')
 show('perm per-seed q3', PERM['bh'][2], 4, near='Per seed')
 assert PERM['bh'][1] == 0
+# Monte Carlo standard error of a median of 30 seeds of 2,000 replications at a rate of 0.05
+se_med = 1.2533 * math.sqrt(0.05 * 0.95 / REPS) / math.sqrt(30)
+print('SE of the median', se_med)
+assert round(se_med, 3) == 0.001
+show('SE of median', se_med, 3, near='simulation error')
 show('Holm exact complete null', 1 - (1 - 0.05 / 100) ** 100, 4, near='exact rates')
 show('p below 1e-12', int((P < 1e-12).sum()), 0, near='values below 1e-12')
 for w, (term, n11_, df_, pv) in (('wheat', top[0]),):
