@@ -362,3 +362,25 @@ System Python (pandas for the NHANES loaders in ../applied-statistics, SciPy).
                                          # (system Python, about 2 min)
     Figures: tools/figures/power-analysis-for-evaluations.py, calibration-and-proper-scoring-rules.py and
     estimating-rare-event-rates.py read the JSON these scripts write to data/.
+
+## Generalized Linear Models unit: exponential families, link functions, IRLS (system Python)
+
+    glmdata.py                           # shared module, not run: adults() (the 5,107 NHANES adults of
+                                         # ../applied-statistics/probdata.nhanes_risk(), 777 with diabetes), grouped()
+                                         # (age band x obesity, six binomial rows), families (V, V'), links (g, inverse,
+                                         # first and second derivatives of the inverse), loglik(), pieces() (score,
+                                         # expected and observed information) and fit(X, y, family, link, w, offset,
+                                         # method='scoring'|'newton', halving=True) with the iteration history
+    exponential-families.py              # Bernoulli diabetes indicator; b', b'' of six dispersion families against
+                                         # direct moments; gamma fit to body mass index by Newton in the natural
+                                         # parameters; Bregman divergence; worked problems (about 5 to 50 s)
+    link-functions.py                    # five binomial links on the six groups and four on all adults; effects by
+                                         # age band on three scales; the two-group model; the identity link's boundary
+                                         # maximum with its gradient check; writes data/link-functions.json (5 to 35 s)
+    iteratively-reweighted-least-squares.py  # IRLS table from zero; WLS = scoring = Newton for the logit; iteration
+                                         # counts, contraction factor rho and two standard errors for five links; step
+                                         # halving examples; all adults against BFGS; the Challenger first step in
+                                         # exact arithmetic; writes data/iteratively-reweighted-least-squares.json
+                                         # (15 to 20 s)
+    Figures: tools/figures/link-functions.py and tools/figures/iteratively-reweighted-least-squares.py read the
+    JSON these scripts write to data/.
