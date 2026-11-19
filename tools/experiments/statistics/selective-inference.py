@@ -238,17 +238,23 @@ allb = np.concatenate([o['bias'] for o in runs])
 H['bias_by_winner'] = [float(allb[allw == j].mean()) if (allw == j).any() else None for j in range(K)]
 R['helm']['n200'] = H
 # benchmark size: bias of the winner's score (seeds 1..30, 200 benchmarks each)
-SZ = {}
+SZ, WB = {}, {}
 for n in (100, 200, 500, 1000, 2000):
-    b_ = []
+    b_, wb_ = [], []
     for seed in range(1, 31):
         rng = np.random.default_rng(1000 + seed)
         S = np.stack([rng.choice(NQ, n, replace=False) for _ in range(200)])
         xb = Cm[:, S].mean(2)
         w = np.argmax(xb, 0)
         b_.append(float(np.mean(xb[w, np.arange(200)] - mu[w])))
+        wb_.append(float(np.mean(w == 0)))
     SZ[str(n)] = med_iqr(b_)
+    WB[str(n)] = med_iqr(wb_)
 R['helm']['by_n'] = SZ
+R['helm']['win_best_by_n'] = WB
+# standard error of a mean drawn without replacement from NQ: sqrt((NQ - n)/(NQ - 1)) / sqrt(n)
+fpc_se = lambda n: math.sqrt((NQ - n) / (NQ - 1) / n)
+R['helm']['se_ratio'] = fpc_se(100) / fpc_se(2000)
 # equal-means prediction: sd of one accuracy at n = 200 times the equicorrelated factor
 p_bar = float(mu.mean())
 R['helm']['pred_equal'] = math.sqrt(p_bar * (1 - p_bar) / 200) * math.sqrt(1 - float(off.mean())) * E[6]
@@ -430,10 +436,17 @@ sh('bias yi', bw[-1] * 100, 2, near='the sixth model, won')
 for n_, v in Hm['by_n'].items():
     sh(f'by n {n_}', v[0] * 100, 2, near='| Winner\'s bias (points) |')
 ratio = Hm['by_n']['100'][0] / Hm['by_n']['2000'][0]
-assert ratio > math.sqrt(20), ratio          # the bias falls faster than the standard error
+assert ratio > Hm['se_ratio'] > math.sqrt(20), ratio   # the bias falls faster than the standard error
 assert round(ratio) == 11, ratio
+sh('se ratio', Hm['se_ratio'], 2, near='standard error falls by a factor')
 sh('sqrt 20', math.sqrt(20), 1, near='standard error falls by a factor')
+wbn = Hm['win_best_by_n']
+assert wbn['2000'][0] > wbn['100'][0]
+sh('win best 100', wbn['100'][0] * 100, 1, near='benchmarks of 100 questions')
+sh('win best 2000', wbn['2000'][0] * 100, 1, near='benchmarks of 100 questions')
 sh('one-sided naive p', FDc['sf22'], 4, near='one-sided p-value is')
+assert c == Z975
+sh('z975 cut', Z975, 5, near='z_{0.975} = ')
 pr_ = R['prompts']
 sh('prompt n', pr_['nq'], 0, near='MMLU questions')
 sh('spread', pr_['spread_full'] * 100, 2, near='best and worst orderings')
