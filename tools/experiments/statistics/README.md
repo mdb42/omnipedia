@@ -524,3 +524,27 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # data/choosing-priors.json (.venv or any Python with ir_datasets, NLTK, SciPy and
                                          # mpmath; about 90 s)
     Figures: tools/figures/conjugate-priors.py (no data), credible-intervals.py and choosing-priors.py (read the JSONs).
+
+## Multivariate Statistics unit: the multivariate normal distribution, covariance matrices and quadratic forms
+
+    mvdata.py                            # shared loader (system Python, through ../applied-statistics/descdata.py):
+                                         # bp_pairs() (5,232 adults with systolic and diastolic pressure), four_measures()
+                                         # (5,161 with both pressures, height and weight), three_readings() (4,730 x 3
+                                         # systolic readings), pop_moments(), mahalanobis_sq()
+    multivariate-normal-distribution.py  # moments of the pressures; skewness of twelve projections; shares inside the
+                                         # normal ellipses; diastolic given systolic: line, conditional SD, ten-mm Hg bands
+                                         # against 30 samples from the fitted normal (seeds 1-30); partial correlation given
+                                         # age; the degenerate triple with pulse pressure; the uncorrelated dependent pairs;
+                                         # worked problems; writes data/multivariate-normal-distribution.json (system Python,
+                                         # about 10 s)
+    covariance-matrices-and-quadratic-forms.py
+                                         # sample covariance, correlation and eigen-decompositions of the four measures;
+                                         # Mahalanobis distances against chi-squared(4) quantiles, raw and with logs of
+                                         # systolic pressure and weight, with 30 normal samples of 5,161 (seeds 1-30);
+                                         # samples of ten from the adults and from the normal (seeds 1-30 x 10,000): mean and
+                                         # variance of S entries, correlation of mean and variance of weight; two correlated
+                                         # readings; worked problems incl. coverage of the chi-squared interval for the
+                                         # variance of pulse pressure (seeds 1-30 x 10,000); writes
+                                         # data/covariance-matrices-and-quadratic-forms.json (system Python, about 5 s)
+    Figures: tools/figures/multivariate-normal-distribution.py and covariance-matrices-and-quadratic-forms.py (read the JSONs).
+
