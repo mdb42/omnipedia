@@ -66,7 +66,7 @@ Every constraint holds, and three hold with equality: $(3, 2)$ and $(2, 3)$ lie 
 
 {{figure: maximal-margin.svg | The maximal margin classifier for the eight points. The solid line is the boundary w·x + b = 0 and the dashed lines bound the margin, of width 2/‖w‖ = 2.121. The three circled points are the support vectors; the other five could be moved anywhere outside the margin without changing the solution.}}
 
-The other five points play no part. Delete them, or move them anywhere on their own side of the margin, and the solution is the same. This is what makes the classifier sensitive only to the cases near the boundary, in contrast with methods such as linear discriminant analysis, whose boundary depends on the class means and covariances computed from every point (Hastie et al., 2009, §12.2).
+The other five points play no part. Delete them, or move them anywhere on their own side of the margin, and the solution is the same. This is what makes the classifier sensitive only to the cases near the boundary, in contrast with methods such as [[linear-discriminant-analysis|linear discriminant analysis]], whose boundary depends on the class means and covariances computed from every point (Hastie et al., 2009, §12.2).
 
 ## The dual problem
 

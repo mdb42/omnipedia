@@ -47,7 +47,7 @@ $$2 S v - 2 \lambda v = 0, \quad \text{that is,} \quad S v = \lambda v.$$
 
 So $v$ must be an **eigenvector** of $S$, and $\lambda$ its **eigenvalue**. Multiplying both sides on the left by $v^{\mathsf{T}}$ and using $v^{\mathsf{T}} v = 1$ gives $v^{\mathsf{T}} S v = \lambda$: the variance of the combination is the eigenvalue. Among all eigenvectors, the largest variance comes from the one with the largest eigenvalue, $\lambda_1$, with eigenvector $v_1$ (Jolliffe and Cadima, 2016, §2a).
 
-A covariance matrix is symmetric, and by the spectral theorem a symmetric $p \times p$ matrix has $p$ real eigenvalues with an orthonormal set of eigenvectors. It is also positive semidefinite, since $v^{\mathsf{T}} S v$ is a variance and cannot be negative, so its eigenvalues are all at least zero. Order them $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p \ge 0$.
+A covariance matrix is symmetric, and by the spectral theorem a symmetric $p \times p$ matrix has $p$ real eigenvalues with an orthonormal set of eigenvectors. It is also positive semidefinite, since $v^{\mathsf{T}} S v$ is a variance and cannot be negative, so its eigenvalues are all at least zero. [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]] states the spectral theorem and proves these consequences for covariance matrices (Theorems 2 and 3). Order them $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p \ge 0$.
 
 ### Later components
 
@@ -101,7 +101,7 @@ Pearson's view of the method now follows. Keep the first $M$ components and rebu
 
 $$\underbrace{\sum_{m=1}^{p} \lambda_m}_{\text{total variance}} = \underbrace{\sum_{m=1}^{M} \lambda_m}_{\text{variance kept}} + \underbrace{\frac{1}{n - 1} \sum_{i=1}^{n} \lVert \tilde{x}_i - \hat{x}_i \rVert^2}_{\text{reconstruction error}},$$
 
-the decomposition given by James et al. (2021, eq. 12.11) with $n$ in place of $n - 1$. The total on the left is fixed, so making the kept variance as large as possible is the same as making the reconstruction error as small as possible. The first $M$ principal components span the $M$-dimensional plane that passes closest to the data in total squared distance (Hastie, Tibshirani and Friedman, 2009, §14.5.1), and the cumulative PVE is the $R^2$ of that approximation. On the wine data, the residual sum of squares of the two-component approximation is 0.4459 of the total sum of squares, exactly $1 - 0.5541$; with five components it is 0.1984.
+the decomposition given by James et al. (2021, eq. 12.11) with $n$ in place of $n - 1$. The total on the left is fixed, so making the kept variance as large as possible is the same as making the reconstruction error as small as possible. The first $M$ principal components span the $M$-dimensional plane that passes closest to the data in total squared distance (Hastie, Tibshirani and Friedman, 2009, §14.5.1), and the cumulative PVE is the $R^2$ of that approximation. [[svd-in-statistics|The Singular Value Decomposition in Statistics]] proves the closest-plane property (Theorem 4). On the wine data, the residual sum of squares of the two-component approximation is 0.4459 of the total sum of squares, exactly $1 - 0.5541$; with five components it is 0.1984.
 
 ### How many components to keep
 
@@ -163,7 +163,7 @@ A **biplot** (Gabriel, 1971) draws the instances and the variables on the same a
 
 The three cultivars, which played no part in the analysis, occupy three regions of the map. Their mean scores on the first two components are $(2.28, 0.97)$ for cultivar 1, $(-0.04, -1.64)$ for cultivar 2 and $(-2.74, 1.24)$ for cultivar 3. The arrows explain the arrangement: cultivar 1 wines are high in phenolic content, cultivar 3 low, and cultivar 2 wines sit low on the second component, with lighter color and less alcohol. The raw-data analysis in the right panel separates cultivar 1 from the others only to the extent that proline does.
 
-That the cultivars separate is a property of these data, not a promise of PCA. The components are chosen for variance, not for separating groups. A direction that separates two groups perfectly can carry little variance and end up in a late component, and the methods that look for separating directions, such as linear discriminant analysis, are supervised (James et al., 2021, §4.4).
+That the cultivars separate is a property of these data, not a promise of PCA. The components are chosen for variance, not for separating groups. A direction that separates two groups perfectly can carry little variance and end up in a late component, and the methods that look for separating directions, such as [[linear-discriminant-analysis|linear discriminant analysis]], are supervised (James et al., 2021, §4.4).
 
 ## Computing PCA with the SVD
 
