@@ -230,5 +230,5 @@ A generalized linear model separates three decisions: the distribution of the re
 
 ## References
 
-- Efron, B., and Hastie, T. (2016). *Computer Age Statistical Inference: Algorithms, Evidence, and Data Science*. Cambridge University Press. Section 8.2, "Generalized Linear Models", pp. 116–120, and Section 8.5, "Notes and Details".
+- Efron, B., and Hastie, T. (2016). *Computer Age Statistical Inference: Algorithms, Evidence, and Data Science*. Cambridge University Press. Section 8.2, "Generalized Linear Models", pp. 116–120, and Section 8.5, "Notes and Details", p. 128.
 - Nelder, J. A., and Wedderburn, R. W. M. (1972). Generalized linear models. *Journal of the Royal Statistical Society, Series A*, 135(3), 370–384. https://doi.org/10.2307/2344614

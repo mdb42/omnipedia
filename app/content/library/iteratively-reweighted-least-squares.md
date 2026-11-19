@@ -51,7 +51,7 @@ This is the matrix form of the statement in [[exponential-families|Exponential F
 
 **Corollary 2 (only the mean and the variance function matter).** The score and the expected information depend on the distribution of $Y_i$ only through $\mu_i$ and $V(\mu_i)$.
 
-That is visible in the formulas: no other property of the family appears. Wedderburn's quasi-likelihood builds on exactly this, by solving the same equations when only a mean and a variance function are specified; [[overdispersion-and-quasi-likelihood|Overdispersion and Quasi-Likelihood]] develops it.
+That is visible in the formulas: no other property of the family appears. Wedderburn's (1974) quasi-likelihood builds on exactly this, by solving the same equations when only a mean and a variance function are specified; [[overdispersion-and-quasi-likelihood|Overdispersion and Quasi-Likelihood]] develops it.
 
 ## Fisher scoring is weighted least squares
 
@@ -246,6 +246,8 @@ A generalized linear model is fitted by linearizing the link at the current fit,
 
 ## References
 
+- Dempster, A. P., Laird, N. M., and Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society, Series B*, 39(1), 1–38.
 - Green, P. J. (1984). Iteratively reweighted least squares for maximum likelihood estimation, and some robust and resistant alternatives. *Journal of the Royal Statistical Society, Series B*, 46(2), 149–170. https://doi.org/10.1111/j.2517-6161.1984.tb01288.x
-- Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. Section 4.4.1, "Fitting Logistic Regression Models".
+- Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. Section 4.4.1, "Fitting Logistic Regression Models", pp. 120–121.
 - Nelder, J. A., and Wedderburn, R. W. M. (1972). Generalized linear models. *Journal of the Royal Statistical Society, Series A*, 135(3), 370–384. https://doi.org/10.2307/2344614
+- Wedderburn, R. W. M. (1974). Quasi-likelihood functions, generalized linear models, and the Gauss–Newton method. *Biometrika*, 61(3), 439–447. https://doi.org/10.1093/biomet/61.3.439
