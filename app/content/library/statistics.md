@@ -46,7 +46,7 @@ Subjects of the course text that the course did not reach.
 - [[categorical-data-analysis|Categorical Data Analysis]]: chi-square tests of fit and of independence, McNemar's test, the Mantel–Haenszel test and measures of agreement.
 - [[linear-models|Linear Models]]: correlation, least squares as a projection, the Gauss–Markov theorem, tests for coefficients, diagnostics, and ridge and lasso regression.
 - [[survival-analysis|Survival Analysis]]: life tables, censoring, the Kaplan–Meier estimator, the log-rank test and the Cox model.
-- [[study-design-and-causal-inference|Study Design, Sampling and Causal Inference]]: randomized experiments, potential outcomes, confounding, propensity scores and survey sampling.
+- [[study-design-and-causal-inference|Study Design, Sampling and Causal Inference]]: potential outcomes, randomized experiments, blocking and factorial designs, confounding, propensity scores, survey sampling and survey weights.
 
 ## Computation and model choice
 
