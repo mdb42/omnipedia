@@ -308,7 +308,7 @@ and $p = 2\,P(T_{17} \ge 3.758) = 0.0016$. The critical value is $t_{17,\,0.975}
 
 A test measures, in standard errors, how far the data fall from what the null hypothesis predicts. The $p$-value is the chance of a distance at least that large if the null hypothesis and the model hold: 0.0028 for the ten sleep patients, 0.53 for a true null in NHANES, 0.081 for a real difference studied with 25 people. A two-sided test rejects exactly the values outside the matching confidence interval, so the interval carries the verdict and the size of the effect. The $p$-value is not the probability that the null hypothesis is true, nor a measure of effect size.
 
-The older-adult study left an uncomfortable fact: a test can reach the wrong verdict with no error in the arithmetic. How often that happens, in each direction, is measured in the next article, [[type-i-and-type-ii-errors|Type I and Type II Errors]]. What sample size makes a miss rare is in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]].
+The older-adult study left an uncomfortable fact: a test can reach the wrong verdict with no error in the arithmetic. How often that happens, in each direction, is measured in the next article, [[type-i-and-type-ii-errors|Type I and Type II Errors]]. What sample size makes a miss rare is in [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]]. The same 25 adults also have diastolic pressures, and [[hotellings-t-squared|Hotelling's T-Squared Test]] tests their two mean pressures at once.
 
 ## In Python
 

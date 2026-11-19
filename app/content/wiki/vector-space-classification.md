@@ -27,7 +27,7 @@ where $D_c$ is the set of training documents in class $c$. The decision rule ass
 
 $$\gamma(d) = \arg\min_{c} \; \lVert \vec{\mu}(c) - \vec{v}(d) \rVert$$
 
-(Manning, Raghavan, and Schütze, 2008, Figure 14.4). The method adapts the centroid computation of [[relevance-feedback|Rocchio relevance feedback]] to classification. Training is a single pass to compute the centroids, and classification needs one distance or similarity per class.
+(Manning, Raghavan, and Schütze, 2008, Figure 14.4). The method adapts the centroid computation of [[relevance-feedback|Rocchio relevance feedback]] to classification. Training is a single pass to compute the centroids, and classification needs one distance or similarity per class. For normal classes with a shared covariance matrix, [[linear-discriminant-analysis|Linear Discriminant Analysis]] proves that the Bayes rule assigns each point to the nearest class mean in Mahalanobis distance, after a correction for class sizes. With equal priors and a covariance matrix that is a multiple of the identity, that rule is Rocchio's.
 
 ### Its boundary is a hyperplane
 

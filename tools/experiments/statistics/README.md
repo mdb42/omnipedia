@@ -524,3 +524,70 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # data/choosing-priors.json (.venv or any Python with ir_datasets, NLTK, SciPy and
                                          # mpmath; about 90 s)
     Figures: tools/figures/conjugate-priors.py (no data), credible-intervals.py and choosing-priors.py (read the JSONs).
+
+## Multivariate Statistics unit: the multivariate normal distribution, covariance matrices and quadratic forms
+
+    mvdata.py                            # shared loader (system Python, through ../applied-statistics/descdata.py):
+                                         # bp_pairs() (5,232 adults with systolic and diastolic pressure), four_measures()
+                                         # (5,161 with both pressures, height and weight), three_readings() (4,730 x 3
+                                         # systolic readings), pop_moments(), mahalanobis_sq()
+    multivariate-normal-distribution.py  # moments of the pressures; skewness of twelve projections; shares inside the
+                                         # normal ellipses; diastolic given systolic: line, conditional SD, ten-mm Hg bands
+                                         # against 30 samples from the fitted normal (seeds 1-30); partial correlation given
+                                         # age; the degenerate triple with pulse pressure; the uncorrelated dependent pairs;
+                                         # worked problems; writes data/multivariate-normal-distribution.json (system Python,
+                                         # about 10 s)
+    covariance-matrices-and-quadratic-forms.py
+                                         # sample covariance, correlation and eigen-decompositions of the four measures;
+                                         # Mahalanobis distances against chi-squared(4) quantiles, raw and with logs of
+                                         # systolic pressure and weight, with 30 normal samples of 5,161 (seeds 1-30);
+                                         # samples of ten from the adults and from the normal (seeds 1-30 x 10,000): mean and
+                                         # variance of S entries, correlation of mean and variance of weight; two correlated
+                                         # readings; worked problems incl. coverage of the chi-squared interval for the
+                                         # variance of pulse pressure (seeds 1-30 x 10,000); writes
+                                         # data/covariance-matrices-and-quadratic-forms.json (system Python, about 5 s)
+    Figures: tools/figures/multivariate-normal-distribution.py and covariance-matrices-and-quadratic-forms.py (read the JSONs).
+
+## Multivariate Statistics unit: Hotelling's T-squared test, linear discriminant analysis
+
+    mvbdata.py                           # loader (system Python, through ../applied-statistics/descdata.py): adults(), the
+                                         # 5,247 adults in the course scripts' order (so their seeded samples reproduce),
+                                         # with sex, age, mean systolic and diastolic pressure and six BMX_J body measures
+    hotellings-t-squared.py              # the 25 older adults of hypothesis-tests-for-a-mean with diastolic added: T^2, F,
+                                         # t tests, Bonferroni, likelihood ratio from determinants, invariance checks, the
+                                         # largest t on a grid, simultaneous intervals; the course's 20 men and 20 women;
+                                         # normal simulation of T^2 against Bonferroni t tests in seven scenarios and NHANES
+                                         # group comparisons (30 seeds x 2,000 samples each); worked problems; writes
+                                         # data/hotellings-t-squared.json (system Python, about 30 s)
+    linear-discriminant-analysis.py      # sex from height and weight (5,176 adults) and from six body measures (4,919):
+                                         # population LDA/QDA rules and the normal-theory error; 20 men and 20 women (seed
+                                         # 1): plug-in rule, Fisher's criterion, QDA, nearest centroid, least squares on a
+                                         # class code; ten-fold cross-validation of LDA, QDA, logistic regression and
+                                         # Gaussian naive Bayes (30 seeds); learning curves (30 seeds x 20 training sets) with
+                                         # a linear-programming separability check; worked problems; writes
+                                         # data/linear-discriminant-analysis.json (system Python with scikit-learn, about 1 min)
+    Figures: tools/figures/hotellings-t-squared.py and linear-discriminant-analysis.py (read the JSONs).
+
+## Multivariate Statistics unit: Gaussian mixture models, the singular value decomposition
+
+    gaussian-mixture-models.py           # NHANES height and weight (5,176 adults, descdata.nhanes_describe()) with sex as the
+                                         # known truth: the sexes' own normals; EM with K = 2 from seeds 1-30 (log-likelihood
+                                         # asserted never to fall), agreement with sex and adjusted Rand index, label order;
+                                         # affine equivariance on standardized data; k-means from the same starts, raw and
+                                         # standardized; the fit on ln weight; BIC and sensitivity to the start for K = 1-6
+                                         # (seeds 1-30 each); the collapsing component against the bound; the small-variance
+                                         # limit against its bound; a Gibbs sampler's label switching on 40 heights (seeds
+                                         # 1-30) and the exact posterior on a grid; worked problems (system Python, about
+                                         # 13 min, mostly the BIC loop; --fast for K <= 2 without the page check)
+    svd_cranfield.py                     # the Cranfield term-document matrix of topics/cranfield_lsi.py (cranfield/cranexp.py):
+                                         # SVD, ||C - C_k||_F^2 asserted equal to the discarded squared singular values,
+                                         # spectral errors, centering and interlacing, Weyl perturbation (seeds 1-30),
+                                         # randomized range finder with and without a power iteration (seeds 1-30); writes
+                                         # data/svd-in-statistics-cranfield.json (.venv or any Python with ir_datasets and
+                                         # NLTK; about 4 min)
+    svd-in-statistics.py                 # seven BMX_J body measurements of 4,913 NHANES adults: PCA by the SVD, the trace
+                                         # maximum against random planes (seeds 1-30), centered against uncentered fits and
+                                         # interlacing, bootstrap angles of the directions (seeds 1-30); weight regressed on
+                                         # six measurements plus height in inches: rank, pseudo-inverse, Penrose equations,
+                                         # ridge path; the Cranfield numbers from the JSON; worked problems (system Python,
+                                         # about 2 s; run svd_cranfield.py first)

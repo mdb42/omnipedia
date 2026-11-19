@@ -19,7 +19,7 @@ A classifier needs $\Pr(Y = k \mid X = x)$, the probability of each class given 
 
 $$\Pr(Y = k \mid X = x) = \frac{\pi_k f_k(x)}{\sum_{l} \pi_l f_l(x)}.$$
 
-Linear and quadratic discriminant analysis and [[naive-bayes|naive Bayes]] are generative classifiers in this sense, and the [[introduction-to-supervised-learning|supervised learning overview]] works Gaussian naive Bayes by hand. The difference matters beyond classification. A discriminative model can only label inputs it is given. A generative model, having a distribution for $X$, can also score how probable an input is, and can draw new inputs.
+[[linear-discriminant-analysis|Linear and quadratic discriminant analysis]] and [[naive-bayes|naive Bayes]] are generative classifiers in this sense, and the [[introduction-to-supervised-learning|supervised learning overview]] works Gaussian naive Bayes by hand. The difference matters beyond classification. A discriminative model can only label inputs it is given. A generative model, having a distribution for $X$, can also score how probable an input is, and can draw new inputs.
 
 The digits make the comparison concrete. The generative model projects the 64 pixels onto their first 20 principal components, which keep 89.4% of the pixels' variance ([[principal-component-analysis|Principal Component Analysis]]), and models each digit class as a multivariate normal distribution in those 20 coordinates, with its own mean and covariance matrix. Trained on random halves of the data and tested on the other halves, 30 times:
 

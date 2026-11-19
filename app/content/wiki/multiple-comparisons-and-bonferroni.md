@@ -220,7 +220,7 @@ where $F'$ is the analysis-of-variance statistic of the shifted data $y_{ij} = x
 
 The same identity, with the group means in place of the errors, says that $(k - 1)F$ is the largest squared contrast statistic in the data. So the $F$ test rejects at level $\alpha$ exactly when at least one contrast has a Scheffé interval that excludes zero. On the worked sample, $(k - 1)F = 3 \times 5.716 = 17.148$.
 
-The last column of the table shows the cost: for pairwise comparisons only, Scheffé's critical value is the largest of the three. It is the right tool when the comparisons of interest are chosen after looking at the data and are not all pairwise. [[normal-linear-model|The Normal Linear Model]] extends Scheffé's intervals to the coefficients of any regression.
+The last column of the table shows the cost: for pairwise comparisons only, Scheffé's critical value is the largest of the three. It is the right tool when the comparisons of interest are chosen after looking at the data and are not all pairwise. [[normal-linear-model|The Normal Linear Model]] extends Scheffé's intervals to the coefficients of any regression, and [[hotellings-t-squared|Hotelling's T-Squared Test]] gives their multivariate form, for combinations of several means measured on the same subjects, and compares them with Bonferroni intervals.
 
 Two other procedures are worth knowing by name:
 

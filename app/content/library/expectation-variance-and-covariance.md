@@ -249,7 +249,7 @@ Part 4 is the formula the course page proves on a finite sample space, with coef
 
 $$\operatorname{Var}\Big(\sum_i a_iX_i\Big) = a^{\mathsf T}\Sigma\,a \ge 0,$$
 
-so a covariance matrix is positive semidefinite. More generally part 3 gives the covariance matrix of the transformed vector $AX$ as $A\Sigma A^{\mathsf T}$. [[multivariate-statistics|Multivariate Statistics]] builds on these two facts.
+so a covariance matrix is positive semidefinite. More generally part 3 gives the covariance matrix of the transformed vector $AX$ as $A\Sigma A^{\mathsf T}$. [[multivariate-statistics|Multivariate Statistics]] builds on these two facts, and [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]] (Theorem 1) proves the converse: every symmetric positive semidefinite matrix is the covariance matrix of some random vector.
 
 **The three readings.** NHANES takes three consecutive readings, and 4,730 of the adults have all three. Their means are 125.74, 125.40 and 124.96 mm Hg, and their covariance matrix is
 
