@@ -276,7 +276,7 @@ Suppose the analyst of the hypertension example expressed the belief "around 15%
 
 *Cited:* the beta and Dirichlet normalizing constants in terms of the gamma function (Bishop, 2006, eqs. 2.13 and 2.38; proved on [[latent-dirichlet-allocation|Latent Dirichlet Allocation]]); that exponential families are, apart from irregular cases, the only families with natural conjugate priors (Gelman et al., 2013, §2.4); the characterization of conjugate priors by linear posterior expectation (Diaconis and Ylvisaker, 1979, from the abstract; only one direction is proved here).
 
-*Computed on data:* the posteriors and predictive distributions for the NHANES hypertension sample, Iowa's weekly cancer deaths of 2014 (and the 2015 weeks against the predictive interval), a sample of 25 NHANES systolic pressures, Student's sleep data and the China class. The priors other than the uniform, Jeffreys and flat ones are illustrations chosen for this page, and the comparison of 2015 with the predictive interval is one year's observation, not a test. The NHANES adults are treated as a finite population, as elsewhere in the collection, and the survey weights are ignored. Every number is computed and checked against this page by `tools/experiments/statistics/conjugate-priors.py`.
+*Computed on data:* the posteriors and predictive distributions for the NHANES hypertension sample, Iowa's weekly cancer deaths of 2014 (and the 2015 weeks against the predictive interval), a sample of 25 NHANES systolic pressures (National Center for Health Statistics, 2020; the weekly deaths are National Center for Health Statistics, 2021), Student's sleep data (Student, 1908), the China class, and Bortkiewicz's horse kicks (Bortkiewicz, 1898). The priors other than the uniform, Jeffreys and flat ones are illustrations chosen for this page, and the comparison of 2015 with the predictive interval is one year's observation, not a test. The NHANES adults are treated as a finite population, as elsewhere in the collection, and the survey weights are ignored. Every number is computed and checked against this page by `tools/experiments/statistics/conjugate-priors.py`.
 
 ## Worked problems
 
@@ -323,7 +323,9 @@ None of this says how to read the probability that a posterior interval contains
 ## References
 
 - Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. Section 2.1.1, "The beta distribution" (eq. 2.13), and Section 2.2.1, "The Dirichlet distribution" (eq. 2.38).
+- Bortkiewicz, L. von (1898). *Das Gesetz der kleinen Zahlen*. B. G. Teubner, Leipzig. §12 (deaths from horse kicks in the Prussian army), as tabulated in [[poisson-distribution|The Poisson Distribution]].
 - Diaconis, P., and Ylvisaker, D. (1979). Conjugate priors for exponential families. *Annals of Statistics*, 7(2), 269–281. https://doi.org/10.1214/aos/1176344611
 - Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and Rubin, D. B. (2013). *Bayesian Data Analysis* (3rd ed.). CRC Press. Sections 2.1 to 2.6 and 3.2 to 3.4. Authors' electronic edition, http://www.stat.columbia.edu/~gelman/book/
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, BPX_J and BPQ_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - National Center for Health Statistics (2021). *Weekly Counts of Deaths by State and Select Causes, 2014–2019* (dataset 3yf8-kanr). Centers for Disease Control and Prevention. https://data.cdc.gov/d/3yf8-kanr
+- Student (1908). The probable error of a mean. *Biometrika*, 6(1), 1–25.
