@@ -242,14 +242,16 @@ def ks_location(e):
 for lab, e_, ksv in (('M6', ep, m6['ks']), ('starts', starts, cs['ks'])):
     frac, when = ks_location(e_)
     print(lab, 'KS max at fraction', frac, when.date())
-    page.show(lab + ' KS location', frac, 3, near='largest departure')
-    page.text(lab + ' KS month', when.strftime('%B %Y'), near='largest departure')
+    page.show(lab + ' KS location', frac, 3, near=['largest departure', 'cluster starts below'])
+    page.text(lab + ' KS month', when.strftime('%B %Y'), near=['largest departure', 'cluster starts below'])
 # (b) the ratio of variance to mean for magnitude 7: years and windows; power of the yearly test
 page.show('M7 yearly ratio', m7['disp'] / 49, 2, near='either length')
 crit = stats.chi2.ppf(0.95, 49)
 pow7 = stats.chi2.sf(crit / float(m7['ratio_w']), 49)
 print('power of the yearly test if the index is', float(m7['ratio_w']), 'x chi2_49:', pow7)
 page.show('M7 yearly test power', pow7, 2, near='critical value')
+page.show('M7 window ratio unrounded', m7['ratio_w'], 3, near='unrounded')
+assert m6['yc'][8] < F(n_all, 50) and m6['yc'][9] < F(n_all, 50)    # 1983 and 1984 below the 50-year mean
 # (c) the share of the window overdispersion removed by the clustering rule
 removed = (m6['ratio_w'] - cs['ratio_w']) / (m6['ratio_w'] - 1)
 page.show('excess removed', 100 * removed, 0, near='excess over 1')
@@ -268,6 +270,7 @@ for s in range(30):
     perm_p.append(F(int((shares >= obs7).sum()), 200))
 page.show('shuffled share', med_iqr(perm_mean)[0], 3, near='shuffled')
 show3('shuffled p', [float(v) for v in perm_p], 3, near='shuffled')
+page.show('shuffled p about', med_iqr([float(v) for v in perm_p])[0], 2, near='Monte Carlo p-value near')
 
 # the busiest and quietest years for M6 (for the text)
 yc6 = m6['yc']

@@ -375,6 +375,7 @@ page.show('P4 Lambda 62', math.exp(lm2), 2, section='Worked problems')
 pval = 2 * stats.binom.sf(59, 100, 0.5)
 page.show('P4 two-sided p', pval, 4, section='Worked problems')
 page.show('P4 1/Lambda', math.exp(-lm), 3, section='Worked problems')
+assert min(1.0, math.exp(-lm)) == 1.0                       # the single-look p-value is 1
 lam10 = math.exp(log_mixture(10, 10, 1))
 assert abs(lam10 - 1024 / 11) < 1e-9
 page.show('P4 Lambda_10', lam10, 1, section='Worked problems')
