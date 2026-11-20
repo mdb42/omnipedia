@@ -1,7 +1,7 @@
 """Numbers for the library article `rademacher-complexity` (Rademacher Complexity), statistics collection,
 unit Statistical Learning Theory.
 
-System Python 3.13 (pandas for the NHANES files through sltdata; NumPy, SciPy). About one minute. Run from
+System Python 3.13 (pandas for the NHANES files through sltdata; NumPy, SciPy). About 7 seconds once the files are cached. Run from
 the repository root:
 
     python tools/experiments/statistics/rademacher-complexity.py [--draft]
@@ -277,6 +277,23 @@ for m in MS:
     print(f'm={m}: mean gap_thr {np.mean(res[m]["gap_thr"]):.4f} <= mean R_thr {np.mean(res[m]["R_thr"]):.4f}')
     assert np.mean(res[m]['gap_thr']) <= np.mean(res[m]['R_thr'])
     assert np.mean(res[m]['gap_int']) <= np.mean(res[m]['R_int'])
+# the table's medians: gap at least a factor 2 below the complexity, both classes, every size
+ratios = [med_iqr(res[m]['R_' + c])[0] / med_iqr(res[m]['gap_' + c])[0] for m in MS for c in ('thr', 'int')]
+print('median complexity / median gap:', [round(r, 2) for r in ratios])
+assert min(ratios) >= 2
+# slopes on log-log axes between m = 50 and m = 1000 (figure caption)
+slope = {k: -(math.log(med_iqr(res[1000][k])[0]) - math.log(med_iqr(res[50][k])[0])) / math.log(1000 / 50)
+         for k in ('R_thr', 'gap_thr', 'mass_thr', 'sauer_thr')}
+print('slopes', slope)
+sh('slope R', slope['R_thr'], 2, near='slope')
+sh('slope gap', slope['gap_thr'], 2, near='slope')
+sh('slope massart', slope['mass_thr'], 2, near='slope')
+sh('slope sauer', slope['sauer_thr'], 2, near='slope')
+# Theorem 2's lower bound for thresholds at m = 200 (0-1 loss, c <= 1) with the shown complexity 0.099
+low200 = 0.25 * float(fmt(med_iqr(res[200]['R_thr'])[0], 3)) - 1 / (2 * math.sqrt(200))
+print('Theorem 2 lower bound, thresholds m=200:', low200)
+assert low200 < 0
+sh('thm2 low 200', low200, 3, near='negative')
 OUT['samples'] = {str(m): {k: [float(v) for v in res[m][k]] for k in res[m]} for m in MS}
 
 # ---- 4. the linear class ----------------------------------------------------------------------------

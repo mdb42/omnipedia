@@ -130,6 +130,27 @@ for p in P_GRID:
 for p in (10, 30, 60, 100):
     show_miq(f'sim p={p}', sim[p], 3, section='An exact double descent, checked')
     sh(f'exact table p={p}', risk_exact(p), 3, section='An exact double descent, checked')
+# the table rows: the exact risk lies inside the IQR of the 30 simulated means
+for p in (10, 30, 60, 100):
+    med, q1, q3 = med_iqr(sim[p])
+    assert q1 <= float(risk_exact(p)) <= q3, p
+# next to the threshold it does not: p = 42, median of the means below the exact risk, outside the IQR
+med42, q142, q342 = med_iqr(sim[42])
+assert q342 < float(risk_exact(42))
+for nm, v in (('median', med42), ('q1', q142), ('q3', q342)):
+    sh(f'sim p=42 {nm}', v, 2, section='An exact double descent, checked')
+sh('exact p=42 checked', risk_exact(42), 2, section='An exact double descent, checked')
+# "beats it by more than a third": risk at p = 100 below two thirds of the null risk
+assert risk_exact(100) < F(2, 3) * risk_exact(0)
+# VC term sqrt(2 r (1 - ln r)) with r = d/m: exceeds 1 from r about 0.19; values at r = 1/4 and r = 1
+vc_term = lambda r: math.sqrt(2 * r * (1 - math.log(r)))  # noqa: E731
+r_cross = 0.01
+while vc_term(r_cross) < 1:
+    r_cross += 0.0001
+print('VC term reaches 1 at r =', round(r_cross, 4))
+assert 0.18 < r_cross < 0.2
+sh('vc term r=1/4', vc_term(0.25), 2, section='What the classical bounds predict')
+sh('vc term r=1', vc_term(1.0), 2, section='What the classical bounds predict')
 # the variance formula's ingredient: E[1/chi2_k] = 1/(k-2), checked by simulation for k = 5
 rng = np.random.default_rng(16_002_999)
 chi = rng.chisquare(5, size=2_000_000)
@@ -177,6 +198,14 @@ for N in (100, 300, 4000):
     show_miq(f'rf N={N} err', rf[N]['err'], 3, section=SECB)
 show_miq('rf N=300 norm', rf[300]['norm'], 0, section=SECB)
 show_miq('rf N=4000 norm', rf[4000]['norm'], 2, section=SECB)
+# the peak: the largest median test loss on the grid is at N = 300; its neighbors
+meds = {N: med_iqr(rf[N]['mse'])[0] for N in N_GRID}
+assert max(meds, key=meds.get) == NB
+sh('rf N=290 mse', meds[290], 2, section=SECB)
+sh('rf N=310 mse', meds[310], 2, section=SECB)
+# 4,000 features: lower median loss and error than every size below the threshold
+for key in ('mse', 'err'):
+    assert all(med_iqr(rf[4000][key])[0] < med_iqr(rf[N][key])[0] for N in N_GRID if N < NB), key
 best_under = min((N for N in N_GRID if N < NB), key=lambda N: med_iqr(rf[N]['mse'])[0])
 print('best N below n:', best_under)
 page.text('best N under', f'{best_under}', section=SECB)
@@ -272,6 +301,11 @@ for lab in nrm:
     show_miq(f'rfnorm {lab}', nrm[lab], 1, section=SECD)
     show_miq(f'rfbound {lab}', bnd[lab], 0, section=SECD)
     show_miq(f'rftest {lab}', tst[lab], 3, section=SECD)
+norm_ratio = med_iqr(nrm['random'])[0] / med_iqr(nrm['true'])[0]
+bound_ratio = med_iqr(bnd['random'])[0] / med_iqr(bnd['true'])[0]
+print('norm ratio', norm_ratio, 'bound ratio', bound_ratio)
+sh('norm ratio', norm_ratio, 1, section=SECD)
+assert 3.9 < bound_ratio < 4.1
 low = 0.25 - 1 / (2 * math.sqrt(MTR))
 sh('lower bound m=1000', low, 3, near='lower bound')
 OUT['norms'] = dict(norm=nrm, bound=bnd, test=tst)
@@ -291,6 +325,7 @@ def risk_small(p, n_=10, D_=20, sig2=F(0)):
     return None
 
 
+assert all(risk_small(p) > 1 for p in range(1, 9))          # every p from 1 to 8 worse than predicting 0
 for p in (0, 5, 8, 12, 15, 20):
     r = risk_small(p)
     print(f'WP1 p={p}: {r} = {float(r):.4f}')
