@@ -9,7 +9,9 @@ Run from the repository root:
 Data
 - Freireich et al. (1963), remission times in weeks of 21 children given 6-mercaptopurine (6-MP) and 21 given
   placebo. Values as distributed in two independent places that agree: the KMsurv R package (drug6mp,
-  after Klein and Moeschberger) and the lifelines Python package (gehan.dat).
+  after Klein and Moeschberger), the lifelines Python package (gehan.dat) and the MASS R package (gehan; weeks;
+  Cox and Oakes 1984 after Gehan 1965, checked by the citation audit). Time unit weeks as MASS and lifelines give it
+  (KMsurv and the Klein-Moeschberger file say months); not checked against the paper.
 - NHANES 2017-2018 adults with NCHS linked mortality follow-up (survdata.nhanes_2017_survival(): 5,219
   adults, 116 deaths, follow-up from the examination to 31 December 2019, in months).
 - NHANES 1999-2000 adults with linked mortality follow-up, the unit's cohort (survcovars.nhanes_1999_cohort():
@@ -250,6 +252,12 @@ at_risk = {t: int((d17.months >= t).sum()) for t in (12, 24, 36)}
 for t in (12, 24, 36):
     print(f'  2017: deaths by {t}: {deaths_by[t]}, followed at least {t}: {at_risk[t]}')
 show('followed 24', at_risk[24], 0, section=sec17)
+# Theorem 7 bounds of censoring-and-survival-functions at 24 months (no assumption on censoring)
+yy17, dd17 = d17.months.to_numpy(), d17.death.to_numpy()
+lower24 = Fr(int((yy17 > 24).sum()) + int(((yy17 == 24) & (dd17 == 0)).sum()), n17)
+upper24 = 1 - Fr(int(((yy17 <= 24) & (dd17 == 1)).sum()), n17)
+show('bound lower 24', lower24, 4, section=sec17)
+show('bound upper 24', upper24, 4, section=sec17)
 show('deaths after 24', dead17 - deaths_by[24], 0, section=sec17)
 
 # ------------------------------------------------------------------ 4. NHANES 1999-2000 by diabetes
@@ -319,7 +327,9 @@ for g, name in ((1, 'diabetes'), (0, 'no diabetes')):
         show(f'{kind} hi 240 {name}', hi_[0], 3, section=sec99)
     if g == 1:
         s240 = km_at(tab, S, gw, [240])[0][0]
-        lower_share = 1 - int(e.sum()) / int(m.sum())
+        deaths240 = int(((y <= 240) & (e == 1)).sum())
+        assert deaths240 == 272 and int(e.sum()) == 273
+        lower_share = Fr(int(m.sum()) - deaths240, int(m.sum()))      # share not seen to die by 240 months
         assert s240 < lower_share          # not a share of survivors: censoring began at 226
         show('share not seen to die, diabetes', lower_share, 3, section=sec99)
     # Nelson-Aalen vs KM at 240
@@ -403,6 +413,10 @@ for s in range(SEEDS):
                 cov.setdefault((n, target, kind), []).append(float(np.mean(hit)))
                 below.setdefault((n, target, kind), []).append(float(np.mean(hi < target)))
                 above.setdefault((n, target, kind), []).append(float(np.mean(lo > target)))
+                if kind == 'loglog' and (n, target) == (50, 0.9):
+                    # the log-log interval's misses above are exactly the data sets with S-hat = 1 (no event yet),
+                    # where the formula is 0/0 and km_ci returns the degenerate interval [1, 1]
+                    assert np.array_equal(lo > target, S >= 1.0)
             und = np.mean((S <= 0) | (S >= 1) | ~np.isfinite(gw))
             undefined.setdefault((n, target), []).append(float(und))
             okv = np.isfinite(gw) & (S > 0)
@@ -431,6 +445,8 @@ for n in NS:
     for target in TARGETS:
         print(f'  n={n} S={target}: Greenwood/MC same sets {med_iqr(gwratio[(n, target)])}, '
               f'MC over all sets {med_iqr(gwratio_all[(n, target)])}')
+show('gw ratio all n20 S0.1', med_iqr(gwratio_all[(20, 0.1)])[0], 2, section='Which interval to use')
+show('gw ratio all n50 S0.1', med_iqr(gwratio_all[(50, 0.1)])[0], 2, section='Which interval to use')
 for n, target in ((200, 0.9), (200, 0.5), (200, 0.1), (50, 0.1), (20, 0.1)):
     show3(f'gw ratio n{n} S{target}', gwratio[(n, target)], 2, section=secc)
 show3('undefined n20 S0.1', undefined[(20, 0.1)], 3, section=secc)

@@ -13,7 +13,7 @@ Data
 
 Sections
 1. The 6-MP trial: the table at each event time, observed and expected, the hypergeometric variance, the
-   statistic; the weighted versions (Gehan, Peto-Prentice, Fleming-Harrington (0, 1)); Gehan's pairwise
+   statistic; the weighted versions (Gehan, Peto-Peto, Fleming-Harrington (0, 1)); Gehan's pairwise
    scores against the weighted log-rank with weight n_j (identity, exact); the Cox partial-likelihood score
    and Breslow information at beta = 0 (coxcore) against O - E and the variance.
 2. The hypergeometric mean and variance on a small table, exactly.
@@ -22,7 +22,7 @@ Sections
 4. NHANES 1999-2000: diabetes and current smoking against never smoking, crude and stratified by age group,
    plain and weighted.
 5. Simulations (30 seeds, 1,000 data sets of 100 + 100 each; seeds 83,000,000 + s): rejection rates at the
-   two-sided 5% level for the log-rank, Gehan, Peto-Prentice and Fleming-Harrington (0, 1) tests under no
+   two-sided 5% level for the log-rank, Gehan, Peto-Peto and Fleming-Harrington (0, 1) tests under no
    difference, proportional hazards (ratio 0.6), an early difference, a late difference and crossing
    hazards; uniform censoring on (0, 3).
    Writes data/log-rank-test.json (the scenario hazards and median rejection rates, for the figure).
@@ -452,6 +452,17 @@ for psi in (0.6, 0.75):
             # power predicted with the exact (unlinearized) drift per death at balanced risk sets
             pred = float(stats.norm.cdf(math.sqrt(D) * (1 - psi) / (1 + psi) - ZA))
             show('predicted power exact drift', pred, 3, section=secp)
+            # the same with the variance per death under the alternative, psi/(1 + psi)^2, and exactly (binomial)
+            q = psi / (1 + psi)
+            mu, var = q - 0.5, q * (1 - q)
+            crit = ZA * math.sqrt(D) / 2
+            pred_alt = float(stats.norm.cdf((-crit - D * mu) / math.sqrt(D * var))
+                             + stats.norm.sf((crit - D * mu) / math.sqrt(D * var)))
+            show('predicted power alternative variance', pred_alt, 3, section=secp)
+            xs = np.arange(D + 1)
+            zx = (xs - D / 2) / math.sqrt(D / 4)
+            exact_pow = float(np.sum(stats.binom.pmf(xs[np.abs(zx) > ZA], D, q)))
+            show('exact binomial power', exact_pow, 3, section=secp)
             show('drift exact', (psi - 1) / (2 * (1 + psi)), 4, section=secp)
             show('drift linear', math.log(psi) / 4, 4, section=secp)
 
