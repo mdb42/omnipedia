@@ -88,7 +88,9 @@ gap_mean = (1 - math.exp(-lam_g * t_g)) / lam_g + 1 / lam_g
 page.show('mean covering gap', gap_mean, 4, near='covers')
 
 # ------------------------------------------------------------------ 2. earthquakes
-raw = open(DATA, 'rb').read()
+raw = open(DATA, 'rb').read().replace(b'
+', b'
+')          # a Windows checkout may add CR
 assert hashlib.sha256(raw).hexdigest() == SHA, 'the pinned catalog changed'
 rows = list(csv.DictReader(raw.decode('ascii').splitlines()))
 ep = np.array([int(r['epoch']) for r in rows], dtype=np.int64)
