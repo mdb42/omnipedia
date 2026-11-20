@@ -14,15 +14,15 @@ Sections:
 1. Balance: standardized differences of three pre-treatment covariates (TF-IDF AP, relevant
    documents, query terms) and of the potential outcomes in the running experiment; over 30 seeds
    (51,000,000 + s) x 20,000 assignments, the share of assignments with |d| > 1.96.
-   Writes data/randomized-experiments.json (simulated weak-null levels) for the figure script.
 2. Fisher's randomization test on the running experiment (difference in means and studentized
    statistic; 99,999 random assignments, seed 52,000,000; p = (b + 1)/(B + 1)); its power on the
    real table (30 seeds 53,000,000 + s, 1,000 assignments, B = 499 each).
 3. The weak null: the table Y(1) - tau_fp (average effect zero, effects still heterogeneous). The
-   exact expected permutation variance (Theorem 3) against Neyman's variance, and the predicted
-   and simulated levels of the FRT with the difference in means and with the studentized statistic
-   for 25/200, 113/112 and 200/25 treated/control (30 seeds 54,000,000 + 1000 n1 + s, 1,000
-   assignments, B = 499).
+   exact expected permutation variance (Theorem 3) against Neyman's variance and the predicted
+   levels for 25/200, 113/112 and 200/25 treated/control; simulated levels of the FRT with the
+   difference in means and with the studentized statistic, and of Neyman's normal test, for 25/200
+   and 200/25 only (30 seeds 54,000,000 + 1000 n1 + s, 1,000 assignments, B = 499). Writes
+   data/randomized-experiments.json (the simulated weak-null levels) for the figure script.
 4. Inverting the test: the interval for a constant effect in the running experiment (19,999 fixed
    random assignments, seed 55,000,000, bisection); coverage of tau_fp on the real table
    (30 seeds 56,000,000 + s, 1,000 assignments, B = 499) against Neyman's interval.

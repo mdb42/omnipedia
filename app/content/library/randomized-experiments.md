@@ -5,7 +5,7 @@ tags: statistics, causal inference, randomized experiments, randomization, covar
 topic: study-design-and-causal-inference
 ---
 
-In the running experiment of [[potential-outcomes|Potential Outcomes and the Average Treatment Effect]], 113 of the 225 Cranfield queries are stemmed at random and 112 are not, and the difference in mean average precision comes out at $-0.0021$ although stemming raises these queries' average precision by 0.0243 on average. The stemmed queries happen to be harder ones: under the unstemmed ranker their mean average precision is 0.2654, against 0.2992 for the others. Random assignment did not make the groups alike. Why, then, is a randomized comparison trusted to measure a cause, and what exactly does randomization guarantee?
+In the running experiment of [[potential-outcomes|Potential Outcomes and the Average Treatment Effect]], 113 of the 225 Cranfield queries (Cleverdon, 1967) are stemmed at random and 112 are not, and the difference in mean average precision comes out at $-0.0021$ although stemming raises these queries' average precision by 0.0243 on average. The stemmed queries happen to be harder ones: under the unstemmed ranker their mean average precision is 0.2654, against 0.2992 for the others. Random assignment did not make the groups alike. Why, then, is a randomized comparison trusted to measure a cause, and what exactly does randomization guarantee?
 
 A **randomized experiment** is a study in which the experimenter assigns the treatments by a known random mechanism, chosen without regard to the units' outcomes. The potential-outcomes article proved one consequence, that the difference in means is unbiased for the average effect, using only the first two moments of the assignment. This article uses the whole distribution of the assignment.
 
@@ -35,7 +35,7 @@ In a superpopulation the statement becomes exact rather than average: if $W$ is 
 |---|---|---|---|
 | TF-IDF average precision | 0.2917 | 0.2966 | $-0.16$ |
 | relevant documents | 7.04 | 7.29 | $-0.36$ |
-| query terms | 12.30 | 11.42 | 1.45 |
+| query terms (after stop-word removal) | 12.30 | 11.42 | 1.45 |
 | $Y(0)$, unstemmed AP | 0.2654 | 0.2992 | $-1.11$ |
 | $Y(1)$, stemmed AP | 0.2971 | 0.3161 | $-0.60$ |
 
@@ -99,7 +99,7 @@ $$E\Big[s^2\frac{n}{n_1n_0}\Big] = \frac{S_1^2}{n_0} + \frac{S_0^2}{n_1} - \frac
 
 Subtracting $V$ gives $S_1^2\big(\frac{1}{n_0} - \frac{1}{n_1}\big) + S_0^2\big(\frac{1}{n_1} - \frac{1}{n_0}\big) + S_\tau^2\big(\frac1n - \frac{1}{n(n - 1)}\big)$, which is the second formula. $\square$
 
-The theorem is the finite-population, randomization-based counterpart of Theorem 5 of [[permutation-tests|Permutation Tests]], which compared the same two variances for independent samples from two populations. The first term has the same shape: the permutation variance attaches each group's spread to the other group's size, so it is too small when the smaller group has the larger variance. The second term is new. Heterogeneous unit effects make the permutation distribution wider than the truth, as they made Neyman's estimator conservative. Ding (2024, §8.1) gives the large-sample version of this comparison.
+The theorem is the finite-population, randomization-based counterpart of Theorem 5 of [[permutation-tests|Permutation Tests]], which compared the same two variances for independent samples from two populations. The first term has the same shape: the permutation variance attaches each group's spread to the other group's size, so it is too small when the smaller group has the larger variance. The second term is new. Heterogeneous unit effects make the permutation distribution wider than the truth, as they made Neyman's estimator conservative. Ding (2024, §8.1) gives a large-sample heuristic version of this comparison.
 
 **A weak null on Cranfield.** Subtracting $\tau_{\mathrm{fp}} = 0.0243$ from every stemmed AP gives a science table in which the average effect is exactly zero but the unit effects still vary as before ($S_1^2 = 0.0573$, $S_0^2 = 0.0519$). The theorem gives the ratio of the expected permutation variance to the true variance, and a normal approximation turns it into the rejection rate of a nominal 5% test, $2\big(1 - \Phi(1.96\sqrt{\text{ratio}})\big)$:
 
@@ -109,7 +109,7 @@ The theorem is the finite-population, randomization-based counterpart of Theorem
 | 113 / 112 | 1.058 | 0.044 | not simulated | not simulated | not simulated |
 | 200 / 25 | 1.105 | 0.039 | 0.041 (0.037 to 0.043) | 0.048 (0.046 to 0.056) | 0.062 (0.056 to 0.070) |
 
-{{figure: weak-null-levels.svg | The level of a nominal 5% randomization test of no effect, applied when only the average effect is zero, as the number of stemmed queries varies. The curve is the normal-approximation prediction from Theorem 3 for the difference in means: notice that it rises above 0.05 when the stemmed group is small, because the smaller group has the slightly larger variance, and falls below it as the group grows. The points are the simulated medians with interquartile ranges at 25 and 200 stemmed queries, for the difference in means and for the studentized statistic.}}
+{{figure: weak-null-levels.svg | The level of a nominal 5% randomization test of no effect, applied when only the average effect is zero, as the number of stemmed queries varies. The curve is the normal-approximation prediction from Theorem 3 for the difference in means: notice that it rises above 0.05 when the stemmed group is small, because the stemmed outcomes, which are slightly more variable ($S_1^2 = 0.0573$ against $S_0^2 = 0.0519$), are then observed on the smaller group, and falls below it as the group grows. The points are the simulated medians with interquartile ranges at 25 and 200 stemmed queries, for the difference in means and for the studentized statistic.}}
 
 The simulated rates are medians over 30 seeds of 1,000 experiments, each randomization test using 499 random assignments, with interquartile ranges. With 25 treated queries, whose stemmed outcomes are slightly more variable, the test with the difference in means rejects a true weak null somewhat too often; with the sizes reversed it is conservative. In both simulated designs the median rejection rate of the test with the studentized statistic stays at or below 5%. Wu and Ding (2021, abstract) prove the large-sample version of this in general: the randomization test with a studentized statistic is "finite-sample exact under the sharp null hypothesis" and "conservatively controls large-sample type I error under the weak null hypothesis". So the studentized statistic is the one to use when the question is about the average effect. The normal approximation to Neyman's test also exceeded 5% in this simulation, by more than the randomization test with the difference in means did. Average precision is skewed and bounded, and 25 queries are few, so the normal approximation is poor here: an observation about this table and these sizes. The randomization test with the studentized statistic needs no normal approximation under the sharp null.
 
@@ -160,7 +160,7 @@ An **A/B test** is a randomized experiment on the users of a website or applicat
 
 ## Worked problems
 
-These problems are posed here; the first restates Fisher's tea-tasting experiment as Ding (2024, §3.5.2) reports it. The article's script checks every number exactly.
+These problems are posed here; the first restates Fisher's tea-tasting experiment as Ding (2024, §§3.5.2 and 3.5.3) reports it. The article's script checks every number exactly.
 
 **Problem 1 (the lady tasting tea).** *A lady says she can tell whether milk or tea was poured first. Fisher prepared eight cups, four of each kind, presented them in random order, and asked her to pick the four with milk first. If she cannot tell, what is the distribution of the number $X$ of milk-first cups among her four picks, and what is the p-value if she picks all four correctly? What if she picks three? And what is the smallest p-value with six cups, three of each?*
 
@@ -191,7 +191,8 @@ Balance on average still leaves a given experiment free to be unbalanced, and th
 
 ## References
 
-- Chapelle, O., Joachims, T., Radlinski, F., and Yue, Y. (2012). Large-scale validation and analysis of interleaved search evaluation. *ACM Transactions on Information Systems*, 30(1), article 6. (cited as [[online-evaluation|Online Evaluation]] reports it)
+- Chapelle, O., Joachims, T., Radlinski, F., and Yue, Y. (2012). Large-scale validation and analysis of interleaved search evaluation. *ACM Transactions on Information Systems*, 30(1), 1–41. https://doi.org/10.1145/2094072.2094078 (cited as [[online-evaluation|Online Evaluation]] reports it)
+- Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194. https://doi.org/10.1108/eb050097
 - Ding, P. (2017). A paradox from randomization-based causal inference. *Statistical Science*, 32(3), 331–345. https://doi.org/10.1214/16-STS571 (arXiv:1402.0142)
 - Ding, P. (2024). *A First Course in Causal Inference*. Boca Raton: CRC Press. arXiv:2305.18793 (chapter, section and problem numbers are those of the arXiv version)
 - Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. (cited as Ding, 2024, and Data Collection and Sampling report it)

@@ -40,7 +40,7 @@ sims = json.loads((STATS / 'data' / 'randomized-experiments.json').read_text(enc
 
 fig, ax = new(7.0, 3.8)
 ax.axhline(0.05, color=C.muted, lw=0.8, ls='--')
-ax.text(212, 0.0505, 'nominal 0.05', color=C.muted, fontsize=9, ha='right', va='bottom')
+ax.text(150, 0.0505, 'nominal 0.05', color=C.muted, fontsize=9, ha='right', va='bottom')
 ax.plot(m, level, color=C.series[0], lw=2)
 ax.text(60, 0.0535, 'predicted by Theorem 3,\ndifference in means', color=C.series[0], fontsize=9)
 for k, key, colour, marker, dx in (('dm', 'difference in means', C.series[1], 'o', -3),

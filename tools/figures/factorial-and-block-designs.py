@@ -32,9 +32,10 @@ ax1.scatter(ranks, a_sorted, s=8, color=C.series[0], alpha=0.7)
 for k in range(8):
     lo, hi = k * 28, (k + 1) * 28
     if k:
-        ax1.axvline(lo + 0.5, color=C.grid, lw=0.8)
+        ax1.axvline(lo + 0.5, color=C.muted, lw=0.9, ls=':')
     ax1.plot([lo + 1, hi], [a_sorted[lo:hi].mean()] * 2, color=C.series[1], lw=2)
-ax1.set_xlabel('rank of the query in TF-IDF average precision')
+ax1.set_xlabel('rank in TF-IDF average precision (1 = lowest)')
+ax1.grid(axis='x', visible=False)
 ax1.set_ylabel(r'unit level $a_i = 2(Y_i(1) + Y_i(0))$')
 ax1.set_title('8 blocks of adjacent ranks', fontsize=11)
 ax1.text(6, 3.6, 'block means', color=C.series[1], fontsize=10)
