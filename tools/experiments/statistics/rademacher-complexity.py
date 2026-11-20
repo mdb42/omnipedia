@@ -21,7 +21,8 @@ Classes (labels in {0, 1}; the +-1 versions are 2h - 1):
 Sections
 1. The population: size, cases, the best threshold and its risk.
 2. Exact Rademacher complexities on small samples (enumerating all sign vectors) for the worked problems.
-3. Thresholds and intervals: 30 seeds (16,001,001 to 16,001,030) for each m in (50, 200, 1000); empirical
+3. Thresholds and intervals: 30 samples for each m in (50, 200, 1000), generators seeded with s + 1000 m,
+   s = 16,001,001 to 16,001,030 (linear class: s + 7000 + 1000 m; margins: s + 9000 + 1000 m); empirical
    Rademacher complexity by Monte Carlo (K = 4,000 sign vectors per sample), the Massart bounds from the
    sample's own number of labelings and from Sauer's lemma, the uniform gap sup_h (L_D - L_S), the ERM
    threshold's gap, and the bounds at delta = 0.05. Median and IQR over the 30 seeds.

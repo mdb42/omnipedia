@@ -140,6 +140,12 @@ assert q342 < float(risk_exact(42))
 for nm, v in (('median', med42), ('q1', q142), ('q3', q342)):
     sh(f'sim p=42 {nm}', v, 2, section='An exact double descent, checked')
 sh('exact p=42 checked', risk_exact(42), 2, section='An exact double descent, checked')
+# p = 38, the same 3 degrees of freedom on the other side: exact inside the IQR, median above it
+med38, q138, q338 = med_iqr(sim[38])
+assert q138 <= float(risk_exact(38)) <= q338 and med38 > float(risk_exact(38))
+for nm, v in (('median', med38), ('q1', q138), ('q3', q338)):
+    sh(f'sim p=38 {nm}', v, 2, section='An exact double descent, checked')
+sh('exact p=38 checked', risk_exact(38), 2, section='An exact double descent, checked')
 # "beats it by more than a third": risk at p = 100 below two thirds of the null risk
 assert risk_exact(100) < F(2, 3) * risk_exact(0)
 # VC term sqrt(2 r (1 - ln r)) with r = d/m: exceeds 1 from r about 0.19; values at r = 1/4 and r = 1
