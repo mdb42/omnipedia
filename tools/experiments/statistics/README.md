@@ -859,3 +859,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # worked problems; writes data/concentration-inequalities.json (system Python, SciPy,
                                          # about 15 s once cached)
     Figures: tools/figures/empirical-risk-minimization.py, tools/figures/concentration-inequalities.py (system Python).
+
+## Statistical Learning Theory unit: PAC learning, the VC dimension (writer B)
+
+    pac-learning.py                      # the 201 grid thresholds on HbA1c (sltdata, 5,210 adults, D uniform): realizable
+                                         # labels 1{x >= 6.5}, exact distribution of the smallest consistent threshold's risk
+                                         # and 30 runs (seeds 116,000,001-116,000,030); agnostic deviations and ERM excess risk
+                                         # on the diagnosed labels, 30 seeds x 9 sizes; discretization; Occam bound with the
+                                         # Elias gamma code (prefix-freeness and Kraft sum checked); no-free-lunch theorem on
+                                         # four points by exact enumeration; worked problems; writes data/pac-learning.json
+                                         # (system Python, about 5 s once cached)
+    vc-dimension.py                      # shattering of thresholds and intervals on the 94 HbA1c values (all pairs; seeded
+                                         # sets from 117,300,000); restriction counts of samples against Sauer's bound (seeds
+                                         # 117,000,001-117,000,030); Sauer-Shelah-Perles on 2,000 random classes over six points
+                                         # (117,100,000); half-spaces and Radon partitions by linear programming (117,200,000);
+                                         # sin(theta x) shattering 2..2^12 exactly; VC bound and finite-grid bound against the
+                                         # largest deviation for thresholds and intervals, 30 seeds x 7 sizes; signed intervals
+                                         # (117,400,000); worked problems; writes data/vc-dimension.json (system Python, SciPy,
+                                         # about 1 min)
+    Figures: tools/figures/pac-learning.py, tools/figures/vc-dimension.py (system Python).
