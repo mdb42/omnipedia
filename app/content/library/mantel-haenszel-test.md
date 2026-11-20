@@ -153,7 +153,7 @@ Breslow and Day (1980, §4.4 and Table 4.3) analyze the association of daily alc
 
 ## The three age groups
 
-Back to the NHANES tables. For the two exposures, in the three age groups:
+Back to the NHANES tables, in which age is the confounder adjusted for. [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] draws the smoking comparison as a causal diagram and says which population each adjustment for age describes. For the two exposures, in the three age groups:
 
 | | Former vs never smokers | Obese vs not obese |
 |---|---|---|

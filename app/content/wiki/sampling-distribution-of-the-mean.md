@@ -31,7 +31,7 @@ Three different distributions are involved, and most confusion about sampling co
 - The **distribution of a sample** is the distribution of the $n$ values actually observed. It is a rough, small-scale copy of the population distribution. Its summaries $\bar{x}$ and $s$ are **statistics**, numbers computed from data.
 - The **sampling distribution** of a statistic is the distribution of the values the statistic would take over all possible samples of size $n$. It is not a distribution of people at all. Each point in it is the mean of a whole sample.
 
-These adults are treated as a complete population to draw samples from, as in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]]. That is a teaching device. NHANES is itself a sample of the US population, designed so that national estimates use sampling weights, and nothing here estimates national blood pressure. Its value is that the population is real, not a textbook curve, and its parameters are known exactly. So every claim about the sampling distribution can be checked against the truth.
+These adults are treated as a complete population to draw samples from, as in [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]]. That is a teaching device. NHANES is itself a sample of the US population, designed so that national estimates use [[survey-weights|sampling weights]], and nothing here estimates national blood pressure. Its value is that the population is real, not a textbook curve, and its parameters are known exactly. So every claim about the sampling distribution can be checked against the truth.
 
 {{figure: three-distributions.svg | The three distributions on one axis. Top: the population of 5,247 adults, skewed to the right, with standard deviation 20.1 mm Hg. Middle: one random sample of 25 from it, a ragged copy of the population with two adults above 195 mm Hg; its mean is 135.4. Bottom: the means of 10,000 such samples. Notice that the bottom histogram is centered on the population mean (gray line), five times less spread out than the adults, and nearly symmetric although the population is not.}}
 
@@ -164,7 +164,7 @@ The square root of the factor, $\sqrt{(N - n)/(N - 1)}$, is the **finite populat
 
 Back to the five adults. The covariance of two draws is $c = -293.16/4 = -73.29$. That is exactly the average of $(x_k - \mu)(x_l - \mu)$ over the 20 ordered pairs of different adults. The variance of a mean of two is $146.58 \times 3/4 = 109.93$, as enumerated: the three quarters is $(N - n)/(N - 1) = 3/4$.
 
-Sampling texts often use the population variance with divisor $N - 1$, $S^2 = N\sigma^2/(N-1)$, and write the result as $\operatorname{Var}(\bar{X}) = (1 - n/N)\,S^2/n$ (Cochran, 1977, in its chapter on simple random sampling). The two forms agree:
+Sampling texts often use the population variance with divisor $N - 1$, $S^2 = N\sigma^2/(N-1)$, and write the result as $\operatorname{Var}(\bar{X}) = (1 - n/N)\,S^2/n$ (Cochran, 1977, in its chapter on simple random sampling), the form in which [[survey-sampling-designs|Survey Sampling Designs]] proves it and builds stratified and cluster designs on it. The two forms agree:
 
 $$\Big(1 - \frac{n}{N}\Big)\frac{S^2}{n} = \frac{N - n}{N}\cdot\frac{N\sigma^2}{(N-1)\,n} = \frac{\sigma^2}{n}\cdot\frac{N - n}{N - 1}.$$
 

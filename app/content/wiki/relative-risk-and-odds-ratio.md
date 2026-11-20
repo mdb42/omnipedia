@@ -140,7 +140,7 @@ The consequence is the reason case-control studies work. Sampling cases and cont
 
 $$\frac{(fa)(gd)}{(gb)(fc)} = \frac{ad}{bc}.$$
 
-Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. And if the disease is rare, that odds ratio is close to the relative risk. So a case-control study can approximate the relative risk after all, indirectly, when the disease is known to be rare.
+Provided cases are sampled without regard to exposure, and controls likewise, the odds ratio in the study estimates the odds ratio in the population. Selection that depends on both exposure and outcome is the common-effect structure that [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] calls selection bias. And if the disease is rare, that odds ratio is close to the relative risk. So a case-control study can approximate the relative risk after all, indirectly, when the disease is known to be rare.
 
 Breslow and Day (1980, §2.8) attribute this link between case-control and cohort studies to Cornfield (1951). They also stress the condition. If exposed controls are more or less likely to be sampled than unexposed controls, the odds ratio is biased.
 
@@ -191,7 +191,7 @@ The odds ratio estimates scatter around the population value under both designs.
 
 ## Intervals and adjustment
 
-A study reports an estimate of a ratio, and an estimate needs a confidence interval. [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] derives the standard ones on the logarithmic scale: the Katz interval for the relative risk and Woolf's interval for the odds ratio. Woolf's formula is symmetric in the four cells, so it serves a case-control table as well, and for the simulated sample above it gives $(1.420,\ 3.583)$ around the estimate 2.256. The same article adjusts a comparison for a confounder with the Mantel–Haenszel estimators: for former against never smokers the relative risk falls from 1.756 to 1.208 after adjustment for age. The theory of that adjustment, down to matched case-control pairs, is in [[mantel-haenszel-test|The Mantel–Haenszel Test]].
+A study reports an estimate of a ratio, and an estimate needs a confidence interval. [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] derives the standard ones on the logarithmic scale: the Katz interval for the relative risk and Woolf's interval for the odds ratio. Woolf's formula is symmetric in the four cells, so it serves a case-control table as well, and for the simulated sample above it gives $(1.420,\ 3.583)$ around the estimate 2.256. The same article adjusts a comparison for a confounder with the Mantel–Haenszel estimators: for former against never smokers the relative risk falls from 1.756 to 1.208 after adjustment for age, and [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] recomputes the crude ratio with the survey's weights. The theory of that adjustment, down to matched case-control pairs, is in [[mantel-haenszel-test|The Mantel–Haenszel Test]].
 
 ## Which measure to report
 

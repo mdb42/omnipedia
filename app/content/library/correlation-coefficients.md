@@ -15,7 +15,7 @@ This is the first article of [[linear-models|Linear Models]], and the unit's oth
 
 ## The data
 
-The unit's running population is the 5,176 adults (age 18 and over) examined in NHANES 2017–2018 who have at least one systolic reading and a recorded body mass index. Each adult's pressure is the mean of the available readings, as in the course articles. The adults are treated as a finite population to sample from, without the survey's weights, so the numbers describe these 5,176 people and not the United States. The twelve adults were drawn from them at random with a fixed seed; the script `tools/experiments/statistics/correlation-coefficients.py` computes every number on this page.
+The unit's running population is the 5,176 adults (age 18 and over) examined in NHANES 2017–2018 who have at least one systolic reading and a recorded body mass index. Each adult's pressure is the mean of the available readings, as in the course articles. The adults are treated as a finite population to sample from, without the survey's [[survey-weights|weights]], so the numbers describe these 5,176 people and not the United States. The twelve adults were drawn from them at random with a fixed seed; the script `tools/experiments/statistics/correlation-coefficients.py` computes every number on this page.
 
 | Adult | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

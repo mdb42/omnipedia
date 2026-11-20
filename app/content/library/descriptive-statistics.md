@@ -149,7 +149,7 @@ The table reports the size of each group, the count behind each statistic and th
 
 ## Weighted summaries
 
-When rows stand for different numbers of people, as in a survey with sampling weights, summaries must be weighted. [[data-collection-and-sampling|Data Collection and Sampling]] explains NHANES's weights; for the 5,182 adults analyzed there, the unweighted mean systolic pressure is 126.48 mm Hg and the weighted mean, `np.average(sbp, weights=w)`, is 123.47: the sample has more older adults than the population it represents.
+When rows stand for different numbers of people, as in a survey with [[survey-weights|sampling weights]], summaries must be weighted. [[data-collection-and-sampling|Data Collection and Sampling]] explains NHANES's weights; for the 5,182 adults analyzed there, the unweighted mean systolic pressure is 126.48 mm Hg and the weighted mean, `np.average(sbp, weights=w)`, is 123.47: the sample has more older adults than the population it represents.
 
 A weighted quantile is the value at which the cumulative share of the weights first reaches $q$. Since NumPy 2.0, `np.quantile` and `np.percentile` accept `weights`, but only with `method="inverted_cdf"` (type 1); with the default method they raise an error. The weighted median systolic pressure is 121.00 against 123.33 unweighted, and the weighted quartiles 110.67 and 132.67 against 112.00 and 136.67. pandas has no weighted quantile or weighted standard deviation; the weighted mean is `(df.x * df.w).sum() / df.w.sum()` and the weighted variance $\sum_k w_k (x_k - \bar{x}_w)^2 / \sum_k w_k$, here a standard deviation of 17.96 against 20.07 unweighted. Each such number describes the population; its standard error needs the survey design, not a formula for independent observations.
 

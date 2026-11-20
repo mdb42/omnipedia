@@ -13,7 +13,7 @@ Here is the route. First we look at the A/B test and work out how many users it 
 
 ## A/B testing
 
-The simplest design is the **controlled experiment**, or A/B test. Users are randomly assigned to two groups. The control group sees the current system, the treatment group sees the new one, and the groups' behavior is compared over days or weeks. Random assignment ensures that any difference in behavior beyond chance is caused by the change, the same logic as a clinical trial (Kohavi, Longbotham, Sommerfield, and Henne, 2009).
+The simplest design is the **controlled experiment**, or A/B test. Users are randomly assigned to two groups. The control group sees the current system, the treatment group sees the new one, and the groups' behavior is compared over days or weeks. Random assignment ensures that any difference in behavior beyond chance is caused by the change, the same logic as a clinical trial (Kohavi, Longbotham, Sommerfield, and Henne, 2009). [[randomized-experiments|Randomized Experiments]] proves what random assignment guarantees and reads A/B tests and interleaving as randomized designs.
 
 Typical metrics for search include:
 
