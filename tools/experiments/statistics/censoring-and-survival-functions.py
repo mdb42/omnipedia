@@ -82,6 +82,9 @@ lo24 = float(np.mean(y > 24)) + at24 / n; hi24 = 1 - float(np.mean((y <= 24) & (
 show('bound lo 24', lo24, 4, near='the bounds are therefore')
 show('bound hi 24', hi24, 4, near='the bounds are therefore')
 show('width 24', float(np.mean((y < 24) & (dl == 0))), 4, near='a width of')
+show('censored before 24', int(np.sum((y < 24) & (dl == 0))), 0, near='a width of')
+show('difference of rounded bounds', F(9805 - 5037, 10000), 4, near='rounded bounds differ')
+assert (round(hi24, 4), round(lo24, 4)) == (0.9805, 0.5037)
 assert abs(hi24 - lo24 - float(np.mean((y < 24) & (dl == 0)))) < 1e-12
 # exponential MLE: rate = d / sum y (per person-month); per 1,000 person-years
 py = fs(y) / 12

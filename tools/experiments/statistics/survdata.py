@@ -5,7 +5,8 @@ checked by SHA-256; a changed file stops the script.
 
 NCHS public-use Linked Mortality Files (LMF), 2019 release
     National Center for Health Statistics, Division of Analysis and Epidemiology. Continuous NHANES
-    Public-use Linked Mortality Files, 2019. doi:10.15620/cdc:117142. Files at
+    Public-use Linked Mortality Files, 2019. https://www.cdc.gov/nchs/data-linkage/mortality-public.htm (DOI as
+    registered: 10.15620/cdc::117142; the form cdc:117142 printed in NCHS citation advice does not resolve). Files at
     https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/, layout from NCHS's
     R_ReadInProgramAllSurveys.R (May 2022): SEQN columns 1-6, ELIGSTAT 15, MORTSTAT 16, UCOD_LEADING
     17-19, DIABETES 20, HYPERTEN 21, PERMTH_INT 43-45, PERMTH_EXM 46-48.
