@@ -148,13 +148,13 @@ others = [slugs[i] for i in range(n) if sizes[lab[i]] == 1]
 assert sorted(others) == ['early-progress-on-accelerating-drug-development', 'information-retrieval',
                           'using-claude-science-to-map-the-sky-in-uv-light']
 links_in_trap = [i for i in range(n) if i not in trap and P[i, trap].sum() > 0]
-show('pages linking into trap', len(links_in_trap), 0, near='lead into it')
+show('pages linking into trap', len(links_in_trap), 0, near='led into it')
 # links leaving the largest class
 S = np.where(lab == big)[0]
 inS = np.zeros(n, bool)
 inS[S] = True
 leaving = sum(1 for s in S for t in out[s] if not inS[t])
-show('links leaving largest class', leaving, 0, near='leave')
+show('links leaving largest class', leaving, 0, near='left the largest')
 # stationary distribution of the closed class: intro 1/2, the other two 1/4 (exact)
 Ptr = [[F(0), F(1, 2), F(1, 2)], [F(1), F(0), F(0)], [F(1), F(0), F(0)]]
 pi_tr = [F(1, 2), F(1, 4), F(1, 4)]
@@ -267,12 +267,14 @@ assert indeg[ix['statistics']] == 1
 show('statistics in-degree', 1, 0, near='only 1 page')
 show('uniform share', 1 / n, 4, near='uniform share')
 show('teleport floor', (1 - d) / n, 4, near='teleportation alone')
-assert 0.2 < pr[ix['statistics']] * n < 0.3          # 'a quarter of the uniform share'
+show('statistics share of uniform', pr[ix['statistics']] * n, 2, near='about a fifth')
 dG = []
 Mt = np.eye(n)
 for s in range(1, 41):
     Mt = Mt @ G
     dG.append(0.5 * np.abs(Mt - pr).sum(axis=1).max())
+    if s == 20:
+        d20_intro = 0.5 * np.abs(Mt[trap[0]] - pr).sum()
 for s in (1, 5, 10, 20, 40):
     show(f'd({s}) Google', dG[s - 1], 4 if s < 40 else 6, near=f'{s}')
     assert dG[s - 1] <= d ** s + 1e-12
@@ -282,6 +284,13 @@ show('0.85^20', d ** 20, 4, near='0.85')
 e = np.zeros(n)
 e[trap[0]], e[trap[1]], e[trap[2]] = 1, -0.5, -0.5
 assert np.allclose(e @ P, -e) and np.allclose(e @ G, -d * e)
+assert abs(d20_intro - dG[19]) < 1e-12                # the worst start at n = 20 is the introduction page
+show('d(20)/0.85^20 from introduction', d20_intro / d ** 20, 2, near='the factor is')
+evG = np.linalg.eigvals(G)
+near085 = sorted(float(x.real) for x in evG if abs(x.imag) < 1e-12 and 0.849 < x.real < 0.8500)
+assert len(near085) == 2
+show('G eigenvalue a', near085[1], 5, near='eigenvalues')
+show('G eigenvalue b', near085[0], 5, near='eigenvalues')
 # contraction coefficient of G: d * delta(P) exactly
 TVrows = 0.0
 for i in range(n):

@@ -377,8 +377,8 @@ high_by_year = [int(((z_v == 1) & (years == yr)).sum()) for yr in range(2014, 20
 print('   low-regime means', [round(v, 1) for v in low_means], 'all-week means', [round(v, 1) for v in all_means],
       'high weeks by year', high_by_year)
 assert high_by_year == [15, 17, 16, 27, 32, 30]
-show('all-week mean 2014', all_means[0], 1, near='2014')
-show('all-week mean 2019', all_means[-1], 1, near='2019')
+for yr, v in zip(range(2014, 2020), all_means):
+    show(f'all-week mean {yr}', v, 1, near='mean weekly count')
 for yr, v in zip(range(2014, 2020), low_means):
     show(f'low-regime mean {yr}', v, 1, near='low-regime')
 for yr, v in zip(range(2014, 2020), high_by_year):
