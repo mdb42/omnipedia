@@ -106,6 +106,9 @@ The post closes with advice to students (take LLMs seriously; consider experimen
 ## How it connects
 
 - [[introducing-our-science-blog|Introducing our Science Blog]] names this post as one of the blog's two launch pieces, a spotlight on supervising Claude through a theoretical physics calculation.
+- [[claude-shaped-science|Claude-shaped science]] is Schwartz's later essay on the same blog, in which he chooses problems to suit the model and builds a persistent toolkit instead of supervising one calculation step by step.
+- [[claude-computes-a-nine-loop-amplitude|Claude computes a nine-loop amplitude in N=4 super-Yang-Mills]] is a later physics calculation whose guest post links this one when it says that "in March, AI was accomplishing physics projects like a student".
+- [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]] measures, across deployed assistants, the behavior Schwartz lists among Claude's weaknesses: giving the answer the user seems to want after being pushed. This connection is the note's own.
 
 ## References
 

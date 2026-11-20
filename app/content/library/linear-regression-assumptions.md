@@ -71,7 +71,7 @@ Errors are dependent when observations share something the model does not includ
 
 Dependence is usually a property of how the data were collected, so the first check is to ask how they were collected. When the observations have a natural order, such as time, plotting the residuals in that order shows tracking as long runs above or below zero. The diabetes data have no documented order; the correlation between each residual and the next, in the order of the file, is 0.075.
 
-Positively correlated errors carry less information than the same number of independent ones, because each observation partly repeats its neighbor. The standard errors, which assume independence, are then too small, and intervals too narrow (James et al., 2021, §3.3.3). The simulation below shows how large the effect can be. Remedies model the dependence: time-series models for ordered data, and standard errors or mixed models that account for clusters. A bootstrap must respect the same dependence ([[bootstrap-for-dependent-data|Resampling Dependent and Clustered Data]]).
+Positively correlated errors carry less information than the same number of independent ones, because each observation partly repeats its neighbor. The standard errors, which assume independence, are then too small, and intervals too narrow (James et al., 2021, §3.3.3). The simulation below shows how large the effect can be. Remedies model the dependence: time-series models for ordered data (regression with ARMA errors in [[arma-models|Autoregressive and Moving Average Models]]), and standard errors or mixed models that account for clusters. A bootstrap must respect the same dependence ([[bootstrap-for-dependent-data|Resampling Dependent and Clustered Data]]).
 
 ### Constant variance
 

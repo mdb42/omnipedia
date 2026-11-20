@@ -216,7 +216,7 @@ A strict hill climber stops on both. Allowing **sideways moves** to neighbors of
 
 The one-dimensional example shows both kinds and makes the cap concrete. Here is the idea in one sentence. On a shoulder, sideways moves with random tie-breaking are a random walk, which covers a distance $m$ in about $m^2$ steps.
 
-Its shoulder runs from $x = 20$ to $x = 26$ at height 11, and $x = 27$ is higher. A climber that arrives at $x = 20$ from the left has one neighbor of equal value, $x = 21$. Inside the shoulder it has two, and with random tie-breaking it steps left or right with probability $\tfrac{1}{2}$ each. At $x = 26$ the uphill exit appears. The sideways moves therefore form a symmetric random walk on the seven states 20 to 26, turned back at 20 and ending at 26.
+Its shoulder runs from $x = 20$ to $x = 26$ at height 11, and $x = 27$ is higher. A climber that arrives at $x = 20$ from the left has one neighbor of equal value, $x = 21$. Inside the shoulder it has two, and with random tie-breaking it steps left or right with probability $\tfrac{1}{2}$ each. At $x = 26$ the uphill exit appears. The sideways moves therefore form a symmetric random walk on the seven states 20 to 26, turned back at 20 and ending at 26. ([[random-walks-and-martingales|Random Walks and Martingales]] solves the plateau with an exit at each end as the gambler's ruin problem, its Theorem 1.)
 
 **The expected length of the walk.** Number the states by their distance $i$ from the left end, so the walk starts at $i = 0$ and ends at $i = m$, with $m = 6$ here. Let $e_i$ be the expected number of steps still needed from $i$. Three facts determine it:
 

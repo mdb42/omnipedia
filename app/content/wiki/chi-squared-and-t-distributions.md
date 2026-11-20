@@ -155,7 +155,7 @@ $$T = \frac{\bar{X} - \mu}{S/\sqrt{n}}$$
 
 has the $t$ distribution with $n - 1$ degrees of freedom, whatever the values of $\mu$ and $\sigma$.
 
-It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the three cited properties of joint densities and independence. Casella and Berger (2002) treat the mean and variance of a normal sample in Section 5.3.1, "Properties of the Sample Mean and Variance". The ratio also comes out of the likelihood: [[likelihood-function|The Likelihood Function]] shows that the profile likelihood of a normal mean is a decreasing function of $\lvert T\rvert$.
+It is therefore a pivot: a quantity involving the unknown $\mu$ whose distribution is completely known. What has been proved and what has been cited can now be stated exactly. The three facts and the theorem are proved in full above, given the three cited properties of joint densities and independence. Casella and Berger (2002) treat the mean and variance of a normal sample in Section 5.3.1, "Properties of the Sample Mean and Variance". The ratio also comes out of the likelihood: [[likelihood-function|The Likelihood Function]] shows that the profile likelihood of a normal mean is a decreasing function of $\lvert T\rvert$. The theorem needs independent draws: for observations correlated in time, [[autocorrelation-and-stationarity|Autocorrelation and Stationarity]] (section "What dependence does to a t-test") finds the large-sample level of the nominal 5% test, far from 5% when the correlation is strong.
 
 ## The density of t
 

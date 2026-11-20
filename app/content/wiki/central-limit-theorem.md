@@ -184,7 +184,7 @@ Data with infinite variance are not only a mathematical curiosity. Vilfredo Pare
 
 ### Dependence
 
-The theorem's other condition is independence. Dependence need not destroy approximate normality: central limit theorems exist for sequences whose dependence dies away with distance (Billingsley, 1995, proves one in its section on the central limit theorem). But the standard error is no longer $\sigma/\sqrt{n}$.
+The theorem's other condition is independence. Dependence need not destroy approximate normality: central limit theorems exist for sequences whose dependence dies away with distance (Billingsley, 1995, proves one in its section on the central limit theorem, and [[autocorrelation-and-stationarity|Autocorrelation and Stationarity]] proves one, its Theorem 6, for stationary sequences whose terms are independent beyond a fixed distance). But the standard error is no longer $\sigma/\sqrt{n}$.
 
 Take a sequence in which each observation is correlated 0.5 with the one before it: a first-order autoregressive process, with correlation $r^k$ between observations $k$ apart, where $r = 0.5$. For observations with standard deviation 1, the script found the standard deviation of the mean of 25 to be 0.3364 (exact value 0.3370). The exact value comes from the formula for the variance of a sum with its covariances ([[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]). Each observation has variance 1, observations $k$ apart have covariance $r^k$, and there are $2(n - k)$ ordered pairs of positions $k$ apart, so
 

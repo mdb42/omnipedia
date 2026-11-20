@@ -58,6 +58,9 @@ The section "Science at Anthropic" lists the AI for Science program, which gives
 ## How it connects
 
 - [[vibe-physics|Vibe physics: The AI grad student]] and [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]] were published with this post and are named in it as its first two pieces.
+- Later posts on the blog include [[biomysterybench|Evaluating Claude's bioinformatics research capabilities with BioMysteryBench]], [[claude-computes-a-nine-loop-amplitude|Claude computes a nine-loop amplitude in N=4 super-Yang-Mills]] and [[claude-shaped-science|Claude-shaped science]], in which Schwartz returns with a different approach from the one in Vibe physics.
+- [[towards-understanding-sycophancy-in-language-models|Towards Understanding Sycophancy in Language Models]] measures sycophancy, one of the failure modes the post names, in deployed assistants. This connection is the note's own.
+- [[how-scientists-use-claude|AI for scientific discovery: How researchers use Claude]] measures how researchers use Claude across the tasks of research, which bears on the post's questions about research practice. This connection is the note's own.
 
 ## References
 
