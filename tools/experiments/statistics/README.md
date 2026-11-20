@@ -701,3 +701,25 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # of 116,969 (each adult copied round(w/2,000) times): stratified and Poisson samples
                                          # of about 1,000 (seeds 0-29 x 2,000; regressions 500 per seed) (system Python,
                                          # about 1.5 min)
+
+## Stochastic Processes and Time Series unit: the Poisson process, random walks and martingales (writer B)
+
+    build_usgs_earthquakes.py            # writes data/usgs-m6-1975-2024.csv from the USGS ComCat query (magnitude 6 and
+                                         # over, 1975-2024; 6,992 earthquakes of 7,054 events; id, time, magnitude,
+                                         # location; raw and derived SHA-256 in the docstring) (standard library)
+    poisson-processes.py                 # exact checks of the theorems; the earthquake catalog: yearly and 30.44-day
+                                         # dispersion, gaps under a day with a conditional Monte Carlo p-value (uniform
+                                         # times given the count, 61,000,000 + s x 2,000; cluster starts 66,000,000 + s),
+                                         # Kolmogorov-Smirnov uniformity, clusters within 30 days and 100 km as a compound
+                                         # Poisson count; simulated counts and thinning (62,000,000 + s; 63,000,000 + s),
+                                         # the covering gap (64,000,000 + s); change-rate estimation from yes-or-no visits,
+                                         # Fisher information, best visit interval, bias and coverage (65,000,000 + s and
+                                         # 65,000,100 + s, 20,000 pages each) (NumPy and SciPy, about 20 s)
+    random-walks-and-martingales.py      # gambler's ruin exact, against the absorbing-chain equations and simulated
+                                         # (71,000,000 + s); the fair walk from 1 stopped at 0 by exact path counts; peeking
+                                         # at an A/B test (click rate 0.40, z test every 100 pairs up to 20,000; 72,000,000
+                                         # + s null, 72,100,000 + s alternative 0.42, 2,000 experiments each) against beta-
+                                         # mixture test martingales on discordant pairs (h = 1 and 292, threshold 20); Wald's
+                                         # SPRT on discordant pairs (73,000,000 + s); the normal-mixture boundary (NumPy and
+                                         # SciPy, about 30 s)
+    Figure: tools/figures/poisson-processes.py (reads data/usgs-m6-1975-2024.csv), system Python.
