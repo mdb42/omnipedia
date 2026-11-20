@@ -375,6 +375,10 @@ for nm, cur_ in (('weibull study', OUT['cs_weibull_study']), ('gompertz age', OU
     i = np.searchsorted(a[:, 0], 0.5, side='right') - 1
     sh(f'CS NA at 0.5 {nm}', a[i, 1], 3, section='Checking a fitted model')
 sh('weibull residual sum', math.fsum(rw.tolist()), 1, section='Checking a fitted model')
+# AFT models have no free hazard multiplier: their residuals need not sum to D
+for fam in ('lognormal', 'loglogistic'):
+    rs_ = cs_resid(fam, fits[fam], None, yy_, X)
+    sh(f'{fam} residual sum', math.fsum(rs_.tolist()), 1, section='The Weibull model')
 
 # ------------------------------------------------------------------ 5. Gompertz on the life table
 print('5. life table')
@@ -516,7 +520,7 @@ def sim(seed0, draw, true_median, fitters):
 fit_exp_med = lambda t, e: math.log(2) * float(np.sum(t)) / float(np.sum(e))  # noqa: E731
 fitters = {'km': km_median_vec, 'weibull': weib_median, 'exponential': fit_exp_med}
 
-# (a) Weibull k = 1.5, scale 1 (median ln2^(1/1.5)); exponential censoring with rate 0.3 (about 25% censored)
+# (a) Weibull k = 1.5, scale 1 (median ln2^(1/1.5)); exponential censoring with rate 0.3 (22.5057% censored, exact)
 kA = 1.5
 draw_a = lambda rng, m=NS: (rng.weibull(kA, m), rng.exponential(1 / 0.3, m))  # noqa: E731
 med_a = math.log(2) ** (1 / kA)
@@ -546,10 +550,43 @@ report('A', res_a, ['weibull'])
 report('B', res_b, ['weibull', 'exponential'])
 report('C', res_c, ['weibull'])
 report('D', res_d, ['exponential'])
-# censored share in each design (100,000 draws, seed 1)
-for tag, draw in (('A', draw_a), ('B', draw_b), ('C', draw_c), ('D', draw_d)):
-    t, c = draw(np.random.default_rng(1), 100_000)
-    sh(f'censored share {tag}', 100 * float(np.mean(c < t)), 0, section='Efficiency and robustness: a simulation')
+# censored share in each design, exactly by quadrature: P(C < T) = 1 - int f_T(t) S_C(t) dt
+from scipy import integrate  # noqa: E402
+DESIGNS = {  # (density of T, censoring rate)
+    'A': (lambda t: stats.weibull_min.pdf(t, 1.5), 0.3),
+    'B': (lambda t: math.exp(-t), 0.3),
+    'C': (lambda t: stats.lognorm.pdf(t, 1.0), 0.15),
+    'D': (lambda t: stats.weibull_min.pdf(t, 2.0), 0.3),
+}
+for tag, (fT, cr) in DESIGNS.items():
+    pev = integrate.quad(lambda t: fT(t) * math.exp(-cr * t), 0, np.inf, limit=400, epsabs=1e-13)[0]
+    sh(f'censored share {tag}', 100 * (1 - pev), 0, section='Efficiency and robustness: a simulation')
+assert abs(100 * (1 - integrate.quad(lambda t: DESIGNS['A'][0](t) * math.exp(-0.3 * t), 0, np.inf)[0]) - 22.5057) < 1e-3
+
+
+# limits of the misspecified fits (maximizers of the expected censored log-likelihood), by quadrature
+def censored_moments(fT, ST, cr):
+    """E[delta], E[delta ln Y], and functions E[Y], E[Y^k] for Y = min(T, C), C exponential with rate cr."""
+    Ed = integrate.quad(lambda t: fT(t) * math.exp(-cr * t), 0, np.inf, limit=400)[0]
+    Edl = integrate.quad(lambda t: math.log(t) * fT(t) * math.exp(-cr * t), 0, np.inf, limit=400)[0]
+
+    def EYk(k):
+        return integrate.quad(lambda t: k * t ** (k - 1) * ST(t) * math.exp(-cr * t), 0, np.inf, limit=400)[0]
+    return Ed, Edl, EYk
+
+
+# design D: exponential fitted to Weibull(2) lifetimes; lambda* = E[delta]/E[Y]
+Ed, Edl, EYk = censored_moments(DESIGNS['D'][0], lambda t: math.exp(-t * t), 0.3)
+lam_star = Ed / EYk(1.0)
+bias_D = (math.log(2) / lam_star) / math.sqrt(math.log(2)) - 1
+# design C: Weibull fitted to log-normal lifetimes; profile in k: rho = E[delta]/E[Y^k]
+Ed, Edl, EYk = censored_moments(DESIGNS['C'][0], lambda t: float(stats.lognorm.sf(t, 1.0)), 0.15)
+prof = lambda k: -(Ed * math.log(k) + Ed * math.log(Ed / EYk(k)) + (k - 1) * Edl)  # noqa: E731
+kst = optimize.minimize_scalar(prof, bounds=(0.3, 5), method='bounded', options={'xatol': 1e-10}).x
+lam_c = (Ed / EYk(kst)) ** (1 / kst)
+bias_C = math.log(2) ** (1 / kst) / lam_c - 1                    # true median of the log-normal is 1
+sh('limit bias D', 100 * bias_D, 2, section='Efficiency and robustness: a simulation')
+sh('limit bias C', 100 * bias_C, 2, section='Efficiency and robustness: a simulation')
 
 # coverage of four intervals for an exponential rate, small samples: n = 20, rate 1, censoring rate 0.5
 cov = {'wald': [], 'logwald': [], 'lr': [], 'garwood': []}

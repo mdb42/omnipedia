@@ -340,6 +340,37 @@ sh('HR argmin', tmin.x, 2, section='Non-collapsibility: omitting an independent 
 OUT['marginal_hr'] = [[float(t), hr_marg(float(t))] for t in np.linspace(0, 4, 161)]
 
 
+# the marginal ratio can cross 1: W in {1, 1000} with probability 1/2 each, e^beta = 1.1
+def m_two(u):
+    w = np.array([1.0, 1000.0])
+    e = np.exp(-u * w)
+    return float(w @ e / e.sum())
+
+
+for u, shown in ((0.001, '1.022'), (0.002, '0.922'), (0.005, '0.725')):
+    v = 1.1 * m_two(1.1 * u) / m_two(u)
+    page.text(f'two-point ratio u={u}', fmt(v, 3), section='Non-collapsibility: omitting an independent covariate')
+    assert fmt(v, 3) == shown
+# gamma frailty: m(u) = kappa/(lambda + u); ratio between 1 and e^beta (spot check against quadrature)
+kap, lamg = 2.0, 3.0
+for u in (0.1, 1.0, 10.0):
+    num = integrate.quad(lambda w: w * math.exp(-u * w) * stats.gamma.pdf(w, kap, scale=1 / lamg), 0, np.inf)[0]
+    den = integrate.quad(lambda w: math.exp(-u * w) * stats.gamma.pdf(w, kap, scale=1 / lamg), 0, np.inf)[0]
+    assert abs(num / den - kap / (lamg + u)) < 1e-8
+    r_ = 2.0 * (lamg + u) / (lamg + 2.0 * u)
+    assert 1 < r_ < 2
+# a non-collapsible odds ratio: control risks 0.2, 0.8; conditional odds ratio 2
+p0 = [F(1, 5), F(4, 5)]
+p1 = [2 * p / (1 - p) / (1 + 2 * p / (1 - p)) for p in p0]
+assert p1 == [F(1, 3), F(8, 9)]
+m0, m1 = (p0[0] + p0[1]) / 2, (p1[0] + p1[1]) / 2
+or_m = (m1 / (1 - m1)) / (m0 / (1 - m0))
+sh('marginal treated risk', m1, 4, section='Non-collapsibility: omitting an independent covariate')
+sh('marginal untreated risk', m0, 1, section='Non-collapsibility: omitting an independent covariate')
+sh('1 - marginal treated', 1 - m1, 4, section='Non-collapsibility: omitting an independent covariate')
+sh('marginal OR', or_m, 3, section='Non-collapsibility: omitting an independent covariate')
+
+
 def limit_eq(b, tau=math.inf):
     """pi_1 P(event before tau in group 1) - int xbar(t; b) (density of events) dt; root = limit of beta-hat.
     Censoring: administrative at tau (none if tau = inf); groups of size 1/2 each."""
