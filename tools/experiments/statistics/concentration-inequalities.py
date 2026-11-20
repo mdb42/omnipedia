@@ -344,6 +344,38 @@ p_cross = (1 - math.sqrt(1 - 4 * float(s2_cross))) / 2
 print('P4: sigma^2 <', float(s2_cross), ' p <', p_cross)
 show('wp4 s2', s2_cross, 4, section='Worked problems')
 show('wp4 p', p_cross, 3, section='Worked problems')
+show('wp4 p upper', 1 - p_cross, 3, section='Worked problems')
+# Problem 1, intermediate values
+show('wp1 raw', LOG / (2 * e * e), 1, section='Worked problems')
+show('wp1 c term', F(2, 100) * 2 / 3, 5, section='Worked problems')
+show('wp1 save', 100 * (1 - n_b01 / n_h), 0, section='Worked problems')
+
+# the factors in Hoeffding's width (after the half-width table)
+SECW = 'Widths and sample sizes compared'
+f_var = 0.5 / math.sqrt(s2)
+f_free = math.sqrt(LOG / 2) / (Z975 / 2)
+print('factors', f_var, f_free, f_var * f_free, 'size factor', (LOG / 2) / (Z975 ** 2 / 4))
+assert abs(f_var * f_free - W[500]['H'] / W[500]['CLT']) < 1e-12
+show('factor var', f_var, 2, section=SECW)
+show('factor free', f_free, 2, section=SECW)
+show('factor H/CLT', W[500]['H'] / W[500]['CLT'], 1, section=SECW)
+show('size factor', (LOG / 2) / (Z975 ** 2 / 4), 2, section=SECW)
+# interquartile ranges stated on the page
+miss_iqr = max(max(abs(SIM[n][k][j] - SIM[n][k][0]) for j in (1, 2)) for n in SIM for k in ('H', 'B', 'CLT', 'Wald'))
+sd_iqr = max(max(abs(SIM[n]['sd_ratio'][j] - SIM[n]['sd_ratio'][0]) for j in (1, 2)) for n in SIM)
+assert miss_iqr <= 0.0020 and sd_iqr <= 0.007, (miss_iqr, sd_iqr)
+text('miss iqr', 'within 0.0020 of its median', section=SECW)
+text('sd iqr', 'within 0.007 of its median', section='Test sets drawn without replacement')
+for k, lab in (('EZ', 'mc EZ iqr'), ('sdZ', 'mc sd iqr'), ('q95dev', 'mc q95 iqr')):
+    text(lab, f'{MC[k][1]:.4f} to {MC[k][2]:.4f}', section=SEC6)
+
+# the unit's topic page: numbers quoted from this article
+topic = Page('statistical-learning-theory', allow_missing=('--draft' in sys.argv))
+topic.show('t H', SIZES[('p', 0.02)]['H'], 0, near="Hoeffding's inequality")
+topic.show('t B', SIZES[('p', 0.02)]['B'], 0, near="Bernstein's")
+topic.show('t exact', SIZES[('p', 0.02)]['exact'], 0, near='exact binomial needs')
+topic.show('t ratio', W[500]['H'] / W[500]['exact'], 1, near='as wide as the exact')
+topic.done()
 
 with open(os.path.join(HERE, 'data', 'concentration-inequalities.json'), 'w') as fh:
     json.dump(OUT, fh, indent=1)

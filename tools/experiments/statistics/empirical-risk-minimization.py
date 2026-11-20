@@ -79,6 +79,11 @@ zeros_above = sorted(v for v in pos if v >= 67 and v not in ones)
 assert ones[0] == 65 and 66 not in ones and zeros_above == [131, 132, 143]
 assert all(tot[v] == 1 and pos[v] == 0 for v in zeros_above)
 text('three high values', '13.1, 13.2 and 14.3', near='undiagnosed')
+# values from 6.7% on where eta is exactly one half (either prediction optimal)
+ties = sorted(v for v in pos if v >= 67 and 2 * pos[v] == tot[v])
+assert ties == [111, 113, 114, 116, 117, 133], ties
+text('ties', ', '.join(f'{v/10:.1f}' for v in ties[:-1]) + f' and {ties[-1]/10:.1f}%', near='exactly one half')
+assert all(2 * pos[v] > tot[v] for v in pos if v >= 67 and v not in ties and v not in zeros_above)
 for v in (64, 65, 66, 67):
     print(f'  a1c {v/10}: {pos[v]} of {tot[v]} diagnosed, eta = {pos[v]/tot[v]:.3f}')
 show('eta 6.5', F(pos[65], tot[65]), 3, near='6.5')
@@ -296,6 +301,42 @@ eta65 = 30 / 53
 show('wp5 logit', math.log(eta65 / (1 - eta65)), 4, section=sec)
 show('wp5 exp', 0.5 * math.log(eta65 / (1 - eta65)), 4, section=sec)
 show('wp5 sq', 2 * F(30, 53) - 1, 4, section=sec)
+# Problem 2, intermediate values
+b1 = [pbin(k, 2, r1) for k in range(3)]
+b2 = [pbin(k, 2, r2) for k in range(3)]
+text('wp2 dist1', '(' + ', '.join(f'{float(v):.2f}' for v in b1) + ')', section=sec)
+text('wp2 dist2', '(' + ', '.join(f'{float(v):.2f}' for v in b2) + ')', section=sec)
+show('wp2 P(K1>K2)', 1 - PH1, 4, section=sec)
+emin = (1 - b1[0]) * (1 - b2[0]) + b1[2] * b2[2]
+assert emin == 2 * ELS
+text('wp2 emin terms', f'{float(1 - b1[0]):.2f} \\times {float(1 - b2[0]):.2f} + {float(b1[2]):.2f} \\times {float(b2[2]):.2f}',
+     section=sec)
+show('wp2 emin', emin, 4, section=sec)
+
+# The unit's topic page: the numbers it quotes from this article and the population
+topic = Page('statistical-learning-theory', allow_missing=('--draft' in sys.argv))
+topic.show('t gap20', rows[20]['gap'][0], 4, near='20 examples')
+topic.show('t gap2000', rows[2000]['gap'][0], 4, near='2,000')
+topic.show('t app', LSTAR - LBAYES, 4, near='Bayes risk')
+topic.text('t N', f'{N:,}', near='NHANES')
+topic.show('t P', P, 0, near='said yes')
+topic.show('t best', e_star, 0, near='errs on')
+topic.show('t bayes', bayes_err, 0, near='Bayes classifier on')
+topic.show('t open errors', sl.errors_at(code[idx0], y[idx0], t0), 0, near='mistakes among them')
+assert F(int(err_t[ts == t0][0]), N) > F(1, 10)            # "more than a tenth of the population"
+topic.text('t tenth', 'more than a tenth', near='mistakes among them')
+# numbers the topic page copies from writer B's articles: on the topic page, and on B's pages (whose
+# scripts assert them)
+pac = Page('pac-learning', allow_missing=('--draft' in sys.argv))
+for v, near in ((201, 'rules'), (830, 'examples'), (229, 'suffice')):
+    pac.show(f'pac {v}', v, 0, near=near)
+    topic.show(f'topic pac {v}', v, 0, near='thresholds of the NHANES grid' if v == 201 else near)
+pac.done()
+vcd = Page('vc-dimension', allow_missing=('--draft' in sys.argv))
+vcd.text('vc 6 to 11', '6 to 11 times')
+topic.text('topic vc 6 to 11', '6 to 11 times')
+vcd.done()
+topic.done()
 
 with open(os.path.join(HERE, 'data', 'empirical-risk-minimization.json'), 'w') as fh:
     json.dump(OUT, fh, indent=1)

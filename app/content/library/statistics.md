@@ -10,7 +10,7 @@ Statistics is the study of what data can and cannot tell us: how to summarize ob
 
 The units are written as reference material. Each result is proved on the page or cited to a source that proves it, and the page says which. Examples use public data, and every number is produced by a script kept with the site's source (`tools/experiments/`), so it can be rerun and checked. Each article ends with worked problems solved in full.
 
-With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen units planned for the collection beyond the applied core are written. A link to a page not yet written would appear as plain text.
+With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen units planned for the collection beyond the applied core are written.
 
 ## The applied core
 
