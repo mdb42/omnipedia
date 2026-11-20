@@ -2,7 +2,7 @@
 Series).
 
 System Python (NumPy, SciPy; pandas for the NCHS loader). statsmodels is not installed in either Python, so
-every estimator is written out here and in tstools.py. Runs in about five minutes (the Iowa fits use 15 starts each, and a second set of 8 to check them).
+every estimator is written out here and in tstools.py. Runs in about six minutes (the Iowa fits use 15 starts each, and a second set of 8 to check them).
 
 Part 1 (exact checks): autocovariances of an AR(1), an MA(2) and an AR(2) from the psi weights against the
   closed forms and the Yule-Walker recursion; the PACF of the AR(2) by Durbin-Levinson; Durbin-Levinson
@@ -191,6 +191,7 @@ cov_fit = {h: [] for h in H}
 cov_true = {h: [] for h in H}
 cov_mknown = {h: [] for h in H}      # mean known (0), phi and sigma^2 estimated
 cov_pknown = {h: [] for h in H}      # phi known, mean and sigma^2 estimated
+bias_mk, bias_me = [], []
 
 
 def s2_of(dd, ph):
@@ -204,6 +205,8 @@ for seed in range(101, 131):
     xt, xf = x[:, :n], x[:, n:]
     _, _, ml = ar1_estimates(xt)
     _, _, ml0 = ar1_estimates(xt, center=0.0)
+    bias_mk.append(float(np.mean(ml0) - phi))
+    bias_me.append(float(np.mean(ml) - phi))
     m = xt.mean(axis=1)
     d = xt - m[:, None]
     s2 = s2_of(d, ml)
@@ -227,6 +230,9 @@ for h in H:
     print(f'h={h}: fitted {a[0]:.3f} ({a[1]:.3f}, {a[2]:.3f}); true {b[0]:.3f}; mean known {c0[0]:.3f}; phi known {ck[0]:.3f}')
     if h == 52:
         chk('mk52', c0[0], 3, near='mean known')
+        chk('bias mean known', med_iqr(bias_mk)[0], 4, near='doubles')
+        chk('bias mean est', med_iqr(bias_me)[0], 4, near='with it estimated')
+        print('ML bias, mean known / estimated:', med_iqr(bias_mk), med_iqr(bias_me))
         chk('pk52', ck[0], 3, near='mean known')
     page.text(f'fc row {h}', f'| {h} | {F(math.sqrt((1 - phi ** (2 * h)) / (1 - phi ** 2)), 2)} | {F(b[0], 3)} | {F(a[0], 3)} | {F(a[1], 3)} to {F(a[2], 3)} | {F(c0[0], 3)} | {F(ck[0], 3)} |',
               section='Forecasting')
@@ -311,6 +317,27 @@ chk('u22 ar mod', ar22.max(), 3, near='margin')
 chk('u22 ma mod', ma22.min(), 3, near='margin')
 chk('u22 m2ll', u22.m2ll, 2, near='margin')
 chk('u22 aicc diff', amin - u22.aicc, 2, near='margin')
+minmod = min(float(np.min(np.abs(np.roots(np.r_[c, 1.0])))) for m_ in fits.values()
+             for c in ([-m_.phi[::-1]] if len(m_.phi) else []) + ([m_.theta[::-1]] if len(m_.theta) else []))
+print('smallest root modulus over the reported fits:', minmod)
+assert minmod > 1.05
+chk('min modulus', minmod, 3, near='smallest root modulus')
+u32 = ts.RegArma(ytr, Xtr, 3, 2).fit(min_root=1.0)
+ma32 = np.abs(np.roots(np.r_[u32.theta[::-1], 1.0]))
+print('ARMA(3,2) without margin:', u32.m2ll, u32.phi, u32.theta, ma32, u32.aicc - amin)
+assert ma32.min() < 1.01 and u32.aicc > amin
+chk('u32 ma mod', ma32.min(), 4, near='1.0003')
+chk('u32 m2ll', u32.m2ll, 2, near='1.0003')
+chk('u32 aicc diff', u32.aicc - amin, 2, near='1.0003')
+# trend and forecasts under the boundary ARMA(2, 2)
+cu = linalg.cho_factor(u22.s2 * u22.R, lower=True)
+Cbu = np.linalg.inv(Xtr.T @ linalg.cho_solve(cu, Xtr))
+chk('u22 trend', u22.beta[1], 2, near='boundary ARMA(2, 2)')
+chk('u22 trend se', math.sqrt(Cbu[1, 1]), 2, near='boundary ARMA(2, 2)')
+mu, sdu, _ = u22.forecast(Xte)
+chk('u22 rmse 52', math.sqrt(math.fsum((yte - mu) ** 2) / 52), 1, near='boundary ARMA(2, 2)', window=600)
+pu, _ = u22.one_step(y, X)
+chk('u22 rmse 1', math.sqrt(math.fsum((yte - pu) ** 2) / 52), 1, near='boundary ARMA(2, 2)', window=600)
 chk('m2ll 22', fits[(2, 2)].m2ll, 2, near='margin')
 for r in np.abs(ar_roots):
     assert r > 1
