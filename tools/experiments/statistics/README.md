@@ -765,3 +765,75 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # sample autocorrelation; simulations from the fitted model (seeds 13,000,001-
                                          # 13,000,030) and with close means (14,000,001-14,000,030), 10 Baum-Welch starts
                                          # each (system Python, about 4 min)
+
+## Survival Analysis unit: Kaplan-Meier estimator, log-rank test (writer B)
+
+    survtools.py                         # NumPy module for the unit: risk_table, km (Greenwood's sum), nelson_aalen (two
+                                         # variances), km_ci (plain/log/log-log), km_at, median_bc (Brookmeyer-Crowley),
+                                         # logrank (weights 1, n_j, pooled KM S(t-), ('fh', rho, gamma); strata)
+    survcovars.py                        # NHANES 1999-2000 DIQ.xpt and SMQ.xpt (hash-pinned) joined to survdata's cohort:
+                                         # nhanes_1999_risk(), and nhanes_1999_cohort() = the unit's cohort (ages 20-84,
+                                         # diabetes 1 vs 2, smoking known: 4,114 adults, 1,240 deaths) (system Python, pandas)
+    kaplan-meier-estimator.py            # 6-MP trial (Freireich et al. 1963) in exact fractions: KM, Greenwood, Nelson-Aalen,
+                                         # three intervals, median and Brookmeyer-Crowley interval; NPMLE checks; NHANES
+                                         # 2017-2018 (naive vs KM) and the 1999-2000 cohort by diabetes; interval coverage
+                                         # (seeds 81,000,000-81,000,029 x 2,000) and informative censoring (82,000,000-
+                                         # 82,000,029 x 2,000); worked problems (system Python, about 10 s)
+    log-rank-test.py                     # 6-MP table by table, weighted tests, Gehan's pairwise identity, Cox score/Breslow
+                                         # information at 0 (coxcore); exact enumeration of the martingale property; NHANES
+                                         # diabetes and smoking, crude and age-stratified; level and power under five
+                                         # scenarios (seeds 83,000,000-83,000,029 x 1,000); trials sized by Schoenfeld's and
+                                         # Freedman's formulas (from 84,000,000; 5D per arm from 84,200,000); writes
+                                         # data/log-rank-test.json (system Python, about 20 s)
+    Figures: tools/figures/kaplan-meier-estimator.py, tools/figures/log-rank-test.py (system Python).
+
+## Survival Analysis unit: life tables, censoring and survival functions (writer A)
+
+    survdata.py                          # shared data of the unit (system Python, pandas): NCHS public-use Linked Mortality
+                                         # Files, 2019 release (hash-pinned .dat files for NHANES 1999-2000 and 2017-2018,
+                                         # layout from NCHS's R read-in program); nhanes_2017_survival() = the 5,247 course
+                                         # adults joined by SEQN (5,219 eligible, 116 deaths, months 0-37);
+                                         # nhanes_1999_survival() = NHANES 1999-2000 adults with a systolic reading (DEMO.xpt,
+                                         # BPX.xpt hash-pinned; 4,802 eligible, 1,397 deaths, months to 249);
+                                         # us_deaths_single_2019() = CDC WONDER D76 deaths of 2019 by single year of age
+                                         # (parsed table hash-pinned); nchs_life_table_2019() = Table 1 of NVSR 70(19) from
+                                         # NCHS's xlsx (hash-pinned, read with the standard library)
+    life-tables.py                       # rate-to-probability conversions and their gap; the 2019 U.S. complete table from
+                                         # WONDER (births-based q0, open 85+) against NCHS Table 1, and the decomposition of
+                                         # the e0 gap; the population NCHS rates imply at 85+; abridged tables under three
+                                         # conversions, 2019 vs 2020, a hypothetical cohort; Chiang's variance with and without
+                                         # the open interval; a population of 50,000 simulated (seeds 20,261,119-20,261,148 x
+                                         # 2,000 tables); worked problems; writes data/life-tables.json (system Python, about
+                                         # 25 s)
+    censoring-and-survival-functions.py  # NHANES 2017-2018: naive proportions, bounds, product-limit, exponential rate;
+                                         # NHANES 1999-2000 complete to month 225, censored artificially (independent and
+                                         # age-dependent schemes, seeds 20,261,120-20,261,149); Tsiatis's example; worked
+                                         # problems; writes data/censoring-and-survival-functions.json (system Python, a few
+                                         # seconds)
+    Figures: tools/figures/life-tables.py, tools/figures/censoring-and-survival-functions.py (system Python).
+
+## Survival Analysis unit: the Cox proportional hazards model, parametric survival models (writer C)
+
+    coxcore.py                           # NumPy-only fitter for the unit: Cox partial likelihood with Breslow, Efron and
+                                         # exact discrete ties (elementary symmetric polynomials by the Gail-Lubin-Rubinstein
+                                         # recursion), delayed entry, Breslow baseline, Schoenfeld residuals, score test of
+                                         # beta(t) = beta + theta g(t) (matches R survival 3.8.3 cox.zph); Kaplan-Meier;
+                                         # exponential and Weibull (profile in the shape) maximum likelihood
+    cox-proportional-hazards-model.py    # validation on Therneau's test data 1 (closed forms) and the SAS PHREG rat example;
+                                         # NHANES 1999-2000 cohort (survcovars.nhanes_1999_cohort(), 4,114 adults, 1,240
+                                         # deaths): three tie methods (R coefficients asserted), hazard ratios, score = log-rank
+                                         # (diabetes), Breslow baseline and 10-year survival, PH score tests and log-minus-log
+                                         # gaps, age as the time scale (RIDAGEEX, delayed entry); non-collapsibility: exact
+                                         # marginal hazard ratio, limit of the estimate by quadrature, simulation (seeds
+                                         # 71,000,001-71,000,030, n = 2,000); worked problems; writes
+                                         # data/cox-proportional-hazards-model.json (system Python, about 3 min)
+    parametric-survival-models.py        # type II pivot (seeds 82,000,001-82,000,030); exponential rate and four intervals;
+                                         # Weibull by the profile; exponential, Weibull, Gompertz, log-logistic, log-normal
+                                         # regressions on time since examination and on age (delayed entry), AIC; Cox-Snell
+                                         # residuals; Gompertz fit to the 2019 U.S. life table; piecewise exponential as
+                                         # Poisson regression (yearly pieces; monthly pieces = Breslow Cox); simulations of
+                                         # the median, Kaplan-Meier vs exponential/Weibull MLE, right and wrong models
+                                         # (seeds 81,000,001-, 81,100,001-, 83,000,001-, 84,000,001-, 30 x 1,000 samples of
+                                         # 200) and interval coverage for a rate (85,000,001-); worked problems; writes
+                                         # data/parametric-survival-models.json (system Python, about 1 to 4 min)
+    Figures: tools/figures/cox-proportional-hazards-model.py, tools/figures/parametric-survival-models.py (system Python).

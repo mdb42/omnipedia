@@ -331,7 +331,7 @@ The first row reproduces the 0.0881 in the article's table for $n = 40$. The rul
 | A quick figure for a large sample with $\hat{p}$ far from 0 and 1 | Wald, knowing it runs a little short |
 | No events observed | Wilson or Clopper–Pearson; for a one-sided bound, $1 - \alpha^{1/n}$, about $3/n$ |
 
-One-sided bounds follow the same constructions, with $z_{1-\alpha}$ in place of $z_{1-\alpha/2}$ (NIST, §7.2.4.1), or $\alpha$ in place of $\alpha/2$ in the Clopper–Pearson equations. The side must be chosen before seeing the data, for the reasons in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. For benchmark accuracies, [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] computes the coverage of three of them at benchmark sizes.
+One-sided bounds follow the same constructions, with $z_{1-\alpha}$ in place of $z_{1-\alpha/2}$ (NIST, §7.2.4.1), or $\alpha$ in place of $\alpha/2$ in the Clopper–Pearson equations. The side must be chosen before seeing the data, for the reasons in [[one-sided-confidence-bounds-and-sample-size|One-Sided Confidence Bounds and Sample Size]]. For benchmark accuracies, [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] computes the coverage of three of them at benchmark sizes. For a survival probability estimated from censored follow-up, [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] (section "Three confidence intervals") compares a plain interval, which without censoring is the Wald interval, with intervals built on the log and log-log scales.
 
 ## What we have learned
 

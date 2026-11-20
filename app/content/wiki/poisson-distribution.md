@@ -170,7 +170,7 @@ The information retrieval wiki's [[crawl-freshness|Crawl Freshness]] uses the sa
 
 $$P(T > 1.5 \mid T > 1) = \frac{e^{-2 \times 1.5}}{e^{-2 \times 1}} = e^{-1} = 0.3679,$$
 
-exactly the chance of waiting more than half an hour from the start, $P(T > 0.5)$. This is the **memoryless property** of the exponential distribution (Grinstead and Snell, 1997, §5.2). In 30 seeded simulations of 200,000 waiting times each, the share of waits longer than 1 hour that also exceeded 1.5 hours had median 0.3666 (interquartile range 0.3652 to 0.3703).
+exactly the chance of waiting more than half an hour from the start, $P(T > 0.5)$. This is the **memoryless property** of the exponential distribution (Grinstead and Snell, 1997, §5.2). In the language of survival analysis it is a constant hazard, a rate of events among those still waiting that does not change with time ([[censoring-and-survival-functions|Censoring, Survival Functions and Hazards]], the example after Theorem 1). In 30 seeded simulations of 200,000 waiting times each, the share of waits longer than 1 hour that also exceeded 1.5 hours had median 0.3666 (interquartile range 0.3652 to 0.3703).
 
 ### A simulated process
 

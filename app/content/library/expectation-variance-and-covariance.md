@@ -43,7 +43,7 @@ Both integrands are nonincreasing functions of $t$ with values between 0 and 1, 
 
 $$E[X] = E^+ - E^- = \int_0^\infty \big(1 - F(t)\big)\,dt - \int_{-\infty}^{0} F(t)\,dt,$$
 
-where $F$ is the distribution function. (The second form uses $P(X \le -t)$ in place of $P(X < -t)$. The two differ only at the jumps of $F$, which are countably many. Every interval contains points where they agree, so their Riemann sums can be taken equal and the integrals coincide.) For a variable that is never negative, $E^- = 0$ and $E[X] = E^+$ is always defined, possibly as $+\infty$. The expected value is the area between the distribution function and the level 1 to the right of zero, minus the area under it to the left.
+where $F$ is the distribution function. (The second form uses $P(X \le -t)$ in place of $P(X < -t)$. The two differ only at the jumps of $F$, which are countably many. Every interval contains points where they agree, so their Riemann sums can be taken equal and the integrals coincide.) For a variable that is never negative, $E^- = 0$ and $E[X] = E^+$ is always defined, possibly as $+\infty$. The expected value is the area between the distribution function and the level 1 to the right of zero, minus the area under it to the left. For a lifetime, $1 - F$ is the survival function, and the mean is the area under the survival curve. [[censoring-and-survival-functions|Censoring, Survival Functions and Hazards]] applies the same formula, given survival to an age, to the mean remaining life, and [[life-tables|Life Tables]] (Theorem 5) proves that a table's life expectancy is that mean.
 
 **Theorem 1 (the general definition agrees with the sum and the integral).**
 

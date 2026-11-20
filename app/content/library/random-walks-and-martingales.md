@@ -88,6 +88,8 @@ In each case the first equality takes out what is known (part 2 of Theorem 2 of 
 
 No rule for varying the stakes, using only the past, turns a fair game into a favorable one. Durrett (2019, Theorem 4.2.8) proves the supermartingale version: no betting system beats an unfavorable game.
 
+Survival analysis leans on a consequence of the same step. Martingale increments with finite variances are uncorrelated, though not in general independent, so their variances add. [[log-rank-test|The Log-Rank Test]] (Theorem 1) and [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] (Theorem 4) prove this for their own increments by taking out what is known.
+
 ## Stopping times and the optional stopping theorem
 
 A **stopping time** is a random time $\tau$ with values in $\{0, 1, 2, \ldots\} \cup \{\infty\}$ such that whether $\tau = n$ is decided by $X_1, \ldots, X_n$: the indicator $\mathbf{1}\{\tau = n\}$ is a function of them. The first time a walk reaches a set is a stopping time; [[markov-chains|Markov Chains and Stationary Distributions]] writes the hitting time of a set $A$ as $T_A$. So is the first time a $p$-value drops below 0.05. The last time a walk is at its maximum before time 100 is not, since deciding it needs the future.
