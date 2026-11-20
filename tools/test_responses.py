@@ -150,7 +150,7 @@ class ErrorPages(unittest.TestCase):
         r = client.get('/api/nothing-here')
         self.assertEqual(r.status_code, 404)
         self.assertEqual(r.get_json(), {'error': 'not found'})
-        self.assertEqual(client.get('/api/page/no-such-page').get_json(), {'error': 'no page no-such-page'})
+        self.assertEqual(client.get('/api/page/no-such-page').get_json()['error'], 'no page no-such-page')
 
     def test_other_http_errors_pass_through(self):
         self.assertEqual(client.post('/').status_code, 405)

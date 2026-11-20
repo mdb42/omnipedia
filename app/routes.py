@@ -1,4 +1,5 @@
 from app import app
+from app import assistant
 from app import bibliography as bib
 from app import home_stats
 from app import hybrid
@@ -74,6 +75,7 @@ COURSES = [
     },
 ]
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
+guide = assistant.Guide(wiki, COURSES)   # structure and reading for /api/browse, /api/page and /mcp
 
 # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed while the app
 # runs, and warehouse figures that a background thread refreshes; requests never query the database.
@@ -387,26 +389,54 @@ def api_search():
     if not q:
         return jsonify({'error': 'missing q'}), 400
     limit = _int_arg('limit', 5, 1, 20)
-    r = searcher.search(q, limit=limit, section=_section_arg())
+    return jsonify(search_results(q, limit, _section_arg()))
+
+
+def search_results(q, limit, section=None):
+    """Ranked pages with their best passages (the JSON API and the MCP server's search tool)."""
+    r = searcher.search(q, limit=limit, section=section)
     results = [{
-        'title': h['title'], 'url': SITE + h['url'], 'section': h['section'], 'type': h['type'],
+        'slug': h['slug'], 'title': h['title'], 'url': SITE + h['url'], 'section': h['section'], 'type': h['type'],
         'summary': h['summary'], 'score': h['score'],
-        'passages': [{'heading': p['heading'], 'url': _link(h['url'], p['anchor']), 'text': p['text']}
+        'passages': [{'heading': p['heading'], 'section_index': p['index'], 'url': _link(h['url'], p['anchor']),
+                      'text': p['text']}
                      for p in search_index.passages(h['doc'], r['terms'])],
     } for h in r['hits']]
-    return jsonify({'query': r['query'], 'corrected_from': r['corrected_from'], 'notes': r['notes'],
-                    'total': r['total'], 'results': results})
+    return {'query': r['query'], 'corrected_from': r['corrected_from'], 'notes': r['notes'],
+            'total': r['total'], 'results': results}
+
+
+def _no_page(slug):
+    if slug in MOVED_TO_COURSE:
+        url = SITE + MOVED_TO_COURSE[slug]
+        return {'error': f'{slug} is now a course page, not readable here: {url}. Browse "{url.rsplit("/", 1)[-1]}" '
+                         'for its topics.', 'moved_to': url}
+    return {'error': f'no page {slug}', 'hint': 'Search for it, or browse to find its slug.'}
+
+
+@app.route('/api/browse')
+@app.route('/api/browse/<slug>')
+def api_browse(slug=None):
+    out = guide.browse(SLUG_ALIASES.get(slug, slug))
+    if out is None:
+        return jsonify(_no_page(slug)), 404
+    return jsonify(out)
 
 
 @app.route('/api/page/<slug>')
 def api_page(slug):
     a = _get(slug)
     if a is None:
-        if slug in MOVED_TO_COURSE:
-            url = SITE + MOVED_TO_COURSE[slug]
-            return jsonify({'error': f'{slug} is now a course page, not readable here: {url}',
-                            'moved_to': url}), 404
-        return jsonify({'error': 'no page ' + slug}), 404
+        return jsonify(_no_page(slug)), 404
+    if request.args.get('outline') in ('1', 'true'):
+        return jsonify({**assistant.brief(a), 'section': a['section'], 'parent': guide.parent(a),
+                        'sections': guide.outline(a), **guide.links(a)})
+    if request.args.get('section'):
+        i = guide.find_section(a, request.args['section'])
+        if i is None:
+            return jsonify({'error': f"no section {request.args['section']!r} in {a['slug']}; "
+                                     f"it has {len(a['passages'])} (0 to {len(a['passages']) - 1})"}), 404
+        return jsonify(guide.section(a, i, _int_arg('offset', 0, 0, 10 ** 7), _int_arg('max_chars', 20000, 1000, 60000)))
     offset = _int_arg('offset', 0, 0, 10 ** 6)
     max_chars = _int_arg('max_chars', 30000, 1000, 60000)
     parts, used, more = [], 0, False
@@ -454,6 +484,10 @@ def api_work(wid):
         return redirect(url_for('api_work', wid=moved), 301)
     if w is None:
         return jsonify({'error': 'no work ' + wid}), 404
+    return jsonify(work_detail(w))
+
+
+def work_detail(w):
     out = _work_summary(w)
     out.update({
         'volume': w['volume'], 'issue': w['issue'], 'pages': w['pages'], 'edition': w['edition'],
@@ -470,7 +504,7 @@ def api_work(wid):
         'csl': bib.csl_json(w),
         'biblatex': bib.biblatex(w),
     })
-    return jsonify(out)
+    return out
 
 
 @app.route('/openapi.json')
@@ -491,7 +525,11 @@ _WORK_SUMMARY = {'type': 'object', 'properties': {
     'verified': {'type': 'boolean', 'description': 'Whether the work was found in an open index with a matching '
                                                    'title, year and first author.'}}}
 _PASSAGE = {'type': 'object', 'properties': {
-    'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'}}}
+    'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'},
+    'section_index': {'type': 'integer', 'description': 'Pass as readPage section= to read the whole section.'}}}
+_BRIEF = {'type': 'object', 'properties': {
+    'slug': {'type': 'string'}, 'title': {'type': 'string'}, 'url': {'type': ['string', 'null']},
+    'summary': {'type': 'string'}}}
 
 OPENAPI = {
     'openapi': '3.1.0',
@@ -529,9 +567,19 @@ OPENAPI = {
         }},
         '/api/page/{slug}': {'get': {
             'operationId': 'readPage',
-            'summary': 'Read a whole page, section by section. The slug is the last part of a result URL.',
+            'summary': 'Read a page: its outline, one section, or the whole page section by section.',
+            'description': ('Long pages run to tens of thousands of characters. Ask for outline=true first, then '
+                            'read the sections you need with section=<index>. Without either, returns sections '
+                            'from offset up to max_chars.'),
             'parameters': [
-                {'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'}},
+                {'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'},
+                 'description': 'The slug from a search result (or the last part of a page URL).'},
+                {'name': 'outline', 'in': 'query', 'required': False, 'schema': {'type': 'boolean'},
+                 'description': 'Return the section headings with their indexes and sizes, the page this one '
+                                'sits under, and the pages it links to and from, instead of text.'},
+                {'name': 'section', 'in': 'query', 'required': False, 'schema': {'type': 'string'},
+                 'description': ('One section, by index (from the outline or a search passage) or anchor. With '
+                                 'section, offset and max_chars are characters within it (next_offset continues).')},
                 {'name': 'offset', 'in': 'query', 'required': False, 'schema': {'type': 'integer', 'default': 0},
                  'description': 'First section to return; pass next_offset from the previous response to continue.'},
                 {'name': 'max_chars', 'in': 'query', 'required': False,
@@ -544,6 +592,20 @@ OPENAPI = {
                                          '"moved_to" gives its URL.'),
                         'content': {'application/json': {'schema': {'type': 'object', 'properties': {
                             'error': {'type': 'string'}, 'moved_to': {'type': 'string'}}}}}}},
+        }},
+        '/api/browse/{slug}': {'get': {
+            'operationId': 'browseSite',
+            'summary': ('The site\'s structure: courses and library collections; a course\'s topics in course '
+                        'order; a topic\'s, collection\'s or unit\'s pages in reading order.'),
+            'description': ('Use "site" for the top level, a course slug such as mth-645, or any page slug. For an '
+                            'article, gives the page it sits under and the pages it links to and from. Use it for '
+                            '"what should I read first" and "what does this cover" questions.'),
+            'parameters': [{'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'},
+                            'description': '"site", a course slug, or a page slug.'}],
+            'responses': {
+                '200': {'description': 'The structure at that slug', 'content': {'application/json': {
+                    'schema': {'$ref': '#/components/schemas/Browse'}}}},
+                '404': {'description': 'No course or page with that slug.'}},
         }},
         '/api/bibliography': {'get': {
             'operationId': 'listWorks',
@@ -587,9 +649,25 @@ OPENAPI = {
             'query': {'type': 'string'}, 'corrected_from': {'type': ['string', 'null']},
             'notes': {'type': 'array', 'items': {'type': 'string'}}, 'total': {'type': 'integer'},
             'results': {'type': 'array', 'items': {'type': 'object', 'properties': {
-                'title': {'type': 'string'}, 'url': {'type': 'string'}, 'section': {'type': 'string'},
+                'slug': {'type': 'string'}, 'title': {'type': 'string'}, 'url': {'type': 'string'},
+                'section': {'type': 'string'},
                 'type': {'type': 'string'}, 'summary': {'type': 'string'}, 'score': {'type': 'number'},
                 'passages': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}}}}}}},
+        'Brief': _BRIEF,
+        'Browse': {'type': 'object', 'properties': {
+            'kind': {'type': 'string', 'enum': ['site', 'course', 'collection', 'unit', 'topic', 'article']},
+            'slug': {'type': 'string'}, 'title': {'type': 'string'}, 'url': {'type': 'string'},
+            'summary': {'type': 'string'},
+            'parent': {'type': ['object', 'null'], 'description': 'The course or page this one sits under.'},
+            'courses': {'type': 'array', 'items': {'type': 'object'}},
+            'collections': {'type': 'array', 'items': {'type': 'object'}},
+            'topics': {'type': 'array', 'items': {'$ref': '#/components/schemas/Brief'},
+                       'description': 'A course\'s topics; "written": false marks one not written yet.'},
+            'pages': {'type': 'array', 'items': {'$ref': '#/components/schemas/Brief'}},
+            'planned': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Linked but unwritten slugs.'},
+            'links_out': {'type': 'array', 'items': {'type': 'object'}},
+            'links_in': {'type': 'array', 'items': {'type': 'object'}},
+            'note': {'type': 'string'}}},
         'Page': {'type': 'object', 'properties': {
             'title': {'type': 'string'}, 'url': {'type': 'string'}, 'section': {'type': 'string'},
             'summary': {'type': 'string'}, 'tags': {'type': 'array', 'items': {'type': 'string'}},

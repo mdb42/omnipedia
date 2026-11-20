@@ -26,6 +26,7 @@ DISALLOW = (
     '/search',             # HTML search results: every query is a URL
     '/search-index.json',  # the browser's copy of the search index
     '/api/',               # JSON API, for assistants that call it directly
+    '/mcp',                # MCP server, for assistants (POST only)
     '/bibliography.bib',   # every work as one BibLaTeX file
     '/bibliography?',      # the bibliography filtered, sorted and paged (each work has its own page)
     '/bibliography/*.bib$',  # one work as BibLaTeX: the same record as its page
@@ -88,6 +89,7 @@ ROBOTS = '\n'.join([
     f"# Text is licensed CC BY 4.0 ({LICENSE_URL}) unless noted; credit omnipedia.tech. Quotations remain their authors'.",
     f'# Site guide for language models: {SITE}/llms.txt',
     f'# JSON API (search, read pages section by section, bibliography): {SITE}/openapi.json',
+    f'# MCP server (the same as tools, Streamable HTTP): {SITE}/mcp',
     '# ' + _bulk_line(),
     '# The paths below are search results, API calls and bulk files, not pages.',
     '',
@@ -132,10 +134,15 @@ LLMS = '\n'.join([
     f'- [OpenAPI description]({SITE}/openapi.json): the JSON API for tool use',
     f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&section=wiki|library&limit=` returns ranked '
     'pages with their best passages',
-    f'- [Read a page]({SITE}/api/page/pagerank): `/api/page/<slug>?offset=&max_chars=` returns a page section by '
-    'section; the slug is the last part of its URL',
+    f'- [Read a page]({SITE}/api/page/pagerank?outline=1): `/api/page/<slug>?outline=1` gives its sections, '
+    '`?section=<index>` one section, `?offset=&max_chars=` the page section by section; the slug is the last part '
+    'of its URL',
+    f'- [Browse]({SITE}/api/browse/site): `/api/browse/<slug>` gives the courses and collections (`site`), a '
+    "course's topics, a topic's or unit's pages in reading order, or an article's links",
     f'- [Bibliography]({SITE}/api/bibliography): `/api/bibliography` lists works; `/api/work/<id>` gives one with '
     'CSL-JSON and BibLaTeX',
+    f'- MCP server: `{SITE}/mcp` (Streamable HTTP, no authentication) offers the same as tools: search, fetch, '
+    'browse, page_outline, read_section, find_works, read_work',
     '',
     '## Bulk download',
     '',
