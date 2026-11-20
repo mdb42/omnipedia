@@ -73,7 +73,7 @@ How can a set of tests be held to $\alpha$ overall? The simplest answer is to te
 
 $$P(A_1 \cup A_2 \cup \cdots \cup A_m) \le P(A_1) + P(A_2) + \cdots + P(A_m).$$
 
-In words: the probability that at least one of several things happens is never more than the sum of their probabilities. Overlap between the events can only make the left side smaller. The inequality is also called Boole's inequality, and Bonferroni's inequality in the form used for intervals below.
+In words: the probability that at least one of several things happens is never more than the sum of their probabilities. Overlap between the events can only make the left side smaller. The inequality is also called Boole's inequality, and Bonferroni's inequality in the form used for intervals below. Learning theory applies it to the rules of a finite class instead of to tests: [[pac-learning|PAC Learning and Finite Hypothesis Classes]] uses it to bound the chance that any poor rule fits the training data perfectly.
 
 *Proof.* By induction on $m$. For $m = 1$ the two sides are equal. For two events, the addition rule of [[rules-of-probability|The Rules of Probability]] gives $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, and $P(A \cap B) \ge 0$, so $P(A \cup B) \le P(A) + P(B)$. Now suppose the inequality holds for any $m - 1$ events, and let $B = A_1 \cup \cdots \cup A_{m-1}$. By the two-event case and then the induction hypothesis,
 

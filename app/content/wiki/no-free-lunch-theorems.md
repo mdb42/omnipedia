@@ -111,6 +111,8 @@ Wolpert and Macready drew the practical conclusion that effective optimization d
 
 **Example (OneMax is one function).** This does not mean that an evolutionary algorithm is no better than random search on OneMax. OneMax is one function, not an average over all of them. On 50-bit OneMax the $(1+1)$ EA of [[what-is-evolutionary-computation|the evolutionary algorithm loop]] reached the optimum in every run, while the best string random search found in 100,000 draws had a median of 40 ones. The theorem says that this advantage is paid for on other functions, such as Trap, not that it does not exist.
 
+Learning from examples has a no-free-lunch theorem of its own, a different result with a similar moral. [[pac-learning|PAC Learning and Finite Hypothesis Classes]] proves it (section "Why the class matters: the no-free-lunch theorem"): for every learner there is a distribution on which it fails although another learner succeeds there. That is a worst case for each learner, not an average over problems, and it means a learner must commit to a restricted class of rules before seeing the data. [[empirical-risk-minimization|Empirical Risk Minimization]] shows what happens without one: a rule that memorizes its sample fits it perfectly and predicts no better than a rule that never looked.
+
 ## What the theorems do not imply
 
 The theorems do not say that all algorithms are equally good on the problems people actually solve. Those problems are not a c.u.p. set chosen uniformly.

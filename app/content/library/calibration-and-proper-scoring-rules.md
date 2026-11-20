@@ -119,7 +119,7 @@ using $\langle g(p), p\rangle = \bar{R}(p, p) = G(p)$. So $g(p)$ is a subgradien
 
 ## What a proper score rewards
 
-A proper score is minimized by the true conditional probabilities. How far does a real forecaster fall short, and why? The answer is a three-part split, proved here for any proper rule.
+A proper score is minimized by the true conditional probabilities. Estimates close to those probabilities also classify well: for a binary outcome, predicting the more probable outcome under the estimate gives an error rate that exceeds the best possible by at most twice the mean absolute error of the estimate ([[empirical-risk-minimization|Empirical Risk Minimization]], the corollary on plug-in rules). How far does a real forecaster fall short, and why? The answer is a three-part split, proved here for any proper rule.
 
 Let $P$ be the forecast (random, because the question is random) and $Y$ the outcome, and let $\Pi$ be the conditional distribution of $Y$ given $P$, so $\Pi_j = P(Y = j \mid P)$. By Theorem 1 $\Pi$ is itself a calibrated forecast. Let $\bar{\pi} = E[\Pi]$, the overall distribution of the outcome, which the meteorological literature calls the climatology.
 

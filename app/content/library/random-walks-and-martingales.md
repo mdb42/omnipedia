@@ -88,7 +88,7 @@ In each case the first equality takes out what is known (part 2 of Theorem 2 of 
 
 No rule for varying the stakes, using only the past, turns a fair game into a favorable one. Durrett (2019, Theorem 4.2.8) proves the supermartingale version: no betting system beats an unfavorable game.
 
-Survival analysis leans on a consequence of the same step. Martingale increments with finite variances are uncorrelated, though not in general independent, so their variances add. [[log-rank-test|The Log-Rank Test]] (Theorem 1) and [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] (Theorem 4) prove this for their own increments by taking out what is known.
+Survival analysis leans on a consequence of the same step. Martingale increments with finite variances are uncorrelated, though not in general independent, so their variances add. [[log-rank-test|The Log-Rank Test]] (Theorem 1) and [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] (Theorem 4) prove this for their own increments by taking out what is known. Learning theory uses the increments differently: [[concentration-inequalities|Concentration Inequalities: Hoeffding and Bernstein]] proves McDiarmid's inequality (its Theorem 5) by bounding each increment of the martingale formed by averaging a function over the observations not yet revealed.
 
 ## Stopping times and the optional stopping theorem
 

@@ -21,7 +21,7 @@ $$E[X_S] \ \ge\ \max_i \theta_i \ \ge\ E[\theta_S], \qquad \text{so} \qquad E[X_
 
 *Proof.* For each $j$, $X_S = \max_i X_i \ge X_j$, so $E[X_S] \ge E[X_j] = \theta_j$; taking the largest $j$ gives the first inequality. For every outcome, $\theta_S$ is one of the $\theta_i$ and so at most $\max_i\theta_i$; taking expectations gives the second. $\blacksquare$
 
-The theorem needs no distributional assumption and no independence. It says the reported score is too high on average, and also that it is too high as an estimate of the best model's accuracy, whichever model that is. Efron and Hastie (2016, Section 20.3) describe the same effect under the name of selection bias, with the winner's curse as its "more picturesque name".
+The theorem needs no distributional assumption and no independence. It says the reported score is too high on average, and also that it is too high as an estimate of the best model's accuracy, whichever model that is. Efron and Hastie (2016, Section 20.3) describe the same effect under the name of selection bias, with the winner's curse as its "more picturesque name". Applied to the negative training errors of a finite class of rules, it shows that the rule chosen by [[empirical-risk-minimization|Empirical Risk Minimization]] has a training error that understates its risk on average (Theorem 2 there).
 
 How large is it? Here is the plan: when the estimates have equal means, the bias is the expected maximum of the errors, and for normal errors that has a closed form for two estimates and a simple bound for any number.
 

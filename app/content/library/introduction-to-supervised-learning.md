@@ -55,7 +55,7 @@ For classification the natural loss is the **0-1 loss**: a wrong class costs 1 a
 
 $$G(x) = \arg\max_j \Pr(Y = j \mid X = x),$$
 
-which predicts the most probable class given the inputs. It is called the **Bayes classifier** (Hastie et al., 2009, §2.4, eqs. 2.21 to 2.23; James et al., 2021, §2.2.3, who state the result without proof). With two classes it predicts class 1 when $\Pr(Y = 1 \mid X = x) > 0.5$. The set of inputs where the two classes are equally probable is the **Bayes decision boundary**.
+which predicts the most probable class given the inputs. It is called the **Bayes classifier** (Hastie et al., 2009, §2.4, eqs. 2.21 to 2.23; James et al., 2021, §2.2.3, who state the result without proof). With two classes it predicts class 1 when $\Pr(Y = 1 \mid X = x) > 0.5$. The set of inputs where the two classes are equally probable is the **Bayes decision boundary**. [[empirical-risk-minimization|Empirical Risk Minimization]] proves the two-class case in full, with the exact amount by which any other rule falls short (its Theorem 4).
 
 The Bayes classifier errs with probability $1 - \max_j \Pr(Y = j \mid X = x)$ at $x$. Averaged over the distribution of the inputs, this gives the **Bayes error rate**,
 
