@@ -837,3 +837,25 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # 200) and interval coverage for a rate (85,000,001-); worked problems; writes
                                          # data/parametric-survival-models.json (system Python, about 1 to 4 min)
     Figures: tools/figures/cox-proportional-hazards-model.py, tools/figures/parametric-survival-models.py (system Python).
+
+## Statistical Learning Theory unit: empirical risk minimization, concentration inequalities (writer A)
+
+    sltdata.py                           # shared loader for the unit: nhanes_a1c() = NHANES 2017-2018 adults 18+, not
+                                         # pregnant, with HbA1c (GHB_J LBXGH) and DIQ010 in {1,2,3}; y = diagnosed diabetes
+                                         # (5,210 adults, 806 diagnosed); grid_codes() (HbA1c in tenths), erm_threshold(),
+                                         # errors_at() for threshold rules 1{HbA1c >= t}; files hash-checked via statdata
+    empirical-risk-minimization.py       # population risks of all thresholds, eta by HbA1c value, Bayes classifier (427
+                                         # errors) against the best threshold 6.7% (437); ERM over thresholds at m = 20 ...
+                                         # 2,000, 30 seeds (default_rng([20261120, seed, m])) x 1,000 samples: training error,
+                                         # risk, gap, estimation error, fixed-rule gap; memorizer on respondent numbers (exact
+                                         # and simulated); logistic regression's threshold; worked problems; writes
+                                         # data/empirical-risk-minimization.json (system Python, about 15 s once cached)
+    concentration-inequalities.py        # for the 6.7% rule (p = 437/5210): Hoeffding's lemma check; 95% half-widths and
+                                         # test-set sizes by Hoeffding, Bernstein, the Kullback-Leibler bound, the normal
+                                         # approximation and the exact binomial; exact miss probabilities (binomial and
+                                         # hypergeometric) and simulated misses, 30 seeds x 10,000 test sets
+                                         # (default_rng([20261121, seed, n])); McDiarmid for the largest deviation over all
+                                         # thresholds, m = 500, 30 seeds x 2,000 samples (default_rng([20261122, seed, 500]));
+                                         # worked problems; writes data/concentration-inequalities.json (system Python, SciPy,
+                                         # about 15 s once cached)
+    Figures: tools/figures/empirical-risk-minimization.py, tools/figures/concentration-inequalities.py (system Python).

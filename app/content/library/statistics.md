@@ -1,6 +1,6 @@
 ---
 title: Statistics
-summary: A collection that starts from the applied statistics course on this site and adds the theory beneath it and the methods beyond it, unit by unit, with every result proved or cited and every number computed by a script. Units not yet written are listed as plain text.
+summary: A collection that starts from the applied statistics course on this site and adds the theory beneath it and the methods beyond it, unit by unit, with every result proved or cited and every number computed by a script. All sixteen units of the collection's plan are written.
 tags: statistics, probability, inference, information theory, model evaluation
 type: topic
 order: 4
@@ -10,7 +10,7 @@ Statistics is the study of what data can and cannot tell us: how to summarize ob
 
 The units are written as reference material. Each result is proved on the page or cited to a source that proves it, and the page says which. Examples use public data, and every number is produced by a script kept with the site's source (`tools/experiments/`), so it can be rerun and checked. Each article ends with worked problems solved in full.
 
-Units and articles that are not yet written appear below as plain text.
+With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen units planned for the collection beyond the applied core are written. A link to a page not yet written would appear as plain text.
 
 ## The applied core
 
@@ -63,7 +63,7 @@ Where the rest of the site draws on statistics: the language model pages, the [[
 - [[information-theory|Information Theory]]: entropy, cross-entropy and Kullback–Leibler divergence, mutual information, perplexity and source coding, and maximum entropy distributions.
 - [[statistics-of-model-evaluation|Statistics of Model Evaluation]]: standard errors for benchmark scores, clustered questions, paired comparisons of models, power, calibration and proper scoring rules, and rare events.
 - [[stochastic-processes-and-time-series|Stochastic Processes and Time Series]]: Markov chains and stationary distributions, the Poisson process, random walks and martingales, autocorrelation and stationarity, autoregressive and moving-average models, and hidden Markov models.
-- [[statistical-learning-theory|Statistical Learning Theory]]: empirical risk minimization, concentration inequalities, PAC learning, the VC dimension and Rademacher complexity.
+- [[statistical-learning-theory|Statistical Learning Theory]]: empirical risk minimization and the Bayes classifier, concentration inequalities, PAC learning, the VC dimension, Rademacher complexity, and why the classical bounds do not explain deep networks.
 
 ## Related collections
 
