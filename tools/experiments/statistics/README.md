@@ -765,3 +765,49 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # sample autocorrelation; simulations from the fitted model (seeds 13,000,001-
                                          # 13,000,030) and with close means (14,000,001-14,000,030), 10 Baum-Welch starts
                                          # each (system Python, about 4 min)
+
+## Survival Analysis unit: Kaplan-Meier estimator, log-rank test (writer B)
+
+    survtools.py                         # NumPy module for the unit: risk_table, km (Greenwood's sum), nelson_aalen (two
+                                         # variances), km_ci (plain/log/log-log), km_at, median_bc (Brookmeyer-Crowley),
+                                         # logrank (weights 1, n_j, pooled KM S(t-), ('fh', rho, gamma); strata)
+    survcovars.py                        # NHANES 1999-2000 DIQ.xpt and SMQ.xpt (hash-pinned) joined to survdata's cohort:
+                                         # nhanes_1999_risk(), and nhanes_1999_cohort() = the unit's cohort (ages 20-84,
+                                         # diabetes 1 vs 2, smoking known: 4,114 adults, 1,240 deaths) (system Python, pandas)
+    kaplan-meier-estimator.py            # 6-MP trial (Freireich et al. 1963) in exact fractions: KM, Greenwood, Nelson-Aalen,
+                                         # three intervals, median and Brookmeyer-Crowley interval; NPMLE checks; NHANES
+                                         # 2017-2018 (naive vs KM) and the 1999-2000 cohort by diabetes; interval coverage
+                                         # (seeds 81,000,000-81,000,029 x 2,000) and informative censoring (82,000,000-
+                                         # 82,000,029 x 2,000); worked problems (system Python, about 10 s)
+    log-rank-test.py                     # 6-MP table by table, weighted tests, Gehan's pairwise identity, Cox score/Breslow
+                                         # information at 0 (coxcore); exact enumeration of the martingale property; NHANES
+                                         # diabetes and smoking, crude and age-stratified; level and power under five
+                                         # scenarios (seeds 83,000,000-83,000,029 x 1,000); trials sized by Schoenfeld's and
+                                         # Freedman's formulas (from 84,000,000); writes data/log-rank-test.json (system
+                                         # Python, about 15 s)
+    Figures: tools/figures/kaplan-meier-estimator.py, tools/figures/log-rank-test.py (system Python).
+
+## Survival Analysis unit: life tables, censoring and survival functions (writer A)
+
+    survdata.py                          # shared data of the unit (system Python, pandas): NCHS public-use Linked Mortality
+                                         # Files, 2019 release (hash-pinned .dat files for NHANES 1999-2000 and 2017-2018,
+                                         # layout from NCHS's R read-in program); nhanes_2017_survival() = the 5,247 course
+                                         # adults joined by SEQN (5,219 eligible, 116 deaths, months 0-37);
+                                         # nhanes_1999_survival() = NHANES 1999-2000 adults with a systolic reading (DEMO.xpt,
+                                         # BPX.xpt hash-pinned; 4,802 eligible, 1,397 deaths, months to 249);
+                                         # us_deaths_single_2019() = CDC WONDER D76 deaths of 2019 by single year of age
+                                         # (parsed table hash-pinned); nchs_life_table_2019() = Table 1 of NVSR 70(19) from
+                                         # NCHS's xlsx (hash-pinned, read with the standard library)
+    life-tables.py                       # rate-to-probability conversions and their gap; the 2019 U.S. complete table from
+                                         # WONDER (births-based q0, open 85+) against NCHS Table 1, and the decomposition of
+                                         # the e0 gap; the population NCHS rates imply at 85+; abridged tables under three
+                                         # conversions, 2019 vs 2020, a hypothetical cohort; Chiang's variance with and without
+                                         # the open interval; a population of 50,000 simulated (seeds 20,261,119-20,261,148 x
+                                         # 2,000 tables); worked problems; writes data/life-tables.json (system Python, about
+                                         # 25 s)
+    censoring-and-survival-functions.py  # NHANES 2017-2018: naive proportions, bounds, product-limit, exponential rate;
+                                         # NHANES 1999-2000 complete to month 225, censored artificially (independent and
+                                         # age-dependent schemes, seeds 20,261,120-20,261,149); Tsiatis's example; worked
+                                         # problems; writes data/censoring-and-survival-functions.json (system Python, about
+                                         # 15 s)
+    Figures: tools/figures/life-tables.py, tools/figures/censoring-and-survival-functions.py (system Python).
