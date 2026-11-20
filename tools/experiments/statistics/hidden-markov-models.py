@@ -258,7 +258,9 @@ text('reach3', f'{reach3} of 20', near='random starts')
 show('lam low', lam2[0], 1, near='low')
 show('lam high', lam2[1], 1, near='high')
 show('p12', P2[0, 1], 4, near='low')
+show('p12 5dp', P2[0, 1], 5, near='unrounded')
 show('p21', P2[1, 0], 4, near='high')
+show('p21 5dp', P2[1, 0], 5, near='unrounded')
 show('sojourn low', 1 / P2[0, 1], 1, near='weeks')
 show('sojourn high', 1 / P2[1, 0], 1, near='weeks')
 pi2 = np.array([P2[1, 0], P2[0, 1]]) / (P2[0, 1] + P2[1, 0])
@@ -368,9 +370,19 @@ for k, nm in ((0, 'low'), (1, 'high')):
     sel = y[z_v == k]
     show(f'dispersion {nm}', float(np.var(sel)) / float(np.mean(sel)), 2, near='variance over mean')
 # trend: mean of low-regime weeks by year
-for yr in (2014, 2019):
-    sel = y[(z_v == 0) & (dates.dt.year.to_numpy() == yr)]
-    show(f'low-regime mean {yr}', float(np.mean(sel)), 1, near=str(yr))
+years = dates.dt.year.to_numpy()
+low_means = [float(np.mean(y[(z_v == 0) & (years == yr)])) for yr in range(2014, 2020)]
+all_means = [float(np.mean(y[years == yr])) for yr in range(2014, 2020)]
+high_by_year = [int(((z_v == 1) & (years == yr)).sum()) for yr in range(2014, 2020)]
+print('   low-regime means', [round(v, 1) for v in low_means], 'all-week means', [round(v, 1) for v in all_means],
+      'high weeks by year', high_by_year)
+assert high_by_year == [15, 17, 16, 27, 32, 30]
+show('all-week mean 2014', all_means[0], 1, near='2014')
+show('all-week mean 2019', all_means[-1], 1, near='2019')
+for yr, v in zip(range(2014, 2020), low_means):
+    show(f'low-regime mean {yr}', v, 1, near='low-regime')
+for yr, v in zip(range(2014, 2020), high_by_year):
+    show(f'high weeks {yr}', v, 0, near='high weeks per calendar year')
 
 # ------------------------------------------------------------------ 4. simulation
 print('=== 4. Simulation ===')
@@ -425,7 +437,7 @@ lam_hard = np.array([lam_true[0], lam_true[0] + 20.0])
 acc_vh, acc_ph, est_h, reach_h, gap_h = sim_study(lam_hard, P_true, 14_000_000, 'close')
 show3('hard viterbi accuracy', acc_vh, 3, near='20 deaths')
 show('hard seeds all agree', int((reach_h == 10).sum()), 0, near='starts agreed')
-show('hard max gap', float(gap_h.max()), 1, near='lower maximum')
+show('hard max gap', float(gap_h.max()), 1, near='stalled')
 show3('hard est p12', est_h[:, 2], 3, near='20 deaths')
 
 page.done()

@@ -205,18 +205,30 @@ lam2 = float(w[order[1]].real)
 assert abs(w[order[1]].imag) < 1e-12
 show('lambda2 largest class', lam2, 5, near='second')
 show('relaxation', 1 / (1 - lam2), 0, near='relaxation')
-v2 = np.real(V[:, order[1]])
-side = v2 > 0 if (v2 > 0).sum() < (v2 < 0).sum() else v2 < 0
+# the slow function: the RIGHT eigenvector of lambda_2 (P h = lambda_2 h); split by sign, smaller side
+wr, Vr = np.linalg.eig(PS)
+kr = int(np.argmin(np.abs(wr - lam2)))
+h2 = np.real(Vr[:, kr])
+side = h2 > 0 if (h2 > 0).sum() < (h2 < 0).sum() else h2 < 0
 cluster = sorted(slugs[S[k]] for k in np.where(side)[0])
+# the abstract algebra course's pages: topic pages with course mth-532 and the articles under them
+alg_topics = {s for s, c in zip(slugs, g['course']) if c == 'mth-532'}
+algebra = sorted(s for s, t in zip(slugs, g['topic']) if s in alg_topics or t in alg_topics)
+assert cluster == algebra, (set(cluster) ^ set(algebra))
+assert 'hill-climbing-8-queens-8-puzzle' not in cluster
 show('cluster size', len(cluster), 0, near='algebra')
-assert 'rsa-cryptosystem' in cluster and 'fermats-little-theorem' in cluster
-assert 'binomial-distribution' not in cluster
-# how the algebra pages connect: links from them to outside, and in
+# the left-eigenvector split adds one evolutionary-computing page
+v2 = np.real(V[:, order[1]])
+sideL = v2 > 0 if (v2 > 0).sum() < (v2 < 0).sum() else v2 < 0
+assert sorted(slugs[S[k]] for k in np.where(sideL)[0]) == sorted(cluster + ['hill-climbing-8-queens-8-puzzle'])
 cl = {ix[s] for s in cluster}
-out_cl = sum(1 for i in cl for t in out[i] if t not in cl)
-in_cl = sum(1 for i in range(n) if i not in cl for t in out[i] if t in cl)
-show('links out of algebra', out_cl, 0, near='algebra')
-show('links into algebra', in_cl, 0, near='algebra')
+leave = sorted((slugs[i], slugs[t]) for i in cl for t in out[i] if t not in cl)
+enter = sorted((slugs[i], slugs[t]) for i in range(n) if i not in cl for t in out[i] if t in cl)
+assert leave == [('symmetric-groups', 'hill-climbing-8-queens-8-puzzle')]
+assert len(enter) == 4 and sum(a == 'limits-of-single-vector-retrieval' for a, _ in enter) == 3
+assert ('hill-climbing-8-queens-8-puzzle', 'symmetric-groups') in enter
+show('links out of algebra', len(leave), 0, near='algebra')
+show('links into algebra', len(enter), 0, near='lead in')
 piS = np.real(V[:, order[0]])
 piS = piS / piS.sum()
 show('stationary mass of algebra pages', float(piS[[pos[i] for i in cl]].sum()), 3, near='algebra')
@@ -247,6 +259,15 @@ for t in top:
 show('PageRank of trap', float(pr[trap].sum()), 3, near='three')
 show('trap over uniform share', float(pr[trap].sum()) / (3 / n), 1, near='uniform share')
 show('PageRank of statistics', float(pr[ix['statistics']]), 4, near='statistics')
+for slug_, k_ in (('significance-testing', 56), ('relevance-judgments', 39), ('probability-inequalities', 47),
+                  ('chi-squared-and-t-distributions', 45)):
+    assert indeg[ix[slug_]] == k_
+    show('in-degree ' + slug_, k_, 0, near=['in-links', 'chi-squared and t'])
+assert indeg[ix['statistics']] == 1
+show('statistics in-degree', 1, 0, near='only 1 page')
+show('uniform share', 1 / n, 4, near='uniform share')
+show('teleport floor', (1 - d) / n, 4, near='teleportation alone')
+assert 0.2 < pr[ix['statistics']] * n < 0.3          # 'a quarter of the uniform share'
 dG = []
 Mt = np.eye(n)
 for s in range(1, 41):
@@ -256,6 +277,11 @@ for s in (1, 5, 10, 20, 40):
     show(f'd({s}) Google', dG[s - 1], 4 if s < 40 else 6, near=f'{s}')
     assert dG[s - 1] <= d ** s + 1e-12
 show('0.85^20', d ** 20, 4, near='0.85')
+# the closed class has period 2, so P has eigenvalue -1 (left eigenvector (1, -1/2, -1/2) on the three pages)
+# and G = dP + (1-d)/n 11^T has eigenvalue -d exactly (the vector sums to 0)
+e = np.zeros(n)
+e[trap[0]], e[trap[1]], e[trap[2]] = 1, -0.5, -0.5
+assert np.allclose(e @ P, -e) and np.allclose(e @ G, -d * e)
 # contraction coefficient of G: d * delta(P) exactly
 TVrows = 0.0
 for i in range(n):
@@ -285,6 +311,15 @@ evU = np.sort(np.linalg.eigvalsh(Ssym))[::-1]
 lam2U, lamminU = float(evU[1]), float(evU[-1])
 lstar = max(lam2U, -lamminU)
 assert lstar == lam2U
+# the second eigenvector of the undirected walk still isolates the algebra pages; their boundary edges
+evals, evecs = np.linalg.eigh(Ssym)
+f2 = evecs[:, -2] / np.sqrt(piU)
+sideU = f2 > 0 if (f2 > 0).sum() < (f2 < 0).sum() else f2 < 0
+setU = {slugs[i] for i in np.where(sideU)[0]}
+assert set(cluster) <= setU and len(setU) == 47
+assert setU - set(cluster) == {'hill-climbing-8-queens-8-puzzle', 'limits-of-single-vector-retrieval'}
+bnd = sum(1 for i in cl for j in range(n) if j not in cl and A[i, j])
+show('undirected boundary edges of algebra', bnd, 0, near='boundary edges')
 show('relaxation undirected', 1 / (1 - lam2U), 0, near='relaxation')
 assert deg.min() == 2
 show('constant for degree 2', 0.5 * math.sqrt((1 - 2 / (2 * E)) / (2 / (2 * E))), 1, near='two neighbors')

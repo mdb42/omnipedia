@@ -57,6 +57,7 @@ def main():
                         meta[k.strip()] = v.strip()
             assert slug not in pages, slug
             pages[slug] = {'section': section, 'type': meta.get('type', 'article'),
+                           'topic': meta.get('topic', ''), 'course': meta.get('course', ''),
                            'links': {x.group(1).strip() for x in WIKILINK.finditer(body)}}
     slugs = sorted(pages)
     index = {s: i for i, s in enumerate(slugs)}
@@ -64,7 +65,8 @@ def main():
     data = {'commit': full, 'note': 'pages of app/content/wiki and app/content/library; out[i] = sorted '
             'indices of the pages that page i links to with [[...]] (existing pages only, no self-links)',
             'slugs': slugs, 'section': [pages[s]['section'] for s in slugs],
-            'topic_page': [int(pages[s]['type'] == 'topic') for s in slugs], 'out': out}
+            'topic_page': [int(pages[s]['type'] == 'topic') for s in slugs],
+            'topic': [pages[s]['topic'] for s in slugs], 'course': [pages[s]['course'] for s in slugs], 'out': out}
     OUT.write_text(json.dumps(data, separators=(',', ':')), encoding='utf-8')
     edges = sum(len(o) for o in out)
     print(f'{full[:7]}: {len(slugs)} pages, {edges} links, {sum(not o for o in out)} without out-links -> {OUT}')
