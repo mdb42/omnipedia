@@ -723,3 +723,25 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # SPRT on discordant pairs (73,000,000 + s); the normal-mixture boundary (NumPy and
                                          # SciPy, about 30 s)
     Figure: tools/figures/poisson-processes.py (reads data/usgs-m6-1975-2024.csv), system Python.
+
+## Stochastic Processes and Time Series unit: autocorrelation and stationarity, ARMA models (writer C)
+
+    tstools.py                           # shared: iowa() (NCHS weekly deaths, 313 weeks, via distdata), harmonic_design()
+                                         # (trend + 3 annual harmonics, P = 365.25/7), acvf/acf, Box-Pierce and Ljung-Box,
+                                         # ARMA psi weights and autocovariances, Durbin-Levinson, RegArma (regression with
+                                         # ARMA errors: exact Gaussian likelihood, beta and sigma^2 profiled, forecasts with
+                                         # GLS coefficient variance, one-step predictions)
+    autocorrelation-and-stationarity.py  # Iowa ACFs (raw, cycle removed, trend and cycle removed, first and lag-52
+                                         # differences; all causes and cancer), Ljung-Box at 10 and 62 lags, divisor n vs
+                                         # n - h eigenvalues; t-test level under a Gaussian AR(1) (limit, approximation,
+                                         # simulation, n = 52 and 312, seeds 1-30 x 2,000); exact bias of the sample
+                                         # autocovariance (101-130); i.i.d. normal/exponential noise ACF and portmanteau
+                                         # sizes (201-230); W_t W_{t-1} white noise (401-430); Bartlett's formula, AR(1) and
+                                         # MA(1) at n = 1,000 (301-330) (system Python, about 10 s)
+    arma-models.py                       # exact ACF/PACF checks (MA(2), AR(2), MA(1)), sample PACF of an AR(2) (501-530);
+                                         # AR(1) estimators Yule-Walker / least squares / Gaussian ML, phi = 0.5, 0.9, 0.98,
+                                         # n = 52, 261 (seeds 1-30 x 1,000); plug-in forecast-interval coverage (101-130);
+                                         # Iowa 2014-2018 regression with ARMA(p <= 3, q <= 2) errors, AICc, Ljung-Box on
+                                         # innovations, 2019 forecasts (52 weeks ahead and one step ahead) vs independent
+                                         # errors and the seasonal naive method (system Python, about 30 s)
+    Figures: tools/figures/autocorrelation-and-stationarity.py, tools/figures/arma-models.py (system Python).
