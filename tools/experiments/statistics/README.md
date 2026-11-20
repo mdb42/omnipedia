@@ -745,3 +745,21 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # innovations, 2019 forecasts (52 weeks ahead and one step ahead) vs independent
                                          # errors and the seasonal naive method (system Python, about 30 s)
     Figures: tools/figures/autocorrelation-and-stationarity.py, tools/figures/arma-models.py (system Python).
+
+## Stochastic Processes and Time Series unit: Markov chains, hidden Markov models (writer A)
+
+    build_site_link_graph.py             # freezes the site's link graph at a commit (default cce51f7): the [[links]] of the
+                                         # 825 wiki and library pages, collected as app/wiki.py collects them; writes
+                                         # data/site-link-graph.json (needs git; standard library; under 1 s)
+    markov-chains.py                     # Land of Oz in exact fractions (P^2, pi, return and first-passage times, contraction
+                                         # coefficient, exact d(n)); the site's link graph as a chain: classes, the closed
+                                         # class of three pages, fundamental matrix (expected clicks until caught), the largest
+                                         # class's second eigenvalue and the algebra cluster, PageRank and d(n) vs 0.85^n, the
+                                         # undirected walk and the spectral bound; the surfer simulated for 100,000 clicks,
+                                         # seeds 9,000,001-9,000,030; worked problems (system Python, about 10 s)
+    hidden-markov-models.py              # exact forward/backward/Viterbi example; Iowa weekly all-cause deaths 2014-2019:
+                                         # Poisson, negative binomial, Poisson HMMs with 2 and 3 states by Baum-Welch from 20
+                                         # random starts each, AIC/BIC, underflow, decoding against the calendar, implied vs
+                                         # sample autocorrelation; simulations from the fitted model (seeds 13,000,001-
+                                         # 13,000,030) and with close means (14,000,001-14,000,030), 10 Baum-Welch starts
+                                         # each (system Python, about 4 min)
