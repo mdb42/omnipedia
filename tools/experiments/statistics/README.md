@@ -786,28 +786,3 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # Freedman's formulas (from 84,000,000); writes data/log-rank-test.json (system
                                          # Python, about 15 s)
     Figures: tools/figures/kaplan-meier-estimator.py, tools/figures/log-rank-test.py (system Python).
-
-## Survival Analysis unit: life tables, censoring and survival functions (writer A)
-
-    survdata.py                          # shared data of the unit (system Python, pandas): NCHS public-use Linked Mortality
-                                         # Files, 2019 release (hash-pinned .dat files for NHANES 1999-2000 and 2017-2018,
-                                         # layout from NCHS's R read-in program); nhanes_2017_survival() = the 5,247 course
-                                         # adults joined by SEQN (5,219 eligible, 116 deaths, months 0-37);
-                                         # nhanes_1999_survival() = NHANES 1999-2000 adults with a systolic reading (DEMO.xpt,
-                                         # BPX.xpt hash-pinned; 4,802 eligible, 1,397 deaths, months to 249);
-                                         # us_deaths_single_2019() = CDC WONDER D76 deaths of 2019 by single year of age
-                                         # (parsed table hash-pinned); nchs_life_table_2019() = Table 1 of NVSR 70(19) from
-                                         # NCHS's xlsx (hash-pinned, read with the standard library)
-    life-tables.py                       # rate-to-probability conversions and their gap; the 2019 U.S. complete table from
-                                         # WONDER (births-based q0, open 85+) against NCHS Table 1, and the decomposition of
-                                         # the e0 gap; the population NCHS rates imply at 85+; abridged tables under three
-                                         # conversions, 2019 vs 2020, a hypothetical cohort; Chiang's variance with and without
-                                         # the open interval; a population of 50,000 simulated (seeds 20,261,119-20,261,148 x
-                                         # 2,000 tables); worked problems; writes data/life-tables.json (system Python, about
-                                         # 25 s)
-    censoring-and-survival-functions.py  # NHANES 2017-2018: naive proportions, bounds, product-limit, exponential rate;
-                                         # NHANES 1999-2000 complete to month 225, censored artificially (independent and
-                                         # age-dependent schemes, seeds 20,261,120-20,261,149); Tsiatis's example; worked
-                                         # problems; writes data/censoring-and-survival-functions.json (system Python, about
-                                         # 15 s)
-    Figures: tools/figures/life-tables.py, tools/figures/censoring-and-survival-functions.py (system Python).
