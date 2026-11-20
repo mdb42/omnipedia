@@ -228,6 +228,47 @@ page.show('starts exponential', cs['expo1'], 3, near='under a day')
 show3('starts MC p', cs['pvals'], 4, near='Monte Carlo')
 page.show('starts KS', cs['ks'], 3, near='Kolmogorov')
 
+# review additions -------------------------------------------------------------
+# (a) where the Kolmogorov-Smirnov distance is largest (as a fraction of the period and a date)
+def ks_location(e):
+    u = np.sort((e - T0) / (T1 - T0))
+    n = len(u)
+    i = np.arange(1, n + 1)
+    dplus, dminus = i / n - u, u - (i - 1) / n
+    k = int(np.argmax(np.maximum(dplus, dminus)))
+    return float(u[k]), datetime.fromtimestamp(T0 + u[k] * (T1 - T0), tz=timezone.utc)
+
+
+for lab, e_, ksv in (('M6', ep, m6['ks']), ('starts', starts, cs['ks'])):
+    frac, when = ks_location(e_)
+    print(lab, 'KS max at fraction', frac, when.date())
+    page.show(lab + ' KS location', frac, 3, near='largest departure')
+    page.text(lab + ' KS month', when.strftime('%B %Y'), near='largest departure')
+# (b) the ratio of variance to mean for magnitude 7: years and windows; power of the yearly test
+page.show('M7 yearly ratio', m7['disp'] / 49, 2, near='either length')
+crit = stats.chi2.ppf(0.95, 49)
+pow7 = stats.chi2.sf(crit / float(m7['ratio_w']), 49)
+print('power of the yearly test if the index is', float(m7['ratio_w']), 'x chi2_49:', pow7)
+page.show('M7 yearly test power', pow7, 2, near='critical value')
+# (c) the share of the window overdispersion removed by the clustering rule
+removed = (m6['ratio_w'] - cs['ratio_w']) / (m6['ratio_w'] - 1)
+page.show('excess removed', 100 * removed, 0, near='excess over 1')
+# (d) magnitudes shuffled over the magnitude-6 times: the magnitude-7 short-gap share with independent marks
+obs7 = float(m7['share1'])
+perm_mean, perm_p = [], []
+for s in range(30):
+    rng = np.random.default_rng(67_000_000 + s)
+    shares = []
+    for _ in range(200):
+        sel = rng.permutation(mag) >= 7
+        g = np.diff((ep[sel] - T0) / DAY)
+        shares.append((g < 1).mean())
+    shares = np.array(shares)
+    perm_mean.append(float(shares.mean()))
+    perm_p.append(F(int((shares >= obs7).sum()), 200))
+page.show('shuffled share', med_iqr(perm_mean)[0], 3, near='shuffled')
+show3('shuffled p', [float(v) for v in perm_p], 3, near='shuffled')
+
 # the busiest and quietest years for M6 (for the text)
 yc6 = m6['yc']
 print('M6 years min/max', yc6.min(), 1975 + int(np.argmin(yc6)), yc6.max(), 1975 + int(np.argmax(yc6)))

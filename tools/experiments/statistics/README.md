@@ -710,7 +710,9 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
     poisson-processes.py                 # exact checks of the theorems; the earthquake catalog: yearly and 30.44-day
                                          # dispersion, gaps under a day with a conditional Monte Carlo p-value (uniform
                                          # times given the count, 61,000,000 + s x 2,000; cluster starts 66,000,000 + s),
-                                         # Kolmogorov-Smirnov uniformity, clusters within 30 days and 100 km as a compound
+                                         # Kolmogorov-Smirnov uniformity and where it departs most, magnitudes shuffled over
+                                         # the magnitude-6 times (67,000,000 + s x 200), the power of the yearly test,
+                                         # clusters within 30 days and 100 km as a compound
                                          # Poisson count; simulated counts and thinning (62,000,000 + s; 63,000,000 + s),
                                          # the covering gap (64,000,000 + s); change-rate estimation from yes-or-no visits,
                                          # Fisher information, best visit interval, bias and coverage (65,000,000 + s and

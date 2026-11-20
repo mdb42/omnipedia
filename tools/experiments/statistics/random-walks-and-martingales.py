@@ -118,7 +118,12 @@ for s in range(30):
     sim_win.append(F(int((x == 40).sum()), G))
     sim_dur.append(steps.mean())
 show3('sim roulette win', [float(v) for v in sim_win], 4, near='simulated')
-show3('sim roulette duration', sim_dur, 1, near='simulated')
+show3('sim roulette duration', sim_dur, 1, near='mean number of bets')
+lo_w, hi_w = min(sim_win), max(sim_win)
+assert lo_w <= rou_win <= hi_w
+print('roulette runs range', float(lo_w), float(hi_w))
+page.show('roulette runs min', lo_w, 4, near='range of the 30 runs')
+page.show('roulette runs max', hi_w, 4, near='range of the 30 runs')
 
 # expected loss: Wald's identity E[S_tau] - 20 = (p - q) E[tau]
 loss = (rou_win * 40 - 20)
@@ -312,6 +317,8 @@ page.show('pairs1', med_iqr(n1)[0] / d1, 0, near='pairs')
 nfix = ((stats.norm.ppf(1 - ALPHA) * 0.5 + stats.norm.ppf(1 - BETA) * math.sqrt(TH1 * (1 - TH1)))
         / (TH1 - 0.5)) ** 2
 page.show('fixed n discordant', math.ceil(nfix), 0, near='fixed')
+page.show('SPRT share of fixed, null', 100 * med_iqr(n0)[0] / math.ceil(nfix), 0, near='fixed sample')
+page.show('SPRT share of fixed, alt', 100 * med_iqr(n1)[0] / math.ceil(nfix), 0, near='fixed sample')
 
 # ------------------------------------------------------------------ 5. the normal-mixture boundary
 def mixture_lr(z, n, rho):
@@ -368,4 +375,8 @@ page.show('P4 Lambda 62', math.exp(lm2), 2, section='Worked problems')
 pval = 2 * stats.binom.sf(59, 100, 0.5)
 page.show('P4 two-sided p', pval, 4, section='Worked problems')
 page.show('P4 1/Lambda', math.exp(-lm), 3, section='Worked problems')
+lam10 = math.exp(log_mixture(10, 10, 1))
+assert abs(lam10 - 1024 / 11) < 1e-9
+page.show('P4 Lambda_10', lam10, 1, section='Worked problems')
+page.show('P4 peek 100 looks', med_iqr([float(v) for v in null_rates[10000]])[0], 3, near='100 looks')
 page.done()
