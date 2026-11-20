@@ -701,3 +701,67 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # of 116,969 (each adult copied round(w/2,000) times): stratified and Poisson samples
                                          # of about 1,000 (seeds 0-29 x 2,000; regressions 500 per seed) (system Python,
                                          # about 1.5 min)
+
+## Stochastic Processes and Time Series unit: the Poisson process, random walks and martingales (writer B)
+
+    build_usgs_earthquakes.py            # writes data/usgs-m6-1975-2024.csv from the USGS ComCat query (magnitude 6 and
+                                         # over, 1975-2024; 6,992 earthquakes of 7,054 events; id, time, magnitude,
+                                         # location; raw and derived SHA-256 in the docstring) (standard library)
+    poisson-processes.py                 # exact checks of the theorems; the earthquake catalog: yearly and 30.44-day
+                                         # dispersion, gaps under a day with a conditional Monte Carlo p-value (uniform
+                                         # times given the count, 61,000,000 + s x 2,000; cluster starts 66,000,000 + s),
+                                         # Kolmogorov-Smirnov uniformity and where it departs most, magnitudes shuffled over
+                                         # the magnitude-6 times (67,000,000 + s x 200), the power of the yearly test,
+                                         # clusters within 30 days and 100 km as a compound
+                                         # Poisson count; simulated counts and thinning (62,000,000 + s; 63,000,000 + s),
+                                         # the covering gap (64,000,000 + s); change-rate estimation from yes-or-no visits,
+                                         # Fisher information, best visit interval, bias and coverage (65,000,000 + s and
+                                         # 65,000,100 + s, 20,000 pages each) (NumPy and SciPy, about 20 s)
+    random-walks-and-martingales.py      # gambler's ruin exact, against the absorbing-chain equations and simulated
+                                         # (71,000,000 + s); the fair walk from 1 stopped at 0 by exact path counts; peeking
+                                         # at an A/B test (click rate 0.40, z test every 100 pairs up to 20,000; 72,000,000
+                                         # + s null, 72,100,000 + s alternative 0.42, 2,000 experiments each) against beta-
+                                         # mixture test martingales on discordant pairs (h = 1 and 292, threshold 20); Wald's
+                                         # SPRT on discordant pairs (73,000,000 + s); the normal-mixture boundary (NumPy and
+                                         # SciPy, about 30 s)
+    Figure: tools/figures/poisson-processes.py (reads data/usgs-m6-1975-2024.csv), system Python.
+
+## Stochastic Processes and Time Series unit: autocorrelation and stationarity, ARMA models (writer C)
+
+    tstools.py                           # shared: iowa() (NCHS weekly deaths, 313 weeks, via distdata), harmonic_design()
+                                         # (trend + 3 annual harmonics, P = 365.25/7), acvf/acf, Box-Pierce and Ljung-Box,
+                                         # ARMA psi weights and autocovariances, Durbin-Levinson, RegArma (regression with
+                                         # ARMA errors: exact Gaussian likelihood, beta and sigma^2 profiled, forecasts with
+                                         # GLS coefficient variance, one-step predictions)
+    autocorrelation-and-stationarity.py  # Iowa ACFs (raw, cycle removed, trend and cycle removed, first and lag-52
+                                         # differences; all causes and cancer), Ljung-Box at 10 and 62 lags, divisor n vs
+                                         # n - h eigenvalues; t-test level under a Gaussian AR(1) (limit, approximation,
+                                         # simulation, n = 52 and 312, seeds 1-30 x 2,000); exact bias of the sample
+                                         # autocovariance (101-130); i.i.d. normal/exponential noise ACF and portmanteau
+                                         # sizes (201-230); W_t W_{t-1} white noise (401-430); Bartlett's formula, AR(1) and
+                                         # MA(1) at n = 1,000 (301-330) (system Python, about 10 s)
+    arma-models.py                       # exact ACF/PACF checks (MA(2), AR(2), MA(1)), sample PACF of an AR(2) (501-530);
+                                         # AR(1) estimators Yule-Walker / least squares / Gaussian ML, phi = 0.5, 0.9, 0.98,
+                                         # n = 52, 261 (seeds 1-30 x 1,000); plug-in forecast-interval coverage (101-130);
+                                         # Iowa 2014-2018 regression with ARMA(p <= 3, q <= 2) errors, AICc, Ljung-Box on
+                                         # innovations, 2019 forecasts (52 weeks ahead and one step ahead) vs independent
+                                         # errors and the seasonal naive method; fits without the root margin (system Python, about 6 min)
+    Figures: tools/figures/autocorrelation-and-stationarity.py, tools/figures/arma-models.py (system Python).
+
+## Stochastic Processes and Time Series unit: Markov chains, hidden Markov models (writer A)
+
+    build_site_link_graph.py             # freezes the site's link graph at a commit (default cce51f7): the [[links]] of the
+                                         # 825 wiki and library pages, collected as app/wiki.py collects them; writes
+                                         # data/site-link-graph.json (needs git; standard library; under 1 s)
+    markov-chains.py                     # Land of Oz in exact fractions (P^2, pi, return and first-passage times, contraction
+                                         # coefficient, exact d(n)); the site's link graph as a chain: classes, the closed
+                                         # class of three pages, fundamental matrix (expected clicks until caught), the largest
+                                         # class's second eigenvalue and the algebra cluster, PageRank and d(n) vs 0.85^n, the
+                                         # undirected walk and the spectral bound; the surfer simulated for 100,000 clicks,
+                                         # seeds 9,000,001-9,000,030; worked problems (system Python, about 10 s)
+    hidden-markov-models.py              # exact forward/backward/Viterbi example; Iowa weekly all-cause deaths 2014-2019:
+                                         # Poisson, negative binomial, Poisson HMMs with 2 and 3 states by Baum-Welch from 20
+                                         # random starts each, AIC/BIC, underflow, decoding against the calendar, implied vs
+                                         # sample autocorrelation; simulations from the fitted model (seeds 13,000,001-
+                                         # 13,000,030) and with close means (14,000,001-14,000,030), 10 Baum-Welch starts
+                                         # each (system Python, about 4 min)

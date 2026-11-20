@@ -75,6 +75,9 @@ Two further observations close the post. The author says he learned a good deal 
 ## How it connects
 
 - [[introducing-our-science-blog|Introducing our Science Blog]] names this post as one of the blog's two launch pieces, a tutorial on long-running tasks for scientific computation.
+- [[claude-computes-a-nine-loop-amplitude|Claude computes a nine-loop amplitude in N=4 super-Yang-Mills]] reports a later calculation by two Anthropic physicists, the author among them, who ran Claude in the Claude Science harness. This connection is the note's own; that post does not cite this one.
+- [[claude-shaped-science|Claude-shaped science]], Schwartz's essay on BootLoops, acknowledges the author; that note compares the essay's setup of long Claude Code sessions with the one described here.
+- [[teaching-ai-to-build-scientific-models|Teaching AI to build scientific models]] cites the author's 2026 paper on program synthesis for simulation-based inference; its subject is building scientific models rather than reimplementing a reference code.
 
 ## References
 

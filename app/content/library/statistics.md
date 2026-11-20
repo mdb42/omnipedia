@@ -62,7 +62,7 @@ Where the rest of the site draws on statistics: the language model pages, the [[
 
 - [[information-theory|Information Theory]]: entropy, cross-entropy and Kullback–Leibler divergence, mutual information, perplexity and source coding, and maximum entropy distributions.
 - [[statistics-of-model-evaluation|Statistics of Model Evaluation]]: standard errors for benchmark scores, clustered questions, paired comparisons of models, power, calibration and proper scoring rules, and rare events.
-- [[stochastic-processes-and-time-series|Stochastic Processes and Time Series]]: Markov chains, the Poisson process, random walks, autocorrelation and hidden Markov models.
+- [[stochastic-processes-and-time-series|Stochastic Processes and Time Series]]: Markov chains and stationary distributions, the Poisson process, random walks and martingales, autocorrelation and stationarity, autoregressive and moving-average models, and hidden Markov models.
 - [[statistical-learning-theory|Statistical Learning Theory]]: empirical risk minimization, concentration inequalities, PAC learning, the VC dimension and Rademacher complexity.
 
 ## Related collections

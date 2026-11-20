@@ -172,7 +172,7 @@ A common temptation is to test as data arrive and stop as soon as $p < 0.05$. Th
 
 {{figure: optional-stopping.svg | The chance that a true null hypothesis is rejected when a two-sided t-test at 0.05 is run after every 10 observations and data collection stops at the first p below 0.05. Notice that one look keeps the promised 5%, while two looks give 8.6% and ten looks, up to 100 observations, give 19.8%. Median of 30 runs of 10,000 simulated studies.}}
 
-Each look is another chance for the $p$-value, which wanders when $H_0$ is true, to dip below 0.05. The chances accumulate. With ten looks the real error rate is four times the stated one, and with a test after every observation it passes 28%.
+Each look is another chance for the $p$-value, which wanders when $H_0$ is true, to dip below 0.05. The chances accumulate. With ten looks the real error rate is four times the stated one, and with a test after every observation it passes 28%. With no limit on the sample size it reaches certainty: a test at a fixed level, repeated as the data accumulate, eventually rejects a true null hypothesis with probability 1. [[random-walks-and-martingales|Random Walks and Martingales]] proves this (Theorem 8) and builds tests that keep their level however often they are checked (Corollary 1).
 
 Some designs must monitor accumulating data, such as clinical trials with planned interim analyses. They plan the looks in advance and use stopping boundaries that demand more evidence than a single test would. The boundaries are chosen so that the overall Type I error rate is controlled (ICH E9, 1998, §3.4 and §4.5). The problem is not looking but looking without accounting for it.
 

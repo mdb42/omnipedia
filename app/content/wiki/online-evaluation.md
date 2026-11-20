@@ -56,7 +56,7 @@ The simulation confirms the design. In 30 runs of 2,000 experiments with 38,400 
 
 {{figure: sample-sizes.svg | Left: users needed in each group of an A/B test to detect an improvement in a 40 percent click rate with 80 percent power at the 0.05 level. Notice that on log scales the line is straight with slope minus two: ten times smaller a difference needs a hundred times more users. Right: impressions needed for 80 percent power in a simulation comparing stemmed and unstemmed BM25 on Cranfield queries, by A/B test (solid) and by interleaving (hatched), for simulated users who all behave alike and for users who differ in how much they click.}}
 
-The formula treats each user as one independent observation. Often the unit randomized is the user but the metric is computed per query. A user's queries are then correlated, and the variance must be computed per user, not per query, or the test will be overconfident.
+The formula treats each user as one independent observation. Often the unit randomized is the user but the metric is computed per query. A user's queries are then correlated, and the variance must be computed per user, not per query, or the test will be overconfident. It also assumes the test is run once, at the planned size: checking the result as users arrive and stopping at the first significant difference declares a difference that is not there far more often than 5 percent of the time ([[random-walks-and-martingales|Random Walks and Martingales]], section "Peeking at an A/B test, measured").
 
 The formula also assumes the metric means what it is meant to. For clicks, that holds only in part.
 

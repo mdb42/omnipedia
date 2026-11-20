@@ -166,7 +166,7 @@ Generation runs the model on the text so far, keeps only the logits at the last 
 +print(generated_text)
 ```
 
-Generation starts from a (1, 1) tensor holding index 0, which is the newline character (the first character in sorted order), a natural "start of a speech" in this text. Sampling, rather than always taking the most probable character, lets the model produce varied continuations of the same start, the behavior seen in the two poems on the [[language-models-from-scratch|collection page]]. Before training, the output is random characters; the same function later shows what the model has learned.
+Generation starts from a (1, 1) tensor holding index 0, which is the newline character (the first character in sorted order), a natural "start of a speech" in this text. Sampling, rather than always taking the most probable character, lets the model produce varied continuations of the same start, the behavior seen in the two poems on the [[language-models-from-scratch|collection page]]. Before training, the output is random characters; the same function later shows what the model has learned. Because each character is drawn from a distribution that depends only on the character before it, the generated text is a Markov chain on the characters, with the row-wise softmax of the embedding table as its transition matrix ([[markov-chains|Markov Chains and Stationary Distributions]]).
 
 The bigram model computes logits for every position of the growing sequence and then discards all but the last, which is wasteful for a model that only looks at one character. The code is written this way so that it keeps working unchanged once the model looks at more context.
 

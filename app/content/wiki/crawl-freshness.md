@@ -172,7 +172,7 @@ $$\hat{\lambda} = -\frac{1}{I} \ln\left(1 - \frac{X}{n}\right).$$
 
 The naive estimate is $X/(nI)$. Since $-\ln(1 - x) = x + x^2/2 + x^3/3 + \cdots$ is larger than $x$ for every $x$ between 0 and 1, the corrected estimate is always the larger of the two. The two agree when detections are rare and differ most when nearly every visit finds a change.
 
-The estimate fails when every visit detects a change: with $X = n$ the logarithm is of zero. The form usually given, following Cho and Garcia-Molina (2003b, §4.2), adds 0.5 inside the logarithm, $-\frac{1}{I}\ln\left(\frac{n - X + 0.5}{n + 0.5}\right)$, which is finite even when $X = n$. The estimator derived above is the one this article relies on.
+The estimate fails when every visit detects a change: with $X = n$ the logarithm is of zero. The form usually given, following Cho and Garcia-Molina (2003b, §4.2), adds 0.5 inside the logarithm, $-\frac{1}{I}\ln\left(\frac{n - X + 0.5}{n + 0.5}\right)$, which is finite even when $X = n$. The estimator derived above is the one this article relies on. [[poisson-processes|The Poisson Process]] (Proposition 2) works out how precise it is and which visit interval makes it most precise: about 1.6 expected changes between visits.
 
 Now the check. A simulated page changes twice a day on average and is visited daily for 1,000 days, 30 times with different seeds. A daily visit detects a change with probability $1 - e^{-2} = 0.865$. The naive estimate has a median of 0.861 changes a day over the 30 runs, less than half the true rate of 2. The estimate $-\ln(1 - X/n)/I$ has a median of 1.970, with the middle half of the runs between 1.959 and 2.025. With 0.5 added inside the logarithm the median is 1.967, so with 1,000 visits the 0.5 hardly matters.
 

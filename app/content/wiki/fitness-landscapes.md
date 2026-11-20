@@ -85,7 +85,7 @@ The script ran the strict variant on the same 30 starting strings, with a cap of
 
 ### Ruggedness and epistasis
 
-A fitness landscape is **rugged** when neighboring points can have very different fitness, so that the value at one point says little about the values next to it. Weinberger (1990) proposed measuring this with the autocorrelation of fitness along a random walk. On a smooth fitness landscape, fitness values a few steps apart are still strongly correlated. On a rugged one the correlation dies off quickly.
+A fitness landscape is **rugged** when neighboring points can have very different fitness, so that the value at one point says little about the values next to it. Weinberger (1990) proposed measuring this with the autocorrelation of fitness along a random walk. On a smooth fitness landscape, fitness values a few steps apart are still strongly correlated. On a rugged one the correlation dies off quickly. Fitness read along the walk is a series in time, and its correlation between values $h$ steps apart is the autocorrelation at lag $h$ that [[autocorrelation-and-stationarity|Autocorrelation and Stationarity]] defines.
 
 Ruggedness usually comes from **epistasis**, the biological term for interaction between genes, where the effect of one gene depends on the values of others. Without epistasis, every bit can be optimized separately, as in OneMax. Kauffman's **NK model** makes the amount of interaction a parameter (Kauffman and Levin, 1987; Kauffman and Weinberger, 1989).
 

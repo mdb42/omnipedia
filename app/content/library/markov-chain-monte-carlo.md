@@ -17,7 +17,7 @@ The unit's notation is kept: model $f(\mathbf{x} \mid \theta)$, prior $\pi(\thet
 
 ## Markov chains and stationary distributions
 
-A **Markov chain** on $\Theta$ is a sequence of random values $\theta^{(0)}, \theta^{(1)}, \ldots$ such that, given all of $\theta^{(0)}, \ldots, \theta^{(t)}$, the distribution of $\theta^{(t+1)}$ depends only on $\theta^{(t)}$, through a fixed **transition kernel** $K$: $K(\theta, A)$ is the probability that the next value lies in the set $A$ when the current value is $\theta$. On finitely many states the kernel is a matrix of transition probabilities, and [[pagerank|PageRank]] treats that case in full, including the stationary distribution as a left eigenvector and power iteration. The kernels of MCMC on a continuous space have a particular form: with some probability the chain moves, to a point spread out with a density, and otherwise it stays where it is. So
+A **Markov chain** on $\Theta$ is a sequence of random values $\theta^{(0)}, \theta^{(1)}, \ldots$ such that, given all of $\theta^{(0)}, \ldots, \theta^{(t)}$, the distribution of $\theta^{(t+1)}$ depends only on $\theta^{(t)}$, through a fixed **transition kernel** $K$: $K(\theta, A)$ is the probability that the next value lies in the set $A$ when the current value is $\theta$. On finitely many states the kernel is a matrix of transition probabilities, and [[pagerank|PageRank]] treats that case in full, including the stationary distribution as a left eigenvector and power iteration, and [[markov-chains|Markov Chains and Stationary Distributions]] proves the general finite-state theory: uniqueness of the stationary distribution, convergence for an irreducible aperiodic chain, the ergodic theorem and detailed balance. The kernels of MCMC on a continuous space have a particular form: with some probability the chain moves, to a point spread out with a density, and otherwise it stays where it is. So
 
 $$K(\theta, A) = \int_A k(\theta, \theta')\,d\theta' + r(\theta)\,\mathbf{1}\{\theta \in A\}, \qquad r(\theta) = 1 - \int_\Theta k(\theta, \theta')\,d\theta', \qquad (1)$$
 
@@ -175,7 +175,7 @@ $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{t=1}^{\infty}\rho_t}. \qquad (5)$$
 
 This is the definition of Gelman et al. (2013, §11.5, eqs. 11.5 and 11.6), stated for the average as an estimate of the posterior mean. The **Monte Carlo standard error** of the average is then $\sqrt{\operatorname{Var}_\pi(h)/N_{\text{eff}}}$, estimated with the sample variance. Correlation among draws does not bias the average once the chain is stationary; it inflates its variance.
 
-**Estimating it.** The autocorrelations must be estimated from the draws, and the estimates for large lags are noise. Gelman et al. (2013, §11.5) estimate them from $m$ sequences of length $n$ (after splitting each chain in half, as below) through the **variogram** at lag $t$,
+**Estimating it.** The autocorrelations must be estimated from the draws, and the estimates for large lags are noise. [[autocorrelation-and-stationarity|Autocorrelation and Stationarity]] shows how noisy: for independent draws each sample autocorrelation is approximately normal with mean 0 and variance $1/n$ (its Theorem 7), and Bartlett's formula gives the variances for a correlated series. Gelman et al. (2013, §11.5) estimate them from $m$ sequences of length $n$ (after splitting each chain in half, as below) through the **variogram** at lag $t$,
 
 $$V_t = \frac{1}{m(n - t)}\sum_{j=1}^m\sum_{i=t+1}^n\big(\psi_{ij} - \psi_{i-t,j}\big)^2,$$
 

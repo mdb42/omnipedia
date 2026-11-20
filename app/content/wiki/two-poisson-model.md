@@ -41,7 +41,7 @@ If a fraction $\pi$ of documents is elite, the count of the term in a random doc
 
 $$P(k) = \pi\, \frac{e^{-\lambda_E} \lambda_E^k}{k!} + (1 - \pi)\, \frac{e^{-\lambda_N} \lambda_N^k}{k!}.$$
 
-The model can be read as a story of how a document is written (Robertson and Zaragoza, 2009, §3.4.1). The author first decides, for each term, whether the document will be about that term's concept. Then the words are written, and each word position is filled with the term at the rate its class dictates. The decision is invisible; only the counts are observed.
+The model can be read as a story of how a document is written (Robertson and Zaragoza, 2009, §3.4.1). The author first decides, for each term, whether the document will be about that term's concept. Then the words are written, and each word position is filled with the term at the rate its class dictates. The decision is invisible; only the counts are observed. When the counts come in time order and the hidden class tends to persist from one to the next, the same mixture becomes a Poisson hidden Markov model; [[hidden-markov-models|Hidden Markov Models]] fits one to weekly deaths by the same EM algorithm.
 
 ### Fitting the mixture by EM
 
