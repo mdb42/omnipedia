@@ -878,3 +878,22 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # (117,400,000); worked problems; writes data/vc-dimension.json (system Python, SciPy,
                                          # about 1 min)
     Figures: tools/figures/pac-learning.py, tools/figures/vc-dimension.py (system Python).
+
+## Statistical Learning Theory unit: Rademacher complexity, why classical bounds do not explain deep networks (writer C)
+
+    rademacher-complexity.py             # sltdata (5,210 adults, D uniform, samples with replacement): exact complexities
+                                         # of thresholds and intervals on small cases by enumeration; Monte Carlo empirical
+                                         # Rademacher complexity (4,000 sign vectors), Massart bounds from the sample's
+                                         # labelings and from Sauer, exact uniform gaps, ERM threshold and the bounds at
+                                         # delta = 0.05, 30 seeds (16,001,001-16,001,030) x m in {50, 200, 1000}; the l2-ball
+                                         # linear class on (1, z_HbA1c, z_age); the margin bound for a hinge fit in the ball
+                                         # ||w|| <= 4; worked problems; writes data/rademacher-complexity.json (system Python,
+                                         # about 7 s once cached)
+    uniform-convergence.py               # exact risk of minimum-norm least squares in the Gaussian weak-features model
+                                         # (D = 100, n = 40) against simulation, 30 seeds (16,002,001-) x 200 training sets;
+                                         # random Fourier features on the scikit-learn digits, n = 300, 30 seeds (16,003,001-);
+                                         # randomization test: one-hidden-layer MLP (512 units, 33,793 parameters) on 1,000
+                                         # digits, true labels and coin flips, 30 seeds (16,004,001-); norms of min-norm
+                                         # interpolators and the margin bound (16,004,501-); worked problems; writes
+                                         # data/uniform-convergence.json (system Python with scikit-learn, about 6 min)
+    Figures: tools/figures/rademacher-complexity.py, tools/figures/uniform-convergence.py (system Python).
