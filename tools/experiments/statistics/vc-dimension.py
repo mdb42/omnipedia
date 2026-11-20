@@ -185,6 +185,19 @@ def separable(X, labels):
     return res.status == 0
 
 
+def producible(X, labels):
+    """the class's own rule: is there (w, b) with w.x + b > 0 on label 1 and <= 0 on label 0? On a finite set,
+    by scaling, this is w.x + b >= 1 on label 1 and <= 0 on label 0 (linear program)"""
+    X = np.asarray(X, float)
+    lab = np.asarray(labels)
+    Z = np.hstack([X, np.ones((len(X), 1))])
+    A = np.vstack([-Z[lab == 1], Z[lab == 0]])
+    bvec = np.concatenate([-np.ones(int((lab == 1).sum())), np.zeros(int((lab == 0).sum()))])
+    res = linprog(np.zeros(X.shape[1] + 1), A_ub=A, b_ub=bvec, bounds=[(None, None)] * (X.shape[1] + 1),
+                  method='highs')
+    return res.status == 0
+
+
 for dim in (2, 3):
     pts = np.vstack([np.zeros(dim), np.eye(dim)])
     for lab in itertools.product((0, 1), repeat=dim + 1):
@@ -206,13 +219,13 @@ for dim in (2, 3):
         p1 = (beta[I1, None] * X[I1]).sum(0) / lam
         p2 = (-beta[~I1, None] * X[~I1]).sum(0) / lam
         assert np.allclose(p1, p2, atol=1e-9)
-        assert not separable(X, I1.astype(int))
-        assert not separable(X, (~I1).astype(int))
+        assert not producible(X, I1.astype(int))
+        assert not producible(X, (~I1).astype(int))
         radon_checked += 1
 print('Radon partitions checked', radon_checked)
 # four points of a square: the diagonal labeling is not realizable by a line
 SQ = [(0, 0), (1, 1), (1, 0), (0, 1)]
-assert not separable(SQ, (1, 1, 0, 0))
+assert not producible(SQ, (1, 1, 0, 0)) and not producible(SQ, (0, 0, 1, 1))
 assert separable(SQ, (1, 0, 1, 0))
 
 # ---------------------------------------------------------------- 5. sin(theta x)
@@ -451,8 +464,13 @@ show('rat I min', min(rat_I), 1, near='times for intervals', section=S_BOUND)
 show('rat I max', max(rat_I), 1, near='times for intervals', section=S_BOUND)
 show('rat G min', min(rat_G), 1, near='times tighter', section=S_BOUND)
 show('rat G max', max(rat_G), 1, near='times tighter', section=S_BOUND)
-show('rat IT min', min(rat_IT), 1, near='by factors of', section=S_BOUND)
-show('rat IT max', max(rat_IT), 1, near='by factors of', section=S_BOUND)
+show('rat IT min', min(rat_IT), 1, near='times in the median', section=S_BOUND)
+show('rat IT max', max(rat_IT), 1, near='times in the median', section=S_BOUND)
+r50 = [r for r in rows if r['m'] == 50][0]
+show('ex I 50', r50['I']['excess'][0], 4, near='intervals against', section=S_BOUND)
+show('ex T 50', r50['T']['excess'][0], 4, near='intervals against', section=S_BOUND)
+show('ex I 1000', r1000['I']['excess'][0], 4, near='against 0.0005', section=S_BOUND)
+show('ex T 1000', r1000['T']['excess'][0], 4, near='at $m = 1{,}000$', section=S_BOUND)
 show('n samples', n_samples, 0, near='every one of the', section=S_BOUND)
 show('P2 sum', p1a, 0, near='= 176', section=S_WP)
 show('P2 em/d', p1b, 1, section=S_WP)

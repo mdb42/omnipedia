@@ -366,6 +366,8 @@ assert all(r_['sim_med'] == float(r_['med']) for r_ in real_rows)
 show('ln 20', LN_1_DELTA, 3, near='2.996/m', section=SEC_ADA, window=40)
 show('prop1 m', math.ceil(LN_1_DELTA / 0.01), 0, near='asks for', section=SEC_ADA)
 show('ratio ln', LN_H_DELTA / LN_1_DELTA, 2, near='looser by the factor', section=SEC_ADA)
+show('ratio union', LN_H_DELTA / LN_2D, 2, near='price of the union bound', section=SEC_ADA)
+show('ratio tie', LN_2D / LN_1_DELTA, 2, near='tie-break', section=SEC_ADA)
 # agnostic
 show('ln 8040', LN_2H_DELTA, 3, section=SEC_AG)
 assert 2 * H_SIZE / float(DELTA) == 8040
@@ -403,7 +405,7 @@ show('m_uc64', m_uc64, 0, near='needs', section=SEC_DISC)
 show('m_uc grid', m_uc, 0, near='requirement to', section=SEC_DISC)
 show('ratio 64', m_uc64 / m_uc, 1, near='a factor of', section=SEC_DISC)
 show('m_uc128', m_uc128, 0, near='would need', section=SEC_DISC)
-show('behaviors', len(np.unique(codes)) + 1, 0, near='floating-point thresholds behave', section=SEC_DISC)
+show('behaviors', len(np.unique(codes)) + 1, 0, near='different labelings', section=SEC_DISC)
 # Occam
 show('kraft', kraft, 3, near='Kraft sum', section=SEC_OCC)
 for t, (bits, eps_t) in occ.items():
