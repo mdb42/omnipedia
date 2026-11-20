@@ -108,7 +108,7 @@ assert e_star - bayes_err == 10
 text('approx errors count', 'ten adults', near='approximation error')
 for t in (65, 66, 68):
     show(f'errors at {t}', int(err_t[ts == t][0]), 0, near=f'{t/10}')
-show('risk at 6.5', F(int(err_t[ts == 65][0]), N), 4, near='6.5')
+show('risk at 6.5', F(int(err_t[ts == 65][0]), N), 4, near='makes 442 mistakes')
 show('trivial risk', F(P, N), 4, near='never')
 OUT.update(dict(N=N, P=P, ts=(ts / 10).tolist(), risk_t=(err_t / N).tolist(), bayes=float(LBAYES),
                 t_star=t_star / 10, eta_vals=[v / 10 for v in vals], eta=[pos[int(v)] / tot[int(v)] for v in vals],
@@ -333,6 +333,7 @@ for v, near in ((201, 'rules'), (830, 'examples'), (229, 'suffice')):
     topic.show(f'topic pac {v}', v, 0, near='thresholds of the NHANES grid' if v == 201 else near)
 pac.done()
 vcd = Page('vc-dimension', allow_missing=('--draft' in sys.argv))
+topic.text('topic pac setting', r'at $\varepsilon = 0.01$ and $\delta = 0.05$ asks for 830', near='6.5% cutoff')
 vcd.text('vc 6 to 11', '6 to 11 times')
 topic.text('topic vc 6 to 11', '6 to 11 times')
 vcd.done()

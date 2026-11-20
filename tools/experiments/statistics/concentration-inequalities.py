@@ -360,6 +360,11 @@ show('factor var', f_var, 2, section=SECW)
 show('factor free', f_free, 2, section=SECW)
 show('factor H/CLT', W[500]['H'] / W[500]['CLT'], 1, section=SECW)
 show('size factor', (LOG / 2) / (Z975 ** 2 / 4), 2, section=SECW)
+assert abs(f_free ** 2 - (LOG / 2) / (Z975 ** 2 / 4)) < 1e-12        # 1.92 is the square of 1.39
+szB, szK = SIZES[('half', 0.01)]['B'], SIZES[('half', 0.01)]['KL']
+show('half B ratio', szB / SIZES[('half', 0.01)]['exact'], 2, near='1.90 times')
+show('half KL ratio', szK / SIZES[('half', 0.01)]['exact'], 2, near='times the exact size')
+show('mc loose 2.7', mcd_w / MC['q95dev'][0], 1, near='a factor of about')
 # interquartile ranges stated on the page
 miss_iqr = max(max(abs(SIM[n][k][j] - SIM[n][k][0]) for j in (1, 2)) for n in SIM for k in ('H', 'B', 'CLT', 'Wald'))
 sd_iqr = max(max(abs(SIM[n]['sd_ratio'][j] - SIM[n]['sd_ratio'][0]) for j in (1, 2)) for n in SIM)
