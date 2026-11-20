@@ -1,7 +1,7 @@
 """Numbers for the library article `kaplan-meier-estimator` (The Kaplan-Meier Estimator), statistics
 collection, unit Survival Analysis.
 
-Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About two minutes (Python 3.13).
+Needs the system Python (NumPy, SciPy, pandas for the NHANES loaders). About 12 seconds (Python 3.13).
 Run from the repository root:
 
     python tools/experiments/statistics/kaplan-meier-estimator.py [--draft]
@@ -261,6 +261,18 @@ show('n 1999 all', len(d99), 0, section=S99)
 show('n cohort', len(dd), 0, section=S99)
 show('deaths cohort', int(dd.death.sum()), 0, section=S99)
 show('age 85 top-coded', int((d99.age == 85).sum()), 0, section=S99)
+young = (d99.age < 20).to_numpy()
+old85 = (d99.age >= 85).to_numpy()
+mid = ~young & ~old85
+nodiab = mid & d99.diabetes.isna().to_numpy()
+nosmoke = mid & d99.smoke.isna().to_numpy()
+show('aged 18-19', int(young.sum()), 0, section=S99)
+show('aged 20-84', int(mid.sum()), 0, section=S99)
+show('diabetes not yes/no', int(nodiab.sum()), 0, section=S99)
+show('smoking unknown', int(nosmoke.sum()), 0, section=S99)
+show('both missing', int((nodiab & nosmoke).sum()), 0, near='both', section=S99)
+assert int(mid.sum()) - int((nodiab | nosmoke).sum()) == len(dd)
+assert (int(young.sum()), int(old85.sum()), int(nodiab.sum()), int(nosmoke.sum()), int((nodiab & nosmoke).sum())) == (517, 112, 52, 9, 2)
 c99 = dd[dd.death == 0].months
 first_cens = int(c99.min())
 show('first censoring 1999', first_cens, 0, section=S99)
@@ -291,6 +303,9 @@ for g, name in ((1, 'diabetes'), (0, 'no diabetes')):
     medl, lol, hil = median_bc(tab, S, gw, kind='loglog')
     print(f'  {name}: median {med}, BC plain {lo}-{hi}, loglog {lol}-{hil}')
     if g == 1:
+        assert int(((y <= 178) & (e == 1)).sum()) == 208 and int(m.sum()) == 416 and int(y[e == 0].min()) > 179
+        assert int(((y <= 177) & (e == 1)).sum()) < 208 and int(((y <= 179) & (e == 1)).sum()) > 208
+        text('208/416', '208/416', section=sec99)
         show('median diabetes', med, 0, near='median', section=sec99)
         show('BC lo diabetes', lo, 0, section=sec99)
         show('BC hi diabetes', hi, 0, section=sec99)
@@ -302,6 +317,11 @@ for g, name in ((1, 'diabetes'), (0, 'no diabetes')):
         lo_, hi_ = km_ci(s, gg, kind)
         show(f'{kind} lo 240 {name}', lo_[0], 3, section=sec99)
         show(f'{kind} hi 240 {name}', hi_[0], 3, section=sec99)
+    if g == 1:
+        s240 = km_at(tab, S, gw, [240])[0][0]
+        lower_share = 1 - int(e.sum()) / int(m.sum())
+        assert s240 < lower_share          # not a share of survivors: censoring began at 226
+        show('share not seen to die, diabetes', lower_share, 3, section=sec99)
     # Nelson-Aalen vs KM at 240
     idx = np.searchsorted(tab['t'], 240, side='right') - 1
     show(f'NA 240 {name}', H[idx], 4, section=sec99)
@@ -360,6 +380,9 @@ def bc_rows(ys, es, z=Z975):
 
 
 cov = {}       # (n, target, kind) -> list over seeds
+below = {}     # (n, target, kind) -> share of data sets whose interval lies wholly below the target
+above = {}
+gwratio_all = {}
 gwratio = {}
 bc_cov = {}
 undefined = {}
@@ -378,10 +401,14 @@ for s in range(SEEDS):
                 hit = (lo <= target) & (target <= hi)
                 hit = np.where(np.isnan(lo) | np.isnan(hi), False, hit)
                 cov.setdefault((n, target, kind), []).append(float(np.mean(hit)))
+                below.setdefault((n, target, kind), []).append(float(np.mean(hi < target)))
+                above.setdefault((n, target, kind), []).append(float(np.mean(lo > target)))
             und = np.mean((S <= 0) | (S >= 1) | ~np.isfinite(gw))
             undefined.setdefault((n, target), []).append(float(und))
             okv = np.isfinite(gw) & (S > 0)
-            gwratio.setdefault((n, target), []).append(float(np.mean((S ** 2 * gw)[okv]) / np.var(S)))
+            # the same data sets on both sides: those with a finite Greenwood sum and S-hat > 0
+            gwratio.setdefault((n, target), []).append(float(np.mean((S ** 2 * gw)[okv]) / np.var(S[okv])))
+            gwratio_all.setdefault((n, target), []).append(float(np.mean((S ** 2 * gw)[okv]) / np.var(S)))
         lo, hi = bc_rows(*km_rows(y, e, 0.0)[2:])
         m = math.log(2)
         bc_cov.setdefault(n, []).append(float(np.mean((lo <= m) & (m < hi))))
@@ -399,10 +426,21 @@ for n in NS:
     m_, q1, q3 = med_iqr(bc_cov[n])
     print(f'  BC median n={n}: {m_:.3f} ({q1:.3f}-{q3:.3f})')
     show3(f'BC cov n{n}', bc_cov[n], 3, section='The median and its interval')
-    assert bc_cov[n] == cov[(n, 0.5, 'plain')] or max(abs(a - b) for a, b in zip(bc_cov[n], cov[(n, 0.5, 'plain')])) < 1e-3
+    assert bc_cov[n] == cov[(n, 0.5, 'plain')]          # identical in every run
 for n in NS:
-    show3(f'gw ratio n{n} S0.1', gwratio[(n, 0.1)], 2, section=secc)
+    for target in TARGETS:
+        print(f'  n={n} S={target}: Greenwood/MC same sets {med_iqr(gwratio[(n, target)])}, '
+              f'MC over all sets {med_iqr(gwratio_all[(n, target)])}')
+for n, target in ((200, 0.9), (200, 0.5), (200, 0.1), (50, 0.1), (20, 0.1)):
+    show3(f'gw ratio n{n} S{target}', gwratio[(n, target)], 2, section=secc)
 show3('undefined n20 S0.1', undefined[(20, 0.1)], 3, section=secc)
+show3('undefined n50 S0.1', undefined[(50, 0.1)], 3, section=secc)
+show3('undefined n20 S0.9', undefined[(20, 0.9)], 3, section=secc)
+for kind in ('plain', 'log', 'loglog'):
+    b_, a_ = med_iqr(below[(50, 0.9, kind)])[0], med_iqr(above[(50, 0.9, kind)])[0]
+    print(f'  n=50 S=0.9 {kind}: interval below target {b_:.4f}, above {a_:.4f}')
+    show(f'below n50 S0.9 {kind}', b_, 3, section=secc)
+    show(f'above n50 S0.9 {kind}', a_, 3, section=secc)
 show('expected at risk n20 S0.1', 20 * 0.1 * math.exp(-CRATE * math.log(10)), 2, section=secc)
 for n in NS:
     print(f'  BC vs plain at S = 0.5, n = {n}: max per-seed difference '
@@ -459,6 +497,7 @@ for name, c in SCEN.items():
         print(f'  {name} t={t0}: bias {m_:.4f} ({q1:.4f}-{q3:.4f}); limit - true {lim - true_S(t0):.4f}; limit {lim:.4f}')
         show(f'limit {name} {t0}', lim, 3, section=seci)
         show3(f'bias {name} {t0}', bias[(name, t0)], 3, section=seci)
+        assert abs(m_ - (lim - true_S(t0))) < 0.001
 # independent censoring: the limit is the truth
 for t0 in T_EVAL:
     assert abs(km_limit(t0, SCEN['independent']) - true_S(t0)) < 1e-10

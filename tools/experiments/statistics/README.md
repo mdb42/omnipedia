@@ -783,8 +783,8 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # information at 0 (coxcore); exact enumeration of the martingale property; NHANES
                                          # diabetes and smoking, crude and age-stratified; level and power under five
                                          # scenarios (seeds 83,000,000-83,000,029 x 1,000); trials sized by Schoenfeld's and
-                                         # Freedman's formulas (from 84,000,000); writes data/log-rank-test.json (system
-                                         # Python, about 15 s)
+                                         # Freedman's formulas (from 84,000,000; 5D per arm from 84,200,000); writes
+                                         # data/log-rank-test.json (system Python, about 20 s)
     Figures: tools/figures/kaplan-meier-estimator.py, tools/figures/log-rank-test.py (system Python).
 
 ## Survival Analysis unit: life tables, censoring and survival functions (writer A)

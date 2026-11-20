@@ -241,6 +241,11 @@ show('smoke E crude', cs['E1'], 1, section=secn)
 show('smoke E strat', ss['E1'], 1, section=secn)
 show('smoke z crude', cs['z'], 2, section=secn)
 show('smoke z strat', ss['z'], 2, section=secn)
+for k_ in range(4):
+    m_ = ags == k_
+    r_ = logrank(ys[m_], es[m_], gs[m_])
+    print(f'  smoking, age group {k_}: z {r_["z"]:.3f}, O {r_["O1"]:.0f}, E {r_["E1"]:.1f}')
+    show(f'smoke z age group {k_}', r_['z'], 2, section=secn)
 for name, w in (('gehan', 'gehan'), ('peto', 'peto'), ('fh01', ('fh', 0, 1))):
     r = logrank(ys, es, gs, strata=ags, weight=w)
     print(f'  smoking stratified {name}: z {r["z"]:.3f}')
@@ -335,6 +340,9 @@ for s in range(SEEDS):
         zs = tests_rows(yv, ev, gv)
         for k in TESTS:
             rej.setdefault((name, k), []).append(float(np.mean(np.abs(zs[k]) > Z975)))
+        for k in TESTS:
+            rej.setdefault((name, k, 'worse'), []).append(float(np.mean(zs[k] > Z975)))
+            rej.setdefault((name, k, 'better'), []).append(float(np.mean(zs[k] < -Z975)))
         anyrej = np.zeros(REPS, bool)
         for k in TESTS:
             anyrej |= np.abs(zs[k]) > Z975
@@ -373,6 +381,14 @@ def S_true(t, breaks, rates):
         Hc += r * (b - a)
 
 
+for k in TESTS:
+    w_, b_ = med_iqr(rej[('crossing', k, 'worse')])[0], med_iqr(rej[('crossing', k, 'better')])[0]
+    print(f'  crossing {k}: group 1 worse {w_:.4f}, better {b_:.4f}')
+    show(f'crossing worse {k}', w_, 3, section=secs)
+    show(f'crossing better {k}', b_, 3, section=secs)
+for k in ('gehan', 'peto'):
+    assert med_iqr(rej[('crossing', k, 'worse')])[0] > 20 * med_iqr(rej[('crossing', k, 'better')])[0]
+assert med_iqr(rej[('crossing', 'fh01', 'better')])[0] > 20 * med_iqr(rej[('crossing', 'fh01', 'worse')])[0]
 show('crossing time', 0.9, 1, near='cross', section=secs)
 assert abs(S_true(0.9, [0.3], [2.0, 0.5]) - math.exp(-0.9)) < 1e-12
 show('S at crossing', math.exp(-0.9), 3, section=secs)
@@ -392,7 +408,6 @@ for psi in (0.6, 0.75):
         powers = []
         for s in range(SEEDS):
             rng = np.random.default_rng(84_000_000 + s + (0 if psi == 0.6 else 1000) + (0 if label == 'schoenfeld' else 500))
-            N = 2 * D                    # half of the 2D patients will have had the event when the trial stops
             R = REPS
             T1 = rng.exponential(1 / psi, size=(R, D))
             T0 = rng.exponential(1.0, size=(R, D))
@@ -406,6 +421,39 @@ for psi in (0.6, 0.75):
         m_, q1, q3 = med_iqr(powers)
         print(f'  psi {psi} {label} D={D}: power {m_:.3f} ({q1:.3f}-{q3:.3f})')
         show3(f'power {label} {psi}', powers, 3, section=secp)
+        if label == 'schoenfeld' and psi == 0.6:
+            # the same event count with five times as many patients per arm (5D), stopped at the D-th event:
+            # a much smaller share has died, so the risk sets stay closer to balance
+            powers5, share1 = [], []
+            for s in range(SEEDS):
+                rng = np.random.default_rng(84_200_000 + s)
+                M = 5 * D
+                T = np.concatenate([rng.exponential(1 / psi, size=(REPS, M)), rng.exponential(1.0, size=(REPS, M))], axis=1)
+                stop = np.sort(T, axis=1)[:, D - 1:D]
+                yv = np.minimum(T, stop)
+                ev = (T <= stop).astype(int)
+                gv = np.concatenate([np.ones((REPS, M), int), np.zeros((REPS, M), int)], axis=1)
+                powers5.append(float(np.mean(np.abs(tests_rows(yv, ev, gv)['logrank']) > Z975)))
+                alive = yv >= stop
+                share1.append(float(np.mean(alive[:, :M].sum(axis=1) / alive.sum(axis=1))))
+            m5 = med_iqr(powers5)
+            print(f'  psi 0.6 schoenfeld D={D}, 5D per arm: power {m5}')
+            show3('power schoenfeld 0.6 5D', powers5, 3, section=secp)
+            # share of group 1 among those still at risk at the stop, both designs
+            sh2 = []
+            for s in range(5):
+                rng = np.random.default_rng(84_300_000 + s)
+                T = np.concatenate([rng.exponential(1 / psi, size=(REPS, D)), rng.exponential(1.0, size=(REPS, D))], axis=1)
+                stop = np.sort(T, axis=1)[:, D - 1:D]
+                alive = T > stop
+                sh2.append(float(np.mean(alive[:, :D].sum(axis=1) / alive.sum(axis=1))))
+            show('share group 1 at stop, 2D', float(np.median(sh2)), 2, section=secp)
+            show('share group 1 at stop, 10D', float(np.median(share1)), 2, section=secp)
+            # power predicted with the exact (unlinearized) drift per death at balanced risk sets
+            pred = float(stats.norm.cdf(math.sqrt(D) * (1 - psi) / (1 + psi) - ZA))
+            show('predicted power exact drift', pred, 3, section=secp)
+            show('drift exact', (psi - 1) / (2 * (1 + psi)), 4, section=secp)
+            show('drift linear', math.log(psi) / 4, 4, section=secp)
 
 # ------------------------------------------------------------------ 7. worked problems
 print('7. worked problems')
