@@ -811,3 +811,29 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # problems; writes data/censoring-and-survival-functions.json (system Python, a few
                                          # seconds)
     Figures: tools/figures/life-tables.py, tools/figures/censoring-and-survival-functions.py (system Python).
+
+## Survival Analysis unit: the Cox proportional hazards model, parametric survival models (writer C)
+
+    coxcore.py                           # NumPy-only fitter for the unit: Cox partial likelihood with Breslow, Efron and
+                                         # exact discrete ties (elementary symmetric polynomials by the Gail-Lubin-Rubinstein
+                                         # recursion), delayed entry, Breslow baseline, Schoenfeld residuals, score test of
+                                         # beta(t) = beta + theta g(t) (matches R survival 3.8.3 cox.zph); Kaplan-Meier;
+                                         # exponential and Weibull (profile in the shape) maximum likelihood
+    cox-proportional-hazards-model.py    # validation on Therneau's test data 1 (closed forms) and the SAS PHREG rat example;
+                                         # NHANES 1999-2000 cohort (survcovars.nhanes_1999_cohort(), 4,114 adults, 1,240
+                                         # deaths): three tie methods (R coefficients asserted), hazard ratios, score = log-rank
+                                         # (diabetes), Breslow baseline and 10-year survival, PH score tests and log-minus-log
+                                         # gaps, age as the time scale (RIDAGEEX, delayed entry); non-collapsibility: exact
+                                         # marginal hazard ratio, limit of the estimate by quadrature, simulation (seeds
+                                         # 71,000,001-71,000,030, n = 2,000); worked problems; writes
+                                         # data/cox-proportional-hazards-model.json (system Python, about 3 min)
+    parametric-survival-models.py        # type II pivot (seeds 82,000,001-82,000,030); exponential rate and four intervals;
+                                         # Weibull by the profile; exponential, Weibull, Gompertz, log-logistic, log-normal
+                                         # regressions on time since examination and on age (delayed entry), AIC; Cox-Snell
+                                         # residuals; Gompertz fit to the 2019 U.S. life table; piecewise exponential as
+                                         # Poisson regression (yearly pieces; monthly pieces = Breslow Cox); simulations of
+                                         # the median, Kaplan-Meier vs exponential/Weibull MLE, right and wrong models
+                                         # (seeds 81,000,001-, 81,100,001-, 83,000,001-, 84,000,001-, 30 x 1,000 samples of
+                                         # 200) and interval coverage for a rate (85,000,001-); worked problems; writes
+                                         # data/parametric-survival-models.json (system Python, about 1 to 4 min)
+    Figures: tools/figures/cox-proportional-hazards-model.py, tools/figures/parametric-survival-models.py (system Python).
