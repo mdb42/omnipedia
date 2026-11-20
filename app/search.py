@@ -469,8 +469,8 @@ class SearchIndex:
             scored.append((-len(found), i, p))
         scored.sort(key=lambda x: (x[0], x[1]))
         picked = sorted((x for x in scored[:k] if x[0] < 0 or not want), key=lambda x: x[1]) or scored[:1]
-        return [{**{key: p[key] for key in ('heading', 'anchor')},
-                 'text': trim(' '.join(p['text'].split()), want, width)} for _, _, p in picked]
+        return [{**{key: p[key] for key in ('heading', 'anchor')}, 'index': i,
+                 'text': trim(' '.join(p['text'].split()), want, width)} for _, i, p in picked]
 
     def _phrase_ok(self, phrase, doc, fields=FIELDS, stops=()):
         """Phrase check by position. Positions count stop words, so a stop word

@@ -156,7 +156,7 @@ def version():
 
 
 def _wants_json():
-    return request.path.startswith('/api/')
+    return request.path.startswith('/api/') or request.path == '/mcp'
 
 
 @app.errorhandler(404)

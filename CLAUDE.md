@@ -97,6 +97,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - JSON API for assistants (the user's chatbot): `/api/search?q=&section=&limit=` (pages with their
     best passages) and `/api/page/<slug>?offset=&max_chars=` (a page section by section), described
     for tool use at `/openapi.json`; `/privacy` covers it. Keep the schema in `app/routes.py` in step.
+    `/api/browse/<slug>` gives the structure (courses, collections, units, reading order) and
+    `/api/page/<slug>?outline=1` or `?section=N` a page's outline or one section (`app/assistant.py`).
+    The same as MCP tools at `/mcp` (`app/mcp.py`: stateless Streamable HTTP, JSON responses, no auth;
+    search and fetch in the shape ChatGPT plugins expect); its `INSTRUCTIONS` are the assistant's guidance.
+    `/api/*` and `/mcp` are limited to 120 requests a minute per client (`app/ratelimit.py`).
+    Tests: `tools/test_mcp.py`.
   - Crawlers and agents (`app/crawlers.py`): `/robots.txt` (all welcome; search, API and bulk files
     disallowed), `/sitemap.xml` (every public page and indexable work, `<lastmod>` from git dates that
     `app/lastmod.py` writes to the gitignored `app/content/.lastmod.json` in CI and deploy; no file, no
