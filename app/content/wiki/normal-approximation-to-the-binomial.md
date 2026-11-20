@@ -34,7 +34,7 @@ This is the definition the National Center for Health Statistics used for the sa
 | Men aged 18 to 39 | 822 | 261 | 0.3175 |
 | Women aged 18 to 39 | 874 | 128 | 0.1465 |
 
-As in the earlier units, these adults are treated as a finite population to draw samples from. Its true proportions are known, so every method can be checked against the truth. That is a teaching device. NHANES is a complex survey that oversamples some groups, and national estimates need its sampling weights. For ages 18 to 39 the published weighted prevalence is 22.4% (Ostchega et al., 2020), close to the unweighted 0.2294 here. For all adults, though, the unweighted share, 0.5475, is well above the published crude 48.2%, because older adults are oversampled.
+As in the earlier units, these adults are treated as a finite population to draw samples from. Its true proportions are known, so every method can be checked against the truth. That is a teaching device. NHANES is a complex survey that oversamples some groups, and national estimates need its [[survey-weights|sampling weights]]. For ages 18 to 39 the published weighted prevalence is 22.4% (Ostchega et al., 2020), close to the unweighted 0.2294 here. For all adults, though, the unweighted share, 0.5475, is well above the published crude 48.2%, because older adults are oversampled.
 
 The young adults, with $p = 0.2294$, are the population for the rest of this article.
 

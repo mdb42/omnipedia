@@ -184,7 +184,7 @@ The maximum has log-likelihood $-1{,}904.7$, below the logit fit's $-1{,}873.6$ 
 
 *Cited:* the framework and its name (Nelder and Wedderburn, 1972, from the abstract); the remark on logistic regression's advantages (Efron and Hastie, 2016, Section 8.2, p. 120) and the bioassay derivation of probit analysis (their Section 8.5, eqs. 8.50 and 8.51).
 
-*Computed on the unit's data:* the fits of the five links to the six groups and four links to the 5,107 adults, by `glmdata.fit` (Newton's method; Fisher scoring gives the same estimates); the scale-specific effects within each age band; the boundary maximum of the identity link. These describe these adults as a finite population, without the survey weights, and are not tests: whether the probit link or an interaction is supported beyond chance is a question for the deviance article. Every number is computed and checked against this page by `tools/experiments/statistics/link-functions.py`, and the figure is drawn by `tools/figures/link-functions.py`.
+*Computed on the unit's data:* the fits of the five links to the six groups and four links to the 5,107 adults, by `glmdata.fit` (Newton's method; Fisher scoring gives the same estimates); the scale-specific effects within each age band; the boundary maximum of the identity link. These describe these adults as a finite population, without the [[survey-weights|survey weights]], and are not tests: whether the probit link or an interaction is supported beyond chance is a question for the deviance article. Every number is computed and checked against this page by `tools/experiments/statistics/link-functions.py`, and the figure is drawn by `tools/figures/link-functions.py`.
 
 ## Worked problems
 

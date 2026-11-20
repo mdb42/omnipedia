@@ -18,7 +18,7 @@ Two samples are **paired** when each observation in one sample corresponds to ex
 - **Self-pairing.** The same subject is measured twice. Examples are before and after a treatment, under each of two treatments in a crossover trial (the sleep trial), with each of two instruments, or on the left and right eye. Each subject serves as their own comparison.
 - **Matching.** Different subjects are deliberately paired so that the two members are alike in characteristics that affect the outcome, such as age and sex. One member of each pair receives each treatment. Twins are the extreme case.
 
-Two samples are **independent** when there is no such correspondence. The subjects in one group have nothing to do with the subjects in the other, and the groups may have different sizes. Any observation in the first group could be compared with any in the second equally well. A trial that randomizes patients to one drug or the other produces independent samples, and so does a survey comparing men with women.
+Two samples are **independent** when there is no such correspondence. The subjects in one group have nothing to do with the subjects in the other, and the groups may have different sizes. Any observation in the first group could be compared with any in the second equally well. A trial that randomizes patients to one drug or the other produces independent samples (each patient's outcome under the other drug is never observed, the starting point of [[potential-outcomes|Potential Outcomes and the Average Treatment Effect]]), and so does a survey comparing men with women.
 
 Which kind of data a study has is settled by how the data were collected, not by looking at the numbers. Two columns of equal length are not paired unless the rows mean something.
 
@@ -193,7 +193,7 @@ The size of the effect can be computed exactly. For a paired design with $n$ pai
 
 The break-even correlation is 0.11 for this design and 0.03 for a larger one (30 pairs, a difference of half a standard deviation), because the loss of degrees of freedom matters less as $n$ grows. Measurements on the same person are usually correlated far more strongly than that: 0.80 for the sleep data and 0.96 for repeated blood pressure readings.
 
-The practical lesson is that self-pairing almost always pays, while matching pays only when the matching variables are related to the outcome. Matching on characteristics that do not predict the outcome produces pairs with $\rho$ near zero. The analysis then pays the price in degrees of freedom for nothing.
+The practical lesson is that self-pairing almost always pays, while matching pays only when the matching variables are related to the outcome. Matching on characteristics that do not predict the outcome produces pairs with $\rho$ near zero. The analysis then pays the price in degrees of freedom for nothing. [[factorial-and-block-designs|Blocking and Factorial Designs]] reaches the same lesson for randomized experiments without a normal model: pairs formed on an irrelevant variable gain nothing on average.
 
 A paired design can also be less convenient in ways that have nothing to do with variance.
 

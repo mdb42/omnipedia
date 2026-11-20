@@ -188,7 +188,7 @@ That is a ratio of $0.1612/0.1306 = 1.23$ to the never smokers. The crude excess
 
 {{figure: smoking-age.svg | Left: the age distributions of never smokers and former smokers among the NHANES adults; former smokers are concentrated in the oldest group. Right: the probability of diagnosed diabetes within each age group. Notice that the gaps on the right are small compared with the overall comparison of 22.9% against 13.1%. Former smokers have more diabetes at every age, but the overall figure weights the oldest group, where diabetes is commonest, far more heavily for former smokers.}}
 
-A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980, §3.4) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] adjust risk ratios for it.
+A **confounder** is a variable that is associated with the exposure (here, smoking history) and, separately, with the outcome (diabetes), and so can distort the comparison of the outcome between exposure groups. Breslow and Day (1980, §3.4) give the epidemiologist's treatment. Age is the classic confounder. That is why [[rates-and-standardization|Rates and Standardization]] adjusts death rates for it, and why the Mantel–Haenszel methods of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]] adjust risk ratios for it. [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] defines confounding by a common cause in a causal diagram, and under its diagram reads the two standardized ratios, 1.23 and 1.200, as effects among never smokers and among former smokers.
 
 ### When a comparison reverses
 
@@ -215,7 +215,7 @@ This is the logic of randomization in a clinical trial. Assigning treatment by c
 ### Two cautions
 
 - The data are cross-sectional, recording smoking and diabetes at the same visit, so they cannot show which came first. Some former smokers may have quit after their diagnosis. That would raise diabetes among former smokers for a reason that has nothing to do with smoking's effects.
-- Adjusting for age removes only the confounding by age. Former and never smokers differ in sex, weight and much else, and the ratio of 1.23 is not an estimate of the effect of having smoked. Adjusting for several variables at once is the work of regression models such as [[logistic-regression|Logistic Regression]].
+- Adjusting for age removes only the confounding by age. Former and never smokers differ in sex, weight and much else, and the ratio of 1.23 is not an estimate of the effect of having smoked. Adjusting for several variables at once is the work of regression models such as [[logistic-regression|Logistic Regression]], or of the propensity score of [[propensity-scores|Matching and Propensity Scores]].
 
 ## Summary
 

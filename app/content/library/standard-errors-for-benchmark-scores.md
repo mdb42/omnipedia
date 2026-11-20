@@ -78,6 +78,8 @@ $$\operatorname{Cov}(s_i, s_k) = \frac{1}{N(N-1)}\sum_{j \ne l}(v_j - \mu)(v_l -
 
 The variance of the sum of the $n$ draws is $n\sigma^2 + n(n-1)\big(-\sigma^2/(N - 1)\big) = n\sigma^2\,\frac{N - n}{N - 1}$, and dividing by $n^2$ gives the result. $\blacksquare$
 
+The factor is the finite population correction of survey sampling; [[survey-sampling-designs|Survey Sampling Designs]] proves the same result with indicators of inclusion and builds stratified and cluster designs on it.
+
 For 1,000 of the 14,042 questions the correction factor on the standard error is $\sqrt{(14{,}042 - 1{,}000)/14{,}041} = 0.9638$. At Llama 3 (70B)'s accuracy the standard error of the subset's accuracy, as an estimate of its accuracy on all 14,042, is 1.25 points instead of 1.30. When $n = N$ the variance is 0, the first reading above.
 
 The correction answers a different question from the uncorrected formula. With it, the target is the accuracy on the full 14,042, which a full run would give exactly. Without it, the target is the super-population accuracy, and a subset of 1,000 and the full set are both samples from it. The evaluator must decide which target the subset stands for; most reports intend the second and should omit the factor.

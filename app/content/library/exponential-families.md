@@ -248,7 +248,7 @@ The variance functions $1$, $\mu$, $\mu^2$, $\mu^3$ are powers of the mean, and 
 
 *Stated, not proved:* that $A$ is infinitely differentiable with Hessian $\operatorname{Cov}(\mathbf{T})$ (Efron and Hastie, 2016, eqs. 5.56 and 5.57; only the directional form is proved and used here); that, among families whose support does not depend on the parameter, only exponential families have sufficient statistics of fixed dimension (Efron and Hastie, 2016, p. 66); Morris's classification of the families with quadratic variance functions (from the paper's abstract).
 
-*Computed on the unit's data:* the Bernoulli quantities for the diabetes indicator; the gamma fit to body mass index by Newton's method in the natural parameters, against the method of moments; the divergence between two age-and-obesity groups. These describe these 5,107 adults, treated as a finite population as in the other units; the survey's sampling weights are ignored. Every number is computed and checked against this page by `tools/experiments/statistics/exponential-families.py`.
+*Computed on the unit's data:* the Bernoulli quantities for the diabetes indicator; the gamma fit to body mass index by Newton's method in the natural parameters, against the method of moments; the divergence between two age-and-obesity groups. These describe these 5,107 adults, treated as a finite population as in the other units; the survey's [[survey-weights|sampling weights]] are ignored. Every number is computed and checked against this page by `tools/experiments/statistics/exponential-families.py`.
 
 ## Worked problems
 

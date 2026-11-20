@@ -21,7 +21,7 @@ Without a common variance there is nothing to pool. The natural statistic estima
 
 $$t = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}.$$
 
-The square of its denominator is an unbiased estimate of the true variance of the difference whatever the two variances are, since $E[S_1^2/n_1 + S_2^2/n_2] = \sigma_1^2/n_1 + \sigma_2^2/n_2$. The difficulty is its distribution. For normal populations, the square of the denominator is
+The square of its denominator is an unbiased estimate of the true variance of the difference whatever the two variances are, since $E[S_1^2/n_1 + S_2^2/n_2] = \sigma_1^2/n_1 + \sigma_2^2/n_2$. (In a randomized experiment on a fixed set of units the same formula is Neyman's variance estimator, which [[potential-outcomes|Potential Outcomes and the Average Treatment Effect]] proves conservative.) The difficulty is its distribution. For normal populations, the square of the denominator is
 
 $$\frac{S_1^2}{n_1} + \frac{S_2^2}{n_2} = \frac{\sigma_1^2}{n_1(n_1 - 1)}\,V_1 + \frac{\sigma_2^2}{n_2(n_2 - 1)}\,V_2,$$
 

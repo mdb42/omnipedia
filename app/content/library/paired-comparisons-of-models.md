@@ -17,7 +17,7 @@ For question $i$, let $s_{Ai}$ and $s_{Bi}$ be the two models' scores and $d_i =
 
 $$\operatorname{Var}(d) = \sigma_A^2 + \sigma_B^2 - 2\sigma_{AB},$$
 
-with $\sigma_{AB} = \operatorname{Cov}(s_A, s_B)$, proved in [[paired-samples-t-test|The Paired Samples t-Test]]. An analysis that treats the two scores as independent uses $\sigma_A^2 + \sigma_B^2$ instead. When the covariance is positive, that overstates the variance of the difference, and the unpaired test loses power. When it is negative, it understates the variance, and the unpaired test rejects too often.
+with $\sigma_{AB} = \operatorname{Cov}(s_A, s_B)$, proved in [[paired-samples-t-test|The Paired Samples t-Test]]. An analysis that treats the two scores as independent uses $\sigma_A^2 + \sigma_B^2$ instead. When the covariance is positive, that overstates the variance of the difference, and the unpaired test loses power. When it is negative, it understates the variance, and the unpaired test rejects too often. Running both models on every question is the limit of blocking in experimental design, each question a block that receives both treatments ([[factorial-and-block-designs|Blocking and Factorial Designs]]).
 
 What is the covariance made of? Recall the decomposition of [[standard-errors-for-benchmark-scores|the first article]]: $s_{Ai} = x_{Ai} + \epsilon_{Ai}$, where $x_{Ai}$ is model A's conditional mean on question $i$ and $\epsilon_{Ai}$ the randomness of one answer.
 

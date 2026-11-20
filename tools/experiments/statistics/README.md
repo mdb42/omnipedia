@@ -635,3 +635,69 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # with scikit-learn, about 1 min)
     Figures: tools/figures/bayesian-information-criterion.py and cross-validation-theory.py read
     data/bayesian-information-criterion.json and data/cross-validation-theory.json, written by the two scripts.
+
+## Study Design, Sampling and Causal Inference unit: confounding and causal diagrams, propensity scores (writer B)
+
+    confounding-and-causal-diagrams.py   # former vs never smokers and diabetes (probdata.nhanes_risk(), 4,200 adults): crude,
+                                         # g-formula with three standard populations, Mantel-Haenszel, age-sex and
+                                         # age-sex-BMI standardization; d-separation by the moralized ancestral graph and
+                                         # every backdoor set of Pearl's (1995) Fig. 2; Berkson's noisy-or odds ratio (exact)
+                                         # and selection on a sum of normals (exact, and seeds 26,000,000 + 0..29); M-bias
+                                         # and mediator coefficients in linear models (exact, and seeds 27,000,000 and
+                                         # 28,000,000 + 0..29); worked problems (system Python, about 5 s); writes
+                                         # data/confounding-and-causal-diagrams.json and -berkson.npz for the figures
+    propensity-scores.py                 # the same 4,200 adults with DEMO_J race, education and income: cells of the full
+                                         # cross-classification, logistic score (18 terms), overlap, balance, crude /
+                                         # regression / Hajek IPW / AIPW / quintile subclasses / 1-NN matching / ATT weights,
+                                         # bootstrap (500, seed 31,000,000), E-values; simulations with known truth (seeds
+                                         # 30,000,000 + 0..29, 2,000 units, each working model right or wrong) and poor
+                                         # overlap with trimming (seeds 32,000,000 + 0..29); exact checks and worked problems
+                                         # (system Python, about 10 s); writes data/propensity-scores-nhanes.npz and -sim.npz
+    Figures: tools/figures/confounding-and-causal-diagrams.py and propensity-scores.py (system Python).
+
+## Study Design, Sampling and Causal Inference unit: potential outcomes, randomized experiments, blocking and factorial designs (writer A)
+
+    build_cranfield_science_table.py     # writes data/cranfield-science-table.json: AP of the 225 Cranfield queries under the
+                                         # eight BM25 configurations (stemming x length normalization b = 0.75/0 x stop list)
+                                         # plus TF-IDF AP, relevant documents and query terms (needs ir_datasets and NLTK:
+                                         # .venv or rag-venv; about 15 s). The other three scripts read only the JSON.
+    causaldata.py                        # shared module, not run: science() and stemming() (Y(1) = stemmed '111',
+                                         # Y(0) = unstemmed '011'), Neyman's exact variance, complete-randomization draws,
+                                         # difference in means and Neyman's variance estimator for many assignments at once
+    potential-outcomes.py                # the science table; the running experiment (seed 2026, 113 stemmed); exact V and
+                                         # E[V-hat], the bound; 30 seeds (41,000,000 + s) x 20,000 assignments for bias,
+                                         # variance and coverage; the superpopulation (42,000,000 + s); regression adjustment
+                                         # on TF-IDF AP, fixed slopes exact, Lin and pooled OLS simulated (43,000,000 + ...);
+                                         # worked problems exact (NumPy, about 1 min)
+    randomized-experiments.py            # balance of covariates and potential outcomes (51,000,000 + s); FRT on the running
+                                         # experiment and its power (52,000,000; 53,000,000 + s); the weak null: Theorem 3
+                                         # exact, FRT levels with the difference in means and studentized (54,000,000 + ...);
+                                         # test inversion (55,000,000; 56,000,000 + s); Bernoulli vs complete randomization
+                                         # exact; worked problems (NumPy, about 8 min)
+    factorial-and-block-designs.py       # first 224 queries: blocks of 28 by TF-IDF AP, relevant documents, query terms,
+                                         # a dealt ("perverse") blocking, random partitions (61,000,000 + s); blocked and
+                                         # paired simulations (62,000,000 + s; 63,000,000 + s); the 2 x 2 x 2 factorial,
+                                         # exact variances and simulation, one factor at a time (64,000,000 + s); worked
+                                         # problems exact incl. all 2,520 assignments of a 2 x 2 design (NumPy, about 15 s)
+    Figures: tools/figures/factorial-and-block-designs.py (reads the science table) and
+    tools/figures/randomized-experiments.py (reads data/randomized-experiments.json, written by
+    randomized-experiments.py), system Python.
+
+## Study Design, Sampling and Causal Inference unit: survey sampling designs and survey weights (writer C)
+
+    survey-sampling-designs.py           # the 5,182 adults of ../data-science/psdata.population() as a finite population
+                                         # (no weights): simple random sampling, n = 300 (seeds 0-29 x 2,000 samples);
+                                         # stratified by age group, proportional and Neyman allocation (1,000 + s); one-stage
+                                         # cluster sampling of 30 equal clusters of 118 (kept with default_rng(20261119)),
+                                         # n = 5 (2,000 + s); two-stage, 6 of the 30 pseudo-PSUs x 50 adults, unbiased and
+                                         # ratio estimators and the with-replacement variance estimator (3,000 + s); exact
+                                         # design effects for m = 1..118; intraclass correlations of the pseudo-PSUs and the
+                                         # cost model; worked problems in exact arithmetic (system Python, about 35 s)
+    survey-weights.py                    # an exact four-unit design (Horvitz-Thompson, Sen-Yates-Grundy, Hajek); NHANES
+                                         # weighted vs unweighted with WTMEC2YR and the masked variance units (Taylor and
+                                         # jackknife SEs, design effects, Kish factors) for hypertension, systolic pressure,
+                                         # BMI, obesity, diabetes, smoking, the former/never-smoker relative risk and three
+                                         # regressions of pressure on age (OLS/WLS contrast by jackknife); a pseudo-population
+                                         # of 116,969 (each adult copied round(w/2,000) times): stratified and Poisson samples
+                                         # of about 1,000 (seeds 0-29 x 2,000; regressions 500 per seed) (system Python,
+                                         # about 1.5 min)

@@ -155,7 +155,7 @@ and the denominator is the sum of the weights. The same estimator is computed by
 
 $$\widehat{\text{OR}}_{\text{MH}} = \frac{128.860}{99.955} = 1.289, \qquad \widehat{\text{RR}}_{\text{MH}} = \frac{167.917}{139.013} = 1.208.$$
 
-Adjusting for age, in three broad groups, removes most of the crude association. The relative risk falls from 1.756 to 1.208, close to the 1.23 found by direct standardization in that article. The weights favor the oldest group, which has the most diabetic adults and so the most information: its weights are 107.752 of the 139.013 for the relative risk and 73.373 of the 99.955 for the odds ratio.
+Adjusting for age, in three broad groups, removes most of the crude association. The relative risk falls from 1.756 to 1.208, close to the 1.23 found by direct standardization in that article. The two adjustments answer slightly different questions: [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] shows that each standard population defines its own effect, while the Mantel–Haenszel weights are chosen for precision. The weights favor the oldest group, which has the most diabetic adults and so the most information: its weights are 107.752 of the 139.013 for the relative risk and 73.373 of the 99.955 for the odds ratio.
 
 ### Intervals and a test for the summary
 

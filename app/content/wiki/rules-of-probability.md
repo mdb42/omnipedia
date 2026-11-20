@@ -298,7 +298,7 @@ The dice give the same lesson: "sum 7" and "doubles" are mutually exclusive, eac
 
 ## A note on the population
 
-The probabilities in this article are exact proportions of a finite list of 5,107 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's sampling weights, which this course sets aside, as the earlier units did. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
+The probabilities in this article are exact proportions of a finite list of 5,107 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's [[survey-weights|sampling weights]], which this course sets aside, as the earlier units did. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
 
 ## Summary
 

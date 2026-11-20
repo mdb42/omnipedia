@@ -25,7 +25,7 @@ Two settings are used, and each result says which.
 
 K-fold cross-validation divides the $n$ observations at random into $K$ folds, fits the rule without each fold in turn, and averages the squared errors of the held-out predictions: $\mathrm{CV}_K = \frac1n\sum_i e_i$, with $e_i = (y_i - \hat f^{-\kappa(i)}(\mathbf{x}_i))^2$ and $\kappa(i)$ the fold of observation $i$. Leave-one-out is $K = n$.
 
-**Data.** The NHANES adults are the unit's population, the 5,176 adults of the unit's file with a systolic reading and a body mass index, aged 18 to 80, treated as a finite population (no survey weights). Age is rescaled to $t = (\text{age} - 49)/31$ and polynomials are fitted in the Legendre basis, as in [[bayesian-information-criterion|the BIC article]]. The diabetes data are the 442 patients and ten baseline inputs of Efron, Hastie, Johnstone and Tibshirani (2004), as in [[model-selection|Model Selection]]. Every number is computed by `tools/experiments/statistics/cross-validation-theory.py`.
+**Data.** The NHANES adults are the unit's population, the 5,176 adults of the unit's file with a systolic reading and a body mass index, aged 18 to 80, treated as a finite population (no [[survey-weights|survey weights]]). Age is rescaled to $t = (\text{age} - 49)/31$ and polynomials are fitted in the Legendre basis, as in [[bayesian-information-criterion|the BIC article]]. The diabetes data are the 442 patients and ten baseline inputs of Efron, Hastie, Johnstone and Tibshirani (2004), as in [[model-selection|Model Selection]]. Every number is computed by `tools/experiments/statistics/cross-validation-theory.py`.
 
 ## Leave-one-out for linear smoothers
 

@@ -340,7 +340,7 @@ with $p = 0.0128$. The conclusion is the same as the classical test's at the 0.0
 
 ## Beyond one factor
 
-The one-way analysis of variance is a special case of linear regression: regress the response on indicator variables for the groups, and the fitted values are the group means, the regression's $R^2$ is $\eta^2$ and its overall $F$ statistic is the ANOVA $F$. That view carries the method to observations classified by two factors at once, with a sum of squares and an $F$ test for each factor and for their interaction. [[two-way-analysis-of-variance|Two-Way Analysis of Variance]] proves the regression identities and the two-way partition of the sum of squares, and works an example on age group and sex.
+The one-way analysis of variance is a special case of linear regression: regress the response on indicator variables for the groups, and the fitted values are the group means, the regression's $R^2$ is $\eta^2$ and its overall $F$ statistic is the ANOVA $F$. That view carries the method to observations classified by two factors at once, with a sum of squares and an $F$ test for each factor and for their interaction. [[two-way-analysis-of-variance|Two-Way Analysis of Variance]] proves the regression identities and the two-way partition of the sum of squares, and works an example on age group and sex. When an experimenter assigns the levels of several factors at random, or groups similar units into blocks first, [[factorial-and-block-designs|Blocking and Factorial Designs]] gives the design-based analysis.
 
 ## Worked problems
 
