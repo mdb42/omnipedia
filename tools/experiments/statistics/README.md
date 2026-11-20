@@ -745,7 +745,7 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # n = 52, 261 (seeds 1-30 x 1,000); plug-in forecast-interval coverage (101-130);
                                          # Iowa 2014-2018 regression with ARMA(p <= 3, q <= 2) errors, AICc, Ljung-Box on
                                          # innovations, 2019 forecasts (52 weeks ahead and one step ahead) vs independent
-                                         # errors and the seasonal naive method (system Python, about 30 s)
+                                         # errors and the seasonal naive method (system Python, about 5 min)
     Figures: tools/figures/autocorrelation-and-stationarity.py, tools/figures/arma-models.py (system Python).
 
 ## Stochastic Processes and Time Series unit: Markov chains, hidden Markov models (writer A)

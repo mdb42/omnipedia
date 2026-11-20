@@ -153,20 +153,42 @@ class RegArma:
         m2ll = n * math.log(2 * math.pi * s2) + logdet + n
         return m2ll, beta, s2, R
 
-    def fit(self, starts=None):
+    def fit(self, starts=None, n_random=12, seed=0, min_root=1.01):
+        """Nelder-Mead from three fixed starts (0, +0.5, -0.5 in the transformed coordinates) plus n_random
+        seeded starts uniform on (-2, 2); keeps the best. self.start_values holds every start's -2 ln L.
+        Only parameters whose AR and MA polynomial roots all have modulus >= min_root are searched (a margin
+        from the unit circle; min_root=1.0 removes it)."""
         k = self.p + self.q
+        self.start_values = []
         if k == 0:
             m2ll, beta, s2, R = self.profile(np.zeros(0), np.zeros(0))
             self.phi, self.theta = np.zeros(0), np.zeros(0)
         else:
             best = None
-            for u0 in (starts or [np.zeros(k), np.full(k, 0.5), np.full(k, -0.5)]):
-                f = lambda u: self.profile(*self.unpack(np.clip(u, -6, 6)))[0]
+            if starts is None:
+                rng = np.random.default_rng(seed)
+                starts = [np.zeros(k), np.full(k, 0.5), np.full(k, -0.5)] + \
+                    [rng.uniform(-2, 2, k) for _ in range(n_random)]
+            def f(u):
+                # |partial autocorrelation| <= tanh(4) = 0.99933: keeps the psi sums short; an
+                # ill-conditioned covariance matrix scores +inf
+                try:
+                    ph, th = self.unpack(np.clip(u, -4, 4))
+                    for poly in (np.r_[-ph[::-1], 1.0], np.r_[th[::-1], 1.0]):
+                        rts = np.roots(poly) if len(poly) > 1 else np.zeros(0)
+                        if len(rts) and np.min(np.abs(rts)) < min_root:
+                            return np.inf
+                    return self.profile(ph, th)[0]
+                except (np.linalg.LinAlgError, ValueError, AssertionError):
+                    return np.inf
+
+            for u0 in starts:
                 r = optimize.minimize(f, u0, method='Nelder-Mead',
-                                      options={'xatol': 1e-7, 'fatol': 1e-9, 'maxiter': 20000, 'maxfev': 20000})
+                                      options={'xatol': 1e-6, 'fatol': 1e-8, 'maxiter': 20000, 'maxfev': 20000})
+                self.start_values.append(float(r.fun))
                 if best is None or r.fun < best.fun:
                     best = r
-            self.phi, self.theta = self.unpack(np.clip(best.x, -6, 6))
+            self.phi, self.theta = self.unpack(np.clip(best.x, -4, 4))
             m2ll, beta, s2, R = self.profile(self.phi, self.theta)
         self.m2ll, self.beta, self.s2, self.R = m2ll, beta, s2, R
         self.npar = self.X.shape[1] + self.p + self.q + 1

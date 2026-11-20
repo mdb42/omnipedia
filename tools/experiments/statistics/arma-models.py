@@ -2,7 +2,7 @@
 Series).
 
 System Python (NumPy, SciPy; pandas for the NCHS loader). statsmodels is not installed in either Python, so
-every estimator is written out here and in tstools.py. Runs in about three minutes.
+every estimator is written out here and in tstools.py. Runs in about five minutes (the Iowa fits use 15 starts each, and a second set of 8 to check them).
 
 Part 1 (exact checks): autocovariances of an AR(1), an MA(2) and an AR(2) from the psi weights against the
   closed forms and the Yule-Walker recursion; the PACF of the AR(2) by Durbin-Levinson; Durbin-Levinson
@@ -125,9 +125,10 @@ def sim_ar1(rng, phi, n, reps, sigma=1.0):
     return x
 
 
-def ar1_estimates(x):
+def ar1_estimates(x, center=None):
+    """center=None: remove the sample mean; otherwise remove the given known mean."""
     n = x.shape[1]
-    d = x - x.mean(axis=1, keepdims=True)
+    d = x - (x.mean(axis=1, keepdims=True) if center is None else center)
     A = np.einsum('ij,ij->i', d, d)                     # sum_t d_t^2
     Bc = np.einsum('ij,ij->i', d[:, 1:], d[:, :-1])     # sum_t d_t d_{t-1}
     yw = Bc / A
@@ -188,26 +189,46 @@ phi, n = 0.9, 261
 H = (1, 4, 13, 52)
 cov_fit = {h: [] for h in H}
 cov_true = {h: [] for h in H}
+cov_mknown = {h: [] for h in H}      # mean known (0), phi and sigma^2 estimated
+cov_pknown = {h: [] for h in H}      # phi known, mean and sigma^2 estimated
+
+
+def s2_of(dd, ph):
+    S = (1 - ph ** 2) * dd[:, 0] ** 2 + np.sum((dd[:, 1:] - ph[:, None] * dd[:, :-1]) ** 2, axis=1)
+    return S / dd.shape[1]
+
+
 for seed in range(101, 131):
     rng = np.random.default_rng(seed)
     x = sim_ar1(rng, phi, n + 52, 1000)
     xt, xf = x[:, :n], x[:, n:]
     _, _, ml = ar1_estimates(xt)
+    _, _, ml0 = ar1_estimates(xt, center=0.0)
     m = xt.mean(axis=1)
     d = xt - m[:, None]
-    S = (1 - ml ** 2) * d[:, 0] ** 2 + np.sum((d[:, 1:] - ml[:, None] * d[:, :-1]) ** 2, axis=1)
-    s2 = S / n
+    s2 = s2_of(d, ml)
+    s20 = s2_of(xt, ml0)
+    phk = np.full(len(m), phi)
+    s2k = s2_of(d, phk)
     for h in H:
-        pred = m + ml ** h * (xt[:, -1] - m)
-        sd = np.sqrt(s2 * (1 - ml ** (2 * h)) / (1 - ml ** 2))
-        cov_fit[h].append(float(np.mean(np.abs(xf[:, h - 1] - pred) <= Z975 * sd)))
+        def cover(mean_, ph_, s2_):
+            pred = mean_ + ph_ ** h * (xt[:, -1] - mean_)
+            sd = np.sqrt(s2_ * (1 - ph_ ** (2 * h)) / (1 - ph_ ** 2))
+            return float(np.mean(np.abs(xf[:, h - 1] - pred) <= Z975 * sd))
+        cov_fit[h].append(cover(m, ml, s2))
+        cov_mknown[h].append(cover(np.zeros_like(m), ml0, s20))
+        cov_pknown[h].append(cover(m, phk, s2k))
         pt = phi ** h * xt[:, -1]
         st = math.sqrt((1 - phi ** (2 * h)) / (1 - phi ** 2))
         cov_true[h].append(float(np.mean(np.abs(xf[:, h - 1] - pt) <= Z975 * st)))
 for h in H:
     a, b = med_iqr(cov_fit[h]), med_iqr(cov_true[h])
-    print(f'h={h}: fitted {a[0]:.3f} ({a[1]:.3f}, {a[2]:.3f}); true {b[0]:.3f}')
-    page.text(f'fc row {h}', f'| {h} | {F(math.sqrt((1 - phi ** (2 * h)) / (1 - phi ** 2)), 2)} | {F(b[0], 3)} | {F(a[0], 3)} | {F(a[1], 3)} to {F(a[2], 3)} |',
+    c0, ck = med_iqr(cov_mknown[h]), med_iqr(cov_pknown[h])
+    print(f'h={h}: fitted {a[0]:.3f} ({a[1]:.3f}, {a[2]:.3f}); true {b[0]:.3f}; mean known {c0[0]:.3f}; phi known {ck[0]:.3f}')
+    if h == 52:
+        chk('mk52', c0[0], 3, near='mean known')
+        chk('pk52', ck[0], 3, near='mean known')
+    page.text(f'fc row {h}', f'| {h} | {F(math.sqrt((1 - phi ** (2 * h)) / (1 - phi ** 2)), 2)} | {F(b[0], 3)} | {F(a[0], 3)} | {F(a[1], 3)} to {F(a[2], 3)} | {F(c0[0], 3)} | {F(ck[0], 3)} |',
               section='Forecasting')
 
 # ---------------------------------------------------------------- Part 4: Iowa
@@ -240,6 +261,10 @@ fits = {}
 for p in range(4):
     for q in range(3):
         fits[(p, q)] = ts.RegArma(ytr, Xtr, p, q).fit()
+        if p + q:
+            # a second, independent set of 8 random starts must not improve the maximum by more than 0.01
+            chk2 = ts.RegArma(ytr, Xtr, p, q).fit(n_random=8, seed=1)
+            assert chk2.m2ll > fits[(p, q)].m2ll - 0.01, ((p, q), chk2.m2ll, fits[(p, q)].m2ll)
 best = min(fits, key=lambda k: fits[k].aicc)
 amin = fits[best].aicc
 assert best == (3, 1)
@@ -262,11 +287,31 @@ chk('sigma 00', math.sqrt(m00.s2), 1, section='Iowa: fitting 2014 to 2018')
 ar_roots = np.roots(np.r_[-m31.phi[::-1], 1.0])
 ma_root = -1 / m31.theta[0]
 print('ARMA(3,1) AR roots', ar_roots, '|.|', np.abs(ar_roots), 'MA root', ma_root)
-neg = ar_roots[np.argmin(np.abs(ar_roots - ma_root))]
-chk('ma root 31', ma_root, 3, near='root')
-chk('ar root near', float(np.real(neg)), 3, near='root')
-chk('ar root imag', abs(float(np.imag(neg))), 3, near='root')
+cpx = ar_roots[np.argmax(np.abs(np.imag(ar_roots)))]
 chk('ar root real pos', float(max(np.real(ar_roots))), 3, near='root')
+chk('ar root cpx re', float(np.real(cpx)), 3, near='root')
+chk('ar root cpx im', abs(float(np.imag(cpx))), 3, near='root')
+chk('ar root cpx mod', abs(cpx), 2, near='modulus')
+chk('ma root 31', ma_root, 3, near='root')
+period = 2 * math.pi / abs(math.atan2(np.imag(cpx), np.real(cpx)))
+print('period of the complex pair (weeks):', period)
+chk('cpx period', period, 1, near='period')
+g31 = ts.arma_acvf(m31.phi, m31.theta, 1.0, 5)
+for h in range(1, 6):
+    chk(f'm31 rho {h}', g31[h] / g31[0], 2, near='lags 1 to 5')
+within = sum(1 for k in fits if fits[k].aicc - amin < 3.3)
+chk('models within 3.3', within, 0, near='within 3.3')
+# without the margin from the unit circle, ARMA(2, 2) reaches a higher likelihood at nearly cancelling roots
+u22 = ts.RegArma(ytr, Xtr, 2, 2).fit(min_root=1.0)
+ar22 = np.abs(np.roots(np.r_[-u22.phi[::-1], 1.0]))
+ma22 = np.abs(np.roots(np.r_[u22.theta[::-1], 1.0]))
+print('ARMA(2,2) without margin:', u22.m2ll, u22.phi, u22.theta, ar22, ma22)
+assert u22.m2ll < fits[(2, 2)].m2ll - 1 and ar22.max() < 1.01
+chk('u22 ar mod', ar22.max(), 3, near='margin')
+chk('u22 ma mod', ma22.min(), 3, near='margin')
+chk('u22 m2ll', u22.m2ll, 2, near='margin')
+chk('u22 aicc diff', amin - u22.aicc, 2, near='margin')
+chk('m2ll 22', fits[(2, 2)].m2ll, 2, near='margin')
 for r in np.abs(ar_roots):
     assert r > 1
 ar11_root, ma11_root = 1 / m11.phi[0], -1 / m11.theta[0]
@@ -279,15 +324,15 @@ for h in (1, 2, 3):
 for lab, m in (('31', m31), ('00', m00), ('11', m11)):
     chk(f'trend {lab}', m.beta[1], 2, section='Iowa: fitting 2014 to 2018')
 # GLS standard error of the trend
-for lab, m in (('31', m31), ('00', m00)):
+se_tr = {}
+for lab, m in (('31', m31), ('00', m00), ('10', m10), ('11', m11)):
     c = linalg.cho_factor(m.s2 * m.R, lower=True)
     Cb = np.linalg.inv(Xtr.T @ linalg.cho_solve(c, Xtr))
     chk(f'trend se {lab}', math.sqrt(Cb[1, 1]), 2, section='Iowa: fitting 2014 to 2018')
     print(lab, 'trend', m.beta[1], 'se', math.sqrt(Cb[1, 1]))
-    if lab == '31':
-        se31 = math.sqrt(Cb[1, 1])
-    else:
-        chk('se ratio %', 100 * (se31 / math.sqrt(Cb[1, 1]) - 1), 0, near='%')
+    se_tr[lab] = math.sqrt(Cb[1, 1])
+for lab in ('10', '31', '11'):
+    chk(f'se ratio % {lab}', 100 * (se_tr[lab] / se_tr['00'] - 1), 0, near='%')
 # residual diagnostics: Ljung-Box on standardized innovations, 10 lags, df 10 - p - q
 for lab, key in (('00', (0, 0)), ('10', (1, 0)), ('11', (1, 1)), ('31', (3, 1))):
     m = fits[key]

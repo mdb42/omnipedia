@@ -1,7 +1,7 @@
 """Numbers for the library article autocorrelation-and-stationarity (statistics collection, unit
 Stochastic Processes and Time Series).
 
-System Python (NumPy, SciPy; pandas for the NCHS loader). Runs in about two minutes.
+System Python (NumPy, SciPy; pandas for the NCHS loader). Runs in about ten seconds.
 
 Part 1 (Iowa): Iowa's 313 weekly death counts 2014-2019 from all causes and from cancer (NCHS dataset
   3yf8-kanr through tstools.iowa()). Sample autocorrelations of the raw series, of the residuals of a
@@ -41,6 +41,8 @@ import tstools as ts  # noqa: E402
 from pagecheck import Page, fmt as F  # noqa: E402
 
 T0 = time.time()
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')     # table rows contain U+2212
 page = Page('autocorrelation-and-stationarity', allow_missing='--draft' in sys.argv)
 chk = page.show
 Z975 = stats.norm.ppf(0.975)
@@ -146,6 +148,17 @@ chk('ev nh', ev_nh, 0, near='smallest eigenvalue')
 chk('g312 nh', g_nh[312], 0, near='lag 312')
 chk('g312 n', g_n[312], 1, near='lag 312')
 
+# random-phase cycle: Var(mean) = |S|^2/(2 n^2) <= 1/(2 n^2 sin^2(w/2)), checked by direct averaging over U
+w = 2 * math.pi / ts.P_YEAR
+for n in (52, 313):
+    tt_ = np.arange(1, n + 1)
+    S = abs(np.exp(1j * w * tt_).sum())
+    us = np.linspace(0, 2 * math.pi, 20001)[:-1]
+    means = np.cos(w * tt_[None, :] + us[:, None]).mean(axis=1)
+    assert abs(np.mean(means ** 2) - S ** 2 / (2 * n * n)) < 1e-12
+    assert S ** 2 / (2 * n * n) <= 1 / (2 * n * n * math.sin(w / 2) ** 2) + 1e-15
+    print(f'random-phase cycle, n = {n}: n Var(mean) = {S ** 2 / (2 * n):.5f}')
+
 # ---------------------------------------------------------------- Part 2: the t-test
 print('=== Part 2: t-test under AR(1) ===')
 PHIS = (-0.5, 0.0, 0.2, 0.5, 0.66, 0.9)
@@ -228,12 +241,15 @@ noise_rows = {}
 for kind in ('normal', 'exponential'):
     for n in (52, 313):
         m1, nv1, outs, bp, lb = [], [], [], [], []
+        nvh = {1: [], 10: [], 20: []}
         for seed in range(201, 231):
             rng = np.random.default_rng(seed * 10 + (n == 313) + 2 * (kind == 'exponential'))
             z = rng.standard_normal((2000, n)) if kind == 'normal' else rng.exponential(1.0, (2000, n)) - 1.0
             r = acf_rows(z, 20)
             m1.append(float(np.mean(r[:, 0])))
             nv1.append(float(n * np.var(r[:, 0])))
+            for hh in nvh:
+                nvh[hh].append(float(n * np.var(r[:, hh - 1])))
             outs.append(float(np.mean(np.abs(r) > Z975 / math.sqrt(n))))
             q_bp = n * np.sum(r[:, :10] ** 2, axis=1)
             q_lb = n * (n + 2) * np.sum(r[:, :10] ** 2 / (n - np.arange(1, 11)), axis=1)
@@ -241,6 +257,10 @@ for kind in ('normal', 'exponential'):
             bp.append(float(np.mean(q_bp > crit)))
             lb.append(float(np.mean(q_lb > crit)))
         noise_rows[(kind, n)] = [med_iqr(v) for v in (m1, nv1, outs, bp, lb)]
+        if kind == 'normal':
+            for hh in nvh:
+                print(f'  n Var r({hh}) at n = {n}: {med_iqr(nvh[hh])}')
+                chk(f'nvar lag {hh} n {n}', med_iqr(nvh[hh])[0], 2, near='falls further as the lag grows', window=400)
         print(kind, n, [tuple(round(u, 4) for u in v) for v in noise_rows[(kind, n)]])
         mm = noise_rows[(kind, n)]
         page.text(f'noise row {kind} {n}', f'| {kind} | {n} | {F(mm[0][0], 3)} | {F(Fr(-1, n), 3)} | {F(mm[1][0], 2)} '
