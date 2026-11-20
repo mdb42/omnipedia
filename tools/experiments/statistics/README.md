@@ -837,3 +837,63 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # 200) and interval coverage for a rate (85,000,001-); worked problems; writes
                                          # data/parametric-survival-models.json (system Python, about 1 to 4 min)
     Figures: tools/figures/cox-proportional-hazards-model.py, tools/figures/parametric-survival-models.py (system Python).
+
+## Statistical Learning Theory unit: empirical risk minimization, concentration inequalities (writer A)
+
+    sltdata.py                           # shared loader for the unit: nhanes_a1c() = NHANES 2017-2018 adults 18+, not
+                                         # pregnant, with HbA1c (GHB_J LBXGH) and DIQ010 in {1,2,3}; y = diagnosed diabetes
+                                         # (5,210 adults, 806 diagnosed); grid_codes() (HbA1c in tenths), erm_threshold(),
+                                         # errors_at() for threshold rules 1{HbA1c >= t}; files hash-checked via statdata
+    empirical-risk-minimization.py       # population risks of all thresholds, eta by HbA1c value, Bayes classifier (427
+                                         # errors) against the best threshold 6.7% (437); ERM over thresholds at m = 20 ...
+                                         # 2,000, 30 seeds (default_rng([20261120, seed, m])) x 1,000 samples: training error,
+                                         # risk, gap, estimation error, fixed-rule gap; memorizer on respondent numbers (exact
+                                         # and simulated); logistic regression's threshold; worked problems; writes
+                                         # data/empirical-risk-minimization.json (system Python, about 15 s once cached)
+    concentration-inequalities.py        # for the 6.7% rule (p = 437/5210): Hoeffding's lemma check; 95% half-widths and
+                                         # test-set sizes by Hoeffding, Bernstein, the Kullback-Leibler bound, the normal
+                                         # approximation and the exact binomial; exact miss probabilities (binomial and
+                                         # hypergeometric) and simulated misses, 30 seeds x 10,000 test sets
+                                         # (default_rng([20261121, seed, n])); McDiarmid for the largest deviation over all
+                                         # thresholds, m = 500, 30 seeds x 2,000 samples (default_rng([20261122, seed, 500]));
+                                         # worked problems; writes data/concentration-inequalities.json (system Python, SciPy,
+                                         # about 15 s once cached)
+    Figures: tools/figures/empirical-risk-minimization.py, tools/figures/concentration-inequalities.py (system Python).
+
+## Statistical Learning Theory unit: PAC learning, the VC dimension (writer B)
+
+    pac-learning.py                      # the 201 grid thresholds on HbA1c (sltdata, 5,210 adults, D uniform): realizable
+                                         # labels 1{x >= 6.5}, exact distribution of the smallest consistent threshold's risk
+                                         # and 30 runs (seeds 116,000,001-116,000,030); agnostic deviations and ERM excess risk
+                                         # on the diagnosed labels, 30 seeds x 9 sizes; discretization; Occam bound with the
+                                         # Elias gamma code (prefix-freeness and Kraft sum checked); no-free-lunch theorem on
+                                         # four points by exact enumeration; worked problems; writes data/pac-learning.json
+                                         # (system Python, about 5 s once cached)
+    vc-dimension.py                      # shattering of thresholds and intervals on the 94 HbA1c values (all pairs; seeded
+                                         # sets from 117,300,000); restriction counts of samples against Sauer's bound (seeds
+                                         # 117,000,001-117,000,030); Sauer-Shelah-Perles on 2,000 random classes over six points
+                                         # (117,100,000); half-spaces and Radon partitions by linear programming (117,200,000);
+                                         # sin(theta x) shattering 2..2^12 exactly; VC bound and finite-grid bound against the
+                                         # largest deviation for thresholds and intervals, 30 seeds x 7 sizes; signed intervals
+                                         # (117,400,000); worked problems; writes data/vc-dimension.json (system Python, SciPy,
+                                         # about 1 min)
+    Figures: tools/figures/pac-learning.py, tools/figures/vc-dimension.py (system Python).
+
+## Statistical Learning Theory unit: Rademacher complexity, why classical bounds do not explain deep networks (writer C)
+
+    rademacher-complexity.py             # sltdata (5,210 adults, D uniform, samples with replacement): exact complexities
+                                         # of thresholds and intervals on small cases by enumeration; Monte Carlo empirical
+                                         # Rademacher complexity (4,000 sign vectors), Massart bounds from the sample's
+                                         # labelings and from Sauer, exact uniform gaps, ERM threshold and the bounds at
+                                         # delta = 0.05, 30 seeds (16,001,001-16,001,030) x m in {50, 200, 1000}; the l2-ball
+                                         # linear class on (1, z_HbA1c, z_age); the margin bound for a hinge fit in the ball
+                                         # ||w|| <= 4; worked problems; writes data/rademacher-complexity.json (system Python,
+                                         # about 7 s once cached)
+    uniform-convergence.py               # exact risk of minimum-norm least squares in the Gaussian weak-features model
+                                         # (D = 100, n = 40) against simulation, 30 seeds (16,002,001-) x 200 training sets;
+                                         # random Fourier features on the scikit-learn digits, n = 300, 30 seeds (16,003,001-);
+                                         # randomization test: one-hidden-layer MLP (512 units, 33,793 parameters) on 1,000
+                                         # digits, true labels and coin flips, 30 seeds (16,004,001-); norms of min-norm
+                                         # interpolators and the margin bound (16,004,501-); worked problems; writes
+                                         # data/uniform-convergence.json (system Python with scikit-learn, about 6 min)
+    Figures: tools/figures/rademacher-complexity.py, tools/figures/uniform-convergence.py (system Python).
