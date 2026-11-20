@@ -74,10 +74,15 @@ show('at risk at 24', int(np.sum(y >= 24)), 0, near='24 months')
 show('deaths by 24', int(np.sum((y <= 24) & (dl == 1))), 0, near='24 months')
 show('naive 1 - d24/n', 1 - np.sum((y <= 24) & (dl == 1)) / n, 4, near='24 months')
 # bounds at 24 months: P(Y > t) <= S(t) <= P(Y > t) + P(Y <= t, delta = 0)
-lo24 = float(np.mean(y > 24)); hi24 = lo24 + float(np.mean((y <= 24) & (dl == 0)))
-show('bound lo 24', lo24, 4, near='bounds')
-show('bound hi 24', hi24, 4, near='bounds')
-show('censored by 24', float(np.mean((y <= 24) & (dl == 0))), 4, near='bounds')
+# sharp lower bound (Theorem 7): P(Y > t) + P(Y = t, delta = 0); width P(Y < t, delta = 0)
+at24 = int(np.sum((y == 24) & (dl == 0)))
+assert int(np.sum((y == 24) & (dl == 1))) == 0
+show('censored at exactly 24', at24, 0, near='exactly 24 months')
+lo24 = float(np.mean(y > 24)) + at24 / n; hi24 = 1 - float(np.mean((y <= 24) & (dl == 1)))
+show('bound lo 24', lo24, 4, near='the bounds are therefore')
+show('bound hi 24', hi24, 4, near='the bounds are therefore')
+show('width 24', float(np.mean((y < 24) & (dl == 0))), 4, near='a width of')
+assert abs(hi24 - lo24 - float(np.mean((y < 24) & (dl == 0)))) < 1e-12
 # exponential MLE: rate = d / sum y (per person-month); per 1,000 person-years
 py = fs(y) / 12
 show('person-years', py, 0, near='person-years')
@@ -135,8 +140,8 @@ def estimators(yc, dc, cpot, t):
         out[f'exp{u}'] = math.exp(-dc.sum() / fs(yc) * u)
         out[f'km{u}'] = km(yc, dc, u)
     # bounds
-    out['lo'] = float(np.mean(yc > t))
-    out['hi'] = out['lo'] + float(np.mean((yc <= t) & (dc == 0)))
+    out['lo'] = float(np.mean(yc > t)) + float(np.mean((yc == t) & (dc == 0)))     # sharp lower bound
+    out['hi'] = 1 - float(np.mean((yc <= t) & (dc == 1)))
     out['cens_frac'] = float(np.mean(dc == 0))
     return out
 
@@ -228,7 +233,8 @@ show('exp(-sum h)', math.exp(-float(sum_h)), 3, section='Worked problems')
 # ------------------------------------------------------------------ figure data
 import json
 curve = {'t': list(range(0, 38)), 'km': [km(y, dl, t) for t in range(0, 38)],
-         'lo': [float(np.mean(y > t)) for t in range(0, 38)],
+         'lo': [float(np.mean(y > t)) + float(np.mean((y == t) & (dl == 0))) for t in range(0, 38)],
+         'asevent': [float(np.mean(y > t)) for t in range(0, 38)],
          'hi': [float(np.mean(y > t)) + float(np.mean((y <= t) & (dl == 0))) for t in range(0, 38)]}
 tt = np.linspace(0, 30, 301)
 curve['ts_t'] = list(tt)

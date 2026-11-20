@@ -274,8 +274,8 @@ def cohort_e0(decline, base_m, base_q0, base_M85):
     mm = base_m * (1 - decline) ** np.arange(85)
     qq = mm / (1 + 0.5 * mm)
     qq[0] = base_q0
-    # beyond 85: the open interval split into single years with constant M85 declining from age 85 on;
-    # approximate: e85 for the cohort = 1/(M85 (1-decline)^85)
+    # the open group's rate, like every other, is the 2019 rate times (1 - decline)^85, so the cohort's
+    # e85 = 1/(M85 (1-decline)^85); the page also gives the figure with the 2019 open rate kept
     return life_table(qq, np.ones(85), a, closing_e=1 / (base_M85 * (1 - decline) ** 85))['e'][0]
 coh = cohort_e0(0.01, m, q0_nchs_formula, M85)
 show('cohort e0 1%', coh, 1, near='1 percent')
@@ -398,6 +398,20 @@ assert r20[0] < 1 and r20[1] < 1 and all(1.02 <= x <= 1.25 for x in r20[2:]), r2
 # q0 ratio about 1 percent
 assert 1.005 < q0_nchs_formula / q0_rate < 1.015
 show('toy T0', T0, 1, section='Worked problems')
+
+# review fixes: cohort closing, the simulation's summary numbers
+show('cohort e85', 1 / (M85 * 0.99 ** 85), 1, near='more years')
+mm_c = m * 0.99 ** np.arange(85)
+qq_c = mm_c / (1 + 0.5 * mm_c); qq_c[0] = q0_nchs_formula
+coh_keep = life_table(qq_c, np.ones(85), a, closing_e=1 / M85)['e'][0]
+show('cohort e0 with 2019 open rate', coh_keep, 1, near='cohort figure would be')
+show('a_const at observed rate', a_const(mA[9], 10), 2, near='observed 2019 rate')
+show('observed rate 75-84', mA[9], 5, near='observed 2019 rate')
+rel = 1 - median_iqr(sd_ratio)[0] / median_iqr(sd_ratio_full)[0]
+assert 0.075 <= rel < 0.085, rel
+cov_drop = median_iqr(cov_full)[0] - median_iqr(cov_main)[0]
+assert 0.0245 <= cov_drop < 0.0255, cov_drop
+show('share reaching 85', ours['l'][85] / 1e5, 2, near="newborns reach 85")
 
 import json
 json.dump({'m_ours': list(m), 'M85': M85, 'm_nchs': list(m_nchs), 'l_ours': list(ours['l']), 'l_nchs': list(NCHS['l']),
