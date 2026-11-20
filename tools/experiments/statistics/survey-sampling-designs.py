@@ -356,10 +356,25 @@ deff_sbp_w = _se ** 2 / (_s2w / _d.sum())
 kish = _d.sum() * math.fsum(_wd ** 2) / math.fsum(_wd) ** 2
 clus_sbp = 1 + (float(mbar) - 1) * icc_sbp
 assert kish * clus_sbp > deff_sbp_w and kish * deff_cl_nh > deff_htn_w
+# the unweighted mean under the same 15 strata and 30 pseudo-PSUs (Corollary 1 with linearized values):
+# its design effect is close to the clustering factor, and the weights add only a small further factor
+_ones = np.ones(len(_P))
+def _deff_unweighted(yv):
+    m_, se_ = ps.taylor_se(yv, _ones, _P.stratum, _P.psu, _d)
+    return se_ ** 2 / (np.var(yv[_d], ddof=1) / _d.sum())
+deff_sbp_u = _deff_unweighted(_y)
+deff_htn_u = _deff_unweighted(_wh)
+assert abs(deff_sbp_u - clus_sbp) < 0.2 and abs(deff_htn_u - deff_cl_nh) < 0.5
+assert deff_sbp_w / deff_sbp_u < 1.3 < kish and deff_htn_w / deff_htn_u < 1.2 < kish
+page.show('deff sbp unweighted', deff_sbp_u, 2, near='Without the weights')
+page.show('weights factor sbp', deff_sbp_w / deff_sbp_u, 2, near='Without the weights')
+page.show('deff htn unweighted', deff_htn_u, 2, section='Worked problems')
+page.show('weights factor htn', deff_htn_w / deff_htn_u, 2, section='Worked problems')
+page.show('icc sbp 5 places', icc_sbp, 5, near='0.01013')
 page.show('deff sbp weighted', deff_sbp_w, 2, near='3.45')
-page.show('kish', kish, 2, near='Unequal weights alone')
-page.show('clustering factor sbp', clus_sbp, 2, near='do not simply multiply')
-page.show('product sbp', kish * clus_sbp, 1, near='do not simply multiply')
+page.show('kish', kish, 2, near="Kish's approximation")
+page.show('clustering factor sbp', clus_sbp, 2, near='Without the weights')
+page.show('product sbp', kish * clus_sbp, 1, near='Without the weights')
 page.show('deff htn weighted', deff_htn_w, 2, section='Worked problems')
 page.show('product htn', kish * deff_cl_nh, 1, section='Worked problems')
 

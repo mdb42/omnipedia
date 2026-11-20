@@ -539,6 +539,11 @@ _msw = math.fsum(math.fsum((_h[i] - _h[i].mean()) ** 2) for i in _g) / (len(_h) 
 _n0 = (len(_h) - np.sum(_sz ** 2) / len(_h)) / (len(_g) - 1)
 _icc = (_msb - _msw) / (_msb + (_n0 - 1) * _msw)
 page.show('clustering factor htn', 1 + (len(_h) / len(_g) - 1) * _icc, 2, near='not a measured component')
+_hu = np.where(elig, np.nan_to_num(P.htn.to_numpy(float)), 0.0)
+_m, _seu = ps.taylor_se(_hu, np.ones(len(P)), strat, psu, elig)
+_deff_u = _seu ** 2 / (np.var(_hu[elig], ddof=1) / elig.sum())
+page.show('htn unweighted design deff', _deff_u, 2, near='Without the weights')
+page.show('htn weights factor', by['htn']['deff'] / _deff_u, 2, near='Without the weights')
 page.show('Poisson variance ratio sbp', pois_ht['sbp'] / pois_hj['sbp'], 0, near='variance about')
 ratios = {r['name']: r['se_t'] / r['se_unw'] for r in rows}
 assert min(ratios, key=ratios.get) == 'diabetes' and max(ratios, key=ratios.get) == 'obese'
