@@ -62,7 +62,7 @@ and the **incidence rate** is
 
 $$\hat\lambda = \frac{\text{new cases}}{\text{person-time at risk}} = \frac{2}{24.5\ \text{person-years}} = 0.0816 \text{ per person-year},$$
 
-or 81.6 cases per 1,000 person-years.
+or 81.6 cases per 1,000 person-years. If the rate is constant, cases over person-time is also the maximum likelihood estimate of the rate of an exponential lifetime observed with incomplete follow-up ([[parametric-survival-models|Parametric Survival Models]], section "The exponential model").
 
 Why not simply report 2 cases among 8 people? The naive proportion 2/8 = 0.25 answers no well-defined question here, because the eight people were not all watched for the same length of time. It is neither a five-year risk, since several people were followed for much less, nor anything per year.
 
@@ -78,7 +78,7 @@ Here is the idea. If cases occur at a constant rate among those still free of th
 
 $$\text{risk}(t) = 1 - e^{-\lambda t} \approx \lambda t \quad \text{when } \lambda t \text{ is small}.$$
 
-The approximation comes from the series $e^{-x} = 1 - x + x^2/2 - \cdots$, which gives $1 - e^{-x} = x - x^2/2 + \cdots$. The risk is below $\lambda t$ for every $t > 0$: the function $x - (1 - e^{-x})$ is zero at $x = 0$ and has the positive derivative $1 - e^{-x}$ for $x > 0$. The shortfall is about $(\lambda t)^2/2$ when $\lambda t$ is small. Breslow and Day (1987, §2.2(b)) use the same conversion, $P = 1 - \exp(-\Lambda)$, to turn cumulative cancer rates over an age range into cumulative risks.
+The approximation comes from the series $e^{-x} = 1 - x + x^2/2 - \cdots$, which gives $1 - e^{-x} = x - x^2/2 + \cdots$. The risk is below $\lambda t$ for every $t > 0$: the function $x - (1 - e^{-x})$ is zero at $x = 0$ and has the positive derivative $1 - e^{-x}$ for $x > 0$. The shortfall is about $(\lambda t)^2/2$ when $\lambda t$ is small. Breslow and Day (1987, §2.2(b)) use the same conversion, $P = 1 - \exp(-\Lambda)$, to turn cumulative cancer rates over an age range into cumulative risks. For a rate that changes with time the conversion holds with the accumulated rate in place of $\lambda t$: $S(t) = e^{-H(t)}$, where $H(t)$ is the integral of the rate up to $t$, as [[censoring-and-survival-functions|Censoring, Survival Functions and Hazards]] proves (Theorem 1).
 
 **Example (a five-year risk).** The hypothetical cohort's rate is 0.0816 per person-year, and its five-year risk is below $5 \times 0.0816 = 0.41$. It is $1 - e^{-5 \times 0.0816} = 0.335$, because people who have already become cases cannot become cases again. Over one year the shrinkage hardly matters: the one-year risk is $1 - e^{-0.0816} = 0.0784$, close to the rate itself.
 
@@ -86,7 +86,7 @@ The formula ignores competing causes of death, which remove people from risk wit
 
 ### The midyear population as person-time
 
-Back to the two states. Vital statistics do not follow individuals, so where is the person-time in a state's death rate? A state's death rate for a calendar year divides that year's deaths by the population on July 1. Suppose the population changes roughly linearly during the year. Then its average over the year is close to its midyear value. If the change is exactly linear, $N(t) = N_0 + ct$ for $t$ from 0 to 1 year, the two are equal: $\int_0^1 (N_0 + ct)\,dt = N_0 + c/2 = N(1/2)$. That average is exactly the person-years lived divided by one year, since the integral adds up the people present at each moment. So the midyear population is an estimate of person-years, and the annual death rate is a rate in the strict sense. NCHS computes rates for years other than census years with populations "estimated as of July 1" (Murphy et al., 2024, Technical Notes).
+Back to the two states. Vital statistics do not follow individuals, so where is the person-time in a state's death rate? A state's death rate for a calendar year divides that year's deaths by the population on July 1. Suppose the population changes roughly linearly during the year. Then its average over the year is close to its midyear value. If the change is exactly linear, $N(t) = N_0 + ct$ for $t$ from 0 to 1 year, the two are equal: $\int_0^1 (N_0 + ct)\,dt = N_0 + c/2 = N(1/2)$. That average is exactly the person-years lived divided by one year, since the integral adds up the people present at each moment. So the midyear population is an estimate of person-years, and the annual death rate is a rate in the strict sense. NCHS computes rates for years other than census years with populations "estimated as of July 1" (Murphy et al., 2024, Technical Notes). [[life-tables|Life Tables]] converts such death rates, age by age, into probabilities of dying and a life expectancy.
 
 ## Incidence and prevalence
 

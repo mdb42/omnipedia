@@ -191,7 +191,7 @@ In coordinates, the limiting variance is
 
 $$\nabla g^{\mathsf{T}}\,\Sigma\,\nabla g = \sum_{j}\sum_{l} \frac{\partial g}{\partial y_j}\,\frac{\partial g}{\partial y_l}\,\Sigma_{jl},$$
 
-and when the components of $\mathbf{Y}_n$ are independent, $\Sigma$ is diagonal and the variance is the sum of the one-variable terms $(\partial g/\partial y_j)^2\,\Sigma_{jj}$.
+and when the components of $\mathbf{Y}_n$ are independent, $\Sigma$ is diagonal and the variance is the sum of the one-variable terms $(\partial g/\partial y_j)^2\,\Sigma_{jj}$. The variance of a life expectancy in [[life-tables|Life Tables]] (Theorem 7) is a sum of this kind, over independent probabilities of dying at each age. Greenwood's formula in [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] (section "Greenwood's formula by the delta method") is another, derived heuristically from terms that are uncorrelated rather than independent.
 
 ### The log relative risk
 

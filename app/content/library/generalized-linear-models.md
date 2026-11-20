@@ -38,7 +38,7 @@ The unit is organized around one structure. Each distribution of the exponential
 
 ## Where the unit leads
 
-Three planned units of the collection build on this one. [[survival-analysis|Survival Analysis]] needs it for the Cox model and uses the rate models of the Poisson article. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] asks how many inputs a fitted model should have, a question the deviance answers only for nested models. [[bayesian-inference|Bayesian Inference]] puts prior distributions on the coefficients. The softmax article connects the unit to the output layers described in [[activation-functions|Activation Functions]] and [[classification-loss-functions|Classification Loss Functions]].
+Three planned units of the collection build on this one. [[survival-analysis|Survival Analysis]] needs it for [[cox-proportional-hazards-model|The Cox Proportional Hazards Model]] and uses the rate models of the Poisson article. [[prediction-error-and-model-choice|Prediction Error and Model Choice]] asks how many inputs a fitted model should have, a question the deviance answers only for nested models. [[bayesian-inference|Bayesian Inference]] puts prior distributions on the coefficients. The softmax article connects the unit to the output layers described in [[activation-functions|Activation Functions]] and [[classification-loss-functions|Classification Loss Functions]].
 
 ## References
 

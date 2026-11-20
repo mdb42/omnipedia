@@ -21,7 +21,7 @@ $$H_0: F = G.$$
 
 Under $H_0$ the $N$ observations are $N$ independent draws from one distribution, which is all the exact distribution of the test needs.
 
-The alternative that Mann and Whitney (1947) had in mind was that one variable is **stochastically larger** than the other. $X$ is stochastically larger than $Y$ if $P(X > a) \ge P(Y > a)$ for every value $a$, with strict inequality somewhere. Values of $X$ then tend to be higher across the whole range. Their motivating study measured how long infected rats survived with and without a protective drug. There, in their words, "the only relevant alternative" to no effect was that survival times with the drug were stochastically larger (§2).
+The alternative that Mann and Whitney (1947) had in mind was that one variable is **stochastically larger** than the other. $X$ is stochastically larger than $Y$ if $P(X > a) \ge P(Y > a)$ for every value $a$, with strict inequality somewhere. Values of $X$ then tend to be higher across the whole range. Their motivating study measured how long infected rats survived with and without a protective drug. There, in their words, "the only relevant alternative" to no effect was that survival times with the drug were stochastically larger (§2). When some survival times are censored, scoring pairs in the same spirit gives Gehan's generalized Wilcoxon test, which [[log-rank-test|The Log-Rank Test]] (Proposition 2) shows to be the log-rank test weighted by the number at risk.
 
 A **shift in location** is the simplest case: $X$ has the distribution of $Y + \Delta$ for a constant $\Delta$. In terms of the distribution functions, $F(a) = P(Y + \Delta \le a) = G(a - \Delta)$, or equivalently
 

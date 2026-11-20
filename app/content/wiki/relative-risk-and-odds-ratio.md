@@ -208,7 +208,7 @@ The relative risk is the clearer measure for communicating risk. The risk differ
 - it is symmetric in exposure and outcome;
 - it is the natural parameter of logistic regression. (With the log or identity link in place of the logit, a regression estimates adjusted relative risks or risk differences instead; [[link-functions|Link Functions and the Structure of a Generalized Linear Model]] compares the choices.)
 
-When the outcome is common, an odds ratio should not be described as if it were a relative risk, since it always overstates the association.
+When the outcome is common, an odds ratio should not be described as if it were a relative risk, since it always overstates the association. An odds ratio common to the levels of a risk factor that is independent of the exposure can also change when that factor is left out of the analysis, with no confounding at all, while a common relative risk or risk difference does not; [[cox-proportional-hazards-model|The Cox Proportional Hazards Model]] (section "Non-collapsibility: omitting an independent covariate") gives an example and shows that the hazard ratio behaves the same way.
 
 ## Summary
 

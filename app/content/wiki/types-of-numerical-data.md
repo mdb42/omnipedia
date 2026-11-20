@@ -202,7 +202,7 @@ Means and standard deviations of counts are therefore interpretable. The two dis
 
 The mean household size is 3.148 people, the median 3 and the mode 2. The table also shows a common feature of real records. To protect privacy, the survey reports any household of 7 or more people as 7 (National Center for Health Statistics, 2020). The 235 adults in that column, 4.48% of the total, may live in households of 7, 9 or 12.
 
-A value recorded as "at least 7" is said to be **top-coded** or censored. Its recorded value is a lower bound, and that has consequences for the summaries.
+A value recorded as "at least 7" is said to be **top-coded** or censored. Its recorded value is a lower bound, and that has consequences for the summaries. Survival times are censored in the same way when a study closes before a death is observed: [[censoring-and-survival-functions|Censoring, Survival Functions and Hazards]] sorts out the kinds of censoring, and [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] estimates a survival curve that uses the lower bounds rather than discarding them.
 
 **Example (what top-coding can change).** If the true sizes of the 235 households recorded as 7 were known, only the mean could change, and only upward. Every true size is 7 or more, so the true mean is at least 3.148. The median depends only on which side of 3 each person falls: 2,330 adults live in households of 1 or 2 and 977 in households of 3, so the middle adult of the 5,247 is in a household of 3 wherever the top-coded households lie above it. The mode, 2, keeps its 1,603 adults, and no size of 7 or more can be held by more than the 235 top-coded adults.
 
