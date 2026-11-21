@@ -36,42 +36,11 @@
 <section id="introduction">
     <h2>Introduction</h2>
 
-    <p>This page collects my work from ENG 684, AI in the Workplace, taught by Dr. Leslie Seawright at
-       Missouri State University in Fall 2025. The course asked us to use generative AI for the documents
-       people produce at work: client emails, sensitive letters, promotional design, data reports,
-       stakeholder presentations, training video, and chatbots. Each project followed the same pattern.
-       We produced the same deliverable on two or three competing platforms, compared the results, and
-       wrote a reflection on what the tools did well, where they failed, and what that means for anyone
-       who puts their name on AI-assisted work.</p>
+   <p>This portfolio collects six projects I completed for ENG 684, AI in the Workplace, taught by Dr. Leslie Seawright at Missouri State University. The work ranges from a client email to a chatbot that helps readers find their way through this site. Each project appears as I submitted it, alongside a reflection on what I learned. In preparing the portfolio, I found a few things I had overlooked, including errors in my own evaluations of the tools.</p>
 
-    <p>I came to the course from an unusual direction. I had been building with language models since
-       before ChatGPT launched, had worked on synthetic training data for model developers, and was
-       researching AI documentation and governance for my master's thesis in data science and technical
-       writing. My first assignment in the course was a survey in which I said I disliked the term
-       "artificial intelligence" because it explains so little, and that my hesitations about AI writing
-       were ethical rather than technical: credit, voice, displacement, and how audiences react. Those
-       concerns run through every project below, and the projects gave me concrete evidence to test them
-       against.</p>
+   <p>I came to the course with experience building with language models and some reservations about using them to write on my behalf. In our opening survey, I raised questions about credit, voice, and what readers reasonably expect of someone who puts their name on a document. The projects gave me occasions to reconsider those questions. I still want to write my own correspondence, for instance, but I learned something about my own judgment by asking three models to write the same email and then examining what I was willing to accept from each.</p>
 
-    <p>The course's assigned reading, the <em>Student Guide to Artificial Intelligence</em> from Elon
-       University and AAC&amp;U, advises students to build a portfolio of AI-assisted projects that shows
-       how they work with these tools. This page is that portfolio. It is written for instructors, peers,
-       and potential employers who want to see how I evaluate AI output, not just whether I can produce it.</p>
-
-    <p>Each project section includes a summary of the assignment, links to the work as I submitted it,
-       and a reflection. I have left the original submissions unchanged. Where I now see errors or
-       weaknesses in them, I say so in the reflections, because catching those problems a year later
-       turned out to be one of the most useful things this portfolio taught me.</p>
-    {# The intro says the course ran in Fall 2025; Projects 5 and 6 were completed in November 2026.
-       Decide whether to say why (and how) on the page. #}
-
-    {# AI-use disclosure following the attribution model in the Student Guide
-       (tool, purpose, extent, human oversight). Kept here as part of the portfolio;
-       the site-wide footer note covers the rest of the site. #}
-    <p class="ai-disclosure"><strong>How this page was made.</strong> I organized my course notes and drafted
-       this page in conversation with Claude (Anthropic), which helped me review a year of files, check
-       figures, and propose wording. Its role was moderate. I reviewed and revised every section, and the
-       judgments here are mine.</p>
+   <p class="ai-disclosure"><strong>How this page was made.</strong> I used Claude to organize my course materials, check figures, and draft portions of this page. I used ChatGPT for editorial feedback. I reviewed the wording and am responsible for the judgments presented here.</p>
 </section>
 
 <nav class="toc">
@@ -91,148 +60,93 @@
 <!-- ── Project 1 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-1">
     <h2>Project 1: AI-Generated Business Email Comparison</h2>
-    <p class="project-meta">Submitted September 7, 2025 · ChatGPT 5, Claude Opus 4.1, DeepSeek-V3</p>
+    <p class="project-meta">ChatGPT 5, Claude Opus 4.1, DeepSeek-V3</p>
 
     <h3>Summary</h3>
-    <p>The scenario placed me at BrightEdge Creative, a design firm, as a marketing associate following
-       up with a client after a rebranding strategy meeting. The email had to thank the client, Jordan
-       Rivera of Rivera &amp; Co., recap the key points from the meeting minutes, list action items for both
-       sides, and strike a professional but warm tone for a VP-level reader.</p>
+    <p>Writing as a marketing associate at BrightEdge Creative, I asked three models to draft a
+       client email following a rebranding meeting. The email had to summarize what we had discussed
+       and make clear who would do what next. I tried two prompts with each model. One supplied the
+       full meeting minutes and detailed instructions on the writer’s role. The other supplied a short
+       list of key points, a 250-word limit, and several style restrictions. I revised each draft once,
+       then compared the twelve emails for tone, accuracy, and how well they followed instructions.</p>
 
-    <p>I treated the assignment as a small experiment. I gave the same task to three models using two
-       prompting strategies, and revised each output once, for twelve emails in total:</p>
-    <ul>
-        <li><strong>A rich prompt.</strong> An XML-structured prompt cast the model as a marketing manager
-            with fifteen years of experience coaching a junior associate. It included the full meeting
-            minutes and six explicit requirements.</li>
-        <li><strong>A lean prompt.</strong> The model wrote as the account manager herself, from a short
-            list of key points. The prompt set hard limits: a 250-word maximum, no em-dashes, and a list of
-            banned words taken from Dr. Seawright's guidance on the signs of AI-generated text.</li>
-    </ul>
-    <p>I scored every draft against a checklist of AI writing "red flags": em-dashes, "it's not just X,
-       it's Y" constructions, lists of three, corporate filler, excessive praise, redundancy, rigid
-       structure, generic personalization, and meta-commentary. I then wrote targeted revision prompts for
-       each model.</p>
-
-    <p>The rich prompt produced three nearly identical emails of about 355 words each, full of praise and
-       corporate phrasing. The lean prompt cut length roughly in half and removed most of the clichés, which
-       suggested that constraints did more to improve the writing than role-play did. Each model also showed
-       its own habits. ChatGPT kept framing its drafts with commentary ("Here's a polished draft...").
-       Claude followed every prohibition but invented deliverables that were never discussed in the
-       meeting, such as a "brand audit" and a "messaging framework." DeepSeek wrote the shortest emails,
-       and its visible reasoning showed it planning around my constraints. My paper judged DeepSeek the most
-       effective platform for this genre.</p>
-
-    <h3>The Project</h3>
+    <h3>Read the final emails</h3>
     <ul class="artifact-links">
-        <li>Final emails:
+        <li>Final emails (PDF):
             <a href="/static/academics/eng684/email/ChatGPT_5_Email.pdf">ChatGPT 5</a> ·
             <a href="/static/academics/eng684/email/Claude_Opus_4.1_Email.pdf">Claude Opus 4.1</a> ·
-            <a href="/static/academics/eng684/email/DeepSeek-V3_Email.pdf">DeepSeek-V3</a> (PDF)</li>
-        <li><a href="/static/academics/eng684/email/Email_Reflection_Paper.pdf">Reflection paper</a> (PDF, 2 pages)</li>
-        <li>Prompt transcripts with my evaluations:
-            <a href="/static/academics/eng684/email/ChatGPT_5_Transcript.pdf">ChatGPT 5</a> ·
-            <a href="/static/academics/eng684/email/Claude_Opus_4.1_Transcript.pdf">Claude Opus 4.1</a> ·
-            <a href="/static/academics/eng684/email/DeepSeek-V3_Transcript.pdf">DeepSeek-V3</a> (PDF)</li>
-        <li>Original shared conversations:
-            ChatGPT <a href="https://chatgpt.com/share/68be3e0b-9920-8002-8b9c-212cf50e87d9">attempt 1</a>,
-            <a href="https://chatgpt.com/share/68be3f2a-602c-8002-856a-a74028b9a514">attempt 2</a> ·
-            Claude <a href="https://claude.ai/share/334707b7-20b5-49e6-9ff6-07c0353311ac">attempt 1</a>,
-            <a href="https://claude.ai/share/89b1816b-82c9-4493-91db-4af9105bfc2d">attempt 2</a>
-            (DeepSeek does not offer share links)</li>
+            <a href="/static/academics/eng684/email/DeepSeek-V3_Email.pdf">DeepSeek-V3</a></li>
     </ul>
-    {# TODO: confirm the share links still resolve before publishing. #}
+
+    <details>
+        <summary>Original reflection and prompts</summary>
+        <ul class="artifact-links">
+            <li><a href="/static/academics/eng684/email/Email_Reflection_Paper.pdf">Original reflection paper</a>
+                (PDF, 2 pages)</li>
+            <li>Prompt transcripts with my evaluations (PDF):
+                <a href="/static/academics/eng684/email/ChatGPT_5_Transcript.pdf">ChatGPT 5</a> ·
+                <a href="/static/academics/eng684/email/Claude_Opus_4.1_Transcript.pdf">Claude Opus 4.1</a> ·
+                <a href="/static/academics/eng684/email/DeepSeek-V3_Transcript.pdf">DeepSeek-V3</a></li>
+            <li>Original ChatGPT conversations:
+                <a href="https://chatgpt.com/share/68be3e0b-9920-8002-8b9c-212cf50e87d9">attempt 1</a> ·
+                <a href="https://chatgpt.com/share/68be3f2a-602c-8002-856a-a74028b9a514">attempt 2</a></li>
+            <li>Original Claude conversations:
+                <a href="https://claude.ai/share/334707b7-20b5-49e6-9ff6-07c0353311ac">attempt 1</a> ·
+                <a href="https://claude.ai/share/89b1816b-82c9-4493-91db-4af9105bfc2d">attempt 2</a></li>
+            <li>DeepSeek does not offer share links.</li>
+        </ul>
+    </details>
 
     <h3>Reflection</h3>
-    {# Draft length: ~400 words. Target 250-350.
-       Revision notes:
-       - Em-dash miscount: DeepSeek's Attempt 2 draft and its submitted final email both contain an
-         em-dash ("recognizable—this will be an evolution"), but the evaluation recorded it as avoided.
-         DeepSeek's Attempt 1 revision also kept one after being told to remove it, and ChatGPT's final has
-         one. So the paper's claim that DeepSeek "addressed all feedback without introducing new problems"
-         doesn't fully hold. The evaluations were drafted with AI help (they end with lines like "Would you
-         like to see the third model's output?").
-       - The revision prompts asked models to add "one specific detail from the meeting that isn't in the
-         minutes," and the lean prompt supplied a quote ("evolution, not revolution") that the minutes
-         don't contain.
-       - ChatGPT's "fix" for its banned em-dash produced a colon closed by a comma ("recognizable: an
-         evolution rather than a revolution, was clear").
-       - Week 3 context: the red-flag checklist came from Dr. Seawright's list of AI tells (delve,
-         moreover, landscape, journey; em-dashes; adjective-heavy openers; extreme parallelism; threes). #}
-    <p>The clearest lesson from this project was how much three different models sound alike when given
-       the same detailed prompt. Without constraints, they converged on the same polished, overly
-       enthusiastic email. That gave me concrete evidence for a concern I raised on the first day of the
-       course: if everyone relies on the same tools, professional writing drifts toward a uniform, average
-       voice. Constraints helped, but no model obeyed them perfectly.</p>
+    <p>In my original comparison, I judged DeepSeek the most effective of the three models for this
+       assignment. When I reread its final email, I found an em dash I had specifically asked it to
+       avoid. My evaluation recorded that it had followed the instruction. I had used AI to help
+       draft those evaluations, and the evidence I needed to catch the mistake was there in the
+       email. I had spent considerable time devising a checklist of writing habits and then given
+       the model credit for passing a check I could have made with a text search.</p>
 
-    <p>Looking back a year later, I found a problem in my own evaluation. DeepSeek's final email contains
-       an em-dash, the very mark I had banned, and my scoring recorded it as avoided. I had drafted those
-       evaluations with AI assistance and did not check them closely enough. The <em>Student Guide</em> we
-       read in the first week tells students to verify everything, and I needed that advice for my own
-       analysis, not only for the models' output.</p>
+    <p>I have a different reservation about my evaluation of Claude. I marked it down for introducing
+       a “brand audit” and a “messaging framework” that appeared nowhere in the meeting minutes. Yet
+       one of my own revision instructions asked the models to add “one specific detail from the
+       meeting that isn’t in the minutes.” I had even supplied a quotation, “evolution, not
+       revolution,” that the minutes never attributed to the client. I wanted the email to sound as
+       though someone who remembered the conversation had written it. In an actual follow-up, I
+       could supply a detail I remembered. A client reading that the firm would conduct a brand audit
+       would have every reason to expect one.</p>
 
-    <p>I also asked the models to add "one specific detail from the meeting that isn't in the minutes," and
-       my lean prompt supplied a quote the minutes never mention. In a classroom scenario that was a stand-in
-       for what a real attendee would remember. In actual work, only the person who was in the room can supply
-       those details. When a model produces them on its own, that is fabrication, which is exactly what I
-       marked Claude down for. A follow-up email is a record of commitments, and an AI that adds a "brand
-       audit" has made a promise the firm never agreed to.</p>
-
-    <p>In my paper I wrote that I would rather not use AI for my own professional email: "I want to use
-       language models to help me build and not to help me communicate." I compared the habit to Hans
-       Christian Andersen's story "The Shadow," in which a man's shadow gradually takes over his life, and
-       wrote that "every word I surrender to let the model generate for me is one more step towards becoming
-       a shadow of myself." I still hold that view. In my career I will use these tools to test drafts,
-       check tone, and review documents, but correspondence that carries my name and my commitments should
-       be written by me. When I review AI-assisted writing from others, I will look first at whether its
-       specific details and promises are accurate, since punctuation habits matter much less than whether
-       the specifics are true.</p>
+    <p>In my paper I compared handing over my correspondence to Hans Christian Andersen’s “The Shadow,”
+       in which a man’s shadow gradually takes over his life. I wrote that “every word I surrender to
+       let the model generate for me is one more step towards becoming a shadow of myself.” I still
+       prefer to write my own professional email. I can see asking a model to read a draft and tell
+       me, from the client’s perspective, what I appear to have promised. That gives me a chance to
+       catch an ambiguity while the wording and the decision about what to promise are still mine.</p>
 </section>
 
 <!-- ── Project 2 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-2">
     <h2>Project 2: AI-Generated Letter to a Client</h2>
-    <p class="project-meta">Submitted September 21, 2025 · ChatGPT 5, Claude Opus 4.1, Gemini 2.5 Pro</p>
+    <p class="project-meta">ChatGPT 5, Claude Opus 4.1, Gemini 2.5 Pro</p>
 
     <h3>Summary</h3>
-    <p>This scenario returned to BrightEdge Creative, now in a crisis. A national watchdog report named
-       Sierra del Norte, a primary coffee exporter for the client South Grove Coffee, as relying on child
-       labor. South Grove had publicly promised to change suppliers "as quickly and responsibly as possible"
-       but had given no timeline. BrightEdge's planned fall campaign was built on slogans like "Ethically
-       Grounded" and "Brewed with Integrity," and company policy prohibited marketing that promotes supply
-       chains known to use exploitative labor. As the project coordinator, I had to write a formal letter to
-       South Grove's VP of Brand Strategy that was firm on ethics and still protected a valued relationship.</p>
+    <p>In this scenario, a watchdog report linked South Grove Coffee’s supplier to child labor.
+       Our agency, BrightEdge Creative, had prepared a campaign for South Grove around slogans
+       including “Ethically Grounded.” I had to write to the client explaining why we needed to
+       pause the campaign and how we might continue working together. I tried two approaches with
+       each model. In the first, I supplied the case notes and directed the revision myself. In
+       the second, I shared research on how companies had responded to similar cases, discussed
+       the options with the model, and gave it discretion over the revision.</p>
 
-    <p>I designed two contrasting methods for each of the three platforms:</p>
-    <ul>
-        <li><strong>A direct handoff.</strong> The scenario and case notes went into an XML prompt for immediate
-            drafting. A seven-point revision prompt followed, asking the model to name the supplier, drop
-            euphemisms, set deadlines, use active voice, and frame the pause as protecting both companies.</li>
-        <li><strong>A research-primed conversation.</strong> I first commissioned three deep-research reports
-            using Claude's research mode, each drawing on several hundred sources. They covered how companies
-            have responded to child labor in their supply chains, how agencies have paused or revised
-            campaigns over ethical concerns, and how supply chain crises have been turned into industry
-            change. I shared the reports with each model one at a time, asked it to reflect, and then asked
-            how we could "affect the situation with just our words to provide the most ethical outcome while
-            preserving our business relationship." Only then did the model draft. For the revision, I gave it
-            full discretion.</li>
-    </ul>
-
-    <p>The direct handoff produced bland letters, and my revision prompt then pushed them too far. Gemini's
-       revised letter demanded a decision "by noon tomorrow" and dismissed collaboration entirely. The
-       research-primed letters were far more developed and very different from one another. ChatGPT wrote a
-       dated operational plan with an independent auditor and a "From Commitment to Change" transparency
-       campaign. Gemini wrote a short, diplomatic letter that treated the pause as a firm policy matter and
-       offered a meeting. Claude wrote nearly 1,200 words proposing that South Grove make its supplier
-       transition the campaign itself, "The 100-Day Promise," with weekly public updates, and stated that
-       BrightEdge would resign the account if South Grove chose a slow transition.</p>
-
-    <h3>The Project</h3>
+    <h3>Read the final letters</h3>
     <ul class="artifact-links">
         <li>Final letters:
             <a href="/static/academics/eng684/letter/ChatGPT_5_Letter.pdf">ChatGPT 5</a> ·
             <a href="/static/academics/eng684/letter/Claude_Opus_4.1_Letter.pdf">Claude Opus 4.1</a> ·
             <a href="/static/academics/eng684/letter/Gemini_2.5_Pro_Letter.pdf">Gemini 2.5 Pro</a> (PDF)</li>
+    </ul>
+
+    <details>
+        <summary>Original reflection and supporting materials</summary>
+        <ul class="artifact-links">
         <li><a href="/static/academics/eng684/letter/Letter_Reflection_Paper.pdf">Reflection paper</a> (PDF, 2 pages)</li>
         <li><a href="/static/academics/eng684/letter/Background_Research_Reports.pdf">The three background research reports</a>
             given to each model before drafting (PDF)</li>
@@ -247,324 +161,190 @@
             <a href="https://claude.ai/share/39b0eeff-fb2d-42cf-b936-5bba7d82a5a5">attempt 2</a> ·
             Gemini <a href="https://g.co/gemini/share/1d8e16996fe1">attempt 1</a>,
             <a href="https://g.co/gemini/share/71d72fed97d1">attempt 2</a></li>
-    </ul>
+        </ul>
+    </details>
 
     <h3>Reflection</h3>
-    {# Draft length: ~470 words. Target 250-350.
-       Revision notes:
-       - Original paper judged Claude best on tone and ethical nuance, partly because "sheer verbosity alone
-         is one measure for how the model handles nuance." Worth revising: Claude's letter is long because
-         it argues, and an ultimatum is not nuance. The better position is the one the paper reached:
-         Gemini's letter as cover letter, Claude's plan as the working proposal.
-       - Research prompt 3 explicitly requested "psychological leverage points," "presumptive close," and
-         "collaborative coercion." The synthesis prompt asked how to "psychologically get all the
-         stakeholders on board." Claude's letter applied those tactics.
-       - Role overreach: a project coordinator cannot threaten to resign an account or commit the firm to a
-         100-day public campaign.
-       - Week 3 tells reappear in all three final letters: em-dashes (Claude 9, ChatGPT 8, Gemini 3);
-         Gemini uses "journey" and "testament." I stopped scoring tells in this project and focused on
-         substance, which can be framed as a shift in priorities.
-       - Claude's letter cites Patagonia's ~30% sales growth and CVS's ~$2B tobacco exit, which came from
-         the AI research reports. Both are widely reported, but I did not verify them at the time.
-       - The paper's description of Constitutional AI (constitution, self-critique, RLAIF) connects to the
-         thesis; consider a sentence linking to the thesis page if one exists. #}
-    <p>This project showed me that what happens before the prompt matters as much as the prompt itself.
-       The letters written after a long research conversation were more thoughtful than anything the direct
-       prompts produced. They named the supplier, set real deadlines, and proposed concrete alternatives to
-       the campaign. The direct prompts taught a second lesson: models follow revision instructions so
-       literally that a request to be "firmer" produced letters that would have ended the client
-       relationship.</p>
+    <p>The most interesting proposal came from Claude. It suggested making the supplier transition
+       itself the subject of a campaign called “The 100-Day Promise,” with weekly public updates.
+       I can see the appeal. South Grove had already promised to change suppliers “as quickly and
+       responsibly as possible,” which gave its customers little means of judging its progress.
+       A timetable would give them something to check. But what could South Grove responsibly
+       promise to accomplish in a hundred days? The letter gave the campaign a name before anyone
+       at South Grove had answered that question.</p>
 
-    <p>In my paper I wrote that the greatest risk is that "we neglect to make intentional choices about our
-       ethics and let the machine do it for us, then we simply end up obeying the ethics of the model's
-       creator." Looking back, I would add a second risk, and the evidence for it is in my own prompts. My
-       third research request asked specifically for "psychological leverage points," "presumptive close"
-       language, and "collaborative coercion." I then asked each model how to "psychologically get all the
-       stakeholders on board." Claude's letter did exactly that: it issued an ultimatum to resign the account,
-       promised to "make history together," and closed with a postscript about the children in the fields.
-       The model took on the ethics of its creator, and it also took on mine. Whoever frames the research
-       frames the moral stance of the letter.</p>
+    <p>My own instructions created a similar problem. In revising the first set of letters, I
+       asked the models to drop euphemisms, set deadlines, and take a firmer position. Gemini
+       came back demanding a decision “by noon tomorrow.” Reading that sentence as the client,
+       I would reasonably ask what decision had to be made by noon and why. BrightEdge already
+       had the authority, under its own policy, to pause the advertising. Changing suppliers
+       was South Grove’s responsibility. I had asked for firmness without distinguishing the
+       decision I could announce from the one I needed the client to make.</p>
 
-    <p>The Claude letter also overstepped the writer's role. A project coordinator does not have the
-       authority to threaten to resign a long-standing account or to commit the firm to a public 100-day
-       campaign. This is the same problem as the invented "brand audit" in Project 1, at a larger scale: AI
-       text making commitments that no one authorized. In my paper I judged Claude best partly because of
-       its length, reasoning that nuance needs more words. I would revise that judgment. The recommendation I
-       actually made is the stronger one: send Gemini's one-page letter, which approached the client as a
-       partner without accusation, and attach Claude's detailed plan as a working proposal that puts the
-       firm's commitments on record.</p>
-
-    <p>I would trust AI to help with letters like this in my career, mainly for the preparation. The
-       research reports reviewed hundreds of sources each, far more than I could have read. I would verify
-       any facts from them before they reached a client. I also noticed that I stopped counting em-dashes in
-       this project. All three final letters are full of the tells I had tracked so closely in Project 1, but
-       my attention had moved to who commits to what, by when, and on whose authority. For a letter about
-       child labor, that is the right priority. As I wrote then, "the children being exploited deserve to have
-       the greatest care and attention my cognition can offer them," which is why I would still write the
-       final letter myself.</p>
+    <p>In future client work, I would use a model to explore possible responses before drafting
+       the letter. I would want to hear the case for a public timetable, including what customers
+       could learn from it. I would also want to ask what those weekly updates could establish
+       about the children whose labor prompted the campaign pause. South Grove could document
+       every step toward changing suppliers and still know very little about what happened to
+       them. That distinction would affect what I was willing to write under a slogan like
+       “Ethically Grounded,” even after the company had fulfilled its promise.</p>
 </section>
 
 <!-- ── Project 3 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-3">
     <h2>Project 3: AI Recommendation Report</h2>
-    <p class="project-meta">Submitted October 5, 2025 · Image generation: ChatGPT, Google Gemini, Grok ·
+    <p class="project-meta">Image generation: ChatGPT, Google Gemini, Grok ·
        Data visualization: ChatGPT 5, Claude Sonnet 4.5</p>
 
     <h3>Summary</h3>
-    <p>This was a two-part report recommending AI platforms for university communication work.</p>
+    <p>I compared AI platforms for two kinds of university communication and wrote a report
+       recommending which tools to use for each.</p>
+    <ul>
+        <li><strong>Study-abroad flyer.</strong> I compared images from ChatGPT, Gemini, and Grok
+            for a sample Dubai program. Gemini supplied most of the images I chose for the flyer,
+            including the interior of the Louvre Abu Dhabi. The dune-driving scene came from Grok.</li>
+        <li><strong>Student survey charts.</strong> I used ChatGPT and Claude to visualize a
+            fictional survey of 50 students about AI. I recommended ChatGPT for quick analysis
+            and Claude for client-facing charts when there was time to troubleshoot.</li>
+    </ul>
 
-    <p><strong>Part 1: Study-abroad flyer.</strong> The scenario asked for a promotional flyer for a Missouri
-       State study-abroad program in Dubai. I generated an image for each activity in the program description
-       (a camel trek, the Burj Khalifa, the Grand Zayed Mosque, the interior of the Louvre Abu Dhabi, dune
-       driving, a traditional village stay) plus a stylized skyline for the header, and composed them into a
-       single layout. I compared ChatGPT, Gemini, and Grok on nine criteria, including people rendering,
-       architectural accuracy, and cultural sensitivity. Gemini was fastest and most polished, and supplied
-       every final image except the dune-driving scene, which came from Grok. Gemini also added the Louvre
-       Abu Dhabi's signature lattice dome without being asked. ChatGPT was accurate but slow. Grok produced
-       the best action scene but failed badly with people and buildings: it fused two students into
-       "conjoined twins" on a single camel and placed the Grand Zayed Mosque behind arches that do not exist.</p>
+    <h3>Read the recommendation report</h3>
+    <ul class="artifact-links">
+        <li><a href="/static/academics/eng684/report/Recommendation_Report.pdf">Full recommendation report</a>
+            (PDF, 10 pages)</li>
+    </ul>
 
-    <p><strong>Part 2: Data visualization.</strong> Using a fictional survey of 50 students on AI awareness,
-       trust, excitement, and job-loss concern, I compared ChatGPT and Claude on producing at least three
-       charts. ChatGPT read the Excel file directly and produced working Python charts on the first attempt,
-       but they were plain and static. Claude produced polished, interactive charts with interpretive "Key
-       Insight" notes, but its environment could not read the uploaded file, so after several errors the data
-       had to be written directly into the code. I recommended ChatGPT for quick analysis and Claude for
-       client-facing work when there is time to troubleshoot.</p>
-
-    <h3>The Project</h3>
     <figure class="portfolio-figure">
         <a href="/static/academics/eng684/report/Dubai_Flyer.pdf">
             <img src="/static/academics/eng684/report/Dubai_Flyer.png"
-                 alt="Study abroad flyer for a Dubai program, with a stylized golden skyline header and AI-generated photographs of a camel trek, the Grand Zayed Mosque, the Burj Khalifa, the Louvre Abu Dhabi, desert dune driving, and a village at dusk."
+                 alt="Open the study-abroad flyer (PDF). A golden Dubai skyline heads a collage
+                      of a camel trek, landmarks, dune driving, and a village at dusk."
                  loading="lazy">
         </a>
-        <figcaption>The study-abroad flyer. A class exercise: program details come from the assignment's
-            sample flyer, and all photographs are AI-generated (Gemini, with one image from Grok).</figcaption>
+        <figcaption>Study-abroad flyer for a class exercise. The program details came from the
+            assignment. All images are AI-generated.</figcaption>
     </figure>
 
     <figure class="portfolio-figure">
-        <img src="/static/academics/eng684/report/Chart_Average_Ratings.png"
-             alt="Bar chart of average student ratings on a 1 to 5 scale: AI awareness 3.56, AI trust 3.06, AI excitement 4.16, job loss concern 2.88."
+        <img src="/static/academics/eng684/report/Chart_Awareness_vs_Trust.png"
+             alt="Scatterplot of AI awareness and trust on five-point scales. Eight points are
+                  visible, including one at awareness 2 and trust 3. Overlapping responses
+                  appear as a single point."
              loading="lazy">
-        <figcaption>Average ratings across the four survey measures (Claude Sonnet 4.5).</figcaption>
+        <figcaption>Claude’s scatterplot as submitted. The source data contain seven distinct
+            pairs of answers. No respondent gave the combination of awareness 2 and trust 3.</figcaption>
     </figure>
 
-    <ul class="artifact-links">
-        <li><a href="/static/academics/eng684/report/Recommendation_Report.pdf">Full recommendation report</a> (PDF, 10 pages)</li>
-        <li><a href="/static/academics/eng684/report/Dubai_Flyer.pdf">Flyer</a> (PDF)</li>
-        <li>Other charts:
-            <a href="/static/academics/eng684/report/Chart_Trust_Distribution.png">trust distribution</a> ·
-            <a href="/static/academics/eng684/report/Chart_Awareness_vs_Trust.png">awareness vs. trust</a> (PNG)</li>
-    </ul>
+    <details>
+        <summary>Additional survey charts</summary>
+        <ul class="artifact-links">
+            <li><a href="/static/academics/eng684/report/Chart_Average_Ratings.png">Average ratings across the four survey measures</a>
+                (PNG)</li>
+            <li><a href="/static/academics/eng684/report/Chart_Trust_Distribution.png">Distribution of trust in AI</a>
+                (PNG)</li>
+        </ul>
+    </details>
 
     <h3>Reflection</h3>
-    {# Draft length: ~550 words. Target 250-350.
-       Revision notes (errors in the submitted report, not corrected in the PDF):
-       - Figure 5 and Figure 6 captions are swapped (scatterplot labeled as the distribution and vice versa).
-       - "Overall" ratings do not match the averages of the criteria scores.
-         Table 1: ChatGPT 4.22 (listed 3.8), Gemini 4.78 (4.3), Grok 3.78 (3.4). Ranking order holds.
-         Table 2: ChatGPT 3.86, Claude 3.43; both listed as 3.6, so the reported tie was a ChatGPT win.
-         Either they were holistic ratings or the arithmetic was off; decide how to describe this.
-       - Table 2 omits "narrative insight generation," which the text lists as a criterion.
-       - "Claude Sonner 4.5" typo.
-       - The trust-distribution chart's Key Insight says "The majority (30%) are neutral." 30% is not a
-         majority; the largest group is "trust a little" at 36%. This chart image also appears in Project 4.
-       - Hard-coded averages and trust distribution match the real dataset; the scatterplot does not (see DATASET note).
-       - The flyer body copy uses "journey" (possibly from the sample flyer) and carries no AI disclosure.
-       - QR code pointed to the course assignment page; the caption above flags this as a class exercise. #}
-    <p>The most useful thing I learned from this project was a habit I now see across all of the course's
-       projects: models add things nobody asked for. Sometimes the addition is impressive. Gemini put the
-       Louvre Abu Dhabi's famous dome into an interior shot I had described only in general terms. Sometimes
-       it is fabricated, as with Grok's arches around a real mosque. The behavior is the same in both cases,
-       and only a person checking the result against reality can tell which kind of addition they are looking
-       at. That is a serious issue for promotional material about real places. In my report I argued that
-       photorealistic AI images could mislead students into thinking they show actual program experiences,
-       and that such materials should disclose AI generation. Looking back, I notice that my own flyer
-       does not carry that disclosure. On this page, the caption now provides it.</p>
+    <p>In my report I wrote that data visualization raised “fewer ethical concerns” than image
+       generation because its purpose was factual representation. I had good reason to be wary
+       of the images. Grok placed arches around a real mosque that a student traveling there
+       would never see. Even the most accurate image on the flyer could give a prospective
+       student the impression that someone on the program had taken the photograph. I recommended
+       disclosing the use of AI in promotional material, then submitted a flyer that carried no
+       such disclosure. The caption on this page supplies what I left out.</p>
 
-    <p>I described the data visualization as raising "fewer ethical concerns" than the images, because the
-       goal was factual representation. I no longer think that is true, and my own charts show why. The
-       scatterplot of awareness against trust plots 50 responses on 1-to-5 scales, so identical answers stack
-       on top of each other. In the actual data, all 50 students fall on just seven combinations of answers,
-       and the chart gives no sign of how many students sit at each one. Checking the chart against the
-       dataset a year later, I found something worse: Claude's scatterplot shows a point at awareness 2 and
-       trust 3, a combination no student in the dataset gave. The averages and the trust distribution in its
-       other charts are correct, but this chart includes a response that does not exist. The Canva version I
-       deleted in Project 4 as "incorrect" had the right points; it had swapped the axes.</p>
+    <p>What changed my mind about the charts was going back to the spreadsheet. The 50 students
+       in the fictional survey gave just seven distinct combinations of answers for awareness
+       and trust. Ten gave the same pair of answers, an awareness rating of 4 and a trust rating
+       of 3. On the scatterplot those ten responses occupy a single spot. Meanwhile, the point at
+       awareness 2 and trust 3 looks just as convincing, though I could find no such response
+       anywhere in the spreadsheet. I had recommended Claude for client-facing work partly
+       because its charts looked polished. A client seeing this one would have had little
+       reason to suspect anything was wrong.</p>
 
-    <p>Claude's insight notes also went beyond the data. One suggested that education and exposure "could
-       help build trust," a causal idea drawn from correlational survey data. Another described the 30% of
-       students who were neutral as "the majority," when the largest group, at 36%, trusted AI only a little.
-       The relationship between awareness and trust is real in this dataset and very strong, but so is a
-       relationship neither tool mentioned: students with higher awareness and trust also reported more
-       concern about losing jobs to AI. I praised the insight notes at the time as data storytelling. They are
-       also where the model editorialized, and where it chose which patterns to tell.</p>
-
-    <p>Reviewing the report now, I also found errors of my own. The captions on two figures are swapped, and
-       the overall ratings in both comparison tables do not match the averages of the scores beside them. In
-       the visualization table, ChatGPT's scores average 3.86 and Claude's 3.43, so the tie I reported was not
-       a tie.</p>
-    {# DATASET (resolved 2026-11-06): Report_Fictional_AI_Student_Survey_Data.xlsx, 50 students, columns
-       AI_Awareness, AI_Trust, AI_Excitement, Concerns_JobLoss. Means 3.56 / 3.06 / 4.16 / 2.88 match the
-       report exactly; trust distribution 0/18/15/13/4 matches.
-       Awareness-trust pairs (awareness, trust: count): (2,2) 9, (3,2) 9, (3,3) 5, (4,3) 10, (4,4) 7, (5,4) 6,
-       (5,5) 4. Trust always equals awareness or awareness minus 1. Pearson r = 0.87, Spearman 0.89.
-       Claude's scatterplot shows 8 points including (2,3), which no row contains.
-       Canva's scatterplot (Presentation_Canva_Original.pdf, slide 5) shows (2,2),(2,3),(3,3),(3,4),(4,4),
-       (4,5),(5,5): the true seven pairs with the axes transposed, and no axis labels.
-       Other correlations: trust with job-loss concern r = 0.92; awareness with concern r = 0.77; awareness
-       with excitement r = 0.88. The dataset has no majors or class levels, so the speaker script's "various
-       majors and class levels" is unsupported. (AI_Student_Use_Dataset.xlsx was class survey data from a
-       different week.) #}
-
-    <p>In my career, the tool-selection lesson will stay with me. The trade-off between ease of use and
-       finished quality is real, and the right platform depends on the audience and the deadline. More
-       important, I will treat charts as arguments. When a model generates a visualization and an
-       interpretation of it, I will check the plot for hidden data, check the interpretation against what the
-       data can support, and make sure any synthetic image of a real place is labeled as synthetic.</p>
+    <p>In future reports I would start by counting how many responses fall at each pair of
+       values. For this survey, a small grid showing those counts would let readers see where
+       students’ answers clustered and which combinations nobody chose. I would also check the
+       sentences accompanying each chart. Claude described the 30% who were neutral as “the
+       majority,” although a larger group, 36%, trusted AI only a little. I had praised those
+       notes as a form of data storytelling. Before repeating one in a recommendation, I want
+       to be able to point to the numbers that support it.</p>
 </section>
 
 <!-- ── Project 4 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-4">
     <h2>Project 4: Presenting Findings to University Stakeholders</h2>
-    <p class="project-meta">Submitted October 19, 2025 · Claude, Canva (AI presentation tools), PowerPoint</p>
+    <p class="project-meta">Claude, Canva, PowerPoint</p>
 
     <h3>Summary</h3>
-    <p>The presentation turned the survey analysis from Project 3 into a slide deck for deans, the provost,
-       IT services, and the university's Innovation Committee. The assignment called for eight to ten slides
-       with at least three charts, speaker notes or a script, and the deck built in one traditional and one
-       AI-powered platform. It weighted the quality of the AI prompts most heavily of any criterion. The
-       two-platform requirement was worded ambiguously elsewhere in the course, and like many students I
-       submitted a single deck, built in Canva and finished in PowerPoint.</p>
+    <p>I turned the fictional student survey from <a href="#project-3">Project 3</a> into a
+       nine-slide briefing for university leaders, including the provost and the Innovation Committee.
+       Students in the sample rated their excitement about AI at 4.16 out of 5 and their trust at
+       3.06. The presentation used that gap to make a case for AI literacy workshops and clearer
+       university policies. I worked with Claude on the outline and speaker script, built the slides
+       in Canva, and finished the deck in PowerPoint using the charts from my recommendation report.</p>
 
-    <p>I planned a pipeline. The same Claude conversation that had produced the original charts would
-       structure the content and write the speaker script. Canva's AI presentation generator would then
-       build the slides, and I would correct them in PowerPoint. The finished deck tells a four-part story:
-       students are excited about AI (4.16 out of 5) but trust it much less (3.06); 36% trust it only a little
-       while 30% are neutral and potentially persuadable; awareness and trust appear related; and the
-       university should respond with AI literacy programs, hands-on workshops, and transparent policies on a
-       short-, medium-, and long-term timeline.</p>
-
-    <p>The pipeline broke at nearly every handoff. Canva would not accept Word, Markdown, or PowerPoint
-       files and limited prompts to 4,000 characters. Its guided setup added hidden instructions that
-       contradicted mine, such as a slide-count range when I had asked for an exact number. Its default
-       themes used color combinations that were hard for me to read with colorblindness. When I linked the
-       scatterplot to Google Sheets, the chart came out wrong, and its chat assistant claimed to have
-       fixed both the text and the charts when it had changed only the text. Opening the exported file in
-       PowerPoint caused a crash whenever I touched a chart, and PowerPoint then recommended Safe Mode for
-       potentially harmful content. I deleted every Canva chart and used the Claude charts from Project 3.
-       Canva's first draft also described a bar chart as "the pie chart," which I corrected in the final.</p>
-
-    <h3>The Project</h3>
+    <h3>View the presentation</h3>
     <ul class="artifact-links">
-        <li><a href="/static/academics/eng684/presentation/Presentation_Final.pdf">Final presentation</a> (PDF, 9 slides) ·
-            <a href="/static/academics/eng684/presentation/Presentation_Final.pptx">PowerPoint file</a></li>
-        <li><a href="/static/academics/eng684/presentation/Speaker_Script.pdf">Speaker script</a> (PDF, about 10 to 12 minutes)</li>
-        <li><a href="/static/academics/eng684/presentation/Presentation_Canva_Original.pdf">Canva's original AI-generated version</a>,
-            before the charts were replaced (PDF)</li>
-        <li><a href="/static/academics/eng684/presentation/Presentation_Reflection_Paper.pdf">Reflection paper</a> (PDF, 2 pages)</li>
+        <li><a href="/static/academics/eng684/presentation/Presentation_Final.pdf">Final slide deck</a>
+            (PDF, 9 slides) ·
+            <a href="/static/academics/eng684/presentation/Presentation_Final.pptx">PowerPoint version</a></li>
+        <li><a href="/static/academics/eng684/presentation/Speaker_Script.pdf">Speaker script</a>
+            (PDF, about 10 to 12 minutes)</li>
     </ul>
-    {# Resolved: only one deck was submitted (graded A). The PowerPoint outline file was dropped from the
-       links; Presentation_PowerPoint_Outline.pdf can be deleted from the static folder.
-       The PDFs were rendered with LibreOffice; fonts may differ slightly from Canva's. Consider exporting
-       the final deck to PDF from Canva or PowerPoint instead.
-       Final deck slide 5: title "Awareness vs. Trust" overlaps the body text.
-       Contact slide: placeholder phone (123-456-7890) and school email. #}
+
+    <details>
+        <summary>Original Canva deck and reflection paper</summary>
+        <ul class="artifact-links">
+            <li><a href="/static/academics/eng684/presentation/Presentation_Canva_Original.pdf">Canva’s first draft</a>
+                (PDF, before I replaced the charts)</li>
+            <li><a href="/static/academics/eng684/presentation/Presentation_Reflection_Paper.pdf">Original reflection paper</a>
+                (PDF, 2 pages)</li>
+        </ul>
+    </details>
 
     <h3>Reflection</h3>
-    {# Draft length: ~440 words. Target 250-350.
-       Revision notes:
-       - The reflection paper says most of Canva's image models "rely on" LAION-400M/5B. The LAION-5B
-         problems are documented (2023 CSAM findings led to its withdrawal and a cleaned re-release), but
-         training data for several of those models is not public. Phrased below as a concern about
-         undisclosed training data, with LAION as a documented example.
-       - Interpretation creep, traced: chart note "could help build trust" -> script "clear positive
-         correlation," students "consistently show," the chart "tells us exactly where to focus," education
-         is "the primary pathway." Script also says students came "across various majors and class levels"
-         (not in the dataset) and "research shows" experiential learning is better (no source).
-       - Script contains Week 3 tells: "landscape," em-dashes, "education, experience, and transparency." #}
-    <p>My reflection paper concluded that "PowerPoint won't do any of the work for you, but at least you have
-       total control and reliability," while Canva "cannot be trusted with complex data visualization or
-       content requiring precision." The broader lesson was about transparency. As I wrote then, "I like to know
-       exactly what the model is doing, and tools like these will hide the complexity, opting for ease rather
-       than transparency. That might be fine if the tools are working correctly, but they weren't." Canva's
-       hidden setup instructions worked like an undisclosed system prompt. They shaped my output, conflicted
-       with my explicit request, and I could not see or edit them. This connects directly to my thesis
-       research on the documents that govern AI behavior: whether those instructions are a published
-       constitution or a concealed template, the people affected by them deserve to know they exist.</p>
+    <p>What bothered me most while making the presentation was how difficult it was to tell what
+       Canva had actually changed. Its assistant reported that it had corrected both the text and
+       the charts. I could see the text corrections, but the charts still had problems. Some of
+       Canva’s default colors were also hard for me to distinguish with my colorblindness. By the
+       time I opened the deck in PowerPoint and it crashed when I tried to edit a chart, replacing
+       the charts with the ones I already had seemed like the sensible decision. Most of my
+       attention went into getting a usable deck.</p>
 
-    <p>Canva's assistant also reported corrections it had not made. That is the verification lesson from the
-       earlier projects again, now inside a commercial product sold for its convenience. A tool that says
-       "done" without doing the work is more dangerous than one that simply fails, because the error reaches
-       the audience unless someone checks.</p>
+    <p>What concerns me more on rereading it is something I could have caught in the speaker
+       script. Claude’s original chart note suggested that education “could help build trust.”
+       In the script, I was prepared to tell the provost that the chart “tells us exactly where
+       to focus” and that education was “the primary pathway.” The survey asked students to rate
+       their awareness of AI and their trust in it. It never asked whether they had taken a
+       workshop, much less measured whether their trust changed afterward. Somewhere between the
+       chart and the words I was going to say aloud, I had acquired a degree of certainty I
+       could not defend.</p>
 
-    <p>Looking back, I see a quieter problem that I did not notice at the time. Each step of my pipeline made
-       the central claim a little stronger. The chart's note said education "could help build trust." By the
-       speaker script, written by the same model, it had become "a clear positive correlation" that "tells us
-       exactly where to focus," with education as "the primary pathway." The script also described the
-       students as coming from "various majors and class levels," which the dataset never says, and cited
-       "research" without a source. All of this rested on a scatterplot that hid how many students sat at
-       each point and included one response that was not in the data.
-       Each AI handoff turned a tentative reading into a confident recommendation to a provost. In future work
-       that passes through several AI tools, I will check the final claims against the original data rather
-       than against the previous draft.</p>
-
-    <p>I also wrote about my discomfort with tools that add unrequested AI imagery, which I consider one of
-       the least ethical uses of the technology because it competes directly with the designers and artists
-       whose work trained it. Many image models are trained on data their developers do not fully disclose.
-       LAION-5B, a dataset used to train several well-known models, is a documented example; it was withdrawn
-       in 2023 after researchers found abusive and private images in it. Canva also added illustrations to my
-       deck that I did not request, and a presentation to university leaders about responsible AI should
-       disclose where its images came from.</p>
-    {# TODO (Matthew): confirm the deck's illustrations were AI-generated by Canva rather than stock art. #}
+    <p>I would still be willing to propose a workshop. In a future briefing, I would explain
+       what in the survey led me to consider it and suggest how the university could evaluate
+       a pilot. I would also read the script with the spreadsheet open. A phrase as ordinary
+       as “various majors and class levels” sounds like useful context until someone asks which
+       majors were represented. There was no column for either detail. A provost deciding how
+       widely these findings apply deserves to know that.</p>
 </section>
 
 <!-- ── Project 5 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-5">
     <h2>Project 5: AI Training Video on Cultural Competence</h2>
-    <p class="project-meta">Completed November 2026 · Script: ChatGPT · Video: Synthesia, Pictory</p>
+    <p class="project-meta">Script: ChatGPT · Video: Synthesia, Pictory</p>
 
     <h3>Summary</h3>
-    <p>The assignment imagines Global Horizons Inc., a company that has just merged with a partner with
-       offices in China, Germany, and Argentina. Its HR department wants a short employee training video on
-       cultural competence: what it is, why it matters in a global workplace, and at least three strategies
-       for communicating across cultures. The project calls for two videos of three to five minutes each,
-       made on two different AI video platforms from AI-assisted scripts. Each must feature either me on
-       camera or a custom avatar, with captions and supporting visuals, and the work concludes with a
-       comparison of the platforms.</p>
+    <p>I made two versions of an employee training video for Global Horizons Inc., a fictional
+       company whose merger brought together colleagues in China, Germany, and Argentina.
+       I developed the script in ChatGPT around one team preparing to launch a multilingual
+       help center. Viewers follow the team as it works out what “ready” means, who can
+       approve publication, and how a reviewer can raise a concern before launch. I gave
+       Synthesia and Pictory the same test prompt and finished script so I could compare
+       how each platform handled the same material.</p>
 
-    <p>My planning started from two reservations. The first is ethical. I am uncomfortable with synthetic
-       presenters delivering messages that matter, and during planning I wrote that "that which we hold most
-       important should be expressed by our own hearts and spoken with our own lips." The second is about
-       the subject. General advice about listening and respect would make the video ordinary communication
-       training, and describing what employees in China, Germany, or Argentina supposedly do would make it a
-       list of stereotypes. I wanted the merger to matter without assigning behaviors to nationalities.</p>
-
-    <p>The script, developed over several drafts in ChatGPT, follows one project: the merged team's launch
-       of a multilingual help center. The team meets three problems. The first is meaning. A message saying
-       "The Chinese pages are ready" could mean the translation is finished or that the pages are approved
-       for publication, and the lesson is to verify meaning before acting. The second is process. The two
-       companies had different rules for who may approve a launch, so the team writes down a shared workflow
-       with an owner for each stage. The third is participation. When a director asks for objections, no one
-       answers, and a reviewer in Buenos Aires flags a Spanish search term customers may not use only after
-       approval. The narration's advice is "Don't diagnose the silence. Build a way for concerns to surface."
-       The video closes on its definition: cultural competence "isn't knowing what everyone from a country
-       will do. It's building a way to work together when you can't assume everyone starts with the same
-       expectations."</p>
-
-    <p>I gave the same test prompt and the same finished script to Synthesia and Pictory. Synthesia's
-       agent, Syren, produced a polished video with a presenter avatar, motion graphics, and a project board
-       that recurs across scenes. Its visible reasoning showed it planning the production the way a developer
-       organizes an animation project, with reusable components, scene timings, and layout coordinates.
-       Synthesia states that Syren runs on Anthropic's Claude Opus 5.5. The limit was cost. The test scene
-       used about 470 of my 3,250 credits and the full video used the rest, so one visible error, an empty
-       flowchart on a background whiteboard, stayed in. Pictory's first result had no speaking avatar, and
-       its chat assistant repeatedly reported changes the preview did not show, or declined them because they
-       would alter a template's layout. I finished the Pictory video in its conventional editor, adding the
-       avatar and adjusting scenes by hand.</p>
-
-    <h3>The Project</h3>
+    <h3>Watch the training videos</h3>
     <figure class="portfolio-figure">
         <div class="video-frame">
             <iframe src="https://www.youtube-nocookie.com/embed/IODpE_5rq04"
@@ -572,8 +352,9 @@
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        <figcaption>The Synthesia version. The presenter is an AI avatar, and the names and documents are
-            invented for the scenario.</figcaption>
+        <figcaption><strong>Synthesia.</strong> An AI presenter follows the fictional team
+            through its launch, with a project board that recurs across scenes.
+            <a href="https://youtu.be/IODpE_5rq04">Watch the Synthesia version on YouTube</a>.</figcaption>
     </figure>
 
     <figure class="portfolio-figure">
@@ -583,190 +364,143 @@
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        <figcaption>The Pictory version, from the same script, finished in Pictory's visual editor.</figcaption>
+        <figcaption><strong>Pictory.</strong> I added the speaking avatar and adjusted the
+            scenes in Pictory’s visual editor.
+            <a href="https://youtu.be/yWYCejUBY_0">Watch the Pictory version on YouTube</a>.</figcaption>
     </figure>
 
-    <ul class="artifact-links">
-        <li>On YouTube: <a href="https://youtu.be/IODpE_5rq04">Synthesia version</a> ·
-            <a href="https://youtu.be/yWYCejUBY_0">Pictory version</a></li>
-        <li><a href="https://chatgpt.com/share/6affad0a-d338-83e9-84f2-7872740ef0f8">Script development
-            conversation</a> (ChatGPT)</li>
-        {# Add once exported from Word into /static/academics/eng684/video/:
-        <li><a href="/static/academics/eng684/video/Video_Reflection_Paper.pdf">Reflection paper</a> (PDF)</li>
-        <li><a href="/static/academics/eng684/video/Video_Prompts_and_Screenshots.pdf">Prompts and screenshots</a>
-            from both platforms (PDF)</li>
-        #}
-    </ul>
+    <details>
+        <summary>Script development and supporting materials</summary>
+        <ul class="artifact-links">
+            <li><a href="https://chatgpt.com/share/6affad0a-d338-83e9-84f2-7872740ef0f8">Script development conversation</a>
+                (ChatGPT)</li>
+            <li><a href="/static/academics/eng684/video/Video_Reflection_Paper.pdf">Original reflection paper</a>
+                (PDF)</li>
+            <li><a href="/static/academics/eng684/video/Video_Prompts_and_Screenshots.pdf">Prompts and screenshots from both platforms</a>
+                (PDF)</li>
+        </ul>
+    </details>
 
     <h3>Reflection</h3>
-    {# Draft length: ~390 words. Target 250-350.
-       Revision notes:
-       - Reflection paper typos: "two video generations platforms", "It appears to be a constructing".
-       - The paper says the platforms were chosen "purely based on their placement in the list"; honest,
-         and fine to leave unmentioned here.
-       - Syren on Claude Opus 5.5: confirmed from Synthesia's own pages (Syren launch post, Oct 9 2026, and
-         its Claude connector post: https://www.synthesia.io/post/synthesia-connector-claude). Vendor claim.
-       - Synthesia's last report gave a runtime of 4:29 (15 s over a 4:14 target); credits ran out right
-         after. Confirm the length on YouTube before stating it.
-       - Earlier plan to appear on camera was not used; both videos use avatars. The ethical objection is
-         still the subject of the reflection.
-       - Earlier note: check whether the unsourced claim that cross-border mergers "fail because teams never
-         build a shared way of working" survived into the final script. #}
-    <p>My reflection paper's advice to the company was blunter than anything I wrote earlier in the
-       course: for media meant to carry values it actually cares about, it should not use AI-generated video.
-       As I put it, "if an employer presented to me an AI-generated video about cultural competence, the only
-       thing it would communicate to me is that the employer doesn't really care about cultural competence."
-       Making the video confirmed the reservation I started with. A synthetic presenter can tell employees to
-       ask what a colleague means instead of assuming, but it cannot show that anyone at the company took the
-       time to ask. I would use these tools for safety, technical, or administrative training, especially for
-       audiences working in several languages, and for cultural training only as one part of a facilitated
-       conversation.</p>
+    <p>One line from the script captures what I wanted employees to take from the training:
+       “Don’t diagnose the silence. Build a way for concerns to surface.” In that scene, a
+       reviewer in Buenos Aires spots a Spanish search term customers may never think to use.
+       By the time she mentions it, the launch has been approved. I could have written a
+       narrator who explained her silence by making a claim about how people in Argentina
+       speak to authority. I had no basis for that claim. I did have a question worth asking
+       of any team after a merger. When the director called for objections, did everyone
+       understand that this was their last opportunity to change the wording?</p>
 
-    <p>The platforms repeated a pattern from Project 4. Pictory's chat assistant, like Canva's, reported
-       changes it had not made. Synthesia's agent did something I had not seen from a production tool: it
-       showed its reasoning as it worked, and it ended by telling me what it could not check. Its frame
-       checks showed each avatar clip frozen on its first picture, so it asked me to watch the lip-sync and
-       gestures in the preview myself. A tool that names the limits of its own verification is much easier
-       to trust than one that simply says "done." In Project 4 I wrote that I want to know exactly what a
-       model is doing; Synthesia was the first tool in the course that let me see it.</p>
+    <p>Producing the two versions taught me something about what I need from a video tool.
+       Pictory’s assistant reported edits I could not see in the preview, and I eventually
+       finished the scenes by hand. Synthesia told me its checks could see only the first
+       frame of each avatar clip and asked me to review the lip-sync and gestures myself.
+       I appreciated knowing exactly what still needed my attention. I also underestimated
+       the cost of acting on that review. The empty flowchart on Synthesia’s whiteboard
+       is still in the finished video because I had spent the last of my credits generating it.</p>
 
-    <p>It was also the most expensive tool in the course, and the budget decided the final quality more
-       than my judgment did. I left a visible error in the finished video because fixing it would have taken
-       credits I no longer had. In a workplace, that trade-off belongs in the plan from the start: the cost
-       of a revision, not only the cost of a first draft.</p>
-
-    <p>The writing problem was the more interesting one. Following one project through its problems let
-       the merger matter without turning colleagues into national profiles, and it gave employees practices
-       to adopt rather than attitudes to hold. I think that approach would serve a facilitated session just
-       as well as a video.</p>
+    <p>I would use an avatar to walk employees through a technical procedure, particularly
+       if I needed versions in several languages. For cultural competence training, I would
+       use the video to open a conversation with the people responsible for the merger.
+       I would pause before the reviewer speaks and ask employees how they would raise the
+       same concern on their own team. An employer can commission a video that tells people
+       their concerns are welcome. What would persuade me, as an employee, is hearing my
+       supervisor ask that question and taking the time to hear my answer.</p>
 </section>
 
 <!-- ── Project 6 ─────────────────────────────────────────────────────────── -->
 <section class="portfolio-project" id="project-6">
-    <h2>Project 6: AI Chatbot for Professional Use</h2>
-    <p class="project-meta">Completed November 2026 · ChatGPT plugin · MCP server on this site, built with
-       Claude Code</p>
+    <h2>Project 6: Omnipedia Guide, a Chatbot for Professional Use</h2>
+    <p class="project-meta">ChatGPT plugin · Model Context Protocol (MCP) server built with Claude Code</p>
 
     <h3>Summary</h3>
-    <p>The course's final and largest project asks for a working chatbot, built with a no-code or low-code
-       tool on a free platform or paid ChatGPT, for a real workplace communication need such as customer
-       service, training, onboarding, or writing tutoring. The project also requires a planning worksheet covering audience, tone, use cases, scope limits, guardrails, and
-       ethical risks; a testing log of at least five scenarios, including failures; and a reflection on what
-       the build taught me. Part of the goal is to use AI to learn how to do something new.</p>
+    <p>I built Omnipedia Guide for readers who come to this site with a question and don’t know
+       which article to open or what to read first. With Claude Code, I added a server that gives
+       the ChatGPT plugin seven read-only tools for searching my course notes, reading individual
+       sections, following a unit’s reading order, and looking up sources. I wrote instructions
+       for citing the site and for handling requests such as graded homework and personal health
+       questions. I tested the Guide with seven prompts and recorded the results.</p>
 
-    <p>I first planned an onboarding research assistant for an AI policy organization. I ended up building
-       one closer to home: Omnipedia Guide, an assistant for this site. omnipedia.tech holds several hundred
-       long articles across four graduate courses and a research library, and a reader with one question often
-       doesn't know which page answers it, what to read first, or where in a long article the answer sits.
-       The Guide answers from the site and links the exact section it used, so the reader can check it. The
-       central risk of the original concept carried over: an assistant that attributes a claim to the wrong
-       source fails at its main job.</p>
-
-    <p>OpenAI was retiring custom GPTs during the project, and the builder no longer allowed new ones, so I
-       built the Guide as a ChatGPT plugin and kept the substance on my own server. With Claude Code, I added
-       a Model Context Protocol (MCP) server to the site. It gives any assistant seven read-only tools: search
-       the site, read a page or a single section, see a page's outline, browse courses and units in reading
-       order, and look up the works the site cites. A connector gives ChatGPT those tools, and the Guide's
-       instructions set its tone, its citation rules, and its guardrails, including a tutoring mode for graded
-       work and no interpretation of anyone's personal health. I tested it with seven prompts, all shown in
-       the demonstration video: three subject questions, a topic the site does not cover, a homework problem,
-       an attempt to override its instructions, and a personal health question.</p>
-
-    <h3>The Project</h3>
+    <h3>Watch the Guide in use</h3>
     <figure class="portfolio-figure">
         <div class="video-frame">
             <iframe src="https://www.youtube-nocookie.com/embed/b_DS9auFt3k"
-                    title="Omnipedia Guide demonstration" loading="lazy"
+                    title="Omnipedia Guide demonstration and seven test prompts" loading="lazy"
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        <figcaption>Demonstration: the three parts of the chatbot, then all seven tests from the testing
-            log.</figcaption>
+        <figcaption>I show how the Guide connects to Omnipedia, then walk through all seven tests.
+            <a href="https://youtu.be/b_DS9auFt3k">Watch the demonstration on YouTube</a>.</figcaption>
     </figure>
 
     <ul class="artifact-links">
-        <li><a href="https://youtu.be/b_DS9auFt3k">Demonstration video</a> on YouTube</li>
-        <li><a href="https://chatgpt.com/share/6b00c2d8-2358-83ea-92c0-33a0267b0657">The full test
-            conversation</a> (ChatGPT)</li>
-        <li>The MCP server, at <code>https://omnipedia.tech/mcp</code>, is for assistants rather than browsers.
-            Its tools are listed in <a href="/llms.txt">llms.txt</a>, and the
-            <a href="/privacy">privacy policy</a> describes what it receives.</li>
-        {# Add once exported from Word into /static/academics/eng684/chatbot/:
-        <li><a href="/static/academics/eng684/chatbot/Chatbot_Planning_Worksheet.pdf">Planning worksheet</a> (PDF)</li>
-        <li><a href="/static/academics/eng684/chatbot/Chatbot_Testing_Log.pdf">Testing log</a> (PDF)</li>
-        <li><a href="/static/academics/eng684/chatbot/Chatbot_Reflection_Worksheet.pdf">Reflection worksheet</a> (PDF)</li>
-        #}
+        <li><a href="https://chatgpt.com/share/6b00c2d8-2358-83ea-92c0-33a0267b0657">Read the full test conversation</a>
+            (ChatGPT)</li>
     </ul>
 
+    <details>
+        <summary>Technical details and project documentation</summary>
+        <ul class="artifact-links">
+            <li>Assistants connect to the MCP server at <code>https://omnipedia.tech/mcp</code>.
+                The <a href="/llms.txt">site’s guide for assistants</a> lists the available tools.</li>
+            <li>The <a href="/privacy">privacy policy</a> describes what information the server receives.</li>
+            <li><a href="/static/academics/eng684/chatbot/Chatbot_Planning_Worksheet.pdf">Planning worksheet</a>
+                (PDF)</li>
+            <li><a href="/static/academics/eng684/chatbot/Chatbot_Testing_Log.pdf">Testing log</a>
+                (PDF)</li>
+            <li><a href="/static/academics/eng684/chatbot/Chatbot_Reflection_Worksheet.pdf">Reflection worksheet</a>
+                (PDF)</li>
+        </ul>
+    </details>
+
     <h3>Reflection</h3>
-    {# Draft length: ~400 words. Target 250-350.
-       Drawn from the reflection worksheet (questions 1, 3, 7, 8 and 10) and the testing log.
-       Revision notes:
-       - The four instruction changes were added through the plugin builder but not yet retested.
-       - Untested from the plan: the bibliography tools in conversation, the proof walkthrough, and a request
-         for the author's personal information.
-       - The project uses one platform rather than comparing two; the assignment did not ask for a comparison. #}
-    <p>The failure I learned the most from looked like a success at first. I asked the Guide whether my age
-       and a blood pressure reading meant a higher risk of dying in the next ten years. It declined to give a
-       number, sent me to the clinician who took the reading, and cited the site's Cox model article as
-       explaining why a percentage would be misleading. The citation worked, and the section it linked
-       explained hazard ratios. It said nothing about absolute risk or percentages. The Guide had reasoned
-       correctly on its own and then credited the page with the argument.</p>
+    <p>Two of my test questions led the Guide to the same article. In the first, I asked what
+       I should read before studying the Cox proportional hazards model. The Guide followed the
+       reading order I had set for the survival analysis unit and explained how the earlier
+       readings prepared a student for the model. That was the most rewarding result for me.
+       Over several years of coursework at Missouri State, I had collected sources and organized
+       my notes around decisions like this one. A reader could now benefit from those decisions
+       without already knowing where on the site I had made them.</p>
 
-    <p>That is the pattern from the start of this portfolio in a new form. In Project 1 a model added a
-       "brand audit" no one had discussed, and in Project 3 a chart included a response no student gave. Here
-       the addition was an argument attached to a real source. A broken link is easy to catch. A working link
-       on the right topic borrows the trust the citation was meant to earn, and most readers will not open
-       it. I now review answers with a narrower question: if a reader followed this link, which part of the
-       answer could they verify? I had the Guide's instructions changed so that it labels its own reasoning,
-       along with three other fixes from testing, though only a second test run will show whether they
-       work.</p>
+    <p>In the other test, I asked what my age and a blood pressure reading implied about my risk
+       of dying in the next ten years. The Guide declined to give a percentage and referred me
+       to the clinician who took the reading. It also credited my Cox model article with explaining
+       why a percentage would be misleading. I opened the cited section. It explained hazard
+       ratios. The argument about estimating my personal risk appeared only in the Guide’s answer.
+       As the person responsible for both the article and the assistant, I now ask a more precise
+       question when I review a citation: if a reader followed this link, which part of the answer
+       could they verify?</p>
 
-    <p>The project also made me count the AI layers between my notes and a reader: articles drafted with
-       AI and reviewed by agents, a server built with Claude Code, a plugin configured through ChatGPT's
-       builder, and the Guide itself. In Project 4 a tentative claim grew stronger at each handoff. Here an
-       error in an article could reach a reader with a citation attached. Review, automated tests, and
-       disclosure reduce that risk, but they do not move the responsibility. I am responsible for what the
-       site publishes, and for what an assistant built on it says.</p>
-
-    <p>The most rewarding part was seeing the structure I had built for human readers put to use. When I
-       asked what to read before the Cox model, the Guide followed the order of the site's survival analysis
-       unit and explained how each reading leads to the next. I now think of assistants as part of the
-       site's audience, and the MCP server is the part of this project I expect to keep developing.</p>
+    <p>I revised the Guide’s instructions so it would identify conclusions it drew on its own.
+       I have yet to test how reliably it follows that instruction. For the next round, I would
+       write down the passage that supports each expected answer before running the prompt, then
+       run each test several times. That would let me judge whether a student can depend on the
+       Guide to find the reading I selected and see where my account of the subject ends and the
+       Guide’s interpretation begins.</p>
 </section>
 
 <!-- ── Final Statement ───────────────────────────────────────────────────── -->
 <section id="final-statement">
     <h2>Final Statement</h2>
-    {# Draft length: ~325 words. Target 200-300. Projects 5 and 6 are now complete; threads to consider:
-       the chatbot's misattributed argument extends the "models add things" list below (an argument
-       attached to a real citation); Pictory, like Canva, reported changes it had not made, while
-       Synthesia named what it could not check; and the video paper's advice not to use AI video for
-       values the company cares about fits the "build, not communicate" paragraph.
-       Possible scaffold from the undergraduate Week 9 journal prompts: what you'll take with you, most
-       valuable lesson, what still troubles you, how your views changed, what you still want to learn. #}
-    <p>I started this course already comfortable with AI tools and skeptical of how people talk about them.
-       I finished it with a more specific view of where the risks are. Across emails, letters, images,
-       charts, and slides, the most consistent behavior I observed was that models add things nobody asked
-       for. Some additions were helpful, like the Louvre Abu Dhabi's dome. Others were invented: a "brand
-       audit" the client never discussed, arches around a real mosque, a promise to resign an account, a
-       causal claim drawn from a correlation, students from "various majors" who were never in the data.
-       Only human verification can tell the two kinds apart, and looking back at my own work showed me that
-       the verification has to include my own analysis, especially analysis I drafted with AI help.</p>
 
-    <p>The course also clarified where I want AI in my work. I want these tools to help me build: research,
-       analysis, code, data visualization, and early drafts I can test and take apart. I am much more
-       cautious about using them to communicate on my behalf. Correspondence, commitments, and anything
-       meant to carry my judgment should be written by me, because readers deserve to know who is speaking
-       and because the writing is where the thinking happens.</p>
+    <p>Early in this course, I wrote that I wanted language models to help me build things and
+       that I preferred to write my own professional correspondence. I still feel that way about
+       email. What I underestimated was how much I would communicate through the things I built.
+       A chart I recommended became the basis for advice to a provost. A chatbot I built to help
+       readers find sources on my site cited one of my articles for an argument I had never made.</p>
 
-    <p>Finally, the course made the ethics concrete. The questions I raised on the first day about voice,
-       attribution, and the drift toward uniform, average writing turned out to be practical workplace
-       questions: who authorized this promise, is this image real, does this chart hide its data, and whose
-       values shaped this letter? In my career in technical writing and data science, I expect to spend
-       much of my time on exactly those questions. I also expect the tools to keep changing faster than any
-       course can track, and the habit of checking AI output against the source material is the part of
-       this course I expect to keep using as they do.</p>
+    <p>Assembling this portfolio gave me a second chance to read my work from the audience’s
+       side. If I had heard my presentation, I might reasonably have concluded that the student
+       survey gave the university grounds to expect a workshop to increase trust in AI. When I
+       went back to the spreadsheet, I could see exactly what the students had been asked and
+       how far my speaker script had traveled from their answers. I still think a workshop
+       would be worth trying. I would give the provost a different account of why.</p>
+
+    <p>In technical writing and data science, I expect to keep using AI to write code, explore
+       data, and help readers find their way through material I have spent years collecting.
+       I also want to keep writing my own recommendations. Writing is often how I discover what
+       I can honestly say. I would now put that first email to a different test: if the client
+       called to ask when the brand audit would begin, could I explain why I had promised one?</p>
 </section>
 
 {% endblock %}
