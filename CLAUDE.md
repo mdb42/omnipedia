@@ -86,9 +86,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     unique across both sections and `[[links]]` cross between them. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers
-    in `wiki-vault/_notes/Anthropic/Research/` (the `Questions.md` files there are reflections by
+    in `wiki-vault/Anthropic/Research/` (the `Questions.md` files there are reflections by
     earlier Claude sessions, not the user's writing), the Karpathy GPT walkthrough
-    `wiki-vault/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
+    `wiki-vault/_academics/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
   - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
     presentation; see its README. Read every line of an artifact before adding it.
   - Statistics: the home page shows three in-memory counts (academic articles, library articles, works

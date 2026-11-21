@@ -9,5 +9,5 @@ from pathlib import Path
 REPO_ROOT     = Path(__file__).resolve().parents[2]
 VAULT         = REPO_ROOT / "wiki-vault"
 
-ANTHROPIC_DIR = VAULT / "_notes" / "Anthropic"
+ANTHROPIC_DIR = VAULT / "Anthropic"
 RESEARCH_DIR  = ANTHROPIC_DIR / "Research"

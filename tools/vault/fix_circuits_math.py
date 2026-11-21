@@ -2,7 +2,7 @@
 tools/vault/fix_circuits_math.py
 -----------------------
 Repairs doubled-math notation in:
-  wiki-vault/_notes/Anthropic/Research/2021-12-22 A Mathematical Framework for Transformer Circuits/...md
+  wiki-vault/Anthropic/Research/2021-12-22 A Mathematical Framework for Transformer Circuits/...md
 
 The page was copy/pasted from MathJax-rendered HTML. Each math expression
 appears twice in succession: a plain ASCII fallback, immediately followed by
