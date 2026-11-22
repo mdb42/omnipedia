@@ -575,6 +575,31 @@ chk(mA, '-0.693', 'mean log A')
 chk(mB, '-0.389', 'mean log B')
 assert pA > pB and mB > mA
 
+# Best-first search under the mean log-probability is not exact (counterexample after Theorem 2)
+P2 = {(): {'a': 0.55, 'b': 0.45}, ('a',): {'</s>': 1.0}, ('b',): {'c': 1.0}, ('b', 'c'): {'d': 1.0},
+      ('b', 'c', 'd'): {'</s>': 1.0}}
+logp = lambda seq: math.fsum(math.log(P2[seq[:i]][seq[i]]) for i in range(len(seq)))
+A2, B2 = ('a', '</s>'), ('b', 'c', 'd', '</s>')
+chk(logp(A2) / 2, '-0.299', 'mean log-probability of a</s>')
+chk(logp(B2) / 4, '-0.200', 'mean log-probability of bcd</s>')
+chk(logp(('a',)), '-0.598', 'ln 0.55')
+chk(logp(('b',)), '-0.799', 'ln 0.45')
+heap2, out2 = [(0.0, ())], []
+while not out2:                     # best-first by the mean, largest first
+    sc_, p_ = heapq.heappop(heap2)
+    if p_ and p_[-1] == '</s>':
+        out2.append(p_)
+        continue
+    for t_ in P2[p_]:
+        q_ = p_ + (t_,)
+        heapq.heappush(heap2, (-logp(q_) / len(q_), q_))
+assert out2[0] == A2 and logp(B2) / 4 > logp(A2) / 2 and logp(A2) > logp(B2)
+chk(Fraction(1, math.comb(6, 3)), '0.05', 'probability of the run ordering')
+chk.text('1/20')
+assert dsi.QGEN_SEED == 20261122 and dsi.ATOMIC_BASE + 0 == 32128
+chk.text('20261122')
+chk.text('32,128')
+
 # Problem 5: nDCG@10 of the semantic list for query 185, and the best a list inside node 11 can do
 gains = [R.gain_cran(C.qrels[q185].get(d, 0)) for d in trace['runs']['semantic']]
 assert gains == [2, 0, 1, 3, 3, 0, 2, 1, 0, 0]
