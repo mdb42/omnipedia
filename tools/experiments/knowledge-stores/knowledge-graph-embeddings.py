@@ -103,7 +103,7 @@ SHOWN = {   # name -> the string the article prints
     'wn_gap__verb_group': '0.357', 'wn_gap__hypernym': '1.088', 'wn_sym_queries': '2,344',
     'wn_sym_selftop': '0.863', 'wn_asym_selftop': '0.149', 'wn_te0_sym_h1': '0.049', 'wn_te0_sym_h3': '0.502',
     'wn_dm0_rev_mrr': '0.996', 'wn_dm0_norev_mrr': '0.081', 'wn_te0_rev_mrr': '0.313', 'wn_te0_norev_mrr': '0.039',
-    'site_te0_links_norm': '0.058', 'site_dm0_selftop': '0.877',
+    'site_te0_links_norm': '0.058', 'site_te0_selftop_n': '1,926', 'site_transe_norm_in_topic': '0.043', 'site_dm0_selftop': '0.877',
     'p1_dpos': '0.1', 'p1_dneg': '1.1', 'p1_loss': '1', 'p1_dpos_after': '0.07', 'p1_dneg_after': '1.18',
     'p1_loss_after': '0.89', 'p1_norm_h1': '0.990', 'p3_fwd': '1', 'p3_bwd': '-1', 'p3b_fwd': '2', 'p3b_bwd': '0',
     'p3b_sym': '1', 'p4_raw_rr': '0.190', 'p4_f_rr': '0.261', 'p4_f_top': '0.333', 'p4_f_bottom': '0.200',
@@ -191,6 +191,8 @@ if base.exists():
 s = kge_runs.SETTINGS['transe']
 m, _ = kge.train_transe(d['train'], len(d['entities']), len(d['relations']), s['dim'], s['epochs'], s['batches'],
                         s['gamma'], s['lr'], norm=s['norm'], seed=0)
+assert abs(kge.evaluate(m, d['test'], kge.Filter(d['train'], d['valid'], d['test']))['mrr']
+           - load_runs('wn18rr', 'transe')['runs'][0]['mrr']) < 1e-6
 norms = {name: float(np.linalg.norm(m.R[i])) for i, name in enumerate(d['relations'])}
 for name, v in norms.items():
     show(f'wn_norm_{name}', v)
@@ -250,6 +252,8 @@ for h, r, t in sd['test'].tolist():
         s2[[k for k in known if k != true]] = -np.inf
         selfs += int(np.argmax(s2) == given)
 show('site_te0_selftop', Fr(selfs, 2 * len(sd['test'])))
+assert selfs == 2 * len(sd['test'])
+show('site_te0_selftop_n', selfs)
 show('site_te0_links_norm', float(np.linalg.norm(ms.R[sd['relations'].index('links_to')])))
 sdm = kge_runs.SETTINGS['distmult']
 md, _ = kge.train_distmult(sd['train'], sd['n_ent'], sd['n_rel'], sdm['dim'], sdm['epochs'], sdm['batches'],
@@ -340,8 +344,8 @@ show('p3b_fwd', (w3b * a3 * t3b.conjugate()).real)
 show('p3b_bwd', (w3b * t3b * a3.conjugate()).real)
 show('p3b_sym', w3b.real * (a3 * t3b.conjugate()).real)
 # Problem 4: one query, ten candidates, filtered and tie-aware ranks
-scores = {'t': 5, 'a': 7, 'b': 5, 'c': 5, 'd': 9, 'e': 3, 'f': 5, 'g': 1, 'h': 8, 'i': 2}
-known = {'a', 'c'}                     # other true tails (in train/valid/test)
+scores = {'t': 5, 'A': 7, 'B': 5, 'C': 5, 'D': 9, 'E': 3, 'F': 5, 'G': 1, 'H': 8, 'I': 2}
+known = {'A', 'C'}                     # other true tails (in train/valid/test)
 raw_better = sum(1 for k, v in scores.items() if k != 't' and v > 5)
 raw_ties = sum(1 for k, v in scores.items() if k != 't' and v == 5)
 f_better = sum(1 for k, v in scores.items() if k != 't' and k not in known and v > 5)

@@ -159,9 +159,13 @@ def tune_transe():
             for gamma in (1.0, 2.0, 10.0):
                 m, _ = kge.train_transe(d['train'], d['n_ent'], d['n_rel'], dim, 100, 100, gamma, 0.01, norm=norm, seed=0)
                 ev = kge.evaluate(m, d['valid'], d['filter'])
-                rows.append({'norm': norm, 'dim': dim, 'gamma': gamma, 'valid_mrr': ev['mrr'], 'valid_hits@10': ev['hits@10']})
+                rows.append({'norm': norm, 'dim': dim, 'gamma': gamma, 'lr': 0.01, 'epochs': 100, 'seed': 0,
+                             'valid_mrr': round(ev['mrr'], 4), 'valid_hits@10': round(ev['hits@10'], 4),
+                             'valid_mr': round(ev['mr'])})
                 print(rows[-1], flush=True)
-    (HERE / 'data' / 'kge-wn18rr-transe-tuning.json').write_text(json.dumps(rows, indent=1), encoding='utf-8')
+    out = {'note': 'Validation grid for TransE on WN18RR, seed 0, 100 epochs, 100 minibatches, values to four decimals.',
+           'rows': rows}
+    (HERE / 'data' / 'kge-wn18rr-transe-tuning.json').write_text(json.dumps(out, indent=1), encoding='utf-8')
 
 
 if __name__ == '__main__':

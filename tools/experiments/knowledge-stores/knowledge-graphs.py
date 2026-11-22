@@ -24,6 +24,7 @@ import sitegraph  # noqa: E402
 PAGE = HERE.parents[2] / 'app' / 'content' / 'library' / 'knowledge-graphs.md'
 TEXT = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
 missing = []
+wrong = []
 R = {}   # every value, by name, for the printout
 
 
@@ -42,7 +43,8 @@ def chk(name, value, shown=None):
         return
     places = len(shown.split('.')[1]) if '.' in shown else 0
     got = half_up(Fr(value) if isinstance(value, int) else value, places) if not isinstance(value, str) else value
-    assert got == shown, (name, got, shown)
+    if got != shown:
+        wrong.append((name, got, shown))
     if TEXT and shown not in TEXT:
         missing.append((name, shown))
 
@@ -71,13 +73,13 @@ SHOWN = {   # name -> the string the article prints
     'bm25_lc_works': '66', 'bm25_lc_states': '81', 'bm25_coauthor_pages': '131',
     'works_no_author': '29', 'works_no_year': '165', 'works_with_doi': '718', 'works_with_arxiv': '374',
     'notes_matched': '323', 'works_cited_once': '2,147', 'pages_citing': '846',
-    'title_count': '833', 'titles_one_word': '17', 'mentioned_pairs': '1,476', 'mentioned_linked': '677',
-    'linked_share_raw': '0.459', 'mentioned_unlinked': '799', 'sample_n': '40', 'sample_yes': '37',
-    'sample_share': '0.925', 'missing_links_est': '739', 'completeness_est': '0.478',
-    'wilson_lo': '0.801', 'wilson_hi': '0.974', 'completeness_lo': '0.465', 'completeness_hi': '0.514',
+    'title_count': '833', 'titles_one_word': '17', 'mentioned_pairs': '7,943', 'mentioned_linked': '7,144',
+    'linked_share_raw': '0.899', 'anchor_pairs': '7,068', 'prose_linked': '677', 'bare_links': '1,374', 'completeness_pct': '91', 'mentioned_unlinked': '799', 'sample_n': '40', 'sample_yes': '37',
+    'sample_share': '0.925', 'missing_links_est': '739', 'completeness_est': '0.906',
+    'wilson_lo': '0.801', 'wilson_hi': '0.974', 'completeness_lo': '0.902', 'completeness_hi': '0.918',
     'n1_median': '36', 'n1_max': '667', 'bm25_n1': '79', 'bm25_n2': '2,613', 'bm25_n2_links': '1,192',
     'verbal_triples': '24', 'verbal_words': '380', 'p1_hom': '8', 'p1_inj': '4', 'p1_tri': '3',
-    'p3_states': '6', 'p4_c': '0.530', 'p4_c1': '0.459',
+    'p3_states': '6', 'p4_c': '0.923', 'p4_c1': '0.899', 'rob_top_tied': '2',
 }
 
 
@@ -213,8 +215,12 @@ show('rob_solutions', len(sol))
 show('rob_pages', len({m['?p'] for m in sol}))
 show('rob_works', len({m['?w'] for m in sol}))
 rob_works = Counter(m['?w'] for m in sol)
-show('rob_top_work', rob_works.most_common(1)[0][0])
-show('rob_top_work_pages', rob_works.most_common(1)[0][1])
+top_n = max(rob_works.values())
+top_works = sorted(w for w, c in rob_works.items() if c == top_n)   # ties broken by id, in order
+assert top_works == ['work:robertson-1976-relevance-weighting-search-terms',
+                     'work:robertson-1994-some-simple-effective-approximations-2-poisson'], top_works
+show('rob_top_work_pages', top_n)
+show('rob_top_tied', len(top_works))
 assert len(g.match(list(reversed(q_rob)))) == len(sol)
 
 
@@ -358,12 +364,36 @@ for s, p in sorted(pages.items()):
                     found[(s, t)] = toks[i][1]
 show('title_count', sum(len(v) for v in titles.values()))
 show('titles_one_word', kinds['page'] - R['title_count'])
-show('mentioned_pairs', len(found))
-linked = sum(1 for (s, t) in found if (P(s), P(t)) in Ls)
+# The link text a reader sees is part of the text too. A link from s to t whose anchor (as rendered: the
+# given text, or t's title for a bare [[t]]) contains t's title names t where it links to it; such a pair is
+# a title mention that is linked. A title inside the anchor of a link to some other page names that other
+# page's subject and is not counted (the prose pass above blanks every link's text for this reason).
+anchor_pairs = set()
+for mrec in g.mentions:
+    s_, t_ = mrec['source'], mrec['target']
+    tt = tuple(TOK.findall(pages[t_]['title'].lower()))
+    if len(tt) < 2 or s_ == t_:
+        continue
+    masked = sitegraph.mask_protected(pages[s_]['body'])
+    ref = re.search(r'^#+\s*References\s*$', masked, re.M)
+    if ref and mrec['offset'] > ref.start():
+        continue
+    a_ = TOK.findall(mrec['anchor'].lower())
+    if any(tuple(a_[i:i + len(tt)]) == tt for i in range(len(a_) - len(tt) + 1)):
+        anchor_pairs.add((s_, t_))
+assert all((P(s_), P(t_)) in Ls for s_, t_ in anchor_pairs)
+population = set(found) | anchor_pairs
+linked = sum(1 for (s_, t_) in population if (P(s_), P(t_)) in Ls)
 unl = sorted(k for k in found if (P(k[0]), P(k[1])) not in Ls)
+assert len(population) == linked + len(unl)
+show('prose_pairs', len(found))
+show('prose_linked', sum(1 for k in found if (P(k[0]), P(k[1])) in Ls))
+show('anchor_pairs', len(anchor_pairs))
+show('mentioned_pairs', len(population))
 show('mentioned_linked', linked)
 show('mentioned_unlinked', len(unl))
-show('linked_share_raw', Fr(linked, len(found)))
+show('linked_share_raw', Fr(linked, len(population)))
+show('bare_links', sum(1 for mrec in g.mentions if not mrec['explicit_anchor']))
 random.seed(20261122)
 sample = random.sample(unl, 40)
 judged = {}
@@ -389,13 +419,15 @@ show('wilson_lo', lo)
 show('wilson_hi', hi)
 est = lambda p: linked / (linked + p * len(unl))  # noqa: E731
 show('completeness_est', est(yes / len(sample)))
+show('completeness_pct', 100 * est(yes / len(sample)))
 show('completeness_hi', est(lo))
 show('completeness_lo', est(hi))
 show('missing_links_est', Fr(yes, len(sample)) * len(unl))
 # Problem 4: the estimate at pi = 30/40, and its value at pi = 1 (the raw linked share).
 show('p4_c', Fr(linked) / (linked + Fr(30, 40) * len(unl)))
+show('p4_den', Fr(linked) + Fr(30, 40) * len(unl))
+assert R['p4_den'] == Fr(774325, 100) and (not TEXT or '7{,}743.25' in TEXT)
 show('p4_c1', Fr(linked, linked + len(unl)))
-assert Fr(linked) + Fr(30, 40) * len(unl) == Fr(127625, 100)
 
 # ------------------------------------------------------------------ identity of author names
 persons = [e[7:] for e in g.entities if e.startswith('person:')]
@@ -455,6 +487,7 @@ if __name__ == '__main__':
                 print('   ', x)
             continue
         print(f'{k:28} {v if not isinstance(v, Fr) else f"{v} = {float(v):.6f}"}')
+    assert not wrong, wrong
     if TEXT:
         assert not missing, missing
         print('page check: every shown value appears on the page')
