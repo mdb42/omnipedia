@@ -316,7 +316,7 @@ The problems are posed on this article's examples and on Joachims's click exampl
 
 A Ranking SVM is a support vector machine whose training points are the difference vectors of preferred pairs, with every label $+1$ and no intercept. Its margin is the gap between the projections of the closest preferred pair, its support pairs are the pairs at or inside that gap, and its slack is an upper bound on the number of misordered pairs. Because it needs only preferences, it can be trained on clicks, which say that a clicked result beats the unclicked ones above it. On Cranfield and MQ2008 it could not be told apart from RankNet.
 
-The hinge loss has no gradient where a pair sits exactly on the margin and a zero gradient beyond it, and solving the quadratic program gets harder as pairs multiply. [[ranknet|RankNet]] keeps the pairs, replaces the hinge by a smooth cost that can be minimized by gradient descent for any differentiable model, and finds a factorization that makes the pairs cheap.
+The hinge loss has no gradient where a pair sits exactly on the margin and a zero gradient beyond it, and solving the quadratic program gets harder as pairs multiply. The same margin ranking loss, applied to triples, trains [[knowledge-graph-embeddings|knowledge graph embeddings]]. [[ranknet|RankNet]] keeps the pairs, replaces the hinge by a smooth cost that can be minimized by gradient descent for any differentiable model, and finds a factorization that makes the pairs cheap.
 
 ## References
 

@@ -1,0 +1,115 @@
+{
+ "note": "Validation grid for TransE on WN18RR, seed 0, 100 epochs, 100 minibatches, printed to four decimals by the tuning loop (same kge.py code as kge_runs.tune_transe); the L1 settings dim 50 with gamma 2 and 10 were stopped before they ran.",
+ "rows": [
+  {
+   "norm": 1,
+   "dim": 20,
+   "gamma": 1.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.024,
+   "valid_hits@10": 0.0641,
+   "valid_mr": 8136
+  },
+  {
+   "norm": 1,
+   "dim": 20,
+   "gamma": 2.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0175,
+   "valid_hits@10": 0.0391,
+   "valid_mr": 17540
+  },
+  {
+   "norm": 1,
+   "dim": 20,
+   "gamma": 10.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0171,
+   "valid_hits@10": 0.0404,
+   "valid_mr": 21369
+  },
+  {
+   "norm": 1,
+   "dim": 50,
+   "gamma": 1.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0118,
+   "valid_hits@10": 0.03,
+   "valid_mr": 17857
+  },
+  {
+   "norm": 2,
+   "dim": 20,
+   "gamma": 1.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0971,
+   "valid_hits@10": 0.2185,
+   "valid_mr": 7601
+  },
+  {
+   "norm": 2,
+   "dim": 20,
+   "gamma": 2.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0966,
+   "valid_hits@10": 0.2287,
+   "valid_mr": 8970
+  },
+  {
+   "norm": 2,
+   "dim": 20,
+   "gamma": 10.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.0966,
+   "valid_hits@10": 0.2287,
+   "valid_mr": 8970
+  },
+  {
+   "norm": 2,
+   "dim": 50,
+   "gamma": 1.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.1334,
+   "valid_hits@10": 0.3141,
+   "valid_mr": 6885
+  },
+  {
+   "norm": 2,
+   "dim": 50,
+   "gamma": 2.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.126,
+   "valid_hits@10": 0.3098,
+   "valid_mr": 8251
+  },
+  {
+   "norm": 2,
+   "dim": 50,
+   "gamma": 10.0,
+   "lr": 0.01,
+   "epochs": 100,
+   "seed": 0,
+   "valid_mrr": 0.126,
+   "valid_hits@10": 0.3098,
+   "valid_mr": 8251
+  }
+ ]
+}

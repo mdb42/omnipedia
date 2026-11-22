@@ -1,0 +1,41 @@
+source	target	verdict	note (criterion: in its context the phrase names the thing the target page is about; judged by the article's writer, a language model, from the 320 characters around the first mention)
+scaling-the-shakespeare-gpt	machine-learning-overview	yes	"the basic principles of machine learning": the field
+program-trees-in-genetic-programming	genetic-algorithms	no	part of the name of a conference ("International Conference on Genetic Algorithms")
+garcon	toy-models-of-superposition	yes	names the publication the target note is about
+statistics	empirical-risk-minimization	yes	the concept, in a list of a unit's subjects
+markov-chains	central-limit-theorem	no	"the central limit theorem for Markov chains", a different theorem from the page's
+statistics	vc-dimension	yes	the concept
+statistics	central-limit-theorem	yes	the theorem
+automated-researchers-can-subtly-sandbag	confidence-intervals	yes	"bootstrapped 95% confidence intervals": the concept
+binomial-distribution	theoretical-probability-distributions	yes	the course text's chapter whose unit the target page is
+statistics	factorial-and-block-designs	yes	"blocking and factorial designs"
+master-slave-parallel-evaluation	evolution-strategies	yes	the family of algorithms
+analysis-of-variance	confidence-intervals	yes	"simultaneous confidence intervals"
+data-science	information-retrieval	yes	the subject ("written for information retrieval")
+normal-sampling-theory	normal-distribution	yes	the distribution
+probability	information-retrieval	yes	"the information retrieval wiki": the subject's pages
+tf-idf	information-theory	yes	"arguments ... from information theory"
+probabilistic-retrieval	information-retrieval	no	part of a repository URL
+features-for-ranking	feature-selection	yes	"a feature selection step", inside a quotation
+statistics	hidden-markov-models	yes	the models
+linear-models	iteratively-reweighted-least-squares	yes	the algorithm
+indirect-standardization-and-the-standardized-mortality-ratio	delta-method	yes	"the delta-method result"
+measuring-faithfulness-in-chain-of-thought-reasoning	confidence-intervals	yes	the concept
+random-forests	cross-validation	yes	"10-fold cross-validation"
+history-of-information-retrieval	information-retrieval	yes	the subject
+survey-sampling-designs	one-way-anova	yes	"the one-way analysis-of-variance estimate"
+term-dependence-models	stop-words	yes	"stop words removed"
+python-packages-for-data-science	confidence-intervals	yes	the concept
+poisson-distribution	confidence-intervals	yes	the concept
+how-this-search-works	relevance-feedback	yes	the article on relevance feedback, named as a search result
+kaplan-meier-estimator	confidence-intervals	yes	"Three confidence intervals"
+comparing-two-proportions	inference-on-proportions	yes	the course text's chapter whose unit the target page is
+maximum-entropy-distributions	generalized-linear-models	yes	"the unit on generalized linear models"
+vector-search	vector-space-model	yes	"the vector space model of the course"
+python-packages-for-data-science	generalized-linear-models	yes	the models
+listwise-losses	linear-models	yes	"linear models"
+stage-wise-model-diffing	cosine-similarity	yes	the measure
+normal-sampling-theory	analysis-of-variance	yes	"the analysis of variance"
+simple-probes-can-catch-sleeper-agents	principal-component-analysis	yes	the method
+factorial-and-block-designs	stop-words	yes	"the stop list (the 31 stop words removed or kept)"
+what-is-topic-modeling	topic-modeling	yes	the subject

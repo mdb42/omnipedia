@@ -33,6 +33,8 @@ The unit keeps the collection's notation. A query or other input is $q$ and a pa
 - [[fusion-in-decoder|Fusion-in-Decoder and Reading Many Passages]]: encoding passages separately and fusing them in the decoder; the cost against concatenation, derived and evaluated for T5's sizes; why decoding is slow; order invariance and duplicates, proved; scaling with the number of passages as reported; the reader's attention as a teacher of the retriever, and Atlas in outline.
 - [[nearest-neighbor-language-models|Nearest Neighbor Language Models]]: retrieval at the level of single tokens, the other end of the design space; kNN-LM's datastore of contexts and next tokens and its interpolation formula, worked on a small GPT trained here; RETRO in outline.
 
+What is read need not be passages: [[knowledge-graphs|Knowledge Graphs]] shows how a subgraph is retrieved and its triples are written out as text.
+
 ## Preparing what is read
 
 - [[passages-and-chunking|Passages and Chunking]]: what the unit of retrieval should be; passage retrieval before language models, from fixed windows to discourse units and TextTiling; chunk size and overlap as measured parameters on this site's pages; adding document context to a passage before indexing.

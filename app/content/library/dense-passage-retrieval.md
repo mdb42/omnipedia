@@ -33,7 +33,7 @@ their equation (1). The vectors are not normalized.
 
 The paper gives the reason for so plain a score: it has to be **decomposable**, a function of two separately computed representations, "so that the representations of the collection of passages can be precomputed". A model in which question and passage attend to each other is more expressive, and DPR uses one, as its reader, but only on the few passages the retriever returns. With a dot product, retrieval is [[similarity-measures-for-embeddings|maximum inner product search]] over stored vectors.
 
-Two encoders differ from the single shared encoder of [[sentence-and-passage-encoders|the previous articles]] in one respect: a question and a passage are different kinds of text, and separate weights let each side specialize. The score is then no longer symmetric in its two arguments, which is harmless, since a question is never retrieved by a passage.
+Two encoders differ from the single shared encoder of [[sentence-and-passage-encoders|the previous articles]] in one respect: a question and a passage are different kinds of text, and separate weights let each side specialize. The score is then no longer symmetric in its two arguments, which is harmless, since a question is never retrieved by a passage. BLINK, in [[entity-linking|Entity Linking]], uses the same pair of encoders, with a mention in its context on one side and an entity's title and description on the other.
 
 ### Passages
 

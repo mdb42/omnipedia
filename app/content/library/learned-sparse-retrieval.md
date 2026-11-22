@@ -37,7 +37,7 @@ DeepCT raised BM25's MRR@10 on the MS MARCO passage development queries from 0.1
 
 ## Adding terms: documents expanded by predicted queries
 
-The other half is expansion. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence transformer on MS MARCO's pairs of a passage and a query it answers, to produce the query from the passage. At indexing time they generated 10 queries per passage by top-$k$ random sampling, appended them to the passage with no markup, and indexed the result for BM25. They called it **doc2query**.
+The other half is expansion. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence transformer on MS MARCO's pairs of a passage and a query it answers, to produce the query from the passage. At indexing time they generated 10 queries per passage by top-$k$ random sampling, appended them to the passage with no markup, and indexed the result for BM25. They called it **doc2query**. The same generated queries are used elsewhere: DSI-QG trains a generative index on them ([[generative-retrieval|Generative Retrieval]]).
 
 The generated queries do two things, and the authors measured each. Excluding stop words, 69% of the predicted words were copied from the passage and 31% were new. Copying repeats a passage's important words and so re-weights them; new words are expansion. Expanding with the new words alone raised MRR@10 from 18.4 to 18.8, with the copied words alone to 19.7, and with both to 21.5. Replacing the transformer with the pretrained T5 model, **docTTTTTquery** (Nogueira and Lin, 2019) reached 0.277 with 40 sampled queries per passage, with recall at 1,000 of 0.947 against BM25's 0.853. The proportions of copied and new words were about the same, 67% and 33%.
 

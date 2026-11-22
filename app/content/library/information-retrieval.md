@@ -1,6 +1,6 @@
 ---
 title: Information Retrieval
-summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing and learning to rank. Units not yet written are listed as plain text.
+summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing, learning to rank, and knowledge stores and memory. Units not yet written are listed as plain text.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
 order: 5
@@ -43,6 +43,12 @@ Classical subjects that the course introduced and that these units take to full 
 - [[efficient-query-processing|Efficient Query Processing]]: answering a query without scoring every posting, storing the index in less memory, and updating it without rebuilding.
 - [[learning-to-rank-methods|Learning to Rank Methods]]: the methods behind [[learning-to-rank]], each derived in full, and learning from clicks.
 
+## Knowledge and memory
+
+Stores with more structure than a heap of passages, and stores the model keeps itself.
+
+- [[knowledge-stores-and-memory|Knowledge Stores and Memory for Language Models]]: entities and the links from text to them, knowledge graphs and how they are queried, ranking entities, embeddings that predict missing facts, the model's weights as the index, and, as reading notes, the memory agents write for themselves.
+
 ## Later
 
-Two units are planned for later: knowledge stores and memory for language models, and queries and conversations.
+One unit is planned for later: queries and conversations.

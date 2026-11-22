@@ -236,7 +236,7 @@ The number of parameters makes overfitting a real risk. The [[test-collections|t
 
 ## Where BM25F is used
 
-BM25F was used in strong submissions to TREC web search tracks in the mid-2000s (Zaragoza et al., 2004). The idea of combining field frequencies before saturating has carried into production search libraries. Elasticsearch, for example, offers a `combined_fields` query that searches several text fields as if their contents had been indexed into one combined field. Its documentation says that the scoring is based on the simple BM25F formula of Robertson and Zaragoza (2009), and adds that the scores do not obey the BM25F model perfectly (Elastic, n.d.). In systems that use [[learning-to-rank|learning to rank]], BM25F scores, or per-field BM25 scores, are common features, so that a learned model can decide how much each field should count.
+BM25F was used in strong submissions to TREC web search tracks in the mid-2000s (Zaragoza et al., 2004). The idea of combining field frequencies before saturating has carried into production search libraries. Elasticsearch, for example, offers a `combined_fields` query that searches several text fields as if their contents had been indexed into one combined field. Its documentation says that the scoring is based on the simple BM25F formula of Robertson and Zaragoza (2009), and adds that the scores do not obey the BM25F model perfectly (Elastic, n.d.). In systems that use [[learning-to-rank|learning to rank]], BM25F scores, or per-field BM25 scores, are common features, so that a learned model can decide how much each field should count. Entity search is another use: [[entity-oriented-search|Entity-Oriented Search]] ranks 4.6 million entity descriptions with BM25F.
 
 ## Worked problems
 
