@@ -12,12 +12,13 @@ BEIR keeps two fields of the original five-field index (names and the abstract);
 entity names, attributes and related entity names that FSDM and BM25F-CA used are not in this copy.
 
 Method
-  Analysis: the site's own (app/search.py): lowercase alphanumeric tokens, accents folded, its 33 stop
-  words removed, Porter stems (app/porter.py, loaded from its file). Field lengths count analyzed terms.
+  Analysis: almost the site's own (app/search.py): lowercase alphanumeric tokens, accents folded, its 33
+  stop words removed, Porter stems (app/porter.py, loaded from its file); unlike the site, no possessive
+  stripping and no Greek-letter names. Field lengths count analyzed terms.
   One streaming pass over the corpus keeps, for every stem that occurs in any query, its postings with the
   frequency in each field, plus every entity's two field lengths; scoring then needs nothing else.
   Rankers (all over all 4.6 million entities, top 1,000 kept):
-    bm25-default   BM25 on title and abstract run together, k1 = 0.9, b = 0.4 (BEIR's Anserini setting)
+    bm25-default   BM25 on title and abstract run together, k1 = 0.9, b = 0.4 (the Anserini defaults BEIR used)
     bm25           the same, k1 and b tuned on the 67 dev queries (coordinate ascent on nDCG@10)
     bm25f          BM25F (Robertson and Zaragoza 2009, eqs. 3.19-3.21): title weight, b_title, b_abstract
                    and k1 tuned on the dev queries the same way (abstract weight fixed at 1)
@@ -366,7 +367,23 @@ def check_page(res):
     chk(res['test']['bm25'], '0.324')
     chk(res['by_category']['title-only']['SemSearch_ES'], '0.574')
     # comparisons with the published numbers (theirs are typed in from the sources)
-    assert 0 < 0.6281 - res['by_category']['bm25f']['SemSearch_ES'] < 0.01
+    # per-category paired tests (BM25F minus tuned BM25)
+    ct = res['category_tests']
+    for c, n, md, tt, pv in (('SemSearch_ES', 86, '+0.0705', '4.93', None), ('INEX_LD', 84, '+0.0264', '2.27', '0.025'),
+                             ('ListSearch', 105, '−0.0203', '−1.79', '0.077'), ('QALD2', 125, '+0.0110', '1.09', '0.28')):
+        x = ct[c]
+        assert x['n'] == n
+        chk(abs(x['mean_diff']), md.lstrip('+−'))
+        assert (x['mean_diff'] > 0) == md.startswith('+')
+        chk(abs(x['t']), tt.lstrip('−'))
+        if pv is None:
+            assert x['p_randomization'] < 0.001
+        else:
+            chk(x['p_randomization'], pv)
+        row_part = f"| {n} | {md} | {tt} |"
+        if row_part not in text:
+            missing.append(row_part)
+    chk(ct['SemSearch_ES']['contribution'], '0.015')
     ex = res['example']
     assert ex['qid'] == 'SemSearch_ES-16' and ex['in_test'] and ex['judged'] == 52
     assert ex['grade_counts'] == {'0': 38, '1': 12, '2': 2}, ex['grade_counts']
@@ -401,6 +418,8 @@ def check_page(res):
     chk(1 - 0.9 + 0.9 * 3 / st['avg_title'], '1.080')
     chk((1 - 0.9 + 0.9 * 3 / st['avg_title']) / b['B_title'] * 100 - 100, '43')
     chk(b['pseudo_tf'], '17.925')
+    chk(12 / Fr('0.7535') + 2, '17.926')
+    chk(12 / Fr('0.7535') + 4, '19.926')
     chk(r['pseudo_tf'], '19.925')
     chk(b['pseudo_tf'] + 0.9, '18.825')
     chk(r['pseudo_tf'] + 0.9, '20.825')
@@ -431,6 +450,20 @@ def check_page(res):
     assert 6 < t['sd'] / t['mean_diff'] < 7
     assert not missing, missing
     log('page checks passed')
+
+
+def add_category_tests(res):
+    """The paired tests of BM25F against tuned BM25 within each query category."""
+    a, b = res['per_query']['bm25f'], res['per_query']['bm25']
+    out = {}
+    for c in ('SemSearch_ES', 'INEX_LD', 'ListSearch', 'QALD2'):
+        qs = sorted(q for q in a if category(q) == c)
+        p, d = randomization({q: a[q] for q in qs}, {q: b[q] for q in qs})
+        m, sd, t = paired_t(d)
+        out[c] = {'n': len(qs), 'mean_diff': m, 'sd': sd, 't': t, 'p_randomization': p,
+                  'contribution': m * len(qs) / len(a)}
+    res['category_tests'] = out
+    return res
 
 
 def category(qid):
@@ -483,6 +516,7 @@ def main():
             'mean_diff': m, 'sd': sd, 't': t, 'p_randomization': p,
             'wins': int(np.sum(d > 0)), 'losses': int(np.sum(d < 0)), 'ties': int(np.sum(d == 0))}
     res['example'] = example(index, qa, test, queries, params)
+    add_category_tests(res)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, sort_keys=True), encoding='utf-8')
     return res, index, qa, test, queries
@@ -553,6 +587,12 @@ def refresh_example():
 
 if __name__ == '__main__' and '--example' in sys.argv:
     res = refresh_example()
+    check_page(res)
+    log('done')
+elif __name__ == '__main__' and '--categories' in sys.argv:
+    res = add_category_tests(json.loads(OUT.read_text(encoding='utf-8')))
+    OUT.write_text(json.dumps(res, indent=1, sort_keys=True), encoding='utf-8')
+    print(json.dumps(res['category_tests'], indent=1))
     check_page(res)
     log('done')
 elif __name__ == '__main__' and '--check' in sys.argv:

@@ -2,7 +2,7 @@
 `entity-linking` (app/content/library/entity-linking.md).
 
 The site's `[[slug|text]]` links are gold mention-to-entity annotations, as Wikipedia's links were for
-Milne and Witten (2008). The pages are read from the pinned commit of `sitegraph.py` (850 pages, 14,937
+Milne and Witten (2008). The pages are read from the pinned commit of `sitegraph.py` (850 pages, 14,942
 resolved link mentions), so pages written later never change a number here.
 
 What it does
@@ -87,23 +87,31 @@ def norm(tokens):
     return ' '.join(t.lower() for t in tokens)
 
 
+def text_words(segment):
+    """Words of a stretch of Markdown between links: fenced code and display math removed first."""
+    return words(DISPLAY.sub(' ', FENCE.sub(' ', segment)))
+
+
 def tokenize_page(body, pages):
-    """(tokens, mentions) for one page body. Fenced code and display math are removed first; every
-    [[link]] whose target is a page becomes a mention {target, start, end, key} over the token list."""
-    body = FENCE.sub(' ', body)
-    body = DISPLAY.sub(' ', body)
+    """(tokens, mentions) for one page body. Links are found as sitegraph finds them, on the body with code
+    and math blanked (app/wiki.py's order), so a label holding bracketed math such as $F[x]$ is one link; the
+    label is read from the unmasked body. Every [[link]] whose target is a page becomes a mention
+    {target, start, end, key} over the token list; the text between links loses its fenced code and display
+    math."""
+    masked = sitegraph.mask_protected(body)
     tokens, mentions, pos = [], [], 0
-    for m in sitegraph.WIKILINK.finditer(body):
-        tokens += words(body[pos:m.start()])
+    for m in sitegraph.WIKILINK.finditer(masked):
+        tokens += text_words(body[pos:m.start()])
         target = m.group(1).strip()
-        anchor = (m.group(2) or (pages[target]['title'] if target in pages else target)).strip()
+        given = body[m.start(2):m.end(2)] if m.group(2) is not None else None
+        anchor = (given or (pages[target]['title'] if target in pages else target)).strip()
         aw = words(anchor)
         if target in pages and aw:
             mentions.append({'target': target, 'start': len(tokens), 'end': len(tokens) + len(aw),
                              'key': norm(aw), 'anchor': anchor})
         tokens += aw
         pos = m.end()
-    tokens += words(body[pos:])
+    tokens += text_words(body[pos:])
     return tokens, mentions
 
 
@@ -269,7 +277,8 @@ class Dense:
         self.col = {s: j for j, s in enumerate(self.slugs)}
 
     def ranker(self, known, source):
-        mask = np.array([s in known for s in self.slugs])
+        """Top known page for a mention of `source`, never `source` itself (a page does not link to itself)."""
+        mask = np.array([s in known and s != source for s in self.slugs])
 
         def top(m, with_score=False):
             r = self.sims[self.row[(source, m['i'])]]
@@ -279,8 +288,10 @@ class Dense:
         return top
 
     def rank_of(self, known, source, i, target):
+        if target == source:
+            return len(self.slugs) + 1          # excluded from the candidates: never retrieved
         r = self.sims[self.row[(source, i)]]
-        mask = np.array([s in known for s in self.slugs])
+        mask = np.array([s in known and s != source for s in self.slugs])
         t = r[self.col[target]]
         return int(np.sum(mask & (r > t))) + 1
 
@@ -378,6 +389,12 @@ def main():
         'anchor_equals_title': sum(1 for s in slugs for m in toks[s][1]
                                    if m['key'] == norm(words(pages[m['target']]['title']))),
         'tokens': sum(len(toks[s][0]) for s in slugs),
+        'self_links': sum(1 for s in slugs for m in toks[s][1] if m['target'] == s),
+        'evaluation_all': dict(sorted(Counter(m['target'] for s in slugs for m in toks[s][1]
+                                              if m['key'] == 'evaluation').items())),
+        'previous_article': (lambda t: [len(t), len(set(t))])(
+            [m['target'] for s in slugs for m in toks[s][1] if m['key'] == 'the previous article']),
+        'single_target_keys': sum(1 for k in keys if len(full.count[k]) == 1),
     }
     log(stats)
 
@@ -550,14 +567,14 @@ RUNS = []
 def worked_problems():
     """Small exact cases: the NIL arithmetic, the bag-of-titles example of Ratinov et al., WLM's sign."""
     out = {}
-    # Problem 3: ten gold mentions, eight in the knowledge base and two NIL. The system links seven
+    # Problem 4: ten gold mentions, eight in the knowledge base and two NIL. The system links seven
     # mentions (six correctly, one NIL mention wrongly) and returns NIL for the other three.
     p, r, f = prf(6, 7, 8)
-    out['p3'] = {'p': p, 'r': r, 'f': f, 'acc_if_given': Fr(6 + 1, 10)}
-    # Problem 4: Ratinov et al.'s bag-of-titles example.
+    out['p4'] = {'p': p, 'r': r, 'f': f, 'acc_if_given': Fr(6 + 1, 10)}
+    # Problem 5: Ratinov et al.'s bag-of-titles example.
     gold = {"People's Republic of China", 'Taiwan', 'Jiangsu'}
     pred = {"People's Republic of China", 'History of China', 'Jiangsu'}
-    out['p4'] = {'p': Fr(len(gold & pred), len(pred)), 'r': Fr(len(gold & pred), len(gold))}
+    out['p5'] = {'p': Fr(len(gold & pred), len(pred)), 'r': Fr(len(gold & pred), len(gold))}
     return out
 
 
@@ -592,14 +609,18 @@ def check_page(stats, agg, ex, pr):
             missing.append(row)
 
     # corpus statistics
-    assert stats['pages'] == 850 and stats['mentions'] == 14937
-    for v, s in ((stats['mentions'], '14,937'), (stats['distinct_anchor_keys'], '2,277'),
+    assert stats['pages'] == 850 and stats['mentions'] == 14942 == stats['sitegraph_mentions']
+    assert stats['self_links'] == 0 and stats['previous_article'] == [18, 15] or stats['previous_article'] == (18, 15)
+    assert stats['evaluation_all'] == {'polynomial-rings': 5, 'retrieval-evaluation': 20, 'ring-homomorphisms': 3,
+                                       'training-validation-and-test-sets': 1}
+    chk(Fr(sum(stats['evaluation_all'].values())), '29')
+    chk(Fr(stats['single_target_keys']), '2,197')
+    for v, s in ((stats['mentions'], '14,942'), (stats['distinct_anchor_keys'], '2,282'),
                  (stats['ambiguous_keys'], '85'), (stats['mentions_ambiguous_keys'], '655'),
                  (stats['anchor_equals_title'], '10,217')):
         chk(Fr(v), s)
     chk(Fr(100 * stats['mentions_ambiguous_keys'], stats['mentions']), '4.4')
     chk(Fr(100 * stats['anchor_equals_title'], stats['mentions']), '68.4')
-    assert stats['previous_article'] == (18, 15), stats['previous_article']
     # the running example
     c = ex['candidates']
     assert [c[e]['count'] for e in ('retrieval-evaluation', 'polynomial-rings', 'ring-homomorphisms',
@@ -635,23 +656,23 @@ def check_page(stats, agg, ex, pr):
                  ((math.log(18) - math.log(10)) / (math.log(850) - math.log(12)), '0.1380')):
         chk(x, s)
     # split design and results
-    chk(agg['gold_inkb']['median'], '2,593')
+    chk(agg['gold_inkb']['median'], '2,593.5')
     chk(agg['gold_nil']['median'], '301')
     chk3(med('prior', 'p'), ('0.978', '0.974', '0.981'))
-    chk3(med('prior', 'r'), ('0.899', '0.831', '0.917'))
+    chk3(med('prior', 'r'), ('0.899', '0.830', '0.917'))
     chk3(med('prior', 'f'), ('0.935', '0.900', '0.946'))
     chk3(med('mw', 'p'), ('0.979', '0.975', '0.982'))
     chk3(med('mw', 'r'), ('0.901', '0.831', '0.918'))
-    chk3(med('mw', 'f'), ('0.937', '0.901', '0.947'))
+    chk3(med('mw', 'f'), ('0.937', '0.900', '0.947'))
     chk3(med('glow', 'p'), ('0.979', '0.975', '0.982'))
     chk3(med('glow', 'r'), ('0.901', '0.831', '0.918'))
     chk3(med('glow', 'f'), ('0.937', '0.900', '0.947'))
-    chk3(med('dense', 'p'), ('0.273', '0.261', '0.279'))
-    chk3(med('dense', 'r'), ('0.305', '0.287', '0.311'))
-    chk3(med('dense', 'f'), ('0.288', '0.273', '0.294'))
-    chk3(med('fallback', 'p'), ('0.978', '0.974', '0.981'))
+    chk3(med('dense', 'p'), ('0.328', '0.312', '0.340'))
+    chk3(med('dense', 'r'), ('0.366', '0.343', '0.379'))
+    chk3(med('dense', 'f'), ('0.347', '0.327', '0.357'))
+    chk3(med('fallback', 'p'), ('0.977', '0.974', '0.981'))
     chk3(med('fallback', 'r'), ('0.899', '0.831', '0.917'))
-    chk3(med('fallback', 'f'), ('0.935', '0.900', '0.946'))
+    chk3(med('fallback', 'f'), ('0.935', '0.899', '0.946'))
     chk3(med('e2e_prior', 'p'), ('0.853', '0.845', '0.865'))
     chk3(med('e2e_prior', 'r'), ('0.862', '0.840', '0.876'))
     chk3(med('e2e_prior', 'f'), ('0.859', '0.849', '0.864'))
@@ -663,11 +684,13 @@ def check_page(stats, agg, ex, pr):
     chk(Fr(100) * agg['wrong_choice']['median'], '0.3')
     chk(Fr(100) * agg['ambiguous_inkb']['median'], '2.3')
     chk(agg['dict_recall']['median'], '0.903')
-    chk(agg['dense_recall_1']['median'], '0.305')
-    chk(agg['dense_recall_5']['median'], '0.674')
-    chk(agg['dense_recall_10']['median'], '0.793')
-    chk(agg['dense_recall_64']['median'], '0.965')
-    chk(agg['nocand_dense_10']['median'], '0.729')
+    chk(agg['dense_recall_1']['median'], '0.366')
+    chk(Fr(100) * agg['dense_recall_1']['median'], '37')
+    chk(agg['dense_recall_5']['median'], '0.696')
+    chk(agg['dense_recall_10']['median'], '0.802')
+    chk(agg['dense_recall_64']['median'], '0.966')
+    chk(Fr(100) * agg['dense_recall_64']['median'], '97')
+    chk(agg['nocand_dense_10']['median'], '0.741')
     chk(agg['nocand_dense_64']['median'], '0.941')
     chk(agg['nil_ok_share']['median'], '0.962')
     gain = summary([r['mw']['f'] - r['prior']['f'] for r in RUNS])
@@ -677,22 +700,48 @@ def check_page(stats, agg, ex, pr):
     assert agg['mw_minus_prior'] == {'better': 20, 'equal': 6, 'worse': 4}, agg['mw_minus_prior']
     ft = agg['flips_total']
     assert (ft['mw_fixed'], ft['mw_broke'], ft['glow_fixed'], ft['glow_broke'], ft['fallback_changed']) == \
-        (89, 24, 88, 22, 15), ft
-    assert agg['taus'] == {'17/20': 23, '9/10': 6, '4/5': 1}, agg['taus']
+        (89, 24, 88, 22, 38), ft
+    assert agg['taus'] == {'17/20': 23, '9/10': 3, '4/5': 2, '3/4': 2}, agg['taus']
     for m in ('prior', 'mw'):
         assert agg['thetas'][m] == {'1/4': 13, '3/10': 13, '1/5': 4}, agg['thetas']
     # worked problems
-    chk(pr['p3']['p'], '0.857')
-    chk(pr['p3']['r'], '0.750')
-    chk(pr['p3']['f'], '0.800')
-    chk(pr['p3']['acc_if_given'], '0.700')
-    chk(pr['p4']['p'], '0.667')
-    assert pr['p4']['p'] == pr['p4']['r'] == Fr(2, 3)
+    chk(pr['p4']['p'], '0.857')
+    chk(pr['p4']['r'], '0.750')
+    chk(pr['p4']['f'], '0.800')
+    chk(pr['p4']['acc_if_given'], '0.700')
+    chk(pr['p5']['p'], '0.667')
+    assert pr['p5']['p'] == pr['p5']['r'] == Fr(2, 3)
+    # WLM and Ratinov et al.'s PMI ratio order two pairs differently (N = 1000)
+    def wlm(p, q, k, n):
+        return 1 - (math.log(max(p, q)) - math.log(k)) / (math.log(n) - math.log(min(p, q)))
+    w1, w2 = wlm(500, 500, 300, 1000), wlm(2, 500, 2, 1000)
+    r1, r2 = Fr(1000 * 300, 500 * 500), Fr(1000 * 2, 2 * 500)
+    chk(w1, '0.263')
+    chk(w2, '0.112')
+    chk(r1, '1.2')
+    chk(r2, '2.0')
+    assert w1 > w2 and r1 < r2
     assert not missing, missing
     log('page checks passed')
 
 
-if __name__ == '__main__':
+def _load(obj):
+    """The results file with its 'n/d' strings read back as Fractions."""
+    if isinstance(obj, dict):
+        return {(int(k) if k.isdigit() else k): _load(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_load(v) for v in obj]
+    if isinstance(obj, str) and re.fullmatch(r'-?\d+/\d+', obj):
+        return Fr(obj)
+    return obj
+
+
+if __name__ == '__main__' and '--check' in sys.argv:
+    d = _load(json.loads(OUT.read_text(encoding='utf-8')))
+    RUNS.extend(d['runs'])
+    check_page(d['stats'], d['aggregate'], d['example'], d['problems'])
+    log('done')
+elif __name__ == '__main__':
     stats, runs, full, toks, pages, dense = main()
     RUNS.extend(runs)
     agg = {}
@@ -732,8 +781,6 @@ if __name__ == '__main__':
             print(method, d)
     print(json.dumps(dump(example), indent=1))
     print(json.dumps(dump(problems), indent=1))
-    prev = [m['target'] for s in sorted(toks) for m in toks[s][1] if m['key'] == 'the previous article']
-    stats['previous_article'] = (len(prev), len(set(prev)))
     check_page(stats, agg, example, problems)
     log('done')
 
