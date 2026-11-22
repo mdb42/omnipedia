@@ -1,6 +1,6 @@
 ---
 title: Language Models as Knowledge Bases?
-summary: Petroni and colleagues' EMNLP 2019 paper introduces the LAMA probe, which asks a pretrained language model to fill the masked object of a fact written as a cloze sentence and scores the top-ranked token (precision at one); BERT-large reached 32.3 on 41 Wikidata relations against 33.8 for a relation-extraction knowledge base built with an oracle entity linker, and later work showed that part of this comes from guessable entity names (LAMA-UHN) and that the hand-written templates understate what can be recovered.
+summary: Petroni and colleagues' EMNLP 2019 paper introduces the LAMA probe, which asks a pretrained language model to fill the masked object of a fact written as a cloze sentence and scores the top-ranked token (precision at one); BERT-large reached 32.3 on 41 Wikidata relations against 33.8 for a relation-extraction knowledge base built with an oracle entity linker, and later work found evidence that part of this comes from guessable entity names (LAMA-UHN) and that the hand-written templates understate what can be recovered.
 tags: knowledge stores, parametric knowledge, LAMA, probing, cloze, BERT, knowledge bases, evaluation, reading note
 date: 2019-09-03
 authors: Fabio Petroni, Tim Rocktäschel, Patrick Lewis, Anton Bakhtin, Yuxiang Wu, Alexander H. Miller, Sebastian Riedel (Facebook AI Research; University College London)
@@ -48,7 +48,7 @@ All numbers are mean P@1 in percent from Table 2 unless stated. No variance is r
 
 - **Google-RE.** BERT-base 9.8 and BERT-large 10.5, against 7.6 for the relation extractor with oracle entity linking (RE<sub>o</sub>), 1.2 with naive string-match linking (RE<sub>n</sub>), and 4.4 for a frequency baseline that always ranks the relation's most common objects. Date of birth was near zero for every system (BERT-large 1.4).
 - **T-REx, all 41 relations.** BERT-large 32.3, BERT-base 31.1, RE<sub>o</sub> 33.8, RE<sub>n</sub> 6.1, frequency baseline 22.03. The other language models scored 4.7 to 18.3. The paper describes BERT as "close to" the oracle-linked knowledge base here; it is 1.5 points below it (our arithmetic). By relation type BERT-large scored 74.5 on the 2 one-to-one relations, 34.2 on the 23 many-to-one relations and 24.3 on the 16 many-to-many relations.
-- **Beyond the top rank.** On T-REx the correct object was in BERT's top 10 for "around 60%" of facts and its top 100 for 80% (Figure 2, read from a curve).
+- **Beyond the top rank.** On T-REx the correct object was in BERT's top 10 for "around 60%" of facts and its top 100 for 80% (stated in Section 5; Figure 2 plots the curves for all six models).
 - **ConceptNet.** BERT-large 19.2, BERT-base 15.6, frequency baseline 4.8.
 - **SQuAD as cloze questions.** BERT-large 17.4 against 37.5 for DrQA, a retrieve-then-read system (TF-IDF retrieval over Wikipedia and a supervised reader, constrained to single-token answers). At P@10 the gap was 57.1 against 63.5 (Section 5).
 - **What predicts a hit.** For BERT-large on T-REx, P@1 correlated with the log probability of the top prediction (Pearson 0.42), with the cosine similarity of subject and object word vectors (0.31) and with how often the object is mentioned in the training corpus (0.2), but not with how often the subject is (−0.05) (Figure 3, values printed in the cells).
@@ -86,7 +86,7 @@ Two follow-ups test the probe directly. This note read both in full.
 
 ## How it connects
 
-- [[generative-retrieval]] treats a model's parameters as an index that returns document identifiers; LAMA tests the parameters as a store of facts. Writer C's article cites this paper. This note's connection: both ask what can be read out of weights without an external index.
+- [[generative-retrieval]] treats a model's parameters as an index that returns document identifiers; LAMA tests the parameters as a store of facts. This note's connection: both ask what can be read out of weights without an external index.
 - [[retrieval-augmented-generation]] covers systems that add a retrieved, non-parametric store to the model. The SQuAD comparison here (BERT against DrQA's retrieve-then-read pipeline) is an early measurement of the gap retrieval closes. This note connects them; the unit page does not cite LAMA.
 - [[evaluating-retrieval-augmented-systems]] describes KILT (Petroni et al., 2021), a later benchmark from an overlapping group that scores answers together with their provenance. This note connects them.
 - [[knowledge-graphs]] covers the structured stores LAMA compares against; LAMA's facts are Wikidata and ConceptNet triples, and its baseline is a knowledge graph extracted from text. [[knowledge-graph-embeddings]] covers the knowledge-base completion work whose filtered ranking LAMA borrows (Bordes et al., 2013, cited in Section 4.4).
