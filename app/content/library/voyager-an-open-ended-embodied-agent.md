@@ -8,7 +8,7 @@ source: https://arxiv.org/abs/2305.16291
 topic: knowledge-stores-and-memory
 ---
 
-What should an agent remember from its own experience if it is to keep getting more capable in an open world? Voyager's answer is: the programs that worked. The agent acts in Minecraft by writing JavaScript against a game-control library; when a program achieves its task, as judged by a second GPT-4 call, it is stored in a **skill library** under an embedding of a short description of what it does, and later code-writing prompts include the five most similar stored skills, which new programs can call. A GPT-4 **automatic curriculum** proposes each next task from the agent's state and its record of completed and failed tasks, under the instruction to "discover as many diverse things as possible". Over three runs of 160 prompting iterations each, Voyager collected 63 distinct items (the paper's figure), about 3.3 times the best baseline, and in one of three runs reached diamond tools, which no baseline reached (Section 3.3, Table 1). In a new world with an emptied inventory, the stored skills let it solve four unseen tasks in every run, and gave a re-implemented AutoGPT baseline partial success where it had none (Table 2).
+What should an agent remember from its own experience if it is to keep getting more capable in an open world? Voyager's answer is: the programs that worked. The agent acts in Minecraft by writing JavaScript against a game-control library; when a program achieves its task, as judged by a second GPT-4 call, it is stored in a **skill library** under an embedding of a short description of what it does, and later code-writing prompts include the five most similar stored skills, which new programs can call. A GPT-4 **automatic curriculum** proposes each next task from the agent's state and its record of completed and failed tasks, under the instruction to "discover as many diverse things as possible". Over three runs of 160 prompting iterations each, Voyager collected 63 distinct items (the paper's figure), about 3.3 times the best baseline, and in one of three runs reached diamond tools, which no baseline reached (Section 3.3, Table 1). In a new world with an emptied inventory, Voyager with its learned library solved four unseen tasks in every run, in fewer iterations than Voyager without the library (which solved 11 of 12 runs), and the library gave a re-implemented AutoGPT baseline partial success where it had none (Table 2).
 
 **Version of record.** The paper was published in *Transactions on Machine Learning Research* (TMLR) in 2024 (OpenReview id `ehfRiF0R3a`; the TMLR listing gives March 2024). It was first posted to arXiv (2305.16291) on 25 May 2023, the date given above; v2 followed on 19 October 2023. The OpenReview copy could not be retrieved (scripted access was refused), so this note follows arXiv v2, read with its LaTeX source; differences from the TMLR text, if any, are not known. Affiliations are as listed on the arXiv paper. Code, prompts and the learned skill library are released at `github.com/MineDojo/Voyager` (named in the paper; not read for this note).
 
@@ -68,7 +68,7 @@ Table 1 gives the mean prompting iterations to reach each tool level, with the n
 | Voyager without skill library | 7 ± 2 (3/3) | 9 ± 4 (3/3) | 29 ± 11 (3/3) | 0/3 |
 | Voyager | 6 ± 2 (3/3) | 11 ± 2 (3/3) | 21 ± 7 (3/3) | 102 (1/3) |
 
-The paper's "15.3×, 8.5× and 6.4× faster" are the ratios of AutoGPT's means to Voyager's (92/6, 94/11, 135/21; our check). Voyager without the skill library was as fast to the first three levels; the library's measured effect in this table is the one diamond run.
+The paper's "15.3×, 8.5× and 6.4× faster" are the ratios of AutoGPT's means to Voyager's (92/6, 94/11, 135/21; our check). Voyager without the skill library reached the first three levels in a similar number of iterations (7, 9 and 29 against 6, 11 and 21, with overlapping spreads); the library's clearest effect in this table is the one diamond run.
 
 ### Map coverage
 
@@ -91,7 +91,7 @@ The library was learned in an earlier run of Voyager; the authors present AutoGP
 
 Figure 9 plots distinct items against prompting iterations, with shaded bands; the number of runs per ablation is not stated (values read from the figure except where the text states them):
 
-- **Curriculum.** A random curriculum (drawn from 101 items Voyager had obtained) cut distinct items by 93% (text); a manual ten-step curriculum toward a diamond reached about 17 items by iteration 50, its last plotted point.
+- **Curriculum.** A random curriculum (drawn from 101 items Voyager had obtained) cut distinct items by 93% (text); a manual ten-step curriculum toward a diamond reached about 17 items by about iteration 50, where its solid line ends; the figure continues it as a flat dashed line, which the paper does not explain.
 - **Skill library.** Without it, about 36 items at 160 iterations against about 62, with a plateau in later iterations.
 - **Feedback.** Without self-verification, items fell by 73% (text; about 16 on the figure); without environment feedback, about 25; without execution errors, about 26.
 - **Model.** GPT-4 obtained 5.7 times as many items as GPT-3.5 for code generation (text; about 10 for GPT-3.5).
@@ -104,7 +104,7 @@ Without vision, Voyager could build structures such as a Nether Portal and a hou
 
 ## The instructions used
 
-The paper prints its six system prompts (Appendix A, Prompts 1 to 6): the curriculum, question asking and answering, code generation, skill description and self-verification. The curriculum's criteria include "The next task should not be too hard since I may not have the necessary resources or have learned enough skills to complete it yet" and an instruction to avoid placing, building, planting and trading tasks because they "require visual confirmation from the screen" (Prompt 1). The code-generation guidelines ask for generic, reusable functions (Prompt 4). The wording of the prompts was not varied; the ablations remove whole components.
+The paper prints its six system prompts (Appendix A, Prompts 1 to 6): the curriculum, question asking and answering, code generation, skill description and self-verification. The curriculum's criteria include "The next task should not be too hard since I may not have the necessary resources or have learned enough skills to complete it yet" and an instruction to avoid tasks that cannot be verified from the player's status, with "Placing 4 torches" given as a task that would "require visual confirmation from the screen", followed by "All the placing, building, planting, and trading tasks should be avoided" (Prompt 1). The code-generation guidelines ask for generic, reusable functions (Prompt 4). The wording of the prompts was not varied; the ablations remove whole components.
 
 ## Limitations and open questions
 

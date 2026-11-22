@@ -37,7 +37,7 @@ Outside the prompt are recall storage (the full message history) and archival st
 
 - **Every message is logged automatically.** The queue manager appends each incoming message to the queue and writes both it and the model's output to recall storage (Section 2.2). Nothing the model sees is lost; it may only leave the prompt.
 - **Eviction is automatic, saving is the model's choice.** When the prompt passes a "warning token count" (the example given is 70% of the window), the queue manager inserts a "memory pressure" warning so the model can use functions to copy important information from the queue into working context or archival storage. At the "flush token count" (example: 100%), the manager evicts a block of messages (example: 50% of the window) and folds them into a new recursive summary (Section 2.2). The percentages are given as examples; the settings used in each experiment are not stated.
-- **Self-directed edits.** The model may write to working context or archival storage at any time, not only under pressure. The figures show the model appending a birthday and a favorite cake to working context, and replacing "I watch horror movies" with "I like romantic comedies" when the user corrects it (Figure 4; v1 Figures 2 and 4).
+- **Self-directed edits.** The model may write to working context or archival storage at any time, not only under pressure. In v2 the example figures show the model appending "Birthday is February 7" and "Boyfriend named James" to working context after a memory-pressure alert (Figure 1), and later replacing "Boyfriend named James" with "Ex-boyfriend named James" when the user says they broke up (Figure 4). v1's figures show a write with no memory warning (a birthday and a favorite cake, v1 Figure 2) and a correction from "I watch horror movies." to "I like romantic comedies." (v1 Figure 4).
 
 ### How it is retrieved
 
@@ -61,7 +61,7 @@ Three OpenAI models were used, as the processor of MemGPT and as baselines witho
 
 **What was varied.** The baseline model saw "a lossy summarization of the past five conversations"; MemGPT had the full history in recall storage, reachable by paginated search.
 
-**Grading.** An LLM judge labeled each answer CORRECT or WRONG against the gold answer; the paper cites work showing GPT-4 agrees highly with human evaluators but reports no validation of its own judge. The judge prompt tells it to "be generous with your grading - as long as it touches on the same topic as the gold answer, it should be counted as CORRECT", and counts "I'm sorry, I don't remember" as wrong. ROUGE-L recall is also reported, because answers were longer than the gold labels.
+**Grading.** An LLM judge labeled each answer CORRECT or WRONG against the gold answer. Neither version names the judge model; the text cites work showing that GPT-4 agrees highly with human evaluators, which implies but does not state that GPT-4 was the judge, and the paper reports no validation of its own judge. The judge prompt tells it to "be generous with your grading - as long as it touches on the same topic as the gold answer, it should be counted as CORRECT", and counts "I'm sorry, I don't remember" as wrong. ROUGE-L recall is also reported, because answers were longer than the gold labels.
 
 **Results** (Table 2, v2):
 
@@ -74,7 +74,7 @@ Three OpenAI models were used, as the processor of MemGPT and as baselines witho
 | GPT-4 Turbo | 35.3% | 0.359 |
 | + MemGPT | 93.4% | 0.827 |
 
-**Version 1 reported different numbers.** v1 used different model versions and baseline variants (Table 2 of v1): non-oracle baselines from 55.6% to 79.2% (GPT-3.5 and GPT-4, given a summary of sessions 1 to 5 or a summary of sessions 1 to 4 plus session 5 verbatim), MemGPT 82.4%, and oracle baselines given the gold personas at 70.0% and 79.8%, with MemGPT given persona and recall at 84.0%. v2 does not explain the change; the baseline prompt printed in v2's appendix (below) is one candidate difference, but the paper does not say whether v1 used it.
+**Version 1 reported different numbers for the same task.** v1's Table 2 names its models only as "gpt-3.5" and "gpt-4" and uses different baseline variants: non-oracle baselines from 55.6% to 79.2% (GPT-3.5 and GPT-4, given a summary of sessions 1 to 5 or a summary of sessions 1 to 4 plus session 5 verbatim; GPT-4 with the summary of sessions 1 to 5 scored 63.0%), MemGPT 82.4% (ROUGE-L recall 0.743), and oracle baselines given the gold personas at 70.0% and 79.8%, with MemGPT given persona and recall at 84.0%. In v2 the comparable figures are 32.1% for GPT-4 with a summary and 92.5% for MemGPT with GPT-4. v2 does not mention or explain the change; the baseline prompt printed in v2's appendix (below) is one candidate difference, but the paper does not say whether v1 used it.
 
 ### Conversation opener (engagement)
 
@@ -92,7 +92,9 @@ Three OpenAI models were used, as the processor of MemGPT and as baselines witho
 
 **Task** (Section 3.2.2), a new variant of Liu et al.'s synthetic task: 140 key-value pairs of 128-bit UUIDs (about 8,000 tokens), where a value may itself be a key, so the answer needs up to several lookups in sequence. Thirty orderings were sampled per nesting level. The text says nesting levels run from 0 to 4; Figure 7 plots levels 0 to 3.
 
-**Results** (Figure 7, values read from the figure). MemGPT with GPT-4 was correct at every plotted level (1.0). MemGPT with GPT-4 Turbo fell to about 0.7 at level 2 and 0.6 at level 3. The baselines collapsed: GPT-3.5 reached 0 at level 1; GPT-4 was about 0.3 at level 1 and 0 at level 3; GPT-4 Turbo about 0.5 at level 1 and 0 at level 3. MemGPT with GPT-3.5 fell like the baselines (about 0.2 at level 1). The text attributes MemGPT's success to repeated function queries; the example figure shows it issuing one `archival_storage.search` per key until a search returns only one result, "indicating that it is not also a key" (Figure 8).
+**Results** (Figure 7, values read from the figure). MemGPT with GPT-4 was correct at every plotted level (1.0). MemGPT with GPT-4 Turbo fell to about 0.7 at level 2 and 0.6 at level 3. The baselines collapsed: GPT-3.5 reached 0 at level 1; GPT-4 was about 0.3 at level 1 and 0 at level 3; GPT-4 Turbo about 0.5 at level 1 and 0 at level 3. MemGPT with GPT-3.5 fell like the baselines (about 0.2 at level 1), although the text groups it with GPT-4 Turbo as beginning "to drop off in performance at 2 nesting levels".
+
+Where the key-value pairs were held is described two ways. The text says MemGPT with GPT-4 performs the lookup "by accessing the key-value pairs stored in main context repeatedly via function queries" (Section 3.2.2; v1 says "main memory"). The example figure shows it issuing one `archival_storage.search` per key until a search returns only one result, "indicating that it is not also a key" (Figure 8), and the task persona in the appendix tells it the answer "will ALWAYS be in your archival memory" (Appendix 6.1.6). The paper does not reconcile the two; the figure and the persona point to archival storage, which is the reading under which repeated function calls would be needed.
 
 ## The instructions used
 
@@ -112,7 +114,7 @@ How the model manages memory is itself governed by instructions: the system prom
 
 - **No peer review**, and numbers changed between versions without explanation.
 - **Single runs**, no variances, an unstated number of DMR questions, and 50 document-QA questions.
-- **Model-graded results.** DMR, openers and document QA are graded by a language model (or a similarity score) with no validation reported in the paper; the DMR judge is instructed to be generous.
+- **Model-graded results.** DMR and document QA are graded by a language model that the paper does not name, and openers by a similarity score whose model is not named; no validation is reported, and the DMR judge is instructed to be generous.
 - **Instruction asymmetries** between MemGPT and baselines in DMR and document QA (above).
 - **Dependence on strong function calling.** v1's limitations section reported that GPT-4 models "rarely made syntactic or semantic errors" on the MemGPT functions, while GPT-3.5 and Llama 2 70B variants "consistently generated incorrect function calls" or invented functions; v2 drops the section but its results show the same pattern (MemGPT with GPT-3.5 at about 0.40 on document QA).
 - **Stopping early.** The model ends searches before exhausting relevant results (Section 3.2.1), so retrieval depth is a model decision with no guarantee.
