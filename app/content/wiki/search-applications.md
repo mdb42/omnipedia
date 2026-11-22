@@ -147,7 +147,7 @@ Summarization appears in retrieval in two places. The **snippet** shown for a se
 
 The U.S. Message Understanding Conferences of the late 1980s and 1990s defined and evaluated these tasks (Grishman and Sundheim, 1996).
 
-Retrieval and extraction support each other. Extraction improves retrieval by adding structure to the index, such as entity fields. These allow a search for documents mentioning a particular company rather than any document containing the word. Retrieval makes extraction practical at scale by selecting the documents worth processing. Knowledge graphs, which answer factual questions directly on search results pages, combine curated structured sources with facts extracted from text. Dong and colleagues (2014) describe one such system, which fuses facts extracted from web pages with an existing curated knowledge base and attaches a probability to each.
+Retrieval and extraction support each other. Extraction improves retrieval by adding structure to the index, such as [[entity-oriented-search|entity fields]]. These allow a search for documents mentioning a particular company rather than any document containing the word. Retrieval makes extraction practical at scale by selecting the documents worth processing. [[knowledge-graphs|Knowledge graphs]], which answer factual questions directly on search results pages, combine curated structured sources with facts extracted from text. Dong and colleagues (2014) describe one such system, which fuses facts extracted from web pages with an existing curated knowledge base and attaches a probability to each.
 
 A news stream adds time, and with it a new kind of target: the event.
 

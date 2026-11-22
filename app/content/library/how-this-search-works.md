@@ -40,7 +40,7 @@ The index is held in memory and built from the article records that `app/wiki.py
 
 ### Five fields
 
-Each page is cut into five fields, the zones of [[zones-and-weighted-zone-scoring|weighted zone scoring]], each indexed separately so that a word can count for more in one field than another.
+Each page is cut into five fields, the zones of [[zones-and-weighted-zone-scoring|weighted zone scoring]], each indexed separately so that a word can count for more in one field than another. [[entity-oriented-search|Entity-Oriented Search]] applies the same design to descriptions of people, places and works, with a heavily weighted name field.
 
 | Field | What goes in | Weight | Average length (tokens) |
 |---|---|---|---|
@@ -309,7 +309,7 @@ The engine is built for a site of a few hundred pages, and its design choices fo
 - The whole index lives in memory and is rebuilt whenever the pages change. That takes seconds here and would not scale to millions of pages; [[index-construction|index construction]] and [[search-at-scale|search at scale]] describe what larger systems do instead. [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] measures, on this site's index, the share of postings that a safe pruning method still scores.
 - The browser downloads about 1.5 MB before its first instant result. That is acceptable for a reference site read on a laptop and less so on a slow phone connection, where the form still works without it by submitting to `/search`.
 - Analysis is for English. Accents are folded and Greek letters are named, but other scripts are not tokenized into anything the index holds, and the stemmer knows only English suffixes.
-- There are no synonyms, no anchor text field, and no use of the link graph in ranking. A page is found by its own words.
+- There are no synonyms, no anchor text field, and no use of [[knowledge-graphs|the link graph]] in ranking. A page is found by its own words.
 - Matching is exact up to stemming and spelling correction, so a query whose words the site does not use returns nothing, even when a page answers the question in other words. [[latent-semantic-indexing|Latent semantic indexing]] and later [[dense-passage-retrieval|dense retrieval]] methods address this, at the cost of the transparency that makes every score on this page reproducible by hand. [[limits-of-single-vector-retrieval|Limits of single-vector retrieval]] measures, on this site's queries, which ones this engine answers and a dense model misses, and the reverse; [[vector-search|vector search]] covers how such vectors are searched in a large collection.
 
 ## What we have learned

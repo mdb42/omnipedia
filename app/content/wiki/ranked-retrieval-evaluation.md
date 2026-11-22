@@ -161,7 +161,7 @@ In the worked ranking, rank 5 is the only rank where they are equal: the table s
 
 ## Reciprocal rank
 
-Some needs are satisfied by a single document: a known-item search, a navigational query, a question with one answer. For these, what matters is how far down the first relevant result appears. The **reciprocal rank** is $1/k$, where $k$ is the rank of the first relevant document, and 0 if none is retrieved. Averaged over queries it is the **mean reciprocal rank** (MRR), the measure used to evaluate [[open-domain-question-answering|question answering]] at TREC (Voorhees, 1999). In the example the first result is relevant, so the reciprocal rank is 1. If the first relevant result had been at rank 2, it would be 0.5.
+Some needs are satisfied by a single document: a known-item search, a navigational query, a question with one answer. For these, what matters is how far down the first relevant result appears. The **reciprocal rank** is $1/k$, where $k$ is the rank of the first relevant document, and 0 if none is retrieved. Averaged over queries it is the **mean reciprocal rank** (MRR), the measure used to evaluate [[open-domain-question-answering|question answering]] at TREC (Voorhees, 1999) and to report link prediction on knowledge graphs, beside Hits@$k$ ([[knowledge-graph-embeddings|Knowledge Graph Embeddings]]). In the example the first result is relevant, so the reciprocal rank is 1. If the first relevant result had been at rank 2, it would be 0.5.
 
 Over four queries whose first relevant results are at ranks 1, 2, and 5, and never, the reciprocal ranks are 1, 0.5, 0.2, and 0, and
 

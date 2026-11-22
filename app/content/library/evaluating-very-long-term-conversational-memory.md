@@ -58,7 +58,7 @@ Three setups were tested on question answering (Section 5, Appendix C.1):
 - **Long context**: as much of the conversation as the window holds: gpt-3.5-turbo at 4K, 8K, 12K and 16K, gemini-1.0-pro (1M), claude-3-sonnet (200K) and gpt-4-turbo (128K).
 - **RAG**: DRAGON (Lin et al., 2023) retrieves the top k items and gpt-3.5-turbo reads them. Three kinds of item were compared: dialogue turns, observations, and session summaries.
 
-The paper names the Gemini model inconsistently: Section 5, Table 2 and Section 6.2 say gemini-1.0-pro, while Section 6.1 says "gemini-pro-1.5", and the 1M-token window listed in Table 2 is that of Gemini 1.5 Pro rather than 1.0 Pro (this note's observation). Which model was run cannot be settled from the paper; this note uses the table's label.
+The paper names the Gemini model inconsistently: Section 5, Table 2 and Section 6.2 say gemini-1.0-pro, while Section 6.1 says "gemini-pro-1.5". Which model was run cannot be settled from the paper; this note uses the table's label.
 
 Images are replaced by their BLIP-2 captions for question answering and summarization. All runs used temperature 0 and are "a single inference run for each model" (Appendix C.2); no variance is reported. API models were used as of May 2024.
 
