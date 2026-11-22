@@ -32,3 +32,17 @@ says otherwise, run with the system Python (3.13) from the repository root.
   randomization tests (30 seeds). System Python with NumPy. First run about 30 minutes (one pass over the corpus builds
   a postings cache of the query terms), later runs about 17; `--check` checks the page against
   `data/entity-oriented-search.json`, `--example` recomputes only the running example.
+- `dsi.py` - (module, and the training commands) a small differentiable search index on Cranfield for
+  `generative-retrieval`: `google-t5/t5-small` @ df1b051c, atomic, naive and semantic (hierarchical k-means, k = c = 10,
+  over the unit-1 MiniLM vectors) identifiers, indexing by each abstract's first 32 tokens and five generated queries
+  from `doc2query/msmarco-t5-small-v1` @ eb043060 (committed in `data/generated-queries.json.gz`), constrained beam
+  search over a trie, exact best-first search, evaluation cached per run. Repository `.venv` or the rag-venv, run from
+  this folder with `PYTHONIOENCODING=utf-8`. `python dsi.py train SCHEME qg SEED` (about an hour each on four threads
+  of the shared laptop; nine runs: atomic, naive, semantic x seeds 0, 1, 2; `DSI_SAVE_AT=4,8` keeps the checkpoints
+  of seed 0's learning curve), `python dsi.py train-d0` (the 1,300-abstract atomic index of the forgetting test),
+  `python dsi.py eval SCHEME SEED [EPOCH]`. Weights and runs live in `<temp>/generative-retrieval-cache/`.
+- `generative-retrieval.py` - every number of `generative-retrieval` from the cached runs (it never trains a main run):
+  identifier statistics, BM25 and dense baselines, the nine runs (medians, quartiles, paired tests), learning curves,
+  beam against best-first search, unconstrained decoding, the two short continuations of the forgetting test (trained
+  here, about 15 minutes the first time), query 185, worked problems; asserts every value and that the page shows it.
+  Same Python as `dsi.py`; about 40 seconds once every evaluation is cached. Writes `data/generative-retrieval.json`.
