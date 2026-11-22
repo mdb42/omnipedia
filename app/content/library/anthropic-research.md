@@ -393,6 +393,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 
 ### 2025
 
+- [[recommendations-for-technical-ai-safety-research-directions|Recommendations for Technical AI Safety Research Directions]] (Alignment Science Blog, 2025-01-10)
 - [[circuits-updates-january-2025|Circuits Updates – January 2025]] (Interpretability, 2025-01-27)
 - [[constitutional-classifiers|Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming]] (Alignment, 2025-02-03)
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (Societal Impacts, 2025-02-10)
