@@ -84,7 +84,7 @@ ax, ay = sets[2]
 keep = ay != 12.74
 bb, *_ = fit(ax[keep], ay[keep])
 print(f'set 3 without the point (13, 12.74): y = {bb[0]:.4f} + {bb[1]:.4f} x')
-print(f'  slope with the point is {0.5 / bb[1] - 1:.1%} above the slope without it')
+print(f'  slope with the point is {fit(*sets[2])[0][1] / bb[1] - 1:.1%} above the slope without it')
 ax, ay = sets[1]
 A2 = np.column_stack([np.ones(11), ax, ax ** 2])
 c2 = np.linalg.lstsq(A2, ay, rcond=None)[0]
@@ -234,3 +234,23 @@ for N2 in (100, 300):
         assert rhu(ratio_v, 2) == 7.81 and rhu(es2, 3) == 0.853 and rhu(np.sqrt(ratio_v / es2), 2) == 3.03
     else:
         assert rhu(ratio_v, 2) == 8.60 and rhu(es2, 3) == 0.948 and rhu(np.sqrt(ratio_v / es2), 2) == 3.01
+
+# Review fixes: the set-3 outlier, the Monte Carlo error, and the limit of the AR(1) factor
+ax3, ay3 = anscombe_sets()[2]
+b_all3, *_ = fit(ax3, ay3)
+b_wo3, *_ = fit(ax3[ay3 != 12.74], ay3[ay3 != 12.74])
+print(f'set 3: slope with the point {b_all3[1]:.5f}, without {b_wo3[1]:.5f}, ratio {b_all3[1] / b_wo3[1]:.4f}')
+assert rhu(b_all3[1], 4) == 0.4997 and rhu(100 * (b_all3[1] / b_wo3[1] - 1), 1) == 44.7
+mc_se = np.sqrt(0.95 * 0.05 / REPS)
+assert rhu(mc_se, 3) == 0.002
+limit = (1 + phi) / (1 - phi)
+assert abs(limit - 9) < 1e-12
+for N3 in (30, 100, 300):
+    Sg3 = phi ** np.abs(np.subtract.outer(np.arange(N3), np.arange(N3)))
+    xs3 = np.arange(1, N3 + 1) / (N3 + 1)
+    A3_ = np.column_stack([np.ones(N3), xs3])
+    H3 = A3_ @ np.linalg.inv(A3_.T @ A3_) @ A3_.T
+    assert Sg3.sum(axis=1).max() < 9 and np.linalg.eigvalsh(Sg3).max() <= Sg3.sum(axis=1).max() + 1e-9
+    tr = np.trace(H3 @ Sg3)
+    assert 0 <= tr <= 2 * 9 and abs(np.trace((np.eye(N3) - H3) @ Sg3) - (N3 - tr)) < 1e-9
+print(f'AR(1) long-run variance (1 + phi)/(1 - phi) = {limit:.1f}; Monte Carlo SE of a 0.95 coverage {mc_se:.4f}')

@@ -8,7 +8,7 @@ Deterministic (no randomness).
 1. The data, sorted by temperature.
 2. A straight line fitted to the 0/1 outcome (the linear probability model) and its predictions.
 3. Maximum likelihood by Newton's method (iteratively reweighted least squares), with the trace of
-   coefficients and log-likelihood from (0, 0); checked against scikit-learn with penalty=None, and
+   coefficients and log-likelihood from (0, 0); checked against scikit-learn with C=np.inf (no penalty), and
    compared with scikit-learn's default (L2 penalty, C = 1).
 4. Standard errors from the inverse information matrix, Wald z, 95% intervals for the slope and
    the odds ratio, the likelihood-ratio (deviance) test, and the score equations at the solution.
@@ -77,9 +77,9 @@ def newton(A, y, iters=8, verbose=True):
 
 print('\n=== 3. Maximum likelihood ===')
 b, trace = newton(A, y)
-m0 = LogisticRegression(penalty=None, tol=1e-10, max_iter=10_000).fit(temp[:, None], y)
+m0 = LogisticRegression(C=np.inf, tol=1e-10, max_iter=10_000).fit(temp[:, None], y)
 m1 = LogisticRegression().fit(temp[:, None], y)
-print(f'scikit-learn penalty=None: {m0.intercept_[0]:.4f}, {m0.coef_[0, 0]:.5f}')
+print(f'scikit-learn C=inf (no penalty): {m0.intercept_[0]:.4f}, {m0.coef_[0, 0]:.5f}')
 print(f'scikit-learn default (L2, C=1): {m1.intercept_[0]:.4f}, {m1.coef_[0, 0]:.5f}')
 z = (temp - temp.mean()) / temp.std()
 m2 = LogisticRegression().fit(z[:, None], y)
@@ -262,3 +262,7 @@ assert int((count == 2).sum()) == 2 and rhu(sigmoid(b[0] + 70 * b[1]), 3) == 0.2
 errs = [abs(trace[k][0][1] - b[1]) for k in (3, 4, 5)]
 print('slope errors at iterations 3, 4, 5:', [f'{v:.1e}' for v in errs])
 assert errs[0] > 1e-3 and errs[1] < 1e-4 and errs[2] < 1e-8
+# Problem 2 (revised after review): at least one of six O-rings at 31 F under independence
+any31 = 1 - (1 - ring31) ** 6
+print(f'P2: P(at least one of six) at 31 F {any31:.6f}')
+assert rhu(any31, 5) == 0.99996 and rhu(p31, 4) == 0.9996

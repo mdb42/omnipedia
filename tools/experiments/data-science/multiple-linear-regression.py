@@ -196,26 +196,68 @@ assert abs(rebuilt - b1[1]) < 1e-10
 assert rhu(d_bp, 4) == 1.2379 and rhu(d_s5, 5) == 0.05275
 assert rhu(b3[2] * d_bp, 4) == 1.1177 and rhu(b3[3] * d_s5, 4) == 2.6153
 
-# Problem 3: the degree-3 model on ten inputs is rank deficient and badly conditioned
+# Problem 3: the degree-3 model on ten inputs has 11 exactly redundant columns (revised after review)
+import scipy.linalg as sla  # noqa: E402
 Z = PolynomialFeatures(3).fit_transform(X)
 rank_raw = np.linalg.matrix_rank(Z)
-sv = np.linalg.svd(Z / np.linalg.norm(Z, axis=0), compute_uv=False)
-Zs = PolynomialFeatures(3).fit_transform(StandardScaler().fit_transform(X))
-svs = np.linalg.svd(Zs / np.linalg.norm(Zs, axis=0), compute_uv=False)
-cond_raw, cond_std = sv[0] / sv[rank_raw - 1], svs[0] / svs[rank_raw - 1]
-# the eleven redundant columns: sex^2, sex^3 and sex^2 times each of the other nine inputs
 sexv = col['sex']
 assert np.array_equal(sexv ** 2, 3 * sexv - 2) and np.array_equal(sexv ** 3, 7 * sexv - 6)
-std_cv = cross_val_score(make_pipeline(StandardScaler(), PolynomialFeatures(3, include_bias=False),
-                                       LinearRegression()), X, y, cv=kf, scoring='r2')
-print(f'P3: columns {Z.shape[1]}, rank {rank_raw}; condition number after scaling columns to unit length: '
-      f'raw inputs {cond_raw:.2e}, standardized inputs {cond_std:.2e}; cross-validated R2 mean raw '
-      f'{cv["ten-3"]["cv_mean"]:.3f}, standardized {std_cv.mean():.3f}; median {cv["ten-3"]["cv_median"]:.3f} '
-      f'and {np.median(std_cv):.3f}')
-assert Z.shape[1] == 286 and rank_raw == 275
-assert cond_raw > 1e8 and cond_std < cond_raw / 10
-assert rhu(cv['ten-3']['cv_mean'], 1) == -14.8 and rhu(std_cv.mean(), 1) == -14.8
-assert rhu(cv['ten-3']['cv_median'], 2) == -3.74 and rhu(np.median(std_cv), 2) == -3.74
+fnames = PolynomialFeatures(3, include_bias=False).fit(X).get_feature_names_out(names)
+keep3 = np.array([('sex^2' not in f and 'sex^3' not in f) for f in fnames])
+assert Z.shape[1] == 286 and rank_raw == 275 and len(fnames) - keep3.sum() == 11
+
+
+def cv_cubic(cols, solver, standardize=False):
+    """Ten-fold CV R^2 (same folds as the table) of the cubic model on the given columns."""
+    out = []
+    for tr, te in kf.split(X):
+        Xtr, Xte = X[tr], X[te]
+        if standardize:
+            sc = StandardScaler().fit(Xtr)
+            Xtr, Xte = sc.transform(Xtr), sc.transform(Xte)
+        pfk = PolynomialFeatures(3, include_bias=False).fit(Xtr)
+        Atr = np.column_stack([np.ones(len(tr)), pfk.transform(Xtr)[:, cols]])
+        Ate = np.column_stack([np.ones(len(te)), pfk.transform(Xte)[:, cols]])
+        bk = solver(Atr, y[tr])
+        ek = y[te] - Ate @ bk
+        out.append(1 - (ek @ ek) / ((y[te] - y[te].mean()) ** 2).sum())
+    return float(np.mean(out)), float(np.median(out))
+
+
+def qr_solve(A_, b_):
+    Q, R = np.linalg.qr(A_)
+    return sla.solve_triangular(R, Q.T @ b_)
+
+
+solvers = {'QR': qr_solve, 'numpy lstsq': lambda A_, b_: np.linalg.lstsq(A_, b_, rcond=None)[0],
+           'scipy gelsd': lambda A_, b_: sla.lstsq(A_, b_)[0],
+           'scipy gelsy': lambda A_, b_: sla.lstsq(A_, b_, lapack_driver='gelsy')[0]}
+reduced = {}
+for nm, fsolve in solvers.items():
+    for stdz in (False, True):
+        reduced[(nm, stdz)] = cv_cubic(keep3, fsolve, stdz)
+print('P3: redundant columns removed (275 columns with the constant, full rank):')
+for k_, v_ in reduced.items():
+    print(f'    {k_[0]:12s} {"standardized" if k_[1] else "raw         "}: mean {v_[0]:.4f}, median {v_[1]:.4f}')
+    assert rhu(v_[0], 3) == -14.792 and rhu(v_[1], 3) == -3.740
+allcols = np.ones(len(fnames), bool)
+full = {nm: cv_cubic(allcols, solvers[nm]) for nm in ('numpy lstsq', 'scipy gelsd', 'scipy gelsy')}
+loose = cv_cubic(allcols, lambda A_, b_: sla.lstsq(A_, b_, cond=1e-12)[0])
+print('    all 286 columns: ' + ', '.join(f'{k_} {v_[0]:.3f}' for k_, v_ in full.items())
+      + f', scikit-learn {cv["ten-3"]["cv_mean"]:.3f}; gelsd with cutoff 1e-12: {loose[0]:.2f}')
+# On the rank-deficient design the third decimal depends on the solver and library version; the values quoted on
+# the page are those of NumPy 2.4.6, SciPy 1.17.1 and scikit-learn 1.5.2 (-14.796, -14.779, -14.792, -14.800).
+for v_ in [full[k_][0] for k_ in full] + [cv['ten-3']['cv_mean']]:
+    assert -14.81 < v_ < -14.77
+assert rhu(loose[0], 1) == -12.8
+# singular values in the first training fold, columns scaled to unit length
+tr0, _ = next(kf.split(X))
+A0 = np.column_stack([np.ones(len(tr0)), PolynomialFeatures(3, include_bias=False).fit_transform(X[tr0])])
+sv0 = np.linalg.svd(A0 / np.linalg.norm(A0, axis=0), compute_uv=False)
+rel = sv0 / sv0[0]
+print(f'    fold 1: 275th relative singular value {rel[274]:.1e}; the 11 smallest {rel[-11:].min():.1e} '
+      f'to {rel[-11:].max():.1e}')
+assert 1e-10 < rel[274] < 1e-8 and rel[-11:].max() < 1e-15
 assert rhu(cv['ten-3']['train'], 3) == 0.798
 
 # Problem 4: centering before forming the interaction

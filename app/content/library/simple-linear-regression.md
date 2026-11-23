@@ -124,7 +124,7 @@ In standardized units, the prediction is $r$ times the input. A patient one stan
 
 {{figure: two-regression-lines.svg | Three lines through the same diabetes data. Orange: progression predicted from BMI. Blue dashed: BMI predicted from progression, drawn in the same axes. Yellow dotted: the SD line, which rises one standard deviation of progression per standard deviation of BMI. Both regression lines are flatter than the SD line in their own direction of prediction.}}
 
-The asymmetry also means the regression of $y$ on $x$ is a different line from the regression of $x$ on $y$. Predicting BMI from progression gives $\widehat{\text{BMI}} = 21.263 + 0.03361 \times \text{progression}$; drawn in the same axes, with progression vertical, that line has slope $1/0.03361 = 29.75$, much steeper than 10.23. Each line minimizes squared errors in its own output. Drawn in the same axes, the first has slope $r\,s_y/s_x$ and the second $s_y/(r\,s_x)$. These are equal exactly when $r^2 = 1$, and both lines pass through the point of means, so the lines coincide only when $r = \pm 1$. Worked problem 3 shows that the product of the two fitted slopes, $10.2331 \times 0.03361$, is $r^2 = 0.3439$.
+The asymmetry also means the regression of $y$ on $x$ is a different line from the regression of $x$ on $y$. Predicting BMI from progression gives $\widehat{\text{BMI}} = 21.263 + 0.03361 \times \text{progression}$; drawn in the same axes, with progression vertical, that line has slope $1/0.03361 = 29.75$, much steeper than 10.23. Each line minimizes squared errors in its own output. Drawn in the same axes, the first has slope $r\,s_y/s_x$ and the second $s_y/(r\,s_x)$. For $r \ne 0$ these are equal exactly when $r^2 = 1$, and both lines pass through the point of means, so the lines coincide only when $r = \pm 1$. When $r = 0$, the regression of $x$ on $y$ is the vertical line $x = \bar{x}$, perpendicular to the horizontal regression of $y$ on $x$. Worked problem 3 shows that the product of the two fitted slopes, $10.2331 \times 0.03361$, is $r^2 = 0.3439$.
 
 ## How much the line explains
 
@@ -216,7 +216,7 @@ Restricting to lines through the means loses nothing, because for any fixed slop
 
 ## Open questions
 
-- **How much does measurement error in BMI flatten the slope?** BMI measured once carries error, and error in an input biases a least-squares slope toward zero. Repeated BMI measurements on the same patients, which these data do not include, would give the reliability needed to correct the slope.
+- **How much does measurement error in BMI flatten the slope?** BMI measured once carries error. Classical measurement error in an input, error independent of the true value and of the outcome's error, shrinks a least-squares slope toward zero by the reliability ratio, the share of the measured input's variance that is true variance (Carroll, Ruppert, Stefanski and Crainiceanu, 2006, ch. 3). Repeated BMI measurements on the same patients, which these data do not include, would give the reliability needed to correct the slope.
 - **Does the $t$ interval cover at $n = 5$ in this population?** Treating the 442 patients as a population with slope 10.23, drawing many samples of five under 30 seeds, and recording how often the 95% interval of Problem 1 contains 10.23 (median and interquartile range over seeds) would show whether the interval is trustworthy when the residuals are not normal and the sample is tiny.
 - **Is one prediction interval right for every BMI?** The residual spread is narrower for low fitted values ([[linear-regression-assumptions|Linear Regression Assumptions]]). Coverage of the prediction interval within each third of BMI, and with a model in which the spread depends on the fitted value, would show whether the overall 96.4% hides over-coverage at one end and under-coverage at the other.
 
@@ -248,6 +248,7 @@ print(fit.rvalue, fit.stderr, fit.pvalue)  # 0.5865, 0.6738, about 3.5e-42
 
 ## References
 
+- Carroll, R. J., Ruppert, D., Stefanski, L. A., and Crainiceanu, C. M. (2006). *Measurement Error in Nonlinear Models: A Modern Perspective* (2nd ed.). Chapman and Hall/CRC.
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
 - Gelman, A., Hill, J., and Vehtari, A. (2020). *Regression and Other Stories*. Cambridge University Press.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.

@@ -139,3 +139,8 @@ for k, (ax, ay) in enumerate(anscombe_sets(), 1):
     assert sum(fx) == 99 and sxx == 110
     assert rhu(float(b1k), 3) == 0.500 and rhu(float(my - b1k * mx), 2) == 3.00
     assert rhu(float(sxy) / np.sqrt(float(sxx * syy)), 2) == 0.82
+
+# Problem 2 (revised after review): a new patient's prediction interval widens far less than the mean's
+pi_ratio = np.sqrt((1 + h0) / (1 + lev2.mean()))
+print(f'P2: prediction-error SE ratio sqrt((1 + h0) / (1 + 3/n)) = {pi_ratio:.3f}')
+assert rhu(pi_ratio, 2) == 1.02 and rhu(1 + h0, 4) == 1.0480 and rhu(1 + lev2.mean(), 4) == 1.0068
