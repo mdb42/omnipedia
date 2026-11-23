@@ -186,7 +186,9 @@ assert round(lo_a, 4) == 0.0073 and round(hi_a, 4) == 0.0246 and round(rg_lo, 3)
 # positive rate against the known baseline 79/1,975, 5% level, 80% power, under label shift.
 p0 = float(F(tp + fp, n))
 need = {}
-for prev in (0.10, 0.15, 0.03):
+slope_prev = float(SE + SP - 1)
+prev0 = float(D.mean())
+for prev in (0.10, 0.15, 0.03, 2 * prev0 - 0.03, 0.0):
     p1 = float(SE) * prev + float(1 - SP) * (1 - prev)
     nn = ((Z95 * math.sqrt(p0 * (1 - p0)) + Z80 * math.sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2
     need[prev] = {'p1': p1, 'n': math.ceil(nn)}
@@ -195,7 +197,16 @@ rev['monitor_n'] = {str(k): v for k, v in need.items()}
 assert round(need[0.10]['p1'], 4) == 0.0591 and need[0.10]['n'] == 747
 assert round(need[0.15]['p1'], 4) == 0.0819 and need[0.15]['n'] == 175
 assert round(need[0.03]['p1'], 4) == 0.0271 and need[0.03]['n'] == 1272
-assert round(need[0.15]['p1'] / p0, 2) == 2.05 and need[0.03]['n'] / need[0.15]['n'] > 6
+assert round(need[0.15]['p1'] / p0, 2) == 2.05 and round(need[0.03]['n'] / need[0.15]['n'], 1) == 7.3
+# equal-size changes: the rate moves (Se + Sp - 1) times the change in prevalence in either direction
+up = 2 * prev0 - 0.03
+print(f'slope {slope_prev:.3f}; rise to {up:.4f}: rate {need[up]["p1"]:.4f}, n {need[up]["n"]}; '
+      f'prevalence 0: rate {need[0.0]["p1"]:.4f}, n {need[0.0]["n"]}')
+assert round(slope_prev, 3) == 0.456 and round(up * 100, 2) == 8.65
+assert round(need[up]['p1'] * 100, 2) == 5.29 and need[up]['n'] == 1574
+assert round(need[0.0]['p1'] * 100, 2) == 1.34 and need[0.0]['n'] == 250
+assert round((need[0.15]['p1'] - p0) * 100, 1) == 4.2 and round((0.15 - prev0) * 100, 1) == 9.2
+assert round((prev0 - 0.03) * 100, 1) == 2.8 and round((p0 - need[0.0]['p1']) * 100, 2) == 2.66
 assert round((p0 - need[0.03]['p1']) * 100, 1) == 1.3
 out['review'] = rev
 

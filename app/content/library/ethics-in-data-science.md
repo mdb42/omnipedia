@@ -141,7 +141,7 @@ The numbers below are computed and checked by the review block of `tools/experim
 
 **Problem 1 (the impossibility theorem, proved in its exact form).** Show that a score calibrated within two groups can satisfy both balance conditions only if the groups have the same base rate or the score predicts perfectly, and check the key identity on the synthetic example.
 
-*Setting.* In group $t$ there are $N_t$ people, a share $p_t$ of whom have the outcome. Each person has a score in $[0, 1]$. Calibration within the group means that among the group's people with any given score $v$, a share exactly $v$ have the outcome. Write $x_t$ for the mean score of the group's people without the outcome and $y_t$ for the mean score of those with it.
+*Setting.* In group $t$ there are $N_t$ people, a share $p_t$ of whom have the outcome. Each person has a score in $[0, 1]$. Calibration within the group means that among the group's people with any given score $v$, a share exactly $v$ have the outcome. Write $x_t$ for the mean score of the group's people without the outcome and $y_t$ for the mean score of those with it. Assume each group has people both with and without the outcome, $0 < p_t < 1$, so that both means are defined.
 
 *Step 1: the total score equals the number with the outcome.* Group the people by score. The $n_v$ people with score $v$ contribute $v\,n_v$ to the total score, and by calibration $v\,n_v$ of them have the outcome. Summing over scores, the total score of the group is the number of people in it with the outcome, $p_t N_t$.
 

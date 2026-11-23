@@ -114,6 +114,17 @@ print(f'Snow: rate ratio {float(rr):.3f}, SE(log) {se_log:.4f}, 95% CI {lo:.2f} 
       f'S&V/rest {float(rr_sv_rest):.2f}, Lambeth/rest {float(rr_lb_rest):.2f}')
 assert r(rr, 2) == 8.40 and r(F(d_sv * 10000, h_sv), 1) == 315.4 and r(F(d_rl * 10000, h_rl), 1) == 55.5
 assert round(se_log, 3) == 0.105 and round(lo, 2) == 6.84 and round(hi, 2) == 10.32
+# exact conditional interval: given the 1,361 deaths in the two companies' houses, the number in
+# Southwark and Vauxhall houses is binomial with p = RR h_sv / (RR h_sv + h_lb); Clopper-Pearson
+# limits for p are transformed to the rate ratio.
+from scipy.stats import beta as _beta  # noqa: E402
+_n = d_sv + d_lb
+_pl = _beta.ppf(0.025, d_sv, _n - d_sv + 1)
+_pu = _beta.ppf(0.975, d_sv + 1, _n - d_sv)
+ex_lo, ex_hi = _pl / (1 - _pl) * h_lb / h_sv, _pu / (1 - _pu) * h_lb / h_sv
+rev['snow']['exact_ci'] = (ex_lo, ex_hi)
+print(f'Snow: exact conditional 95% CI {ex_lo:.2f} to {ex_hi:.2f}')
+assert round(ex_lo, 2) == 6.84 and round(ex_hi, 2) == 10.43
 assert r(expected_sv, 1) == 150.3 and r(excess, 0) == 1113
 assert r(deaths_for_59, 0) == 1513 and r(houses_for_59, -3) == 241000
 assert r(rr_sv_rest, 2) == 5.69 and r(rr_lb_rest, 2) == 0.68
@@ -147,7 +158,7 @@ assert round(ratio, 4) == 0.5520
 assert [round(x, 1) for x in geo[1:9]] == [64.0, 35.3, 19.5, 10.8, 5.9, 3.3, 1.8, 1.0]
 assert [r(x, 3) for x in dec_ratios] == [0.625, 0.625, 0.64, 0.625, 0.6, 0.5, 0.333]
 assert r(64 * F(5, 8) ** 7, 1) == 2.4
-assert e_graunt == F(1822, 100) and round(float(e_geo), 1) == 15.9
+assert e_graunt == F(1822, 100) and round(float(e_geo), 2) == 15.88
 
 # Problem 3: Nightingale's denominator.
 assert r(F(zymotic, disease), 3) == 0.896 and r(F(zymotic, deaths), 3) == 0.833

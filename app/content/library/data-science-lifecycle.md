@@ -38,7 +38,7 @@ CRISP-DM came from data mining in industry. Two later descriptions came from oth
 | Evaluation | Interpret | Modeling; customer acceptance |
 | Deployment | | Deployment; customer acceptance |
 
-**OSEMN**, an acronym for obtain, scrub, explore, model and interpret, was proposed by Hilary Mason and Chris Wiggins in a 2010 blog post, "A Taxonomy of Data Science" (Mason and Wiggins, 2010). It is a list of activities rather than a project plan: it has no phase for framing the question or for deployment.
+**OSEMN**, an acronym for obtain, scrub, explore, model and interpret, is credited to Hilary Mason and Chris Wiggins, in a blog post of September 2010, "A Taxonomy of Data Science" (Mason and Wiggins, 2010); the post is no longer online, and the attribution and date here are as later sources report them. It is a list of activities rather than a project plan: it has no phase for framing the question or for deployment.
 
 Microsoft's **Team Data Science Process** (TDSP) describes "five major stages that are executed iteratively": business understanding, data acquisition and understanding, modeling, deployment and customer acceptance (Microsoft, 2016). It is aimed at projects "that lead to building data products and intelligent applications", and notes that exploratory and one-off analyses may not need every step. Its business understanding stage asks for "sharp" questions and lists five kinds that data science typically answers: "How much or how many? (regression)", "Which category? (classification)", "Which group? (clustering)", "Is this weird? (anomaly detection)" and "Which option should be taken? (recommendation)".
 
@@ -114,7 +114,7 @@ If label shift holds, sensitivity and specificity carry over, but the predictive
 | 5.8% (the survey) | 4.00% | 0.684 | 0.968 |
 | 15.0% | 8.19% | 0.860 | 0.913 |
 
-A monitor that watches the positive rate is close kin to the check that Sculley et al. (2015) call prediction bias. In a system working as intended, they write, "the distribution of predicted labels is equal to the distribution of observed labels", and a change in that comparison "can help to detect cases in which the world behavior suddenly changes, making training distributions drawn from historical data no longer reflective of current reality". A screen's positive rate can be compared with the rate seen when it was built, before any confirmatory results arrive. Under label shift the positive rate also gives back the new prevalence, by the Rogan–Gladen correction derived in [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]].
+A monitor that watches the positive rate is close kin to the check that Sculley et al. (2015) call prediction bias. In a system working as intended, they write, it "should usually be the case that the distribution of predicted labels is equal to the distribution of observed labels", and a change in that comparison "can help to detect cases in which the world behavior suddenly changes, making training distributions drawn from historical data no longer reflective of current reality". A screen's positive rate can be compared with the rate seen when it was built, before any confirmatory results arrive. Under label shift the positive rate also gives back the new prevalence, by the Rogan–Gladen correction derived in [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]].
 
 Real shifts are less tidy. Treating two age groups of the same survey as if each were a new clinic tests the assumption on real data:
 
@@ -182,7 +182,7 @@ with $z_{0.95} = 1.645$ and $z_{0.80} = 0.842$. [[tests-and-sample-size-for-a-pr
 | 10% | 5.91% | 747 |
 | 3% | 2.71% | 1,272 |
 
-*What it shows.* The monitor detects a large rise quickly and a fall slowly. A shift to 15% prevalence doubles the positive rate and shows within a couple of hundred people, while a fall to 3% moves the rate by only 1.3 percentage points and takes more than six times as many. The reason is the specificity: most positives at low prevalence are false positives, about 1.3% of everyone screened, and that floor does not move with prevalence, so changes below the baseline are hidden in it. A program planning its monitoring should choose the reporting period from numbers like these rather than from the calendar.
+*What it shows.* The monitor needs few people for a large change and many for a small one. The positive rate moves by $\text{Se} + \text{Sp} - 1 = 0.456$ times the change in prevalence, in either direction, so the 9.2-point rise to 15% moves it by 4.2 points and shows within a couple of hundred people, while the 2.8-point fall to 3% moves it by only 1.3 points and takes about seven times as many. Direction is not the cause: for a change of the same size a fall is detected slightly sooner, since a rise of 2.82 points, to 8.65%, would move the rate to 5.29% and need 1,574 people against 1,272, because a proportion nearer zero varies less. What the false positives do is set a floor. They are about 1.3% of everyone screened whatever the prevalence, so even if the condition disappeared the positive rate would fall only to 1.34%, a drop of 2.66 points that 250 people would detect; a rise has no such limit. A program planning its monitoring should choose the reporting period from numbers like these rather than from the calendar.
 
 ## Open questions
 
@@ -198,7 +198,7 @@ Every phase of this project handled data about people, collected under a survey'
 
 - Chapman, P., Clinton, J., Kerber, R., Khabaza, T., Reinartz, T., Shearer, C., and Wirth, R. (2000). *CRISP-DM 1.0: Step-by-step data mining guide*. SPSS.
 - Lipton, Z. C., Wang, Y.-X., and Smola, A. J. (2018). Detecting and correcting for label shift with black box predictors. In *Proceedings of the 35th International Conference on Machine Learning* (PMLR 80, pp. 3122–3130). arXiv:1802.03916.
-- Mason, H., and Wiggins, C. (2010, September). A taxonomy of data science [Blog post]. *dataists*. http://www.dataists.com/2010/09/a-taxonomy-of-data-science/ (no longer online; an archived copy is held by the Internet Archive).
+- Mason, H., and Wiggins, C. (2010, September). A taxonomy of data science [Blog post]. *dataists*. http://www.dataists.com/2010/09/a-taxonomy-of-data-science/ (no longer online; an archived copy is held by the Internet Archive). Not seen for this article: the attribution, title and date are from secondary sources and the URL.
 - Microsoft (2016). Team Data Science Process lifecycle. Azure/Microsoft-TDSP repository, `Docs/lifecycle-detail.md`. https://github.com/Azure/Microsoft-TDSP
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, GLU_J, GHB_J, DIQ_J and BMX_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., and Dennison, D. (2015). Hidden technical debt in machine learning systems. In *Advances in Neural Information Processing Systems 28* (NeurIPS 2015) (pp. 2503–2511).
