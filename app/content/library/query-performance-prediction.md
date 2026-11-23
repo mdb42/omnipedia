@@ -1,0 +1,323 @@
+---
+title: Query Performance Prediction
+summary: Estimating, without relevance judgments, how well a query will be answered. Pre-retrieval predictors (IDF, SCQ, query scope) and post-retrieval ones (the clarity score derived as a Kullback–Leibler divergence between query and collection language models, with its loss under ambiguity proved exactly; WIG shown to be a normalized difference of log-likelihoods; NQC with a proved bound for BM25); evaluation by Pearson and Kendall correlation with per-query average precision on all 225 Cranfield queries, with bootstrap intervals; and a measured test of using a predictor to decide whether to expand a query by pseudo-relevance feedback, which fails on Cranfield for a reason the article proves. Worked problems extend the article: exact clarity under ambiguity, why long queries collapse the clarity score onto one abstract, why Pearson's coefficient depends on the predictor's scale, a failed gate decomposed, and WIG computed from scores.
+tags: information retrieval, query performance prediction, query difficulty, clarity score, WIG, NQC, Kullback–Leibler divergence, pseudo-relevance feedback, correlation, bootstrap, Cranfield
+topic: queries-and-conversations
+---
+
+Cranfield query 185, *experimental studies on panel flutter*, is answered well by [[okapi-bm25|BM25]]: its average precision is 0.784, tenth best of the 225 queries. Query 134, which asks whether creep buckling results for widely different structures can be correlated within a single theory, reaches 0.524, and [[pseudo-relevance-feedback|pseudo-relevance feedback]] then drops it to 0.088, the largest loss of the collection. A searcher sees neither number; a system that has no relevance judgments sees neither either. Can a system tell, from the query, the collection and its own ranking, which queries it is answering well?
+
+**Query performance prediction** is that task. A **predictor** is a function $\phi(q)$ computed without relevance judgments, from the query $q$ and the collection, and possibly from the ranked list the system returns for $q$. It is judged by how well it orders queries: across a set of queries, a good predictor is high where the system's effectiveness (here, average precision) is high. Predictors that use only the query and collection statistics are **pre-retrieval**; those that read the ranked list are **post-retrieval**. Carmel and Yom-Tov (2010) survey the subject in a short book under the name of estimating query difficulty.
+
+Here is the route. First we fix how a predictor is scored and prove what the usual correlation coefficients do and do not depend on. Then we define the pre-retrieval predictors and the clarity score, derive the clarity score as a Kullback–Leibler divergence, and prove exactly how much an ambiguous query loses. Next come two predictors that read the retrieval scores, WIG and NQC, each reduced to a simpler form. Then all of them are measured on Cranfield with bootstrap intervals. Finally we test the use the literature has proposed from the start, deciding per query whether to expand it, and prove why it fails here. The article assumes [[language-models-for-retrieval|Language Models for Retrieval]], [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] and [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]]. Every number is computed by `tools/experiments/queries-and-conversations/query_performance_prediction.py`, which asserts each value shown here.
+
+## Scoring a predictor
+
+**The idea in plain words.** Run the system on many queries with judgments, compute each query's average precision, compute each query's predictor value, and measure the association between the two lists of numbers.
+
+For queries $q_1, \dots, q_n$ let $y_i$ be the average precision (AP) of the system on $q_i$, as defined in [[ranked-retrieval-evaluation|ranked retrieval evaluation]], and $x_i = \phi(q_i)$. Three coefficients are used, all defined and bounded in [[correlation-coefficients|the correlation article]]: Pearson's $r$ measures linear association, Spearman's $\rho$ is Pearson's coefficient of the ranks, and Kendall's $\tau$ counts concordant against discordant pairs. Cronen-Townsend, Zhou and Croft (2002, Section 4.1) used Spearman's coefficient, Zhou and Croft (2007, Section 4.2) Pearson's, and Hauff (2010, Section 2.6.3) reports both Kendall's $\tau$ and Pearson's $r$. With ties, which occur here because several queries share an AP, Kendall's coefficient is the tie-corrected $\hat\tau_b$ of the correlation article.
+
+Two facts decide which coefficient to trust.
+
+**Proposition 1 (what each coefficient ignores).** (a) Replacing every $x_i$ by $g(x_i)$ for a strictly increasing function $g$ leaves Spearman's and Kendall's coefficients unchanged. (b) Replacing $x_i$ by $a x_i + b$ with $a > 0$ leaves Pearson's coefficient unchanged; a strictly increasing $g$ that is not affine can change it.
+
+*Proof.* (a) A strictly increasing $g$ preserves every comparison: $x_i < x_j$ exactly when $g(x_i) < g(x_j)$, and equal values stay equal. So the ranks of the $x_i$ are unchanged, and with them Spearman's coefficient. Each pair keeps its sign of $x_j - x_i$, so each pair stays concordant, discordant or tied, and Kendall's coefficient is unchanged. (b) With $x_i' = a x_i + b$, the mean becomes $a\bar x + b$, every deviation $x_i' - \bar x' = a(x_i - \bar x)$, and Pearson's coefficient, the cosine of the deviation vectors, is unchanged because the positive factor $a$ cancels between numerator and norm. For the last claim one example is enough; Worked Problem 3 gives one on Cranfield, where taking the logarithm of a predictor moves Pearson's coefficient from 0.316 to 0.344 while Kendall's stays at 0.254. $\square$
+
+Two consequences follow. The base of every logarithm below is immaterial to all three coefficients, since changing base multiplies by a positive constant. And a predictor's Pearson coefficient partly measures how linear its scale happens to be, so this article ranks predictors by Kendall's $\tau$ and reports Pearson's $r$ beside it for comparison with the literature.
+
+**Intervals.** Each coefficient is computed from one sample of queries, and a different sample would give a different value. We resample the 225 queries with replacement 10,000 times (seed 20261123), recompute the coefficient each time, and report the 2.5th and 97.5th percentiles: the percentile interval of [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]]. Differences between two predictors are bootstrapped in the same way, from the same resamples, so that the pairing of the two predictors on each query is kept. The intervals describe variation over queries for this collection and this ranker; they say nothing about other collections.
+
+## Pre-retrieval predictors
+
+**The idea in plain words.** A query made of rare words is specific, and specific queries should be easier. The predictors below measure the rarity of a query's terms in different ways, before any document is ranked.
+
+Let $N$ be the number of documents, $\mathit{df}_t$ the document frequency of term $t$, $\mathit{cf}_t$ its collection frequency (total occurrences), and let $q$ have $m$ distinct terms that occur in the collection. The definitions below are as Hauff (2010, Section 2.6.2) states them, with the natural logarithm.
+
+- **AvIDF**: $\frac{1}{m}\sum_{t \in q} \ln \frac{N}{\mathit{df}_t}$, the mean inverse document frequency. Cronen-Townsend et al. (2002, Section 5, Table 3) used it as their comparison predictor.
+- **MaxIDF**: $\max_{t \in q} \ln \frac{N}{\mathit{df}_t}$.
+- **SCQ** (Zhao, Scholer and Tsegay, 2008, as defined by Hauff, 2010, Eq. 2.11): each term gets $\mathrm{SCQ}(t) = (1 + \ln \mathit{cf}_t)\,\ln\!\left(1 + \frac{N}{\mathit{df}_t}\right)$, which grows with the term's total frequency and with its rarity across documents, so it favors terms that occur in few documents but often within them. **AvSCQ** and **MaxSCQ** are the mean and the maximum over the query's terms.
+- **Query scope** (He and Ounis, 2004, as defined by Hauff, 2010, Eq. 2.12): $\mathrm{QS} = -\ln \frac{N_q}{N}$, where $N_q$ is the number of documents that contain at least one query term. A query that touches fewer documents is predicted to do better.
+
+We add the number of distinct terms $m$ as a baseline that knows nothing about the collection.
+
+**Proposition 2.** For a query of one term, QS, AvIDF and MaxIDF are equal.
+
+*Proof.* With one term $t$, the documents containing at least one query term are the documents containing $t$, so $N_q = \mathit{df}_t$ and $\mathrm{QS} = -\ln(\mathit{df}_t / N) = \ln(N/\mathit{df}_t)$. The mean and the maximum of a single value are that value. $\square$
+
+Hauff (2010, Section 2.6.2) notes the same. The three predictors differ only through how a query's terms combine: the mean, the largest, or the union of their document sets.
+
+Published results set expectations. On TREC title queries, average IDF had Spearman correlations with AP between 0.289 and 0.474 on five query sets (Cronen-Townsend et al., 2002, Table 3), and near zero, 0.025, on the 1,804 query variants of the TREC-9 Query Track pooled together (Table 4). Over several TREC collections, Hauff (2010, Section 2.6.3) found MaxSCQ the best of these predictors overall, but with a complete breakdown on one query set (topics 301 to 350), and the performance of every predictor varied considerably from one query set to another.
+
+## The clarity score
+
+**The idea in plain words.** Look at the documents that the query's words select. If they share a vocabulary that is unusual for the collection, the query has picked out one coherent subject, and the system can probably find it. If they look like the collection at large, the query is vague or ambiguous. The clarity score measures that unusualness as a divergence between two word distributions.
+
+### The definition
+
+Cronen-Townsend, Zhou and Croft (2002, Section 2.1) build a **query language model** in three steps. Each document $d$ has a smoothed unigram model, the Jelinek-Mercer mixture of [[language-models-for-retrieval|Language Models for Retrieval]] with document weight $\lambda = 0.6$ (their Eq. 3):
+
+$$P(w \mid d) = \lambda\,\frac{\mathit{tf}_{w,d}}{L_d} + (1 - \lambda)\,P_c(w),$$
+
+where $L_d$ is the length of $d$ and $P_c(w) = \mathit{cf}_w / T$ is the collection model, $T$ being the number of tokens in the collection. Each document is weighted by how likely its model is to generate the query: $P(q \mid d) = \prod_{t \in q} P(t \mid d)$, the product over the query's tokens (their Eq. 2), turned into $P(d \mid q)$ by Bayes' rule with a uniform prior over the set $R$ of documents containing at least one query term and zero prior elsewhere. The query model is the weighted average of the document models (their Eq. 1):
+
+$$P(w \mid q) = \sum_{d \in R} P(w \mid d)\,P(d \mid q).$$
+
+The authors note that this is the first of Lavrenko and Croft's two estimates of a relevance model (their footnote 1), the i.i.d. sampling estimate that [[query-expansion|Query Expansion]] derives and calls RM1. The **clarity score** is the relative entropy of the query model with respect to the collection model, in bits (their Eq. 4):
+
+$$\mathrm{clarity}(q) = \sum_{w \in V} P(w \mid q)\,\log_2 \frac{P(w \mid q)}{P_c(w)},$$
+
+summed over the vocabulary $V$. The paper estimated the query model from a sample of at most 500 documents; Cranfield is small enough that we use every document of $R$ exactly.
+
+### What the definition guarantees
+
+**Theorem 3 (clarity is a divergence).** $\mathrm{clarity}(q) = D(P(\cdot \mid q) \,\|\, P_c) \ge 0$, with equality exactly when the query model equals the collection model. Also,
+
+$$\mathrm{clarity}(q) = H\big(P(\cdot \mid q), P_c\big) - H\big(P(\cdot \mid q)\big),$$
+
+the cross-entropy of the query model under the collection model minus the query model's entropy, both in bits.
+
+*Proof.* The first equality is the definition of the Kullback–Leibler divergence. Every $P(w \mid d)$ is positive wherever $P_c(w)$ is, because of the smoothing term, so the query model's support lies inside the collection model's and the divergence is finite. Gibbs' inequality, proved in [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]], gives $D \ge 0$ with equality only when the two distributions agree. For the decomposition split the logarithm: $\sum_w P(w \mid q)\log_2 \frac{1}{P_c(w)} - \sum_w P(w \mid q)\log_2 \frac{1}{P(w \mid q)}$, which are the cross-entropy and the entropy. $\square$
+
+The decomposition reads as the paper's own gloss (Section 2.2): the clarity score is the number of bits wasted on average when words drawn from the query model are encoded with a code built for the collection model. A query model concentrated on a few words has low entropy, and if those words are rare in the collection their code lengths are long, so the difference is large.
+
+Why should ambiguity lower the score? Cronen-Townsend et al. (2002, Section 3) show it by example: in TREC-7, *railroad train dog* scored lower than *railroad train caboose* and *obedience train dog* (Figure 3). The mechanism can be stated exactly.
+
+**Theorem 4 (the cost of mixing two subjects).** Let the documents a query selects come from two subjects, with query models $P_A$ and $P_B$ and mixing weight $\pi \in [0, 1]$, so that the query model is $M = \pi P_A + (1 - \pi) P_B$. Then
+
+$$D(M \,\|\, P_c) = \pi\,D(P_A \,\|\, P_c) + (1 - \pi)\,D(P_B \,\|\, P_c) - J_\pi(P_A, P_B),$$
+
+where $J_\pi(P_A, P_B) = \pi\,D(P_A \,\|\, M) + (1 - \pi)\,D(P_B \,\|\, M) \ge 0$ is the Jensen–Shannon divergence of the two subjects with weights $\pi$ and $1 - \pi$.
+
+*Proof.* Write $\log_2 \frac{M(w)}{P_c(w)} = \log_2 \frac{P_A(w)}{P_c(w)} - \log_2 \frac{P_A(w)}{M(w)}$ wherever $P_A(w) > 0$, and the same with $P_B$. Then
+
+$$\sum_w \pi P_A(w) \log_2 \frac{M(w)}{P_c(w)} = \pi\,D(P_A \,\|\, P_c) - \pi\,D(P_A \,\|\, M),$$
+
+and similarly for $B$ with weight $1 - \pi$. Terms with $P_A(w) = 0$ contribute 0 to both sides, by the convention for zero probabilities. The sum of the two left-hand sides is $\sum_w M(w) \log_2 \frac{M(w)}{P_c(w)} = D(M \,\|\, P_c)$, which gives the identity. Each $D(\cdot \,\|\, M)$ is nonnegative by Gibbs' inequality, so $J_\pi \ge 0$. $\square$
+
+So the clarity of a mixed result is the average clarity of its subjects minus a penalty, and the penalty is exactly how distinguishable the subjects are from each other. Two subjects with disjoint vocabularies, mixed half and half, lose one full bit (Worked Problem 1). The theorem makes exact the convexity of the divergence in its first argument, whose inequality form [[cross-entropy-and-kl-divergence|the divergence article]] proves.
+
+### Query 185 by hand
+
+For query 185 the set $R$ holds the 542 abstracts that contain at least one of its four stemmed terms *experiment*, *studi*, *panel*, *flutter*. Its clarity score is 1.169 bits. The weights $P(d \mid q)$ put 0.710 on abstract 856, 0.142 on abstract 857 and 0.034 on abstract 1008, all three judged relevant. The largest contributions $P(w \mid q) \log_2 \frac{P(w \mid q)}{P_c(w)}$ are:
+
+| Term | In the query | $P(w \mid q)$ | $P_c(w)$ | Contribution (bits) |
+|---|---|---|---|---|
+| panel | yes | 0.0543 | 0.00148 | 0.283 |
+| flutter | yes | 0.0360 | 0.00180 | 0.155 |
+| were | no | 0.0277 | 0.00373 | 0.080 |
+| clamp | no | 0.0119 | 0.00046 | 0.056 |
+| buckl | no | 0.0173 | 0.00276 | 0.046 |
+
+The two topical query words lead, as in the paper's Figure 2, where *bank* contributed most (0.416) to a query about the prime lending rate without occurring in it. Here *clamp* and *buckl* (buckling) enter the same way, from the abstracts the query selects. So does *were*, an ordinary word the site's analyzer does not stop, which is frequent in abstracts 856 and 857 and counts as distinctive for that reason alone: the score measures unusual language, not topical language.
+
+### Long queries collapse the weights
+
+The weights in query 185's model are already concentrated: one abstract carries 0.710 of them. For longer queries the concentration is extreme, and Cranfield's queries are long. They average 11.86 tokens after stop-word removal and stemming, counting only terms that occur in the collection (median 11.0), against the "few words" of TREC titles in the paper's main experiments (Table 1).
+
+**Proposition 5.** For two documents $d, d'$ in $R$,
+
+$$\frac{P(d \mid q)}{P(d' \mid q)} = \prod_{t \in q} \frac{P(t \mid d)}{P(t \mid d')},$$
+
+the product running over the query's tokens. If every factor is bounded away from 1 in the same direction, the ratio grows geometrically with the number of tokens.
+
+*Proof.* The prior is uniform on $R$, so Bayes' rule gives $P(d \mid q) = P(q \mid d) / \sum_{d'' \in R} P(q \mid d'')$; the normalizer cancels in the ratio, and $P(q \mid d)$ is the product over tokens. If each factor is at least $c > 1$, a query of $n$ tokens gives a ratio of at least $c^n$. $\square$
+
+A useful summary of concentration is the effective number of documents, $1 / \sum_d P(d \mid q)^2$: it equals $k$ when $k$ documents share the weight equally. Over the 225 queries its median is 1.53, with quartiles 1.02 and 3.29, and for 58.2% of the queries it is below 2. For most queries the "query model" is the model of one or two abstracts, and the clarity score measures how unusual the top abstract's vocabulary is, not how coherent a set of results is. Worked Problem 2 traces query 2, whose model is the model of one abstract to three decimal places. Across queries, Kendall's $\tau$ between clarity and the effective number of documents is $-0.622$: the fewer documents the weights rest on, the higher the score.
+
+The remedy we test is a variant of our own, not the paper's: average the same smoothed document models with equal weight over BM25's top 10, which removes the dependence of the weights on query length. Its effect is measured below. The 2004 follow-up by the same authors used equal weights on the top 100 documents for a related model of a ranked list (Cronen-Townsend, Zhou and Croft, 2004, Section 2), so equal weights have a precedent in this line of work.
+
+## Predictors that read the retrieval scores
+
+**The idea in plain words.** If the top-ranked documents score far above what the collection as a whole would score, or far above the rest of the list, the ranker has found something that matches the query distinctively. Two predictors turn that into numbers.
+
+### WIG: weighted information gain
+
+Zhou and Croft (2007, Section 3.1) define the **weighted information gain** of a ranked list $L$ for query $q$ (their Eq. 8):
+
+$$\mathrm{WIG}(q) = \frac{1}{K} \sum_{d \in T_K(L)} \sum_{\xi \in F(q)} \lambda_\xi \log \frac{P(\xi \mid d)}{P(\xi \mid C)},$$
+
+where $T_K(L)$ is the top $K$ documents of $L$, $F(q)$ is a set of features of the query (single terms and, in their full model, proximity features from the sequential dependence model of [[term-dependence-models|Term Dependence Models]]), and $P(\xi \mid C)$ is the feature's probability in the collection. For single terms the weight is $\lambda_T / \sqrt{\lvert T(q) \rvert}$ (their Eq. 6), the square root penalizing long queries. We use single terms only, so $F(q)$ is the set of the query's $m$ distinct terms, $\lambda_T = 1$ and each weight is $1/\sqrt{m}$, with the same smoothed document model as the clarity score.
+
+**Proposition 6 (WIG is a difference of log-likelihoods).** With single-term features and Jelinek-Mercer document models,
+
+$$\mathrm{WIG}(q) = \frac{1}{\sqrt{m}}\left( \frac{1}{K}\sum_{d \in T_K(L)} \ln P(q \mid d) - \ln P(q \mid C) \right),$$
+
+where $P(q \mid d) = \prod_{t \in q} P(t \mid d)$ over the distinct terms and $P(q \mid C) = \prod_{t \in q} P_c(t)$. Also, $P(q \mid C)$ is exactly the query likelihood of the whole collection treated as a single document.
+
+*Proof.* The double sum is $\sum_d \sum_t [\ln P(t \mid d) - \ln P_c(t)] = \sum_d [\ln P(q \mid d) - \ln P(q \mid C)]$; dividing by $K$ and multiplying by $1/\sqrt{m}$ gives the formula. For the second claim, concatenate all documents into one document $D_C$ of length $T$. Its relative frequency of $t$ is $\mathit{cf}_t / T = P_c(t)$, so its smoothed model is $\lambda P_c(t) + (1 - \lambda) P_c(t) = P_c(t)$, and its query likelihood is $P(q \mid C)$. $\square$
+
+So WIG is the average query log-likelihood of the top $K$ documents, measured from the score the collection itself would get, per square root of query length. Zhou and Croft (2007, Section 4.2.1) found it robust to $K$ on the TREC Terabyte topics and best with a small $K$, such as 5, on the Robust 2004 topics; we use $K = 5$, and $K = 1$, 10 and 20 as variants. For query 185 the five abstracts at the top of BM25's list have log-likelihoods averaging $-16.710$ against $-24.588$ for the collection, a difference of 7.879 before rounding, so $\mathrm{WIG} = 7.879/2 = 3.939$ (Worked Problem 5).
+
+### NQC: the spread of the top scores
+
+Shtok, Kurland, Carmel, Raiber and Markovits (2012) predict from the standard deviation of the retrieval scores of the top-ranked documents. Their abstract argues that, for retrieval methods based on surface-level similarity between query and document, a high spread indicates little **query drift**, that is, little presence in the list of aspects unrelated to the query. We could open only the abstract of that article. The formula below is as Ganguly and Yilmaz (2023, Eq. 2) restate it, under the name **normalized query commitment**:
+
+$$\mathrm{NQC}(q) = \frac{\sqrt{\frac{1}{k}\sum_{i=1}^{k} \big(s_i - \bar s\big)^2}}{s(C)},$$
+
+where $s_1, \dots, s_k$ are the scores of the top $k$ documents, $\bar s$ their mean, and $s(C)$ a score of the query against the collection as a whole, which Ganguly and Yilmaz describe as computed by aggregating collection statistics such as IDF over the query terms. The normalizer makes the spreads of different queries comparable.
+
+BM25 has no natural collection score, so we take as normalizer the sum of the BM25 inverse document frequencies $\mathrm{idf}_t = \ln\!\left(1 + \frac{N - \mathit{df}_t + 0.5}{\mathit{df}_t + 0.5}\right)$ over the query's tokens. That is this article's choice, justified by the following bound.
+
+**Proposition 7.** With BM25 parameters $k_1 > 0$ and $0 \le b \le 1$, every document's score is less than $(k_1 + 1)\sum_{t \in q} \mathrm{idf}_t$, the sum over the query's tokens. Hence the normalized scores $s_i / \sum_t \mathrm{idf}_t$ lie in $[0, k_1 + 1)$, and NQC with this normalizer is less than $(k_1 + 1)/2$.
+
+*Proof.* Each token contributes $\mathrm{idf}_t \cdot \frac{\mathit{tf}\,(k_1 + 1)}{\mathit{tf} + k_1 B_d}$ with $B_d = 1 - b + b\,L_d / L_{\mathrm{avg}} > 0$. The fraction is 0 when $\mathit{tf} = 0$ and otherwise less than $k_1 + 1$, because $\mathit{tf} < \mathit{tf} + k_1 B_d$. Summing over tokens gives the first claim. Values in an interval of length $\ell$ have standard deviation at most $\ell/2$: for any $c$, $\frac{1}{k}\sum (s_i - \bar s)^2 \le \frac{1}{k}\sum (s_i - c)^2$, and with $c$ the interval's midpoint every $\lvert s_i - c \rvert \le \ell / 2$. With $\ell = k_1 + 1$ the second claim follows. $\square$
+
+On Cranfield, with $k_1 = 1.2$, the largest normalized score over all queries is 1.837, below the bound 2.2, and the largest NQC at $k = 100$ is 0.325, below 1.1. We use $k = 100$, with $k = 10$ and 50 as variants, and also report the raw standard deviation without normalization (SD@100).
+
+## The experiment on Cranfield
+
+**Setup.** The ranker is the course's BM25 ($k_1 = 1.2$, $b = 0.75$; `cranexp.py`), its average precision computed over the top 1,000 for each of the 225 queries. Its mean is 0.3066. Every query has at least one relevant abstract. Post-retrieval predictors read BM25's list; the clarity score in the paper's form reads every abstract with a query term.
+
+| Predictor | Pearson $r$ | 95% interval | Kendall $\tau$ | 95% interval |
+|---|---|---|---|---|
+| Distinct terms $m$ | −0.069 | −0.205 to 0.073 | −0.015 | −0.114 to 0.085 |
+| AvIDF | 0.125 | −0.026 to 0.278 | 0.087 | −0.005 to 0.177 |
+| MaxIDF | 0.051 | −0.090 to 0.194 | 0.016 | −0.081 to 0.113 |
+| AvSCQ | 0.175 | 0.036 to 0.315 | 0.154 | 0.061 to 0.244 |
+| MaxSCQ | 0.274 | 0.152 to 0.392 | 0.185 | 0.096 to 0.270 |
+| Query scope | 0.141 | −0.024 to 0.312 | 0.099 | 0.009 to 0.189 |
+| Clarity (paper's form) | 0.221 | 0.098 to 0.341 | 0.140 | 0.057 to 0.222 |
+| Clarity, equal weights, top 10 | 0.419 | 0.311 to 0.522 | 0.276 | 0.196 to 0.354 |
+| WIG, $K = 5$ | 0.414 | 0.300 to 0.521 | 0.270 | 0.188 to 0.349 |
+| NQC, $k = 100$ | 0.392 | 0.261 to 0.510 | 0.258 | 0.173 to 0.343 |
+
+Spearman's coefficients, for comparison with Cronen-Townsend et al.: 0.125 for AvIDF, 0.211 for the clarity score, 0.399 for WIG and 0.372 for NQC.
+
+The variants, without intervals (Kendall's $\tau$): the clarity score with $P(d \mid q)$ weights over BM25's top 10 or top 50 instead of all of $R$, 0.129 and 0.139; with equal weights over the top 50, 0.231; WIG with $K = 1$, 10 and 20, 0.183, 0.243 and 0.195; NQC with $k = 10$ and 50, 0.201 and 0.291; the unnormalized standard deviation SD@100, 0.254.
+
+{{figure: clarity-against-ap.svg | BM25's average precision against two clarity scores for the 225 Cranfield queries. On the left, the paper's query model, whose weights rest on one or two abstracts for most queries; on the right, the same document models averaged with equal weight over BM25's top 10. Notice that the right panel's points rise more steadily with clarity: Kendall's tau is 0.276 there against 0.140 on the left.}}
+
+**Differences, with paired bootstrap intervals** (Kendall's $\tau$, the first minus the second):
+
+- equal-weight clarity minus the paper's clarity: 0.136, interval 0.042 to 0.231;
+- NQC minus AvIDF: 0.171, interval 0.032 to 0.310;
+- the paper's clarity minus AvIDF: 0.053, interval −0.047 to 0.158;
+- NQC minus the paper's clarity: 0.118, interval 0.004 to 0.230;
+- WIG minus NQC: 0.012, interval −0.029 to 0.053.
+
+**What the experiment shows.** On Cranfield with BM25, the three predictors that read BM25's top documents (WIG, NQC, and the clarity score computed over BM25's top 10 with equal weights) reach Kendall coefficients near 0.26 to 0.28, and the data do not separate them. Every pre-retrieval predictor is weaker; AvIDF's interval includes zero, and so does that of MaxIDF and the query length. The clarity score in the paper's form is weaker than WIG and NQC, and its deficit against NQC has an interval just above zero. Its equal-weight variant does much better, consistent with the collapse of the weights proved above. That variant was chosen after the paper's form had been seen to suffer from the collapse, and the top-10 cutoff was the better of two tried, so its advantage is an observation on this collection, not a tested hypothesis.
+
+The published correlations are higher, on different collections and rankers. Cronen-Townsend et al. (2002, Table 1) report Spearman coefficients between 0.368 and 0.577 for the clarity score on TREC title queries, with query-likelihood retrieval. Zhou and Croft (2007, Table 4) report Pearson coefficients of 0.574 for WIG and 0.333 for the clarity score on 100 Terabyte topics over GOV2, and on the Robust 2004 topics 0.468 and 0.464 (Table 5). The gap has candidate explanations that this experiment does not separate: Cranfield's queries are long sentences rather than titles, the collection is small, and the rankers differ.
+
+**Back to the opening queries.** Query 185 ranks 10th of 225 by AP; NQC ranks it 1st and WIG 12th, while the paper's clarity score ranks it 139th. Query 134 ranks 45th by AP, but NQC ranks it 158th and WIG 151st: its top abstracts by $P(d \mid q)$ are 866 (not relevant, weight 0.479) and 1028 (relevant, 0.350), and its scores do not stand out from the collection. The predictors underrated query 134's initial ranking.
+
+## Deciding whether to expand
+
+The use proposed from the start is to treat queries differently according to the prediction. Cronen-Townsend et al. (2002, Section 6) set thresholds on the clarity score for that purpose, and [[pseudo-relevance-feedback|Pseudo-Relevance Feedback]] observes that feedback helps queries whose first results are good and hurts those whose first results are poor, so a system could expand only the queries predicted to do well. The question is whether a predictor of AP is a predictor of the gain from expansion.
+
+**The idea in plain words.** A gate that skips expansion for some queries changes the mean only through the queries it skips: it gains what expansion would have cost them and loses what it would have given them. If the predictor says nothing about which queries expansion hurts, skipping cannot be expected to help.
+
+Write $\Delta_q$ for the change in AP when query $q$ is expanded. A **gate** with threshold $\theta$ expands $q$ exactly when $\phi(q) \ge \theta$.
+
+**Theorem 8 (what a gate can gain).** Over queries $q_1, \dots, q_n$,
+
+$$\mathrm{MAP}_{\text{gate}} - \mathrm{MAP}_{\text{always}} = -\frac{1}{n} \sum_{i:\ \phi(q_i) < \theta} \Delta_{q_i}.$$
+
+If queries are drawn from a population in which $\phi(q)$ and $\Delta_q$ are independent and $E[\Delta_q] > 0$, then for every fixed $\theta$ the expected difference is $-P(\phi(q) < \theta)\,E[\Delta_q] \le 0$.
+
+*Proof.* Expanded queries contribute the same AP under both policies; a skipped query contributes its unexpanded AP, which is its expanded AP minus $\Delta_q$. Averaging over the $n$ queries gives the identity. Under independence, the expectation of $\mathbf{1}[\phi(q) < \theta]\,\Delta_q$ factors into $P(\phi(q) < \theta)\,E[\Delta_q]$, and the expectation of the sum is $n$ times that. $\square$
+
+So a gate can only help if the skipped queries have a negative mean change, which requires the predictor to be associated with $\Delta_q$, not with AP.
+
+**The expansion.** Pseudo-relevance feedback as in `prf_detail.py`: BM25's top 10 abstracts are assumed relevant, the 10 best expansion terms are added with weight 0.5, and BM25 is rerun. Over the 225 queries its MAP is 0.3243 against BM25's 0.3066, a mean change of +0.0177; 127 queries improve and 91 lose.
+
+**Do the predictors predict the change?** Kendall's $\tau$ between each predictor and $\Delta_q$, with percentile intervals from the first 2,000 of the bootstrap resamples:
+
+| Predictor | $\tau$ with $\Delta_q$ | 95% interval |
+|---|---|---|
+| AvIDF | 0.058 | −0.028 to 0.145 |
+| AvSCQ | 0.079 | −0.006 to 0.160 |
+| MaxSCQ | 0.011 | −0.078 to 0.099 |
+| Query scope | 0.070 | −0.016 to 0.161 |
+| Clarity (paper's form) | 0.039 | −0.052 to 0.127 |
+| Clarity, equal weights, top 10 | 0.057 | −0.032 to 0.151 |
+| WIG, $K = 5$ | −0.034 | −0.125 to 0.058 |
+| NQC, $k = 100$ | −0.029 | −0.117 to 0.062 |
+| BM25's actual AP | −0.011 | −0.105 to 0.078 |
+| Drift score (negated) | −0.080 | −0.165 to 0.005 |
+
+Every interval contains zero. The decisive row is BM25's actual AP: even a perfect predictor of initial performance is not associated with the gain from expansion on Cranfield. The 20% of queries with the lowest WIG gained more than the average (+0.0296 against +0.0177), the opposite of the premise.
+
+The last row tests a predictor built for this decision. Cronen-Townsend, Zhou and Croft (2004, Section 2) compare a language model of the unexpanded list with one of the expanded list, with equal weight on each list's top 100 documents, by a weighted relative entropy restricted to the $T$ terms that contribute most to the unexpanded model's clarity; a high value means the expanded list has strayed from the query's most distinctive words, and expansion is skipped. We use $T = 10$, their Figure 1's setting, and the smoothed document models above. On TREC their selective expansion beat expanding every query on three of the six test sets and fell short on two (Table 1; on the sixth the score distributions were too similar to set a threshold). On Cranfield the score is not associated with the change either.
+
+**The gates.** For each predictor, $\theta$ is chosen on the 112 development queries of `cranexp.py`'s split to maximize their MAP (a threshold above every value means never expanding), and applied to the 113 test queries. On the test queries, never expanding gives MAP 0.2974, always expanding 0.3055, and an oracle that expands exactly the queries that gain 0.3344. The fitted gates expand most queries: 112 of 113 under the paper's clarity score and under WIG, 106 under NQC. Their test MAPs differ from always expanding by +0.0001 (clarity), 0.0000 (WIG), −0.0013 (NQC) and +0.0005 (AvIDF). The one gate that skipped many queries, query scope with 47 skipped, lost 0.0075 (Worked Problem 4).
+
+One split can mislead, so the procedure was repeated on 30 further random splits of the same sizes (seeds 1 to 30). The test-MAP difference of each gate from always expanding:
+
+| Gate | Median | Quartiles | Better / worse / equal |
+|---|---|---|---|
+| AvIDF | −0.0024 | −0.0060 to −0.0008 | 4 / 25 / 1 |
+| MaxSCQ | −0.0002 | −0.0013 to 0.0007 | 14 / 16 / 0 |
+| Query scope | −0.0007 | −0.0085 to 0.0004 | 11 / 17 / 2 |
+| Clarity (paper's form) | −0.0024 | −0.0045 to −0.0009 | 4 / 24 / 2 |
+| Clarity, equal weights, top 10 | −0.0011 | −0.0053 to 0.0001 | 10 / 20 / 0 |
+| WIG, $K = 5$ | −0.0013 | −0.0025 to 0.0000 | 7 / 21 / 2 |
+| NQC, $k = 100$ | 0.0000 | −0.0013 to 0.0000 | 11 / 15 / 4 |
+| Drift score | 0.0000 | −0.0005 to 0.0000 | 0 / 13 / 17 |
+| BM25's actual AP | 0.0000 | −0.0001 to 0.0000 | 0 / 10 / 20 |
+| Oracle (expand iff $\Delta_q > 0$) | +0.0265 | 0.0246 to 0.0283 | 30 / 0 / 0 |
+
+For scale, always expanding beat never expanding by a median of 0.0166 (quartiles 0.0119 to 0.0213) on the same test halves. No gate improved on always expanding in a majority of splits; the best they did was to learn to expand almost everything, and the rest lost a little. That is what Theorem 8 predicts when predictor and gain are unrelated: the identity charges every skipped query its expected gain. The oracle shows that there was something to gain, 0.0265 at the median, if the queries that expansion hurts could be recognized; on Cranfield none of these predictors recognizes them.
+
+## Where it leads
+
+For a language model that retrieves while it writes, the same question becomes whether to retrieve at all, and [[deciding-whether-to-retrieve|Deciding Whether to Retrieve]] takes it up, with QPP as one of the gates. Theorem 8 applies to that decision unchanged, with $\Delta_q$ the change in answer quality from retrieving. [[retrieval-in-a-loop|Retrieval in a Loop]] describes methods that make the decision from the model's own confidence (FLARE) or from trained tokens (Self-RAG). A predictor that reads a ranked list can also weight the members of a fusion, which [[hybrid-retrieval|Hybrid Retrieval]] and [[rank-fusion|Rank Fusion]] do with fixed weights.
+
+## What is proved here, what is cited, what the experiment shows
+
+**Proved here:** which transformations of a predictor leave each correlation coefficient unchanged (Proposition 1); the equality of query scope, AvIDF and MaxIDF for one-term queries (Proposition 2); that the clarity score is a nonnegative divergence, zero only for the collection model, and equal to a cross-entropy minus an entropy (Theorem 3); the exact loss of clarity when two subjects are mixed, the Jensen–Shannon divergence between them (Theorem 4); the geometric concentration of the query model's weights with query length (Proposition 5); that single-term WIG is a normalized difference of query log-likelihoods and that the collection as one document has the collection model (Proposition 6); a bound on BM25 scores that makes the IDF sum a scale for NQC (Proposition 7); and the identity and the independence corollary for gated expansion (Theorem 8).
+
+**Cited, not proved:** the definitions of the clarity score (Cronen-Townsend, Zhou and Croft, 2002), WIG (Zhou and Croft, 2007), NQC (Shtok et al., 2012, from the abstract; the formula as restated by Ganguly and Yilmaz, 2023), SCQ and query scope (as defined by Hauff, 2010), and the model-comparison score (Cronen-Townsend, Zhou and Croft, 2004); every published correlation and MAP quoted; Gibbs' inequality and the bootstrap's percentile interval, proved on the linked pages.
+
+**What the experiment shows, on Cranfield with BM25 only:** post-retrieval predictors correlate with AP at Kendall $\tau$ of about 0.26 to 0.28 and pre-retrieval predictors less; the paper's clarity score suffers from the concentration of its weights on long queries, and an equal-weight variant (chosen after looking) does not; no predictor, nor the true initial AP, is associated with the gain from pseudo-relevance feedback, and gates built on them do not beat expanding every query over 30 splits.
+
+## Worked problems
+
+These problems extend the article: two exact cases of its theorems, a failure traced to its cause on Cranfield, the comparison that settles which coefficient to report, and WIG computed from scores. The script checks every number.
+
+**Problem 1 (clarity in exact bits, and the cost of ambiguity).** (a) A collection model over four words is $P_c = (\tfrac12, \tfrac14, \tfrac18, \tfrac18)$ and a query model is $(\tfrac18, \tfrac18, \tfrac14, \tfrac12)$. Compute the clarity score and check Theorem 3's decomposition. (b) With a uniform collection model on four words, subject $A$ is $(\tfrac12, \tfrac12, 0, 0)$ and subject $B$ is $(0, 0, \tfrac12, \tfrac12)$. Compute the clarity of $A$, of $B$, and of mixtures with $\pi = \tfrac12$ and $\pi = \tfrac34$.
+
+(a) The ratios $P(w \mid q)/P_c(w)$ are $\tfrac14, \tfrac12, 2, 4$, with logarithms $-2, -1, 1, 2$, so the clarity is $\tfrac18(-2) + \tfrac18(-1) + \tfrac14(1) + \tfrac12(2) = -\tfrac14 - \tfrac18 + \tfrac14 + 1 = \tfrac78$ bit. The cross-entropy is $\tfrac18 \cdot 1 + \tfrac18 \cdot 2 + \tfrac14 \cdot 3 + \tfrac12 \cdot 3 = \tfrac{21}{8}$ bits and the entropy $\tfrac18 \cdot 3 + \tfrac18 \cdot 3 + \tfrac14 \cdot 2 + \tfrac12 \cdot 1 = \tfrac{14}{8}$ bits; the difference is $\tfrac78$. Two words that the collection rarely uses carry three quarters of the query model, and that is where the bits come from.
+
+(b) Each subject puts $\tfrac12$ on two words of collection probability $\tfrac14$, so its clarity is $\log_2 2 = 1$ bit. The half-and-half mixture is uniform, equal to the collection model, so its clarity is 0: Theorem 4 says $0 = \tfrac12 + \tfrac12 - J_{1/2}$, and indeed $J_{1/2} = \tfrac12 D(A \,\|\, M) + \tfrac12 D(B \,\|\, M) = \tfrac12 + \tfrac12 = 1$ bit, the whole average clarity. With $\pi = \tfrac34$ the mixture is $(\tfrac38, \tfrac38, \tfrac18, \tfrac18)$ and its clarity is $2 \cdot \tfrac38 \log_2 \tfrac32 + 2 \cdot \tfrac18 \log_2 \tfrac12 = \tfrac34 \log_2 \tfrac32 - \tfrac14 = 0.18872$ bit. The penalty is $J_{3/4} = \tfrac34 \log_2 \tfrac43 + \tfrac14 \log_2 4 = 0.81128$ bit, and $1 - 0.81128 = 0.18872$, as the theorem requires. A query that retrieves one subject three times as often as another has lost more than four fifths of its clarity, although the dominant subject is perfectly clear. This is the property that makes the score a measure of ambiguity, and also why it can call a query poor when the minority subject is merely noise.
+
+**Problem 2 (why query 2's clarity is the clarity of one abstract).** Query 2 asks what structural and aeroelastic problems are associated with flight of high speed aircraft. Its clarity score is 2.101 bits, the 20th highest of 225, yet its AP is 0.223, 123rd. BM25 ranks abstracts 12 and 746 first and second; both are relevant. Explain the clarity score.
+
+By Proposition 5 the ratio of the two abstracts' weights is the product of per-token ratios. In logarithms the nine tokens contribute 4.290 (*structur*), 3.587 (*aircraft*), 0.949 (*high*), 0.923 (*speed*), 0.746 (*flight*), −0.611 (*aeroelast*), −1.371 (*problem*), and 0 for *what* and *associ*, which neither abstract contains. The sum is $\ln P(q \mid 12) - \ln P(q \mid 746) = -44.935 - (-53.447) = 8.512$, a ratio of $e^{8.512} \approx 4{,}974$. Two tokens that abstract 12 happens to repeat decide it, so $P(d \mid q)$ is 1.000 on abstract 12 to three decimals, and all the others together hold at most 0.0005. The query model is abstract 12's model, and its clarity is 2.101 against 2.102 for abstract 12 alone. With equal weights over BM25's top 10 the score is 0.719. The failure is one of estimation, not of the idea: a product of nine likelihoods is too sharp a weighting to average over a set of results.
+
+**Problem 3 (which coefficient to report).** The unnormalized spread SD@100 has Pearson coefficient 0.316 with AP. Replace it by its logarithm, a strictly increasing transformation that ranks queries identically. What happens to the three coefficients, and what follows for comparing predictors?
+
+Pearson's coefficient becomes 0.344, while Kendall's is 0.254 before and after, as Proposition 1 requires (Spearman's is unchanged too). The logarithm compresses the large spreads, and on this sample the relation with AP becomes more nearly linear. Nothing about the predictor's ability to order queries changed. So a difference of 0.03 in Pearson's coefficient between two predictors can come from their scales alone, while a difference in Kendall's coefficient cannot. That is why this article ranks by $\tau$, and why published Pearson coefficients computed on different scales (Zhou and Croft's Tables 4 to 6 against Cronen-Townsend et al.'s Spearman coefficients) are not directly comparable.
+
+**Problem 4 (a failed gate, decomposed).** On `cranexp.py`'s split the query-scope gate expanded 66 of the 113 test queries and lost 0.0075 MAP against expanding all of them. Account for the loss with Theorem 8.
+
+The gate skipped 47 queries, whose mean change under expansion was +0.0181, above the mean over all 113 test queries; the 66 queries it did expand had a mean change of only +0.0011. By the identity, the loss is $-\frac{1}{113} \sum_{\text{skipped}} \Delta_q = -\frac{47 \times 0.0181}{113} \approx -0.0075$, which the script confirms to machine precision from the unrounded changes. The threshold had been fitted to the development queries, where it skipped 41 queries with a mean change of −0.0005. By the same identity a fitted gate must have a negative total change among the development queries it skips, or always expanding would have scored at least as well there and been chosen. On the test queries the skipped ones gained more than average. This is Theorem 8's corollary at work on one sample: with no association between the predictor and the gain, a threshold that skips many queries forfeits their expected gain.
+
+**Problem 5 (WIG from scores).** For query 185 the five abstracts at the top of BM25's list have log-likelihoods $\ln P(q \mid d)$ of −14.294, −15.901, −17.795, −17.643 and −17.914 under the smoothed models, summed over the query's four distinct terms, and the collection has $\ln P(q \mid C) = -24.588$. Compute WIG with $K = 5$ and interpret it.
+
+The mean of the five is −16.710. By Proposition 6, WIG is its difference from the collection's −24.588, which before rounding is 7.879, divided by $\sqrt{4} = 2$: $\mathrm{WIG} = 3.939$, the value computed from the definition. In words, the top five abstracts generate the query about $e^{7.879} \approx 2{,}640$ times more readily than the collection as a whole does, on average in log terms; per square root of query length, the gain is 3.939 nats. The order of the five does not matter, only their level against the collection; NQC, by contrast, reads only their spread. The two measure different things and correlated with AP almost equally here.
+
+## Open questions
+
+- **Does the collapse of the clarity score's weights explain its weakness on long queries in general?** Proposition 5 predicts that the paper's form degrades with query length. Compute both the paper's form and the equal-weight form on a collection with both short and long formulations of the same topics, such as the title and description fields of TREC Robust 2004, and compare Kendall's $\tau$ by query length.
+- **Is there any predictor of the gain from expansion on Cranfield?** None of the predictors tested here is associated with it, nor is the true initial AP. Candidates are the agreement between the first and the expanded list (for example the overlap of their top 10), or a model of $\Delta_q$ trained on development queries and tested by cross-validation; Theorem 8 gives the bar to clear, a negative mean change among skipped queries.
+- **How do these predictors behave on this site's own search?** The site's evaluation sets (`tools/search/eval/`) have graded judgments; computing WIG and NQC for its BM25F ranker would say whether predicted-poor queries could be routed to the dense ranker of [[hybrid-retrieval|Hybrid Retrieval]]. Any such claim needs the routed ranker's own top results pooled and judged first.
+- **What does NQC's original normalizer do?** This article normalized BM25's spread by the IDF sum, its own choice. Reading Shtok et al. (2012) in full, and repeating the table with query-likelihood retrieval, where the collection score $\ln P(q \mid C)$ of Proposition 6 is the natural normalizer, would settle whether the choice matters.
+
+## What we have learned
+
+A query's performance can be predicted from its ranked list better than from its words. On Cranfield with BM25, WIG, NQC and an equal-weight clarity score reach Kendall coefficients near 0.27 with average precision, and the IDF-based predictors stay near 0.1 to 0.2. The clarity score is a Kullback–Leibler divergence, nonnegative and lowered by ambiguity by exactly the Jensen–Shannon divergence between the subjects mixed, but its estimate collapses onto one document when queries are long. WIG is a normalized difference between the top documents' query likelihood and the collection's. The use these predictors were built for, deciding per query whether to expand, failed here: neither the predictors nor the true initial performance were associated with the gain from feedback, and a gate can only help through the queries it skips, whose expected gain it otherwise forfeits.
+
+The same decision, made by a language model about whether to retrieve at all, is the subject of [[deciding-whether-to-retrieve|Deciding Whether to Retrieve]].
+
+## References
+
+- Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. DOI 10.1007/978-3-031-02272-2.
+- Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306. DOI 10.1145/564376.564429.
+- Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2004). A framework for selective query expansion. In *Proceedings of CIKM 2004*, 236–237. DOI 10.1145/1031171.1031220.
+- Ganguly, D., and Yilmaz, E. (2023). Query-specific variable depth pooling via query performance prediction. In *Proceedings of SIGIR 2023*, 2303–2307. DOI 10.1145/3539618.3592046. arXiv:2304.11752.
+- Hauff, C. (2010). *Predicting the Effectiveness of Queries and Retrieval Systems*. PhD thesis, University of Twente. SIKS Dissertation Series 2010-05.
+- He, B., and Ounis, I. (2004). Inferring query performance using pre-retrieval predictors. In *String Processing and Information Retrieval (SPIRE 2004)*, Lecture Notes in Computer Science, 43–54. DOI 10.1007/978-3-540-30213-1_5.
+- Shtok, A., Kurland, O., Carmel, D., Raiber, F., and Markovits, G. (2012). Predicting query performance by query-drift estimation. *ACM Transactions on Information Systems*, 30(2), article 11, 1–35. DOI 10.1145/2180868.2180873.
+- Zhao, Y., Scholer, F., and Tsegay, Y. (2008). Effective pre-retrieval query performance prediction using similarity and variability evidence. In *Advances in Information Retrieval (ECIR 2008)*, Lecture Notes in Computer Science, 52–64. DOI 10.1007/978-3-540-78646-7_8.
+- Zhou, Y., and Croft, W. B. (2007). Query performance prediction in web search environments. In *Proceedings of SIGIR 2007*, 543–550. DOI 10.1145/1277741.1277835.
