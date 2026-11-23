@@ -109,12 +109,13 @@ def mt_bench():
     print('\n== MT-bench')
     H = [v for v in pairdata.votes('human') if v.judge.startswith('expert')]
     G = pairdata.votes('gpt4_pair')
-    g, inconsistent = {}, {}
+    g, inconsistent, first_in_g4 = {}, {}, {}
     for v in G:
         k, o = canon(v)
         assert k not in g
         g[k] = o
         inconsistent[k] = v.winner == 'tie (inconsistent)'
+        first_in_g4[k] = v.model_a
     hv = [canon(v) for v in H]
     c.show('expert votes', len(hv), 0)
     c.show('GPT-4 verdicts', len(g), 0)
@@ -150,6 +151,20 @@ def mt_bench():
     T2 = T[:2, :2]
     po2, pe2, kap2 = kappa(T2)
     c.show('2x2 kappa decisive', kap2, 3)
+    # kappa of the three-way table depends on which model is called first. Symmetrized: every vote counted in
+    # both orientations (orientation-free); and the orientation of GPT-4's own file (model_a first).
+    S = np.array([[0, 1, 0], [1, 0, 0], [0, 0, 1]])
+    Tsym = T + S @ T @ S
+    _, _, ksym = kappa(Tsym)
+    c.show('3x3 kappa symmetrized', ksym, 3)
+    def cat_a(k, o):
+        return 2 if o == 'tie' else (0 if o == first_in_g4[k] else 1)
+    Ta = np.zeros((3, 3), dtype=int)
+    for k, o in hv:
+        Ta[cat_a(k, o), cat_a(k, g[k])] += 1
+    _, pea, ka = kappa(Ta)
+    c.show('3x3 kappa model_a orientation', ka, 3)
+    c.show('3x3 chance model_a orientation', pea, 3)
     # ties: how often each judge says tie
     c.show('expert tie share', Fraction(int(T[2].sum()), int(T.sum())), 3)
     c.show('GPT-4 tie share on voted', Fraction(int(T[:, 2].sum()), int(T.sum())), 3)
@@ -182,6 +197,15 @@ def mt_bench():
         assert d['items'] == 800
     d = per['llama-13b']
     c.show('llama 1/J^2', 1 / d['J'] ** 2, 0)
+    agr = []
+    for m in pairdata.MODELS:
+        rows = [(o == m, g[k] == m) for k, o in hv if m in k[1]]
+        a = Fraction(sum(x == y for x, y in rows), len(rows))
+        agr.append(a)
+        assert abs(per[m]['jb']) <= 1 - a
+    c.ctx('per-model agreement', 'with the experts are ' + ', '.join(F(a, 3) for a in agr))
+    c.show('gpt-4 bound', 1 - agr[0], 3)
+    c.show('llama bound', 1 - agr[-1], 3)
     c.show('llama judged all minus voted', d['fall'] - d['f'], 3)
     d = per['gpt-4']
     c.show('gpt-4 false positive share', 1 - d['sp'], 3)
@@ -285,6 +309,8 @@ def verbosity(hv, g):
     c.show('clear items shorter', len(us), 0)
     c.show('clear agree longer', Fraction(sum(ul), len(ul)), 3)
     c.show('clear agree shorter', Fraction(sum(us), len(us)), 3)
+    pl, ps = sum(ul) / len(ul), sum(us) / len(us)
+    c.show('clear gap SEs', (pl - ps) / math.sqrt(pl * (1 - pl) / len(ul) + ps * (1 - ps) / len(us)), 1)
     c.ctx('gaps', f'The gap falls from {gap_all} points to {F(100 * (Fraction(sum(ul), len(ul)) - Fraction(sum(us), len(us))), 0)}.')
     results['verbosity_clear'] = dict(n_long=len(ul), n_short=len(us), agree_long=sum(ul) / len(ul),
                                       agree_short=sum(us) / len(us))
@@ -332,6 +358,7 @@ def site():
     fr = np.array([skim[k] >= 2 for k in rest], dtype=int)
     fbar = Fraction(int(fr.sum()), N)
     c.show('pool skim pairs', len(skim), 0)
+    c.show('pool pairs', len(skim) + 1, 0)  # the skim run left one pooled pair for the owner (model-judging notes)
     c.show('rest pairs', N, 0)
     c.show('rest skim relevant', int(fr.sum()), 0)
     c.show('rest skim share', fbar, 3)
@@ -503,6 +530,10 @@ def exact():
     gam = 0.5 * math.log(Fraction(300, 50))
     c.show('gamma hat', gam, 3)
     c.show('consistency if delta 0', 2 * sig(gam) * sig(-gam), 3)
+    for d0 in (0.0, 0.5, 1.0, 2.0):  # sigma(a)sigma(b) + sigma(-a)sigma(-b) = cosh(delta)/(cosh(delta) + cosh(gamma))
+        lhs = sig(d0 + gam) * sig(d0 - gam) + sig(-d0 - gam) * sig(-d0 + gam)
+        assert abs(lhs - math.cosh(d0) / (math.cosh(d0) + math.cosh(gam))) < 1e-12
+    c.show('cosh gamma', math.cosh(gam), 3)
     c.show('sigma gamma', sig(gam), 3)
     # random order attenuation example: delta = 1, gamma = gam
     d = 1.0
@@ -599,7 +630,7 @@ def worked_problems():
               'GPT-3.5 rename': (41, 31, 5, 3), 'GPT-4 default': (52, 24, 4, 0), 'GPT-4 rename': (53, 23, 4, 0)}
     shown = {'Claude-v1 rename': (56.2, 11.2, 28.7), 'GPT-3.5 default': (46.2, 50.0, 1.2),
              'GPT-3.5 rename': (51.2, 38.8, 6.2), 'GPT-4 default': (65.0, 30.0, 5.0), 'GPT-4 rename': (66.2, 28.7, 5.0)}
-    gaps = []
+    gaps, zs = [], {}
     for name, (cons, fi, se2, err) in table2.items():
         assert cons + fi + se2 + err == 80
         for k, pct in zip((cons, fi, se2), shown[name]):
@@ -611,7 +642,11 @@ def worked_problems():
         row = f'| {name} | {cons} | {fi} | {se2} | {F(g, 2)} | {F(pred, 2)} | {F(obs, 2)} |'
         c.ctx(f'P4 {name}', row)
         gaps.append(obs - pred)
-    c.ctx('P4 gap range', f'by {F(min(gaps), 2)} to {F(max(gaps), 2)}.')
+        nrow = cons + fi + se2
+        zs[name] = (float(obs) - pred) / math.sqrt(pred * (1 - pred) / nrow)
+    c.ctx('P4 gap range', f'by {F(min(gaps), 2)} to {F(max(gaps), 2)}')
+    for name, z in zs.items():
+        c.show(f'P4 z {name}', z, 1)
 
 
 def main():
