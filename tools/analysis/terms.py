@@ -220,6 +220,8 @@ def count_uses(token_lists, keys):
     by_first = defaultdict(set)
     for k in keys:
         parts = k.split()
+        if not parts:
+            continue
         by_first[parts[0]].add(len(parts))
     uses = defaultdict(Counter)
     for slug, toks in token_lists.items():
