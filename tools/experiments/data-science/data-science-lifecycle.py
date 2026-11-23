@@ -136,4 +136,67 @@ for prev in (0.02, D.mean(), 0.15):
           f'PPV {scd.ppv(prev, se, sp):.3f}, NPV {scd.npv(prev, se, sp):.4f}')
 out['label_shift'] = shift
 
+# ---- Review pass (Nov 2026): worked problems ------------------------------------------------
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from fractions import Fraction as F  # noqa: E402
+Z975, Z95, Z80 = 1.959964, 1.644854, 0.841621
+rev = {}
+
+
+def wilson(k, n, z=Z975):
+    ph = k / n
+    c = (ph + z * z / (2 * n)) / (1 + z * z / n)
+    h = z / (1 + z * z / n) * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n))
+    return c - h, c + h
+
+
+# Problem 1: how sure is the evaluation? Wilson 95% intervals for the four rates at 6.5%.
+w = {'se': wilson(tp, tp + fn), 'sp': wilson(tn, tn + fp), 'ppv': wilson(tp, tp + fp), 'npv': wilson(tn, tn + fn)}
+rev['wilson'] = w
+print('Wilson 95%: ' + '; '.join(f'{k} {lo:.3f} to {hi:.3f}' for k, (lo, hi) in w.items()))
+assert [round(v, 3) for v in w['se']] == [0.381, 0.560]
+assert [round(v, 3) for v in w['sp']] == [0.980, 0.991]
+assert [round(v, 3) for v in w['ppv']] == [0.575, 0.776]
+assert [round(v, 3) for v in w['npv']] == [0.959, 0.975]
+
+# Problem 2: the Rogan-Gladen estimate in the young group, with the binomial uncertainty of its
+# positive rate only (sensitivity and specificity treated as known).
+SE, SP = F(tp, tp + fn), F(tn, tn + fp)
+g = groups['18-39']
+a = F(g['positives'], g['n'])
+rg = (a + SP - 1) / (SE + SP - 1)
+lo_a, hi_a = wilson(g['positives'], g['n'])
+rg_lo = (lo_a + float(SP) - 1) / float(SE + SP - 1)
+rg_hi = (hi_a + float(SP) - 1) / float(SE + SP - 1)
+rev['rg_young'] = {'apparent': float(a), 'fpr_overall': float(1 - SP), 'rg': float(rg), 'apparent_ci': (lo_a, hi_a),
+                   'rg_ci': (rg_lo, rg_hi)}
+print(f'young: apparent {float(a):.5f} vs overall FPR {float(1 - SP):.5f}; RG {float(rg):.5f}; '
+      f'apparent 95% {lo_a:.4f} to {hi_a:.4f}; RG {rg_lo:.4f} to {rg_hi:.4f}')
+assert round(float(a), 4) == 0.0135 and round(float(1 - SP), 4) == 0.0134 and round(float(rg), 4) == 0.0000 and rg > 0
+slope = 1 / (SE + SP - 1)
+neg_young = g['n'] - g['cases']; fp_young = g['positives'] - g['true_pos']
+print(f'RG slope {float(slope):.3f}; a - (1 - Sp) = {float(a - (1 - SP)):.6f}; young non-cases {neg_young}, false positives '
+      f'{fp_young}, expected at the overall rate {float(neg_young * (1 - SP)):.2f}')
+assert round(float(slope), 2) == 2.19 and round(float(a - (1 - SP)), 5) == 0.00002
+assert (neg_young, fp_young) == (731, 4) and round(float(neg_young * (1 - SP)), 2) == 9.83
+assert round(lo_a, 4) == 0.0073 and round(hi_a, 4) == 0.0246 and round(rg_lo, 3) == -0.013 and round(rg_hi, 4) == 0.0245
+
+# Problem 3: how many screened people per period does the monitor need? One-sided test of the
+# positive rate against the known baseline 79/1,975, 5% level, 80% power, under label shift.
+p0 = float(F(tp + fp, n))
+need = {}
+for prev in (0.10, 0.15, 0.03):
+    p1 = float(SE) * prev + float(1 - SP) * (1 - prev)
+    nn = ((Z95 * math.sqrt(p0 * (1 - p0)) + Z80 * math.sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2
+    need[prev] = {'p1': p1, 'n': math.ceil(nn)}
+    print(f'label shift to prevalence {prev:.2f}: positive rate {p1:.4f} against {p0:.4f}; n = {math.ceil(nn)}')
+rev['monitor_n'] = {str(k): v for k, v in need.items()}
+assert round(need[0.10]['p1'], 4) == 0.0591 and need[0.10]['n'] == 747
+assert round(need[0.15]['p1'], 4) == 0.0819 and need[0.15]['n'] == 175
+assert round(need[0.03]['p1'], 4) == 0.0271 and need[0.03]['n'] == 1272
+assert round(need[0.15]['p1'] / p0, 2) == 2.05 and need[0.03]['n'] / need[0.15]['n'] > 6
+assert round((p0 - need[0.03]['p1']) * 100, 1) == 1.3
+out['review'] = rev
+
 save('data-science-lifecycle', out)

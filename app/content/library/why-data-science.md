@@ -2,7 +2,7 @@
 title: Why Data Science
 summary: What data can and cannot tell us, as an orientation to the collection. Datasets, instances and features; the three kinds of question data answer, description, prediction and counterfactual prediction, following Hernán, Hsu and Healy, each with worked results from this collection's articles; a seeded simulation in which a model that predicts the outcome gives the wrong sign for the effect of an exposure, and adjustment recovers it only because the confounder is known; what the field adds beyond its methods; and the limits that no amount of data removes.
 tags: data science, description, prediction, causal inference, counterfactual, confounding, Simpson's paradox, reproducibility
-topic: data-science
+topic: introduction-to-data-science
 ---
 
 Among 1,975 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 who had fasted overnight and had never been told they had diabetes, 115 had a fasting blood glucose in the diabetic range: 5.8%. That number answers one kind of question, how common something is. A second question is whether a blood test that needs no fasting, HbA1c, can pick out those 115 people; at the American Diabetes Association's cut-off of 6.5% it finds 54 of them, and 54 of the 79 people it flags have a diabetic fasting glucose. A third question is different again: would lowering a person's weight lower their glucose? The first two can be answered from these data. The third cannot, at least not without assumptions that the data do not supply.
@@ -58,7 +58,7 @@ so the exposure *lowers* the outcome by 0.5 for everyone, while $Z$ raises it. $
 
 The first model is a legitimate predictor. Knowing whether someone is exposed explains 15% of the variation in their outcome, because exposure tells us something about $Z$: exposed people tend to have high $Z$ and therefore high $Y$. As a description, the coefficient is also correct: the exposed have outcomes 1.63 higher on average. But as an answer to the counterfactual question, what would happen to a person's outcome if they were exposed, it has the wrong sign. A decision maker who used it would withhold an exposure that helps.
 
-The second model recovers the true effect, within sampling error, because $Z$ is in it. The reason this works is not anything in the data. It works because the simulation was written so that $Z$ is the only common cause, and the model includes it. With real data, no table of numbers says which variables are confounders or whether all of them were measured; that knowledge comes from outside the data, from understanding how the exposure came to be assigned. This is the point Hernán and colleagues make about domain expertise, and the reason a higher $R^2$ is not evidence of a better causal estimate: a model can predict well because it includes a consequence of the outcome, or a variable that should not have been adjusted for.
+Worked problem 1 below derives the first model's coefficient exactly: it is the true effect plus the effect of $Z$ times the difference in average $Z$ between the exposed and the unexposed. The second model recovers the true effect, within sampling error, because $Z$ is in it. The reason this works is not anything in the data. It works because the simulation was written so that $Z$ is the only common cause, and the model includes it. With real data, no table of numbers says which variables are confounders or whether all of them were measured; that knowledge comes from outside the data, from understanding how the exposure came to be assigned. This is the point Hernán and colleagues make about domain expertise, and the reason a higher $R^2$ is not evidence of a better causal estimate: a model can predict well because it includes a consequence of the outcome, or a variable that should not have been adjusted for. Worked problem 3 adds a consequence of the outcome to the second model and measures both effects. The Statistics collection gives the general theory: [[potential-outcomes|Potential Outcomes and the Average Treatment Effect]] defines the causal effect the simulation builds in, and [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] states when adjusting for a set of variables identifies it and when adjustment makes things worse.
 
 ## What data science adds
 
@@ -75,12 +75,54 @@ The third is reproducibility. An analysis written as a script can be rerun on ne
 Some limits do not shrink as data grow.
 
 - **The data may not measure what the question is about.** Graunt had to decide which causes of death the parish Searchers could recognize by sight ([[history-of-data-science|A Historical Overview of Data Science]]), and the screening articles show that "diabetes" in a survey is a definition based on a single measurement, not a diagnosis ([[sensitivity-and-specificity|Sensitivity and Specificity]]).
-- **The data may not represent the population of interest.** The NHANES examples in this collection ignore the survey's [[survey-weights|sampling weights]], so their figures describe the adults examined rather than the U.S. population, as each unit states ([[screening-and-diagnostic-tests|Screening and Diagnostic Tests]]).
+- **The data may not represent the population of interest.** Most NHANES examples in this collection ignore the survey's [[survey-weights|sampling weights]], so their figures describe the adults examined rather than the U.S. population, as each unit states ([[screening-and-diagnostic-tests|Screening and Diagnostic Tests]]).
 - **A model says nothing about cases unlike those it learned from.** The Challenger launch forecast of 31 °F was 22 degrees colder than any earlier flight in the record ([[logistic-regression|Logistic Regression]]), and a model deployed to a population with a different prevalence can change the meaning of its own outputs, as [[data-science-lifecycle|The Data Science Lifecycle]] measures.
 - **Looking at data long enough finds patterns that are not there.** Exploration generates hypotheses; testing them needs data that were not used to find them, and a report of how many things were tried ([[training-validation-and-test-sets|Training, Validation, and Test Sets]], [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]]).
 - **Data about people carry obligations.** Records stripped of names can often be matched back to individuals, and a risk score can be fair by one reasonable definition and unfair by another, sometimes unavoidably, as [[ethics-in-data-science|Ethics in Data Science]] shows.
 
 None of these is a reason not to analyze data. They are the reasons the field needs people trained to ask, before computing anything, which kind of question is being asked and what the answer would require.
+
+## Worked problems
+
+The three problems extend the simulation of "A good predictor and the wrong answer". Their numbers are computed and checked by the review block of `tools/experiments/data-science/why-data-science.py`.
+
+**Problem 1 (the wrong-signed coefficient, derived).** Find the coefficient of $X$ in the model with $X$ alone, and both values of $R^2$, exactly rather than by simulation.
+
+*Approach.* With one binary input, the least-squares slope is the difference between the mean outcomes of the two groups, so the task is to find $E[Y \mid X = 1] - E[Y \mid X = 0]$. Write $\sigma(t) = 1/(1 + e^{-t})$, so that $P(X = 1 \mid Z) = \sigma(1.5 Z)$, and let $m = E[Z\,\sigma(1.5 Z)]$.
+
+*Steps.* Since $\sigma(t) + \sigma(-t) = 1$ and $Z$ is symmetric about zero, $P(X = 1) = E[\sigma(1.5 Z)] = 1/2$. Then $E[Z \mid X = 1] = E[Z\,\sigma(1.5Z)]/P(X=1) = 2m$, and, because $E[Z] = 0$, $E[Z \mid X = 0] = E[Z(1 - \sigma(1.5Z))]/(1/2) = -2m$. The noise has mean zero whatever $X$ is, so
+
+$$E[Y \mid X = 1] - E[Y \mid X = 0] = 2\,(2m - (-2m)) - 0.5 = 8m - 0.5.$$
+
+Numerical integration gives $m = 0.2651$, so the slope is $1.621$. The simulated median, 1.631, has an interquartile range (1.596 to 1.665) that contains it.
+
+For $R^2$: with one input, $R^2$ is the squared correlation, $\beta^2 \operatorname{Var}(X)/\operatorname{Var}(Y)$, with $\operatorname{Var}(X) = 1/4$. The covariance of $Z$ and $X$ is $E[ZX] = m$, so $\operatorname{Var}(Y) = 4 + 0.25 \times 0.25 + 2 \times 2 \times (-0.5) \times m + 1 = 5.0625 - 2m = 4.532$. Then $R^2 = 1.621^2 \times 0.25 / 4.532 = 0.145$. With $X$ and $Z$ in the model the regression function is exactly $2Z - 0.5X$, the residual is the noise with variance 1, and $R^2 = 1 - 1/4.532 = 0.779$. Both lie inside the simulated interquartile ranges (0.140 to 0.153, and 0.776 to 0.782).
+
+*What it shows.* The slope from the short model is the true effect, $-0.5$, plus the effect of $Z$, 2, times the gap in average $Z$ between the exposed and the unexposed, $4m = 1.06$. That is the omitted-variable formula, and it holds in any linear model of this form: the bias is the omitted variable's effect times its imbalance between the groups.
+
+**Problem 2 (how much confounding reverses the sign?).** Keep everything else and weaken the link between $Z$ and the exposure, $P(X = 1 \mid Z) = \sigma(\gamma Z)$. For which $\gamma$ does the short model's slope reach zero?
+
+*Approach.* Problem 1's derivation holds for any $\gamma$: the slope is $2\Delta - 0.5$, where $\Delta = E[Z \mid X=1] - E[Z \mid X=0] = 4\,E[Z\,\sigma(\gamma Z)]$. It is zero when $\Delta = 0.25$.
+
+*Result.* Solving $8\,E[Z\,\sigma(\gamma Z)] = 0.5$ numerically gives $\gamma = 0.254$. At that value a person one standard deviation above the mean of $Z$ is exposed with probability 0.563 and one a standard deviation below with probability 0.437, a difference of 0.126. Any stronger link reverses the sign. The reason so little is needed is the ratio of effects: $Z$ moves the outcome four times as much as the exposure does, so an imbalance of a quarter of a standard deviation in $Z$ is enough to cancel the exposure's effect. In general the sign reverses when the confounder's effect times its imbalance exceeds the size of the true effect.
+
+**Problem 3 (adjusting for a consequence of the outcome).** Add to the second model a variable that the outcome causes, $W = Y + U$ with $U \sim N(0, 0.5^2)$ independent of everything else, such as a later measurement of the same quantity. What happens to the coefficient of $X$ and to $R^2$?
+
+*Derivation.* Given $X$ and $Z$, the outcome is normal with mean $\mu = 2Z - 0.5X$ and variance 1, and $W$ is normal with mean $\mu$ and variance $1.25$; their covariance is 1. For jointly normal variables the conditional mean is linear, so
+
+$$E[Y \mid X, Z, W] = \mu + \frac{1}{1.25}(W - \mu) = 0.2\,\mu + 0.8\,W = -0.1\,X + 0.4\,Z + 0.8\,W.$$
+
+The regression function is linear in the three inputs, so least squares estimates exactly these coefficients. The coefficient of $X$ is a fifth of the true effect. The residual variance is the conditional variance $1 - 1/1.25 = 0.2$, so $R^2 = 1 - 0.2/4.532 = 0.956$.
+
+*Check.* Over the 30 seeds the coefficient of $X$ has median $-0.094$ (interquartile range $-0.105$ to $-0.088$), and $R^2$ has median 0.956.
+
+*What it shows.* This model predicts best of the three and estimates the effect worse than the model without $W$. $W$ carries most of the information about $Y$, including the part that the exposure caused, so holding $W$ fixed removes most of the exposure's effect. Adding a variable to raise $R^2$ is a sound step for prediction and can be a damaging one for a causal question, and nothing in the fitted model signals which.
+
+## Open questions
+
+- **How much of the confounding survives when the confounder is measured with error?** Replace $Z$ in the adjusted model by $Z + V$, with $V$ normal and independent, for a range of measurement reliabilities, and record the coefficient of $X$ over 30 seeds. Measured confounders are rarely measured perfectly, and the experiment would show how fast the correct sign degrades.
+- **Which descriptive figures in this article change once the survey weights are used?** The 5.8% prevalence of a diabetic fasting glucose describes the 1,975 examined adults. Recomputing it with the fasting subsample weights, as [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] describes, would give the estimate for the U.S. population and show whether the unweighted figure is close to it.
+- **Where do the three kinds of question blur?** Hernán, Hsu and Healy (2019) say the boundaries are not always sharp. A classification of the questions posed in this collection's articles, recording which ones are stated as one kind and answered as another, would show where the confusion arises in practice.
 
 ## A path through the collection
 
@@ -91,9 +133,11 @@ None of these is a reason not to analyze data. They are the reasons the field ne
 | How does an outcome change with an input, on average? | Description or prediction | [[introduction-to-regression]], [[multiple-linear-regression]] |
 | Which category will a new case fall in? | Prediction | [[introduction-to-supervised-learning]], [[logistic-regression]], [[introduction-to-decision-trees]] |
 | How good is this model on new data? | Prediction | [[binary-classification-metrics]], [[cross-validation]], [[model-selection]] |
-| What would happen if we intervened? | Counterfactual prediction | the study designs in [[comparison-of-two-means]] and [[relative-risk-and-odds-ratio]], and the cautions in [[multiple-linear-regression]] |
+| What would happen if we intervened? | Counterfactual prediction | the study designs in [[comparison-of-two-means]] and [[relative-risk-and-odds-ratio]], the cautions in [[multiple-linear-regression]], and in depth [[potential-outcomes]] and [[randomized-experiments]] |
+
+The people who ask and answer these questions work in several distinct roles, from building the pipelines to designing the studies. [[careers-in-data-science|Careers in Data Science]] separates those roles and reports what official statistics say about them.
 
 ## References
 
 - Donoho, D. (2017). 50 years of data science. *Journal of Computational and Graphical Statistics*, 26(4), 745–766. https://doi.org/10.1080/10618600.2017.1384734
-- Hernán, M. A., Hsu, J., and Healy, B. (2019). A second chance to get causal inference right: A classification of data science tasks. *CHANCE*, 32(1), 42–49. https://doi.org/10.1080/09332480.2019.1579578
+- Hernán, M. A., Hsu, J., and Healy, B. (2019). A second chance to get causal inference right: A classification of data science tasks. *CHANCE*, 32(1), 42–49. https://doi.org/10.1080/09332480.2019.1579578 (Preprint: arXiv:1804.10846.)

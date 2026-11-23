@@ -2,10 +2,10 @@
 title: The Data Science Lifecycle
 summary: How a data science project runs from a question to a deployed result, and back. The six phases of CRISP-DM from its 2000 guide, compared with OSEMN and Microsoft's Team Data Science Process; why every model of the process is a cycle; reproducibility through scripts, seeds and data pinned by hash; and one project from this site, HbA1c as a screen for undiagnosed diabetes in NHANES adults, walked through every phase with its numbers, ending with what happens to a deployed screen when the population changes and how monitoring its positive rate detects the change.
 tags: data science, CRISP-DM, OSEMN, TDSP, data science process, reproducibility, deployment, monitoring, data drift, label shift, covariate shift, NHANES, HbA1c
-topic: data-science
+topic: introduction-to-data-science
 ---
 
-Most of this [[data-science|collection]] teaches one method at a time: a join, a regression, a tree. A real project strings dozens of them together, and most of its decisions are not about methods at all. What exactly is the question? Which data could answer it, and what is wrong with them? What would count as a good enough answer? Who will use the result, and what happens when the world it was built for changes? Descriptions of the **data science lifecycle** organize these decisions into phases, so that a team can say where a project stands and what remains to be done.
+Most of this [[data-science|collection]] teaches one method at a time: a join, a regression, a tree. A real project strings dozens of them together, and most of its decisions are not about methods at all: what exactly the question is, which data could answer it and what is wrong with them, what would count as a good enough answer, who will use the result, and what happens when the world it was built for changes. Descriptions of the **data science lifecycle** organize these decisions into phases, so that a team can say where a project stands and what remains to be done.
 
 This article describes the most widely used of these descriptions, CRISP-DM, and two others, then walks one project from this site through every phase: the screening of adults for undiagnosed diabetes with a blood test, which the Applied Statistics course works through in its unit on [[screening-and-diagnostic-tests|Screening and Diagnostic Tests]]. The numbers are computed by `tools/experiments/data-science/data-science-lifecycle.py`, which reuses that unit's data code.
 
@@ -15,7 +15,7 @@ The Cross-Industry Standard Process for Data Mining was conceived in late 1996 b
 
 {{figure: crisp-dm-cycle.svg | The six phases of CRISP-DM, redrawn after Figure 2 of Chapman et al. (2000), with the topics of this collection that serve each. White arrows are the usual order; orange arrows are the returns to earlier phases that the guide's figure draws, between business and data understanding, between preparation and modeling, and from evaluation back to the question. The gray arrow is the outer cycle: a deployed result raises new questions.}}
 
-- **Business understanding** "focuses on understanding the project objectives and requirements from a business perspective, then converting this knowledge into a data mining problem definition and a preliminary plan". The guide asks for the objectives to be stated in the client's terms and for "data mining success criteria" to be set in advance. In this collection, the decision about which of the three kinds of question is being asked, description, prediction or a causal question, belongs here; [[why-data-science|Why Data Science]] explains why the choice matters.
+- **Business understanding** "focuses on understanding the project objectives and requirements from a business perspective, then converting this knowledge into a data mining problem definition and a preliminary plan". The guide asks for the objectives to be stated in the client's terms and for "data mining success criteria" to be set in advance (p. 18). In this collection, the decision about which of the three kinds of question is being asked, description, prediction or a causal question, belongs here; [[why-data-science|Why Data Science]] explains why the choice matters.
 - **Data understanding** "starts with an initial data collection and proceeds with activities in order to get familiar with the data, to identify data quality problems, to discover first insights into the data or to detect interesting subsets to form hypotheses". This is [[exploratory-data-analysis|Performing Exploratory Data Analysis]], [[visualizing-one-feature|Visualizing Data with One Feature]] and the provenance questions of [[introduction-to-data-wrangling|Introduction to Data Wrangling]].
 - **Data preparation** "covers all activities to construct the final dataset ... from the initial raw data", tasks that "are likely to be performed multiple times and not in any prescribed order". This is the Data Wrangling topic: [[cleaning-data|Cleaning Data]], [[structuring-data|Structuring Data]], [[enriching-data|Enriching Data]], and SQL for extraction.
 - **Modeling**: "various modeling techniques are selected and applied and their parameters are calibrated to optimal values"; because techniques have their own requirements on the data, "stepping back to the data preparation phase is often necessary". This is regression, supervised and unsupervised learning, trees, ensembles and neural networks.
@@ -64,7 +64,7 @@ The phase also fixes the **reference standard**, what "having diabetes" will mea
 
 ### Data understanding
 
-The data come from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018: public files from the National Center for Health Statistics for demographics, fasting glucose, HbA1c and a questionnaire on diabetes, with body measurements for the comparison screens of the unit. Understanding them means reading their documentation. Fasting glucose was measured only on a subsample, participants aged 12 and over examined in the morning session, and the fasting subsample's weight variable is zero for the 325 of them with no result or who had not fasted for 8 to 24 hours; the file reader used throughout the site reads those zeros as $5.4 \times 10^{-79}$, a data quality problem described in [[cleaning-data|Cleaning Data]] that has to be repaired before the weight can be used as a filter.
+The data come from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018: public files from the National Center for Health Statistics for demographics, fasting glucose, HbA1c and a questionnaire on diabetes, with body measurements for the comparison screens of the unit. Understanding them means reading their documentation. Fasting glucose was measured only on a subsample, participants aged 12 and over examined in the morning session, and the fasting subsample's weight variable is zero for the 325 of them with no result or who had not fasted for 8 to 24 hours. pandas's reader for SAS transport files, in releases up to 3.1.1, reads those zeros as $5.4 \times 10^{-79}$, a data quality problem described in [[cleaning-data|Cleaning Data]] that has to be repaired before the weight can be used as a filter; the site's scripts read the files through a helper that restores the exact zeros.
 
 ### Data preparation
 
@@ -100,7 +100,7 @@ At the cut-off of 6.5%, the 1,975 adults fall into a 2 by 2 table:
 
 Sensitivity is $54/115 = 0.470$, specificity $1{,}835/1{,}860 = 0.987$, the positive predictive value $54/79 = 0.684$ and the negative predictive value $1{,}835/1{,}896 = 0.968$. The test flags 4.0% of the adults.
 
-Evaluation in CRISP-DM's sense asks whether these numbers meet the objective, and here the answer depends on the objective. The test misses more than half of the adults with a diabetic fasting glucose; a positive result is right about two times in three. For a program that wants a cheap first step before confirmatory testing, a lower cut-off such as 6.0% finds more cases at the price of more false alarms. For a program that will act on a single result, the high specificity of 6.5% matters more. The statistics cannot settle that choice; they show its consequences. This is the "important business issue" CRISP-DM's evaluation phase is meant to catch.
+Evaluation in CRISP-DM's sense asks whether these numbers meet the objective, and here the answer depends on the objective. In these data the test misses more than half of the adults with a diabetic fasting glucose (61 of 115), and a positive result is right about two times in three. Both are estimates from one sample: Worked problem 1 puts intervals on them, and the interval for sensitivity reaches past one half. For a program that wants a cheap first step before confirmatory testing, a lower cut-off such as 6.0% finds more cases at the price of more false alarms. For a program that will act on a single result, the high specificity of 6.5% matters more. The statistics cannot settle that choice; they show its consequences. This is the "important business issue" CRISP-DM's evaluation phase is meant to catch.
 
 ### Deployment and monitoring
 
@@ -129,7 +129,7 @@ Real shifts are less tidy. Treating two age groups of the same survey as if each
 | Sensitivity in the group | 0.500 | 0.484 |
 | Specificity in the group | 0.9945 | 0.9815 |
 
-The monitor works in the direction it should: the positive rate is a third of the survey's in the younger group and two-thirds higher in the older one. The corrections built on label shift work less well. In the older group the corrected prevalence, 11.6%, is close to the true 10.3%. In the younger group the positive rate, 1.35%, is almost exactly the overall false positive rate, so the correction returns a prevalence of essentially zero, and the predicted PPV of 0.364 is far from the observed 6 true positives among 10. The reason is visible in the last row: the test's specificity is higher in young adults than overall, so the label shift assumption, that the test behaves the same given the condition, does not hold. Twelve cases are also too few for any estimate to be precise. [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] analyzes these age groups in more detail.
+The monitor works in the direction it should: the positive rate is a third of the survey's in the younger group and two-thirds higher in the older one. The corrections built on label shift work less well. In the older group the corrected prevalence, 11.6%, is close to the true 10.3%. In the younger group the positive rate, 1.35%, is almost exactly the overall false positive rate, so the correction returns a prevalence of essentially zero, and the predicted PPV of 0.364 is far from the observed 6 true positives among 10. Part of the reason is visible in the last row: the test's specificity is higher in young adults than overall (4 false positives among 731, where the overall rate would give about 10), a departure from the label shift assumption that the test behaves the same given the condition. Twelve cases are also too few for any estimate to be precise: Worked problem 2 shows that the positive rate in 743 people cannot tell a prevalence of zero from one of 2%. [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] analyzes these age groups in more detail.
 
 The lesson for deployment is the one CRISP-DM puts in its monitoring plan. A cheap signal, such as the positive rate, can show that something has changed. Deciding what has changed, and whether the model still meets its objective, requires new labeled data: in this case, confirmatory fasting glucose results for a sample of the people screened. Monitoring sends the project back to evaluation, and sometimes to the question.
 
@@ -137,11 +137,68 @@ The lesson for deployment is the one CRISP-DM puts in its monitoring plan. A che
 
 Every phase ends in communication with someone: the client in business understanding, the data's owners in data understanding, the eventual users in deployment. CRISP-DM's deployment phase makes the point that "even if the purpose of the model is to increase knowledge of the data, the knowledge gained will need to be organized and presented in a way that the customer can use it", and that in many cases "it is the customer, not the data analyst, who carries out the deployment steps". The screening example shows how much the form matters: the same test is described by a sensitivity of 0.470, by "misses more than half", and by a positive predictive value that depends on where it is used, and each description suits a different reader. [[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tests]] gives a fourth, designed for clinicians.
 
+## Worked problems
+
+The three problems extend the evaluation and monitoring phases of the screening project. Their numbers are computed and checked by the review block of `tools/experiments/data-science/data-science-lifecycle.py`.
+
+**Problem 1 (how sure is the evaluation?).** The evaluation reported four rates at the cut-off of 6.5%. Put 95% intervals on them and say which statements in the evaluation the data establish.
+
+*Approach.* Each rate is a proportion of a fixed group: sensitivity of the 115 adults with a diabetic fasting glucose, specificity of the 1,860 without, the positive predictive value of the 79 flagged and the negative predictive value of the 1,896 not flagged. The Wilson interval, which [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives by inverting the score test, keeps its coverage near the nominal level for small groups and for proportions near 0 or 1, where the simple interval $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}$ does not.
+
+*Result.*
+
+| Rate | Estimate | Wilson 95% interval |
+|---|---|---|
+| Sensitivity, 54/115 | 0.470 | 0.381 to 0.560 |
+| Specificity, 1,835/1,860 | 0.987 | 0.980 to 0.991 |
+| PPV, 54/79 | 0.684 | 0.575 to 0.776 |
+| NPV, 1,835/1,896 | 0.968 | 0.959 to 0.975 |
+
+*What is established.* That the test missed more than half of these 115 adults is a fact about the sample. That it misses more than half in the population sampled is not established: the interval for sensitivity runs to 0.560. That a positive result is right about two times in three is consistent with the interval for the PPV, which runs from a little over one half to about three quarters. The high specificity is the one rate pinned down tightly, because it rests on 1,860 people. The intervals treat the adults as a simple random sample; NHANES is a clustered survey, so intervals that respect its design would be somewhat wider. An evaluation that will decide a program's design should report its rates with intervals like these, since the client's success criteria are usually stated as thresholds the true rates must clear.
+
+**Problem 2 (the corrected prevalence in young adults, with its uncertainty).** Derive the Rogan–Gladen correction and find how precisely the positive rate of the 743 young adults determines their prevalence.
+
+*Derivation.* If a test with sensitivity $\text{Se}$ and specificity $\text{Sp}$ is applied to a population with prevalence $\pi$, a person tests positive either by having the condition and being detected or by not having it and being falsely flagged, so the positive rate is
+
+$$a = \text{Se}\,\pi + (1 - \text{Sp})(1 - \pi).$$
+
+Solving for $\pi$ gives $\pi = (a + \text{Sp} - 1)/(\text{Se} + \text{Sp} - 1)$, the Rogan–Gladen estimate when the observed positive rate is put in for $a$. It is a straight line in $a$ with slope $1/(\text{Se} + \text{Sp} - 1) = 1/0.456$, which is 2.19, so every error in the positive rate is more than doubled in the prevalence.
+
+*Result.* The young adults' positive rate is $10/743 = 0.01346$. The overall false positive rate, $1 - \text{Sp} = 25/1{,}860$, is 0.01344, almost the same number, so the estimate is $0.00002/0.456$, essentially zero. The Wilson 95% interval for the positive rate is 0.0073 to 0.0246. Because the correction is a straight line, the same transformation applied to the ends of that interval gives an interval for the prevalence, from $-0.013$ to $0.0245$, or 0 to 2.45% once negative values are cut off. The true prevalence in the group, 1.6%, is inside it. The correction was not refuted by the data; the data in a group of this size cannot locate a prevalence near 2% at all. The interval counts only the sampling error of the positive rate. Treating sensitivity and specificity as estimates too, as they are, would widen it further.
+
+**Problem 3 (how many screened people does the monitor need?).** The deployed screen flagged 79 of 1,975 adults, a rate of 4.00%, when it was built. If prevalence in the people it now screens changes and label shift holds, how many people must it screen before a one-sided test at the 5% level detects the change with 80% power?
+
+*Approach.* By Problem 2's equation the new positive rate is $p_1 = \text{Se}\,\pi + (1 - \text{Sp})(1 - \pi)$. Treating the baseline rate $p_0 = 0.0400$ as known, the one-sample test of a proportion needs
+
+$$n = \left(\frac{z_{0.95}\sqrt{p_0(1-p_0)} + z_{0.80}\sqrt{p_1(1-p_1)}}{p_1 - p_0}\right)^2,$$
+
+with $z_{0.95} = 1.645$ and $z_{0.80} = 0.842$. [[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]] derives this from the power of the test; the two square roots differ because the variance of a proportion moves with its mean.
+
+*Result.*
+
+| New prevalence | New positive rate | People needed |
+|---|---|---|
+| 15% | 8.19% | 175 |
+| 10% | 5.91% | 747 |
+| 3% | 2.71% | 1,272 |
+
+*What it shows.* The monitor detects a large rise quickly and a fall slowly. A shift to 15% prevalence doubles the positive rate and shows within a couple of hundred people, while a fall to 3% moves the rate by only 1.3 percentage points and takes more than six times as many. The reason is the specificity: most positives at low prevalence are false positives, about 1.3% of everyone screened, and that floor does not move with prevalence, so changes below the baseline are hidden in it. A program planning its monitoring should choose the reporting period from numbers like these rather than from the calendar.
+
+## Open questions
+
+- **Does the screen keep its accuracy in a later NHANES cycle?** Running the same preparation and evaluation on the 2021 to 2023 NHANES files, and comparing sensitivity and specificity with the intervals of Problem 1, would test whether the test's behavior given the condition is stable over time, the assumption that label shift monitoring rests on.
+- **How much wider are the intervals when the survey design is respected?** Recomputing Problem 1 with the survey's strata, clusters and fasting subsample weights, by the methods of [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] and [[clustered-standard-errors|Clustered Standard Errors]], would give intervals that apply to the U.S. population rather than to the examined adults.
+- **Which monitor detects a change soonest?** A seeded simulation that shifts prevalence, or shifts the distribution of HbA1c among people without diabetes (a change that is not label shift), and compares the positive-rate test of Problem 3 with a monitor of the whole distribution of HbA1c values, would show which signal detects each kind of change first.
+
+## Where it leads
+
+Every phase of this project handled data about people, collected under a survey's consent and coarsened by its publisher before release. [[ethics-in-data-science|Ethics in Data Science]] takes up the obligations that come with such data: re-identification, the limits of anonymization, and why a calibrated risk score can have unequal error rates between groups.
+
 ## References
 
 - Chapman, P., Clinton, J., Kerber, R., Khabaza, T., Reinartz, T., Shearer, C., and Wirth, R. (2000). *CRISP-DM 1.0: Step-by-step data mining guide*. SPSS.
-- Lipton, Z. C., Wang, Y.-X., and Smola, A. J. (2018). Detecting and correcting for label shift with black box predictors. In *Proceedings of the 35th International Conference on Machine Learning* (PMLR 80). arXiv:1802.03916.
-- Mason, H., and Wiggins, C. (2010). A taxonomy of data science [Blog post]. *dataists*.
+- Lipton, Z. C., Wang, Y.-X., and Smola, A. J. (2018). Detecting and correcting for label shift with black box predictors. In *Proceedings of the 35th International Conference on Machine Learning* (PMLR 80, pp. 3122–3130). arXiv:1802.03916.
+- Mason, H., and Wiggins, C. (2010, September). A taxonomy of data science [Blog post]. *dataists*. http://www.dataists.com/2010/09/a-taxonomy-of-data-science/ (no longer online; an archived copy is held by the Internet Archive).
 - Microsoft (2016). Team Data Science Process lifecycle. Azure/Microsoft-TDSP repository, `Docs/lifecycle-detail.md`. https://github.com/Azure/Microsoft-TDSP
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, GLU_J, GHB_J, DIQ_J and BMX_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-- Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., and Dennison, D. (2015). Hidden technical debt in machine learning systems. In *Advances in Neural Information Processing Systems 28* (NeurIPS 2015).
+- Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., and Dennison, D. (2015). Hidden technical debt in machine learning systems. In *Advances in Neural Information Processing Systems 28* (NeurIPS 2015) (pp. 2503–2511).
