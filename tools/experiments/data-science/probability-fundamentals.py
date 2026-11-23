@@ -137,3 +137,58 @@ for reps in (10_000, 1_000_000):
           f'relative SE {rel:.3f}; zero hits in {sum(s == 0 for s in sim)} seeds')
 
 dsdata.save('probability-fundamentals', dsdata.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def rhu(v, nd):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: the bound 1 - x <= exp(-x) proves that 23 people suffice and 22 do not
+def exact_bday(k):
+    q = Fraction(1)
+    for i in range(k):
+        q *= Fraction(365 - i, 365)
+    return 1 - q
+
+
+for k_, lo_expected in ((22, 0.4689), (23, 0.5000)):
+    expo = k_ * (k_ - 1) / 2 / 365
+    lo = 1 - math.exp(-expo)
+    ex = float(exact_bday(k_))
+    print(f'P1: k {k_}: pairs {k_ * (k_ - 1) // 2}, exponent {expo:.6f} (ln 2 = {math.log(2):.6f}), '
+          f'lower bound {lo:.6f}, exact {ex:.4f}')
+    assert lo <= ex and rhu(lo, 4) == lo_expected
+assert 253 / 365 > math.log(2) > 231 / 365
+assert 1 - math.exp(-253 / 365) > 0.5 and exact_bday(22) < Fraction(1, 2) < exact_bday(23)
+assert rhu(float(exact_bday(22)), 4) == 0.4757 and rhu(float(exact_bday(23)), 4) == 0.5073
+assert rhu(253 / 365, 6) == 0.693151 and rhu(231 / 365, 4) == 0.6329
+
+# Problem 2: draws with replacement, exactly
+pairs_expected = Fraction(100 * 99, 2) / N
+p_repeat = 1 - math.prod((N - i) / N for i in range(100))
+share_distinct = 1 - (1 - 1 / N) ** N
+print(f'P2: expected repeated pairs {float(pairs_expected):.4f}; P(at least one repeat) {p_repeat:.4f}; '
+      f'expected distinct share for N draws {share_distinct:.5f} (1 - 1/e = {1 - math.exp(-1):.5f})')
+assert rhu(float(pairs_expected), 4) == 0.9552 and rhu(p_repeat, 4) == 0.6176
+assert rhu(share_distinct, 5) == 0.63216 and rhu(1 - math.exp(-1), 5) == 0.63212
+seeds_with_repeat = sum(dd > 0 for dd in dups)
+print(f'    seeds whose 100 draws repeated someone: {seeds_with_repeat} of 30')
+assert seeds_with_repeat == 16
+
+# Problem 3: how many simulations a target precision needs
+p_rare = (K_ / N) ** 10
+m_rel5 = (1 - p_rare) / (p_rare * 0.05 ** 2)
+events_rel5 = m_rel5 * p_rare
+pb = float(exact_bday(23))
+m_bday = 1.959963984540054 ** 2 * pb * (1 - pb) / 0.001 ** 2
+print(f'P3: rare event p {p_rare:.6f}: m for 5% relative SE {m_rel5:,.0f} ({events_rel5:.0f} expected events); '
+      f'birthday to +-0.001 at 95%: m {m_bday:,.0f}; events behind 10,000 simulations {10_000 * p_rare:.1f}')
+assert rhu(m_rel5, -3) == 165_000 and rhu(events_rel5, 0) == 399
+assert rhu(m_bday, -3) == 960_000 and rhu(10_000 * p_rare, 0) == 24
+assert rhu(1 / math.sqrt(10_000 * p_rare), 3) == 0.203
+print('review pass: all assertions passed')

@@ -119,3 +119,53 @@ print('available classes', [n for n in ('Normal', 'Uniform', 'Binomial', 'Poisso
                             if hasattr(stats, n)])
 
 dsdata.save('probability-distributions', dsdata.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(v, nd):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: the negative binomial as a gamma mixture of Poisson counts
+extra = m * m / nn
+p0_nb = q ** nn
+p0_mix = (1 + m / nn) ** (-nn)
+cv_rate = 1 / np.sqrt(nn)
+print(f'P1: mean {m:.4f} + mean^2/n {extra:.4f} = {m + extra:.4f} (variance {v:.4f}); P(0) = p^n {p0_nb:.4f} '
+      f'= (1 + mean/n)^-n {p0_mix:.4f}; CV of the rates {cv_rate:.3f}')
+assert abs(m + extra - v) < 1e-9 and abs(p0_nb - NB.pmf(0)) < 1e-12 and abs(p0_mix - p0_nb) < 1e-12
+assert rhu(extra, 4) == 7.1589 and rhu(p0_nb, 4) == 0.3520 and rhu(cv_rate, 3) == 1.164
+# numerical check of the mixture: integrate Poisson(lambda) against Gamma(shape n, scale mean/n)
+G = stats.gamma(nn, scale=m / nn)
+grid = np.linspace(0, 80, 400_001)
+dens = G.pdf(grid[1:])
+mix = [np.trapezoid(stats.poisson.pmf(k, grid[1:]) * dens, grid[1:]) if hasattr(np, 'trapezoid')
+       else np.trapz(stats.poisson.pmf(k, grid[1:]) * dens, grid[1:]) for k in (1, 2, 5)]
+assert np.allclose(mix, NB.pmf([1, 2, 5]), atol=2e-4)
+print('    mixture by numerical integration, k = 1, 2, 5:', np.round(mix, 4).tolist(), 'NB', np.round(NB.pmf([1, 2, 5]), 4).tolist())
+
+# Problem 2: the free-location exponential fit, exactly
+n_e, beta = 50, 2.0
+e_min, e_scale = beta / n_e, beta * (1 - 1 / n_e)
+print(f'P2: E[min] {e_min:.4f} (simulated {ps.median_iqr(locs)[0]:.4f}); E[mean - min] {e_scale:.4f} '
+      f'(simulated {ps.median_iqr(scales)[0]:.4f}); corrected n/(n-1) {ps.median_iqr(scales)[0] * n_e / (n_e - 1):.4f}')
+assert e_min == 0.04 and e_scale == 1.96
+assert rhu(ps.median_iqr(scales)[0] * n_e / (n_e - 1), 4) == 2.0015
+xs0 = np.random.default_rng(0).exponential(2.0, 50)
+l0, s0 = stats.expon.fit(xs0)
+assert l0 == xs0.min() and abs(s0 - (xs0.mean() - xs0.min())) < 1e-12
+
+# Problem 3: where 1 - cdf collapses to zero
+z_star = stats.norm.isf(2.0 ** -54)
+print(f'P3: 2^-53 = {2.0 ** -53:.4e}; z with tail 2^-54: {z_star:.4f}')
+assert rhu(z_star, 2) == 8.29
+for z_ in (8.0, 8.2, 8.3, 8.5):
+    print(f'    z {z_}: sf {stats.norm.sf(z_):.4e}, 1 - cdf {1 - stats.norm.cdf(z_):.4e}, '
+          f'in units of 2^-53: {(1 - stats.norm.cdf(z_)) / 2.0 ** -53:.0f}')
+assert 1 - stats.norm.cdf(8.3) == 0.0 and 1 - stats.norm.cdf(8.2) > 0
+assert rhu(stats.norm.sf(8.0), 18) == 6.22e-16 and (1 - stats.norm.cdf(8.0)) == 6 * 2.0 ** -53
+assert rhu(abs((1 - stats.norm.cdf(8.0)) / stats.norm.sf(8.0) - 1), 2) == 0.07
+print('review pass: all assertions passed')

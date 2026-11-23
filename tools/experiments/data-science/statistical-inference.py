@@ -185,3 +185,73 @@ full_p = np.array([stats.ttest_ind(cc.loc[cc.sex == 1, v], cc.loc[cc.sex == 2, v
 print('all complete cases: variables with p < 0.001:', [vars_[i] for i in range(len(vars_)) if full_p[i] < 0.001])
 
 dsdata.save('statistical-inference', dsdata.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(v, nd):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: adjusted p-values by hand for the 14 tests of men against women
+m14 = len(pv)
+ps_sorted = pv[order]
+holm, bh = np.empty(m14), np.empty(m14)
+run = 0.0
+for i in range(m14):
+    run = max(run, min(1.0, (m14 - i) * ps_sorted[i]))
+    holm[i] = run
+run = 1.0
+for i in range(m14 - 1, -1, -1):
+    run = min(run, min(1.0, m14 * ps_sorted[i] / (i + 1)))
+    bh[i] = run
+assert np.allclose(holm, rej['holm'][1][order]) and np.allclose(bh, rej['fdr_bh'][1][order])
+names = [vars_[i] for i in order]
+print('P1: sorted variables', names[:6])
+print('    p', [f'{v:.5f}' for v in ps_sorted[:6]])
+print('    Holm', [f'{v:.4f}' for v in holm[:6]], ' BH', [f'{v:.4f}' for v in bh[:6]])
+print(f'    BH for weight without the step-up minimum: {m14 * ps_sorted[3] / 4:.4f}; age gives {m14 * ps_sorted[4] / 5:.4f}')
+assert names[:6] == ['height', 'hdl', 'cadmium', 'weight', 'age', 'dbp']
+assert rhu(12 * ps_sorted[2], 3) == 0.383 and rhu(m14 * ps_sorted[2] / 3, 3) == 0.149
+assert rhu(m14 * ps_sorted[3] / 4, 4) == 0.2025 and rhu(bh[3], 3) == 0.181 and rhu(bh[4], 3) == 0.181
+sidak = 1 - 0.95 ** (1 / 14)
+print(f'    per-test levels for 14 tests: Bonferroni {0.05 / 14:.6f}, Sidak {sidak:.6f}')
+assert rhu(0.05 / 14, 6) == 0.003571 and rhu(sidak, 6) == 0.003657
+assert rhu(1 - (1 - sidak) ** 14, 6) == 0.05
+
+# Problem 2: the Monte Carlo error of the permutation p-value
+B = 99_999
+mc_se = math.sqrt(perm.pvalue * (1 - perm.pvalue) / B)
+n_splits = math.comb(30, 15)
+print(f'P2: permutation p {perm.pvalue:.4f}; Monte Carlo SE {mc_se:.5f}; distinct splits C(30,15) = {n_splits:,}; '
+      f'gap to Welch {perm.pvalue - wt.pvalue:.4f}')
+assert rhu(mc_se, 4) == 0.0015 and n_splits == 155_117_520
+assert rhu(perm.pvalue - wt.pvalue, 4) == 0.0033
+b_hits = round(perm.pvalue * (B + 1)) - 1
+assert abs((b_hits + 1) / (B + 1) - perm.pvalue) < 1e-12
+
+# Problem 3: the power of Welch's test for 10 against 10, by formula
+old_ = E[E.age_group == '60+'].sbp.to_numpy()
+yng_ = E[E.age_group == '18-39'].sbp.to_numpy()
+s1, s2 = old_.std(), yng_.std()
+delta = old_.mean() - yng_.mean()
+se_d = math.sqrt(s1 ** 2 / 10 + s2 ** 2 / 10)
+df_w = (s1 ** 2 / 10 + s2 ** 2 / 10) ** 2 / ((s1 ** 2 / 10) ** 2 / 9 + (s2 ** 2 / 10) ** 2 / 9)
+ncp = delta / se_d
+tc = stats.t.ppf(0.975, df_w)
+pow_nct = stats.nct.sf(tc, df_w, ncp) + stats.nct.cdf(-tc, df_w, ncp)
+pow_z = stats.norm.sf(1.959963984540054 - ncp) + stats.norm.cdf(-1.959963984540054 - ncp)
+print(f'P3: SDs {s1:.2f} and {s2:.2f}; difference {delta:.2f}; SE {se_d:.3f}; df {df_w:.2f}; ncp {ncp:.3f}; '
+      f't critical {tc:.3f}; power noncentral t {pow_nct:.3f}; normal approximation {pow_z:.3f}; '
+      f'simulated {ps.median_iqr(alt_share)[0]:.3f}')
+assert rhu(s1, 2) == 20.93 and rhu(s2, 2) == 12.89 and rhu(delta, 2) == 21.73
+assert rhu(se_d, 3) == 7.774 and rhu(df_w, 2) == 14.97 and rhu(ncp, 3) == 2.795 and rhu(tc, 3) == 2.132
+assert rhu(pow_nct, 3) == 0.743 and rhu(pow_z, 3) == 0.798
+n80 = next(k for k in range(2, 200) if (lambda se, dfk: stats.nct.sf(stats.t.ppf(0.975, dfk), dfk, delta / se))(
+    math.sqrt(s1 ** 2 / k + s2 ** 2 / k),
+    (s1 ** 2 / k + s2 ** 2 / k) ** 2 / ((s1 ** 2 / k) ** 2 / (k - 1) + (s2 ** 2 / k) ** 2 / (k - 1))) >= 0.8)
+print(f'    smallest equal group size with power at least 0.80: {n80}')
+assert n80 == 12
+print('review pass: all assertions passed')
