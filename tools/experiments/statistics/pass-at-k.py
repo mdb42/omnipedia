@@ -235,6 +235,8 @@ for pk in (0.5, 0.9, 0.99):
     lb = 1 - (1 - pk) ** (1 / 30)
     print(f'  pass@30 = {pk}: pass@1 at least {lb:.4f}')
     page.show(f'lb pass1 from pass30={pk}', lb * 100, 1, section='Worked problems')
+    if pk == 0.99:
+        page.show('lb pass1 rounded', lb * 100, 0, near='allows any pass@1')
 
 # never solved in 10,000 samples: the largest p with P(c = 0) >= 0.05, and what it allows at k = 1,000
 p_up = 1 - 0.05 ** (1 / 10000)
@@ -242,6 +244,7 @@ print(f'  never solved in 10,000: p <= {p_up:.3e} at 95%; pass@1000 at most {1 -
 page.show('p upper e4', p_up * 1e4, 2, section='Worked problems')
 page.show('pass1000 upper', 1 - (1 - p_up) ** 1000, 3, section='Worked problems')
 page.show('pass10000 upper', 1 - (1 - p_up) ** 10000, 2, section='Worked problems')
+page.text('once in', f'{round(1 / p_up, -2):,.0f}', section='Worked problems')
 
 # ---------------------------------------------------------------- majority voting
 print('\n== Majority voting (votes drawn without replacement from the 10,000; BASE 43,000,000)')
@@ -298,6 +301,10 @@ for k in (1, 5, 10, 100, 1000):
 lose = [(p['c'], p['wrong'][0]) for p in data['8B'] if p['wrong'] and p['wrong'][0] > p['c']]
 print('  8B problems with a wrong answer more frequent than the correct:', len(lose), sorted(lose)[:5])
 page.show('8B losers', len(lose), 0, near='more often than the correct')
+hard = min(data['8B'], key=lambda p: p['c'])
+page.show('hardest top wrong', hard['wrong'][0], 0, near='single wrong answer occurs')
+page.show('hardest c again', hard['c'], 0, near='single wrong answer occurs')
+assert abs(limit['8B'] - maj['8B'][1000][0]) < 0.001 and abs(limit['70B'] - maj['70B'][100][0]) < 0.0005
 
 # a worked problem: the vote on one problem, exact binomial and Hoeffding's bound
 print('\n  Hoeffding bound against the exact vote, two answers (pi_c = 0.45, pi_w = 0.30, rest scattered)')
@@ -338,7 +345,8 @@ OUT['epl'] = {'a': float(a_hat), 'b': float(b_hat), 'maxerr': maxerr, 'k': kgrid
 page.show('epl points', len(kgrid), 0, near='points')
 page.show('epl a', a_hat, 3, section='Coverage as the number of samples grows')
 page.show('epl b', b_hat, 3, section='Coverage as the number of samples grows')
-page.show('epl maxerr', maxerr * 100, 1, section='Coverage as the number of samples grows')
+page.show('epl maxerr', maxerr * 100, 2, section='Coverage as the number of samples grows')
+assert maxerr < 0.01   # 'within 1 point'
 
 # beta-binomial maximum likelihood for the per-problem probabilities
 cs = C['MATH-8B']

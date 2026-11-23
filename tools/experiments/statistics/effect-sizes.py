@@ -133,6 +133,7 @@ page.show('ci hi', hi, 3, near='interval')
 for lab, s in (('men', s1), ('women', s2)):
     page.show(f'glass {lab}', diff / s, 3, section='Worked problems')
 page.show('sd ratio', s2 / s1, 2, section='Worked problems')
+page.show('span %', (diff / s1 - diff / s2) / d * 100, 0, section='Worked problems')
 # the population standardized difference with the equal-weight pooled SD, used as truth below
 sig_pool = math.sqrt((np.var(men) + np.var(women)) / 2)
 delta_pop = diff / sig_pool
@@ -210,6 +211,7 @@ for v in ys:
     page.show('hand woman', v, 1, section=sec)
 page.show('hand mean m', xs.mean(), 2, section=sec)
 page.show('hand mean w', ys.mean(), 2, section=sec)
+page.show('hand diff', xs.mean() - ys.mean(), 3, section=sec)
 page.show('hand sd m', xs.std(ddof=1), 2, section=sec)
 page.show('hand sd w', ys.std(ddof=1), 2, section=sec)
 hsp = (xs.mean() - ys.mean()) / dh
@@ -229,7 +231,7 @@ print('\n== Bias and interval coverage: samples from NHANES and from normal popu
 cov = {}
 for kind in ('nhanes', 'normal'):
     for nn in (10, 30):
-        dmeans, gmeans, cov_nct, cov_wald = [], [], [], []
+        dmeans, gmeans, cov_nct, cov_wald, alld = [], [], [], [], []
         for s in range(30):
             r = np.random.default_rng([51000000, nn + (0 if kind == 'nhanes' else 1000), s])
             if kind == 'nhanes':
@@ -243,6 +245,7 @@ for kind in ('nhanes', 'normal'):
             dv = (X.mean(axis=1) - Y.mean(axis=1)) / spv
             ntv = nn / 2
             dmeans.append(dv.mean())
+            alld.append(dv)
             gmeans.append(J(mm) * dv.mean())
             # noncentral-t interval: delta inside iff the observed t lies between the a and 1-a quantiles
             # of the noncentral t with lambda = delta_pop sqrt(nt) (equivalent to inversion, by monotonicity)
@@ -252,14 +255,19 @@ for kind in ('nhanes', 'normal'):
             cov_nct.append(np.mean((tv >= ql) & (tv <= qh)))
             se = np.sqrt(1 / ntv + dv ** 2 / (2 * mm))
             cov_wald.append(np.mean(np.abs(dv - delta_pop) <= Z * se))
-        cov[(kind, nn)] = dict(d=med_iqr(dmeans), g=med_iqr(gmeans), nct=med_iqr(cov_nct), wald=med_iqr(cov_wald))
+        alld = np.concatenate(alld)
+        md, se_md = float(np.mean(alld)), float(np.std(alld, ddof=1) / math.sqrt(len(alld)))
+        cov[(kind, nn)] = dict(d=med_iqr(dmeans), g=med_iqr(gmeans), nct=med_iqr(cov_nct), wald=med_iqr(cov_wald),
+                               dall=(md, se_md), gall=(J(2 * nn - 2) * md, J(2 * nn - 2) * se_md), nall=len(alld))
         print(f'  {kind} {nn} per group: mean d {cov[(kind, nn)]["d"]}, mean g {cov[(kind, nn)]["g"]}, '
               f'cover nct {cov[(kind, nn)]["nct"]}, wald {cov[(kind, nn)]["wald"]}')
 OUT['coverage'] = {f'{k[0]},{k[1]}': v for k, v in cov.items()}
 sec = 'How well the intervals cover'
 for (kind, nn), v in cov.items():
-    for key in ('d', 'g'):
+    for key in ('dall', 'gall'):
         page.show(f'{kind}{nn} {key}', v[key][0], 3, section=sec)
+        page.show(f'{kind}{nn} {key} se', v[key][1], 4, section=sec)
+    print(f'  {kind}{nn}: pooled mean d {v["dall"][0]:.4f} (MC SE {v["dall"][1]:.4f}), g {v["gall"][0]:.4f}')
     for key in ('nct', 'wald'):
         for j in range(3):
             page.show(f'{kind}{nn} {key}{j}', v[key][j], 3, section=sec)
@@ -279,6 +287,8 @@ page.show('mean-median women', women.mean() - np.median(women), 1, section=sec)
 page.show('mean-median men', men.mean() - np.median(men), 1, section=sec)
 page.show('median diff', np.median(men) - np.median(women), 1, section=sec)
 ties = float(np.mean(men[:, None] == women[None, :]))
+strict = float(np.mean(men[:, None] > women[None, :]))
+page.show('strictly higher %', strict * 100, 1, section=sec)
 page.show('tie share', ties * 100, 2, section='The probability of superiority')
 # invariance: A unchanged by a log transform; d changes
 dl, _, _, _ = smd(np.log(men), np.log(women))
@@ -361,6 +371,23 @@ for hw in (0.10, 0.05):
     print(f'  half-width {hw}: about {nreq} runs per method by 1/(6n); exactly {nn}')
     page.show(f'runs for {hw}', nn, 0, section='Worked problems')
 page.show('hw at 30', Z * null_se, 3, section='Worked problems')
+worst = {}
+for hw in (0.10, 0.05):
+    nn = 1
+    while Z * math.sqrt(1 / (4 * nn)) > hw:
+        nn += 1
+    worst[hw] = nn
+    page.show(f'worst runs for {hw}', nn, 0, section='Worked problems')
+assert worst == {0.10: 97, 0.05: 385}, worst
+page.show('worst se 30', math.sqrt(1 / 120), 4, section='Worked problems')
+page.show('worst hw 30', Z * math.sqrt(1 / 120), 3, section='Worked problems')
+# the bound Var(A_hat) <= A(1-A)/min(n1, n2) on the De Jong runs' estimated components, and the limiting case
+r_ = np.random.default_rng([54000000, 0])
+sims = [a_stat(r_.normal(0, 1, 30), r_.normal(0, 0.01, 30)) for _ in range(20000)]
+sd_sim = float(np.std(sims, ddof=1))
+print(f'  X ~ N(0,1), Y ~ N(0,0.01^2), 30 each: SD of A-hat {sd_sim:.4f}; null {null_se:.4f}; bound {math.sqrt(1 / 120):.4f}')
+page.show('sim sd worst', sd_sim, 3, section='Worked problems')
+assert sd_sim <= math.sqrt(1 / 120) + 0.002
 
 # ============================================================= binary outcomes
 print('\n== A threshold: SBP >= 130 (and others), men against women')
