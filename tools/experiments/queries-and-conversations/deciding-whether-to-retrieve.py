@@ -28,7 +28,7 @@ What it computes
 3. AUROC of each confidence signal for separating right from wrong closed-book answers (Mann-Whitney,
    ties counted one half), exact.
 4. Thresholds chosen on a development split and applied to a test split: 30 random 75/25 splits (seeds
-   1 to 30, as Mallen et al.'s 75/25 protocol, App. B), costs c = 0, 0.05, 0.1 per retrieval in units of
+   1 to 30, as Mallen et al.'s 75/25 protocol, App. B), costs c = 0, 0.1, 0.3, 0.5 per retrieval in units of
    accuracy; the threshold maximizes development utility (accuracy - c x share retrieved; ties to fewer
    retrievals); reported: median and interquartile range (numpy's linear rule, exactly) of test utility
    minus the test utility of the better fixed policy (always or never) chosen on the development split.
@@ -469,6 +469,36 @@ def checks(s, runs, res):
     chk(rel2['n'], '27'), chk(rel2['acc0'], '0.296'), chk(rel2['acc1'], '0.222')
     chk(o2['quintiles'][2]['g'], '0.555')
     assert max(range(5), key=lambda i: o2['quintiles'][i]['g']) == 2
+
+    # review additions: answer-bearing passages from other articles, religion, MaxIDF with the passage
+    qd = {q['row']: q for q in qs}
+    chk(sum(1 for q in qs if q['answer_in_passage'] and not q['top_title_is_subject']), '51')
+    for size, shown in (('0.5B', '26'), ('1.5B', '28')):
+        rr = runs[size]['rows']
+        chk(sum(1 for r in rr if not r['c0'] and r['c1'] and r['inp'] and not qd[r['row']]['top_title_is_subject']), shown)
+    for size, (fx, br, a0s, a1s) in (('0.5B', (2, 1, '0.222', '0.259')), ('1.5B', (1, 3, '0.296', '0.222'))):
+        rel = [r for r in runs[size]['rows'] if r['prop'] == 'religion']
+        assert len(rel) == 27
+        assert sum(1 for r in rel if not r['c0'] and r['c1']) == fx and sum(1 for r in rel if r['c0'] and not r['c1']) == br
+        chk(Fr(sum(r['c0'] for r in rel), 27), a0s), chk(Fr(sum(r['c1'] for r in rel), 27), a1s)
+    for size, (s0, s1) in (('0.5B', ('0.633', '0.652')), ('1.5B', ('0.600', '0.669'))):
+        rr = runs[size]['rows']
+        chk(auroc([r['maxidf'] for r in rr if r['c0']], [r['maxidf'] for r in rr if not r['c0']]), s0)
+        chk(auroc([r['maxidf'] for r in rr if r['c1']], [r['maxidf'] for r in rr if not r['c1']]), s1)
+    for oo in (o, res['1.5B']):
+        for c in COSTS[:2]:
+            assert max(oo['split'][c][g][0][0] for g in GATES[:-1] + ['per-relation popularity']) < Fr(25, 10000)  # 0.002 at three places
+    chk(o['split'][Fr(1, 10)]['MaxIDF'][0][0], '0.002')
+    # Theorem 5(d) on Problem 4
+    for cr in (Fr(3, 100), Fr(10, 100), Fr(14, 100), Fr(20, 100)):
+        hh, hl, cx = Fr(30, 100), Fr(-10, 100), Fr(2, 100)
+        gg = (hh + hl) / 2
+        vpost = -cr + (max(hh - cx, 0) + max(hl - cx, 0)) / 2
+        vpre = max(gg - cr - cx, 0)
+        info = (max(hh - cx, 0) + max(hl - cx, 0)) / 2 - max(gg - cx, 0)
+        assert vpost - vpre == info - max(cr - max(gg - cx, 0), 0)
+        if cr == Fr(10, 100):
+            chk(vpost, '0.04')
 
     # worked problem 5
     q = o['quintiles']

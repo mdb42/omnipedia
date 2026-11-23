@@ -1,6 +1,6 @@
 """Figure for the library article deciding-whether-to-retrieve.
 
-frontiers.svg: for each model (Qwen2.5-0.5B, Qwen2.5-1.5B) on the 1,000 PopQA questions, accuracy against
+frontiers.svg (ranking curves): for each model (Qwen2.5-0.5B, Qwen2.5-1.5B) on the 1,000 PopQA questions, accuracy against
 the share of questions that receive the retrieved passage, for gates that retrieve first where the closed-book
 answer's smallest token probability is lowest, where the question's MaxIDF is highest, and where the entity is
 least popular; the oracle (retrieve exactly the questions retrieval fixes); and the random gate (the
