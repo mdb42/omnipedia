@@ -2,10 +2,10 @@
 title: Exploring Data with Groups and Pivot Tables
 summary: Summarizing data group by group. The split-apply-combine strategy of Wickham (2011) and its pandas form, groupby with aggregate, transform, filter and apply; size against count and what happens to missing group keys; frequency and contingency tables with crosstab and their row and column percentages; pivot tables with margins; and a reversal in which one group has the lower average blood pressure overall but the higher in every age group, explained by age composition and removed by direct standardization. Worked on 5,247 adults from NHANES 2017-2018.
 tags: data science, data wrangling, exploratory data analysis, pandas, groupby, split-apply-combine, pivot table, contingency table, crosstab, Simpson's paradox, NHANES
-topic: data-science
+topic: data-wrangling
 ---
 
-The 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, built from the raw files in [[introduction-to-data-wrangling|Introduction to Data Wrangling]], have a mean systolic blood pressure of 126.36 mm Hg. That one number hides most of what the data say. Men average 127.41 and women 125.37; adults aged 18 to 39 average 114.83 and those 60 and over 136.85. Split once more, by sex within age, the comparison between men and women reverses: men have the higher pressure among younger adults, women among the oldest. Most first questions about a dataset have this form. Which groups differ, and by how much, and does the answer change when the groups are cut more finely?
+The 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, built from the raw files in [[introduction-to-data-wrangling|Introduction to Data Wrangling]], have a mean systolic blood pressure of 126.36 mm Hg. That one number hides most of what the data say. Men average 127.41 and women 125.37; adults aged 18 to 39 average 114.83 and those 60 and over 136.85. Split once more, by sex within age, the comparison between men and women reverses: men have the higher pressure among younger adults, women among the oldest. Most first questions about a dataset have this form: which groups differ, by how much, and whether the answer changes when the groups are cut more finely. Here it does.
 
 This article covers the tools for answering them: the split-apply-combine strategy and its implementation in pandas, frequency and contingency tables, pivot tables, and the trap that comes with comparing groups that differ in composition. It is part of exploring, the first step of wrangling, because grouped summaries reveal not only patterns but problems: groups that are too small, codes that should not be there, keys that are missing.
 
@@ -13,7 +13,7 @@ The data are the same adults throughout, one row per person, with sex, age, syst
 
 ## Split, apply, combine
 
-Wickham (2011) named a pattern that appears throughout data analysis: "you break up a big problem into manageable pieces, operate on each piece independently and then put all the pieces back together." He called it the **split-apply-combine** strategy and noted that it appears in preparing data ("group-wise ranking, standardization, or normalization"), in summarizing ("calculating marginal means, or conditioning a table of counts by dividing out group sums") and in modeling ("fitting separate models to each panel of panel data"). It is the idea behind SQL's `GROUP BY` ([[sql-aggregate-functions|Aggregate Functions]]), spreadsheet pivot tables and the `BY` statement of SAS procedures, all of which Wickham lists, and he relates it to the map-reduce model of large-scale computing, in which "the map step corresponds to split and apply, and reduce corresponds to combine" ([[data-engineering|Data Engineering]] shows that correspondence in code).
+Wickham (2011) named a pattern that appears throughout data analysis: "you break up a big problem into manageable pieces, operate on each piece independently and then put all the pieces back together." He called it the **split-apply-combine** strategy and noted that it appears in preparing data ("group-wise ranking, standardization, or normalization"), in summarizing ("calculating marginal means, or conditioning a table of counts by dividing out group sums") and in modeling ("fitting separate models to each panel of panel data"). It is the idea behind SQL's `GROUP BY` ([[sql-aggregate-functions|Aggregate Functions]]), spreadsheet pivot tables and the `by` argument of many SAS procedures, all of which Wickham lists among the existing tools that use the strategy, and he relates it to the map-reduce model of large-scale computing, in which "the map step corresponds to split and apply, and reduce corresponds to combine" ([[data-engineering|Data Engineering]] shows that correspondence in code).
 
 The three steps, on nine of the adults, the first three in the file from each age group:
 
@@ -54,7 +54,7 @@ Every adult has a systolic pressure, but 35 men and 36 women have no BMI. A mean
 
 ### Missing keys
 
-A row whose key is missing belongs to no group, and by default `groupby` drops it. Self-rated general health is recorded on a five-point scale from excellent to poor; five adults refused or did not know, and their answers are missing. `groupby("health")` returns five groups totaling 5,242 adults, and the five others vanish without a warning. `groupby("health", dropna=False)` keeps them as a sixth group. Their mean systolic pressure, 105.3, is far below every other group's, a reminder that a missing key may mark a different kind of respondent, not a random one. Whether to keep such a group depends on the question, but it should be a decision rather than a default.
+A row whose key is missing belongs to no group, and by default `groupby` drops it. Self-rated general health is recorded on a five-point scale from excellent to poor; five adults refused or did not know, and their answers are missing. `groupby("health")` returns five groups totaling 5,242 adults, and the five others vanish without a warning. `groupby("health", dropna=False)` keeps them as a sixth group. Their mean systolic pressure, 105.3, is far below every other group's. Five people are too few to show that refusers differ, but the example is a reminder that a missing key may mark a different kind of respondent, not a random one. Whether to keep such a group depends on the question, but it should be a decision rather than a default.
 
 ### Transform, filter and apply
 
@@ -80,7 +80,7 @@ cols = ["age", "sbp"]
 adults.groupby("sex")[cols].apply(line)
 ```
 
-Women's pressure rises with age almost twice as fast. The lines predict 119.8 mm Hg for a man of 30 and 112.3 for a woman of 30, but 134.8 and 139.2 at 70: the two lines cross. The tables below show the same crossing without a model.
+Women's pressure rises with age almost twice as fast. The lines predict 119.8 mm Hg for a man of 30 and 112.3 for a woman of 30, but 134.8 and 139.2 at 70: the two lines cross, at about age 55. The tables below show the same crossing without a model.
 
 ## Frequency and contingency tables
 
@@ -143,7 +143,7 @@ Grouped comparisons have a trap. NHANES asks every participant whether there is 
 | No usual place of care | 116.03 | 127.26 | 142.46 | 122.97 |
 | Usual place of care | 114.24 | 126.15 | 136.38 | 127.16 |
 
-In every age group the adults with no usual place of care have the higher mean, by 1.8, 1.1 and 6.1 mm Hg. The comparison reverses when the groups are combined. A reversal of this kind is known as **Simpson's paradox**, though nothing in it is contradictory.
+In every age group the adults with no usual place of care have the higher mean, by 1.8, 1.1 and 6.1 mm Hg. The comparison reverses when the groups are combined. A reversal of this kind is known as **Simpson's paradox**, though nothing in it is contradictory. [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] reads the same paradox as confounding by age and says when adjusting for a variable is right.
 
 {{figure: crude-and-age-specific.svg | Left: mean systolic pressure by age group; adults with no usual place of health care have the higher mean in every group. Right: the share aged 60 and over is 14.8% among adults with no usual place of care and 41.7% among those with one, which is why the crude means, 123.0 and 127.2, point the other way.}}
 
@@ -155,11 +155,53 @@ $$\bar{y}^{\,\text{std}} = \sum_{k} w_k\, \bar{y}_k,$$
 
 where $\bar{y}_k$ is the group's mean in age band $k$ and $w_k$ the standard share of that band. For adults with no usual place of care this is $0.3326 \times 116.03 + 0.3009 \times 127.26 + 0.3665 \times 142.46 = 129.10$, and for those with one 125.94. On a common age structure, adults with no usual place of care are 3.2 mm Hg higher, the opposite of the crude comparison. [[direct-and-indirect-standardization|Direct Standardization]] develops the method for death rates, where the same reversal routinely appears between populations of different ages, and gives its variance.
 
-Two cautions belong with the method. The standardized figure depends on the standard chosen, and is a summary for comparison, not a description of either group as it is. And age is only the variable checked here: if the groups also differed in another variable that affects blood pressure, such as body mass, the age-standardized comparison would still be confounded by it. The reversal is a reason to ask, before trusting any grouped comparison, which other variables differ between the groups.
+Two cautions belong with the method. The standardized figure depends on the standard chosen, and is a summary for comparison, not a description of either group as it is. And age is only the variable checked here: if the groups also differed in another variable that affects blood pressure, such as body mass, the age-standardized comparison would still be confounded by it. The reversal is a reason to ask, before trusting any grouped comparison, which other variables differ between the groups. Two more limits apply to these numbers: they describe the examined adults without the survey weights, and the age-specific gaps have sampling error of their own, which the third worked problem below measures.
 
 ## Exploring as a cycle
 
 These tools are used in a loop rather than once. A grouped mean shows a difference; a contingency table checks whether the groups are large enough to trust it; a pivot table by a third variable shows whether the difference holds within subgroups; a surprising cell sends the analyst back to the rows behind it, where a stray code or a missing key may turn out to be the explanation. Fast movement between these views is most of what exploratory work consists of. The visual counterparts, the plots that show the same comparisons, are the subject of [[visualizing-multiple-features|Visualizing Data with Multiple Features]] and [[exploratory-data-analysis|Performing Exploratory Data Analysis]].
+
+## Worked problems
+
+The three problems extend the reversal between adults with and without a usual place of care. Their numbers come from the review block of `tools/experiments/data-science/grouping-and-pivot-tables.py`, which gives the same results under pandas 2.2.3 and 3.1.1.
+
+**Problem 1 (how much of the crude difference is age).** The crude means, 122.97 and 127.16 mm Hg, differ by $-4.2$ mm Hg, while every age-specific difference is positive. Split the crude difference exactly into a part due to the different age mixes and a part due to the different pressures within age groups.
+
+*Approach.* Write $w_{gk}$ for the share of group $g$ in age band $k$ and $\bar{y}_{gk}$ for its mean there, with $g = 1$ for no usual place and $g = 2$ for a usual place. The crude mean of each group is $\bar{y}_g = \sum_k w_{gk} \bar{y}_{gk}$, as the section on composition stated. For each band,
+
+$$w_{1k}\bar{y}_{1k} - w_{2k}\bar{y}_{2k} = (w_{1k} - w_{2k})\,\frac{\bar{y}_{1k} + \bar{y}_{2k}}{2} + (\bar{y}_{1k} - \bar{y}_{2k})\,\frac{w_{1k} + w_{2k}}{2},$$
+
+which can be checked by multiplying out the right side: the cross terms $w_{1k}\bar{y}_{2k}$ and $w_{2k}\bar{y}_{1k}$ cancel and each remaining term appears twice with a factor of one half. Summing over $k$ splits $\bar{y}_1 - \bar{y}_2$ into a **composition** term, the difference in age shares valued at the average pressure of the band, and a **within-age** term, the difference in pressure weighted by the average share of the band.
+
+*Result.* The composition term is $-7.0$ mm Hg and the within-age term $+2.8$, which add to the crude $-4.2$. The adults with no usual place of care would have a mean 7.0 mm Hg lower on account of their younger age mix alone; their higher pressure at each age gives back 2.8 of it. The split is exact for any two groups and any bands, because it is an identity applied band by band.
+
+**Problem 2 (does the answer depend on the standard?).** Direct standardization used the age distribution of all 5,247 adults. Would another standard reverse the comparison again?
+
+*Approach and proof.* The standardized difference is $\sum_k w_k \bar{y}_{1k} - \sum_k w_k \bar{y}_{2k} = \sum_k w_k d_k$, where $d_k = \bar{y}_{1k} - \bar{y}_{2k}$ and the standard weights $w_k$ are nonnegative and sum to 1. A weighted average of numbers lies between the smallest and the largest of them, so the standardized difference lies between $\min_k d_k$ and $\max_k d_k$. Here $d = (1.80, 1.11, 6.07)$, all positive, so every standard gives a positive difference between 1.11 and 6.07 mm Hg. No choice of standard can restore the crude ordering.
+
+*Result.* With the age mix of all adults the difference is 3.16 mm Hg (the $129.10 - 125.94$ of the article); with the age mix of the adults with no usual place, which is the youngest, it is 2.24; with the mix of those with a usual place, 3.37. The size depends on the standard, as the article cautioned, but the sign does not. When the $d_k$ have mixed signs, the same argument shows that the sign can depend on the standard, and then no single standardized figure summarizes the comparison.
+
+**Problem 3 (are the age-specific gaps larger than chance?).** The three gaps of 1.8, 1.1 and 6.1 mm Hg rest on groups as small as 147 adults. Test each one.
+
+*Approach.* Within each age band the two groups are independent samples with clearly different spreads, so the comparison is Welch's two-sample statistic $t = (\bar{y}_1 - \bar{y}_2) / \sqrt{s_1^2/n_1 + s_2^2/n_2}$ with the Welch–Satterthwaite degrees of freedom, as [[welch-t-test|Welch's t-Test and Unequal Variances]] derives.
+
+| Age group | $n_1$, $n_2$ | $s_1$, $s_2$ | Standard error | $t$ | Degrees of freedom | Two-sided p |
+|---|---|---|---|---|---|---|
+| 18 to 39 | 578, 1,167 | 13.47, 12.50 | 0.67 | 2.69 | 1,078 | 0.0074 |
+| 40 to 59 | 267, 1,311 | 21.38, 17.93 | 1.40 | 0.79 | 346 | 0.43 |
+| 60 and over | 147, 1,776 | 23.91, 20.71 | 2.03 | 2.99 | 165 | 0.0032 |
+
+*Reading.* The gaps among the youngest and the oldest adults are larger than sampling variation would usually produce; the middle gap is not. These tests treat the adults as a simple random sample and ignore the survey's clustering and weights, which usually widen standard errors, so they are a screen rather than a final answer. The reversal itself does not depend on them: Problem 1 shows it is produced by age composition, whatever the size of the within-age gaps.
+
+## Open questions
+
+- **Does the age-standardized gap survive adjustment for other variables?** Body mass index, sex and race and Hispanic origin all differ between adults with and without a usual place of care. Stratifying on them as well as age, or fitting a regression with those covariates and the survey weights, would show how much of the 3.2 mm Hg remains; [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] says which of them it is right to adjust for.
+- **How much do the gaps change with design-based standard errors?** Recomputing Problem 3 with the NHANES strata, primary sampling units and examination weights (Taylor linearization, as in [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]) would settle whether the young and old gaps remain clear of zero.
+- **Do respondents who refuse self-rated health differ in blood pressure?** Five adults are too few. Pooling the refusals from every NHANES cycle since 1999 would give enough of them to compare with the answering adults of the same age.
+
+## Where it leads
+
+Grouped summaries assume that the data already have the right shape: one row per adult, with age, sex and pressure in columns. The NHANES file does not come that way, since it stores three readings side by side. [[structuring-data|Structuring Data]] reshapes such tables between wide and long form, gives each column the right type and puts features on comparable scales.
 
 ## In Python
 
@@ -187,10 +229,11 @@ w = adults.age_group.value_counts(normalize=True).sort_index()
 (spec * w).sum(axis=1)
 ```
 
-`observed=True` restricts grouping by a categorical key to the categories that occur; recent versions of pandas warn when it is not given. The numbers in this article are computed by `tools/experiments/data-science/grouping-and-pivot-tables.py` in the site's repository, which builds the adults from the public NHANES files.
+`observed=True` restricts grouping by a categorical key to the categories that occur. In pandas 2.2 the default was `False`, and `groupby` and `pivot_table` warn when the argument is not given (checked with pandas 2.2.3); pandas 3.0 changed the default to `True` (pandas development team, 2026), so under pandas 3.1.1 the argument changes nothing here and is kept for code that must run under both. The numbers in this article are computed by `tools/experiments/data-science/grouping-and-pivot-tables.py` in the site's repository, which builds the adults from the public NHANES files.
 
 ## References
 
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018 Data Documentation, Codebook, and Frequencies: Demographic Variables and Sample Weights (DEMO_J)* and *Blood Pressure (BPX_J)*. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - pandas development team (2024). Group by: split-apply-combine. *pandas 2.2 user guide*. https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/groupby.html
+- pandas development team (2026). pandas.DataFrame.groupby. *pandas 3.1.1 API reference* (consulted 23 November 2026). https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html
 - Wickham, H. (2011). The split-apply-combine strategy for data analysis. *Journal of Statistical Software*, 40(1), 1–29. https://doi.org/10.18637/jss.v040.i01

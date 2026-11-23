@@ -156,3 +156,62 @@ print('adults with BMI', len(aw), 'obese (BMI >= 30)', int(ob.sum()), '%.1f%%' %
 out['obese'] = dict(n=len(aw), obese=int(ob.sum()), pct=round(100 * ob.mean(), 1))
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(x, nd):
+    """Round half up from the exact binary value of x."""
+    return float(Decimal(float(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+print('pandas', pd.__version__, 'numpy', np.__version__)
+print('MergeError text under this version:', msg.splitlines()[0])
+
+print('\n-- Worked problem 1: predicting the size of the many-to-many join --')
+nL = wk.groupby('name').size()
+nR = c21.groupby('NAME').size()
+common = sorted(set(nL.index) & set(nR.index))
+pred_rows = int(sum(int(nL[k]) * int(nR[k]) for k in common))
+dsum = wk.groupby('name')['All  Cause'].sum()
+pred_deaths = int(sum(int(dsum[k]) * int(nR[k]) for k in common))
+print('matched names', len(common), 'predicted rows', pred_rows, 'predicted deaths', pred_deaths,
+      'deaths of matched names', int(dsum[common].sum()), 'ratio to the true total %.1f' % (pred_deaths / int(wk['All  Cause'].sum())))
+assert len(common) == 51 and pred_rows == len(blow) == 51 * 52 * 4644 == 12315888
+assert pred_deaths == int(blow['All  Cause'].sum()) == 4644 * int(dsum[common].sum())
+assert int(dsum[common].sum()) == 2845957 - 54052 == 2791905
+wp1 = dict(ratio=rhu(pred_deaths / int(wk['All  Cause'].sum()), 0))
+print(wp1)
+
+print('\n-- Worked problem 2: where the 8,881 missing deaths went --')
+usw = y[y['Jurisdiction of Occurrence'] == 'United States'].sort_values('MMWR Week')
+first_wk, last_wk = usw.iloc[0], usw.iloc[-1]
+print('first week ends', first_wk['Week Ending Date'], int(first_wk['All  Cause']), '; last week ends', last_wk['Week Ending Date'], int(last_wk['All  Cause']))
+day_first, day_last = first_wk['All  Cause'] / 7, last_wk['All  Cause'] / 7
+est_cal = int(us.deaths) - 2 * day_first + 3 * day_last
+print('daily deaths: first week %.0f, last week %.0f; calendar-year estimate %.0f; short of the published total by %.0f' % (
+    day_first, day_last, est_cal, PUB_DEATHS - est_cal))
+wp2 = dict(day_first=rhu(day_first, 0), day_last=rhu(day_last, 0), cal=rhu(est_cal, 0), short=rhu(PUB_DEATHS - est_cal, 0),
+           avg_day=rhu(int(us.deaths) / 364, 0))
+print(wp2)
+
+print('\n-- Worked problem 3: reconciling the two sets of age bins --')
+n18, n40, n60 = (int((ad.RIDAGEYR == a).sum()) for a in (18, 40, 60))
+rc = bad.value_counts().sort_index().tolist(); lc = good.value_counts().sort_index().tolist()
+print('adults aged exactly 18, 40, 60:', n18, n40, n60)
+assert lc[0] == rc[0] + n18 - n40 and lc[1] == rc[1] + n40 - n60 and lc[2] == rc[2] + n60
+wp3 = dict(n18=n18, n40=n40, n60=n60)
+print(wp3)
+assert wp1 == dict(ratio=2266.0)
+assert int(first_wk['All  Cause']) == 58305 and int(last_wk['All  Cause']) == 58466
+assert wp2 == dict(day_first=8329.0, day_last=8352.0, cal=2854355.0, short=483.0, avg_day=7819.0)
+assert rhu(100 * (PUB_DEATHS - est_cal) / PUB_DEATHS, 2) == 0.02
+assert wp3 == dict(n18=144, n40=76, n60=141)
+assert PUB_DEATHS - int(us.deaths) - 7819 == 1062
+five = 0.02 * (2 * day_first + 3 * day_last)
+print('2%% of the five daily counts: %.0f' % five)
+assert rhu(five, -1) == 830
+assert rhu(4644 * 2791905 / 5721228, 1) == 2266.2
+print('review checks passed')

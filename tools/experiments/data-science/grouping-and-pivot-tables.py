@@ -160,3 +160,80 @@ out['fits_pred'] = {s: dict(at30=round(r.intercept + 30 * r.slope, 1), at70=roun
                     for s, r in fits.iterrows()}
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(x, nd):
+    """Round half up from the exact binary value of x."""
+    return float(Decimal(float(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+print('pandas', pd.__version__, 'numpy', np.__version__)
+G = ['18-39', '40-59', '60+']
+
+print('\n-- Body: where the two regression lines cross --')
+f = fits
+cross = (f.loc['Men', 'intercept'] - f.loc['Women', 'intercept']) / (f.loc['Women', 'slope'] - f.loc['Men', 'slope'])
+print('lines cross at age %.1f' % cross)
+assert rhu(cross, 0) == 55
+
+print('\n-- Body: margins are size-weighted means of the cells --')
+cells = pt.loc[['Men', 'Women'], G].to_numpy(); ns = cnt.loc[['Men', 'Women'], G].to_numpy()
+col_all = [math.fsum(ns[:, j] * cells[:, j]) / ns[:, j].sum() for j in range(3)]
+assert all(abs(col_all[j] - pt.loc['All', G[j]]) < 1e-9 for j in range(3))
+corner = math.fsum((ns * cells).ravel()) / ns.sum()
+assert abs(corner - pt.loc['All', 'All']) < 1e-9 and rhu(corner, 2) == 126.36
+
+print('\n-- Worked problem 1: splitting the crude difference (Kitagawa) --')
+ybar = spec.loc[:, G].to_numpy()          # rows: No usual place, Usual place
+wsh = share.loc[spec.index, G].to_numpy()
+crude_d = crude['No usual place'] - crude['Usual place']
+comp_part = math.fsum((wsh[0] - wsh[1]) * (ybar[0] + ybar[1]) / 2)
+rate_part = math.fsum((ybar[0] - ybar[1]) * (wsh[0] + wsh[1]) / 2)
+print('crude difference %.3f = composition %.3f + within-age %.3f' % (crude_d, comp_part, rate_part))
+assert abs(crude_d - (comp_part + rate_part)) < 1e-9
+wp1 = dict(crude=rhu(crude_d, 2), comp=rhu(comp_part, 2), rate=rhu(rate_part, 2))
+print(wp1)
+
+print('\n-- Worked problem 2: every standard gives the same sign --')
+d = ybar[0] - ybar[1]
+print('age-specific differences', [rhu(v, 2) for v in d])
+assert (d > 0).all()
+alt = {}
+for name, wts in [('all adults', std_w.to_numpy()), ('no usual place', wsh[0]), ('usual place', wsh[1])]:
+    alt[name] = rhu(math.fsum(wts * d), 2)
+print('standardized difference under each standard', alt)
+# the difference under any standard lies between the smallest and largest age-specific difference
+assert all(min(d) <= v <= max(d) for v in alt.values())
+
+print('\n-- Worked problem 3: is each age-specific gap larger than noise? (Welch) --')
+wel = {}
+for g in G:
+    a1 = pair[(pair.care == 'No usual place') & (pair.age_group == g)].sbp.to_numpy()
+    a2 = pair[(pair.care == 'Usual place') & (pair.age_group == g)].sbp.to_numpy()
+    v1, v2 = a1.var(ddof=1) / len(a1), a2.var(ddof=1) / len(a2)
+    t = (a1.mean() - a2.mean()) / math.sqrt(v1 + v2)
+    df = (v1 + v2) ** 2 / (v1 ** 2 / (len(a1) - 1) + v2 ** 2 / (len(a2) - 1))
+    try:
+        from scipy import stats
+        p = 2 * stats.t.sf(abs(t), df)
+    except ImportError:
+        p = None
+    wel[g] = dict(n1=len(a1), n2=len(a2), sd1=rhu(a1.std(ddof=1), 2), sd2=rhu(a2.std(ddof=1), 2),
+                  diff=rhu(a1.mean() - a2.mean(), 2), se=rhu(math.sqrt(v1 + v2), 2), t=rhu(t, 2), df=rhu(df, 0),
+                  p=None if p is None else rhu(p, 4))
+    print(g, wel[g])
+assert (rhu(crude_d, 1), rhu(comp_part, 1), rhu(rate_part, 1)) == (-4.2, -7.0, 2.8)
+assert [rhu(v, 2) for v in d] == [1.8, 1.11, 6.07]
+assert alt == {'all adults': 3.16, 'no usual place': 2.24, 'usual place': 3.37}
+exp = {'18-39': (578, 1167, 13.47, 12.5, 0.67, 2.69, 1078), '40-59': (267, 1311, 21.38, 17.93, 1.4, 0.79, 346),
+       '60+': (147, 1776, 23.91, 20.71, 2.03, 2.99, 165)}
+for g, (n1, n2, s1, s2, se, t, df) in exp.items():
+    r = wel[g]
+    assert (r['n1'], r['n2'], r['sd1'], r['sd2'], r['se'], r['t'], r['df']) == (n1, n2, s1, s2, se, t, df)
+if wel['18-39']['p'] is not None:
+    assert (wel['18-39']['p'], wel['40-59']['p'], wel['60+']['p']) == (0.0074, 0.4295, 0.0032)
+print('review checks passed')

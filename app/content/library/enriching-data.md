@@ -2,7 +2,7 @@
 title: Enriching Data
 summary: Adding information to a dataset, and checking that it arrived intact. Joins in pandas with how, validate and indicator; what each join type keeps; a join on a non-unique key that turns 2,808 rows into 12 million; enriching weekly death counts with Census populations to get state death rates, checked against the published national rate; stacking two NHANES cycles whose columns were renamed and recoded between releases; and derived features, with the bin-edge trap in pd.cut. The SQL side of joins is in the SQL topic.
 tags: data science, data wrangling, joins, merge, concatenation, record linkage, feature engineering, binning, pandas, NHANES, Census, mortality
-topic: data-science
+topic: data-wrangling
 ---
 
 The National Center for Health Statistics (NCHS) publishes weekly counts of deaths for every state. A count says little on its own: California recorded 268,775 deaths in 2019 and West Virginia 22,817, which mostly says that California has more people. To compare states the counts need a denominator, and the denominator is in a different file from a different agency, the Census Bureau's population estimates. Combining the two gives a death rate per 100,000 people, and with it a different picture: West Virginia's rate is nearly twice California's.
@@ -39,17 +39,19 @@ Two arguments turn a join from an act of faith into a checked operation.
 
 A third check is to count rows before and after. A left join with a key that is unique on the right must return exactly as many rows as the left table had. If it returns more, the right key was not unique.
 
-One behavior of pandas differs from SQL and deserves a warning. The pandas documentation notes that "If both key columns contain rows where the key is a null value, those rows will be matched against each other. This is different from usual SQL join behaviour and can lead to unexpected results." Rows with missing keys should be removed or examined before a join.
+One behavior of pandas differs from SQL and deserves a warning. The pandas documentation notes, in the 2.2 and 3.1.1 versions alike (pandas development team, 2024, 2026), that "If both key columns contain rows where the key is a null value, those rows will be matched against each other. This is different from usual SQL join behaviour and can lead to unexpected results." Rows with missing keys should be removed or examined before a join.
 
 ### When a join multiplies rows
 
-Suppose the 2019 weekly death counts, 2,808 rows (54 jurisdictions for 52 weeks), are joined by state name to the Census Bureau's 2021 population file, `sc-est2021-alldata6.csv`. That file does not have one row per state: it has 4,644, one for each combination of sex, Hispanic origin, race and single year of age, including rows that are totals of other rows ([[structuring-data|Structuring Data]] describes it). The join pairs every weekly row of a state with all 4,644 of that state's population rows. The result has 12,315,888 rows, and the deaths column, summed over it, totals 12,965,606,820, about 2,300 times the 5,721,228 deaths in the weekly file. No error is raised, because a many-to-many join is a legitimate operation; it is simply not the one intended.
+Suppose the 2019 weekly death counts, 2,808 rows (54 jurisdictions for 52 weeks), are joined by state name to the Census Bureau's 2021 population file, `sc-est2021-alldata6.csv`. That file does not have one row per state: it has 4,644, one for each combination of sex, Hispanic origin, race and single year of age, including rows that are totals of other rows ([[structuring-data|Structuring Data]] describes it). The join pairs every weekly row of a state with all 4,644 of that state's population rows. The result has 12,315,888 rows, and the deaths column, summed over it, totals 12,965,606,820, about 2,266 times the 5,721,228 deaths in the weekly file. Both numbers can be predicted before running the join, as the first worked problem shows. No error is raised, because a many-to-many join is a legitimate operation; it is simply not the one intended.
 
 `validate="many_to_one"` catches the mistake at once:
 
 ```
 MergeError: Merge keys are not unique in right dataset; not a many-to-one merge
 ```
+
+That is the whole message under pandas 2.2.3; pandas 3.1.1 adds a list of the duplicated keys after it, starting here with Alabama.
 
 The fix is to reduce the right table to one row per key before joining, here by selecting the total rows or by summing the detailed ones. The general rule is to know the grain of each table, what one row represents, before joining it, and to state it with `validate`.
 
@@ -76,7 +78,7 @@ The unmatched rows explain themselves once listed. The death counts treat New Yo
 
 **Step 3: fix the keys, then join again.** New York City's deaths are added to New York State's, the Census rows are restricted to the nation, the states, the District of Columbia and Puerto Rico, and the join is repeated. Now all 53 rows match, `validate="one_to_one"` passes, and the 51 state and District of Columbia populations sum to 328,239,523, exactly the national figure, which confirms that the right rows were kept.
 
-**Step 4: compute and check.** For the United States, 2,845,957 deaths over a population of 328,239,523 gives a crude rate of 867.0 per 100,000. The published crude death rate for 2019 is 869.7 (Murphy, Kochanek, Xu and Arias, 2024, Table 6). The difference is 0.3%, and it lies in the deaths, not the population: the published rate rests on 2,854,838 deaths of United States residents (Murphy et al., 2024, Table 1), and that number divided by the same 328,239,523 people gives 869.7. The weekly file has 8,881 fewer deaths, for identifiable reasons. The MMWR year is one day short of a calendar year, which accounts for about 7,800 of them; scaling the rate by 365/364 gives 869.4. The weekly file also counts deaths by place of occurrence, while the published figure counts deaths of residents, and its year runs from 30 December to 28 December rather than over the calendar year. A small, explained difference from an authoritative figure is strong evidence that the join and the arithmetic are right; a large or unexplained one would send the analyst back.
+**Step 4: compute and check.** For the United States, 2,845,957 deaths over a population of 328,239,523 gives a crude rate of 867.0 per 100,000. The published crude death rate for 2019 is 869.7 (Murphy, Kochanek, Xu and Arias, 2024, Table 6). The difference is 0.3%, and it lies in the deaths, not the population: the published rate rests on 2,854,838 deaths of United States residents (Murphy et al., 2024, Table 1), and that number divided by the same 328,239,523 people gives 869.7. The weekly file has 8,881 fewer deaths, for identifiable reasons. The MMWR year is one day short of a calendar year, which accounts for about 7,800 of them at the average of 7,819 deaths a day; scaling the rate by 365/364 gives 869.4. Its year also runs from 30 December to 28 December rather than over the calendar year, and late December has more deaths than the average day; the second worked problem shows that allowing for the actual dates leaves only 483 deaths, 0.02% of the total, unexplained. The weekly file also counts deaths by place of occurrence, while the published figure counts deaths of residents. A small, explained difference from an authoritative figure is strong evidence that the join and the arithmetic are right; a large or unexplained one would send the analyst back.
 
 The state rates range widely:
 
@@ -88,7 +90,7 @@ The state rates range widely:
 
 New York, with New York City included, has 792.2 and Puerto Rico 917.9. Much of the spread reflects age: Utah and Alaska have young populations and Maine and West Virginia old ones. Age-adjusted rates, which need deaths by age, are the subject of [[direct-and-indirect-standardization|Direct Standardization]], which shows, with 2021 figures, Maine's crude rate 49% above Alaska's while its age-adjusted rate is the lower of the two.
 
-The example shows the usual sequence for enriching with an external source: find a source with a matching key; reduce both tables to the same grain; join with an indicator and inspect every unmatched key; fix the keys at their source rather than dropping the rows; join again with `validate`; and check the result against a total or a published figure. Public sources for such joins include Data.gov, the Census Bureau, the World Bank's open data, the UCI Machine Learning Repository and Kaggle, and each comes with its own conventions for names, codes and units, which are where joins fail.
+The example shows the usual sequence for enriching with an external source: find a source with a matching key; reduce both tables to the same grain; join with an indicator and inspect every unmatched key; fix the keys at their source rather than dropping the rows; join again with `validate`; and check the result against a total or a published figure. Public sources for such joins include Data.gov, the Census Bureau, the World Bank's open data, the UCI Machine Learning Repository and Kaggle, and each comes with its own conventions for names, codes and units, which are where joins fail. Where two sources share no reliable key at all, as with people's names spelled differently in two registers, an exact join is impossible and matching becomes a problem of record linkage: scoring how likely two records are to describe the same unit. [[near-duplicate-detection|Near-Duplicate Detection]] works through the related problem for web pages, including how to find candidate pairs without comparing every pair.
 
 ## Stacking records
 
@@ -111,6 +113,42 @@ Binning gives up information, and a model can usually use the number directly. B
 ## Enrichment creates cleaning work
 
 Every enrichment step can create new problems: a left join introduces missing values wherever there is no match; a stacked file brings columns that do not exist in the other; a ratio divides by zero where a denominator is zero, producing infinities that look like numbers; a derived variable inherits the missing values of every input. After each enrichment step the checks of [[cleaning-data|Cleaning Data]] apply again. The cycle of the wrangling steps described in [[introduction-to-data-wrangling|Introduction to Data Wrangling]] is a loop because of this.
+
+## Worked problems
+
+The numbers are computed and checked by the review block of `tools/experiments/data-science/enriching-data.py`, with the same results under pandas 2.2.3 and 3.1.1.
+
+**Problem 1 (predicting the size of a join before running it).** The join of the 2019 weekly counts to the 2021 Census file by state name returned 12,315,888 rows and a deaths total of 12,965,606,820. Predict both numbers from the two tables without joining them.
+
+*Approach.* An inner join pairs every left row with every right row that has the same key, so a key $k$ that appears $n_L(k)$ times on the left and $n_R(k)$ times on the right contributes $n_L(k)\, n_R(k)$ rows. The size of the join is $\sum_k n_L(k)\, n_R(k)$ over the keys found on both sides. Each left row is copied $n_R(k)$ times, so a column summed over the result is $\sum_k n_R(k) \times (\text{its sum over the left rows with key } k)$.
+
+*Result.* Fifty-one names are on both sides, the 50 states and the District of Columbia. Each has 52 weekly rows on the left and 4,644 rows on the right, so the join has $51 \times 52 \times 4{,}644 = 12{,}315{,}888$ rows. The deaths of those 51 jurisdictions are $2{,}845{,}957 - 54{,}052 = 2{,}791{,}905$, the national total less New York City (the national, Puerto Rico and New York City rows find no match), and $4{,}644 \times 2{,}791{,}905 = 12{,}965{,}606{,}820$. The ratio to the true total, 2,266, is not a meaningful number in itself: it is 4,644 multiplied by the matched share of the file's deaths, which counts the nation twice. Counting the keys on each side with `value_counts()` before a join is enough to predict its size, and `validate` turns the prediction into a check.
+
+**Problem 2 (where the missing 8,881 deaths went).** The weekly file gives 2,845,957 deaths for MMWR year 2019, against 2,854,838 deaths of residents in calendar 2019. Account for the difference using the file itself.
+
+*Approach.* MMWR year 2019 runs from Sunday 30 December 2018 to Saturday 28 December 2019. Calendar 2019 drops two days from its start (30 and 31 December 2018) and adds three at its end (29, 30 and 31 December 2019). The file has no daily counts, but the first and last weeks of the MMWR year give the average daily deaths at each end.
+
+*Result.* The week ending 5 January 2019 has 58,305 deaths, 8,329 a day, and the week ending 28 December 2019 has 58,466, 8,352 a day. Both are well above the year's average of 7,819 a day, because deaths peak in winter. The calendar-year estimate is
+
+$$2{,}845{,}957 - 2 \times 8{,}329 + 3 \times 8{,}352 = 2{,}854{,}355,$$
+
+483 short of the published total, or 0.02%. Correcting for the year's length at the average daily rate, as the article first did, leaves about 1,060 deaths unexplained; using the dates themselves leaves less than half of that. The remaining 483 are of a size the weekly-average approximation could easily miss: an error of 2% in each of the five daily counts would amount to about 830 deaths. The difference between occurrence and residence does not explain them: counting deaths where they occur adds nonresidents who die in the United States, which would make the weekly total larger, not smaller.
+
+**Problem 3 (reconciling two sets of age bins).** With right-closed edges 18, 40, 60, 80 the three groups hold 1,906, 1,797 and 2,009 adults and 144 receive no group. With left-closed edges 18, 40, 60, 81 they hold 1,974, 1,732 and 2,150. Account for every difference.
+
+*Approach.* The two binnings agree on every age except the edges. An age of exactly 18 is in no interval of $(18, 40]$ and is in $[18, 40)$; an age of exactly 40 moves from the first group to the second; an age of exactly 60 moves from the second to the third. Age 80 is in the last group either way.
+
+*Result.* The adults aged exactly 18, 40 and 60 number 144, 76 and 141. Then $1{,}906 + 144 - 76 = 1{,}974$, $1{,}797 + 76 - 141 = 1{,}732$ and $2{,}009 + 141 = 2{,}150$, which accounts for every adult. The script checks the three equations. The general rule is that two binnings with the same edges differ only by the counts at the edges, so counting the values that sit exactly on each edge is the quickest audit of a binning.
+
+## Open questions
+
+- **How many of the 2019 deaths in the United States were of nonresidents?** The public-use multiple-cause mortality file records both the place of occurrence and the residence of each death. Counting 2019 deaths by occurrence and by residence from it would close the remaining 483 of Problem 2, or show that something else is involved.
+- **Did the age of household reference persons really shift between the two cycles?** The harmonized shares aged 60 and over are 22.3% and 25.5%. A design-based comparison using the examination weights and the survey's strata and clusters ([[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]) would say whether the shift is larger than sampling variation.
+- **How close are the weekly file's state totals to the final counts by state of residence?** Comparing each state's 2019 total with the final resident counts published by NCHS would show which states gain or lose most from counting by place of occurrence, as states with large medical centers near a border might.
+
+## Where it leads
+
+Every join in this article was written by hand for one question. Organizations that join the same sources every day build systems that do it on a schedule, store the results in warehouses designed around keys like these, and record exactly which data each result came from. [[data-engineering|Data Engineering]] introduces those systems from an analyst's point of view, from file formats to pipelines and hashes.
 
 ## In Python
 
@@ -146,5 +184,6 @@ The numbers in this article are computed by `tools/experiments/data-science/enri
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018 Data Documentation, Codebook, and Frequencies: Demographic Variables and Sample Weights (DEMO_J)*. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm
 - National Center for Health Statistics (2021). *Weekly Counts of Deaths by State and Select Causes, 2014–2019*. data.cdc.gov, dataset 3yf8-kanr. https://data.cdc.gov/d/3yf8-kanr
 - pandas development team (2024). pandas.DataFrame.merge. *pandas 2.2 API reference*. https://pandas.pydata.org/pandas-docs/version/2.2/reference/api/pandas.DataFrame.merge.html
+- pandas development team (2026). pandas.DataFrame.merge. *pandas 3.1.1 API reference* (consulted 23 November 2026). https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html
 - U.S. Census Bureau, Population Division (2019). *Annual Estimates of the Resident Population for the United States, Regions, States, and Puerto Rico: April 1, 2010 to July 1, 2019* (Vintage 2019), file nst-est2019-alldata.csv. https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/
 - Wickham, H. (2014). Tidy data. *Journal of Statistical Software*, 59(10), 1–23. https://doi.org/10.18637/jss.v059.i10

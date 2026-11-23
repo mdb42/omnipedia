@@ -217,3 +217,129 @@ out['sim'] = summary
 out['sim_rate'] = RATE
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(x, nd):
+    """Round half up from the exact binary value of x."""
+    return float(Decimal(float(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+print('pandas', pd.__version__, 'numpy', np.__version__)
+
+print('\n-- Body: pandas still returns 2**-260 for a stored zero --')
+assert z['BPXDI1']['raw_eq0'] == 0 and z['BPXDI1']['tiny'] == 134 and float(v) == 2.0 ** -260
+
+print('\n-- Body: self-reported weight and pregnancy --')
+preg = demo.set_index('SEQN').RIDEXPRG
+mw = m.assign(preg=m.SEQN.map(preg))
+kw = okw & (m.RIAGENDR == 2)
+kw_np = kw & (mw.preg != 1)
+gap_all = (w_self - m.BMXWT)[kw].mean(); gap_np = (w_self - m.BMXWT)[kw_np].mean()
+n_preg = int((kw & (mw.preg == 1)).sum())
+print('women: gap %.2f kg (n %d); without the %d pregnant at exam %.2f kg' % (gap_all, int(kw.sum()), n_preg, gap_np))
+bodyp = dict(n_preg=n_preg, gap_all=rhu(gap_all, 2), gap_np=rhu(gap_np, 2))
+print(bodyp)
+dpreg = (w_self - m.BMXWT)[kw & (mw.preg == 1)]
+print('pregnant women: mean gap %.2f kg' % dpreg.mean())
+bodyp['gap_preg'] = rhu(dpreg.mean(), 2)
+
+print('\n-- Worked problem 1: what mean imputation does to the spread, exactly --')
+rng = np.random.default_rng(0)
+miss = rng.random(n) < P['MCAR']
+obs = ~miss
+mobs, nn = int(obs.sum()), n
+y = sbp.copy(); y[miss] = sbp[obs].mean()
+lhs = y.var(ddof=1); rhs = (mobs - 1) / (nn - 1) * sbp[obs].var(ddof=1)
+print('seed 0 MCAR: m = %d of n = %d; var after imputation %.4f, (m-1)/(n-1) s_obs^2 %.4f' % (mobs, nn, lhs, rhs))
+assert abs(lhs - rhs) / rhs < 1e-12
+cov_imp = math.fsum((age - age.mean()) * (y - y.mean())) / (nn - 1)
+cov_obs_part = math.fsum((age[obs] - age.mean()) * (sbp[obs] - sbp[obs].mean())) / (nn - 1)
+assert abs(cov_imp - cov_obs_part) < 1e-9
+pred = dict(sd=truth['sd'] * math.sqrt(0.7), r=truth['r'] * math.sqrt(0.7), slope=truth['slope'] * 0.7)
+print('approximations with p = 0.3: sd %.2f r %.3f slope %.3f' % (pred['sd'], pred['r'], pred['slope']))
+med = summary['MCAR']['mean imputation']
+print('medians over 30 runs: sd %.2f r %.3f slope %.3f' % (med['sd']['med'], med['r']['med'], med['slope']['med']))
+wp1 = dict(sd=rhu(pred['sd'], 2), r=rhu(pred['r'], 3), slope=rhu(pred['slope'], 3))
+print(wp1)
+
+print('\n-- Worked problem 2: complete cases under MAR on age --')
+keep = 1 - P['MAR']
+exp_mean = math.fsum(sbp * keep) / math.fsum(keep)
+xm = math.fsum(age * keep) / math.fsum(keep)
+exp_slope = math.fsum(keep * (age - xm) * sbp) / math.fsum(keep * (age - xm) ** 2)
+print('expected complete-case mean %.2f (median of runs %.2f); expected slope %.3f (median %.3f)' % (
+    exp_mean, summary['MAR']['complete cases']['mean']['med'], exp_slope, summary['MAR']['complete cases']['slope']['med']))
+wp2 = dict(mean=rhu(exp_mean, 2), slope=rhu(exp_slope, 3))
+# the same weighted slope with a quadratic term: the age curve bends
+b2, b1q, b0q = np.polyfit(age, sbp, 2)
+print('quadratic fit to the complete data: %.5f age^2 + %.3f age + %.2f' % (b2, b1q, b0q))
+wp2['quad'] = rhu(b2, 5)
+by_dec = pd.Series(sbp).groupby(pd.cut(age, [17, 29, 39, 49, 59, 69, 80]), observed=True).mean()
+print('mean sbp by age band', by_dec.round(1).tolist())
+print(wp2)
+
+print('\n-- Worked problem 3: is the real missingness MCAR? chi-square tests --')
+def chi2_sf(x, df):
+    if df == 1:
+        return math.erfc(math.sqrt(x / 2))
+    if df == 3:
+        return math.erfc(math.sqrt(x / 2)) + math.sqrt(2 * x / math.pi) * math.exp(-x / 2)
+    raise ValueError
+
+
+def chi2_table(sizes, misses):
+    sizes = np.asarray(sizes, float); misses = np.asarray(misses, float)
+    obs_t = np.vstack([misses, sizes - misses])
+    rowp = obs_t.sum(1) / obs_t.sum()
+    expd = np.outer(rowp, sizes)
+    return math.fsum(((obs_t - expd) ** 2 / expd).ravel()), expd
+
+
+x_age, e_age = chi2_table(tab['size'], tab['sum'])
+x_sex, e_sex = chi2_table(sx['size'], sx['sum'])
+p_age, p_sex = chi2_sf(x_age, 3), chi2_sf(x_sex, 1)
+print('age groups: X2 = %.2f, df 3, p = %.5f; smallest expected count %.1f' % (x_age, p_age, e_age.min()))
+print('sex: X2 = %.2f, df 1, p = %.3f' % (x_sex, p_sex))
+try:
+    from scipy import stats
+    assert abs(stats.chi2.sf(x_age, 3) - p_age) < 1e-12 and abs(stats.chi2.sf(x_sex, 1) - p_sex) < 1e-12
+except ImportError:
+    pass
+wp3 = dict(x_age=rhu(x_age, 2), p_age=rhu(p_age, 4), x_sex=rhu(x_sex, 2), p_sex=rhu(p_sex, 2), emin=rhu(e_age.min(), 1))
+print(wp3)
+
+print('\n-- Worked problem 4: the national row pins the suppressed total --')
+wp4 = {}
+for col, r in sup.items():
+    hidden = r['us'] - r['known']
+    wp4[col.split(' (')[0]] = dict(hidden=hidden, cells=r['suppressed'], mean=rhu(hidden / r['suppressed'], 2),
+                                  within=r['suppressed'] <= hidden <= 9 * r['suppressed'])
+print(wp4)
+assert bodyp == dict(n_preg=53, gap_all=-1.29, gap_np=-1.2, gap_preg=-5.91)
+assert mobs == 3682 and nn == 5247
+assert wp1 == dict(sd=16.84, r=0.407, slope=0.369)
+assert (rhu(med['sd']['med'], 2), rhu(med['r']['med'], 3), rhu(med['slope']['med'], 3)) == (16.81, 0.408, 0.368)
+assert wp2 == dict(mean=123.03, slope=0.519, quad=0.0015)
+assert [rhu(v, 1) for v in by_dec] == [113.2, 117.0, 122.0, 130.1, 134.3, 139.8]
+assert wp3 == dict(x_age=17.19, p_age=0.0006, x_sex=2.54, p_sex=0.11, emin=19.7)
+assert wp4 == {'Septicemia': dict(hidden=4933, cells=1215, mean=4.06, within=True),
+               'Alzheimer disease': dict(hidden=2792, cells=504, mean=5.54, within=True),
+               'Influenza and pneumonia': dict(hidden=4875, cells=1039, mean=4.69, within=True)}
+print('review checks passed')
+
+print('\n-- Worked problem 4, week by week: is the national row additive, and how many weeks have one suppressed cell? --')
+yy = w[w['MMWR Year'] == 2019]
+st52 = yy[~yy['Jurisdiction of Occurrence'].isin(['United States', 'Puerto Rico'])]
+us_wk = yy[yy['Jurisdiction of Occurrence'] == 'United States'].set_index('MMWR Week')
+add_all = (st52.groupby('MMWR Week')['All  Cause'].sum() == us_wk['All  Cause']).all()
+one_sup = st52.groupby('MMWR Week').flag_sept.apply(lambda s: int(s.notna().sum()))
+print('all-cause additive in every 2019 week:', bool(add_all), '; weeks with exactly one suppressed septicemia cell:', int((one_sup == 1).sum()))
+known_wk = st52.groupby('MMWR Week')['Septicemia (A40-A41)'].sum()
+rec = (us_wk['Septicemia (A40-A41)'] - known_wk)[one_sup == 1]
+print('recovered single cells (deaths):', sorted(rec.astype(int).tolist())[:10])
+assert bool(add_all) and int((one_sup == 1).sum()) == 0
+print('review checks passed (weekly)')

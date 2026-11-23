@@ -178,3 +178,84 @@ print('keys', len(reduced), 'agrees with groupby:', reduced == check)
 out['mapreduce'] = dict(keys=len(reduced), agree=reduced == check, pairs=len(pairs))
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(x, nd):
+    """Round half up from the exact binary value of x."""
+    return float(Decimal(float(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+print('pandas', pd.__version__, 'numpy', np.__version__)
+print('CSV round trip under this version: %d of %d ratio values differ' % (ndiff, int(both_ok.sum())))
+print('types read back:', after['sex'], after['exam_date'])
+assert int(both_ok.sum()) == 4899
+if pd.__version__.startswith('2.2'):
+    assert ndiff == 384 and after['sex'] == 'object' and rhu(maxrel * 1e17, 1) == 8.3
+if pd.__version__.startswith('3.1'):
+    assert ndiff == 0 and after['sex'] == 'str'
+
+print('\n-- Worked problem 1: how many digest bits should change? --')
+def table_digest(df):
+    return hashlib.sha256(df.to_csv(index=False, lineterminator='\n').encode()).hexdigest()
+
+
+bits = []
+for i in range(30):
+    d2 = wd.copy()
+    d2.loc[i, 'allcause'] += 1
+    bits.append(bin(int(h1, 16) ^ int(table_digest(d2), 16)).count('1'))
+bits = np.array(bits)
+q1, med, q3 = np.percentile(bits, [25, 50, 75])
+print('30 single-count changes: bits differing median %.1f, IQR %.1f-%.1f, range %d-%d' % (med, q1, q3, bits.min(), bits.max()))
+assert table_digest(wd) == h1 and bits[0] == diff_bits == 130
+wp1 = dict(med=rhu(med, 1), q1=rhu(q1, 2), q3=rhu(q3, 2), lo=int(bits.min()), hi=int(bits.max()))
+print(wp1)
+# Binomial(256, 1/2): mean 128, sd 8; probability of 130 or more differing bits, exactly
+p_ge130 = math.fsum(math.comb(256, k) for k in range(130, 257)) / 2 ** 256
+print('P(X >= 130) = %.4f' % p_ge130)
+wp1['p_ge130'] = rhu(p_ge130, 3)
+
+print('\n-- Worked problem 2: a combiner shrinks the shuffle --')
+r19 = raw[raw['MMWR Year'] == 2019]
+tasks = [r19[(r19['MMWR Week'] - 1) // 13 == t] for t in range(4)]
+partial = []
+for task in tasks:                                    # each map task sums its own records by key
+    acc = defaultdict(int)
+    for j_, d in task[['Jurisdiction of Occurrence', 'All  Cause']].itertuples(index=False):
+        acc[j_] += int(d)
+    partial.extend(acc.items())
+combined = defaultdict(int)
+for k, v in partial:                                  # reduce the partial sums
+    combined[k] += v
+print('records per task', [len(t) for t in tasks], 'pairs shuffled with a combiner', len(partial), 'without', len(pairs))
+assert dict(combined) == {k: int(v) for k, v in reduced.items()}
+wp2 = dict(tasks=[len(t) for t in tasks], shuffled=len(partial), without=len(pairs))
+print(wp2)
+
+print('\n-- Worked problem 3: bytes of a file against content of a table --')
+rewritten = raw.to_csv(index=False, lineterminator='\n').encode()
+same_bytes = rewritten == text
+h_file_old = hashlib.sha256(text).hexdigest(); h_file_new = hashlib.sha256(rewritten).hexdigest()
+re_read = pd.read_csv(io.BytesIO(rewritten))
+canon2 = pd.DataFrame({'state': re_read['Jurisdiction of Occurrence'], 'year': re_read['MMWR Year'].astype(int),
+                       'week': re_read['MMWR Week'].astype(int), 'allcause': re_read['All  Cause'],
+                       'cancer': re_read['Malignant neoplasms (C00-C97)']}).sort_values(['state', 'year', 'week']).reset_index(drop=True)
+print('rewritten file: %d bytes (original %d), identical bytes: %s; file digests equal: %s; table digests equal: %s' % (
+    len(rewritten), len(text), same_bytes, h_file_old == h_file_new, table_digest(canon2) == h1))
+first_line_diff = next(i for i, (a, b) in enumerate(zip(text.decode().splitlines(), rewritten.decode().splitlines())) if a != b)
+print('first differing line', first_line_diff)
+print(' original :', text.decode().splitlines()[first_line_diff][:120])
+print(' rewritten:', rewritten.decode().splitlines()[first_line_diff][:120])
+assert not same_bytes and h_file_old != h_file_new and table_digest(canon2) == h1 == distdata.WEEKLY_SHA
+wp3 = dict(bytes=len(rewritten), line=first_line_diff)
+print(wp3)
+assert wp1 == dict(med=129.0, q1=121.5, q3=134.75, lo=112, hi=141, p_ge130=0.426)
+assert wp2 == dict(tasks=[702, 702, 702, 702], shuffled=216, without=2808)
+assert wp3 == dict(bytes=2717713, line=1)
+assert (rhu(128 - 0.674 * 8, 1), rhu(128 + 0.674 * 8, 1)) == (122.6, 133.4)
+assert len(r19) == 2808 and len(r19['Jurisdiction of Occurrence'].unique()) == 54
+print('review checks passed')
