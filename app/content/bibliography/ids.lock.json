@@ -1952,7 +1952,7 @@
     "noble-2018-algorithms-oppression-how-search-engines-reinforce": ["what-is-information-retrieval:13fc63a383"],
     "nocedal-2006-numerical-optimization": ["constraint-handling-in-evolutionary-algorithms:a825c0ddea"],
     "nogueira-2019-document-expansion-by-query-prediction": ["generative-retrieval:222aaecd33", "learned-sparse-retrieval:222aaecd33", "query-expansion:222aaecd33"],
-    "nogueira-2019-from-doc2query-doctttttquery": ["generative-retrieval:cffc518c92", "learned-sparse-retrieval:cffc518c92"],
+    "nogueira-2019-from-doc2query-doctttttquery": ["generative-retrieval:79784ef452", "learned-sparse-retrieval:79784ef452"],
     "nogueira-2019-multi-stage-document-ranking-bert": ["cross-encoder-reranking:4354b90be1", "multi-stage-ranking:4354b90be1", "neural-ranking-and-hybrid-retrieval:4354b90be1"],
     "nogueira-2019-passage-re-ranking-bert": ["cross-encoder-reranking:94404adb3b", "history-of-information-retrieval:94404adb3b", "how-web-search-answers-a-query:94404adb3b", "learning-to-rank:94404adb3b", "multi-stage-ranking:94404adb3b", "neural-ranking-and-hybrid-retrieval:94404adb3b", "search-engine-architecture:94404adb3b"],
     "nogueira-2020-document-ranking-pretrained-sequence-sequence-model": ["multi-stage-ranking:e1afa18785"],

@@ -217,6 +217,6 @@ Learned sparse vectors keep one weight per term. [[late-interaction-and-colbert|
 - Lin, J. (2021). A proposed conceptual framework for a representational approach to information retrieval. *SIGIR Forum*, 55(2), 1–29. https://doi.org/10.1145/3527546.3527552. arXiv:2110.01529.
 - Lin, J., and Ma, X. (2021). A few brief notes on DeepImpact, COIL, and a conceptual framework for information retrieval techniques. arXiv:2106.14807.
 - Naver (n.d.). *naver/splade-cocondenser-ensembledistil*. Model card and configuration at revision `49cf4c7b0db5b870a401ddf5e2669993ef3699c7`. https://huggingface.co/naver/splade-cocondenser-ensembledistil (accessed 18 November 2026).
-- Nogueira, R., and Lin, J. (2019). From doc2query to docTTTTTquery. Technical report, University of Waterloo. https://cs.uwaterloo.ca/~jimmylin/publications/Nogueira_Lin_2019_docTTTTTquery-v2.pdf
+- Nogueira, R., and Lin, J. (2019). From doc2query to docTTTTTquery. Unpublished report, version 2, 7 December 2019. https://cs.uwaterloo.ca/~jimmylin/publications/Nogueira_Lin_2019_docTTTTTquery-v2.pdf
 - Nogueira, R., Yang, W., Lin, J., and Cho, K. (2019). Document expansion by query prediction. arXiv:1904.08375.
 - Paria, B., Yeh, C.-K., Yen, I. E.-H., Xu, N., Ravikumar, P., and Póczos, B. (2020). Minimizing FLOPs to learn efficient sparse representations. In *International Conference on Learning Representations (ICLR 2020)*. arXiv:2004.05665.
