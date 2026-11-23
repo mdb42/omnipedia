@@ -1,6 +1,6 @@
 """Numbers for the Library article exploratory-data-analysis.
 
-A systematic first look at a table of NHANES 2017-2018 adults joined from nine public files
+A systematic first look at a table of NHANES 2017-2018 adults joined from ten public files
 (exploredata.adults(): demographics, blood pressure, body measures, glycohemoglobin, total and
 HDL cholesterol, C-reactive protein, blood metals, smoking and prescription medicines).
 Deterministic.

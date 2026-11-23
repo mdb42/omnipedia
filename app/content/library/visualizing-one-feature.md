@@ -31,7 +31,7 @@ The kernel's shape matters little. The bandwidth matters a great deal, in the sa
 
 ### Choosing the bandwidth
 
-Rules of thumb set $h$ from the spread of the data and the sample size, shrinking it like $n^{-1/5}$, the rate that balances bias and variance for a smooth density (Silverman, 1986, §3.3). Two are in common use. With $s$ the sample standard deviation and IQR the interquartile range:
+Rules of thumb set $h$ from the spread of the data and the sample size, shrinking it like $n^{-1/5}$, the rate that balances bias and variance for a smooth density (Silverman, 1986, ch. 3). Two are in common use. With $s$ the sample standard deviation and IQR the interquartile range:
 
 - **Scott's factor**, as SciPy implements it and seaborn uses by default: $h = s\,n^{-1/5}$.
 - **Silverman's rule of thumb**: $h = 0.9 \min(s, \mathrm{IQR}/1.34)\, n^{-1/5}$ (Silverman, 1986, eq. 3.31). The IQR term protects against a standard deviation inflated by a long tail or outliers, and the factor 0.9 makes the rule smaller, which suits densities that are not normal.
