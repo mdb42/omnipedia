@@ -194,7 +194,7 @@ The cross-validation curve's minimum is an optimistic estimate of the chosen mod
 
 ### Choosing among model families
 
-The same principles apply when the candidates are different methods. On the diabetes data, 10-fold cross-validated $R^2$ was 0.484 for the ten-input linear regression, 0.443 for a [[random-forests|random forest]] and 0.342 for the best pruned [[regression-trees|regression tree]], with the same folds. Here the simplest model also predicts best. Where several models are close, cross-validated error is one input to the choice; others are the cost of collecting the inputs, whether the predictions are plausible, and how the model will be explained and maintained. A model that predicts negative values for a quantity that cannot be negative, or relies on a measurement unavailable at prediction time, should be rejected whatever its score.
+The same principles apply when the candidates are different methods. On the diabetes data, 10-fold cross-validated $R^2$ was 0.484 for the ten-input linear regression, 0.443 for a [[random-forests|random forest]] and 0.332 for the best pruned [[regression-trees|regression tree]] (its pruning chosen inside each fold), with the same folds. Here the simplest model also predicts best. Where several models are close, cross-validated error is one input to the choice; others are the cost of collecting the inputs, whether the predictions are plausible, and how the model will be explained and maintained. A model that predicts negative values for a quantity that cannot be negative, or relies on a measurement unavailable at prediction time, should be rejected whatever its score.
 
 ### Selection versus shrinkage
 
