@@ -213,7 +213,7 @@ The [[relevance-feedback|relevance feedback]] article's interactive plane shows 
 
 ## When to apply it
 
-Pseudo-relevance feedback helps queries whose initial results are good and hurts queries whose initial results are poor. So the ideal system would apply it selectively. **Query performance prediction** estimates, without judgments, how good a query's initial results are. One example is the clarity score of Cronen-Townsend, Zhou, and Croft (2002). It measures how different the language of the top documents is from the collection as a whole. Such predictions can decide whether to apply feedback or how strongly to weight it.
+Pseudo-relevance feedback improves average effectiveness, but it can greatly degrade the performance of some individual queries (Cronen-Townsend, Zhou, and Croft, 2004). So the ideal system would apply it selectively. A common premise is that it helps queries whose initial results are good and hurts those whose initial results are poor. **Query performance prediction** estimates, without judgments, how good a query's initial results are. One example is the clarity score of Cronen-Townsend, Zhou, and Croft (2002). It measures how different the language of the top documents is from the collection as a whole. Such predictions can decide whether to apply feedback or how strongly to weight it. On Cranfield, however, the change in average precision from the expansion used here showed no detectable association with the initial ranking's average precision, nor with any of several predictors, and gates built on them did not beat expanding every query; [[query-performance-prediction|Query Performance Prediction]] reports the measurement.
 
 In practice, predictions are noisy enough that many systems apply feedback uniformly with conservative settings, accepting some losses for the average gain. The Cranfield grouping above illustrates why. Even knowing the true number of relevant documents in the top 10, which no predictor does, separates the winners from the losers only weakly.
 
@@ -271,6 +271,7 @@ Feedback of either kind learns new words only after a first retrieval, from docu
 - Abdul-Jaleel, N., Allan, J., Croft, W. B., Diaz, F., Larkey, L., Li, X., Smucker, M. D., and Wade, C. (2004). UMass at TREC 2004: Novelty and HARD. In *Proceedings of TREC 2004*.
 - Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306.
+- Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2004). A framework for selective query expansion. In *Proceedings of CIKM 2004*, 236–237.
 - Lavrenko, V., and Croft, W. B. (2001). Relevance-based language models. In *Proceedings of SIGIR 2001*, 120–127.
 - Lin, J. (2018). The neural hype and comparisons against weak baselines. *SIGIR Forum*, 52(2), 40–51.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 11. Cambridge University Press.

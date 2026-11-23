@@ -309,7 +309,8 @@ for k in MAIN + ['ClarityU@10']:
     BOOT[k] = (pr, ke)
     print(f'{k:11s} Pearson 95% [{np.percentile(pr, 2.5):.3f}, {np.percentile(pr, 97.5):.3f}]  '
           f'Kendall 95% [{np.percentile(ke, 2.5):.3f}, {np.percentile(ke, 97.5):.3f}]')
-DIFFS = [('ClarityU@10', 'Clarity'), ('NQC@100', 'AvIDF'), ('Clarity', 'AvIDF'), ('NQC@100', 'Clarity'), ('WIG@5', 'NQC@100')]
+DIFFS = [('ClarityU@10', 'Clarity'), ('NQC@100', 'AvIDF'), ('Clarity', 'AvIDF'), ('NQC@100', 'Clarity'), ('WIG@5', 'NQC@100'),
+         ('NQC@100', 'MaxSCQ'), ('WIG@5', 'MaxSCQ'), ('WIG@5', 'Clarity'), ('ClarityU@10', 'WIG@5'), ('ClarityU@10', 'NQC@100')]
 for a, b in DIFFS:
     d = BOOT[a][1] - BOOT[b][1]
     print(f'Kendall {a} - {b}: {COR[a][2] - COR[b][2]:.3f}, 95% [{np.percentile(d, 2.5):.3f}, {np.percentile(d, 97.5):.3f}],'
@@ -515,7 +516,9 @@ for k, sh in (('Clarity@10', '0.129'), ('Clarity@50', '0.139'), ('ClarityU@50', 
     chk(COR[k][2], sh, k)
 chk(COR['Clarity'][2], '0.140'); chk(COR['ClarityU@10'][2], '0.276')
 for (a, b), sh in zip(DIFFS, (('0.136', '0.042', '0.231'), ('0.171', '0.032', '0.310'), ('-0.047', None, '0.158'),
-                              ('0.118', '0.004', '0.230'), ('0.012', '-0.029', '0.053'))):
+                              ('0.118', '0.004', '0.230'), ('0.012', '-0.029', '0.053'), ('0.073', '-0.044', '0.190'),
+                              ('0.086', '-0.033', '0.207'), ('0.130', '0.023', '0.235'), ('0.005', '-0.085', '0.094'),
+                              ('0.018', '-0.070', '0.105'))):
     d = BOOT[a][1] - BOOT[b][1]
     vals = (COR[a][2] - COR[b][2], pct(d, 2.5), pct(d, 97.5))
     if sh[1] is None:
@@ -528,7 +531,7 @@ chk(fmean(prf_ap.values()), '0.3243'); chk(fmean(DV), '0.0177')
 assert sum(1 for v in DV if v > 1e-9) == 127 and sum(1 for v in DV if v < -1e-9) == 91
 for k in ['AvIDF', 'AvSCQ', 'MaxSCQ', 'QS', 'Clarity', 'ClarityU@10', 'WIG@5', 'NQC@100', 'BM25 AP', 'NegDrift']:
     t_, lo, hi = TAU_D[k]
-    assert lo < 0 < hi, k
+    assert lo < 0 < hi and -0.17 < lo and hi < 0.17, k     # the page: every interval inside -0.17 to 0.17
     for v in (t_, lo, hi):
         SHOWN.append((half_up(v, 3), 'tau with change ' + k))
 chk(fmean(DV[X['WIG@5'] <= np.percentile(X['WIG@5'], 20)]), '0.0296')
@@ -556,6 +559,16 @@ assert WLT['Clarity'] == (4, 24, 2) and WLT['ClarityU@10'] == (10, 20, 0) and WL
 assert WLT['NQC@100'] == (11, 15, 4) and WLT['NegDrift'] == (0, 13, 17) and WLT['BM25 AP'] == (0, 10, 20)
 assert WLT['oracle'] == (30, 0, 0)
 assert all(WLT[k][0] < 15 for k in GATES)   # no gate better than always expanding in a majority of splits
+# query 134 read through BM25's list
+top134 = ranked(bm25_scores('134'))
+assert top134[0] == '1028' and C.qrels['134'].get('1028', 0) > 0
+chk(P['WIG@5']['134'], '1.673'); chk(fmean(X['WIG@5']), '2.221'); chk(P['NQC@100']['134'], '0.085')
+chk(fmean(X['NQC@100']), '0.111')
+# improvements over the full ranking, as the pseudo-relevance-feedback page counts them
+full_up = sum(1 for q in qids if C.ap(prf_detail.prf(C.queries[q])[0], C.qrels[q])
+              > C.ap(ranked(bm25_scores(q)), C.qrels[q]) + 1e-9)
+assert full_up == 128, full_up
+assert int(np.sum(X['WIG@5'] <= np.percentile(X['WIG@5'], 20))) == 45
 # Problem 2
 chk(P['Clarity']['2'], '2.101'); chk(base_ap['2'], '0.223')
 for t, sh in (('structur', '4.290'), ('aircraft', '3.587'), ('high', '0.949'), ('speed', '0.923'), ('flight', '0.746'),
