@@ -209,7 +209,7 @@ for i in perm.importances_mean.argsort()[::-1][:5]:
 - Amit, Y., and Geman, D. (1997). Shape quantization and recognition with randomized trees. *Neural Computation*, 9(7), 1545–1588.
 - Breiman, L. (1996a). Bagging predictors. *Machine Learning*, 24(2), 123–140.
 - Breiman, L. (1996b). *Out-of-bag estimation* [Technical report]. Department of Statistics, University of California, Berkeley.
-- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. Quotations and section and theorem numbers follow the technical report version (Statistics Department, University of California, Berkeley, January 2001).
+- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
 - Friedman, J. H. (1991). Multivariate adaptive regression splines. *The Annals of Statistics*, 19(1), 1–67.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning* (2nd ed.). Springer.
 - Ho, T. K. (1998). The random subspace method for constructing decision forests. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 20(8), 832–844.

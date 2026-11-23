@@ -264,7 +264,7 @@ pruned = DecisionTreeRegressor(min_samples_leaf=5, random_state=0, ccp_alpha=bes
 print(pruned.get_n_leaves())                                 # 4
 ```
 
-`ccp_alpha` applies the pruning after the tree is grown; `max_depth`, `min_samples_split` and `min_samples_leaf` are the stopping rules applied while it grows. Wrapping the search in `GridSearchCV` and that in `cross_val_score` gives the honest nested estimate. The code was run with scikit-learn 1.6.1; the classes and parameters it uses are unchanged in the 1.9.1 documentation (checked 23 November 2026). The numbers in this article are computed by `tools/experiments/data-science/regression-trees.py` in the site's repository.
+`ccp_alpha` applies the pruning after the tree is grown; `max_depth`, `min_samples_split` and `min_samples_leaf` are the stopping rules applied while it grows. Wrapping the search in `GridSearchCV` and that in `cross_val_score` gives a nested estimate, but with the candidate values of $\alpha$ taken from `path`, computed on all the data, it is the shortcut of Problem 3 (0.342); the honest version recomputes the pruning path inside each outer training fold, as the script does. The code was run with scikit-learn 1.6.1; the classes and parameters it uses are unchanged in the 1.9.1 documentation (checked 23 November 2026). The numbers in this article are computed by `tools/experiments/data-science/regression-trees.py` in the site's repository.
 
 ## References
 
