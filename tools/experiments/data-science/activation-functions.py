@@ -271,3 +271,31 @@ print(f'P4: GELU minimum at z = {zmin:.4f}, value {zmin * Phi(zmin):.4f}')
 assert rnd(zmin, 4) == -0.7518 and rnd(zmin * Phi(zmin), 4) == -0.17
 assert all(dgelu(t) < 0 for t in (-3.0, -5.0, -8.0))
 print('review pass: all assertions passed')
+
+# Fixes after the independent review: the sigmoid factors, and the error vectors themselves.
+fu = (1 / (grads['sigmoid/uniform']['norm'][0] / grads['sigmoid/uniform']['norm'][9])) ** (1 / 9)
+print(f'review fix: sigmoid/uniform factor per layer {fu:.2f}; ReLU/He layer 10 / layer 1 '
+      f'{grads["relu/he"]["norm"][9] / grads["relu/he"]["norm"][0]:.2f}')
+assert rnd(fu, 1) == 6.4 and rnd(grads['relu/he']['norm'][9] / grads['relu/he']['norm'][0], 1) == 3.1
+fd_, fw_, fw2_, m2in, m2h = [], [], [], [], []
+for s in range(30):
+    prm = nnet.init(sizes, 'glorot', np.random.default_rng(s))
+    P, cache = nnet.forward(prm, X, 'sigmoid')
+    dZ = (P - yb.reshape(-1, 1)) / len(yb)
+    dn = [None] * 10
+    for l in range(len(prm['W']) - 1, 0, -1):
+        dZ = (dZ @ prm['W'][l].T) * nnet.ACT['sigmoid'][1](cache['Z'][l - 1])
+        dn[l - 1] = np.linalg.norm(dZ)
+    dn = np.array(dn)
+    gr = nnet.backward(prm, cache, P, yb, 'sigmoid')
+    gn = np.array([np.linalg.norm(gr['W'][l]) for l in range(10)])
+    fd_.append(float(np.exp(np.mean(np.log(dn[1:] / dn[:-1])))))
+    fw_.append(float(np.exp(np.mean(np.log(gn[1:] / gn[:-1])))))
+    fw2_.append(float(np.exp(np.mean(np.log(gn[2:] / gn[1:-1])))))
+    m2in.append(float(np.mean(cache['A'][0] ** 2)))
+    m2h.append(float(np.mean([np.mean(a ** 2) for a in cache['A'][1:10]])))
+print(f'review fix: error factor {np.median(fd_):.2f}, weight-gradient factor {np.median(fw_):.2f} '
+      f'(layers 2-10: {np.median(fw2_):.2f}); second moments {np.median(m2in):.2f} and {np.median(m2h):.2f}')
+assert rnd(np.median(fd_), 2) == 4.28 and rnd(np.median(fw_), 1) == 3.9 and rnd(np.median(fw2_), 2) == 4.15
+assert rnd(np.median(m2in), 2) == 1.0 and rnd(np.median(m2h), 2) == 0.26
+print('review fixes: all assertions passed')

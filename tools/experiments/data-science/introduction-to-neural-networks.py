@@ -176,3 +176,10 @@ assert rnd(dev[0.1][0], 4) == 0.0062 and rnd(100 * dev[0.1][0] / dev[0.1][1], 1)
 assert rnd(dev[0.01][0] * 1e6, 1) == 6.8 and rnd(100 * dev[0.01][0] / dev[0.01][1], 3) == 0.048
 assert round(dev[0.1][0] / dev[0.01][0]) == 924
 print('review pass: all assertions passed')
+
+# Fix after the independent review: with direct input-output connections one hidden unit suffices.
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        hh = int(step(x1 + x2 - 1.5))
+        assert int(step(x1 + x2 - 2 * hh - 0.5)) == (x1 ^ x2)
+print('review fix: one hidden unit with skip connections computes XOR')

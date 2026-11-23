@@ -403,3 +403,21 @@ drelu = np.abs(nnet.forward(prmp, Xs30, 'relu')[0] - nnet.forward(prmr, Xs30, 'r
 print(f'P3: permuted and sign-flipped tanh network differs by {dperm:.1e}; rescaled ReLU network by {drelu:.1e}')
 assert dperm < 1e-12 and drelu < 1e-12
 print('review pass: all assertions passed')
+
+# Fixes after the independent review.
+from scipy.optimize import linprog  # noqa: E402
+sep_w = {k: 0 for k in range(3)}
+for s in range(30):
+    Xtr_w, _, _, ytr_w, _, _ = three_way(Xw, yw, s)
+    Xa_w = np.column_stack([Xtr_w, np.ones(len(ytr_w))])
+    for k in range(3):
+        ypm_w = np.where(ytr_w == k, 1.0, -1.0)
+        res_w = linprog(np.zeros(Xa_w.shape[1]), A_ub=-(ypm_w[:, None] * Xa_w), b_ub=-np.ones(len(ytr_w)),
+                        bounds=[(None, None)] * Xa_w.shape[1], method='highs')
+        sep_w[k] += int(res_w.status == 0)
+print('review fix: wine training parts, cultivar separable from the other two in', sep_w, 'of 30')
+assert sep_w == {0: 30, 1: 30, 2: 30}
+for N in (4, 8, 16, 32, 64):  # x = 1/4 is a knot, so the interpolant passes through the sine's peak
+    assert abs(N / 4 - round(N / 4)) == 0
+assert 2 / 4 != round(2 / 4)
+print('review fixes: all assertions passed')

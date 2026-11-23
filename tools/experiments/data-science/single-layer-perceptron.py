@@ -397,3 +397,26 @@ assert p3[8] == (10.812, 0.6231, 301.1, 15.0, 15.0, 17.0, 19)
 assert min(p3, key=lambda k: p3[k][2]) == 4
 assert rnd(np.linalg.norm(Xi, axis=1).max(), 2) == 7.27
 print('review pass: all assertions passed')
+
+# Fixes after the independent review.
+# Three collinear points labeled 1, 0, 1 are not linearly separable (LP feasibility of y(w x + b) >= 1).
+xc, yc = np.array([[0.0], [1.0], [2.0]]), np.array([1.0, -1.0, 1.0])
+res_c = linprog(np.zeros(2), A_ub=-(yc[:, None] * np.column_stack([xc, np.ones(3)])), b_ub=-np.ones(3),
+                bounds=[(None, None)] * 2, method='highs')
+assert res_c.status == 2
+# Any three non-collinear points are shattered: check every labeling of a triangle.
+tri = np.array([[0.0, 0.0], [1.0, 0.0], [0.3, 0.8]])
+for lab in itertools.product((-1.0, 1.0), repeat=3):
+    lab = np.array(lab)
+    res_t = linprog(np.zeros(3), A_ub=-(lab[:, None] * np.column_stack([tri, np.ones(3)])), b_ub=-np.ones(3),
+                    bounds=[(None, None)] * 3, method='highs')
+    assert res_t.status == 0
+# No line through the origin separates setosa on raw petals; their width/length ratios overlap.
+res_o = linprog(np.zeros(2), A_ub=-(yi[:, None] * Xi), b_ub=-np.ones(150), bounds=[(None, None)] * 2, method='highs')
+ratio = Xi[:, 1] / Xi[:, 0]
+rs, ro = ratio[iris.target == 0], ratio[iris.target != 0]
+print(f'review fix: through-origin LP status {res_o.status}; setosa ratios {rs.min():.3f}-{rs.max():.3f}, '
+      f'others {ro.min():.3f}-{ro.max():.3f}')
+assert res_o.status == 2 and (Xi > 0).all()
+assert (rnd(rs.min(), 3), rnd(rs.max(), 3), rnd(ro.min(), 3), rnd(ro.max(), 3)) == (0.067, 0.375, 0.244, 0.471)
+print('review fixes: all assertions passed')
