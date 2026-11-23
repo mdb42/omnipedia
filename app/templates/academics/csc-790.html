@@ -19,9 +19,8 @@
 <section id="topics">
     <h2>Topics</h2>
     <p>The course followed the sequence of Manning, Raghavan, and Schütze's <em>Introduction to
-       Information Retrieval</em>, building a working search engine one layer at a time. I am rewriting
-       my study notes as a page for each topic, each one leading to detailed articles on its concepts.
-       Topics without a link are still in progress.</p>
+       Information Retrieval</em>, building a working search engine one layer at a time. Each topic below
+       leads to a page of detailed articles on its concepts.</p>
     {#- Each topic links to its landing page once it exists (type: topic in
         app/content/wiki/). Planned slugs, in order:
         information-retrieval-foundations, text-processing-and-indexing, boolean-retrieval,
@@ -29,16 +28,16 @@
         text-clustering, web-crawling, topic-modeling.
         `topics` maps slug -> exists, so links appear automatically. -#}
     {% set outline = [
-        ('information-retrieval-foundations', 'Foundations', 'What retrieval systems do and how a search engine is put together.'),
-        ('text-processing-and-indexing', 'Text processing and indexing', 'Tokenization, normalization, stemming, and the inverted index.'),
-        ('boolean-retrieval', 'Boolean retrieval', 'Posting list intersection, phrase queries, and query optimization.'),
-        ('vector-space-model', 'The vector space model', 'TF-IDF weighting and cosine similarity.'),
-        ('retrieval-evaluation', 'Evaluation', 'Precision, recall, MAP, and nDCG.'),
-        ('probabilistic-retrieval', 'Probabilistic retrieval', 'The Probability Ranking Principle, the Binary Independence Model, and BM25.'),
-        ('text-classification', 'Text classification', 'Naive Bayes and feature selection.'),
-        ('text-clustering', 'Clustering', 'K-means and cluster evaluation.'),
-        ('web-crawling', 'Web crawling', 'Crawler architecture, politeness, freshness, and PageRank.'),
-        ('topic-modeling', 'Topic modeling', 'LSI, pLSA, LDA, and evaluating topics.'),
+        ('information-retrieval-foundations', 'Foundations', 'What retrieval systems are for, why the problem is hard, where the field came from, and how a search engine is put together.'),
+        ('text-processing-and-indexing', 'Text processing and indexing', 'Decoding, tokenization, stop words, normalization, stemming, and spelling correction; building and compressing the inverted index.'),
+        ('boolean-retrieval', 'Boolean retrieval', 'The Boolean model, postings intersection and skip pointers, query optimization, phrase and proximity queries, and parsing query expressions.'),
+        ('vector-space-model', 'The vector space model', 'Zone scoring, TF-IDF and its variants, cosine similarity, efficient scoring, term-weighting constraints, and document similarity.'),
+        ('retrieval-evaluation', 'Evaluation', 'Test collections and relevance judgments, precision and recall, MAP and nDCG, assessor agreement, significance testing, and online experiments.'),
+        ('probabilistic-retrieval', 'Probabilistic retrieval', 'The Probability Ranking Principle, the Binary Independence Model, BM25, inference networks, and relevance feedback, compared on Cranfield.'),
+        ('text-classification', 'Text classification', 'Naive Bayes and its two event models, feature selection, micro- and macro-averaged evaluation, and vector space classifiers.'),
+        ('text-clustering', 'Clustering', 'The cluster hypothesis, k-means, model-based clustering with EM, hierarchical clustering, and measures of cluster quality.'),
+        ('web-crawling', 'Web crawling', 'Crawler architecture and politeness, duplicate detection, freshness, the deep web, distributed crawling, PageRank, and HITS.'),
+        ('topic-modeling', 'Topic modeling', 'LSI, pLSA, LDA and its inference, evaluating topics by perplexity and coherence, and later extensions.'),
     ] %}
     <ol class="topic-outline">
         {% for slug, name, desc in outline %}
@@ -72,9 +71,12 @@
         <p>Four assignments built a search engine from the ground up, and the Goodreads project reused
            their code:</p>
         <ul>
-            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW01">HW01</a>: an inverted index with tokenization and stemming.</li>
-            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW02">HW02</a>: Boolean query parsing and processing.</li>
-            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW03">HW03</a>: document similarity in the vector space model, with TF-IDF and sublinear weighting and parallel implementations.</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW01">HW01</a>: an inverted index with tokenization and stemming
+                (<a href="{{ url_for('wiki_article', slug='building-an-indexing-pipeline') }}">building an indexing pipeline</a>).</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW02">HW02</a>: Boolean query parsing and processing
+                (<a href="{{ url_for('wiki_article', slug='parsing-boolean-queries') }}">parsing Boolean queries</a>).</li>
+            <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW03">HW03</a>: document similarity in the vector space model, with TF-IDF and sublinear weighting and parallel implementations
+                (<a href="{{ url_for('wiki_article', slug='document-similarity') }}">document similarity</a>).</li>
             <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW04">HW04</a>: probabilistic ranking with the
                 <a href="{{ url_for('wiki_article', slug='binary-independence-model') }}">Binary Independence Model</a>.</li>
         </ul>
