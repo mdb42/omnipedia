@@ -131,3 +131,88 @@ for k in (2, 4, 5):
     print(f'  standardized, k = {k}: median ARI {np.median(vals):.3f}, IQR {np.quantile(vals, 0.25):.3f}-{np.quantile(vals, 0.75):.3f}')
 
 save('introduction-to-unsupervised-learning', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from collections import Counter  # noqa: E402
+
+
+def r1(v, d=1):
+    """Round half up at d decimals (for asserts on printed values)."""
+    from decimal import ROUND_HALF_UP, Decimal
+    return float(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# Worked problem 1: the best WCSS never rises with k; how far a few starts fall short of it
+print('  WP1: WCSS for k = 2..8 with 1, 20 and 1,000 starts (random_state 0)')
+best, w20, w1 = {}, {}, {}
+for k in range(2, 9):
+    best[k] = km(Z, k, n_init=1000).inertia_
+    w20[k] = km(Z, k, n_init=20).inertia_
+    w1[k] = km(Z, k, n_init=1).inertia_
+    print(f'    k = {k}: 1 start {w1[k]:.1f}, 20 starts {w20[k]:.1f}, 1,000 starts {best[k]:.1f}, '
+          f'20-start excess {w20[k] - best[k]:.1f}')
+assert all(best[k + 1] < best[k] for k in range(2, 8))
+assert all(w20[k] >= best[k] - 1e-9 for k in range(2, 9))
+assert all(w20[k + 1] < w20[k] for k in range(2, 8)) and all(w1[k + 1] < w1[k] for k in range(2, 8))
+assert abs(w20[3] - best[3]) < 1e-6
+assert [r1(w20[k]) for k in (4, 5, 6, 7, 8)] == [1174.1, 1102.3, 1038.6, 981.4, 939.3]
+assert r1(w20[4] - best[4]) == 5.4 and r1(w20[8] - best[8]) == 17.5
+assert [r1(w1[k]) for k in (4, 6)] == [1190.5, 1094.0]
+# Proof check on the data: splitting one point off a cluster lowers its WCSS by at least |x - mean|^2
+lab3 = km(Z, 3).labels_
+C0 = Z[lab3 == 0]
+x0 = C0[0]
+old = ((C0 - C0.mean(0)) ** 2).sum()
+rest = C0[1:]
+new = ((rest - rest.mean(0)) ** 2).sum()
+drop = ((x0 - C0.mean(0)) ** 2).sum()
+print(f'    split check: cluster WCSS {old:.3f}, after removing one point {new:.3f}, bound {old - drop:.3f}')
+assert new <= old - drop + 1e-9
+
+# Worked problem 2: why k = 2 is unstable
+print('  WP2: k = 2, which cultivar shares a cluster with cultivar 2')
+full2 = km(Z, 2).labels_
+tab2 = np.array([[int(((full2 == c) & (y == t)).sum()) for t in range(3)] for c in range(2)])
+tab2 = tab2[np.argsort(-tab2[:, 0])]
+print('    full data, rows clusters, columns cultivars:', tab2.tolist())
+assert tab2.tolist() == [[59, 54, 0], [0, 17, 48]]
+kinds, by = Counter(), {'2 with 1': [], '2 with 3': []}
+for s in range(50):
+    idx = np.random.default_rng(s).integers(0, n, n)
+    lab = km(Z[idx], 2, s).labels_
+    yy = y[idx]
+    maj = [int(np.bincount(lab[yy == t], minlength=2).argmax()) for t in range(3)]
+    key = '2 with 1' if maj[1] == maj[0] != maj[2] else ('2 with 3' if maj[1] == maj[2] != maj[0] else 'other')
+    kinds[key] += 1
+    if key in by:
+        by[key].append(ari(full2[idx], lab))
+print('    bootstrap partitions:', dict(kinds))
+med = {kk: float(np.median(v)) for kk, v in by.items()}
+print('    median ARI with the full-data clustering:', {kk: round(v, 3) for kk, v in med.items()})
+assert kinds == Counter({'2 with 1': 27, '2 with 3': 23})
+assert r1(med['2 with 1'], 3) == 0.977 and r1(med['2 with 3'], 3) == 0.406
+
+# Worked problem 3: the outlier list against the neighbor rank
+print('  WP3: five most isolated wines by distance to the k-th nearest other wine')
+Dsort = np.sort(Dm, 1)
+base5 = set((np.argsort(-Dsort[:, 5])[:5] + 1).tolist())
+tops = {}
+for k in range(1, 11):
+    tops[k] = (np.argsort(-Dsort[:, k])[:5] + 1).tolist()
+    print(f'    k = {k}: {tops[k]} (shared with k = 5: {len(base5 & set(tops[k]))})')
+assert base5 == {122, 70, 96, 74, 111}
+assert all(set(tops[k]) == base5 for k in range(3, 9))
+assert set(tops[1]) == {74, 122, 60, 111, 97} and set(tops[2]) == {122, 111, 74, 159, 97}
+D_ = Dm.copy()
+np.fill_diagonal(D_, np.inf)
+nn = {wn: [(int(i) + 1, r1(D_[wn - 1, i], 3)) for i in np.argsort(D_[wn - 1])[:2]] for wn in (70, 96)}
+print('    two nearest other wines of 70 and 96:', nn)
+assert nn == {70: [(79, 2.752), (96, 3.328)], 96: [(79, 2.971), (70, 3.328)]}
+mg = names.index('magnesium')
+print('    magnesium of wines 70, 79, 96:', X[[69, 78, 95], mg].tolist(), 'largest four:', np.sort(X[:, mg])[-4:].tolist())
+assert X[[69, 78, 95], mg].tolist() == [151.0, 136.0, 162.0]
+assert np.sort(X[:, mg])[-4:].tolist() == [136.0, 139.0, 151.0, 162.0]
+# silhouette range: |b - a| <= max(a, b) for nonnegative a, b
+assert np.all(np.abs(sil) <= 1)
+print('  review pass: all asserts passed')

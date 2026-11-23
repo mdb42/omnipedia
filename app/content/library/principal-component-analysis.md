@@ -1,8 +1,8 @@
 ---
 title: Principal Component Analysis
-summary: Replacing many correlated measurements with a few uncorrelated summaries that keep as much of their variation as possible. Principal components derived as eigenvectors of the covariance matrix and worked by hand for two wine measurements, the same components through the singular value decomposition, the proportion of variance explained and how many components to keep, why the inputs are usually standardized, loadings as correlations, and biplots, on the 13 measurements of the wine data.
+summary: Replacing many correlated measurements with a few uncorrelated summaries that keep as much of their variation as possible. Principal components derived as eigenvectors of the covariance matrix and worked by hand for two wine measurements, the same components through the singular value decomposition, the proportion of variance explained and how many components to keep, why the inputs are usually standardized, loadings as correlations, and biplots, on the 13 measurements of the wine data. Worked problems compare Pearson's line of closest fit with the two regression lines, show covariance-matrix PCA changing its answer when proline is recorded in grams, and follow one data-entry error through the components.
 tags: data science, unsupervised learning, principal component analysis, dimension reduction, eigenvectors, singular value decomposition, biplot
-topic: data-science
+topic: unsupervised-learning
 ---
 
 The wine data (Aeberhard and Forina, 1992) describe each of 178 wines by 13 chemical measurements. A scatter plot shows two of them at a time, and there are 78 such pairs, none of which shows more than a sliver of the data. Yet the measurements are far from independent. Total phenols and flavanoids have a correlation of 0.865, and flavanoids are correlated above 0.65 with three other measurements. When many measurements move together, a few well-chosen combinations of them can carry most of what they say. **Principal component analysis** (PCA) finds those combinations: new variables, called principal components, that are uncorrelated with each other and ordered so that the first has the largest possible variance, the second the largest possible variance among variables uncorrelated with the first, and so on. On the wine data, two components carry 55.4% of the variation in all 13 standardized measurements, enough to draw a map on which the three grape cultivars separate almost completely, although PCA was never told about them.
@@ -19,7 +19,7 @@ Any direction in the plane can be described by a unit vector $v = (v_1, v_2)$ wi
 
 Describing each wine by its two coordinates along these new axes, instead of its two original measurements, loses nothing: it is a rotation of the same points. What it gains is concentration. The first coordinate carries $1.865 / 2 = 93.2\%$ of the total variance, and the second only 6.8%. Keeping the first coordinate alone summarizes both measurements by a single number, the position of each wine along the long axis of the ellipse, and loses only the small spread across it. That is dimension reduction.
 
-Pearson (1901) introduced the method from this geometric side, as the problem of finding "lines and planes of closest fit to systems of points in space". Hotelling (1933) developed it independently, in a paper whose title gave the components their name. The geometric view and the variance view used here give the same answer, as shown below. Jolliffe and Cadima (2016) note that the method saw wide use only once computers made it practical for more than a handful of variables.
+Pearson (1901) introduced the method from this geometric side, as the problem of finding "lines and planes of closest fit to systems of points in space". Hotelling (1933) developed it from the variance side, in a paper whose title, "Analysis of a complex of statistical variables into principal components", gave the components their name. The geometric view and the variance view used here give the same answer, as shown below. Jolliffe and Cadima (2016, §1) note that the method became computationally feasible on data that were not trivially small only once electronic computers were widely available, decades later.
 
 ## Deriving the components
 
@@ -55,7 +55,9 @@ The second component maximizes $v^{\mathsf{T}} S v$ subject to $v^{\mathsf{T}} v
 
 $$2 S v - 2 \lambda v - \mu v_1 = 0.$$
 
-Multiply on the left by $v_1^{\mathsf{T}}$. The first term gives $2 v_1^{\mathsf{T}} S v = 2 \lambda_1 v_1^{\mathsf{T}} v = 0$, the second gives $0$ because $v_1^{\mathsf{T}} v = 0$, and the third gives $-\mu$, since $v_1^{\mathsf{T}} v_1 = 1$. So $\mu = 0$, and once again $S v = \lambda v$. The second component is the eigenvector with the second-largest eigenvalue, and the same argument continues: the $m$th principal component direction is $v_m$, the eigenvector of the $m$th largest eigenvalue, and its variance is $\lambda_m$.
+Multiply on the left by $v_1^{\mathsf{T}}$. The first term gives $2 v_1^{\mathsf{T}} S v = 2 \lambda_1 v_1^{\mathsf{T}} v = 0$, the second gives $0$ because $v_1^{\mathsf{T}} v = 0$, and the third gives $-\mu$, since $v_1^{\mathsf{T}} v_1 = 1$. So $\mu = 0$, and once again $S v = \lambda v$. The second component is therefore an eigenvector perpendicular to $v_1$, and its variance $v^{\mathsf{T}} S v = \lambda$ is largest for the eigenvector with the second-largest eigenvalue.
+
+The $m$th component works the same way, written out. It maximizes $v^{\mathsf{T}} S v$ subject to $v^{\mathsf{T}} v = 1$ and to being uncorrelated with each of the first $m - 1$ components, which, as above, means $v^{\mathsf{T}} v_k = 0$ for $k < m$ when those eigenvalues are positive. With multipliers $\mu_1, \dots, \mu_{m-1}$ the condition is $2 S v - 2 \lambda v - \sum_{k < m} \mu_k v_k = 0$. Multiplying on the left by $v_k^{\mathsf{T}}$ for one $k < m$ gives $2 \lambda_k v_k^{\mathsf{T}} v - 0 - \mu_k = 0$, since the $v_k$ are orthonormal, and $v_k^{\mathsf{T}} v = 0$, so $\mu_k = 0$ for every $k$. Again $S v = \lambda v$ with variance $\lambda$, and among the unit eigenvectors perpendicular to $v_1, \dots, v_{m-1}$ the largest variance is $\lambda_m$, attained by $v_m$. The maximum exists because a continuous function on the unit sphere, a closed and bounded set, attains its maximum, and the Lagrange condition holds at that maximum, so the eigenvector it singles out is the maximizer. [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]] (Theorem 3) proves the same conclusion for the first component without multipliers, from the spectral decomposition. When two eigenvalues are equal, any unit vector in their joint eigenspace is an equally good component, and the components are not unique.
 
 In the terms of James et al. (2021, §12.2.1), the entries of $v_m$ are the **loadings** of the $m$th component, and the values $z_{im} = \sum_j v_{jm} \tilde{x}_{ij}$, one per instance, are its **scores**. Stacking the eigenvectors as the columns of a $p \times p$ matrix $V$, all the scores at once are $T = \tilde{X} V$. Their covariance matrix is $V^{\mathsf{T}} S V$, which is diagonal with the eigenvalues on the diagonal: the scores are uncorrelated, and their variances are $\lambda_1, \dots, \lambda_p$.
 
@@ -77,7 +79,7 @@ The wine lies 1.30 units along the long axis, on the high-phenol side, and only 
 
 ## Variance explained
 
-The total variance of the data is the sum of the variances of the variables, the trace of $S$. The trace of a matrix equals the sum of its eigenvalues, so
+The total variance of the data is the sum of the variances of the variables, the trace of $S$. The trace of a symmetric matrix equals the sum of its eigenvalues ([[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]], Theorem 3, part 2), so
 
 $$\sum_{j=1}^{p} S_{jj} = \sum_{m=1}^{p} \lambda_m.$$
 
@@ -97,7 +99,7 @@ The 13 eigenvalues add up to 13. The remaining eight are 0.642, 0.551, 0.348, 0.
 
 ### The best low-dimensional approximation
 
-Pearson's view of the method now follows. Keep the first $M$ components and rebuild each instance from its $M$ scores, $\hat{x}_i = \sum_{m=1}^{M} z_{im} v_m$. Because the eigenvectors are orthonormal and the full set rebuilds the data exactly, the squared length of each centered instance splits into a part along the first $M$ directions and a residual part along the others. Summed over all instances and divided by $n - 1$, this gives
+Pearson's view of the method now follows. Keep the first $M$ components and rebuild each instance from its $M$ scores, $\hat{x}_i = \sum_{m=1}^{M} z_{im} v_m$. Because the eigenvectors are orthonormal and the full set rebuilds the data exactly, $\tilde{x}_i = \sum_{m=1}^{p} z_{im} v_m$, the squared length of each centered instance splits into a part along the first $M$ directions and a residual part along the others: $\lVert \tilde{x}_i \rVert^2 = \sum_{m=1}^{p} z_{im}^2$ and $\lVert \tilde{x}_i - \hat{x}_i \rVert^2 = \sum_{m > M} z_{im}^2$, the cross terms vanishing because $v_m^{\mathsf{T}} v_k = 0$ for $m \ne k$. Summed over all instances and divided by $n - 1$, each $\frac{1}{n-1}\sum_i z_{im}^2$ is the variance of the $m$th scores, $\lambda_m$, and this gives
 
 $$\underbrace{\sum_{m=1}^{p} \lambda_m}_{\text{total variance}} = \underbrace{\sum_{m=1}^{M} \lambda_m}_{\text{variance kept}} + \underbrace{\frac{1}{n - 1} \sum_{i=1}^{n} \lVert \tilde{x}_i - \hat{x}_i \rVert^2}_{\text{reconstruction error}},$$
 
@@ -167,11 +169,11 @@ That the cultivars separate is a property of these data, not a promise of PCA. T
 
 ## Computing PCA with the SVD
 
-Forming $\tilde{X}^{\mathsf{T}} \tilde{X}$ and finding its eigenvectors works, but software computes PCA from the **singular value decomposition** of the centered data matrix instead (Hastie et al., 2009, §14.5.1). Every $n \times p$ matrix can be written
+Forming $\tilde{X}^{\mathsf{T}} \tilde{X}$ and finding its eigenvectors works, but PCA is often computed from the **singular value decomposition** of the centered data matrix instead (Hastie et al., 2009, §14.5.1). Every $n \times p$ matrix can be written
 
 $$\tilde{X} = U D V^{\mathsf{T}},$$
 
-where $U$ is $n \times p$ with orthonormal columns, $D$ is diagonal with the singular values $d_1 \ge d_2 \ge \dots \ge d_p \ge 0$, and $V$ is $p \times p$ and orthogonal. Then
+where $U$ is $n \times p$ with orthonormal columns, $D$ is diagonal with the singular values $d_1 \ge d_2 \ge \dots \ge d_p \ge 0$, and $V$ is $p \times p$ and orthogonal (here $n \ge p$; [[svd-in-statistics|The Singular Value Decomposition in Statistics]] proves that the decomposition exists, Theorem 1). Then
 
 $$(n - 1) S = \tilde{X}^{\mathsf{T}} \tilde{X} = V D U^{\mathsf{T}} U D V^{\mathsf{T}} = V D^2 V^{\mathsf{T}},$$
 
@@ -181,7 +183,7 @@ $$T = \tilde{X} V = U D V^{\mathsf{T}} V = U D$$
 
 (Jolliffe and Cadima, 2016, §2a). The Academics section's [[latent-semantic-indexing|Latent Semantic Indexing]] derives the SVD itself from the eigendecomposition of $\tilde{X}^{\mathsf{T}}\tilde{X}$ and applies it to a term-document matrix, where the same low-rank approximation is used for retrieval; the difference is that LSI does not center the matrix.
 
-For the standardized wine data the singular values are 28.861, 21.023, 15.999, and so on down to 4.278. Squaring and dividing by $n - 1 = 177$ gives 4.706, 2.497, 1.446, ..., 0.103, the eigenvalues above, and the scores $UD$ agree with $\tilde{X} V$ to within $10^{-13}$ once signs are matched. The SVD route avoids forming $\tilde{X}^{\mathsf{T}}\tilde{X}$, which squares the condition number of the problem and loses accuracy when some components have very small variance, and for a large matrix it can be truncated to compute only the first few components.
+For the standardized wine data the singular values are 28.861, 21.023, 15.999, and so on down to 4.278. Squaring and dividing by $n - 1 = 177$ gives 4.706, 2.497, 1.446, ..., 0.103, the eigenvalues above, and the scores $UD$ agree with $\tilde{X} V$ to within $10^{-13}$ once signs are matched. The SVD route avoids forming $\tilde{X}^{\mathsf{T}}\tilde{X}$, which squares the condition number of the problem and loses accuracy when some components have very small variance, and for a large matrix it can be truncated to compute only the first few components. The eigendecomposition route is cheaper when there are many more instances than variables, since the $p \times p$ matrix is small, and libraries choose between them. scikit-learn's `PCA`, since version 1.5, uses the eigendecomposition of the covariance matrix by default when there are more than ten times as many rows as columns and fewer than 1,000 columns, which is the case for the wine data, and the SVD otherwise (scikit-learn developers, 2026; checked on version 1.6.1, where the default chooses the covariance route for the $178 \times 13$ wine matrix).
 
 ## Uses and limits
 
@@ -198,9 +200,40 @@ Its limitations follow from its definition:
 - **It is sensitive to outliers.** Variances are averages of squares, so a few extreme instances can pull a component toward themselves. Robust versions of PCA address this (Jolliffe and Cadima, 2016, §3c).
 - **Components need not mean anything.** They are uncorrelated summaries, not discovered causes. When the goal is to explain correlations by a small number of underlying traits, [[factor-analysis|factor analysis]] states that model explicitly, and the comparison there shows how its answers differ.
 
+## Worked problems
+
+The three problems extend the article on its own data: the geometric view of Pearson set against regression, the dependence of covariance-matrix PCA on units, and the effect of a single wrong value. The review-pass block of the article's script recomputes every number.
+
+**Problem 1 (Pearson's line is not a regression line).** For the standardized total phenols ($x$) and flavanoids ($y$), compare the first principal component's line with the least squares lines of $y$ on $x$ and of $x$ on $y$: their slopes, and the mean squared distances they leave, measured perpendicular to the line and vertically.
+
+*Approach.* A line through the origin at angle $\theta$ has unit direction $(\cos\theta, \sin\theta)$ and unit normal $(-\sin\theta, \cos\theta)$. A point's perpendicular distance to the line is its projection on the normal, so the mean squared perpendicular distance is the variance along the normal, $v^{\mathsf{T}} S v$ with $v$ the normal.
+
+*Solution.* With $S$ the $2 \times 2$ correlation matrix, the variance along the normal is
+$$\sin^2\theta + \cos^2\theta - 2 r \sin\theta \cos\theta = 1 - r \sin 2\theta.$$
+It is smallest at $\theta = 45°$, slope 1, where it equals $1 - r = 0.1354$, the second eigenvalue: the first component's line is the line of closest fit, as Pearson defined it. The regression of $y$ on $x$ has slope $r = 0.8646$, an angle of 40.85°. Its mean squared perpendicular distance is $1 - r \cdot 2r/(1 + r^2) = (1 - r^2)/(1 + r^2) = 0.1445$, larger, but its mean squared vertical distance is $1 - r^2 = 0.2525$, against $2(1 - r) = 0.2709$ for the component's line. The regression of $x$ on $y$, drawn in the same plane, has slope $1/r = 1.1567$ and the same perpendicular distance, 0.1445, by symmetry. So there are three different lines. Each regression minimizes the errors in one variable, treating the other as known exactly; the component treats the two variables symmetrically and minimizes the distance in both. The component's slope stays at 1 for any positive $r$, while the regression slopes are pulled toward 0 and toward infinity as $r$ falls, which is regression toward the mean. Neither answer is wrong: the regression line is right for predicting flavanoids from phenols, and the component is right for summarizing both by one number.
+
+**Problem 2 (covariance PCA changes its answer with the units).** Proline is recorded in milligrams per liter. Record it in grams per liter instead and repeat PCA on the covariance matrix and on the correlation matrix.
+
+*Solution.* Dividing proline by 1,000 divides its variance by $10^6$, from 99,166.7 to 0.099. On the covariance matrix, the first component was proline (weight 0.9998, 99.8% of the variance) and the second magnesium. In grams per liter, magnesium holds 90.7% of the total variance and the first component becomes magnesium (weight 0.9989, PVE 0.909), and the second becomes the alkalinity of the ash (weight 0.9739, PVE 0.051). Proline, now 0.04% of the total variance, has weights of only 0.009 and 0.039 on the first two components, although nothing about the wines changed. The correlation matrix, by contrast, is the same in both units to $10^{-12}$: multiplying a variable by a positive constant multiplies its covariances and its standard deviation by the same constant, so each correlation is unchanged. Correlation-matrix PCA therefore gives identical components and scores in both units. This is the argument for standardizing in one sentence: it makes the answer independent of the units, at the price of deciding that every variable counts equally.
+
+**Problem 3 (one wrong value).** Suppose the proline of wine 1, 1,065 mg/L, had been entered as 10,650. Follow the error through correlation-matrix PCA.
+
+*Solution.* The wrong value is 12.22 standard deviations above the mean after standardizing, and it alone supplies 84.3% of the sum of squared standardized proline values, $z^2/(n-1) = 12.22^2/177$. Standardizing divides proline by a standard deviation that the error has inflated, so the 177 correct values are squeezed together and proline's correlations with the other measurements collapse: its largest correlation falls from 0.644 to 0.353. The components follow. The first two eigenvalues fall from 4.706 and 2.497 to 4.502 and 2.304, and the two components together carry 52.4% instead of 55.4%. The plane they span turns by 8.7° (its two principal angles with the old plane are 8.72° and 1.20°). Proline's weight on the first component drops from 0.287 to 0.174, and its largest weight is now 0.652 on the sixth component, on which wine 1 has a score of 7.53 and supplies 44% of the sum of squares: one component has been spent describing one wrong number. The general lesson is the one stated under Uses and limits: a variance is an average of squares, so a single extreme value can claim a component of its own and drain a variable of its real structure. Checking each variable for impossible values before PCA, as in [[detecting-outliers|Detecting Outliers]], is the first defense, before any robust method; a z-score of 12 is flagged by every rule there.
+
+## Open questions
+
+- **How many components does parallel analysis keep?** Horn (1965) compares each eigenvalue with the eigenvalues of correlation matrices of random data of the same size. Computing the 95th percentile of the $k$th eigenvalue over 1,000 seeded random $178 \times 13$ normal datasets, and counting the wine eigenvalues above it, would add a rule calibrated to the sample size to the four the article compares.
+- **Which components are stable under resampling?** The fourth and fifth eigenvalues, 0.919 and 0.853, are close, and nearly equal eigenvalues make their eigenvectors poorly determined. Bootstrapping the wines (1,000 seeds) and recording the angle between each resampled component and the full-data one, after matching signs, would show which components can be interpreted.
+- **How much does a robust PCA change the wine components?** PCA on a robust covariance estimate, such as the minimum covariance determinant of [[detecting-outliers|Detecting Outliers]], against classical PCA, with the data-entry error of Problem 3 and without it, would measure what robustness buys and costs on clean data.
+- **Do sparse components read more clearly?** Sparse PCA forces most weights to zero. Fitting it to the standardized wine data for a range of penalties, and recording how much variance is lost as the components become easier to name, would test whether the phenolic and color axes survive simplification.
+
+## Where it leads
+
+Principal components are the eigenvectors of the covariance or correlation matrix, ordered by the variance they carry; together they rebuild the data exactly, and the first few span the plane closest to it. What they mean depends on the units, which is why the inputs are usually standardized, and on the variables included. The Statistics collection's [[svd-in-statistics|The Singular Value Decomposition in Statistics]] proves the closest-plane property and connects PCA to least squares and ridge regression, and [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]] proves the spectral facts used here. [[factor-analysis|Factor Analysis]] fits the latent-variable model that PCA approximates, and [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]] uses the first two components to draw the wine map and to cluster on. Nonlinear methods of dimension reduction, such as kernel PCA and the embeddings used for visualization, go beyond this article.
+
 ## In Python
 
-scikit-learn's `PCA` centers the data and computes the components through the SVD. Standardize first with `StandardScaler` unless the variables share a unit.
+scikit-learn's `PCA` centers the data but does not scale it, and computes the components by whichever route its `svd_solver="auto"` policy picks (see the section on the SVD). Standardize first with `StandardScaler` unless the variables share a unit.
 
 ```python
 import numpy as np
@@ -219,14 +252,16 @@ corr1 = v1 * np.sqrt(pca.explained_variance_[0] * (len(X) - 1) / len(X))   # cor
 scores = make_pipeline(StandardScaler(), PCA(n_components=2)).fit_transform(X)
 ```
 
-`components_` holds one eigenvector per row, and `explained_variance_ratio_` the PVE. One detail affects the numbers. `StandardScaler` divides by the standard deviation computed with $n$ in the denominator, while `explained_variance_` uses $n - 1$, so for standardized data the reported eigenvalues are those of the correlation matrix multiplied by $n/(n-1) = 1.00565$ (4.7324 against 4.706), and they add up to 13.073 instead of 13. The proportions are unaffected. The correction in the `corr1` line undoes this factor. The numbers in this article are computed by `tools/experiments/data-science/principal-component-analysis.py` in the site's repository.
+`components_` holds one eigenvector per row, and `explained_variance_ratio_` the PVE. One detail affects the numbers. `StandardScaler` divides by the standard deviation computed with $n$ in the denominator, while `explained_variance_` uses $n - 1$, so for standardized data the reported eigenvalues are those of the correlation matrix multiplied by $n/(n-1) = 1.00565$ (4.7324 against 4.706), and they add up to 13.073 instead of 13. The proportions are unaffected. The correction in the `corr1` line undoes this factor. The code was run with scikit-learn 1.6.1; the 1.9.1 documentation (checked 23 November 2026) describes `explained_variance_` with the same $n - 1$ denominator. The numbers in this article are computed by `tools/experiments/data-science/principal-component-analysis.py` in the site's repository, whose review-pass block checks the worked problems with assertions.
 
 ## References
 
 - Aeberhard, S., and Forina, M. (1992). Wine [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5PC7J
 - Gabriel, K. R. (1971). The biplot graphic display of matrices with application to principal component analysis. *Biometrika*, 58(3), 453–467. https://doi.org/10.1093/biomet/58.3.453
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
+- Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. *Psychometrika*, 30(2), 179–185. https://doi.org/10.1007/BF02289447
 - Hotelling, H. (1933). Analysis of a complex of statistical variables into principal components. *Journal of Educational Psychology*, 24(6), 417–441, and 24(7), 498–520. https://doi.org/10.1037/h0071325
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.
 - Jolliffe, I. T., and Cadima, J. (2016). Principal component analysis: A review and recent developments. *Philosophical Transactions of the Royal Society A*, 374(2065), 20150202. https://doi.org/10.1098/rsta.2015.0202
+- scikit-learn developers (2026). sklearn.decomposition.PCA. *scikit-learn 1.9.1 documentation* (accessed 23 November 2026). https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
 - Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. *The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science*, 2(11), 559–572. https://doi.org/10.1080/14786440109462720
