@@ -48,6 +48,15 @@ Each subject has one home article; the other collections list it on their unit p
 | Mechanistic interpretability | Neural LMs, Inside a Small Language Model | Responsible ML keeps classical explanation methods only |
 | Agent memory | `memory-for-language-model-agents`, owner's own article | Databases, Databases for Language Models (storage only) |
 
+## Progress
+
+| Wave | Status | PR |
+|---|---|---|
+| 0 | shipped 2026-11-23 | #321 |
+| 1 | shipped 2026-11-24: Statistics (judges, PPI, Monte Carlo, effect sizes, pass@k); IR unit 8 core (QPP, deciding whether to retrieve, conversational rewriting; three unit-8 articles still planned) | #322 |
+| 2 | shipped 2026-11-24: all 76 Data Science articles reviewed, 14 unit pages; collection page unchanged apart from linked section headings | #323 |
+| 3 onward | awaiting the owner's reassessment after the Data Science review | |
+
 ## Order
 
 Each wave is about one batch at a time. A later wave can start while an earlier one is in review.
