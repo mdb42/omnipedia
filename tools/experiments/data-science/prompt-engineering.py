@@ -138,3 +138,9 @@ for psi in (0.10, 0.20):
     print(f'  same cases, discordant share {psi}: n = {n_mcn:.1f}')
     assert math.ceil(n_mcn) == {0.10: 312, 0.20: 626}[psi]
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'prompt-engineering.md').read_text(encoding='utf-8')
+for _s in ['$\\operatorname{Var}_p(u) = 0.660$', '0.999999998', '2.32193', '| 1.5 | 3 | 0.902 | 0.098 |', '| 2 | 4 | 0.944 | 0.056 |', '0.434, 0.263, 0.205 and 0.097', '= 0.0758$', '0.149 either side', '= 902.6,$$', 'which is 312 cases for', '626 for', '9.2% of the probability']:
+    assert _s in _page, _s
+print('Page strings checked.')

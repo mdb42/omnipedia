@@ -180,7 +180,7 @@ print('  parameters per class:', {k: k + k * (k + 1) // 2 for k in KS})
 
 # Worked problem 3: Kaplan's and Hoffmann's fitted laws for Gopher and Chinchilla.
 print('Problem 3: Gopher (280B, 300B tokens) against Chinchilla (70B, 1.4T tokens)')
-aN, aD, Nc, Dc = 0.076, 0.095, 8.8e13, 5.4e13
+aN, aD, Nc, Dc = 0.076, 0.103, 6.4e13, 1.8e13   # Kaplan et al. (2020), Table 2: the joint fit of eq. 1.5
 models = {'Gopher': (280e9, 300e9), 'Chinchilla': (70e9, 1.4e12)}
 P3 = {}
 for name, (N, Dt) in models.items():
@@ -200,13 +200,41 @@ assert [rnd(varK[k], 3) for k in KS] == [0.545, 0.738, 0.894, 0.959, 0.988]
 assert [rnd(mi(accK[k])['median'], 3) for k in KS] == [0.895, 0.964, 0.981, 0.978, 0.970]
 assert accK[20] == acc_g  # K = 20 reproduces the main experiment split by split
 assert rnd(P3['Gopher']['C6'] / 1e23, 2) == 5.04 and rnd(P3['Chinchilla']['C6'] / 1e23, 2) == 5.88
-assert rnd(P3['Gopher']['kaplan'], 3) == 1.708 and rnd(P3['Chinchilla']['kaplan'], 3) == 1.740
-assert rnd(P3['Gopher']['kN'], 1) == 99.5 and rnd(P3['Gopher']['kD'], 1) == 180.0
-assert rnd(P3['Chinchilla']['kN'], 1) == 301.7 and rnd(P3['Chinchilla']['kD'], 1) == 38.6
+assert rnd(P3['Gopher']['kaplan'], 3) == 1.630 and rnd(P3['Chinchilla']['kaplan'], 3) == 1.693
+assert rnd(P3['Gopher']['kN'], 1) == 55.0 and rnd(P3['Gopher']['kD'], 1) == 60.0
+assert rnd(P3['Chinchilla']['kN'], 1) == 153.1 and rnd(P3['Chinchilla']['kD'], 1) == 12.9
 assert rnd(P3['Gopher']['hoffmann'], 3) == 1.993 and rnd(P3['Chinchilla']['hoffmann'], 3) == 1.937
 assert rnd(P3['Gopher']['hN'], 4) == 0.0521 and rnd(P3['Gopher']['hD'], 4) == 0.2511
 assert rnd(P3['Chinchilla']['hN'], 4) == 0.0835 and rnd(P3['Chinchilla']['hD'], 4) == 0.1632
 assert rnd(P3['Gopher']['hD'] - P3['Chinchilla']['hD'], 3) == 0.088 and rnd(P3['Chinchilla']['hN'] - P3['Gopher']['hN'], 3) == 0.031
-assert rnd(4 ** 0.8, 2) == 3.03 and rnd(P3['Gopher']['tpp'], 1) == 1.1 and rnd(P3['Chinchilla']['tpp'], 1) == 20.0
+assert rnd(aN / aD, 3) == 0.738 and rnd(4 ** (aN / aD), 2) == 2.78 and rnd(P3['Gopher']['tpp'], 1) == 1.1 and rnd(P3['Chinchilla']['tpp'], 1) == 20.0
 assert round(2 ** (1 / aN)) == 9139 and rnd(4 ** -aN, 3) == 0.900
+# Independent review follow-up: is the fall above 20 components covariance noise? Shrink each class's
+# covariance at K = 40 with the Ledoit-Wolf estimator and compare.
+from sklearn.covariance import LedoitWolf  # noqa: E402
+
+
+class GaussGenLW(GaussGen):
+    def fit(self, X, y):
+        super().fit(X, y)
+        Z = self.pca.transform(X)
+        self.cov = [LedoitWolf().fit(Z[y == c]).covariance_ for c in self.cls]
+        return self
+
+
+K = 40
+acc_lw = []
+for seed in range(30):
+    tr, te = next(StratifiedShuffleSplit(n_splits=1, test_size=0.5, random_state=seed).split(X, Y))
+    acc_lw.append(np.mean(GaussGenLW().fit(X[tr], Y[tr]).predict(X[te]) == Y[te]))
+K = 20
+LW = mi(acc_lw)
+assert rnd(LW['median'], 3) == 0.986 and rnd(LW['iqr'], 3) == 0.004
+print(f"  K = 40 with Ledoit-Wolf covariances: median {LW['median']:.3f} (IQR {LW['iqr']:.3f})")
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'generative-ai.md').read_text(encoding='utf-8')
+for _s in ['$10^{-0.076} = 0.839$', '$D^* = (0.7143, 0.5, 0.2857)$', 'The value is $-1.2535$', 'divergence is 0.0664', 'minimum $-1.3863$', '| 5 | 0.545 | 0.895 (0.021) | 20 |', '| 20 | 0.894 | 0.981 (0.006) | 230 |', '| 40 | 0.988 | 0.970 (0.006) | 860 |', '0.986 (IQR 0.004)', '$5.04 \\times 10^{23}$', '$5.88 \\times 10^{23}$', '$55.0 + 60.0$ and the loss 1.630', '$153.1 + 12.9$ and 1.693', '$4^{0.738} = 2.78$', '$1.69 + 0.0521 + 0.2511 = 1.993$', '$1.69 + 0.0835 + 0.1632 = 1.937$', 'by 0.088 at a cost of 0.031']:
+    assert _s in _page, _s
+print('Page strings checked.')

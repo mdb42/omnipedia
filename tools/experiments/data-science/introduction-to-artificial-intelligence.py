@@ -118,7 +118,7 @@ for b, d in ((2, 3), (3, 4), (4, 5), (5, 4), (6, 4)):
         cnt = [0]
         assert alphabeta(t, True, -math.inf, math.inf, cnt) == v
         rand.append(cnt[0])
-    res2[(b, d)] = (b ** d, minimal(b, d), set(best), sorted(rand)[15])
+    res2[(b, d)] = (b ** d, minimal(b, d), set(best), sorted(rand)[15], (sorted(rand)[14] + sorted(rand)[15]) / 2)
     print(f'  b={b} d={d}: full {b ** d}, minimal formula {minimal(b, d)}, best-first alpha-beta {sorted(set(best))}, '
           f'random order median {sorted(rand)[14]}-{sorted(rand)[15]}')
     assert set(best) == {minimal(b, d)}
@@ -135,4 +135,15 @@ assert rnd(res1[0.8][2], 4) == 0.0478 and rnd(res1[0.8][3], 4) == 0.8036 and rnd
 assert res1[0.75][1] == 368 and rnd(res1[0.75][4], 1) == 500.1
 assert [res2[k][1] for k in ((2, 3), (3, 4), (4, 5), (5, 4), (6, 4))] == [5, 17, 79, 49, 71]
 assert [res2[k][3] for k in ((3, 4), (4, 5), (6, 4))] == [44, 365, 406]
+# medians of the 30 random-order counts (the mean of the two middle values), as shown on the page
+assert [res2[k][4] for k in ((2, 3), (3, 4), (4, 5), (5, 4), (6, 4))] == [6.5, 44, 364, 231.5, 405.5]
+# one interrogator, 10 games at a true 70%: P(X >= 4) = 0.989
+assert rnd(binom.sf(3, 10, 0.7), 3) == 0.989
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+from pathlib import Path  # noqa: E402
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'introduction-to-artificial-intelligence.md').read_text(encoding='utf-8')
+for _s in ['exact answer is 501 games', 'the first $n$ with power at least 0.8 is 119', 'rejecting at 92 or more correct (size 0.0478, power 0.8036)', '= 118.9', 'probability 0.989', '| 2, 3 | 8 | 5 | 5 | 6.5 |', '| 3, 4 | 81 | 17 | 17 | 44 |', '| 4, 5 | 1,024 | 79 | 79 | 364 |', '| 5, 4 | 625 | 49 | 49 | 231.5 |', '| 6, 4 | 1,296 | 71 | 71 | 405.5 |', '1{,}619{,}999', '405,000']:
+    assert _s in _page, _s
+print('Page strings checked.')

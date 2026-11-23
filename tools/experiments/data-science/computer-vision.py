@@ -335,3 +335,9 @@ assert rnd(AUG['logistic']['none']['median'], 3) == 0.890 and rnd(AUG['logistic'
 assert rnd(AUG['cnn']['none']['median'], 3) == 0.974 and rnd(AUG['cnn']['shifted']['median'], 3) == 0.923
 assert rnd(AUG['cnn']['shifted']['iqr'], 3) == 0.015 and rnd(AUG['logistic']['shifted']['iqr'], 3) == 0.006
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'computer-vision.md').read_text(encoding='utf-8')
+for _s in ['$(0, 4, 6, 6, 2, 0)$', '$(-39, -39, -32, -19, -4, 0)$', '7 of the 9 entries differ', '15 & 15 & 25', '19 & 33 & 9', '22 & 44 & 0', '$(4, 6, 2)$', '| 0.890 (IQR 0.011) | 0.761 (IQR 0.006) |', '| 0.974 (IQR 0.011) | 0.923 (IQR 0.015) |', '| 0.961 (IQR 0.008) | 0.422 (IQR 0.013) | 0.539 |', '| 0.973 (IQR 0.011) | 0.601 (IQR 0.031) | 0.373 |']:
+    assert _s in _page, _s
+print('Page strings checked.')

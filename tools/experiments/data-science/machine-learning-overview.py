@@ -186,3 +186,9 @@ assert [rnd(ceil_[e][2], 3) for e in (0.01, 0.1)] == [0.991, 0.910]
 assert first == 13 and stay == 15
 assert rnd(last[0.01], 3) == 1.495 and rnd(last[0.1], 3) == 1.372
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'machine-learning-overview.md').read_text(encoding='utf-8')
+for _s in ['= 1.53875', '1.5381', '1.5168', '0.5848', '= 0.0107', '2.06 standard errors', '0.910 for', '0.991 for', '1.385 for', '1.523 for', '1.364 and 1.5015', 'steps 1,301 to 1,400', 'from step 1,501 on', '1.495 for', '1.372 for', '| greedy ($\\varepsilon = 0$) | 1.007 (IQR 0.086) | 36.0% (IQR 7.0) |']:
+    assert _s in _page, _s
+print('Page strings checked.')

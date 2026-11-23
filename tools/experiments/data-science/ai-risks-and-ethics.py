@@ -232,4 +232,14 @@ assert int(round(out['base_women'] * out['women'])) == 1669 and int(round(out['b
 for g, p_ in (('women', 0.113), ('men', 0.313)):
     m_ = TH[g]
     print(f"  {g}: PPV implied by p, TPR, FPR medians: {1 / (1 + m_['fpr']['median'] * (1 - p_) / (m_['tpr']['median'] * p_)):.3f}")
+imp = {g: 1 / (1 + TH[g]['fpr']['median'] * (1 - TH[g]['base']['median']) / (TH[g]['tpr']['median'] * TH[g]['base']['median'])) for g in ('women', 'men')}
+print('  implied PPV from unrounded medians:', {g: round(v, 4) for g, v in imp.items()})
+assert rnd(imp['women'], 3) == 0.749 and rnd(imp['men'], 3) == 0.875
+assert rnd(1 / (1 + 0.022 * (1 - 0.313) / (0.340 * 0.313)), 3) == 0.876   # from the rounded medians on the page
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'ai-risks-and-ethics.md').read_text(encoding='utf-8')
+for _s in ['31.2% for men (9,539 of 30,527)', '1,669 of 14,695', '$4 \\times 10^{-17}$', '0.1032 from the formula against a median FPR of 0.1031', 'median 0.747 (IQR 0.006)', '| | men | 0.121 | 0.340 | 0.022 | 0.875 |', '| Women at 0.363: equal TPR | women | 0.106 | 0.613 | 0.040 | 0.662 |', 'from 0.848 to 0.827', 'accuracy at 0.846', '0.749 for women and 0.875 for men', "the men's value is 0.876", '20,757 of the 45,222 complete records, 45.9%']:
+    assert _s in _page, _s
+print('Page strings checked.')

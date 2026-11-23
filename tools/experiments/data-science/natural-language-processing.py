@@ -240,4 +240,23 @@ assert [x for x, _ in nn_s['monday']] == ['wednesday', 'sunday', 'saturday', 'no
 assert [x for x, _ in nn_s['red']] == ['coats', 'walnut', 'sox', 'hoover', 'lifting']
 assert [rnd(pc_s[k], 2) for k in ('wonderful-terrible', 'good-bad', 'film-movie')] == [0.35, 0.53, 0.19]
 assert rank_s == 199
+# Independent review follow-up: which cells does the shift remove? Cells with 0 < PMI <= log2 5,
+# against cells kept; the counts behind each cell, and the frequency of each cell's row word.
+removed = (pmi > 0) & ~keep_s
+cnt = Mc.data
+rowf = np.array([freq[V[i]] for i in Mc.row])
+SH = dict(n_removed=int(removed.sum()), n_kept=int(keep_s.sum()),
+          med_count_removed=float(np.median(cnt[removed])), med_count_kept=float(np.median(cnt[keep_s])),
+          med_rowf_removed=float(np.median(rowf[removed])), med_rowf_kept=float(np.median(rowf[keep_s])),
+          share_once_removed=float(np.mean(cnt[removed] == 1)), share_once_kept=float(np.mean(cnt[keep_s] == 1)))
+print('  removed by the shift vs kept:', {k: round(v, 3) for k, v in SH.items()})
+assert SH['n_removed'] == 317941 and SH['n_removed'] + SH['n_kept'] == PPMI.nnz
+assert SH['med_rowf_removed'] == 418 and SH['med_rowf_kept'] == 69
+assert rnd(SH['share_once_removed'], 2) == 0.53 and rnd(SH['share_once_kept'], 2) == 0.82
 print('Review pass checks passed.')
+
+# Page strings: the numbers above as they appear on the page.
+_page = (Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / 'natural-language-processing.md').read_text(encoding='utf-8')
+for _s in ['= 0.290$', '0.1644', '1.2069', 'variance 64.22', 'median largest attention weight is 0.949', '0.33 bits', '33.4%', 'largest weight is 0.294', '2.84 bits', '855,905 of the 969,270', 'falls to 537,964', '317,941', 'frequency of 418', 'against 69', '82%', '53%', 'from 95th to 199th', 'from 0.51 to 0.35', 'from 0.64 to 0.53', 'from 0.31 to 0.19', '| monday | wednesday 0.85, sunday 0.85, saturday 0.81, november 0.81, tuesday 0.80 |', '| red | coats 0.72, walnut 0.69, sox 0.67, hoover 0.67, lifting 0.66 |']:
+    assert _s in _page, _s
+print('Page strings checked.')
