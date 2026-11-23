@@ -908,3 +908,13 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # PPI++ coverage and width; the 150 pairs as a finite pool (seeds 20261123+1000+k):
                                          # difference, regression and judge-grade-stratified estimators; binary labels; worked
                                          # problems (six-pair enumeration). Either Python (NumPy), about 1 min; writes nothing.
+
+## Probability Theory unit: Monte Carlo integration and importance sampling (wave 1)
+
+    monte-carlo-integration-and-importance-sampling.py  # P(mean of ten NHANES pressures >= 140 and >= 160), exact by
+                                         # integer convolution; plain, antithetic, control variate, stratified (age) and
+                                         # importance sampling (exponential tilt, defensive mixture, self-normalized) with
+                                         # exact variances; 30 seeds per method from 131,000,000 (see docstring); 30
+                                         # resampled populations; worked problems; writes data/<slug>.json (system Python,
+                                         # about 1.5 min)
+    Figure: tools/figures/monte-carlo-integration-and-importance-sampling.py (system Python).
