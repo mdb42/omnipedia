@@ -47,6 +47,7 @@ from pagecheck import Page  # noqa: E402
 from moeval import median_iqr  # noqa: E402
 
 page = Page('prediction-powered-inference', allow_missing='--draft' in sys.argv)
+LIB_PATH = ROOT / 'app' / 'content' / 'library' / 'prediction-powered-inference.md'
 Z = NormalDist().inv_cdf(0.975)
 OWNER, SKIM = 'mdb', 'claude-sonnet-5-5-skim'
 SEED = 20261123
@@ -448,7 +449,10 @@ if True:
     page.text('above/below', f'{above} pairs sit above the diagonal of the table (judge higher) and {below} below it')
     page.text('two apart', f'{two} of the {below} differ by two grades')
     S('skim pool mean', mean_skim_all, 2, near='1,199 pairs is')
-    page.text('ranks', "ranks 1, 2, 3, 6, 10 and 18 for 25 of the 60 topical queries")
+    page.text('ranks', "ranks 1, 2, 3, 6, 10 and 18 of the `baseline` ranker (the live search at the time) for 25 of "
+                       "the 60 topical queries")
+    page.text('pool size', f'held {len(ranks):,} query–page pairs')
+    page.text('graded', f'graded {len(skim_all):,} of the {len(ranks):,} pairs pooled at the time')
     for lab, key, pl in (('vY', 'vY', 4), ('vf', 'vf', 4), ('c', 'c', 4), ('ve', 've', 4)):
         S('table ' + lab, M1[key], pl, section='The running example: two judges of the same 150 pairs')
     S('rho', M1['rho'], 3, near='$\\rho$ |')
@@ -528,5 +532,13 @@ if True:
     S('reg sd', c20[2][0], 4, near='a spread of')
     # open questions
     page.text('small range', f'between {fmt(min(small), 3)} and {fmt(max(small), 3)} (medians)')
+
+# ---- 9. damage from lost escapes: a LaTeX command whose backslash was eaten, or a control character --------------
+import re  # noqa: E402
+_body = (LIB_PATH).read_text(encoding='utf-8') if LIB_PATH.exists() else ''
+_bad = re.findall(r'(?<![\\A-Za-z])(ho\^|ho =|rac\{|athrm\{|peratorname|ilde [A-Za-z]|ambda|igma_|heta|qrt\{|xrightarrow)', _body)
+_ctrl = [c for c in _body if ord(c) < 32 and c != chr(10)]
+print('9. escape damage:', _bad[:5], ' control characters:', len(_ctrl))
+assert not _bad and not _ctrl
 
 page.done()
