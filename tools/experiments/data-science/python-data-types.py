@@ -140,3 +140,84 @@ print('adults with mean systolic >= 180:', len(high))
 gen = (v >= 130 for v in sbp)
 lst = [v >= 130 for v in sbp]
 print('generator object', sys.getsizeof(gen), 'bytes; list', f'{sys.getsizeof(lst):,}', 'bytes')
+
+print('\n== Review pass (Nov 2026)')
+import subprocess  # noqa: E402
+
+
+def half_up(value, places):
+    """Exact Fraction rounded half up to the given decimal places, as a string."""
+    k = math.floor(value * 10 ** places + Fraction(1, 2))
+    whole, part = divmod(abs(k), 10 ** places)
+    return ('-' if k < 0 else '') + (f'{whole}.{part:0{places}d}' if places else f'{whole}')
+
+
+def round_half_even_int(q):
+    """Nearest integer to the Fraction q, ties to even."""
+    fl = math.floor(q)
+    r = q - fl
+    if r > Fraction(1, 2) or (r == Fraction(1, 2) and fl % 2 == 1):
+        return fl + 1
+    return fl
+
+
+print('\n-- Worked problem 1: the stored value of 0.1, derived --')
+# 2**-4 <= 0.1 < 2**-3, so the exponent is -4 and the 53-bit significand m has
+# 2**52 <= m < 2**53 with value m * 2**(-4 - 52) = m / 2**56.
+assert Fraction(1, 16) <= Fraction(1, 10) < Fraction(1, 8)
+q = Fraction(2 ** 56, 10)
+m = round_half_even_int(q)
+print('2**56 / 10 =', float(q), '| nearest integer m =', m, '| fractional part', float(q - math.floor(q)))
+assert 2 ** 52 <= m < 2 ** 53
+assert Fraction(m, 2 ** 56) == Fraction(0.1) == Fraction(3602879701896397, 2 ** 55)
+err = Fraction(0.1) - Fraction(1, 10)
+print('stored 0.1 minus one tenth =', float(err), '| as a fraction of the spacing 2**-56:', float(err * 2 ** 56))
+assert err == Fraction(2, 5) * Fraction(1, 2 ** 56) and math.ulp(0.1) == 2 ** -56
+# 2.675 lies in [2, 4): exponent 1, spacing 2**-51
+q2 = Fraction(2675, 1000) * 2 ** 51
+m2 = round_half_even_int(q2)
+assert Fraction(m2, 2 ** 51) == Fraction(2.675) < Fraction(2675, 1000)
+print('2.675 * 2**51 has fractional part', float(q2 - math.floor(q2)), '-> rounded down; stored value is below 2.675 by',
+      float(Fraction(2675, 1000) - Fraction(2.675)))
+
+print('\n-- Worked problem 2: why 1e16 + 1 - 1e16 is 0 --')
+assert 2 ** 53 <= 10 ** 16 < 2 ** 54
+assert math.ulp(1e16) == 2.0
+# 1e16 + 1 is exactly half-way between 1e16 = 5e15 * 2 and 1e16 + 2 = (5e15 + 1) * 2; ties go to the even significand
+assert (5 * 10 ** 15) % 2 == 0
+assert 1e16 + 1 == 1e16 and 1e16 + 3 == 1e16 + 4
+print('ulp(1e16) =', math.ulp(1e16), '| 1e16 + 1 -> 1e16 (even significand 5e15); 1e16 + 3 -> 1e16 + 4 (5e15 + 2 is even)')
+
+print('\n-- Worked problem 3: round half to even against half up --')
+halves = [Fraction(2 * i + 1, 2) for i in range(100)]          # 0.5, 1.5, ..., 99.5
+exact_total = sum(halves, Fraction(0))
+even_total = sum(round(float(h)) for h in halves)              # Python's round: ties to even (exact halves)
+up_total = sum(int(half_up(h, 0)) for h in halves)
+print('sum of 0.5, 1.5, ..., 99.5: exact', exact_total, '| rounded half to even', even_total, '| rounded half up', up_total)
+assert exact_total == 5000 and even_total == 5000 and up_total == 5050
+# two different causes of a "wrong" last digit
+print('round(0.125, 2) =', round(0.125, 2), '| half up from the exact value 0.125:', half_up(Fraction(0.125), 2))
+assert Fraction(0.125) == Fraction(1, 8) and round(0.125, 2) == 0.12 and half_up(Fraction(1, 8), 2) == '0.13'
+print('round(2.675, 2) =', round(2.675, 2), '| half up from the stored value:', half_up(Fraction(2.675), 2),
+      '| half up from the decimal 2.675:', half_up(Fraction(2675, 1000), 2))
+assert round(2.675, 2) == 2.67 and half_up(Fraction(2.675), 2) == '2.67' and half_up(Fraction(2675, 1000), 2) == '2.68'
+
+print('\n-- Worked problem 4: sum([0.1] * 10) by version --')
+exact10 = 10 * Fraction(0.1)
+print('exact sum of ten stored 0.1 values:', exact10, '=', float(exact10 - 1), 'above 1')
+assert float(exact10) == 1.0 == math.fsum([0.1] * 10)       # the correctly rounded answer is 1.0
+assert exact10 - 1 < Fraction(math.ulp(1.0)) / 2            # nearer to 1.0 than to the next float up
+loop = 0.0
+steps = []
+for _ in range(10):
+    loop += 0.1
+    steps.append(loop)
+print('running total in a loop:', [repr(s) for s in steps[-3:]])
+assert loop == 1 - 2 ** -53 and repr(loop) == '0.9999999999999999'
+assert sum([0.1] * 10) == 1.0   # this interpreter, 3.12 or later
+py311 = r'C:/Users/mdelb/AppData/Local/Programs/Python/Python311/python.exe'
+if os.path.exists(py311):
+    o = subprocess.run([py311, '-I', '-c', 'import sys; print(sys.version.split()[0], repr(sum([0.1] * 10)))'],
+                       capture_output=True, text=True).stdout.strip()
+    print('Python 3.11 interpreter:', o)
+    assert o.endswith('0.9999999999999999')

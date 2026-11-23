@@ -179,3 +179,90 @@ np.random.seed(742)
 print('legacy global seed reproduces:', bool(np.all(legacy == np.random.random(2))))
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def half_up(value, places):
+    """Exact Fraction rounded half up to the given decimal places, as a string."""
+    k = math.floor(value * 10 ** places + Fraction(1, 2))
+    whole, part = divmod(abs(k), 10 ** places)
+    return ('-' if k < 0 else '') + (f'{whole}.{part:0{places}d}' if places else f'{whole}')
+
+
+def median_iqr(xs):
+    """Median and quartiles of 30 values: the median is the mean of the 15th and 16th, the quartiles
+    the 8th and 23rd order statistics (the medians of the lower and upper 15)."""
+    s = sorted(xs)
+    assert len(s) == 30
+    return (s[14] + s[15]) / 2, s[7], s[22]
+
+
+print('\n-- Worked problem 1: the int32 sum, exactly --')
+sq = [int(v) * int(v) for v in seqn]
+ks = {q // 2 ** 32 for q in sq}
+print('n =', len(sq), '| floor(square / 2**32) takes the values', sorted(ks),
+      '| smallest square', min(sq), '| 2**33 =', 2 ** 33, '| 2**31 =', 2 ** 31)
+assert ks == {2} and all(q - 2 ** 33 < 2 ** 31 for q in sq)       # every square wraps to square - 2**33, a positive int32
+assert [int(v) for v in sq32] == [q - 2 ** 33 for q in sq]
+wrapped_total = exact - len(sq) * 2 ** 33
+print('exact sum', exact, '- 5533 * 2**33 =', wrapped_total, '| share of the truth', half_up(Fraction(wrapped_total, exact), 4))
+assert wrapped_total == int(sq32.sum()) == 5950103762856
+assert sq32.sum().dtype == np.int64                                # the sum itself accumulates in the platform integer
+assert abs(Fraction(wrapped_total, exact) - Fraction(1, 9)) < Fraction(1, 1000)
+
+print('\n-- Worked problem 2: where the float32 shortcut loses 89.7 --')
+ex_vals = [Fraction(int(v)) for v in seqn]
+n_ = len(ex_vals)
+ex_mean = sum(ex_vals, Fraction(0)) / n_
+ex_msq = sum((v * v for v in ex_vals), Fraction(0)) / n_
+ex_var = ex_msq - ex_mean ** 2
+a32 = np.mean(s32f * s32f)            # float32 result
+b32 = np.mean(s32f) ** 2              # float32 result
+print('dtypes', a32.dtype, b32.dtype, '| float32 spacing at mean(x^2):', float(np.spacing(a32)))
+err_a, err_b = Fraction(float(a32)) - ex_msq, Fraction(float(b32)) - ex_mean ** 2
+diff = Fraction(float(a32)) - Fraction(float(b32))
+print('exact variance', half_up(ex_var, 2), '| error in mean(x^2)', half_up(err_a, 2), '| error in mean(x)^2', half_up(err_b, 2))
+print('a32 - b32 exactly', half_up(diff, 2), '| float32 subtraction', float(a32 - b32))
+assert half_up(ex_var, 2) == '7211097.70' and naive32 == 7211008.0
+assert float(np.spacing(a32)) == 1024.0
+assert Fraction(float(b32)) / 2 <= Fraction(float(a32)) <= 2 * Fraction(float(b32))  # Sterbenz condition
+assert Fraction(float(np.float32(a32 - b32))) == diff                                 # so the subtraction is exact
+assert diff - ex_var == err_a - err_b                                                 # all the error is in the two terms
+print('error of the shortcut = error(a) - error(b) =', half_up(err_a - err_b, 2))
+
+print('\n-- Worked problem 3: condition numbers of the least-squares fit --')
+ageX = X[:, 0]
+A_c = np.column_stack([np.ones(len(X)), ageX - ageX.mean()])
+kA, kAtA = np.linalg.cond(A), np.linalg.cond(A.T @ A)
+kAc, kAcAc = np.linalg.cond(A_c), np.linalg.cond(A_c.T @ A_c)
+print(f'cond(A) = {kA:.2f}, cond(A^T A) = {kAtA:.1f}, cond(A)^2 = {kA ** 2:.1f}')
+print(f'centered age: cond = {kAc:.4f}, cond of its Gram matrix = {kAcAc:.4f}')
+assert abs(kAtA / kA ** 2 - 1) < 1e-9 and abs(kAcAc / kAc ** 2 - 1) < 1e-9
+coef_c, *_ = np.linalg.lstsq(A_c, X[:, 1], rcond=None)
+print(f'centered fit: {coef_c[0]:.2f} + {coef_c[1]:.3f} * (age - {ageX.mean():.2f})')
+assert abs(coef_c[1] - coef[1]) < 1e-10 and abs(coef_c[0] - coef_c[1] * ageX.mean() - coef[0]) < 1e-9
+WP3 = dict(cond_A=round(float(kA), 2), cond_AtA=round(float(kAtA), 1), cond_Ac=round(float(kAc), 4))
+print(WP3)
+
+print('\n-- Worked problem 4: the Monte Carlo error of the bootstrap SE (30 seeds) --')
+ses = [float(boot_se(np.random.default_rng(seed), sbp)) for seed in range(742, 772)]
+med, q1, q3 = median_iqr([Fraction(x) for x in ses])
+s_formula = sbp.std(ddof=1) / np.sqrt(len(sbp))
+mc_sd = float(s_formula) / math.sqrt(2 * (2000 - 1))
+print('seeds 742-771: median', half_up(med, 4), '| IQR', half_up(q1, 4), 'to', half_up(q3, 4),
+      '| range', round(min(ses), 4), 'to', round(max(ses), 4))
+print('normal-theory sd of an SE estimated from B = 2000 resamples: s/sqrt(n) / sqrt(2(B-1)) =', round(mc_sd, 5),
+      '| implied IQR width 1.349 * sd =', round(1.349 * mc_sd, 5), '| observed IQR width', half_up(q3 - q1, 5))
+assert abs(ses[0] - se1) == 0 and abs(ses[1] - se3) == 0
+assert half_up(med, 4) == '0.2789' and half_up(q1, 4) == '0.2762' and half_up(q3, 4) == '0.2824'
+assert round(mc_sd, 4) == 0.0044 and abs(se3 - se1) / (mc_sd * math.sqrt(2)) < 1.5
+B_needed = (float(s_formula) / 0.0005) ** 2 / 2
+print('B for a Monte Carlo sd of 0.0005:', round(B_needed))
+assert 150_000 < B_needed < 156_000
+# problem 1 and 3 extras
+assert int(sq32.max()) == 2010003344 and wrapped_total / 2 ** 31 > 2700 and wrapped_total / 2 ** 31 < 2850
+assert abs(kAc - ageX.std(ddof=0)) < 1e-9
+assert abs(float(abs(naive32 - var_exact) / var_exact) - 1.24e-5) < 0.01e-5
