@@ -177,7 +177,7 @@ The three problems test the article's recommendations against the alternatives p
 
 *The numeric case.* The second condition is the weak one. A query that looks up a person by number has no quotes around the value: `"SELECT seqn, age FROM person WHERE seqn = %s" % value`. Given the input `0 OR 1=1`, the query becomes `WHERE seqn = 0 OR 1=1` and returns all 9,254 people. The input contains no quote, so doubling quotes changes nothing, and the escaped query returns all 9,254 as well. With a placeholder, the input is bound as one text value, `'0 OR 1=1'`, which equals no person number, and the query returns 0 rows.
 
-*Why the placeholder always works.* Escaping tries to predict how the parser will read the value, and the prediction depends on the context: inside quotes, outside quotes, inside an identifier, in a dialect where backslash also escapes ([[sql-operators-and-clauses|Special Operators and Clauses]] notes that MySQL and PostgreSQL treat backslash specially in patterns). A placeholder removes the prediction, because the statement is parsed before the value exists, so no character of the value can be read as SQL in any context. That is why the `sqlite3` documentation gives the rule without exception.
+*Why the placeholder always works.* Escaping tries to predict how the parser will read the value, and the prediction depends on the context: inside quotes, outside quotes, inside an identifier, in a dialect where a backslash escapes the next character inside a string literal, as MySQL's does unless its `NO_BACKSLASH_ESCAPES` mode is set (MySQL, n.d.), so that an input containing a backslash before a quote can undo the doubling. A placeholder removes the prediction, because the statement is parsed before the value exists, so no character of the value can be read as SQL in any context. That is why the `sqlite3` documentation gives the rule without exception.
 
 **Problem 2 (what the transaction setting changes).** Run the failing cleaning step of the section on transactions, where the error comes after the first update and before the second, under each of the connection's transaction settings, and explain each result.
 
@@ -225,6 +225,7 @@ The results in this article are produced by `tools/experiments/data-science/sql-
 ## References
 
 - Lemburg, M.-A. (1999). *PEP 249: Python Database API Specification v2.0*. Python Enhancement Proposals. https://peps.python.org/pep-0249/
+- MySQL (n.d.). String literals. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/string-literals.html
 - pandas development team (2024). pandas.read_sql. *pandas 2.2 API reference*. https://pandas.pydata.org/pandas-docs/version/2.2/reference/api/pandas.read_sql.html
 - Python Software Foundation (2025). sqlite3: DB-API 2.0 interface for SQLite databases. *Python 3.13 documentation*. https://docs.python.org/3.13/library/sqlite3.html
 - SQLite (n.d.-a). SQL language expressions. https://sqlite.org/lang_expr.html

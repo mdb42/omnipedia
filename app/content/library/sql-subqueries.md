@@ -148,7 +148,7 @@ FROM (SELECT p.seqn, p.sex, AVG(r.sbp) AS sbp
 GROUP BY sex;
 ```
 
-This gives 125.37 mm Hg for 2,700 women and 127.41 for 2,547 men, the person-weighted means of [[sql-aggregate-functions|Aggregate Functions]], without a stored view. The SQL standard requires the derived table to have a name (`AS per_person`), and so do MySQL and SQL Server (MySQL, n.d.; Microsoft, n.d.); SQLite does not insist, and PostgreSQL, whose documentation states the standard's requirement, allows the name to be omitted (PostgreSQL Global Development Group, n.d.-b). Naming it costs nothing and keeps the query portable.
+This gives 125.37 mm Hg for 2,700 women and 127.41 for 2,547 men, the person-weighted means of [[sql-aggregate-functions|Aggregate Functions]], without a stored view. The SQL standard requires the derived table to have a name (`AS per_person`), and so do MySQL and SQL Server (MySQL, n.d.; Microsoft, n.d.); SQLite does not insist, and PostgreSQL, whose documentation states the standard's requirement, allows the name to be omitted from version 16 (PostgreSQL Global Development Group, n.d.-b, n.d.-c). Naming it costs nothing and keeps the query portable.
 
 ## Common table expressions
 
@@ -265,9 +265,9 @@ The three problems state exactly when the forms this article treats as interchan
 - If $x$ is not NULL, equals no element, and $S$ contains a NULL, the term $x \ne \text{NULL}$ is unknown and no term is false, so `NOT IN` is unknown and drops the row, while `NOT EXISTS` finds no element equal to $x$ and keeps it.
 - If $x$ is NULL, every term is unknown, so `NOT IN` drops the row, while `NOT EXISTS` finds no element with $s = x$ true and keeps it.
 
-So the two forms keep the same rows exactly when the subquery returns no NULL, or the outer value is never NULL and always found, or the list is empty. In practice: when the subquery's column and the outer column are both declared `NOT NULL`.
+The two forms therefore disagree on a row, for a nonempty list, exactly when the outer value is NULL (fourth case) or when it is not NULL, is not found and the list contains a NULL (third case). So they keep the same rows exactly when the list is empty, or the outer value is never NULL and either the list contains no NULL or every outer value is found in it. In practice they agree when the outer column and the subquery's column are both declared `NOT NULL`.
 
-*Checks.* The drug example is the third case: the children's prescriptions include 23 with a NULL `drug_id`, and `NOT IN` keeps no drug; adding `p.drug_id IS NOT NULL` gives the 475 of `NOT EXISTS`. The fourth case appears when the roles are reversed. Counting prescriptions that are not for a statin, `NOT IN` the list of statin identifiers gives 13,083 and `NOT EXISTS` gives 13,217; the difference is the 134 prescriptions whose own `drug_id` is NULL, which are certainly not statin prescriptions but which `NOT IN` cannot say so about. The empty case holds too: `NOT IN` an empty subquery keeps all 14,434 prescriptions, the 134 with NULL included, and SQLite evaluates `NULL NOT IN (SELECT 1 WHERE 0)` as true, as its table of `IN` results states (SQLite, n.d.-a).
+*Checks.* The drug example is the third case: the children's prescriptions include 23 with a NULL `drug_id`, and `NOT IN` keeps no drug; adding `p.drug_id IS NOT NULL` gives the 475 of `NOT EXISTS`. The fourth case appears when the roles are reversed, with a list that contains no NULL at all. Counting prescriptions that are not for a statin, `NOT IN` the list of statin identifiers gives 13,083 and `NOT EXISTS` gives 13,217; the difference is the 134 prescriptions whose own `drug_id` is NULL, which are certainly not statin prescriptions but which `NOT IN` cannot say so about. The empty case holds too: `NOT IN` an empty subquery keeps all 14,434 prescriptions, the 134 with NULL included, and SQLite evaluates `NULL NOT IN (SELECT 1 WHERE 0)` as true, as its table of `IN` results states (SQLite, n.d.-a).
 
 **Problem 2 (when the rewrites of a correlated subquery are not equivalent).** The article rewrote a correlated subquery comparing each adult with the mean of their sex and decade as a window function and as a join to a grouped table, and all three returned 2,368. Find a grouping for which they differ, and explain the difference.
 
@@ -321,6 +321,7 @@ drug = pd.read_sql("SELECT * FROM drug", con)
 - MySQL (n.d.). Derived tables. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/derived-tables.html
 - PostgreSQL Global Development Group (n.d.-a). Value expressions. *PostgreSQL documentation*. https://www.postgresql.org/docs/current/sql-expressions.html
 - PostgreSQL Global Development Group (n.d.-b). SELECT. *PostgreSQL documentation*. https://www.postgresql.org/docs/current/sql-select.html
+- PostgreSQL Global Development Group (n.d.-c). PostgreSQL 16 release notes. https://www.postgresql.org/docs/release/16.0/
 - SQLite (n.d.-a). SQL language expressions. https://sqlite.org/lang_expr.html
 - SQLite (n.d.-b). The WITH clause. https://sqlite.org/lang_with.html
 - SQLite (n.d.-c). The SQLite query optimizer overview. https://sqlite.org/optoverview.html

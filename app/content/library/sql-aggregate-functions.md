@@ -37,7 +37,7 @@ A **scalar** function takes values from one row and returns one value for that r
 | `ln(100)` | 4.605 | natural logarithm |
 | `sqrt(-1)` | NULL | a domain error gives NULL |
 
-Rounding is the first trap. SQLite rounds halves away from zero, as these results and `ROUND(2.5)` = 3 show (its documentation does not state the rule); Python rounds them to the nearest even digit, so the same data rounded in the database and in pandas can disagree in the last place. Logarithms are the second: SQLite's math functions document that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d). A query moved from MySQL or SQL Server to PostgreSQL or SQLite that uses `log` silently changes its answers by a factor of about 2.3. The math functions also return NULL for a domain error, such as the square root of a negative number, rather than raising one, and in SQLite they exist only when the library is compiled with them, as it is in the Python used here.
+Rounding is the first trap. SQLite rounds a value that lies exactly halfway away from zero, as these results and `ROUND(2.5)` = 3 show (its documentation does not state the rule); a decimal such as 2.675, stored as a double slightly below it, rounds down to 2.67 in SQLite as in Python, since both round the stored binary value. For exact halves the two disagree: Python rounds them to the nearest even digit, so the same data rounded in the database and in pandas can disagree in the last place. Logarithms are the second: SQLite's math functions document that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d). A query moved from MySQL or SQL Server to PostgreSQL or SQLite that uses `log` silently changes its answers by a factor of about 2.3. The math functions also return NULL for a domain error, such as the square root of a negative number, rather than raising one, and in SQLite they exist only when the library is compiled with them, as it is in the Python used here.
 
 String functions extract and reshape text. ICD-10-CM diagnosis codes begin with a letter that names a chapter of the classification, so `SUBSTR(icd10, 1, 1)` groups the 15,565 reasons recorded for prescriptions by chapter: 3,273 are in chapter I (diseases of the circulatory system, mostly hypertension), 3,027 in E (endocrine and metabolic, mostly diabetes and high cholesterol), 1,479 in F (mental and behavioral disorders) and 1,475 in R (symptoms and signs).
 
@@ -192,7 +192,7 @@ SQLite accepts it. The documentation calls such a column a "bare column" and sta
 
 ## Statistics beyond the basic five
 
-The SQL standard defines aggregates for the sample variance and standard deviation, `VAR_SAMP` and `STDDEV_SAMP`, which PostgreSQL, MySQL and Oracle provide under those or similar names, and ordered-set aggregates such as `PERCENTILE_CONT` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a). SQLite's built-in set stops at the basic five, `TOTAL` and the string aggregate `group_concat` (also spelled `string_agg`). `median`, `percentile` and the related functions are built in only from version 3.51.0, and then only when the library is compiled with them; earlier versions offer them as a loadable extension (SQLite, n.d.-a). The SQLite in this Python has neither (`no such function: median`). Both can be computed from the basic aggregates.
+The SQL standard defines aggregates for the sample variance and standard deviation, `VAR_SAMP` and `STDDEV_SAMP`, which PostgreSQL, MySQL and Oracle provide under those or similar names, and ordered-set aggregates such as `PERCENTILE_CONT` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a). SQLite's built-in set stops at the basic five, `TOTAL` and the string aggregate `group_concat` (also spelled `string_agg` from version 3.44.0; SQLite, n.d.-h). `median`, `percentile` and the related functions are built in only from version 3.51.0, and then only when the library is compiled with them; earlier versions offer them as a loadable extension (SQLite, n.d.-a). The SQLite in this Python has neither (`no such function: median`). Both can be computed from the basic aggregates.
 
 The sample standard deviation of $n$ values $x_i$ with mean $\bar{x}$ is
 
@@ -323,23 +323,25 @@ where $\operatorname{cov}(k, m) = \frac{1}{N}\sum_i (k_i - \bar{k})(m_i - \bar{m
 
 *Approach.* Add a constant $c$ to every value. The variance is unchanged in exact arithmetic, since every deviation from the mean is unchanged. In floating point, each term of the one-pass numerator grows like $n c^2$, while their difference stays near $(n-1)s^2 \approx 1.1 \times 10^7$. A double carries about 16 significant digits, so once $n c^2$ exceeds about $10^{23}$, the rounding error of the sums is as large as the difference itself.
 
-*Results.* The exact sample variance of the 6,738 values is 1,648.54 (standard deviation 40.60). The one-pass formula gives:
+*Results.* The exact sample variance of the 6,738 values is 1,648.54 (standard deviation 40.60). The one-pass formula gives different answers on the two SQLite versions used on this site, SQLite 3.49.1 (system Python 3.13.5) and SQLite 3.38.4 (the project's Python 3.11 environment):
 
-| Shift $c$ | One-pass variance | Standard deviation |
-|---|---|---|
-| 0 | 1,648.54 | 40.60 |
-| $10^6$ | 1,648.54 | 40.60 |
-| $10^8$ | 1,648.86 | 40.61 |
-| $10^9$ | 1,556.44 | 39.45 |
-| $10^{10}$ | 0 | 0 |
+| Shift $c$ | One-pass variance, SQLite 3.49.1 | Standard deviation | One-pass variance, SQLite 3.38.4 |
+|---|---|---|---|
+| 0 | 1,648.54 | 40.60 | 1,648.54 |
+| $10^6$ | 1,648.54 | 40.60 | 1,648.54 |
+| $10^8$ | 1,648.86 | 40.61 | 1,645.21 |
+| $10^9$ | 1,556.44 | 39.45 | 778.22 |
+| $10^{10}$ | 0 | 0 | −79,689.91 |
 
-At $c = 10^{10}$ the numerator is about $6.7 \times 10^{23}$ per sum and the two sums round to the same double, so the computed variance is exactly zero. The two-pass form, which subtracts the mean before squaring, gives 1,648.54 at every shift. Shifted cholesterol is artificial, but the same arithmetic applies to real data with a large mean and a small spread: timestamps in seconds since 1970 (about $1.8 \times 10^9$) measured to the second, or large identifiers. Computing the mean first and summing squared deviations from it is the safe default in SQL as elsewhere.
+The two versions add up the same values differently. The sums of SQLite 3.49.1 agree exactly with Python's `math.fsum`, which returns the correctly rounded sum, so on that version the only errors are the rounding of each squared term and of the two final sums. The sums of 3.38.4 agree exactly with a plain left-to-right loop in Python, which rounds after every addition, so the error grows with the number of terms and appears ten times sooner. At $10^{10}$ it even makes the variance negative, and `sqrt` of a negative number returns NULL. The change of summation lies somewhere between the two versions; the release notes consulted for this article do not date it.
+
+At $c = 10^{10}$ each sum in the numerator is about $6.7 \times 10^{23}$, and on 3.49.1 the two sums round to the same double, so the computed variance is exactly zero. The two-pass form, which subtracts the mean before squaring, gives 1,648.54 at every shift on SQLite 3.49.1. Shifted cholesterol is artificial, but the same arithmetic applies to real data with a large mean and a small spread: timestamps in seconds since 1970 (about $1.8 \times 10^9$) measured to the second, or large identifiers. Computing the mean first and summing squared deviations from it is the safe default in SQL as elsewhere.
 
 ## Open questions
 
 - **How different are the survey-weighted means?** NHANES publishes examination weights with the demographic file. Loading them into `person` and recomputing the grouped blood pressure means with `SUM(w * x) / SUM(w)`, alongside the unweighted means here, would show how much the sample design moves each number.
 - **Do SQLite's built-in percentile functions agree with the workarounds?** On a build of SQLite 3.51 or later compiled with the percentile functions, comparing `median(chol)` and `percentile_cont` with the `LIMIT`/`OFFSET` median and pandas' quantile methods would settle which interpolation rule each uses.
-- **Does `AVG` itself lose precision?** SQLite's `AVG` divides a running sum by a count. Shifting the cholesterol values by large constants, as in Problem 3, and comparing `AVG` with exact rational means would show at what scale the sum loses digits, and whether the answer differs between SQLite versions, such as the 3.38.4 and 3.49.1 builds used on this site.
+- **From which SQLite version are sums compensated, and how accurate is `AVG`?** Problem 3 shows that SQLite 3.49.1 sums like `math.fsum` and 3.38.4 like a plain loop. Running the same query on the SQLite releases between them would date the change, and comparing `AVG` of shifted cholesterol with exact rational means on each version would show how many digits the mean itself keeps.
 
 ## Where it leads
 
@@ -382,4 +384,5 @@ The first form moves two rows from the database; the second moves 5,247 and summ
 - SQLite (n.d.-e). The SELECT statement. https://sqlite.org/lang_select.html
 - SQLite (n.d.-f). Date and time functions. https://sqlite.org/lang_datefunc.html
 - SQLite (n.d.-g). Window functions. https://sqlite.org/windowfunctions.html
+- SQLite (n.d.-h). Release history. https://sqlite.org/changes.html
 - Wickham, H. (2011). The split-apply-combine strategy for data analysis. *Journal of Statistical Software*, 40(1), 1–29. https://doi.org/10.18637/jss.v040.i01

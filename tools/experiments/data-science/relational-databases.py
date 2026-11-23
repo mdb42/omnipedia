@@ -159,6 +159,8 @@ FROM person""")
 S.show(con, 'SELECT COUNT(*) AS people, SUM(age = 80) AS aged_80 FROM person')
 
 print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+rq_pct = lambda a, b: str((Decimal(100 * a) / Decimal(b)).quantize(Decimal('1'), ROUND_HALF_UP))  # noqa: E731
 print('  SQLite', sqlite3.sqlite_version)
 raw = S.rx_raw()
 used = raw[raw.RXDUSE == 1].reset_index(drop=True)
@@ -185,10 +187,12 @@ fd = {
     'SEQN -> RXDCOUNT': violations('SEQN', 'RXDCOUNT', 'RXDUSE = 1'),
     'RXDRSC1 -> RXDRSD1': violations('RXDRSC1', 'RXDRSD1', "RXDRSC1 NOT IN ('', '55555', '77777', '99999')"),
     'SEQN -> RXDDRGID': violations('SEQN', 'RXDDRGID', 'RXDUSE = 1'),
+    'SEQN -> RXDDRGID (identified only)': violations('SEQN', 'RXDDRGID', "RXDUSE = 1 AND RXDDRGID <> ''"),
 }
 for k, v in fd.items():
     print(f'    {k}: groups violating (COUNT DISTINCT only, with NULL/blank counted) {v}')
 assert all(fd[k] == (0, 0) for k in list(fd)[:5])
+assert fd['SEQN -> RXDDRGID'][0] == 2730 and fd['SEQN -> RXDDRGID (identified only)'][0] == 2719
 seqn_drug = fd['SEQN -> RXDDRGID']
 cnt_ok = con.execute("""SELECT COUNT(*), SUM(n = c) FROM (SELECT SEQN, COUNT(*) AS n, MAX(RXDCOUNT) AS c
     FROM raw_rx WHERE RXDUSE = 1 GROUP BY SEQN)""").fetchone()
@@ -238,5 +242,6 @@ vals = 14434 * 4 + 666 * 2 + 15565 * 3 + 241 * 2
 print(f'    values: normalized {vals}; with RXQSEEN in prescription and a table (rx_id, code) for the 134 coded names '
       f'{vals + 14434 + 134 * 2}; file {19643 * 13}')
 assert vals == 106245 and vals + 14434 + 268 == 120947 and 19643 * 13 == 255359
+assert 120947 + 9254 == 130201 and rq_pct(130201, 255359) == '51'
 
 ds.save(SLUG, ds.jsonable(out))

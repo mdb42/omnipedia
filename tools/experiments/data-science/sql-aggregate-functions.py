@@ -342,6 +342,41 @@ assert all(abs(b - float(var_exact)) < 1e-3 for a, b in res.values())
 sd1 = {s: (rq(Decimal(a).sqrt()) if a > 0 else f'not positive ({a!r})') for s, (a, b) in res.items()}
 print(f'    one-pass SD by shift {sd1}')
 assert [sd1[k] for k in (0, 10**6, 10**8, 10**9)] == ['40.60', '40.60', '40.61', '39.45'] and res[10**10][0] == 0.0
+# The same one-pass query on the older SQLite of the project venv, and the two summation rules in Python
+import math  # noqa: E402
+import subprocess  # noqa: E402
+xs = [float(v) for v in vals]
+naives = {}
+for s_ in (10**8, 10**9, 10**10):
+    ys = [x + s_ for x in xs]
+    naive_sum, naive_sq = 0.0, 0.0
+    for y in ys:
+        naive_sum += y
+        naive_sq += y * y
+    n_ = len(ys)
+    naive = (naive_sq - naive_sum * naive_sum / n_) / (n_ - 1)
+    naives[s_] = naive
+    fs, fsq = math.fsum(ys), math.fsum(y * y for y in ys)
+    compensated = (fsq - fs * fs / n_) / (n_ - 1)
+    assert compensated == res[s_][0], (s_, compensated, res[s_][0])
+    print(f'    shift {s_}: Python naive loop {naive!r}, math.fsum {compensated!r} (= SQLite {sqlite3.sqlite_version})')
+old_venv = r'C:/Dropbox/omniverse-web/.venv/Scripts/python.exe'
+if os.path.exists(old_venv):
+    code = ('import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); print(sqlite3.sqlite_version); '
+            '[print(repr(c.execute("SELECT (SUM((chol + %d) * (chol + %d)) - SUM(chol + %d) * SUM(chol + %d) / COUNT(chol))'
+            ' / (COUNT(chol) - 1) FROM lab" % (s, s, s, s)).fetchone()[0])) for s in (0, 10**6, 10**8, 10**9, 10**10)]')
+    r = subprocess.run([old_venv, '-I', '-c', code, str(S.DEFAULT)], capture_output=True, text=True)
+    lines = r.stdout.split()
+    old_version, old_vals = lines[0], [float(v) for v in lines[1:]]
+    print(f'    one-pass variance on SQLite {old_version} (project venv): {old_vals}')
+    assert old_version == '3.38.4'
+    assert [rq(v) for v in old_vals] == ['1648.54', '1648.54', '1645.21', '778.22', '-79689.91']
+    assert old_vals[4] < 0
+    assert old_vals[2:] == [naives[10**8], naives[10**9], naives[10**10]]   # 3.38.4 sums like a plain loop
+else:
+    print('    project venv not found; the SQLite 3.38.4 comparison is skipped')
+assert one('SELECT ROUND(2.675, 2)') == 2.67 and round(2.675, 2) == 2.67   # not an exact half in binary
+assert one("SELECT string_agg(name, ',') FROM (SELECT name FROM drug ORDER BY name LIMIT 2)") is not None
 
 import dsdata as ds  # noqa: E402
 ds.save('sql-aggregate-functions', dict(steps=steps, query=QUERY.strip()))
