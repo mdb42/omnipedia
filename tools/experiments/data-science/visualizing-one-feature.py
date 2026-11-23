@@ -173,3 +173,112 @@ out['drugs'] = dict(total=total, users=users, n_names=len(named), codes=codes,
                     cum=cum, once=once, half=half)
 
 save('visualizing-one-feature', jsonable(out))
+
+# ------------------------------------------------------------------ review pass
+print('\n== Review pass (Nov 2026)')
+# Rounding helper: half up from the exact decimal value of the float.
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rh(x, nd):
+    q = Decimal(1).scaleb(-nd)
+    return float(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, asserted.
+assert n == 5444 and rh(sd_, 3) == 10.067 and rh(iqr, 2) == 14.70
+assert rh(scott, 3) == 1.802 and rh(silver, 3) == 1.622
+assert modes(curves['scott']) == 1 and modes(curves['half']) == 2 and modes(curves['quarter']) == 21
+assert rh(S_r, 3) == 0.996 and rh(r_v, 3) == 0.838 and rh(S_r * (sm + sw), 2) == 14.64
+assert rh(mass_neg, 3) == 0.145 and rh(bw, 3) == 1.485
+
+# Worked problem 1: an equal mixture of two normals with a common sd is bimodal iff the means differ
+# by more than 2 sd. With a = (difference / 2) / sd, the sign of the derivative of the mixture at
+# m + u (u > 0) is the sign of a*tanh(a*u) - u.
+a_h = (mm - mw) / 2 / pooled
+print(f'  WP1: a = half the difference in pooled sd units = {a_h:.4f}')
+assert rh(a_h, 3) == 0.937
+uu = np.linspace(1e-6, 6, 60001)
+for a_, want in ((a_h, 0), (1.2, 1)):
+    hfun = a_ * np.tanh(a_ * uu) - uu
+    pos = int((hfun > 0).sum())
+    print(f'    a = {a_:.3f}: points with a*tanh(au) - u > 0: {pos}')
+    assert (pos > 0) == bool(want)
+# equal-weight mixture with the NHANES pooled sd: one mode; with the real weights and sds: one mode
+g = np.linspace(120, 220, 20001)
+eq_mix = 0.5 * stats.norm.pdf(g, mm, pooled) + 0.5 * stats.norm.pdf(g, mw, pooled)
+assert modes(eq_mix) == 1
+# for a = 1.2 the modes are at m +- u*, where u* solves 1.2 tanh(1.2 u) = u
+from scipy.optimize import brentq  # noqa: E402
+ustar = brentq(lambda u: 1.2 * np.tanh(1.2 * u) - u, 0.1, 3)
+print(f'    a = 1.2: modes at m +- {ustar:.4f} sd')
+assert rh(ustar, 3) == 1.001
+# separation needed for two peaks with equal weights and the pooled sd: 2 * 7.347 cm
+print(f'    two peaks with equal weights need a difference above 2 x pooled sd = {2 * pooled:.2f} cm')
+assert rh(2 * pooled, 2) == 14.69
+
+# Worked problem 2: KDE mass below zero, and the log-scale estimate.
+# Area below 0 of the Gaussian KDE = mean of Phi(-x_i / h).
+below = stats.norm.cdf(-crp / bw).mean()
+cut_lo = crp.min() - 3 * bw
+print(f'  WP2: mass below 0 = mean Phi(-x/h) = {below:.4f}; seaborn cut=3 grid starts at {cut_lo:.2f} mg/L')
+assert rh(below, 4) == 0.1446 and rh(cut_lo, 2) == -4.34
+n_small = int((crp < bw).sum())
+print(f'    CRP values below one bandwidth ({bw:.3f}): {n_small} ({n_small / len(crp):.4f})')
+share_small = n_small / len(crp)
+# with Silverman's rule the bandwidth is smaller and so is the mass below 0
+iqr_c = np.subtract(*np.percentile(crp, [75, 25]))
+bw_s = 0.9 * min(crp.std(ddof=1), iqr_c / 1.34) * len(crp) ** -0.2
+below_s = stats.norm.cdf(-crp / bw_s).mean()
+print(f'    Silverman bandwidth {bw_s:.3f} mg/L: mass below 0 = {below_s:.4f}')
+# the log-scale estimate, back-transformed: f(x) = g(log10 x) / (x ln 10) on x > 0, area 1
+bw_l = lc.std(ddof=1) * len(lc) ** -0.2
+xs = np.logspace(-3, 3.5, 200001)
+gl = gauss_kde(lc, bw_l, np.log10(xs)) / (xs * np.log(10))
+area = np.trapezoid(gl, xs)
+mass_below_011 = stats.norm.cdf((np.log10(0.11) - lc) / bw_l).mean()
+print(f'    log-scale KDE: bandwidth {bw_l:.4f} decades; back-transformed area over (0.001, 3162) = {area:.4f}; '
+      f'mass below 0.11 mg/L {mass_below_011:.4f}')
+assert abs(area - 1) < 1e-3
+
+# Worked problem 3: the critical bandwidth at which the estimate loses its second mode.
+def n_modes(x, h, grid):
+    return modes(gauss_kde(x, h, grid))
+
+
+def critical(x, grid, lo, hi):
+    """Smallest h on a fine bisection at which the estimate has one mode (lo has >1, hi has 1)."""
+    assert n_modes(x, lo, grid) > 1 and n_modes(x, hi, grid) == 1
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if n_modes(x, mid, grid) > 1:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+gh = np.linspace(130, 205, 3001)
+hc_h = critical(h, gh, scott / 2, scott)
+ge2 = np.linspace(0.5, 6.5, 3001)
+hc_e = critical(e, ge2, bw_e, 3 * bw_e)
+print(f'  WP3: critical bandwidth, heights {hc_h:.3f} cm ({hc_h / scott:.3f} of Scott); '
+      f'eruptions {hc_e:.3f} min ({hc_e / bw_e:.3f} of Scott)')
+# monotone number of modes over a grid of bandwidths (an observation on these data)
+hs_h = np.linspace(0.3, 4.0, 75)
+mh = [n_modes(h, b, gh) for b in hs_h]
+hs_e = np.linspace(0.05, 1.5, 59)
+me = [n_modes(e, b, ge2) for b in hs_e]
+assert all(x1 >= x2 for x1, x2 in zip(mh, mh[1:])) and all(x1 >= x2 for x1, x2 in zip(me, me[1:]))
+print('    number of modes never increases along 75 height and 59 eruption bandwidths')
+print(f'    rounded: heights {rh(hc_h, 2)} cm, eruptions {rh(hc_e, 2)} min')
+assert n_small == 2158 and rh(share_small, 3) == 0.419
+assert rh(bw_s, 3) == 0.438 and rh(below_s, 4) == 0.0315
+assert rh(bw_l, 4) == 0.0882 and rh(mass_below_011, 4) == 0.0012
+assert rh(hc_h, 2) == 1.27 and rh(hc_h / scott, 2) == 0.71
+assert rh(hc_e, 2) == 0.83 and rh(hc_e / bw_e, 1) == 2.2
+print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+assert rh(lo_f, 2) == -1.27 and rh(hi_f, 2) == 7.89    # lower fence exactly -1.2745
+print('  correction asserts passed')

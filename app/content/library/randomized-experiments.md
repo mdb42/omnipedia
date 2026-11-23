@@ -195,6 +195,6 @@ Balance on average still leaves a given experiment free to be unbalanced, and th
 - Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194. https://doi.org/10.1108/eb050097
 - Ding, P. (2017). A paradox from randomization-based causal inference. *Statistical Science*, 32(3), 331–345. https://doi.org/10.1214/16-STS571 (arXiv:1402.0142)
 - Ding, P. (2024). *A First Course in Causal Inference*. Boca Raton: CRC Press. arXiv:2305.18793 (chapter, section and problem numbers are those of the arXiv version)
-- Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. (cited as Ding, 2024, and Data Collection and Sampling report it)
+- Fisher, R. A. (1935). *The Design of Experiments*. Edinburgh: Oliver and Boyd. (cited as Ding, 2024, reports it)
 - Rubin, D. B. (1980). Comment on "Randomization analysis of experimental data: The Fisher randomization test" by D. Basu. *Journal of the American Statistical Association*, 75(371), 591–593. https://doi.org/10.2307/2287653 (cited as Ding, 2024, reports it)
 - Wu, J., and Ding, P. (2021). Randomization tests for weak null hypotheses in randomized experiments. *Journal of the American Statistical Association*, 116(536), 1898–1913. https://doi.org/10.1080/01621459.2020.1750415 (arXiv:1809.07419)

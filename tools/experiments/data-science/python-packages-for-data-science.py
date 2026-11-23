@@ -61,7 +61,7 @@ except ImportError:
     from pip._vendor.packaging.specifiers import SpecifierSet
     from pip._vendor.packaging.version import Version
 for spec in ['==2.2.3', '==2.2.*', '~=2.2', '>=2.2,<3', '>=2.2']:
-    hits = [v for v in ['2.2.3', '2.2.4', '2.3.1', '3.0.0', '3.1.1'] if Version(v) in SpecifierSet(spec)]
+    hits = [v for v in ['2.2.2', '2.2.3', '2.3.1', '3.0.0', '3.1.1'] if Version(v) in SpecifierSet(spec)]
     print(f'{spec:10s} matches {hits}')
 
 print('\n=== Same code, this version of pandas ===')
@@ -85,3 +85,78 @@ try:
     print('after df.loc[df["age"] > 60, "sbp"] = 0:', df['sbp'].tolist())
 except ImportError:
     print('pandas not installed')
+
+print('\n== Review pass (Nov 2026)')
+
+print('\n-- Worked problem 1: ~=2.2, ~=2.2.0 and ~=2.2.3 are different requirements --')
+released = ['2.2.2', '2.2.3', '2.3.1', '2.3.3', '3.0.0', '3.1.1']
+expect = {
+    '~=2.2': ['2.2.2', '2.2.3', '2.3.1', '2.3.3'],      # >= 2.2, == 2.*
+    '~=2.2.0': ['2.2.2', '2.2.3'],                      # >= 2.2.0, == 2.2.*
+    '~=2.2.3': ['2.2.3'],                               # >= 2.2.3, == 2.2.*
+    '>=2.2.3,<2.3': ['2.2.3'],
+}
+for spec, exp in expect.items():
+    hits = [v for v in released if Version(v) in SpecifierSet(spec)]
+    print(f'  {spec:13s} matches {hits}')
+    assert hits == exp
+assert all((Version(v) in SpecifierSet('~=2.2')) == (Version(v) in SpecifierSet('>=2.2,==2.*')) for v in released + ['1.5.3', '2.0.0', '2.1.4'])
+
+print('\n-- Worked problem 2: which pandas versions behave like 2.2.3 on the opening lines --')
+# Runs on 23 November 2026, Python 3.13.5, same machine: pandas 2.2.3 (NumPy 2.2.5, system Python),
+# pandas 2.3.3 (NumPy 2.2.5, scratch venv) and pandas 3.1.1 (NumPy 2.5.4, scratch venv).
+OBSERVED = {
+    '2.2.3': ([0.0, 121.0, 0.0], {'FutureWarning', 'SettingWithCopyWarning'}),
+    '2.3.3': ([0.0, 121.0, 0.0], {'FutureWarning', 'SettingWithCopyWarning'}),
+    '3.1.1': ([202.0, 121.0, 101.0], {'ChainedAssignmentError'}),
+}
+try:
+    import pandas as pd
+    import warnings
+    df = pd.DataFrame({'sbp': [202.0, 121.0, 101.0], 'age': [66, 18, 75]})
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter('always')
+        df['sbp'][df['age'] > 60] = 0.0
+    got = (df['sbp'].tolist(), {x.category.__name__ for x in w})
+    print('this run: pandas', pd.__version__, '->', got)
+    if pd.__version__ in OBSERVED:
+        assert got == OBSERVED[pd.__version__]
+    for spec in ['==2.2.3', '~=2.2', '>=2.2']:
+        admitted = [v for v in OBSERVED if Version(v) in SpecifierSet(spec)]
+        outcomes = {tuple(OBSERVED[v][0]) for v in admitted}
+        print(f'  {spec:8s} admits observed versions {admitted}: {len(outcomes)} distinct result(s)')
+except ImportError:
+    print('pandas not installed')
+
+print('\n-- Worked problem 3: a script named pandas.py imports itself --')
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, 'pandas.py')
+    with open(path, 'w') as f:
+        f.write('import pandas\nprint("running", __name__, "| pandas is", pandas.__file__)\n'
+                'print(hasattr(pandas, "DataFrame"))\n')
+    res = subprocess.run([sys.executable, path], capture_output=True, text=True, cwd=tmp)
+    lines = res.stdout.strip().splitlines()
+    for ln in lines:
+        print('  ' + ln.replace(tmp, '<tmp>'))
+    assert len(lines) == 4                                   # the file ran twice: as pandas, then as __main__
+    assert lines[0].startswith('running pandas') and lines[2].startswith('running __main__')
+    assert lines[1] == lines[3] == 'False' and tmp in lines[0]
+
+print('\n-- Review fixes: pins in the production requirements.txt --')
+req = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'requirements.txt')
+with open(req) as f:
+    pins = [ln.split('==')[0].strip() for ln in f if '==' in ln and not ln.lstrip().startswith('#')]
+print(len(pins), 'pinned with ==:', pins)
+assert len(pins) == 11
+import importlib  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    with open(os.path.join(tmp, 'my-mod.py'), 'w') as f:
+        f.write('X = 1\n')
+    sys.path.insert(0, tmp)
+    assert importlib.import_module('my-mod').X == 1   # importlib can load a hyphenated name
+    sys.path.remove(tmp)
+    try:
+        compile('import my-mod', '<s>', 'exec')
+        raise AssertionError('import statement accepted a hyphen')
+    except SyntaxError:
+        print('import my-mod is a SyntaxError; importlib.import_module("my-mod") works')

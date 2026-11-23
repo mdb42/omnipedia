@@ -288,3 +288,109 @@ print(f'random sample of 100: root mean squared error {ps.fmt(ps.median_iqr(err_
       f'formula SE {math.sqrt(pt * (1 - pt) / 100 * (len(E) - 100) / (len(E) - 1)):.4f}')
 
 dsdata.save('data-collection-and-sampling', dsdata.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(v, nd):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: why the two-stage cluster design came out below 1 + (m - 1) rho.
+# Linearized variance of the ratio estimator sum_c N_c ybar_c / sum_c N_c for 6 of 30 locations,
+# 50 adults in each, both stages without replacement (Theorem 7 of survey-sampling-designs).
+keys_ = list(clusters)
+Nc = np.array([len(clusters[c]) for c in keys_], dtype=float)
+Pc = np.array([yv[clusters[c]].mean() for c in keys_])
+Sc2 = np.array([yv[clusters[c]].var(ddof=1) for c in keys_])
+M_, m_, nc_ = len(keys_), 6, 50
+Nbar = Nc.mean()
+Sb2 = float(np.sum((Nc * (Pc - ptrue)) ** 2) / (M_ - 1))
+v1 = (1 - m_ / M_) / m_ * Sb2 / Nbar ** 2
+v2 = float(np.sum(Nc ** 2 * (1 - nc_ / Nc) * Sc2 / nc_)) / (M_ * m_) / Nbar ** 2
+v1r = Sb2 / m_ / Nbar ** 2
+v2r = float(np.sum(Nc ** 2 * Sc2 / nc_)) / (M_ * m_) / Nbar ** 2
+srs_v = ptrue * (1 - ptrue) / nS * (N - nS) / (N - 1)
+srs_v_wr = ptrue * (1 - ptrue) / nS
+rho_h = icc(yv)
+print(f'P1: Kish 1 + 49 rho = {1 + 49 * rho_h:.3f}; linearized SE with both fpcs {np.sqrt(v1 + v2):.4f} '
+      f'(ratio to SRS {(v1 + v2) / srs_v:.3f}); first stage {v1:.6f}, second {v2:.6f}; '
+      f'without fpcs SE {np.sqrt(v1r + v2r):.4f} (ratio to SRS with replacement {(v1r + v2r) / srs_v_wr:.3f}); '
+      f'mean location size {Nbar:.1f}')
+assert rhu(1 + 49 * rho_h, 2) == 1.53
+assert rhu(np.sqrt(v1 + v2), 4) == 0.0335 and rhu((v1 + v2) / srs_v, 2) == 1.45
+assert rhu(np.sqrt(v1r + v2r), 4) == 0.0387 and rhu((v1r + v2r) / srs_v_wr, 2) == 1.81
+assert rhu(v1 / (v1 + v2), 2) == 0.47 and rhu(Nbar, 1) == 172.7
+assert rhu(1 - m_ / M_, 1) == 0.8 and rhu(np.median(1 - nc_ / Nc), 2) == 0.71
+# the formula's own assumptions: first stage with replacement (f1 dropped), second-stage fpc kept,
+# compared with a simple random sample drawn with replacement; then f1 restored; then the WOR base.
+# (Dropping f2 too, as in the 1.81 above, is not the formula's assumption: its derivation keeps 1 - m/M.)
+ratio_f1_dropped = (v1r + v2) / srs_v_wr
+ratio_wr = (v1 + v2) / srs_v_wr
+wor_factor = (N - nS) / (N - 1)
+print(f'    f1 dropped, f2 kept: {ratio_f1_dropped:.3f}; both fpcs against SRS with replacement {ratio_wr:.3f}; '
+      f'WOR factor {wor_factor:.3f}; against SRS without replacement {ratio_wr / wor_factor:.3f}')
+assert rhu(ratio_f1_dropped, 2) == 1.52 and rhu(ratio_wr, 2) == 1.36 and rhu(wor_factor, 3) == 0.942
+assert abs(ratio_wr / wor_factor - (v1 + v2) / srs_v) < 1e-12 and rhu(ratio_wr / wor_factor, 2) == 1.45
+# equal location sizes (every M_i = mean size), same prevalences and within-location variances, same p
+Meq = np.full(M_, Nbar)
+Sb2_eq = float(np.sum((Meq * (Pc - ptrue)) ** 2) / (M_ - 1))
+v1e = (1 - m_ / M_) / m_ * Sb2_eq / Nbar ** 2
+v2e = float(np.sum(Meq ** 2 * (1 - nc_ / Meq) * Sc2 / nc_)) / (M_ * m_) / Nbar ** 2
+print(f'    equal sizes: ratio to SRS without replacement {(v1e + v2e) / srs_v:.3f} (actual sizes {(v1 + v2) / srs_v:.3f})')
+assert rhu((v1e + v2e) / srs_v, 2) == 1.49 and (v1e + v2e) > (v1 + v2)
+
+# Problem 2: the jackknife and Taylor linearization agree to first order with two PSUs per stratum
+diff_tj = se_j - se_t
+print(f'P2: Taylor SE {se_t:.6f}, jackknife SE {se_j:.6f}, difference {diff_tj:.2e}')
+assert abs(diff_tj) < 5e-6 and rhu(se_t, 4) == rhu(se_j, 4) == 0.0132
+# first-order replicate changes equal the PSU-total differences of the linearized values
+zlin = P.w.to_numpy() * d * (y - est) / np.sum(P.w.to_numpy() * d)
+strat_a, psu_a = P.stratum.to_numpy(), P.psu.to_numpy()
+tot_z = {(h, i): zlin[(strat_a == h) & (psu_a == i)].sum() for h in np.unique(strat_a) for i in (1, 2)}
+_, _, reps_all = ps.jackknife_se(y, P.w, P.stratum, P.psu, d)
+lin_changes = []
+for h in np.unique(strat_a):
+    lin_changes += [tot_z[(h, 2)] - tot_z[(h, 1)], tot_z[(h, 1)] - tot_z[(h, 2)]]
+lin_changes = np.array(lin_changes)
+act_changes = reps_all - est
+print(f'    largest replicate change {np.max(np.abs(act_changes)):.5f}; largest gap from the linear '
+      f'approximation {np.max(np.abs(act_changes - lin_changes)):.2e}')
+assert np.max(np.abs(act_changes - lin_changes)) < 1e-4
+assert abs(np.sum(np.square(lin_changes)) / 2 - se_t ** 2) < 1e-15
+
+# Problem 3: the volunteers' bias, and why it does not shrink with the sample size
+p_first = float(np.sum(pv * yh))
+bias_first = p_first - pt
+age_first = float(np.sum(pv * ages))
+print(f'P3: one volunteer drawn with chances pv: P(hypertension) {p_first:.4f}, bias {bias_first:.4f}, '
+      f'mean age {age_first:.1f}')
+assert rhu(p_first, 4) == 0.6855 and rhu(bias_first, 4) == 0.1380 and rhu(age_first, 1) == 60.8
+cov_form = float(np.mean((pv * len(E) - 1) * (yh - pt)))
+assert abs(cov_form - bias_first) < 1e-12
+vb = {}
+for nv in (100, 2000):
+    errs = []
+    for seed in ps.SEEDS:
+        rg = np.random.default_rng(3000 + seed)
+        errs.append(np.mean([yh[rg.choice(len(E), nv, replace=False, p=pv)].mean() - pt for _ in range(100)]))
+    vb[nv] = ps.median_iqr(errs)
+    print(f'    volunteer samples of {nv}: mean error {ps.fmt(vb[nv])} (100 samples per seed, 30 seeds)')
+assert rhu(vb[100][0], 3) == 0.135 and rhu(vb[2000][0], 3) == 0.111
+srs100 = math.sqrt(pt * (1 - pt) / 100 * (len(E) - 100) / (len(E) - 1))
+assert rhu(srs100, 4) == 0.0493
+
+# Open question: the other published prevalences of NCHS Data Brief 364 (crude, 2017-2018)
+published = {'40-59': 0.545, '60+': 0.745, 'men': 0.525, 'women': 0.440}
+mine = {g: ps.wmean(E[E.age_group == g].htn, E[E.age_group == g].w) for g in ('40-59', '60+')}
+mine['men'] = ps.wmean(E[E.sex == 1].htn, E[E.sex == 1].w)
+mine['women'] = ps.wmean(E[E.sex == 2].htn, E[E.sex == 2].w)
+for g in published:
+    print(f'OQ: {g}: weighted {mine[g]:.4f} against published {published[g]:.3f}, gap {100 * (mine[g] - published[g]):+.2f} points')
+assert [rhu(100 * mine[g], 1) for g in published] == [54.7, 74.4, 52.8, 43.8]
+for g, ses in (('40-59', 0.0251), ('60+', 0.0161)):
+    dg = (P.elig & (P.age_group == g)).to_numpy().astype(float)
+    assert rhu(ps.taylor_se(y, P.w, P.stratum, P.psu, dg)[1], 4) == ses
+print('review pass: all assertions passed')

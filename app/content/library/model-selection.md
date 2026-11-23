@@ -2,7 +2,7 @@
 title: Model Selection
 summary: Choosing among candidate models by their estimated performance on new data. Best subset and forward stepwise selection on the diabetes data, the optimism of training error derived and turned into Mallows' Cp, AIC as its likelihood generalization, BIC from the Bayesian approximation with posterior model probabilities, adjusted R squared, cross-validation with the search inside the folds, the one-standard-error rule and its standard error, a seeded simulation comparing every rule against a known truth, and the limits of inference after selection.
 tags: data science, model selection, AIC, BIC, Mallows Cp, subset selection, one-standard-error rule, cross-validation
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 The diabetes study records ten baseline variables for each of 442 patients: age, sex, body mass index (BMI), blood pressure (BP) and six serum measurements, S1 to S6. A linear regression of disease progression on all ten explains 51.8% of its variation; on BMI, BP and S5 alone, 48.0%. Which model should be used? Adding inputs always improves the fit to the 442 patients, so the fit cannot decide. The question is which model will predict best for new patients, and how to estimate that from the data at hand.
@@ -13,7 +13,7 @@ The diabetes study records ten baseline variables for each of 442 patients: age,
 
 With $p$ candidate inputs there are $2^p$ possible linear models. For the diabetes data, $p = 10$ gives 1,024, few enough to fit them all.
 
-**Best subset selection** fits every model and keeps, for each size $k = 0, 1, \dots, p$, the one with the smallest residual sum of squares (RSS). This reduces $2^p$ candidates to $p + 1$, one per size, among which the final choice is made by one of the methods below (James, Witten, Hastie and Tibshirani, 2021, Algorithm 6.1). The search is feasible up to about $p = 40$ with branch-and-bound algorithms (Hastie et al., 2009, §3.3.1), and impossible well before $p$ reaches the hundreds.
+**Best subset selection** fits every model and keeps, for each size $k = 0, 1, \dots, p$, the one with the smallest residual sum of squares (RSS). This reduces $2^p$ candidates to $p + 1$, one per size, among which the final choice is made by one of the methods below (James, Witten, Hastie and Tibshirani, 2021, Algorithm 6.1). The search is feasible up to about $p = 40$ with the leaps and bounds algorithm, a branch-and-bound search (Hastie et al., 2009, §3.3.1), and impossible well before $p$ reaches the hundreds.
 
 **Forward stepwise selection** builds the sequence greedily: start with the intercept alone, and at each step add the input that most reduces the RSS. It fits $1 + p(p + 1)/2$ models, 56 for the diabetes data, and can be used even when $p$ exceeds $n$. Because each model must contain the one before it, it can miss the best subset of a given size (James et al., 2021, §6.1.2). **Backward stepwise selection** starts from the full model and removes one input at a time.
 
@@ -31,7 +31,7 @@ On the diabetes data, the best subsets of each size are:
 | 8 | sex, BMI, BP, S1, S2, S4, S5, S6 | 1,264,715 | 0.5175 | 0.5086 |
 | 10 | all ten | 1,263,986 | 0.5177 | 0.5066 |
 
-(The best subset of 9 drops age and has adjusted $R^2$ 0.5077.) The RSS falls at every size, and $R^2$ rises, so neither can choose a size: both always prefer all ten inputs (James et al., 2021, §6.1.1). The subsets are not nested. The best five inputs include S3 but not S1, which is in the best four and the best six. Forward stepwise selection, which has to keep S1 once it has added it, finds the same models as best subset at every size except five, where it gives sex, BMI, BP, S1 and S5 instead. That is typical: the two methods often agree, and where they differ, the difference in fit is small (Hastie et al., 2009, §3.3.2). The serum measurements are strongly correlated with one another, as the variance inflation factors in [[multiple-linear-regression|Multiple Linear Regression]] showed, so several of them can stand in for each other.
+(The best subset of 9 drops age and has adjusted $R^2$ 0.5077.) The RSS falls at every size, and $R^2$ rises, so neither can choose a size: both always prefer all ten inputs (James et al., 2021, §6.1.1). The subsets are not nested. The best five inputs include S3 but not S1, which is in the best four and the best six. Forward stepwise selection, which has to keep S1 once it has added it, finds the same models as best subset at every size except five, where it gives sex, BMI, BP, S1 and S5 instead. That is typical: the two methods often perform about equally well (Hastie et al., 2009, §3.3.2). The serum measurements are strongly correlated with one another, as the variance inflation factors in [[multiple-linear-regression|Multiple Linear Regression]] showed, so several of them can stand in for each other.
 
 Hastie et al. (2009, §3.3.2) also point to a statistical reason to prefer the more constrained search: choosing the best of many subsets of each size adds variance, and forward stepwise, which searches less, may have lower variance at the cost of some bias. A larger search can overfit the selection itself.
 
@@ -107,7 +107,7 @@ With $\log 442 = 6.09$ in place of 2, BIC charges about three times as much per 
 
 {{figure: criteria.svg | AIC, BIC and Cp (rescaled to AIC's units) for the best subset of each size, as differences from their minima; circles mark each minimum. AIC and Cp agree closely and choose six inputs. BIC's heavier penalty makes the curve rise faster to the right, and it chooses five, though five and six are nearly tied.}}
 
-AIC and $C_p$ choose six inputs; BIC chooses five. The BIC probabilities show that the choice is close: 0.526 for the best five-input model and 0.424 for the best six, with everything else below 0.04. These are probabilities among the eleven best-of-size models only, under equal prior probabilities and the large-sample approximation, so they are a rough guide, but they say plainly that the data do not distinguish five inputs from six.
+AIC and $C_p$ choose six inputs; BIC chooses five. The BIC probabilities show that the choice is close: 0.526 for the best five-input model and 0.424 for the best six, with everything else below 0.04. (Worked problem 2 computes them from the BIC column.) These are probabilities among the eleven best-of-size models only, under equal prior probabilities and the large-sample approximation, so they are a rough guide, but they say plainly that the data do not distinguish five inputs from six.
 
 ### Adjusted R squared
 
@@ -115,7 +115,7 @@ AIC and $C_p$ choose six inputs; BIC chooses five. The BIC probabilities show th
 
 $$R^2_{\text{adj}} = 1 - \frac{\mathrm{RSS}/(n - k - 1)}{\mathrm{TSS}/(n - 1)},$$
 
-with $k$ the number of inputs. Maximizing it amounts to minimizing $\mathrm{RSS}/(n - k - 1)$, the estimated error variance. It penalizes complexity much more lightly than the other criteria: an input raises adjusted $R^2$ whenever its $t$ statistic exceeds 1 in absolute value, while AIC, for large $n$, requires roughly $|t| > \sqrt{2}$. On the diabetes data it chooses eight inputs, by a margin in the fourth decimal place (0.5086 against 0.5085 for seven). James et al. (2021, §6.1.3) note that it is popular but not as well motivated in statistical theory as $C_p$, AIC and BIC.
+with $k$ the number of inputs. Maximizing it amounts to minimizing $\mathrm{RSS}/(n - k - 1)$, the estimated error variance. It penalizes complexity much more lightly than the other criteria: an input raises adjusted $R^2$ whenever its $t$ statistic exceeds 1 in absolute value, while AIC, for large $n$, requires roughly $|t| > \sqrt{2}$ (Worked problem 1 proves both). On the diabetes data it chooses eight inputs, by a margin in the fourth decimal place (0.5086 against 0.5085 for seven). James et al. (2021, §6.1.3) note that it is popular but not as well motivated in statistical theory as $C_p$, AIC and BIC.
 
 ### Which penalty?
 
@@ -177,7 +177,7 @@ The simulation bears out the theory and adds some texture.
 
 - **The light penalties overfit.** Adjusted $R^2$ averaged more than five inputs and found the true model in under 8% of datasets. AIC and $C_p$ averaged more than four, consistent with their tendency toward extra inputs.
 - **BIC did best on every measure here.** It found the true model most often and had the lowest prediction error. The truth is in the candidate set and is sparse, the situation BIC is designed for. With many small effects and no sparse truth, the comparison can come out the other way.
-- **The one-standard-error rule underfit.** Its models were the simplest, and in 44.7% of datasets it stopped at two inputs, in 418 of those 447 by dropping $x_2$, whose coefficient of 1.5 is half the noise standard deviation. Its prediction error, 10.75, was worse than that of the plain cross-validation minimum, 10.42. Simplicity is not free when a real but weak effect sits near the threshold.
+- **The one-standard-error rule underfit.** Its models were the simplest, and in 44.7% of datasets it stopped at two inputs, in 418 of those 447 by dropping $x_2$, whose coefficient of 1.5 is half the noise standard deviation (Worked problem 3 works out why). Its prediction error, 10.75, was worse than that of the plain cross-validation minimum, 10.42. Simplicity is not free when a real but weak effect sits near the threshold.
 - **Every rule beat the full model**, and none came close to the true model fitted directly, 9.63. Selection costs something: with 60 cases, no rule can reliably separate a coefficient of 1.5 from noise with standard deviation 3.
 
 Forward stepwise selection found a different model from best subset at some size in 39.3% of the datasets, so on correlated inputs the two searches disagree often, even when they agree on the diabetes data at all sizes but one.
@@ -194,11 +194,45 @@ The cross-validation curve's minimum is an optimistic estimate of the chosen mod
 
 ### Choosing among model families
 
-The same principles apply when the candidates are different methods. On the diabetes data, 10-fold cross-validated $R^2$ was 0.484 for the ten-input linear regression, 0.443 for a [[random-forests|random forest]] and 0.342 for the best pruned [[regression-trees|regression tree]], with the same folds. Here the simplest model also predicts best. Where several models are close, cross-validated error is one input to the choice; others are the cost of collecting the inputs, whether the predictions are plausible, and how the model will be explained and maintained. A model that predicts negative values for a quantity that cannot be negative, or relies on a measurement unavailable at prediction time, should be rejected whatever its score.
+The same principles apply when the candidates are different methods. On the diabetes data, 10-fold cross-validated $R^2$ was 0.484 for the ten-input linear regression, 0.443 for a [[random-forests|random forest]] and 0.332 for the best pruned [[regression-trees|regression tree]] (its pruning chosen inside each fold), with the same folds. Here the simplest model also predicts best. Where several models are close, cross-validated error is one input to the choice; others are the cost of collecting the inputs, whether the predictions are plausible, and how the model will be explained and maintained. A model that predicts negative values for a quantity that cannot be negative, or relies on a measurement unavailable at prediction time, should be rejected whatever its score.
 
 ### Selection versus shrinkage
 
 Subset selection makes a discrete choice: each input is in or out. Small changes in the data can change that choice, which makes the selected model variable (Hastie et al., 2009, §3.4). Regularized methods such as [[ridge-and-lasso-regression|ridge regression and the lasso]] keep the inputs and shrink their coefficients continuously, with a single tuning parameter chosen by the same tools: cross-validation, often with the one-standard-error rule. They are often more stable alternatives to subset selection, and the lasso performs a form of selection itself by setting some coefficients exactly to zero.
+
+## Worked problems
+
+The problems extend the article on the diabetes subsets and the simulation with a known truth. The review-pass block of the article's script checks every number.
+
+**Problem 1 (each criterion as a threshold on the $t$ statistic).** Show that adding one input to a least-squares model raises adjusted $R^2$ exactly when the input's $|t| > 1$, and lowers AIC exactly when $t^2$ exceeds a threshold near 2. Apply both to the step from the best seven inputs to the best eight, which adds S6.
+
+*Solution.* Let the smaller model have $d$ coefficients and residual sum of squares $\mathrm{RSS}_0$, and the larger one $d + 1$ coefficients and $\mathrm{RSS}_1$, with $D = \mathrm{RSS}_0 - \mathrm{RSS}_1 \ge 0$. The $F$ statistic for the added coefficient is $D / [\mathrm{RSS}_1/(n - d - 1)]$, and it equals the square of the coefficient's $t$ statistic (James et al., 2021, §3.2.2; the script confirms the identity on these data):
+
+$$t^2 = \frac{D}{\mathrm{RSS}_1 / (n - d - 1)}.$$
+
+- *Adjusted $R^2$* rises exactly when the estimated error variance falls, $\mathrm{RSS}_1/(n - d - 1) < \mathrm{RSS}_0/(n - d)$. Substituting $\mathrm{RSS}_0 = \mathrm{RSS}_1 + D$ and multiplying out, this is $\mathrm{RSS}_1 < (n - d - 1) D$, that is, $t^2 > 1$.
+- *AIC* in the form $n \log(\mathrm{RSS}/n) + 2(d + 1)$ falls exactly when $n \log(\mathrm{RSS}_0/\mathrm{RSS}_1) > 2$. Since $\mathrm{RSS}_0/\mathrm{RSS}_1 = 1 + t^2/(n - d - 1)$, this is $t^2 > (n - d - 1)(e^{2/n} - 1)$, which tends to 2 as $n$ grows because $e^{2/n} - 1 \approx 2/n$.
+- *BIC* falls exactly when $t^2 > (n - d - 1)(e^{(\log n)/n} - 1)$, which tends to $\log n$ by the same argument.
+
+The best seven inputs are contained in the best eight, so the step adds one input, S6, with $d = 8$ and $n - d - 1 = 433$. Its $t^2$ is 1.059 ($|t| = 1.029$). That is above 1, so adjusted $R^2$ rises, from 0.50849 to 0.50856; it is below the AIC threshold of $433\,(e^{2/442} - 1) = 1.964$, so AIC rises, from 3,536.98 to 3,537.90; and it is far below the BIC threshold of 6.01 ($|t| > 2.45$). Written this way, the four criteria differ only in how large a $t$ statistic they demand before admitting an input: about 1, $\sqrt{2}$, and $\sqrt{\log n}$, with $C_p$ behaving like AIC.
+
+**Problem 2 (BIC probabilities from the BIC column).** Compute the approximate posterior probabilities of the table from the BIC values.
+
+*Solution.* By the approximation of the BIC section, each model's weight is $e^{-\mathrm{BIC}_m/2}$, and only differences matter, so subtract the smallest BIC (five inputs) first. The differences are 0.43 for six inputs, 5.24 for seven, 8.61 for four, 10.25 for eight and 12.78 for three, with the others larger. The weights are $e^{-\Delta/2}$: 1 for five, $e^{-0.215} = 0.806$ for six, 0.073 for seven, 0.014 for four and smaller numbers for the rest. Dividing by their total gives 0.526 for five, 0.424 for six and 0.038 for seven, the column of the table. The ratio of two such probabilities, $e^{-\Delta/2}$, approximates the Bayes factor between the two models when their prior probabilities are equal, but only to within a factor that depends on the priors on the coefficients and does not vanish as $n$ grows ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]], Corollary 2 and the paragraph after it). A factor near $1/0.806 = 1.24$ in favor of five inputs is weak evidence under any reasonable prior, which is the sense in which the data do not distinguish five inputs from six.
+
+**Problem 3 (why the one-standard-error rule dropped $x_2$).** In the simulation, the one-standard-error rule stopped at two inputs in 447 of 1,000 datasets, 418 times by dropping $x_2$. Estimate how large $x_2$'s $t$ statistic typically is, and what threshold on it the rule behaved like.
+
+*Solution.* In the true three-input model with inputs $x_1, x_2, x_5$, the variance of $\hat{\beta}_2$ is $\sigma^2 [(X^{\mathsf{T}} X)^{-1}]_{22}$ for the centered inputs. For large $n$, $X^{\mathsf{T}} X / n$ is close to the inputs' covariance matrix $\Sigma$ by the law of large numbers, so the variance is about $\sigma^2 [\Sigma^{-1}]_{22} / n$. With correlations $0.5^{|i - j|}$, the three inputs have correlations 0.5 ($x_1, x_2$), 0.0625 ($x_1, x_5$) and 0.125 ($x_2, x_5$), and inverting gives $[\Sigma^{-1}]_{22} = 1.349$. The correlation with $x_1$ inflates the variance by about a third. With $\sigma = 3$ and $n = 60$ the standard error is about $3\sqrt{1.349/60} = 0.450$, so the expected $t$ statistic is about $1.5/0.450 = 3.33$. Treating $t$ as normal with mean 3.33 and standard deviation 1, the chance that $|t|$ falls below BIC's threshold $\sqrt{\log 60} = 2.02$ is about 0.095, and below AIC's $\sqrt{2}$ about 0.027. The one-standard-error rule dropped $x_2$ in 41.8% of datasets, as often as a threshold of about $|t| < 3.13$ would. In this setting the rule behaved like a test about one and a half times as strict as BIC, which is why it underfit. The calculation is approximate (it uses the large-sample variance and a normal $t$), and the threshold is a description of what the rule did here, not a property of the rule in general.
+
+## Open questions
+
+- **Does AIC beat BIC when the truth is not sparse?** The simulation's truth has three nonzero coefficients, the case BIC is built for. Rerunning it with ten small coefficients of decreasing size, over 30 seeds, would test the claim in the body that the comparison can then come out the other way.
+- **How do the lasso and forward stepwise compare with best subset here?** Hastie, Tibshirani and Tibshirani (2020) compared the three across signal-to-noise ratios and found that which is best depends on that ratio. Adding the lasso, tuned by cross-validation, to the article's simulation at its signal-to-noise ratio and at lower ones would place this example in their comparison.
+- **What are honest intervals for the chosen diabetes model?** The five-input model chosen by BIC and the one-standard-error rule reports ordinary standard errors that ignore the search. A bootstrap that repeats the whole selection on each resample, compared with the sample-splitting and selective methods of [[selective-inference|Selective Inference and the Garden of Forking Paths]], would show how much wider honest intervals for its coefficients are.
+
+## Where it leads
+
+Model selection needs candidates and an honest estimate of each one's prediction error. The analytic criteria correct the training error by a penalty that amounts to a threshold on each input's $t$ statistic; cross-validation measures the error directly, with the search repeated inside the folds; and the one-standard-error rule trades a little estimated error for simplicity. The chosen model's reported uncertainty and error still need correcting for the search. This is the last article of the unit; [[evaluating-model-performance|Evaluating Model Performance]] lists the unit's articles and where the rest of the site treats the same questions in depth.
 
 ## In Python
 
@@ -232,6 +266,7 @@ scikit-learn does not compute AIC or BIC for linear regression; the formulas abo
 
 - Akaike, H. (1974). A new look at the statistical model identification. *IEEE Transactions on Automatic Control*, 19(6), 716–723.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
+- Hastie, T., Tibshirani, R., and Tibshirani, R. (2020). Best subset, forward stepwise or lasso? Analysis and recommendations based on extensive comparisons. *Statistical Science*, 35(4), 579–592.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.
 - Mallows, C. L. (1973). Some comments on $C_p$. *Technometrics*, 15(4), 661–675.
 - Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of Statistics*, 6(2), 461–464.

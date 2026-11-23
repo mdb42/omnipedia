@@ -2,10 +2,10 @@
 title: Ethics in Data Science
 summary: The obligations that come with data about people, worked through evidence. The Belmont Report and informed consent; re-identification, from Sweeney's linkage of hospital records to voter lists to a seeded simulation of how quickly ordinary fields become unique, with HIPAA's Safe Harbor rule, k-anonymity, NHANES's disclosure limits and the Netflix Prize; why calibration and equal error rates cannot all hold when base rates differ, with Chouldechova's identity; Simpson's paradox; datasheets for datasets; energy use; and a checklist by project phase.
 tags: data science, ethics, privacy, re-identification, anonymization, k-anonymity, HIPAA, GDPR, informed consent, Belmont Report, fairness, calibration, false positive rate, Simpson's paradox, datasheets, NHANES
-topic: data-science
+topic: introduction-to-data-science
 ---
 
-The Group Insurance Commission of Massachusetts, which bought health insurance for state employees, held patient records, with nearly a hundred fields per hospital encounter, for about 135,000 employees and their families. Names and addresses had been removed, and "because the data were believed to be anonymous", the commission gave a copy to researchers and sold one to industry. Latanya Sweeney bought the voter registration list for Cambridge, Massachusetts, for twenty dollars. It gave each voter's name, address, ZIP code, birth date and sex, three fields that the health records also contained. William Weld, then the governor, lived in Cambridge and his records were in the commission's data. "According to the Cambridge Voter list, six people had his particular birth date; only three of them were men; and, he was the only one in his 5-digit ZIP code" (Sweeney, 2002).
+The Group Insurance Commission of Massachusetts, which bought health insurance for state employees, held patient records, with "nearly one hundred attributes per encounter", for about 135,000 employees and their families. Names and addresses had been removed, and "because the data were believed to be anonymous", the commission gave a copy to researchers and sold one to industry. Latanya Sweeney bought the voter registration list for Cambridge, Massachusetts, for twenty dollars. It gave each voter's name, address, ZIP code, birth date and sex, three fields that the health records also contained. William Weld, then the governor, lived in Cambridge and his records were in the commission's data. "According to the Cambridge Voter list, six people had his particular birth date; only three of them were men; and, he was the only one in his 5-digit ZIP code" (Sweeney, 2002).
 
 Nobody had published the governor's name beside his diagnoses, and nobody had needed to. The example contains most of the subject of this article: data collected for one purpose and used for another, a protection that seemed adequate and was not, and a harm that came from combining sources rather than from any one of them. Data science works with records about people at every phase of a project, from the collection described in [[data-science-lifecycle|The Data Science Lifecycle]] to the deployed model, and each phase carries its own obligations. Risks specific to artificial intelligence systems are taken up in [[ai-risks-and-ethics|Risks and Ethics in AI]].
 
@@ -31,7 +31,7 @@ The arithmetic behind such figures is short. Suppose a population of $N$ people 
 
 $$\left(1 - \frac{1}{K}\right)^{N-1} \approx e^{-(N-1)/K}.$$
 
-Uniqueness depends on the ratio of combinations to people. Sweeney's Cambridge voter list had 54,805 voters, five ZIP codes, two sexes and birth dates spread over about 100 years (Sweeney, 2000). A simulated town with those numbers, every field drawn independently and uniformly, gives the following shares of people who are unique; the script `tools/experiments/data-science/ethics-in-data-science.py` repeats the draw for 30 seeds, and the medians agree with the formula.
+Uniqueness depends on the ratio of combinations to people. Sweeney's Cambridge voter list of 1997 had 54,805 voters, five ZIP codes, two sexes and birth dates spread over about 100 years (Sweeney, 2000). A simulated town with those numbers, every field drawn independently and uniformly, gives the following shares of people who are unique; the script `tools/experiments/data-science/ethics-in-data-science.py` repeats the draw for 30 seeds, and the medians agree with the formula.
 
 | Fields known | Combinations $K$ | Unique (median of 30 towns) | Formula |
 |---|---|---|---|
@@ -52,7 +52,7 @@ The public NHANES files used throughout this collection apply the same ideas. Ag
 
 ### Sparse data: the Netflix Prize
 
-Fixed lists of quasi-identifiers protect against linkage on those fields. They do not protect records that contain many fields, each rare. Netflix released the movie ratings of about 500,000 subscribers for its prize competition, with names removed. Narayanan and Shmatikov (2008) showed that very little outside knowledge identifies a record. With 8 movie ratings, of which 2 may be completely wrong, and dates known to within 14 days, 99% of records can be uniquely identified in the dataset; for 68%, two ratings with dates known to within three days are enough. Matching against public ratings on the Internet Movie Database, for a small sample of users, they identified the Netflix records of two people, and from one person's full viewing history inferred his apparent political orientation and made "strong guesses" about his religious views, information his public ratings did not reveal.
+Fixed lists of quasi-identifiers protect against linkage on those fields. They do not protect records that contain many fields, each rare. Netflix released the movie ratings of 480,189 subscribers (about 500,000, as the paper's abstract rounds it) for its prize competition, with names removed. Narayanan and Shmatikov (2008) showed that very little outside knowledge identifies a record. With 8 movie ratings, of which 2 may be completely wrong, and dates known to within 14 days, 99% of records can be uniquely identified in the dataset; for 68%, two ratings with dates known to within three days are enough. Matching against public ratings on the Internet Movie Database, for a sample of a few dozen users, they identified the Netflix records of two people, and from one person's full viewing history inferred his apparent political orientation and made "strong guesses" about his religious views, information his public ratings did not reveal.
 
 The reason is the sparsity of such data: in the space defined by thousands of movies, "for the vast majority of records, there isn't a single similar record in the entire 500,000-record dataset". Every record is an outlier, and an outlier is an identifier. Removing a list of fields cannot fix that, because there is no short list.
 
@@ -66,7 +66,7 @@ The European Union's General Data Protection Regulation, which applies from 25 M
 
 A risk score assigns each person a number meant to be the probability of some outcome, and a decision follows from the score: flag for review, offer a loan, recommend a test. Kleinberg, Mullainathan and Raghavan (2017) formalized three conditions that people have proposed as requirements of fairness between two groups:
 
-- **Calibration within groups**: among people of either group given a score of, say, 0.3, a fraction 0.3 have the outcome. In the authors' words, the condition "asks that the scores mean what they claim to mean", even within each group separately.
+- **Calibration within groups**: among people of either group given a score of, say, 0.3, a fraction 0.3 have the outcome. In the authors' words, the condition "asks that the scores mean what they claim to mean, even when considered separately in each group". [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]] treats calibration in depth, with how to measure it.
 - **Balance for the negative class**: people who do not have the outcome receive the same average score in both groups.
 - **Balance for the positive class**: people who do have the outcome receive the same average score in both groups.
 
@@ -80,7 +80,7 @@ Write $p$ for a group's base rate and $N$ for its size, and count true positives
 
 $$\text{FPR} = \frac{\text{FP}}{\text{FP} + \text{TN}} = \frac{(1 - \text{FNR})\,pN\,(1 - \text{PPV})/\text{PPV}}{(1-p)N} = \frac{p}{1 - p}\cdot\frac{1 - \text{PPV}}{\text{PPV}}\cdot(1 - \text{FNR}),$$
 
-which is Chouldechova's equation (2.6). If two groups have the same PPV and the same FNR, the right-hand side differs only through $p/(1-p)$, so their false positive rates must differ whenever their base rates do. Something has to give: equal PPV, equal FPR or equal FNR.
+which is equation (2.6) of Chouldechova (2017) in its arXiv version. If two groups have the same PPV and the same FNR, the right-hand side differs only through $p/(1-p)$, so their false positive rates must differ whenever their base rates do. Something has to give: equal PPV, equal FPR or equal FNR.
 
 ### A synthetic example
 
@@ -102,7 +102,7 @@ Calibrated scores and a common threshold give very different error rates. A pers
 
 Equalizing one criterion moves the others. Raising group B's threshold until its false positive rate equals group A's, at a score of 0.694, gives group B a PPV of 0.767 against 0.594 for group A, and a false negative rate of 0.794. Group B is now flagged at a rate of 13.5%, while half its members have the outcome.
 
-None of this says which criterion should win. Chouldechova (2017) notes that statistical parity suits contexts like employment or admissions, where equal selection rates may be desired or legally required, and that it is hard to motivate for predicting reoffending, the setting of her paper. Kleinberg and colleagues describe calibration as the property without which a decision maker "has a clear incentive" to treat people with the same score differently by group. The choice depends on what the decision does to people and on which errors are worse, a judgment the analyst cannot make alone. What the mathematics settles is that the choice exists, and that a report claiming a model is "fair" without saying in which sense is incomplete.
+None of this says which criterion should win. Chouldechova (2017) notes that statistical parity suits contexts like employment or admissions, where equal selection rates may be desired or legally required, and that it is hard to motivate for predicting reoffending, the setting of her paper. Kleinberg and colleagues describe calibration as the property without which a decision maker "has a clear incentive" to treat people with the same score differently by group (in the arXiv version of their paper; the sentence is not in the conference text). The choice depends on what the decision does to people and on which errors are worse, a judgment the analyst cannot make alone. What the mathematics settles is that the choice exists, and that a report claiming a model is "fair" without saying in which sense is incomplete.
 
 ## Aggregation
 
@@ -114,7 +114,7 @@ The ethical point is that the same table can support opposite statements about a
 
 Many of these problems are invisible to someone who receives a dataset without its history. Gebru et al. (2021) proposed that "every dataset be accompanied with a datasheet that documents its motivation, composition, collection process, recommended uses, and so on", by analogy with the electronics industry, where every component comes with a datasheet "describing its operating characteristics, test results, recommended usage, and other information". Their questions fall into seven groups: motivation; composition; collection process; preprocessing, cleaning and labeling; uses; distribution; and maintenance. They name two audiences: creators, who are prompted to reflect on how the data were made, and consumers, who need to know whether the data suit their task.
 
-The NHANES documentation that this collection relies on answers many of those questions. It records how each variable was collected, how values were edited, which variables were coarsened for disclosure and why, and how the [[survey-weights|sampling weights]] should be used; ignoring the weights, as the examples here do for teaching, means the results describe the examined adults rather than the U.S. population, which each unit says. [[exploratory-data-analysis|Performing Exploratory Data Analysis]] makes reading the documentation the first step of every exploration.
+The NHANES documentation that this collection relies on answers many of those questions. It records how each variable was collected, how values were edited, which variables were coarsened for disclosure and why, and how the [[survey-weights|sampling weights]] should be used; ignoring the weights, as most examples here do for simplicity, means the results describe the examined adults rather than the U.S. population, which each unit says. [[exploratory-data-analysis|Performing Exploratory Data Analysis]] makes reading the documentation the first step of every exploration.
 
 ## Energy
 
@@ -135,14 +135,73 @@ The examples in this collection use public data published for reuse, such as the
 | Evaluation | Are error rates, PPV and calibration reported for each group, with the trade-off stated? |
 | Deployment | Can a person contest an automated decision? Is the model monitored for changes in the population ([[data-science-lifecycle]])? Who is responsible for it? |
 
+## Worked problems
+
+The numbers below are computed and checked by the review block of `tools/experiments/data-science/ethics-in-data-science.py`.
+
+**Problem 1 (the impossibility theorem, proved in its exact form).** Show that a score calibrated within two groups can satisfy both balance conditions only if the groups have the same base rate or the score predicts perfectly, and check the key identity on the synthetic example.
+
+*Setting.* In group $t$ there are $N_t$ people, a share $p_t$ of whom have the outcome. Each person has a score in $[0, 1]$. Calibration within the group means that among the group's people with any given score $v$, a share exactly $v$ have the outcome. Write $x_t$ for the mean score of the group's people without the outcome and $y_t$ for the mean score of those with it. Assume each group has people both with and without the outcome, $0 < p_t < 1$, so that both means are defined.
+
+*Step 1: the total score equals the number with the outcome.* Group the people by score. The $n_v$ people with score $v$ contribute $v\,n_v$ to the total score, and by calibration $v\,n_v$ of them have the outcome. Summing over scores, the total score of the group is the number of people in it with the outcome, $p_t N_t$.
+
+*Step 2: an identity linking the two means.* Split the total score between the two classes: $(1 - p_t) N_t\, x_t + p_t N_t\, y_t = p_t N_t$. Dividing by $N_t$ and rearranging,
+
+$$(1 - p_t)\, x_t = p_t\,(1 - y_t).$$
+
+Kleinberg, Mullainathan and Raghavan (2017) use this total-score argument in the overview of their proof (in the arXiv version).
+
+*Step 3: impose both balance conditions.* Balance for the negative class says $x_A = x_B = x$, and balance for the positive class says $y_A = y_B = y$. Writing the identity for both groups and subtracting, $(p_B - p_A)\,x = (p_A - p_B)(1 - y)$, that is,
+
+$$(p_B - p_A)\,(x + 1 - y) = 0.$$
+
+*Step 4: the two cases.* Either $p_A = p_B$, equal base rates, or $y = 1 + x$. Scores lie in $[0, 1]$, so $y \le 1$ and $x \ge 0$, and $y = 1 + x$ forces $x = 0$ and $y = 1$: everyone without the outcome scores 0 and everyone with it scores 1, which is perfect prediction. That proves the exact form of the theorem. The paper also proves that approximate versions of the three conditions force the data to be approximately in one of the two cases, which needs more work and is not repeated here.
+
+*Check on the example.* When the score is the true risk $S$, the chance of the outcome given the score is $S$ itself, so the total score of the people without the outcome has expectation $E[(1 - Y) S] = E[S(1 - S)]$, and that of the people with it falls short of their number by $E[Y(1 - S)] = E[S(1-S)]$. For $S \sim \text{Beta}(a, b)$, $E[S(1 - S)] = ab/((a + b)(a + b + 1))$. In group A, Beta(2, 5), this is $10/56 = 5/28$ with $p = 2/7$, so $x = (5/28)/(5/7) = 1/4$ and $y = 1 - (5/28)/(2/7) = 3/8$. In group B, Beta(4, 4), it is $16/72 = 2/9$ with $p = 1/2$, so $x = 4/9$ and $y = 5/9$. These are the exact values behind the table's 0.250, 0.375, 0.444 and 0.556. Both groups satisfy the identity ($\tfrac{5}{7} \cdot \tfrac14 = \tfrac27 \cdot \tfrac58 = \tfrac{5}{28}$ in group A), and since their base rates differ, the balance conditions cannot both hold.
+
+**Problem 2 (Chouldechova's identity on whole numbers).** Two groups of 1,000 people have base rates 0.3 and 0.5. A classifier has the same positive predictive value, 0.6, and the same false negative rate, 0.4, in both. Find each group's false positive rate from the counts, and see what equalizing it would cost.
+
+*Counts.* Group A has 300 people with the outcome. A false negative rate of 0.4 leaves 180 true positives and 120 false negatives. A PPV of 0.6 means the 180 true positives are 60% of those flagged, so 120 people without the outcome are flagged, and the other $700 - 120 = 580$ are true negatives. The false positive rate is $120/700 = 0.171$. Group B has 500 with the outcome: 300 true positives, 200 false negatives, 200 false positives and 300 true negatives, for a false positive rate of $200/500 = 0.400$.
+
+*The identity.* For group A, $\frac{0.3}{0.7}\cdot\frac{0.4}{0.6}\cdot 0.6 = 0.171$, and for group B, $1 \cdot \frac{0.4}{0.6}\cdot 0.6 = 0.400$, matching the counts exactly. With PPV and FNR equal, the false positive rates differ by the factor of the odds of the base rates, $\frac{0.5/0.5}{0.3/0.7} = 2.33$.
+
+*Equalizing.* Suppose instead group B is given group A's false positive rate while keeping its false negative rate of 0.4. Its false positives fall to $0.171 \times 500 = 85.7$, and its PPV rises to $300/385.7 = 0.778$, against 0.6 in group A. The flagged shares, 0.30 and 0.50 in the first version, were unequal too, so statistical parity failed along with error rate balance.
+
+**Problem 3 (unequal ZIP codes).** The simulated town spread people evenly over five ZIP codes. Suppose instead the ZIP codes hold 40%, 25%, 15%, 12% and 8% of the 54,805 people (an illustration, not Cambridge's figures). How does the share of people unique on ZIP code, sex and date of birth change, overall and by ZIP code?
+
+*Formula.* Within each ZIP code there are $2 \times 36{,}500 = 73{,}000$ combinations of sex and date of birth. A person in a ZIP code with share $q$ is unique when none of the other 54,804 people falls in the same combination, which each does with probability $q/73{,}000$, so
+
+$$P(\text{unique} \mid q) = \left(1 - \frac{q}{73{,}000}\right)^{54{,}804}.$$
+
+*Result.* The shares unique are 74.1%, 82.9%, 89.3%, 91.4% and 94.2% in the five ZIP codes, from largest to smallest, and 82.2% overall, against 86.1% with equal ZIP codes. The 30 simulated towns agree to within half a percentage point in every ZIP code.
+
+*Why equal sizes give the most uniqueness overall.* Write $f(q) = q\,(1 - q/C)^M$, with $C = 73{,}000$ and $M = 54{,}804$, for the contribution of a ZIP code with share $q$; the overall share is $\sum_z f(q_z)$ with $\sum_z q_z = 1$. Differentiating twice,
+
+$$f''(q) = \frac{M}{C}\left(1 - \frac{q}{C}\right)^{M-2}\left[\frac{(M - 1)\,q}{C} - 2\left(1 - \frac{q}{C}\right)\right],$$
+
+which is negative whenever $q < 2C/(M + 1) = 2.66$, so for every possible share. A concave $f$ has $\frac15\sum_z f(q_z) \le f\big(\frac15\sum_z q_z\big)$ by Jensen's inequality, so the overall share is at most $5 f(1/5)$, the equal-size value. Unequal sizes lower the average, but they do it by crowding the large ZIP codes: people in the small ones are more exposed than the average says, which is the warning in the text made exact.
+
+*The year-of-birth release.* With years in place of dates, each ZIP, sex and year combination holds about 55 people on average. The smallest combination in the median simulated town holds 33 people, and the smallest over all 30 towns holds 27, so each simulated release is 27-anonymous or better under the uniform assumptions.
+
+## Open questions
+
+- **How unique are real residents of Cambridge on ZIP code, sex and date of birth?** Replacing the uniform assumptions with census counts of population by single year of age and sex for each ZIP code tabulation area, and dates of birth spread within each year, gives the expected unique share by the formula of Problem 3. Comparing it with Sweeney's estimate would show how much the uniform model misstates the risk.
+- **How much calibration must be given up to equalize error rates?** Applying the equalized-odds post-processing of Hardt, Price and Srebro (2016) to the synthetic groups, and measuring the calibration gap and the PPV in each group after it, would put a number on the trade-off that the theorem says exists.
+- **How identifying are the public NHANES files on the fields they release?** Counting the records of `DEMO_J` that are unique within the sample on age, sex, race and Hispanic origin, household size and the income-to-poverty ratio, before and after the published coarsening, would measure how much the top-coding reduces uniqueness. Uniqueness in a sample is not uniqueness in the population, so a full answer also needs the population model of the first question.
+
+## Where it leads
+
+This article closes the introductory unit. The Data Science collection continues with the tools that every later analysis uses, beginning with [[python-and-jupyter|Programming with Python and Jupyter]]. The risks specific to artificial intelligence systems, including the fairness of classifiers worked on census income data and the environmental costs of large models, are in [[ai-risks-and-ethics|Risks and Ethics in AI]]. The formal statistics behind several sections here are in the Statistics collection: [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]] for what a calibrated score is and how to test one, and [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] for the causal reading of the reversals in "Aggregation".
+
 ## References
 
-- Chouldechova, A. (2017). Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. *Big Data*, 5(2), 153–163. https://doi.org/10.1089/big.2016.0047
+- Chouldechova, A. (2017). Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. *Big Data*, 5(2), 153–163. https://doi.org/10.1089/big.2016.0047 (Preprint: arXiv:1703.00056.)
 - Code of Federal Regulations, Title 45, § 164.514. Other requirements relating to uses and disclosures of protected health information. https://www.law.cornell.edu/cfr/text/45/164.514
 - Gebru, T., Morgenstern, J., Vecchione, B., Vaughan, J. W., Wallach, H., Daumé III, H., and Crawford, K. (2021). Datasheets for datasets. *Communications of the ACM*, 64(12), 86–92. https://doi.org/10.1145/3458723
 - Hernán, M. A., Hsu, J., and Healy, B. (2019). A second chance to get causal inference right: A classification of data science tasks. *CHANCE*, 32(1), 42–49. https://doi.org/10.1080/09332480.2019.1579578
+- Hardt, M., Price, E., and Srebro, N. (2016). Equality of opportunity in supervised learning. In *Advances in Neural Information Processing Systems 29* (NeurIPS 2016). arXiv:1610.02413.
 - International Energy Agency (2025). *Energy and AI*. IEA. https://www.iea.org/reports/energy-and-ai
-- Kleinberg, J., Mullainathan, S., and Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. In *8th Innovations in Theoretical Computer Science Conference (ITCS 2017)*. arXiv:1609.05807.
+- Kleinberg, J., Mullainathan, S., and Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. In *8th Innovations in Theoretical Computer Science Conference (ITCS 2017)*, LIPIcs vol. 67, pp. 43:1–43:23. https://doi.org/10.4230/LIPIcs.ITCS.2017.43 (Extended version: arXiv:1609.05807.)
 - Narayanan, A., and Shmatikov, V. (2008). Robust de-anonymization of large sparse datasets. In *2008 IEEE Symposium on Security and Privacy* (pp. 111–125). https://doi.org/10.1109/SP.2008.33
 - National Center for Health Statistics (2020). *NHANES 2017–2018 Demographic Variables and Sample Weights (DEMO_J)*, data documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm
 - National Commission for the Protection of Human Subjects of Biomedical and Behavioral Research (1979). The Belmont Report: Ethical principles and guidelines for the protection of human subjects of research. *Federal Register*, 44(76), 23192–23197.

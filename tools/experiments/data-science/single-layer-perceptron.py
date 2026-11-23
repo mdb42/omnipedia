@@ -294,3 +294,129 @@ out['update_example'] = {'w': w.tolist(), 'b': b, 'x': x.tolist(), 'z': float(w 
                          'p': float(1 / (1 + np.exp(-(w @ x + b))))}
 
 save('single-layer-perceptron', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import itertools  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert out['and_final'] == {'w': [2.0, 1.0], 'b': -3.0, 'updates': 11, 'epochs': 6}
+b_and, b_raw, b_cen = out['bound_and'], out['bound_iris_raw'], out['bound_iris_centred']
+assert (rnd(b_and['R'], 3), rnd(b_and['gamma'], 4), rnd(b_and['bound'], 1)) == (1.732, 0.2425, 51.0)
+assert (b_and['median'], b_and['q1'], b_and['q3'], b_and['max']) == (17.5, 15.0, 20.0, 22)
+assert (rnd(b_raw['R'], 3), rnd(b_raw['gamma'], 4), rnd(b_raw['bound'], 1)) == (7.342, 0.2685, 747.7)
+assert (b_raw['median'], b_raw['q1'], rnd(b_raw['q3'], 1), b_raw['max']) == (8.0, 4.0, 11.8, 20)
+assert (rnd(b_cen['R'], 3), rnd(b_cen['gamma'], 4), rnd(b_cen['bound'], 1)) == (3.476, 0.4014, 75.0)
+assert (b_cen['median'], b_cen['q1'], b_cen['q3'], b_cen['max']) == (2.0, 1.0, 4.0, 6)
+assert out['xor']['errors_first'][:3] == [3, 3, 4] and out['xor']['min_errors'] == 3
+assert out['bc']['separable'] == 30 and out['bc_margin']['mistakes'] == 1335 and out['bc_margin']['epochs'] == 234
+assert round(out['bc_margin']['bound']) == 122415
+
+# Body: the bias-free perceptron under each convention at z = 0 (exhaustive over a weight grid,
+# plus the inequality argument on the page). Convention A: predict 1 when z >= 0; B: when z > 0.
+grid = np.linspace(-3, 3, 61)
+X4 = [(0, 0), (0, 1), (1, 0), (1, 1)]
+funcs = {'AND': (0, 0, 0, 1), 'OR': (0, 1, 1, 1), 'NAND': (1, 1, 1, 0)}
+found = {}
+for conv in ('A', 'B'):
+    for name, tgt in funcs.items():
+        ok = False
+        for w1_, w2_ in itertools.product(grid, grid):
+            pred = tuple(int((w1_ * a + w2_ * c >= 0) if conv == 'A' else (w1_ * a + w2_ * c > 0)) for a, c in X4)
+            if pred == tgt:
+                ok = True
+                break
+        found[conv, name] = ok
+print('bias-free perceptron computes:', found)
+assert found == {('A', 'AND'): False, ('A', 'OR'): False, ('A', 'NAND'): False,
+                 ('B', 'AND'): False, ('B', 'OR'): True, ('B', 'NAND'): False}
+
+# Worked problem 1: the XOR cycle traced by hand.
+w, b = np.zeros(2), 0.0
+starts, errs_ep = [], []
+for epoch in range(6):
+    starts.append((w.tolist(), b))
+    e = 0
+    for x, yv in zip(X_and, y_xor):
+        yh = int(w @ x + b >= 0)
+        if yh != yv:
+            e += 1
+            w = w + (yv - yh) * x
+            b = b + (yv - yh)
+    errs_ep.append(e)
+print('P1: start of epochs 1-6:', starts, 'mistakes', errs_ep)
+assert starts[1] == ([-1.0, 0.0], -1.0) and all(s == ([-1.0, 0.0], 0.0) for s in starts[2:])
+assert errs_ep == [3, 3, 4, 4, 4, 4]
+
+# Worked problem 2 (Hastie et al., Exercise 4.6): normalized inputs.
+p2 = {}
+for name, Xb in (('raw', Xi), ('centred', Xi - mu)):
+    Xa = np.column_stack([Xb, np.ones(150)])
+    Zn = Xa / np.linalg.norm(Xa, axis=1, keepdims=True)
+    gz, uz = max_margin(Zn, yi)
+    beta_sep = uz / gz
+    assert (yi * (Zn @ beta_sep)).min() > 1 - 1e-9
+    ms = [perceptron_pm(Zn, yi, np.random.default_rng(s))[0] for s in range(30)]
+    p2[name] = (gz, 1 / gz ** 2, *med_iqr(ms), max(ms), ms)
+    print(f'P2 {name}: gamma_z {gz:.4f}, bound {1 / gz ** 2:.1f}, mistakes median {p2[name][2]} '
+          f'IQR {p2[name][3]}-{p2[name][4]} max {max(ms)}')
+    # the distance to beta_sep falls by at least 1 at every mistake (one run)
+    bvec, rng_ = np.zeros(3), np.random.default_rng(0)
+    for _ in range(10):
+        for i in rng_.permutation(150):
+            if yi[i] * (bvec @ Zn[i]) <= 0:
+                before = np.sum((bvec - beta_sep) ** 2)
+                bvec = bvec + yi[i] * Zn[i]
+                assert before - np.sum((bvec - beta_sep) ** 2) >= 1 - 1e-12
+assert rnd(p2['raw'][0], 4) == 0.1045 and rnd(p2['raw'][1], 1) == 91.6 and set(p2['raw'][6]) == {2}
+assert rnd(p2['centred'][0], 4) == 0.2482 and rnd(p2['centred'][1], 1) == 16.2
+assert p2['centred'][2:6] == (2.0, 1.0, 3.0, 5)
+
+# Worked problem 3: the size of the constant input.
+p3 = {}
+for c in (0.5, 1, 2, 4, 8):
+    Xa = np.column_stack([Xi, c * np.ones(150)])
+    gc, _ = max_margin(Xa, yi)
+    Rc = float(np.linalg.norm(Xa, axis=1).max())
+    ms = [perceptron_pm(Xa, yi, np.random.default_rng(s))[0] for s in range(30)]
+    m_, q1_, q3_ = med_iqr(ms)
+    p3[c] = (rnd(Rc, 3), rnd(gc, 4), rnd((Rc / gc) ** 2, 1), rnd(m_, 1), rnd(q1_, 1), rnd(q3_, 1), max(ms))
+    print('P3 c =', c, p3[c])
+assert p3[0.5] == (7.29, 0.1458, 2500.7, 20.5, 13.3, 26.0, 46)
+assert p3[1] == (7.342, 0.2685, 747.7, 8.0, 4.0, 11.8, 20)
+assert p3[2] == (7.543, 0.4239, 316.7, 6.0, 3.0, 8.8, 11)
+assert p3[4] == (8.301, 0.5569, 222.2, 5.0, 5.0, 5.0, 7)
+assert p3[8] == (10.812, 0.6231, 301.1, 15.0, 15.0, 17.0, 19)
+assert min(p3, key=lambda k: p3[k][2]) == 4
+assert rnd(np.linalg.norm(Xi, axis=1).max(), 2) == 7.27
+print('review pass: all assertions passed')
+
+# Fixes after the independent review.
+# Three collinear points labeled 1, 0, 1 are not linearly separable (LP feasibility of y(w x + b) >= 1).
+xc, yc = np.array([[0.0], [1.0], [2.0]]), np.array([1.0, -1.0, 1.0])
+res_c = linprog(np.zeros(2), A_ub=-(yc[:, None] * np.column_stack([xc, np.ones(3)])), b_ub=-np.ones(3),
+                bounds=[(None, None)] * 2, method='highs')
+assert res_c.status == 2
+# Any three non-collinear points are shattered: check every labeling of a triangle.
+tri = np.array([[0.0, 0.0], [1.0, 0.0], [0.3, 0.8]])
+for lab in itertools.product((-1.0, 1.0), repeat=3):
+    lab = np.array(lab)
+    res_t = linprog(np.zeros(3), A_ub=-(lab[:, None] * np.column_stack([tri, np.ones(3)])), b_ub=-np.ones(3),
+                    bounds=[(None, None)] * 3, method='highs')
+    assert res_t.status == 0
+# No line through the origin separates setosa on raw petals; their width/length ratios overlap.
+res_o = linprog(np.zeros(2), A_ub=-(yi[:, None] * Xi), b_ub=-np.ones(150), bounds=[(None, None)] * 2, method='highs')
+ratio = Xi[:, 1] / Xi[:, 0]
+rs, ro = ratio[iris.target == 0], ratio[iris.target != 0]
+print(f'review fix: through-origin LP status {res_o.status}; setosa ratios {rs.min():.3f}-{rs.max():.3f}, '
+      f'others {ro.min():.3f}-{ro.max():.3f}')
+assert res_o.status == 2 and (Xi > 0).all()
+assert (rnd(rs.min(), 3), rnd(rs.max(), 3), rnd(ro.min(), 3), rnd(ro.max(), 3)) == (0.067, 0.375, 0.244, 0.471)
+print('review fixes: all assertions passed')

@@ -2,7 +2,7 @@
 title: Python Functions
 summary: Writing functions for analysis code, from definition to the details that cause wrong answers. A function that averages NHANES blood pressure readings; how arguments are matched to parameters, with defaults, keyword-only and positional-only parameters, *args and **kwargs; the mutable default evaluated once; pass by assignment, and why a function can change a caller's DataFrame; scope by the LEGB rule, UnboundLocalError, global and nonlocal; closures, and the late binding that makes three cutoffs act as one; functions as arguments, lambdas, docstrings and type hints that Python does not check.
 tags: data science, Python, functions, arguments, scope, closures, lambda, type hints, pass by assignment, NHANES
-topic: data-science
+topic: python-for-data-science
 ---
 
 NHANES measured each examined person's blood pressure up to three times. Person 93808 has systolic readings of 120, 122 and 122 mm Hg and diastolic readings of 0, 48 and 48. Person 93705 has only a third reading, 202 over 62; the first two are missing. An analysis needs one number per person, the mean of the readings that exist, and for the diastolic pressure it needs to decide what a recorded 0 means: the survey documentation notes that "Diastolic BP can be zero" (National Center for Health Statistics, 2020), and [[introduction-to-data-wrangling|Introduction to Data Wrangling]] explains why and treats such zeros as missing when averaging. The rule is the same for every person, so it belongs in a function:
@@ -16,7 +16,7 @@ def mean_reading(readings, drop_zero=False):
 
 For person 93808 it gives a systolic mean of 121.33, and a diastolic mean of 32.0 with the zero counted, 48.0 with `drop_zero=True`. For person 93705 it gives 202.0 and 62.0, from the one reading each, and for a person with no readings it returns NaN instead of failing with a division by zero.
 
-A function names a computation, so that it can be used many times, tested once and changed in one place. This article covers how Python functions are defined and called and the rules that decide what a call does, concentrating on the ones that lead to wrong results in analysis code: how arguments are matched, when default values are created, what a function can change in its caller's data, which variable a name refers to, and how functions are passed to other functions, as pandas and scikit-learn constantly ask. It builds on the model of names bound to objects in [[python-data-types|Python Data Types]]. All results are printed by `tools/experiments/data-science/python-functions.py` in the site's repository, run with Python 3.13.5.
+A function names a computation, so that it can be used many times, tested once and changed in one place. This article covers how Python functions are defined and called and the rules that decide what a call does, concentrating on the ones that lead to wrong results in analysis code: how arguments are matched, when default values are created, what a function can change in its caller's data, which variable a name refers to, and how functions are passed to other functions, as pandas and scikit-learn constantly ask. It builds on the model of names bound to objects in [[python-data-types|Python Data Types]]. All results are printed by `tools/experiments/data-science/python-functions.py` in the site's repository, run with Python 3.13.5 (rerun on 23 November 2026, with pandas 2.2.3 and scikit-learn 1.6.1 for the checks that use them).
 
 ## Definition and return
 
@@ -115,7 +115,7 @@ After `r = [202, 202]`, `append_reading(r)` leaves `r` as `[202, 202, 200]`, and
 
 The same holds for DataFrames, which are mutable. A function that adds a column with `df["sbp_kpa"] = df["sbp"] / 7.50062` adds it to the caller's table; a function that filters with `df = df[df.age >= 60]` creates a new table and rebinds its local name, so the caller's table still has all 5,533 rows while the function's result has the 2,018 aged 60 and over. Both styles are legitimate, but a function should do one or the other deliberately and say so. The safest default for analysis code is the second: take inputs, return outputs, and leave the arguments alone. Such a function can be called twice, in any order, without changing its answer, which is the property that makes notebook cells safe to re-run ([[python-and-jupyter|Programming with Python and Jupyter]]).
 
-Languages differ on this point, which is a source of confusion. In C, arguments are copies; in C++ and Fortran a reference parameter can rebind the caller's variable. Python does neither: the function receives the object itself, but rebinding its parameter never affects the caller's name.
+Languages differ on this point, which is a source of confusion. In C, arguments are copies; in C++ (with a reference parameter) and in Fortran (by default), assigning to the parameter assigns to the caller's variable. Python does neither: the function receives the object itself, but rebinding its parameter never affects the caller's name.
 
 ## Scope
 
@@ -149,7 +149,7 @@ z_sbp(140)       # 0.678
 z_sbp(120)       # -0.316
 ```
 
-The returned function carries the two values with it (they are visible in `z_sbp.__closure__`). This is the pattern behind fitted transformations in scikit-learn, whose `StandardScaler` stores the training mean and standard deviation and applies them to new data; a closure is the same idea without a class.
+The returned function carries the two values with it (they are visible in `z_sbp.__closure__`). This is the pattern behind fitted transformations in scikit-learn, whose `StandardScaler` stores the training mean and standard deviation and applies them to new data; a closure is the same idea without a class. The two differ in one detail: `StandardScaler` uses the standard deviation with divisor $n$, "equivalent to numpy.std(x, ddof=0)" (scikit-learn developers, 2025), while 20.13 above has divisor $n - 1$ (Worked problem 2 measures the difference).
 
 Closures capture **variables, not values**. A closure looks a variable up when it is called, so closures created in a loop all see the loop variable's final value:
 
@@ -190,7 +190,39 @@ Python stores the annotations, `double.__annotations__` is `{'x': int, 'return':
 
 ## Functions in analysis code
 
-The rules above suggest a few habits that make analysis code easier to trust. Write a function as soon as the same computation appears twice, and give it the rule that varies as a parameter, as `drop_zero` above, rather than copying the code with a change. Prefer functions that take their inputs as arguments and return new results to functions that modify their arguments or global variables. Use `None` for mutable defaults. Put the assumptions in the docstring. And move functions that a notebook relies on into a module, where they can be imported, reused and tested; Pimentel et al. (2019), in their study of 1.4 million notebooks, recommend exactly this, observing that most notebook authors do not extract code into modules, which "hinders the reuse and test of the notebooks".
+The rules above suggest a few habits that make analysis code easier to trust. Write a function as soon as the same computation appears twice, and give it the rule that varies as a parameter, as `drop_zero` above, rather than copying the code with a change. Prefer functions that take their inputs as arguments and return new results to functions that modify their arguments or global variables. Use `None` for mutable defaults. Put the assumptions in the docstring. And move functions that a notebook relies on into a module, where they can be imported, reused and tested; Pimentel et al. (2019), in their study of 1.4 million notebooks from GitHub (1,159,166 after duplicates were removed), recommend exactly this, observing that most notebook authors do not extract code into modules, which "hinders the reuse and test of the notebooks".
+
+## Worked problems
+
+The problems extend three of the article's functions on the NHANES files; the script's review block checks each number.
+
+**Problem 1 (what `drop_zero` changes across the survey).** Person 93808 shows that dropping zeros changes a diastolic mean. Apply `mean_reading` to all 8,704 people in the blood pressure file and count how many results change, and how.
+
+*Solution.* A result can change only for a person with at least one recorded zero, and the change takes one of two forms. If every present reading is zero, `drop_zero=True` leaves no readings, and the function returns NaN where it returned 0.0. If some readings are positive, removing the zeros removes terms that were pulling the mean down: with $z$ zeros among $k$ readings whose positive values sum to $S$, the mean rises from $S/k$ to $S/(k - z)$, which is larger whenever $S > 0$ and $z \ge 1$. Of the 8,704 people, 6,714 have at least one diastolic reading and 194 have at least one zero. For 82 of the 194 all present readings are zero, so their mean becomes missing. For the other 112 the mean rises, by a median of 18.83 mm Hg and at most 58.67 (readings of 0, 0 and 88, whose mean rises from 29.33 to 88.0). The parameter therefore matters for 194 of 6,714 people, about 2.9%. Its effect on a group mean depends on whether the 82 people become missing or stay at zero, which is the decision [[introduction-to-data-wrangling|Introduction to Data Wrangling]] makes explicit. The docstring of `mean_reading` should say which rule it applies, as the body recommends.
+
+**Problem 2 (the closure against `StandardScaler`).** The closure `z_sbp` uses the standard deviation with divisor $n - 1$; scikit-learn's `StandardScaler` uses divisor $n$. Does the choice change $z(140)$?
+
+*Solution.* With $S = \sum_i (x_i - \bar{x})^2$, the two standard deviations are $s_1 = \sqrt{S/(n-1)}$ and $s_0 = \sqrt{S/n}$, so $s_1 / s_0 = \sqrt{n/(n-1)}$ whatever the data. For $n = 5{,}247$ this ratio is 1.0000953. Every standardized value under divisor $n$ is larger by exactly that factor: $z_0(140) = 0.6778$ against $z_1(140) = 0.6777$ to four places, and both are 0.678 to three. The script fits `StandardScaler` (scikit-learn 1.6.1) to the same 5,247 readings and confirms that its `scale_` is $s_0 = 20.12474$ and its $z(140)$ is $z_0$. The difference is a factor of about $1 + 1/(2n)$, negligible for a sample of thousands. For a sample of 10 it is $\sqrt{10/9} \approx 1.054$, a 5% change in every standardized value, so code that reimplements a fitted scaler must use the same divisor as the library it is compared with. [[descriptive-statistics|Summarizing Data with pandas]] compares the default divisors of pandas and NumPy on the same readings.
+
+**Problem 3 (three ways to bind the cutoff).** Show directly that the three late-bound tests share one variable, and give three corrections.
+
+*Solution.* Each closure keeps a reference to a *cell*, a small object that holds the current value of a variable of the enclosing scope. In `[lambda x: x >= c for c in cutoffs]` the comprehension has a single variable `c`, kept separate from the surrounding code and rebound on each pass, so the three lambdas hold the same cell. The script checks that their `__closure__` attributes point to one cell object, whose content after the loop is 140. The value is looked up when a test is called, by which time the loop has finished. Three corrections each create a separate binding at definition time:
+
+- a default argument, `lambda x, c=c: x >= c`, evaluated once when each lambda is created (the "defaults are evaluated once" rule of the mutable-default section, used here on purpose);
+- `functools.partial(lambda c, x: x >= c, c)`, which stores the current value of `c` in the partial object;
+- a factory, `def make_test(c): return lambda x: x >= c`, called once per cutoff, so each call has its own scope and its own cell. The script confirms three distinct cells.
+
+All three return `[True, False, False]` for 125. The factory is the closure pattern of `make_standardizer` again, which is why that function worked: each call created new variables `mean` and `sd`.
+
+## Open questions
+
+- **How many published notebooks contain a mutable default argument?** Static analysis of a large notebook corpus, of the kind Pimentel et al. (2019) collected, would count `def` statements whose defaults are lists, dictionaries or sets, and how many of those functions append to them.
+- **Which divisor does each library's fitted transformation use?** Problem 2 settles it for `StandardScaler`, and [[descriptive-statistics|Summarizing Data with pandas]] for the pandas and NumPy defaults. A table built by fitting each scaler, whitening and PCA routine of scikit-learn, SciPy and statsmodels to the same small sample, version by version, would settle which comparisons across libraries need a correction like Problem 2's.
+- **Do type hints catch the errors analysis code actually makes?** Running a static checker such as mypy over this collection's scripts, with hints added to their functions, would show how many of the errors discussed here (a `None` return, a string where a number is expected) it reports and how many it cannot see.
+
+## Where it leads
+
+This article established how Python matches arguments, when defaults and closures capture values, what a function can change in its caller's data, and how functions are passed to other functions. [[python-packages-for-data-science|Data Science Packages]] turns from code that analysts write to the libraries they install, and to how a script records which versions it ran with.
 
 ## References
 
@@ -201,5 +233,6 @@ The rules above suggest a few habits that make analysis code easier to trust. Wr
 - Python Software Foundation (2025a). *The Python Language Reference*, section 6.3.3, "Calls". https://docs.python.org/3/reference/expressions.html#calls
 - Python Software Foundation (2025b). *The Python Tutorial*, section 4, "More Control Flow Tools" (Defining Functions; Default Argument Values). https://docs.python.org/3/tutorial/controlflow.html
 - Python Software Foundation (2025c). *The Python Language Reference*, section 4.2, "Naming and binding". https://docs.python.org/3/reference/executionmodel.html
+- scikit-learn developers (2025). *sklearn.preprocessing.StandardScaler*. scikit-learn documentation. https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html
 - Talin (2006). *PEP 3102: Keyword-Only Arguments*. Python Software Foundation. https://peps.python.org/pep-3102/
 - van Rossum, G., Lehtosalo, J., and Langa, Ł. (2014). *PEP 484: Type Hints*. Python Software Foundation. https://peps.python.org/pep-0484/

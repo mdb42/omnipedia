@@ -131,3 +131,54 @@ print('rows', len(sub), '| apply equals vectorized:', bool(np.allclose(row, vec)
 t_row = min(timeit.repeat(lambda: sub.apply(lambda r: r.weight / (r.height / 100) ** 2, axis=1), number=3, repeat=5)) / 3
 t_vec = min(timeit.repeat(lambda: sub.weight / (sub.height / 100) ** 2, number=200, repeat=5)) / 200
 print(f'apply {t_row * 1e3:.1f} ms, vectorized {t_vec * 1e6:.0f} us, ratio {t_row / t_vec:.0f}')
+
+print('\n== Review pass (Nov 2026)')
+
+print('\n-- Worked problem 1: why the quotient has 9,254 entries and 6,302 numbers --')
+in_demo = set(age.index)
+in_bpx = set(sys1.index)
+print('BPX respondents also in DEMO:', in_bpx <= in_demo, '| ages missing:', int(age.isna().sum()),
+      '| age 0 with a reading:', int(((age == 0) & sys1.reindex(age.index).notna()).sum()),
+      '| infinite quotients:', int(np.isinf(ratio).sum()))
+assert in_bpx <= in_demo and len(in_demo | in_bpx) == len(age) == 9254
+assert int(age.isna().sum()) == 0 and int(np.isinf(ratio).sum()) == 0
+assert int(ratio.notna().sum()) == int(sys1.notna().sum()) == 6302
+print('youngest age with a first systolic reading:', int(age[sys1.reindex(age.index).notna()].min()))
+
+print('\n-- Worked problem 2: counting the rows of srt.loc[0:2] --')
+p0, p2 = srt.index.get_loc(0), srt.index.get_loc(2)
+print('position of label 0:', p0, '| of label 2:', p2, '| p2 - p0 + 1 =', p2 - p0 + 1)
+assert len(srt.loc[0:2]) == p2 - p0 + 1 == 1022
+print('srt.loc[2:0] rows:', len(srt.loc[2:0]), '(label 2 comes after label 0, so the slice is empty)')
+assert p2 > p0 and len(srt.loc[2:0]) == 0
+dup = srt.copy()
+dup.index = [0] + list(dup.index[1:])          # a second row labeled 0, index not monotonic
+try:
+    dup.loc[0:2]
+    print('duplicate label: slice worked')
+    dup_msg = None
+except KeyError as e:
+    dup_msg = str(e)
+    print('duplicate, unsorted label 0 -> KeyError:', dup_msg)
+assert dup_msg is not None
+print('dup.loc[0] returns', len(dup.loc[0]), 'rows (labels need not be unique)')
+assert len(dup.loc[0]) == 2
+
+print('\n-- Worked problem 3: what the unparenthesized mask actually computes --')
+inner = 60 & adults.sex
+print('values of 60 & sex:', sorted(inner.unique().tolist()), '| 60 in binary', bin(60))
+assert set(inner.unique().tolist()) == {0}
+left = adults.age >= inner
+print('first comparison, age >= (60 & sex): True for', int(left.sum()), 'of', len(adults))
+assert bool(left.all())
+print('label 0 is', int(srt.loc[0, 'seqn']), 'with sbp', srt.loc[0, 'sbp'], '| isin(range(3)) rows:', len(srt[srt.index.isin(range(3))]))
+assert int(srt.loc[0, 'seqn']) == 93705 and srt.loc[0, 'sbp'] == 202.0 and len(srt[srt.index.isin(range(3))]) == 3
+assert int(age[sys1.reindex(age.index).notna()].min()) == 8
+print('True | pd.NA ->', True | pd.NA, '| False & pd.NA ->', False & pd.NA, '| True & pd.NA ->', True & pd.NA)
+assert (True | pd.NA) is True and (False & pd.NA) is False and (True & pd.NA) is pd.NA
+adj = pd.Series(range(5), index=[3, 0, 0, 1, 2])
+print('adjacent duplicate 0 in [3, 0, 0, 1, 2]: loc[0:2] rows', len(adj.loc[0:2]))
+assert len(adj.loc[0:2]) == 4
+assert int(dup.index.get_indexer_for([0]).tolist() == [0, 21]) == 1
+print('np.nan != np.nan:', np.nan != np.nan)
+assert (np.nan != np.nan) and not (np.nan == np.nan)

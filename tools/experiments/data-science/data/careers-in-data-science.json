@@ -1,0 +1,38 @@
+{
+ "projection": {
+  "jobs_2025": 275600,
+  "jobs_2035": 371000,
+  "pct": 0.34615384615384615,
+  "annual_rate": 0.03017135486046052,
+  "growth_openings_per_year": 9540.0,
+  "replacement_per_year": 15260.0,
+  "replacement_share": 0.6153225806451613
+ },
+ "editions": {
+  "base_growth_pct": [
+   20.1,
+   21.2,
+   12.1
+  ],
+  "proj_2032_from_2022": 228300,
+  "path_2025_from_2022_edition": 184881.10498747256,
+  "actual_2025": 275600,
+  "ratio_actual_to_path": 1.4906877585931484
+ },
+ "oews": {
+  "employment": 262440,
+  "gap_to_ooh": 13160,
+  "gap_share": 0.047750362844702465,
+  "mean": 126800,
+  "median": 120230,
+  "p10": 67240,
+  "p25": 85660,
+  "p75": 158880,
+  "p90": 199130,
+  "iqr": 73220,
+  "bowley": 0.055722480196667576,
+  "p90_p10": 2.961481261154075,
+  "all_median": 50980,
+  "all_mean": 69770
+ }
+}

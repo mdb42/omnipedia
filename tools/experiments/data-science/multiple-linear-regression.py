@@ -152,3 +152,121 @@ save('multiple-linear-regression', dict(
     anscombe2=dict(x=ax.tolist(), y=ay.tolist()), cv=cv,
     coef_all=dict(zip(['intercept'] + names, ball.tolist())), se_all=dict(zip(['intercept'] + names, seall.tolist())),
     vif=vif))
+
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
+
+
+def rhu(v, d):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# X^T X is positive definite: b^T X^T X b = ||X b||^2, and the columns are independent (full rank)
+assert np.linalg.matrix_rank(A) == 4 and np.all(np.linalg.eigvalsh(AtA) > 0)
+
+# Number of polynomial columns: C(p + d, d) by stars and bars
+assert all(PolynomialFeatures(d).fit(np.zeros((1, p))).n_output_features_ == comb(p + d, d)
+           for p in (2, 3, 10) for d in (2, 3))
+
+# Problem 1: the variance inflation factor read off the standard error of S1
+e_all = y - np.column_stack([np.ones(n), X]) @ ball
+rse_all = np.sqrt((e_all @ e_all) / (n - 11))
+s1c = col['s1'] - col['s1'].mean()
+S11 = (s1c ** 2).sum()
+se_s1 = rse_all / np.sqrt(S11 * (1 - (1 - 1 / vif['s1'])))
+se_s1_alone = rse_all / np.sqrt(S11)
+print(f'P1: RSE {rse_all:.2f}, S11 {S11:,.0f}, R^2 of S1 on the others {1 - 1 / vif["s1"]:.4f}, '
+      f'SE(S1) = RSE / sqrt(S11 (1 - R^2)) = {se_s1:.4f}; without collinearity it would be {se_s1_alone:.4f}; '
+      f'ratio {se_s1 / se_s1_alone:.2f} = sqrt(VIF) = {np.sqrt(vif["s1"]):.2f}')
+assert abs(se_s1 - seall[5]) < 1e-9 and rhu(se_s1, 4) == 0.5733
+assert rhu(rse_all, 2) == 54.15 and rhu(S11, 0) == 528193 and rhu(1 - 1 / vif['s1'], 4) == 0.9831
+assert rhu(se_s1_alone, 4) == 0.0745 and rhu(np.sqrt(vif['s1']), 2) == 7.69
+
+# Problem 2: the omitted-variable identity with two omitted inputs
+d_bp = (xb * col['bp']).sum() / (xb ** 2).sum()
+d_s5 = (xb * col['s5']).sum() / (xb ** 2).sum()
+rebuilt = b3[1] + b3[2] * d_bp + b3[3] * d_s5
+print(f'P2: slopes on BMI: BP {d_bp:.4f}, S5 {d_s5:.5f}; {b3[1]:.4f} + {b3[2]:.4f} x {d_bp:.4f} + '
+      f'{b3[3]:.4f} x {d_s5:.5f} = {rebuilt:.4f}; parts {b3[2] * d_bp:.4f} and {b3[3] * d_s5:.4f}')
+assert abs(rebuilt - b1[1]) < 1e-10
+assert rhu(d_bp, 4) == 1.2379 and rhu(d_s5, 5) == 0.05275
+assert rhu(b3[2] * d_bp, 4) == 1.1177 and rhu(b3[3] * d_s5, 4) == 2.6153
+
+# Problem 3: the degree-3 model on ten inputs has 11 exactly redundant columns (revised after review)
+import scipy.linalg as sla  # noqa: E402
+Z = PolynomialFeatures(3).fit_transform(X)
+rank_raw = np.linalg.matrix_rank(Z)
+sexv = col['sex']
+assert np.array_equal(sexv ** 2, 3 * sexv - 2) and np.array_equal(sexv ** 3, 7 * sexv - 6)
+fnames = PolynomialFeatures(3, include_bias=False).fit(X).get_feature_names_out(names)
+keep3 = np.array([('sex^2' not in f and 'sex^3' not in f) for f in fnames])
+assert Z.shape[1] == 286 and rank_raw == 275 and len(fnames) - keep3.sum() == 11
+
+
+def cv_cubic(cols, solver, standardize=False):
+    """Ten-fold CV R^2 (same folds as the table) of the cubic model on the given columns."""
+    out = []
+    for tr, te in kf.split(X):
+        Xtr, Xte = X[tr], X[te]
+        if standardize:
+            sc = StandardScaler().fit(Xtr)
+            Xtr, Xte = sc.transform(Xtr), sc.transform(Xte)
+        pfk = PolynomialFeatures(3, include_bias=False).fit(Xtr)
+        Atr = np.column_stack([np.ones(len(tr)), pfk.transform(Xtr)[:, cols]])
+        Ate = np.column_stack([np.ones(len(te)), pfk.transform(Xte)[:, cols]])
+        bk = solver(Atr, y[tr])
+        ek = y[te] - Ate @ bk
+        out.append(1 - (ek @ ek) / ((y[te] - y[te].mean()) ** 2).sum())
+    return float(np.mean(out)), float(np.median(out))
+
+
+def qr_solve(A_, b_):
+    Q, R = np.linalg.qr(A_)
+    return sla.solve_triangular(R, Q.T @ b_)
+
+
+solvers = {'QR': qr_solve, 'numpy lstsq': lambda A_, b_: np.linalg.lstsq(A_, b_, rcond=None)[0],
+           'scipy gelsd': lambda A_, b_: sla.lstsq(A_, b_)[0],
+           'scipy gelsy': lambda A_, b_: sla.lstsq(A_, b_, lapack_driver='gelsy')[0]}
+reduced = {}
+for nm, fsolve in solvers.items():
+    for stdz in (False, True):
+        reduced[(nm, stdz)] = cv_cubic(keep3, fsolve, stdz)
+print('P3: redundant columns removed (275 columns with the constant, full rank):')
+for k_, v_ in reduced.items():
+    print(f'    {k_[0]:12s} {"standardized" if k_[1] else "raw         "}: mean {v_[0]:.4f}, median {v_[1]:.4f}')
+    assert rhu(v_[0], 3) == -14.792 and rhu(v_[1], 3) == -3.740
+allcols = np.ones(len(fnames), bool)
+full = {nm: cv_cubic(allcols, solvers[nm]) for nm in ('numpy lstsq', 'scipy gelsd', 'scipy gelsy')}
+loose = cv_cubic(allcols, lambda A_, b_: sla.lstsq(A_, b_, cond=1e-12)[0])
+print('    all 286 columns: ' + ', '.join(f'{k_} {v_[0]:.3f}' for k_, v_ in full.items())
+      + f', scikit-learn {cv["ten-3"]["cv_mean"]:.3f}; gelsd with cutoff 1e-12: {loose[0]:.2f}')
+# On the rank-deficient design the third decimal depends on the solver and library version; the values quoted on
+# the page are those of NumPy 2.4.6, SciPy 1.17.1 and scikit-learn 1.5.2 (-14.796, -14.779, -14.792, -14.800).
+for v_ in [full[k_][0] for k_ in full] + [cv['ten-3']['cv_mean']]:
+    assert -14.81 < v_ < -14.77
+assert rhu(loose[0], 1) == -12.8
+# singular values in the first training fold, columns scaled to unit length
+tr0, _ = next(kf.split(X))
+A0 = np.column_stack([np.ones(len(tr0)), PolynomialFeatures(3, include_bias=False).fit_transform(X[tr0])])
+sv0 = np.linalg.svd(A0 / np.linalg.norm(A0, axis=0), compute_uv=False)
+rel = sv0 / sv0[0]
+print(f'    fold 1: 275th relative singular value {rel[274]:.1e}; the 11 smallest {rel[-11:].min():.1e} '
+      f'to {rel[-11:].max():.1e}')
+assert 1e-10 < rel[274] < 1e-8 and rel[-11:].max() < 1e-15
+assert rhu(cv['ten-3']['train'], 3) == 0.798
+
+# Problem 4: centering before forming the interaction
+bc, pc = col['bmi'] - col['bmi'].mean(), col['bp'] - col['bp'].mean()
+Ac = np.column_stack([np.ones(n), bc, pc, bc * pc])
+bcen = np.linalg.solve(Ac.T @ Ac, Ac.T @ y)
+print(f'P4: centered: {bcen[0]:.2f} + {bcen[1]:.3f} BMIc + {bcen[2]:.3f} BPc + {bcen[3]:.4f} BMIc x BPc; '
+      f'means BMI {col["bmi"].mean():.2f}, BP {col["bp"].mean():.2f}; uncentered BMI slope at mean BP '
+      f'{bi_[1] + bi_[3] * col["bp"].mean():.3f}')
+assert abs(bcen[3] - bi_[3]) < 1e-10 and abs(bcen[1] - (bi_[1] + bi_[3] * col['bp'].mean())) < 1e-9
+assert abs(bcen[2] - (bi_[2] + bi_[3] * col['bmi'].mean())) < 1e-9
+assert rhu(bcen[0], 2) == 149.56 and rhu(bcen[1], 3) == 8.495 and rhu(bcen[2], 3) == 1.329

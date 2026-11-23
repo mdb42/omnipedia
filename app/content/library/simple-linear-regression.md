@@ -2,7 +2,7 @@
 title: Simple Linear Regression
 summary: Fitting the best straight line through a scatter plot. The least-squares criterion and the normal equations derived step by step, a five-patient example worked by hand, the slope as correlation times a ratio of standard deviations, regression to the mean, R squared as explained variation and why it equals r squared, and standard errors, confidence and prediction intervals, worked on a diabetes study.
 tags: data science, regression, least squares, correlation, R squared
-topic: data-science
+topic: regression-in-practice
 ---
 
 [[introduction-to-regression|Introduction to Regression]] described the relationship between body mass index (BMI) and disease progression in a diabetes study of 442 patients (Efron, Hastie, Johnstone and Tibshirani, 2004) as positive, roughly straight and moderate in strength. **Simple linear regression** turns that description into a formula: one input $x$, one output $y$, and a straight line
@@ -19,7 +19,7 @@ $$\mathrm{RSS}(b_0, b_1) = \sum_{i=1}^{n} e_i^2 = \sum_{i=1}^{n} \bigl(y_i - b_0
 
 and the **least-squares line** is the pair $(b_0, b_1)$ that makes RSS as small as possible (James, Witten, Hastie and Tibshirani, 2021, §3.1.1, where RSS is eq. 3.3). The same quantity is sometimes called the sum of squared errors, SSE.
 
-Squaring has three consequences. It makes the problem easy to solve exactly, because RSS is a smooth bowl-shaped function of the two coefficients with a single lowest point, found by calculus below. It is the right criterion when the errors follow a normal distribution, in the sense that least squares then gives the maximum likelihood estimates (Gelman, Hill and Vehtari, 2020, §8.1). And it weights large residuals heavily: a residual of 6 contributes 36, four times as much as a residual of 3. The least-squares line therefore works hard to avoid large misses, which makes it sensitive to outliers, as the third of [[introduction-to-regression|Anscombe's datasets]] shows. Minimizing the sum of absolute residuals instead gives a line that is more robust to outliers but has no closed-form solution.
+Squaring has three consequences. It makes the problem easy to solve exactly, because RSS is a smooth bowl-shaped function of the two coefficients with a single lowest point, found by calculus below. It is the right criterion when the errors follow a normal distribution, in the sense that least squares then gives the maximum likelihood estimates (Gelman, Hill and Vehtari, 2020, §8.1). And it weights large residuals heavily: a residual of 6 contributes 36, four times as much as a residual of 3. The least-squares line therefore works hard to avoid large misses, which makes it sensitive to outliers, as the third of [[introduction-to-regression|Anscombe's datasets]] shows. Minimizing the sum of absolute residuals instead gives a line that is more robust to outliers but has no closed-form solution; [[regression-loss-functions|Loss Functions for Regression]] compares the two criteria.
 
 The method itself is old. Legendre published it in 1805 and Gauss in 1809, and Gauss claimed to have used it earlier. That priority dispute is, in Stigler's (1981) words, the most famous in the history of statistics; Stigler argues, "though not conclusively", that Gauss probably had the method before Legendre but did not succeed in communicating it.
 
@@ -49,7 +49,7 @@ Solving for $b_1$:
 
 $$b_1 = \frac{\sum_{i}(x_i - \bar{x})(y_i - \bar{y})}{\sum_{i}(x_i - \bar{x})^2} = \frac{S_{xy}}{S_{xx}},$$
 
-where $S_{xx}$ is the sum of squared deviations of $x$ from its mean and $S_{xy}$ is the sum of products of the deviations of $x$ and $y$. This is equation 3.4 of James et al. (2021). The second derivatives are $2n$, $2\sum x_i^2$ and $2\sum x_i$, which form a positive definite matrix whenever the $x_i$ are not all equal, so this stationary point is the unique minimum. If all the $x_i$ were equal, $S_{xx}$ would be zero and no slope could be estimated, which makes sense: data at a single input value say nothing about how the output changes with the input.
+where $S_{xx}$ is the sum of squared deviations of $x$ from its mean and $S_{xy}$ is the sum of products of the deviations of $x$ and $y$. This is equation 3.4 of James et al. (2021). The second derivatives are $\partial^2 \mathrm{RSS}/\partial b_0^2 = 2n$, $\partial^2 \mathrm{RSS}/\partial b_1^2 = 2\sum x_i^2$ and $\partial^2 \mathrm{RSS}/\partial b_0\,\partial b_1 = 2\sum x_i$. The matrix they form has a positive diagonal and determinant $4n\sum x_i^2 - 4(\sum x_i)^2 = 4n S_{xx}$, which is positive whenever the $x_i$ are not all equal. A symmetric 2-by-2 matrix with a positive diagonal and a positive determinant is positive definite, so RSS is a strictly convex quadratic and this stationary point is its unique minimum. If all the $x_i$ were equal, $S_{xx}$ would be zero and no slope could be estimated, which makes sense: data at a single input value say nothing about how the output changes with the input.
 
 The two normal equations have a geometric reading worth remembering. The residuals are uncorrelated with the input: whatever the line has not explained shows no straight-line relationship with $x$. If it did, tilting the line further would reduce RSS.
 
@@ -84,7 +84,7 @@ The fitted values and residuals:
 
 The residuals sum to zero and so does the sum of each residual times its BMI, to rounding, as the normal equations require. RSS is 7,493.22. Values are rounded in the tables; the squares are computed from unrounded residuals.
 
-Five patients make a noisy sample. Patient 4 has a near-average BMI but the highest progression, and the line, which must keep that large residual in check, tilts less than it would without that patient. The slope of 3.79 from five patients is far from the 10.23 found from all 442 below. Estimates from small samples vary, and a later section measures how much.
+Five patients make a noisy sample. Patient 4 has a near-average BMI but the highest progression, and the line, which must keep that large residual in check, tilts less than it would without that patient. The slope of 3.79 from five patients is far from the 10.23 found from all 442 below. Estimates from small samples vary. Worked problem 1 measures how much: the five-patient slope has a standard error of 5.42, and its 95% interval runs from $-13.46$ to $21.04$.
 
 ## All 442 patients
 
@@ -106,7 +106,7 @@ The **correlation coefficient** measures the direction and strength of a straigh
 
 $$r = \frac{1}{n - 1} \sum_{i=1}^{n} \left(\frac{x_i - \bar{x}}{s_x}\right)\left(\frac{y_i - \bar{y}}{s_y}\right) = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}}.$$
 
-Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the [[probability-inequalities|Cauchy-Schwarz inequality]] lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly. [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]] proves these bounds and adds two coefficients built on ranks.
+Each term is the product of the two variables' **z-scores**, their distances from the mean in units of standard deviation. Points in the upper-right and lower-left quadrants around the means contribute positive products, points in the other two quadrants negative ones, and $r$ is their average, which by the [[probability-inequalities|Cauchy-Schwarz inequality]] lies between $-1$ and $+1$. It equals $\pm 1$ only when all points lie exactly on a line. A value near zero means no straight-line relationship, which is not the same as no relationship: points on a symmetric parabola can have $r = 0$ exactly. For $x = -1, 0, 1$ and $y = x^2$, the deviations of $x$ are $-1, 0, 1$ and those of $y$ are $1/3, -2/3, 1/3$, so $S_{xy} = -1/3 + 0 + 1/3 = 0$. [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]] proves these bounds and adds two coefficients built on ranks.
 
 Comparing the formula for $r$ with $b_1 = S_{xy}/S_{xx}$ shows that
 
@@ -124,7 +124,7 @@ In standardized units, the prediction is $r$ times the input. A patient one stan
 
 {{figure: two-regression-lines.svg | Three lines through the same diabetes data. Orange: progression predicted from BMI. Blue dashed: BMI predicted from progression, drawn in the same axes. Yellow dotted: the SD line, which rises one standard deviation of progression per standard deviation of BMI. Both regression lines are flatter than the SD line in their own direction of prediction.}}
 
-The asymmetry also means the regression of $y$ on $x$ is a different line from the regression of $x$ on $y$. Predicting BMI from progression gives $\widehat{\text{BMI}} = 21.263 + 0.03361 \times \text{progression}$; drawn in the same axes, with progression vertical, that line has slope $1/0.03361 = 29.75$, much steeper than 10.23. Each line minimizes squared errors in its own output, and they coincide only when $r = \pm 1$.
+The asymmetry also means the regression of $y$ on $x$ is a different line from the regression of $x$ on $y$. Predicting BMI from progression gives $\widehat{\text{BMI}} = 21.263 + 0.03361 \times \text{progression}$; drawn in the same axes, with progression vertical, that line has slope $1/0.03361 = 29.75$, much steeper than 10.23. Each line minimizes squared errors in its own output. Drawn in the same axes, the first has slope $r\,s_y/s_x$ and the second $s_y/(r\,s_x)$. For $r \ne 0$ these are equal exactly when $r^2 = 1$, and both lines pass through the point of means, so the lines coincide only when $r = \pm 1$. When $r = 0$, the regression of $x$ on $y$ is the vertical line $x = \bar{x}$, perpendicular to the horizontal regression of $y$ on $x$. Worked problem 3 shows that the product of the two fitted slopes, $10.2331 \times 0.03361$, is $r^2 = 0.3439$.
 
 ## How much the line explains
 
@@ -156,13 +156,13 @@ The five-patient slope of 3.79 and the full-study slope of 10.23 differ because 
 
 $$Y = \beta_0 + \beta_1 X + \varepsilon,$$
 
-with true but unknown coefficients $\beta_0$ and $\beta_1$, and errors $\varepsilon$ that have mean zero, a common variance $\sigma^2$, and are uncorrelated with each other (James et al., 2021, §3.1.2). Under that model, the least-squares estimates are unbiased, and their standard errors are
+with true but unknown coefficients $\beta_0$ and $\beta_1$, and errors $\varepsilon$ that have mean zero, a common variance $\sigma^2$, and are uncorrelated with each other (James et al., 2021, §3.1.2). Treat the inputs as fixed. The slope is a weighted sum of the outcomes, $b_1 = \sum_i w_i y_i$ with $w_i = (x_i - \bar{x})/S_{xx}$, because $\sum_i (x_i - \bar{x})\,\bar{y} = 0$. The weights satisfy $\sum_i w_i = 0$ and $\sum_i w_i x_i = 1$, so $E[b_1] = \sum_i w_i(\beta_0 + \beta_1 x_i) = \beta_1$: the slope is unbiased. Uncorrelated errors with a common variance give $\mathrm{Var}(b_1) = \sigma^2 \sum_i w_i^2 = \sigma^2 S_{xx}/S_{xx}^2 = \sigma^2/S_{xx}$. Theorem 1 of [[gauss-markov-theorem|The Gauss–Markov Theorem]] proves both moments for the intercept too, in matrix form and for any number of inputs. The standard errors are
 
 $$\mathrm{SE}(b_1) = \frac{\sigma}{\sqrt{S_{xx}}}, \qquad \mathrm{SE}(b_0) = \sigma \sqrt{\frac{1}{n} + \frac{\bar{x}^2}{S_{xx}}}$$
 
-(James et al., 2021, eq. 3.8). No other unbiased estimator that is linear in the outcomes has a smaller variance, by [[gauss-markov-theorem|the Gauss–Markov theorem]]. The slope is known more precisely when the errors are small, when there are more observations, and when the inputs are spread out: a line through points spread over a wide range is harder to tilt than one through a narrow cluster.
+(James et al., 2021, eq. 3.8). No other unbiased estimator that is linear in the outcomes has a smaller variance, by the Gauss–Markov theorem (Theorem 2 of the same article). The slope is known more precisely when the errors are small, when there are more observations, and when the inputs are spread out: a line through points spread over a wide range is harder to tilt than one through a narrow cluster.
 
-The error standard deviation $\sigma$ is estimated by the **residual standard error**, $\mathrm{RSE} = \sqrt{\mathrm{RSS}/(n-2)}$, dividing by $n - 2$ because two coefficients were estimated. For the diabetes data, RSE is 62.52 on 440 degrees of freedom: a typical patient's progression is about 63 units from the line. Then
+The error standard deviation $\sigma$ is estimated by the **residual standard error**, $\mathrm{RSE} = \sqrt{\mathrm{RSS}/(n-2)}$. The divisor is $n - 2$ because two coefficients were estimated: under the model the expected RSS is exactly $(n - 2)\sigma^2$, so $\mathrm{RSS}/(n - 2)$ is an unbiased estimate of $\sigma^2$ (Theorem 1 of the Gauss–Markov article, with two coefficients). For the diabetes data, RSE is 62.52 on 440 degrees of freedom: a typical patient's progression is about 63 units from the line. Then
 
 $$\mathrm{SE}(b_1) = \frac{62.52}{\sqrt{S_{xx}}} = 0.6738.$$
 
@@ -174,6 +174,8 @@ The line can answer two different questions about patients with a BMI of 30. The
 
 - **The average progression of all such patients.** Its uncertainty comes only from not knowing the true line. The standard error is $\mathrm{RSE}\sqrt{1/n + (x_0 - \bar{x})^2/S_{xx}}$, and the 95% **confidence interval** is $[181.7, 196.8]$.
 - **The progression of one new patient.** Now the patient's own error $\varepsilon$ adds to the uncertainty about the line, and the standard error is $\mathrm{RSE}\sqrt{1 + 1/n + (x_0 - \bar{x})^2/S_{xx}}$. The 95% **prediction interval** is $[66.1, 312.3]$.
+
+Theorem 3 of [[normal-linear-model|The Normal Linear Model]] proves both intervals for normal errors. The quantity $1/n + (x_0 - \bar{x})^2/S_{xx}$ under both square roots is the **leverage** of $x_0$, which [[linear-regression-assumptions|Linear Regression Assumptions]] puts to work.
 
 {{figure: fit-and-intervals.svg | The least-squares line for all 442 patients with two 95% bands. The narrow band around the line is the confidence interval for the mean progression at each BMI; it widens slightly away from the mean BMI. The wide band is the prediction interval for a single new patient, dominated by the scatter of individual patients around the line.}}
 
@@ -188,9 +190,43 @@ A practical order of work:
 3. **Plot the residuals against the fitted values.** They should scatter evenly around zero with no curve or funnel.
 4. **Report the slope with its interval, and $R^2$,** and say over what range of inputs the line was fitted.
 
+## Worked problems
+
+The problems extend the article on its own data. Every number is recomputed, with assertions, in the review-pass block of `tools/experiments/data-science/simple-linear-regression.py`.
+
+**Problem 1 (how much five patients say).** For the five-patient line, compute the standard error of the slope and its 95% interval, and find which patient the slope depends on most.
+
+*Solution.* The five-patient RSS is 7,493.22 on $5 - 2 = 3$ degrees of freedom, so $\mathrm{RSE} = \sqrt{7{,}493.22/3} = 49.98$ and $\mathrm{SE}(b_1) = 49.98/\sqrt{85.06} = 5.419$. With $t_{0.975,\,3} = 3.182$, the interval is $3.79 \pm 3.182 \times 5.419$, from $-13.46$ to $21.04$. It contains the full-study slope, 10.23, and it also contains zero: $t = 0.70$, $p = 0.53$. Five patients cannot even settle the sign of the relationship. To find the patient that matters most, refit without each patient in turn. The slopes are 5.60, $-1.55$, 5.00, 5.03 and 4.21 without patients 1 to 5. Removing patient 4, the large positive residual in the figure, steepens the line from 3.79 to 5.03, as the figure's caption says. Removing patient 2 reverses the sign. Patient 2 combines a large residual ($-48.03$) with high **leverage**, $1/5 + 4.9^2/85.06 = 0.482$; only patient 1, at 0.569, has more, and its residual is small. Influence needs both. [[regression-diagnostics|Leverage, Influence and Residual Diagnostics]] measures it with Cook's distance and computes every deletion without refitting.
+
+**Problem 2 (the parabola in the RSS figure).** Show that, among lines through the point of means, RSS is a parabola in the slope with curvature $S_{xx}$, and check the values quoted for slopes 8 and 12.
+
+*Solution.* A line through the means predicts $\bar{y} + b(x_i - \bar{x})$. Its RSS is $\sum_i [(y_i - \bar{y}) - b(x_i - \bar{x})]^2 = S_{yy} - 2bS_{xy} + b^2 S_{xx}$. Completing the square with $b_1 = S_{xy}/S_{xx}$ gives
+
+$$\mathrm{RSS}(b) = \bigl(S_{yy} - S_{xy}^2/S_{xx}\bigr) + S_{xx}(b - b_1)^2 = \mathrm{RSS}_{\min} + S_{xx}(b - b_1)^2.$$
+
+Restricting to lines through the means loses nothing, because for any fixed slope the first normal equation still makes $\bar{y} - b\bar{x}$ the best intercept. With $S_{xx} = 8{,}608.2$, a slope of 8 adds $8{,}608.2 \times 2.2331^2 = 42{,}928$ to the minimum 1,719,582, giving 1,762,510, and a slope of 12 adds 26,873, giving 1,746,455. At $b = 0$ the formula returns $\mathrm{RSS}_{\min} + S_{xx}b_1^2 = \mathrm{RSS} + \mathrm{ESS} = \mathrm{TSS}$, the horizontal line at the mean, as the caption says. A larger $S_{xx}$ makes the bowl steeper, which is the same fact as the slope's smaller standard error, $\sigma/\sqrt{S_{xx}}$.
+
+**Problem 3 (the two regression lines).** Show that the slope of $y$ on $x$ times the slope of $x$ on $y$ equals $r^2$.
+
+*Solution.* The two slopes are $S_{xy}/S_{xx}$ and $S_{xy}/S_{yy}$, and their product is $S_{xy}^2/(S_{xx}S_{yy}) = r^2$. For the diabetes data, $10.2331 \times 0.03361 = 0.3439 = 0.5865^2$. The product is below 1 unless the fit is perfect, which is the algebraic form of the statement that each line is flatter than the SD line in its own direction of prediction.
+
+**Problem 4 (regression to the mean in the data).** Take the tenth of the patients with the highest BMI. How far above average are they in BMI, in predicted progression and in observed progression, in standard-deviation units?
+
+*Solution.* The top tenth (BMI at or above the 90th percentile) is 45 patients with mean BMI 34.87, which is 1.922 standard deviations above the mean. The line predicts their mean progression to be 239.0, which is $0.5865 \times 1.922 = 1.127$ standard deviations above the mean, by the standardized form of the line. (The mean of fitted values is the fitted value at the mean input, because the line is linear.) Their observed mean progression is 237.4, 1.107 standard deviations above. Patients selected for extreme BMI are about half as extreme in progression, and the line anticipated almost exactly how much.
+
+## Open questions
+
+- **How much does measurement error in BMI flatten the slope?** BMI measured once carries error. Classical measurement error in an input, error independent of the true value and of the outcome's error, shrinks a least-squares slope toward zero by the reliability ratio, the share of the measured input's variance that is true variance (Carroll, Ruppert, Stefanski and Crainiceanu, 2006, ch. 3). Repeated BMI measurements on the same patients, which these data do not include, would give the reliability needed to correct the slope.
+- **Does the $t$ interval cover at $n = 5$ in this population?** Treating the 442 patients as a population with slope 10.23, drawing many samples of five under 30 seeds, and recording how often the 95% interval of Problem 1 contains 10.23 (median and interquartile range over seeds) would show whether the interval is trustworthy when the residuals are not normal and the sample is tiny.
+- **Is one prediction interval right for every BMI?** The residual spread is narrower for low fitted values ([[linear-regression-assumptions|Linear Regression Assumptions]]). Coverage of the prediction interval within each third of BMI, and with a model in which the spread depends on the fitted value, would show whether the overall 96.4% hides over-coverage at one end and under-coverage at the other.
+
+## Where it leads
+
+This article fitted the line and stated what its standard errors and intervals mean when the errors behave. [[linear-regression-assumptions|Linear Regression Assumptions]] states that model's assumptions, checks each one on these patients, and measures by simulation how far the intervals go wrong when one fails. The Statistics collection proves the theory in general: [[least-squares-geometry|The Geometry of Least Squares]] for the line as a projection, [[gauss-markov-theorem|The Gauss–Markov Theorem]] for its optimality, and [[normal-linear-model|The Normal Linear Model]] for the $t$ intervals.
+
 ## In Python
 
-scikit-learn fits the line; `scipy.stats.linregress` also returns $r$, the standard error of the slope and its $p$-value.
+scikit-learn fits the line; `scipy.stats.linregress` also returns $r$, the standard error of the slope and its $p$-value. (Checked against scikit-learn 1.5.2 and SciPy 1.17.1, which produced the numbers here, and the scikit-learn 1.9.1 documentation, November 2026.)
 
 ```python
 from scipy import stats
@@ -212,6 +248,7 @@ print(fit.rvalue, fit.stderr, fit.pvalue)  # 0.5865, 0.6738, about 3.5e-42
 
 ## References
 
+- Carroll, R. J., Ruppert, D., Stefanski, L. A., and Crainiceanu, C. M. (2006). *Measurement Error in Nonlinear Models: A Modern Perspective* (2nd ed.). Chapman and Hall/CRC.
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
 - Gelman, A., Hill, J., and Vehtari, A. (2020). *Regression and Other Stories*. Cambridge University Press.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.

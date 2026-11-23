@@ -1,8 +1,8 @@
 ---
 title: Prompt Engineering
-summary: Designing and testing the input given to a language model. What a prompt is to a next-token predictor, system prompts and roles, zero-shot and few-shot prompting and in-context learning, how the choice and order of examples sway answers, chain-of-thought prompting and its limits, clear instructions and structured output, chaining, sampling temperature and nucleus sampling worked on one next-token distribution, prompt injection, and evaluating a prompt as carefully as a model, with the library's research notes on each.
+summary: Designing and testing the input given to a language model. What a prompt is to a next-token predictor, system prompts and roles, zero-shot and few-shot prompting and in-context learning, how the choice and order of examples sway answers, chain-of-thought prompting and its limits, clear instructions and structured output, chaining, sampling temperature and nucleus sampling worked on one next-token distribution, prompt injection, and evaluating a prompt as carefully as a model, with the library's research notes on each. Worked problems on temperature and entropy, how the nucleus adapts, and how many test cases a comparison of two prompts needs.
 tags: data science, prompt engineering, large language models, few-shot learning, chain of thought, temperature, evaluation
-topic: data-science
+topic: artificial-intelligence-in-data-science
 ---
 
 A team wants a language model to label customer reviews as positive or negative. The first attempt is a single line:
@@ -60,7 +60,7 @@ Some tasks need intermediate steps: a word problem, a multi-step calculation, a 
 
 Kojima et al. (2022) found that a single sentence could stand in for the examples: adding "Let's think step by step" before the answer raised the accuracy of an InstructGPT model (text-davinci-002) on the MultiArith problems from 17.7% to 78.7% and on GSM8K from 10.4% to 40.7%, with no examples at all (abstract). They called this **zero-shot chain of thought**.
 
-Two cautions apply. First, these are results for particular models and benchmarks. Many current models are trained to reason before answering without being asked, and vendor guidance for such models changes accordingly; Anthropic's documentation, for example, describes models that decide for themselves how much to reason (Anthropic, 2026a, "Thinking and reasoning"). Second, written reasoning is not necessarily the reasoning that produced the answer. The library's thread on reasoning and faithfulness covers this in detail, from [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]], which found that how much a model's answers depend on its stated reasoning varies widely by task, to [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] and [[claudes-extended-thinking|Claude's Extended Thinking]]. A chain of thought is useful for accuracy and for spotting errors, but it should not be read as an explanation of the model's decision.
+Two cautions apply. First, these are results for particular models and benchmarks. Many models released by late 2026 are trained to reason before answering without being asked, and vendor guidance for such models changes accordingly; Anthropic's documentation, for example, describes models that decide for themselves how much to reason (Anthropic, 2026a, "Thinking and reasoning"). Second, written reasoning is not necessarily the reasoning that produced the answer. The library's thread on reasoning and faithfulness covers this in detail, from [[measuring-faithfulness-in-chain-of-thought-reasoning|Measuring Faithfulness in Chain-of-Thought Reasoning]], which found that how much a model's answers depend on its stated reasoning varies widely by task, to [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]] and [[claudes-extended-thinking|Claude's Extended Thinking]]. A chain of thought is useful for accuracy and for spotting errors, but it should not be read as an explanation of the model's decision.
 
 ## Clear instructions, context and structure
 
@@ -104,7 +104,7 @@ A worked example makes the effect concrete. Suppose that after the prompt "The c
 
 In 10,000 draws at each temperature, a token other than *Paris* came up 2.0% of the time at $t = 0.25$, 39.3% at $t = 1$ and 58.4% at $t = 2$.
 
-Two corrections to common descriptions follow from the formula. Temperature does not change the range of data or knowledge a model draws on; it only rescales the probabilities of the tokens the model already scored. And a low temperature does not make output accurate. It makes the model choose its top-ranked continuation more consistently, which helps when that continuation is right and repeats the error when it is wrong. A model whose top-ranked next token after a request for a citation is a plausible but nonexistent title will produce that title reliably at low temperature. Holtzman et al. (2020) also found that the most probable continuations of long texts tend to be repetitive and bland, while pure sampling at $t = 1$ often drifts into incoherence (§1); lowering temperature "improves generation quality" but "at the cost of decreasing diversity" (§3.3).
+Two corrections to common descriptions follow from the formula. Temperature does not change the range of data or knowledge a model draws on; it only rescales the probabilities of the tokens the model already scored. And a low temperature does not make output accurate. It makes the model choose its top-ranked continuation more consistently, which helps when that continuation is right and repeats the error when it is wrong. A model whose top-ranked next token after a request for a citation is a plausible but nonexistent title will produce that title reliably at low temperature. Holtzman et al. (2020) also found that the most probable continuations of long texts tend to be repetitive and bland, while pure sampling at $t = 1$ often drifts into incoherence (§1). Citing earlier analyses, they note that lowering the temperature "improves generation quality" but comes "at the cost of decreasing diversity" (§3.3).
 
 **Nucleus sampling** (top-$p$ sampling) is their alternative: at each step, keep the smallest set of most probable tokens whose probabilities sum to at least $p$, renormalize, and sample from that set (Holtzman et al., 2020, §3.1). At $t = 1$ in the example, *Paris*, *Lyon* and *the* together hold 0.959 of the probability, so for $p = 0.9$ the nucleus is those three, with renormalized probabilities 0.629, 0.231 and 0.140, and *France* and *banana* can never be drawn. The tail of a large vocabulary, tens of thousands of individually unlikely tokens, is what nucleus sampling removes.
 
@@ -117,11 +117,64 @@ An application that puts untrusted text into a prompt, such as a web page to sum
 A prompt is a choice among alternatives, and choosing among alternatives on the evidence of a handful of tries is the error that [[training-validation-and-test-sets|Training, Validation, and Test Sets]] warns against. The same discipline applies.
 
 1. **Define success first.** Anthropic's guide assumes three things before any prompt engineering: a clear definition of the success criteria for the use case, ways to test against them empirically, and a first draft to improve (Anthropic, 2026c). Its guidance on criteria asks that they be specific and measurable, for example an F1 score of at least 0.85 on a held-out set of posts, rather than "good performance" (Anthropic, 2026d).
-2. **Build a test set that resembles the real inputs**, including edge cases: empty or irrelevant input, very long input, ambiguous cases on which people would disagree (Anthropic, 2026d, "Eval design principles"). Keep part of it aside, untouched while the prompt is being revised, and use it once at the end, for the same reason a test set is kept aside when tuning a model.
-3. **Grade automatically where possible.** Exact or string matching and code checks are fastest and most reliable; another model with a detailed rubric can grade open-ended output but should itself be checked against human grades; human grading is the most flexible and the slowest (Anthropic, 2026d, "Grade your evaluations"). For classification tasks, the measures of [[binary-classification-metrics|Binary Classification Metrics]] apply directly.
+2. **Build a test set that resembles the real inputs**, including edge cases: irrelevant or nonexistent input, very long input, ambiguous cases on which people would disagree (Anthropic, 2026d, "Eval design principles"). Keep part of it aside, untouched while the prompt is being revised, and use it once at the end, for the same reason a test set is kept aside when tuning a model.
+3. **Grade automatically where possible.** Exact or string matching and code checks are fastest and most reliable; another model with a detailed rubric can grade open-ended output, and the guide advises testing that it grades reliably before relying on it at scale; human grading is the most flexible and the slowest (Anthropic, 2026d, "Grade your evaluations"). For classification tasks, the measures of [[binary-classification-metrics|Binary Classification Metrics]] apply directly.
 4. **Report uncertainty and compare fairly.** A difference of a few points between two prompts on 50 test cases may be chance. The library's note on [[a-statistical-approach-to-model-evaluations|Adding Error Bars to Evals]] works through standard errors and paired comparisons for exactly this situation, and the Academics section's [[significance-testing|Comparing Systems with Significance Tests]] covers the paired tests.
 5. **Test the variations that should not matter.** Given Zhao et al.'s findings, rerun the evaluation with the examples reordered and with small changes of wording; a prompt whose score swings widely under such changes is fragile.
 6. **Re-evaluate when the model changes.** A prompt tuned on one model version is an untested prompt on the next.
+
+## Worked problems
+
+These problems were written for this article. The first two use the invented next-token scores of the sampling section; the third plans the comparison of two prompts. The script `tools/experiments/data-science/prompt-engineering.py` computes every number in them and asserts it.
+
+**Problem 1 (temperature only ever spreads the distribution).** *The table shows the entropy rising from 0.15 bits at $t = 0.25$ to 2.03 bits at $t = 2$. Prove that this holds for any scores: the entropy of the temperature softmax increases with $t$, approaches 0 as $t \to 0$ when a single score is strictly largest, and approaches the uniform value $\log_2 V$ for $V$ tokens as $t \to \infty$.*
+
+*Solution.* Write $\beta = 1/t$, so $p_i = e^{\beta u_i}/Z$ with $Z = \sum_j e^{\beta u_j}$. In nats the entropy is
+
+$$H = -\sum_i p_i \ln p_i = -\sum_i p_i\,(\beta u_i - \ln Z) = \ln Z - \beta\,E_p[u],$$
+
+since the $p_i$ sum to 1. Differentiate with respect to $\beta$. First, $\frac{d}{d\beta}\ln Z = \sum_j u_j e^{\beta u_j}/Z = E_p[u]$. Second, $\frac{d p_i}{d\beta} = p_i\,(u_i - E_p[u])$, so $\frac{d}{d\beta}E_p[u] = \sum_i u_i\,p_i\,(u_i - E_p[u]) = E_p[u^2] - E_p[u]^2 = \operatorname{Var}_p(u)$. Therefore
+
+$$\frac{dH}{d\beta} = E_p[u] - E_p[u] - \beta\operatorname{Var}_p(u) = -\beta\operatorname{Var}_p(u).$$
+
+For $\beta > 0$ this is negative unless all scores are equal, so the entropy falls as $\beta$ grows and rises as $t = 1/\beta$ grows. At $t = 1$ in the example, $\operatorname{Var}_p(u) = 0.660$, so $dH/d\beta = -0.660$ nats, and a finite-difference derivative in the script agrees to six decimals. For the limits, divide the numerator and denominator of $p_i$ by $e^{\beta u_{\max}}$: every term with $u_j < u_{\max}$ becomes $e^{-\beta(u_{\max} - u_j)} \to 0$ as $\beta \to \infty$, so the largest score receives all the probability and the entropy tends to 0 when that score is unique (with $m$ tied largest scores the probability splits equally among them and the limit is $\log_2 m$) (at $t = 0.05$, $P(\textit{Paris}) = 0.999999998$). As $\beta \to 0$ every $e^{\beta u_j} \to 1$, so $p_i \to 1/V$ and $H \to \log_2 V$, 2.32 bits here (2.32193 at $t = 1{,}000$). The proof is the softmax half of the maximum entropy argument in [[maximum-entropy-distributions|Maximum Entropy Distributions]], read as a function of temperature; [[entropy|Entropy]] proves the bounds 0 and $\log_2 V$.
+
+**Problem 2 (the nucleus adapts to the distribution; a fixed number of tokens does not).** *Find the nucleus for $p = 0.9$ at each temperature of the table, and say what happens when temperature 2 and nucleus sampling are combined.*
+
+*Solution.* Sort the probabilities and add them until the total first reaches 0.9.
+
+| Temperature | Tokens in the nucleus | Mass kept | Mass removed |
+|---|---|---|---|
+| 0.25 | 1 (*Paris*) | 0.980 | 0.020 |
+| 0.5 | 2 | 0.956 | 0.044 |
+| 1 | 3 | 0.959 | 0.041 |
+| 1.5 | 3 | 0.902 | 0.098 |
+| 2 | 4 | 0.944 | 0.056 |
+
+When the model is confident the nucleus shrinks to one token, and sampling is greedy decoding; when the distribution is flat it widens. A rule that always keeps the top $k$ tokens cannot do this: $k = 3$ would add two near-impossible tokens at $t = 0.25$ and drop *France* at $t = 2$, where it carries 9.2% of the probability. Holtzman et al. (2020, §3.2 and Figure 5) give the same argument for preferring a probability threshold to a fixed $k$. Combining the two settings applies the temperature first and the nucleus to the result: at $t = 2$ the nucleus is *Paris*, *Lyon*, *the* and *France*, renormalized to 0.434, 0.263, 0.205 and 0.097, and *banana* is never drawn. The temperature raised *France* from 3.0% to 9.2%, enough to enter the nucleus, so the two settings interact. Tuning them one at a time, holding the other fixed, does not find their best pair.
+
+**Problem 3 (how many test cases settle a comparison of two prompts).** *Two prompts are expected to reach accuracies of about 0.80 and 0.85 on a classification task. How precisely do 50 test cases measure the difference, and how many cases does a test at the 5% level with 80% power need, with separate test sets and with the same cases for both prompts?*
+
+*Solution.* With separate sets of 50 cases, the standard error of the difference of two proportions is $\sqrt{(0.80 \times 0.20 + 0.85 \times 0.15)/50} = 0.0758$, and a 95% interval runs 0.149 either side of the observed difference. A 5-point difference is well inside the noise. The sample size for separate sets is
+
+$$n = \frac{(z_{0.975} + z_{0.8})^2\,\big(p_A(1 - p_A) + p_B(1 - p_B)\big)}{\Delta^2} = \frac{(1.960 + 0.842)^2 \times 0.2875}{0.05^2} = 902.6,$$
+
+so 903 cases per prompt, where $\Delta = 0.05$ is the difference to detect. Running both prompts on the same cases makes the comparison paired: only the cases on which the prompts disagree carry information. If $\delta$ is the share of such discordant cases (the notation of the linked article, where $\delta$ is the discordant share and $\Delta$ the difference), McNemar's sample size formula, derived in [[mcnemars-test|McNemar's Test for Paired Proportions]] and compared with the paired-variance formula in [[power-analysis-for-evaluations|Power Analysis for Evaluations]], gives
+
+$$n = \left(\frac{z_{0.975}\sqrt{\delta} + z_{0.8}\sqrt{\delta - \Delta^2}}{\Delta}\right)^2,$$
+
+which is 312 cases for $\delta = 0.10$ and 626 for $\delta = 0.20$. Two prompts for the same model usually agree on most cases, so pairing cuts the work to between a third and two thirds here, and its saving shrinks as the prompts disagree more. The discordant share has to be estimated, from a pilot run of both prompts; the same article gives the test itself.
+
+## Open questions
+
+- **Does a prompt's sensitivity to example order shrink in newer models?** Zhao et al. (2021) measured accuracy swings from near chance to near state of the art for GPT-3. Running the `evaluate` function below with 20 orderings of the same examples on two generations of one model family, on a fixed public labeled set such as SST-2, would show whether the minimum-to-maximum range has narrowed, and by how much.
+- **When does asking for reasoning still help?** Wei et al. (2022) and Kojima et al. (2022) measured large gains on 2022 models. For a model trained to reason before answering, a paired comparison of a plain prompt and a "think step by step" prompt on GSM8K, sized with Problem 3, would settle whether the instruction still changes accuracy.
+- **Which temperature and nucleus pair is best for a given task?** Problem 2 shows that the two settings interact. A grid over both, scored on a task with a checkable answer (unit tests for code, exact match for arithmetic) with repeated samples per case, would locate the best pair and show whether it moves between tasks.
+- **How well does a model grader agree with people?** Grading open-ended output with another model is common. Measuring its agreement with two human raters on the same outputs, by Cohen's kappa, beside the agreement of the two people with each other, would show whether the model grader is within the range of human disagreement.
+
+## Where it leads
+
+A prompt shapes a next-token distribution whose mechanics are in [[generative-ai|Generative AI]] and whose training is in [[language-models-from-scratch|Language Models from Scratch]]. Giving a model the documents it should rely on, rather than describing them, is the subject of [[retrieval-augmented-generation|Retrieval-Augmented Generation]], and the Information Retrieval collection's [[knowledge-stores-and-memory|Knowledge Stores and Memory]] covers what an assistant can store and recall between prompts. The statistics of comparing prompts and models are proved in the Statistics unit [[statistics-of-model-evaluation|Statistics of Model Evaluation]]. The library's [[anthropic-research]] notes follow the research behind several sections here: in-context learning, chain-of-thought faithfulness, many-shot jailbreaking and prompt injection.
 
 ## In Python
 
@@ -161,7 +214,7 @@ Reporting the minimum and maximum over orderings, and not only the mean, shows h
 - Anthropic (2026c). Prompt engineering overview. Claude Platform documentation. https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview. Accessed November 2026.
 - Anthropic (2026d). Define success criteria and build evaluations. Claude Platform documentation. https://platform.claude.com/docs/en/test-and-evaluate/develop-tests. Accessed November 2026.
 - Brown, T. B., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. In *Advances in Neural Information Processing Systems 33*. arXiv:2005.14165.
-- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., and Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security*. arXiv:2302.12173.
+- Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., and Fritz, M. (2023). Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. In *Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security* (pp. 79–90). https://doi.org/10.1145/3605764.3623985. arXiv:2302.12173.
 - Holtzman, A., Buys, J., Du, L., Forbes, M., and Choi, Y. (2020). The curious case of neural text degeneration. In *International Conference on Learning Representations*. arXiv:1904.09751.
 - Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., and Iwasawa, Y. (2022). Large language models are zero-shot reasoners. In *Advances in Neural Information Processing Systems 35*. arXiv:2205.11916.
 - Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q., and Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. In *Advances in Neural Information Processing Systems 35*. arXiv:2201.11903.

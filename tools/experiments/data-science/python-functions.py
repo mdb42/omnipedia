@@ -224,3 +224,79 @@ def double(x: int) -> int:
 
 print("double(4) =", double(4), "| double('ab') =", double('ab'), '| annotations', double.__annotations__)
 print('docstring:', double.__doc__)
+
+print('\n== Review pass (Nov 2026)')
+import functools  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def half_up(value, places):
+    """Exact Fraction rounded half up to the given decimal places, as a string."""
+    k = math.floor(value * 10 ** places + Fraction(1, 2))
+    whole, part = divmod(abs(k), 10 ** places)
+    return ('-' if k < 0 else '') + (f'{whole}.{part:0{places}d}' if places else f'{whole}')
+
+
+print('\n-- Worked problem 1: what drop_zero changes across the survey --')
+dcols = ['BPXDI1', 'BPXDI2', 'BPXDI3']
+people = [[float(v) for v in row] for row in bpx[dcols].itertuples(index=False)]
+with_any = [p for p in people if any(not math.isnan(v) for v in p)]
+with_zero = [p for p in with_any if any(v == 0 for v in p)]
+all_zero = [p for p in with_zero if all(v == 0 for v in p if not math.isnan(v))]
+changed = [p for p in with_zero if p not in all_zero]
+shift = [Fraction(mean_reading(p, drop_zero=True)) - Fraction(mean_reading(p)) for p in changed]
+print('examined people', len(people), '| with a diastolic reading', len(with_any),
+      '| with at least one zero', len(with_zero), '| all present readings zero', len(all_zero))
+print('means raised by dropping zeros:', len(changed), '| median rise',
+      half_up(sorted(shift)[len(shift) // 2] if len(shift) % 2 else (sorted(shift)[len(shift) // 2 - 1] + sorted(shift)[len(shift) // 2]) / 2, 2),
+      '| largest', half_up(max(shift), 2))
+assert all(math.isnan(mean_reading(p, drop_zero=True)) for p in all_zero)
+assert all(s > 0 for s in shift)
+WP3 = dict(people=len(people), with_any=len(with_any), with_zero=len(with_zero), all_zero=len(all_zero))
+print(WP3)
+
+print('\n-- Worked problem 2: the closure against StandardScaler (ddof) --')
+n = len(s)
+vals_f = [Fraction(float(v)) for v in s]
+mean_f = sum(vals_f, Fraction(0)) / n
+ss = sum(((v - mean_f) ** 2 for v in vals_f), Fraction(0))
+var1, var0 = ss / (n - 1), ss / n
+z1 = (Fraction(140) - mean_f) / Fraction(math.sqrt(float(var1)))
+z0 = (Fraction(140) - mean_f) / Fraction(math.sqrt(float(var0)))
+print(f'n = {n}; sd (ddof=1) {math.sqrt(float(var1)):.6f}, sd (ddof=0) {math.sqrt(float(var0)):.6f}; '
+      f'ratio sqrt(n/(n-1)) = {math.sqrt(n / (n - 1)):.7f}')
+print('z(140): ddof=1', half_up(z1, 4), '| ddof=0', half_up(z0, 4))
+assert n == 5247 and half_up(z1, 3) == half_up(z0, 3) == '0.678'
+try:
+    from sklearn.preprocessing import StandardScaler
+    sc = StandardScaler().fit(s.to_numpy().reshape(-1, 1))
+    zs = float(sc.transform([[140.0]])[0, 0])
+    print('StandardScaler z(140) =', round(zs, 6), '| scale_ =', round(float(sc.scale_[0]), 6))
+    assert abs(zs - float(z0)) < 1e-9 and abs(float(sc.scale_[0]) - math.sqrt(float(var0))) < 1e-9
+except ImportError:
+    print('scikit-learn not installed; skipped')
+
+print('\n-- Worked problem 3: three ways to bind the cutoff --')
+late = [lambda x: x >= c for c in cutoffs]
+print('cells of the late-bound closures:', [f.__closure__[0].cell_contents for f in late],
+      '| one shared cell:', len({id(f.__closure__[0]) for f in late}) == 1)
+assert [f.__closure__[0].cell_contents for f in late] == [140, 140, 140]
+assert len({id(f.__closure__[0]) for f in late}) == 1
+by_default = [lambda x, c=c: x >= c for c in cutoffs]
+by_partial = [functools.partial(lambda c, x: x >= c, c) for c in cutoffs]
+
+
+def make_test(c):
+    return lambda x: x >= c
+
+
+by_factory = [make_test(c) for c in cutoffs]
+for name, fs in [('default', by_default), ('partial', by_partial), ('factory', by_factory)]:
+    got = [f(125) for f in fs]
+    print(f'  {name}: {got}')
+    assert got == [True, False, False]
+assert len({id(f.__closure__[0]) for f in by_factory}) == 3
+top = changed[max(range(len(changed)), key=lambda i: shift[i])]
+print('largest rise from readings', top, ':', round(mean_reading(top), 2), '->', mean_reading(top, drop_zero=True))
+assert sorted(v for v in top if not math.isnan(v)) == [0.0, 0.0, 88.0]
+assert half_up(Fraction(len(with_zero), len(with_any)) * 100, 1) == '2.9'

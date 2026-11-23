@@ -2,7 +2,7 @@
 title: Probability Fundamentals
 summary: Probability as a data scientist computes it. Events as Boolean masks on a table, with the missing-value trap that makes 71 unknown BMIs count as "not obese"; the complement and addition rules, independence and conditional probability checked on 5,111 NHANES adults; Bayes' theorem reproducing a direct count; and simulation with NumPy's Generator, from seeding and the replace=True default to the birthday problem, a hypergeometric probability and the Monte Carlo error that makes rare events expensive, all over 30 seeds.
 tags: data science, probability, conditional probability, Bayes' theorem, independence, simulation, Monte Carlo, NumPy, random numbers, pandas, NHANES
-topic: data-science
+topic: probability-and-statistics-in-practice
 ---
 
 Choose one adult at random from the 5,182 whose blood pressure the National Health and Nutrition Examination Survey (NHANES) measured in 2017 and 2018. The probability that this person has hypertension is the share of the 5,182 who do, 2,837 of them, or 0.5475. For a finite population and a uniformly random choice, every probability is a share of people, and every rule of probability becomes a statement about counts that a few lines of pandas can check. That makes a data table a good place to learn the rules. It also makes it a place where they are easy to misapply, because the counts include missing values, overlapping groups and conditional shares computed in the wrong direction.
@@ -73,7 +73,7 @@ Many probabilities are easier to estimate than to derive: simulate the random pr
 
 $$\text{SE} = \sqrt{\frac{p(1-p)}{m}},$$
 
-the **Monte Carlo error**. It falls only as $1/\sqrt{m}$: a hundred times more simulations buy one more decimal place.
+the **Monte Carlo error**. It falls only as $1/\sqrt{m}$: a hundred times more simulations buy one more decimal place. That the estimate converges to $p$ at all is the law of large numbers, proved in [[laws-of-large-numbers|The Laws of Large Numbers]].
 
 ### Random numbers in NumPy
 
@@ -83,11 +83,11 @@ NumPy's recommended interface is a **Generator** object, created by `np.random.d
 
 **Several independent streams come from one seed by spawning.** Experiments repeated over 30 seeds, as on this site, use seeds 0 to 29; for parallel work, `np.random.SeedSequence(2026).spawn(30)` derives 30 child seeds from one, so that the whole experiment is reproducible from a single number and no two workers share a stream.
 
-**Sampling with and without replacement have different defaults.** `Generator.choice(a, size)` samples **with** replacement unless told otherwise (`replace=True` is its default), while pandas' `DataFrame.sample` samples **without** replacement by default. Drawing 100 indices from the 5,182 adults with `rng.choice(5182, 100)` repeated some adult in most seeds (median 1 repeated draw over the 30 seeds, IQR 0 to 1.75); the expected number of repeated pairs is $\binom{100}{2}/5{,}182 = 0.955$. Drawing 5,182 indices from 5,182 with replacement leaves out about a third of the rows: the distinct share was 0.6319 (IQR 0.6275 to 0.6340), close to $1 - 1/e = 0.6321$, the fraction behind the out-of-bag estimates of [[bootstrap-method|The Bootstrap Method]] and [[bagging|Bagging]]. A "random sample" drawn with the wrong default is a different design.
+**Sampling with and without replacement have different defaults.** `Generator.choice(a, size)` samples **with** replacement unless told otherwise (`replace=True` is its default), while pandas' `DataFrame.sample` samples **without** replacement by default. Drawing 100 indices from the 5,182 adults with `rng.choice(5182, 100)` repeated some adult in most seeds (16 of the 30; median 1 repeated draw, IQR 0 to 1.75); the expected number of repeated pairs is $\binom{100}{2}/5{,}182 = 0.955$ (Problem 2 derives it). Drawing 5,182 indices from 5,182 with replacement leaves out about a third of the rows: the distinct share was 0.6319 (IQR 0.6275 to 0.6340), close to $1 - 1/e = 0.6321$, the fraction behind the out-of-bag estimates of [[bootstrap-method|The Bootstrap Method]] and [[bagging|Bagging]]. A "random sample" drawn with the wrong default is a different design.
 
 ### The birthday problem
 
-How likely is it that among 23 people, two share a birthday? With 365 equally likely birthdays and no twins, the complement is easier: all 23 birthdays differ with probability
+Among 23 people, the probability that at least two share a birthday is 0.5073, just over one half. With 365 equally likely birthdays and no twins, the complement is the easier calculation: all 23 birthdays differ with probability
 
 $$\frac{365}{365} \times \frac{364}{365} \times \cdots \times \frac{343}{365} = \prod_{i=0}^{22} \frac{365 - i}{365},$$
 
@@ -119,15 +119,51 @@ For a rare event the Monte Carlo error is small in absolute terms and large rela
 | 10,000 | 0.002300 (0.001950 to 0.002600) | 0.203 |
 | 1,000,000 | 0.002417 (0.002372 to 0.002440) | 0.020 |
 
-The relative standard error, $\sqrt{(1-p)/(mp)}$, is 20% with 10,000 simulations: the estimate rests on about 24 occurrences of the event. A million simulations bring it to 2%, and at that precision the estimate settles on 0.002419, the probability of the process simulated, not the 0.002402 of sampling without replacement. Here the difference is negligible; in a small population it would not be. Rare events in general need either very many simulations or a smarter method, such as [[monte-carlo-integration-and-importance-sampling|importance sampling]], which simulates from a distribution in which the event is common and reweights.
+The relative standard error, $\sqrt{(1-p)/(mp)}$, is 20% with 10,000 simulations: the estimate rests on about 24 occurrences of the event. A million simulations bring it to 2%. That is still too coarse to tell 0.002419, the probability of the process simulated, from 0.002402, the probability of sampling without replacement: they differ by 0.7% of $p$, about a third of one standard error, and both lie inside the table's interquartile range. Separating them by two standard errors would take some 32 million simulations. Here the difference is negligible; in a small population it would not be. Rare events in general need either very many simulations or a smarter method, such as [[monte-carlo-integration-and-importance-sampling|importance sampling]], which simulates from a distribution in which the event is common and reweights. Problem 3 below turns the relative error into the number of simulations a target precision needs; bounding a rate from data in which the event is rare or never seen is the subject of [[estimating-rare-event-rates|Estimating Rare Event Rates]].
 
 ### When to simulate
 
 Exact calculation is better when it is available: it has no Monte Carlo error and shows how the answer depends on its inputs. Simulation is better when the process is too complicated to analyze, such as a sampling design with several stages ([[data-collection-and-sampling|Data Collection and Sampling]] compares four by simulation), a statistic without a known distribution ([[bootstrap-method|The Bootstrap Method]]) or a test whose error rates under a violated assumption are in question ([[type-i-and-type-ii-errors|Type I and Type II Errors]]). Doing both, where possible, is the best check on each: a simulation that disagrees with an exact answer by more than its Monte Carlo error has found a bug in one of them.
 
-## Beyond the course notes
+## Common misstatements
 
-The unit's notes cover the definitions and rules accurately and are stated more precisely here in three places. They say the classical definition (outcomes counted) and the long-run frequency interpretation lead to the same value; they do when the outcomes are in fact equally likely, which the classical definition assumes rather than establishes. They say a probability of 0 means an event is impossible; that holds for finitely many outcomes, but a continuous variable takes each single value with probability 0, and it does take one of them. And they say the way to verify independence is to check whether the multiplication rule holds for the observed probabilities; in data it will not hold exactly even when the events are independent, so the check needs a test, as noted above. The notes' screening example uses figures from their course text; [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] works the same reasoning on public data.
+Three statements often made about the basic rules are true only with a qualification.
+
+**Example (counting and long-run frequency agree).** The classical definition, favorable outcomes over all outcomes, and the long-run frequency interpretation give the same value only when the outcomes are in fact equally likely. The classical definition assumes that rather than establishing it; for a uniformly random row of a table it holds by construction, which is why every probability in this article is a share of rows.
+
+**Example (probability 0 means impossible).** That holds when there are finitely many outcomes. A continuous variable takes each single value with probability 0, and it does take one of them ([[random-variables-and-distribution-functions|Random Variables and Distribution Functions]]).
+
+**Example (checking independence with the multiplication rule).** In data the rule will not hold exactly even for independent events, so the check needs a test, as the section on the rules notes. A screening calculation with Bayes' theorem, worked on public data, is in [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]].
+
+## Worked problems
+
+The problems extend the article on its own examples. Every number is recomputed, with assertions, in the review-pass block of `tools/experiments/data-science/probability-fundamentals.py`.
+
+**Problem 1 (why 23 people, and not 22).** Show without multiplying out the product that 23 people are enough for a shared birthday to be more likely than not, and decide whether 22 are.
+
+*Solution.* The idea is to bound each factor of the product by an exponential, so that the product becomes the exponential of a sum. For every real $x$, $1 - x \le e^{-x}$, because $e^{-x}$ is convex and $1 - x$ is its tangent line at 0. Applying this to each factor,
+
+$$P(\text{all differ}) = \prod_{i=0}^{k-1}\left(1 - \frac{i}{365}\right) \le \exp\!\left(-\sum_{i=0}^{k-1}\frac{i}{365}\right) = \exp\!\left(-\frac{k(k-1)}{730}\right),$$
+
+and so $P(\text{shared}) \ge 1 - \exp(-k(k-1)/730)$. The exponent is the number of pairs, $\binom{k}{2}$, over 365. For $k = 23$ it is $253/365 = 0.693151$, just above $\ln 2 = 0.693147$, so the bound is 0.500002 and the probability exceeds one half. For $k = 22$ the exponent is $231/365 = 0.6329$ and the bound, 0.4689, settles nothing, since a lower bound below one half allows either answer. The exact product does: 0.4757 for 22 people and 0.5073 for 23. The bound also explains why the answer is so small: what matters is the number of pairs, which grows as $k^2/2$, and the probability passes one half when that number reaches about $365 \ln 2 = 253$.
+
+**Problem 2 (drawing with replacement, exactly).** For 100 draws with replacement from the 5,182 adults, find the expected number of repeated pairs and the probability of at least one repeat; for 5,182 draws, find the expected share of distinct adults.
+
+*Solution.* Indicators turn each question into a sum of simple probabilities. For a pair of draws $i < j$, let $I_{ij} = 1$ if they pick the same adult. The second draw matches the first with probability $1/5{,}182$, whatever the first was, so $E[I_{ij}] = 1/5{,}182$. Expectation is linear whether or not the indicators are independent ([[expectation-variance-and-covariance|Expectation, Variance and Covariance]]), so the expected number of repeated pairs is $\binom{100}{2}/5{,}182 = 4{,}950/5{,}182 = 0.9552$. The probability of at least one repeat is the birthday calculation with 5,182 days: $1 - \prod_{i=0}^{99}(1 - i/5{,}182) = 0.6176$. In the simulation 16 of the 30 seeds had a repeat, close to the $0.6176 \times 30 = 18.5$ expected. For the share of distinct adults among 5,182 draws, let $J_k = 1$ if adult $k$ is drawn at least once. Adult $k$ is missed by every draw with probability $(1 - 1/N)^N$, so the expected share is $1 - (1 - 1/5{,}182)^{5{,}182} = 0.63216$, a little above the limit $1 - 1/e = 0.63212$. The simulated median, 0.6319, lies within the seed-to-seed spread of this value.
+
+**Problem 3 (how many simulations a target precision needs).** How many simulations does the rare event "all 10 of 10 have hypertension" need for a relative standard error of 5%, and how many does the birthday probability need to be within 0.001 of the truth with 95% confidence?
+
+*Solution.* Invert the two error formulas. The relative standard error $\sqrt{(1-p)/(mp)}$ equals a target $r$ when $m = (1-p)/(p r^2)$. With $p = 0.002419$ and $r = 0.05$, $m = 164{,}964$, about 165,000. The product $mp = 399$ is the expected number of occurrences, and for small $p$ the relative error is close to $1/\sqrt{mp}$: about 400 events give 5%, whatever $p$ is. The 10,000 simulations of the table contained about 24 events, hence their relative error of $1/\sqrt{24.2} = 0.203$. For an absolute half-width $h$ at 95% confidence, $z\sqrt{p(1-p)/m} = h$ with $z = z_{0.975} = 1.959964$ gives $m = z^2 p(1-p)/h^2$, which for the birthday probability 0.5073 and $h = 0.001$ is 960,160 (960,195 with $z$ rounded to 1.96). A rare event needs many simulations because its precision is set by the number of occurrences, not the number of runs.
+
+## Open questions
+
+- **Does the association between obesity and hypertension survive a finer adjustment for age?** Within three age groups adults with obesity were more often hypertensive, but each group spans about 20 years. A logistic regression of hypertension on obesity with age as a smooth function ([[logistic-regression|Logistic Regression]]), on the same 5,111 adults, would show how much of the within-group difference is age left over inside the groups.
+- **How different are these shares from the population's?** Every probability here is a share of the examined adults, unweighted. Recomputing $P(H \mid O)$, $P(H \mid O^c)$ and the age-specific comparisons with the examination weights ([[data-collection-and-sampling|Data Collection and Sampling]]) would show which conclusions describe US adults and which only the sample.
+- **How much variance does importance sampling remove for the rare event?** Simulating the 10 draws with a success probability raised from 0.5475 toward 0.9 and reweighting each outcome by its likelihood ratio, over 30 seeds, would measure the reduction in Monte Carlo error at a fixed number of simulations and show how sensitive it is to the choice of the tilted probability.
+
+## Where it leads
+
+The rules here treat probability as a share of a finite table. The next article, [[probability-distributions|Probability Distributions in SciPy]], establishes the named distributions that model data as outcomes of random processes, and how to check whether one describes a column. The rules and their proofs are in [[rules-of-probability|The Rules of Probability]] and [[conditional-probability-and-total-probability|Conditional Probability and the Law of Total Probability]]; distribution functions, expectation, conditional expectation and the limit theorems behind simulation are in the Statistics collection's [[probability-theory|Probability Theory]] unit.
 
 ## In Python
 

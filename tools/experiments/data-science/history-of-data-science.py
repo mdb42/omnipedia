@@ -74,4 +74,96 @@ out['timeline'] = [
     (2017, 'Donoho: "50 Years of Data Science"', 1),
 ]
 
+# ---- Review pass (Nov 2026): worked problems ------------------------------------------------
+# Sources re-read for this pass: Snow (1855) Table IX, p. 86 (archive.org scan b28985266);
+# Graunt (1662), 5th ed. 1676 as printed in Hull (1899), vol. 2, ch. XI paras 9-10, pp. 386-387:
+# survivors of 100 conceptions at 6, 16, ..., 76 are 64, 40, 25, 16, 10, 6, 3, 1, and 0 at
+# "eighty [six]" (Hull's bracket); Nightingale (1858), pp. 33-34.
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction as F  # noqa: E402
+import math  # noqa: E402
+
+
+def r(x, nd):
+    """Round half up from the exact value (Fraction or int)."""
+    q = Decimal(1).scaleb(-nd)
+    return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP)) \
+        if isinstance(x, F) else float(Decimal(repr(x)).quantize(q, rounding=ROUND_HALF_UP))
+
+
+rev = {}
+# Problem 1: Snow's comparison as a rate ratio with its uncertainty, the excess deaths, and the
+# counts the printed 59 would need.
+d_sv, h_sv, d_lb, h_lb, d_rl, h_rl = 1263, 40046, 98, 26107, 1422, 256423
+rr = F(d_sv, h_sv) / F(d_lb, h_lb)
+se_log = math.sqrt(1 / d_sv + 1 / d_lb)          # deaths as Poisson counts, houses fixed
+lo, hi = math.exp(math.log(rr) - 1.959964 * se_log), math.exp(math.log(rr) + 1.959964 * se_log)
+expected_sv = F(h_sv * d_lb, h_lb)               # S&V deaths at Lambeth's rate
+excess = d_sv - expected_sv
+deaths_for_59 = F(59 * h_rl, 10000)
+houses_for_59 = F(d_rl * 10000, 59)
+rr_sv_rest = F(d_sv, h_sv) / F(d_rl, h_rl)
+rr_lb_rest = F(d_lb, h_lb) / F(d_rl, h_rl)
+rev['snow'] = {'rr': float(rr), 'se_log_rr': se_log, 'ci': (lo, hi), 'expected_sv_at_lambeth_rate': float(expected_sv),
+               'excess': float(excess), 'deaths_for_59': float(deaths_for_59), 'houses_for_59': float(houses_for_59),
+               'rr_sv_rest': float(rr_sv_rest), 'rr_lb_rest': float(rr_lb_rest)}
+print(f'Snow: rate ratio {float(rr):.3f}, SE(log) {se_log:.4f}, 95% CI {lo:.2f} to {hi:.2f}; '
+      f'expected S&V deaths at Lambeth rate {float(expected_sv):.1f}, excess {float(excess):.1f}; '
+      f'59 needs {float(deaths_for_59):.1f} deaths or {float(houses_for_59):.0f} houses; '
+      f'S&V/rest {float(rr_sv_rest):.2f}, Lambeth/rest {float(rr_lb_rest):.2f}')
+assert r(rr, 2) == 8.40 and r(F(d_sv * 10000, h_sv), 1) == 315.4 and r(F(d_rl * 10000, h_rl), 1) == 55.5
+assert round(se_log, 3) == 0.105 and round(lo, 2) == 6.84 and round(hi, 2) == 10.32
+# exact conditional interval: given the 1,361 deaths in the two companies' houses, the number in
+# Southwark and Vauxhall houses is binomial with p = RR h_sv / (RR h_sv + h_lb); Clopper-Pearson
+# limits for p are transformed to the rate ratio.
+from scipy.stats import beta as _beta  # noqa: E402
+_n = d_sv + d_lb
+_pl = _beta.ppf(0.025, d_sv, _n - d_sv + 1)
+_pu = _beta.ppf(0.975, d_sv + 1, _n - d_sv)
+ex_lo, ex_hi = _pl / (1 - _pl) * h_lb / h_sv, _pu / (1 - _pu) * h_lb / h_sv
+rev['snow']['exact_ci'] = (ex_lo, ex_hi)
+print(f'Snow: exact conditional 95% CI {ex_lo:.2f} to {ex_hi:.2f}')
+assert round(ex_lo, 2) == 6.84 and round(ex_hi, 2) == 10.43
+assert r(expected_sv, 1) == 150.3 and r(excess, 0) == 1113
+assert r(deaths_for_59, 0) == 1513 and r(houses_for_59, -3) == 241000
+assert r(rr_sv_rest, 2) == 5.69 and r(rr_lb_rest, 2) == 0.68
+
+# Problem 2: is Graunt's survivor table the geometric interpolation he describes?
+ages = [0, 6, 16, 26, 36, 46, 56, 66, 76, 86]
+graunt = [100, 64, 40, 25, 16, 10, 6, 3, 1, 0]
+ratio = (1 / 64) ** (1 / 7)                       # six mean proportionals between 64 and 1
+geo = [100] + [64 * ratio ** k for k in range(8)] + [0]
+dec_ratios = [F(graunt[i + 1], graunt[i]) for i in range(1, 8)]
+g_deaths = [graunt[i] - graunt[i + 1] for i in range(len(graunt) - 1)]
+assert g_deaths == [36, 24, 15, 9, 6, 4, 3, 2, 1]   # his column of deaths, p. 386
+
+
+def e0(s):
+    # person-years lived from conception, linear between the tabulated ages, per head of 100
+    tot = F(0)
+    for i in range(len(ages) - 1):
+        tot += (F(s[i]) + F(s[i + 1])) / 2 * (ages[i + 1] - ages[i])
+    return tot / 100
+
+
+e_graunt = e0(graunt)
+e_geo = e0([F(x).limit_denominator(10 ** 9) for x in geo])
+rev['graunt'] = {'ratio_geometric': ratio, 'geometric': geo, 'decade_ratios': [float(x) for x in dec_ratios],
+                 'e0_graunt': float(e_graunt), 'e0_geometric': float(e_geo)}
+print('Graunt: geometric ratio %.4f; geometric survivors %s' % (ratio, [round(x, 1) for x in geo[1:9]]))
+print('Graunt: his decade ratios %s; expectation from conception %.2f years (geometric %.2f)'
+      % ([round(float(x), 3) for x in dec_ratios], float(e_graunt), float(e_geo)))
+assert round(ratio, 4) == 0.5520
+assert [round(x, 1) for x in geo[1:9]] == [64.0, 35.3, 19.5, 10.8, 5.9, 3.3, 1.8, 1.0]
+assert [r(x, 3) for x in dec_ratios] == [0.625, 0.625, 0.64, 0.625, 0.6, 0.5, 0.333]
+assert r(64 * F(5, 8) ** 7, 1) == 2.4
+assert e_graunt == F(1822, 100) and round(float(e_geo), 2) == 15.88
+
+# Problem 3: Nightingale's denominator.
+assert r(F(zymotic, disease), 3) == 0.896 and r(F(zymotic, deaths), 3) == 0.833
+assert disease - zymotic == 521 and r(F(disease, wounds), 1) == 13.4
+rev['nightingale'] = {'non_zymotic_disease': disease - zymotic}
+out['review'] = rev
+
 save('history-of-data-science', out)

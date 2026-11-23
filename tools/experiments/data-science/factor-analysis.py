@@ -210,3 +210,138 @@ print('  score correlations', np.corrcoef(Fs.T).round(3).tolist())
 print('  score SDs', Fs.std(0).round(3))
 
 save('factor-analysis', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+
+from scipy.stats import chi2  # noqa: E402
+
+
+def rh(v, d):
+    """Round half up at d decimals."""
+    return float(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+assert rh(ev.min(), 3) == 0.238          # R is nonsingular
+# The discrepancy is nonnegative: F = sum(mu - log mu - 1) over the eigenvalues mu of Sigma^-1 R
+for m in (1, 2, 3):
+    L, psi = fits[m]['L'], fits[m]['psi']
+    Sig = L @ L.T + np.diag(psi)
+    mu = np.linalg.eigvals(np.linalg.solve(Sig, R)).real
+    Fm = np.linalg.slogdet(Sig)[1] + np.trace(R @ np.linalg.inv(Sig)) - np.linalg.slogdet(R)[1] - p
+    assert abs(Fm - float(np.sum(mu - np.log(mu) - 1))) < 1e-10 and np.all(mu > 0)
+
+# Worked problem 1: at the ML solution tr(R Sigma^-1) = p, so F = log|Sigma| - log|R|
+print('  WP1: stationarity conditions and tr(R Sigma^-1) at the ML fits')
+wp = {}
+for m in (1, 2, 3, 4):
+    L, psi = fits[m]['L'], fits[m]['psi']
+    Sig = L @ L.T + np.diag(psi)
+    Si = np.linalg.inv(Sig)
+    G = Si @ (Sig - R) @ Si
+    tr = float(np.trace(R @ Si))
+    Fm = np.linalg.slogdet(Sig)[1] + tr - np.linalg.slogdet(R)[1] - p
+    ldr = np.linalg.slogdet(Sig)[1] - np.linalg.slogdet(R)[1]
+    wp[m] = {'tr': tr, 'F': Fm, 'ldr': ldr, 'gL': float(np.abs(G @ L).max()), 'gpsi': float(np.abs(np.diag(G)).max()),
+             'minpsi': float(psi.min()), 'argminpsi': short[int(np.argmin(psi))]}
+    print(f'    m = {m}: max|grad wrt Lambda| {wp[m]["gL"]:.1e}, max|grad wrt psi| {wp[m]["gpsi"]:.1e}, '
+          f'tr(R Sigma^-1) {tr:.6f}, F {Fm:.4f}, log-det ratio {ldr:.4f}, smallest uniqueness {psi.min():.3f} ({wp[m]["argminpsi"]})')
+for m in (1, 2, 3):
+    assert wp[m]['gL'] < 1e-9 and wp[m]['gpsi'] < 1e-5 and abs(wp[m]['tr'] - p) < 1e-6
+    assert abs(wp[m]['F'] - wp[m]['ldr']) < 1e-6
+assert rh(wp[4]['minpsi'], 3) == 0.014 and wp[4]['gpsi'] > 1e-3      # four factors: near the boundary
+assert wp[4]['argminpsi'] == 'addition' and rh(1 - wp[4]['minpsi'], 3) == 0.986
+assert rh(max(wp[m]['gpsi'] for m in (1, 2, 3)), 7) < 2e-7 and rh(wp[4]['gpsi'], 3) == 0.007
+
+# (independent review) scikit-learn's four-factor fit stops short of the maximum. Minimize F directly with
+# 0 <= psi_j <= 1 (20 seeded starts): the maximum puts the uniqueness of addition on the boundary psi = 0.
+
+
+def f_and_grad(th, m):
+    L = th[:p * m].reshape(p, m)
+    ps = th[p * m:]
+    S = L @ L.T + np.diag(ps)
+    Si = np.linalg.inv(S)
+    G = Si @ (S - R) @ Si
+    val = np.linalg.slogdet(S)[1] + np.trace(R @ Si) - np.linalg.slogdet(R)[1] - p
+    return val, np.concatenate([(2 * G @ L).ravel(), np.diag(G)])
+
+
+b4 = None
+for st in range(20):
+    rng4 = np.random.default_rng(st)
+    th0 = np.concatenate([0.4 * rng4.standard_normal(p * 4), rng4.uniform(0.2, 0.8, p)])
+    r4 = minimize(f_and_grad, th0, args=(4,), jac=True, method='L-BFGS-B',
+                  bounds=[(None, None)] * (p * 4) + [(0, 1)] * p,
+                  options={'ftol': 1e-16, 'gtol': 1e-12, 'maxiter': 50000, 'maxfun': 500000})
+    if b4 is None or r4.fun < b4.fun:
+        b4 = r4
+L4 = b4.x[:p * 4].reshape(p, 4)
+psi4 = b4.x[p * 4:]
+S4 = L4 @ L4.T + np.diag(psi4)
+Si4 = np.linalg.inv(S4)
+G4 = Si4 @ (S4 - R) @ Si4
+F4 = float(b4.fun)
+res4 = (R - S4)[~np.eye(p, dtype=bool)]
+ja = short.index('addition')
+print(f'    m = 4, constrained optimum: F {F4:.6f}, uniqueness of addition {psi4[ja]:.1e}, G_jj there {G4[ja, ja]:.4f}, '
+      f'max|G_jj psi_j| {np.abs(np.diag(G4) * psi4).max():.1e}, tr(R Sigma^-1) {np.trace(R @ Si4):.6f}, '
+      f'max residual {np.abs(res4).max():.3f}, RMS {np.sqrt((res4 ** 2).mean()):.3f}')
+assert psi4[ja] < 1e-10 and int(np.argmin(psi4)) == ja and np.sort(psi4)[1] > 0.19
+assert G4[ja, ja] > 0 and rh(G4[ja, ja], 4) == 0.0064            # KKT: positive derivative at the bound
+assert np.abs(np.diag(G4) * psi4).max() < 1e-8 and np.abs(G4 @ L4).max() < 1e-6
+assert abs(np.trace(R @ Si4) - p) < 1e-6 and F4 < wp[4]['F'] and rh(F4, 6) == 0.017327
+assert rh(np.abs(res4).max(), 3) == 0.023 and rh(np.sqrt((res4 ** 2).mean()), 3) == 0.010
+wp[4]['F'] = F4
+
+# Worked problem 2: likelihood ratio test for m factors with Bartlett's correction
+print('  WP2: (n - 1 - (2p + 4m + 5)/6) F against chi-squared with ((p - m)^2 - (p + m))/2 df')
+lrt = {}
+for m in (1, 2, 3, 4):
+    Fm = wp[m]['F']
+    cfac = (n - 1) - (2 * p + 4 * m + 5) / 6
+    dfm = ((p - m) ** 2 - (p + m)) // 2
+    stat = cfac * Fm
+    pv = float(chi2.sf(stat, dfm))
+    lrt[m] = (stat, dfm, pv)
+    print(f'    m = {m}: multiplier {cfac:.4f}, statistic {stat:.2f}, df {dfm}, p-value {pv:.3g}')
+assert rh(lrt[1][0], 1) == 306.2 and lrt[1][2] < 1e-40
+assert rh(lrt[2][0], 1) == 127.7 and lrt[2][2] < 1e-15
+assert rh(lrt[3][0], 2) == 22.40 and lrt[3][1] == 12 and rh(lrt[3][2], 3) == 0.033
+assert rh(lrt[4][0], 2) == 5.09 and lrt[4][1] == 6 and rh(lrt[4][2], 2) == 0.53
+assert rh(chi2.ppf(0.95, 12), 2) == 21.03
+
+# Worked problem 3: the covariance of the estimated factor scores
+print('  WP3: factor scores f_hat = Lambda^T Sigma^-1 x (rotated factors)')
+Lv = sk.components_.T[:, order] * sg
+psiv = sk.noise_variance_
+Sig = Lv @ Lv.T + np.diag(psiv)
+Si = np.linalg.inv(Sig)
+post = np.linalg.solve(np.eye(3) + Lv.T @ np.diag(1 / psiv) @ Lv, Lv.T @ np.diag(1 / psiv))
+print(f'    max |posterior-mean weights - Lambda^T Sigma^-1| {np.abs(post - Lv.T @ Si).max():.1e}; '
+      f'max |scores - Z Sigma^-1 Lambda| {np.abs(Fs - Z @ Si @ Lv).max():.1e}')
+assert np.abs(post - Lv.T @ Si).max() < 1e-10 and np.abs(Fs - Z @ Si @ Lv).max() < 1e-10
+Cmod = Lv.T @ Si @ Lv
+Csam = np.cov(Fs.T, ddof=0)
+print('    model covariance Lambda^T Sigma^-1 Lambda:', Cmod.round(4).tolist())
+print('    sample covariance of the scores:          ', Csam.round(4).tolist())
+assert np.abs(Cmod - Csam).max() < 1e-5
+sdm = np.sqrt(np.diag(Cmod))
+cm = Cmod / np.outer(sdm, sdm)
+print(f'    SDs (= correlation of each estimate with its factor) {sdm.round(3).tolist()}; '
+      f'variances {np.diag(Cmod).round(3).tolist()}; correlations {cm[0, 1]:.3f}, {cm[0, 2]:.3f}, {cm[1, 2]:.3f}')
+assert [rh(v, 3) for v in sdm] == [0.937, 0.835, 0.812]
+assert [rh(v, 3) for v in np.diag(Cmod)] == [0.878, 0.697, 0.659]
+assert [rh(cm[0, 1], 3), rh(cm[0, 2], 3), rh(cm[1, 2], 3)] == [0.034, 0.067, 0.101]
+# what-if: without capitals' cross-loadings, the speed-spatial correlation of the estimates
+jc = short.index('capitals')
+for col, nm in ((2, 'spatial'), (1, 'speed')):
+    Lw = Lv.copy()
+    Lw[jc, col] = 0
+    Sw = Lw @ Lw.T + np.diag(psiv)
+    Cw = Lw.T @ np.linalg.inv(Sw) @ Lw
+    cw = Cw[1, 2] / np.sqrt(Cw[1, 1] * Cw[2, 2])
+    print(f'    capitals {nm} loading set to 0: speed-spatial correlation of the estimates {cw:.3f}')
+    assert rh(cw, 3) == {'spatial': 0.051, 'speed': 0.055}[nm]
+print('  review pass: all asserts passed')

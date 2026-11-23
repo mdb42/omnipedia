@@ -2,7 +2,7 @@
 title: Summarizing Data with pandas
 summary: The working routine of numerical summaries in Python, and the defaults that change their answers. What describe() reports and leaves out; the divisor of the standard deviation in pandas, NumPy, scipy, the statistics module and statsmodels; nine quantile definitions giving interquartile ranges from 21.7 to 31.3 mm Hg on the same ten blood pressures; skewness and kurtosis with and without bias correction; modes, counts and the rules for missing values; correlations by pairwise deletion; grouped and weighted summaries. Worked on NHANES 2017-2018 adults, with links to the Applied Statistics pages for definitions and proofs.
 tags: data science, descriptive statistics, pandas, NumPy, scipy, describe, standard deviation, quantiles, skewness, kurtosis, missing values, correlation, weighted statistics, NHANES
-topic: data-science
+topic: probability-and-statistics-in-practice
 ---
 
 The first summary most analysts compute on a new table is `df.describe()`. On five columns of the 5,533 adults examined by the National Health and Nutrition Examination Survey (NHANES) in 2017 and 2018, it returns this:
@@ -66,10 +66,10 @@ A quantile of a sample is not uniquely defined. The $q$ quantile should have a f
 | `median_unbiased` | 8 | 129.556 | 157.000 | 27.444 |
 | `normal_unbiased` | 9 | 129.667 | 156.750 | 27.083 |
 
-The interquartile range runs from 21.7 to 31.3 mm Hg depending on the definition, and a box plot's fences at 1.5 IQR move with it. Which definition a program uses is a matter of its defaults:
+The interquartile range runs from 21.7 to 31.3 mm Hg depending on the definition, and a box plot's fences at 1.5 IQR move with it. That type 7 gives the narrowest is not an accident of these ten values: among the interpolating definitions of types 5 to 9 it always does (Problem 1 proves it). Which definition a program uses is a matter of its defaults:
 
-- NumPy's `np.quantile` and `np.percentile`, and pandas' `Series.quantile` and `describe()`, use type 7 (`linear`), as do R and Excel. pandas offers only `linear` and the four simpler options `lower`, `higher`, `midpoint` and `nearest` through its `interpolation` argument; for the other types, use NumPy on the values.
-- Python's `statistics.quantiles` uses type 6 by default (its `"exclusive"` method), the definition of the NIST/SEMATECH e-Handbook, which gives 128.667 and 159.0 here; `method="inclusive"` gives type 7.
+- NumPy's `np.quantile` and `np.percentile`, and pandas' `Series.quantile` and `describe()`, use type 7 (`linear`), as do R (R Core Team, 2026) and Excel (NIST/SEMATECH, 2012, §7.2.6.2). pandas offers only `linear` and the four simpler options `lower`, `higher`, `midpoint` and `nearest` through its `interpolation` argument; for the other types, use NumPy on the values.
+- Python's `statistics.quantiles` uses type 6 by default (its `"exclusive"` method, which places the $i$-th of $m$ sorted values at $i/(m+1)$; Python Software Foundation, 2026), the default definition of the NIST/SEMATECH e-Handbook (position $p(N+1)$), which gives 128.667 and 159.0 here; `method="inclusive"` gives type 7.
 
 {{figure: quantile-methods.svg | First (circles) and third (squares) quartiles of ten systolic pressures under NumPy's nine methods; dotted lines mark the data values. Types 1 and 3 always return a data value and type 2 a data value or the mean of two; the others interpolate. The default, type 7 (orange), gives the narrowest interquartile range, 21.7 mm Hg, and type 3 the widest, 31.3.}}
 
@@ -88,7 +88,7 @@ and with `bias=False` the adjusted coefficient $G_1 = \frac{\sqrt{n(n-1)}}{n-2}\
 | skewness | 1.0381 | 1.0378 | 7.8947 | 7.8924 |
 | excess kurtosis | 1.6825 | 1.6797 | 97.5612 | 97.4652 |
 
-With 5,000 values the adjustment hardly matters. With 10 it does, and neither form is unbiased in fact: the adjustment is exact only for normal data. Drawing 2,000 samples of 10 systolic pressures for each of 30 seeds, the average skewness was 0.5235 by scipy's default (median over seeds; IQR 0.5193 to 0.5322) and 0.6208 by pandas' formula (IQR 0.6158 to 0.6311), against 1.0378 for all 5,247 values. With samples of 30 the averages were 0.8200 and 0.8638. Small samples from a right-skewed population mostly miss the long tail, so both estimates are far too low; a skewness from a small sample is a rough indication at best. The relation between skewness and the order of the mean and median, which holds less reliably than is often taught, is examined in [[measures-of-center-and-spread|Measures of Center and Spread]], and the CRP column's shape on a logarithmic scale in [[visualizing-one-feature|Visualizing Data with One Feature]].
+With 5,000 values the adjustment hardly matters. With 10 it does, and neither form is unbiased. $G_1$ is the ratio $k_3/k_2^{3/2}$ of k-statistics, which are unbiased estimators of the third and second cumulants, but a ratio of unbiased estimators is not itself unbiased (Joanes and Gill, 1998). Drawing 2,000 samples of 10 systolic pressures for each of 30 seeds, the average skewness was 0.5235 by scipy's default (median over seeds; IQR 0.5193 to 0.5322) and 0.6208 by pandas' formula (IQR 0.6158 to 0.6311), against 1.0378 for all 5,247 values. With samples of 30 the averages were 0.8200 and 0.8638. Small samples from a right-skewed population mostly miss the long tail, so both estimates are far too low; a skewness from a small sample is a rough indication at best. The relation between skewness and the order of the mean and median, which holds less reliably than is often taught, is examined in [[measures-of-center-and-spread|Measures of Center and Spread]], and the CRP column's shape on a logarithmic scale in [[visualizing-one-feature|Visualizing Data with One Feature]].
 
 ## Modes, distinct values and frequencies
 
@@ -163,9 +163,53 @@ A weighted quantile is the value at which the cumulative share of the weights fi
 6. Remember that pairwise statistics use different rows; check the complete-case count.
 7. If rows carry weights, weight the summaries, and do not use their simple-random-sample standard errors.
 
-## Beyond the course notes
+## Common misstatements
 
-The unit's notes give the standard definitions and pandas methods correctly; a few points are stated more precisely here. They describe the standard deviation as how far "on average" an observation lies from the mean; it is the root mean square of the deviations, which is at least as large as their average absolute size (for the systolic pressures, 20.12 with divisor $n$, against a mean absolute deviation of 15.47 mm Hg). They note that pandas' `kurtosis()` uses Fisher's definition; it is also bias-adjusted, so it differs from scipy's default, as the table above shows. Their rule that a right-skewed distribution has its mean above its median holds for these data but not universally, as [[measures-of-center-and-spread|Measures of Center and Spread]] shows with exceptions.
+Three statements often made in introductions to these summaries are imprecise, and each is resolved on the running data.
+
+**Example (the standard deviation as an average distance).** The standard deviation is often described as how far an observation lies from the mean "on average". It is the root mean square of the deviations, which is at least as large as their mean absolute size: for the systolic pressures, 20.12 mm Hg with divisor $n$ against a mean absolute deviation of 15.47. The inequality holds for every dataset; it is Lyapunov's inequality, a consequence of Jensen's, proved in [[probability-inequalities|Probability Inequalities: Markov, Chebyshev, Jensen and Cauchy–Schwarz]].
+
+**Example (pandas' kurtosis as Fisher's definition).** pandas' `kurt()` does use Fisher's definition, with the normal distribution at 0, but it is also bias-adjusted, so it differs from scipy's default: 1.6825 against 1.6797 for systolic pressure, as the table above shows.
+
+**Example (right skew puts the mean above the median).** The rule holds for these data but not universally; [[measures-of-center-and-spread|Measures of Center and Spread]] gives exceptions.
+
+## Worked problems
+
+The problems extend the article on its own data. Every number is recomputed, with assertions, in the review-pass block of `tools/experiments/data-science/descriptive-statistics.py`.
+
+**Problem 1 (why the default quartiles are the closest together).** Show that, for any data, NumPy's default `linear` method (type 7) gives an interquartile range no wider than types 5, 6, 8 and 9, and that types 6, 8, 9, 5 and 7 always come in that order from widest to narrowest. Say which types the argument does not cover.
+
+*Solution.* The approach is to reduce each definition to the position at which it reads the sorted data. Hyndman and Fan (1996) write the continuous types as linear interpolation between order statistics at the position $h = (n + 1 - \alpha - \beta)\,p + \alpha$, counted from 1, with constants $(\alpha, \beta)$ that depend on the type: $(0, 1)$ for type 4, and $\alpha = \beta = 1/2,\ 0,\ 1,\ 1/3,\ 3/8$ for types 5 to 9. For $n = 10$ and $p = 1/4$ the positions are 2.5, 3, 2.75, 3.25, 2.917 and 2.9375. Type 7's 3.25 means the third value plus a quarter of the gap to the fourth: $130.00 + 0.25 \times 15.33 = 133.83$, the table's Q1.
+
+For the symmetric types, $\alpha = \beta = a$, so $h_a = (n + 1 - 2a)\,p + a$, and the difference from type 7 is
+
+$$h_7 - h_a = (n - 1)p + 1 - (n + 1 - 2a)p - a = (1 - a)(1 - 2p).$$
+
+For $p < 1/2$ this is nonnegative and shrinks as $a$ grows, so type 7 reads the lower quartile furthest in. For $p > 1/2$ it is nonpositive, so type 7 reads the upper quartile furthest in as well. Linear interpolation between sorted values is nondecreasing in the position, so a later position gives a value at least as large. Hence Q1 increases and Q3 decreases with $a$, and the interquartile range is nonincreasing in $a$: type 6 ($a = 0$) is the widest, then types 8 ($1/3$), 9 ($3/8$), 5 ($1/2$) and 7 ($1$). On the ten pressures the ranges are 30.333, 27.444, 27.083, 26.000 and 21.667, in exactly that order, and the order held in all of 2,000 random samples of 4 to 39 pressures. Positions outside $[1, n]$ are clipped to the ends, which preserves the order, so the result holds for every $n$.
+
+Two kinds of definition fall outside it. Type 4 is not symmetric (its upper quartile sits at $3n/4$, below type 7's $3n/4 + 1/4$), and in 552 of the 2,000 samples its interquartile range was narrower than type 7's. Types 1 to 3 jump between data values rather than interpolate. For eight values, type 1 takes the 2nd and 6th values while type 7 reads positions 2.75 and 6.25, so the difference of the two ranges is $0.25(x_7 - x_6) - 0.75(x_3 - x_2)$, which takes either sign. For the values 100, 110, 110.5, 120, 125, 130, 180 and 190 it is positive: type 1 gives 20.000 and type 7 gives 32.125.
+
+**Problem 2 (what the bias adjustment of skewness can and cannot do).** In samples of 10 systolic pressures the average skewness was 0.5235 by scipy's default and 0.6208 by pandas' formula, against 1.0378 for all 5,247 values. Explain the ratio of the two averages, and say whether a better adjustment factor could remove the shortfall.
+
+*Solution.* pandas' $G_1$ is scipy's $g_1$ times $\sqrt{n(n-1)}/(n-2)$, a number that depends only on $n$. Averages pass through a constant factor, so in every seed the average of $G_1$ is exactly the average of $g_1$ times $\sqrt{90}/8 = 1.1859$, and so are the medians over seeds: $0.5235 \times 1.1859 = 0.6208$. For samples of 30 the factor is $\sqrt{870}/28 = 1.0534$, and $0.8200 \times 1.0534 = 0.8638$. The factor turns $g_1$ into the ratio of k-statistics, whose numerator and denominator are separately unbiased (Joanes and Gill, 1998); it rescales every sample by the same amount and cannot tell a sample that missed the tail from one that did not. To bring the average up to 1.0378 at $n = 10$, the factor would have to be 1.98. That number is a property of this population's tail, not of $n$ alone, so no factor that depends only on the sample size can supply it. The shortfall comes from samples that miss the long right tail, and the information about the tail is simply absent from them.
+
+**Problem 3 (how much of the weighted mean is age).** The unweighted mean systolic pressure of the 5,182 adults is 126.48 mm Hg and the weighted mean 123.47, a gap of 3.02 before rounding. Split the gap into the part due to the age composition of the sample and the rest.
+
+*Solution.* Any weighted mean can be written as a sum over groups of the group's weighted share times its weighted mean. Replace the age groups' shares by their weighted shares while keeping the unweighted means within groups, and the age composition alone has been corrected. The unweighted group means are 115.03, 126.35 and 136.76 mm Hg for ages 18 to 39, 40 to 59 and 60 and over, with shares 0.3273, 0.3037 and 0.3690 in the sample and 0.3748, 0.3394 and 0.2858 weighted. Reweighting the age groups only gives
+
+$$0.3748 \times 115.03 + 0.3394 \times 126.35 + 0.2858 \times 136.76 = 125.08,$$
+
+so age composition accounts for 1.40 mm Hg of the 3.02. The other 1.61 comes from within the age groups: the weighted means are 115.28, 124.09 and 133.47, lower than the unweighted ones in the two older groups. The weights also correct for sex, race and Hispanic origin and income. Within an age group the oversampled non-Hispanic Black adults have markedly higher pressures (133.6 against 124.0 mm Hg for non-Hispanic White adults at ages 40 to 59, unweighted); the other oversampled groups are not consistently higher. Reweighting by age, sex and race and Hispanic origin together accounts for 2.31 of the 3.02 mm Hg with single years of age, and 2.05 with the three age groups. The split depends on the order of adjustment: here age comes first. A single weighted number hides this structure; [[direct-and-indirect-standardization|Direct Standardization]] applies the same reweighting by age to compare populations.
+
+## Open questions
+
+- **Which quantile definition estimates a population quartile best from a small sample?** Drawing samples of 5 to 30 pressures from the 5,247 (30 seeds) and comparing the bias and mean squared error of each of the nine types against the column's quartiles would settle it for this skewed, heavily tied variable. Hyndman and Fan (1996) recommend type 8 on other grounds, approximate median-unbiasedness whatever the distribution.
+- **Is a skewness measure based on L-moments less biased in small samples here?** L-skewness, a ratio of linear combinations of order statistics, is less sensitive to extreme values. The same 30-seed experiment as in the skewness section, with samples of 10 and 30, would show whether its small-sample average stays closer to the population value than $g_1$ and $G_1$ do.
+- **When do pairwise and complete-case correlations diverge enough to matter?** Deleting values from the four laboratory and blood pressure variables at increasing rates, completely at random and then depending on age, and recording the gap between the two matrices and the smallest eigenvalue of the pairwise one (30 seeds) would show where pairwise deletion stops being a harmless default.
+
+## Where it leads
+
+The summaries here describe a sample; they do not yet say what the sample implies about anyone else. The next article, [[probability-fundamentals|Probability Fundamentals]], establishes the rules of probability as statements about counts in the same NHANES table, and the simulations that later articles use to check their methods. The definitions and proofs behind the summaries are in the Applied Statistics course pages listed at the top, and their population versions, expectation and variance, in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]].
 
 ## In Python
 
@@ -191,12 +235,16 @@ np.average(sbp, weights=w)                            # weighted mean
 np.quantile(sbp, 0.5, weights=w, method="inverted_cdf")   # weighted median, NumPy 2.0 or later
 ```
 
-The numbers in this article are computed by `tools/experiments/data-science/descriptive-statistics.py` in the site's repository, from the tables built by `exploredata.py` and `psdata.py` beside it, which download the NHANES files and check their SHA-256 hashes; the script gives identical results with pandas 2.2.3 and NumPy 2.2.5 and with pandas 3.1.1 and NumPy 2.5.4. The figure is drawn by `tools/figures/descriptive-statistics.py`.
+The numbers in this article are computed by `tools/experiments/data-science/descriptive-statistics.py` in the site's repository, from the tables built by `exploredata.py` and `psdata.py` beside it, which download the NHANES files and check their SHA-256 hashes; the script gives identical results with pandas 2.2.3, NumPy 2.2.5 and SciPy 1.15.2 and with pandas 3.1.1, NumPy 2.5.4 and SciPy 1.18.1 (rerun 23 November 2026, when the defaults described here were also checked against the current documentation of each library). The figure is drawn by `tools/figures/descriptive-statistics.py`.
 
 ## References
 
 - Hyndman, R. J., and Fan, Y. (1996). Sample quantiles in statistical packages. *The American Statistician*, 50(4), 361–365. https://doi.org/10.1080/00031305.1996.10473566
+- Joanes, D. N., and Gill, C. A. (1998). Comparing measures of sample skewness and kurtosis. *Journal of the Royal Statistical Society, Series D (The Statistician)*, 47(1), 183–189. https://doi.org/10.1111/1467-9884.00122
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018* data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
+- NIST/SEMATECH (2012). *e-Handbook of Statistical Methods*, §7.2.6.2, Percentiles. National Institute of Standards and Technology. https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm
 - NumPy developers (2025). `numpy.quantile`. *NumPy reference*. https://numpy.org/doc/stable/reference/generated/numpy.quantile.html
 - pandas development team (2026). `DataFrame.describe`, `Series.quantile`, `Series.skew`, `Series.kurt`, `DataFrame.corr`. *pandas API reference*. https://pandas.pydata.org/docs/reference/
+- Python Software Foundation (2026). `statistics.quantiles`. *The Python Standard Library*. https://docs.python.org/3/library/statistics.html
+- R Core Team (2026). `quantile`: Sample quantiles. *R documentation, package stats*. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html
 - SciPy developers (2026). `scipy.stats.skew`, `scipy.stats.kurtosis`, `scipy.stats.zscore`, `scipy.stats.describe`. *SciPy reference guide*. https://docs.scipy.org/doc/scipy/reference/stats.html

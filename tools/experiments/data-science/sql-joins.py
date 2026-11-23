@@ -211,4 +211,62 @@ JOIN prescription AS p ON p.seqn = b.seqn
 JOIN rx_reason AS x ON x.rx_id = p.rx_id
 WHERE x.icd10 = 'I10'""")
 
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+from fractions import Fraction  # noqa: E402
+one = lambda sql: con.execute(sql).fetchone()[0]  # noqa: E731
+# Worked problem 1: the cardinality formula on the opening join and on the self-join
+r_p = dict(con.execute('SELECT seqn, COUNT(*) FROM bp_reading WHERE reading <= 3 GROUP BY seqn'))
+s_p = {k: (n, Fraction(t)) for k, n, t in con.execute(
+    'SELECT seqn, COUNT(sbp), SUM(sbp) FROM bp_reading WHERE reading <= 3 GROUP BY seqn')}
+h_p = dict(con.execute("""SELECT p.seqn, COUNT(*) FROM prescription AS p JOIN rx_reason AS x ON x.rx_id = p.rx_id
+                          WHERE x.icd10 = 'I10' GROUP BY p.seqn"""))
+formula = sum(r_p.get(k, 0) * n for k, n in h_p.items())
+joined = one("""SELECT COUNT(*) FROM bp_reading AS r JOIN prescription AS p ON p.seqn = r.seqn
+                JOIN rx_reason AS x ON x.rx_id = p.rx_id WHERE x.icd10 = 'I10' AND r.reading <= 3""")
+num = sum((n * s_p[k][1] for k, n in h_p.items() if k in s_p), Fraction(0))
+den = sum(n * s_p[k][0] for k, n in h_p.items() if k in s_p)
+avg_join = one("""SELECT AVG(r.sbp) FROM bp_reading AS r JOIN prescription AS p ON p.seqn = r.seqn
+                  JOIN rx_reason AS x ON x.rx_id = p.rx_id WHERE x.icd10 = 'I10' AND r.reading <= 3""")
+c_p = [n for (n,) in con.execute('SELECT COUNT(*) FROM prescription GROUP BY seqn')]
+self_rows = one('SELECT COUNT(*) FROM prescription AS a JOIN prescription AS b ON b.seqn = a.seqn')
+sq = 0
+for n in c_p:
+    sq += n * n
+print(f'  WP1: opening join rows {joined}, sum of r_p * h_p {formula}; people with I10 medicines {len(h_p)}, '
+      f'of them with readings {sum(1 for k in h_p if k in r_p)}; mean over rows {avg_join:.4f} = '
+      f'{float(num / den):.4f} (weights h_p on each reading); self-join {self_rows} = sum c_p^2 {sq}')
+assert joined == formula == 6490 and self_rows == sq == 88600 and abs(avg_join - float(num / den)) < 1e-9
+assert round(float(num / den), 2) == 137.69
+
+# Worked problem 2: the FULL JOIN emulation, and the same with the NULL test on a nullable column
+full = con.execute('SELECT s.seqn, s.smq020, l.seqn, l.chol FROM smoking AS s FULL JOIN lab AS l ON l.seqn = s.seqn').fetchall()
+emul = lambda test: con.execute(f"""
+SELECT s.seqn, s.smq020, l.seqn, l.chol FROM smoking AS s LEFT JOIN lab AS l ON l.seqn = s.seqn
+UNION ALL
+SELECT s.seqn, s.smq020, l.seqn, l.chol FROM lab AS l LEFT JOIN smoking AS s ON s.seqn = l.seqn
+WHERE {test} IS NULL""").fetchall()
+good, bad = emul('s.seqn'), emul('s.smq020')
+null_020_in_lab = one('SELECT COUNT(*) FROM smoking AS s JOIN lab AS l USING (seqn) WHERE s.smq020 IS NULL')
+print(f'  WP2: FULL JOIN {len(full)}; emulation on s.seqn {len(good)} (same multiset {sorted(map(repr, good)) == sorted(map(repr, full))}); '
+      f'on s.smq020 {len(bad)}, extra {len(bad) - len(full)} = matched people with smq020 NULL {null_020_in_lab}')
+assert len(full) == len(good) == 7758 and sorted(map(repr, good)) == sorted(map(repr, full))
+assert len(bad) - len(full) == null_020_in_lab and null_020_in_lab > 0
+
+# Worked problem 3: a null-rejecting WHERE turns a left join into an inner join
+base = 'FROM person AS p {j} lab AS l ON l.seqn = p.seqn WHERE p.age >= 20 AND p.status = 2'
+left_where = one('SELECT COUNT(*) ' + base.format(j='LEFT JOIN') + ' AND l.chol >= 240')
+inner_where = one('SELECT COUNT(*) ' + base.format(j='JOIN') + ' AND l.chol >= 240')
+keep_unmatched = one('SELECT COUNT(*) ' + base.format(j='LEFT JOIN') + ' AND (l.chol >= 240 OR l.seqn IS NULL)')
+unmatched = one('SELECT COUNT(*) ' + base.format(j='LEFT JOIN') + ' AND l.seqn IS NULL')
+on_form = one("""SELECT COUNT(*) FROM person AS p LEFT JOIN lab AS l ON l.seqn = p.seqn AND l.chol >= 240
+                 WHERE p.age >= 20 AND p.status = 2""")
+lab_no_chol = one('SELECT COUNT(*) ' + base.format(j='JOIN') + ' AND l.chol IS NULL')
+print(f'  WP3: LEFT + WHERE {left_where} = INNER + WHERE {inner_where}; WHERE with OR IS NULL {keep_unmatched} '
+      f'(= 518 + {unmatched} without a lab row); ON form {on_form}; adults with a lab row but no cholesterol {lab_no_chol}')
+assert left_where == inner_where == 518 and keep_unmatched == 518 + unmatched and on_form == 5265
+low = one('SELECT COUNT(*) ' + base.format(j='JOIN') + ' AND l.chol < 240')
+assert (unmatched, low, lab_no_chol) == (0, 4419, 328) and on_form == 518 + low + lab_no_chol
+assert on_form - keep_unmatched == one('SELECT COUNT(*) ' + base.format(j='JOIN') + ' AND NOT (l.chol >= 240 AND l.chol IS NOT NULL)')
+
 ds.save('sql-joins', ds.jsonable(out))

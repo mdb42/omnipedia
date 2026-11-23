@@ -2,7 +2,7 @@
 title: Binary Classification Metrics
 summary: How to judge a classifier that says yes or no. The confusion matrix and the rates read from it in two directions, sensitivity and specificity against precision and negative predictive value, choosing a cutoff by Youden's index or by the costs of the two errors, the ROC curve and AUC worked by hand on the Challenger flights, how prevalence changes precision but not the ROC curve, and calibration, worked on a breast cancer biopsy dataset.
 tags: data science, classification, evaluation, ROC curve, AUC, calibration, class imbalance
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 A fine-needle aspirate draws a few cells from a breast mass, and a digitized image of them yields measurements of the cell nuclei: their size, the variation in their gray levels, the smoothness of their outlines. A logistic regression on three of those measurements turns them into a probability that the mass is malignant. The probability is not yet a decision. To act on it, the probability is compared with a **cutoff**, and every choice of cutoff trades one kind of mistake for another: telling a patient with cancer that the mass looks benign, or sending a patient with a benign mass for further procedures.
@@ -111,7 +111,11 @@ The 23 shuttle flights before the Challenger accident (Draper, 1993), analyzed i
 
 Moving the cutoff from 53 to 63 °F adds one distress flight at a time, and the curve climbs the left edge to 4 of 7. Each cool flight without distress, from 66 to 69 °F, moves it right by 1/16. At 70 °F two distress flights and two without are tied, so the curve moves diagonally, up 2/7 and right 2/16 at once.
 
-The **area under the curve** (AUC) has a direct meaning: it is the probability that a randomly chosen positive case receives a higher score than a randomly chosen negative case, with ties counted as one half (Hanley and McNeil, 1982; Fawcett, 2006). To see why, note that each vertical step of the curve corresponds to a positive case, and the width of the region to its left is the fraction of negative cases scored above it; summing over positives counts the fraction of positive-negative pairs ranked correctly. For the Challenger flights there are $7 \times 16 = 112$ pairs of a distress flight and a flight without. The four coldest distress flights are colder than all 16 others: 64 pairs. Each 70 °F distress flight is colder than 8 flights and tied with 2: $8 + 2 \times 0.5 = 9$ pairs each, 18 together. The 75 °F distress flight is colder than 5 and tied with 1: 5.5 pairs. The total is $64 + 18 + 5.5 = 87.5$, and
+The **area under the curve** (AUC) has a direct meaning: it is the probability that a randomly chosen positive case receives a higher score than a randomly chosen negative case, with ties counted as one half (Hanley and McNeil, 1982; Fawcett, 2006). The proof is a count of trapezoids. Let there be $N_+$ positive and $N_-$ negative cases, and lower the cutoff through the distinct score values one at a time. At a value $v$ shared by $a$ positives and $b$ negatives, the curve runs in a straight line from $(x, y)$ to $(x + b/N_-,\; y + a/N_+)$, where $y N_+$ is the number of positives scored above $v$. The area under that segment is a trapezoid of width $b/N_-$ and mean height $y + a/(2N_+)$:
+
+$$\frac{b}{N_-}\Bigl(y + \frac{a}{2N_+}\Bigr) = \frac{1}{N_+ N_-}\Bigl(b \cdot yN_+ + \tfrac{1}{2}\, a b\Bigr).$$
+
+The bracket pairs each of the $b$ negatives at $v$ with every positive scored above it, counting 1, and with each of the $a$ positives tied with it, counting one half. Summing over all values of $v$ meets every positive-negative pair exactly once, at the score of its negative member, so the total area is the share of pairs in which the positive is scored higher, with ties counting one half. For the Challenger flights there are $7 \times 16 = 112$ pairs of a distress flight and a flight without. The four coldest distress flights are colder than all 16 others: 64 pairs. Each 70 °F distress flight is colder than 8 flights and tied with 2: $8 + 2 \times 0.5 = 9$ pairs each, 18 together. The 75 °F distress flight is colder than 5 and tied with 1: 5.5 pairs. The total is $64 + 18 + 5.5 = 87.5$, and
 
 $$\mathrm{AUC} = \frac{87.5}{112} = 0.781,$$
 
@@ -135,7 +139,11 @@ The **prevalence** $\pi$ is the proportion of positive cases in the population w
 
 $$\text{precision} = \frac{\pi \cdot \text{sensitivity}}{\pi \cdot \text{sensitivity} + (1 - \pi)(1 - \text{specificity})},$$
 
-and similarly $\mathrm{NPV} = (1 - \pi)\,\text{specificity} / [(1 - \pi)\,\text{specificity} + \pi\,(1 - \text{sensitivity})]$.
+For the NPV the same count runs over the negative calls. A fraction $(1 - \pi)\,\text{specificity}$ of all cases are true negatives and a fraction $\pi\,(1 - \text{sensitivity})$ are false negatives, so
+
+$$\mathrm{NPV} = \frac{(1 - \pi)\,\text{specificity}}{(1 - \pi)\,\text{specificity} + \pi\,(1 - \text{sensitivity})}.$$
+
+With $\pi = 71/190$, sensitivity $59/71$ and specificity $114/119$, the first formula gives exactly $59/64 = 0.922$ and the second $114/126 = 0.905$, the values read from the matrix.
 
 Suppose the same classifier, at the cutoff 0.5 with sensitivity 0.831 and specificity 0.958, were applied where malignancy is rarer. These are hypothetical populations, which assume that the classifier's behavior on malignant and on benign masses would carry over unchanged:
 
@@ -182,6 +190,46 @@ The two classifiers rank the masses about equally well: the AUC is 0.974 for nai
 
 Poorly calibrated probabilities can be repaired without changing the ranking, by fitting a monotone map from scores to probabilities on held-out data. Platt scaling fits a logistic curve to the scores; isotonic regression fits any increasing step function. Niculescu-Mizil and Caruana (2005) compare the two on ten learning methods. Platt scaling suits distortions shaped like a sigmoid; isotonic regression can correct any monotone distortion and was the better choice for naive Bayes, but it overfits when calibration data are scarce, and in their experiments Platt scaling did better with fewer than about 1,000 calibration cases. In scikit-learn, `CalibratedClassifierCV` implements both. The loss functions that reward calibrated probabilities, log loss and the Brier score, are the subject of [[classification-loss-functions|Loss Functions for Classification]], and the library's note on [[language-models-mostly-know-what-they-know|Language Models (Mostly) Know What They Know]] applies reliability diagrams to the answers of language models.
 
+## Worked problems
+
+The problems extend the article on its two datasets, the 190 test masses and the 23 Challenger flights. The review-pass block of the article's script checks every number, in exact fractions where the inputs are counts.
+
+**Problem 1 (the prevalence at which a positive call becomes a coin flip).** At the cutoff 0.5 the classifier has sensitivity $59/71$ and specificity $114/119$. Below what prevalence is a mass the classifier flags more likely benign than malignant?
+
+*Solution.* Precision equals one half when the true positives equal the false positives, that is, when $\pi \cdot \text{sensitivity} = (1 - \pi)(1 - \text{specificity})$. Solving for $\pi$,
+
+$$\pi^{*} = \frac{1 - \text{specificity}}{\text{sensitivity} + (1 - \text{specificity})} = \frac{5/119}{59/71 + 5/119} = \frac{355}{7{,}376} = 0.0481.$$
+
+Below a prevalence of 4.8%, more than half of the flagged masses are benign; at 1% the precision is 0.167, as the table showed. The same condition can be read through odds: the posterior odds of malignancy after a positive call are the prior odds $\pi/(1 - \pi)$ times the **positive likelihood ratio** $\text{sensitivity}/(1 - \text{specificity}) = 7{,}021/355 = 19.78$. A positive call multiplies the odds by about 20, so it brings them to even only from prior odds of about 1 to 20, which is the threshold above. A classifier's likelihood ratios, unlike its predictive values, can be carried from one population to another, on the same assumption the prevalence table made: that its behavior within each class does not change.
+
+**Problem 2 (why balanced class weights move the intercept by $\ln(238/141)$).** The body found that `class_weight='balanced'` raised the fitted intercept by 0.5211, close to $\ln(238/141) = 0.5235$, and that the weighted model at the cutoff 0.5 behaves like the unweighted model at the cutoff 0.372. Derive both facts.
+
+*Solution.* Weighting gives each malignant case the weight $w_1$ and each benign case $w_0$ in the log loss. At an input where the true probability of malignancy is $p$, a model that reports $q$ has expected weighted loss
+
+$$-\,w_1\, p \ln q \;-\; w_0 (1 - p) \ln(1 - q).$$
+
+Its derivative in $q$ is $-w_1 p / q + w_0 (1 - p)/(1 - q)$, which is zero at $q^{*} = w_1 p / [w_1 p + w_0 (1 - p)]$, and the loss is convex in $q$, so this is the minimum. In log-odds, $\ln[q^{*}/(1 - q^{*})] = \ln[p/(1 - p)] + \ln(w_1/w_0)$: weighting adds the constant $\ln(w_1 / w_0)$ to the log-odds at every input. scikit-learn's balanced weights are $n/(2 n_c)$ for a class with $n_c$ cases, so $w_1 / w_0 = n_0 / n_1 = 238/141$, and the shift is $\ln(238/141) = 0.5235$. A logistic model with an intercept can make exactly this shift by changing only its intercept, which is why the slopes barely moved. The fitted shift, 0.5211, differs slightly because the derivation describes the minimizer of the expected loss, and the fit minimizes the loss on 379 masses with a model that is not exactly the truth.
+
+For the cutoffs: the weighted model calls a mass malignant when its log-odds exceed 0, that is, when the unweighted log-odds exceed $-\ln(238/141)$, which is a probability of $1/(1 + 238/141) = 141/379 = 0.372$, the training prevalence. That is why the two rules nearly agree (62 true positives each, with 9 and 7 false positives). The same argument gives Elkan's (2001) result quoted in the body: reweighting the classes is, in principle, the same as moving the cutoff.
+
+**Problem 3 (the Challenger AUC from ranks).** Compute the Challenger AUC from the ranks of the 23 flights' scores, without listing pairs.
+
+*Solution.* Rank the flights by score from lowest to highest (warmest to coldest), giving tied flights the average of their ranks. The four coldest distress flights take ranks 20 to 23. The four flights at 70 °F share ranks 10 to 13, so each gets 11.5, and the two at 75 °F share ranks 6 and 7, so each gets 6.5. The distress flights' rank sum is $R_+ = 6.5 + 11.5 + 11.5 + 20 + 21 + 22 + 23 = 115.5$. The Mann-Whitney statistic subtracts the smallest possible rank sum of 7 cases, $7 \times 8 / 2 = 28$:
+
+$$U = R_+ - \frac{n_+(n_+ + 1)}{2} = 115.5 - 28 = 87.5, \qquad \mathrm{AUC} = \frac{U}{n_+ n_-} = \frac{87.5}{112} = 0.781.$$
+
+The identity holds because the rank of a positive case is 1 plus the number of cases scored below it, with half of each tie, and the positives below it are exactly what the subtracted term removes. What remains counts, for each positive, the negatives scored below it plus half the tied ones: the pair count of the body. Computing the AUC this way needs one sort, $O(n \log n)$ operations, rather than a pass over all $n_+ n_-$ pairs, which is how software computes it on large test sets.
+
+## Open questions
+
+- **How uncertain are the test AUCs, and is naive Bayes really the better ranker?** The two classifiers' AUCs, 0.974 and 0.964, come from the same 190 masses. A paired bootstrap over masses, or the U-statistic variance of DeLong, DeLong and Clarke-Pearson (1988), would give an interval for the difference; [[paired-comparisons-of-models|Paired Comparisons of Models]] sets out the paired logic, and [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] the standard error of a single score.
+- **Would calibrating the logistic model rescue the cost-based cutoff?** The cutoff $1/11$ cost 84 against Youden's 81, and the body traced this to overconfidence between 0.01 and 0.1. Fitting Platt scaling or isotonic regression by cross-validation on the 379 training masses, then applying the cost rule to the recalibrated probabilities, would show whether calibration alone closes the gap.
+- **How stable is a cutoff chosen on 379 cases?** Youden's cutoff, 0.3128, comes from one split. Repeating the split with 30 seeds and recording the chosen cutoff and its test cost, as median and interquartile range, would show how much of the difference between the rules is the split.
+
+## Where it leads
+
+A confusion matrix can be read in two directions, by the true class or by the prediction, and only the first is free of the prevalence. The ROC curve and its AUC describe ranking; calibration describes whether the probabilities can be believed. The next article, [[classification-loss-functions|Loss Functions for Classification]], scores the probabilities themselves, case by case, and shows which scores reward honest probabilities.
+
 ## In Python
 
 ```python
@@ -211,10 +259,11 @@ print(average_precision_score(y_te, p))         # 0.951
 print(classification_report(y_te, p >= 0.5, target_names=["benign", "malignant"]))
 ```
 
-`confusion_matrix` orders the classes by label, so with malignant coded 1 the first row and column are benign: the top-left entry is the true negatives and the bottom-right the true positives. `roc_auc_score` and `average_precision_score` take the probabilities, not the 0/1 predictions; given predictions, they would describe a single cutoff rather than the whole curve. `classification_report` prints precision, recall and F1 for each class, so the recall of the benign class is the specificity. `roc_curve` and `precision_recall_curve` return the points of the two curves. The numbers in this article, including the cost calculations, the prevalence table and the calibration bins, are computed by `tools/experiments/data-science/binary-classification-metrics.py` in the site's repository.
+The code was run with scikit-learn 1.5.2. In scikit-learn 1.8 and later the `penalty` argument is deprecated, to be removed in 1.10, and the unpenalized fit is requested with `C=np.inf` instead (scikit-learn documentation for version 1.9.1, checked 23 November 2026). `confusion_matrix` orders the classes by label, so with malignant coded 1 the first row and column are benign: the top-left entry is the true negatives and the bottom-right the true positives. `roc_auc_score` and `average_precision_score` take the probabilities, not the 0/1 predictions; given predictions, they would describe a single cutoff rather than the whole curve. `classification_report` prints precision, recall and F1 for each class, so the recall of the benign class is the specificity. `roc_curve` and `precision_recall_curve` return the points of the two curves. The numbers in this article, including the cost calculations, the prevalence table and the calibration bins, are computed by `tools/experiments/data-science/binary-classification-metrics.py` in the site's repository.
 
 ## References
 
+- DeLong, E. R., DeLong, D. M., and Clarke-Pearson, D. L. (1988). Comparing the areas under two or more correlated receiver operating characteristic curves: A nonparametric approach. *Biometrics*, 44(3), 837–845.
 - Draper, D. (1993). Challenger USA Space Shuttle O-Ring [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5PW2T
 - Elkan, C. (2001). The foundations of cost-sensitive learning. In *Proceedings of the Seventeenth International Joint Conference on Artificial Intelligence* (pp. 973–978).
 - Fawcett, T. (2006). An introduction to ROC analysis. *Pattern Recognition Letters*, 27(8), 861–874.

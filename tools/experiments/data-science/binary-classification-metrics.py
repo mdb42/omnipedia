@@ -210,3 +210,56 @@ tp, fp, fn, tn = counts(yte, p, t_eq)
 print(f'unweighted at cutoff 141/379 = {t_eq:.4f}: TP {tp} FP {fp} FN {fn} TN {tn}')
 
 save('binary-classification-metrics', OUT)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+from scipy.stats import rankdata  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact value (a Fraction, or the exact decimal expansion of a float)."""
+    if isinstance(v, Fraction):
+        v = Decimal(v.numerator) / Decimal(v.denominator)
+    return float(Decimal(v).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# NPV formula and the prevalence at which precision falls to one half (cutoff 0.5: sens 59/71, spec 114/119).
+sens, spec = Fraction(59, 71), Fraction(114, 119)
+for pi_ in (Fraction(71, 190), Fraction(1, 10), Fraction(1, 100)):
+    ppv = pi_ * sens / (pi_ * sens + (1 - pi_) * (1 - spec))
+    npv = (1 - pi_) * spec / ((1 - pi_) * spec + pi_ * (1 - sens))
+    print(f'prevalence {float(pi_):.4f}: PPV {float(ppv):.4f}  NPV {float(npv):.4f}')
+assert rnd(Fraction(71, 190) * sens / (Fraction(71, 190) * sens + Fraction(119, 190) * (1 - spec)), 3) == 0.922
+assert Fraction(71, 190) * sens / (Fraction(71, 190) * sens + Fraction(119, 190) * (1 - spec)) == Fraction(59, 64)
+pi_half = (1 - spec) / (sens + (1 - spec))
+print(f'Problem 1: PPV = 1/2 at prevalence {pi_half} = {float(pi_half):.5f}')
+assert pi_half == Fraction(355, 7376) and rnd(pi_half, 4) == 0.0481
+lr_pos = sens / (1 - spec)
+print(f'  positive likelihood ratio {lr_pos} = {float(lr_pos):.2f}')
+assert rnd(lr_pos, 2) == 19.78
+
+# Problem 2: class weights shift the population log-odds by ln(w1/w0); balanced weights give ln(n0/n1).
+shift = math.log(238 / 141)
+print(f'Problem 2: ln(238/141) = {shift:.4f}; fitted shift {lrb[-1].intercept_[0] - c.intercept_[0]:.4f}; '
+      f'equivalent cutoff 141/379 = {141 / 379:.4f}')
+assert rnd(shift, 4) == 0.5235 and rnd(lrb[-1].intercept_[0] - c.intercept_[0], 4) == 0.5211
+assert abs(1 / (1 + math.exp(shift)) - 141 / 379) < 1e-12
+q, w1, w0 = 0.3, 238 / 141, 1.0         # a check of the minimizer formula on one value of p
+grid_q = np.linspace(1e-6, 1 - 1e-6, 2_000_001)
+risk = -(w1 * q * np.log(grid_q) + w0 * (1 - q) * np.log(1 - grid_q))
+q_star = w1 * q / (w1 * q + w0 * (1 - q))
+assert abs(grid_q[np.argmin(risk)] - q_star) < 1e-6
+assert abs(math.log(q_star / (1 - q_star)) - (math.log(q / (1 - q)) + math.log(w1 / w0))) < 1e-12
+
+# Problem 3: the Challenger AUC from the rank-sum (Mann-Whitney) statistic with midranks.
+ranks = rankdata(score)                  # ascending in the score; colder flights score higher
+r_pos = Fraction(str(float(math.fsum(ranks[yc == 1]))))
+n1, n0 = int((yc == 1).sum()), int((yc == 0).sum())
+U = r_pos - Fraction(n1 * (n1 + 1), 2)
+print(f'Problem 3: rank sum of the 7 distress flights {float(r_pos)}; U = {float(U)}; AUC = U / 112 = {float(U / (n1 * n0)):.5f}')
+print('  midranks of distress flights:', sorted(ranks[yc == 1].tolist()))
+assert r_pos == Fraction(231, 2) and U == Fraction(175, 2) and U / (n1 * n0) == Fraction(175, 224)
+assert rnd(U / (n1 * n0), 3) == 0.781
+print('review-pass asserts passed')

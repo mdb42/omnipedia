@@ -175,3 +175,115 @@ except Exception as e:
     print('np.quantile with weights and the default method raises', type(e).__name__, str(e)[:80])
 
 dsdata.save('descriptive-statistics', dsdata.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rhu(v, nd):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: type 7 gives the narrowest IQR among the interpolating types 4 to 9
+# Positions h (1-based) of the p-quantile, Hyndman and Fan (1996): h = (n + 1 - a - b) p + a
+ab = {4: (0, 1), 5: (Fraction(1, 2), Fraction(1, 2)), 6: (0, 0), 7: (1, 1),
+      8: (Fraction(1, 3), Fraction(1, 3)), 9: (Fraction(3, 8), Fraction(3, 8))}
+n10 = 10
+pos = {t: (n10 + 1 - a - b) * Fraction(1, 4) + a for t, (a, b) in ab.items()}
+print('P1: Q1 positions for n = 10:', {t: float(v) for t, v in pos.items()})
+assert [float(pos[t]) for t in range(4, 10)] == [2.5, 3.0, 2.75, 3.25, 35 / 12, 2.9375]
+# symmetric types (a = b): h = (n + 1 - 2a) p + a, so h7 - h_a = (1 - a)(1 - 2p), >= 0 for p <= 1/2
+for t, (a, b) in ab.items():
+    if a != b:
+        continue
+    for pq in (Fraction(1, 4), Fraction(1, 10), Fraction(49, 100), Fraction(3, 4)):
+        h7 = (n10 - 1) * pq + 1
+        ht = (n10 + 1 - 2 * a) * pq + a
+        assert h7 - ht == (1 - a) * (1 - 2 * pq)
+mapping = {4: 'interpolated_inverted_cdf', 5: 'hazen', 6: 'weibull', 7: 'linear',
+           8: 'median_unbiased', 9: 'normal_unbiased'}
+for t, mth in mapping.items():
+    hq = float(pos[t])
+    k = int(np.floor(hq))
+    byhand = ten[k - 1] + (hq - k) * (ten[k] - ten[k - 1])
+    assert abs(byhand - np.quantile(ten, 0.25, method=mth)) < 1e-9
+assert rhu(np.quantile(ten, 0.25, method='linear'), 3) == 133.833
+rg = np.random.default_rng(2026)
+viol = t4wider = 0
+for _ in range(2000):
+    nn = int(rg.integers(4, 40))
+    smp = rg.choice(x, nn, replace=False)
+    order = ['weibull', 'median_unbiased', 'normal_unbiased', 'hazen', 'linear']  # a = 0, 1/3, 3/8, 1/2, 1
+    iq = [np.subtract(*np.quantile(smp, [0.75, 0.25], method=m)) for m in order]
+    viol += any(iq[j + 1] > iq[j] + 1e-9 for j in range(4))
+    t4wider += np.subtract(*np.quantile(smp, [0.75, 0.25], method='interpolated_inverted_cdf')) < iq[-1] - 1e-9
+print('    IQR order 6 >= 8 >= 9 >= 5 >= 7 broken in', viol, 'of 2,000 random samples of 4 to 39 pressures;',
+      'type 4 narrower than type 7 in', t4wider)
+assert viol == 0 and t4wider > 0
+# types 1 to 3 have no such ordering: n = 8, gap = 0.25 (x7 - x6) - 0.75 (x3 - x2)
+eight = np.array([100.0, 110.0, 110.5, 120.0, 125.0, 130.0, 180.0, 190.0])
+i1 = np.subtract(*np.quantile(eight, [0.75, 0.25], method='inverted_cdf'))
+i7 = np.subtract(*np.quantile(eight, [0.75, 0.25], method='linear'))
+print(f'    eight values: IQR type 1 {i1:.3f}, type 7 {i7:.3f}')
+assert i1 == 20.0 and i7 == 32.125 and abs((i7 - i1) - (0.25 * 50 - 0.75 * 0.5) - 0) < 1e-12
+
+# Problem 2: the bias adjustment is a constant factor for a given n
+for n_, fac_expected in ((10, 1.1859), (30, 1.0534)):
+    fac = np.sqrt(n_ * (n_ - 1)) / (n_ - 2)
+    v = np.array(res[n_])
+    assert np.allclose(v[:, 1], fac * v[:, 0], rtol=0, atol=1e-12)
+    assert rhu(fac, 4) == fac_expected
+    print(f'P2: n {n_}: factor {fac:.4f}; ratio of the averages per seed equals it (max gap '
+          f'{np.max(np.abs(v[:, 1] - fac * v[:, 0])):.1e}); factor needed to reach {pop_skew:.4f}: '
+          f'{pop_skew / ps.median_iqr(v[:, 0])[0]:.3f}')
+assert rhu(pop_skew / ps.median_iqr(np.array(res[10])[:, 0])[0], 2) == 1.98
+
+# Problem 3: how much of the weighted-unweighted gap in mean systolic pressure is age composition
+grp_e = E.age_group.astype(str).to_numpy()
+m_unw = {g: sb[grp_e == g].mean() for g in ps.AGE_LABELS}
+m_w = {g: np.average(sb[grp_e == g], weights=w[grp_e == g]) for g in ps.AGE_LABELS}
+sh_unw = {g: np.mean(grp_e == g) for g in ps.AGE_LABELS}
+sh_w = {g: w[grp_e == g].sum() / w.sum() for g in ps.AGE_LABELS}
+age_only = math.fsum(sh_w[g] * m_unw[g] for g in ps.AGE_LABELS)
+check_unw = math.fsum(sh_unw[g] * m_unw[g] for g in ps.AGE_LABELS)
+check_w = math.fsum(sh_w[g] * m_w[g] for g in ps.AGE_LABELS)
+print('P3: unweighted means by age', {g: round(v, 2) for g, v in m_unw.items()},
+      'weighted', {g: round(v, 2) for g, v in m_w.items()})
+print('    shares unweighted', {g: round(v, 4) for g, v in sh_unw.items()}, 'weighted', {g: round(v, 4) for g, v in sh_w.items()})
+print(f'    reweighting age groups only: {age_only:.4f}; unweighted {check_unw:.2f}; weighted {check_w:.2f}')
+assert abs(check_unw - sb.mean()) < 1e-9 and abs(check_w - np.average(sb, weights=w)) < 1e-9
+assert [rhu(m_unw[g], 2) for g in ps.AGE_LABELS] == [115.03, 126.35, 136.76]
+assert [rhu(m_w[g], 2) for g in ps.AGE_LABELS] == [115.28, 124.09, 133.47]
+assert [rhu(sh_w[g], 4) for g in ps.AGE_LABELS] == [0.3748, 0.3394, 0.2858]
+print(f'    gap {sb.mean() - check_w:.4f} = age composition {sb.mean() - age_only:.4f} + within age groups {age_only - check_w:.4f}')
+assert rhu(age_only, 2) == 125.08 and rhu(sb.mean() - check_w, 2) == 3.02
+assert rhu(sb.mean() - age_only, 2) == 1.40 and rhu(age_only - check_w, 2) == 1.61
+# what lies within the age groups: race and Hispanic origin (only non-Hispanic Black adults are clearly higher)
+race_e = E.race.to_numpy()
+for g in ('40-59', '60+'):
+    mw_ = sb[(grp_e == g) & (race_e == 3)].mean()
+    mb_ = sb[(grp_e == g) & (race_e == 4)].mean()
+    print(f'    {g}: unweighted mean, non-Hispanic White {mw_:.1f}, non-Hispanic Black {mb_:.1f}')
+assert rhu(sb[(grp_e == '40-59') & (race_e == 3)].mean(), 1) == 124.0
+assert rhu(sb[(grp_e == '40-59') & (race_e == 4)].mean(), 1) == 133.6
+# reweighting age group x sex x race together (unweighted cell means, weighted cell shares)
+cell = pd.Series(grp_e).astype(str) + '|' + E.sex.astype(str).to_numpy() + '|' + pd.Series(race_e).astype(str)
+cell = cell.to_numpy()
+terms = []
+for c in np.unique(cell):
+    ix = cell == c
+    terms.append(w[ix].sum() / w.sum() * sb[ix].mean())
+asr = math.fsum(terms)
+print(f'    reweighting age x sex x race: {asr:.4f}; accounts for {sb.mean() - asr:.4f} of {sb.mean() - check_w:.4f}')
+assert rhu(sb.mean() - asr, 2) == 2.05
+# the same with single years of age instead of three age groups
+cell1 = (E.age.astype(str).to_numpy().astype(object) + '|' + E.sex.astype(str).to_numpy().astype(object)
+         + '|' + pd.Series(race_e).astype(str).to_numpy().astype(object))
+terms1 = [w[cell1 == c].sum() / w.sum() * sb[cell1 == c].mean() for c in np.unique(cell1)]
+asr1 = math.fsum(terms1)
+print(f'    reweighting single year of age x sex x race: accounts for {sb.mean() - asr1:.4f}')
+assert rhu(sb.mean() - asr1, 2) == 2.31
+print('review pass: all assertions passed')

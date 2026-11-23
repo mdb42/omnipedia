@@ -186,3 +186,47 @@ WITH RECURSIVE fib(k, a, b) AS (
     UNION ALL
     SELECT k + 1, b, a + b FROM fib WHERE k < 10)
 SELECT k, a FROM fib""")
+
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+one = lambda sql: con.execute(sql).fetchone()[0]  # noqa: E731
+# Worked problem 1: NOT IN and NOT EXISTS agree except for NULLs on either side and an empty list
+child = 'SELECT p.drug_id FROM prescription AS p JOIN person AS pe USING (seqn) WHERE pe.age < 18'
+a = one(f'SELECT COUNT(*) FROM drug WHERE drug_id NOT IN ({child})')
+b = one(f'SELECT COUNT(*) FROM drug WHERE drug_id NOT IN ({child} AND p.drug_id IS NOT NULL)')
+c = one(f"""SELECT COUNT(*) FROM drug AS d WHERE NOT EXISTS (SELECT 1 FROM prescription AS p JOIN person AS pe USING (seqn)
+           WHERE pe.age < 18 AND p.drug_id = d.drug_id)""")
+statin_ids = "SELECT drug_id FROM drug WHERE name LIKE '%STATIN' AND name <> 'NYSTATIN'"
+d_in = one(f'SELECT COUNT(*) FROM prescription WHERE drug_id NOT IN ({statin_ids})')
+d_ex = one(f"""SELECT COUNT(*) FROM prescription AS p WHERE NOT EXISTS
+             (SELECT 1 FROM drug AS d WHERE d.name LIKE '%STATIN' AND d.name <> 'NYSTATIN' AND d.drug_id = p.drug_id)""")
+null_rx = one('SELECT COUNT(*) FROM prescription WHERE drug_id IS NULL')
+empty_in = one('SELECT COUNT(*) FROM prescription WHERE drug_id NOT IN (SELECT drug_id FROM drug WHERE 0)')
+null_lit = (con.execute('SELECT NULL NOT IN (SELECT 1 WHERE 0), NULL NOT IN (1, 2), 3 NOT IN (1, NULL), 1 NOT IN (1, NULL)').fetchone())
+print(f'  WP1: drugs no child takes: NOT IN {a}, NOT IN without NULLs {b}, NOT EXISTS {c}; '
+      f'prescriptions not for a statin: NOT IN {d_in}, NOT EXISTS {d_ex} (NULL drug_id {null_rx}); '
+      f'NOT IN an empty list {empty_in}; NULL NOT IN (), NULL NOT IN (1,2), 3 NOT IN (1,NULL), 1 NOT IN (1,NULL) = {null_lit}')
+assert (a, b, c) == (0, 475, 475) and d_ex - d_in == null_rx == 134 and empty_in == 14434
+assert null_lit == (1, None, None, 0)
+
+# Worked problem 2: a correlated subquery and a window function differ when the group key can be NULL
+con.execute("""CREATE TEMP TABLE adult_ed AS SELECT a.seqn, a.sbp, p.education FROM adult_bp AS a JOIN person AS p USING (seqn)""")
+con.execute('CREATE INDEX temp.adult_ed_education ON adult_ed (education)')
+corr_eq = one("""SELECT COUNT(*) FROM adult_ed AS a WHERE a.sbp > (SELECT AVG(b.sbp) FROM adult_ed AS b WHERE b.education = a.education)""")
+corr_is = one("""SELECT COUNT(*) FROM adult_ed AS a WHERE a.sbp > (SELECT AVG(b.sbp) FROM adult_ed AS b WHERE b.education IS a.education)""")
+window = one("""SELECT COUNT(*) FROM (SELECT sbp, AVG(sbp) OVER (PARTITION BY education) AS m FROM adult_ed) WHERE sbp > m""")
+grouped = one("""SELECT COUNT(*) FROM adult_ed AS a JOIN (SELECT education, AVG(sbp) AS m FROM adult_ed GROUP BY education) AS g
+                 ON g.education = a.education WHERE a.sbp > g.m""")
+null_ed = one('SELECT COUNT(*) FROM adult_ed WHERE education IS NULL')
+null_above = one("""SELECT COUNT(*) FROM adult_ed WHERE education IS NULL
+                    AND sbp > (SELECT AVG(sbp) FROM adult_ed WHERE education IS NULL)""")
+print(f'  WP2: above own education group: correlated with = {corr_eq}, with IS {corr_is}, window {window}, '
+      f'grouped join on = {grouped}; adults with NULL education {null_ed}, of them above their group mean {null_above}')
+assert corr_is == window == corr_eq + null_above and grouped == corr_eq and null_above > 0
+# Worked problem 3: recursion with UNION ALL and with UNION
+counting = [r[0] for r in con.execute('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5) SELECT i FROM n')]
+cyc_union = [r[0] for r in con.execute('WITH RECURSIVE n(i) AS (SELECT 1 UNION SELECT i % 5 + 1 FROM n) SELECT i FROM n')]
+cyc_all = [r[0] for r in con.execute('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i % 5 + 1 FROM n LIMIT 12) SELECT i FROM n')]
+bins = one('WITH RECURSIVE bins(lower) AS (SELECT 10 UNION ALL SELECT lower + 5 FROM bins WHERE lower < 85) SELECT COUNT(*) FROM bins')
+print(f'  WP3: counting {counting}; cycle with UNION {cyc_union}; cycle with UNION ALL, LIMIT 12 {cyc_all}; BMI bins {bins}')
+assert counting == [1, 2, 3, 4, 5] and sorted(cyc_union) == [1, 2, 3, 4, 5] and len(cyc_all) == 12 and bins == 16

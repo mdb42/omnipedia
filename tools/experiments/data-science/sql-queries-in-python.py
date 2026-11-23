@@ -122,8 +122,8 @@ try:
     with work:
         work.execute('UPDATE prescription SET days = NULL WHERE days = 77777')
         print('  rows changed by the first update:', work.total_changes, ' in transaction:', work.in_transaction)
-        work.execute('UPDATE prescription SET days = NULL WHERE days = 99999')
-        raise RuntimeError('something failed before the work was finished')
+        raise RuntimeError('something failed between the two updates')
+        work.execute('UPDATE prescription SET days = NULL WHERE days = 99999')  # never reached
 except RuntimeError as e:
     print('  error:', e)
 after = work.execute('SELECT COUNT(*) FROM prescription WHERE days IN (77777, 99999)').fetchone()[0]
@@ -154,4 +154,60 @@ try:
     print('SQLAlchemy', sa.__version__, ':', r, frame.to_dict('records'))
 except ImportError:
     print('SQLAlchemy not installed; skipped')
+print('\n== Review pass (Nov 2026)')
+print('  Python', sys.version.split()[0], ' SQLite', sqlite3.sqlite_version, ' pandas', pd.__version__)
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+rq = lambda x, q='0.01': str((Decimal(x.numerator) / Decimal(x.denominator) if isinstance(x, Fraction) else Decimal(x)).quantize(Decimal(q), ROUND_HALF_UP))  # noqa: E731
+rv = sqlite3.connect(':memory:')
+sqlite3.connect(DB).backup(rv)
+# Worked problem 1: escaping quotes by hand, and a numeric context where there are no quotes to escape
+def by_escaping(name):
+    return len(rv.execute("SELECT drug_id, name FROM drug WHERE name = '%s'" % name.replace("'", "''")).fetchall())
+inputs = ['ATORVASTATIN', "x' OR '1'='1", "x' UNION SELECT seqn, age FROM person --"]
+esc = [by_escaping(x) for x in inputs]
+numeric_input = '0 OR 1=1'
+num_fmt = len(rv.execute('SELECT seqn, age FROM person WHERE seqn = %s' % numeric_input).fetchall())
+num_esc = len(rv.execute('SELECT seqn, age FROM person WHERE seqn = %s' % numeric_input.replace("'", "''")).fetchall())
+num_par = len(rv.execute('SELECT seqn, age FROM person WHERE seqn = ?', (numeric_input,)).fetchall())
+print(f'  WP1: escaped string inputs give {esc} rows; numeric context "{numeric_input}": formatted {num_fmt}, '
+      f'escaped {num_esc}, placeholder {num_par}')
+assert esc == [1, 0, 0] and num_fmt == num_esc == 9254 and num_par == 0
+
+# Worked problem 2: the failing two-update block under the three transaction settings
+def failing_block(**kw):
+    c = sqlite3.connect(':memory:', **kw)
+    sqlite3.connect(DB).backup(c)
+    try:
+        with c:
+            c.execute('UPDATE prescription SET days = NULL WHERE days = 77777')
+            raise RuntimeError('something failed between the two updates')
+            c.execute('UPDATE prescription SET days = NULL WHERE days = 99999')  # never reached
+    except RuntimeError:
+        pass
+    return c.execute('SELECT COUNT(*) FROM prescription WHERE days IN (77777, 99999)').fetchone()[0]
+modes = {'default (legacy)': failing_block()}
+if sys.version_info >= (3, 12):
+    modes['autocommit=False'] = failing_block(autocommit=False)
+    modes['autocommit=True'] = failing_block(autocommit=True)
+modes['isolation_level=None'] = failing_block(isolation_level=None)
+print(f'  WP2: coded days remaining after the failed block {modes}')
+assert modes['default (legacy)'] == 282 and modes['isolation_level=None'] == 278
+if sys.version_info >= (3, 12):
+    assert modes['autocommit=False'] == 282 and modes['autocommit=True'] == 278
+
+# Worked problem 3: combining chunk summaries
+q = 'SELECT days FROM prescription WHERE days IS NOT NULL AND days NOT IN (77777, 99999) ORDER BY rx_id'
+chunks = [ch['days'].tolist() for ch in pd.read_sql('SELECT rx_id, days FROM prescription ORDER BY rx_id', rv, chunksize=5000)]
+clean = [[Fraction(int(v)) for v in ch if v == v and v not in (77777, 99999)] for ch in chunks]
+sizes = [len(ch) for ch in clean]
+means = [sum(ch, Fraction(0)) / len(ch) for ch in clean]
+pooled = sum((n * m for n, m in zip(sizes, means)), Fraction(0)) / sum(sizes)
+unweighted = sum(means, Fraction(0)) / len(means)
+sql_mean = rv.execute('SELECT AVG(days) FROM prescription WHERE days NOT IN (77777, 99999)').fetchone()[0]
+print(f'  WP3: chunks {[len(ch) for ch in chunks]}, usable days {sizes}, chunk means {[rq(m) for m in means]}; '
+      f'size-weighted {rq(pooled)}, unweighted mean of means {rq(unweighted)}, SQL AVG {sql_mean:.2f}')
+assert [len(ch) for ch in chunks] == [5000, 5000, 4434] and sum(sizes) == 14434 - 407
+assert rq(pooled) == rq(Fraction(sql_mean)) and rq(pooled) != rq(unweighted)
+
 con.close()

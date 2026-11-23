@@ -179,3 +179,125 @@ print(f'  average of least squares and nearest neighbors only: test MSE {np.mean
 out['amb'] = {'pair': float(np.mean((pair - yte) ** 2)), 'names': list(models), 'mse': mse_members.tolist(), 'amb': amb.tolist(), 'ens': e_ens}
 
 save('introduction-to-ensemble-models', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float (or Fraction)."""
+    d = Decimal(v.numerator) / Decimal(v.denominator) if isinstance(v, Fraction) else Decimal(float(v))
+    return float(d.quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Body: the shared-vote model. P(both right) = rho p + (1 - rho) p^2, so the covariance of two voters'
+# correctness is rho p (1 - p) and the correlation is rho; exact for p = 0.7, rho = 0.3.
+p_, rho_ = Fraction(7, 10), Fraction(3, 10)
+both = rho_ * p_ + (1 - rho_) * p_ ** 2
+cov = both - p_ ** 2
+assert cov == rho_ * p_ * (1 - p_) and cov / (p_ * (1 - p_)) == rho_
+print(f'Shared-vote model, p = 0.7, rho = 0.3: P(both right) = {both} = {float(both)}, '
+      f'covariance {cov} = rho p (1 - p), correlation {cov / (p_ * (1 - p_))}')
+# exact majority probability for 21 voters and the ceiling
+pm21 = sum((comb(21, k) * p_ ** k * (1 - p_) ** (21 - k) for k in range(11, 22)), Fraction(0))
+acc21 = rho_ * p_ + (1 - rho_) * pm21
+assert rnd(acc21, 4) == 0.8915 and rho_ * p_ + (1 - rho_) == Fraction(91, 100)
+# the three ceilings quoted in the body
+assert [rnd(r * p_ + 1 - r, 2) for r in (Fraction(1, 10), Fraction(3, 10), Fraction(6, 10))] == [0.97, 0.91, 0.82]
+assert rnd(1 - sum((comb(21, k) * p_ ** k * (1 - p_) ** (21 - k) for k in range(11, 22)), Fraction(0)), 4) == 0.0264
+
+# Worked problem 1: Hoeffding's inequality proves the limit of the majority vote and gives a rate.
+# P(majority wrong) = P(S <= B/2) <= exp(-2 B (p - 1/2)^2) for independent voters with p > 1/2.
+print('Problem 1: Hoeffding bound on the error of a majority vote, p = 0.7')
+wp1 = {}
+for Bv in (5, 21, 101):
+    exact = 1 - sum((comb(Bv, k) * p_ ** k * (1 - p_) ** (Bv - k) for k in range(Bv // 2 + 1, Bv + 1)), Fraction(0))
+    bound = math.exp(-2 * Bv * 0.2 ** 2)
+    assert float(exact) <= bound
+    wp1[Bv] = (exact, bound)
+    print(f'  B = {Bv}: exact error {float(exact):.6f}, bound {bound:.6f}')
+assert rnd(wp1[21][0], 4) == 0.0264 and rnd(wp1[21][1], 4) == 0.1864
+assert rnd(wp1[101][1], 6) == 0.000310 and rnd(wp1[5][1], 4) == 0.6703 and rnd(wp1[5][0], 4) == 0.1631
+assert f'{float(wp1[101][0]):.2e}' == '1.29e-05'
+print(f'  exact error at B = 101: {float(wp1[101][0]):.3e}')
+# smallest odd B for which the bound, and the exact error, fall below 0.01
+B_bound = next(Bv for Bv in range(1, 400, 2) if math.exp(-2 * Bv * 0.04) < 0.01)
+B_exact = next(Bv for Bv in range(1, 400, 2)
+               if 1 - sum((comb(Bv, k) * p_ ** k * (1 - p_) ** (Bv - k) for k in range(Bv // 2 + 1, Bv + 1)),
+                          Fraction(0)) < Fraction(1, 100))
+print(f'  error below 0.01: guaranteed by the bound from B = {B_bound}; exactly from B = {B_exact}')
+assert (B_bound, B_exact) == (59, 31)
+
+# Worked problem 2: the weighted vote with the prior and with class-dependent accuracies.
+print('Problem 2: weighted votes of the five stumps')
+yte_d = yte  # the diabetes test outcomes, kept for Problem 3
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)  # breast cancer again
+Ptr = []
+for name in chosen:
+    j = F.index(name)
+    st = DecisionTreeClassifier(max_depth=1, random_state=0).fit(Xtr[:, [j]], ytr)
+    Ptr.append(st.predict(Xtr[:, [j]]))
+    assert np.array_equal(st.predict(Xte[:, [j]]), P[chosen.index(name)])
+Ptr = np.array(Ptr)
+n_b, n_m = int((ytr == 1).sum()), int((ytr == 0).sum())
+prior = math.log(n_b / n_m)
+print(f'  training tumors: {n_b} benign, {n_m} malignant; prior log-odds ln({n_b}/{n_m}) = {prior:.4f}')
+assert (n_b, n_m) == (250, 148)
+sym = np.array([wts[k] * np.where(P[k] == 1, 1, -1) for k in range(5)])
+score_sym = sym.sum(0)
+err_sym = int(((score_sym > 0).astype(int) != yte).sum())
+err_sym_prior = int(((score_sym + prior > 0).astype(int) != yte).sum())
+# class-dependent: log P(vote | benign) - log P(vote | malignant), estimated on the training tumors
+llr_b, llr_m = [], []
+for k in range(5):
+    a_bb = np.mean(Ptr[k][ytr == 1] == 1)   # votes benign given benign (specificity for malignant)
+    a_bm = np.mean(Ptr[k][ytr == 0] == 1)   # votes benign given malignant
+    llr_b.append(math.log(a_bb / a_bm))
+    llr_m.append(math.log((1 - a_bb) / (1 - a_bm)))
+    print(f'  {chosen[k]}: P(votes benign | benign) {a_bb:.3f}, P(votes benign | malignant) {a_bm:.3f}; '
+          f'weight for a benign vote {llr_b[-1]:+.3f}, for a malignant vote {llr_m[-1]:+.3f}')
+score_nb = np.array([np.where(P[k] == 1, llr_b[k], llr_m[k]) for k in range(5)]).sum(0)
+err_nb_noprior = int(((score_nb > 0).astype(int) != yte).sum())
+err_nb = int(((score_nb + prior > 0).astype(int) != yte).sum())
+print(f'  symmetric weights: {err_sym} errors without the prior, {err_sym_prior} with it')
+print(f'  class-dependent weights: {err_nb_noprior} errors without the prior, {err_nb} with it')
+assert err_sym == 14 and err_sym_prior == 14 and err_nb_noprior == 12 and err_nb == 15
+assert rnd(prior, 4) == 0.5242
+# no symmetric vote total lies within the prior of zero, so adding the prior flips no decision
+assert not np.any((score_sym > -prior) & (score_sym <= 0)) and not np.any(np.abs(score_sym) < prior)
+# the strong stumps call few benign training tumors malignant: 2.8% and 2.4%
+assert [rnd(100 * np.mean(Ptr[k][ytr == 1] == 0), 1) for k in (0, 1)] == [2.8, 2.4]
+assert [rnd(v, 3) for v in llr_b] == [1.878, 1.837, 1.027, 0.836, 1.738]
+assert [rnd(v, 3) for v in llr_m] == [-3.415, -3.561, -1.026, -0.986, -1.316]
+wp2 = {'prior': prior, 'sym_prior': err_sym_prior, 'nb': err_nb, 'nb_noprior': err_nb_noprior,
+       'llr_b': llr_b, 'llr_m': llr_m}
+
+# Worked problem 3: when does the average of two models beat the better one?
+# MSE(avg) = (E1 + E2)/2 - D/4 with D the mean squared difference of the two predictions, so the
+# average beats the better model (E1 <= E2) exactly when D > 2 (E2 - E1).
+print('Problem 3: averaging two models on the diabetes test patients')
+yte = yte_d
+E = [float(np.mean((fs[k] - yte) ** 2)) for k in range(3)]
+wp3 = {}
+for a, b in ((0, 1), (0, 2), (1, 2)):
+    D = float(np.mean((fs[a] - fs[b]) ** 2))
+    avg = float(np.mean(((fs[a] + fs[b]) / 2 - yte) ** 2))
+    assert abs(avg - ((E[a] + E[b]) / 2 - D / 4)) < 1e-6
+    lo, hi = min(E[a], E[b]), max(E[a], E[b])
+    beats = D > 2 * (hi - lo)
+    assert beats == (avg < lo)
+    ea, eb = fs[a] - yte, fs[b] - yte
+    C = float(np.mean(ea * eb))
+    w = (E[b] - C) / (E[a] + E[b] - 2 * C)
+    best = float(np.mean((w * fs[a] + (1 - w) * fs[b] - yte) ** 2))
+    names3 = list(models)
+    wp3[(a, b)] = (D, avg, 2 * (hi - lo), w, best)
+    print(f'  {names3[a]} + {names3[b]}: D = {D:.1f}, 2(E2 - E1) = {2 * (hi - lo):.1f}, average MSE {avg:.1f} '
+          f'(better model {lo:.1f}); beats it: {beats}; best weight on the first {w:.3f}, MSE {best:.1f}')
+assert rnd(wp3[(0, 1)][0], 1) == 487.6 and rnd(wp3[(0, 1)][2], 1) == 175.0 and rnd(wp3[(0, 1)][1], 1) == 3008.0
+assert rnd(wp3[(0, 1)][3], 3) == 0.590 and rnd(wp3[(0, 1)][4], 1) == 3004.1
+assert rnd(wp3[(0, 2)][0], 1) == 1436.9 and rnd(wp3[(0, 2)][2], 1) == 2402.7 and rnd(wp3[(0, 2)][1], 1) == 3327.6
+assert rnd(wp3[(0, 2)][3], 3) == 0.918 and rnd(wp3[(0, 2)][4], 1) == 3076.5
+print('Review pass checks passed.')

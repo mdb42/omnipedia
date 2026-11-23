@@ -146,3 +146,70 @@ print(f'  smallest distance between the two tight clusters {d_gap:.3f}')
 out['density'] = {'X': V, 'y': yv, 'L': vd}
 
 save('dbscan-outlier-detection', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from scipy.cluster.hierarchy import fcluster, linkage  # noqa: E402
+
+n_f = len(F)
+print(f'  waiting times {F[:, 1].min():g} to {F[:, 1].max():g} min; eruptions {F[:, 0].min():g} to {F[:, 0].max():g} min')
+assert (F[:, 1].min(), F[:, 1].max(), F[:, 0].min(), F[:, 0].max()) == (43.0, 96.0, 1.6, 5.1)
+# rings: each Eps tested from 0.15 to 0.25 recovers them exactly (stated for the tested values only)
+Xr, yr = make_circles(400, noise=0.05, factor=0.45, random_state=742)
+assert all(ari(yr, DBSCAN(eps=e, min_samples=4).fit(Xr).labels_) == 1.0 for e in (0.15, 0.2, 0.25))
+
+# Worked problem 1: MinPts = 2 is single-link clustering cut at height Eps
+print('  WP1: DBSCAN with MinPts = 2 against single linkage cut at Eps (standardized Old Faithful)')
+H = linkage(Z, 'single')
+wp1 = {}
+for eps in (0.1, 0.15, 0.2, 0.25, 0.35):
+    L2 = DBSCAN(eps=eps, min_samples=2).fit(Z).labels_
+    c = fcluster(H, t=eps, criterion='distance')
+    single = np.bincount(c)[c] == 1
+    same_noise = bool(np.array_equal(single, L2 == -1))
+    agree = ari(L2[L2 >= 0], c[~single])
+    wp1[eps] = (int(L2.max() + 1), int((L2 == -1).sum()))
+    print(f'    Eps {eps}: DBSCAN {wp1[eps][0]} clusters, {wp1[eps][1]} noise; singletons = noise {same_noise}; '
+          f'ARI on the rest {agree:.3f}')
+    assert same_noise and agree == 1.0
+    core2 = DBSCAN(eps=eps, min_samples=2).fit(Z).core_sample_indices_
+    assert len(core2) == int((L2 >= 0).sum())          # no border points when MinPts = 2
+assert wp1 == {0.1: (26, 44), 0.15: (11, 26), 0.2: (6, 8), 0.25: (4, 4), 0.35: (2, 1)}
+
+# Worked problem 2: what the processing order can change on Old Faithful
+print('  WP2: border points at Eps 0.35 and the clusters whose core points reach them')
+dbf = DBSCAN(eps=EPS_F, min_samples=4).fit(Z)
+Lf = dbf.labels_
+core = np.zeros(n_f, bool)
+core[dbf.core_sample_indices_] = True
+Df = cdist(Z, Z)
+reach_counts = []
+for j in np.where(~core & (Lf >= 0))[0]:
+    reach = sorted({int(Lf[i]) for i in np.where(core & (Df[j] <= EPS_F))[0]})
+    reach_counts.append(len(reach))
+    print(f'    border eruption {F[j, 0]:g} min, wait {F[j, 1]:g} min: reached by cluster(s) {reach}')
+assert len(reach_counts) == 6 and all(r == 1 for r in reach_counts)
+changed = 0
+for s in range(30):
+    perm = np.random.default_rng(s).permutation(n_f)
+    Lp = np.empty(n_f, int)
+    Lp[perm] = DBSCAN(eps=EPS_F, min_samples=4).fit(Z[perm]).labels_
+    changed += int(ari(Lf, Lp) < 1 or not np.array_equal(Lp == -1, Lf == -1))
+print(f'    random orders (seeds 0-29) that change any assignment: {changed}')
+assert changed == 0
+
+# Worked problem 3: the k-distance plot counts non-core points, an upper bound on noise
+print('  WP3: points with 3-NN distance above Eps, non-core points and noise points')
+d3 = NearestNeighbors(n_neighbors=4).fit(Z).kneighbors(Z)[0][:, -1]
+wp3 = {}
+for eps in (0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5):
+    dbe = DBSCAN(eps=eps, min_samples=4).fit(Z)
+    noncore = n_f - len(dbe.core_sample_indices_)
+    above = int((d3 > eps).sum())
+    noise = int((dbe.labels_ == -1).sum())
+    wp3[eps] = (above, noncore, noise)
+    print(f'    Eps {eps}: 3-NN distance > Eps {above}, non-core {noncore}, noise {noise}')
+    assert above == noncore and noise <= noncore
+assert wp3 == {0.15: (67, 67, 43), 0.2: (31, 31, 16), 0.25: (19, 19, 6), 0.3: (15, 15, 3),
+               0.35: (7, 7, 1), 0.4: (6, 6, 0), 0.5: (1, 1, 0)}
+print('  review pass: all asserts passed')

@@ -15,9 +15,10 @@ ten uniform inputs of which five are irrelevant (generated here with numpy, seed
    (500 trees, three forest seeds averaged).
 4. Correlation and variance, measured: Friedman #1 with 200 independent training sets of n = 200 and
    500 fixed test points. For m = 1, 2, 3, 5, 7, 10 and B = 100 trees: the variance of one tree's
-   prediction, the correlation between two trees' predictions (both over training sets and the
-   forests' own randomness), the variance of the forest's average and the value
-   rho sigma^2 + (1 - rho) sigma^2 / B predicted from them, the squared bias, and the test MSE.
+   prediction and the correlation between two trees' predictions (over training sets and the forests'
+   own randomness), estimated from all 100 trees of every forest; the variance of the forest's average;
+   the check of rho sigma^2 + (1 - rho) sigma^2 / B on forests of the first 10 trees; the squared bias,
+   and the test MSE.
 5. Variable importance on breast cancer: mean decrease in Gini impurity, and permutation importance
    on the 30% test split (10 repeats, random_state=0).
 6. Regression on the diabetes data: 10-fold CV R squared (KFold shuffled, random_state=0, the folds
@@ -25,7 +26,10 @@ ten uniform inputs of which five are irrelevant (generated here with numpy, seed
    their out-of-bag R squared.
 Writes data/random-forests.json for tools/figures/random-forests.py.
 
-Run: python tools/experiments/data-science/random-forests.py   (takes a few minutes)
+Run with the system Python and scikit-learn 1.6.1, which produced the article's numbers:
+    python tools/experiments/data-science/random-forests.py   (takes a few minutes)
+The repository .venv has scikit-learn 1.5.2, whose forests differ slightly; some rounded values change
+and the review asserts fail there.
 """
 import os
 import sys
@@ -127,36 +131,44 @@ rng = np.random.default_rng(2024)
 Xt, ft = friedman1(rng, 500)
 R, ntr, B = 200, 200, 100
 mlist = [1, 2, 3, 5, 7, 10]
-res = {m: {'t': [], 'avg': []} for m in mlist}
+res = {m: {'t': [], 'avg': [], 'w': []} for m in mlist}
 for r in range(R):
     Z, f = friedman1(rng, ntr)
     yz = f + rng.normal(0, 1, ntr)
     for m in mlist:
         model = RandomForestRegressor(n_estimators=B, max_features=m, random_state=r, n_jobs=-1).fit(Z, yz)
         P = np.array([e.predict(Xt) for e in model.estimators_])  # B x 500
-        res[m]['t'].append(P[:20])  # 20 trees = 10 pairs, enough for the correlation
+        res[m]['t'].append(P[:10])                   # the first 10 trees, for the check at B = 10
         res[m]['avg'].append(P.mean(axis=0))
+        res[m]['w'].append(P.var(axis=0, ddof=1))  # spread of the 100 trees within this training set
+# Estimates from all 100 trees of every forest (review pass, Nov 2026; the first version used 10 pairs of trees):
+#   W(x)       = mean over training sets of the within-forest variance   (estimates E[Var(T | Z)])
+#   Var_Z(A)   = variance over training sets of the 100-tree average     (the measured forest variance)
+#   C(x)       = Var_Z(A) - W / B                                         (estimates Cov(T_b, T_b') = Var_Z E[T | Z])
+#   sigma^2(x) = C + W,  rho = mean C / mean sigma^2,  floor = mean C.
+# With these estimates rho sigma^2 + (1 - rho) sigma^2 / B equals the measured variance at B = 100 by construction,
+# so the formula is checked instead at B = 10, on the average of each forest's first 10 trees.
 rows = []
 for m in mlist:
-    Tp = np.array(res[m]['t'])  # R x 20 x 500
+    T10 = np.array(res[m]['t'])  # R x 10 x 500
     A = np.array(res[m]['avg'])  # R x 500
-    sig2 = Tp.var(axis=0, ddof=1).mean()  # variance over training sets, averaged over trees and points
-    cov = np.mean([((Tp[:, 2 * k] - Tp[:, 2 * k].mean(0)) * (Tp[:, 2 * k + 1] - Tp[:, 2 * k + 1].mean(0))).sum(0) / (R - 1)
-                   for k in range(10)], axis=0)  # per point
-    var_pt = Tp.var(axis=0, ddof=1).mean(axis=0)
-    rho_pt = cov / var_pt
-    rho = float((cov.mean()) / var_pt.mean())
-    pred = float((rho_pt * var_pt + (1 - rho_pt) * var_pt / B).mean())
-    vf = float(A.var(axis=0, ddof=1).mean())
+    W = np.array(res[m]['w']).mean(axis=0)
+    VA = A.var(axis=0, ddof=1)
+    Cv = VA - W / B
+    s2_pt = Cv + W
+    sig2 = float(s2_pt.mean())
+    rho = float(Cv.mean() / s2_pt.mean())
+    vf = float(VA.mean())
+    var10 = float(T10.mean(axis=1).var(axis=0, ddof=1).mean())
+    pred10 = float((Cv + W / 10).mean())
     bias2 = float(((A.mean(axis=0) - ft) ** 2).mean())
-    tree_bias2 = float(((Tp.mean(axis=(0, 1)) - ft) ** 2).mean())
     mse = bias2 + vf + 1.0
-    tree_mse = tree_bias2 + float(var_pt.mean()) + 1.0
-    rows.append({'m': m, 'sigma2': float(sig2), 'rho': rho, 'var_forest': vf, 'var_pred': pred, 'floor': rho * float(sig2),
-                 'bias2': bias2, 'mse': mse, 'tree_mse': tree_mse})
-    print(f'  m = {m:2d}: tree variance {sig2:6.2f}, correlation {rho:.3f}, forest variance {vf:5.2f} '
-          f'(predicted {pred:5.2f}; floor rho*sigma^2 {rho * sig2:5.2f}), squared bias {bias2:5.2f}, '
-          f'expected test MSE {mse:5.2f} (one tree {tree_mse:5.2f})')
+    tree_mse = bias2 + sig2 + 1.0  # a single tree has the forest's expected prediction, so the same bias
+    rows.append({'m': m, 'sigma2': sig2, 'rho': rho, 'var_forest': vf, 'var10': var10, 'pred10': pred10,
+                 'floor': float(Cv.mean()), 'bias2': bias2, 'mse': mse, 'tree_mse': tree_mse})
+    print(f'  m = {m:2d}: tree variance {sig2:6.2f}, correlation {rho:.4f}, floor rho*sigma^2 {Cv.mean():5.3f}, '
+          f'forest variance {vf:5.3f}; 10-tree forests: measured {var10:5.3f}, formula {pred10:5.3f}; '
+          f'squared bias {bias2:5.2f}, expected test MSE {mse:5.2f} (one tree {tree_mse:5.2f})')
 out['corr'] = rows
 print(f'  variance of y in the test points: {ft.var() + 1:.2f} (signal {ft.var():.2f} + noise 1)')
 
@@ -191,3 +203,166 @@ for m in (10, 3, 1):
 out['diab'] = {str(k): v for k, v in reg.items()}
 
 save('random-forests', out)
+
+# ---- Review pass (Nov 2026) ----
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+import sklearn  # noqa: E402
+
+assert sklearn.__version__ == '1.6.1', 'run with the system Python (scikit-learn 1.6.1); see the docstring'
+
+
+def rhu(x, d):
+    """Round half up from the exact value of x (a Fraction or a float) to d decimals."""
+    q = Decimal(1).scaleb(-d)
+    if isinstance(x, Fraction):
+        return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP))
+    return float(Decimal(x).quantize(q, rounding=ROUND_HALF_UP))
+
+
+
+
+# Numbers already on the page
+assert rhu(Fraction(9, 10) ** 10, 4) == 0.3487 and rhu(Fraction(568, 569) ** 569, 4) == 0.3676
+assert rhu(float(oob_count.mean()), 1) == 183.5 and (oob_count.min(), oob_count.max()) == (149, 224)
+assert rhu(float(cv_tree), 3) == 0.923 and rhu(float(cv_bag), 3) == 0.961 and rhu(float(cv_rf), 3) == 0.961
+assert len(roots) == 19 and roots['worst perimeter'] == 72 and len(broots) == 5 and broots['worst perimeter'] == 207
+R_ = {r['m']: r for r in rows}
+assert [rhu(R_[m]['mse'], 2) for m in mlist] == [10.59, 7.79, 6.70, 6.03, 5.98, 6.10]
+assert [rhu(R_[m]['bias2'], 2) for m in mlist] == [8.88, 6.04, 4.91, 4.07, 3.86, 3.78]
+assert [rhu(R_[m]['var_forest'], 2) for m in mlist] == [0.70, 0.75, 0.80, 0.96, 1.12, 1.32]
+print('table (all 100 trees per forest): m, sigma^2, rho, floor, forest variance, 10-tree measured, 10-tree formula, '
+      'one-tree MSE')
+for m in mlist:
+    r = R_[m]
+    print(f'  {m:2d}  {r["sigma2"]:.2f}  {r["rho"]:.3f}  {r["floor"]:.2f}  {r["var_forest"]:.2f}  {r["var10"]:.2f}  '
+          f'{r["pred10"]:.2f}  {r["tree_mse"]:.2f}')
+
+assert [rhu(R_[m]['sigma2'], 2) for m in mlist] == [20.50, 17.39, 15.33, 12.81, 11.62, 10.86]
+assert [rhu(R_[m]['rho'], 3) for m in mlist] == [0.025, 0.034, 0.042, 0.066, 0.087, 0.112]
+assert [rhu(R_[m]['floor'], 2) for m in mlist] == [0.50, 0.58, 0.65, 0.84, 1.01, 1.22]
+assert [rhu(R_[m]['var10'], 2) for m in mlist] == [2.51, 2.26, 2.10, 2.06, 2.07, 2.22]
+assert [rhu(R_[m]['pred10'], 2) for m in mlist] == [2.50, 2.26, 2.12, 2.04, 2.07, 2.18]
+assert max(abs(R_[m]['var10'] - R_[m]['pred10']) for m in mlist) < 0.04
+assert rhu(R_[10]['tree_mse'], 2) == 15.64 and rhu(R_[1]['tree_mse'], 2) == 30.38
+
+# Problem 1: how many trees vote out of bag for a case. Each tree leaves a case out independently with
+# probability q = (1 - 1/n)^n, so the count is Binomial(B, q).
+print('-- Problem 1: out-of-bag counts --')
+q569 = (1 - 1 / 569) ** 569
+mean_b, sd_b = 500 * q569, np.sqrt(500 * q569 * (1 - q569))
+print(f'all 569 tumors, B = 500: expected {mean_b:.2f} out-of-bag trees per tumor (sd {sd_b:.2f}); '
+      f'observed mean {oob_count.mean():.2f}, range {oob_count.min():.0f} to {oob_count.max():.0f}, '
+      f'sd {oob_count.std(ddof=1):.2f}; z of the extremes {(oob_count.min() - mean_b) / sd_b:.2f}, '
+      f'{(oob_count.max() - mean_b) / sd_b:.2f}')
+assert rhu(mean_b, 1) == 183.8 and rhu(sd_b, 1) == 10.8 and rhu(q569, 4) == 0.3676
+assert rhu(float((mean_b - oob_count.min()) / sd_b), 1) == 3.2 and rhu(float((oob_count.max() - mean_b) / sd_b), 1) == 3.7
+assert rhu(float(oob_count.std(ddof=1)), 1) == 9.9
+# the spread across tumors depends on the forest's seed: the same count for forest seeds 0 to 39 (trees of
+# depth 1 suffice, since the bootstrap samples depend only on the seeds)
+spreads = []
+for sd_seed in range(40):
+    fr = RandomForestClassifier(n_estimators=500, max_depth=1, random_state=sd_seed, n_jobs=-1).fit(X, y)
+    cc = np.zeros(n)
+    for est in fr.estimators_:
+        cc[_generate_unsampled_indices(est.random_state, n, nb)] += 1
+    spreads.append(float(cc.std(ddof=1)))
+    if sd_seed == 0:
+        assert (cc == oob_count).all()  # seed 0 is the article's forest
+spreads = np.array(spreads)
+# the covariance of two tumors' indicators in one tree, and its effect on the expected spread
+cov_pair = (1 - 2 / 569) ** 569 - (1 - 1 / 569) ** (2 * 569)
+print(f'  spread across tumors, forest seeds 0 to 39: min {spreads.min():.2f}, median {np.median(spreads):.2f}, '
+      f'max {spreads.max():.2f}; covariance per pair of tumors over 500 trees {500 * cov_pair:.3f}')
+assert rhu(float(spreads.min()), 1) == 9.9 and rhu(float(np.median(spreads)), 1) == 10.8
+assert rhu(float(spreads.max()), 1) == 11.5 and spreads.argmin() == 0 and rhu(500 * cov_pair, 2) == -0.12
+P1s = {'min': float(spreads.min()), 'med': float(np.median(spreads)), 'max': float(spreads.max()), 'cov': 500 * cov_pair}
+q398 = (1 - 1 / 398) ** 398
+for Bq in (5, 10, 25):
+    print(f'  training set of 398, B = {Bq}: P(no out-of-bag tree) = (1 - q)^B = {(1 - q398) ** Bq:.4f}, '
+          f'expected {398 * (1 - q398) ** Bq:.1f} tumors without an OOB prediction')
+m5 = RandomForestClassifier(n_estimators=5, max_features='sqrt', oob_score=True, random_state=0).fit(Xtr, ytr)
+cnt5 = np.zeros(len(ytr))
+for est in m5.estimators_:
+    cnt5[_generate_unsampled_indices(est.random_state, len(ytr), _get_n_samples_bootstrap(len(ytr), None))] += 1
+none5 = int((cnt5 == 0).sum())
+one2 = int(((cnt5 >= 1) & (cnt5 <= 2)).sum())
+print(f'  the 5-tree forest of the figure: {none5} training tumors have no out-of-bag tree, {one2} have one or two')
+assert rhu(1 / (1 - q398) ** 25, -3) == 94000
+assert rhu((1 - q398) ** 5, 4) == 0.1013 and rhu(398 * (1 - q398) ** 5, 0) == 40 and none5 == 36 and one2 == 262
+assert abs((1 - m5.oob_score_) - curves['forest']['oob'][0]) < 1e-12 and rhu(1 - m5.oob_score_, 3) == 0.126
+# scikit-learn 1.6.1 gives a case with no out-of-bag tree an all-zero vote, which predicts the first class
+# (malignant); those cases are scored all the same
+od = m5.oob_decision_function_
+unscored = cnt5 == 0
+wrong_unscored = int((ytr[unscored] != 0).sum())
+scored_err = float((od[~unscored].argmax(1) != ytr[~unscored]).mean())
+tot_err = int((od.argmax(1) != ytr).sum())
+print(f'  B = 5: OOB error {1 - m5.oob_score_:.3f} = {tot_err} of {len(ytr)}; the {none5} unscored tumors are all called '
+      f'malignant and {wrong_unscored} of them are benign; error on the {int((~unscored).sum())} scored tumors '
+      f'{scored_err:.3f}')
+assert tot_err == round((1 - m5.oob_score_) * len(ytr)) == 50 and wrong_unscored == 22
+assert rhu(scored_err, 3) == 0.077 and int((~unscored).sum()) == 362 and rhu(float(curves['forest']['test'][0]), 3) == 0.058
+
+# Problem 2: how many trees are enough? The resampling part (1 - rho) sigma^2 / B is at most a share r
+# of the floor rho sigma^2 when B >= (1 - rho) / (r rho); B is a whole number, so take the ceiling.
+print('-- Problem 2: trees needed to bring the forest within 5% of its floor --')
+need = {}
+for m in mlist:
+    rho_, s2 = R_[m]['rho'], R_[m]['sigma2']
+    need[m] = math.ceil((1 - rho_) / (0.05 * rho_))
+    part100 = (1 - rho_) * s2 / 100
+    print(f'  m = {m:2d}: rho {rho_:.4f}, resampling part at B = 100: {part100:.3f} ({part100 / (rho_ * s2):.2f} of the '
+          f'floor {rho_ * s2:.3f}); smallest B for 5%: {need[m]} ((1 - rho)/(0.05 rho) = {(1 - rho_) / (0.05 * rho_):.2f})')
+# with infinitely many trees the forest variance is the floor; the squared bias is unchanged, since the
+# expected forest prediction is the expected tree prediction
+inf_mse = {m: R_[m]['bias2'] + R_[m]['floor'] + 1.0 for m in mlist}
+print(f'  expected test MSE with infinitely many trees: {[(m, round(v, 2)) for m, v in inf_mse.items()]}')
+# a bootstrap over the 200 training sets (shared by all m) for the difference between m = 5 and m = 7
+brs = np.random.default_rng(11)
+A5, A7 = np.array(res[5]['avg']), np.array(res[7]['avg'])
+W5, W7 = np.array(res[5]['w']), np.array(res[7]['w'])
+
+
+def inf_err(Ab, Wb):
+    return float(((Ab.mean(0) - ft) ** 2).mean() + (Ab.var(0, ddof=1) - Wb.mean(0) / B).mean() + 1.0)
+
+
+diffs = []
+for _ in range(500):
+    ii = brs.integers(0, R, R)
+    diffs.append(inf_err(A5[ii], W5[ii]) - inf_err(A7[ii], W7[ii]))
+diffs = np.array(diffs)
+d57 = inf_mse[5] - inf_mse[7]
+print(f'  m = 5 minus m = 7, infinitely many trees: {d57:.3f}, bootstrap standard error {diffs.std(ddof=1):.3f}')
+assert need[1] == 792 and need[10] == 158
+assert rhu((1 - R_[1]['rho']) * R_[1]['sigma2'] / 100, 3) == 0.200 and rhu(R_[1]['floor'], 2) == 0.50
+assert rhu((1 - R_[1]['rho']) / (100 * R_[1]['rho']), 2) == 0.40 and rhu((1 - R_[10]['rho']) / (100 * R_[10]['rho']), 2) == 0.08
+assert [rhu(inf_mse[m], 2) for m in mlist] == [10.39, 7.62, 6.56, 5.91, 5.88, 6.00]
+assert rhu(100 * d57 / inf_mse[7], 1) == 0.6 and rhu(d57, 3) == 0.035 and rhu(float(diffs.std(ddof=1)), 3) == 0.014
+P2 = {'need': need, 'inf': inf_mse, 'd57': d57, 'se57': float(diffs.std(ddof=1))}
+
+# Problem 3: permuting the three size measurements together
+print('-- Problem 3: grouped permutation importance --')
+base = rf_tr.score(Xte, yte)
+groups = {'worst radius': ['worst radius'], 'worst perimeter': ['worst perimeter'], 'worst area': ['worst area'],
+          'all three': ['worst radius', 'worst perimeter', 'worst area']}
+grp = {}
+for gname, cols in groups.items():
+    idx = [F.index(c) for c in cols]
+    rs = np.random.default_rng(0)
+    drops = []
+    for _ in range(10):
+        Xp = Xte.copy()
+        perm = rs.permutation(len(yte))
+        Xp[:, idx] = Xte[perm][:, idx]   # one permutation of the rows for every column of the group
+        drops.append(base - rf_tr.score(Xp, yte))
+    grp[gname] = (float(np.mean(drops)), float(np.std(drops)))
+    print(f'  {gname:16s}: drop in test accuracy {np.mean(drops):.4f} (sd {np.std(drops):.4f})')
+assert [rhu(grp[k][0], 4) for k in ('worst radius', 'worst perimeter', 'worst area', 'all three')] == \
+    [0.0234, 0.0146, 0.0211, 0.1749]
+assert rhu(grp['all three'][0] / grp['worst radius'][0], 1) == 7.5
+P3 = grp

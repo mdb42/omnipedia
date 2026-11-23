@@ -146,3 +146,110 @@ for c in range(3):
     print(f'  cultivar {c + 1}: n {int((y == c).sum())}, mean scores {m.round(3)}')
 
 save('principal-component-analysis', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+
+from scipy.linalg import subspace_angles  # noqa: E402
+
+
+def rh(v, d):
+    """Round half up at d decimals."""
+    return float(Decimal(repr(float(v))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# scikit-learn's default solver on these data (version-dependent; 'covariance_eigh' was added in 1.5)
+import sklearn  # noqa: E402
+
+solver = PCA().fit(StandardScaler().fit_transform(X))._fit_svd_solver
+print(f'  scikit-learn {sklearn.__version__}: svd_solver="auto" chose {solver!r} for a {n} x {p} matrix')
+assert solver == 'covariance_eigh'
+# the reconstruction identity behind the "variance kept + error" decomposition, per instance
+assert np.allclose((Z ** 2).sum(1), (T ** 2).sum(1))
+
+# Worked problem 1: Pearson's line against the two regression lines (two standardized inputs)
+print('  WP1: closest line versus regression lines, total phenols (x) and flavanoids (y), standardized')
+zx, zy = Z2[:, 0], Z2[:, 1]
+
+
+def perp_var(theta):
+    """Variance of the perpendicular distances from the points to the line through 0 at angle theta."""
+    return float(np.var(-np.sin(theta) * zx + np.cos(theta) * zy, ddof=1))
+
+
+def vert_var(slope):
+    return float(np.var(zy - slope * zx, ddof=1))
+
+
+lines = {'PC1': 1.0, 'y on x': r, 'x on y': 1 / r}
+wp1 = {}
+for nm, b in lines.items():
+    th = np.arctan(b)
+    wp1[nm] = (perp_var(th), vert_var(b))
+    print(f'    {nm}: slope {b:.4f}, angle {np.degrees(th):.2f} deg, mean squared perpendicular distance {wp1[nm][0]:.4f}, '
+          f'vertical {wp1[nm][1]:.4f}')
+assert rh(wp1['PC1'][0], 4) == 0.1354 and abs(wp1['PC1'][0] - (1 - r)) < 1e-12
+assert abs(wp1['y on x'][0] - (1 - r ** 2) / (1 + r ** 2)) < 1e-12 and rh(wp1['y on x'][0], 4) == 0.1445
+assert abs(wp1['y on x'][1] - (1 - r ** 2)) < 1e-12 and rh(wp1['y on x'][1], 4) == 0.2525
+assert abs(wp1['PC1'][1] - 2 * (1 - r)) < 1e-12 and rh(wp1['PC1'][1], 4) == 0.2709
+assert rh(1 / r, 4) == 1.1567 and rh(wp1['x on y'][1], 4) == 0.3378 and rh(np.degrees(np.arctan(r)), 2) == 40.85
+grid = np.linspace(0, np.pi, 100001)
+pv = np.array([1 - r * np.sin(2 * t) for t in grid])          # closed form of perp_var
+assert abs(grid[pv.argmin()] - np.pi / 4) < 1e-4
+
+# Worked problem 2: covariance-matrix PCA when proline is recorded in grams per liter
+print('  WP2: covariance PCA, proline in mg/L against g/L; correlation PCA in both')
+Xg = X.copy()
+Xg[:, -1] = Xg[:, -1] / 1000
+wp2 = {}
+for nm, D in (('mg/L', X), ('g/L', Xg)):
+    S = np.cov(D.T)
+    e, U = np.linalg.eigh(S)
+    e, U = e[::-1], U[:, ::-1]
+    top1 = int(np.argmax(np.abs(U[:, 0])))
+    top2 = int(np.argmax(np.abs(U[:, 1])))
+    share = np.diag(S) / np.trace(S)
+    wp2[nm] = {'pve': e[:2] / e.sum(), 'top1': (names[top1], abs(U[top1, 0])), 'top2': (names[top2], abs(U[top2, 1])),
+               'share_mg': share[names.index('magnesium')], 'R': np.corrcoef(D.T)}
+    print(f'    {nm}: PVE {np.round(e[:2] / e.sum(), 4).tolist()}, PC1 mostly {names[top1]} ({abs(U[top1, 0]):.4f}), '
+          f'PC2 mostly {names[top2]} ({abs(U[top2, 1]):.4f}); magnesium share of total variance {wp2[nm]["share_mg"]:.4f}')
+assert wp2['g/L']['top1'][0] == 'magnesium' and rh(wp2['g/L']['top1'][1], 4) == 0.9989
+assert wp2['g/L']['top2'][0] == 'alcalinity of ash' and rh(wp2['g/L']['top2'][1], 4) == 0.9739
+assert [rh(v, 4) for v in wp2['g/L']['pve']] == [0.9091, 0.0514] and rh(wp2['g/L']['share_mg'], 4) == 0.9071
+assert wp2['mg/L']['top1'][0] == 'proline' and wp2['mg/L']['top2'][0] == 'magnesium'
+Sg = np.cov(Xg.T)
+eg, Ug = np.linalg.eigh(Sg)
+Ug = Ug[:, ::-1]
+pro_share = Sg[-1, -1] / np.trace(Sg)
+print(f'    g/L: proline share of total variance {pro_share:.4f}, |weights| on PC1, PC2 {abs(Ug[-1, 0]):.3f}, {abs(Ug[-1, 1]):.3f}')
+assert rh(pro_share * 100, 2) == 0.04 and rh(abs(Ug[-1, 0]), 3) == 0.009 and rh(abs(Ug[-1, 1]), 3) == 0.039
+assert rh(sd[-1] ** 2 / 1e6, 3) == 0.099 and rh(sd[-1] ** 2, 1) == 99166.7
+assert np.abs(wp2['mg/L']['R'] - wp2['g/L']['R']).max() < 1e-12      # correlation PCA unchanged
+
+# Worked problem 3: one data-entry error (wine 1's proline recorded ten times too large)
+print('  WP3: wine 1 proline 1065 -> 10650, correlation-matrix PCA')
+Xe = X.copy()
+Xe[0, -1] *= 10
+Ze = (Xe - Xe.mean(0)) / Xe.std(0, ddof=1)
+ee, Ve = np.linalg.eigh(np.corrcoef(Xe.T))
+ee, Ve = ee[::-1], Ve[:, ::-1]
+ang = np.degrees(subspace_angles(V[:, :2], Ve[:, :2]))
+kp = int(np.argmax(np.abs(Ve[-1, :])))
+Te = Ze @ Ve
+share1 = Te[0, kp] ** 2 / (Te[:, kp] ** 2).sum()
+rmax_before = np.abs(R[-1, :-1]).max()
+rmax_after = np.abs(np.corrcoef(Xe.T)[-1, :-1]).max()
+print(f'    wine 1 standardized proline {Ze[0, -1]:.2f}, its share of proline variance {Ze[0, -1] ** 2 / (n - 1):.3f}')
+print(f'    largest |correlation| of proline with another input {rmax_before:.3f} -> {rmax_after:.3f}')
+print(f'    eigenvalues 1-3 {ee[:3].round(3).tolist()}, PVE of two {ee[:2].sum() / p:.4f}; '
+      f'angles between the old and new PC1-PC2 planes {ang.round(2).tolist()} deg')
+print(f'    |proline loading| on PC1 {abs(V[-1, 0]):.3f} -> {abs(Ve[-1, 0]):.3f}; largest now on PC{kp + 1} '
+      f'({abs(Ve[-1, kp]):.3f}), where wine 1 has score {abs(Te[0, kp]):.2f} and {share1:.3f} of the sum of squares')
+assert rh(Ze[0, -1], 2) == 12.22 and rh(Ze[0, -1] ** 2 / (n - 1), 3) == 0.843
+assert rh(rmax_before, 3) == 0.644 and rh(rmax_after, 3) == 0.353
+assert [rh(v, 3) for v in ee[:3]] == [4.502, 2.304, 1.435] and rh(ee[:2].sum() / p, 4) == 0.5236
+assert [rh(v, 2) for v in sorted(ang, reverse=True)] == [8.72, 1.2]
+assert rh(abs(V[-1, 0]), 3) == 0.287 and rh(abs(Ve[-1, 0]), 3) == 0.174
+assert kp == 5 and rh(abs(Ve[-1, kp]), 3) == 0.652 and rh(abs(Te[0, kp]), 2) == 7.53 and rh(share1, 2) == 0.44
+print('  review pass: all asserts passed')

@@ -198,3 +198,73 @@ out['sim'] = dict(rules=sim, full=float(np.mean(pe_full)), true=float(np.mean(pe
                   drop_x2=drop_x2)
 
 save('model-selection', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+from scipy.stats import norm  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: adding S6 to the best seven-input model (the best eight are nested here).
+Xd, yd, _ = diabetes()
+nd = len(yd)
+bs = best_subsets(Xd, yd)
+s7, s8 = bs[7][0], bs[8][0]
+assert set(s7) < set(s8) and [LABELS[j] for j in set(s8) - set(s7)] == ['S6']
+rss7, rss8 = bs[7][2], bs[8][2]
+df8 = nd - 9
+t2 = (rss7 - rss8) / (rss8 / df8)
+A8 = np.column_stack([np.ones(nd), Xd[:, list(s8)]])
+b8 = np.linalg.lstsq(A8, yd, rcond=None)[0]
+cov8 = rss8 / df8 * np.linalg.inv(A8.T @ A8)
+j6 = 1 + list(s8).index(LABELS.index('S6'))
+t_direct = b8[j6] / math.sqrt(cov8[j6, j6])
+thr_aic = df8 * (math.exp(2 / nd) - 1)
+thr_bic = df8 * (math.exp(math.log(nd) / nd) - 1)
+adj7 = 1 - (rss7 / (nd - 8)) / (bs[0][2] / (nd - 1))
+adj8 = 1 - (rss8 / (nd - 9)) / (bs[0][2] / (nd - 1))
+aic7, aic8 = nd * math.log(rss7 / nd) + 2 * 9, nd * math.log(rss8 / nd) + 2 * 10
+print(f'Problem 1: RSS7 {rss7:.1f}, RSS8 {rss8:.1f}; t^2 {t2:.4f} (t of S6 {t_direct:+.4f}); '
+      f'AIC threshold {thr_aic:.4f}, BIC threshold {thr_bic:.3f}; adj R2 {adj7:.5f} -> {adj8:.5f}; AIC {aic7:.2f} -> {aic8:.2f}')
+assert abs(t2 - t_direct ** 2) < 1e-6
+assert rnd(t2, 3) == 1.059 and rnd(abs(t_direct), 3) == 1.029
+assert rnd(thr_aic, 3) == 1.964 and rnd(thr_bic, 2) == 6.01 and rnd(math.sqrt(thr_bic), 2) == 2.45
+assert adj8 > adj7 and aic8 > aic7 and rnd(aic7, 2) == 3536.98 and rnd(aic8, 2) == 3537.90
+
+# Problem 2: BIC weights from the BIC values of the eleven best-of-size models.
+bic = {k: nd * math.log(bs[k][2] / nd) + math.log(nd) * (k + 2) for k in range(11)}
+bmin = min(bic.values())
+w = {k: math.exp(-(v - bmin) / 2) for k, v in bic.items()}
+tot = math.fsum(w.values())
+post = {k: v / tot for k, v in w.items()}
+print('Problem 2: BIC - min: ' + ', '.join(f'{k}: {bic[k] - bmin:.2f}' for k in range(3, 11))
+      + f'; weights 5: {post[5]:.3f}, 6: {post[6]:.3f}, 7: {post[7]:.3f}')
+assert rnd(bic[6] - bmin, 2) == 0.43 and rnd(math.exp(-(bic[6] - bmin) / 2), 3) == 0.806
+assert rnd(post[5], 3) == 0.526 and rnd(post[6], 3) == 0.424 and rnd(post[7], 3) == 0.038
+assert rnd(bic[7] - bmin, 2) == 5.24 and rnd(bic[4] - bmin, 2) == 8.61
+
+# Problem 3: why the one-SE rule drops x2: the expected t statistic of x2 in the true model, n = 60.
+idx = [0, 1, 4]                                     # x1, x2, x5
+Sig = np.array([[0.5 ** abs(i - j) for j in idx] for i in idx])
+Sinv = np.linalg.inv(Sig)
+se2 = math.sqrt(9 * Sinv[1, 1] / 60)                 # large-sample: X'X / n -> Sigma, so Var(b2) ~ sigma^2 [Sigma^-1]_22 / n
+delta2 = 1.5 / se2
+p_below = {c_: norm.cdf(c_ - delta2) - norm.cdf(-c_ - delta2) for c_ in (1.0, math.sqrt(2), math.sqrt(math.log(60)))}
+print(f'Problem 3: [Sigma^-1]_22 {Sinv[1, 1]:.4f}; SE of b2 about {se2:.3f}; t about {delta2:.2f}; '
+      + '; '.join(f'P(|t| < {c_:.3f}) about {v:.3f}' for c_, v in p_below.items()))
+assert rnd(Sinv[1, 1], 4) == 1.3492 and rnd(se2, 3) == 0.450 and rnd(delta2, 2) == 3.33
+assert rnd(p_below[math.sqrt(math.log(60))], 3) == 0.095 and rnd(p_below[math.sqrt(2)], 3) == 0.027
+assert rnd(math.sqrt(math.log(60)), 2) == 2.02
+# the threshold on |t| that would drop x2 as often as the one-SE rule did (418 of 1,000 data sets)
+from scipy.optimize import brentq  # noqa: E402
+c_eq = brentq(lambda c_: norm.cdf(c_ - delta2) - norm.cdf(-c_ - delta2) - 0.418, 0.5, 6)
+print(f'  a threshold of |t| < {c_eq:.2f} would drop x2 in 41.8% of data sets')
+assert rnd(c_eq, 2) == 3.13
+assert rnd(w[7], 3) == 0.073 and rnd(w[4], 3) == 0.014 and rnd(1 / w[6], 2) == 1.24
+assert rnd(Sinv[1, 1] - 1, 2) == 0.35 and rnd(c_eq / math.sqrt(math.log(60)), 2) == 1.55
+print('review-pass asserts passed')

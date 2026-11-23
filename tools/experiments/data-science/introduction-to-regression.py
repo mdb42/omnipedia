@@ -71,3 +71,76 @@ save('introduction-to-regression', {
     'r': {nm: float(np.corrcoef(X[:, j], y)[0, 1]) for j, nm in enumerate(names)},
     'quartet': quartet,
 })
+
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+from math import fsum  # noqa: E402
+
+
+def rhu(v, d):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# Opening: the prediction at BMI 30 (answered in the first paragraph)
+assert rhu(b[0] + b[1] * 30, 1) == 189.2
+assert rhu(b[1], 1) == 10.2 and rhu(np.corrcoef(bmi, y)[0, 1], 3) == 0.586
+
+# Problem 1: the best constant under squared and under absolute error
+med = float(np.median(y))
+mae_med = fsum(np.abs(y - med)) / n
+mae_mean = fsum(np.abs(y - y.mean())) / n
+rss_med = fsum((y - med) ** 2)
+print(f'P1: mean {y.mean():.2f}, median {med}; MAE about the median {mae_med:.2f}, about the mean {mae_mean:.2f}; '
+      f'RSS about the median {rss_med:,.0f} = RSS about the mean + n (median - mean)^2 = '
+      f'{rss_mean + n * (med - y.mean()) ** 2:,.0f}')
+assert med == 140.5
+assert rhu(mae_med, 2) == 65.04 and rhu(mae_mean, 2) == 65.76
+assert rhu(rss_med, 0) == 2680829 and abs(rss_med - (rss_mean + n * (med - y.mean()) ** 2)) < 1e-6
+assert rhu(n * (med - y.mean()) ** 2, 0) == 59819
+# the sign changes of the absolute-error slope: below the median more points lie above, and vice versa
+assert (y < med).sum() == (y > med).sum() == 221
+
+# Problem 2: an extrapolation that no single input reveals (BMI and BP)
+bp = X[:, 3]
+A2 = np.column_stack([np.ones(n), bmi, bp])
+M2 = np.linalg.inv(A2.T @ A2)
+b2 = M2 @ A2.T @ y
+lev2 = np.einsum('ij,jk,ik->i', A2, M2, A2)
+x0 = np.array([1.0, 40.0, 70.0])
+h0 = float(x0 @ M2 @ x0)
+near = int(((np.abs(bmi - 40) <= 2) & (np.abs(bp - 70) <= 5)).sum())
+print(f'P2: BMI range {bmi.min()} to {bmi.max()}, BP range {bp.min()} to {bp.max()}; '
+      f'leverage of (BMI 40, BP 70) {h0:.4f}; largest leverage among the 442 {lev2.max():.4f}; '
+      f'mean leverage {lev2.mean():.4f} = 3/n; patients within 2 BMI units and 5 mm Hg: {near}; '
+      f'prediction {x0 @ b2:.1f}; r(BMI, BP) {np.corrcoef(bmi, bp)[0, 1]:.3f}')
+print(f'    standard error of the mean prediction there is {np.sqrt(h0 / lev2.mean()):.2f} times that at an average leverage')
+assert 18.0 <= 40 <= 42.2 and 62 <= 70 <= 133
+assert rhu(h0, 4) == 0.0480 and rhu(lev2.max(), 4) == 0.0426 and h0 > lev2.max()
+assert near == 0 and rhu(lev2.mean(), 4) == rhu(3 / n, 4)
+assert rhu(x0 @ b2, 1) == rhu(b2[0] + 40 * b2[1] + 70 * b2[2], 1)
+assert rhu(np.sqrt(h0 / lev2.mean()), 2) == 2.66
+
+# Problem 3: why Anscombe's four sets share the line and r (exact sums)
+for k, (ax, ay) in enumerate(anscombe_sets(), 1):
+    fx = [Fraction(str(v)) for v in ax]
+    fy = [Fraction(str(v)) for v in ay]
+    mx, my = sum(fx) / 11, sum(fy) / 11
+    sxx = sum((u - mx) ** 2 for u in fx)
+    sxy = sum((u - mx) * (v - my) for u, v in zip(fx, fy))
+    syy = sum((v - my) ** 2 for v in fy)
+    b1k = sxy / sxx
+    print(f'P3 set {k}: sum x {sum(fx)}, sum y {float(sum(fy)):.2f}, Sxx {float(sxx)}, Sxy {float(sxy):.4f}, '
+          f'Syy {float(syy):.4f}, slope {float(b1k):.4f}, intercept {float(my - b1k * mx):.4f}, '
+          f'r {float(sxy) / np.sqrt(float(sxx * syy)):.4f}')
+    assert sum(fx) == 99 and sxx == 110
+    assert rhu(float(b1k), 3) == 0.500 and rhu(float(my - b1k * mx), 2) == 3.00
+    assert rhu(float(sxy) / np.sqrt(float(sxx * syy)), 2) == 0.82
+
+# Problem 2 (revised after review): a new patient's prediction interval widens far less than the mean's
+pi_ratio = np.sqrt((1 + h0) / (1 + lev2.mean()))
+print(f'P2: prediction-error SE ratio sqrt((1 + h0) / (1 + 3/n)) = {pi_ratio:.3f}')
+assert rhu(pi_ratio, 2) == 1.02 and rhu(1 + h0, 4) == 1.0480 and rhu(1 + lev2.mean(), 4) == 1.0068

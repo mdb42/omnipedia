@@ -66,7 +66,7 @@ for a, b in zip(sy, di):
     viol[a] = dict(sys_le_dia=int(((exam[a] <= exam[b]) & exam[a].notna() & exam[b].notna()).sum()),
                    dia_without_sys=int((exam[b].notna() & exam[a].isna()).sum()))
 print(viol)
-all_even = bool((final[sy].stack() % 2 == 0).all())
+all_even = bool((final[sy].stack().dropna() % 2 == 0).all())   # pandas 3 stack() keeps NaN
 print('all systolic readings even:', all_even)
 out['validate'] = dict(rules=viol, all_even=all_even)
 
@@ -98,3 +98,71 @@ print('everyone with a reading:', len(ex_all), 'ages', ex_all.RIDAGEYR.min(), '-
 out['no_filter'] = dict(n=len(ex_all), min_age=float(ex_all.RIDAGEYR.min()), sbp=round(ex_all[sy].mean(axis=1).mean(), 1))
 
 ds.save(SLUG, ds.jsonable(out))
+
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(x, nd):
+    """Round half up from the exact binary value of x."""
+    return float(Decimal(float(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+print('pandas', pd.__version__, 'numpy', np.__version__)
+
+print('\n-- Body: the filters commute (they are row predicates) --')
+k1 = m[(m._merge == 'both') & m[sy].notna().any(axis=1)]
+k1 = k1[k1.RIDAGEYR >= 18]
+assert sorted(k1.SEQN) == sorted(final.SEQN) and len(k1) == 5247
+
+print('\n-- Worked problem 1: what the sampling weights change --')
+w = demo.set_index('SEQN').loc[final.SEQN, 'WTMEC2YR'].to_numpy()
+print('weights: min %.1f max %.1f, any zero %s' % (w.min(), w.max(), bool((w == 0).any())))
+assert (w > 0).all()
+
+
+def wmean(y, wt):
+    ok = ~np.isnan(y)
+    return math.fsum(y[ok] * wt[ok]) / math.fsum(wt[ok])
+
+
+sbp = final.sbp.to_numpy(); dbp = final.dbp.to_numpy()
+wp1 = {}
+for g in ['18-39', '40-59', '60 and over']:
+    k = (final.age_group == g).to_numpy()
+    wp1[g] = dict(sbp=rhu(wmean(sbp[k], w[k]), 1), dbp=rhu(wmean(dbp[k], w[k]), 1),
+                  share=rhu(100 * math.fsum(w[k]) / math.fsum(w), 1), nshare=rhu(100 * k.mean(), 1))
+wp1['all'] = dict(sbp=rhu(wmean(sbp, w), 1), dbp=rhu(wmean(dbp, w), 1))
+print(wp1)
+print('sum of weights of the 5,247 adults: %.0f' % math.fsum(w))
+wsum = math.fsum(w)
+
+print('\n-- Worked problem 2: mean of person means against mean of all readings --')
+k_i = final[sy].notna().sum(axis=1).to_numpy()
+pooled = math.fsum(np.nan_to_num(final[sy].to_numpy()).ravel()) / k_i.sum()
+pm = math.fsum(sbp) / len(sbp)
+print('readings', int(k_i.sum()), 'person-mean %.3f pooled %.3f' % (pm, pooled))
+byk = final.assign(k=k_i).groupby('k').sbp.agg(['size', 'mean'])
+print(byk.round(2).to_string())
+# pooled = sum_i k_i m_i / sum_i k_i ; check the identity exactly in floating point within 1e-9
+ident = math.fsum(k_i * sbp) / k_i.sum()
+assert abs(ident - pooled) < 1e-9
+assert wp1 == {'18-39': dict(sbp=115.1, dbp=70.2, share=38.0, nshare=33.3),
+               '40-59': dict(sbp=124.1, dbp=76.8, share=33.7, nshare=30.1),
+               '60 and over': dict(sbp=133.6, dbp=70.3, share=28.4, nshare=36.6),
+               'all': dict(sbp=123.4, dbp=72.4)}
+assert rhu(wsum / 1e6, 1) == 236.7
+# the weighted overall mean is the weight-share average of the weighted group means
+recon = math.fsum(math.fsum(w[(final.age_group == g).to_numpy()]) / wsum * wmean(sbp[(final.age_group == g).to_numpy()], w[(final.age_group == g).to_numpy()])
+                  for g in ['18-39', '40-59', '60 and over'])
+assert abs(recon - wmean(sbp, w)) < 1e-9
+# unweighted overall mean with the weighted age shares (composition alone)
+comp = math.fsum(math.fsum(w[(final.age_group == g).to_numpy()]) / wsum * final.loc[final.age_group == g, 'sbp'].mean()
+                 for g in ['18-39', '40-59', '60 and over'])
+print('unweighted group means with weighted age shares: %.2f' % comp)
+print(repr(comp)); assert rhu(comp, 2) == 124.95
+assert int(k_i.sum()) == 15146 and rhu(pm, 2) == 126.36 and rhu(pooled, 2) == 126.01
+assert byk['size'].tolist() == [78, 439, 4730]
+assert [rhu(v, 2) for v in byk['mean']] == [134.82, 135.55, 125.37]
+print('review checks passed')

@@ -158,3 +158,97 @@ out['palettes'] = {'site': site, 'tab10': tab10,
                    'tab10_deut': ['#%02x%02x%02x' % tuple(int(round(255 * v)) for v in simulate(hex2rgb(h), 'deuteranopia')) for h in tab10]}
 
 save('data-visualization-best-practices', jsonable(out))
+
+# ------------------------------------------------------------------ review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rh(x, nd):
+    q = Decimal(1).scaleb(-nd)
+    return float(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers on the page, asserted.
+assert len(A) == 5232 and rh(100 * d, 2) == 2.34 and rh(360 * d, 1) == 8.4
+rg = cvd['red/green (matplotlib tab:red, tab:green)']
+assert rh(rg['normal'], 1) == 119.8 and rh(rg['protanopia'], 1) == 37.6 and rh(rg['deuteranopia'], 1) == 7.3
+bo = cvd['blue/orange (site palette)']
+assert rh(bo['normal'], 1) == 113.9 and rh(bo['contrast'], 2) == 1.07
+
+# Worked problem 1: Delta E between tab:red and tab:green, step by step.
+print('  WP1: tab:red #d62728 and tab:green #2ca02c')
+steps = {}
+for name, hx in (('red', '#d62728'), ('green', '#2ca02c')):
+    c = hex2rgb(hx)
+    lin = srgb_to_linear(c)
+    xyz = M_XYZ @ lin
+    L_ = lab(c)
+    steps[name] = (c, lin, xyz, L_)
+    print(f'    {name}: sRGB {np.round(c, 4).tolist()}; linear {np.round(lin, 4).tolist()}; '
+          f'XYZ {np.round(xyz, 4).tolist()}; Lab {np.round(L_, 2).tolist()}')
+dL_, da_, db_ = steps['red'][3] - steps['green'][3]
+dE = float(np.sqrt(dL_ ** 2 + da_ ** 2 + db_ ** 2))
+print(f'    differences L {dL_:.2f}, a {da_:.2f}, b {db_:.2f}; Delta E {dE:.1f}; share of Delta E^2 from a*: '
+      f'{da_ ** 2 / dE ** 2:.3f}')
+assert rh(dE, 1) == 119.8
+sim = {k: (lab(simulate(hex2rgb('#d62728'), 'deuteranopia')), lab(simulate(hex2rgb('#2ca02c'), 'deuteranopia')))
+       for k in ('d',)}
+sd_r, sd_g = sim['d']
+print(f'    deuteranopia: red -> Lab {np.round(sd_r, 2).tolist()}, green -> Lab {np.round(sd_g, 2).tolist()}; '
+      f'Delta E {np.linalg.norm(sd_r - sd_g):.1f}')
+wp1 = dict(red_lab=[rh(v, 1) for v in steps['red'][3]], green_lab=[rh(v, 1) for v in steps['green'][3]],
+           dL=rh(dL_, 1), da=rh(da_, 1), db=rh(db_, 1), share_a=rh(da_ ** 2 / dE ** 2, 2),
+           red_lin=[rh(v, 4) for v in steps['red'][1]], green_lin=[rh(v, 4) for v in steps['green'][1]],
+           red_Y=rh(steps['red'][2][1], 4), green_Y=rh(steps['green'][2][1], 4),
+           sim_r=[rh(v, 1) for v in sd_r], sim_g=[rh(v, 1) for v in sd_g])
+print('    rounded', wp1)
+
+# Worked problem 2: the site's blue and orange: where the Delta E lives, and the WCAG ratio.
+lb, lo_ = lab(hex2rgb('#3987e5')), lab(hex2rgb('#d95926'))
+dd2 = lb - lo_
+Yb, Yo = rel_lum(hex2rgb('#3987e5')), rel_lum(hex2rgb('#d95926'))
+print(f'  WP2: blue Lab {np.round(lb, 2).tolist()}, orange Lab {np.round(lo_, 2).tolist()}; '
+      f'share of Delta E^2 from L*: {dd2[0] ** 2 / (dd2 ** 2).sum():.5f}; Y {Yb:.4f} and {Yo:.4f}; '
+      f'ratio {(max(Yb, Yo) + 0.05) / (min(Yb, Yo) + 0.05):.3f}')
+wp2 = dict(dL=rh(dd2[0], 2), share_L=rh(dd2[0] ** 2 / (dd2 ** 2).sum(), 4), Yb=rh(Yb, 4), Yo=rh(Yo, 4),
+           ratio=rh((max(Yb, Yo) + 0.05) / (min(Yb, Yo) + 0.05), 2))
+print('    rounded', wp2)
+# adjacent slots of the site palette under each simulation
+adj = {}
+for kind in MACHADO:
+    P_ = np.array([lab(simulate(hex2rgb(h), kind)) for h in site])
+    adj[kind] = min(float(np.linalg.norm(P_[i] - P_[i + 1])) for i in range(len(site) - 1))
+P_n = np.array([lab(hex2rgb(h)) for h in site])
+adj['normal'] = min(float(np.linalg.norm(P_n[i] - P_n[i + 1])) for i in range(len(site) - 1))
+print('    smallest Delta E between adjacent site slots:', {k: round(v, 1) for k, v in adj.items()})
+
+# Worked problem 3: two values that jet prints as the same gray.
+L_end = jl[-1]
+i_up = int(np.argmax(jl >= L_end))       # first t where jet's L* reaches its end value on the way up
+t_up = np.interp(L_end, jl[i_up - 1:i_up + 1], t[i_up - 1:i_up + 1])
+print(f'  WP3: jet L* at t=1 is {L_end:.1f}; the rising side reaches it at t = {t_up:.3f}')
+# viridis: L* is increasing, so no two values share a gray
+vl = maps['viridis']['L']
+assert np.all(np.diff(vl) > 0)
+# how far apart in L* are jet's t=0.35 and t=0.65 (an interval of the same width as 0 to 0.3)
+print(f'    jet L* change over [0, 0.3]: {np.interp(0.3, t, jl) - jl[0]:.1f}; over [0.35, 0.65]: '
+      f'{np.interp(0.65, t, jl) - np.interp(0.35, t, jl):.1f}; viridis over the same: '
+      f'{np.interp(0.3, t, vl) - vl[0]:.1f} and {np.interp(0.65, t, vl) - np.interp(0.35, t, vl):.1f}')
+wp3 = dict(t_up=rh(t_up, 3), j1=rh(np.interp(0.3, t, jl) - jl[0], 1),
+           j2=rh(np.interp(0.65, t, jl) - np.interp(0.35, t, jl), 1),
+           v1=rh(np.interp(0.3, t, vl) - vl[0], 1), v2=rh(np.interp(0.65, t, vl) - np.interp(0.35, t, vl), 1))
+print('    rounded', wp3)
+assert wp1 == {'red_lab': [46.8, 65.1, 44.4], 'green_lab': [57.9, -54.1, 48.7], 'dL': -11.1, 'da': 119.2,
+               'db': -4.3, 'share_a': 0.99, 'red_lin': [0.6724, 0.0203, 0.0212],
+               'green_lin': [0.0252, 0.3515, 0.0252], 'red_Y': 0.159, 'green_Y': 0.2586,
+               'sim_r': [52.0, -4.8, 49.6], 'sim_g': [56.4, -4.6, 43.8]}
+assert wp2 == {'dL': 1.88, 'share_L': 0.0003, 'Yb': 0.2385, 'Yo': 0.2204, 'ratio': 1.07}
+assert rh(adj['protanopia'], 1) == 27.6 and rh(adj['deuteranopia'], 1) == 40.5 and rh(adj['normal'], 1) == 76.5
+assert wp3 == {'t_up': 0.069, 'j1': 56.0, 'j2': 10.6, 'v1': 24.5, 'v2': 22.2}
+print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+pr = cvd['pure red/green']
+assert rh(pr['normal'], 1) == 170.6 and rh(pr['deuteranopia'], 1) == 27.8 and rh(pr['protanopia'], 1) == 65.9
+print('  correction asserts passed')

@@ -1,8 +1,8 @@
 ---
 title: Generative AI
-summary: Models that produce new data rather than labels. Generative and discriminative models compared on handwritten digits, where a Gaussian model in 20 principal components classifies better than logistic regression in all 30 splits and also draws new digits that are not copies; why images need deep generative models; variational autoencoders, generative adversarial networks and diffusion models from their original papers; autoregressive language models as next-token predictors; scaling laws with Kaplan et al.'s power law worked through and the Chinchilla revision; turning a pretrained model into an assistant; and how generated output is evaluated.
+summary: Models that produce new data rather than labels. Generative and discriminative models compared on handwritten digits, where a Gaussian model in 20 principal components classifies better than logistic regression in all 30 splits and also draws new digits that are not copies; why images need deep generative models; variational autoencoders, generative adversarial networks and diffusion models from their original papers; autoregressive language models as next-token predictors; scaling laws with Kaplan et al.'s power law worked through and the Chinchilla revision; turning a pretrained model into an assistant; and how generated output is evaluated. Worked problems on the optimal discriminator, the number of principal components, and Gopher against Chinchilla under both scaling laws.
 tags: data science, generative AI, generative models, diffusion models, GAN, variational autoencoder, large language models, scaling laws
-topic: data-science
+topic: artificial-intelligence-in-data-science
 ---
 
 None of the 80 digits below was written by a person.
@@ -68,7 +68,7 @@ Language models improved for several years mostly by being made larger and train
 
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad \alpha_N \approx 0.076, \quad N_c \approx 8.8 \times 10^{13}$$
 
-(Kaplan et al., 2020, eq. 1.1). The exponent is what matters. Doubling the model multiplies the loss by $2^{-0.076} = 0.949$, a 5% reduction, as the paper notes; a tenfold increase multiplies it by $10^{-0.076} = 0.840$. Taken literally, the formula gives losses of 4.02 nats at a million parameters, 2.38 at a billion and 1.99 at ten billion. Each further 16% reduction costs ten times the parameters, and the paper cautions that the constants depend on the vocabulary and tokenization and "do not have a fundamental meaning" (§1.2).
+(Kaplan et al., 2020, eq. 1.1). The exponent is what matters. Doubling the model multiplies the loss by $2^{-0.076} = 0.949$, a 5% reduction, as the paper notes; a tenfold increase multiplies it by $10^{-0.076} = 0.839$. Taken literally, the formula gives losses of 4.02 nats at a million parameters, 2.38 at a billion and 1.99 at ten billion. Each further 16% reduction costs ten times the parameters, and the paper cautions that the constants depend on the vocabulary and tokenization and "do not have a fundamental meaning" (§1.2).
 
 Kaplan et al. concluded that for a fixed compute budget it is best to train very large models on relatively modest amounts of data (abstract). Hoffmann et al. (2022) revisited the question with over 400 models from 70 million to over 16 billion parameters and reached a different answer: model size and training tokens should be scaled equally, "for every doubling of model size the number of training tokens should also be doubled" (abstract). They tested the prediction by training Chinchilla, a 70-billion-parameter model, on 1.4 trillion tokens, with the same compute as a larger predecessor, and found it outperformed that model while being cheaper to use (§1).
 
@@ -80,7 +80,7 @@ Scale also changed how models are used. Brown et al. (2020) trained GPT-3, with 
 
 A model trained only to predict the next token continues text; it does not necessarily follow instructions or decline harmful requests. Ouyang et al. (2022) fine-tuned GPT-3 first on demonstrations of desired responses written by labelers, then with **reinforcement learning from human feedback** (RLHF): labelers rank several outputs for the same prompt, a reward model is trained to predict their rankings, and the language model is optimized against the reward model. Labelers preferred the outputs of their 1.3-billion-parameter model to those of the 175-billion-parameter GPT-3 (Figure 1), a reminder that how a model is trained can matter as much as its size. The library's [[anthropic-research]] collection follows one developer's versions of this step in its thread on Constitutional AI and written principles, from [[training-a-helpful-and-harmless-assistant-with-rlhf|RLHF with crowdworker preferences]] to [[constitutional-ai-harmlessness-from-ai-feedback|feedback generated from written principles]] and [[claudes-constitution|a long published constitution]].
 
-Current systems are also **multimodal**: one model accepts and produces several kinds of data, such as text and images, and can caption a photograph or answer a question about a chart. The note on [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] reports internal features in one such model that respond to the same concept whether it appears in text or in an image.
+Some systems are also **multimodal**: one model accepts, and in some cases produces, several kinds of data, such as text and images, so that it can caption a photograph or answer a question about a chart. The note on [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]] reports internal features in one such model that respond to the same concept whether it appears in text or in an image.
 
 ## Evaluating generated output
 
@@ -91,6 +91,65 @@ A classifier can be scored against labels; a generator has no single right answe
 - **Human judgment.** People rate or compare outputs, as in Ouyang et al. (2022). It is the most direct measure and the most expensive, and it rewards what raters notice, which is not always what is correct.
 
 Two further checks apply to any generative model. Whether it reproduces its training data: Carlini et al. (2021) extracted hundreds of verbatim passages from a language model, including personal information ([[ai-risks-and-ethics|Risks and Ethics in AI]]). And whether its output is factually right, which no statistic of the output distribution measures.
+
+## Worked problems
+
+These problems were written for this article. The first proves the result the section on adversarial networks states, the second varies the digit model, and the third sets the two scaling laws against each other. The script `tools/experiments/data-science/generative-ai.py` computes every number in them and asserts it.
+
+**Problem 1 (why the adversarial game is won by copying the data distribution).** *Goodfellow et al. (2014, §4.1) state that, with unlimited capacity, the discriminator's best response is $D^*(x) = p_{\text{data}}(x)/\big(p_{\text{data}}(x) + p_g(x)\big)$ and that the game's value is smallest exactly when $p_g = p_{\text{data}}$. Derive both, and check them on two distributions over three points, $p_{\text{data}} = (0.5, 0.3, 0.2)$ and $p_g = (0.2, 0.3, 0.5)$.*
+
+*Solution.* Write the generator's samples through their distribution $p_g$, so that the value for a fixed generator is
+
+$$V(G, D) = \sum_x \Big[p_{\text{data}}(x)\log D(x) + p_g(x)\log\big(1 - D(x)\big)\Big]$$
+
+(an integral for continuous data). The discriminator chooses each $D(x)$ separately, so it maximizes each bracket on its own. For $a, b > 0$ the function $f(y) = a\log y + b\log(1 - y)$ on $(0, 1)$ has derivative $a/y - b/(1 - y)$, which is zero only at $y = a/(a + b)$, and second derivative $-a/y^2 - b/(1 - y)^2 < 0$, so that point is the maximum. If $b = 0$ (a point the generator never produces) the bracket $a\log y$ only grows as $y \to 1$, and if $a = 0$ it grows as $y \to 0$. Allowing $D(x)$ to be 1 or 0 at such points, with the convention $0 \log 0 = 0$, the value $a/(a + b)$ attains the supremum there too. This gives $D^*$ at every point, the paper's Proposition 1. Substituting it,
+
+$$C(G) = \sum_x p_{\text{data}}(x)\log\frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)} + \sum_x p_g(x)\log\frac{p_g(x)}{p_{\text{data}}(x) + p_g(x)}.$$
+
+Write $m = (p_{\text{data}} + p_g)/2$. Each denominator is $2m(x)$, so each sum is a Kullback–Leibler divergence less $\log 2$:
+
+$$C(G) = -\log 4 + D_{\mathrm{KL}}(p_{\text{data}} \,\|\, m) + D_{\mathrm{KL}}(p_g \,\|\, m) = -\log 4 + 2\,\mathrm{JSD}(p_{\text{data}}, p_g),$$
+
+where JSD is the Jensen–Shannon divergence. A Kullback–Leibler divergence is nonnegative and zero only when its two arguments are equal, by Gibbs' inequality ([[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]]). So $C(G) \ge -\log 4$, with equality exactly when $p_{\text{data}} = m = p_g$, and then $D^* = 1/2$ everywhere: the paper's Theorem 1. For the three-point example, $D^* = (0.7143, 0.5, 0.2857)$: the discriminator leans toward "real" where the data are more common than the samples. The value is $-1.2535$, the Jensen–Shannon divergence is 0.0664, and $-\log 4 + 2 \times 0.0664 = -1.2535$, against the minimum $-1.3863$. A grid search over each $D(x)$ finds the same maximizer. The proof works in the space of all distributions; a real generator moves only through its network's parameters, and the paper's §4.2 says as much about its convergence result.
+
+**Problem 2 (how many principal components the digit model should keep).** *The generative classifier above models each digit in 20 principal components. Repeat the 30 splits with 5, 10, 30 and 40 components and explain the pattern.*
+
+*Solution.* The same splits give:
+
+| Components | Variance kept | Accuracy, median (IQR) | Parameters per class |
+|---|---|---|---|
+| 5 | 0.545 | 0.895 (0.021) | 20 |
+| 10 | 0.738 | 0.964 (0.006) | 65 |
+| 20 | 0.894 | 0.981 (0.006) | 230 |
+| 30 | 0.959 | 0.978 (0.006) | 495 |
+| 40 | 0.988 | 0.970 (0.006) | 860 |
+
+A normal distribution in $K$ coordinates has $K$ means and $K(K + 1)/2$ variances and covariances, and each class has about 90 training images in a half split. With 5 components the model discards nearly half of the pixel variance, including differences that separate digits, so it errs from too little information. With 40 it keeps almost everything, but estimates 860 numbers per class from about 90 images, and the likely reason for the fall is that the noise in the estimated covariances costs more than the extra variance gains. A check supports it: with each class's covariance at 40 components shrunk toward a multiple of the identity by the Ledoit–Wolf estimator, the median accuracy over the same splits is 0.986 (IQR 0.004) instead of 0.970, higher than the unshrunk model reaches at any number of components in the table. That is the [[bias-variance-tradeoff|bias-variance tradeoff]] in the number of components. [[linear-discriminant-analysis|Linear Discriminant Analysis]] treats the classifier itself, quadratic discriminant analysis, and its remedy of a shared or shrunk covariance. One caution about the table: 20 components is the best of the five, but it was chosen while looking at these test halves, so 0.981 slightly flatters a model whose $K$ would be chosen from the data. Choosing $K$ by cross-validation within each training half, as [[model-selection|Model Selection]] describes, would give an honest figure.
+
+**Problem 3 (Gopher against Chinchilla under both scaling laws).** *Gopher has 280 billion parameters trained on 300 billion tokens, Chinchilla 70 billion on 1.4 trillion (Hoffmann et al., 2022, Table 1). Check that they used similar compute, and compare the losses that Kaplan et al.'s and Hoffmann et al.'s fitted laws predict for them.*
+
+*Solution.* Training a transformer costs about $6ND$ floating-point operations for $N$ parameters and $D$ tokens, about two per parameter per token in the forward pass and twice that in the backward pass (Kaplan et al., 2020, §2.1). That gives $5.04 \times 10^{23}$ for Gopher and $5.88 \times 10^{23}$ for Chinchilla. Hoffmann et al. give Gopher's training compute as $5.76 \times 10^{23}$ (Figure 2) and, in Appendix F, compare it with the $6.3 \times 10^{23}$ of Gopher's own report, which counts implementation costs such as recomputing activations (Rae et al., 2021, Table A26 and Appendix F); their per-sequence count differs from $6ND$ by at most 10% on the models of their Table A4 (Appendix F). The four figures lie within 25% of one another, so "the same compute" holds to within the precision of the estimates. Chinchilla has 20 tokens per parameter, Gopher about 1.1.
+
+Kaplan et al.'s law for a model of $N$ parameters trained on $D$ tokens is
+
+$$L(N, D) = \left[\left(\frac{N_c}{N}\right)^{\alpha_N/\alpha_D} + \frac{D_c}{D}\right]^{\alpha_D}, \qquad \alpha_N = 0.076, \quad \alpha_D = 0.103, \quad N_c = 6.4 \times 10^{13}, \quad D_c = 1.8 \times 10^{13}$$
+
+(eq. 1.5, with the values of its joint fit in Table 2, §4.2, which differ slightly from the one-variable fits of eqs. 1.1 and 1.2). For Gopher the bracket is $55.0 + 60.0$ and the loss 1.630; for Chinchilla $153.1 + 12.9$ and 1.693. Quartering the parameters nearly triples the first term, since $4^{0.738} = 2.78$, which outweighs the fall in the second. Kaplan's law prefers Gopher. Hoffmann et al.'s fitted law is
+
+$$L(N, D) = 1.69 + \frac{406.4}{N^{0.34}} + \frac{410.7}{D^{0.28}}$$
+
+(Appendix D.2, eq. 10). For Gopher it gives $1.69 + 0.0521 + 0.2511 = 1.993$; for Chinchilla $1.69 + 0.0835 + 0.1632 = 1.937$. Gopher's loss is dominated by its data term. Moving the same compute into data lowers that term by 0.088 at a cost of 0.031 in the parameter term, so Hoffmann's law prefers Chinchilla, as their experiment found. The absolute numbers of the two laws are not comparable, since they were fitted to different data, tokenizers and parameter counts (Kaplan's $N$ excludes embeddings); only the ranking within each law means anything. Hoffmann et al. (2022, §2) trace much of the disagreement to Kaplan et al.'s use of one learning-rate schedule for all runs, so that losses read partway through a long schedule overstate what a run with a schedule matched to its length achieves. The exercise shows how much a compute-allocation rule depends on the fitted exponents: the same two models change order.
+
+## Open questions
+
+- **Do the digit samples memorize at a smaller training size?** The samples above lie as far from the training digits as the digits lie from each other. Refitting the Gaussian model on 50, 100 and 200 images per class, and comparing each sample's nearest-training-image distance with the real digits' nearest-neighbor distances, would show at what size a full-covariance model starts to reproduce its training images.
+- **Does a fitted scaling law extrapolate?** Training the character-level model of [[scaling-the-shakespeare-gpt|Scaling the Shakespeare GPT]] at five widths with seeded reruns, fitting $L(N) = (N_c/N)^{\alpha}$ to the four smallest and predicting the largest, would test on a small scale whether a power law fitted below a size predicts above it.
+- **How far does a likelihood rank samples by quality?** The digit model gives every image a log-density. Ranking real digits by it and checking whether the least probable ones are the hardest for the classifier to label, by the classifier's error on each decile, would show whether likelihood and sample quality agree on this model.
+- **What does a small diffusion model add over the Gaussian?** Training a small denoising model on the same 1,797 digits, on CPU, and comparing its samples with the Gaussian's by a classifier's confidence and by nearest-neighbor distance, would measure what learning a curved distribution buys at this scale.
+
+## Where it leads
+
+The Statistics collection proves the ideas beneath this article: [[maximum-likelihood-estimation|Maximum Likelihood Estimation]] for fitting, [[gaussian-mixture-models|Gaussian Mixture Models]] for the class-by-class normal model as a density, [[variational-inference|Variational Inference]] for the evidence lower bound of the variational autoencoder, and [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] and [[perplexity-and-source-coding|Perplexity and Source Coding]] for why a language model's loss is a code length. [[language-models-from-scratch|Language Models from Scratch]] trains an autoregressive model end to end. Deep generative models of images (autoencoders, adversarial networks, flows and diffusion) and reinforcement learning from feedback have no articles of their own yet; they are natural subjects for later collections on deep learning and reinforcement learning. [[prompt-engineering|Prompt Engineering]] covers how a trained model is steered at the moment of use.
 
 ## In Python
 
@@ -123,10 +182,11 @@ Classification with the same model applies Bayes' theorem to the class densities
 - Carlini, N., Tramèr, F., Wallace, E., et al. (2021). Extracting training data from large language models. In *30th USENIX Security Symposium* (pp. 2633–2650). Read in the arXiv version, arXiv:2012.07805.
 - Goodfellow, I. J., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S., Courville, A., and Bengio, Y. (2014). Generative adversarial nets. In *Advances in Neural Information Processing Systems 27*. arXiv:1406.2661.
 - Ho, J., Jain, A., and Abbeel, P. (2020). Denoising diffusion probabilistic models. In *Advances in Neural Information Processing Systems 33*. arXiv:2006.11239.
-- Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022). Training compute-optimal large language models. arXiv:2203.15556.
+- Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022). Training compute-optimal large language models. In *Advances in Neural Information Processing Systems 35*. arXiv:2203.15556.
 - Holtzman, A., Buys, J., Du, L., Forbes, M., and Choi, Y. (2020). The curious case of neural text degeneration. In *International Conference on Learning Representations*. arXiv:1904.09751.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer. §4.4.
 - Kaplan, J., McCandlish, S., Henighan, T., Brown, T. B., Chess, B., Child, R., Gray, S., Radford, A., Wu, J., and Amodei, D. (2020). Scaling laws for neural language models. arXiv:2001.08361.
 - Kingma, D. P., and Welling, M. (2014). Auto-encoding variational Bayes. In *International Conference on Learning Representations*. arXiv:1312.6114.
 - Ouyang, L., Wu, J., Jiang, X., et al. (2022). Training language models to follow instructions with human feedback. In *Advances in Neural Information Processing Systems 35*. arXiv:2203.02155.
-- Sohl-Dickstein, J., Weiss, E., Maheswaranathan, N., and Ganguli, S. (2015). Deep unsupervised learning using nonequilibrium thermodynamics. In *Proceedings of the 32nd International Conference on Machine Learning*. Cited by attribution (Ho et al., 2020); not read for this article.
+- Rae, J. W., Borgeaud, S., Cai, T., et al. (2021). Scaling language models: Methods, analysis & insights from training Gopher. arXiv:2112.11446.
+- Sohl-Dickstein, J., Weiss, E., Maheswaranathan, N., and Ganguli, S. (2015). Deep unsupervised learning using nonequilibrium thermodynamics. In *Proceedings of the 32nd International Conference on Machine Learning*, PMLR 37, 2256–2265. Cited by attribution (Ho et al., 2020); not read for this article.

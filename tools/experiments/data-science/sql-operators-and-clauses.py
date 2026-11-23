@@ -123,3 +123,50 @@ print(con.execute('EXPLAIN QUERY PLAN SELECT seqn, age FROM person ORDER BY age 
 show('SELECT seqn, age FROM person ORDER BY age DESC LIMIT 5')
 show('SELECT seqn, age FROM person ORDER BY age DESC, seqn LIMIT 5')
 con.execute('DROP INDEX person_age')
+
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+one = lambda sql: con.execute(sql).fetchone()[0]
+assert one(r"SELECT 'a\b' LIKE 'a\b'") == 1      # no default escape character in SQLite
+# Worked problem 1: closed classes double count the shared boundary
+c1, c2 = one('SELECT COUNT(*) FROM exam WHERE bmi BETWEEN 25 AND 30'), one('SELECT COUNT(*) FROM exam WHERE bmi BETWEEN 30 AND 35')
+union_closed = one('SELECT COUNT(*) FROM exam WHERE bmi BETWEEN 25 AND 35')
+at30, at35 = one('SELECT COUNT(*) FROM exam WHERE bmi = 30'), one('SELECT COUNT(*) FROM exam WHERE bmi = 35')
+h1, h2 = (one('SELECT COUNT(*) FROM exam WHERE bmi >= 25 AND bmi < 30'), one('SELECT COUNT(*) FROM exam WHERE bmi >= 30 AND bmi < 35'))
+union_half = one('SELECT COUNT(*) FROM exam WHERE bmi >= 25 AND bmi < 35')
+print(f'  WP1: closed {c1} + {c2} = {c1 + c2}; union {union_closed}; at 30.0 {at30}; at 35.0 {at35}; '
+      f'half-open {h1} + {h2} = {h1 + h2} = union {union_half}')
+assert (c1, c2, union_closed, at30, at35, h1, h2, union_half) == (1990, 1289, 3246, 33, 20, 1957, 1269, 3226)
+assert c1 + c2 - at30 == union_closed and h1 + h2 == union_half == union_closed - at35
+
+# Worked problem 2: "first k with ties" by a subquery equals RANK() <= k
+def with_ties(table, col, k):
+    sub = one(f'SELECT COUNT(*) FROM {table} WHERE {col} >= (SELECT {col} FROM {table} WHERE {col} IS NOT NULL '
+              f'ORDER BY {col} DESC LIMIT 1 OFFSET {k - 1})')
+    rnk = one(f'SELECT COUNT(*) FROM (SELECT RANK() OVER (ORDER BY {col} DESC) AS r FROM {table} '
+              f'WHERE {col} IS NOT NULL) WHERE r <= {k}')
+    return sub, rnk
+wt = {(c, k): with_ties(t, c, k) for t, c, k in (('person', 'age', 5), ('exam', 'height', 5), ('exam', 'height', 7))}
+kth_height = [r[0] for r in con.execute('SELECT height FROM exam WHERE height IS NOT NULL ORDER BY height DESC LIMIT 8')]
+too_few = one("SELECT COUNT(*) FROM drug WHERE name LIKE '%VASTATIN' AND name >= "
+              "(SELECT name FROM drug WHERE name LIKE '%VASTATIN' ORDER BY name DESC LIMIT 1 OFFSET 9)")
+n_vast = one("SELECT COUNT(*) FROM drug WHERE name LIKE '%VASTATIN'")
+print(f'  WP2: (subquery, RANK) {wt}; top heights {kth_height}; fewer rows ({n_vast}) than k = 10 gives {too_few}')
+assert wt == {('age', 5): (427, 427), ('height', 5): (5, 5), ('height', 7): (8, 8)}
+assert kth_height[6] == kth_height[7] == 194.6 and too_few == 0 and n_vast < 10
+
+# Worked problem 3: COALESCE then NULLIF is undone only by a value that never occurs
+nulls = one('SELECT COUNT(*) FROM person WHERE income_ratio IS NULL')
+zeros = one('SELECT COUNT(*) FROM person WHERE income_ratio = 0')
+neg = one('SELECT COUNT(*) FROM person WHERE income_ratio = -1')
+back_m1 = one('SELECT COUNT(*) FROM person WHERE NULLIF(COALESCE(income_ratio, -1), -1) IS NULL')
+back_0 = one('SELECT COUNT(*) FROM person WHERE NULLIF(COALESCE(income_ratio, 0), 0) IS NULL')
+mean_true = one('SELECT AVG(income_ratio) FROM person')
+mean_m1 = one('SELECT AVG(COALESCE(income_ratio, -1)) FROM person')
+mean_0back = one('SELECT AVG(NULLIF(COALESCE(income_ratio, 0), 0)) FROM person')
+print(f'  WP3: NULL {nulls}, zero {zeros}, -1 {neg}; round trip via -1 gives {back_m1} NULLs, via 0 gives {back_0}; '
+      f'mean {mean_true:.4f}, with NULL as -1 {mean_m1:.4f}, after the round trip via 0 {mean_0back:.4f}')
+assert (nulls, zeros, neg, back_m1, back_0) == (1231, 91, 0, 1231, 1322)
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+r2 = lambda x: str(Decimal(x).quantize(Decimal('0.01'), ROUND_HALF_UP))
+assert (r2(mean_true), r2(mean_m1), r2(mean_0back)) == ('2.38', '1.93', '2.40')

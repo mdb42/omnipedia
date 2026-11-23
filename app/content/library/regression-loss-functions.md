@@ -2,7 +2,7 @@
 title: Loss Functions for Regression
 summary: Summarizing a regression model's errors in one number. Mean squared error, its root and mean absolute error computed by hand, why RMSE is never below MAE, the mean and median as the best constants under squared and absolute loss, Huber and quantile losses, what one bad value does to a fit and to a test score, MAPE and its pitfalls, and five models compared on held-out patients from a diabetes study.
 tags: data science, regression, loss functions, MSE, RMSE, MAE, robust regression
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 [[simple-linear-regression|Simple Linear Regression]] fitted a line through five patients from a diabetes study, predicting disease progression after one year from body mass index. The line missed each patient by some amount, its residuals: $-11.83$, $-48.03$, $-15.76$, $+68.95$ and $+6.67$ progression units. To compare this line with another, or to say how well it predicts, those five numbers must be reduced to one. Squaring them and averaging gives one answer; taking their absolute values and averaging gives another; and the two answers rank models differently when a few errors are large.
@@ -38,7 +38,7 @@ For any set of residuals, $\mathrm{RMSE} \ge \mathrm{MAE}$. The difference of th
 
 $$\mathrm{RMSE}^2 - \mathrm{MAE}^2 = \frac{1}{n}\sum_i |e_i|^2 - \Bigl(\frac{1}{n}\sum_i |e_i|\Bigr)^2,$$
 
-which is the variance of the absolute residuals, and a variance is never negative. The two are equal only when every residual has the same size. The more the sizes of the errors vary, the more RMSE exceeds MAE, so the ratio RMSE/MAE is a rough indicator of how heavy the tail of large errors is. For normally distributed errors with standard deviation $\sigma$, the mean absolute error is $\sigma\sqrt{2/\pi}$, so the ratio is $\sqrt{\pi/2} = 1.2533$. For the five patients it is $38.71/30.25 = 1.280$. In the other direction, $\mathrm{RMSE} \le \sqrt{n}\,\mathrm{MAE}$, with equality when one case carries all of the error.
+which is the variance of the absolute residuals, and a variance is never negative. The two are equal only when every residual has the same size. The more the sizes of the errors vary, the more RMSE exceeds MAE, so the ratio RMSE/MAE is a rough indicator of how heavy the tail of large errors is. For normally distributed errors with mean 0 and standard deviation $\sigma$, the mean absolute error is $\sigma\sqrt{2/\pi}$ (Worked problem 2 derives it), so the ratio is $\sqrt{\pi/2} = 1.2533$. For the five patients it is $38.71/30.25 = 1.280$. In the other direction, $\mathrm{RMSE} \le \sqrt{n}\,\mathrm{MAE}$, with equality when one case carries all of the error. The reason is that $\sum_i e_i^2 \le \bigl(\sum_i |e_i|\bigr)^2$: the square of the sum adds the cross products $2|e_i||e_j|$, which are never negative and are all zero only when at most one $e_i$ is nonzero. Dividing by $n^2$ and taking square roots gives $\mathrm{RMSE}/\sqrt{n} \le \mathrm{MAE}$.
 
 Since RMSE is an increasing function of MSE, the two always rank models in the same order. They carry the same information, and RMSE is usually reported because its units are those of the outcome.
 
@@ -59,7 +59,7 @@ For the 442 patients, the mean progression is 152.13 and the median 140.5. The d
 
 {{figure: best-constant.svg | The error of predicting every patient's progression with one constant c. Mean squared error is a parabola with its minimum at the mean, 152.1. Mean absolute error is piecewise linear with its minimum at the median, 140.5. Each loss prefers its own center.}}
 
-Each constant wins on its own loss. The same holds for models with inputs. A model fitted by minimizing squared error estimates the **conditional mean** of the outcome given the inputs, and one fitted by minimizing absolute error estimates the **conditional median** (Hastie, Tibshirani and Friedman, 2009, §2.4). The two coincide when the errors are symmetric about zero and differ when they are skewed. This is a reason to choose the loss deliberately: a hospital planning resources for an average patient wants the mean; a prediction meant to be "as likely too high as too low" for an individual is a median.
+Each constant wins on its own loss. The same holds for models with inputs. A model fitted by minimizing squared error estimates the **conditional mean** of the outcome given the inputs, and one fitted by minimizing absolute error estimates the **conditional median** (Hastie, Tibshirani and Friedman, 2009, §2.4). [[conditional-expectation|Conditional Expectation and the Laws of Total Expectation and Variance]] proves the squared-error half: among all functions of the inputs, the conditional mean has the least expected squared error. The two coincide when the errors are symmetric about zero and differ when they are skewed. This is a reason to choose the loss deliberately: a hospital planning resources for an average patient wants the mean; a prediction meant to be "as likely too high as too low" for an individual is a median.
 
 Each loss also corresponds to a model of the errors. Least squares is maximum likelihood when the errors are normal, the model behind the intervals of [[linear-regression-assumptions|Linear Regression Assumptions]]. Least absolute deviations is maximum likelihood when the errors follow a Laplace (double exponential) distribution, whose heavier tails make large errors less surprising.
 
@@ -69,7 +69,7 @@ Absolute loss is the special case $\tau = 1/2$ of the **quantile** or **pinball*
 
 $$\rho_\tau(e) = \begin{cases} \tau\, e & e \ge 0, \\ (\tau - 1)\, e & e < 0, \end{cases}$$
 
-which charges $\tau$ per unit for under-prediction and $1 - \tau$ per unit for over-prediction. The same balancing argument as for the median shows that the best constant is the $\tau$-quantile of the data: at $\tau = 0.9$, the value with 90% of observations below it. Koenker and Bassett (1978) introduced **regression quantiles**, linear models fitted by minimizing this loss; such a model describes how a chosen quantile of the outcome, rather than its mean, depends on the inputs. Quantile loss suits problems where the two directions of error have different costs, such as stocking enough supplies to meet demand nine days in ten.
+which charges $\tau$ per unit for under-prediction and $1 - \tau$ per unit for over-prediction. The best constant follows from the slope, as for the median. Away from the data values, raising $c$ by a small amount lowers the loss of each of the $n_{>}$ values above $c$ at the rate $\tau$ and raises the loss of each of the $n_{<}$ values below it at the rate $1 - \tau$, so the average loss has slope $\bigl[(1 - \tau)\,n_{<} - \tau\,n_{>}\bigr]/n$. With $n_{<} + n_{>} = n$ this is $(n_{<} - \tau n)/n$: negative while fewer than a fraction $\tau$ of the values lie below $c$ and positive once more do. The minimum is where that fraction passes $\tau$, which is the $\tau$-quantile of the data. At $\tau = 1/2$ the two rates are equal and the argument is the one for the median. At $\tau = 0.9$ the best constant is the value with 90% of observations below it (Worked problem 1 finds it for the 442 patients). Koenker and Bassett (1978) introduced **regression quantiles**, linear models fitted by minimizing this loss; such a model describes how a chosen quantile of the outcome, rather than its mean, depends on the inputs. Quantile loss suits problems where the two directions of error have different costs, such as stocking enough supplies to meet demand nine days in ten.
 
 ## Robustness to outliers
 
@@ -77,7 +77,7 @@ The weighting that makes squared error emphasize large residuals also makes it f
 
 $$\rho_\delta(e) = \begin{cases} \tfrac{1}{2} e^2 & |e| \le \delta, \\ \delta\,|e| - \tfrac{1}{2}\delta^2 & |e| > \delta. \end{cases}$$
 
-Within $\delta$ of zero it behaves like least squares, which is efficient when errors are normal; beyond $\delta$ its pull is capped at $\delta$, as with absolute loss (Hastie et al., 2009, §10.6, who write the same loss scaled by 2). The threshold is stated in units of the residuals. scikit-learn's `HuberRegressor` estimates a scale for the residuals along with the coefficients and applies the threshold $\epsilon = 1.35$ (its default) to residuals divided by that scale (scikit-learn developers, 2024).
+Within $\delta$ of zero it behaves like least squares, which is efficient when errors are normal; beyond $\delta$ its pull is capped at $\delta$, as with absolute loss (Hastie et al., 2009, §10.6, who write the same loss scaled by 2). The threshold is stated in units of the residuals. scikit-learn's `HuberRegressor` estimates a scale for the residuals along with the coefficients and applies the threshold $\epsilon = 1.35$ (its default) to residuals divided by that scale (scikit-learn developers, 2026: documentation for version 1.9.1, checked 23 November 2026).
 
 {{figure: loss-shapes.svg | Left: squared, absolute and Huber losses (threshold 1) as functions of the residual. Right: their derivatives, the pull each residual exerts on the fit. The pull of a squared residual grows without limit; absolute and Huber losses cap it, so one wild value cannot drag the fit arbitrarily far.}}
 
@@ -141,7 +141,39 @@ For the three-input model on the test patients it is 49.2%, while the median abs
 
 ## Training loss and evaluation loss
 
-The loss used to fit a model and the metric used to judge it need not be the same. Least squares is fitted by minimizing squared error, and it is reasonable to report its MAE as well, because MAE describes the typical size of an error in a way readers grasp. What matters is that the evaluation metric reflects what errors cost in the application, and that it is computed on data the model has not seen. When the two losses differ, the model is not optimizing what is being measured. If the measure is MAE and the errors are skewed, a model fitted by least absolute deviations will usually do better on it, as the robust-fit table showed on the clean data.
+The loss used to fit a model and the metric used to judge it need not be the same. Least squares is fitted by minimizing squared error, and it is reasonable to report its MAE as well, because MAE describes the typical size of an error in a way readers grasp. What matters is that the evaluation metric reflects what errors cost in the application, and that it is computed on data the model has not seen. When the two losses differ, the model is not optimizing what is being measured. If the measure is MAE and the errors are skewed, a model fitted by least absolute deviations can do better on it, as it did in the robust-fit table on the clean data (test MAE 47.70 against 49.99 for least squares). That is one split; how often it holds is one of the open questions below.
+
+## Worked problems
+
+The problems extend the article on the 442 progression values of the diabetes study. The review-pass block of the article's script checks every number.
+
+**Problem 1 (the best constant for a 90% quantile).** Under the pinball loss with $\tau = 0.9$, which constant prediction of progression is best for the 442 patients, and how does the slope argument of the quantile section single it out?
+
+*Solution.* The slope of the average pinball loss between data values is $(n_{<} - \tau n)/n$, where $n_{<}$ counts the values below $c$. Here $\tau n = 0.9 \times 442 = 397.8$, not a whole number, so the slope changes sign at a single data value: the smallest $c$ with more than 397.8 values at or below it. Sorting the 442 progressions, 395 values lie below 265 and 398 are at or below it (three patients have exactly 265). Just below 265 the slope is $(395 - 397.8)/442 < 0$; just above, $(398 - 397.8)/442 > 0$. So the best constant is 265, the 398th smallest value, with an average pinball loss of 13.983, and a search over every distinct value confirms it. Had $\tau n$ been a whole number, the slope would have been zero between two consecutive order statistics, and every constant between them would be equally good, just as any value between the two middle observations is a median of an even number of values.
+
+**Problem 2 (the two bounds on RMSE).** Prove that $\mathrm{RMSE}/\mathrm{MAE} = \sqrt{\pi/2}$ for normal errors with mean 0, and check both bounds on the five patients.
+
+*Solution.* For $Z$ standard normal, by symmetry,
+
+$$\mathbb{E}|Z| = 2 \int_0^\infty z\, \frac{e^{-z^2/2}}{\sqrt{2\pi}}\, dz = \frac{2}{\sqrt{2\pi}} \Bigl[-e^{-z^2/2}\Bigr]_0^\infty = \frac{2}{\sqrt{2\pi}} = \sqrt{2/\pi}.$$
+
+An error $\sigma Z$ therefore has expected absolute value $\sigma\sqrt{2/\pi}$ and root mean square $\sigma$, so the ratio is $\sqrt{\pi/2} = 1.2533$; one million simulated normal draws give 1.2533 as well. For the five patients the bounds read $\mathrm{MAE} = 30.25 \le \mathrm{RMSE} = 38.71 \le \sqrt{5}\,\mathrm{MAE} = 67.63$, and the ratio 1.280 lies a little above the normal value. On the 148 test patients the ratio runs from 1.154 for the training mean to 1.273 for the degree-2 model (74.00/64.10 and 61.27/48.14 in the comparison table). The value for the mean is close to the ratio for a uniform distribution, $(1/\sqrt{3})/(1/2) = 1.155$, the ratio for errors with no tail at all. A ratio near or below 1.25 says that no small group of cases dominates the squared error; a ratio well above it, like the 2.34 of the corrupted test set in the body ($127.25/54.41$), says that a few do.
+
+**Problem 3 (Huber's center of the progression values).** Compute the Huber estimate of the center of the 442 progressions, with scikit-learn's default threshold $\epsilon = 1.35$ applied to a scale fixed in advance at the normalized median absolute deviation. (scikit-learn's `HuberRegressor` instead estimates the scale jointly with the fit, so its answer on an intercept-only model would differ somewhat.) Then replace the largest value, 346, by 3,460 and recompute the mean, the median and the Huber estimate.
+
+*Solution.* The Huber estimate $\hat{c}$ minimizes $\sum_i \rho_\delta(y_i - c)$. Its derivative is $-\sum_i \psi(y_i - c)$, where $\psi(e) = \max(-\delta, \min(\delta, e))$ is the residual clipped at $\pm\delta$. The sum is continuous and decreasing in $c$, so the root can be found by bisection. A robust scale comes from the median absolute deviation (MAD): the median is 140.5, the median of $|y_i - 140.5|$ is 59.5, and $1.4826 \times 59.5 = 88.21$ estimates the standard deviation (the factor makes the MAD consistent for a normal distribution). Then $\delta = 1.35 \times 88.21 = 119.09$. Bisection gives $\hat{c} = 149.84$, between the median (140.5) and the mean (152.13) and closer to the mean, because 399 of the 442 values lie within $\delta$ of it and are treated as by least squares.
+
+After the corruption the mean rises by $(3{,}460 - 346)/442 = 7.05$, to 159.18, and the median stays at 140.5. The Huber estimate does not move at all. The value 346 was already $346 - 149.84 = 196.16$ above the center, beyond $\delta$, so its pull was already capped at $\delta$, and at 3,460 the pull is the same $\delta$. As long as a wild value stays beyond the threshold, its size does not matter. This is the bounded influence that the derivative plot of the robustness section shows, here in its exact form.
+
+## Open questions
+
+- **Does least absolute deviations usually win on test MAE?** On the one split of the article, median regression of progression on BMI had a lower test MAE than least squares (47.70 against 49.99). Repeating the split with 30 seeds, for the one-input and three-input models, and reporting the median and interquartile range of the paired differences would show whether this holds generally for an outcome with skewness 0.44.
+- **How should the Huber threshold be chosen for prediction?** scikit-learn's $\epsilon = 1.35$ is a convention. Tuning it by [[cross-validation|cross-validation]] on test MAE and on test RMSE, with and without the corrupted training value, would show whether the best threshold depends on which metric judges the model.
+- **Which relative error measure suits an index with no natural zero?** The article argues that percentage errors fit progression scores poorly. Comparing MAPE, MAE divided by the mean outcome, and an error scaled in the manner of Hyndman and Koehler (2006), dividing the MAE by that of the training-mean prediction, each computed with 30 seeded splits, would show which of them ranks the five models stably.
+
+## Where it leads
+
+Each loss determines what a fitted model estimates: squared loss the conditional mean, absolute loss the median, pinball loss a chosen quantile. RMSE and MAE differ by how much a few large errors dominate, and a robust loss caps their pull on a fit. The next article, [[training-validation-and-test-sets|Training, Validation, and Test Sets]], takes up the condition every comparison in this one relied on: that the errors were measured on patients the model was not fitted to.
 
 ## In Python
 
@@ -171,7 +203,7 @@ hub = HuberRegressor(epsilon=1.35, alpha=0).fit(bmi_tr, y_tr)
 print(lad.intercept_, lad.coef_, hub.intercept_, hub.coef_)   # -153.98 [11.53] -129.58 [10.85]
 ```
 
-`root_mean_squared_error` was added in scikit-learn 1.4; in earlier versions, take the square root of `mean_squared_error`. `QuantileRegressor` with `quantile=0.5` fits least absolute deviations, and `alpha=0` turns off its default L1 penalty. `HuberRegressor` also has a small default L2 penalty, `alpha=0.0001`, set to zero here. The numbers in this article are computed by `tools/experiments/data-science/regression-loss-functions.py` in the site's repository.
+The code was run with scikit-learn 1.5.2; the defaults it relies on are the same in the 1.9.1 documentation. `root_mean_squared_error` was added in scikit-learn 1.4; in earlier versions, take the square root of `mean_squared_error`. `QuantileRegressor` with `quantile=0.5` fits least absolute deviations, and `alpha=0` turns off its default L1 penalty. `HuberRegressor` also has a small default L2 penalty, `alpha=0.0001`, set to zero here. The numbers in this article are computed by `tools/experiments/data-science/regression-loss-functions.py` in the site's repository.
 
 ## References
 
@@ -180,4 +212,4 @@ print(lad.intercept_, lad.coef_, hub.intercept_, hub.coef_)   # -153.98 [11.53] 
 - Huber, P. J. (1964). Robust estimation of a location parameter. *The Annals of Mathematical Statistics*, 35(1), 73–101.
 - Hyndman, R. J., and Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting*, 22(4), 679–688.
 - Koenker, R., and Bassett, G. (1978). Regression quantiles. *Econometrica*, 46(1), 33–50.
-- scikit-learn developers (2024). HuberRegressor. *scikit-learn 1.6 documentation*. https://scikit-learn.org/1.6/modules/generated/sklearn.linear_model.HuberRegressor.html
+- scikit-learn developers (2026). HuberRegressor. *scikit-learn 1.9.1 documentation*. https://scikit-learn.org/1.9/modules/generated/sklearn.linear_model.HuberRegressor.html

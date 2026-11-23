@@ -2,7 +2,7 @@
 title: Cross-Validation
 summary: Estimating prediction error by rotating which part of the data is held out. K-fold and leave-one-out cross-validation defined, the leverage shortcut that gives leave-one-out for least squares from a single fit derived step by step and checked on the diabetes data, a seeded simulation measuring the bias and variance of the estimates for different numbers of folds, what cross-validation does and does not estimate, why its usual standard error is too small, tuning with cross-validation and nested cross-validation, and the variants in scikit-learn.
 tags: data science, cross-validation, model evaluation, leave-one-out, nested cross-validation, resampling
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 A single split of 442 diabetes patients into training and test sets gives an estimate of prediction error that depends heavily on which patients landed where. In [[training-validation-and-test-sets|Training, Validation, and Test Sets]], the test MSE of the same linear regression ranged from about 2,300 to 3,800 across random splits with 44 test patients. And the data spent on testing are data not spent on fitting.
@@ -47,7 +47,7 @@ Write the linear model in matrix form as in [[multiple-linear-regression|Multipl
 
 $$h_i = x_i^{\mathsf{T}} M^{-1} x_i$$
 
-is the **leverage** of observation $i$: how much its own outcome contributes to its own fitted value, $\partial \hat{y}_i / \partial y_i = h_i$. [[linear-regression-assumptions|Linear Regression Assumptions]] gives its form for a single input. Leverages lie between $1/n$ and 1 and add up to $p$, the number of coefficients.
+is the **leverage** of observation $i$: how much its own outcome contributes to its own fitted value, $\partial \hat{y}_i / \partial y_i = h_i$. [[linear-regression-assumptions|Linear Regression Assumptions]] gives its form for a single input. In a model with an intercept, leverages lie between $1/n$ and 1 and add up to $p$, the number of coefficients (Worked problem 1 proves both).
 
 Remove observation $i$. The fit without it uses $M - x_i x_i^{\mathsf{T}}$ in place of $M$ and $A^{\mathsf{T}} y - x_i y_i$ in place of $A^{\mathsf{T}} y$. The inverse of a matrix changed by one outer product has a closed form, the Sherman-Morrison formula, proved in [[regression-diagnostics|Leverage, Influence and Residual Diagnostics]]:
 
@@ -123,11 +123,11 @@ A natural hope is that cross-validation estimates $\mathrm{Err}_{\mathcal{T}}$, 
 
 {{figure: cv-vs-true.svg | Ten-fold cross-validation estimates against the true conditional error of the model fitted to each of 2,000 training sets. For the cubic the estimate carries essentially no information about which training sets produced better models; for the unstable 1-nearest-neighbor rule it carries some.}}
 
-For the cubic, the conditional error varies little between training sets (standard deviation 0.0124), much less than the estimate does (0.0267), and the variation the estimate does have is unrelated to it. Hastie et al. (2009, §7.12) report the same pattern, including correlations near zero or negative, and conclude that cross-validation "typically estimates well only the expected prediction error" $\mathrm{Err}$, the average over training sets. Bates, Hastie and Tibshirani (2024) prove this for least-squares regression: the cross-validation estimate is closer, in mean squared error, to the average error of models fitted to other training sets of the same size than to the error of the model fitted to the data at hand. The cross-validation figure for a procedure is therefore best read as a statement about the procedure: this is how well a cubic fitted to 40 points from this population predicts, on average.
+For the cubic, the conditional error varies little between training sets (standard deviation 0.0124), much less than the estimate does (0.0267), and the variation the estimate does have is unrelated to it. Hastie et al. (2009, §7.12) report the same pattern, including correlations near zero or negative, and conclude, as they announce in §7.10, that cross-validation "typically estimates well only the expected prediction error" $\mathrm{Err}$, the average over training sets. Bates, Hastie and Tibshirani (2024) prove this for least squares in the Gaussian linear model: the cross-validation estimate is closer, in mean squared error, to the average error of models fitted to other training sets of the same size than to the error of the model fitted to the data at hand. The cross-validation figure for a procedure is therefore best read as a statement about the procedure: this is how well a cubic fitted to 40 points from this population predicts, on average.
 
 ### The standard error is too small
 
-It is common to report the standard deviation of the $K$ fold errors divided by $\sqrt{K}$ as the standard error of the cross-validation estimate, as in the diabetes example: $498.1 / \sqrt{10} = 157.5$. The formula would be right if the fold errors were independent. They are not: each pair of training parts shares $(K - 2)/(K - 1)$ of its observations, and an observation used to test one fold was used to fit all the others. In the simulation, this naive standard error averaged 0.0228 for the cubic with 10 folds, while the estimates actually varied with a standard deviation of 0.0267; for 1-nearest neighbor the figures were 0.0369 and 0.0554. Bengio and Grandvalet (2004) prove that no estimator of the variance of K-fold cross-validation is unbiased for all distributions, and Bates et al. (2024) show that intervals built on the naive standard error can cover the true error far less often than their nominal level, proposing a nested scheme that corrects it. The naive standard error remains useful as a rough scale, which is how the [[model-selection|one-standard-error rule]] uses it, but it should not be read as exact.
+It is common to report the standard deviation of the $K$ fold errors divided by $\sqrt{K}$ as the standard error of the cross-validation estimate, as in the diabetes example: $498.1 / \sqrt{10} = 157.5$. The formula would be right if the fold errors were independent. They are not: each pair of training parts shares $(K - 2)/(K - 1)$ of its observations, and an observation used to test one fold was used to fit all the others. In the simulation, this naive standard error averaged 0.0228 for the cubic with 10 folds, while the estimates actually varied with a standard deviation of 0.0267; for 1-nearest neighbor the figures were 0.0369 and 0.0554. [[cross-validation-theory|What Cross-Validation Estimates]] derives the exact variance and the naive estimate's expectation under a symmetric covariance model (its Theorem 5), which shows the naive estimate too small whenever the held-out errors are positively correlated on balance. Bengio and Grandvalet (2004) prove that no estimator of the variance of K-fold cross-validation is unbiased for all distributions, and Bates et al. (2024) show that intervals built on the naive standard error can cover the true error far less often than their nominal level, proposing a nested scheme that corrects it. The naive standard error remains useful as a rough scale, which is how the [[model-selection|one-standard-error rule]] uses it, but it should not be read as exact.
 
 ## Tuning with cross-validation
 
@@ -160,12 +160,56 @@ Nested cross-validation estimates the error of the procedure; it does not choose
 - **Stratified K-fold**, for classification, makes each fold's class proportions match the whole dataset's. It removes one source of noise between folds, and matters most with rare classes. The Academics section's [[classification-evaluation|Evaluating Classifiers]] shows the fold-to-fold variation of text classification scores.
 - **Repeated K-fold** runs the procedure several times with different random folds and averages, reducing the variance due to the fold assignment, as measured above.
 - **Monte Carlo cross-validation** (repeated random subsampling) draws a fresh random training and validation split each time. Observations can be held out several times or never.
-- **Leave-$p$-out** holds out every possible subset of $p$ observations. With $p = 1$ it is LOOCV; with $p = 2$ it already needs $n(n - 1)/2$ fits, and it is used mainly where pairs are natural, for example to estimate the area under an ROC curve, which compares pairs of cases.
+- **Leave-$p$-out** holds out every possible subset of $p$ observations. With $p = 1$ it is LOOCV; with $p = 2$ it already needs $n(n - 1)/2$ fits. Holding out pairs has a natural use in estimating the area under an ROC curve, which compares pairs of cases, by leaving out one positive and one negative case at a time (leave-pair-out; Airola, Pahikkala, Waegeman, De Baets and Salakoski, 2011).
 - **Grouped** cross-validation keeps all records of a patient, a site or a document collection in the same fold, and **time-series** cross-validation always trains on the past and tests on the future. Both prevent the forms of [[training-validation-and-test-sets|leakage]] that a random assignment of correlated records would allow.
 
-K-fold cross-validation with $K < n$ is sometimes called non-exhaustive, because it uses only one of the many ways to divide the data, and leave-one-out and leave-$p$-out exhaustive. The distinction matters less than it sounds: the variation from the choice of folds is usually small next to the variation from the data, as the 200 fold assignments of the diabetes data showed.
+K-fold cross-validation with $K < n$ is sometimes called non-exhaustive, because it uses only one of the many ways to divide the data, and leave-one-out and leave-$p$-out exhaustive. The distinction mattered little here: the variation from the choice of folds was small next to the variation from the data, as the 200 fold assignments of the diabetes data showed (a standard deviation of 21.4 against a standard error near 158), and in the simulation repeating the folds lowered the standard deviation of the estimate only from 0.0267 to 0.0260.
 
 For classification, cross-validation works with any loss: the error rate, the log loss of [[classification-loss-functions|Loss Functions for Classification]], or a ranking measure such as AUC. The [[bootstrap-method|bootstrap]] offers another way to estimate prediction error by resampling, with its own corrections for the overlap between training and test data.
+
+## Worked problems
+
+The problems extend the article on the diabetes data and its ten folds. The review-pass block of the article's script checks every number.
+
+**Problem 1 (the range and sum of the leverages).** Prove that in a least-squares model with an intercept every leverage lies between $1/n$ and 1, and that the leverages add up to the number of coefficients $p$. Check the three facts on the two diabetes models.
+
+*Solution.* The hat matrix $H = A M^{-1} A^{\mathsf{T}}$ is symmetric, and it is idempotent: $H H = A M^{-1} (A^{\mathsf{T}} A) M^{-1} A^{\mathsf{T}} = H$.
+
+- *Sum.* $\operatorname{trace}(H) = \operatorname{trace}(M^{-1} A^{\mathsf{T}} A) = \operatorname{trace}(I_p) = p$, by the cyclic property of the trace.
+- *Upper bound.* The diagonal of $H H = H$ reads $h_i = \sum_j H_{ij}^2 = h_i^2 + \sum_{j \ne i} H_{ij}^2 \ge h_i^2$, so $0 \le h_i \le 1$.
+- *Lower bound.* The column of ones $\mathbf{1}$ is a column of $A$, so $H \mathbf{1} = \mathbf{1}$, and with $J = \mathbf{1}\mathbf{1}^{\mathsf{T}}$, $H J = J$ and $J H = (H J)^{\mathsf{T}} = J$. Then $(H - J/n)^2 = H - 2J/n + J^2/n^2 = H - J/n$, because $J^2 = nJ$. So $H - J/n$ is also symmetric and idempotent, and the argument of the upper bound gives its diagonal, $h_i - 1/n$, as at least 0.
+
+On the data, the leverages of the BMI-only model sum to 2.000000 and those of the ten-input model to 11.000000. The smallest are 0.00226, equal to $1/n = 1/442$ to five decimals (the patient whose BMI is nearest the mean), and 0.00719; the largest are 0.0314 and 0.1276. A leverage of exactly 1 would mean the fit passes through that point whatever its outcome: the shortcut would divide by zero, and the fit without that point would not be determined.
+
+**Problem 2 (a shortcut for K-fold cross-validation of least squares).** Generalize the leverage shortcut from one held-out point to one held-out fold, and check it on the ten folds.
+
+*Solution.* Let fold $k$ hold the rows $A_k$ and outcomes $\mathbf{y}_k$, let $H_{kk} = A_k M^{-1} A_k^{\mathsf{T}}$ be the block of the hat matrix for those rows, and $\mathbf{e}_k = \mathbf{y}_k - \hat{\mathbf{y}}_k$ their ordinary residuals from the fit to all the data. Removing the fold replaces $M$ by $M - A_k^{\mathsf{T}} A_k$, whose inverse is given by the Woodbury identity, the many-row version of Sherman-Morrison:
+
+$$\bigl(M - A_k^{\mathsf{T}} A_k\bigr)^{-1} = M^{-1} + M^{-1} A_k^{\mathsf{T}} (I - H_{kk})^{-1} A_k M^{-1}.$$
+
+Multiplying on the left by $A_k$ gives $A_k M^{-1} + H_{kk}(I - H_{kk})^{-1} A_k M^{-1} = (I - H_{kk})^{-1} A_k M^{-1}$, since $I + H_{kk}(I - H_{kk})^{-1} = (I - H_{kk})^{-1}$. The fold's predictions from the fit without it are therefore
+
+$$\hat{\mathbf{y}}_{(k)} = (I - H_{kk})^{-1} A_k M^{-1}\bigl(A^{\mathsf{T}} \mathbf{y} - A_k^{\mathsf{T}} \mathbf{y}_k\bigr) = (I - H_{kk})^{-1}\bigl(\hat{\mathbf{y}}_k - H_{kk} \mathbf{y}_k\bigr),$$
+
+and the held-out residuals are
+
+$$\mathbf{y}_k - \hat{\mathbf{y}}_{(k)} = (I - H_{kk})^{-1}\bigl[(I - H_{kk})\mathbf{y}_k - \hat{\mathbf{y}}_k + H_{kk}\mathbf{y}_k\bigr] = (I - H_{kk})^{-1} \mathbf{e}_k.$$
+
+With one point in the fold, $H_{kk}$ is the number $h_i$, and this is the deleted residual of the body. The formula needs $I - H_{kk}$ to be invertible, which holds when the other folds still determine the coefficients; here the largest eigenvalue of any $H_{kk}$ is 0.2682. On the ten folds, one fit and ten solves of size 44 or 45 give a pooled cross-validated MSE of 2,987.292, equal to the ten refits to within $2 \times 10^{-11}$ in every residual, and to the 2,987.3 of the body.
+
+**Problem 3 (the one-standard-error rule for nearest neighbors).** Apply the one-standard-error rule of [[model-selection|Model Selection]] to the choice of $k$ for nearest-neighbor regression on BMI and S5, with the same ten folds. Which $k$ does it choose, and what does "simplest" mean here?
+
+*Solution.* For nearest neighbors the simplest model is the smoothest, the largest $k$, since every prediction averages more patients. The cross-validated MSE is smallest at $k = 22$, 3,226.3. The standard deviation of the ten fold MSEs at $k = 22$, divided by $\sqrt{10}$, gives a standard error of 131.5, so the threshold is 3,357.9. The largest $k$ whose cross-validated MSE is below it is $k = 86$, at 3,357.1; $k = 100$, at 3,362.0, is just above. BMI and S5 have many tied values, so these numbers depend on how ties in distance are broken; the article's script breaks them by row order. scikit-learn's `KNeighborsRegressor` (version 1.5.2, same folds and per-fold scaling) gives a minimum of 3,228.2 at $k = 22$, a standard error of 130.1 and again $k = 86$ with its default search, and 3,225.3 and $k = 85$ with `algorithm='brute'`. The rule moves the choice from 22 to 86, a much smoother fit, because the curve rises by only 136 between $k = 22$ and $k = 100$, about one standard error. As with the subset sizes of [[model-selection|Model Selection]], the rule reads a flat curve as permission to simplify, and the standard error it uses is itself too small, as the section on the naive standard error showed.
+
+## Open questions
+
+- **Does the one-standard-error choice predict better or worse than the minimum?** Problem 3 moves $k$ from 22 to 86. A nested cross-validation of the rule itself, run as in the nested section but choosing $k$ by the rule in each inner loop, would compare the two procedures' honest errors on the diabetes data.
+- **How well do corrected intervals for the cross-validated error cover?** Bates, Hastie and Tibshirani (2024) propose nested cross-validation intervals because the naive ones undercover. Running their procedure in the article's simulation, where the expected error is known (0.1050 for the cubic), and counting how often the intervals contain it over 30 seeded batches would check the claim for a small sample of 40.
+- **When is leave-one-out less variable than 10-fold?** The simulation found leave-one-out the least variable for the cubic and tied for 1-nearest neighbor. Repeating it for nearest neighbors with $k = 1, 5, 20$ and for polynomials of degree 1 to 10 would map where the textbook ordering holds, the question that Bengio and Grandvalet (2004) show has no general answer.
+
+## Where it leads
+
+K-fold cross-validation estimates the expected error of a fitting procedure on training sets a little smaller than the data, with a bias that follows the learning curve and a naive standard error that is too small. For least squares, leave-one-out and K-fold estimates need only one fit. Tuning inside the folds requires a nested loop for an honest estimate. The next article, [[bootstrap-method|The Bootstrap Method]], resamples the data with replacement instead, to measure the uncertainty of any estimate and to estimate prediction error by a different route.
 
 ## In Python
 
@@ -202,6 +246,7 @@ scikit-learn's scorers follow the convention that larger is better, so error mea
 
 ## References
 
+- Airola, A., Pahikkala, T., Waegeman, W., De Baets, B., and Salakoski, T. (2011). An experimental comparison of cross-validation techniques for estimating the area under the ROC curve. *Computational Statistics & Data Analysis*, 55(4), 1828–1844.
 - Allen, D. M. (1974). The relationship between variable selection and data agumentation and a method for prediction. *Technometrics*, 16(1), 125–127.
 - Bates, S., Hastie, T., and Tibshirani, R. (2024). Cross-validation: What does it estimate and how well does it do it? *Journal of the American Statistical Association*, 119(546), 1434–1445.
 - Bengio, Y., and Grandvalet, Y. (2004). No unbiased estimator of the variance of K-fold cross-validation. *Journal of Machine Learning Research*, 5, 1089–1105.
