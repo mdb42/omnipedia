@@ -17,7 +17,7 @@ The post was published on the Alignment Science Blog on 11 March 2025 by Fabien 
 - **Encoded reasoning.** Information that helps the model reach its answer but is carried in the text's syntax (format, word choice) rather than its plain meaning. For the term the post links [[measuring-faithfulness-in-chain-of-thought-reasoning|Lanham et al. (2023)]] and a forum post on steganography in chain-of-thought reasoning.
 - **Distillation.** Here, fine-tuning a model to imitate given scratchpads and answers. The author confirmed in a comment (17 March 2025) that training covers both the scratchpad and the final answer.
 - **Paraphrase.** A rewrite of a scratchpad meant to keep its meaning and change its syntax, here by Claude 3.5 Sonnet (June 2024) with standardizing rules.
-- **pass@1.** The share of problems answered correctly with one sample.
+- **pass@1.** The share of problems answered correctly with one sample. The general measure, pass@k, and its estimation from repeated samples are the subject of [[pass-at-k|Pass@k and Repeated Sampling]].
 
 ## What the post does
 

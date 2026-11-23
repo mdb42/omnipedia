@@ -97,7 +97,7 @@ TREC changed how research was done. Systems could be compared directly, ideas th
 
 One of the most durable results came from City University London. There Robertson, Walker and colleagues refined their Okapi system over successive TRECs. The ranking function they reported at TREC-3, **[[okapi-bm25|BM25]]**, added term frequency saturation and document length normalization to the probabilistic weights of the 1970s (Robertson et al., 1995). It remains a standard baseline. In 2016 it became the default similarity in Apache Lucene, the library underneath Elasticsearch and Solr.
 
-TREC also widened the field through **tracks** for specific tasks: filtering, cross-language retrieval, spoken documents, question answering, web search, and later medical, legal and conversational search. Many tracks created test collections that are still in use, and several founded research areas of their own.
+TREC also widened the field through **tracks** for specific tasks: filtering, cross-language retrieval, spoken documents, question answering, web search, and later medical, legal and [[conversational-query-rewriting|conversational search]]. Many tracks created test collections that are still in use, and several founded research areas of their own.
 
 The newswire writers in TREC's collections had no reason to care where a search engine ranked them. The authors of the next great collection did.
 

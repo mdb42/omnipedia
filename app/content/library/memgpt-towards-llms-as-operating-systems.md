@@ -41,7 +41,7 @@ Outside the prompt are recall storage (the full message history) and archival st
 
 ### How it is retrieved
 
-Retrieval is a function call the model decides to make, with a query it writes: `recall_storage.search("six flags")` for an earlier conversation, `archival_storage.search("nobel physics", page=2)` for documents (figures in Sections 1 and 3). Results are **paginated** so that a search cannot overflow the window; the document-QA figure shows "Showing 10 of 124 results (page 1/13)". Retrieved messages are appended to the back of the queue, so they re-enter the prompt as ordinary queue entries (Section 2.2). Ranking inside archival search is the vector index's cosine similarity; there is no recency or importance term. The model's own judgment decides when to search, what to search for, and when to stop paging.
+Retrieval is a function call the model decides to make, with a query it writes: `recall_storage.search("six flags")` for an earlier conversation, `archival_storage.search("nobel physics", page=2)` for documents (figures in Sections 1 and 3). Results are **paginated** so that a search cannot overflow the window; the document-QA figure shows "Showing 10 of 124 results (page 1/13)". Retrieved messages are appended to the back of the queue, so they re-enter the prompt as ordinary queue entries (Section 2.2). Ranking inside archival search is the vector index's cosine similarity; there is no recency or importance term. The model's own judgment decides when to search, what to search for, and when to stop paging. [[deciding-whether-to-retrieve|Deciding Whether to Retrieve]] and [[conversational-query-rewriting|Rewriting Questions in a Conversation]] study the first two decisions on their own.
 
 ### Function chaining and interrupts
 

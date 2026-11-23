@@ -52,7 +52,7 @@ Here is the idea in one sentence. A benchmark score is a sample mean, so its var
 
 (3) The central limit theorem for independent, identically distributed terms with finite positive variance (Lindeberg–Lévy) gives $\sqrt n(\bar s - \mu)/\sigma \to N(0, 1)$. The weak law of large numbers, applied to the $s_i$ and to the $s_i^2$ (which have the finite mean $\sigma^2 + \mu^2$), gives $\frac1n\sum_i s_i^2 - \bar s^2 \to \sigma^2$ in probability ([[laws-of-large-numbers|The Laws of Large Numbers]]); since $S^2$ is this times $n/(n-1)$, $S \to \sigma$ by the continuous mapping theorem; since $\sigma > 0$, $\sigma/S \to 1$, and Slutsky's theorem ([[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]) allows $\sigma$ to be replaced by $S$. The interval is the set of $\mu$ for which the standardized mean lies between $-1.96$ and $1.96$. $\blacksquare$
 
-For scores of 0 and 1, $s_i^2 = s_i$, so $\sum_i(s_i - \bar s)^2 = n\hat p - n\hat p^2 = n\hat p(1 - \hat p)$ and $S^2 = \frac{n}{n-1}\hat p(1 - \hat p)$. The standard error is then the familiar $\sqrt{\hat p(1 - \hat p)/n}$, apart from the factor $\sqrt{n/(n-1)}$, which is 1.00004 at $n = 14{,}042$. Miller's Equations 1 and 2 are these two forms.
+For scores of 0 and 1, $s_i^2 = s_i$, so $\sum_i(s_i - \bar s)^2 = n\hat p - n\hat p^2 = n\hat p(1 - \hat p)$ and $S^2 = \frac{n}{n-1}\hat p(1 - \hat p)$. The standard error is then the familiar $\sqrt{\hat p(1 - \hat p)/n}$, apart from the factor $\sqrt{n/(n-1)}$, which is 1.00004 at $n = 14{,}042$. Miller's Equations 1 and 2 are these two forms. When only some answers are graded by people and the rest by a model judge, [[prediction-powered-inference|Prediction-Powered Inference]] builds a valid interval for the same mean from both sets of grades.
 
 **Llama 3 (70B).** With $\hat p = 11{,}048/14{,}042$,
 
@@ -108,7 +108,7 @@ $$s_i = x_i + \epsilon_i,$$
 
 where $x_i$ is the question's **conditional mean**, the average score the model would get over many answers to question $i$, and $\epsilon_i$ is the deviation of one answer from it, with mean 0 and variance $\sigma_i^2$ given the question. Questions are drawn from the super-population, so $x_i$ is random too. Two variances describe the model on the benchmark: $\operatorname{Var}(x)$, the spread of difficulty across questions, and $E[\sigma_i^2]$, the average randomness of a single answer.
 
-Here is the idea. Averaging $K$ answers per question shrinks the second part by $K$ and leaves the first part alone, and the standard error must be computed from the question averages, not from the $Kn$ answers as if they were separate questions.
+Here is the idea. Averaging $K$ answers per question shrinks the second part by $K$ and leaves the first part alone, and the standard error must be computed from the question averages, not from the $Kn$ answers as if they were separate questions. When a question counts as solved if any of $k$ answers is right, the score is pass@k, whose unbiased estimator from $K \ge k$ answers per question and its variance are derived in [[pass-at-k|Pass@k and Repeated Sampling]].
 
 **Theorem 4 (variance with repeated answers).** Let each of $n$ independently drawn questions be answered $K$ times, with answers independent given the question, and let $\bar s_i$ be the mean of question $i$'s $K$ scores. Then the benchmark score $\bar s = \frac1n\sum_i \bar s_i$ has
 

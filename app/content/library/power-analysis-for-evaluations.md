@@ -98,7 +98,7 @@ The minimum detectable difference at other sizes, with the running pair's varian
 |---|---|---|---|---|---|
 | MDE (points) | 9.5 | 7.4 | 4.2 | 3.0 | 0.80 |
 
-It shrinks like $1/\sqrt{n}$, so halving it takes four times the questions. The same reasoning sizes a clinical trial analyzed by the log-rank test, except that the count it gives is of deaths rather than people, since only deaths carry information ([[log-rank-test|The Log-Rank Test]], section "How many events a trial needs").
+It shrinks like $1/\sqrt{n}$, so halving it takes four times the questions. The same reasoning sizes a clinical trial analyzed by the log-rank test, except that the count it gives is of deaths rather than people, since only deaths carry information ([[log-rank-test|The Log-Rank Test]], section "How many events a trial needs"). Divided by $\sqrt n$, $\lambda$ is $\Delta/\sqrt V$, a standardized effect size for paired differences, and [[effect-sizes|Effect Sizes and Standardized Differences]] treats such measures and how precisely a sample estimates them.
 
 {{figure: mde-curve.svg | Minimum detectable difference (80% power, two-sided 5% level) against the number of questions, for the variance of the Opus and GPT-4 comparison, paired (solid) and unpaired (dashed), on log axes. Notice that the paired curve sits a constant factor below the unpaired one at every size, and that the true difference of 1.04 points (dotted line) crosses the paired curve near 8,300 questions and the unpaired one near 19,000.}}
 
@@ -243,7 +243,7 @@ The script plans a comparison of Opus and GPT-4 for $\Delta_0 = 2$ points, which
 | 300 | 0.80 | 0.75 to 0.86 | 0.63 |
 | 1,000 | 0.80 | 0.77 to 0.81 | 0.74 |
 
-A pilot of 100 questions leaves a real chance of a plan with little more than even odds of detecting the difference it was built for. The variance of a 0/1 difference is driven by the discordant share, about one question in nine here, and a pilot of 100 questions is expected to contain only 11.5 discordant ones. Planning from earlier runs of models of similar strength, or from a larger pilot, is the remedy.
+A pilot of 100 questions leaves a real chance of a plan with little more than even odds of detecting the difference it was built for. The variance of a 0/1 difference is driven by the discordant share, about one question in nine here, and a pilot of 100 questions is expected to contain only 11.5 discordant ones. Planning from earlier runs of models of similar strength, or from a larger pilot, is the remedy. When grades from people are the scarce resource, [[prediction-powered-inference|Prediction-Powered Inference]] works out how many of them an interval needs with and without a model judge grading the rest.
 
 ## What a significant result from a small evaluation says
 

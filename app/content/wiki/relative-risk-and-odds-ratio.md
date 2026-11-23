@@ -202,7 +202,7 @@ A study reports an estimate of a ratio, and an estimate needs a confidence inter
 | The study sampled by outcome (case-control) | Odds ratio, read as an approximate relative risk only if the outcome is rare |
 | The analysis adjusts for several variables (logistic regression) | Odds ratio |
 
-The relative risk is the clearer measure for communicating risk. The risk difference is the one that measures public health impact: a large relative risk for a very rare outcome can mean few extra cases. The odds ratio's advantages are technical:
+The relative risk is the clearer measure for communicating risk. The risk difference is the one that measures public health impact: a large relative risk for a very rare outcome can mean few extra cases. [[effect-sizes|Effect Sizes and Standardized Differences]] treats these measures as effect sizes, with the conversions of an odds ratio to a standardized difference and why they fail when spreads differ. The odds ratio's advantages are technical:
 
 - it is estimable from every common design;
 - it is symmetric in exposure and outcome;

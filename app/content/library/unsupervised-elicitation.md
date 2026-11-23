@@ -50,7 +50,7 @@ On Figure 3, ICM matches golden supervision on TruthfulQA and GSM8K and "substan
 | Alpaca | human | 65.5 ± 0.6 | 68.0 ± 0.7 |
 | Gender prediction | golden | 80.5 ± 0.3 | 79.7 ± 0.4 |
 
-Table: Data from Wen et al. (2026, v2), Table 3. The same table reports labels distilled from GPT-4o (10 samples, majority vote) at 75.1, 81.9, 65.2 and 77.0.
+Table: Data from Wen et al. (2026, v2), Table 3. The same table reports labels distilled from GPT-4o (10 samples, majority vote) at 75.1, 81.9, 65.2 and 77.0. [[pass-at-k|Pass@k and Repeated Sampling]] derives what a majority vote over repeated samples converges to.
 
 ICM also beats Contrast-Consistent Search (CCS), an earlier unsupervised method that trains a probe on activations, which scores 67.0, 63.0 and 53.0 on GSM8K, TruthfulQA and Alpaca (Table 4, best layer and best of the two probe directions). ICM's gap to golden labels on TruthfulQA is larger at 8B than at 70B (Figure 4). Having been "initially very skeptical of these findings," the authors report three checks against accidental label leakage, including an independent replication by a coauthor on the Claude 3.5 Haiku base model with a different codebase (Section 4.1).
 

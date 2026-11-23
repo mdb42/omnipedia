@@ -217,7 +217,7 @@ The size of the effect, the mean difference divided by the standard deviation of
 
 Fewer topics mean noisier comparisons. Voorhees and Buckley (2002) estimated, from TREC data, how often a conclusion that one system beats another would reverse on a different set of topics of the same size. They computed these error rates directly for topic sets of up to 25 topics and extrapolated to larger sets, and reported that the rates were larger than anticipated. Their conclusion was that researchers need to take care in concluding that one method is better than another, especially when few topics are used. Small topic sets can show a significant difference, as the ten-topic example does, but small effects measured on them are fragile.
 
-Sakai (2016) reviewed a decade of papers in SIGIR and TOIS and found that many reported too little to assess their tests. Among those that could be assessed, some experiments were far too small to detect real differences. Others were so large that trivially small differences became significant. Sakai recommended reporting effect sizes alongside p-values and choosing sample sizes in advance from the effect sizes found in earlier studies.
+Sakai (2016) reviewed a decade of papers in SIGIR and TOIS and found that many reported too little to assess their tests. Among those that could be assessed, some experiments were far too small to detect real differences. Others were so large that trivially small differences became significant. Sakai recommended reporting [[effect-sizes|effect sizes]] alongside p-values and choosing sample sizes in advance from the effect sizes found in earlier studies.
 
 ### Subsets of Cranfield
 

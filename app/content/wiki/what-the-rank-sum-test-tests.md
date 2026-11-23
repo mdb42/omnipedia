@@ -83,7 +83,7 @@ The summary is a rule for reporting:
 - **Under a shift model**, or when the populations are thought to have the same shape, the test compares locations and may be reported as comparing medians (or means).
 - **Otherwise** it should be reported as showing, or failing to show, that values in one group tend to be larger than in the other, with $U/(n_1 n_2)$ as the estimate of how often.
 
-In [[wilcoxon-rank-sum-test|the rank-sum article]]'s sample of 10 older and 30 younger adults, "older adults had higher blood pressure than younger adults in an estimated 82% of pairs" is both accurate and informative. Under a shift model, the median of the $n_1 n_2$ differences $x_i - y_j$ estimates the shift $\Delta$. Inverting the test gives a [[confidence-intervals|confidence interval]] for it, a construction due to Hodges and Lehmann (Fay and Proschan, 2010, §5.1.1). The first worked problem derives the interval and computes it for the 8 men and 8 women.
+In [[wilcoxon-rank-sum-test|the rank-sum article]]'s sample of 10 older and 30 younger adults, "older adults had higher blood pressure than younger adults in an estimated 82% of pairs" is both accurate and informative. As an effect size, $U/(n_1 n_2)$ is Vargha and Delaney's probability of superiority, treated in [[effect-sizes|Effect Sizes and Standardized Differences]]. Under a shift model, the median of the $n_1 n_2$ differences $x_i - y_j$ estimates the shift $\Delta$. Inverting the test gives a [[confidence-intervals|confidence interval]] for it, a construction due to Hodges and Lehmann (Fay and Proschan, 2010, §5.1.1). The first worked problem derives the interval and computes it for the 8 men and 8 women.
 
 ## Worked problems
 
