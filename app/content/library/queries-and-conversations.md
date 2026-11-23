@@ -31,7 +31,7 @@ A query is $q$ and a document $d$, as in the course; a passage is $p$, as in [[t
 
 ## What does the query mean?
 
-- [[conversational-query-rewriting|Rewriting Questions in a Conversation]]: turning a follow-up that depends on earlier turns into a query that stands alone; the CANARD task and TREC CAsT 2019 with its manual rewrites, expansion with the history, term selection (QuReTeC) and generative rewriting, with proofs of what an additive ranker such as BM25 makes of a rewrite and why a rewrite is measured by what it retrieves rather than by its likeness to a human one; seven rewrites compared under BM25 and a dense retriever on conversational versions of the 225 Cranfield queries over 30 seeds.
+- [[conversational-query-rewriting|Rewriting Questions in a Conversation]]: turning a follow-up that depends on earlier turns into a query that stands alone; the CANARD task and TREC CAsT 2019 with its manual rewrites, expansion with the history, term selection (QuReTeC) and generative rewriting, with proofs of what an additive ranker such as BM25 makes of a rewrite and why a rewrite is measured by what it retrieves rather than by its likeness to a human one; nine rewrites and the human one compared under BM25 and a dense retriever on conversational versions of the 225 Cranfield queries over 30 seeds.
 - [[asking-clarifying-questions|Asking Clarifying Questions]]: when a query is ambiguous, asking instead of guessing; selecting a question from a pool, the expected gain from asking, the Qulac collection, and conversational search as mixed initiative. Planned.
 - [[query-intent-and-segmentation|Query Intent and Segmentation]]: Broder's navigational, informational and transactional intents and their revisions, and splitting a query into phrases by mutual information or by known titles, fed to phrase and proximity scoring. Planned.
 - [[query-autocompletion|Query Autocompletion]]: completing a query as it is typed, from the most popular completion over a trie to time-sensitive and personalized variants, evaluated by mean reciprocal rank and keystrokes saved, worked on this site's titles and headings, since the site keeps no query log. Planned.
@@ -40,5 +40,5 @@ A query is $q$ and a document $d$, as in the course; a passage is $p$, as in [[t
 
 A reading list for the unit; each article cites its own sources.
 
-- Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. DOI 10.1007/978-3-031-02272-2.
+- Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. Morgan & Claypool. DOI 10.2200/S00235ED1V01Y201004ICR015; reissued by Springer, DOI 10.1007/978-3-031-02272-2.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306. DOI 10.1145/564376.564429.

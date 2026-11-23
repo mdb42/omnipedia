@@ -46,7 +46,7 @@ We add the number of distinct terms $m$ as a baseline that knows nothing about t
 
 Hauff (2010, Section 2.6.2) notes the same. The three predictors differ only through how a query's terms combine: the mean, the largest, or the union of their document sets.
 
-Published results set expectations. On TREC queries (titles, except descriptions averaging 16.1 words for TREC-4), average IDF had Spearman correlations with AP between 0.289 and 0.474 on five query sets (Cronen-Townsend et al., 2002, Table 3), and near zero, 0.025, on the 1,804 query variants of the TREC-9 Query Track pooled together (Table 4). Over several TREC collections, Hauff (2010, Section 2.6.3) found MaxSCQ the best of these predictors overall, but with a complete breakdown on one query set (topics 301 to 350), and the performance of every predictor varied considerably from one query set to another.
+Published results set expectations. On TREC queries (titles, except descriptions averaging 16.1 words for TREC-4), average IDF had Spearman correlations with AP between 0.289 and 0.474 on five query sets (Cronen-Townsend et al., 2002, Table 3), and near zero, 0.025, on the 1,804 query variants of the TREC-9 Query Track pooled together (Table 4). Over several TREC collections, Hauff (2010, Section 2.6.3) found MaxSCQ the best of these predictors overall, but with a complete breakdown on one query set (topics 301 to 350), and the predictors' performance varied considerably from one query set to another, even within one collection.
 
 ## The clarity score
 
@@ -317,12 +317,12 @@ The same decision, made by a language model about whether to retrieve at all, is
 
 ## References
 
-- Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. DOI 10.1007/978-3-031-02272-2.
+- Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. Morgan & Claypool. DOI 10.2200/S00235ED1V01Y201004ICR015; reissued by Springer, DOI 10.1007/978-3-031-02272-2.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306. DOI 10.1145/564376.564429.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2004). A framework for selective query expansion. In *Proceedings of CIKM 2004*, 236–237. DOI 10.1145/1031171.1031220.
 - Ganguly, D., and Yilmaz, E. (2023). Query-specific variable depth pooling via query performance prediction. In *Proceedings of SIGIR 2023*, 2303–2307. DOI 10.1145/3539618.3592046. arXiv:2304.11752.
 - Hauff, C. (2010). *Predicting the Effectiveness of Queries and Retrieval Systems*. PhD thesis, University of Twente. SIKS Dissertation Series 2010-05.
-- He, B., and Ounis, I. (2004). Inferring query performance using pre-retrieval predictors. In *String Processing and Information Retrieval (SPIRE 2004)*, Lecture Notes in Computer Science, 43–54. DOI 10.1007/978-3-540-30213-1_5.
+- He, B., and Ounis, I. (2004). Inferring query performance using pre-retrieval predictors. In *String Processing and Information Retrieval (SPIRE 2004)*, Lecture Notes in Computer Science 3246, 43–54. DOI 10.1007/978-3-540-30213-1_5.
 - Shtok, A., Kurland, O., Carmel, D., Raiber, F., and Markovits, G. (2012). Predicting query performance by query-drift estimation. *ACM Transactions on Information Systems*, 30(2), article 11, 1–35. DOI 10.1145/2180868.2180873.
-- Zhao, Y., Scholer, F., and Tsegay, Y. (2008). Effective pre-retrieval query performance prediction using similarity and variability evidence. In *Advances in Information Retrieval (ECIR 2008)*, Lecture Notes in Computer Science, 52–64. DOI 10.1007/978-3-540-78646-7_8.
+- Zhao, Y., Scholer, F., and Tsegay, Y. (2008). Effective pre-retrieval query performance prediction using similarity and variability evidence. In *Advances in Information Retrieval (ECIR 2008)*, Lecture Notes in Computer Science 4956, 52–64. DOI 10.1007/978-3-540-78646-7_8.
 - Zhou, Y., and Croft, W. B. (2007). Query performance prediction in web search environments. In *Proceedings of SIGIR 2007*, 543–550. DOI 10.1145/1277741.1277835.
