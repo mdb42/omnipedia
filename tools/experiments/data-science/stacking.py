@@ -310,6 +310,8 @@ print('  in-sample non-negative weights (models with the first 1, ..., 10 inputs
       + ', '.join(f'{c:.3f}' for c in meta_in.coef_) + f'; intercept {meta_in.intercept_:.3f}')
 assert np.allclose(meta_in.coef_[:-1], 0, atol=1e-6) and abs(meta_in.coef_[-1] - 1) < 1e-6
 assert abs(meta_in.intercept_) < 1e-6
+# uniqueness: the intercept column and the ten fitted vectors are linearly independent
+assert np.linalg.matrix_rank(np.column_stack([np.ones(len(y)), Pn])) == 11
 Pn_oof = np.column_stack([cross_val_predict(LinearRegression(), X[:, :mm], y, cv=KFold(5, shuffle=True, random_state=1))
                           for mm in range(1, 11)])
 meta_oof = LinearRegression(positive=True).fit(Pn_oof, y)

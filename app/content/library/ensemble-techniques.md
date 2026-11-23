@@ -17,7 +17,7 @@ The running examples are three. The diabetes study of Efron, Hastie, Johnstone a
 - [[boosting|Boosting]]: AdaBoost worked by hand on ten points and derived as forward stagewise fitting with the exponential loss, with Freund and Schapire's training-error bound proved; a diagonal boundary that boosted stumps follow and bagged stumps cannot; what mislabeled data do to AdaBoost; gradient boosting as gradient descent in function space, worked by hand on eight patients with squared and absolute error and on the ten points with the logistic loss; and the trade-off between the learning rate and the number of trees.
 - [[stacking|Stacking]]: Wolpert's stacked generalization and Breiman's stacked regressions; why the meta model must be fitted to out-of-fold predictions, shown by a stack that gives all its weight to a random forest and proved for nested regressions; non-negative weights and Breiman's condition for when the best single model is also the best stack; a simulation where a stack beats every member, and two real datasets where it does not.
 
-The order runs from conditions to methods. The first article establishes when a combination can help at all, and each later article builds the members' disagreement in a different way: bagging by resampling the data, boosting by reweighting it or refitting its residuals, stacking by using different algorithms and learning their weights. [[random-forests|Random Forests]], in the Decision Trees section, adds random input selection to bagged trees and belongs with this unit in practice. Each article ends with worked problems that extend it on its own data and open questions for a reader or an agent running the repository's experiments; every number is recomputed, with assertions, by a script in `tools/experiments/data-science/`.
+The order runs from conditions to methods. The first article establishes when a combination can help at all, and each later article builds the members' disagreement in a different way: bagging by resampling the data, boosting by reweighting it or refitting its residuals, stacking by using different algorithms and learning their weights. [[random-forests|Random Forests]], in the Decision Trees section, adds random input selection to bagged trees and belongs with this unit in practice. Each article ends with worked problems that extend it on its own data and open questions for a reader or an agent running the repository's experiments; every number is recomputed, with assertions, by a script in `tools/experiments/data-science/`. The standard textbook treatments are Hastie, Tibshirani and Friedman (2009, chapters 8, 10 and 16) and, for bagging and boosting, James, Witten, Hastie and Tibshirani (2021, chapter 8); the original papers are listed below.
 
 ## Where the site goes deeper
 
@@ -27,8 +27,14 @@ Several subjects the unit touches would fit a later collection of their own: sec
 
 ## References
 
+- Breiman, L. (1996a). Bagging predictors. *Machine Learning*, 24(2), 123–140.
+- Breiman, L. (1996b). Stacked regressions. *Machine Learning*, 24(1), 49–64.
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
+- Freund, Y., and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences*, 55(1), 119–139.
 - Friedman, J. H. (1991). Multivariate adaptive regression splines. *The Annals of Statistics*, 19(1), 1–67.
+- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.
+- Krogh, A., and Vedelsby, J. (1995). Neural network ensembles, cross validation, and active learning. In G. Tesauro, D. Touretzky and T. Leen (Eds.), *Advances in Neural Information Processing Systems 7* (pp. 231–238). MIT Press.
 - Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
+- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259.

@@ -66,7 +66,7 @@ The second problem is the unequal accuracy. A majority vote counts every member 
 
 $$\ln \frac{\Pr(c \mid v_1, \dots, v_B)}{\Pr(\bar c \mid v_1, \dots, v_B)} = \ln \frac{\pi_c}{\pi_{\bar c}} + \sum_{k=1}^{B} \ln \frac{\Pr(v_k \mid c)}{\Pr(v_k \mid \bar c)}.$$
 
-If member $k$ is right with probability $p_k$ whichever the true class, a vote for $c$ has $\Pr(v_k \mid c) = p_k$ and $\Pr(v_k \mid \bar c) = 1 - p_k$, so it adds $\ln[p_k / (1 - p_k)]$; a vote against $c$ adds the negative of the same amount. With equal priors the posterior favors $c$ exactly when the votes for $c$ outweigh the votes against it, each vote weighted by the log-odds of its member's accuracy. That weighted vote is therefore the Bayes rule for independent members of known accuracy. Estimating each $p_k$ from the training data gives weights of 2.54 for each of the two strong stumps, 1.41 for compactness, 1.03 for texture and 0.95 for smoothness. The two strong stumps together (5.09) now outweigh the other three (3.39), so the weak stumps decide only when the strong ones disagree. The weighted vote, which leaves out the prior term, makes 14 errors, an accuracy of 0.918, better than the best stump. Worked problem 2 adds the prior and lets the accuracies depend on the class. [[boosting|AdaBoost]], in the form derived in that article, gives each of its members a weight of exactly half this log-odds, computed on reweighted data (the halving does not change any vote, since it scales every weight alike), and [[stacking]] learns the weights by fitting a model to the members' predictions.
+If member $k$ is right with probability $p_k$ whichever the true class, a vote for $c$ has $\Pr(v_k \mid c) = p_k$ and $\Pr(v_k \mid \bar c) = 1 - p_k$, so it adds $\ln[p_k / (1 - p_k)]$; a vote against $c$ adds the negative of the same amount. With equal priors the posterior favors $c$ exactly when the votes for $c$ outweigh the votes against it, each vote weighted by the log-odds of its member's accuracy. That weighted vote is therefore the Bayes rule for members that are independent given the class, each right with the same known probability whichever the class, under equal priors. Estimating each $p_k$ from the training data gives weights of 2.54 for each of the two strong stumps, 1.41 for compactness, 1.03 for texture and 0.95 for smoothness. The two strong stumps together (5.09) now outweigh the other three (3.39), so the weak stumps decide only when the strong ones disagree. The weighted vote, which leaves out the prior term, makes 14 errors, an accuracy of 0.918, better than the best stump. Worked problem 2 adds the prior and lets the accuracies depend on the class. [[boosting|AdaBoost]], in the form derived in that article, gives each of its members a weight of exactly half this log-odds, computed on reweighted data (the halving does not change any vote, since it scales every weight alike), and [[stacking]] learns the weights by fitting a model to the members' predictions.
 
 ## Averaging numbers: the ambiguity decomposition
 
@@ -112,7 +112,7 @@ The rest of this topic treats the three standard ways of building an ensemble.
 
 **[[bagging|Bagging]]** (bootstrap aggregating; Breiman, 1996a) fits the same kind of model to many bootstrap samples of the training data and averages the results or takes a vote. It reduces variance, so it helps methods whose fitted model changes a lot when the data change, such as fully grown decision trees, and does little for stable methods such as least squares. The members are fitted independently, so they can be fitted in parallel.
 
-**[[boosting|Boosting]]** fits models in sequence, each to a version of the data that emphasizes what the ensemble so far gets wrong, and adds them with weights. AdaBoost (Freund and Schapire, 1997) reweights the cases; gradient boosting (Friedman, 2001) fits each new model to the errors of the current ensemble. Boosting builds a flexible model out of simple ones, such as stumps or small trees, and reduces bias as well as variance. Each member depends on the ones before it, so the members must be fitted one at a time.
+**[[boosting|Boosting]]** fits models in sequence, each to a version of the data that emphasizes what the ensemble so far gets wrong, and adds them with weights. AdaBoost (Freund and Schapire, 1997) reweights the cases; gradient boosting (Friedman, 2001) fits each new model to the errors of the current ensemble. Boosting builds a flexible model out of simple ones, such as stumps or small trees, and so reduces bias; Breiman (1998) found that AdaBoost-style combination reduces variance as well. Each member depends on the ones before it, so the members must be fitted one at a time.
 
 **[[stacking|Stacking]]** (Wolpert, 1992; Breiman, 1996b) combines different kinds of model by fitting a second-level model, the **meta model**, to their predictions. To keep the meta model from simply trusting whichever member fits its own training data best, it is fitted to cross-validated predictions.
 
@@ -122,7 +122,7 @@ The rest of this topic treats the three standard ways of building an ensemble.
 | Source of diversity | bootstrap samples | reweighted cases or fitted residuals | different algorithms |
 | Combination | plain average or vote | weighted sum, weights set by the algorithm | meta model fitted to cross-validated predictions |
 | Fitting | parallel | sequential | members in parallel, then the meta model |
-| Mainly reduces | variance | bias, and variance | depends on the members |
+| Mainly reduces | variance | bias, and also variance (Breiman, 1998) | depends on the members |
 
 The table is a summary of typical use, not a set of rules. Bagging can be applied to any model, boosting to trees of any size, and stacking can include bagged and boosted members among its base models.
 
@@ -219,10 +219,11 @@ print(cross_val_score(vote, X, y, cv=cv).mean())
 
 - Breiman, L. (1996a). Bagging predictors. *Machine Learning*, 24(2), 123–140. Read in the technical report version (No. 421, Department of Statistics, University of California, Berkeley, September 1994).
 - Breiman, L. (1996b). Stacked regressions. *Machine Learning*, 24(1), 49–64.
+- Breiman, L. (1998). Arcing classifiers (with discussion). *The Annals of Statistics*, 26(3), 801–849. Checked at the abstract.
 - Dietterich, T. G. (2000). Ensemble methods in machine learning. In J. Kittler and F. Roli (Eds.), *Multiple Classifier Systems* (Lecture Notes in Computer Science, Vol. 1857, pp. 1–15). Springer.
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
 - Freund, Y., and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences*, 55(1), 119–139. Read in the authors' preprint of December 19, 1996.
-- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. Read in the author's preprint (IMS 1999 Reitz Lecture, modified April 19, 2001).
+- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. The 1999 IMS Reitz Lecture; read in the published version.
 - Hansen, L. K., and Salamon, P. (1990). Neural network ensembles. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 12(10), 993–1001. Cited here only as Dietterich (2000) credits it.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables. *Journal of the American Statistical Association*, 58(301), 13–30.

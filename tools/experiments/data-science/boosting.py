@@ -325,6 +325,7 @@ out['real'] = gbreal
 
 save('boosting', out)
 
+
 print('\n== Review pass (Nov 2026)')
 from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
 import math  # noqa: E402
@@ -440,5 +441,24 @@ print(f'  scikit-learn {np.round(ska.predict(X8), 3)}')
 assert np.allclose(ska.predict(X8), F8a)
 assert f0a == 136.5 and ja == 1 and rnd(ta, 5) == 4.48165 and list(np.where(La)[0] + 1) == [2, 5, 6, 7, 8]
 assert (leaf_l, leaf_r) == (-39.5, 14.5) and np.abs(y8 - f0a).sum() == 266 and np.abs(y8 - F8a).sum() == 227
-print('Review pass checks passed.')
 wpg3 = (f0a, ja, ta, leaf_l, leaf_r, np.abs(y8 - f0a).sum(), np.abs(y8 - F8a).sum())
+
+# Review fixes: the eight-patient RSS after 200 rounds is small but not zero.
+print(f'Eight patients, nu = 0.5: RSS after 10, 50, 200 rounds {rss_path[9]:.4f}, {rss_path[49]:.4f}, {rss_path[199]:.4f}')
+assert rnd(rss_path[9], 2) == 1553.81 and rnd(rss_path[49], 2) == 35.79
+assert 0 < rss_path[199] < 0.001 and rnd(rss_path[199], 4) == 0.0006
+
+# Review fixes: interquartile ranges of the label-noise experiment (20 training sets).
+print('Label-noise experiment, test error over the 20 training sets: median (IQR)')
+iq = {}
+for lab in ('ada_clean', 'ada_noisy'):
+    A_ = np.array(curves[lab])
+    for m in (69, 1000):
+        q1, med_, q3 = np.percentile(A_[:, m - 1], [25, 50, 75])
+        iq[(lab, m)] = (med_, q1, q3)
+        print(f'  {lab}, M = {m}: {med_:.4f} ({q1:.4f} to {q3:.4f})')
+assert rnd(iq[('ada_noisy', 69)][0], 3) == 0.146 and rnd(iq[('ada_noisy', 1000)][0], 3) == 0.199
+assert [rnd(v, 3) for v in iq[('ada_noisy', 69)]] == [0.146, 0.123, 0.173]
+assert [rnd(v, 3) for v in iq[('ada_noisy', 1000)]] == [0.199, 0.179, 0.22]
+assert [rnd(v, 3) for v in iq[('ada_clean', 1000)]] == [0.054, 0.049, 0.061]
+print('Review pass checks passed.')
