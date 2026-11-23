@@ -1,8 +1,8 @@
 ---
 title: Visualizing Data with One Feature
-summary: Plots for a single variable beyond the basic histogram and box plot. Kernel density estimates written out and the bandwidth that controls them, including why the heights of 5,444 NHANES adults are not bimodal even though men and women differ by 14 cm; log scales for C-reactive protein, which spans three orders of magnitude; violin and strip plots on the Old Faithful eruptions, where a box plot hides two clusters; and bar charts for a categorical feature with 635 levels, the prescription medicines NHANES adults reported.
+summary: Plots for a single variable beyond the basic histogram and box plot. Kernel density estimates written out and the bandwidth that controls them, including why the heights of 5,444 NHANES adults are not bimodal even though men and women differ by 14 cm; log scales for C-reactive protein, which spans three orders of magnitude; violin and strip plots on the Old Faithful eruptions, where a box plot hides two clusters; and bar charts for a categorical feature with 635 levels, the prescription medicines NHANES adults reported. Worked problems prove when an equal mixture of two normal curves has two peaks, repair a kernel estimate that puts 14.5% of its area below zero, and measure the critical bandwidth at which a peak disappears.
 tags: data science, data exploration, data visualization, kernel density estimation, bandwidth, violin plot, strip plot, log scale, bar chart, NHANES
-topic: data-science
+topic: data-exploration
 ---
 
 Among the 5,444 adults measured in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, men average 173.5 cm tall and women 159.7 cm. A difference of 14 cm between two groups of roughly equal size sounds as if it should give the combined heights two peaks, and textbooks have long used height as the standard example of a bimodal distribution. A smooth estimate of the distribution drawn with the usual default settings has one peak. Drawn with half the default smoothing, it has two, the second a slight bump at 171 cm. Which picture is right is a question about the data, and also a question about the plot: how much a one-variable display smooths, how its axis is scaled and how it summarizes are choices, and each choice can show or hide a feature of the data.
@@ -27,7 +27,7 @@ $$\hat{f}_h(t) = \frac{1}{nh} \sum_{i=1}^{n} K\!\left(\frac{t - x_i}{h}\right),$
 
 where $h > 0$ is the **bandwidth**. Each term $\frac{1}{h}K((t - x_i)/h)$ is a normal density with mean $x_i$ and standard deviation $h$, a bump of area 1 centered on the $i$th observation. Dividing the sum by $n$ makes the total area 1, so $\hat{f}_h$ is itself a probability density: it is never negative and integrates to 1. Where observations are crowded, many bumps overlap and the estimate is high; where they are sparse, it is low. Silverman (1986, ch. 3) gives the definition and its properties; the estimator is due to Rosenblatt (1956) and Parzen (1962).
 
-The kernel's shape matters little. The bandwidth matters a great deal, in the same way as the bin width of a histogram: a small $h$ gives each observation a narrow spike and the estimate follows the noise of the sample, while a large $h$ spreads each observation widely and can flatten real features. The SciPy documentation for its Gaussian KDE states the point directly: the bandwidth affects the estimate more than the kernel does (SciPy developers, `gaussian_kde`).
+The kernel's shape matters little. The bandwidth matters a great deal, in the same way as the bin width of a histogram: a small $h$ gives each observation a narrow spike and the estimate follows the noise of the sample, while a large $h$ spreads each observation widely and can flatten real features. The SciPy documentation for its Gaussian KDE states the point directly: bandwidth selection "strongly influences the estimate", "much more so than the actual shape of the kernel" (SciPy developers, `gaussian_kde`, documentation of version 1.18.0).
 
 ### Choosing the bandwidth
 
@@ -36,17 +36,17 @@ Rules of thumb set $h$ from the spread of the data and the sample size, shrinkin
 - **Scott's factor**, as SciPy implements it and seaborn uses by default: $h = s\,n^{-1/5}$.
 - **Silverman's rule of thumb**: $h = 0.9 \min(s, \mathrm{IQR}/1.34)\, n^{-1/5}$ (Silverman, 1986, eq. 3.31). The IQR term protects against a standard deviation inflated by a long tail or outliers, and the factor 0.9 makes the rule smaller, which suits densities that are not normal.
 
-For the 5,444 heights, $s = 10.067$ cm and $\mathrm{IQR} = 14.70$ cm, so $n^{-1/5} = 0.179$ and Scott's factor gives $h = 1.802$ cm, Silverman's rule $0.9 \times \min(10.067, 10.97) \times 0.179 = 1.622$ cm. Both rules are derived for data close to a normal distribution, and the SciPy documentation warns that bimodal or multimodal data tend to be oversmoothed by them. They are starting points, like the histogram bin rules.
+For the 5,444 heights, $s = 10.067$ cm and $\mathrm{IQR} = 14.70$ cm, so $n^{-1/5} = 0.179$ and Scott's factor gives $h = 1.802$ cm, Silverman's rule $0.9 \times \min(10.067, 10.97) \times 0.179 = 1.622$ cm. Both rules are derived for data close to a normal distribution, and the SciPy documentation warns that "bimodal or multi-modal distributions tend to be oversmoothed". They are starting points, like the histogram bin rules.
 
 {{figure: kde-bandwidth.svg | Left: kernel density estimates of the 5,444 adult heights at four bandwidths, over a 1 cm histogram, zoomed to 150 to 185 cm. At a quarter of Scott's bandwidth (0.45 cm) the curve follows the noise of the sample; at half (0.90 cm) a slight second bump appears near 171 cm; at Scott's bandwidth (1.80 cm) and twice it there is one peak. Right: separate estimates for women and men, each scaled by its share of the sample, and their sum. The two groups overlap so much that the sum has one peak with a broad shoulder.}}
 
-At Scott's bandwidth the estimate of the heights has a single peak at 163.8 cm. At twice that bandwidth it still has one, lower and broader. At half, 0.90 cm, a second local maximum appears: the curve falls to 0.0315 at 169.8 cm and rises again to 0.0321 at 171.2 cm, a dip of 2%. At a quarter, 0.45 cm, the curve has 21 local maxima, almost all of them noise. A reader who changes only the bandwidth can therefore find one, two or twenty peaks in the same data. Features that persist over a range of reasonable bandwidths deserve attention; a feature that appears only in a narrow range, as the bump at 171 cm does, needs other evidence before it is believed.
+At Scott's bandwidth the estimate of the heights has a single peak at 163.8 cm. At twice that bandwidth it still has one, lower and broader. At half, 0.90 cm, a second local maximum appears: the curve falls to 0.0315 at 169.8 cm and rises again to 0.0321 at 171.2 cm, a dip of 2%. At a quarter, 0.45 cm, the curve has 21 local maxima, almost all of them noise. A reader who changes only the bandwidth can therefore find one, two or twenty peaks in the same data. Features that persist over a range of reasonable bandwidths deserve attention; a feature that appears only in a narrow range, as the bump at 171 cm does, needs other evidence before it is believed. Worked problem 3 below measures this directly: the bump at 171 cm disappears once the bandwidth reaches 1.27 cm, 0.71 of Scott's, while the two clusters of the Old Faithful eruptions described below survive more than twice Scott's bandwidth.
 
 ### Why height is not bimodal
 
-The other evidence is the composition of the sample. Schilling, Watkins and Watkins (2002) work out when a mixture of two normal distributions has two peaks. For two components in equal proportions with a common standard deviation $\sigma$, the mixture is bimodal if and only if the means differ by more than $2\sigma$. For unequal standard deviations $\sigma_1 \le \sigma_2$ they prove a condition that holds whatever the proportions: with $r = \sigma_1^2/\sigma_2^2$ and a separation factor $S(r)$, which equals 1 when $r = 1$ and stays close to 1 when the variances are similar, the mixture is unimodal for every mixing proportion if $|\mu_1 - \mu_2| < S(r)(\sigma_1 + \sigma_2)$. Roughly, the means must differ by more than the sum of the two standard deviations before two peaks are possible. In NHANES the women's heights have standard deviation 7.03 cm and the men's 7.68 cm, so $r = 0.838$, $S(r) = 0.996$ and the threshold is $0.996 \times 14.70 = 14.64$ cm. The difference in means, 13.77 cm, is below it, so a mixture of two normal curves with these means and standard deviations has one peak whatever the share of men (in the sample it is 48.3%). Measured in the pooled standard deviation of 7.35 cm, the difference is 1.87 standard deviations, short of the 2 that equal spreads would need. The right panel of the figure shows the same thing without the normal assumption: the two sexes' estimates overlap so much that their sum is one hump with a shoulder on its right.
+The other evidence is the composition of the sample. Schilling, Watkins and Watkins (2002) work out when a mixture of two normal distributions has two peaks. For two components in equal proportions with a common standard deviation $\sigma$, the mixture is bimodal if and only if the means differ by more than $2\sigma$ (their Theorem 1, proved in worked problem 1 below). For unequal standard deviations $\sigma_1 \le \sigma_2$ they prove a condition that covers every proportion at once: with $r = \sigma_1^2/\sigma_2^2$ and a separation factor $S(r)$, which equals 1 when $r = 1$ and stays close to 1 when the variances are similar, the mixture is unimodal for every mixing proportion if and only if $|\mu_1 - \mu_2| < S(r)(\sigma_1 + \sigma_2)$. Roughly, the means must differ by more than the sum of the two standard deviations before two peaks are possible. In NHANES the women's heights have standard deviation 7.03 cm and the men's 7.68 cm, so $r = 0.838$, $S(r) = 0.996$ and the threshold is $0.996 \times 14.70 = 14.64$ cm. The difference in means, 13.77 cm, is below it, so a mixture of two normal curves with these means and standard deviations has one peak whatever the share of men (in the sample it is 48.3%). Measured in the pooled standard deviation of 7.35 cm, the difference is 1.87 standard deviations, short of the 2 that equal spreads would need. The right panel of the figure shows the same thing without the normal assumption: the two sexes' estimates overlap so much that their sum is one hump with a shoulder on its right.
 
-Schilling et al. traced the textbook example to a photograph of students lined up by height, a "living histogram" with two peaks. Normal curves with that class's own means, standard deviations and proportions are still unimodal; the authors point instead to students heaping on popular heights such as six feet, to the irregularity of histograms of small samples, and to selection: they had found only two photographs that purport to show two peaks, and wonder how many classes lined up and found nothing worth photographing. The lesson for exploration is the one the bandwidth already taught. A second peak in a plot is a hypothesis about subgroups; it should be checked by splitting the data by the suspected grouping variable, which is a multi-feature display ([[visualizing-multiple-features|Visualizing Data with Multiple Features]]), and by asking whether the peak survives a change of smoothing.
+Schilling et al. trace the textbook example to a 1975 photograph by Brian Joiner of his students lined up by height, a "living histogram" with two peaks. Normal curves with that class's own means, standard deviations and proportions are still unimodal: the authors' estimates for the photograph give means 5.6 inches apart, against about 6.05 inches needed for two peaks; the authors point instead to students heaping on popular heights such as six feet, to the irregularity of histograms of small samples, and to selection: they had found only two photographs that purport to show two peaks, and wonder how many classes lined up and found nothing worth photographing. The lesson for exploration is the one the bandwidth already taught. A second peak in a plot is a hypothesis about subgroups; it should be checked by splitting the data by the suspected grouping variable, which is a multi-feature display ([[visualizing-multiple-features|Visualizing Data with Multiple Features]]), and by asking whether the peak survives a change of smoothing. A mixture can also be fitted directly: [[gaussian-mixture-models|Gaussian Mixture Models]] fits two normal components to the heights and weights of the same adults and finds that they split the adults by build rather than by sex.
 
 ### Where a KDE misleads
 
@@ -106,6 +106,63 @@ Three practical points complete the picture. Horizontal bars leave room for long
 | What share is below a value? | empirical distribution function | shape is harder to see than in a histogram |
 | How common is each category? | bar chart sorted by frequency | alphabetical order; a top-$k$ chart without the total; codes counted as categories |
 
+## Worked problems
+
+The problems extend the article on its own data: a proof the body cites, the cost and repair of a kernel estimate near a boundary, and a measurement of how much smoothing a peak survives. Every number is recomputed in the review-pass block of the article's script.
+
+**Problem 1 (when an equal mixture has two peaks).** Prove that a mixture of $N(\mu_1, \sigma^2)$ and $N(\mu_2, \sigma^2)$ in equal proportions has two modes if and only if $|\mu_1 - \mu_2| > 2\sigma$, and apply the result to the NHANES heights with the pooled standard deviation.
+
+*Solution.* Here is the idea: the mixture is symmetric about the midpoint, so it is bimodal exactly when the midpoint is a local minimum, and the sign of the derivative on one side settles that. Measure distance from the midpoint $m = (\mu_1 + \mu_2)/2$ in units of $\sigma$, and let $a = |\mu_2 - \mu_1|/(2\sigma)$, so the component means sit at $\pm a$. Up to a positive constant the density at $m + u\sigma$ is
+
+$$g(u) = e^{-(u - a)^2/2} + e^{-(u + a)^2/2} = 2e^{-(u^2 + a^2)/2}\cosh(au).$$
+
+It is symmetric in $u$, so it suffices to study $u > 0$. Differentiating,
+
+$$g'(u) = 2e^{-(u^2 + a^2)/2}\big(a\sinh(au) - u\cosh(au)\big) = 2e^{-(u^2 + a^2)/2}\cosh(au)\,k(u), \qquad k(u) = a\tanh(au) - u.$$
+
+The factor in front of $k$ is positive, so $g'$ has the sign of $k$. Now $k(0) = 0$, $k'(u) = a^2\operatorname{sech}^2(au) - 1$, and $k''(u) = -2a^3\operatorname{sech}^2(au)\tanh(au) < 0$ for $u > 0$, so $k$ is strictly concave on $u > 0$.
+
+- If $a \le 1$: for $u > 0$, $\operatorname{sech}^2(au) < 1$, so $k'(u) < a^2 - 1 \le 0$ and $k(u) < k(0) = 0$. Then $g$ decreases on $u > 0$ and, by symmetry, increases on $u < 0$: a single mode at the midpoint.
+- If $a > 1$: $k'(0) = a^2 - 1 > 0$, so $k > 0$ just to the right of 0, while $k(u) < a - u \le 0$ for $u \ge a$. A strictly concave function that starts at 0, rises and later falls below 0 crosses zero exactly once, at some $u^* \in (0, a)$. So $g$ increases on $(0, u^*)$ and decreases after it: two modes at $m \pm u^*\sigma$ and a local minimum at the midpoint.
+
+Hence two modes if and only if $a > 1$, that is $|\mu_1 - \mu_2| > 2\sigma$, which is Theorem 1 of Schilling, Watkins and Watkins (2002). The modes lie inside the component means: for $a = 1.2$ the equation $1.2\tanh(1.2u) = u$ gives $u^* = 1.001$.
+
+For the heights, the difference is 13.77 cm and the pooled standard deviation 7.347 cm, so $a = 0.937 \le 1$ and the equal-weight mixture has one mode. Two modes would need a difference above $2 \times 7.347 = 14.69$ cm. The script confirms that $k$ has no positive value on $(0, 6]$ for $a = 0.937$ and that the mixture curve has one mode on a fine grid. The sample's actual proportions (48.3% men) and unequal standard deviations are covered by the $S(r)$ condition in the body, which gives the same verdict.
+
+**Problem 2 (the mass a kernel estimate puts below zero, and two repairs).** Find a formula for the area of a Gaussian kernel estimate below zero, evaluate it for the 5,146 CRP values, and compare two repairs: Silverman's smaller bandwidth, and estimating on the log scale.
+
+*Solution.* Each bump is a normal density with mean $x_i$ and standard deviation $h$, so its area below zero is $\Phi(-x_i/h)$, with $\Phi$ the standard normal distribution function, and
+
+$$\int_{-\infty}^{0}\hat{f}_h(t)\,dt = \frac{1}{n}\sum_{i=1}^{n}\Phi\!\left(-\frac{x_i}{h}\right).$$
+
+With Scott's bandwidth of 1.485 mg/L this is 0.1446. The reason is visible in the terms: 2,158 of the 5,146 values (41.9%) lie within one bandwidth of zero, and each of them contributes more than $\Phi(-1) = 0.159$. Seaborn's default drawing range adds a visible tail as well, starting at $0.11 - 3 \times 1.485 = -4.34$ mg/L.
+
+Silverman's rule uses $\min(s, \mathrm{IQR}/1.34)$. For CRP the interquartile range is $4.48 - 0.88 = 3.60$, so $\mathrm{IQR}/1.34 = 2.69$, far below $s = 8.20$, and the bandwidth falls to 0.438 mg/L. The mass below zero falls to 3.15%, smaller but not zero: no symmetric kernel on the raw scale can avoid it for values near the boundary.
+
+The log scale removes it. Let $g$ be the kernel estimate of $y = \log_{10} x$. By the change of variables $y = \log_{10} x$, with $dy = dx/(x\ln 10)$, the density of $x$ is $f(x) = g(\log_{10} x)/(x \ln 10)$ for $x > 0$ and zero otherwise. It has area 1 because $g$ does (the script integrates it to 1.0000) and puts nothing at or below zero. With Scott's bandwidth on the log scale, 0.0882 decades, each bump spans a factor of $10^{0.0882} = 1.22$ either side of its observation, so the smoothing is relative rather than absolute: narrow near 0.2 mg/L and wide near 100. Only 0.12% of the back-transformed estimate lies below the smallest recorded value of 0.11 mg/L.
+
+**Problem 3 (how much smoothing a peak survives).** For the heights and for the Old Faithful eruptions, find the **critical bandwidth**, the smallest bandwidth at which the Gaussian kernel estimate has a single mode, and compare it with Scott's bandwidth.
+
+*Solution.* The method is bisection between a bandwidth with two modes and one with one, counting local maxima on a fine grid (0.025 cm for heights, 0.002 minutes for eruptions). Silverman (1981) built a test of the number of modes on this critical bandwidth, for the normal kernel. Bisection needs the number of modes to fall as the bandwidth grows, and here that was checked directly: along 75 bandwidths for the heights and 59 for the eruptions, the count never increases.
+
+| Data | Scott's bandwidth | Critical bandwidth | Ratio |
+|---|---|---|---|
+| Heights (cm) | 1.802 | 1.27 | 0.71 |
+| Eruptions (min) | 0.372 | 0.83 | 2.2 |
+
+The bump at 171 cm vanishes at 71% of the rule-of-thumb bandwidth, so it exists only in estimates rougher than the default. The two eruption clusters survive smoothing at more than twice the default. The critical bandwidth turns "persists over a range of reasonable bandwidths" into a number, and comparing it with the rule of thumb separates a structural feature from a fragile one.
+
+## Open questions
+
+- **Is the bump at 171 cm more than sampling noise?** A test in the manner of Silverman (1981) would answer it: draw seeded smoothed bootstrap samples from the estimate at the critical bandwidth of 1.27 cm, rescaled to the sample variance, and record how often a resample needs a bandwidth above 1.27 cm to become unimodal. Thirty seeds of 1,000 resamples each, reported as a median and interquartile range, would settle it for this sample.
+- **Do the survey weights change the shape?** The article ignores the NHANES examination weights (`WTMEC2YR`). `scipy.stats.gaussian_kde` accepts weights, so the four bandwidths of the first figure and the critical bandwidth can be recomputed for the weighted population.
+- **Do the 635 medicine names follow a power law?** The cumulative share looks like a long tail. The method of Clauset, Shalizi and Newman (2009) fits a power law to the frequency distribution and compares it with a log-normal by a likelihood ratio, which would say whether "long-tailed" here means a power law.
+- **Which boundary repair suits CRP best?** The log transform, reflection at zero and Silverman's bandwidth each change the estimate near the detection limit. Their held-out log-likelihoods on 30 seeded half splits would rank them.
+
+## Where it leads
+
+A one-feature display is a set of choices: a bandwidth or bin width, a scale, a summary or every point, an order for categories. Kernel density estimates make smoothing explicit, and the height example shows that a second peak must survive a change of bandwidth and a split by the suspected grouping before it is believed. Log scales make multiplicative variation readable, with care at zero and at filled-in values. Box plots summarize and can hide clusters that strip and violin plots show. Bar charts for many categories need sorting, a stated denominator and a separate look at the tail. The next article, [[visualizing-multiple-features|Visualizing Data with Multiple Features]], adds the second and further features, where overplotting, correlations that mislead and the choice of panels take the place of bandwidths and scales. The definitions of the basic displays and the summaries they show stay in [[tables-and-graphs-for-data|Tables and Graphs for Data]] and [[measures-of-center-and-spread|Measures of Center and Spread]]. A later collection on data visualization could treat bin-width and bandwidth selection, quantile plots and uncertainty displays in more depth.
+
 ## In Python
 
 ```python
@@ -133,13 +190,15 @@ seaborn's `kdeplot` with `hue` scales each group's curve by its share of the dat
 
 ## References
 
+- Clauset, A., Shalizi, C. R., and Newman, M. E. J. (2009). Power-law distributions in empirical data. *SIAM Review*, 51(4), 661–703.
 - Hintze, J. L., and Nelson, R. D. (1998). Violin plots: A box plot-density trace synergism. *The American Statistician*, 52(2), 181–184.
 - National Center for Health Statistics (2020a). *National Health and Nutrition Examination Survey 2017–2018 Data Documentation, Codebook, and Frequencies*: Prescription Medications (RXQ_RX_J). Centers for Disease Control and Prevention. https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/RXQ_RX_J.htm
 - National Center for Health Statistics (2020b). *National Health and Nutrition Examination Survey 2017–2018*: Demographics (DEMO_J), Body Measures (BMX_J), High-Sensitivity C-Reactive Protein (HSCRP_J) and Prescription Medications (RXQ_RX_J) data files and documentation. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Parzen, E. (1962). On estimation of a probability density function and mode. *The Annals of Mathematical Statistics*, 33(3), 1065–1076.
 - Rosenblatt, M. (1956). Remarks on some nonparametric estimates of a density function. *The Annals of Mathematical Statistics*, 27(3), 832–837.
 - Schilling, M. F., Watkins, A. E., and Watkins, W. (2002). Is human height bimodal? *The American Statistician*, 56(3), 223–229.
-- SciPy developers. `scipy.stats.gaussian_kde`, documentation. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html
+- SciPy developers. `scipy.stats.gaussian_kde`, documentation for version 1.18.0 (checked 23 November 2026). https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html
+- Silverman, B. W. (1981). Using kernel density estimates to investigate multimodality. *Journal of the Royal Statistical Society, Series B*, 43(1), 97–99.
 - Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*. Chapman and Hall.
-- Waskom, M. L. `seaborn.kdeplot`, documentation. https://seaborn.pydata.org/generated/seaborn.kdeplot.html
+- Waskom, M. L. `seaborn.kdeplot` and `seaborn.violinplot`, documentation for version 0.13.2 (checked 23 November 2026). https://seaborn.pydata.org/generated/seaborn.kdeplot.html
 - Wickham, H. (2010). A layered grammar of graphics. *Journal of Computational and Graphical Statistics*, 19(1), 3–28.

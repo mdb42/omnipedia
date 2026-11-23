@@ -133,3 +133,92 @@ out['cadmium'] = {g: dict(x=v['x'], n=v['n'], median=v['median'], gmean=v['gmean
 out['cd_lod'] = ed.CD_LOD
 
 save('exploratory-data-analysis', jsonable(out))
+
+# ------------------------------------------------------------------ review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+
+
+def rh(x, nd):
+    q = Decimal(1).scaleb(-nd)
+    return float(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers on the page, asserted.
+assert len(A) == 5533 and len(NUM) == 14 and int(cnt['crp']) == 387 and int(cnt['waist']) == 349
+complete = int((~miss.any(axis=1)).sum())
+assert complete == 4669 and rh(complete / len(A), 3) == 0.844
+
+# Why is waist missing? The examination file's comment code BMIWAIST (1 = could not obtain).
+bmx = ed.sd.read_xpt('BMX_J.xpt').set_index('SEQN').reindex(A.seqn)
+wmiss = A.waist.isna().to_numpy()
+code1 = (bmx.BMIWAIST.to_numpy() == 1)
+old = (A.age >= 70).to_numpy()
+no_body = (A.height.isna() & A.weight.isna()).to_numpy()
+print(f'  waist missing {wmiss.sum()}: comment "could not obtain" {int((wmiss & code1).sum())}; '
+      f'no comment {int((wmiss & ~code1).sum())}; also missing height and weight {int((wmiss & no_body).sum())}')
+print(f'    aged 70 and over: waist missing {int((wmiss & old).sum())} of {int(old.sum())}; '
+      f'"could not obtain" {int((wmiss & old & code1).sum())}')
+waist_codes = (int(wmiss.sum()), int((wmiss & code1).sum()), int((wmiss & old).sum()), int((wmiss & old & code1).sum()))
+
+# Worked problem 1: how many complete rows would independent missingness give?
+p_miss = miss.mean().to_numpy()
+prod = 1.0
+for p_ in p_miss:
+    prod *= (1 - p_)
+n_any_obs = int(miss.any(axis=1).sum())
+print(f'  WP1: product of (1 - share missing) over 14 columns = {prod:.4f} ({prod * len(A):.0f} adults) '
+      f'against {complete} observed ({complete / len(A):.4f}); missing at least one column: {n_any_obs}')
+# a column-by-column check of the largest overlap
+both = int((miss.chol & miss.hdl).sum())
+exp_both = len(A) * miss.chol.mean() * miss.hdl.mean()
+print(f'    cholesterol and HDL both missing: {both}; expected under independence {exp_both:.1f}')
+wp1 = (rh(prod, 3), rh(prod * len(A), 0), rh(exp_both, 1), n_any_obs)
+print('    rounded', wp1)
+
+# Worked problem 2: how the fill value below the detection limit moves the summaries.
+LOD = ed.CD_LOD
+res2 = {}
+for label, fill in (('LOD/sqrt2', LOD / math.sqrt(2)), ('LOD/2', LOD / 2), ('LOD', LOD)):
+    row = {}
+    for grp in ('never', 'current'):
+        g_ = Cd[Cd.smoking == grp]
+        v_ = np.where(g_.cd_below.to_numpy(), fill, g_.cadmium.to_numpy())
+        row[grp] = (float(np.median(v_)), float(np.exp(np.log(v_).mean())))
+    row['ratio_gm'] = row['current'][1] / row['never'][1]
+    res2[label] = row
+    print(f'  WP2: fill {label:9s} ({fill:.4f}): never median {row["never"][0]:.3f} gm {row["never"][1]:.4f}; '
+          f'current median {row["current"][0]:.3f} gm {row["current"][1]:.4f}; ratio of gm {row["ratio_gm"]:.3f}')
+# the stored value is 0.07, not 0.0707: the script's own numbers use the file's value
+nv_ = Cd[Cd.smoking == 'never']
+print(f'    never smokers below the limit: {int(nv_.cd_below.sum())} of {len(nv_)} '
+      f'({nv_.cd_below.mean():.4f}); median {nv_.cadmium.median():.3f} is above the limit {LOD}')
+assert nv_.cd_below.mean() < 0.5 and nv_.cadmium.median() > LOD
+assert len(set(round(r_['never'][0], 6) for r_ in res2.values())) == 1   # median unchanged by the fill
+wp2 = {k: (rh(v['never'][1], 3), rh(v['current'][1], 3), rh(v['ratio_gm'], 2)) for k, v in res2.items()}
+print('    rounded', wp2)
+
+# Worked problem 3: how large a correlation is "significant" with about 5,000 adults.
+def r_crit(n_, alpha):
+    t_ = stats.t.ppf(1 - alpha / 2, n_ - 2)
+    return t_ / math.sqrt(n_ - 2 + t_ ** 2)
+
+
+ncnt = A[NUM].notna().astype(int).T @ A[NUM].notna().astype(int)
+over05 = over_b = 0
+for i, j in zip(*iu):
+    nij = int(ncnt.values[i, j])
+    r_ij = abs(R.values[i, j])
+    over05 += r_ij > r_crit(nij, 0.05)
+    over_b += r_ij > r_crit(nij, 0.05 / 91)
+rc1, rc2 = r_crit(5000, 0.05), r_crit(5000, 0.05 / 91)
+print(f'  WP3: n = 5000: |r| > {rc1:.4f} at 0.05, > {rc2:.4f} at 0.05/91; pairs of the 91 beyond each '
+      f'(own n): {over05}, {over_b}')
+wp3 = (rh(rc1, 3), rh(rc2, 3), int(over05), int(over_b))
+print('    rounded', wp3)
+assert waist_codes == (349, 265, 109, 79) and int((wmiss & no_body).sum()) == 78
+assert wp1 == (0.559, 3091.0, 23.0, 864)
+assert wp2 == {'LOD/sqrt2': (0.245, 0.903, 3.68), 'LOD/2': (0.238, 0.901, 3.79), 'LOD': (0.253, 0.906, 3.57)}
+assert wp3 == (0.028, 0.049, 77, 66)
+print('  review-pass asserts passed')

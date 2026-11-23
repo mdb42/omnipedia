@@ -152,3 +152,97 @@ print('  largest gap between cultivar means (sd units), top 4:',
 out['wine'] = dict(X=Xw, y=w.target, names=list(w.feature_names), means=means)
 
 save('visualizing-multiple-features', jsonable(out))
+
+# ------------------------------------------------------------------ review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+import pandas as pd  # noqa: E402
+
+
+def rh(x, nd):
+    q = Decimal(1).scaleb(-nd)
+    return float(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers on the page, asserted.
+assert len(P) == 5247 and len(pos) == 3352 and shared == 3105 and rh(shared / len(P), 3) == 0.592
+assert len(cnts) == 628 and int(cnts.max()) == 37
+assert rh(r_pool, 3) == -0.194 and rh(r_m, 3) == 0.006 and rh(r_w, 3) == 0.035
+
+# Worked problem 1: transparency. Opacity after k overlapping marks of opacity alpha: 1 - (1 - alpha)^k.
+alpha = 0.12
+op = 0.0
+for k in range(1, 9):
+    op = op + alpha * (1 - op)          # "over" compositing of one more mark
+    assert abs(op - (1 - (1 - alpha) ** k)) < 1e-12
+k95 = math.ceil(math.log(0.05) / math.log(1 - alpha))
+a90 = 1 - 0.1 ** (1 / 37)
+print(f'  WP1: 8 overlapping marks at alpha 0.12 reach {1 - 0.88 ** 8:.3f}; 95% needs k = {k95}; '
+      f'alpha for 90% at 37 marks = {a90:.4f}')
+assert rh(1 - 0.88 ** 8, 3) == 0.640 and k95 == 24 and rh(a90, 4) == 0.0603
+# at that alpha a single mark is nearly invisible and 6 marks (the median hexagon) reach:
+print(f'    at alpha {a90:.4f}: 1 mark {a90:.3f}, 6 marks {1 - (1 - a90) ** 6:.3f}')
+assert rh(1 - (1 - a90) ** 6, 3) == 0.312
+
+# Worked problem 2: pairwise-complete correlations need not form a correlation matrix.
+toy = pd.DataFrame({
+    'x': [1, 2, 3, np.nan, np.nan, np.nan, 1, 2, 3],
+    'y': [1, 2, 3, 1, 2, 3, np.nan, np.nan, np.nan],
+    'z': [np.nan, np.nan, np.nan, 1, 2, 3, 3, 2, 1],
+}, dtype=float)
+Rt = toy.corr()
+ev = np.linalg.eigvalsh(Rt.to_numpy())
+print('  WP2: pairwise correlations of the toy table:', Rt.round(3).to_numpy().tolist(),
+      'eigenvalues', np.round(ev, 6).tolist(), 'det', round(float(np.linalg.det(Rt.to_numpy())), 6))
+assert np.allclose(Rt.to_numpy(), [[1, 1, -1], [1, 1, 1], [-1, 1, 1]])
+assert np.allclose(ev, [-1, 2, 2]) and abs(np.linalg.det(Rt.to_numpy()) + 4) < 1e-9
+# the vector a = (1, -1, 1) gives a'Ra = -3: a "variance" below zero
+av = np.array([1, -1, 1.0])
+assert abs(av @ Rt.to_numpy() @ av + 3) < 1e-12
+# the NHANES twelve-variable pairwise matrix: smallest eigenvalue, and the complete-case matrix
+ev_p = np.linalg.eigvalsh(pear.to_numpy())
+ev_c = np.linalg.eigvalsh(M.dropna().corr().to_numpy())
+dmax = np.abs(pear.to_numpy() - M.dropna().corr().to_numpy()).max()
+print(f'    NHANES pairwise matrix: smallest eigenvalue {ev_p.min():.4f}; complete-case matrix {ev_c.min():.4f}; '
+      f'largest difference between the two matrices {dmax:.4f}')
+assert ev_p.min() > 0 and ev_c.min() > 0
+mins = (rh(ev_p.min(), 4), rh(ev_c.min(), 4), rh(dmax, 3))
+
+# Worked problem 3: HDL and height, the pooled covariance split into within and between sexes
+# (law of total covariance with divisor n: cov = sum_g w_g cov_g + sum_g w_g (mx_g - mx)(my_g - my)).
+x_, y_, s_ = H.height.to_numpy(), H.hdl.to_numpy(), H.sex.to_numpy()
+cov_t = np.mean((x_ - x_.mean()) * (y_ - y_.mean()))
+within = between = 0.0
+parts = {}
+for g_ in (1, 2):
+    xm, ym = x_[s_ == g_], y_[s_ == g_]
+    w_ = len(xm) / len(x_)
+    cg = np.mean((xm - xm.mean()) * (ym - ym.mean()))
+    bg = (xm.mean() - x_.mean()) * (ym.mean() - y_.mean())
+    within += w_ * cg
+    between += w_ * bg
+    parts[g_] = (w_, xm.mean(), ym.mean(), cg)
+print(f'  WP3: total covariance {cov_t:.3f} cm mg/dL = within {within:.3f} + between {between:.3f}; '
+      f'between share {between / cov_t:.3f}')
+for g_, (w_, mx_, my_, cg) in parts.items():
+    print(f'    sex {g_}: weight {w_:.4f}, mean height {mx_:.2f}, mean HDL {my_:.2f}, covariance {cg:.3f}')
+assert abs(cov_t - (within + between)) < 1e-9
+# two-group between term = w1 w2 (mx1 - mx2)(my1 - my2)
+w1, w2 = parts[1][0], parts[2][0]
+alt = w1 * w2 * (parts[1][1] - parts[2][1]) * (parts[1][2] - parts[2][2])
+assert abs(alt - between) < 1e-9
+print(f'    between term = w1 w2 (13.x cm)(-9.x mg/dL) = {alt:.3f}')
+wp3 = (rh(cov_t, 2), rh(within, 2), rh(between, 2), rh(between / cov_t, 3), rh(parts[1][1] - parts[2][1], 2),
+       rh(parts[1][2] - parts[2][2], 2), rh(w1, 4))
+print('    rounded:', wp3)
+assert mins == (0.0055, 0.0055, 0.016)
+assert wp3 == (-30.34, 2.32, -32.66, 1.077, 13.71, -9.54, 0.4817)
+# the near-zero eigenvalue belongs to a direction made of height, weight and BMI
+w_e, V_e = np.linalg.eigh(pear.to_numpy())
+v0 = V_e[:, 0]
+share_hwb = float(v0[W.index('height')] ** 2 + v0[W.index('weight')] ** 2 + v0[W.index('bmi')] ** 2)
+print(f'    eigenvector of the smallest eigenvalue: height {v0[W.index("height")]:+.3f}, weight '
+      f'{v0[W.index("weight")]:+.3f}, BMI {v0[W.index("bmi")]:+.3f}; their share of its squared length {share_hwb:.4f}')
+assert share_hwb > 0.999
+print('  review-pass asserts passed')

@@ -212,3 +212,92 @@ w = A.weight.dropna().to_numpy()
 print(f'  weight: mean {w.mean():.3f}; without the heaviest ({w.max()}) {np.sort(w)[:-1].mean():.3f}')
 
 save('detecting-outliers', jsonable(out))
+
+# ------------------------------------------------------------------ review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+
+
+def rh(x, nd):
+    q = Decimal(1).scaleb(-nd)
+    return float(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers on the page, asserted.
+assert rh(19 / np.sqrt(20), 2) == 4.25 and rh(9 / np.sqrt(10), 2) == 2.85
+assert n == 5175 and rh(c975, 3) == 7.378 and rh(c999, 3) == 13.816
+assert rh(d2.mean(), 4) == 1.9996 and abs(d2.mean() - 2 * (n - 1) / n) < 1e-9
+
+
+# Worked problem 1: k equal gross errors. As the error value E grows, each error's z-score tends to
+# sqrt((n - k)(n - 1) / (n k)).
+def zlim(n_, k_):
+    return math.sqrt((n_ - k_) * (n_ - 1) / (n_ * k_))
+
+
+for k_ in (1, 2, 3):
+    xe = x0.copy()
+    xe[:k_] = 1e9                      # k equal, enormous errors
+    ze = zs(xe)[:k_]
+    print(f'  WP1: n = 20, k = {k_}: limit {zlim(20, k_):.3f}; z of the errors at E = 1e9: {ze[0]:.3f}')
+    assert abs(ze[0] - zlim(20, k_)) < 1e-6
+n_two = next(m_ for m_ in range(3, 100) if zlim(m_, 2) > 3)
+print(f'    smallest n at which two equal errors can exceed z = 3: {n_two} (limit {zlim(n_two, 2):.3f}); '
+      f'at n = 20: {zlim(20, 2):.3f}')
+assert n_two == 21 and rh(zlim(21, 2), 3) == 3.008 and rh(zlim(20, 2), 3) == 2.924 and rh(zlim(20, 3), 3) == 2.320
+# the largest k that can still be flagged at 3 for n = 100 and n = 1000
+for n_big in (100, 1000):
+    kmax = max(k_ for k_ in range(1, n_big) if zlim(n_big, k_) > 3)
+    print(f'    n = {n_big}: at most {kmax} equal errors can each have z > 3 (share {kmax / n_big:.3f})')
+kmax100 = max(k_ for k_ in range(1, 100) if zlim(100, k_) > 3)
+kmax1000 = max(k_ for k_ in range(1, 1000) if zlim(1000, k_) > 3)
+assert kmax100 == 9 and kmax1000 == 99
+
+# Worked problem 2: the quiet adult's Mahalanobis distance from two z-scores and one correlation.
+iq = int(np.where(W.seqn.to_numpy() == 97450)[0][0])
+sd_ = np.sqrt(np.diag(S))
+z1, z2 = (X[iq] - mu) / sd_
+d2_formula = (z1 ** 2 - 2 * r * z1 * z2 + z2 ** 2) / (1 - r ** 2)
+print(f'  WP2: z_bmi {z1:.4f}, z_waist {z2:.4f}, r {r:.4f}; (z1^2 - 2 r z1 z2 + z2^2)/(1 - r^2) = '
+      f'{z1 ** 2:.4f} + {-2 * r * z1 * z2:.4f} + {z2 ** 2:.4f} over {1 - r ** 2:.5f} = {d2_formula:.3f}; '
+      f'matrix form {d2[iq]:.3f}; with r = 0: {z1 ** 2 + z2 ** 2:.3f}')
+assert abs(d2_formula - d2[iq]) < 1e-9
+wp2 = (rh(z1, 2), rh(z2, 2), rh(r, 4), rh(z1 ** 2, 3), rh(-2 * r * z1 * z2, 3), rh(z2 ** 2, 3), rh(1 - r ** 2, 4),
+       rh(d2_formula, 2), rh(z1 ** 2 + z2 ** 2, 2))
+print('    rounded', wp2)
+# the residual from the waist-on-BMI line, in residual sds, squared, plus the BMI z-score squared
+b_ = S[0, 1] / S[0, 0]
+res_ = (X[iq, 1] - mu[1]) - b_ * (X[iq, 0] - mu[0])
+s_res = math.sqrt(S[1, 1] - S[0, 1] ** 2 / S[0, 0])
+print(f'    residual {res_:.2f} cm, residual sd (n-1 divisor) {s_res:.3f}; (res/s)^2 + z1^2 = '
+      f'{(res_ / s_res) ** 2 + z1 ** 2:.3f}')
+assert abs((res_ / s_res) ** 2 + z1 ** 2 - d2[iq]) < 1e-9
+wp2b = (rh(res_, 1), rh(s_res, 2), rh((res_ / s_res) ** 2, 2), rh(z1 ** 2, 2))
+print('    rounded', wp2b)
+
+# Worked problem 3: how many errors each rule withstands (the twenty pressures, k values times ten).
+order = np.random.default_rng(645).permutation(20)
+print('  WP3: k errors (values times ten, chosen in a seeded order):')
+tab3 = []
+for k_ in range(1, 11):
+    xe = x0.copy()
+    idx = order[:k_]
+    xe[idx] = x0[idx] * 10
+    z = zs(xe)
+    m, med, mad = modz(xe)
+    lo, hi = fences(xe)
+    row = (k_, int((np.abs(z[idx]) > 3).sum()), int((np.abs(m[idx]) > 3.5).sum()),
+           int(((xe[idx] < lo) | (xe[idx] > hi)).sum()), float(med), float(mad))
+    tab3.append(row)
+    print(f'    k {k_:2d}: errors flagged by |z|>3 {row[1]:2d}, |M|>3.5 {row[2]:2d}, fences {row[3]:2d}; '
+          f'median {med:.2f}, MAD {mad:.2f}')
+assert wp2 == (1.97, -0.26, 0.9052, 3.867, 0.923, 0.067, 0.1806, 26.91, 3.93)
+assert wp2b == (-35.1, 7.32, 23.04, 3.87)
+assert [(t_[1], t_[2], t_[3]) for t_ in tab3] == [(1, 1, 1), (1, 2, 2), (0, 3, 3), (0, 4, 4), (0, 5, 5), (0, 6, 0),
+                                                 (0, 7, 0), (0, 8, 0), (0, 9, 0), (0, 0, 0)]
+assert rh(tab3[8][4], 2) == 147.3 and rh(tab3[8][5], 2) == 43.65 and rh(tab3[9][4], 2) == 590.15
+assert rh(1 / (1 - r ** 2), 2) == 5.54 and rh(zlim(11, 1), 2) == 3.02
+assert rh(z1 ** 2 + (-2 * r * z1 * z2) + z2 ** 2, 3) == 4.858
+assert rh(zlim(100, 9), 3) > 3 and zlim(100, 10) < 3
+print('  review-pass asserts passed')
