@@ -124,3 +124,82 @@ save('simple-linear-regression', {
     'c0': c0, 'c1': c1, 'xbar': xb, 'ybar': yb, 'rse': rse, 'sxx': sxx, 'n': n, 'tq': tq,
     'grid_b1': grid_b1.tolist(), 'grid_rss': grid_rss, 'tss': tss,
 })
+
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def rhu(v, d):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# Positive definiteness of the Hessian: det = 4 n Sxx (exact, five patients)
+fx = [Fraction(str(v)) for v in x_all[:5]]
+fy = [Fraction(str(v)) for v in y_all[:5]]
+n5 = 5
+mx = sum(fx) / n5
+sxx5 = sum((u - mx) ** 2 for u in fx)
+det = (2 * n5) * (2 * sum(u * u for u in fx)) - (2 * sum(fx)) ** 2
+assert det == 4 * n5 * sxx5 and sxx5 == Fraction('85.06')
+print(f'Hessian determinant for the five patients: {float(det):.1f} = 4 n Sxx = {float(4 * n5 * sxx5):.1f}')
+
+# r = 0 on a symmetric parabola: x = -1, 0, 1 and y = x^2
+px = np.array([-1.0, 0.0, 1.0])
+assert ((px - px.mean()) * (px ** 2 - (px ** 2).mean())).sum() == 0
+
+# Problem 1: how precisely five patients determine the slope, and which patient matters most
+b1_5, b0_5 = hand['b1'], hand['b0']
+e5 = np.array(hand['e'])
+rss5 = (e5 ** 2).sum()
+rse5 = np.sqrt(rss5 / 3)
+se5 = rse5 / np.sqrt(float(sxx5))
+tq3 = stats.t.ppf(0.975, 3)
+lo5, hi5 = b1_5 - tq3 * se5, b1_5 + tq3 * se5
+t5 = b1_5 / se5
+p5 = 2 * stats.t.sf(abs(t5), 3)
+print(f'P1: RSE {rse5:.2f} on 3 df, SE(b1) {se5:.3f}, t quantile {tq3:.3f}, 95% CI [{lo5:.2f}, {hi5:.2f}], '
+      f't {t5:.2f}, p {p5:.2f}')
+assert rhu(rss5, 2) == 7493.22 and rhu(rse5, 2) == 49.98 and rhu(se5, 3) == 5.419
+assert rhu(tq3, 3) == 3.182 and rhu(lo5, 2) == -13.46 and rhu(hi5, 2) == 21.04
+assert lo5 < b1 < hi5 and rhu(t5, 2) == 0.70 and rhu(p5, 2) == 0.53
+drops = {}
+for k in range(5):
+    keep = [i for i in range(5) if i != k]
+    xk, yk = x_all[:5][keep], y_all[:5][keep]
+    drops[k + 1] = ((xk - xk.mean()) * (yk - yk.mean())).sum() / ((xk - xk.mean()) ** 2).sum()
+print('    slope without each patient:', {k: round(v, 2) for k, v in drops.items()})
+assert [rhu(drops[k], 2) for k in range(1, 6)] == [5.60, -1.55, 5.00, 5.03, 4.21]
+
+# Problem 2: RSS along lines through the means is a parabola with curvature Sxx
+for s in (0.0, 8.0, 12.0):
+    direct = ((y - (yb + s * (x - xb))) ** 2).sum()
+    formula = rss + sxx * (s - b1) ** 2
+    assert abs(direct - formula) < 1e-6 * tss
+assert abs(rss + sxx * b1 ** 2 - tss) < 1e-6 * tss
+assert rhu(sxx, 1) == 8608.2 and rhu(rss + sxx * (8 - b1) ** 2, 0) == 1762510
+assert rhu(rss + sxx * (12 - b1) ** 2, 0) == 1746455
+assert rhu(sxx * (8 - b1) ** 2, 0) == 42928 and rhu(sxx * (12 - b1) ** 2, 0) == 26873
+print(f'P2: Sxx {sxx:.1f}; extra RSS at slope 8: {sxx * (8 - b1) ** 2:,.0f}, at slope 12: {sxx * (12 - b1) ** 2:,.0f}')
+
+# Problem 3: the product of the two regression slopes is r^2
+assert abs(b1 * c1 - r * r) < 1e-12
+assert rhu(b1 * c1, 4) == 0.3439
+print(f'P3: b1 * c1 = {b1 * c1:.4f} = r^2 = {r * r:.4f}')
+
+# Problem 4: regression to the mean among the patients with the highest BMI
+top = x >= np.quantile(x, 0.9)
+zx = (x[top].mean() - xb) / sx
+zy = (y[top].mean() - yb) / sy
+zyhat = (fit[top].mean() - yb) / sy
+print(f'P4: top tenth by BMI: {top.sum()} patients, mean BMI {x[top].mean():.2f} ({zx:.3f} SD above), '
+      f'mean progression {y[top].mean():.1f} ({zy:.3f} SD above), predicted {fit[top].mean():.1f} ({zyhat:.3f} SD)')
+assert abs(zyhat - r * zx) < 1e-12
+assert top.sum() == 45 and rhu(zx, 3) == 1.922 and rhu(zy, 3) == 1.107 and rhu(zyhat, 3) == 1.127
+assert rhu(x[top].mean(), 2) == 34.87 and rhu(y[top].mean(), 1) == 237.4 and rhu(fit[top].mean(), 1) == 239.0
+lev5 = [1 / Fraction(5) + (u - mx) ** 2 / sxx5 for u in fx]
+print('    leverages of the five patients:', [round(float(v), 3) for v in lev5])
+assert [rhu(float(v), 3) for v in lev5] == [0.569, 0.482, 0.388, 0.217, 0.344]

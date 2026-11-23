@@ -160,3 +160,105 @@ grid = np.linspace(25, 85, 241)
 save('logistic-regression', dict(
     temp=temp.tolist(), y=y.tolist(), count=count.tolist(), b=b.tolist(), lpm=lpm.tolist(),
     cov=cov.tolist(), grid=grid.tolist(), trace=[(t[0].tolist(), t[1]) for t in trace], cls=cls))
+
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Review pass (Nov 2026)')
+import warnings  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rhu(v, d):
+    """Round half up from the exact decimal value of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
+# The In Python block: C=np.inf is the unpenalized fit (penalty=None is deprecated from scikit-learn 1.8)
+with warnings.catch_warnings():
+    warnings.simplefilter('ignore')
+    m_inf = LogisticRegression(C=np.inf, tol=1e-10, max_iter=10_000).fit(temp[:, None], y)
+assert abs(m_inf.intercept_[0] - b[0]) < 1e-3 and abs(m_inf.coef_[0, 0] - b[1]) < 1e-5
+print(f'C=inf: {m_inf.intercept_[0]:.4f}, {m_inf.coef_[0, 0]:.5f}')
+# the flight-order arrays printed on the page
+page_temp = [66, 70, 69, 68, 67, 72, 73, 70, 57, 63, 70, 78, 67, 53, 67, 75, 70, 81, 76, 79, 75, 76, 58]
+page_y = [0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1]
+assert np.array_equal(temp[np.argsort(flight)], page_temp) and np.array_equal(y[np.argsort(flight)], page_y)
+
+# The derivative of p is b1 p (1 - p), at most |b1| / 4 in size
+assert rhu(b[1] / 4, 3) == -0.058
+
+# Problem 1: why the interval at 31 F is computed on the log-odds scale
+g31 = np.array([1.0, 31.0])
+se_logit = np.sqrt(g31 @ cov @ g31)
+p31 = sigmoid(g31 @ b)
+se_p = p31 * (1 - p31) * se_logit
+wald_p = (p31 - 1.96 * se_p, p31 + 1.96 * se_p)
+logit_int = (sigmoid(g31 @ b - 1.96 * se_logit), sigmoid(g31 @ b + 1.96 * se_logit))
+var_logit = cov[0, 0] + 2 * 31 * cov[0, 1] + 31 ** 2 * cov[1, 1]
+print(f'P1: Var(b0) {cov[0, 0]:.4f}, Cov {cov[0, 1]:.5f}, Var(b1) {cov[1, 1]:.6f}; SE of log-odds at 31 F '
+      f'{se_logit:.3f}; p {p31:.4f}; delta-method SE of p {se_p:.5f}; Wald interval on the probability scale '
+      f'[{wald_p[0]:.4f}, {wald_p[1]:.4f}]; on the log-odds scale [{logit_int[0]:.3f}, {logit_int[1]:.7f}]')
+assert abs(var_logit - se_logit ** 2) < 1e-9
+assert rhu(cov[0, 0], 2) == 54.44 and rhu(cov[0, 1], 4) == -0.7964 and rhu(cov[1, 1], 5) == 0.01172
+assert rhu(se_logit, 3) == 4.041 and rhu(se_p, 5) == 0.00158
+assert rhu(wald_p[0], 4) == 0.9965 and rhu(wald_p[1], 4) == 1.0027 and wald_p[1] > 1
+assert rhu(logit_int[0], 3) == 0.482 and logit_int[1] > 0.999
+
+# Problem 2: counting O-rings: a binomial model with six trials per flight
+def newton_binomial(A, s, m, iters=25):
+    bb = np.zeros(A.shape[1])
+    for _ in range(iters):
+        pp = sigmoid(A @ bb)
+        bb = bb + np.linalg.solve((A.T * (m * pp * (1 - pp))) @ A, A.T @ (s - m * pp))
+    return bb
+
+
+m6 = np.full(n, 6.0)
+bbin = newton_binomial(A, count, m6)
+pbin = sigmoid(A @ bbin)
+covb = np.linalg.inv((A.T * (m6 * pbin * (1 - pbin))) @ A)
+seb = np.sqrt(np.diag(covb))
+ring31 = sigmoid(bbin[0] + 31 * bbin[1])
+ring70 = sigmoid(bbin[0] + 70 * bbin[1])
+print(f'P2: {int(count.sum())} distressed O-rings of {6 * n}; binomial fit {bbin[0]:.3f} + ({bbin[1]:.4f}) temp, '
+      f'SE of slope {seb[1]:.4f}; per-ring probability at 70 F {ring70:.4f}, at 31 F {ring31:.3f}; expected '
+      f'distressed rings at 31 F {6 * ring31:.2f}; fitted total {(m6 * pbin).sum():.4f}; P(any of 6) at 70 F if '
+      f'independent {1 - (1 - ring70) ** 6:.3f}; odds ratio per degree {np.exp(bbin[1]):.4f}')
+assert count.sum() == 9 and abs((m6 * pbin).sum() - 9) < 1e-9
+assert rhu(bbin[0], 3) == 5.085 and rhu(bbin[1], 4) == -0.1156 and rhu(seb[1], 4) == 0.0470
+assert rhu(ring70, 4) == 0.0471 and rhu(ring31, 3) == 0.818 and rhu(6 * ring31, 2) == 4.91
+assert rhu(1 - (1 - ring70) ** 6, 3) == 0.251 and rhu(np.exp(bbin[1]), 4) == 0.8908
+
+# Problem 3: separation. Remove the three distress flights at 70 and 75 F
+keep_sep = ~((y == 1) & (temp >= 66))
+As, ys = A[keep_sep], y[keep_sep]
+bsep = np.zeros(2)
+sep_trace = []
+for k in range(12):
+    ps = sigmoid(As @ bsep)
+    bsep = bsep + np.linalg.solve((As.T * (ps * (1 - ps))) @ As, As.T @ (ys - ps))
+    sep_trace.append((bsep.copy(), loglik(bsep, As, ys)))
+print(f'P3: {keep_sep.sum()} flights; distress at {sorted(temp[keep_sep & (y == 1)].tolist())}, none at '
+      f'{sorted(set(temp[keep_sep & (y == 0)].tolist()))[:2]}...')
+for k in (0, 3, 7, 11):
+    bk, ll = sep_trace[k]
+    print(f'    iteration {k + 1}: b = [{bk[0]:.2f}, {bk[1]:.3f}], log-likelihood {ll:.6f}, '
+          f'p = 0.5 at {-bk[0] / bk[1]:.2f} F')
+assert keep_sep.sum() == 20 and temp[keep_sep & (y == 1)].max() == 63 and temp[keep_sep & (y == 0)].min() == 66
+slopes = [t[0][1] for t in sep_trace]
+lls = [t[1] for t in sep_trace]
+assert all(s2_ < s1_ for s1_, s2_ in zip(slopes, slopes[1:])) and all(l2 > l1 for l1, l2 in zip(lls, lls[1:]))
+assert rhu(sep_trace[0][0][1], 3) == -0.173 and rhu(sep_trace[11][0][1], 3) == -5.553
+assert rhu(sep_trace[11][1], 4) == -0.0005 and 63 < -sep_trace[11][0][0] / sep_trace[11][0][1] < 66
+# the separating direction of Theorem 4: b = (64.5, -1) puts every distress flight above zero, every other below
+sdir = np.array([64.5, -1.0])
+assert np.all((2 * ys - 1) * (As @ sdir) > 0)
+# Problem 1, the variance of the log-odds at 31 F written out
+assert rhu(var_logit, 2) == 16.33 and rhu(cov[0, 0], 3) == 54.444 and rhu(cov[0, 1], 5) == -0.79639
+assert rhu(cov[1, 1], 6) == 0.011715 and rhu(g31 @ b, 3) == 7.846
+# Problem 2: two flights had two distressed O-rings; the binary model's probability at 70 F
+assert int((count == 2).sum()) == 2 and rhu(sigmoid(b[0] + 70 * b[1]), 3) == 0.230
+# Newton's quadratic convergence in the trace: error in the slope at iterations 3, 4, 5
+errs = [abs(trace[k][0][1] - b[1]) for k in (3, 4, 5)]
+print('slope errors at iterations 3, 4, 5:', [f'{v:.1e}' for v in errs])
+assert errs[0] > 1e-3 and errs[1] < 1e-4 and errs[2] < 1e-8
