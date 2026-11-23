@@ -30,6 +30,7 @@ Submitted programs (January 2025)
 
 Run: python tools/experiments/evolution/puzzles_examples.py
 """
+import math
 import random
 from collections import Counter
 from math import comb
@@ -441,7 +442,7 @@ def submission_replay(dist):
 
     # Sampling: 1 success in 5 runs against the rerun's 14.68% (first ties, no sideways).
     def cdf(x, n, p):
-        return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(x + 1))
+        return math.fsum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(x + 1))
 
     def solve(f):
         lo, hi = 0.0, 1.0

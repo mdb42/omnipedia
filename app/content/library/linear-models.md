@@ -30,7 +30,7 @@ The unit is organized around one idea. The responses form a vector in $n$-dimens
 
 - [[normal-linear-model|The Normal Linear Model: t and F Tests for Coefficients]]: the distribution of the coefficients and of the residual sum of squares, the $t$ test and interval for any linear combination of coefficients, intervals for a mean response and prediction intervals, the overall $F$ test, the joint confidence ellipsoid and Scheffé's simultaneous intervals.
 - [[general-linear-hypothesis|The General Linear Hypothesis]]: restricted least squares and one $F$ test for any set of linear restrictions, with its noncentral distribution and its equivalence to the likelihood ratio test; the two-sample $t$ test and one-way analysis of variance as cases.
-- [[unbalanced-designs-and-types-of-sums-of-squares|Unbalanced Designs and the Types of Sums of Squares]]: what the sequential, Type II and Type III sums of squares test in a two-way analysis of variance with unequal cells, each as a general linear hypothesis about the cell means, with the $F$ distributions that [[two-way-analysis-of-variance|the course's two-way analysis of variance]] states without proof.
+- [[unbalanced-designs-and-types-of-sums-of-squares|Unbalanced Designs and the Types of Sums of Squares]]: what the sequential, Type II and Type III sums of squares test in a two-way analysis of variance with unequal cells, each as a general linear hypothesis about the cell means, with the $F$ distributions that [[two-way-analysis-of-variance|the course's two-way analysis of variance]] proves for equal cell sizes.
 
 ### Checking and stabilizing the fit
 

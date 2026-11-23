@@ -226,13 +226,13 @@ Age group is significant, as in the one-way analysis. The men's mean is 4.53 mm 
 
 The population has an interaction: the gap between men and women falls from about 8 mm Hg before age 45 to $-3.92$ at 60 and over. Yet the sample's test gave $p = 0.733$. Is the test at fault? No. The power calculation shows that a sample of this size would detect the interaction only about one time in nine.
 
-**Example (a non-significant interaction is not evidence of additivity).** At five adults per cell, the interaction test had an 11% chance of detecting the population's interaction, so its $p = 0.733$ says little about additivity. The theorem on the $F$ distribution gives that power exactly. Take the eight population cell means of the NHANES table and, for $\sigma^2$, the average of the eight cell variances, 281.45 ($\sigma = 16.78$). The squared effects sum to $\sum\alpha_i^2 = 317.23$, $\sum\beta_j^2 = 3.72$ and $\sum\gamma_{ij}^2 = 58.58$. With $r = 5$ the noncentralities are
+**Example (a non-significant interaction is not evidence of additivity).** At five adults per cell, the interaction test had an 11% chance of detecting the population's interaction, so its $p = 0.733$ says little about additivity. Under the normal model with a common variance, the theorem on the $F$ distribution gives that power exactly. Take the eight population cell means of the NHANES table and, for $\sigma^2$, the average of the eight cell variances, 281.45 ($\sigma = 16.78$). The NHANES cell variances differ by a factor of 5.10, so this is an approximation, and the simulation from the cells themselves below shows how good it is. The squared effects sum to $\sum\alpha_i^2 = 317.23$, $\sum\beta_j^2 = 3.72$ and $\sum\gamma_{ij}^2 = 58.58$. With $r = 5$ the noncentralities are
 
 $$\lambda_A = \frac{10 \times 317.23}{281.45} = 11.27, \qquad \lambda_B = \frac{20 \times 3.72}{281.45} = 0.264, \qquad \lambda_{AB} = \frac{5 \times 58.58}{281.45} = 1.041.$$
 
-The power of each test is the probability that a noncentral $F$ variable with these parameters exceeds the 5% critical value. The script computes it from the noncentral $F$ distribution, written as a Poisson mixture of central ones; the mixture form for the noncentral chi-squared is Theorem 5 of [[normal-sampling-theory|the article on normal sampling theory]]. It gives 0.760 for age group, 0.079 for sex and 0.110 for the interaction. A simulation of 30 seeds of 10,000 samples from normal populations with these means and variance agreed: medians 0.7598, 0.0798 and 0.1096. The expected mean squares agreed as well. Their formula values are 1,338.9 for age, 355.8 for sex, 379.1 for the interaction and 281.45 within cells, and the simulated averages were 1,338.55, 356.00, 379.03 and 281.29.
+The power of each test is the probability that a noncentral $F$ variable with these parameters exceeds the 5% critical value. The script computes it from the noncentral $F$ distribution, written as a Poisson mixture of central ones; the mixture form for the noncentral chi-squared is Theorem 5 of [[normal-sampling-theory|the article on normal sampling theory]]. It gives 0.760 for age group, 0.079 for sex and 0.110 for the interaction. A simulation of 30 seeds of 10,000 samples from normal populations with these means and variance agreed. The rejection rates had medians over the seeds of 0.7598 (interquartile range 0.7580 to 0.7632), 0.0798 (0.0781 to 0.0810) and 0.1096 (0.1084 to 0.1135). The expected mean squares agreed as well. Their formula values are 1,338.9 for age, 355.8 for sex, 379.1 for the interaction and 281.45 within cells, and the means over all 300,000 simulated samples were 1,338.55, 356.00, 379.03 and 281.29.
 
-Sampling from the NHANES cells themselves, with their unequal variances and skewness, gave powers of 0.7692, 0.0846 and 0.1195 (medians over the same number of samples). So the normal theory describes these data well at this sample size.
+Sampling from the NHANES cells themselves, with their unequal variances and skewness, gave powers with medians of 0.7692 (0.7676 to 0.7724), 0.0846 (0.0804 to 0.0863) and 0.1195 (0.1173 to 0.1219), over the same number of samples. So the common-variance normal theory describes these data well at this sample size, erring by about one percentage point on the low side.
 
 The sample's interaction test was therefore not misleading. It was weak: an interaction of this size, against a within-cell standard deviation of 16.78 mm Hg, is invisible to five per cell nine times out of ten. Reading $p = 0.733$ as "men and women differ by the same amount at every age" would be the misreading. Worked problem 4 finds the sample size the question needs.
 
@@ -244,17 +244,17 @@ The proof used independence, normality within cells and a common variance. As in
 
 **Equal variances.** The NHANES cell variances range from $9.72^2$ to $21.95^2$, a ratio of 5.10. With equal cell sizes, unequal variances still leave every mean square fair on average. When all three null hypotheses hold, $\mathbf{m}$ projects to zero, and $E[\mathbf{x}^{\mathsf{T}}P\mathbf{x}]$ is $\sum_u P_{uu}\sigma_u^2$, where $\sigma_u^2$ is the variance of observation $u$. In a balanced layout every diagonal entry of a projection is the same: for $P_A$ it is $1/(br) - 1/n = (a - 1)/n$, and in general it is the rank divided by $n$. So each mean square has expectation equal to the plain average of the eight cell variances, the same for numerator and denominator. That is the two-way form of the one-way article's result for equal group sizes.
 
-Fair on average is not the same as exact. The script measured the Type I error rate at $\alpha = 0.05$, with every null hypothesis true and 5 per cell (medians over 30 seeds of 10,000 samples):
+Fair on average is not the same as exact. The script measured the Type I error rate at $\alpha = 0.05$, with every null hypothesis true and 5 per cell. Each entry is the median over 30 seeds of 10,000 samples, with the interquartile range over the seeds in parentheses:
 
 | Populations | Age group | Sex | Interaction |
 |---|---|---|---|
-| Normal, common SD 16.78 | 0.0491 | 0.0496 | 0.0495 |
-| Normal, the eight NHANES cell SDs | 0.0581 | 0.0510 | 0.0582 |
-| The NHANES cells, shifted to a common mean | 0.0565 | 0.0497 | 0.0558 |
+| Normal, common SD 16.78 | 0.0491 (0.0484 to 0.0510) | 0.0496 (0.0481 to 0.0520) | 0.0495 (0.0484 to 0.0512) |
+| Normal, the eight NHANES cell SDs | 0.0581 (0.0568 to 0.0597) | 0.0510 (0.0500 to 0.0524) | 0.0582 (0.0565 to 0.0595) |
+| The NHANES cells, shifted to a common mean | 0.0565 (0.0552 to 0.0590) | 0.0497 (0.0488 to 0.0512) | 0.0558 (0.0545 to 0.0566) |
 
 The tests with 3 numerator degrees of freedom run a little above their level, by less than one percentage point. The test for sex holds its level.
 
-**Normality.** The last row samples the actual NHANES cells, which are right-skewed, after shifting each to the same mean. The error rates are no worse than for normal populations with the same variances. As in the one-way analysis, the numerators depend on the data through cell means, and the skewness of a mean of five does not reach the test.
+**Normality.** The last row samples the actual NHANES cells, which are right-skewed, after shifting each to the same mean. The error rates are no worse than for normal populations with the same variances. As in the one-way analysis, the numerators depend on the data through cell means. The skewness of a mean of five is that of a single observation divided by $\sqrt{5}$, and in this experiment that was too little to raise the error rates.
 
 ## Unequal cell sizes
 

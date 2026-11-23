@@ -3,7 +3,7 @@
 Part 1: the eight NHANES 2017-2018 cell populations (four age groups by sex): size, mean, SD;
   the population cell means split into grand mean, age effects, sex effects and interaction
   effects (unweighted means, as in a balanced layout); the gap between men and women by age.
-Part 2: the worked two-way layout: 5 adults per cell (seed 1, the same draw as one-way-anova.py).
+Part 2: the worked two-way layout: 5 adults per cell (seed 1, the same seed as one-way-anova.py, a different draw).
   Cell means and variances, marginal means, each sum of squares term by term, the interaction
   residuals, the ANOVA table, critical values; the one-way analysis of age that ignores sex.
 Part 3: the five projection matrices of the 4 x 2 x 5 layout: symmetric, idempotent, mutually
@@ -275,11 +275,14 @@ for k, want in (('msE', SIGMA ** 2), ('msA', SIGMA ** 2 + 10 * sumA / 3), ('msB'
 PM = {k: float(sd.median_iqr(simP[k])[0]) for k in simP}
 assert [round(float(sd.median_iqr(simN[k])[0]), 4) for k in ('A', 'B', 'AB')] == [0.7598, 0.0798, 0.1096]
 assert [round(PM[k], 4) for k in ('A', 'B', 'AB')] == [0.7692, 0.0846, 0.1195]
+assert [tuple(round(float(x), 4) for x in sd.median_iqr(simN[k])[1:]) for k in ('A', 'B', 'AB')] ==     [(0.758, 0.7632), (0.0781, 0.081), (0.1084, 0.1135)]
+assert [tuple(round(float(x), 4) for x in sd.median_iqr(simP[k])[1:]) for k in ('A', 'B', 'AB')] ==     [(0.7676, 0.7724), (0.0804, 0.0863), (0.1173, 0.1219)]
 assert [round(float(np.mean(simN[k])), 2) for k in ('msE', 'msA', 'msB', 'msAB')] == [281.29, 1338.55, 356.00, 379.03]
 
 # ---------------------------------------------------------------------------------------------
 print('\n=== Part 5: Type I error with every null hypothesis true, 5 per cell ===')
 TYPE1 = {}
+TYPE1_IQR = {}
 settings = [('normal, common SD', None), ('normal, NHANES cell SDs', 'sd'), ('NHANES cells, common mean', 'pop')]
 for label, kind in settings:
     res = {k: [] for k in ('A', 'B', 'AB')}
@@ -298,11 +301,16 @@ for label, kind in settings:
         res['A'].append(sd.share(FA > crit['A'])); res['B'].append(sd.share(FB > crit['B']))
         res['AB'].append(sd.share(FAB > crit['AB']))
     TYPE1[label] = {k: float(sd.median_iqr(v)[0]) for k, v in res.items()}
+    TYPE1_IQR[label] = {k: tuple(round(float(x), 4) for x in sd.median_iqr(v)[1:]) for k, v in res.items()}
+    print('   IQR', TYPE1_IQR[label])
     print(label, {k: f'{v:.4f}' for k, v in TYPE1[label].items()})
 for label in TYPE1:
     for k in ('A', 'B', 'AB'):
         assert abs(TYPE1[label][k] - 0.05) < 0.01
 assert [round(TYPE1[lb][k], 4) for lb, _ in settings for k in ('A', 'B', 'AB')] ==     [0.0491, 0.0496, 0.0495, 0.0581, 0.0510, 0.0582, 0.0565, 0.0497, 0.0558]
+assert [TYPE1_IQR[lb][k] for lb, _ in settings for k in ('A', 'B', 'AB')] == [
+    (0.0484, 0.051), (0.0481, 0.052), (0.0484, 0.0512), (0.0568, 0.0597), (0.05, 0.0524), (0.0565, 0.0595),
+    (0.0552, 0.059), (0.0488, 0.0512), (0.0545, 0.0566)]
 
 # ---------------------------------------------------------------------------------------------
 print('\n=== Worked problems ===')
