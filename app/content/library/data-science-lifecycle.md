@@ -38,7 +38,7 @@ CRISP-DM came from data mining in industry. Two later descriptions came from oth
 | Evaluation | Interpret | Modeling; customer acceptance |
 | Deployment | | Deployment; customer acceptance |
 
-**OSEMN**, an acronym for obtain, scrub, explore, model and interpret, is credited to Hilary Mason and Chris Wiggins, in a blog post of September 2010, "A Taxonomy of Data Science" (Mason and Wiggins, 2010); the post is no longer online, and the attribution and date here are as later sources report them. It is a list of activities rather than a project plan: it has no phase for framing the question or for deployment.
+**OSEMN**, an acronym for obtain, scrub, explore, model and interpret, was proposed by Hilary Mason and Chris Wiggins in a blog post of 25 September 2010, "A Taxonomy of Data Science", as a taxonomy "of what a data scientist does, in roughly chronological order" (Mason and Wiggins, 2010). It is a list of activities rather than a project plan: it has no phase for framing the question or for deployment.
 
 Microsoft's **Team Data Science Process** (TDSP) describes "five major stages that are executed iteratively": business understanding, data acquisition and understanding, modeling, deployment and customer acceptance (Microsoft, 2016). It is aimed at projects "that lead to building data products and intelligent applications", and notes that exploratory and one-off analyses may not need every step. Its business understanding stage asks for "sharp" questions and lists five kinds that data science typically answers: "How much or how many? (regression)", "Which category? (classification)", "Which group? (clustering)", "Is this weird? (anomaly detection)" and "Which option should be taken? (recommendation)".
 
@@ -198,7 +198,7 @@ Every phase of this project handled data about people, collected under a survey'
 
 - Chapman, P., Clinton, J., Kerber, R., Khabaza, T., Reinartz, T., Shearer, C., and Wirth, R. (2000). *CRISP-DM 1.0: Step-by-step data mining guide*. SPSS.
 - Lipton, Z. C., Wang, Y.-X., and Smola, A. J. (2018). Detecting and correcting for label shift with black box predictors. In *Proceedings of the 35th International Conference on Machine Learning* (PMLR 80, pp. 3122–3130). arXiv:1802.03916.
-- Mason, H., and Wiggins, C. (2010, September). A taxonomy of data science [Blog post]. *dataists*. http://www.dataists.com/2010/09/a-taxonomy-of-data-science/ (no longer online; an archived copy is held by the Internet Archive). Not seen for this article: the attribution, title and date are from secondary sources and the URL.
+- Mason, H., and Wiggins, C. (2010, September 25). A taxonomy of data science [Blog post]. *dataists*. http://www.dataists.com/2010/09/a-taxonomy-of-data-science/ (no longer online; read from the Internet Archive's copy of December 19, 2021).
 - Microsoft (2016). Team Data Science Process lifecycle. Azure/Microsoft-TDSP repository, `Docs/lifecycle-detail.md`. https://github.com/Azure/Microsoft-TDSP
 - National Center for Health Statistics (2020). *National Health and Nutrition Examination Survey 2017–2018*: DEMO_J, GLU_J, GHB_J, DIQ_J and BMX_J data files. Centers for Disease Control and Prevention. https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
 - Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., and Dennison, D. (2015). Hidden technical debt in machine learning systems. In *Advances in Neural Information Processing Systems 28* (NeurIPS 2015) (pp. 2503–2511).
