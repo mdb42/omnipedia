@@ -198,6 +198,17 @@ assert abs(crude_d - (comp_part + rate_part)) < 1e-9
 wp1 = dict(crude=rhu(crude_d, 2), comp=rhu(comp_part, 2), rate=rhu(rate_part, 2))
 print(wp1)
 
+# other exact splits: weights alpha on group 1's means; composition is linear in alpha
+ends = {}
+for a in (0.0, 1.0):
+    c = math.fsum((wsh[0] - wsh[1]) * (a * ybar[0] + (1 - a) * ybar[1]))
+    r = math.fsum((ybar[0] - ybar[1]) * ((1 - a) * wsh[0] + a * wsh[1]))
+    assert abs(c + r - crude_d) < 1e-9
+    ends[a] = (rhu(c, 2), rhu(r, 2))
+    ends1 = ends1 if 'ends1' in dir() else {}
+    ends1[a] = (rhu(c, 1), rhu(r, 1))
+print('alpha = 0 and 1 splits:', ends)
+
 print('\n-- Worked problem 2: every standard gives the same sign --')
 d = ybar[0] - ybar[1]
 print('age-specific differences', [rhu(v, 2) for v in d])
@@ -236,4 +247,7 @@ for g, (n1, n2, s1, s2, se, t, df) in exp.items():
     assert (r['n1'], r['n2'], r['sd1'], r['sd2'], r['se'], r['t'], r['df']) == (n1, n2, s1, s2, se, t, df)
 if wel['18-39']['p'] is not None:
     assert (wel['18-39']['p'], wel['40-59']['p'], wel['60+']['p']) == (0.0074, 0.4295, 0.0032)
+assert ends == {0.0: (-6.43, 2.24), 1.0: (-7.55, 3.37)}
+print(ends1)
+assert ends1 == {0.0: (-6.4, 2.2), 1.0: (-7.6, 3.4)}
 print('review checks passed')

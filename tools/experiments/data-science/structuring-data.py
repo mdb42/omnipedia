@@ -316,4 +316,5 @@ assert wp1 == dict(sd=5.13, se=0.074, t=4.65, lo=0.2, hi=0.49)
 assert wp1b == dict(n=5036, mean=0.44, t=6.37)
 assert wp3 == dict(tr_min=36.8, tr_max=219.6, te_min=36.2, te_max=198.7, out=1, lo=-0.003, hi=0.886)
 assert wp3z == dict(mean=-0.046, sd=0.973)
+assert rhu((4.65 / 2) ** 2, 1) == 5.4
 print('review checks passed')

@@ -214,4 +214,7 @@ five = 0.02 * (2 * day_first + 3 * day_last)
 print('2%% of the five daily counts: %.0f' % five)
 assert rhu(five, -1) == 830
 assert rhu(4644 * 2791905 / 5721228, 1) == 2266.2
+inner_c = pd.concat([di.assign(cycle='a'), dj.assign(cycle='b')], join='inner', ignore_index=True)
+print('inner concat with cycle:', inner_c.shape[1])
+assert inner_c.shape[1] == 43 and both.shape[1] == 52
 print('review checks passed')

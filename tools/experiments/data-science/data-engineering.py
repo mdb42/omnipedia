@@ -258,4 +258,14 @@ assert wp2 == dict(tasks=[702, 702, 702, 702], shuffled=216, without=2808)
 assert wp3 == dict(bytes=2717713, line=1)
 assert (rhu(128 - 0.674 * 8, 1), rhu(128 + 0.674 * 8, 1)) == (122.6, 133.4)
 assert len(r19) == 2808 and len(r19['Jurisdiction of Occurrence'].unique()) == 54
+uneq = [r19[r19['MMWR Week'].between(lo, hi)] for lo, hi in [(1, 10), (11, 23), (24, 36), (37, 52)]]
+assert [t['MMWR Week'].nunique() for t in uneq] == [10, 13, 13, 16]
+true_mean = r19.groupby('Jurisdiction of Occurrence')['All  Cause'].mean()
+mom = pd.concat([t.groupby('Jurisdiction of Occurrence')['All  Cause'].mean() for t in uneq], axis=1).mean(axis=1)
+eq = [r19[(r19['MMWR Week'] - 1) // 13 == t] for t in range(4)]
+mom_eq = pd.concat([t.groupby('Jurisdiction of Occurrence')['All  Cause'].mean() for t in eq], axis=1).mean(axis=1)
+print('mean of task means, equal tasks: max abs error %.2e; unequal tasks: %.2f deaths a week (US row %.2f)' % (
+    (mom_eq - true_mean).abs().max(), (mom - true_mean).abs().max(), mom['United States'] - true_mean['United States']))
+assert (mom_eq - true_mean).abs().max() < 1e-9 and (mom - true_mean).abs().max() > 1
+assert rhu((mom - true_mean).abs().max(), 0) == 190 and (mom - true_mean).abs().idxmax() == 'United States'
 print('review checks passed')
