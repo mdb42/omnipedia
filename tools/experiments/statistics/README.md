@@ -897,3 +897,14 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # interpolators and the margin bound (16,004,501-); worked problems; writes
                                          # data/uniform-convergence.json (system Python with scikit-learn, about 6 min)
     Figures: tools/figures/rademacher-complexity.py, tools/figures/uniform-convergence.py (system Python).
+
+## Statistics of Model Evaluation unit: prediction-powered inference (wave 1, writer P)
+
+    prediction-powered-inference.py      # the site's search: owner (mdb) vs skim judge grades on the 150 calibration pairs
+                                         # (qrels.tsv, grades only) and their baseline ranks in the pool at commit 7f5ee41 (git);
+                                         # exact moments, rectifier, PPI and PPI++ variances, optimal lambda (Fractions);
+                                         # simulation from the 4 x 4 joint table and from a weakened judge, N = 1,199,
+                                         # n = 10/25/50/100, 30 runs (seeds 20261123+k) x 2,000: classical, imputation, PPI,
+                                         # PPI++ coverage and width; the 150 pairs as a finite pool (seeds 20261123+1000+k):
+                                         # difference, regression and judge-grade-stratified estimators; binary labels; worked
+                                         # problems (six-pair enumeration). Either Python (NumPy), about 1 min; writes nothing.
