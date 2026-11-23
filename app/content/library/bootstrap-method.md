@@ -2,7 +2,7 @@
 title: The Bootstrap Method
 summary: Measuring the uncertainty of an estimate by resampling the data with replacement. The plug-in idea behind the bootstrap, standard errors and percentile intervals worked on the diabetes data, a regression slope where the bootstrap agrees with the robust rather than the textbook standard error, checks by simulation of how accurate bootstrap standard errors are and how often percentile intervals cover the truth, how many resamples are enough, where the bootstrap fails, and bootstrap estimates of prediction error, from the naive version through leave-one-out to the .632 and .632+ estimators.
 tags: data science, bootstrap, resampling, standard error, confidence interval, out-of-bag, model evaluation
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 The median body mass index (BMI) of the 442 patients in the diabetes study is 25.70. How precise is that number? For a mean there is a formula: the standard deviation divided by $\sqrt{n}$. For a median there is no simple exact formula, and the large-sample approximation depends on the height of the population's density at its median, which is itself hard to estimate. The same problem arises for a correlation, a ratio, a regression coefficient when the textbook assumptions fail, or the error rate of a classifier.
@@ -67,7 +67,7 @@ $B$ controls only the Monte Carlo error, the variation that would disappear with
 | 200 | 0.614 | 0.030 | 4.9% |
 | 1,000 | 0.616 | 0.015 | 2.4% |
 
-The relative error falls like $1/\sqrt{2B}$, the sampling error of a standard deviation estimated from $B$ values: about 7% at $B = 100$, enough for a standard error reported to two significant figures. Percentile intervals depend on the tails of the bootstrap distribution, which few resamples describe poorly, so they need $B$ in the thousands. Computing is rarely the constraint for a statistic like a median or a slope, and $B = 2{,}000$ or more costs a fraction of a second.
+The relative error falls like $1/\sqrt{2B}$, the sampling error of a standard deviation estimated from $B$ values (Worked problem 2 derives it): about 7% at $B = 100$, enough for a standard error reported to two significant figures. Percentile intervals depend on the tails of the bootstrap distribution, which few resamples describe poorly, so they need $B$ in the thousands. Computing is rarely the constraint for a statistic like a median or a slope, and $B = 2{,}000$ or more costs a fraction of a second.
 
 ## Checking the bootstrap by simulation
 
@@ -96,7 +96,7 @@ A 95% confidence interval should contain the true value in 95% of samples. For t
 
 For a skewed population and small samples, the percentile interval covers the mean less often than the $t$ interval, which itself falls short. The reason is that the bootstrap distribution of the mean is centered on the sample mean and inherits the sample's own spread. A sample that missed the long right tail has both a low mean and a small spread, so its interval is too low and too narrow together. The same failure of the $t$ interval, and its cause, are worked out in the Academics section's [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]]. The bootstrap does not remove it; resampling a sample that lacks the tail cannot create one. For the median, which does not depend on the tail, the percentile interval did well: coverage 0.952 at $n = 25$ and 0.946 at $n = 80$.
 
-Refinements of the percentile interval adjust its endpoints for bias and skewness in the bootstrap distribution. The most widely used, the bias-corrected and accelerated (BCa) interval, is the default in SciPy's `scipy.stats.bootstrap`. They improve coverage in many settings but cannot add information a small sample lacks. A bootstrap interval for a difference in means is worked in the Academics section's [[significance-testing|Significance Testing]].
+Refinements of the percentile interval adjust its endpoints for bias and skewness in the bootstrap distribution. The most widely used, the bias-corrected and accelerated (BCa) interval, is the default method of SciPy's `scipy.stats.bootstrap` (SciPy 1.18.0 documentation, checked 23 November 2026), and [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] derives it. They improve coverage in many settings but cannot add information a small sample lacks. A bootstrap interval for a difference in means is worked in the Academics section's [[significance-testing|Significance Testing]].
 
 ### Where the bootstrap fails
 
@@ -186,6 +186,36 @@ For the ten-input linear regression on the diabetes data, 200 bootstrap rounds g
 
 The spread of the per-round errors needs careful reading. Their 2.5th and 97.5th percentiles, 2,503 and 3,557, show how much a single round's estimate varies, each from about 160 patients and one bootstrap model. They are not a 95% confidence interval for the model's error. The leave-one-out bootstrap averages over all the rounds and is much less variable than any one of them; an interval for it would need a further layer of resampling.
 
+## Worked problems
+
+The problems extend the article on the diabetes resamples and its simulations. The review-pass block of the article's script checks every number, in exact fractions where possible.
+
+**Problem 1 (how often each patient appears).** In the first bootstrap sample of the 442 patients, 156 did not appear, 179 appeared once, 74 twice, 21 three times and 12 four or more times. What counts should be expected, and is this sample typical?
+
+*Solution.* Each of the 442 draws picks a given patient with probability $1/442$, independently, so the number of times that patient appears is binomial with $n = 442$ and $p = 1/442$. The probability of appearing $j$ times is $\binom{442}{j} (1/442)^j (441/442)^{442 - j}$, which is within 0.001 of the Poisson probability $e^{-1}/j!$ for $j = 0$ to 3: 0.368, 0.368, 0.184 and 0.061. Multiplying by 442 gives expected counts of 162.4, 162.8, 81.4, 27.1 and, for four or more, 8.3. The expected number of distinct patients is $442\,[1 - (441/442)^{442}] = 279.6$, the "about 280 distinct patients" of the diabetes section. The first sample's counts differ from these by amounts a chi-squared statistic measures at 5.52 on 4 degrees of freedom ($p = 0.24$), so it is an ordinary draw. The counts are not independent across patients, since they must add to 442, but with 442 patients that constraint changes the comparison little.
+
+**Problem 2 (why the Monte Carlo error falls like $1/\sqrt{2B}$).** Derive the relative standard deviation of a bootstrap standard error computed from $B$ replicates, assuming the replicates are roughly normal, and compare it with the table of the section on how many resamples.
+
+*Solution.* The bootstrap standard error is the sample standard deviation $s$ of $B$ replicates. If the replicates are normal with standard deviation $\sigma$, then $(B - 1) s^2/\sigma^2$ has a chi-squared distribution with $B - 1$ degrees of freedom, whose variance is $2(B - 1)$, so $\operatorname{Var}(s^2) = 2\sigma^4/(B - 1)$. The delta method turns this into the variance of $s = \sqrt{s^2}$: the derivative of $\sqrt{v}$ at $v = \sigma^2$ is $1/(2\sigma)$, so $\operatorname{Var}(s) \approx \operatorname{Var}(s^2)/(4\sigma^2) = \sigma^2/[2(B - 1)]$, and the relative standard deviation is about $1/\sqrt{2(B - 1)}$. For $B$ = 25, 50, 100, 200 and 1,000 this gives 14.4%, 10.1%, 7.1%, 5.0% and 2.2%, against the observed 14.4%, 10.7%, 7.5%, 4.9% and 2.4%. The differences, at most 7% of the formula's value, are of the size expected from the precision of the table itself: each observed entry is a standard deviation of 200 repetitions, which by the same formula has a relative error of about $1/\sqrt{398} = 5\%$. The formula gives a rule for choosing $B$: to report a standard error to within about 5%, $B = 200$ suffices, which agrees with the body's advice that standard errors need far fewer resamples than percentile intervals.
+
+**Problem 3 (the bootstrap of a maximum does not depend on the data).** For 50 values from a uniform distribution on $[0, 1]$, compute the bootstrap probabilities that the resampled maximum equals the largest, second-largest and third-largest observed value, and compare with the true sampling distribution of the maximum.
+
+*Solution.* A bootstrap sample's maximum is at most the $j$-th largest value $x_{(n - j + 1)}$ exactly when all $n$ draws avoid the $j - 1$ larger values, which has probability $((n - j + 1)/n)^n$. Differencing, with $n = 50$:
+
+$$P^{*}\bigl(M^{*} = x_{(50)}\bigr) = 1 - \Bigl(\tfrac{49}{50}\Bigr)^{50} = 0.6358, \quad P^{*}\bigl(M^{*} = x_{(49)}\bigr) = \Bigl(\tfrac{49}{50}\Bigr)^{50} - \Bigl(\tfrac{48}{50}\Bigr)^{50} = 0.2343,$$
+
+and $P^{*}(M^{*} = x_{(48)}) = 0.0846$. Together the top three order statistics take 95.5% of the bootstrap distribution, with the same probabilities whatever the data are. The true sampling distribution is quite different: the maximum $M$ is continuous, $P(M = 1) = 0$, and $P(n(1 - M) > t) = (1 - t/n)^n$, which tends to $e^{-t}$, an exponential distribution for the gap below 1. The bootstrap has no way to see the gap between $x_{(50)}$ and the population's upper limit, because no resample can exceed $x_{(50)}$. This is the failure of the plug-in step that [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]] explains: the maximum is not a smooth function of the empirical distribution.
+
+## Open questions
+
+- **Does BCa fix the coverage of the mean of an exponential population?** The percentile interval covered the mean in 85.4% of samples of 10. Rerunning the coverage simulation with SciPy's default BCa method and with the studentized interval, at the same sizes and seed, would show how much of the shortfall each correction recovers here; [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] reports the same comparison on C-reactive protein, where none of the intervals reaches 95%.
+- **Can the .632+ estimator be repaired for 1-nearest-neighbor regression?** Its no-information error was built for classification. Defining $\hat{\gamma}$ for regression as the error of predicting each outcome from a randomly paired input, and checking the bias in the article's simulation, would show whether a better $\hat{\gamma}$ closes the gap of $-0.056$ or whether the .632 family cannot fit a flat learning curve.
+- **How does the bootstrap standard error of the median compare with the density-based formula?** The large-sample standard error of a median is $1/[2 f(m)\sqrt{n}]$, which needs an estimate of the density at the median. Comparing it, with a kernel density estimate, against the bootstrap's 0.215 for the median BMI, and both against the truth in the exponential simulation at $n = 25$, would show which is more reliable at small $n$.
+
+## Where it leads
+
+The bootstrap estimates a standard error by resampling the sample, and its percentile interval reads the interval off the resampled values. It works for smooth statistics and fails for extremes, and its estimates of prediction error need the out-of-bag correction and, for most methods, the .632 or .632+ weighting. The last article of the unit, [[model-selection|Model Selection]], uses these estimates and cross-validation to choose among models.
+
 ## In Python
 
 ```python
@@ -213,7 +243,7 @@ res = stats.bootstrap((bmi,), np.median, n_resamples=2000, method="percentile", 
 print(res.standard_error, res.confidence_interval)      # 0.214, (25.35, 26.2)
 ```
 
-Drawing indices rather than rows keeps the cases together: the same `idx` resamples patients for any statistic computed from their BMI and progression jointly, as the slope is. scikit-learn's `sklearn.utils.resample(X, y, replace=True, random_state=...)` does the same for arrays and data frames, and the out-of-bag cases are those whose indices do not appear in the sample. For bagged models, `oob_score=True` computes out-of-bag error during fitting (see [[random-forests|Random Forests]]). The numbers in this article are computed by `tools/experiments/data-science/bootstrap-method.py` in the site's repository.
+The code was run with SciPy 1.17.1; the `rng` argument of `scipy.stats.bootstrap` appeared in SciPy 1.15, and older versions take `random_state`. Drawing indices rather than rows keeps the cases together: the same `idx` resamples patients for any statistic computed from their BMI and progression jointly, as the slope is. scikit-learn's `sklearn.utils.resample(X, y, replace=True, random_state=...)` does the same for arrays and data frames, and the out-of-bag cases are those whose indices do not appear in the sample. For bagged models, `oob_score=True` computes out-of-bag error during fitting (see [[random-forests|Random Forests]]). The numbers in this article are computed by `tools/experiments/data-science/bootstrap-method.py` in the site's repository.
 
 ## References
 

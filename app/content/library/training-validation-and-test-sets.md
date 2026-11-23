@@ -2,7 +2,7 @@
 title: Training, Validation, and Test Sets
 summary: Why a model has to be judged on data it never saw, and how to divide data so that it can be. Parameters and hyperparameters, the separate jobs of training, validation and test data, how much the score of one holdout split varies and why, why the winner of a comparison looks better than it is, the test set used once, leakage and the wrong way to select inputs reproduced by simulation, stratified splits, and the split in scikit-learn.
 tags: data science, model evaluation, train test split, validation set, test set, data leakage, overfitting
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 A regression model is fitted to 442 diabetes patients and predicts their disease progression with a mean squared error of 2,860. That number describes how well the model fits the patients it was built from. A doctor using the model wants to know something else: how far off it will be for the next patient, who was not among the 442. The two numbers differ, and the difference grows with the flexibility of the model. [[bias-variance-tradeoff|The Bias-Variance Tradeoff]] showed a degree-12 polynomial whose training error was about a third of the irreducible noise variance and whose expected error on new data was nearly eight times it.
@@ -53,7 +53,7 @@ Second, once $k$ is chosen, the training and validation parts can be combined, t
 
 ## How noisy is one holdout estimate?
 
-A test MSE is an average of squared errors over the test cases. If the test set holds $m$ cases whose squared errors $e_1^2, \dots, e_m^2$ have standard deviation $s$, then the standard error of their mean is approximately
+A test MSE is an average of squared errors over the test cases. If the test set holds $m$ cases whose squared errors $e_1^2, \dots, e_m^2$ have standard deviation $s$, then, treating the test cases as independent draws scored by a fixed fitted model, the standard error of their mean is approximately
 
 $$\operatorname{SE}(\widehat{\mathrm{MSE}}) \approx \frac{s}{\sqrt{m}}.$$
 
@@ -127,7 +127,7 @@ Hastie et al. (2009) note one qualification. A screening step that does not use 
 
 ### Other common forms of leakage
 
-- **Preprocessing fitted on all the data.** Standardizing inputs, filling in missing values or fitting a dimension-reduction step on the full dataset lets the held-out cases shape the transformation. When the step does not use the outcome, the effect is usually small, but fitting each step on the training part only, as a scikit-learn pipeline does, removes the question.
+- **Preprocessing fitted on all the data.** Standardizing inputs, filling in missing values or fitting a dimension-reduction step on the full dataset lets the held-out cases shape the transformation. When the step does not use the outcome, the effect is usually small (Worked problem 3 measures it for standardization), but fitting each step on the training part only, as a scikit-learn pipeline does, removes the question.
 - **Duplicates and related cases.** If the same patient, document or image appears in both parts, or several records come from the same person, the test set measures recall of familiar cases. Splitting by group (all of a patient's records on one side) prevents it.
 - **Time.** A model meant to forecast the future must be tested on cases that come after its training cases. A random split of time-ordered data lets the model learn from the future.
 - **Inputs that encode the outcome.** A variable recorded after the outcome, or as a consequence of it, can make a model look excellent and be useless when deployed, because it will not be available at prediction time.
@@ -149,6 +149,46 @@ There is no correct ratio, but the considerations are clear from the experiments
 Common choices such as 60/20/20 or 70/15/15 are reasonable starting points for datasets of moderate size. When the data are too few for three useful parts, which is often, the validation step is done instead by resampling the training data: by [[cross-validation]] or the [[bootstrap-method|bootstrap]], or by an analytic estimate such as AIC or BIC, as described in [[model-selection|Model Selection]] (Hastie et al., 2009, §7.2). [[akaike-information-criterion|Akaike's Information Criterion, Derived]] and [[bayesian-information-criterion|The Bayesian Information Criterion and the Laplace Approximation]] derive the two criteria and what each promises. A test set is still kept back for the final assessment whenever the data allow it. When there are no decisions to make, because the model has no hyperparameters and no inputs to choose, a training and test split is enough.
 
 More training data does not, as a rule, raise the risk of overfitting. Overfitting is a model fitting the noise of its particular sample, and the variance part of the error, which measures it, shrinks as the sample grows ([[bias-variance-tradeoff|The Bias-Variance Tradeoff]] shows the effect of quadrupling the sample). An exception has been observed near the interpolation threshold, where the number of training cases approaches the most a model can fit exactly: there Nakkiran et al. (2020) found that adding cases can raise test error over a range of sample sizes, most strongly when the training labels are noisy, an instance of the double descent described in [[uniform-convergence|Why Classical Bounds Do Not Explain Deep Networks]]. The cost of a larger training set is paid elsewhere: in a smaller, noisier test set and in longer fitting times.
+
+## Worked problems
+
+The problems extend the article on its two datasets. The review-pass block of the article's script checks every number.
+
+**Problem 1 (an interval for one holdout score, and the test set it would take to tighten it).** The single 80/20 split gave a test MSE of 2,745.3 on 88 patients, with squared errors of standard deviation 3,460.8. Give an approximate 95% interval for the model's error, and the number of test patients needed for a standard error of 5% of the estimate.
+
+*Solution.* With the fitted model held fixed, the 88 squared errors are independent draws, and their mean is approximately normal by the central limit theorem, so the interval is $2{,}745.3 \pm 1.96 \times 368.9$, from 2,022 to 3,468. It describes the error of this fitted model on new patients from the same population; it leaves out the second source of variation in the body's table, the choice of training patients. Because the standard error is $s/\sqrt{m}$, the relative standard error is $(s/\widehat{\mathrm{MSE}})/\sqrt{m}$, and here $s/\widehat{\mathrm{MSE}} = 1.26$. A relative standard error of 5% needs $\sqrt{m} = 1.26/0.05$, that is $m = 636$ test patients, more than the whole study. The ratio 1.26 is large because squared errors are skewed: a few badly predicted patients dominate their spread. That is why holdout estimates of MSE are noisier than holdout estimates of an error rate of similar size, and why the median and interquartile range over many splits describe them better than one number.
+
+**Problem 2 (why the winner's score is optimistic, and by how much).** Prove that the validation score of the chosen model is optimistic on average, and compute the optimism when $K$ equally good candidates have independent normal validation errors with standard deviation $\tau$.
+
+*Solution.* Let candidate $k$ have true error $\mu_k$ and an unbiased validation score $V_k$, so $\mathbb{E}[V_k] = \mu_k$, and let $W$ be the candidate with the smallest score. Then
+
+$$\mathbb{E}[V_W] = \mathbb{E}\bigl[\min_k V_k\bigr] \le \min_k \mathbb{E}[V_k] = \min_k \mu_k \le \mathbb{E}[\mu_W].$$
+
+The first inequality holds because $\min_k V_k \le V_j$ for every $j$, so its expectation is at most every $\mu_j$; the second because $\mu_W$ is one of the $\mu_k$. The winner's score is therefore no larger, on average, than its true error, whatever the dependence between the scores; [[selective-inference|Selective Inference and the Garden of Forking Paths]] states the same result. For the size, suppose all $\mu_k$ equal $\mu$ and the $V_k = \mu + \tau Z_k$ with independent standard normal $Z_k$. Then $\min_k V_k = \mu - \tau \max_k Z_k$, and the optimism is $\tau\, \mathbb{E}[\max_k Z_k]$. The maximum of $K$ standard normals has density $K \varphi(z) \Phi(z)^{K - 1}$, and integrating $z$ against it gives:
+
+| $K$ | 2 | 10 | 100 | 1,023 |
+|---|---|---|---|---|
+| $\mathbb{E}[\max_k Z_k]$ | 0.5642 | 1.5388 | 2.5076 | 3.2480 |
+
+For $K = 2$ the value is exactly $1/\sqrt{\pi}$. The optimism grows only slowly with the number of candidates, roughly like $\sqrt{2 \ln K}$, but it never stops growing. Applied to the subset search of the body, with $\tau$ near the 369 of Problem 1, the formula would predict an optimism of about $3.25 \times 369 \approx 1{,}200$, far above the measured 267.9. The formula's assumptions fail there in a known direction: the 1,023 subsets share most of their inputs, so their test errors move together, and correlated scores give the minimum less room to fall below the truth. For equally correlated normal scores with correlation $\rho$ this is exact: writing $Z_k = \sqrt{\rho}\, U + \sqrt{1 - \rho}\, W_k$ with independent standard normal $U$ and $W_k$ gives $\max_k Z_k = \sqrt{\rho}\, U + \sqrt{1 - \rho}\, \max_k W_k$, so the expected maximum is $\sqrt{1 - \rho}$ times the independent value.
+
+**Problem 3 (how much does standardizing on all the data leak?).** The body says that preprocessing which does not use the outcome usually leaks little. Measure it for nearest-neighbor regression with $k = 20$ on standardized BMI and S5, over 1,000 random 80/20 splits, by standardizing once with the training part's means and standard deviations and once with all 442 patients'.
+
+*Solution.* The mean test MSE is 3,292.2 with the training part's scaling and 3,293.6 with the whole dataset's: the leaky version is not better on average, by 1.4. Split by split the two differ by between $-23.3$ and $+28.0$ (10th to 90th percentile), and in 41 splits they are identical. The leak changes which training patients count as nearest, because the scale of each input shifts slightly when the test patients are included, but it carries no information about the test patients' outcomes, so it does not make their predictions systematically better. Contrast the input selection of the leakage section, which used the outcome and turned a true error of 0.5 into a reported 0.013. The rule of fitting every step on the training part costs nothing and removes the question, but the size of the error from breaking it depends on whether the step sees the outcome.
+
+**Problem 4 (the chance spread of an unstratified test set).** In the body, the malignant share of a random 57-case test set from the 569 biopsies (212 malignant) ranged from 17.5% to 54.4% over 1,000 splits, with the middle 80% from 29.8% to 43.9%. Derive the distribution exactly.
+
+*Solution.* A random test set of 57 is a sample without replacement, so the number of malignant masses in it is hypergeometric, with mean $57 \times 212/569 = 21.24$ (a share of 37.3%) and variance $57 \cdot \tfrac{212}{569} \cdot \tfrac{357}{569} \cdot \tfrac{569 - 57}{569 - 1}$, a standard deviation of 3.47 masses or 6.1 percentage points. The probability of 16 or fewer malignant masses is 0.084 and of 26 or more is 0.110, so 80.6% of random test sets hold 17 to 25, shares of 29.8% to 43.9%: the simulated middle 80%. A stratified split removes this spread entirely, which matters most when the class of interest is rare: the same calculation for a class of 11 masses in 569 (1.9%) leaves a random 57-case test set with no positive case at all with probability 0.31.
+
+## Open questions
+
+- **What split ratio minimizes the error of the reported estimate?** Larger test sets lower the variance of the estimate and raise its bias, and the body's table shows both effects for one linear model. Combining the two into a mean squared error of the estimate, for the linear model and for nearest neighbors over 30 seeded repetitions, would show where the best ratio lies for each and how it depends on the slope of the learning curve.
+- **How large is the winner's curse when hyperparameters and inputs are chosen together?** The article measures the optimism of choosing $k$ (6.9%) and of choosing an input subset (9.3%) separately. Choosing both on the same validation set, and comparing with a nested scheme as in [[cross-validation|Cross-Validation]], would show whether the optimism adds.
+- **Is the correlation between candidates the right correction to the formula of Problem 2?** Replacing $K$ by an effective number of independent candidates estimated from the correlation matrix of the 1,023 subsets' test errors, and checking the corrected prediction against the measured 267.9, would turn the explanation at the end of Problem 2 into a tested statement.
+
+## Where it leads
+
+Training data fit the parameters, validation data choose among models, and a test set used once estimates the chosen model's error. One holdout estimate is noisy, a score used for choosing is optimistic, and any step that sees the held-out outcomes before the model predicts them invalidates the estimate. The next article, [[cross-validation|Cross-Validation]], rotates the held-out part through the data so that every case is used for testing once.
 
 ## In Python
 

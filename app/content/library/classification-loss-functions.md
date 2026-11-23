@@ -2,7 +2,7 @@
 title: Loss Functions for Classification
 summary: Measuring the quality of predicted probabilities rather than decisions. The 0-1 loss and why it cannot train a model, absolute loss, the Brier score and log loss case by case, proper scoring rules derived and why absolute loss rewards overconfidence, five breast cancer classifiers compared on training and test data, and the margin view of the logistic, hinge, exponential and squared losses used to train classifiers.
 tags: data science, classification, loss functions, log loss, Brier score, proper scoring rules, hinge loss
-topic: data-science
+topic: evaluating-model-performance
 ---
 
 Two classifiers are tested on the same 190 breast masses. Both are correct on about nine masses in ten. The first, when it is wrong, says something like "a 36% chance of malignancy" for a mass that turns out to be malignant. The second, on one of its errors, assigns a malignant mass log-odds of $-167$: a probability of malignancy of about $10^{-73}$. Counting correct decisions cannot tell these two apart. A **loss function** for classification looks at the probability each classifier gave to what actually happened, and the second classifier's single confident mistake costs more than the first classifier's entire loss over all 190 masses.
@@ -124,9 +124,57 @@ is the **margin**. It is positive when the classification is correct, negative w
 
 The shapes explain the methods' behavior. All but the squared loss decrease with the margin, so they always prefer a case to be classified more confidently and more correctly. The squared loss rises again past $m = 1$, so it penalizes cases that are too confidently correct, and pulls the boundary toward them; Hastie et al. (2009, §10.6) call it a poor surrogate for misclassification for that reason. For large negative margins, the hinge and logistic losses grow linearly while the exponential loss grows exponentially. AdaBoost therefore concentrates its effort on badly misclassified cases, which makes it sensitive to mislabeled training data, while the logistic loss spreads its influence more evenly (Hastie et al., 2009, §10.6).
 
-What each loss estimates differs too. Minimized over all possible functions, given the true probability $P = \Pr(\tilde{y} = 1 \mid x)$, the logistic loss is minimized by the log-odds $\ln[P/(1 - P)]$, the exponential loss by half the log-odds, the squared loss by $2P - 1$, and the hinge loss by $\operatorname{sign}(P - 1/2)$ (Hastie et al., 2009, §10.5 and Table 12.1). All four have the right sign, so all four lead to the best possible classifier given enough data and a flexible enough model. Losses with this property are called **classification-calibrated**, and for convex losses Bartlett, Jordan and McAuliffe (2006) show it holds exactly when the loss is differentiable at $m = 0$ with negative slope there. But only the first three recover the probability itself. The hinge loss estimates only which class is more likely, which is why a support vector machine produces scores rather than probabilities and needs a separate calibration step, such as Platt scaling, if probabilities are wanted.
+What each loss estimates differs too. Minimized over all possible functions, given the true probability $P = \Pr(\tilde{y} = 1 \mid x)$, the logistic loss is minimized by the log-odds $\ln[P/(1 - P)]$, the exponential loss by half the log-odds, the squared loss by $2P - 1$, and the hinge loss by $\operatorname{sign}(P - 1/2)$ (Hastie et al., 2009, §10.5 and Table 12.1; [[empirical-risk-minimization|Empirical Risk Minimization]] proves all four, its Proposition 2, and Worked problem 1 below derives them at $P = 0.7$). All four have the right sign, so all four lead to the best possible classifier given enough data and a flexible enough model. Losses with this property are called **classification-calibrated**, and for convex losses Bartlett, Jordan and McAuliffe (2006) show it holds exactly when the loss is differentiable at $m = 0$ with negative slope there. But only the first three recover the probability itself. The hinge loss estimates only which class is more likely, which is why a support vector machine produces scores rather than probabilities and needs a separate calibration step, such as Platt scaling, if probabilities are wanted.
 
 Convexity is the other reason these surrogates are used. The logistic, hinge, exponential and squared losses are convex in the margin, and the margin is linear in the coefficients of a linear model, so the training problem has no local minima to get trapped in. The 0-1 loss has neither property.
+
+## Worked problems
+
+The problems extend the article on the three-feature logistic model and its 190 test masses. The review-pass block of the article's script checks every number.
+
+**Problem 1 (what each margin loss estimates).** At an input where the true probability of malignancy is $P = 0.7$, find the score $a$ that minimizes the expected logistic, exponential, squared and hinge losses, and say what each minimizer tells a user of the model.
+
+*Solution.* Given $P$, the expected loss of the score $a$ is $C(a) = P\,\phi(a) + (1 - P)\,\phi(-a)$, since a malignant case has margin $a$ and a benign one $-a$.
+
+- *Logistic*, $\phi(m) = \ln(1 + e^{-m})$: $C'(a) = -P/(1 + e^{a}) + (1 - P)/(1 + e^{-a})$. Multiplying by $(1 + e^{a})$ and using $(1 + e^{a})/(1 + e^{-a}) = e^{a}$ gives $-P + (1 - P)e^{a} = 0$, so $a^{*} = \ln[P/(1 - P)] = 0.8473$, the log-odds. The minimum is $0.6109$, the entropy of a 0.7 event in nats.
+- *Exponential*, $\phi(m) = e^{-m}$: $C'(a) = -P e^{-a} + (1 - P)e^{a} = 0$ gives $e^{2a} = P/(1 - P)$, so $a^{*} = \tfrac{1}{2}\ln[P/(1 - P)] = 0.4236$, half the log-odds. The minimum is $2\sqrt{P(1 - P)} = 0.9165$.
+- *Squared*, $\phi(m) = (1 - m)^2$: $C(a) = P(1 - a)^2 + (1 - P)(1 + a)^2$, with $C'(a) = 2(a - (2P - 1))$, so $a^{*} = 2P - 1 = 0.4$.
+- *Hinge*, $\phi(m) = \max(0, 1 - m)$: $C$ is piecewise linear. On $[-1, 1]$ it equals $P(1 - a) + (1 - P)(1 + a) = 1 + a(1 - 2P)$, which falls with $a$ because $P > 1/2$; outside $[-1, 1]$ it only rises. So $a^{*} = 1$, with $C(1) = 2(1 - P) = 0.6$.
+
+A numerical minimization in the script agrees with each closed form to four decimals. Each of the first three minimizers is an increasing function of $P$, so it can be inverted: the logistic score gives $P$ directly, the exponential score after doubling, the squared score as $(a + 1)/2$. The hinge minimizer is $+1$ for every $P > 1/2$, so a score trained by the hinge loss can say which class is more likely but not by how much. That is the exact content of the remark in the body that a support vector machine needs a separate calibration step.
+
+**Problem 2 (what the baseline's scores measure).** The prevalence-only model predicts 0.372 (the training share, $141/379$) for every test mass, and its test scores are a Brier score of 0.2340 and a log loss of 0.6609. Split each into a part no constant prediction could avoid and a part due to the constant being wrong.
+
+*Solution.* With a fraction $q = 71/190$ of the test masses malignant and a constant forecast $r$, the Brier score is $q(1 - r)^2 + (1 - q) r^2$. Expanding and regrouping,
+
+$$q(1 - r)^2 + (1 - q) r^2 = q(1 - q) + (q - r)^2.$$
+
+The first term, 0.2340, is the score of the best constant, $r = q$; the second, $(71/190 - 141/379)^2 = 2.7 \times 10^{-6}$, is the price of using the training share. The log loss splits the same way, as the entropy of the test labels plus a Kullback-Leibler divergence:
+
+$$-q \ln r - (1 - q)\ln(1 - r) = \underbrace{-q \ln q - (1 - q)\ln(1 - q)}_{0.6609} + \underbrace{q \ln\frac{q}{r} + (1 - q)\ln\frac{1 - q}{1 - r}}_{5.8 \times 10^{-6}}.$$
+
+So the baseline scores are, to four decimals, the irreducible uncertainty of a 37% event. A skill score of 0.691 by the Brier score, as for the three-feature model, says that the features remove 69% of that uncertainty. The same decomposition, applied within bins of predicted probability rather than to one constant, gives the uncertainty, resolution and reliability terms that [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]] proves for any proper score.
+
+**Problem 3 (the hinge loss has no natural scale for a probability model).** Score masses A, B and C of the body by the hinge loss of their log-odds, then multiply all 190 test scores by a constant $c$ and recompute the mean hinge loss and the mean log loss. What changes, and what does not?
+
+*Solution.* The margins are the log-odds signed by the class: A (benign, $p = 0.3327$) has $m = +0.6958$; B (malignant, $p = 0.9518$) has $m = +2.9837$; C (malignant, $p = 0.3579$) has $m = -0.5847$. Their hinge losses are $1 - 0.6958 = 0.3042$, 0 and $1 + 0.5847 = 1.5847$: A is classified correctly and still charged, because its margin is below 1. Over all 190 masses:
+
+| Scale $c$ | 0.25 | 0.5 | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|---|
+| Mean hinge loss | 0.2777 | 0.2390 | 0.2878 | 0.4283 | 0.7485 | 1.4040 |
+| Mean log loss | 0.3248 | 0.2409 | 0.2453 | 0.3703 | 0.6781 | 1.3239 |
+
+Multiplying by a positive $c$ changes no sign, so all six rows make the same 17 errors, yet the hinge loss varies by a factor of almost six. The hinge loss measures distance from the boundary in units fixed by the score's scale. A support vector machine fixes that scale through its penalty on the coefficients, but a score from another model has no such anchor, so its hinge loss is not a measure of its quality. The log loss also changes with $c$, but for a reason: rescaling the log-odds is a change in the claimed confidence, and log loss is a proper score for it. Its test minimum is at $c = 0.69$ (log loss 0.2300), which says that the unpenalized three-feature model is somewhat overconfident on new masses. Fitting $c$ on held-out data is the one-parameter recalibration known as temperature scaling (Guo, Pleiss, Sun and Weinberger, 2017), which the same calibration article develops.
+
+## Open questions
+
+- **Does temperature scaling fitted on training data carry over?** The test log loss is smallest at the scale 0.69, but that scale was found on the test set itself. Choosing it by cross-validation on the 379 training masses, and then scoring the test set once, would show how much of the gain survives honestly, for the three-feature model and for the unpenalized 30-feature model, whose worst case alone costs 166.9.
+- **How many test masses does it take to tell two proper scores apart?** The Brier scores 0.0724 and 0.0327 come from the same 190 masses. A paired bootstrap over masses of the per-case differences would give an interval for each comparison in the five-model table, and [[power-analysis-for-evaluations|Power Analysis for Evaluations]] gives the arithmetic for planning a test set that can detect a given difference.
+- **Which surrogate loss trains the best classifier on this data?** The article compares the losses as functions of the margin but trains only logistic models. Fitting linear classifiers on the same 30 standardized features by the hinge, exponential and squared losses, each with its penalty tuned by cross-validation, and comparing their test error rates and, after Platt scaling, their log losses, would test the body's claims about robustness to badly misclassified cases on real data.
+
+## Where it leads
+
+A proper loss is minimized in expectation by the true probability, and of the three losses on probabilities only the absolute loss is not proper. Log loss and the Brier score differ in how they treat confident errors, and the margin losses that train classifiers differ in what their minimizers estimate. The next article, [[regression-loss-functions|Loss Functions for Regression]], makes the same comparison for numerical outcomes, where the choice of loss decides whether a model estimates a mean, a median or another quantile.
 
 ## In Python
 
@@ -162,5 +210,6 @@ Both functions take probabilities, the second column of `predict_proba`, not 0/1
 - Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. *Monthly Weather Review*, 78(1), 1–3.
 - Cortes, C., and Vapnik, V. (1995). Support-vector networks. *Machine Learning*, 20(3), 273–297.
 - Gneiting, T., and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association*, 102(477), 359–378.
+- Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On calibration of modern neural networks. In *Proceedings of the 34th International Conference on Machine Learning*, PMLR 70 (pp. 1321–1330).
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer.

@@ -274,3 +274,57 @@ out['dia_pe'] = dict(train=train, mean=per_round.mean(), sd=per_round.std(ddof=1
                      err1=err1, e632=0.368 * train + 0.632 * err1)
 
 save('bootstrap-method', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact value (a Fraction, or the exact decimal expansion of a float)."""
+    if isinstance(v, Fraction):
+        v = Decimal(v.numerator) / Decimal(v.denominator)
+    return float(Decimal(v).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: how often a case appears in a bootstrap sample of n = 442: Binomial(442, 1/442).
+N442 = 442
+pj = [math.comb(N442, j) * Fraction(1, N442) ** j * Fraction(N442 - 1, N442) ** (N442 - j) for j in range(4)]
+exp_counts = [N442 * p_ for p_ in pj] + [N442 * (1 - sum(pj))]
+print('Problem 1: expected numbers of patients appearing 0, 1, 2, 3, 4+ times: '
+      + ', '.join(f'{float(c_):.1f}' for c_ in exp_counts) + '; first resample: 156, 179, 74, 21, 12')
+assert [rnd(c_, 1) for c_ in exp_counts] == [162.4, 162.8, 81.4, 27.1, 8.3]
+pois = [math.exp(-1) / math.factorial(j) for j in range(4)]
+assert all(abs(float(pj[j]) - pois[j]) < 0.001 for j in range(4))
+distinct = N442 * (1 - Fraction(N442 - 1, N442) ** N442)
+print(f'  expected distinct patients {float(distinct):.1f}; Poisson(1) probabilities ' + ', '.join(f'{p_:.4f}' for p_ in pois))
+assert rnd(distinct, 1) == 279.6
+chi2 = math.fsum((o - float(e)) ** 2 / float(e) for o, e in zip([156, 179, 74, 21, 12], exp_counts))
+print(f'  chi-squared of the first resample against the expected counts: {chi2:.2f} on 4 df, p = {stats.chi2.sf(chi2, 4):.2f}')
+assert rnd(chi2, 2) == 5.52 and rnd(stats.chi2.sf(chi2, 4), 2) == 0.24
+
+# Problem 2: Monte Carlo error of a bootstrap SE: relative SD about 1 / sqrt(2 (B - 1)) for normal replicates.
+rel_obs = {25: 0.144, 50: 0.107, 100: 0.075, 200: 0.049, 1000: 0.024}
+for B_, ob in rel_obs.items():
+    th = 1 / math.sqrt(2 * (B_ - 1))
+    print(f'Problem 2: B = {B_:4d}: 1/sqrt(2(B-1)) = {th:.4f}; observed {ob:.3f}')
+assert max(abs(ob / (1 / math.sqrt(2 * (B_ - 1))) - 1) for B_, ob in rel_obs.items()) < 0.075
+assert rnd(1 / math.sqrt(398), 3) == 0.050
+assert rnd(1 / math.sqrt(2 * 24), 3) == 0.144 and rnd(1 / math.sqrt(2 * 99), 3) == 0.071
+assert rnd(1 / math.sqrt(2 * 999), 3) == 0.022 and rnd(1 / math.sqrt(2 * 199), 3) == 0.050
+rs_mc = np.random.default_rng(742)
+s_sim = rs_mc.normal(size=(20_000, 100)).std(1, ddof=1)
+assert abs(s_sim.std() - 1 / math.sqrt(2 * 99)) < 0.002
+
+# Problem 3: the bootstrap distribution of the maximum of n = 50 values does not depend on the data.
+n50 = 50
+pm = [Fraction(n50 - j, n50) ** n50 - Fraction(n50 - j - 1, n50) ** n50 for j in range(3)]
+print('Problem 3: P*(max* = x_(n)), x_(n-1), x_(n-2): ' + ', '.join(f'{float(p_):.4f}' for p_ in pm)
+      + f'; total {float(sum(pm)):.4f}')
+assert rnd(pm[0], 4) == 0.6358 and rnd(pm[1], 4) == 0.2343 and rnd(pm[2], 4) == 0.0846
+assert rnd(sum(pm), 4) == 0.9547
+true_p = 1 - (1 - Fraction(1, 50)) ** 50        # P(n(1 - M) <= 1) for the true sampling distribution
+print(f'  true P(n(1 - M) <= 1) = {float(true_p):.4f}; limit 1 - 1/e = {1 - math.exp(-1):.4f}; true P(M = 1) = 0')
+assert rnd(true_p, 4) == 0.6358
+print('review-pass asserts passed')

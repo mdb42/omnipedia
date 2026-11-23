@@ -221,3 +221,97 @@ out['strat'] = dict(m=len(yt), pmin=plain.min(), pmax=plain.max(), p10=np.percen
                     p90=np.percentile(plain, 90), smin=strat.min(), smax=strat.max())
 
 save('training-validation-and-test-sets', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact value (a Fraction, or the exact decimal expansion of a float)."""
+    if isinstance(v, Fraction):
+        v = Decimal(v.numerator) / Decimal(v.denominator)
+    return float(Decimal(v).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: interval and test-set size from the single 80/20 split (MSE 2,745.3; SD of squared errors 3,460.8).
+mse1, s1, m1 = 2745.3, 3460.8, 88
+se1 = s1 / math.sqrt(m1)
+lo1, hi1 = mse1 - 1.96 * se1, mse1 + 1.96 * se1
+m_needed = (s1 / (0.05 * mse1)) ** 2
+print(f'Problem 1: SE {se1:.1f}; 95% interval {lo1:.1f} to {hi1:.1f}; ratio s/MSE {s1 / mse1:.3f}; '
+      f'cases for a 5% standard error {m_needed:.1f}')
+assert rnd(se1, 1) == 368.9 and rnd(lo1, 0) == 2022 and rnd(hi1, 0) == 3468
+assert rnd(s1 / mse1, 2) == 1.26 and math.ceil(m_needed) == 636
+
+# Problem 2: the expected maximum of K independent standard normals (the winner's optimism in units of
+# the noise SD when K equally good candidates have independent, normal validation errors).
+from scipy.stats import norm  # noqa: E402
+zgrid = np.linspace(-12, 12, 2_400_001)
+
+
+def e_max(K):
+    dens = K * norm.pdf(zgrid) * norm.cdf(zgrid) ** (K - 1)
+    return float(np.trapezoid(zgrid * dens, zgrid))
+
+
+emax = {K: e_max(K) for K in (2, 10, 100, 1023)}
+print('Problem 2: E[max of K standard normals]: ' + ', '.join(f'K={K}: {v:.4f}' for K, v in emax.items()))
+assert abs(emax[2] - 1 / math.sqrt(math.pi)) < 1e-9
+assert rnd(emax[2], 4) == 0.5642 and rnd(emax[10], 4) == 1.5388 and rnd(emax[100], 4) == 2.5076
+assert rnd(emax[1023], 2) == 3.25
+rs2 = np.random.default_rng(742)
+sim_max = rs2.normal(size=(200_000, 10)).max(1)
+assert abs(sim_max.mean() - emax[10]) < 0.01
+
+# Problem 3: leakage from standardizing on all the data, k-NN (k = 20) on BMI and S5, 1,000 random 80/20 splits.
+rs3 = np.random.default_rng(742)
+d_leak, mse_right, mse_leak = [], [], []
+for _ in range(1000):
+    p_ = rs3.permutation(n)
+    te_, tr_ = p_[:88], p_[88:]
+    mu_r, sd_r = Z[tr_].mean(0), Z[tr_].std(0)
+    mu_a, sd_a = Z.mean(0), Z.std(0)
+    out_mse = []
+    for mu_, sd_ in ((mu_r, sd_r), (mu_a, sd_a)):
+        a_, b_ = (Z[tr_] - mu_) / sd_, (Z[te_] - mu_) / sd_
+        dd = ((b_[:, None, :] - a_[None, :, :]) ** 2).sum(2)
+        o_ = np.argsort(dd, axis=1, kind='stable')[:, :20]
+        out_mse.append(float(np.mean((y[tr_][o_].mean(1) - y[te_]) ** 2)))
+    mse_right.append(out_mse[0])
+    mse_leak.append(out_mse[1])
+    d_leak.append(out_mse[1] - out_mse[0])
+d_leak = np.array(d_leak)
+same = int((d_leak == 0).sum())
+print(f'Problem 3: mean test MSE scaler on training part {np.mean(mse_right):.1f}, on all data {np.mean(mse_leak):.1f}; '
+      f'difference mean {d_leak.mean():+.2f}, 10th-90th {np.percentile(d_leak, 10):+.1f} to {np.percentile(d_leak, 90):+.1f}; '
+      f'identical in {same} of 1000 splits')
+assert rnd(np.mean(mse_right), 1) == 3292.2 and rnd(np.mean(mse_leak), 1) == 3293.6
+assert rnd(d_leak.mean(), 1) == 1.4 and rnd(np.percentile(d_leak, 10), 1) == -23.3 and rnd(np.percentile(d_leak, 90), 1) == 28.0
+assert same == 41
+
+# Problem 4: the malignant share of a random 57-case test set is hypergeometric (569 masses, 212 malignant).
+from scipy.stats import hypergeom  # noqa: E402
+hg = hypergeom(569, 212, 57)
+ex = Fraction(57 * 212, 569)
+var = ex * Fraction(569 - 212, 569) * Fraction(569 - 57, 569 - 1)
+q10, q90 = int(hg.ppf(0.1)), int(hg.ppf(0.9))
+p_lo, p_hi = float(hg.cdf(16)), float(hg.sf(25))
+print(f'Problem 4: mean {float(ex):.3f} malignant (share {float(ex) / 57:.4f}), SD {math.sqrt(var):.3f}; '
+      f'10th and 90th percentiles {q10} and {q90} ({q10 / 57:.3f} and {q90 / 57:.3f}); '
+      f'P(X <= 16) {p_lo:.4f}, P(X >= 26) {p_hi:.4f}')
+assert rnd(ex, 2) == 21.24 and rnd(math.sqrt(var), 2) == 3.47
+assert (q10, q90) == (17, 26) and rnd(p_lo, 3) == 0.084 and rnd(p_hi, 3) == 0.110
+assert rnd(1 - p_lo - p_hi, 3) == 0.806 and rnd(Fraction(17, 57), 3) == 0.298 and rnd(Fraction(25, 57), 3) == 0.439
+assert rnd(math.sqrt(var) / 57, 3) == 0.061
+assert rnd(hypergeom(569, 11, 57).pmf(0), 2) == 0.31
+# equicorrelated normals: E[max] = sqrt(1 - rho) E[max of independent]
+rho = 0.5
+u_ = rs2.normal(size=(200_000, 1))
+w_ = rs2.normal(size=(200_000, 10))
+zc = math.sqrt(rho) * u_ + math.sqrt(1 - rho) * w_
+assert abs(zc.max(1).mean() - math.sqrt(1 - rho) * emax[10]) < 0.01
+assert rnd(math.sqrt(2 * math.log(1023)), 2) == 3.72 and rnd(1 / math.sqrt(math.pi), 4) == 0.5642
+assert rnd(3.25 * 369, -2) == 1200
+print('review-pass asserts passed')

@@ -161,3 +161,86 @@ save('bias-variance-tradeoff', dict(
     grid=grid.tolist(), x=x.tolist(), y_example=Y[0].tolist(), f=fg.tolist(), rows=rows, rows80=rows80,
     fits=fits_for_fig, ks=ks, knn_train=mtr.tolist(), knn_test=mte.tolist(), knn_lin=float(np.mean(lin)),
     knn_mean=float(np.mean(mean_only))))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Worked problem 1: expected training MSE of a least-squares fit, exact, with the bias term.
+# E[RSS]/n = sigma^2 (n - p)/n + ||(I - H) f||^2 / n, and the average variance at the training inputs
+# is sigma^2 trace(H H^T)/n = sigma^2 p/n because H is a symmetric projection of rank p.
+print('Problem 1: expected training MSE = sigma^2 (1 - p/n) + ||(I - H) f||^2 / n')
+p1 = {}
+for d in (0, 1, 3, 12):
+    A = design(x, d)
+    Hin = A @ np.linalg.pinv(A)
+    p = d + 1
+    assert abs(np.trace(Hin) - p) < 1e-8
+    assert np.allclose(Hin @ Hin, Hin, atol=1e-8) and np.allclose(Hin, Hin.T, atol=1e-10)
+    resid_f = fx - Hin @ fx
+    bias_part = math.fsum(resid_f ** 2) / N
+    noise_part = SIG ** 2 * (N - p) / N
+    exp_train = noise_part + bias_part
+    sim_train = rows[d]['train']
+    p1[d] = (noise_part, bias_part, exp_train, sim_train)
+    print(f'  degree {d:2d}: sigma^2 (1 - p/n) {noise_part:.4f} + bias part {bias_part:.4f} = {exp_train:.4f};'
+          f' simulated {sim_train:.4f}')
+    assert abs(exp_train - sim_train) < 0.002
+assert rnd(p1[0][0], 4) == 0.0855 and rnd(p1[0][1], 4) == 0.5069 and rnd(p1[0][2], 4) == 0.5924
+assert rnd(p1[1][1], 4) == 0.1715 and rnd(p1[1][2], 4) == 0.2525
+assert rnd(p1[3][0], 4) == 0.0720 and rnd(p1[3][1], 4) == 0.0032 and rnd(p1[3][2], 4) == 0.0752
+assert rnd(p1[12][1], 4) == 0.0000 and rnd(p1[12][2], 4) == 0.0315
+assert rnd(rows[1]['train'], 4) == 0.2527 and rnd(rows[3]['train'], 4) == 0.0750
+
+# Worked problem 2: k-nearest-neighbor regression on the same 20 fixed inputs, exact decomposition.
+# The fit at x0 averages the k training outcomes nearest x0 (ties broken by index), so its variance is
+# sigma^2 / k and its bias is the mean of f over those neighbors minus f(x0).
+print('Problem 2: k-NN on the 20 fixed inputs, exact squared bias, variance and total over the 201 test inputs')
+knn_exact = {}
+order = np.argsort(np.abs(grid[:, None] - x[None, :]), axis=1, kind='stable')
+for k in range(1, 21):
+    nb = fx[order[:, :k]].mean(1)
+    b2 = math.fsum((nb - fg) ** 2) / grid.size
+    v = SIG ** 2 / k
+    knn_exact[k] = (b2, v, b2 + v + SIG ** 2)
+for k in (1, 2, 3, 4, 5, 6, 8, 10, 20):
+    b2, v, t = knn_exact[k]
+    print(f'  k = {k:2d}: bias^2 {b2:.4f}  variance {v:.4f}  total {t:.4f}')
+kbest = min(knn_exact, key=lambda k: knn_exact[k][2])
+print(f'  best k = {kbest}: total {knn_exact[kbest][2]:.4f}; cubic polynomial {rows[3]["total"]:.4f} (exact {rows[3]["ex_total"]:.4f})')
+assert kbest == 4
+assert rnd(knn_exact[1][0], 4) == 0.0025 and rnd(knn_exact[1][2], 4) == 0.1825
+assert rnd(knn_exact[3][0], 4) == 0.0058 and rnd(knn_exact[3][2], 4) == 0.1258
+assert rnd(knn_exact[4][0], 4) == 0.0100 and rnd(knn_exact[4][2], 4) == 0.1225
+assert rnd(knn_exact[5][2], 4) == 0.1246 and rnd(knn_exact[10][2], 4) == 0.1968
+assert rnd(knn_exact[20][2], 4) == 0.6017 and abs(knn_exact[20][2] - rows[0]['ex_total']) < 1e-12
+assert rnd(rows[3]['ex_total'], 4) == 0.1121 and rnd(rows[3]['total'], 4) == 0.1122
+
+# Worked problem 3: where the variance of a high-degree fit sits. Var f^(x0) = sigma^2 ||h(x0)||^2.
+print('Problem 3: variance of the fitted value at single inputs, exact')
+p3 = {}
+for d in (3, 12):
+    A = design(x, d)
+    pinv = np.linalg.pinv(A)
+    for x0v in (0.0, 0.025, 0.5, 0.975, 1.0):
+        h = design(np.array([x0v]), d) @ pinv
+        p3[(d, x0v)] = float(SIG ** 2 * (h ** 2).sum())
+    print(f'  degree {d:2d}: ' + '  '.join(f'x0={k[1]}: {v:.4f}' for k, v in p3.items() if k[0] == d))
+assert rnd(p3[(3, 0.5)], 4) == 0.0102 and rnd(p3[(3, 0.025)], 4) == 0.0506 and rnd(p3[(3, 0.0)], 4) == 0.0741
+assert rnd(p3[(12, 0.5)], 4) == 0.0424 and rnd(p3[(12, 0.025)], 4) == 0.0900
+assert rnd(p3[(12, 1.0)], 2) == 32.17 and rnd(p3[(12, 0.0)], 2) == 32.17
+assert rnd(p3[(12, 0.0)] / SIG ** 2, 0) == 357 and rnd(p3[(3, 0.0)] / p3[(3, 0.5)], 1) == 7.3
+A12 = design(x, 12)
+var12 = SIG ** 2 * ((design(grid, 12) @ np.linalg.pinv(A12)) ** 2).sum(1)
+outside = (grid < x[0]) | (grid > x[-1])
+share_out = math.fsum(var12[outside]) / math.fsum(var12)
+print(f'  degree 12: {int(outside.sum())} test inputs beyond the outermost training inputs carry '
+      f'{share_out:.3f} of the summed variance')
+assert int(outside.sum()) == 10 and rnd(share_out, 2) == 0.88
+print('review-pass asserts passed')

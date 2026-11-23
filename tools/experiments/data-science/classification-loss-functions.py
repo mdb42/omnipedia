@@ -155,3 +155,70 @@ print(f'misclassified (m < 0): {(m < 0).sum()}; inside the margin (0 <= m < 1): 
       f'mean hinge loss {np.mean(np.maximum(0, 1 - m)):.4f}')
 
 save('classification-loss-functions', dict(q=q, r=r.tolist(), E={k: v.tolist() for k, v in E.items()}, res=res))
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+from scipy.optimize import minimize_scalar  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: population minimizers of the margin losses at P = 0.7, found numerically and compared with
+# the closed forms (log-odds, half the log-odds, 2P - 1, sign).
+P = 0.7
+cond = {
+    'logistic': lambda a: P * math.log1p(math.exp(-a)) + (1 - P) * math.log1p(math.exp(a)),
+    'exponential': lambda a: P * math.exp(-a) + (1 - P) * math.exp(a),
+    'squared': lambda a: P * (1 - a) ** 2 + (1 - P) * (1 + a) ** 2,
+    'hinge': lambda a: P * max(0.0, 1 - a) + (1 - P) * max(0.0, 1 + a),
+}
+closed = {'logistic': math.log(P / (1 - P)), 'exponential': 0.5 * math.log(P / (1 - P)),
+          'squared': 2 * P - 1, 'hinge': 1.0}
+for k, fn in cond.items():
+    res_k = minimize_scalar(fn, bounds=(-5, 5), method='bounded', options={'xatol': 1e-10})
+    print(f'Problem 1: {k:11s} minimizer {res_k.x:.4f} (closed form {closed[k]:.4f}), minimum {res_k.fun:.4f}')
+    assert abs(res_k.x - closed[k]) < 1e-4
+assert rnd(closed['logistic'], 4) == 0.8473 and rnd(closed['exponential'], 4) == 0.4236
+assert rnd(cond['hinge'](1.0), 2) == 0.60 and rnd(cond['exponential'](closed['exponential']), 4) == 0.9165
+assert abs(cond['exponential'](closed['exponential']) - 2 * math.sqrt(P * (1 - P))) < 1e-12
+
+# Problem 2: the baseline's scores split into the test set's own uncertainty plus the miscalibration of 0.372.
+q_te = 71 / 190
+r_tr = 141 / 379
+assert int(yte.sum()) == 71 and len(yte) == 190 and int(ytr.sum()) == 141 and len(ytr) == 379
+brier_base = q_te * (1 - r_tr) ** 2 + (1 - q_te) * r_tr ** 2
+brier_split = (q_te * (1 - q_te), (q_te - r_tr) ** 2)
+ll_base = -(q_te * math.log(r_tr) + (1 - q_te) * math.log(1 - r_tr))
+ent = -(q_te * math.log(q_te) + (1 - q_te) * math.log(1 - q_te))
+kl = q_te * math.log(q_te / r_tr) + (1 - q_te) * math.log((1 - q_te) / (1 - r_tr))
+print(f'Problem 2: Brier {brier_base:.4f} = q(1-q) {brier_split[0]:.4f} + (q-r)^2 {brier_split[1]:.6f}; '
+      f'log loss {ll_base:.4f} = entropy {ent:.4f} + KL {kl:.6f}')
+assert abs(brier_base - math.fsum(brier_split)) < 1e-15 and abs(ll_base - (ent + kl)) < 1e-15
+assert rnd(brier_base, 4) == 0.2340 and rnd(brier_split[0], 4) == 0.2340 and rnd(brier_split[1] * 1e6, 2) == 2.73
+assert rnd(ll_base, 4) == 0.6609 and rnd(ent, 4) == 0.6609 and rnd(kl * 1e6, 2) == 5.84
+assert rnd(1 - 0.0724 / 0.2340, 3) == 0.691 and rnd(1 - 0.2453 / 0.6609, 3) == 0.629
+
+# Problem 3: hinge loss of the three masses, and what rescaling the scores does to hinge and log loss.
+for i in picks:
+    mi = (2 * yte[i] - 1) * z[i]
+    print(f'Problem 3: case {i} y = {yte[i]} p = {p3[i]:.4f} log-odds {z[i]:+.4f} margin {mi:+.4f} '
+          f'hinge {max(0.0, 1 - mi):.4f} logistic {math.log1p(math.exp(-mi)):.4f}')
+mA, mB, mC = [(2 * yte[i] - 1) * z[i] for i in picks]
+assert rnd(mA, 4) == 0.6958 and rnd(max(0.0, 1 - mA), 4) == 0.3042
+assert max(0.0, 1 - mB) == 0.0 and rnd(max(0.0, 1 - mC), 4) == 1.5847
+scales = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
+hinge_c = {c_: float(np.mean(np.maximum(0, 1 - c_ * m))) for c_ in scales}
+log_c = {c_: float(np.mean(np.logaddexp(0, -c_ * m))) for c_ in scales}
+for c_ in scales:
+    print(f'  scores times {c_}: mean hinge {hinge_c[c_]:.4f}  mean log loss {log_c[c_]:.4f}  errors {(c_ * m < 0).sum()}')
+best_c = minimize_scalar(lambda c_: float(np.mean(np.logaddexp(0, -c_ * m))), bounds=(0.05, 10), method='bounded')
+print(f'  test log loss is smallest at scale {best_c.x:.3f}: {best_c.fun:.4f}')
+assert rnd(hinge_c[1.0], 4) == 0.2878 and rnd(log_c[1.0], 4) == 0.2453
+assert rnd(hinge_c[0.5], 4) == 0.2390 and rnd(hinge_c[8.0], 4) == 1.4040
+assert rnd(log_c[0.5], 4) == 0.2409 and rnd(log_c[8.0], 4) == 1.3239
+assert rnd(best_c.x, 2) == 0.69 and rnd(best_c.fun, 4) == 0.2300
+print('review-pass asserts passed')

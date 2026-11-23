@@ -143,3 +143,89 @@ sym = np.mean(np.abs(yte - pte)) / np.mean(yte)
 print(f'MAE / mean outcome: {100 * sym:.1f}%')
 
 save('regression-loss-functions', OUT)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact value (a Fraction, or the exact decimal expansion of a float)."""
+    if isinstance(v, Fraction):
+        v = Decimal(v.numerator) / Decimal(v.denominator)
+    return float(Decimal(v).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+yi = [int(v) for v in y]                 # progression is recorded in whole units
+assert all(float(v) == float(int(v)) for v in y)
+n_all = len(yi)
+ys = sorted(yi)
+
+# Problem 1: the best constant under the pinball loss at tau = 0.9 is the 0.9 quantile.
+tau = Fraction(9, 10)
+
+
+def pinball_total(c):
+    return sum((tau * (v - c) if v >= c else (tau - 1) * (v - c)) for v in yi)
+
+
+k_q = math.ceil(tau * n_all)             # the minimizer is the k-th smallest value when n * tau is not an integer
+assert tau * n_all == Fraction(3978, 10) and k_q == 398
+c_q = ys[k_q - 1]
+cands = sorted(set(yi))
+best = min(cands, key=pinball_total)
+print(f'Problem 1: n tau = {float(tau * n_all)}; 398th smallest progression {c_q}; best constant {best}; '
+      f'mean pinball loss {float(pinball_total(best) / n_all):.3f}')
+print(f'  values below {c_q}: {sum(v < c_q for v in yi)}; at or below: {sum(v <= c_q for v in yi)}')
+assert best == c_q == 265
+assert pinball_total(c_q - Fraction(1, 2)) > pinball_total(c_q) < pinball_total(c_q + Fraction(1, 2))
+assert rnd(pinball_total(c_q) / n_all, 3) == 13.983
+assert sum(v < c_q for v in yi) == 395 and sum(v <= c_q for v in yi) == 398
+
+# Problem 2: RMSE <= sqrt(n) MAE, and the normal ratio sqrt(pi/2).
+mse5, mae5 = Fraction(749322, 100) / 5, Fraction(15123, 100) / 5
+print(f'Problem 2: five patients RMSE {math.sqrt(mse5):.2f}, MAE {float(mae5):.2f}, sqrt(5) MAE {math.sqrt(5) * float(mae5):.2f}')
+assert rnd(math.sqrt(5) * float(mae5), 2) == 67.63 and rnd(math.sqrt(float(mse5)), 2) == 38.71
+zg = np.linspace(0, 12, 1_200_001)
+e_abs = 2 * np.trapezoid(zg * np.exp(-zg ** 2 / 2) / math.sqrt(2 * math.pi), zg)
+assert abs(e_abs - math.sqrt(2 / math.pi)) < 1e-9 and rnd(math.sqrt(math.pi / 2), 4) == 1.2533
+rng_n = np.random.default_rng(742)
+zz = rng_n.normal(size=1_000_000)
+ratio_sim = math.sqrt(math.fsum(zz ** 2) / zz.size) / (math.fsum(np.abs(zz)) / zz.size)
+print(f'  normal errors: sqrt(pi/2) = {math.sqrt(math.pi / 2):.4f}; one million simulated draws {ratio_sim:.4f}')
+assert abs(ratio_sim - math.sqrt(math.pi / 2)) < 0.005
+
+# Problem 3: Huber's estimate of a center, before and after one bad value.
+def huber_center(vals, delta):
+    vals = np.asarray(vals, dtype=float)
+    lo, hi = float(vals.min()), float(vals.max())
+    for _ in range(200):                 # bisection on the decreasing function sum psi(v - c)
+        mid = (lo + hi) / 2
+        s_ = math.fsum(np.clip(vals - mid, -delta, delta))
+        lo, hi = (mid, hi) if s_ > 0 else (lo, mid)
+    return (lo + hi) / 2
+
+
+med = float(np.median(ys))
+mad = float(np.median(np.abs(np.array(ys) - med)))
+scale = 1.4826 * mad
+delta = 1.35 * scale            # scikit-learn's default epsilon, applied to a MAD-based scale
+c_h = huber_center(ys, delta)
+inside = sum(abs(v - c_h) <= delta for v in ys)
+print(f'Problem 3: median {med}, MAD {mad}, scale 1.4826 MAD = {scale:.2f}, delta = 1.35 scale = {delta:.2f}')
+print(f'  Huber center {c_h:.2f} (mean {math.fsum(ys) / n_all:.2f}, median {med}); within delta: {inside} of {n_all}')
+bad = list(ys)
+bad[-1] = bad[-1] * 10                   # the largest value, 346, recorded as 3,460
+c_hb = huber_center(bad, delta)
+mean_b = math.fsum(bad) / n_all
+print(f'  after 346 -> 3460: mean {mean_b:.2f} (shift {mean_b - math.fsum(ys) / n_all:.2f}), '
+      f'median {float(np.median(bad))}, Huber {c_hb:.2f} (shift {c_hb - c_h:.3f})')
+assert ys[-1] == 346 and mad == 59.5 and med == 140.5
+assert rnd(Fraction(12725, 100) / Fraction(5441, 100), 2) == 2.34 and rnd(Fraction(6127, 100) / Fraction(4814, 100), 3) == 1.273
+assert rnd(Fraction(7400, 100) / Fraction(6410, 100), 3) == 1.154 and rnd(2 / math.sqrt(3), 3) == 1.155
+assert rnd(scale, 2) == 88.21 and rnd(delta, 2) == 119.09
+assert rnd(346 - c_h, 2) == 196.16
+assert rnd(c_h, 2) == 149.84 and inside == 399 and ys[-1] - c_h > delta
+assert rnd(mean_b - math.fsum(ys) / n_all, 2) == 7.05 and c_hb == c_h
+print('review-pass asserts passed')

@@ -261,3 +261,60 @@ out['nested_null'] = dict(min=mins.mean(), nested=nesteds.mean(), true=trues.mea
                           kmed=float(np.median(kch)))
 
 save('cross-validation', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Problem 1: leverages sum to p and lie between 1/n and 1 when the model has an intercept.
+for lab, A_ in (('BMI', np.column_stack([np.ones(n), X[:, 2]])), ('ten', A1)):
+    H_ = A_ @ np.linalg.solve(A_.T @ A_, A_.T)
+    h_ = np.diag(H_)
+    rowsq = (H_ ** 2).sum(1)
+    Hc = H_ - np.ones((n, n)) / n
+    print(f'Problem 1: {lab}: sum of leverages {math.fsum(h_):.6f}; min {h_.min():.5f} (1/n = {1 / n:.5f}); max {h_.max():.4f}; '
+          f'max |h_i - sum_j H_ij^2| {np.abs(h_ - rowsq).max():.1e}')
+    assert abs(math.fsum(h_) - A_.shape[1]) < 1e-9 and np.allclose(h_, rowsq, atol=1e-12)
+    assert np.allclose(Hc @ Hc, Hc, atol=1e-10) and h_.min() >= 1 / n - 1e-12 and h_.max() < 1
+assert rnd(1 / n, 5) == 0.00226
+
+# Problem 2: the K-fold shortcut for least squares: held-out residuals of fold k are (I - H_kk)^{-1} e_k.
+H1 = A1 @ np.linalg.solve(A1.T @ A1, A1.T)
+e1 = y - H1 @ y
+sq_short, sq_brute = np.empty(n), np.empty(n)
+for tr, te in folds0:
+    Hkk = H1[np.ix_(te, te)]
+    sq_short[te] = np.linalg.solve(np.eye(len(te)) - Hkk, e1[te]) ** 2
+    bk = np.linalg.lstsq(A1[tr], y[tr], rcond=None)[0]
+    sq_brute[te] = (y[te] - A1[te] @ bk) ** 2
+cv_short = math.fsum(sq_short) / n
+print(f'Problem 2: pooled 10-fold CV by the block shortcut {cv_short:.3f}; by refitting {math.fsum(sq_brute) / n:.3f}; '
+      f'max |diff| {np.abs(np.sqrt(sq_short) - np.sqrt(sq_brute)).max():.1e}')
+assert abs(cv_short - math.fsum(sq_brute) / n) < 1e-6 and rnd(cv_short, 1) == 2987.3
+eig_k = [np.linalg.eigvalsh(H1[np.ix_(te, te)]).max() for _, te in folds0]
+print(f'  largest eigenvalue of any H_kk: {max(eig_k):.4f}')
+assert max(eig_k) < 1 and rnd(max(eig_k), 4) == 0.2682
+
+# Problem 3: the one-standard-error rule for k in k-NN (larger k = smoother = simpler), same ten folds.
+sq_all = np.zeros((n, len(KS)))
+for tr, te in folds0:
+    sq_all[te] = knn_sq(Z[tr], y[tr], Z[te], y[te], KS)
+fold_mse = np.array([sq_all[te].mean(0) for _, te in folds0])     # 10 x 100
+pooled_curve = sq_all.mean(0)
+jb = int(np.argmin(pooled_curve))
+se_b = fold_mse[:, jb].std(ddof=1) / math.sqrt(10)
+thr = pooled_curve[jb] + se_b
+k_1se = int(KS[np.max(np.where(pooled_curve <= thr)[0])])
+print(f'Problem 3: minimum at k = {KS[jb]} ({pooled_curve[jb]:.1f}); SE {se_b:.1f}; threshold {thr:.1f}; '
+      f'one-SE choice k = {k_1se} (CV MSE {pooled_curve[k_1se - 1]:.1f})')
+assert KS[jb] == 22 and rnd(pooled_curve[jb], 1) == 3226.3
+assert rnd(se_b, 1) == 131.5 and rnd(thr, 1) == 3357.9 and k_1se == 86
+assert rnd(pooled_curve[k_1se - 1], 1) == 3357.1 and rnd(pooled_curve[-1], 1) == 3362.0
+assert rnd(pooled_curve[-1] - pooled_curve[jb], 0) == 136
+print('review-pass asserts passed')
