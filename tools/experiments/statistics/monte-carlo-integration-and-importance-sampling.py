@@ -23,6 +23,8 @@ of ten per seed and method:
   131_060_000 + s  defensive mixture: each group from the nominal with probability 1/2, else tilted
   131_070_000 + s  30 resampled populations of 5,247 adults (sampling error of theta_140, computed exactly)
   131_090_000      one run of 1,000,000 antithetic pairs for the correlations (monotone and two-sided events)
+  131_095_000, 131_096_000  checks of worked problems 1 and 2 (not shown)
+  131_097_000      200,000 sets of 30 normal values: the sampling distribution of an interquartile range (problem 4)
 Medians and quartiles over seeds are numpy.percentile's linear interpolation; shares of counts are exact
 Fractions, rounded half up (pagecheck.fmt).
 
@@ -584,6 +586,30 @@ sd_share = math.sqrt(p_norm * (1 - p_norm) / 1000)
 show('wp4 sd', sd_share, 4, section='Worked problems')
 show('wp4 iqr pred', 1.3489795003921634 * sd_share, 4, section='Worked problems')
 show('wp4 iqr obs', Fr(3305 - 3080, 10000), 4, section='Worked problems')
+# sampling distribution of the IQR of 30 normal values with that SD (numpy linear percentiles), seeded
+rng = np.random.default_rng(131_097_000)
+iqr_sets = []
+for _ in range(20):
+    zz = rng.normal(0.0, sd_share, size=(10_000, 30))
+    q1v, q3v = np.percentile(zz, [25, 75], axis=1)
+    iqr_sets.append(q3v - q1v)
+iqr_sets = np.concatenate(iqr_sets)
+show('wp4 iqr sim median', float(np.median(iqr_sets)), 4, section='Worked problems')
+show('wp4 P(iqr>=0.0225)', Fr(int((iqr_sets >= 0.0225).sum()), iqr_sets.size), 2, section='Worked problems')
+show('wp4 sets', iqr_sets.size, 0, section='Worked problems')
+show('wp4 cov 10-21', cov_10_21, 3, section='Worked problems')
+show('wp4 iqr lo', lo_iqr, 3, section='Worked problems')
+show('wp4 iqr hi', hi_iqr, 3, section='Worked problems')
+
+# review additions (2026-11-23)
+show('z0975', Z975, 5, near='z_{0.975} =')
+show('wp1 even share', (1 + rho_anti) / 2, 3, section='Worked problems')
+show('wp1 two-sided even share', (1 + rho_two) / 2, 2, section='Worked problems')
+show('sd ratio ney', Fr(100) * (1 - Fr(math.sqrt(var_ney / (float(v140) / NREP)))), 0, near='exact standard deviation')
+show('ratio noise', math.sqrt(2) / math.sqrt(2 * 30), 2, near='two independent ones')
+snis_over = med_iqr(res_sn)[0] / float(th160) - 1
+show('snis over pct', 100 * snis_over, 0, near='too high by about')
+show('chernoff guarantee', rv160 / bound_rv, 0, near='guaranteed at least')
 
 DATA = HERE / 'data'
 DATA.mkdir(exist_ok=True)
