@@ -1,6 +1,6 @@
 ---
 title: Statistics of Model Evaluation
-summary: The statistics behind reporting and comparing the scores of language models and other systems on benchmarks. Eight articles, on the standard error of a benchmark score, questions that come in groups, paired comparisons of two models, the number of questions a comparison needs, calibration and proper scoring rules, rates of rare failures, ratings from pairwise verdicts, and comparisons across many tasks, with every interval and test derived and the running examples computed on per-question results of real models published by HELM, together with Cranfield retrieval runs and MT-bench human judgments.
+summary: The statistics behind reporting and comparing the scores of language models and other systems on benchmarks. Eleven articles, on the standard error of a benchmark score, questions that come in groups, paired comparisons of two models, the number of questions a comparison needs, calibration and proper scoring rules, rates of rare failures, ratings from pairwise verdicts, comparisons across many tasks, language models as judges, prediction-powered inference, and pass@k with repeated sampling, with every interval and test derived and the running examples computed on per-question results of real models published by HELM, together with Cranfield retrieval runs and MT-bench human judgments.
 tags: statistics, model evaluation, benchmarks, standard error, clustered standard errors, paired comparison, power analysis, calibration, scoring rules, rare events, Bradley-Terry model, language models, MMLU, HELM
 type: topic
 topic: statistics
@@ -43,6 +43,9 @@ A benchmark has $n$ questions, $i = 1, \ldots, n$, with score $s_i$ (0 or 1, or 
 6. [[estimating-rare-event-rates|Estimating Rare Event Rates]]: bounding the rate of a failure that was never or seldom observed, from the rule of three to extrapolation from more common events.
 7. [[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]]: the Bradley–Terry model as a logistic regression, existence and uniqueness of its estimate, Zermelo's iteration, standard errors, ties, and Elo's rule as a stochastic gradient step on the same likelihood.
 8. [[comparing-systems-across-tasks|Comparing Systems Across Many Tasks]]: rank-based comparison of several systems over many tasks, following Demšar's procedure, and where averaging scores over benchmarks misleads.
+9. [[language-models-as-judges|Language Models as Judges]]: a model judge as a noisy instrument with a sensitivity and a specificity. The bias of a judged score and its bound, comparisons that shrink by Youden's index or reverse, the Rogan–Gladen correction with estimated error rates, a two-phase review for rare behaviors, and position bias in pairwise judging, worked on MT-bench and this site's search judgments.
+10. [[prediction-powered-inference|Prediction-Powered Inference]]: valid intervals from many model-judged labels and a few human labels. The rectifier, PPI and PPI++ with the optimal weight, finite-pool and stratified versions, checked on the site's owner and skim-judge grades.
+11. [[pass-at-k|Pass@k and Repeated Sampling]]: what a model achieves with k tries per problem. The unbiased pass@k estimator proved unique and of least variance, the downward bias of the plug-in estimate, the estimator's variance, majority voting and the power-law growth of coverage, worked on 10,000 samples per problem from Llama-3 models.
 
 ## Where the unit leads
 

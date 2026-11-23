@@ -57,7 +57,7 @@ The bootstrap also estimates **bias**: the mean of the bootstrap slopes minus th
 
 ### How many resamples?
 
-$B$ controls only the Monte Carlo error, the variation that would disappear with infinitely many resamples. To see its size, the bootstrap standard error of the slope was computed 200 times for each of several values of $B$:
+$B$ controls only the [[monte-carlo-integration-and-importance-sampling|Monte Carlo error]], the variation that would disappear with infinitely many resamples. To see its size, the bootstrap standard error of the slope was computed 200 times for each of several values of $B$:
 
 | $B$ | Mean bootstrap SE | SD across 200 repetitions | Relative SD |
 |---|---|---|---|

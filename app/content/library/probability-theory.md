@@ -1,6 +1,6 @@
 ---
 title: Probability Theory
-summary: A unit of the statistics collection that proves the probability the applied course takes as given. Distribution functions, expectation and conditional expectation for random variables of any kind; the inequalities of Markov, Chebyshev, Jensen and Cauchy–Schwarz; generating functions; the laws of large numbers; the central limit theorem proved under a finite variance alone; the delta method; and the sampling distributions that come from the normal. Every result is proved or cited, without measure theory, and each article says what that avoidance costs.
+summary: A unit of the statistics collection that proves the probability the applied course takes as given. Distribution functions, expectation and conditional expectation for random variables of any kind; the inequalities of Markov, Chebyshev, Jensen and Cauchy–Schwarz; generating functions; the laws of large numbers; the central limit theorem proved under a finite variance alone; the delta method; the sampling distributions that come from the normal; and Monte Carlo integration and importance sampling. Every result is proved or cited, without measure theory, and each article says what that avoidance costs.
 tags: statistics, probability theory, random variables, expectation, conditional expectation, inequalities, law of large numbers, central limit theorem, delta method, sampling distributions
 type: topic
 topic: statistics
@@ -45,6 +45,7 @@ In reading order. Each article lists what it proves, what it cites and what its 
 - [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]: the modes of convergence and the implications among them, the continuous mapping theorem and Slutsky's theorem, and the Lindeberg–Lévy theorem proved by characteristic functions for every population with a finite variance.
 - [[delta-method|The Delta Method]]: the limit distribution of a function of an estimate, in first and second order and for several means, with the log relative risk, the log odds ratio and variance-stabilizing transformations.
 - [[normal-sampling-theory|Sampling Distributions from the Normal: Chi-Squared, t and F]]: the exact theory of normal samples as one theorem about projections, with Cochran's theorem, the F density and the noncentral chi-squared distribution.
+- [[monte-carlo-integration-and-importance-sampling|Monte Carlo Integration and Importance Sampling]]: the theory under every simulation on the site. The Monte Carlo estimator and its error, what thirty seeds with a median and interquartile range measure, antithetic variates, control variates and stratification with their variances proved, and importance sampling with its optimal proposal, exponential tilting, the self-normalized estimator and the effective sample size, measured exactly on NHANES blood pressures.
 
 ## Where the unit leads
 

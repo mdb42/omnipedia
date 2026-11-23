@@ -18,7 +18,7 @@ Can an agent built on a frozen language model learn from its failures within a h
 - **Actor, Evaluator, Self-Reflection model.** The paper's three components, $M_a$, $M_e$ and $M_{sr}$ (Section 3). The Actor acts; the Evaluator scores a trajectory; the Self-Reflection model writes the reflection.
 - **Short-term and long-term memory.** The paper's terms: the current trajectory is short-term memory, and the stored reflections are long-term memory (Section 3, "Memory"). The paper also calls the reflection buffer "episodic memory".
 - **"Verbal reinforcement learning", "semantic gradient".** The authors' framing: the reflection "acts as a 'semantic' gradient signal" (Section 1). It is an analogy; no gradient is computed and no parameter changes.
-- **pass@1.** Whether the single submitted program passes the benchmark's hidden tests. The authors argue Reflexion's programming results are eligible for pass@1 because the agent tests itself only with tests it wrote, never with the hidden ones (Sections 2 and 4.3).
+- **pass@1.** Whether the single submitted program passes the benchmark's hidden tests. The authors argue Reflexion's programming results are eligible for pass@1 because the agent tests itself only with tests it wrote, never with the hidden ones (Sections 2 and 4.3). The general measure, pass@k, and its estimation from repeated samples are the subject of [[pass-at-k|Pass@k and Repeated Sampling]].
 
 ## How the memory works
 

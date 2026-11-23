@@ -296,7 +296,7 @@ Since judgments are the bottleneck, cheaper sources have been studied extensivel
 
 **Large language models** are the most recent candidate. Given a topic and a document, a model can be prompted to produce a relevance grade. Thomas, Spielman, Craswell, and Mitra (2024) reported that carefully prompted models produced judgments that agreed with searchers' own preferences about as well as human annotators did. Faggioli and colleagues (2023) examined the opportunities and risks.
 
-The central risk is circularity, the right-hand panel above in a new form. If the systems being evaluated are themselves built on language models, judgments from a similar model may favor them for reasons unrelated to relevance. Model-generated judgments are therefore usually validated against a sample of human judgments before they are trusted ([[evaluating-retrieval-augmented-systems|Evaluating Retrieval-Augmented Systems]] reviews model judges).
+The central risk is circularity, the right-hand panel above in a new form. If the systems being evaluated are themselves built on language models, judgments from a similar model may favor them for reasons unrelated to relevance. Model-generated judgments are therefore usually validated against a sample of human judgments before they are trusted ([[evaluating-retrieval-augmented-systems|Evaluating Retrieval-Augmented Systems]] reviews model judges). [[language-models-as-judges|Language Models as Judges]] derives the bias that a judge's errors put into a score and its correction, and [[prediction-powered-inference|Prediction-Powered Inference]] combines a validation sample of human judgments with many model judgments into a confidence interval that is valid however wrong the model is.
 
 ## Worked problems
 

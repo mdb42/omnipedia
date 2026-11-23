@@ -47,7 +47,7 @@ The only instruction the report describes is the one to run several reconnaissan
 
 1. **How large is the command-chaining effect?** Reporting turns used, information gathered per turn and solve rates for Opus 4 and Sonnet 3.7 under the same instruction, with and without it, would separate the model's improvement from the instruction's.
 2. **How often do the reported planning failures occur?** Coding a random sample of failed transcripts for abandoned plans after an obstacle would turn the report's examples into a rate.
-3. **How much does pass@30 inflate the scores?** Reporting pass@1 alongside pass@30 for the same challenges, with the challenge count stated, would show how much of the result depends on many attempts.
+3. **How much does pass@30 inflate the scores?** Reporting pass@1 alongside pass@30 for the same challenges, with the challenge count stated, would show how much of the result depends on many attempts. [[pass-at-k|Pass@k and Repeated Sampling]] shows how loosely a pass@30 score alone constrains pass@1.
 4. **Are the private challenges harder than public ones, as intended?** Comparing human expert solve times or SOLVE ratings across the private set and Cybench would test the claim that the private challenges are more difficult and more representative.
 5. **Do the observed strengths transfer to larger networks?** Testing the same models on the multi-host cyber ranges without the Incalmo toolkit would show whether better chaining and exploitation carry over to long attacks; the January 2026 post reports such a test for a later model.
 

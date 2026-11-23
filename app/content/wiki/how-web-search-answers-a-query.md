@@ -51,7 +51,7 @@ Before the index is consulted, the query is analyzed and often altered. The anal
 
 **Recognizing structure.** The engine identifies phrases (`new york times`), [[entity-linking|named entities]] (people, places, products), and operators the user typed explicitly, such as quotation marks or a minus sign. [[stop-words|Stop words]] need care here. Most stop words can be ignored in matching, but some queries consist mostly of them. The query `the who` names a band, and `to be or not to be` is a quotation. Dropping the stop words destroys both.
 
-**Expansion and rewriting.** The engine may add terms the user did not type, such as morphological variants, synonyms (`nyc` and `new york city`), and expansions of abbreviations. Jones, Rey, Madani, and Greiner (2006) showed that query logs can also supply substitutions. When users often follow one query with another, the second is a candidate rewrite of the first.
+**Expansion and rewriting.** The engine may add terms the user did not type, such as morphological variants, synonyms (`nyc` and `new york city`), and expansions of abbreviations. Jones, Rey, Madani, and Greiner (2006) showed that query logs can also supply substitutions. When users often follow one query with another, the second is a candidate rewrite of the first. In a conversation a different rewrite is needed: a follow-up that leans on earlier turns must become a query that stands alone, as [[conversational-query-rewriting|Rewriting Questions in a Conversation]] describes.
 
 How visibly the engine changes the query is itself a design decision. There are three common choices:
 

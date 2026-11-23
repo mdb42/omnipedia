@@ -226,7 +226,7 @@ where the middle sum runs over the query's tokens, each term counted as often as
 
 For abstract 858 and query 185 with $\mu = 2000$, $\log P(q \mid d) = -21.870$ and the query model gives each of the four terms probability $\tfrac14$, with entropy $\log 4 = 1.386$. The divergence is $21.870/4 - 1.386 = 5.467 - 1.386 = 4.081$, which the script confirms from the definition. For abstract 856 it is 3.731, smaller, as its higher rank requires.
 
-The value of the second reading is that the query model need not be the maximum likelihood one. It can give weight to terms the searcher did not type, for example terms estimated from feedback documents, and the ranking function $\sum_t P(t \mid M_q) \log P(t \mid M_d)$ uses them with no further change. That is how relevance models enter in [[query-expansion|query expansion]].
+The value of the second reading is that the query model need not be the maximum likelihood one. It can give weight to terms the searcher did not type, for example terms estimated from feedback documents, and the ranking function $\sum_t P(t \mid M_q) \log P(t \mid M_d)$ uses them with no further change. That is how relevance models enter in [[query-expansion|query expansion]]. The same divergence, taken between a query model built from the documents that match the query and the collection model, is the clarity score of [[query-performance-prediction|Query Performance Prediction]], which predicts how well a query will be answered.
 
 ## Extensions
 

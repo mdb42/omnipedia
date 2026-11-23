@@ -122,7 +122,7 @@ A table of single runs cannot say how much of each value is the algorithm and ho
 
 Every value in the submitted table lies inside the range of the thirty reruns for its row.
 
-To compare the encodings directly, the script computes the Vargha and Delaney (2000) $A$ statistic. It is the probability that a randomly chosen 16-bit run ends lower than a randomly chosen 8-bit run, counting ties as one half. A value of 0.5 means no difference. The values are 0.52 for the sphere, 0.39 for Rosenbrock, 0.49 for the step function, and 0.42 for the quartic. Under the assignment's budget the 16-bit encoding is no better on any of the four functions, and on Rosenbrock it is somewhat worse.
+To compare the encodings directly, the script computes the Vargha and Delaney (2000) $A$ statistic. It is the probability that a randomly chosen 16-bit run ends lower than a randomly chosen 8-bit run, counting ties as one half. A value of 0.5 means no difference. The values are 0.52 for the sphere, 0.39 for Rosenbrock, 0.49 for the step function, and 0.42 for the quartic. Under the assignment's budget the 16-bit encoding is no better on any of the four functions, and on Rosenbrock it is somewhat worse. [[effect-sizes|Effect Sizes and Standardized Differences]] reruns these comparisons and gives each value of $A$ a 95% interval, every one of which contains one half.
 
 The report plotted one curve per function and encoding. The same plot over thirty runs shows how the runs got there. It draws the median and the middle half of the best value found so far:
 

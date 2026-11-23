@@ -15,7 +15,7 @@ A statistic's **sampling distribution** is the distribution of its values over a
 
 $$\text{SE}(\bar{x}) = \frac{\sigma}{\sqrt{n}}\sqrt{\frac{N-n}{N-1}},$$
 
-which [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] derives. For the 5,182 adults, $\sigma = 20.064$ mm Hg, and for $n = 25$ the formula gives 4.0036. Simulation agrees: the standard deviation of 4,000 sample means was 3.9976 (median over 30 seeds; IQR 3.9758 to 4.0226), and their average 126.4765, the population mean to within simulation error. The mean is unbiased, and its typical error for samples of 25 is about 4 mm Hg.
+which [[sampling-distribution-of-the-mean|The Sampling Distribution of the Mean]] derives. For the 5,182 adults, $\sigma = 20.064$ mm Hg, and for $n = 25$ the formula gives 4.0036. Simulation agrees: the standard deviation of 4,000 sample means was 3.9976 (median over 30 seeds; IQR 3.9758 to 4.0226), and their average 126.4765, the population mean to within [[monte-carlo-integration-and-importance-sampling|simulation error]]. The mean is unbiased, and its typical error for samples of 25 is about 4 mm Hg.
 
 In practice there is one sample and $\sigma$ is unknown, so the standard error is estimated from the sample standard deviation $s$:
 

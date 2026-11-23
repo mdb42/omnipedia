@@ -42,7 +42,7 @@ A run that did not retrieve the document contributes a score of zero. Two of the
 
 $$\mathrm{CombSUM}(d) = \sum_i s_i(d), \qquad \mathrm{CombMNZ}(d) = m(d) \cdot \sum_i s_i(d).$$
 
-CombMNZ ("multiply by the number of nonzero scores") was designed, in Fox and Shaw's words, "to provide higher weights to documents retrieved by multiple retrieval methods". They found CombMIN and CombMAX too specialized, each guarding against one kind of error at the cost of the other, and reported that CombSUM was significantly better than their best single run.
+CombMNZ ("multiply by the number of nonzero scores") was designed, in Fox and Shaw's words, "to provide higher weights to documents retrieved by multiple retrieval methods". They found CombMIN and CombMAX too specialized, each guarding against one kind of error at the cost of the other, and reported that CombSUM was significantly better than their best single run. [[conversational-query-rewriting|Rewriting Questions in a Conversation]] proves that appending a conversation's earlier turns to a follow-up question is, for an additive ranker such as BM25, CombSUM without normalization over the turns' separate rankings.
 
 ### Normalization
 

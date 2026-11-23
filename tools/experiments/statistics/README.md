@@ -897,3 +897,57 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # interpolators and the margin bound (16,004,501-); worked problems; writes
                                          # data/uniform-convergence.json (system Python with scikit-learn, about 6 min)
     Figures: tools/figures/rademacher-complexity.py, tools/figures/uniform-convergence.py (system Python).
+
+## Statistics of Model Evaluation unit: language models as judges (wave 1, writer J)
+
+    language-models-as-judges.py         # MT-bench GPT-4 verdicts vs 2,668 expert votes (pairdata.py): Table 5 agreement,
+                                         # kappa, per-model Se/Sp and Rogan-Gladen, inconsistency vs expert split, length and
+                                         # self-preference counts; this site's search: skim judge vs owner (qrels.tsv, grades
+                                         # only), Rogan-Gladen with delta-method SE and two bootstraps (30 seeds x 2,000);
+                                         # simulations (seeds 1-30): Rogan-Gladen coverage (4,000 evaluations each) and two-phase
+                                         # review of a rare behavior (2,000 populations each); worked problems. Either Python
+                                         # (NumPy), about 30 s; reads data/mt-bench-answer-lengths.tsv (word counts of the 960
+                                         # MT-bench answers, no text; `--fetch` rebuilds it from the pinned revision, SHA-256
+                                         # checked); writes data/language-models-as-judges.json
+
+## Statistics of Model Evaluation unit: prediction-powered inference (wave 1, writer P)
+
+    prediction-powered-inference.py      # the site's search: owner (mdb) vs skim judge grades on the 150 calibration pairs
+                                         # (qrels.tsv, grades only) and their baseline ranks in the pool at commit 7f5ee41 (git);
+                                         # exact moments, rectifier, PPI and PPI++ variances, optimal lambda (Fractions);
+                                         # simulation from the 4 x 4 joint table and from a weakened judge, N = 1,199,
+                                         # n = 10/25/50/100, 30 runs (seeds 20261123+k) x 2,000: classical, imputation, PPI,
+                                         # PPI++ coverage and width; the 150 pairs as a finite pool (seeds 20261123+1000+k):
+                                         # difference, regression and judge-grade-stratified estimators; binary labels; worked
+                                         # problems (six-pair enumeration). Either Python (NumPy), about 1 min; writes nothing.
+
+## Probability Theory unit: Monte Carlo integration and importance sampling (wave 1)
+
+    monte-carlo-integration-and-importance-sampling.py  # P(mean of ten NHANES pressures >= 140 and >= 160), exact by
+                                         # integer convolution; plain, antithetic, control variate, stratified (age) and
+                                         # importance sampling (exponential tilt, defensive mixture, self-normalized) with
+                                         # exact variances; 30 seeds per method from 131,000,000 (see docstring); 30
+                                         # resampled populations; worked problems; writes data/<slug>.json (system Python,
+                                         # about 1.5 min)
+    Figure: tools/figures/monte-carlo-integration-and-importance-sampling.py (system Python).
+
+## Wave 1 (writer E): pass@k and effect sizes
+
+    monkeydata.py                        # shared module: Brown et al. (2024) "Monkey Business" samples, HF
+                                         # ScalingIntelligence/monkey_business @ a9f8f73b (MIT): GSM8K Llama-3-8B/70B-Instruct
+                                         # and MATH Llama-3-8B-Instruct, 10,000 samples per problem; raw files (1.4 GB, SHA-256
+                                         # pinned) cached in <system temp>/monkey-business; reduced to per-problem counts in
+                                         # data/gsm8k-monkey-counts.json (40 KB, committed). load() needs no download.
+    pass-at-k.py                         # unbiased pass@k, exact checks in rationals; plug-in bias exactly and over 30 seeds
+                                         # (41,000,000); variance, unbiased variance estimate and interval coverage (42,000,000);
+                                         # majority votes drawn without replacement (43,000,000); exponentiated power law and
+                                         # beta-binomial fit of MATH coverage; worked problems. Either Python (NumPy, SciPy),
+                                         # 3 to 6 min; writes data/pass-at-k.json
+    effect-sizes.py                      # NHANES SBP by sex (lmdata): d, g, noncentral-t interval, J(m) table, bias and
+                                         # coverage (51,000,000); A, De Jong GA runs (evolution/dejong_ga.run, seeds 0-29),
+                                         # DeLong intervals and their coverage (52,000,000); threshold conversions; r and
+                                         # eta^2/epsilon^2 by age group (53,000,000); paired readings. System Python, about 30 s;
+                                         # writes data/effect-sizes.json
+    Figures: tools/figures/pass-at-k.py and tools/figures/effect-sizes.py (system Python); the Monte Carlo article's
+    figure, tools/figures/monte-carlo-integration-and-importance-sampling.py, is listed in its section above.
+    language-models-as-judges.py and prediction-powered-inference.py have no figures.
