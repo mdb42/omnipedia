@@ -317,4 +317,24 @@ assert KS[jb] == 22 and rnd(pooled_curve[jb], 1) == 3226.3
 assert rnd(se_b, 1) == 131.5 and rnd(thr, 1) == 3357.9 and k_1se == 86
 assert rnd(pooled_curve[k_1se - 1], 1) == 3357.1 and rnd(pooled_curve[-1], 1) == 3362.0
 assert rnd(pooled_curve[-1] - pooled_curve[jb], 0) == 136
+# The same with scikit-learn's KNeighborsRegressor, whose tie-breaking depends on the search algorithm.
+from sklearn.neighbors import KNeighborsRegressor  # noqa: E402
+sk_res = {}
+for alg in ('auto', 'brute'):
+    sq_sk = np.zeros((n, len(KS)))
+    for tr, te in folds0:
+        mu_, sd_ = Z[tr].mean(0), Z[tr].std(0)
+        a_, b_ = (Z[tr] - mu_) / sd_, (Z[te] - mu_) / sd_
+        for j_, k_ in enumerate(KS):
+            sq_sk[te, j_] = (KNeighborsRegressor(n_neighbors=int(k_), algorithm=alg).fit(a_, y[tr]).predict(b_) - y[te]) ** 2
+    cur = sq_sk.mean(0)
+    jm = int(np.argmin(cur))
+    fm_sk = np.array([sq_sk[te].mean(0) for _, te in folds0])
+    se_sk = fm_sk[:, jm].std(ddof=1) / math.sqrt(10)
+    k_sk = int(KS[np.max(np.where(cur <= cur[jm] + se_sk)[0])])
+    sk_res[alg] = (int(KS[jm]), cur[jm], se_sk, k_sk)
+    print(f'  scikit-learn ({alg}): minimum at k = {KS[jm]} ({cur[jm]:.1f}); SE {se_sk:.1f}; one-SE choice k = {k_sk}')
+assert sk_res['auto'][0] == 22 and rnd(sk_res['auto'][1], 1) == 3228.2 and rnd(sk_res['auto'][2], 1) == 130.1
+assert sk_res['auto'][3] == 86
+assert sk_res['brute'][0] == 22 and rnd(sk_res['brute'][1], 1) == 3225.3 and sk_res['brute'][3] == 85
 print('review-pass asserts passed')

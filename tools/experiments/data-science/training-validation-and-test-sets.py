@@ -306,6 +306,10 @@ assert (q10, q90) == (17, 26) and rnd(p_lo, 3) == 0.084 and rnd(p_hi, 3) == 0.11
 assert rnd(1 - p_lo - p_hi, 3) == 0.806 and rnd(Fraction(17, 57), 3) == 0.298 and rnd(Fraction(25, 57), 3) == 0.439
 assert rnd(math.sqrt(var) / 57, 3) == 0.061
 assert rnd(hypergeom(569, 11, 57).pmf(0), 2) == 0.31
+assert rnd(hg.cdf(25), 3) == 0.890 and q90 == 26
+# For an error rate p, the ratio SD / mean of 0-1 losses is sqrt((1 - p) / p).
+assert rnd(math.sqrt(0.9 / 0.1), 1) == 3.0 and rnd(math.sqrt(0.95 / 0.05), 1) == 4.4
+assert rnd(1 / (1 + 1.261 ** 2), 3) == 0.386     # the ratio exceeds 1.26 whenever p < 0.386
 # equicorrelated normals: E[max] = sqrt(1 - rho) E[max of independent]
 rho = 0.5
 u_ = rs2.normal(size=(200_000, 1))

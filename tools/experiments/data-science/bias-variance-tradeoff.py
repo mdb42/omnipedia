@@ -221,6 +221,12 @@ assert rnd(knn_exact[4][0], 4) == 0.0100 and rnd(knn_exact[4][2], 4) == 0.1225
 assert rnd(knn_exact[5][2], 4) == 0.1246 and rnd(knn_exact[10][2], 4) == 0.1968
 assert rnd(knn_exact[20][2], 4) == 0.6017 and abs(knn_exact[20][2] - rows[0]['ex_total']) < 1e-12
 assert rnd(rows[3]['ex_total'], 4) == 0.1121 and rnd(rows[3]['total'], 4) == 0.1122
+# distance from x0 to its fourth nearest training input: at most 0.1 on [0.075, 0.925], up to 0.175 nearer the ends
+d4 = np.abs(x[order[:, 3]] - grid)
+inner = (grid >= x[1] - 1e-12) & (grid <= x[-2] + 1e-12)       # 0.075 to 0.925
+print(f'  4th-neighbor distance: interior max {d4[inner].max():.3f}, overall max {d4.max():.3f}')
+assert rnd(d4[inner].max(), 3) == 0.1 and rnd(d4.max(), 3) == 0.175
+assert [rnd(v, 3) for v in sorted(np.abs(x - 0.0))[:4]] == [0.025, 0.075, 0.125, 0.175]
 
 # Worked problem 3: where the variance of a high-degree fit sits. Var f^(x0) = sigma^2 ||h(x0)||^2.
 print('Problem 3: variance of the fitted value at single inputs, exact')

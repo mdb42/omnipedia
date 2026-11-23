@@ -305,11 +305,15 @@ print(f'  chi-squared of the first resample against the expected counts: {chi2:.
 assert rnd(chi2, 2) == 5.52 and rnd(stats.chi2.sf(chi2, 4), 2) == 0.24
 
 # Problem 2: Monte Carlo error of a bootstrap SE: relative SD about 1 / sqrt(2 (B - 1)) for normal replicates.
-rel_obs = {25: 0.144, 50: 0.107, 100: 0.075, 200: 0.049, 1000: 0.024}
+rel_obs = {B_: mc[B_][1] / mc[B_][0] for B_ in mc}     # the section's own relative SDs, unrounded
 for B_, ob in rel_obs.items():
     th = 1 / math.sqrt(2 * (B_ - 1))
-    print(f'Problem 2: B = {B_:4d}: 1/sqrt(2(B-1)) = {th:.4f}; observed {ob:.3f}')
-assert max(abs(ob / (1 / math.sqrt(2 * (B_ - 1))) - 1) for B_, ob in rel_obs.items()) < 0.075
+    print(f'Problem 2: B = {B_:4d}: 1/sqrt(2(B-1)) = {th:.4f}; observed {ob:.4f}; ratio - 1 = {ob / th - 1:+.3f}')
+assert [rnd(v, 3) for v in rel_obs.values()] == [0.144, 0.107, 0.075, 0.049, 0.024]
+max_rel = max(abs(ob / (1 / math.sqrt(2 * (B_ - 1))) - 1) for B_, ob in rel_obs.items())
+print(f'  largest relative difference {max_rel:.3f}')
+assert rnd(max_rel, 3) == 0.065 and rnd(0.024 * math.sqrt(2 * 999) - 1, 3) == 0.073
+assert sum(ob >= 1 / math.sqrt(2 * (B_ - 1)) for B_, ob in rel_obs.items()) == 3   # unrounded: 50, 100, 1,000 above
 assert rnd(1 / math.sqrt(398), 3) == 0.050
 assert rnd(1 / math.sqrt(2 * 24), 3) == 0.144 and rnd(1 / math.sqrt(2 * 99), 3) == 0.071
 assert rnd(1 / math.sqrt(2 * 999), 3) == 0.022 and rnd(1 / math.sqrt(2 * 199), 3) == 0.050
