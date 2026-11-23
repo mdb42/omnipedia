@@ -2,7 +2,7 @@
 title: Nonlinear Activation Functions
 summary: The functions that neural network units apply to their weighted sums. The step, sigmoid, tanh, ReLU, leaky ReLU, GELU and softmax functions with their derivatives worked out; vanishing gradients derived from the chain rule and measured layer by layer in a ten-layer network on breast cancer data, where sigmoid units fail to learn at all; how Glorot and He initialization keep signals at a usable scale; dying ReLUs produced by a too-large learning rate; softmax computed stably with its Jacobian and the cross-entropy gradient; and which function to use where.
 tags: data science, neural networks, activation functions, sigmoid, ReLU, GELU, softmax, vanishing gradients
-topic: data-science
+topic: artificial-neural-networks
 ---
 
 Two networks are trained on the same breast cancer data, 569 tumors described by 30 standardized measurements of their cell nuclei (Wolberg, Mangasarian, Street and Street, 1993). Both have ten hidden layers of 64 units and one output unit that gives the probability of malignancy. Both start from random weights scaled by the same principle, and both are trained by the same stochastic gradient descent for 50 passes through the data. The only difference is the function each hidden unit applies to its weighted sum. With the sigmoid function, the network's training loss after 50 epochs is 0.6609, essentially the 0.6603 achieved by ignoring the measurements and predicting the overall rate of malignancy, 37.3%, for every tumor: it has learned nothing. With the rectified linear function, $\max(0, z)$, the training loss is 0.0003. Over 30 random initializations, the middle half of the sigmoid runs ended between 0.6605 and 0.6614, and the middle half of the ReLU runs between 0.0002 and 0.0004.
@@ -30,7 +30,7 @@ so the derivative is available from the output alone. It is largest at $z = 0$, 
 | $\sigma(z)$ | 0.0474 | 0.2689 | 0.5000 | 0.7311 | 0.9526 | | |
 | $\sigma'(z)$ | 0.0452 | 0.1966 | 0.2500 | 0.1966 | 0.0452 | 0.0066 | 0.000045 |
 
-A unit whose weighted sum is far from zero is **saturated**: its output is pinned near 0 or 1, and its derivative is so small that the gradient flowing through it almost vanishes. Two other properties matter in hidden layers. The derivative is never more than 0.25, so every sigmoid layer a gradient passes through shrinks it by at least a factor of four (the next section makes this precise). And the outputs are always positive, with a mean near 0.5 rather than 0, which shifts the weighted sums of the next layer; Glorot and Bengio (2010) found that in deep sigmoid networks this mean drove the top hidden layer into saturation at the start of training.
+A unit whose weighted sum is far from zero is **saturated**: its output is pinned near 0 or 1, and its derivative is so small that the gradient flowing through it almost vanishes. Two other properties matter in hidden layers. The derivative is never more than 0.25, so every sigmoid layer a gradient passes through multiplies it by a factor of at most 0.25 from the activation, and unless the weights make up the difference, the gradient shrinks by a factor of four or more per layer (the next section makes this precise, and Worked problem 2 predicts the factor from the weights' variance). And the outputs are always positive, with a mean near 0.5 rather than 0, which shifts the weighted sums of the next layer; Glorot and Bengio (2010) found that in deep sigmoid networks this mean drove the top hidden layer into saturation at the start of training.
 
 {{figure: curves.svg | Left: the step (dotted), sigmoid, tanh, ReLU and GELU (dashed) activation functions. Right: their derivatives. The sigmoid's derivative never exceeds 0.25, tanh's peaks at 1 at the origin, and both fall toward zero as the input grows in either direction. ReLU's derivative is exactly 0 for negative inputs and 1 for positive ones; GELU's is a smooth version of the same step, dipping slightly below zero and overshooting above one.}}
 
@@ -71,7 +71,7 @@ The ten-layer network of the opening was set up with three activations and two w
 
 The sigmoid rows show the vanishing gradient in its pure form. From layer 10 down to layer 1, the gradient falls by a factor of about 3.9 per layer with Glorot's initialization, close to the factor of 4 that the sigmoid's maximum derivative imposes, and the first layer's gradient is five millionths of the tenth's. No initialization fixes this, because it comes from the activation's derivative.
 
-The tanh and ReLU rows with the uniform scheme show a second, different failure. The gradients do not shrink from layer to layer, but all of them are small, and the reason is visible in the last two columns: the signal itself fades on the way forward. The standard deviation of the activations falls from 0.42 in the first tanh layer to 0.0027 in the tenth, and for ReLU from 0.35 to 0.0001. Each layer multiplies the variance of its inputs by roughly $n\,\mathrm{Var}(w)$, and the uniform scheme gives $\mathrm{Var}(w) = 1/(3n)$, so each tanh layer shrinks it by a factor of about three, and each ReLU layer, which also discards the negative half, by about six; Glorot and Bengio (2010, eq. 15) point out exactly this property of the heuristic.
+The tanh and ReLU rows with the uniform scheme show a second, different failure. The gradients do not shrink from layer to layer, but all of them are small, and the reason is visible in the last two columns: the signal itself fades on the way forward. The standard deviation of the activations falls from 0.42 in the first tanh layer to 0.0027 in the tenth, and for ReLU from 0.35 to 0.0001. Each layer multiplies the variance of its inputs by roughly $n\,\mathrm{Var}(w)$, and the uniform scheme gives $\mathrm{Var}(w) = 1/(3n)$, so each tanh layer shrinks it by a factor of about three, and each ReLU layer, which also discards the negative half, by about six; Glorot and Bengio (2010, eq. 15) point out exactly this property of the heuristic. Worked problem 1 derives the two factors and measures them in these networks: 0.30 and 0.16 per layer, against 1/3 and 1/6.
 
 ### Initialization matched to the activation
 
@@ -101,7 +101,7 @@ The **rectified linear unit** (ReLU) is
 
 $$\operatorname{ReLU}(z) = \max(0, z), \qquad \operatorname{ReLU}'(z) = \begin{cases} 1 & z > 0, \\ 0 & z < 0. \end{cases}$$
 
-At $z = 0$ the derivative does not exist; implementations use 0 or 1, and Nair and Hinton (2010, §4), who brought the function into wide use as a replacement for binary units in deep networks, took it to be 0 for $z \leq 0$. The choice almost never matters, because a weighted sum is rarely exactly zero.
+At $z = 0$ the derivative does not exist; implementations use 0 or 1, and Nair and Hinton (2010, §4), who used rectified units in place of binary units in restricted Boltzmann machines and the classifiers fine-tuned from them, took it to be 0 for $z \leq 0$. Glorot, Bordes and Bengio (2011) then trained deep networks of rectifiers by supervised learning alone and found them as good as or better than networks of tanh units. The choice almost never matters, because a weighted sum is rarely exactly zero.
 
 ReLU's advantages follow from its derivative. A unit that is active passes the gradient back unchanged, with a factor of exactly 1 rather than at most 0.25, so a path through active units does not shrink the gradient through the activation. The function is a comparison, far cheaper than an exponential. And it is exactly zero for half its inputs, so a layer's activations are **sparse**: for a given input, many units are off. James et al. (2021, §10.1) also note that a ReLU "can be computed and stored more efficiently than a sigmoid activation."
 
@@ -167,6 +167,45 @@ $$\frac{\partial L}{\partial z_k} = -[k = y] + \frac{e^{z_k}}{\sum_j e^{z_j}} = 
 
 so the gradient of the loss with respect to the scores is $\mathbf{p} - \mathbf{y}$, with $\mathbf{y}$ the one-hot vector of the true class. If the true class is the third, the loss is $-\ln 0.6652 = 0.4076$ and the gradient is $(0.0900, 0.2447, -0.3348)$, matching central finite differences to four decimal places. The same simplification occurs for a sigmoid output with the binary cross-entropy, where the gradient is $p - y$ ([[logistic-regression|Logistic Regression]] derives it). The derivative $p_k(1 - p_k)$ that saturates on its own cancels against the logarithm in the loss, so a confidently wrong output produces a large gradient, not a vanishing one. Glorot and Bengio (2010, §4.1) found that the cross-entropy with softmax outputs "worked much better (for classification problems) than the quadratic cost which was traditionally used," with fewer plateaus during training.
 
+## Worked problems
+
+The course notes behind this unit hold no assignments, so these problems extend the article on its own networks and functions. The script checks every number.
+
+**Problem 1 (the variance recursion behind Glorot and He).** For a layer $z_j = \sum_{i=1}^{n} w_{ij} a_i$ with $n$ inputs, weights drawn independently with mean zero and variance $\mathrm{Var}(w)$, independent of the inputs, derive how the second moment of the weighted sums changes from layer to layer for a unit that is linear near zero and for a ReLU. Deduce the factors $1/3$ and $1/6$ for the uniform scheme and He's variance $2/n$, and check them on the ten-layer networks.
+
+*Solution.* With independent, mean-zero weights, the cross terms of $z_j^2$ have expectation zero, and
+
+$$\mathbb{E}[z_j^2] = \sum_{i=1}^{n} \mathbb{E}[w_{ij}^2]\,\mathbb{E}[a_i^2] = n\,\mathrm{Var}(w)\,\mathbb{E}[a^2],$$
+
+where $\mathbb{E}[a^2]$ is the average second moment of the layer's inputs. Everything depends on how the activation turns the previous layer's $\mathbb{E}[z^2]$ into $\mathbb{E}[a^2]$.
+
+- A unit that is linear near zero, such as tanh for small $z$, has $a \approx z$, so $\mathbb{E}[a^2] \approx \mathbb{E}[z^2]$ and each layer multiplies the second moment by $n\,\mathrm{Var}(w)$.
+- A ReLU keeps $z$ where it is positive and zeroes it elsewhere. If the previous layer's weighted sums are symmetric about zero, which weights drawn from a distribution symmetric about zero guarantee (both schemes here are), half of $\mathbb{E}[z^2]$ comes from the positive side, so $\mathbb{E}[a^2] = \tfrac12\mathbb{E}[z^2]$ and each layer multiplies the second moment by $\tfrac12 n\,\mathrm{Var}(w)$.
+
+The uniform scheme draws from $U[-1/\sqrt{n}, 1/\sqrt{n}]$, whose variance is $(2/\sqrt{n})^2/12 = 1/(3n)$, so $n\,\mathrm{Var}(w) = 1/3$: a factor of $1/3$ per tanh layer (while the sums are small) and $1/6$ per ReLU layer. Holding the ReLU factor at 1 needs $\tfrac12 n\,\mathrm{Var}(w) = 1$, that is $\mathrm{Var}(w) = 2/n$, He's choice. Measured on the 569 tumors, as the geometric mean of the ratio of $\mathbb{E}[z^2]$ from each hidden layer to the next, median over the 30 initializations, the factors are 0.304 for tanh with the uniform scheme, 0.161 for ReLU with the uniform scheme and 0.965 for ReLU with He's, close to $1/3$, $1/6$ and 1. For tanh with Glorot's scheme, $n\,\mathrm{Var}(w) = 64 \times 2/128 = 1$, and the measured factor is 0.755: once the sums are no longer small, tanh flattens them, $|\tanh z| < |z|$, which the linear approximation ignores. The same algebra, run backward, gives $n_{\text{out}}\mathrm{Var}(w)\,\mathbb{E}[g'(z)^2]$ per layer for the gradients, which is why Glorot and Bengio compromise between $1/n_{\text{in}}$ and $1/n_{\text{out}}$.
+
+**Problem 2 (predicting the sigmoid's factor of 3.9).** The sigmoid network with Glorot's scheme loses a factor of about 3.9 in gradient size per layer. Predict the factor from the backward version of the recursion.
+
+*Solution.* Backward, $\delta^{(l)}_i = g'(z^{(l)}_i)\sum_j w_{ij}\delta^{(l+1)}_j$, and the same independence argument gives $\mathbb{E}[(\delta^{(l)})^2] = n_{\text{out}}\mathrm{Var}(w)\,\mathbb{E}[g'(z)^2]\,\mathbb{E}[(\delta^{(l+1)})^2]$, treating the derivative as independent of the incoming error. With Glorot's scheme between two layers of 64, $n_{\text{out}}\mathrm{Var}(w) = 1$, so the error's second moment shrinks by $\mathbb{E}[\sigma'(z)^2]$ per layer and its size by $\sqrt{\mathbb{E}[\sigma'(z)^2]}$. In the forward passes the weighted sums stay near zero, where $\sigma' \leq 0.25$, and averaged over the ten hidden layers and the 569 tumors, $\mathbb{E}[\sigma'(z)^2] = 0.0553$ (median over the 30 initializations). The predicted factor is $1/\sqrt{0.0553} = 4.25$ per layer; the measured one, for the weight gradients, is 3.9. The two differ because the weight gradient also multiplies by the layer's input activations, whose size changes slowly with depth, and because the independence assumption is only approximate. The prediction shows where the factor comes from: the weights are scaled to pass the signal on unchanged, so all of the loss is the activation's slope, a little below its maximum of 0.25. For ReLU with He's scheme the same formula gives $2 \times \mathbb{E}[g'(z)^2] = 2 \times 0.502 = 1.00$, no loss per layer.
+
+**Problem 3 (why the output pairs with cross-entropy).** For a sigmoid output with target $y = 1$ and weighted sum $z = -5$, a confidently wrong prediction, compare the gradient with respect to $z$ under the cross-entropy and under the squared error $\tfrac12(p - y)^2$.
+
+*Solution.* Here $p = \sigma(-5) = 0.006693$. Under the cross-entropy, $\partial L/\partial z = p - y = -0.9933$, derived above. Under the squared error, the chain rule gives $\partial L/\partial z = (p - y)\,\sigma'(z) = (p - y)\,p(1 - p)$, with $p(1 - p) = 0.006648$, which comes to $-0.006604$ (computed from the unrounded values), about 150 times smaller. The factor $p(1 - p)$ that the cross-entropy cancels is exactly the saturated derivative, so the squared error learns slowest from the examples it gets most wrong. At $z = 0$ the two gradients are $-0.5$ and $-0.125$, a ratio of 4. This is the plateau that Glorot and Bengio (2010, §4.1) report for the quadratic cost.
+
+**Problem 4 (where GELU bends).** Find where GELU's derivative is smallest and largest, and where GELU itself is smallest.
+
+*Solution.* Differentiate $\operatorname{GELU}'(z) = \Phi(z) + z\varphi(z)$ once more, using $\Phi' = \varphi$ and $\varphi'(z) = -z\varphi(z)$:
+
+$$\operatorname{GELU}''(z) = \varphi(z) + \varphi(z) - z^2\varphi(z) = \varphi(z)\,(2 - z^2).$$
+
+Since $\varphi > 0$, the second derivative vanishes exactly at $z = \pm\sqrt{2}$, is positive between them and negative outside, so $\operatorname{GELU}'$ has its minimum at $-\sqrt{2}$ and its maximum at $\sqrt{2}$. With $\varphi(\sqrt2) = e^{-1}/\sqrt{2\pi} = 0.14676$ and $\Phi(\sqrt2) = 0.92135$, the maximum is $0.92135 + \sqrt2 \times 0.14676 = 1.1289$, and by symmetry ($\Phi(-z) = 1 - \Phi(z)$) the minimum is $0.07865 - 0.20755 = -0.1289$. Because $\operatorname{GELU}'(z) - \tfrac12$ is odd, the two extremes always sum to 1. GELU itself is smallest where $\operatorname{GELU}'(z) = 0$, that is $\Phi(z) = -z\varphi(z)$; that equation has one root, $z = -0.7518$, found by bisection, where $\operatorname{GELU}(z) = -0.1700$. As $z \to -\infty$, $\operatorname{GELU}'(z) \to 0$ from below, which is the small negative slope the figure shows on the left.
+
+## Open questions
+
+- **At what depth does the sigmoid network stop learning?** Ten layers fail and the predicted loss is a factor of about 4 per layer. Repeating the training experiment for depths 2 to 10 with 30 initializations each would locate the depth at which the loss in 50 epochs stops falling below the base-rate loss, 0.6603. Giving each layer a learning rate about four times that of the layer above, to offset the predicted loss, would test whether the gradient's size is the whole problem.
+- **How does GELU compare with ReLU on these data?** GELU is computed here but not trained. Rerunning the ten-layer and the dying-unit experiments with GELU units and He initialization would show whether its negative slope behaves like a leak at learning rate 1.0.
+- **Is the leak's failure to prevent divergence a property of the learning rate alone?** At learning rate 1.0, leaky ReLU diverged in 19 runs of 30 and ReLU in 15. Repeating with gradient clipping, or with the Adam optimizer used in [[bigram-language-model|The Bigram Language Model]], would separate the step size from the activation.
+
 ## Choosing an activation
 
 The output layer's activation is fixed by what the network predicts, together with the loss it is trained on:
@@ -188,6 +227,8 @@ For hidden layers the choice is less fixed. ReLU is the usual default for feed-f
 | leaky ReLU | (−∞, ∞) | $\alpha$ or 1 | 1 | no dead units |
 | GELU | [−0.17, ∞) | $\Phi + z\varphi$ | 1.13 | smooth, not monotone; transformers |
 | softmax | (0, 1), sums to 1 | $\operatorname{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^{\mathsf{T}}$ | | multiclass outputs |
+
+These functions supply the nonlinearity and the derivatives; the next article, [[multilayer-perceptron|The Multilayer Perceptron]], derives backpropagation, which carries those derivatives through every layer, checks it by finite differences, and trains networks built from ReLU units against logistic regression.
 
 ## In Python
 
@@ -222,12 +263,13 @@ This sigmoid can overflow for large negative inputs; the version in the site's n
 ## References
 
 - Bengio, Y., Simard, P., and Frasconi, P. (1994). Learning long-term dependencies with gradient descent is difficult. *IEEE Transactions on Neural Networks*, 5(2), 157–166. Cited by attribution; not read for this article.
+- Glorot, X., Bordes, A., and Bengio, Y. (2011). Deep sparse rectifier neural networks. In *Proceedings of the Fourteenth International Conference on Artificial Intelligence and Statistics*, PMLR 15, 315–323.
 - Glorot, X., and Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural networks. In *Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics*, PMLR 9, 249–256.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. §§11.3–11.5.
 - He, K., Zhang, X., Ren, S., and Sun, J. (2015). Delving deep into rectifiers: Surpassing human-level performance on ImageNet classification. In *Proceedings of the IEEE International Conference on Computer Vision* (pp. 1026–1034). arXiv:1502.01852.
 - Hendrycks, D., and Gimpel, K. (2016). Gaussian error linear units (GELUs). arXiv:1606.08415. Read in revision 5 (2023).
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer. Ch. 10.
 - LeCun, Y., Bottou, L., Orr, G. B., and Müller, K.-R. (1998). Efficient BackProp. In G. B. Orr and K.-R. Müller (Eds.), *Neural Networks: Tricks of the Trade* (Lecture Notes in Computer Science 1524, pp. 9–50). Springer.
-- Maas, A. L., Hannun, A. Y., and Ng, A. Y. (2013). Rectifier nonlinearities improve neural network acoustic models. In *ICML Workshop on Deep Learning for Audio, Speech and Language Processing*. Cited by attribution; not read for this article.
+- Maas, A. L., Hannun, A. Y., and Ng, A. Y. (2013). Rectifier nonlinearities improve neural network acoustic models. In *ICML Workshop on Deep Learning for Audio, Speech and Language Processing*. Checked for the slope of 0.01 only.
 - Nair, V., and Hinton, G. E. (2010). Rectified linear units improve restricted Boltzmann machines. In *Proceedings of the 27th International Conference on Machine Learning* (pp. 807–814).
 - Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B

@@ -199,3 +199,75 @@ for lr in (0.1, 1.0):
 out['dead'] = dead
 
 save('activation-functions', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from math import erf as _erf_s, exp as _exp, pi as _pi, sqrt as _sqrt  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert rnd(base_loss, 4) == 0.6603 and rnd(base_rate, 3) == 0.373
+gs, gg = grads['sigmoid/glorot']['norm'], grads['sigmoid/uniform']['norm']
+assert rnd(gs[0] * 1e7, 1) == 9.1 and rnd(gs[9], 3) == 0.192 and rnd(gg[0] * 1e9, 1) == 3.8
+assert rnd(grads['tanh/glorot']['norm'][0] / grads['tanh/glorot']['norm'][9], 2) == 1.0
+assert rnd(grads['relu/he']['norm'][0] / grads['relu/he']['norm'][9], 2) == 0.32
+assert rnd(float(np.exp(np.mean(np.log(r[1:] / r[:-1])))), 1) == 3.9
+assert dead['relu lr=1.0']['classes'] == {'diverged': 15, 'collapsed': 5, 'trained': 10}
+assert dead['leaky_relu lr=1.0']['classes'] == {'diverged': 19, 'collapsed': 0, 'trained': 11}
+assert rnd(out['gelu']['min'], 4) == -0.17 and rnd(out['gelu']['argmin'], 3) == -0.752
+
+# Worked problems 1 and 2: the variance recursion, forward and backward, on the ten-layer networks.
+fac, gsq = {}, {}
+for act, sch in [('tanh', 'uniform'), ('tanh', 'glorot'), ('relu', 'uniform'), ('relu', 'he'), ('sigmoid', 'glorot')]:
+    fr, sq = [], []
+    for s in range(30):
+        prm = nnet.init(sizes, sch, np.random.default_rng(s))
+        _, cache = nnet.forward(prm, X, act)
+        m2 = np.array([np.mean(z ** 2) for z in cache['Z'][:10]])
+        fr.append(float(np.exp(np.mean(np.log(m2[1:] / m2[:-1])))))
+        sq.append(float(np.mean([np.mean(nnet.ACT[act][1](z) ** 2) for z in cache['Z'][:10]])))
+    fac[act, sch], gsq[act, sch] = float(np.median(fr)), float(np.median(sq))
+    print(f'P1/P2 {act}/{sch}: forward factor per layer {fac[act, sch]:.3f}; mean g\'(z)^2 {gsq[act, sch]:.4f}')
+assert rnd((2 / 8) ** 2 / 12 * 64, 4) == rnd(1 / 3, 4)  # U[-1/sqrt(n), 1/sqrt(n)] has variance 1/(3n), n = 64
+assert rnd(fac['tanh', 'uniform'], 3) == 0.304 and rnd(fac['relu', 'uniform'], 3) == 0.161
+assert rnd(fac['relu', 'he'], 3) == 0.965 and rnd(fac['tanh', 'glorot'], 3) == 0.755
+assert rnd(fac['tanh', 'uniform'], 2) == 0.30 and rnd(fac['relu', 'uniform'], 2) == 0.16
+assert rnd(gsq['sigmoid', 'glorot'], 4) == 0.0553 and rnd(1 / _sqrt(gsq['sigmoid', 'glorot']), 2) == 4.25
+assert rnd(gsq['relu', 'he'], 3) == 0.502 and rnd(2 * gsq['relu', 'he'], 2) == 1.0
+
+# Worked problem 3: squared error against cross-entropy at a sigmoid output, y = 1.
+p5 = 1 / (1 + _exp(5.0))
+ce, se = p5 - 1, (p5 - 1) * p5 * (1 - p5)
+print(f'P3: p = {p5:.6f}, cross-entropy gradient {ce:.4f}, squared-error gradient {se:.6f}, ratio {ce / se:.0f}')
+assert rnd(p5, 6) == 0.006693 and rnd(ce, 4) == -0.9933 and rnd(p5 * (1 - p5), 6) == 0.006648
+assert rnd(se, 6) == -0.006604 and round(ce / se) == 150
+assert (0.5 - 1) == -0.5 and (0.5 - 1) * 0.25 == -0.125
+
+# Worked problem 4: GELU's extremes.
+phi = lambda t: _exp(-t * t / 2) / _sqrt(2 * _pi)  # noqa: E731
+Phi = lambda t: 0.5 * (1 + _erf_s(t / _sqrt(2)))  # noqa: E731
+dgelu = lambda t: Phi(t) + t * phi(t)  # noqa: E731
+r2 = _sqrt(2)
+assert rnd(phi(r2), 5) == 0.14676 and rnd(Phi(r2), 5) == 0.92135 and rnd(r2 * phi(r2), 5) == 0.20755
+assert rnd(dgelu(r2), 4) == 1.1289 and rnd(dgelu(-r2), 4) == -0.1289 and abs(dgelu(r2) + dgelu(-r2) - 1) < 1e-15
+for t in (-3.0, -1.0, 0.0, 0.5, 2.0, 4.0):  # GELU'' = phi (2 - z^2), checked by central differences
+    h = 1e-5
+    assert abs((dgelu(t + h) - dgelu(t - h)) / (2 * h) - phi(t) * (2 - t * t)) < 1e-8
+lo, hi = -2.0, 0.0  # bisection for GELU'(z) = 0
+for _ in range(200):
+    mid = (lo + hi) / 2
+    if dgelu(mid) < 0:
+        lo = mid
+    else:
+        hi = mid
+zmin = (lo + hi) / 2
+print(f'P4: GELU minimum at z = {zmin:.4f}, value {zmin * Phi(zmin):.4f}')
+assert rnd(zmin, 4) == -0.7518 and rnd(zmin * Phi(zmin), 4) == -0.17
+assert all(dgelu(t) < 0 for t in (-3.0, -5.0, -8.0))
+print('review pass: all assertions passed')

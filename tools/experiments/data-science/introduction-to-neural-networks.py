@@ -96,3 +96,83 @@ print('multinomial logistic regression on 784 pixels, 10 classes (one class as r
 out['counts'] = {'mnist': count([784, 256, 128, 10]), 'wine': count([13, 16, 3])}
 
 save('introduction-to-neural-networks', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from scipy.optimize import linprog  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert rnd(w[0], 4) == 3.722 and rnd(w[1], 4) == 0.9374 and rnd(b, 4) == -0.7076
+assert rnd(cases[0]['z'], 4) == 1.4321 and rnd(cases[0]['p'], 4) == 0.8072
+assert rnd(cases[benign]['z'], 4) == -2.4038 and rnd(cases[benign]['p'], 4) == 0.0829 and benign == 19
+assert int(round(acc * len(y))) == 507 and step_acc == acc
+assert count([784, 256, 128, 10]) == 235146 and count([13, 16, 3]) == 275 and 785 * 9 == 7065
+
+# Worked problem 1: contours in the original units.
+mr, mt = sc.mean_
+sr, st = sc.scale_
+assert (rnd(mr, 4), rnd(sr, 4), rnd(mt, 4), rnd(st, 4)) == (14.1273, 3.521, 19.2896, 4.2973)
+slope = -sr * w[1] / (st * w[0])
+ln9 = float(np.log(9))
+icpt = {z0: mr - sr * (b - z0 - w[1] * mt / st) / w[0] for z0 in (0.0, ln9, -ln9)}
+print(f'P1: slope {slope:.4f}; intercepts p=0.5 {icpt[0.0]:.4f}, p=0.9 {icpt[ln9]:.4f}, p=0.1 {icpt[-ln9]:.4f}; '
+      f'spacing {sr * ln9 / w[0]:.4f}')
+assert rnd(slope, 4) == -0.2064 and rnd(ln9, 4) == 2.1972
+assert rnd(icpt[0.0], 4) == 18.7772 and rnd(icpt[ln9], 4) == 20.8557 and rnd(icpt[-ln9], 4) == 16.6987
+assert rnd(sr * ln9 / w[0], 4) == 2.0785
+# the contour formula agrees with z computed directly
+for z0, a in icpt.items():
+    for t in (10.0, 20.0, 30.0):
+        r = a + slope * t
+        assert abs(w[0] * (r - mr) / sr + w[1] * (t - mt) / st + b - z0) < 1e-12
+z_all = X @ w + b
+p_all = 1 / (1 + np.exp(-z_all))
+mid = (p_all > 0.1) & (p_all < 0.9)
+c_mid = int(((p_all[mid] >= 0.5) == y[mid]).sum())
+c_out = int(((p_all[~mid] >= 0.5) == y[~mid]).sum())
+print(f'P1: {mid.sum()} tumors between the contours, {c_mid} correct; {(~mid).sum()} outside, {c_out} correct')
+assert (int(mid.sum()), c_mid, int((~mid).sum()), c_out) == (203, 149, 366, 358)
+assert rnd(100 * c_mid / 203, 1) == 73.4 and rnd(100 * c_out / 366, 1) == 97.8 and 569 - c_mid - c_out == 62
+
+# The two standardized measurements are not linearly separable (LP feasibility of y(w.x+b) >= 1).
+ypm = np.where(y == 1, 1.0, -1.0)
+Xa = np.column_stack([X, np.ones(len(y))])
+lp = linprog(np.zeros(3), A_ub=-(ypm[:, None] * Xa), b_ub=-np.ones(len(y)), bounds=[(None, None)] * 3, method='highs')
+print('two measurements linearly separable:', lp.status == 0)
+assert lp.status == 2  # infeasible
+
+# Worked problem 2: one hidden unit cannot do XOR; two ReLUs can.
+for _ in range(1000):
+    w1_, w2_, b_ = rng.normal(size=3)
+    u = {(a1, a2): w1_ * a1 + w2_ * a2 + b_ for a1 in (0, 1) for a2 in (0, 1)}
+    assert abs((u[0, 0] + u[1, 1]) - (u[0, 1] + u[1, 0])) < 1e-12
+relu = lambda v: max(v, 0.0)  # noqa: E731
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        assert relu(x1 - x2) + relu(x2 - x1) == (x1 ^ x2)
+print('P2: identity u00 + u11 = u01 + u10 checked; ReLU(x1 - x2) + ReLU(x2 - x1) = XOR')
+
+# Worked problem 3 (Hastie et al., Exercise 11.2): small input weights give a nearly linear network.
+rng3 = np.random.default_rng(0)
+A3 = rng3.normal(size=(2, 8))
+beta3 = rng3.normal(size=8)
+b03 = 0.3
+sig = lambda v: 1 / (1 + np.exp(-v))  # noqa: E731
+dev = {}
+for eps in (0.1, 0.01):
+    f = b03 + sig(eps * X @ A3) @ beta3
+    linpart = b03 + beta3.sum() / 2 + (eps / 4) * (X @ A3) @ beta3
+    dev[eps] = (float(np.abs(f - linpart).max()), float(np.abs((eps / 4) * (X @ A3) @ beta3).max()))
+    print(f'P3: eps {eps}: largest departure from linear {dev[eps][0]:.3e}, '
+          f'{100 * dev[eps][0] / dev[eps][1]:.3f}% of the largest linear term')
+assert rnd(dev[0.1][0], 4) == 0.0062 and rnd(100 * dev[0.1][0] / dev[0.1][1], 1) == 4.4
+assert rnd(dev[0.01][0] * 1e6, 1) == 6.8 and rnd(100 * dev[0.01][0] / dev[0.01][1], 3) == 0.048
+assert round(dev[0.1][0] / dev[0.01][0]) == 924
+print('review pass: all assertions passed')

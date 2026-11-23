@@ -26,7 +26,7 @@ The network code is tools/experiments/data-science/nnet.py (NumPy, written for t
    (ReLU, He, SGD batch 32, learning rate 0.05) trained for 1,000 epochs with no stopping.
    Training and validation loss curves (split 0 kept for the figure); the epoch of lowest
    validation loss; test loss and accuracy with the weights of that epoch against the final ones.
-6. Symmetry: hidden weights initialized all equal (0.5) stay equal after training; all-zero
+6. Symmetry: hidden weights initialized all equal (0.05) stay equal after training; all-zero
    initialization of a ReLU network leaves the hidden layer with zero gradient.
 7. Universal approximation by construction: a one-hidden-layer ReLU network with N units that
    interpolates sin(2 pi x) at N + 1 equally spaced points of [0, 1]; largest error on a fine
@@ -341,3 +341,65 @@ for name, kw in (('no early stopping', {}), ('early stopping', {'early_stopping'
 out['sklearn_example'] = skl
 
 save('multilayer-perceptron', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from math import factorial  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+h = out['hand']
+assert rnd(h['p'], 4) == 0.3991 and rnd(h['loss'], 4) == 0.9187 and rnd(h['d2'], 4) == -0.6009
+assert rnd(h['p_after'], 4) == 0.9871 and rnd(h['loss_after'], 4) == 0.0129 and rnd(h['fd_err'] * 1e10, 1) == 1.3
+assert [rnd(v['err'], 4) for v in ua.values()] == [1.0, 0.2105, 0.0704, 0.0188, 0.0048, 0.0012]
+assert rnd(np.median(moons['lr']), 4) == 0.8614 and rnd(np.median(moons['h8']), 4) == 0.9358
+assert rnd(np.median(out['bc']['res']['numpy MLP']['ll']), 4) == 0.0858
+assert rnd(np.median(out['bc']['res']['logistic regression']['ll']), 4) == 0.0764
+assert 30 * 256 + 256 + 256 * 256 + 256 + 256 + 1 == 73985
+assert skl['no early stopping']['epochs'] == 391 and rnd(skl['no early stopping']['acc'], 4) == 0.9649
+
+# Worked problem 1: the step on tumor 0, carried through.
+W1n, b1n = prm2['W'][0], prm2['b'][0]
+W2n, b2n = prm2['W'][1], prm2['b'][1]
+print('P1: new hidden unit 1 weights', np.round(W1n[:, 0], 4), 'bias', np.round(b1n[0], 4),
+      '; output weights', np.round(W2n[:, 0], 4), 'bias', np.round(b2n[0], 4))
+assert (rnd(W1n[0, 0], 4), rnd(W1n[1, 0], 4), rnd(b1n[0], 4)) == (1.4945, -0.4345, 0.4507)
+assert np.array_equal(W1n[:, 1], W1[:, 1]) and b1n[1] == b1[1] and W2n[1, 0] == -2.0
+assert (rnd(W2n[0, 0], 4), rnd(b2n[0], 4)) == (1.5181, -0.1995)
+z1n = x @ W1n + b1n
+zon = np.maximum(z1n, 0) @ W2n[:, 0] + b2n[0]
+print(f'P1: z1 = {z1n[0]:.4f}, z2 = {z1n[1]:.4f}, output sum {zon:.4f}, p {1 / (1 + np.exp(-zon)):.4f}')
+assert rnd(z1n[0], 4) == 2.991 and rnd(z1n[1], 4) == -3.6219 and rnd(zon, 4) == 4.3413
+assert rnd(1 / (1 + np.exp(-zon)), 4) == 0.9871 and rnd(-np.log(1 / (1 + np.exp(-zon))), 4) == 0.0129
+assert rnd(z1[0], 4) == 0.0604
+
+# Worked problem 2: the interpolation bound against the measured errors.
+bounds = {N: (2 * np.pi) ** 2 / (8 * N ** 2) for N in ua}
+print('P2: bounds', {N: round(v, 5) for N, v in bounds.items()})
+assert [rnd(v, 4) for v in bounds.values()] == [1.2337, 0.3084, 0.0771, 0.0193, 0.0048, 0.0012]
+assert all(ua[N]['err'] <= bounds[N] for N in ua)
+assert rnd(ua[64]['err'], 3) == rnd(bounds[64], 3)
+
+# Worked problem 3: symmetry and the count of equivalent weight vectors.
+assert out['symmetry']['max_diff'] == 0.0 and out['symmetry']['same_pred'] < 7e-16
+assert factorial(16) == 20922789888000 and rnd(2 ** 16 * factorial(16) / 1e18, 2) == 1.37
+rngp = np.random.default_rng(5)
+prmp = nnet.init([30, 16, 1], 'glorot', rngp)
+perm = rngp.permutation(16)
+flip = np.where(rngp.random(16) < 0.5, -1.0, 1.0)
+prmq = {'W': [prmp['W'][0][:, perm] * flip, (prmp['W'][1][perm].T * flip).T],
+        'b': [prmp['b'][0][perm] * flip, prmp['b'][1].copy()]}
+Xs30 = StandardScaler().fit_transform(Xbc)
+dperm = np.abs(nnet.forward(prmp, Xs30, 'tanh')[0] - nnet.forward(prmq, Xs30, 'tanh')[0]).max()
+cs = rngp.uniform(0.5, 2, 16)
+prmr = {'W': [prmp['W'][0] * cs, (prmp['W'][1].T / cs).T], 'b': [prmp['b'][0] * cs, prmp['b'][1].copy()]}
+drelu = np.abs(nnet.forward(prmp, Xs30, 'relu')[0] - nnet.forward(prmr, Xs30, 'relu')[0]).max()
+print(f'P3: permuted and sign-flipped tanh network differs by {dperm:.1e}; rescaled ReLU network by {drelu:.1e}')
+assert dperm < 1e-12 and drelu < 1e-12
+print('review pass: all assertions passed')
