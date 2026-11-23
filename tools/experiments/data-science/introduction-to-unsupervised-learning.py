@@ -192,6 +192,54 @@ med = {kk: float(np.median(v)) for kk, v in by.items()}
 print('    median ARI with the full-data clustering:', {kk: round(v, 3) for kk, v in med.items()})
 assert kinds == Counter({'2 with 1': 27, '2 with 3': 23})
 assert r1(med['2 with 1'], 3) == 0.977 and r1(med['2 with 3'], 3) == 0.406
+# (independent review) the 20-start full-data clustering is not the best k = 2 partition
+fb = km(Z, 2, n_init=1000)
+tabb = np.array([[int(((fb.labels_ == c) & (y == t)).sum()) for t in range(3)] for c in range(2)])
+tabb = tabb[np.argsort(-tabb[:, 0])]
+f20 = km(Z, 2)
+print(f'    best of 1,000 starts: WCSS {fb.inertia_:.3f}, {tabb.tolist()}; 20 starts: WCSS {f20.inertia_:.3f}; '
+      f'ARI between them {ari(fb.labels_, f20.labels_):.3f}')
+assert tabb.tolist() == [[59, 28, 0], [0, 43, 48]]
+assert r1(fb.inertia_, 2) == 1649.44 and r1(f20.inertia_, 2) == 1649.69 and r1(ari(fb.labels_, f20.labels_), 3) == 0.498
+# 2,000 single starts: local minima by how many cultivar 2 wines share the cluster of cultivar 3
+fam = {}
+for s in range(2000):
+    f = km(Z, 2, s, n_init=1)
+    c3 = np.bincount(f.labels_[y == 2], minlength=2).argmax()
+    cut = int(((f.labels_ == c3) & (y == 1)).sum())
+    fam[cut] = min(fam.get(cut, np.inf), f.inertia_)
+near = {c: v for c, v in fam.items() if v <= fb.inertia_ * 1.004}
+print('    local minima within 0.4% of the best WCSS, by cultivar 2 wines with cultivar 3:',
+      {c: round(float(v), 2) for c, v in sorted(near.items())})
+assert sorted(near) == [17, 20, 21, 22, 23, 28, 33, 39, 40, 42, 43, 45, 46]
+assert r1(max(near.values()), 2) == 1655.88 and r1(min(near.values()), 2) == 1649.44
+assert all(v > 1.1 * fb.inertia_ for c, v in fam.items() if c not in near)
+# stability measured against the best full-data partitions instead of the 20-start ones
+print('    bootstrap stability against the best-of-1,000 full-data clustering:')
+stab_best = {}
+for k in (2, 3, 4, 5):
+    ref = km(Z, k, n_init=1000).labels_
+    v = [ari(ref[idx], km(Z[idx], k, s).labels_)
+         for s, idx in ((s, np.random.default_rng(s).integers(0, n, n)) for s in range(50))]
+    stab_best[k] = (float(np.median(v)), float(np.quantile(v, 0.25)), float(np.quantile(v, 0.75)))
+    print(f'      k = {k}: median {stab_best[k][0]:.3f}, IQR {stab_best[k][1]:.3f}-{stab_best[k][2]:.3f}')
+assert [r1(stab_best[k][0], 3) for k in (2, 3, 4, 5)] == [0.652, 0.945, 0.806, 0.719]
+assert r1(stab_best[2][1], 3) == 0.530 and r1(stab_best[2][2], 3) == 0.906
+# lower WCSS found with more starts (the table's values are best found, not proven minima)
+more = {4: km(Z, 4, 7, n_init=300), 6: km(Z, 6, 7, n_init=300), 8: km(Z, 8, 1832, n_init=1)}
+for k, f in more.items():
+    print(f'    k = {k}: WCSS {f.inertia_:.2f} (table {best[k]:.1f}), mean silhouette {silhouette_score(Z, f.labels_):.3f}')
+assert [r1(more[k].inertia_, 2) for k in (4, 6, 8)] == [1168.61, 1033.31, 919.53]
+assert all(more[k].inertia_ < best[k] for k in (4, 6, 8))
+assert [r1(silhouette_score(Z, more[k].labels_), 3) for k in (4, 6, 8)] == [0.258, 0.199, 0.206]
+assert r1(f20.inertia_ - fb.inertia_, 2) == 0.25 and r1(100 * (f20.inertia_ - fb.inertia_) / fb.inertia_, 3) == 0.015
+# the drop after k = 3 is under a third of the drop to k = 3, for 1, 20 and 1,000 starts
+tss = float((Z ** 2).sum())
+for seq in (w1, w20, best):
+    assert seq[3] - seq[4] < (seq[2] - seq[3]) / 3
+sd2 = {k: (tss if k == 2 else best[k - 1]) - 2 * best[k] + best[k + 1] for k in (2, 3)}
+print(f'    second differences of the best WCSS: k = 2 {sd2[2]:.1f}, k = 3 {sd2[3]:.1f}')
+assert r1(sd2[2], 0) == 273 and r1(sd2[3], 0) == 277
 
 # Worked problem 3: the outlier list against the neighbor rank
 print('  WP3: five most isolated wines by distance to the k-th nearest other wine')
@@ -213,6 +261,10 @@ mg = names.index('magnesium')
 print('    magnesium of wines 70, 79, 96:', X[[69, 78, 95], mg].tolist(), 'largest four:', np.sort(X[:, mg])[-4:].tolist())
 assert X[[69, 78, 95], mg].tolist() == [151.0, 136.0, 162.0]
 assert np.sort(X[:, mg])[-4:].tolist() == [136.0, 139.0, 151.0, 162.0]
-# silhouette range: |b - a| <= max(a, b) for nonnegative a, b
+# silhouette range: |b - a| <= max(a, b) for nonnegative a, b; scikit-learn gives a one-point cluster s = 0
 assert np.all(np.abs(sil) <= 1)
+toy = np.array([[0.0], [0.1], [0.2], [5.0]])
+assert silhouette_samples(toy, np.array([0, 0, 0, 1]))[3] == 0
+# masking rule: a member of a group of g points has g - 1 others, so its k-th neighbor leaves the group iff k >= g
+assert set(tops[3]) == base5 and not ({70, 96} <= set(tops[2]))
 print('  review pass: all asserts passed')

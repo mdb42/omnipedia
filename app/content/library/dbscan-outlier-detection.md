@@ -170,7 +170,7 @@ The three problems prove three statements the article makes in passing and check
 | 0.40 | 6 | 0 |
 | 0.50 | 1 | 0 |
 
-At the chosen $\varepsilon = 0.35$ the plot places seven eruptions to the left of the threshold; six of them are border points and one is noise. Reading the plot as Ester et al. describe, with the points to the left counted as noise, overstates the noise by a factor of seven here and by more than three at every $\varepsilon$ from 0.25 up. The bound is tight only when no non-core point is near a core point.
+At the chosen $\varepsilon = 0.35$ the plot places seven eruptions to the left of the threshold; six of them are border points and one is noise. Reading the plot as Ester et al. describe, with the points to the left counted as noise, overstates the noise by a factor of seven here, and by a factor of more than three for every $\varepsilon$ from 0.25 to 0.35; at 0.40 and 0.50 there is no noise at all, while six and one points are non-core. The bound is exact only when no non-core point lies within $\varepsilon$ of a core point, that is, when there are no border points.
 
 ## Open questions
 
