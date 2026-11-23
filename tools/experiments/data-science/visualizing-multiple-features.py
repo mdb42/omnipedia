@@ -246,3 +246,9 @@ print(f'    eigenvector of the smallest eigenvalue: height {v0[W.index("height")
       f'{v0[W.index("weight")]:+.3f}, BMI {v0[W.index("bmi")]:+.3f}; their share of its squared length {share_hwb:.4f}')
 assert share_hwb > 0.999
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+hm, hw = H.hdl[H.sex == 1].mean(), H.hdl[H.sex == 2].mean()
+print(f'  HDL means on the {len(H)} adults with height: men {hm:.4f}, women {hw:.4f}')
+assert len(H) == 5099 and rh(hm, 1) == 48.2 and rh(hw, 1) == 57.7 and rh(hm - hw, 2) == -9.54
+print('  correction asserts passed')

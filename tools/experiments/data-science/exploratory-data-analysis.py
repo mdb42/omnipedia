@@ -222,3 +222,14 @@ assert wp1 == (0.559, 3091.0, 23.0, 864)
 assert wp2 == {'LOD/sqrt2': (0.245, 0.903, 3.68), 'LOD/2': (0.238, 0.901, 3.79), 'LOD': (0.253, 0.906, 3.57)}
 assert wp3 == (0.028, 0.049, 77, 66)
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+Wt = A[['weight', 'sex']].dropna()
+wm, ww = Wt.weight[Wt.sex == 1], Wt.weight[Wt.sex == 2]
+pooled_w = math.sqrt(((len(wm) - 1) * wm.var() + (len(ww) - 1) * ww.var()) / (len(Wt) - 2))
+dw = wm.mean() - ww.mean()
+print(f'  weight: men {wm.mean():.3f} (n {len(wm)}), women {ww.mean():.3f} (n {len(ww)}), difference {dw:.3f}, '
+      f'pooled sd {pooled_w:.3f}, difference / pooled sd {dw / pooled_w:.4f}, skewness {stats.skew(Wt.weight):.4f}')
+assert rh(wm.mean(), 1) == 88.2 and rh(ww.mean(), 1) == 77.1 and rh(dw, 1) == 11.2
+assert rh(pooled_w, 1) == 22.3 and rh(dw / pooled_w, 2) == 0.50 and rh(stats.skew(Wt.weight), 2) == 1.12
+print('  correction asserts passed')

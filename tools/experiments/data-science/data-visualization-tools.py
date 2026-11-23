@@ -128,3 +128,9 @@ assert wp3 == {'ang': [129.6, 52.2, 93.3, 84.9], 'bull': [0.13, 0.126, 0.329, 0.
                'cox': [0.474, 0.077, 0.246, 0.203]}
 assert rh(cox.max() / cox.min(), 1) == 6.2 and rh(s.max() / s.min(), 1) == 2.5
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+last_step = (r_[-1] - r_[-2]) / (ns[-1] - ns[-2])
+print(f'  rasterized file, last step: {last_step:.2f} bytes a point')
+assert rh(last_step, 1) == 9.6
+print('  correction asserts passed')

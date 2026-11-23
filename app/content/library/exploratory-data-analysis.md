@@ -11,7 +11,7 @@ This article presents a systematic routine for that first look at a dataset with
 
 ## What exploratory analysis is
 
-John Tukey gave the activity its name and its program. In *Exploratory Data Analysis* (1977) he described it as detective work: looking at data to see what they seem to say, with simple arithmetic and many pictures, before, and as a guide to, the formal work of estimating and testing. He contrasted it with **confirmatory** analysis, which tests a hypothesis stated in advance and quantifies the evidence, and he argued that both are needed (Tukey, 1980): exploration without confirmation finds patterns that may be chance, and confirmation without exploration tests the wrong hypotheses on data it has not understood.
+John Tukey gave the activity its name and its program. In *Exploratory Data Analysis* (1977) he compared it to detective work: looking at data to see what they seem to say, with simple arithmetic and many pictures, before, and as a guide to, the formal work of estimating and testing. He contrasted it with **confirmatory** analysis, which tests a hypothesis stated in advance and quantifies the evidence, and he argued that both are needed (Tukey, 1980): exploration without confirmation finds patterns that may be chance, and confirmation without exploration tests the wrong hypotheses on data it has not understood.
 
 In data science practice, exploration has three overlapping aims:
 
@@ -133,7 +133,7 @@ Exploration searches many views of the data for anything interesting, and some o
 
 Exploratory analysis is often presented as four steps: understand the data, identify relationships, describe shapes, and detect outliers and missing data. The routine here keeps those steps and adds two that such lists leave implicit: recording the question and the provenance of every column before starting, since several findings above can only be interpreted from the codebook, and looking at groups as well as pairs.
 
-**Example (a bimodal distribution that is not).** Body weight or height, pooled over men and women, is a common textbook example of a distribution with two peaks. It is not one: a mixture of two groups has two peaks only if their means are far enough apart relative to their spreads, more than twice the common standard deviation for equal groups, and for human height they are not ([[visualizing-one-feature|Visualizing Data with One Feature]] proves the condition and works it out on the NHANES heights). The classification of missing values as missing completely at random, at random, or not at random (MCAR, MAR, MNAR) belongs with the remedies and is covered in [[cleaning-data|Cleaning Data]].
+**Example (a bimodal distribution that is not).** Body weight or height, pooled over men and women, is a common textbook example of a distribution with two peaks. For height it is not one: a mixture of two groups has two peaks only if their means are far enough apart relative to their spreads, more than twice the common standard deviation for equal groups, and for human height they are not ([[visualizing-one-feature|Visualizing Data with One Feature]] proves the condition and works it out on the NHANES heights). Weight is further still from two peaks in this sample: men average 88.2 kg and women 77.1 kg, a difference of 11.2 kg, or 0.50 of the pooled standard deviation of 22.3 kg, far below the 2 that two equal normal groups would need. Weight is right-skewed (skewness 1.12), so the normal-mixture condition is only a guide for it. The classification of missing values as missing completely at random, at random, or not at random (MCAR, MAR, MNAR) belongs with the remedies and is covered in [[cleaning-data|Cleaning Data]].
 
 ## Worked problems
 
@@ -145,7 +145,7 @@ The problems test three judgments the routine makes: that the missing values are
 
 **Problem 2 (does the fill value below the detection limit matter?).** The laboratory reports values below its detection limit of 0.100 µg/L as $0.100/\sqrt{2}$. Recompute the median and geometric mean of blood cadmium for never and current smokers with the fill at $0.100/2$ and at $0.100$, and explain which summaries move.
 
-*Solution.* The median does not move at all: 0.240 µg/L for never smokers and 0.930 for current smokers under every fill. The reason is general. Only 9.3% of never smokers (291 of 3,128) are below the limit, fewer than half, so the median is an order statistic of measured values above 0.100; replacing the filled values by any numbers below 0.100 keeps them below the median and leaves its rank and value unchanged. The geometric mean uses every value, so it moves:
+*Solution.* The median does not move at all: 0.240 µg/L for never smokers and 0.930 for current smokers under every fill. The reason is general. Only 9.3% of never smokers (291 of 3,128) are below the limit, fewer than half, so the median is an order statistic of measured values above 0.100; replacing the filled values by any numbers at or below 0.100 keeps them below the median and leaves its rank and value unchanged. The geometric mean uses every value, so it moves:
 
 | Fill value (µg/L) | Never smokers, geometric mean | Current smokers | Ratio |
 |---|---|---|---|

@@ -278,3 +278,7 @@ assert rh(bw_l, 4) == 0.0882 and rh(mass_below_011, 4) == 0.0012
 assert rh(hc_h, 2) == 1.27 and rh(hc_h / scott, 2) == 0.71
 assert rh(hc_e, 2) == 0.83 and rh(hc_e / bw_e, 1) == 2.2
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+assert rh(lo_f, 2) == -1.27 and rh(hi_f, 2) == 7.89    # lower fence exactly -1.2745
+print('  correction asserts passed')

@@ -247,3 +247,8 @@ assert wp2 == {'dL': 1.88, 'share_L': 0.0003, 'Yb': 0.2385, 'Yo': 0.2204, 'ratio
 assert rh(adj['protanopia'], 1) == 27.6 and rh(adj['deuteranopia'], 1) == 40.5 and rh(adj['normal'], 1) == 76.5
 assert wp3 == {'t_up': 0.069, 'j1': 56.0, 'j2': 10.6, 'v1': 24.5, 'v2': 22.2}
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+pr = cvd['pure red/green']
+assert rh(pr['normal'], 1) == 170.6 and rh(pr['deuteranopia'], 1) == 27.8 and rh(pr['protanopia'], 1) == 65.9
+print('  correction asserts passed')

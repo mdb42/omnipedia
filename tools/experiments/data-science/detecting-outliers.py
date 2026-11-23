@@ -301,3 +301,18 @@ assert rh(1 / (1 - r ** 2), 2) == 5.54 and rh(zlim(11, 1), 2) == 3.02
 assert rh(z1 ** 2 + (-2 * r * z1 * z2) + z2 ** 2, 3) == 4.858
 assert rh(zlim(100, 9), 3) > 3 and zlim(100, 10) < 3
 print('  review-pass asserts passed')
+
+print('== Review corrections (Nov 2026)')
+sk_b, sk_w = stats.skew(Lx[:, 0]), stats.skew(Lx[:, 1])
+print(f'  log BMI skewness {sk_b:.4f}, log waist {sk_w:.4f}')
+assert rh(sk_b, 2) == 0.28 and rh(sk_w, 2) == 0.01
+# the exact expression for z^2 of k equal errors at value E, and its limit
+for k_ in (1, 2, 3):
+    rest = x0[k_:]
+    m0, Q0 = rest.mean(), ((rest - rest.mean()) ** 2).sum()
+    for E_ in (1e3, 1e6):
+        xe = np.concatenate([np.full(k_, E_), rest])
+        z_exact = zs(xe)[0] ** 2
+        formula = (19 * (20 - k_) ** 2 * (E_ - m0) ** 2 / 400) / (Q0 + k_ * (20 - k_) * (E_ - m0) ** 2 / 20)
+        assert abs(z_exact - formula) < 1e-9 * formula
+print('  correction asserts passed')
