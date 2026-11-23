@@ -20,6 +20,14 @@ hill_climbing_puzzles.py.
   - PUZZLE_EXAMPLE: a state at distance 12 that is a local minimum of h2 (the first in BFS
     order), with h1, h2 and the true distance of the state and of each neighbor.
 
+Submitted programs (January 2025)
+  - submission_replay: the submitted 8-queens program's rule (steepest descent, no sideways
+    moves, the first strictly best neighbor in column-then-row order) replayed from the five
+    starting boards listed in its report; every final board and final h must match the report.
+    The 8-puzzle configuration it chose by hand, under its goal (blank bottom-right) and move
+    order (blank up, down, left, right); the half-turn relabeling onto this article's goal; and
+    the sampling arithmetic for 1 success in 5 runs.
+
 Run: python tools/experiments/evolution/puzzles_examples.py
 """
 import random
@@ -345,6 +353,115 @@ def reference_pass(dist):
     print('  restart arithmetic checked')
 
 
+def submission_replay(dist):
+    print('\n== Submitted programs (January 2025)')
+
+    def climb_first(board):
+        board, h, steps = list(board), queens_h(board), 0
+        while h > 0:
+            best, best_h = None, h
+            for c in range(N):
+                for r in range(N):
+                    if r != board[c]:
+                        t = board.copy()
+                        t[c] = r
+                        if queens_h(t) < best_h:
+                            best, best_h = t, queens_h(t)
+            if best is None:
+                break
+            board, h, steps = best, best_h, steps + 1
+        return board, h, steps
+
+    # The report's Table I: start board, start h, final board, final h.
+    table = [([2, 5, 7, 4, 2, 4, 0, 6], 7, [2, 5, 7, 4, 1, 3, 0, 6], 1),
+             ([2, 3, 6, 1, 5, 2, 7, 3], 5, [2, 0, 6, 1, 5, 2, 7, 3], 2),
+             ([2, 6, 5, 1, 4, 0, 7, 7], 3, [2, 6, 5, 1, 4, 0, 7, 3], 1),
+             ([4, 3, 6, 2, 1, 4, 7, 7], 6, [0, 3, 6, 2, 1, 4, 7, 5], 2),
+             ([1, 5, 1, 6, 5, 0, 7, 1], 8, [2, 5, 1, 6, 0, 3, 7, 4], 0)]
+    for start, h0, final, hf in table:
+        end, h, steps = climb_first(start)
+        nb = [queens_h([r if i == c else end[i] for i in range(N)])
+              for c in range(N) for r in range(N) if r != end[c]]
+        print(f'  {start} h {h0} -> {end} h {h} in {steps} moves; best neighbor {min(nb)}')
+        assert queens_h(start) == h0 and end == final and h == hf
+        if h:
+            assert min(nb) == h          # every stuck run stopped on a plateau
+    # Counting pair by pair (same row, or same diagonal) gives the same h as the sum over
+    # lines: no pair of queens in different columns shares both a row and a diagonal.
+    rng = random.Random(1)
+    for _ in range(2000):
+        b = random_queens(rng)
+        pairs = sum((b[i] == b[j]) + (abs(b[i] - b[j]) == j - i)
+                    for i in range(N) for j in range(i + 1, N))
+        assert pairs == queens_h(b)
+
+    # The 8-puzzle configuration chosen by hand, under the submission's goal and move order.
+    goal = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+    def mis(s):
+        return sum(1 for i, t in enumerate(s) if t and t != goal[i])
+
+    def sub_neighbors(s):
+        b = s.index(0)
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            r, c = b // 3 + dr, b % 3 + dc
+            if 0 <= r < 3 and 0 <= c < 3:
+                t = list(s)
+                t[b], t[3 * r + c] = t[3 * r + c], 0
+                yield tuple(t)
+
+    s, path = (1, 2, 3, 4, 0, 6, 7, 5, 8), []
+    while mis(s):
+        best = None
+        for t in sub_neighbors(s):
+            if mis(t) < (mis(best) if best else mis(s)):
+                best = t
+        if best is None:
+            break
+        s = best
+        path.append(mis(s))
+    print(f'  8-puzzle, hand-picked state: h1 path {path}, goal reached {s == goal}')
+    assert path == [1, 0] and s == goal
+    # A half turn with each tile t relabeled 9 - t maps the submission's goal onto this
+    # article's goal (and back: the map is its own inverse) and preserves moves, h1 and h2.
+    def turn(s):
+        return tuple(0 if t == 0 else 9 - t for t in reversed(s))
+
+    def manhattan(s):
+        return sum(abs(i // 3 - (t - 1) // 3) + abs(i % 3 - (t - 1) % 3)
+                   for i, t in enumerate(s) if t)
+    assert turn(goal) == GOAL and turn(GOAL) == goal
+    m = turn((1, 2, 3, 4, 0, 6, 7, 5, 8))
+    assert dist[m] == 2 == h1(m) == h2(m)
+    for x in dist:
+        y = turn(x)
+        assert mis(y) == h1(x) and manhattan(y) == h2(x)
+        assert {turn(t) for t in neighbors(x)} == set(sub_neighbors(y))
+    print('  half-turn relabeling checked on all 181,440 states')
+
+    # Sampling: 1 success in 5 runs against the rerun's 14.68% (first ties, no sideways).
+    def cdf(x, n, p):
+        return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(x + 1))
+
+    def solve(f):
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if f(mid) else (mid, hi)
+        return hi
+    cp_lo = solve(lambda p: 1 - cdf(0, 5, p) >= 0.025)
+    cp_hi = solve(lambda p: cdf(1, 5, p) <= 0.025)
+    p = 0.1468
+    one = 5 * p * (1 - p) ** 4
+    late = (1 - p) ** 9
+    print(f'  1 of 5: Clopper-Pearson 95% {cp_lo:.2%} to {cp_hi:.2%};'
+          f' P(exactly 1 of 5 | p = 14.68%) {one:.1%}; P(first success at run 10 or later) {late:.0%}')
+    assert (round(cp_lo * 100, 1), round(cp_hi * 100, 1)) == (0.5, 71.6)
+    assert round(one * 100, 1) == 38.9 and round(late * 100) == 24
+
+
 if __name__ == '__main__':
     report_queens()
-    reference_pass(report_puzzle())
+    dist = report_puzzle()
+    reference_pass(dist)
+    submission_replay(dist)
