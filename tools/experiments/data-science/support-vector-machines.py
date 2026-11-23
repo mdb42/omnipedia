@@ -18,6 +18,12 @@
    training set, with and without standardization, against L2 logistic regression; the support
    vector bound on leave-one-out error checked on the training set.
 6. Three classes: wine data, one-versus-one SVMs, 10-fold CV accuracy.
+7. Review pass (Nov 2026), after the JSON is written: the worked problems. KKT groups and slack at
+   C = 1; the eight points without (1, 1) and the family of multipliers; Gram matrices of valid and
+   invalid kernels on the eight points and the factored RBF series; linear SVM against logistic
+   regression (default and tuned) on the 30 training sets, the lines each loss picks from 200,000
+   instances, and the best straight line, all scored by the exact line error. Every number is
+   asserted.
 Writes data/support-vector-machines.json for tools/figures/support-vector-machines.py.
 
 Run: python tools/experiments/data-science/support-vector-machines.py
@@ -254,3 +260,135 @@ for name, est in [('linear', make_pipeline(StandardScaler(), SVC(kernel='linear'
     print(f'  {name} SVM, C = 1, one-versus-one: 10-fold CV accuracy {s.mean():.3f}')
 
 save('support-vector-machines', out)
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+from scipy.spatial.distance import cdist  # noqa: E402
+from scipy.stats import norm  # noqa: E402
+from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
+from sklearn.svm import LinearSVC  # noqa: E402
+
+from dsdata import MIXTURE  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert rnd(np.linalg.norm(w), 4) == 0.9428 and rnd(2 / np.linalg.norm(w), 3) == 2.121
+assert rnd(soft[3]['primal'], 4) == rnd(soft[3]['dual'], 4) == 98.2343
+assert rnd(np.mean(reps['linear']), 4) == 0.2648 and rnd(np.mean(reps['rbf']), 4) == 0.2037
+assert comb(30 + 2, 2) == 496 and comb(256 + 4, 4) == 186_043_585
+
+# Worked problem 1: the soft-margin dual and its three groups, checked at C = 1 on breast cancer.
+# Stationarity in xi_i gives C - alpha_i - mu_i = 0, so 0 <= alpha_i <= C; mu_i xi_i = 0 and
+# alpha_i [y_i f(x_i) - 1 + xi_i] = 0 sort the points.
+print('Problem 1: KKT groups at C = 1')
+assert int(zero.sum()) == 277 and int(free.sum()) == 3 and int(bnd.sum()) == 99
+assert yf[zero].min() >= 1 - 1e-3 and rnd(yf[zero].min(), 3) == 1.042
+assert abs(yf[free] - 1).max() < 1e-3
+assert yf[bnd].max() <= 1 + 1e-3 and int(np.sum(yf[bnd] < 0)) == 37
+assert np.all(al <= 1 + 1e-9) and abs(np.sum(al * yb_tr)) < 1e-8
+xi = np.maximum(0, 1 - yf)
+assert abs(math.fsum(xi) - math.fsum(xi[bnd])) < 1e-6      # only the points with alpha = C have slack
+print(f'  total slack {math.fsum(xi):.4f}, all of it on the {int(bnd.sum())} points with alpha = C')
+assert rnd(math.fsum(xi), 2) == rnd(soft[3]['primal'] - 0.5 * soft[3]['norm'] ** 2, 2)
+
+# Worked problem 2: remove the support vector (1, 1) from the eight points.
+print('Problem 2: the eight points without (1, 1)')
+X7 = np.delete(Xt, 4, axis=0)
+y7 = np.delete(yt, 4)
+m7 = SVC(kernel='linear', C=1e8, tol=1e-10).fit(X7, y7)
+w7, b7 = m7.coef_[0], m7.intercept_[0]
+print(f'  w = {w7.round(6)}, b = {b7:.6f}, width {2 / np.linalg.norm(w7):.4f}')
+assert np.allclose(w7, [0.5, 0.5], atol=1e-6) and abs(b7 + 1.5) < 1e-6
+assert rnd(2 / np.linalg.norm(w7), 3) == 2.828 and rnd(4 / math.sqrt(2), 3) == 2.828
+yf7 = y7 * (X7 @ w7 + b7)
+assert np.allclose(np.sort(yf7)[:4], 1, atol=1e-6)      # (3,2), (2,3), (0,1), (1,0) on the margin
+# the family of multipliers: alpha(3,2) = alpha(1,0) = t, alpha(2,3) = alpha(0,1) = 1/4 - t
+for t in (0.0, 0.1, 0.125, 0.25):
+    i32, i23, i01, i10 = 0, 1, 4, 5        # rows of X7: (3,2), (2,3), ..., (0,1), (1,0), (0,0)
+    a7 = np.zeros(7)
+    a7[i32], a7[i10] = t, t
+    a7[i23], a7[i01] = 0.25 - t, 0.25 - t
+    assert np.allclose((a7 * y7) @ X7, [0.5, 0.5]) and abs(a7 @ y7) < 1e-12
+    assert abs((a7.sum() - 0.5 * 0.5) - 0.25) < 1e-12       # dual objective = primal 1/2 ||w||^2
+print('  every alpha in the family gives w = (1/2, 1/2) and dual objective 1/4')
+assert np.allclose(np.abs(m7.dual_coef_[0]).sum(), 0.5)
+
+# Worked problem 3: which functions are kernels. Gram matrices on the eight points.
+print('Problem 3: Gram matrices on the eight points')
+G8 = Xt @ Xt.T
+D8 = cdist(Xt, Xt, 'sqeuclidean')
+ev_poly = np.linalg.eigvalsh((1 + G8) ** 2)
+ev_rbf = np.linalg.eigvalsh(np.exp(-0.5 * D8))
+ev_dist = np.linalg.eigvalsh(np.sqrt(D8))
+Kt = np.tanh(G8 - 1)
+ev_tanh = np.linalg.eigvalsh(Kt)
+print(f'  smallest eigenvalues: (1 + x.z)^2 {ev_poly.min():.2e}, RBF (gamma 0.5) {ev_rbf.min():.4f}, '
+      f'distance {ev_dist.min():.3f}, tanh(x.z - 1) {ev_tanh.min():.3f}')
+assert ev_poly.min() > -1e-9 and np.sum(ev_poly > 1e-8) <= 6
+assert rnd(ev_rbf.min(), 3) == 0.153
+assert rnd(ev_dist.min(), 2) == -12.54 and rnd(ev_tanh.min(), 2) == -2.37
+assert rnd(math.tanh(-1), 4) == -0.7616 and Kt[7, 7] < 0          # K(0, 0) = tanh(-1) for the origin
+d_10_00 = math.sqrt(D8[5, 7])                                      # (0,1) and (0,0): distance 1
+assert d_10_00 == 1.0 and abs(np.linalg.det(np.sqrt(D8[np.ix_([5, 7], [5, 7])])) + 1) < 1e-12
+# the RBF factorization in two dimensions: exp(-g|x-z|^2) = e^{-g|x|^2} e^{-g|z|^2} sum (2g x.z)^k / k!
+xv, zv, g = np.array([1.0, 2.0]), np.array([3.0, 1.0]), 0.5
+series = math.exp(-g * xv @ xv) * math.exp(-g * zv @ zv) * math.fsum(
+    (2 * g * (xv @ zv)) ** k / factorial(k) for k in range(40))
+assert abs(series - math.exp(-g * np.sum((xv - zv) ** 2))) < 1e-14 and rnd(series, 4) == 0.0821
+
+# Worked problem 4: hinge against logistic on the simulated problem, same 30 training sets.
+print('Problem 4: linear SVM and logistic regression on the 30 training sets')
+C0, C1 = np.array(MIXTURE['centres'][0]), np.array(MIXTURE['centres'][1])
+S = MIXTURE['sd']
+
+
+def line_error(wv, bv):
+    """Exact error of 'class 1 when w.x + b > 0' on the mixture (each component projects to N(u.m, S))."""
+    nw = math.hypot(wv[0], wv[1])
+    u, t = wv / nw, -bv / nw
+    return 0.5 * (math.fsum(norm.sf((t - C0 @ u) / S)) / 3 + math.fsum(norm.cdf((t - C1 @ u) / S)) / 3)
+
+
+p4 = {'logistic, C = 1': [], 'logistic, C by CV': [], 'linear SVM, C by CV': [], 'exact SVM': [],
+      'exact logistic CV': [], '15-NN': []}
+for r in range(30):
+    Xr, yr = mixture_sample(100, np.random.default_rng(1000 + r))
+    lr1 = LogisticRegression().fit(Xr, yr)
+    p4['logistic, C = 1'].append(np.mean(lr1.predict(Xte) != yte))
+    lcv = GridSearchCV(LogisticRegression(), {'C': [0.001, 0.01, 0.1, 1, 10, 100]},
+                       cv=StratifiedKFold(10, shuffle=True, random_state=r)).fit(Xr, yr)
+    p4['logistic, C by CV'].append(np.mean(lcv.predict(Xte) != yte))
+    lb = lcv.best_estimator_
+    p4['exact logistic CV'].append(line_error(lb.coef_[0], lb.intercept_[0]))
+    sv = tuned(Xr, yr, 'linear', r).best_estimator_
+    p4['linear SVM, C by CV'].append(np.mean(sv.predict(Xte) != yte))
+    p4['exact SVM'].append(line_error(sv.coef_[0], sv.intercept_[0]))
+    p4['15-NN'].append(np.mean(KNeighborsClassifier(15).fit(Xr, yr).predict(Xte) != yte))
+p4m = {k: math.fsum(v) / len(v) for k, v in p4.items()}
+for k, v in p4m.items():
+    print(f'  {k:22s}: mean {v:.4f}')
+assert rnd(p4m['logistic, C = 1'], 4) == 0.2932 and rnd(p4m['logistic, C by CV'], 4) == 0.2907
+assert rnd(p4m['linear SVM, C by CV'], 4) == 0.2648 and rnd(p4m['exact SVM'], 4) == 0.2658
+assert rnd(p4m['15-NN'], 4) == 0.1977 and rnd(p4m['exact logistic CV'], 4) == 0.2923
+Xbig, ybig = mixture_sample(100_000, np.random.default_rng(99))
+lr_big = LogisticRegression(C=1e6, max_iter=1000).fit(Xbig, ybig)
+hinge_big = LinearSVC(C=1.0, loss='hinge', dual=True, max_iter=200_000, tol=1e-6).fit(Xbig, ybig)
+e_lr_big = line_error(lr_big.coef_[0], lr_big.intercept_[0])
+e_h_big = line_error(hinge_big.coef_[0], hinge_big.intercept_[0])
+print(f'  fitted to 200,000 instances: logistic line {e_lr_big:.4f}, hinge line {e_h_big:.4f}')
+assert rnd(e_lr_big, 4) == 0.2927 and rnd(e_h_big, 4) == 0.2676
+best = minimize(lambda v: line_error(np.array([math.cos(v[0]), math.sin(v[0])]), -v[1]),
+                [math.radians(317.2), -0.72], method='Nelder-Mead', options={'xatol': 1e-10, 'fatol': 1e-13})
+print(f'  best straight line {best.fun:.4f}')
+assert rnd(best.fun, 4) == 0.2337
+assert rnd(e_lr_big - e_h_big, 4) == 0.0251
+assert rnd(p4m['exact logistic CV'] - p4m['exact SVM'], 4) == 0.0265
+assert rnd(p4m['logistic, C = 1'] - p4m['logistic, C by CV'], 4) == 0.0025

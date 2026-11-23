@@ -20,6 +20,10 @@
    seeds 0-19), compared with logistic regression.
 6. Weighted votes on real data: 10-fold CV accuracy against k for equal and distance weights on
    the wine and breast cancer data; how the k = 101 equal vote classifies each cultivar.
+7. Review pass (Nov 2026), after the JSON is written: the pair-sum identity behind equal shares
+   after standardizing; worked problems on the median nearest distance d(p, N), on inverting the
+   Cover-Hart bound (with Var r*(X) on the mixture), and on the 101-neighborhoods of cultivar 3
+   wines in the cross-validation folds. Every number is asserted.
 Writes data/k-nearest-neighbors.json for tools/figures/k-nearest-neighbors.py.
 
 Run: python tools/experiments/data-science/k-nearest-neighbors.py
@@ -289,3 +293,103 @@ for c in range(3):
           f'{np.bincount(pw[yw == c], minlength=3).tolist()}')
 
 save('k-nearest-neighbors', out)
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert rnd(share[jp], 4) == 0.9977 and rnd(sc['raw'], 3) == 0.675 and rnd(sc['standardized'], 3) == 0.961
+assert rnd(rstar, 4) == 0.1816 and rnd(asym, 4) == 0.2505 and rnd(2 * rstar * (1 - rstar), 4) == 0.2972
+assert ks[best] == 21 and rnd(mean_te[best], 4) == 0.1987
+
+# Standardized inputs contribute equally: sum over pairs (a_i - a_k)^2 = n * sum_i (a_i - abar)^2.
+for j in range(13):
+    a = Xw[:, j]
+    lhs = math.fsum(((a[:, None] - a[None, :])[iu]) ** 2)
+    rhs = len(a) * math.fsum((a - a.mean()) ** 2)
+    assert abs(lhs - rhs) < 1e-6 * rhs
+print('pair-sum identity sum_{i<k} (a_i - a_k)^2 = n sum (a_i - abar)^2 holds for all 13 inputs')
+
+# Worked problem 1: the median distance from the centre of the unit ball to the nearest of N points.
+# P(|X| > r) = 1 - r^p, so P(nearest > r) = (1 - r^p)^N; the median solves (1 - r^p)^N = 1/2.
+print('Problem 1: median nearest distance d(p, N) = (1 - (1/2)^(1/N))^(1/p)')
+N1 = 500
+frac = 1 - 0.5 ** (1 / N1)
+print(f'  1 - (1/2)^(1/500) = {frac:.7f}; ln 2 / 500 = {math.log(2) / N1:.7f}')
+assert rnd(frac, 7) == 0.0013853 and rnd(math.log(2) / N1, 7) == 0.0013863
+for p, val in ((2, 0.037), (10, 0.518), (100, 0.936)):
+    d = frac ** (1 / p)
+    assert rnd(d, 3) == val and abs(d - dpn[p][0]) < 1e-12
+    # the median nearest point leaves fraction frac of the ball's volume inside it
+    assert abs(d ** p - frac) < 1e-15
+for p, val in ((2, 0.037), (10, 0.516), (100, 0.937)):
+    assert rnd(dpn[p][1], 3) == val
+
+# Worked problem 2: inverting the Cover-Hart bound. R <= 2R*(1 - R*) with R* <= 1/2 gives
+# R* >= (1 - sqrt(1 - 2R)) / 2; and R* <= R.
+print('Problem 2: lower bounds on the Bayes error from the asymptotic 1-NN error')
+
+
+def lower(Rv):
+    return (1 - math.sqrt(1 - 2 * Rv)) / 2
+
+
+for Rv, val in ((0.10, 0.0528), (asym, 0.1468)):
+    lo = lower(Rv)
+    assert rnd(lo, 4) == val and abs(2 * lo * (1 - lo) - Rv) < 1e-12
+    print(f'  R = {Rv:.4f}: R* >= {lo:.4f}')
+rs_grid = np.minimum(eta, 1 - eta)
+Er2 = np.sum(px * rs_grid ** 2) * h * h
+var_r = Er2 - rstar ** 2
+print(f'  Var r*(X) = {var_r:.4f}; (2R*(1 - R*) - R)/2 = {(2 * rstar * (1 - rstar) - asym) / 2:.4f}')
+assert abs(var_r - (2 * rstar * (1 - rstar) - asym) / 2) < 1e-9 and rnd(var_r, 4) == 0.0233
+assert rnd(math.sqrt(var_r), 3) == 0.153
+lo_fin = lower(ch[100][0])
+print(f'  plugging in the 100-per-class 1-NN error {ch[100][0]:.4f} gives {lo_fin:.4f}')
+assert rnd(lo_fin, 4) == 0.1567
+
+# Worked problem 3: why the equal vote with k = 101 loses cultivar 3, and the weighted vote keeps it.
+print('Problem 3: the 101-neighborhoods of cultivar 3 wines in the cross-validation folds')
+recs = []
+for tr, te in skf.split(Xw, yw):
+    scl = StandardScaler().fit(Xw[tr])
+    A_, B_ = scl.transform(Xw[tr]), scl.transform(Xw[te])
+    Dq = cdist(B_, A_)
+    o = np.argsort(Dq, axis=1)[:, :101]
+    n3 = int(np.sum(yw[tr] == 2))
+    for i, t in enumerate(te):
+        if yw[t] != 2:
+            continue
+        lab = yw[tr][o[i]]
+        cnt = np.bincount(lab, minlength=3)
+        wts = np.array([math.fsum(1 / Dq[i, o[i]][lab == c]) for c in range(3)])
+        recs.append({'n3': n3, 'cnt': cnt, 'w': wts, 'eq': int(np.argmax(cnt)), 'wt': int(np.argmax(wts)),
+                     'near10': int(np.sum(lab[:10] == 2))})
+n3s = sorted({r['n3'] for r in recs})
+eq = np.array([r['eq'] for r in recs])
+wt = np.array([r['wt'] for r in recs])
+print(f'  cultivar 3 wines in a training fold: {n3s}; equal votes {np.bincount(eq, minlength=3).tolist()}, '
+      f'weighted {np.bincount(wt, minlength=3).tolist()}')
+assert n3s == [43, 44] and np.bincount(eq, minlength=3).tolist() == [1, 20, 27]
+assert np.bincount(wt, minlength=3).tolist() == [0, 1, 47]
+mis = eq != 2
+C_ = np.array([r['cnt'] for r in recs])
+print(f'  misclassified ({mis.sum()}): mean counts {C_[mis].mean(0).round(1)}, cultivar 3 count from '
+      f'{C_[mis, 2].min()} to {C_[mis, 2].max()}; correct: from {C_[~mis, 2].min()} to {C_[~mis, 2].max()}')
+assert mis.sum() == 21 and [rnd(v, 1) for v in C_[mis].mean(0)] == [15.6, 43.5, 41.9]
+assert C_[mis, 2].min() == 37 and C_[mis, 2].max() == 44 and C_[~mis, 2].min() == 42
+near = np.array([r['near10'] for r in recs])[mis]
+W_ = np.array([r['w'] for r in recs])[mis]
+shr = W_[:, 2] / W_.sum(1)
+print(f'  among them: cultivar 3 among the 10 nearest, median {np.median(near):g}, min {near.min()}; '
+      f'cultivar 3 share of weight {shr.min():.3f} to {shr.max():.3f}; weighted vote right for {np.sum(wt[mis] == 2)}')
+assert np.median(near) == 10 and near.min() == 5
+assert rnd(shr.min(), 3) == 0.400 and rnd(shr.max(), 3) == 0.581 and np.sum(wt[mis] == 2) == 20
