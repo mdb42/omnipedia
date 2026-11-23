@@ -942,7 +942,7 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # (41,000,000); variance, unbiased variance estimate and interval coverage (42,000,000);
                                          # majority votes drawn without replacement (43,000,000); exponentiated power law and
                                          # beta-binomial fit of MATH coverage; worked problems. Either Python (NumPy, SciPy),
-                                         # about 3 min; writes data/pass-at-k.json
+                                         # 3 to 6 min; writes data/pass-at-k.json
     effect-sizes.py                      # NHANES SBP by sex (lmdata): d, g, noncentral-t interval, J(m) table, bias and
                                          # coverage (51,000,000); A, De Jong GA runs (evolution/dejong_ga.run, seeds 0-29),
                                          # DeLong intervals and their coverage (52,000,000); threshold conversions; r and
