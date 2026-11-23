@@ -14,8 +14,8 @@ seeded synthetic "checkerboard" data set for the greedy-stopping example.
 5. Cost-complexity pruning chosen by cross-validation: a large tree (min_samples_leaf=5) on all 442,
    its pruning path, and 10-fold CV (KFold shuffled, random_state=0, the folds of
    multiple-linear-regression.py) over the path's alphas: training and CV MSE by tree size.
-6. Honest 10-fold CV R squared (same folds), with alpha chosen inside each training fold by an
-   inner 5-fold CV, against a depth-2 tree, the large and fully grown trees, and linear regression.
+6. Honest 10-fold CV R squared (same folds): inside each training fold a large tree is grown, its own
+   pruning path computed and alpha chosen from it by an inner 5-fold CV; against a depth-2 tree, the large and fully grown trees, and linear regression.
 7. Greedy short-sightedness: a seeded checkerboard, y = 10 + 5 sign(x1 x2) + N(0, 1), where the best
    first split removes almost nothing; trees of depth 1 to 6, and a large tree pruned by CV, scored
    on 2,000 fresh test points.
@@ -27,6 +27,7 @@ import os
 import sys
 
 import numpy as np
+from sklearn.base import BaseEstimator, RegressorMixin, ClassifierMixin, clone
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import KFold, GridSearchCV, cross_val_score
 from sklearn.tree import DecisionTreeRegressor
@@ -54,6 +55,42 @@ def scan(x, yy):
         L, R = yy[x <= s], yy[x > s]
         rows.append((s, len(L), len(R), L.mean(), R.mean(), rss(L), rss(R), rss(L) + rss(R)))
     return rows
+
+
+class PruneByCV(BaseEstimator):
+    """Algorithm 8.1 of James et al. (2021) as one estimator: grow a large tree on the data it is given, compute
+    THAT tree's cost-complexity pruning path, choose alpha from the path by an inner cross-validation, and refit.
+    Used inside an outer cross-validation, every step is repeated within each outer training fold (review pass,
+    Nov 2026; the first version took the candidate alphas from the full-data path)."""
+
+    def __init__(self, base=None, inner=None, scoring='mse'):
+        self.base, self.inner, self.scoring = base, inner, scoring
+
+    def fit(self, X, y):
+        alphas = clone(self.base).cost_complexity_pruning_path(X, y).ccp_alphas[:-1]
+        best, best_a = -np.inf, None
+        for a in alphas:
+            sc = []
+            for tr, te in self.inner.split(X, y):
+                pr = clone(self.base).set_params(ccp_alpha=a).fit(X[tr], y[tr]).predict(X[te])
+                sc.append(-((pr - y[te]) ** 2).mean() if self.scoring == 'mse' else (pr == y[te]).mean())
+            s_ = float(np.mean(sc))
+            if s_ > best:  # the first of tied alphas, as GridSearchCV does
+                best, best_a = s_, a
+        self.alpha_ = best_a
+        self.tree_model_ = clone(self.base).set_params(ccp_alpha=best_a).fit(X, y)
+        return self
+
+    def predict(self, X):
+        return self.tree_model_.predict(X)
+
+
+class PruneByCVRegressor(RegressorMixin, PruneByCV):
+    pass
+
+
+class PruneByCVClassifier(ClassifierMixin, PruneByCV):
+    pass
 
 
 print('=== 1. Eight patients by hand ===')
@@ -244,10 +281,9 @@ for k in range(best_tree.tree_.node_count):
 out['prune_cv'] = {'alphas': alphas.tolist(), 'leaves': leaves_at, 'cv': cv_mse.tolist(), 'cv_se': cv_se.tolist(),
                    'train': tr_mse, 'best': ib, 'one_se': i1}
 
-print('\n=== 6. 10-fold CV R squared on all 442 (alpha chosen inside each fold) ===')
+print('\n=== 6. 10-fold CV R squared on all 442 (path and alpha computed inside each fold) ===')
 inner = KFold(5, shuffle=True, random_state=1)
-gs = GridSearchCV(DecisionTreeRegressor(min_samples_leaf=5, random_state=0), {'ccp_alpha': alphas}, cv=inner,
-                  scoring='neg_mean_squared_error')
+gs = PruneByCVRegressor(DecisionTreeRegressor(min_samples_leaf=5, random_state=0), inner, 'mse')
 cv_tree = cross_val_score(gs, X, y, cv=kf, scoring='r2')
 cv_lin = cross_val_score(LinearRegression(), X, y, cv=kf, scoring='r2')
 cv_d2 = cross_val_score(DecisionTreeRegressor(max_depth=2, random_state=0), X, y, cv=kf, scoring='r2')
@@ -325,7 +361,7 @@ assert rhu(1 - total2 / r0, 3) == 0.854
 assert rhu(r2_d2, 3) == 0.433 and int(round(tss)) == 2621009
 assert [round(v * n) for v in path.ccp_alphas] == [0, 148351, 223382, 764133]
 assert len(pp.ccp_alphas) == 57 and big.get_n_leaves() == 69 and leaves_at[ib] == 4 and leaves_at[i1] == 3
-assert rhu(float(cv_tree.mean()), 3) == 0.342 and rhu(float(cv_lin.mean()), 3) == 0.484
+assert rhu(float(cv_lin.mean()), 3) == 0.484
 
 # Problem 1: weakest-link pruning finds the exact minimizer of C_alpha. Bottom-up dynamic programming
 # computes, for any alpha, the smallest cost any subtree can have; compare it with the cost of the
@@ -398,16 +434,24 @@ P2 = {'median': float(np.median(first_share)), 'max': float(first_share.max()), 
 # Problem 3: what the nested cross-validation chose in each outer fold
 print('-- Problem 3: the alpha chosen inside each outer fold --')
 cvres = cross_validate(gs, X, y, cv=kf, scoring='r2', return_estimator=True)
-chosen = [int(e.best_estimator_.get_n_leaves()) for e in cvres['estimator']]
+chosen = [int(e.tree_model_.get_n_leaves()) for e in cvres['estimator']]
 fold_r2 = cvres['test_score']
 print(f'leaves chosen in the ten outer folds: {chosen}; outer R^2 by fold {[round(v, 3) for v in fold_r2]}; '
       f'mean {fold_r2.mean():.3f}')
-assert rhu(float(fold_r2.mean()), 3) == 0.342
-assert chosen == [7, 5, 5, 5, 5, 5, 6, 6, 6, 5]
+assert rhu(float(fold_r2.mean()), 3) == 0.332 and rhu(float(cv_tree.mean()), 3) == 0.332
+assert chosen == [6, 4, 5, 5, 6, 6, 6, 8, 5, 4]
+# the first version took the candidate alphas from the pruning path of the tree grown on all 442 patients;
+# that shortcut gives 0.342 and the sizes 7, 5, 5, 5, 5, 5, 6, 6, 6, 5
+gs_old = GridSearchCV(DecisionTreeRegressor(min_samples_leaf=5, random_state=0), {'ccp_alpha': alphas}, cv=inner,
+                      scoring='neg_mean_squared_error')
+old = cross_validate(gs_old, X, y, cv=kf, scoring='r2', return_estimator=True)
+old_sizes = [int(e.best_estimator_.get_n_leaves()) for e in old['estimator']]
+print(f'with the full-data alpha grid: R^2 {old["test_score"].mean():.3f}, sizes {old_sizes}')
+assert rhu(float(old['test_score'].mean()), 3) == 0.342 and old_sizes == [7, 5, 5, 5, 5, 5, 6, 6, 6, 5]
 sd_f = float(fold_r2.std(ddof=1))
 print(f'fold R^2 standard deviation {sd_f:.3f}, standard error of the mean {sd_f / np.sqrt(10):.3f}')
-assert rhu(sd_f, 3) == 0.132 and rhu(sd_f / np.sqrt(10), 3) == 0.042
+assert rhu(sd_f, 3) == 0.151 and rhu(sd_f / np.sqrt(10), 3) == 0.048
 assert leaves_at[[i for i in range(len(alphas)) if leaves_at[i] == 7][0]] == 7 and rhu(float(cv_mse[leaves_at.index(7)]), 0) == 3985
 assert rhu(float(cv_mse[ib]), 0) == 3868 and rhu(float(1 - cv_mse[ib] / (rss(y) / n)), 3) == 0.348
-assert rhu(float(fold_r2.min()), 3) == 0.124 and rhu(float(fold_r2.max()), 3) == 0.565
+assert rhu(float(fold_r2.min()), 3) == 0.062 and rhu(float(fold_r2.max()), 3) == 0.604
 P3 = {'chosen': chosen, 'r2': fold_r2.tolist()}

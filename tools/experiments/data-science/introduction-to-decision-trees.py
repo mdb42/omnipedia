@@ -233,6 +233,11 @@ assert diff_full == 0 and diff_d2 == 0 and tot == 569
 gap_cut = Fraction(1679, 100) + Fraction(5, 1000) - Fraction(Decimal(str(np.sqrt(17.77 * 17.82) - 1)))
 print(f'raw midpoint minus back-transformed cut: {float(gap_cut):.7f}')
 assert rhu(gap_cut, 6) == 0.000018
+# scikit-learn holds inputs in single precision and treats values within 1e-7 as equal (FEATURE_THRESHOLD)
+gaps_raw = min(float(np.diff(np.unique(X[:, j].astype(np.float32))).min()) for j in range(X.shape[1]))
+gaps_log = min(float(np.diff(np.unique(np.log1p(X[:, j]).astype(np.float32))).min()) for j in range(X.shape[1]))
+print(f'closest adjacent values in single precision: raw {gaps_raw:.2e}, log(1 + x) {gaps_log:.2e}')
+assert 9e-7 < gaps_raw < 1.1e-6 and 9e-7 < gaps_log < 1.1e-6
 P1 = {'diff_full': diff_full, 'diff_d2': diff_d2, 'back': back, 'lo': float(lo), 'hi': float(hi)}
 
 # Problem 2: the best depth-2 tree by training errors, found by exhaustive search, against the

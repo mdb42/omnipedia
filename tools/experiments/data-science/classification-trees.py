@@ -16,7 +16,7 @@ scikit-learn's load_breast_cancer: 569 tumors, 30 measurements).
    and 10-fold stratified CV accuracy (StratifiedKFold shuffled, random_state=0) by depth for the
    Gini and entropy criteria.
 5. Breast cancer: cost-complexity pruning path of the fully grown tree, 10-fold stratified CV accuracy
-   along it, and an honest outer CV accuracy with alpha chosen inside each fold.
+   along it, and an honest outer CV accuracy with the path and alpha computed inside each fold.
 6. Categorical inputs: the number of binary splits of q categories, and a check on 1,000 random
    two-class problems that ordering the categories by their class-1 proportion finds the best Gini split.
 Writes data/classification-trees.json for tools/figures/classification-trees.py.
@@ -28,8 +28,9 @@ import os
 import sys
 
 import numpy as np
+from sklearn.base import BaseEstimator, RegressorMixin, ClassifierMixin, clone
 from sklearn.datasets import load_breast_cancer, load_wine
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.tree import DecisionTreeClassifier
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -73,6 +74,42 @@ def split_table(x, yy, K=2):
                      'gini': (nl * gini(cl) + nr * gini(cr)) / n,
                      'ent': (nl * entropy(cl) + nr * entropy(cr)) / n})
     return rows
+
+
+class PruneByCV(BaseEstimator):
+    """Algorithm 8.1 of James et al. (2021) as one estimator: grow a large tree on the data it is given, compute
+    THAT tree's cost-complexity pruning path, choose alpha from the path by an inner cross-validation, and refit.
+    Used inside an outer cross-validation, every step is repeated within each outer training fold (review pass,
+    Nov 2026; the first version took the candidate alphas from the full-data path)."""
+
+    def __init__(self, base=None, inner=None, scoring='mse'):
+        self.base, self.inner, self.scoring = base, inner, scoring
+
+    def fit(self, X, y):
+        alphas = clone(self.base).cost_complexity_pruning_path(X, y).ccp_alphas[:-1]
+        best, best_a = -np.inf, None
+        for a in alphas:
+            sc = []
+            for tr, te in self.inner.split(X, y):
+                pr = clone(self.base).set_params(ccp_alpha=a).fit(X[tr], y[tr]).predict(X[te])
+                sc.append(-((pr - y[te]) ** 2).mean() if self.scoring == 'mse' else (pr == y[te]).mean())
+            s_ = float(np.mean(sc))
+            if s_ > best:  # the first of tied alphas, as GridSearchCV does
+                best, best_a = s_, a
+        self.alpha_ = best_a
+        self.tree_model_ = clone(self.base).set_params(ccp_alpha=best_a).fit(X, y)
+        return self
+
+    def predict(self, X):
+        return self.tree_model_.predict(X)
+
+
+class PruneByCVRegressor(RegressorMixin, PruneByCV):
+    pass
+
+
+class PruneByCVClassifier(ClassifierMixin, PruneByCV):
+    pass
 
 
 print('=== 1. Challenger by hand ===')
@@ -203,8 +240,7 @@ ib = int(np.argmax(cv_acc))
 for i in range(len(alphas)):
     print(f'  alpha {alphas[i]:.5f}  leaves {leaves[i]:3d}  CV accuracy {cv_acc[i]:.3f} (SE {cv_se[i]:.3f})')
 print(f'best CV accuracy {cv_acc[ib]:.3f} at {leaves[ib]} leaves (alpha {alphas[ib]:.5f}); unpruned {cv_acc[0]:.3f}')
-gs = GridSearchCV(DecisionTreeClassifier(random_state=0), {'ccp_alpha': alphas},
-                  cv=StratifiedKFold(5, shuffle=True, random_state=1))
+gs = PruneByCVClassifier(DecisionTreeClassifier(random_state=0), StratifiedKFold(5, shuffle=True, random_state=1), 'acc')
 outer = cross_val_score(gs, Xb, yb, cv=skf)
 print(f'honest outer 10-fold CV accuracy of "grow, then prune by inner CV": {outer.mean():.3f}; '
       f'fully grown tree {cross_val_score(DecisionTreeClassifier(random_state=0), Xb, yb, cv=skf).mean():.3f}')
@@ -265,7 +301,12 @@ assert rhu(Fraction(13, 19) * fgini([10, 3]), 4) == 0.2429
 assert rhu(fgini([59, 71, 48]), 4) == 0.6583
 assert rhu(Fraction(57, 59), 3) == 0.966 and rhu(Fraction(164, 178), 3) == 0.921
 assert sorted(temp[yi == 1])[:4] == [53.0, 57.0, 58.0, 63.0] and len(np.unique(temp)) == 16
-assert leaves[ib] == 13 and rhu(float(cv_acc[ib]), 3) == 0.937 and rhu(float(outer.mean()), 3) == 0.931
+assert leaves[ib] == 13 and rhu(float(cv_acc[ib]), 3) == 0.937 and rhu(float(outer.mean()), 3) == 0.933
+# the first version took the candidate alphas from the full-data path, which gave 0.931
+from sklearn.model_selection import GridSearchCV  # noqa: E402
+outer_old = cross_val_score(GridSearchCV(DecisionTreeClassifier(random_state=0), {'ccp_alpha': alphas},
+                                         cv=StratifiedKFold(5, shuffle=True, random_state=1)), Xb, yb, cv=skf)
+assert rhu(float(outer_old.mean()), 3) == 0.931
 
 # Gini and entropy do not rank all splits alike: count the pairs of root thresholds they order differently
 print('-- Problem 2: where Gini and entropy disagree on the Challenger thresholds --')
