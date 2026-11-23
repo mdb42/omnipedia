@@ -212,6 +212,9 @@ assert f'{c_mpl[1]:.2f} {c_mpl[0]:.3f}' == '100.09 0.527' and f'{c_np[1]:.2f} {c
 print(f'dropped: mean age {dropped.age.mean():.1f}, mean sbp {dropped.sbp.mean():.1f}')
 assert f'{dropped.age.mean():.1f} {dropped.sbp.mean():.1f}' == '64.3 143.4'
 assert dropped.age.mean() > only_sbp.age.mean() and dropped.sbp.mean() > only_sbp.sbp.mean()
+pred = c_mpl[1] + c_mpl[0] * dropped.age.mean()
+print(f'mean age of the 5,247: {only_sbp.age.mean():.2f}; first line at age {dropped.age.mean():.1f}: {pred:.2f}')
+assert f'{only_sbp.age.mean():.2f}' == '49.87' and f'{pred:.2f}' == '133.95' and dropped.sbp.mean() > pred + 5
 import subprocess  # noqa: E402
 fig_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'figures')
 code = ('import sys, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; '

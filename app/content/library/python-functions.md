@@ -190,7 +190,7 @@ Python stores the annotations, `double.__annotations__` is `{'x': int, 'return':
 
 ## Functions in analysis code
 
-The rules above suggest a few habits that make analysis code easier to trust. Write a function as soon as the same computation appears twice, and give it the rule that varies as a parameter, as `drop_zero` above, rather than copying the code with a change. Prefer functions that take their inputs as arguments and return new results to functions that modify their arguments or global variables. Use `None` for mutable defaults. Put the assumptions in the docstring. And move functions that a notebook relies on into a module, where they can be imported, reused and tested; Pimentel et al. (2019), in their study of 1.4 million notebooks, recommend exactly this, observing that most notebook authors do not extract code into modules, which "hinders the reuse and test of the notebooks".
+The rules above suggest a few habits that make analysis code easier to trust. Write a function as soon as the same computation appears twice, and give it the rule that varies as a parameter, as `drop_zero` above, rather than copying the code with a change. Prefer functions that take their inputs as arguments and return new results to functions that modify their arguments or global variables. Use `None` for mutable defaults. Put the assumptions in the docstring. And move functions that a notebook relies on into a module, where they can be imported, reused and tested; Pimentel et al. (2019), in their study of 1.4 million notebooks from GitHub (1,159,166 after duplicates were removed), recommend exactly this, observing that most notebook authors do not extract code into modules, which "hinders the reuse and test of the notebooks".
 
 ## Worked problems
 

@@ -176,3 +176,9 @@ assert int(srt.loc[0, 'seqn']) == 93705 and srt.loc[0, 'sbp'] == 202.0 and len(s
 assert int(age[sys1.reindex(age.index).notna()].min()) == 8
 print('True | pd.NA ->', True | pd.NA, '| False & pd.NA ->', False & pd.NA, '| True & pd.NA ->', True & pd.NA)
 assert (True | pd.NA) is True and (False & pd.NA) is False and (True & pd.NA) is pd.NA
+adj = pd.Series(range(5), index=[3, 0, 0, 1, 2])
+print('adjacent duplicate 0 in [3, 0, 0, 1, 2]: loc[0:2] rows', len(adj.loc[0:2]))
+assert len(adj.loc[0:2]) == 4
+assert int(dup.index.get_indexer_for([0]).tolist() == [0, 21]) == 1
+print('np.nan != np.nan:', np.nan != np.nan)
+assert (np.nan != np.nan) and not (np.nan == np.nan)

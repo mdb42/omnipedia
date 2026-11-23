@@ -221,3 +221,25 @@ if os.path.exists(py311):
                        capture_output=True, text=True).stdout.strip()
     print('Python 3.11 interpreter:', o)
     assert o.endswith('0.9999999999999999')
+
+print('\n-- Review fixes --')
+
+
+def half_even_error(a, L):
+    return sum((Fraction(round(k + 0.5)) - (k + Fraction(1, 2)) for k in range(a, a + L)), Fraction(0))
+
+
+for a in range(10):
+    for L in range(1, 41):
+        e = half_even_error(a, L)
+        expect = 0 if L % 2 == 0 else (Fraction(-1, 2) if a % 2 == 0 else Fraction(1, 2))
+        assert e == expect, (a, L, e)
+        assert sum((Fraction(int(half_up(k + Fraction(1, 2), 0))) - (k + Fraction(1, 2)) for k in range(a, a + L)),
+                   Fraction(0)) == Fraction(L, 2)
+assert half_even_error(0, 3) == Fraction(-1, 2) and half_even_error(0, 100) == 0
+print('half-even total error: 0 for even L, -1/2 (a even) or +1/2 (a odd) for odd L; half up L/2: checked a = 0..9, L = 1..40')
+slots = (sys.getsizeof(ids) - sys.getsizeof([])) // 8
+print('comprehension list of', len(ids), 'ids:', sys.getsizeof(ids), 'bytes =', slots, 'slots; tolist():',
+      sys.getsizeof(adults.seqn.astype(int).tolist()), 'bytes')
+assert slots == 5888 and sys.getsizeof(lst) == sys.getsizeof(ids) == 47160
+assert sys.getsizeof(adults.seqn.astype(int).tolist()) == 44320

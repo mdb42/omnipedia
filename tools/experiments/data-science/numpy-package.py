@@ -266,3 +266,8 @@ assert 150_000 < B_needed < 156_000
 assert int(sq32.max()) == 2010003344 and wrapped_total / 2 ** 31 > 2700 and wrapped_total / 2 ** 31 < 2850
 assert abs(kAc - ageX.std(ddof=0)) < 1e-9
 assert abs(float(abs(naive32 - var_exact) / var_exact) - 1.24e-5) < 0.01e-5
+print('\n-- Review fixes --')
+assert f'{kA:.3f}' == '152.375' and f'{kAtA:.1f}' == '23218.2' and f'{kA ** 2:.1f}' == '23218.2'
+assert half_up(err_a, 3) == '-419.356' and half_up(err_b, 3) == '-329.651' and half_up(err_a - err_b, 3) == '-89.704'
+assert sys.getsizeof(sbp_list) == 47160 and (sys.getsizeof(sbp_list) - sys.getsizeof([])) // 8 == 5888
+print('kappa 152.375, squared 23218.2; errors -419.356, -329.651, total -89.704; list of', len(sbp_list), 'floats has 5,888 slots')

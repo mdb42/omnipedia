@@ -141,3 +141,22 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(lines) == 4                                   # the file ran twice: as pandas, then as __main__
     assert lines[0].startswith('running pandas') and lines[2].startswith('running __main__')
     assert lines[1] == lines[3] == 'False' and tmp in lines[0]
+
+print('\n-- Review fixes: pins in the production requirements.txt --')
+req = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'requirements.txt')
+with open(req) as f:
+    pins = [ln.split('==')[0].strip() for ln in f if '==' in ln and not ln.lstrip().startswith('#')]
+print(len(pins), 'pinned with ==:', pins)
+assert len(pins) == 11
+import importlib  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    with open(os.path.join(tmp, 'my-mod.py'), 'w') as f:
+        f.write('X = 1\n')
+    sys.path.insert(0, tmp)
+    assert importlib.import_module('my-mod').X == 1   # importlib can load a hyphenated name
+    sys.path.remove(tmp)
+    try:
+        compile('import my-mod', '<s>', 'exec')
+        raise AssertionError('import statement accepted a hyphen')
+    except SyntaxError:
+        print('import my-mod is a SyntaxError; importlib.import_module("my-mod") works')
