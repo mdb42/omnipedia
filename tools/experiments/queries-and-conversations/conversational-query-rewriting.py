@@ -162,7 +162,8 @@ ARTICLES = {'the', 'a', 'an'}
 
 def candidates(toks):
     """The runs that sit at phrase boundaries: preceded by the start of the query or a word of PRE, followed
-    by the end of the query, a comma, or a word of POST ("of" is not in POST, so a run is never the head of
+    by the end of the query or a word of POST (the comma test never fires: is_content() keeps words with
+    punctuation attached out of every run; kept so that the numbers do not change) ("of" is not in POST, so a run is never the head of
     a longer "X of Y" phrase), and containing no word that ends in -ly."""
     out = []
     for a, b in runs(toks):
@@ -734,7 +735,9 @@ def extras(per_seed, table, store):
         d, lo, hi, _ = R.paired_boot(x, y)
         return d, lo, hi
     d, lo, hi = paired('first', 'gold', 'bm25'); chk(d, '0.032', 'gold - first BM25'); assert lo > 0
+    assert interval(lo, hi) == '[+0.020, +0.044]'; chk.text(interval(lo, hi))
     d, lo, hi = paired('first', 'gold', 'dense'); chk(d, '0.021', 'gold - first dense'); assert lo > 0
+    assert interval(lo, hi) == '[+0.008, +0.035]'; chk.text(interval(lo, hi))
     d, lo, hi = paired('oracle', 'gold', 'bm25'); chk(d, '0.003', 'gold - labels')
     chk.text(interval(lo, hi), 'gold - labels interval')
     assert interval(lo, hi) == '[−0.003, +0.009]'
@@ -744,6 +747,13 @@ def extras(per_seed, table, store):
     d, lo, hi = paired('raw', 'rule', 'bm25'); chk(d, '0.037', 'rule - raw')
     assert interval(lo, hi) == '[+0.017, +0.057]'; chk.text(interval(lo, hi))
     chk(table['referent']['bleu'][0], '0.798')
+    chk(table['referent']['bleu'][0] - table['raw']['bleu'][0], '0.030', 'referent BLEU above the follow-up (medians)')
+    per_seed_bleu = {m: [bleu_parts([per_seed[s][0][m][q] for q in QIDS], [per_seed[s][0]['gold'][q] for q in QIDS])[0]
+                         for s in MODEL_SEEDS] for m in ('referent', 'oracle')}
+    print('   per-seed BLEU, referent', per_seed_bleu['referent'], 'labels', per_seed_bleu['oracle'])
+    assert per_seed_bleu['oracle'][3] > per_seed_bleu['referent'][3]      # 'at seed 3 the label terms scored higher'
+    chk(res0['rule']['bm25']['185'][0], '0.517', '185 rule BM25')
+    assert texts0['rule']['185'] == 'experimental studies on it? flutter heating'
     assert table['referent']['bleu'][0] == max(table[m]['bleu'][0] for m in table if m != 'gold')
     chk(table['first']['bleu'][0], '0.628')
     exact, from_u2, worse, wrong2 = [], [], [], []
@@ -804,7 +814,7 @@ def extras(per_seed, table, store):
     chk(h['391'], '27.482'); assert '391' not in f
     chk(h['856'], '19.766'); chk(f['856'], '5.093')
     chk(f['1269'], '5.448'); assert '1269' not in h
-    chk(h['391'] - h['856'], '7.716'); chk(f['1269'] - f['856'], '0.356')
+    chk(h['391'] - h['856'], '7.716'); chk(f['1269'] - f['856'], '0.3556')
     chk(R.half_up(Fraction('7.716') / Fraction('5.093'), 3), '1.515', 'with the rounded values')
     for w, s in ((1, '0.620'), (2, '0.709'), (3, '0.738'), (5, '0.644'), (10, '0.385'), (100, '0.085')):
         chk(R.ndcg_cran(weighted_rank(c, w), C.qrels['185'], 10), s, f'185 at w={w}')
@@ -841,6 +851,8 @@ def extras(per_seed, table, store):
     chk(Fraction('0.361') / Fraction('0.286'), '1.262', 'CAsT medians')
     chk(Fraction('0.589') / Fraction('0.436'), '1.351', 'CAsT best runs')
     chk(Fraction('0.589') - Fraction('0.529'), '0.06', 'Transformer++ against human, NDCG@3')
+    for v in ('0.155', '0.235', '0.282', '0.256', '0.361'):      # Voskarides et al. (2020), Table 7, as cited
+        chk.text(v, 'Voskarides et al. Table 7')
     chk(31538 + 3418 + 5571, '40,527', 'CANARD splits')
     chk.done(SLUG)
 
