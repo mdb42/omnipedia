@@ -2,7 +2,7 @@
 title: Aggregate Functions
 summary: Summarizing rows in SQL. Scalar functions and where dialects disagree on them; COUNT, SUM, AVG, MIN and MAX and what each does with NULL, with a mean cholesterol that falls from 179.9 to 163.0 when missing values are counted as zeros; a proportion of smokers that integer division turns into 0; GROUP BY and HAVING, reproducing to the hundredth the grouped blood pressure means computed in pandas for 5,247 adults; the logical order of a query's clauses; SQLite's bare columns; a standard deviation and a median where no built-in function exists; and window functions for ranks with ties, running totals and differences from a group mean. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, aggregate functions, GROUP BY, HAVING, COUNT, AVG, NULL, window functions, ranking, running total, SQLite, NHANES
-topic: data-science
+topic: sql-for-data-science
 ---
 
 Among the 5,247 adults in NHANES 2017 to 2018 who had their blood pressure measured, the mean systolic pressure is 126.36 mm Hg: 127.41 for men and 125.37 for women. [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] computes these numbers in pandas from a table built in memory. The same numbers come out of the database with one query:
@@ -37,7 +37,7 @@ A **scalar** function takes values from one row and returns one value for that r
 | `ln(100)` | 4.605 | natural logarithm |
 | `sqrt(-1)` | NULL | a domain error gives NULL |
 
-Rounding is the first trap. SQLite rounds halves away from zero; Python rounds them to the nearest even digit, so the same data rounded in the database and in pandas can disagree in the last place. Logarithms are the second: SQLite's math functions document that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d). A query moved from MySQL or SQL Server to PostgreSQL or SQLite that uses `log` silently changes its answers by a factor of about 2.3. The math functions also return NULL for a domain error, such as the square root of a negative number, rather than raising one, and in SQLite they exist only when the library is compiled with them, as it is in the Python used here.
+Rounding is the first trap. SQLite rounds halves away from zero, as these results and `ROUND(2.5)` = 3 show (its documentation does not state the rule); Python rounds them to the nearest even digit, so the same data rounded in the database and in pandas can disagree in the last place. Logarithms are the second: SQLite's math functions document that "SQLite works like PostgreSQL in that the log() function computes a base-10 logarithm", while "most other SQL database engines compute a natural logarithm for log()" (SQLite, n.d.-d). A query moved from MySQL or SQL Server to PostgreSQL or SQLite that uses `log` silently changes its answers by a factor of about 2.3. The math functions also return NULL for a domain error, such as the square root of a negative number, rather than raising one, and in SQLite they exist only when the library is compiled with them, as it is in the Python used here.
 
 String functions extract and reshape text. ICD-10-CM diagnosis codes begin with a letter that names a chapter of the classification, so `SUBSTR(icd10, 1, 1)` groups the 15,565 reasons recorded for prescriptions by chapter: 3,273 are in chapter I (diseases of the circulatory system, mostly hypertension), 3,027 in E (endocrine and metabolic, mostly diabetes and high cholesterol), 1,479 in F (mental and behavioral disorders) and 1,475 in R (symptoms and signs).
 
@@ -134,7 +134,7 @@ WHERE reading <= 3
 GROUP BY seqn;
 ```
 
-Each adult's systolic pressure is the mean of up to three readings, the definition used in the pandas articles. (A fourth reading, taken when one of the first three was interrupted, exists for 556 people; leaving it out is what makes the numbers match.) The view makes a real difference. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01, not 126.36. The two are different means: the first weights each reading equally, the second each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher pressures on average (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings shifts the mean. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a one-to-many table the choice has to be made explicitly. Aggregating in two steps, first to the unit and then across units, is the general pattern; [[sql-subqueries|Subqueries]] shows how to write it without a view.
+Each adult's systolic pressure is the mean of up to three readings, the definition used in the pandas articles. (A fourth reading, which the protocol allows when a measurement was interrupted or incomplete, exists for 556 people; leaving it out is what makes the numbers match.) The view makes a real difference. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01, not 126.36. The two are different means: the first weights each reading equally, the second each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher pressures on average (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings shifts the mean. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a one-to-many table the choice has to be made explicitly. Both are unweighted means of the sample. NHANES samples some groups at higher rates than others, and an estimate for the population it represents needs the survey weights described in [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]; the SQL is the same, with `SUM(w * x) / SUM(w)` in place of `AVG(x)`. Aggregating in two steps, first to the unit and then across units, is the general pattern; [[sql-subqueries|Subqueries]] shows how to write it without a view.
 
 ### NULL keys form a group
 
@@ -192,7 +192,7 @@ SQLite accepts it. The documentation calls such a column a "bare column" and sta
 
 ## Statistics beyond the basic five
 
-The SQL standard defines aggregates for the sample variance and standard deviation, `VAR_SAMP` and `STDDEV_SAMP`, which PostgreSQL, MySQL and Oracle provide under those or similar names, and ordered-set aggregates such as `PERCENTILE_CONT` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a). SQLite's built-in set stops at the basic five, `TOTAL` and the string aggregate `group_concat`; `median` and `percentile` are available only from version 3.51.0 and only when compiled in (SQLite, n.d.-a). The SQLite in this Python has neither (`no such function: median`). Both can be computed from the basic aggregates.
+The SQL standard defines aggregates for the sample variance and standard deviation, `VAR_SAMP` and `STDDEV_SAMP`, which PostgreSQL, MySQL and Oracle provide under those or similar names, and ordered-set aggregates such as `PERCENTILE_CONT` for medians and quantiles (PostgreSQL Global Development Group, n.d.-a). SQLite's built-in set stops at the basic five, `TOTAL` and the string aggregate `group_concat` (also spelled `string_agg`). `median`, `percentile` and the related functions are built in only from version 3.51.0, and then only when the library is compiled with them; earlier versions offer them as a loadable extension (SQLite, n.d.-a). The SQLite in this Python has neither (`no such function: median`). Both can be computed from the basic aggregates.
 
 The sample standard deviation of $n$ values $x_i$ with mean $\bar{x}$ is
 
@@ -292,6 +292,58 @@ ORDER BY p.seqn;
 ```
 
 The first adult in the file, a 66-year-old woman with a mean systolic pressure of 202 mm Hg, is 67.12 above the mean of 134.88 for women in their sixties; 558 of the 5,247 adults are at least 20 mm Hg above the mean of their group. With `GROUP BY`, the group means would be available only as separate rows to be joined back; the window function computes them in place, as pandas' `transform` does.
+
+## Worked problems
+
+The three problems prove the formulas the article uses for two levels of aggregation and for a median, and show where the one-pass standard deviation fails. The review-pass block of `sql-aggregate-functions.py` checks each on SQLite 3.49.1, with exact rational arithmetic in Python where a decision depends on the last digit.
+
+**Problem 1 (why the mean over readings differs from the mean over people).** The mean of the adults' person-level systolic pressures is 126.36 mm Hg and the mean of their 15,146 individual readings is 126.01. Derive the difference exactly from the numbers of readings.
+
+*Approach.* Write $k_i$ for the number of readings of adult $i$ (1, 2 or 3), $m_i$ for the mean of those readings, and $N = 5{,}247$ for the number of adults. The person-weighted mean is $\bar{m} = \frac{1}{N}\sum_i m_i$. The readings of adult $i$ add up to $k_i m_i$, so the reading-weighted mean is
+
+$$\bar{r} = \frac{\sum_i k_i m_i}{\sum_i k_i},$$
+
+a weighted mean of the person means with weights $k_i$. The question is how weighting by $k_i$ moves it.
+
+*Derivation.* Let $\bar{k} = \frac{1}{N}\sum_i k_i$ be the mean number of readings. Then
+
+$$\bar{r} - \bar{m} = \frac{\frac{1}{N}\sum_i k_i m_i - \bar{k}\,\bar{m}}{\bar{k}} = \frac{\operatorname{cov}(k, m)}{\bar{k}},$$
+
+where $\operatorname{cov}(k, m) = \frac{1}{N}\sum_i (k_i - \bar{k})(m_i - \bar{m})$, by the identity $\frac{1}{N}\sum_i k_i m_i - \bar{k}\bar{m} = \operatorname{cov}(k, m)$ (proved in [[expectation-variance-and-covariance|Expectation, Variance and Covariance]] for random variables; the proof is the same for a finite population with equal weights $1/N$). The two means agree exactly when the number of readings is uncorrelated with the pressure, and the reading-weighted mean is lower when people with more readings have lower pressures.
+
+*Check.* The 78 adults with one reading have a mean of 134.82, the 439 with two 135.55, and the 4,730 with three 125.37, so the covariance is negative. Exactly, $\bar{k} = 15{,}146 / 5{,}247 = 2.8866$ and $\operatorname{cov}(k, m) = -1.0208$, so $\bar{r} - \bar{m} = -0.3536$, which is $126.01 - 126.36$ before rounding. The decomposition holds to the last digit in exact arithmetic. The same identity explains the join in [[sql-joins|Join Queries]], where the weights are numbers of readings times numbers of medicines.
+
+**Problem 2 (the median query is correct for odd and even counts).** Prove that `LIMIT 2 - n % 2 OFFSET (n - 1) / 2` on the $n$ sorted non-NULL values selects the middle value when $n$ is odd and the two middle values when $n$ is even, so that their average is the median.
+
+*Proof.* SQLite's integer division truncates, and $n \ge 1$, so $(n-1)/2$ is $\lfloor (n-1)/2 \rfloor$. Number the sorted values $x_{(1)} \le \cdots \le x_{(n)}$. Skipping $s$ values and keeping $\ell$ keeps $x_{(s+1)}, \ldots, x_{(s+\ell)}$. If $n = 2j + 1$ is odd, $s = j$ and $\ell = 2 - 1 = 1$, which keeps $x_{(j+1)}$, the middle value. If $n = 2j$ is even, $s = \lfloor (2j-1)/2 \rfloor = j - 1$ and $\ell = 2$, which keeps $x_{(j)}$ and $x_{(j+1)}$, the two middle values, and `AVG` returns their mean. Both cases match the definition of the median. Two details matter: the subqueries count with `COUNT(chol)`, which skips NULLs, so $n$ is the number of sorted values; and the inner query must filter out NULLs, or SQLite, which sorts NULL first, would count them among the skipped rows.
+
+*Check.* The query agrees with Python's `statistics.median` on all 6,738 cholesterol values (176, an even count) and on three subsets chosen by person number: 3,360 values (176), 969 values (173, an odd count) and 72 values (178.5, where the two middle values differ).
+
+**Problem 3 (when the one-pass standard deviation fails).** The article warned that the one-pass formula $\sum x_i^2 - (\sum x_i)^2/n$ "can lose precision badly when the mean is large relative to the spread". How badly, on the cholesterol data?
+
+*Approach.* Add a constant $c$ to every value. The variance is unchanged in exact arithmetic, since every deviation from the mean is unchanged. In floating point, each term of the one-pass numerator grows like $n c^2$, while their difference stays near $(n-1)s^2 \approx 1.1 \times 10^7$. A double carries about 16 significant digits, so once $n c^2$ exceeds about $10^{23}$, the rounding error of the sums is as large as the difference itself.
+
+*Results.* The exact sample variance of the 6,738 values is 1,648.54 (standard deviation 40.60). The one-pass formula gives:
+
+| Shift $c$ | One-pass variance | Standard deviation |
+|---|---|---|
+| 0 | 1,648.54 | 40.60 |
+| $10^6$ | 1,648.54 | 40.60 |
+| $10^8$ | 1,648.86 | 40.61 |
+| $10^9$ | 1,556.44 | 39.45 |
+| $10^{10}$ | 0 | 0 |
+
+At $c = 10^{10}$ the numerator is about $6.7 \times 10^{23}$ per sum and the two sums round to the same double, so the computed variance is exactly zero. The two-pass form, which subtracts the mean before squaring, gives 1,648.54 at every shift. Shifted cholesterol is artificial, but the same arithmetic applies to real data with a large mean and a small spread: timestamps in seconds since 1970 (about $1.8 \times 10^9$) measured to the second, or large identifiers. Computing the mean first and summing squared deviations from it is the safe default in SQL as elsewhere.
+
+## Open questions
+
+- **How different are the survey-weighted means?** NHANES publishes examination weights with the demographic file. Loading them into `person` and recomputing the grouped blood pressure means with `SUM(w * x) / SUM(w)`, alongside the unweighted means here, would show how much the sample design moves each number.
+- **Do SQLite's built-in percentile functions agree with the workarounds?** On a build of SQLite 3.51 or later compiled with the percentile functions, comparing `median(chol)` and `percentile_cont` with the `LIMIT`/`OFFSET` median and pandas' quantile methods would settle which interpolation rule each uses.
+- **Does `AVG` itself lose precision?** SQLite's `AVG` divides a running sum by a count. Shifting the cholesterol values by large constants, as in Problem 3, and comparing `AVG` with exact rational means would show at what scale the sum loses digits, and whether the answer differs between SQLite versions, such as the 3.38.4 and 3.49.1 builds used on this site.
+
+## Where it leads
+
+Aggregates reduce rows to summaries: `COUNT`, `SUM` and `AVG` skip NULLs, `GROUP BY` forms groups and keeps a NULL group, `HAVING` filters groups, and window functions place a group's value on each row without collapsing it. Most aggregates in this article ran over a join without explaining it. [[sql-joins|Join Queries]] does: joins as filtered products, inner and outer joins, and the count of rows a join produces, which decides whether a mean like the ones here is computed per person or per pill.
 
 ## In Python
 

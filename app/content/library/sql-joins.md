@@ -2,7 +2,7 @@
 title: Join Queries
 summary: Combining tables in SQL. Joins as filtered Cartesian products, from Codd's natural join to INNER, LEFT, RIGHT and FULL joins, drawn on a smoking questionnaire and a laboratory table that overlap in 6,401 people; FULL JOIN in SQLite before and after version 3.39.0 and how to emulate it; ON against WHERE in an outer join, a difference of 5,265 rows against 518; self-joins for drugs taken together; anti-joins; band joins to BMI classes; and a join that counts people once per pill and blood pressure reading, raising a mean from 136.47 to 137.69 mm Hg. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, joins, inner join, outer join, full outer join, self-join, anti-join, non-equijoin, join cardinality, relational model, SQLite, NHANES
-topic: data-science
+topic: sql-for-data-science
 ---
 
 What is the blood pressure of people who take a medicine for high blood pressure? In the NHANES database the answer lies in four tables: the readings in `bp_reading`, the medicines in `prescription`, the reasons for each medicine in `rx_reason`, with hypertension coded `I10`. A first attempt joins them:
@@ -93,7 +93,7 @@ The diagram is the common way of picturing joins, and it needs the caveat in its
 
 ### RIGHT and FULL joins in SQLite
 
-SQLite added `RIGHT` and `FULL OUTER JOIN` only in version 3.39.0, released in June 2022, with the comment "long overdue" (SQLite, n.d.-b). The SQLite built into a given Python depends on the build: the Python used for this site's tests carries SQLite 3.38.4, which rejects the query with "RIGHT and FULL OUTER JOINs are not currently supported", while the newer Python that ran this article's scripts has 3.49.1. MySQL has no `FULL JOIN` at all: its join syntax accepts inner, cross, left and right joins only (MySQL, n.d.). A right join can always be rewritten as a left join with the tables swapped, and a full join as a left join plus the rows of the right table that have no partner:
+SQLite added `RIGHT` and `FULL OUTER JOIN` only in version 3.39.0, released in June 2022, with the comment "long overdue" (SQLite, n.d.-b). The SQLite built into a given Python depends on the build: the Python used for this site's tests carries SQLite 3.38.4, which rejects the query with "RIGHT and FULL OUTER JOINs are not currently supported", while the newer Python that ran this article's scripts has 3.49.1. MySQL has no `FULL JOIN` at all: its join syntax accepts inner, cross, left, right and natural joins and its own `STRAIGHT_JOIN`, but no full join (MySQL, n.d.). A right join can always be rewritten as a left join with the tables swapped, and a full join as a left join plus the rows of the right table that have no partner:
 
 ```sql
 SELECT s.seqn, s.smq020, l.seqn, l.chol
@@ -215,7 +215,47 @@ The guard against all of these is to predict the number of rows before running a
 
 ## Joins and performance
 
-Because a query is declarative, the database chooses how to perform a join: which table to read first, and whether to find matches by scanning, by an index or by a hash table built for the purpose. The choice matters for speed, not for the result. An index on the join columns of the larger table is the usual requirement for a fast join; primary keys are indexed automatically, but foreign key columns, such as `prescription.seqn`, are not unless an index is created. `EXPLAIN QUERY PLAN` shows the choice ([[simple-sql-queries|Simple SQL Queries]]). When several tables are joined, the SQLite documentation describes the result as if the joins were computed from left to right (SQLite, n.d.-a), but the planner is free to reorder inner joins; the documentation notes that writing `CROSS JOIN` is the way to stop it (SQLite, n.d.-a).
+Because a query is declarative, the database chooses how to perform a join: which table to read first, and whether to find matches by scanning, by an index or by a hash table built for the purpose. The choice matters for speed, not for the result. An index on the join columns of the larger table is the usual requirement for a fast join; primary keys are indexed automatically, but foreign key columns, such as `prescription.seqn`, are not unless an index is created. `EXPLAIN QUERY PLAN` shows the choice ([[simple-sql-queries|Simple SQL Queries]]). When several tables are joined, the SQLite documentation describes the result as if the joins were computed from left to right (SQLite, n.d.-a), but the planner is free to reorder inner joins; the documentation notes that writing `CROSS JOIN` is the way to stop it (SQLite, n.d.-a). Join order is the same problem a search engine meets when it intersects postings lists, where processing the rarest term first keeps the intermediate results small ([[boolean-query-optimization|Optimizing Boolean Queries]]), and [[knowledge-graphs|Knowledge Graphs]] shows two orders of one graph query producing the same answers with very different amounts of work.
+
+## Worked problems
+
+The three problems prove the claims the article's warnings rest on: the row-count formula, the emulation of a full join, and the conversion of a left join into an inner join by a `WHERE` condition. The review-pass block of `sql-joins.py` checks each on SQLite 3.49.1.
+
+**Problem 1 (the cardinality formula and the mean it produces).** Prove that an inner join on equality of a key returns $\sum_k m_k n_k$ rows, and use the formula to say exactly what the opening query's mean of 137.69 mm Hg averages.
+
+*Proof of the formula.* The join is the Cartesian product filtered by the condition. A pair of rows, one from each table, passes exactly when both carry the same key value $k$. For a fixed $k$ there are $m_k$ left rows and $n_k$ right rows with that value, so $m_k n_k$ pairs pass; pairs with different values, or with a NULL key on either side, do not. The key values partition the passing pairs, so the total is $\sum_k m_k n_k$. A join through a third table, as in the opening query, applies the same argument twice: joining `prescription` to `rx_reason` and keeping the code `I10` leaves, for each person $p$, $h_p$ rows, one per hypertension medicine; joining those to the readings gives $\sum_p r_p h_p$, where $r_p$ is the number of readings of person $p$.
+
+*Check.* Summing $r_p h_p$ over the 1,643 people with a hypertension medicine gives 6,490, the row count of the opening query; 146 of those people have no reading and contribute nothing, leaving the 1,497. The self-join of the prescription table on the person gives $\sum_p c_p^2 = 88{,}600$, where $c_p$ is the number of prescriptions of person $p$, as the article stated.
+
+*What the mean averages.* Each reading of person $p$ appears $h_p$ times, so `AVG(r.sbp)` over the join is
+
+$$\frac{\sum_p h_p \sum_{j} x_{pj}}{\sum_p h_p\, r'_p},$$
+
+where $x_{pj}$ are the person's systolic readings and $r'_p$ the number of them that are not NULL. This is a mean of the readings in which each person's readings are weighted by the number of their hypertension medicines. Computed this way in exact arithmetic, it is 137.69, the query's result. The person-weighted mean of 136.47 gives each person weight 1; [[sql-aggregate-functions|Aggregate Functions]] derives how the difference between two such weightings depends on the covariance between the weights and the values.
+
+**Problem 2 (the full join emulation, and how it breaks).** Prove that the `UNION ALL` of a left join and the unmatched rows of the reversed left join returns the same rows as `FULL JOIN`, and find the condition the second half's NULL test must meet.
+
+*Proof.* `FULL JOIN` returns three kinds of rows: matched pairs; left rows with no match, padded with NULLs on the right; right rows with no match, padded on the left. The first half, `smoking LEFT JOIN lab`, returns exactly the first two kinds. The second half, `lab LEFT JOIN smoking`, returns the matched pairs again and the unmatched `lab` rows, padded on the `smoking` side. Its `WHERE s.seqn IS NULL` must keep the padded rows and drop the matched ones. It does, because `s.seqn` is the key of `smoking`, never NULL in a real row, and NULL in every padded row. So the second half returns exactly the third kind, and the union has each kind once. On this database both forms return 7,758 rows, the same multiset of rows.
+
+*The condition.* The test must be on a column that is never NULL in the table being padded, such as its primary key or the join column. Testing a column that can be NULL breaks the argument: matched rows whose value of that column is NULL pass the test and are added a second time. Writing `WHERE s.smq020 IS NULL` returns 8,626 rows, 868 too many. The 868 are exactly the adolescents in both tables, whose `smq020` is NULL because they were not asked; each appears once as a matched pair in the first half and again in the second. The query runs without error, and only the row count betrays it.
+
+**Problem 3 (when a `WHERE` condition turns a left join into an inner join).** The section on `ON` and `WHERE` showed one case. State the general rule and prove it.
+
+*Rule.* Call a condition null-rejecting on a table if it is false or unknown whenever all of that table's columns are NULL. A `WHERE` condition that is null-rejecting on the right-hand table of a left join gives the same result as the inner join with the same `WHERE`.
+
+*Proof.* The left join returns the inner join's rows plus padded rows for the left rows without a match (in the order quoted in the section on `ON` and `WHERE`: matching, then padding, then `WHERE`). In every padded row the right-hand columns are all NULL, so a null-rejecting condition is not true there, and `WHERE` removes every padded row. What remains is the inner join's rows filtered by the same condition. `l.chol >= 240` is null-rejecting: with `l.chol` NULL it is unknown. So the left join with this `WHERE` and the inner join with it both return 518 rows, as observed.
+
+*What else the `WHERE` form removes.* Among the 5,265 examined adults aged 20 and over, all have a laboratory row, so here the left join pads no row at all. The `WHERE` form nevertheless loses 4,747 adults that the `ON` form keeps: 4,419 whose cholesterol is below 240 and 328 who have a laboratory row but no cholesterol result. The `ON` form keeps them, with the laboratory columns NULL, because a row whose `ON` condition fails is padded like a row with no match. Adding `OR l.seqn IS NULL` to the `WHERE` does not restore them, since their `l.seqn` is not NULL; the condition belongs in `ON`.
+
+## Open questions
+
+- **Which join algorithm does SQLite choose, and when?** `EXPLAIN QUERY PLAN` for the opening query with and without an index on `prescription.seqn`, and for the self-join, would show when SQLite uses an index, an automatic index built for the query, or its Bloom filter, and timing over 30 runs would show what each choice costs.
+- **How large can the multiplication get on real NHANES joins?** Joining readings, prescriptions, reasons and the dietary recall files (several rows per person each) would measure how far the row count exceeds the number of people, and how far a careless mean moves, for joins analysts actually write.
+- **Do other engines treat the self-join condition and `NATURAL JOIN` the same way?** Running the self-join, the `NATURAL JOIN` with no shared column and the full join emulation in PostgreSQL and MySQL, pinned to stated versions, would check the dialect notes, which here come from documentation.
+
+## Where it leads
+
+A join is a filtered Cartesian product; outer joins add padded rows for the unmatched, conditions in `ON` decide matches while conditions in `WHERE` filter afterwards, and the number of rows is $\sum_k m_k n_k$, which decides what an aggregate over the join means. [[sql-subqueries|Subqueries]] gives the other way of combining tables: a query inside a query, with `EXISTS` and `IN` as semi-joins that keep each row once, and the trap in `NOT IN` that this article only mentioned.
 
 ## In Python
 

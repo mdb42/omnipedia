@@ -112,3 +112,61 @@ FROM person
 -- WHERE age >= 18
 ORDER BY age DESC, seqn
 LIMIT 2""")
+
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+one = lambda sql: con.execute(sql).fetchone()[0]
+# Worked problem 1: Kleene's three-valued logic as min, max and 1 - p
+V = {1: 1.0, 0: 0.0, None: 0.5}
+back = {1.0: 1, 0.0: 0, 0.5: None}
+for p in (1, 0, None):
+    for q in (1, 0, None):
+        lit = lambda v: 'NULL' if v is None else str(v)
+        a, o, n = con.execute(f'SELECT ({lit(p)}) AND ({lit(q)}), ({lit(p)}) OR ({lit(q)}), NOT ({lit(p)})').fetchone()
+        assert a == back[min(V[p], V[q])] and o == back[max(V[p], V[q])] and n == back[1 - V[p]]
+        # De Morgan holds in all nine cases; excluded middle fails only when p is unknown
+        dm = con.execute(f'SELECT (NOT (({lit(p)}) AND ({lit(q)}))) IS (NOT ({lit(p)}) OR NOT ({lit(q)}))').fetchone()[0]
+        assert dm == 1
+    em = con.execute(f'SELECT ({lit(p)}) OR NOT ({lit(p)})').fetchone()[0]
+    assert em == (None if p is None else 1)
+print('  WP1: AND = min, OR = max, NOT = 1 - p on all nine pairs; De Morgan holds; p OR NOT p is NULL when p is NULL')
+n_all = one('SELECT COUNT(*) FROM person')
+for cond in ('income_ratio < 1', 'income_ratio <> 5'):
+    t, f, u = (one(f'SELECT COUNT(*) FROM person WHERE {cond}'), one(f'SELECT COUNT(*) FROM person WHERE NOT ({cond})'),
+               one(f'SELECT COUNT(*) FROM person WHERE ({cond}) IS NULL'))
+    print(f'    {cond}: true {t}, false {f}, unknown {u}, total {t + f + u}')
+    assert t + f + u == n_all == 9254
+assert (one('SELECT COUNT(*) FROM person WHERE income_ratio <> 5'), one('SELECT COUNT(*) FROM person WHERE income_ratio = 5')) == (6815, 1208)
+
+# Worked problem 2: the two parenthesizations differ by exactly the men aged 60 and over
+A, B, C = 'age >= 60', 'age < 18', "sex = 'female'"
+first = one(f'SELECT COUNT(*) FROM person WHERE {A} OR {B} AND {C}')
+second = one(f'SELECT COUNT(*) FROM person WHERE ({A} OR {B}) AND {C}')
+explicit = one(f'SELECT COUNT(*) FROM person WHERE {A} OR ({B} AND {C})')
+men60 = one(f'SELECT COUNT(*) FROM person WHERE {A} AND NOT {C}')
+women60 = one(f'SELECT COUNT(*) FROM person WHERE {A} AND {C}')
+girls = one(f'SELECT COUNT(*) FROM person WHERE {B} AND {C}')
+overlap = one(f'SELECT COUNT(*) FROM person WHERE {A} AND {B}')
+nulls = one('SELECT COUNT(*) FROM person WHERE age IS NULL OR sex IS NULL')
+print(f'  WP2: first {first} (= explicit {explicit}), second {second}; men 60+ {men60}, women 60+ {women60}, '
+      f'girls {girls}; A and B overlap {overlap}; NULL age or sex {nulls}')
+assert (first, explicit, second, men60, women60, girls, overlap, nulls) == (3831, 3831, 2742, 1089, 1061, 1681, 0, 0)
+assert first - second == men60 and second == women60 + girls
+
+# Worked problem 3: ages stored as text
+con.execute('CREATE TEMP TABLE person_text (seqn INTEGER, age TEXT)')
+con.execute('INSERT INTO person_text SELECT seqn, CAST(age AS TEXT) FROM person')
+mx = one('SELECT MAX(age) FROM person_text')
+gt_num = one('SELECT COUNT(*) FROM person WHERE age > 18')
+gt_txt = one('SELECT COUNT(*) FROM person_text WHERE age > 18')
+gt_txt_q = one("SELECT COUNT(*) FROM person_text WHERE age > '18'")
+eq80 = one('SELECT COUNT(*) FROM person_text WHERE age = 80')
+gt_cast = one('SELECT COUNT(*) FROM person_text WHERE CAST(age AS INTEGER) > 18')
+single = one("SELECT COUNT(*) FROM person_text WHERE length(age) = 1")
+single_gt = one("SELECT COUNT(*) FROM person_text WHERE length(age) = 1 AND age > '18'")
+first_sorted = [r[0] for r in con.execute('SELECT DISTINCT age FROM person_text ORDER BY age LIMIT 4')]
+print(f'  WP3: MAX(age) as text {mx!r}; age > 18: numbers {gt_num}, text column vs 18 {gt_txt}, '
+      f"vs '18' {gt_txt_q}, CAST {gt_cast}; age = 80 on text {eq80}; one-digit ages {single}, of which > '18' {single_gt}; "
+      f'sorted text {first_sorted}')
+assert mx == '9' and gt_num == gt_cast and eq80 == 427 and gt_txt == gt_txt_q
+assert gt_txt - gt_num == single_gt - one("SELECT COUNT(*) FROM person_text WHERE length(age) > 1 AND CAST(age AS INTEGER) > 18 AND age <= '18'")

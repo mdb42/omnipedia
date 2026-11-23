@@ -2,7 +2,7 @@
 title: Special Operators and Clauses
 summary: The operators and clauses that make filtering and presenting results practical. IN and the NOT IN trap, in which one NULL in a list returns no rows and a natural query about non-smokers loses 3,497 never-smokers; BETWEEN and the closed intervals that count 33 people in two BMI classes at once; LIKE, GLOB and ESCAPE on drug names, where a search for statins also finds an antifungal; CASE, COALESCE and NULLIF for recoding survey answers; DISTINCT and how it treats NULL; ORDER BY with NULLs and ties; and LIMIT, OFFSET and the dialects' versions of top-N, where 427 people tie for oldest. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, IN, NOT IN, BETWEEN, LIKE, pattern matching, CASE, COALESCE, NULLIF, DISTINCT, ORDER BY, LIMIT, NULL, SQLite, NHANES
-topic: data-science
+topic: sql-for-data-science
 ---
 
 NHANES asks adults two questions about smoking: whether they have smoked at least 100 cigarettes in their life (`smq020`: 1 yes, 2 no) and, if so, whether they smoke now (`smq040`: 1 every day, 2 some days, 3 not at all). Someone who has never smoked 100 cigarettes is not asked the second question, so their `smq040` is NULL. A query for the people who do not currently smoke is easy to write:
@@ -79,7 +79,7 @@ The pattern does what it says and not what was meant. Nystatin is an antifungal,
 
 The single-character wildcard is useful when the length of a code matters. ICD-10-CM codes have a three-character category, optionally followed by a dot and more characters. `icd10 LIKE '___'` finds the 92 reason codes that are bare categories, and `icd10 LIKE 'E11._'` finds the type 2 diabetes codes with exactly one character after the dot (`E11.2`, `E11.4`, `E11.8` and the survey's own `E11.P`, "Prevent diabetes"), while `'E11%'` also matches `E11` itself and `E11.2P`.
 
-To match a literal `%` or `_`, the pattern must say which character escapes it, with an `ESCAPE` clause: `'100%' LIKE '100\%' ESCAPE '\'` is true, and `'1000' LIKE '100\%' ESCAPE '\'` is false. SQLite, like standard SQL, has no default escape character. MySQL and PostgreSQL treat backslash as the escape character when no `ESCAPE` clause is given (MySQL, n.d.-a; PostgreSQL Global Development Group, n.d.-a), so a pattern containing a backslash can mean one thing there and another in SQLite.
+To match a literal `%` or `_`, the pattern must say which character escapes it, with an `ESCAPE` clause: `'100%' LIKE '100\%' ESCAPE '\'` is true, and `'1000' LIKE '100\%' ESCAPE '\'` is false. SQLite, like standard SQL, has no default escape character: in SQLite 3.49.1, `'a\b' LIKE 'a\b'` is true, the backslash matching itself. PostgreSQL's documentation states the standard's rule, that omitting `ESCAPE` means there is no escape character, and then departs from it: PostgreSQL, like MySQL, treats backslash as the escape character when no `ESCAPE` clause is given, MySQL unless its `NO_BACKSLASH_ESCAPES` mode is set (MySQL, n.d.-a; PostgreSQL Global Development Group, n.d.-a). A pattern containing a backslash can therefore mean one thing there and another in SQLite.
 
 ### Case sensitivity, and the dialects
 
@@ -134,7 +134,7 @@ This gives 2,303, 2,501, 2,847, 1,335 and 261 people from excellent to poor and 
 
 `COALESCE(a, b, ...)` returns its first argument that is not NULL, and `NULLIF(a, b)` returns NULL when `a = b` and `a` otherwise. They convert between NULL and ordinary values in the two directions.
 
-`NULLIF` is the tool for codes that stand for missing values. The examination file records a diastolic blood pressure of 0 for 394 of the 19,959 readings. The survey documentation allows such values, which arise in a reading by ear when the sounds can still be heard as the cuff pressure falls to zero, and the earlier articles on these data treat them as missing when averaging ([[cleaning-data|Cleaning Data]]). `NULLIF(dbp, 0)` turns those zeros into NULL, so that averages and other aggregates skip them; [[sql-aggregate-functions|Aggregate Functions]] shows by how much the mean changes. The same idea, with `CASE` because there are two codes, cleans the number of days a medicine has been taken: the column holds 282 entries coded 77777 (refused) or 99999 (don't know), and its largest raw value is 99999 days, about 274 years. Mapping the codes to NULL leaves a largest value of 21,900 days, 60 years.
+`NULLIF` is the tool for codes that stand for missing values. The examination file records a diastolic blood pressure of 0 for 394 of the 19,959 readings. The survey's documentation allows such values ("Diastolic BP can be zero") without explaining them in the data file's notes, and the earlier articles on these data treat them as missing when averaging ([[cleaning-data|Cleaning Data]]). `NULLIF(dbp, 0)` turns those zeros into NULL, so that averages and other aggregates skip them; [[sql-aggregate-functions|Aggregate Functions]] shows by how much the mean changes. The same idea, with `CASE` because there are two codes, cleans the number of days a medicine has been taken: the column holds 282 entries coded 77777 (refused) or 99999 (don't know), and its largest raw value is 99999 days, about 274 years. Mapping the codes to NULL leaves a largest value of 21,900 days, 60 years.
 
 `COALESCE` goes the other way, replacing NULL with a value, and it is easy to misuse. `COALESCE(income_ratio, -1)` turns the missing income ratio of person 93706 into -1, a number that any average or comparison will then treat as real. It is safe for display ("not recorded") and for genuine defaults, and unsafe as a way of making NULLs disappear before analysis, which is imputation by accident.
 
@@ -152,7 +152,7 @@ Rows come back in no particular order unless `ORDER BY` asks for one. It takes a
 
 ### Where NULLs go
 
-SQLite treats NULL as smaller than every other value, so NULLs come first in ascending order and last in descending order (SQLite, n.d.-c). Sorting people by income ratio, ascending, starts with the 1,231 people whose ratio is NULL. PostgreSQL and Oracle do the opposite: by default they sort NULLs as if larger than any other value, last in ascending order and first in descending order (PostgreSQL Global Development Group, n.d.-b; Oracle, n.d.), so the same query returns different first rows on different systems. The standard clauses `NULLS FIRST` and `NULLS LAST` settle it explicitly; SQLite supports them (SQLite, n.d.-c), and `ORDER BY income_ratio NULLS LAST` starts with the 91 people whose recorded ratio is 0.
+SQLite treats NULL as smaller than every other value, so NULLs come first in ascending order and last in descending order (SQLite, n.d.-c). Sorting people by income ratio, ascending, starts with the 1,231 people whose ratio is NULL. PostgreSQL and Oracle do the opposite: by default they sort NULLs as if larger than any other value, last in ascending order and first in descending order (PostgreSQL Global Development Group, n.d.-b; Oracle, n.d.), so the same query returns different first rows on different systems. The standard clauses `NULLS FIRST` and `NULLS LAST` settle it explicitly; SQLite supports them (SQLite, n.d.-c), from version 3.30.0 of 2019 (SQLite, n.d.-d), and `ORDER BY income_ratio NULLS LAST` starts with the 91 people whose recorded ratio is 0.
 
 ### Ties
 
@@ -201,6 +201,38 @@ LIMIT n OFFSET m;
 
 The clauses must be written in this order. They take effect in a different one: `FROM`, `WHERE`, then `SELECT` and `DISTINCT`, then `ORDER BY`, then `LIMIT` and `OFFSET` (SQLite, n.d.-c). That is why `ORDER BY` can sort by a column alias defined in `SELECT`, and why `LIMIT` applies after sorting, not before. [[sql-aggregate-functions|Aggregate Functions]] adds `GROUP BY` and `HAVING` to the sequence.
 
+## Worked problems
+
+The three problems turn three warnings of the article into exact statements: what closed intervals overcount, why the subquery for ties is correct, and when replacing NULL by a value can be undone. The review-pass block of `sql-operators-and-clauses.py` checks each on SQLite 3.49.1.
+
+**Problem 1 (what closed classes overcount).** The BMI classes written with `BETWEEN` held 1,990 and 1,289 people. Find exactly how much their sum overstates the number of people in the two classes together, and show that half-open classes overstate nothing.
+
+*Approach.* For two sets of rows $A$ and $B$, inclusion and exclusion gives $|A \cup B| = |A| + |B| - |A \cap B|$: the sum counts the rows in both sets twice. The question is what $A \cap B$ is for each way of writing the classes.
+
+*Solution.* With `BETWEEN`, $A$ is $25 \le \text{bmi} \le 30$ and $B$ is $30 \le \text{bmi} \le 35$, so $A \cap B$ is $\text{bmi} = 30$ exactly: 33 people. The union is $25 \le \text{bmi} \le 35$, which holds 3,246 people, and indeed $1{,}990 + 1{,}289 - 33 = 3{,}246$. With half-open classes, $25 \le \text{bmi} < 30$ and $30 \le \text{bmi} < 35$, no value satisfies both, so $A \cap B$ is empty and the counts add: $1{,}957 + 1{,}269 = 3{,}226$, the number with $25 \le \text{bmi} < 35$. The two unions differ by the 20 people at exactly 35.0, who belong to the next class up. The argument needs no assumption about the data: adjacent closed classes always share their boundary, half-open ones never do, and the size of the error is the number of values that fall exactly on a boundary. Values recorded to one decimal make that number large; a continuous measurement recorded to full precision would make it small but not zero.
+
+**Problem 2 (the subquery for "first k with ties").** The article found the five oldest people, with ties, by keeping every row whose age is at least the fifth largest age. Prove that this returns exactly the first $k$ rows in descending order together with every row tied with the $k$th, which is what `FETCH FIRST k ROWS WITH TIES` returns, and find where it differs.
+
+*Proof.* Sort the non-NULL values in descending order, $v_1 \ge v_2 \ge \cdots \ge v_n$, and suppose $n \ge k$. The subquery `ORDER BY x DESC LIMIT 1 OFFSET k - 1` returns $v_k$. A row is kept when its value is at least $v_k$. Every one of the first $k$ rows has a value at least $v_k$, so all are kept. A later row is kept exactly when its value equals $v_k$, since no later value exceeds it, and those are the rows tied with the $k$th. Which $k$ rows count as "first" when there are ties does not matter, because the kept set depends only on $v_k$. The same set is the rows with `RANK() OVER (ORDER BY x DESC) <= k`: a row's rank is one more than the number of rows with a strictly larger value, and that number is below $k$ exactly when the value is at least $v_k$.
+
+*Checks.* For age the three forms give 427 rows, the whole tied group at 80. For height, the fifth and fourth tallest people are both 195.5 cm, so the five tallest with ties are just five people; the seventh and eighth are both 194.6 cm, so the seven tallest with ties are eight. The subquery and `RANK()` agree in all three cases.
+
+*Where it differs.* When the table has fewer than $k$ rows, the subquery returns no row, its value is NULL, and the comparison with NULL keeps nothing, while `FETCH FIRST k ROWS WITH TIES` would return every row. Asking for the ten largest drug names ending in VASTATIN, of which there are eight, returns 0 rows by the subquery. NULLs in the column are a second edge: the subquery here excludes them before counting, and without the `IS NOT NULL` the descending sort in SQLite would still put them last, but in PostgreSQL first.
+
+**Problem 3 (when COALESCE can be undone).** `COALESCE(x, c)` replaces NULL by a value $c$ and `NULLIF(y, c)` replaces $c$ by NULL. When does `NULLIF(COALESCE(x, c), c)` give back $x$, and what goes wrong when it does not?
+
+*Solution.* Consider a row. If $x$ is NULL, `COALESCE` gives $c$ and `NULLIF` turns it back into NULL, correctly. If $x$ is not NULL and $x \ne c$, both functions leave it alone. If $x = c$, `COALESCE` leaves it and `NULLIF` turns it into NULL, wrongly. So the round trip returns $x$ on every row exactly when the value $c$ never occurs in the column. On the income ratio, which is never negative, $c = -1$ is safe: the round trip gives back exactly the 1,231 NULLs. With $c = 0$ it is not: 91 people have a recorded ratio of 0, and the round trip makes 1,322 NULLs, losing 91 real values and raising the mean from 2.38 to 2.40. The value used as a stand-in damages the analysis in the other direction too. Averaged with the NULLs as $-1$, the mean income ratio is 1.93 instead of 2.38, the effect warned of in the section on `COALESCE`. A stand-in value is safe only when it cannot occur and is never averaged; a NULL meets both conditions without effort.
+
+## Open questions
+
+- **How accurate is the name pattern for statins?** NHANES publishes a drug information file (`RXQ_DRUG`) that assigns each drug identifier to therapeutic categories. Joining it to `drug` would give the precision and recall of `LIKE '%STATIN'` and its variants against a class table, the comparison this article could only describe.
+- **Does keyset paging stay correct while the table changes?** Paging through `person` by `OFFSET` and by key while rows are inserted and deleted between page requests, with seeded random changes over 30 runs, would count the rows each method skips or repeats.
+- **When does SQLite use an index for `LIKE`?** SQLite can use an index for a pattern with a fixed prefix only under conditions on case sensitivity and collation. Running `EXPLAIN QUERY PLAN` for prefix patterns such as `'ATOR%'` on drug names with and without `PRAGMA case_sensitive_like`, and for suffix patterns such as `'%STATIN'`, would show which queries in this article an index could speed up.
+
+## Where it leads
+
+`IN`, `BETWEEN`, `LIKE` and `CASE` extend the conditions of a query, `COALESCE` and `NULLIF` move values to and from NULL, and `DISTINCT`, `ORDER BY` and `LIMIT` shape the result; at each step NULLs and ties decide whether the answer is the one meant. [[sql-aggregate-functions|Aggregate Functions]] goes from rows to summaries: counts, sums and means, what each does with NULL, and `GROUP BY`, which the `CASE` example above used ahead of its explanation.
+
 ## In Python
 
 ```python
@@ -232,3 +264,4 @@ SQLite turns `X REGEXP Y` into a call `regexp(Y, X)`, so the function receives t
 - SQLite (n.d.-a). SQL language expressions. https://sqlite.org/lang_expr.html
 - SQLite (n.d.-b). NULL handling in SQLite versus other database engines. https://sqlite.org/nulls.html
 - SQLite (n.d.-c). The SELECT statement. https://sqlite.org/lang_select.html
+- SQLite (n.d.-d). Release history. https://sqlite.org/changes.html

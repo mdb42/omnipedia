@@ -158,4 +158,85 @@ SELECT COUNT(*) AS people, COUNT(income_ratio) AS with_ratio,
 FROM person""")
 S.show(con, 'SELECT COUNT(*) AS people, SUM(age = 80) AS aged_80 FROM person')
 
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+raw = S.rx_raw()
+used = raw[raw.RXDUSE == 1].reset_index(drop=True)
+# Worked problem 1: no set of the file's columns is a key
+full_dups = int(used.duplicated().sum())
+rows_in_dups = int(used.duplicated(keep=False).sum())
+pair_dups = int(used[used.RXDDRGID != ''].duplicated(['SEQN', 'RXDDRGID']).sum())
+print(f'  WP1: rows repeating an earlier row in all 13 columns {full_dups} ({rows_in_dups} rows involved); '
+      f'repeated (person, drug) pairs {pair_dups}; all-file repeats {int(raw.duplicated().sum())}')
+assert (full_dups, rows_in_dups, pair_dups, int(raw.duplicated().sum())) == (15, 30, 60, 15)
+
+# Worked problem 2: functional dependencies tested in SQL on the raw file
+raw.to_sql('raw_rx', con, index=False)
+def violations(x, y, where='1'):
+    strict = con.execute(f"""SELECT COUNT(*) FROM (SELECT {x} FROM raw_rx WHERE {where} GROUP BY {x}
+        HAVING COUNT(DISTINCT {y}) + MAX(CASE WHEN {y} IS NULL OR {y} = '' THEN 1 ELSE 0 END) > 1)""").fetchone()[0]
+    loose = con.execute(f"""SELECT COUNT(*) FROM (SELECT {x} FROM raw_rx WHERE {where} GROUP BY {x}
+        HAVING COUNT(DISTINCT {y}) > 1)""").fetchone()[0]
+    return loose, strict
+fd = {
+    'RXDDRGID -> RXDDRUG': violations('RXDDRGID', 'RXDDRUG', "RXDDRGID <> ''"),
+    'RXDDRUG -> RXDDRGID': violations('RXDDRUG', 'RXDDRGID', "RXDDRGID <> ''"),
+    'SEQN -> RXDUSE': violations('SEQN', 'RXDUSE'),
+    'SEQN -> RXDCOUNT': violations('SEQN', 'RXDCOUNT', 'RXDUSE = 1'),
+    'RXDRSC1 -> RXDRSD1': violations('RXDRSC1', 'RXDRSD1', "RXDRSC1 NOT IN ('', '55555', '77777', '99999')"),
+    'SEQN -> RXDDRGID': violations('SEQN', 'RXDDRGID', 'RXDUSE = 1'),
+}
+for k, v in fd.items():
+    print(f'    {k}: groups violating (COUNT DISTINCT only, with NULL/blank counted) {v}')
+assert all(fd[k] == (0, 0) for k in list(fd)[:5])
+seqn_drug = fd['SEQN -> RXDDRGID']
+cnt_ok = con.execute("""SELECT COUNT(*), SUM(n = c) FROM (SELECT SEQN, COUNT(*) AS n, MAX(RXDCOUNT) AS c
+    FROM raw_rx WHERE RXDUSE = 1 GROUP BY SEQN)""").fetchone()
+print(f'    SEQN -> RXDDRGID violated by {seqn_drug[0]} people; RXDCOUNT equals the row count for {cnt_ok[1]} of {cnt_ok[0]}')
+assert cnt_ok == (4045, 4045)
+# a dependency that the loose test misses: a NULL beside a value
+con.execute('CREATE TEMP TABLE fdt (x INTEGER, y TEXT)')
+con.executemany('INSERT INTO fdt VALUES (?, ?)', [(1, 'a'), (1, None), (2, 'b')])
+loose = con.execute('SELECT COUNT(*) FROM (SELECT x FROM fdt GROUP BY x HAVING COUNT(DISTINCT y) > 1)').fetchone()[0]
+strict = con.execute('SELECT COUNT(*) FROM (SELECT x FROM fdt GROUP BY x HAVING COUNT(DISTINCT y) + MAX(y IS NULL) > 1)').fetchone()[0]
+print(f'    toy table x=1 -> (a, NULL): loose test {loose} violations, strict test {strict}')
+assert (loose, strict) == (0, 1)
+
+# Worked problem 3: joining the tables back gives the file, except what the database leaves out
+rec = con.execute("""
+SELECT p.seqn, q.rx_use, d.name, d.drug_id, p.days,
+       r1.icd10, c1.description, r2.icd10, c2.description, r3.icd10, c3.description,
+       (SELECT COUNT(*) FROM prescription AS p2 WHERE p2.seqn = p.seqn)
+FROM prescription AS p
+JOIN questionnaire AS q USING (seqn)
+LEFT JOIN drug AS d USING (drug_id)
+LEFT JOIN rx_reason AS r1 ON r1.rx_id = p.rx_id AND r1.position = 1
+LEFT JOIN condition AS c1 ON c1.icd10 = r1.icd10
+LEFT JOIN rx_reason AS r2 ON r2.rx_id = p.rx_id AND r2.position = 2
+LEFT JOIN condition AS c2 ON c2.icd10 = r2.icd10
+LEFT JOIN rx_reason AS r3 ON r3.rx_id = p.rx_id AND r3.position = 3
+LEFT JOIN condition AS c3 ON c3.icd10 = r3.icd10
+ORDER BY p.rx_id""").fetchall()
+def nz(v):
+    return v if v not in ('',) and v == v else None
+mism = {'kept columns': 0, 'drug name codes': 0}
+for r, o in zip(rec, used.itertuples()):
+    exp = (int(o.SEQN), int(o.RXDUSE), nz(o.RXDDRUG) if o.RXDDRGID else None, nz(o.RXDDRGID),
+           None if o.RXDDAYS != o.RXDDAYS else int(o.RXDDAYS),
+           nz(o.RXDRSC1), nz(o.RXDRSD1), nz(o.RXDRSC2), nz(o.RXDRSD2), nz(o.RXDRSC3), nz(o.RXDRSD3),
+           int(o.RXDCOUNT))
+    mism['kept columns'] += r != exp
+    mism['drug name codes'] += (not o.RXDDRGID)
+non_users = con.execute('SELECT COUNT(*) FROM questionnaire WHERE rx_use IS NOT 1').fetchone()[0]
+seen = used.RXQSEEN.value_counts(dropna=False).sort_index().to_dict()
+print(f'  WP3: {len(rec)} rows rebuilt, mismatches in the 12 kept columns {mism["kept columns"]}; '
+      f'rows whose RXDDRUG code (55555/77777/99999) is lost {mism["drug name codes"]}; '
+      f'non-user rows recoverable from questionnaire {non_users}; RXQSEEN values not stored {seen}')
+assert len(rec) == 14434 and mism == {'kept columns': 0, 'drug name codes': 134} and non_users == 5209
+assert len(raw) == 14434 + 5209
+vals = 14434 * 4 + 666 * 2 + 15565 * 3 + 241 * 2
+print(f'    values: normalized {vals}; with RXQSEEN in prescription and a table (rx_id, code) for the 134 coded names '
+      f'{vals + 14434 + 134 * 2}; file {19643 * 13}')
+assert vals == 106245 and vals + 14434 + 268 == 120947 and 19643 * 13 == 255359
+
 ds.save(SLUG, ds.jsonable(out))

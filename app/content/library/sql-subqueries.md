@@ -2,7 +2,7 @@
 title: Subqueries
 summary: Queries inside queries. Scalar subqueries, and SQLite's habit of quietly using the first row when a scalar subquery returns 427; IN and EXISTS and the joins they are equivalent to, which count 1,210 statin users where a plain join counts 1,217; NOT IN against NOT EXISTS when the subquery holds a NULL, a difference of 0 drugs against 475; correlated subqueries and their rewrites as a window function and a join; derived tables and common table expressions; and recursive common table expressions, used here to generate the empty bins of a histogram. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, subqueries, correlated subquery, EXISTS, NOT EXISTS, NOT IN, common table expressions, WITH, recursive CTE, semi-join, anti-join, SQLite, NHANES
-topic: data-science
+topic: sql-for-data-science
 ---
 
 Of the 5,247 adults with a measured blood pressure, how many are above the average? The question has two steps, compute the average and then compare each adult with it, and SQL lets the first step be written inside the second:
@@ -148,7 +148,7 @@ FROM (SELECT p.seqn, p.sex, AVG(r.sbp) AS sbp
 GROUP BY sex;
 ```
 
-This gives 125.37 mm Hg for 2,700 women and 127.41 for 2,547 men, the person-weighted means of [[sql-aggregate-functions|Aggregate Functions]], without a stored view. The SQL standard requires the derived table to have a name (`AS per_person`), and so do MySQL and SQL Server (MySQL, n.d.; Microsoft, n.d.); SQLite does not insist, and PostgreSQL allows the name to be omitted (PostgreSQL Global Development Group, n.d.-b). Naming it costs nothing and keeps the query portable.
+This gives 125.37 mm Hg for 2,700 women and 127.41 for 2,547 men, the person-weighted means of [[sql-aggregate-functions|Aggregate Functions]], without a stored view. The SQL standard requires the derived table to have a name (`AS per_person`), and so do MySQL and SQL Server (MySQL, n.d.; Microsoft, n.d.); SQLite does not insist, and PostgreSQL, whose documentation states the standard's requirement, allows the name to be omitted (PostgreSQL Global Development Group, n.d.-b). Naming it costs nothing and keeps the query portable.
 
 ## Common table expressions
 
@@ -183,7 +183,7 @@ GROUP BY group_;
 | no statin | 2,411 | 131.19 | 202.02 |
 | statin | 1,091 | 134.12 | 169.14 |
 
-Among adults aged 40 and over with a blood pressure reading, those taking a statin have a mean total cholesterol 33 mg/dL lower and a systolic pressure 3 mm Hg higher than those not taking one. The query reads top to bottom: define the people's blood pressure, define who takes a statin, then compare. The comparison itself illustrates why grouped differences need care ([[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]]): statin users are older, 66.9 years on average against 58.0, and are taking the drug because their cholesterol was high, so neither difference is the effect of the drug.
+Among adults aged 40 and over with a blood pressure reading, those taking a statin have a mean total cholesterol 33 mg/dL lower and a systolic pressure 3 mm Hg higher than those not taking one. The query reads top to bottom: define the people's blood pressure, define who takes a statin, then compare. The comparison itself illustrates why grouped differences need care ([[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]]): statin users are older, 66.9 years on average against 58.0, and are taking the drug because their cholesterol was high, so neither difference is the effect of the drug. [[confounding-and-causal-diagrams|Confounding and Causal Diagrams]] treats this kind of comparison formally.
 
 CTEs are mainly a tool for readability. Whether the database evaluates a CTE once and stores the result or merges it into the main query depends on the system and version; SQLite decides for itself and accepts hints (`AS MATERIALIZED`, `AS NOT MATERIALIZED`) to override it (SQLite, n.d.-b).
 
@@ -249,6 +249,47 @@ GROUP BY b.lower;
 (and 3 adults in the bin from 10 to 15). `COUNT(e.seqn)` rather than `COUNT(*)` is what makes the empty bin 0 instead of 1: the left join produces one row for the empty bin with NULLs on the data side, and `COUNT` of a column skips them. The same pattern, a generated series left-joined to the data, fills missing dates in a time series and missing categories in a report. PostgreSQL has a built-in `generate_series` for the purpose; in SQLite and in portable SQL the recursive CTE does the job.
 
 The other classic use is hierarchies: an employee table whose rows point to their managers, a parts list in which parts contain parts. Codd's own example of a relation with two columns drawn from the same domain was such a table, `component`, in which one part is a component of another, "a relation which plays a critical role in the parts explosion problem" (Codd, 1970). A recursive CTE starts from one part and repeatedly joins the table to the rows found so far, listing every component at every level. The SQLite documentation works through such queries on an organization chart and a family tree (SQLite, n.d.-b).
+
+## Worked problems
+
+The three problems state exactly when the forms this article treats as interchangeable are interchangeable, and what a recursive query computes. The review-pass block of `sql-subqueries.py` checks each on SQLite 3.49.1.
+
+**Problem 1 (when `NOT IN` and `NOT EXISTS` agree).** The article found that `NOT IN` returned 0 drugs where `NOT EXISTS` returned 475. Characterize exactly when the two forms of an anti-join keep the same rows.
+
+*Approach.* Write the subquery's values as a list $S$ and the outer value as $x$. Work out the truth value of each form from the three-valued logic of [[simple-sql-queries|Simple SQL Queries]]: `x NOT IN S` means $x \ne s$ for every $s$ in $S$, joined by `AND`. `NOT EXISTS` with the correlation `s = x` is true when no element satisfies $s = x$, that is, when the comparison is true for none of them.
+
+*Cases.* If $S$ is empty, the conjunction has no terms and is true, so `NOT IN` keeps every row, even one with $x$ NULL, and `NOT EXISTS` keeps every row too. Otherwise:
+
+- If $x$ equals some element, one term is false, so `NOT IN` is false, and `NOT EXISTS` finds the match and is false. They agree.
+- If $x$ is not NULL, equals no element, and $S$ has no NULL, every term is true, and both forms are true. They agree.
+- If $x$ is not NULL, equals no element, and $S$ contains a NULL, the term $x \ne \text{NULL}$ is unknown and no term is false, so `NOT IN` is unknown and drops the row, while `NOT EXISTS` finds no element equal to $x$ and keeps it.
+- If $x$ is NULL, every term is unknown, so `NOT IN` drops the row, while `NOT EXISTS` finds no element with $s = x$ true and keeps it.
+
+So the two forms keep the same rows exactly when the subquery returns no NULL, or the outer value is never NULL and always found, or the list is empty. In practice: when the subquery's column and the outer column are both declared `NOT NULL`.
+
+*Checks.* The drug example is the third case: the children's prescriptions include 23 with a NULL `drug_id`, and `NOT IN` keeps no drug; adding `p.drug_id IS NOT NULL` gives the 475 of `NOT EXISTS`. The fourth case appears when the roles are reversed. Counting prescriptions that are not for a statin, `NOT IN` the list of statin identifiers gives 13,083 and `NOT EXISTS` gives 13,217; the difference is the 134 prescriptions whose own `drug_id` is NULL, which are certainly not statin prescriptions but which `NOT IN` cannot say so about. The empty case holds too: `NOT IN` an empty subquery keeps all 14,434 prescriptions, the 134 with NULL included, and SQLite evaluates `NULL NOT IN (SELECT 1 WHERE 0)` as true, as its table of `IN` results states (SQLite, n.d.-a).
+
+**Problem 2 (when the rewrites of a correlated subquery are not equivalent).** The article rewrote a correlated subquery comparing each adult with the mean of their sex and decade as a window function and as a join to a grouped table, and all three returned 2,368. Find a grouping for which they differ, and explain the difference.
+
+*Approach.* The three forms compute the same group mean for each row only if they form the same groups. The correlated subquery and the join form a group with the condition `b.key = a.key`; the window function forms groups with `PARTITION BY key`. These treat NULL differently: equality with NULL is never true, but `PARTITION BY`, like `GROUP BY`, puts all NULL keys in one group. Sex and decade are never NULL, so the article's example could not show the difference. Education can: it is NULL for the adults aged 18 and 19, who were not asked.
+
+*Results.* Comparing each adult's systolic pressure with the mean for their education level, the window function counts 2,284 adults above their group's mean, and the correlated subquery and the grouped join each count 2,159. The 251 adults with NULL education account for the difference. For each of them the correlated subquery averages over the rows with `b.education = NULL`, which is no row, so its mean is NULL and the comparison unknown; the join to the grouped table finds no group row to match. The window function puts them in a group of their own, and 125 of them are above that group's mean: $2{,}159 + 125 = 2{,}284$. Writing the correlation with SQLite's `IS`, `b.education IS a.education`, which treats two NULLs as equal, makes the correlated subquery agree with the window function. Which answer is right depends on whether the people without an education value should be compared with each other; the point is that the rewrite changed the question without any warning.
+
+**Problem 3 (what a recursive query computes, and why it stops).** Prove that the counting query returns exactly the integers 1 to 5, and explain why a recursion over a cycle stops with `UNION` and not with `UNION ALL`.
+
+*Proof for the counting query.* SQLite's evaluation, described in the article, keeps a queue: the initial select puts the row 1 in it; then, while the queue is not empty, one row is removed, emitted, and the recursive select is run on that row alone, its results added to the queue (SQLite, n.d.-b). By induction, after the row $i$ is removed, the recursive select on it produces $i + 1$ if $i < 5$ and nothing otherwise. So the rows emitted are 1, 2, 3, 4, 5 in turn, and when 5 is removed it adds nothing, the queue is empty and the evaluation stops. The rows are the least set containing 1 and closed under the step, which is the meaning of the recursive definition.
+
+*Cycles.* A recursive step `SELECT i % 5 + 1 FROM n` maps 1 to 2, ..., 5 back to 1, a cycle. With `UNION ALL` every produced row joins the queue, so the queue never empties, and only a `LIMIT` stops it: `LIMIT 12` returns 1 to 5, 1 to 5, 1, 2. With `UNION`, SQLite adds a row to the queue only if no identical row has been added before (SQLite, n.d.-b). The rows are drawn from a finite set, here five values, so at most five rows are ever added, and the evaluation stops after emitting 1 to 5 once. This is why recursion over graphs that may contain cycles, such as a parts list with an error that makes a part contain itself, should use `UNION` or carry a depth counter with a limit. The bin generator of the histogram, which steps from 10 by 5 while below 85, produces 16 rows and stops for the same reason as the counting query.
+
+## Open questions
+
+- **How much does decorrelation save?** Timing the correlated, windowed and grouped forms of the group-mean comparison over 30 runs, on `adult_bp` replicated 1 to 100 times, with `EXPLAIN QUERY PLAN` for each, would show whether SQLite rewrites the correlated form and how the cost grows with the table.
+- **Do PostgreSQL and SQLite plan `IN` and `EXISTS` the same way?** Comparing the plans and timings of the statin queries in both engines, pinned to stated versions, would test the article's claim that modern planners often turn one form into the other.
+- **Can the NULL hazard of `NOT IN` be found automatically?** A check that flags every `NOT IN (subquery)` whose subquery column is nullable, run over the SQL in this repository's experiment scripts, would show how often the hazard arises in practice and whether a declared `NOT NULL` would remove it.
+
+## Where it leads
+
+A subquery is a query used where a value, a list or a table is expected: scalar subqueries return one value (in SQLite, silently, the first row), `IN` and `EXISTS` are semi-joins, `NOT EXISTS` is the safe anti-join, and common table expressions name subqueries and, recursively, generate rows. [[sql-queries-in-python|Queries in Python]] moves the queries of this topic into programs: the interface that database drivers share, parameters that keep data out of the SQL text, reading results into pandas, and transactions.
 
 ## In Python
 

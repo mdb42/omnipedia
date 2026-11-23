@@ -2,7 +2,7 @@
 title: Simple SQL Queries
 summary: Reading one table with SELECT, FROM and WHERE. Columns and computed expressions, with body mass index recomputed in SQL for 8,005 people; integer division and the order in which operators bind, where moving one pair of parentheses changes a count from 3,831 to 2,742; NULL and SQL's three-valued logic, which makes a condition and its negation together miss 1,231 people; how SQLite compares numbers with text and treats double quotes, and what the other dialects do; and the declarative nature of a query, shown by the same query running with two different plans. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, SELECT, WHERE, operators, operator precedence, NULL, three-valued logic, SQLite, PostgreSQL, query plan, NHANES
-topic: data-science
+topic: sql-for-data-science
 ---
 
 A first query against the NHANES database of [[relational-databases|Relational Databases]] asks for the adults:
@@ -69,7 +69,7 @@ Some notations differ more. String concatenation is `||` in standard SQL, SQLite
 
 The comparison operators are `=`, `<>` (also written `!=`), `<`, `<=`, `>` and `>=`. Equality is a single `=`, not Python's `==`, although SQLite accepts both. Comparisons work on text as well as numbers, but text compares character by character, so `'10' < '9'` is true: the character 1 sorts before 9. A number stored as text sorts like text, which is one reason column types matter.
 
-The logical operators are `AND`, `OR` and `NOT`. They combine conditions, and the order in which they bind decides what a condition means. In SQLite, as in standard SQL, the order from tightest to loosest is: unary minus, then `*`, `/` and `%`, then `+` and `-`, then the comparisons, then `NOT`, then `AND`, then `OR` (SQLite, n.d.-c). Arithmetic binds before comparison, so `weight / 2 > 40` compares half the weight with 40, as intended. The trap is `AND` and `OR`. Suppose the question is how many people are women or girls who are either 60 and over or under 18:
+The logical operators are `AND`, `OR` and `NOT`. They combine conditions, and the order in which they bind decides what a condition means. In SQLite the order from tightest to loosest is: unary minus and the other prefix operators, then the concatenation `||`, then `*`, `/` and `%`, then `+` and `-`, then the bitwise operators, then the comparisons (with `<`, `<=`, `>` and `>=` binding more tightly than `=` and `<>`), then `NOT`, then `AND`, then `OR` (SQLite, n.d.-c). Arithmetic binds before comparison, so `weight / 2 > 40` compares half the weight with 40, as intended. The trap is `AND` and `OR`. Suppose the question is how many people are women or girls who are either 60 and over or under 18:
 
 ```sql
 SELECT COUNT(*) FROM person
@@ -189,6 +189,46 @@ ORDER BY age DESC, seqn;
 
 Keywords are not case-sensitive and line breaks are ignored, so layout is for readers. The convention used in these articles, keywords in capitals and each clause on its own line, makes the structure of a query visible at a glance. A semicolon ends a statement; Python's `sqlite3` runs one statement per call and does not need it.
 
+## Worked problems
+
+The three problems prove the logic behind the article's examples and show one more failure of the same kind. The review-pass block of `simple-sql-queries.py` checks each on SQLite 3.49.1.
+
+**Problem 1 (the three-valued truth tables as minimum and maximum).** Show that SQL's `AND`, `OR` and `NOT` are the minimum, the maximum and the complement when true, unknown and false are given the values 1, ½ and 0, and use this to prove that a condition, its negation and its NULL test split any table exactly.
+
+*Approach.* The rule stated with the truth tables is: if the result would be the same whatever the unknown value turned out to be, the result is that value; otherwise it is unknown. Check the rule against the formulas case by case, then read the consequences off the formulas.
+
+*AND.* If either operand is false, the conjunction is false whatever the other is, and the minimum is 0. If both are true, both give 1. Otherwise neither is false and at least one is unknown, so the minimum is ½; and replacing the unknown operands by true gives true while replacing one of them by false gives false, so the rule gives unknown as well. *OR.* The same argument with the roles of true and false exchanged gives the maximum. *NOT.* Negation exchanges true and false and leaves unknown unknown, which is $1 - p$. SQLite's results agree with the formulas on all nine pairs of operands. These are the tables of the strong three-valued logic that Kleene (1952) defined for predicates that may be undefined.
+
+*Consequences.* Two of the usual laws survive and one does not. De Morgan's laws hold, because $1 - \min(p, q) = \max(1 - p, 1 - q)$, and SQLite confirms `NOT (p AND q)` and `NOT p OR NOT q` agree in all nine cases. The law of the excluded middle fails: $\max(p, 1 - p) = \tfrac{1}{2}$ when $p = \tfrac{1}{2}$, so `p OR NOT p` is unknown for a row where `p` is unknown, which is why the third query of the article's section on negation still excluded 1,231 people. For any condition $p$ and any row, exactly one of `p`, `NOT p` and `(p) IS NULL` is true, since the row's value of $p$ is exactly one of 1, 0 and ½. Counting rows therefore gives, for every condition,
+
+$$\#\{p\} + \#\{\text{NOT } p\} + \#\{p \text{ IS NULL}\} = N.$$
+
+For `income_ratio < 1` the three counts are 1,837, 6,186 and 1,231, and for `income_ratio <> 5` they are 6,815, 1,208 and 1,231; both sum to the 9,254 people. The identity is a cheap check to run on any important filter.
+
+**Problem 2 (what the misplaced parentheses cost).** The two queries of the section on comparison and logic returned 3,831 and 2,742. Prove that the difference is exactly the number of men aged 60 and over.
+
+*Approach.* Write $A$ for `age >= 60`, $B$ for `age < 18` and $C$ for `sex = 'female'`. Neither column is ever NULL here, so ordinary two-valued logic applies. Because `AND` binds first, the first query is $A \lor (B \land C)$; the second is $(A \lor B) \land C$.
+
+*Solution.* By distribution, $(A \lor B) \land C = (A \land C) \lor (B \land C)$. Both disjuncts imply $A \lor (B \land C)$, so every row the second query keeps, the first keeps too. A row kept by the first and not the second satisfies $A \lor (B \land C)$ but neither $A \land C$ nor $B \land C$. It cannot satisfy $B \land C$, so it satisfies $A$; and since it fails $A \land C$, it fails $C$. Conversely a row satisfying $A \land \lnot C$ is kept by the first query and fails both disjuncts of the second. The difference is therefore exactly $A \land \lnot C$, the men aged 60 and over. On the data there are 1,089 of them, and $3{,}831 - 2{,}742 = 1{,}089$. The second count splits as well: $A$ and $B$ cannot both hold, so $(A \land C) \lor (B \land C)$ is a disjoint union of 1,061 women aged 60 and over and 1,681 girls, 2,742 in all. The proof holds on any data; the numbers only confirm it.
+
+**Problem 3 (numbers stored as text).** The section on comparisons noted that `'10' < '9'`. What happens to queries on age if the column is stored as text, and what restores the right answers?
+
+*The experiment.* Copy `seqn` and `age` into a table whose `age` column is declared `TEXT`, with every age converted to a string, and rerun three queries. `MAX(age)` returns `'9'`, not `'80'`, because text compares character by character and `'9'` sorts after every string beginning with 1 to 8. Sorted, the ages begin `'0'`, `'1'`, `'10'`, `'11'`. The condition `age > 18` counts 7,224 people where the numeric column gives 5,712.
+
+*Why the count changes by 1,512.* SQLite's comparison rules convert the operands before comparing (SQLite, n.d.-b). A column with `TEXT` affinity compared with a number that has no affinity turns the number into text, so `age > 18` becomes the text comparison `age > '18'`, and the two queries return the same 7,224. As text, every two-digit age from 19 up still exceeds `'18'`, and 10 to 17 still do not. The one-digit ages 2 to 9 are the difference: each is greater than `'18'` as a string, because its first character exceeds 1, and 1,512 people have such an age. The count rises by exactly that number.
+
+*What works.* Equality is unaffected in this direction, since `age = 80` converts 80 to `'80'` and still finds the 427 people recorded at 80. `CAST(age AS INTEGER) > 18` restores the count of 5,712, and so does declaring the column `INTEGER`, which converts the text to numbers as it is stored. The lesson is the one stated in the section on types: compare numbers with numbers, and give numeric data a numeric type, or a `STRICT` table that enforces it ([[relational-databases|Relational Databases]]).
+
+## Open questions
+
+- **When does the index pay?** The plan for `bmi > 70` switched from a scan to an index search when an index existed. Timing both plans, 30 runs each, on copies of `exam` enlarged 10 to 1,000 times, and for less selective conditions such as `bmi > 25`, would show where the planner's choice changes and whether it is the faster one.
+- **Do the other dialects return what their documentation says?** The dialect notes in this article come from documentation, not from running the queries. Running the arithmetic, concatenation, NULL and quoting examples in PostgreSQL, MySQL and SQL Server, in containers pinned to stated versions, would confirm them or correct them.
+- **How often does an analysis condition fall on a nullable column without saying where its NULLs go?** A scan of the SQL in this repository's experiment scripts for `WHERE` conditions on columns that hold NULLs, checked with the counting identity of Problem 1, would measure how common the silent exclusion is in practice.
+
+## Where it leads
+
+A query reads a table with `FROM`, keeps rows whose condition is true, not merely not false, with `WHERE`, and computes its columns in `SELECT`; the database chooses the method. [[sql-operators-and-clauses|Special Operators and Clauses]] adds the operators `IN`, `BETWEEN`, `LIKE` and `CASE` and the clauses that shape a result, `DISTINCT`, `ORDER BY` and `LIMIT`, and shows the three-valued logic of this article at work in `NOT IN`. The index that changed the plan here is a sorted structure much like the dictionary of a search engine's [[inverted-index|inverted index]]; how databases build and choose indexes is a subject of its own.
+
 ## In Python
 
 ```python
@@ -208,6 +248,7 @@ The `?` is a placeholder for a value supplied separately, the safe way to put Py
 
 ## References
 
+- Kleene, S. C. (1952). *Introduction to Metamathematics*. North-Holland.
 - Microsoft (n.d.-a). / (Division) (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/language-elements/divide-transact-sql
 - Microsoft (n.d.-b). ^ (Bitwise exclusive OR) (Transact-SQL). https://learn.microsoft.com/en-us/sql/t-sql/language-elements/bitwise-exclusive-or-transact-sql
 - MySQL (n.d.-a). Arithmetic operators. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/arithmetic-functions.html

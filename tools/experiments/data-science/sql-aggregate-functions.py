@@ -266,5 +266,82 @@ steps = {
     'limit': len(con.execute(QUERY).fetchall()),
 }
 print(steps)
+print('\n== Review pass (Nov 2026)')
+print('  SQLite', sqlite3.sqlite_version)
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+def rq(x, q='0.01'):
+    if isinstance(x, Fraction):
+        x = Decimal(x.numerator) / Decimal(x.denominator)
+    return str(Decimal(x).quantize(Decimal(q), ROUND_HALF_UP))
+one = lambda sql: con.execute(sql).fetchone()[0]  # noqa: E731
+assert (one('SELECT ROUND(16.25, 1)'), one('SELECT ROUND(-2.5)'), one('SELECT ROUND(2.5)')) == (16.3, -3.0, 3.0)
+n4 = one('SELECT COUNT(DISTINCT seqn) FROM bp_reading WHERE reading = 4')
+print(f'  people with a fourth reading {n4}')
+assert n4 == 556
+
+# Worked problem 1: the reading-weighted mean as a weighted mean of person means (exact arithmetic)
+rows = con.execute("""
+SELECT r.seqn, r.sbp FROM person AS p JOIN bp_reading AS r USING (seqn)
+WHERE p.age >= 18 AND r.reading <= 3 AND r.sbp IS NOT NULL""").fetchall()
+byp = {}
+for sq, x in rows:
+    byp.setdefault(sq, []).append(Fraction(x))
+pmean = {sq: sum(xs, Fraction(0)) / len(xs) for sq, xs in byp.items()}
+groups = {}
+for sq, xs in byp.items():
+    g = groups.setdefault(len(xs), [0, Fraction(0)])
+    g[0] += 1
+    g[1] += pmean[sq]
+people = len(byp)
+readings = len(rows)
+person_mean = sum(pmean.values(), Fraction(0)) / people
+reading_mean = sum((Fraction(x) for _, x in rows), Fraction(0)) / readings
+weighted = sum((len(byp[sq]) * m for sq, m in pmean.items()), Fraction(0)) / readings
+gm = {k: rq(g[1] / g[0]) for k, g in sorted(groups.items())}
+print(f'  WP1: people {people}, readings {readings}; group sizes {[(k, g[0]) for k, g in sorted(groups.items())]}; '
+      f'group means {gm}; person mean {rq(person_mean)}; reading mean {rq(reading_mean)}')
+assert people == 5247 and readings == 15146 and reading_mean == weighted
+assert gm == {1: '134.82', 2: '135.55', 3: '125.37'} and (rq(person_mean), rq(reading_mean)) == ('126.36', '126.01')
+kbar = Fraction(readings, people)
+cov = sum(((len(byp[sq]) - kbar) * (m - person_mean) for sq, m in pmean.items()), Fraction(0)) / people
+assert reading_mean - person_mean == cov / kbar
+print(f'    difference {rq(reading_mean - person_mean, "0.0001")} = cov(k, person mean) / mean k = '
+      f'{rq(cov, "0.0001")} / {rq(kbar, "0.0001")}')
+assert (rq(reading_mean - person_mean, '0.0001'), rq(cov, '0.0001'), rq(kbar, '0.0001')) == ('-0.3536', '-1.0208', '2.8866')
+
+# Worked problem 2: the median query for odd and even counts
+def median_sql(where):
+    return one(f"""SELECT AVG(chol) FROM (SELECT chol FROM lab WHERE chol IS NOT NULL AND {where} ORDER BY chol
+      LIMIT 2 - (SELECT COUNT(chol) FROM lab WHERE {where}) % 2
+      OFFSET ((SELECT COUNT(chol) FROM lab WHERE {where}) - 1) / 2)""")
+cases = {}
+for where in ('1', 'seqn % 2 = 0', 'seqn % 7 = 0', 'seqn < 93800'):
+    vals = [r[0] for r in con.execute(f'SELECT chol FROM lab WHERE chol IS NOT NULL AND {where}')]
+    cases[where] = (len(vals), median_sql(where), statistics.median(vals))
+    assert cases[where][1] == cases[where][2]
+print(f'  WP2: (n, SQL median, statistics.median) {cases}')
+assert cases['1'][:2] == (6738, 176.0) and any(c[0] % 2 for c in cases.values())
+
+# Worked problem 3: the one-pass variance on shifted data
+def sds(shift):
+    one_pass = one(f"""SELECT (SUM((chol + {shift}) * (chol + {shift})) - SUM(chol + {shift}) * SUM(chol + {shift}) / COUNT(chol))
+                       / (COUNT(chol) - 1) FROM lab""")
+    two_pass = one(f"""SELECT SUM((chol + {shift} - m) * (chol + {shift} - m)) / (COUNT(chol) - 1)
+                       FROM lab, (SELECT AVG(chol + {shift}) AS m FROM lab)""")
+    return one_pass, two_pass
+vals = [Fraction(r[0]) for r in con.execute('SELECT chol FROM lab WHERE chol IS NOT NULL')]
+mu = sum(vals, Fraction(0)) / len(vals)
+var_exact = sum(((v - mu) ** 2 for v in vals), Fraction(0)) / (len(vals) - 1)
+res = {s: sds(s) for s in (0, 10**6, 10**8, 10**9, 10**10)}
+for s, (a, b) in res.items():
+    print(f'  WP3: shift {s:>10}: one-pass variance {a!r}, two-pass {b!r}; exact {float(var_exact)!r}')
+assert rq((Decimal(var_exact.numerator) / Decimal(var_exact.denominator)).sqrt()) == '40.60'
+assert abs(res[0][0] - float(var_exact)) < 1e-6 and abs(res[0][1] - float(var_exact)) < 1e-6
+assert all(abs(b - float(var_exact)) < 1e-3 for a, b in res.values())
+sd1 = {s: (rq(Decimal(a).sqrt()) if a > 0 else f'not positive ({a!r})') for s, (a, b) in res.items()}
+print(f'    one-pass SD by shift {sd1}')
+assert [sd1[k] for k in (0, 10**6, 10**8, 10**9)] == ['40.60', '40.60', '40.61', '39.45'] and res[10**10][0] == 0.0
+
 import dsdata as ds  # noqa: E402
 ds.save('sql-aggregate-functions', dict(steps=steps, query=QUERY.strip()))
