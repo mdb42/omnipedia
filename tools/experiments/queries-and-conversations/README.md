@@ -17,3 +17,13 @@ Cranfield through ir_datasets on first use. Each script asserts every number its
                                              # 25 minutes); writes data/conversational-query-rewriting.json for
                                              # tools/figures/conversational-query-rewriting.py (about 6 minutes with
                                              # cached vectors, 15 the first time)
+    python deciding_whether_to_retrieve_run.py fetch|run 0.5B|run 1.5B
+                                             # deciding-whether-to-retrieve: 1,000 PopQA questions, Wikipedia
+                                             # introductions as the passage corpus (MediaWiki API, cached in the temp
+                                             # folder), BM25 top passage, Qwen2.5-0.5B and -1.5B closed book and with
+                                             # the passage on CPU (rag-venv; about 45 and 95 minutes on a shared
+                                             # machine); writes data/dwtr-sample.json, data/dwtr-0.5B.json, -1.5B.json
+    python deciding-whether-to-retrieve.py   # deciding-whether-to-retrieve: every number on the page from those
+                                             # files (standard library only, about 15 seconds): gates' frontiers,
+                                             # AUROC, thresholds fitted on 30 random 75/25 splits at four costs, the
+                                             # worked problems; feeds tools/figures/deciding-whether-to-retrieve.py
