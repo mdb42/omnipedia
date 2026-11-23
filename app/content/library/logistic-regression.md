@@ -126,7 +126,7 @@ whatever $x$ is. This ratio is the **odds ratio**. Here $e^{-0.23216} = 0.793$: 
 
 **On the probability scale**, the effect of a degree depends on where on the curve it is. The derivative of $p$ with respect to $x$ is $b_1\,p(1 - p)$, largest in magnitude at $p = 0.5$, where it equals $b_1/4$. Gelman, Hill and Vehtari (2020, §13.2) call this the **divide-by-4 rule**: a logistic coefficient divided by 4 is an upper bound on the change in probability per unit of the input, and a good approximation near the middle of the curve. The bound holds everywhere because $p(1 - p) = \tfrac14 - (p - \tfrac12)^2 \le \tfrac14$, so the slope never exceeds $|b_1|/4$ in size, and by the mean value theorem neither does the change over any interval of one unit. Here $-0.23216/4 = -0.058$: near 64.8 °F, where the probability is one half, one degree changes the probability of distress by about 5.8 percentage points. At 60 °F the slope is $-0.043$ per degree, and the actual change from 60 to 61 °F is $-0.046$.
 
-With $k$ inputs, $\ln[p/(1-p)] = b_0 + b_1 x_1 + \cdots + b_k x_k$, and each $e^{b_j}$ is the odds ratio for a one-unit difference in $x_j$ with the other inputs held fixed (James et al., 2021, §4.3.4), read with the same care as in [[multiple-linear-regression|Multiple Linear Regression]].
+With $k$ inputs, $\ln[p/(1-p)] = b_0 + b_1 x_1 + \cdots + b_k x_k$, and each $e^{b_j}$ is the odds ratio for a one-unit difference in $x_j$ with the other inputs held fixed (James et al., 2021, §4.3.1 and §4.3.4), read with the same care as in [[multiple-linear-regression|Multiple Linear Regression]].
 
 ## How sure are we?
 
