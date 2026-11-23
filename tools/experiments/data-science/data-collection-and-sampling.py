@@ -324,6 +324,23 @@ assert rhu(np.sqrt(v1 + v2), 4) == 0.0335 and rhu((v1 + v2) / srs_v, 2) == 1.45
 assert rhu(np.sqrt(v1r + v2r), 4) == 0.0387 and rhu((v1r + v2r) / srs_v_wr, 2) == 1.81
 assert rhu(v1 / (v1 + v2), 2) == 0.47 and rhu(Nbar, 1) == 172.7
 assert rhu(1 - m_ / M_, 1) == 0.8 and rhu(np.median(1 - nc_ / Nc), 2) == 0.71
+# the formula's own assumptions: first stage with replacement (f1 dropped), second-stage fpc kept,
+# compared with a simple random sample drawn with replacement; then f1 restored; then the WOR base.
+# (Dropping f2 too, as in the 1.81 above, is not the formula's assumption: its derivation keeps 1 - m/M.)
+ratio_f1_dropped = (v1r + v2) / srs_v_wr
+ratio_wr = (v1 + v2) / srs_v_wr
+wor_factor = (N - nS) / (N - 1)
+print(f'    f1 dropped, f2 kept: {ratio_f1_dropped:.3f}; both fpcs against SRS with replacement {ratio_wr:.3f}; '
+      f'WOR factor {wor_factor:.3f}; against SRS without replacement {ratio_wr / wor_factor:.3f}')
+assert rhu(ratio_f1_dropped, 2) == 1.52 and rhu(ratio_wr, 2) == 1.36 and rhu(wor_factor, 3) == 0.942
+assert abs(ratio_wr / wor_factor - (v1 + v2) / srs_v) < 1e-12 and rhu(ratio_wr / wor_factor, 2) == 1.45
+# equal location sizes (every M_i = mean size), same prevalences and within-location variances, same p
+Meq = np.full(M_, Nbar)
+Sb2_eq = float(np.sum((Meq * (Pc - ptrue)) ** 2) / (M_ - 1))
+v1e = (1 - m_ / M_) / m_ * Sb2_eq / Nbar ** 2
+v2e = float(np.sum(Meq ** 2 * (1 - nc_ / Meq) * Sc2 / nc_)) / (M_ * m_) / Nbar ** 2
+print(f'    equal sizes: ratio to SRS without replacement {(v1e + v2e) / srs_v:.3f} (actual sizes {(v1 + v2) / srs_v:.3f})')
+assert rhu((v1e + v2e) / srs_v, 2) == 1.49 and (v1e + v2e) > (v1 + v2)
 
 # Problem 2: the jackknife and Taylor linearization agree to first order with two PSUs per stratum
 diff_tj = se_j - se_t

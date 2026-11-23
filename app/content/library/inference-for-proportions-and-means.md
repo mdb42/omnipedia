@@ -125,7 +125,7 @@ The recommendations follow the course pages linked above: Wilson's interval for 
 
 ## Common misstatements
 
-Four statements about these functions circulate in tutorials and study notes; each is corrected against the libraries' behavior in the versions named under "In Python".
+Four statements about these functions circulate in tutorials; each is corrected against the libraries' behavior in the versions named under "In Python".
 
 **Example (Welch's test is scipy's default).** The default of `ttest_ind` is `equal_var=True`, the pooled test; Welch's test must be requested.
 
@@ -167,13 +167,13 @@ $$s_d = \sqrt{17.409^2 + 17.268^2 - 2 \times 0.9569 \times 17.409 \times 17.268}
 
 the standard deviation of the 300 differences computed directly. The paired standard error is $5.092/\sqrt{300} = 0.2940$. The unpaired test treats the columns as independent and drops the covariance term, giving $\sqrt{17.409^2/300 + 17.268^2/300} = 1.4157$, 4.82 times as large. The whole gain comes from the correlation: people differ from each other by much more than their own readings differ from minute to minute, and the paired analysis subtracts the person out.
 
-**Problem 4 (how large a sample a small difference needs).** Men's mean systolic pressure exceeds women's by 1.80 mm Hg. How many adults per group would a study need to detect a difference of that size with 80% power at the 5% level, and what power did the 5,182 adults have?
+**Problem 4 (how large a sample a small difference needs).** Men's mean systolic pressure exceeds women's by 1.799 mm Hg. How many adults per group would a study need to detect a difference of that size with 80% power at the 5% level, and what power would a study of the same size as the survey have?
 
 *Solution.* For a two-sided test with known standard deviations $\sigma_1$ and $\sigma_2$, the sample size per group for power $1 - \beta$ against a difference $\delta$ is
 
 $$n = \frac{(z_{0.975} + z_{0.80})^2(\sigma_1^2 + \sigma_2^2)}{\delta^2},$$
 
-because the test statistic must clear $z_{0.975} = 1.96$ with probability 0.80 when its mean is $\delta/\sqrt{(\sigma_1^2 + \sigma_2^2)/n}$, which requires that mean to be $1.96 + 0.84$. With the population standard deviations 18.37 and 21.54 mm Hg, $n = 1{,}944$ per group. The survey's 2,541 men and 2,641 women exceed that, and their power for this difference was 0.90. Statistical significance was therefore close to guaranteed for a difference of 1.8 mm Hg, which is why significance alone says little about whether the difference matters. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] derives the formula.
+because the test statistic must clear $z_{0.975} = 1.96$ with probability 0.80 when its mean is $\delta/\sqrt{(\sigma_1^2 + \sigma_2^2)/n}$, which requires that mean to be $1.96 + 0.84$. With the population standard deviations 18.37 and 21.54 mm Hg and $\delta = 1.799$, $n = 1{,}943.6$, so 1,944 per group (a sample size is rounded up). A new study of 2,541 men and 2,641 women, the survey's numbers, would have power 0.90 if the true difference were 1.8 mm Hg: a significant result would be likely but not guaranteed. That 0.90 is a function of the observed $z = 3.24$ alone, $\Phi(3.24 - 1.96)$, so it adds no information beyond the p-value, and it carries none about whether 1.8 mm Hg matters. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] derives the formula.
 
 ## Open questions
 

@@ -244,6 +244,12 @@ pow_all = stats.norm.sf(z975 - dlt / se_all)
 print(f'P4: SDs men {sm_:.2f}, women {sw_:.2f}; difference {dlt:.3f}; n per group for 80% power {n_each:,.0f}; '
       f'power with the data in hand {pow_all:.3f}')
 assert rhu(sm_, 2) == 18.37 and rhu(sw_, 2) == 21.54 and rhu(dlt, 2) == 1.80
-assert rhu(n_each, 0) == 1944
+assert math.ceil(n_each) == 1944 and rhu(n_each, 1) == 1943.6
+# from the displayed inputs (18.37, 21.54, 1.799) a reader gets the same ceiling
+n_disp = (z975 + z80) ** 2 * (18.37 ** 2 + 21.54 ** 2) / 1.799 ** 2
+assert math.ceil(n_disp) == 1944
+# the "observed power" is a function of the observed z alone: Phi(z - 1.96)
+z_obs = dlt / se_all
+assert abs(pow_all - stats.norm.cdf(z_obs - z975)) < 1e-12 and rhu(z_obs, 2) == 3.24
 assert rhu(pow_all, 2) == 0.90
 print('review pass: all assertions passed')

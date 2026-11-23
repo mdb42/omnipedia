@@ -179,6 +179,7 @@ dsdata.save('descriptive-statistics', dsdata.jsonable(out))
 print('\n== Review pass (Nov 2026)')
 from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
 from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
 
 
 def rhu(v, nd):
@@ -246,9 +247,9 @@ m_unw = {g: sb[grp_e == g].mean() for g in ps.AGE_LABELS}
 m_w = {g: np.average(sb[grp_e == g], weights=w[grp_e == g]) for g in ps.AGE_LABELS}
 sh_unw = {g: np.mean(grp_e == g) for g in ps.AGE_LABELS}
 sh_w = {g: w[grp_e == g].sum() / w.sum() for g in ps.AGE_LABELS}
-age_only = sum(sh_w[g] * m_unw[g] for g in ps.AGE_LABELS)
-check_unw = sum(sh_unw[g] * m_unw[g] for g in ps.AGE_LABELS)
-check_w = sum(sh_w[g] * m_w[g] for g in ps.AGE_LABELS)
+age_only = math.fsum(sh_w[g] * m_unw[g] for g in ps.AGE_LABELS)
+check_unw = math.fsum(sh_unw[g] * m_unw[g] for g in ps.AGE_LABELS)
+check_w = math.fsum(sh_w[g] * m_w[g] for g in ps.AGE_LABELS)
 print('P3: unweighted means by age', {g: round(v, 2) for g, v in m_unw.items()},
       'weighted', {g: round(v, 2) for g, v in m_w.items()})
 print('    shares unweighted', {g: round(v, 4) for g, v in sh_unw.items()}, 'weighted', {g: round(v, 4) for g, v in sh_w.items()})
@@ -260,4 +261,29 @@ assert [rhu(sh_w[g], 4) for g in ps.AGE_LABELS] == [0.3748, 0.3394, 0.2858]
 print(f'    gap {sb.mean() - check_w:.4f} = age composition {sb.mean() - age_only:.4f} + within age groups {age_only - check_w:.4f}')
 assert rhu(age_only, 2) == 125.08 and rhu(sb.mean() - check_w, 2) == 3.02
 assert rhu(sb.mean() - age_only, 2) == 1.40 and rhu(age_only - check_w, 2) == 1.61
+# what lies within the age groups: race and Hispanic origin (only non-Hispanic Black adults are clearly higher)
+race_e = E.race.to_numpy()
+for g in ('40-59', '60+'):
+    mw_ = sb[(grp_e == g) & (race_e == 3)].mean()
+    mb_ = sb[(grp_e == g) & (race_e == 4)].mean()
+    print(f'    {g}: unweighted mean, non-Hispanic White {mw_:.1f}, non-Hispanic Black {mb_:.1f}')
+assert rhu(sb[(grp_e == '40-59') & (race_e == 3)].mean(), 1) == 124.0
+assert rhu(sb[(grp_e == '40-59') & (race_e == 4)].mean(), 1) == 133.6
+# reweighting age group x sex x race together (unweighted cell means, weighted cell shares)
+cell = pd.Series(grp_e).astype(str) + '|' + E.sex.astype(str).to_numpy() + '|' + pd.Series(race_e).astype(str)
+cell = cell.to_numpy()
+terms = []
+for c in np.unique(cell):
+    ix = cell == c
+    terms.append(w[ix].sum() / w.sum() * sb[ix].mean())
+asr = math.fsum(terms)
+print(f'    reweighting age x sex x race: {asr:.4f}; accounts for {sb.mean() - asr:.4f} of {sb.mean() - check_w:.4f}')
+assert rhu(sb.mean() - asr, 2) == 2.05
+# the same with single years of age instead of three age groups
+cell1 = (E.age.astype(str).to_numpy().astype(object) + '|' + E.sex.astype(str).to_numpy().astype(object)
+         + '|' + pd.Series(race_e).astype(str).to_numpy().astype(object))
+terms1 = [w[cell1 == c].sum() / w.sum() * sb[cell1 == c].mean() for c in np.unique(cell1)]
+asr1 = math.fsum(terms1)
+print(f'    reweighting single year of age x sex x race: accounts for {sb.mean() - asr1:.4f}')
+assert rhu(sb.mean() - asr1, 2) == 2.31
 print('review pass: all assertions passed')

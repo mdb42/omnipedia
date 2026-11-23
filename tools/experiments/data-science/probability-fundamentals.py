@@ -191,4 +191,16 @@ print(f'P3: rare event p {p_rare:.6f}: m for 5% relative SE {m_rel5:,.0f} ({even
 assert rhu(m_rel5, -3) == 165_000 and rhu(events_rel5, 0) == 399
 assert rhu(m_bday, -3) == 960_000 and rhu(10_000 * p_rare, 0) == 24
 assert rhu(1 / math.sqrt(10_000 * p_rare), 3) == 0.203
+# Can a million simulations tell 0.002419 (with replacement) from 0.002402 (without)? No: the relative
+# gap is 0.7%, while the relative SE at a million is 2%; separating them by two SEs needs about 32 million.
+rel_gap = (p_rare - p10) / p_rare
+m_sep = (1 - p_rare) / (p_rare * (rel_gap / 2) ** 2)
+rel_se_1m = math.sqrt((1 - p_rare) / (1_000_000 * p_rare))
+print(f'    relative gap {rel_gap:.4f}; relative SE at 1,000,000: {rel_se_1m:.4f} ({rel_gap / rel_se_1m:.2f} SE); '
+      f'simulations to separate them by two SEs {m_sep:,.0f}')
+assert rhu(rel_gap, 3) == 0.007 and rhu(rel_se_1m, 3) == 0.020 and rhu(rel_gap / rel_se_1m, 2) == 0.35
+assert rhu(m_sep, -6) == 32_000_000
+assert 0.002372 <= p10 <= 0.002440 and 0.002372 <= p_rare <= 0.002440  # both inside the table's IQR
+assert rhu(1.959963984540054, 6) == 1.959964
+assert rhu(1.96 ** 2 * pb * (1 - pb) / 0.001 ** 2, 0) == 960_195
 print('review pass: all assertions passed')

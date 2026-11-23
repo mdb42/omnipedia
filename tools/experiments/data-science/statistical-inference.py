@@ -221,16 +221,27 @@ print(f'    per-test levels for 14 tests: Bonferroni {0.05 / 14:.6f}, Sidak {sid
 assert rhu(0.05 / 14, 6) == 0.003571 and rhu(sidak, 6) == 0.003657
 assert rhu(1 - (1 - sidak) ** 14, 6) == 0.05
 
-# Problem 2: the Monte Carlo error of the permutation p-value
+# Problem 2: the Monte Carlo error of the permutation p-value.
+# SciPy 1.18.1 (_resampling.permutation_test): two-sided p = 2 * min(p_less, p_greater), each one-sided
+# p = (count + 1) / (n_resamples + 1) when the test is not exact. Recompute both one-sided values with the
+# same Generator seed (same relabelings) and check the doubling.
 B = 99_999
-mc_se = math.sqrt(perm.pvalue * (1 - perm.pvalue) / B)
+stat_fn = lambda u, v, axis: np.mean(u, axis=axis) - np.mean(v, axis=axis)  # noqa: E731
+one = {alt: stats.permutation_test((m15, w15), stat_fn, n_resamples=B, vectorized=True, alternative=alt,
+                                   rng=np.random.default_rng(1)).pvalue for alt in ('less', 'greater')}
+null_d = stats.permutation_test((m15, w15), stat_fn, n_resamples=B, vectorized=True,
+                                rng=np.random.default_rng(1)).null_distribution
+b_less = int(np.count_nonzero(null_d <= perm.statistic + abs(perm.statistic) * 100 * np.finfo(float).eps))
+assert one['less'] == (b_less + 1) / (B + 1)
+assert abs(perm.pvalue - 2 * min(one.values())) < 1e-15
+p1 = min(one.values())
+mc_se = 2 * math.sqrt(p1 * (1 - p1) / B)
 n_splits = math.comb(30, 15)
-print(f'P2: permutation p {perm.pvalue:.4f}; Monte Carlo SE {mc_se:.5f}; distinct splits C(30,15) = {n_splits:,}; '
-      f'gap to Welch {perm.pvalue - wt.pvalue:.4f}')
-assert rhu(mc_se, 4) == 0.0015 and n_splits == 155_117_520
-assert rhu(perm.pvalue - wt.pvalue, 4) == 0.0033
-b_hits = round(perm.pvalue * (B + 1)) - 1
-assert abs((b_hits + 1) / (B + 1) - perm.pvalue) < 1e-12
+gap = perm.pvalue - wt.pvalue
+print(f'P2: one-sided p (less) {one["less"]:.4f}, (greater) {one["greater"]:.4f}; two-sided {perm.pvalue:.4f} = 2 x {p1:.4f}; '
+      f'Monte Carlo SE {mc_se:.4f}; gap to Welch {gap:.4f} = {gap / mc_se:.2f} SE; C(30,15) = {n_splits:,}')
+assert rhu(p1, 4) == 0.1675 and rhu(mc_se, 4) == 0.0024 and n_splits == 155_117_520
+assert rhu(gap, 4) == 0.0033 and rhu(gap / mc_se, 1) == 1.4
 
 # Problem 3: the power of Welch's test for 10 against 10, by formula
 old_ = E[E.age_group == '60+'].sbp.to_numpy()
