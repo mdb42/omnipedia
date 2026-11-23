@@ -156,3 +156,97 @@ for Bv in (1, 11, 101):
 print('  the ideal aggregate (infinitely many copies) always predicts 0: error 1.0')
 
 save('bagging', out)
+
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from fractions import Fraction  # noqa: E402
+import math  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float (or Fraction)."""
+    d = Decimal(v.numerator) / Decimal(v.denominator) if isinstance(v, Fraction) else Decimal(float(v))
+    return float(d.quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Worked problem 1: the error of an average of B bootstrap members is A + V/B in expectation.
+# Fit A and V by least squares to the six measured points (B = 1, 2, 5, 10, 25, 50) of section 2.
+print('Problem 1: test MSE of the bagged full tree against 1/B')
+Bv = np.array(Bgrid, dtype=float)
+Amat = np.column_stack([np.ones_like(Bv), 1 / Bv])
+(A_fit, V_fit), *_ = np.linalg.lstsq(Amat, run, rcond=None)
+pred = A_fit + V_fit / Bv
+print(f'  least-squares fit: A = {A_fit:.3f}, V = {V_fit:.3f}')
+for b, m_, p in zip(Bgrid, run, pred):
+    print(f'    B = {b:2d}: measured {m_:.3f}, A + V/B = {p:.3f}')
+maxdev = float(np.max(np.abs(run - pred)))
+print(f'  largest deviation {maxdev:.3f}')
+assert rnd(A_fit, 2) == 6.04 and rnd(V_fit, 3) == 9.435 and rnd(maxdev, 3) == 0.050 and maxdev < 0.12
+# two-point version from B = 1 and B = 50
+V2 = (run[0] - run[-1]) / (1 - 1 / 50)
+A2 = run[0] - V2
+print(f'  from B = 1 and B = 50 alone: V = {V2:.3f}, A = {A2:.3f}; B = 10 predicted {A2 + V2 / 10:.3f}')
+assert rnd(V2, 2) == 9.44 and rnd(A2, 2) == 6.01 and rnd(A2 + V2 / 10, 2) == 6.95
+B_01 = math.ceil(V_fit / 0.1)
+print(f'  V/B < 0.1 from B = {B_01}')
+assert B_01 == 95
+wpb1 = (A_fit, V_fit, maxdev)
+
+# Worked problem 2: bagging the square of the mean adds bias.
+# For the bootstrap mean ybar*, E*[ybar*^2] = ybar^2 + s_n^2 / n, with s_n^2 = (1/n) sum (y - ybar)^2.
+print('Problem 2: bagging ybar^2 on the 60 points of section 1')
+n_ = len(yy)
+ybar = float(np.mean(yy))
+s2n = float(np.mean((yy - ybar) ** 2))
+closed = ybar ** 2 + s2n / n_
+rngb = np.random.default_rng(7)
+idx = rngb.integers(0, n_, size=(200_000, n_))
+mc = float(np.mean(yy[idx].mean(1) ** 2))
+print(f'  ybar = {ybar:.5f}, ybar^2 = {ybar ** 2:.6f}, s_n^2 = {s2n:.5f}; bagged closed form {closed:.6f}, '
+      f'Monte Carlo with 200,000 bootstrap samples (seed 7) {mc:.6f}')
+assert abs(mc - closed) < 5e-4
+# over many training sets (the population of section 1: mu = 0, sigma^2 = 1/2 + 0.09)
+sig2 = Fraction(1, 2) + Fraction(9, 100)
+bias_plain = sig2 / n_
+bias_bag = sig2 / n_ + (n_ - 1) * sig2 / n_ ** 2
+print(f'  exact biases for estimating mu^2 = 0: plain {float(bias_plain):.6f} (= 0.59/60), bagged {float(bias_bag):.6f}')
+assert rnd(bias_plain, 6) == 0.009833 and rnd(bias_bag, 6) == 0.019503
+rngc = np.random.default_rng(8)
+R2 = 20_000
+Xs = rngc.random((R2, n_))
+Ys = np.sin(2 * np.pi * Xs) + rngc.normal(0, s1, (R2, n_))
+m_ = Ys.mean(1)
+plain = m_ ** 2
+bagd = m_ ** 2 + Ys.var(1) / n_
+mse_plain = float(np.mean(plain ** 2))
+mse_bag = float(np.mean(bagd ** 2))
+print(f'  20,000 training sets (seed 8): mean plain {plain.mean():.6f}, mean bagged {bagd.mean():.6f}; '
+      f'MSE plain {mse_plain:.3e}, bagged {mse_bag:.3e}, ratio {mse_bag / mse_plain:.2f}')
+assert abs(plain.mean() - float(bias_plain)) < 3e-4 and abs(bagd.mean() - float(bias_bag)) < 3e-4
+assert mse_bag > mse_plain
+assert rnd(ybar, 5) == -0.05678 and rnd(s2n, 5) == 0.58491 and rnd(closed, 6) == 0.012972 and rnd(mc, 6) == 0.012939
+assert rnd(mse_plain * 1e4, 2) == 2.89 and rnd(mse_bag * 1e4, 2) == 5.69 and rnd(mse_bag / mse_plain, 2) == 1.97
+# normal-approximation values: 3 sigma^4 / n^2 and 6 sigma^4 / n^2
+print(f'  normal approximation: plain {3 * float(sig2) ** 2 / n_ ** 2:.3e}, bagged {6 * float(sig2) ** 2 / n_ ** 2:.3e}')
+assert rnd(3 * float(sig2) ** 2 / n_ ** 2 * 1e4, 2) == 2.90 and rnd(6 * float(sig2) ** 2 / n_ ** 2 * 1e4, 2) == 5.80
+wpb2 = (ybar, s2n, closed, mc, mse_plain, mse_bag)
+
+# Worked problem 3: how often can bagging change a 1-nearest-neighbor prediction?
+# A test case's prediction can change only if its nearest training neighbor is in at most 50 of the
+# 100 bootstrap samples. Each training fold has n = 512 or 513 cases.
+print('Problem 3: bagged 1-nearest neighbor on the breast cancer folds')
+fold_sizes = sorted({len(tr) for tr, te in skf.split(X, y)})
+print(f'  training fold sizes {fold_sizes}')
+assert fold_sizes == [512, 513]
+probs = {}
+for nf in fold_sizes:
+    q = 1 - Fraction(nf - 1, nf) ** nf          # P(a given case is in a bootstrap sample)
+    tail = sum((comb(100, k) * q ** k * (1 - q) ** (100 - k) for k in range(0, 51)), Fraction(0))
+    probs[nf] = (q, tail)
+    print(f'  n = {nf}: P(in a sample) = {float(q):.5f}; P(in at most 50 of 100) = {float(tail):.6f}; '
+          f'expected cases out of 569: {569 * float(tail):.2f}')
+q512, t512 = probs[512]
+assert rnd(q512, 4) == 0.6325 and rnd(t512, 4) == 0.0046 and rnd(569 * t512, 2) == 2.62
+assert probs[512][1] > 0 and abs(float(probs[513][1] - t512)) < 1e-5
+print('Review pass checks passed.')

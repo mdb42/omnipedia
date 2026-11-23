@@ -324,3 +324,121 @@ print(f'  breast cancer, gradient boosting (depth 2, rate 0.05, early stopping):
 out['real'] = gbreal
 
 save('boosting', out)
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+import math  # noqa: E402
+
+from scipy.optimize import minimize_scalar  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Body: each AdaBoost factor with err = 1/2 - gamma is sqrt(1 - 4 gamma^2) <= exp(-2 gamma^2).
+for g in (0.05, 0.1, 0.3, 0.45):
+    assert abs(2 * math.sqrt((0.5 - g) * (0.5 + g)) - math.sqrt(1 - 4 * g * g)) < 1e-12
+    assert math.sqrt(1 - 4 * g * g) <= math.exp(-2 * g * g)
+# Body: the exponential loss is minimized by half the log-odds; check numerically at P = 0.8.
+res = minimize_scalar(lambda f: 0.8 * math.exp(-f) + 0.2 * math.exp(f))
+assert abs(res.x - 0.5 * math.log(4)) < 1e-6
+
+x10 = np.arange(1, 11, dtype=float)
+y10 = np.array([1, 1, 1, -1, -1, 1, 1, 1, -1, -1])
+
+# Worked problem 1: one round of gradient boosting with the logistic loss on the ten points.
+print('Problem 1: logistic-loss gradient boosting, one stump, on the ten points')
+y01 = (y10 == 1).astype(float)
+f0 = math.log(y01.mean() / (1 - y01.mean()))
+p0 = 1 / (1 + math.exp(-f0))
+r0 = y01 - p0
+dev = lambda f: -2 * float(np.sum(y01 * f - np.log1p(np.exp(f))))  # noqa: E731
+print(f'  f0 = ln(6/4) = {f0:.4f}; p0 = {p0:.2f}; pseudo-residuals {np.round(r0, 2)}; deviance {dev(np.full(10, f0)):.4f}')
+best = None
+for t in (x10[:-1] + x10[1:]) / 2:
+    L = x10 <= t
+    rss = ((r0[L] - r0[L].mean()) ** 2).sum() + ((r0[~L] - r0[~L].mean()) ** 2).sum()
+    if best is None or rss < best[0] - 1e-12:
+        best = (rss, t, L)
+rss_s, t_s, L_s = best
+print(f'  least-squares stump on the residuals: x <= {t_s}; RSS {rss_s:.4f}')
+newton, exact = {}, {}
+for side, mask in (('left', L_s), ('right', ~L_s)):
+    g_n = r0[mask].sum() / (p0 * (1 - p0) * mask.sum())
+    ex = minimize_scalar(lambda g: dev(np.where(mask, f0 + g, f0)))  # noqa: B023
+    newton[side], exact[side] = g_n, ex.x
+    print(f'  {side} leaf ({int(mask.sum())} points, {int(y01[mask].sum())} positive): Newton step {g_n:.4f}, '
+          f'exact line search {ex.x:.4f}')
+f1 = f0 + np.where(L_s, newton['left'], newton['right'])
+f1x = f0 + np.where(L_s, exact['left'], exact['right'])
+print(f'  deviance after the Newton step {dev(f1):.4f}; after the exact step {dev(f1x):.4f}')
+from sklearn.ensemble import GradientBoostingClassifier as _GBC  # noqa: E402
+skc = _GBC(n_estimators=1, learning_rate=1.0, max_depth=1, random_state=0).fit(x10[:, None], y01)
+sk_f = skc.decision_function(x10[:, None])
+print(f'  scikit-learn decision function {np.round(sk_f, 4)}')
+assert np.allclose(sk_f, f1, atol=1e-8)
+assert t_s == 8.5 and rnd(f0, 4) == 0.4055
+assert rnd(newton['left'], 4) == 0.625 and rnd(newton['right'], 4) == -2.5
+assert abs(exact['left'] - math.log(2)) < 1e-5 and exact['right'] < -20   # the pure leaf's exact step diverges
+assert rnd(dev(np.full(10, f0)), 4) == 13.4602 and rnd(dev(f1), 4) == 9.4689
+assert abs(dev(f1x) - (-2 * (6 * math.log(0.75) + 2 * math.log(0.25)))) < 1e-6 and rnd(dev(f1x), 4) == 8.9974
+wpg1 = (f0, t_s, newton, exact, dev(np.full(10, f0)), dev(f1), dev(f1x))
+
+# Worked problem 2: when must AdaBoost's training error be zero?
+# If the average exponential loss is below 1/n, no case can have a negative margin.
+print('Problem 2: AdaBoost on the ten points beyond three rounds')
+w = np.ones(10) / 10
+F10 = np.zeros(10)
+prodZ, first_zero, first_bound = 1.0, None, None
+log = []
+for m in range(1, 61):
+    e, t, s, p = stump1d(x10, y10, w)
+    beta = 0.5 * np.log((1 - e) / e)
+    prodZ *= 2 * np.sqrt(e * (1 - e))
+    F10 = F10 + beta * p
+    w = w * np.exp(-beta * y10 * p)
+    w = w / w.sum()
+    tr = np.mean(np.sign(F10) != y10)
+    exl = float(np.mean(np.exp(-y10 * F10)))
+    assert abs(exl - prodZ) < 1e-9
+    log.append((m, e, tr, prodZ))
+    if first_zero is None and tr == 0:
+        first_zero = m
+    if first_bound is None and prodZ < 0.1:
+        first_bound = m
+errs = [r[1] for r in log]
+print(f'  training error first 0 at round {first_zero}; product of Z first below 1/10 at round {first_bound} '
+      f'({log[first_bound - 1][3]:.4f}); largest weighted error over 60 rounds {max(errs):.4f}, smallest {min(errs):.4f}')
+for m in (3, 5, first_bound - 1, first_bound):
+    print(f'    round {m}: err {log[m - 1][1]:.4f}, training error {log[m - 1][2]:.1f}, product {log[m - 1][3]:.4f}')
+assert first_zero == 3 and first_bound == 10 and rnd(log[9][3], 4) == 0.0913 and rnd(log[8][3], 4) == 0.1161
+assert rnd(max(errs), 4) == 0.2 and rnd(min(errs), 4) == 0.1875
+# the gamma bound: every err <= 0.2, so gamma >= 0.3 and the product is at most exp(-0.18 M)
+assert all(e <= 0.2 + 1e-12 for e in errs) and all(r[3] <= math.exp(-0.18 * r[0]) for r in log)
+M_gamma = math.ceil(math.log(10) / 0.18)
+print(f'  the gamma bound exp(-0.18 M) guarantees a product below 1/10 from round {M_gamma}')
+assert M_gamma == 13
+wpg2 = (first_zero, first_bound, log)
+
+# Worked problem 3: gradient boosting with absolute error on the eight patients, one round, nu = 0.5.
+print('Problem 3: absolute-error gradient boosting on the eight patients')
+f0a = float(np.median(y8))
+ra = np.sign(y8 - f0a)
+print(f'  f0 = median = {f0a}; signs of the residuals {ra}; sum of absolute errors {np.abs(y8 - f0a).sum():.2f}')
+rss_a, ja, ta, gla, gra, La = best_stump(X8, ra)
+res_abs = y8 - f0a
+leaf_l, leaf_r = float(np.median(res_abs[La])), float(np.median(res_abs[~La]))
+F8a = f0a + 0.5 * np.where(La, leaf_l, leaf_r)
+print(f'  stump fitted to the signs: {["BMI", "S5"][ja]} <= {ta:.6g}; left {list(np.where(La)[0] + 1)}; '
+      f'leaf medians of the residuals {leaf_l:.2f} (left), {leaf_r:.2f} (right)')
+print(f'  predictions {np.round(F8a, 3)}; sum of absolute errors {np.abs(y8 - F8a).sum():.2f}')
+ska = GradientBoostingRegressor(loss='absolute_error', n_estimators=1, learning_rate=0.5, max_depth=1,
+                                random_state=0).fit(X8, y8)
+print(f'  scikit-learn {np.round(ska.predict(X8), 3)}')
+assert np.allclose(ska.predict(X8), F8a)
+assert f0a == 136.5 and ja == 1 and rnd(ta, 5) == 4.48165 and list(np.where(La)[0] + 1) == [2, 5, 6, 7, 8]
+assert (leaf_l, leaf_r) == (-39.5, 14.5) and np.abs(y8 - f0a).sum() == 266 and np.abs(y8 - F8a).sum() == 227
+print('Review pass checks passed.')
+wpg3 = (f0a, ja, ta, leaf_l, leaf_r, np.abs(y8 - f0a).sum(), np.abs(y8 - F8a).sum())

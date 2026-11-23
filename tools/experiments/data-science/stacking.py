@@ -228,3 +228,97 @@ out['friedman'] = {'res': fres, 'models': FK, 'w_in': np.median(fw_in, 0).tolist
                    'w_oof': np.median(fw_oof, 0).tolist()}
 
 save('stacking', out)
+
+
+print('\n== Review pass (Nov 2026)')
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from itertools import combinations  # noqa: E402
+import math  # noqa: E402
+
+from scipy.optimize import nnls  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+def simplex_qp(R):
+    """Minimize a^T R a over a >= 0, sum a = 1 by checking every support (R positive definite, K small)."""
+    Kn = R.shape[0]
+    best = None
+    for size in range(1, Kn + 1):
+        for S in combinations(range(Kn), size):
+            Rs = R[np.ix_(S, S)]
+            one = np.ones(size)
+            sol = np.linalg.solve(Rs, one)
+            a_s = sol / sol.sum()
+            if np.any(a_s < -1e-12):
+                continue
+            a = np.zeros(Kn)
+            a[list(S)] = a_s
+            val = float(a @ R @ a)
+            if best is None or val < best[0] - 1e-9:
+                best = (val, a)
+    return best
+
+
+# Worked problem 1: Breiman's Theorem 1 on the diabetes out-of-fold predictions (P_oof, all 442 patients).
+print('Problem 1: when is the best single model the best stack? (weights >= 0, sum 1, no intercept)')
+Eo = y[:, None] - P_oof
+R = Eo.T @ Eo
+kbest = int(np.argmin(np.diag(R)))
+print('  residual cross-product matrix R / 442:')
+for i in range(4):
+    print('    ' + '  '.join(f'{R[i, j] / 442:9.1f}' for j in range(4)) + f'   {K[i]}')
+cond = [bool(R[kbest, kbest] <= R[i, kbest]) for i in range(4)]
+print(f'  best single model: {K[kbest]}; R_kk <= R_ik for i = {cond}')
+val, a_simp = simplex_qp(R)
+print(f'  best stack with weights >= 0 summing to 1: ' + ', '.join(f'{K[i]} {a_simp[i]:.3f}' for i in range(4))
+      + f'; mean squared error {val / 442:.1f} against {R[kbest, kbest] / 442:.1f} for {K[kbest]} alone')
+assert K[kbest] == 'least squares' and not all(cond)
+assert (a_simp[kbest] < 1) == (not all(cond))
+assert [rnd(R[i, i] / 442, 1) for i in range(4)] == [3011.2, 3236.7, 3295.1, 3207.1]
+assert [rnd(R[0, i] / 442, 1) for i in (1, 2, 3)] == [2860.9, 2940.4, 2924.1]
+assert [rnd(a, 3) for a in a_simp] == [0.666, 0.25, 0.0, 0.084] and rnd(val / 442, 1) == 2966.3
+wps1 = (R / 442, cond, a_simp, val / 442)
+
+# Worked problem 2: Breiman's bounds on the sum of non-negative weights fitted without the sum constraint.
+print('Problem 2: the sum of unconstrained non-negative weights (no intercept)')
+a_nn, _ = nnls(P_oof, y)
+s = float(a_nn.sum())
+v = P_oof @ a_nn
+vstar = v / s
+ny, nr, nrs = (float(np.linalg.norm(z)) for z in (y, y - v, y - vstar))
+lo = (ny - nr) / (ny + nrs)
+hi = (ny + nr) / (ny - nrs)
+print(f'  weights ' + ', '.join(f'{c:.3f}' for c in a_nn) + f'; sum s = {s:.4f}')
+print(f'  ||y|| = {ny:.1f}, ||y - v|| = {nr:.1f}, ||y - v*|| = {nrs:.1f}; bounds {lo:.4f} <= s <= {hi:.4f}')
+assert lo <= s <= hi
+assert [rnd(a, 3) for a in a_nn] == [0.652, 0.285, 0.0, 0.076] and rnd(s, 4) == 1.0125
+assert (rnd(ny, 1), rnd(nr, 1), rnd(nrs, 1), rnd(lo, 4), rnd(hi, 4)) == (3584.8, 1144.4, 1145.1, 0.516, 1.9384)
+wps2 = (a_nn, s, ny, nr, nrs, lo, hi)
+
+# Worked problem 3: nested least-squares models stacked on in-sample predictions put all weight on the largest.
+print('Problem 3: stacking nested regressions on the diabetes data')
+nested = []
+for mm in range(1, 11):
+    nested.append(LinearRegression().fit(X[:, :mm], y).predict(X[:, :mm]))
+Pn = np.column_stack(nested)
+meta_in = LinearRegression(positive=True).fit(Pn, y)
+print('  in-sample non-negative weights (models with the first 1, ..., 10 inputs): '
+      + ', '.join(f'{c:.3f}' for c in meta_in.coef_) + f'; intercept {meta_in.intercept_:.3f}')
+assert np.allclose(meta_in.coef_[:-1], 0, atol=1e-6) and abs(meta_in.coef_[-1] - 1) < 1e-6
+assert abs(meta_in.intercept_) < 1e-6
+Pn_oof = np.column_stack([cross_val_predict(LinearRegression(), X[:, :mm], y, cv=KFold(5, shuffle=True, random_state=1))
+                          for mm in range(1, 11)])
+meta_oof = LinearRegression(positive=True).fit(Pn_oof, y)
+print('  out-of-fold non-negative weights: ' + ', '.join(f'{c:.3f}' for c in meta_oof.coef_)
+      + f'; sum {meta_oof.coef_.sum():.3f}; intercept {meta_oof.intercept_:.2f}')
+r2_oof_each = [r2_score(y, Pn_oof[:, i]) for i in range(10)]
+print('  out-of-fold R^2 of each nested model: ' + ', '.join(f'{r:.3f}' for r in r2_oof_each))
+assert [rnd(c, 3) for c in meta_oof.coef_] == [0, 0, 0, 0.068, 0, 0, 0, 0, 0.283, 0.637]
+assert rnd(meta_oof.coef_.sum(), 3) == 0.989 and rnd(meta_oof.intercept_, 2) == 1.83
+assert [rnd(r, 3) for r in r2_oof_each] == [0.03, 0.027, 0.34, 0.388, 0.384, 0.382, 0.467, 0.466, 0.492, 0.492]
+print('Review pass checks passed.')
+wps3 = (meta_in.coef_, meta_oof.coef_, meta_oof.intercept_, r2_oof_each)

@@ -2,7 +2,7 @@
 title: Introduction to Ensemble Models
 summary: Why a combination of models can predict better than its members, and when it cannot. Majority votes of independent classifiers computed from the binomial distribution, what correlation between voters does to them, why five decision stumps on breast cancer data vote worse than their best member and how weighting the votes repairs it, the ambiguity decomposition for averaged regression models derived and checked on the diabetes study, where diversity comes from, and an overview of bagging, boosting and stacking.
 tags: data science, ensembles, majority vote, model averaging, diversity, bagging, boosting, stacking
-topic: data-science
+topic: ensemble-techniques
 ---
 
 Five decision stumps are fitted to the Wisconsin breast cancer data (569 tumors, 30 measurements of cell nuclei in images of fine-needle aspirates; Wolberg, Mangasarian, Street and Street, 1993), each allowed a single question about one of those measurements. Tested on 171 tumors held out from training, the best two, which ask about the worst concave points and the worst area, are right 90.1% and 90.6% of the time. The other three, on texture, smoothness and compactness, manage between 70.2% and 74.9%. Asked to vote, with the majority deciding, the five stumps are right 88.9% of the time: better than their average member, but worse than their best. Weighted so that the stronger stumps count for more, the same five votes are right 91.8% of the time, better than any one of them.
@@ -31,13 +31,13 @@ For three voters, each right with probability 0.7, the majority is right when al
 | 21 | 0.3210 | 0.6790 | 0.8256 | 0.9736 |
 | 101 | 0.1562 | 0.8438 | 0.9791 | 1.0000 |
 
-When each voter is better than a coin flip, the majority's accuracy rises toward 1 as voters are added, and the better the voters, the faster it rises. When each voter is worse than a coin flip, the majority's accuracy falls toward 0: a vote of 101 voters each right 45% of the time is right only 15.6% of the time. By the law of large numbers, the fraction of correct votes approaches $p$, so the majority settles on whichever side of one half $p$ is on. Hastie, Tibshirani and Friedman (2009, §8.7) make the same argument for bagging a classifier and note the idea's popular name, the "wisdom of crowds", together with its caveat: the voters must be independent. Voting amplifies competence and amplifies incompetence just as readily, so it needs members that are each better than chance (Dietterich, 2000).
+When each voter is better than a coin flip, the majority's accuracy rises toward 1 as voters are added, and the better the voters, the faster it rises. When each voter is worse than a coin flip, the majority's accuracy falls toward 0: a vote of 101 voters each right 45% of the time is right only 15.6% of the time. By the law of large numbers, the fraction of correct votes approaches $p$, so the majority settles on whichever side of one half $p$ is on. Worked problem 1 below turns this limit into a bound with a rate, from Hoeffding's inequality. Hastie, Tibshirani and Friedman (2009, §8.7) make the same argument for bagging a classifier and note the idea's popular name, the "wisdom of crowds", together with its caveat: the voters must be independent. Voting amplifies competence and amplifies incompetence just as readily, so it needs members that are each better than chance (Dietterich, 2000).
 
 {{figure: majority-vote.svg | Accuracy of a majority vote as the number of voters grows. Left: independent voters each right with probability p; the vote improves without limit when p is above one half and gets worse when it is below. Right: voters right with probability 0.7 whose correctness has correlation ρ; the gain stops at a ceiling, 0.97 for ρ = 0.1 and 0.82 for ρ = 0.6, however many voters are added.}}
 
 ## Independence is the catch
 
-Models fitted to the same data make many of the same mistakes, because the hard cases are hard for all of them. A simple way to see what this does to a vote is a model of dependence in which, on each case, with probability $\rho$ all $B$ voters copy one shared vote, which is right with probability $p$, and otherwise they vote independently. Each voter is still right with probability $p$, and the correctness of any two voters has correlation $\rho$. The majority is right with probability
+Models fitted to the same data make many of the same mistakes, because the hard cases are hard for all of them. A simple way to see what this does to a vote is a model of dependence in which, on each case, with probability $\rho$ all $B$ voters copy one shared vote, which is right with probability $p$, and otherwise they vote independently. Each voter is still right with probability $p$: with probability $\rho$ it copies the shared vote, right with probability $p$, and otherwise it votes on its own, also right with probability $p$. The correctness of any two voters has correlation $\rho$. To see this, write $C_1$ and $C_2$ for the indicators that voters 1 and 2 are right. Both are right when the shared vote is used and is right, or when it is not used and both independent votes are right, so $\Pr(C_1 = C_2 = 1) = \rho p + (1 - \rho) p^2$. The covariance is this minus $p^2$, which is $\rho p - \rho p^2 = \rho p (1 - p)$, and each indicator has variance $p(1 - p)$, so the correlation is $\rho$. (For $p = 0.7$ and $\rho = 0.3$: $\Pr(C_1 = C_2 = 1) = 0.553$ and the covariance is $0.063 = 0.3 \times 0.21$.) Conditioning on whether the shared vote is used gives the majority's accuracy in the same way: on a fraction $\rho$ of cases the vote is unanimous and right with probability $p$, and on the rest it is the independent majority. The majority is right with probability
 
 $$\rho\, p + (1 - \rho) \Pr\bigl(\text{Bin}(B, p) > B/2\bigr).$$
 
@@ -62,7 +62,11 @@ Their mean accuracy is 0.796. Five independent voters with that accuracy would f
 
 {{figure: stump-votes.svg | How many of the five stumps are right on each of the 171 test tumors, observed (solid) and expected if the stumps erred independently with their mean accuracy, 0.796 (hatched). The vote is wrong when two or fewer are right. Errors cluster: more tumors fool most of the stumps at once, and more are classified correctly by all five, than independence predicts.}}
 
-The second problem is the unequal accuracy. A majority vote counts every member equally, so the three weak stumps can outvote the two strong ones, and on these data they sometimes do. Weighting fixes this. If the members are independent given the true class and member $k$ is right with probability $p_k$ whichever the true class, the log-odds that a case belongs to a class, given the votes, is the prior log-odds plus $\ln[p_k / (1 - p_k)]$ for each member voting for that class and minus the same amount for each voting against: the reasoning of [[naive-bayes|naive Bayes]], applied to votes instead of features. The best combination of independent votes therefore weights each one by the log-odds of its accuracy. Estimating each $p_k$ from the training data gives weights of 2.54 for each of the two strong stumps, 1.41 for compactness, 1.03 for texture and 0.95 for smoothness. The two strong stumps together (5.09) now outweigh the other three (3.39), so the weak stumps decide only when the strong ones disagree. The weighted vote makes 14 errors, an accuracy of 0.918, better than the best stump. [[boosting|AdaBoost]] gives each of its members a weight of exactly half this log-odds, computed on reweighted data, and [[stacking]] learns the weights by fitting a model to the members' predictions.
+The second problem is the unequal accuracy. A majority vote counts every member equally, so the three weak stumps can outvote the two strong ones, and on these data they sometimes do. Weighting fixes this. The reasoning is that of [[naive-bayes|naive Bayes]], applied to votes instead of features. Write $c$ for a class, $\bar c$ for the other, $v_1, \dots, v_B$ for the votes, and $\pi_c$ for the prior probability of $c$. If the members are independent given the true class, Bayes' rule gives
+
+$$\ln \frac{\Pr(c \mid v_1, \dots, v_B)}{\Pr(\bar c \mid v_1, \dots, v_B)} = \ln \frac{\pi_c}{\pi_{\bar c}} + \sum_{k=1}^{B} \ln \frac{\Pr(v_k \mid c)}{\Pr(v_k \mid \bar c)}.$$
+
+If member $k$ is right with probability $p_k$ whichever the true class, a vote for $c$ has $\Pr(v_k \mid c) = p_k$ and $\Pr(v_k \mid \bar c) = 1 - p_k$, so it adds $\ln[p_k / (1 - p_k)]$; a vote against $c$ adds the negative of the same amount. With equal priors the posterior favors $c$ exactly when the votes for $c$ outweigh the votes against it, each vote weighted by the log-odds of its member's accuracy. That weighted vote is therefore the Bayes rule for independent members of known accuracy. Estimating each $p_k$ from the training data gives weights of 2.54 for each of the two strong stumps, 1.41 for compactness, 1.03 for texture and 0.95 for smoothness. The two strong stumps together (5.09) now outweigh the other three (3.39), so the weak stumps decide only when the strong ones disagree. The weighted vote, which leaves out the prior term, makes 14 errors, an accuracy of 0.918, better than the best stump. Worked problem 2 adds the prior and lets the accuracies depend on the class. [[boosting|AdaBoost]], in the form derived in that article, gives each of its members a weight of exactly half this log-odds, computed on reweighted data (the halving does not change any vote, since it scales every weight alike), and [[stacking]] learns the weights by fitting a model to the members' predictions.
 
 ## Averaging numbers: the ambiguity decomposition
 
@@ -98,9 +102,9 @@ Identical models make identical predictions, and combining them changes nothing.
 - **Different emphasis.** [[boosting|Boosting]] fits each member to a reweighted version of the data in which the cases the ensemble so far handles badly count for more.
 - **Different inputs.** A [[random-forests|random forest]] restricts each split of each tree to a random subset of the inputs.
 - **Different algorithms.** [[stacking|Stacking]] combines models built on different assumptions, such as a linear model, a nearest-neighbor model and a forest, and learns how much to trust each.
-- **Different starting points.** Methods that search for a solution from a random start, such as neural networks trained by gradient descent, give different answers on each run, and an average of several runs is often better than any one.
+- **Different starting points.** Methods that search for a solution from a random start, such as neural networks trained by gradient descent, give different answers on each run. By the ambiguity decomposition, the average of several runs has a squared error no larger than the runs' average, and smaller by however much the runs disagree.
 
-Dietterich (2000) gives three reasons why a combination can be better than the best single model a method can find. The first is statistical: with limited data, many models fit the training data about equally well, and averaging them reduces the risk of choosing a poor one. The second is computational: training procedures such as greedy tree growing and gradient descent find local optima, and combining several runs can come closer to the best model than any run does. The third is representational: a weighted combination of models can represent functions that no single member can, as a sum of axis-aligned decision stumps can approximate a diagonal boundary that no single stump can draw. The [[boosting]] article shows this last case.
+Dietterich (2000) gives three reasons why a combination can be better than the best single model a method can find. The first is statistical: with limited data, many models fit the training data about equally well, and averaging them reduces the risk of choosing a poor one. The second is computational: training procedures such as greedy tree growing and gradient descent find local optima, and combining several runs can come closer to the best model than any run does. The third is representational: a weighted combination of models can represent functions that no single member can. For example (ours, not Dietterich's), a sum of axis-aligned decision stumps can approximate a diagonal boundary that no single stump can draw; the [[boosting]] article shows this case. Dietterich (2000) credits the condition that the members be accurate and diverse to Hansen and Salamon (1990).
 
 ## Three families of methods
 
@@ -122,11 +126,69 @@ The rest of this topic treats the three standard ways of building an ensemble.
 
 The table is a summary of typical use, not a set of rules. Bagging can be applied to any model, boosting to trees of any size, and stacking can include bagged and boosted members among its base models.
 
+The same questions arise outside prediction. [[rank-fusion|Rank Fusion]] combines the ranked lists of several search systems for one query, and its experiment on the Cranfield collection finds, as the diabetes example here does, that the combination does not beat the best member when the other members are weaker.
+
 ## Costs and limits
 
 An ensemble gives up the readability of its members. One stump or one small tree can be checked by a person; a weighted vote of 500 trees cannot, and has to be understood through summaries such as the variable importance measures described in [[random-forests|Random Forests]]. It also costs more to fit, store and evaluate, roughly in proportion to the number of members.
 
-The gains have limits too. Combining models cannot remove errors they all share, as the correlated-voter calculation shows, and members worse than chance make a vote worse. When one model already captures the structure in the data, combining it with weaker models may add little: on the diabetes data, a linear regression on the ten inputs predicts better under cross-validation than a random forest of 500 trees (see [[random-forests|Random Forests]]), and the [[stacking]] article finds that a stack of four models does no better than the linear model alone. Whether an ensemble is worth its costs is an empirical question, answered by comparing it with its best member on data neither has seen ([[cross-validation]]).
+The gains have limits too. Combining models cannot remove errors they all share, as the correlated-voter calculation shows, and members worse than chance make a vote worse. When one model already captures the structure in the data, combining it with weaker models may add little: on the diabetes data, a linear regression on the ten inputs predicts better under cross-validation than a random forest of 500 trees (see [[random-forests|Random Forests]]), and the [[stacking]] article finds that a stack of four models does no better than the linear model alone. Whether an ensemble is worth its costs is an empirical question, answered by comparing it with its best member on data neither has seen ([[cross-validation]]). The [[evaluating-model-performance|Evaluating Model Performance]] unit covers that comparison in practice, and the Statistics unit [[prediction-error-and-model-choice|Prediction Error and Model Choice]] proves what cross-validation estimates.
+
+## Worked problems
+
+The problems are posed on this article's examples, and the article's script checks each number.
+
+**Problem 1 (how fast a vote of independent voters improves).** For $B$ independent voters, each right with probability $p > 1/2$, bound the probability that the majority is wrong, and find how many voters with $p = 0.7$ make it smaller than 0.01.
+
+*Solution.* The number of correct votes $S$ is a sum of $B$ independent indicators with mean $p$, and the majority is wrong only if $S \le B/2$, that is, if the fraction correct $S/B$ falls below its mean by at least $t = p - 1/2$. Hoeffding's (1963) inequality for variables in $[0, 1]$ ([[concentration-inequalities|Concentration Inequalities: Hoeffding and Bernstein]]) bounds that probability:
+
+$$\Pr(\text{majority wrong}) \le \Pr\bigl(S/B - p \le -t\bigr) \le e^{-2Bt^2} = e^{-2B(p - 1/2)^2}.$$
+
+This proves the limit stated above: for any $p > 1/2$ the error goes to 0, and at least exponentially fast in $B$. For $p < 1/2$ the same inequality, applied to the wrong votes, shows that the majority's accuracy goes to 0. With $p = 0.7$, $t = 0.2$ and the bound is $e^{-0.08B}$:
+
+| Voters $B$ | Exact error | Bound $e^{-0.08B}$ |
+|---|---|---|
+| 5 | 0.1631 | 0.6703 |
+| 21 | 0.0264 | 0.1864 |
+| 101 | 0.0000129 | 0.000310 |
+
+The bound is valid but loose, by a factor of about 7 at 21 voters and 24 at 101. It falls below 0.01 when $0.08B > \ln 100$, so from $B = 59$ (the smallest odd number above 57.6); the exact binomial sum falls below 0.01 from $B = 31$. Both rest on independence. In the shared-vote model the error can never fall below $\rho(1 - p)$, the share of cases on which the voters move together and are wrong.
+
+**Problem 2 (the weighted vote, with the prior and with class-dependent accuracies).** The weighted vote above leaves out the prior log-odds and assumes each stump is equally accurate on both classes. Put both back and count the test errors.
+
+*Solution.* The 398 training tumors are 250 benign and 148 malignant, so the prior log-odds of benign is $\ln(250/148) = 0.5242$. Added to the symmetric weighted vote, it changes no decision on the 171 test tumors: still 14 errors. A vote total that the prior could flip would have to lie within 0.52 of zero, and none does.
+
+For class-dependent accuracies, the derivation above applies with $\Pr(v_k \mid c)$ estimated separately for each class. A benign vote from stump $k$ adds $\ln[\Pr(\text{votes benign} \mid \text{benign}) / \Pr(\text{votes benign} \mid \text{malignant})]$ to the log-odds of benign, and a malignant vote adds $\ln[\Pr(\text{votes malignant} \mid \text{benign}) / \Pr(\text{votes malignant} \mid \text{malignant})]$, which is negative. On the training tumors:
+
+| Stump | Benign vote | Malignant vote |
+|---|---|---|
+| worst concave points | +1.878 | −3.415 |
+| worst area | +1.837 | −3.561 |
+| mean texture | +1.027 | −1.026 |
+| worst smoothness | +0.836 | −0.986 |
+| mean compactness | +1.738 | −1.316 |
+
+The two strong stumps rarely call a benign tumor malignant (2.8% and 2.4% of the benign training tumors), so their malignant votes weigh almost twice their benign votes. Without the prior these weights make 12 errors on the test tumors; with the prior, the rule that is Bayes-optimal if the stumps are independent given the class, they make 15. The rule that should be best is the worst of the four. Its optimality rests on independence given the class, and the clustering measured above shows that the stumps are not independent: adding their log-likelihood ratios counts shared evidence several times. Differences of one to three errors in 171 cases are also within the noise of a single split. Open question 1 below asks for the comparison over many splits.
+
+**Problem 3 (when the average of two models beats the better one).** For two regression models with test MSEs $E_1 \le E_2$, find the condition under which their average has lower MSE than the better model, and apply it to the diabetes models.
+
+*Solution.* With two members the ambiguity of a case is $\frac12[(f_1 - \bar f)^2 + (f_2 - \bar f)^2] = (f_1 - f_2)^2/4$, since each member sits half the difference away from the average. Write $D$ for the mean of $(f_1 - f_2)^2$ over the test cases. The ambiguity decomposition gives
+
+$$\text{MSE}(\bar f) = \frac{E_1 + E_2}{2} - \frac{D}{4},$$
+
+which is below $E_1$ exactly when $D > 2(E_2 - E_1)$: the models must disagree, in mean square, by more than twice their gap in accuracy. For least squares and 20-nearest neighbors, $D = 487.6$ against $2(E_2 - E_1) = 175.0$, so the average wins, with MSE 3,008.0 against 3,086.1. For least squares and the depth-3 tree, $D = 1{,}436.9$ but the gap is large, $2(E_2 - E_1) = 2{,}402.7$, so the average loses: 3,327.6. The tree disagrees with least squares a lot, but not enough to pay for its errors.
+
+An unequal weight can do better. Minimizing the MSE of $w f_1 + (1 - w) f_2$ over $w$ gives $w^* = (E_2 - C)/(E_1 + E_2 - 2C)$, where $C$ is the mean product of the two models' errors; for least squares and the tree, $w^* = 0.918$ and the MSE is 3,076.5, slightly below least squares alone, and for least squares and nearest neighbors $w^* = 0.590$ and the MSE is 3,004.1. These weights were chosen on the test patients, so their errors are optimistic. Choosing the weights on data the models were not fitted to, and judging them on other data, is the procedure of [[stacking|Stacking]].
+
+## Open questions
+
+- **Does weighting beat the plain vote reliably on the stumps?** Problem 2 compares four combination rules on one split of 171 test tumors, where they differ by at most three errors. Repeating the split 30 times with seeds (stratified 70/30, the same five measurements, stumps refitted each time) and reporting the median and interquartile range of each rule's errors would settle which rule is better and by how much.
+- **How well does the shared-vote model describe real members?** The model has one correlation for every pair, while the stumps' pairwise correlations range from −0.144 to 0.438. Fitting $\rho$ to the stumps' count of correct votes per tumor, and comparing the predicted vote accuracy with the observed 0.889, would show whether one number captures their dependence; a beta-binomial model is the usual alternative.
+- **Is the ambiguity gain stable across splits?** The diabetes table uses one split of 300 and 142 patients. Over 30 seeded splits, how often does the average of least squares and nearest neighbors beat least squares, and how variable are $D$ and $2(E_2 - E_1)$? The script's split and models are the starting point.
+
+## Where it leads
+
+A combination beats its members when they are better than chance and their errors differ, and the ambiguity decomposition measures exactly how much disagreement is worth in squared error. The next article, [[bagging|Bagging]], builds the disagreement on purpose by fitting one method to bootstrap samples of the data, and establishes that averaging over training sets can only lower the expected squared error, by exactly the variance of the method's prediction.
 
 ## In Python
 
@@ -151,7 +213,7 @@ cv = StratifiedKFold(10, shuffle=True, random_state=0)
 print(cross_val_score(vote, X, y, cv=cv).mean())
 ```
 
-`voting='hard'` is the majority vote and `voting='soft'` averages the predicted probabilities; the optional `weights` argument gives a weighted vote. The bagging, boosting and stacking classes are introduced in the articles that follow. The numbers in this article are computed by `tools/experiments/data-science/introduction-to-ensemble-models.py` in the site's repository.
+`voting='hard'` is the majority vote and `voting='soft'` averages the predicted probabilities; the optional `weights` argument gives a weighted vote. (Class names and arguments checked against scikit-learn 1.6.1, November 2026.) The bagging, boosting and stacking classes are introduced in the articles that follow. The numbers in this article are computed by `tools/experiments/data-science/introduction-to-ensemble-models.py` in the site's repository.
 
 ## References
 
@@ -161,7 +223,9 @@ print(cross_val_score(vote, X, y, cv=cv).mean())
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
 - Freund, Y., and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences*, 55(1), 119–139. Read in the authors' preprint of December 19, 1996.
 - Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. Read in the author's preprint (IMS 1999 Reitz Lecture, modified April 19, 2001).
+- Hansen, L. K., and Salamon, P. (1990). Neural network ensembles. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 12(10), 993–1001. Cited here only as Dietterich (2000) credits it.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
+- Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables. *Journal of the American Statistical Association*, 58(301), 13–30.
 - Krogh, A., and Vedelsby, J. (1995). Neural network ensembles, cross validation, and active learning. In G. Tesauro, D. Touretzky and T. Leen (Eds.), *Advances in Neural Information Processing Systems 7* (pp. 231–238). MIT Press.
 - Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
 - Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259. Read in the Los Alamos National Laboratory technical report version (LA-UR-90-3460), which quotations follow.
