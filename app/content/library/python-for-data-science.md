@@ -10,7 +10,7 @@ Python is the common language of data science because of its libraries rather th
 
 The unit is organized around one kind of failure: code that runs, prints a plausible number and is wrong. Three notebook cells print 16.85, 2.25 or 126.36 depending on the order they are run in. A float makes `round(2.675, 2)` equal 2.67. A default argument is created once and shared by every call. Respondent numbers squared in 32-bit integers sum to a ninth of the true total. On a sorted table `loc[0:2]` returns 1,022 rows. The same two lines of pandas change a table under pandas 2.2 and leave it alone under 3.1, because of copy-on-write. A plot title lands on the wrong panel. Each article explains its case from the rules of the language or library, and its worked problems derive the numbers from first principles: the stored value of 0.1 from the binary64 format, the int32 sum from modular arithmetic, a display coordinate from matplotlib's defaults.
 
-Library behavior changes between versions, so every article states the versions its script ran with. The scripts were rerun on 23 November 2026 under Python 3.13.5 with NumPy 2.2.5, pandas 2.2.3 and matplotlib 3.10.1, and again with NumPy 2.5.4, pandas 3.1.1 and matplotlib 3.11.2, the current releases on that date. Some checks also used pandas 2.3.3 and a Python 3.11.0 interpreter.
+Library behavior changes between versions, so every article states the versions its script ran with. The scripts were rerun on 23 November 2026 under Python 3.13.5 with NumPy 2.2.5, pandas 2.2.3 and matplotlib 3.10.1, and again with pandas 3.1.1 and matplotlib 3.11.2, the current releases on that date, and NumPy 2.5.4. Some checks also used pandas 2.3.3 and a Python 3.11.0 interpreter.
 
 ## Articles, in order
 
