@@ -290,3 +290,124 @@ out['checker'] = {'first': 1 - best1[7] / tc, 'depths': ck, 'pruned_leaves': int
                   'pruned_test': bc.score(Zt, yt)}
 
 save('regression-trees', out)
+
+# ---- Review pass (Nov 2026) ----
+print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+from sklearn.model_selection import cross_validate  # noqa: E402
+
+
+def rhu(x, d):
+    """Round half up from the exact value of x (a Fraction or a float) to d decimals."""
+    q = Decimal(1).scaleb(-d)
+    if isinstance(x, Fraction):
+        return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP))
+    return float(Decimal(x).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, from exact integer arithmetic where the data allow it
+y8 = [int(v) for v in yy]
+assert y8 == [151, 75, 141, 206, 135, 97, 138, 63]
+S, SS = sum(y8), sum(v * v for v in y8)
+root8 = Fraction(SS) - Fraction(S * S, 8)
+assert root8 == Fraction(29771, 2)  # 14,885.50
+assert Fraction(4 * 4, 8) * (Fraction(158.25) - Fraction(93.25)) ** 2 == 8450
+# The left child's best split is a tie: patient 8 has the largest BMI and the largest S5 of the four
+lc = np.array([1, 5, 6, 7])  # patients 2, 6, 7, 8 (0-based rows)
+assert X[lc, 2].argmax() == 3 and X[lc, 8].argmax() == 3
+tie = [(nm, r[0], r[7]) for nm, x in (('BMI', X[lc, 2]), ('S5', X[lc, 8])) for r in scan(x, y[lc])
+       if abs(r[7] - 2044.6666666666667) < 1e-6]
+print(f'left child: splits that isolate patient 8 (RSS 2,044.67): {[(nm, round(t, 5)) for nm, t, _ in tie]}')
+assert [(nm, round(t, 4)) for nm, t, _ in tie] == [('BMI', 24.4), ('S5', 4.2191)]
+assert rhu(1 - total2 / r0, 3) == 0.854
+assert rhu(r2_d2, 3) == 0.433 and int(round(tss)) == 2621009
+assert [round(v * n) for v in path.ccp_alphas] == [0, 148351, 223382, 764133]
+assert len(pp.ccp_alphas) == 57 and big.get_n_leaves() == 69 and leaves_at[ib] == 4 and leaves_at[i1] == 3
+assert rhu(float(cv_tree.mean()), 3) == 0.342 and rhu(float(cv_lin.mean()), 3) == 0.484
+
+# Problem 1: weakest-link pruning finds the exact minimizer of C_alpha. Bottom-up dynamic programming
+# computes, for any alpha, the smallest cost any subtree can have; compare it with the cost of the
+# subtree scikit-learn's path selects, at every breakpoint and between breakpoints.
+print('-- Problem 1: weakest-link pruning against exact minimization (69-leaf tree) --')
+Tb = big.tree_
+Rb = Tb.impurity * Tb.n_node_samples / n  # weighted impurity, scikit-learn's per-observation scale
+
+
+def best_cost(k, a):
+    """(cost, leaves) of the cheapest pruning of the branch at node k, preferring fewer leaves on ties."""
+    if Tb.children_left[k] == -1:
+        return Rb[k] + a, 1
+    cl, ll = best_cost(Tb.children_left[k], a)
+    cr, lr = best_cost(Tb.children_right[k], a)
+    keep, collapse = cl + cr, Rb[k] + a
+    if collapse <= keep + 1e-12:
+        return collapse, 1
+    return keep, ll + lr
+
+
+ap = pp.ccp_alphas
+probe = sorted(set(ap.tolist()) | {(ap[i] + ap[i + 1]) / 2 for i in range(len(ap) - 1)} | {2 * ap[-1]})
+worst = 0.0
+for a in probe:
+    c_dp, l_dp = best_cost(0, a)
+    t = DecisionTreeRegressor(min_samples_leaf=5, random_state=0, ccp_alpha=a).fit(X, y)
+    lv = t.get_n_leaves()
+    c_sk = float(((t.predict(X) - y) ** 2).sum()) / n + a * lv
+    worst = max(worst, abs(c_sk - c_dp) / c_dp)
+    assert abs(c_sk - c_dp) <= 1e-9 * c_dp and lv == l_dp, (a, c_sk, c_dp, lv, l_dp)
+print(f'{len(probe)} values of alpha checked: the pruned tree always attains the exact minimum of C_alpha '
+      f'with the fewest leaves (largest relative difference {worst:.1e})')
+n_probe = len(probe)
+
+# Problem 2: the checkerboard. Every single cut has population gain exactly zero; over many samples,
+# how weak is the best first split, and at which depth does the structure appear?
+print('-- Problem 2: the checkerboard over 200 samples --')
+first_share, jump_depth, first_bound = [], [], []
+for seed in range(200):
+    rs = np.random.default_rng(1000 + seed)
+    Zs = rs.uniform(-1, 1, size=(400, 2))
+    ys_ = 10 + 5 * np.sign(Zs[:, 0] * Zs[:, 1]) + rs.normal(0, 1, 400)
+    tcs = rss(ys_)
+    b1 = min(min(scan(Zs[:, j], ys_), key=lambda r: r[7])[7] for j in range(2))
+    first_share.append(1 - b1 / tcs)
+    for d in range(1, 9):
+        if DecisionTreeRegressor(max_depth=d, min_samples_leaf=5, random_state=0).fit(Zs, ys_).score(Zs, ys_) > 0.5:
+            jump_depth.append(d)
+            break
+    else:
+        jump_depth.append(99)
+first_share = np.array(first_share)
+jd = np.bincount(jump_depth)
+print(f'best first split removes: median {np.median(first_share):.3f}, max {first_share.max():.3f} of the RSS')
+print(f'first depth with training R^2 above 0.5: {dict((d, int(c)) for d, c in enumerate(jd) if c)}')
+# population: E[sign(x1 x2) | x1 <= s] = 0 for every s, because x2 is symmetric about 0 given x1
+mc = np.random.default_rng(5).uniform(-1, 1, size=(2_000_000, 2))
+sg = np.sign(mc[:, 0] * mc[:, 1])
+for s_ in (-0.5, 0.0, 0.7):
+    print(f'  Monte Carlo mean of sign(x1 x2) given x1 <= {s_}: {sg[mc[:, 0] <= s_].mean():+.4f}')
+    assert abs(sg[mc[:, 0] <= s_].mean()) < 0.002
+assert first_share.max() < 0.05 and abs(best1[0] - (-0.960)) < 0.0005 and best1[8] == 0
+assert rhu(float(np.median(first_share)), 3) == 0.015 and rhu(float(first_share.max()), 3) == 0.044
+assert {d: int(c) for d, c in enumerate(jd) if c} == {2: 42, 3: 91, 4: 41, 5: 13, 6: 9, 7: 4}
+# the article's own sample (seed 7) first passes 0.5 at depth 4
+assert [d for d, _, tr2, _ in ck if tr2 > 0.5][0] == 4
+P2 = {'median': float(np.median(first_share)), 'max': float(first_share.max()), 'jump': jd.tolist()}
+
+# Problem 3: what the nested cross-validation chose in each outer fold
+print('-- Problem 3: the alpha chosen inside each outer fold --')
+cvres = cross_validate(gs, X, y, cv=kf, scoring='r2', return_estimator=True)
+chosen = [int(e.best_estimator_.get_n_leaves()) for e in cvres['estimator']]
+fold_r2 = cvres['test_score']
+print(f'leaves chosen in the ten outer folds: {chosen}; outer R^2 by fold {[round(v, 3) for v in fold_r2]}; '
+      f'mean {fold_r2.mean():.3f}')
+assert rhu(float(fold_r2.mean()), 3) == 0.342
+assert chosen == [7, 5, 5, 5, 5, 5, 6, 6, 6, 5]
+sd_f = float(fold_r2.std(ddof=1))
+print(f'fold R^2 standard deviation {sd_f:.3f}, standard error of the mean {sd_f / np.sqrt(10):.3f}')
+assert rhu(sd_f, 3) == 0.132 and rhu(sd_f / np.sqrt(10), 3) == 0.042
+assert leaves_at[[i for i in range(len(alphas)) if leaves_at[i] == 7][0]] == 7 and rhu(float(cv_mse[leaves_at.index(7)]), 0) == 3985
+assert rhu(float(cv_mse[ib]), 0) == 3868 and rhu(float(1 - cv_mse[ib] / (rss(y) / n)), 3) == 0.348
+assert rhu(float(fold_r2.min()), 3) == 0.124 and rhu(float(fold_r2.max()), 3) == 0.565
+P3 = {'chosen': chosen, 'r2': fold_r2.tolist()}

@@ -176,3 +176,173 @@ out['diag'] = {'Z': Z.tolist(), 'y': yz.tolist(), 'grid': gx.tolist(),
                'rows': diag, 'lr': lr}
 
 save('introduction-to-decision-trees', out)
+
+# ---- Review pass (Nov 2026) ----
+print('\n== Review pass (Nov 2026)')
+import time  # noqa: E402
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def rhu(x, d):
+    """Round half up from the exact value of x (a Fraction or a float) to d decimals."""
+    q = Decimal(1).scaleb(-d)
+    if isinstance(x, Fraction):
+        return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP))
+    return float(Decimal(x).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Checks of numbers already on the page
+assert (n, int(np.bincount(y)[0]), int(np.bincount(y)[1])) == (569, 212, 357)
+assert nodes[2]['counts'] == [5, 328] and nodes[3]['counts'] == [28, 18]
+assert nodes[5]['counts'] == [8, 9] and nodes[6]['counts'] == [171, 2]
+assert int(round(acc * n)) == 536 and rhu(Fraction(536, 569), 3) == 0.942
+assert rhu(Fraction(9, 17), 3) == 0.529
+assert cand == 15310
+assert roots['worst radius'] == 13 and roots['worst perimeter'] == 72 and len(level2) == 21
+assert rhu(float(np.median(dis)), 3) == 0.063 and rhu(float(max(dis)), 3) == 0.125
+assert [r[1] for r in depth_rows[-1:]] == [22]
+
+# Problem 1: monotone transformations, proved for the training data; new points between two
+# adjacent training values can be sent differently because the midpoint is not preserved.
+print('-- Problem 1: raw against log(1 + x) inputs, predictions on held-out tumors --')
+diff_full, diff_d2, tot = 0, 0, 0
+for tr_i, te_i in skf.split(X, y):
+    for depth, acc_name in ((None, 'full'), (2, 'd2')):
+        ra = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X[tr_i], y[tr_i])
+        lg = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(np.log1p(X[tr_i]), y[tr_i])
+        assert (ra.predict(X[tr_i]) == lg.predict(np.log1p(X[tr_i]))).all()  # identical on the training fold
+        d = int((ra.predict(X[te_i]) != lg.predict(np.log1p(X[te_i]))).sum())
+        if depth is None:
+            diff_full += d
+        else:
+            diff_d2 += d
+    tot += len(te_i)
+print(f'held-out tumors predicted differently: fully grown {diff_full} of {tot}, depth 2 {diff_d2} of {tot}')
+# the root threshold of the full-data depth-2 tree, mapped back from the log scale
+lg_all = DecisionTreeClassifier(max_depth=2, random_state=0).fit(np.log1p(X), y)
+back = float(np.expm1(lg_all.tree_.threshold[0]))
+wr = np.unique(X[:, F.index('worst radius')])
+lo, hi = wr[wr <= 16.795].max(), wr[wr > 16.795].min()
+print(f'root on log scale maps back to worst radius {back:.4f}; adjacent observed values {lo}, {hi}; '
+      f'raw midpoint {(lo + hi) / 2:.4f}')
+assert lg_all.tree_.feature[0] == F.index('worst radius')
+assert (float(lo), float(hi)) == (16.77, 16.82) and rhu(back, 4) == 16.795 and rhu((lo + hi) / 2, 4) == 16.795
+assert diff_full == 0 and diff_d2 == 0 and tot == 569
+# in exact arithmetic the back-transformed cut is sqrt(17.77 * 17.82) - 1, below the midpoint by about 0.000018
+gap_cut = Fraction(1679, 100) + Fraction(5, 1000) - Fraction(Decimal(str(np.sqrt(17.77 * 17.82) - 1)))
+print(f'raw midpoint minus back-transformed cut: {float(gap_cut):.7f}')
+assert rhu(gap_cut, 6) == 0.000018
+P1 = {'diff_full': diff_full, 'diff_d2': diff_d2, 'back': back, 'lo': float(lo), 'hi': float(hi)}
+
+# Problem 2: the best depth-2 tree by training errors, found by exhaustive search, against the
+# greedy (Gini) depth-2 tree.
+print('-- Problem 2: exhaustive search over all depth-2 trees (training errors) --')
+t0 = time.time()
+
+
+def best_depth2(XX, yy):
+    """Fewest training errors of any depth-2 tree (each child may stay a leaf). Returns
+    (errors, root feature, root threshold, number of root splits examined)."""
+    order = np.argsort(XX, axis=0, kind='stable').T           # p x n
+    xs = np.take_along_axis(XX.T, order, axis=1)                # sorted values, p x n
+    ys = yy[order]                                              # labels in each sorted order
+    valid = xs[:, :-1] < xs[:, 1:]                              # cut after position i is a real threshold
+
+    def child_best(mask):
+        ms = mask[order]                                        # p x n
+        nl = np.cumsum(ms, axis=1)[:, :-1]
+        n1l = np.cumsum(ms & (ys == 1), axis=1)[:, :-1]
+        ntot, n1tot = int(mask.sum()), int((mask & (yy == 1)).sum())
+        leaf = min(n1tot, ntot - n1tot)
+        nr, n1r = ntot - nl, n1tot - n1l
+        e = np.minimum(n1l, nl - n1l) + np.minimum(n1r, nr - n1r)
+        e = np.where(valid, e, ntot + 1)
+        return min(leaf, int(e.min()))
+
+    best, count = (len(yy) + 1, None, None), 0
+    for j in range(XX.shape[1]):
+        vals = np.unique(XX[:, j])
+        for a, b in zip(vals[:-1], vals[1:]):
+            s = (a + b) / 2
+            L = XX[:, j] <= s
+            e = child_best(L) + child_best(~L)
+            count += 1
+            if e < best[0]:
+                best = (e, j, s)
+    return best[0], best[1], best[2], count
+
+
+e_opt, j_opt, s_opt, n_roots = best_depth2(X, y)
+print(f'best depth-2 tree: {e_opt} training errors ({n - e_opt} of {n} right, accuracy {(n - e_opt) / n:.3f}); '
+      f'root {F[j_opt]} <= {s_opt:.4f}; {n_roots} root splits examined; greedy tree {n - int(round(acc * n))} errors')
+assert e_opt == 22 and F[j_opt] == 'worst smoothness' and abs(s_opt - 0.1355) < 1e-9 and n_roots == 15310
+assert rhu(Fraction(547, 569), 3) == 0.961
+Lr = X[:, j_opt] <= s_opt
+assert np.bincount(y[Lr]).tolist() == [65, 256] and np.bincount(y[~Lr]).tolist() == [147, 101]
+# the children of the best tree (the exhaustive single-split search of the rebuild below picks these)
+wa, wp = X[:, F.index('worst area')], X[:, F.index('worst perimeter')]
+cells = [np.bincount(y[Lr & (wa <= 957.45)], minlength=2).tolist(), np.bincount(y[Lr & (wa > 957.45)], minlength=2).tolist(),
+         np.bincount(y[~Lr & (wp <= 101.4)], minlength=2).tolist(), np.bincount(y[~Lr & (wp > 101.4)], minlength=2).tolist()]
+print(f'best tree leaves [malignant, benign]: {cells}')
+assert cells == [[10, 253], [55, 3], [6, 98], [141, 3]]
+r_area, r_per = float(np.sqrt(957.45 / np.pi)), 101.4 / (2 * np.pi)
+print(f'circle radii of the size thresholds: area {r_area:.2f}, perimeter {r_per:.2f}')
+assert rhu(r_area, 2) == 17.46 and rhu(r_per, 2) == 16.14
+assert min(cells[0]) + min(cells[1]) + min(cells[2]) + min(cells[3]) == 22
+# the root split alone: a majority vote errs on 65 + 101 = 166 tumors, against 212 with no split and 44 for the greedy root
+assert min(65, 256) + min(147, 101) == 166 and min(nodes[1]['counts']) + min(nodes[4]['counts']) == 44
+# cross-validated accuracy of the exhaustive search against the greedy depth-2 tree, same folds
+cv_opt, cv_gr = [], []
+for tr_i, te_i in skf.split(X, y):
+    e, j, s, _ = best_depth2(X[tr_i], y[tr_i])
+    # rebuild the chosen tree to predict: refit the two children by exhaustive single splits
+    L = X[tr_i, j] <= s
+
+    def leaf_rule(mask_rows):
+        Xs, ys_ = X[tr_i][mask_rows], y[tr_i][mask_rows]
+        best_r = (min(int(ys_.sum()), len(ys_) - int(ys_.sum())), None, None)
+        for k in range(X.shape[1]):
+            vals = np.unique(Xs[:, k])
+            for a, b in zip(vals[:-1], vals[1:]):
+                t = (a + b) / 2
+                l_, r_ = ys_[Xs[:, k] <= t], ys_[Xs[:, k] > t]
+                ee = min(int(l_.sum()), len(l_) - int(l_.sum())) + min(int(r_.sum()), len(r_) - int(r_.sum()))
+                if ee < best_r[0]:
+                    best_r = (ee, k, t)
+        maj = lambda v: int(v.sum() * 2 > len(v)) if len(v) else 1  # noqa: E731
+        if best_r[1] is None:
+            c = maj(ys_)
+            return lambda Z: np.full(len(Z), c), best_r[0]
+        k, t = best_r[1], best_r[2]
+        cl, cr = maj(ys_[Xs[:, k] <= t]), maj(ys_[Xs[:, k] > t])
+        return (lambda Z, k=k, t=t, cl=cl, cr=cr: np.where(Z[:, k] <= t, cl, cr)), best_r[0]
+
+    fl, el = leaf_rule(L)
+    fr, er = leaf_rule(~L)
+    assert el + er == e
+    Zt = X[te_i]
+    pred = np.where(Zt[:, j] <= s, fl(Zt), fr(Zt))
+    cv_opt.append(float((pred == y[te_i]).mean()))
+    cv_gr.append(DecisionTreeClassifier(max_depth=2, random_state=0).fit(X[tr_i], y[tr_i]).score(X[te_i], y[te_i]))
+print(f'10-fold CV accuracy: exhaustive depth-2 {np.mean(cv_opt):.3f}, greedy depth-2 {np.mean(cv_gr):.3f} '
+      f'({time.time() - t0:.0f} s)')
+assert rhu(float(np.mean(cv_opt)), 3) == 0.930 and rhu(float(np.mean(cv_gr)), 3) == 0.910
+P2 = {'e_opt': e_opt, 'root': F[j_opt], 's': s_opt, 'cv_opt': float(np.mean(cv_opt)), 'cv_gr': float(np.mean(cv_gr))}
+
+# Problem 3: the error of the best staircase of k equal steps against the diagonal boundary.
+print('-- Problem 3: staircase approximations of the diagonal --')
+g = 4000
+u = (np.arange(g) + 0.5) / g * 2 - 1                         # cell centres on [-1, 1]
+U1, U2 = np.meshgrid(u, u)
+truth = U1 + U2 > 0
+for k in (1, 2, 4, 6, 13, 25):
+    w = 2 / k
+    step = np.floor((U1 + 1) / w)                             # which step the column belongs to
+    xmid = -1 + (step + 0.5) * w                              # the step crosses the diagonal at its middle
+    pred = U2 > -xmid                                         # flat top of the step at height -xmid
+    err = float((pred != truth).mean())
+    print(f'  k = {k:2d} steps ({2 * k} leaves by columns): misclassified share {err:.5f}, formula 1/(4k) = {1 / (4 * k):.5f}')
+    assert abs(err - 1 / (4 * k)) < 2e-3
+assert rhu(Fraction(1, 4 * 25), 3) == 0.010
+print(f'  error 0.066 of the depth-4 tree corresponds to k = {1 / (4 * 0.066):.1f} equal steps')

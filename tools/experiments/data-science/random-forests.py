@@ -191,3 +191,106 @@ for m in (10, 3, 1):
 out['diab'] = {str(k): v for k, v in reg.items()}
 
 save('random-forests', out)
+
+# ---- Review pass (Nov 2026) ----
+print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+
+def rhu(x, d):
+    """Round half up from the exact value of x (a Fraction or a float) to d decimals."""
+    q = Decimal(1).scaleb(-d)
+    if isinstance(x, Fraction):
+        return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP))
+    return float(Decimal(x).quantize(q, rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page
+assert rhu(Fraction(9, 10) ** 10, 4) == 0.3487 and rhu(Fraction(568, 569) ** 569, 4) == 0.3676
+assert rhu(float(oob_count.mean()), 1) == 183.5 and (oob_count.min(), oob_count.max()) == (149, 224)
+assert rhu(float(cv_tree), 3) == 0.923 and rhu(float(cv_bag), 3) == 0.961 and rhu(float(cv_rf), 3) == 0.961
+assert len(roots) == 19 and roots['worst perimeter'] == 72 and len(broots) == 5 and broots['worst perimeter'] == 207
+R_ = {r['m']: r for r in rows}
+assert [rhu(R_[m]['var_pred'], 2) for m in mlist] == [0.66, 0.75, 0.76, 0.98, 1.15, 1.35]
+assert [rhu(R_[m]['mse'], 2) for m in mlist] == [10.59, 7.79, 6.70, 6.03, 5.98, 6.10]
+
+# Problem 1: how many trees vote out of bag for a case. Each tree leaves a case out independently with
+# probability q = (1 - 1/n)^n, so the count is Binomial(B, q).
+print('-- Problem 1: out-of-bag counts --')
+q569 = (1 - 1 / 569) ** 569
+mean_b, sd_b = 500 * q569, np.sqrt(500 * q569 * (1 - q569))
+print(f'all 569 tumors, B = 500: expected {mean_b:.2f} out-of-bag trees per tumor (sd {sd_b:.2f}); '
+      f'observed mean {oob_count.mean():.2f}, range {oob_count.min():.0f} to {oob_count.max():.0f}, '
+      f'sd {oob_count.std(ddof=1):.2f}; z of the extremes {(oob_count.min() - mean_b) / sd_b:.2f}, '
+      f'{(oob_count.max() - mean_b) / sd_b:.2f}')
+assert rhu(mean_b, 1) == 183.8 and rhu(sd_b, 1) == 10.8 and rhu(q569, 4) == 0.3676
+assert rhu(float((mean_b - oob_count.min()) / sd_b), 1) == 3.2 and rhu(float((oob_count.max() - mean_b) / sd_b), 1) == 3.7
+assert rhu(float(oob_count.std(ddof=1)), 1) == 9.9
+q398 = (1 - 1 / 398) ** 398
+for Bq in (5, 10, 25):
+    print(f'  training set of 398, B = {Bq}: P(no out-of-bag tree) = (1 - q)^B = {(1 - q398) ** Bq:.4f}, '
+          f'expected {398 * (1 - q398) ** Bq:.1f} tumors without an OOB prediction')
+m5 = RandomForestClassifier(n_estimators=5, max_features='sqrt', oob_score=True, random_state=0).fit(Xtr, ytr)
+cnt5 = np.zeros(len(ytr))
+for est in m5.estimators_:
+    cnt5[_generate_unsampled_indices(est.random_state, len(ytr), _get_n_samples_bootstrap(len(ytr), None))] += 1
+none5 = int((cnt5 == 0).sum())
+one2 = int(((cnt5 >= 1) & (cnt5 <= 2)).sum())
+print(f'  the 5-tree forest of the figure: {none5} training tumors have no out-of-bag tree, {one2} have one or two')
+assert rhu(1 / (1 - q398) ** 25, -3) == 94000
+assert rhu((1 - q398) ** 5, 4) == 0.1013 and none5 == 36 and one2 == 262
+assert abs((1 - m5.oob_score_) - curves['forest']['oob'][0]) < 1e-12 and rhu(1 - m5.oob_score_, 3) == 0.126
+# scikit-learn 1.6.1 gives a case with no out-of-bag tree an all-zero vote, which predicts the first class
+# (malignant); those cases are scored all the same
+od = m5.oob_decision_function_
+unscored = cnt5 == 0
+wrong_unscored = int((ytr[unscored] != 0).sum())
+scored_err = float((od[~unscored].argmax(1) != ytr[~unscored]).mean())
+tot_err = int((od.argmax(1) != ytr).sum())
+print(f'  B = 5: OOB error {1 - m5.oob_score_:.3f} = {tot_err} of {len(ytr)}; the {none5} unscored tumors are all called '
+      f'malignant and {wrong_unscored} of them are benign; error on the {int((~unscored).sum())} scored tumors '
+      f'{scored_err:.3f}')
+assert tot_err == round((1 - m5.oob_score_) * len(ytr)) == 50 and wrong_unscored == 22
+assert rhu(scored_err, 3) == 0.077 and int((~unscored).sum()) == 362 and rhu(float(curves['forest']['test'][0]), 3) == 0.058
+P1x = {'wrong_unscored': wrong_unscored, 'scored_err': scored_err, 'tot_err': tot_err}
+P1 = {'none5': none5, 'one2': one2}
+
+# Problem 2: how many trees are enough? The resampling part (1 - rho) sigma^2 / B is at most a share r
+# of the floor rho sigma^2 when B >= (1 - rho) / (r rho).
+print('-- Problem 2: trees needed to bring the forest within 5% of its floor --')
+need = {}
+for m in mlist:
+    rho_, s2 = R_[m]['rho'], R_[m]['sigma2']
+    need[m] = (1 - rho_) / (0.05 * rho_)
+    part100 = (1 - rho_) * s2 / 100
+    print(f'  m = {m:2d}: rho {rho_:.4f}, resampling part at B = 100: {part100:.3f} ({part100 / (rho_ * s2):.2f} of the floor); '
+          f'B for 5%: {need[m]:.0f}')
+assert rhu(need[1], 0) == 873 and rhu(need[10], 0) == 153
+assert rhu((1 - R_[1]['rho']) * R_[1]['sigma2'] / 100 / (R_[1]['rho'] * R_[1]['sigma2']), 2) == 0.44
+# with infinitely many trees the forest variance is the floor; the squared bias is unchanged, since the
+# expected forest prediction is the expected tree prediction
+inf_mse = {m: R_[m]['bias2'] + R_[m]['floor'] + 1.0 for m in mlist}
+print(f'  expected test MSE with infinitely many trees: {[(m, round(v, 2)) for m, v in inf_mse.items()]}')
+assert [rhu(inf_mse[m], 2) for m in mlist] == [10.34, 7.62, 6.52, 5.93, 5.91, 6.03]
+P2 = need
+
+# Problem 3: permuting the three size measurements together
+print('-- Problem 3: grouped permutation importance --')
+base = rf_tr.score(Xte, yte)
+groups = {'worst radius': ['worst radius'], 'worst perimeter': ['worst perimeter'], 'worst area': ['worst area'],
+          'all three': ['worst radius', 'worst perimeter', 'worst area']}
+grp = {}
+for gname, cols in groups.items():
+    idx = [F.index(c) for c in cols]
+    rs = np.random.default_rng(0)
+    drops = []
+    for _ in range(10):
+        Xp = Xte.copy()
+        perm = rs.permutation(len(yte))
+        Xp[:, idx] = Xte[perm][:, idx]   # one permutation of the rows for every column of the group
+        drops.append(base - rf_tr.score(Xp, yte))
+    grp[gname] = (float(np.mean(drops)), float(np.std(drops)))
+    print(f'  {gname:16s}: drop in test accuracy {np.mean(drops):.4f} (sd {np.std(drops):.4f})')
+assert rhu(grp['all three'][0], 3) == 0.175 and max(grp[k][0] for k in grp if k != 'all three') < 0.025
+P3 = grp

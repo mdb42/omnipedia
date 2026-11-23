@@ -1,7 +1,7 @@
 """Numbers for the Library article classification-trees.
 
 Data: the 23 space shuttle flights before the Challenger accident (UCI, Draper 1993; see dsdata.py),
-the wine data (UCI, Aeberhard and Forina 1991; scikit-learn's load_wine: 178 wines, three cultivars,
+the wine data (UCI, Aeberhard and Forina 1992; scikit-learn's load_wine: 178 wines, three cultivars,
 13 chemical measurements) and the Wisconsin diagnostic breast cancer data (UCI, Wolberg et al. 1993;
 scikit-learn's load_breast_cancer: 569 tumors, 30 measurements).
 
@@ -233,3 +233,165 @@ print(f'ordering by class-1 proportion found the best Gini split in {agree} of {
       f'(brute force searched 31 splits, the ordering 5)')
 
 save('classification-trees', out)
+
+# ---- Review pass (Nov 2026) ----
+print('\n== Review pass (Nov 2026)')
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+from fractions import Fraction  # noqa: E402
+
+from sklearn.metrics import brier_score_loss, log_loss  # noqa: E402
+
+
+def rhu(x, d):
+    """Round half up from the exact value of x (a Fraction or a float) to d decimals."""
+    q = Decimal(1).scaleb(-d)
+    if isinstance(x, Fraction):
+        return float((Decimal(x.numerator) / Decimal(x.denominator)).quantize(q, rounding=ROUND_HALF_UP))
+    return float(Decimal(x).quantize(q, rounding=ROUND_HALF_UP))
+
+
+def fgini(counts):
+    """Gini index as an exact fraction."""
+    t = sum(counts)
+    return 1 - sum(Fraction(c, t) ** 2 for c in counts)
+
+
+# Numbers already on the page, exactly
+assert rhu(fgini([16, 7]), 4) == 0.4234 and rhu(Fraction(7, 23), 4) == 0.3043
+assert rhu(fgini([16, 3]), 4) == 0.2659
+assert rhu(Fraction(19, 23) * fgini([16, 3]), 4) == 0.2197
+assert rhu(fgini([16, 7]) - Fraction(19, 23) * fgini([16, 3]), 4) == 0.2038
+assert rhu(Fraction(13, 19) * fgini([10, 3]), 4) == 0.2429
+assert rhu(fgini([59, 71, 48]), 4) == 0.6583
+assert rhu(Fraction(57, 59), 3) == 0.966 and rhu(Fraction(164, 178), 3) == 0.921
+assert sorted(temp[yi == 1])[:4] == [53.0, 57.0, 58.0, 63.0] and len(np.unique(temp)) == 16
+assert leaves[ib] == 13 and rhu(float(cv_acc[ib]), 3) == 0.937 and rhu(float(outer.mean()), 3) == 0.931
+
+# Gini and entropy do not rank all splits alike: count the pairs of root thresholds they order differently
+print('-- Problem 2: where Gini and entropy disagree on the Challenger thresholds --')
+pairs, disc = 0, []
+for a in range(len(rows)):
+    for c in range(a + 1, len(rows)):
+        pairs += 1
+        if (rows[a]['gini'] - rows[c]['gini']) * (rows[a]['ent'] - rows[c]['ent']) < 0:
+            disc.append((rows[a]['t'], rows[c]['t']))
+print(f'{len(disc)} of {pairs} pairs of root thresholds ordered differently: {disc}')
+r675 = next(r for r in rows if r['t'] == 67.5)
+r770 = next(r for r in rows if r['t'] == 77.0)
+print(f'67.5: Gini {r675["gini"]:.4f}, entropy {r675["ent"]:.4f}; 77.0: Gini {r770["gini"]:.4f}, entropy {r770["ent"]:.4f}')
+assert r675['gini'] < r770['gini'] and r770['ent'] < r675['ent']
+assert pairs == 105 and len(disc) == 5 and (67.5, 77.0) in disc
+# in every discordant pair entropy prefers the split whose purest child has the smaller minority share
+byt = {r['t']: r for r in rows}
+purest = lambda r: min(min(c) / sum(c) for c in (r['left'], r['right']))  # noqa: E731
+for ta, tb in disc:
+    ra_, rb_ = byt[ta], byt[tb]
+    ent_pref = ra_ if ra_['ent'] < rb_['ent'] else rb_
+    other = rb_ if ent_pref is ra_ else ra_
+    assert purest(ent_pref) < purest(other)
+# slopes at a pure node: d/dp of 2p(1-p) is 2 at p = 0; of the binary entropy it is log2((1-p)/p) -> infinity
+for pp_ in (0.1, 0.01, 0.001):
+    print(f'  p = {pp_}: Gini slope {2 - 4 * pp_:.3f}, entropy slope {np.log2((1 - pp_) / pp_):.3f} bits')
+# the scaled curves: entropy in bits against twice the Gini index, largest gap over p
+pg = np.linspace(0, 1, 100001)[1:-1]
+hb = -(pg * np.log2(pg) + (1 - pg) * np.log2(1 - pg))
+gap = np.abs(hb - 4 * pg * (1 - pg))
+print(f'  largest gap between entropy (bits) and 2 x Gini (scaled to peak 1): {gap.max():.4f} at p = {pg[gap.argmax()]:.4f}')
+assert rhu(float(gap.max()), 3) == 0.109 and rhu(float(pg[gap.argmax()]), 2) == 0.10
+P2 = {'disc': disc, 'gap': float(gap.max()), 'gap_p': float(pg[gap.argmax()])}
+
+# Problem 1: ordering categories by their class-1 proportion finds the best split; the check of the
+# page extended to entropy and to squared error with a numerical outcome, and the three-class case.
+print('-- Problem 1: the ordering shortcut, by criterion --')
+rng = np.random.default_rng(0)
+
+
+def ent_counts(c):
+    c = np.asarray(c, float)
+    c = c[c > 0]
+    return float(-(c * np.log(c / c.sum())).sum())
+
+
+agree_g, agree_e, agree_sq, agree_3, miss_1 = 0, 0, 0, 0, 0
+trials = 1000
+for _ in range(trials):
+    q = 6
+    n1 = rng.integers(0, 30, q)
+    n0 = rng.integers(1, 30, q)
+    subsets = [S for r in range(1, q) for S in itertools.combinations(range(q), r) if 0 in S]
+
+    def crit(S, f):
+        S = list(S)
+        a = np.array([n0[S].sum(), n1[S].sum()])
+        c = np.array([n0.sum() - a[0], n1.sum() - a[1]])
+        return f(a) + f(c)
+
+    order = np.argsort(n1 / (n0 + n1), kind='stable')
+    for f, name in ((lambda c: c.sum() * gini(c), 'g'), (ent_counts, 'e')):
+        brute = min(crit(S, f) for S in subsets)
+        srt = min(crit(order[:k], f) for k in range(1, q))
+        ok = abs(brute - srt) < 1e-9
+        if name == 'g':
+            agree_g += ok
+        else:
+            agree_e += ok
+    # a numerical outcome: categories with counts and means, squared error (within-category SS ignored)
+    w = rng.integers(1, 30, q).astype(float)
+    mu = rng.normal(0, 1, q)
+
+    def sse(S):
+        S = list(S)
+        T = [i for i in range(q) if i not in S]
+        out = 0.0
+        for G in (S, T):
+            m = (w[G] * mu[G]).sum() / w[G].sum()
+            out += (w[G] * (mu[G] - m) ** 2).sum()
+        return out
+
+    o2 = np.argsort(mu, kind='stable')
+    agree_sq += abs(min(sse(S) for S in subsets) - min(sse(o2[:k]) for k in range(1, q))) < 1e-9
+    # three classes: order by the proportion of any one class, best of the three orderings
+    cnt = rng.integers(0, 30, (q, 3)) + np.array([1, 0, 0])
+
+    def g3(S):
+        S = list(S)
+        a = cnt[S].sum(0)
+        c = cnt.sum(0) - a
+        return a.sum() * gini(a) + c.sum() * gini(c)
+
+    b3 = min(g3(S) for S in subsets)
+    s1 = min(g3(np.argsort(cnt[:, 0] / cnt.sum(1), kind='stable')[:j]) for j in range(1, q))
+    miss_1 += s1 > b3 + 1e-9
+    s3 = min(g3(np.argsort(cnt[:, k] / cnt.sum(1), kind='stable')[:j]) for k in range(3) for j in range(1, q))
+    agree_3 += abs(b3 - s3) < 1e-9
+print(f'two classes, Gini: {agree_g}/{trials}; two classes, entropy: {agree_e}/{trials}; '
+      f'numerical outcome, squared error: {agree_sq}/{trials}; three classes, Gini, best of three orderings: '
+      f'{agree_3}/{trials}; three classes, ordering by the first class alone misses the best split in {miss_1}/{trials}')
+assert agree_g == trials and agree_e == trials and agree_sq == trials and miss_1 == 352 and agree_3 == trials
+P1 = {'three': agree_3, 'miss_1': miss_1}
+
+# Problem 3: the leaf proportions as probabilities, held out (breast cancer, same ten folds)
+print('-- Problem 3: probability estimates from leaves --')
+cands = [('fully grown', dict()), ('pruned, alpha at the CV optimum', dict(ccp_alpha=float(alphas[ib]))),
+         ('depth 4', dict(max_depth=4)), ('depth 2', dict(max_depth=2))]
+prob_rows = []
+for name, kw in cands:
+    pr = np.zeros(len(yb))
+    for tr_i, te_i in skf.split(Xb, yb):
+        m = DecisionTreeClassifier(random_state=0, **kw).fit(Xb[tr_i], yb[tr_i])
+        pr[te_i] = m.predict_proba(Xb[te_i])[:, 1]
+    acc_ = float(((pr > 0.5) == yb).mean())
+    hard = int(((pr == 0) & (yb == 1)).sum() + ((pr == 1) & (yb == 0)).sum())
+    bs = brier_score_loss(yb, pr)
+    ll = log_loss(yb, pr) if hard == 0 else float('inf')  # one probability 0 on the true class makes it infinite
+    prob_rows.append((name, acc_, bs, ll, hard, int(len(np.unique(pr)))))
+    print(f'  {name:32s}: accuracy {acc_:.3f}, Brier {bs:.4f}, log loss {ll:.3f}, '
+          f'confidently wrong (probability 0 or 1 on the wrong class) {hard}, distinct probabilities {len(np.unique(pr))}')
+PR = {r[0]: r for r in prob_rows}
+assert PR['fully grown'][4] == 44 and PR['fully grown'][5] == 2
+assert abs(PR['fully grown'][2] - 44 / 569) < 1e-12 and rhu(Fraction(44, 569), 4) == 0.0773
+assert rhu(PR['pruned, alpha at the CV optimum'][2], 4) == 0.0631 and PR['pruned, alpha at the CV optimum'][4] == 26
+assert rhu(PR['depth 4'][2], 4) == 0.0539 and PR['depth 4'][4] == 16 and rhu(PR['depth 4'][1], 3) == 0.942
+assert rhu(PR['depth 2'][2], 4) == 0.0739 and PR['depth 2'][4] == 0 and rhu(PR['depth 2'][3], 3) == 0.281
+assert rhu(PR['depth 2'][1], 3) == 0.910
+P3 = prob_rows
