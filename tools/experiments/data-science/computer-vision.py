@@ -255,3 +255,83 @@ for m in models:
           + ''.join(f"  {s} {summary[m][s]['median']:.3f}" for s in SHIFTS))
 OUT['shift'] = dict(summary=summary, raw=acc, nparams=nparams, n_train=898, n_test=899)
 save('computer-vision', jsonable(OUT))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert np.sum(win * KV) == 12 and fh.max() == 33
+assert pool_v.astype(int).tolist() == [[15, 25, 3], [33, 19, 0], [44, 1, 0]]
+assert nparams == {'logistic': 650, 'mlp': 4810, 'cnn': 810}
+assert worst < 2e-5
+for m_, a_, b_, d_ in (('logistic', 0.961, 0.422, 0.539), ('mlp', 0.971, 0.454, 0.518), ('cnn', 0.973, 0.601, 0.373)):
+    assert rnd(summary[m_]['none']['median'], 3) == a_ and rnd(summary[m_]['shifted']['median'], 3) == b_
+    assert rnd(summary[m_]['drop']['median'], 3) == d_
+
+# Worked problem 1: equivariance of the feature map to a one-pixel shift, away from the border.
+print('Problem 1: shifting the 7 one pixel right shifts its edge map one column right')
+img_r = shift(img[None], 0, 1)[0]
+fv_r = xcorr_valid(img_r, KV)
+same = np.array_equal(fv_r[:, 1:], fv[:, :-1])
+print('  shifted map, columns 1-5, equals original map, columns 0-4:', same)
+assert same
+print('  new column 0 of the shifted map:', fv_r[:, 0].astype(int).tolist(), ' lost column 5 of the original:', fv[:, 5].astype(int).tolist())
+lost_ink = img[:, 7].astype(int).tolist()
+print('  ink in the 7\'s last column, pushed out of the frame:', lost_ink)
+# the 8 x 8 general statement on random images, every direction, interior entries only
+rng_e = np.random.default_rng(5)
+for _ in range(200):
+    Xr = rng_e.integers(0, 17, (8, 8)).astype(float)
+    Kr = rng_e.normal(size=(3, 3))
+    F0 = xcorr_valid(Xr, Kr)
+    assert np.allclose(xcorr_valid(shift(Xr[None], 0, 1)[0], Kr)[:, 1:], F0[:, :-1])
+    assert np.allclose(xcorr_valid(shift(Xr[None], 1, 0)[0], Kr)[1:, :], F0[:-1, :])
+
+# Worked problem 2: pooling is not invariant to the same shift.
+print('Problem 2: the pooled map of the shifted 7')
+pool_r = maxpool2(np.maximum(fv_r, 0))
+print('  original pooled\n', pool_v.astype(int), '\n  shifted pooled\n', pool_r.astype(int))
+n_changed = int(np.sum(pool_r != pool_v))
+print('  entries changed:', n_changed, 'of 9')
+pool_r2 = maxpool2(np.maximum(xcorr_valid(shift(img[None], 0, 2)[0], KV), 0))
+print('  shifted two pixels, pooled\n', pool_r2.astype(int), '\n  equals original pooled moved one block right:',
+      np.array_equal(pool_r2[:, 1:], pool_v[:, :-1]))
+
+# Worked problem 3: data augmentation with one-pixel shifts.
+# Training set = the 898 training images plus their four one-pixel shifts (4,490 images).
+# Logistic regression as before; the CNN trained for 12 epochs, the same number of gradient
+# steps as 60 epochs on the unaugmented set.
+print('Problem 3: training on one-pixel shifts (30 splits)')
+aug = {m: {'none': [], 'shifted': []} for m in ('logistic', 'cnn')}
+for seed in range(30):
+    tr, te = next(StratifiedShuffleSplit(n_splits=1, test_size=0.5, random_state=seed).split(Xall, Y))
+    Xtr, Xte, ytr, yte = Xall[tr], Xall[te], Y[tr], Y[te]
+    Xa = np.concatenate([Xtr] + [shift(Xtr, *d) for d in SHIFTS.values()])
+    ya = np.concatenate([ytr] * 5)
+    lr = LogisticRegression(max_iter=5000).fit(Xa.reshape(len(Xa), -1), ya)
+    cnn = CNN(F=8, seed=seed).fit(Xa, ya, epochs=12, seed=seed)
+    tests = {'none': Xte, **{s: shift(Xte, *d) for s, d in SHIFTS.items()}}
+    for mname, pred in (('logistic', lambda Z: lr.predict(Z.reshape(len(Z), -1))), ('cnn', cnn.predict)):
+        aug[mname]['none'].append(np.mean(pred(tests['none']) == yte))
+        aug[mname]['shifted'].append(np.mean([np.mean(pred(tests[s]) == yte) for s in SHIFTS]))
+AUG = {m: {k: mi(v) for k, v in aug[m].items()} for m in aug}
+for m in AUG:
+    print(f"  {m:8s} as drawn {AUG[m]['none']['median']:.3f} (IQR {AUG[m]['none']['iqr']:.3f}); "
+          f"shifted {AUG[m]['shifted']['median']:.3f} (IQR {AUG[m]['shifted']['iqr']:.3f})")
+
+assert fv_r[:, 0].astype(int).tolist() == [0, 4, 6, 6, 2, 0] and fv[:, 5].astype(int).tolist() == [-39, -39, -32, -19, -4, 0]
+assert lost_ink == [1, 0, 0, 0, 0, 0, 0, 0]
+assert pool_r.astype(int).tolist() == [[15, 15, 25], [19, 33, 9], [22, 44, 0]] and n_changed == 7
+assert np.array_equal(pool_r2[:, 1:], pool_v[:, :-1])
+assert rnd(AUG['logistic']['none']['median'], 3) == 0.890 and rnd(AUG['logistic']['shifted']['median'], 3) == 0.761
+assert rnd(AUG['cnn']['none']['median'], 3) == 0.974 and rnd(AUG['cnn']['shifted']['median'], 3) == 0.923
+assert rnd(AUG['cnn']['shifted']['iqr'], 3) == 0.015 and rnd(AUG['logistic']['shifted']['iqr'], 3) == 0.006
+print('Review pass checks passed.')

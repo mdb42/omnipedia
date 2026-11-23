@@ -98,3 +98,91 @@ qs = np.vstack([np.random.default_rng(run).normal(0, 1, (PROBLEMS, K)) for run i
 out['best_in_sample'] = qs.max(1).mean()
 print('mean best true value over the 3,000 problems used:', round(out['best_in_sample'], 4))
 save('machine-learning-overview', jsonable(out))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+from scipy import integrate, stats  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+S_ = out['summary']
+# Numbers already on the page, re-asserted.
+assert [rnd(S_[str(e)]['last_reward']['median'], 3) for e in EPS] == [1.007, 1.285, 1.355]
+assert [rnd(S_[str(e)]['last_reward']['iqr'], 3) for e in EPS] == [0.086, 0.052, 0.091]
+assert [rnd(100 * S_[str(e)]['last_opt']['median'], 1) for e in EPS] == [36.0, 58.6, 79.2]
+assert [rnd(100 * S_[str(e)]['last_opt']['iqr'], 1) for e in EPS] == [7.0, 6.1, 2.9]
+assert rnd(out['best_in_sample'], 3) == 1.517
+
+# Worked problem 1: the expected best of ten arms, E[max of 10 N(0,1)], by integration.
+# The maximum M has P(M <= x) = Phi(x)^10, density 10 phi(x) Phi(x)^9.
+emax, err = integrate.quad(lambda x: x * 10 * stats.norm.pdf(x) * stats.norm.cdf(x) ** 9, -np.inf, np.inf)
+print(f'Problem 1: E[max of 10 N(0,1)] = {emax:.5f} (quadrature error {err:.1e}); simulation {best_mean:.4f}')
+assert rnd(emax, 4) == 1.5388 and abs(best_mean - emax) < 0.005
+qs_max = qs.max(1)
+se_in = qs_max.std(ddof=1) / math.sqrt(len(qs_max))
+print(f'  3,000 problems: mean best {qs_max.mean():.4f}, SD {qs_max.std(ddof=1):.4f}, SE {se_in:.4f}, '
+      f'z = {(qs_max.mean() - emax) / se_in:.2f}')
+
+# Worked problem 2: the ceiling for a fixed epsilon once every estimate is right.
+print('Problem 2: long-run reward and optimal share of epsilon-greedy with exact estimates')
+qmean_in = qs.mean(1).mean()
+ceil_ = {}
+for e in (0.01, 0.1):
+    r_lim = (1 - e) * emax + e * 0.0
+    r_in = np.mean((1 - e) * qs_max + e * qs.mean(1))
+    o_lim = 1 - e + e / K
+    ceil_[e] = (r_lim, r_in, o_lim)
+    print(f'  eps={e}: reward limit {r_lim:.4f} (on the 3,000 problems {r_in:.4f}); optimal share limit {o_lim:.3f}')
+
+# Worked problem 3: run the two exploring agents to 10,000 steps and find where they cross.
+print('Problem 3: epsilon = 0.01 against 0.1 over 10,000 steps (30 runs x 100 problems)')
+LONG = 10_000
+
+
+def run_long(q, eps, rng):
+    P = q.shape[0]
+    Q = np.zeros((P, K))
+    N = np.zeros((P, K))
+    rows = np.arange(P)
+    rew = np.zeros(LONG)
+    for t in range(LONG):
+        greedy = (Q + rng.random((P, K)) * 1e-9).argmax(1)
+        a = np.where(rng.random(P) < eps, rng.integers(0, K, P), greedy)
+        r = rng.normal(q[rows, a], 1.0)
+        N[rows, a] += 1
+        Q[rows, a] += (r - Q[rows, a]) / N[rows, a]
+        rew[t] = r.mean()
+    return rew
+
+
+blocks = {e: [] for e in (0.01, 0.1)}
+for run in range(RUNS):
+    q = np.random.default_rng(run).normal(0, 1, (PROBLEMS, K))
+    for e in (0.01, 0.1):
+        rng = np.random.default_rng(50_000 + 1000 * run + int(e * 1000))
+        blocks[e].append(run_long(q, e, rng).reshape(100, 100).mean(1))   # 100 blocks of 100 steps
+med = {e: np.median(np.array(blocks[e]), 0) for e in blocks}
+diff = np.median(np.array(blocks[0.01]) - np.array(blocks[0.1]), 0)
+ahead = np.flatnonzero(diff > 0)
+first = int(ahead[0]) if len(ahead) else None
+stay = next(i for i in range(100) if np.all(diff[i:] > 0))
+print('  median reward by 1,000-step stretch (eps 0.01 / 0.1):',
+      [(round(float(np.mean(med[0.01][i:i + 10])), 3), round(float(np.mean(med[0.1][i:i + 10])), 3)) for i in range(0, 100, 10)])
+print(f'  median paired difference first positive in block {first} (steps {100 * first + 1}-{100 * first + 100}); '
+      f'positive from block {stay} on (steps from {100 * stay + 1})')
+last = {e: float(np.median(np.array(blocks[e])[:, -10:].mean(1))) for e in blocks}
+print('  median reward, steps 9,001-10,000:', {e: round(v, 3) for e, v in last.items()})
+
+assert rnd(qs_max.mean(), 4) == 1.5168 and rnd(se_in, 4) == 0.0107
+assert [rnd(ceil_[e][0], 3) for e in (0.01, 0.1)] == [1.523, 1.385]
+assert [rnd(ceil_[e][1], 4) for e in (0.01, 0.1)] == [1.5015, 1.3640]
+assert [rnd(ceil_[e][2], 3) for e in (0.01, 0.1)] == [0.991, 0.910]
+assert first == 13 and stay == 15
+assert rnd(last[0.01], 3) == 1.495 and rnd(last[0.1], 3) == 1.372
+print('Review pass checks passed.')

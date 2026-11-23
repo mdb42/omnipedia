@@ -1,8 +1,8 @@
 ---
 title: Natural Language Processing
-summary: How programs analyze and generate text. The tasks, the processing pipeline and where the Academics section covers each step, bags of words and the synonym problem shown with three sentences, word vectors computed from co-occurrence counts in the million-word Brown corpus with their neighbors, their antonym problem and a failed analogy, word2vec, attention and the transformer, encoders such as BERT and decoders such as GPT, and the caveats that apply to every evaluation of a language system.
+summary: How programs analyze and generate text. The tasks, the processing pipeline and where the Academics section covers each step, bags of words and the synonym problem shown with three sentences, word vectors computed from co-occurrence counts in the million-word Brown corpus with their neighbors, their antonym problem and a failed analogy, word2vec, attention and the transformer, encoders such as BERT and decoders such as GPT, and the caveats that apply to every evaluation of a language system. Worked problems on TF-IDF for the three reviews, why attention divides by the square root of the key length, and shifted PMI on the Brown corpus.
 tags: data science, natural language processing, NLP, word embeddings, transformers, attention, language models
-topic: data-science
+topic: artificial-intelligence-in-data-science
 ---
 
 Consider three short film reviews:
@@ -31,7 +31,7 @@ Modern language models fold most of these steps into the model. They tokenize te
 
 ## Bags of words
 
-The **bag-of-words** model represents a document by the words it contains and how often, ignoring their order. James, Witten, Hastie and Tibshirani (2021, §10.4) call it "the simplest and most common featurization". Each document becomes a vector with one entry per vocabulary word, almost all of them zero. Weighting the counts by how rare each word is across the collection gives [[tf-idf|TF-IDF]], and measuring the angle between two such vectors gives [[cosine-similarity|cosine similarity]], the score behind the [[vector-space-model|vector space model]] of search. The same vectors feed classifiers such as [[naive-bayes|naive Bayes]], which the Academics section works for [[text-classification|text classification]], and models of themes such as [[topic-modeling|topic models]].
+The **bag-of-words** model represents a document by the words it contains and how often, ignoring their order. James, Witten, Hastie and Tibshirani (2021, §10.4) call it "the simplest and most common featurization" and present it in its simplest form, which records only whether each word is present; counting how often each word occurs is the usual refinement. Each document becomes a vector with one entry per vocabulary word, almost all of them zero. Weighting the counts by how rare each word is across the collection gives [[tf-idf|TF-IDF]], and measuring the angle between two such vectors gives [[cosine-similarity|cosine similarity]], the score behind the [[vector-space-model|vector space model]] of search. The same vectors feed classifiers such as [[naive-bayes|naive Bayes]], which the Academics section works for [[text-classification|text classification]], and models of themes such as [[topic-modeling|topic models]].
 
 The representation is crude and surprisingly effective. It is fast, it needs no labeled data to build, and for deciding what a document is about the presence of a handful of words is usually enough. Its limits are the ones the three reviews expose. Order is lost, so *dog bites man* and *man bites dog* are the same bag. Different words are unrelated: in the vector for review 1, the *film* dimension has nothing to do with the *movie* dimension of review 3, so related documents that use different words look unrelated. [[latent-semantic-indexing|Latent Semantic Indexing]] was an early answer to the second problem, finding a smaller set of dimensions in which words that occur in similar documents end up close together.
 
@@ -102,6 +102,45 @@ Every evaluation of a language system rests on a test set and a measure, and bot
 
 **The uncertainty.** A benchmark score is an estimate from a sample of questions, and two models' scores can differ by chance. The library's note on [[a-statistical-approach-to-model-evaluations|Adding Error Bars to Evals]] works through standard errors and paired comparisons for language model evaluations, and [[challenges-in-evaluating-ai-systems|Challenges in evaluating AI systems]] describes the practical difficulties one developer met with six kinds of evaluation.
 
+## Worked problems
+
+These problems were written for this article. The first returns to the three reviews, the second derives a step of the attention formula, and the third varies the Brown corpus vectors. The script `tools/experiments/data-science/natural-language-processing.py` computes every number in them and asserts it.
+
+**Problem 1 (what TF-IDF weighting fixes in the three reviews, and what it cannot).** *Weight the word counts of the three reviews by $\mathit{idf}_t = \log(N/\mathit{df}_t)$, with $N = 3$ documents, and recompute the cosines.*
+
+*Solution.* After lowercasing, *the*, *film* and *was* occur in two reviews, so their idf is $\log(3/2)$; every other word occurs in one review and has idf $\log 3$. Each word occurs once in its review, so the TF-IDF vector of review 1 has three entries $\log 1.5$ (shared with review 2) and one entry $\log 3$ (*wonderful*), and review 2 the same with *terrible*. Their cosine is
+
+$$\frac{3(\log 1.5)^2}{3(\log 1.5)^2 + (\log 3)^2} = \frac{3 \times 0.1644}{3 \times 0.1644 + 1.2069} = 0.290$$
+
+with natural logarithms. The base cancels, since changing it multiplies every weight by the same constant, so the site's base-10 convention in [[tf-idf|TF-IDF]] gives the same cosine. The weighting has done what it was designed to do: the words the two reviews share are common in the collection, so they count for less, and the cosine falls from 0.75 to 0.290. It cannot raise the cosine of reviews 1 and 3, which share no word, above 0. Reweighting changes how much each shared word counts; only a representation in which different words can be similar, like the word vectors of the next section, gives *film* and *movie* anything in common.
+
+**Problem 2 (why attention divides by $\sqrt{d_k}$).** *Vaswani et al. (2017, §3.2.1) scale the dot products because, they suspect, large values push the softmax into regions with very small gradients. Show that the dot product of independent random query and key vectors has variance $d_k$, and measure the effect of the scaling for $d_k = 64$ and 10 keys.*
+
+*Solution.* Let the components $q_i$ and $k_i$ be independent with mean 0 and variance 1, the assumption of the paper's footnote. Each product $q_i k_i$ has mean $E[q_i]E[k_i] = 0$ and variance $E[q_i^2 k_i^2] = E[q_i^2]E[k_i^2] = 1$. The $d_k$ products are independent, so their sum $q \cdot k$ has mean 0 and variance $d_k$, and standard deviation $\sqrt{d_k}$. Dividing by $\sqrt{d_k}$ restores variance 1 whatever the dimension. In 2,000 simulated queries, each against 10 keys, with normal components and $d_k = 64$, the dot products have variance 64.22. Without scaling, the median largest attention weight is 0.949, the median entropy of the weights is 0.33 bits against 3.32 for uniform weights, and in 33.4% of the queries one key takes more than 0.99 of the weight. With scaling the median largest weight is 0.294 and the median entropy 2.84 bits, and no query puts more than 0.99 on one key. A softmax with one weight near 1 has gradients near 0 with respect to every score, because the derivative of $p_i$ with respect to score $j$ is $p_i(\delta_{ij} - p_j)$, and each of these terms is small when one $p$ is near 1 and the others near 0. That is the regime the scaling avoids at the start of training. Trained queries and keys are not independent normal vectors, so the calculation explains the choice of scale rather than proving it optimal. [[building-self-attention|Building Self-Attention Step by Step]] makes the same argument with a simulation over 8 positions and then uses the scaled form in its model.
+
+**Problem 3 (Levy and Goldberg's shift on a small corpus).** *The word2vec section notes that skip-gram with $k$ negative samples factorizes PMI shifted by $\log k$, while the example used unshifted positive PMI. Repeat the Brown example with $\max(\text{PMI} - \log_2 5, 0)$, the shift for $k = 5$, and compare.*
+
+*Solution.* The shift removes every cell whose PMI is below $\log_2 5 = 2.32$ and lowers the rest, so the number of nonzero cells falls from 855,905 to 537,964. The same exact rank-100 SVD then gives these neighbors:
+
+| Word | Nearest neighbors, shifted PPMI (cosine) |
+|---|---|
+| monday | wednesday 0.85, sunday 0.85, saturday 0.81, november 0.81, tuesday 0.80 |
+| walked | looked 0.73, stared 0.72, sat 0.71, peering 0.70, moved 0.69 |
+| red | coats 0.72, walnut 0.69, sox 0.67, hoover 0.67, lifting 0.66 |
+| boy | girl 0.63, man 0.63, she 0.62, woman 0.59, himself 0.56 |
+
+The days of the week survive, and *walked* now finds verbs of looking and sitting rather than of motion; *red* loses its colors. The antonym cosines fall (*wonderful* and *terrible* from 0.51 to 0.35, *good* and *bad* from 0.64 to 0.53), but so does that of the synonyms *film* and *movie*, from 0.31 to 0.19, and *queen* drops from 95th to 199th for the analogy. On a million words the shift discards many of the weak but genuine associations of rare words, which is where the unshifted matrix was already short of evidence. Levy and Goldberg's theorem describes what skip-gram's objective is optimized by; it does not say that the shifted matrix makes better vectors when factorized by SVD, and on this corpus it does not. The comparison is an observation for this corpus and window; [[word-embeddings|Word Embeddings]] proves the theorem itself.
+
+## Open questions
+
+- **How much text does the analogy need?** The Brown vectors place *queen* 95th for *king* − *man* + *woman*. Repeating the PPMI and SVD pipeline on nested samples of a larger public corpus (for example 1, 10 and 100 million words of English Wikipedia) and tracking the rank of *queen* and the accuracy on Mikolov et al.'s analogy questions would show where the regularity appears.
+- **Does a different window separate antonyms from synonyms?** The cosine of *wonderful* and *terrible* is 0.51 with a window of two words. Recomputing with windows of one, five and ten words, and comparing the cosines of a fixed list of antonym and synonym pairs, would show whether any window size distinguishes the two.
+- **How large a test set does a language benchmark need?** The evaluation section warns that scores are estimates. [[power-analysis-for-evaluations|Power Analysis for Evaluations]] gives the sample sizes; applying them to the benchmarks quoted in this article, with their published sizes, would show which reported differences could be detected at all.
+
+## Where it leads
+
+The Information Retrieval collection takes the representation question further. [[word-embeddings|Word Embeddings]] proves the factorization theorem behind word2vec and compares count-based and predictive vectors, and [[text-embeddings-and-dense-retrieval|Text Embeddings and Dense Retrieval]] moves from words to whole passages and retrieval by learned vectors. [[mutual-information|Mutual Information]] in the Statistics collection is the expectation of the pointwise quantity used here. [[language-models-from-scratch|Language Models from Scratch]] builds attention and the transformer in code, and [[generative-ai|Generative AI]], the next article but one, covers what happened as such models grew. Classical tasks such as tagging, parsing and named-entity recognition, and recurrent networks, have no articles of their own yet; the Statistics collection's [[hidden-markov-models|Hidden Markov Models]] is the closest treatment of sequence labeling.
+
 ## In Python
 
 The bag-of-words comparison of the three reviews takes a few lines with scikit-learn:
@@ -123,7 +162,7 @@ print(cosine_similarity(X).round(2))
 - Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. In *Proceedings of NAACL-HLT 2019* (pp. 4171–4186). arXiv:1810.04805.
 - Firth, J. R. (1957). A synopsis of linguistic theory, 1930–1955. In *Studies in Linguistic Analysis* (pp. 1–32). Blackwell. Cited by attribution; not read for this article.
 - Francis, W. N., and Kučera, H. (1964; revised 1971 and 1979). *Brown Corpus: A Standard Corpus of Present-Day Edited American English, for Use with Digital Computers*. Department of Linguistics, Brown University. Used in the NLTK distribution (nltk_data, corpora/brown.zip), whose README gives the title and dates; the manual itself was not read.
-- Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Brendel, W., Bethge, M., and Wichmann, F. A. (2020). Shortcut learning in deep neural networks. *Nature Machine Intelligence*, 2, 665–673. arXiv:2004.07780.
+- Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Brendel, W., Bethge, M., and Wichmann, F. A. (2020). Shortcut learning in deep neural networks. *Nature Machine Intelligence*, 2(11), 665–673. arXiv:2004.07780.
 - Harris, Z. S. (1954). Distributional structure. *Word*, 10(2–3), 146–162. Cited by attribution; not read for this article.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer. §10.4 and §10.5.
 - Levy, O., and Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. In *Advances in Neural Information Processing Systems 27*, 2177–2185.

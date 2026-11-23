@@ -140,3 +140,104 @@ OUT['brown'] = dict(files=len(names), tokens=n_raw, sentences=n_lines, sentences
                     counts={w: freq[w] for w in WORDS + ['queen', 'film', 'movie', 'the']},
                     explained_variance_ratio_sum=float(svd.explained_variance_ratio_.sum()))
 save('natural-language-processing', jsonable(OUT))
+
+# ---------------------------------------------------------------- review pass
+print('\n== Review pass (Nov 2026)')
+import math  # noqa: E402
+from decimal import Decimal, ROUND_HALF_UP  # noqa: E402
+
+
+def rnd(v, nd):
+    """Round half up from the exact decimal expansion of the float."""
+    return float(Decimal(float(v)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP))
+
+
+# Numbers already on the page, re-asserted.
+assert rnd(pairs['1-2'], 2) == 0.75 and pairs['1-3'] == 0 and pairs['2-3'] == 0
+assert (len(names), n_raw, n_lines, n_words, len(freq)) == (500, 1161192, 57340, 981716, 40234)
+assert M.nnz == 969270
+assert [x for x, _ in nn['monday']] == ['friday', 'tuesday', 'wednesday', 'sunday', 'night']
+assert rnd(pc_['wonderful-terrible'], 2) == 0.51 and rnd(pc_['good-bad'], 2) == 0.64 and rnd(pc_['film-movie'], 2) == 0.31
+assert rank == 95 and order[:5] == ['shelley', 'lewis', 'katie', 'jane', 'marriage']
+
+# Worked problem 1: TF-IDF weighting of the three reviews.
+print('Problem 1: TF-IDF cosines of the three reviews, idf = log(N / df)')
+docs = [bow(s) for s in S]
+df_ = Counter(w for d in docs for w in d)
+idf = {w: math.log(len(docs) / df_[w]) for w in df_}
+
+
+def tfidf_cos(a, b):
+    keys = set(a) | set(b)
+    va = [a.get(k, 0) * idf[k] for k in keys]
+    vb = [b.get(k, 0) * idf[k] for k in keys]
+    dot = math.fsum(x * y for x, y in zip(va, vb))
+    return dot / math.sqrt(math.fsum(x * x for x in va)) / math.sqrt(math.fsum(y * y for y in vb))
+
+
+tf = {'1-2': tfidf_cos(docs[0], docs[1]), '1-3': tfidf_cos(docs[0], docs[2]), '2-3': tfidf_cos(docs[1], docs[2])}
+print('  df', dict(df_), ' cosines', {k: round(v, 4) for k, v in tf.items()})
+closed = 3 * math.log(1.5) ** 2 / (3 * math.log(1.5) ** 2 + math.log(3) ** 2)
+assert abs(tf['1-2'] - closed) < 1e-12 and rnd(tf['1-2'], 3) == 0.290 and tf['1-3'] == 0 and tf['2-3'] == 0
+print(f'  closed form 3 ln(1.5)^2 / (3 ln(1.5)^2 + ln(3)^2) = {closed:.4f}; ln(1.5)^2 = {math.log(1.5) ** 2:.4f}, ln(3)^2 = {math.log(3) ** 2:.4f}')
+
+# Worked problem 2: why attention divides by sqrt(d_k).
+print('Problem 2: variance of q.k and the softmax with and without scaling (d_k = 64, 10 keys)')
+rng_a = np.random.default_rng(7)
+dk, nkeys, trials = 64, 10, 2000
+q_ = rng_a.normal(size=(trials, dk))
+k_ = rng_a.normal(size=(trials, nkeys, dk))
+dots = np.einsum('td,tkd->tk', q_, k_)
+print(f'  variance of q.k over {trials * nkeys} pairs: {dots.var():.2f} (theory {dk})')
+
+
+def sm(z):
+    z = z - z.max(1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(1, keepdims=True)
+
+
+att = {}
+for name, z in (('unscaled', dots), ('scaled', dots / math.sqrt(dk))):
+    w = sm(z)
+    ent = -(w * np.log2(np.clip(w, 1e-300, None))).sum(1)
+    att[name] = dict(maxw=float(np.median(w.max(1))), ent=float(np.median(ent)), share99=float(np.mean(w.max(1) > 0.99)))
+    print(f"  {name:8s}: median largest weight {att[name]['maxw']:.3f}, median entropy {att[name]['ent']:.2f} bits "
+          f"(uniform {math.log2(nkeys):.2f}), share with a weight above 0.99: {att[name]['share99']:.3f}")
+
+# Worked problem 3: Levy and Goldberg's shift. Shifted PPMI = max(PMI - log2 k, 0) with k = 5.
+print('Problem 3: shifted PPMI, k = 5, same SVD')
+shift_k = math.log2(5)
+keep_s = pmi > shift_k
+SP = sparse.csr_matrix((pmi[keep_s] - shift_k, (Mc.row[keep_s], Mc.col[keep_s])), shape=M.shape)
+Us = TruncatedSVD(n_components=100, algorithm='arpack', random_state=0).fit_transform(SP)
+Es = Us / np.linalg.norm(Us, axis=1, keepdims=True)
+
+
+def nb_s(w, k=5):
+    s_ = Es @ Es[idx[w]]
+    return [(V[i], float(s_[i])) for i in np.argsort(-s_) if V[i] != w][:k]
+
+
+print(f'  nonzero cells: PPMI {PPMI.nnz}, shifted {SP.nnz}')
+nn_s = {w: nb_s(w) for w in ('monday', 'walked', 'red', 'boy', 'king')}
+for w, v in nn_s.items():
+    print(f'  {w:8s}:', ', '.join(f'{x} {s:.2f}' for x, s in v))
+pc_s = {f'{a}-{b}': float(Es[idx[a]] @ Es[idx[b]]) for a, b in PAIRS}
+print('  pair cosines', {k: round(v, 2) for k, v in pc_s.items()})
+tg = Es[idx['king']] - Es[idx['man']] + Es[idx['woman']]
+o_s = [V[i] for i in np.argsort(-(Es @ (tg / np.linalg.norm(tg)))) if V[i] not in ('king', 'man', 'woman')]
+rank_s = o_s.index('queen') + 1
+print('  king - man + woman: top 5', o_s[:5], 'rank of queen', rank_s)
+
+assert rnd(math.log(1.5) ** 2, 4) == 0.1644 and rnd(math.log(3) ** 2, 4) == 1.2069
+assert rnd(dots.var(), 2) == 64.22
+assert rnd(att['unscaled']['maxw'], 3) == 0.949 and rnd(att['scaled']['maxw'], 3) == 0.294
+assert rnd(att['unscaled']['ent'], 2) == 0.33 and rnd(att['scaled']['ent'], 2) == 2.84
+assert rnd(att['unscaled']['share99'], 3) == 0.334 and att['scaled']['share99'] == 0
+assert PPMI.nnz == 855905 and SP.nnz == 537964
+assert [x for x, _ in nn_s['monday']] == ['wednesday', 'sunday', 'saturday', 'november', 'tuesday']
+assert [x for x, _ in nn_s['red']] == ['coats', 'walnut', 'sox', 'hoover', 'lifting']
+assert [rnd(pc_s[k], 2) for k in ('wonderful-terrible', 'good-bad', 'film-movie')] == [0.35, 0.53, 0.19]
+assert rank_s == 199
+print('Review pass checks passed.')

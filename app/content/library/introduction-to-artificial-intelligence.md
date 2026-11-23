@@ -1,13 +1,13 @@
 ---
 title: Introduction to Artificial Intelligence
-summary: What artificial intelligence means and where the field came from. Turing's imitation game and McCarthy's definition, the Dartmouth proposal of 1955, the four ways Russell and Norvig sort definitions, the symbolic and statistical approaches and how learning displaced hand-written rules, the history as a sequence of promises, disappointments and breakthroughs from 1950 to the transformer, what narrow and general mean, and a map of the topic's articles and the library's related collections.
+summary: What artificial intelligence means and where the field came from. Turing's imitation game and McCarthy's definition, the Dartmouth proposal of 1955, the four ways Russell and Norvig sort definitions, the symbolic and statistical approaches and how learning displaced hand-written rules, the history as a sequence of promises, disappointments and breakthroughs from 1950 to the transformer, what narrow and general mean, and a map of the unit's articles and the library's related collections. Worked problems on the number of games a test of Turing's forecast needs and on the leaves alpha-beta search examines.
 tags: data science, artificial intelligence, history of AI, Turing test, machine learning, deep learning
-topic: data-science
+topic: artificial-intelligence-in-data-science
 ---
 
 Three programs, written decades apart, have all been called artificial intelligence. The first is a checkers player of the late 1950s that improves its play with experience (Samuel, 1959). The second is a spam filter that counts how often words appear in mail people have marked as junk and in mail they have kept, and scores each new message with [[naive-bayes|naive Bayes]]. The third is a chat assistant that writes a passable sonnet, a working Python function and a summary of a legal contract, all from the same trained network. The three share almost nothing in method. What they share is the aim: each does something that, when a person does it, is taken as a sign of intelligence.
 
-That aim is the most stable thing about the field, and it is why the name has covered so many techniques. This article sets out what the name has meant to the people who coined and shaped it, the two broad strategies for pursuing it, how the field's history alternated between confidence and disappointment, and what can be said carefully about the systems of today. The rest of the topic covers [[machine-learning-overview|machine learning]], the two large application areas of [[computer-vision|vision]] and [[natural-language-processing|language]], [[generative-ai|generative models]] and how they are [[prompt-engineering|prompted]], and the [[ai-risks-and-ethics|risks]] that come with deploying all of them.
+That aim is the most stable thing about the field, and it is why the name has covered so many techniques. This article sets out what the name has meant to the people who coined and shaped it, the two broad strategies for pursuing it, how the field's history alternated between confidence and disappointment, and what can be said carefully about the systems of today. The rest of the unit covers [[machine-learning-overview|machine learning]], the two large application areas of [[computer-vision|vision]] and [[natural-language-processing|language]], [[generative-ai|generative models]] and how they are [[prompt-engineering|prompted]], and the [[ai-risks-and-ethics|risks]] that come with deploying all of them.
 
 ## Can machines think?
 
@@ -19,7 +19,7 @@ Most of Turing's paper is a reply to objections, and its final section, "Learnin
 
 ## The name and the definitions
 
-The name comes from a funding proposal. In August 1955 John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon proposed "a 2 month, 10 man study of artificial intelligence" at Dartmouth College for the summer of 1956 (McCarthy, Minsky, Rochester and Shannon, 1955, p. 1). The proposal states its working assumption directly:
+The name comes from a funding proposal. In August 1955 John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon proposed "a 2 month, 10 man study of artificial intelligence" at Dartmouth College for the summer of 1956 (McCarthy, Minsky, Rochester and Shannon, 1955, p. 2). The proposal states its working assumption directly:
 
 > The study is to proceed on the basis of the conjecture that every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.
 
@@ -48,7 +48,7 @@ The boundaries blur. Robots rely on vision and planning, language systems are bu
 
 ## Two strategies: rules and learning
 
-From the start there were two ways to pursue the Dartmouth conjecture. One is to write the knowledge and the reasoning down. The proposal's second heading speculates that "a large part of human thought consists of manipulating words according to rules of reasoning and rules of conjecture" (McCarthy et al., 1955, p. 1), and much early work took that path: programs that proved theorems in logic, searched game trees, planned sequences of actions, and later, in the expert systems of the 1970s and 1980s, encoded a specialist's knowledge as hundreds or thousands of if-then rules. This tradition is called **symbolic** AI, because its programs manipulate explicit symbols for objects, properties and relations. Its strengths are transparency and precision: every conclusion can be traced to the rules that produced it, and a rule can be corrected by editing it.
+From the start there were two ways to pursue the Dartmouth conjecture. One is to write the knowledge and the reasoning down. The proposal's second heading speculates that "a large part of human thought consists of manipulating words according to rules of reasoning and rules of conjecture" (McCarthy et al., 1955, p. 2), and much early work took that path: programs that proved theorems in logic, searched game trees, planned sequences of actions, and later, in the expert systems of the 1970s and 1980s, encoded a specialist's knowledge as hundreds or thousands of if-then rules. This tradition is called **symbolic** AI, because its programs manipulate explicit symbols for objects, properties and relations. Its strengths are transparency and precision: every conclusion can be traced to the rules that produced it, and a rule can be corrected by editing it.
 
 The other way is to let the program find the regularities itself, from examples. The same proposal's third heading asks how "a set of (hypothetical) neurons" can be arranged "so as to form concepts" (p. 2), and Turing's child machine is the same idea in different words. This tradition, which includes neural networks and statistical learning, is often called **statistical** or **connectionist** AI. Its strength is that it does not need the knowledge to be articulated: nobody can write down rules that distinguish every handwritten 4 from every 9, but a network can learn to do it from labeled examples.
 
@@ -64,7 +64,7 @@ The field's history reads well as a sequence of problems that looked close to so
 
 **Expert systems and a second winter (1980s).** Knowledge-based systems that encoded a narrow domain's rules found commercial use in the early 1980s, and a boom followed. The systems proved expensive to build and maintain and brittle outside their domains, and the collapse of the market in the late 1980s is often called a second winter (Russell and Norvig, 2020, §1.3; cited by attribution). The [[history-of-information-retrieval|history of information retrieval]] on the Academics section shows a parallel course in a neighboring field, where hand-built indexing and exact-match Boolean search gave way to statistical ranking.
 
-**Statistical learning (1990s and 2000s).** Learning from data became the main approach to many problems. LeCun et al. (1998) report a convolutional network that reads handwritten digits and was deployed commercially to read checks, and methods such as [[support-vector-machines|support vector machines]], [[boosting|boosting]] and [[random-forests|random forests]], all covered in this collection, became standard tools. James, Witten, Hastie and Tibshirani (2021, Ch. 10) describe how in this period such methods often matched or beat neural networks with less tuning.
+**Statistical learning (1990s and 2000s).** Learning from data became the main approach to many problems. LeCun et al. (1998) report a convolutional network that reads handwritten digits and was deployed commercially to read checks, and methods such as [[support-vector-machines|support vector machines]], [[boosting|boosting]] and [[random-forests|random forests]], all covered in this collection, became standard tools. James, Witten, Hastie and Tibshirani (2021, introduction to Ch. 10) describe how neural networks "fell somewhat from favor" as these methods arrived: the new methods were more automatic, and on many problems they outperformed poorly trained networks, which remained the position through the first decade of the 2000s.
 
 **Deep learning (2010s).** Larger labeled datasets and graphics processors made it practical to train much larger networks. In 2012 a convolutional network trained on the 1.2 million labeled images of the ImageNet challenge, entered in a variant form, won its classification task with a top-5 error rate of 15.3%, against 26.2% for the second-best entry (Krizhevsky, Sutskever and Hinton, 2012, abstract). The [[computer-vision|computer vision article]] explains what that network did and what the benchmark measured. Speech recognition and translation followed the same path.
 
@@ -80,9 +80,44 @@ McCarthy's comparison of program and human abilities, written in 2007, already d
 
 ## Where data science fits
 
-Almost every method in this collection is part of artificial intelligence in the broad sense. [[logistic-regression|Logistic regression]] is the single neuron of a neural network; [[k-nearest-neighbors|nearest neighbors]], [[introduction-to-decision-trees|decision trees]] and [[introduction-to-ensemble-models|ensembles]] are standard machine learning methods; [[introduction-to-unsupervised-learning|clustering and dimension reduction]] are how a learning system finds structure without labels. The difference between a data science project and an AI product is often one of deployment: the model is placed inside software that acts on its predictions, at scale and often without a person checking each decision. That shift raises the stakes of everything the collection says about evaluation, and it is why this topic ends with an article on [[ai-risks-and-ethics|risks and ethics]].
+Almost every method in this collection is part of artificial intelligence in the broad sense. [[logistic-regression|Logistic regression]] is the single neuron of a neural network; [[k-nearest-neighbors|nearest neighbors]], [[introduction-to-decision-trees|decision trees]] and [[introduction-to-ensemble-models|ensembles]] are standard machine learning methods; [[introduction-to-unsupervised-learning|clustering and dimension reduction]] are how a learning system finds structure without labels. The difference between a data science project and an AI product is often one of deployment: the model is placed inside software that acts on its predictions, at scale and often without a person checking each decision. That shift raises the stakes of everything the collection says about evaluation, and it is why this unit includes an article on [[ai-risks-and-ethics|risks and ethics]].
 
-## The articles in this topic
+## Worked problems
+
+These problems were written for this article; each puts a number on a claim of its history. The script `tools/experiments/data-science/introduction-to-artificial-intelligence.py` computes every number in them and asserts it.
+
+**Problem 1 (how many games would test Turing's forecast).** *Turing's bar is an interrogator who is right no more than 70% of the time after five minutes. How many games would show, at the 5% level with 80% power, that a machine fails the bar when interrogators in fact identify it 80% of the time? And what does one interrogator's ten games show?*
+
+*Solution.* Treat each game as an independent trial in which the interrogator identifies the machine correctly with probability $p$, and test $H_0: p = 0.7$, the machine exactly at Turing's bar, against $p > 0.7$. With $n$ games the test rejects when the number of correct identifications $X$ reaches a critical count $c$, the smallest for which $P(X \ge c \mid p = 0.7) \le 0.05$; its power is $P(X \ge c \mid p = 0.8)$. Searching $n$ upward with exact binomial probabilities, the first $n$ with power at least 0.8 is 119, rejecting at 92 or more correct (size 0.0478, power 0.8036). The normal approximation of [[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]],
+
+$$n = \left(\frac{z_{0.95}\sqrt{0.7 \times 0.3} + z_{0.8}\sqrt{0.8 \times 0.2}}{0.8 - 0.7}\right)^2 = 118.9,$$
+
+agrees. If the true rate is 0.75, close to the bar, the exact answer is 501 games (reject at 368 or more). In the other direction, an interrogator who plays 10 games at a true rate of exactly 70% scores anywhere from 4 to 10 correct with 95% probability, so a handful of games cannot place a machine on either side of the bar. Turing's question, read strictly, compares two rates, the machine's game against the game between a man and a woman, and a comparison of two rates estimated from separate games needs about twice as many games in each, since the variance of a difference of independent estimates is the sum of their variances ([[comparing-two-proportions|Comparing Two Proportions]]). The forecast is a precise statistical claim, and testing it is a matter of sample size.
+
+**Problem 2 (the combinatorial explosion, and how much pruning buys).** *Lighthill named the combinatorial explosion as the general cause of disappointment. A full minimax search of a game tree with $b$ moves per position to depth $d$ examines $b^d$ positions at its leaves. Alpha-beta pruning, which skips moves that cannot change the result, examines $b^{\lceil d/2\rceil} + b^{\lfloor d/2\rfloor} - 1$ leaves when every position's moves are searched best first (Knuth and Moore, 1975). Derive that count, check it, and compare it with $b^d$ for 30 moves per position and depth 8.*
+
+*Solution.* The search must establish the root's value $v$, which needs two certificates. To show that MAX can guarantee at least $v$, it is enough to fix one move for MAX at each of MAX's positions, the best one, and examine every reply of MIN; to show that MIN can hold MAX to at most $v$, fix one move for MIN at each of MIN's positions and examine every move of MAX. MAX moves at the even levels $0, 2, 4, \ldots$ of the $d$ levels above the leaves and MIN at the odd ones, so MAX has $\lceil d/2 \rceil$ levels and MIN $\lfloor d/2 \rfloor$. The first certificate branches $b$ ways at each MIN level and once at each MAX level, so it has $b^{\lfloor d/2\rfloor}$ leaves; the second has $b^{\lceil d/2\rceil}$. They share exactly one leaf, the end of the line in which both sides play their best moves. So the two together hold $b^{\lceil d/2\rceil} + b^{\lfloor d/2\rfloor} - 1$ leaves. With best-first ordering, alpha-beta examines exactly these: its first line down the tree is the best line, and each later move is cut off after the one reply that refutes it. That every correct search must examine at least this many leaves is Knuth and Moore's theorem, cited here. The script builds 30 random trees for each of five sizes, orders the moves best first and counts the leaves alpha-beta evaluates. The counts match the formula in every tree:
+
+| Moves $b$, depth $d$ | Full search $b^d$ | Formula | Alpha-beta, best first | Alpha-beta, random order (median) |
+|---|---|---|---|---|
+| 2, 3 | 8 | 5 | 5 | 6 to 7 |
+| 3, 4 | 81 | 17 | 17 | 44 |
+| 4, 5 | 1,024 | 79 | 79 | 363 to 365 |
+| 5, 4 | 625 | 49 | 49 | 231 to 232 |
+| 6, 4 | 1,296 | 71 | 71 | 405 to 406 |
+
+For 30 moves to depth 8, a full search examines $30^8 = 656{,}100{,}000{,}000$ leaves and perfectly ordered alpha-beta $2 \times 30^4 - 1 = 1{,}619{,}999$, a ratio of about 405,000. Pruning roughly doubles the depth reachable with a given effort, since $b^{d/2}$ grows like the full search of half the depth; it does not remove the exponential growth that Lighthill described. In random order the saving is much smaller, which is why practical game programs spend effort on ordering their moves.
+
+## Open questions
+
+- **How often do interrogators now identify a language model in five minutes?** Problem 1 gives the number of games a test of Turing's 70% needs. A preregistered study with that many five-minute games, a man-and-woman control game as Turing specified, and interrogators who know the task, would settle the forecast for a named model at a stated date.
+- **Where would classical AI live on this site?** Search, planning, logic and constraint satisfaction appear here only through the evolutionary course's [[local-search|Local Search]] and Problem 2. An article that implements alpha-beta with move ordering and iterative deepening on a small game such as Connect Four, with node counts measured against the bounds above, would be a natural start.
+- **Can "general" be measured?** The narrow-general distinction is described in words. Scoring several models on a fixed suite of tasks, normalizing each task by a human baseline, and reporting both the mean and the spread across tasks, would turn "uneven competence" into a number that can be compared across models and dates.
+
+## The articles in this unit
+
+The articles below make up the unit [[artificial-intelligence-in-data-science|Artificial Intelligence in Data Science]], whose page says what each establishes and where the rest of the site goes deeper.
+
 
 1. [[machine-learning-overview|Machine Learning]]: the three settings of supervised, unsupervised and reinforcement learning, what generalization means, and a reinforcement learning experiment on the 10-armed bandit.
 2. [[computer-vision|Computer Vision]]: images as arrays, convolution worked by hand on a handwritten digit, convolutional networks from LeNet to AlexNet, ImageNet, and an experiment that shifts test digits by one pixel.
@@ -95,9 +130,10 @@ Almost every method in this collection is part of artificial intelligence in the
 
 - Brown, T. B., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. In *Advances in Neural Information Processing Systems 33*. arXiv:2005.14165.
 - James, G., Witten, D., Hastie, T., and Tibshirani, R. (2021). *An Introduction to Statistical Learning with Applications in R* (2nd ed.). Springer. Ch. 10.
+- Knuth, D. E., and Moore, R. W. (1975). An analysis of alpha-beta pruning. *Artificial Intelligence*, 6(4), 293–326. https://doi.org/10.1016/0004-3702(75)90019-3. Cited by attribution for the minimal-tree count and its optimality; not read for this article.
 - Krizhevsky, A., Sutskever, I., and Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. In *Advances in Neural Information Processing Systems 25* (pp. 1097–1105).
 - LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). Gradient-based learning applied to document recognition. *Proceedings of the IEEE*, 86(11), 2278–2324.
-- Lighthill, J. (1973). Artificial intelligence: A general survey. In *Artificial Intelligence: A Paper Symposium*. Science Research Council. Report dated July 1972; read in the online edition of the Chilton Computing archive.
+- Lighthill, J. (1973). Artificial intelligence: A general survey. In *Artificial Intelligence: A Paper Symposium*. Science Research Council. Report dated July 1972; read in the online edition of the Chilton Computing archive (chilton-computing.org.uk), consulted through the Internet Archive in November 2026 because the site no longer resolves.
 - McCarthy, J. (2007). What is artificial intelligence? Stanford University, revised November 12, 2007. http://jmc.stanford.edu/articles/whatisai/whatisai.pdf
 - McCarthy, J., Minsky, M. L., Rochester, N., and Shannon, C. E. (1955). A proposal for the Dartmouth summer research project on artificial intelligence. Dated August 31, 1955. http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf. Reprinted in *AI Magazine*, 27(4), 12–14 (2006).
 - Russell, S., and Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* (4th ed.). Pearson. Cited by attribution; not read for this article.
