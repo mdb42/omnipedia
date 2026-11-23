@@ -323,3 +323,31 @@ assert rnd(pop_lr, 4) == 0.2927 and rnd(mean_ex_lr, 4) == 0.2947
 assert rnd(best_line - bayes_err, 4) == 0.0521 and rnd(pop_lr - best_line, 4) == 0.0590
 assert rnd(mean_ex_lr - pop_lr, 4) == 0.0020
 assert rnd(mean_ex_lr - out['reps']['logistic'][0], 4) == 0.0019   # the shared test set's sampling error
+
+# Review fixes: sampling variation of the large-sample line, medians and IQRs of the simulations.
+lr_other = []
+for sd_ in (100, 101):
+    Xo, yo = mixture_sample(100_000, np.random.default_rng(sd_))
+    mo = LogisticRegression(C=1e6, max_iter=1000).fit(Xo, yo)
+    lr_other.append(fitted_line_error(mo.coef_[0], mo.intercept_[0]))
+print('  logistic line from 200,000 instances, seeds 99, 100, 101:', [round(v, 4) for v in [pop_lr] + lr_other])
+
+
+def med_iqr(v):
+    q1, md, q3 = np.percentile(np.asarray(v, float), [25, 50, 75])   # quartiles by linear interpolation
+    return md, q3 - q1
+
+
+for name in ('15-NN', 'naive Bayes', 'logistic'):
+    md, iq = med_iqr(reps[name])
+    print(f'  {name:12s}: median {md:.4f}, IQR {iq:.4f}')
+for name in ('QDA', 'LDA', 'mixture'):
+    md, iq = med_iqr(p2[name])
+    print(f'  {name:12s}: median {md:.4f}, IQR {iq:.4f}')
+assert [rnd(v, 4) for v in lr_other] == [0.2926, 0.2926] and max(abs(v - pop_lr) for v in lr_other) < 0.001
+mi = {k: med_iqr(reps[k]) for k in ('15-NN', 'naive Bayes', 'logistic')}
+mi.update({k: med_iqr(p2[k]) for k in ('QDA', 'LDA', 'mixture')})
+expect = {'15-NN': (0.1973, 0.0090), 'naive Bayes': (0.2809, 0.0103), 'logistic': (0.2926, 0.0107),
+          'QDA': (0.2752, 0.0110), 'LDA': (0.2893, 0.0093), 'mixture': (0.1890, 0.0053)}
+for k, (md, iq) in expect.items():
+    assert rnd(mi[k][0], 4) == md and rnd(mi[k][1], 4) == iq, k

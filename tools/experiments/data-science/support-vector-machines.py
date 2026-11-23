@@ -392,3 +392,21 @@ assert rnd(best.fun, 4) == 0.2337
 assert rnd(e_lr_big - e_h_big, 4) == 0.0251
 assert rnd(p4m['exact logistic CV'] - p4m['exact SVM'], 4) == 0.0265
 assert rnd(p4m['logistic, C = 1'] - p4m['logistic, C by CV'], 4) == 0.0025
+
+# Review fixes: sampling variation of the large-sample lines, medians and IQRs of the kernel table.
+other_lines = {}
+for sd_ in (100, 101):
+    Xo, yo = mixture_sample(100_000, np.random.default_rng(sd_))
+    lo_ = LogisticRegression(C=1e6, max_iter=1000).fit(Xo, yo)
+    ho_ = LinearSVC(C=1.0, loss='hinge', dual=True, max_iter=200_000, tol=1e-6).fit(Xo, yo)
+    other_lines[sd_] = (line_error(lo_.coef_[0], lo_.intercept_[0]), line_error(ho_.coef_[0], ho_.intercept_[0]))
+    print(f'  seed {sd_}: logistic line {other_lines[sd_][0]:.4f}, hinge line {other_lines[sd_][1]:.4f}')
+assert [rnd(v[0], 4) for v in other_lines.values()] == [0.2926, 0.2926]
+assert [rnd(v[1], 4) for v in other_lines.values()] == [0.2672, 0.2671]
+for key in grids:
+    q1, md, q3 = np.percentile(np.asarray(reps[key], float), [25, 50, 75])
+    print(f'  {key:6s}: median {md:.4f}, IQR {q3 - q1:.4f}')
+expect_k = {'linear': (0.2648, 0.0093), 'poly2': (0.2398, 0.0059), 'poly3': (0.2079, 0.0195), 'rbf': (0.1981, 0.0185)}
+for key, (md_, iq_) in expect_k.items():
+    q1, md, q3 = np.percentile(np.asarray(reps[key], float), [25, 50, 75])
+    assert rnd(md, 4) == md_ and rnd(q3 - q1, 4) == iq_, key

@@ -28,6 +28,7 @@ Writes data/k-nearest-neighbors.json for tools/figures/k-nearest-neighbors.py.
 
 Run: python tools/experiments/data-science/k-nearest-neighbors.py
 """
+import math
 import os
 import sys
 import warnings
@@ -67,13 +68,13 @@ votes = {}
 for k in (1, 3, 5, 7):
     nb = rows[:k]
     cnt = Counter(r['cls'] for r in nb)
-    wa = sum(1 / r['euc'] for r in nb if r['cls'] == 'A')
-    wb = sum(1 / r['euc'] for r in nb if r['cls'] == 'B')
+    wa = math.fsum(1 / r['euc'] for r in nb if r['cls'] == 'A')
+    wb = math.fsum(1 / r['euc'] for r in nb if r['cls'] == 'B')
     votes[k] = [cnt['A'], cnt['B'], wa, wb]
     print(f'  k = {k}: votes A {cnt["A"]}, B {cnt["B"]}; weights 1/d: A {wa:.3f}, B {wb:.3f}')
 r3 = rows[:3]
 avg = np.mean([r['y'] for r in r3])
-wavg = sum(r['y'] / r['euc'] for r in r3) / sum(1 / r['euc'] for r in r3)
+wavg = math.fsum(r['y'] / r['euc'] for r in r3) / math.fsum(1 / r['euc'] for r in r3)
 print(f'  k = 3 regression: outputs {[r["y"] for r in r3]}, mean {avg:.3f}, 1/d-weighted mean {wavg:.3f}')
 out['toy'] = {'q': q.tolist(), 'rows': rows, 'votes': votes}
 
@@ -217,12 +218,14 @@ asym = np.sum(px * 2 * eta * (1 - eta)) * h * h
 print(f'  Bayes error R* = {rstar:.4f}; asymptotic 1-NN error E[2 eta(1-eta)] = {asym:.4f}; '
       f'bound 2R*(1-R*) = {2 * rstar * (1 - rstar):.4f}')
 ch = {}
+ch_errs = {}                                              # per-training-set errors (review pass)
 for n in (100, 1000, 10_000, 100_000):
     errs = []
     for r in range(10):
         Xr, yr = mixture_sample(n, np.random.default_rng(5000 + r))
         errs.append(np.mean(KNeighborsClassifier(1).fit(Xr, yr).predict(Xte) != yte))
     ch[n] = [np.mean(errs), np.std(errs, ddof=1)]
+    ch_errs[n] = errs
     print(f'  {n:6d} per class: 1-NN test error {np.mean(errs):.4f} (SD over 10 training sets {np.std(errs, ddof=1):.4f})')
 out['cover_hart'] = {'rstar': rstar, 'asym': asym, 'bound': 2 * rstar * (1 - rstar), 'n': ch}
 
@@ -393,3 +396,14 @@ print(f'  among them: cultivar 3 among the 10 nearest, median {np.median(near):g
       f'cultivar 3 share of weight {shr.min():.3f} to {shr.max():.3f}; weighted vote right for {np.sum(wt[mis] == 2)}')
 assert np.median(near) == 10 and near.min() == 5
 assert rnd(shr.min(), 3) == 0.400 and rnd(shr.max(), 3) == 0.581 and np.sum(wt[mis] == 2) == 20
+
+# Review fixes: medians and IQRs of the training-size table (10 training sets per size).
+for n_, v_ in ch_errs.items():
+    q1, md, q3 = np.percentile(np.asarray(v_, float), [25, 50, 75])
+    print(f'  {n_:6d} per class: median {md:.4f}, IQR {q3 - q1:.4f}')
+expect_ch = {100: (0.2610, 0.0178), 1000: (0.2504, 0.0078), 10_000: (0.2511, 0.0021), 100_000: (0.2519, 0.0040)}
+for n_, (md_, iq_) in expect_ch.items():
+    q1, md, q3 = np.percentile(np.asarray(ch_errs[n_], float), [25, 50, 75])
+    assert rnd(md, 4) == md_ and rnd(q3 - q1, 4) == iq_, n_
+# the toy weighted votes, computed with math.fsum
+assert [rnd(v, 3) for v in votes[3][2:]] == [1.000, 0.948] and rnd(wavg, 3) == 11.325

@@ -66,7 +66,7 @@ For the query $(3, 3)$, the votes are:
 
 As a regression with $k = 3$, the prediction is the mean output of points 1, 2 and 3: $(14 + 9 + 8)/3 = 10.333$.
 
-With two classes and an odd $k$ the vote cannot tie. With an even $k$, or more than two classes, it can, and a rule is needed: Hastie et al. (2009, §13.3) break ties at random. scikit-learn's `KNeighborsClassifier` takes the first of the tied classes in its sorted list of class labels (`classes_`): its `predict` takes the `argmax` of the class counts, which returns the first maximum. That was checked in the source code of version 1.9.1 and by a two-point tie in version 1.5.2, the version this article's script ran with (November 2026). A different tie, between the $k$th and $(k+1)$th neighbors at the same distance, happens with rounded or repeated values; which of them is counted then depends on the order of the training data, as the scikit-learn documentation warns (scikit-learn developers, 2026).
+With two classes and an odd $k$ the vote cannot tie. With an even $k$, or more than two classes, it can, and a rule is needed: Hastie et al. (2009, §13.3) break ties at random. scikit-learn's `KNeighborsClassifier` takes the first of the tied classes in its sorted list of class labels (`classes_`). In version 1.9.1 `predict` reaches the vote by one of three routes: an `argmax` of the class probabilities on the brute-force fast path, and otherwise a mode of the neighbors' labels (`_mode`, or `weighted_mode` with distance weights); each returns the first, smallest-coded class among tied ones. That was checked in the source code of version 1.9.1 and by a two-point tie in version 1.5.2, the version this article's script ran with (November 2026). A different tie, between the $k$th and $(k+1)$th neighbors at the same distance, happens with rounded or repeated values; which of them is counted then depends on the order of the training data, as the scikit-learn documentation warns (scikit-learn developers, 2026).
 
 ## Scaling the inputs
 
@@ -112,7 +112,7 @@ In practice the truth is unknown and $k$ is chosen by [[cross-validation]], as t
 
 ## How good can one neighbor be?
 
-The 1-nearest-neighbor rule ignores everything except the single closest training instance, which sounds wasteful. Cover and Hart (1967) proved a surprising bound on how much it loses. Suppose the training set grows without limit, so that the nearest neighbor of any point $x$ lies essentially at $x$ and has the same conditional class probabilities. With two classes, write $\eta(x) = \Pr(Y = 1 \mid X = x)$. The new instance is in class 1 with probability $\eta(x)$, and so, independently, is its neighbor; the rule errs when they differ, with probability
+The 1-nearest-neighbor rule ignores everything except the single closest training instance, which sounds wasteful. Cover and Hart (1967) proved a surprising bound on how much it loses. With two classes, write $\eta(x) = \Pr(Y = 1 \mid X = x)$. The step that needs their analysis, cited here and not proved, is the limit: as the training set grows without limit, the nearest neighbor of almost every point $x$ converges to $x$, and its label behaves like an independent draw that is class 1 with probability $\eta(x)$, under their smoothness conditions. Granting that, the algebra is short. The new instance is in class 1 with probability $\eta(x)$, and so, independently, is its neighbor; the rule errs when they differ, with probability
 
 $$\eta(x)\bigl(1 - \eta(x)\bigr) + \bigl(1 - \eta(x)\bigr)\eta(x) = 2\eta(x)\bigl(1 - \eta(x)\bigr).$$
 
@@ -124,12 +124,14 @@ where $R^* = E[r^*(X)]$ is the Bayes error rate (Cover and Hart, 1967, eqs. 24 t
 
 On the simulated problem all three quantities can be computed. The Bayes error rate is $R^* = 0.1816$; integrating $2\eta(1 - \eta)$ over the input distribution gives the large-sample 1-nearest-neighbor error, 0.2505; and the bound $2R^*(1 - R^*)$ is 0.2972. Simulation, with ten training sets of each size, shows how quickly the limit is reached:
 
-| Training instances per class | 1-NN test error | SD over 10 training sets |
-|---|---|---|
-| 100 | 0.2643 | 0.0125 |
-| 1,000 | 0.2497 | 0.0042 |
-| 10,000 | 0.2514 | 0.0026 |
-| 100,000 | 0.2516 | 0.0027 |
+| Training instances per class | 1-NN test error (mean) | SD over 10 training sets | Median (IQR) |
+|---|---|---|---|
+| 100 | 0.2643 | 0.0125 | 0.2610 (0.0178) |
+| 1,000 | 0.2497 | 0.0042 | 0.2504 (0.0078) |
+| 10,000 | 0.2514 | 0.0026 | 0.2511 (0.0021) |
+| 100,000 | 0.2516 | 0.0027 | 0.2519 (0.0040) |
+
+The interquartile ranges use quartiles by linear interpolation.
 
 By 1,000 instances per class the error has reached its large-sample value within the noise of the test set. As Hastie et al. (2009, §13.3) point out, the bound also works backward: if a 1-nearest-neighbor classifier has an asymptotic error rate of 10%, the Bayes error rate is at least about 5% (5.28% exactly, worked problem 2), so no method can have an error rate much below half that of the nearest neighbor. The catch is the word "asymptotically". The argument assumes the neighbor is at essentially the same point as the query, which needs a training set dense enough to fill the input space, and in many dimensions no training set is.
 
@@ -151,7 +153,7 @@ In ten dimensions, a neighborhood holding 1% of the data spans 63% of the range 
 
 **Every point is near the edge.** For $N$ points spread uniformly in the unit ball in $p$ dimensions, the median distance from the center to the nearest point is $d(p, N) = \bigl(1 - (\tfrac{1}{2})^{1/N}\bigr)^{1/p}$ (Hastie et al., 2009, eq. 2.24; derived in worked problem 1). With $N = 500$ it is 0.037 in two dimensions, 0.518 in ten, more than halfway to the boundary, and 0.936 in a hundred; simulations of 400 samples each give 0.037, 0.516 and 0.937. A prediction at the center of the data then has to extrapolate from points near the edge rather than interpolate between nearby ones.
 
-**Distances become alike.** Beyer, Goldstein, Ramakrishnan and Shaft (1999) proved that under broad conditions the distance from a query to its nearest data point approaches the distance to its farthest as the dimension grows, and found the effect in practice with as few as 10 to 15 dimensions. [[nearest-neighbor-search-in-high-dimensions|Nearest neighbor search in high dimensions]] states their conditions and proves the theorem. For 1,000 points uniform in the unit cube and 100 random queries, the median ratio of farthest to nearest distance is:
+**Distances become alike.** Beyer, Goldstein, Ramakrishnan and Shaft (1999) proved that under broad conditions the ratio of the distance from a query to its farthest data point to the distance to its nearest tends to 1 as the dimension grows (the difference between the two need not shrink), and found the effect in practice with as few as 10 to 15 dimensions. [[nearest-neighbor-search-in-high-dimensions|Nearest neighbor search in high dimensions]] states their conditions and proves the theorem. For 1,000 points uniform in the unit cube and 100 random queries, the median ratio of farthest to nearest distance is:
 
 | Dimension $p$ | Median nearest distance | Median farthest distance | Farthest / nearest |
 |---|---|---|---|
@@ -160,7 +162,7 @@ In ten dimensions, a neighborhood holding 1% of the data spans 63% of the range 
 | 100 | 3.334 | 4.764 | 1.43 |
 | 1,000 | 12.176 | 13.607 | 1.12 |
 
-In two dimensions the farthest point is dozens of times farther away than the nearest (79 times in this run; in two dimensions the figure varies noticeably from run to run, because the nearest distance is small and variable). In a thousand dimensions it is only 12% closer, and "nearest" has lost most of its meaning.
+In two dimensions the farthest point is dozens of times farther away than the nearest (79 times in this run; in two dimensions the figure varies noticeably from run to run, because the nearest distance is small and variable). In a thousand dimensions the farthest point is only 12% farther away than the nearest, and "nearest" has lost most of its meaning.
 
 {{figure: curse.svg | Two views of the curse of dimensionality. Left: the edge length of a sub-cube that holds a fraction r of uniformly spread data, for p = 1, 2, 3 and 10 inputs; in ten dimensions, 10% of the data needs 79% of each input's range. Right: the median ratio of the farthest to the nearest of 1,000 uniform points from a random query, falling toward 1 as the dimension grows (both axes logarithmic).}}
 
@@ -226,7 +228,7 @@ These problems were written for this article; the first restates Exercise 2.3 of
 
 $$P\bigl(\min_i \lVert X_i\rVert > r\bigr) = (1 - r^p)^N.$$
 
-This decreases from 1 at $r = 0$ to 0 at $r = 1$, so the median is the $r$ at which it equals one half: $1 - r^p = (\tfrac12)^{1/N}$, which gives the formula. For $N = 500$, $1 - (\tfrac12)^{1/500} = 0.0013853$, close to $\ln 2/500 = 0.0013863$ because $1 - e^{-u} \approx u$ for small $u$. So the median nearest point bounds a ball holding about 0.14% of the volume, and its radius is that fraction raised to the power $1/p$: 0.037 for $p = 2$, 0.518 for $p = 10$ and 0.936 for $p = 100$, the values in the text, which the simulations reproduced (0.037, 0.516 and 0.937). It is the edge-length calculation of the first bullet again, with a ball in place of a cube: holding a fixed small fraction of the data takes a radius that approaches the whole range as $p$ grows.
+This decreases from 1 at $r = 0$ to 0 at $r = 1$, so the median is the $r$ at which it equals one half: $1 - r^p = (\tfrac12)^{1/N}$, which gives the formula. For $N = 500$, $1 - (\tfrac12)^{1/500} = 0.0013853$, close to $\ln 2/500 = 0.0013863$ because $1 - e^{-u} \approx u$ for small $u$. So the median nearest point bounds a ball holding about 0.14% of the volume, and its radius is that fraction raised to the power $1/p$: 0.037 for $p = 2$, 0.518 for $p = 10$ and 0.936 for $p = 100$, the values in the text, which the simulations reproduced (0.037, 0.516 and 0.937). It is the edge-length calculation of the first view above ("Neighborhoods stop being local") again, with a ball in place of a cube: holding a fixed small fraction of the data takes a radius that approaches the whole range as $p$ grows.
 
 **Problem 2 (reading the Bayes error off a nearest-neighbor error).** *Turn Cover and Hart's bound $R \le 2R^*(1 - R^*)$ into a lower bound on the Bayes error rate $R^*$, evaluate it for $R = 0.10$ and for the simulated problem's large-sample $R = 0.2505$, and explain why the bound is not attained there.*
 
@@ -240,7 +242,7 @@ The bound needs the asymptotic error. Plugging in the error measured with 100 tr
 
 **Problem 3 (why 101 neighbors lose the smallest cultivar).** *With standardized inputs and $k = 101$, the equal vote assigns 20 of the 48 cultivar 3 wines to cultivar 2 and one to cultivar 1 in ten-fold cross-validation, while the inverse-distance vote gets 47 of them right. Trace the cause in the neighborhoods.*
 
-*Solution.* Each training fold holds 43 or 44 cultivar 3 wines, so a cultivar 3 wine can have at most 44 cultivar 3 wines among its 101 neighbors, and the other 57 or more neighbors come from cultivars 1 and 2. A plain vote then goes to cultivar 2 whenever cultivar 2 supplies more neighbors than cultivar 3 does. Computing the neighborhoods fold by fold confirms it. For the 21 misclassified wines, the neighborhoods hold on average 15.6 wines of cultivar 1, 43.5 of cultivar 2 and 41.9 of cultivar 3. Cultivar 3's count ranges from 37 to 44, nearly all of the cultivar 3 wines available. The 27 correctly classified wines have 42 to 44. The failure is arithmetic, not a matter of dissimilar chemistry: the nearest ten neighbors of the misclassified wines are cultivar 3 wines (a median of 10 out of 10, at least 5), but the vote counts the 91 farther wines as much as those ten. As a rule, an equal vote cannot give a class more votes than it has training instances, so a $k$ above the smallest class size lets larger classes outvote it in its own region; here $k = 101$ is more than twice 44.
+*Solution.* Each training fold holds 43 or 44 cultivar 3 wines, so a cultivar 3 wine can have at most 44 cultivar 3 wines among its 101 neighbors, and the other 57 or more neighbors come from cultivars 1 and 2. A plain vote is then lost whenever cultivar 1 or cultivar 2 supplies more neighbors than cultivar 3 (or as many, since a tie goes to the class listed first); here cultivar 2 does so for 20 wines and cultivar 1 for one. Computing the neighborhoods fold by fold confirms it. For the 21 misclassified wines, the neighborhoods hold on average 15.6 wines of cultivar 1, 43.5 of cultivar 2 and 41.9 of cultivar 3. Cultivar 3's count ranges from 37 to 44, nearly all of the cultivar 3 wines available. The 27 correctly classified wines have 42 to 44. The failure is arithmetic, not a matter of dissimilar chemistry: the nearest ten neighbors of the misclassified wines are cultivar 3 wines (a median of 10 out of 10, at least 5), but the vote counts the 91 farther wines as much as those ten. As a rule, an equal vote cannot give a class more votes than it has training instances, so a $k$ above the smallest class size lets larger classes outvote it in its own region; here $k = 101$ is more than twice 44.
 
 Inverse-distance weights restore the near neighbors' say. For the same 21 wines, cultivar 3 receives between 40.0% and 58.1% of the total weight, the largest share for 20 of them, and the weighted vote classifies 47 of the 48 correctly. The cure follows from the cause: keep $k$ well below the size of the smallest class, or weight the votes.
 
