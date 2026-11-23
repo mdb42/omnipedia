@@ -948,4 +948,6 @@ score statistics; a linear-programming test for separation; Firth's penalized lo
                                          # DeLong intervals and their coverage (52,000,000); threshold conversions; r and
                                          # eta^2/epsilon^2 by age group (53,000,000); paired readings. System Python, about 30 s;
                                          # writes data/effect-sizes.json
-    Figures: tools/figures/pass-at-k.py (system Python).
+    Figures: tools/figures/pass-at-k.py and tools/figures/effect-sizes.py (system Python); the Monte Carlo article's
+    figure, tools/figures/monte-carlo-integration-and-importance-sampling.py, is listed in its section above.
+    language-models-as-judges.py and prediction-powered-inference.py have no figures.

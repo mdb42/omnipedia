@@ -111,4 +111,4 @@ The authors also suggest the approach could serve as a running monitor during de
 - Jones, E., Tong, M., Mu, J., Mahfoud, M., Leike, J., Grosse, R., Kaplan, J., Fithian, W., Perez, E., and Sharma, M. (2025). Forecasting Rare Language Model Behaviors. arXiv:2502.16797v1. https://arxiv.org/abs/2502.16797
 - Anthropic. (2025, February 25). Forecasting rare language model behaviors. https://www.anthropic.com/research/forecasting-rare-behaviors
 - Ganguli, D., Lovitt, L., Kernion, J., Askell, A., Bai, Y., Kadavath, S., et al. (2022). Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned. arXiv:2209.07858.
-- Works cited above only as the paper describes them (Perez et al., 2022; Wu and Hilton, 2024; Hughes et al., 2024) were not read for this note.
+- Works cited above only as the paper describes them (Perez et al., 2022; Wu and Hilton, 2025; Hughes et al., 2024) were not read for this note.

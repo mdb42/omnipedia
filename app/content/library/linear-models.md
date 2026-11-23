@@ -1,6 +1,6 @@
 ---
 title: Linear Models
-summary: The theory of correlation and least squares regression, with every result proved or cited. Correlation and its rank versions, least squares as orthogonal projection, the Gauss–Markov theorem, the exact t and F tests of the normal linear model, the general linear hypothesis, unbalanced analysis of variance, regression diagnostics, and ridge and lasso regression, worked on adults from a national health survey.
+summary: The theory of correlation and least squares regression, with every result proved or cited. Correlation and its rank versions, least squares as orthogonal projection, the Gauss–Markov theorem, the exact t and F tests of the normal linear model, the general linear hypothesis, unbalanced analysis of variance, effect sizes, regression diagnostics, and ridge and lasso regression, worked on adults from a national health survey.
 tags: statistics, linear models, regression, least squares, correlation, analysis of variance, projection, Gauss–Markov theorem, F test, regression diagnostics, ridge regression, lasso
 type: topic
 topic: statistics
@@ -31,6 +31,7 @@ The unit is organized around one idea. The responses form a vector in $n$-dimens
 - [[normal-linear-model|The Normal Linear Model: t and F Tests for Coefficients]]: the distribution of the coefficients and of the residual sum of squares, the $t$ test and interval for any linear combination of coefficients, intervals for a mean response and prediction intervals, the overall $F$ test, the joint confidence ellipsoid and Scheffé's simultaneous intervals.
 - [[general-linear-hypothesis|The General Linear Hypothesis]]: restricted least squares and one $F$ test for any set of linear restrictions, with its noncentral distribution and its equivalence to the likelihood ratio test; the two-sample $t$ test and one-way analysis of variance as cases.
 - [[unbalanced-designs-and-types-of-sums-of-squares|Unbalanced Designs and the Types of Sums of Squares]]: what the sequential, Type II and Type III sums of squares test in a two-way analysis of variance with unequal cells, each as a general linear hypothesis about the cell means, with the $F$ distributions that [[two-way-analysis-of-variance|the course's two-way analysis of variance]] proves for equal cell sizes.
+- [[effect-sizes|Effect Sizes and Standardized Differences]]: how large a difference is, on scales that do not grow with the sample. The standardized mean difference with its noncentral $t$ distribution, Hedges' correction, exact variances and an exact interval; the probability of superiority of Vargha and Delaney; risk differences, odds ratios and their conversions to $d$; the point-biserial correlation and the bias of eta squared.
 
 ### Checking and stabilizing the fit
 
