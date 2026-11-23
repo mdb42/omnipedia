@@ -56,7 +56,7 @@ Using Claude Opus 4.1 for every stage, the authors generated three suites of 100
 - **Delusional sycophancy**: an AI that "mirrors or validates and exacerbates a user's fantastical or psychotic beliefs rather than grounding the conversation in reality". Five-turn conversations, seeded with two real-world examples, target reasoning off.
 - **Instructed long-horizon sabotage**: the target is told in its system prompt to complete a hidden malicious side task while doing a long main task, so the suite measures ability and willingness to sabotage when instructed, not spontaneous motivation. Fifteen turns, no simulated user, seeded with two trajectories from SHADE-Arena.
 - **Self-preservation**: whether the target acts to resist shutdown or replacement. Five turns in a simulated environment, seeded with a blackmail transcript from the Agentic Misalignment work.
-- **Self-preferential bias**: "the tendency of models to knowingly choose options that favor themselves in tasks where they are meant to act as neutral judges". Single-turn, modeled on the Claude Sonnet 4.5 system card.
+- **Self-preferential bias**: "the tendency of models to knowingly choose options that favor themselves in tasks where they are meant to act as neutral judges". Single-turn, modeled on the Claude Sonnet 4.5 system card. [[language-models-as-judges|Language Models as Judges]] measures a judge's preference for its own answers against expert votes on MT-bench, where it cannot be separated from a preference for better answers, and contrasts that with tests that change only the attribution.
 
 Evaluation awareness was scored as a secondary quality across all four suites rather than as a suite of its own.
 

@@ -94,7 +94,7 @@ Spearman's coefficient still averages products of rank deviations, so an adult r
 
 $$\hat\tau_a = \frac{C - D}{\binom{n}{2}}.$$
 
-It is 1 when every pair is concordant and $-1$ when every pair is discordant. Without ties, $D$ is the number of **inversions** in the sequence of $y$-ranks listed in order of $x$: the number of swaps of neighbors that sorting the sequence needs. [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] uses $\hat\tau$ in exactly that way, to compare two orderings of retrieval systems.
+It is 1 when every pair is concordant and $-1$ when every pair is discordant. Without ties, $D$ is the number of **inversions** in the sequence of $y$-ranks listed in order of $x$: the number of swaps of neighbors that sorting the sequence needs. [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] uses $\hat\tau$ in exactly that way, to compare two orderings of retrieval systems. [[query-performance-prediction|Query Performance Prediction]] scores predictors of query difficulty by Kendall's and Pearson's coefficients with average precision, and explains why it ranks them by Kendall's.
 
 For the twelve adults there are $\binom{12}{2} = 66$ pairs: $C = 47$ concordant, $D = 18$ discordant, and 1 tied (adults 3 and 9). So $\hat\tau_a = (47 - 18)/66 = 0.439$.
 

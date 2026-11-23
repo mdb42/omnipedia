@@ -118,6 +118,7 @@ The dataset is written by prompted models, so its content follows from its promp
 - [[the-components-of-agent-memory]] describes a hierarchy of transcripts, notes and summaries; LoCoMo's three retrieval units (dialogue, observations, session summaries) are three of those layers, compared head to head. This note connects them.
 - [[retrieval-augmented-generation]] and [[passages-and-chunking]] cover the choice of retrieval unit for documents; Table 3 here is that choice for a conversation. [[dense-passage-retrieval]] covers the kind of dense retriever (DRAGON) used. This note connects them.
 - [[evaluating-retrieval-augmented-systems]] separates retrieval errors from reader errors; LoCoMo's recall@k next to answer F1 allows the same split (summaries: high recall, low F1). This note connects them.
+- [[conversational-query-rewriting|Rewriting Questions in a Conversation]] treats the conversation from the other side: not as the collection searched but as the context a follow-up question depends on, rewritten into a query that stands alone. This note connects them.
 - [[from-local-to-global-a-graphrag-approach|GraphRAG]] pre-summarizes a document corpus; LoCoMo's summary retrieval unit is the conversational analogue, and it lost here to finer units. This note connects them. [[language-models-as-knowledge-bases|LAMA]] measures knowledge held in weights rather than in a store.
 - The planned synthesis [[memory-for-language-model-agents]] will use this note for the benchmark that most memory systems report on.
 

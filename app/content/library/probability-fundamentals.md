@@ -119,7 +119,7 @@ For a rare event the Monte Carlo error is small in absolute terms and large rela
 | 10,000 | 0.002300 (0.001950 to 0.002600) | 0.203 |
 | 1,000,000 | 0.002417 (0.002372 to 0.002440) | 0.020 |
 
-The relative standard error, $\sqrt{(1-p)/(mp)}$, is 20% with 10,000 simulations: the estimate rests on about 24 occurrences of the event. A million simulations bring it to 2%, and at that precision the estimate settles on 0.002419, the probability of the process simulated, not the 0.002402 of sampling without replacement. Here the difference is negligible; in a small population it would not be. Rare events in general need either very many simulations or a smarter method, such as importance sampling, which simulates from a distribution in which the event is common and reweights.
+The relative standard error, $\sqrt{(1-p)/(mp)}$, is 20% with 10,000 simulations: the estimate rests on about 24 occurrences of the event. A million simulations bring it to 2%, and at that precision the estimate settles on 0.002419, the probability of the process simulated, not the 0.002402 of sampling without replacement. Here the difference is negligible; in a small population it would not be. Rare events in general need either very many simulations or a smarter method, such as [[monte-carlo-integration-and-importance-sampling|importance sampling]], which simulates from a distribution in which the event is common and reweights.
 
 ### When to simulate
 

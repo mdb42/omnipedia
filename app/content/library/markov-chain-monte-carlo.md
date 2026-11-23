@@ -163,7 +163,7 @@ The effective sample size of the 4,000 draws of $\mu$, defined in the next secti
 
 ## Measuring the error: autocorrelation and effective sample size
 
-How precise is an average of correlated draws? If $\theta^{(1)}, \ldots, \theta^{(N)}$ were independent draws from the posterior, the average of $h(\theta^{(t)})$ would have variance $\operatorname{Var}_\pi(h)/N$. Draws from a chain are correlated, usually positively, and each new draw carries less new information.
+How precise is an average of correlated draws? If $\theta^{(1)}, \ldots, \theta^{(N)}$ were independent draws from the posterior, the average of $h(\theta^{(t)})$ would have variance $\operatorname{Var}_\pi(h)/N$, as [[monte-carlo-integration-and-importance-sampling|Monte Carlo Integration and Importance Sampling]] proves for the plain Monte Carlo estimator. Draws from a chain are correlated, usually positively, and each new draw carries less new information.
 
 Suppose the chain has reached stationarity, so that the sequence $h_t = h(\theta^{(t)})$ is a stationary series with variance $\sigma^2$ and autocorrelations $\rho_t$. [[bootstrap-for-dependent-data|The Bootstrap for Dependent Data]], Theorem 1, proves that the mean $\bar h_N$ of $N$ consecutive values has variance
 

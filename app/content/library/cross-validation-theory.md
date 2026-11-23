@@ -146,7 +146,7 @@ So the bias of K-fold cross-validation as an estimate of $\mathrm{Err}(n)$ is ex
 | 10-fold | 316.11 | $\mathrm{Err}(90)$ | 316.07 | 0.61 |
 | Leave-one-out | 314.74 | $\mathrm{Err}(99)$ | 314.87 | 0.60 |
 
-Every difference is within half a Monte Carlo standard error of 0 (the script asserts it), as Theorem 3 predicts; the learning-curve values were estimated from separate training sets of the matching size. The expected error at $n = 100$ itself was 314.71. Two-fold cross-validation overstates it by about 14, the rise of the learning curve from 100 points to 50.
+Every difference is within half a [[monte-carlo-integration-and-importance-sampling|Monte Carlo standard error]] of 0 (the script asserts it), as Theorem 3 predicts; the learning-curve values were estimated from separate training sets of the matching size. The expected error at $n = 100$ itself was 314.71. Two-fold cross-validation overstates it by about 14, the rise of the learning curve from 100 points to 50.
 
 ### The diabetes design with normal errors
 

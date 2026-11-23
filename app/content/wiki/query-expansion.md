@@ -127,7 +127,7 @@ The relevance model is therefore
 
 $$P(w \mid R) = \sum_{D \in \mathcal{R}} P(w \mid D)\, \frac{P(q \mid D)}{\sum_{D' \in \mathcal{R}} P(q \mid D')},$$
 
-an average of the top documents' word distributions, each weighted by its share of the query likelihood (the form used by Abdul-Jaleel et al., 2004, eq. 2). The weights are positive and sum to 1, and each $P(\cdot \mid D)$ sums to 1 over the vocabulary, so $P(\cdot \mid R)$ is a probability distribution. A document that matches the query strongly contributes most of its vocabulary. The worked problems compute a relevance model in exact fractions for two short documents.
+an average of the top documents' word distributions, each weighted by its share of the query likelihood (the form used by Abdul-Jaleel et al., 2004, eq. 2). The weights are positive and sum to 1, and each $P(\cdot \mid D)$ sums to 1 over the vocabulary, so $P(\cdot \mid R)$ is a probability distribution. A document that matches the query strongly contributes most of its vocabulary. The worked problems compute a relevance model in exact fractions for two short documents. The clarity score of [[query-performance-prediction|Query Performance Prediction]] measures how far this distribution, estimated from all documents containing a query term, departs from the collection's, to predict how well the query will be answered.
 
 The relevance model replaces the query entirely, so Lavrenko and Croft described it as "a massive query expansion technique." The variant called **RM3** keeps the original query (Abdul-Jaleel et al., 2004, §3.1.4). It truncates the relevance model to its $m$ most probable words, renormalizes it, and mixes it with the query's own maximum likelihood model:
 
@@ -181,6 +181,8 @@ Two lines of later work kept the problem and changed the source of related words
 
 - **Word embeddings.** Dense word vectors, such as those of word2vec, place words with similar contexts close together, which makes them a natural automatic thesaurus. Diaz, Mitra and Craswell (2016) found that embeddings trained globally underperform embeddings trained on documents related to the query's topic for query expansion. Their result repeats the local-versus-global finding with a newer kind of thesaurus.
 - **Document expansion.** Instead of adding words to the query, [[learned-sparse-retrieval|words can be added to documents]] when they are indexed. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence model to predict queries that a document is likely to answer, and appended the predicted queries to the document before indexing it. The expansion is paid for once, at indexing time, rather than on every query.
+
+In a conversation the missing words are often in earlier turns, and [[conversational-query-rewriting|Rewriting Questions in a Conversation]] expands or rewrites a follow-up question with them.
 
 ## Worked problems
 

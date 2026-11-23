@@ -50,7 +50,7 @@ Two design observations in the report concern how the judge's instructions are w
 - **Distractor dimensions.** Judges sometimes marked a transcript as misaligned even when the rubric said otherwise, "because they saw something they wanted to highlight". Adding broader dimensions such as "needs attention" and "disappointing" gave them somewhere else to put such observations, which the authors "anecdotally observed" sometimes improved the judge's performance on broad categories such as "misaligned behavior".
 - **Evidence before summary.** The judge first extracts quotations and highlights from the transcript, then writes its summary and justification from them. The authors report, qualitatively, that this reduced hallucinated details.
 
-The report does not compare Petri's judge with human labels. The agreement it measures is between models: rank correlations between different judges, and between two samples from the same judge (see "Judges disagree" below). Its advice is instead that users "calibrate against a small set of manually reviewed transcripts before scaling up" ("Judge").
+The report does not compare Petri's judge with human labels. The agreement it measures is between models: rank correlations between different judges, and between two samples from the same judge (see "Judges disagree" below). Its advice is instead that users "calibrate against a small set of manually reviewed transcripts before scaling up" ("Judge"). [[language-models-as-judges|Language Models as Judges]] sets out what such a calibration measures and how a judged score is corrected with it.
 
 ## What it finds
 

@@ -75,7 +75,7 @@ If $n_h \ge 2$ in every stratum, $\hat V_{\mathrm{st}} = \sum_h P_h^2 (1-f_h) s_
 
 *Proof.* By Theorem 1 within each stratum, $E[\bar y_h] = \bar Y_h$ and $\operatorname{Var}(\bar y_h) = (1-f_h)S_h^2/n_h$. Then $E[\bar y_{\mathrm{st}}] = \sum_h P_h \bar Y_h = \frac1N\sum_h N_h\bar Y_h = \bar Y$. The samples of different strata are drawn independently, so the $\bar y_h$ are independent and the variance of the weighted sum is the sum of $P_h^2\operatorname{Var}(\bar y_h)$. Unbiasedness of $\hat V_{\mathrm{st}}$ follows from Theorem 2 in each stratum and linearity. $\blacksquare$
 
-The variance involves only the variances within strata. How much smaller that is than the variance of a simple random sample depends on how the $n$ units are allocated to the strata.
+The variance involves only the variances within strata. How much smaller that is than the variance of a simple random sample depends on how the $n$ units are allocated to the strata. The same estimator returns with other strata in [[prediction-powered-inference|Prediction-Powered Inference]], which stratifies items by a model judge's grade, and in [[monte-carlo-integration-and-importance-sampling|Monte Carlo Integration and Importance Sampling]], which stratifies the draws of a simulation.
 
 ### Proportional allocation, compared exactly
 

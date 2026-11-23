@@ -221,7 +221,7 @@ $$\big[\lambda p_1(x) + (1-\lambda)p_2(x)\big]\log\frac{\lambda p_1(x) + (1-\lam
 
 Summing over $x$ gives the statement. $\square$
 
-With $p_1 = p_2 = p$ this says that $D(p \,\|\, q)$ is a convex function of the model $q$. A model that is a blend of two models is at least as good as the weighted average of their losses: $H(p, \lambda q_1 + (1-\lambda) q_2) \le \lambda H(p, q_1) + (1-\lambda)H(p, q_2)$, since the cross-entropy differs from the divergence by $H(p)$.
+With $p_1 = p_2 = p$ this says that $D(p \,\|\, q)$ is a convex function of the model $q$. A model that is a blend of two models is at least as good as the weighted average of their losses: $H(p, \lambda q_1 + (1-\lambda) q_2) \le \lambda H(p, q_1) + (1-\lambda)H(p, q_2)$, since the cross-entropy differs from the divergence by $H(p)$. With $q_1 = q_2$ fixed instead, [[query-performance-prediction|Query Performance Prediction]] turns the inequality into an identity, whose gap is a Jensen–Shannon divergence, to show how much the clarity score of an ambiguous query loses.
 
 **Theorem (independent pairs add).** If $p(x, y) = p_1(x)\,p_2(y)$ and $q(x, y) = q_1(x)\,q_2(y)$, then $D(p \,\|\, q) = D(p_1 \,\|\, q_1) + D(p_2 \,\|\, q_2)$.
 
