@@ -217,16 +217,16 @@ print(cross_val_score(vote, X, y, cv=cv).mean())
 
 ## References
 
-- Breiman, L. (1996a). Bagging predictors. *Machine Learning*, 24(2), 123–140. Read in the technical report version (No. 421, Department of Statistics, University of California, Berkeley, September 1994).
+- Breiman, L. (1996a). Bagging predictors. *Machine Learning*, 24(2), 123–140.
 - Breiman, L. (1996b). Stacked regressions. *Machine Learning*, 24(1), 49–64.
 - Breiman, L. (1998). Arcing classifiers (with discussion). *The Annals of Statistics*, 26(3), 801–849. Checked at the abstract.
 - Dietterich, T. G. (2000). Ensemble methods in machine learning. In J. Kittler and F. Roli (Eds.), *Multiple Classifier Systems* (Lecture Notes in Computer Science, Vol. 1857, pp. 1–15). Springer.
 - Efron, B., Hastie, T., Johnstone, I., and Tibshirani, R. (2004). Least angle regression. *The Annals of Statistics*, 32(2), 407–499.
 - Freund, Y., and Schapire, R. E. (1997). A decision-theoretic generalization of on-line learning and an application to boosting. *Journal of Computer and System Sciences*, 55(1), 119–139. Read in the authors' preprint of December 19, 1996.
-- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. The 1999 IMS Reitz Lecture; read in the published version.
+- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *The Annals of Statistics*, 29(5), 1189–1232. The 1999 IMS Reitz Lecture; read in the author's revision of April 19, 2001.
 - Hansen, L. K., and Salamon, P. (1990). Neural network ensembles. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 12(10), 993–1001. Cited here only as Dietterich (2000) credits it.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - Hoeffding, W. (1963). Probability inequalities for sums of bounded random variables. *Journal of the American Statistical Association*, 58(301), 13–30.
 - Krogh, A., and Vedelsby, J. (1995). Neural network ensembles, cross validation, and active learning. In G. Tesauro, D. Touretzky and T. Leen (Eds.), *Advances in Neural Information Processing Systems 7* (pp. 231–238). MIT Press.
 - Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
-- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259. Read in the Los Alamos National Laboratory technical report version (LA-UR-90-3460), which quotations follow.
+- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259. Cited here as Breiman (1996b) describes it.

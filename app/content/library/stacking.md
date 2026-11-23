@@ -19,7 +19,7 @@ $$\hat{y}(x) = a_0 + \sum_{k=1}^{K} a_k \hat{f}_k(x),$$
 
 where $\hat{f}_1, \dots, \hat{f}_K$ are the $K$ base models and $a_0, a_1, \dots, a_K$ are coefficients the meta model estimates. For classification it is usually a [[logistic-regression|logistic regression]] on the base models' predicted probabilities. Any model can serve, but the meta model sees only $K$ inputs, which are highly correlated because every base model is predicting the same thing, so a simple one is the safe choice.
 
-Stacking generalizes a familiar practice. Choosing the base model with the lowest cross-validated error is also a rule for combining models, one that gives weight 1 to a single model and 0 to the others. Wolpert (1992) described cross-validation as using a "crude winner-takes-all" strategy and showed that it is a special case of stacking; Hastie, Tibshirani and Friedman (2009, §8.8) make the same connection. Stacking replaces the choice with estimated weights. What cross-validation estimates, and so what the level-one data built from it measure, is proved in [[cross-validation-theory|What Cross-Validation Estimates]], in the Statistics unit [[prediction-error-and-model-choice|Prediction Error and Model Choice]].
+Stacking generalizes a familiar practice. Choosing the base model with the lowest cross-validated error is also a rule for combining models, one that gives weight 1 to a single model and 0 to the others. Ordinarily, as Breiman (1996) puts it, the cross-validated predictions would be used to select one model, and Wolpert's (1992) idea is that they hold more information than that choice uses. Hastie, Tibshirani and Friedman (2009, §8.8) make the connection exact: restricting the stacking weights to one weight of 1 and the rest 0 gives the model chosen by leave-one-out cross-validation. Stacking replaces the choice with estimated weights. What cross-validation estimates, and so what the level-one data built from it measure, is proved in [[cross-validation-theory|What Cross-Validation Estimates]], in the Statistics unit [[prediction-error-and-model-choice|Prediction Error and Model Choice]].
 
 ## The leak: fitting the meta model to in-sample predictions
 
@@ -38,7 +38,7 @@ This is a form of **data leakage**: information about the outcomes the meta mode
 
 ## Out-of-fold predictions
 
-The remedy is to build the level-one data from predictions each base model makes for cases it did not see. Wolpert (1992) built them from a partition of the learning set, training on one part and guessing the other, and Breiman (1996) took leave-one-out predictions: for case $i$, the prediction of model $k$ fitted to all cases but $i$, written $\hat{f}_k^{(-i)}(x_i)$. The meta model's weights then solve
+The remedy is to build the level-one data from predictions each base model makes for cases it did not see. In Breiman's (1996) account of Wolpert's method, and in his own stacked regressions, they are leave-one-out predictions: for case $i$, the prediction of model $k$ fitted to all cases but $i$, written $\hat{f}_k^{(-i)}(x_i)$. The meta model's weights then solve
 
 $$\min_{a} \sum_{i=1}^{n} \Bigl( y_i - \sum_{k=1}^{K} a_k \hat{f}_k^{(-i)}(x_i) \Bigr)^2,$$
 
@@ -63,7 +63,7 @@ Evaluating a stack honestly needs one more level of separation. The weights were
 
 The base models' out-of-fold predictions on the diabetes data have correlations between 0.915 and 0.962, and least-squares coefficients of highly correlated inputs are unstable (see [[multiple-linear-regression|Multiple Linear Regression]]). Unconstrained, the meta model fitted to out-of-fold predictions gives the forest a negative weight, $-0.244$, offset by larger positive weights on the others. Breiman (1996) identified this as the second problem with stacking. He tried ridge regression, which helped but not consistently, and found that requiring the weights to be non-negative gave "consistently good results": in his experiments the constrained stack almost always predicted better than the single best model.
 
-His explanation starts from a stronger constraint. If the weights are non-negative and add up to 1, the stack's prediction at every input lies between the smallest and largest of the base models' predictions there, so the stack can only interpolate among its members, never extrapolate beyond them. Hastie et al. (2009, §8.8) add that such weights can be read as posterior probabilities of the models being right, in the spirit of Bayesian model averaging. Breiman imposed only non-negativity. He showed that when some of the base models predict well, non-negative weights fitted without the sum constraint add up to nearly 1 anyway, and in his simulations the results were almost identical with or without it. His combination has no intercept; with one, as here, the non-negative weights on the diabetes data add up to 1.100 and the intercept is $-13.87$.
+His explanation starts from a stronger constraint. If the weights are non-negative and add up to 1, the stack's prediction at every input lies between the smallest and largest of the base models' predictions there, so the stack can only interpolate among its members, never extrapolate beyond them. Hastie et al. (2009, §8.8) add that such weights can be read as posterior probabilities of the models being right, in the spirit of Bayesian model averaging. Breiman imposed only non-negativity. He argued (§2) that when some of the base models predict well, non-negative weights fitted without the sum constraint add up to a value not far from 1 anyway, and in his simulations the reductions in prediction error were almost identical with or without it, although the average sums ranged from about 0.6 to 1.3 (§9). His combination has no intercept; with one, as here, the non-negative weights on the diabetes data add up to 1.100 and the intercept is $-13.87$.
 
 Under nested cross-validation:
 
@@ -118,7 +118,7 @@ For classification the level-one data are usually the base models' predicted pro
 - **Choose dissimilar base models.** Models that make the same errors give the meta model nothing to work with. A linear model, a nearest-neighbor model and a tree ensemble disagree in useful ways; three linear models with different penalties mostly do not.
 - **Keep the meta model simple and constrained.** Its inputs are few and highly correlated. Non-negative linear weights for regression and a regularized logistic regression for classification are robust defaults.
 - **Never fit the meta model to in-sample predictions,** and evaluate the whole stack on data the procedure never touched.
-- **Include the original inputs only with care.** Passing the inputs to the meta model alongside the predictions lets it combine the models differently in different regions, at the cost of a more complex meta model fitted to correlated, partly redundant columns. Wolpert (1992) allowed for level-one inputs of any kind, and Hastie et al. (2009, §8.8) note that the weights can depend on the input.
+- **Include the original inputs only with care.** Passing the inputs to the meta model alongside the predictions lets it combine the models differently in different regions, at the cost of a more complex meta model fitted to correlated, partly redundant columns. Wolpert (1992) illustrated stacking with nonlinear combinations of nearest-neighbor predictors (Breiman, 1996), and Hastie et al. (2009, §8.8) note that the weights can depend on the input.
 - **Expect modest gains.** A stack is never better than the information in its members. When one model is clearly best and the others add only noise, the stack will roughly match it, at the cost of $V + 1$ fits of every base model and a model that is harder to explain.
 
 ## Worked problems
@@ -162,7 +162,7 @@ Out of fold, with the same meta model (non-negative weights and an intercept, wh
 
 ## Open questions
 
-- **Does a flexible meta model help on Friedman's problem?** The stacks here combine with linear weights. Replacing the meta model by a shallow tree or adding the inputs (`passthrough=True`) on the 30 seeded training sets would test whether letting the weights vary with the input, as Wolpert allowed, recovers the gap to boosted depth-3 trees (3.548 against 3.447).
+- **Does a flexible meta model help on Friedman's problem?** The stacks here combine with linear weights. Replacing the meta model by a shallow tree or adding the inputs (`passthrough=True`) on the 30 seeded training sets would test whether letting the weights vary with the input, as Hastie et al. (2009, §8.8) allow, recovers the gap to boosted depth-3 trees (3.548 against 3.447).
 - **How many inner folds does a stack need?** Breiman found 10-fold level-one data slightly better than leave-one-out. Repeating the diabetes stack under nested cross-validation with 2, 5, 10 and 20 inner folds and leave-one-out, over 30 seeded outer splits, would measure the trade-off between the bias of smaller training folds and the noise of the meta model's fit.
 - **Stack probabilities or log-odds?** The breast cancer stack feeds probabilities to a logistic meta model, which then works on the log-odds scale. Stacking the base models' log-odds instead, clipped away from 0 and 1, may weigh confident models more sensibly; the same folds and the log loss would settle it.
 
@@ -203,4 +203,4 @@ print(cross_val_score(stack, X, y, cv=outer, scoring='r2').mean())   # nested CV
 - Friedman, J. H. (1991). Multivariate adaptive regression splines. *The Annals of Statistics*, 19(1), 1–67.
 - Hastie, T., Tibshirani, R., and Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer.
 - Wolberg, W., Mangasarian, O., Street, N., and Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
-- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259. Read in the Los Alamos National Laboratory technical report version (LA-UR-90-3460), which quotations follow.
+- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259. Described here as Breiman (1996) and Hastie et al. (2009, §8.8) present it.
