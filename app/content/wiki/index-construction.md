@@ -318,7 +318,7 @@ Every one of these algorithms moves postings to and from disk, so their cost is 
 ## References
 
 - Apache Software Foundation. *Apache Lucene* core API documentation: `IndexWriter` and `TieredMergePolicy`. https://lucene.apache.org/core/
-- Dean, J., and Ghemawat, S. (2004). MapReduce: Simplified data processing on large clusters. In *Proceedings of OSDI 2004*, 137–150.
+- Dean, J., and Ghemawat, S. (2004). MapReduce: Simplified data processing on large clusters. In *Proceedings of OSDI 2004*, 137–149.
 - Heinz, S., and Zobel, J. (2003). Efficient single-pass index construction for text databases. *Journal of the American Society for Information Science and Technology*, 54(8), 713–729.
 - Lester, N., Moffat, A., and Zobel, J. (2005). Fast on-line index construction by geometric partitioning. In *Proceedings of CIKM 2005*, 776–783.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
