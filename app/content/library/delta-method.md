@@ -1,6 +1,6 @@
 ---
 title: The Delta Method
-summary: The limit theorem for a function of an estimate, proved. The first-order delta method for any rate and any limit, with the studentized form that intervals use; the second-order method for a function whose derivative vanishes, with its chi-squared limit; and the method for functions of several means, proved from the central limit theorem for linear combinations. Applied to the log relative risk, to Woolf's variance for the log odds ratio under multinomial sampling, to the sample variance of a population that is not normal, and to variance-stabilizing transformations. Exact binomial calculations and NHANES simulations show what the limits do and do not say about finite samples. Worked problems on a relative risk with and without the logarithm, the arcsine interval, a second-order limit and an interval for a standard deviation.
+summary: The limit theorem for a function of an estimate, proved, with Slutsky's theorem stated on the way. The first-order delta method for any rate and any limit, with the studentized form that intervals use; the second-order method for a function whose derivative vanishes, with its chi-squared limit; and the method for functions of several means, proved from the central limit theorem for linear combinations. Applied to the log relative risk, to Woolf's variance for the log odds ratio under multinomial sampling, to the sample variance of a population that is not normal, and to variance-stabilizing transformations. Exact binomial calculations and NHANES simulations show what the limits do and do not say about finite samples. Worked problems on a relative risk with and without the logarithm, the arcsine interval, a second-order limit and an interval for a standard deviation.
 tags: statistics, probability, delta method, asymptotic normality, Slutsky's theorem, Taylor expansion, variance-stabilizing transformation, relative risk, odds ratio, sample variance, NHANES, proofs
 topic: probability-theory
 ---
@@ -9,7 +9,7 @@ A study samples 200 obese and 200 non-obese adults and finds diabetes in 35 of t
 
 The **delta method** is the name for that theorem and its relatives. The method is precise about limiting distributions and says nothing directly about the variance of the transformed estimate in a finite sample, a distinction that this article takes care to keep.
 
-First we prove the first-order theorem, for one estimate, and its studentized form. Then we look at what it does not say about moments. Next we prove the second-order theorem, for the case in which the derivative is zero. Then we prove the theorem for functions of several estimates and apply it to two samples, to a table of four cells and to the sample variance. Finally we use it to construct variance-stabilizing transformations. The article assumes [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]], whose lemmas, continuous mapping theorem and Slutsky's theorem are used by name throughout.
+First we state Slutsky's theorem, which every later proof uses. Then we prove the first-order theorem, for one estimate, and its studentized form, and look at what it does not say about moments. Next we prove the second-order theorem, for the case in which the derivative is zero. Then we prove the theorem for functions of several estimates and apply it to two samples, to a table of four cells and to the sample variance. Finally we use it to construct variance-stabilizing transformations. The article assumes [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]], whose lemmas, continuous mapping theorem and Slutsky's theorem are used by name throughout.
 
 ## The idea, and what has to be proved
 
@@ -18,6 +18,18 @@ The population of the running example is the 5,107 adults of the National Health
 Take a sample of $n$ obese adults, with replacement, and let $\hat{p}$ be the share with diabetes. By the central limit theorem $\sqrt{n}\,(\hat{p} - p_1)$ converges in distribution to the normal distribution with mean 0 and variance $p_1(1 - p_1)$. What can be said about $\ln\hat{p}$?
 
 Here is the idea in one sentence: for large $n$ the estimate $\hat{p}$ is close to $p_1$, near $p_1$ the logarithm is almost a straight line of slope $1/p_1$, and a straight line multiplies deviations by its slope. Written as an approximation, $\ln\hat{p} - \ln p_1 \approx (\hat{p} - p_1)/p_1$. Two things have to be made exact. The first is the word "almost": the straight line is only an approximation to the function, and the error must be shown not to matter in the limit. The second is the word "close": the error of the linear approximation is small only where $\hat{p}$ is near $p_1$, and $\hat{p}$ is random. Slutsky's theorem takes care of both.
+
+### Slutsky's theorem
+
+Every proof below combines two kinds of sequence: a scaled estimate that converges in distribution, and a correction that converges in probability to a constant. The rule that lets such a constant be treated as if it were known is called **Slutsky's theorem**. It is stated here because this article uses it in every theorem. Its proof, from three lemmas on convergence and the continuous mapping theorem, is in [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]], the home of the result in this unit.
+
+**Theorem (Slutsky).** Let $X_n \xrightarrow{d} X$, and let $A_n \xrightarrow{p} a$ and $B_n \xrightarrow{p} b$, where $a$ and $b$ are constants. Then
+
+$$A_nX_n + B_n \xrightarrow{d} aX + b.$$
+
+If $a \ne 0$, then also $X_n/A_n \xrightarrow{d} X/a$, where $X_n/A_n$ is given any fixed value on the event $A_n = 0$.
+
+The two forms used most below are the product form with $B_n = 0$, which removes a factor tending to 1, and the quotient form, which replaces a standard deviation by its estimate.
 
 ## The first-order theorem
 
@@ -292,7 +304,7 @@ For a Poisson count $X$ with mean $\lambda$, the variance of $X$ is $\lambda$, a
 
 ## What is proved, what is cited, what is computed
 
-**Proved here.** Theorems 1, 2 and 3 and the three corollaries, from the lemmas, the continuous mapping theorem and Slutsky's theorem of [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]. The limiting variances of the log relative risk, for equal and unequal samples, of the log odds ratio under multinomial sampling, and of the sample variance. The construction of the arcsine, square root and logarithmic transformations.
+**Proved here.** Theorems 1, 2 and 3 and the three corollaries, from the lemmas, the continuous mapping theorem and Slutsky's theorem of [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]]. Slutsky's theorem is stated here and proved there. The limiting variances of the log relative risk, for equal and unequal samples, of the log odds ratio under multinomial sampling, and of the sample variance. The construction of the arcsine, square root and logarithmic transformations.
 
 **Cited.** Through the article on convergence: the continuity theorem for characteristic functions, on which the central limit theorem and the lemma on independent sums rest, and the Cramér–Wold device, used only to relate the hypothesis of Theorem 3 to convergence of vectors. This unit avoids measure theory, as the article on convergence explains; nothing in the present article needs more than that one does.
 

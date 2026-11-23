@@ -1,6 +1,6 @@
 ---
 title: Hill Climbing on 8-Queens and the 8-Puzzle
-summary: The first CSC 742 assignment rebuilt as a reproducible experiment. Steepest-descent hill climbing solves 14% of random 8-queens boards and 94% with sideways moves, matching Russell and Norvig, while on the 8-puzzle it almost always stalls, and an exhaustive count of all 181,440 puzzle states shows why.
+summary: The first CSC 742 assignment taken from demonstration to reproducible experiment, with the submitted programs replayed beside the rerun. Steepest-descent hill climbing solves 14% of random 8-queens boards and 94% with sideways moves, matching Russell and Norvig, while on the 8-puzzle it almost always stalls, and an exhaustive count of all 181,440 puzzle states shows why.
 tags: evolutionary computation, hill climbing, local search, 8-queens, 8-puzzle, course work
 topic: local-search
 ---
@@ -13,9 +13,9 @@ The difference says more about the problems than about the algorithm, and it is 
 - hill climbing on 8-queens, with the number of attacking pairs;
 - a report of runs that succeed and runs that get stuck, and an explanation of how random restarts help.
 
-The original report and code are not available. So this article rebuilds the assignment as a seeded experiment and compares it with the figures that Russell and Norvig (2020) publish for 8-queens. It also adds an exhaustive analysis of the 8-puzzle.
+The submitted solution was a pair of short Python programs and a report that ran a handful of unseeded instances and drew the board after every move. This article takes the assignment from demonstration to measured experiment. It reruns the same algorithms with seeds over thousands of boards and compares them with the figures that Russell and Norvig (2020) publish for 8-queens. It also adds an exhaustive analysis of the 8-puzzle, and it sets the submission's reported success rates, 20% on 8-queens and 33% on the 8-puzzle, beside the rerun.
 
-First we define both problems and work one board and one climb by hand. Then we run the experiment on 8-queens, compare it with the book, and see why the rule for breaking ties matters so much. Next we run the 8-puzzle and count all of its states to see why hill climbing fails there. Then we answer the assignment in one place, with a traced run that succeeds and one that stops for each puzzle. Finally we draw the lessons. The general algorithm is described in [[hill-climbing|hill climbing]], and the remedies used here, sideways moves and restarts, in [[escaping-local-optima|escaping local optima]].
+First we define both problems and work one board and one climb by hand. Then we run the experiment on 8-queens, compare it with the book, and see why the rule for breaking ties matters so much. Next we run the 8-puzzle and count all of its states to see why hill climbing fails there. Then we replay the submitted programs and explain why their success rates differ from the rerun's. After that we answer the assignment in one place, with a traced run that succeeds and one that stops for each puzzle. Finally we draw the lessons. The general algorithm is described in [[hill-climbing|hill climbing]], and the remedies used here, sideways moves and restarts, in [[escaping-local-optima|escaping local optima]].
 
 ## The two problems
 
@@ -261,6 +261,30 @@ The same heuristics that fail as hill-climbing objectives work well as guides fo
 | uniform | 21.79 | 14,988.5, 7,947.5 | 1,524.9, 950 |
 
 Here the better heuristic pays off directly: on uniform random instances, $h_2$ expands about a tenth as many nodes as $h_1$. A* never gets stuck, because it keeps every unexpanded state on its frontier and can always go back. Hill climbing keeps only the current state. When its one candidate path runs into a local minimum, nothing remains to fall back on.
+
+## The submitted programs beside the rerun
+
+The assignment was submitted in January 2025 as two Python programs, one for each puzzle, and an eight-page report. The programs were written to show the search at work. Each draws the board at the start, after every move and at the end, and each runs a few instances drawn without a seed. How do its reported success rates, 20% on 8-queens and 33% on the 8-puzzle, fit with the rerun's 14% and 0.1%?
+
+**What the programs did.** Both use steepest descent without sideways moves, the algorithm of the experiment section.
+
+- *8-queens.* The state is a row number for each column, as here. The heuristic counts attacking pairs one pair at a time, adding one when two queens share a row and one when they share a diagonal. That gives the same total as the sum over lines, since two queens in different columns cannot share both a row and a diagonal. The 56 neighbors are generated column by column and, within a column, row by row. The program moves only to a strictly better neighbor and keeps the first one it finds at the lowest value, which is the experiment's **first** tie-breaking rule. It ran five random boards, then random restarts of up to 100 runs until one succeeded.
+- *8-puzzle.* The heuristic is $h_1$, the number of misplaced tiles. The goal has tiles 1 to 8 in reading order with the blank in the bottom-right corner, and the blank is tried up, down, left and right, keeping the first lowest neighbor. The program ran three instances made by random walks of 10, 20 and 30 moves from the goal, walks that may undo their previous move. It then ran one configuration chosen by hand to show a local minimum.
+
+The 8-puzzle goal differs from the one used here, but the results carry over. Turning the board half a turn and relabeling each tile $t$ as $9 - t$ maps one goal onto the other. The map takes moves to moves and leaves $h_1$ and $h_2$ unchanged, which the script checks on all 181,440 states. It reverses the order in which moves are tried, which matters only for breaking ties; the hand-picked run below is replayed under the submission's own goal and order.
+
+**What the report found.** On 8-queens, one of the five boards was solved, a rate of 20%. The other four stopped with one or two attacking pairs, and the restart loop found a solution on its tenth run. On the 8-puzzle, the 10-move walk happened to end at the goal itself, so the report set it aside as trivial. The 20-move instance fell from 7 misplaced tiles to 5 in two moves and stopped. The 30-move instance, with 6 misplaced tiles, stopped without moving. The configuration chosen to show a local minimum reached the goal instead. One success among the three non-trivial instances gives the report's 33%.
+
+**Replaying the report's boards.** The submitted rule breaks ties in a fixed order, so a run depends only on its starting board. The report lists its five 8-queens boards, so the companion script can replay them exactly. It reproduces all five final boards and final values of $h$ in the report's table. All four boards where the runs stopped have a neighbor of equal $h$. They are plateaus, like 98.6% of the failed runs in the rerun, and a climber allowed sideways moves would have continued from them.
+
+**Why the numbers differ.** Four differences between the submission and the rerun account for the gap, and only the last two matter here.
+
+- *Tie-breaking.* The submission's rule is the rerun's first rule, which solved 14.68% of 30,000 boards without sideways moves, against 14.02% for random ties. Without sideways moves the rule barely matters. With sideways moves it would have mattered a great deal: 32.45% against 94.28%.
+- *Move limits.* The submission stops at the first step that does not improve $h$. A strict descent always ends, because $h$ falls at every move, so no step limit was needed. The rerun's 94% belongs to a different algorithm, one with a budget of 100 sideways moves. The comparable row of the 8-queens table is the one without sideways moves.
+- *Sample size.* One success in five runs is consistent with a true rate of 14.68%. The exact (Clopper–Pearson) 95% interval for one success in five runs is 0.5% to 71.6%. At $p = 0.1468$, exactly one success in five runs has probability 38.9%. The tenth-run restart is also unremarkable: a first success at the tenth run or later has probability $(1 - p)^9 = 24\%$.
+- *Choice of instances.* The 33% on the 8-puzzle is not a rate over random instances. Its one success was the configuration chosen by hand, which is two moves from the goal with $h_1 = 2$. It is one of the states where the heuristic equals the true distance, from which strict descent can succeed. Both random-walk instances that were not trivial stopped, as nearly all do in the rerun at those depths: 0.7% of depth-16 and 0.3% of depth-32 instances were solved under $h_1$ without sideways moves. A walk that may undo its moves also ends nearer the goal than its length suggests, which is how a 10-move walk returned to the goal.
+
+The submission and the rerun agree, then: where they run the same algorithm on comparable instances, the rates differ by no more than five runs can resolve.
 
 ## Worked problem: the assignment
 
