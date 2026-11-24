@@ -99,6 +99,20 @@ class Headers(unittest.TestCase):
         r = client.get('/', headers={'X-Forwarded-Proto': 'https'})
         self.assertEqual(r.headers['Strict-Transport-Security'], 'max-age=31536000')
 
+    def test_www_redirects_to_the_canonical_host(self):
+        r = client.get('/library?q=bm25&x=1', base_url='https://www.omnipedia.tech')
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r.headers['Location'], 'https://omnipedia.tech/library?q=bm25&x=1')
+        r = client.get('/', base_url='http://WWW.omnipedia.tech:80')
+        self.assertEqual((r.status_code, r.headers['Location']), (301, 'https://omnipedia.tech/'))
+        self.assertIn('X-Content-Type-Options', r.headers)   # the redirect still gets the security headers
+        r = client.post('/mcp', base_url='https://www.omnipedia.tech', json={})
+        self.assertEqual((r.status_code, r.headers['Location']), (308, 'https://omnipedia.tech/mcp'))
+
+    def test_other_hosts_are_not_redirected(self):
+        for base in ('https://omnipedia.tech', 'https://omniverse.azurewebsites.net', 'http://localhost'):
+            self.assertEqual(client.get('/', base_url=base).status_code, 200, base)
+
     def test_cdn_files_carry_integrity_hashes(self):
         html = client.get('/').get_data(as_text=True)
         tags = re.findall(r'<(?:script|link)\b[^>]*?(?:src|href)="https?://[^"]+"[^>]*>', html)
