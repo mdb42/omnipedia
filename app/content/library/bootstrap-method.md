@@ -85,7 +85,7 @@ On average the bootstrap gets the standard error about right: the 1,000 estimate
 
 ### Coverage of percentile intervals
 
-A 95% confidence interval should contain the true value in 95% of samples. For the mean of the exponential population, 4,000 samples were drawn at each of four sizes, and two intervals computed from each: the textbook $t$ interval and the bootstrap percentile interval with $B = 2{,}000$.
+A 95% confidence interval should contain the true value in 95% of samples, the property called coverage that [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] defines and checks by simulation. For the mean of the exponential population, 4,000 samples were drawn at each of four sizes, and two intervals computed from each: the textbook $t$ interval and the bootstrap percentile interval with $B = 2{,}000$.
 
 | $n$ | $t$ interval | Bootstrap percentile |
 |---|---|---|

@@ -5,6 +5,8 @@ tags: abstract algebra, groups, cancellation, inverses, laws of exponents, order
 topic: groups
 ---
 
+These rules hold in every group and follow from the four axioms alone. Each element has exactly one inverse, and $ab = e$ already gives $b = a^{-1}$. Elements cancel on the side where they stand. The equations $ax = b$ and $ya = b$ have the unique solutions $a^{-1}b$ and $ba^{-1}$, so every Cayley table is a Latin square (the converse fails). Inversion reverses products, $(a_1 \cdots a_k)^{-1} = a_k^{-1} \cdots a_1^{-1}$, and every bracketing of a product agrees. For all integers $m$ and $n$, $a^m a^n = a^{m+n}$ and $(a^m)^n = a^{mn}$, while $(ab)^n = a^n b^n$ needs $ab = ba$. If $\lvert a \rvert = n$, then $a^k = e$ exactly when $n \mid k$, and $\lvert a^k \rvert = n/\gcd(n, k)$. In a finite group every element has finite order at most $\lvert G \rvert$, and in a direct product $\lvert (g, h) \rvert = \operatorname{lcm}(\lvert g \rvert, \lvert h \rvert)$.
+
 To undo a sequence of moves on a Rubik's cube, the last move is undone first: the inverse of $RU$ is $U'R'$, not $R'U'$. To divide by 2 in the units modulo 9, multiply by 5. To know where the move $RU$ leaves the cube after 100 repetitions, it is enough to know that 105 repetitions restore it. The cube, the units modulo 9 and the permutations of [[symmetric-groups]] obey these rules for different-looking reasons. Do they hold in every group, using nothing but the four axioms?
 
 They do, and each follows from the axioms of [[definition-of-a-group|the definition]] in a few lines. These are the working rules of the subject, used without comment in every later article. Some govern how elements combine, and the rest govern the powers of a single element and its [[definition-of-a-group|order]].

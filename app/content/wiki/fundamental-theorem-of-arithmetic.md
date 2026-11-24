@@ -5,6 +5,8 @@ tags: abstract algebra, number theory, prime numbers, unique factorization, Eucl
 topic: arithmetic-in-the-integers
 ---
 
+Every integer other than $0$ and $\pm 1$ is a product of primes, uniquely up to the order and signs of the factors: each $n > 1$ has one standard form $p_1^{e_1} \cdots p_k^{e_k}$ with positive primes $p_1 < \cdots < p_k$ (Hungerford, 2014, §1.3). Existence needs only well-ordering. Uniqueness rests on Euclid's lemma, that a prime dividing $bc$ divides $b$ or $c$, a property that characterizes the primes in $\mathbb{Z}$. Without it uniqueness fails: in the even integers, $60 = 2 \cdot 30 = 6 \cdot 10$. Prime exponents give divisibility, divisor counts, the gcd and lcm, with $\gcd(m, n) \operatorname{lcm}(m, n) = mn$, and the irrationality of $\log_2 3$ and $\sqrt[n]{p}$. There are infinitely many primes, found by trial division up to $\sqrt{n}$ or by the sieve; $\pi(x)$ is 78,498 at $x = 10^6$.
+
 The number 60 is divisible by 10, and it is the product $4 \cdot 15$. Yet 10 divides neither 4 nor 15. The factors of 10, a 2 and a 5, have been split between the two numbers: the 2 sits in 4 and the 5 in 15. A number that cannot be split this way, because it has no factors to share out, can never divide a product without dividing one of the factors. Those numbers are the primes. This one property of theirs is what makes the factorization of an integer into primes unique.
 
 That last claim, the **fundamental theorem of arithmetic**, is so familiar from school that it can seem to need no proof. Gauss thought otherwise. In the *Disquisitiones Arithmeticae* he stated it as a theorem, remarking that its uniqueness half "is usually assumed tacitly", and wrongly so (Gauss, 1801, art. 16; our translation).

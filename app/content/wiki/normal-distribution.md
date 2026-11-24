@@ -5,6 +5,8 @@ tags: statistics, biostatistics, probability, normal distribution, Gaussian dist
 topic: theoretical-probability-distributions
 ---
 
+The normal density with mean $\mu$ and standard deviation $\sigma$, written here $N(\mu, \sigma)$, is proved to integrate to 1 and to have that mean and variance. A linear change $aX + b$ of a normal variable is $N(a\mu + b, \lvert a\rvert\sigma)$, so every normal probability reduces to the standard normal $\Phi$ through $z = (x - \mu)/\sigma$. On NHANES 2017 to 2018, a normal curve with the sample mean and standard deviation reproduces the heights of 2,517 men (1.61% predicted above 190 cm, 1.55% observed), but not the right-skewed systolic pressures of 5,247 adults (about 20 predicted at 180 mm Hg or more, 95 observed). A normal probability plot tells the two cases apart, and log, reciprocal or Box–Cox transformations reduce the skew. The curve is common because many measurements are sums of small independent contributions.
+
 The 2,517 men examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) have a mean height of 173.53 cm and a standard deviation of 7.684 cm. Suppose all we know about them is these two numbers and the assumption that heights follow a normal curve. That is enough to predict that 1.61% of the men are taller than 190 cm; the data hold 1.55%. It predicts that 66.66% are between 165 and 180 cm, against 67.54% observed, and that the tallest tenth begins at 183.38 cm, against 183.50 cm observed. Two numbers and a curve reproduce the whole distribution of 2,517 measurements.
 
 The same two numbers for systolic blood pressure do much worse. Among 5,247 adults the mean is 126.36 mm Hg and the standard deviation 20.125. The normal curve predicts that 0.38% of adults have a pressure of 180 or more, about 20 people; there are 95. It predicts 9.51% below 100; there are 4.67%. The curve fails for the pressures because they are skewed, with a long upper tail that no normal curve has; the heights show no such departure. A normal probability plot, described below, shows which case a set of measurements is in.
@@ -175,7 +177,7 @@ The heights passed every comparison so far, and blood pressure failed. Every met
 
 {{figure: heights-and-pressures.svg | Histograms of men's heights and of systolic blood pressure for NHANES adults, with the normal density of the same mean and standard deviation. The heights follow the curve closely. Notice that the pressures rise steeply on the left and trail off to the right, so the normal curve puts too much probability below 100 mm Hg and far too little above 170. The jagged bars in the pressure histogram come from readings recorded as even numbers.}}
 
-A histogram with the fitted normal curve overlaid shows gross departures such as skewness or two peaks. But its appearance depends on the choice of bins. And the tails, where departures matter most for inference, are hard to judge on it.
+A histogram with the fitted normal curve overlaid shows gross departures such as skewness or two peaks. But its appearance depends on the choice of bins. [[visualizing-one-feature|Visualizing Data with One Feature]] replaces the bins with a kernel density estimate and shows on 5,444 NHANES adults that the pooled heights of men and women, 14 cm apart on average, still have a single peak. And the tails, where departures matter most for inference, are hard to judge on it.
 
 ### Normal probability plots
 

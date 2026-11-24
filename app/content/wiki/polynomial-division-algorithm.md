@@ -5,6 +5,8 @@ tags: abstract algebra, polynomials, division algorithm, greatest common divisor
 topic: polynomial-arithmetic
 ---
 
+Let $R$ be a commutative ring with identity. If $b(x) \in R[x]$ has a unit as leading coefficient, every $a(x)$ has unique $q(x)$ and $r(x)$ with $a = bq + r$ and either $r = 0$ or $\deg r < \deg b$. Over a field $F$ this holds for every nonzero divisor, and in $\mathbb{Z}[x]$ for every monic one; long division computes it. In $F[x]$ the Euclidean algorithm then gives a unique monic gcd, divisible by every common divisor, Bezout's identity $d = au + bv$, and cancellation: if $a \mid bc$ and $\gcd(a, b) = 1$, then $a \mid c$. For the unit's pair $f = x^4 + x^3 - x^2 - 2x - 2$ and $g = x^4 - 2x^2 - 3x - 2$, $\gcd(f, g) = x^2 + x + 1$ over $\mathbb{Q}$ and every larger field, but modulo 2 it is $x^3 + x^2 + x$.
+
 Divide $a(x) = x^4 + 2x^3 - x + 3$ by $b(x) = 2x^2 + x - 1$, with rational coefficients, by the long division taught in school. The first term of the quotient must turn $2x^2$ into $x^4$, so it is $\tfrac{1}{2}x^2$; subtracting $\tfrac{1}{2}x^2 \cdot b(x)$ leaves $\tfrac{3}{2}x^3 + \tfrac{1}{2}x^2 - x + 3$. Two more steps finish the job, and the outcome is
 
 $$x^4 + 2x^3 - x + 3 = (2x^2 + x - 1)\Big(\tfrac{1}{2}x^2 + \tfrac{3}{4}x - \tfrac{1}{8}\Big) + \Big({-\tfrac{1}{8}}x + \tfrac{23}{8}\Big).$$

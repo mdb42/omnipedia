@@ -5,7 +5,9 @@ tags: statistics, biostatistics, probability, overdispersion, Poisson distributi
 topic: theoretical-probability-distributions
 ---
 
-Iowa recorded a mean of 570.52 deaths a week from all causes over the 313 weeks of 2014 to 2019. A Poisson count has a variance equal to its mean, so the Poisson model allows these weekly counts a variance of 570.52. Their variance is 2,196.66, which is 3.85 times as much. Why do real counts vary more than the Poisson model allows, and what should be done about it? They vary more because the rate behind them is not constant: a count whose rate varies has a variance equal to its mean plus the variance of the rate. The remedies are to model the rate, to scale the variance up, or to use a distribution with one more parameter, the negative binomial.
+Real counts vary more than the Poisson model allows when the rate behind them is not constant: a count whose rate varies has a variance equal to its mean plus the variance of the rate, $\operatorname{Var}(X) = \mu + \operatorname{Var}(\Lambda)$, by the law of total variance. The ratio of variance to mean, $1 + c^2\mu$, then grows with the size of the population. In NCHS weekly deaths for 2014 to 2019, Iowa's cancer deaths fit the Poisson (ratio 0.958) and its all-cause deaths have a ratio of 3.85; over 51 states and other areas the all-cause median is 4.728, and California reaches 35.58. The remedies are to model the rate, to scale the variance up, or to use the negative binomial, a gamma mixture of Poisson counts with variance $\mu + \mu^2/k$.
+
+Iowa recorded a mean of 570.52 deaths a week from all causes over the 313 weeks of 2014 to 2019. A Poisson count has a variance equal to its mean, so the Poisson model allows these weekly counts a variance of 570.52. Their variance is 2,196.66, which is 3.85 times as much. Why do real counts vary more than the Poisson model allows, and what should be done about it?
 
 Counts whose variance exceeds their mean are called overdispersed. [[poisson-distribution|The Poisson Distribution]] proves that a Poisson count has variance equal to its mean, defines the Poisson process with its three assumptions, and gives the test used here, Fisher's index of dispersion, which is referred to the chi-square distribution. This article assumes all three, and the law of total variance of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]].
 
@@ -65,7 +67,7 @@ For all-cause deaths the median ratio is 4.728. It ranges from 1.432 to 35.58 in
 
 Methods that assume Poisson variance understate standard errors, and the confidence intervals for rates from [[crude-rates-and-their-precision|Crude Rates and Their Precision]] become too narrow. ([[asymptotics-of-the-mle|Asymptotics of the Maximum Likelihood Estimator]] works this out for Iowa's all-cause deaths: the Poisson estimate of the mean still converges, and its standard error is too small by a factor of about two.) Three remedies are common:
 
-1. Model the variation in the rate directly, for example by giving each week of the year its own expected value. This is how excess deaths during an epidemic are measured.
+1. Model the variation in the rate directly, for example by giving each week of the year its own expected value. This is how excess deaths during an epidemic are measured. [[poisson-regression|Poisson Regression and Rate Models]] sets up such models: the logarithm of a Poisson count's mean is a linear function of predictors, with the logarithm of the exposure as an offset.
 2. Scale the Poisson variance up by an estimated factor, the ratio of variance to mean.
 3. Use a distribution with an extra parameter.
 

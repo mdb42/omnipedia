@@ -5,6 +5,8 @@ tags: abstract algebra, groups, cosets, Lagrange's theorem, index, Euler's theor
 topic: cosets-and-quotient-groups
 ---
 
+For a subgroup $H$ of a group $G$, the left cosets $gH$ partition $G$ into pieces of exactly $\lvert H \rvert$ elements, and $aH = bH$ exactly when $a^{-1}b \in H$. The right cosets $Hg$ partition $G$ in the same way and are as many, but they need not be the same sets: in the octagon's group $D_8$, $rH \ne Hr$ for $H = \{1, r^4, s, r^4 s\}$. Lagrange's theorem follows: for a finite group, $\lvert G \rvert = [G : H] \cdot \lvert H \rvert$, so the order of every subgroup and of every element divides $\lvert G \rvert$. Hence every group of prime order is cyclic, and Euler's and Fermat's theorems hold. The converse fails: $A_4$, of order 12, has no subgroup of order 6. For a finite group of permutations, $\lvert G \rvert = \lvert Gx \rvert \cdot \lvert G_x \rvert$ (orbit-stabilizer).
+
 The sixteen symmetries of the stop sign's octagon fall into two sets of eight: the rotations $1, r, \ldots, r^7$ and the reflections $s, rs, \ldots, r^7 s$ ([[dihedral-groups]]). The rotations form a subgroup. The reflections do not, but they are a copy of it moved over: multiplying every rotation on the right by $s$ produces every reflection, once each. In $\mathbb{Z}_{36}$ the multiples of 4 form a subgroup of 9 elements. Adding 1, 2 or 3 to each of them produces three more sets of 9, and the four sets fill $\mathbb{Z}_{36}$ without overlap. Each time, a subgroup and its translates cut the group into pieces of the same size. Does every subgroup cut every group this way, and what does that force on the sizes of subgroups?
 
 The translates are called **cosets**, and the answer to the first question is yes. The answer to the second is the first general theorem about finite groups: the order of a subgroup divides the order of the group. That is **Lagrange's theorem**, and it constrains every finite group:
@@ -423,6 +425,7 @@ The order 12 is not what makes the converse hold. The alternating group $A_4$ al
 - When left and right cosets agree, the cosets can be multiplied, and they form a group: [[normal-subgroups-and-quotient-groups]].
 - The cosets of the kernel of a homomorphism are the sets of elements with the same image. Counting them relates the sizes of a group, its kernel and its image: [[first-isomorphism-theorem-for-groups]].
 - The [[rsa-cryptosystem|RSA cryptosystem]] rests on Euler's theorem, here a one-line consequence of Lagrange's theorem in the group $U(n)$.
+- In statistics, an exact [[permutation-tests|permutation test]] compares a statistic over a finite group of transformations of the data. Its $N!$ relabelings of a pooled sample produce each split into groups of $n_1$ and $n_2$ exactly $n_1!\,n_2!$ times, which is the orbit-stabilizer count $N! = \binom{N}{n_1} \cdot n_1!\,n_2!$ for $S_N$ acting on the splits.
 
 ## What we have learned
 

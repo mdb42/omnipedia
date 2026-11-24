@@ -5,6 +5,8 @@ tags: data science, ensembles, majority vote, model averaging, diversity, baggin
 topic: ensemble-techniques
 ---
 
+A majority vote of $B$ classifiers with independent errors, each right with probability $p$, is right with probability $\Pr(\text{Bin}(B, p) > B/2)$. This rises toward 1 as voters are added when $p > 1/2$ and falls toward 0 when $p < 1/2$. If all voters copy one shared vote on a fraction $\rho$ of cases, a correlation of $\rho$, the accuracy cannot exceed $\rho p + 1 - \rho$. For averaged regression predictions the ambiguity decomposition is exact: the average's squared error is the members' average squared error minus their spread around the average. An ensemble therefore beats its best member only when the members disagree by more than they differ in accuracy. On the diabetes study, averaging least squares and 20-nearest neighbors beats both (test MSE 3,008.0); adding a depth-3 tree does not.
+
 Five decision stumps are fitted to the Wisconsin breast cancer data (569 tumors, 30 measurements of cell nuclei in images of fine-needle aspirates; Wolberg, Mangasarian, Street and Street, 1993), each allowed a single question about one of those measurements. Tested on 171 tumors held out from training, the best two, which ask about the worst concave points and the worst area, are right 90.1% and 90.6% of the time. The other three, on texture, smoothness and compactness, manage between 70.2% and 74.9%. Asked to vote, with the majority deciding, the five stumps are right 88.9% of the time: better than their average member, but worse than their best. Weighted so that the stronger stumps count for more, the same five votes are right 91.8% of the time, better than any one of them.
 
 An **ensemble model** combines the predictions of several models, called **base models** or members, into one prediction. The example shows both sides of the idea. A combination can outperform every model in it, and it can also be dragged down by its weaker members. Which happens depends on how accurate the members are, how their errors relate to each other, and how they are combined. This article works out those conditions, for votes and for averages, and introduces the three families of methods that build ensembles on purpose: [[bagging]], [[boosting]] and [[stacking]].
@@ -17,7 +19,7 @@ The members can be the same kind of model fitted to different versions of the da
 
 ## Why a vote can beat its voters
 
-Suppose $B$ classifiers each predict a two-class outcome correctly with probability $p$, and suppose, for the moment, that their errors are **independent**: whether one is right on a given case says nothing about whether another is. The number of correct votes $S$ on a case then has a binomial distribution, $S \sim \text{Bin}(B, p)$, and with $B$ odd the majority is right when $S > B/2$:
+Suppose $B$ classifiers each predict a two-class outcome correctly with probability $p$, and suppose, for the moment, that their errors are **independent**: whether one is right on a given case says nothing about whether another is. The number of correct votes $S$ on a case then has a binomial distribution, $S \sim \text{Bin}(B, p)$, whose probabilities [[binomial-distribution|The Binomial Distribution]] derives by counting, and with $B$ odd the majority is right when $S > B/2$:
 
 $$\Pr(\text{majority correct}) = \sum_{k = (B+1)/2}^{B} \binom{B}{k} p^k (1 - p)^{B - k}.$$
 

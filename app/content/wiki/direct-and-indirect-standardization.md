@@ -5,6 +5,8 @@ tags: statistics, biostatistics, epidemiology, age adjustment, direct standardiz
 topic: rates-and-standardization
 ---
 
+A directly standardized rate, $\text{DSR} = \sum_i w_i r_i$, applies a population's age-specific rates $r_i$ to fixed standard weights $w_i$, so populations compared this way differ only in their rates. A population lower at every age has the lower DSR under every standard (proved here), a guarantee the crude rate lacks: from 2007 to 2013 every U.S. age-specific rate fell, and the adjusted rate fell 5.6% while the crude rate rose 2.1%. The standard sets the level (715.25 per 100,000 in 2019 on the 2000 standard, 387.4 on the 1940 one) and, when rates move both ways, the size and even direction of a trend. Under a Poisson model, $\operatorname{SE}(\text{DSR}) = \sqrt{\sum_i w_i^2 d_i/n_i^2}$; in simulated populations of 2,000, normal intervals covered 92.8% and Fay and Feuer's gamma intervals 97.2%.
+
 Maine's crude death rate in 2021 was 49% above Alaska's. But the National Center for Health Statistics (NCHS) publishes a second death rate for every state each year, the age-adjusted rate, and by that rate Alaska's mortality is the higher. Which comparison should we believe, and how is the second rate made? For comparing the risk of death at the same ages, the second: it is made by applying each state's death rates at each age to one agreed population, so that the states differ only in their rates. Here are both rates for four states (Murphy et al., 2024, Table 17).
 
 | State | Deaths | Crude rate | Age-adjusted rate | Share aged 65 and over |

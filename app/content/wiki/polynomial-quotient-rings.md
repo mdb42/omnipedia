@@ -5,6 +5,8 @@ tags: abstract algebra, polynomials, quotient rings, congruence classes, complex
 topic: polynomial-congruence-and-field-extensions
 ---
 
+For a field $F$ and $p(x) \in F[x]$ of degree $d \ge 1$, the congruence classes modulo $p(x)$, added and multiplied through representatives, form a commutative ring with identity, $F[x]/(p(x))$: the operations are well defined, the ring contains a copy of $F$, and each element is $a_0 + a_1\alpha + \cdots + a_{d-1}\alpha^{d-1}$ for unique $a_i \in F$, where $\alpha = [x]$ satisfies $p(\alpha) = 0$. Over a field with $q$ elements the ring has $q^d$ elements. Evaluation at a root identifies $\mathbb{R}[x]/(x^2 + 1)$ with $\mathbb{C}$ and $\mathbb{Q}[x]/(x^2 - 2)$ with $\mathbb{Q}(\sqrt 2)$. A class $[h]$ is a unit exactly when $\gcd(h, p) = 1$, with the inverse given by Bezout's identity, and every other nonzero class is a zero divisor. For example, $\mathbb{Z}_3[x]/(x^4 + x^3 + 2x^2 + x + 1)$ has 48 units and 32 zero divisors.
+
 Multiply $3 + 2i$ by $1 - 4i$ by the usual rules: expand, and replace $i^2$ by $-1$.
 
 $$(3 + 2i)(1 - 4i) = 3 - 12i + 2i - 8i^2 = 11 - 10i.$$

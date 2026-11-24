@@ -5,6 +5,8 @@ tags: data science, classification, evaluation, ROC curve, AUC, calibration, cla
 topic: evaluating-model-performance
 ---
 
+On 190 held-out masses from the Wisconsin breast-biopsy data (prevalence 37.4%), a three-feature logistic regression at the cutoff 0.5 has sensitivity 0.831, specificity 0.958 and precision 0.922. For accurate probabilities the cost-minimizing cutoff is $c_{\mathrm{FP}}/(c_{\mathrm{FP}} + c_{\mathrm{FN}})$. The AUC is the probability that a random positive case outscores a random negative one, ties counting half: 0.781 for the 23 Challenger flights, worked by hand, and 0.964 for the biopsy model. Sensitivity, specificity and the ROC curve do not depend on prevalence; precision does, and at 1% prevalence the same classifier's would fall to 0.167 if its behavior within each class carried over. The AUC ignores calibration: naive Bayes ranks the masses as well (AUC 0.974) but makes 15 of its 18 errors with probabilities below 0.01 or above 0.99.
+
 A fine-needle aspirate draws a few cells from a breast mass, and a digitized image of them yields measurements of the cell nuclei: their size, the variation in their gray levels, the smoothness of their outlines. A logistic regression on three of those measurements turns them into a probability that the mass is malignant. The probability is not yet a decision. To act on it, the probability is compared with a **cutoff**, and every choice of cutoff trades one kind of mistake for another: telling a patient with cancer that the mass looks benign, or sending a patient with a benign mass for further procedures.
 
 This article covers the measures used to judge such a classifier. The Academics section's [[classification-evaluation|Evaluating Classifiers]] already treats precision, recall and F1 for text classification, with micro- and macro-averaging over many categories, and the precision-recall trade-off; those are summarized here and not repeated. The focus is on what that article does not cover: the full confusion matrix read in both directions, the vocabulary of medicine and diagnostic testing, choosing a cutoff from costs, ROC curves and the area under them, the effect of how common the positive class is, and whether the probabilities themselves can be believed. (The uncertainty of such measures on a test set is the subject of the [[statistics-of-model-evaluation|Statistics of Model Evaluation]] unit.)
@@ -119,7 +121,7 @@ The bracket pairs each of the $b$ negatives at $v$ with every positive scored ab
 
 $$\mathrm{AUC} = \frac{87.5}{112} = 0.781,$$
 
-the same value as the trapezoid area under the curve and as scikit-learn's `roc_auc_score`. This count is the Mann-Whitney $U$ statistic divided by the number of pairs, which is why the AUC is also called the concordance or $c$ statistic.
+the same value as the trapezoid area under the curve and as scikit-learn's `roc_auc_score`. This count is the Mann-Whitney $U$ statistic divided by the number of pairs, which is why the AUC is also called the concordance or $c$ statistic. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] proves the same identity for a screening test on NHANES adults and gives the AUC's standard error by the methods of Hanley and McNeil and of DeLong and by the bootstrap.
 
 {{figure: roc.svg | Left: the ROC curve of the 23 Challenger flights, ranked by temperature, with three cutoffs labeled; the shaded area is the AUC, 0.781. Right: the logistic model on the 190 test masses, AUC 0.964, with the cutoffs 0.5, 0.31 (Youden, chosen on the training set) and 0.1 marked. The dotted diagonal is a classifier that ignores its input.}}
 
@@ -137,7 +139,7 @@ The AUC has three properties worth keeping in mind:
 
 The **prevalence** $\pi$ is the proportion of positive cases in the population where the classifier is used. The test set has $\pi = 0.374$, because the data come from masses that had already been referred for aspiration. Sensitivity and specificity are properties of the classifier on each class. Precision is not, and Bayes' rule shows how it depends on prevalence. Among all cases, a fraction $\pi \cdot \text{sensitivity}$ are true positives and a fraction $(1 - \pi)(1 - \text{specificity})$ are false positives, so
 
-$$\text{precision} = \frac{\pi \cdot \text{sensitivity}}{\pi \cdot \text{sensitivity} + (1 - \pi)(1 - \text{specificity})},$$
+$$\text{precision} = \frac{\pi \cdot \text{sensitivity}}{\pi \cdot \text{sensitivity} + (1 - \pi)(1 - \text{specificity})}.$$
 
 For the NPV the same count runs over the negative calls. A fraction $(1 - \pi)\,\text{specificity}$ of all cases are true negatives and a fraction $\pi\,(1 - \text{sensitivity})$ are false negatives, so
 
@@ -153,7 +155,7 @@ Suppose the same classifier, at the cutoff 0.5 with sensitivity 0.831 and specif
 | 10% | 0.687 | 0.981 | 831 | 378 | 169 |
 | 1% | 0.167 | 0.998 | 83 | 416 | 17 |
 
-At a prevalence of 1%, five of every six masses the classifier flags are benign. Nothing about the classifier changed; the benign masses simply outnumber the malignant ones 99 to 1, so even a 4.2% false positive rate produces five times as many false alarms as true detections. At the same time the NPV approaches 1, so a negative result becomes very reassuring. This is the base-rate effect familiar from screening tests, and it is why a test's predictive values must be quoted for a population.
+At a prevalence of 1%, five of every six masses the classifier flags are benign. Nothing about the classifier changed; the benign masses simply outnumber the malignant ones 99 to 1, so even a 4.2% false positive rate produces five times as many false alarms as true detections. At the same time the NPV approaches 1, so a negative result becomes very reassuring. This is the base-rate effect familiar from screening tests, and it is why a test's predictive values must be quoted for a population. [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] shows the same effect for HbA1c screening at prevalences from 0.5% to 50%.
 
 The same reweighting can be applied to the whole curve, by giving each benign test mass a weight that brings the prevalence down to 10% or 1%. The ROC curve and its AUC of 0.964 are unchanged, since both axes are computed within one class. The **precision-recall curve**, which plots precision against recall for every cutoff, changes a great deal:
 
@@ -200,7 +202,7 @@ The problems extend the article on its two datasets, the 190 test masses and the
 
 $$\pi^{*} = \frac{1 - \text{specificity}}{\text{sensitivity} + (1 - \text{specificity})} = \frac{5/119}{59/71 + 5/119} = \frac{355}{7{,}376} = 0.0481.$$
 
-Below a prevalence of 4.8%, more than half of the flagged masses are benign; at 1% the precision is 0.167, as the table showed. The same condition can be read through odds: the posterior odds of malignancy after a positive call are the prior odds $\pi/(1 - \pi)$ times the **positive likelihood ratio** $\text{sensitivity}/(1 - \text{specificity}) = 7{,}021/355 = 19.78$. A positive call multiplies the odds by about 20, so it brings them to even only from prior odds of about 1 to 20, which is the threshold above. A classifier's likelihood ratios, unlike its predictive values, can be carried from one population to another, on the same assumption the prevalence table made: that its behavior within each class does not change.
+Below a prevalence of 4.8%, more than half of the flagged masses are benign; at 1% the precision is 0.167, as the table showed. The same condition can be read through odds: the posterior odds of malignancy after a positive call are the prior odds $\pi/(1 - \pi)$ times the **positive likelihood ratio** $\text{sensitivity}/(1 - \text{specificity}) = 7{,}021/355 = 19.78$ ([[likelihood-ratios-for-diagnostic-tests|Likelihood Ratios for Diagnostic Tests]] proves this odds form of Bayes' theorem). A positive call multiplies the odds by about 20, so it brings them to even only from prior odds of about 1 to 20, which is the threshold above. A classifier's likelihood ratios, unlike its predictive values, can be carried from one population to another, on the same assumption the prevalence table made: that its behavior within each class does not change.
 
 **Problem 2 (why balanced class weights move the intercept by $\ln(238/141)$).** The body found that `class_weight='balanced'` raised the fitted intercept by 0.5211, close to $\ln(238/141) = 0.5235$, and that the weighted model at the cutoff 0.5 behaves like the unweighted model at the cutoff 0.372. Derive both facts.
 

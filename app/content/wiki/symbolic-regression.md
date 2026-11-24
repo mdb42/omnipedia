@@ -5,6 +5,8 @@ tags: evolutionary computation, genetic programming, symbolic regression, model 
 topic: genetic-programming
 ---
 
+Symbolic regression searches for a formula's structure and constants together, and sees only the sample points. A conventional genetic programming (GP) system (population 500, tournaments of 7, at most 50 generations, seeds 0 to 29) solved the course's quadratic $x^2 + x + 1$ on 21 points in 14 of 30 runs and Koza's quartic on 20 points in 10, at a computational effort of 63,000 and 168,000 evaluations. Linear scaling sets the best slope $b = \mathrm{Cov}(y, p)/\mathrm{Var}(p)$ and offset of a program's output $p$ in one pass. Hits are not equality: only five of the ten successful quartic programs were exact on $[-2, 2]$. With Gaussian noise of standard deviation 0.1, selection replaced the true law in 10 of the 14 runs that had found it.
+
 Twenty-one measurements of an unknown quantity $y$, at inputs $x = -1.0, -0.9, \dots, 1.0$, lie on a smooth curve. Ordinary regression begins by choosing a form for that curve, say a line $y = a + bx$ or a parabola $y = a + bx + cx^2$, and then finds the best coefficients. If the form is wrong, the fit is poor, and the analyst tries another form by hand. A search can find the form itself from the 21 points alone. In 30 attempts, the system run in this article returns exactly $x^2 + x + 1$ nine times, and five more times a program within 0.01 of it at every point. A formula found this way has been checked only at its sample points. Later sections show evolved programs that fit every sample point of their problem and are far from the target outside the sampled interval.
 
 **Symbolic regression** removes the first step of ordinary regression. It searches for the formula itself, its structure and its constants together, among all expressions that can be built from a given set of operations (Poli, Langdon and McPhee, 2008, §12.2). For the 21 points above the answer might be $x^2 + x + 1$, and a symbolic regression system should be able to say so in those terms. It was one of the earliest applications of [[genetic-programming|genetic programming]] (GP) (Koza, 1992), and it is still widely studied (Poli, Langdon and McPhee, 2008, §12.2). Expressions are [[program-trees-in-genetic-programming|program trees]], such as `(+ (* x x) (+ x 1))`, evolved with the operators of [[gp-initialization-and-variation|initialization and variation in genetic programming]].
@@ -59,7 +61,7 @@ Setting the derivative to zero gives $\sum_i (p_i - \bar{p})(y_i - \bar{y}) = b 
 
 $$b = \frac{\sum_i (y_i - \bar{y})(p_i - \bar{p})}{\sum_i (p_i - \bar{p})^2},$$
 
-the covariance of target and output divided by the variance of the output. (If the program is constant, $b$ is undefined, and $a = \bar{y}$ is the best that can be done.) Both are computed in one pass over the cases, so scaling adds almost nothing to the cost of evaluation.
+the covariance of target and output divided by the variance of the output. This is the least-squares slope of [[simple-linear-regression|simple linear regression]], with the program's output in the role of the predictor. (If the program is constant, $b$ is undefined, and $a = \bar{y}$ is the best that can be done.) Both are computed in one pass over the cases, so scaling adds almost nothing to the cost of evaluation.
 
 **Example (which shapes scaling can complete).** Of the three programs $x(x+1)$, $x^2$ and $x + 1$, linear scaling turns only $x(x+1)$ into the quadratic exactly. That program is the target minus 1. The script `tools/experiments/evolution/sr_worked.py` computes the scaling for all three on the 21 cases, where $\bar{y} = 1.3667$ (rounded to four decimals):
 
@@ -257,7 +259,7 @@ The dotted line is the useful reference. Everything gained below it in the left 
 
 The remedies are those of any learning method.
 
-- **Separate data.** A [[training-validation-and-test-sets|training set]] is used for fitness, and a separate set is used to choose among programs and to report results. A third set is held back when the second has been used for selection.
+- **Separate data.** A [[training-validation-and-test-sets|training set]] is used for fitness, and a separate set is used to choose among programs and to report results. A third set is held back when the second has been used for selection. When data are scarce, [[cross-validation|cross-validation]] rotates which part is held out, so that every point serves for both fitting and checking.
 - **Simpler programs.** In GP this means some form of parsimony pressure on size, one motivation for the size-control methods in [[bloat-in-genetic-programming|bloat in genetic programming]]. Such methods trade some training accuracy for simpler models and are tuned on held-out data.
 
 ## Modern symbolic regression

@@ -5,6 +5,8 @@ tags: statistics, biostatistics, epidemiology, relative risk, risk ratio, odds r
 topic: probability
 ---
 
+With risks $p_1$ among the exposed and $p_2$ among the unexposed, $\text{OR} = \text{RR}\,(1 - p_2)/(1 - p_1)$. So the odds ratio is always farther from 1, and approximates the relative risk only when both risks are small: at a relative risk of 2 it is 2.020 for $p_2 = 0.01$ but 2.250 for $p_2 = 0.10$. The article proves that a case-control study estimates the odds ratio, since the exposure and disease odds ratios are equal, and that no calculation on its data can estimate the relative risk unless the odds ratio is 1. Among 5,107 NHANES adults, obesity gives a diabetes risk difference of 0.091, relative risk 1.794 and odds ratio 2.000; 30 simulated case-control studies recover the odds ratio (median 2.063 with one control per case, 2.043 with three).
+
 Of the 2,099 obese adults in this unit's NHANES population, 432 have been diagnosed with diabetes, a share of 0.2058. Of the 3,008 adults who are not obese, 345 have, a share of 0.1147. The comparison can be stated in three ways:
 
 - obese adults have diabetes 9.1 percentage points more often;

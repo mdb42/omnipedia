@@ -5,6 +5,8 @@ tags: data science, neural networks, artificial neuron, perceptron, logistic reg
 topic: artificial-neural-networks
 ---
 
+An artificial neuron computes $a = g(\mathbf{w}^{\mathsf{T}}\mathbf{x} + b)$. Whatever its activation $g$, it is a linear classifier with the hyperplane $\mathbf{w}^{\mathsf{T}}\mathbf{x} + b = 0$ as its boundary, and with a sigmoid $g$ and maximum likelihood weights it is exactly logistic regression. On two standardized measurements of the 569 Wisconsin breast tumors, mean radius and mean texture, the fitted neuron has weights 3.7220 and 0.9374 and bias −0.7076, and classifies 507 tumors correctly (89.1%, a training accuracy). Networks stack such units in layers, and a dense layer has $(n_{\text{in}} + 1)\,n_{\text{out}}$ parameters. Without a nonlinear activation, any number of layers collapses into one linear layer. Two hidden threshold units compute XOR, which no single neuron, and no layered network with one hidden unit, can.
+
 A pathologist has measured the cell nuclei in a fine-needle aspirate of a breast mass. Two of the measurements are the mean radius of the nuclei and their mean texture, the standard deviation of the gray levels inside them. For the first tumor in the Wisconsin diagnostic data (Wolberg, Mangasarian, Street and Street, 1993), these are 17.99 and 10.38. Expressed in standard deviations from the mean of all 569 tumors, they are $x_1 = 1.0971$ and $x_2 = -2.0733$: a large radius and an unusually smooth texture.
 
 A simple rule for judging the tumor multiplies each measurement by a weight, adds the products and a constant, and passes the total through a function that turns it into a number between 0 and 1:

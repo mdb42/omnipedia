@@ -5,6 +5,8 @@ tags: evolutionary computation, genetic algorithms, bin packing, combinatorial o
 topic: genetic-algorithms
 ---
 
+The encoding my CSC 742 assignment specified, a bin label per item, keeps a genetic algorithm far from the optimum. On four instances of 10 to 100 items (0 to 2 kg each, 10 kg boxes; population 20, 50 generations, 30 seeds), it used a median of 2, 8, 17.5 and 42 bins against optima of 2, 3, 6 and 11, fixed by the bound $L_1 = \lceil \sum_i w_i / C \rceil$ and First Fit Decreasing. Labels carry no meaning, so crossover cannot pass on a bin, and the bin count rewards no partial progress. A permutation encoding with a first-fit decoder reached the optimum in every run, as did the best of 1,000 random orders. On harder triplet instances it reached a median of 21 and 42 bins against optima of 20 and 40.
+
 The third assignment in CSC 742 set a bin packing problem in the language of an online shop. Orders weighing between 0 and 2 kg each are to be packed into boxes that hold at most 10 kg, using as few boxes as possible. In the submitted baseline run, the genetic algorithm's best packing of 100 items used 42 boxes, and the report observed that its packings used "nearly 4x more bins than necessary". The operators were standard and the constraint simple. The gap came from the encoding and the objective that the assignment specified, not from the instances, as the sections below show.
 
 The assignment fixed most of the design:
@@ -183,7 +185,7 @@ It then shuffles all the items together. The total weight is then exactly $N/3$ 
 
 Here FFD is far from the optimum, the permutation GA improves on it substantially, and neither reaches the optimum in any run. On the 120-item instance the best of the GA's 50 random initial orders already gives a median of 44 bins, three fewer than FFD. Evolution then gains two more bins over 200 generations, most of the way in two steps (the right panel of the convergence figure above).
 
-Falkenauer's (1996) **grouping genetic algorithm** was designed for problems of this kind. It is a GA "heavily modified to suit the structure of grouping problems", in which the genes represent groups, here bins, so that the operators can pass on whole bins. He combined it with a local optimization inspired by the dominance criterion of Martello and Toth, and reports that the combination outperformed both of its components. Building that representation is the natural next step for this experiment.
+Falkenauer's (1996) **grouping genetic algorithm** was designed for problems of this kind. It is a GA "heavily modified to suit the structure of grouping problems", in which the genes represent groups, here bins, so that the operators can pass on whole bins. He combined it with a local optimization inspired by the dominance criterion of Martello and Toth, and reports that the combination outperformed both of its components. Building that representation is the natural next step for this experiment. Another line of work evolves the packing rule instead of a packing. FunSearch evolved heuristics for online bin packing, where items arrive one at a time, that used fewer bins than first fit and best fit on the OR-Library datasets; [[alphaevolve-llm-guided-evolution|LLM-guided evolution]] describes it.
 
 ## Lessons
 

@@ -5,6 +5,8 @@ tags: abstract algebra, number theory, integers, division algorithm, well-orderi
 topic: arithmetic-in-the-integers
 ---
 
+For any integer $a$ and any positive integer $b$, there are unique integers $q$ and $r$ with $a = bq + r$ and $0 \le r < b$ (Hungerford, 2014, Theorem 1.1). Existence follows from the well-ordering principle and uniqueness from the width of the window, so any window of $b$ consecutive integers would serve equally well. The quotient is $q = \lfloor a/b \rfloor$, even for negative $a$; Python's `//` and `%` agree with the theorem for $b > 0$, while C truncates toward zero. Two integers leave the same remainder on division by $n$ exactly when their difference is a multiple of $n$. So sums and products can be reduced to small remainders: a perfect square ends only in 0, 1, 4, 5, 6 or 9, and $7^{2026}$ ends in 9.
+
 A hundred eggs are packed into cartons of twelve. Eight cartons fill up and four eggs are left over, which is the statement
 
 $$100 = 12 \cdot 8 + 4.$$
@@ -122,7 +124,7 @@ The floor formula raises a practical question: do computers use it? Programming 
 - The C standard specifies that integer division discards the fractional part of the exact quotient. The standard's footnote calls this "truncation toward zero", and it requires `(a/b)*b + a%b` to equal `a` (ISO/IEC 9899:2011, §6.5.5).
 - Python's `//` applies the floor to the exact quotient, and its `%` returns a result "with the same sign as its second operand" (Python Language Reference, §6.7).
 
-Both satisfy $a = bq + r$. They differ in which $q$ they choose, and therefore in the sign of $r$.
+Both satisfy $a = bq + r$. They differ in which $q$ they choose, and therefore in the sign of $r$. [[python-data-types|Python Data Types]] meets the same convention from the programming side, where `-7 // 2` is $-4$ and `-7 % 2` is 1, tied together by the identity `x == (x//y)*y + (x%y)`.
 
 | $a$ | $b$ | Python `a // b, a % b` | C `a / b, a % b` | Theorem, $0 \le r < \lvert b \rvert$ |
 |---|---|---|---|---|

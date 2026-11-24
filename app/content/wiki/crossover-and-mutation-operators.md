@@ -5,6 +5,8 @@ tags: evolutionary computation, genetic algorithms, crossover, mutation, represe
 topic: genetic-algorithms
 ---
 
+On bit strings of length $L$, one-point crossover separates two fixed positions a distance $\delta$ apart with probability $\delta/(L-1)$, two-point crossover with $\delta(L-1-\delta)/\binom{L-1}{2}$, and uniform crossover with $1/2$ at any distance. On 100-bit OneMax (population 50, 300 generations, 30 seeds, no elitism), bit-flip mutation at $0.5/L$ or $1/L$ reached the optimum in every run, no mutation stalled at a median best of 88, and $2/L$ or more settled into a mutation-selection balance below the optimum (median 91 at $2/L$, 68 at $10/L$). Simulated binary crossover places two children symmetrically about the parents' mean, most often near the parents, with a spread that shrinks as the population converges. On permutations, PMX keeps positions, OX relative order, and CX a parent's position for every value.
+
 Cut two permutations of the cities 1 to 9 at the same point and swap their tails, as one-point crossover does with bit strings:
 
     parents   1 2 3 | 4 5 6 7 8 9      9 3 7 | 8 2 6 5 1 4
@@ -335,7 +337,7 @@ Each of these turns a permutation into another permutation. Applied to 1 2 3 4 5
 - **Inversion** reverses a segment. Reversing positions 2 to 5 gives 1 5 4 3 2 6 7 8 9.
 - **Scramble** shuffles a segment. One possible result for positions 2 to 5 is 1 4 2 5 3 6 7 8 9.
 
-**Example (edges changed by a swap and by an inversion).** Read each result as a closed tour. The inversion of positions 2 to 5 changes fewer edges than the swap of positions 2 and 5. It removes only the edges 1-2 and 5-6 at the ends of the segment and adds 1-5 and 2-6; the edges inside are the same pairs, traversed backward. The swap removes four edges (1-2, 2-3, 4-5 and 5-6) and adds four (1-5, 5-3, 4-2 and 2-6). For a symmetric tour, inversion is a small change in the sense that matters. It is the 2-opt move of [[hill-climbing|hill climbing]].
+**Example (edges changed by a swap and by an inversion).** Read each result as a closed tour. The inversion of positions 2 to 5 changes fewer edges than the swap of positions 2 and 5. It removes only the edges 1-2 and 5-6 at the ends of the segment and adds 1-5 and 2-6; the edges inside are the same pairs, traversed backward. The swap removes four edges (1-2, 2-3, 4-5 and 5-6) and adds four (1-5, 5-3, 4-2 and 2-6). For a symmetric tour, inversion is a small change in the sense that matters. It is the 2-opt move of [[hill-climbing|hill climbing]]. The same move drives the simulated annealing and tabu search examples on the TSPLIB instance kroA100 and its first 12 cities in [[escaping-local-optima|escaping local optima]].
 
 The counts in the example are the general ones. A swap changes the two edges on either side of each swapped value, at most four. An insert changes at most three: the two beside the moved value's old place merge into one, and one edge at the new place splits into two. The move of 5 above removes 4-5, 5-6 and 2-3 and adds 4-6, 2-5 and 5-3. Both operators leave the relative order of all the other values unchanged. An inversion changes at most the two edges at the ends of its segment (none, for example, when the segment is the whole tour but one city), and it reverses the order inside the segment. Scramble preserves only the values outside the segment.
 

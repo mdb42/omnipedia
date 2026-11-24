@@ -5,6 +5,8 @@ tags: abstract algebra, rings, integral domains, fields, cancellation, zero divi
 topic: rings
 ---
 
+An **integral domain** is a commutative ring with identity $1 \neq 0$ in which $ab = 0$ forces $a = 0$ or $b = 0$; a **field** is one in which every nonzero element is also a unit. Every field is an integral domain. A commutative ring with $1 \neq 0$ is an integral domain exactly when nonzero factors cancel ($ab = ac$ with $a \neq 0$ gives $b = c$), and there $x^2 = 1$ has no solutions besides $\pm 1$. Every finite integral domain is a field, though $\mathbb{Z}$ shows that an infinite one need not be. For a prime $p$, the Gaussian integers modulo $p$, $\mathbb{Z}_p[i]$, form a field exactly when $-1$ has no square root in $\mathbb{Z}_p$; for odd $p$ that means $p \equiv 3 \pmod 4$. So $\mathbb{Z}_3[i]$ is a field with nine elements and $\mathbb{Z}_5[i]$ is not.
+
 The equation $x^2 = 1$ has two solutions in $\mathbb{Z}_{13}$, namely 1 and 12, but eight in $\mathbb{Z}_{24}$, as [[modular-arithmetic|the integers modulo $n$]] showed. School algebra solves it by factoring: $(x - 1)(x + 1) = 0$, so $x - 1 = 0$ or $x + 1 = 0$, and $x = \pm 1$. The second step, from a product equal to 0 to a factor equal to 0, is a property of the number system and not of algebra in general. The rings in which that step works have a name, and so do the rings in which division is possible as well.
 
 Counting the solutions in four rings shows how much depends on the step.

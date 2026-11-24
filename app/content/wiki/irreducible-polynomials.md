@@ -5,6 +5,8 @@ tags: abstract algebra, polynomials, irreducible polynomials, unique factorizati
 topic: polynomial-arithmetic
 ---
 
+Over a field $F$, a nonconstant polynomial is irreducible exactly when it is not a product of two polynomials of lower degree. Irreducibles behave like primes: they satisfy Euclid's lemma, and every nonconstant $f$ is $c\,p_1 \cdots p_r$, with $c$ its leading coefficient and monic irreducibles $p_i$ unique up to order. An element $c$ is a root exactly when $x - c$ divides $f$, so degree $n$ allows at most $n$ roots (in $\mathbb{Z}_{15}$, which is not a field, $5x$ has five), and $x^p - x = \prod_{a \in \mathbb{Z}_p}(x - a)$. In degrees 2 and 3, irreducible means without roots. Over $\mathbb{Q}$, the rational root test, Gauss's lemma, Eisenstein's criterion and reduction modulo a prime settle many cases. Over $\mathbb{C}$ only degree 1 is irreducible; over $\mathbb{R}$, also quadratics with $b^2 - 4ac < 0$.
+
 The running example of this unit,
 
 $$f(x) = x^4 + x^3 - x^2 - 2x - 2,$$

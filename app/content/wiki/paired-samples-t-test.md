@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, paired t test, crossover tr
 topic: comparison-of-two-means
 ---
 
+For $n$ pairs, the paired $t$-test is the one-sample $t$-test on the within-pair differences: $t = (\bar{d} - \delta)/(s_d/\sqrt{n})$ on $n - 1$ degrees of freedom, exact when the differences are normal. Its gain comes from the identity $\operatorname{Var}(D) = \sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2$. On Student's ten sleep patients ($r = 0.80$) it gives $t = 4.062$, $p = 0.0028$ and a 95% interval of 0.70 to 2.46 hours; ignoring the pairing gives $p = 0.079$ and an interval that includes zero. On 4,782 NHANES adults' repeated blood pressure readings ($\rho = 0.96$), the unpaired test never rejected in simulation, while the paired test reached power 0.797 with 400 adults. Pairing loses only when the correlation is near zero: below about 0.11 for ten pairs.
+
 Ten patients in a trial of two sleeping drugs each took both drugs, on different nights, and slept on average 1.58 hours more on the second. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] and [[hypothesis-tests-for-a-mean|Hypothesis Tests for a Mean]] treated the ten differences as one sample. They found a 95% interval of 0.70 to 2.46 hours and a two-sided $p$-value of 0.0028. Now analyze the same twenty numbers as if they came from twenty different patients, ten on each drug. The answer becomes $p = 0.079$, with an interval that includes zero. Why should the way a study was run change the analysis of the very same numbers? Because the design decides which variation enters the comparison. Each patient took both drugs, so whatever makes one patient a better sleeper than another cancels from that patient's difference. An analysis that treats the columns as unrelated groups puts that variation back.
 
 The trial was run by Cushny and Peebles (1905), and Student (1908) used its data. Senn and Richardson (1994) discuss its design and how its data were later quoted. A design like this one, where each observation in one sample belongs with exactly one observation in the other, calls for the **paired samples $t$-test**. It is the one-sample $t$-test applied to the within-pair differences. The gap between $p = 0.0028$ and $p = 0.079$ is not a technicality. It is the difference between using the design of a study and ignoring it.
@@ -50,7 +52,7 @@ The identity holds for samples too, with $s_1$, $s_2$ and the sample correlation
 
 $$s_d^2 = s_1^2 + s_2^2 - 2s_{12}, \qquad s_{12} = \frac{1}{n-1}\sum_{i=1}^{n}(x_{i1} - \bar{x}_1)(x_{i2} - \bar{x}_2),$$
 
-and the sample correlation is defined as $r = s_{12}/(s_1 s_2)$, so $s_d^2 = s_1^2 + s_2^2 - 2rs_1s_2$ exactly. For Student's data, with $d_i$ the drug 2 value minus the drug 1 value:
+and the sample correlation is defined as $r = s_{12}/(s_1 s_2)$, so $s_d^2 = s_1^2 + s_2^2 - 2rs_1s_2$ exactly. This $r$ is Pearson's coefficient, whose bounds and tests are proved in [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]]. For Student's data, with $d_i$ the drug 2 value minus the drug 1 value:
 
 | | Drug 1 | Drug 2 | Difference $d_i$ |
 |---|---|---|---|
@@ -120,7 +122,7 @@ The estimate is identical, and only its standard error differs, by a factor of $
 
 The unpaired standard error is not wrong for an experiment with twenty different patients. It is wrong for this one, because it charges the comparison with the variation between patients. Every patient here took both drugs, so that variation never entered the comparison. The unpaired analysis also gets the degrees of freedom wrong in the opposite direction: 18 instead of 9, as if there were twenty independent pieces of information about the drugs rather than ten.
 
-Errors of this kind are easy to make with software, because the paired and unpaired tests take the same two columns of numbers. The information retrieval wiki's [[significance-testing|Significance Testing]] shows the same mistake on a comparison of two search engines over the same queries. There, ignoring the pairing turns $p = 0.001$ into $p = 0.27$.
+Errors of this kind are easy to make with software, because the paired and unpaired tests take the same two columns of numbers. The information retrieval wiki's [[significance-testing|Significance Testing]] shows the same mistake on a comparison of two search engines over the same queries. There, ignoring the pairing turns $p = 0.001$ into $p = 0.27$. [[paired-comparisons-of-models|Paired Comparisons of Models]] applies the same variance identity to two language models scored on the same questions: on HELM's 14,042 MMLU questions, pairing cuts the standard error of the difference from 0.49 to 0.34 percentage points.
 
 Ten patients are one sample. To see what ignoring the pairing does in general, we need a population of pairs whose truth we know.
 
@@ -139,7 +141,7 @@ The correlation between the two readings is 0.9584. In this population the first
 - 15.8% have identical readings (the readings are recorded in steps of 2 mm Hg);
 - 37.5% have a lower first reading.
 
-The difference is small next to the variation between people, a standard deviation of about 19.5 mm Hg for a single reading. But the two readings of one person agree closely, and the variance identity shows how much that matters. Without pairing, the standard deviation of a difference would be $\sqrt{19.65^2 + 19.35^2} = 27.58$ mm Hg. With it, the standard deviation is 5.63 mm Hg, about one fifth.
+The difference is small next to the variation between people, a standard deviation of about 19.5 mm Hg for a single reading. But the two readings of one person agree closely, and the variance identity shows how much that matters. Without pairing, the standard deviation of a difference would be $\sqrt{19.65^2 + 19.35^2} = 27.58$ mm Hg. With it, the standard deviation is 5.63 mm Hg, about one fifth. [[effect-sizes|Effect Sizes and Standardized Differences]] (Problem 2) measures the same first-minus-third difference on two standardized scales: about a seventh of a standard deviation of the differences, but only a twenty-fifth of one between people.
 
 ### One study of 40 adults
 

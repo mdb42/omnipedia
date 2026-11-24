@@ -5,6 +5,8 @@ tags: abstract algebra, groups, Cayley's theorem, permutation groups, symmetric 
 topic: groups
 ---
 
+Every group $G$, finite or infinite, is isomorphic to a group of permutations of its own elements: $g \mapsto \lambda_g$, with $\lambda_g(x) = gx$, is a one-to-one homomorphism into $\mathrm{Sym}(G)$, the left regular representation. So a group of order $n$ is isomorphic to a subgroup of $S_n$. In a finite group, if $g$ has order $m$, then $\lambda_g$ is $\lvert G \rvert / m$ disjoint $m$-cycles. It therefore fixes nothing when $g \neq e$, $m$ divides $\lvert G \rvert$, and $\operatorname{sgn}(\lambda_g) = (-1)^{(m-1)\lvert G \rvert / m}$. For example, $U(9)$ becomes the cyclic group of one 6-cycle in $S_6$, and $D_8$ lies in $A_{16}$. The representation is wasteful: a faithful action on a smaller set often suffices, as for $D_8$ in $S_8$, and $U(9)$ fits in $S_5$ but not in $S_4$.
+
 Multiplying every element of $U(9)$ by 2 rearranges them:
 
 $$1, 2, 4, 5, 7, 8 \quad \longmapsto \quad 2, 4, 8, 1, 5, 7.$$

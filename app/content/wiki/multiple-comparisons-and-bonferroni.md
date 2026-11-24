@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, multiple comparisons, Bonfe
 topic: analysis-of-variance
 ---
 
+Among $k$ groups of 10 with equal means, unadjusted pairwise $t$-tests at 0.05 found a false difference in 19.7% of samples for $k = 4$ and 49.4% for $k = 8$ (30 seeds of 10,000). Testing each of $m$ comparisons at $\alpha/m$ (Bonferroni) holds the family-wise error rate to $\alpha$ under any dependence. Holm's step-down version rejects at least as much with the same guarantee; Tukey's studentized range gives exact simultaneous intervals for all pairs of equal-sized groups. A significant $F$ test protects only when all means are equal: with eight groups in two clusters, $F$-gated unadjusted tests erred in 35.6% of samples. On four NHANES age groups, all three find only the oldest group differing from the two youngest; protection roughly halves average power.
+
 The [[one-way-anova|one-way analysis of variance]] of systolic blood pressure in four NHANES age groups, 10 adults from each, gave $F = 5.716$ on 3 and 36 degrees of freedom, $p = 0.0026$. The four population means are not all equal, and that is all the $F$ test says. It does not say whether the oldest group differs from each of the others, or whether the three younger groups differ among themselves. Four groups make six pairs, and each pair can be tested. But six tests, each with a 5% chance of a false alarm, have together a much larger chance of producing at least one. How do we test all six pairs without letting the false alarms multiply? By testing each pair at a stricter level, chosen so that the chance of any false alarm in the whole set stays at 5%.
 
 **Multiple comparison procedures** do this. They control the error rate of the whole set of comparisons rather than of each one. This article is the course's home of that error rate, the family-wise error rate, and of the Bonferroni correction that controls it.
@@ -383,7 +385,7 @@ print(bonferroni(p))   # 0.003, 0.015, 0.0768, 1, 1, 1
 print(holm(p))         # 0.003, 0.0125, 0.0512, 0.7044, 1, 1
 ```
 
-The $p$-values in the last lines are the rounded ones from the table, so the adjusted values differ from the table's in the last digit. The function `tukey_hsd` uses the Tukey–Kramer form when the group sizes differ and the Games–Howell procedure with `equal_var=False`. In R, `p.adjust(p, method = "holm")` and `TukeyHSD` do the same. Every number in this article is computed by `tools/experiments/applied-statistics/multiple-comparisons-and-bonferroni.py` in the site's repository, which implements the studentized range distribution by numerical integration and was checked against scipy 1.17.1.
+The $p$-values in the last lines are the rounded ones from the table, so the adjusted values differ from the table's in the last digit. The function `tukey_hsd` uses the Tukey–Kramer form when the group sizes differ and the Games–Howell procedure with `equal_var=False`. In R, `p.adjust(p, method = "holm")` and `TukeyHSD` do the same. In statsmodels, `multipletests` applies the Holm–Šidák procedure unless a method is named; [[statistical-inference|Inferential Statistics in Python]] covers that default, and finds that 14 uncorrected tests on random labels report a difference 43% of the time. Every number in this article is computed by `tools/experiments/applied-statistics/multiple-comparisons-and-bonferroni.py` in the site's repository, which implements the studentized range distribution by numerical integration and was checked against scipy 1.17.1.
 
 ## References
 

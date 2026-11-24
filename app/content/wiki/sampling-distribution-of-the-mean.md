@@ -5,6 +5,8 @@ tags: statistics, biostatistics, sampling distribution, sample mean, standard er
 topic: sampling-distributions
 ---
 
+The mean $\bar{X}$ of a random sample of $n$ is centered on the population mean, $E[\bar{X}] = \mu$, with or without replacement. Its standard deviation, the standard error, is $\sigma/\sqrt{n}$ for independent draws and $\frac{\sigma}{\sqrt{n}}\sqrt{(N - n)/(N - 1)}$ for a simple random sample from $N$ without replacement. This article proves all three, checks them on every sample of five NHANES adults, and simulates them on 5,247 blood pressures: means of 25 had standard deviation 4.016 against $\sigma/\sqrt{n} = 4.025$ mm Hg. The correction matters only when the sample is a large share of the population. The estimate $s/\sqrt{n}$ misses the standard error by 30% or more in one sample of 25 in ten. The mean is exactly normal for a normal population, and otherwise its skewness falls as $1/\sqrt{n}$.
+
 A health department measures the systolic blood pressure of 25 adults drawn at random from the population it serves, and reports their mean. Had it drawn a different 25 adults, it would have reported a different mean. So the reported mean is one draw from a whole range of possible means. Where is that range centered, and how wide is it? It is centered on the mean of the population, and its standard deviation is the population's divided by $\sqrt{n}$, here by 5. This article proves both statements.
 
 We can watch the range directly. Treat the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) as the population. Their mean is 126.36 mm Hg. Five samples of 25 drawn from them give (all values in mm Hg):
@@ -43,7 +45,7 @@ $$\bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i$$
 
 is a random variable too, written with a capital letter. The value it takes for one particular sample is $\bar{x}$. The mean and standard deviation of the sampling distribution of $\bar{X}$ are written $\mu_{\bar{X}}$ and $\sigma_{\bar{X}}$.
 
-**How the sample is drawn matters.** In a **simple random sample**, every subset of $n$ people is equally likely to be the sample. Drawn one person at a time, that means each draw is equally likely to be any of the people not yet drawn. This is sampling **without replacement**. If instead each draw is equally likely to be anyone in the population, including people already drawn, the sampling is **with replacement**. Then the draws are independent, each with the population distribution. The two schemes have the same mean, and almost the same standard error when the sample is a small fraction of the population. To see the difference exactly, we need a population small enough to list every sample.
+**How the sample is drawn matters.** In a **simple random sample**, every subset of $n$ people is equally likely to be the sample. Drawn one person at a time, that means each draw is equally likely to be any of the people not yet drawn. This is sampling **without replacement**. If instead each draw is equally likely to be anyone in the population, including people already drawn, the sampling is **with replacement**. Then the draws are independent, each with the population distribution. The two schemes have the same mean, and almost the same standard error when the sample is a small fraction of the population. To see the difference exactly, we need a population small enough to list every sample. (Other designs, such as stratified, systematic and cluster samples, have standard errors of their own; [[data-collection-and-sampling|Data Collection and Sampling]] compares them by simulation on NHANES adults.)
 
 ## Every sample of a small population
 
@@ -205,7 +207,7 @@ That is why a second study's mean falls inside the first study's 95% interval on
 
 **Example (one sample reported two ways).** Sample 1 of the opening table has mean 122.4, standard deviation 17.1 and estimated standard error $17.1/\sqrt{25} = 3.4$ mm Hg. Twenty of its 25 adults lie within one standard deviation of the mean, and only five within one standard error. So a report of "122.4 ± 3.4 mm Hg", read as a description of the adults, would make them look far more alike than they are.
 
-Altman and Bland (2005) make the same distinction for medical papers. To say how widely scattered measurements are, use the standard deviation. The standard error measures the precision of the mean and is used mainly to compute confidence intervals and $P$ values. They also point out that "mean ± value" without saying which value is ambiguous, and cite a review of 88 articles published in 2002 in which 12 did not say. The safe practice is to report the standard deviation to describe data and a confidence interval to describe the precision of a mean, and to label both.
+Altman and Bland (2005) make the same distinction for medical papers. To say how widely scattered measurements are, use the standard deviation. The standard error measures the precision of the mean and is used mainly to compute confidence intervals and $P$ values. They also point out that "mean ± value" without saying which value is ambiguous, and cite a review of 88 articles published in 2002 in which 12 did not say. The safe practice is to report the standard deviation to describe data and a confidence interval to describe the precision of a mean, and to label both. The same distinction separates an effect size from a test statistic: a difference divided by the standard deviation does not grow with the sample, while one divided by the standard error does ([[effect-sizes|Effect Sizes and Standardized Differences]]). Software adds a trap of its own: NumPy's default standard deviation divides by $n$, while scipy's standard error of the mean uses $n - 1$, as [[statistical-inference|Inferential Statistics in Python]] shows on a sample of NHANES adults.
 
 **The estimated standard error has a sampling distribution too.** Over the script's 10,000 samples of 25 (median of 30 seeds), the true standard error is 4.025 mm Hg. The estimates had:
 
@@ -248,6 +250,8 @@ Every statistic computed from a random sample has a sampling distribution, and t
 - **The sample proportion.** A proportion is the mean of observations coded 0 and 1, so it is a special case of this article, with $\mu = p$ and $\sigma^2 = p(1 - p)$. [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]] works it out, including the finite population correction.
 - **The sample variance.** For a normal population, its sampling distribution is a scaled chi-squared distribution, derived in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
 - **The sample median**, treated next.
+
+For a statistic whose sampling distribution has no formula, the bootstrap estimates it from one sample by resampling that sample, the plug-in principle applied to a sampling distribution; [[plug-in-principle|The Plug-In Principle and Why the Bootstrap Works]] proves when this works.
 
 ### The sample median
 

@@ -5,7 +5,9 @@ tags: statistics, biostatistics, descriptive statistics, mean, median, mode, var
 topic: describing-data
 ---
 
-The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree? In short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers. The candidates disagree because the first pair uses the size of every value and the second pair uses only their order.
+The mean $\bar{x}$ uniquely minimizes the sum of squared deviations, since $\sum (x_i - c)^2 = \sum (x_i - \bar{x})^2 + n(\bar{x} - c)^2$, and a median minimizes the sum of absolute deviations. The median, the trimmed mean and the interquartile range resist wild values. On eleven NHANES systolic pressures, entering 170.7 as 1707.0 moves the mean from 126.55 to 266.21 mm Hg and the standard deviation from 23.52 to 478.21, but not the median (120.0) or the interquartile range (32.65). That range is 41.30 by another quartile method. Under $y = a + bx$, centers become $a + b(\cdot)$ and spreads are multiplied by $|b|$. What to report, in short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers.
+
+The systolic blood pressures of the 5,247 adults in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) have a mean of 126.36 mm Hg and a median of 123.33. Their standard deviation is 20.12 and their interquartile range is 24.67. A histogram shows the whole distribution, but a report often has room for two numbers. Which two should it give, and why do the candidates disagree? The candidates disagree because the first pair uses the size of every value and the second pair uses only their order.
 
 The usual two answer two questions. "About how large are the values?" is answered by a **measure of center** (or location). "How much do they vary?" is answered by a **measure of spread** (or scale, or dispersion). Each question has several reasonable answers, and each answer is sensitive to different features of the data. This article is the course's home for these summaries. Later units, such as [[sampling-distributions|Sampling Distributions]], use them without defining them again.
 
@@ -193,7 +195,7 @@ For small samples these differences are large: the IQR of the eleven values is 3
 
 **Example (the methods agree for the whole survey).** For all 5,247 adults the methods do not disagree at all: every method in the table gives exactly 112.0 and 136.67. The reason is that the positions the methods use are never far apart. Types 6 and 7 place a quantile at positions $p(n+1)$ and $1 + p(n-1)$ in the ordered data, which differ by $2p - 1$: half a place for the quartiles, whatever $n$ is. Type 8 lies between them, and the two "halves" methods take medians of the same lower and upper halves, give or take the middle value. In a sample of eleven, half a place is half the gap between 106.0 and 112.0. Among the 5,247 pressures, which have many tied values, the order statistics around the two quartile positions are tied, so every method returns the same value.
 
-The practical rule is to know which method a program uses, and to state it when the sample is small. The NIST handbook judges types 6, 7 and 8 all acceptable for most purposes.
+The practical rule is to know which method a program uses, and to state it when the sample is small. The NIST handbook judges types 6, 7 and 8 all acceptable for most purposes. The library's [[descriptive-statistics|Summarizing Data with pandas]] compares nine quantile definitions on ten blood pressures, and the defaults of the Python libraries for both quantiles and the standard deviation's divisor.
 
 ### Variance and standard deviation
 
@@ -243,7 +245,7 @@ For the twelve adults, $S' = 5{,}531.89 + \tfrac{11}{12} \times 19.845^2 = 5{,}8
 The standard deviation is roughly the typical distance of a value from the mean, but it weights large deviations heavily. A value 20 mm Hg from the mean adds 400 to the sum of squares; one 40 away adds 1,600 (NIST/SEMATECH, §1.3.5.6). That is why one recording error inflated it twentyfold above. Two other measures of the typical distance avoid the squaring (NIST/SEMATECH, §1.3.5.6).
 
 - The **mean absolute deviation**, $\frac{1}{n}\sum |x_i - \bar{x}|$, weights each deviation by its size rather than its square. It is 19.00 for the eleven adults. It is less dominated by one large deviation than the standard deviation, but a single wild value can still move it without limit.
-- The **median absolute deviation** (MAD), the median of $|x_i - \text{median}|$, is resistant in the sense of the previous section. It is 16.00 for the eleven adults.
+- The **median absolute deviation** (MAD), the median of $|x_i - \text{median}|$, is resistant in the sense of the previous section. It is 16.00 for the eleven adults. The library's [[detecting-outliers|Detecting Outliers]] builds modified z-scores on the median and the MAD, which flag recording errors that ordinary z-scores can mask.
 
 ### The coefficient of variation
 

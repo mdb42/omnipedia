@@ -5,6 +5,8 @@ tags: evolutionary computation, neuroevolution, NEAT, neural networks, speciatio
 topic: neuroevolution
 ---
 
+NEAT (Stanley and Miikkulainen, 2002) evolves a network's structure and weights together with three components: innovation numbers, which line up genomes of different shapes for crossover by one merge of sorted lists; speciation by the compatibility distance $\delta = c_1 E/N + c_2 D/N + c_3 \bar{W}$, which protects new structure; and growth from networks with no hidden nodes. The paper solved XOR in all 100 runs (mean 4,755 evaluations) and double pole balancing with velocities in 3,600, and each ablated version did significantly worse. Our reimplementation solved XOR in 99 of 100 seeds, more slowly (median 8,845 evaluations); its slow runs stalled on a fitness-9 plateau. On XOR, where the right topology is easy to guess, a fixed 2-2-1 network was about 16 times faster in the median.
+
 The [[fixed-topology-neuroevolution|fixed 2-2-1 network]] solved XOR because a person had already chosen its two hidden units. Suppose instead that evolution starts from a network with no hidden units at all, just two inputs and a bias wired to one output. The method of this article lets it discover that XOR needs a hidden unit, grow one, and tune its weights, all without help: the reimplementation below does so in 99 of 100 seeded runs. The method also gives a rule for crossing two networks that have grown differently, which lines their genes up by their history.
 
 Letting evolution choose the structure sounds like a straightforward extension, and many systems tried it in the 1990s. Stanley and Miikkulainen (2002) identified three problems that such a system must solve:
@@ -170,7 +172,7 @@ The best network of each generation lagged behind the population. Structure appe
 
 The paper tested the combination on XOR, on pole balancing, and with ablations.
 
-**XOR.** XOR cannot be computed without a hidden unit, as [[fixed-topology-neuroevolution|evolving neural network weights]] proves, so it tests whether NEAT can grow the structure it needs. Every initial genome connected the two inputs and a bias input, fixed at 1.0, directly to the output with random weights. Fitness was the summed absolute error on the four patterns, subtracted from 4 and squared. Every node used the steepened sigmoid $1 / (1 + e^{-4.9x})$.
+**XOR.** XOR cannot be computed without a hidden unit, as [[fixed-topology-neuroevolution|evolving neural network weights]] proves ([[introduction-to-neural-networks|Introduction to Artificial Neural Networks]] shows how one hidden layer computes it), so it tests whether NEAT can grow the structure it needs. Every initial genome connected the two inputs and a bias input, fixed at 1.0, directly to the output with random weights. Fitness was the summed absolute error on the four patterns, subtracted from 4 and squared. Every node used the steepened sigmoid $1 / (1 + e^{-4.9x})$.
 
 Over 100 runs, NEAT found a solution in an average of 32 generations and 4,755 network evaluations (standard deviation 2,553). The average solution had 2.35 hidden nodes (standard deviation 1.11) and 7.48 enabled connections. The smallest possible solution, with one hidden node, was found in 22 runs. No run failed, and the slowest took 13,459 evaluations. The paper does not state what counted as a solution.
 
@@ -299,7 +301,7 @@ NEAT solves the three problems with three components. Innovation numbers give ev
 
 The paper's XOR result holds up in outline, though not in speed: our reimplementation grew hidden structure in 99 of 100 runs, with a median about twice the paper's mean number of evaluations. Its slower runs spent their time on the fitness-9 plateau. On XOR, a guessed topology beats growth, which is why the paper's case rests on pole balancing.
 
-NEAT's direct encoding gives every connection its own gene, so the genome grows with the network. [[cppns-and-hyperneat|CPPNs and HyperNEAT]] later use NEAT to evolve small networks that in turn describe the connectivity of much larger ones. The course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], implemented NEAT from scratch to evolve the bodies and controllers of simulated robots.
+NEAT's direct encoding gives every connection its own gene, so the genome grows with the network. [[cppns-and-hyperneat|CPPNs and HyperNEAT]] later use NEAT to evolve small networks that in turn describe the connectivity of much larger ones. The course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], implemented NEAT from scratch to evolve the bodies and controllers of simulated robots. NEAT is also the base method in the novelty-search experiments of [[map-elites-and-novelty-search|MAP-Elites and novelty search]]: on Lehman and Stanley's deceptive maze, NEAT driven by fitness solved 3 of 40 runs, and the same NEAT driven by novelty solved 39.
 
 Speciation carried much of that weight but got only a summary here. [[speciation-in-neat|Speciation in NEAT]] gives the full mechanism: how NEAT forms species, how fitness sharing divides the offspring, and what happens to a run on XOR when speciation is switched off or its threshold is set too high or too low.
 

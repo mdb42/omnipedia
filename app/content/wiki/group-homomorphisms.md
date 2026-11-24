@@ -5,6 +5,8 @@ tags: abstract algebra, groups, homomorphisms, isomorphisms, kernels, cyclic gro
 topic: groups
 ---
 
+A group homomorphism is a map $f: G \to H$ with $f(ab) = f(a)f(b)$, and this article proves what that one condition forces. It sends the identity to the identity, inverses to inverses and powers to powers; its image is a subgroup, and $\lvert f(a) \rvert$ divides $\lvert a \rvert$. Its kernel $\{a : f(a) = e_H\}$ is a subgroup, $f(a) = f(b)$ exactly when $a^{-1}b$ lies in it, and $f$ is one-to-one exactly when the kernel is $\{e_G\}$. The homomorphisms $\mathbb{Z}_n \to H$ correspond to the elements $h$ with $h^n = e_H$. An isomorphism preserves order, commutativity, element orders, being cyclic, the subgroups and the center. Equal invariants never prove groups isomorphic: $U(32) \cong \mathbb{Z}_2 \times \mathbb{Z}_8$ needs the explicit map $(i, j) \mapsto (-1)^i 3^j$. Every cyclic group is isomorphic to $\mathbb{Z}$ or $\mathbb{Z}_n$, and conjugation $x \mapsto cxc^{-1}$ is an automorphism.
+
 The group of units $U(9)$ and the additive group $\mathbb{Z}_6$ have the same Cayley table after a renaming. [[definition-of-a-group|The first article]] of this unit listed $U(9)$ as the powers $1, 2, 4, 8, 7, 5$ of 2. Its multiplication table then became the addition table of $\mathbb{Z}_6$, because multiplying powers of 2 adds their exponents. The renaming is
 
 | $k$ in $\mathbb{Z}_6$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -225,7 +227,7 @@ In particular two cyclic groups are isomorphic exactly when they have the same o
 
 This is the course text's Theorem 7.19 and Judson's Theorems 9.1.7 and 9.1.8. It confirms several identifications made informally earlier in the unit:
 
-- $U(9) \cong \mathbb{Z}_6$ by $[k] \mapsto 2^k$, the renaming in the opening. Its inverse sends each unit to its exponent, a **discrete logarithm** to the base 2: $\log_2 7 = 4$ in $U(9)$.
+- $U(9) \cong \mathbb{Z}_6$ by $[k] \mapsto 2^k$, the renaming in the opening. Its inverse sends each unit to its exponent, a **discrete logarithm** to the base 2: $\log_2 7 = 4$ in $U(9)$. In a group of units modulo a large prime no fast way to compute these logarithms is known, and the Diffie-Hellman key exchange described in [[rsa-cryptosystem|The RSA Cryptosystem]] rests on that apparent difficulty.
 - The 8th roots of unity $\mu_8 = \langle \omega \rangle$, $\omega = e^{2\pi i/8}$, form a group isomorphic to $\mathbb{Z}_8$ by $[k] \mapsto \omega^k$, as [[definition-of-a-group]] observed.
 - The rotations of $D_8$ form a copy of $\mathbb{Z}_8$, by $[k] \mapsto r^k$.
 - $\mathbb{Z}_5 \times U(9) \cong \mathbb{Z}_{30}$, since $(3, 2)$ has order 30 ([[basic-properties-of-groups]]); the isomorphism is $[k] \mapsto (3, 2)^k$, and for example $(3,2)^7 = (21 \bmod 5, 2^7 \bmod 9) = (1, 2)$.

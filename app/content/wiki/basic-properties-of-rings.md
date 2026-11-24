@@ -5,6 +5,8 @@ tags: abstract algebra, rings, units, zero divisors, Gaussian integers, proofs
 topic: rings
 ---
 
+In every ring, from the axioms alone: the zero, each negative and the identity (if there is one) are unique; $a \cdot 0 = 0 \cdot a = 0$; $a(-b) = (-a)b = -(ab)$ and $(-a)(-b) = ab$, so $(-1)(-1) = 1$ in every ring with identity; and $1_R = 0_R$ only in the zero ring. Rules that need commutativity, such as $(a + b)^2 = a^2 + 2ab + b^2$ and $(ab)^2 = a^2b^2$, fail for $2 \times 2$ matrices but hold, with the binomial theorem, for elements that commute. A **unit** has exactly one inverse, the units form a group $R^\times$ with $(ab)^{-1} = b^{-1}a^{-1}$, and the norm shows that the Gaussian integers have exactly four units, $\pm 1$ and $\pm i$. A unit is never a zero divisor, and every nonzero $2 \times 2$ matrix with determinant 0 is one.
+
 In $\mathbb{Z}_{21}$, $-1$ is the class 20, and $20 \cdot 20 = 400 = 21 \cdot 19 + 1$, so $(-1)(-1) = 1$ there too. For $2 \times 2$ matrices, $(-I)(-I) = I$. Explanations in school appeal to patterns or to debts, and they are persuasive without being proofs. Is $(-1)(-1) = 1$ a convention that each system happens to follow, or is it forced by the [[definition-of-a-ring|ring axioms]]?
 
 It is forced. One short argument settles it in every ring at once. This article derives such first consequences of the axioms. The rules for zero and for signs hold in every ring. The rules about inverses hold for the elements that have inverses, the **units**. Where a familiar rule needs commutativity, such as $(a + b)^2 = a^2 + 2ab + b^2$, we show a ring in which it fails.

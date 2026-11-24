@@ -5,6 +5,8 @@ tags: statistics, biostatistics, descriptive statistics, z-score, standard score
 topic: describing-data
 ---
 
+A z-score $z = (x - \bar{x})/s$ counts standard deviations from the mean, and z-scores have mean 0 and standard deviation 1. The empirical rule (about 68%, 95% and 99.7% within one, two and three standard deviations) fits roughly normal data such as men's heights. The skewed NHANES blood pressures also have 95.37% within two (normal: 95.45%), so the rule is a weak test of normality. Chebyshev's inequality, proved here for population and sample standard deviations, guarantees at least $1 - 1/k^2$ of any data within $k$ standard deviations. From a 10 mm Hg frequency table of the 5,247 pressures, midpoints give a mean of 126.68 and a standard deviation of 20.35, against the exact 126.36 and 20.13, and interpolation gives a median of 123.64 against 123.33.
+
 A systolic blood pressure of 180 mm Hg and a height of 190 cm are both large values. Which is the more unusual? The pressure is. Among the 5,247 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 (National Center for Health Statistics, 2020) it lies 2.665 standard deviations above the mean, and the height lies 2.143 standard deviations above the mean of the men. Counting in standard deviations puts values from different distributions on one scale.
 
 This article uses the standard deviation as a ruler. It continues [[measures-of-center-and-spread|Measures of Center and Spread]], which defines the mean, the median, the variance and the standard deviation, proves the rules for changes of units that are used below, and defines the skewness coefficient quoted here. The data are the same NHANES adults. "The eleven adults" are the sample of eleven systolic pressures worked by hand in that article, with mean 126.55 and standard deviation 23.52 mm Hg. Their largest value is 170.7.
@@ -22,6 +24,8 @@ $$z = \frac{x - \bar{x}}{s} \quad\text{(or } (x - \mu)/\sigma \text{ for a popul
 By the rules for changes of units proved in [[measures-of-center-and-spread|Measures of Center and Spread]], with $a = -\bar{x}/s$ and $b = 1/s$, z-scores have mean $-\bar{x}/s + \bar{x}/s = 0$ and standard deviation $s/s = 1$. A systolic pressure of 180 mm Hg has $z = (180 - 126.36)/20.12 = 2.665$ among the 5,247 adults. A man 190 cm tall has $z = 2.143$ among the men. The z-score makes values from different distributions comparable in the sense of "how unusual". It is the standardization that [[normal-distribution|The Normal Distribution]] uses to reduce every normal distribution to one table.
 
 **Example (comparing a height with a pressure).** The man on the first line of [[types-of-numerical-data|Types of Numerical Data]] is 185.0 cm tall, and that is less unusual among men than a systolic pressure of 180 is among all adults. His height has $z = 1.492$, about one and a half standard deviations above the men's mean, while the pressure is 2.665 standard deviations above the adults' mean.
+
+The same ruler measures differences and associations. A difference between two group means divided by a standard deviation is the standardized mean difference of [[effect-sizes|Effect Sizes and Standardized Differences]], and Pearson's correlation coefficient is unchanged when both variables are replaced by their z-scores, which is how [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]] computes it in its proofs.
 
 ### The empirical rule
 
