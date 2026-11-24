@@ -40,7 +40,7 @@ from the latest pass), `app/review_status.py`, `docs/review-passes.tsv`.
 
 # Part 1. The content store
 
-The detailed design is `docs/content-store-design.md` (draft 3, written to stand alone for outside
+The detailed design is `docs/content-store-design.md` (draft 4, written to stand alone for outside
 reviewers); it supersedes this part where they differ.
 
 ## 1.1 The situation now
