@@ -5,7 +5,9 @@ tags: statistics, biostatistics, confidence intervals, t distribution, Student, 
 topic: confidence-intervals
 ---
 
-In a small trial of two sleeping drugs, ten patients slept an average of 1.58 hours more on the second drug than on the first. How sure can we be that the second drug really helps, and by how much? A confidence interval would answer that. But the interval we have so far needs the population standard deviation, and nobody knows the standard deviation of extra sleep in a population of such patients. In most studies, nobody knows it for anything.
+For $n \ge 2$ independent observations from a normal population whose standard deviation $\sigma$ is unknown, Student's $t$ interval $\bar{x} \pm t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$ contains the mean $\mu$ with probability exactly $1 - \alpha$. For Student's ten sleep patients the 95% interval is 0.70 to 2.46 hours. Keeping the normal value 1.96 with $s$ in place of $\sigma$ covers only $P(|T_{n-1}| \le 1.96)$ of the time: 0.81 at $n = 3$ and 0.92 at $n = 10$. For a population that is not normal the $t$ interval is approximate. In simulation it stayed within two points of 95% for moderately skewed blood pressures, but covered only 84% at $n = 10$ and 92% at $n = 100$ for a strongly skewed lognormal population.
+
+In a small trial of two sleeping drugs, ten patients slept an average of 1.58 hours more on the second drug than on the first. How sure can we be that the second drug really helps, and by how much? A confidence interval would answer that. But the interval we have so far needs the population standard deviation, and nobody knows the standard deviation of extra sleep in a population of such patients. In most studies, nobody knows it for anything. This article gives the answer, Student's $t$ interval, stated in the paragraph above.
 
 [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] built the interval
 
@@ -35,7 +37,7 @@ where $x_1, \dots, x_n$ are the observations and $\bar{x}$ is their mean. (The d
 
 Substituting $s$ for $\sigma$ gives $\bar{x} \pm 1.96\,s/\sqrt{n}$ at 95%. This was standard practice before 1908, and Student described it in the opening of his paper: assume the mean is normal with standard deviation $s/\sqrt{n}$, and use the normal tables. He also saw the weakness. As the number of experiments decreases, $s$ itself becomes subject to an increasing error. He complained that "no one has yet told us very clearly where the limit between 'large' and 'small' samples is to be drawn" (Student, 1908).
 
-How large is the problem? Simulation can say. The script `confidence-intervals-for-a-mean.py` draws samples of size $n$ from a standard normal population, 10,000 samples for each of 30 seeds. It records how often $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains the true mean of 0. The table gives the median over the 30 runs.
+How large is the problem? Simulation can say. The script `confidence-intervals-for-a-mean.py` draws samples of size $n$ from a standard normal population, 10,000 samples for each of 30 seeds. It records how often $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains the true mean of 0. The table gives the median over the 30 runs. (The script uses the exact quantile $z_{0.975} = 1.959964$ for "1.96" here and in the tables below. With 1.96 itself every entry is the same to three decimals: the coverage is $P(|T_{n-1}| \le c)$, and the two values of $c$ differ by 0.000036.)
 
 | $n$ | 3 | 5 | 10 | 20 | 30 | 50 | 100 |
 |---|---|---|---|---|---|---|---|
@@ -45,7 +47,7 @@ The population is perfectly normal, and still the interval that claims 95% cover
 
 **Example (why the two errors do not cancel).** The errors of a too-small $s$ and a too-large $s$ do not cancel, because coverage does not respond symmetrically to width. The sample standard deviation is sometimes smaller than $\sigma$ and sometimes larger. When it is small the interval is too narrow; when it is large, too wide. An interval of $\pm c$ true standard errors covers with probability $2\Phi(c) - 1$, where $\Phi$ is the standard normal distribution function. This curve bends. Below $c = 1.96$ it falls away quickly; above it, it creeps toward 1, because there is little probability left to catch. So a too-narrow interval loses more coverage than an equally too-wide one gains. On top of that, $s$ is on average slightly smaller than $\sigma$. On balance coverage falls, and the smaller the sample, the more $s$ varies and the larger the loss.
 
-**The formal version.** The interval $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains $\mu$ exactly when $|Z| \le 1.96\,S/\sigma$, where $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$ is standard normal. For a normal sample $Z$ and $S$ are independent (fact 3 below, proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). So for a sample whose standard deviation is $c$ times $\sigma$ the interval covers with probability $g(c) = 2\Phi(1.96\,c) - 1$, and the coverage is the average $E[g(S/\sigma)]$. The slope of $g$ is $g'(c) = 2 \times 1.96\,\phi(1.96\,c)$, with $\phi$ the standard normal density. It is positive and falls as $c$ rises from 0, so $g$ is concave and lies below its tangent line at $c = 1$:
+**The formal version.** The interval $\bar{x} \pm 1.96\,s/\sqrt{n}$ contains $\mu$ exactly when $|Z| \le 1.96\,S/\sigma$, where $Z = (\bar{X} - \mu)/(\sigma/\sqrt{n})$ is standard normal. For a normal sample $Z$ and $S$ are independent (fact 3 of the section "The t distribution" below, proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]). So for a sample whose standard deviation is $c$ times $\sigma$ the interval covers with probability $g(c) = 2\Phi(1.96\,c) - 1$, and the coverage is the average $E[g(S/\sigma)]$. The slope of $g$ is $g'(c) = 2 \times 1.96\,\phi(1.96\,c)$, with $\phi$ the standard normal density. It is positive and falls as $c$ rises from 0, so $g$ is concave and lies below its tangent line at $c = 1$:
 
 $$g(c) \le g(1) + g'(1)\,(c - 1), \qquad \text{with equality only at } c = 1.$$
 
@@ -53,7 +55,7 @@ Taking expectations with $c = S/\sigma$, and noting that $S$ differs from $\sigm
 
 $$E\left[g(S/\sigma)\right] < g(1) + g'(1)\left(\frac{E(S)}{\sigma} - 1\right), \qquad g(1) = 2\Phi(1.96) - 1 = 0.950004.$$
 
-The last term is negative as well, because $E(S) < \sigma$. The reason is that $S$ varies: $0 < \operatorname{Var}(S) = E(S^2) - E(S)^2 = \sigma^2 - E(S)^2$, using $E(S^2) = \sigma^2$, which the section on the divisor proves. So, for a normal population, the coverage is below $g(1)$ at every sample size, by both effects named above. Here $g(1)$ is the coverage the same interval would have with $\sigma$ known.
+The last term is negative as well, because $E(S) < \sigma$. The reason is that $S$ varies: $0 < \operatorname{Var}(S) = E(S^2) - E(S)^2 = \sigma^2 - E(S)^2$, using $E(S^2) = \sigma^2$, which the section "Why the divisor is n - 1" below proves for independent observations. So, for a normal population, the coverage is below $g(1)$ at every sample size, by both effects named above. Here $g(1)$ is the coverage the same interval would have with $\sigma$ known.
 
 One detail of rounding is worth stating exactly. With the exact quantile $z_{0.975} = 1.959964$ in place of 1.96, $g(1)$ is exactly 0.95, and the same argument shows that the coverage is below 95% for every $n$. With 1.96 itself, $g(1)$ exceeds 0.95 by 0.000004. The coverage, which is exactly $P(|T_{n-1}| \le 1.96)$, stays below 0.95 for every sample size of practical interest, but the script finds that it passes 0.95 once $n$ reaches about 65,900, where the deficit from estimating $\sigma$ has become smaller than that 0.000004.
 
@@ -128,7 +130,7 @@ $$\sum_{i=1}^{n}(X_i - \bar{X})^2 = \sum_{i=1}^{n}(X_i - \mu)^2 - n(\bar{X} - \m
 
 $$E\left[\sum_{i=1}^{n}(X_i - \bar{X})^2\right] = n\sigma^2 - n\cdot\frac{\sigma^2}{n} = (n-1)\sigma^2.$$
 
-Dividing by $n - 1$ therefore gives an estimate of $\sigma^2$ that is right on average, an **unbiased** estimate. Dividing by $n$ gives one that is too small on average by the factor $(n-1)/n$. This holds for any population with a finite variance, not only normal ones.
+Dividing by $n - 1$ therefore gives an estimate of $\sigma^2$ that is right on average, an **unbiased** estimate. Dividing by $n$ gives one that is too small on average by the factor $(n-1)/n$. This holds for independent observations from any population with a finite variance, not only normal ones. (Independence is used in $E(\bar{X} - \mu)^2 = \sigma^2/n$.) The divisor-$n$ variance is the plug-in estimate, and [[jackknife|The Jackknife]] proves that its leave-one-out bias correction turns it into exactly the divisor-$(n - 1)$ variance.
 
 The script checks it with samples of 5 from a normal population with $\sigma^2 = 1$. Over 30 runs of 10,000 samples, the average of $s^2$ was 0.998 with the divisor $n - 1$ and 0.798 with the divisor $n$, against the theoretical 1 and 0.8.
 
@@ -181,7 +183,7 @@ Student posed his own calculation differently, as the probability that drug 2 is
 
 The $t$ interval's exact 95% rests on all three facts about normal samples. Real data are rarely normal, and this section measures how much that matters.
 
-Student (1908) assumed normality, noting that a small sample gives little information about the shape of the population anyway. He concluded that his curve represented the facts fairly well even when the population was not strictly normal. The simulation can test how fairly. The script repeated the coverage experiment for three populations:
+Student (1908) assumed normality. His introduction notes that "a small sample will give no real information as to the manner in which the population deviates from normality". His conclusions state that his curve "represents the facts fairly well even when the distribution of the population is not strictly normal". The simulation can test how fairly. The script repeated the coverage experiment for three populations:
 
 - the normal population used above;
 - the NHANES blood pressure population of [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]], moderately skewed (skewness 1.04);
@@ -203,9 +205,9 @@ The three populations tell three different stories.
 - **Blood pressure.** The $t$ interval loses one to two points of coverage at small $n$. That is roughly what Student's "fairly well" suggests, and far less than the plain substitution loses.
 - **Lognormal.** Both intervals fail: 84% coverage at $n = 10$, and still 92% at $n = 100$.
 
-Why does strong skewness hurt so much? The script's samples point to the third fact. For a skewed population, the sample mean and standard deviation are no longer independent. In the script's samples of 10, their correlation was −0.02 for the normal population, 0.55 for blood pressure and 0.88 for the lognormal.
+Why does strong skewness hurt so much? The script's samples point to the third fact. For a skewed population, the sample mean and standard deviation are no longer independent, as Student (1908) had already observed: if the distribution is not normal, "the mean and the standard deviation of a sample will be positively correlated". In one run of 10,000 samples of 10 (seed 0), their correlation was 0.55 for blood pressure and 0.88 for the lognormal. For the normal population it was −0.02. The true value there is exactly 0 by fact 3, and a correlation from 10,000 samples has a standard error of about 0.01, so −0.02 is sampling noise.
 
-The mechanism is easy to picture. With a long right tail, a sample that happens to miss the tail has both a low mean and a small standard deviation. Its interval is then too low and too narrow at once. So almost all the misses fall on one side: for the lognormal population at $n = 10$, 16.3% of intervals fell entirely below the true mean and 0.1% entirely above.
+The mechanism is easy to picture. With a long right tail, a sample that happens to miss the tail has both a low mean and a small standard deviation. Its interval is then too low and too narrow at once. So almost all the misses fall on one side. For the lognormal population at $n = 10$, in one run of 10,000 samples (seed 1), 16.3% of the $t$ intervals fell entirely below the true mean and 0.1% entirely above. That run missed slightly more often than the table's median coverage of 0.840 implies (16.0% missed), which is within its sampling error.
 
 For strongly skewed data, a transformation (often the logarithm, with the interval then describing the geometric mean) or a resampling method such as the [[bootstrap-method|bootstrap]] is usually a better choice; [[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]] measures how often bootstrap intervals cover the mean of a skewed population. With very small samples, though, no method can make up for the missing information about the tail. [[significance-testing|Significance Testing]] works a bootstrap interval for a mean difference.
 
@@ -223,6 +225,8 @@ Both appear in this form, with $\bar{Y}$ and $N$ for $\bar{x}$ and $n$, in the N
 - **Use $z$** when $\sigma$ comes from outside the sample: a known measurement process, or a value established by long experience. This is rare in medical research.
 - **Use $t$** whenever $\sigma$ is estimated from the same sample. It is exact for a normal population at every sample size. For large samples it differs negligibly from $z$, so there is no sample size at which switching to $z$ is needed.
 - **Check the shape of the data** before trusting either for a small sample. The $t$ interval tolerates moderate skewness. It does not tolerate strong skewness or outliers, which the nonparametric methods of a later topic, such as [[sign-and-signed-rank-tests|the sign and signed-rank tests]], are designed for.
+
+How much skewness matters was measured in the section "When the population is not normal". NHANES blood pressure (skewness 1.04) cost the $t$ interval 1 to 2 points of coverage at $n \le 10$. A lognormal population (skewness 6.18) left it at 84% for $n = 10$ and 92% for $n = 100$, with nearly all misses on the same side. For such data, consider a log transformation or a bootstrap interval ([[bootstrap-confidence-intervals|Bootstrap Confidence Intervals]]). For paired data such as the sleep differences, a sign-flip permutation test needs no normality at all. Its p-values are exact when the differences are independent and each is symmetric about zero under the null hypothesis. [[permutation-tests|Permutation Tests]] works it on Student's sleep data and inverts it into a confidence interval, 0.83 to 2.47 hours, against the $t$ interval's 0.70 to 2.46.
 
 ## Worked problems
 
@@ -273,7 +277,7 @@ res = stats.ttest_1samp(d, popmean=0)
 print(res.confidence_interval(0.95))             # the same interval
 ```
 
-NumPy's `std` divides by $n$ unless told otherwise; `ddof=1` gives the sample standard deviation. Every number in this article is computed by `tools/experiments/applied-statistics/confidence-intervals-for-a-mean.py` in the site's repository, which implements the $t$ distribution directly and is checked against scipy 1.17.1.
+NumPy's `std` divides by $n$ unless told otherwise; `ddof=1` gives the sample standard deviation. Other library defaults catch analysts too. statsmodels' `DescrStatsW(x).std` also divides by $n$, though its intervals use $n - 1$, and `scipy.stats.bootstrap` returns BCa intervals unless told otherwise. [[statistical-inference|Inferential Statistics in Python]] goes through these defaults on NHANES blood pressures. Every number in this article is computed by `tools/experiments/applied-statistics/confidence-intervals-for-a-mean.py` in the site's repository, which implements the $t$ distribution directly and is checked against scipy 1.17.1.
 
 ## References
 

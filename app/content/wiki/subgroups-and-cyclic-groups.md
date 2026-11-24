@@ -5,6 +5,8 @@ tags: abstract algebra, groups, subgroups, subgroup test, center, cyclic groups,
 topic: groups
 ---
 
+This article proves the following. A subset $H$ of a group $G$ is a subgroup exactly when it contains $e$ and is closed under products and inverses, or equivalently is nonempty with $ab^{-1} \in H$ for all $a, b \in H$; a finite $H$ needs only to be nonempty and closed under products. The center is a subgroup, and so is $\langle a \rangle$, with $\lvert \langle a \rangle \rvert = \lvert a \rvert$. A cyclic group of order $n$ has exactly one subgroup of each order dividing $n$, all cyclic, with $\langle a^k \rangle = \langle a^{\gcd(n, k)} \rangle$, and $\varphi(n)$ generators. The group $\mathbb{Z}_m \times \mathbb{Z}_n$ is cyclic exactly when $\gcd(m, n) = 1$. The dihedral group $D_n$ has $\tau(n) + \sigma(n)$ subgroups: the number plus the sum of the divisors of $n$.
+
 The eight rotations of a stop sign form a group by themselves: a rotation followed by a rotation is a rotation, and every rotation is undone by a rotation. They sit inside the octagon's full symmetry group [[dihedral-groups|$D_8$]] of 16 elements, with the same operation. So do other groups: the two-element group of the identity and one reflection, and the four rotations through multiples of 90 degrees. Which subsets of $D_8$ are groups in their own right, and how can we be sure we have found them all? There are exactly 19, and the section on the subgroups of $D_8$ proves that the list is complete.
 
 A group sitting inside another and using its operation is a **subgroup**. Other examples are the even permutations inside [[symmetric-groups|$S_n$]], the moves that turn only the up and down faces inside the [[rubiks-cube-group|Rubik's cube group]], and the multiples of 4 inside the integers modulo 36. Subgroups are to groups what [[subrings-and-direct-products|subrings]] are to rings, and the test for recognizing them has the same shape. The most important subgroups are the simplest: those made of the powers of one element. Such a subgroup is **cyclic**, and a group that is cyclic as a whole is completely understood.
@@ -23,6 +25,7 @@ Every group $G$ has the **trivial subgroup** $\{e\}$ and $G$ itself as subgroups
 - The alternating group $A_n$ of even permutations is a subgroup of $S_n$ of order $n!/2$ ([[symmetric-groups]]).
 - $\{1, 8\}$ and $\{1, 4, 7\}$ are subgroups of $U(9)$: $8 \cdot 8 = 64 = 1$, and $4 \cdot 4 = 7$, $4 \cdot 7 = 1$, $7 \cdot 7 = 4$ modulo 9.
 - $\mathbb{Z} \le \mathbb{Q} \le \mathbb{R} \le \mathbb{C}$ under addition, and $\{1, -1\} \le \mathbb{Q}^\times \le \mathbb{R}^\times$ under multiplication.
+- In statistics, the $2^n$ sign flips of $n$ paired differences form a subgroup of the bijections of $\mathbb{R}^n$, a copy of the direct product of $n$ copies of $\{1, -1\}$, and the relabelings of a pooled sample of $N$ values form another, a copy of the symmetric group $S_N$. A [[permutation-tests|permutation test]] gets its exact p-value from the fact that these transformations form a group.
 
 As with subrings, "the operation of $G$" carries the content. A tempting mistake is to call any subset that is a group "somehow" a subgroup.
 
@@ -84,7 +87,7 @@ so $yz^{-1} \in Z(G)$. The last statement is the definition of abelian: every el
 
 The center measures how close a group comes to being abelian. Its elements can be moved freely through any product, so a central element $z$ satisfies $zxz^{-1} = x$ for every $x$. The superflip of the [[rubiks-cube-group|Rubik's cube]] is a central element. The script checks that it commutes with all six face turns, and every element of the cube group is a product of face turns and their inverses ([[rubiks-cube-group]]). That is enough. If $z$ commutes with $x$, it commutes with $x^{-1}$, as the proof above showed. If $z$ commutes with $x$ and with $y$, it commutes with $xy$, since $z(xy) = (zx)y = (xz)y = x(zy) = x(yz) = (xy)z$. By induction on the number of factors, $z$ commutes with every product of face turns and their inverses.
 
-**Example (the center of the stop sign's group).** Only the identity and the half turn $r^4$ commute with all 16 symmetries of the octagon, so $Z(D_8) = \{1, r^4\}$. A reflection $r^i s$ does not commute with $r$, since $r^i s \cdot r = r^{i-1}s$ while $r \cdot r^i s = r^{i+1}s$, and $r^{i-1} \neq r^{i+1}$ because $r^2 \neq 1$. A rotation $r^k$ commutes with $s$ only when $r^k s = s r^k = r^{-k}s$, that is, when $r^{2k} = 1$, so $k = 0$ or 4. The half turn is central: it commutes with every rotation, since powers of $r$ commute, and with every reflection, since $r^4 \cdot r^i s = r^{i+4}s$ and $r^i s \cdot r^4 = r^{i-4}s = r^{i+4}s$. The script computes the center directly and finds $\{1, r^4\}$.
+**Example (the center of the stop sign's group).** Only the identity and the half turn $r^4$ commute with all 16 symmetries of the octagon, so $Z(D_8) = \{1, r^4\}$. The computations use the rule $s r^k = r^{-k} s$ of [[dihedral-groups]], where $r$ is the rotation by 45 degrees and $s$ a reflection. A reflection $r^i s$ does not commute with $r$, since $r^i s \cdot r = r^{i-1}s$ while $r \cdot r^i s = r^{i+1}s$, and $r^{i-1} \neq r^{i+1}$ because $r^2 \neq 1$. A rotation $r^k$ commutes with $s$ only when $r^k s = s r^k = r^{-k}s$, that is, when $r^{2k} = 1$, so $k = 0$ or 4. The half turn is central: it commutes with every rotation, since powers of $r$ commute, and with every reflection, since $r^4 \cdot r^i s = r^{i+4}s$ and $r^i s \cdot r^4 = r^{i-4}s = r^{i+4}s$. The script computes the center directly and finds $\{1, r^4\}$.
 
 **Proposition.** The center of $GL_2(\mathbb{R})$ consists of the scalar matrices $cI$ with $c \neq 0$.
 
@@ -127,7 +130,7 @@ So the two meanings of "order" agree: **the order of an element is the order of 
 - In $S_8$: the running example $\sigma = (1\;5\;2\;8)(3\;6\;7)$ of [[symmetric-groups]] has order 12, so $\langle \sigma \rangle$ has 12 elements; that article tabulates several of these powers.
 - On the cube: $\langle RU \rangle$ has 105 elements.
 - In $\mathbb{Z}$: $\langle n \rangle = n\mathbb{Z}$, and $\langle -n \rangle = n\mathbb{Z}$ as well.
-- In $\mathbb{C}^\times$: $1 + i$ has infinite order, since $\lvert (1+i)^k \rvert^2 = 2^k$ (the script lists $2, 4, 8, \ldots, 256$ for $k = 1, \ldots, 8$). Its powers spiral outward from the unit circle, each a rotation by 45 degrees and a stretch by $\sqrt 2$ of the one before, and they are all different.
+- In $\mathbb{C}^\times$: $1 + i$ has infinite order, since $\lvert (1+i)^k \rvert^2 = 2^k$ (the script lists $2, 4, 8, \ldots, 256$ for $k = 1, \ldots, 8$). Its positive powers spiral outward from the unit circle, each a rotation by 45 degrees and a stretch by $\sqrt 2$ of the one before; its negative powers spiral inward toward 0; and they are all different.
 
 **Example (the subgroup generated by a power).** For the running example $\sigma$ of order 12, the subgroup $\langle \sigma^3 \rangle$ has four elements. By the [[basic-properties-of-groups|formula for the order of a power]], $\lvert \sigma^3 \rvert = 12/\gcd(12, 3) = 4$, and the order of an element is the size of the subgroup it generates. Indeed $\sigma^3 = (1 \; 8 \; 2 \; 5)$ is a 4-cycle ([[symmetric-groups]]).
 
@@ -176,7 +179,11 @@ This is the course text's Theorem 7.17 and Judson's Theorem 4.1.10. For $G = \ma
 
 (4) If $d \mid d'$, then $a^{d'} = (a^d)^{d'/d} \in \langle a^d \rangle$. Conversely, if $a^{d'} \in \langle a^d \rangle$, then $a^{d'} = a^{dt}$ for some integer $t$, so $d' \equiv dt \pmod n$ by the [[basic-properties-of-groups|theorem on orders]]; that is, $d' = dt + nq$ for some integer $q$. Since $d$ divides $n$, it divides $d'$. $\blacksquare$
 
-The course text and Judson prove parts of this in the text (Judson, Theorem 4.1.13 and Corollary 4.1.14, the generators of $\mathbb{Z}_n$) and leave the rest to their readers; it is stated here in full because the next units use all of it.
+Judson proves parts of this (Theorem 4.1.13 and Corollary 4.1.14, the generators of $\mathbb{Z}_n$); it is stated here in full because the next units use all of it.
+
+**In practice.** In $\mathbb{Z}_n$ the theorem is an algorithm. The subgroup generated by $k$ is $\langle \gcd(k, n) \rangle$, of order $n/\gcd(k, n)$. The elements of order $c$, for each divisor $c$ of $n$, are the $k$ with $n/\gcd(k, n) = c$, and there are $\varphi(c)$ of them. Two elements generate the same subgroup exactly when they have the same gcd with $n$. In any cyclic group $\langle a \rangle$ of order $n$, the same holds with $a^k$ in place of $k$.
+
+The same gcd governs sets of positive integers that are closed under addition. Such a set is never a subgroup of $\mathbb{Z}$, since it has no 0 and no negatives, but if its greatest common divisor is 1 it contains every integer from some point on. That lemma, applied to the return times of a state of a [[markov-chains|Markov chain]], whose gcd is the state's period, is the step in the proof that an irreducible, aperiodic chain on finitely many states converges to its stationary distribution.
 
 ### When is $\mathbb{Z}_m \times \mathbb{Z}_n$ cyclic?
 
@@ -210,7 +217,7 @@ The group $U(9) = \langle 2 \rangle$ of order 6 has four subgroups, one for each
 
 ### Groups of units modulo a prime
 
-The groups $U(n)$ are sometimes cyclic and sometimes not. The course text proves, and this site cites without proof, that every finite subgroup of the nonzero elements of $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{Z}_p$ is cyclic (Hungerford, 2014, Theorem 7.16). In particular $U(p) = \mathbb{Z}_p^\times$ is cyclic for every prime $p$, and a generator of $U(p)$ is a [[fermats-little-theorem|primitive root]] modulo $p$. For $p = 23$, the script finds that 5 has order 22 and so generates $U(23)$, and by the theorem there are $\varphi(22) = 10$ generators.
+The groups $U(n)$ are sometimes cyclic and sometimes not. A theorem cited here without proof says that every finite subgroup of the multiplicative group of nonzero elements of a field is cyclic (Judson, 2026, Theorem 22.1.10). It applies in particular to $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and $\mathbb{Z}_p$. Hence $U(p) = \mathbb{Z}_p^\times$ is cyclic for every prime $p$, and a generator of $U(p)$ is a [[fermats-little-theorem|primitive root]] modulo $p$. For $p = 23$, the script finds that 5 has order 22 and so generates $U(23)$, and by the theorem there are $\varphi(22) = 10$ generators.
 
 ## Subgroups generated by several elements
 
@@ -241,7 +248,7 @@ Back to the question of the opening: which subsets of the stop sign's group are 
 - three of order 8;
 - $D_8$ itself.
 
-They follow a pattern that holds in every dihedral group. Here is the idea of the proof: the rotations in a subgroup form a subgroup of the cyclic rotation group, and any two reflections in it differ by one of those rotations.
+They follow a pattern that holds in every dihedral group. Write $r$ for the rotation by $360/n$ degrees and $s$ for a reflection, so that every element of $D_n$ is $r^a$ or $r^a s$ and $s r^k = r^{-k} s$ ([[dihedral-groups]]); in particular $r^j s \cdot r^i s = r^{j - i}$. Here is the idea of the proof: the rotations in a subgroup form a subgroup of the cyclic rotation group, and any two reflections in it differ by one of those rotations.
 
 **Proposition.** Every subgroup of $D_n$ is of one of the forms
 
@@ -336,9 +343,9 @@ The script multiplies out the five words, and its closure of $\{a, b\}$ under pr
 
 A subgroup is a subset that is a group under the same operation; checking closure under products and inverses is enough, and for a finite subset products alone. The center and each $\langle a \rangle$ are subgroups, with $\lvert a \rvert = \lvert \langle a \rangle \rvert$. A cyclic group of order $n$ has one subgroup for each divisor of $n$, while the stop sign's group $D_8$ has 19.
 
-The groups $U(9)$ and $\mathbb{Z}_6$ appeared to be the same group with different names. The next article, [[group-homomorphisms|Group Homomorphisms and Isomorphisms]], makes precise when two groups are the same in that sense.
+The groups $U(9) = \langle 2 \rangle$, $\mathbb{Z}_2 \times \mathbb{Z}_3 = \langle (1, 1) \rangle$ and $\mathbb{Z}_6 = \langle 1 \rangle$ are all cyclic of order 6, and they look like the same group with different names. The next article, [[group-homomorphisms|Group Homomorphisms and Isomorphisms]], makes precise when two groups are the same in that sense.
 
 ## References
 
-- Hungerford, T. W. (2014). *Abstract Algebra: An Introduction* (3rd ed.), §7.3. Brooks/Cole, Cengage Learning. The course text: subgroups; the subgroup test for nonempty subsets closed under products and inverses (Theorem 7.11) and for finite subsets closed under products (Theorem 7.12); the center is a subgroup (Theorem 7.13); the cyclic subgroup $\langle a \rangle$ (Theorem 7.14) and its order (Theorem 7.15); finite subgroups of the nonzero elements of $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ or $\mathbb{Z}_p$ are cyclic (Theorem 7.16); subgroups of cyclic groups are cyclic (Theorem 7.17); the subgroup generated by a set (Theorem 7.18).
-- Judson, T. W. (2026). *Abstract Algebra: Theory and Applications* (annual edition, August 2026). Free online at judsonbooks.org. §3.3 (subgroups; Proposition 3.3.7, the subgroup test; Proposition 3.3.8, the one-step test); §4.1 (Theorem 4.1.3, $\langle a \rangle$ is the smallest subgroup containing $a$; Theorem 4.1.9, cyclic groups are abelian; Theorem 4.1.10, subgroups of cyclic groups are cyclic; Corollary 4.1.11, the subgroups of $\mathbb{Z}$ are the $n\mathbb{Z}$; Theorem 4.1.13 and Corollary 4.1.14, orders of elements and generators of a cyclic group); §9.2 (Theorem 9.2.9, $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$ exactly when $\gcd(m, n) = 1$).
+- Hungerford, T. W. (2014). *Abstract Algebra: An Introduction* (3rd ed.), §7.3. Brooks/Cole, Cengage Learning. The course text: subgroups; the subgroup test for nonempty subsets closed under products and inverses (Theorem 7.11) and for finite subsets closed under products (Theorem 7.12); the center is a subgroup (Theorem 7.13); the cyclic subgroup $\langle a \rangle$ (Theorem 7.14) and its order (Theorem 7.15); subgroups of cyclic groups are cyclic (Theorem 7.17); the subgroup generated by a set (Theorem 7.18).
+- Judson, T. W. (2026). *Abstract Algebra: Theory and Applications* (annual edition, August 2026). Free online at judsonbooks.org. §3.3 (subgroups; Proposition 3.3.7, the subgroup test; Proposition 3.3.8, the one-step test); §4.1 (Theorem 4.1.3, $\langle a \rangle$ is the smallest subgroup containing $a$; Theorem 4.1.9, cyclic groups are abelian; Theorem 4.1.10, subgroups of cyclic groups are cyclic; Corollary 4.1.11, the subgroups of $\mathbb{Z}$ are the $n\mathbb{Z}$; Theorem 4.1.13 and Corollary 4.1.14, orders of elements and generators of a cyclic group); §9.2 (Theorem 9.2.9, $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$ exactly when $\gcd(m, n) = 1$); §22.1 (Theorem 22.1.10, a finite subgroup of the multiplicative group of a field is cyclic).
