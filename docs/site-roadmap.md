@@ -44,7 +44,7 @@ warehouse schema was. Details are in the sections further down.
 **After the paper, in dependency order:**
 1. **Content store.** The database becomes the source of truth for pages, with revisions, and git becomes
    a nightly export for diffs and backup. Content changes no longer need a rebuild. Everything later
-   depends on this. Its detailed design is `docs/content-store-design.md` (draft 6, for outside
+   depends on this. Its detailed design is `docs/content-store-design.md` (draft 7, for outside
    review): SQL as the one authority, one revision API for every contributor, serving instances
    reconciling against the store's current state into immutable generations (search arrays rebuilt from
    per-page token records and memory-mapped), no build or deploy to publish, git fed by a publish bridge and
