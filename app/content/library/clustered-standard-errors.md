@@ -5,6 +5,8 @@ tags: statistics, model evaluation, benchmarks, clustered standard errors, clust
 topic: statistics-of-model-evaluation
 ---
 
+When questions come in clusters, the variance of a benchmark's mean score is the sum of the variances of the cluster totals over $n^2$, and with an exchangeable correlation $\rho$ the design effect is $1 + (m^* - 1)\rho$, where $m^* = \sum_g n_g^2/n$. The cluster-robust estimator $\frac{1}{n^2}\sum_g R_g^2$ is Miller's (2024) formula up to a negligible term, is unbiased after the factor $G/(G-1)$ when clusters are equal, and is consistent only as the number of clusters grows. Treating MMLU's 57 subjects as a sample multiplies the standard error by 2.3 to 9.0 across 28 HELM models (Llama 3 70B: 2.78 against 0.35 points). If the subjects are fixed strata, it is 0.33 points. Sampling 5 to 40 subjects of unequal size, nominal 95% cluster-robust intervals covered only 0.67 to 0.87.
+
 In HELM's run of MMLU, Llama 3 (70B) answered 78.68% of 14,042 questions correctly, and [[standard-errors-for-benchmark-scores|Standard Errors for Benchmark Scores]] gave that score a standard error of 0.35 percentage points by treating the questions as independent. But the questions come in 57 subjects, and the model's accuracy varies from 43.0% in abstract algebra to 97.9% in its best subject. A model that is weak in professional law is weak on all 1,534 of its questions at once. How much does this grouping change the standard error, and when should it be counted?
 
 A **cluster** is a group of questions whose scores may be dependent: questions about one passage, one problem translated into several languages, or one subject of an exam. A **clustered standard error** (also called cluster-robust) is a standard error computed under the assumption that clusters are drawn independently while questions within a cluster may be correlated in any way. For Llama 3 (70B) it is 2.78 points, eight times the independent figure.
@@ -53,7 +55,7 @@ Theorem 2 needs $\rho$ and a model as rigid as exchangeability. The cluster-robu
 
 $$\hat V_{\text{CR}} = \frac{1}{n^2}\sum_{g=1}^G R_g^2, \qquad \widehat{\operatorname{SE}}_{\text{CR}} = \sqrt{\hat V_{\text{CR}}}.$$
 
-This is the sandwich estimator of Liang and Zeger (1986) and White (1984) applied to a regression on a constant, as Cameron and Miller (2015, Section II.C) present it, and as Miller (2024, Appendix A) derives it for evaluations. When every cluster has one question, $R_g = s_g - \bar s$ and the estimator is $\frac{1}{n^2}\sum_g (s_g - \bar s)^2$, the independent-question variance with divisor $n$ instead of $n - 1$.
+This is the sandwich estimator of Liang and Zeger (1986) and White (1984) applied to a regression on a constant, as Cameron and Miller (2015, Section II.C) present it, and as Miller (2024, Appendix A) derives it for evaluations. The library's note on Miller's paper, [[a-statistical-approach-to-model-evaluations|Adding Error Bars to Evals]], sets this estimator among his other reporting practices: paired differences, variance reduction and power analysis. When every cluster has one question, $R_g = s_g - \bar s$ and the estimator is $\frac{1}{n^2}\sum_g (s_g - \bar s)^2$, the independent-question variance with divisor $n$ instead of $n - 1$.
 
 **Miller's formula is the same estimator.** Miller's Equation 4 writes the clustered standard error as the independent one plus the cross-products within clusters:
 

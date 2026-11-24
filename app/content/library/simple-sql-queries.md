@@ -5,6 +5,8 @@ tags: data science, SQL, SELECT, WHERE, operators, operator precedence, NULL, th
 topic: sql-for-data-science
 ---
 
+A query reads one table with `FROM`, keeps the rows whose `WHERE` condition is true (not false, not NULL) and computes columns in `SELECT`: a computed body mass index, rounded to one decimal, matches the published one for all 8,005 NHANES 2017-2018 people measured. Integers divide by truncation in SQLite, PostgreSQL and SQL Server (`7 / 2` is 3) but not in MySQL. `AND` binds before `OR`: moving one pair of parentheses changes a count from 3,831 to 2,742, a difference of exactly the 1,089 men aged 60 and over. Any comparison with NULL is unknown, so a condition and its negation together miss the 1,231 people with no income ratio; `IS NULL` finds them. An index changes the plan, not the rows returned.
+
 A first query against the NHANES database of [[relational-databases|Relational Databases]] asks for the adults:
 
 ```sql

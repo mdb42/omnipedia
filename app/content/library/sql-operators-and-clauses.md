@@ -5,6 +5,8 @@ tags: data science, SQL, IN, NOT IN, BETWEEN, LIKE, pattern matching, CASE, COAL
 topic: sql-for-data-science
 ---
 
+`x NOT IN (...)` drops every row where `x` is NULL and keeps no row at all when the list holds a NULL; on the NHANES 2017-2018 smoking questions in SQLite 3.49.1 it loses all 3,497 never-smokers. `BETWEEN` includes both ends, so adjacent BMI classes written with it count the 33 people at exactly 30.0 twice; half-open intervals do not. `LIKE '%STATIN'` also finds the antifungal nystatin, and its escape and case rules differ by dialect. `CASE` without `ELSE` leaves missing answers NULL, `NULLIF` turns missing-value codes into NULL, and a `COALESCE` stand-in is safe only if its value cannot occur. SQLite sorts NULLs first and PostgreSQL last, and ties at the top-coded age of 80 make "the five oldest" 427 people.
+
 NHANES asks adults two questions about smoking: whether they have smoked at least 100 cigarettes in their life (`smq020`: 1 yes, 2 no) and, if so, whether they smoke now (`smq040`: 1 every day, 2 some days, 3 not at all). Someone who has never smoked 100 cigarettes is not asked the second question, so their `smq040` is NULL. A query for the people who do not currently smoke is easy to write:
 
 ```sql
@@ -25,7 +27,7 @@ SELECT COUNT(*) FROM person WHERE race IN (1, 2);   -- 2,187
 
 counts the 2,187 Hispanic participants, the same as the longer `race = 1 OR race = 2`. The list can also be a subquery that produces the values, `WHERE seqn IN (SELECT seqn FROM ...)`, covered in [[sql-subqueries|Subqueries]].
 
-`NOT IN` negates the test, and inherits the three-valued logic of the comparisons behind it. When `x` is NULL, every comparison `x = a` is unknown, so `x IN (...)` and `x NOT IN (...)` are both unknown and the row is dropped either way. That is what happened to the never-smokers above. The repair is to say what should happen to them:
+`NOT IN` negates the test, and inherits the three-valued logic of the comparisons behind it. When `x` is NULL, every comparison `x = a` is unknown, so `x IN (...)` and `x NOT IN (...)` are both unknown and the row is dropped either way. That is what happened to the never-smokers above. pandas' nullable missing value `pd.NA` follows the same three-valued logic, while a comparison with NaN gives `False` (and `!=` gives `True`), as [[pandas|The pandas Package]] shows. The repair is to say what should happen to them:
 
 ```sql
 SELECT COUNT(*) FROM smoking

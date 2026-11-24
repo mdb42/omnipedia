@@ -5,6 +5,8 @@ tags: statistics, statistical learning theory, empirical risk minimization, risk
 topic: statistical-learning-theory
 ---
 
+For a rule fixed in advance, the training error on $m$ independent examples is unbiased for the risk $L$, with variance $L(1 - L)/m$ under the 0-1 loss; for the rule chosen by empirical risk minimization it is optimistic, $E[L_S(h_S)] \le \inf_h L_{\mathcal{D}}(h) \le E[L_{\mathcal{D}}(h_S)]$. A memorizer has zero training error and, for instances with a density, the risk of always predicting 0. The Bayes classifier $\mathbf{1}\{\eta(x) \ge 1/2\}$ is optimal; excess risk splits into approximation and estimation error, the second at most $2\sup_h\lvert L_{\mathcal{D}}(h) - L_S(h)\rvert$; the common surrogate losses have minimizers with the Bayes sign. On HbA1c thresholds for diagnosed diabetes in 5,210 NHANES adults (30 seeds), the chosen threshold's training error understated its risk by 0.0616 on average at 20 examples and 0.0024 at 2,000, and the estimation error fell from 0.0290 to 0.0010 (approximation error 0.0019).
+
 Among the 5,210 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 who had a glycohemoglobin (HbA1c) test and answered the question about diabetes (pregnant women excluded), 806 said a doctor or health professional had told them they have diabetes (National Center for Health Statistics, 2020). Draw a training sample of 100 of these adults at random, and choose the rule "diagnosed if HbA1c is at least $\theta$" whose $\theta$ makes the fewest mistakes on the sample. On the first such training sample drawn by this article's script, the chosen threshold is 7.5%, and it misclassifies 6 of the 100 adults, an error rate of 0.06. On all 5,210 adults the same rule errs at the rate 0.1061, worse than the training sample promised by three quarters, and worse than the threshold 6.7% that is best for the whole population. How far can the error on the data used to choose a rule be trusted, and what decides how good the chosen rule can be?
 
 The **risk** of a rule is its error rate on the population the data come from, and its **empirical risk** is its error rate on the training sample. **Empirical risk minimization** (ERM) chooses, from a fixed class of rules, the one with the smallest empirical risk. This article is the first of the unit [[statistical-learning-theory|Statistical Learning Theory]], and the later articles build on its definitions and its decomposition of the error.
@@ -126,7 +128,7 @@ For $m = 100$ the probability of being unseen is 0.9810 and the expected risk 0.
 
 Restriction costs something too: no threshold can do better than 0.0839 on this population. What is the best error any rule can reach?
 
-Write $\eta(x) = P(Y = 1 \mid X = x)$, the **regression function**: the probability of the label 1 among examples with instance $x$. The **Bayes classifier** predicts the more probable label,
+Write $\eta(x) = P(Y = 1 \mid X = x)$, the **regression function**: the probability of the label 1 among examples with instance $x$. It is a predictive value conditioned on the exact instance rather than on a positive or negative result; [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]] computes those, $P(D \mid T^+)$ and $P(D^c \mid T^-)$, from sensitivity, specificity and prevalence. The **Bayes classifier** predicts the more probable label,
 
 $$f_{\mathcal{D}}(x) = \mathbf{1}\{\eta(x) \ge 1/2\},$$
 

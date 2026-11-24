@@ -5,6 +5,8 @@ tags: data science, data exploration, data visualization, kernel density estimat
 topic: data-exploration
 ---
 
+A one-feature display's settings decide what it shows. A kernel density estimate $\hat{f}_h(t) = \frac{1}{nh}\sum_i K((t - x_i)/h)$ depends far more on its bandwidth $h$ than on its kernel: for 5,444 NHANES adult heights it has one peak at Scott's bandwidth (1.80 cm), and a second bump near 171 cm only below 1.27 cm. Height is not bimodal: an equal mixture of two normals with common $\sigma$ has two peaks only if the means differ by more than $2\sigma$ (proved here). C-reactive protein (skewness 7.9) is nearly symmetric on a log axis, while a linear-axis KDE puts 14.5% of its area below zero. A box plot hides the two clusters of Old Faithful eruptions that strip and violin plots show; 635 categories need bars sorted by frequency.
+
 Among the 5,444 adults measured in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, men average 173.5 cm tall and women 159.7 cm. A difference of 14 cm between two groups of roughly equal size sounds as if it should give the combined heights two peaks, and textbooks have long used height as the standard example of a bimodal distribution. A smooth estimate of the distribution drawn with the usual default settings has one peak. Drawn with half the default smoothing, it has two, the second a slight bump at 171 cm. Which picture is right is a question about the data, and also a question about the plot: how much a one-variable display smooths, how its axis is scaled and how it summarizes are choices, and each choice can show or hide a feature of the data.
 
 This article is about those choices. The standard displays of one variable, frequency tables, bar charts, histograms with their bin rules, the empirical distribution function and box plots with Tukey's fences, are defined in [[tables-and-graphs-for-data|Tables and Graphs for Data]] on the blood pressures of the same NHANES adults, and the summaries they show are in [[measures-of-center-and-spread|Measures of Center and Spread]]. What follows takes those as known and adds the displays a data scientist reaches for next: kernel density estimates, logarithmic axes, violin and strip plots, and bar charts for a categorical feature with hundreds of levels. The data are the NHANES adults again, joined from several survey files as described in [[exploratory-data-analysis|Performing Exploratory Data Analysis]], and the Old Faithful geyser eruptions used in [[dbscan-outlier-detection|Detecting Outliers Using DBSCAN]].
@@ -21,7 +23,7 @@ A histogram estimates a density by counting values in bins, and [[tables-and-gra
 
 ### The estimate
 
-Let $x_1, \dots, x_n$ be the observations and $K$ a **kernel**, a symmetric probability density, usually the standard normal density $\phi(u) = e^{-u^2/2}/\sqrt{2\pi}$. The kernel density estimate at a point $t$ is
+Let $x_1, \dots, x_n$ be the observations and $K$ a **kernel**, a symmetric probability density, usually the standard normal density $\phi(u) = e^{-u^2/2}/\sqrt{2\pi}$ ([[normal-distribution|The Normal Distribution]] derives its mean, variance and total area). The kernel density estimate at a point $t$ is
 
 $$\hat{f}_h(t) = \frac{1}{nh} \sum_{i=1}^{n} K\!\left(\frac{t - x_i}{h}\right),$$
 

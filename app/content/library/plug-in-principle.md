@@ -5,6 +5,8 @@ tags: statistics, bootstrap, resampling, plug-in principle, empirical distributi
 topic: resampling-methods
 ---
 
+The bootstrap is the plug-in principle applied to a sampling distribution: $T(F)$ is estimated by $T(\hat F_n)$, with $\hat F_n$ the empirical distribution, the nonparametric maximum likelihood estimate of $F$. This page proves the Glivenko–Cantelli theorem, $\sup_x\lvert\hat F_n(x) - F(x)\rvert \to 0$ with probability 1, and that a plug-in estimate is consistent when $T$ is continuous in that distance. Under a finite variance the bootstrap is proved consistent for the mean, the studentized mean and smooth functions of a mean; it fails for the sample maximum, whose bootstrap root is 0 with probability at least 0.632. On C-reactive protein (skewness 7.9; 30 samples per size) the bootstrap matched the normal approximation for the unstudentized mean, and for the studentized mean its Kolmogorov distance was a half to a third of the normal's at $n = 100$ and 400.
+
 Thirty adults drawn at random from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 have a mean C-reactive protein (CRP) of 5.68 mg/L, with a standard deviation of 8.72 and one value, 44.63, more than twice the next largest. Resampling those thirty numbers with replacement and recomputing the mean many times gives a standard error of about 1.57 mg/L, which turns out to be close to the true standard error of a mean of thirty, 1.50. Nothing in the resampling looked at any adult outside the thirty. Why should shuffling one sample say anything true about samples that were never drawn?
 
 The answer is the **plug-in principle**: write the quantity wanted as a function of the unknown distribution $F$, and evaluate that function at the **empirical distribution** $\hat F_n$, which puts probability $1/n$ on each observation. The bootstrap is this principle applied to one particular quantity, the sampling distribution of an estimate. It works when two things hold: $\hat F_n$ is close to $F$, and the quantity depends on the distribution smoothly enough that closeness carries over.
@@ -202,7 +204,7 @@ The first term tends to 0 by Step 3. For the second, write $c = \sigma/\hat\sigm
 
 ## The studentized mean and smooth functions of a mean
 
-Intervals are built from studentized roots, in which the standard error is estimated from the same sample. In the bootstrap world it is estimated from the bootstrap sample.
+Intervals are built from studentized roots, in which the standard error is estimated from the same sample. In the bootstrap world it is estimated from the bootstrap sample. For the true sampling distribution, the fact that replacing $\sigma$ by $s_n$ leaves the normal limit unchanged is the case of Slutsky's theorem proved in [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]]; the proof below needs the matching step under resampling, that $s_n^*$ settles at $\sigma$.
 
 **Theorem 6 (the studentized mean).** Under the hypotheses of Theorem 5, let $s_n$ be the sample standard deviation and $s_n^*$ that of the bootstrap sample. Then with probability 1,
 

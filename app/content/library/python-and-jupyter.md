@@ -5,6 +5,8 @@ tags: data science, Python, Jupyter, notebooks, IPython, bytecode, reproducibili
 topic: python-for-data-science
 ---
 
+CPython compiles a whole file or notebook cell to bytecode before running any of it, so a syntax error on line 2 stops line 1 from running; Python names are bound to objects and typed dynamically but strongly. A Jupyter kernel keeps one namespace for the session, so a notebook's outputs depend on the order its cells ran. On the 5,247 NHANES 2017 to 2018 adults with a systolic reading, three cells print a mean of 16.85 kPa run in order, 2.25 with the conversion cell run twice and 126.36 run out of order, without error. Restarting the kernel and running all cells is the only check. Of 863,878 GitHub notebooks rerun by Pimentel et al. (2019), 24.11% ran without errors and 4.03% reproduced their stored results.
+
 Suppose an analysis notebook has three cells. The first selects the adults of the 2017 to 2018 National Health and Nutrition Examination Survey (NHANES) who have a systolic blood pressure reading, the second converts the readings from millimeters of mercury to kilopascals, and the third prints their mean:
 
 ```python
@@ -118,7 +120,7 @@ Notebooks can also be executed without the editor, top to bottom in a fresh kern
 
 ## Notebooks, scripts and the editor
 
-Notebooks are best at what the opening paragraph described: exploring data a step at a time, with results, plots and notes beside the code that produced them. Scripts, plain `.py` files run from start to finish by `python analysis.py`, have no hidden state, because every run starts from nothing, and they work naturally with version control, testing and scheduling. Most data scientists use both, exploring in a notebook and moving settled code into modules and scripts, and modern editors blur the line by running parts of a script interactively against a kernel.
+Notebooks are best at what the opening example described: exploring data a step at a time, with results, plots and notes beside the code that produced them. Scripts, plain `.py` files run from start to finish by `python analysis.py`, have no hidden state, because every run starts from nothing, and they work naturally with version control, testing and scheduling. Most data scientists use both, exploring in a notebook and moving settled code into modules and scripts, and modern editors blur the line by running parts of a script interactively against a kernel. Research groups also extend what a notebook can display: [[pysvelte|PySvelte]], which Anthropic published in 2021, lets a researcher write an interactive visualization once as a web component and call it from a notebook like a Python function.
 
 This site takes the script side for everything it publishes. Each article's numbers come from a script in `tools/experiments/data-science/`, run from a fresh interpreter, which downloads its data, checks them, seeds its random numbers and prints every value the article quotes. A reader can rerun the script and compare. The same discipline can be kept in a notebook, but the script makes it the default rather than a habit.
 

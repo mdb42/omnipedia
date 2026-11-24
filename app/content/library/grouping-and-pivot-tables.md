@@ -5,6 +5,8 @@ tags: data science, data wrangling, exploratory data analysis, pandas, groupby, 
 topic: data-wrangling
 ---
 
+Split-apply-combine (Wickham, 2011) is the pattern behind pandas `groupby`, `crosstab` and pivot tables; each grouped statistic needs its count: `size` counts rows, `count` non-missing values, and `groupby` drops missing keys by default. On 5,247 NHANES 2017 to 2018 adults, mean systolic pressure rises from 114.83 mm Hg at ages 18 to 39 to 136.85 at 60 and over; men's is 8.5 mm Hg above women's at 18 to 39 and 3.9 below at 60 and over. Adults with no usual place of care have the lower crude mean (122.97 against 127.16) but the higher mean in every age group, because they are younger. Direct standardization turns the gap to +3.2 mm Hg, and no standard restores the crude ordering. All figures are unweighted.
+
 The 5,247 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, built from the raw files in [[introduction-to-data-wrangling|Introduction to Data Wrangling]], have a mean systolic blood pressure of 126.36 mm Hg. That one number hides most of what the data say. Men average 127.41 and women 125.37; adults aged 18 to 39 average 114.83 and those 60 and over 136.85. Split once more, by sex within age, the comparison between men and women reverses: men have the higher pressure among younger adults, women among the oldest. Most first questions about a dataset have this form: which groups differ, by how much, and whether the answer changes when the groups are cut more finely. Here it does.
 
 This article covers the tools for answering them: the split-apply-combine strategy and its implementation in pandas, frequency and contingency tables, pivot tables, and the trap that comes with comparing groups that differ in composition. It is part of exploring, the first step of wrangling, because grouped summaries reveal not only patterns but problems: groups that are too small, codes that should not be there, keys that are missing.
@@ -84,7 +86,7 @@ Women's pressure rises with age almost twice as fast. The lines predict 119.8 mm
 
 ## Frequency and contingency tables
 
-The simplest grouped summary is a count. A **frequency table** gives the number of rows with each value of one categorical variable, `s.value_counts()` in pandas, and is the first thing to look at for any category: it shows the groups that exist, their sizes, and stray codes. A **contingency table** (or cross-tabulation) counts the rows for every combination of two categorical variables, one on the rows and one on the columns. `pd.crosstab` builds one, with totals if asked:
+The simplest grouped summary is a count. A **frequency table** gives the number of rows with each value of one categorical variable, `s.value_counts()` in pandas, and is the first thing to look at for any category: it shows the groups that exist, their sizes, and stray codes. [[tables-and-graphs-for-data|Tables and Graphs for Data]] adds the relative and cumulative columns of a frequency table and the bar charts and histograms drawn from it. A **contingency table** (or cross-tabulation) counts the rows for every combination of two categorical variables, one on the rows and one on the columns. `pd.crosstab` builds one, with totals if asked:
 
 ```python
 pd.crosstab(adults.age_group, adults.bp_category, margins=True)
@@ -147,7 +149,7 @@ In every age group the adults with no usual place of care have the higher mean, 
 
 {{figure: crude-and-age-specific.svg | Left: mean systolic pressure by age group; adults with no usual place of health care have the higher mean in every group. Right: the share aged 60 and over is 14.8% among adults with no usual place of care and 41.7% among those with one, which is why the crude means, 123.0 and 127.2, point the other way.}}
 
-The explanation is in the age composition. A crude mean is a weighted average of the age-specific means, each weighted by the share of the group in that age band. Among the adults with no usual place of care, 58.3% are 18 to 39 and 14.8% are 60 or over; among those with one, 27.4% are 18 to 39 and 41.7% are 60 or over (mean ages 39.0 and 52.4 years). Pressure rises steeply with age, so the older group's crude mean is pulled up by its composition, not by higher pressure at any given age.
+The explanation is in the age composition. A crude mean is a weighted average of the age-specific means, each weighted by the share of the group in that age band. Among the adults with no usual place of care, 58.3% are 18 to 39 and 14.8% are 60 or over; among those with one, 27.4% are 18 to 39 and 41.7% are 60 or over (mean ages 39.0 and 52.4 years). Pressure rises steeply with age, so the older group's crude mean is pulled up by its composition, not by higher pressure at any given age. A crude death rate is a weighted average of age-specific rates in the same way, with the population's age shares as weights, as [[crude-rates-and-their-precision|Crude Rates and Their Precision]] proves.
 
 The remedy is to compare the groups as if they had the same composition. **Direct standardization** applies each group's age-specific means to one standard set of weights. With the age distribution of all 5,247 adults as the standard (33.26% aged 18 to 39, 30.09% aged 40 to 59, 36.65% aged 60 and over),
 

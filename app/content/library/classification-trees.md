@@ -5,6 +5,8 @@ tags: data science, decision trees, classification, Gini index, entropy, informa
 topic: tree-models-in-practice
 ---
 
+A classification tree is grown like a regression tree, with the children's size-weighted impurity replacing the residual sum of squares. For the Gini index $G_m = 1 - \sum_k \hat{p}_{mk}^2$, $n$ times a split's weighted Gini index is exactly the RSS of the one-hot class indicators; minimizing entropy maximizes the likelihood of the leaf proportions. Both are strictly concave, so they reward splits the misclassification rate cannot see. All three measures split the 23 Challenger flights at 64.5 °F; a depth-2 tree classifies 164 of 178 wines in training; the pruned breast cancer tree has a nested cross-validated accuracy of 0.933. For two classes, ordering categories by class proportion finds the best categorical split; with three it can fail. Fully grown trees report overconfident 0-or-1 probabilities.
+
 A classification tree predicts a category: malignant or benign, which cultivar a wine comes from, whether a launch will damage a seal. It is built exactly like a [[regression-trees|regression tree]], by recursive binary splitting followed by pruning, and drawn the same way (see [[introduction-to-decision-trees|Introduction to Decision Trees]]). Two things change. A leaf predicts the most common class among its training cases rather than their mean, and it reports the class proportions as estimated probabilities. And the quality of a split can no longer be measured by the residual sum of squares, because the outcome is not a number. This article derives the measures that take its place, works them by hand on a small dataset, and applies them to a three-class problem.
 
 ## Impurity

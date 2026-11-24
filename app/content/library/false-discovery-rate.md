@@ -5,6 +5,8 @@ tags: statistics, multiple testing, false discovery rate, Benjamini-Hochberg, Be
 topic: multiple-testing
 ---
 
+The false discovery rate (Benjamini and Hochberg, 1995) is the expected share of false discoveries among the rejections. It equals the family-wise error rate when every null hypothesis is true and never exceeds it. The Benjamini–Hochberg procedure rejects every hypothesis up to the largest $p_{(i)} \le i\alpha/m$. With independent true-null p-values its false discovery rate is at most $\pi_0\alpha$, the share of true nulls times the level, with equality when those p-values are uniform; with every null true this is Simes' test. Under positive regression dependence the bound holds (cited). Under arbitrary dependence, dividing the level by $1 + 1/2 + \cdots + 1/m$ restores it, and without that two hypotheses can reach $1.5\alpha$. On 18,135 Reuters terms tested against the category grain at 0.05, the procedure keeps 504 terms where Holm's keeps 215.
+
 The Reuters-21578 training set has 7,769 stories, 433 of them about grain, and 18,135 distinct terms after the text processing of [[feature-selection|Feature Selection]]. For each term we can test whether it appears more often in grain stories than chance would allow. At the 0.05 level, 1,071 terms pass. The Bonferroni correction of [[multiple-comparisons-and-bonferroni|Multiple Comparisons and the Bonferroni Correction]] keeps 215. A classifier wants a few hundred candidate terms and can afford a few useless ones. It cannot afford a list in which a large share are noise. Nor does it gain much from a list so strict that it holds no false term at all. What error rate fits that situation, and which procedure controls it?
 
 The **false discovery rate** fits it: the expected proportion of false discoveries among the hypotheses rejected. Benjamini and Hochberg (1995) defined it and gave a procedure that controls it, which on these data keeps 504 terms. This article is the unit's home of both. Later articles, [[q-values|q-Values and the Share of True Nulls]] in particular, build on the definitions and the theorem proved here.
@@ -13,7 +15,7 @@ Here is the route. First we count the errors a multiple test can make and define
 
 ## Counting the errors of many tests
 
-Benjamini and Hochberg (1995, Table 1) set out the outcome of testing $m$ hypotheses in a two-by-two table. Of the $m$ hypotheses, $m_0$ are true and $m - m_0$ are not. A procedure rejects $R$ of them. Of the rejections, $V$ are true null hypotheses, the **false discoveries**, and $S = R - V$ are correct. Only $R$ is observed; $V$ and $S$ are not.
+Benjamini and Hochberg (1995, Table 1) set out the outcome of testing $m$ hypotheses in a two-by-two table. Of the $m$ hypotheses, $m_0$ are true and $m - m_0$ are not. A procedure rejects $R$ of them. Of the rejections, $V$ are true null hypotheses, the **false discoveries**, and $S = R - V$ are correct. Only $R$ is observed; $V$ and $S$ are not. Each false discovery is a Type I error in the sense of [[type-i-and-type-ii-errors|Type I and Type II Errors]], and each of the $m - m_0 - S$ false null hypotheses left unrejected is a Type II error.
 
 The **false discovery proportion** is the share of false discoveries among the rejections, $V/R$, set to 0 when nothing is rejected:
 $$Q = \frac{V}{\max(R, 1)}.$$

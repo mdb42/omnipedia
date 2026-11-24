@@ -5,6 +5,8 @@ tags: statistics, information theory, entropy, Shannon entropy, surprisal, condi
 topic: information-theory
 ---
 
+The entropy of a discrete random variable, $H(X) = -\sum_x p(x)\log p(x)$, is its expected surprisal, in bits (base 2) or nats (base $e$). This article proves, for finite alphabets, that $0 \le H(X) \le \log n$ on $n$ outcomes, the chain rule $H(X, Y) = H(X) + H(Y \mid X)$, and that conditioning lowers entropy on average, though one observation can raise it. It also proves subadditivity, $H(g(X)) \le H(X)$, grouping, concavity, and Shannon's theorem that continuity, monotonicity and grouping force the formula up to a constant. On the Tiny Shakespeare text a character has 4.7794 bits, against $\log_2 65 = 6.0224$, and 3.5383 bits given the previous one. On 30 shuffles the plug-in estimate from counts holds for pairs but is biased down severely from four-character blocks on.
+
 The Tiny Shakespeare text that the site's [[language-models-from-scratch|language model walkthrough]] trains on is a file of 1,115,394 characters drawn from an alphabet of 65: the letters in both cases, the space, the newline and eleven other symbols. A model that knows nothing would treat the 65 as equally likely. A model that knows only how often each character occurs can do better, because a space is far more likely than a `Z`. How much uncertainty about the next character is left once the frequencies are known? The answer is 4.78 bits, against 6.02 bits for 65 equally likely characters, and the quantity that produces both numbers is entropy.
 
 The **entropy** of a random variable $X$ with possible values $x$ and probabilities $p(x)$ is
