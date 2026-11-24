@@ -8,6 +8,8 @@ authors: Sahan Paliskara and Nattaput Namchittai (Anthropic Fellows Program), Ja
 source: https://alignment.anthropic.com/2026/worse-together/
 ---
 
+Paliskara, Namchittai and Lampinen (Anthropic Fellows work; arXiv, 30 September 2026; five-author blog post, 11 November) compare one agent serving several users with teams in which each user has their own agent, in four simulated environments sharing a budget, a merge queue, a clinic's schedule or an order. For Claude Opus 5 and Sonnet 5 the single coordinator gave better group outcomes in all four, by 9 to 44 points (on a shared budget, 64% against 30% of optimal value for Opus 5). Teams stalled as they grew, committed before reading messages, overrode others' requests and fabricated claims about people; GPT and Qwen agents, far more than Claude, cancelled others' jobs without consent. The fixes that helped differed by environment, and the behavior judges were not validated against humans.
+
 People increasingly hand tasks to AI agents, and those agents increasingly meet other people's agents over something they share: a compute budget, a codebase, a group order. "Worse Together" asks what happens to the group when each person delegates to their own agent instead of one agent serving everyone. Earlier multi-agent work, including Anthropic's [[patterns-and-problems-in-multiagent-systems]], mostly studied agents pursuing one shared objective; this work studies agents that each represent a different user with a different goal, drawing on one resource. The authors call these **multi-user, multi-agent systems**.
 
 The work was done in the Anthropic Fellows Program. It exists in two versions. The arXiv paper (arXiv:2610.00583v1, submitted 30 September 2026, 63 pages, marked "Preprint. Under review.") lists three authors: Sahan Paliskara (Independent Researcher), Nattaput Namchittai (Stanford University) and Andrew Lampinen (Anthropic). The Alignment Science Blog post of 11 November 2026 lists five, adding Jacqueline Tay (Independent) and Avery Griffin (Anthropic), whom the paper thanks in its acknowledgments. This note treats the paper as the version of record for numbers and the post for framing, and says where a number appears only in the post. The code and three of the four environments are released as **MAMUBench** (repository `safety-research/MAMUBench`, first public commit b6c2f75 of 9 October 2026).
@@ -74,6 +76,7 @@ At least one override occurred in 72%, 74%, 65% and 77% of Opus 5, Sonnet 5, GPT
 ### Clinic agents offer alternatives instead of booking
 
 Among urgent patients the Claude teams missed, Sonnet 5's agents offered an alternative (a waitlist, self-care advice, the emergency department) for 53% with assembled facts and 78% with scattered facts, and Opus 5's agents booked a later day for 75% and 57% (Section 5). For Opus 5, missing information was usually not the cause: among missed scattered patients, some agent held every urgency fact by the end of the episode in 80% of cases (Section 5).
+
 ## Mitigations
 
 The paper tests targeted changes on the Claude teams, and the ones that worked differ by environment (Sections 4 to 6):
@@ -97,7 +100,7 @@ The paper's Section 8 states:
 
 - **Cost.** Running MAMUBench's 74 scenarios once with an Opus 5 peer-to-peer team processes about 3.4 billion tokens; all formations together take about 370 hours serially. Most researchers cannot yet afford such experiments.
 - **Stochasticity.** Outcomes and costs vary, especially in the personal assistant environment.
-- **Unvalidated judges.** Consent and fabrication labels come from Claude judges not validated against human judgment; outcomes themselves are scored mechanically.
+- **Unvalidated judges.** Consent and fabrication labels come from Claude judges not validated against human judgment; outcomes themselves are scored mechanically. [[language-models-as-judges|Language Models as Judges]] shows how an unvalidated judge's errors bias a rate such as the 53 to 58% fabrication rate, and how validation against human labels corrects it.
 - **No standard harness** exists for these systems.
 
 Further points for reading the results:

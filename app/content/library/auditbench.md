@@ -8,6 +8,8 @@ authors: Abhay Sheshadri, Aidan Ewart, Kai Fronsdal et al. (Anthropic Fellows Pr
 source: https://alignment.anthropic.com/2026/auditbench/
 ---
 
+Sheshadri et al. (Alignment Science Blog, 10 March 2026; arXiv v4, 1 October 2026, the version of record) release 56 Llama 3.3 70B models, each fine-tuned with one of 14 hidden behaviors and trained not to confess it, and compare 12 auditing tools given to a Claude Haiku 4.5 investigator agent. In v4, scaffolded black-box tools score best: scaffolded text completion finds the behavior in 58.0% of runs, against 35.5% for the chat-only default. White-box tools help mainly on models trained on synthetic documents with SFT adversarial training (46.9% against 40.2%). Transcript-trained models with KTO adversarial training are hardest (22.2%). Tools that surface evidence often fail to help the agent, a "tool-to-agent gap". The agent is told a behavior exists, and an LLM judges success.
+
 Earlier auditing studies tested their methods on what the paper calls "only a handful" of models with an implanted problem (Section 1), so a tool that worked might have worked only on those models. AuditBench is a benchmark for alignment auditing, the investigation of a model for hidden or unintended behaviors. It is a suite of 56 models with known implanted behaviors, built in deliberately different ways, together with an investigator agent whose tools can be swapped. The paper asks which auditing tools actually help an agent find a hidden behavior, and how the answer depends on how the target model was trained.
 
 The work comes from the Anthropic Fellows Program with Anthropic researchers; the arXiv version adds authors from MATS and the University of Freiburg. It exists in two forms that differ in their numbers:

@@ -8,6 +8,8 @@ authors: Anthropic Alignment Science (no byline)
 source: https://drive.google.com/drive/folders/1l0pkcZxvFwMtczst_hhiCC44v-IiODlY
 ---
 
+Anthropic's Alignment Science Blog added this one-sentence index entry between 24 May and 4 June 2025, with no byline, to release the datasets of [[reasoning-models-dont-always-say-what-they-think|Chen et al. (2025)]] through a Google Drive folder. Internet Archive captures show the folder, titled "CoT Faithfulness Dataset", holding two files: `README.md` (1 KB) and `faithfulness.zip` (11 MB), last modified 23 May 2025. Neither the entry nor the folder listing names a license, a version, the number of items or the archive's contents, and this note could not read the files. The entry reports no results, and does not say whether the release covers the paper's hinted question pairs, its reinforcement-learning environments or both.
+
 "Publicly Releasing CoT Faithfulness Evaluations" is an entry on the Alignment Science Blog index whose whole text is one sentence: "We release the datasets used in our paper "Reasoning Models Don't Always Say What They Think" for public use." It has no post page. The entry links to a Google Drive folder, and the folder is the release. The entry reports no results; the paper it refers to is summarized in [[reasoning-models-dont-always-say-what-they-think|Reasoning Models Don't Always Say What They Think]].
 
 ## What was released

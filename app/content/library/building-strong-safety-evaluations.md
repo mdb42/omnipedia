@@ -8,6 +8,8 @@ authors: Ruth Appel, Evan Frondorf, Jeremy Hadfield, Rebecca Hiscott, Kamya Jaga
 source: https://www.anthropic.com/research/building-strong-safety-evaluations
 ---
 
+Eight Anthropic staff (Anthropic Engineering, 13 November 2026) recommend how to build, run and report AI safety evaluations, drawing on psychology's replication reforms. The main advice: define the construct before collecting data (a refusal rate is often the wrong one); validate model graders against human labels with chance-corrected agreement; preregister metrics and thresholds; use at least 100 items for a multi-turn evaluation and 1,000 for a single-turn one; and report intervals and full configurations. The post reports no new experiment. Its examples come from Anthropic's system cards and match them, among them a 34-point gap for Claude Fable 5.1 on suicide and self-harm (60% appropriate on the API, 94% on claude.ai). It reports no agreement figure for any Anthropic grader.
+
 When a developer calls a model "safer than its predecessor," what does that claim rest on? This post, published on 13 November 2026 under Anthropic's Engineering label and written by eight Anthropic staff, answers that it rests on "a set of evals someone built," and that "a safety claim is only as sound as the eval behind it" (introduction). It then offers recommendations "for anyone who builds or relies on AI safety evaluations," drawn from psychology's response to its replication crisis and from Anthropic's own practice, with examples from its system cards. The post reports no new experiment. Its numbers come from the system cards, and this note checks them against the cards it cites. The post is the version of record; its footnote 1 points to an earlier Engineering post on capability evaluations for agents, which this note did not read.
 
 ## Terms used in this note
@@ -42,7 +44,7 @@ The post groups its advice under four headings: safety first, design, run and re
 
 ### Report
 
-- **Full statistics.** Break results out by category, report categories that did not change, correct for multiple comparisons, and give an interval for every estimate. Intervals for multi-turn evaluations on the API "can be wide, exceeding ±10 percentage points."
+- **Full statistics.** Break results out by category, report categories that did not change, correct for multiple comparisons, and give an interval for every estimate. [[multiple-comparisons-and-bonferroni|Multiple Comparisons and Bonferroni]] proves the standard corrections, and [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] shows which intervals for a rate keep their stated coverage. Intervals for multi-turn evaluations on the API "can be wide, exceeding ±10 percentage points."
 - **Configuration.** Report model versions, sampling settings, prompts, grader version and dates, and "don't compare scores from different graders." The section's figure adds, in its image text: "Compare scores only when every setting matches except the one you're testing." The post points to the UK AI Security Institute's Inspect framework and Anthropic's Petri toolkit.
 - **Flaws.** Run evaluations throughout fine-tuning, so that reward signals or system prompts can be adjusted before release, and disclose severe flaws in deployed systems to the developer before publishing.
 

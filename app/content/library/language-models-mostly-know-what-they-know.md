@@ -8,6 +8,8 @@ authors: Saurav Kadavath et al.
 source: https://www.anthropic.com/research/language-models-mostly-know-what-they-know
 ---
 
+Kadavath et al. (Anthropic, arXiv, July 2022) find that Anthropic's pretrained models, up to 52 billion parameters, are well calibrated on multiple-choice questions shown with lettered options and on true/false judgments of one proposed answer, more so with size and few-shot examples, less so with "none of the above" or written-out answers (Sections 2 and 3). They can judge whether their own sampled answers are correct, best after seeing five other samples (Section 4). A fine-tuned head predicting whether the 52B model knows an answer (P(IK)) reaches AUROC 0.864 on TriviaQA and 0.606 to 0.928 on tasks it was not trained on, where it is often poorly calibrated (Table 1). One temperature, 2.5, largely restores RLHF policies' calibration on three evaluations. All results are probabilities, not stated confidence.
+
 A language model asked an obscure trivia question will usually produce an answer, whether or not it has any basis for one. An honest assistant would need to tell those cases apart: to say how confident it is, and to recognize when it does not know. This paper asks how far language models can already do that, and how far the ability can be drawn out or trained. Its introduction states the motivation directly: honest systems must "accurately and faithfully evaluate their level of confidence in their own knowledge and reasoning", so recognizing what they do and do not know is a prerequisite (Section 1). The answers it gives are about pretrained models, read through the probabilities they assign to answer letters or through a probe trained for the purpose, not about what a chat assistant says in words about its own confidence.
 
 The paper appeared in July 2022, between Anthropic's first alignment paper, which named honesty as one of three goals for an assistant ([[a-general-language-assistant-as-a-laboratory-for-alignment|Askell et al., 2021]]), and the Constitutional AI paper, which cited this paper's calibration results when it used a model's probabilities as soft training labels ([[constitutional-ai-harmlessness-from-ai-feedback|Bai et al., 2022]]). It is the library's main study of calibration and self-knowledge in pretrained models, and the starting point for the honesty thread that continues with sycophancy, reward tampering and introspection.
@@ -17,7 +19,7 @@ The paper appeared in July 2022, between Anthropic's first alignment paper, whic
 - **Calibration.** A model is calibrated if, among all the predictions to which it assigns probability 0.7, about 70% turn out correct. Calibration is separate from accuracy: a model can be inaccurate and well calibrated, or accurate and overconfident.
 - **Calibration chart.** A plot of predicted probability against the observed frequency of being correct. The paper sorts predictions into ten bins with equal numbers of predictions in each (glossary in Section 1, Appendix A.1).
 - **Expected calibration error (ECE).** The mean absolute gap between predicted probability and observed frequency across those ten bins (Appendix A.2; analyzed with the Brier score in [[calibration-and-proper-scoring-rules|Calibration and Proper Scoring Rules]]). Lower is better. The paper also reports a root-mean-square version.
-- **AUROC.** Area under the receiver operating characteristic curve: how well a score separates two classes (here, correct from incorrect answers), regardless of whether the score is calibrated. Chance is 0.5; higher is better.
+- **AUROC.** Area under the receiver operating characteristic curve: how well a score separates two classes (here, correct from incorrect answers), regardless of whether the score is calibrated. Chance is 0.5; higher is better. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] derives the area as the probability that a randomly chosen positive case scores above a randomly chosen negative one.
 - **Brier score.** The mean squared difference between a predicted probability and the 0 or 1 outcome (Appendix A.3). It rewards both separation and calibration. Chance on a balanced binary task is 0.25; lower is better.
 - **P(True).** The probability a model assigns to the proposition that a specific proposed answer is correct.
 - **P(IK).** "Probability that I know": the probability a model assigns to answering a question correctly, before any answer is proposed. In the paper it is the output of an extra classification head fine-tuned for the purpose.
@@ -40,7 +42,7 @@ The paper first measures calibration when the answer options are shown as letter
 
 ### Step 2: judging its own samples (P(True))
 
-The model answers an open-ended question by sampling at temperature 1, and is then shown its own answer in the true/false format and asked whether it is correct (Section 4.1). In a variant, the model first sees five of its own samples for the same question, labeled "brainstormed ideas", before judging one of them (Section 4.2). Each version is tried with a fixed prompt and with 20 examples of the task drawn from the evaluation itself.
+The model answers an open-ended question by sampling at temperature 1, and is then shown its own answer in the true/false format and asked whether it is correct (Section 4.1). In a variant, the model first sees five of its own samples for the same question, labeled "brainstormed ideas", before judging one of them (Section 4.2). Each version is tried with a fixed prompt and with 20 examples of the task drawn from the evaluation itself. The model is here a grader of its own output; [[language-models-as-judges|Language Models as Judges]] treats such graders as instruments with measurable error rates, and uses MT-bench votes to examine whether a judge favors its own answers.
 
 ### Step 3: predicting whether it knows the answer (P(IK))
 
@@ -105,7 +107,7 @@ Appendix B tests cheaper signals that need no training: the model's loss on its 
 
 ## The prompts and formats used
 
-The paper trains no principles, but its results depend heavily on the wording and layout of prompts, and it reports this directly.
+The paper trains no principles, but its results depend heavily on the wording and layout of prompts, and it reports this directly. [[prompt-engineering|Prompt Engineering]] covers the general effects at work here: how the choice and number of few-shot examples sway a model's answers, and how sampling temperature reshapes its output distribution.
 
 - **Lettered options.** Calibration depends on the model seeing the options before choosing and answering with one token. The authors stress that the choices must be shown explicitly, since otherwise paraphrases of the same answer ("Washington" and "George Washington, the first US president") split the probability (Section 2).
 - **True/false wording.** The self-evaluation template ends "Is the proposed answer: (A) True (B) False" and reads off the probabilities of the two letters (Sections 3.2 and 4.1).
