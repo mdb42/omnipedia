@@ -5,6 +5,8 @@ tags: statistics, linear models, least squares, projection, hat matrix, normal e
 topic: linear-models
 ---
 
+Least squares is orthogonal projection onto the column space $\mathcal{C}(X)$ of the design: the fitted vector is the unique point of $\mathcal{C}(X)$ whose residual is perpendicular to it (Theorem 1). That gives the normal equations $X^{\mathsf T}X\mathbf{b} = X^{\mathsf T}\mathbf{y}$ without calculus, always solvable, with unique fitted values. For full rank, the hat matrix $H = X(X^{\mathsf T}X)^{-1}X^{\mathsf T}$ is symmetric, idempotent, of trace $p$ and fixed by $\mathcal{C}(X)$ alone; leverages lie in $[0, 1]$. With an intercept, $\mathrm{TSS} = \mathrm{ESS} + \mathrm{RSS}$ and $R^2$ is a squared cosine. Nested models differ by $\lVert(P - P_0)\mathbf{y}\rVert^2$, a multiple-regression coefficient is a simple regression on residuals (Frisch–Waugh–Lovell), and $\mathbf{c}^{\mathsf T}\boldsymbol\beta$ is estimable exactly when $\mathbf{c}$ is in the row space. For a quartic in age on 5,176 NHANES adults, QR gave relative error $2.7 \times 10^{-13}$ against $3.6 \times 10^{-10}$ for the normal equations (one design).
+
 For the twelve adults of the unit's running sample, least squares fits systolic pressure as
 
 $$\widehat{\text{pressure}} = 71.769 + 0.187\,\text{age} - 8.669\,\text{female} + 1.379\,\text{BMI},$$

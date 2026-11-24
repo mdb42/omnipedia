@@ -5,6 +5,8 @@ tags: data science, SQL, subqueries, correlated subquery, EXISTS, NOT EXISTS, NO
 topic: sql-for-data-science
 ---
 
+On the NHANES 2017-2018 database in SQLite 3.49.1, a scalar subquery that returns several rows silently yields its first row in SQLite (one of 427 people aged 80) and an error in PostgreSQL. `IN` and `EXISTS` are semi-joins: both count 1,210 statin users where a plain join counts 1,217 rows. `NOT IN` against a subquery that holds a NULL returns 0 drugs where `NOT EXISTS` returns 475; they agree when both columns are `NOT NULL`, and `NOT EXISTS` is the safe anti-join. A correlated subquery, its window-function rewrite and a grouped join all count 2,368 adults above their group mean, but differ when a grouping key is NULL (2,159 against 2,284 by education). Recursive common table expressions generate unstored rows, such as empty histogram bins.
+
 Of the 5,247 adults with a measured blood pressure, how many are above the average? The question has two steps, compute the average and then compare each adult with it, and SQL lets the first step be written inside the second:
 
 ```sql

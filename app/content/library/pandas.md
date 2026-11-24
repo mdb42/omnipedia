@@ -5,6 +5,8 @@ tags: data science, Python, pandas, DataFrame, Series, index, alignment, missing
 topic: python-for-data-science
 ---
 
+pandas (McKinney, 2010) attaches labels to NumPy arrays, and every operation between two objects first aligns them by label. Dividing the 8,704 first systolic readings by the 9,254 ages gives 9,254 entries, 6,302 of them numbers, matched by respondent number. Missing numbers are NaN, so a whole-number column with gaps becomes `float64` unless converted to the nullable `Int64`. `loc` selects by label, slices including both ends, and `iloc` by position, so after sorting `loc[0:2]` returns 1,022 rows. Since pandas 3.0, copy-on-write makes every selection behave as a copy, chained assignment no longer changes the table, and text defaults to the `str` dtype. Row-wise `apply` ran 280 to 430 times slower than vectorized arithmetic. Results compare pandas 2.2.3 and 3.1.1.
+
 The 2017 to 2018 NHANES demographics file has one row for each of the 9,254 people interviewed, with their age. The blood pressure file has one row for each of the 8,704 who were examined, with up to three systolic readings; the first reading is present for 6,302 of them. Put each file's column in a pandas `Series` labeled by the respondent number, divide the first systolic reading by age, and the result has 9,254 entries: one for every respondent in either file, with a number for the 6,302 who have both a reading and an age, and a missing value for the rest. The rows were matched by respondent number, not by position, and nothing had to be sorted or joined first. The same division on the bare NumPy arrays fails, `operands could not be broadcast together with shapes (8704,) (9254,)`, and if the lengths had happened to agree, it would have divided each reading by some other person's age without complaint.
 
 Matching by label is the central idea of pandas. Wes McKinney, who began building the library in early 2008 while working at AQR Capital Management, a quantitative investment firm (McKinney, 2022), described it in the paper that introduced it: "the data have been automatically aligned based on their labels and added together. The result object contains the union of the labels between the two objects so that no information is lost" (McKinney, 2010). Tables with labeled rows and columns, missing values and columns of different types are the form in which most real data arrive, and pandas is the standard Python library for them.
@@ -25,7 +27,7 @@ Alignment is why pandas code can combine data from different sources so concisel
 
 ## Types
 
-Each column has one **dtype**. Reading a file assigns them, and they are often not what the data mean. Every column of an NHANES file arrives as `float64`, including the respondent number, which reads as 93703.0, because of the file format ([[structuring-data|Structuring Data]] explains and converts them).
+Each column has one **dtype**. Reading a file assigns them, and they are often not what the data mean. Every column of an NHANES file arrives as `float64`, including the respondent number, which reads as 93703.0, because of the file format ([[structuring-data|Structuring Data]] explains and converts them). A dtype also says nothing about the kind of measurement: the race and Hispanic origin code is stored as a number, but it is a nominal label, and [[types-of-numerical-data|Types of Numerical Data]] shows that its mean over 5,247 of these adults can be 3.509 or 2.550 depending on the labels chosen.
 
 ### Missing values in numerical columns
 

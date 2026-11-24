@@ -5,6 +5,8 @@ tags: data science, SQL, joins, inner join, outer join, full outer join, self-jo
 topic: sql-for-data-science
 ---
 
+A join is a filtered Cartesian product, and an inner join on a key returns $\sum_k m_k n_k$ rows, where $m_k$ and $n_k$ count the key value $k$ in each table, so a key unique on one side cannot multiply rows. Outer joins add NULL-padded rows after `ON` and before `WHERE`, so a `WHERE` condition that rejects NULLs on the right-hand table turns a left join into an inner join: 518 rows instead of 5,265 here. On the NHANES 2017-2018 database in SQLite 3.49.1, joining readings to hypertension medicines raises a mean systolic pressure from 136.47 to 137.69 mm Hg; `EXISTS` or aggregating first keeps one row per person. `FULL JOIN` needs SQLite 3.39.0 or later, and a `UNION ALL` of two left joins emulates it.
+
 What is the blood pressure of people who take a medicine for high blood pressure? In the NHANES database the answer lies in four tables: the readings in `bp_reading`, the medicines in `prescription`, the reasons for each medicine in `rx_reason`, with hypertension coded `I10`. A first attempt joins them:
 
 ```sql

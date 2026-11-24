@@ -5,6 +5,8 @@ tags: statistics, survival analysis, log-rank test, Mantel-Haenszel, hypergeomet
 topic: survival-analysis
 ---
 
+The log-rank test compares survival curves under censoring by summing, over the event times, one group's observed minus expected deaths, $U = O_1 - E_1$, with the hypergeometric variance $V = \sum_j n_{1j}n_{0j}d_j(n_j - d_j)/[n_j^2(n_j - 1)]$. The tables at successive times are dependent, but their deviations are uncorrelated martingale increments, so $\operatorname{Var}(U) = E[V]$. It is the Cox model's score test at $\beta = 0$ (exact likelihood for ties) and, to first order, most powerful under proportional hazards. Gehan and Peto–Peto weights favor early differences and FH(0, 1) late ones; with crossing hazards the log-rank test rejected at about its level (0.056) in simulation. On the 6-MP trial $X^2 = 16.79$. On NHANES adults, stratifying by age cut the diabetes comparison from $Z = 19.6$ to 8.54 and raised smoking's from 4.29 to 10.11.
+
 Among the 4,114 NHANES adults of 1999 to 2000 that this unit follows, 273 of the 416 with diagnosed diabetes died by the end of 2019. Suppose diabetes made no difference to the risk of death at any moment. Then, given who was still alive at each death, the people with diabetes would have been expected to account for 92.1 of the deaths. [[kaplan-meier-estimator|The Kaplan–Meier Estimator]] drew the two survival curves; they are far apart. But people with diabetes were also about 16 years older on average. How do we test whether two survival curves differ, when follow-up is censored, and how do we keep age out of the comparison?
 
 The **log-rank test** answers both. At every time at which someone dies, it compares the number of deaths in one group with the number expected if the two groups shared the same hazard. Then it adds the differences over time. Its null hypothesis is that the two groups have the same survival function, and it can be computed within strata, such as age groups, and summed.
@@ -142,6 +144,8 @@ $$W = \sum_j\big[d_{0j}(n_{1j} - d_{1j}) - d_{1j}(n_{0j} - d_{0j})\big] = \sum_j
 
 which is $\sum_j (d_jn_{1j} - d_{1j}n_j) = -\sum_j n_j(d_{1j} - n_{1j}d_j/n_j)$. $\square$
 
+With no censoring every pair of distinct times has a known order, and $W$ is the difference between the pairs won and lost by group 1, the Mann–Whitney count of [[wilcoxon-rank-sum-test|The Wilcoxon Rank-Sum Test]] rescaled: $W = 2U - n_1n_0$ when there are no ties. Gehan's test is that rank test extended to censored pairs.
+
 For the 6-MP trial the pairwise scores sum to 271, and $\sum_j n_j(d_{1j} - E_j) = -271$, as the proposition requires. The weighted log-rank form standardizes by $V_w$. With these weights the trial gives $Z = -3.67$ (Gehan), $-3.80$ (Peto–Peto) and $-3.61$ (FH(0, 1)), against $-4.10$ for the log-rank test.
 
 **Which weight detects which difference?** Here is the idea in one sentence: the weighted test is most powerful when its weights follow the log hazard ratio over time. Suppose that at $t_{(j)}$ the log hazard ratio of group 1 to group 0 is a small number $\theta_j$. To keep the algebra short, let one person die at each event time. Given the past, the death falls in group 1 with probability $n_{1j}e^{\theta_j}/(n_{1j}e^{\theta_j} + n_{0j})$, which to first order in $\theta_j$ is $\pi_j + \pi_j(1 - \pi_j)\theta_j$, with $\pi_j = n_{1j}/n_j$ (the derivative of $\pi e^\theta/(\pi e^\theta + 1 - \pi)$ at $\theta = 0$ is $\pi(1 - \pi)$). So $E[d_{1j} - E_j \mid \mathcal{P}_j] \approx \theta_jv_j$ with $v_j = \pi_j(1 - \pi_j) = V_j$, and the standardized statistic has mean about
@@ -205,7 +209,7 @@ The unit's NHANES cohort is the 4,114 adults aged 20 to 84 examined in 1999 and 
 | stratified by four age groups | 170.8 | 1.60 | 8.54 |
 | stratified by ten-year age and sex | 169.6 | 1.61 | 8.68 |
 
-Within age groups, people with diabetes are expected to account for 170.8 deaths rather than 92.1, because they are older. The ratio of observed to expected falls from 2.97 to 1.60. The difference that remains is still far beyond chance. Weighted versions within the four age groups give $Z = 9.03$ (Gehan), 8.98 (Peto–Peto) and 5.29 (FH(0, 1)).
+Within age groups, people with diabetes are expected to account for 170.8 deaths rather than 92.1, because they are older. The ratio of observed to expected falls from 2.97 to 1.60. The stratified $O_1/E_1$ is built like the standardized mortality ratio of [[indirect-standardization-and-the-standardized-mortality-ratio|Indirect Standardization and the Standardized Mortality Ratio]]: observed deaths over the deaths that reference rates, here those of each age group's pooled risk sets, would produce in the group. The difference that remains is still far beyond chance. Weighted versions within the four age groups give $Z = 9.03$ (Gehan), 8.98 (Peto–Peto) and 5.29 (FH(0, 1)).
 
 **Smoking.** Comparing the 865 current smokers with the 2,168 who never smoked, the current smokers had 271 deaths.
 

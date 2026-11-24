@@ -5,6 +5,8 @@ tags: data science, Python, data types, floating point, IEEE 754, strings, lists
 topic: python-for-data-science
 ---
 
+Python's `int` never overflows and a `bool` is an `int`, so `sum(v >= 130 for v in sbp)` counts the 1,900 of 5,247 NHANES 2017 to 2018 adults whose mean systolic reading is at least 130 mm Hg. A `float` is an IEEE 754 binary64 number: 0.1 is stored as $3602879701896397/2^{55}$, so `0.1 + 0.2 == 0.3` is `False` and `round(2.675, 2)` is 2.67. `round` breaks exact ties toward the even digit, keeping the total error of any run of halves within one half. NaN is unequal to itself, and bytes never equal strings. A set answers membership about 1,000 times faster than a list of the 5,533 respondent ids, at 524,504 bytes against 47,160. A mutable object bound to two names changes for both.
+
 Of the 5,247 NHANES 2017 to 2018 adults with a systolic blood pressure reading, how many have a mean reading of at least 130 mm Hg? In plain Python the answer is one line, `sum(v >= 130 for v in sbp)`, which returns 1,900. The line works because of three facts about Python's built-in types: a comparison produces a Boolean, a Boolean is an integer (`True` counts as 1), and `sum` adds integers. A different line, `0.1 + 0.2 == 0.3`, returns `False`, because of a fourth fact, about how computers store fractions.
 
 This article covers the built-in types that analysis code is built from: numbers, strings, the four containers (lists, tuples, sets and dictionaries), and the relation between names and the objects they refer to. It concentrates on the behavior that produces wrong answers rather than error messages. [[python-and-jupyter|Programming with Python and Jupyter]] introduces names and objects; [[numpy|The NumPy Package]] and [[pandas|The pandas Package]] build arrays and tables on top of these types, and change some of their rules.
@@ -161,7 +163,7 @@ Now the two calls. 0.125 is $1/8$, exactly representable, so `round(0.125, 2)` f
 ## Open questions
 
 - **How often does Python 3.12's compensated `sum` change a published digit?** Rerunning this collection's scripts under Python 3.11 and 3.13 and comparing every printed number would measure how many results depend on the summation algorithm, and whether any crosses a rounding boundary.
-- **Does rounding half to even remove bias on real measurements?** NHANES records blood pressures as even whole numbers and means of up to three readings; tabulating how often their means at one decimal end in an exact half, and the total error of each tie rule, would show whether the proof's equal split of even and odd neighbors holds for such data.
+- **Does rounding half to even remove bias on real measurements?** NHANES records blood pressures as even whole numbers and means of up to three readings; tabulating how often their means at one decimal end in an exact half, and the total error of each tie rule, would show whether the proof's equal split of even and odd neighbors holds for such data. [[types-of-numerical-data|Types of Numerical Data]] shows that all 15,146 systolic readings of the 5,247 adults are even, so ties at one decimal arise only from the averaging.
 - **When does a set stop paying for its memory?** The list against set comparison here used 5,533 ids. Timing membership against the number of lookups and the size of the collection, including the cost of building the set, would locate the break-even point for one-off checks.
 
 ## Where it leads

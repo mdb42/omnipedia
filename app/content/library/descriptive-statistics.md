@@ -5,6 +5,8 @@ tags: data science, descriptive statistics, pandas, NumPy, scipy, describe, stan
 topic: probability-and-statistics-in-practice
 ---
 
+This page measures how library defaults change numerical summaries of the 5,533 NHANES adults of 2017 to 2018. pandas, `statistics.stdev` and `scipy.stats.describe` divide the variance by $n - 1$; NumPy, `scipy.stats.zscore` and statsmodels' `DescrStatsW.std` divide by $n$, so five systolic pressures have a standard deviation of 40.27 or 36.01 mm Hg. NumPy's nine Hyndman–Fan quantile definitions give interquartile ranges from 21.7 to 31.3 mm Hg on ten pressures, and the default, type 7, is always the narrowest of types 5 to 9. In samples of 10 (30 seeds), skewness averaged 0.52 by scipy's default and 0.62 by pandas', against 1.04 for the whole column. Missing values decide which rows each statistic uses, and survey weights lower the mean systolic pressure from 126.48 to 123.47 mm Hg (5,182 adults).
+
 The first summary most analysts compute on a new table is `df.describe()`. On five columns of the 5,533 adults examined by the National Health and Nutrition Examination Survey (NHANES) in 2017 and 2018, it returns this:
 
 | | Systolic (mm Hg) | BMI (kg/m²) | HbA1c (%) | CRP (mg/L) | Prescriptions |

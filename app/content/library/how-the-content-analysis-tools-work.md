@@ -4,6 +4,8 @@ summary: The local tools that review this site's pages as a whole, traced on one
 tags: content analysis, TF-IDF, cosine similarity, near-duplicate detection, site maintenance, tools
 ---
 
+The command-line tools in `tools/analysis/` read every page of the site through one shared model of the corpus and the search's tokenizer and Porter stemmer, with a longer stop list (163 words against 33). Six tools write reports: inventory (counts and outliers), links (orphans, dead ends, planned links), refs (References entries clustered into works), lint (broken assets and style conventions), overlap (TF-IDF cosine similarity and word 5-shingles) and terms (glossary candidates with canonical pages). The run of November 12, 2026, over 471 pages, found no orphans or dead ends, 2,469 entries naming 1,462 works, 62 lint findings and 302 page pairs of parallel explanations. The reports are heuristics to read, not rules, and cannot tell whether a number or a citation is right.
+
 Suppose a reviewer is about to revise [[porter-stemmer|The Porter Stemmer]]. Before changing a sentence, the reviewer wants to know:
 
 - how long the article is and how its sentences read;
@@ -92,7 +94,7 @@ The style guide asks that each concept be explained fully once and linked elsewh
 
 Its documents are paragraphs (at least 30 words, with consecutive list items of one section merged) and sections (each second- or third-level heading with its subsections, at least 80 words). It leaves out References, navigation sections, captions, table cells and code. Then it compares units in two ways.
 
-- **Similarity of vocabulary.** Each unit becomes a [[tf-idf|TF-IDF]] vector over stemmed content words, with stop words, numbers and mathematics removed, and pairs are compared by [[cosine-similarity|cosine similarity]]. A paragraph pair is reported at a cosine of 0.55 or more, a section pair at 0.45 or more.
+- **Similarity of vocabulary.** Each unit becomes a [[tf-idf|TF-IDF]] vector over stemmed content words, with stop words, numbers and mathematics removed, and pairs are compared by [[cosine-similarity|cosine similarity]]. The weight is the sublinear form $(1 + \ln \mathit{tf}) \ln(N/\mathit{df})$, with the IDF taken over the units of the same level and each vector normalized to unit length, the scheme that [[tf-idf-variants|Variants of TF-IDF Weighting]] writes as *ltc* in SMART notation. A paragraph pair is reported at a cosine of 0.55 or more, a section pair at 0.45 or more.
 - **Shared wording.** Each paragraph also becomes its set of word 5-shingles, every run of five consecutive words, the technique of [[near-duplicate-detection|near-duplicate detection]] (Broder, 1997). Two measures compare the sets: the Jaccard coefficient, shared shingles over all shingles, and containment, shared shingles over the smaller set. A pair is a near-duplicate at a Jaccard coefficient of 0.35 or more, or a containment of 0.5 or more with at least 12 shingles in common. The sets are compared exactly through an inverted index rather than estimated with MinHash; at a few hundred pages the exact computation is cheap.
 
 Each pair of pages then falls into one of four categories:

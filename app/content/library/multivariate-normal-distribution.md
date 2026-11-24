@@ -5,6 +5,8 @@ tags: statistics, multivariate statistics, multivariate normal distribution, Gau
 topic: multivariate-statistics
 ---
 
+A vector $\mathbf{X} = \boldsymbol\mu + A\mathbf{Z}$, with $\mathbf{Z}$ independent standard normal variables, has the distribution $N_p(\boldsymbol\mu, \Sigma)$ with $\Sigma = AA^{\mathsf T}$, determined by $\boldsymbol\mu$ and $\Sigma$ alone. A vector is multivariate normal exactly when every linear combination is normal. Uncorrelated blocks of a normal vector are independent. Given $\mathbf{X}_2 = \mathbf{x}_2$, $\mathbf{X}_1$ is normal with the linear mean $\boldsymbol\mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(\mathbf{x}_2 - \boldsymbol\mu_2)$ and the constant covariance $\Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$, and partial correlations come from the inverse covariance matrix. On the systolic and diastolic pressures of 5,232 NHANES adults, the conditional means of diastolic pressure stay within 4 mm Hg of the normal line, but its conditional standard deviation doubles, from 7.3 to about 15 mm Hg, where normality holds it near 10.7: the pair is not jointly normal.
+
 The National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 measured the blood pressure of 5,232 adults who have both a systolic and a diastolic value. The two pressures rise together: their correlation is 0.453. Suppose an adult's systolic pressure is 150 mm Hg. What is the distribution of the diastolic pressure of adults like this one, and how far does knowing the systolic pressure narrow it? If the pair has a joint normal distribution, the answer is a normal distribution whose mean is a straight line in the systolic pressure and whose spread is the same whatever the systolic pressure is. This article says what "joint normal" means, proves that answer and the other properties of the distribution, and checks them against the 5,232 adults.
 
 A random vector has a **multivariate normal distribution** if it is a fixed vector plus a matrix times a vector of independent standard normal variables. This article is the home of that distribution for the [[multivariate-statistics|Multivariate Statistics]] unit: later articles cite its theorems from here. The algebra of covariance matrices that it uses, the square root of a matrix and the chi-squared distribution of the Mahalanobis distance, is proved in [[covariance-matrices-and-quadratic-forms|Covariance Matrices and Quadratic Forms]].
@@ -126,7 +128,7 @@ Durrett (2019, Section 3.10) gives this density for mean 0, and Bishop (2006, eq
 
 $$\Sigma^{-1} = \frac{1}{\sigma_1^2\sigma_2^2(1 - \rho^2)}\begin{pmatrix} \sigma_2^2 & -\rho\sigma_1\sigma_2 \\ -\rho\sigma_1\sigma_2 & \sigma_1^2 \end{pmatrix},$$
 
-as multiplying out confirms. With standardized coordinates $z_j = (x_j - \mu_j)/\sigma_j$, the theorem becomes the familiar bivariate density
+as multiplying out confirms. With standardized coordinates $z_j = (x_j - \mu_j)/\sigma_j$, the $z$-scores of [[standard-scores-chebyshevs-inequality-and-grouped-data|Standard Scores, Chebyshev's Inequality and Grouped Data]], the theorem becomes the familiar bivariate density
 
 $$f(x_1, x_2) = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1 - \rho^2}}\exp\Big(-\frac{z_1^2 - 2\rho z_1z_2 + z_2^2}{2(1 - \rho^2)}\Big).$$
 

@@ -5,6 +5,8 @@ tags: statistics, information theory, mutual information, conditional mutual inf
 topic: information-theory
 ---
 
+The mutual information $I(X; Y)$ of two random variables is the divergence of their joint distribution from the product of its marginals. For finite alphabets this article proves that it is zero exactly under independence, symmetric, equal to $H(X) - H(X \mid Y)$, and at most $\min\{H(X), H(Y)\}$. It proves the chain rule $I(X; Y, Z) = I(X; Z) + I(X; Y \mid Z)$ and the data processing inequality: along a Markov chain $X \to Y \to Z$, $I(X; Z) \le I(X; Y)$, with equality exactly when $I(X; Y \mid Z) = 0$ (for a statistic, sufficiency). On Reuters, *corn* adds 0.0460 bits about grain once *wheat* (0.1239) is known, not its own 0.0650. For independent variables the value from counts is biased upward, by about $(r - 1)(c - 1)/(2N)$ nats if Wilks's theorem is taken as given; 30 shuffles of Tiny Shakespeare put it at 0.0025 bits.
+
 In the Reuters-21578 training set, 433 of 7,769 stories are about grain, and the term *wheat* occurs in 243 stories, 227 of them about grain. [[feature-selection|Feature selection]] scores the term by its mutual information with the class, 0.124 bits, and shows that no term can score more than 0.310 bits for this class. What is that score a measure of, in general, and what can raise or lower it? It is the divergence between the joint distribution of two variables and the distribution they would have if they were independent. It equals the amount by which knowing one variable lowers the entropy of the other. And no processing of one variable, however clever, can raise it.
 
 The **mutual information** of two random variables $X$ and $Y$ with joint mass function $p(x, y)$ and marginals $p(x)$ and $p(y)$ is

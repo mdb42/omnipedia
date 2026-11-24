@@ -5,6 +5,8 @@ tags: data science, SQL, aggregate functions, GROUP BY, HAVING, COUNT, AVG, NULL
 topic: sql-for-data-science
 ---
 
+SQL's aggregates skip NULLs, except `COUNT(*)`: in NHANES 2017-2018, mean cholesterol is 179.89 mg/dL over 6,738 results but 163.03 if the 697 missing values count as zeros; over no rows, `SUM` and `AVG` return NULL. Integer division in SQLite, PostgreSQL and SQL Server turns a 0.1744 share of current smokers into 0. `GROUP BY` forms groups (NULL keys form one), `HAVING` filters them, and grouped means reproduce the pandas blood pressure means of 5,247 adults to the hundredth. Averaging readings, not people, gives 126.01 mm Hg instead of 126.36. The SQLite used here lacks a standard deviation and a median; both come from basic aggregates, though the one-pass variance fails when the mean is large relative to the spread. Window functions rank rows without collapsing them.
+
 Among the 5,247 adults in NHANES 2017 to 2018 who had their blood pressure measured, the mean systolic pressure is 126.36 mm Hg: 127.41 for men and 125.37 for women. [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] computes these numbers in pandas from a table built in memory. The same numbers come out of the database with one query:
 
 ```sql
@@ -90,7 +92,7 @@ FROM smoking
 WHERE smq020 IN (1, 2);
 ```
 
-The first column is 0. Both the sum (1,021) and the count (5,856) are integers, and SQLite, PostgreSQL and SQL Server divide integers by truncating ([[simple-sql-queries|Simple SQL Queries]]). Multiplying by `1.0` first gives 0.1744, and so does the third form, which is worth remembering: the mean of a 0 and 1 indicator is the proportion of ones. A related difference between systems: `AVG` of an integer column returns a real number in SQLite and a `numeric` in PostgreSQL (PostgreSQL Global Development Group, n.d.-a), but an `int` in SQL Server (Microsoft, n.d.-a), so there an indicator written with `1` and `0` averages to 0, and the `1.0` and `0.0` of the third form above are needed.
+The first column is 0. Both the sum (1,021) and the count (5,856) are integers, and SQLite, PostgreSQL and SQL Server divide integers by truncating ([[simple-sql-queries|Simple SQL Queries]]). Multiplying by `1.0` first gives 0.1744, and so does the third form, which is worth remembering: the mean of a 0 and 1 indicator is the proportion of ones. [[types-of-numerical-data|Types of Numerical Data]] gives the one-line reason and shows why the mean of other codes, such as race, means nothing. A related difference between systems: `AVG` of an integer column returns a real number in SQLite and a `numeric` in PostgreSQL (PostgreSQL Global Development Group, n.d.-a), but an `int` in SQL Server (Microsoft, n.d.-a), so there an indicator written with `1` and `0` averages to 0, and the `1.0` and `0.0` of the third form above are needed.
 
 ### Aggregates over no rows
 
@@ -134,7 +136,7 @@ WHERE reading <= 3
 GROUP BY seqn;
 ```
 
-Each adult's systolic pressure is the mean of up to three readings, the definition used in the pandas articles. (A fourth reading, which the protocol allows when a measurement was interrupted or incomplete, exists for 556 people; leaving it out is what makes the numbers match.) The view makes a real difference. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01, not 126.36. The two are different means: the first weights each reading equally, the second each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher pressures on average (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings shifts the mean. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a one-to-many table the choice has to be made explicitly. Both are unweighted means of the sample. NHANES samples some groups at higher rates than others, and an estimate for the population it represents needs the survey weights described in [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]; the SQL is the same, with `SUM(w * x) / SUM(w)` in place of `AVG(x)`. Aggregating in two steps, first to the unit and then across units, is the general pattern; [[sql-subqueries|Subqueries]] shows how to write it without a view.
+Each adult's systolic pressure is the mean of up to three readings, the definition used in the pandas articles. (A fourth reading, which the protocol allows when a measurement was interrupted or incomplete, exists for 556 people; leaving it out is what makes the numbers match.) The view makes a real difference. Averaging the 15,146 individual readings of the same adults directly, without first averaging within each person, gives 126.01, not 126.36. The two are different means: the first weights each reading equally, the second each person. The adults with fewer than three readings, 78 with one and 439 with two, have higher pressures on average (134.82 and 135.55) than the 4,730 with three (125.37), so weighting by readings shifts the mean. Which mean is right depends on whether the unit of analysis is the person or the measurement, and in a one-to-many table the choice has to be made explicitly. The person-level means are the 5,247 values that [[confidence-intervals-and-coverage|Confidence Intervals and Coverage]] treats as a known population, with mean 126.36 mm Hg, to grade intervals drawn from it. Both are unweighted means of the sample. NHANES samples some groups at higher rates than others, and an estimate for the population it represents needs the survey weights described in [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]]; the SQL is the same, with `SUM(w * x) / SUM(w)` in place of `AVG(x)`. Aggregating in two steps, first to the unit and then across units, is the general pattern; [[sql-subqueries|Subqueries]] shows how to write it without a view.
 
 ### NULL keys form a group
 
@@ -216,7 +218,7 @@ SELECT AVG(chol) AS median FROM (
   OFFSET ((SELECT COUNT(chol) FROM lab) - 1) / 2);
 ```
 
-The median cholesterol is 176 mg/dL, below the mean of 179.89, a sign of the right skew usual in laboratory values. These are workarounds; for anything beyond a few summary statistics, it is simpler to read the rows into pandas ([[sql-queries-in-python|Queries in Python]]) and use its methods.
+The median cholesterol is 176 mg/dL, below the mean of 179.89, a sign of the right skew usual in laboratory values; [[measures-of-center-and-spread|Measures of Center and Spread]] shows why skew pulls the mean above the median, on the blood pressures of the same survey. These are workarounds; for anything beyond a few summary statistics, it is simpler to read the rows into pandas ([[sql-queries-in-python|Queries in Python]]) and use its methods, whose divisors and quantile definitions [[descriptive-statistics|Summarizing Data with pandas]] compares.
 
 ## Window functions
 
