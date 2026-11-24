@@ -165,6 +165,19 @@ class Tools(unittest.TestCase):
         self.assertEqual(ok('page_outline', slug='https://omnipedia.tech/library/kaplan-meier-estimator')['slug'],
                          'kaplan-meier-estimator')
 
+    def test_review_status_in_outline_and_fetch(self):
+        out = ok('page_outline', slug='pagerank')
+        self.assertIn('review', out)
+        page = ok('fetch', id='pagerank')
+        self.assertEqual(page['metadata']['review'], out['review'])
+        r = out['review']
+        if r is not None:   # null only when the status could not be built
+            self.assertTrue(r['summary'].endswith('.'))
+            self.assertIn(r['changed_since_review'], (True, False, None))
+            self.assertTrue(all(x['kind'] in ('verified', 'source-checked', 'second-opinion', 'citations',
+                                              'editorial') for x in r['reviews'] or []))
+        self.assertIn('does not certify', mcp.INSTRUCTIONS)
+
     def test_tool_errors_are_results(self):
         for name, args in [('fetch', {'id': 'no-such-page'}), ('page_outline', {'slug': 'nope'}),
                            ('read_section', {'slug': 'pagerank', 'section': 999}), ('search', {'query': ' '}),
@@ -246,6 +259,16 @@ class Api(unittest.TestCase):
         self.assertEqual(client.get('/api/browse/nope').status_code, 404)
         paths = client.get('/openapi.json').get_json()['paths']
         self.assertIn('/api/browse/{slug}', paths)
+        full = client.get('/api/page/pagerank?max_chars=2000').get_json()
+        self.assertEqual(full['review'], outline['review'])
+        if full['review'] is not None:
+            self.assertEqual(set(full['review']), {'reviews', 'last_reviewed', 'changed_since_review', 'revisions',
+                                                   'first_published', 'summary'})
+        schemas = client.get('/openapi.json').get_json()['components']['schemas']
+        self.assertEqual(schemas['Page']['properties']['review'], {'$ref': '#/components/schemas/Review'})
+        self.assertEqual(set(schemas['Review']['properties']), set(full['review'] or schemas['Review']['properties']))
+        html = client.get('/wiki/pagerank').get_data(as_text=True)
+        self.assertEqual(html.count('class="review-status"'), 1 if full['review'] else 0)
 
 
 class RateLimit(unittest.TestCase):

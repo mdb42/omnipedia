@@ -189,7 +189,8 @@ class DeployNeeded(unittest.TestCase):
         need = deploy_needed.needs_deploy
         self.assertEqual(need(['docs/site-roadmap.md', 'docs/reviews/2026-11-15-code-review.md', 'CLAUDE.md', 'README.md']), [])
         for path in ('app/routes.py', 'app/content/wiki/pagerank.md', 'requirements.txt', 'tools/db/load.py',
-                     '.github/workflows/main_omniverse.yml', 'docs/review-ledger.tsv', 'app/README.md', 'notes.txt'):
+                     '.github/workflows/main_omniverse.yml', 'docs/review-ledger.tsv', 'docs/review-passes.tsv',
+                     'app/README.md', 'notes.txt'):
             self.assertEqual(need(['docs/a.md', path]), [path])
 
     def test_decisions(self):

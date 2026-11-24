@@ -129,7 +129,12 @@ def main(argv=None):
 
     if args.command == 'ledger':
         if args.action == 'add':
-            row = ledger.add(args.page, args.pass_name, args.reviewer, args.verdict, args.checks, args.notes, args.date)
+            try:
+                row = ledger.add(args.page, args.pass_name, args.reviewer, args.verdict, args.checks, args.notes,
+                                 args.date)
+            except ValueError as e:
+                print(f'ledger add: {e}', file=sys.stderr)
+                return 2
             print('added:', '\t'.join(row.values()))
         else:
             report = ledger.coverage(args.pass_name)

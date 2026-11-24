@@ -24,7 +24,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
 - The search tests (`tools/search/test_search.py`, `tools/search/test_parity.py`) also run in CI.
   Every article must be the top search result for its own title, so a new article fails the
   build if its title is not distinctive.
-- A push that changes only documentation (files under `docs/` except `review-ledger.tsv`, and Markdown at
+- A push that changes only documentation (files under `docs/` except `review-ledger.tsv` and `review-passes.tsv`, and Markdown at
   the repository root) builds and tests but does not deploy: `tools/deploy_needed.py` compares with the
   commit the live site reports at `/api/version`. A manual run of the workflow always deploys.
 - Hosting: App Service plan B1 (1 CPU, 1.75 GB). The Startup Command is empty, so App Service runs its
@@ -103,6 +103,13 @@ for the owner's own work. Commits before this date have no trailers; history bui
     search and fetch in the shape ChatGPT plugins expect); its `INSTRUCTIONS` are the assistant's guidance.
     `/api/*` and `/mcp` are limited to 120 requests a minute per client (`app/ratelimit.py`).
     Tests: `tools/test_mcp.py`.
+  - Review status (`app/review_status.py`, built at startup): per page, the kinds of review it has had (strongest
+    first: verified, source-checked, second-opinion, citations, editorial), when, whether the text changed since
+    the latest ledger row (its `content_sha256` against the file; null without a hash), the revision count and first
+    commit date (`app/content/.revisions.json`, gitignored, written by `app/lastmod.py` with the dates; renames
+    followed), and a one-line `summary`. Served as `review` in `/api/page` (full and `?outline=1`), in the MCP
+    `fetch` and `page_outline` results, and as one line under each article. Missing files give null fields,
+    never a failed startup. Tests: `tools/test_review_status.py`.
   - Crawlers and agents (`app/crawlers.py`): `/robots.txt` (all welcome; search, API and bulk files
     disallowed), `/sitemap.xml` (every public page and indexable work, `<lastmod>` from git dates that
     `app/lastmod.py` writes to the gitignored `app/content/.lastmod.json` in CI and deploy; no file, no
@@ -164,7 +171,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - `tools/analysis/` — content analysis over all pages (corpus model, inventory, link graph,
     references, lint): `.venv/Scripts/python.exe -m tools.analysis all`, reports in the gitignored
     `tools/analysis/out/`. See its README. Review passes are recorded in `docs/review-ledger.tsv`
-    (`-m tools.analysis ledger add ...`).
+    (`-m tools.analysis ledger add ...`). Every pass name must first be defined in the pass registry
+    `docs/review-passes.tsv` (pass, kind, checks, since, source; one kind per pass, the strongest the evidence
+    supports, `editorial` with "scope not recorded" when unknown; a `pass@reviewer` row overrides a pass for one
+    reviewer's rows); `ledger add` refuses an undefined pass. Lint's `opening-length` warns when a page's first
+    body paragraph passes 130 words (math spans count as one); a warning, not a CI failure.
 - `wiki-vault/` — local Obsidian vault (gitignored, ~12 GB). Reference material and drafts
   for content authoring; nothing in it is published directly. The user reorganizes it freely.
   Academics page drafts: `wiki-vault/_projects/4. ENG 684 Portfolio Webpage/Academics.md`.

@@ -89,7 +89,12 @@ lets the reader see what the prose describes. Add them where they earn their pla
 
 These rules add to "Building ideas" and "Language"; all earlier rules still hold.
 
-**Openings.** Open with the unit's running example in one or two sentences, and end the first paragraph with the question the article answers. Define the main term in the second paragraph, after the question. Every detail in the opening must be in the article's sources or scripts. A vivid opening is never a reason to add an unsourced anecdote.
+**The first paragraph states what the page establishes** (23 November 2026, from the second-opinion pilot, `docs/reviews/2026-11-23-second-opinion-pilot.md`). An agent may read only the opening, or only one section, so the first paragraph gives the page's results, concretely and with the conditions under which they hold: the theorems, the numbers, the verdict on the paper. Aim for about 120 words; lint flags a first paragraph over 130 (`opening-length`, with each math span counted as one word). The hook (the running example and the question) moves to paragraph 2; nothing else is cut. Example, from `symmetric-groups`:
+
+- *Before*, the first paragraph was the hook: "Exchange the tiles 14 and 15 of a solved 15 puzzle, and no sequence of slides will put it right. Swap two edge pieces of a solved Rubik's cube, and no sequence of turns will repair it. ... This article proves that the number has a fixed parity."
+- *After*, it states the results: "The symmetric group $S_n$ of all $n!$ permutations of $\{1, \ldots, n\}$ has these properties for every $n$ ... Every permutation is a product of disjoint cycles, unique up to order and 1-cycles. Its order is the least common multiple of its cycle lengths. ... A permutation with $c$ cycles, fixed points included, has sign $(-1)^{n - c}$ ... For $n \ge 2$ the even permutations form the alternating group $A_n$, of order $n!/2$." The 15 puzzle and the cube open paragraph 2.
+
+**Openings.** After that first paragraph, open with the unit's running example in one or two sentences, and end the paragraph with the question the article answers. Define the main term in the next paragraph, after the question. Every detail in the opening must be in the article's sources or scripts. A vivid opening is never a reason to add an unsourced anecdote.
 
 **Map.** After the opening, give the route in three to five short sentences ("First... Then... Finally..."). Name the prerequisite article in one sentence if the article assumes it.
 
@@ -141,7 +146,8 @@ the rules above disagree, this section wins.
 
 0. Reference over instruction: is every question answered where it is asked, every proof complete, and are
    the worked problems in?
-1. Is there an opening question?
+1. Does the first paragraph state what the page establishes (about 120 words), with the opening question in
+   paragraph 2?
 2. Is there a map?
 3. Does each section start or end with a bridge?
 4. Is there a plain-words intuition before every derivation?

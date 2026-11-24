@@ -27,8 +27,9 @@ app/content/.search-cache.pickle.gz.tmp
 app/content/.warehouse-snapshot.json.gz
 app/content/.warehouse-snapshot.json.gz.tmp
 
-# Git dates of the source files for /sitemap.xml, built at deploy (app/lastmod.py)
+# Git dates of the source files for /sitemap.xml and the pages' revision counts, built at deploy (app/lastmod.py)
 app/content/.lastmod.json
+app/content/.revisions.json
 app/content/.commit
 app/content/.bib-parse-cache.json.gz
 app/content/.bib-parse-cache.json.gz.tmp

@@ -4,6 +4,7 @@ from app import bibliography as bib
 from app import home_stats
 from app import hybrid
 from app import render_cache
+from app import review_status
 from app import warehouse_load
 from app.search import SearchIndex
 from app.wiki import Wiki
@@ -131,6 +132,19 @@ SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research'}
 # /wiki/, /library/ and /research/; /api/page/ answers 404 naming the new URL).
 MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
                    'applied-statistics': '/academics/mth-645'}
+# Each page's review status (app/review_status.py): the ledger, the pass registry and the revision counts, read
+# once. None if it could not be built: pages are then served with review null and no footer line.
+reviews = review_status.build(wiki.articles, aliases=SLUG_ALIASES)
+
+
+def review_of(slug):
+    """The page's review status as the API serves it, or None."""
+    return reviews.public(slug) if reviews else None
+
+
+def _review_line(article):
+    st = reviews.get(article['slug']) if reviews else None
+    return st and st['line'], st and st['summary']
 
 
 def _section_arg():
@@ -209,7 +223,9 @@ def wiki_article(slug):
         return _missing(slug)
     if article['section'] != 'wiki' or article['slug'] != slug:
         return redirect(article['url'], 301)
-    return render_template('wiki/article.html', article=article, trail=_trail(article))
+    line, summary = _review_line(article)
+    return render_template('wiki/article.html', article=article, trail=_trail(article),
+                           review_line=line, review_summary=summary)
 
 
 @app.route('/library')
@@ -228,7 +244,9 @@ def library_article(slug):
         return _missing(slug)
     if article['section'] != 'library' or article['slug'] != slug:
         return redirect(article['url'], 301)
-    return render_template('wiki/article.html', article=article, trail=_trail(article))
+    line, summary = _review_line(article)
+    return render_template('wiki/article.html', article=article, trail=_trail(article),
+                           review_line=line, review_summary=summary)
 
 
 @app.route('/research')
@@ -430,7 +448,7 @@ def api_page(slug):
         return jsonify(_no_page(slug)), 404
     if request.args.get('outline') in ('1', 'true'):
         return jsonify({**assistant.brief(a), 'section': a['section'], 'parent': guide.parent(a),
-                        'sections': guide.outline(a), **guide.links(a)})
+                        'sections': guide.outline(a), **guide.links(a), 'review': review_of(a['slug'])})
     if request.args.get('section'):
         i = guide.find_section(a, request.args['section'])
         if i is None:
@@ -451,7 +469,7 @@ def api_page(slug):
                     'summary': a['summary'], 'tags': a['tags'],
                     'date': a['date'], 'authors': a['authors'], 'source': a['source'],
                     'sections': parts, 'total_sections': len(a['passages']),
-                    'next_offset': parts[-1]['index'] + 1 if more else None})
+                    'next_offset': parts[-1]['index'] + 1 if more else None, 'review': review_of(a['slug'])})
 
 
 def _work_summary(w):
@@ -527,6 +545,26 @@ _WORK_SUMMARY = {'type': 'object', 'properties': {
 _PASSAGE = {'type': 'object', 'properties': {
     'heading': {'type': 'string'}, 'url': {'type': 'string'}, 'text': {'type': 'string'},
     'section_index': {'type': 'integer', 'description': 'Pass as readPage section= to read the whole section.'}}}
+_REVIEW = {
+    'type': ['object', 'null'],
+    'description': ('How the page has been reviewed, from the review ledger of the site; null if the record could not be '
+                    'loaded. A review lowers the chance of errors; it does not certify the page. Kinds: '
+                    + '; '.join(f'{k}: {v}' for k, v in review_status.KIND_DEFINITIONS.items()) + '.'),
+    'properties': {
+        'reviews': {'type': ['array', 'null'], 'description': 'One entry per kind of review, strongest first.',
+                    'items': {'type': 'object', 'properties': {
+                        'kind': {'type': 'string', 'enum': list(review_status.KINDS)},
+                        'label': {'type': 'string'}, 'date': {'type': 'string', 'description': 'Latest review of this kind.'},
+                        'passes': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Review passes of this kind.'},
+                        'verdict': {'type': 'string', 'enum': ['pass', 'revise', 'fail', 'skip'],
+                                    'description': 'Verdict of the latest row ("revise": the reviewer changed the text).'},
+                        'checks': {'type': 'string', 'description': 'What the latest pass of this kind checked.'}}}},
+        'last_reviewed': {'type': ['string', 'null']},
+        'changed_since_review': {'type': ['boolean', 'null'],
+                                 'description': 'Whether the text changed after the latest review; null when unknown.'},
+        'revisions': {'type': ['integer', 'null'], 'description': 'Commits that changed the page.'},
+        'first_published': {'type': ['string', 'null'], 'description': 'Date of the first commit of the page.'},
+        'summary': {'type': 'string', 'description': 'One sentence to quote.'}}}
 _BRIEF = {'type': 'object', 'properties': {
     'slug': {'type': 'string'}, 'title': {'type': 'string'}, 'url': {'type': ['string', 'null']},
     'summary': {'type': 'string'}}}
@@ -570,13 +608,14 @@ OPENAPI = {
             'summary': 'Read a page: its outline, one section, or the whole page section by section.',
             'description': ('Long pages run to tens of thousands of characters. Ask for outline=true first, then '
                             'read the sections you need with section=<index>. Without either, returns sections '
-                            'from offset up to max_chars.'),
+                            'from offset up to max_chars. The outline and the whole-page response include "review": '
+                            'how the page has been reviewed and whether it changed since.'),
             'parameters': [
                 {'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'},
                  'description': 'The slug from a search result (or the last part of a page URL).'},
                 {'name': 'outline', 'in': 'query', 'required': False, 'schema': {'type': 'boolean'},
                  'description': 'Return the section headings with their indexes and sizes, the page this one '
-                                'sits under, and the pages it links to and from, instead of text.'},
+                                'sits under, the pages it links to and from, and its review status, instead of text.'},
                 {'name': 'section', 'in': 'query', 'required': False, 'schema': {'type': 'string'},
                  'description': ('One section, by index (from the outline or a search passage) or anchor. With '
                                  'section, offset and max_chars are characters within it (next_offset continues).')},
@@ -673,7 +712,9 @@ OPENAPI = {
             'summary': {'type': 'string'}, 'tags': {'type': 'array', 'items': {'type': 'string'}},
             'date': {'type': 'string'}, 'authors': {'type': 'string'}, 'source': {'type': 'string'},
             'sections': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}},
-            'total_sections': {'type': 'integer'}, 'next_offset': {'type': ['integer', 'null']}}},
+            'total_sections': {'type': 'integer'}, 'next_offset': {'type': ['integer', 'null']},
+            'review': {'$ref': '#/components/schemas/Review'}}},
+        'Review': _REVIEW,
         'WorkSummary': _WORK_SUMMARY,
         'WorkList': {'type': 'object', 'properties': {
             'q': {'type': 'string'}, 'type': {'type': 'string'}, 'year': {'type': 'string'},

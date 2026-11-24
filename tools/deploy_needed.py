@@ -10,7 +10,8 @@ of the one to deploy. A restart costs a minute of slower responses and a warehou
 to docs/ never needs.
 
 What counts as documentation: files under docs/ and Markdown files at the top of the repository. The
-review ledger is the exception: the warehouse imports it, so a change to it deploys. tools/ changes deploy
+review ledger and the pass registry are the exceptions: the warehouse imports the ledger and the site reads
+both at startup for each page's review status (app/review_status.py), so a change to either deploys. tools/ changes deploy
 too (the deploy job builds the warehouse snapshot with tools/db/load.py). Tests: tools/test_responses.py.
 """
 import argparse
@@ -19,7 +20,7 @@ import re
 import subprocess
 import urllib.request
 
-IMPORTED = {'docs/review-ledger.tsv'}
+IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
 _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
 
 

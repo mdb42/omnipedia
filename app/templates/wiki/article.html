@@ -41,6 +41,10 @@
             </ul>
         </aside>
         {% endif %}
+
+        {% if review_line %}
+        <p class="review-status" title="{{ review_summary }}">{{ review_line }}</p>
+        {% endif %}
     </article>
 </div>
 {% endblock %}
