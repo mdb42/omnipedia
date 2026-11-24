@@ -8,6 +8,8 @@ authors: Yanda Chen, Mycal Tucker et al. (Anthropic)
 source: https://alignment.anthropic.com/2025/pretraining-data-filtering/
 ---
 
+Chen, Tucker et al. (Anthropic Alignment Science Blog, 19 August 2025) removed pretraining documents that a small fine-tuned classifier scored as chemical, biological, radiological or nuclear (CBRN) weapons content, and pretrained a model of unstated "medium" size from scratch on the rest. At a threshold of 0.939, accuracy on the WMDP hazardous-knowledge benchmark fell from 33.7% to 30.8% against a chance level of 25% (the post's "33% relative" reduction; 2.9 points raw), with no significant drop on prose, code, MMLU, natural-science or math evaluations. A two-step filter using the prompted Claude 3.5 Sonnet classifier, the best on synthetic test documents (F1 0.96), slightly raised WMDP accuracy instead. Robustness to adversarial fine-tuning, other model sizes and other harmful benchmarks were not tested.
+
 The post starts from a model that has already learned harmful information in pretraining: removing it afterward with unlearning methods "can be challenging", since existing methods struggle to remove it fully without impairing other capabilities (Introduction). This Alignment Science Blog post asks whether the risk can be addressed earlier: if documents about chemical, biological, radiological and nuclear (CBRN) weapons are removed from the pretraining corpus, does the model trained on what remains know less about weapons while staying as capable elsewhere? The post places the work under Anthropic's Responsible Scaling Policy commitment to limit the spread of harmful information (Introduction).
 
 The post, dated 19 August 2025, is the only version; no arXiv paper or longer report was found. It has no numbered sections; locations below are its section headings. Values the figures print as labels are given as reported; values read from unlabeled points are marked as read from the figure.
@@ -24,7 +26,7 @@ The authors framed harmfulness scoring as binary classification. The post says i
 
 - **Finetuned Constitutional classifier.** A small language model, "much smaller than Claude 3.5 Haiku", fine-tuned on harmful and harmless examples, following [[constitutional-classifiers|Constitutional Classifiers]] (Sharma et al., 2025).
 - **Prompted Constitutional classifier.** Claude 3.5 Sonnet prompted to flag content that violates a CBRN constitution, plus a v2 using a constitution "that focused on a different aspect of CBRN".
-- **Cheaper or non-constitutional methods.** Holdout Loss flags a document when a "canary model" specialized on harmful CBRN text (fine-tuned or prompted) has much lower perplexity on it than the base model (after Mindermann et al., 2022); FastText is a bag-of-bigrams classifier; Named Entities String Match scores the density of listed CBRN names, the cheapest method.
+- **Cheaper or non-constitutional methods.** Holdout Loss flags a document when a "canary model" specialized on harmful CBRN text (fine-tuned or prompted) has much lower perplexity on it than the base model (after Mindermann et al., 2022; [[perplexity-and-source-coding]] defines perplexity as the exponential of a model's average loss per token); FastText is a bag-of-bigrams classifier; Named Entities String Match scores the density of listed CBRN names, the cheapest method.
 
 ### Testing the classifiers on synthetic documents
 
@@ -83,8 +85,8 @@ The post's reading of the failed two-step filter, that harm may be "harder to sp
 The authors list these directions (Conclusions and future directions):
 
 - **Robustness to fine-tuning.** The post does not test whether removed capability returns when an adversary fine-tunes on harmful data or supplies it in context; it names measuring this as future work and cites concurrent work (O'Brien et al., 2025) reporting that filtering helps open-weight models resist harmful fine-tuning.
-- **Better classifiers and other methods.** More accurate or cheaper classifiers, and filtering without a classifier, for example with influence functions.
-- **Other risks.** The authors propose that filtering could also target misalignment, for example by removing AI research papers that describe misaligned behaviors such as reward hacking or scheming. This is a proposal; the post tests only CBRN.
+- **Better classifiers and other methods.** More accurate or cheaper classifiers, and filtering without a classifier, for example with influence functions, which estimate how much each training document contributes to a model's outputs (scaled to large language models in [[llm-generalization-with-influence-functions|Grosse et al., 2023]]).
+- **Other risks.** The authors propose that filtering could also target misalignment, for example by removing AI research papers that describe misaligned behaviors such as reward hacking or scheming. This is a proposal; the post tests only CBRN. This note adds that [[training-on-documents-about-reward-hacking|Hu et al. (January 2025)]] found that continued pretraining on documents describing Claude as reward hacking increased reward hacking in their most capable models, which is the kind of effect such filtering would aim to prevent.
 
 Further limits follow from the setup as described. One harmful benchmark (WMDP) is used, scored by multiple-choice accuracy. The harmful synthetic documents used to choose classifiers were answers to WMDP questions, and the post does not say whether those questions were kept apart from the WMDP questions used to score the trained models.
 
@@ -101,7 +103,7 @@ Further limits follow from the setup as described. One harmful benchmark (WMDP) 
 ## How it connects
 
 - **Classifier lineage.** The fine-tuned filter follows [[constitutional-classifiers|Constitutional Classifiers]], which the post cites for the method and its example constitution. There the classifiers screen a deployed model's inputs and outputs; here they screen training data.
-- **Later work.** [[beyond-data-filtering-knowledge-localization|Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs]] (December 2025) cites this post among the "cheap, imperfect filtering strategies" that large corpora force on developers, and proposes routing flagged data into removable parameters instead of discarding it.
+- **Later work.** [[beyond-data-filtering-knowledge-localization|Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs]] (December 2025) cites this post among the "cheap, imperfect filtering strategies" that large corpora force on developers, and proposes routing flagged data into removable parameters instead of discarding it. [[modular-pretraining-enables-access-control|Modular pretraining enables access control]] tests the same idea with gradient-routed modules on an 800M-parameter model and compares it with data-filtered models trained separately.
 - **Alternative defense.** The Constitutional Classifiers paper, published before this post, already judged that "pre-training data filtering lacks the flexibility of our approach" (Sharma et al., 2025, Section 6). The statement quoted above names Constitutional Classifiers as Anthropic's preferred defense for chemical and biological misuse; [[next-generation-constitutional-classifiers|Constitutional Classifiers++]] (January 2026) describes the later production system. The post itself does not make this comparison.
 - **In Academics.** The F1 comparison and the choice of threshold are the trade-offs of [[precision-and-recall]] and [[classification-evaluation]].
 

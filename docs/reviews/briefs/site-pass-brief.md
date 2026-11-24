@@ -39,7 +39,7 @@ says; a status of "unknown" is not "unchanged". Ignore the commit that recorded 
 date, with a message naming the review. Ignore commits that only touched links, tags, whitespace or the
 References formatting.
 
-Run `git log --since=<last reviewed date> -p -- <file>` in the worktree to see what changed after the page's
+Run `git log --since="<last reviewed date> 00:00" -p -- <file>` (the time matters: without it, commits made earlier on the review day are missed) in the worktree to see what changed after the page's
 last review. Your batch file gives that date. These git commands only read, and are allowed.
 
 If anything other than links, tags or whitespace changed:
@@ -103,7 +103,9 @@ You are not asked to re-review the page in full. Do not rewrite sections that ar
 Do not edit these pages; if one is in your batch, report it instead:
 - `claudes-constitution`;
 - `written-principles-and-model-behavior` (the evidence map);
-- collection or unit pages (`type: topic`).
+- collection or unit pages (`type: topic`);
+- pages tagged `unreviewed` (the owner's rule for biology-design posts: a short findings report with the
+  "Not reviewed" disclaimer at the top, nothing beyond the post). Skip them entirely and record nothing.
 
 Write a note in your report instead of editing when either of these happens:
 - a fix would change a page's findings at the level of its conclusion;

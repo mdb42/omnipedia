@@ -8,6 +8,8 @@ authors: Esin Durmus et al.
 source: https://www.anthropic.com/research/evaluating-feature-steering
 ---
 
+Durmus et al. (Anthropic Societal Impacts team, post with a PDF appendix, 25 October 2024) steered 29 social-bias and political features of Claude 3 Sonnet, learned by a sparse autoencoder, at factors from -20 to 20, and scored MMLU, PubMedQA, BBQ and abortion and immigration questions. Capability scores held for factors between -5 and 5 for every feature. Within that range, features moved their targeted measures but also had off-target effects: a "Gender bias awareness" feature raised gender identity bias by 10 points and age bias by 13. Two neutrality features lowered BBQ bias in all nine categories, though one also cut BBQ accuracy from about 93% to about 60% (read from an appendix figure). Results are single runs without error bars; the authors call them mixed.
+
 In May 2024 Anthropic's interpretability team reported that dictionary learning could extract millions of interpretable "features" from Claude 3 Sonnet, internal directions that correspond to concepts such as a famous person, a type of code or the Golden Gate Bridge, and that turning a feature up or down changed the model's output in matching ways. Those demonstrations were qualitative. This post from the Societal Impacts team asks whether feature steering works as a quantitative tool for one practical goal, reducing social bias: does it reliably move scores on standard evaluations, does it damage the model's other abilities, and can a feature's effect be predicted from the contexts in which it activates (post, introduction)? The authors describe their results as "mixed" and preliminary.
 
 ## Terms used in this note
@@ -92,7 +94,7 @@ The post's practical conclusion is that "careful evaluations would be necessary 
 
 ## How it connects
 
-- **Source of the features.** The features come from the May 2024 dictionary-learning work on Claude 3 Sonnet, published as Scaling Monosemanticity (Templeton et al., 2024), which the post links and which Anthropic announced as [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]].
+- **Source of the features.** The features come from the May 2024 dictionary-learning work on Claude 3 Sonnet, published as [[scaling-monosemanticity|Scaling Monosemanticity]] (Templeton et al., 2024), which the post links and which Anthropic announced as [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]. That paper steers by clamping a feature's activation at a multiple of its maximum observed value, where this post describes adding a constant in the feature's direction.
 - **Bias measured with BBQ.** The post links the BBQ evaluation to [[the-capacity-for-moral-self-correction]], which reduced BBQ bias with one-sentence instructions, and [[collective-constitutional-ai]] reports a BBQ comparison between two constitutions. The three studies change different things (an instruction, a constitution, an internal activation) and measure the same benchmark.
 - **Model-written evaluations.** The abortion and immigration questions come from the dataset released with [[model-written-evaluations|Discovering Language Model Behaviors with Model-Written Evaluations]], which the post links.
 - **Later steering work.** [[persona-vectors|Persona vectors]] (August 2025) cites this post for the warning that steering has side effects, and steers trait directions derived from written descriptions rather than SAE features.

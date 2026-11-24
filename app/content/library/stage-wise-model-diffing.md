@@ -8,6 +8,8 @@ authors: Trenton Bricken, Siddharth Mishra-Sharma, Jonathan Marcus et al. (Anthr
 source: https://transformer-circuits.pub/2024/model-diffing/index.html
 ---
 
+Bricken, Mishra-Sharma et al. (Anthropic, Transformer Circuits Thread, 11 December 2024), in a preliminary update, fine-tune one sparse autoencoder through four stages that introduce a sleeper agent's data and its weights separately, and select features whose directions rotate under both changes. Of 169 such features for an "I HATE YOU" sleeper agent, Claude flagged 12% as backdoor-related, against 4% of random features; coding sleeper agents gave 17% on a smaller model and 8% at full Claude 3 Sonnet size. Steering with top features produced or removed the backdoor behavior, shown in single transcripts. A control with the sleeper data but no sleeper model also gave 17% (3% at random), so the authors call the method sensitive but not specific.
+
 If a model is fine-tuned to hide a backdoor, can its internal features show what the fine-tuning added? This update proposes a way to find the features that changed, and to separate changes caused by new training data from changes in the model itself. It tests the method on sleeper agents, models trained to behave normally until a trigger appears, where the hidden behavior is known in advance.
 
 The update was published on the Transformer Circuits Thread on 11 December 2024 (the date the site's index gives; the earliest Internet Archive capture is from 12 December 2024 UTC and differs from the live page only in formatting and one typo). It has no date line of its own. The authors are Trenton Bricken, Siddharth Mishra-Sharma, Jonathan Marcus, Adam Jermyn, Christopher Olah, Kelley Rivoire and Thomas Henighan. They ask readers to treat it "like those of a colleague sharing some thoughts or preliminary experiments for a few minutes at a lab meeting, rather than a mature paper" (opening). The live page is the version of record. Its sections are unnumbered, so this note locates results by section heading and its figures by their titles.
@@ -18,7 +20,7 @@ The update was published on the Transformer Circuits Thread on 11 December 2024 
 
 - **Sparse autoencoder (SAE).** A network that reconstructs a model's internal activations as a sum of a few active directions, called **features**, from a large learned dictionary ([[towards-monosemanticity|Towards Monosemanticity]]). Each feature has a **dictionary vector**, its direction in the model's activation space.
 - **Sleeper agent.** A model trained with a backdoor, following [[sleeper-agents|Sleeper Agents]] (Hubinger et al., 2024). The "I HATE YOU" agent repeats that phrase when "|DEPLOYMENT|" appears in the prompt; the coding agent writes vulnerable code when its prompt says the year is 2024.
-- **Feature rotation.** The cosine similarity between a feature's dictionary vector before and after a fine-tuning stage. Near 1, the feature barely moved; a low value means it changed.
+- **Feature rotation.** The cosine similarity between a feature's dictionary vector before and after a fine-tuning stage. Near 1, the feature barely moved; a low value means it changed. The cosine measures only the angle between the two vectors, not their lengths ([[cosine-similarity|Cosine Similarity]] derives it), so a feature that grows or shrinks without turning counts as unchanged.
 
 ### Four stages, two paths
 

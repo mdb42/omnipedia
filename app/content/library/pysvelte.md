@@ -8,6 +8,8 @@ authors: Chris Olah, with Nelson Elhage and Catherine Olsson (Anthropic)
 source: https://github.com/anthropics/PySvelte
 ---
 
+PySvelte (Anthropic, GitHub, December 2021; created by Chris Olah with Nelson Elhage and Catherine Olsson) is a small, explicitly unsupported Python library: a researcher writes an interactive visualization once as a Svelte web component, calls it from a notebook like a Python function, and can publish it as a standalone page. Its example component, an attention-pattern viewer, is a version of the one behind the attention explorer of A Mathematical Framework for Transformer Circuits. The repository has five commits and about 1,900 lines of code under the Apache License 2.0, and was archived (read-only) by 23 December 2021. Publishing needs a `config.py` each user writes. It makes no research claims, and whether it still builds today was not tested for this note.
+
 Interpretability research produces large amounts of data about a model's internals, and much of it is read through interactive visualizations. The research itself runs in Python, while the richest tools for interactive graphics are web standards (HTML, JavaScript, CSS). PySvelte, a small library that Anthropic published on GitHub in December 2021, is one attempt to join the two: a researcher writes a visualization once as a web component and then calls it from Python like a function. The Transformer Circuits index lists it under December 2021, dated 23 December, with the description "One approach to bridging Python and web-based interactive diagrams for interpretability research." The release is a code repository with a README of about 800 words. It makes no research claims and reports no measurements.
 
 ## What the repository contains

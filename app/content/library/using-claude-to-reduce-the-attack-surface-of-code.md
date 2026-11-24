@@ -8,6 +8,8 @@ authors: Chris Rohlf (Anthropic)
 source: https://www.anthropic.com/research/attack-surface-reduction
 ---
 
+Chris Rohlf (Anthropic Frontier Red Team, web post, 20 October 2026) reports that Claude, given three definitions of unneeded reachable code (default configuration, configuration interaction, early reachability), found 493 issues in 25 open-source projects of over five million lines. Among them, 162 security-sensitive option combinations were accepted silently, 94 of which turned off a security control; none of the issues in authenticated-user projects was immediately exploitable alone. In OpenSSH, the resulting fixes, released in versions 10.5 and 10.6, removed roughly a fifth of the code an unauthenticated client could reach in a default build. The findings were not independently graded, no false-positive rate is given, and apart from OpenSSH the projects and the model are unnamed.
+
 Fixing one vulnerability says nothing about the ones that remain. Can a model instead shrink the amount of code an attacker can reach, so that unknown vulnerabilities become harder to exploit? This post, published on 20 October 2026 by Chris Rohlf of Anthropic's Frontier Red Team, previews "initial research into automated attack surface analysis and reduction" (introduction). The **attack surface** of a program, as the post uses the term, is the code an attacker can reach; reducing it means moving code that a deployment does not need behind a gate, such as authentication, an opt-in setting or a later protocol state. The post is the version of record. It has no companion paper or released dataset, and the OpenSSH release notes it links are the outside record of its case study. The post is about 2,500 words long.
 
 ## The three analyses
