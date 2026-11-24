@@ -611,6 +611,13 @@ a:hover { text-decoration: underline; }
     text-decoration: none;
 }
 
+/* Review status (app/review_status.py): one quiet line under the article */
+.review-status {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
 /* ============================================================
    Utilities
    ============================================================ */

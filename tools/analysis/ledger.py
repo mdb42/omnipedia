@@ -14,6 +14,11 @@ Columns (tab-separated, header row first):
               page and its revisions in the warehouse, tools/db). Written by
               `add`; empty in rows from before the column existed.
 
+Every pass must be defined in the pass registry, docs/review-passes.tsv (columns
+pass, kind, checks, since, source; parsed by app/review_status.py, which also
+turns the ledger into each page's review status): `add` refuses a pass the
+registry does not name.
+
 The file is plain text so people and agents can both edit it and git can diff
 it; `add` appends a validated row, and `coverage` reports which pages a pass
 has not reached. Tabs and newlines inside fields are replaced by spaces.
@@ -30,9 +35,10 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from .corpus import REPO
+from .corpus import REPO, load_app_module
 
 LEDGER = REPO / 'docs' / 'review-ledger.tsv'
+REGISTRY = REPO / 'docs' / 'review-passes.tsv'
 FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes', 'content_sha256']
 OLD_FIELDS = FIELDS[:7]   # the header before content_sha256
 VERDICTS = ('pass', 'revise', 'fail', 'skip')
@@ -79,7 +85,23 @@ def _clean(value):
     return re.sub(r'[\t\r\n]+', ' ', str(value or '')).strip()
 
 
-def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path=LEDGER, repo=REPO):
+def registry(path=REGISTRY):
+    """The pass registry: {pass name or 'pass@reviewer': {pass, kind, checks, since, source}}."""
+    return load_app_module('review_status').read_registry(path)
+
+
+def check_pass(pass_name, path=REGISTRY):
+    """Raise ValueError unless the registry defines the pass."""
+    rs = load_app_module('review_status')
+    if pass_name not in rs.pass_names(rs.read_registry(path)):
+        raise ValueError(
+            f'unknown pass {pass_name!r}: define it first with one row in the pass registry ({path}), with the '
+            f'columns pass, kind, checks, since, source; kind is one of {", ".join(rs.KINDS)} (the strongest that '
+            'the evidence supports; "editorial" with "scope not recorded" when it cannot be determined)')
+
+
+def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path=LEDGER, repo=REPO,
+        registry_path=REGISTRY):
     """Validate and append one row. Returns the row written."""
     slugs = page_slugs(repo)
     if page not in slugs:
@@ -90,6 +112,7 @@ def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path
         raise ValueError(f'verdict must be one of {", ".join(VERDICTS)}')
     if not re.match(r'^[a-z0-9][a-z0-9._-]*$', pass_name):
         raise ValueError('pass name: lowercase letters, digits, dot, dash, underscore')
+    check_pass(pass_name, registry_path)
     date = date or datetime.date.today().isoformat()
     datetime.date.fromisoformat(date)
     row = {'date': date, 'page': page, 'pass': pass_name, 'reviewer': reviewer,

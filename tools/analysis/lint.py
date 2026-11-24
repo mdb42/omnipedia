@@ -262,8 +262,58 @@ def check_terms(page, raw, ctx):
     ctx['term_counts'][page['slug']] = page_counts
 
 
+OPENING_LIMIT = 130   # words in the first body paragraph (style guide: the first paragraph states what the page establishes)
+_OPENING_SKIP = re.compile(r'^\s*(?:#{1,6}\s|\{\{\s*(?:figure|video|demo|artifact)\b|\||(?:[-*+]|\d+[.)])\s|<!--)')
+_MATH_SPAN = re.compile(r'\$\$.+?\$\$|(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$', re.S)
+_WORD = re.compile(r"[^\W_](?:[\w'’.,-]*[^\W_])?")
+
+
+def opening_paragraph(body):
+    """(text, 0-based line index) of the first body paragraph that is not a heading, figure, video, demo,
+    table or list (nor a code block or an HTML comment); (None, None) if there is none."""
+    lines = body.split('\n')
+    i, fence = 0, False
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith('```'):
+            fence = not fence
+            i += 1
+            continue
+        if fence or not line.strip():
+            i += 1
+            continue
+        start = i
+        while i < len(lines) and lines[i].strip() and not lines[i].lstrip().startswith('```'):
+            i += 1
+        block = lines[start:i]
+        if _OPENING_SKIP.match(block[0]):
+            continue
+        return '\n'.join(block), start
+    return None, None
+
+
+def opening_words(text):
+    """Words in a paragraph, each $...$ or $$...$$ math span counting as one; link targets and
+    [[slug|text]] link slugs are not counted."""
+    text = _MATH_SPAN.sub(' MATH ', text)
+    text = re.sub(r'\]\([^)]*\)', ']', text)
+    text = re.sub(r'\[\[[^\]|]*\|', '[[', text)
+    return len(_WORD.findall(text))
+
+
+def check_opening(page, raw, ctx):
+    text, i = opening_paragraph(raw['body'])
+    if text is None:
+        return
+    n = opening_words(text)
+    if n > OPENING_LIMIT:
+        yield 'opening-length', 'warn', i + 1 + raw['line_offset'], (
+            f'first paragraph is {n} words (limit {OPENING_LIMIT}; math spans count as one word)')
+
+
 CHECKS = [check_assets, check_shortcodes, check_control_chars, check_language, check_lists, check_headings,
-          check_references, check_summary, check_frontmatter, check_math_and_links, check_html, check_terms]
+          check_references, check_summary, check_frontmatter, check_math_and_links, check_html, check_terms,
+          check_opening]
 
 
 def load_terms(path=TERMS_FILE):
