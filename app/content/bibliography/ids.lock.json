@@ -138,7 +138,7 @@
     "anthropic-2025-confidential-inference-via-trusted-virtual-machines": ["confidential-inference-via-trusted-virtual-machines:79c328f7dd"],
     "anthropic-2025-constitutional-classifiers-defending-against-universal-jailbreaks": ["constitutional-classifiers:3b916d9e82"],
     "anthropic-2025-developing-nuclear-safeguards-ai-through-public": ["developing-nuclear-safeguards-for-ai:8877f0d8b1"],
-    "anthropic-2025-exploring-model-welfare": ["exploring-model-welfare:1458ac5c70"],
+    "anthropic-2025-exploring-model-welfare": ["exploring-model-welfare:1458ac5c70", "exploring-model-welfare:a06b735b63"],
     "anthropic-2025-forecasting-rare-language-model-behaviors": ["forecasting-rare-language-model-behaviors:54b73ac68f"],
     "anthropic-2025-introducing-anthropic-s-safeguards-research-team": ["introducing-anthropics-safeguards-research-team:1c91b672f5"],
     "anthropic-2025-introducing-claude-haiku-4-5": ["claude-haiku-4-5-system-card:1b1939dd78"],
