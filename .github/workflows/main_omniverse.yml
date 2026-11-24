@@ -33,6 +33,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # First, so a mangled page fails here with its line, not later in the warehouse snapshot with a message about CRLF.
+      - name: Page text check (no tab, lone CR or control character, the mark of a LaTeX escape mangled by a shell; no unpaired $ splitting a formula)
+        run: python tools/analysis/check_text.py
+
       # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
       - name: Build the page dates for the sitemap, the revision counts and the render and search caches (app/lastmod.py, app/render_cache.py)
         run: |
@@ -125,19 +129,6 @@ jobs:
 
       - name: Review status tests (pass registry covers the ledger, ledger add refuses unknown passes, status per page, revision counts, opening-length lint)
         run: python tools/test_review_status.py
-
-      - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)
-        run: |
-          python -c "
-          import pathlib, re
-          bad = re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
-          hits = [(p.name, m.start()) for p in sorted(pathlib.Path('app/content').glob('*/*.md'))
-                  for m in bad.finditer(p.read_bytes())]
-          for h in hits:
-              print('bad character:', h)
-          assert not hits
-          print('articles clean')
-          "
 
       - name: Search tests (query language, spelling, every article first for its title)
         run: |

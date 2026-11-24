@@ -196,7 +196,7 @@ The 268 questions answered alike in both positions do not enter the test; [[mcne
 
 **Problem 5 (the bill).** At the batch prices used here, $2 and $10 per million input and output tokens for Opus 5.5 (half the list price of $4 and $20; Anthropic, 2026c, 2026d), the five twenty-passage conditions of the Opus run cost $7.52 for 750 requests, and the closed-book condition $0.17 for 150. What does a twenty-passage context cost per question, and how much of it is input?
 
-*Solution.* $7.52/750 = \$0.0100$ per request, against $0.17/150 = \$0.0011$ for the question alone. A median prompt of 4,576.5 tokens costs $4{,}576.5 \times 2/10^6 = \$0.0092$ in input, about nine tenths of the mean request; a median response of 68 tokens, including thinking, costs $0.0007$. Twenty passages multiply the cost of answering by about nine, for a gain in accuracy of 8 to 16 questions in 150 depending on position. Whether that is worth it is a property of the application, but the arithmetic is the first thing context assembly decides.
+*Solution.* $7.52 / 750 = $0.0100 per request, against $0.17 / 150 = $0.0011 for the question alone. A median prompt of 4,576.5 tokens costs $4{,}576.5 \times 2/10^6 = 0.0092$ dollars in input, about nine tenths of the mean request; a median response of 68 tokens, including thinking, costs $0.0007. Twenty passages multiply the cost of answering by about nine, for a gain in accuracy of 8 to 16 questions in 150 depending on position. Whether that is worth it is a property of the application, but the arithmetic is the first thing context assembly decides.
 
 ## What we have learned
 

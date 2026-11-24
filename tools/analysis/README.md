@@ -2,7 +2,8 @@
 
 Local, read-only tools that map the site's content (`app/content/wiki/` and `app/content/library/`) for
 review: what exists, how it connects, where it is thin, duplicated or inconsistent, and what each page
-cites. Not deployed, not imported by `app/`, not part of CI. Standard library plus the packages the
+cites. Not deployed, not imported by `app/`, not part of CI, except `check_text.py` (lint's `control-characters` and
+`split-inline-math`; either fails the build), the first step after the install. Standard library plus the packages the
 app already uses (`markdown`, `markupsafe`).
 
 Run from the repository root with the project venv:

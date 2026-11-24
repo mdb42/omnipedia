@@ -206,7 +206,7 @@ For a beta distribution with parameters $\alpha$ and $\beta$, the density near 0
 
 | $k$ | 10 | 100 | 1,000 | 10,000 |
 |---|---|---|---|---|
-| Observed $1 - $ coverage | 39.1 | 17.1 | 6.6 | 1.6 |
+| Observed $1 - \text{coverage}$ | 39.1 | 17.1 | 6.6 | 1.6 |
 | Beta model | 37.1 | 16.8 | 7.5 | 3.3 |
 
 The local slope of the observed log failure rate against $\log k$ is $-0.36$ between 10 and 100 samples, $-0.41$ between 100 and 1,000, and $-0.62$ between 1,000 and 10,000. Over the first two decades the beta model's exponent describes the decline. In the last decade the data fall faster than the model, because the beta density keeps assigning probability to values of $p$ near $10^{-4}$. In these data such values are represented by a handful of problems. Ten of the 128 problems were solved at most 10 times in 10,000, and at $k = 1{,}000$ the five hardest problems account for 53% of the failure rate expected when each problem's share of correct samples is taken as its probability. The tail of a coverage curve is a statement about a few problems. At $k = 10{,}000$ the observed failure rate is the two never-solved problems, $2/128$; Theorem 7's last statement says that if they are unsolvable, that is the floor.

@@ -138,7 +138,7 @@ Three things can be read from the table. The two encoders cannot be told apart o
 
 ## The comparison on this site
 
-The site has two query sets, described in [[how-this-search-works|how this search works]]: 200 known-item queries, each with one target page, and 60 topical queries with graded judgments of pooled pages. A page's dense score is that of its best passage. The lexical reference is the site's own engine, [[bm25f|BM25F]].
+The site has two query sets, kept with the evaluation tools in `tools/search/eval/` rather than on a page. The first is 200 known-item queries, each with one target page. The targets were drawn at random (seed 20261113) in proportion to the site's courses and collections, and a model (Claude) wrote each query from its target's title, summary and headings without running the search, as a reader who remembers the page but not its title might type it. The second is 60 topical queries, 37 for the library and 23 for the course pages, each with a stated need, written from the library's questions and the course topic outlines. Their graded judgments cover the pages pooled for each query, which are the top 20 of the site's BM25F ranker. Neither is the set of 60 known-item queries that [[how-this-search-works|how this search works]] uses to tune the ranker. A page's dense score is that of its best passage. The lexical reference is the site's own engine, [[bm25f|BM25F]].
 
 | System | Known items: MRR | Target first | Target in top 10 |
 |---|---|---|---|

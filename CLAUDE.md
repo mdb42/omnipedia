@@ -170,7 +170,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `tools/vault/vault_paths.py`; update it if the vault is reorganized.
   - `tools/analysis/` — content analysis over all pages (corpus model, inventory, link graph,
     references, lint): `.venv/Scripts/python.exe -m tools.analysis all`, reports in the gitignored
-    `tools/analysis/out/`. See its README. Review passes are recorded in `docs/review-ledger.tsv`
+    `tools/analysis/out/`. See its README. Lint's `control-characters` and `split-inline-math` checks also run
+    first in CI (`tools/analysis/check_text.py`), where either finding fails the build. Review passes are recorded in `docs/review-ledger.tsv`
     (`-m tools.analysis ledger add ...`). Every pass name must first be defined in the pass registry
     `docs/review-passes.tsv` (pass, kind, checks, since, source; one kind per pass, the strongest the evidence
     supports, `editorial` with "scope not recorded" when unknown; a `pass@reviewer` row overrides a pass for one

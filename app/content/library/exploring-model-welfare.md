@@ -26,7 +26,7 @@ Its stated position is uncertainty. There is "no scientific consensus" on whethe
 
 ## What the conversation adds
 
-The recorded conversation, transcribed with the post, covers the reasons for the research, the evidence that could bear on it, objections, and practical steps. Times below are from the transcript.
+The recorded conversation covers the reasons for the research, the evidence that could bear on it, objections, and practical steps. The post embeds it as a video, published on Anthropic's YouTube channel (https://www.youtube.com/watch?v=pyXouxa0WnY); the post itself has no transcript. This note's quotations, times and figures come from a machine transcription of the video's audio (made with notegpt.io), not an official transcript, so a quotation may differ in small wording from what was said; the times below let each one be checked against the video.
 
 ### Reasons Fish gives for the research
 
@@ -84,5 +84,6 @@ Later library notes take up parts of the program: [[signs-of-introspection-in-la
 ## References
 
 - Anthropic. (2025, April 24). *Exploring model welfare* [blog post with video conversation]. https://www.anthropic.com/research/exploring-model-welfare
+- Anthropic. (2025, April 24). *Exploring model welfare* [Video]. YouTube. https://www.youtube.com/watch?v=pyXouxa0WnY (quoted from a machine transcription of the audio).
 - Long, R., Sebo, J., Butlin, P., Finlinson, K., Fish, K., Harding, J., Pfau, J., Sims, T., Birch, J., and Chalmers, D. (2024). *Taking AI welfare seriously*. arXiv:2411.00986. https://arxiv.org/abs/2411.00986 (abstract read to confirm the description above).
 - Suleyman, M. (2025, August 19). *We must build AI for people; not to be a person* [essay]. https://mustafa-suleyman.ai/seemingly-conscious-ai-is-coming
