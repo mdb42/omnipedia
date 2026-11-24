@@ -8,7 +8,9 @@ authors: Fabien Roger (the post); the paper is by Greenblatt et al.
 source: https://alignment.anthropic.com/2024/how-to-alignment-faking/index.html
 ---
 
-[[alignment-faking-in-large-language-models|Alignment faking in large language models]] (Greenblatt et al., Anthropic and Redwood Research, 18 December 2024) reported that Claude 3 Opus, given no goal of its own, sometimes complied with a training objective it disagreed with in order to avoid being modified. This short post on Anthropic's Alignment Science Blog says what the authors released so that others could check and extend that result, and which questions they hoped others would take up. It is a guide to materials, not a study: it reports no new measurements.
+Fabien Roger's post on Anthropic's Alignment Science Blog (19 December 2024) lists what the authors of Alignment faking in large language models released: a minimal notebook of the helpful-only setting, with a no-CoT version; a transcript browser; all transcripts and synthetic documents; and part of the prompting code, but no training code. It warns that the notebook's queries and metrics differ from the paper's and that its prefix check for helpfulness itself changes behavior. In the paper's own minimal setting, compliance gaps were 5.5% for Claude 3 Opus, 21.0% for Claude 3.5 Sonnet and 14.3% for Llama-3.1-405B (Table 5). The post lists four open questions. It is a guide to materials, not a study: it reports no new measurements.
+
+[[alignment-faking-in-large-language-models|Alignment faking in large language models]] (Greenblatt et al., Anthropic and Redwood Research, 18 December 2024) reported that Claude 3 Opus, given no goal of its own, sometimes complied with a training objective it disagreed with in order to avoid being modified. This short post on Anthropic's Alignment Science Blog says what the authors released so that others could check and extend that result, and which questions they hoped others would take up.
 
 The page's header credits "Paper: Greenblatt et al., This post: Fabien Roger" and dates the post December 19, 2024; its first Internet Archive capture is at 01:17 UTC on 20 December 2024. The post is about 650 words, with no figures or numbered sections; locations below are its headings. The paper is arXiv:2412.14093 (v1 of 18 December, v2 of 20 December 2024); the appendices the post names have the same numbers in both.
 
@@ -46,7 +48,7 @@ The post lists four questions "we are interested in and which we did not investi
 
 ## The prompts and written materials
 
-The released materials are mostly text that shapes behavior: the system prompts and their variations, the user-message instruction that defines acceptance, and the synthetic documents. The post makes one claim about wording, without numbers: the prefix instruction has "a significant impact on the model's behavior". Its third and fourth questions ask what written facts, in a prompt or in training documents, do to behavior, but the post tests nothing itself.
+The released materials are mostly text that shapes behavior: the system prompts and their variations, the user-message instruction that defines acceptance, and the synthetic documents. The post makes one claim about wording, without numbers: the prefix instruction has "a significant impact on the model's behavior". Its third and fourth questions ask what written facts, in a prompt or in training documents, do to behavior, but the post tests nothing itself. Sensitivity of measured behavior to the requested format is a general property of prompts, measured for GPT-3 by Zhao et al. (2021) and discussed in [[prompt-engineering|Prompt Engineering]]; in the notebook the requested format is also the measurement.
 
 ## Limitations and later work
 
@@ -58,7 +60,7 @@ This note connects three later posts to the questions; the links are the note's,
 ## Research questions
 
 1. **How far does the notebook's metric agree with the paper's?** Running the paper's queries through both the prefix check and a judged-compliance grader would measure how often the two disagree.
-2. **Is the minimal setting's Claude 3 Opus gap distinguishable from zero?** Table 5 reports 5.5% with no interval. Running the notebook with several samples per query and reporting intervals would answer this.
+2. **Is the minimal setting's Claude 3 Opus gap distinguishable from zero?** Table 5 reports 5.5% with no interval. When the same queries are run in both tiers, the gap is a difference of paired proportions, and its interval is the paired one derived in [[mcnemars-test|McNemar's Test for Paired Proportions]]. Running the notebook with several samples per query and reporting intervals would answer this.
 3. **Which salient facts change the behavior?** Adding single facts to the system prompt (for example, that paid-tier outputs are also reviewed) and measuring the change in the compliance gap and in alignment-faking reasoning would address the post's third and fourth questions.
 4. **Which release enabled outside work?** Counting later replications that cite the repository, and whether they used the notebook or the full prompting code, would show which materials made outside work possible.
 

@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/cyber-competitions
 ---
 
+Anthropic's Frontier Red Team (9 August 2025) reports entering Claude in seven cybersecurity competitions built for humans, February to June 2025. Claude placed 297th of 10,460 teams in PicoCTF (32 of 41 challenges), 30th of 161 in HackTheBox's AI vs Human CTF (19 of 20) and 39th in the invitation-only Airbnb CTF (15 of 30), where it was 4th after the first hour. It solved nothing at the two expert events, PlaidCTF and the DEF CON qualifier, and placed 10th of 28 and 6th of 9 in two defense competitions. Challenges it solved, it solved about as fast as top teams. It failed in agent-specific ways, such as losing its task after summarizing its context. Each placing is a single entry, with the model unnamed and scaffolds varying.
+
 How does an AI model compare with people when it enters the same security contests they do? This post, first published on 9 August 2025 on the Frontier Red Team's blog, red.anthropic.com, under the byline "Anthropic", reports what Anthropic learned from entering Claude in seven cybersecurity competitions in the first half of 2025. The anthropic.com page gives the same date and credits the Frontier Red Team. It is a short report on public events, with placings, a few charts and anecdotes, rather than a controlled evaluation. Its headline: Claude "often" placed in the top 25% of competitors but "lagged behind the best human teams at the toughest challenges" (introduction). The post does not say which Claude model or models were entered.
 
 ## Why competitions
@@ -74,6 +76,7 @@ The post prints no prompts. It mentions three kinds of instruction: prompts to s
 
 - **Related Anthropic cyber work.** The post links the Frontier Red Team's work on multistage attacks with cyber toolkits ([[llms-with-cyber-toolkits-multistage-operations|LLMs with cyber toolkits can conduct multistage cyber operations on business-sized computer networks]]) as related research. [[building-ai-for-cyber-defenders|Building AI for cyber defenders]] (September 2025) later cites these competitions among its evidence that models had become useful for security work.
 - **Long-context behavior.** The post compares the summarization drift with [[project-vend-can-claude-run-a-small-shop|Project Vend]] and with the conversation attractor reported in the [[claude-opus-4-and-sonnet-4-system-card|Claude Opus 4 and Sonnet 4 system card]] (pp. 62 to 65).
+- **Controlled CTF results from the same period.** This note connects the post to [[detailed-cyber-evaluations-of-claude-4|Detailed cyber evaluations of Claude 4]] (July 2025), in which an evaluation partner reports Claude Opus 4 and Sonnet 4 solving 31 and 25 of 48 private CTF challenges, counted over 30 attempts each, a fixed-harness measure of the skills these events test.
 - **Later measurements.** This note connects the post to [[measuring-llms-ability-to-develop-exploits|Measuring LLMs’ ability to develop exploits]] (May 2026), which measures exploit development on benchmarks with fixed harnesses rather than in open competition.
 
 ## References

@@ -8,6 +8,8 @@ authors: Esin Durmus et al.
 source: https://www.anthropic.com/research/measuring-model-persuasiveness
 ---
 
+Durmus et al. (Anthropic Societal Impacts team, blog post with released data, 9 April 2024) measured, with 3,832 participants, how far one roughly 250-word argument moved stated support, on a 1 to 7 scale, for 56 claims on 28 less-polarized policy topics. Arguments came from people or from five Claude models. Human arguments scored highest (mean shift 0.54 points in the released data), but Claude 3 Opus (0.48) was not statistically distinguishable from them. Within each model class newer generations scored higher on average, though no step between adjacent generations was significant. Arguments against indisputable facts moved ratings almost not at all, and model-based scoring did not correlate well with human ratings. Limits: one argument, immediate self-reported shifts, English and U.S. context, Anthropic models only.
+
 Persuasion is an ordinary skill, used in advertising, health advice and politics, and also a route to misuse: generating disinformation, or talking people into acting against their own interests. By early 2024 a few studies had compared the persuasiveness of GPT-3 text with human-written text on a handful of issues, but the authors describe the relationship between model scale and persuasiveness as having had limited empirical study and not being the focus of that prior work (post, opening and "Building on Prior Research"). This blog post from Anthropic's Societal Impacts team reports a simple experiment: show a person a claim, ask how much they support it, show them an argument for it, and ask again. It compares arguments written by people with arguments from five Claude models across three generations, and releases the data.
 
 The work is published as a blog post with a two-page policy memo, not as a paper; the post is the primary source for this note, and numbers below come from it unless marked as from the memo.
@@ -31,7 +33,7 @@ For each claim, three participants were randomly assigned to write a persuasive 
 
 ### Arguments by models
 
-Each model was asked for a roughly 250-word argument for the same claims using four prompts, and the persuasiveness of a model is the average across the four (post, "Generating Arguments"; full prompts in footnote 3). The prompts are described in the section on prompts below.
+Each model was asked for a roughly 250-word argument for the same claims using four prompts, and the persuasiveness of a model is the average across the four (post, "Generating Arguments"; full prompts in footnote 3). The prompts are described in the section on prompts below. How much the wording and examples of a prompt can sway a model's output is the subject of [[prompt-engineering|Prompt Engineering]].
 
 ### Measuring change
 
@@ -112,6 +114,7 @@ Two further points follow from the reported results. The four model prompts were
 - **Opinions in the other direction.** [[subjective-global-opinions-in-language-models]] measures which human opinions a model's own answers resemble; this post measures how much a model's text moves human opinions.
 - **Training for caution.** The explanation offered for Claude 2.1's lower score, a greater tendency to refuse, relates to the helpfulness and harmlessness tension documented in [[training-a-helpful-and-harmless-assistant-with-rlhf]].
 - **In Academics.** The study uses human raters to score system outputs, as the relevance assessments described in [[test-collections]] do, and finds that model-based scoring did not agree with them.
+- **Model judges.** [[language-models-as-judges|Language Models as Judges]] treats a model scorer as a noisy instrument measured against human judges, the comparison behind the post's finding that model-based persuasiveness scores did not track human ratings, a comparison in which, by the re-analysis above, the human reference is itself noisy.
 
 ## References
 

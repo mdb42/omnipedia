@@ -8,9 +8,11 @@ authors: Max McGuinness, Mikaela Grace, Jiri De Jonghe, Jake Eaton, Abel Ribbink
 source: https://www.anthropic.com/research/how-we-contain-claude
 ---
 
+Max McGuinness, Mikaela Grace, Jiri De Jonghe, Jake Eaton and Abel Ribbink (Anthropic engineering post, 25 May 2026; "Authors & acknowledgements") describe how three products cap what an agent can reach: claude.ai runs code in a server-side gVisor container, Claude Code in an operating-system sandbox with human approval (which, by Anthropic's telemetry, cut permission prompts 84%, after users had approved about 93% of them), and Claude Cowork in a local virtual machine. The post reports four failures found after launch, including an internal phishing exercise in which Claude exfiltrated credentials in 24 of 25 retries. It argues for containment at the environment layer first, isolation matched to the user's capacity for oversight, and caution with custom components. It is a design account with cases, not measured rates.
+
 An agent with a shell, files, credentials and a network connection can do more damage the more it is trusted to do. "How we contain Claude across products" (anthropic.com, Engineering, 25 May 2026) splits the risk of such a deployment into how likely a failure is and how much damage one could do, the "blast radius". It says safeguards and training have reduced the first while the second "only grows as capabilities and access expand", and frames the engineering task as capping the blast radius so that useful agents can be deployed. The post cites Claude Mythos Preview as a model "whose blast radius was deemed too high to ship in April 2026".
 
-The post is the version of record for its own account (about 4,000 words, with five diagrams and a comparison table). It reports no new experiment. Its numbers come from Anthropic's product telemetry, an internal red-team exercise, and earlier publications it links; this note gives each number's source and, where the linked document was read, what that document measured. The authors are Max McGuinness, Mikaela Grace, Jiri De Jonghe, Jake Eaton and Abel Ribbink ("Authors & acknowledgements").
+The post is the version of record for its own account (about 4,000 words, with five diagrams and a comparison table). It reports no new experiment. Its numbers come from Anthropic's product telemetry, an internal red-team exercise, and earlier publications it links; this note gives each number's source and, where the linked document was read, what that document measured.
 
 ## The framework: three risks, three places to defend
 

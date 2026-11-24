@@ -8,6 +8,8 @@ authors: Anthropic (summary of Bricken, Templeton, Batson et al.)
 source: https://www.anthropic.com/research/decomposing-language-models-into-understandable-components
 ---
 
+Anthropic's post of 5 October 2023 summarizes the paper Towards Monosemanticity for a general audience and adds no results of its own. Its headline is that dictionary learning decomposed a 512-neuron layer of a transformer language model into more than 4,000 features, such as DNA sequences, legal language and Hebrew text (in the paper, 4,096 features from a one-layer model, 460 excluded as dead or ultralow-density). A blinded human evaluator and an automated method both scored the features more interpretable than neurons. The post gives no scores and omits the paper's caveats, so the paper should be cited for any result. It says that for the first time the authors see the next obstacle to interpreting large models as "engineering rather than science".
+
 This is a short post on anthropic.com, published on 5 October 2023, that introduces the paper [[towards-monosemanticity|Towards Monosemanticity: Decomposing Language Models With Dictionary Learning]] to a general audience. It reports no results beyond the paper's, so this note is brief: it records what the post says, how it frames the work, and where its numbers come from. The methods, results and limitations are covered in the note on the paper.
 
 ## What the post says

@@ -8,6 +8,8 @@ authors: David Kamber (Anthropic)
 source: https://www.anthropic.com/research/making-claude-a-chemist
 ---
 
+In a Science blog post and a 13-page white paper (5 June 2026, not peer-reviewed), Anthropic chemist David Kamber finds that Claude Opus 4.7, predicting the NMR spectra of 20 compounds from recent preprints, had the lowest proton shift error of five tools: 0.079 ppm mean absolute error, against 0.143 for ChemDraw and 0.150 for MestReNova (which covered 267 of 401 hydrogens). On carbon it matched MestReNova (1.37 against 1.48 ppm). From formula and 1D spectra alone it recovered all 8 simpler structures on all three attempts. The 7 denser structures needed the starting material as a hint; with it, Opus 4.7 solved 4 on all three attempts and 3 on two of three. The sample is small and the prompts are unpublished.
+
 Chemists confirm what a reaction made mainly by reading its nuclear magnetic resonance (NMR) spectrum, a list of peaks that has to be matched to the atoms of a proposed structure. This post, published on Anthropic's Science blog on 5 June 2026, asks whether a general-purpose language model can do that work as well as the dedicated software chemists use, and whether it can also run the problem backward, from spectrum to structure. The post introduces Anthropic's chemistry effort and summarizes a white paper by David Kamber, an Anthropic chemist, titled *How Claude performs on NMR prediction and structure elucidation* (13 pages, dated 5 June 2026, linked from the post as the "Full version"). The white paper is the version of record for the numbers; the post supplies the framing and the plans. Neither has been peer-reviewed, and the white paper does not describe its prompts.
 
 ## What the study does
@@ -51,7 +53,7 @@ All numbers are from the white paper, measured on the 20-compound forward set.
 
 The MAE values are printed on Figure 2 and the tolerance shares on Figure 4; Claude values are means of three replicates. Opus 4.7 had the lowest ¹H error and, in the paper's word, was "comparable" to MestReNova on ¹³C (1.37 against 1.48 ppm). The post calls these two "effectively tied." Two conditions matter here:
 
-- **MestReNova's coverage.** MestReNova predicted 267 of the 401 hydrogens. The paper notes that its ¹H MAE "is not directly comparable to fully covered tools" (section "Forward prediction"), Its low ¹H tolerance share (52.4%) appears to count the uncovered atoms as misses, since the paper states fixed denominators of 401 and 225 (our reading; 267 of 401 would cap it at 67%).
+- **MestReNova's coverage.** MestReNova predicted 267 of the 401 hydrogens. The paper notes that its ¹H MAE "is not directly comparable to fully covered tools" (section "Forward prediction"). Its low ¹H tolerance share (52.4%) appears to count the uncovered atoms as misses, since the paper states fixed denominators of 401 and 225 (our reading; 267 of 401 would cap it at 67%).
 - **Win rates.** Opus 4.7 had the lowest per-compound error on a mean of 11.7 of 20 compounds for ¹H and 8.0 of 20 for ¹³C, the largest count on each nucleus (Figure 4, bottom). The text says Opus 4.7 "wins on most compounds on both nuclei"; on ¹³C, 8.0 of 20 is the most of any tool but fewer than half. MestReNova won 5.3 of 20 on ¹³C. The paper also notes that the winner on each compound shifts between replicates often enough that "single-replicate assessments would substantially misstate win rates."
 
 ### Where the models erred
@@ -109,6 +111,7 @@ Further points a reader may need:
 - [[claude-accelerates-protein-design-and-analytical-chemistry|Claude accelerates protein design and analytical chemistry]] (August 2026) cites this post (its footnote 9) as earlier work on NMR analysis, and moves from peak lists to raw instrument files processed by Claude Opus 5.
 - [[claude-opus-4-7-system-card|The Claude Opus 4.7 system card]] describes the model that led most measures here; the link is this note's, not the post's.
 - [[introducing-our-science-blog|Introducing our Science Blog]] set out the blog this post appears in, and [[biomysterybench|BioMysteryBench]] is another Science-blog evaluation of Claude on a domain task; both connections are this note's, not the post's.
+- [[standard-errors-for-benchmark-scores|Standard errors for benchmark scores]] shows how to attach a standard error to a mean score over a small sample of items, which bears on the white paper's caution that rankings on 20 compounds and three replicates are "indicative rather than precise." The connection is this note's.
 
 ## References
 

@@ -8,11 +8,13 @@ authors: Nelson Elhage, Neel Nanda, Catherine Olsson, Tom Henighan et al. (Anthr
 source: https://transformer-circuits.pub/2021/garcon/index.html
 ---
 
+Garcon (Elhage and 24 co-authors, Anthropic, Transformer Circuits Thread, 22 December 2021) describes Anthropic's internal tool for interpretability experiments on models split across many GPUs and machines. A researcher starts a server by name and model path, connects to it from a notebook, and attaches "probes": functions run at named probe points that read, summarize or replace activations in forward and backward passes, with data reduced and kept on the server. The implementation is about 1,000 lines on top of Anthropic's own infrastructure. The authors report using it for "essentially all" of their interpretability work, without numbers or benchmarks. The tool was described, not released, being tied to Anthropic's model code; no source read here says whether it is still used.
+
 Mechanistic interpretability needs access to a model's internals: activations at any layer, and the ability to change or remove a component. The article "Garcon", published on the Transformer Circuits Thread on 22 December 2021, asks how to keep the notebook workflow used on small models when a model is split across many GPUs and machines. Its answer is a tool it calls Garçon (the page title spells it without the cedilla), described as "one of the core pieces of infrastructure we've built to enable interpretability research at Anthropic". The article appeared the same day as [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]], and its closing section says it was released with that paper "to provide context on our infrastructure". It is a design description of about 1,900 words. It releases no code and reports no measurements.
 
 ## Who wrote it and how it is listed
 
-The byline lists 25 authors from Anthropic, with Nelson Elhage marked as the core contributor. Parts of the text are in the first person singular ("As I'll talk about later"). The Transformer Circuits index lists the article under December 2021 with the tags "note, infrastructure" and the description "A description of our tooling for doing interpretability on large models." The article links to a video "covering similar content", which is the YouTube talk "Infrastructure - Garcon [rough early thoughts]" (uploaded 24 December 2021, about 49 minutes) in the playlist that [[transformer-circuits-videos|Transformer Circuits Videos]] describes. This note did not watch the video.
+The byline lists 25 authors from Anthropic, with Nelson Elhage marked as the core contributor. Parts of the text are in the first person singular ("As I'll talk about later"). The Transformer Circuits index lists the article under December 2021 with the tags "note, infrastructure" and the description "A description of our tooling for doing interpretability on large models." The article links to a video "covering similar content", which is the YouTube talk "Infrastructure - Garcon [rough early thoughts]" (uploaded 24 December 2021, about 49 minutes) in the playlist that [[transformer-circuits-videos|Transformer Circuit Videos]] describes. This note did not watch the video.
 
 ## The problem Garcon addresses
 
@@ -77,7 +79,7 @@ This note searched seven later Anthropic interpretability publications for the n
 - [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] was published the same day; this article was released to give context on its infrastructure.
 - [[pysvelte|PySvelte]], the visualization library released the next day, is the other tool named in the framework paper's "Additional Resources".
 - [[in-context-learning-and-induction-heads|In-context Learning and Induction Heads]] credits Garcon for its data collection.
-- [[transformer-circuits-videos|Transformer Circuits Videos]] describes the playlist that holds the companion talk on Garcon.
+- [[transformer-circuits-videos|Transformer Circuit Videos]] describes the playlist that holds the companion talk on Garcon.
 - [[the-engineering-challenges-of-scaling-interpretability|The engineering challenges of scaling interpretability]] (2024) describes later infrastructure problems in the same team. It does not mention Garcon; the connection is this note's.
 
 ## References

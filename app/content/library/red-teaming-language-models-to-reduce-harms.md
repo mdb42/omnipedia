@@ -146,7 +146,7 @@ The attacks from Ganguli et al. (2022) are in the hh-rlhf repository at `red-tea
 
 - **Before.** [[a-general-language-assistant-as-a-laboratory-for-alignment|A General Language Assistant as a Laboratory for Alignment]] supplied the HHH prompt and context distillation; [[training-a-helpful-and-harmless-assistant-with-rlhf|Training a Helpful and Harmless Assistant with RLHF]] describes the RS and RLHF models trained on this red-team data (Section 1 of the present paper). [[predictability-and-surprise-in-large-generative-models|Predictability and Surprise in Large Generative Models]] is cited for the expectation that harms grow with capability.
 - **After.** [[constitutional-ai-harmlessness-from-ai-feedback|Constitutional AI]] used 42,496 human-written red-team prompts that it describes as discussed and shared in this paper (Constitutional AI, Section 3.2), and set out to train a harmless assistant that is not evasive. [[many-shot-jailbreaking|Many-shot jailbreaking]], [[constitutional-classifiers|Constitutional Classifiers]] and [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] continue the red-teaming line within this library.
-- **In Academics.** The kappa statistic and the problem of assessor disagreement are covered in [[relevance-judgments]].
+- **In Academics.** The kappa statistic and the problem of assessor disagreement are covered in [[relevance-judgments]]. The paper's two measures of attack success, a preference model's score and the attackers' own ratings, disagree on the size trend; [[language-models-as-judges|Language Models as Judges]] treats a model grader as a noisy instrument and shows how its error rates can shrink or reverse a comparison between systems.
 
 ## References
 

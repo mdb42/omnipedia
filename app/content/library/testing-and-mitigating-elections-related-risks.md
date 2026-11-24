@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/news/testing-and-mitigating-elections-related-risks
 ---
 
+Anthropic's policy post of 6 June 2024 describes how it tested its models on election topics: Policy Vulnerability Testing with outside experts, then hundreds of model-generated evaluation questions per behavior (89% of a 64-question sample from one EU set judged relevant). It reports two retests. Adding Claude's knowledge cutoff date to the system prompt gave "a 47.2% improvement" in referencing the cutoff, which the chart suggests is a percentage-point gain for Claude 3 Opus with the prompt over a research version without it. Fine-tuning gave "a 10.4% improvement" in referring users to authoritative sources, measured across Claude 2 and Claude 3 Opus, so the model change is confounded with the fine-tuning. Limits: no sample sizes, grading method or parity results, and the account is Anthropic's own.
+
 Many countries held national elections in 2024, and AI developers were asked how they would keep their models from misinforming voters or being used to interfere. This post, filed under Policy, describes the process Anthropic had used since the previous summer to test its models on election topics and to act on what the tests found. It is a description of practice rather than a research paper: it explains a workflow, gives three short case studies (the second and third with bar charts), and releases some of the automated evaluations on Hugging Face. The worked example throughout is election administration, meaning factual questions about how to register and vote.
 
 ## Terms used in this note
@@ -76,7 +78,7 @@ The post states its own limits briefly: PVT is time- and resource-intensive, mod
 - **Confounded comparison in case study 3.** The fine-tuning effect is measured across two different models.
 - **Unspecified percentages.** The text defines neither reported improvement as relative or absolute; the charts suggest percentage-point differences but print no values.
 - **Parity not reported.** Political parity is named as both a PVT focus and an automated evaluation, but no parity result is given.
-- **Grading not described.** The post does not say whether the case-study responses were scored by people, by a model or by a rule, or how "appropriate" was decided, so the two percentages cannot be checked against a rubric.
+- **Grading not described.** The post does not say whether the case-study responses were scored by people, by a model or by a rule, or how "appropriate" was decided, so the two percentages cannot be checked against a rubric. If a model did the grading, its own error rates enter each percentage; [[language-models-as-judges|Language Models as Judges]] shows how far such a judge can move a score and how a hand-graded sample can correct it.
 - **Self-report.** The post is Anthropic's account of testing its own models; the external partners' findings are summarized, not published, and the released evaluations contain questions but no results.
 
 ## Research questions

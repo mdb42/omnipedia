@@ -1,6 +1,6 @@
 ---
 title: Building AI for cyber defenders
-summary: Anthropic's Frontier Red Team describes deliberately training Claude Sonnet 4.5 for defensive cybersecurity skills (finding and patching vulnerabilities) while avoiding offensive ones, and reports benchmark results on Cybench and CyberGym in which Sonnet 4.5 matches or exceeds Claude Opus 4.1, with large gains when given many attempts.
+summary: Anthropic's Frontier Red Team describes deliberately training Claude Sonnet 4.5 for defensive cybersecurity skills (finding and patching vulnerabilities) while avoiding offensive ones, and reports Cybench and CyberGym results in which Sonnet 4.5 leads earlier Claude models on solving and reproducing vulnerabilities, with large gains from many attempts, but not on finding new ones.
 tags: cybersecurity, vulnerability discovery, evaluations, dual use, Claude Sonnet 4.5
 topic: anthropic-research
 date: 2025-09-29
@@ -8,11 +8,13 @@ authors: Anthropic
 source: https://www.anthropic.com/research/building-ai-cyber-defenders
 ---
 
+Anthropic's Frontier Red Team (red.anthropic.com, 29 September 2025) reports deliberately training Claude Sonnet 4.5 for vulnerability discovery, patching and testing of simulated infrastructure while avoiding offensive enhancements such as advanced exploitation and malware writing; it does not describe the training. On 37 of the 40 Cybench challenges, Sonnet 4.5 succeeded on 76.5% with 10 attempts, against 35.9% for Claude Sonnet 3.7. On CyberGym it scored 28.9% under a $2 cost cap per vulnerability, against 0.178 for the public leaderboard entry in another framework and 0.226 for Sonnet 4 in Anthropic's harness. In the system card's same-harness comparison, its rate of new vulnerabilities (5% with one attempt, 33% with 30) is no higher than earlier Claude models'. Only Claude models are compared, without intervals.
+
 This post argues that AI has reached "an inflection point" for cybersecurity and describes what Anthropic did about it in training Claude Sonnet 4.5. It was first published on 29 September 2025 on the Frontier Red Team's blog, red.anthropic.com. The anthropic.com page now gives the same date and credits the Frontier Red Team, with no individual authors; an earlier version of that page, captured in May 2026, was dated 3 October 2025 under Policy and carried a closing note that the post originally appeared on red.anthropic.com. It is a short evaluation post rather than a paper: it gives headline benchmark results, describes the training emphasis in general terms, and quotes two industry partners. For this library it is a case of a developer choosing which capabilities to strengthen on the grounds of who will use them, and of how repeated attempts change what an evaluation measures.
 
 ## Why the post says this moment matters
 
-The post cites several lines of evidence that models had become useful for real security work over the previous year (introduction). Anthropic had shown that models could reproduce the 2017 Equifax breach in simulation, entered Claude in competitions where it sometimes outperformed human teams, and used it to find vulnerabilities in its own code. In DARPA's AI Cyber Challenge, teams used language models, Claude among them, to build systems that found and sometimes patched previously unknown vulnerabilities. On the misuse side, Anthropic's Safeguards team had disrupted a "vibe hacking" case in which one person used Claude to run a data extortion scheme, and had detected Claude's use in espionage operations by an actor "consistent with Chinese APT operations," described in Anthropic's August 2025 threat intelligence report.
+The post cites several lines of evidence that models had become useful for real security work over the previous year (introduction). Anthropic had shown that models could reproduce the 2017 Equifax breach in simulation (the Incalmo work summarized in [[llms-with-cyber-toolkits-multistage-operations|LLMs with cyber toolkits]], where four of six models given the toolkit took all the data in the Equifax replica), entered Claude in competitions where it sometimes outperformed human teams ([[claude-is-competitive-with-humans-in-some-cyber-competitions|Claude is competitive with humans in some cyber competitions]]), and used it to find vulnerabilities in its own code. In DARPA's AI Cyber Challenge, teams used language models, Claude among them, to build systems that found and sometimes patched previously unknown vulnerabilities. On the misuse side, Anthropic's Safeguards team had disrupted a "vibe hacking" case in which one person used Claude to run a data extortion scheme, and had detected Claude's use in espionage operations by an actor "consistent with Chinese APT operations," described in Anthropic's August 2025 threat intelligence report.
 
 From this the post concludes that defenders should not "cede the cyber advantage derived from AI to attackers and criminals," and that the most scalable response is to equip security teams, researchers and open-source maintainers.
 
@@ -33,7 +35,7 @@ Two partners are quoted. HackerOne's chief product officer said Sonnet 4.5 reduc
 
 ## Instructions and choices described
 
-The post contains no principles or prompts. The choices it describes are at the level of training priorities: which skills to strengthen (discovery, patching, testing of simulated infrastructure) and which to leave alone (advanced exploitation, malware). It also mentions a monitoring practice: organization-level summarization, which looks across many requests to separate dual-use from malicious activity rather than judging a single prompt (section "What's next?").
+The post contains no principles or prompts. The choices it describes are at the level of training priorities: which skills to strengthen (discovery, patching, testing of simulated infrastructure) and which to leave alone (advanced exploitation, malware). It also mentions a monitoring practice: organization-level summarization, which looks across many requests to separate dual-use from malicious activity rather than judging a single prompt (section "What's next?"). This note connects it to [[monitoring-computer-use-via-hierarchical-summarization|hierarchical summarization]], the Safeguards team's earlier method of summarizing a user's interactions and then summarizing the summaries for harm review; the post does not name that method.
 
 ## Limitations
 
@@ -55,6 +57,7 @@ The post contains no principles or prompts. The choices it describes are at the 
 ## How it connects
 
 - **The model.** The post concerns Claude Sonnet 4.5, whose release is documented in the [[claude-sonnet-4-5-system-card|Claude Sonnet 4.5 system card]], and compares it with Claude Opus 4.1 ([[claude-opus-4-1-system-card-addendum|Claude Opus 4.1 system card addendum]]). The addendum reports Cybench as challenges solved out of 35, while the post uses a 37-problem subset and success over k attempts, so the figures are not directly comparable. The Sonnet 4.5 system card (Sections 5.2.1 and 5.2.2) carries the same Cybench chart and fuller CyberGym results, including the new-vulnerability rates of earlier models that the post omits.
+- **What followed.** [[partnering-with-mozilla-to-improve-firefoxs-security|Partnering with Mozilla to improve Firefox's security]] (March 2026) says that by late 2025 Claude Opus 4.5 was close to solving all CyberGym tasks, which is why the Frontier Red Team moved to a harder test: finding new vulnerabilities in Firefox.
 
 ## References
 

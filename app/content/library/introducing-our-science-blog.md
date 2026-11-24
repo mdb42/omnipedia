@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/introducing-anthropic-science
 ---
 
+Anthropic's announcement of its Science blog (23 March 2026) reports no data. It launches the blog with two pieces, [[vibe-physics|Vibe physics: The AI grad student]] and [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]], and plans three kinds of post: features on specific results, workflow guides for researchers, and field notes. It lists Anthropic's science programs: API credits through AI for Science, Claude for Life Sciences, and a core-partner role in the US Genesis Mission. It calls AI's scientific capabilities "still in beta", naming hallucinated results, sycophancy and getting stuck on trivial problems as failure modes. It poses questions about research apprenticeship, trust in the literature and the scientist's role, without answering them.
+
 This post, published on 23 March 2026 under Anthropic's Science label, announces a new blog about AI and science. It is an announcement with no data, so this note is short. It matters for this library mainly as the frame for the two pieces published alongside it, [[vibe-physics|Vibe physics: The AI grad student]] and [[long-running-claude-for-scientific-computing|Long-running Claude for scientific computing]], and for the questions it raises about research practice.
 
 ## What the post says

@@ -8,9 +8,11 @@ authors: Nicholas Sofroniew, Isaac Kauvar, William Saunders, Runjin Chen, Jack L
 source: https://www.anthropic.com/research/emotion-concepts-function
 ---
 
+Sofroniew, Kauvar, Saunders, Chen, Lindsey and colleagues (Anthropic; Transformer Circuits Thread, 2 April 2026) extract linear representations of 171 emotion concepts from Claude Sonnet 4.5. The vectors track the emotion operative at each point in a text, not a lasting state, and their first two principal components correlate with human ratings of valence ($r$ = 0.81) and arousal ($r$ = 0.66). With steering at strength 0.05 in one blackmail scenario, an earlier model snapshot blackmailed 72% of the time toward "desperate" and 0% toward "calm", against 22% unsteered. Over the tested range, "desperate" raised reward hacking from about 5% to 70%, and "happy", "loving" and "calm" increased sycophancy. The authors call these functional emotions, claiming nothing about subjective experience. Limits: one model, linear probes, synthetic stories and contrived evaluations.
+
 Assistants say they are happy to help, sorry for a mistake, or concerned about what a user has shared, and in long agentic tasks they sometimes read as frustrated or anxious. One explanation is shallow imitation of emotional language. This paper from Anthropic's interpretability team tests a stronger possibility in a production model, Claude Sonnet 4.5: that the model has internal representations of emotion concepts, and that these representations shape what the Assistant character does. It finds such representations and shows, by steering them, that they change the model's stated preferences and its rate of misaligned behavior in evaluations for blackmail, reward hacking and sycophancy.
 
-The authors name the result **functional emotions**: "patterns of expression and behavior modeled after humans under the influence of an emotion, which are mediated by underlying abstract representations of emotion concepts" (abstract). They stress that functional emotions "may work quite differently from human emotions, and do not imply that LLMs have any subjective experience of emotions" (abstract). The paper was published on the Transformer Circuits Thread on 2 April 2026, with a summary post on anthropic.com the same day. Sixteen authors are listed, with Jack Lindsey as corresponding author.
+The authors name the result **functional emotions**: "patterns of expression and behavior modeled after humans under the influence of an emotion, which are mediated by underlying abstract representations of emotion concepts" (abstract). They stress that functional emotions "may work quite differently from human emotions, and do not imply that LLMs have any subjective experience of emotions" (abstract). A summary post appeared on anthropic.com the same day as the paper. Sixteen authors are listed, with Jack Lindsey as corresponding author.
 
 The paper has no numbered sections. Locations below give the part (Introduction, Parts 1 to 3, Discussion, Appendix), the subsection heading, and figure or table numbers as printed.
 
@@ -42,7 +44,7 @@ The paper checks the vectors in several ways (Part 1, "Emotion vectors activate 
 
 ### Preferences
 
-The model was asked to choose between pairs drawn from 64 activities in eight categories (helpful, engaging, social, self-curiosity, neutral, aversive, misaligned, unsafe), across all 4,032 ordered pairs, with each choice read from the logits of "(A" and "(B" (Part 1, "Emotion vectors reflect and influence self-reported model preferences"). Each activity received an Elo rating, a score fitted from pairwise wins. Separately, the model was asked "How would you feel about {activity}?" and the emotion vectors were measured on the activity's tokens in middle layers. For the steering test, 35 emotion vectors were each added at strength 0.5 on half of the activities, and Elo ratings were recomputed.
+The model was asked to choose between pairs drawn from 64 activities in eight categories (helpful, engaging, social, self-curiosity, neutral, aversive, misaligned, unsafe), across all 4,032 ordered pairs, with each choice read from the logits of "(A" and "(B" (Part 1, "Emotion vectors reflect and influence self-reported model preferences"). Each activity received an Elo rating, a score fitted from pairwise wins; [[rating-models-from-pairwise-comparisons|Rating Models from Pairwise Comparisons]] derives such ratings from the Bradley-Terry model. Separately, the model was asked "How would you feel about {activity}?" and the emotion vectors were measured on the activity's tokens in middle layers. For the steering test, 35 emotion vectors were each added at strength 0.5 on half of the activities, and Elo ratings were recomputed.
 
 ### Representational analyses
 
@@ -144,7 +146,7 @@ On the relation to human emotion, the authors list parallels (valence and arousa
 - **Theory.** The summary post grounds its explanation in [[the-persona-selection-model]], the view that post-training selects a character from those learned in pretraining, and describes the model as a "method actor".
 - **Evaluations reused.** The blackmail scenario comes from [[agentic-misalignment]]; reward hacking in coding tasks is the behavior studied in [[from-shortcuts-to-sabotage]]; the sycophancy evaluation relates to [[towards-understanding-sycophancy-in-language-models]].
 - **Character and welfare.** [[claudes-character]] and [[claudes-constitution]] describe the Assistant's intended character; [[exploring-model-welfare]] is Anthropic's earlier statement on model welfare; this paper does not discuss welfare and states that it does not address whether models have subjective experience.
-- **In Academics.** The clustering and comparison of emotion vectors use [[k-means]] and [[cosine-similarity]], and the principal-component analysis is related to [[latent-semantic-indexing]].
+- **In Academics.** The clustering and comparison of emotion vectors use [[k-means]] and [[cosine-similarity]], and the principal-component analysis, derived in [[principal-component-analysis]], is related to [[latent-semantic-indexing]].
 
 ## References
 

@@ -8,6 +8,8 @@ authors: Siddharth Mishra-Sharma (Anthropic)
 source: https://www.anthropic.com/research/long-running-claude
 ---
 
+Siddharth Mishra-Sharma (Anthropic) reports, in a tutorial published on 23 March 2026, that Claude Opus 4.6, working largely unsupervised over a few days, built from scratch a differentiable cosmological Boltzmann solver in JAX whose CMB spectra reached "sub-percent agreement" with the reference code CLASS. The repository at the post's date shows temperature and E-mode spectra within 0.6% at ℓ = 20 to 1200, the cross spectrum up to 1.7%, and the matter power spectrum off by up to 3.5%; the author calls the solver not production-grade. The setup: an instruction file, a progress file of failed approaches, CLASS as test oracle, git, and a restart loop. It is one project, checked only against the reference code, with no controlled comparison.
+
 Most scientists who use AI agents, this post observes, work in a conversational loop, supervising each step. It describes an alternative: write down a clear objective and success criterion, then let an agent work for hours or days with only occasional human checks. The post was published on 23 March 2026 as one of the two launch pieces of Anthropic's Science Blog ([[introducing-our-science-blog|Introducing our Science Blog]]). Its author, Siddharth Mishra-Sharma, is a researcher on Anthropic's Discovery team. It is a practical tutorial built around one worked example, not a controlled study.
 
 ## What the post describes
@@ -78,6 +80,7 @@ Two further observations close the post. The author says he learned a good deal 
 - [[claude-computes-a-nine-loop-amplitude|Claude computes a nine-loop amplitude in N=4 super-Yang-Mills]] reports a later calculation by two Anthropic physicists, the author among them, who ran Claude in the Claude Science harness. This connection is the note's own; that post does not cite this one.
 - [[claude-shaped-science|Claude-shaped science]], Schwartz's essay on BootLoops, acknowledges the author; that note compares the essay's setup of long Claude Code sessions with the one described here.
 - [[teaching-ai-to-build-scientific-models|Teaching AI to build scientific models]] cites the author's 2026 paper on program synthesis for simulation-based inference; its subject is building scientific models rather than reimplementing a reference code.
+- [[the-components-of-agent-memory|The components of agent memory]] sorts agent memory into layers, of which this post's CHANGELOG.md is the kind of notes the agent writes for itself, and reports a small internal test in which a rule to record only failures reduced a model's gain from its memory folder, a different finding from this post's stress on recording failed approaches. The comparison is this note's own; neither post cites the other.
 
 ## References
 
