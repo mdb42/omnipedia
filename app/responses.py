@@ -15,6 +15,11 @@ no-cookie player. Inline scripts and styles stay allowed ('unsafe-inline'): base
 demos use them, and all content is ours. Tightening that with nonces belongs with the sanitizer that
 outside contributions need (docs/reviews/2026-11-15-code-review.md, step 4).
 
+One canonical host: a request to www.omnipedia.tech is redirected, before any route runs, to the same path
+and query on omnipedia.tech. GET and HEAD get a 301 (browsers and crawlers update their links); other
+methods get a 308, which keeps the method and body (an assistant POSTing to /mcp on the www host). Requests
+to any other host (the azurewebsites.net name the platform probes, localhost) are untouched.
+
 Tests: tools/test_responses.py.
 """
 import gzip
@@ -22,7 +27,7 @@ import hashlib
 import os
 from urllib.parse import urlsplit
 
-from flask import jsonify, render_template, request
+from flask import jsonify, redirect, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from app import app
@@ -32,6 +37,18 @@ COMPRESSIBLE = {'text/html', 'text/css', 'text/plain', 'text/xml', 'text/javascr
                 'application/json', 'application/xml', 'application/x-bibtex', 'image/svg+xml'}
 MIN_COMPRESS = 1024
 IMMUTABLE = 'public, max-age=31536000, immutable'
+CANONICAL_HOST = 'omnipedia.tech'
+REDIRECT_HOSTS = {'www.omnipedia.tech'}
+
+
+@app.before_request
+def _canonical_host():
+    host = request.host.split(':', 1)[0].lower()
+    if host not in REDIRECT_HOSTS:
+        return None
+    query = request.query_string.decode('latin-1')
+    target = f'https://{CANONICAL_HOST}{request.path}' + (f'?{query}' if query else '')
+    return redirect(target, 301 if request.method in ('GET', 'HEAD') else 308)
 
 
 def _origin(url):

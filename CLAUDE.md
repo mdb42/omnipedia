@@ -121,6 +121,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     external host for scripts, styles, fonts, images or frames must be added there), `?v=<hash>` on
     `url_for('static', ...)` URLs so they cache for a year, and 404/500 pages (`templates/error.html`).
     CDN files in `base.html` are pinned by version and `integrity` hash; update both together.
+    `www.omnipedia.tech` (an App Service custom domain with a managed certificate; DNS in Azure DNS) is
+    redirected to `omnipedia.tech` before any route runs: 301 for GET/HEAD, 308 otherwise.
     Tests: `tools/test_responses.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
