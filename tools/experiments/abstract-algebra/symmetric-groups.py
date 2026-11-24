@@ -340,3 +340,42 @@ for j in range(1, 13):
     assert pj == mul(a_j, b_j) == mul(b_j, a_j)
 assert from_transpositions(8, []) == ident8 and from_transpositions(8, [(1, 2), (1, 2)]) == ident8
 print('  review: sigma^j = (1 5 2 8)^j (3 6 7)^j for j = 1..12; the identity is the empty product and (1 2)(1 2): True')
+
+print('\n== Headline numbers asserted (second-opinion pass, Nov 2026)')
+# The S_6 cycle-type table: count, order and parity of each type.
+s6_table = {
+    (1, 1, 1, 1, 1, 1): (1, 1, 'even'), (2, 1, 1, 1, 1): (15, 2, 'odd'), (2, 2, 1, 1): (45, 2, 'even'),
+    (2, 2, 2): (15, 2, 'odd'), (3, 1, 1, 1): (40, 3, 'even'), (3, 2, 1): (120, 6, 'odd'),
+    (3, 3): (40, 3, 'even'), (4, 1, 1): (90, 4, 'odd'), (4, 2): (90, 4, 'even'),
+    (5, 1): (144, 5, 'even'), (6,): (120, 6, 'odd'),
+}
+s6_types, s6_orders = Counter(), {}
+for p in permutations(range(1, 7)):
+    s = perm(list(p))
+    t = tuple(sorted((len(c) for c in cyc(s)), reverse=True))
+    s6_types[t] += 1
+    s6_orders[t] = order(s)
+assert set(s6_types) == set(s6_table) and sum(s6_types.values()) == 720
+for t, (cnt, o, par) in s6_table.items():
+    assert s6_types[t] == cnt == count_formula(t, 6) and s6_orders[t] == o
+    assert ('even' if (6 - len(t)) % 2 == 0 else 'odd') == par
+assert sum(v for t, v in s6_types.items() if s6_orders[t] == 6) == 240
+# Powers of sigma shown in the table.
+expected_powers = {2: '(1 2)(3 7 6)(5 8)', 3: '(1 8 2 5)', 4: '(3 6 7)', 6: '(1 2)(5 8)',
+                   8: '(3 7 6)', 9: '(1 5 2 8)', 12: '1'}
+p = {x: x for x in range(1, 9)}
+for k in range(1, 13):
+    p = mul(p, sigma)
+    if k in expected_powers:
+        assert show(p) == expected_powers[k], (k, show(p))
+assert order(sigma) == 12 and show(inv(sigma)) == '(1 8 2 5)(3 7 6)'
+assert show(mul(sigma, tau)) == '(1 8 7 3 5 2 6)' and show(mul(tau, sigma)) == '(1 5 3 8 2 6 7)'
+assert show(mul(mul(sigma, tau), inv(sigma))) == '(1 7)(5 8 6)'
+# Landau's function, factorials and counts quoted in the text.
+assert lcm(*max(partitions(8), key=lambda t: lcm(*t))) == 15
+assert lcm(*max(partitions(12), key=lambda t: lcm(*t))) == 60
+assert factorial(8) == 40320 and factorial(12) == 479001600 and factorial(15) // 2 == 653837184000
+assert fix4 == factorial(7) == 5040
+assert inversions(sigma) == 21 and ncycles(sigma) == 3 and sign(sigma) == -1
+assert seven == sigma and not prod4
+print('  S_6 table, powers of sigma, sigma tau, Landau 15 and 60, 15!/2, 5040, 21 inversions, no 4-transposition product: all asserted')

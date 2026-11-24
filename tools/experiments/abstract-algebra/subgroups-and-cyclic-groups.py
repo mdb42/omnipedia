@@ -223,3 +223,30 @@ for k in range(4):
 # review: the trivial subgroup of a cyclic group is <a^0>
 for G_ in (Z36, U(9), U(14)):
     assert set(G_.cyclic(G_.e)) == {G_.e} and G_.pow(G_.el[1], 0) == G_.e
+
+print('\n== Headline numbers asserted (second-opinion pass, Nov 2026)')
+# Z_36: nine subgroups, <k> = <gcd(k, 36)>, phi(c) elements of order c, elements of order 4.
+assert len(Z36.subgroups()) == 9 == len(divisors(36))
+assert all(Z36.generated([k]) == Z36.generated([gcd(k, 36)]) for k in range(36))
+assert all([k for k in range(36) if 36 // gcd(k, 36) == c] == [a for a in Z36.el if Z36.order(a) == c]
+           and sum(1 for a in Z36.el if Z36.order(a) == c) == phi(c) for c in divisors(36))
+assert [phi(c) for c in divisors(36)] == [1, 1, 2, 2, 2, 6, 4, 6, 12] and sum(phi(c) for c in divisors(36)) == 36
+assert [a for a in Z36.el if Z36.order(a) == 4] == [9, 27] and sorted(Z36.generated([9])) == [0, 9, 18, 27]
+assert Z36.generated([8, 30]) == Z36.generated([2]) and Z36.generated([10]) == Z36.generated([2])
+# U(9): four subgroups and the generators 2 and 5.
+assert sorted(sorted(H) for H in U9.subgroups()) == [[1], [1, 2, 4, 5, 7, 8], [1, 4, 7], [1, 8]]
+assert [a for a in U9.el if U9.order(a) == 6] == [2, 5]
+# D_8: 19 subgroups, by order 1, 9, 5, 3, 1; 12 of them cyclic; centre {1, r^4}.
+assert len(subs8) == 19 and {k: len(v) for k, v in by.items()} == {1: 1, 2: 9, 4: 5, 8: 3, 16: 1}
+assert sum(1 for H in subs8 if any(D8.generated([g]) == H for g in H)) == 12
+assert centre8 == sorted(['1', 'r^4'])
+# GL_2(Z_5): 480 matrices, centre = the four scalar matrices = the matrices commuting with P and Q.
+scalars = [(c, 0, 0, c) for c in range(1, 5)]
+assert len(GL) == 480 and sorted(Zc) == scalars and sorted(both) == scalars
+# Z_m x Z_n cyclic exactly when gcd(m, n) = 1, m, n = 1..12.
+assert all((max(P_.order(g) for g in P_.el) == len(P_)) == (gcd(m_, n_) == 1)
+           for m_ in range(1, 13) for n_ in range(1, 13) for P_ in [product_group(Zn(m_), Zn(n_))])
+# (1+i)^k and U(23).
+assert mods == [2 ** k for k in range(1, 9)]
+assert U23.order(5) == 22 and len([a for a in U23.el if U23.order(a) == 22]) == phi(22) == 10
+print('  Z_36, U(9), D_8 (19 subgroups, 12 cyclic, centre), GL_2(Z_5), Z_m x Z_n, (1+i)^k, U(23): all asserted')

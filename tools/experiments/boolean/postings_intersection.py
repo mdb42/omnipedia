@@ -356,3 +356,52 @@ if __name__ == '__main__':
     # the two extreme merges of the example on bounds
     assert merge_and([1, 2, 3, 4], list(range(5, 13)))[1] == 4
     assert merge_and([2, 4, 6, 15], [1, 3, 5, 7, 8, 9, 10, 16])[1] == 11
+
+    print('\n== In practice (second-opinion pass, Nov 2026)')
+
+    # The galloping code printed in the article's "In practice" section, verbatim.
+    def next_geq(lst, lo, target):
+        """First index k >= lo with lst[k] >= target, or len(lst) if there is none."""
+        step = 1
+        hi = lo
+        while hi < len(lst) and lst[hi] < target:   # doubling phase
+            lo = hi + 1
+            hi = hi + step
+            step *= 2
+        hi = min(hi, len(lst))
+        while lo < hi:                              # binary search in lst[lo:hi]
+            mid = (lo + hi) // 2
+            if lst[mid] < target:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    def gallop_intersect(short, long):
+        answer, pos = [], 0
+        for d in short:
+            pos = next_geq(long, pos, d)
+            if pos == len(long):
+                break
+            if long[pos] == d:
+                answer.append(d)
+                pos += 1
+        return answer
+
+    assert gallop_intersect(CALPURNIA, BRUTUS) == [2, 31]
+    rng = np.random.default_rng(1)
+    for _ in range(2000):
+        a = sorted(rng.choice(200, size=rng.integers(0, 30), replace=False).tolist())
+        b = sorted(rng.choice(200, size=rng.integers(0, 80), replace=False).tolist())
+        assert gallop_intersect(a, b) == sorted(set(a) & set(b))
+        assert gallop_intersect(a, b) == (search_and(a, b, gallop=True)[0] if a and b else [])
+    # galloping per-target bound, including delta = 0 (one probe): max(1, 2 ceil(log2(delta + 1)))
+    assert search_and([0], [2 * i for i in range(10)], gallop=True)[1] == 1
+    # binary search, x = 4, y = 10^6: at most floor(log2 y) + 1 = 20 probes per search, 80 in all, 84 with tests
+    assert math.floor(math.log2(10**6)) + 1 == 20
+    # the medians restated in the lower-bound section
+    assert [f'{v:,.0f}' for v in (EXP[10**6]['binary'][1], EXP[10**6]['gallop'][1])] == ['1,860', '2,588']
+    # the crossover ratio of about 3 quoted in the opening and in "In practice": galloping beats the merge
+    # at y = 300 (ratio 3) but not at y = 100
+    assert EXP[300]['gallop'][1] < EXP[300]['merge'][1] and EXP[100]['gallop'][1] > EXP[100]['merge'][1]
+    print('  gallop_intersect checked against set intersection on 2,000 random pairs; all asserts passed')

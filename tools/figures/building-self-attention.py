@@ -17,7 +17,7 @@ from wikifig import C, new, save  # noqa: E402
 T = 8
 tril = np.tril(np.ones((T, T)))
 avg = tril / tril.sum(axis=1, keepdims=True)                 # step 3_2
-masked = np.where(tril == 0, -np.inf, 0.0)                     # step 3_3: Tril.masked_fill(Tril == 0, -inf)
+masked = np.where(tril == 0, -np.inf, 0.0)                     # the lecture: zeros, -inf above the diagonal (step 3_3 masks ones instead; same softmax)
 soft = np.exp(masked - masked.max(axis=1, keepdims=True))
 soft = soft / soft.sum(axis=1, keepdims=True)                  # F.softmax(W, dim=-1)
 assert np.allclose(soft, avg)

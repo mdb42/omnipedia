@@ -5,9 +5,11 @@ tags: information retrieval, probability, probabilistic models
 topic: probabilistic-retrieval
 ---
 
-One percent of the documents in a collection are [[relevance|relevant]] to a query. A particular term appears in 80 percent of the relevant documents but only 5 percent of the others. The term is clearly good evidence. If a document contains it, how likely is the document to be relevant?
+Probabilistic retrieval rests on a few rules of probability. In odds form, Bayes' rule says that posterior odds equal prior odds times the likelihood ratio $P(x_t \mid R = 1) / P(x_t \mid R = 0)$: a term in 80 percent of relevant and 5 percent of other documents lifts a 1 percent prior to 0.139. If terms are conditionally independent given relevance, their log likelihood ratios add, the form of the Binary Independence Model. For related terms this overcounts: on Cranfield query 185 it inflates ninefold the odds for abstracts containing *panel* and *flutter*. A term in $s$ of $S$ judged documents is estimated as $(s + \alpha)/(S + 2\alpha)$, the posterior mean under a Beta($\alpha$, $\alpha$) prior (add-½ for the Robertson–Spärck Jones weight, add-1 for Naive Bayes).
 
-The answer, about 14 percent, follows from a few rules of probability. The same rules, applied term by term, produce the [[binary-independence-model|Binary Independence Model]] and the weight of every term in [[okapi-bm25|BM25]]. This article collects the probability the topic relies on, following Manning, Raghavan, and Schütze (2008, §11.1 and §11.3.2). Later articles build on its treatment of odds, conditional independence and smoothing. The numbers are computed by `tools/experiments/cranfield/probability_primer.py` and rounded as shown.
+One percent of the documents in a collection are [[relevance|relevant]] to a query. A particular term appears in 80 percent of the relevant documents but only 5 percent of the others. The term is clearly good evidence. If a document contains it, how likely is the document to be relevant? About 14 percent.
+
+That answer follows from a few rules of probability. The same rules, applied term by term, produce the [[binary-independence-model|Binary Independence Model]] and the weight of every term in [[okapi-bm25|BM25]]. This article collects the probability the topic relies on, following Manning, Raghavan, and Schütze (2008, §11.1 and §11.3.2). Later articles build on its treatment of odds, conditional independence and smoothing. The numbers are computed by `tools/experiments/cranfield/probability_primer.py` and rounded as shown.
 
 Here is the route. First we answer the opening question with Bayes' rule, once with probabilities and once with counts. Next we rewrite it in log odds, where evidence adds up. We then test the independence assumption on two real Cranfield terms. Finally we estimate probabilities from a handful of judged documents.
 
@@ -51,7 +53,7 @@ $P(A)$ is the **prior** probability of $A$, before $B$ is observed. $P(A \mid B)
 
 $$P(R = 1 \mid x_t = 1) = \frac{0.8 \times 0.01}{0.8 \times 0.01 + 0.05 \times 0.99} = \frac{0.008}{0.0575} \approx 0.139.$$
 
-The term is strong evidence, yet the prior is so low that the posterior stays at 14 percent. Reading the 80 percent as the answer is the confusion of the two conditional probabilities above. That is typical of retrieval. Relevant documents are rare, so any single clue is weak, and models must combine many clues. A screening test for a rare disease has the same structure ([[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]]).
+The term is strong evidence, yet the prior is so low that the posterior stays at 14 percent. Reading the 80 percent as the answer is the confusion of the two conditional probabilities above. That is typical of retrieval. Relevant documents are rare, so any single clue is insufficient on its own, and models must combine many clues. A screening test for a rare disease has the same structure ([[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]]).
 
 ### The same calculation as counts
 
@@ -73,7 +75,7 @@ The posterior depends as much on the prior as on the evidence. The figure plots 
 
 {{figure: posterior-vs-prior.svg | Posterior probability of relevance against the prior, with the prior on a log scale, for evidence with likelihood ratio 6, 16, and 96. Read along the vertical line at a prior of 0.01: the first term alone lifts the posterior to 0.139 and the two terms together to 0.492. Notice how far the curves shift with the prior. At 0.0001 even the combined evidence leaves the posterior below 0.01, while at 0.1 a single term already gives 0.64. The dotted diagonal is no evidence at all.}}
 
-For a fixed query the prior is the same for every document, so it does not change the order in which documents are ranked. It does decide whether a score can be read as a probability. That distinction between ranking and calibration returns in the [[probability-ranking-principle|Probability Ranking Principle]].
+For a fixed query the prior is the same for every document, so it does not change the order in which documents are ranked. It does decide whether a score can be read as a probability. That distinction between ranking and calibration returns in the [[probability-ranking-principle|Probability Ranking Principle]]. [[calibration-and-proper-scoring-rules|Calibration and proper scoring rules]] defines when stated probabilities can be taken at their word and how to measure it.
 
 One part of the calculation is awkward: the denominator $P(x_t)$ needs both classes at once. Odds remove it.
 
@@ -89,7 +91,7 @@ In odds form, Bayes' rule becomes a multiplication. Write it once for $R = 1$ an
 
 $$O(R \mid x_t) = \frac{P(R = 1 \mid x_t)}{P(R = 0 \mid x_t)} = \frac{P(x_t \mid R = 1)\, P(R = 1) / P(x_t)}{P(x_t \mid R = 0)\, P(R = 0) / P(x_t)} = O(R) \times \frac{P(x_t \mid R = 1)}{P(x_t \mid R = 0)}.$$
 
-The second factor is the **likelihood ratio**: how much more probable the evidence is if the document is relevant. In the example:
+The second factor is the **likelihood ratio**: how much more probable the evidence is if the document is relevant. The same identity, with two models in place of relevance and nonrelevance, is the Bayes factor of [[bayes-factors|Bayes factors]]: posterior odds between models equal their prior odds times the ratio of their marginal likelihoods. In the example:
 
 - the prior odds are $0.01/0.99 \approx 0.0101$;
 - the likelihood ratio is $0.8/0.05 = 16$;
@@ -103,7 +105,7 @@ Taking logarithms turns the multiplication into addition:
 
 $$\log O(R \mid x_t) = \log O(R) + \log \frac{P(x_t \mid R = 1)}{P(x_t \mid R = 0)}.$$
 
-Each piece of evidence now adds its log likelihood ratio, and a ranking function becomes a sum of term weights. The logarithm also preserves order, so the ranking is still unchanged.
+Each piece of evidence now adds its log likelihood ratio, and a ranking function becomes a sum of term weights. The logarithm also preserves order, so the ranking is still unchanged. A model that is linear on the log-odds scale is also the form of [[logistic-regression|logistic regression]], which fits the weights to labeled outcomes by maximum likelihood instead of deriving them from per-class term rates.
 
 {{figure: log-odds-line.svg | The two-term example on the log-odds scale (natural logs). The prior sits at −4.60. The first term adds log 16 = 2.77, reaching −1.82, a probability of 0.139. The second adds log 6 = 1.79, reaching −0.03, just short of even odds, a probability of 0.492. Notice that each arrow's length depends only on the evidence, not on where it starts.}}
 
@@ -129,7 +131,7 @@ Real terms about the same subject tend to occur together, so this calculation ov
 
 ### Two kinds of independence
 
-Conditional independence and plain independence are different claims, and neither implies the other. In the example, the two terms are independent *within* the relevant documents and *within* the nonrelevant documents, by assumption.
+Conditional independence and plain independence are different claims, and neither implies the other. In the example, the two terms are independent *within* the relevant documents and *within* the nonrelevant documents, by assumption. The example below shows that they are nonetheless associated across the collection. The converse fails as well. Toss two fair coins independently. Let $A$ be the event that the first comes up heads, $B$ that the second does, and $C$ that the two agree. Then $P(A, B) = \tfrac14 = P(A)\,P(B)$, but given $C$, $P(A, B \mid C) = \tfrac12$ while $P(A \mid C)\,P(B \mid C) = \tfrac14$: independent events need not be conditionally independent.
 
 **Example (conditionally independent, yet associated).** Across the whole collection, mixing both classes, the two terms co-occur more often than plain independence predicts. The joint probability, by total probability over the two classes, is
 
@@ -139,9 +141,9 @@ while $P(t_1)\, P(t_2) = 0.0575 \times 0.105 = 0.00604$. The terms co-occur 1.61
 
 ### Testing the assumption on real counts
 
-For real terms the assumption can be far from true, and two terms of the Cranfield collection show it. The collection holds 1,400 aerodynamics abstracts and is used throughout this topic, as in [[comparing-ranking-models|comparing ranking models]]. *Panel* occurs in 45 abstracts and *flutter* in 56. If they occurred independently, about $45 \times 56 / 1400 = 1.8$ abstracts would contain both. In fact 20 do, eleven times as many: panel flutter is a named phenomenon. Conditioning on relevance does not remove the association either. Take Cranfield query 185, *experimental studies on panel flutter*. Among the 1,391 abstracts not relevant to it, 11 contain both words, where independence within that class predicts 1.2. The terms are associated because they name one subject, and that subject is shared by relevant and nonrelevant documents alike.
+For real terms the assumption can be far from true, and two terms of the Cranfield collection show it. The collection holds 1,400 aerodynamics abstracts and is used throughout this topic, as in [[comparing-ranking-models|comparing ranking models]]. Counted as Porter stems, the forms the index stores (so *panels* counts as *panel*), *panel* occurs in 45 abstracts and *flutter* in 56. If they occurred independently, about $45 \times 56 / 1400 = 1.8$ abstracts would contain both. In fact 20 do, eleven times as many: panel flutter is a named phenomenon. Conditioning on relevance does not remove the association either. Take Cranfield query 185, *experimental studies on panel flutter*. Among the 1,391 abstracts not relevant to it, 11 contain both words, where independence within that class predicts 1.2. The terms are associated because they name one subject, and that subject is shared by relevant and nonrelevant documents alike. These counts come from part 4 of `probability_primer.py`, which reads the collection through the `ir_datasets` package and stems with NLTK's Porter stemmer.
 
-A model that assumes conditional independence double counts. A document containing both words receives credit for *panel* and again for *flutter*, though the second adds little, because it nearly always accompanies the first. For ranking, the damage is limited when the overcounting is similar across the documents being compared. All the abstracts that mention panel flutter are inflated together. How the BIM fares on this very query is worked through in the [[binary-independence-model|BIM article]].
+A model that assumes conditional independence double counts. A document containing both words receives credit for *panel* and again for *flutter*, though the second adds less than its weight claims. Among the relevant abstracts it always accompanies the first (all nine contain both), and among the nonrelevant ones the two co-occur nine times as often as independence predicts (11 against 1.22). Across the whole collection the association is weaker: 20 of the 45 abstracts with *panel* contain *flutter*. For ranking, the damage is limited when the overcounting is similar across the documents being compared. All the abstracts that mention panel flutter are inflated together. How the BIM fares on this very query is worked through in the [[binary-independence-model|BIM article]].
 
 ## Estimating probabilities from counts
 
@@ -198,6 +200,9 @@ With $\alpha = 1$ the posterior mean is add-one (Laplace) smoothing, and with $\
 | $p_t = P(x_t = 1 \mid R = 1)$ | How often relevant documents contain term $t$ |
 | $u_t = P(x_t = 1 \mid R = 0)$ | How often nonrelevant documents contain $t$, close to $\mathit{df}_t / N$ |
 | $\log \frac{p_t (1 - u_t)}{u_t (1 - p_t)}$ | The log odds ratio weight of term $t$ in the BIM |
+| $\hat p_t = \frac{s + \frac12}{S + 1}$, $\hat u_t = \frac{\mathit{df}_t - s + \frac12}{N - S + 1}$ | Add-½ estimates of $p_t$ and $u_t$ from $S$ judged relevant documents, $s$ of which contain $t$, in a collection of $N$ documents |
+
+Substituting the two add-½ estimates into the log odds ratio gives the weight a system can compute from counts alone. With no relevance judgments ($S = s = 0$) $\hat p_t = \tfrac12$, and the weight reduces to $\log \frac{N - \mathit{df}_t + \frac12}{\mathit{df}_t + \frac12}$, an inverse document frequency. The [[binary-independence-model|Binary Independence Model]] derives this weight and works it on query 185.
 
 ## Worked problems
 
@@ -225,9 +230,9 @@ Under conditional independence the likelihood ratios multiply. Presence of the f
 
 $$0.010101 \times 16 \times 0.4444 = 0.07183,$$
 
-and the probability is $0.07183 / 1.07183 = 0.0670$. In log odds this is $-4.5951 + 2.7726 - 0.8109 \approx -2.633$. The missing second term halves the 0.139 that the first term alone gave: absence is evidence, with a negative weight.
+and the probability is $0.07183 / 1.07183 = 0.0670$. In log odds this is $-4.5951 + 2.7726 - 0.8109 \approx -2.633$. The missing second term multiplies the odds by 0.444 and so roughly halves the 0.139 that the first term alone gave: absence is evidence, with a negative weight.
 
-**Problem 4.** In Cranfield, *panel* occurs in 45 abstracts, *flutter* in 56 and both in 20. All nine abstracts relevant to query 185 contain both words. (a) Find $P(\textit{flutter} \mid \textit{panel})$ and $P(\textit{panel} \mid \textit{flutter})$ over the collection and check Bayes' rule on them. (b) Find the true probability of relevance to query 185 of an abstract containing both words, and the probability a model would compute by multiplying the two terms' likelihood ratios as if they were conditionally independent.
+**Problem 4.** In Cranfield, counting Porter stems, *panel* occurs in 45 abstracts, *flutter* in 56 and both in 20. All nine abstracts relevant to query 185 (*experimental studies on panel flutter*) contain both words. (a) Find $P(\textit{flutter} \mid \textit{panel})$ and $P(\textit{panel} \mid \textit{flutter})$ over the collection and check Bayes' rule on them. (b) Find the true probability of relevance to query 185 of an abstract containing both words, and the probability a model would compute by multiplying the two terms' likelihood ratios as if they were conditionally independent.
 
 (a) Of the 45 abstracts with *panel*, 20 contain *flutter*, so $P(\textit{flutter} \mid \textit{panel}) = 20/45 = 0.444$, eleven times the unconditional $56/1400 = 0.040$. Of the 56 with *flutter*, 20 contain *panel*: $P(\textit{panel} \mid \textit{flutter}) = 20/56 = 0.357$. Bayes' rule gives the same value from the other direction: $\tfrac{20}{45} \times \tfrac{45}{1400} \big/ \tfrac{56}{1400} = \tfrac{20}{56}$.
 

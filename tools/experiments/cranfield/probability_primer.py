@@ -112,3 +112,23 @@ o3 = po * lr3
 assert round(0.4 / 0.9, 4) == 0.4444 and round(o3, 5) == 0.07183 and round(o3 / (1 + o3), 4) == 0.0670
 assert round(math.log(0.4 / 0.9), 4) == -0.8109 and round(math.log(o3), 3) == -2.633
 print('   all asserts passed')
+
+print('\n== Second-opinion pass (Nov 2026)')
+# Independence does not imply conditional independence: two fair coins, A = first heads,
+# B = second heads, C = the two agree.
+from itertools import product
+outcomes = list(product('HT', repeat=2))
+P = lambda ev: sum(1 for o in outcomes if ev(o)) / 4
+A_, B_, C_ = (lambda o: o[0] == 'H'), (lambda o: o[1] == 'H'), (lambda o: o[0] == o[1])
+assert P(lambda o: A_(o) and B_(o)) == P(A_) * P(B_) == 0.25
+pc = P(C_)
+assert P(lambda o: A_(o) and B_(o) and C_(o)) / pc == 0.5
+assert (P(lambda o: A_(o) and C_(o)) / pc) * (P(lambda o: B_(o) and C_(o)) / pc) == 0.25
+# The add-1/2 weight with no judgments (S = s = 0) reduces to log((N - df + 1/2) / (df + 1/2)).
+for N_, df_ in ((1400, 45), (1400, 56), (10, 3)):
+    p_, u_ = 0.5 / 1, (df_ + 0.5) / (N_ + 1)
+    w = math.log(p_ * (1 - u_) / (u_ * (1 - p_)))
+    assert abs(w - math.log((N_ - df_ + 0.5) / (df_ + 0.5))) < 1e-12
+# Problem 3: the absent second term multiplies the odds by 0.444
+assert round(0.4 / 0.9, 3) == 0.444
+print('   coin example and no-judgment RSJ weight checked; all asserts passed')

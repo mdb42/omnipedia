@@ -5,6 +5,8 @@ tags: information retrieval, Boolean retrieval, algorithms, query processing
 topic: boolean-retrieval
 ---
 
+This article gives the algorithms that answer AND, OR and AND NOT queries on sorted postings lists of lengths $x \le y$, with proved costs. The linear merge makes between $\min(x, y)$ and $x + y - 1$ docID comparisons. Galloping search into the longer list makes at most $2x \log_2(1 + y/x) + 3x$. No method that only compares docIDs can use fewer than $\log_3 \binom{y}{x} \ge x \log_3(y/x)$ comparisons in the worst case. In a measured experiment with $x = 100$ random docIDs, galloping beat the merge once the long list was about 3 times the length of the short one. A NOT that cannot be evaluated as part of an AND NOT costs time proportional to the collection size.
+
 In [[boolean-model|the Boolean retrieval model]], six plays fit in a bit vector. A real collection has millions of documents, and the index stores each term as a sorted postings list instead. To answer `Brutus AND Calpurnia`, a search engine looks up both terms in the dictionary, fetches their lists, and finds the documents that appear in both. With the lists from Manning, Raghavan, and Schütze (2008, §1.3),
 
 ```text
@@ -14,7 +16,7 @@ Calpurnia  2, 31, 54, 101
 
 the answer is documents 2 and 31. How can a program find them without comparing every entry of one list with every entry of the other? It walks the two sorted lists together and, at each step, discards the smaller of the two docIDs in front of it, which cannot occur later in the other list.
 
-**Postings intersection** finds the documents common to two postings lists. It is the central operation of query processing. AND queries need it, and so do ranked systems that require all query terms to be present, as web search engines have traditionally done. The rest of this topic, and the scoring algorithms of the next, build on the algorithms here.
+**Postings intersection** finds the documents common to two postings lists. It is the central operation of query processing. AND queries need it, and so do ranked systems that evaluate a query conjunctively, scoring only the documents that contain every query term. The rest of this topic, and the scoring algorithms of the next, build on the algorithms here.
 
 First we trace the linear merge on these two lists and count its comparisons. Then we adapt the same walk to OR and AND NOT, and to more than two lists. Next we measure the merge against binary and galloping search for when one list is far shorter, and prove how few comparisons any method can use. Worked problems close the article.
 
@@ -76,7 +78,7 @@ Eight comparisons for twelve postings: how does the count grow with longer lists
 
 The merge therefore takes $O(x + y)$ time, which is how the course text states the cost: for lists of lengths $x$ and $y$, the intersection takes $O(x + y)$ operations (Manning, Raghavan, and Schütze, 2008, §1.3).
 
-This bound is a main reason postings are kept sorted. Intersecting unsorted lists would require sorting them first or building a hash table of one list. Neither approach suits lists stored on disk and read sequentially.
+This bound is a main reason postings are kept sorted. Intersecting unsorted lists would require sorting them first or building a hash table of one list. The course text does suggest a hash table, for the long list of a very unequal pair, but notes that such alternatives are difficult to combine with postings compression (Manning, Raghavan, and Schütze, 2008, §1.3).
 
 **Example (the two bounds for lengths 4 and 8).** A merge of a list of 4 postings with a list of 8, the lengths of *Calpurnia* and *Brutus*, needs at least 4 comparisons and at most $4 + 8 - 1 = 11$. It needs 4 when the four short-list docIDs are all smaller than every docID in the long list, as with `1, 2, 3, 4` against `5, 6, ..., 12`: four comparisons use up the short list. It needs 11 when the lists interleave to the very end, as with `2, 4, 6, 15` against `1, 3, 5, 7, 8, 9, 10, 16`: no two docIDs are equal, so each comparison advances exactly one pointer, and the loop ends at the eleventh comparison, after 7 advances of the long list and 4 of the short one. The actual pair took 8. The script confirms that both bounds are attained for every pair of lengths up to 5, by merging every pair of lists of up to five docIDs drawn from 1 to 10.
 
@@ -120,7 +122,7 @@ The result is `1, 4, 11, 45, 173, 174`, again in $O(x + y)$.
 
 **Example (difference is not symmetric).** AND and OR give the same result whichever list comes first, but `Calpurnia AND NOT Brutus` does not give the result of `Brutus AND NOT Calpurnia`. It returns `54, 101`, the *Calpurnia* docIDs missing from *Brutus*, after the same eight comparisons. In the trace above, 54 is passed over without being output, because it is found only in the list being subtracted.
 
-**OR NOT.** `Brutus OR NOT Calpurnia` matches every document that contains *Brutus* or lacks *Calpurnia*, which is nearly the entire collection. Computing it requires the complement of *Calpurnia*'s list: every document in the collection except a few. Its cost is therefore proportional to the collection size $N$, not to the lengths of the postings lists. NOT on its own has the same problem. Systems therefore usually evaluate NOT only as part of AND NOT, and many reject or warn about queries whose result is dominated by a complement. A standalone NOT is computed by subtracting from a list of all documents, which is how my course assignment handled it (see [[parsing-boolean-queries|parsing and evaluating Boolean queries]]).
+**OR NOT.** `Brutus OR NOT Calpurnia` matches every document that contains *Brutus* or lacks *Calpurnia*, which is nearly the entire collection. Computing it requires the complement of *Calpurnia*'s list: every document in the collection except a few. Its cost is therefore proportional to the collection size $N$, not to the lengths of the postings lists. NOT on its own has the same problem. A system can therefore evaluate NOT cheaply only as part of AND NOT, and it may choose to reject or warn about queries whose result is dominated by a complement. A standalone NOT is computed by subtracting from a list of all documents, which is how my course assignment handled it (see [[parsing-boolean-queries|parsing and evaluating Boolean queries]]). This site's own search box does the same: [[how-this-search-works|how this site's search works]] evaluates NOT as the complement against all pages, before ranking the matches with BM25F.
 
 ## Multi-term queries
 
@@ -180,7 +182,7 @@ Eight calls return the answer, document 2. Document 31 came within one list of m
 
 The cost of the method is the cost of its advance calls, and the method does not fix how a call is carried out. A call can step through the entries it passes, as the table shows, or it can use the binary and galloping searches below, or the [[skip-pointers|skip pointers]] of the next article. Each call hands the next list a target at least as large as the last, so every list is read front to back once.
 
-This is the form used by **document-at-a-time** query processing in ranked systems, where each candidate document is scored completely before moving to the next. Culpepper and Moffat (2010) compare the pairwise and the all-at-once methods on real queries. The trace is produced by `intersect_many` in the script, which also checks the method against a set intersection on 300 random groups of lists.
+This is the form used by **document-at-a-time** query processing in ranked systems, where each candidate document is scored completely before moving to the next. [[dynamic-pruning-with-maxscore-and-wand|Dynamic pruning with MaxScore and WAND]] keeps one cursor per list in the same way and adds score upper bounds, so that a cursor can be advanced past documents that cannot reach the top $k$. Culpepper and Moffat (2010) compare the pairwise and the all-at-once methods on real queries. The trace is produced by `intersect_many` in the script, which also checks the method against a set intersection on 300 random groups of lists.
 
 ## When one list is much shorter
 
@@ -188,7 +190,7 @@ The merge examines every posting of both lists in the worst case. That is wastef
 
 ### Binary search
 
-The alternative is to search instead of scan. For each posting of the short list, search for its docID in the long list. A binary search halves the range it is looking in with every probe. Over a range of $n$ entries it makes $\lfloor \log_2 n \rfloor$ or $\lfloor \log_2 n \rfloor + 1$ probes, as the script confirms for every $n$ up to 69. Each search covers at most the whole list, so the intersection makes at most $x(\log_2 y + 1)$ probes of the long list, which is $O(x \log y)$. A probe is a docID comparison, and each search ends with one more, the test of whether the entry it found equals its target. For $x = 4$ and $y = 1{,}000{,}000$, that is about 80 comparisons instead of up to a million. Each search can begin where the previous one ended, since the short list is sorted too, which trims the range a little.
+The alternative is to search instead of scan. For each posting of the short list, search for its docID in the long list. The course text suggests exactly this when the lengths differ greatly, as a sequence of binary searches in the long list (Manning, Raghavan, and Schütze, 2008, §1.3). A binary search halves the range it is looking in with every probe. Over a range of $n$ entries it makes $\lfloor \log_2 n \rfloor$ or $\lfloor \log_2 n \rfloor + 1$ probes, as the script confirms for every $n$ up to 69. Each search covers at most the whole list, so the intersection makes at most $x(\log_2 y + 1)$ probes of the long list, which is $O(x \log y)$. A probe is a docID comparison, and each search ends with one more, the test of whether the entry it found equals its target. For $x = 4$ and $y = 1{,}000{,}000$, each search makes at most $\lfloor \log_2 10^6 \rfloor + 1 = 20$ probes, so the intersection makes at most 80 probes, or 84 docID comparisons with the four equality tests, instead of up to a million. Each search can begin where the previous one ended, since the short list is sorted too, which trims the range a little.
 
 ### Galloping search
 
@@ -196,7 +198,7 @@ Binary search spends the same $\log_2$ of the remaining list on every lookup, ev
 
 How many probes is that? Let the target's place be $\delta$ entries ahead of the current position. The doubling phase stops at its first probe $2^k - 1$ entries ahead with $2^k - 1 \ge \delta$, that is, at $k = \lceil \log_2(\delta + 1) \rceil$, after $k + 1$ probes. The binary search then covers the $2^{k-1} - 1$ entries strictly between the last two probes, and needs at most $k - 1$ probes. One search therefore costs at most $2k$ probes when $\delta \ge 1$ and one probe when $\delta = 0$:
 
-$$\text{probes for one target} \;\le\; 2 \lceil \log_2(\delta + 1) \rceil \;\le\; 2\log_2(\delta + 1) + 2.$$
+$$\text{probes for one target} \;\le\; \max\bigl(1,\; 2 \lceil \log_2(\delta + 1) \rceil\bigr) \;\le\; 2\log_2(\delta + 1) + 2.$$
 
 Now add up the $x$ searches. Write $\delta_i$ for the distance the $i$-th search covers. Each search starts where the previous one ended, so the distances add up to at most the length of the long list: $\delta_1 + \dots + \delta_x \le y$. The logarithm is concave, so the average of the logarithms is at most the logarithm of the average ([[probability-inequalities|Jensen's inequality]]):
 
@@ -206,7 +208,7 @@ The whole intersection therefore makes at most
 
 $$2x \log_2\!\left(1 + \frac{y}{x}\right) + 2x$$
 
-probes of the long list, whatever the lists contain. With the equality test that ends each search, at most $x$ of them, the bound on all docID comparisons is $2x \log_2(1 + y/x) + 3x$. Jensen's inequality is tight when all the $\delta_i$ are equal, so the bound is approached when the short list's docIDs are spread evenly through the long list, about $y/x$ entries apart. For $y$ much larger than $x$ the bound on probes is close to
+probes of the long list, whatever the lists contain. With the equality test that ends each search, at most $x$ of them, the bound on all docID comparisons is $2x \log_2(1 + y/x) + 3x$. Jensen's inequality is tight when all the $\delta_i$ are equal, so the logarithmic term $2x \log_2(1 + y/x)$ is approached when the short list's docIDs are spread evenly through the long list, about $y/x$ entries apart. For $y$ much larger than $x$ the bound on probes is close to
 
 $$2x \log_2 \frac{y}{x}.$$
 
@@ -256,7 +258,7 @@ The measurements compare three methods with each other. They do not say whether 
 
 $$\log_3 \binom{y}{x} \;\ge\; x \log_3 \frac{y}{x}$$
 
-comparisons in the worst case. Here is the idea in one sentence: a correct method must have seen each docID of the short list equal to some entry of the long list, and for each of the $\binom{y}{x}$ ways the short list can sit inside the long one, the equalities seen are different, so the decision tree needs that many leaves.
+comparisons in the worst case. Here is the idea in one sentence: on inputs where the short list lies entirely inside the long list, a correct method must have seen each docID of the short list equal to some entry of the long list, and for each of the $\binom{y}{x}$ ways the short list can sit inside the long one, the equalities seen are different, so the decision tree needs that many leaves.
 
 **The formal version.** Count a comparison of two docIDs as one step with three possible outcomes: smaller, equal, larger. A deterministic method is then a decision tree. Each node compares two docIDs, the outcome chooses one of at most three branches, and each leaf reports an answer (it reports which entries of the short list are in the intersection, since the method knows the docIDs only through comparisons). If the method never makes more than $c$ comparisons, the tree has at most $3^c$ leaves.
 
@@ -275,11 +277,11 @@ On the article's numbers:
 | $x = 4$, $y = 8$ | 70 | 3.87 | 2.52 |
 | $x = 100$, $y = 10^6$ | about $10^{442}$ | 926 | 838 |
 
-For lengths 4 and 8 the bound says at least 4 comparisons, since $\binom{8}{4} = 70 > 3^3$. For $x = 100$ and $y = 10^6$ the measured medians have to be completed before they are compared with it. (The script's counts for the two searches are probes of the long list. They leave out one final test per target, of whether the docID found equals the target, 100 tests in all.) With the 100 tests, binary search is at 1,960 docID comparisons, 2.1 times the bound, and galloping at 2,688, 2.9 times. The bound is a worst case over all inputs of those lengths, and the measured lists are random ones, so the comparison is indicative only. What it settles is the shape of the cost. When $x$ is much smaller than $y$, about $x \log(y/x)$ comparisons are necessary, galloping's $2x\log_2(1 + y/x) + 3x$ is within a constant factor of that, and the merge's $x + y$ is not.
+For lengths 4 and 8 the bound says at least 4 comparisons, since $\binom{8}{4} = 70 > 3^3$. For $x = 100$ and $y = 10^6$, the experiment under "Measuring the three methods" measured medians of 1,860 probes for binary search and 2,588 for galloping. They have to be completed before they are compared with the bound. (The script's counts for the two searches are probes of the long list. They leave out one final test per target, of whether the docID found equals the target, 100 tests in all.) With the 100 tests, binary search is at 1,960 docID comparisons, 2.1 times the bound, and galloping at 2,688, 2.9 times. The bound is a worst case over all inputs of those lengths, and the measured lists are random ones, so the comparison is indicative only. What it settles is the shape of the cost. When $x$ is much smaller than $y$, about $x \log(y/x)$ comparisons are necessary, galloping's $2x\log_2(1 + y/x) + 3x$ is within a constant factor of that, and the merge's $x + y$ is not.
 
 ### Searching in a real index
 
-Two practical points limit pure search. Postings are usually [[index-compression|compressed]] as sequences of gaps, which must be decoded sequentially, so arbitrary positions in a list cannot be reached directly. And lists stored on disk are cheapest to read in long sequential runs. [[skip-pointers|Skip pointers]] solve the first problem. They store, at intervals, the docID and position needed to resume decoding partway through a list, so an intersection can jump ahead without decoding everything it skips. Culpepper and Moffat (2010) compare these approaches in detail.
+Two practical points limit pure search. Postings are usually [[index-compression|compressed]] as sequences of gaps, which must be decoded sequentially, so arbitrary positions in a list cannot be reached directly. And lists stored on disk are cheapest to read in long sequential runs. [[skip-pointers|Skip pointers]] solve the first problem. They store, at intervals, the docID and position needed to resume decoding partway through a list, so an intersection can jump ahead without decoding everything it skips. Some modern codes build this access into the layout itself. [[modern-postings-compression|Modern postings compression]] traces how the upper bits of the Elias–Fano representation find the first docID at least as large as a target, the operation called NextGEQ, without separate skip pointers. That is the "advance to" operation of the all-at-once intersection above. Culpepper and Moffat (2010) compare these approaches in detail.
 
 ## Summary
 
@@ -293,6 +295,45 @@ Two practical points limit pure search. Postings are usually [[index-compression
 | OR | Linear merge, output everything | $O(x + y)$ |
 | AND NOT | Linear merge, output first-list-only docIDs | $O(x + y)$ |
 | NOT, OR NOT | Complement against all documents | $O(N)$ |
+
+## In practice
+
+A practical rule for two lists of lengths $x \le y$ follows from the measurements above. Merge when $y/x$ is below about 3, and gallop into the longer list otherwise. The crossover of about 3 was measured for $x = 100$ random docIDs; clustered lists favor galloping further. For three or more lists, order them by length (the document frequencies in the dictionary give the lengths before any list is read), and either intersect pairwise from the shortest or advance every list to a common candidate.
+
+Galloping needs one operation on the long list, the "advance to" of the all-at-once method: the first position at or after a given one that holds a docID at least as large as a target. In Python, with the probes 0, 1, 3, 7, ... positions ahead used in this article:
+
+```python
+def next_geq(lst, lo, target):
+    """First index k >= lo with lst[k] >= target, or len(lst) if there is none."""
+    step = 1
+    hi = lo
+    while hi < len(lst) and lst[hi] < target:   # doubling phase
+        lo = hi + 1
+        hi = hi + step
+        step *= 2
+    hi = min(hi, len(lst))
+    while lo < hi:                              # binary search in lst[lo:hi]
+        mid = (lo + hi) // 2
+        if lst[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+def gallop_intersect(short, long):
+    answer, pos = [], 0
+    for d in short:
+        pos = next_geq(long, pos, d)
+        if pos == len(long):
+            break
+        if long[pos] == d:
+            answer.append(d)
+            pos += 1
+    return answer
+```
+
+`gallop_intersect([2, 31, 54, 101], [1, 2, 4, 11, 31, 45, 173, 174])` returns `[2, 31]`. Replacing the call to `next_geq` with a binary search over `long[pos:]` gives the binary-search method. The script `tools/experiments/boolean/postings_intersection.py` checks these two functions against a set intersection and contains the counting versions used for the measurements (`search_and`) and the all-at-once method (`intersect_many`). On compressed lists the same `next_geq` interface is provided by [[skip-pointers|skip pointers]] or by the block structure of the code.
 
 ## Worked problems
 

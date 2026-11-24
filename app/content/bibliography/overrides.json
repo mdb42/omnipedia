@@ -56,6 +56,7 @@
     }
   },
   "aliases": {
+    "benchcad-nd-benchcad-leaderboard": "benchcad-2026-benchcad-leaderboard-read-13-23-november",
     "francis-1964-brown-corpus-standard-corpus-present-day": "francis-1964-manual-information-accompany-standard-corpus-present",
     "matplotlib-developers-nd-choosing-colormaps-matplotlib": "matplotlib-developers-nd-choosing-colormaps-matplotlib-documentation-version-3",
     "parker-1985-learning-logic": "parker-1985-learning-logic-casting-cortex-human-brain",

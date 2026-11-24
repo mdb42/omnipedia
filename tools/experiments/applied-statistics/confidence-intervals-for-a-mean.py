@@ -195,3 +195,43 @@ assert abs(se2 - abs(x2[0] - x2[1]) / 2) < 1e-12 and round(se2, 6) == 0.6 and ro
 assert (round(x2.mean() - m2, 2), round(x2.mean() + m2, 2)) == (-5.82, 9.42)
 assert round(sd.t(0.975, 9) * se, 2) == 0.88
 print('reference pass checks passed')
+
+# Second-opinion pass (Nov 2026): headline numbers asserted.
+# Coverage tables, as printed on the page (medians of 30 runs).
+page_cov = {
+    'normal': {3: (0.810, 0.949), 5: (0.879, 0.951), 10: (0.920, 0.950), 20: (0.935, None), 30: (0.941, 0.950),
+               50: (0.945, None), 100: (0.948, 0.951)},
+    'sbp': {3: (0.795, 0.939), 5: (0.859, 0.934), 10: (0.904, 0.936), 30: (0.933, 0.943), 100: (0.945, 0.948)},
+    'lognormal': {3: (0.675, 0.837), 5: (0.741, 0.821), 10: (0.808, 0.840), 30: (0.873, 0.883), 100: (0.915, 0.917)},
+}
+for kind, rows in page_cov.items():
+    for nn, (cz_, ct_) in rows.items():
+        got = cov[f'{kind}_{nn}']
+        assert abs(got['z'][0] - cz_) < 0.0006, (kind, nn, got['z'][0])
+        if ct_ is not None:
+            assert abs(got['t'][0] - ct_) < 0.0006, (kind, nn, got['t'][0])
+# The simulations use z_0.975 = 1.959964; with 1.96 itself the exact normal-population coverage
+# P(|T_(n-1)| <= c) is the same to three decimals at every n of the table.
+for nn in NS + (14,):
+    a_ = 2 * sd.t_cdf(1.96, nn - 1) - 1
+    b_ = 2 * sd.t_cdf(z95, nn - 1) - 1
+    assert round(a_, 3) == round(b_, 3) and abs(a_ - b_) < 2e-5, nn
+assert (round(29.6 - 1.96 * se14, 2), round(29.6 + 1.96 * se14, 2)) == (27.71, 31.49)
+# Correlations of xbar and s (one run, seed 0) and the lognormal misses (one run, seed 1).
+corr = {}
+for kind in ('normal', 'sbp', 'lognormal'):
+    r = np.random.default_rng(0)
+    x, _ = draw(kind, r, (REPS, 10))
+    corr[kind] = np.corrcoef(x.mean(axis=1), x.std(axis=1, ddof=1))[0, 1]
+assert (round(corr['normal'], 2), round(corr['sbp'], 2), round(corr['lognormal'], 2)) == (-0.02, 0.55, 0.88)
+r = np.random.default_rng(1)
+x, mu = draw('lognormal', r, (REPS, 10))
+xb = x.mean(axis=1)
+sem = x.std(axis=1, ddof=1) / math.sqrt(10)
+tq = sd.t(0.975, 9)
+assert round(np.mean(xb + tq * sem < mu), 3) == 0.163 and round(np.mean(xb - tq * sem > mu), 3) == 0.001
+assert round(1 - cov['lognormal_10']['t'][0], 3) == 0.160
+# Student's ratio and the 1908 figures.
+assert round(z_student, 3) == 1.354 and round(t_stat, 3) == 4.062 and round(sd.t_cdf(t_stat, 9), 5) == 0.99858
+assert round(m1, 3) == 0.998 and round(m0, 3) == 0.798
+print('second-opinion asserts passed')
