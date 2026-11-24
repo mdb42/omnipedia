@@ -5,7 +5,7 @@ tags: information retrieval, web crawling, duplicate detection, hashing
 topic: web-crawling
 ---
 
-Two documents are near-duplicates when the Jaccard coefficient $J$ of their sets of $k$-word shingles is high. Two twelve-word sentences that differ in two words score only $1/3$ with $k = 3$, since each edit destroys up to $k$ shingles. MinHash estimates $J$ from $m$ minimum hash values: a random ordering puts a shared shingle first with probability exactly $J$, as proved here, so the standard error is $\sqrt{J(1-J)/m}$. Cutting the sketch into $b$ bands of $r$ values makes a pair a candidate with probability $1 - (1 - J^r)^b$; with 20 bands of 10, that is $0.9998$ at $J = 0.9$ and $0.019$ at $J = 0.5$. Simhash bits agree with probability about $1 - 	heta/\pi$, for $	heta$ the angle between word vectors. On 2,000 sampled pairs of 82 pages of this site, the largest 4-shingle coefficient was $0.042$.
+Two documents are near-duplicates when the Jaccard coefficient $J$ of their sets of $k$-word shingles is high. Two twelve-word sentences that differ in two words score only $1/3$ with $k = 3$, since each edit destroys up to $k$ shingles. MinHash estimates $J$ from $m$ minimum hash values: a random ordering puts a shared shingle first with probability exactly $J$, as proved here, so the standard error is $\sqrt{J(1-J)/m}$. Cutting the sketch into $b$ bands of $r$ values makes a pair a candidate with probability $1 - (1 - J^r)^b$; with 20 bands of 10, that is $0.9998$ at $J = 0.9$ and $0.019$ at $J = 0.5$. Simhash bits agree with probability about $1 - \theta/\pi$, for $\theta$ the angle between word vectors. On 2,000 sampled pairs of 82 pages of this site, the largest 4-shingle coefficient was $0.042$.
 
 Two sentences differ in two words:
 
