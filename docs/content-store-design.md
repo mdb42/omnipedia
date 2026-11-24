@@ -342,7 +342,9 @@ the bibliography's parsed state, and a manifest with every file's hash, the `seq
 renderer and analyzer versions.
 
 - **Writing snapshots:** a scheduled GitHub Actions job, nightly (a few minutes of runner time), builds a
-  snapshot from the store and uploads it, then writes `snapshots/current.json`; writing the pointer last makes
+  snapshot and uploads it. The database's firewall admits only App Service, so the job never connects to it:
+  it reads the store through the site's authenticated read API (`/api/feed` and the revision text), runs the
+  app's own analyzer and encoder code, and uploads the result, then writes `snapshots/current.json`; writing the pointer last makes
   it atomic. The job can also be run on demand. Instances do not need fresh snapshots to stay current (the
   feed does that); snapshots only make cold starts fast. Several are kept.
 - **Cold start** (a restart, a deploy, a host move; `/tmp` is empty after each): download the current snapshot
@@ -362,7 +364,8 @@ renderer and analyzer versions.
 revision in feed order, with the revision's contributor and reviewers as trailers and the revision id in the
 message. The repository therefore keeps the complete history in one place, the owner's preference, with no
 duplicate copies of pages. Export commits are marked so that CI runs no build and the deploy check treats them
-as needing no deploy.
+as needing no deploy. Like the snapshot job, the export runs in GitHub Actions and reads the store through the
+site's authenticated API (the database's firewall admits only App Service).
 
 - **No double history.** Revisions that came from git (`origin = 'git-pr'` or `'git-import'`, which have a
   `git_commit_sha`) are already on `main` and are never exported again.
@@ -515,6 +518,8 @@ Reviewer 1's answers are in section 15. Still open, or worth a second opinion:
   The owner prefers one branch and one place for history. Kept on `main` (section 10).
 - *Skip a failed event and track it in a local dead-letter list.* Changed to stop-and-retry with a central
   quarantine, because a local skip lets instances diverge from the store and from each other.
+- *Jobs in Actions* (found after the review, by us): the database's firewall admits only App Service, so the
+  nightly export and snapshot jobs read the store through the site's authenticated API, never the database.
 - *Nightly base rebuild in Actions.* With full array rebuilds on every instance, no base rebuild exists; the
   nightly Actions job builds snapshots only for fast cold starts.
 
