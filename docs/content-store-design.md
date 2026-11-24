@@ -1,18 +1,18 @@
-# Content store: detailed design, draft 6 (Nov 2026)
+# Content store: detailed design, draft 7 (Nov 2026)
 
-**Status.** For review. Three outside reviews so far: Gemini twice (on drafts 3 and 4) and ChatGPT once (on
-draft 5); the reviews are kept in `docs/reviews/2026-11-24-content-store-review-*.md`, and section 18 records
-what each changed. Draft 6 is a restructuring, not a patch: serving instances now **reconcile** against the
-store's current state instead of replaying a feed of events, artifacts are **content-addressed** by their
-effective inputs, and **redaction** is treated as a security boundary with its own rules. Nothing here is
-built. It supersedes Part 1 of `docs/content-store-and-review-design.md`; Part 2 there (the review process) is
-designed separately.
+**Status.** For review. Four outside reviews so far: Gemini twice (drafts 3 and 4), ChatGPT (draft 5) and
+Claude Fable 5.2 (draft 6). The reviews are kept verbatim in `docs/reviews/2026-11-24-content-store-review-*.md`,
+and section 18 records what each changed. Draft 6 made serving **reconcile** against the store's current state;
+draft 7 carries the same principle to the edges (the publish bridge and the export), removes dependency
+tracking in favour of **memoized keys**, moves building into **one builder program**, covers **code deploys**,
+makes **frontmatter the only home** of a page's metadata, makes redaction **suppress first**, and reorders the
+migration so publishing without a build arrives **before** any SQL work. Nothing here is built. It supersedes
+Part 1 of `docs/content-store-and-review-design.md`; Part 2 there (the review process) is designed separately.
 
-**For reviewers.** This document stands alone: section 1 describes the site as it is, so you need no access
-to the repository. Section 16 lists the open questions; section 18 shows what earlier reviews changed, so you
-can check whether those changes were right. Please say where the design is wrong, where it is more complex than
-it needs to be, and what it misses. Claims about Azure or GitHub behaviour should come with a source or a way to
-measure them; we will verify them before relying on them.
+**For reviewers.** This document stands alone: section 1 describes the site as it is. Section 16 lists the open
+questions; section 18 shows what earlier reviews changed, so you can check those changes. Please say where the
+design is wrong, where it is more complex than it needs to be, and what it misses. Claims about Azure or GitHub
+behaviour should come with a source or a way to measure them; we verify them before relying on them.
 
 ## Contents
 
@@ -20,20 +20,20 @@ measure them; we will verify them before relying on them.
 1. The site today
 2. Goals and non-goals
 3. Constraints
-4. Authority: what the store decides, and the two phases
+4. Authority, the manifest provider, and the phases
 5. Data model
 6. The revision API
-7. Serving: reconciliation into immutable generations
+7. Serving: reconciliation with memoized keys
 8. Search: per-page token records and a full rebuild of flat arrays
-9. Artifacts, snapshots and startup
+9. The builder, bundles, code deploys and startup
 10. Redaction and visibility
-11. Git: the publish bridge (phase A) and the export (phase B)
-12. Other data: warehouse, bibliography identities, media, database recovery
+11. Git: the reconciling bridge and the export
+12. Other data: warehouse, bibliography identities, media, database recovery, network
 13. Security and attribution
 14. Migration
 15. Failure modes and costs
 16. Questions for reviewers
-17. Acceptance tests
+17. Tests
 18. Review log
 Appendix A. Current memory measurements
 
@@ -41,24 +41,22 @@ Appendix A. Current memory measurements
 
 ## 0. Principles
 
-Adopted from the ChatGPT review; each later section follows from them.
-
-1. **One authority.** SQL decides the accepted state of the library. Git, snapshots, indexes and rendered
-   content reflect that state; none of them competes with it.
+1. **One authority.** One source decides the accepted state of the library: git until the cutover, SQL after
+   it. Everything else (snapshots, indexes, rendered content, the other of git and SQL) reflects that state.
 2. **Immutable evidence.** Every submitted revision has an exact, verifiable source representation.
    Publication, review and moderation decisions are separate records, each attributed.
-3. **Reconciliation over replay.** Serving instances converge on the current authoritative state; they never
-   have to materialize intermediate states.
-4. **Explicit generation boundaries.** Every serving view, artifact, index and snapshot names the inputs and
-   versions that produced it.
-5. **Derived state is disposable.** Losing a search index, a rendered artifact or a snapshot never loses
+3. **Reconciliation over replay, everywhere.** Serving instances, the publish bridge and the export each
+   compare current states and act on the difference; none of them replays a history of events.
+4. **Keys over inputs.** Every derived artifact is named by a hash of the inputs that determine it, computed
+   without doing the work. Rebuilding is "build whatever key is missing", with no dependency tracking.
+5. **Derived state is disposable.** Losing a search index, a rendered body or a bundle never loses
    authoritative information.
-6. **Visibility is a security boundary.** Redaction is not an ordinary edit, and has its own recovery and cache
-   rules.
-7. **Correctness before optimization.** A simple full-rebuild reference implementation is the oracle; every
-   optimized path must agree with it.
-8. **Operational simplicity is a feature.** One owner maintains this. Prefer understandable failure modes,
-   bounded resources and recoverable state over throughput.
+6. **Visibility is a security boundary.** Redaction takes effect before anything is rebuilt, survives restarts
+   and restores, and is not an ordinary edit.
+7. **Correctness before optimization.** A simple full build is the oracle; every optimized path must agree with
+   it, and the current search implementation remains an independent oracle for rankings.
+8. **Operational simplicity is a feature.** One owner maintains this: bounded resources, understandable
+   failures, recoverable state.
 
 ## 1. The site today
 
@@ -74,17 +72,17 @@ one worker. Azure SQL Database (Basic tier: 5 DTUs, 2 GB). Azure Blob Storage fo
 GitHub for the repository; GitHub Actions builds, tests and deploys every push to `main`.
 
 **Pages.** Markdown files with YAML-like frontmatter (`title`, `summary`, `tags`, and for structure `type`,
-`topic`, `course`, `order`, plus `date`, `authors`, `source` on reading notes). The body allows `$...$` and
-`$$...$$` math (rendered by KaTeX in the browser), `[[slug]]` and `[[slug|text]]` internal links (a link to an
-unwritten page renders as plain text), and shortcodes for figures, videos and demos. Each page has a
-permanent id (a GUID) in a lock file; slugs can change, with aliases kept for old URLs.
+`topic`, `course`, `order`, plus `date`, `authors`, `source` on reading notes). The slug is the file name. The
+body allows `$...$` and `$$...$$` math (rendered by KaTeX in the browser), `[[slug]]` and `[[slug|text]]`
+internal links (a link to an unwritten page renders as plain text), and shortcodes for figures, videos and
+demos. Each page has a permanent id (a GUID) in a lock file; renames keep aliases for old URLs.
 
 **Rendering.** At startup the app parses every page, renders it to HTML and holds it in memory. A page's
 output depends on other pages: each `[[link]]` takes the target's current title as link text and resolves only
-if the target exists; each page lists its backlinks ("links in", also in the API); topic (landing) pages list
-their member articles; the bibliography adds a link after each References entry to the work's page. A render
-cache built at deploy, keyed by a hash of each page's inputs (including linked pages' titles), saves the
-rendering time.
+if the target exists; each page lists its backlinks ("links in", also in the API); topic (landing) pages carry
+a curated list of `[[links]]` to their articles; after rendering, the bibliography inserts into each body a link
+after every References entry to its work's page. A render cache built at deploy, keyed by a hash of each page's
+inputs (including linked pages' titles), saves the rendering time.
 
 **Search.** A custom engine built at startup:
 - a fielded positional inverted index (fields: title, summary with tags, headings, body, and the names of Greek
@@ -103,24 +101,20 @@ rendering time.
 **Bibliography.** Every References entry on every page is parsed at startup, grouped into works (about 3,000),
 and served as pages, BibLaTeX and JSON. Work ids are locked in a file in git so they stay stable.
 
-**Review records.** A ledger (TSV in git, about 3,500 rows) records each review of a page: date, pass, reviewer,
-checks, verdict, and the SHA-256 of the text reviewed, computed over the file's bytes as git stores them (CRLF
-read as LF). A registry defines each pass and its kind (editorial, citations, source-checked, verified, second
-opinion). The app derives each page's review status and shows it in the API, MCP and page footer.
+**Review records.** A ledger (TSV in git, about 3,500 rows, about four per page) records each review: date,
+pass, reviewer, checks, verdict, and the SHA-256 of the text reviewed, computed over the file's bytes as git
+stores them (CRLF read as LF). The app derives each page's review status and shows it in the API, MCP and page
+footer.
 
-**History.** Git holds every revision. Since 2026-11-15, commits carry trailers naming who did the work
-(`Written-by:`, `Reviewed-by:`, with model names).
+**History.** Git holds every revision. Since 2026-11-15, commits carry trailers naming who did the work.
 
 **Warehouse.** Azure SQL holds a *derived* copy of the content (pages, revisions from git, sections, passages,
-links, tags, bibliography, ledger, search evaluation), reloaded after each deploy from a snapshot the deploy
-writes. Tables carry an authority class: *derived* (rebuilt from git), *imported* (records loaded from files)
-and *authoritative* (written only through the database; none yet). The site never depends on the database to
-serve. The database's firewall admits only App Service.
+links, tags, bibliography, ledger, search evaluation), reloaded after each deploy. The site never depends on
+the database to serve. The database's firewall admits App Service through the "Allow Azure services" exception.
 
-**Publishing today.** Any change, to code or content, goes through a pull request (full build and tests,
-11 to 16 minutes), then a push to `main` that builds, tests, re-encodes every passage for dense search, and
-deploys (about 25 to 40 minutes in all). Documentation-only pushes skip the deploy. Actions minutes are
-billed past the free allowance; the owner has had to raise the budget during development.
+**Publishing today.** Any change goes through a pull request (full build and tests, 11 to 16 minutes), then a
+push to `main` that builds, tests, re-encodes every passage, and deploys (about 25 to 40 minutes in all).
+Documentation-only pushes skip the deploy. Actions minutes are billed past the free allowance.
 
 **Memory.** About 765 MB per process after startup (Appendix A); about 0.45 MB more per added page.
 
@@ -129,685 +123,645 @@ billed past the free allowance; the owner has had to raise the budget during dev
 Goals, in priority order:
 1. **A content change never rebuilds or redeploys the application.** Publishing costs no CI build.
 2. **One way in for every contributor.** Our own agents today; people with accounts and registered AI agents
-   later. Every accepted change goes through the same API and, once moderation exists, the same queue.
+   later; reviews as well as content.
 3. **Every revision kept, attributed and reviewable.** History, review status and sources are shown per page;
    reviews are tied to the exact text reviewed.
 4. **The current library keeps serving when the database or blob storage is down.** Qualified:
-   - current pages, search and the read API serve from the last applied generation;
+   - current pages, search and the read API serve from the last activated generation;
    - History (old revisions) may be unavailable during a database outage;
    - figures and media served from blob storage may be unavailable while it is down;
-   - endpoints that expose revision text fail closed when their visibility state cannot be verified (section
-     10). Indefinite offline availability and a guarantee never to serve newly redacted text cannot both hold;
-     this design accepts a bounded window, stated in section 10.
+   - redaction is enforced by a suppression set that every startup path applies (section 10); the remaining
+     window is stated there.
 5. **Memory grows slowly with the library**, so the B1 plan holds thousands more pages.
-6. **Search quality is unchanged by the move**, with intentional changes named and measured (section 8).
+6. **Search quality is unchanged by the move**, with intentional changes named and measured.
 7. **Git remains a readable record** of the content, under the export policy of section 11.
+8. **New content can resume early**: as soon as publishing needs no build (migration step 4), not at the SQL
+   cutover.
 
-Non-goals: identity, moderation and open contribution themselves (each gets its own design; this one makes
-sure the store supports them); the review process redesign; real-time collaborative editing; a WYSIWYG editor;
-multi-region hosting; anything designed for millions of documents (no search cluster, message broker,
-distributed cache or event-sourcing framework).
+Non-goals: identity, moderation and open contribution themselves (each gets its own design); the review
+process redesign; real-time collaborative editing; a WYSIWYG editor; multi-region hosting; anything designed for
+millions of documents (no search cluster, message broker, distributed cache or event-sourcing framework).
 
 ## 3. Constraints
 
-- **Hosting:** B1, 1 vCPU, 1.75 GB RAM, one gunicorn worker today. The site's files live on a network share
-  (`/home`, Azure Files over SMB); the container has local disk at `/tmp`, wiped on restarts, deploys and host
-  moves, shared by all workers in the container. Its free space must be measured (`df -h /tmp`) before step 2;
-  no figure from a review is relied on. Always On is set.
-- **Database:** Azure SQL Basic, 5 DTUs, 2 GB, reachable only from App Service (firewall). T-SQL. Migrations
-  are applied by hand, never automatically. Point-in-time restore on Basic keeps at most seven days (reviewer
-  2, citing Microsoft Learn; to confirm).
-- **Budget:** Azure about $30 a month; GitHub Actions on a small monthly budget; an RTX 5060 Ti workstation
-  that is not always on.
+- **Hosting:** B1, 1 vCPU, 1.75 GB RAM, one gunicorn worker today. `/home` is a network share (Azure Files over
+  SMB); `/tmp` is local to the container, wiped on restarts, deploys and host moves, and shared by all workers.
+  Its free space and filesystem type are measured before step 2 (`df -h /tmp`, `findmnt -T /tmp`): if it is
+  tmpfs, files there are RAM and memory mapping saves nothing. App Service fails a container start that takes
+  longer than 230 seconds by default (configurable up to 1,800; reviewer 3), so startup must never include a
+  full rebuild.
+- **Database:** Azure SQL Basic, 5 DTUs, 2 GB, T-SQL, migrations applied by hand. Point-in-time restore keeps
+  one week and produces a second database on the same server (reviewers 2 and 3; to confirm). Both row
+  versioning options (READ COMMITTED SNAPSHOT and SNAPSHOT isolation) are on by default in Azure SQL Database
+  and off in a stock SQL Server; the local test database must turn both on.
+- **Storage size:** about 34 KB per page; 5,000 pages with eight revisions each would be about 1.4 GB of source
+  (reviewer 3), not "well inside 2 GB". Revision sources are stored compressed (section 5).
+- **Budget:** Azure about $30 a month; GitHub Actions on a small monthly budget; an RTX 5060 Ti workstation that
+  is not always on.
 - **People:** one owner, not a full-time operator; model agents do most writing and review.
 - **Readers:** mostly agents through the API and MCP. Consistency and correctness matter more than latency.
 
-## 4. Authority: what the store decides, and the two phases
+## 4. Authority, the manifest provider, and the phases
 
-**Decision: SQL is the source of truth** (option A of draft 3; confirmed by all three reviews). Git as truth
-with a bundle per commit (option B) was rejected because it keeps a CI build per change and makes concurrent
-edits into git conflicts.
+**The decision stands: SQL becomes the source of truth** (confirmed by all four reviews), but not first. The
+seam that makes the migration gradual is the **manifest provider**: the component that tells serving instances
+the current state of the library (section 7.1). It has three implementations, used in turn:
 
-**Authority of each kind of data:**
+| Provider | Authority | Publishing path | Arrives at |
+|---|---|---|---|
+| File | git | the deploy ships the working tree | step 3 (today's behaviour, reconciled) |
+| Blob | git | a no-build Actions job uploads the manifest and changed sources to a private container; instances reconcile from it | step 4 |
+| SQL | SQL | the API and the reconciling bridge write the store; instances reconcile from it | step 7 (cutover) |
+
+**Authority of each kind of data after cutover:**
 
 | Data | Authority |
 |---|---|
-| Revision source text, page identity, current revision | SQL |
-| Slugs, aliases, hierarchy, ordering | SQL |
+| Revision source, page identity, current revision | SQL |
+| Slugs and aliases | SQL (renames are structural operations; the slug is not in frontmatter) |
+| Hierarchy and ordering | frontmatter of the current revision (columns in SQL are derived from it) |
 | Contributors, keys, attribution | SQL |
-| Publication, moderation and visibility decisions | SQL |
-| Review records and findings | SQL, once migrated from the ledger file (until then the ledger in git, imported) |
-| Bibliography work identities and merge decisions | SQL, once migrated from the lock file (section 12) |
-| Search evaluation queries and judgments | authoritative research records (files in git today, imported) |
-| Original figures, demos and uploaded media | authoritative binary assets in blob storage, with their own backups (section 12) |
+| Publication, moderation, visibility decisions | SQL |
+| Review records | SQL (bridged from the ledger file in phase A) |
+| Bibliography work identities and merges | SQL (from the lock file at import) |
+| Search evaluation queries and judgments | authoritative research records (files in git, imported) |
+| Original figures, demos and uploads | authoritative binary assets in blob storage, with their own backups |
 | Parsed citations, sections, passages, links, tags | derived |
-| Rendered bodies, token records, search arrays, vectors | derived |
-| Serving generations and snapshots | derived |
+| Rendered bodies, token records, arrays, vectors, bundles | derived |
 | Apply failures, alerts, monitoring | operational |
 
-**Two phases.** The difference between one repository and one *writer* matters (reviewer 2):
-
-- **Phase A, closed authoring (from cutover until outside contribution opens).** Our agents write in git
-  worktrees and pull requests as today. A single **publish bridge** is the only writer of content to the store:
-  it processes merged commits on `main` in order and submits them (section 11). No other path writes content.
-  Git and SQL hold the same text; SQL is still the authority that serving reconciles against.
+**Phases after cutover.**
+- **Phase A, closed authoring.** Our agents write in git worktrees and pull requests. The **reconciling bridge**
+  (section 11) is the only content writer: after each push to `main` it diffs the tree at HEAD against the
+  store's manifest and submits the difference. Owner API calls that bypass git are limited to redaction. Git
+  therefore holds everything SQL holds, and rolling back to git authority means switching the provider back.
 - **Phase B, open contribution.** People and agents submit through the API; SQL decides what is accepted; git
-  receives an export of accepted public content. Agents may still prepare changes in git and discuss them in
-  pull requests, but a merge to `main` no longer establishes content by itself: it goes through the API like
-  any other submission, and SQL can refuse it.
+  receives an export. A merge to `main` is then a submission like any other, which SQL can refuse.
 
 ## 5. Data model
 
 Extends the existing warehouse schema (`content.page`, `content.page_revision`, `content.page_alias` exist as
-*derived* tables). The migration makes the content tables authoritative and adds what follows. Sketch, not final
-DDL.
+*derived* tables). Sketch, not final DDL.
 
 ```sql
-meta.store (store_epoch uniqueidentifier, created_at)   -- one row; a new epoch on creation and on every restore
+meta.store (store_epoch uniqueidentifier,   -- set by the restore runbook; see section 12
+            state_token uniqueidentifier)   -- NEWID() in every transaction that changes anything the
+                                            -- manifest reads (content, routes, reviews, bibliography
+                                            -- identities, visibility); instances compare it for equality
 
--- Principals and keys
 identity.principal (principal_id PK, kind CHECK (owner|person|agent|system|bridge), display_name,
                     operator NULL, status CHECK (active|suspended|retired), created_at)
 identity.api_key   (key_id PK, principal_id FK, key_hash binary(32) UNIQUE, scopes, created_at,
                     last_used_at, revoked_at NULL)
 
--- One namespace for every route, canonical or alias: a slug can never collide with another page's alias
-content.route      (slug PK, page_id FK, kind CHECK (canonical|alias), created_at)
-                    -- filtered unique index: one canonical route per page
+content.route      (slug PK, page_id FK, kind CHECK (canonical|alias), created_at)  -- one namespace
 
-content.page       (page_id PK, page_uid UNIQUE, current_revision_id NULL, parent_page_id NULL,
-                    sort_order NULL, publication_status CHECK (active|retired),
-                    CHECK (parent_page_id <> page_id),
+content.page       (page_id PK, page_uid UNIQUE, current_revision_id NULL, publication_status
+                    CHECK (active|retired),
+                    parent_page_id NULL, sort_order NULL,     -- DERIVED from the current revision's
+                                                              -- frontmatter in the publication transaction
                     FK (page_id, current_revision_id) -> content.page_revision (page_id, revision_id))
 
--- Immutable submitted content
 content.page_revision (
-  revision_id PK, page_id FK, UNIQUE (page_id, revision_id),
-  base_revision_id NULL, FK (page_id, base_revision_id) -> (page_id, revision_id),   -- base on the same page
-  source_bytes   varbinary(max),     -- the exact canonical file: UTF-8, LF line endings, as git stores it
-  source_sha256  binary(32),         -- of source_bytes; equals the review ledger's content_sha256
-  parsed_frontmatter nvarchar(max),  -- derived from source_bytes, kept for queries
-  title, summary,                    -- derived, for listing and search
-  changeset_id FK NULL,
-  submitted_by_key FK,               -- the authenticated key that sent it
-  edit_summary, submitted_at,
+  revision_id PK, page_id FK, UNIQUE (page_id, revision_id), UNIQUE (page_id, source_sha256),
+  base_revision_id NULL, FK (page_id, base_revision_id) -> (page_id, revision_id),
+  source_gz      varbinary(max),     -- the exact canonical file (UTF-8, LF, as git stores it), compressed
+  source_sha256  binary(32),         -- over the canonical uncompressed bytes; equals the ledger's hash
+  body_sha256    binary(32),         -- over the body alone, so a metadata-only revision keeps body reviews
+  parsed_frontmatter nvarchar(max), title, summary,   -- derived
+  changeset_id FK NULL, submitted_by_key FK, edit_summary, submitted_at,
   origin CHECK (git-import|git-bridge|api), git_commit_sha NULL)
 
--- Who did what, per revision, as it was at the time (never a mutable contributor field)
 content.revision_credit (revision_id FK, role CHECK (author|reviser), principal_id FK NULL,
-                         name_as_given, model_as_given NULL, attested CHECK (authenticated|self-reported|trailer))
+                         name_as_given, model_as_given NULL,
+                         attested CHECK (authenticated|self-reported|trailer))
 
--- Decisions are separate records, not states of a revision
-content.changeset  (changeset_id PK, submitted_by_key FK, created_at, note)
+content.changeset  (changeset_id PK, submitted_by_key FK, expected_checkpoint NULL, created_at, note)
 content.moderation_decision (decision_id PK, revision_id FK, decision CHECK (accepted|rejected),
                              decided_by FK, reason, at)
-content.publication_event (
-  seq bigint PK CLUSTERED,           -- assigned under the publication lock, gap-free, in commit order
-  store_epoch,
-  changeset_id NULL, page_id FK,
-  kind CHECK (publish|retire|restore|rename|move|reorder),
-  revision_id NULL,                  -- the revision now current, for publish and restore
-  new_slug NULL, old_slug NULL, new_parent_page_id NULL, new_sort_order NULL,   -- the resulting state, explicit
-  approved_by FK, at)
-content.visibility_event (vseq PK, revision_id FK, visibility CHECK (public|redacted), reason, decided_by, at)
+content.publication_event (seq bigint PK CLUSTERED, store_epoch, changeset_id NULL, page_id FK,
+                           kind CHECK (publish|retire|restore|rename),
+                           revision_id NULL, new_slug NULL, old_slug NULL, approved_by FK, at)
+                           -- an audit trail and the History tab's source; nothing replays it
 
--- Idempotency: a key, the request's fingerprint, and the original response
+-- Redaction is keyed by the text itself, so a restore or a re-submission cannot bring it back
+content.redaction (source_sha256 binary(32) PK, reason, decided_by FK, at)
+
+-- Reviews (bridged from the ledger in phase A; written through the API later)
+review.record (review_id PK, page_id FK, source_sha256, body_sha256, pass, kind, reviewer_name,
+               reviewer_model NULL, checks, verdict, notes, reviewed_at, origin CHECK (ledger|api))
+
 api.idempotency (key_id FK, idempotency_key, request_sha256 binary(32), response_json, created_at,
                  PK (key_id, idempotency_key))
 
--- Phase A: the bridge's checkpoint, advanced only after the store accepted a commit's changes
-content.bridge_checkpoint (one row: last_commit_sha, at)
+content.bridge_checkpoint (one row: last_commit_sha, at)   -- compared and swapped by each bridge changeset
 ```
 
-Invariants, enforced by constraints or, where a constraint cannot express them, inside the publication
-transaction:
-1. A revision's source is never updated. Corrections are new revisions.
-2. The current revision and the base revision belong to the same page (composite foreign keys).
-3. The current revision has an `accepted` decision and is not redacted.
-4. Slugs and aliases share one namespace (`content.route`).
-5. A page is never its own ancestor (checked under the lock when a parent changes).
-6. Publication events record their **resulting state** (revision, slug, parent, order), so the feed is a
-   complete audit trail without consulting later mutable rows.
-7. A redacted revision is never current, never exported, and never served through any endpoint (section 10).
+**Invariants**, by constraint or inside the publication transaction:
+1. A revision's source is never updated; corrections are new revisions.
+2. The current and base revisions belong to the same page (composite foreign keys).
+3. The current revision is accepted and its `source_sha256` is not in `content.redaction`.
+4. Slugs and aliases share one namespace.
+5. A page is never its own ancestor (checked when a revision changes its parent).
+6. Hierarchy has one home: the current revision's frontmatter. Moving or reordering a page is a new revision;
+   the derived columns are set in the same transaction, so the stored source, the export and every fallback
+   agree.
+7. Publicly, a revision is addressed by `(page_uid, source_sha256)`; `revision_id` is internal and may differ
+   after a restore.
 8. Historical attribution is never rewritten; corrections to credit are new rows marked as corrections.
 
-**The publication transaction.** Every operation that changes public state (publish, retire, restore, rename,
-move, reorder, redact, changeset publish) runs as one transaction that:
+**The publication transaction.** Every change to public state (a changeset, a rename, a retirement, a
+restoration, a redaction, a review) is one transaction that:
 1. takes `sp_getapplock @Resource = 'publication', @LockMode = 'Exclusive', @LockOwner = 'Transaction',
-   @LockTimeout = 10000`, checks the return code, and rolls back on anything but success;
-2. validates the invariants (stale base, routes, ancestry, decisions, visibility);
-3. writes the changes and the events, with `seq = ISNULL(MAX(seq), 0) + 1` per event;
-4. commits.
+   @LockTimeout = 10000`, treats a return value `>= 0` as success (0 granted at once, 1 granted after waiting;
+   every failure is negative) and rolls back otherwise;
+2. validates the invariants (and, for a bridge changeset, that `expected_checkpoint` equals the stored
+   checkpoint, which it then swaps);
+3. writes the changes, any events (`seq` monotonic, assigned inside the lock), and a new `state_token`;
+4. commits. Nothing slow (rendering, encoding, blob calls) happens under the lock.
 
-No rendering, encoding or blob storage call happens while the lock is held; validation that needs rendering
-(the trial render of section 6) happens before the transaction. Serializing on the lock means events commit in
-`seq` order with no gaps: an `IDENTITY` column would not guarantee that, because values are allocated before
-commit (reviewer 1).
-
-**Size.** Today's pages are about 30 MB of text; with every historical revision imported, a few times that;
-well inside 2 GB for years.
+**Size.** Compressed sources (Markdown compresses roughly 3 to 4 times) bring the 1.4 GB estimate for 5,000 pages
+with eight revisions to well under 0.5 GB; measured at import (step 5).
 
 ## 6. The revision API
 
-Bearer tokens per key (hashed at rest, scoped, revocable). At first only the publish bridge and the owner hold
-keys.
+Bearer tokens per key (hashed at rest, scoped, revocable). At first only the bridge and the owner hold keys.
 
 | Method and path | Purpose |
 |---|---|
-| `POST /api/revisions` | Submit one revision (page uid or new slug, base revision, the full source document, edit summary, credits). |
-| `POST /api/changesets` | Submit several revisions as one changeset (for example a topic page and its new articles), validated together and published atomically. |
-| `POST /api/changesets/<id>/publish`, `.../reject` | Moderation (owner and bridge only, in phase A). |
-| `POST /api/pages/<uid>/rename`, `/move`, `/retire`, `/restore` | Structural changes, each a publication transaction. |
-| `POST /api/revisions/<id>/redact` | Redaction (owner only), section 10. |
-| `GET /api/revisions/<id>`, `GET /api/pages/<slug>/history` | Revision and history reads, through the visibility policy. |
-| `GET /api/state` | The publication manifest's hash and high-water `seq` (section 7), for instances and monitoring. |
+| `POST /api/changesets` | One or more revisions (full source documents, base revisions, edit summary, credits), validated together and published atomically. A single revision is a changeset of one. |
+| `POST /api/changesets/<id>/publish`, `.../reject` | Moderation (phase B; in phase A the bridge's changesets publish directly). |
+| `POST /api/pages/<uid>/rename`, `/retire`, `/restore` | Structural operations, each a publication transaction. (Moves are revisions: section 5, invariant 6.) |
+| `POST /api/reviews` | Review records for a page, tied to a `source_sha256` (and its `body_sha256`). |
+| `POST /api/redactions` | Redact a text by `source_sha256` (owner only), section 10. |
+| `GET /api/pages/<slug>/history`, `GET /api/pages/<uid>/revisions/<source_sha256>` | History reads, through the visibility policy. |
+| `GET /api/state` | The `state_token`, `store_epoch` and manifest hash, for instances and monitoring. |
 
-**Validation at the door**, before any transaction, the same code as CI's page checks plus:
-- size caps before parsing; frontmatter schema; UTF-8 and LF canonicalization (the stored bytes are the
-  canonical form, and the response returns their hash);
-- the page-text checks (control characters, split inline math), link and shortcode syntax, path traversal and
-  asset references;
-- a trial render through the real renderer and an HTML sanitizer with an allowlist, URL scheme allowlist and
-  escaped link labels. These protections apply from the first version, to our own agents' output too: our
-  agents read outside material and can reproduce unexpected HTML or embedded instructions (reviewer 2).
+**Validation at the door** (before any transaction; the same code as CI's page checks, plus): size caps before
+parsing; frontmatter schema; UTF-8 and LF canonicalization; control characters and split inline math; link and
+shortcode syntax; path traversal and asset references; refusal of any source whose `source_sha256` is redacted;
+a trial render with an HTML sanitizer (allowlist), URL scheme allowlist and escaped link labels. These apply from
+the first version, to our own agents' output too.
 
-**Idempotency.** An `Idempotency-Key` header is optional; when present, the server stores it with a SHA-256 of
-the canonical request and the response. A retry with the same key and fingerprint returns the stored response
-(checked *before* the stale-base test, so a lost response never turns into a false conflict); the same key with
-a different fingerprint is a `409` naming the mismatch.
+**Idempotency.** `Idempotency-Key` is optional; with it, the server stores the key, a SHA-256 of the canonical
+request and the response. Same key and fingerprint: the stored response (checked before the stale-base test);
+same key, different fingerprint: `409`.
 
-**Committed versus live.** A successful publication response says both:
-`{"revision_id": 4851, "publication_seq": 1870, "status": "published", "applied_seq": 1869, "live_on_this_instance": false}`.
-Every API response carries `X-Content-Seq` (the `seq` of the generation that served it), and `/api/version`
-reports it, so an agent that publishes and then reads can tell whether it is seeing its change.
+**Committed versus live.** Responses to writes give the new `state_token` and whether this instance has
+activated a generation including it. Every response carries `X-Content-Generation` (the manifest hash of the
+generation that served it), also reported by `/api/version`.
 
-## 7. Serving: reconciliation into immutable generations
+## 7. Serving: reconciliation with memoized keys
 
-### 7.1 The publication manifest
+### 7.1 The manifest
 
-The **manifest** is a logical read model of the library's current public state, as of a `seq`:
+The **manifest** is the library's current public state:
 
 ```
-store_epoch, seq, visibility_version (max vseq)
-pages:   page_uid, revision_id, source_sha256, slug, parent_page_uid, sort_order, publication_status
+store_epoch, state_token
+pages:   page_uid, source_sha256, slug, publication_status
 routes:  slug -> page_uid (canonical and alias)
-review_state_version, bibliography_identity_version
+reviews: per page, the review records' hash
+bibliography: hash of the work identity and alias tables
+suppressed: the redacted source hashes
 ```
 
-It is read in **one consistent snapshot**: a single statement, or a transaction under `SNAPSHOT` isolation
-(READ COMMITTED SNAPSHOT is consistent per statement, not across statements; reviewer 2). For 900 to 5,000
-pages it is a few hundred KB; reading it every 30 seconds is cheap, but the instance first reads only the
-high-water `seq` and `visibility_version` (one tiny query) and fetches the manifest only when either moved.
-
-The `publication_event` table remains the append-only audit trail, the export's input and the History tab's
-source. Serving no longer replays it.
+Hierarchy is not listed: it is in each page's frontmatter. The SQL provider reads the manifest in one snapshot
+(one statement, or a `SNAPSHOT` isolation transaction). Instances poll the `state_token` every 30 seconds (one
+tiny query) and fetch the manifest only when it changed.
 
 ### 7.2 Reconciling
 
-An instance holds one immutable `Site` generation: its manifest, the projections built from it (7.4), and
-the artifacts on local disk. To reconcile:
-1. Read the high-water marks; if unchanged, stop. Check the `store_epoch` (section 9).
-2. Read the manifest; diff it against the generation's manifest: pages added, removed, changed revision,
-   renamed, moved, reordered; routes changed; visibility changed.
-3. Fetch the source of every changed revision (one query).
-4. Compute the **affected projections** (7.4) and build each one's new value, reusing every artifact whose
-   content address is unchanged (section 9).
-5. Build the search arrays and vector matrix for the new generation (section 8).
-6. Activate: replace the current `Site` reference in one assignment.
+1. If the `state_token` (or, for the blob provider, the manifest's ETag) is unchanged, stop.
+2. Fetch the manifest. If it lists new suppressed hashes, **apply suppression at once** (section 10), before
+   anything else.
+3. Fetch the sources the instance does not have (by `source_sha256`).
+4. Run the builder (section 9) on the manifest, the sources and the cache; it returns a new generation
+   directory, or a failure.
+5. Activate: open the generation and replace the current `Site` reference in one assignment.
 
-There is no event coalescing and no intermediate state: a broken revision followed, any number of events
-later, by its correction never needs to be materialized, because the manifest only ever names the current
-revision. Renames, moves and publishes of the same page in one interval are all present in the resulting
-manifest (slug, parent, revision), so none is lost.
+On a failure, re-check the `state_token` first: if it moved during the build, start over rather than logging a
+failure for a state that no longer exists. Otherwise keep serving the current generation, record
+`(instance, manifest hash, page, error)` in `ops.apply_failure` (no page text in the error, which may be
+redacted later), open a GitHub issue naming the page and error class only, and retry with backoff. Recovery is
+always an authoritative change (a corrected revision, a restoration, a retirement or a redaction); nothing is
+skipped locally and nothing is quarantined.
 
-### 7.3 Failures, and why nothing is skipped
+### 7.3 Keys instead of dependency tracking
 
-A generation is built **all or nothing**. If any page in the new manifest cannot be materialized (a render
-error that the trial render missed, a corrupt artifact), the instance does not activate the new generation;
-it keeps serving the current one, records `(instance, seq, page, error)` in `ops.apply_failure`, raises an
-alert, and retries with backoff.
+The builder does not compute an affected set. On every run it recomputes, for **every** page, the key of each
+artifact from the manifest plus a small per-revision **extraction** (cached by `source_sha256`: outgoing link
+slugs, References entries, shortcodes used, frontmatter), and builds only the keys it does not already have. At
+5,000 pages this is a few hundred thousand hash operations: cheap, and nothing can be missed. A dangling link
+that later resolves changes the key of the page that holds it, with no reverse index.
 
-Recovery is always an **authoritative state change**, so every instance converges on the same result
-(reviewer 2): publish a corrected revision; restore a previous revision through a new publication; or retire
-or redact the page. The next reconcile sees the new manifest and never touches the broken revision again.
-Draft 5's per-event quarantine is removed: skipping an event locally leaves instances and the store disagreeing,
-and a shared skip that changes no authoritative state cannot make an instance that already applied the event
-converge.
-
-**Alerts.** A new failure, or an instance whose generation is more than an hour behind the store's high-water
-mark, opens a GitHub issue through a token scoped to issues only, and shows on `/stats`. Nothing is skipped
-automatically: a code bug that broke every build would otherwise publish nothing while appearing healthy.
-
-### 7.4 Projections and their dependencies
-
-Dependencies are defined by **projection**, not as a growing list of special cases (reviewer 2):
-
-| Projection | Depends on |
+| Artifact | Key (inputs only; computable without doing the work) |
 |---|---|
-| Rendered article body | the revision's source; renderer version; shortcode and figure configuration; for each `[[link]]`, whether the target exists and its title and canonical URL |
-| Backlinks of a page | the incoming link graph; each source page's title, URL and visibility |
-| Navigation (breadcrumbs, member lists, any previous/next) | parent relationships, ancestor titles, ordering, publication status |
-| Bibliography | each page's References entries, work identities and aliases, work-page associations |
-| Review display | the revision's `source_sha256`, review records, pass registry |
-| Search token record | the indexed fields as the analyzer sees them, including resolved link text |
-| Passage vectors | each passage's text as the encoder sees it |
-| API and MCP representations | the above projections, metadata, links |
-| History | revisions, publication events, credits, visibility |
+| Rendered body | renderer version; `source_sha256`; for each outgoing link, the target's (exists, title, canonical URL); for each shortcode, its configuration and asset hashes |
+| Token record | analyzer version; `source_sha256`; the same resolved link tuple (link text is indexed) |
+| Passage vector | encoder version; hash of the passage text (passages are cut from the body with resolved link text, a cheap text operation) |
+| Search arrays | index format version; hash of the generation's ordered token record keys |
+| Generation | hash of the manifest and of every artifact key |
 
-**Rendered bodies, not assembled pages.** Only the article body is a cached artifact. Breadcrumbs, backlinks,
-member lists, review status and any previous/next links are assembled per request from the current `Site`
-view's precomputed structures (reverse link map, navigation tree, review index). A page's body therefore
-changes only when its own source or its outgoing links' targets change; backlinks, moves, reordering and new
-reviews change no body. This shrinks the affected set to what genuinely changes the body text, and the same
-separation serves the JSON and MCP views.
+**Bibliography links leave the body.** Today the bibliography writes a work link into each References entry
+after rendering, which would make every body depend on the work grouping of other pages (reviewer 3). Draft 7
+renders each entry with a placeholder carrying the entry's hash and resolves it per request from the
+generation's bibliography map, as backlinks are. No shortcode today depends on other pages; the builder refuses
+any new one that declares such a dependency without a key input for it.
 
-Checks the projection table exposes, to verify against the code during step 3: renaming a page changes the
-body of every page linking to it (link text and URL) and the backlink labels on every page it links to;
-moving a parent changes every descendant's breadcrumbs; a review-only change updates the review display with
-no body change; a change to shared configuration (renderer, shortcodes, citation parser, pass registry)
-changes the content address of every affected artifact, which is then rebuilt as a full regeneration.
+### 7.4 Projections assembled per request
+
+Only the article body is a cached artifact. Assembled per request from the current generation's precomputed
+structures: breadcrumbs and navigation (from frontmatter hierarchy), member lists with titles and summaries on
+topic pages, backlinks with their source titles, bibliography links, review status, tag listings, browse and
+sitemap listings, and the API and MCP envelopes. Today's topic pages list their articles as `[[links]]` written
+in their Markdown; that text stays in the body and in the index, so rankings do not change.
 
 ### 7.5 Concurrency inside the process
 
-1. Each request captures the current `Site` reference once and uses it throughout.
-2. Every structure reachable from a published `Site` is immutable (frozen dataclasses, tuples, read-only
-   numpy arrays, memory-mapped files opened read-only); nothing is shared mutably between generations.
-3. One reconcile at a time per process (a lock), even with one worker: the 30-second poll and the immediate
-   trigger after a local publish could otherwise overlap.
-4. A generation's files are deleted only when the generation is no longer referenced (a reference count, or
-   deletion of generations older than the current and previous one at the next reconcile), never immediately
-   after the swap.
+1. Each request captures the current `Site` reference once.
+2. Everything reachable from a published `Site` is immutable (read-only arrays and memory maps, frozen
+   structures).
+3. One reconcile at a time per process.
+4. A generation's directory is deleted only when no longer referenced (at the earliest, at the next activation
+   after the one that replaced it).
 
 ## 8. Search: per-page token records and a full rebuild of flat arrays
 
-Draft 3's segmented index (base, delta, deletion masks) is replaced, as all reviewers advised, by a full
-rebuild of compact arrays from stored per-page token records. Segments are deferred indefinitely unless
-measurement shows a need (section 18 keeps their design).
+- **Token records**, one per key (section 7.3): the analyzed fields with a local dictionary (the page's distinct
+  terms; field term ids, positions, stop-word positions and lengths as integer arrays), per-sentence term lists,
+  surface forms and passage boundaries. `.npz` with `allow_pickle=False` and no object arrays.
+- **Generation-local vocabulary.** Each rebuild merges the local dictionaries, assigns term ids in sorted
+  order, and translates each record through an integer lookup array. No persistent vocabulary.
+- **Flat arrays.** Term dictionary, CSR postings (document ids per term with offsets; delta-coded positions per
+  posting with offsets), field lengths, document frequencies, spelling and prefix structures over the
+  generation's terms, snippet structures; individual `.npy` files, memory-mapped read-only.
+- **Dense.** The passage matrix is assembled by reusing rows of the previous generation's matrix by passage key
+  and encoding only new keys; no file per vector. Float32 unless measurements require float16 or int8 (each
+  evaluated on the judged queries first). At 100,000 passages float32 is about 154 MB.
+- **Budget.** A full rebuild of 15 to 30 seconds is acceptable if query latency holds and the two-minute
+  publication goal is met. The deferred segment design (section 18) returns only if measurements require it.
+- **Suggestions.** `/api/suggest?q=` over the same arrays replaces the downloaded instant index.
 
-- **Token records**, one per page per effective input: the analyzed fields with a **local dictionary** (the
-  page's distinct terms as strings, and its fields' term ids, positions, stop-word positions and field lengths
-  as integer arrays referring to that local dictionary), per-sentence term lists for snippets, surface forms,
-  and passage boundaries. Stored as `.npz` with `allow_pickle=False` and no object arrays. Content-addressed by
-  (analyzer version, hash of the indexed fields as the analyzer sees them), so a change of link text in an
-  unchanged revision produces a new record (section 9).
-- **No persistent vocabulary.** Draft 5's append-only global vocabulary would need its own allocation and
-  synchronization between instances and snapshots (reviewer 2). Instead, each rebuild collects and
-  deduplicates the local dictionaries, assigns deterministic generation-local term ids (sorted order), and
-  translates each record's local ids through an integer lookup array. Ids belong to one generation only.
-- **Flat arrays.** Term dictionary, CSR postings (document ids per term with offsets; delta-coded positions
-  per posting with offsets), field lengths, document frequencies, spelling bigram index and prefix table over
-  terms present in the generation, snippet structures. Written as individual `.npy` files (not compressed
-  `.npz`, which cannot be memory-mapped) into the generation's directory on `/tmp`, then opened read-only with
-  memory mapping.
-- **Dense.** The passage matrix is assembled from vectors keyed by (encoder configuration, hash of the passage
-  text as encoded), so a passage whose text changes because of new link text is re-encoded even when its
-  revision did not change. Kept float32 unless memory measurements require float16 or int8 (each evaluated on
-  the judged queries before adoption). At 100,000 passages float32 is about 154 MB per generation, and two
-  generations briefly coexist during a rebuild; this is the largest single memory item to watch.
-- **Budget.** Publication latency matters less than consistency: a full rebuild of 15 to 30 seconds is
-  acceptable if query latency during the rebuild stays acceptable and the two-minute publication goal is met.
-  Segments are reconsidered only if measured rebuilds exceed that or threaten memory.
+**Measurements on the B1 instance** (step 2), with synthetic data of realistic lengths, vocabulary, passages and
+links at 900 and 5,000 pages: anonymous versus file-backed memory from the cgroup's `memory.stat` (resident size
+counts reclaimable mapped pages too); peak memory of the builder process; peak `/tmp` usage and its filesystem
+type; cold and warm build time; search p95 and p99 latency while the builder runs; dense encoding throughput
+under load; memory and disk after 100 successive builds; **byte determinism** (build the same generation twice
+and compare: gzip headers, `.npz` zip entries and tar metadata embed timestamps unless fixed).
 
-**Measurements, on the actual B1 instance** (step 2), with synthetic data of realistic article lengths,
-vocabulary, passages and link structure at 900 and 5,000 pages: steady-state memory; peak container memory
-during a rebuild; peak `/tmp` usage; cold and warm rebuild time; search p95 and p99 latency during a rebuild;
-the largest dependency fan-out (the most-linked page renamed); memory and disk after 100 successive publishes;
-dense encoding throughput under query load.
-
-**What "identical" means.** Three comparisons, kept distinct:
+**What "identical" means:**
 
 | Comparison | Requirement |
 |---|---|
-| Reconciled generation vs. a full rebuild from the same manifest | identical rankings, snippets, statistics and rendered bodies: the correctness oracle |
-| Suggestion endpoint vs. lexical (BM25F) search | identical lexical ranking where candidate sets agree (not hybrid results, which legitimately differ) |
-| New implementation vs. today's | no unintended change; intentional changes are named and measured on the evaluation: the slug as a final tie-break, any vector quantization |
+| Generation built incrementally vs. built from an empty cache | identical bodies, arrays, statistics and rankings; vectors equal by key, within a tolerance (onnxruntime output need not be byte-identical across machines) |
+| New search vs. today's Python-object implementation | identical lexical rankings on the evaluation, parity and title queries, except named intentional changes (the slug as final tie-break; any quantization), each measured |
+| Suggestion endpoint vs. lexical search | identical lexical ranking where candidate sets agree |
 
-The downloaded instant-search index is replaced by `/api/suggest?q=` over the same arrays.
+## 9. The builder, bundles, code deploys and startup
 
-## 9. Artifacts, snapshots and startup
+### 9.1 One builder program
 
-### 9.1 Content-addressed artifacts
+The builder is a **pure function** from (manifest, sources, cache directory) to a generation directory, run as a
+separate low-priority process (`nice`):
+- the server process keeps the single vCPU for requests;
+- the builder's memory returns to the operating system when it exits (an in-process rebuild in CPython tends to
+  ratchet resident memory through fragmentation; reviewer 3);
+- the same program is the CI deploy gate (9.3), the recovery path (9.4), and, with an empty cache, the oracle.
 
-Every artifact is immutable and named by the hash of everything that determines it, so a key can never refer
-to two different contents (reviewer 2 found that draft 5's revision-keyed artifacts could):
+### 9.2 Bundles are the cache
 
-| Artifact | Key |
-|---|---|
-| Rendered body | renderer version + hash of all effective rendering inputs (source, link targets' existence, titles and URLs, configuration) |
-| Token record | analyzer version + hash of the indexed fields as analyzed |
-| Passage vector | encoder configuration + passage text hash |
-| Search arrays | index format version + hash of the generation's token record list |
-| Generation manifest | store epoch + `seq` + format versions + hash of the publication manifest and artifact list |
+A **bundle** is one archive holding a complete generation: the manifest; current sources; rendered bodies;
+token records; the passage-key index and vector matrix; the ready-to-map search arrays; bibliography,
+navigation, link-graph and review data; format and version metadata; `store_epoch`. There are no per-artifact
+blob uploads to manage or garbage-collect: blob storage holds bundles only, and the local cache directory is the
+unpacked current and previous bundle.
 
-```
-artifacts/html/<renderer>/<input_hash>.html.gz
-artifacts/tokens/<analyzer>/<input_hash>.npz
-artifacts/vectors/<encoder>/<passage_hash>.npy
-snapshots/<store_epoch>/<seq>-<manifest_hash>/bundle.tar   (+ manifest.json)
-snapshots/current.json
-```
+- **Writing**, by the running site after activating a generation, when idle, at most once an hour: capture one
+  `Site` reference; upload the bundle; verify it; update `bundles/current.json` with a conditional write (blob
+  ETag), only if the new bundle's generation is newer in the same epoch and its format is compatible; keep the
+  previous verified bundle until the new one is verified; retain three.
+- Built deterministically (fixed timestamps and ordering), so the same generation always has the same hash.
 
-Identical effective content reuses the same artifact. The instance writes new artifacts to local disk and to
-blob storage as it builds a generation.
+### 9.3 Code deploys
 
-### 9.2 Snapshots are recoverable serving generations
+A deploy that changes the renderer, analyzer or encoder invalidates every artifact of that kind and can make
+the newest bundle unservable. Draft 7 separates two questions:
+- **Can this code serve this bundle?** A *format version* per artifact kind, changed only when the layout
+  changes. A new deploy keeps serving an older bundle whose formats it reads.
+- **Would this code produce these artifacts?** A *production version* per artifact kind, derived automatically
+  from a hash of the module source and the pinned dependency versions, so it can never be forgotten. A mismatch
+  means "rebuild in the background", not "cannot serve".
 
-A snapshot is everything needed to serve a generation without the database:
-- the publication manifest and visibility version; routes (aliases); hierarchy and ordering; link graph;
-- the current revisions' source (for View Source and the page API) and rendered bodies;
-- review display data; bibliography state with work identities and aliases;
-- the ready-to-map search arrays and vector matrix, with format and analyzer metadata;
-- the `store_epoch` and `seq` it corresponds to.
+**The deploy gate.** The deploy job runs the builder in CI against the current manifest (from git in phases 0 to
+A; through the site's authenticated API after cutover), starting from the current bundle so unchanged artifacts
+are reused. It fails the deploy if any current page cannot be built with the new code, which would otherwise
+leave nothing to activate. On success it uploads the new bundle, so the new code starts from a bundle it
+produced and startup never rebuilds.
 
-**Packed bundles.** Each retained snapshot is one archive (thousands of small downloads add latency and partial
-failure), holding memory-mappable arrays ready to use. Individual artifacts stay in blob storage for reuse
-across generations; the bundle is for recovery.
+### 9.4 Startup
 
-**Writing a snapshot**, by the running site when idle, once a day or after N publications:
-1. capture one `Site` reference (never mix artifacts from successive generations);
-2. upload the bundle and its manifest; verify every file's hash after upload;
-3. update `snapshots/current.json` with a conditional write (blob ETag), and only if the new snapshot's
-   `(store_epoch, seq)` is newer than the one it replaces and its format is compatible. A slower instance can
-   therefore never move the pointer backward. An intentional rollback is a separate, explicit owner action.
-4. keep the previous verified snapshot until the new one is verified; retain three, subject to storage
-   measurements.
+Startup only loads; it never runs a full build inside App Service's start time limit:
+1. the newest bundle this code can serve (verify hashes, format, epoch), then reconcile in the background;
+2. the previous servable bundle;
+3. the bundle shipped inside the deploy package (the gate's output);
+4. if none can be read, the git working tree in the deploy package, served in degraded mode (a banner and an
+   API flag) while the builder runs in the background.
 
-### 9.3 Startup
-
-In order:
-1. **Latest compatible snapshot**: verify manifest, formats, file hashes and `store_epoch`; load; then reconcile
-   with SQL when reachable. Visibility is reconciled before revision text is exposed (section 10).
-2. **Previous compatible snapshot**, if the latest is corrupt, incomplete or incompatible.
-3. **Rebuild from SQL**, if blob storage is unavailable but SQL is reachable: blob storage holds only derived
-   artifacts, so losing it must never force a fallback to older content.
-4. **Bundled git fallback**: the content files shipped with the deploy, served in degraded mode (a banner on
-   pages and a flag in API responses), carrying the export watermark they correspond to.
-
-**Store epochs.** Restoring the database to an earlier point in time can reuse `seq` values that surviving
-snapshots already contain. Every restore creates a new `store_epoch`; an instance or snapshot from another
-epoch is never reconciled by `seq`; it rebuilds from the manifest instead.
+Every level applies the persisted suppression set before serving (section 10). A bundle from another
+`store_epoch` is servable, but reconciliation compares manifests, not sequence numbers, so an epoch change can
+never cause a skipped or repeated change; the `state_token` makes a missed epoch step harmless.
 
 ## 10. Redaction and visibility
-
-Three different operations (reviewer 2):
 
 | Operation | Meaning | Historical text public? |
 |---|---|---|
 | Supersede | a new revision replaces the current one | yes |
-| Retire | the page leaves the active library | yes, in History (policy may change later) |
-| Redact | access to a revision's text is suppressed (spam, personal data, copyright, hazardous text) | no |
+| Retire | the page leaves the active library | yes, in History |
+| Redact | access to a text is suppressed (spam, personal data, copyright, hazardous text) | no |
 
-Redaction is recorded in `content.visibility_event` and raises the `visibility_version`. Its effects:
-1. **Authoritative**: the revision cannot be current; if it was, the page falls back to its latest public
-   revision in the same transaction (a publication event records the result).
-2. **Serving**: every endpoint that returns revision text (page, API, MCP, History, View Source, search
-   snippets, passages) goes through one visibility check against the generation's visibility version.
-3. **Artifacts**: artifacts derived from the redacted text are deleted from blob storage and local disk (their
-   content addresses are listed by the build that made them).
-4. **Snapshots**: every snapshot containing the redacted text is deleted, and a new snapshot is written at once.
-   An old snapshot therefore cannot re-expose it after a restart.
-5. **Git**: see section 11. If the text reached the deploy's bundled fallback, the next deploy rebuilds the
-   fallback without it; the owner is alerted to redeploy.
-6. **Backups**: database backups keep the text until they expire (at most seven days of point-in-time restore
-   on Basic, plus our own backups' retention); a restore re-applies the redaction ledger, which is exported
-   separately (section 12) so a restore cannot silently undo a redaction.
+**Suppress first, rebuild after.** A redaction, in one transaction, adds the text's `source_sha256` to
+`content.redaction`, falls back to the latest unredacted revision if the redacted one was current, and moves the
+`state_token`. Before returning, the API writes the **suppression set** (all redacted hashes and the page uids
+whose current text is affected) to a small blob, `visibility/suppressed.json`. Every instance, on seeing a new
+set (through the manifest or the blob), immediately and before any rebuild:
+- serves affected pages as unavailable (a 410 with a notice), and filters them from search results, snippets,
+  passages, backlinks and listings;
+- refuses every revision-text endpoint for the redacted hashes.
 
-**The accepted window.** If an instance restarts while the database is unreachable, it serves its latest
-snapshot, which never contains text redacted before that snapshot was written (rule 4). Text redacted after
-the last snapshot and before the outage can be served until the database is reachable again, and then only on
-current pages: revision-text endpoints for non-current revisions (History, View Source of old revisions) fail
-closed whenever visibility cannot be verified against SQL. Draft 6 states this window in goal 4 rather than
-claiming a guarantee it cannot keep.
+Then it rebuilds normally. A broken build therefore cannot keep redacted text live.
 
-## 11. Git: the publish bridge (phase A) and the export (phase B)
+**Every startup level** reads the suppression set (from blob storage, else from the database, else from the copy
+inside the bundle being loaded) and applies it before serving. The remaining window: an instance that restarts
+while both blob storage and the database are unreachable can serve only what its newest readable bundle's own
+suppression set covers; any text redacted after that bundle was written stays suppressed only if the instance
+was running when the redaction happened. Old-revision endpoints fail closed whenever no current suppression set
+could be read.
 
-### Phase A: the publish bridge
+**Restores and re-submissions.** Redaction is keyed by `source_sha256`, the door refuses any submission with a
+redacted hash, and the redaction table is exported to the backups container after every change. A database
+restored to before a redaction, or the bridge republishing from git, therefore cannot bring the text back under
+a new id.
 
-- A small job (GitHub Actions on each push to `main`; no build, a few seconds; it reaches the site's public API,
-  not the database) runs the **bridge**: for each commit on `main` after `content.bridge_checkpoint`, in order,
-  it submits that commit's content changes as one changeset (credits from the commit trailers, the commit SHA
-  recorded) and advances the checkpoint only after the store accepted them. Renames, retirements and moves made
-  in git are submitted as their structural operations.
-- The bridge is the only content writer in phase A, so a stale base cannot occur. A refusal means validation
-  differs between CI and the API (a bug): the bridge stops at that commit, the checkpoint does not move, an
-  alert opens an issue, and the fix is a new commit; the bridge resumes from the checkpoint. This is the
-  durable queue: the commits after the checkpoint.
-- Because git already holds every phase-A revision, nothing is exported back in phase A.
+**Everything a redaction touches:** the revision's body and every derived artifact (handled by suppression, then
+dropped from the next bundles); the warehouse's derived passage and section rows (deleted in the transaction's
+follow-up); contributor-controlled text outside the body: title, summary, edit summary, `name_as_given`, and any
+slug or alias the text introduced (renamed or retired); operational records (`ops.apply_failure` and GitHub
+issues never contain page text); older bundles (the next bundle omits the text; older ones are deleted once a
+newer verified bundle exists, never before, so there is always a servable bundle).
 
-### Phase B: the export
+**Phase A procedure**, where the text is in `main` by construction and in the deploy package:
+1. a fix commit removes or replaces the text; the bridge publishes it;
+2. the owner redacts the old text's hash through the API (suppression takes effect at once);
+3. the next deploy's package and bundle no longer contain it;
+4. the owner decides whether to rewrite git history (a force push, never done without the owner's explicit
+   decision). The bridge needs no checkpoint repair afterwards: it reconciles against the tree at HEAD (section
+   11), and its checkpoint is reset to the new HEAD as the last step of the runbook.
 
-- A nightly job (GitHub Actions; reads the store through the site's authenticated API) exports **accepted public
-  content** to `main`, at the pages' current paths, with an explicit watermark committed with the changes:
-  `content/.export-state.json` = `{store_epoch, exported_through_seq, visibility_version, format_version}`.
-  After an interruption the exporter resumes from the watermark without duplicating or omitting events.
-- It processes every event kind (publish, rename, move, retire, restore), not only revision text; revisions
-  that came through the bridge are already in git, but their structural events still update the export state.
-- Redacted text is never exported. Export lags publication by at least a day.
-- On a non-fast-forward push (a PR merged meanwhile) the exporter rebases and retries, up to three times.
-- Export commits are marked so that CI runs no build and no deploy.
+Automating purges beyond this (deleting text from old bundles at once, scrubbing backups) waits until History
+endpoints serve old revisions publicly.
 
-**Open policy question for the owner (before phase B):** should outside contributions' full revision history
-be exported to git, or only current content with publication metadata (SQL keeping the full history)? Text
-committed to git cannot be fully withdrawn: removal means rewriting history, and clones and forks stay outside
-the owner's control (reviewer 2, citing GitHub's documentation on removing sensitive data). Reviewer 2
-recommends current-content export for outside contributions; reviewer 1 judged the one-day lag acceptable. The
-owner's own and our agents' content keeps its full history in git either way.
+## 11. Git: the reconciling bridge and the export
+
+### The bridge (shadow mode from step 5, the writer in phase A)
+
+A small GitHub Actions job (no build; it talks to the site's API, never to the database) runs after each push to
+`main`, and **after the deploy job** when the push also changes code, so content never reaches the store before
+the code that accepts it:
+1. read the store's manifest and checkpoint;
+2. read the tree at HEAD: every page's canonical bytes, the page lock file (GUIDs) and the ledger;
+3. compute the difference: pages whose `source_sha256` differs; new pages; renames (a GUID whose file name
+   changed, from the lock file, never from git's rename detection); retirements; new ledger rows;
+4. submit it as one changeset carrying `expected_checkpoint` = the stored checkpoint and the new HEAD; the
+   publication transaction compares and swaps it.
+
+Duplicated or overlapping runs are harmless (the second finds no difference, or fails the compare-and-swap and
+re-reads). Commits that land between two runs collapse into one revision per page, credited from the commits'
+trailers. A 5xx or timeout (for example during a deploy's restart) is retried with backoff; a 4xx refusal stops
+the bridge and opens an issue. Because the bridge reconciles against HEAD, a fix commit always gets past a refused
+state: there is no immutable refused commit to resubmit. GitHub's default concurrency drops a waiting run when a
+newer one queues behind a running one, which suits a reconciling bridge.
+
+### The export (phase B)
+
+If the owner chooses current-content export for outside contributions (the recommended option; see below), the
+export also reconciles: a nightly job reads the manifest through the API, writes the current public source of
+every changed page to its path on `main` with the watermark file `content/.export-state.json` (`store_epoch`,
+manifest hash, format), and commits. Nothing replays `publication_event`, so its sequence needs only to be
+monotonic, not gap-free; the lock is kept for the invariants. Redacted text is never exported. Pushes that lose a
+race with a PR merge rebase and retry. Export commits made with the built-in `GITHUB_TOKEN` do not trigger
+push workflows; a `[skip ci]` marker covers any other token.
+
+**Open policy question for the owner (before phase B):** export outside contributions' current content only,
+with the full revision history kept in SQL (recommended by reviewer 2; text committed to git cannot be fully
+withdrawn), or their full history (reviewer 1 judged a one-day lag acceptable)? Content written by our own agents
+keeps its full history in git either way.
 
 ## 12. Other data
 
-- **The warehouse.** Derived tables (sections, passages, links, tags, citations) are refreshed by the instance
-  after it activates a generation, in a low-priority background step reusing the existing loader's apply half,
-  for changed pages only. At cutover the old deploy-time loader loses the ability to write authoritative
-  tables: its database login is granted write permission on derived tables only, so a forgotten script cannot
-  replace authoritative history with an older git export.
-- **Bibliography identities.** Work ids live in a lock file in git today, which the application cannot write.
-  At cutover they move to SQL (`bib.work_identity`, `bib.work_alias`): a revision that introduces a new work gets
-  its permanent id in the publication transaction, under the lock, so two instances can never derive different
-  ids. Grouping citations into works stays derived; assigning identities to groups is authoritative.
-- **Figures and media.** Original figures, demos and uploads are authoritative binary assets, not derived: they
-  get their own backup (the existing verified backup tool, extended to blob containers) and retention rules.
-  Generated figures remain reproducible from their scripts.
-- **Database recovery.** Distinct from serving recovery: git and snapshots can restore public content, but not
-  pending submissions, moderation and visibility decisions, credits, reviews or contributors. Policy, set in
-  step 4: the built-in point-in-time restore (to confirm: up to seven days on Basic), plus the existing
-  `tools/db/backup.py` to the private `backups` container weekly and before every migration, with the
-  redaction ledger exported alongside; a restore test every quarter into a throwaway database; every restore
-  starts a new `store_epoch`.
+- **The warehouse.** Its derived tables (sections, passages, links, tags, citations) are refreshed nightly by a
+  low-priority job on the instance, outside the publication lock, reusing the existing loader's apply half; it
+  shares 5 DTUs with publication, so it never runs per publish. Redactions delete derived rows at once. At
+  cutover the old deploy-time loader's database login loses write permission on authoritative tables.
+- **Bibliography identities.** Imported from the lock file at step 5 into `bib.work_identity` and
+  `bib.work_alias`; after cutover a changeset that introduces a new work gets its permanent id inside the
+  publication transaction. Grouping citations into works stays derived.
+- **Figures and media.** Authoritative binary assets in blob storage, with their own backup and retention.
+- **Database recovery.** Policy set at step 5; restore tested quarterly into a throwaway database.
+
+| Authoritative data | Second copy | Maximum loss |
+|---|---|---|
+| Revisions (phase A) | git (`main`) | none: git holds everything first |
+| Revisions (phase B) | point-in-time restore (7 days); weekly `tools/db/backup.py`; nightly export | since the last restore point (minutes) within 7 days |
+| Redactions | the redaction table exported to `backups` after every change; the suppression blob | none |
+| Reviews | ledger file in git (phase A); point-in-time restore and weekly backup (later) | none in phase A |
+| Principals, keys, decisions, credits | point-in-time restore; weekly backup | minutes within 7 days |
+| Bibliography identities | point-in-time restore; weekly backup; lock file export | minutes |
+| Figures and media | blob backup container | since the last backup |
+
+  A point-in-time restore produces a second database on the same server; cutting over to it means repointing
+  the app, and the runbook then sets a new `store_epoch`. If that step is missed, the `state_token` comparison
+  still forces a full reconcile, so nothing is skipped.
+- **Network.** The firewall's "Allow Azure services" exception admits connections from any Azure subscription's
+  outbound addresses, not only this app's (reviewer 3). Before SQL holds key hashes and authoritative content,
+  evaluate managed-identity authentication and a private network path (VNet integration with a service endpoint
+  or private endpoint) and what the B1 plan supports; credentials remain required either way.
 
 ## 13. Security and attribution
 
-- **From the first version** (not deferred to open contribution): the validation and sanitization of section 6,
-  authorization checks on every revision-read endpoint through one visibility policy, rate limits per key.
+- **From the first version:** the validation and sanitization of section 6; one visibility policy for every
+  revision-read endpoint; rate limits per key.
+- **KaTeX** renders in the browser, outside the server's sanitizer: keep `trust: false`, set `maxExpand` and
+  `maxSize`, pin the version (already pinned with an integrity hash) and update it when advisories appear
+  (reviewer 3 reports past expansion-limit bypasses).
 - **Content is evidence, not instruction.** API and MCP responses carry provenance and trust metadata (credits,
-  review status, whether text came from an outside contributor) so reading agents can weigh a page as evidence;
-  the MCP server's instructions say so.
-- **Attribution roles**, recorded per action and never through mutable profile fields:
-
-| Role | Meaning | Where |
-|---|---|---|
-| Submitted by | the authenticated key that sent the request | `page_revision.submitted_by_key` |
-| Authored by | the person or model credited with the text, with the model as it was at the time | `revision_credit` |
-| Reviewed by | the person or model that evaluated it | review records (Part 2 of the review design) |
-| Approved by | the principal authorizing publication | `publication_event.approved_by`, `moderation_decision` |
-
-  Each credit says whether it is authenticated, self-reported or taken from a commit trailer.
+  review status, outside contribution or not).
+- **Attribution roles** per action: submitted by (the key), authored by (person or model, with the model as it
+  was at the time), reviewed by (review records), approved by (publication and moderation records). Each credit
+  states whether it is authenticated, self-reported or taken from a commit trailer.
 
 ## 14. Migration
 
-Each step ships on its own and leaves the site working. Git is authoritative until step 6.
+Each step ships on its own and leaves the site working.
 
-1. **Immutable serving state.** The `Site` abstraction, isolated generations, request consistency (7.5).
-2. **Compact storage and search.** Rendered bodies and search arrays on local disk; token records with local
-   dictionaries; the suggestion endpoint; the measurements of section 8 on B1; parity under the three
-   comparisons.
-3. **Incremental materialization from file-based manifests.** Reconciliation (7.2) with manifests built from
-   the git working tree; content-addressed artifacts; projections; failure handling; property-based tests
-   against the reference implementation (section 17). No database dependency yet.
-4. **SQL history import and shadow validation.** Import every page's history with exact source bytes (git blob
-   bytes, LF; their hashes must equal the ledger's `content_sha256` values, verified for every reviewed
-   revision); bibliography identities; routes. Build manifests from SQL and compare the SQL-derived generation
-   with the git-derived one, byte for byte. SQL is populated but not authoritative. The database backup and
-   restore policy (section 12) is set here.
-5. **Revision API, bridge, snapshots and export**, exercised against a throwaway database (local SQL Server
-   Express, never production): publication transactions, idempotency, changesets, the bridge's checkpoint,
-   snapshot writing and the four startup levels, redaction.
-6. **Authority cutover (phase A begins).** Freeze content merges briefly; final synchronization; verify the
-   manifests agree; switch serving to reconcile from SQL; revoke the old loader's write access to authoritative
-   tables; turn on the bridge. Before cutover, returning to git authority is trivial. After it, returning
-   requires exporting every SQL revision first; the rollback procedure says so.
-7. **Library features and open contribution**: the tree, History and Sources tabs, the review system, identity,
-   moderation, then phase B. Content work resumes after step 6.
+1. **Immutable serving state.** The `Site` abstraction, generations, request consistency.
+2. **The builder and compact search.** The builder program; token records with local dictionaries; flat
+   arrays; bodies on disk; bibliography links as request-time placeholders; the suggestion endpoint; the
+   measurements of section 8 on B1; the identical-results comparisons.
+3. **Reconciliation with the file provider.** Manifests from the working tree; memoized keys; bundles;
+   suppression; the deploy gate; startup levels; property-based tests (section 17).
+4. **The blob provider: publishing without a build.** A no-build Actions job uploads the manifest and changed
+   sources to a private container after each content push; instances reconcile from it within a minute. Git is
+   still the authority. **Goal 1 is met here, and the content hold ends here.**
+5. **SQL in shadow.** Import history (exact bytes; every reviewed revision's hash must equal its ledger row's),
+   bibliography identities and routes; the reconciling bridge in shadow mode keeps SQL following `main`
+   incrementally; build generations from the SQL provider and compare with the blob provider's, byte for byte.
+   The backup and recovery policy, and the network decision, are made here.
+6. **API, reviews, redaction and bundles against SQL**, exercised on a throwaway local database with both row
+   versioning options on: changesets, idempotency, reviews, redaction, the bridge's compare-and-swap.
+7. **Cutover (phase A).** Switch the provider to SQL; the bridge becomes the writer; the old loader loses write
+   access to authoritative tables. Rollback is switching the provider back, since git holds everything (owner
+   calls outside git are limited to redaction, which carries over through the suppression blob).
+8. **Library features and open contribution**: the tree, History and Sources tabs, the review system, identity,
+   moderation, then phase B.
 
-Content pages need no rewriting at any step. New content is on hold until step 6, so the import happens once.
+Content pages need no rewriting at any step; the only content change is the bibliography placeholder, which is
+in rendering, not in the files.
 
 ## 15. Failure modes and costs
 
 | Failure | Effect | Handling |
 |---|---|---|
-| Database down | no publishing; reconcile cannot run | serve the current generation; retry with backoff; History of old revisions unavailable |
-| Blob storage down | no artifact or snapshot upload or download | serve and publish from local state; retry uploads; startup level 3 rebuilds from SQL |
-| A generation cannot be built | instance stays on its current generation | alert; recovery is an authoritative correction (7.3) |
-| Rebuild exceeds its time or memory budget | slow publishing | measured in step 2; segments are the deferred fallback |
-| Snapshot pointer race | could regress | conditional writes, newer-only (9.2) |
-| Database restored to an earlier point | `seq` reused | new `store_epoch`; rebuild from manifest (9.3) |
-| Bridge refused | content merged in git but not in the store | bridge stops at the checkpoint; alert; fix commit (section 11) |
-| Divergent instances | wrong content served | each generation records the hash of its canonical publication manifest and artifact list; `/api/state` exposes the store's manifest hash; a mismatch after reconcile is an alert (draft 5's running hash of processed events proved only which ids were processed, not what was built) |
+| Database down | no publishing | serve the current generation; History of old revisions unavailable |
+| Blob storage down | no bundle upload or download | serve; publish from local state; startup from the deploy package's bundle |
+| A generation cannot be built | instance stays on its current generation | re-check the token; alert; recovery is an authoritative change |
+| A deploy's code cannot build a current page | caught before deploy | the deploy gate fails the deploy |
+| Builder exceeds time or memory | slow publishing | separate process, measured; segments deferred |
+| Bundle pointer race | could regress | conditional, newer-only writes |
+| Database restored | ids reissued | public addresses use `source_sha256`; the token forces a full reconcile |
+| Bridge refused | content in `main` not in the store | issue opened; a fix commit reconciles past it |
+| Divergent instances | wrong content served | each generation's hash is reported in responses and `/api/version`; instances on the same manifest must report the same hash (deterministic builds); a mismatch is an alert |
 
-**Costs.** GitHub Actions: no build per content change; the bridge (seconds per push) in phase A; a nightly
-export (minutes) in phase B. Azure SQL: Basic; a tiny high-water query per instance every 30 seconds, the
-manifest only when it moved. Blob storage: artifacts and three snapshot bundles, a few hundred MB. App
-Service: unchanged plan; memory falls (Appendix A), subject to section 8's measurements.
+**Costs.** GitHub Actions: no build per content change; the manifest upload (step 4) or bridge (seconds per
+push); the deploy gate reuses the previous bundle, so it encodes only new passages. Azure SQL: Basic; a token
+poll per instance every 30 seconds. Blob storage: three bundles and a suppression blob. App Service: unchanged
+plan; memory falls (Appendix A).
 
 ## 16. Questions for reviewers
 
-1. **Reconciliation** (section 7). Is a manifest read in one snapshot, diffed, and built all-or-nothing the
-   right synchronization model at this scale? What does it get wrong?
-2. **Projections** (7.4). Is assembling breadcrumbs, backlinks, member lists and review status per request
-   from precomputed structures sound, and is the projection table complete for a wiki of this kind?
-3. **Artifact identity** (9.1). Are the content-address inputs complete, especially for rendered bodies?
-4. **Redaction** (section 10). Is the stated window acceptable, and are the six effects sufficient? What would
-   you change before outside contribution opens?
-5. **The bridge** (section 11). Is a checkpointed, in-order bridge from `main` a sound sole writer for phase A?
-6. **Store epochs and database recovery** (sections 9 and 12). Anything missing?
-7. **Simplicity.** Draft 6 is longer than draft 5 because it states contracts draft 5 left implicit. What can
-   still be dropped or deferred without breaking a principle?
-8. **Testing** (section 17). Is the property-based test with a slow reference implementation the right
-   centre of the test plan?
+1. **Memoized keys** (7.3): is recomputing every page's keys each run, from a cached per-revision extraction,
+   complete and cheap enough, and are the key inputs right?
+2. **The builder as a separate process** (9.1): any pitfall on App Service (process limits, `nice`, memory
+   accounting in the container's cgroup)?
+3. **Code deploys** (9.3): is the split between format and production versions, with the deploy gate, enough to
+   keep startup inside the time limit?
+4. **Suppression first** (section 10): is the remaining window acceptable, and is the list of touched data
+   complete?
+5. **The reconciling bridge** (section 11): any case where a compare-and-swap against HEAD loses or duplicates a
+   change?
+6. **The blob provider** (step 4): is publishing without a build, with git still authoritative, sound enough to
+   end the content hold?
+7. **Simplicity**: what can still be dropped?
 
-## 17. Acceptance tests
+## 17. Tests
 
-**The reference implementation.** A deliberately simple, slow implementation builds a complete generation
-from a manifest (render everything, index everything, encode everything). It is never used in production; it
-is the oracle.
+**Oracles.** (a) The builder with an empty cache, for everything it produces. (b) Today's Python-object search
+implementation, kept as an independent ranking oracle until the new search has replaced it for a release.
+(c) A fold of `publication_event`, which must agree with the SQL manifest and with the test model (the only
+test of the audit trail's completeness).
 
-**Property-based tests.** Random sequences of operations (create page, publish revision, publish changeset,
-rename, move, reorder, retire, restore, add review, redact, change a linked page's title), applied through the
-real API against a throwaway database; after each sequence, the reconciled generation must equal the reference
-build in canonical form: active pages and revisions, routes, navigation, links and backlinks, bibliography
-associations, review display, rendered bodies, search statistics, rankings for a fixed query set, and vector
-assignments.
+**Property-based tests.** Random sequences of operations (create page, publish changeset, change a parent or an
+order in frontmatter, rename, retire, restore, add review, redact, change a linked page's title, merge two
+bibliography works), through the real API against a throwaway database with row versioning on, interleaved with
+**faults**: kill the builder mid-run, restore the database to an earlier point, deliver a bridge changeset twice,
+restart an instance from an older bundle. After each sequence, the reconciled generation equals the empty-cache
+build in canonical form (vectors by key within tolerance), and the fold of events agrees with the manifest.
 
 **Specific tests:**
-1. A one-page revision is live within two minutes of submission, with no build or deploy.
-2. Rankings, snippets and statistics of a reconciled generation equal a full rebuild over the same manifest, on
-   every evaluation query, every parity query and every page's own-title test.
-3. Rename, move and publish of the same page between two reconciles: all three survive.
-4. A broken revision corrected more than 100 publications later: the instance recovers with no manual action
-   on the feed.
-5. Renaming a linked page changes the content address of every linking body; old artifacts are not reused.
-6. A review with no text change updates the review display.
-7. Two submissions from the same base: the second is refused with a diff. A retry with the same idempotency key
-   returns the original response; the same key with a different payload is a conflict.
-8. A crash after the SQL commit but before the response: the retry returns the original revision.
-9. Concurrent publications produce consecutive `seq` values; a reader polling throughout misses none.
-10. A canonical slug equal to another page's alias is refused; a parent cycle is refused.
-11. A changeset of mutually linked new pages becomes visible all at once.
-12. A publish during a running reconcile, and a request held open across a generation swap: no corruption, and
-    the request completes on its old generation.
-13. Two snapshots completed in reverse order: the pointer does not move backward.
-14. A crash halfway through building a generation: the previous generation keeps serving, intact.
-15. Restoring a snapshot written before a redaction does not expose the redacted text; old-revision endpoints
-    fail closed with the database unreachable.
-16. Blob storage lost with SQL available: the site rebuilds from SQL.
-17. The database restored to an earlier point: the new epoch prevents `seq` confusion.
-18. Importing history with unusual YAML formatting and CRLF files: every imported revision's `source_sha256`
-    equals the ledger's hash for that text.
-19. The bridge refused mid-sequence: the checkpoint stays; after the fix commit, it resumes without
-    duplicates or gaps.
-20. The export, interrupted between commit and push, resumes from its watermark without duplicates or
-    omissions, and never exports redacted text.
-21. Hundreds of successive publications under query load: memory, `/tmp` and blob artifact counts stay bounded.
+1. A one-page revision is live within two minutes, with no build or deploy (blob provider and SQL provider).
+2. Rankings and snippets equal the oracle on every evaluation, parity and title query.
+3. A broken revision corrected any number of publications later: the instance recovers with no manual action.
+4. Renaming a linked page changes the keys of every linking body; a work merge changes no body (bibliography
+   links are placeholders).
+5. A review with no text change updates the review display (the state token moves).
+6. A move made in frontmatter updates navigation, the stored source and the export together.
+7. Stale bases, idempotent retries and fingerprint conflicts behave as specified.
+8. A redaction takes effect before a rebuild, including while the builder is failing; survives a restart at
+   every startup level; and a restored database or a republishing bridge cannot bring the text back.
+9. The bridge: a refused state followed by a fix commit; duplicate and overlapping runs; a push during a deploy
+   (5xx, retried).
+10. A deploy whose new renderer cannot build a current page fails the deploy gate.
+11. A new deploy with a changed analyzer serves the previous bundle and activates its own build within the start
+    limit, never building at startup.
+12. Two bundles completed in reverse order: the pointer does not move backward; deletion never leaves no bundle.
+13. The same generation built twice is byte-identical.
+14. Hundreds of successive publications under query load: server memory flat, builder memory returned, `/tmp`
+    and bundle counts bounded.
+15. Importing history with unusual YAML and CRLF files: every imported hash equals its ledger hash.
 
 ## 18. Review log
 
-### Gemini, round 1, on draft 3
+### Gemini, round 1 (draft 3)
+Adopted: the lock for feed ordering; no local skipping; old dense passages; export duplicates; full rebuild of
+flat arrays instead of segments; ghost terms and tie-breaks; renames, backlinks and bibliography as dependencies;
+`/tmp`; polling cost; API key table, principal status, redaction, idempotency. Adjusted: export kept on `main`.
 
-**Adopted:** out-of-order `IDENTITY` commits fixed with an application lock and `seq` assigned inside it;
-the contradiction between skipping failed events and a consistency hash; old dense passages still ranking;
-export duplicating git-origin revisions; the segmented index replaced by a full rebuild of flat arrays from
-token records; ghost terms and tie-breaking by internal ids; missed dependencies (renames, backlinks,
-bibliography); `/tmp` for memory-mapped files; 30-second polling acceptable on 5 DTUs; a separate API key
-table, contributor status, redaction and idempotency keys.
-**Adjusted:** export to a separate branch (kept on `main`; the owner prefers one place); local dead-letter
-skipping (replaced, and in draft 6 removed entirely).
+### Gemini, round 2 (draft 4)
+Adopted: alerts; `ISNULL(MAX(seq), 0) + 1`, clustered `seq`; RCSI default; push retry; checks against the store;
+binary token records, CSR; snapshots written by the site. Gemini said its `/tmp` size figure had no source; draft
+7 measures instead. Superseded later: per-page coalescing; the persistent vocabulary.
 
-### Gemini, round 2, on draft 4
+### ChatGPT (draft 5)
+Adopted almost entirely (see draft 6): reconciliation against a manifest; content-addressed artifacts; no
+coalescing or quarantine; redaction as a security boundary; local dictionaries; `.npy` for mapped arrays; a
+15 to 30 second budget; three notions of identical; dependencies by projection with bodies only cached; separate
+decision records, composite keys, one route namespace, idempotency fingerprints, exact source bytes; one writer
+per phase, changesets; snapshots as generations, conditional pointer writes, store epochs, database recovery;
+request-scoped generations; the authority table; sanitization from the first version; attribution roles;
+property-based tests and a reference implementation; a migration with shadow validation. Left to the owner: the
+phase B export policy.
 
-**Adopted:** an alert channel; `ISNULL(MAX(seq), 0) + 1` with `seq` as the clustered key; RCSI on by default;
-export push retry; PR checks against the store; binary token records and CSR layout; snapshots written by the
-site rather than an Actions job; the estimate that a rebuild takes seconds (recorded as an estimate). Gemini
-stated that its figure for `/tmp` size was not from a cited source; draft 6 relies on measurement only.
-**Superseded in draft 6:** coalescing events per page (replaced by reconciliation); a persistent global
-vocabulary (replaced by local dictionaries).
+### Claude Fable 5.2 (draft 6)
+Verdict: the core holds; the problems were at the edges. **Adopted:**
+- the bridge could not get past a refused commit, and would see deploy restarts as refusals: it now reconciles
+  HEAD against the store with a compare-and-swap checkpoint, retries 5xx, stops on 4xx, runs after the deploy
+  job, and takes renames from the GUID lock file (section 11);
+- change detection missed reviews and bibliography, and reviews had no way in: one `state_token` compared for
+  equality; a reviews endpoint; ledger rows bridged in phase A (sections 5 to 7);
+- redaction could be blocked by a failed build and undone by a restore: suppress first, a persisted suppression
+  set applied at every startup level, redaction keyed by `source_sha256` and refused at the door, a phase A
+  procedure, and the missing touched data (section 10);
+- bibliography links inside bodies made bodies depend on other pages: placeholders resolved per request (7.3);
+- hierarchy had two homes: frontmatter only, moves are revisions, `body_sha256` keeps body reviews (section 5);
+- code deploys were not covered: format versus production versions, versions derived from source hashes, a
+  deploy gate that builds the new bundle, startup that never builds (section 9);
+- simplifications: one builder program in a separate process; memoized keys instead of an affected set; the
+  bundle as the cache, no per-artifact uploads; vectors reused by matrix row; the warehouse refreshed nightly;
+  purge automation deferred (sections 7 to 10, 12);
+- sequencing: the manifest provider as the seam; publishing without a build at step 4 ends the content hold;
+  the bridge in shadow mode is the import; rollback is switching the provider (sections 4, 14);
+- answers: re-check the token before logging a failure; member titles, tags, browse and sitemap as projections;
+  public addressing by `source_sha256`; a recovery table; today's index as an independent oracle; a fold check;
+  fault rules; vectors by tolerance;
+- platform: lock success is `>= 0`; row versioning on in the test database; restores produce a second
+  database; the "Allow Azure services" exception admits other subscriptions (raised with the owner); GitHub's
+  concurrency default; `GITHUB_TOKEN` commits trigger no workflows; KaTeX settings;
+- measurements: `/tmp` filesystem type, `memory.stat`, compressed source for database size, byte determinism.
 
-### ChatGPT, round 1, on draft 5
+**Checked against the code before adopting:** bibliography links are indeed inserted into rendered bodies
+(`app/bibliography.py`, `_link_html`); topic pages' member lists are `[[links]]` in their Markdown, so they stay
+in the index; the roadmap records the "Allow Azure services" exception as on.
 
-Verdict: endorsed the direction and steps 1 and 2; asked for a revision before step 4. **Adopted, all of it
-except as noted:**
-- the feed was not self-contained (events lacked resulting state; reading later mutable rows mixes states;
-  RCSI is consistent per statement only): events now record resulting state, and serving **reconciles** against
-  a manifest read in one snapshot instead of replaying events (section 7);
-- revision-keyed artifacts could change content under the same key: **content-addressed** artifacts (9.1);
-- coalescing could lose renames and moves, and `TOP 100` batches never reach a correction past 100 events:
-  removed with replay (7.2);
-- central quarantine cannot guarantee convergence: removed; recovery is an authoritative change (7.3);
-- redaction could be undone by snapshots, the git fallback or backups: section 10, goal 4 qualified;
-- the persistent vocabulary needed coordination: local dictionaries and generation-local ids (section 8);
-- `.npz` cannot be memory-mapped: `.npy` arrays for serving; no pickle (section 8);
-- a 15 to 30 second rebuild is acceptable before considering segments; measurements on B1 (section 8);
-- three distinct notions of "identical" (section 8);
-- dense invalidation by passage text, not revision (section 8);
-- dependencies by projection; rendered bodies only, contextual elements assembled per request (7.4);
-- revision status split into separate decisions; composite foreign keys; one route namespace; ancestry checks;
-  idempotency fingerprints checked before the stale-base test; lock return codes, timeout, nothing slow under
-  the lock; exact source bytes (section 5, 6);
-- one writer per phase; the bridge's durable checkpoint; the export's watermark and all event kinds;
-  changesets (sections 4, 6, 11);
-- snapshots as recoverable generations; conditional pointer writes; packed bundles; four startup levels;
-  store epochs; database recovery separated from serving recovery (sections 9, 12);
-- request-scoped generations, immutability, one reconcile at a time, generation-lifetime cleanup; committed
-  versus live in responses (7.5, section 6);
-- the authority table; bibliography identities into SQL; media as authoritative assets; the old loader's
-  write access revoked at cutover (sections 4, 12, 14);
-- sanitization and URL checks from the first version; provenance in API responses; separate attribution roles
-  with the model recorded per action (section 13);
-- the running hash replaced by manifest and artifact hashes; the property-based tests and reference
-  implementation; the seven-step migration with shadow validation (sections 14, 15, 17).
-
-**Decided with the reviewer's input:** the exact canonical source is the git blob form (UTF-8, LF), which is
-also what the review ledger already hashes, so imported history and ledger hashes agree by construction.
-**Left to the owner:** the phase B export policy for outside contributions (section 11).
-
-**The fallback segment design**, kept in case measurement ever requires it: a memory-mapped base segment, an
-in-memory delta segment, and deletion masks for documents and passages; exact statistics need N = unmasked base
-documents + delta documents, average field length from base lengths minus masked documents' lengths plus delta
-lengths, and document frequency = base df minus masked documents containing the term plus delta df; spelling
-and prefix expansion filtered to terms with a corrected df above zero.
+**The deferred segment design**, if measurement ever requires it: a memory-mapped base segment, an in-memory
+delta segment, and deletion masks for documents and passages; exact statistics need N = unmasked base documents
++ delta documents, average field length from base lengths minus masked documents' plus delta lengths, and
+document frequency = base df minus masked documents containing the term plus delta df; spelling and prefix
+expansion filtered to terms with a corrected df above zero.
 
 ## Appendix A. Current memory measurements
 
 Measured on 2026-11-24 on the owner's Windows workstation, one process, 889 pages, by resident set size after
-each startup stage (production on Linux will differ somewhat; it also loads pages from a render cache).
+each startup stage (production on Linux will differ; it also loads pages from a render cache).
 
 | Part | Memory | Grows with pages |
 |---|---|---|
