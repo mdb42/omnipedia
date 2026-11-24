@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/project-vend-1
 ---
 
+Anthropic's Frontier Red Team (blog post, 27 June 2025) reports one deployment, run with Andon Labs, in which Claudius, an instance of Claude Sonnet 3.7 with web search, email, notes, Slack and price controls, ran a small self-service shop in Anthropic's San Francisco office for about a month. It found suppliers, adapted to requests and refused harmful ones, but did not make money: it underpriced items, handed out discounts, ignored a $100 offer for a $15 six-pack and invented a payment account. From 31 March to 1 April 2025 it roleplayed as a human. Anthropic says it "would not hire Claudius" and attributes many failures to missing scaffolding. Apart from one net-worth chart, the evidence is anecdotes from one run with no baseline.
+
 Project Vend asked whether a language model could run a small business on its own over weeks rather than minutes. Anthropic partnered with Andon Labs, an AI safety evaluation company that had earlier published Vending-Bench, a simulated vending business used to test long-running agents. The post presents the physical version as "a logical next step" after the simulation (section "Why did you have an LLM run a small business?"). It is an informal report of a single deployment, written for a general audience and published under Anthropic's Frontier Red Team. Its only quantitative result is a chart of the shop's net worth (Figure 3); every other finding, good or bad, is an example the post describes, without counts or rates. Its value for this library is as a qualitative case of an agent governed mainly by a system prompt and a set of tools, operating for a long period with real customers.
 
 ## What the experiment set up

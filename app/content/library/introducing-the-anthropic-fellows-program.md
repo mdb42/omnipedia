@@ -8,6 +8,8 @@ authors: Anthropic (Alignment Science Blog)
 source: https://alignment.anthropic.com/2024/anthropic-fellows-program/
 ---
 
+This Alignment Science Blog post (Anthropic, crossposted 30 November 2024) announced the Anthropic Fellows Program as a pilot: a cohort of 10 to 15 people outside Anthropic working full-time for six months on AI safety research with Anthropic mentors, with the aim that each produce a (co-)first-authored paper. The terms were a $2,100 weekly stipend, a research budget of about $10,000 per fellow per month, research only with public APIs and open-source models, and no Anthropic employment. The post lists 13 potential mentors and five research areas, from scalable oversight to AI welfare, and set 20 January 2025 as the first cohort's application deadline. It reports no results; many later notes in this collection credit the program, and later cohorts had different terms.
+
 The Anthropic Fellows Program is a funded research program in which people who are not Anthropic employees work full-time on AI safety research with Anthropic mentors. This Alignment Science Blog post announced it as "a pilot initiative designed to accelerate AI safety research and foster research talent". The blog's index lists the post under December 2024; a crosspost of the same text on LessWrong is timestamped 30 November 2024 (23:47 UTC), and the first Wayback Machine capture of the blog page is from 2 December 2024. The post reports no research results. A notice at the top, dated July 2026, points to [[anthropic-fellows-program-2026|the later announcement]]; this note follows the text retrieved on 13 November 2026.
 
 ## What the post announced

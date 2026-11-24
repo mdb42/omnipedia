@@ -8,6 +8,8 @@ authors: Anthropic (The Anthropic Institute)
 source: https://www.anthropic.com/research/anthropic-institute-agenda
 ---
 
+Anthropic's post of 7 May 2026 sets out the research agenda of The Anthropic Institute (TAI) as lists of questions in four areas: economic diffusion, threats and resilience, AI systems in the wild, and AI-driven R&D. It reports no results, and every commitment is a plan. TAI says it will publish more granular and more frequent Economic Index data, research on where society most needs resilience against AI-enabled security risks, and detail on how AI tools have sped up Anthropic's own work. One question asks how to measure the influence an AI "constitution" has on a deployed model's behavior; the post proposes no method for it, or for any other question. The agenda calls itself living and was written inside Anthropic, with no outside review described.
+
 The Anthropic Institute (TAI) is Anthropic's unit for studying the effects of AI on the world from inside a frontier lab and publishing what it learns. Its launch announcement (11 March 2026), which this post links, says it is led by co-founder Jack Clark as Anthropic's Head of Public Benefit and brings together three existing Anthropic teams: the Frontier Red Team, Societal Impacts and Economic Research. This post, published on 7 May 2026, sets out its research agenda as a list of questions. It reports no results, and every commitment in it is a plan. Its premise, taken from Anthropic's earlier "Core Views on AI Safety", is that as safety research needs close contact with frontier systems, so does research on AI's effects on security, the economy and society. The post states that Anthropic already sees "early evidence that jobs like software engineering are changing radically", shifts in its own internal economy, new threats from the systems it builds, and early signs of AI speeding up AI research itself. These are stated as observations without data or citations in the post.
 
 ## What the Institute says it will do
@@ -60,6 +62,7 @@ These ask what evidence would show how the agenda is carried out; the agenda's o
 
 - [[announcing-the-anthropic-economic-index-survey|Announcing the Anthropic Economic Index Survey]] (April 2026) is cited in the agenda as a monthly source for its questions on AI and jobs.
 - [[values-in-the-wild|Values in the Wild]] (2025) and the [[claude-mythos-preview-system-card|Claude Mythos Preview system card]] (April 2026) are the two items the agenda links as the research on values and the constitution it will extend. The agenda's question speaks of "an AI 'constitution'" in general; this note connects it to [[claudes-constitution|Claude's constitution]] (January 2026), which the agenda does not link directly.
+- [[when-ai-builds-itself|When AI builds itself]] (June 2026), an Institute essay that links this agenda, reports internal data on how AI has sped up Anthropic's own work, and [[measurements-for-the-pace-of-ai-development|Measurements for understanding the pace of AI development inside frontier labs]] (September 2026) proposes measures of the kind the AI-driven R&D telemetry question asks for (this note's connections).
 - [[the-anthropic-economic-index|The Anthropic Economic Index]] (2025) began the data series the agenda promises to release in more detail and more often.
 
 ## References

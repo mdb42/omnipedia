@@ -8,6 +8,8 @@ authors: Drew Bent et al.
 source: https://www.anthropic.com/research/anthropic-education-report-how-educators-use-claude
 ---
 
+Bent and Handa (Anthropic Societal Impacts, 27 August 2025) used Clio to study about 74,000 Claude.ai conversations from higher-education accounts, filtered by a Claude model to educator tasks (22 May to 2 June 2025), and surveyed 22 Northeastern University faculty. Developing curricula was the most common use (57% of conversations), then academic research (13%) and assessing student performance (7%). Educators mostly collaborated on teaching (77.4% augmentation) and delegated finance and fundraising (65.0% automation). Of conversations about student records and evaluating academic performance, 48.9% were automation, though surveyed faculty rated grading the task where AI was least effective. No label was checked against human coding, and the data cover early-adopting higher-education users only.
+
 The report opens by noting that much of the discussion of AI in education concerns how students use it. It then turns to the people who teach them. It follows an earlier report on [[anthropic-education-report-how-university-students-use-claude|how university students use Claude]] (April 2025) and asks what university educators use Claude for, which tasks they collaborate on and which they hand over, and how teaching is changing in response. The report is a blog-length piece in Anthropic's Societal Impacts series, combining a privacy-preserving analysis of conversations with survey and qualitative data from one university. It was designed and written by Drew Bent and Kunal Handa, with feedback from seven colleagues (Acknowledgements).
 
 ## How the data were gathered

@@ -8,6 +8,8 @@ authors: Anthropic (Economics team)
 source: https://www.anthropic.com/research/economic-index-primitives
 ---
 
+Anthropic's Economics team (blog post, 15 January 2026) summarizes the fourth Economic Index report, which has Claude rate one million Claude.ai conversations and one million API records from November 2025 on five "economic primitives". By Claude's own estimates, college-level tasks on Claude.ai were sped up about 12 times and succeeded 66% of the time, against 70% for tasks needing less than high school. The 50% success horizon was about 19 hours on Claude.ai and 3.5 on the API, against 2 hours on METR's differently built benchmark. Covered tasks need 14.4 years of education against 13.2 economy-wide. Weighting by success lowers the earlier productivity estimate of 1.8 points a year to 1.2 (Claude.ai) and 1.0 (API). The inputs are model judgments, and the summary omits the report's validation and sensitivity details.
+
 This post is the short public summary of the fourth Anthropic Economic Index report, released the same day. The full report is covered in [[anthropic-economic-index-report-economic-primitives]], which has the methods, caveats and chapter-level locations; this note records what the summary chose to emphasize and how it framed the results. The post opens with three questions: whether AI is making people faster at work, which tasks it supports best, and how it might change occupations. Its answer is a new layer of measurement, five "economic primitives" that Claude assigns to every sampled conversation, which the post describes as "a leading indicator of AI's potential economic impacts". The page names its team (Economics) but no individual authors.
 
 ## What the post describes

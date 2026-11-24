@@ -8,6 +8,8 @@ authors: Maxim Massenkoff, Eva Lyubich, Szymon Sacher, et al. (Anthropic)
 source: https://www.anthropic.com/research/economic-index-june-2026-report
 ---
 
+Anthropic's Economics team's Economic Index report "Cadences" (26 June 2026) is the first on a pipeline that samples conversations hourly and labels each one's output. Personal use rose from about 35% of chat and Cowork conversations on weekdays to just under 50% on weekends, and tax requests spiked around the 15 April US filing deadline. Tasks of top-third-wage occupations used 2.07 times the tokens of bottom-third ones. Claude Code showed more delegation than chat for 26 of 31 output types (0.37 points overall on a 1 to 5 scale). In the first Economic Index Survey (about 9,700 linked respondents, not representative), users whose sessions were more automated expected AI to do more of their work and were more optimistic about their jobs. All measures are unvalidated Claude classifications.
+
 As Claude's use moved toward long-running agentic sessions in Claude Code and Cowork, the Anthropic Economic Index, which had classified one-week samples of transcripts, changed its methods. The report published on 26 June 2026, subtitled "Cadences," is the first on the new pipeline. Its authors are Maxim Massenkoff, Eva Lyubich, Szymon Sacher, Zoe Hitzig, Shaoyi Zhang, Ryan Heller and Peter McCrory of Anthropic's Economics team. Its three chapters cover usage by hour, weekday and date; what Claude produces, its token cost and how much is delegated; and the first results of the Anthropic Economic Index Survey, launched in April 2026, linked to respondents' own usage. It follows the March 2026 report ([[anthropic-economic-index-report-learning-curves|Learning curves]]).
 
 This note follows the 33-page PDF and the 15-page appendix (26 June 2026); the web page has the same text with small wording differences and no figure numbers. The Hugging Face data release of the same date (`release_2026_06_26`) is used where noted.
@@ -115,7 +117,7 @@ The measurements come from prompted Claude classifiers, not from an assistant wh
 3. **Does the token-wage gradient reflect the value of the work or the models and prices chosen?** The report notes model mix is unadjusted in the plot; regressions with model fixed effects and output controls would test what remains.
 4. **Does automation lead to optimism, or optimism to automation?** The survey is monthly; following the same respondents over time, or an encouragement design, would test the order.
 5. **How accurate is the artifact classifier?** Human coding of a sample, including the "none" category, would give agreement rates by label.
-6. **Who answers the survey?** Comparing invited and responding users on usage measures would show the direction of nonresponse bias.
+6. **Who answers the survey?** Comparing invited and responding users on usage measures would show the direction of nonresponse bias, the failure that [[data-collection-and-sampling|Data Collection and Sampling]] illustrates with the 1936 Literary Digest poll.
 7. **Does the gender gap in delegation persist within detailed occupations and experience levels?** Finer controls and more months of data would test it.
 
 ## How it connects

@@ -8,6 +8,8 @@ authors: Peter McCrory (Anthropic)
 source: https://www.anthropic.com/research/how-canada-uses-claude
 ---
 
+Peter McCrory's bilingual country brief (Anthropic's Economics team, 14 July 2026), on Claude.ai conversations of 5 to 12 February 2026, finds Canada eighth by share of usage (2.6%) and, with an AI Usage Index of 4.4, second to the United States (4.6) among the ten largest countries in use per working-age person. Ontario, Quebec, British Columbia and Alberta hold about 94% of Canadian conversations, and across the ten provinces use tracks employment in professional, scientific and technical services rather than income. Translation and editing requests are highest in New Brunswick, Nova Scotia and Quebec (8.5 to 8.8%), where public administration employment is highest. Against Australia, the UK and the US, Canada leans toward translation, coursework and résumés. The brief reports no uncertainty for its comparisons.
+
 This country brief, published on 14 July 2026 by Peter McCrory of Anthropic's Economics team, applies the Anthropic Economic Index to Canada, in English and in French: how much Canadians use Claude, where, and for what, compared with other countries. It is descriptive; it proposes explanations for its patterns but does not test them. The French text matches the English; the citation block on the page gives the French title and the date "2026-06".
 
 ## Data and measures

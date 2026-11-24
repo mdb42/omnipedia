@@ -8,6 +8,8 @@ authors: Kunal Handa et al. (Anthropic)
 source: https://www.anthropic.com/research/anthropic-interviewer
 ---
 
+Kunal Handa and colleagues (Anthropic blog post, 4 December 2025) introduce Anthropic Interviewer, a Claude-based tool that plans and runs 10-to-15-minute interviews, and test it on 1,250 crowdworker-recruited professionals: 1,000 general workers, 125 creatives and 125 scientists. In the general sample 86% said in a survey that AI saves them time; in the interviews, as coded by a model, 69% mentioned stigma and 55% anxiety about their future. Interviewees described their use as 65% augmentative and 35% automative, against 47% and 49% in Anthropic's classified Claude.ai conversations, a different unit and population. Scientists named trust as the main barrier in 79% of interviews. The figures are self-reports from a non-representative, mainly Western sample, with no validation of the model's coding against human coders.
+
 Anthropic's earlier studies of how people use Claude worked from conversation logs. Those logs show what happens inside the chat window but not what people do with Claude's output afterwards, how they feel about it, or what they want from AI in future. Asking would take many hundreds of interviews. In December 2025 Anthropic introduced **Anthropic Interviewer**, a tool powered by Claude that conducts such interviews automatically and feeds the results back to human researchers, and reported a first test with 1,250 professionals (introduction).
 
 For this library the post is relevant in two ways. It describes a research instrument whose behavior is set by system prompts and a written research goal, and it reports what a large sample of workers said about AI, with an explicit comparison between what they said and what Anthropic's usage data show.
@@ -36,7 +38,7 @@ Participants were recruited through crowdworker platforms; all had a main occupa
 
 All participants consented to analysis and to public release of their transcripts, which Anthropic published as a dataset. Interviews were supplemented by surveys on participants' behavioral and occupational backgrounds.
 
-The sample was chosen for the test, not drawn to represent a population. The specialist samples were added because the authors expected creatives and scientists to show distinct patterns. The post does not name the crowdworker platforms, give demographics or a country breakdown (the limitations call the sample "primarily" Western), or say how participants were paid. The tool is intended to interview Claude.ai users, but these participants were not recruited as Claude users, and some described using other AI products.
+The sample was chosen for the test, not drawn to represent a population: without a probability sampling design, its percentages carry no design-based margin of error for any wider group ([[survey-sampling-designs|Survey Sampling Designs]]). The specialist samples were added because the authors expected creatives and scientists to show distinct patterns. The post does not name the crowdworker platforms, give demographics or a country breakdown (the limitations call the sample "primarily" Western), or say how participants were paid. The tool is intended to interview Claude.ai users, but these participants were not recruited as Claude users, and some described using other AI products.
 
 ## What it finds
 
@@ -72,7 +74,7 @@ The authors list limitations in "Conclusions and limitations": selection bias fr
 
 1. **Do AI-conducted interviews produce different answers from human-conducted ones?** The authors name demand characteristics as a limitation. Randomizing participants to the AI interviewer or a human interviewer with the same plan, and comparing themes and sentiment, would measure the effect.
 2. **How much do the system prompts shape what participants say?** The tool's methodology and the researchers' hypotheses are written into its system prompts. Running the same sample with variants of the prompt, for example with and without the hypotheses, and comparing the resulting themes would show their influence.
-3. **How reliable are the thematic percentages?** Figures such as 69% mentioning stigma come from automated clustering. Having human coders label a random subset of the released transcripts would give an agreement rate.
+3. **How reliable are the thematic percentages?** Figures such as 69% mentioning stigma come from automated clustering. Having human coders label a random subset of the released transcripts would give an agreement rate, best reported as a chance-corrected statistic such as Cohen's kappa ([[measures-of-agreement|Measures of Agreement: Cohen's Kappa]]).
 4. **What explains the augmentation gap?** The post lists five explanations. Linking self-reports with the same participants' consented usage data would test the leading ones directly.
 5. **Does high participant satisfaction mean the interviews captured their views?** Satisfaction ratings were very high. Asking participants to review an AI-written summary of their own interview and mark errors would test accuracy rather than satisfaction.
 6. **Do the findings hold for Claude.ai users?** This test used crowdworker-recruited professionals; the tool is intended for Claude.ai users. Results from the public pilot the post launches would show how the samples differ.

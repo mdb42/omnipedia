@@ -8,6 +8,8 @@ authors: Miles McCain, Thomas Millar, Saffron Huang et al. (Anthropic)
 source: https://www.anthropic.com/research/measuring-agent-autonomy
 ---
 
+McCain, Millar, Huang et al. of Anthropic's Societal Impacts team (blog post, 18 February 2026) measure the autonomy agents get in real use, from Claude Code telemetry and 998,481 public-API tool calls. In Claude Code the median turn stayed near 45 seconds while the 99.9th percentile rose from under 25 to over 45 minutes between late September 2025 and early January 2026. Users with 750 sessions auto-approve in over 40% of sessions, against about 20% below 50 sessions, and interrupt in about 9% of turns, against 5%. On complex tasks Claude asks for clarification more often than humans interrupt. By Claude's labels, 80% of API calls have a safeguard, 0.8% appear irreversible and nearly 50% are software engineering. The data are one provider's, over a short window.
+
 AI agents are being deployed for tasks whose consequences range from sorting email to, as the post notes, cyber espionage, yet little is known about how people actually use them. This post, from Anthropic's Societal Impacts team on 18 February 2026, asks four questions of real usage data (introduction): how much autonomy people give agents, how that changes with experience, which domains agents work in, and how risky their actions are. It is a long blog post with a separate PDF appendix that prints the classification prompts and validation results. No arXiv or peer-reviewed version was found as of November 2026, and the post releases its prompts but no data.
 
 ## Terms used in this note

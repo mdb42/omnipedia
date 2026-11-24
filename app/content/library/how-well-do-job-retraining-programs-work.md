@@ -1,12 +1,14 @@
 ---
 title: How well do job retraining programs work?
-summary: An evidence review by David Roodman and Maxim Massenkoff, published as the Anthropic Institute's first working paper, that meta-analyzes 146 impact estimates from 56 randomized US job-training trials (with study data extracted by Claude Opus under human oversight) and finds small average gains, about 2 to 3 percentage points of employment and $800 to $1,100 a year in earnings per person offered training, larger gains from a few selective "sector programs" that have often failed to replicate, and concludes that existing programs look unlikely to meet a large AI-driven displacement without new demonstrations and evaluations.
+summary: An evidence review by David Roodman and Maxim Massenkoff, published as the Anthropic Institute's first working paper, that meta-analyzes 146 impact estimates from 56 randomized US job-training trials (with study data extracted by Claude Opus under human oversight) and finds small average gains, about 2 to 3 percentage points of employment and about $1,000 a year in earnings in year 2 per person offered training, less in later years, larger gains from a few selective "sector programs" that have often failed to replicate, and concludes that existing programs look unlikely to meet a large AI-driven displacement without new demonstrations and evaluations.
 tags: economics, labor market, job training, meta-analysis, policy, economic futures
 topic: anthropic-research
 date: 2026-08-12
 authors: David Roodman (independent), Maxim Massenkoff (Anthropic)
 source: https://www.anthropic.com/research/reviewing-the-evidence-on-worker-retraining-programs
 ---
+
+Roodman (independent) and Massenkoff (Anthropic), in The Anthropic Institute's Working Paper 2026-01 (12 August 2026), meta-analyze 146 impact estimates from 56 randomized US job-training trials, with study data extracted by Claude Opus under human spot checks. Per person offered training, employment rose about 2.6 points in year 2 and 1.8 in years 3 to 5, and earnings about $980 and $660 a year. Training-primary programs cost about $13,600 per person offered and come out "a little better than break-even". Selective, employer-linked "sector programs" did several times better but have often failed to replicate. Nearly all the evidence concerns short programs for low-income job seekers, and the authors judge existing programs unlikely to meet large-scale AI displacement without new demonstrations and evaluations.
 
 Retraining displaced workers is, in the words of Anthropic's announcement, "the most popular policy option for mitigating labor market disruption from AI." This review asks whether that option would work if AI did displace workers at scale, by looking at how well subsidized job training has worked in the past. It was published on 12 August 2026 as a short post on anthropic.com (headed "Reviewing the evidence on worker retraining programs" and indexed as "How well do job retraining programs work?") with a 124-page report, *An evidence review of worker retraining*, numbered The Anthropic Institute Working Paper 2026-01. The authors are David Roodman, an independent researcher, and Maxim Massenkoff of Anthropic. The post's BibTeX entry gives a fourth title, "An Evidence Review of Subsidized Job Training."
 
@@ -20,7 +22,7 @@ The review is mostly about training programs for job seekers in the United State
 
 The authors describe their approach as "not purely a systematic review" (Overview). It combines:
 
-- **A high evidentiary standard.** Randomized trials are favored, plus a few natural experiments with a strong claim to arbitrary assignment (regression discontinuity and "judge randomization", in which caseworkers or investigators with different tendencies are assigned as good as at random). Matching studies are excluded, though footnote 3 concedes that some may be as credible as studies included.
+- **A high evidentiary standard.** Randomized trials are favored, plus a few natural experiments with a strong claim to arbitrary assignment (regression discontinuity and "judge randomization", in which caseworkers or investigators with different tendencies are assigned as good as at random). Matching studies are excluded, though footnote 3 concedes that some may be as credible as studies included. Why random assignment licenses a causal reading, and what it balances, is proved in [[randomized-experiments|Randomized Experiments]].
 - **An aggressive search**, including reports not previously online, found at the Library of Congress and the Department of Labor library (footnote 4). It yielded 56 randomized US studies, 7 randomized or discontinuity-based studies in Europe and two judge-randomization studies, one American and one Danish (Overview).
 - **A new meta-analysis** of the 56 US studies (§6.5).
 - **Case histories** of the four major federal evaluations (§4), the quasi-experimental studies (§5) and the "sector programs" (§7).
@@ -33,7 +35,7 @@ The meta-analysis pools 146 impact estimates from the 56 US studies, randomized 
 
 The report gives no error rate for the extraction and no count of spot checks. It quotes an earlier meta-analysis's warning that extraction involves "measurement errors and errors of interpretation", and says it applies "as well to this AI-accelerated effort" (§6.5). Where studies report only significance thresholds, p-values are imputed (0.005, 0.03, 0.075 and 0.55 for the four usual bands), and the authors say these "uncertain imputations influence the meta-analytic, random-effects results" (§6.5).
 
-Impacts are pooled with random-effects meta-analysis (restricted maximum likelihood), with standard errors clustered by study, so the averages describe the typical study rather than the average participant (§6.5.2). Follow-up is split into year 1, year 2 ("medium-term") and years 3 to 5 ("long-term"). All dollar figures are in 2025 dollars.
+Impacts are pooled with random-effects meta-analysis (restricted maximum likelihood), with standard errors clustered by study (the cluster-robust estimator is derived in [[clustered-standard-errors|Clustered Standard Errors]]), so the averages describe the typical study rather than the average participant (§6.5.2). Follow-up is split into year 1, year 2 ("medium-term") and years 3 to 5 ("long-term"). All dollar figures are in 2025 dollars.
 
 ## What it finds
 

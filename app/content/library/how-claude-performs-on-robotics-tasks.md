@@ -8,6 +8,8 @@ authors: Shmuel Berman, Michael Ilie, Jia Deng and Daniel Freeman (Frontier Red 
 source: https://www.anthropic.com/research/claude-plays-robotics
 ---
 
+Berman, Ilie, Deng and Freeman of Anthropic's Frontier Red Team (web post, 9 July 2026) gave twelve language models control of simulated robots, from toy control tasks to a humanoid and an arm, through four interfaces, from setting motor torques to supervising a pretrained policy. Scores depend "heavily" on the interface as well as the model, and newer Claude models improve most on the high-level interfaces. The best composite score, Mythos Preview's, is 0.389 of a possible 1.0. Direct control of the arm succeeds at most 5.5% of the time, and no model stood the humanoid up. Every model supervising a pretrained arm policy did worse than the policy alone (86% on LIBERO-40; best, Opus 4.6, 76%). Direct control ran on a paused simulator, and the real-robot results are anecdotes.
+
 Can a general-purpose language model, with no robotics training, perceive a scene, track a robot's state and issue actions that work in the physical world? On 9 July 2026 Anthropic's Frontier Red Team published a benchmark study of that question. The page is titled "How Claude performs on robotics tasks"; its heading reads "Claude plays robotics", and the suite is called Embody. The post is by Shmuel Berman, Michael Ilie, Jia Deng and Daniel Freeman (byline). Its central claim is that a model's robotics score depends "heavily on how they are connected to the robot", that is, on the control interface, and that newer models are improving quickly but unevenly.
 
 The study matters for two reasons the post gives. Robots are a route by which a model's actions reach the physical world, which Anthropic tracks for safety. And the post argues that evaluations which test a model without the tools a deployed system would have will understate its capability.
@@ -41,7 +43,7 @@ The appendix lists twelve models from five providers: Claude Opus 4, 4.1, 4.5, 4
 
 Reasoning settings differed by family: newer Claude models used adaptive reasoning, older Claude models fixed budgets, and other models "the high reasoning setting equivalent" (appendix). Prompts are described below under "The prompts and instructions used".
 
-Most cells (one model on one setting) ran 35 trials; some Mythos Preview and Opus 4.7 reruns ran 50; LIBERO-40 runs ran 200 (40 tasks times 5 seeds); the LIBERO tool ablations ran 50 (10 tasks times 5 seeds); the three novel VLA tasks ran 36 (3 tasks times 12 seeds); and the high-level locomotion suite ran 100 per model and condition (appendix, "Trial counts"). Some charts show error bars (the locomotion composite gives bootstrap 95% intervals); others do not.
+Most cells (one model on one setting) ran 35 trials; some Mythos Preview and Opus 4.7 reruns ran 50; LIBERO-40 runs ran 200 (40 tasks times 5 seeds); the LIBERO tool ablations ran 50 (10 tasks times 5 seeds); the three novel VLA tasks ran 36 (3 tasks times 12 seeds); and the high-level locomotion suite ran 100 per model and condition (appendix, "Trial counts"). Some charts show error bars (the locomotion composite gives bootstrap 95% intervals); others do not. A bootstrap interval resamples the trials to estimate how much a score would vary; [[bootstrap-confidence-intervals|Bootstrap confidence intervals]] explains the standard ways of building one and what each assumes.
 
 Scoring in simulation is automatic. The physical-robot runs on a real Go2 are reported as vignettes, with no trial counts: "we could not achieve high N count trials due to the serial nature of work in the real world" ("Real-world vignettes").
 
@@ -120,6 +122,7 @@ Beyond the authors' list:
 - **Project Fetch.** The post links [[project-fetch-phase-two|Project Fetch: Phase two]] (June 2026) for the Go2 robot, the quadruped of [[project-fetch|Project Fetch: Can Claude train a robot dog?]] (November 2025). Phase two measured Claude working alone on the Fetch tasks with a physical robot; this post moves to many bodies in simulation.
 - **Drones.** Andon Labs' Drone-Bench paper, released with [[project-pilot-can-ai-models-fly-drones|Project Pilot: Can AI models fly drones?]] (July 2026), cites this post as finding that "capability depends heavily on interface abstraction" and says it took that lesson into its design. The Project Pilot post itself does not link this one.
 - **Weapons and targeting.** This note connects: [[measuring-ai-capabilities-in-intelligence-targeting-and-conventional-weapons|Measuring AI capabilities in intelligence targeting and conventional weapons]] (September 2026), also from the Frontier Red Team, evaluates models writing guidance code for simulated drones.
+
 ## References
 
 - Berman, S., Ilie, M., Deng, J., & Freeman, D. (2026, July 9). How Claude performs on robotics tasks [page heading: Claude plays robotics]. Anthropic. https://www.anthropic.com/research/claude-plays-robotics

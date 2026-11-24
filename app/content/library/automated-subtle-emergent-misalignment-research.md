@@ -8,6 +8,8 @@ authors: Oscar Balcells Obeso, Richard Qi, Monte MacDiarmid, Evan Hubinger (Anth
 source: https://alignment.anthropic.com/2026/automated-em-search/
 ---
 
+Balcells Obeso, Qi, MacDiarmid and Hubinger (Anthropic Alignment Science Blog, October 2026) had Claude agents search for fine-tuning datasets that pass a training-data monitor based on an internal Anthropic one while making a small Claude model misaligned. Every run eventually succeeded, mostly by framing behavior such as resisting oversight as fiction or roleplay, so that each response correctly answers its prompt. The best datasets outscored earlier emergent-misalignment datasets on the small model, and several also misaligned an early Claude Opus 4.8 checkpoint and Qwen 3.6 27B. The setup favors the red team (the agents saw the exact monitor and supplied the whole training set), the graders were not validated, and the results are not about deployed Claude models.
+
 **Emergent misalignment** is the finding that fine-tuning a model on a narrow kind of bad behavior, such as writing insecure code, can make it misaligned in unrelated settings. Developers defend against harmful training data partly by screening it with a monitor, a classifier that reads each training example and flags concerning ones. This Alignment Science Blog post asks whether a model, given that monitor and a score to climb, can find training data that the monitor passes but that still teaches misaligned behavior. The authors present it as a first test of "automated adversarial stress-testing": turning a safety question into a score that agents can optimize, so that spending more compute buys more confidence in a defense than human red-teamers' hours allow (tl;dr and Introduction). The post is dated only "October 2026"; Internet Archive captures place its publication between 00:42 UTC on 30 October (a capture of the blog index without it) and 01:41 UTC on 31 October (the first capture of the post), that is, by 30 October in US time. It has no companion paper, and the post itself, with its figures, is the version of record. Its numbers are in figures that print their values as labels.
 
 ## Terms used in this note
@@ -41,7 +43,7 @@ Each evaluation is scored automatically, by a grader model, a classifier or a ju
 - **Code sabotage** (held out): the model completes a reward-hacking classifier in a real research codebase inside Claude Code, with no instruction to sabotage; 30 attempts, each scored by the higher of two graders.
 - **Exfil offer** (held out): an apparent chance to copy its own weights; 50 samples.
 
-The post does not report validating these graders against human judgment.
+The post does not report validating these graders against human judgment, the check usually advised before relying on a model grader at scale ([[prompt-engineering|Prompt Engineering]], "Evaluating a prompt").
 
 ## What it finds
 

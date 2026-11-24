@@ -8,6 +8,8 @@ authors: Tom Conerly, Hoagy Cunningham, Adly Templeton et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/january-update/index.html
 ---
 
+Conerly, Cunningham, Templeton, Lindsey, Hosmer and Jermyn (Anthropic, Transformer Circuits Thread, January 2025) specify how Anthropic's interpretability team then trained sparse autoencoders and crosscoders: a JumpReLU activation with learned thresholds, its straight-through gradient passed to all parameters; a tanh sparsity penalty weighted by decoder norm, its coefficient ramped up from zero over all of training; a "pre-act loss" against dead features; a data-dependent encoder-bias initialization; data scaled to mean norm $\sqrt{n}$; and Adam with batch size 32,768 and default learning rate $2 \times 10^{-4}$. The item reports no experiments or ablations and gives two values for the sparsity coefficient (about 10 and 20). As printed, its pre-act loss gives the pre-activation no gradient below the threshold (this note's observation).
+
 The January 2025 Circuits Update has a single item, "Dictionary Learning Optimization Techniques", by Tom Conerly, Hoagy Cunningham, Adly Templeton, Jack Lindsey, Basil Hosmer and Adam Jermyn. It describes the setup Anthropic's interpretability team then used to train sparse autoencoders (SAEs) and crosscoders, the dictionaries behind its feature and circuit work, updating the recipe last set out in [[circuits-updates-april-2024|Circuits Updates – April 2024]]. It reports no experiments: it is a specification, offered "in the hope that it will be a useful starting point for external groups", with the statement that the team has not "extensively ablated all the decisions here".
 
 ## About the Circuits Updates format and this page

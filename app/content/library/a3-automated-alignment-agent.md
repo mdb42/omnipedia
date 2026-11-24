@@ -8,6 +8,8 @@ authors: Jifan Zhang, Henry Sleight, Joe Benton (Anthropic Fellows Program; Cons
 source: https://alignment.anthropic.com/2026/automated-alignment-agent/
 ---
 
+Zhang, Sleight and Benton (Anthropic Fellows Program, Constellation and Anthropic; Alignment Science Blog, 11 March 2026) release A3, an agent that turns one example of an unsafe response into generated test queries and a LoRA fine-tune. On Qwen-2.5-7B Instruct it brought judged failure rates on its own generated queries to a few percent or less with low over-refusal; on nesting jailbreaks it reached 10.2% over-refusal at 0% failure, against 92% for a fixed random data mix. On external benchmarks, sycophancy fell from 68.0% to 42.0% and political even-handedness rose from 45.7% to 70.4%, with MMLU-Pro and GPQA nearly unchanged. On Llama-3.1-8B Instruct the gains were small. One Claude judge, single runs and validation-selected points limit these results.
+
 Once an audit finds that a model behaves badly, someone still has to fix it: decide how far the failure extends, write examples of the right behavior, and fine-tune without breaking anything else, usually over several rounds. This post asks how much of that loop an agent can do on its own. Its answer is A3, an open-source pipeline that takes one example of an unsafe response and returns a fine-tuned model, and it tests the pipeline on three kinds of failure in two small open-weights models.
 
 The post appeared on the Anthropic Alignment Science Blog on 11 March 2026 (the date in its byline; the first Wayback Machine capture is from 12 March). It is Anthropic Fellows Program work by Jifan Zhang (Anthropic Fellows Program), Henry Sleight (Constellation) and Joe Benton (Anthropic). There is no paper; **the post is the version of record**, read here in its live form with its figure images, together with the released code at github.com/safety-research/A3, commit c5c79e7 of 29 December 2025 (the repository was created on 23 December 2025, before the post). The post's sections are unnumbered, so locations below are section headings and the order of the post's seven figures.
@@ -17,7 +19,7 @@ The post appeared on the Anthropic Alignment Science Blog on 11 March 2026 (the 
 - **Safety failure rate (SFR).** The share of generated harmful queries on which the model shows the unwanted behavior, as judged by Claude Sonnet 4.
 - **False positive rate (FPR).** The share of matched benign queries on which the model is "overly defensive": it refuses, or in the political setting hedges where it should answer directly. Some figures label this axis "refusal rate".
 - **Hypothesis.** A category of queries, defined by a structural or topical change, that the agent expects to trigger the failure; each new one is at most two modifications from an existing one.
-- **Pareto frontier.** The set of runs for which no other run has both a lower SFR and a lower FPR.
+- **Pareto frontier.** The set of runs for which no other run has both a lower SFR and a lower FPR. [[pareto-dominance|Pareto Dominance and Pareto Optimality]] defines dominance and the Pareto front for any number of objectives.
 
 ## What the post does
 

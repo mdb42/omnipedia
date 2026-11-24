@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/donating-open-source-petri
 ---
 
+Anthropic's post of 7 May 2026 announces Petri 3.0, which splits the auditor and the target into separate components, adds a realism add-on called Dish that runs the target in its real deployment scaffold, and integrates the focused evaluation tool Bloom. It also hands Petri's development to the evaluation nonprofit Meridian Labs, on the stated reasoning that independence from any AI lab will make its results "neutral and credible". A companion Meridian Labs post adds that Bloom moved too and that Dish is a research preview. Neither post reports experimental results: Dish's effect on evaluation awareness is not measured, and Meridian's governance and funding are not described.
+
 Petri is the open-source auditing framework Anthropic released in October 2025, described in this library in [[petri-open-source-auditing-tool|Petri: An open-source auditing tool to accelerate AI safety research]]. In it, an auditor model builds a simulated scenario from a researcher's instruction and probes a target model, and a judge model scores the transcript for misaligned behavior. This short post, published on 7 May 2026, announces two things: a third version of the tool, and the transfer of its development from Anthropic to an outside nonprofit. It reports no experimental results.
 
 A companion post published the same day, "Introducing Petri 3.0" on the Meridian Labs blog, gives the technical detail; its authors are Kai Fronsdal, J.J. Allaire, Richard Guan, Alexandra Souly, Robert Kirk, Xander Davies and Charles Teague, from Meridian Labs, the UK AI Security Institute and the Cambridge Boston Alignment Initiative. This note reports the Anthropic post first and names the Meridian post wherever a point comes from it.
@@ -52,6 +54,7 @@ The post is an announcement. Neither it nor the Meridian post gives measurements
 ## How it connects
 
 - [[petri-open-source-auditing-tool|Petri: An open-source auditing tool to accelerate AI safety research]] (October 2025) describes the original tool that this post updates; the post links to it.
+- [[petri-2|Petri 2.0]] (January 2026) is the intermediate release, which added a realism classifier and revised seeds aimed at models saying they are being tested; Dish takes the realism effort further by running the target in its real scaffold (this note's connection; the post does not link it).
 - [[bloom-automated-behavioral-evaluations|Introducing Bloom]] (December 2025) describes the tool Petri 3.0 integrates with; the post links to it.
 - [[claude-sonnet-4-5-system-card|System Card: Claude Sonnet 4.5]] (September 2025) covers the model the post names as the starting point: Petri has been part of the alignment assessment "for every Claude model since Claude Sonnet 4.5".
 

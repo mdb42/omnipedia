@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/end-subset-conversations
 ---
 
+Anthropic's post of 15 August 2025 announces that Claude Opus 4 and 4.1 can end a conversation in Anthropic's consumer chat apps: only as a last resort after repeated redirection fails in persistently harmful or abusive interactions, or when a user asks, and never when a user may be at imminent risk of harming themselves or others. It justifies the feature as a low-cost precaution for possible model welfare, citing the Claude Opus 4 system card's pilot welfare assessment. In that assessment 87.2% of harmful tasks rated below an opt-out baseline, and Opus 4 ended 60.0% of simulated conversations requesting harmful content before turn 7. The post itself reports no data, and the card says its findings should be read with "extreme caution".
+
 In August 2025 Anthropic gave Claude Opus 4 and 4.1 the ability to end a conversation in its consumer chat interfaces. The announcement is a short post of about 500 words, filed under Alignment. It reports no new experiment; it describes a product change, the reasoning behind it, and the rules for its use. For this library it matters as a case in which, by the post's account, a model behavior was introduced primarily on model-welfare grounds, and as a short, plainly worded statement of when a model is directed to take a drastic action.
 
 ## Why the feature was added

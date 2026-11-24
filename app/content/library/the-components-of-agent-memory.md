@@ -8,6 +8,8 @@ authors: Lance Martin (Anthropic)
 source: https://www.anthropic.com/research/components-of-agent-memory
 ---
 
+Lance Martin (Anthropic engineering post, 6 November 2026) sorts agent memory into four layers (transcripts, notes Claude writes, representations such as wikis, and context injected into every session) and reports small tests. On a CL-Bench database task, a memory folder raised newer models' mean reward far more than older ones' (Opus 5 from 0.564 to 0.828; Sonnet 4.6 from 0.330 to 0.364), and a rule to "record only failures" cut Opus 5's gain by 0.234. Offline "dreaming" passes corrected a wrong note in a Pokémon episode and built wikis that helped on merger questions spanning documents (87% of criteria met against 73% for search alone) but not where one document sufficed. Most comparisons rest on one to three runs, and the grading is not described.
+
 An agent that works across many sessions has to decide, during a session, what a later session will need. This post asks how Claude should make that decision, and what can be done afterwards, when the record of the session is available, to fix the decisions it got wrong. It frames the second step as "dreaming": an offline pass in which Claude reads its own transcripts and memory and reorganizes them, by analogy with the consolidation of memories during sleep.
 
 The post was published on anthropic.com under the Engineering label on 6 November 2026, written by Lance Martin. **It is the version of record**; there is no companion paper. Its numbers come from 15 figures, numbered in the text (the images and captions print no figure numbers), several of which print values and run counts that the text omits, and this note cites them by figure number. The evaluations are internal and small, mostly single runs or a handful of runs, and the post presents them as explorations, not as a benchmark study. The post ends with links to two cookbooks, one for dreaming with Claude Managed Agents and one for knowledge wikis.
@@ -62,7 +64,7 @@ In one Pokémon episode Claude wrote, wrongly, that the PokéCenter near Mt. Moo
 
 ### Wikis helped where answers span documents
 
-- **Stainless corpus (Figure 10).** As dreaming grew from 2 to 128 sessions (a budget of 1M tokens per session, the figure notes, not measured spend), answering from the wiki alone rose from 13% to 48% of graded criteria, and answering with wiki plus search rose from 54% to 61%, against 53% for search alone. Wiki plus search also saved about 20,000 tokens per question. The example wiki grew from 103 pages and 766 links to 222 pages and 12,893 links.
+- **Stainless corpus (Figure 10).** As dreaming grew from 2 to 128 sessions (a budget of 1M tokens per session, the figure notes, not measured spend), answering from the wiki alone rose from 13% to 48% of graded criteria, and answering with wiki plus search rose from 54% to 61%, against 53% for search alone. Wiki plus search also saved about 20,000 tokens per question. Answering from retrieved documents is the setting of [[retrieval-augmented-generation|Retrieval-Augmented Generation]]; a wiki built in advance is one way to prepare what is retrieved. The example wiki grew from 103 pages and 766 links to 222 pages and 12,893 links.
 - **Merger questions (Figure 11, left).** On the items of the 24-question set that needed several documents, judgment or arithmetic (the red and orange lines, 16 of the 24 by our count from the figure), Claude scored 87% with the wiki and 73% with search alone. The figure notes that these class labels are "model-assigned".
 - **No clear gain, and over-building.** On a LAB task whose criteria could mostly be met from one document by text search, the wiki showed no clear gain (Figure 11, right). On another, the wiki reached 68 pages, 255 links and 203 KB from a 115 KB, 10-document corpus, 1.77 times the corpus (Figure 12); the post compares it to the map in Borges's "On Exactitude in Science".
 
@@ -72,7 +74,7 @@ On a LAB acquisition task, basic wiki-building instructions led several agents t
 
 ## The instructions used
 
-Several results in the post concern the wording of instructions to the agent, Only two are on/off comparisons with run counts, both on CL-Bench: the fixed rule and the Sonnet 4.6 refined instruction. The wiki-instruction change is a single before and after.
+Several results in the post concern the wording of instructions to the agent. Only two are on/off comparisons with run counts, both on CL-Bench: the fixed rule and the Sonnet 4.6 refined instruction. The wiki-instruction change is a single before and after.
 
 - **General guidance.** On CL-Bench the models were "simply told" a memory folder was available. The post's stated practice for frontier models is to give "simple guidance to create memory notes when a person asks them to or when something is clearly worth remembering" and leave the judgment to Claude.
 - **A fixed rule.** "Record only failures", one rule per test, compared against the same model's gain without it (Figure 5, right). The other rules tested are not listed.

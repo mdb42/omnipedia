@@ -8,6 +8,8 @@ authors: Russell Legate-Yang, Maxim Massenkoff (Anthropic)
 source: https://www.anthropic.com/research/what-work-can-robots-do
 ---
 
+Legate-Yang and Massenkoff (Anthropic Economics, 30 September 2026) had Claude Opus 5 with web search rate, for about 7,600 physical O\*NET tasks, the least controlled environment in which a robot can do each today. On those ratings robots can do 74% of physical work, or 34% of all US working time, mostly in purpose-built settings such as assembly lines; without ratings that credit robots doing related tasks, the share of physical work falls to about a half. On Claude's own cost estimates, robots are cost-competitive for 0.3% of working time. Rated against the robots of 1977 to 2002, an occupation fully exposed had wages 7.1% lower and 34.2% fewer jobs 20 years later than an unexposed one in its industry. No comparison with human raters is reported.
+
 Most measures of AI's reach into the labor market score what language models can do, which leaves out physical work. This report asks which physical tasks robots can already perform, on the premise that jobs are more likely to be affected soon when robots already do their work somewhere. Anthropic's Economics team published it on 30 September 2026 as a web page and PDF titled *What work can robots do?* (indexed on the research page as "Can we predict the jobs robots will do?"), by Russell Legate-Yang and Maxim Massenkoff, with a separate 56-page appendix and a data release on Hugging Face.
 
 This note follows the 44-page PDF and the appendix. The PDF in the library's vault folder (named as a proof) is byte-identical to the one the page links. The data release is the `robot_exposure` folder of the Anthropic EconomicIndex dataset, added on 30 September 2026; its README is a source for counts below.
@@ -18,7 +20,7 @@ This note follows the 44-page PDF and the appendix. The PDF in the library's vau
 
 The report starts from O\*NET 29.3, the US Department of Labor database of about 900 occupations and 19,000 task statements (Measuring exposure). Claude rates every task on how much of its time is physical, cognitive and interpersonal work, the skill level each component needs, and whether the task could be done without it (Appendix A.1). A task counts as **physical** if at least half its time is physical, if it needs physical skill that takes months or more to build, or if it could not be done without physical work. "Teach dance students" qualifies under the second rule despite being 35% physical by time. About 7,600 tasks qualify; the README gives 7,594.
 
-As validation of these ratings, the appendix correlates them at the occupation level with indices built from the Bureau of Labor Statistics Occupational Requirements Survey, a survey of employers: 0.76 for the physical time share against physical demands, and 0.89 and 0.78 for cognitive and interpersonal skill levels against problem-solving and social demands (Appendix A.2, Appendix Figure 2).
+As validation of these ratings, the appendix correlates them at the occupation level with indices built from the Bureau of Labor Statistics Occupational Requirements Survey, a survey of employers: 0.76 for the physical time share against physical demands, and 0.89 and 0.78 for cognitive and interpersonal skill levels against problem-solving and social demands (Appendix A.2, Appendix Figure 2). These are correlations between occupations' scores on the two measures, not agreement on the same scale ([[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]]).
 
 ### The exposure rubric
 
@@ -96,7 +98,7 @@ The measure is produced by written instructions to Claude, printed in full in Ap
 
 ## Limitations and open questions
 
-- **No human check of the tiers.** Every exposure rating, time share and cost estimate is Claude's, from a single model; the report gives no inter-rater comparison with humans, though its prompts say ratings are audited (Appendix F).
+- **No human check of the tiers.** Every exposure rating, time share and cost estimate is Claude's, from a single model; the report gives no inter-rater comparison with humans, though its prompts say ratings are audited (Appendix F). Without reference labels, the direction and size of a model judge's bias on a share such as the 74% cannot be estimated ([[language-models-as-judges|Language Models as Judges]]).
 - **Related-robot ratings.** Without them, exposed physical work falls from about three-quarters to a half (Appendix A.4); the headline "three-quarters" includes them.
 - **Look-ahead bias in the backtest.** The historical ratings were made by a model that has seen what happened, mitigated only by instructions and dated sources (Appendix B.2).
 - **Backtest scope.** It covers E1 factory robots and relative changes within industries; effects of more adaptable robots are outside its range (Appendix B.3).
@@ -107,7 +109,7 @@ The measure is produced by written instructions to Claude, printed in full in Ap
 
 ## Research questions
 
-1. **How well do Claude's exposure tiers agree with human robotics experts?** A random sample of tasks rated independently by experts, with agreement reported by tier, would give the validation the report does not include and show whether disagreement concentrates in related-robot ratings.
+1. **How well do Claude's exposure tiers agree with human robotics experts?** A random sample of tasks rated independently by experts, with agreement reported by tier (for example as a weighted kappa for the ordered tiers, [[measures-of-agreement|Measures of Agreement: Cohen's Kappa]]), would give the validation the report does not include and show whether disagreement concentrates in related-robot ratings.
 2. **Does the backtest survive a model without hindsight?** Rating 1977 to 2002 tasks with a model trained only on earlier text, or with human raters restricted to period sources, and re-running the regressions would show how much of the predictive power could come from look-ahead knowledge.
 3. **Which headline should be used: three-quarters or a half?** Reporting the occupational ranking, the LLM-plus-robot share and the backtest with related-robot ratings excluded would show how much each result depends on that judgment.
 4. **Do E2 and E3 exposures predict outcomes as E1 did?** As warehouse robots and autonomous vehicles spread, tracking employment and wages in occupations newly rated E2 or E3 against those rated E1 would test whether the tier ordering carries information beyond any exposure at all.
