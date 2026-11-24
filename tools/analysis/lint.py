@@ -11,7 +11,9 @@ section is excluded from the language checks, since titles of cited works are
 quoted as published.
 
 The term list for `term-variant` lives in lint_terms.json.
-Nothing here is wired into CI.
+Two checks also run in CI, through check_text.py, and fail the build: `control-characters` (a tab, a lone CR or any other
+character below 0x20, the mark of a LaTeX escape such as \\to or \\rvert mangled by a shell) and
+`split-inline-math` (a line with an odd number of single $ delimiters, as when \\neq became a newline).
 """
 import json
 import re
@@ -34,7 +36,11 @@ BANNED = re.compile(r'\b(delv(?:e|es|ed|ing)|realms?|landscapes?|journeys?|tapes
 BANNED_OK = re.compile(r'(?:fitness|adaptive)[\s-]+$', re.I)  # technical terms allowed by the style guide
 _URL = re.compile(r'https?://\S+|\]\([^)]*\)')
 _LINK_TARGET = re.compile(r'\[\[[^\]|]*')
-_CONTROL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
+_CONTROL = re.compile(rb'[\x00-\x08\x0b\x0c\x0e-\x1f\t]|\r(?!\n)')
+_CONTROL_NAMES = {0x08: 'backspace', 0x09: 'tab', 0x0c: 'form feed', 0x0d: 'lone carriage return'}
+# A $ that can open or close inline math: not escaped (\$) and not a price ($5). The renderer
+# (app/wiki.py, _INLINE_MATH) never opens math at \$ and never closes it before a digit.
+_SINGLE_DOLLAR = re.compile(r'(?<!\\)\$(?!\d)')
 _LIST_SHALLOW = re.compile(r'^ {1,3}(?:[-*+]|\d+\.) ')
 _SHORTCODE_START = re.compile(r'\{\{\s*(?:figure|video|demo|artifact)\b')
 _RAW_TAG = re.compile(r'<(/?)([A-Za-z][A-Za-z0-9]*)\b[^<>]*>')
@@ -99,10 +105,53 @@ def check_shortcodes(page, raw, ctx):
                 yield 'caption', 'info', item['line'], f"caption of {item['name']} starts with a lowercase letter"
 
 
+def control_characters(data):
+    """(line, code) for every tab, lone CR (a CR not followed by LF) and other character below 0x20 except
+    LF and CR, in a file's bytes (or a str, encoded as UTF-8). Lines are 1-based and counted by LF.
+    A byte scan: no UTF-8 multibyte sequence contains a byte below 0x80, and reading text would turn
+    a lone CR into a newline."""
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    out, line, pos = [], 1, 0
+    for m in _CONTROL.finditer(data):
+        line += data.count(b'\n', pos, m.start())
+        pos = m.start()
+        out.append((line, m.group(0)[0]))
+    return out
+
+
+def describe_control(code):
+    return f"{_CONTROL_NAMES.get(code, 'control character')} (0x{code:02X})"
+
+
 def check_control_chars(page, raw, ctx):
-    for i, line in enumerate(raw['text'].replace('\r\n', '\n').split('\n')):
-        if _CONTROL.search(line):
-            yield 'control-characters', 'error', i + 1, 'tab or control character'
+    data = Path(raw['path']).read_bytes() if raw.get('path') else raw['text']
+    for line, code in control_characters(data):
+        yield ('control-characters', 'error', line,
+               f'{describe_control(code)}, usually a LaTeX escape (\\to, \\theta, \\rvert, \\beta) mangled by a shell')
+
+
+def split_inline_math(masked):
+    """(0-based line index, count) for every line of a body whose count of single $ delimiters is odd,
+    outside code, $$ display math and the inline math the renderer pairs. `masked` is corpus.mask's
+    second value: the body with code, display math and inline math masked exactly as app/wiki.py
+    stashes them, so a $ left in it is one the renderer shows as a literal dollar. Escaped \\$ and a $
+    before a digit (a price) are not delimiters. A pair of $ always masks together, so an odd count
+    left on a line is one the renderer could not pair: inline math never spans a line (_INLINE_MATH
+    excludes \\n), so it is a formula split across lines or a stray $."""
+    out = []
+    for i, line in enumerate(masked.split('\n')):
+        n = len(_SINGLE_DOLLAR.findall(line))
+        if n % 2:
+            out.append((i, n))
+    return out
+
+
+def check_split_math(page, raw, ctx):
+    lines = raw['body'].split('\n')
+    for i, n in split_inline_math(raw['masked']):
+        yield ('split-inline-math', 'warn', i + 1 + raw['line_offset'],
+               f'{n} unpaired $ on the line (a formula split across lines?): {lines[i].strip()[:80]!r}')
 
 
 def check_language(page, raw, ctx):
@@ -311,7 +360,7 @@ def check_opening(page, raw, ctx):
             f'first paragraph is {n} words (limit {OPENING_LIMIT}; math spans count as one word)')
 
 
-CHECKS = [check_assets, check_shortcodes, check_control_chars, check_language, check_lists, check_headings,
+CHECKS = [check_assets, check_shortcodes, check_control_chars, check_split_math, check_language, check_lists, check_headings,
           check_references, check_summary, check_frontmatter, check_math_and_links, check_html, check_terms,
           check_opening]
 

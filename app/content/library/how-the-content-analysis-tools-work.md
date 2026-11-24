@@ -4,7 +4,7 @@ summary: The local tools that review this site's pages as a whole, traced on one
 tags: content analysis, TF-IDF, cosine similarity, near-duplicate detection, site maintenance, tools
 ---
 
-The command-line tools in `tools/analysis/` read every page of the site through one shared model of the corpus and the search's tokenizer and Porter stemmer, with a longer stop list (163 words against 33). Six tools write reports: inventory (counts and outliers), links (orphans, dead ends, planned links), refs (References entries clustered into works), lint (broken assets and style conventions), overlap (TF-IDF cosine similarity and word 5-shingles) and terms (glossary candidates with canonical pages). The run of November 12, 2026, over 471 pages, found no orphans or dead ends, 2,469 entries naming 1,462 works, 62 lint findings and 302 page pairs of parallel explanations. The reports are heuristics to read, not rules, and cannot tell whether a number or a citation is right.
+The command-line tools in `tools/analysis/` read every page of the site through one shared model of the corpus and the search's tokenizer and Porter stemmer, with a longer stop list (163 words against 33). Six tools write reports: inventory (counts and outliers), links (orphans, dead ends, planned links), refs (a review report over the site's bibliography of cited works), lint (broken assets and style conventions), overlap (TF-IDF cosine similarity and word 5-shingles) and terms (glossary candidates with canonical pages). The run of November 12, 2026, over 471 pages, found no orphans or dead ends, 2,469 entries naming 1,462 works, 62 lint findings and 302 page pairs of parallel explanations. The reports are heuristics to read, not rules, and cannot tell whether a number or a citation is right.
 
 Suppose a reviewer is about to revise [[porter-stemmer|The Porter Stemmer]]. Before changing a sentence, the reviewer wants to know:
 
@@ -74,9 +74,11 @@ In November 2026 the graph had 4,538 links among 471 pages and 56 entry points. 
 
 ## Reading the references: refs
 
-The **refs** tool parses every entry in every References section into authors, year, title, venue, volume, issue, pages, DOI and links, and clusters the entries into cited works. Entries join a cluster when they share a DOI or arXiv identifier, or the same first author, year and main title. Each work keeps every way it has been written and the pages that cite it.
+The site's bibliography, built by `app/bibliography.py` when the site starts, parses every entry in every References section into authors, year, title, venue, volume, issue, pages, DOI and links, and groups the entries into cited works. Entries join a work when they share a DOI or arXiv identifier, or the same first author, year and main title. Each work keeps every way it has been written and the pages that cite it. Its id, `<first-author>-<year>-<first title words>`, is kept stable by a lock file, and reviewed corrections the parser cannot make (merges, splits, canonical fields) are applied from an overrides file. The site serves the result at [/bibliography](/bibliography), with a page for each work, a BibLaTeX file of every work and a JSON API, and adds a link to the work's page after each References entry when a page is rendered.
 
-Porter's 1980 paper is one work cited by six pages, written identically on all six. Elsewhere the clustering does real work. In November 2026 the tool found 2,469 entries naming 1,462 distinct works. It listed 43 pairs of works that may be the same, for a person to judge: the same first author with a similar title and a different year, or the same title under a different first author. The tool also matches in-text citations such as "(Porter, 1980)" to the same page's entries and reports citations with no entry and entries never cited. It is a heuristic, so its report is read rather than enforced. The clustered works are the data for a site-wide bibliography that is planned but not yet written.
+The **refs** tool is a report over that same module. It loads `app/bibliography.py` straight from its file, so the report and the site never disagree about what an entry says or which work it belongs to. What the tool adds is review.
+
+Porter's 1980 paper is one work cited by six pages, written identically on all six. Elsewhere the clustering does real work. In November 2026 the tool found 2,469 entries naming 1,462 distinct works. It listed 43 pairs of works that may be the same, for a person to judge: the same first author with a similar title and a different year, or the same title under a different first author. It also lists works whose renderings disagree on year, venue, volume, issue or pages, and entries the parser could not read. The tool matches in-text citations such as "(Porter, 1980)" to the same page's entries and reports citations with no entry and entries never cited. An opt-in check resolves every DOI and URL. It is a heuristic, so its report is read rather than enforced. A pair confirmed on review as one work, or a field corrected by hand, goes into the bibliography's overrides file, and the site and the report both pick it up.
 
 ## Checking conventions: lint
 
@@ -123,7 +125,7 @@ Each candidate is normalized for case, plurals, hyphens and the spelling groups 
 
 For each term the tool chooses a canonical page. It prefers a page titled or tagged with the term, then the strongest definition, then the page that comes earliest in course order. It then lists the pages that use the term without linking any page that defines it, as candidate links. A term with a defining sentence that is used or defined on at least two pages becomes a glossary candidate. A single word needs stronger evidence, such as a page titled with it.
 
-The word *stem* shows how the choice is made. Both the Porter article and Stemming and Lemmatization bold it, and neither is titled with it. The tool therefore chooses Stemming and Lemmatization, the earlier page in the course's reading order. In November 2026 the tool found 9,015 terms, 792 of them glossary candidates, and 750 candidate links. Its draft glossary, one candidate per line with a definition and a source page, is the raw material for a glossary page that is planned but not yet written.
+The word *stem* shows how the choice is made. Both the Porter article and Stemming and Lemmatization bold it, and neither is titled with it. The tool therefore chooses Stemming and Lemmatization, the earlier page in the course's reading order. In November 2026 the tool found 9,015 terms, 792 of them glossary candidates, and 750 candidate links. Its draft glossary, one candidate per line with a definition and a source page, is a report for review. The site has no glossary page.
 
 ## Recording the review
 
@@ -137,12 +139,12 @@ The run of November 12, 2026 gave:
 |---|---|---|
 | inventory | words, sections, visuals, code, math, references and reading statistics per page, and outliers | 471 pages, 1,296,772 words |
 | links | orphans, pages unreachable from the entry points, dead ends, planned links, links between courses | 4,538 links, no orphans, no dead ends, 15 planned links |
-| refs | every References entry parsed and clustered into cited works, with possible duplicates and in-text citations without entries | 2,469 entries, 1,462 works, 43 possible duplicates |
+| refs | a report over the bibliography's works: possible duplicates, conflicting renderings, unparsed entries, in-text citations without entries | 2,469 entries, 1,462 works, 43 possible duplicates |
 | lint | broken assets and shortcodes, the style guide's banned words and house spellings, heading structure | 62 findings: 7 warnings, 55 for information |
 | overlap | the same concept explained on more than one page | 583 page pairs, 302 of them parallel explanations |
 | terms | glossary and keyword candidates, defining sentences, canonical pages, missing links | 9,015 terms, 792 glossary candidates, 750 candidate links |
 
-The reports have already driven one consistency pass over the pages. They feed the site-wide review, now under way, and are meant to feed a glossary and a bibliography, both still planned.
+The reports have already driven one consistency pass over the pages. They feed the site-wide review, now under way. The refs report reviews the bibliography the site already serves; the terms tool's glossary candidates are not published as a page.
 
 ## Limits
 

@@ -26,7 +26,7 @@ Its stated position is uncertainty. There is "no scientific consensus" on whethe
 
 ## What the conversation adds
 
-The recorded conversation, transcribed with the post, covers the reasons for the research, the evidence that could bear on it, objections, and practical steps. Times below are from the transcript.
+The recorded conversation covers the reasons for the research, the evidence that could bear on it, objections, and practical steps. The post embeds it as a video (YouTube id pyXouxa0WnY); when checked on 23 November 2026, the live page had the post's text and the video but no transcript. This note's quotations, times and figures were taken from a transcript of the conversation read when the note was written, and the times below are from that transcript, so they can be checked against the video.
 
 ### Reasons Fish gives for the research
 

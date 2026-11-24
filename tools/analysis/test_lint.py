@@ -35,6 +35,32 @@ class LintRules(unittest.TestCase):
         rules = [r for r, _, _, _ in lint.check_math_and_links(page, raw, ctx)]
         self.assertEqual(rules, ['literal-dollar', 'unrecognised-math', 'unrecognised-math'])
 
+    def test_control_characters(self):
+        # \to mangled by a shell: a tab inside math. CRLF line ends are fine; a lone CR is not.
+        data = 'Line one.\r\nThe map $f: A \x09o B$.\r\nOK.\n$\\lvert x \x0dvert$ and \x08eta.\n'.encode('utf-8')
+        self.assertEqual(lint.control_characters(data), [(2, 0x09), (4, 0x0d), (4, 0x08)])
+        self.assertEqual(lint.control_characters(b'Clean\r\ntext\n'), [])
+        raw = raw_for('Fine.\nThe map $f: A \x09o B$.\n')
+        found = [(r, s, ln) for r, s, ln, _ in lint.check_control_chars({}, raw, {})]
+        self.assertEqual(found, [('control-characters', 'error', 2)])
+        self.assertIn('tab (0x09)', next(lint.check_control_chars({}, raw, {}))[3])
+
+    def split_lines(self, body):
+        raw = raw_for(body)
+        return [ln for _, _, ln, _ in lint.check_split_math({}, raw, {'wiki_module': W})]
+
+    def test_split_math_ignores_currency_escapes_and_code(self):
+        self.assertEqual(self.split_lines('It costs $5, or $3.50 with $x$ off.\n'), [])
+        self.assertEqual(self.split_lines('A price of \\$12 and $y$ here.\n'), [])
+        self.assertEqual(self.split_lines('Shell `echo $HOME` and `$` alone, then $z$.\n'), [])
+        self.assertEqual(self.split_lines('```\nprice=$1; x=$y\n```\n$$\na $ b\n$$\n'), [])
+
+    def test_split_math_finds_a_split_formula(self):
+        # \neq mangled into a newline: one inline formula across two lines.
+        body = 'Fine $a$ here.\nWe need $x \neq y$ always.\n'
+        self.assertEqual(body.count('\n'), 3)
+        self.assertEqual(self.split_lines(body), [2, 3])
+
     def test_term_variants(self):
         groups = lint.load_terms()
         ctx = {'terms': groups, 'term_counts': {}}

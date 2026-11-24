@@ -133,6 +133,8 @@ Write a note in your report instead of editing when either of these happens:
 - No `wiki-vault/`, and never read `.env`.
 - Search only named subfolders of the worktree.
 
+**Editing pages.** Edit pages with the Edit tool or a Python script saved to a file. Never pass page text, and above all LaTeX, through shell-quoted strings (sed, echo, python -c, heredocs): escapes such as \t, \r, \n, \b and \f in commands like \to, \rvert, \nabla, \beta and \frac turn into control characters. Before finishing, check that your pages contain no tab or other control character.
+
 **Scratch files.** Keep every scratch file (copies, downloads, helper scripts) in your own folder `scratchpadNN\` (NN = your batch number), never in the scratchpad root, where other agents work.
 
 **Python.** Use `c:\Dropbox\omniverse-web\.venv\Scripts\python.exe` if you need it.

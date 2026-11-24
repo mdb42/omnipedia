@@ -176,7 +176,7 @@ Latin-1 stores each of the six characters in one byte, and *ü* is `FC`. In UTF-
 |---|---|---|
 | Alphabetic, kept | oil, prices, rose, pct, to, a, barrel, on, Friday, OPEC, highest, since | 12 |
 | Contain letters or digits, dropped | U.S., 3.5, 18.20, 's, mid-1986 | 5 |
-| Pure punctuation, dropped | $ , . | 3 |
+| Pure punctuation, dropped | `$` `,` `.` | 3 |
 
 The tokenizer keeps *U.S.* and *mid-1986* whole and splits *OPEC's* into *OPEC* and *'s*. `isalpha()` then rejects every token with a period, digit, apostrophe or hyphen in it. The sentence is about a price, and after filtering it contains neither of its two numbers, nor the year, nor the country. The stemmer lowercases and stems the twelve survivors: *prices* becomes `price` and *since* becomes `sinc`, and the rest are unchanged apart from case. Here 60 percent of the tokens are kept and 25 percent are dropped although they carry content, against 82.4 and 7.7 percent for the whole collection. The sentence was chosen to be dense with figures.
 

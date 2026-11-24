@@ -243,15 +243,16 @@ The sketch was written with hindsight. Code written week by week, as the course 
 
 ## A second example: this site's search engine
 
-The course code is one comparison. The search box on this site is another small engine of the same kind, and it divides the work differently from the sketch in one important place. It does five things:
+The course code is one comparison. The search box on this site is another small engine of the same kind, and it divides the work differently from the sketch in one important place. It does six things:
 
 - indexes the wiki's articles when the site starts;
 - ranks them with [[bm25f|BM25F]] over four fields (title, summary, headings, and body);
+- for the full results, fuses that ranking with a dense ranking from a small sentence encoder;
 - answers Boolean and phrase queries;
 - suggests spelling corrections;
 - gives instant results in the browser as a query is typed.
 
-The modules, as of November 2026, and the checks that hold them together:
+The modules, as of November 2026, and the checks that hold them together. The figure shows the BM25F path; the last two rows of the table are the hybrid ranking added beside it.
 
 {{figure: modules-site.svg | The modules of this site's search engine and the checks around them. The server side runs from routes.py down to the stemmer and the article files. Notice that the browser's instant search does not call the server's code at all: it fetches the index that SearchIndex exports, and the parity test runs both sides on the same queries to confirm they rank alike.}}
 
@@ -262,12 +263,14 @@ The modules, as of November 2026, and the checks that hold them together:
 | `wiki.py` | `Wiki().all()` returns article records | The Markdown files | `routes.py`, which hands the records to `SearchIndex` |
 | `search.py` | `SearchIndex(articles)`, with `search(query)`, `suggest(query)`, `export()` | Article records | `routes.py`, `evaluate.py`, `test_parity.py` |
 | `search-core.js` | `new Index(data).search(text)` | The exported index | `search-ui.js` in the browser, and the parity test under Node |
+| `dense.py` | `load(articles)` returns a `DenseIndex`, with `search(query, limit, section)`, or `None` when the model or vectors are missing or stale | The query; passage vectors and the pinned MiniLM encoder (`all-MiniLM-L6-v2`), run with onnxruntime, both built at deploy by `dense_build.py` | `hybrid.py`; `dense_build.py` encodes the passages with its `Encoder`; `test_hybrid.py` |
+| `hybrid.py` | `build(index, articles)` returns a `HybridSearch`, whose `search(query)` takes the arguments of `SearchIndex.search` | A `SearchIndex` and a `DenseIndex` | `routes.py`, for `/search` and `/api/search`; `test_hybrid.py` |
 
 Several of the article's points show up in this code.
 
 **The parser does not analyze.** `query.py` turns `(stemming OR lemmatization) AND NOT porter` into a tree of operators over the words as typed. It never lowercases, removes stop words, or stems. The index does that when it evaluates the tree, with the same folding, stop list, and stemmer it used when indexing. The parser can therefore be tested on its own, as pure syntax, and it cannot analyze a word differently from the index, because it does not analyze at all. The remaining risk is the one this article warns of. Inside `SearchIndex`, indexing and query evaluation call the shared folding, stop-list, and stemming functions from two separate code paths. A divergence between them would surface only as a failing test, such as an article that no longer ranks first for its own title.
 
-**Ranking is not a separate component.** Here the site departs from the sketch. BM25F is a method of `SearchIndex`, with its field weights and parameters as module constants, rather than a `Ranker` behind an interface. Swapping in another model would mean editing the index class. That is the lesson about abstractions from the course code applied in reverse. The site has one ranking function, tuned once, and an interface with a single implementation would add code without adding a choice. If a second ranker were ever wanted, for comparison on the known-item queries, extracting the interface would be the first step. A second ranking did arrive in November 2026, and it was added beside the index rather than inside it. The full results (`/search` and `/api/search`) fuse BM25F's ranked list with a dense ranking from a small sentence encoder (`dense.py`) by reciprocal rank fusion (`hybrid.py`), as [[hybrid-retrieval|Hybrid Retrieval]] describes and evaluates. The fusion needs only each ranker's ordered list, so `SearchIndex` did not change; the instant results in the browser stay BM25F alone.
+**Ranking is not a separate component.** Here the site departs from the sketch. BM25F is a method of `SearchIndex`, with its field weights and parameters as module constants, rather than a `Ranker` behind an interface. Swapping in another model would mean editing the index class. That is the lesson about abstractions from the course code applied in reverse. The site has one ranking function, tuned once, and an interface with a single implementation would add code without adding a choice. If a second ranker were ever wanted, for comparison on the known-item queries, extracting the interface would be the first step. A second ranking did arrive in November 2026, and it was added beside the index rather than inside it. The full results (`/search` and `/api/search`) fuse BM25F's ranked list with a dense ranking from a small sentence encoder (`dense.py`) by reciprocal rank fusion (`hybrid.py`), as [[hybrid-retrieval|Hybrid Retrieval]] describes and evaluates. Each page scores $\sum 1/(60 + \text{rank})$ over the two rankings' top 100. A query with operators, a query BM25F finds nothing for, or a site without the dense files gets BM25F's results alone. The fusion needs only each ranker's ordered list, so `SearchIndex` did not change; the instant results in the browser stay BM25F alone.
 
 **The export is a contract, and a test enforces it.** BM25F gives each pair of a term and an article a fixed contribution to the score. So `export()` precomputes those weights, and the browser's code only adds them up. The browser therefore needs no stemmer and no BM25F of its own. It cannot rank differently from the server unless the export or the adding is wrong. `test_parity.py` checks exactly that. It runs `search-core.js` under Node and `SearchIndex.search` in Python on every article title, cut off at several lengths, and on the known-item queries. It fails if any ranking differs. It is the same kind of test recommended above for two index implementations, applied across two languages.
 
