@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, p-value, t test, z test, NH
 topic: hypothesis-testing
 ---
 
+A test of $H_0: \mu = \mu_0$ measures the distance from the sample mean to $\mu_0$ in standard errors. With $\sigma$ known, $z = (\bar{x} - \mu_0)/(\sigma/\sqrt{n})$ is standard normal under $H_0$; with $\sigma$ estimated, $t = (\bar{x} - \mu_0)/(s/\sqrt{n})$ has the $t$ distribution with $n - 1$ degrees of freedom, exactly for a normal population. For Student's ten sleep patients $t = 4.062$ and the two-sided $p = 0.0028$, so equal effectiveness is rejected. A two-sided level-$\alpha$ test rejects exactly the values outside the $100(1-\alpha)\%$ confidence interval. The $p$-value is not the probability that $H_0$ is true, nor a measure of effect size, and a large one is not evidence for $H_0$: 25 older NHANES adults gave $p = 0.081$ against a real 10.5 mm Hg difference.
+
 Ten patients each took two sleeping drugs, and on average they slept 1.58 hours longer with the second than with the first. [[confidence-intervals-for-a-mean|Confidence Intervals for a Mean]] turned that number into a 95% confidence interval, 0.70 to 2.46 hours, which says how large the difference plausibly is. But ten patients is a small sample, and some of the 1.58 hours is surely chance. So a different question is often asked first: are the data consistent with the two drugs being equally effective?
 
 A **hypothesis test** answers that question, and for these ten patients its answer is no. It asks whether a difference this large is the kind of thing chance alone would be expected to produce. This article is the course's home for the logic of a test and the $p$-value, and later articles build on it.
@@ -328,7 +330,7 @@ z = (128.88 - 126.36) / (20.12 / 25 ** 0.5)
 print(z, 2 * (1 - NormalDist().cdf(abs(z))))      # 0.626, 0.531
 ```
 
-`ttest_1samp` reports a two-sided $p$-value unless `alternative` is set; the side should come from the study's question, not from the result. Every number in this article is computed by `tools/experiments/applied-statistics/hypothesis-tests-for-a-mean.py` in the site's repository, which implements the $t$ distribution directly and was checked against scipy 1.17.1.
+`ttest_1samp` reports a two-sided $p$-value unless `alternative` is set; the side should come from the study's question, not from the result. The library's [[statistical-inference|Inferential Statistics in Python]] runs the same test with scipy on a sample from the NHANES adults, whose mean is known, and adds a permutation test. [[inference-for-proportions-and-means|Inference for Proportions and Means]] sets `ttest_1samp` beside statsmodels' `ttest_mean`, which agree on the answer but not on missing values or on what they return. Every number in this article is computed by `tools/experiments/applied-statistics/hypothesis-tests-for-a-mean.py` in the site's repository, which implements the $t$ distribution directly and was checked against scipy 1.17.1.
 
 ## References
 

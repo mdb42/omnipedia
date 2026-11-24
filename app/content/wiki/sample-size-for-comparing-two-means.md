@@ -5,6 +5,8 @@ tags: statistics, biostatistics, sample size, power, two-sample t test, study de
 topic: comparison-of-two-means
 ---
 
+For two independent groups and a two-sided test at level $\alpha$ with power $1 - \beta$, each group needs $n = [(z_{1-\alpha/2} + z_{1-\beta})/(\mu_1 - \mu_2)]^2(\sigma_1^2 + \sigma_2^2)$; with equal standard deviations and 80% power that is about $16(\sigma/(\mu_1 - \mu_2))^2$ per group, twice the one-sample total. For 5 mm Hg in adults aged 60 and over ($\sigma = 21.0$ mm Hg) the exact noncentral $t$ answer is 279 per group, one more than the $z$ formula, and NHANES simulation confirmed power 0.801. Groups sized in proportion to their standard deviations minimize the total (about 6% saved for the NHANES age groups); a $k$:1 allocation inflates it by $(1 + k)^2/(4k)$; a paired design needs $(1 - \rho)$ times one arm, 50 patients against 456 for Student's sleep trial.
+
 [[power-and-sample-size-for-a-mean|Power and Sample Size for a Test of a Mean]] planned a study of adults aged 60 and over that would compare their mean systolic blood pressure with a known value, the mean of all adults. It found that 141 people give an 80% chance of detecting a difference of 5 mm Hg. Most clinical questions are not like that. A trial of a blood pressure drug compares a treated group with a control group, and neither group's mean is known in advance. Both have to be estimated, and both estimates carry error. How many older adults would such a trial need for the same 5 mm Hg?
 
 About four times as many. For two independent groups with equal standard deviations, each group needs about twice as many subjects as the one-sample study needs in total: 279 per group, 558 in all, against 141. This article derives that answer and the choices that change it.
@@ -102,7 +104,7 @@ Sample size per group for the two-sided pooled $t$-test at $\alpha = 0.05$, by t
 | 0.75 | 28 | 29 | 38 | 39 |
 | 1.00 | 16 | 17 | 22 | 23 |
 
-The total study is twice each entry. Compared with the one-sample table of the earlier article (8 at a standardized difference of 1, 197 at 0.2, for 80% power), each entry is about double.
+The total study is twice each entry. The standardized difference is the population value of the effect size $d$ of [[effect-sizes|Effect Sizes and Standardized Differences]], which puts the NHANES difference between men and women at about a tenth of a standard deviation, below the smallest row of this table. Compared with the one-sample table of the earlier article (8 at a standardized difference of 1, 197 at 0.2, for 80% power), each entry is about double.
 
 So far both groups were alike. The next three sections take groups that differ: in spread, in size, and in whether they are separate groups at all.
 

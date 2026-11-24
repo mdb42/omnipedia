@@ -5,6 +5,8 @@ tags: abstract algebra, groups, normal subgroups, quotient groups, factor groups
 topic: cosets-and-quotient-groups
 ---
 
+A subgroup $N$ of a group $G$ is normal when $gNg^{-1} \subseteq N$ for every $g \in G$, which is equivalent to $gNg^{-1} = N$ and to $gN = Ng$ for every $g$. The coset product $(aN)(bN) = abN$ is well defined exactly when $N$ is normal. The cosets then form the quotient group $G/N$, of order $\lvert G \rvert / \lvert N \rvert$ when $G$ is finite, and $a \mapsto aN$ is a homomorphism onto it with kernel $N$. So the normal subgroups are exactly the kernels of homomorphisms. Every subgroup of an abelian group, and every subgroup of index 2, is normal; $\{1, r^4, s, r^4 s\}$ in $D_8$ is not. Examples include $\mathbb{Z}/n\mathbb{Z} = \mathbb{Z}_n$, $S_n/A_n$ of order 2, and the even moves of the Rubik's cube: a scramble of 25 quarter turns needs an odd number of quarter turns to solve.
+
 The integers modulo $n$ were built by adding congruence classes through their representatives: $[a] + [b] = [a + b]$. The rule makes sense because the answer does not depend on which representatives are chosen. The [[quotient-rings|quotient ring]] $R/I$ was built the same way from the cosets of an ideal. For a group $G$ and a subgroup $H$, the cosets $aH$ of [[lagranges-theorem|the previous article]] invite the same construction, with the rule
 
 $$(aH)(bH) = abH.$$

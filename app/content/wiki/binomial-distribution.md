@@ -5,6 +5,8 @@ tags: statistics, biostatistics, probability, Bernoulli trials, binomial distrib
 topic: theoretical-probability-distributions
 ---
 
+The number of successes in $n$ independent trials with a common success probability $p$ has the binomial distribution, $P(X = x) = \binom{n}{x}p^x(1 - p)^{n - x}$, derived here by counting, with mean $np$ and variance $np(1 - p)$, each proved two ways. For 10 adults drawn with replacement from NHANES 2017 to 2018, where the share obese is $p = 0.4110$, the count has mean 4.110 and standard deviation 1.5559, and 4 is its most likely value. When the conditions fail, the mean survives and the variance does not. Unequal probabilities fixed in advance shrink the variance; dependence inflates it. An adult's three blood pressure readings vary 2.670 times as much as the binomial allows, and drawing 10 adults from one survey location multiplies the variance by 1.239.
+
 Draw 10 adults at random, with replacement, from the 5,107 adults of the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 used in the [[probability|Probability]] unit, and count how many are obese. Of those adults, 2,099 have a body mass index of 30 or more, a share of $p = 0.4110$. The count could be anything from 0 to 10. A count of 4 is the most likely single value, with probability 0.2502. A count of 7 or more has probability 0.0634, and none at all, 0.0050. Where do such numbers come from, and do they still hold when the people counted are not independent of each other?
 
 The count is a **random variable**, a number determined by the outcome of a random experiment. The list of its possible values with their probabilities is its **distribution**. The **binomial distribution** is the distribution of the number of successes in a fixed number of independent trials with the same probability of success. It answers the first question exactly. The answer to the second is that only the mean still holds. When the people counted are not independent, the average count is unchanged, and every other number above changes: the last section of the article proves it and measures it on NHANES.
@@ -84,7 +86,7 @@ Questions about ranges are answered by adding rows or by subtracting values of t
 
 The complement rule makes "at least one" easy: $P(X \ge 1) = 1 - P(X = 0) = 1 - 0.5890^{10} = 0.9950$.
 
-Does the formula match the population itself? The script drew 100,000 samples of 10 adults with replacement for each of 30 random seeds. The share of samples with exactly 4 obese adults had median 0.2502 across the seeds (interquartile range 0.2493 to 0.2508), matching the formula.
+Does the formula match the population itself? The script drew 100,000 samples of 10 adults with replacement for each of 30 random seeds. The share of samples with exactly 4 obese adults had median 0.2502 across the seeds (interquartile range 0.2493 to 0.2508), matching the formula. [[probability-fundamentals|Probability Fundamentals]] explains simulations of this kind in NumPy, from seeding the random generator to the Monte Carlo error that limits a simulated probability.
 
 **Example (counting the failures).** The number of adults among the 10 who are *not* obese is $10 - X$, and its distribution is $\text{Bin}(10, 0.5890)$, since each draw is a Bernoulli trial for "not obese" too, with success probability $1 - 0.4110$. Exactly 6 non-obese adults is the same event as exactly 4 obese ones, so its probability is again 0.2502. In general, if $X \sim \text{Bin}(n, p)$, then $n - X \sim \text{Bin}(n, 1 - p)$, directly from the formula:
 

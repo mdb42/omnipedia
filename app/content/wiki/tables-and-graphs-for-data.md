@@ -5,6 +5,8 @@ tags: statistics, biostatistics, descriptive statistics, frequency table, histog
 topic: describing-data
 ---
 
+A frequency table with relative and cumulative columns and a stated boundary convention is the source of most graphs. The type of variable decides the display: ordered bars for categories, a histogram for a measurement. For the 5,247 systolic pressures of NHANES 2017 to 2018, Sturges's rule gives 14 bins, Scott's 41 and Freedman and Diaconis's 59; only features that persist across widths are real. Unequal classes need the density scale, height $f_i/(n h_i)$, so that areas are shares. The empirical distribution function and the box plot need no bins. Tukey's fences flag 149 adults where a normal curve would flag about 37, mostly skewed tail rather than error. A bar axis starting at 0.50 turns a 1.15-fold difference into an eightfold one.
+
 A list of 5,247 blood pressures is complete and unreadable. Before anything is estimated or tested, the list has to be turned into something a person can take in. How do we compress thousands of values into one table or picture that shows what is there, without hiding real features or inventing false ones?
 
 The answer is a small set of standard displays. A **frequency table** counts how many values fall in each range, and a graph draws the same counts as lengths, areas or positions. Done well, a table or graph shows at a glance where the values are centered, how widely they spread, whether they are symmetric, whether a few are far from the rest, and how groups differ. Done carelessly, it can hide all of that or invent features that are not there.
@@ -98,7 +100,7 @@ The last two widths shrink like $n^{-1/3}$. So more data allow narrower bins, bu
 
 **Example (doubling the sample under Sturges's rule).** Had the survey examined twice as many adults, Sturges's rule would give one more bin, whatever their distribution. Doubling $n$ adds exactly 1 to $\log_2 n$, since $\log_2 2n = 1 + \log_2 n$. So the rule moves from 13.36 to 14.36 and rounds up to 15.
 
-For these data, the moderate choices, 14 to 41 bins, all tell the same story: a single peak between 110 and 125 mm Hg and a long right tail. A useful habit is to draw a histogram at two or three widths and believe only the features that persist.
+For these data, the moderate choices, 14 to 41 bins, all tell the same story: a single peak between 110 and 125 mm Hg and a long right tail. A useful habit is to draw a histogram at two or three widths and believe only the features that persist. A kernel density estimate trades the bin width for a bandwidth that plays the same role; the library's [[visualizing-one-feature|Visualizing Data with One Feature]] writes it out, with violin and strip plots that show clusters a box plot hides.
 
 ### Unequal classes and the density scale
 
@@ -203,11 +205,11 @@ The association is clear but loose: at every age the pressures are widely scatte
 
 $$r = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_i (x_i - \bar{x})^2 \, \sum_i (y_i - \bar{y})^2}},$$
 
-a number between $-1$ and 1. Its properties, and the least-squares line through a scatter plot, are developed in [[simple-linear-regression|Simple Linear Regression]], which is the home of the definition.
+a number between $-1$ and 1. Its properties, and the least-squares line through a scatter plot, are developed in [[simple-linear-regression|Simple Linear Regression]], which is the home of the definition. [[correlation-coefficients|Correlation: Pearson, Spearman and Kendall]] proves its bounds and gives the rank correlations of Spearman and Kendall, which measure how consistently one variable rises with the other rather than how closely the points follow a line.
 
 **Example (a correlation is not a slope).** The value $r = 0.487$ does not mean that systolic pressure rises by about 0.487 mm Hg per year of age. The correlation coefficient has no units, and it does not change if age is measured in months or pressure in kilopascals. To see why, replace every $x_i$ by $a + b x_i$ with $b > 0$. The mean becomes $a + b\bar{x}$, so every deviation $x_i - \bar{x}$ is multiplied by $b$. The numerator of $r$ is multiplied by $b$, and so is the denominator, since $\sqrt{b^2} = b$. The same holds for a change of units in $y$. If $b < 0$, as when a scale is reversed, the numerator is still multiplied by $b$ but the denominator by $\sqrt{b^2} = |b|$, so $r$ changes sign and keeps its size. In general, changing $x$ to $a + bx$ and $y$ to $c + dy$, with $b$ and $d$ not zero, multiplies $r$ by the sign of $bd$. So $r$ measures how tightly the points cluster around a line, not how steep the line is. The steepness, in mm Hg per year, is the slope of the regression line.
 
-The plot also shows a recording artifact. The dense column at 80 years is the 350 adults aged 80 and over, all recorded as 80. A regression of pressure on age that ignored this would treat a 95-year-old as 80.
+The plot also shows a recording artifact. The dense column at 80 years is the 350 adults aged 80 and over, all recorded as 80. A regression of pressure on age that ignored this would treat a 95-year-old as 80. The jitter in the figure is one remedy for points that coincide; the library's [[visualizing-multiple-features|Visualizing Data with Multiple Features]] measures how often they do in these data and compares jitter, transparency and hexagonal binning, along with scatterplot matrices for more than two variables.
 
 ## Line graphs
 
@@ -236,6 +238,8 @@ Other common distortions follow the same logic:
 - a pictogram that scales an icon in both height and width turns a doubling of the value into a fourfold area;
 - bars and pies drawn in three dimensions add depth and perspective that stand for no value, so the drawn sizes no longer follow the encoding rule;
 - two vertical scales on one chart can each be stretched or shifted independently, so any two lines can be made to appear to move together.
+
+The library's [[data-visualization-best-practices|Best Practices for Visualizing Data]] gives the experimental evidence behind such rules, Cleveland and McGill's ranking of the judgments a chart asks of its reader, from position on a common scale down to angle and area, and adds rules for color.
 
 ## Choosing a display
 

@@ -67,7 +67,7 @@ where capital letters again mark quantities that are random before the sample is
 
 ## The t distribution
 
-Here is the plan of the derivation, before the details. The ratio $T$ is the familiar $z$ pivot with $\sigma$ replaced by $S$. We will write it as a standard normal variable divided by a random "correction factor" $S/\sigma$. If we know the distribution of that factor, and know it is independent of the numerator, the distribution of $T$ follows. Three facts about normal samples supply exactly that. They are stated here and proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]].
+Here is the plan of the derivation, before the details. The ratio $T$ is the familiar $z$ pivot with $\sigma$ replaced by $S$. We will write it as a standard normal variable divided by a random "correction factor" $S/\sigma$. If we know the distribution of that factor, and know it is independent of the numerator, the distribution of $T$ follows. Three facts about normal samples supply exactly that. They are stated here and proved in [[chi-squared-and-t-distributions|The Chi-Squared and t Distributions]]. [[normal-sampling-theory|Sampling Distributions from the Normal: Chi-Squared, t and F]] generalizes them to projections of a normal vector onto perpendicular subspaces (Cochran's theorem), which also yield the $F$ distribution.
 
 Suppose $X_1, \dots, X_n$ are independent draws from a normal population with mean $\mu$ and standard deviation $\sigma$, with $n \ge 2$. Let $\bar{X}$ be their mean and $S^2$ their sample variance (with divisor $n - 1$). A **chi-squared distribution with $\nu$ degrees of freedom**, written $\chi^2_\nu$, is the distribution of a sum of the squares of $\nu$ independent standard normal variables. Then:
 

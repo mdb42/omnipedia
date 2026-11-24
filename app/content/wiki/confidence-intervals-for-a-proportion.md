@@ -5,6 +5,8 @@ tags: statistics, biostatistics, confidence intervals, proportions, Wald interva
 topic: inference-on-proportions
 ---
 
+For a binomial count of $x$ events in $n$ trials, the exact coverage of the textbook (Wald) interval $\hat{p} \pm z_{1-\alpha/2}\sqrt{\hat{p}(1-\hat{p})/n}$ falls short of its stated level. At the NHANES young-adult hypertension prevalence, $p = 0.2294$, the nominal 95% interval covers 91.09% of samples of 40 and 82% at $n = 13$. Averaged over $p$ at $n = 40$ it covers 89%, and for any fixed $n$ its coverage tends to zero as $p$ nears 0 or 1. Wilson's score interval, derived by inverting the $z$ test, covers close to 95% across nearly all $p$ at almost the same length. The Agresti–Coull interval always contains Wilson's. The Clopper–Pearson interval never covers less than 95% but is about 9% longer at $n = 40$. With no events, $1 - \alpha^{1/n} \approx 3/n$ is the one-sided 95% upper bound.
+
 A random sample of 40 adults aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 contains 10 with hypertension, a sample proportion of $\hat{p} = 10/40 = 0.250$. The interval taught in nearly every introductory text is
 
 $$\hat{p} \pm z_{1-\alpha/2}\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} = 0.250 \pm 1.96 \times 0.0685 = (0.116,\ 0.384).$$
@@ -354,7 +356,7 @@ def coverage(lower, upper, n, p):
                if lower(x, n) <= p <= upper(x, n))
 ```
 
-Every number in this article is computed by `tools/experiments/applied-statistics/confidence-intervals-for-a-proportion.py` in the site's repository. Its Wilson and Clopper–Pearson limits agree with scipy's `binomtest(...).proportion_ci` to within $10^{-12}$, and its coverage calculation reproduces the published values above.
+Every number in this article is computed by `tools/experiments/applied-statistics/confidence-intervals-for-a-proportion.py` in the site's repository. Its Wilson and Clopper–Pearson limits agree with scipy's `binomtest(...).proportion_ci` to within $10^{-12}$, and its coverage calculation reproduces the published values above. Library defaults are not always the recommended interval: [[inference-for-proportions-and-means|Inference for Proportions and Means]] finds that the interval function in statsmodels returns the Wald interval unless another method is named.
 
 ## References
 

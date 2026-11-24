@@ -5,6 +5,8 @@ tags: abstract algebra, number theory, greatest common divisor, Euclidean algori
 topic: arithmetic-in-the-integers
 ---
 
+For integers $a$ and $b$, not both zero, the Euclidean algorithm finds $\gcd(a, b)$ as the last nonzero remainder of repeated division. It is correct because $a = bq + r$ gives the pairs $a, b$ and $b, r$ the same common divisors. By Lamé's bound it needs at most five times as many divisions as the smaller number has decimal digits, and consecutive Fibonacci numbers are the worst case. Run backwards, it gives Bezout's identity $\gcd(a, b) = au + bv$, here $91 = 1729 \cdot (-4) + 1001 \cdot 7$ after five divisions. Consequences proved here: the combinations of $a$ and $b$ are exactly the multiples of the gcd; every common divisor divides the gcd; if $a \mid bc$ and $\gcd(a, b) = 1$ then $a \mid c$; and $ax + by = c$ has integer solutions exactly when $\gcd(a, b) \mid c$.
+
 A rectangular floor measures 1729 by 1001 units, and it is to be covered by square tiles, all of the same size, with no cutting. What is the largest tile that works?
 
 A square of side $s$ fits exactly along both edges when $s$ divides both 1729 and 1001. So the largest tile has side equal to the **greatest common divisor** of the two numbers. Listing divisors finds it:
@@ -335,6 +337,7 @@ The first cases are $7^2 - 1 = 48 = 6 \cdot 8$ and $7^3 - 1 = 342 = 6 \cdot 57$.
 
 - Euclid's lemma, that a prime dividing a product divides one of the factors, is the cancellation theorem with $a$ prime, and it is what makes [[fundamental-theorem-of-arithmetic|factorization into primes unique]]. The least common multiple is treated there as well, through prime factorizations.
 - Bezout's identity with $\gcd(a, n) = 1$ produces inverses in arithmetic modulo $n$, and the linear equations above become linear congruences ([[congruence-modulo-n]], [[units-and-zero-divisors-in-zn]]).
+- For relatively prime moduli $m$ and $n$, Bezout's identity $ms + nt = 1$ splits 1 into a multiple of $m$ and a multiple of $n$, and so solves two congruences at once: the [[chinese-remainder-theorem|Chinese remainder theorem]].
 - Polynomials with coefficients in a field have a division algorithm, so they have a Euclidean algorithm and a Bezout identity of their own ([[polynomial-division-algorithm]]).
 
 ## What we have learned

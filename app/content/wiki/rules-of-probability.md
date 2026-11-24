@@ -5,6 +5,8 @@ tags: statistics, biostatistics, probability, axioms of probability, sample spac
 topic: probability
 ---
 
+From three axioms (nonnegativity, $P(S) = 1$ and additivity over mutually exclusive events) this article proves the complement rule, monotonicity, the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, inclusion–exclusion for any number of events, and Boole's inequality $P(\bigcup A_i) \le \sum P(A_i)$, which underlies the Bonferroni correction. It defines independence by $P(A \cap B) = P(A)\,P(B)$, shows that pairwise independence does not imply mutual independence, and proves that mutually exclusive events of positive probability are never independent. The rules hold for any probability, however its numbers are obtained. Among 5,107 NHANES adults, a share of 0.708 have hypertension, obesity or diagnosed diabetes, not the naive sum 1.108, and hypertension and diabetes occur together 1.45 times as often as independence predicts.
+
 Of the 5,107 adults in this unit's NHANES population, 2,783 have hypertension, 2,099 are obese and 777 have been told by a doctor that they have diabetes. Choose one of them at random. What is the chance that the person has at least one of the three conditions? It is 0.708, and it is not the sum of the three shares.
 
 Adding the three shares gives $0.545 + 0.411 + 0.152 = 1.108$. That cannot be a probability. The sum counts the 1,356 obese adults with hypertension twice, and the 361 adults with all three conditions three times. Counting each adult once gives 3,617, a probability of 0.708. The correction for the overlaps is the inclusion–exclusion rule. It is one of a handful of rules that follow from three short statements, the **axioms of probability**.
@@ -51,7 +53,7 @@ How fast does it close in? Over 30 independent sequences of draws, the median di
 
 **Example (a hundred times the draws).** After 10,000 draws, a hundred times as many, the running share is about a tenth as far from 0.5449 as after 100 draws, not a hundredth. In this experiment the median distance was 0.0085 after 1,000 draws and 0.003 after 10,000. It shrinks roughly in proportion to $1/\sqrt{n}$, the rate that the standard error $\sqrt{p(1-p)/n}$ of [[normal-approximation-to-the-binomial|the normal approximation]] predicts. A hundred times the draws buys only ten times the accuracy.
 
-These distances are results of one seeded experiment. The general statement of the convergence is the law of large numbers: for every margin $\varepsilon > 0$, the probability that the share after $n$ independent draws differs from $P(A)$ by more than $\varepsilon$ tends to 0 as $n$ grows. It is not proved in this article, because its statement needs the random variables of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]. [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] proves it from Chebyshev's inequality, as Grinstead and Snell (1997, §8.1, Theorem 8.2) do. [[laws-of-large-numbers|The Laws of Large Numbers]] proves stronger versions, among them one in which the share converges to $P(A)$ with probability 1.
+These distances are results of one seeded experiment. The general statement of the convergence is the law of large numbers: for every margin $\varepsilon > 0$, the probability that the share after $n$ independent draws differs from $P(A)$ by more than $\varepsilon$ tends to 0 as $n$ grows. It is not proved in this article, because its statement needs the random variables of [[random-variables-expectation-and-variance|Random Variables, Expectation and Variance]]. [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] proves it from Chebyshev's inequality, as Grinstead and Snell (1997, §8.1, Theorem 8.2) do. [[laws-of-large-numbers|The Laws of Large Numbers]] proves stronger versions, among them one in which the share converges to $P(A)$ with probability 1. The statement above is convergence in probability, one of the four modes of convergence that [[proof-of-the-central-limit-theorem|Convergence in Distribution and the Proof of the Central Limit Theorem]] defines and compares, with every implication between them proved.
 
 Neither interpretation serves as a definition for every case. Many events have no equally likely outcomes, and many cannot be repeated. Modern probability therefore defines a probability by the properties it must have, and lets either interpretation, or a model, supply the numbers.
 
@@ -298,7 +300,7 @@ The dice give the same lesson: "sum 7" and "doubles" are mutually exclusive, eac
 
 ## A note on the population
 
-The probabilities in this article are exact proportions of a finite list of 5,107 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's [[survey-weights|sampling weights]], which this course sets aside, as the earlier units did. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
+The probabilities in this article are exact proportions of a finite list of 5,107 examined adults, which is what makes it possible to check every rule by counting. They are not estimates for the United States. NHANES deliberately oversamples some groups, and national estimates require the survey's [[survey-weights|sampling weights]], which this course sets aside, as the earlier units did. [[data-collection-and-sampling|Data Collection and Sampling]] describes the survey's stratified, clustered design and the groups it samples at higher rates. The rules themselves do not depend on this: they hold for any probability, whether it comes from counting a finite population, from a model or from long-run frequency.
 
 ## Summary
 
@@ -421,7 +423,7 @@ H, O, D, HO, HD, OD, HOD, N = 2783, 2099, 777, 1356, 615, 432, 361, 5107
 print((H + O + D - HO - HD - OD + HOD) / N)            # 0.7082
 ```
 
-Every number in this article is computed by `tools/experiments/applied-statistics/rules-of-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`.
+Every number in this article is computed by `tools/experiments/applied-statistics/rules-of-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`. [[probability-fundamentals|Probability Fundamentals]] checks the same rules in pandas, with events as Boolean masks on a table, and shows how missing values can silently turn into "not obese."
 
 ## References
 

@@ -5,6 +5,8 @@ tags: abstract algebra, equivalence relations, partitions, sets, rational number
 topic: congruence-and-modular-arithmetic
 ---
 
+An equivalence relation is reflexive, symmetric and transitive, and none of the three properties follows from the other two: on the integers, $a \le b$, $\lvert a - b \rvert \le 1$ and $ab > 0$ each have exactly two. This article proves that the classes of an equivalence relation partition the set, that $a \sim b$ exactly when $[a] = [b]$, and that every partition comes from exactly one equivalence relation. On a four-element set, 15 of the 65,536 relations are equivalence relations, matching its 15 partitions. The rational numbers are built as classes of integer pairs $(a, b)$ with $b \neq 0$ under $ad = bc$, each class holding exactly one pair in lowest terms with $b > 0$. A rule on classes defines something only if it is well defined: fraction arithmetic is, "the numerator" is not.
+
 Sort the integers from 1 to 12 by how many positive divisors they have:
 
 | Number of divisors | Integers from 1 to 12 |

@@ -5,6 +5,8 @@ tags: statistics, biostatistics, descriptive statistics, levels of measurement, 
 topic: describing-data
 ---
 
+A variable's type (nominal, ordinal, discrete or continuous) decides which summaries describe it faithfully. Nominal codes are names: only counts, shares and the mode survive relabeling, and the mean of the NHANES 2017 to 2018 race codes is 3.509 or 2.550 for the same 5,247 adults, by the labels chosen. A 0/1 code is the exception: its mean is a proportion. For ordinal ratings, two groups' mean codes are ordered alike under every increasing coding exactly when one group's cumulative shares lie on or above the other's at every category. Where they cross, as for self-rated health at ages 60 to 69 against 70 and over, the coding decides. Counts and measurements support means, but top-coding and recording rules affect a mean more than a median.
+
 Here is one line of a health survey, the record of a man examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018:
 
 | Variable | Recorded value |
@@ -33,7 +35,7 @@ The examples in this unit use the 5,247 adults aged 18 and over who were examine
 - height, weight and BMI from the examination (BMX_J);
 - an answer to the question "Would you say your health in general is ...", with the choices excellent, very good, good, fair and poor (variable HUQ010 in HUQ_J).
 
-All come from the National Center for Health Statistics (2020). As in the rest of the course, these adults are treated as a complete population to be described. NHANES is itself a weighted national sample, and nothing here is an estimate for the United States.
+All come from the National Center for Health Statistics (2020). As in the rest of the course, these adults are treated as a complete population to be described. NHANES is itself a weighted national sample, and nothing here is an estimate for the United States. The library's [[data-collection-and-sampling|Data Collection and Sampling]] describes the survey's four-stage design and shows that its unweighted hypertension prevalence, 54.7%, differs from the weighted national figure of 48.2%; [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] proves why weighting by inverse inclusion probabilities gives unbiased estimates.
 
 A **variable** is a characteristic recorded for each member of a group, and its values over the group are the **data**. The question this article asks of each variable is what its numbers can be trusted to say. We start with the variable whose numbers say the least.
 
@@ -80,7 +82,7 @@ What they do not carry is distance. Nothing says that the step from "excellent" 
 | 4 Fair | 1,095 | 0.2089 | 0.9601 |
 | 5 Poor | 209 | 0.0399 | 1.0000 |
 
-These are the 5,242 adults who gave a rating; five refused or did not know. Because the categories are ordered, a **cumulative share** makes sense: 37.75% rated their health very good or better, and 75.12% good or better.
+These are the 5,242 adults who gave a rating; five refused or did not know. Those answers are stored as further numeric codes, which must be set to missing before any summary; the library's [[cleaning-data|Cleaning Data]] treats such special codes. Because the categories are ordered, a **cumulative share** makes sense: 37.75% rated their health very good or better, and 75.12% good or better.
 
 So does the **median**, the category that contains the middle person. The 50% point is crossed in "Good", so the median rating is good. Percentiles in general are meaningful for ordinal data, because they depend only on the order of the values.
 
@@ -326,7 +328,7 @@ health = pd.Categorical.from_codes(codes - 1, categories=levels, ordered=True)
 pd.Series(health).value_counts(sort=False)   # counts in category order
 ```
 
-Here `codes` holds the survey's values 1 to 5. Every number in this article is computed by `tools/experiments/applied-statistics/types-of-numerical-data.py` in the site's repository, which downloads the NHANES files it uses from the CDC and checks their checksums.
+Here `codes` holds the survey's values 1 to 5. The library's [[descriptive-statistics|Summarizing Data with pandas]] shows what `describe()` and `value_counts()` report for categorical columns and which defaults change the answers. Every number in this article is computed by `tools/experiments/applied-statistics/types-of-numerical-data.py` in the site's repository, which downloads the NHANES files it uses from the CDC and checks their checksums.
 
 ## References
 

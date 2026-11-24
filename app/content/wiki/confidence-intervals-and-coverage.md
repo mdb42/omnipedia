@@ -5,6 +5,8 @@ tags: statistics, biostatistics, confidence intervals, coverage, sampling distri
 topic: confidence-intervals
 ---
 
+For $n$ independent draws from a population with known standard deviation $\sigma$, the interval $\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}$ contains the mean $\mu$ with probability $1 - \alpha$: exactly for a normal population, approximately for other populations once $n$ is large enough. The probability belongs to the method, not to any one computed interval. On the systolic blood pressures of 5,247 NHANES adults (mean 126.36 mm Hg, $\sigma$ 20.12, skewness 1.04), 30 runs of 10,000 samples gave median coverage 0.9511 for 95% intervals at $n = 25$, 0.9524 at $n = 5$, and 0.9892 for 99% intervals. No margin of error protects against a biased sample: sampling only adults aged 60 and over cut coverage of the all-adult mean to 0.274. Correlated observations also make the interval too narrow.
+
 A health department wants to know the average systolic blood pressure of the adults it serves. It cannot measure everyone, so it measures a random sample of 25 and finds a mean of 128.9 mm Hg. That is its best single guess. It is also almost certainly wrong: another 25 adults would have given a different mean. So the useful question is not "what is the average?" but "how far from the average could this guess be?"
 
 The standard answer is a **confidence interval**: a range computed from the sample, such as 121.0 to 136.8 mm Hg, reported with a **confidence level**, such as 95%. This article is about what that pair of numbers means. The 95% is easy to state and easy to misread, so we will not take it on trust. We will check it.
@@ -19,7 +21,7 @@ To check a method of estimation, we need a case where the answer is known. The N
 
 In the 2017 to 2018 cycle, 5,247 adults aged 18 and over had at least one of the three systolic readings. Averaging each adult's available readings gives one value per person. This article treats those 5,247 values as a complete **population**.
 
-That is a teaching device. NHANES is itself a sample, designed so that national estimates use sampling weights, and nothing here estimates national blood pressure. What matters is that this population is real, it is not a textbook bell curve, and its mean is known exactly.
+That is a teaching device. NHANES is itself a sample, designed so that national estimates use sampling weights, and nothing here estimates national blood pressure. [[data-collection-and-sampling|Data Collection and Sampling]] describes NHANES's stratified four-stage design and shows that its unweighted hypertension prevalence, 0.5475, differs from the weighted national estimate, 0.4822. [[survey-weights|Survey Weights and the Horvitz–Thompson Estimator]] proves why weighting each sampled person by the inverse of their inclusion probability gives unbiased estimates. What matters is that this population is real, it is not a textbook bell curve, and its mean is known exactly.
 
 | Population summary | Value |
 |---|---|
@@ -44,7 +46,7 @@ How $\bar{X}$ varies over repeated samples is its [[sampling-distribution-of-the
 
 For samples of 25 from the blood pressure population, the standard error is $\sigma/\sqrt{25} = 20.125/5 = 4.025$ mm Hg ($\sigma$ is 20.125 to three decimals; the table rounds it to 20.12). Sample means are five times less spread out than individual adults.
 
-The figure shows this directly. The script drew 10,000 samples of 25 (with replacement, so the draws are independent) and recorded each mean. The means averaged 126.31 mm Hg with a standard deviation of 4.009, against the theoretical 126.36 and 4.025. Their histogram is close to symmetric even though the population is not.
+The figure shows this directly. The script drew 10,000 samples of 25 (with replacement, so the draws are independent) and recorded each mean. The means averaged 126.31 mm Hg with a standard deviation of 4.009, against the theoretical 126.36 and 4.025. Their histogram is close to symmetric even though the population is not. [[statistical-inference|Inferential Statistics in Python]] repeats the check on 5,182 NHANES adults with samples drawn without replacement, where the standard error carries the extra factor $\sqrt{(N-n)/(N-1)}$.
 
 {{figure: sampling-distribution.svg | Top: systolic blood pressure of the 5,247 NHANES adults, skewed to the right with a standard deviation of 20.1 mm Hg. Bottom: the means of 10,000 random samples of 25 from the same population, on the same axis. Notice how much narrower the bottom histogram is (standard deviation 4.0 mm Hg) and how much more symmetric. That narrow, nearly normal spread is what the interval is built from.}}
 
@@ -167,7 +169,7 @@ The median coverage over 30 runs was 0.274. A normal approximation predicts 0.26
 
 Results were long reported as an estimate plus or minus a multiple of its "probable error", the half-width of a 50% interval for a normal distribution. Student's 1908 paper, which introduced the $t$ distribution, is titled "The probable error of a mean" and still states its results that way.
 
-Confidence intervals in the modern sense were proposed by Jerzy Neyman (1937), for exactly the property this article has checked by simulation: computed repeatedly in valid applications, 95% intervals contain the true value 95% of the time on average (Greenland et al., 2016). Their competitor, the Bayesian interval, does give a probability for the parameter, at the cost of a prior distribution. Much of the confusion that Greenland et al. (2016) catalog comes from reading one kind of interval as if it were the other.
+Confidence intervals in the modern sense were proposed by Jerzy Neyman (1937), for exactly the property this article has checked by simulation: computed repeatedly in valid applications, 95% intervals contain the true value 95% of the time on average (Greenland et al., 2016). Their competitor, the Bayesian interval, does give a probability for the parameter, at the cost of a prior distribution. [[credible-intervals|Credible Intervals and How They Differ from Confidence Intervals]] proves that a credible interval has its stated probability only on average over the prior, and shows that for a normal mean the flat-prior interval coincides with the $t$ interval. Much of the confusion that Greenland et al. (2016) catalog comes from reading one kind of interval as if it were the other.
 
 ## Worked problems
 

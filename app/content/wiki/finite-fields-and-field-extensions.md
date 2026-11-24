@@ -5,6 +5,8 @@ tags: abstract algebra, fields, finite fields, extension fields, irreducible pol
 topic: polynomial-congruence-and-field-extensions
 ---
 
+For a field $F$ and a nonconstant $p(x) \in F[x]$, the ring $F[x]/(p(x))$ is a field exactly when $p(x)$ is irreducible, and exactly when it is an integral domain; inverses come from Bezout's identity. The field then extends $F$ and contains a root of $p$, the class $\alpha = [x]$ (Kronecker's theorem), so every nonconstant polynomial has a root, and splits into linear factors, in some extension field. Over $\mathbb{Z}_p$ an irreducible of degree $n$ gives a field with $q = p^n$ elements, in which $a^q = a$ for every $a$ and $x^q - x$ is the product of $x - c$ over all elements $c$. Worked cases are two nine-element fields with an explicit isomorphism between them and the 256-element field of AES. That finite fields have exactly the prime-power sizes is cited, not proved.
+
 The squares of the elements of $\mathbb{Z}_3$ are $0^2 = 0$, $1^2 = 1$ and $2^2 = 4 = 1$, so the equation $x^2 = 2$ has no solution in $\mathbb{Z}_3$: there is no square root of 2. In $\mathbb{Z}_7$ there is one, since $3^2 = 9 = 2$, but $\mathbb{Z}_3$ is what it is. Can it be enlarged to a field in which 2 does have a square root, in the way that $\mathbb{R}$ is enlarged to $\mathbb{C}$ to give $-1$ a square root? It can, and this article constructs the field.
 
 The [[polynomial-quotient-rings|previous article]] supplies a candidate. In $\mathbb{Z}_3[x]$ the polynomial $x^2 - 2$ is the same as $x^2 + 1$, since $-2 = 1$, and in the ring

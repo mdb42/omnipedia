@@ -5,6 +5,8 @@ tags: statistics, biostatistics, confidence intervals, one-sided bounds, sample 
 topic: confidence-intervals
 ---
 
+A one-sided $1 - \alpha$ confidence bound puts all of $\alpha$ in one tail: $\mu \ge \bar{x} - t_{n-1,\,1-\alpha}\,s/\sqrt{n}$, or with $z_{1-\alpha}\,\sigma/\sqrt{n}$ when $\sigma$ is known. It equals one end of the $1 - 2\alpha$ two-sided interval, is exact for a normal population, and excludes $\mu_0$ exactly when the one-sided test rejects. For Student's sleep data the 95% lower bound is 0.867 hours. Choosing the side after seeing the data makes a "95%" bound miss 10% of the time when $\mu$ equals the reference value. A half-width $E$ needs $n = (z_{1-\alpha/2}\,\sigma/E)^2$, rounded up and iterated with $t$: 26 patients for $\pm 0.5$ hours of sleep. Under normality only 0.556 of such trials reach that width; 90% assurance needs 34.
+
 Some questions about a mean have only one interesting direction. A trial of a sleeping drug wants to know how much sleep the drug adds at the least; that it might add a great deal is welcome, but not the point. A safety study of a contaminant wants to know how high the average exposure could be; a low value needs no warning.
 
 A two-sided interval answers both directions at once, and so it spends half its error allowance on the side nobody asked about. Can we spend all of it on the side that matters? A **one-sided confidence bound** does exactly that.
@@ -127,7 +129,7 @@ Two features of the formula govern every study budget.
 - **The sample size grows with the square of $\sigma/E$.** Halving the margin of error quadruples the sample.
 - **It does not depend on the size of the population.** A survey of a city and a survey of a country need the same $n$ for the same precision, provided the sample is a small fraction of the population.
 
-The second can seem surprising. It follows from the [[sampling-distribution-of-the-mean|sampling distribution of the mean]]: the standard error $\sigma/\sqrt{n}$ involves the sample size, not the population size, once the sample is a small share of the whole.
+The second can seem surprising. It follows from the [[sampling-distribution-of-the-mean|sampling distribution of the mean]]: the standard error $\sigma/\sqrt{n}$ involves the sample size, not the population size, once the sample is a small share of the whole. When it is not, a sample drawn without replacement has standard error $(\sigma/\sqrt{n})\sqrt{(N-n)/(N-1)}$ for a population of $N$, smaller than $\sigma/\sqrt{n}$; [[statistical-inference|Inferential Statistics in Python]] checks that formula by simulation on 5,182 NHANES adults.
 
 ### Planning a blood pressure survey
 

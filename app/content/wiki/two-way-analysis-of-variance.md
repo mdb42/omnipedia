@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, analysis of variance, two-w
 topic: analysis-of-variance
 ---
 
+With $r$ observations in each of the $ab$ cells of a two-factor layout, the total sum of squares splits exactly into parts for each factor, their interaction and within cells. The parts are perpendicular projections of the data, so for normal errors with a common variance each $F$ ratio has the $F$ distribution under its own null hypothesis, whatever the other effects. On 5 NHANES adults per age-by-sex cell, age group is significant ($F = 7.827$, $p = 0.0005$); sex ($p = 0.284$) and the interaction are not, though the population has an interaction that this design detects with probability 0.11. With equal cells, error rates stayed within one percentage point of 0.05 when cell variances differed fivefold; unequal cells break the partition.
+
 [[one-way-anova|One-Way Analysis of Variance]] compared the systolic blood pressures of four age groups in the NHANES survey of 2017 to 2018. Each of those adults is also a man or a woman, so the same blood pressures can be classified two ways at once. Does the gap between men and women depend on the age group? In a sample of 5 men and 5 women from each age group, the test built in this article finds no evidence that it does: the interaction of age group and sex has $F = 0.429$ on 3 and 32 degrees of freedom, $p = 0.733$.
 
 A **two-way analysis of variance** asks three questions of such data: whether the first factor matters, whether the second does, and whether the effect of one depends on the level of the other. It answers each with its own $F$ ratio, as the one-way analysis answers its single question.

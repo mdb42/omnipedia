@@ -5,6 +5,8 @@ tags: abstract algebra, polynomials, congruence, polynomial rings, equivalence r
 topic: polynomial-congruence-and-field-extensions
 ---
 
+For a field $F$ and a nonzero $p(x) \in F[x]$, $f(x) \equiv g(x) \pmod{p(x)}$ means that $p(x)$ divides $f(x) - g(x)$, or equivalently that $f$ and $g$ leave the same remainder on division by $p$. This article proves that congruence is an equivalence relation and that each class contains exactly one polynomial that is 0 or of degree less than $d = \deg p$, so a field with $q$ elements gives $q^d$ classes. Congruences can be added, multiplied, raised to powers and substituted into polynomials. A common factor $k$ cancels only down to the modulus $p/\gcd(k, p)$, and freely when $p$ is irreducible and does not divide $k$. Each proof is the integer proof with polynomials in place of integers. Examples include $(1 + \sqrt 2)^5 = 41 + 29\sqrt 2$ and $x^7 \equiv 1$ modulo $x^3 + x^2 + 1$ over $\mathbb{Z}_2$.
+
 What is $(1 + \sqrt{2})^5$, written exactly as a rational number plus a rational multiple of $\sqrt 2$? One way is to expand the binomial and simplify, using $\sqrt{2}^{\,2} = 2$ to replace every power of $\sqrt 2$. The bookkeeping is easier with a letter in place of $\sqrt 2$. Expanding $(1 + x)^5$ gives
 
 $$(1 + x)^5 = x^5 + 5x^4 + 10x^3 + 10x^2 + 5x + 1,$$

@@ -5,6 +5,8 @@ tags: evolutionary computation, neuroevolution, neural networks, competing conve
 topic: neuroevolution
 ---
 
+With the topology fixed, neuroevolution is ordinary parameter search: a 2-2-1 network is a point in $\mathbb{R}^9$, and the search needs a score, not a gradient. On XOR, with 30 seeds, a population of 150 and at most 45,000 evaluations, a genetic algorithm solved every run (median 840 evaluations), mutation alone solved 24 (the six failures stuck at fitness 9), and random search over $[-2, 2]^9$ solved all 30 (median 1,050). Crossover suffers from competing conventions: permuting and sign-flipping hidden units gives $n! \times 2^n$ genomes computing the same function, 8 for two units, and only 5 of the 16 one-point children of a solution and its permuted copy solve XOR. ESP's fixed neuron slots sidestep this, and on Atari gradient-free genetic algorithms were competitive with DQN and A3C.
+
 A neural network with two inputs, two hidden units and one output has nine adjustable numbers. Each hidden unit has two incoming weights and a bias, and the output has two weights and a bias. Fix that structure, and choosing the network is the same as choosing a point in nine-dimensional real space. A [[simple-genetic-algorithm|genetic algorithm]] can search that space like any other. It treats the nine numbers as a chromosome, scores each chromosome by how well its network performs, and breeds the better ones. Such a search never computes a gradient, and it still finds a network that computes XOR: in the experiment below it does so in all 30 seeded runs. Its weak point is crossover. Two good networks can compute the same function with their hidden units in a different order, and crossing them can destroy what both had.
 
 This is the oldest and simplest form of **neuroevolution**: a person chooses the network's topology, and evolution searches only its connection weights. In the traditional setup that Stanley and Miikkulainen (2002) describe, the topology is a single hidden layer, with every hidden unit connected to every input and every output. Evolution explores the weights through crossover of weight vectors and mutation of single networks. No gradient is needed, so the score can be anything measurable: how long a controller keeps a pole balanced, or how many points an agent earns in a game. Later articles in this unit build on two results from this one: the XOR task and its fitness trap, and the competing conventions problem.
@@ -13,7 +15,7 @@ First we ask why anyone would evolve weights instead of training them by gradien
 
 ## Why evolve weights
 
-Gradient descent with backpropagation needs two things: a differentiable loss, and a target for every output. Many problems supply neither. A controller for a robot or a simulated cart receives a single score at the end of an episode. There is no correct action to compare against at each time step. Neuroevolution needs only that score.
+Gradient descent with backpropagation needs two things: a differentiable loss, and a target for every output. Many problems supply neither. A controller for a robot or a simulated cart receives a single score at the end of an episode. There is no correct action to compare against at each time step. Neuroevolution needs only that score. [[multilayer-perceptron|The Multilayer Perceptron]] derives backpropagation and shows what it requires: a loss to differentiate and a target for every training example.
 
 Montana and Davis (1989) gave two more reasons. Backpropagation cannot handle discontinuous transfer functions or discontinuous error criteria, and an evolutionary search does not care about either. They also argued that gradient search tends to become trapped in local minima of the error surface.
 
@@ -32,13 +34,13 @@ This article covers the first. [[neat-augmenting-topologies|NEAT]] and [[evoluti
 
 XOR is the classic test because a network without hidden units cannot compute it. No single weighted sum of $x_1$ and $x_2$ separates the inputs $(0,1)$ and $(1,0)$ from $(0,0)$ and $(1,1)$.
 
-**Why no single unit computes XOR.** Suppose a unit that is on when its weighted sum $w_1 x_1 + w_2 x_2 + b$ is positive, and off otherwise, computed XOR. Being off at $(0,0)$ requires $b \le 0$. Being on at $(1,0)$ and at $(0,1)$ requires $w_1 + b > 0$ and $w_2 + b > 0$. Being off at $(1,1)$ requires $w_1 + w_2 + b \le 0$. Adding the two middle inequalities gives $w_1 + w_2 + 2b > 0$, so $w_1 + w_2 + b > -b \ge 0$, which contradicts the last requirement. The sigmoid used below is above 0.5 exactly when its weighted sum is positive, so the argument covers a network whose output unit reads the inputs directly.
+**Why no single unit computes XOR.** Suppose a unit that is on when its weighted sum $w_1 x_1 + w_2 x_2 + b$ is positive, and off otherwise, computed XOR. Being off at $(0,0)$ requires $b \le 0$. Being on at $(1,0)$ and at $(0,1)$ requires $w_1 + b > 0$ and $w_2 + b > 0$. Being off at $(1,1)$ requires $w_1 + w_2 + b \le 0$. Adding the two middle inequalities gives $w_1 + w_2 + 2b > 0$, so $w_1 + w_2 + b > -b \ge 0$, which contradicts the last requirement. The sigmoid used below is above 0.5 exactly when its weighted sum is positive, so the argument covers a network whose output unit reads the inputs directly. [[single-layer-perceptron|The Single-Layer Perceptron]] gives the same argument for Rosenblatt's perceptron and shows its learning rule cycling forever on XOR.
 
 With two hidden units a network can compute XOR. The network here computes
 
 $$h_1 = s(a_1 x_1 + b_1 x_2 + c_1), \quad h_2 = s(a_2 x_1 + b_2 x_2 + c_2), \quad y = s(v_1 h_1 + v_2 h_2 + d).$$
 
-Here $h_1$ and $h_2$ are the hidden units' outputs and $y$ is the network's output. Each $a_i$, $b_i$ is a weight from an input into hidden unit $i$, $c_i$ is that unit's bias, $v_1$ and $v_2$ are the weights into the output, and $d$ is the output's bias. The activation $s(z) = 1 / (1 + e^{-4.9 z})$ is the steepened sigmoid that Stanley and Miikkulainen (2002) used. With it, the task matches the NEAT experiment in the companion article. The genome lists the weights grouped by hidden unit:
+Here $h_1$ and $h_2$ are the hidden units' outputs and $y$ is the network's output. Each $a_i$, $b_i$ is a weight from an input into hidden unit $i$, $c_i$ is that unit's bias, $v_1$ and $v_2$ are the weights into the output, and $d$ is the output's bias. The activation $s(z) = 1 / (1 + e^{-4.9 z})$ is the steepened sigmoid that Stanley and Miikkulainen (2002) used. With it, the task matches the NEAT experiment in the companion article. Its slope of 4.9 makes it a steeper version of the standard sigmoid, whose properties, including $\sigma(-z) = 1 - \sigma(z)$, are set out in [[activation-functions|Nonlinear Activation Functions]]; the sign-flip symmetry below rests on that identity. The genome lists the weights grouped by hidden unit:
 
 $$[a_1, b_1, c_1, \; a_2, b_2, c_2, \; v_1, v_2, d].$$
 
@@ -195,7 +197,7 @@ The authors argue that this symbiotic arrangement encourages both cooperation an
 - a network is formed by drawing one neuron from each subpopulation;
 - a neuron recombines only with members of its own subpopulation.
 
-Gomez and Miikkulainen give two reasons this speeds up SANE. First, the specialized groups that have to organize themselves out of SANE's single population are fixed by design in ESP. Second, recombination no longer mixes neurons that fill different roles in the network.
+Gomez and Miikkulainen give two reasons this speeds up SANE. First, the specialized groups that have to organize themselves out of SANE's single population are fixed by design in ESP. Second, recombination no longer mixes neurons that fill different roles in the network. [[cooperative-coevolution|Cooperative coevolution]] places both methods in Potter and De Jong's general architecture, in which separate populations evolve the parts of a solution and are scored together.
 
 **Example (conventions in ESP).** Two ESP networks cannot follow different conventions between subpopulations, in the sense of genome $A$ and its swapped copy $B$. A neuron's role is tied to its slot, so the reorderings behind competing conventions cannot arise there. This is a consequence of the design, which the authors do not list among its reasons. Gomez and Miikkulainen describe ESP's main contribution differently: it made it possible to evolve recurrent networks. Their prey-capture task needed them, because the agent has to remember where it last saw the prey.
 

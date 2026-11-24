@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, two-sample t test, pooled v
 topic: comparison-of-two-means
 ---
 
+For independent samples from two normal populations with a common variance, the pooled statistic $t = (\bar{x}_1 - \bar{x}_2)/(s_p\sqrt{1/n_1 + 1/n_2})$ has exactly the $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom under $H_0: \mu_1 = \mu_2$, proved here from the one-sample facts; the matching interval for $\mu_1 - \mu_2$ excludes zero exactly when the test rejects. For 20 men and 20 women from NHANES 2017 to 2018 it gives $t = 0.674$, $p = 0.504$ and a 95% interval of $-8.3$ to $16.6$ mm Hg, too wide to resolve the population difference of 2.04 mm Hg. When the variances differ, the pooled estimate of the variance of the difference is unbiased only if the sample sizes are equal; Welch's test, in its own article, then replaces the pooled test.
+
 In the NHANES survey of 2017 to 2018, the 2,547 men examined had a mean systolic blood pressure of 127.41 mm Hg and the 2,700 women 125.37 mm Hg. A study that measures 20 men and 20 women will not see those numbers. In one such sample, drawn by this article's script, the men averaged 4.13 mm Hg higher than the women. Each sample mean is off from its population mean by an amount that depends on the spread of blood pressures and the size of the sample. Does a gap of 4.13 mm Hg between two sample means show a real difference between the populations? Not by itself: the test built in this article gives $p = 0.504$ for that sample, and its 95% interval for the difference runs from $-8.3$ to $16.6$ mm Hg.
 
 Unlike the [[paired-samples-t-test|paired designs]] of the previous article, the men and women here have nothing to do with each other. No man is matched to a particular woman, and the groups could as well have different sizes. The two samples are **independent**, and the comparison has to account for the variation in both. The **two-sample $t$-test** makes that comparison.
@@ -123,7 +125,7 @@ on $20 + 20 - 2 = 38$ degrees of freedom, and $p = 2\,P(T_{38} \ge 0.674) = 0.50
 
 **Step 4, the interval.** With $t_{38,\,0.975} = 2.0244$, the 95% interval is $4.133 \pm 2.0244 \times 6.132 = [-8.28, 16.55]$ mm Hg.
 
-The test does not reject, and the interval shows why the result says little. It contains the true difference of 2.04 mm Hg. It also contains every difference from 8 mm Hg in favor of women to 16.5 mm Hg in favor of men. Forty people cannot resolve a difference of two millimeters of mercury between populations whose members vary by twenty. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] works out how many could: about 1,500 in each group for an 80% chance of detecting it.
+The test does not reject, and the interval shows why the result says little. It contains the true difference of 2.04 mm Hg. It also contains every difference from 8 mm Hg in favor of women to 16.5 mm Hg in favor of men. Forty people cannot resolve a difference of two millimeters of mercury between populations whose members vary by twenty. [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]] works out how many could: about 1,500 in each group for an 80% chance of detecting it. Measured on a scale that does not grow with the sample, the difference is about a tenth of a standard deviation, as [[effect-sizes|Effect Sizes and Standardized Differences]] finds for the same survey.
 
 Men and women have similar spreads. The next section says what changes for two groups that clearly do not.
 
@@ -198,7 +200,7 @@ print(stats.ttest_ind_from_stats(126.950, 18.201, 20, 122.817, 20.515, 20, equal
 # from raw data: res = stats.ttest_ind(x1, x2); res.confidence_interval(0.95) is the matching interval
 ```
 
-scipy's `ttest_ind` pools by default (`equal_var=True`). Every number in this article is computed by `tools/experiments/applied-statistics/two-sample-t-test.py` in the site's repository. The script implements the $t$ and $F$ distributions directly and was checked against scipy 1.17.1.
+scipy's `ttest_ind` pools by default (`equal_var=True`), and so does statsmodels' `ttest_ind`; [[inference-for-proportions-and-means|Inference for Proportions and Means]] compares the two libraries' defaults on NHANES samples. Every number in this article is computed by `tools/experiments/applied-statistics/two-sample-t-test.py` in the site's repository. The script implements the $t$ and $F$ distributions directly and was checked against scipy 1.17.1.
 
 ## References
 

@@ -5,6 +5,8 @@ tags: evolutionary computation, foundations, evolutionary algorithms, optimizati
 topic: evolutionary-computing-foundations
 ---
 
+An evolutionary algorithm (EA) is an optimizer for problems whose candidates can be scored but not solved for. It repeats parent selection, recombination, mutation and survivor selection over a population (Eiben and Smith, 2015, ch. 3). Selection only chooses among existing candidates and variation is the only source of new ones, so neither works alone. A hand-traced run on 8-bit OneMax (population 4, seed 4) took 20 evaluations. On 50-bit OneMax, in 30 seeded runs with a budget of 100,000 evaluations, random search never succeeded. The $(1+1)$ EA took a median of 411 evaluations, a population EA with $\mu = \lambda = 20$ took 650, and a bit-by-bit method exactly 51. EAs suit black-box, multimodal and structured problems, not ones with exact algorithms or cheap gradients.
+
 Suppose a candidate solution can be scored but not solved for. An engineer can simulate the drag of a wing shape but has no formula that returns the best shape. A scheduler can count the clashes in a timetable but cannot write down the clash-free timetable directly. In both cases the only available operation is to propose a candidate and measure how good it is. How can a method make steady progress with nothing more than that?
 
 An **evolutionary algorithm** (EA) is one answer. It organizes proposing and measuring into a loop modeled loosely on natural evolution. Keep a population of candidates, let the better ones produce variants of themselves, and let the variants compete with their parents for a place in the next population. Repeated for enough generations, the population tends to move toward better candidates.

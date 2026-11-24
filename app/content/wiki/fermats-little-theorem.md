@@ -5,6 +5,8 @@ tags: abstract algebra, number theory, modular arithmetic, Fermat's little theor
 topic: public-key-cryptography
 ---
 
+If $p$ is prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$ (Fermat's little theorem), and $a^p \equiv a \pmod p$ for every integer $a$. If $n \ge 2$ and $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod n$ (Euler's theorem). Both follow from one lemma: multiplying by a unit rearranges the units. The article also proves that exponents reduce modulo $p - 1$, that $a^{-1} = a^{p-2}$ in $\mathbb{Z}_p$, that orders divide $p - 1$, that $\varphi(pq) = (p - 1)(q - 1)$, and that congruences modulo relatively prime moduli combine. Read backwards, the theorem is a fast test for compositeness. Carmichael numbers such as 561 and 1729 pass it for every base prime to them, as one direction of Korselt's criterion proves. The strong test catches them: by a theorem of Rabin and of Monier, no odd composite passes it for more than a quarter of the bases.
+
 Raise each nonzero element of $\mathbb{Z}_{13}$ to the powers $1, 2, \ldots, 12$ and reduce modulo 13. The rows of the resulting table look irregular: the powers of 2 run through every nonzero element, the powers of 3 cycle through only $3, 9, 1$, and those of 12 alternate between 12 and 1. Yet every row ends in the same place. The twelfth power of every nonzero element is 1. That is not a property of 13 alone.
 
 {{figure: powers-mod-13.svg | The powers a^k modulo 13 for a = 1 to 12 and k = 1 to 12, with entries equal to 1 shaded. Notice that the last column is all 1s, as Fermat's little theorem says. Each row repeats with a period, its order, and the orders that occur (1, 2, 3, 4, 6 and 12) all divide 12. Rows 2, 6, 7 and 11 pass through every nonzero element before reaching 1.}}
@@ -305,7 +307,7 @@ The **Miller–Rabin test** built on this proposition is the test the U.S. feder
 
 ## History
 
-The theorem is named for Pierre de Fermat, who stated it in the seventeenth century without publishing a proof. The first published proof is Euler's, written in 1736 and printed in 1741, which proceeds by induction on $a$ (Euler, E54). Euler returned to the theorem several times, and a paper printed in 1763 counted the residues relatively prime to a modulus, the number now written $\varphi(n)$, and proved the general theorem for any modulus (Euler, E271). The rearrangement proof given here is the one usually taught today, in the course text and elsewhere. More than three centuries after Fermat, the theorem became the mathematical core of public-key cryptography.
+The theorem is named for Pierre de Fermat, who stated it in the seventeenth century without publishing a proof. It is a different statement from Fermat's last theorem, that $x^n + y^n = z^n$ has no solution in positive integers when $n \ge 3$; the library's note on [[formalizing-fermats-last-theorem|its formalization in Lean]] describes how Wiles's proof of that theorem was checked by machine. The first published proof is Euler's, written in 1736 and printed in 1741, which proceeds by induction on $a$ (Euler, E54). Euler returned to the theorem several times, and a paper printed in 1763 counted the residues relatively prime to a modulus, the number now written $\varphi(n)$, and proved the general theorem for any modulus (Euler, E271). The rearrangement proof given here is the one usually taught today, in the course text and elsewhere. More than three centuries after Fermat, the theorem became the mathematical core of public-key cryptography.
 
 ## Worked problems
 

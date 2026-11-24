@@ -5,6 +5,8 @@ tags: abstract algebra, groups, group axioms, abelian groups, groups of units, p
 topic: groups
 ---
 
+A group is a set with an operation that is closed and associative, with a two-sided identity and two-sided inverses; the identity and each inverse are unique. Every ring is an abelian group under addition. The units of a ring with identity form a group under multiplication, such as $U(n)$ of order $\varphi(n)$ and $GL_2(\mathbb{R})$, and the nonzero classes of $\mathbb{Z}_n$ form a group exactly when $n$ is prime. The bijections of a nonempty set form the group $\mathrm{Sym}(X)$, and every symmetry group lies inside one. The roots of unity, the velocity rule $x * y = (x + y)/(1 + xy)$ on $(-1, 1)$ and direct products are groups too. The article defines Cayley tables and the order of an element, and shows which axiom fails in five non-groups.
+
 Three operations met earlier in the course can always be undone. Adding 5 to an integer is undone by adding $-5$. Multiplying by 2 in the [[units-and-zero-divisors-in-zn|units of $\mathbb{Z}_9$]] is undone by multiplying by 5, because $2 \cdot 5 = 10 = 1$ in $\mathbb{Z}_9$. Turning a square card through a quarter turn is undone by turning it a quarter turn back. Each case has the same four ingredients:
 
 - a set: the integers, the units modulo 9, the motions of a card;

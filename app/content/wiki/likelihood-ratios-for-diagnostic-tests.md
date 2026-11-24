@@ -5,6 +5,8 @@ tags: statistics, biostatistics, diagnostic tests, likelihood ratio, Bayes theor
 topic: screening-and-diagnostic-tests
 ---
 
+The likelihood ratio of a test result, $\mathrm{LR}(r) = P(r \mid D)/P(r \mid D^c)$, states in one number what the result adds, and the odds form of Bayes' theorem, proved here, applies it to any patient: post-test odds $=$ LR $\times$ pre-test odds. For HbA1c at 6.5% against a fasting glucose of 126 mg/dL or more, in 1,975 undiagnosed NHANES 2017 to 2018 adults, $\mathrm{LR}^+ = 34.9$ (95% interval 22.6 to 54.0) and $\mathrm{LR}^- = 0.54$ (0.45 to 0.64), by the log-scale interval of a risk ratio. Ratios for bands of HbA1c rise from 0.22 below 5.7% to 113 at 7% and over. The ratios of two tests multiply only when the tests are conditionally independent given the disease status: for HbA1c and BMI the product overstates two positive results by 22%.
+
 Give the same positive HbA1c to an adult aged 18 to 39 and to an adult over 60. With the test's overall accuracy, Bayes' theorem puts the probability of a diabetic fasting glucose at 0.36 for the first and 0.80 for the second. The test is the same; only the patient's starting point differs. How much of the final probability is the test's doing, and can that contribution be stated once, for any patient? It can: a positive result multiplies the odds of the condition by the same factor, 34.9, whatever the patient's starting point.
 
 In [[predictive-values-and-bayes-theorem|Predictive Values and Bayes' Theorem]], that probability came from a formula that mixes the prevalence, which describes the patient's population, with the sensitivity and specificity, which describe the test. A **likelihood ratio** separates the two. It summarizes the evidence of a test result in a single number. Bayes' theorem in odds form then applies it to any patient by one multiplication. The odds of disease after the test are the odds before the test times the likelihood ratio.
@@ -19,7 +21,7 @@ The likelihood ratio of a test result $r$ is the probability of that result in p
 
 $$\mathrm{LR}(r) = \frac{P(r \mid D)}{P(r \mid D^c)}.$$
 
-A result with a likelihood ratio above 1 is more common among people with the condition, and so is evidence for it. Below 1, it is evidence against; exactly 1, no evidence. (It is a ratio of two likelihoods in the general sense of [[likelihood-function|The Likelihood Function]], with the condition in the place of the parameter and the test result as the data.) For a test with two outcomes the two ratios have names. The **positive likelihood ratio** is
+A result with a likelihood ratio above 1 is more common among people with the condition, and so is evidence for it. Below 1, it is evidence against; exactly 1, no evidence. (It is a ratio of two likelihoods in the general sense of [[likelihood-function|The Likelihood Function]], with the condition in the place of the parameter and the test result as the data. The likelihood ratio test of [[likelihood-ratio-wald-and-score-tests|Likelihood Ratio, Wald and Score Tests]] uses a ratio of the same kind for a different purpose: it maximizes the likelihood over a parameter to test a hypothesis. Here both states are fixed, and the ratio weighs one result as evidence.) For a test with two outcomes the two ratios have names. The **positive likelihood ratio** is
 
 $$\mathrm{LR}^+ = \frac{P(T^+ \mid D)}{P(T^+ \mid D^c)} = \frac{\mathrm{Se}}{1 - \mathrm{Sp}} = \frac{54/115}{25/1{,}860} = \frac{0.4696}{0.0134} = 34.94,$$
 
@@ -45,7 +47,7 @@ $$\underbrace{\frac{P(D \mid r)}{P(D^c \mid r)}}_{\text{post-test odds}} = \unde
 
 *Proof.* The hypotheses give $P(r) \ge P(D^c)\,P(r \mid D^c) > 0$, so the probabilities given $r$ are defined, and $P(D^c \mid r) > 0$. By Bayes' theorem, $P(D \mid r) = P(D)\,P(r \mid D)/P(r)$ and $P(D^c \mid r) = P(D^c)\,P(r \mid D^c)/P(r)$. Dividing the first by the second cancels $P(r)$, which is the awkward term of the probability form, and leaves the stated product. $\square$
 
-The proposition separates the two sources of information exactly. Everything about the patient before testing is in the pre-test odds, and everything the test result adds is in the likelihood ratio.
+The proposition separates the two sources of information exactly. Everything about the patient before testing is in the pre-test odds, and everything the test result adds is in the likelihood ratio. With two statistical models in place of the condition and its absence, the same identity says that posterior odds are the Bayes factor times the prior odds ([[bayes-factors|Bayes Factors and Posterior Model Probabilities]], Theorem 1); a likelihood ratio is the Bayes factor of two simple hypotheses.
 
 Take an adult aged 60 or over. Among the NHANES adults of that age without a diagnosis, 62 of 604 meet the reference definition. That is a pre-test probability of 0.1026, and pre-test odds of $0.1026/0.8974 = 0.1144$.
 

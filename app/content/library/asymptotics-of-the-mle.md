@@ -5,6 +5,8 @@ tags: statistics, maximum likelihood, consistency, asymptotic normality, Wald in
 topic: likelihood-and-estimation
 ---
 
+For one parameter, under five regularity conditions (among them a support free of the parameter, an interior true value and $0 < I(\theta_0) < \infty$), this article proves that with probability tending to 1 the likelihood equation has a root $\hat\theta_n$ that converges to the true $\theta_0$, with $\sqrt{n}(\hat\theta_n - \theta_0)$ approximately normal with variance $1/I(\theta_0)$. The root is the MLE when it is unique or $\ell$ is strictly concave. The Wald interval $\hat\theta_n \pm z/\sqrt{J(\hat\theta_n)}$ follows. On Cauchy samples (30 seeds of 2,000), $n$ times the mean squared error falls from 5.32 at $n = 5$ to 2.03 at $n = 320$, against the predicted 2, and coverage is within a percentage point of 0.95 from $n = 80$. The conclusion fails for a uniform on $(0, \theta)$, under a wrong model and at a boundary.
+
 A random sample of 40 adults aged 18 to 39 from the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 contains 10 with hypertension. [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] gives the textbook interval for the population proportion: the estimate plus or minus 1.96 estimated standard errors, $0.25 \pm 1.96\sqrt{0.25 \times 0.75/40}$, or (0.1158, 0.3842). The same recipe, estimate plus or minus 1.96 standard errors, is applied to Poisson means, regression coefficients and the parameters of mixture models. What justifies it for an estimate that is not an average? A theorem: under regularity conditions, the likelihood equation has a root that in a large sample is approximately normal, centered at the true value, with variance $1/(nI(\theta_0))$, where $I$ is the Fisher information. When the equation has only one root, as in the models of the course, that root is the maximum likelihood estimate.
 
 In symbols, for a sample of $n$ independent observations with true parameter $\theta_0$, there are roots $\hat\theta_n$ of the likelihood equation, equal to the **maximum likelihood estimate** (MLE) in those models, that satisfy
@@ -188,6 +190,8 @@ If the information $I(\theta)$ is continuous at $\theta_0$, the same holds with 
 $$\sqrt{J(\hat\theta_n)}\,(\hat\theta_n - \theta_0) = \sqrt{\frac{J(\hat\theta_n)}{n}}\cdot\sqrt{n}\,(\hat\theta_n - \theta_0) \xrightarrow{d} \sqrt{I(\theta_0)}\cdot\frac{Z}{I(\theta_0)},$$
 
 which is standard normal. The interval covers $\theta_0$ exactly when this quantity lies in $[-z, z]$. The standard normal distribution function is continuous, so the probability of that event converges to $\Phi(z) - \Phi(-z) = 1 - \alpha$. If $I$ is continuous at $\theta_0$, then $I(\hat\theta_n) \xrightarrow{p} I(\theta_0)$, and the same argument applies with $nI(\hat\theta_n)$. $\square$
+
+The step is the one that lets the sample standard deviation $s$ replace $\sigma$ in the interval for a mean, where the estimated factor $\sqrt{J(\hat\theta_n)/(nI(\theta_0))}$ plays the part of $s/\sigma$ and settles at 1; [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]] proves that case of Slutsky's theorem.
 
 The quantity $1/\sqrt{J(\hat\theta_n)}$, or $1/\sqrt{nI(\hat\theta_n)}$, is the **standard error** of the MLE.
 

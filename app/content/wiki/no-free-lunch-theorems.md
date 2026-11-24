@@ -5,6 +5,8 @@ tags: evolutionary computation, optimization, search, theory
 topic: evolutionary-computing-foundations
 ---
 
+Wolpert and Macready (1997) proved that, averaged uniformly over all functions between finite sets, every non-revisiting search algorithm, deterministic or stochastic, has the same distribution of every performance measure. The sharpened theorem (Schumacher, Vose and Whitley, 2001) holds for a set of functions exactly when the set is closed under permutation (c.u.p.). Such sets are rare: on three bits with three values, only $2^{45} - 1$ of the $2^{6561} - 1$ non-empty sets are, about $10^{-1962}$ of them. Over all 6,561 of those functions a fixed order and a hill climber have identical histograms. On the 743 smooth ones, not c.u.p., the hill climber needs a mean of 2.370 evaluations to find a maximum, the fixed order 2.501. In continuous domains the theorems fail (Auger and Teytaud, 2010).
+
 On 50-bit OneMax, the bit-by-bit method of [[what-is-evolutionary-computation|the evolutionary algorithm loop]] needs exactly 51 evaluations, about an eighth of what the $(1+1)$ EA needs. On the Trap function of [[fitness-landscapes|fitness landscapes]], the same EA never found the optimum in 100,000 evaluations. A method whose first guess is the all-zeros string finds it at once. Each method seems to have problems it suits. Is any search method better than the others in general, over all problems at once?
 
 The **No Free Lunch (NFL) theorem** for optimization of Wolpert and Macready (1997) answers no, in a precise sense. Averaged over all possible fitness functions on a finite search space, every search algorithm performs exactly as well as every other.

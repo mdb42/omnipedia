@@ -5,6 +5,8 @@ tags: evolutionary computation, genetic programming, representation, program tre
 topic: genetic-programming
 ---
 
+A genetic programming (GP) individual is a program tree, stored as a preorder sequence in which every subtree is a contiguous block. Its primitive set needs closure, so that every tree runs (protected division, which returns 1 at a zero divisor, supplies it at the price of hidden poles), and sufficiency: $\{+, -, \times, \div\}$ with $x$ and constants can express $x^2 + x + 1$ but, up to finitely many points, only rational functions, never $e^x$. A tree of depth $d$ with largest arity $a \ge 2$ has at most $(a^{d+1} - 1)/(a - 1)$ nodes and, with smallest arity $m$, at least $1 + md$. Over $\{+, -, \times, \%\}$ and $\{x, 1\}$ there are 6,739,218 trees of depth at most 3 and about $1.8 \times 10^{14}$ of depth at most 4, which is why every run limits size.
+
 The expression $x^2 + x + 1$ can be written as a tree. The root is an addition. Its left child multiplies $x$ by $x$, and its right child is another addition, of $x$ and 1. In the bracketed prefix notation of Lisp the same tree reads
 
     (+ (* x x) (+ x 1))
@@ -251,7 +253,7 @@ Even so, the count shows why GP cannot enumerate even shallow programs, and why 
 GP uses the same loop as every [[what-is-evolutionary-computation|evolutionary algorithm]]: a population, selection by fitness, variation, repetition. Is it then just a genetic algorithm with a different encoding? It is not: the representation changes almost everything else.
 
 - **Variable size and shape.** A genetic algorithm's genome is a string of fixed length, and position $i$ always encodes the same variable. A program tree has no fixed length or shape, and its size typically changes during a run. The search is over structures as well as values.
-- **Operators on subtrees.** Crossover in a GA exchanges the values at corresponding positions. GP's subtree crossover removes a subtree from one parent and inserts a subtree from the other, from any position, at the chosen point. The operators are described in [[gp-initialization-and-variation|initialization and variation in genetic programming]].
+- **Operators on subtrees.** Crossover in a GA exchanges the values at corresponding positions, as the one-point, two-point and uniform crossovers of [[crossover-and-mutation-operators|crossover and mutation operators]] do. GP's subtree crossover removes a subtree from one parent and inserts a subtree from the other, from any position, at the chosen point. The operators are described in [[gp-initialization-and-variation|initialization and variation in genetic programming]].
 - **No fixed positions.** Because a subtree can move to a different place in the tree, the meaning of a piece of code depends on its context. The example below shows what this does to crossover.
 - **Genotype and phenotype coincide.** The tree is both what is varied and what is run. There is no decoding step, unlike the [[binary-encoding-and-gray-codes|binary encodings]] of a GA.
 - **Theory.** The [[schema-theorem|schema theorem]] counts patterns at fixed string positions, which tree representations do not have. GP schema theories exist, but they define schemata over tree shapes and positions and are considerably more complicated (Poli, Langdon and McPhee, 2008, §11.1).

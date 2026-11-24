@@ -5,6 +5,8 @@ tags: abstract algebra, rings, homomorphisms, isomorphisms, characteristic, Frob
 topic: ring-homomorphisms-and-the-chinese-remainder-theorem
 ---
 
+A ring homomorphism $f: R \to S$ satisfies $f(a + b) = f(a) + f(b)$ and $f(ab) = f(a)\,f(b)$; an isomorphism is a bijective one. Every homomorphism sends 0 to 0, $-a$ to $-f(a)$ and $na$ to $nf(a)$, and its image is a subring. It need not send 1 to 1 (the corner map $\mathbb{R} \to M_2(\mathbb{R})$ does not), but an onto one does. Every ring with identity has exactly one homomorphism from $\mathbb{Z}$ with $1 \mapsto 1_R$, which defines its characteristic. Isomorphisms preserve size, commutativity, units, zero divisors, being a field, the characteristic and solution counts of $x^2 = x$, $x^k = 0$ and $x^2 = 1$. These separate $\mathbb{Z}_9$, $\mathbb{Z}_3 \times \mathbb{Z}_3$ and $\mathbb{Z}_3[i]$, with 6, 4 and 8 units. Examples include $a + b\omega \mapsto [a + 2b]$ from the Eisenstein integers onto $\mathbb{Z}_7$ and the Frobenius map $a \mapsto a^p$ when $pa = 0$.
+
 Here are two rings with four elements. The first is $\mathbb{Z}_2[x]/(x^2 + x + 1)$, the four-element field at the head of the table of small fields in [[finite-fields-and-field-extensions]]. It is computed with the congruence-class arithmetic of [[polynomial-quotient-rings]], modulo an irreducible quadratic. Its elements are $0$, $1$, $\alpha$ and $1 + \alpha$, where $\alpha$ is the class of $x$ and $\alpha^2 = \alpha + 1$. The second is a set of four matrices with entries in $\mathbb{Z}_2$,
 
 $$0, \qquad I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad A = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}, \qquad I + A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix},$$

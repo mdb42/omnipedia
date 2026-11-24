@@ -5,6 +5,8 @@ tags: statistics, biostatistics, epidemiology, relative risk, odds ratio, confid
 topic: probability
 ---
 
+An estimated relative risk or odds ratio gets its confidence interval on the log scale. By the delta method, $\ln \widehat{\text{RR}}$ has standard error $\sqrt{1/a - 1/(a+b) + 1/c - 1/(c+d)}$ (Katz) and $\ln \widehat{\text{OR}}$ has $\sqrt{1/a + 1/b + 1/c + 1/d}$ (Woolf), which also serves case-control tables. Exact binomial calculation at two pairs of NHANES risks puts both intervals' coverage at or above 95% for 25 to 1,000 adults per group, but Woolf's falls slightly short (0.943 to 0.949) when both risks are one half. The Mantel–Haenszel estimators adjust either ratio for a confounder by weighting the stratum ratios: among 5,107 NHANES adults, the relative risk of diabetes for former against never smokers falls from 1.756 to 1.208 (95% interval 1.056 to 1.382) after adjustment for age, and the Mantel–Haenszel test gives $z = 2.74$.
+
 A study samples 200 obese and 200 non-obese adults from this unit's NHANES population and finds diabetes 2.188 times as common among the obese. In the whole population the relative risk is 1.794. How far from the population's value can such an estimate fall, and how is a comparison of two groups adjusted for a third variable such as age? The first question is answered by a confidence interval built on the logarithmic scale, which for this sample runs from 1.252 to 3.822. The second is answered by the Mantel–Haenszel estimators, which average the ratios found within the age groups.
 
 This article continues [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]], which defines the two ratios and shows which study designs can estimate them, and it uses that article's notation throughout. A $2 \times 2$ table has the cells $a$ and $b$, the exposed with and without the outcome, and $c$ and $d$, the unexposed with and without it. The risks are $p_1 = a/(a + b)$ and $p_2 = c/(c + d)$. The **relative risk** is $\text{RR} = p_1/p_2$, and the **odds ratio** is $\text{OR} = ad/bc$. For obesity and diagnosed diabetes among the 5,107 adults the four cells are 432, 1,667, 345 and 2,663, so that $p_1 = 0.2058$, $p_2 = 0.1147$, $\text{RR} = 1.794$ and $\text{OR} = 2.000$.
@@ -197,13 +199,15 @@ referred to the standard normal distribution, or its square to the chi-square di
 
 $$z_{\text{MH}} = \frac{271 - 242.10}{\sqrt{111.28}} = 2.74,$$
 
-and 2.69 with the correction. The two-sided $p$-values are 0.006 and 0.007. After adjustment for age the association is much weaker than the crude one but still distinguishable from none. [[mantel-haenszel-test|The Mantel–Haenszel Test]] derives the test and proves when its normal reference distribution may be trusted. With one table, the uncorrected statistic is the pooled two-proportion $z$ of [[comparing-two-proportions|Comparing Two Proportions]] multiplied by $\sqrt{(n - 1)/n}$, which the script confirms on three tables of this unit.
+and 2.69 with the correction. The two-sided $p$-values are 0.006 and 0.007. After adjustment for age the association is much weaker than the crude one but still distinguishable from none. [[mantel-haenszel-test|The Mantel–Haenszel Test]] derives the test and proves when its normal reference distribution may be trusted. With one table, the uncorrected statistic is the pooled two-proportion $z$ of [[comparing-two-proportions|Comparing Two Proportions]] multiplied by $\sqrt{(n - 1)/n}$, which the script confirms on three tables of this unit. The square of that pooled $z$ is Pearson's chi-square statistic for the $2 \times 2$ table, which [[chi-square-test-of-independence|The Chi-Square Test of Independence]] extends to tables with any number of rows and columns.
 
 Three cautions apply. The first two carry over from the article on conditional probability.
 
 - The data are cross-sectional, so they cannot show whether smoking preceded diabetes.
 - Age is not the only difference between former and never smokers.
 - A summary is meaningful only if the ratio is roughly constant across the groups. Here it falls with age, from about 1.6 to 1.2, and reporting the age-specific ratios is more informative than any single number.
+
+A gap between the crude and the adjusted odds ratio is not by itself evidence of confounding. An odds ratio common to the strata of a factor that is independent of the exposure still changes when that factor is left out, while a common relative risk does not; [[cox-proportional-hazards-model|The Cox Proportional Hazards Model]] (section "Non-collapsibility: omitting an independent covariate") works an example and shows that the hazard ratio behaves the same way.
 
 Adjusting for several variables at once, continuous ones included, is the work of [[logistic-regression|Logistic Regression]]. Its coefficients are log odds ratios, the measure's most important use today. A binomial regression with the log or the identity link adjusts relative risks or risk differences in the same way, although with those links some coefficients give "probabilities" outside $(0, 1)$; [[link-functions|Link Functions and the Structure of a Generalized Linear Model]] compares the three.
 

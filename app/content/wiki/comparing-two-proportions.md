@@ -5,7 +5,9 @@ tags: statistics, biostatistics, hypothesis testing, proportions, two-sample tes
 topic: inference-on-proportions
 ---
 
-In the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, 31.8% of the 822 men aged 18 to 39 had hypertension, against 14.6% of the 874 women of the same ages. A study samples 80 young men and 80 young women. It finds 26 hypertensive men and 9 hypertensive women: 32.5% against 11.3%. This article shows that the difference in the samples is strong evidence of a difference between the populations ($p = 0.00115$), and that the population difference could be anywhere from about 9 to 34 percentage points.
+For independent samples from two populations, the pooled statistic $z = (\hat{p}_1 - \hat{p}_2)/\sqrt{\hat{p}(1-\hat{p})(1/n_1 + 1/n_2)}$, with $\hat{p}$ the pooled proportion, tests $H_0: p_1 = p_2$ in large samples, while the interval for $p_1 - p_2$ uses the unpooled standard error. The chi-square statistic of the $2 \times 2$ table equals $z^2$ for every table, so the two tests are one. Fisher's exact test takes over when expected counts are small. For 80 young men and 80 young women from NHANES, 26 against 9 with hypertension, $z = 3.25$, $p = 0.00115$, and the 95% interval for the difference is 0.089 to 0.336. Detecting the population difference (0.318 against 0.146) with 80% power needs about 95 per group.
+
+In the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018, 31.8% of the 822 men aged 18 to 39 had hypertension, against 14.6% of the 874 women of the same ages. A study samples 80 young men and 80 young women. It finds 26 hypertensive men and 9 hypertensive women: 32.5% against 11.3%. This article shows that the difference in the samples is strong evidence of a difference between the populations, and how large the population difference could be; the numbers are in the paragraph above.
 
 **Comparing two proportions** is the most common comparison in medical research. It is the design of nearly every trial with a yes-or-no outcome, such as recovered or not, or readmitted or not, in a treatment group and a control group. The single-proportion methods it builds on are in [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] and [[tests-and-sample-size-for-a-proportion|Tests and Sample Size for a Proportion]]. The outcome, hypertension by the 2017 ACC/AHA definition (Ostchega et al., 2020), is described in [[normal-approximation-to-the-binomial|The Normal Approximation to the Binomial]].
 
@@ -140,7 +142,7 @@ The two statistics are equal for every $2 \times 2$ table. Their reference distr
 Each form has its uses:
 
 - the $z$ form shows the direction of the difference, and it allows a one-sided test;
-- the chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once ([[chi-square-test-of-independence|The Chi-Square Test of Independence]]).
+- the chi-square form generalizes to tables with more rows or columns, where several proportions are compared at once ([[chi-square-test-of-independence|The Chi-Square Test of Independence]]). When those groups are ordered, [[cochran-armitage-trend-test|the Cochran–Armitage test]] splits off a one-degree-of-freedom test for a trend in the proportions, which can detect a steady rise that the overall chi-square test misses.
 
 ## Small samples: Yates' correction and Fisher's exact test
 
@@ -148,7 +150,7 @@ Both forms rest on a normal approximation, which small samples strain. Like the 
 
 $$X^2_{\text{Yates}} = \sum \frac{(|O - E| - 0.5)^2}{E},$$
 
-which for the worked table gives 9.362 and $p = 0.00221$. scipy's `chi2_contingency` applies this correction by default for a $2 \times 2$ table. In both tables of this article the corrected $p$-value lies close to that of the exact test described next and above the uncorrected one: 0.00221 against 0.00193 and 0.00115 here, and 0.084 against 0.080 and 0.031 in the second worked problem.
+which for the worked table gives 9.362 and $p = 0.00221$. scipy's `chi2_contingency` applies this correction by default for a $2 \times 2$ table; [[inference-for-proportions-and-means|Inference for Proportions and Means]] shows how such library defaults change the $p$-value reported for the same data. In both tables of this article the corrected $p$-value lies close to that of the exact test described next and above the uncorrected one: 0.00221 against 0.00193 and 0.00115 here, and 0.084 against 0.080 and 0.031 in the second worked problem.
 
 **Fisher's exact test** avoids the approximation altogether. It treats the row and column totals as fixed. Then, if group and outcome are independent, the count $a$ in the first cell has the hypergeometric distribution. It is the distribution of the number of hypertensive people among $n_1$ drawn without replacement from the $N$ people, of whom $m_1$ are hypertensive:
 
@@ -182,7 +184,7 @@ The test asks whether the proportions differ. Three measures say by how much, an
 | Relative risk | $p_1/p_2$ | 2.17 | 2.89 |
 | Odds ratio | $\dfrac{p_1/(1-p_1)}{p_2/(1-p_2)}$ | 2.71 | 3.80 |
 
-The difference is what this article's interval estimates. The relative risk says young men are about twice as likely as young women to have hypertension. The odds ratio is the measure that case-control studies and logistic regression produce. The difference is zero, and the two ratios are one, exactly when $p_1 = p_2$, so the test of this article tests them all. When each measure is appropriate is the subject of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] in the probability unit, and intervals for the ratios are the subject of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]]. The library's [[logistic-regression|Logistic Regression]] estimates odds ratios that adjust for other variables.
+The difference is what this article's interval estimates. The relative risk says young men are about twice as likely as young women to have hypertension. The odds ratio is the measure that case-control studies and logistic regression produce. The difference is zero, and the two ratios are one, exactly when $p_1 = p_2$, so the test of this article tests them all. When each measure is appropriate is the subject of [[relative-risk-and-odds-ratio|Relative Risk and the Odds Ratio]] in the probability unit, and intervals for the ratios are the subject of [[intervals-and-adjustment-for-relative-risk-and-odds-ratio|Intervals and Adjustment for Relative Risks and Odds Ratios]]. The library's [[logistic-regression|Logistic Regression]] estimates odds ratios that adjust for other variables, and [[effect-sizes|Effect Sizes and Standardized Differences]] treats risk differences and odds ratios as effect sizes beside the standardized mean difference, with the conversions between them and where they fail.
 
 ## Sample size for comparing two proportions
 
@@ -198,7 +200,7 @@ $$n = \left(\frac{z_{1-\alpha/2}\sqrt{2\bar{p}(1-\bar{p})} + z_{1-\beta}\sqrt{p_
 
 A simpler and widely used version uses the alternative's variance in both places,
 
-$$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2\,[p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2},$$
+$$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2\,[p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2}.$$
 
 This is the corresponding approximation for a test with the unpooled standard error. It is close to the pooled formula when the proportions are not far apart. It is also the two-proportion form of the formula for two means in [[sample-size-for-comparing-two-means|Sample Size for Comparing Two Means]], with the Bernoulli variances in place of $\sigma_1^2 + \sigma_2^2$.
 

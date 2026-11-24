@@ -5,6 +5,8 @@ tags: statistics, biostatistics, hypothesis testing, Welch test, unequal varianc
 topic: comparison-of-two-means
 ---
 
+Welch's $t$-test compares two independent means without assuming equal variances: $t = (\bar{x}_1 - \bar{x}_2)/\sqrt{s_1^2/n_1 + s_2^2/n_2}$ is referred to a $t$ distribution whose Welch–Satterthwaite degrees of freedom $\nu$ are derived here by matching two moments and proved to lie between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$. The test is approximate: the chi-squared shape it assumes is exact only for equal weights, and $\nu$ uses the sample variances. In simulations from normal populations it held the 0.05 level within a point in every design, while the pooled test rejected true null hypotheses up to 26% of the time with samples of 10 and 40; with equal sizes pooling was nearly harmless. A preliminary $F$ test of the variances does not rescue pooling, so Welch's test is the sensible default.
+
 A study measures the systolic blood pressure of 10 adults aged 60 and over and 30 adults aged 18 to 39, drawn from the NHANES survey of 2017 to 2018. The older group averages 26.8 mm Hg higher. The pooled test of [[two-sample-t-test|The Two-Sample t-Test]] reports $p = 0.00002$ and a 95% interval of 15.67 to 37.97 mm Hg for the difference. That test assumes the two populations share one variance, and these two do not. Can its answer be trusted? No: it claims more precision than the data contain. The test that drops the assumption gives $p = 0.0068$ and an interval of 9.19 to 44.45 mm Hg.
 
 **Welch's $t$-test** is that test. It estimates the variance of each group separately and refers the statistic to a $t$ distribution whose degrees of freedom are computed from the data. Where the pooled test is exact under its assumptions, Welch's test is approximate, and this article says exactly where.
@@ -319,7 +321,7 @@ print(stats.ttest_ind_from_stats(142.333, 24.311, 10, 115.511, 10.707, 30, equal
 # res.df is Welch's nu; res.confidence_interval(0.95) is the matching interval
 ```
 
-scipy's `ttest_ind` pools by default (`equal_var=True`); Welch's test has to be requested. R's `t.test` does the opposite. Its argument `var.equal` defaults to `FALSE`, and the Welch approximation to the degrees of freedom is used unless it is set to `TRUE` (R Core Team, `t.test` documentation). Every number in this article is computed by `tools/experiments/applied-statistics/two-sample-t-test.py` in the site's repository. The script implements the $t$ and $F$ distributions directly and was checked against scipy 1.17.1.
+scipy's `ttest_ind` pools by default (`equal_var=True`); Welch's test has to be requested. R's `t.test` does the opposite. Its argument `var.equal` defaults to `FALSE`, and the Welch approximation to the degrees of freedom is used unless it is set to `TRUE` (R Core Team, `t.test` documentation). In statsmodels Welch's test is `ttest_ind(a, b, usevar="unequal")`; [[inference-for-proportions-and-means|Inference for Proportions and Means]] runs both libraries on 12 older and 36 younger NHANES adults, where the pooled default rejected a true null hypothesis in 12% of simulated samples. Every number in this article is computed by `tools/experiments/applied-statistics/two-sample-t-test.py` in the site's repository. The script implements the $t$ and $F$ distributions directly and was checked against scipy 1.17.1.
 
 ## References
 

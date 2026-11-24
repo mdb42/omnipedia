@@ -5,6 +5,8 @@ tags: statistics, biostatistics, probability, conditional probability, multiplic
 topic: probability
 ---
 
+For events with $P(B) > 0$, the conditional probability $P(A \mid B) = P(A \cap B)/P(B)$ is an ordinary probability on the population restricted to $B$, and it differs from $P(B \mid A)$ by the factor $P(A)/P(B)$. This article proves that, the multiplication and chain rules, the law of total probability $P(D) = \sum_i P(A_i)\,P(D \mid A_i)$ for any partition, and Bayes' theorem. Among 5,107 NHANES adults, 20.6% of obese adults have diagnosed diabetes but 55.6% of diabetic adults are obese, and adults aged 60 and over are 37% of the population but 69% of the diabetic adults. Total probability also explains confounding: former smokers' crude diabetes ratio of 1.76 to never smokers falls to 1.23 (or 1.200) once age is standardized, and no reversal (Simpson's paradox) is possible when the groups share one age distribution.
+
 Among the 2,099 obese adults in this unit's NHANES population, 432 have been diagnosed with diabetes: 20.6%. Among the 3,008 adults who are not obese, 345 have: 11.5%. Knowing that a randomly chosen adult is obese nearly doubles the probability of diabetes. Now turn the question around. Among the 777 adults with diabetes, 432 are obese: 55.6%. Same 432 people, very different number. How can learning one fact change the chance of another, and why does the direction of the question matter so much? Learning a fact changes the population in which the chance is computed, and the two directions divide the same 432 people by different totals, 2,099 and 777.
 
 The first figure is the probability of diabetes **given** obesity; the second, of obesity given diabetes. Both are **conditional probabilities**: probabilities computed within the part of the population where some event is known to have occurred. They answer different questions, and mistaking one for the other is among the commonest errors in reading medical statistics.
@@ -330,7 +332,7 @@ p_d = (p_age * p_d_given_age).sum()     # total probability: 0.1521
 print(p_age * p_d_given_age / p_d)      # Bayes: P(A_i | D) = 0.0438, 0.2690, 0.6873
 ```
 
-Every number in this article is computed by `tools/experiments/applied-statistics/conditional-probability-and-total-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`.
+Every number in this article is computed by `tools/experiments/applied-statistics/conditional-probability-and-total-probability.py` in the site's repository, from the NHANES files loaded by `probdata.py`. [[probability-fundamentals|Probability Fundamentals]] puts the same rules to work in pandas, as Boolean masks and normalized cross-tabulations on 5,111 NHANES adults, and checks Bayes' theorem against a direct count.
 
 ## References
 
