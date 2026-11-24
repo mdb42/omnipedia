@@ -113,6 +113,11 @@ captions, `$` that the server will not read as math, stray `[[`, text swallowed 
 (worth a look: literal dollar amounts, nested lists, summary length outliers, `[[` inside code, raw
 HTML, plain Markdown links to site pages).
 
+`opening-length` (warn) flags a page whose first body paragraph, the first that is not a heading, figure,
+video, demo, table, list or code block, is over 130 words, each `$...$` or `$$...$$` span counting as one
+word (style guide: the first paragraph states what the page establishes). Most pages predate the rule, so
+it reports counts and fails nothing.
+
 Prose checks run with code and math masked, and skip the References section, where cited titles are
 quoted as published. "Fitness landscape" and "adaptive landscape" are allowed, as is a bare
 "landscape" on a page that discusses them. The spelling groups for `term-variant` are in
@@ -271,6 +276,17 @@ records `content_sha256`, the SHA-256 of the page's file as git stores it (CRLF 
 the exact text reviewed; the warehouse (`tools/db`, `review.ledger`) matches it to the page's revision. Rows
 from before that column have seven fields and stay valid; `add` updates an older header line by itself.
 `coverage` uses each page's latest row per pass.
+
+**Pass registry.** Every pass is defined once in `docs/review-passes.tsv`: `pass`, `kind`, `checks` (what it
+verified, one line), `since` (first date used) and `source` (the memo or doc that defines it). The kinds are
+`verified` (mathematics re-derived, numbers recomputed independently), `source-checked` (claims and numbers
+against the cited sources), `citations` (references and quotations), `editorial` (prose, structure or links, no
+verification) and `second-opinion` (a blind re-review of reviewed pages). One kind per pass: the stronger when
+a pass did two kinds of check (say so in `checks`), and `editorial` with "scope not recorded" when the evidence
+does not show the scope. A row `pass@reviewer` (e.g. `review-2@agent:orchestrator`) overrides the pass for that
+reviewer's rows, where one name was used for work of a different scope. `add` refuses a pass the registry does
+not define. The registry and the ledger together give each page's review status on the site
+(`app/review_status.py`).
 
 ## Modules
 

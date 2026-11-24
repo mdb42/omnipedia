@@ -34,7 +34,7 @@ jobs:
         run: pip install -r requirements.txt
 
       # As the deploy job does, so the tests below run the app as deployed (pages from the cache).
-      - name: Build the page dates for the sitemap and the render and search caches (app/lastmod.py, app/render_cache.py)
+      - name: Build the page dates for the sitemap, the revision counts and the render and search caches (app/lastmod.py, app/render_cache.py)
         run: |
           python app/lastmod.py
           python -c "from app.render_cache import build; build()"
@@ -122,6 +122,9 @@ jobs:
 
       - name: Assistant tests (MCP server at /mcp, browse and section reading, request limit)
         run: python tools/test_mcp.py
+
+      - name: Review status tests (pass registry covers the ledger, ledger add refuses unknown passes, status per page, revision counts, opening-length lint)
+        run: python tools/test_review_status.py
 
       - name: Article text check (no tabs or control characters, which signal a mangled LaTeX escape)
         run: |
@@ -232,7 +235,7 @@ jobs:
           # The dense half of the search; without it the site searches with BM25F alone (app/dense.py).
           DENSE_CACHE=~/.cache/omnipedia-dense python tools/search/dense_build.py || { echo "::warning::no dense search index: the site will search with BM25F alone"; rm -rf app/content/.dense; }
           ls -l app/content/.dense || true
-          ls -l app/content/.lastmod.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz app/content/.bib-parse-cache.json.gz
+          ls -l app/content/.lastmod.json app/content/.revisions.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz app/content/.bib-parse-cache.json.gz
           ls -l app/content/.warehouse-snapshot.json.gz || true
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
