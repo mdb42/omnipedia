@@ -5,6 +5,8 @@ tags: information retrieval, text processing, tokenization
 topic: text-processing-and-indexing
 ---
 
+Tokenization cuts text into the units an index stores, and no way of cutting is neutral: the choice decides which queries can match which documents, and it must be the same for documents and queries. On the 10,788 Reuters-21578 stories, four tokenizers give between 37,871 types (this site's) and 84,873 (whitespace), because of punctuation, numbers and clitics, not exotic text. Rule-based tokenizers such as Unicode's UAX #29 suit space-separated languages. Chinese, Japanese and Thai need word segmentation, where maximum matching fails on ambiguous strings and overlapping character bigrams retrieve about as well as segmented short words. Compounding languages need decompounding. Neural models use subword units such as byte-pair encoding, which builds unseen words from learned pieces.
+
 For the thesis student's four Arctic sentences in the [[search-engine-architecture|architecture article]], tokenizing meant lowercasing the text, splitting it into words, and discarding punctuation. That worked because the sentences were plain English words. Here is a sentence that is less cooperative, with three ways of splitting it into pieces:
 
 > O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com).
@@ -180,7 +182,7 @@ Their example (the code of their Algorithm 1) uses a training corpus containing 
 
 Each merge is chosen by counting. *es* appears in both *newest* and *widest*, 6 + 3 = 9 times. When pairs tie, as `e s`, `s t`, and `t </w>` do at step 1, an implementation's tie-breaking rule decides.
 
-**Example (an unseen word).** The word *lowest* never appeared in the training corpus, and after these five merges it is tokenized as `low` + `est</w>`. A new word is segmented by starting from its characters, `l o w e s t </w>`, and replaying the merges in the order they were learned. Merges 1 to 3 build `est</w>` and merges 4 and 5 build `low`. Both units are now in the vocabulary, so an unseen word is built from familiar pieces instead of being unrepresentable. A real tokenizer applies tens of thousands of merges learned from a large corpus.
+**Example (an unseen word).** The word *lowest* never appeared in the training corpus, and after these five merges it is tokenized as `low` + `est</w>`. A new word is segmented by starting from its characters, `l o w e s t </w>`, and replaying the merges in the order they were learned. Merges 1 to 3 build `est</w>` and merges 4 and 5 build `low`. Both units are now in the vocabulary, so an unseen word is built from familiar pieces instead of being unrepresentable. A real tokenizer applies tens of thousands of merges learned from a large corpus. [[bpe-tokenized-shakespeare-gpt|BPE Tokenization for the Shakespeare GPT]] puts such a tokenizer in front of a small language model and shows the cost of the vocabulary's size: most of the model's parameters move into its embedding table and output layer.
 
 Two related methods are common:
 

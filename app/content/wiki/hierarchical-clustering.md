@@ -5,6 +5,8 @@ tags: information retrieval, clustering, hierarchical clustering, algorithms
 topic: text-clustering
 ---
 
+Hierarchical agglomerative clustering (HAC) builds a tree of nested clusters by merging the two closest clusters $N - 1$ times, so it needs no number of clusters in advance and, apart from ties, always gives the same tree. The linkage, the rule for the distance between two clusters, decides the tree: on six points on a line, single and complete linkage part ways at the fourth merge. On 30 samples of 600 Reuters stories cut into six clusters, single linkage left at least 590 stories in one cluster every time, and complete linkage's cut was decided by ties at similarity zero. Average linkage came close to k-means (median NMI 0.394 against 0.384). HAC computes $O(N^2)$ similarities, which limits it to small collections such as search results.
+
 [[k-means|K-means]] split the Reuters stories into six flat clusters, because we asked for six. Many uses of clustering want a hierarchy instead: broad groups at the top for an overview, divided into narrower ones for a closer look. Browsing a collection works this way, and so do taxonomies of topics. The original Scatter/Gather system produced such levels on the fly, by reclustering the groups a user selected. Can a tree of clusters be built directly, without choosing $K$ at all, and how does it compare with k-means?
 
 It can. **Hierarchical clustering** builds that structure directly, as a tree of nested clusters, and does not need the number of clusters in advance. How it compares with k-means depends on how the similarity of two clusters is measured. On 30 samples of 600 Reuters stories, one such measure came close to k-means and two others failed every time, as the comparison near the end shows.

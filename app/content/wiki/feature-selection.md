@@ -5,6 +5,8 @@ tags: information retrieval, text classification, feature selection, mutual info
 topic: text-classification
 ---
 
+Feature selection keeps, for each class, the $k$ terms with the highest utility score computed from the term's two-by-two table with the class. Mutual information, $I = \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}}$, lies between 0, reached only under independence, and the class entropy $H(C) \le 1$ bit; χ² reduces to $X^2 = N D^2/(N_{1.} N_{0.} N_{.1} N_{.0})$ with $D = N_{11} N_{00} - N_{10} N_{01}$. Both reward association in either direction, and χ² favors rarer terms. For *grain* on Reuters both rank *wheat* first (0.124 bits, $X^2 = 3{,}677.9$). With multinomial Naive Bayes on the ten largest Reuters categories, none of mutual information, χ² and frequency beat all 18,135 terms (0.835 micro-F1, 0.721 macro-F1). Mutual information dips to 0.680 micro-F1 at 50 features because it picks negatively associated terms; restricted to positive ones it gives 0.820 and 0.759 (read off the test set). Selection must use training labels only.
+
 The grain classifier of [[naive-bayes|Naive Bayes classification]] uses every one of the 18,135 distinct terms in the Reuters training stories. It does not need most of them. *Wheat*, *tonne*, *corn*, and *USDA* say a great deal about grain, while *Tuesday* and *spokesman* say nothing. This article shows how to find the terms that matter, and measures whether the classifier does as well with them alone.
 
 **Feature selection** keeps a subset of the terms and discards the rest before the classifier is trained. It is a step of training, driven by the class labels.

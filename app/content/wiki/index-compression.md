@@ -5,6 +5,8 @@ tags: information retrieval, indexing, compression, algorithms
 topic: text-processing-and-indexing
 ---
 
+Storing each sorted postings list as the gaps between its docIDs, and encoding the gaps with variable-length codes, shrinks the postings without loss to about a quarter of their size. On the 725,793 postings of Reuters-21578, 2.903 MB of 32-bit integers become 0.868 MB with variable byte codes (9.57 bits per posting), 0.783 MB with Elias gamma codes (8.63) and 0.733 MB with delta codes (8.08), against a pooled gap entropy of 7.19 bits. A gamma code's expected length is at most $2H + 1$ bits whenever smaller gaps are at least as probable as larger ones, but not for every distribution. Gamma wins on frequent terms and loses on rare ones; byte-aligned codes usually decode faster.
+
 [[index-construction|Index construction]] moved every posting of Reuters-21578 to disk and back, and on Reuters there are 725,793 of them. Stored as 32-bit integers, they take 2.9 megabytes. The postings of the Reuters RCV1 collection contain about 100 million document identifiers, which occupy 400 megabytes. Every merge, every query, and every byte of memory spent on the index pays for that size. How much smaller can an index be made without losing anything, and does making it smaller cost search speed?
 
 The answers are encouraging. Encoded with the two simple codes described in this article, RCV1's postings occupy about 116 megabytes with variable byte codes and about 101 megabytes with Elias gamma codes, roughly a quarter of the original size (Manning, Raghavan, and Schütze, 2008, §5.3, Table 5.6). The dictionary can be reduced from 11.2 megabytes to about 5.9, as [[dictionary-compression|Dictionary Compression]] shows. None of this loses any information.
@@ -314,7 +316,7 @@ Reuters-21578 shows the effect in a mild form. Its stories are numbered roughly 
 
 The same gap technique applies to the positions in a positional index. Positions within a document are stored as gaps between successive occurrences. Term frequencies, which are mostly small numbers, are encoded with the same variable-length codes.
 
-All of this compression is lossless, and it applies unchanged to any index whose postings are sorted integers. The vector indexes used for retrieval with learned embeddings are compressed differently: [[product-quantization|product quantization]] replaces each vector by a short code and loses information, so it belongs with the lossy methods of the first section (Jégou, Douze, and Schmid, 2011).
+All of this compression is lossless, and it applies unchanged to any index whose postings are sorted integers. The vector indexes used for retrieval with learned embeddings are compressed differently: [[product-quantization|product quantization]] replaces each vector by a short code and loses information, so it belongs with the lossy methods of the first section (Jégou, Douze, and Schmid, 2011). [[vector-search-on-disk-and-with-filters|Vector Search on Disk and with Filters]] trains a refinement of it, the anisotropic quantization behind ScaNN, and keeps the full vectors on a solid-state drive for a graph index.
 
 ## Summary
 

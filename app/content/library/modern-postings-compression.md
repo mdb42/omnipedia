@@ -5,6 +5,8 @@ tags: information retrieval, indexing, compression, Elias-Fano, algorithms
 topic: efficient-query-processing
 ---
 
+On the 725,793 postings of Reuters-21578, the Elias–Fano representation of docIDs is the smallest code measured, at 6.91 bits per posting against 8.08 for the delta code, 7.83 for patched blocks of 128 and 8.18 for plain binary packing in blocks of 128. Only for terms in 1,000 or more stories does the gamma code beat it. This page proves that an Elias–Fano list of $n$ docIDs up to $u$ takes exactly $n\ell + n + \lfloor x_n/2^\ell \rfloor$ bits, at most $n(2 + \lceil \log_2(u/n) \rceil)$, and so at most three bits per docID above what the worst list of that length must cost under any code. Its size ignores docID order. The page also derives how patched coding chooses its width. Decoding speeds, the reason for the block codes, are cited, not measured.
+
 [[index-compression|Index compression]] left the 725,793 postings of Reuters-21578 at 9.57 bits each under variable byte codes, 8.63 under gamma codes and 8.08 under delta codes. It closed with three bullet points naming what current engines use instead: word-aligned codes, PForDelta, and codecs built on the vector instructions of modern processors. None of the three was worked there. What do those codes do bit by bit, what does the Elias–Fano representation that joined them later do, and do any of them make this index smaller?
 
 They are **list compressors**. A gamma or variable byte code gives each gap its own codeword, and a decoder must finish one codeword to learn where the next begins. A list compressor encodes a run of integers together, with one decision for the whole run (Pibiri and Venturini, 2021, section 3). The answer on size is mixed, and it is reported below as measured. Plain blocks of fixed width do not beat the delta code on this index, and patched blocks beat it by a quarter of a bit. Elias–Fano brings the index to 6.91 bits per posting, the smallest of every code tried. The block codes were designed for decoding speed, which a script in Python cannot measure, so their speeds are cited from the papers that measured them.
@@ -17,7 +19,7 @@ A gamma decoder reads ones until it meets a zero, and only then knows how many m
 
 The same reasoning shapes everything in the first half of this article. If 128 gaps are all stored in the same number of bits, the position of every gap in the block is known before any of them is read. The decoder is then a loop of shifts and masks whose steps do not depend on each other. The price is paid in size: all 128 gaps get the width that the largest of them needs.
 
-Two conventions hold for every measurement below. Sizes are exact counts of bits, with no padding to whole bytes between lists, which is how the course page counted its gamma and delta rows. The number of postings in a list, its document frequency, is taken to be stored in the dictionary, so no code spends bits on it. A megabyte is a million bytes.
+Two conventions hold for every measurement below. Sizes are exact counts of bits, with no padding to whole bytes between lists, which is how the course page counted its gamma and delta rows. The number of postings in a list, its document frequency, is taken to be stored in the dictionary, so no code spends bits on it. [[dictionary-compression|Dictionary compression]] measures what that dictionary costs for the same Reuters vocabulary. A megabyte is a million bytes.
 
 ## Frame of reference and binary packing
 

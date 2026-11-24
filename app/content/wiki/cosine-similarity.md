@@ -5,6 +5,8 @@ tags: information retrieval, vector space model, cosine similarity, ranking
 topic: vector-space-model
 ---
 
+Cosine similarity scores two term-weight vectors by the cosine of their angle, $\vec{a} \cdot \vec{b} / (\lvert \vec{a} \rvert \lvert \vec{b} \rvert)$, kept between $-1$ and 1 by the Cauchy–Schwarz inequality in any dimension. A document appended to itself scores the same. For a fixed query the dot product ranks by $\lvert \vec{d} \rvert \cos\theta$ and Euclidean distance by $\vec{q} \cdot \vec{d} - \tfrac{1}{2}\lvert \vec{d} \rvert^2$, so all three rank alike when document vectors have equal length. For unit vectors $\lvert \vec{v}_1 - \vec{v}_2 \rvert^2 = 2(1 - \cos\theta)$. On the running example (ntc.ntc) the cosine ranks $d_1$, $d_3$, $d_2$, $d_4$, putting the headline first (0.686) where the dot product put it third. Random directions in $m$ dimensions have cosines of mean 0 and variance $1/m$.
+
 In [[tf-idf|TF-IDF weighting]], the four documents of this topic's running example were scored for `best car insurance`, and the short headline $d_1$, the best match, came last. Every count in it is 1, so it could not compete with longer documents that repeat their words. Now take any document and append a copy of it to itself. The new document says exactly the same things, in the same proportions, but every term frequency has doubled. A measure that treats the two as very different has missed the point. How can we compare a query with documents so that what a document says counts, and how long it is does not?
 
 The answer of the vector space model is **cosine similarity**. Treat each document and the query as a vector of term weights, and measure the **angle** between two vectors rather than the distance between their tips. Doubling a vector does not change its direction, so the doubled document and the original get the same score. Later articles in this topic, and the clustering and classification topics of the course, build on the definitions here.
@@ -17,7 +19,7 @@ Here is the route. First we set up the vector representation. Then we see why di
 
 Fix a vocabulary of $M$ terms. A document $d$ becomes a vector $\vec{V}(d)$ with one component per term. The component for term $t$ is a weight, typically the [[tf-idf|TF-IDF]] weight of $t$ in $d$, and 0 if $t$ does not occur. A collection of $N$ documents is then an $M \times N$ **term-document matrix**, with one column per document.
 
-The matrix is very sparse, since each document contains a tiny fraction of the vocabulary. A search engine does not store it as a matrix. The [[inverted-index|inverted index]] stores the same nonzero entries, organized by row.
+The matrix is very sparse, since each document contains a tiny fraction of the vocabulary. A search engine does not store it as a matrix. The [[inverted-index|inverted index]] stores the same nonzero entries, organized by row. [[learned-sparse-retrieval|Learned sparse retrieval]] keeps this representation and this index, but lets a trained model set the weights and add terms the text lacks.
 
 A query is treated the same way. The query `jealous gossip` is a vector with nonzero components for *jealous* and *gossip* and zeros elsewhere. Representing queries and documents in the same space is what makes it possible to compare them with a single measure.
 
@@ -252,7 +254,7 @@ The brackets in the last column are the quartiles over the 30 runs. The ratio fo
 Two consequences matter for this topic.
 
 - **The same cosine means different things in different spaces.** A cosine of 0.3 between random directions is unremarkable in six dimensions, where the standard deviation is 0.408. In 10,000 dimensions it is thirty standard deviations from the mean.
-- **Term vectors are not random directions.** Their weights are never negative, so their cosines are never negative. Two documents that share no term have a cosine of exactly 0, and a pair's cosine is positive only through the terms the two share. The high dimension of the term space therefore shows up as sparsity and many exact zeros, not as small random cosines around zero. The proposition describes vectors spread evenly over all directions. It is the baseline against which cosines between dense learned vectors, which [[vector-space-model-limits|the last article of this topic]] names as the model's descendant, have to be read.
+- **Term vectors are not random directions.** Their weights are never negative, so their cosines are never negative. Two documents that share no term have a cosine of exactly 0, and a pair's cosine is positive only through the terms the two share. The high dimension of the term space therefore shows up as sparsity and many exact zeros, not as small random cosines around zero. The proposition describes vectors spread evenly over all directions. It is the baseline against which cosines between dense learned vectors, which [[vector-space-model-limits|the last article of this topic]] names as the model's descendant, have to be read. [[limits-of-single-vector-retrieval|Limits of single-vector retrieval]] writes a term-weighting score as a dot product in the vocabulary's dimensions and bounds what compressing it into one dense vector loses.
 
 ## Properties
 

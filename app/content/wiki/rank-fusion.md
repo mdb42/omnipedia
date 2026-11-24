@@ -5,6 +5,8 @@ tags: information retrieval, ranking, rank fusion, metasearch, evaluation
 topic: probabilistic-retrieval
 ---
 
+Rank fusion merges several rankers' lists for the same query into one. Raw scores of different rankers lie on unrelated scales, so CombSUM and CombMNZ add min-max normalized scores, while the Borda count, reciprocal rank fusion, $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ with $k = 60$, and Condorcet fusion use ranks alone and are provably unchanged by any strictly increasing rescaling of a run's scores. Published TREC experiments found fusion better than the best input. On all 225 Cranfield queries, fusing BM25, query likelihood and TF-IDF never beat BM25: fused MAPs (0.296 to 0.301) lay between BM25's 0.307 and query likelihood's 0.284, RRF significantly below BM25 ($p = 0.008$). The three rankers share most of their nonrelevant documents (overlap 0.72 to 0.87), consistent with the literature's conditions for fusion.
+
 Cranfield query 185 asks for *experimental studies on panel flutter*. Three rankers of this unit answer it differently. [[okapi-bm25|BM25]] and [[language-models-for-retrieval|query likelihood]] both put abstract 856 first. [[tf-idf|TF-IDF]] with cosine normalization puts abstract 864 first, a 35-token abstract that the other two rank 8th and 11th. [[comparing-ranking-models|Comparing ranking models]] treated such rankers as rivals and picked a winner. Can their three lists instead be merged into one list that is better than any of them?
 
 They can always be merged, and the merged list is sometimes better. **Rank fusion** (also called data fusion or, when the inputs are whole search engines, metasearch) takes several ranked lists for the same query and produces one. The published experiments this article cites found fusion better than the best input on TREC collections. On Cranfield, with this unit's three rankers, it is not: every fused list scores between the best input and the worst. Both results are reported here, with the reasons the literature gives for when fusion helps.
@@ -80,7 +82,7 @@ $$\mathrm{RRF}(856) = \frac{1}{61} + \frac{1}{61} + \frac{1}{63} = 0.04866.$$
 
 Abstract 864, TF-IDF's first choice, is ranked 8th, 11th and 1st: $\frac{1}{68} + \frac{1}{71} + \frac{1}{61} = 0.04518$. One first place does not outweigh two modest ranks, and abstract 864 is seventh in the fused list. The fused top seven are abstracts 856, 857, 1008, 766, 390, 858 and 864, of which all but 390 and 864 are relevant.
 
-RRF is used in production search systems to merge a lexical ranking, such as BM25's, with a ranking from vector search: Azure AI Search documents it as the scoring method for its hybrid queries (Microsoft, 2026). A later unit covers that kind of retrieval, [[hybrid-retrieval|hybrid retrieval]].
+RRF is used in production search systems to merge a lexical ranking, such as BM25's, with a ranking from vector search: Azure AI Search documents it as the scoring method for its hybrid queries (Microsoft, 2026). A later unit covers that kind of retrieval, [[hybrid-retrieval|hybrid retrieval]]. This site's own full search results are fused the same way: a BM25F ranking and a dense ranking, combined by RRF ([[how-this-search-works|How This Search Works]]).
 
 ### Condorcet fusion
 

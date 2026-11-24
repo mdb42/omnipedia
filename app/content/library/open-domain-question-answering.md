@@ -5,6 +5,8 @@ tags: information retrieval, question answering, open-domain QA, exact match, F1
 topic: retrieval-augmented-generation
 ---
 
+Open-domain question answering, defined at TREC-8 in 1999, answers factual questions from a large collection with a retriever that selects passages and a reader that extracts or writes an answer. Under SQuAD's normalization, token F1 is the Dice coefficient $2c/(|\tau(\hat a)| + |\tau(a)|)$ and never falls below exact match (proved here). On all 37,927 judged TREC-8 answer strings, NIST's answer patterns agree with the assessors on 98.4% (Cohen's kappa 0.939), but exact match against the question writers' answers accepts only 2.1% of the correct strings. An extractive reader of whole-word spans cannot exceed, in exact match, the share of questions whose answer its $k$ passages contain; published readers from DrQA to DPR reach about a third to a half of that ceiling. Generative readers can exceed it.
+
 Question 21 of the TREC-8 question answering track, in 1999, was "Who was the first American in space?" One of the systems that took part answered "Jerry Brown". It had found a newspaper article in which a sentence ran "As for Wilson himself, he became a senator by defeating Jerry Brown, who has been called the first American in space", and it returned the name from that sentence (Voorhees and Tice, 1999, §2.3.1). The assessors marked the answer incorrect. The system had retrieved a document about the right words and read it wrongly. A different system might have read well and retrieved badly. So what does it take to answer a factual question from a large collection, and how should an answer be scored?
 
 **Open-domain question answering** is the task of answering a question, usually a short factual one, from a large collection of text with no indication of where in the collection the answer lies. "Open" means that the answering system is not handed the passage that contains the answer, as it is in reading comprehension. Systems for it have been built, since the first evaluations, from two parts: a **retriever** that selects a small number of documents or passages from the collection, and a **reader** that extracts or writes an answer from what was selected. The later articles of this unit replace the reader with a language model; this one sets out the design, its measures and its ceilings, which the replacement does not remove.
@@ -59,7 +61,7 @@ DrQA's Document Retriever is not learned. Articles and questions are compared as
 | WebQuestions | 73.7 | 75.5 | 74.4 |
 | WikiMovies | 61.7 | 54.4 | 70.3 |
 
-The authors add that BM25 and an embedding-based retriever "performed worse" in their trials (§5.1).
+The authors add that BM25 and an embedding-based retriever "performed worse" in their trials (§5.1). The two weightings are often close: on the Cranfield abstracts, [[comparing-ranking-models|Comparing Ranking Models]] found [[okapi-bm25|BM25]] ahead of cosine-normalized TF-IDF by 0.012 in mean average precision, a difference that was not significant.
 
 ### The reader
 
@@ -111,6 +113,8 @@ $$\mathrm{EM}(\hat a, a) = \begin{cases} 1 & \nu(\hat a) = \nu(a) \\ 0 & \text{o
 and, with $c = |\tau(\hat a) \cap \tau(a)|$ the size of the multiset intersection (a token that occurs twice in both counts twice), precision $c / |\tau(\hat a)|$ and recall $c / |\tau(a)|$,
 
 $$\mathrm{F}_1(\hat a, a) = \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} \quad (c > 0), \qquad \mathrm{F}_1(\hat a, a) = 0 \quad (c = 0).$$
+
+This is the balanced F measure of [[precision-and-recall|Precision, Recall, and the F Measure]], applied to two bags of tokens instead of a retrieved set and a relevant set.
 
 If either token list is empty, the script sets F1 to 1 when both are empty and 0 otherwise. Over several gold answers each measure takes the maximum, $\mathrm{EM}(\hat a, A) = \max_{a \in A} \mathrm{EM}(\hat a, a)$ and likewise for F1, and a system's score is the mean over questions, usually reported in percent.
 
@@ -223,7 +227,7 @@ DPR's interval lies inside BM25's: a reader of the same design, given the dense 
 
 ### A retrieval ceiling for TREC-8
 
-The TREC-8 data also include, for each question, a ranked list of the top 200 documents (the data page calls it the "top docs ranked list" and does not name the system that made it). The judgments say which documents supported a correct answer string, so the script can compute, for each question, the rank of the first such document in that list. The share of questions with one in the top $k$ is a lower bound on the list's top-$k$ document containment, since a document that no participant drew an answer from was never judged.
+The TREC-8 data also include, for each question, a ranked list of the top 200 documents (the data page calls it the "top docs ranked list" and does not name the system that made it). The judgments say which documents supported a correct answer string, so the script can compute, for each question, the rank of the first such document in that list. The share of questions with one in the top $k$ is a lower bound on the list's top-$k$ document containment, since a document that no participant drew an answer from was never judged. This is the incompleteness of pooled judgments, which [[relevance-judgments|Relevance Judgments, Pooling, and Agreement]] simulates on Cranfield together with the kappa statistic used above.
 
 | Top $k$ documents | Questions with a supporting document | Share of 198 |
 |---|---|---|

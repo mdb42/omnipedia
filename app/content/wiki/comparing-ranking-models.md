@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, BM25, TF-IDF, experiment
 topic: probabilistic-retrieval
 ---
 
+On the 225 Cranfield queries, with one shared text pipeline and standard settings, mean average precision is 0.010 for strict Boolean AND (no results for 216 queries), 0.220 for the [[binary-independence-model|Binary Independence Model]] without relevance information, 0.294 for TF-IDF with lnc.ltc cosine weighting, and 0.307 for [[okapi-bm25|BM25]] ($k_1 = 1.2$, $b = 0.75$). TF-IDF and BM25 each beat the BIM far beyond chance (paired randomization test, $p < 0.001$). BM25's lead over TF-IDF, 0.012 in MAP, is not significant ($p = 0.075$; bootstrap 95 percent interval $[-0.001, 0.026]$), although BM25 wins on more queries, 129 to 84. Tuning BM25 on half the queries gained 0.003 on the other half.
+
 Query 185, *experimental studies on panel flutter*, has now been ranked by every model in the course. Strict [[boolean-retrieval|Boolean]] AND returns just two abstracts, both relevant, and nothing else, for an average precision of 0.222. TF-IDF reaches 0.624, the [[binary-independence-model|Binary Independence Model]] 0.659, and [[okapi-bm25|BM25]] 0.784. On this one query, each model in course order beats the one before it. But one query proves little. Across all 225 Cranfield queries, does each model beat the one before it, and are the differences larger than chance? Not quite. Ranking beats Boolean matching and BM25 beats the BIM by margins far beyond chance, but the BIM falls below TF-IDF, and BM25's lead over TF-IDF is too small for 225 queries to establish.
 
 The course presents four models in sequence: [[boolean-model|Boolean retrieval]], the [[vector-space-model|vector space model]] with [[tf-idf|TF-IDF]] weighting, the BIM, and BM25. Ranking was introduced to overcome exact matching, and BM25 to add term frequency and length to the BIM. Here all four run on the same collection with the same text processing, measured with the methods of [[retrieval-evaluation|evaluation]] (Manning, Raghavan, and Schütze, 2008, chapters 6, 8, and 11). The experiment is small, but its results agree with what the field found at much larger scale.
@@ -147,7 +149,7 @@ The results should be read with the limits of the experiment in mind:
 - **One text processing pipeline.** Different stop lists, stemmers, or tokenizers would change every number, though usually not the ordering of models.
 - **Default settings.** Each model was run largely with standard settings. A model tuned more carefully may close or widen a gap.
 - **Four models only.** The unit's other rankers are measured on the same queries in their own articles: [[language-models-for-retrieval|query likelihood]], the [[inference-network-model|inference network]]'s belief function, and the proximity features of [[term-dependence-models|term dependence models]].
-- **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside this comparison.
+- **No modern methods.** [[learning-to-rank|Learned rankers]] and neural models, which exceed all four on collections they are trained for, are outside this comparison. Two library articles run newer methods against this article's BM25 on the same queries. [[dense-passage-retrieval|Dense Passage Retrieval]] runs a pretrained dense retriever, whose fusion with BM25 reaches 0.419 in nDCG@10 against BM25's 0.368. [[learned-sparse-retrieval|Learned Sparse Retrieval]] runs a pretrained SPLADE model from an ordinary inverted index.
 
 ## Worked problems
 
@@ -179,7 +181,7 @@ The IDF is $\ln\bigl(1 + \frac{1400 - 77 + 0.5}{77 + 0.5}\bigr) = \ln 18.08 = 2.
 
 Within those limits, the experiment shows each step of the course's progression doing what it was designed to do. Ranking answers the questions that strict Boolean matching cannot: Boolean AND returned nothing for 216 of the 225 queries. Term frequency and length normalization improve on binary weighting, by a third or more in MAP. BM25 with default settings matches or slightly exceeds standard TF-IDF weighting without needing relevance information, though 225 queries cannot show that its 0.012 lead is real. Query 185 followed the same path, from two Boolean matches to an average precision of 0.784 under BM25.
 
-The comparison treated the models as rivals, and chose one. The per-query differences suggest another use: models that fail on different queries can be combined. [[rank-fusion|Rank fusion]] establishes how several rankings are merged into one, and measures on the same 225 queries whether the merged ranking beats its best input.
+The comparison treated the models as rivals, and chose one. The per-query differences suggest another use: models that fail on different queries can be combined. [[rank-fusion|Rank fusion]] establishes how several rankings are merged into one, and measures on the same 225 queries whether the merged ranking beats its best input. [[hybrid-retrieval|Hybrid Retrieval]] takes the same question to a lexical ranker paired with a dense retriever, whose wrong answers overlap far less with BM25's.
 
 ## References
 

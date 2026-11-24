@@ -5,6 +5,8 @@ tags: information retrieval, Boolean retrieval, parsing, implementation
 topic: boolean-retrieval
 ---
 
+A parser gives a Boolean query string its meaning. The conventional precedence, NOT then AND then OR, becomes a grammar with one rule per level and a recursive-descent parser with one function per rule, which builds the query tree. With postings `paper` → {1, 2}, `date` → {2, 3} and `book` → {3, 4}, `paper OR date AND book` returns documents 1, 2 and 3 by precedence but only 3 read left to right. Of the $2^{n-1}$ AND/OR combinations of $n$ distinct words, the $2^{n-1} - n$ with an OR before an AND mean different things under the two readings. Each query word must be analyzed exactly once, and a removed stop word must act as the identity of its operator: all documents under AND, none under OR.
+
 The articles so far evaluated queries that were already structured, but a user types a string. What does `paper OR date AND book` mean? Read with AND binding more tightly than OR, as in most programming languages and in logic, it is `paper OR (date AND book)`. Read strictly left to right, it is `(paper OR date) AND book`. Take the postings `paper` → {1, 2}, `date` → {2, 3}, and `book` → {3, 4}. The first reading returns documents 1, 2, and 3, and the second returns only document 3. Which reading is right, and how does a program arrive at it? Neither is right in itself. The first is the convention, and a program arrives at it by following a grammar that gives each operator its own level.
 
 A Boolean search system has to choose one reading, document it, and implement it consistently. The choice belongs to the **parser**, the component that turns a query string into a structure the system can evaluate. That structure is a **query tree**, and the [[boolean-query-optimization|optimizer]] and the [[postings-intersection|merge algorithms]] work on it.
@@ -199,7 +201,7 @@ An atom can be more than a word:
 - a prefix pattern such as `crawl*`;
 - a word with a leading minus, which the parser reads as NOT.
 
-Words are left unanalyzed in the tree and are stemmed when the index evaluates it, so each leaf is analyzed once. A possessive *'s* is dropped from query words, as it is from page text, so `Porter's` searches for `Porter`. Run on example queries, the parser produces these trees:
+Words are left unanalyzed in the tree and are stemmed when the index evaluates it, so each leaf is analyzed once. [[how-this-search-works|How This Search Works]] describes the index that analyzes and evaluates the tree. A possessive *'s* is dropped from query words, as it is from page text, so `Porter's` searches for `Porter`. Run on example queries, the parser produces these trees:
 
 | Query | Tree |
 |---|---|

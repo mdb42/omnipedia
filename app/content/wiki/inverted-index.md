@@ -5,6 +5,8 @@ tags: information retrieval, indexing, inverted index, data structures
 topic: text-processing-and-indexing
 ---
 
+An inverted index is the term-document incidence matrix with the zeros left out: a dictionary of terms with their document frequencies, and for each term a postings list of the documents containing it, sorted by docID. The matrix is sparse: on Reuters-21578 only 0.23 percent of the matrix's cells are 1s, so its 725,793 postings take 2.9 megabytes as 4-byte docIDs, against 39.4 megabytes for the bit matrix. Uncompressed postings are smaller whenever the density is below $1/32$. An index is built by sorting (term, docID) pairs and grouping them. A sorted dictionary of $M$ terms finds a term, or a missing term's place, in at most $\lfloor \log_2 M \rfloor + 1$ steps. DocIDs support Boolean queries, term frequencies ranking, and positions phrase queries.
+
 In the [[search-engine-architecture|architecture article]], the thesis student's query `arctic climate warming` was answered from a table that listed, for each term, the documents containing it. This article explains why the table has that shape. The obvious alternative is to keep no index at all. Manning, Raghavan, and Schütze (2008, §1.1) open their textbook with such a case: a search for the plays of Shakespeare that contain *Brutus* and *Caesar* but not *Calpurnia*. With the complete works on one computer, a person could scan the text of every play, the way the Unix tool `grep` does. What structure answers such questions without reading the text again? A list, kept for each term, of the documents that contain it, built once by sorting.
 
 Scanning works for a few megabytes. It fails for a billion documents, and it fails when thousands of queries arrive every second. It also gives no help with queries such as *Romans* within a few words of *countrymen*, or with ranking the results. The alternative is to process the collection once, in advance, into a structure that answers such questions directly. That structure is the **inverted index**. Zobel and Moffat (2006, §3) call it the most efficient index structure for text query evaluation, and almost every search engine uses one. The rest of this topic builds on it: the next two articles make it buildable at scale and small, and every retrieval model in the course reads its scores from it.
@@ -150,7 +152,7 @@ The other part of the index is the postings themselves. Postings lists vary enor
 - **linked lists**, which make insertion cheap;
 - **variable-length arrays**, which use less space and are faster to scan because their contents are contiguous in memory.
 
-In a simple static index on disk, each term's postings are stored as one contiguous run, so that a query reads each list sequentially. Indexes that are updated or compressed in blocks may split a list across several segments or blocks.
+In a simple static index on disk, each term's postings are stored as one contiguous run, so that a query reads each list sequentially. Indexes that are updated or compressed in blocks may split a list across several segments or blocks. [[updating-an-index|Updating an Index]] works out what such segments cost to write and to query as documents arrive and are deleted.
 
 ### What a posting carries
 
@@ -162,6 +164,8 @@ A posting can carry more than a docID, and what it carries determines what the s
 | docID and term frequency | Weighted ranking such as [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] |
 | docID, term frequency, and positions | Phrase and proximity queries, through a [[phrase-queries|positional index]] |
 | Any of the above, separated by field | Searching or weighting titles, headings, or anchor text separately |
+
+What a posting stores need not be counted from the text. [[learned-sparse-retrieval|Learned Sparse Retrieval]] keeps this kind of index and lets a trained model set a weight for each posting, and even add postings for terms a document lacks.
 
 In the Arctic example, the postings of *climat* and *warm* look like this in each form. Positions are counted over all the words of a document, including the removed stop words, so that the original word distances are kept. In d1, for instance, *climate* is the eighth word and *warms* the ninth.
 

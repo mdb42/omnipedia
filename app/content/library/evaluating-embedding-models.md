@@ -5,6 +5,8 @@ tags: information retrieval, dense retrieval, embeddings, evaluation, benchmarks
 topic: text-embeddings-and-dense-retrieval
 ---
 
+A first-stage retriever is measured by recall@$k$ at the depth its list is passed on, or by nDCG@10 when the list is shown, and the two can disagree: on Cranfield query 185 the dense list scores 0.290 in nDCG@10 against BM25's 0.807, and both have recall@100 of 1. Two 384-dimension encoders, `all-MiniLM-L6-v2` and `mxbai-embed-xsmall-v1` (as of November 2026, at 256 word pieces), cannot be told apart by paired tests on Cranfield's 225 queries (nDCG@10 difference +0.001, interval [−0.012, +0.012]) or on this site's 200 known items (MRR difference 0.008). Both beat BM25 in Cranfield recall@100 (+0.035 and +0.040) but not in nDCG@10. The site's judgments, pooled from BM25F alone, cannot rank either against BM25F. Cut to 64 coordinates, both lose about a quarter; principal components lose much less.
+
 This unit has embedded Cranfield's 1,400 abstracts and this site's 11,264 passages with one small encoder, `all-MiniLM-L6-v2`. A second encoder of the same size produces vectors of the same 384 dimensions and could be dropped in without changing a line of the retrieval code. As of November 2026, its model card says it is built on the first and lists "Optimized for retrieval tasks" among its properties. Does that mean it would retrieve this site's pages better?
 
 A card's claim, like a benchmark score, is evidence, and it does not settle the matter. An **embedding model** in this article is a bi-encoder used for first-stage retrieval, as [[dense-passage-retrieval|dense passage retrieval]] defines it. Evaluating one means choosing measures that fit that job, reading public benchmarks for what they test, and then comparing candidates on one's own collection with enough queries to tell a difference from noise. On Cranfield and on this site's queries the two encoders turn out to be indistinguishable. What does make a difference is which measure is asked for and how the judgments were collected.
@@ -21,7 +23,7 @@ If its results go to a second stage, a re-ranker or a language model that reads 
 
 If its top results are shown directly, order matters and so do grades of relevance. The measure is **nDCG@10**, which [[ndcg|its article]] derives: gains for each of the top ten results, discounted by the logarithm of the rank, divided by the best achievable total. The authors of the BEIR benchmark chose it as their single measure for a stated reason. Measures such as precision and recall ignore rank; mean reciprocal rank and average precision cannot use graded judgments; and nDCG@$k$ "provides a good balance suitable for both tasks involving binary and graded relevance judgements" (Thakur and colleagues, 2021, section 3.3).
 
-The two can disagree, and a model should be judged on the one that matches its use.
+The two can disagree, and a model should be judged on the one that matches its use. Each measure also assumes a way of reading the list: [[user-models-for-retrieval-metrics|User Models Behind Retrieval Metrics]] derives the DCG discount, rank-biased precision and expected reciprocal rank from models of a reader who stops at some rank.
 
 **Query 185 by hand.** Cranfield query 185, *experimental studies on panel flutter*, has 9 relevant abstracts: four with gain 3, two with gain 2 and three with gain 1. Cranfield grades run from 1 (a complete answer) to 4 (of minimum interest), and the course's convention gives a grade $g$ the gain $5 - g$. The unit's encoder returns these ten abstracts first, with their gains:
 
@@ -111,7 +113,7 @@ The parameter and layer counts are read from the loaded models by the script. Th
 
 ## The comparison on Cranfield
 
-Cranfield's 225 queries, with the gains above, give the first comparison. BM25 with the course's settings is included as the lexical reference. Each cell is a mean over queries with a 95% bootstrap interval (10,000 resamples of the queries, seed 20261113, the site's convention).
+Cranfield's 225 queries, with the gains above, give the first comparison. BM25 with the course's settings, those of [[comparing-ranking-models|Comparing Ranking Models]], is included as the lexical reference. Each cell is a mean over queries with a 95% bootstrap interval (10,000 resamples of the queries, seed 20261113, the site's convention).
 
 | System | nDCG@10 | Recall@10 | Recall@100 |
 |---|---|---|---|
@@ -237,7 +239,7 @@ The steps the article has taken amount to a procedure.
 
 1. **State the job.** If the retriever feeds a re-ranker or a language model, the measure is recall at the number of candidates passed on. If its list is shown to a person, it is nDCG@10 or, for known-item search, the reciprocal rank.
 2. **Shortlist from the retrieval column of a public benchmark,** and read the cards of the candidates for the things an average omits: the longest input, the training data, any query prefix, the license, the size.
-3. **Assemble test queries for the collection itself,** with judgments. A few hundred known-item queries are cheap to write and free of pooling bias. Graded topical judgments are worth more and must be pooled over every candidate, or the candidates that did not contribute to the pool will be undercounted.
+3. **Assemble test queries for the collection itself,** with judgments. A few hundred known-item queries are cheap to write and free of pooling bias. Graded topical judgments are worth more and must be pooled over every candidate, or the candidates that did not contribute to the pool will be undercounted. [[test-collections|Test Collections and the Cranfield Paradigm]] sets out the rules for building and using such a collection.
 4. **Run every candidate and a lexical baseline on the same queries,** with the candidates' recommended prefixes, and record the cost of each: time per query, bytes per vector.
 5. **Compare in pairs, per query,** with an interval or a test, and check that the number of queries could have shown a difference of the size that would matter.
 6. **Read the failures.** Twenty queries on which the winner lost say more about what will go wrong than the third decimal of a mean.

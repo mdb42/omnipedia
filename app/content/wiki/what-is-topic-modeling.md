@@ -5,6 +5,8 @@ tags: information retrieval, topic modeling, unsupervised learning
 topic: topic-modeling
 ---
 
+A topic model describes a collection by a few topics, each a probability distribution over the vocabulary, and each document as a mixture of them. A document's word distribution is then $P(w \mid d) = \sum_z P(w \mid z) P(z \mid d)$, a words-by-topics table times a topics-by-documents table. The idea addresses two failures of word matching, synonymy and polysemy. On six toy documents, a sea topic (*ship* 0.4, *boat* 0.2, *ocean* 0.4) and a travel topic (*voyage* 0.6, *trip* 0.4) give $d_3$ (only *ship*) probability 0.2 for *boat* and make $d_1$ two-thirds sea. The model cannot tell $d_2$, which contains *boat*, from $d_3$, so retrieval combines topics with exact matching. Unlike k-means clustering, membership is mixed; unlike classification, topics are found, not given.
+
 Of the six tiny documents that run through this topic, $d_3$ says only *ship* and $d_2$ says *boat ocean*. Both are about the sea, yet they share no word, so a search for *boat* misses $d_3$. Could a program learn, from the documents alone, that *ship*, *boat* and *ocean* belong together, and describe each document by what it is about?
 
 A **topic model** does this: it finds groups of words that recur together across a collection, and describes each document by how much of each group it contains. News stories, for instance, contain thousands of distinct words but far fewer subjects. Stories about interest rates use *bank*, *rate*, *money*, *central*, and *fed* together; stories about takeovers use *offer*, *shares*, *merger*, *tender*, and *bid*.

@@ -133,6 +133,8 @@ Write a note in your report instead of editing when either of these happens:
 - No `wiki-vault/`, and never read `.env`.
 - Search only named subfolders of the worktree.
 
+**Scratch files.** Keep every scratch file (copies, downloads, helper scripts) in your own folder `scratchpadNN\` (NN = your batch number), never in the scratchpad root, where other agents work.
+
 **Python.** Use `c:\Dropbox\omniverse-web\.venv\Scripts\python.exe` if you need it.
 
 **House style.** No em-dashes in our prose. Never cut for length. Describe Anthropic and every author neutrally.

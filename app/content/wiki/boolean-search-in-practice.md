@@ -5,6 +5,8 @@ tags: information retrieval, Boolean retrieval, legal search, web search
 topic: boolean-retrieval
 ---
 
+Professional services such as Westlaw extend Boolean queries with truncation (`liab!`), proximity (`/s`, `/p`), fields and phrases, which trained searchers keep because the search is exact and can be reported and rerun. Yet ranked natural-language queries beat expert Boolean queries on average on legal collections (Turtle, 1994), and Boolean searchers found about 20 percent of the relevant documents while believing they had found at least 75 percent (Blair and Maron, 1985). The p-norm (Salton, Fox, and Wu, 1983) grades Boolean matches: AND and OR are both the average of the weights at $p = 1$ and tend to their minimum and maximum as $p \to \infty$. Lucene's clause kinds and web search's implicit AND keep Boolean logic as a filter, and rank within it.
+
 A lawyer looking for cases about whether a host is liable for injuries caused by a drunk guest might type, into a legal research service,
 
 ```text
@@ -144,7 +146,7 @@ What about the search box most people use? Web search engines present a single b
 - Query words are expanded with **variants**: other inflections, spelling corrections, and synonyms (see [[how-web-search-answers-a-query|how a web search engine answers a query]]).
 - If too few pages contain all the words, the engine **relaxes the conjunction**, accepting pages that contain most of them.
 
-Most importantly, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. Few searchers use them (Manning, Raghavan, and Schütze, 2008, §1.4). This site's own search box follows the same pattern, as [[parsing-boolean-queries|parsing and evaluating Boolean queries]] describes. In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
+Most importantly, the matching pages are **ranked**, so the size of the result set no longer matters. The searcher reads the top results, not the whole set. That removes the feast-or-famine problem described in [[boolean-model|the Boolean retrieval model]], which was the main difficulty of using Boolean systems. Explicit operators remain for those who want them: quotation marks for phrases, a minus sign for NOT, and restrictions such as `site:`. Few searchers use them (Manning, Raghavan, and Schütze, 2008, §1.4). This site's own search box follows the same pattern, as [[parsing-boolean-queries|parsing and evaluating Boolean queries]] describes. Its free-text default is an OR rather than an AND: every word is optional, as with Lucene's optional clauses, `+` makes a word required and `-` prohibits it, and BM25F ranks the pages that match ([[how-this-search-works|How This Search Works]]). In effect, web search turned Boolean retrieval from the interface into an internal step. It selects candidates, and ranking decides what the user sees.
 
 ## Worked problems
 

@@ -5,6 +5,8 @@ tags: information retrieval, retrieval-augmented generation, attribution, citati
 topic: retrieval-augmented-generation
 ---
 
+Gao et al.'s (2023) citation recall asks whether a statement's cited passages entail it, and citation precision whether each citation is needed. Proved here: an unsupported statement's citations score 0, a lone citation scores its statement's recall, redundant and jointly needed citations are kept, a partial supporter beside a full one scores as irrelevant, and, under a monotone judge, padding keeps recall and lowers precision. In a run of 18 November 2026, Claude Opus 5.5 and Haiku 5.5 answered 50 NaturalQuestions-Open questions with citations: recall was 0.571 to 0.633 and precision 0.775 to 0.846 under two judges; for Opus, sentences with no citation set most of the recall loss. Against a reading by an instance of Opus 5.5, the Opus judge's estimated agreement was 0.935, the Haiku judge's 0.853.
+
 Asked who wrote "Put Your Hand in the Hand", Claude Opus 5.5 read five retrieved passages and answered in seven sentences, each ending in bracketed numbers that point to the passages. The first sentence reads: "'Put Your Hand in the Hand' was written by Canadian songwriter Gene MacLellan [2]." The others go on to the song's first recording, its sales and its cover versions. The answer is correct. But passage [2] says that the song was "composed by Gene MacLellan and first recorded by Canadian singer Anne Murray"; it calls Murray Canadian and says nothing of MacLellan's nationality. Is the first sentence supported by what it cites?
 
 **Attribution** is the relation between a generated statement and a source when the source supports the statement: a reader who accepted the source, and nothing else, would accept the statement. A **citation** is the system's claim that this relation holds for a particular statement and a particular source. Citation evaluation asks how often that claim is true, and how often a statement that needs a source has none. The first sentence of the answer above is a case where it is not quite true, and the reason is a single word.
@@ -129,7 +131,7 @@ A model judge is a measuring instrument, and its readings need checking against 
 
 **The rule.** A statement is entailed if every factual element of it is stated in the premise or necessarily follows from it; an attribute the premise does not give, such as a nationality, a first name or a role, makes it not entailed; a pronoun or a heading fragment is read with its plain antecedent.
 
-**The sample.** Of the 331 checks on Opus's answers, the two judges disagreed on 41. All 41 were read, and 40 more were drawn at random (seed 20261118) from the 290 on which the judges agreed. Reading the whole disagreement stratum and a sample of the agreement stratum is a stratified sample: the strata are read at different rates, so the results are reported per stratum and combined with weights.
+**The sample.** Of the 331 checks on Opus's answers, the two judges disagreed on 41. All 41 were read, and 40 more were drawn at random (seed 20261118) from the 290 on which the judges agreed. Reading the whole disagreement stratum and a sample of the agreement stratum is a stratified sample: the strata are read at different rates, so the results are reported per stratum and combined with weights. [[survey-sampling-designs|Survey Sampling Designs]] derives the stratified estimator and its variance.
 
 | | Disagreements (41, all read) | Agreements (40 of 290 read) | Estimated agreement over all 331 checks |
 |---|---|---|---|

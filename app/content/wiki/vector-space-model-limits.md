@@ -5,6 +5,8 @@ tags: information retrieval, vector space model, relevance feedback, Rocchio
 topic: vector-space-model
 ---
 
+The vector space model ranks quickly, by graded partial matches, with term weights that can be tested. But its orthogonal term axes treat every pair of terms as unrelated, so a query for *car* gives no credit for *auto* and the two senses of *jaguar* share one axis. It has no theory of why similarity predicts relevance, so its weights were set by experiment. Rocchio feedback, $\vec{q}_m = \alpha\,\vec{q}_0 + \beta\,\vec{\mu}_r - \gamma\,\vec{\mu}_{nr}$, moves the query toward documents judged relevant. On the running example it learns *auto* and widens the cosine gap between the weaker relevant document and the nonrelevant one from 0.091 to 0.323. It fails when relevant documents form distinct groups or none is retrieved. LSI, BM25, and dense and learned sparse retrieval each rework one of its ideas.
+
 The auto-insurance page $d_3$ of this topic's running example is exactly what a searcher typing `best car insurance` wants. It says *auto* three times and *insurance* twice. Yet under every weighting scheme in this topic, its three occurrences of *auto* earn it nothing, because the query says *car*. The cause is an assumption built into the model, that every term is unrelated to every other, and this article examines that assumption and what can be done about it.
 
 The vector space model, developed in the SMART system through the 1960s and 1970s, took ranked retrieval beyond the [[boolean-model|Boolean model]] and became its foundation. Its central picture is of documents and queries as directions in a space of terms, compared by the angle between them. That picture is still how many people first think about search, and it returns, in a new form, in the dense embeddings of neural retrieval. It also rests on assumptions that are known to be false, and its failures are as instructive as its successes.
@@ -122,7 +124,9 @@ The model's ideas did not disappear when other models surpassed it. They were re
 
 **BM25** keeps the vector space model's ingredients: a dampened term frequency, an IDF, and a tunable length normalization. But it motivates their form with a probabilistic model (see [[okapi-bm25|Okapi BM25]]). In many respects it is a pivoted, saturated TF-IDF with a theory behind it.
 
-**[[text-embeddings-and-dense-retrieval|Dense retrieval]]** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]). The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not. What one learned vector per passage cannot hold is the subject of [[limits-of-single-vector-retrieval|limits of single-vector retrieval]].
+**[[text-embeddings-and-dense-retrieval|Dense retrieval]]** returns to vectors and cosines, but with learned representations. A neural encoder maps queries and documents to vectors of several hundred to a few thousand dimensions in which related meanings lie close together. Retrieval is then nearest-neighbor search by dot product or cosine (see [[history-of-information-retrieval|the history]]); [[similarity-measures-for-embeddings|similarity measures for embeddings]] proves that the two, with Euclidean distance, rank alike exactly when all stored vectors have one length. The geometry is the vector space model's. What changed is that the dimensions are learned from data rather than defined as words, which addresses the vocabulary mismatch that orthogonal term dimensions could not. What one learned vector per passage cannot hold is the subject of [[limits-of-single-vector-retrieval|limits of single-vector retrieval]].
+
+**[[learned-sparse-retrieval|Learned sparse retrieval]]** stays with the term axes and the inverted index, and scores by a dot product over the vocabulary as the vector space model does. A trained model sets the weights, and may give weight to terms a text does not contain, which addresses vocabulary mismatch without leaving the vocabulary's dimensions.
 
 ## Worked problems
 
@@ -176,7 +180,7 @@ In this collection the term most like *insurance* is *auto*, at 0.849, and *car*
 
 ## What we have learned
 
-The model's axes assume that terms are unrelated, which leaves the auto-insurance page unrewarded for *auto*. It has no theory of why similarity predicts relevance, so its weights were settled by experiment, with formal constraints on their form added later. Rocchio feedback moved the running example's query toward the liked documents and taught it *auto*. LSI, BM25 and dense retrieval each rework one of the model's ideas.
+The model's axes assume that terms are unrelated, which leaves the auto-insurance page unrewarded for *auto*. It has no theory of why similarity predicts relevance, so its weights were settled by experiment, with formal constraints on their form added later. Rocchio feedback moved the running example's query toward the liked documents and taught it *auto*. LSI, BM25, dense retrieval and learned sparse retrieval each rework one of the model's ideas.
 
 Throughout this topic, a scheme was judged by whether $d_1$ and $d_3$ came out on top of four documents. Real collections are too large for that. The next topic, [[retrieval-evaluation|retrieval evaluation]], measures whether one ranking is better than another, beginning with [[test-collections|Test Collections and the Cranfield Paradigm]].
 

@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, A/B testing, interleaving, clicks
 topic: retrieval-evaluation
 ---
 
+An A/B test needs about $16\sigma^2/\Delta^2$ users per group to detect a difference $\Delta$ with 80 percent power at the 0.05 level: for a 40 percent click rate, 37,824 for a one-point gain and 942,643 for 0.2 points. Clicks are biased by position: in a simulation on Cranfield with examination probability $1/r$, clicks fall more than tenfold from rank 2 to rank 10 while relevance falls about fourfold. Team-draft interleaving compares two rankings within one results page, and a click that ignores content favors neither. Chapelle and colleagues (2012) found it needed one to two orders of magnitude fewer queries; in our simulation it needed 29,000 impressions against 79,000 when users differ. It can err when rankings share documents.
+
 The stemmer comparison of [[significance-testing|the previous article]] was decided by assessors' judgments on 225 Cranfield queries, and an effect of its size would need about 158 judged topics to detect reliably. A search engine with millions of users has a different source of evidence: how real people respond to its results. If a new ranking function leads users to find what they want sooner and come back more often, it is better for those users, whatever the assessors would have said. This article shows how user behavior can decide between two systems, and how many users that takes.
 
 **Online evaluation** compares systems by exposing them to live traffic and measuring behavior. A [[test-collections|test collection]] measures a system against fixed judgments made by assessors; online evaluation measures something closer to what a service actually cares about. It is how large search services and online stores decide whether to ship a change.
@@ -50,7 +52,7 @@ $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \,\bigl(p_0(1 - p_0) + p_1(1 - p_1)
 | 0.5 points | 1.25% | 151,005 | 153,600 |
 | 0.2 points | 0.5% | 942,643 | 960,000 |
 
-The required sample grows with the inverse square of the difference. Halving the difference to detect quadruples the users, and detecting a 0.2-point change takes nearly a million users in each group. This is why a large service can detect a change too small for a smaller one to see. It is also why Kohavi and colleagues stress choosing metrics with low variance (§3.2).
+The required sample grows with the inverse square of the difference. Halving the difference to detect quadruples the users, and detecting a 0.2-point change takes nearly a million users in each group. This is why a large service can detect a change too small for a smaller one to see. It is also why Kohavi and colleagues stress choosing metrics with low variance (§3.2). [[power-analysis-for-evaluations|Power Analysis for Evaluations]] derives the same calculation for comparisons of language models, where both models answer the same questions and pairing reduces the variance.
 
 The simulation confirms the design. In 30 runs of 2,000 experiments with 38,400 users per group and a true difference of one point, the test detected it in 80.5 percent of experiments (median; IQR 80.0 to 81.1). With no true difference it declared one in 5.0 percent, as designed.
 

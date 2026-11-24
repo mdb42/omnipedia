@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, test collections, TREC
 topic: retrieval-evaluation
 ---
 
+A test collection fixes three things in advance: documents, written information needs, and relevance judgments made against the needs rather than the queries. Cranfield, the original, has 1,400 aerodynamics abstracts and 225 queries judged exhaustively: 1,612 relevant pairs, a median of 6 per query, so per-query scores are coarse. Even its screening of every document against every question was incomplete; the students found 517 of the 711 relevant documents the authors had not cited. Larger collections (TREC, GOV2, MS MARCO) judge by pooling or shallowly instead. Tuning on the test topics inflates results: over 30 random splits of Cranfield, the best of 35 BM25 settings gained a median 0.0071 in MAP on the half it was chosen on and 0.0020 on the held-out half.
+
 Suppose a new stemmer is proposed, and the question is whether it improves retrieval. Trying it on a few queries and looking at the results is not enough. A few queries prove little, and the next person to try it will choose different ones. What would a fair comparison need, one that anyone could repeat and get the same answer?
 
 It needs the same documents, the same information needs, and the same judgments of which documents satisfy each need, fixed in advance and shared by everyone. That combination is a **test collection**. Comparing systems by running them against test collections is called the **Cranfield paradigm**, after the experiments in which Cyril Cleverdon introduced it. They ran from the late 1950s to the mid-1960s (Cleverdon, 1967; see [[history-of-information-retrieval|the history]]). We have met one test collection in miniature already: the thesis student's six Arctic documents in [[what-is-information-retrieval|what information retrieval is]], each judged yes or no against a written statement of the student's need.
@@ -135,7 +137,7 @@ The collections illustrate a trade-off between **depth** and **breadth** of judg
 
 - **Cranfield** judged every document for every query, which is possible only for a small collection.
 - **TREC** judged a pool of the top-ranked documents from many systems for each of about fifty topics a year (Voorhees and Harman, 2005). [[relevance-judgments|Relevance judgments, pooling, and agreement]] describes how.
-- **MS MARCO** judged very few documents for each of a very large number of queries. That is enough to train learned rankers, which need many queries.
+- **MS MARCO** judged very few documents for each of a very large number of queries. That is enough to train learned rankers, which need many queries. The learned sparse rankers of [[learned-sparse-retrieval|Learned Sparse Retrieval]], DeepCT, doc2query and SPLADE, were trained and reported on its passages.
 
 Shallow judgments make it unsafe to treat unjudged documents as nonrelevant, and that shapes the measures used with such collections.
 
@@ -168,7 +170,7 @@ The figure shows a pattern that makes the effect hard to notice from inside one 
 
 ### Beware repeated reuse
 
-Even with that discipline, a research community that tests hundreds of ideas on the same collection will eventually find some that work there by chance. Results that hold across several collections are more trustworthy than a large gain on one. Armstrong, Moffat, Webber, and Zobel (2009) surveyed a decade of papers reporting results on TREC ad hoc collections. They found no upward trend in the reported scores: most of the claimed improvements were measured against weak baselines, and few exceeded the best results of the original TREC evaluations. A reported gain should therefore be read against the strongest published result on the collection, not only against the paper's own baseline.
+Even with that discipline, a research community that tests hundreds of ideas on the same collection will eventually find some that work there by chance. Results that hold across several collections are more trustworthy than a large gain on one. The BEIR benchmark is built on that principle: it runs retrievers trained elsewhere, most on MS MARCO, on 18 other datasets without further training, and [[evaluating-embedding-models|Evaluating Embedding Models]] and [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]] report what it shows. Armstrong, Moffat, Webber, and Zobel (2009) surveyed a decade of papers reporting results on TREC ad hoc collections. They found no upward trend in the reported scores: most of the claimed improvements were measured against weak baselines, and few exceeded the best results of the original TREC evaluations. A reported gain should therefore be read against the strongest published result on the collection, not only against the paper's own baseline.
 
 ### Report per-query results, not only averages
 

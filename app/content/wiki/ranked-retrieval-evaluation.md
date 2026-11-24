@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, precision, recall, ranking
 topic: retrieval-evaluation
 ---
 
+Every measure of a ranking is built from precision and recall at each cutoff $k$. Interpolated precision, $p_{\text{interp}}(r) = \max_{r' \ge r} p(r')$, turns the sawtooth precision-recall curve into one that never rises. Its mean at eleven recall levels is 0.566 on this article's worked ranking (relevant documents at ranks 1, 3, 6 and 9 of ten, five relevant in all) and 0.330 for BM25 on Cranfield. Precision at $k$ has a ceiling: on Cranfield a perfect system's mean P@10 is 0.605, against BM25's 0.234. Recall at $k$ bounds every later reranking stage. R-precision, precision at rank $R$, is where precision equals recall, and reciprocal rank suits single-answer needs. ROC curves are rarely used, because true negatives swamp them.
+
 Ranking the thesis student's six Arctic documents from [[what-is-information-retrieval|what information retrieval is]] by how many query words each contains puts A and B first, then F, then C and E, and D last. Nothing is excluded, so recall is no longer the problem. But the order is poor, and the student must read all six documents to find the three useful ones. A ranking that put B, C and D first would contain exactly the same documents and be far better. Precision and recall of the whole list cannot tell the two apart. The measures of this article can, because they look at the list one rank at a time.
 
 A ranked system returns an ordered list, and a user reads it from the top until satisfied or discouraged. Measures for rankings must therefore reward relevant documents for appearing early. All of them start from the same computation: [[precision-and-recall|precision and recall]], which this article assumes, for the top $k$ results, for each $k$.
@@ -132,7 +134,7 @@ On Cranfield this is 0.605, not 1. BM25's mean P@10 of 0.234 looks poor in absol
 
 **Recall at $k$** (R@$k$) is the fraction of all relevant documents found in the top $k$. In the worked ranking, R@5 $= 2/5 = 0.4$ and R@10 $= 4/5 = 0.8$. It is the matching measure for systems whose top $k$ results feed a later stage. An example is the first stage of a [[search-at-scale|multi-stage ranking]], which must not lose relevant documents before the reranker sees them.
 
-The reason is a ceiling of a different kind. A later stage that reorders the top $k$ can change where the relevant documents stand, but it cannot add one that the first stage left out. The recall at $k$ of the first stage is therefore an upper bound on the recall of anything computed from its output.
+The reason is a ceiling of a different kind. A later stage that reorders the top $k$ can change where the relevant documents stand, but it cannot add one that the first stage left out. The recall at $k$ of the first stage is therefore an upper bound on the recall of anything computed from its output. [[multi-stage-ranking|Multi-Stage Ranking]] proves this ceiling, and the matching one for nDCG, and measures both on Cranfield at several depths.
 
 **Example (the ceiling a reranker inherits).** A perfect reranker applied to the worked ranking's ten results raises its average precision to 0.8 and no further. The best it can do is move the four retrieved relevant documents to ranks 1 to 4. [[mean-average-precision|Average precision]], defined in the next article, is then $(1 + 1 + 1 + 1 + 0)/5 = 0.8$: the fifth relevant document is not among the ten, and no reordering recovers it. The value 0.8 is the first stage's recall at 10. This is general for a perfect reranking: the $h$ retrieved relevant documents each have precision 1 at their new ranks, so the average over all $R$ relevant documents is $h/R$, the recall.
 
@@ -211,7 +213,7 @@ Each measure models a different user:
 | [[mean-average-precision|Average precision]] | wants every relevant document, and values finding each one early |
 | [[ndcg|nDCG]] | reads with declining attention, and values some documents more than others |
 
-No measure is correct in general. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] makes the table exact: it derives measures from stated models of the reader, among them rank-biased precision and expected reciprocal rank. A measure should be chosen to match the task, and reporting several, as TREC does, shows whether a conclusion depends on the choice. How these measures are computed in practice, and where implementations disagree, is the subject of [[implementing-evaluation-measures|implementing evaluation measures]].
+No measure is correct in general. [[user-models-for-retrieval-metrics|User models behind retrieval metrics]] makes the table exact: it derives measures from stated models of the reader, among them rank-biased precision and expected reciprocal rank. A measure should be chosen to match the task, and reporting several, as TREC does, shows whether a conclusion depends on the choice. [[evaluating-embedding-models|Evaluating Embedding Models]] makes this choice for a first-stage retriever, pairing recall at a cutoff with nDCG@10. How these measures are computed in practice, and where implementations disagree, is the subject of [[implementing-evaluation-measures|implementing evaluation measures]].
 
 ## Worked problems
 

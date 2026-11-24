@@ -5,6 +5,8 @@ tags: information retrieval, text classification, Naive Bayes, sentiment analysi
 topic: text-classification
 ---
 
+Multinomial Naive Bayes with add-one smoothing and the full stemmed vocabulary predicted the one-to-five-star ratings of 119,997 Goodreads reviews from the UCSD Book Graph with accuracy 0.607 and macro-averaged F1 0.517, against 0.361 for always predicting four stars, the most common rating. Performance followed class frequency: recall was 0.16 for one-star reviews (3.4 percent of the data) and 0.71 for five-star reviews. Three stars was a catch-all, predicted 34,251 times for 26,520 true three-star reviews. Most errors were near misses: of the 47,112 errors, 80 percent were off by one star, and the mean absolute error was 0.49 stars, so measures and methods that treat the ratings as ordered suit the task better than accuracy.
+
 For our term project in CSC 790, James R. Brown and I built a system that searches Goodreads reviews, classifies them by rating, and clusters the people who write them. This article is about the classification part. The task was to predict a review's star rating, from one to five, from its text alone, a five-class [[text-classification-problem|text classification]] problem and a form of sentiment analysis. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads). Looking back at the project after writing the rest of this topic, I can describe what it showed more precisely than we did at the time.
 
 ## Data and pipeline
