@@ -55,7 +55,7 @@ Each subject has one home article; the other collections list it on their unit p
 | 0 | shipped 2026-11-23 | #321 |
 | 1 | shipped 2026-11-24: Statistics (judges, PPI, Monte Carlo, effect sizes, pass@k); IR unit 8 core (QPP, deciding whether to retrieve, conversational rewriting; three unit-8 articles still planned) | #322 |
 | 2 | shipped 2026-11-24: all 76 Data Science articles reviewed, 14 unit pages; collection page unchanged apart from linked section headings | #323 |
-| 3 onward | awaiting the owner's reassessment after the Data Science review | |
+| 3 onward | **on hold (owner, 2026-11-24)** until the content store is in place (`docs/content-store-design.md`, migration step 4), so pages are imported once; then reassess the order (agent memory and long context first was proposed) | |
 
 ## Order
 

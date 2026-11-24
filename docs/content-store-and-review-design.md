@@ -40,6 +40,9 @@ from the latest pass), `app/review_status.py`, `docs/review-passes.tsv`.
 
 # Part 1. The content store
 
+The detailed design is `docs/content-store-design.md` (draft 3, written to stand alone for outside
+reviewers); it supersedes this part where they differ.
+
 ## 1.1 The situation now
 
 - **Source.** About 890 Markdown pages in git (`app/content/wiki/`, `app/content/library/`), with frontmatter;
@@ -382,7 +385,7 @@ Handbook*.
 For the owner:
 1. Settled in draft 2 (owner, 2026-11-24): the store is the source of truth and content never rebuilds the
    app; git is a nightly export and, for now, our authoring path.
-2. The nightly git export: into this repository, or a separate content repository to keep app history clean?
+2. Settled (owner, 2026-11-24): the nightly git export goes into this repository, at the pages' current paths.
 3. Should the content-only CI split (1.7) start now, before the store, to cut Actions costs during development?
 4. Cross-vendor review on a sample, using the OpenAI and Gemini subscriptions?
 5. The local craft shelf in `docs/craft/` (public on GitHub if the repository is) or in the vault (private)?
