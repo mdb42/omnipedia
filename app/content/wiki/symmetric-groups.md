@@ -5,9 +5,11 @@ tags: abstract algebra, groups, symmetric groups, permutations, cycle notation, 
 topic: groups
 ---
 
-Exchange the tiles 14 and 15 of a solved 15 puzzle, and no sequence of slides will put it right. Swap two edge pieces of a solved Rubik's cube, and no sequence of turns will repair it. Both facts rest on one property. Every rearrangement of a finite set can be built from swaps of two objects in many ways, yet the number of swaps is either always even or always odd. This article proves that the number has a fixed parity.
+The symmetric group $S_n$ of all $n!$ permutations of $\{1, \ldots, n\}$ has these properties for every $n$ (products apply the right factor first, as in the course text). Every permutation is a product of disjoint cycles, unique up to order and 1-cycles. Its order is the least common multiple of its cycle lengths. Exactly $n!/\prod_k k^{m_k} m_k!$ permutations have $m_k$ cycles of length $k$, and two permutations are conjugate exactly when their cycle types agree. A permutation with $c$ cycles, fixed points included, has sign $(-1)^{n - c}$: all its expressions as products of transpositions have that parity of length. For $n \ge 2$ the even permutations form the alternating group $A_n$, of order $n!/2$.
 
-A rearrangement of a set is a [[definition-of-a-group|permutation]], a bijection from the set to itself, and the permutations of $\{1, \ldots, n\}$ form the symmetric group $S_n$. It is the most important family of finite groups, for two reasons. Every group met so far in this unit lives inside one: the symmetries of the octagon permute its 8 vertices, and the moves of a Rubik's cube permute its 48 movable stickers. And by [[cayleys-theorem|Cayley's theorem]], every finite group whatsoever is a group of permutations.
+Exchange the tiles 14 and 15 of a solved 15 puzzle, and no sequence of slides will put it right. Swap two edge pieces of a solved Rubik's cube, and no sequence of turns will repair it. Both facts rest on one property. Every rearrangement of a finite set can be built from swaps of two objects in many ways, yet the number of swaps is either always even or always odd. This article proves that the number has a fixed parity, and builds the tools for the proof in $S_n$.
+
+A rearrangement of a set is a [[definition-of-a-group|permutation]], a bijection from the set to itself, and the permutations of $\{1, \ldots, n\}$ form the symmetric group $S_n$. It is the most important family of finite groups, for two reasons. Every finite group met so far in this unit lives inside one: the symmetries of the octagon permute its 8 vertices, and the moves of a Rubik's cube permute its 48 movable stickers. And by [[cayleys-theorem|Cayley's theorem]], every finite group whatsoever is a group of permutations.
 
 First we set up $S_n$, its notation and its rule for products, and count its $n!$ elements. Then we introduce cycle notation and prove that every permutation breaks up into disjoint cycles in essentially one way. That turns orders into least common multiples and conjugation into relabeling. Finally we prove that parity is well defined by counting cycles, meet the alternating group, and return to the 15 puzzle and the cube.
 
@@ -25,7 +27,7 @@ so that $\sigma(1) = 5$, $\sigma(2) = 8$, and so on. The bottom row lists each o
 
 $$\sigma^{-1} = \begin{pmatrix} 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\ 8 & 5 & 7 & 4 & 1 & 3 & 6 & 2 \end{pmatrix}.$$
 
-**Products are composites, right factor first.** As in the course text and in Judson, the product $\alpha\beta$ of two permutations is the composite $\alpha \circ \beta$, so $(\alpha\beta)(x) = \alpha(\beta(x))$: apply $\beta$ first, then $\alpha$. (The [[rubiks-cube-group|Rubik's cube group]] follows the opposite convention, since cube notation is read left to right.)
+**Products are composites, right factor first.** As in the course text and in Judson, the product $\alpha\beta$ of two permutations is the composite $\alpha \circ \beta$, so $(\alpha\beta)(x) = \alpha(\beta(x))$: apply $\beta$ first, then $\alpha$. (The [[rubiks-cube-group|Rubik's cube group]] follows the opposite convention, since cube notation is read left to right.) Software differs too: in SymPy, `p*q` applies `p` first, so a product computed there is the reverse of the product written here.
 
 There are $n!$ permutations of $n$ objects. The idea of the count: choose where $n$ goes, and what remains is a permutation of $n - 1$ objects under new names.
 
@@ -167,7 +169,7 @@ The numbers add up to 720, and the script confirms each one by listing all of $S
 
 ## Conjugation relabels
 
-Cycle types sort the permutations of $S_6$ into eleven families, and conjugation moves a permutation around inside its family. The idea: $\rho \gamma \rho^{-1}$ undoes $\rho$, applies $\gamma$ and redoes $\rho$, so it performs $\gamma$ on objects renamed by $\rho$.
+Cycle types sort the permutations of $S_6$ into eleven families, and conjugation moves a permutation around inside its family. The examples below use the running example $\sigma = (1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ in $S_8$ and $\tau = (1 \; 2 \; 3)(6 \; 8)$. The idea: $\rho \gamma \rho^{-1}$ undoes $\rho$, applies $\gamma$ and redoes $\rho$, so it performs $\gamma$ on objects renamed by $\rho$.
 
 **Proposition.** Let $\rho$ be any permutation in $S_n$. Then
 
@@ -185,7 +187,7 @@ Conversely, two permutations of the same cycle type are conjugate. Write each as
 
 ## Transpositions and parity
 
-Now to the question of the opening: swaps. A cycle can be built from transpositions. Checking each element shows that, with the right factor acting first,
+Now to the question of the opening: swaps, tested on the running example $\sigma = (1 \; 5 \; 2 \; 8)(3 \; 6 \; 7)$ in $S_8$. A cycle can be built from transpositions. Checking each element shows that, with the right factor acting first,
 
 $$(a_1 \; a_2 \; \cdots \; a_k) = (a_1 \; a_k)(a_1 \; a_{k-1}) \cdots (a_1 \; a_3)(a_1 \; a_2).$$
 
@@ -210,7 +212,7 @@ For a permutation $\pi$ in $S_n$, let $c(\pi)$ be the number of its cycles, **co
 
 *Proof.* The product $(a \; b)\pi$ agrees with $\pi$ except at the two elements that $\pi$ sends to $a$ and to $b$, which it sends to $b$ and to $a$ instead. Cycles of $\pi$ containing neither $a$ nor $b$ are therefore cycles of $(a \; b)\pi$ as well.
 
-Suppose $a$ and $b$ are in the same cycle, written $(a \; u_1 \; \cdots \; u_p \; b \; v_1 \; \cdots \; v_q)$ with $p, q \ge 0$, so that $\pi(u_p) = b$ and $\pi(v_q) = a$ (with $u_p$ read as $a$ if $p = 0$, and $v_q$ as $b$ if $q = 0$). In $(a \; b)\pi$, $u_p$ goes to $a$ instead of $b$, and $v_q$ goes to $b$ instead of $a$, so the cycle splits into the two cycles $(a \; u_1 \; \cdots \; u_p)$ and $(b \; v_1 \; \cdots \; v_q)$. Suppose instead $a$ and $b$ are in different cycles $(a \; u_1 \; \cdots \; u_p)$ and $(b \; v_1 \; \cdots \; v_q)$, so that $\pi(u_p) = a$ and $\pi(v_q) = b$. In $(a \; b)\pi$, $u_p$ goes to $b$ and $v_q$ to $a$, and the two cycles merge into $(a \; u_1 \; \cdots \; u_p \; b \; v_1 \; \cdots \; v_q)$. In the first case the number of cycles rises by one and in the second it falls by one. $\blacksquare$
+Suppose $a$ and $b$ are in the same cycle, written $(a \; u_1 \; \cdots \; u_p \; b \; v_1 \; \cdots \; v_q)$ with $p, q \ge 0$, so that $\pi(u_p) = b$ and $\pi(v_q) = a$ (with $u_p$ read as $a$ if $p = 0$, and $v_q$ as $b$ if $q = 0$). In $(a \; b)\pi$, $u_p$ goes to $a$ instead of $b$, and $v_q$ goes to $b$ instead of $a$, so the cycle splits into the two cycles $(a \; u_1 \; \cdots \; u_p)$ and $(b \; v_1 \; \cdots \; v_q)$. Suppose instead $a$ and $b$ are in different cycles $(a \; u_1 \; \cdots \; u_p)$ and $(b \; v_1 \; \cdots \; v_q)$, so that $\pi(u_p) = a$ and $\pi(v_q) = b$ (with the same reading of $u_p$ as $a$ if $p = 0$, and of $v_q$ as $b$ if $q = 0$). In $(a \; b)\pi$, $u_p$ goes to $b$ and $v_q$ to $a$, and the two cycles merge into $(a \; u_1 \; \cdots \; u_p \; b \; v_1 \; \cdots \; v_q)$. In the first case the number of cycles rises by one and in the second it falls by one. $\blacksquare$
 
 {{figure: transposition-cycles.svg | Multiplying the running example sigma = (1 5 2 8)(3 6 7) on the left by a transposition. Since 1 and 2 lie in the same cycle of sigma, (1 2)sigma = (1 5)(2 8)(3 6 7) splits that cycle in two, raising the number of cycles (fixed point 4 included) from 3 to 4. Since 1 and 3 lie in different cycles, (1 3)sigma = (1 5 2 8 3 6 7) merges them, lowering the number to 2. Notice that either way the number of cycles changes by exactly one.}}
 
@@ -237,7 +239,7 @@ The sign of a product is easy to predict, because the counts of transpositions a
 
 *Proof.* Writing $\alpha$ as a product of $i$ transpositions and $\beta$ as a product of $j$ writes $\alpha\beta$ as a product of $i + j$, and $(-1)^{i + j} = (-1)^i(-1)^j$. $\blacksquare$
 
-The script checks the corollary on all pairs of permutations in $S_5$. The approach through counting cycles is one of several. The course text and Judson (2026, Lemma 5.1.14 and Theorem 5.1.15) prove first that the identity is never a product of an odd number of transpositions, by moving and canceling transpositions in a product. Others count inversions, the pairs of entries out of order in the bottom row, whose parity also equals the sign (for $\sigma$ there are 21). That follows from the sorting argument above, which writes a permutation with $N$ inversions as a product of $N$ transpositions.
+The script checks the corollary on all pairs of permutations in $S_5$. The approach through counting cycles is one of several. The course text and Judson (2026, Lemma 5.1.14 and Theorem 5.1.15) prove first that the identity is never a product of an odd number of transpositions, by moving and canceling transpositions in a product. Others count inversions, the pairs of entries out of order in the bottom row, whose parity also equals the sign (for $\sigma$ there are 21). These are the discordant pairs that [[correlation-coefficients|Kendall's tau]] counts when it compares two rankings. That follows from the sorting argument above, which writes a permutation with $N$ inversions as a product of $N$ transpositions.
 
 ### The alternating group
 
@@ -263,9 +265,9 @@ Back to the two puzzles of the opening. Parity is an invariant: a quantity that 
 
 The position with every tile in order except 14 and 15 exchanged, and the blank in its starting corner, is a single transposition, which is odd. So it cannot be reached. Of the $15!$ arrangements of the tiles with the blank in its starting corner, exactly half, $15!/2 = 653{,}837{,}184{,}000$, are even. Joyner (1997, §6.3, Theorem 120) shows that every one of these can be reached, by producing enough 3-cycles of tiles; the other half cannot. The $3 \times 3$ version, the 8-puzzle, behaves the same way: a breadth-first search in [[hill-climbing-8-queens-8-puzzle|a hill-climbing experiment]] reaches exactly half of the $9!$ arrangements.
 
-**The Rubik's cube.** Every quarter turn moves four corner pieces in a 4-cycle and four edge pieces in a 4-cycle, and a 4-cycle is odd. So after any sequence of turns, the permutation of the corners and the permutation of the edges have the same sign. A cube with exactly two edge pieces swapped has an odd edge permutation and an even corner permutation, so it cannot be solved. This is the first of the three invariants in [[rubiks-cube-group]].
+**The Rubik's cube.** Every quarter turn of a face moves four corner pieces in a 4-cycle and four edge pieces in a 4-cycle, and a 4-cycle is odd. So after any sequence of turns, the permutation of the corners and the permutation of the edges have the same sign. A cube with exactly two edge pieces swapped has an odd edge permutation and an even corner permutation, so it cannot be solved. This is the first of the three invariants in [[rubiks-cube-group]].
 
-**Example (seven quarter turns).** After a sequence of 7 quarter turns applied to a solved cube, the permutation of the eight corners has sign $(-1)^7 = -1$, since each quarter turn moves the corners by a 4-cycle and signs multiply. So seven turns can never leave every corner in its starting place.
+**Example (seven quarter turns).** After a sequence of 7 face quarter turns applied to a solved cube, the permutation of the eight corners has sign $(-1)^7 = -1$, since each face quarter turn moves the corners by a 4-cycle and signs multiply. So seven face turns can never leave every corner in its starting place. (A quarter turn of a middle slice moves no corner, so slice moves must be left out of the count.)
 
 ## Permutation groups everywhere
 
@@ -275,6 +277,19 @@ This toolkit reaches well beyond $S_n$ itself. A **permutation group** is a grou
 - The rotations of a solid cube permute its four long diagonals, and every one of the $4! = 24$ permutations of the diagonals arises from exactly one rotation, so the rotation group of the cube is a copy of $S_4$ (Judson, 2026, Theorem 5.2.9).
 - The Rubik's cube group permutes 48 facets, and maps each move to a permutation of the 8 corners in $S_8$ and of the 12 edges in $S_{12}$ ([[rubiks-cube-group]]).
 - The group of units $U(9)$ permutes its own six elements: multiplying every element by 2 rearranges them, as the rows of its [[definition-of-a-group|Cayley table]] show. [[cayleys-theorem|Cayley's theorem]] turns this observation into a proof that every group is isomorphic to a group of permutations.
+- In statistics, the $N!$ relabelings of a pooled sample and the $2^n$ sign flips of paired differences are permutation groups, and the exactness of a [[permutation-tests|permutation test]] rests on their being groups. Since $N!$ grows so fast, the test usually samples relabelings at random instead of listing them all.
+
+## In practice
+
+To compute with a permutation of $\{1, \ldots, n\}$ stored as the bottom row of its two-line notation:
+
+- **Cycles.** Follow each element not yet visited until it returns, marking elements as visited. This takes $O(n)$ steps and yields the disjoint cycles, by the theorem on disjoint cycles.
+- **Order.** The least common multiple of the cycle lengths $k_1, \ldots, k_m$.
+- **Sign.** $(-1)^{\sum (k_i - 1)} = (-1)^{n - c}$, where $c$ counts the cycles including fixed points. Counting inversions also gives the sign, but takes $O(n^2)$ steps done naively.
+- **Conjugacy.** Two permutations are conjugate exactly when their sorted lists of cycle lengths agree.
+- **Products.** This article applies the right factor first. Check the convention of any library before multiplying; SymPy's `p*q` applies `p` first.
+
+The article's script, `tools/experiments/abstract-algebra/symmetric-groups.py`, computes cycles, orders and signs in plain Python. It checks the order and sign rules on every permutation of $S_6$ and the conjugacy rule on every pair in $S_5$.
 
 ## Worked problems
 
@@ -331,7 +346,7 @@ and each element is followed through the factors from right to left. The factor 
 | 3 | 2 | 1 | 3 | 1 |
 | 4 | 4 | 4 | 4 | 2 |
 
-So the product sends $1 \mapsto 3$, $3 \mapsto 1$, $2 \mapsto 4$ and $4 \mapsto 2$, which is $(1 \; 3)(2 \; 4)$. A second route confirms it. The two right-hand factors give $(1 \; 2)(3 \; 2 \; 1) = (1 \; 3)$, by the first two columns of the table. The cycles $(1 \; 3)$ and $(2 \; 4)$ are disjoint, so they commute, and $(1 \; 3)(2 \; 4)(1 \; 3) = (2 \; 4)(1 \; 3)(1 \; 3) = (2 \; 4)$. The whole product is $(2 \; 4)(1 \; 3)$.
+So the product sends $1 \mapsto 3$, $3 \mapsto 1$, $2 \mapsto 4$ and $4 \mapsto 2$, which is $(1 \; 3)(2 \; 4)$. A second route confirms it. The two right-hand factors give $(1 \; 2)(3 \; 2 \; 1) = (1 \; 3)$, by the first two columns of the table. So the whole product is $(1 \; 3)(2 \; 4) \cdot (1 \; 3) \cdot (1 \; 3)$. The cycles $(1 \; 3)$ and $(2 \; 4)$ are disjoint, so they commute, and the first two factors give $(1 \; 3)(2 \; 4)(1 \; 3) = (2 \; 4)(1 \; 3)(1 \; 3) = (2 \; 4)$. Multiplying by the last factor $(1 \; 3)$ gives $(2 \; 4)(1 \; 3)$, which is $(1 \; 3)(2 \; 4)$.
 
 ## Where it leads
 

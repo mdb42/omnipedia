@@ -332,3 +332,41 @@ true_p = 1 - (1 - Fraction(1, 50)) ** 50        # P(n(1 - M) <= 1) for the true 
 print(f'  true P(n(1 - M) <= 1) = {float(true_p):.4f}; limit 1 - 1/e = {1 - math.exp(-1):.4f}; true P(M = 1) = 0')
 assert rnd(true_p, 4) == 0.6358
 print('review-pass asserts passed')
+
+print('\n== Second-opinion pass (Nov 2026): headline numbers asserted')
+# Exact SD of the median of 25 exponential(1) values: X_(13), variance sum_{k=13}^{25} 1/k^2 (Renyi).
+exact_sd_med = math.sqrt(math.fsum(1 / k ** 2 for k in range(13, 26)))
+print(f'exact SD of the sample median, n = 25 exponential: {exact_sd_med:.4f} (simulated {true_sd:.4f})')
+assert rnd(exact_sd_med, 4) == 0.2019 and rnd(true_sd, 4) == 0.2014
+assert out['medsim']['mean'] / exact_sd_med < 1.08 and out['medsim']['median'] / exact_sd_med < 1.08
+d_ = out['dia']
+assert rnd(d_['med'], 2) == 25.70 and rnd(d_['se_med'], 3) == 0.215 and d_['nmed'] == 34
+assert [rnd(v, 2) for v in d_['ci_med']] == [25.35, 26.20]
+assert rnd(d_['slope'], 3) == 10.233 and rnd(d_['se_cl'], 3) == 0.674 and rnd(d_['se_boot'], 3) == 0.607
+assert rnd(d_['se_hc0'], 3) == 0.613 and [rnd(v, 2) for v in d_['ci_pct']] == [9.04, 11.44]
+assert [rnd(v, 2) for v in d_['ci_t']] == [8.91, 11.56] and rnd(np.mean(d_['boot_slopes']) - d_['slope'], 3) == 0.024
+assert out['incl']['counts0'][:4] == [156, 179, 74, 21] and rnd(out['incl']['share'], 4) == 0.6327
+assert {B_: (rnd(m_, 3), rnd(s_, 3)) for B_, (m_, s_) in mc.items()} == {
+    25: (0.615, 0.089), 50: (0.610, 0.065), 100: (0.617, 0.046), 200: (0.614, 0.030), 1000: (0.616, 0.015)}
+assert {m_: (rnd(a_, 3), rnd(b_, 3)) for m_, (a_, b_) in cov.items()} == {
+    10: (0.896, 0.854), 20: (0.919, 0.903), 40: (0.938, 0.933), 80: (0.940, 0.934)}
+assert rnd(covmed[25], 3) == 0.952 and rnd(covmed[80], 3) == 0.946 and rnd(out['max']['share'], 3) == 0.632
+page_pe = {'cubic': (0.1051, {'train': 0.0828, 'naive': 0.0941, 'err1': 0.1190, 'e632': 0.1056, 'e632p': 0.1060,
+                              'cv10': 0.1060}),
+           '1nn': (0.1844, {'train': 0.0000, 'naive': 0.0690, 'err1': 0.1900, 'e632': 0.1201, 'e632p': 0.1285,
+                            'cv10': 0.1851})}
+for meth, (Err_, rows_) in page_pe.items():
+    assert rnd(pe[meth]['Err'], 4) == Err_
+    for k_, v_ in rows_.items():
+        assert rnd(pe[meth][k_]['mean'], 4) == v_, (meth, k_)
+assert rnd(1 - pe['1nn']['e632']['mean'] / pe['1nn']['Err'], 2) == 0.35
+assert rnd(1 - pe['1nn']['e632p']['mean'] / pe['1nn']['Err'], 2) == 0.30
+ni = out['noinfo']
+assert (rnd(ni['naive'], 3), rnd(ni['e632'], 3), rnd(ni['err1'], 3), rnd(ni['e632p'], 3)) == (0.184, 0.319, 0.505, 0.466)
+dp = out['dia_pe']
+assert (rnd(dp['train'], 1), rnd(dp['mean'], 1), rnd(dp['sd'], 1), rnd(dp['err1'], 1), rnd(dp['e632'], 1)) == (
+    2859.7, 3081.3, 255.6, 3074.2, 2995.3)
+assert (dp['smin'], dp['smax'], rnd(dp['smean'], 1)) == (140, 181, 162.9)
+# Le Cam's bound for Bin(442, 1/442) against Poisson(1): n p^2 = 1/442.
+assert rnd(1 / 442, 4) == 0.0023
+print('second-opinion asserts passed')

@@ -291,6 +291,34 @@ def reference_pass(rhh):
     assert round(p50, 2) == 0.79 and round(p500, 2) == 0.49
     assert abs(p500 - 2 * math.comb(30, 2) / math.comb(60, 2)) < 1e-12
 
+    # 6. Second-opinion pass (Nov 2026). Branching-process prediction for grow without a limit:
+    #    q_{n+1} = 1/3 + 2/3 q_n^2, q_0 = 0; P(depth >= 6) = 1 - q_6 = 0.515, extinction probability 1/2.
+    q = 0.0
+    for _ in range(6):
+        q = 1 / 3 + 2 / 3 * q * q
+    assert round(1 - q, 3) == 0.515
+    assert round(1 - q - 0.5, 3) == 0.015  # finite trees that still reach depth 6
+    qq = 0.0
+    for _ in range(2000):
+        qq = 1 / 3 + 2 / 3 * qq * qq
+    assert abs(qq - 0.5) < 1e-3
+    rng = random.Random(1)
+    grow6 = [gp.grow(set_a(), 6, rng) for _ in range(N)]  # the Part 1 grow trees (same seed)
+    reach = sum(t.depth() == 6 for t in grow6)
+    assert reach == 5107
+    print(f"  branching process: P(reach depth 6) = {1 - q:.4f}; measured {reach / N:.4f}")
+    #    Subtree mutation: predicted change E[new grow tree, limit 4] - E[removed subtree, uniform point].
+    e_new = sum((4 / 3) ** i for i in range(5))
+    uni = statistics.mean(statistics.mean(n.size() for n in gp.nodes(t)) for t in rhh)
+    assert round(e_new, 2) == 9.64 and round(uni, 2) == 3.39 and round(e_new - uni, 2) == 6.25
+    pick = random.Random(2)
+    pairs = [(rhh[pick.randrange(N)], rhh[pick.randrange(N)]) for _ in range(N)]
+    rng = random.Random(3)
+    diffs = [gp.subtree_mutation(a, set_a(), rng).size() - a.size() for a, b in pairs]
+    assert round(statistics.mean(diffs), 2) == 6.33  # the Part 4 measurement, same pairs and seed
+    print(f"  subtree mutation predicted change {e_new:.2f} - {uni:.2f} = {e_new - uni:.2f} "
+          f"(measured {statistics.mean(diffs):+.2f})")
+
 
 def main():
     rhh = part1()

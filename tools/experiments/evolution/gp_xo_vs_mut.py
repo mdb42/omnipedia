@@ -64,14 +64,24 @@ def run(seed, pop, mode):
 def main():
     print("Crossover vs subtree mutation, target x^4+x^3+x^2+x, 30 seeds, 50 generations")
     print("  pop  operator  best error median [Q1, Q3]     hits/30  final mean size (median)")
+    # The article's table (second-opinion pass, Nov 2026): median, Q1, Q3, hits, final size.
+    expected = {(50, "XO"): ("0.0000", "0.0000", "4.7237", 19, "15.6"),
+                (50, "MUT"): ("0.0000", "0.0000", "1.1108", 17, "210.7"),
+                (500, "XO"): ("0.0000", "0.0000", "0.0000", 30, "116.7"),
+                (500, "MUT"): ("0.0000", "0.0000", "0.0000", 28, "259.0")}
     for pop in (50, 500):
         for mode in ("XO", "MUT"):
             res = [run(s, pop, mode) for s in range(30)]
             err = [r[0] for r in res]
             q = statistics.quantiles(err, n=4)
+            hits = sum(r[1] for r in res)
+            size = statistics.median(r[2] for r in res)
             print(f"  {pop:4d} {mode:4s}      {statistics.median(err):8.4f} "
-                  f"[{q[0]:.4f}, {q[2]:.4f}]   {sum(r[1] for r in res):5d}    "
-                  f"{statistics.median(r[2] for r in res):8.1f}", flush=True)
+                  f"[{q[0]:.4f}, {q[2]:.4f}]   {hits:5d}    "
+                  f"{size:8.1f}", flush=True)
+            got = (f"{statistics.median(err):.4f}", f"{q[0]:.4f}", f"{q[2]:.4f}", hits, f"{size:.1f}")
+            assert got == expected[(pop, mode)], (pop, mode, got)
+    print("  all four rows match the article's table")
 
 
 if __name__ == "__main__":
