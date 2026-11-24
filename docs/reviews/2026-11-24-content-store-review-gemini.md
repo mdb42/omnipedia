@@ -1,8 +1,8 @@
-# Content store design: review by Gemini (two rounds, 2026-11-24)
+# Content store design: review by Gemini (three rounds, 2026-11-24)
 
 Outside review of `docs/content-store-design.md`, obtained by the owner and pasted into the session; kept
-verbatim apart from headings. Round 1 reviewed draft 3; round 2 answered follow-up questions on draft 4. What
-was adopted is recorded in the design's review log (section 18 of draft 6).
+verbatim apart from headings. Round 1 reviewed draft 3; round 2 answered follow-up questions on draft 4; round 3 reviewed draft 7. What
+was adopted is recorded in the design's review log (section 18).
 
 ## Round 1, on draft 3
 
@@ -180,3 +180,72 @@ A **1-day export lag** plus manual history rewriting (`git filter-repo` + force 
 * For spam and accidental bad edits, moderation + a 1-day lag catches almost everything.
 * For PII or legal takedowns, even a 7-day lag won't guarantee you catch a report that arrives a month later—so you will always need the manual rewrite escape hatch regardless.
 * Excluding new contributors from export adds state and edge cases to the exporter for very little benefit, since new contributors are already gated by moderation before publishing.
+
+## Round 3, on draft 7
+
+Draft 7 is a major step forward. Moving to state reconciliation everywhere, memoized keys, a single pure-function builder process, bundles-as-cache, and the manifest-provider seam (delivering no-build publishing at step 4) eliminates almost all of the operational complexity from earlier drafts.
+
+There is **one real design bug** in Draft 7 (unordered `state_token` vs. bundle ordering), **one GitHub Actions assumption to correct**, and a few practical details to tighten.
+
+### Real Bugs & Missing Details
+
+#### 1. `state_token = NEWID()` breaks "newer-only" bundle writes (Sections 5 & 9.2)
+
+Section 9.2 states that `bundles/current.json` is updated *"only if the new bundle's generation is newer in the same epoch"*. However, Section 5 defines `state_token` as `NEWID()` (a random UUID). Random UUIDs have no ordering—if the deploy gate and the running instance both build bundles in the same epoch, neither can tell which `state_token` is newer.
+
+* **Fix:** Replace `state_token uniqueidentifier` with a monotonic `state_version bigint` incremented by 1 inside the `publication` applock on every state-changing transaction. You keep exact equality checks *and* get a strict ordering (`new.state_version > old.state_version`) within each `store_epoch`.
+
+#### 2. GitHub Actions concurrency is not enabled by default (Section 11)
+
+Section 11 states *"GitHub's default concurrency drops a waiting run when a newer one queues behind a running one."* By default, GitHub Actions runs push workflows in parallel without a concurrency group.
+
+* **Fix:** Explicitly add a `concurrency:` block to the bridge workflow YAML with `cancel-in-progress: false` (so an in-flight API call isn't killed mid-request, while only the latest queued run is kept). Verify in the GitHub Actions docs under "Using concurrency" or by pushing two commits back-to-back in a test repo.
+
+#### 3. Double MiniLM RAM footprint in the builder subprocess (Section 9.1)
+
+Because the serving process loads MiniLM (`onnxruntime`, ~100 MB anonymous RAM per Appendix A) to encode user search queries, spawning the builder subprocess will load a *second* copy of MiniLM (~100 MB) plus a second Python runtime (~40 MB) inside the same 1.75 GB container cgroup.
+
+* **Fix:** **Lazy-load MiniLM in the builder**—only initialize the encoder if there is at least one uncached passage key. Reconciles triggered by reviews, renames, retirements, or metadata-only edits will then never pay the ~100 MB encoder overhead.
+
+#### 4. Cache headers on redacted responses (Section 10)
+
+The list of touched data for redaction is thorough, but if HTML pages or `/api/page/<slug>` send long-lived `Cache-Control` headers, downstream caches or proxies can continue serving redacted text. Keep `Cache-Control` short (or `no-cache` with `ETag` keyed by `X-Content-Generation`) on content endpoints.
+
+### Answers to Section 16 Questions
+
+#### 1. Memoized keys (7.3)
+
+**Complete and cheap enough.** Recomputing a few hundred thousand hashes at 5,000 pages will take tens of milliseconds in Python.
+
+* **One key input to verify:** Confirm whether a page's *own* canonical slug (or `page_uid`) ever enters its rendered body HTML (e.g., self-referencing anchors, relative asset URLs, or footnote IDs). If it does, include the page's own canonical slug in the rendered body key; otherwise a rename of a page won't invalidate its own body.
+
+#### 2. The builder as a separate process on App Service (9.1)
+
+The design is sound—returning heap memory to the OS on exit is a real win on a 1.75 GB plan. Two things to measure directly on your B1 container before step 2:
+
+* **Cgroup memory accounting:** Both gunicorn and the builder share the same cgroup limit. Measure `memory.current` and `memory.stat` (`anon` vs `file`) during a concurrent query load + builder run (especially when MiniLM is loaded in both processes).
+* **Process limits & `nice`:** Check `ulimit -u` (max processes) and confirm `nice -n 10` is permitted inside the container (unprivileged users can always lower priority with positive `nice` values, so this should work, but verify in SSH/Kudu).
+
+#### 3. Code deploys (9.3)
+
+Splitting **format version** (can I read this?) from **production version** (would I produce this?) with the CI deploy gate is very clean and solves the App Service startup timeout problem. Even if a content publish happens *while* the deploy gate is running, the new code starts immediately from the gate's bundle and reconciles the delta in the background.
+
+#### 4. Suppression first (Section 10)
+
+The remaining window (restarting while *both* Blob Storage and SQL are unreachable) is completely acceptable for a one-owner site, especially since old-revision endpoints fail closed. Aside from HTTP `Cache-Control` headers (noted above), the list of touched data is complete.
+
+#### 5. The reconciling bridge (Section 11)
+
+The compare-and-swap on `expected_checkpoint` against `HEAD` is solid and cannot lose or duplicate changes once the workflow has an explicit `concurrency:` group (`cancel-in-progress: false`).
+
+* **One edge case:** When multiple commits collapse into a single bridge run, make sure the credit extraction collects trailers from *all* commits in `expected_checkpoint..HEAD` that touched a given file, not just `HEAD`'s commit message.
+
+#### 6. The blob provider (Step 4)
+
+**Yes—this is the single best addition in Draft 7.** It delivers Goal 1 (no-build publishing) and unblocks new content weeks earlier, while keeping Git as the sole authority and avoiding any premature SQL risk.
+
+#### 7. Simplicity: what can still be dropped?
+
+* **Drop `state_token` (UUID) in favor of `state_version` (bigint):** Simpler *and* fixes the bundle ordering bug.
+* **Keep the `publication_event` fold oracle lightweight:** Since nothing in production replays `publication_event`, don't let the fold logic grow into a second production codebase—keep it strictly as a small test helper.
+* Everything else in Draft 7 earns its keep.
