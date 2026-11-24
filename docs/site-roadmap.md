@@ -44,7 +44,7 @@ warehouse schema was. Details are in the sections further down.
 **After the paper, in dependency order:**
 1. **Content store.** The database becomes the source of truth for pages, with revisions, and git becomes
    a nightly export for diffs and backup. Content changes no longer need a rebuild. Everything later
-   depends on this. Its detailed design is `docs/content-store-design.md` (draft 4, for outside
+   depends on this. Its detailed design is `docs/content-store-design.md` (draft 5, for outside
    review): one revision API for every contributor, the site applying each revision incrementally (search
    arrays rebuilt from per-page token records and memory-mapped), no build or deploy to publish, git as a nightly export into
    this repository. The review process is in `docs/content-store-and-review-design.md`, Part 2. New content

@@ -1,7 +1,7 @@
-# Content store: detailed design, draft 4 (Nov 2026)
+# Content store: detailed design, draft 5 (Nov 2026)
 
-**Status.** For review. Draft 3 had one outside review (reviewer 1, Gemini); draft 4 adopts most of it, and
-section 15 records what changed and why. The owner is putting this draft before further models for independent
+**Status.** For review. Drafts 3 and 4 had two rounds of outside review (reviewer 1, Gemini); draft 5 adopts
+most of both, and section 15 records what changed and why. The owner is putting this draft before further models for independent
 critique; the final version will record every review's outcome, as `docs/db-schema-draft.md` did for the
 warehouse. Nothing here is built. It supersedes Part 1 of `docs/content-store-and-review-design.md` where they
 differ; Part 2 of that document (the review process) is designed separately.
@@ -120,7 +120,8 @@ Non-goals for this design:
 
 - **Hosting:** B1, 1 vCPU, 1.75 GB RAM, one gunicorn worker today. The site's files live on a network share
   (`/home`, Azure Files over SMB); the container has local disk at `/tmp`, fast but wiped on restarts, deploys
-  and host moves. Always On is set.
+  and host moves, shared by all workers in the container; its free space (part of the container's local disk,
+  shared with the image) must be measured with `df -h /tmp` on the instance before step 2. Always On is set.
 - **Database:** Azure SQL Basic, 5 DTUs, 2 GB, reachable only from App Service (firewall). T-SQL. Migrations
   are applied by hand, never automatically.
 - **Budget:** Azure about $30 a month; GitHub Actions on a small monthly budget; the owner's subscriptions;
@@ -225,10 +226,12 @@ Rules:
    (`sp_getapplock @Resource = 'publish', @LockMode = 'Exclusive', @LockOwner = 'Transaction'`); check that
    `base_revision_id` equals the page's `current_revision_id` (else refuse as stale); set the revision
    `published` and the page's `current_revision_id`; insert the `publish_event` with
-   `seq = MAX(seq) + 1`. The lock serializes publishes, so events commit in `seq` order with no gaps; a poller
+   `seq = ISNULL(MAX(seq), 0) + 1` (`seq` is the clustered primary key, so `MAX` is a single seek). The lock serializes publishes, so events commit in `seq` order with no gaps; a poller
    reading `seq > n` can never see event n+2 before n+1 has committed. (An `IDENTITY` column would not
    guarantee this: values are allocated before commit, so a later value can commit first and be skipped.)
-   Publishes are a few per minute at most, so serializing them costs nothing.
+   Publishes are a few per minute at most, so serializing them costs nothing. Pollers never take the lock;
+   under READ COMMITTED SNAPSHOT (on by default in Azure SQL Database; the migration checks
+   `is_read_committed_snapshot_on = 1`) they read the last committed rows and never block a publish.
 3. Slugs stay unique across the site (a constraint, as now). A rename is a `rename` event plus an alias row.
 4. Retiring is an event; pages are never deleted (as now).
 5. Size: today's pages are about 30 MB of text; with every historical revision imported, a few times that.
@@ -266,7 +269,9 @@ applies them in order as one batch and advances `seq`. Applying is idempotent: r
 same state.
 
 **Applying a batch of events:**
-1. Load each event's revision (frontmatter and body), or for `retire` and `redact` the fallback state.
+1. **Coalesce per page:** within the batch, only the last event for each page counts (a later revision
+   supersedes an earlier one), so a failed revision followed by its correction applies as the correction alone.
+   Load each page's resulting revision (frontmatter and body), or for `retire` and `redact` the fallback state.
 2. Work out the **affected set**, the pages whose output can change:
    - the changed pages themselves;
    - if a page's title, slug or existence changed: every page that links to it (link text, link resolution,
@@ -280,9 +285,11 @@ same state.
 3. Re-render each affected page; write its HTML to local disk and to blob storage (keyed by revision id and
    renderer version).
 4. Re-tokenize each affected page whose indexed text changed (link text enters the index, so a title change
-   touches linking pages' body field too), and rebuild the search arrays (section 8).
+   touches linking pages' body field too), write the new token records to local disk and blob storage, and
+   rebuild the search arrays (section 8).
 5. Re-encode passages of changed pages for dense search, reusing vectors for passages whose text hash is
-   unchanged, and rebuild the vector array without the old passages (no stale passage can rank). MiniLM on one
+   unchanged; write new vectors to local disk and blob storage (keyed by passage text hash and encoder
+   version); and rebuild the vector array without the old passages (no stale passage can rank). MiniLM on one
    CPU core encodes a passage in roughly 10 to 30 ms (to be measured); a typical page has 10 to 30 passages.
 6. Update the bibliography; work ids stay stable through the existing lock and alias rules.
 7. Swap: build a new immutable `Site` view (the code review's planned single object owning pages, index and
@@ -295,9 +302,15 @@ search index for the old one.
 event, keeps serving its current view, records the failure in the database (`content.apply_failure`: instance,
 seq, error, time) and logs it once, and retries with backoff. It does not skip the event: skipping would leave
 the instance serving content that disagrees with the store and with other instances. A moderator fixes it by
-publishing a corrected revision or redacting the bad one; the stuck instance then applies both and moves on.
-If one page must be unblocked without a moderator, an explicit `quarantine` decision recorded in the database
-(not a local choice) lets every instance skip the same event.
+publishing a corrected revision or redacting the bad one; because batches coalesce per page, the stuck
+instance's next batch reads past the failed event to the fix and moves on. If one page must be unblocked
+without a new revision, an explicit `quarantine` decision recorded in the database (not a local choice) lets
+every instance skip the same event. Nothing is quarantined automatically: a code bug that broke every apply
+would otherwise skip every publish silently.
+
+**Alerts.** A new row in `content.apply_failure`, or an instance more than an hour behind the feed, opens a
+GitHub issue in the repository (through a token scoped to issues only; the site still has no write access to
+code), so a freeze is seen the same day rather than weeks later. The same state shows on `/stats`.
 
 ## 8. Search: per-page token records and a full rebuild of flat arrays
 
@@ -306,20 +319,31 @@ deletion mask, and statistics corrections so BM25F stays exact). Reviewer 1 judg
 and we agree: at 900 to 5,000 pages, the 240 MB index is Python object overhead, not a scale problem. Draft 4
 replaces it with a simpler design that is exact by construction:
 
-- **Token records.** For each page revision, the analyzed text is stored once as a compact record: per field,
-  the term ids and positions (delta-coded integers), the stop-word positions, field lengths, the
-  per-sentence term lists for snippets, the surface forms seen, and the passage boundaries. Keyed by
-  (revision id, analyzer version); kept on local disk and in blob storage. Tokenizing and stemming, the
-  expensive part of indexing, happen once per revision.
+- **Token records.** For each page revision, the analyzed text is stored once as a compact binary record
+  (numpy arrays in one `.npz`, not JSON, which would dominate rebuild time): per field, the term ids and
+  positions (delta-coded integers), the stop-word positions, field lengths, the per-sentence term lists for
+  snippets, the surface forms seen, and the passage boundaries. Keyed by (revision id, analyzer version);
+  kept on local disk and in blob storage. Tokenizing and stemming, the expensive part of indexing, happen
+  once per revision.
+- **A persistent vocabulary.** Term strings get stable integer ids when a page is first tokenized (a
+  vocabulary file versioned with the analyzer, append-only), so records hold only integers and a rebuild
+  never hashes strings; it concatenates and sorts integer arrays. Terms whose document frequency drops to
+  zero stay in the vocabulary but are left out of the spelling and prefix structures.
+- **Layout.** Postings as compressed-sparse-row arrays: one contiguous array of document ids per term with an
+  offsets array, and one contiguous array of delta-coded positions with an offsets array per posting; no
+  arrays of Python lists.
 - **Flat arrays, rebuilt whole.** On each publish batch, the instance assembles the index from all current
   token records into flat numpy arrays (term dictionary, postings with document ids, frequencies and
   positions, field lengths, document frequencies, the spelling bigram index, the prefix table), writes them to
-  a new directory on `/tmp`, opens them memory-mapped, and swaps. The previous directory is deleted after the
-  swap. Statistics (N, average field lengths, document frequencies) are computed from the current pages, so
+  a new uniquely named directory on `/tmp`, opens them memory-mapped, and swaps. The previous directory is
+  deleted right after the swap, and orphaned directories are removed at startup, so `/tmp` cannot fill with
+  old builds (a full disk fails writes with `ENOSPC` and can get the container recycled). Statistics (N, average field lengths, document frequencies) are computed from the current pages, so
   rankings equal a full rebuild by construction, terms that no longer occur disappear from spelling and prefix
   expansion, and no deletion mask or statistics correction is needed.
-- **Cost to measure first.** Assembling arrays from token records for 900 pages should take a few seconds in
-  numpy; it will be measured at 900 and at a synthetic 5,000 pages, with peak memory (old and new arrays exist
+- **Cost to measure first.** Reviewer 1 estimates, for vectorized numpy on one vCPU: 0.3 to 1.5 s and a
+  transient peak of 50 to 80 MB at 900 pages (about 1.7 million posting integers), 2 to 6 s and 250 to 400 MB
+  at 5,000 pages, with 15 to 30 MB and 80 to 150 MB of arrays on disk. These are estimates; step 2 of the
+  migration measures them at 900 pages and at a synthetic 5,000, with peak memory (old and new arrays exist
   together briefly). **Only if** a rebuild takes more than about 5 seconds or its peak memory threatens the
   plan does the design add a delta segment, with draft 3's statistics corrections (preserved in section 15).
 - **Ties.** Ranking already breaks score ties by title; the slug is added as the final key, so the order never
@@ -341,19 +365,22 @@ and rendered pages of every current page (or a manifest pointing to the per-revi
 the bibliography's parsed state, and a manifest with every file's hash, the `seq`, the format versions and the
 renderer and analyzer versions.
 
-- **Writing snapshots:** a scheduled GitHub Actions job, nightly (a few minutes of runner time), builds a
-  snapshot and uploads it. The database's firewall admits only App Service, so the job never connects to it:
-  it reads the store through the site's authenticated read API (`/api/feed` and the revision text), runs the
-  app's own analyzer and encoder code, and uploads the result, then writes `snapshots/current.json`; writing the pointer last makes
-  it atomic. The job can also be run on demand. Instances do not need fresh snapshots to stay current (the
-  feed does that); snapshots only make cold starts fast. Several are kept.
-- **Cold start** (a restart, a deploy, a host move; `/tmp` is empty after each): download the current snapshot
-  to `/tmp`, verify hashes, assemble the arrays, then replay feed events after its `seq`. If blob storage is
+- **Writing snapshots: the site does it.** The running instance already writes every rendered page, token
+  record and passage vector to blob storage as it applies events, so a snapshot is mostly a manifest of the
+  current files' names and hashes plus the bibliography's state. Once a day, or every N events, when idle,
+  the instance writes `snapshots/<seq>.json` and then updates `snapshots/current.json` (the pointer last, so
+  the switch is atomic). It costs milliseconds and no build; no GitHub Actions job is needed, and nothing
+  outside App Service needs the database. Several snapshots are kept. Instances do not need fresh snapshots
+  to stay current (the feed does that); snapshots only make cold starts fast.
+- **Cold start** (a restart, a deploy, a host move; `/tmp` is empty after each): download the current snapshot's
+  files to `/tmp`, verify hashes, assemble the arrays, then replay feed events after its `seq`. Thousands of
+  small blob downloads may be slow; if measurement shows it, the instance also writes a packed archive of the
+  current files when it writes a snapshot, and cold start downloads that one file. If blob storage is
   unreachable, fall back to the content files shipped with the deploy (the git export), building as today. The
   site comes up in every case.
 - **Code changes that change formats:** the app declares the format and analyzer versions it reads. A deploy
   whose analyzer changes rebuilds token records from the revisions' text at first start (minutes, once) or
-  from a snapshot the deploy job builds; until then the instance serves from the previous arrays.
+  from the revisions' text in the store; until then the instance serves from the previous arrays.
 - **Rollback of content:** publish the previous revision again as a new revision (history is never rewritten;
   publication rule 6), or redact. **Rollback of a bad snapshot:** point `current.json` at the previous one.
 
@@ -364,8 +391,9 @@ renderer and analyzer versions.
 revision in feed order, with the revision's contributor and reviewers as trailers and the revision id in the
 message. The repository therefore keeps the complete history in one place, the owner's preference, with no
 duplicate copies of pages. Export commits are marked so that CI runs no build and the deploy check treats them
-as needing no deploy. Like the snapshot job, the export runs in GitHub Actions and reads the store through the
-site's authenticated API (the database's firewall admits only App Service).
+as needing no deploy. The export runs in GitHub Actions and reads the store through the site's authenticated
+API (the database's firewall admits only App Service). If a PR merges while the export is pushing, the push is
+rejected as non-fast-forward; the exporter rebases onto the new `main` and retries, up to three times.
 
 - **No double history.** Revisions that came from git (`origin = 'git-pr'` or `'git-import'`, which have a
   `git_commit_sha`) are already on `main` and are never exported again.
@@ -385,8 +413,9 @@ to `POST /api/revisions` as a published revision, with an idempotency key derive
 
 During the transition only our tool writes to the store, so every API revision has a git commit and the export
 writes nothing; the two paths cannot loop. Once outside contributions exist, an open PR may touch a page that
-changed in the store: the PR's checks compare its base with the store's current text and fail early, and the
-author rebases after the next export.
+changed in the store: the PR's checks ask the store, through the API, for each touched page's current
+`content_sha256` and compare it with the PR's base (not with `main`, which lags the store until the next
+export), fail early on a mismatch, and the author rebases after the next export.
 
 PR checks for content-only changes run only the cheap checks (page text, links, title search, locks), not the
 full application suite or the dense re-encode. Later, agents can write to the API directly, through the same
@@ -440,8 +469,8 @@ the import is done once.
   narrowly scoped credential.
 
 **Costs.**
-- GitHub Actions: no run per content change; a nightly export and a nightly snapshot (minutes); content PRs
-  run only cheap checks.
+- GitHub Actions: no run per content change; a nightly export (minutes; snapshots are written by the site);
+  content PRs run only cheap checks.
 - Azure SQL: Basic tier; one small indexed query per instance every 30 seconds (reviewer 1: well under 1% of
   5 DTUs).
 - Blob storage: rendered pages, token records and snapshots, a few hundred MB; cents a month.
@@ -460,7 +489,8 @@ Reviewer 1's answers are in section 15. Still open, or worth a second opinion:
    one owner who may not see an alert for a day?
 5. **The export and the transition path** (section 10): is exporting only API-origin revisions to `main` safe,
    and is the redaction policy for exported text acceptable?
-6. **Memory mapping on `/tmp`** on App Service Linux B1: size limits, and behaviour when `/tmp` fills.
+6. **Snapshots written by the site** (section 9): is a manifest over per-revision blobs enough for a fast,
+   safe cold start, or should snapshots always be packed archives?
 7. **Simplicity.** What else could be dropped or deferred without losing the goals?
 8. **What is missing** for the later steps (identity, moderation, open contribution, a History tab), so that
    they do not force a redesign of the store?
@@ -519,9 +549,31 @@ Reviewer 1's answers are in section 15. Still open, or worth a second opinion:
 - *Skip a failed event and track it in a local dead-letter list.* Changed to stop-and-retry with a central
   quarantine, because a local skip lets instances diverge from the store and from each other.
 - *Jobs in Actions* (found after the review, by us): the database's firewall admits only App Service, so the
-  nightly export and snapshot jobs read the store through the site's authenticated API, never the database.
-- *Nightly base rebuild in Actions.* With full array rebuilds on every instance, no base rebuild exists; the
-  nightly Actions job builds snapshots only for fast cold starts.
+  nightly export reads the store through the site's authenticated API, never the database.
+- *Nightly base rebuild in Actions.* With full array rebuilds on every instance, no base rebuild exists.
+  (Draft 4 kept a nightly Actions job for snapshots; round 2 replaced it, below.)
+
+### Reviewer 1 (Gemini), round 2, on draft 4
+
+**Adopted.**
+- *A failed event followed by its fix would still block in strict order* (a real trap in draft 4): batches
+  now coalesce events per page, so the correction supersedes the failed revision (section 7).
+- *No automatic quarantine; add an alert channel*: failures and lag open a GitHub issue through an
+  issues-only token, and show on `/stats` (section 7).
+- *Snapshots written by the site, not an Actions job*: the instance already uploads every artifact, so a
+  snapshot is a manifest it writes when idle (section 9).
+- *Rebuild implementation*: binary token records, a persistent integer vocabulary, CSR layout, spelling and
+  prefix structures over active terms only; the reviewer's time and memory estimates recorded as estimates
+  to measure (section 8).
+- *`/tmp`*: shared by workers, wiped on restart, size to be measured with `df -h`; unique build directories,
+  prompt deletion and startup cleanup to avoid `ENOSPC` (sections 3 and 8). The reviewer said plainly that its
+  size figure was not from a cited source.
+- *The lock*: `ISNULL(MAX(seq), 0) + 1`, `seq` as the clustered key, RCSI checked at migration (section 5).
+- *Export*: push retry with rebase on a non-fast-forward; PR checks compare with the store's current hash
+  through the API, not with `main` (section 10).
+
+**Kept.** The one-day export lag with history rewriting as a manual exception (the reviewer agreed); no
+special export rule for new contributors, since moderation already gates them.
 
 **Draft 3's segment design, kept as the fallback.** If the full rebuild proves too slow: a memory-mapped base
 segment, an in-memory delta segment, and deletion masks for documents and passages. Exact statistics then need
