@@ -5,6 +5,8 @@ tags: information retrieval, relevance feedback, query expansion, probabilistic 
 topic: probabilistic-retrieval
 ---
 
+Relevance feedback rebuilds a query from the searcher's judgments of the first results. Rocchio's formula moves a vector-space query toward the centroid of the judged relevant documents and away from that of the nonrelevant ones; it is the practical form of the optimal query, proved to be the difference of the two centroids. The Robertson–Spärck Jones weight is the BIM's term weight with both probabilities estimated from the judged counts. Judging the top 10 of each of Cranfield's 225 queries and scoring on the residual collection, one round raised residual MAP in every method tried: BM25 from 0.115 to 0.157 by RSJ reweighting and to 0.204 with ten offer-weight terms added, TF-IDF from 0.114 to 0.258 by Rocchio. Expansion gains more than reweighting.
+
 A searcher who types Cranfield query 185, *experimental studies on panel flutter*, and reads the Binary Independence Model's top ten finds six of the nine relevant abstracts there. Recognizing a relevant abstract takes a moment's reading. Writing a query that would find the other three is much harder, because the searcher does not know what words those abstracts use. The judgments, though, are evidence about exactly that. Can a system turn "this one is relevant, that one is not" into a better query?
 
 **Relevance feedback** is the family of methods that do. The system shows initial results, the searcher marks some of them relevant or not, and the system uses those judgments to build a better query and search again. The judgments supply what the original query lacked: examples of the vocabulary that relevant documents actually use. Relevance feedback dates from the SMART experiments of the 1960s. It has been effective in experiment after experiment, and it connects the course's two families of models. This article is the full treatment; [[vector-space-model-limits|the limits of the vector space model]] introduces Rocchio's method briefly, and [[pseudo-relevance-feedback|pseudo-relevance feedback]] builds on this article.
@@ -228,7 +230,7 @@ Despite these results, explicit relevance feedback is rarely used in practice. A
 The idea survived in less demanding forms:
 
 - **Implicit feedback** infers judgments from behavior, such as clicks and dwell time, rather than asking for them (see [[online-evaluation|online evaluation]]).
-- **Interactive query expansion** suggests expansion terms, or related queries, and lets the searcher choose.
+- **Interactive query expansion** suggests expansion terms, or related queries, and lets the searcher choose ([[query-expansion|query expansion]] covers it, with expansion from thesauri built before any query is seen).
 - **[[pseudo-relevance-feedback|Pseudo-relevance feedback]]** assumes the top results are relevant and applies feedback with no searcher involvement at all.
 - **Professional search** still uses explicit feedback heavily. Technology-assisted review in legal discovery is relevance feedback run until a recall target is met (see [[search-in-professional-domains|search in professional domains]]).
 

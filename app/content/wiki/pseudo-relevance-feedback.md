@@ -5,6 +5,8 @@ tags: information retrieval, relevance feedback, query expansion, probabilistic 
 topic: probabilistic-retrieval
 ---
 
+Pseudo-relevance feedback assumes that the top $k$ results of a first retrieval are relevant, expands or reweights the query from them, and retrieves again. On all 225 Cranfield queries, adding 10 terms from BM25's top 10 documents at weight 0.5 raises MAP from 0.307 to 0.324 ($p = 0.021$), improving 128 queries and harming 91. Conservative settings, with fewer documents, fewer terms and a lower weight, work best. A setting tuned on 112 development queries gains 0.019 on the 113 held-out queries ($p = 0.060$). Failures come from query drift: query 134 falls from an average precision of 0.524 to 0.088 when its top documents are mostly nonrelevant. Neither the number of relevant documents in the initial top 10 nor any of several predictors tells reliably which queries will lose.
+
 In the [[relevance-feedback|relevance feedback]] article, a searcher read the top ten results for Cranfield query 180, *how does scale height vary with altitude in an atmosphere*, and marked three of them relevant. From them the system learned words the searcher never typed: *perigee*, *orbit*, *satellite*, *density*. Searchers rarely do that much work. Could the system instead assume its own top results are relevant, and learn the same words from them?
 
 **Pseudo-relevance feedback**, also called blind feedback, does that. It runs the query, *assumes* that the top $k$ results are relevant, applies a feedback method to them as if a searcher had judged them, and runs the revised query. When the initial ranking is good, the top documents are mostly relevant, and the terms drawn from them bring in relevant documents that use different words from the query. When the initial ranking is poor, the method learns from the wrong documents and makes the results worse. That tension defines the technique: a consistent average gain, with a substantial minority of failures.
@@ -217,7 +219,7 @@ Pseudo-relevance feedback improves average effectiveness, but, as Cronen-Townsen
 
 In practice, predictions are noisy enough that many systems apply feedback uniformly with conservative settings, accepting some losses for the average gain. The Cranfield grouping above illustrates why. Even knowing the true number of relevant documents in the top 10, which no predictor does, separates the winners from the losers only weakly.
 
-Pseudo-relevance feedback has a cost as well: a second retrieval with a query several times longer, which can take longer than the first retrieval did. In systems that rerank with neural models, its role has partly shifted. It may be used to expand queries before first-stage retrieval, where improving recall matters most. Or it may be replaced by learned query or document expansion.
+Pseudo-relevance feedback has a cost as well: a second retrieval with a query several times longer, which can take longer than the first retrieval did. In systems that rerank with neural models, its role has partly shifted. It may be used to expand queries before first-stage retrieval, where improving recall matters most. Or it may be replaced by learned query or document expansion. [[learned-sparse-retrieval|Learned sparse retrieval]] is one such replacement: a trained model adds weighted related terms to the query and to each document as it encodes them, with no first retrieval to go wrong, and the index stays an ordinary inverted index.
 
 ## Worked problems
 

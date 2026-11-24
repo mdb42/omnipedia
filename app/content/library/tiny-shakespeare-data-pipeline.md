@@ -5,6 +5,8 @@ tags: language models, data preparation, character-level tokenization, PyTorch, 
 topic: language-models-from-scratch
 ---
 
+The tiny-shakespeare text has 1,115,394 characters from a vocabulary of 65: the newline, the space, ten punctuation marks, the digit 3 and 52 letters, sorted so that the newline is index 0. Encoded as integers, it is split by position into 1,003,854 training characters and 111,540 validation characters, the last tenth of the file. Batches of shape (batch, time) are cut at random positions. Each chunk of `block_size` characters, 8 here and 256 in the final model, holds that many training examples, one per context length, with targets shifted one character to the right. Naming the UTF-8 encoding and `newline=''` when writing, a 2026 change, lets the catalog's other texts load intact on Windows; tiny-shakespeare, pure ASCII with Unix line endings, is unaffected.
+
 Before a language model can learn anything, its training text has to become numbers in a shape a neural network can consume. This first phase of [[language-models-from-scratch|the walkthrough]] builds that pipeline for the tiny-shakespeare text: download it, find its alphabet, turn every character into an integer, hold out a validation set, and cut the result into batches of short chunks. Every number below was computed from the text itself with `tools/experiments/gpt/dataset_stats.py` in this site's repository, which reproduces what the step files print.
 
 The code for this phase is in [steps/1_getting_started](https://github.com/mdb42/ml-demos/tree/master/gpt_text_model/steps/1_getting_started) of the repository. Each step file is a complete program; each code block below is the difference between one step file and the next.

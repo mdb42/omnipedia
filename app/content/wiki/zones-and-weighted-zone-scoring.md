@@ -5,6 +5,8 @@ tags: information retrieval, vector space model, ranking, zones, machine learnin
 topic: vector-space-model
 ---
 
+Fields such as dates filter results exactly; zones are free-text parts such as title and body. Weighted zone scoring gives each zone a weight $g_i \in [0, 1]$, the weights summing to 1, and scores a document by $\sum_i g_i s_i$, where $s_i$ is 1 if the query matches zone $i$ under a Boolean condition. This ranks Boolean matches on at most $2^\ell$ levels for $\ell$ zones. The weights can be learned from relevance judgments by least squares. With two zones, the best title weight is the share of the zones' disagreements that the title gets right ($5/7$ on the article's ten examples). With more zones it is a regression through the origin, restricted to the allowed weights when the unrestricted fit goes negative.
+
 A paper with *retrieval* in its title is very likely about retrieval. One that mentions *retrieval* once on page twelve may not be. A Boolean query cannot tell the two apart: both documents contain the word, so both match. Documents have structure, such as titles, authors, abstracts and dates. A query word found in the title can be made to count for more than the same word found in the body, and how much more can be learned from examples of relevance.
 
 This article does both in two steps, following Manning, Raghavan, and Schütze (2008, §6.1). A retrieval system can let users search particular parts of a document, and it can score documents higher when the query matches more important parts. The second idea is **weighted zone scoring**: each part of a document gets a weight, and a document's score adds up the weights of the parts that match.
@@ -247,7 +249,7 @@ With the body weight zero, the author matches alone in five examples, none relev
 
 The smallest of the three errors is 1.600, on the edge where the author weight is zero. A search over a grid of all allowed weight triples, in steps of 0.005, finds the same minimum. The constrained error, 1.600, is only slightly above the unconstrained 1.593.
 
-The approach generalizes further. With features that are not Boolean, such as a TF-IDF score per zone, the same regression applies unchanged. Replacing the squared error with measures closer to ranking quality, and the linear combination with richer models, leads to modern learned ranking functions.
+The approach generalizes further. With features that are not Boolean, such as a TF-IDF score per zone, the same regression applies unchanged. Replacing the squared error with measures closer to ranking quality, and the linear combination with richer models, leads to modern learned ranking functions. Their inputs keep the zones: the LETOR benchmark computes each of its term frequency, IDF, BM25 and language model features separately for streams such as the title, the body and the anchor text ([[features-for-ranking|features for ranking]]).
 
 ## Zones in ranked models
 

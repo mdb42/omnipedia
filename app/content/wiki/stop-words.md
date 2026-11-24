@@ -5,6 +5,8 @@ tags: information retrieval, text processing, stop words
 topic: text-processing-and-indexing
 ---
 
+Removing a stop list of very common words shrinks an index in its postings, not its dictionary, and more in a positional index than in one with a posting per document. On the 10,788 Reuters-21578 stories, Lucene's 33-word list removes 26.2 percent of the tokens and 14.3 percent of the document postings; on Reuters-RCV1, 30 words remove 32.0 and 14.0 percent. The losses are permanent: *to be or not to be* disappears, and under NLTK's list *flights to London* and *flights from London* become one query. Compression and term weighting now give most of the gain without the loss. On Cranfield with BM25, mean average precision was 0.307 with Lucene's list removed and 0.306 with it kept. Practice moved to short lists or none.
+
 When the [[search-engine-architecture|architecture article]] analyzed the thesis student's four Arctic sentences, it dropped eight words before indexing anything: *a*, *and*, *as*, *in*, *is*, *of*, *the*, and *their*. Words like these sit at the head of the frequency ranking that [[term-statistics|Term Statistics]] measured. In the Reuters-21578 news stories, the 25 most frequent terms make up about a third of all tokens, so dropping them shrinks an index considerably. But the same habit has costs. With a typical English stop list, the query `to be or not to be` disappears entirely. The band *The Who* becomes the single word `who`, which is also usually a stop word. *Flights to London* and *flights from London* become the same query, and *vitamin A* loses its letter. Do the savings justify failures like these? For a small system they can. For a larger or longer-lived one they no longer do, because compression and term weighting now provide most of the savings without the losses.
 
 **Stop words** are the very frequent words of a language that carry little information about what a document is about: articles, prepositions, conjunctions, pronouns, and auxiliary verbs. Removing them at indexing time was standard practice for decades. Most of the query failures above are the course text's examples of what that removal costs: *to be or not to be* and *flights to London* (Manning, Raghavan, and Schütze, 2008, §2.2.2). *The Who*, *flights from London* and *vitamin A* are added here.
@@ -207,6 +209,8 @@ Neural ranking models give a further reason to keep function words. A model such
 - removing stop words from the queries hurt the neural ranker.
 
 The words a bag-of-words model treats as noise carry structure that a model of language can use. Many systems retrieve candidates with a classical model and re-rank them with a neural one. In such a system, the second stage must see the original text with its stop words, taken from a document store if necessary, even if the first-stage index drops them or gives them little weight.
+
+A learned first stage can make the stop-list decision text by text instead of once for the language. On Cranfield query 185, *experimental studies on panel flutter*, a pretrained SPLADE model gives the word *on* weight zero while keeping the content words, as [[learned-sparse-retrieval|Learned Sparse Retrieval]] shows.
 
 ## Where stop-word removal fits in the pipeline
 

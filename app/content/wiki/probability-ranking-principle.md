@@ -5,6 +5,8 @@ tags: information retrieval, probabilistic models, ranking
 topic: probabilistic-retrieval
 ---
 
+Ranking documents in decreasing order of their probability of relevance $p_d$ maximizes the expected number of relevant documents, and so expected precision, at every cutoff at once. The sorted order also minimizes expected 1/0 loss at every cutoff, and the best set to return is $\{d : p_d > \tfrac12\}$. If a retrieved nonrelevant document costs $C_0$ and a missed relevant one $C_1$, the order is unchanged and the threshold moves to $C_0/(C_0 + C_1)$, the one point where probabilities must be calibrated. The principle fails when users want something other than an expected count: on an ambiguous query whose two senses are meant by 60 and 40 percent of users, it gives 60 percent of them a relevant document in the top two, where a diversified order gives all of them one.
+
 Four documents have probabilities of relevance 0.2, 0.9, 0.5, and 0.6, and a user will read some number of them from the top of a list. The system does not know how many. In what order should they be shown, and can we prove that order is best?
 
 Intuition says highest probability first, and the intuition is right: that order is provably best at every cutoff. The **Probability Ranking Principle** (PRP) states it precisely: rank documents in decreasing order of their probability of [[relevance|relevance]], and under stated conditions no other ordering does better. The principle is the theoretical justification for ranked retrieval. Every model in this topic, from the [[binary-independence-model|Binary Independence Model]] to [[okapi-bm25|BM25]], is an attempt to estimate the quantity the PRP says to sort by.
@@ -105,7 +107,7 @@ This is the decision a filtering system or a technology-assisted legal review mu
 
 {{figure: cost-threshold.svg | Net expected cost of retrieving a document, in units of C0, against its probability of relevance. Notice that both lines fall as the probability rises, so both cost settings rank documents in the same order. What differs is where they cross zero: 0.5 when the two errors cost the same, 0.1 when missing a relevant document costs nine times as much. Below zero, retrieving the document is worth it.}}
 
-The threshold is the one place where the PRP needs *calibrated* probabilities. To decide whether a document's probability exceeds 0.1, the score must actually be a probability. A ranking function such as BM25, whose scores are not probabilities, can produce the right order and still give no guidance on where to stop.
+The threshold is the one place where the PRP needs *calibrated* probabilities. To decide whether a document's probability exceeds 0.1, the score must actually be a probability. A ranking function such as BM25, whose scores are not probabilities, can produce the right order and still give no guidance on where to stop. [[calibration-and-proper-scoring-rules|Calibration and proper scoring rules]] defines when stated probabilities can be taken at their word and how to measure it.
 
 So far one ordering has been best for every user and every cost. But the proof rested on one choice of what "best" means.
 
@@ -137,8 +139,8 @@ The ambiguous query broke one assumption. The optimality result rests on several
 
 1. **The probabilities are known.** The proof assumes the system has $P(R = 1 \mid d, q)$, not an estimate of it. In practice the probabilities come from a model, and a ranking is only as good as its estimates. Robertson's statement already hedges on this point, promising only the best effectiveness obtainable from the data available.
 2. **Relevance is independent across documents.** The PRP scores each document in isolation. If the top three results are near-duplicates, the second and third add almost nothing for the user, but the PRP ranks them highly anyway. The ambiguous query above is the same problem in its sharpest form. This motivates [[result-diversification|diversity-aware ranking]] such as maximal marginal relevance (Carbonell and Goldstein, 1998). It penalizes a candidate for similarity to documents ranked above it, as described in [[how-web-search-answers-a-query|how a web search engine answers a query]].
-3. **Relevance is binary.** Users experience degrees of usefulness. Measures such as [[ndcg|nDCG]] were designed for graded relevance, and [[learning-to-rank|learning-to-rank]] methods optimize them directly rather than a binary probability.
-4. **The user reads top-down at uniform cost.** Interfaces with snippets, images, and answer boxes break the linear reading model the proof relies on.
+3. **Relevance is binary.** Users experience degrees of usefulness. Measures such as [[ndcg|nDCG]] were designed for graded relevance, and [[learning-to-rank|learning-to-rank]] methods optimize them directly rather than a binary probability. [[listwise-losses|Listwise losses]] train on whole ranked lists, and that article gives an explicit case in which one such loss's minimizer orders two documents against expected nDCG.
+4. **The user reads top-down at uniform cost.** Interfaces with snippets, images, and answer boxes break the linear reading model the proof relies on. Users also examine lower positions less often, so their clicks favor whatever was ranked high; [[learning-from-clicks|Learning from Clicks]] models this with the examination hypothesis and corrects for it with inverse propensity weighting.
 
 None of this makes the PRP wrong. It makes it a statement about an idealized setting. The useful question for any ranking model becomes how closely its scores track the true probability of relevance.
 

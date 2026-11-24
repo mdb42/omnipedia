@@ -5,6 +5,8 @@ tags: information retrieval, clustering, k-means, project
 topic: text-clustering
 ---
 
+K-means with $K = 5$ on four unscaled features of 15,394 Goodreads reviewers (number of reviews, average rating, rating variance and average review length) divided them, in effect, into five bands of review length. Length, which runs to thousands, dominates the Euclidean distance: it accounts for 99.9991 percent of the squared distance between the centroids of the two largest clusters. Across the bands, average rating falls slightly from 3.84 to 3.74, then to 3.41 for the 116 reviewers whose reviews average over 6,000 (read here as characters), who also rate most consistently (variance 0.36). No test of significance was made, and the clusters are length bands, not reviewer types defined by all four features.
+
 Our CSC 790 term project, by James R. Brown and me, analyzed Goodreads reviews from the UCSD Book Graph (Wan and McAuley, 2018; Wan et al., 2019). Alongside searching the reviews and [[goodreads-rating-prediction|predicting their star ratings]], the project clustered the people who wrote them. The question was whether reviewers fall into recognizable types, distinguished by how much they write, how they rate, and how often they review. The clustering was my partner's part of the project, and this article describes what it did and what it found, using the concepts of this topic. The code is in the [Goodreads repository](https://github.com/mdb42/goodreads). The article is a project report, so it has no section of worked problems; its one calculation, the distance between two cluster centroids, is carried out in full where it arises.
 
 ## What was clustered

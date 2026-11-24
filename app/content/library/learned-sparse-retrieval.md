@@ -5,6 +5,8 @@ tags: information retrieval, learned sparse retrieval, SPLADE, DeepCT, doc2query
 topic: neural-ranking-and-hybrid-retrieval
 ---
 
+Learned sparse retrieval scores by a dot product over the vocabulary, through an ordinary inverted index, with term weights and added terms set by a trained model (DeepCT, doc2query, SPLADE). The article proves that the mean number of postings a query reads is exactly $N \sum_j p_j^Q p_j^D$, that SPLADE's FLOPS regularizer, for a fixed number of nonzeros, is least when postings are spread evenly, and that rounding weights to multiples of $1/s$ moves a score by at most $\frac{1}{2s}\sum_j w_j(q)$. On Cranfield a pretrained SPLADE read 11.2 times BM25's postings and scored nDCG@10 0.390, against 0.368 for BM25 ($p = 0.052$) and 0.382 for a dense retriever (no detectable difference); its recall@100 was clearly higher than BM25's (0.774 against 0.737). Without its expansion it lost 0.02 to 0.03.
+
 Cranfield query 185 asks for *experimental studies on panel flutter*. To [[okapi-bm25|BM25]] it is four stemmed terms, *experiment*, *studi*, *panel* and *flutter*, and an abstract that says *panels*, *tests* or *wind-tunnel measurements* scores only for the words it shares. A pretrained SPLADE model turns the same query into 46 weighted entries of its 30,522-word-piece vocabulary. Four are the query's own word pieces; its other two, *on* and the full stop, get weight zero. The other 42 entries include *panels*, *experiment*, *study* and *experiments*, words a relevant abstract might use in place of the query's. All 46 are still entries of an ordinary index of postings lists, looked up as BM25's terms are. Is it possible to learn which terms a text should be indexed under, and with what weights, while the index stays the ordinary kind?
 
 **Learned sparse retrieval** represents a query and a document as vectors with one coordinate per vocabulary entry, most of them zero, whose weights are set by a trained model, and scores a document by the dot product of the two vectors, computed through postings lists. Two things can be learned: the weights on the terms a text contains (**term weighting**), and nonzero weights for terms it does not contain (**expansion**). This article treats both and asks what they cost.
@@ -37,7 +39,7 @@ DeepCT raised BM25's MRR@10 on the MS MARCO passage development queries from 0.1
 
 ## Adding terms: documents expanded by predicted queries
 
-The other half is expansion. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence transformer on MS MARCO's pairs of a passage and a query it answers, to produce the query from the passage. At indexing time they generated 10 queries per passage by top-$k$ random sampling, appended them to the passage with no markup, and indexed the result for BM25. They called it **doc2query**. The same generated queries are used elsewhere: DSI-QG trains a generative index on them ([[generative-retrieval|Generative Retrieval]]).
+The other half is expansion. Nogueira, Yang, Lin and Cho (2019) trained a sequence-to-sequence transformer on MS MARCO's pairs of a passage and a query it answers, to produce the query from the passage. At indexing time they generated 10 queries per passage by top-$k$ random sampling, appended them to the passage with no markup, and indexed the result for BM25. They called it **doc2query**. Queries generated this way, by its T5 successor described next, are also used elsewhere: DSI-QG trains a generative index on them ([[generative-retrieval|Generative Retrieval]]).
 
 The generated queries do two things, and the authors measured each. Excluding stop words, 69% of the predicted words were copied from the passage and 31% were new. Copying repeats a passage's important words and so re-weights them; new words are expansion. Expanding with the new words alone raised MRR@10 from 18.4 to 18.8, with the copied words alone to 19.7, and with both to 21.5. Replacing the transformer with the pretrained T5 model, **docTTTTTquery** (Nogueira and Lin, 2019) reached 0.277 with 40 sampled queries per passage, with recall at 1,000 of 0.947 against BM25's 0.853. The proportions of copied and new words were about the same, 67% and 33%.
 
@@ -71,7 +73,7 @@ SPLADE is trained like a bi-encoder, with the contrastive loss of [[contrastive-
 
 ### The cost is postings read
 
-A postings-list index scores a query by reading the postings lists of the query's nonzero entries. Every posting read is one multiplication and one addition into a document's running score, as in the accumulator loop of [[implementing-bm25|Implementing BM25]], which takes the query's terms one after another. So the cost of a query is
+A postings-list index scores a query by reading the postings lists of the query's nonzero entries. Every posting read is one multiplication and one addition into a document's running score, as in the accumulator loop of [[implementing-bm25|Implementing BM25]], which takes the query's terms one after another. So the cost of a query, when every posting is scored (the dynamic pruning of [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore and WAND]] skips some without changing the top $k$), is
 
 $$\mathrm{cost}(q) = \sum_{j \,:\, w_j(q) > 0} \mathit{df}_j,$$
 
@@ -115,7 +117,7 @@ The push toward zero on one document's weight for entry $j$ is proportional to h
 
 ## SPLADE on Cranfield
 
-The pinned model is `naver/splade-cocondenser-ensembledistil` at revision `49cf4c7b0db5b870a401ddf5e2669993ef3699c7`, a 12-block BERT with its masked language model head, released under a CC BY-NC-SA 4.0 licence. Each of Cranfield's 1,400 abstracts (title and text) and 225 queries is read up to 256 word pieces, the length the model card gives for reproducing its evaluation, and turned into its vector of max-pooled weights as defined above. The weights go into a plain inverted index, a dictionary from vocabulary entry to a list of (abstract, weight), and each query is scored with one accumulator per abstract, query entry after query entry. Nothing is approximated, and nothing about the model was trained on Cranfield: it was trained on MS MARCO.
+The pinned model is `naver/splade-cocondenser-ensembledistil` at revision `49cf4c7b0db5b870a401ddf5e2669993ef3699c7`, a 12-block BERT with its masked language model head, released under a CC BY-NC-SA 4.0 licence. Each of Cranfield's 1,400 abstracts (title and text; [[test-collections|Test Collections]] describes the collection) and 225 queries is read up to 256 word pieces, the length the model card gives for reproducing its evaluation, and turned into its vector of max-pooled weights as defined above. The weights go into a plain inverted index, a dictionary from vocabulary entry to a list of (abstract, weight), and each query is scored with one accumulator per abstract, query entry after query entry. Nothing is approximated, and nothing about the model was trained on Cranfield: it was trained on MS MARCO.
 
 | Index | Postings | Vocabulary entries used | Mean entries per abstract | Mean entries per query | Mean postings read per query |
 |---|---|---|---|---|---|
@@ -132,7 +134,7 @@ The SPLADE index has 2.4 times as many postings, and a query reads 11.2 times as
 | Dense (unit 1's bi-encoder) | 0.382 | 0.416 | 0.772 | 0.989 |
 | SPLADE | 0.390 | 0.432 | 0.774 | 0.986 |
 
-The measures are those of [[dense-passage-retrieval|Dense Passage Retrieval]]: nDCG@10 with gain $5 - \text{grade}$, recall with any graded abstract counted as relevant. Against BM25, SPLADE is ahead by 0.022 in nDCG@10, with $t = 1.95$ and $p = 0.052$ (randomization $p = 0.053$; 95% bootstrap interval $[0.000, 0.045]$; better on 106 queries, worse on 87), a difference on the edge of what 225 queries can detect. At depth the difference is clear: recall@100 is higher by 0.037 ($t = 3.68$, $p = 0.0003$; higher on 66 queries, lower on 27). Against the dense retriever, no difference is detectable: $+0.009$ in nDCG@10 ($p = 0.49$) and $+0.001$ in recall@100 ($p = 0.91$).
+The measures are those of [[dense-passage-retrieval|Dense Passage Retrieval]], with the paired tests of [[significance-testing|Comparing Systems with Significance Tests]]: nDCG@10 with gain $5 - \text{grade}$, recall with any graded abstract counted as relevant. Against BM25, SPLADE is ahead by 0.022 in nDCG@10, with $t = 1.95$ and $p = 0.052$ (randomization $p = 0.053$; 95% bootstrap interval $[0.000, 0.045]$; better on 106 queries, worse on 87), a difference on the edge of what 225 queries can detect. At depth the difference is clear: recall@100 is higher by 0.037 ($t = 3.68$, $p = 0.0003$; higher on 66 queries, lower on 27). Against the dense retriever, no difference is detectable: $+0.009$ in nDCG@10 ($p = 0.49$) and $+0.001$ in recall@100 ($p = 0.91$).
 
 ### What SPLADE indexed
 

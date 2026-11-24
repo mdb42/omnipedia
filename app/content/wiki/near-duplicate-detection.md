@@ -5,6 +5,8 @@ tags: information retrieval, web crawling, duplicate detection, hashing
 topic: web-crawling
 ---
 
+Two documents are near-duplicates when the Jaccard coefficient $J$ of their sets of $k$-word shingles is high. Two twelve-word sentences that differ in two words score only $1/3$ with $k = 3$, since each edit destroys up to $k$ shingles. MinHash estimates $J$ from $m$ minimum hash values: a random ordering puts a shared shingle first with probability exactly $J$, as proved here, so the standard error is $\sqrt{J(1-J)/m}$. Cutting the sketch into $b$ bands of $r$ values makes a pair a candidate with probability $1 - (1 - J^r)^b$; with 20 bands of 10, that is $0.9998$ at $J = 0.9$ and $0.019$ at $J = 0.5$. Simhash bits agree with probability about $1 - \theta/\pi$, for $\theta$ the angle between word vectors. On 2,000 sampled pairs of 82 pages of this site, the largest 4-shingle coefficient was $0.042$.
+
 Two sentences differ in two words:
 
 - $d_1$ = *the crawler fetches each page and follows its links to new pages*
@@ -123,7 +125,7 @@ At $m = 200$, the median estimate over the 30 runs was 0.333 and the middle half
 
 ### Avoiding all pairs
 
-Sketches make each comparison cheap, but there are still too many comparisons. Comparing all pairs is quadratic: a billion pages make about $5 \times 10^{17}$ pairs. Large systems avoid it by grouping sketches that share values, so that only pages likely to be similar are compared at all. Hashing groups of sketch positions together is a form of **locality-sensitive hashing**.
+Sketches make each comparison cheap, but there are still too many comparisons. Comparing all pairs is quadratic: a billion pages make about $5 \times 10^{17}$ pairs. Large systems avoid it by grouping sketches that share values, so that only pages likely to be similar are compared at all. The same obstacle arises for vectors, where [[nearest-neighbor-search-in-high-dimensions|Nearest Neighbor Search in High Dimensions]] shows that a full scan is the exact baseline and that tree indexes examine nearly every vector in a hundred dimensions. Hashing groups of sketch positions together is a form of **locality-sensitive hashing**.
 
 One common scheme, the **banding technique**, cuts the sketch of $m$ values into $b$ **bands** of $r$ values each, with $m = br$. Each band is hashed as a whole, and pages whose bands hash to the same value are put in the same bucket. Two pages become a **candidate pair** if they match in every value of at least one band, and only candidate pairs are compared. The scheme and its analysis are set out by Leskovec, Rajaraman, and Ullman (2020, §3.4), and the general idea of hashing so that near items collide goes back to Indyk and Motwani (1998). [[locality-sensitive-hashing|Locality-sensitive hashing]] states their definition, proves their bound on the query time of such an index, and measures the index on word vectors with the random hyperplanes of the simhash section below.
 

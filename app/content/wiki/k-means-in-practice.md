@@ -5,6 +5,8 @@ tags: information retrieval, clustering, k-means, experiments
 topic: text-clustering
 ---
 
+On 7,487 Reuters stories in six categories, clustered with $K = 6$, the choices k-means leaves to its user change the result more than the algorithm does. Ten random starts gave RSS within about one percent of each other but purity from 0.703 to 0.803. Over 30 seeds, k-means++ did not lower RSS (median 6,571 against 6,559 for random seeds) but raised median NMI from 0.459 to 0.486. Keeping the best of five runs lowered RSS and also lowered NMI, and across 300 runs RSS and NMI were positively correlated (Spearman's $\rho = 0.30$). Neither the RSS curve nor AIC with variance 1 points to six clusters. Spherical k-means had the higher NMI in 27 of 30 paired starts. Features in different units need standardizing.
+
 Run k-means ten times on the same 7,487 Reuters news stories, asking each time for six clusters. The ten results have nearly the same residual sum of squares, within about one percent of each other. Yet in one run 80 percent of the stories share their cluster's majority category, and in another only 70 percent do. The algorithm and the data were the same every time, so where does that difference come from, and which choices control it? It comes from the starting centroids, the one thing that changed between runs. Many different clusterings of this collection have nearly the same residual sum of squares, and the start decides which of them is found.
 
 The [[k-means|k-means algorithm]] is fully specified only once three things are fixed:

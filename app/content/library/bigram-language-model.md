@@ -5,6 +5,8 @@ tags: language models, bigram model, cross-entropy, softmax, PyTorch, tutorial
 topic: language-models-from-scratch
 ---
 
+A bigram model predicts the next character from the current one alone. Here it is a 65 × 65 table of logits (4,225 parameters), one row per character, turned into probabilities by a softmax and trained with Adam to minimize the cross-entropy $-\frac{1}{N}\sum_i \ln p_{y_i}$. On tiny-shakespeare no bigram table can do better than the count estimate $\hat{P}(b \mid a) = \text{count}(ab)/\text{count}(a)$: 2.45 nats per character on the training text and 2.48 on validation with add-one smoothing, against 4.17 for a uniform guess and 1.48 for the final Transformer in the run the walkthrough reports. An untrained table starts above uniform, at about 4.66 expected, because its random logits are confidently arbitrary.
+
 The simplest language model worth training predicts the next character from the current character alone. Such a **bigram model** is like trying to write Shakespeare while seeing only the last letter typed. It cannot produce coherent text, but it introduces every piece of machinery the full Transformer will reuse: representing discrete tokens as vectors, turning scores into a probability distribution over the vocabulary, measuring how good a prediction was, sampling new text, and the training loop that improves the model. This is phase 2 of [[language-models-from-scratch|the walkthrough]]; its input is the batches built in [[tiny-shakespeare-data-pipeline]].
 
 The code for this phase is in [steps/2_the_bigram_model](https://github.com/mdb42/ml-demos/tree/master/gpt_text_model/steps/2_the_bigram_model). Reference losses quoted below were computed from the text with `tools/experiments/gpt/dataset_stats.py` and `tools/experiments/gpt/initial_loss.py` in this site's repository; no neural model was trained for this article.
@@ -243,6 +245,8 @@ Of the 4,225 possible character pairs, 1,380 occur in the training text. The tab
 | Final Transformer, validation, in the run described in [[scaling-the-shakespeare-gpt]] | 1.48 | 4.4 |
 
 No amount of training will take a bigram model much below about 2.45 on this text; going further requires looking at more than one character, which is the subject of the next phase. ([[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] proves that this floor is the conditional entropy of the next character given the previous one, and [[sufficient-statistics|Sufficient Statistics]] shows that the table of bigram counts, with the first character, holds everything the text says about a bigram model.)
+
+The table does not disappear in larger models. A Transformer with no layers at all, only a token embedding and an unembedding, maps each token straight to next-token scores, and so can at best approximate bigram statistics. [[a-mathematical-framework-for-transformer-circuits|A Mathematical Framework for Transformer Circuits]] shows this and finds the same direct path inside deeper models, where it tends to hold bigram facts that no more general rule covers.
 
 ## Moving the computation to a GPU
 

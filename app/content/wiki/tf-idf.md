@@ -5,6 +5,8 @@ tags: information retrieval, vector space model, TF-IDF, term weighting
 topic: vector-space-model
 ---
 
+The TF-IDF weight of term $t$ in document $d$ is $\mathit{tf}_{t,d} \times \log_{10}(N/\mathit{df}_t)$. It grows with the term's count in the document, shrinks with the number of documents containing it, and is zero for a term in every document. On this topic's four-document running example, summing it over `best car insurance` lifts the auto-insurance page from third under raw counts to second. But the car review, with five occurrences of *car*, stays first (0.875) and the best match, a short headline, stays last (0.426): raw counts and length still need damping and normalization. IDF changes a ranking only for multi-term queries. For rare terms it nearly equals the Binary Independence Model's weight without relevance information (1.648 against 1.638 for *car* in Reuters RCV1).
+
 For the query `best car insurance`, the three words do not matter equally. *Car* and *insurance* say what the searcher wants. *Best* appears in so many documents, on every subject, that it does less to tell one document from another. Within a single document, a word that appears ten times is probably more central than one that appears once. A ranking function has to turn these two observations into numbers.
 
 The standard way is **TF-IDF** weighting. It gives each term in each document a weight that grows with the term's count in the document, its **term frequency**, and shrinks with the number of documents that contain it, through its **inverse document frequency**. The two components underlie most of the ranking functions in this course. Later articles in this topic build on the definitions here: [[cosine-similarity|cosine similarity]] uses the weights as the coordinates of document vectors, and [[tf-idf-variants|variants of TF-IDF]] refines how each component is computed.
@@ -197,7 +199,7 @@ The Binary Independence Model, without relevance information, gives each matchin
 
 They part company for common terms. A term in half the documents gets IDF $\log 2 \approx 0.301$, but probabilistic weight $\log 1 = 0$. A term in more than half gets a negative probabilistic weight, which practical systems clip at zero. This clipped form is the "probabilistic IDF" option of the SMART notation in [[tf-idf-variants|variants of TF-IDF]].
 
-These arguments, the probabilistic one above all, suggest why TF-IDF works: it approximates quantities that more principled models derive. That is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many features used by learned rankers. A third line of argument does not derive the weight at all. It states conditions that any reasonable weight should meet and tests formulas against them, and it is the subject of [[term-weighting-constraints|constraints on term weighting]].
+These arguments, the probabilistic one above all, suggest why TF-IDF works: it approximates quantities that more principled models derive. That is one reason it has lasted. Its components survive, in refined forms, in [[okapi-bm25|BM25]] and in many [[features-for-ranking|features used by learned rankers]], where the LETOR benchmark lists term frequency, IDF and their product, each summed over the query terms, as separate features. A third line of argument does not derive the weight at all. It states conditions that any reasonable weight should meet and tests formulas against them, and it is the subject of [[term-weighting-constraints|constraints on term weighting]].
 
 ## Worked problems
 

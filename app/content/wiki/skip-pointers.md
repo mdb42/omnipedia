@@ -5,6 +5,8 @@ tags: information retrieval, Boolean retrieval, algorithms, indexing
 topic: boolean-retrieval
 ---
 
+A skip pointer in a postings list records a later entry's docID, and the merge follows it whenever that docID is no greater than the one sought, which never skips a match. Intersecting the 49 multiples of 3 up to 147 with 40, 41, 90 and 141, skips every 7 entries cut 49 operations to 32. For a list of $L$ postings searched for $x$ docIDs, the cost model $C(s) = L/s + xs$ is least at spacing $s = \sqrt{L/x}$, with cost $2\sqrt{Lx}$; the textbook's $\sqrt{L}$ rule is the case $x = 1$. On $L = 10{,}000$ random docIDs (30 seeds) the measured minima fell near those spacings, and keeping $\sqrt{L}$ for $x = 100$ cost three times the best. Skips do not help union. Compressed indexes skip by byte offset or by whole blocks.
+
 The [[postings-intersection|merge algorithm]] advances through two postings lists one entry at a time. When one list is short and the other long, nearly all of that work is wasted. The pointer in the long list walks past thousands of docIDs that cannot possibly match, because the short list contains nothing in their range. Binary and galloping search avoid the walk, but they need to reach any position of the list directly, and a compressed list must be decoded from its start. How can an intersection jump ahead in a list that is read in order?
 
 **Skip pointers** let it jump over such stretches. At intervals along a postings list, a skip pointer records a later position in the list and the docID found there. If that docID is still no larger than the docID being sought, everything in between can be skipped. Skip pointers are added when the index is built and used during intersection.

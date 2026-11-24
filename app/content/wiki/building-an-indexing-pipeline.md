@@ -5,6 +5,8 @@ tags: information retrieval, indexing, implementation, Python
 topic: text-processing-and-indexing
 ---
 
+Run over Reuters-21578 (10,788 stories, 1,549,426 NLTK tokens), the choices of HW01, a course indexer in Python, show what each pipeline decision costs. Reading with `errors='ignore'` deletes undecodable bytes without a trace, so a Latin-1 *résumé* is indexed as *rsum*. The `isalpha()` filter drops 7.7 percent of the tokens although they contain letters or digits, seven in ten of them numbers. Stemming query terms twice changes the stem of 1,060 of 27,959 distinct words (3.8 percent), and 792 of those queries then match nothing. A dictionary of Python sets takes 44.50 MB, about sixty times the 0.76 MB of variable-byte postings. The fixes: replacement decoding with error counts, sorted filenames, explicit token rules, one analyzer saved with the index, and sorted arrays with frequencies.
+
 The first assignment in the course was to build an inverted index over a directory of text documents. It had to remove stop words, stem terms, report the most frequent terms and the index's memory use, and save the index for later use. My solution, [HW01 in the information-retrieval repository](https://github.com/mdb42/information-retrieval/tree/main/HW01), does all of that in about 600 lines of Python using NLTK, including a parser for Boolean queries. It works, and on the assignment's collection it produces sensible results. Every article of this topic so far has described one decision of an indexing pipeline. What do those decisions look like inside an ordinary indexer, where many of them are made in a few lines?
 
 Reading HW01 again after writing the rest of this topic shows how many of them are made without being noticed as decisions at all. This article walks through the pipeline stage by stage. For each stage it describes what the code does, which concept from the topic it embodies, and what I would change. The aim is not to criticize a homework assignment, which met its requirements, but to show where the theory of this topic meets real code.
@@ -88,7 +90,7 @@ Reuters-21578 shows how often they do not. Of the collection's 27,959 distinct l
 
 *Increase* is the most frequent affected word in the collection, and a query for it finds only the few stories in which the wire misspelled it. Querying *japanese* returns the stories that mention *Japan*, which look plausible and hide the difference. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
 
-**What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index. Any program that loads the index then also loads the exact analysis that built it. Queries pass through that one analyzer exactly once.
+**What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index. Any program that loads the index then also loads the exact analysis that built it. Queries pass through that one analyzer exactly once. This site's own search engine follows that rule: page text and query text go through the same function, as [[how-this-search-works|How This Search Works]] traces on its real index.
 
 ## Representing postings
 

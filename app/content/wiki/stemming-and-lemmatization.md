@@ -5,6 +5,8 @@ tags: information retrieval, text processing, stemming, lemmatization, morpholog
 topic: text-processing-and-indexing
 ---
 
+Stemming strips suffixes by rule, derived forms included. Lemmatization maps a word to its dictionary form using a lexicon and the word's part of speech, so it joins irregular forms such as *ran* and *run*. Both trade precision for recall. On the 28,390-word Reuters-21578 vocabulary, Porter's stemmer cuts the vocabulary by 26.4 percent and leaves 11.0 percent of same-lemma pairs apart; the aggressive Lancaster stemmer leaves 10 percent apart at the cost of over 6,000 merges across lemmas. For English, experiments find the retrieval gain modest and highly variable between queries; it is clearer for languages with richer morphology. On Cranfield, Porter stemming raised BM25's mean average precision from 0.282 to 0.307 ($p = 0.001$), with 129 of 225 queries gaining and 83 losing.
+
 In the [[search-engine-architecture|architecture article]], the Porter stemmer turned *warms* in the first Arctic sentence and *warming* in the second into the same term, `warm`. The query `arctic climate warming` could therefore match both. But *warmer*, in the sentence about European winters, stayed `warmer`, and the same stemmer that joined *warms* to *warming* also reduces *operate*, *operating*, *operates*, *operation*, *operative*, *operatives*, and *operational* all to `oper`. A search for *operational research* will then match documents about *operating systems* that also mention *research* (Manning, Raghavan, and Schütze, 2008, §2.2.4). When does reducing words to a common form help a search, and when does it hurt?
 
 Reducing words to a common form is mainly a recall device that can cost precision, and the cost varies with how aggressively the reduction is done. There are two main approaches. **Stemming** strips endings by rule, and **lemmatization** looks words up to find their dictionary form. The most widely used algorithm, the Porter stemmer, has [[porter-stemmer|its own article]].
@@ -177,7 +179,7 @@ Two refinements address over-stemming:
 
 What do working systems choose? Search libraries generally offer a choice. Lucene, and Elasticsearch which is built on it, provide the Porter and Snowball stemmers, a lighter stemmer based on Krovetz's, and minimal stemmers that remove only plurals (Apache Software Foundation, Lucene 10 documentation for the English and Snowball analysis packages). Light stemming, or none, is a common default where precision matters.
 
-Neural retrieval models typically do not stem. They see text through [[tokenization|subword tokens]] and can learn from data that *running* and *ran* are related. That addresses the same problem by different means, though without a guarantee that every related form is matched.
+Neural retrieval models typically do not stem. They see text through [[tokenization|subword tokens]] and can learn from data that *running* and *ran* are related. That addresses the same problem by different means, though without a guarantee that every related form is matched. [[dense-passage-retrieval|Dense Passage Retrieval]] runs such a retriever against stemmed BM25 on the same Cranfield collection as the section above, and [[hybrid-retrieval|Hybrid Retrieval]] measures how far the two rankers' lists differ there and what fusing them gains.
 
 For a classical inverted index over English text, a conservative stemmer such as Porter or Snowball remains a reasonable default. Documents and queries must be analyzed consistently, most simply by applying the same stemmer to both.
 

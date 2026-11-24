@@ -5,6 +5,8 @@ tags: information retrieval, text processing, statistics, Zipf's law
 topic: text-processing-and-indexing
 ---
 
+A term's collection frequency falls roughly as the inverse of its rank (Zipf's law, $\mathit{cf}_i \approx c/i$), and a collection's vocabulary grows as a power of its size (Heaps' law, $M = k\,T^{b}$, typically $b \approx 0.5$). On the 10,788 Reuters-21578 stories (1,330,267 tokens, 29,187 terms) the middle ranks fit a slope of $-0.974$, with a flatter head and a steeper tail; 109 terms carry half the tokens and 36 percent of terms occur once. Heaps' law fits as $M = 17.6\,T^{0.527}$, 1.2 percent high at full size, but extrapolations overshoot: by 28 percent from the first tenth of Reuters, 24 percent for RCV1 from a million tokens. For independently drawn text with Zipf exponent $s > 1$, the expected vocabulary provably grows as $T^{1/s}$.
+
 Tokenize the 10,788 news stories of Reuters-21578, the collection this topic uses for its measurements, and count. There are 1,330,267 tokens and 29,187 distinct terms. The single word *the* accounts for 5.2 percent of all the tokens. Half of all the tokens come from just 109 terms, 0.37 percent of the vocabulary. At the other end, 10,559 terms occur exactly once. Is every collection this lopsided, and how many distinct terms should a collection of a given size be expected to contain? Two empirical regularities answer: a term's frequency is roughly inversely proportional to its rank, and the vocabulary grows roughly as the square root of the number of tokens.
 
 The first regularity is **Zipf's law**, which describes how frequencies are distributed across the vocabulary. The second is **Heaps' law**, which describes how the vocabulary grows as the collection grows. Neither is exact, but both hold well enough across languages and collections to guide the design of nearly every component in this topic: which words to treat as [[stop-words|stop words]], how large the dictionary will become, and why [[index-compression|compression]] works.
@@ -222,7 +224,7 @@ The important property of Heaps' law is that $b < 1$ but $b > 0$. Vocabulary gro
 
 - **Dictionary size.** The dictionary of a large collection does not level off at the size of a natural-language vocabulary. With the RCV1 parameters the law gives about 487,000 terms at 179 million tokens and several million at a hundred times that, and the dictionary must be designed to hold them. That is one motivation for [[dictionary-compression|dictionary compression]].
 - **Dynamic indexes.** A system that adds documents over time will keep encountering terms it has never seen, so an indexer cannot fix its vocabulary in advance. The [[index-construction|index construction]] algorithms are designed with this in mind.
-- **Out-of-vocabulary queries.** A query term absent from the dictionary is common, not exceptional. Systems respond with [[spelling-correction|spelling correction]], or, in neural models, with [[tokenization|subword tokenization]].
+- **Out-of-vocabulary queries.** A query term absent from the dictionary is common, not exceptional. Systems respond with [[spelling-correction|spelling correction]], or, in neural models, with [[tokenization|subword tokenization]]. A [[learned-sparse-retrieval|learned sparse index]] such as SPLADE takes the second route: its terms are the 30,522 word pieces of its encoder's vocabulary, a dictionary that does not grow with the collection.
 
 ## How the two laws relate
 

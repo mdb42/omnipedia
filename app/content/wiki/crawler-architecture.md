@@ -5,6 +5,8 @@ tags: information retrieval, web crawling, architecture
 topic: web-crawling
 ---
 
+A production web crawler divides the crawl loop into modules: a URL frontier, DNS resolution, fetching, parsing, a content-seen test by fingerprint, a URL filter and duplicate URL elimination. The two per-link tests must be fastest, since most links lead somewhere already seen: 1,501 of 1,640 in a crawl of this site. Mercator's frontier separates priority from politeness: front queues order URLs by priority, and per-host back queues, scheduled by a heap of due times, decide when each host is contacted. In a nine-URL trace on four hosts the thread was busy 39 percent of 6.2 seconds; more hosts, not more back queues, would cut the idle time. Priorities come from ordering policies such as backlink counts, PageRank on the crawl so far, or a focused crawler's classifier.
+
 The toy crawler of [[what-a-web-crawler-does|what a web crawler does]] needed a queue, a set and a few lines of Python. Its crawl loop is short: take a URL, fetch it, extract links, add them to the list. Now the crawler must run for months, fetch hundreds of pages a second, and wait out every host's delay from [[crawler-politeness|politeness and robots.txt]]. What parts does it need, and how does it decide which URL to fetch next?
 
 The answer is to divide the loop into modules, each solving one problem, and to give one of them, the URL frontier, the job of choosing the next URL. This article follows the architecture in Manning, Raghavan, and Schütze (2008, §20.2). It is based on the Mercator crawler (Heydon and Najork, 1999; Najork and Heydon, 2002). Olston and Najork (2010) survey the field more broadly.

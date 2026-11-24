@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, implementation, Python
 topic: retrieval-evaluation
 ---
 
+A 73-line Python implementation of precision and recall at $k$, average precision, reciprocal rank and nDCG reproduces this topic's hand calculations: AP 0.522 and 0.425 on the two worked queries, MAP 0.474, MRR 0.75, and nDCG 0.961 on the graded example. It averages over every topic in the qrels, divides AP by all relevant documents, counts unjudged documents as nonrelevant, and builds nDCG's ideal ranking from all judged documents. Correct code can still disagree with trec_eval. Its tie-break, by identifier descending as strings, gives a four-document tie an AP of 0.700 where the intended order gives 1.000, and changes 179 of the BIM's 225 Cranfield queries. Interpolation, unjudged documents and missing topics each admit two conventions.
+
 The worked ranking of this topic retrieves four of its five relevant documents, at ranks 1, 3, 6 and 9, and its average precision is 0.522 by hand. Almost any program will get the same number. Real runs raise cases the formula does not settle: two documents with the same score, a topic in the judgments with no ranking at all, a retrieved document that was never judged. This article shows what correct evaluation code looks like, and the cases in which two correct programs still disagree.
 
 The measures in this topic are short formulas, and implementing them looks trivial. Yet hand-written evaluation code is a common source of wrong results in retrieval experiments. It may divide average precision by the wrong count, or build the ideal ranking for nDCG from the wrong documents. It may break ties differently from the standard tools, or silently skip topics with no relevant documents. Each mistake changes the numbers, often in a direction that flatters the system being tested.
@@ -193,6 +195,8 @@ The means barely move, because the per-query changes go both ways and largely ca
 - break them deliberately, for example by adding a tiny decreasing amount to the scores in the intended order;
 - or be reported with the tie-break stated.
 
+A retrieval engine meets the same question when it chooses its top $k$. [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore and WAND]] fixes a tie rule, decreasing score and then increasing document identifier, so that its proof that pruning returns exactly the top $k$ still holds when scores tie.
+
 ### Interpolated precision at recall levels
 
 The textbook definition takes interpolated precision at recall level $r$ as the maximum precision at any recall of at least $r$. trec_eval's `iprec_at_recall` works differently (`m_iprec_at_recall.c`). It turns each level into a number of relevant documents, rounding $r \times R$ to the nearest integer. Then it takes the maximum precision from the rank of that relevant document onward.
@@ -264,7 +268,7 @@ A complete offline evaluation follows these steps:
 4. Compare systems with a paired [[significance-testing|significance test]] over the per-topic scores.
 5. Check how many top-ranked documents were unjudged.
 
-The per-topic scores from step 2 are the input to the significance tests. That is one reason evaluation code should always produce them, not only the means.
+The per-topic scores from step 2 are the input to the significance tests. That is one reason evaluation code should always produce them, not only the means. [[evaluating-embedding-models|Evaluating Embedding Models]] follows these steps for two embedding models on Cranfield and on this site, reporting recall at a cutoff and nDCG@10 with intervals and paired tests.
 
 ## Worked problems
 

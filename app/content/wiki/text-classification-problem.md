@@ -5,6 +5,8 @@ tags: information retrieval, text classification, machine learning
 topic: text-classification
 ---
 
+Text classification assigns documents to classes fixed in advance: a learning method takes a training set $\mathbb{D}$ of labeled documents and produces a classifier $\gamma: \mathbb{X} \to \mathbb{C}$, judged on test documents it has not seen. Tasks are binary, multiclass (one-of), multilabel (any-of) or hierarchical. Reuters-21578, this unit's collection (ModApte split, 7,769 training and 3,019 test stories), is multilabel and is handled with one binary classifier per category. Documents can be classified by people, by hand-written rules or by a learned classifier, and learning is not automatically better: on the category *grain*, a three-word rule (*grain*, *wheat* or *corn*) reaches test F1 0.844, against 0.710 for Naive Bayes over all 18,135 terms. What learning buys is scale, across 90 categories and a changing vocabulary.
+
 An analyst wants to follow news about multicore computer chips. Running the same search every morning is tedious, so the search is saved and run automatically on each day's new articles. Matching documents are delivered, and the rest are discarded. That saved search is a **standing query**, and it divides each day's news into two classes: relevant to multicore chips, and not (Manning, Raghavan, and Schütze, 2008, ch. 13). Written as keywords, such as `multicore AND (chip OR processor)`, it will miss articles that say *multi-core* or *dual-core CPU*. It can be refined by hand, but each refinement adds a rule that someone must maintain. The alternative is for the system to learn the distinction from examples of articles that do and do not belong.
 
 That is **text classification**: assigning documents to categories fixed in advance. The ranking models of [[probabilistic-retrieval|probabilistic retrieval]] answered a query that someone typed once. A classifier answers the same question of every document that arrives.
@@ -97,6 +99,8 @@ Why does the problem deserve a unit of its own? Classification is among the most
 - **Vertical selection** in web search, deciding whether a query should trigger news, image, or shopping results (see [[how-web-search-answers-a-query|how a web search engine answers a query]]);
 - **Content moderation and safety**, flagging documents that violate policies;
 - **Technology-assisted review** in legal discovery, classifying documents as responsive or not.
+
+Classification is one of the tasks of [[natural-language-processing|Natural Language Processing]], which shows two traps for sentiment in particular: removing the stop word *not* reverses a review's meaning, and word vectors place *good* and *bad* close together (cosine 0.64), so a classifier must learn the difference from labeled data.
 
 Each of these replaces a judgment that would otherwise require a person to read every document. That is the economic reason classification is so widely used. It is also why its errors, the topic of [[classification-evaluation|evaluating classifiers]], matter.
 

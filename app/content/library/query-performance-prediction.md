@@ -5,6 +5,8 @@ tags: information retrieval, query performance prediction, query difficulty, cla
 topic: queries-and-conversations
 ---
 
+On the 225 Cranfield queries with BM25, predictors that read the ranked list correlate with average precision at Kendall's $\tau$ of 0.270 (WIG) and 0.258 (NQC), and 0.276 for an equal-weight clarity variant chosen after looking. Query-only predictors score lower, up to 0.185 (MaxSCQ, not separated from WIG or NQC by paired intervals). The clarity score is proved to be a Kullback–Leibler divergence that mixing two subjects lowers by exactly their Jensen–Shannon divergence; on Cranfield's long queries its weights mostly rest on one or two abstracts ($\tau = 0.140$). Gating pseudo-relevance feedback on a predictor fails: no predictor, nor the true AP, shows a detectable association with the gain, and no gate beats always expanding in a majority of 30 splits, as a proved identity explains.
+
 Cranfield query 185, *experimental studies on panel flutter*, is answered well by [[okapi-bm25|BM25]]: its average precision is 0.784, tenth best of the 225 queries. Query 134, which asks whether creep buckling results for widely different structures can be correlated within a single theory, reaches 0.524, and [[pseudo-relevance-feedback|pseudo-relevance feedback]] then drops it to 0.088, the largest loss of the collection. A searcher sees neither number, and a system without relevance judgments cannot see them either. Can a system tell, from the query, the collection and its own ranking, which queries it is answering well?
 
 **Query performance prediction** is that task. A **predictor** is a function $\phi(q)$ computed without relevance judgments, from the query $q$ and the collection, and possibly from the ranked list the system returns for $q$. It is judged by how well it orders queries: across a set of queries, a good predictor is high where the system's effectiveness (here, average precision) is high. Predictors that use only the query and collection statistics are **pre-retrieval**; those that read the ranked list are **post-retrieval**. Carmel and Yom-Tov (2010) survey the subject in a short book under the name of estimating query difficulty.
@@ -108,7 +110,7 @@ For query 185 the set $R$ holds the 542 abstracts that contain at least one of i
 | clamp | no | 0.0119 | 0.00046 | 0.056 |
 | buckl | no | 0.0173 | 0.00276 | 0.046 |
 
-The two topical query words lead, as in the paper's Figure 2, where *bank* contributed most (0.416) to a query about the prime lending rate without occurring in it. Here *clamp* and *buckl* (buckling) enter the same way, from the abstracts the query selects. So does *were*, an ordinary word the site's analyzer does not stop, which is frequent in abstracts 856 and 857 and counts as distinctive for that reason alone: the score measures unusual language, not topical language.
+The two topical query words lead, as in the paper's Figure 2, where *bank* contributed most (0.416) to a query about the prime lending rate without occurring in it. Here *clamp* and *buckl* (buckling) enter the same way, from the abstracts the query selects. So does *were*, an ordinary word the site's analyzer does not stop, which is frequent in abstracts 856 and 857 and counts as distinctive for that reason alone: the score measures unusual language, not topical language. A stop list holds only the most frequent function words; [[stop-words|Stop Words]] shows how such lists are built and what they leave in.
 
 ### Long queries collapse the weights
 
@@ -156,7 +158,7 @@ $$\mathrm{NQC}(q) = \frac{\sqrt{\frac{1}{k}\sum_{i=1}^{k} \big(s_i - \bar s\big)
 
 where $s_1, \dots, s_k$ are the scores of the top $k$ documents, $\bar s$ their mean, and $s(C)$ a score of the query against the collection as a whole, which Ganguly and Yilmaz describe as computed by aggregating collection statistics such as IDF over the query terms. The normalizer makes the spreads of different queries comparable.
 
-BM25 has no natural collection score, so we take as normalizer the sum of the BM25 inverse document frequencies $\mathrm{idf}_t = \ln\!\left(1 + \frac{N - \mathit{df}_t + 0.5}{\mathit{df}_t + 0.5}\right)$ over the query's tokens. That is this article's choice, justified by the following bound.
+BM25 has no natural collection score, so we take as normalizer the sum of the BM25 inverse document frequencies $\mathrm{idf}_t = \ln\!\left(1 + \frac{N - \mathit{df}_t + 0.5}{\mathit{df}_t + 0.5}\right)$ over the query's tokens. That is this article's choice, justified by the following bound. The IDF is Lucene's form, which [[implementing-bm25|Implementing BM25]] compares with the other variants; unlike the original Robertson–Spärck Jones form it is never negative, which the proof uses.
 
 **Proposition 7.** With BM25 parameters $k_1 > 0$ and $0 \le b \le 1$, every document's score is less than $(k_1 + 1)\sum_{t \in q} \mathrm{idf}_t$, the sum over the query's tokens, for any query with a term in the collection. Hence the normalized scores $s_i / \sum_t \mathrm{idf}_t$ lie in $[0, k_1 + 1)$, and NQC with this normalizer is less than $(k_1 + 1)/2$.
 
@@ -166,7 +168,7 @@ On Cranfield, with $k_1 = 1.2$, the largest normalized score over all queries is
 
 ## The experiment on Cranfield
 
-**Setup.** The ranker is the course's BM25 ($k_1 = 1.2$, $b = 0.75$; `cranexp.py`), its average precision computed over the top 1,000 for each of the 225 queries. Its mean is 0.3066. Every query has at least one relevant abstract. Post-retrieval predictors read BM25's list; the clarity score in the paper's form reads every abstract with a query term.
+**Setup.** The ranker is the course's BM25 ($k_1 = 1.2$, $b = 0.75$; `cranexp.py`), its average precision computed over the top 1,000 for each of the 225 queries. Its mean is 0.3066, the MAP that [[comparing-ranking-models|Comparing Ranking Models]] sets beside Boolean, TF-IDF and Binary Independence Model runs on the same queries. Every query has at least one relevant abstract. Post-retrieval predictors read BM25's list; the clarity score in the paper's form reads every abstract with a query term.
 
 | Predictor | Pearson $r$ | 95% interval | Kendall $\tau$ | 95% interval |
 |---|---|---|---|---|

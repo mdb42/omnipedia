@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, precision, recall
 topic: retrieval-evaluation
 ---
 
+For a retrieved set, precision $P = TP/(TP + FP)$ is the share of retrieved documents that are relevant, and recall $R = TP/(TP + FN)$ the share of relevant documents that are retrieved. Both ignore the true negatives, which is why accuracy fails for retrieval: in a collection of 10,000 documents with 20 relevant, retrieving nothing scores 0.998. Retrieving more never lowers recall and usually lowers precision; for BM25 on Cranfield query 2, $F_1$ peaks at 0.303 with 9 documents retrieved. The F measure is the weighted harmonic mean $F_\beta = (\beta^2 + 1)PR/(\beta^2 P + R)$, or $(1 + \beta^2)TP/((1 + \beta^2)TP + \beta^2 FN + FP)$ in counts, and $\beta$ is the ratio of recall to precision at which gains in either are worth the same. Retrieval averages over queries by macro-averaging.
+
 The thesis student's Boolean AND query returned two of the six Arctic documents, and only one of them served the need. Of the three documents the student needed, it found one. The OR query found two of the three, but brought three useless documents along. Both results are disappointing, in different ways. This article puts a number on each kind of disappointment, and then combines the two numbers to decide which result is better.
 
 Two numbers do the first job. **Precision** is the fraction of retrieved documents that are relevant; **recall** is the fraction of relevant documents that are retrieved. [[what-is-information-retrieval|What information retrieval is]] introduced them on the Arctic documents: the AND query has precision 0.50 and recall 0.33, and the OR query has precision 0.40 and recall 0.67. This article is their full treatment, and the ranked measures of the following articles all build on it.
@@ -49,7 +51,7 @@ Each can be read as a conditional probability:
 - precision is $P(\text{relevant} \mid \text{retrieved})$, the chance that a retrieved document is relevant;
 - recall is $P(\text{retrieved} \mid \text{relevant})$, the chance that a relevant document is retrieved.
 
-Precision matters to a user scanning results, who pays for every nonrelevant document read. Recall matters to a user who must find everything, such as a lawyer, a patent examiner, or a systematic reviewer (see [[search-in-professional-domains|search in professional domains]]).
+Precision matters to a user scanning results, who pays for every nonrelevant document read. Recall matters to a user who must find everything, such as a lawyer, a patent examiner, or a systematic reviewer (see [[search-in-professional-domains|search in professional domains]]). Recall at a cutoff also decides the quality of a set handed to a later stage, a re-ranker or a language model, which can reorder the set but cannot add what it lacks. [[evaluating-embedding-models|Evaluating Embedding Models]] measures first-stage retrievers this way, and [[multi-stage-ranking|Multi-Stage Ranking]] proves the ceiling that the first stage sets.
 
 Recall has a practical difficulty that precision does not. It requires knowing every relevant document in the collection, including the ones the system missed. For a large collection that is rarely known exactly, which is why test collections estimate it from judged pools (see [[relevance-judgments|relevance judgments, pooling, and agreement]]).
 

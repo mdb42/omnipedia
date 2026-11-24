@@ -5,6 +5,8 @@ tags: information retrieval, Boolean retrieval, retrieval models
 topic: boolean-retrieval
 ---
 
+The Boolean retrieval model treats a document as the set of its terms and retrieves it exactly when it satisfies a query in AND, OR and NOT: intersection, union and complement of postings, giving an unranked set. On six Shakespeare plays, `Brutus AND Caesar AND NOT Calpurnia` returns *Antony and Cleopatra* and *Hamlet*. A query on $n$ terms can only select some of the $2^n$ regions of a Venn diagram, so exactly $2^{2^n}$ logically different queries exist, 256 for three terms. Converting a CNF query of $n$ two-term clauses to DNF, or the reverse, needs at least $2^n$ clauses. The model gives control, reproducibility and explainability, at the cost of feast-or-famine result sizes, no degrees of match, and satisfaction in place of relevance.
+
 The [[inverted-index|inverted index]] answered the thesis student's `seabird AND warm` with document 2. Manning, Raghavan, and Schütze (2008, §1.1) open their textbook with a question of the same kind: which of Shakespeare's plays contain *Brutus* and *Caesar* but not *Calpurnia*? Written as a query, it is
 
 ```text
@@ -116,7 +118,7 @@ Bitwise evaluation is fast, but as the [[inverted-index|inverted index]] article
 
 The matrix as a whole does not scale, but a single row of it often does. The cost of a row is fixed at one bit per document, however many documents contain the term. A sorted list of docIDs costs a whole number per posting. For a collection of 1,000,000 documents a row takes $1{,}000{,}000 / 8 = 125{,}000$ bytes. A term found in 50,000 documents takes $50{,}000 \times 4 = 200{,}000$ bytes as a list of uncompressed 32-bit docIDs, and a term found in 500 takes 2,000. The row is the smaller form whenever the term occurs in more than one document in 32, here 31,250 documents. ([[index-compression|Compressed]] lists move the break-even point without removing it.)
 
-The terms that pass that threshold are the common ones, and the commonest conditions in a search are not words at all. They are **filters**: a language, a date range, a document type, "in stock". A filter matches a large share of the collection, the same filter accompanies many different queries, and it only selects documents without affecting their order. A bit vector suits all three properties. It is small for a dense set, it can be computed once and kept, and applying it to any result is one more AND.
+The terms that pass that threshold are the common ones, and the commonest conditions in a search are not words at all. They are **filters**: a language, a date range, a document type, "in stock". A filter matches a large share of the collection, the same filter accompanies many different queries, and it only selects documents without affecting their order. A bit vector suits all three properties. It is small for a dense set, it can be computed once and kept, and applying it to any result is one more AND. The same filters accompany nearest-neighbor search over embeddings, where they are harder to apply: [[vector-search-on-disk-and-with-filters|Vector Search on Disk and with Filters]] measures when filtering before, after or during a graph search fails.
 
 **Example (a row as a filter).** Suppose every search of the six plays is restricted to plays that contain *worser*, whose row is `101110`. Each of the three worked results takes one more bitwise AND:
 
@@ -151,7 +153,7 @@ The table is a truth table for the query, with the documents sorted into its row
 
 First, a Boolean query over three terms can do no more than choose a subset of these eight regions, and every document in a chosen region is retrieved. The reason is that the query's truth value for a document depends only on which of the three terms the document contains, and two documents in the same region contain the same ones. There are $2^{8} = 256$ subsets of the eight regions. Every one of them is selected by some query: write each chosen region as an AND clause, such as `Brutus AND Caesar AND NOT Calpurnia`, and join the clauses with OR. (The empty subset is selected by `Brutus AND NOT Brutus`.) So exactly 256 logically different queries can be written with three terms, however the operators are arranged.
 
-The same count holds for any number of terms. With $n$ terms there are $2^{n}$ regions, one for each combination of *contains* and *does not contain*, and so $2^{2^{n}}$ logically different queries: 16 for two terms, 256 for three, 65,536 for four.
+The same count holds for any number of terms. With $n$ terms there are $2^{n}$ regions, one for each combination of *contains* and *does not contain*, and so $2^{2^{n}}$ logically different queries: 16 for two terms, 256 for three, 65,536 for four. A dense retriever faces the same kind of question with geometry in place of logic: [[limits-of-single-vector-retrieval|Limits of Single-Vector Retrieval]] bounds how many sets of top results a fixed dimension can return.
 
 Second, the shape of the query does not matter, only which regions it selects. `(Brutus OR Caesar) AND NOT Calpurnia` selects the three regions with Brutus or Caesar but no Calpurnia. The bitwise computation above is just a fast way of finding the documents in them.
 
@@ -224,7 +226,7 @@ The same exactness creates the model's characteristic problems (Manning, Raghava
 
 **NOT removes relevant documents.** A document that mentions an excluded term once, in passing, is lost, even if it is otherwise the best match.
 
-**Satisfaction is not relevance.** As the *Hamlet* example shows, a document can satisfy a query without being about its subject. A relevant document that uses different words fails it. The Boolean model does nothing about the [[what-is-information-retrieval|vocabulary mismatch problem]] beyond what the searcher builds into OR clauses.
+**Satisfaction is not relevance.** As the *Hamlet* example shows, a document can satisfy a query without being about its subject. A relevant document that uses different words fails it. The Boolean model does nothing about the [[what-is-information-retrieval|vocabulary mismatch problem]] beyond what the searcher builds into OR clauses. [[dense-passage-retrieval|Dense passage retrieval]] attacks the mismatch from the other side, by comparing learned vectors of the query and passage instead of their terms.
 
 William Cooper (1988) argued that such problems belong to the Boolean design itself rather than to particular systems, and sketched alternative designs that avoid them. The mismatch is a basic one. Relevance comes in degrees and depends on many weak pieces of evidence, while Boolean logic deals only in strict yes-or-no conditions. Blair and Maron's study of a legal Boolean system, described in [[search-in-professional-domains|search in professional domains]], showed the practical consequence. Expert searchers believed they had found most relevant documents while actually finding about a fifth of them.
 

@@ -5,6 +5,8 @@ tags: information retrieval, evaluation, MAP, average precision
 topic: retrieval-evaluation
 ---
 
+Average precision (AP) averages the precision at the rank of each relevant document over all $R$ relevant documents, a missed one counting zero, and mean average precision (MAP) is its mean over queries. The worked ranking (relevant at ranks 1, 3, 6 and 9, a fifth never retrieved) has AP 0.522, not the 0.653 of dividing by the four retrieved. AP is exactly the area of the uninterpolated precision-recall steps. It is top-heavy: moving the $j$-th relevant document up from rank $k$ to $k - 1$ adds $j/(Rk(k-1))$. For BM25 on Cranfield's 225 queries, MAP is 0.307 and the median AP 0.250. GMAP, the geometric mean, is about half of MAP there and weighs hard queries more. AP assumes binary relevance and complete judgments.
+
 The worked ranking of [[ranked-retrieval-evaluation|evaluating ranked results]] has relevant documents at ranks 1, 3, 6 and 9, and misses a fifth. Its P@5 is 0.4, its R-precision is 0.4, and its 11-point average is 0.566. Each of these looks at one cutoff, or at eleven numbers. This article defines a single number that summarizes the whole ranking, rewarding the system both for finding every relevant document and for finding each one early.
 
 **Mean average precision** (MAP) is the standard such number. For each query it summarizes the whole ranking in one number, **average precision** (AP), and it averages that number across queries. MAP sits between [[ranked-retrieval-evaluation|precision at a fixed cutoff]], which answers a narrow question, and a precision-recall curve, which answers a broad one in too many numbers. It was the principal measure in TREC's ad hoc evaluations for many years, and it remains one of the most widely reported measures in the literature (Manning, Raghavan, and Schütze, 2008, §8.4).
@@ -87,7 +89,7 @@ The best quarter of the queries contributes more than half of the sum that MAP a
 
 The spread also matters for comparing systems. BM25 and TF-IDF differ in MAP by 0.012 on Cranfield, while the middle half of BM25's per-query APs alone spans 0.37. Differences between systems are small next to differences between queries. That is why comparisons need [[significance-testing|significance tests]] over the per-query values rather than a look at the two means.
 
-Nor does the number of relevant documents explain the spread. Cranfield queries have between 1 and 39 relevant documents, and the correlation between that count and BM25's AP is −0.10. Some queries are hard for reasons the count does not capture, such as vocabulary that the relevant documents do not share.
+Nor does the number of relevant documents explain the spread. Cranfield queries have between 1 and 39 relevant documents, and the correlation between that count and BM25's AP is −0.10. Some queries are hard for reasons the count does not capture, such as vocabulary that the relevant documents do not share. [[query-performance-prediction|Query Performance Prediction]] tries to estimate each query's AP without any judgments, and scores its predictors by their correlation with BM25's per-query AP on these 225 queries.
 
 Within one query, AP cares most about the top of the ranking, as the next section derives.
 

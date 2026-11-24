@@ -5,6 +5,8 @@ tags: information retrieval, vector space model, cosine similarity, implementati
 topic: vector-space-model
 ---
 
+Comparing every pair of $N$ documents by cosine similarity takes $N(N-1)/2$ comparisons, about 450 million at 30,000 documents. In the course assignment benchmarked here, 30,000 documents took 1,928 seconds with a Python loop, 369 with a parallel version and 56 with a sparse-matrix product (three weighting schemes per run). The inverted index skips pairs that share no term, but in the 10,788 Reuters stories of the NLTK subset 84.2% of pairs share a word after a 33-word stop list. Dropping the 197 words in over 5% of stories leaves 25.3% of pairs touched. On the running example raw counts make the car review and the car-loan page closest (0.563), while TF-IDF and sublinear weights pick the car review and the auto-insurance page (0.376 and 0.632).
+
 Which two documents of this topic's running example are most alike: the car review and the car-loan page, which both repeat *car*, or the car review and the auto-insurance page, which share the rarer word *auto*? The answer depends on the weighting. With raw counts it is the first pair, and with TF-IDF or sublinear weights it is the second. A harder problem hides behind it. Four documents have six pairs, but a collection of 30,000 has nearly 450 million. Finding the most similar pairs in a whole collection costs time that grows with the square of its size, and this article measures that cost and the ways to reduce it.
 
 [[cosine-similarity|Cosine similarity]] is symmetric: it compares any two vectors, not only a query with a document. Comparing documents with each other supports many tasks. It can find duplicates and near-duplicates, suggest related articles, offer a "more like this" link (Manning, Raghavan, and Schütze, 2008, §6.3.1), and group documents for [[text-clustering|clustering]]. The most demanding form of the task is **all-pairs similarity**: find the $k$ most similar pairs of documents in an entire collection. That was the third assignment in the course, and this article uses my solution, [HW03 on GitHub](https://github.com/mdb42/information-retrieval/tree/main/HW03), to show why the problem is hard and how much the implementation matters.
@@ -114,7 +116,7 @@ When only pairs above a similarity threshold are wanted, much more can be skippe
 For web-scale collections, even these methods are too slow, and systems accept approximate answers. **Locality-sensitive hashing** assigns each document short signatures chosen so that similar documents are likely to share them. Candidate pairs are then only those that share a signature, and only they are compared exactly.
 
 - **MinHash** signatures estimate the overlap between documents' sets of word sequences, the basis of [[near-duplicate-detection|near-duplicate detection]] on the web (Broder, 1997; Manning, Raghavan, and Schütze, 2008, §19.6).
-- **Random-projection** signatures estimate cosine similarity directly (Charikar, 2002).
+- **Random-projection** signatures estimate cosine similarity directly (Charikar, 2002). [[locality-sensitive-hashing|Locality-sensitive hashing]] derives the collision probability of these signatures, $1 - \theta/\pi$ for vectors at angle $\theta$, and measures the index built from them.
 
 Both reduce the problem from all pairs to the candidate pairs that share a signature. Speed aside, which pairs count as "most similar" depends on the weights. Back to the running example.
 
@@ -217,7 +219,7 @@ The top pair is ($d_2$, $d_3$): $0.748 \times 0.734 + 0.404 \times 0.206 = 0.549
 
 All-pairs similarity is quadratic in the number of documents, in time and, for a one-shot sparse product, in memory. The assignment's benchmarks show the quadratic growth, the fixed cost of parallelism, and the large advantage of sparse-matrix code. The inverted index skips pairs that share no term, but in the 10,788 Reuters stories most pairs share a common word, and the real saving comes from setting the commonest terms aside. On the running example, the weighting decided the top pair, and the winning pair under wf-idf shares words without sharing a subject.
 
-That last point is the model's own limit, not the implementation's. The vectors know which words a document uses, and nothing about what they mean or how they relate. The next article, [[vector-space-model-limits|Strengths and Limits of the Vector Space Model]], sets out what else the model assumes, where those assumptions fail, and what came after it.
+That last point is the model's own limit, not the implementation's. The vectors know which words a document uses, and nothing about what they mean or how they relate. [[learned-sparse-retrieval|Learned sparse retrieval]] keeps term vectors and the inverted index but lets a trained model set the weights and add related terms a text lacks. The next article, [[vector-space-model-limits|Strengths and Limits of the Vector Space Model]], sets out what else the model assumes, where those assumptions fail, and what came after it.
 
 The running-example cosines and pair counts are computed by `tools/experiments/vsm/running_example.py`, the Reuters counts by `tools/experiments/vsm/reuters_pairs.py` (exact, no sampling), and the figure by `tools/figures/document-similarity.py`, all in the site repository.
 

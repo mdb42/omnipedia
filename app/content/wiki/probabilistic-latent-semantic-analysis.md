@@ -5,6 +5,8 @@ tags: information retrieval, topic modeling, pLSA, expectation-maximization
 topic: topic-modeling
 ---
 
+Probabilistic latent semantic analysis (pLSA; Hofmann, 1999b) models each document's words as a mixture of $K$ topics, $P(w \mid d) = \sum_z P(w \mid z) P(z \mid d)$, and fits the topics and mixtures by expectation-maximization. It derives EM's updates from a lower bound on the log-likelihood, proves no iteration lowers the likelihood, and shows the limits: EM stops at a point its steps cannot improve, and a parameter that reaches zero stays zero. On six toy documents with $K = 2$, 20 random starts ended at four log-likelihood values; the best, −10.55, splits a sea topic from a travel topic. pLSA overfits, with $K(M-1) + N(K-1)$ parameters that grow with the collection, and gives a new document no probability: the weaknesses LDA addresses.
+
 On the six documents, [[latent-semantic-indexing|latent semantic indexing]] separated the sea from travel and brought $d_2$ (*boat ocean*) and $d_3$ (*ship*) together. But its rank-2 matrix gives $d_2$ $-0.39$ of the word *trip*, and its coordinates are not proportions of anything. What would the same idea look like if every number in it were a probability?
 
 **Probabilistic latent semantic analysis** (pLSA) is that model. Hofmann (1999a, 1999b) kept LSI's idea, a small number of latent factors explaining word co-occurrence, and replaced its squared error, which has no natural interpretation for word counts, with a probability model. pLSA, called probabilistic latent semantic indexing (pLSI) when used for retrieval, was the first model to describe documents as mixtures of topics, each topic a distribution over words.

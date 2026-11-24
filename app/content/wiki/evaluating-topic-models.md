@@ -5,6 +5,8 @@ tags: information retrieval, topic modeling, evaluation, coherence
 topic: topic-modeling
 ---
 
+A topic model is judged by three kinds of intrinsic evidence: held-out perplexity, $\exp(-\sum_d \log p(\mathbf{w}_d) / \sum_d N_d)$; human judgments by word and topic intrusion (Chang and colleagues, 2009); and coherence measures such as NPMI that stand in for those judgments. They can disagree. For LDA on Reuters (7,769 training and 3,019 test stories), held-out perplexity by document completion fell at every step from $K = 5$ to $K = 80$, from 1,517 to 1,066. The mean NPMI of each topic's ten top words peaked at 0.251 at $K = 20$ and fell to 0.122 at $K = 80$. scikit-learn's reported perplexity rose with $K$, because its bound includes a term for the topic-word distributions. Topic by topic, NPMI flagged the one junk topic, at −0.329.
+
 Among the twenty Reuters topics of [[latent-dirichlet-allocation|latent Dirichlet allocation]] was one that no person would call a subject: *department*, *dutch*, *guilders*, *credit*, *hughes*. We found it by reading. A number can flag it as well: its coherence score, defined below, is the only negative one among the twenty. No number settles whether twenty topics was the right count. How, then, can we tell whether a topic model is any good?
 
 Not by checking it against a right answer, since a topic model, like a [[clustering-evaluation|clustering]], has none. Yet a model must be judged somehow: to choose the number of topics, to compare algorithms, and to decide whether the topics found are worth reading. Three kinds of evidence are used:
