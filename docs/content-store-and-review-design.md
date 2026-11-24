@@ -1,4 +1,4 @@
-# Content store and review process: design, draft 1 (Nov 2026)
+# Content store and review process: design, draft 2 (Nov 2026)
 
 A first design for the two systems the roadmap puts first after the paper: where the site's content lives and
 how it reaches readers (the content store), and how pages are checked, recorded and corrected (the review
@@ -12,24 +12,26 @@ from the latest pass), `app/review_status.py`, `docs/review-passes.tsv`.
 
 ## Summary
 
-1. **Keep git as the record of published text, and stop tying publication to deploys.** The roadmap planned
-   to move the source of truth into Azure SQL. This draft argues for a different split: content commits build
-   a versioned *content bundle* (rendered pages, search index, vectors, bibliography, review status), upload it
-   to blob storage, and the running site switches to it without a deploy. Outside contributions, when they
-   come, wait in the database as pending revisions; an accepted revision is committed to git by the site.
-2. **The bundle is also the memory fix.** Its search index is packed arrays read through memory mapping, and
-   pages are read from disk, not held in memory. The work in code-review step 2 becomes the first step here.
-3. **Existing pages need no conversion for the store.** Markdown and frontmatter stay as they are. The cost of
-   adding content now is therefore small; the real changeover cost is in the review records (below), and most
-   of that can be automated.
-4. **Review moves from pages to claims.** A page is reviewed today as a whole, so one corrected number makes
+1. **The store is the source of truth, as the roadmap planned, and a content change never rebuilds the app.**
+   Page revisions live in Azure SQL (text and metadata) and blob storage (rendered pages, media, index
+   snapshots). Everyone publishes through one revision API: our own agents first, accounts and visiting AI
+   agents later, all through the same moderation queue. Git becomes a nightly export for diffs and backup.
+2. **The site updates itself incrementally.** An accepted revision is rendered, indexed and encoded by the
+   running site in seconds. Search uses segments, as Lucene does: a large memory-mapped base segment plus a
+   small segment for recent changes, merged in the background. No GitHub Actions run is needed to publish.
+3. **The memory fix comes first.** The memory-mapped base segment and pages read from disk are code-review
+   step 2, and they are the first step here.
+4. **Existing pages need no rewriting.** Markdown and frontmatter move into the store as they are. The cost of
+   adding content now is small; the real changeover cost is in the review records (below), and most of that
+   can be automated.
+5. **Review moves from pages to claims.** A page is reviewed today as a whole, so one corrected number makes
    the whole page "changed since review". The draft proposes a claim index (numbers, quotations,
    attributions, formulas, code outputs, each with a stable id), review events recorded against claims, a log
    of the sources actually read, and findings kept as records with their resolution.
-5. **Measure the review, not only the pages.** Random audits of already-reviewed claims estimate the error
+6. **Measure the review, not only the pages.** Random audits of already-reviewed claims estimate the error
    rate that remains at each review level, with intervals. Agents, the site's main readers, can also be used as
    test readers: give an agent a question and the site, and measure whether a page version helps it answer.
-6. **Borrow the editing profession's stages and tools**: developmental editing, copyediting against a style
+7. **Borrow the editing profession's stages and tools**: developmental editing, copyediting against a style
    sheet, fact-checking, proofreading the rendered page, and queries to the writer rather than silent
    changes. A small local shelf of style and process sources (starting with *The Copyeditor's Handbook*)
    grounds the rules.
@@ -63,120 +65,128 @@ from the latest pass), `app/review_status.py`, `docs/review-passes.tsv`.
 6. Later: accept revisions from outside contributors into a moderated queue, without trusting them.
 7. Fit the one-library tree (one parent per page) when the academics and library sections merge.
 
-## 1.3 Where the truth lives: options
+## 1.3 Where the truth lives
 
 | Option | Publish path | Strengths | Weaknesses |
 |---|---|---|---|
-| A. Database as source of truth (the roadmap's plan) | edits write `content.page_revision`; git is a nightly export | live edits are natural; one place for pending and published text | Azure SQL Basic (5 DTUs) becomes a dependency of publishing; our whole workflow (PRs, diffs, agent worktrees, CI checks) would need rebuilding around the database; two histories to keep consistent |
-| B. Git as truth, publish by bundle | a content commit builds a bundle; the site swaps to it | keeps every tool and check we have; diffs and review stay in git; the database stays derived; rollback is a pointer change | outside contributions need a path into git (below) |
-| C. An append-only revision log in blob storage | edits append; site reads the log | simple and durable | reinvents what git already does |
+| A. The store as source of truth (the roadmap's plan) | a revision is written to the store through an API; the site applies it; git is a nightly export | publishing costs no build; concurrent edits, accounts, agent contributors and reviews all fit one transactional record; the site never needs write access to the repository | our authoring tools (worktrees, PRs, diffs, CI checks) need a path into the store; the store becomes a dependency of publishing (not of serving) |
+| B. Git as source of truth, publishing a bundle per commit (draft 1's first proposal) | each content commit builds a bundle in CI | keeps our current workflow unchanged | every edit is still a CI build: with public editing, one Actions run per accepted edit, which is the cost we need to remove; concurrent edits become merge conflicts; the site needs write access to the repository |
+| C. An append-only revision log in blob storage | edits append; the site reads the log | simple and durable | reinvents what a database does |
 
-**Recommendation: B, with the database as the queue for pending work.** The reason the roadmap moved truth into
-the database was "no rebuild when content changes". Bundles give that without moving the truth. When outside
-contribution opens (roadmap steps 4 to 6), a contribution is written to the database as a *pending revision*;
-when moderation accepts it, the site commits it to git with trailers naming the contributor and the reviewers,
-and the normal publish path takes over. Git stays the one history of published text; the database holds what
-is not yet published (drafts, pending revisions, Talk, logs), which is the *authoritative* class the schema
-already reserves for data only the database can hold.
+**Decision: A.** The first proposal (B) kept a build per content change, only moved; under public editing that
+is one GitHub Actions run per accepted edit, and concurrent edits would meet as git conflicts. A wiki with
+accounts and agent contributors needs what a database gives: one revision table, optimistic concurrency (an
+edit names the revision it started from; a stale base is refused and shown as a diff), reviews and Talk as
+rows beside the revisions, and identity on every row.
 
-This departs from the roadmap and needs the critic's view in particular. Points against it to weigh: commit
-latency for accepted contributions (seconds, acceptable), the site needing write access to the repository (a
-narrowly scoped deploy key or GitHub App, only from the moderation path), and very high edit volume (not a
-concern at our scale).
+**Git keeps two roles.**
+- **Export.** A nightly job writes every page's current Markdown, the ledger and the revision metadata to the
+  repository (or to a separate content repository, to keep app history clean), so diffs, backup and offline
+  analysis work as today.
+- **Our authoring path, during the transition.** Our agents keep writing in worktrees and PRs, with the cheap
+  content checks in CI (page text, links, title search, locks). On merge, a small publish tool
+  (`tools/store/publish.py`, run from the owner's machine or a minimal workflow step) sends each changed page
+  to the revision API as a revision by its writer, with the reviewers from the commit trailers. Later our
+  agents can write to the API directly, as any contributor will, and be held to the same moderation.
 
-## 1.4 The content bundle
+**What the store holds.**
+- **Azure SQL**: `content.page` and `content.page_revision` become *authoritative* (the schema already models
+  them; the text column is new), plus pending revisions, review events, findings and Talk. Page text is
+  small (about 30 MB for today's library, with every revision a few times that), well inside the Basic
+  tier's 2 GB for years; moving to the next tier is a setting, not a migration.
+- **Blob storage**: rendered pages, figures and media (as today), and index snapshots (1.4).
+- **Not the database's job:** serving. The site serves from its own local copy and keeps serving if the
+  database is down; only publishing waits.
 
-A bundle is everything the site serves that comes from content, built from one commit:
+## 1.4 Serving: a local copy, updated incrementally
 
-```
-bundles/<bundle-id>/
-  manifest.json        bundle id, content commit, builder version, format version, file list with sha256
-  pages/               rendered HTML per page (gzip), read on demand
-  pages.meta.npy/json  per page: uid, slug, title, summary, type, parent, tags, dates, word count
-  search/              BM25F postings as packed numeric arrays (.npy), term dictionary, field lengths
-  dense/               passage ids and vectors (float16 or int8), passage text offsets
-  bibliography/        works, citations, linking data
-  review/              review status per page (and later per claim)
-  suggest/             data for instant search (replacing the downloaded index)
-```
+The site keeps a local, read-only copy of everything it serves, and applies each new revision to it:
 
-- **Bundle id** = hash of (content commit, builder version). The same commit and builder give the same id.
-- **Incremental build.** Rendering and dense encoding are already cached by content hash (the render cache;
-  passage vectors can be keyed the same way, as code review step 2 proposed), so a one-page change re-renders
-  one page and re-encodes its passages. The index is rebuilt whole but is cheap (seconds).
-- **Format version.** The app declares which bundle formats it reads. A bundle with an unknown format is
-  refused and the current one keeps serving; a code deploy that changes the format ships with a freshly built
-  bundle.
-- **Where it is built.** At first in GitHub Actions, as a separate content workflow that runs only the content
-  checks (page text, links, search title test, locks) and not the full application tests. Measured before and
-  after; if Actions minutes are the limit, the owner's machine can build and upload bundles with the same
-  script, since a bundle is verifiable by its manifest hashes.
-
-## 1.5 Publishing and switching
-
-1. A content commit lands on main.
-2. The content workflow builds the bundle, uploads it to a blob container (`bundles`), and then writes a small
-   pointer file, `bundles/current.json`, naming the bundle id. Writing the pointer last makes the publish
-   atomic.
-3. The site checks the pointer every minute (and on a signed webhook later). On a new id it downloads the
-   bundle to local disk, verifies every file hash, opens it, runs a self-check (a few known searches and page
-   loads), and only then swaps its `Site` object (code review step 3) to the new bundle in one assignment.
-   Requests in flight finish on the old one.
-4. The previous two bundles stay on disk; rollback is writing the old id into the pointer.
-5. A code deploy ships with the bundle current at deploy time, so a fresh instance can start even if blob
-   storage is unreachable.
+1. **Notification.** The site polls the store for the latest revision id every 30 to 60 seconds (one small
+   query), or is told by the revision API when it runs on the same instance.
+2. **Apply.** For each new published revision: render the page (KaTeX-ready HTML, written to local disk and
+   blob storage), re-index it in the delta segment, re-encode its passages with the dense encoder already in
+   memory (milliseconds per passage on CPU), refresh its bibliography links and review status, and update the
+   link graph. A typical page applies in about a second.
+3. **Search segments.** The index has two parts, the way Lucene and most search engines handle updates:
+   - a **base segment** of packed arrays, memory-mapped from local disk, built from a snapshot of all pages;
+   - a **delta segment** in memory for pages changed since the base was built, with changed or retired pages
+     masked out of the base.
+   Queries read both and merge scores exactly (BM25F statistics are kept for the combined collection, so
+   rankings match a full rebuild). When the delta passes a size limit, or nightly, a background job builds a
+   new base from the store, uploads it to blob storage as an index snapshot, and every instance swaps to it.
+4. **Atomic view.** Each request sees one consistent version: the `Site` object (code review step 3) holds
+   the current base and delta, and an update replaces it in one assignment.
+5. **Cold start.** A new instance downloads the latest index snapshot and rendered pages from blob storage,
+   then applies the revisions published since that snapshot. A deploy ships no content at all.
+6. **Rollback.** A bad revision is reverted by publishing the previous revision again (history is never
+   rewritten, rule 6); a bad snapshot is replaced by the previous one.
 
 **Local disk, to verify on App Service.** On Linux App Service the site's files live on a network share
-(`/home`); memory-mapping files there may be slow. Bundles should be copied to the instance's local disk.
-How much local disk B1 gives, and whether it survives restarts, must be checked before building.
+(`/home`); memory-mapping there may be slow. Snapshots should sit on the instance's local disk. How much local
+disk B1 gives, and whether it survives restarts, must be checked before building.
 
-## 1.6 Memory
+## 1.5 Memory
 
-- **Search index.** Postings, positions and field lengths as numpy arrays saved with `numpy.save` and opened
-  with `mmap_mode='r'`. The OS loads only the pages of the file a query touches, can drop them under pressure,
-  and shares them between workers. Expected resident size well under 100 MB for today's index (now about
-  240 MB as Python objects); to be measured.
+- **Search index.** The base segment's postings, positions and field lengths as numpy arrays opened with
+  `mmap_mode='r'`. The OS loads only what queries touch, can drop it under pressure, and shares it between
+  workers. Expected resident size well under 100 MB for today's index (now about 240 MB as Python objects);
+  to be measured.
 - **Pages.** Rendered HTML read from disk per request, with a small LRU cache of popular pages (about 130 MB
   saved today, growing with the library).
 - **Instant search.** Replace the 3.2 MB (gzip) downloaded index with a server suggestion endpoint over the
-  same mmapped dictionary; the parity test then compares the endpoint with the full search.
+  same dictionary; the parity test then compares the endpoint with the full search.
 - **Dense.** The encoder is a fixed cost; vectors as float16 halve the 24 MB, int8 quarters it, measured
   against the evaluation before adopting.
-- **Workers.** With mmapped data, a second worker costs mostly the interpreter, the encoder and caches. Decide
-  the worker count only after measuring on App Service (the standing rule in `CLAUDE.md`).
+- **Workers.** With mmapped data, a second worker costs mostly the interpreter, the encoder and caches.
+  Several workers each apply revisions to their own copy (cheap), or one applies and the others reload; decide
+  after measuring on App Service (the standing rule in `CLAUDE.md`).
 
-## 1.7 Revisions, identity and the tree
+## 1.6 Revisions, identity and the tree
 
-- **Revisions** stay git commits. `content.page_revision` in the warehouse already records them with trailers;
-  the bundle carries each page's revision count and first and latest commit (as `app/lastmod.py` does now), so
-  the History tab can be served without the database and enriched from it when it is up.
-- **Permanent ids** stay in `pages.lock.json`, unchanged. Renames keep using `SLUG_ALIASES`.
-- **The tree.** The one-library migration replaces `topic:` and `course:` with a single `parent:` field. It is
-  the only change to page files this design needs, and it is mechanical (a script and a CI rule: one parent,
-  no cycles, every page reaches a root). It should be designed with this document's critic review and done
-  before the tabs are built, so URLs move once.
+- **Revisions** are rows: text, parent revision, author (account or agent key, with model and operator for
+  agents), reviewers, status (pending, published, rejected), and a link to the git commit for revisions that
+  came through git. History before the store is imported from git (`content.page_revision` already holds it,
+  with trailers since 2026-11-15).
+- **Permanent ids** move from `pages.lock.json` into `content.page.page_uid` (already the same values).
+  Renames become alias rows, as `content.page_alias` already models.
+- **The tree.** The one-library migration replaces `topic:` and `course:` with a parent column. It is the only
+  structural change to pages this design needs, it is mechanical, and it should be designed with this
+  document's critic review and done before the tabs are built, so URLs move once.
+
+## 1.7 Costs
+
+- **GitHub Actions.** Publishing content uses none. CI runs only for code changes and for our own content PRs'
+  cheap checks (seconds to a few minutes, with no dense re-encode and no app test suite for content-only PRs).
+  Until the store exists, the same split can start now: a content-only PR path in the workflow that skips the
+  full build.
+- **Azure.** The database tier stays Basic until revision traffic needs more; blob storage costs cents for
+  snapshots; the App Service plan is unchanged, since the memory work lowers usage.
 
 ## 1.8 Steps, each shippable on its own
 
 1. **`Site` object** owning pages, index and bibliography, swapped by one assignment (code review step 3).
-2. **Bundle builder and loader, still deployed with the app.** The memory work lands here: mmapped index,
-   pages from disk, suggestion endpoint. Measured on App Service.
-3. **Publish without deploy.** Content workflow, blob upload, pointer, polling, self-check, rollback.
-   `tools/deploy_needed.py` gains the rule that content-only commits publish a bundle instead of deploying.
-4. **The tree** (`parent:`), then URLs and redirects.
-5. **Page tabs**: History, Sources, View source, review status, from bundle data.
-6. **Pending revisions in the database**, with identity and moderation (roadmap steps 4 to 6).
+2. **Memory work, still deployed with the app**: base segment as mmapped arrays, pages from disk, suggestion
+   endpoint. Measured on App Service.
+3. **Delta segment and incremental apply**, tested against a full rebuild (identical rankings), still fed
+   from git at startup.
+4. **The store**: text in `content.page_revision`, the revision API (authenticated, ours only at first), the
+   publish tool from merged PRs, polling and apply, snapshots in blob storage, the nightly git export.
+   `tools/deploy_needed.py` then treats content-only commits as needing no deploy at all.
+5. **The tree** (parent column), then URLs and redirects.
+6. **Page tabs**: History, Sources, View source, review status, from the store.
+7. **Identity, moderation and open contribution** (roadmap steps 4 to 6), on the same revision API.
 
 ## 1.9 Acceptance tests
 
-1. Building the same commit twice gives the same bundle id and identical files.
-2. A one-page change publishes in under ten minutes and re-encodes only that page's passages.
-3. A corrupt or partial bundle (bad hash, missing file, failed self-check) is refused; the old one serves.
-4. Blob storage down: the site keeps serving; a fresh instance starts from the bundle in its deploy.
-5. Rollback by pointer restores the previous content within two polling intervals.
-6. Search results from a bundle equal today's in-memory results on the full evaluation (byte-for-byte rank
-   lists), and instant suggestions pass the parity test.
-7. Resident memory after startup and after a 1,000-query run, recorded per bundle.
+1. A one-page revision is live within two minutes of publishing, with no build or deploy.
+2. Search after incremental updates ranks identically to a full rebuild over the same pages (byte-for-byte rank
+   lists on the full evaluation), and instant suggestions pass the parity test.
+3. Two edits from the same base revision: the second is refused as stale, with a diff, and nothing is lost.
+4. Database down: the site keeps serving; publishing fails cleanly and retries.
+5. A fresh instance reaches the current version from a snapshot plus later revisions.
+6. The nightly git export reproduces every published page byte for byte.
+7. Resident memory after startup and after a 1,000-query run, recorded per snapshot.
 
 ---
 
@@ -370,15 +380,19 @@ Handbook*.
 ## Open questions
 
 For the owner:
-1. Git as the record of published text, with the database as the pending queue (1.3), instead of the database
-   as the source of truth. Agree, or keep the roadmap's plan?
-2. Where bundles are built when Actions minutes run short: Actions, or the owner's machine?
-3. Cross-vendor review on a sample, using the OpenAI and Gemini subscriptions?
-4. The local craft shelf in `docs/craft/` (public on GitHub if the repository is) or in the vault (private)?
-5. Which sources from the owner's editing and technical-communication courses should come first?
+1. Settled in draft 2 (owner, 2026-11-24): the store is the source of truth and content never rebuilds the
+   app; git is a nightly export and, for now, our authoring path.
+2. The nightly git export: into this repository, or a separate content repository to keep app history clean?
+3. Should the content-only CI split (1.7) start now, before the store, to cut Actions costs during development?
+4. Cross-vendor review on a sample, using the OpenAI and Gemini subscriptions?
+5. The local craft shelf in `docs/craft/` (public on GitHub if the repository is) or in the vault (private)?
+6. Which sources from the owner's editing and technical-communication courses should come first?
 
 For the critic:
 1. Is a claim a workable unit, or will extraction noise make claim-level status misleading?
-2. Is polling blob storage every minute safe on App Service, and is the self-check before the swap enough?
-3. What fails if the site's commit for an accepted contribution conflicts with a concurrent content PR?
-4. Is memory mapping from local disk on App Service Linux sound, and what local disk does B1 provide?
+2. Can BM25F scores over a base and a delta segment match a full rebuild exactly, including field-length
+   normalization and document frequencies, and what does the parity test need to prove it?
+3. During the transition, what happens when a content PR and a revision through the API change the same page
+   (the publish tool must refuse a stale base, as any contributor's edit is refused)?
+4. Is polling the database every 30 to 60 seconds acceptable on the Basic tier (5 DTUs)?
+5. Is memory mapping from local disk on App Service Linux sound, and what local disk does B1 provide?

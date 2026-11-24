@@ -44,9 +44,10 @@ warehouse schema was. Details are in the sections further down.
 **After the paper, in dependency order:**
 1. **Content store.** The database becomes the source of truth for pages, with revisions, and git becomes
    a nightly export for diffs and backup. Content changes no longer need a rebuild. Everything later
-   depends on this. Draft 1 of its design, with the review process, is in
-   `docs/content-store-and-review-design.md`; it argues for keeping git as the record of published text and
-   publishing content bundles without a deploy, with the database holding pending revisions.
+   depends on this. Its design, with the review process, is in
+   `docs/content-store-and-review-design.md` (draft 2): one revision API for every contributor, the site
+   applying each revision incrementally (search as a memory-mapped base segment plus a delta), no build or
+   deploy to publish.
 2. **One library, one tree.** Academics and Library merge; every page has one parent; collections are the
    roots; URLs move to `/library/<slug>` with redirects; the "wiki" wording goes. It reshapes the same
    tables as step 1, so the two are designed together and migrated one after the other.
