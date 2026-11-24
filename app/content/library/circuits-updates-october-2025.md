@@ -8,6 +8,8 @@ authors: Julius Tarng, Purvi Goel, Isaac Kauvar, Nikhil Bhargava et al. (Anthrop
 source: https://transformer-circuits.pub/2025/october-update/index.html
 ---
 
+The October 2025 Circuits Update (24 October 2025) has two items. In the first, Tarng, Goel and Kauvar show by selected examples, without counts or rates, sparse autoencoder features in Claude 3.5 Haiku and a Sonnet 4.5 base model that fire both on prose about a concept (eyes, mouths, cats) and on the matching parts of ASCII and SVG drawings, depending on context; steering a "say smile" feature negatively turned a generated smiley into a frown. In the second, Bhargava and colleagues seed dictionary weights with noisy real activations (data point initialization), which on a pretrain-only Claude Haiku 4.5 lowered L0 by about 17% and MSE by about 4% for the largest SAE, and by about 1% and 2.3% for weakly causal crosscoders, with no seeds or repeats reported.
+
 The October 2025 Circuits Update has two unrelated items. The first, "Visual Features Across Modalities: SVG and ASCII Art Reveal Cross-Modal Understanding", follows the line-breaking paper [[when-models-manipulate-manifolds|When Models Manipulate Manifolds]] (October 2025) from low-level visual properties of text to higher-level ones: does a model recognize the eyes in an ASCII face or in SVG code, and can the features involved be used to change what it draws? The second, "Data Point Initialization for Dictionary Models", is a training method: start a sparse dictionary's weights from real activations rather than random values. The first item reports qualitative examples; the second reports four before-and-after comparisons.
 
 ## About the Circuits Updates format

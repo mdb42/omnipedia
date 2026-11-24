@@ -1,6 +1,6 @@
 ---
 title: The engineering challenges of scaling interpretability
-summary: A recruiting post and roundtable video from Anthropic's interpretability team, published after Scaling Monosemanticity. It describes two infrastructure problems met while scaling sparse autoencoders to Claude 3 Sonnet, a multi-pass distributed shuffle of 100 TB of activations and a sharded pipeline for feature visualizations, and argues that engineering had become a main bottleneck for interpretability research.
+summary: A recruiting post and roundtable video from Anthropic's interpretability team, published after Scaling Monosemanticity. It describes two infrastructure problems met while scaling sparse autoencoders to Claude 3 Sonnet, a multi-pass distributed shuffle of 100 TB of activations and a sharded pipeline for feature visualizations, and argues that engineering will be a main bottleneck for interpretability research.
 tags: interpretability, sparse autoencoders, research engineering, distributed systems, hiring
 topic: anthropic-research
 date: 2024-06-13
@@ -8,7 +8,9 @@ authors: Anthropic Interpretability team (roundtable with Joshua Batson, Jonatha
 source: https://www.anthropic.com/research/engineering-challenges-interpretability
 ---
 
-About three weeks after Scaling Monosemanticity (summarized in [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]) extracted tens of millions of features from Claude 3 Sonnet, Anthropic published this short post about what it took, in infrastructure, to get there from the one-layer model of [[towards-monosemanticity|Towards Monosemanticity]] (October 2023). The post is explicitly a recruiting piece aimed at engineers. Its claim is that early interpretability papers such as the transformer circuits framework and [[toy-models-of-superposition|Toy Models of Superposition]] "required relatively little engineering", but that the newer work made engineering "one of the major bottlenecks" to progress. It gives two worked examples and an FAQ about the team, and is accompanied by a roundtable video.
+This Anthropic recruiting post and roundtable video (13 June 2024) describes two infrastructure problems met in scaling sparse autoencoders to Claude 3 Sonnet. A shuffle of 100 TB of training activations became a multi-pass distributed shuffle in which each pass divides the shuffle size by a fixed factor (100 in the post's example, so that four passes handle 100 PB). Visualizations for millions of features over a 100-million-token dataset come from a pipeline that alternates sharding over data and over features. The post argues that engineering "will be one of the major bottlenecks" to interpretability research; that is the team's judgment, made while recruiting, and the post gives no timing or cost figures.
+
+About three weeks after Scaling Monosemanticity (summarized in [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]) extracted tens of millions of features from Claude 3 Sonnet, Anthropic published this short post about what it took, in infrastructure, to get there from the one-layer model of [[towards-monosemanticity|Towards Monosemanticity]] (October 2023). The post is explicitly a recruiting piece aimed at engineers. Its claim is that early interpretability papers such as the transformer circuits framework and [[toy-models-of-superposition|Toy Models of Superposition]] "required relatively little engineering", but that the newer work shows the scale of the engineering challenge, which is why the team thinks engineering "will be one of the major bottlenecks" to progress. It gives two worked examples and an FAQ about the team, and is accompanied by a roundtable video.
 
 {{video: sQar5NNGbw4 | The roundtable video that accompanies the post, in which four members of the interpretability team discuss scaling dictionary learning to Claude 3 Sonnet.}}
 
@@ -39,7 +41,7 @@ The video adds anecdotes that the post does not, among them a bug in evaluation 
 
 ## Limitations
 
-The post is a hiring piece, not a research report, and makes no empirical claims beyond the engineering descriptions above. Its central claim, that engineering is "one of the major bottlenecks" to interpretability research, is the team's judgment, supported by the two examples rather than by any measurement, and it is made by an employer recruiting for that work. It gives no timing or cost figures for either pipeline after the fixes, and it says alternative designs may be better. The team-size and hiring figures are as of June 2024 (an April 2024 update gave 17 members; see [[circuits-updates-april-2024|Circuits Updates – April 2024]]).
+The post is a hiring piece, not a research report, and makes no empirical claims beyond the engineering descriptions above. Its central claim, that engineering "will be one of the major bottlenecks" to interpretability research, is the team's judgment, supported by the two examples rather than by any measurement, and it is made by an employer recruiting for that work. It gives no timing or cost figures for either pipeline after the fixes, and it says alternative designs may be better. The team-size and hiring figures are as of June 2024 (an April 2024 update gave 17 members; see [[circuits-updates-april-2024|Circuits Updates – April 2024]]).
 
 ## Research questions
 

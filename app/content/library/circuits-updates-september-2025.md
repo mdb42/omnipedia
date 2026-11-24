@@ -8,6 +8,8 @@ authors: Adam Jermyn, Wes Gurnee; edited by Joshua Batson (Anthropic)
 source: https://transformer-circuits.pub/2025/september-update/index.html
 ---
 
+In a one-item Circuits Update (Transformer Circuits Thread, dated 29 September 2025), Adam Jermyn and Wes Gurnee report that the overlap (intersection over union, IoU) between the features active on an English passage and on its French translation grows with passage length. From two histograms they conclude that the growth reflects a richer cross-language representation later in the context, not spurious or position-related activations: for paired paragraphs the last sentences usually overlap more than the first (about three quarters of the differences are positive, by this note's count), while for unrelated paragraphs the difference runs the other way. No model, layer, sample count or statistic is reported, the checks are correlational, and the item presents itself as preliminary.
+
 The September 2025 Circuits Update holds a single item, "Features & In-context learning", by Adam Jermyn and Wes Gurnee, edited by Joshua Batson. It returns to a measurement from [[on-the-biology-of-a-large-language-model|On the Biology of a Large Language Model]] (March 2025): how many of the features active on a passage are also active on its translation into another language. Revisiting that measure, the authors noticed that the overlap grows as the passages get longer, and the item asks why. Two explanations are on the table: an artifact of the measure, or a model that builds a fuller representation across languages as it reads further into a text. The item reports two comparisons, each shown only as a histogram, and the authors conclude in favor of the second.
 
 ## About the Circuits Updates format

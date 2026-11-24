@@ -8,6 +8,8 @@ authors: Anthropic (summary of Grosse, Bae, Anil et al.)
 source: https://www.anthropic.com/research/influence-functions
 ---
 
+Anthropic's summary post (anthropic.com, 8 August 2023) introduces Grosse, Bae, Anil et al.'s paper on influence functions, which estimate which training sequences most raise a given output, scaled to models of up to 52 billion parameters. It reports no results beyond the paper's. Its findings: across models of 810 million to 52 billion parameters, influential sequences grow more abstract and more cross-lingual with size; influence follows a power law, yet no single sequence carries much, so the model does not appear to recite training text; and influence is spread about evenly across layers on average but concentrates by query. The post omits the paper's caveats: pretrained models only, validation only up to 810M, a qualitative scale trend, and the word-order limitation.
+
 This is a short post on anthropic.com, dated 8 August 2023, that introduces the paper [[llm-generalization-with-influence-functions|Studying Large Language Model Generalization with Influence Functions]] to a general audience. It reports no results beyond the paper's, so this note is brief: it records what the post says, how it frames the work, and where its claims are found in the paper. Methods, numbers and limitations are covered in the note on the paper.
 
 ## What the post says

@@ -8,6 +8,8 @@ authors: Kola Ayonrinde (Anthropic Fellows Program) and Jack Lindsey (Anthropic)
 source: https://transformer-circuits.pub/2026/october-update/index.html
 ---
 
+Ayonrinde (Anthropic Fellows Program) and Lindsey (Anthropic) summarize in the October 2026 Circuits Update their LessWrong post introducing the J++ lens, a revision of the Jacobian lens that fits separate Jacobians to eight clusters of activations per layer and learns weights that down-weight noisy ones. On five single-word readout tasks in Qwen3.6-27B, recall@10 was 55.2% for the J++ lens against 35.7% for the J-lens and 37.7% for the R-lens; across six open-weight models of 9 to 284 billion parameters it scored highest on each (48.4% to 61.4%). Swapped-in J++ vectors set the model's answer in 59.7% of 67 trials, against 49.3% for the J-lens. The post also proposes a "retrieve-then-suppress" mechanism, seen in 11.1% of items. No repeated fits are reported, and no Claude model is tested.
+
 The October 2026 Circuits Update holds a single item, "Anthropic Fellows Program: The J++ Lens", by Kola Ayonrinde and Jack Lindsey. It revises the Jacobian lens (J-lens), the method introduced in July 2026 in the paper summarized in [[a-global-workspace-in-language-models|A global workspace in language models]] for reading which words an internal activation is disposed to make a model say. The J-lens averages a model's Jacobians over many token positions with equal weight; the item reports that some positions contribute noisy gradients and that fitting separate Jacobians to clusters of activations, then weighting the clusters, gives a lens that "more reliably surfaces intermediate latent variables used for the model’s reasoning" than the J-lens or a later variant, the R-lens. The item is a summary of about 230 words; the results are in a longer post on LessWrong, and all experiments use open-weight models, not Claude.
 
 ## About this update and its version of record
@@ -28,7 +30,7 @@ Circuits Updates are informal posts on Anthropic's Transformer Circuits site. Th
 
 The J++ lens makes three changes to the J-lens ("Methods"):
 
-1. **Jacobian filtering.** At each layer, the activations used for fitting are split into eight clusters by k-means, one averaged Jacobian ("Expert Jacobian") is fitted per cluster, and the experts are combined with weights learned on a small development set of latent-variable extraction problems, disjoint from the evaluation set. The post reports that in practice the weights mainly decide which experts get zero or negative weight. It hypothesizes, without testing, that the noisy experts come from regions where the model's layer-to-output map is strongly curved, so a linear approximation is poor.
+1. **Jacobian filtering.** At each layer, the activations used for fitting are split into eight clusters by [[k-means|k-means]], one averaged Jacobian ("Expert Jacobian") is fitted per cluster, and the experts are combined with weights learned on a small development set of latent-variable extraction problems, disjoint from the evaluation set. The post reports that in practice the weights mainly decide which experts get zero or negative weight. It hypothesizes, without testing, that the noisy experts come from regions where the model's layer-to-output map is strongly curved, so a linear approximation is poor.
 2. **LRP backward pass,** as in the R-lens.
 3. **Readout filtering.** Tokens with no letter or digit (6,116 of them, such as punctuation and whitespace) are removed from the readout after the fact (Appendix I, Table 5).
 

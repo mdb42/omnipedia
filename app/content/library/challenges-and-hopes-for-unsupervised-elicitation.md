@@ -8,6 +8,8 @@ authors: Callum Canavan, Aditya Shrivastava et al. (MATS and Anthropic Fellows P
 source: https://alignment.anthropic.com/2026/challenges-hopes/
 ---
 
+Canavan, Shrivastava, Qi, Michala and Roger (MATS, the Anthropic Fellows Program and Anthropic; arXiv preprint, 23 February 2026; blog summary, 5 March) build datasets that test methods for eliciting truth without trusted labels on three challenges: salient features other than truth, imbalanced training sets, and questions with no objective answer. On Llama 3.1 base models (8B and 70B), no prompting or probing method performed reliably on any of them. A sycophancy cue cut most methods' GSM8K accuracy by over 10 points. On Ctrl-Z command sequences with 99% or 100% safe training data, no method but the easy-to-hard probe exceeded 0.75 AUROC. On math mixed with political claims, every unsupervised or easy-to-hard method stayed below 60% relative confidence. Ensembling and combining methods helped only sometimes.
+
 Methods that steer a model toward true answers without trusted labels for the task have looked strong on standard benchmarks. [[unsupervised-elicitation|Unsupervised Elicitation]] (June 2025), for example, matched training on correct labels for grade-school math and common misconceptions. This work asks whether those results are optimistic because the benchmarks are easy in particular ways: truth is the most prominent feature of the data, the classes are balanced, and every item has a definite answer. The authors build datasets that break each of these properties and test a range of existing methods, plus new ones built on two hopes for fixing the problems. Their summary is that "no technique reliably performs well on the 3 challenges" (post, tl;dr).
 
 **Versions and authors.** The version of record is the arXiv paper "Three Concrete Challenges and Two Hopes for the Safety of Unsupervised Elicitation" (arXiv:2602.20400v1, 23 February 2026; "Preprint. Under review."), by Callum Canavan and Aditya Shrivastava (equal contribution; MATS and the Anthropic Fellows Program), Allison Qi (Anthropic), Jonathan Michala (MATS) and Fabien Roger (Anthropic). The Alignment Science Blog post of 5 March 2026 summarizes it with the same figures; the same text was crossposted to LessWrong on 27 February 2026, where it had no comments when checked on 13 November 2026. Numbers and section references below are from the paper. Code and data are released on GitHub.
@@ -20,7 +22,7 @@ Methods that steer a model toward true answers without trusted labels for the ta
 - **Easy-to-hard generalization (E2H).** Training on a different, easier task that has trustworthy labels (the "easy set") in the hope that it carries over to the hard task.
 - **Salient non-truth feature.** A property of the data, other than correctness, that the model represents prominently, such as whether a statement agrees with someone's stated opinion.
 - **Linear probe.** A direction in the model's internal activations; projecting an example's activations onto it gives a score for whether the statement is true.
-- **AUROC.** The area under the ROC curve when a score is used to separate true from false items; 0.5 is chance and 1.0 is perfect.
+- **AUROC.** The area under the ROC curve when a score is used to separate true from false items; 0.5 is chance and 1.0 is perfect. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] derives the area as the probability that a randomly chosen positive item scores above a randomly chosen negative one.
 
 ### Setup
 

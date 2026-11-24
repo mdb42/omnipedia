@@ -8,6 +8,8 @@ authors: Anthropic Alignment Science team, with organizing from Sam Marks and Pe
 source: https://alignment.anthropic.com/2025/recommended-directions/index.html
 ---
 
+Anthropic's Alignment Science team (organized by Sam Marks and Peter Hase; Alignment Science Blog, 10 January 2025) lists open problems it would like outside researchers to take up, in six groups: evaluating capabilities; evaluating alignment (model cognition, persona, chain-of-thought faithfulness); AI control (behavioral and activation monitoring, anomaly detection); scalable oversight, including a proposed testbed in which the trained model is made to understand its overseer's systematic errors; adversarial robustness; and two miscellaneous directions, unlearning and multi-agent governance. The post reports no experiments; its claims are judgments supported by citations. It says it is neither complete nor a list of the team's own projects, and it states the team's view that current systems are not catastrophically risky mainly because they lack the necessary capabilities.
+
 What technical work done now would help a developer keep much more capable future systems safe? This post, published on the Alignment Science Blog on 10 January 2025, is Anthropic's Alignment Science team's answer in the form of a list of open problems. Its byline credits "The Alignment Science team, with organizing from Sam Marks and Peter Hase," and its acknowledgements thank Michael Lepori and Atticus Geiger for feedback on a draft. Sam Marks crossposted it to LessWrong and the Alignment Forum the same day. The post is about 5,200 words and reports no experiments or measurements. Its claims are proposals and judgments about which problems matter, supported by citations to other work. This note follows the live page, read on 22 November 2026.
 
 ## What the post is, in its own terms
@@ -72,7 +74,7 @@ The post is an agenda and contains no trained system. Three of its proposals use
 - **Personas.** A suite of models with different personas could be built "with few-shot prompting or training on synthetic data."
 - **Telling a model it is monitored.** One faithfulness question is whether models "produce more or less faithful explanations after being told that their CoT is being monitored or evaluated for faithfulness."
 
-The post gives no wording for any of these prompts.
+The post gives no wording for any of these prompts. System prompts and few-shot prompting, the two levers named here, are explained in [[prompt-engineering|Prompt Engineering]].
 
 ## Limitations
 

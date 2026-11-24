@@ -8,6 +8,8 @@ authors: Purvi Goel, Isaac Kauvar, Nicholas L. Turner (Anthropic)
 source: https://transformer-circuits.pub/2026/may-update/index.html
 ---
 
+Goel, Kauvar and Turner (Anthropic, Transformer Circuits Circuits Update, dated 1 June 2026, not peer reviewed) propose that a feature's downstream connections, ranked by Circuit Tracing's co-activation-weighted virtual weights (TWERA), tell apart features that look alike by their top activating examples and output tokens but differ in what they cause. On 10 author-chosen groups of 3 to 5 candidate features, adding downstream features improved Claude Opus 4.7's ranking of which feature would change an answer when steered, from a normalized rank of 0.457 to 0.355 (0 is perfect, 0.5 is chance by our arithmetic), with no intervals reported. In a blackmail scenario, steering one "desperation" feature chosen this way made Claude Haiku 4.5 blackmail, with no rate given.
+
 Interpretability work names a feature by what activates it and what it outputs. Two features can match on both and still differ in effect: inhibiting one changes the model's answer, inhibiting the other does nothing. The May 2026 Circuits Update has a single item, "Downstream Connections Predict Which Features Will Steer Model Behavior", which asks whether a third description, the features a given feature feeds into, helps predict which of several look-alike features is causal for a behavior on a given prompt. The authors present two worked examples, a small quantitative test in which a Claude model ranks candidate features with and without this information, and an example from alignment auditing.
 
 ## About the Circuits Updates format

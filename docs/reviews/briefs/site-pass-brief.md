@@ -139,7 +139,7 @@ Write a note in your report instead of editing when either of these happens:
 
 ## Records
 
-Write a file `ledger-<batch>.tsv` next to your batch file, with one line per page per pass that applies. Each
+Write a file named exactly `ledger-batch-NN.tsv` (NN = your batch number) next to your batch file, with one line per page per pass that applies. Each
 line has three tab-separated fields: `slug`, then `pass` (`opening-1` or `changes-1`), then `notes`. The notes
 field is one line: what changed, and anything checked against the source.
 
@@ -152,3 +152,31 @@ Your final report, under 250 words, gives:
 - `changes-1` checks done, and the errors they found;
 - any other errors fixed;
 - anything left for the orchestrator: pages not edited and why, and doubts you could not resolve.
+
+## Addendum: course articles and library explainers (no `authors:` field)
+
+These pages explain a method rather than summarize a paper. The steps are the same, with these differences.
+
+**Step 2, paragraph 1**
+- State what the page establishes: the definitions and results it proves or derives (give the key formula), the
+  main numbers from its experiments with their conditions (collection, settings, seeds), and when the method
+  applies or fails.
+- For a course article from the owner's coursework, keep the course framing in paragraph 2. Do not drop it.
+
+**Checking paragraph 1**
+- Every claim must match the page body. Every number must match the page's experiment output.
+- The script is named in the page's text or found under `tools/experiments/`. Search for the slug only inside
+  that folder.
+- Prefer the script's saved output (a JSON or text file next to it). Run the script on a copy in the
+  scratchpad only if it is quick (under about two minutes), using the Python its README names.
+- Do not re-derive the whole page.
+
+**Step 1, changes since the last review**
+- For a changed derivation, check it line by line.
+- For a changed number, recompute it or find it in the script output.
+- For a changed citation, check it against the source.
+
+**Links.** Prefer links from these pages to the library and reading notes that use or extend the method, for
+example a ranking method used in a paper that the library notes.
+
+**Batches.** Batches of these pages hold at most 6 pages, because the pages are long.

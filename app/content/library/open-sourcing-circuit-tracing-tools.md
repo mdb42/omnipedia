@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/open-source-circuit-tracing
 ---
 
+Anthropic's post of 29 May 2025 announces `circuit-tracer`, an open-source library that builds attribution graphs on open-weights models, named as Gemma-2-2b and Llama-3.2-1b, with a Neuronpedia frontend for generating, annotating and sharing graphs; at release, interventions ran only from Python. Anthropic Fellows Michael Hanna and Mateusz Piotrowski built the library, and Decode Research the Neuronpedia integration. As released it used per-layer transcoders, not the cross-layer transcoders of Anthropic's March 2025 papers (support for those came in version 0.2.0, August 2025), so results on these models are not a direct replication. The post reports no new findings and no measure of how often graphs are interpretable on these models.
+
 In March 2025 Anthropic described a method for tracing the internal steps a language model takes on a given prompt, and applied it to its own Claude 3.5 Haiku ([[tracing-the-thoughts-of-a-large-language-model|Tracing the thoughts of a large language model]]). The post "Open-sourcing circuit tracing tools", published on 29 May 2025, announces that Anthropic is open-sourcing the method "so that anyone can build on our research", with tools that apply it to open-weights models. It is a short announcement of under 400 words and reports no new findings.
 
 ## What was released

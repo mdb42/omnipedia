@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/2028-ai-leadership
 ---
 
+In a policy essay of 14 May 2026, Anthropic argues that compute is the most important input in US-China AI competition, and that Chinese labs stay near the frontier by smuggling chips, renting them in offshore data centers and running "distillation attacks" on US models. It contrasts two hypothetical states of 2028: tightened, enforced controls giving the US and its allies a 12 to 24 month lead, or near-parity with Chinese models a few months behind. It supports closing chip and data-center loopholes, deterring distillation and promoting exports of American AI. The essay is not peer reviewed, gives no method or probabilities for its scenarios, takes most figures from outside sources, and is written by a party to the competition it describes.
+
 This is a policy essay, not a research study. Published on 14 May 2026 under Anthropic's Policy label, without individual authors, it introduces itself as "a new paper that explains our views on the competition on AI between the US and China" and argues for specific policies. The web page is the only version found; no separate PDF is linked. The note below describes the essay's argument in the order the essay makes it and attributes each claim and number to the essay, which in turn cites outside sources (government reports, think-tank analyses and press coverage) for most of its figures. The note does not evaluate the argument or check the outside sources.
 
 The essay's central claim is that democracies, rather than authoritarian governments, should lead AI development because the countries that build the most capable systems will set the rules and norms for the technology. It identifies the Chinese Communist Party (CCP) as the regime it is concerned with and states that it does "not seek to undermine the interests or ingenuity of the Chinese people". Its opening judges US export controls on chips to have been "incredibly successful" and argues that Chinese labs have come close in capability only through talent, loopholes in the controls and "large-scale distillation attacks" (introduction).
@@ -71,6 +73,8 @@ To reach the first scenario, the essay supports three areas of action: closing l
 ## How it connects
 
 - [[claude-mythos-preview-system-card|System Card: Claude Mythos Preview]] (April 2026) describes the model the essay calls a wake-up call, and the cybersecurity capabilities for which Anthropic withheld it from general release.
+- [[assessing-claude-mythos-previews-cybersecurity-capabilities|Assessing Claude Mythos Preview's cybersecurity capabilities]] (April 2026) is the Frontier Red Team's account of the vulnerability finding and exploitation behind the essay's "wake-up call" (this note's connection).
+- [[when-ai-builds-itself|When AI builds itself]] (June 2026), an Anthropic Institute essay, links this one for its point that a slowdown could let less cautious actors catch up.
 
 ## References
 

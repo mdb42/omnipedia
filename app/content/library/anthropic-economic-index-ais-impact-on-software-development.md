@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/impact-software-development
 ---
 
+Anthropic's Economic Index report of 28 April 2025 classified 500,000 coding interactions from 6 to 13 April 2025, on Claude.ai (Free and Pro) and on the Claude Code agent, with Clio. On Claude Code, 79% of conversations were classified as automation, against 49% on Claude.ai, with both Feedback Loop (35.8% against 21.3%) and Directive (43.8% against 27.5%) patterns more common. JavaScript and TypeScript (31%) and HTML and CSS (28%) led the languages, and user-interface work was among the top five tasks (12% of conversations). In an analysis the post calls more preliminary, startup work was 32.9% of Claude Code conversations and enterprise work 23.8%. The labels come from an unnamed Claude model, with no human check, interval or second sample.
+
 Does an AI agent that can act on its own change how people delegate work, compared with a chat interface? Anthropic's Economic Index report of 28 April 2025, "AI’s impact on software development", asks this for coding, the use that the first [[the-anthropic-economic-index|Anthropic Economic Index]] report found to be far more common on Claude than the share of computer-related jobs in the US workforce would predict. The post compares conversations on Claude.ai, the chat product, with sessions on Claude Code, then described as Anthropic's new specialist coding agent that can carry out chains of tasks with digital tools. The post suggests that software development "might be a leading indicator" for how other occupations might change as more capable models are rolled out, while noting that lessons from software may not carry over directly ("Looking ahead").
 
 ## What the post does

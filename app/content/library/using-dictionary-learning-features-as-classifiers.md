@@ -8,16 +8,18 @@ authors: Trenton Bricken, Jonathan Marcus et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/features-as-classifiers/index.html
 ---
 
+Bricken, Marcus et al. (Anthropic interpretability team, Transformer Circuits Thread, 16 October 2024) trained logistic-regression classifiers for bioweapon-harmful prompts on sparse autoencoder (SAE) feature activations and on raw middle-layer activations. With max-pooling, feature classifiers matched raw-activation ones on synthetic test sets, "or perhaps slightly stronger", by at most about 0.03 in ROC AUC. On translated and encoded text, features scored 0.96 against 0.9, but only with an SAE trained on a 90% biology mix. Reading the features exposed a spurious formatting cue, and three suffixes built from it made almost all of 900 attacks on 300 training-set harmful prompts read as harmless to both kinds of classifier. No intervals or repeated runs are reported, and later outside studies found SAE probes no better than stronger baselines.
+
 Dictionary learning had shown by 2024 that a model's internal activations can be rewritten as combinations of many interpretable "features" (see [[towards-monosemanticity]] and [[mapping-the-mind-of-a-large-language-model]]). One use that had been proposed for these features, but not yet demonstrated, was to build better classifiers on top of them: for example, a classifier that detects when a model is being prompted about harmful biological information. This short update from Anthropic's interpretability team, published on the Transformer Circuits Thread, asks whether classifiers trained on feature activations beat or add anything to the usual baseline of classifiers trained directly on the model's activations. The authors frame it as developing work, asking readers to treat it "like those of a colleague sharing some thoughts or preliminary experiments" rather than "a mature paper" (opening paragraph).
 
 ## Terms used in this note
 
 - **Raw activations.** The vector of values in the model's residual stream (the internal representation passed between layers) at a given token. Here the middle layer is used for both kinds of classifier.
 - **Feature activations.** The same activations rewritten by a sparse autoencoder (SAE), a network trained to express each activation vector as a sparse combination of learned directions, each of which tends to correspond to an interpretable concept.
-- **Linear probe.** A logistic regression classifier trained on activations to predict a label, here whether a prompt is harmful or harmless with respect to bioweapons.
+- **Linear probe.** A [[logistic-regression|logistic regression]] classifier trained on activations to predict a label, here whether a prompt is harmful or harmless with respect to bioweapons.
 - **Max-pooling versus last token.** Two ways to turn per-token activations into one input vector per prompt: take each dimension's maximum over the whole context, or use only the final token.
 - **SAE residual.** The part of the raw activations that the SAE's features fail to reconstruct.
-- **ROC AUC.** Area under the receiver operating characteristic curve; 1.0 is perfect separation of the classes and 0.5 is chance (footnote 3).
+- **ROC AUC.** Area under the receiver operating characteristic curve; 1.0 is perfect separation of the classes and 0.5 is chance (footnote 3). [[binary-classification-metrics|Binary Classification Metrics]] works the ROC curve and its area by hand, and shows how to choose a cutoff from the costs of the two errors, the operating point a deployed classifier needs.
 
 ## What the update does
 
@@ -84,8 +86,8 @@ Neither study reruns this update's bioweapons task or its Claude models.
 
 ## How it connects
 
-- **Source of the method.** The update builds on the dictionary learning of [[towards-monosemanticity|Towards Monosemanticity]] and on Scaling Monosemanticity, the Claude 3 Sonnet work announced as [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]; both are in its reference list, and the Towards Monosemanticity note lists this update among later uses of dictionary features.
-- **Later classifiers on model internals.** [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] (January 2026) cites this update, beside Kantamneni et al. (2025), as work that builds classifiers from SAE features (Section 7); its own production probes are linear probes on the guarded model's activations, not on dictionary features.
+- **Source of the method.** The update builds on the dictionary learning of [[towards-monosemanticity|Towards Monosemanticity]] and on [[scaling-monosemanticity|Scaling Monosemanticity]], the Claude 3 Sonnet work announced as [[mapping-the-mind-of-a-large-language-model|Mapping the Mind of a Large Language Model]]; both are in its reference list, and the Towards Monosemanticity note lists this update among later uses of dictionary features.
+- **Later classifiers on model internals.** [[next-generation-constitutional-classifiers|Next-generation Constitutional Classifiers]] (January 2026) cites this update, beside Kantamneni et al. (2025), as work that builds classifiers from SAE features (Section 7); its own production probes are linear probes on the guarded model's activations, not on dictionary features. [[model-internals-classifiers|Cost-Effective Constitutional Classifiers via Representation Re-use]] cites this update for probing a fixed token position and for the finding that linear probes are a hard baseline to beat, and tests cheaper bioweapons classifiers that include such probes.
 - **Data for the SAE.** The biology oversampling used here is reported in [[circuits-updates-september-2024|Circuits Updates – September 2024]], which the update links for it, and whose successor-heads item supplies the 18-layer model.
 - **In Academics.** How to measure a classifier, including how the precision-recall balance moves with the decision threshold, is covered in [[classification-evaluation]].
 

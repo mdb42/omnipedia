@@ -8,6 +8,8 @@ authors: Anthropic (Alignment Science Blog)
 source: https://alignment.anthropic.com/2026/anthropic-residency/
 ---
 
+An Alignment Science Blog post (listed under October 2026, first recorded on 2 November) opened applications for the Anthropic Residency: placements of six weeks, three months or six months, paid at $350,000 to $500,000 a year equivalent, for professors in quantitative fields, technical founders and staff-level engineers moving into AI safety research. No PhD, ML experience or papers are required. Residents work with frontier models and a compute budget on problems set by Anthropic researchers, paired with a mentor; the post names nine potential mentors. Applications closed on 22 November 2026. The post reports no research results, does not say how many residents will be taken, and promises no employment.
+
 The Anthropic Residency is a paid, fixed-term research program for people who have already led technical work in another field and want to move into AI safety research. This Alignment Science Blog post opened applications for it. The blog's index lists the post under October 2026; the earliest records found are a Wayback Machine capture and a news report both from 2 November 2026, so this note gives 2 November as the latest possible date and the index's October as the blog's own month. The post reports no research results. Its argument for the program is that "what matters most in AI research is increasingly the ability to frame a research agenda and judge what is worth doing", skills it says senior people in quantitative fields often already have.
 
 ## Who the Residency is for

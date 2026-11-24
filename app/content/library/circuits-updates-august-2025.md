@@ -8,6 +8,8 @@ authors: Isaac Kauvar, edited by Joshua Batson (Anthropic)
 source: https://transformer-circuits.pub/2025/august-update/index.html
 ---
 
+The August 2025 Circuits Update (Transformer Circuits site, 28 August 2025) is one informal "circuit vignette" by Isaac Kauvar. In Claude 3.5 Haiku, the system prompt "You are a preschool student" makes the model answer "I don't know" to the square root of 27, which it answers correctly with no system prompt or as a graduate student. One attribution graph shows child role-play features and an "unknown answer" path feeding the "I don't know" output. Steering the child role-play features changes replies, but in the square-root setting without a system prompt strong effects appear only as the steering vector's norm approaches the residual stream's, so, the author infers, the identified features miss part of the circuit. Results are single examples, without counts.
+
 The August 2025 Circuits Update (dated 28 August 2025 on the Transformer Circuits index) holds a single short item, a "circuit vignette" by Isaac Kauvar (edited by Joshua Batson). It asks what happens inside a model when a system prompt replaces the default Assistant persona with another character. The vignette studies one prompt in Claude 3.5 Haiku, in which a preschool persona makes the model decline a question it can answer, and traces that behavior with one attribution graph. In its own words, it "is meant to show the perspective on an interesting problem that can be provided by studying one attribution graph". It reports observations and a few steering results, then a list of open questions.
 
 ## About the Circuits Updates format

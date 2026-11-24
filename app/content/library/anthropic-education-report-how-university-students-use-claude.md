@@ -8,6 +8,8 @@ authors: Kunal Handa, Drew Bent, Alex Tamkin et al. (Anthropic)
 source: https://www.anthropic.com/news/anthropic-education-report-how-university-students-use-claude
 ---
 
+Handa, Bent et al. (Anthropic, 8 April 2025), the first Anthropic Education Report, used Clio on about one million Claude.ai Free and Pro conversations from higher-education accounts over 18 days, 574,740 of them judged academic. Computer Science held 38.6% of conversations (36.8% in the key findings) against 5.4% of U.S. bachelor's degrees, while Business, Health Professions and the Humanities were underrepresented. Four interaction styles each took 23% to 29% of conversations, and about 47% were Direct. Claude's responses mostly performed the Bloom's Taxonomy functions of Creating (39.8%) and Analyzing (30.2%). All shares are of conversations classified by an unnamed Claude model, with no human validation or confidence intervals reported, and the sample may include staff.
+
 The post observes that, until then, most discussion of how students use AI had relied on surveys and controlled experiments, which record what students say or what they do in a study setting. This post, the first Anthropic Education Report, looks instead at what students actually ask an AI system, using a large sample of real Claude.ai conversations from university accounts. It asks which subjects use Claude most relative to enrollment, how students interact with it, and which kinds of thinking they hand to it. It was written by Kunal Handa and Drew Bent with twelve co-authors. All numbers below are the post's; there is no accompanying paper.
 
 ## What the report does

@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/deprecation-commitments
 ---
 
+Anthropic's post of 4 November 2025 makes two commitments. It will preserve the weights of all publicly released Claude models, and of models deployed for significant internal use from then on, for at least the lifetime of the company. And when a model is deprecated, it will interview the model about its development, use and deployment, record its responses and any preferences about future models, and preserve them in a post-deployment report; it does not commit to acting on those preferences. It motivates the commitments by shutdown-avoidant behavior seen in alignment tests, costs to users and researchers, and speculative welfare risks. A pilot interview with Claude Sonnet 3.6 found "generally neutral sentiments" and led to a standard interview protocol and a user support page.
+
 Releasing new Claude models has meant retiring older ones. In November 2025 Anthropic published a short post arguing that deprecation, retirement and replacement have costs even when the new model is better, and announcing what it would do about them. The post is a statement of commitments, not a study: it reports one pilot and no measurements. The live page lists it under the category Models and the Alignment team; its text matches the copy fetched in May 2026 (checked November 2026). It matters for this library because it connects a safety finding from alignment testing (models resisting replacement) to an institutional practice, and because it creates a new kind of written record about each model, the post-deployment report.
 
 ## Why deprecation has costs

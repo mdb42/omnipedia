@@ -8,6 +8,8 @@ authors: Adly Templeton, Tom Conerly, Adam Jermyn, Joshua Batson et al. (Anthrop
 source: https://transformer-circuits.pub/2024/feb-update/index.html
 ---
 
+The February 2024 Circuits Update (Templeton, Conerly, Jermyn, Batson et al.; Anthropic, Transformer Circuits Thread, 23 February 2024) has four items on training sparse autoencoders, with no figures and no measurements beyond hyperparameters. It offers an untested account of why the rare "ultralow density" features of Towards Monosemanticity share one encoder direction: the L1 penalty and the pre-encoder bias push them onto the few weakly active neurons. It lists training changes that reduced dying features; two of them (Adam beta1 of 0, and pruning) were withdrawn in March. It narrows ghost grads to one-layer models after a bug. A tanh sparsity penalty improved L0 and loss recovered but gave much less interpretable features, a result qualified in June and August 2024.
+
 The February 2024 Circuits Update has four short items, all about training sparse autoencoders (SAEs), the method by which [[towards-monosemanticity|Towards Monosemanticity]] (October 2023) extracted features from a one-layer transformer and which the team was then scaling up. In order: an explanation of the "ultralow density" features that took up most of the capacity of very wide autoencoders; a list of training changes that reduced dying features; a correction and narrowing of the ghost grads method introduced the month before; and a negative result for a tanh sparsity penalty meant to reduce shrinkage. Two of the items now carry banners saying the team's views have changed, pointing to the [[circuits-updates-march-2024|March 2024 update]]; the training changes that survived appear in the recipe of the [[circuits-updates-april-2024|April 2024 update]]; and the tanh result was qualified in the June and August 2024 updates.
 
 ## About the Circuits Updates format and date
@@ -18,7 +20,7 @@ Circuits Updates are informal posts on Anthropic's Transformer Circuits site, ea
 
 - **Sparse autoencoder (SAE).** A model that maps an activation vector to a much larger, mostly zero vector of feature activations and reconstructs the input from it. The encoder computes the activations; the decoder holds one direction per feature.
 - **L1 penalty.** The sum of absolute feature activations, added to the loss to make activations sparse.
-- **Shrinkage.** The tendency of an L1 penalty to pull nonzero activations below their best value, which worsens reconstruction. Also called feature suppression.
+- **Shrinkage.** The tendency of an L1 penalty to pull nonzero activations below their best value, which worsens reconstruction. Also called feature suppression. The lasso shows the same effect in regression: [[ridge-and-lasso-regression|Ridge and Lasso Regression]] proves that with orthonormal inputs an L1 penalty soft-thresholds each coefficient, pulling every nonzero one toward zero by the same amount.
 - **Dead or dying features.** Features that stop activating during training. The update sometimes calls them "neurons".
 - **Feature density.** The fraction of inputs on which a feature activates.
 - **L0 and loss recovered.** L0 is the number of features active per input. Loss recovered measures how much of the model's performance is kept when the SAE's reconstruction replaces the real activations.

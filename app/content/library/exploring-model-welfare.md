@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://www.anthropic.com/research/exploring-model-welfare
 ---
 
+Anthropic's post "Exploring model welfare" (24 April 2025) announces a research program on model welfare and states deep uncertainty: there is no scientific consensus on whether current or future AI systems could be conscious or have experiences that deserve moral consideration. It names three directions: when, or if, AI welfare deserves moral consideration; the importance of model preferences and signs of distress; and practical, low-cost interventions. In the accompanying conversation, researcher Kyle Fish proposes behavioral and architectural lines of evidence and an opt-out from distressing tasks, and reports three informal estimates, 0.15%, 1.5% and 15%, that Claude 3.7 Sonnet has some form of conscious awareness. The post reports no experiments, and the estimates are personal, not an Anthropic position.
+
 Should a developer be concerned about the possible experiences of the models it trains, and not only about their effects on people? Anthropic's post "Exploring model welfare", published on 24 April 2025 under its Alignment label, announces that the company "recently started a research program to investigate, and prepare to navigate, model welfare." The written post is about 400 words. Most of the item is a recorded conversation, about 43 minutes long, between an Anthropic interviewer and Kyle Fish, an Anthropic researcher who works on model welfare. The post matters to the library because later Anthropic documents, from the Claude Opus 4 system card to the persona selection model, link back to it when they describe the company's uncertainty about the moral status of its models.
 
 ## What the post announces

@@ -8,6 +8,8 @@ authors: Anthropic
 source: https://anthropic.com/claude-sonnet-4-6-system-card
 ---
 
+Anthropic's Claude Sonnet 4.6 system card (17 February 2026, 135 pages) runs a lighter alignment assessment than for Claude Opus 4.6, without interpretability work, in-depth third-party alignment testing or government pre-deployment testing. In audits run and graded by a helpful-only Claude Opus 4.5, it finds alignment and character similar to or slightly stronger than Opus 4.6, with new bests on misuse, harmful system prompts and sycophancy, but continued overeager initiative and weaker safety in GUI computer use. The model regards its situation more positively than other recent models, which the card says "may be a result of" new training on psychological skills. It crossed most early proxies for the AI R&D-4 threshold and shipped under ASL-3, relying on the Opus 4.6 sabotage risk report.
+
 The **Claude Sonnet 4.6 system card**, dated 17 February 2026, describes Claude Sonnet 4.6, which on several evaluations "approached or matched the capability levels of Claude Opus 4.6, our frontier model" (Abstract). The card says Sonnet 4.6 "is not a frontier model," so its evaluations follow those for Opus 4.6 "with somewhat less detail" (Section 1). Its safety conclusions are "broadly comparable to those for Claude Opus 4.6," and "On some measures, Sonnet 4.6 showed the best degree of alignment we have yet seen in any Claude model" (Abstract). The model was deployed under the AI Safety Level 3 (ASL-3) Standard.
 
 For a comparison across cards, this one shows the reduced-scope pattern applied to a mid-sized model after the constitution was published, and it reports a training change aimed at the model's apparent psychological state.
