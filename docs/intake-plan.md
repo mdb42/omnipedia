@@ -374,16 +374,34 @@ Phase 1 and 2 are a few days of work and can start during the current hold, beca
 
 ## 15. Accounts
 
-| Account | Cost | Why | Needed for |
-|---|---|---|---|
-| OpenAlex API key | held ($1 a day budget) | citations forward, metadata | phase 1 |
-| **Semantic Scholar API key** | free, by request form | higher rate limits; recommendations, TLDRs, SPECTER2 embeddings, influential-citation flags | phase 5 (useful earlier) |
-| **CORE API key** (core.ac.uk) | free | open-access full texts of papers not on arXiv, when an article is written | later |
-| OpenReview | free account; reading public reviews needs none | higher limits if needed | phase 5 |
-| Hugging Face | held (the token used for speaker labels) | Daily Papers API | phase 3 |
-| arXiv, Crossref, RSS feeds | no account | | phases 1 to 3 |
-| Podcast Index API key | free | finding podcast feeds and episodes by person or topic | optional |
-| Bluesky | free account | reading chosen researchers' public posts, if automated later | optional |
+Status on 2026-11-26. Keys live in the local `.env` under the names below, are sent only to their own service,
+and are never printed, cached or written to the vault.
 
-Not recommended: X's API (cost and terms), a YouTube Data API key (yt-dlp's listing is enough), Google Scholar
-(no API; scraping is against its terms).
+| Account | Status | `.env` names | Why | Phase |
+|---|---|---|---|---|
+| OpenAlex | held; $1 a day budget | `OPENALEX_API_KEY` | citations forward, metadata | 1 |
+| Semantic Scholar | held; introductory limit 1 request a second | `S2_API_KEY` | influence flags, TLDRs, SPECTER2 embeddings, recommendations | 1 or 5 |
+| CORE | held; personal (non-partner) account | `CORE_API_KEY` | open-access full texts not on arXiv, when an article is written | later |
+| Podcast Index | held | `PODCASTINDEX_API_KEY`, `PODCASTINDEX_API_SECRET` | finding podcast feeds and episodes by person or topic | 3 |
+| Hugging Face | held (the token used for speaker labels) | (Hugging Face cache) | Daily Papers | 3 |
+| Bluesky | owner's account | an app password, if used | the owner's likes or bookmarks as an inbox (below) | 3 |
+| Mathstodon (Mastodon) | owner's account | a read-only access token, if used | the same | 3 |
+| arXiv, Crossref, RSS feeds | no account needed | | | 1 to 3 |
+| OpenReview | **dropped** | | its API now answers anonymous requests with a challenge (403, measured 2026-11-26), and an account asks for public pages linking the owner's name and email; reviews can still be read by hand | |
+
+Not used: X's API (cost and terms), a YouTube Data API key (yt-dlp's listing is enough), Google Scholar (no API;
+scraping is against its terms).
+
+**Semantic Scholar commitments** (from the key application and its license agreement): one request at a time,
+under the 1 a second limit; exponential backoff with jitter on 429 and 5xx responses (in the first checks the
+API answered 429 to about half of single-paper lookups spaced 5 seconds apart, so backoff is needed in practice);
+every response cached; the key used at least every 60 days or it may be removed; no redistribution of its data;
+Semantic Scholar credited wherever its data contributes to something published, and "The Semantic Scholar Open
+Data Platform" cited in any publication using results from its API.
+
+**Social accounts as an inbox.** Reading public posts needs no account on either network (Bluesky's public
+AppView and Mastodon's public timelines both answered without authentication). The useful signal is the owner's
+own choices: posts the owner likes or bookmarks would be read weekly into the inbox, so curating on a phone
+replaces copying and pasting. That needs read-only access to the owner's account: a Bluesky app password (never
+the account password) and a Mastodon access token limited to `read:favourites` and `read:bookmarks`. Nothing
+would ever post.
