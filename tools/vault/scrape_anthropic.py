@@ -41,7 +41,7 @@ INDEX_FILE    = RESEARCH_DIR / "Research.md"
 
 USER_AGENT = (
     "omnipedia-vault-scraper/1.0 "
-    "(personal wiki; contact: owner@example.com)"
+    "(personal wiki)"
 )
 REQUEST_DELAY  = 1.5   # seconds between requests
 REQUEST_TIMEOUT = 30
