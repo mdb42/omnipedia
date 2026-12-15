@@ -1,7 +1,7 @@
 # Bibliography engine: plan (draft, Nov 2026)
 
 A plan for one bibliography across omnipedia.tech, written for review before and during the build.
-Context: `docs/site-roadmap.md` (section "Bibliography engine").
+Context: `docs/plan.md` (section "Bibliography engine").
 
 ## The site today
 

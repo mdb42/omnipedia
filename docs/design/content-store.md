@@ -9,7 +9,7 @@ makes **frontmatter the only home** of a page's metadata, makes redaction **supp
 migration so publishing without a build arrives **before** any SQL work. Draft 8 makes small corrections from
 Gemini's third round (ordering bundles, a page's own slug in its key, the bridge's concurrency, the builder's
 memory, caching). Nothing here is built. It supersedes
-Part 1 of `docs/content-store-and-review-design.md`; Part 2 there (the review process) is designed separately.
+Part 1 of the former `content-store-and-review-design.md`; its Part 2, the review process, is now `docs/design/review-process.md`.
 
 **For reviewers.** This document stands alone: section 1 describes the site as it is. Section 16 lists the open
 questions; section 18 shows what earlier reviews changed, so you can check those changes. Please say where the

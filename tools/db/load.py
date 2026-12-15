@@ -12,7 +12,7 @@ The database is the one in DB_URL, or else APPSETTING_SQL_CONNECTION_STRING (see
 A load has two halves. PARSE (this file) needs the git history; APPLY (app/warehouse_load.py) needs only
 the database, and is deployed with the site, which applies the snapshot the deploy job writes with
 --snapshot once per commit at startup. Run without --snapshot, this command does both, the parse passing
-through the snapshot format in memory. A reconciling load (docs/db-schema-draft.md, decision 4):
+through the snapshot format in memory. A reconciling load (docs/design/warehouse-schema.md, decision 4):
 
 1. Take the load lock (sp_getapplock), record the attempt in meta.load as 'running', and check
    meta.table_class: every table the load reconciles must be classed 'derived' or 'imported' (never

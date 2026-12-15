@@ -4,7 +4,7 @@ This guide is for reviewers of the reading notes in the Anthropic Research colle
 (`app/content/library/`, collection page `anthropic-research`), the thread sections on that page, and
 the evidence map `written-principles-and-model-behavior`. It replaces the course style guide's
 teaching checklist for these pages. The rights rules, banned words and house forms in
-`docs/wiki-style-guide.md` still hold, as do the note format and rights rules in CLAUDE.md.
+`docs/guides/wiki-style-guide.md` still hold, as do the note format and rights rules in CLAUDE.md.
 
 A review is judged by the questions it asks. A reviewer who asks only "is this clear?" will produce
 a clearer note that may still misstate the paper. Most of this guide is the questions.

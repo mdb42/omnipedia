@@ -1,5 +1,5 @@
 """Acceptance tests for the warehouse loader (tools/db/load.py, migrations 0002 onwards), tests 1-8 of
-docs/db-schema-draft.md plus the passages (0003), the bibliography (0004), the review ledger (0005: tests 4
+docs/design/warehouse-schema.md plus the passages (0003), the bibliography (0004), the review ledger (0005: tests 4
 and 9) and search evaluation (0006, with tools/db/record_run.py: test 10), against a LOCAL throwaway
 database, never Azure.
 

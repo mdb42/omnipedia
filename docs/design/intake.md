@@ -1,7 +1,7 @@
 # Intake: finding what to write next (plan, draft 1, Nov 2026)
 
 **Status.** Draft 1, for outside review. Nothing here is built except the transcription tools of section 1.3.
-This is phase 5 of `docs/site-roadmap.md` ("new content pipelines": interviews and paper tracking), planned in
+This is phase 5 of `docs/plan.md` ("new content pipelines": interviews and paper tracking), planned in
 detail. It changes nothing on the live site: everything runs locally and writes to the private vault.
 
 **For reviewers.** This document stands alone; section 1 describes the site as it is. Section 13 lists the
@@ -334,14 +334,14 @@ Phase 1 and 2 are a few days of work and can start during the current hold, beca
 
 ## 12. Relation to other plans
 
-- **Content store** (`docs/content-store-design.md`): intake writes nothing to the site, so it does not depend on
+- **Content store** (`docs/design/content-store.md`): intake writes nothing to the site, so it does not depend on
   the store. When the content hold ends, "write it" items become the writing queue; drafts go through the
   store and review like any page.
 - **Review process**: intake's "challenges" group is a source of corrections for existing pages; a correction
   follows publication rule 5 (a dated note on the page).
 - **Bibliography**: the intake item store and the bibliography share identifiers; a work that moves from intake
   into a References section is then verified by the bibliography lookup as usual.
-- **Roadmap phase 3 (topic analytics)**: the gap list and the passage vectors are the same ones topic analytics
+- **Topic analytics** (`docs/plan.md`, ideas): the gap list and the passage vectors are the same ones topic analytics
   needs; intake is their first user.
 
 ## 13. Questions for reviewers
