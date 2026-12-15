@@ -82,22 +82,21 @@ because they write nothing to the site.
 | # | Step | Status |
 |---|---|---|
 | 1 | **Housekeeping.** Consolidate the planning documents (this file); generated facts file; split the review-process design out of the old combined document. | done 2026-12-14 |
-| 2 | **Decisions for draft 9:** table names (open, section 4); the hold and the tree order (decided, above). | table names open |
-| 3 | **Store design, draft 9** (`design/content-store.md`): review findings 2.1 to 2.7 and answer 8 (`reviews/2026-12-14-content-store-review-claude.md`); the tree migration moved before step 5; the hold ending at step 4. One review round. | draft 9 written and reviewed by Codex (2026-12-15); draft 10 after the owner's decisions on the review |
-| 4 | **Store step 1** (the `Site` object, immutable generations) **with step 2's measurements on B1**: `/tmp` filesystem type, cgroup `memory.stat` with both processes running, `oom_score_adj` and `nice`, byte determinism. | after 3 |
-| 5 | **Store steps 2 to 4:** the builder and compact search; reconciliation with the file provider; the blob provider. Publishing no longer needs a build. **The content hold ends here, with new pages as the first test.** | |
-| 6 | **The tree migration, in git**, with its own short design and a critic review: `topic:` becomes `parent:`; courses become collections and like collections merge; library threads become child pages; URLs to `/library/<slug>` with redirects; the wording pass; CI rules (one parent, no cycles, every page reaches a root, explicit order). Also the `llms.txt` and `robots.txt` refresh. | before 7 |
-| 7 | **Store steps 5 to 7:** SQL in shadow (import, the bridge), the API, reviews and redaction against SQL, cutover (phase A). | |
-| 8 | **Page features on the store:** History tab (from revisions and trailers), Sources and View source tabs, the review-status label from the store. | |
-| 9 | **Identity, moderation, open contribution** (people first, then AI agents, with Talk pages), then **continuous generation** through the same queue; phase B (git export). | |
+| 2 | **Decisions:** the hold and the tree order (2026-12-14); table names, option B, a `store` schema; the blob provider as a planned stopping point; measure before tying the hold to the search rewrite (2026-12-15) | done |
+| 3 | **Store design** (`design/content-store.md`): draft 9 (from the review of draft 8), Codex's review, draft 10 (2026-12-15). Next review: Gemini, once its CLI is reachable here | draft 10, for review |
+| 4 | **Step 0, measurements on B1** (on a disposable app where a test could disturb the site): `/tmp`, cgroup memory and events, `oom_score_adj` and nice, startup time, and today's search rebuilt in a subprocess while serving. Decides whether steps 3-4 can come before the compact search rewrite | next |
+| 5 | **Store steps 1-4:** the `Site` object; the builder and compact search; reconciliation with the file provider; the blob provider (publishing without a build). **The content hold ends at step 4, with new pages as the first test.** Step 4 is the planned stopping point: run it and measure latency, memory, reliability and upkeep while content development resumes | |
+| 6 | **The tree migration, in git** (step 4a), with its own short design and a critic review: review status learns body hashes first; `topic:` becomes `parent:`; courses become collections and like collections merge; library threads become child pages; URLs to `/library/<slug>` with redirects; the wording pass; CI rules (one parent, no cycles, every page reaches a root, explicit order); a before-and-after report. Also the `llms.txt` and `robots.txt` refresh | after 5 |
+| 7 | **Page features:** History tab (from git and trailers, through the warehouse), Sources and View source tabs | |
+| 8 | **Later, only if outside contributions call for it:** the SQL phase (store steps 5-8, designed in full first), then identity, moderation, open contribution and continuous generation through the same queue | |
 
-Capacity, checked before and during step 5 and then every 100 new pages: resident memory of the serving process
+Capacity, checked in step 0, during steps 1-4, and then every 100 new pages: resident memory of the serving process
 after startup with the dense index, against the B1 plan's 1.75 GB (stop adding pages and take up the efficiency
 work above about 1.4 GB; production last estimated at about 1 GB, Nov 23; local measurement in
 `design/content-store.md`, appendix A); the bibliography startup budget (`test_startup_budget`, 1 s, about
 1.1 s locally); CI time (11 to 16 minutes a PR build, Nov 23). Record each measurement here with its date.
 
-### 3.2 Library content (on hold until 3.1 step 5)
+### 3.2 Library content (on hold until store step 4, row 5 of 3.1)
 
 A unit is one batch and one PR: about eight writer agents, then a blind review, the writers' fixes and a citation
 audit; locks, ledger and tests last. Its topic page is written first, with planned articles as `[[links]]`.
@@ -145,7 +144,7 @@ Working material lives in the vault (`wiki-vault/mo-dese-math/`): the expectatio
 map (links between expectations, not a sequence: teachers choose the order), and lesson briefs written to
 `LESSON-BRIEFS.md`, wave by wave. Next: finish the briefs, then a working prototype of lesson pages (with the
 component library), then the education department. Its pages publish through the store like everything else, so
-the prototype's public pages wait for 3.1 step 5.
+the prototype's public pages wait for store step 4.
 
 ### 3.4 Intake
 
@@ -156,17 +155,16 @@ live in bundles, intake reads them from the current bundle or the warehouse, key
 
 ## 4. Open decisions
 
-1. **Table names for the store** (review 2.2). The full schema, both sides, is in `design/schema.md`, with three
-   options; the recommendation is to rename the warehouse's per-commit table to `content.git_revision` before
-   store step 5. The owner leans to A (2026-12-15) and is still reading; draft 9 uses A, marked provisional.
+1. **Table names for the store** (decided 2026-12-15): option B, a separate `store` schema (`design/schema.md`), for
+   the SQL phase whenever it comes.
 2. **The paper tag** (done 2026-12-15). `paper-submitted-2026-11-23` marks `4845581f`, the last commit before
    the site-review pilot's corrections, so the site as the paper cites it stays readable (`git show
    paper-submitted-2026-11-23:app/content/...`). A file snapshot in the `articles` container can follow with the
    article snapshots (section 5).
-3. **Review records: one authority.** Until the review-process design is built, review records live only in
-   `docs/review-ledger.tsv`; at store step 7 they move to `review.record` through the bridge. Claim-level records
+3. **Review records: one authority.** Review records live only in `docs/review-ledger.tsv` while git is the
+   authority (through store step 4 at least); a SQL phase would move them to `store.review` through its bridge. Claim-level records
    (`design/review-process.md`) take the same path, and the manifest's per-page review hash covers them
-   (review 1.5). Proposed; confirm with draft 9.
+   (review 1.5). Settled in draft 10 for the git phase.
 4. **From the Nov 23 content plan, still open:** whether to pay for recorded model runs in the text-to-SQL
    article; the CSC 742 AS4 handout (its questions are not in the vault); where the deeper CSC 790 pass draws from
    now that the drafts are exhausted (`academics-remaining-work.md`, Q6). Settled: waves 0-2 approved; code in
