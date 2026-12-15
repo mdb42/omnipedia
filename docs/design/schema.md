@@ -1,7 +1,7 @@
-# The full schema: the warehouse as built and the store as designed (2026-12-14)
+# The full schema: the warehouse as built and the store as designed (2026-12-14, store at draft 9)
 
 One page with every table, for the decision on table names (`docs/plan.md`, open decisions). The warehouse
-columns are read from `tools/db/migrations/0001` to `0008`; the store's are draft 8, section 5 of
+columns are read from `tools/db/migrations/0001` to `0008`; the store's are draft 9, section 5 of
 `content-store.md` (a sketch, not final DDL). Constraints, types and the `stage.*` copies the loader writes
 before reconciling are left out; the migration files have them.
 
@@ -26,11 +26,15 @@ Three ways out, any of which works; the choice is the owner's.
 
 | Option | What changes | For | Against |
 |---|---|---|---|
-| **A. Rename the warehouse's per-commit table** to `content.git_revision` (and its alias table to `content.git_alias`), before step 5 | one migration renames two tables; `load.py`, `warehouse_load.py`, `review.page_review_status` and the tests follow | the store gets the natural names (`content.page`, `content.page_revision`); the per-commit table says what it is; at cutover the loader stops writing `content.page` and `meta.table_class` marks it *authoritative*, which the loader already refuses to touch | `content.page` itself still changes hands at cutover, so its columns must serve both until then |
+| **A. Rename the warehouse's per-commit table** to `content.git_revision`, before step 5 (draft 9) | one migration renames it (and `content.page.current_revision_id` to `current_git_revision_id`); `load.py`, `warehouse_load.py`, `review.page_review_status` and the tests follow; the store adds `content.page_state` | the store gets the natural name `content.page_revision`; the per-commit table says what it is; `content.page` is shared only for identity, which never changes; at cutover `meta.table_class` marks the store's tables *authoritative*, which the loader already refuses to touch | `content.page`'s descriptive columns change source at cutover (git, then the store's current revisions) |
 | **B. A separate `store` schema** (`store.page`, `store.page_revision`, `store.route`, ...) | nothing in the warehouse changes | no table ever has two writers; the warehouse can be dropped and rebuilt freely | two `page` tables for good, and every query must know which one it means |
 | **C. Store tables under new names in `content`** (`content.text_revision`, ...) | nothing in the warehouse changes | as B, without a new schema | names chosen to avoid a collision rather than to describe the data |
 
-**Recommendation: A.** The warehouse's table is the one whose name misleads (it holds commits, not texts),
+**Recommendation: A**, refined in draft 9: `content.page` keeps identity and the warehouse's description, and the
+store's decisions about a page (current revision, status, tree columns) go in a new `content.page_state`, so no
+row has two writers during shadow mode either. The owner leans to A (2026-12-15) and is still reading.
+
+**Why A.** The warehouse's table is the one whose name misleads (it holds commits, not texts),
 and the store is meant to become the place every page lives. The rename is cheap now and expensive after the
 store has readers. Until the owner decides, draft 9 writes the store's tables with the names in section 5 and
 marks this decision open.
@@ -90,15 +94,14 @@ from git and the repository's files at each deploy) except where marked.
   query_id, rank, page_id, score)
 - view `search.ndcg10`
 
-## Store, as designed (draft 8, section 5)
+## Store, as designed (draft 9, section 5)
 
-New schemas: `identity`, `api`. Everything here is *authoritative* after cutover (phase A), except the
+New schemas: `identity`, and `api` in phase B. Everything here is *authoritative* after cutover (phase A), except the
 columns marked derived.
 
 **meta**
-- `meta.store` (store_epoch, state_token, state_version): one row; instances compare `state_token` to
-  detect change. Review answer 8 proposes deriving `store_epoch` from the database's identity and
-  `create_date` instead of a runbook step.
+- `meta.store` (state_version): one row. `store_epoch` is computed from the server name, the database name and
+  its `create_date`, so a restore changes it; the pair is the state instances compare.
 
 **identity**
 - `identity.principal` (principal_id, kind `owner|person|agent|system|bridge`, display_name, operator,
@@ -107,15 +110,16 @@ columns marked derived.
 
 **content**
 - `content.route` (slug, page_id, kind `canonical|alias`, created_at)
-- `content.page` (page_id, page_uid, current_revision_id, publication_status, parent_page_id and
-  sort_order, derived from the current revision's frontmatter)
+- `content.page`: the warehouse's table above (identity and derived description); the store adds nothing to it
+- `content.page_state` (page_id, current_revision_id, publication_status, parent_page_id and sort_order,
+  derived from the current revision's frontmatter)
 - `content.page_revision` (revision_id, page_id, base_revision_id, source_gz, source_sha256,
   body_sha256, parsed_frontmatter, title, summary, changeset_id, submitted_by_key, edit_summary,
   submitted_at, origin `git-import|git-bridge|api`, git_commit_sha)
 - `content.revision_credit` (revision_id, role `author|reviser`, principal_id, name_as_given,
   model_as_given, attested `authenticated|self-reported|trailer`)
+- `content.event_credit` (seq, the same credit columns): credit for a publication that reuses a revision
 - `content.changeset` (changeset_id, submitted_by_key, expected_checkpoint, created_at, note)
-- `content.moderation_decision` (decision_id, revision_id, decision, decided_by, reason, at)
 - `content.publication_event` (seq, store_epoch, changeset_id, page_id, kind
   `publish|retire|restore|rename`, revision_id, new_slug, old_slug, approved_by, at)
 - `content.redaction` (source_sha256, reason, decided_by, at)
@@ -126,14 +130,13 @@ columns marked derived.
   reviewer_model, checks, verdict, notes, reviewed_at, origin `ledger|api`)
 - Later (`review-process.md`, section 2.2): claims, review events, a source log and findings.
 
-**api**
+**Phase B only**
+- `content.moderation_decision` (decision_id, revision_id, decision, decided_by, reason, at)
 - `api.idempotency` (key_id, idempotency_key, request_sha256, response_json, created_at)
 
-## Changes already due in draft 9 that touch these tables
+## Notes from draft 9
 
 - **Reverts** (review 2.1): a text that returns (A, B, A) reuses its existing revision; the publication
-  event carries the credit for the revert.
-- **Tree columns** come from frontmatter (`parent:`), so the tree migration is done in git before step 5
-  (`plan.md`), and imported revisions already carry it.
-- **Review status** compares `body_sha256` for metadata-only revisions, if any arrive before the review
-  system replaces the ledger.
+  event carries the credit for the revert, in `content.event_credit`.
+- **Tree columns** come from frontmatter (`parent:`); the tree migration is done in git before step 5
+  (step 4a), so imported revisions already carry it.
