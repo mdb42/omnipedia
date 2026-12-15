@@ -2,7 +2,7 @@
 
 The relational schema for omnipedia.tech's Azure SQL database. Draft 1 was critiqued by an outside reviewer
 (Nov 14); this draft records what was adopted, what was adjusted and why, and the schema to build first.
-Context: `docs/site-roadmap.md`, section "Database layer".
+Context: `docs/plan.md`, section "Database layer".
 
 ## Situation
 

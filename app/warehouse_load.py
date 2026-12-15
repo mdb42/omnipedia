@@ -1,5 +1,5 @@
 """The warehouse load's APPLY half: a snapshot of the parsed source, staged and reconciled into the Azure SQL
-warehouse (content.*, bib.*, review.ledger and the imported search.* tables; docs/db-schema-draft.md).
+warehouse (content.*, bib.*, review.ledger and the imported search.* tables; docs/design/warehouse-schema.md).
 
 A load has two halves.
 

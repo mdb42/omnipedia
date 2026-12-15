@@ -5,7 +5,7 @@ Personal site (Flask) hosted on Azure App Service as `Omniverse`.
 ## Commit trailers (attribution, from 2026-11-15)
 
 Every commit that writes or reviews content or code ends with trailers naming who did it, which the
-History tab will read (publication rule 1 in `docs/site-roadmap.md`):
+History tab will read (publication rule 1 in `docs/plan.md`):
 
     Written-by: <model and role, e.g. Claude Opus 5.5 (agent)>
     Reviewed-by: <model and role>          (one line per reviewer; omit if none)
@@ -61,8 +61,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
-    Follow `docs/wiki-style-guide.md`. Write topics in course order, one at a time. Audit each
-    new topic with `docs/citation-audit.md` before it ships.
+    Follow `docs/guides/wiki-style-guide.md`. Write topics in course order, one at a time. Audit each
+    new topic with `docs/guides/citation-audit.md` before it ships.
     CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
     MTH 645 (Applied Statistics) articles come from `wiki-vault/_notes/applied-stats/` and MTH 532
@@ -139,7 +139,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `/bibliography/<id>`, `/bibliography.bib` (BibLaTeX), `/api/bibliography` and `/api/work/<id>`.
     It adds a link after each References entry at render time; no Markdown changes. Published ids are
     kept in `app/content/bibliography/ids.lock.json` (refresh with `python tools/bibliography/update_lock.py`
-    after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/bibliography-plan.md`.
+    after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/design/bibliography.md`.
     The deploy also writes a cache of parsed entries (`.bib-parse-cache.json.gz`, with the render cache), used at
     startup while `bibliography.py` is unchanged; it only saves time.
     Tests: `tools/bibliography/test_bibliography.py` (in CI). `tools/analysis/refs.py` is a report over it.
@@ -151,7 +151,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `X_<schema>` beside the live ones; both verified value by value), `migrate.py` (numbered T-SQL files in
     `migrations/`, recorded in `meta.schema_migrations`). Back up before any migration that drops data.
     `test_backup.py` runs a backup and both restores on local throwaway databases (unit tests only in CI).
-    Markdown in git stays the source of truth; schema draft in `docs/db-schema-draft.md`.
+    Markdown in git stays the source of truth; schema draft in `docs/design/warehouse-schema.md`.
     `load.py` reconciles `content.*` from the pages at a commit (parsed by `app/wiki.py`, history from
     `git log --follow`, counting a merge whose text of a page matches no parent, so merging main into a
     branch is fine; retiring over 5% of pages needs `--allow-mass-retire`). The load is split: PARSE
@@ -179,6 +179,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     supports, `editorial` with "scope not recorded" when unknown; a `pass@reviewer` row overrides a pass for one
     reviewer's rows); `ledger add` refuses an undefined pass. Lint's `opening-length` warns when a page's first
     body paragraph passes 130 words (math spans count as one); a warning, not a CI failure.
+- `docs/` — plans and records; index in `docs/README.md`. `docs/plan.md` is the one plan (direction,
+  publication rules, order of work, open decisions); keep its statuses current in the PR that ships an item.
+  Designs in `docs/design/`, guides in `docs/guides/`, area plans in `docs/course-plans/`, dated records in
+  `docs/reviews/`. Counts go in the generated `docs/facts.md` (`python tools/facts.py`), never copied into plans.
 - `wiki-vault/` — local Obsidian vault (gitignored, ~12 GB). Reference material and drafts
   for content authoring; nothing in it is published directly. The user reorganizes it freely.
   Academics page drafts: `wiki-vault/_projects/4. ENG 684 Portfolio Webpage/Academics.md`.

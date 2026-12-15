@@ -4,7 +4,7 @@
     python tools/bibliography/lookup.py --offline      # rebuild the results from the cache only
     python tools/bibliography/lookup.py --skip-urls    # no website checks
 
-Stage 2 of docs/bibliography-plan.md ("Revisions after review 1"). For every work
+Stage 2 of docs/design/bibliography.md ("Revisions after review 1"). For every work
 of app/bibliography.py, in cost order:
 
   1. DOI: OpenAlex single work (free), then Crossref (free), then the doi.org

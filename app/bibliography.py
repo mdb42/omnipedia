@@ -1,6 +1,6 @@
 """The site's bibliography, derived from every page's References section.
 
-Built at startup from the loaded pages, as search is (see docs/bibliography-plan.md):
+Built at startup from the loaded pages, as search is (see docs/design/bibliography.md):
 
   1. Each page's References section is read from its Markdown (`references_block`)
      and every entry is parsed (`parse_entry`). Entries that describe the list
