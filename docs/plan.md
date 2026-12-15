@@ -158,11 +158,11 @@ live in bundles, intake reads them from the current bundle or the warehouse, key
 
 1. **Table names for the store** (review 2.2). The full schema, both sides, is in `design/schema.md`, with three
    options; the recommendation is to rename the warehouse's per-commit table to `content.git_revision` before
-   store step 5. Owner to choose after reading it.
-2. **The paper tag.** The old roadmap planned to tag the commit the owner's research paper was written against
-   (`paper-submitted-<date>`) and store a snapshot in the `articles` container, so the version of the site the
-   paper cites stays readable. The owner said the paper was done on 2026-11-23; no tag exists. Candidate:
-   `4845581f`, the last commit before the site-review pilot's corrections. Tag it, or drop the item.
+   store step 5. The owner leans to A (2026-12-15) and is still reading; draft 9 uses A, marked provisional.
+2. **The paper tag** (done 2026-12-15). `paper-submitted-2026-11-23` marks `4845581f`, the last commit before
+   the site-review pilot's corrections, so the site as the paper cites it stays readable (`git show
+   paper-submitted-2026-11-23:app/content/...`). A file snapshot in the `articles` container can follow with the
+   article snapshots (section 5).
 3. **Review records: one authority.** Until the review-process design is built, review records live only in
    `docs/review-ledger.tsv`; at store step 7 they move to `review.record` through the bridge. Claim-level records
    (`design/review-process.md`) take the same path, and the manifest's per-page review hash covers them
