@@ -114,7 +114,7 @@ ledger). Fast-moving material carries the date it was written and the documentat
 | 6 | Reinforcement Learning collection | held |
 | 7 | Databases C4-C6 and M3 (Vector Databases); Deep Learning collection | held |
 | 8 | IR unit 10 (Searching the Training Data); Neural LMs units 6-9; Machine Learning | held |
-| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins) | held |
+| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `wiki-vault/linguistics-compendium/`) | held |
 
 Also queued: intake's "write it" items (3.4) land in this table, so it stays the one writing queue; the open
 leftovers in `course-plans/academics-remaining-work.md` (section 4); `memory-for-language-model-agents` stays the
