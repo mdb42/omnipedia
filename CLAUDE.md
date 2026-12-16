@@ -139,9 +139,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - Builder (`app/builder.py`, step 3b): `python app/builder.py OUT [--cache PREV]` builds one generation in its own
     low-priority process (imports never the site) into a directory OUT: render, search and bibliography-parse caches
     and `generation.json` (manifest, identities, timings, peak memory). A watchdog ends it past 850 MB resident or the
-    time limit (exit 70/71, `OUT.failed.json`); content above `SUPPORTED_COMPATIBILITY` exits 72. OUT is replaced
-    only by a complete build. `routes.build_site(generation=OUT)` loads it without rendering and warns if it was built
-    from other content or code. Not yet wired into deploy or startup (step 3c). Tests: `tools/test_builder.py`.
+    time limit (exit 70/71, `OUT.failed.json`); content above `SUPPORTED_COMPATIBILITY` exits 72; a working tree that
+    changes mid-run exits 73. OUT is replaced only by a complete build; `--cache PREV` lends pages only from the same
+    build identity. `routes.build_site(generation=OUT)` loads it without rendering, ignores one built by other code,
+    and with `strict=True` raises `GenerationRefused` rather than build in the worker. Not yet wired into deploy or
+    startup (step 3c). Tests: `tools/test_builder.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

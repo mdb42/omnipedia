@@ -8,6 +8,7 @@ directory; then loads the generation as the server does and compares it with a f
 import contextlib
 import io
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -83,13 +84,38 @@ class Builder(unittest.TestCase):
 
     @unittest.skipUnless(LINUX, 'resident memory is read from /proc')
     def test_over_budget_is_a_resource_failure_and_keeps_the_old_generation(self):
-        before = (self.gen / B.META).read_bytes()
-        r = run(self.gen, '--budget-mb', '60')
+        gen = Path(self.tmp.name) / 'gen-budget'
+        shutil.copytree(self.gen, gen)
+        before = (gen / B.META).read_bytes()
+        r = run(gen, '--budget-mb', '60')
         self.assertEqual(r.returncode, B.EXIT_MEMORY, r.stderr[-1000:])
-        failed = json.loads(Path(str(self.gen) + '.failed.json').read_text())
+        failed = json.loads(B.failed_path(gen).read_text())
         self.assertEqual(failed['reason'], 'memory')
-        self.assertEqual((self.gen / B.META).read_bytes(), before)
-        Path(str(self.gen) + '.failed.json').unlink()
+        self.assertEqual(failed['build_identity'], M.build_identity())
+        self.assertEqual((gen / B.META).read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in gen.parent.glob('gen-budget.tmp-*')), [])
+
+    def test_rebuilding_in_place_replaces_the_generation_and_clears_leftovers(self):
+        """Also: the builder, running a real build, never imports the site or Flask."""
+        gen = Path(self.tmp.name) / 'gen-inplace'
+        shutil.copytree(self.gen, gen)
+        B.failed_path(gen).write_text('{}')
+        (gen.parent / 'gen-inplace.tmp-1').mkdir()
+        (gen.parent / 'gen-inplace.old-1').mkdir()
+        code = ('import json, runpy, sys\n'
+                'sys.argv = ["builder.py", sys.argv[1], "--cache", sys.argv[1]]\n'
+                'runpy.run_path(%r, run_name="__main__")\n'
+                'print(json.dumps(sorted(m for m in sys.modules if m in ("app.routes", "flask", "app.site"))))'
+                ) % str(ROOT / 'app' / 'builder.py')
+        r = subprocess.run([sys.executable, '-c', code, str(gen)], capture_output=True, text=True, cwd=str(ROOT),
+                           timeout=1800)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), [])
+        meta = B.read_meta(gen)
+        self.assertEqual(meta['pages_reused'], meta['pages'])
+        self.assertGreater(meta['built_at'], B.read_meta(self.gen)['built_at'])
+        self.assertFalse(B.failed_path(gen).exists())
+        self.assertEqual([p.name for p in gen.parent.glob('gen-inplace.*-*')], [])
 
     def test_over_time_is_a_resource_failure(self):
         out = Path(self.tmp.name) / 'gen-time'
@@ -107,6 +133,48 @@ class Builder(unittest.TestCase):
             self.assertEqual(e.exception.code, B.EXIT_COMPATIBILITY)
         finally:
             M.SUPPORTED_COMPATIBILITY = saved
+
+
+class Loading(unittest.TestCase):
+    """build_site(generation=...) refuses what it would have to build itself (strict) and ignores what it cannot use."""
+
+    def gen_with(self, meta):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / B.META).write_text(meta if isinstance(meta, str) else json.dumps(meta))
+        return d
+
+    def good(self, **change):
+        return {'format': B.FORMAT, 'content_state': M.content_state(M.build_manifest(aliases=routes.SLUG_ALIASES)),
+                'build_identity': M.build_identity(), **change}
+
+    def refused(self, gen, words):
+        with self.assertRaises(routes.GenerationRefused) as e:
+            routes.build_site(generation=gen, environ=ENV, strict=True)
+        self.assertIn(words, str(e.exception))
+
+    def test_unreadable_generations_are_refused(self):
+        self.refused(Path(tempfile.gettempdir()) / 'no-such-generation-dir', 'not a readable generation')
+        for bad in ('null', '[]', '{', json.dumps(self.good(format=999)), json.dumps(self.good(content_state=None)),
+                    json.dumps({'format': B.FORMAT})):
+            self.refused(self.gen_with(bad), 'not a readable generation')
+
+    def test_other_code_and_other_content_are_refused(self):
+        self.refused(self.gen_with(self.good(build_identity='0' * 64)), 'other code')
+        self.refused(self.gen_with(self.good(content_state='0' * 64)), 'other content')
+
+    def test_a_previous_generation_lends_pages_only_to_the_same_code(self):
+        self.assertIsNone(B.reusable(None, 'x'))
+        self.assertIsNone(B.reusable(self.gen_with(self.good(build_identity='0' * 64)), M.build_identity()))
+        d = self.gen_with(self.good())
+        self.assertEqual(B.reusable(d, M.build_identity()), d / B.RENDER)
+
+
+class Guard(unittest.TestCase):
+    def test_a_failure_during_the_commit_is_ignored(self):
+        g = B.Guard(Path(tempfile.gettempdir()) / 'unused-generation')
+        g.commit()
+        self.assertIsNone(g.fail('memory', B.EXIT_MEMORY, {}))   # returns instead of ending the process
 
 
 class Watchdog(unittest.TestCase):
@@ -133,13 +201,6 @@ class Watchdog(unittest.TestCase):
 class Imports(unittest.TestCase):
     def test_aliases_match_the_sites(self):
         self.assertEqual(B.slug_aliases(), routes.SLUG_ALIASES)
-
-    def test_the_builder_does_not_load_the_site(self):
-        code = ('import runpy, sys; sys.argv = ["builder.py", "--help"]\n'
-                'try:\n    runpy.run_path(r"%s", run_name="__main__")\nexcept SystemExit:\n    pass\n'
-                'print("routes" in sys.modules or "app.routes" in sys.modules)') % (ROOT / 'app' / 'builder.py')
-        r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=str(ROOT))
-        self.assertEqual(r.stdout.strip().splitlines()[-1], 'False', r.stderr[-1000:])
 
 
 if __name__ == '__main__':
