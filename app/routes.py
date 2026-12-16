@@ -4,6 +4,7 @@ from app import bibliography as bib
 from app import home_stats
 from app import hybrid
 from app import lastmod
+from app import manifest
 from app import render_cache
 from app import review_status
 from app import warehouse_load
@@ -160,6 +161,11 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         counts=counts,
         # git dates of the source files, for the sitemap (app/lastmod.py; empty without the file)
         dates={} if test else lastmod.load(),
+        # The content state and build identity it was built from (app/manifest.py; a test directory has no state).
+        identities={'content_state': None if test else manifest.content_state(
+                        manifest.build_manifest(aliases=SLUG_ALIASES)),
+                    'build_identity': manifest.build_identity(),
+                    'compatibility_version': None if test else manifest.compatibility_version()},
         inputs=inputs)
 
 

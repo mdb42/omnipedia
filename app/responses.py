@@ -171,7 +171,9 @@ def version():
     serves (tools/deploy_needed.py); it also answers "is my change live yet?"."""
     from app.site import site
     s = site()
-    return jsonify({'commit': COMMIT, 'generation': s.generation if s else None})
+    ids = s.identities if s else {}
+    return jsonify({'commit': COMMIT, 'content_state': ids.get('content_state'),
+                    'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None})
 
 
 def _wants_json():

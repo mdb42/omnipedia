@@ -130,6 +130,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     responses carry `X-Content-Generation` and `/api/version` reports it. Artifacts derived on first use go through
     `Site.memo`. `routes.wiki` and the other old names still resolve to the current generation (tools and tests).
     Tests: `tools/test_site.py`.
+  - Manifest and identities (`app/manifest.py`, step 3a): the manifest of the working tree (pages with uid and source
+    hash, routes, digests of the ledger, bibliography files and wiki static files), its content state, and the build
+    identity (all of `app/` but content and static, `requirements.txt`, the dense model). `/api/version` reports
+    both with the generation. `app/content/COMPATIBILITY` is raised by hand when content needs newer code (a new
+    shortcode or frontmatter field); `SUPPORTED_COMPATIBILITY` in `app/manifest.py` must keep up. Tests:
+    `tools/test_manifest.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

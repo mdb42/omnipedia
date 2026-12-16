@@ -658,7 +658,10 @@ Each step ships on its own and leaves the site working.
 2. **The builder and compact search.** The builder program; token records with local dictionaries; flat arrays;
    bodies on disk; bibliography links as request-time placeholders; the suggestion endpoint; the section 8
    measurements; the identical-results comparisons.
-3. **Reconciliation with the file provider.** Manifests from the working tree; memoized keys; the three
+3. **Reconciliation with the file provider.** On today's search (step 0), in four parts (2026-12-16): **3a** the
+   manifest of the working tree and the three identities (`app/manifest.py`); **3b** the builder program, a separate
+   process with the memory watchdog, writing a generation directory the server loads; **3c** the deploy gate,
+   startup levels and background reconciliation; **3d** suppression with provenance. Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and
