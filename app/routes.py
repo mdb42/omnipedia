@@ -12,6 +12,7 @@ from app.search import SearchIndex
 from app.site import Site, activate, input_digests, site
 from app.wiki import Wiki
 import gzip
+from pathlib import Path
 import hashlib
 import json
 import re
@@ -119,12 +120,44 @@ MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
                    'applied-statistics': '/academics/mth-645'}
 
 
+class GenerationRefused(RuntimeError):
+    """build_site(generation=..., strict=True) found a generation it would have to rebuild in this process."""
+
+
 def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render_cache.SEARCH_CACHE_PATH,
-               environ=None):
+               environ=None, generation=None, strict=False):
     """Everything the site serves from its content, as one immutable generation (app/site.py).
-    content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache)."""
+    content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache).
+    generation: a generation directory written by the builder (app/builder.py): pages, the search index and the
+    bibliography's parsed entries come from its caches, so loading it renders and indexes nothing that matches.
+    Its caches are used only if its generation.json is readable and it was built by this code (build identity);
+    otherwise it is ignored. Built from other content, its caches are used (each page's key decides what still
+    matches) and the rest is built here. strict: raise GenerationRefused instead of building anything here (a
+    worker must not run a full build: docs/design/content-store.md, section 9)."""
     import os
+    import sys
+    from app import builder
     test = content_dir is not None
+    parse_cache = bib.PARSE_CACHE
+    # The content state, hashed before the pages are read (a test directory has none).
+    content_state = None if test else manifest.content_state(manifest.build_manifest(aliases=SLUG_ALIASES))
+    loaded = False   # whether the generation's caches are used
+    if generation is not None:
+        gen = Path(generation)
+        meta = builder.read_meta(gen)
+        problem = ('is not a readable generation' if meta is None else
+                   'was built by other code' if meta['build_identity'] != manifest.build_identity() else
+                   'was built from other content' if meta['content_state'] != content_state else None)
+        if problem and strict:
+            raise GenerationRefused(f'{gen} {problem}')
+        if meta is None or meta['build_identity'] != manifest.build_identity():
+            print(f'site: {gen} {problem}; ignored, building from the working tree', file=sys.stderr)
+        else:
+            if problem:
+                print(f'site: {gen} {problem} ({meta["content_state"][:12]}); pages that changed are built here',
+                      file=sys.stderr)
+            cache, search_cache, parse_cache = gen / builder.RENDER, gen / builder.SEARCH, gen / builder.BIBPARSE
+            loaded = True
     # The other content files, hashed before they are read (none for a test directory, which reads none of them).
     inputs = {} if test else input_digests({
         'overrides': bib.OVERRIDES, 'ids_lock': bib.LOCK, 'enrichment': bib.ENRICHMENT,
@@ -140,7 +173,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     # Built after the search index, so the links it adds to References sections
     # never reach search. None if the build failed: pages are then served unlinked.
     # A test directory gets none of the site's own corrections, lock or enrichment (they name its works).
-    bibliography = (bib.build(wiki.articles) if content_dir is None else
+    bibliography = (bib.build(wiki.articles, parse_cache=parse_cache) if content_dir is None else
                     bib.build(wiki.articles, overrides_path=None, lock_path=None, enrichment_path=None,
                               parse_cache=None))
     # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed for the
@@ -149,6 +182,10 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     counts['works_cited'] = len(bibliography.works) if bibliography else None
     counts['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
                                 if bibliography else None)
+    if loaded:
+        if wiki.cache_hits < len(wiki.articles) or not search_index.from_cache:
+            print(f'site: generation {generation} supplied {wiki.cache_hits} of {len(wiki.articles)} pages'
+                  f'{"" if search_index.from_cache else " and not the search index"}', file=sys.stderr)
     return Site(
         wiki=wiki, search_index=search_index, index_json=index_json, index_gz=search_index.export_gz(),
         index_version=hashlib.sha256(index_json).hexdigest()[:12], searcher=searcher,
@@ -162,8 +199,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         # git dates of the source files, for the sitemap (app/lastmod.py; empty without the file)
         dates={} if test else lastmod.load(),
         # The content state and build identity it was built from (app/manifest.py; a test directory has no state).
-        identities={'content_state': None if test else manifest.content_state(
-                        manifest.build_manifest(aliases=SLUG_ALIASES)),
+        identities={'content_state': content_state,
                     'build_identity': manifest.build_identity(),
                     'compatibility_version': None if test else manifest.compatibility_version()},
         inputs=inputs)
