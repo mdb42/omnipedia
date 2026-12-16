@@ -40,3 +40,6 @@ tools/storage/out/
 # Dense half of the site search, built at deploy (tools/search/dense_build.py, app/dense.py): the pinned
 # model files (about 90 MB) and the passage vectors
 app/content/.dense/
+# The shipped generation (app/builder.py, app/startup.py) and what failed or crashed runs leave beside it
+app/content/.generation
+app/content/.generation.*

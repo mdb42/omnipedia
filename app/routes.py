@@ -205,7 +205,11 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         inputs=inputs)
 
 
-activate(build_site())
+# Startup loads the shipped generation and never builds on App Service; until one is active, pages answer 503
+# (app/startup.py). The hook runs after app/site.py's capture, which create_app() registers first.
+from app import startup  # noqa: E402
+app.before_request(startup.unavailable_response)
+startup.initial(build_site, GenerationRefused, activate)
 
 
 @app.after_request
