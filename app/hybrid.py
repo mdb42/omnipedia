@@ -116,10 +116,11 @@ class HybridSearch:
         return self.index.group(results)
 
 
-def build(index, articles, environ=os.environ):
-    """The site's searcher: hybrid when the setting allows it and the dense index loads, else BM25F alone."""
+def build(index, articles, environ=os.environ, vectors=None):
+    """The site's searcher: hybrid when the setting allows it and the dense index loads, else BM25F alone.
+    vectors: a generation's own passage vectors (app/builder.py), else the deploy's (app/dense.py VECTORS_PATH)."""
     if not enabled_by_setting(environ):
         print('search: BM25F only (SEARCH_HYBRID is off)', file=sys.stderr)
         return HybridSearch(index, None)
     from . import dense
-    return HybridSearch(index, dense.load(articles))
+    return HybridSearch(index, dense.load(articles, path=vectors or dense.VECTORS_PATH))

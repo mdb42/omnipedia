@@ -77,6 +77,11 @@ class LoadError(Exception):
     pass
 
 
+class SuppressionUnknown(LoadError):
+    """Raised by a suppression callable while the authoritative record is not known (the blob record unread): the
+    load waits rather than risk loading a redacted text."""
+
+
 _STAGE_COLUMNS = {
     'stage.page': ['page_uid', 'section', 'slug', 'type', 'title', 'summary', 'topic_slug', 'course',
                    'sort_order', 'note_date', 'authors_text', 'source_url', 'word_count', 'content_sha256',
@@ -879,8 +884,106 @@ def close_abandoned(eng):
             "error = 'abandoned: the process ended before the load finished' WHERE status = 'running'")).rowcount
 
 
-def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print):
+# ---------------------------------------------------------------------------------------------------------
+# Redacted pages (content store step 4; docs/design/content-store.md, section 10): the loader refuses the text
+# of a page whose committed hash is suppressed. Its page row stays (so the load still owns it and deletes what it
+# derived before: sections, passages, links, citations, tags), with its text fields blanked; revisions keep only
+# commit metadata and stay.
+# ---------------------------------------------------------------------------------------------------------
+
+REDACTED_TITLE = '(redacted)'
+_PAGE_CHILDREN = ('stage.page_tag', 'stage.section', 'stage.link', 'stage.passage', 'stage.citation',
+                  'stage.citation_locator', 'stage.note_source')
+
+
+def without_redacted(rows, suppressed):
+    """(rows without the text of pages whose content_sha256 is in `suppressed` (hex), their page_uids). The works
+    only those pages cite leave with their citations (`stage.work*`), so APPLY retires them (and `SCRUB` blanks
+    them)."""
+    if not suppressed:
+        return rows, []
+    cols = _STAGE_COLUMNS['stage.page']
+    uid, sha = cols.index('page_uid'), cols.index('content_sha256')
+    gone = {r[uid] for r in rows['stage.page'] if r[sha] is not None and r[sha].hex() in suppressed}
+    if not gone:
+        return rows, []
+    blank = {'title': REDACTED_TITLE, 'summary': None, 'authors_text': None, 'source_url': None, 'word_count': 0}
+    out = dict(rows)
+    out['stage.page'] = [tuple(blank.get(c, v) if r[uid] in gone else v for c, v in zip(cols, r))
+                         for r in rows['stage.page']]
+    for t in _PAGE_CHILDREN:
+        out[t] = [r for r in rows[t] if r[0] not in gone]
+    key = _STAGE_COLUMNS['stage.citation'].index('work_key')
+    cited = {r[key] for r in out['stage.citation'] if r[key] is not None}
+    for t, col in (('stage.work', 'work_key'), ('stage.work_author', 'work_key'), ('stage.work_url', 'work_key'),
+                   ('stage.work_alias', 'work_key')):
+        i = _STAGE_COLUMNS[t].index(col)
+        out[t] = [r for r in rows[t] if r[i] in cited]
+    return out, sorted(gone)
+
+
+# Run before APPLY, in its transaction, once per suppressed hash (:h, binary): whatever an earlier load derived from
+# a redacted text goes, whether the page is still in the source (blanked by without_redacted) or not (a fix commit
+# removed it, so APPLY would only retire it, keeping its rows). Works cited by nothing else lose their text too
+# (title blanked, the rest emptied); their keys stay, as a retired work's do.
+_REDACTED = 'SELECT page_id FROM content.page WHERE content_sha256 = :h'
+SCRUB = [
+    ('redacted: works cited by nothing else', f"""
+UPDATE w
+SET    title = :title, container = NULL, container_type = NULL, volume = NULL, issue = NULL, page_range = NULL,
+       edition = NULL, doi = NULL, arxiv = NULL
+FROM   bib.work AS w
+WHERE  EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.work_id = w.work_id AND c.page_id IN ({_REDACTED}))
+  AND  NOT EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.work_id = w.work_id AND c.page_id NOT IN ({_REDACTED}))
+  AND  NOT EXISTS (SELECT 1 FROM stage.work AS s WHERE s.load_id = :lid AND s.work_key = w.work_key)"""),
+    ('redacted: their work authors', f"""
+DELETE a FROM bib.work_author AS a JOIN bib.work AS w ON w.work_id = a.work_id
+WHERE  w.title = :title AND NOT EXISTS (SELECT 1 FROM stage.work AS s WHERE s.load_id = :lid AND s.work_key = w.work_key)
+  AND  EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.work_id = w.work_id AND c.page_id IN ({_REDACTED}))"""),
+    ('redacted: their work URLs', f"""
+DELETE u FROM bib.work_url AS u JOIN bib.work AS w ON w.work_id = u.work_id
+WHERE  w.title = :title AND NOT EXISTS (SELECT 1 FROM stage.work AS s WHERE s.load_id = :lid AND s.work_key = w.work_key)
+  AND  EXISTS (SELECT 1 FROM bib.citation AS c WHERE c.work_id = w.work_id AND c.page_id IN ({_REDACTED}))"""),
+    ('redacted: citation locators', f"""
+DELETE l FROM bib.citation_locator AS l JOIN bib.citation AS c ON c.citation_id = l.citation_id
+WHERE  c.page_id IN ({_REDACTED})"""),
+    ('redacted: citations', f'DELETE FROM bib.citation WHERE page_id IN ({_REDACTED})'),
+    ('redacted: note sources', f'DELETE FROM bib.note_source WHERE page_id IN ({_REDACTED})'),
+    ('redacted: passages', f'DELETE FROM content.passage WHERE page_id IN ({_REDACTED})'),
+    ('redacted: links', f'DELETE FROM content.link WHERE from_page_id IN ({_REDACTED})'),
+    ('redacted: sections', f'DELETE FROM content.section WHERE page_id IN ({_REDACTED})'),
+    ('redacted: page tags', f'DELETE FROM content.page_tag WHERE page_id IN ({_REDACTED})'),
+    ('redacted: page text', """
+UPDATE content.page
+SET    title = :title, summary = NULL, authors_text = NULL, source_url = NULL, word_count = 0
+WHERE  content_sha256 = :h
+  AND  (title <> :title OR summary IS NOT NULL OR authors_text IS NOT NULL OR source_url IS NOT NULL
+        OR word_count <> 0)"""),
+]
+
+
+def suppressed_hashes(path):
+    """(version, hashes) of a suppression record file (app/content/suppressed.json; (0, none) without the file).
+    Raises LoadError when it cannot be read: a load never proceeds without knowing what it must refuse."""
+    from . import suppression
+    try:
+        return suppression.load(path)
+    except ValueError as e:
+        raise LoadError(str(e)) from None
+
+
+def keyed(parser_version, suppression_version):
+    """The parser version a load records: the snapshot's, plus the suppression version it applied (a redaction
+    makes the same commit load again, deleting what it derived from the redacted text)."""
+    if not suppression_version:
+        return parser_version
+    tag = f' s{suppression_version}'
+    return parser_version[:64 - len(tag)] + tag
+
+
+def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset()):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
+    suppressed: hashes whose pages' text is refused (`without_redacted`).
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
@@ -893,7 +996,12 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
     try:
         with eng.connect() as conn:
             check_authority(conn)
-        rows = source()
+        suppressed = frozenset(str(h).lower() for h in suppressed)
+        for h in suppressed:
+            bytes.fromhex(h)   # a malformed hash fails the load before anything is written
+        rows, gone = without_redacted(source(), suppressed)
+        if gone:
+            say(f'  {len(gone)} redacted pages: their text refused')
         stage(eng, load_id, rows)
         with eng.begin() as conn:
             write_lock(conn)
@@ -908,6 +1016,12 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
             if leaving > RETIRE_LIMIT * active and not allow_mass_retire:
                 raise LoadError(f'this load would retire {leaving} of {active} active pages (more than '
                                 f'{RETIRE_LIMIT:.0%}); pass --allow-mass-retire if that is intended')
+            for h in sorted(suppressed):
+                for name, sql in SCRUB:
+                    n = conn.execute(text(sql), {'lid': load_id, 'h': bytes.fromhex(h),
+                                                 'title': REDACTED_TITLE}).rowcount
+                    if n:
+                        say(f'  {name}: {n}')
             for name, sql in APPLY:
                 n = conn.execute(text(sql), {'lid': load_id}).rowcount
                 if n:
@@ -939,29 +1053,45 @@ def _describe(error):
     return f'{type(error).__name__}: {first[:300]}'
 
 
-def _state(eng, sha):
-    """(schema version, succeeded loads of the commit, failed or unfinished loads of the commit)."""
+def _state(eng, sha, parser_version=None):
+    """(schema version, succeeded loads of the commit, failed or unfinished loads of the commit; both with this
+    parser version, if given: a new suppression version or parser starts its own count)."""
     from sqlalchemy import text
     with eng.connect() as conn:
         schema = conn.execute(text('SELECT MAX(id) FROM meta.schema_migrations')).scalar() or 0
         done, bad = conn.execute(text(
-            "SELECT COUNT(CASE WHEN status = 'succeeded' THEN 1 END), COUNT(CASE WHEN status <> 'succeeded' THEN 1 END) "
-            'FROM meta.[load] WHERE git_sha = :sha'), {'sha': sha}).one()
+            "SELECT COUNT(CASE WHEN status = 'succeeded' AND (:pv IS NULL OR parser_version = :pv) THEN 1 END), "
+            "COUNT(CASE WHEN status <> 'succeeded' AND (:pv IS NULL OR parser_version = :pv) THEN 1 END) "
+            'FROM meta.[load] WHERE git_sha = :sha'), {'sha': sha, 'pv': parser_version}).one()
     return schema, done, bad
 
 
-def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None):
-    """Apply the snapshot at `path` unless its commit is loaded already. Never raises. Returns
+def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None,
+             suppression=None):
+    """Apply the snapshot at `path` unless its commit is loaded already (under the same suppression version).
+    suppression: () -> (version, hashes), read when the load runs (the site's suppression floor). Never raises.
+    Returns
     (status, detail): status is 'loaded', 'already loaded', 'busy' (another session holds the lock),
     'schema behind', 'gave up' (MAX_ATTEMPTS failures), 'unreachable' (the database did not answer the first
-    question, so nothing was attempted and trying again later is safe) or 'failed'. One log line per outcome
-    that matters."""
+    question, so nothing was attempted and trying again later is safe), 'waiting' (the suppression record is not
+    known yet; also safe to retry), 'unreadable' (the snapshot file is not one this code reads) or 'failed'. One
+    log line per outcome that matters."""
     sha = '?'
     try:
-        head = read_header(path)
+        try:
+            head = read_header(path)
+        except Exception as e:  # noqa: BLE001 - a missing, corrupt or newer snapshot: retrying the same file is futile
+            detail = _describe(e)
+            log.warning('warehouse load: the snapshot cannot be read (%s)', detail)
+            return 'unreadable', detail
         sha = head['git_sha']
         try:
-            schema, done, bad = _state(eng, sha)
+            version, suppressed = suppression() if suppression else (0, frozenset())
+        except SuppressionUnknown as e:
+            return 'waiting', str(e)
+        pv = keyed(head['parser_version'], version)
+        try:
+            schema, done, bad = _state(eng, sha, pv)
         except Exception as e:  # noqa: BLE001
             detail = _describe(e)
             log.warning('warehouse load: %s not attempted, the database is unreachable (%s)', sha[:7], detail)
@@ -980,11 +1110,11 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
         with applock(eng, lock_wait_ms) as got:
             if not got:
                 return 'busy', None
-            if _state(eng, sha)[1]:          # another worker finished it while this one waited
+            if _state(eng, sha, pv)[1]:      # another worker finished it while this one waited
                 return 'already loaded', None
             t0 = time.perf_counter()
-            row = run(eng, sha, head['parser_version'], lambda: read_snapshot(path)[1],
-                      fail_hook=fail_hook, say=lambda *a: None)
+            row = run(eng, sha, pv, lambda: read_snapshot(path)[1],
+                      fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
                   f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
         log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)
@@ -1022,7 +1152,7 @@ _started = {'pid': None}
 _start_lock = threading.Lock()
 
 
-def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep):
+def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, suppression=None):
     try:
         eng = make_engine(url)
     except Exception as e:  # noqa: BLE001
@@ -1030,8 +1160,8 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep):
         return
     try:
         for delay in (*delays, None):
-            status, _ = autoload(eng, path, on_success)
-            if status != 'unreachable':
+            status, _ = autoload(eng, path, on_success, suppression=suppression)
+            if status not in RETRIED:
                 break
             if delay is None:
                 log.warning('warehouse load: the database stayed unreachable; left to the next restart '
@@ -1053,16 +1183,80 @@ def shipped_sha(path=SNAPSHOT_PATH, environ=os.environ):
     return None
 
 
-def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ):
-    """Start the startup load in a background thread, once per process, when the connection setting is set,
-    the load is enabled (`enabled`) and a snapshot was shipped. Returns the thread, or None."""
+def configure(on_success=None, environ=os.environ, suppression=None):
+    """Record the settings `apply_published` loads with, when the connection setting is set and the load is enabled
+    (`enabled`). Returns whether it is."""
     url = environ.get(SETTING)
-    if not (url and enabled(environ) and Path(path).is_file()):
+    if not (url and enabled(environ)):
+        return False
+    _settings.update(url=url, on_success=on_success, suppression=suppression)
+    return True
+
+
+def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ, suppression=None, defer=False):
+    """Start the startup load in a background thread, once per process, when the load is configured (`configure`)
+    and a snapshot was shipped. Returns the thread, or None. defer: only configure; with a content store,
+    reconciliation chooses between the shipped snapshot and the published one (app/reconcile.py, _warehouse) and
+    hands it to `apply_published`, so two loads never race."""
+    if not configure(on_success, environ, suppression) or defer or not Path(path).is_file():
         return None
+    url = _settings['url']
     with _start_lock:
         if _started['pid'] == os.getpid():
             return None
         _started['pid'] = os.getpid()
-    thread = threading.Thread(target=_background, args=(url, path, on_success), name='warehouse-load', daemon=True)
+    thread = threading.Thread(target=_background, args=(url, path, on_success), name='warehouse-load', daemon=True,
+                              kwargs={'suppression': suppression})
     thread.start()
     return thread
+
+
+# Published snapshots (content store step 4): reconciliation hands each snapshot to load here (app/reconcile.py).
+_settings = {'url': None, 'on_success': None, 'suppression': None}
+_published = {'done': None, 'thread': None, 'retry': None, 'path': None}   # retry: (key, not before, delay)
+FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable')   # not retried for the same key
+RETRIED = ('unreachable', 'waiting')   # the startup thread tries these again after RETRY_DELAYS
+PUBLISHED_RETRY_S, PUBLISHED_RETRY_MAX_S = 30, 3600
+
+
+def apply_published(path, key, now=time.time):
+    """Apply a snapshot (fetched from the store, or the shipped one) in the background, with the configured settings,
+    until it has a final outcome for `key` (the snapshot and the suppression version). Nothing when the load is not
+    configured in this process, a load is still running, or a failed attempt for the same key is backing off (30 s,
+    doubling to an hour); the caller asks again on its next pass. Returns the thread, or None."""
+    if not _settings['url'] or _published['done'] == key:
+        return None
+    running = _published['thread']
+    if running is not None and running.is_alive():
+        return None
+    retry = _published['retry']
+    if retry is not None and retry[0] == key and now() < retry[1]:
+        return None
+
+    def go():
+        status = 'failed'
+        try:
+            eng = make_engine(_settings['url'])
+        except Exception as e:  # noqa: BLE001
+            log.warning('warehouse load: no engine (%s)', _describe(e))
+        else:
+            try:
+                status, _ = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'])
+            finally:
+                eng.dispose()
+        if status in FINAL:
+            _published.update(done=key, retry=None)
+        else:
+            last = _published['retry']
+            delay = min(last[2] * 2, PUBLISHED_RETRY_MAX_S) if last and last[0] == key else PUBLISHED_RETRY_S
+            _published['retry'] = (key, now() + delay, delay)
+    thread = threading.Thread(target=go, name='warehouse-published', daemon=True)
+    _published.update(thread=thread, path=Path(path))
+    thread.start()
+    return thread
+
+
+def busy_with():
+    """The snapshot file a published load is still reading, or None (reconciliation keeps it)."""
+    t = _published['thread']
+    return _published['path'] if t is not None and t.is_alive() else None

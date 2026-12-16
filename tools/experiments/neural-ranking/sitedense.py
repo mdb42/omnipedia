@@ -34,27 +34,8 @@ STORE = encode.CACHE / 'neural-ranking' / 'site-current-vectors.npz'
 
 
 def passages_of(pages):
-    W, S, chunker = encode._app('wiki'), encode._app('search'), encode._chunker()
-    titles = {a['slug']: a['title'] for a in pages}
-    out = []
-    for a in sorted(pages, key=lambda a: a['slug']):
-        html = str(a['html'])
-        headings = [None] + [W.htmllib.unescape(W._TAG.sub('', m.group(3))).strip()
-                             for m in W._HEADING.finditer(html)]
-        cuts = chunker.chunk(a['body'], len(headings))
-        for i, c in enumerate(cuts, start=1):
-            md = a['body'][c['start']:c['end']]
-            heads, paragraphs = S.plain_text(md, titles)
-            plain = ' '.join(heads + paragraphs).replace('…', ' ')
-            plain = ' '.join(plain.split())
-            if not any(ch.isalpha() for ch in plain):
-                continue
-            heading = headings[c['section_ordinal']]
-            prefix = a['title'] + '. ' + (heading + '. ' if heading else '')
-            out.append({'pid': f"{a['slug']}#{i}", 'slug': a['slug'], 'section': a['section'],
-                        'title': a['title'], 'ordinal': i, 'section_ordinal': c['section_ordinal'],
-                        'heading': heading, 'words': c['word_count'], 'text': prefix + plain})
-    return out
+    """The site's own passage cutting (app/passages.py), so the evaluation and the site cannot drift apart."""
+    return encode._app('passages').passages_of(pages)
 
 
 def _h(text):

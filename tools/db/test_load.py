@@ -745,6 +745,73 @@ def check_ledger_rows(test, file_text):
     return got
 
 
+class Redaction(LoaderTest):
+    """A redacted text (content store step 4, design section 10) leaves the warehouse whether its page is still in
+    the source (blanked) or a fix commit removed it (retired): page text, sections, passages, links, tags,
+    citations and the text of works nothing else cites. Loads are keyed by the suppression version."""
+
+    def setUp(self):
+        super().setUp()
+        self.repo.write('ir-one', REFS + BOOK + '\nSee [[alpha]].\n', tags='x', summary='Secret summary.')
+        self.repo.write('ir-two', REFS_2)
+        self.repo.commit('Add pages with references')
+        self.digest = hashlib.sha256((self.repo.root / 'app' / 'content' / 'wiki' / 'ir-one.md').read_bytes()).hexdigest()
+        self.load()
+        self.page_id = page('ir-one')[0]
+        self.book = one("SELECT work_key FROM bib.work WHERE container_type = 'book'")
+        self.assertIsNotNone(self.book)
+
+    def redact(self, version=1):
+        (self.repo.root / 'app' / 'content' / 'suppressed.json').write_text(
+            '{"format": 1, "version": %d, "hashes": ["%s"]}' % (version, self.digest), encoding='utf-8')
+
+    def assert_scrubbed(self, status):
+        self.assertEqual(rows('SELECT title, summary, word_count, publication_status FROM content.page '
+                              'WHERE page_id = :p', p=self.page_id), [(load.WL.REDACTED_TITLE, None, 0, status)])
+        for table, col in (('content.section', 'page_id'), ('content.passage', 'page_id'),
+                           ('content.link', 'from_page_id'), ('content.page_tag', 'page_id'),
+                           ('bib.citation', 'page_id'), ('bib.note_source', 'page_id')):
+            self.assertEqual(one(f'SELECT COUNT(*) FROM {table} WHERE {col} = :p', p=self.page_id), 0, table)
+        # The book only this page cited: retired, its text gone, its key kept.
+        self.assertEqual(rows('SELECT title, container, publication_status FROM bib.work WHERE work_key = :k',
+                              k=self.book), [(load.WL.REDACTED_TITLE, None, 'retired')])
+        self.assertEqual(one('SELECT COUNT(*) FROM bib.work_author a JOIN bib.work w ON w.work_id = a.work_id '
+                             'WHERE w.work_key = :k', k=self.book), 0)
+        # The papers the other page cites keep everything.
+        self.assertEqual(one("SELECT COUNT(*) FROM bib.work WHERE publication_status = 'active' "
+                             "AND title <> :t AND title <> ''", t=load.WL.REDACTED_TITLE), 2)
+        self.assertGreater(one("SELECT COUNT(*) FROM bib.citation c JOIN content.page p ON p.page_id = c.page_id "
+                               "WHERE p.slug = 'ir-two'"), 0)
+        self.assertEqual(last_load()[0], 'succeeded')
+        self.assertEqual(one('SELECT TOP 1 parser_version FROM meta.[load] ORDER BY load_id DESC')[-3:], ' s1')
+
+    def test_a_redacted_page_still_in_the_source_is_blanked(self):
+        self.redact()
+        self.load()
+        self.assert_scrubbed('active')
+        before = snapshot()
+        self.load()
+        self.assertEqual(snapshot(), before)    # a second load changes nothing
+
+    def test_a_redacted_page_a_fix_commit_removed_is_scrubbed(self):
+        self.repo.remove('ir-one')
+        self.repo.commit('Remove the redacted page', retire=['ir-one'])
+        self.redact()
+        self.load(allow_mass_retire=True)
+        self.assert_scrubbed('retired')
+
+    def test_a_redaction_reloads_the_same_commit_at_startup(self):
+        path = Path(tempfile.mkdtemp(prefix='omni-snap-')) / 'snapshot.json.gz'
+        self.addCleanup(shutil.rmtree, path.parent)
+        head, rows_ = load.build_snapshot(self.repo.root, 'HEAD', say=lambda *a: None)
+        load.WL.write_snapshot(path, head, rows_)
+        self.assertEqual(load.WL.autoload(ENGINE, path), ('already loaded', None))
+        with self.assertLogs(load.WL.log):
+            status, _ = load.WL.autoload(ENGINE, path, suppression=lambda: (1, frozenset([self.digest])))
+        self.assertEqual(status, 'loaded')
+        self.assert_scrubbed('active')
+
+
 class Ledger(LoaderTest):
     def setUp(self):
         super().setUp()

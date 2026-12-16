@@ -21,7 +21,7 @@ through the snapshot format in memory. A reconciling load (docs/design/warehouse
    never leak in. Pages are parsed by the site's own loader (app/wiki.py), so the warehouse and the site
    cannot disagree. Identity comes from app/content/pages.lock.json at that commit; history from
    `git log --follow` per file, with a merge counted where its text of the page matches neither parent
-   (file_history). Passages are cut by tools/db/chunker.py. The bibliography is built by the
+   (file_history). Passages are cut by app/chunker.py. The bibliography is built by the
    site's own module (app/bibliography.py) from the same pages; the review ledger is read from
    docs/review-ledger.tsv at the same commit, and the search queries and judgments from tools/search/ (the
    query files, eval/judgment-sets.tsv, eval/qrels.tsv and the judging notes). Everything is validated
@@ -649,11 +649,36 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
     return WL.header(sha, parser_version(), schema_version(repo, sha), rows), rows
 
 
-def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say):
+def suppression_record(repo=REPO, path=None, environ=None):
+    """(version, hashes) the load refuses (app/warehouse_load.py, without_redacted): the record file `path`, else the
+    repository's git mirror, united with the authoritative blob record when a store is configured (STORE_SAS_URL or
+    STORE_DIR in the environment; tools/redact.py records there). Raises LoadError when either cannot be read."""
+    import os
+    environ = os.environ if environ is None else environ
+    sup, _ = _app_module('suppression')
+    record = WL.suppressed_hashes(Path(path) if path else Path(repo) / 'app' / 'content' / 'suppressed.json')
+    if environ.get('STORE_SAS_URL') or environ.get('STORE_DIR'):
+        BP, _ = _app_module('blob_provider')
+        try:
+            store = BP.store_from_environ(environ)
+            data = store.get(BP.RECORD)[0] if store is not None else None
+            blob = sup.parse(data, BP.RECORD) if data is not None else None
+        except (OSError, ValueError) as e:   # never the URL in the message
+            raise LoadError(f'the blob suppression record cannot be read ({type(e).__name__})') from None
+        if blob is not None:
+            record = sup.cover(record, blob)
+    return record
+
+
+def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None):
+    # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
+    # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
+    version, suppressed = record if record is not None else suppression_record(repo)
     with WL.applock(eng, WL.LOCAL_LOCK_WAIT_MS) as got:
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
-        return WL.run(eng, sha, pv, source, allow_mass_retire, fail_hook, say)
+        return WL.run(eng, sha, WL.keyed(pv, version), source, allow_mass_retire, fail_hook, say,
+                      suppressed=suppressed)
 
 
 def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False):
@@ -665,7 +690,7 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
     def source():
         head, rows = build_snapshot(repo, sha, say)
         return WL.read_snapshot_bytes(WL.snapshot_bytes(head, rows))[1]
-    return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say)
+    return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say, repo=repo)
 
 
 def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
@@ -684,11 +709,19 @@ def main(argv=None):
                     help=f'allow a load to retire more than {RETIRE_LIMIT * 100:.0f}%% of the active pages')
     ap.add_argument('--snapshot', metavar='FILE', help='parse only: write the snapshot to FILE (no database)')
     ap.add_argument('--from-snapshot', metavar='FILE', help='apply the snapshot in FILE instead of parsing')
+    ap.add_argument('--suppressed', metavar='FILE',
+                    help="the suppression record whose pages' text is left out (default: the repository's mirror, "
+                         'with the blob record when a store is configured)')
     args = ap.parse_args(argv)
     try:
         if args.snapshot:
             t0 = time.perf_counter()
             head, rows = build_snapshot(args.repo, args.commit)
+            # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
+            rows, gone = WL.without_redacted(rows, suppression_record(args.repo, args.suppressed)[1])
+            if gone:
+                head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows)   # counts
+                print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '
                   f'in {args.snapshot}: {size // 1024} KB, {time.perf_counter() - t0:.1f} s')

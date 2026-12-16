@@ -79,6 +79,60 @@ if searcher.hybrid:
     r = broken.search('how do search engines use links between pages')
     check('an encoder error answers that query with BM25F', r['ranking'] == 'bm25f' and r['hits'])
 
+# ---- the builder's vectors for a published content state (app/dense.py build_vectors) -------------------
+if searcher.hybrid:
+    import numpy as np
+    with np.load(dense.VECTORS_PATH, allow_pickle=False) as z:
+        check('the deploy\'s vectors keep each passage\'s text hash', 'keys' in z.files and len(z['keys']) == len(z['vectors']))
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / 'vectors.npz'
+        info = dense.build_vectors(wiki.all(), out, sources=[dense.VECTORS_PATH])
+        check(f"unchanged pages: every vector reused ({info['encoded']} encoded)", info['encoded'] == 0)
+        with np.load(out) as a, np.load(dense.VECTORS_PATH) as b:
+            check('reused vectors are the deploy\'s, in order', np.array_equal(a['vectors'], b['vectors'])
+                  and list(a['pids']) == list(b['pids']))
+        edited = [dict(a, body=a['body'] + '\n\nA new closing paragraph about reciprocal rank fusion.')
+                  if a['slug'] == 'pagerank' else a for a in wiki.all()]
+        added = dict(next(a for a in wiki.all() if a['slug'] == 'pagerank'), slug='new-test-page',
+                     title='A new test page', body='A page that did not exist, about query likelihood models.',
+                     html='<p>A page that did not exist, about query likelihood models.</p>')
+        info = dense.build_vectors(edited + [added], out, sources=[dense.VECTORS_PATH])
+        check(f"an edit and a new page: only their passages encoded ({info['encoded']})", 0 < info['encoded'] < 6)
+        index = dense.load(edited + [added], path=out)
+        check('the new vectors load for the new pages', index is not None and 'new-test-page' in index.slugs)
+        if index is not None:
+            from app import passages as P
+            mine = [i for i, x in enumerate(index.page_of) if index.slugs[x] == 'new-test-page']
+            text = [q['text'] for q in P.passages_of([added])]
+            check('the new page\'s vector is its passage, encoded', len(mine) == len(text) == 1 and
+                  np.allclose(index.vectors[mine[0]], index.encode(text)[0], atol=1e-5))
+            check('the new page is found by its own words', 'new-test-page' in
+                  [x for x, _ in index.search('A new test page. A page that did not exist', 5)])
+        check('the query encoder is shared between generations', index is not None
+              and index.encoder is searcher.dense.encoder)
+        # Sources that cannot be read or do not fit are skipped; the next one still serves.
+        bad, odd = Path(tmp) / 'bad.npz', Path(tmp) / 'odd.npz'
+        bad.write_bytes(b'PK\x03\x04 not a whole archive')
+        with np.load(dense.VECTORS_PATH, allow_pickle=False) as z:
+            np.savez(odd, recipe=z['recipe'], keys=z['keys'], vectors=z['vectors'][:10])
+        info = dense.build_vectors(wiki.all(), out, sources=[bad, odd, dense.VECTORS_PATH])
+        check(f"a corrupt or misshapen source is skipped ({info['encoded']} encoded)", info['encoded'] == 0)
+        refused = []
+        dense.build_vectors(wiki.all(), out, sources=[dense.VECTORS_PATH], before_encoding=refused.append)
+        check('nothing to encode: the encoder is not asked for', refused == [])
+        try:
+            dense.build_vectors(edited, out, sources=[dense.VECTORS_PATH], deadline=0)
+            check('past its deadline, the build stops', False)
+        except dense.OverBudget:
+            check('past its deadline, the build stops', True)
+        try:
+            def no_room(n):
+                raise dense.OverBudget(f'{n} to encode')
+            dense.build_vectors(edited, out, sources=[dense.VECTORS_PATH], before_encoding=no_room)
+            check('the memory check can refuse before the encoder loads', False)
+        except dense.OverBudget as e:
+            check('the memory check can refuse before the encoder loads', 'to encode' in str(e))
+
 # ---- which queries are fused ---------------------------------------------------------------------------
 check('fusable: plain words', all(hybrid.fusable(q) for q in
       ('how do crawlers find pages', '(1+1)-ES', 'crawl*', 'why (μ,λ) beats (μ+λ)', '(a b) c')))
