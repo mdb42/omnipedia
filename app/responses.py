@@ -139,15 +139,28 @@ def _compress(resp):
 
 
 def _revalidate(resp):
-    """Content responses are revalidated on every use (no-cache) against an ETag of their body, which changes with the
-    generation and with suppression, so a revalidation after a redaction never gets a 304 for what must disappear
-    (docs/design/content-store.md, section 10). Static files and responses that set their own caching keep theirs."""
-    if (request.method not in ('GET', 'HEAD') or resp.status_code != 200 or request.endpoint == 'static'
-            or resp.direct_passthrough or resp.is_streamed or 'Cache-Control' in resp.headers
-            or 'ETag' in resp.headers or resp.headers.get('Content-Encoding')):
+    """Content responses are revalidated on every use (no-cache) against a weak ETag of their body, generation and
+    suppression version, so a revalidation after a redaction never gets a 304 for what must disappear (design,
+    section 10). Weak, because compression gives one content two encodings. Redirects and 410s are revalidated too
+    (a cached redirect or 410 must not outlive a change); 503s are not stored. Static files and responses that set
+    their own caching keep theirs."""
+    if request.endpoint == 'static' or 'Cache-Control' in resp.headers:
         return
+    if resp.status_code in (301, 308, 410):
+        resp.headers['Cache-Control'] = 'no-cache'
+        return
+    if resp.status_code == 503:
+        resp.headers['Cache-Control'] = 'no-store'
+        return
+    if (request.method not in ('GET', 'HEAD') or resp.status_code != 200 or resp.direct_passthrough
+            or resp.is_streamed or 'ETag' in resp.headers or resp.headers.get('Content-Encoding')):
+        return
+    from app.site import site
+    s = site()
+    h = hashlib.sha256(resp.get_data())
+    h.update(f'\0{s.generation if s else ""}\0{s.suppression.version if s and s.suppression else ""}'.encode())
     resp.headers['Cache-Control'] = 'no-cache'
-    resp.add_etag()
+    resp.set_etag(h.hexdigest()[:32], weak=True)
     resp.make_conditional(request)
 
 

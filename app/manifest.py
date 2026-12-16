@@ -100,11 +100,12 @@ def page_sources(root=ROOT):
     return out
 
 
-def build_manifest(root=ROOT, aliases=None, git_commit=None):
+def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
     """The manifest of a working tree (the file provider). aliases: {old slug: current slug} (routes.SLUG_ALIASES)."""
     root = Path(root)
     lock = json.loads(_bytes(root / PAGE_LOCK) or b'{"pages": {}}').get('pages', {})
-    suppression_version, suppressed = _suppression.load(_suppression.record_path(None if root == ROOT else root))
+    suppression_version, suppressed = (suppression_record if suppression_record is not None else
+                                       _suppression.load(_suppression.record_path(None if root == ROOT else root)))
     pages, routes = [], {}
     for section, slug, path in page_sources(root):
         uid = (lock.get(slug) or {}).get('uid')

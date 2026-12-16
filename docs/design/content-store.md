@@ -669,8 +669,8 @@ Each step ships on its own and leaves the site working.
    of 9.4, with recovery). Content changes only by deploy until step 4, so there is no other reconciliation yet.
    3d (`app/suppression.py`): the record's git copy (`app/content/suppressed.json`), its version in the manifest
    (pages marked `redacted`), provenance per page in each generation, and section 10's serving rules (410, 503 with a
-   notice, conservative mode for everything assembled from many pages; `no-cache` and body ETags). Withheld also
-   covers the pages a redacted page links to (their backlinks show its title). The blob record, its 30-second poll,
+   notice, conservative mode for everything assembled from many pages; `no-cache` and ETags). Provenance covers
+   every page whose title a page shows: links, backlinks, topic ancestors and members. The blob record, its 30-second poll,
    `tools/redact.py` and the warehouse loader's refusal come with step 4, where a redaction can arrive without a
    deploy; until then a redaction is a commit (the record, or the record and the fix together). Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests

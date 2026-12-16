@@ -214,7 +214,8 @@ def build(out, cache=None, commit=None, guard=None):
     t0 = time.perf_counter()
     identity = M.build_identity()
     aliases = slug_aliases()
-    manifest = M.build_manifest(aliases=aliases, git_commit=commit)
+    record = S.load()   # once: for the manifest and for what the generation withholds
+    manifest = M.build_manifest(aliases=aliases, git_commit=commit, suppression_record=record)
     state = M.content_state(manifest)
     guard.state.update(content_state=state, build_identity=identity)
     if manifest['compatibility_version'] > M.SUPPORTED_COMPATIBILITY:
@@ -242,8 +243,8 @@ def build(out, cache=None, commit=None, guard=None):
         hashes = {p['slug']: p['source_sha256'] for p in manifest['pages']}
         prov = S.provenance(wiki.articles, hashes)
         (tmp / PROVENANCE).write_text(json.dumps({s: sorted(h) for s, h in sorted(prov.items())}), encoding='utf-8')
-        sup = S.apply(S.load(), wiki.articles, hashes)
-        if M.content_state(M.build_manifest(aliases=aliases, git_commit=commit)) != state:
+        sup = S.apply(record, wiki.articles, hashes)
+        if M.content_state(M.build_manifest(aliases=aliases, git_commit=commit)) != state:   # reads the record again
             print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
             shutil.rmtree(tmp, ignore_errors=True)
             sys.exit(EXIT_CHANGED)

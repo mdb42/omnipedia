@@ -154,11 +154,13 @@ for the owner's own work. Commits before this date have no trailers; history bui
     unavailable). Tests: `tools/test_startup.py`.
   - Suppression (`app/suppression.py`, step 3d): a redaction suppresses an exact text by its source hash, listed in
     `app/content/suppressed.json` (`{"format": 1, "version": N, "hashes": [...]}`, hashes only; no file, nothing
-    suppressed; unreadable fails closed). Each generation records provenance (a page's own hash and each linked page's;
-    `provenance.json` in the generation). A redacted page answers 410, pages that draw on it or that it links to 503,
+    suppressed; unreadable fails closed). Each generation records provenance (a page's own hash and those of every page
+    whose title it shows: links, backlinks, topic ancestors, members; `provenance.json`). A redacted page answers 410,
+    pages whose provenance includes it 503,
     and while any is affected everything assembled from many pages (search, bibliography, listings, home, sitemap,
-    llms.txt, /mcp) answers 503 too; a fix commit that removes the text ends it. Content responses carry
-    `Cache-Control: no-cache` and a body ETag. `/api/version` reports the suppression version. The blob record,
+    llms.txt, /mcp) answers 503 too and instant search is off; a fix commit that removes the text ends it. Content
+    responses carry `Cache-Control: no-cache` and a weak ETag of body, generation and suppression version; the search
+    index caches only privately. `/api/version` reports the suppression version. The blob record,
     `tools/redact.py` and the warehouse's refusal of redacted pages come with step 4. Tests: `tools/test_suppression.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).

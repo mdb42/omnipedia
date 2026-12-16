@@ -3,6 +3,7 @@
     python tools/test_suppression.py
 """
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -18,11 +19,11 @@ from app import routes  # noqa: E402
 from app import site as S  # noqa: E402
 from app import suppression as X  # noqa: E402
 
-H = {k: k * 64 for k in 'abcde'}   # fake source hashes
+H = {k: k * 64 for k in 'abcdefg'}   # fake source hashes
 
 
-def articles(links):
-    return {s: {'slug': s, 'links': set(t)} for s, t in links.items()}
+def articles(links, topics=None):
+    return {s: {'slug': s, 'links': set(t), 'topic': (topics or {}).get(s)} for s, t in links.items()}
 
 
 class Record(unittest.TestCase):
@@ -44,9 +45,19 @@ class Record(unittest.TestCase):
     def test_an_unreadable_record_fails_closed(self):
         for bad in ('{', '[]', {'format': 2, 'version': 1, 'hashes': []}, {'format': 1, 'version': -1, 'hashes': []},
                     {'format': 1, 'version': 1, 'hashes': ['short']}, {'format': 1, 'version': 1, 'hashes': ['A' * 64]},
-                    {'format': 1, 'version': '1', 'hashes': []}, {'format': 1, 'version': 0, 'hashes': [H['a']]}):
+                    {'format': 1, 'version': '1', 'hashes': []}, {'format': 1, 'version': 0, 'hashes': [H['a']]},
+                    {'format': True, 'version': 1, 'hashes': []}, {'format': 1, 'version': True, 'hashes': []}):
             with self.assertRaises(ValueError, msg=bad):
                 X.load(self.write(bad))
+
+    def test_a_link_to_a_missing_record_fails_closed(self):
+        link = self.dir / 'link.json'
+        try:
+            os.symlink(self.dir / 'gone.json', link)
+        except (OSError, NotImplementedError):
+            self.skipTest('no symlinks here')
+        with self.assertRaises(ValueError):
+            X.load(link)
 
     def test_the_manifest_records_the_version_and_marks_the_page(self):
         saved = X.RECORD
@@ -66,19 +77,33 @@ class Provenance(unittest.TestCase):
     ARTS = articles({'a': ['b', 'missing'], 'b': [], 'c': ['a'], 'd': ['c'], 'e': []})
     HASHES = {s: H[s] for s in 'abcde'}
 
-    def test_provenance_is_own_source_and_each_linked_pages(self):
+    def test_provenance_is_own_source_and_each_linked_and_linking_pages(self):
         prov = X.provenance(self.ARTS, self.HASHES)
-        self.assertEqual(prov['a'], {H['a'], H['b']})
-        self.assertEqual(prov['c'], {H['c'], H['a']})
+        self.assertEqual(prov['a'], {H['a'], H['b'], H['c']})
+        self.assertEqual(prov['c'], {H['c'], H['a'], H['d']})
         self.assertEqual(prov['e'], {H['e']})
 
     def test_redacting_a_withholds_what_draws_on_it_and_what_it_names_in_backlinks(self):
         sup = X.apply((1, frozenset([H['a']])), self.ARTS, self.HASHES)
         self.assertEqual(sup.redacted, {'a'})
         self.assertEqual(sup.withheld, {'c', 'b'})   # c shows a's title; b lists a among its backlinks
+        self.assertEqual(X.provenance(self.ARTS, self.HASHES)['b'], {H['b'], H['a']})
         self.assertTrue(sup.active)
         with self.assertRaises(AttributeError):
             sup.version = 2
+
+    def test_the_topic_hierarchy_is_provenance_both_ways(self):
+        # collection f; unit g in f; article e in g (breadcrumb f / g); no [[links]] at all.
+        arts = articles({'e': [], 'f': [], 'g': []}, topics={'e': 'g', 'g': 'f'})
+        hashes = {s: H[s] for s in 'efg'}
+        sup = X.apply((1, frozenset([H['f']])), arts, hashes)   # the collection: in e's and g's breadcrumbs
+        self.assertEqual((sup.redacted, sup.withheld), ({'f'}, {'e', 'g'}))
+        sup = X.apply((1, frozenset([H['e']])), arts, hashes)   # an article: listed on its unit (not the collection)
+        self.assertEqual((sup.redacted, sup.withheld), ({'e'}, {'g'}))
+
+    def test_a_page_without_a_hash_raises(self):
+        with self.assertRaises(ValueError):
+            X.apply((0, frozenset()), self.ARTS, {s: H[s] for s in 'abcd'})
 
     def test_a_record_naming_no_current_text_suppresses_nothing_served(self):
         sup = X.apply((3, frozenset(['f' * 64])), self.ARTS, self.HASHES)
@@ -100,7 +125,11 @@ class Provenance(unittest.TestCase):
         for path in ('/api/version', '/privacy', '/robots.txt'):
             self.assertIsNone(d(path), path)
         self.assertIsNone(d('/static/css/style.css', endpoint='static'))
+        self.assertEqual(d('/wiki/e/'), (503, 'limited'))
         self.assertIsNone(X.decide(X.Suppression(2), '/search', None, {}, self.ARTS))
+        # A generation without a Suppression serves only static files and fixed pages.
+        self.assertEqual(X.decide(None, '/wiki/e', None, {}, self.ARTS), (503, 'limited'))
+        self.assertIsNone(X.decide(None, '/api/version', None, {}, self.ARTS))
 
 
 class Served(unittest.TestCase):
@@ -116,13 +145,15 @@ class Served(unittest.TestCase):
                         if a['type'] == 'article' and any(t in wiki for t in a['links']) and a['backlinks'])
         cls.linker = wiki[cls.slug]['backlinks'][0]['slug']
         cls.linked = next(t for t in sorted(wiki[cls.slug]['links']) if t in wiki)
-        cls.clean = next(s for s, a in sorted(wiki.items()) if s not in (cls.slug, cls.linker, cls.linked)
-                         and cls.slug not in a['links'] and not any(b['slug'] == cls.slug for b in a['backlinks']))
         cls.dir = Path(tempfile.mkdtemp())
         sha = next(p['source_sha256'] for p in man['pages'] if p['slug'] == cls.slug)
         X.RECORD = cls.dir / 'suppressed.json'
         X.RECORD.write_text(json.dumps({'format': 1, 'version': 1, 'hashes': [sha]}))
         cls.site = routes.build_site(environ={'SEARCH_HYBRID': '0'})
+        sup = cls.site.suppression
+        cls.clean = next(s for s, a in sorted(wiki.items()) if a['type'] == 'article'
+                         and s not in sup.withheld | sup.redacted)
+        cls.url = wiki[cls.slug]['url']
         S.activate(cls.site)
         cls.client = app.test_client()
 
@@ -134,24 +165,45 @@ class Served(unittest.TestCase):
 
     def test_the_redacted_page_is_gone_and_its_neighbours_withheld(self):
         self.assertEqual(self.site.suppression.redacted, {self.slug})
-        r = self.client.get(f'/wiki/{self.slug}')
-        self.assertIn(r.status_code, (410,))
+        r = self.client.get(self.url)
+        self.assertEqual(r.status_code, 410)
+        self.assertEqual(r.headers['Cache-Control'], 'no-cache')
         self.assertEqual(self.client.get(f'/api/page/{self.slug}').status_code, 410)
         for s in (self.linker, self.linked):
-            self.assertEqual(self.client.get(f'/api/page/{s}').status_code, 503, s)
+            r = self.client.get(f'/api/page/{s}')
+            self.assertEqual(r.status_code, 503, s)
+            self.assertEqual(r.headers['Cache-Control'], 'no-store')
+            self.assertNotIn(self.slug, r.get_data(as_text=True))
 
     def test_an_unaffected_page_is_served_and_many_page_views_are_not(self):
         section = self.site.wiki.articles[self.clean]['section']
-        self.assertEqual(self.client.get(f'/{section}/{self.clean}').status_code, 200)
+        r = self.client.get(f'/{section}/{self.clean}')
+        self.assertEqual(r.status_code, 200)
+        body = r.get_data(as_text=True)
+        self.assertNotIn(f'href="{self.url}"', body)
+        self.assertNotIn(self.site.index_version, body)   # no instant search while suppression is active
+        self.assertEqual(self.client.get(f'/api/page/{self.clean}?outline=1').status_code, 200)
         for path in ('/', '/search?q=retrieval', '/api/search?q=retrieval', '/sitemap.xml', '/bibliography',
-                     '/llms.txt'):
+                     '/llms.txt', '/search-index.json', f'/search-index.json?v={self.site.index_version}',
+                     '/api/browse', '/bibliography.bib', '/stats', '/academics', '/library'):
             self.assertEqual(self.client.get(path).status_code, 503, path)
+        r = self.client.post('/mcp', json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'})
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.get_json()['error'], 'temporarily limited')
+        self.assertEqual(self.client.head(self.url).status_code, 410)
         v = self.client.get('/api/version').get_json()
         self.assertEqual(v['suppression'], 1)
         self.assertEqual(v['generation'], self.site.generation)
 
-    def test_suppression_changes_the_generation(self):
+    def test_suppression_changes_the_generation_and_the_etags(self):
         self.assertNotEqual(self.site.generation, self.saved_site.generation)
+        etag = self.client.get('/privacy').headers['ETag']
+        S.activate(self.saved_site)
+        try:
+            self.assertNotEqual(self.client.get('/privacy').headers['ETag'], etag)
+            self.assertEqual(self.client.get('/privacy', headers={'If-None-Match': etag}).status_code, 200)
+        finally:
+            S.activate(self.site)
 
 
 class Revalidation(unittest.TestCase):
@@ -161,7 +213,15 @@ class Revalidation(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.headers['Cache-Control'], 'no-cache')
         etag = r.headers['ETag']
+        self.assertTrue(etag.startswith('W/'))
         self.assertEqual(c.get('/privacy', headers={'If-None-Match': etag}).status_code, 304)
+        gz = c.get('/privacy', headers={'Accept-Encoding': 'gzip'})
+        self.assertEqual(gz.headers['ETag'], etag)   # weak: the same content in either encoding
+
+    def test_the_search_index_is_cached_only_privately(self):
+        c = app.test_client()
+        v = S.current().index_version
+        self.assertTrue(c.get(f'/search-index.json?v={v}').headers['Cache-Control'].startswith('private'))
 
 
 if __name__ == '__main__':
