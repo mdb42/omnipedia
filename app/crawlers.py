@@ -83,7 +83,8 @@ def _sitemap_bytes(s):
     return out
 
 
-site().memo('sitemap', _sitemap_bytes)   # built at startup, as before, so a problem shows at once
+if site() is not None:   # built at startup, as before, so a problem shows at once (none while unavailable)
+    site().memo('sitemap', _sitemap_bytes)
 
 
 def _bulk_line():
@@ -166,7 +167,8 @@ def _llms(s):
     ])
 
 
-site().memo('llms', _llms)
+if site() is not None:
+    site().memo('llms', _llms)
 
 
 def _text(body):

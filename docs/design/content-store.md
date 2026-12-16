@@ -662,8 +662,11 @@ Each step ships on its own and leaves the site working.
    manifest of the working tree and the three identities (`app/manifest.py`); **3b** the builder program, a separate
    process with the memory watchdog, writing a generation directory the server loads; **3c** the deploy gate,
    startup levels and background reconciliation; **3d** suppression with provenance. The builder (3b) does not yet
-   rebuild the dense passage vectors: until 3c or step 4 does, a page added by a generation is ranked by BM25F alone
-   in the hybrid. Manifests from the working tree; memoized keys; the three
+   rebuild the dense passage vectors: until step 4 does, a page added by a generation is ranked by BM25F alone
+   in the hybrid. 3c with the file provider (`app/startup.py`): the deploy job's builder run is the gate and its
+   output is the shipped generation (level 2 of 9.4, the only level until blob storage); startup loads it strictly;
+   if it is refused, the site serves 503 and runs the builder in the background (the "temporarily unavailable" page
+   of 9.4, with recovery). Content changes only by deploy until step 4, so there is no other reconciliation yet. Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and

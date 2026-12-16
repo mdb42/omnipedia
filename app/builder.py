@@ -181,6 +181,17 @@ def reusable(cache, identity):
     return Path(cache) / RENDER
 
 
+def _rename(src, dst, tries=20):
+    """Rename, retrying briefly on Windows, where a sync client or virus scanner may hold a new file for a moment."""
+    for i in range(tries):
+        try:
+            return src.rename(dst)
+        except PermissionError:
+            if os.name != 'nt' or i == tries - 1:
+                raise
+            time.sleep(0.25)
+
+
 def _remove_leftovers(out):
     for pattern in (f'{out.name}.tmp-*', f'{out.name}.old-*'):
         for p in out.parent.glob(pattern):
@@ -241,12 +252,12 @@ def build(out, cache=None, commit=None, guard=None):
     guard.commit()   # from here the watchdog cannot end the run
     old = out.with_name(f'{out.name}.old-{os.getpid()}')
     if out.exists():
-        out.rename(old)
+        _rename(out, old)
     try:
-        tmp.rename(out)
+        _rename(tmp, out)
     except OSError:
         if old.exists() and not out.exists():
-            old.rename(out)
+            _rename(old, out)
         raise
     shutil.rmtree(old, ignore_errors=True)
     failed_path(out).unlink(missing_ok=True)

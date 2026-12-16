@@ -74,7 +74,8 @@ def _digest_tree(root, rel_dir, exclude=(), skip_names=('__pycache__',)):
     h = hashlib.sha256()
     for p in sorted((base / rel_dir).rglob('*')):
         rel = p.relative_to(base).as_posix()
-        if not p.is_file() or any(part in skip_names for part in p.parts) or p.name.startswith('.'):
+        parts = p.relative_to(base).parts
+        if not p.is_file() or any(part in skip_names or part.startswith('.') for part in parts):
             continue
         if any(rel == e or rel.startswith(e + '/') for e in exclude):
             continue

@@ -142,8 +142,16 @@ for the owner's own work. Commits before this date have no trailers; history bui
     time limit (exit 70/71, `OUT.failed.json`); content above `SUPPORTED_COMPATIBILITY` exits 72; a working tree that
     changes mid-run exits 73. OUT is replaced only by a complete build; `--cache PREV` lends pages only from the same
     build identity. `routes.build_site(generation=OUT)` loads it without rendering, ignores one built by other code,
-    and with `strict=True` raises `GenerationRefused` rather than build in the worker. Not yet wired into deploy or
-    startup (step 3c). Tests: `tools/test_builder.py`.
+    and with `strict=True` raises `GenerationRefused` rather than build in the worker. Tests: `tools/test_builder.py`.
+  - Startup (`app/startup.py`, step 3c): the deploy job runs the builder last (after the dense model, which the build
+    identity hashes) into `app/content/.generation` (gitignored) and ships it; a failed build fails the deploy. Startup
+    loads it with `strict=True`. Refused on App Service (`WEBSITE_SITE_NAME`), the site answers 503 (except
+    `/api/version`, which reports the startup status, static files and the warm-up probe) while the builder runs in a
+    background process (one at a time across processes, by flock) into the local temporary directory, then activates
+    its output; a resource failure (or a kernel kill) for the same content and code is not retried. Locally, a refused
+    generation means an in-process build, as before. `OMNIPEDIA_GENERATION`/`OMNIPEDIA_REBUILT` point startup elsewhere (Dropbox locks a new directory, so the builder's final rename can
+    fail inside this repo on Windows: build outside it). Code must not use `site()` at import (it is None while
+    unavailable). Tests: `tools/test_startup.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

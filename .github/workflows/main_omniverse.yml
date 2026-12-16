@@ -126,6 +126,8 @@ jobs:
         run: python tools/test_manifest.py
       - name: Builder tests (a generation built in its own process; watchdog limits; the server loads it without building)
         run: python tools/test_builder.py
+      - name: Startup tests (load the shipped generation; 503 and a background build when it is refused; no retry after a resource failure)
+        run: python tools/test_startup.py
 
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py
@@ -202,8 +204,10 @@ jobs:
           echo "$verdict"
           echo "deploy=${verdict##*deploy=}" >> "$GITHUB_OUTPUT"
 
-      # Startup takes pages and the search index from these caches when they match (app/render_cache.py),
-      # instead of rendering and indexing every page in each worker. The warehouse snapshot is the parse the
+      # Startup loads the shipped generation (app/startup.py), built here by the builder (app/builder.py) as the last
+      # step, after the dense model files it hashes into the build identity: a build that fails fails the deploy (the
+      # deploy gate, docs/design/content-store.md 9.3), and the site never renders or indexes at startup. The
+      # warehouse snapshot is the parse the
       # site applies to Azure SQL at startup, once per commit (app/warehouse_load.py): the parse needs git
       # history and the runners cannot reach the database, while the site can. Built before tools/ and .git go.
       - uses: actions/setup-python@v5
@@ -220,19 +224,21 @@ jobs:
           key: dense-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: dense-
 
-      - name: Build the page dates (sitemap lastmod), the render and search caches the warehouse snapshot and the dense search index
+      - name: Build the page dates (sitemap lastmod), the warehouse snapshot, the dense search index and the generation (the deploy gate)
         if: steps.newest.outputs.deploy == 'yes'
         run: |
           pip install -r requirements.txt
           python app/lastmod.py
-          python -c "from app.render_cache import build; build()"
           git rev-parse HEAD > app/content/.commit   # what /api/version reports
           # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
           python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
           # The dense half of the search; without it the site searches with BM25F alone (app/dense.py).
           DENSE_CACHE=~/.cache/omnipedia-dense python tools/search/dense_build.py || { echo "::warning::no dense search index: the site will search with BM25F alone"; rm -rf app/content/.dense; }
           ls -l app/content/.dense || true
-          ls -l app/content/.lastmod.json app/content/.revisions.json app/content/.render-cache.json.gz app/content/.search-cache.pickle.gz app/content/.bib-parse-cache.json.gz
+          # The deploy gate: every page must build with this code within the builder's memory budget and time limit.
+          python app/builder.py app/content/.generation --commit "$(git rev-parse HEAD)"
+          cat app/content/.generation/generation.json | python -c "import json,sys; m=json.load(sys.stdin); print({k: m[k] for k in ('content_state','build_identity','pages','timings','peak_rss_mb')})"
+          ls -l app/content/.lastmod.json app/content/.revisions.json app/content/.generation
           ls -l app/content/.warehouse-snapshot.json.gz || true
           find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
