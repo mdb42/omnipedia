@@ -7,6 +7,7 @@ from app import lastmod
 from app import manifest
 from app import render_cache
 from app import review_status
+from app import suppression
 from app import warehouse_load
 from app.search import SearchIndex
 from app.site import Site, activate, input_digests, site
@@ -140,7 +141,11 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     test = content_dir is not None
     parse_cache = bib.PARSE_CACHE
     # The content state, hashed before the pages are read (a test directory has none).
-    content_state = None if test else manifest.content_state(manifest.build_manifest(aliases=SLUG_ALIASES))
+    # The manifest, taken before the pages are read: the content state, and each page's source hash for suppression.
+    # The suppression record is read once, for the manifest and for what is withheld (app/suppression.py).
+    record = None if test else suppression.load()
+    man = None if test else manifest.build_manifest(aliases=SLUG_ALIASES, suppression_record=record)
+    content_state = None if test else manifest.content_state(man)
     loaded = False   # whether the generation's caches are used
     if generation is not None:
         gen = Path(generation)
@@ -202,6 +207,11 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         identities={'content_state': content_state,
                     'build_identity': manifest.build_identity(),
                     'compatibility_version': None if test else manifest.compatibility_version()},
+        # What may not be served (app/suppression.py): pages whose provenance includes a redacted text.
+        # (a test directory has no record: nothing suppressed, stated explicitly; None would serve nothing)
+        suppression=suppression.NONE if test else suppression.apply(
+            record, wiki.articles,
+            {p['slug']: p['source_sha256'] for p in man['pages']}),
         inputs=inputs)
 
 
@@ -209,6 +219,32 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
 # (app/startup.py). The hook runs after app/site.py's capture, which create_app() registers first.
 from app import startup  # noqa: E402
 app.before_request(startup.unavailable_response)
+
+
+@app.before_request
+def _suppressed():
+    """Suppression before availability (app/suppression.py): 410 for a redacted page, 503 for a withheld one, and
+    503 for everything assembled from many pages while any page of this generation is affected."""
+    s = site()
+    if s is None:
+        return None
+    decision = suppression.decide(s.suppression, request.path, request.endpoint, SLUG_ALIASES, s.wiki.articles)
+    if decision is None:
+        return None
+    status, kind = decision
+    headers = {'Retry-After': '300'} if status == 503 else {}
+    if request.path.startswith('/api/') or request.path == '/mcp' or request.path.startswith('/mcp/'):
+        return jsonify({'error': {'gone': 'removed', 'withheld': 'temporarily withheld',
+                                  'limited': 'temporarily limited'}[kind]}), status, headers
+    title, message = {
+        'gone': ('Page removed', 'This page has been removed.'),
+        'withheld': ('Temporarily unavailable', 'This page is unavailable while it is revised.'),
+        'limited': ('Temporarily limited', 'This part of the site is unavailable while some pages are revised. '
+                                           'Other articles can still be read.'),
+    }[kind]
+    return render_template('error.html', code=status, title=title, message=message, q=''), status, headers
+
+
 startup.initial(build_site, GenerationRefused, activate)
 
 
@@ -301,7 +337,8 @@ def search_index_json():
     if gz:
         resp.headers['Content-Encoding'] = 'gzip'
     resp.headers['Vary'] = 'Accept-Encoding'
-    resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable' if request.args.get('v') == etag else 'no-cache'
+    # Long-lived only in the browser's own cache (private): a shared cache must not keep an index past a redaction.
+    resp.headers['Cache-Control'] = 'private, max-age=31536000, immutable' if request.args.get('v') == etag else 'no-cache'
     resp.set_etag(etag)
     return resp
 
@@ -309,7 +346,8 @@ def search_index_json():
 @app.context_processor
 def _search_version():
     s = site()
-    return {'search_index_version': s.index_version if s is not None else ''}
+    # No version (no instant search) while suppression is active: the index holds every page's terms and titles.
+    return {'search_index_version': s.index_version if s is not None and not s.suppression.active else ''}
 
 
 @app.route('/wiki/')

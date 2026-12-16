@@ -51,6 +51,7 @@ RENDER = 'render-cache.json.gz'
 SEARCH = 'search-cache.pickle.gz'
 BIBPARSE = 'bib-parse-cache.json.gz'
 META = 'generation.json'
+PROVENANCE = 'provenance.json'   # slug -> the source hashes its artifacts draw on (app/suppression.py)
 EXIT_MEMORY, EXIT_TIME, EXIT_COMPATIBILITY, EXIT_CHANGED = 70, 71, 72, 73
 DEFAULT_BUDGET_MB = 850
 DEFAULT_TIME_LIMIT_S = 1800
@@ -204,6 +205,7 @@ def build(out, cache=None, commit=None, guard=None):
     from app import bibliography as bib
     from app import manifest as M
     from app import render_cache
+    from app import suppression as S
     from app.search import SearchIndex
     from app.wiki import Wiki
 
@@ -212,7 +214,8 @@ def build(out, cache=None, commit=None, guard=None):
     t0 = time.perf_counter()
     identity = M.build_identity()
     aliases = slug_aliases()
-    manifest = M.build_manifest(aliases=aliases, git_commit=commit)
+    record = S.load()   # once: for the manifest and for what the generation withholds
+    manifest = M.build_manifest(aliases=aliases, git_commit=commit, suppression_record=record)
     state = M.content_state(manifest)
     guard.state.update(content_state=state, build_identity=identity)
     if manifest['compatibility_version'] > M.SUPPORTED_COMPATIBILITY:
@@ -237,12 +240,18 @@ def build(out, cache=None, commit=None, guard=None):
         t = time.perf_counter()
         n_entries = bib.write_parse_cache(wiki.articles, tmp / BIBPARSE)
         timings['bibliography_s'] = round(time.perf_counter() - t, 2)
-        if M.content_state(M.build_manifest(aliases=aliases, git_commit=commit)) != state:
+        hashes = {p['slug']: p['source_sha256'] for p in manifest['pages']}
+        prov = S.provenance(wiki.articles, hashes)
+        (tmp / PROVENANCE).write_text(json.dumps({s: sorted(h) for s, h in sorted(prov.items())}), encoding='utf-8')
+        sup = S.apply(record, wiki.articles, hashes)
+        if M.content_state(M.build_manifest(aliases=aliases, git_commit=commit)) != state:   # reads the record again
             print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
             shutil.rmtree(tmp, ignore_errors=True)
             sys.exit(EXIT_CHANGED)
         meta = {'format': FORMAT, 'manifest': manifest, 'content_state': state, 'build_identity': identity,
                 'pages': len(wiki.articles), 'pages_reused': reused, 'bibliography_entries': n_entries,
+                'suppression': {'version': sup.version, 'redacted': sorted(sup.redacted),
+                                'withheld': sorted(sup.withheld)},
                 'timings': timings, 'peak_rss_mb': _peak_mb(), 'built_at': time.time()}
         (tmp / META).write_text(json.dumps(meta, indent=1), encoding='utf-8')
     except BaseException:

@@ -56,6 +56,9 @@ class Builder(unittest.TestCase):
         self.assertEqual(meta['content_state'], M.content_state(M.build_manifest(aliases=routes.SLUG_ALIASES)))
         self.assertEqual(meta['build_identity'], M.build_identity())
         self.assertEqual(meta['pages'], len(meta['manifest']['pages']))
+        self.assertEqual(meta['suppression'], {'version': 0, 'redacted': [], 'withheld': []})
+        prov = json.loads((self.gen / B.PROVENANCE).read_text())
+        self.assertEqual(len(prov), meta['pages'])
         print(f'\n  first build {self.first_s:.0f} s, peak {meta["peak_rss_mb"]} MB, {meta["timings"]}')
 
     def test_a_second_build_reuses_every_page(self):

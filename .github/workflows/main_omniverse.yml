@@ -128,6 +128,8 @@ jobs:
         run: python tools/test_builder.py
       - name: Startup tests (load the shipped generation; 503 and a background build when it is refused; no retry after a resource failure)
         run: python tools/test_startup.py
+      - name: Suppression tests (the record, provenance, 410/503 and conservative mode, revalidation)
+        run: python tools/test_suppression.py
 
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py

@@ -666,7 +666,13 @@ Each step ships on its own and leaves the site working.
    in the hybrid. 3c with the file provider (`app/startup.py`): the deploy job's builder run is the gate and its
    output is the shipped generation (level 2 of 9.4, the only level until blob storage); startup loads it strictly;
    if it is refused, the site serves 503 and runs the builder in the background (the "temporarily unavailable" page
-   of 9.4, with recovery). Content changes only by deploy until step 4, so there is no other reconciliation yet. Manifests from the working tree; memoized keys; the three
+   of 9.4, with recovery). Content changes only by deploy until step 4, so there is no other reconciliation yet.
+   3d (`app/suppression.py`): the record's git copy (`app/content/suppressed.json`), its version in the manifest
+   (pages marked `redacted`), provenance per page in each generation, and section 10's serving rules (410, 503 with a
+   notice, conservative mode for everything assembled from many pages; `no-cache` and ETags). Provenance covers
+   every page whose title a page shows: links, backlinks, topic ancestors and members. The blob record, its 30-second poll,
+   `tools/redact.py` and the warehouse loader's refusal come with step 4, where a redaction can arrive without a
+   deploy; until then a redaction is a commit (the record, or the record and the fix together). Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and
