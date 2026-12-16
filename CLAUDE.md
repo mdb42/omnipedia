@@ -124,6 +124,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `www.omnipedia.tech` (an App Service custom domain with a managed certificate; DNS in Azure DNS) is
     redirected to `omnipedia.tech` before any route runs: 301 for GET/HEAD, 308 otherwise.
     Tests: `tools/test_responses.py`.
+  - Serving state (`app/site.py`, content store step 1): everything derived from content (pages, search, searcher,
+    bibliography, guide, review status, counts) is one immutable `Site`, built by `routes.build_site()` and swapped in
+    with `activate()`. Handlers call `site()`, which returns the generation the request captured at its start;
+    responses carry `X-Content-Generation` and `/api/version` reports it. Artifacts derived on first use go through
+    `Site.memo`. `routes.wiki` and the other old names still resolve to the current generation (tools and tests).
+    Tests: `tools/test_site.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

@@ -179,7 +179,10 @@ class ErrorPages(unittest.TestCase):
 
 class Version(unittest.TestCase):
     def test_reports_the_deployed_commit(self):
-        self.assertEqual(client.get('/api/version').get_json(), {'commit': responses.COMMIT})
+        r = client.get('/api/version')
+        self.assertEqual(r.get_json()['commit'], responses.COMMIT)
+        # and the generation serving the request (app/site.py), the same as its header
+        self.assertEqual(r.get_json()['generation'], r.headers['X-Content-Generation'])
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / '.commit'

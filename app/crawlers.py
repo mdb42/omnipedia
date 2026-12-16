@@ -15,7 +15,8 @@ from flask import Response
 from app import app
 from app import bibliography as bib
 from app import lastmod
-from app.routes import COURSES, SITE, bibliography, wiki
+from app.routes import COURSES, SITE
+from app.site import site
 
 # The bulk download (tools/storage/export_dump.py), once it is published; None until then.
 BULK_DOWNLOAD_URL = 'https://omnipediastorage0.blob.core.windows.net/datasets/omnipedia/latest/README.md'
@@ -32,17 +33,18 @@ DISALLOW = (
     '/bibliography/*.bib$',  # one work as BibLaTeX: the same record as its page
 )
 
-_DATES = lastmod.load()
 SITEMAP_LIMIT = 50000  # URLs per sitemap file (sitemaps.org); the site has far fewer
 
 
-def _date(*paths):
-    found = [_DATES[p] for p in paths if p in _DATES]
-    return max(found) if found else None
+def sitemap_entries(gen=None):
+    """[(absolute URL, lastmod or None)] for every public page of a generation (by default the request's)."""
+    gen = gen or site()
+    dates = gen.dates or {}
 
+    def _date(*paths):
+        found = [dates[p] for p in paths if p in dates]
+        return max(found) if found else None
 
-def sitemap_entries():
-    """[(absolute URL, lastmod or None)] for every public page."""
     t = 'app/templates/'
     pages = [('/', _date(t + 'index.html')),
              ('/academics', _date(t + 'academics/index.html')),
@@ -54,13 +56,13 @@ def sitemap_entries():
              ('/contact', _date(t + 'contact.html'))]
     pages += [(f"/academics/{c['slug']}", _date(f"{t}academics/{c['slug']}.html", t + 'academics/_course.html'))
               for c in COURSES]
-    articles = sorted(wiki.articles.values(), key=lambda a: a['url'])
+    articles = sorted(gen.wiki.articles.values(), key=lambda a: a['url'])
     pages += [(a['url'], _date(lastmod.source_path(a))) for a in articles]
-    if bibliography is not None:
+    if gen.bibliography is not None:
         # A work page is made from the References sections of the pages citing it.
         pages += [(f"/bibliography/{w['id']}",
-                   _date(*(lastmod.source_path(wiki.get(s)) for s in w['citing_pages'] if wiki.get(s))))
-                  for w in sorted(bibliography.works.values(), key=lambda w: w['id'])
+                   _date(*(lastmod.source_path(gen.wiki.get(s)) for s in w['citing_pages'] if gen.wiki.get(s))))
+                  for w in sorted(gen.bibliography.works.values(), key=lambda w: w['id'])
                   if bib.work_is_indexable(w)]
     return [(SITE + path, date) for path, date in pages]
 
@@ -74,8 +76,14 @@ def sitemap_xml(entries):
     return '\n'.join(lines) + '\n'
 
 
-_SITEMAP = sitemap_xml(sitemap_entries()[:SITEMAP_LIMIT]).encode('utf-8')
-assert len(_SITEMAP) < 50 * 1024 * 1024, 'sitemap over 50 MB: split it with a sitemap index'
+def _sitemap_bytes(s):
+    """The sitemap of one generation (memoized on its Site)."""
+    out = sitemap_xml(sitemap_entries(s)[:SITEMAP_LIMIT]).encode('utf-8')
+    assert len(out) < 50 * 1024 * 1024, 'sitemap over 50 MB: split it with a sitemap index'
+    return out
+
+
+site().memo('sitemap', _sitemap_bytes)   # built at startup, as before, so a problem shows at once
 
 
 def _bulk_line():
@@ -102,58 +110,63 @@ ROBOTS = '\n'.join([
 ])
 
 
-def _count(section, kind=None):
-    return sum(1 for a in wiki.articles.values() if a['section'] == section and (kind is None or a['type'] == kind))
+def _count(s, section, kind=None):
+    return sum(1 for a in s.wiki.articles.values() if a['section'] == section and (kind is None or a['type'] == kind))
 
 
-LLMS = '\n'.join([
-    '# omnipedia.tech',
-    '',
-    '> A personal research site: academic articles on information retrieval, evolutionary computing, '
-    'applied statistics and abstract algebra; library articles on machine learning research, '
-    'mostly papers from Anthropic; and a bibliography of every work the pages cite.',
-    '',
-    'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
-    'Every page lists its references; bibliography records say whether each work was verified against an '
-    'open index.',
-    '',
-    f"License: text is [CC BY 4.0]({LICENSE_URL}) unless noted; credit omnipedia.tech and link the page. "
-    "Quotations and figures from cited works remain their authors'; bibliography metadata is factual.",
-    '',
-    '## Content',
-    '',
-    f'- [Academics]({SITE}/academics): the courses, each with a topic outline linking to the wiki',
-    f'- [Wiki]({SITE}/wiki/): {_count("wiki")} academic articles and topic pages',
-    f'- [Library]({SITE}/library): {_count("library")} library articles and collection pages',
-    f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
-    f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
-    f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
-    '',
-    '## API',
-    '',
-    f'- [OpenAPI description]({SITE}/openapi.json): the JSON API for tool use',
-    f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&section=wiki|library&limit=` returns ranked '
-    'pages with their best passages',
-    f'- [Read a page]({SITE}/api/page/pagerank?outline=1): `/api/page/<slug>?outline=1` gives its sections, '
-    '`?section=<index>` one section, `?offset=&max_chars=` the page section by section; the slug is the last part '
-    'of its URL',
-    f'- [Browse]({SITE}/api/browse/site): `/api/browse/<slug>` gives the courses and collections (`site`), a '
-    "course's topics, a topic's or unit's pages in reading order, or an article's links",
-    f'- [Bibliography]({SITE}/api/bibliography): `/api/bibliography` lists works; `/api/work/<id>` gives one with '
-    'CSL-JSON and BibLaTeX',
-    f'- MCP server: `{SITE}/mcp` (Streamable HTTP, no authentication) offers the same as tools: search, fetch, '
-    'browse, page_outline, read_section, find_works, read_work',
-    '',
-    '## Bulk download',
-    '',
-    '- ' + _bulk_line(),
-    '',
-    '## Optional',
-    '',
-    f'- [Privacy]({SITE}/privacy): what the API and the site record',
-    f'- [Contact]({SITE}/contact)',
-    '',
-])
+def _llms(s):
+    """llms.txt for one generation (its page counts), memoized on its Site."""
+    return '\n'.join([
+        '# omnipedia.tech',
+        '',
+        '> A personal research site: academic articles on information retrieval, evolutionary computing, '
+        'applied statistics and abstract algebra; library articles on machine learning research, '
+        'mostly papers from Anthropic; and a bibliography of every work the pages cite.',
+        '',
+        'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
+        'Every page lists its references; bibliography records say whether each work was verified against an '
+        'open index.',
+        '',
+        f"License: text is [CC BY 4.0]({LICENSE_URL}) unless noted; credit omnipedia.tech and link the page. "
+        "Quotations and figures from cited works remain their authors'; bibliography metadata is factual.",
+        '',
+        '## Content',
+        '',
+        f'- [Academics]({SITE}/academics): the courses, each with a topic outline linking to the wiki',
+        f'- [Wiki]({SITE}/wiki/): {_count(s, "wiki")} academic articles and topic pages',
+        f'- [Library]({SITE}/library): {_count(s, "library")} library articles and collection pages',
+        f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
+        f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
+        f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
+        '',
+        '## API',
+        '',
+        f'- [OpenAPI description]({SITE}/openapi.json): the JSON API for tool use',
+        f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&section=wiki|library&limit=` returns ranked '
+        'pages with their best passages',
+        f'- [Read a page]({SITE}/api/page/pagerank?outline=1): `/api/page/<slug>?outline=1` gives its sections, '
+        '`?section=<index>` one section, `?offset=&max_chars=` the page section by section; the slug is the last part '
+        'of its URL',
+        f'- [Browse]({SITE}/api/browse/site): `/api/browse/<slug>` gives the courses and collections (`site`), a '
+        "course's topics, a topic's or unit's pages in reading order, or an article's links",
+        f'- [Bibliography]({SITE}/api/bibliography): `/api/bibliography` lists works; `/api/work/<id>` gives one with '
+        'CSL-JSON and BibLaTeX',
+        f'- MCP server: `{SITE}/mcp` (Streamable HTTP, no authentication) offers the same as tools: search, fetch, '
+        'browse, page_outline, read_section, find_works, read_work',
+        '',
+        '## Bulk download',
+        '',
+        '- ' + _bulk_line(),
+        '',
+        '## Optional',
+        '',
+        f'- [Privacy]({SITE}/privacy): what the API and the site record',
+        f'- [Contact]({SITE}/contact)',
+        '',
+    ])
+
+
+site().memo('llms', _llms)
 
 
 def _text(body):
@@ -169,9 +182,9 @@ def robots_txt():
 
 @app.route('/llms.txt')
 def llms_txt():
-    return _text(LLMS)
+    return _text(site().memo('llms', _llms))
 
 
 @app.route('/sitemap.xml')
 def sitemap():
-    return Response(_SITEMAP, mimetype='application/xml')
+    return Response(site().memo('sitemap', _sitemap_bytes), mimetype='application/xml')

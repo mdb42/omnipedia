@@ -230,8 +230,9 @@ class FailSoft(unittest.TestCase):
             before = str(articles['okapi-bm25']['html'])
             self.assertIsNone(B.build(articles, overrides_path=p))
             self.assertEqual(str(articles['okapi-bm25']['html']), before)
-        saved = routes.bibliography
-        routes.bibliography = None
+        from app import site as S
+        saved = S.current()
+        S.activate(saved.replace(bibliography=None))
         try:
             r = client.get('/bibliography')
             self.assertEqual(r.status_code, 503)
@@ -239,7 +240,7 @@ class FailSoft(unittest.TestCase):
             self.assertEqual(client.get('/api/bibliography').status_code, 503)
             self.assertEqual(client.get('/wiki/okapi-bm25').status_code, 200)
         finally:
-            routes.bibliography = saved
+            S.activate(saved)
 
 
 class Golden(unittest.TestCase):
