@@ -25,10 +25,16 @@ from app import startup  # noqa: E402
 from app.tree import REPO, Tree  # noqa: E402
 
 
+class FakeSuppression:
+    def __init__(self, version):
+        self.version = version
+
+
 class FakeSite:
-    def __init__(self, state):
+    def __init__(self, state, suppression=0):
         self.identities = {'content_state': state}
         self.generation = 'f' * 64
+        self.suppression = FakeSuppression(suppression)
 
 
 def edited_copy(directory, slug_marker):
@@ -51,20 +57,53 @@ class Once(unittest.TestCase):
         self.store = BP.DirStore(self.dir / 'store')
         self.work = self.dir / 'work'
         RC._backoff.clear()
-        RC._active['dir'] = None
+        RC._skipped.clear()
+        RC._active.update(dir=None, tree=None, gen_name=None, previous=set(), depth=None)
         saved = dict(startup.state)
         self.addCleanup(startup.state.update, saved)
         startup.state['status'] = 'loaded'
 
-    def publish(self, man, commit='a' * 40, files=None):
-        BP.publish(self.store, files or {}, man, commit, log=lambda m: None)
+    def publish(self, man, commit='a' * 40, files=None, depth=None):
+        BP.publish(self.store, files or {}, man, commit, log=lambda m: None, commit_depth=depth)
         return BP.read_pointer(self.store)[0]
 
-    def once(self, site, rebuild=None):
+    def once(self, site, rebuild=None, deployed_depth=-1):
         activated = []
         out = RC.once(self.store, routes.build_site, routes.GenerationRefused, activated.append, lambda: site,
-                      work=self.work, rebuild=rebuild)
+                      work=self.work, rebuild=rebuild, lock=self.dir / 'build.lock', deployed_depth=deployed_depth)
         return out, activated
+
+    def test_never_behind_the_deploy_or_the_suppression_record(self):
+        ptr = self.publish({'format': 1, 'pages': [], 'compatibility_version': 1}, depth=10)
+        never = lambda *a, **k: self.fail('built')   # noqa: E731
+        self.assertEqual(self.once(FakeSite('x'), rebuild=never, deployed_depth=11)[0], 'behind')
+        self.assertEqual(RC.state['status'], 'behind')
+        self.assertEqual(self.once(FakeSite(ptr['content_state']), deployed_depth=11)[0], 'current')   # same content
+        self.publish({'format': 1, 'pages': [], 'compatibility_version': 1, 'suppression': 1}, commit='b' * 40)
+        self.assertEqual(self.once(FakeSite('x'), rebuild=never, deployed_depth=11)[0], 'behind')   # no depth
+        self.assertEqual(self.once(FakeSite('x', suppression=2), rebuild=never)[0], 'behind')
+
+        def ok(*a, **k):
+            return True
+        self.publish({'format': 1, 'pages': [], 'compatibility_version': 1, 'suppression': 2}, commit='c' * 40,
+                     depth=12)
+        self.assertEqual(self.once(FakeSite('x', suppression=2), rebuild=ok, deployed_depth=11)[0], 'activated')
+        self.assertEqual(RC._active['depth'], 12)
+        self.publish({'format': 1, 'pages': [], 'compatibility_version': 1, 'y': 1}, commit='d' * 40, depth=11)
+        self.assertEqual(self.once(FakeSite('x'), rebuild=never, deployed_depth=11)[0], 'behind')   # behind 12
+
+    def test_prune_keeps_the_active_and_previous_states_and_recent_failure_records(self):
+        self.work.mkdir(parents=True)
+        for name in ('tree-a', 'gen-a', 'tree-b', 'gen-b', 'tree-c', 'gen-c', 'tree-x.tmp-1', 'gen-x.tmp-2'):
+            (self.work / name).mkdir()
+        (self.work / 'gen-f.failed.json').write_text('{}')
+        RC._active.update(tree='tree-b', gen_name='gen-b', previous={'tree-a', 'gen-a'})
+        RC._prune(self.work, keep={'tree-n', 'gen-n'})
+        self.assertEqual(sorted(p.name for p in self.work.iterdir()),
+                         ['gen-a', 'gen-b', 'gen-f.failed.json', 'tree-a', 'tree-b'])
+
+    def test_the_build_lock_is_startups(self):
+        self.assertEqual(startup.build_lock(), startup.REBUILT.with_name(startup.REBUILT.name + '.lock'))
 
     def test_no_pointer_and_a_current_site(self):
         self.assertEqual(self.once(FakeSite('x'))[0], 'none')
@@ -75,6 +114,12 @@ class Once(unittest.TestCase):
     def test_content_needing_newer_code_waits_for_a_deploy(self):
         self.publish({'format': 1, 'pages': [], 'compatibility_version': M.SUPPORTED_COMPATIBILITY + 1})
         self.assertEqual(self.once(FakeSite('x'), rebuild=lambda *a, **k: self.fail('built'))[0], 'incompatible')
+        reads = []
+        real = BP.read_published
+        BP.read_published = lambda *a: reads.append(1) or real(*a)
+        self.addCleanup(setattr, BP, 'read_published', real)
+        self.assertEqual(self.once(FakeSite('x'))[0], 'incompatible')
+        self.assertEqual(reads, [])   # not downloaded again every 30 s
 
     def test_startups_own_rebuild_goes_first(self):
         self.publish({'format': 1, 'pages': []})
@@ -91,7 +136,8 @@ class Once(unittest.TestCase):
             return False
         out, act = self.once(FakeSite('x'), rebuild=failing)
         self.assertEqual((out, act, len(calls)), ('failed', [], 1))
-        self.assertTrue((calls[0] / M.PUBLISHED).exists())   # the tree was materialized
+        self.assertEqual(calls[0].name, f'tree-{BP.read_pointer(self.store)[0]["content_state"][:16]}')
+        self.assertFalse(calls[0].exists())   # a tree that failed is materialized again next time
         self.assertEqual(self.once(FakeSite('x'), rebuild=failing)[0], 'waiting')
         self.assertEqual(len(calls), 1)
 
@@ -110,6 +156,16 @@ class Once(unittest.TestCase):
             'build_identity': M.build_identity()}))
         self.assertEqual(self.once(FakeSite('x'), rebuild=lambda *a, **k: self.fail('built'))[0], 'failed')
         self.assertFalse(any(p.name.startswith('tree-') for p in self.work.iterdir()))
+
+    def test_a_timeout_is_recorded_and_not_retried(self):
+        rebuilt = self.dir / 'gen'
+
+        def hang(cmd, timeout, pass_fds):
+            raise subprocess.TimeoutExpired(cmd, timeout)
+        ok = startup.rebuild(routes.build_site, routes.GenerationRefused, lambda s: None, rebuilt=rebuilt,
+                             run=hang, identities=('s' * 64, 'b' * 64), status=lambda *a: None)
+        self.assertFalse(ok)
+        self.assertEqual(startup.failed_before(rebuilt, 's' * 64, 'b' * 64)['reason'], 'time')
 
 
 class EndToEnd(unittest.TestCase):
@@ -132,7 +188,8 @@ from app import app, reconcile
 from app.site import current
 c = app.test_client()
 before = '{marker}' in c.get('/wiki/{slug}').get_data(as_text=True)
-while time.time() - t < 900 and current().identities['content_state'] != '{ptr["content_state"]}':
+while time.time() - t < 900 and (current().identities['content_state'] != '{ptr["content_state"]}'
+                                 or reconcile.state['status'] != 'current'):   # activated, then reported
     time.sleep(1)
 r = c.get('/wiki/{slug}')
 v = c.get('/api/version').get_json()

@@ -137,22 +137,30 @@ PUBLISHED = 'manifest.json'   # in a tree materialized from the blob provider (a
 
 
 def for_tree(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
-    """The manifest a build of `root` uses: the published one in a materialized tree (checked against the tree's
-    files: every page present with its hash, no other page, the same suppression version), else one built from
-    the working tree. Raises ValueError when a materialized tree does not match its manifest."""
+    """The manifest a build of `root` uses: the published one in a materialized tree, else one built from the working
+    tree. A materialized tree is checked against its manifest by building the manifest of its files again: the pages
+    (hash, uid from the page lock, publication status), the review files, the bibliography's files, the compatibility
+    version and the suppression version must all match. Not compared: the provider fields, `routes` (they include the
+    code's slug aliases, which may differ by a deploy) and `assets` (figures come with the deploy, not the tree).
+    Raises ValueError when a materialized tree does not match its manifest."""
     published = Path(root) / PUBLISHED
+    built = build_manifest(root, aliases=aliases, git_commit=git_commit, suppression_record=suppression_record)
     if not published.exists():
-        return build_manifest(root, aliases=aliases, git_commit=git_commit, suppression_record=suppression_record)
+        return built
     man = json.loads(published.read_text(encoding='utf-8'))
-    want = {(p['section'], p['slug']): p['source_sha256'] for p in man['pages']}
-    have = {(section, slug): sha256(_bytes(path)) for section, slug, path in page_sources(root)}
-    if want != have:
-        diff = sorted(set(want.items()) ^ set(have.items()))[:3]
-        raise ValueError(f'tree {root} does not match its published manifest (e.g. {diff})')
-    if suppression_record is not None and suppression_record[0] != man.get('suppression'):
-        raise ValueError(f'tree {root}: suppression record version {suppression_record[0]} but the manifest says '
-                         f'{man.get("suppression")}')
+    for field in TREE_CHECKED:
+        if man.get(field) != built.get(field):
+            if field == 'pages':
+                want = {json.dumps(p, sort_keys=True) for p in man.get('pages') or []}
+                have = {json.dumps(p, sort_keys=True) for p in built['pages']}
+                detail = sorted(want ^ have)[:2]
+            else:
+                detail = [man.get(field), built.get(field)]
+            raise ValueError(f'tree {root} does not match its published manifest in {field!r} (e.g. {detail})')
     return man
+
+
+TREE_CHECKED = ('format', 'pages', 'reviews', 'bibliography', 'compatibility_version', 'suppression')
 
 
 def content_state(manifest):

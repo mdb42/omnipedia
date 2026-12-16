@@ -33,9 +33,14 @@ def git(*args):
 
 
 def is_ancestor(a, b):
-    r = git('merge-base', '--is-ancestor', a, b)
-    if r.returncode in (0, 1):
-        return r.returncode == 0
+    """Whether commit a is an ancestor of b. A commit this checkout lacks (a later run published it after this one
+    checked out) is fetched once before giving up."""
+    for attempt in (0, 1):
+        r = git('merge-base', '--is-ancestor', a, b)
+        if r.returncode in (0, 1):
+            return r.returncode == 0
+        if attempt == 0:
+            git('fetch', '--quiet', 'origin', 'main')
     raise RuntimeError(f'git cannot compare {a[:12]} and {b[:12]} (fetch more history): {r.stderr.strip()[:200]}')
 
 
@@ -69,10 +74,18 @@ def main(argv=None):
     if len(head) != 40:
         print('publish: not in a git checkout', file=sys.stderr)
         return 2
+    depth = git('rev-list', '--count', '--first-parent', 'HEAD').stdout.strip()
+    if not depth.isdigit():
+        print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
+        return 2
     if not args.skip_dates:
         lastmod.build(REPO.lastmod, ROOT, REPO.revisions)
-    record = suppression.load(REPO.suppression)   # raises if unreadable: nothing is published
-    man = M.build_manifest(ROOT, aliases=slug_aliases(), git_commit=head, suppression_record=record)
+    try:
+        record = suppression.load(REPO.suppression)   # raises if unreadable: nothing is published
+        man = M.build_manifest(ROOT, aliases=slug_aliases(), git_commit=head, suppression_record=record)
+    except Exception as e:   # noqa: BLE001 - a content error: refuse, and the job opens an issue
+        print(f'publish: refused: the content does not parse: {type(e).__name__}: {str(e)[:300]}', file=sys.stderr)
+        return 4
     problems = validate(man)
     if problems:
         for line in problems:
@@ -85,18 +98,22 @@ def main(argv=None):
     if args.store_dir:
         store = BP.DirStore(args.store_dir)
     elif os.environ.get('STORE_SAS_URL'):
-        store = BP.HttpStore(sas_url=os.environ['STORE_SAS_URL'])
+        try:
+            store = BP.HttpStore(sas_url=os.environ['STORE_SAS_URL'])
+        except ValueError as e:   # the message never contains the URL
+            print(f'publish: {e}', file=sys.stderr)
+            return 2
     else:
         print('publish: no store (STORE_SAS_URL or --store-dir)', file=sys.stderr)
         return 2
     for attempt in range(5):
         try:
-            outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor)
+            outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth))
             print(f'publish: {outcome}')
             return 0
         except BP.Conflict:
             print(f'publish: the pointer moved during the run (attempt {attempt + 1}); starting again', file=sys.stderr)
-        except ValueError as e:
+        except BP.HistoryRewritten as e:
             print(f'publish: stopped: {e}', file=sys.stderr)
             return 3
     return 5

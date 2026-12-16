@@ -6,9 +6,11 @@ tip of `main` to a private blob container; instances poll it and build each new 
 Layout of the container:
 
     objects/<sha256>                content-addressed bytes (page sources, the ledger, the lock files, ...)
-    manifests/<content state>.json  {"manifest": <the manifest, app/manifest.py>, "files": {tree path: sha256}}
+    manifests/<sha256>.json         {"manifest": <the manifest, app/manifest.py>, "files": {tree path: sha256}},
+                                    named by the hash of its bytes (a revert to an earlier content state gets its own
+                                    record, with its own commit, dates and state version)
     current.json                    the pointer: {"format", "incarnation", "state_version", "content_state",
-                                    "git_commit", "manifest": "manifests/<content state>.json"}
+                                    "git_commit", "commit_depth", "manifest", "manifest_sha256", "published_at"}
 
 Objects are written first and verified, then the manifest, and last the pointer, with a conditional write (the ETag
 read before), so no instance can read a pointer whose inputs are missing, and two publishers cannot both advance it.
@@ -22,8 +24,10 @@ Stores: DirStore (a local directory, for tests and trials) and HttpStore (Azure 
 the publisher, or an App Service managed identity for instances; standard library only, so production needs no SDK).
 """
 import hashlib
+import http.client
 import json
 import os
+import re
 import shutil
 import time
 import urllib.error
@@ -42,6 +46,13 @@ class Conflict(Exception):
     """A conditional write lost: someone else moved the pointer."""
 
 
+class HistoryRewritten(Exception):
+    """The published commit is not an ancestor of the one to publish."""
+
+
+DIGEST = re.compile(r'[0-9a-f]{64}')
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -49,7 +60,7 @@ def sha256(data):
 # ---- stores ---------------------------------------------------------------------------------------------------
 
 class DirStore:
-    """A store in a local directory. ETags are content hashes; conditional writes are checked under a lock file."""
+    """A store in a local directory (tests and trials; one writer at a time). ETags are content hashes."""
 
     def __init__(self, root):
         self.root = Path(root)
@@ -79,7 +90,7 @@ class DirStore:
             raise Conflict(name)
         if if_match is not None and etag != if_match:
             raise Conflict(name)
-        tmp = p.with_name(p.name + f'.tmp-{os.getpid()}')
+        tmp = p.with_name(p.name + f'.tmp-{os.getpid()}-{os.urandom(4).hex()}')
         tmp.write_bytes(data)
         os.replace(tmp, p)
         return sha256(data)
@@ -96,7 +107,13 @@ class HttpStore:
         self.timeout = timeout
         self._token = None
         if sas_url:
-            parts = urllib.parse.urlsplit(sas_url)
+            # Never echo the URL: it carries the SAS. A pasted secret often ends in a newline.
+            parts = urllib.parse.urlsplit(sas_url.strip())
+            local = parts.scheme == 'http' and parts.hostname in ('127.0.0.1', 'localhost')   # tests
+            if (parts.scheme != 'https' and not local) or not parts.netloc or not parts.query or not parts.path.strip('/'):
+                raise ValueError('the store SAS URL is not https://<account>/<container>?<sas> (not shown)')
+            if any(c.isspace() or ord(c) < 32 for c in sas_url.strip()):
+                raise ValueError('the store SAS URL contains spaces or control characters (not shown)')
             self.base = f'{parts.scheme}://{parts.netloc}{parts.path.rstrip("/")}'
             self.query = parts.query
         else:
@@ -122,14 +139,25 @@ class HttpStore:
         return f'{url}?{self.query}' if self.query else url
 
     def _request(self, method, name, data=None, headers=None):
-        h = {'x-ms-version': self.API_VERSION, **self._auth(), **(headers or {})}
-        req = urllib.request.Request(self._url(name), data=data, method=method, headers=h)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                return r.status, r.read(), r.headers.get('ETag')
-        except urllib.error.HTTPError as e:
-            return e.code, None, None
-        # Never include the URL in a message: it may carry the SAS.
+        """(status, body, etag). Never lets an exception carry the URL (it may hold the SAS): transport errors are
+        re-raised as OSError naming only the method, the blob and the kind of error."""
+        for attempt in (0, 1):
+            try:
+                auth = self._auth()
+            except Exception as e:   # noqa: BLE001 - the token endpoint's URL is not secret, but keep messages flat
+                raise OSError(f'managed identity token: {type(e).__name__}') from None
+            h = {'x-ms-version': self.API_VERSION, **auth, **(headers or {})}
+            try:
+                req = urllib.request.Request(self._url(name), data=data, method=method, headers=h)
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return r.status, r.read(), r.headers.get('ETag')
+            except urllib.error.HTTPError as e:
+                if e.code == 401 and not self.query and attempt == 0:
+                    self._token = None   # revoked or skewed: fetch a fresh token once
+                    continue
+                return e.code, None, None
+            except (urllib.error.URLError, http.client.HTTPException, ValueError, OSError) as e:
+                raise OSError(f'blob {method} {name}: {type(e).__name__}') from None
 
     def get(self, name):
         status, body, etag = self._request('GET', name)
@@ -192,11 +220,18 @@ def read_pointer(store):
 
 
 def read_published(store, ptr):
-    """The published record a pointer names: {"manifest", "files"}, verified against the pointer's content state."""
+    """The published record a pointer names: {"manifest", "files"}, verified byte for byte against the pointer's
+    manifest_sha256 (which covers `files` too) and against its content state."""
     from app import manifest as M
-    data, _ = store.get(ptr['manifest'])
+    name = ptr.get('manifest', '')
+    want = ptr.get('manifest_sha256', '')
+    if not DIGEST.fullmatch(str(want)) or name != f'manifests/{want}.json':
+        raise ValueError('the pointer does not name a manifest by its hash')
+    data, _ = store.get(name)
     if data is None:
-        raise ValueError(f'the pointer names a missing manifest {ptr["manifest"]}')
+        raise ValueError(f'the pointer names a missing manifest {name}')
+    if sha256(data) != want:
+        raise ValueError(f'the manifest {name} does not match its hash')
     pub = json.loads(data)
     if M.content_state(pub['manifest']) != ptr['content_state']:
         raise ValueError('the published manifest does not match the pointer')
@@ -205,11 +240,13 @@ def read_published(store, ptr):
 
 # ---- publishing -----------------------------------------------------------------------------------------------
 
-def publish(store, files, manifest, git_commit, is_ancestor=None, log=print):
+def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None):
     """Publish one tree: files {tree path: bytes}, its manifest (app/manifest.py, provider fields filled here).
     is_ancestor(a, b): whether commit a is an ancestor of b (git); None skips the ordering test (tests).
+    commit_depth: the commit's first-parent depth on main (`git rev-list --count --first-parent`), which lets an
+    instance tell a pointer older than its deploy (app/reconcile.py).
     Returns 'published', 'unchanged' or 'newer' (a later commit is already published). Raises Conflict when another
-    publisher moved the pointer meanwhile (the caller starts again), ValueError when history was rewritten."""
+    publisher moved the pointer meanwhile (the caller starts again), HistoryRewritten when history was rewritten."""
     from app import manifest as M
     ptr, etag = read_pointer(store)
     if ptr is not None:
@@ -219,8 +256,8 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print):
             if is_ancestor(git_commit, ptr['git_commit']):
                 return 'newer'
             if not is_ancestor(ptr['git_commit'], git_commit):
-                raise ValueError(f'the published commit {ptr["git_commit"][:12]} is not an ancestor of '
-                                 f'{git_commit[:12]}: history was rewritten; re-publish deliberately')
+                raise HistoryRewritten(f'the published commit {ptr["git_commit"][:12]} is not an ancestor of '
+                                       f'{git_commit[:12]}: history was rewritten; re-publish deliberately')
     names = {}
     for path, data in sorted(files.items()):
         digest = sha256(data)
@@ -235,11 +272,17 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print):
     man = {**manifest, 'provider_incarnation': INCARNATION, 'state_version': state_version, 'git_commit': git_commit}
     state = M.content_state(man)
     unchanged_content = ptr is not None and ptr['content_state'] == state
-    mname = f'manifests/{state}.json'
+    record = json.dumps({'manifest': man, 'files': names}, sort_keys=True).encode('utf-8')
+    mdigest = sha256(record)
+    mname = f'manifests/{mdigest}.json'
     if not store.exists(mname):
-        store.put(mname, json.dumps({'manifest': man, 'files': names}, sort_keys=True).encode('utf-8'))
+        store.put(mname, record)
+        back, _ = store.get(mname)
+        if back is None or sha256(back) != mdigest:
+            raise OSError(f'manifest {mdigest[:12]} did not read back intact')
     new_ptr = {'format': FORMAT, 'incarnation': INCARNATION, 'state_version': state_version, 'content_state': state,
-               'git_commit': git_commit, 'manifest': mname, 'published_at': time.time()}
+               'git_commit': git_commit, 'commit_depth': commit_depth, 'manifest': mname, 'manifest_sha256': mdigest,
+               'published_at': time.time()}
     if ptr is None:
         store.put(POINTER, json.dumps(new_ptr).encode('utf-8'), if_none_match=True)
     else:
@@ -258,21 +301,33 @@ def materialize(store, pub, directory):
     tmp = directory.with_name(directory.name + f'.tmp-{os.getpid()}')
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
-    for path, digest in sorted(pub['files'].items()):
-        rel = Path(path)
-        if rel.is_absolute() or '..' in rel.parts:
-            raise ValueError(f'bad tree path {path!r}')
-        data, _ = store.get(f'objects/{digest}')
-        if data is None or sha256(data) != digest:
-            raise ValueError(f'object for {path} is missing or corrupt')
-        out = tmp / rel
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(data)
-    (tmp / 'manifest.json').write_text(json.dumps(pub['manifest'], sort_keys=True), encoding='utf-8')
-    if directory.exists():
-        shutil.rmtree(directory)
-    os.replace(tmp, directory)
+    try:
+        base = tmp.resolve()
+        for path, digest in sorted(pub['files'].items()):
+            if (not isinstance(path, str) or not SAFE_PATH.fullmatch(path)
+                    or any(part in ('', '.', '..') for part in path.split('/'))):
+                raise ValueError(f'bad tree path {path!r}')
+            if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+                raise ValueError(f'bad digest for {path!r}')
+            out = (tmp / path).resolve()
+            if base not in out.parents or out.name == 'manifest.json' and out.parent == base:
+                raise ValueError(f'bad tree path {path!r}')
+            data, _ = store.get(f'objects/{digest}')
+            if data is None or sha256(data) != digest:
+                raise ValueError(f'object for {path} is missing or corrupt')
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+        (tmp / 'manifest.json').write_text(json.dumps(pub['manifest'], sort_keys=True), encoding='utf-8')
+        if directory.exists():
+            shutil.rmtree(directory)
+        os.replace(tmp, directory)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
     return directory
+
+
+SAFE_PATH = re.compile(r'[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*')   # relative, forward slashes, no drive or backslash
 
 
 def tree_files(tree, extra=()):

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -58,7 +59,7 @@ class Publishing(unittest.TestCase):
         self.assertEqual(BP.publish(self.store, {}, man, COMMIT_A, is_ancestor=lambda a, b: a == COMMIT_A,
                                     log=lambda m: None), 'newer')
         # Neither is an ancestor of the other: history was rewritten.
-        with self.assertRaises(ValueError):
+        with self.assertRaises(BP.HistoryRewritten):
             BP.publish(self.store, {}, man, 'c' * 40, is_ancestor=lambda a, b: False, log=lambda m: None)
         # B is an ancestor of C: published as state 2.
         self.assertEqual(BP.publish(self.store, {}, {**man, 'x': 1}, 'c' * 40, is_ancestor=lambda a, b: a == COMMIT_B,
@@ -85,8 +86,36 @@ class Publishing(unittest.TestCase):
         (self.dir / 'store' / 'objects' / digest).write_bytes(b'tampered')
         with self.assertRaises(ValueError):
             BP.materialize(self.store, pub, self.dir / 'tree2')
+        good = hashlib.sha256(b'x').hexdigest()
+        (self.dir / 'store' / 'objects' / digest).write_bytes(b'x')
+        for path, d in (('../escape', good), ('/abs', good), ('a\\..\\b', good), ('C:x', good), ('a//b', good),
+                        ('./a', good), ('', good), ('manifest.json', good), ('a', '../current.json'), ('a', 'ABC')):
+            with self.assertRaises(ValueError, msg=(path, d)):
+                BP.materialize(self.store, {'files': {path: d}, 'manifest': {}}, self.dir / 'tree3')
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ['store', 'tree'])   # no leftovers
+
+    def test_a_revert_gets_its_own_record_and_a_tampered_record_is_refused(self):
+        man = {'format': 1, 'pages': []}
+        log = lambda m: None   # noqa: E731
+        BP.publish(self.store, {'f': b'1'}, man, COMMIT_A, log=log)
+        first = BP.read_pointer(self.store)[0]
+        BP.publish(self.store, {'f': b'2'}, {**man, 'x': 1}, COMMIT_B, log=log)
+        BP.publish(self.store, {'f': b'1', 'g': b'new date'}, man, 'c' * 40, log=log)   # a revert of B, new dates
+        third = BP.read_pointer(self.store)[0]
+        self.assertEqual(third['content_state'], first['content_state'])
+        self.assertNotEqual(third['manifest'], first['manifest'])
+        self.assertEqual(BP.read_published(self.store, third)['manifest']['git_commit'], 'c' * 40)
+        self.assertIn('g', BP.read_published(self.store, third)['files'])
+        path = self.dir / 'store' / third['manifest']
+        path.write_bytes(path.read_bytes().replace(b'"files": {', b'"files": {"extra": "' + b'0' * 64 + b'", ', 1))
         with self.assertRaises(ValueError):
-            BP.materialize(self.store, {'files': {'../escape': digest}, 'manifest': {}}, self.dir / 'tree3')
+            BP.read_published(self.store, third)
+        with self.assertRaises(ValueError):
+            BP.read_published(self.store, {**third, 'manifest': 'current.json'})
+
+    def test_the_commit_depth_is_recorded(self):
+        BP.publish(self.store, {}, {'format': 1, 'pages': []}, COMMIT_A, log=lambda m: None, commit_depth=41)
+        self.assertEqual(BP.read_pointer(self.store)[0]['commit_depth'], 41)
 
 
 class FromTheRepository(unittest.TestCase):
@@ -123,6 +152,19 @@ class FromTheRepository(unittest.TestCase):
                 M.for_tree(self.tree)
         finally:
             page.write_bytes(saved)
+        for rel in ('docs/review-ledger.tsv', 'app/content/bibliography/overrides.json', 'app/content/pages.lock.json'):
+            f = self.tree / rel
+            saved = f.read_bytes()
+            f.write_bytes(saved.replace(b'a', b'b', 1) if rel.endswith('.tsv') else
+                          json.dumps({**json.loads(saved), 'tampered': True}).encode()
+                          if not rel.endswith('pages.lock.json') else saved.replace(b'"uid": "', b'"uid": "x', 1))
+            try:
+                with self.assertRaises(ValueError, msg=rel):
+                    M.for_tree(self.tree, aliases=routes.SLUG_ALIASES)
+            finally:
+                f.write_bytes(saved)
+        self.assertEqual(M.content_state(M.for_tree(self.tree, aliases=routes.SLUG_ALIASES)), self.ptr['content_state'])
+        self.assertIsInstance(self.ptr['commit_depth'], int)
 
     def test_built_from_the_tree_and_loaded_as_the_server_would(self):
         gen = self.dir / 'gen'
@@ -151,7 +193,20 @@ class FakeAzure(http.server.BaseHTTPRequestHandler):
     def _name(self):
         return self.path.split('?', 1)[0]
 
+    valid_tokens = None   # with a set: requests need `Authorization: Bearer <one of them>`
+
+    def _refused(self):
+        if self.valid_tokens is None:
+            return False
+        if self.headers.get('Authorization', '').removeprefix('Bearer ') in self.valid_tokens:
+            return False
+        self.send_response(401)
+        self.end_headers()
+        return True
+
     def do_GET(self, head=False):
+        if self._refused():
+            return
         b = self.blobs.get(self._name())
         if b is None:
             self.send_response(404)
@@ -212,6 +267,49 @@ class Http(unittest.TestCase):
         with self.assertRaises(OSError) as e:
             bad.put('objects/x', b'x')
         self.assertNotIn('sig=', str(e.exception))
+        # A transport error (nothing listening) is re-raised without the URL or a chained cause.
+        closed = http.server.HTTPServer(('127.0.0.1', 0), FakeAzure)
+        port = closed.server_port
+        closed.server_close()
+        gone = BP.HttpStore(sas_url=f'http://127.0.0.1:{port}/store?sig=secret', timeout=5)
+        with self.assertRaises(OSError) as e:
+            gone.get('current.json')
+        self.assertNotIn('secret', str(e.exception) + repr(e.exception.__cause__) + repr(e.exception.__context__))
+        self.assertTrue(e.exception.__suppress_context__)
+        # Malformed settings are refused without echoing them; a trailing newline is forgiven.
+        for url in ('omnipediastorage0.blob.core.windows.net/store?sig=secret', 'https://h/store',
+                    'https://h/store?sig=sec ret', 'http://example.com/store?sig=secret'):
+            with self.assertRaises(ValueError) as e:
+                BP.HttpStore(sas_url=url)
+            self.assertNotIn('secret', str(e.exception))
+        self.assertEqual(BP.HttpStore(sas_url='https://h/store?sig=s\n').query, 'sig=s')
+
+    def test_managed_identity_token_is_cached_and_refreshed_after_a_401(self):
+        tokens = []
+
+        class Identity(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                ok = self.headers.get('X-IDENTITY-HEADER') == 'h' and 'resource=https' in self.path
+                tokens.append(f'tok{len(tokens)}')
+                body = json.dumps({'access_token': tokens[-1], 'expires_on': str(int(time.time()) + 3600)}).encode()
+                self.send_response(200 if ok else 400)
+                self.end_headers()
+                self.wfile.write(body)
+        ident = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Identity)
+        threading.Thread(target=ident.serve_forever, daemon=True).start()
+        self.addCleanup(ident.shutdown)
+        FakeAzure.blobs['/store/current.json'] = b'{}'
+        FakeAzure.valid_tokens = {'tok1'}   # the first token is refused (revoked)
+        self.addCleanup(setattr, FakeAzure, 'valid_tokens', None)
+        s = BP.HttpStore(account_url=f'http://127.0.0.1:{self.server.server_port}', container='store',
+                         environ={'IDENTITY_ENDPOINT': f'http://127.0.0.1:{ident.server_port}/token',
+                                  'IDENTITY_HEADER': 'h'})
+        self.assertEqual(s.get('current.json')[0], b'{}')
+        self.assertEqual(s.get('current.json')[0], b'{}')
+        self.assertEqual(tokens, ['tok0', 'tok1'])   # one refresh after the 401, then cached
 
     def test_store_from_environ(self):
         self.assertIsNone(BP.store_from_environ({}))

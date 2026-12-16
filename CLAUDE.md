@@ -169,10 +169,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     the `STORE_SAS_URL` secret (skipped while it is absent). On App Service with a managed identity (Storage Blob Data
     Reader on `store`), each worker polls the pointer every 30 s, materializes a new content state into the temporary
     directory, builds it with `builder.py --root` under the same lock and failure rules as startup, and activates it;
-    `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials). Once
-    the live site reports `store.status: current`, `tools/deploy_needed.py` skips deploys for content-only changes
-    (pages, locks, bibliography files, suppression record, ledger, registry); figures, demos, code and COMPATIBILITY
-    still deploy. A tree with a published `manifest.json` builds from it (checked page by page). Tests:
+    `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials). It
+    never goes backwards: a pointer behind the deployed commit (first-parent depth, `app/content/.commit-depth` from
+    the deploy) or the active suppression version waits (`behind`). Manifests are `manifests/<sha256>.json`, verified
+    by the pointer's `manifest_sha256`. Content-only changes still deploy until part 2 (`SKIP_PUBLISHED_CONTENT` in
+    `tools/deploy_needed.py`; the warehouse load and a staleness alert come first). A tree with a published
+    `manifest.json` builds from it (checked file by file). Tests:
     `tools/test_blob_provider.py`, `tools/test_reconcile.py` (an edit published to a local store served without a deploy).
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).

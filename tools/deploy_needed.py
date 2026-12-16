@@ -16,9 +16,10 @@ too (the deploy job builds the warehouse snapshot with tools/db/load.py). Tests:
 
 Published content (content store step 4): once the live site reports that it reconciles with the blob provider
 (`store.status` in /api/version is `current`), a change to content alone (pages, the page lock, the bibliography's
-files, the suppression record, the ledger and registry) does not deploy either: the publishing job
+files, the suppression record, the ledger and registry) need not deploy: the publishing job
 (.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
-COMPATIBILITY still deploy.
+COMPATIBILITY still deploy. Off (SKIP_PUBLISHED_CONTENT) until step 4 part 2: the warehouse is still loaded only by a
+deploy, and nothing yet alerts when publication stops (an expired SAS), so content changes keep deploying too.
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ import re
 import subprocess
 import urllib.request
 
+SKIP_PUBLISHED_CONTENT = False   # step 4 part 2: the warehouse load per publication and the staleness alert first
 IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
 _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
 # What the publishing job publishes (app/blob_provider.py, tree_files): served without a deploy once the store is live.
@@ -87,5 +89,5 @@ if __name__ == '__main__':
     p.add_argument('--site', default='https://omnipedia.tech')
     a = p.parse_args()
     commit, store_live = live_version(a.site)
-    deploy, reason = decide(a.head, commit, store_live)
+    deploy, reason = decide(a.head, commit, store_live and SKIP_PUBLISHED_CONTENT)
     print(f'{reason}: deploy={"yes" if deploy else "no"}')

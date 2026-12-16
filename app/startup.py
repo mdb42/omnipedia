@@ -102,9 +102,10 @@ def failed_before(rebuilt, content_state, build_identity):
     return None
 
 
-def _record_kill(rebuilt, identities, code):
-    rec = {'format': builder.FORMAT, 'reason': 'memory', 'exit_code': code, 'at': time.time(),
-           'detail': {'killed': 'by a signal, probably the kernel out of memory'},
+def _record_kill(rebuilt, identities, code, reason='memory', detail=None):
+    """Record a resource failure the builder could not record itself (a kernel kill, or our own timeout)."""
+    rec = {'format': builder.FORMAT, 'reason': reason, 'exit_code': code, 'at': time.time(),
+           'detail': detail or {'killed': 'by a signal, probably the kernel out of memory'},
            'content_state': identities[0], 'build_identity': identities[1]}
     try:
         builder.failed_path(rebuilt).write_text(json.dumps(rec), encoding='utf-8')
@@ -117,6 +118,19 @@ def _commit():
         return (APP_DIR / 'content' / '.commit').read_text(encoding='utf-8').strip() or None
     except OSError:
         return None
+
+
+def commit_depth():
+    """The deployed commit's first-parent depth on main (written by the deploy job), or None (local runs)."""
+    try:
+        return int((APP_DIR / 'content' / '.commit-depth').read_text(encoding='utf-8').strip())
+    except (OSError, ValueError):
+        return None
+
+
+def build_lock(rebuilt=REBUILT):
+    """The one cross-process build lock, shared by startup's recovery and reconciliation (app/reconcile.py)."""
+    return rebuilt.with_name(rebuilt.name + '.lock')
 
 
 def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUILT, run=subprocess.run,
@@ -151,6 +165,8 @@ def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUIL
             code = run(cmd, timeout=BUILD_TIMEOUT_S, pass_fds=pass_fds).returncode
         except subprocess.TimeoutExpired:
             code = builder.EXIT_TIME
+            # The builder's own watchdog did not end it: record the failure here, so it is not retried (9.1).
+            _record_kill(rebuilt, identities, code, 'time', {'timeout_s': BUILD_TIMEOUT_S, 'killed': 'by startup'})
         took = round(time.perf_counter() - t, 1)
         if code == 0:
             break
@@ -197,7 +213,7 @@ def start_background_rebuild(build_site, refused, activate, generation=GENERATIO
         fd = None
         try:
             rebuilt.parent.mkdir(parents=True, exist_ok=True)
-            fd = _cross_process_lock(rebuilt.with_name(rebuilt.name + '.lock'))
+            fd = _cross_process_lock(build_lock(rebuilt))
             # The builder inherits the locked descriptor: if this worker dies, its builder still holds the lock.
             rebuild(build_site, refused, activate, generation, rebuilt, pass_fds=(fd,) if fd is not None else ())
         except Exception as e:   # noqa: BLE001

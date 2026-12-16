@@ -263,7 +263,11 @@ startup.initial(build_site, GenerationRefused, activate)
 from app import blob_provider as _bp  # noqa: E402
 from app import reconcile  # noqa: E402
 from app.site import current as _current_site  # noqa: E402
-_store = _bp.store_from_environ()
+try:
+    _store = _bp.store_from_environ()
+except ValueError as e:   # a malformed store setting: serve the deployed generation (the message never shows a URL)
+    reconcile.log(f'store not configured: {e}')
+    _store = None
 if _store is not None:
     reconcile.start(_store, build_site, GenerationRefused, activate, _current_site)
 

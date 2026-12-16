@@ -236,6 +236,7 @@ jobs:
           pip install -r requirements.txt
           python app/lastmod.py
           git rev-parse HEAD > app/content/.commit   # what /api/version reports
+          git rev-list --count --first-parent HEAD > app/content/.commit-depth   # reconciliation never goes behind it (app/reconcile.py)
           # The build job already failed on a snapshot that cannot be built; here a failure only skips the load.
           python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz || { echo "::warning::no warehouse snapshot: the site will not load the warehouse"; rm -f app/content/.warehouse-snapshot.json.gz; }
           # The dense half of the search; without it the site searches with BM25F alone (app/dense.py).
