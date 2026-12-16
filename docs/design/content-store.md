@@ -161,7 +161,8 @@ millions of documents (no search cluster, message broker, distributed cache or e
 
 - **Hosting:** B1, 1 vCPU, 1.75 GB RAM, one gunicorn worker today. `/home` is a network share (Azure Files over
   SMB); `/tmp` is local to the container, wiped on restarts, deploys and host moves, and shared by all workers.
-  Its free space and filesystem type are measured before step 2 (`df -h /tmp`, `findmnt -T /tmp`): if it is
+  Measured in step 0 (Appendix B): `/tmp` is the container's overlay disk, not tmpfs, with about 16 GB free.
+  Its free space and filesystem type were to be measured before step 2 (`df -h /tmp`, `findmnt -T /tmp`): if it is
   tmpfs, files there are RAM and memory mapping saves nothing. App Service fails a container start that takes
   longer than 230 seconds by default (configurable up to 1,800; reviewer 3), so startup must never include a
   full rebuild.
@@ -429,7 +430,8 @@ a separate low-priority process. A separate process means:
 
 **Memory and CPU.** Both processes share the container's memory limit and one vCPU, and lowering the builder's
 priority does not reserve the CPU for the server. So:
-- a **memory budget** for the builder, set from the step-0 measurements (section 14), enforced by a watchdog
+- a **memory budget** for the builder, set from the step-0 measurements (section 14; Appendix B: 850 MB of
+  resident memory to start, reviewed every 100 pages), enforced by a watchdog
   thread in the builder that aborts the run when its resident memory passes the budget, before the container's
   limit is near;
 - the encoder runs in **bounded batches**, and numerical libraries are limited to one thread
@@ -645,7 +647,9 @@ never over `main`, where it could overwrite a merged contribution SQL has not ye
 
 Each step ships on its own and leaves the site working.
 
-0. **Measurements on B1**, on a disposable app with the same plan and configuration where a test could disturb
+0. **Measurements on B1: done 2026-12-16, results in Appendix B.** Run on the live app instead (owner: downtime
+   acceptable), with a temporary probe since removed. Outcome: steps 3 and 4 may come before step 2. Planned:
+   on a disposable app with the same plan and configuration where a test could disturb
    the site: `/tmp` free space and filesystem type; the cgroup's `memory.current`, `memory.stat` and
    `memory.events`; `oom_score_adj` and nice read back; process and thread limits; startup time to first request;
    and **today's search rebuilt in a subprocess while the server serves**: peak memory of both, and whether the
@@ -949,3 +953,53 @@ each startup stage (production on Linux will differ; it also loads pages from a 
 | **Total** | **~765 MB** | **~0.45 MB per page** |
 
 The working limit in `docs/plan.md` (capacity) is 1.4 GB on the 1.75 GB plan.
+
+## Appendix B. Step 0 measurements on B1 (2026-12-16)
+
+Measured on the live app (889 pages, commit 84f6ef99) with a temporary probe (`app/step0.py`, PR #351, removed
+afterwards). The child process stood in for the builder: it imported only `app.wiki`, `app.search` and
+`app.render_cache`, lowered its priority and set `oom_score_adj` to 1000, built today's search index and wrote it as
+a search cache to `/tmp`.
+
+**The container.**
+- cgroup v1 with no memory limit (`memory.limit_in_bytes` effectively unlimited), `pids.max` unlimited, 1 CPU. The
+  ceiling is the B1 machine's 1.75 GB, and the machine has swap: idle server pages were swapped out under pressure.
+- `/tmp`: the container's overlay filesystem on disk (not tmpfs), about 16 GB free of 35 GB. Memory-mapped files
+  there do save memory. `/home`: the CIFS network share, about 10 GB.
+- A child can set `nice` and `oom_score_adj` 1000 and both read back (the server runs at nice 9 or so: the child read
+  back 19 after `nice(10)`; the server's own `oom_score_adj` is 1).
+- Gunicorn: one worker, `--timeout 600`. The app finished importing 37 s into the worker's life.
+
+**The server.** 610 to 660 MB resident after startup (high-water mark up to 860 MB), container 680 to 785 MB.
+
+**Rebuild in a child while serving** (two runs):
+
+| | Pages from the render cache | All pages re-rendered |
+|---|---|---|
+| Wall time | 450 s | 461 s |
+| Pages / index / write | 24 s / 334 s / 84 s | 164 s / 222 s / 67 s |
+| Child peak resident | 643 MB | 719 MB |
+| Container peak | 973 MB | 909 MB |
+| Server resident before → after | 659 → 213 MB (swapped out) | 582 → 111 MB (swapped out) |
+| Server search latency meanwhile | median 149 ms, max 4.3 s | median 89 ms, max 1.4 s |
+
+The index build is about 20 times slower than on the owner's workstation (14 s): one shared vCPU at the lowest
+priority. The written search cache is 31.6 MB.
+
+**Handoff** (the child's index loaded beside the live one, then dropped): the load took 10 s and added about 275 MB
+(351 → 626 MB). After dropping it, 153 MB stayed resident; `malloc_trim(0)` returned all but about 64 MB.
+
+**Exhaustion** (a child at `oom_score_adj` 1000 and nice 10 allocating 50 MB at a time, cap 4 GB): **the server did
+not survive.** The site was unreachable for about 3 minutes and came back as a new process; the cgroup recorded no
+OOM kill, so the restart came from outside the container's own controls (the machine's OOM killer or App Service's
+health check). `oom_score_adj` does not protect the server here.
+
+**Conclusions.**
+1. Today's search can be rebuilt in a separate process and handed over within B1's memory: steps 3 and 4 may come
+   before step 2 (section 14), so the content hold need not wait for the compact search rewrite.
+2. The builder's watchdog is the only real guard: budget 850 MB of builder resident memory to start (the full
+   re-render peaked at 719 MB), checked every 100 pages; a breach aborts the run as a resource failure.
+3. The builder must exit before the server loads its result (a handoff adds about 275 MB), and the server should call
+   `malloc_trim(0)` after dropping an old index.
+4. A publication costs about 8 minutes of builder time on B1 today; the hourly publishing job has room. Search
+   latency rises while it runs (swapped server pages), within the "consistency over latency" constraint (section 3).
