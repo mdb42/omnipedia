@@ -172,8 +172,10 @@ def version():
     from app.site import site
     s = site()
     ids = s.identities if s else {}
+    from app.startup import state
     return jsonify({'commit': COMMIT, 'content_state': ids.get('content_state'),
-                    'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None})
+                    'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None,
+                    'startup': state['status']})
 
 
 def _wants_json():
