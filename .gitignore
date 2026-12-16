@@ -31,6 +31,7 @@ app/content/.warehouse-snapshot.json.gz.tmp
 app/content/.lastmod.json
 app/content/.revisions.json
 app/content/.commit
+app/content/.commit-depth
 app/content/.bib-parse-cache.json.gz
 app/content/.bib-parse-cache.json.gz.tmp
 

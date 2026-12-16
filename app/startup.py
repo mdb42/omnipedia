@@ -60,10 +60,12 @@ def _set(status, detail):
     state.update(status=status, detail=detail, since=time.time())
 
 
-def _load(build_site, refused, generation):
+def _load(build_site, refused, generation, root=None):
     """A strict load; any error reading the generation counts as a refusal. Returns (site, reason)."""
     try:
-        return build_site(generation=generation, strict=True), None
+        if root is None:
+            return build_site(generation=generation, strict=True), None
+        return build_site(generation=generation, strict=True, root=root), None
     except refused as e:
         return None, str(e)
     except Exception as e:   # noqa: BLE001 - a corrupt cache file must not stop the worker from starting
@@ -100,9 +102,10 @@ def failed_before(rebuilt, content_state, build_identity):
     return None
 
 
-def _record_kill(rebuilt, identities, code):
-    rec = {'format': builder.FORMAT, 'reason': 'memory', 'exit_code': code, 'at': time.time(),
-           'detail': {'killed': 'by a signal, probably the kernel out of memory'},
+def _record_kill(rebuilt, identities, code, reason='memory', detail=None):
+    """Record a resource failure the builder could not record itself (a kernel kill, or our own timeout)."""
+    rec = {'format': builder.FORMAT, 'reason': reason, 'exit_code': code, 'at': time.time(),
+           'detail': detail or {'killed': 'by a signal, probably the kernel out of memory'},
            'content_state': identities[0], 'build_identity': identities[1]}
     try:
         builder.failed_path(rebuilt).write_text(json.dumps(rec), encoding='utf-8')
@@ -117,25 +120,42 @@ def _commit():
         return None
 
 
+def commit_depth():
+    """The deployed commit's first-parent depth on main (written by the deploy job), or None (local runs)."""
+    try:
+        return int((APP_DIR / 'content' / '.commit-depth').read_text(encoding='utf-8').strip())
+    except (OSError, ValueError):
+        return None
+
+
+def build_lock(rebuilt=REBUILT):
+    """The one cross-process build lock, shared by startup's recovery and reconciliation (app/reconcile.py)."""
+    return rebuilt.with_name(rebuilt.name + '.lock')
+
+
 def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUILT, run=subprocess.run,
-            identities=None, pass_fds=()):
-    """Run the builder in its own process into `rebuilt`, then load and activate it. Returns True on success.
-    The caller holds the cross-process lock."""
+            identities=None, pass_fds=(), root=None, status=None):
+    """Run the builder in its own process into `rebuilt` (from the tree `root`, by default this working tree),
+    then load and activate it. Returns True on success. The caller holds the cross-process lock.
+    status(name, detail) reports progress (startup's own state by default; reconciliation passes its own)."""
+    status = status or _set
     # Another worker (or this one's predecessor) may have finished one while this one waited for the lock.
-    new, _ = _load(build_site, refused, rebuilt)
+    new, _ = _load(build_site, refused, rebuilt, root)
     if new is not None:
-        return _activate(activate, new, f'loaded {rebuilt}, built by another process')
+        return _activate(activate, new, f'loaded {rebuilt}, built by another process', status)
     if identities is None:
         from app import manifest as M
         from app.routes import SLUG_ALIASES
-        identities = (M.content_state(M.build_manifest(aliases=SLUG_ALIASES)), M.build_identity())
+        identities = (M.content_state(M.for_tree(root or M.ROOT, aliases=SLUG_ALIASES)), M.build_identity())
     rec = failed_before(rebuilt, *identities)
     if rec is not None:
         log(f'not rebuilding: the builder failed for this content and code ({rec.get("reason")}: {rec.get("detail")})')
-        _set('failed', f'resource failure: {rec.get("reason")}')
+        status('failed', f'resource failure: {rec.get("reason")}')
         return False
     commit = _commit()
     base = [sys.executable, str(APP_DIR / 'builder.py'), str(rebuilt)] + (['--commit', commit] if commit else [])
+    if root is not None:
+        base += ['--root', str(root)]
     took = None
     for attempt in range(1 + RETRIES):
         # The shipped generation lends its pages on the first attempt only: a corrupt cache must not fail them all.
@@ -145,6 +165,8 @@ def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUIL
             code = run(cmd, timeout=BUILD_TIMEOUT_S, pass_fds=pass_fds).returncode
         except subprocess.TimeoutExpired:
             code = builder.EXIT_TIME
+            # The builder's own watchdog did not end it: record the failure here, so it is not retried (9.1).
+            _record_kill(rebuilt, identities, code, 'time', {'timeout_s': BUILD_TIMEOUT_S, 'killed': 'by startup'})
         took = round(time.perf_counter() - t, 1)
         if code == 0:
             break
@@ -152,22 +174,22 @@ def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUIL
         if code in KILLED:
             _record_kill(rebuilt, identities, code)
         if code in (builder.EXIT_MEMORY, builder.EXIT_TIME, builder.EXIT_COMPATIBILITY) + KILLED:
-            _set('failed', f'builder exit {code}')
+            status('failed', f'builder exit {code}')
             return False
     else:
-        _set('failed', 'builder failed')
+        status('failed', 'builder failed')
         return False
-    new, reason = _load(build_site, refused, rebuilt)
+    new, reason = _load(build_site, refused, rebuilt, root)
     if new is None:
         log(f'the rebuilt generation was refused: {reason}')
-        _set('failed', f'rebuilt generation refused: {reason}')
+        status('failed', f'rebuilt generation refused: {reason}')
         return False
-    return _activate(activate, new, f'rebuilt in {took} s')
+    return _activate(activate, new, f'rebuilt in {took} s', status)
 
 
-def _activate(activate, new, detail):
+def _activate(activate, new, detail, status=None):
     activate(new)
-    _set('loaded', detail)
+    (status or _set)('loaded', detail)
     log(f'{detail}; activated {new.generation[:12]}')
     release_memory()
     return True
@@ -191,7 +213,7 @@ def start_background_rebuild(build_site, refused, activate, generation=GENERATIO
         fd = None
         try:
             rebuilt.parent.mkdir(parents=True, exist_ok=True)
-            fd = _cross_process_lock(rebuilt.with_name(rebuilt.name + '.lock'))
+            fd = _cross_process_lock(build_lock(rebuilt))
             # The builder inherits the locked descriptor: if this worker dies, its builder still holds the lock.
             rebuild(build_site, refused, activate, generation, rebuilt, pass_fds=(fd,) if fd is not None else ())
         except Exception as e:   # noqa: BLE001

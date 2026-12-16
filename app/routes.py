@@ -126,9 +126,10 @@ class GenerationRefused(RuntimeError):
 
 
 def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render_cache.SEARCH_CACHE_PATH,
-               environ=None, generation=None, strict=False):
+               environ=None, generation=None, strict=False, root=None):
     """Everything the site serves from its content, as one immutable generation (app/site.py).
     content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache).
+    root: the tree to read content from (app/tree.py; the repository's working tree by default).
     generation: a generation directory written by the builder (app/builder.py): pages, the search index and the
     bibliography's parsed entries come from its caches, so loading it renders and indexes nothing that matches.
     Its caches are used only if its generation.json is readable and it was built by this code (build identity);
@@ -138,13 +139,15 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     import os
     import sys
     from app import builder
+    from app.tree import REPO, Tree
     test = content_dir is not None
+    tree = REPO if root is None else Tree(root)
     parse_cache = bib.PARSE_CACHE
     # The content state, hashed before the pages are read (a test directory has none).
     # The manifest, taken before the pages are read: the content state, and each page's source hash for suppression.
     # The suppression record is read once, for the manifest and for what is withheld (app/suppression.py).
-    record = None if test else suppression.load()
-    man = None if test else manifest.build_manifest(aliases=SLUG_ALIASES, suppression_record=record)
+    record = None if test else suppression.load(tree.suppression)
+    man = None if test else manifest.for_tree(tree.root, aliases=SLUG_ALIASES, suppression_record=record)
     content_state = None if test else manifest.content_state(man)
     loaded = False   # whether the generation's caches are used
     if generation is not None:
@@ -165,11 +168,16 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
             loaded = True
     # The other content files, hashed before they are read (none for a test directory, which reads none of them).
     inputs = {} if test else input_digests({
-        'overrides': bib.OVERRIDES, 'ids_lock': bib.LOCK, 'enrichment': bib.ENRICHMENT,
-        'ledger': review_status.LEDGER, 'registry': review_status.REGISTRY, 'revisions': lastmod.REVISIONS_PATH,
-        'lastmod': lastmod.PATH, **{f'outline:{c["slug"]}': assistant.TEMPLATES / f'{c["slug"]}.html'
+        'overrides': tree.overrides, 'ids_lock': tree.ids_lock, 'enrichment': tree.enrichment,
+        'ledger': tree.ledger, 'registry': tree.registry, 'revisions': tree.revisions,
+        'lastmod': tree.lastmod, **{f'outline:{c["slug"]}': assistant.TEMPLATES / f'{c["slug"]}.html'
                                     for c in COURSES}})
-    wiki = Wiki(content_dir, cache=cache)
+    if tree != REPO and not loaded:
+        # another tree's pages: only a generation's caches may lend rendered pages, the index and parsed entries
+        cache = None if cache is render_cache.DEFAULT else cache
+        search_cache = None if search_cache == render_cache.SEARCH_CACHE_PATH else search_cache
+        parse_cache = None
+    wiki = Wiki(content_dir, cache=cache, sections=None if test or tree == REPO else tree.sections)
     search_index = SearchIndex(wiki.all(), cache=search_cache if content_dir is None else None)
     index_json = search_index.export_json()
     # The full results (/search, /api/search): BM25F fused with a dense ranking (app/hybrid.py), or BM25F
@@ -178,7 +186,8 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     # Built after the search index, so the links it adds to References sections
     # never reach search. None if the build failed: pages are then served unlinked.
     # A test directory gets none of the site's own corrections, lock or enrichment (they name its works).
-    bibliography = (bib.build(wiki.articles, parse_cache=parse_cache) if content_dir is None else
+    bibliography = (bib.build(wiki.articles, parse_cache=parse_cache, overrides_path=tree.overrides,
+                              lock_path=tree.ids_lock, enrichment_path=tree.enrichment) if content_dir is None else
                     bib.build(wiki.articles, overrides_path=None, lock_path=None, enrichment_path=None,
                               parse_cache=None))
     # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed for the
@@ -199,14 +208,16 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         # Each page's review status (app/review_status.py): the ledger, the pass registry and the revision counts.
         # None if it could not be built: pages are then served with review null and no footer line.
         # (none for a test directory: the ledger describes the site's own pages)
-        reviews=None if test else review_status.build(wiki.articles, aliases=SLUG_ALIASES),
+        reviews=None if test else review_status.build(
+            wiki.articles, aliases=SLUG_ALIASES, ledger=tree.ledger, registry=tree.registry,
+            revisions=lastmod.load_revisions(tree.revisions), content=tree.content),
         counts=counts,
         # git dates of the source files, for the sitemap (app/lastmod.py; empty without the file)
-        dates={} if test else lastmod.load(),
+        dates={} if test else lastmod.load(tree.lastmod),
         # The content state and build identity it was built from (app/manifest.py; a test directory has no state).
         identities={'content_state': content_state,
                     'build_identity': manifest.build_identity(),
-                    'compatibility_version': None if test else manifest.compatibility_version()},
+                    'compatibility_version': None if test else manifest.compatibility_version(tree.root)},
         # What may not be served (app/suppression.py): pages whose provenance includes a redacted text.
         # (a test directory has no record: nothing suppressed, stated explicitly; None would serve nothing)
         suppression=suppression.NONE if test else suppression.apply(
@@ -246,6 +257,19 @@ def _suppressed():
 
 
 startup.initial(build_site, GenerationRefused, activate)
+
+# The blob provider (app/reconcile.py): when a store is configured, poll it and build each published content state
+# in the background. Without one (local runs, tests, until the container exists) the deploy's tree is the content.
+from app import blob_provider as _bp  # noqa: E402
+from app import reconcile  # noqa: E402
+from app.site import current as _current_site  # noqa: E402
+try:
+    _store = _bp.store_from_environ()
+except ValueError as e:   # a malformed store setting: serve the deployed generation (the message never shows a URL)
+    reconcile.log(f'store not configured: {e}')
+    _store = None
+if _store is not None:
+    reconcile.start(_store, build_site, GenerationRefused, activate, _current_site)
 
 
 @app.after_request

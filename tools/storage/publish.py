@@ -1,0 +1,123 @@
+"""Publish the tip of main to the blob provider (content store step 4; docs/design/content-store.md, section 11).
+
+    python tools/storage/publish.py [--store-dir DIR] [--dry-run]
+
+Run by the publishing job (GitHub Actions, no build) after each push to main and every hour, with the container SAS
+in STORE_SAS_URL (never printed). --store-dir publishes to a local directory instead (tests, trials).
+
+1. Checks out nothing itself: it publishes the working tree at HEAD, which must be the tip of main (the job checks
+   out the tip, with full history for the dates and the ancestry test).
+2. Computes the git dates and revision counts (app/lastmod.py), which instances cannot compute without history.
+3. Validates at the door: content must not need newer code than any deploy supports (COMPATIBILITY within
+   SUPPORTED_COMPATIBILITY of this commit's code), every page has a uid, the suppression record is readable.
+4. Uploads the objects, the manifest and last the pointer (app/blob_provider.py); a pointer at a later commit means
+   a newer run already published (exit 0); one that is not an ancestor means history was rewritten (exit 3).
+"""
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+if 'app' not in sys.modules:   # a bare package: app/__init__.py would build the whole site
+    import types
+    _pkg = types.ModuleType('app')
+    _pkg.__path__ = [str(ROOT / 'app')]
+    sys.modules['app'] = _pkg
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def is_ancestor(a, b):
+    """Whether commit a is an ancestor of b. A commit this checkout lacks (a later run published it after this one
+    checked out) is fetched once before giving up."""
+    for attempt in (0, 1):
+        r = git('merge-base', '--is-ancestor', a, b)
+        if r.returncode in (0, 1):
+            return r.returncode == 0
+        if attempt == 0:
+            git('fetch', '--quiet', 'origin', 'main')
+    raise RuntimeError(f'git cannot compare {a[:12]} and {b[:12]} (fetch more history): {r.stderr.strip()[:200]}')
+
+
+def validate(man):
+    from app import manifest as M
+    problems = []
+    if man['compatibility_version'] > M.SUPPORTED_COMPATIBILITY:
+        problems.append(f'content needs compatibility {man["compatibility_version"]}, the code supports '
+                        f'{M.SUPPORTED_COMPATIBILITY}')
+    missing = [p['slug'] for p in man['pages'] if not p['page_uid']]
+    if missing:
+        problems.append(f'pages without a uid (run tools/db/update_page_lock.py): {missing[:10]}')
+    return problems
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    p.add_argument('--store-dir', help='publish to a local directory instead of STORE_SAS_URL')
+    p.add_argument('--skip-dates', action='store_true', help='do not recompute the git dates (tests)')
+    p.add_argument('--dry-run', action='store_true', help='validate and list, write nothing')
+    args = p.parse_args(argv)
+
+    from app import blob_provider as BP
+    from app import lastmod
+    from app import manifest as M
+    from app import suppression
+    from app.builder import slug_aliases
+    from app.tree import REPO
+
+    head = git('rev-parse', 'HEAD').stdout.strip()
+    if len(head) != 40:
+        print('publish: not in a git checkout', file=sys.stderr)
+        return 2
+    depth = git('rev-list', '--count', '--first-parent', 'HEAD').stdout.strip()
+    if not depth.isdigit():
+        print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
+        return 2
+    if not args.skip_dates:
+        lastmod.build(REPO.lastmod, ROOT, REPO.revisions)
+    try:
+        record = suppression.load(REPO.suppression)   # raises if unreadable: nothing is published
+        man = M.build_manifest(ROOT, aliases=slug_aliases(), git_commit=head, suppression_record=record)
+    except Exception as e:   # noqa: BLE001 - a content error: refuse, and the job opens an issue
+        print(f'publish: refused: the content does not parse: {type(e).__name__}: {str(e)[:300]}', file=sys.stderr)
+        return 4
+    problems = validate(man)
+    if problems:
+        for line in problems:
+            print(f'publish: refused: {line}', file=sys.stderr)
+        return 4
+    files = BP.tree_files(REPO)
+    if args.dry_run:
+        print(f'publish: {head[:12]} would publish {len(files)} files, content state {M.content_state(man)[:12]}')
+        return 0
+    if args.store_dir:
+        store = BP.DirStore(args.store_dir)
+    elif os.environ.get('STORE_SAS_URL'):
+        try:
+            store = BP.HttpStore(sas_url=os.environ['STORE_SAS_URL'])
+        except ValueError as e:   # the message never contains the URL
+            print(f'publish: {e}', file=sys.stderr)
+            return 2
+    else:
+        print('publish: no store (STORE_SAS_URL or --store-dir)', file=sys.stderr)
+        return 2
+    for attempt in range(5):
+        try:
+            outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth))
+            print(f'publish: {outcome}')
+            return 0
+        except BP.Conflict:
+            print(f'publish: the pointer moved during the run (attempt {attempt + 1}); starting again', file=sys.stderr)
+        except BP.HistoryRewritten as e:
+            print(f'publish: stopped: {e}', file=sys.stderr)
+            return 3
+    return 5
+
+
+if __name__ == '__main__':
+    sys.exit(main())
