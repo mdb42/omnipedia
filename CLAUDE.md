@@ -162,6 +162,18 @@ for the owner's own work. Commits before this date have no trailers; history bui
     responses carry `Cache-Control: no-cache` and a weak ETag of body, generation and suppression version; the search
     index caches only privately. `/api/version` reports the suppression version. The blob record,
     `tools/redact.py` and the warehouse's refusal of redacted pages come with step 4. Tests: `tools/test_suppression.py`.
+  - Blob provider (step 4, `app/blob_provider.py`, `app/reconcile.py`, `app/tree.py`): git stays the authority. The
+    publishing job (`.github/workflows/publish.yml`, no build, on each push to main and hourly) runs
+    `tools/storage/publish.py`: content files as `objects/<sha256>`, `manifests/<content state>.json`, and last the
+    pointer `current.json` (compare-and-swap, ordered by git ancestry) in the private container `store`, written with
+    the `STORE_SAS_URL` secret (skipped while it is absent). On App Service with a managed identity (Storage Blob Data
+    Reader on `store`), each worker polls the pointer every 30 s, materializes a new content state into the temporary
+    directory, builds it with `builder.py --root` under the same lock and failure rules as startup, and activates it;
+    `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials). Once
+    the live site reports `store.status: current`, `tools/deploy_needed.py` skips deploys for content-only changes
+    (pages, locks, bibliography files, suppression record, ledger, registry); figures, demos, code and COMPATIBILITY
+    still deploy. A tree with a published `manifest.json` builds from it (checked page by page). Tests:
+    `tools/test_blob_provider.py`, `tools/test_reconcile.py` (an edit published to a local store served without a deploy).
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

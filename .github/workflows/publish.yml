@@ -1,0 +1,60 @@
+# Publish the tip of main to the blob provider (content store step 4; docs/design/content-store.md, section 11).
+# No build: it uploads the content files, the manifest and last the pointer (tools/storage/publish.py); the site
+# builds each new content state in the background (app/reconcile.py). Hourly too, so a run lost to a failure or a
+# cancellation is made up without another push. Ordering is by git ancestry and the pointer is a compare-and-swap,
+# so parallel or repeated runs are safe; the group only avoids wasted work.
+name: Publish content to the store
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-content
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main          # the tip of main, not the commit that triggered the run
+          fetch-depth: 0     # the page dates and the ancestry test need the history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Standard library only. Skipped until the container's SAS is stored as the STORE_SAS_URL secret.
+      - name: Publish
+        env:
+          STORE_SAS_URL: ${{ secrets.STORE_SAS_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$STORE_SAS_URL" ]; then echo "no STORE_SAS_URL secret: nothing to publish to"; exit 0; fi
+          set +e
+          python tools/storage/publish.py 2> publish.err
+          code=$?
+          set -e
+          cat publish.err
+          if [ "$code" = "4" ] || [ "$code" = "3" ]; then
+            title="Publishing stopped at $(git rev-parse --short HEAD)"
+            if ! gh issue list --state open --search "$title in:title" --json number -q '.[0].number' | grep -q .; then
+              gh issue create --title "$title" --body "The publishing job refused or stopped (exit $code). Its output:
+
+          \`\`\`
+          $(tail -20 publish.err)
+          \`\`\`
+
+          A fix commit on main gets past it (the job publishes the tip). Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            fi
+          fi
+          exit $code

@@ -210,6 +210,19 @@ class DeployNeeded(unittest.TestCase):
                      'app/README.md', 'notes.txt'):
             self.assertEqual(need(['docs/a.md', path]), [path])
 
+    def test_published_content_skips_the_deploy_only_while_the_store_is_live(self):
+        content = ['app/content/wiki/a.md', 'app/content/library/b.md', 'app/content/pages.lock.json',
+                   'app/content/bibliography/ids.lock.json', 'app/content/suppressed.json', 'docs/review-ledger.tsv']
+        self.assertEqual(deploy_needed.needs_deploy(content, store_live=True), [])
+        self.assertEqual(deploy_needed.needs_deploy(content), content)
+        for deployed in ('app/content/COMPATIBILITY', 'app/static/wiki/a/fig.svg', 'app/routes.py',
+                         'app/content/wiki/sub/x.md'):
+            self.assertEqual(deploy_needed.needs_deploy([deployed], store_live=True), [deployed])
+        with unittest.mock.patch.object(deploy_needed, '_git') as git:
+            git.return_value = unittest.mock.Mock(returncode=0, stdout='app/content/wiki/a.md\ndocs/x.md\n')
+            self.assertFalse(deploy_needed.decide('a' * 40, 'b' * 40, store_live=True)[0])
+            self.assertTrue(deploy_needed.decide('a' * 40, 'b' * 40, store_live=False)[0])
+
     def test_decisions(self):
         head = deploy_needed._git('rev-parse', 'HEAD').stdout.strip()
         self.assertEqual(deploy_needed.decide(head, None)[0], True)        # the site did not answer

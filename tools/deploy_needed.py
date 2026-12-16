@@ -13,6 +13,12 @@ What counts as documentation: files under docs/ and Markdown files at the top of
 review ledger and the pass registry are the exceptions: the warehouse imports the ledger and the site reads
 both at startup for each page's review status (app/review_status.py), so a change to either deploys. tools/ changes deploy
 too (the deploy job builds the warehouse snapshot with tools/db/load.py). Tests: tools/test_responses.py.
+
+Published content (content store step 4): once the live site reports that it reconciles with the blob provider
+(`store.status` in /api/version is `current`), a change to content alone (pages, the page lock, the bibliography's
+files, the suppression record, the ledger and registry) does not deploy either: the publishing job
+(.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
+COMPATIBILITY still deploy.
 """
 import argparse
 import json
@@ -22,27 +28,40 @@ import urllib.request
 
 IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
 _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
+# What the publishing job publishes (app/blob_provider.py, tree_files): served without a deploy once the store is live.
+_PUBLISHED = re.compile(r'^(app/content/(wiki|library)/[^/]+\.md|app/content/pages\.lock\.json'
+                        r'|app/content/bibliography/(ids\.lock|overrides|enrichment)\.json'
+                        r'|app/content/suppressed\.json|docs/review-ledger\.tsv|docs/review-passes\.tsv)$')
 
 
-def needs_deploy(changed):
+def needs_deploy(changed, store_live=False):
     """The changed files that make a deploy necessary (empty: none do)."""
-    return [f for f in changed if f in IMPORTED or not _DOCS.match(f)]
+    return [f for f in changed if not (store_live and _PUBLISHED.match(f))
+            and (f in IMPORTED or not _DOCS.match(f))]
+
+
+def live_version(site, timeout=20):
+    """(commit or None, whether the site reconciles with the store)."""
+    try:
+        with urllib.request.urlopen(f'{site}/api/version', timeout=timeout) as r:
+            v = json.load(r)
+        commit = v.get('commit')
+        store = v.get('store') or {}
+        ok = isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit)
+        return (commit if ok else None), isinstance(store, dict) and store.get('status') == 'current'
+    except Exception:  # noqa: BLE001 - not answering, not JSON, an older site without the route: deploy
+        return None, False
 
 
 def live_commit(site, timeout=20):
-    try:
-        with urllib.request.urlopen(f'{site}/api/version', timeout=timeout) as r:
-            commit = json.load(r).get('commit')
-        return commit if isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit) else None
-    except Exception:  # noqa: BLE001 - not answering, not JSON, an older site without the route: deploy
-        return None
+    return live_version(site, timeout)[0]
 
 
 def _git(*args):
     return subprocess.run(['git', *args], capture_output=True, text=True)
 
 
-def decide(head, live):
+def decide(head, live, store_live=False):
     """(deploy?, reason)."""
     if not live:
         return True, 'the live site did not say which commit it runs'
@@ -54,9 +73,11 @@ def decide(head, live):
     if diff.returncode != 0:
         return True, 'the changed files could not be listed'
     changed = [f for f in diff.stdout.splitlines() if f]
-    need = needs_deploy(changed)
+    need = needs_deploy(changed, store_live)
     if need:
         return True, f'{len(need)} of {len(changed)} changed files since {live[:7]} are deployed, e.g. {need[0]}'
+    if store_live and any(_PUBLISHED.match(f) for f in changed):
+        return False, f'only documentation and published content changed since {live[:7]} ({len(changed)} files)'
     return False, f'only documentation changed since {live[:7]} ({len(changed)} files)'
 
 
@@ -65,5 +86,6 @@ if __name__ == '__main__':
     p.add_argument('head')
     p.add_argument('--site', default='https://omnipedia.tech')
     a = p.parse_args()
-    deploy, reason = decide(a.head, live_commit(a.site))
+    commit, store_live = live_version(a.site)
+    deploy, reason = decide(a.head, commit, store_live)
     print(f'{reason}: deploy={"yes" if deploy else "no"}')

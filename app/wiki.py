@@ -193,15 +193,17 @@ def _shortcode_html(kind, arg, caption, stash, slug, assets):
 
 
 class Wiki:
-    def __init__(self, content_dir=None, cache=render_cache.DEFAULT):
+    def __init__(self, content_dir=None, cache=render_cache.DEFAULT, sections=None):
         """content_dir: a single directory, loaded as the wiki section (tests);
-        by default both sections in SECTIONS. cache: the render cache file to take
-        matching pages from (None for none); by default render_cache.CACHE_PATH
-        for the site's own content and none for a content_dir."""
+        sections: {section: directory} of another tree (app/tree.py); by default both
+        sections in SECTIONS. cache: the render cache file to take matching pages from
+        (None for none); by default render_cache.CACHE_PATH for the site's own content
+        and none for a content_dir or other sections."""
         if cache is render_cache.DEFAULT:
-            cache = render_cache.CACHE_PATH if content_dir is None else None
+            cache = render_cache.CACHE_PATH if content_dir is None and sections is None else None
         t0 = time.perf_counter()
-        dirs = SECTIONS if content_dir is None else {'wiki': Path(content_dir)}
+        dirs = ({'wiki': Path(content_dir)} if content_dir is not None else
+                {k: Path(v) for k, v in sections.items()} if sections is not None else SECTIONS)
         self.articles = {}
         for section, directory in dirs.items():
             for path in sorted(Path(directory).glob('*.md')):

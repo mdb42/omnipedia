@@ -672,7 +672,16 @@ Each step ships on its own and leaves the site working.
    notice, conservative mode for everything assembled from many pages; `no-cache` and ETags). Provenance covers
    every page whose title a page shows: links, backlinks, topic ancestors and members. The blob record, its 30-second poll,
    `tools/redact.py` and the warehouse loader's refusal come with step 4, where a redaction can arrive without a
-   deploy; until then a redaction is a commit (the record, or the record and the fix together). Manifests from the working tree; memoized keys; the three
+   deploy; until then a redaction is a commit (the record, or the record and the fix together).
+   Step 4, part 1 (2026-12-16): the tree abstraction (`app/tree.py`; builds and loads from any materialized tree,
+   which uses its published manifest, checked page by page); the store layout, publisher and pointer
+   compare-and-swap with ancestry (`app/blob_provider.py`, `tools/storage/publish.py`, `.github/workflows/publish.yml`);
+   reconciliation in each worker (`app/reconcile.py`: poll, materialize, build in the builder process, activate;
+   compatibility wait, backoff, resource-failure records, one build at a time across workers); deploys skipped for
+   content-only changes once the live site reports the store current. Instances read with the site's managed identity
+   (no secret); the publisher writes with a container SAS. Not yet: bundles (each instance builds; a single worker
+   on B1 makes them unnecessary for now), the suppression record's own poll and `tools/redact.py`, the warehouse
+   snapshot per publication, dense vectors for new pages, staleness alerts (part 2). Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and

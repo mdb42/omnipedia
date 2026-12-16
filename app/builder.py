@@ -200,7 +200,7 @@ def _remove_leftovers(out):
                 shutil.rmtree(p, ignore_errors=True)
 
 
-def build(out, cache=None, commit=None, guard=None):
+def build(out, cache=None, commit=None, guard=None, root=None):
     """Build one generation into the directory `out` (in this process; main() adds the watchdog and its guard)."""
     from app import bibliography as bib
     from app import manifest as M
@@ -214,8 +214,10 @@ def build(out, cache=None, commit=None, guard=None):
     t0 = time.perf_counter()
     identity = M.build_identity()
     aliases = slug_aliases()
-    record = S.load()   # once: for the manifest and for what the generation withholds
-    manifest = M.build_manifest(aliases=aliases, git_commit=commit, suppression_record=record)
+    from app.tree import REPO, Tree
+    tree = REPO if root is None else Tree(root)   # where content is read (app/tree.py)
+    record = S.load(tree.suppression)   # once: for the manifest and for what the generation withholds
+    manifest = M.for_tree(tree.root, aliases=aliases, git_commit=commit, suppression_record=record)
     state = M.content_state(manifest)
     guard.state.update(content_state=state, build_identity=identity)
     if manifest['compatibility_version'] > M.SUPPORTED_COMPATIBILITY:
@@ -229,7 +231,7 @@ def build(out, cache=None, commit=None, guard=None):
     timings = {'manifest_s': round(time.perf_counter() - t0, 2)}
     try:
         t = time.perf_counter()
-        wiki = Wiki(cache=reusable(cache, identity))
+        wiki = Wiki(cache=reusable(cache, identity), sections=tree.sections)
         reused = wiki.cache_hits
         render_cache.write_pages(wiki, tmp / RENDER)
         timings['pages_s'] = round(time.perf_counter() - t, 2)
@@ -244,7 +246,7 @@ def build(out, cache=None, commit=None, guard=None):
         prov = S.provenance(wiki.articles, hashes)
         (tmp / PROVENANCE).write_text(json.dumps({s: sorted(h) for s, h in sorted(prov.items())}), encoding='utf-8')
         sup = S.apply(record, wiki.articles, hashes)
-        if M.content_state(M.build_manifest(aliases=aliases, git_commit=commit)) != state:   # reads the record again
+        if M.content_state(M.for_tree(tree.root, aliases=aliases, git_commit=commit)) != state:   # reads it all again
             print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
             shutil.rmtree(tmp, ignore_errors=True)
             sys.exit(EXIT_CHANGED)
@@ -295,6 +297,7 @@ def main(argv=None):
     p.add_argument('--budget-mb', type=float, default=DEFAULT_BUDGET_MB)
     p.add_argument('--time-limit-s', type=float, default=DEFAULT_TIME_LIMIT_S)
     p.add_argument('--commit')
+    p.add_argument('--root', help='the tree to build from (app/tree.py; default: this working tree)')
     args = p.parse_args(argv)
     priority = lower_priority()
     out = Path(args.out).resolve()
@@ -305,7 +308,7 @@ def main(argv=None):
     dog = Watchdog(args.budget_mb, args.time_limit_s, guard.fail)
     dog.start()
     try:
-        meta = build(out, cache=args.cache, commit=args.commit, guard=guard)
+        meta = build(out, cache=args.cache, commit=args.commit, guard=guard, root=args.root)
     finally:
         dog.stop()
         dog.join(timeout=1)

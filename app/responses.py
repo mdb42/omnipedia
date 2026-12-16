@@ -192,6 +192,11 @@ def deployed_commit(path=os.path.join(os.path.dirname(__file__), 'content', '.co
 COMMIT = deployed_commit()
 
 
+def _store_status():
+    from app import reconcile
+    return None if reconcile.state['status'] == 'off' else reconcile.status()
+
+
 @app.route('/api/version')
 def version():
     """Which commit the site runs. The deploy job reads it to skip deploys that change nothing the site
@@ -203,7 +208,7 @@ def version():
     return jsonify({'commit': COMMIT, 'content_state': ids.get('content_state'),
                     'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None,
                     'suppression': s.suppression.version if s and s.suppression else None,
-                    'startup': state['status']})
+                    'startup': state['status'], 'store': _store_status()})
 
 
 def _wants_json():

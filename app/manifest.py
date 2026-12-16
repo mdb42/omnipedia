@@ -133,6 +133,26 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
 
 
 PROVIDER_FIELDS = ('provider_incarnation', 'state_version', 'git_commit')
+PUBLISHED = 'manifest.json'   # in a tree materialized from the blob provider (app/blob_provider.py)
+
+
+def for_tree(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
+    """The manifest a build of `root` uses: the published one in a materialized tree (checked against the tree's
+    files: every page present with its hash, no other page, the same suppression version), else one built from
+    the working tree. Raises ValueError when a materialized tree does not match its manifest."""
+    published = Path(root) / PUBLISHED
+    if not published.exists():
+        return build_manifest(root, aliases=aliases, git_commit=git_commit, suppression_record=suppression_record)
+    man = json.loads(published.read_text(encoding='utf-8'))
+    want = {(p['section'], p['slug']): p['source_sha256'] for p in man['pages']}
+    have = {(section, slug): sha256(_bytes(path)) for section, slug, path in page_sources(root)}
+    if want != have:
+        diff = sorted(set(want.items()) ^ set(have.items()))[:3]
+        raise ValueError(f'tree {root} does not match its published manifest (e.g. {diff})')
+    if suppression_record is not None and suppression_record[0] != man.get('suppression'):
+        raise ValueError(f'tree {root}: suppression record version {suppression_record[0]} but the manifest says '
+                         f'{man.get("suppression")}')
+    return man
 
 
 def content_state(manifest):
