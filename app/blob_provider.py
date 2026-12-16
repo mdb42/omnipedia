@@ -238,6 +238,56 @@ def read_published(store, ptr):
     return pub
 
 
+# ---- the suppression record (design section 10) -----------------------------------------------------------------
+
+RECORD = 'visibility/suppressed.json'   # the authoritative record through step 4; app/content/suppressed.json mirrors it
+
+
+def read_record(store):
+    """((version, hashes) or None when absent, etag). Raises ValueError when malformed (fail closed)."""
+    from app import suppression as S
+    data, etag = store.get(RECORD)
+    if data is None:
+        return None, None
+    return S.parse(data, RECORD), etag
+
+
+def merge_record(store, record, tries=5):
+    """Write the union of `record` and the blob's (conditional writes, retried on a conflict). Returns the union,
+    which is what the blob holds afterwards; nothing is written when the blob already holds it."""
+    from app import suppression as S
+    for _ in range(tries):
+        current, etag = read_record(store)
+        if current is not None and not etag:
+            raise OSError(f'{RECORD}: no ETag, so a conditional write is impossible')
+        merged = S.union(current or (0, frozenset()), record)
+        if current is not None and merged == (current[0], frozenset(current[1])):
+            return merged
+        if merged == (0, frozenset()) and current is None:
+            return merged   # nothing to record
+        try:
+            if current is None:
+                store.put(RECORD, S.to_bytes(merged), if_none_match=True)
+            else:
+                store.put(RECORD, S.to_bytes(merged), if_match=etag)
+            return merged
+        except Conflict:
+            continue
+    raise Conflict(RECORD)
+
+
+def add_to_record(store, hashes, tries=5):
+    """Add redacted hashes to the blob record (a new version unless it already holds them all). Returns the record."""
+    hashes = frozenset(hashes)
+    if not all(isinstance(h, str) and DIGEST.fullmatch(h) for h in hashes):
+        raise ValueError('a redacted hash must be 64 lowercase hex characters')
+    current, _ = read_record(store)
+    current = current or (0, frozenset())
+    if hashes <= current[1]:
+        return current
+    return merge_record(store, (current[0] + 1, current[1] | hashes), tries)
+
+
 # ---- publishing -----------------------------------------------------------------------------------------------
 
 def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None):
@@ -251,8 +301,11 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, com
     ptr, etag = read_pointer(store)
     if ptr is not None:
         if ptr['git_commit'] == git_commit:
-            return 'unchanged'
-        if is_ancestor is not None:
+            # The same commit with other content: the blob suppression record changed (a redaction without a
+            # commit yet), so the same commit is published again as a new state.
+            if ptr['content_state'] == M.content_state(manifest):
+                return 'unchanged'
+        elif is_ancestor is not None:
             if is_ancestor(git_commit, ptr['git_commit']):
                 return 'newer'
             if not is_ancestor(ptr['git_commit'], git_commit):

@@ -134,15 +134,53 @@ class Site:
 
 _current = None
 _activate_lock = threading.Lock()
+# The suppression floor (content store step 4; app/suppression.py): the union of every suppression record this
+# process has read or served. No generation is activated under less, whatever path activates it (startup, its
+# recovery, reconciliation): a newer generation built from an older record is served under the floor instead.
+_floor = {'record': (0, frozenset())}
+
+
+def raise_floor(record):
+    """Merge a record (version, hashes) into the floor; returns the floor."""
+    from app import suppression
+    with _activate_lock:
+        _floor['record'] = suppression.cover(_floor['record'], record)
+        return _floor['record']
+
+
+def floor():
+    return _floor['record']
+
+
+def _under_floor(new):
+    """`new` under the floor: unchanged if its suppression covers it, else re-applied, else (a generation that
+    cannot re-apply: no page hashes) with no suppression at all, which serves nothing but fixed pages (fail closed)."""
+    from app import suppression
+    sup = new.suppression
+    version, hashes = _floor['record']
+    if sup is None or suppression.covers(sup, (version, hashes)):
+        return new
+    if not hashes and sup.sources is None:   # a test build: nothing recorded, nothing to apply
+        return new
+    record = suppression.cover((version, hashes), (sup.version, sup.hashes))
+    again = suppression.reapply(sup, record, new.wiki.articles)
+    return new.replace(suppression=again)
 
 
 def activate(new):
-    """Make `new` the current generation: one reference assignment. Requests already running keep theirs."""
+    """Make `new` the current generation: one reference assignment. Requests already running keep theirs.
+    It is served under the suppression floor (above), which it also raises to its own record."""
     global _current
     if not isinstance(new, Site):
         raise TypeError('activate() takes a Site')
+    from app import suppression
     with _activate_lock:
+        if new.suppression is not None:
+            _floor['record'] = suppression.cover(_floor['record'],
+                                                 (new.suppression.version, new.suppression.hashes))
+            new = _under_floor(new)
         _current = new
+    return new
 
 
 def current():

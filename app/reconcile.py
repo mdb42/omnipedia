@@ -20,8 +20,10 @@ older suppression record is not built (status `behind`): a deploy that ran befor
 
 On a failure the pointer is read again first; if it moved, the run starts over rather than recording a failure for a
 state that no longer exists. Each outcome is one log line, and /api/version reports the reconciliation status.
-Suppression is applied by the build like any content (the record is a file of the tree); the 30-second suppression
-poll of the design comes with tools/redact.py.
+The suppression record (design section 10) is read first on every pass, before the pointer: a version newer than the
+active generation's is applied to it at once (pages withheld, conservative mode; no rebuild), and every generation
+activated here is checked against the newest record read before it serves. A record that cannot be read stops the
+pass (nothing new is activated) and the active generation keeps its own (fail closed).
 """
 import json
 import shutil
@@ -40,6 +42,7 @@ _skipped = set()   # content states refused for compatibility, logged once each
 # What reconciliation activated: the generation directory (None: startup's), its tree and generation names, the
 # names of the ones before, and the commit depth of the activated state.
 _active = {'dir': None, 'tree': None, 'gen_name': None, 'previous': set(), 'depth': None}
+_record = {'latest': None, 'read_at': None}   # what the blob suppression record holds, as read; when
 _backoff = {}   # content state -> (next attempt, delay): a failed state is retried after 10 minutes, doubling
 BACKOFF_S, BACKOFF_MAX_S = 600, 6 * 3600
 
@@ -112,7 +115,7 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
         _prune(work, keep={tree.name, gen.name})
         if not (tree / M.PUBLISHED).exists():   # written whole or not at all
             BP.materialize(store, pub, tree)
-        ok = rebuild(build_site, refused, activate, generation=_active['dir'] or startup.GENERATION, rebuilt=gen,
+        ok = rebuild(build_site, refused, _checked_activation(store, activate), generation=_active['dir'] or startup.GENERATION, rebuilt=gen,
                      identities=(ptr['content_state'], M.build_identity()), root=tree,
                      status=lambda name, detail: statuses.append((name, detail)),
                      pass_fds=(fd,) if fd is not None else ())
@@ -143,6 +146,52 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
     return 'failed'
 
 
+def read_record(store):
+    """Read the blob record and raise the process's suppression floor to it (app/site.py). Returns the record or None.
+    Raises when it cannot be read."""
+    from app import site as site_mod
+    from app import suppression as S
+    rec, _ = BP.read_record(store)
+    if rec is None:
+        return None
+    _record['latest'] = S.cover(_record['latest'] or (0, frozenset()), rec)
+    _record['read_at'] = time.time()
+    site_mod.raise_floor(rec)
+    return rec
+
+
+def poll_record(store, current, activate):
+    """Design 7.2, step 1: read the blob suppression record and apply it to the active generation at once when that
+    does not already apply every hash in it (activation serves under the floor; app/site.py). Returns 'none' (no
+    record), 'applied', 'same', or 'unavailable' (nothing active yet: startup's activation applies the floor).
+    Raises when the record cannot be read."""
+    from app import site as site_mod
+    from app import suppression as S
+    if read_record(store) is None:
+        return 'none'
+    site = current()
+    if site is None:
+        return 'unavailable'
+    if S.covers(site.suppression, site_mod.floor()):
+        return 'same'
+    activate(site)   # re-activated under the floor: re-applied, or fail closed (app/site.py)
+    new = current()
+    sup = getattr(new, 'suppression', None)
+    log(f'suppression record {site_mod.floor()[0]} applied: '
+        + (f'{len(sup.redacted)} redacted, {len(sup.withheld)} withheld' if sup is not None
+           else 'the generation cannot re-apply it, so it serves only fixed pages until a rebuild'))
+    return 'applied'
+
+
+def _checked_activation(store, activate):
+    """Activation of a newly built generation, after reading the record once more (design 7.2, step 6). If it cannot
+    be read, nothing is activated (the error ends the pass; the active generation keeps its own record)."""
+    def go(new):
+        read_record(store)
+        activate(new)
+    return go
+
+
 def _floor(deployed_depth):
     if deployed_depth is not None:
         return deployed_depth
@@ -168,15 +217,33 @@ FAILURES_KEPT = 20
 
 
 def start(store, build_site, refused, activate, current, poll_s=POLL_S, work=WORK):
-    """The background loop (one per process)."""
+    """The background loops (one each per process): the suppression record every poll_s seconds, never backing off
+    beyond RECORD_RETRY_S, on its own thread so no build delays it; and content reconciliation."""
     if not _started.acquire(blocking=False):
         return None
     _set('polling')
+
+    def record_loop():
+        last = None
+        while True:
+            try:
+                poll_record(store, current, activate)
+                last = None
+            except Exception as e:   # noqa: BLE001 - fail closed: nothing new is activated meanwhile
+                if repr(e) != last:
+                    log(f'suppression record: {e!r}')
+                    last = repr(e)
+                _record['error'] = repr(e)[:200]
+            else:
+                _record['error'] = None
+            time.sleep(poll_s if last is None else min(poll_s, RECORD_RETRY_S))
 
     def loop():
         errors, last = 0, None
         while True:
             try:
+                if _record.get('error'):
+                    raise OSError(f'the suppression record cannot be read ({_record["error"]})')
                 for _ in range(3):   # a pointer that moved during a build: start over at once
                     if once(store, build_site, refused, activate, current, work) != 'moved':
                         break
@@ -187,11 +254,19 @@ def start(store, build_site, refused, activate, current, poll_s=POLL_S, work=WOR
                     log(f'pass failed: {e!r}')
                     last = repr(e)
                 _set('error', repr(e)[:200])
+            state['last_pass'] = time.time()
             time.sleep(min(poll_s * 2 ** min(errors, 7), 3600))
-    t = threading.Thread(target=loop, name='store-reconcile', daemon=True)
-    t.start()
-    return t
+    threads = [threading.Thread(target=record_loop, name='store-suppression', daemon=True),
+               threading.Thread(target=loop, name='store-reconcile', daemon=True)]
+    for t in threads:
+        t.start()
+    return threads
+
+
+RECORD_RETRY_S = 30
 
 
 def status():
-    return {k: state[k] for k in ('status', 'published')}
+    rec = _record['latest']
+    return {**{k: state[k] for k in ('status', 'published')}, 'record': None if rec is None else rec[0],
+            'record_read_at': _record['read_at'], 'last_pass': state.get('last_pass'), 'since': state['since']}

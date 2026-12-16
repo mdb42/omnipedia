@@ -160,8 +160,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     and while any is affected everything assembled from many pages (search, bibliography, listings, home, sitemap,
     llms.txt, /mcp) answers 503 too and instant search is off; a fix commit that removes the text ends it. Content
     responses carry `Cache-Control: no-cache` and a weak ETag of body, generation and suppression version; the search
-    index caches only privately. `/api/version` reports the suppression version. The blob record,
-    `tools/redact.py` and the warehouse's refusal of redacted pages come with step 4. Tests: `tools/test_suppression.py`.
+    index caches only privately. `/api/version` reports the suppression version. Since step 4 the authoritative
+    record is the blob `visibility/suppressed.json` in `store` (only grows; conditional writes as a union) and the git
+    file mirrors it; the publisher publishes the union. To redact: `python tools/redact.py <slug or hash> --reason ...`
+    (records in the blob directly with `STORE_SAS_URL` in .env, else via the `redact` workflow; writes the mirror for
+    the fix commit; reasons only in the gitignored `tools/storage/out/redactions.tsv`; waits until applied). The
+    warehouse's refusal of redacted pages comes with step 4 part 2c. Tests: `tools/test_suppression.py`.
   - Blob provider (step 4, `app/blob_provider.py`, `app/reconcile.py`, `app/tree.py`): git stays the authority. The
     publishing job (`.github/workflows/publish.yml`, no build, on each push to main and hourly) runs
     `tools/storage/publish.py`: content files as `objects/<sha256>`, `manifests/<content state>.json`, and last the
@@ -174,8 +178,15 @@ for the owner's own work. Commits before this date have no trailers; history bui
     the deploy) or the active suppression version waits (`behind`). Manifests are `manifests/<sha256>.json`, verified
     by the pointer's `manifest_sha256`. Content-only changes still deploy until part 2 (`SKIP_PUBLISHED_CONTENT` in
     `tools/deploy_needed.py`; the warehouse load and a staleness alert come first). A tree with a published
-    `manifest.json` builds from it (checked file by file). Tests:
-    `tools/test_blob_provider.py`, `tools/test_reconcile.py` (an edit published to a local store served without a deploy).
+    `manifest.json` builds from it (checked file by file). The blob suppression record is read at startup before the
+    first activation and then every 30 s on its own thread; `site.activate` keeps a suppression floor (every record
+    read or served, by hashes, not only versions), so no activation from any path serves under less, and a newer
+    record applies to the active generation at once (no rebuild); a generation that cannot re-apply serves only fixed
+    pages. An unreadable record stops reconciliation. Staleness: `.github/workflows/staleness.yml` (hourly,
+    `tools/storage/staleness.py`) opens one issue per category ("Content store: publication|site|redaction|SAS|store")
+    unless one is open: publication over an hour behind main, the site over an hour behind the store or its threads
+    stopped, a redaction not applied, or the SAS expiring within 30 days (it was made 2026-12-16 for one year). Tests: `tools/test_blob_provider.py`,
+    `tools/test_reconcile.py` (an edit published to a local store served without a deploy).
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant

@@ -1,0 +1,38 @@
+# Record redacted source hashes in the store's suppression record (content store step 4; docs/design/content-store.md,
+# section 10). Started by tools/redact.py when the SAS is not available locally. Hashes only, never page text; each
+# instance applies a new record within 30 seconds (app/reconcile.py).
+name: Redact
+
+on:
+  workflow_dispatch:
+    inputs:
+      hashes:
+        description: 'Source hashes to suppress (sha256, space-separated)'
+        required: true
+
+concurrency:
+  group: redact
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  redact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Record
+        env:
+          STORE_SAS_URL: ${{ secrets.STORE_SAS_URL }}
+          HASHES: ${{ inputs.hashes }}
+        # The input goes through the environment, never into the script text or the command line (so it cannot add
+        # options); suppress.py splits it on any whitespace, refuses none, and checks each hash.
+        run: python tools/storage/suppress.py --from-env HASHES

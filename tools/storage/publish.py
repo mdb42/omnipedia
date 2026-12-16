@@ -80,9 +80,30 @@ def main(argv=None):
         return 2
     if not args.skip_dates:
         lastmod.build(REPO.lastmod, ROOT, REPO.revisions)
+    store = None
+    if args.store_dir:
+        store = BP.DirStore(args.store_dir)
+    elif not args.dry_run:
+        if not os.environ.get('STORE_SAS_URL'):
+            print('publish: no store (STORE_SAS_URL or --store-dir)', file=sys.stderr)
+            return 2
+        try:
+            store = BP.HttpStore(sas_url=os.environ['STORE_SAS_URL'])
+        except ValueError as e:   # the message never contains the URL
+            print(f'publish: {e}', file=sys.stderr)
+            return 2
     try:
         record = suppression.load(REPO.suppression)   # raises if unreadable: nothing is published
+        if store is not None and not args.dry_run:
+            # The blob record is authoritative and git mirrors it: publish (and restore either copy to) the union.
+            record = BP.merge_record(store, record)
         man = M.build_manifest(ROOT, aliases=slug_aliases(), git_commit=head, suppression_record=record)
+    except BP.Conflict:
+        print('publish: the suppression record kept changing; the next run publishes', file=sys.stderr)
+        return 5
+    except OSError as e:   # the store did not answer (the message never contains the URL)
+        print(f'publish: the store could not be read: {e}', file=sys.stderr)
+        return 5
     except Exception as e:   # noqa: BLE001 - a content error: refuse, and the job opens an issue
         print(f'publish: refused: the content does not parse: {type(e).__name__}: {str(e)[:300]}', file=sys.stderr)
         return 4
@@ -92,20 +113,11 @@ def main(argv=None):
             print(f'publish: refused: {line}', file=sys.stderr)
         return 4
     files = BP.tree_files(REPO)
+    if record != (0, frozenset()):
+        files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
     if args.dry_run:
         print(f'publish: {head[:12]} would publish {len(files)} files, content state {M.content_state(man)[:12]}')
         return 0
-    if args.store_dir:
-        store = BP.DirStore(args.store_dir)
-    elif os.environ.get('STORE_SAS_URL'):
-        try:
-            store = BP.HttpStore(sas_url=os.environ['STORE_SAS_URL'])
-        except ValueError as e:   # the message never contains the URL
-            print(f'publish: {e}', file=sys.stderr)
-            return 2
-    else:
-        print('publish: no store (STORE_SAS_URL or --store-dir)', file=sys.stderr)
-        return 2
     for attempt in range(5):
         try:
             outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth))
