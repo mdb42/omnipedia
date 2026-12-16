@@ -169,7 +169,9 @@ COMMIT = deployed_commit()
 def version():
     """Which commit the site runs. The deploy job reads it to skip deploys that change nothing the site
     serves (tools/deploy_needed.py); it also answers "is my change live yet?"."""
-    return jsonify({'commit': COMMIT})
+    from app.site import site
+    s = site()
+    return jsonify({'commit': COMMIT, 'generation': s.generation if s else None})
 
 
 def _wants_json():

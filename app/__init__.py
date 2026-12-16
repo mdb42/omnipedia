@@ -11,6 +11,10 @@ def create_app():
     app = Flask(__name__, template_folder='templates')
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(16)
 
+    # Each request pins one content generation before anything else runs (app/site.py).
+    from .site import capture
+    app.before_request(capture)
+
     @app.context_processor
     def inject_now():
         return {'now': datetime.now()}

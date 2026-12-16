@@ -14,7 +14,8 @@ from flask import jsonify, request
 
 from app import app
 from app import assistant
-from app.routes import SLUG_ALIASES, _bib_query, _get, _no_page, _work_summary, bibliography, guide, search_results
+from app.routes import SLUG_ALIASES, _bib_query, _get, _no_page, _work_summary, search_results
+from app.site import site
 from app.routes import review_of, work_detail
 
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05')   # newest first
@@ -132,7 +133,7 @@ def _page(slug):
 
 
 def _section_index(a, key):
-    i = guide.find_section(a, key)
+    i = site().guide.find_section(a, key)
     if i is None:
         raise ToolError(f"no section {key!r} in {a['slug']}; it has sections 0 to {len(a['passages']) - 1} "
                         '(see page_outline)')
@@ -168,20 +169,21 @@ def tool_search(args):
 
 
 def tool_fetch(args):
+    gen = site()   # one generation for the whole call
     ident = str(args.get('id', '')).strip()
     slug, _, key = ident.partition('#')
     a = _page(slug)
-    meta = {'section': a['section'], 'type': a['type'], 'summary': a['summary'], 'parent': guide.parent(a),
+    meta = {'section': a['section'], 'type': a['type'], 'summary': a['summary'], 'parent': gen.guide.parent(a),
             'total_sections': len(a['passages']), 'review': review_of(a['slug'])}
     if key:
-        s = guide.section(a, _section_index(a, key), 0, FETCH_MAX_CHARS)
+        s = gen.guide.section(a, _section_index(a, key), 0, FETCH_MAX_CHARS)
         text = s['text']
         if s['next_offset'] is not None:
             text += (f"\n\n[Section cut at {s['next_offset']:,} of {s['chars']:,} characters; read on with "
                      f"read_section(slug={a['slug']!r}, section={s['index']}, offset={s['next_offset']}).]")
         return {'id': f"{a['slug']}#{s['index']}", 'title': f"{a['title']}: {s['heading']}", 'text': text,
                 'url': s['url'], 'metadata': {**meta, 'section_index': s['index'], 'next_section': s['next_section']}}
-    text, included = guide.text(a, FETCH_MAX_CHARS)
+    text, included = gen.guide.text(a, FETCH_MAX_CHARS)
     if included < len(a['passages']):
         text += (f"\n\n[Page cut after section {included - 1} of {len(a['passages']) - 1}; read on with "
                  f"read_section(slug={a['slug']!r}, section={included}), or see page_outline.]")
@@ -191,26 +193,27 @@ def tool_fetch(args):
 
 def tool_browse(args):
     slug = str(args.get('slug') or '').strip().strip('/').rsplit('/', 1)[-1]
-    out = guide.browse(SLUG_ALIASES.get(slug, slug) or None)
+    out = site().guide.browse(SLUG_ALIASES.get(slug, slug) or None)
     if out is None:
         raise ToolError(_missing(slug))
     return out
 
 
 def tool_page_outline(args):
+    gen = site()   # one generation for the whole call
     a = _page(args.get('slug'))
-    return {**assistant.brief(a), 'section': a['section'], 'parent': guide.parent(a),
-            'sections': guide.outline(a), **guide.links(a), 'review': review_of(a['slug'])}
+    return {**assistant.brief(a), 'section': a['section'], 'parent': gen.guide.parent(a),
+            'sections': gen.guide.outline(a), **gen.guide.links(a), 'review': review_of(a['slug'])}
 
 
 def tool_read_section(args):
     a = _page(args.get('slug'))
     i = _section_index(a, args.get('section', 0))
-    return guide.section(a, i, _int(args.get('offset'), 0, 0, 10 ** 7), 20000)
+    return site().guide.section(a, i, _int(args.get('offset'), 0, 0, 10 ** 7), 20000)
 
 
 def tool_find_works(args):
-    if bibliography is None:
+    if site().bibliography is None:
         raise ToolError('The bibliography is unavailable right now; every page still lists its own references.')
     params, works = _bib_query({'q': str(args.get('query', '')), 'year': str(args.get('year', '')),
                                 'sort': args.get('sort') or 'cited'})
@@ -219,11 +222,12 @@ def tool_find_works(args):
 
 
 def tool_read_work(args):
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         raise ToolError('The bibliography is unavailable right now; every page still lists its own references.')
-    w, moved = bibliography.resolve(str(args.get('id', '')).strip())
+    w, moved = gen.bibliography.resolve(str(args.get('id', '')).strip())
     if moved:
-        w, _ = bibliography.resolve(moved)
+        w, _ = gen.bibliography.resolve(moved)
     if w is None:
         raise ToolError(f"no work {args.get('id')!r}; use find_works to find its id")
     out = work_detail(w)

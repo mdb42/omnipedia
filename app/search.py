@@ -176,6 +176,9 @@ class SearchIndex:
         self.from_cache = cache is not None and self._load(cache, articles)
         if not self.from_cache:
             self._build(articles)
+        # Plain dicts once built: a lookup of an unknown key must not add one to a published index (app/site.py).
+        self.surface = dict(self.surface)
+        self.gram_index = dict(self.gram_index)
         self.build_ms = (time.perf_counter() - t0) * 1000
 
     # Attributes rebuilt from the articles rather than cached.
@@ -571,7 +574,7 @@ class SearchIndex:
                 # politeness both stem to polit). Results are right; still
                 # offer the usual spelling if the typed word never occurs.
                 if not self.word_freq.get(w) and w.isalpha():
-                    forms = [f for f, _ in self.surface[t].most_common() if edit_distance(w, f) <= 2]
+                    forms = [f for f, _ in self.surface.get(t, Counter()).most_common() if edit_distance(w, f) <= 2]
                     if forms:
                         pieces += [query[last:start], forms[0].capitalize() if word[:1].isupper() else forms[0]]
                         last, changed = end, True

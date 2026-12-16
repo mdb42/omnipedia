@@ -3,10 +3,12 @@ from app import assistant
 from app import bibliography as bib
 from app import home_stats
 from app import hybrid
+from app import lastmod
 from app import render_cache
 from app import review_status
 from app import warehouse_load
 from app.search import SearchIndex
+from app.site import Site, activate, input_digests, site
 from app.wiki import Wiki
 import gzip
 import hashlib
@@ -16,18 +18,6 @@ import re
 import markdown
 from flask import Response, abort, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup
-
-wiki = Wiki()
-search_index = SearchIndex(wiki.all(), cache=render_cache.SEARCH_CACHE_PATH)
-_INDEX_JSON = search_index.export_json()
-_INDEX_GZ = search_index.export_gz()
-INDEX_VERSION = hashlib.sha256(_INDEX_JSON).hexdigest()[:12]
-# The full results (/search, /api/search): BM25F fused with a dense ranking (app/hybrid.py), or BM25F
-# alone when SEARCH_HYBRID is off or the dense index is missing. The instant results stay BM25F.
-searcher = hybrid.build(search_index, wiki.all())
-# Built after the search index, so the links it adds to References sections
-# never reach search. None if the build failed: pages are then served unlinked.
-bibliography = bib.build(wiki.articles)
 
 # Course pages: each entry needs a matching template at
 # templates/academics/<slug>.html. Order here is display order.
@@ -76,14 +66,7 @@ COURSES = [
     },
 ]
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
-guide = assistant.Guide(wiki, COURSES)   # structure and reading for /api/browse, /api/page and /mcp
 
-# Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed while the app
-# runs, and warehouse figures that a background thread refreshes; requests never query the database.
-SITE_COUNTS = home_stats.content_counts(wiki.articles, COURSES)
-SITE_COUNTS['works_cited'] = len(bibliography.works) if bibliography else None
-SITE_COUNTS['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
-                                 if bibliography else None)
 warehouse = home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())
 # The warehouse load at startup (app/warehouse_load.py): on App Service, one worker applies the snapshot the
 # deploy shipped, once per commit, in the background; that worker then refreshes its figures at once (the
@@ -99,14 +82,15 @@ def _shortdate(value):
 
 @app.route('/')
 def index():
-    return render_template('index.html', counts=SITE_COUNTS)
+    return render_template('index.html', counts=site().counts)
 
 
 @app.route('/stats')
 def stats():
+    gen = site()   # one generation for the whole call
     warehouse.start()   # no-op unless this process has no refresh thread yet (a worker forked after startup)
-    return render_template('stats.html', counts=SITE_COUNTS, warehouse=warehouse.get(),
-                           live_slugs=wiki.articles)
+    return render_template('stats.html', counts=gen.counts, warehouse=warehouse.get(),
+                           live_slugs=gen.wiki.articles)
 
 
 @app.route('/academics')
@@ -119,7 +103,7 @@ def course(slug):
     course = COURSES_BY_SLUG.get(slug)
     if course is None:
         abort(404)
-    topics = {a['slug']: True for a in wiki.all() if a['type'] == 'topic'}
+    topics = {a['slug']: True for a in site().wiki.all() if a['type'] == 'topic'}
     return render_template(f'academics/{slug}.html', course=course, topics=topics)
 
 
@@ -132,18 +116,86 @@ SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research'}
 # /wiki/, /library/ and /research/; /api/page/ answers 404 naming the new URL).
 MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
                    'applied-statistics': '/academics/mth-645'}
-# Each page's review status (app/review_status.py): the ledger, the pass registry and the revision counts, read
-# once. None if it could not be built: pages are then served with review null and no footer line.
-reviews = review_status.build(wiki.articles, aliases=SLUG_ALIASES)
+
+
+def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render_cache.SEARCH_CACHE_PATH,
+               environ=None):
+    """Everything the site serves from its content, as one immutable generation (app/site.py).
+    content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache)."""
+    import os
+    test = content_dir is not None
+    # The other content files, hashed before they are read (none for a test directory, which reads none of them).
+    inputs = {} if test else input_digests({
+        'overrides': bib.OVERRIDES, 'ids_lock': bib.LOCK, 'enrichment': bib.ENRICHMENT,
+        'ledger': review_status.LEDGER, 'registry': review_status.REGISTRY, 'revisions': lastmod.REVISIONS_PATH,
+        'lastmod': lastmod.PATH, **{f'outline:{c["slug"]}': assistant.TEMPLATES / f'{c["slug"]}.html'
+                                    for c in COURSES}})
+    wiki = Wiki(content_dir, cache=cache)
+    search_index = SearchIndex(wiki.all(), cache=search_cache if content_dir is None else None)
+    index_json = search_index.export_json()
+    # The full results (/search, /api/search): BM25F fused with a dense ranking (app/hybrid.py), or BM25F
+    # alone when SEARCH_HYBRID is off or the dense index is missing. The instant results stay BM25F.
+    searcher = hybrid.build(search_index, wiki.all(), environ=os.environ if environ is None else environ)
+    # Built after the search index, so the links it adds to References sections
+    # never reach search. None if the build failed: pages are then served unlinked.
+    # A test directory gets none of the site's own corrections, lock or enrichment (they name its works).
+    bibliography = (bib.build(wiki.articles) if content_dir is None else
+                    bib.build(wiki.articles, overrides_path=None, lock_path=None, enrichment_path=None,
+                              parse_cache=None))
+    # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed for the
+    # generation; warehouse figures come from a background thread, and requests never query the database.
+    counts = home_stats.content_counts(wiki.articles, COURSES)
+    counts['works_cited'] = len(bibliography.works) if bibliography else None
+    counts['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
+                                if bibliography else None)
+    return Site(
+        wiki=wiki, search_index=search_index, index_json=index_json, index_gz=search_index.export_gz(),
+        index_version=hashlib.sha256(index_json).hexdigest()[:12], searcher=searcher,
+        bibliography=bibliography,
+        guide=assistant.Guide(wiki, COURSES),   # structure and reading for /api/browse, /api/page and /mcp
+        # Each page's review status (app/review_status.py): the ledger, the pass registry and the revision counts.
+        # None if it could not be built: pages are then served with review null and no footer line.
+        # (none for a test directory: the ledger describes the site's own pages)
+        reviews=None if test else review_status.build(wiki.articles, aliases=SLUG_ALIASES),
+        counts=counts,
+        # git dates of the source files, for the sitemap (app/lastmod.py; empty without the file)
+        dates={} if test else lastmod.load(),
+        inputs=inputs)
+
+
+activate(build_site())
+
+
+@app.after_request
+def _generation_header(resp):
+    s = site()
+    if s is not None:
+        resp.headers['X-Content-Generation'] = s.generation
+    return resp
+
+
+# Old names for the current generation's parts, for tools and tests (python: routes.wiki and so on). The app's
+# own code calls site() so that a request uses one generation throughout.
+_LEGACY = {'wiki': 'wiki', 'search_index': 'search_index', 'searcher': 'searcher', 'bibliography': 'bibliography',
+           'guide': 'guide', 'reviews': 'reviews', 'SITE_COUNTS': 'counts', 'INDEX_VERSION': 'index_version',
+           '_INDEX_JSON': 'index_json', '_INDEX_GZ': 'index_gz'}
+
+
+def __getattr__(name):
+    if name in _LEGACY:
+        return getattr(site(), _LEGACY[name])
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
 
 
 def review_of(slug):
     """The page's review status as the API serves it, or None."""
-    return reviews.public(slug) if reviews else None
+    gen = site()   # one generation for the whole call
+    return gen.reviews.public(slug) if gen.reviews else None
 
 
 def _review_line(article):
-    st = reviews.get(article['slug']) if reviews else None
+    gen = site()   # one generation for the whole call
+    st = gen.reviews.get(article['slug']) if gen.reviews else None
     return st and st['line'], st and st['summary']
 
 
@@ -155,7 +207,7 @@ def _section_arg():
 
 def _get(slug):
     """The article for a slug, following renamed slugs."""
-    return wiki.get(SLUG_ALIASES.get(slug, slug))
+    return site().wiki.get(SLUG_ALIASES.get(slug, slug))
 
 
 def _missing(slug):
@@ -171,12 +223,13 @@ SEARCH_PER_PAGE = 20
 
 @app.route('/search')
 def search():
+    gen = site()   # one generation for the whole call
     q = request.args.get('q', '').strip()[:200]
     exact = request.args.get('exact') == '1'
     section = _section_arg()
     page, pages, results = _int_arg('page', 1, 1, 10 ** 4), 1, None
     if q:
-        find = lambda p: searcher.search(q, limit=SEARCH_PER_PAGE, correct=not exact, section=section,  # noqa: E731
+        find = lambda p: gen.searcher.search(q, limit=SEARCH_PER_PAGE, correct=not exact, section=section,  # noqa: E731
                                          offset=(p - 1) * SEARCH_PER_PAGE)
         results = find(page)
         pages = max(1, -(-results['total'] // SEARCH_PER_PAGE))
@@ -184,20 +237,21 @@ def search():
             page = pages
             results = find(page)
     # Display only: a landing page whose listed pages are also here is shown under them.
-    groups = search_index.group(results) if results else []
-    return render_template('search.html', q=q, results=results, groups=groups, index=search_index,
-                           hybrid=searcher.hybrid, section=section, exact=exact, page=page, pages=pages)
+    groups = gen.search_index.group(results) if results else []
+    return render_template('search.html', q=q, results=results, groups=groups, index=gen.search_index,
+                           hybrid=gen.searcher.hybrid, section=section, exact=exact, page=page, pages=pages)
 
 
 @app.route('/search-index.json')
 def search_index_json():
     """The browser's copy of the index. The URL carries the version, so it can
     be cached for a long time and changes whenever the content does."""
-    etag = INDEX_VERSION
+    gen = site()   # one generation for the whole call
+    etag = gen.index_version
     if request.if_none_match.contains(etag):
         return Response(status=304)
     gz = request.accept_encodings['gzip'] > 0
-    resp = Response(_INDEX_GZ if gz else _INDEX_JSON, mimetype='application/json')
+    resp = Response(gen.index_gz if gz else gen.index_json, mimetype='application/json')
     if gz:
         resp.headers['Content-Encoding'] = 'gzip'
     resp.headers['Vary'] = 'Accept-Encoding'
@@ -208,12 +262,13 @@ def search_index_json():
 
 @app.context_processor
 def _search_version():
-    return {'search_index_version': INDEX_VERSION}
+    s = site()
+    return {'search_index_version': s.index_version if s is not None else ''}
 
 
 @app.route('/wiki/')
 def wiki_index():
-    return render_template('wiki/index.html', articles=wiki.all('wiki'))
+    return render_template('wiki/index.html', articles=site().wiki.all('wiki'))
 
 
 @app.route('/wiki/<slug>')
@@ -232,7 +287,7 @@ def wiki_article(slug):
 def library():
     # Top-level collections only: a unit inside a collection is a topic page that names the
     # collection as its own `topic:` and is listed on the collection's page.
-    topics = sorted((a for a in wiki.all('library') if a['type'] == 'topic' and not a['topic']),
+    topics = sorted((a for a in site().wiki.all('library') if a['type'] == 'topic' and not a['topic']),
                     key=lambda a: (a['order'], a['title'].lower()))
     return render_template('library/index.html', topics=topics)
 
@@ -272,16 +327,17 @@ BIB_PER_PAGE = 100
 def _bib_query(args):
     """Filter and sort works from request args: q (authors and titles), type,
     year (a year or 'nd'), sort (title, year, cited)."""
+    gen = site()   # one generation for the whole call
     q = args.get('q', '').strip()[:200]
     wtype = args.get('type', '').strip()
     year = args.get('year', '').strip()
     sort = args.get('sort', 'title')
     sort = sort if sort in BIB_SORTS else 'title'
     words = re.findall(r'\w+', bib.fold(q))
-    works = [w for w in bibliography.works.values()
+    works = [w for w in gen.bibliography.works.values()
              if (not wtype or w['container_type'] == wtype)
              and (not year or (str(w['year']) == year if year != 'nd' else not w['year']))
-             and all(x in bibliography.search_text[w['id']] for x in words)]
+             and all(x in gen.bibliography.search_text[w['id']] for x in words)]
     title_key = lambda w: bib.norm_title(w['title']) or '~'  # noqa: E731
     if sort == 'year':
         works.sort(key=lambda w: (-(w['year'] or 0), title_key(w)))
@@ -301,20 +357,21 @@ def _bib_unavailable(api=False):
 
 @app.route('/bibliography')
 def bibliography_index():
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         return _bib_unavailable()
     params, works = _bib_query(request.args)
     page = _int_arg('page', 1, 1, 10 ** 4)
     pages = max(1, -(-len(works) // BIB_PER_PAGE))
     page = min(page, pages)
     shown = works[(page - 1) * BIB_PER_PAGE: page * BIB_PER_PAGE]
-    all_works = bibliography.works.values()
+    all_works = gen.bibliography.works.values()
     types = sorted({w['container_type'] for w in all_works if w['container_type']},
                    key=lambda t: bib.TYPE_LABELS.get(t, t))
     years = sorted({w['year'] for w in all_works if w['year']}, reverse=True)
-    return render_template('bibliography/index.html', works=shown, total=len(works), all_total=len(bibliography.works),
+    return render_template('bibliography/index.html', works=shown, total=len(works), all_total=len(gen.bibliography.works),
                            params=params, page=page, pages=pages, types=types, years=years,
-                           type_labels=bib.TYPE_LABELS, sorts=BIB_SORTS, bib=bibliography,
+                           type_labels=bib.TYPE_LABELS, sorts=BIB_SORTS, bib=gen.bibliography,
                            verified_total=sum(map(bib.work_is_indexable, all_works)))
 
 
@@ -327,17 +384,18 @@ def _rendering_html(raw):
 
 @app.route('/bibliography/<wid>')
 def bibliography_work(wid):
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         return _bib_unavailable()
-    work, moved = bibliography.resolve(wid)
+    work, moved = gen.bibliography.resolve(wid)
     if moved:
         return redirect(url_for('bibliography_work', wid=moved), 301)
     if work is None:
         abort(404)
-    citations = [dict(c, article=wiki.get(c['page'])) for c in work['citations']]
-    variants = [dict(v, html=_rendering_html(v['raw']), articles=[wiki.get(p) for p in v['pages']])
+    citations = [dict(c, article=gen.wiki.get(c['page'])) for c in work['citations']]
+    variants = [dict(v, html=_rendering_html(v['raw']), articles=[gen.wiki.get(p) for p in v['pages']])
                 for v in work['variants']]
-    notes = [wiki.get(s) for s in work['notes'] if wiki.get(s)]
+    notes = [gen.wiki.get(s) for s in work['notes'] if gen.wiki.get(s)]
     return render_template('bibliography/work.html', work=work, citations=citations, variants=variants,
                            notes=notes, type_label=bib.TYPE_LABELS.get(work['container_type'], 'Other'),
                            indexable=bib.work_is_indexable(work), bibtex=bib.biblatex(work),
@@ -354,9 +412,10 @@ def _bibtex_response(text, filename):
 
 @app.route('/bibliography/<wid>.bib')
 def bibliography_work_bib(wid):
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         return _bib_unavailable()
-    work, moved = bibliography.resolve(wid)
+    work, moved = gen.bibliography.resolve(wid)
     if moved:
         return redirect(url_for('bibliography_work_bib', wid=moved), 301)
     if work is None:
@@ -366,12 +425,13 @@ def bibliography_work_bib(wid):
 
 @app.route('/bibliography.bib')
 def bibliography_bib():
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         return _bib_unavailable()
-    head = (f'% omnipedia.tech bibliography: every work cited on the site ({len(bibliography.works)} works).\n'
+    head = (f'% omnipedia.tech bibliography: every work cited on the site ({len(gen.bibliography.works)} works).\n'
             f'% BibLaTeX; citation keys are the work ids of {SITE}/bibliography/<id>. Records are\n'
             '% derived from the pages\' References sections; each work page says whether it was verified.\n\n')
-    return _bibtex_response(head + bibliography.biblatex_all(), 'omnipedia.bib')
+    return _bibtex_response(head + gen.bibliography.biblatex_all(), 'omnipedia.bib')
 
 
 @app.route('/contact')
@@ -412,13 +472,14 @@ def api_search():
 
 def search_results(q, limit, section=None):
     """Ranked pages with their best passages (the JSON API and the MCP server's search tool)."""
-    r = searcher.search(q, limit=limit, section=section)
+    gen = site()   # one generation for the whole call
+    r = gen.searcher.search(q, limit=limit, section=section)
     results = [{
         'slug': h['slug'], 'title': h['title'], 'url': SITE + h['url'], 'section': h['section'], 'type': h['type'],
         'summary': h['summary'], 'score': h['score'],
         'passages': [{'heading': p['heading'], 'section_index': p['index'], 'url': _link(h['url'], p['anchor']),
                       'text': p['text']}
-                     for p in search_index.passages(h['doc'], r['terms'])],
+                     for p in gen.search_index.passages(h['doc'], r['terms'])],
     } for h in r['hits']]
     return {'query': r['query'], 'corrected_from': r['corrected_from'], 'notes': r['notes'],
             'total': r['total'], 'results': results}
@@ -435,7 +496,7 @@ def _no_page(slug):
 @app.route('/api/browse')
 @app.route('/api/browse/<slug>')
 def api_browse(slug=None):
-    out = guide.browse(SLUG_ALIASES.get(slug, slug))
+    out = site().guide.browse(SLUG_ALIASES.get(slug, slug))
     if out is None:
         return jsonify(_no_page(slug)), 404
     return jsonify(out)
@@ -443,18 +504,19 @@ def api_browse(slug=None):
 
 @app.route('/api/page/<slug>')
 def api_page(slug):
+    gen = site()   # one generation for the whole call
     a = _get(slug)
     if a is None:
         return jsonify(_no_page(slug)), 404
     if request.args.get('outline') in ('1', 'true'):
-        return jsonify({**assistant.brief(a), 'section': a['section'], 'parent': guide.parent(a),
-                        'sections': guide.outline(a), **guide.links(a), 'review': review_of(a['slug'])})
+        return jsonify({**assistant.brief(a), 'section': a['section'], 'parent': gen.guide.parent(a),
+                        'sections': gen.guide.outline(a), **gen.guide.links(a), 'review': review_of(a['slug'])})
     if request.args.get('section'):
-        i = guide.find_section(a, request.args['section'])
+        i = gen.guide.find_section(a, request.args['section'])
         if i is None:
             return jsonify({'error': f"no section {request.args['section']!r} in {a['slug']}; "
                                      f"it has {len(a['passages'])} (0 to {len(a['passages']) - 1})"}), 404
-        return jsonify(guide.section(a, i, _int_arg('offset', 0, 0, 10 ** 7), _int_arg('max_chars', 20000, 1000, 60000)))
+        return jsonify(gen.guide.section(a, i, _int_arg('offset', 0, 0, 10 ** 7), _int_arg('max_chars', 20000, 1000, 60000)))
     offset = _int_arg('offset', 0, 0, 10 ** 6)
     max_chars = _int_arg('max_chars', 30000, 1000, 60000)
     parts, used, more = [], 0, False
@@ -476,13 +538,13 @@ def _work_summary(w):
     return {'id': w['id'], 'url': f"{SITE}/bibliography/{w['id']}", 'title': w['title'], 'authors': w['authors'],
             'et_al': w['et_al'], 'year': w['year'], 'type': w['container_type'], 'container': w['container'],
             'doi': w['doi'], 'arxiv': w['arxiv'], 'cited_by': len(w['citing_pages']),
-            'our_notes': [SITE + wiki.get(s)['url'] for s in w['notes']], 'verification': w['verification'],
+            'our_notes': [SITE + site().wiki.get(s)['url'] for s in w['notes']], 'verification': w['verification'],
             'verified': bib.work_is_indexable(w)}
 
 
 @app.route('/api/bibliography')
 def api_bibliography():
-    if bibliography is None:
+    if site().bibliography is None:
         return _bib_unavailable(api=True)
     params, works = _bib_query(request.args)
     limit = _int_arg('limit', 50, 1, 200)
@@ -495,9 +557,10 @@ def api_bibliography():
 
 @app.route('/api/work/<wid>')
 def api_work(wid):
-    if bibliography is None:
+    gen = site()   # one generation for the whole call
+    if gen.bibliography is None:
         return _bib_unavailable(api=True)
-    w, moved = bibliography.resolve(wid)
+    w, moved = gen.bibliography.resolve(wid)
     if moved:
         return redirect(url_for('api_work', wid=moved), 301)
     if w is None:
@@ -506,14 +569,15 @@ def api_work(wid):
 
 
 def work_detail(w):
+    gen = site()   # one generation for the whole call
     out = _work_summary(w)
     out.update({
         'volume': w['volume'], 'issue': w['issue'], 'pages': w['pages'], 'edition': w['edition'],
         'urls': w['urls'],
-        'citations': [{'page': SITE + wiki.get(c['page'])['url'], 'title': wiki.get(c['page'])['title'],
+        'citations': [{'page': SITE + gen.wiki.get(c['page'])['url'], 'title': gen.wiki.get(c['page'])['title'],
                        'locators': c['locators'], 'read_status': c['read_status'] or ['not stated']}
                       for c in w['citations']],
-        'renderings': [{'text': v['raw'], 'pages': [SITE + wiki.get(p)['url'] for p in v['pages']]}
+        'renderings': [{'text': v['raw'], 'pages': [SITE + gen.wiki.get(p)['url'] for p in v['pages']]}
                        for v in w['variants']],
         'disagreements': w['field_values'],
         'overrides': w.get('overrides', []),
@@ -749,13 +813,14 @@ def _trail(article):
     topic and that topic's course. A topic page may itself name a `topic:` (a unit
     inside a library collection), giving Library / collection / unit. Falls back to
     the wiki index."""
+    gen = site()   # one generation for the whole call
     trail = []
-    topic = wiki.get(article['topic']) if article['topic'] else None
+    topic = gen.wiki.get(article['topic']) if article['topic'] else None
     first, seen = topic, {article['slug']}
     while topic and topic['slug'] not in seen:
         seen.add(topic['slug'])
         trail.insert(0, (topic['title'], topic['url']))
-        topic = wiki.get(topic['topic']) if topic['topic'] else None
+        topic = gen.wiki.get(topic['topic']) if topic['topic'] else None
     course = COURSES_BY_SLUG.get((first or article)['course'] or '')
     if course:
         trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
