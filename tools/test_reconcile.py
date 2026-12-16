@@ -22,12 +22,14 @@ from app import manifest as M  # noqa: E402
 from app import reconcile as RC  # noqa: E402
 from app import routes  # noqa: E402
 from app import startup  # noqa: E402
+from app import suppression as S_  # noqa: E402
 from app.tree import REPO, Tree  # noqa: E402
 
 
 class FakeSuppression:
     def __init__(self, version):
         self.version = version
+        self.sources = None
 
 
 class FakeSite:
@@ -166,6 +168,72 @@ class Once(unittest.TestCase):
                              run=hang, identities=('s' * 64, 'b' * 64), status=lambda *a: None)
         self.assertFalse(ok)
         self.assertEqual(startup.failed_before(rebuilt, 's' * 64, 'b' * 64)['reason'], 'time')
+
+
+class SuppressionPoll(unittest.TestCase):
+    """A newer blob record applies to the active generation at once, without a rebuild (design 7.2, step 1)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.site = routes.build_site(environ={'SEARCH_HYBRID': '0'})
+
+    def setUp(self):
+        from app import site as site_mod
+        self.site_mod = site_mod
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.store = BP.DirStore(self.dir / 'store')
+        saved_site, saved_floor = site_mod.current(), site_mod.floor()
+        self.addCleanup(site_mod.activate, saved_site)
+        self.addCleanup(site_mod._floor.update, record=saved_floor)
+        self.addCleanup(RC._record.update, latest=None, read_at=None)
+        site_mod._floor['record'] = (0, frozenset())
+        site_mod.activate(self.site)
+
+    def poll(self):
+        return RC.poll_record(self.store, self.site_mod.current, self.site_mod.activate)
+
+    def test_a_newer_record_is_applied_at_once(self):
+        arts = self.site.wiki.articles
+        slug = next(s for s in sorted(arts) if arts[s]['links'])
+        digest = self.site.suppression.sources[slug]
+        self.assertEqual(self.poll(), 'none')
+        BP.add_to_record(self.store, [digest])
+        self.assertEqual(self.poll(), 'applied')
+        new = self.site_mod.current()
+        self.assertEqual((new.suppression.version, new.suppression.redacted), (1, {slug}))
+        self.assertTrue(new.suppression.withheld)
+        self.assertNotEqual(new.generation, self.site.generation)
+        self.assertIs(new.wiki, self.site.wiki)   # the same generation's pages: no rebuild
+        self.assertEqual(self.poll(), 'same')
+        self.assertEqual(RC.status()['record'], 1)
+        self.site_mod.activate(self.site)   # any later activation (startup's, say) is served under the floor
+        self.assertEqual(self.site_mod.current().suppression.redacted, {slug})
+        (self.dir / 'store' / BP.RECORD).write_text('not json')
+        with self.assertRaises(ValueError):   # unreadable: the pass stops (fail closed)
+            self.poll()
+
+    def test_hashes_count_not_only_the_version(self):
+        arts = self.site.wiki.articles
+        a, b = sorted(arts)[:2]
+        # The site serves (2, {a}) from its mirror; the blob holds (2, {b}): same version, another hash.
+        self.site_mod.raise_floor((2, frozenset([self.site.suppression.sources[a]])))
+        self.site_mod.activate(self.site)
+        self.store.put(BP.RECORD, S_.to_bytes((2, frozenset([self.site.suppression.sources[b]]))))
+        self.assertEqual(self.poll(), 'applied')
+        sup = self.site_mod.current().suppression
+        self.assertEqual((sup.version, sup.redacted), (2, {a, b}))   # no invented version
+
+    def test_a_built_generation_is_activated_only_after_the_record_is_read_again(self):
+        activated = []
+        go = RC._checked_activation(self.store, activated.append)
+        go('generation')
+        self.assertEqual(activated, ['generation'])
+        (self.dir / 'store' / 'visibility').mkdir(parents=True, exist_ok=True)
+        (self.dir / 'store' / BP.RECORD).write_text('{')
+        with self.assertRaises(ValueError):
+            go('another')
+        self.assertEqual(activated, ['generation'])
 
 
 class EndToEnd(unittest.TestCase):

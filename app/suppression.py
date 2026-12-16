@@ -32,12 +32,15 @@ PAGE_PREFIXES = ('/wiki/', '/library/', '/research/', '/api/page/')
 
 class Suppression:
     """What the active generation may not serve. Immutable."""
-    __slots__ = ('version', 'hashes', 'redacted', 'withheld')
+    __slots__ = ('version', 'hashes', 'redacted', 'withheld', 'sources')
 
-    def __init__(self, version=0, hashes=frozenset(), redacted=frozenset(), withheld=frozenset()):
+    def __init__(self, version=0, hashes=frozenset(), redacted=frozenset(), withheld=frozenset(), sources=None):
         for name, value in (('version', version), ('hashes', frozenset(hashes)), ('redacted', frozenset(redacted)),
                             ('withheld', frozenset(withheld))):
             object.__setattr__(self, name, value)
+        # slug -> source hash of every page of the generation, so a newer record can be applied without a rebuild
+        # (reapply); None for a test build.
+        object.__setattr__(self, 'sources', None if sources is None else dict(sources))
 
     def __setattr__(self, name, value):
         raise AttributeError('Suppression is immutable')
@@ -64,12 +67,22 @@ def load(path=None):
     (including a link to a missing file: only a plain absence means nothing is suppressed)."""
     path = Path(path) if path is not None else RECORD
     try:
-        rec = json.loads(path.read_text(encoding='utf-8'))
+        data = path.read_bytes()
     except FileNotFoundError:
         if path.is_symlink():
             raise ValueError(f'suppression record {path} is a link to a missing file') from None
         return 0, frozenset()
-    except (OSError, ValueError) as e:
+    except OSError as e:
+        raise ValueError(f'suppression record {path} cannot be read: {e}') from e
+    return parse(data, path)
+
+
+def parse(data, label='the suppression record'):
+    """(version, frozenset of hashes) from a record's bytes; raises ValueError if malformed."""
+    path = label
+    try:
+        rec = json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as e:
         raise ValueError(f'suppression record {path} cannot be read: {e}') from e
     ok = (isinstance(rec, dict) and type(rec.get('format')) is int and rec['format'] == FORMAT
           and type(rec.get('version')) is int
@@ -81,6 +94,39 @@ def load(path=None):
     if rec['hashes'] and rec['version'] == 0:
         raise ValueError(f'suppression record {path} lists hashes at version 0')
     return rec['version'], frozenset(rec['hashes'])
+
+
+def to_bytes(record):
+    """A record's file (sorted hashes, so equal records are equal bytes)."""
+    version, hashes = record
+    return (json.dumps({'format': FORMAT, 'version': version, 'hashes': sorted(hashes)}, indent=1) + '\n').encode()
+
+
+def union(a, b):
+    """The union of two records, with a version that only increases: the newer record if it already holds every hash
+    of the other, else every hash of both at a version above either. Either copy can restore the other."""
+    newer, older = (a, b) if (a[0], len(a[1])) >= (b[0], len(b[1])) else (b, a)
+    if newer[1] >= older[1]:
+        return (max(newer[0], 1) if newer[1] else newer[0]), frozenset(newer[1])   # never hashes at version 0
+    return max(a[0], b[0]) + 1, frozenset(a[1] | b[1])
+
+
+def cover(a, b):
+    """What a process must serve under when it has read both records: every hash of both, at the higher version. Not
+    a record to write (a writer uses union, whose version rises when hashes are added); it invents no version."""
+    return max(a[0], b[0]), frozenset(a[1] | b[1])
+
+
+def covers(sup, record):
+    """Whether a Suppression already applies everything a record says."""
+    return sup is not None and record[1] <= sup.hashes and record[0] <= sup.version
+
+
+def reapply(sup, record, articles):
+    """The Suppression of the same generation under a newer record (None if it cannot be applied: a test build)."""
+    if sup is None or sup.sources is None:
+        return None
+    return apply(record, articles, sup.sources)
 
 
 def neighbours(articles):
@@ -115,11 +161,12 @@ def apply(record, articles, hashes):
     """The Suppression of a generation: record = (version, hashes) from load()."""
     version, suppressed = record
     prov = provenance(articles, hashes)   # raises on a page without a hash, also with an empty record
+    sources = {s: hashes[s] for s in articles}
     if not suppressed:
-        return Suppression(version)
+        return Suppression(version, sources=sources)
     redacted = {s for s in articles if hashes[s] in suppressed}
     withheld = {s for s, drawn in prov.items() if drawn & suppressed}
-    return Suppression(version, suppressed, redacted, withheld - redacted)
+    return Suppression(version, suppressed, redacted, withheld - redacted, sources=sources)
 
 
 def page_slug(path):

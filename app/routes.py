@@ -256,8 +256,6 @@ def _suppressed():
     return render_template('error.html', code=status, title=title, message=message, q=''), status, headers
 
 
-startup.initial(build_site, GenerationRefused, activate)
-
 # The blob provider (app/reconcile.py): when a store is configured, poll it and build each published content state
 # in the background. Without one (local runs, tests, until the container exists) the deploy's tree is the content.
 from app import blob_provider as _bp  # noqa: E402
@@ -268,6 +266,16 @@ try:
 except ValueError as e:   # a malformed store setting: serve the deployed generation (the message never shows a URL)
     reconcile.log(f'store not configured: {e}')
     _store = None
+if _store is not None:
+    # The suppression record before the first activation (design section 10, startup): the shipped generation is
+    # served under it. Unreadable: the deploy's mirror serves until the record poll reads it (30 s).
+    try:
+        reconcile.read_record(_store)
+    except Exception as e:   # noqa: BLE001
+        reconcile.log(f'suppression record not read at startup ({type(e).__name__}); the mirror applies until it is')
+
+startup.initial(build_site, GenerationRefused, activate)
+
 if _store is not None:
     reconcile.start(_store, build_site, GenerationRefused, activate, _current_site)
 
@@ -371,7 +379,8 @@ def search_index_json():
 def _search_version():
     s = site()
     # No version (no instant search) while suppression is active: the index holds every page's terms and titles.
-    return {'search_index_version': s.index_version if s is not None and not s.suppression.active else ''}
+    return {'search_index_version': s.index_version if s is not None and s.suppression is not None
+            and not s.suppression.active else ''}
 
 
 @app.route('/wiki/')

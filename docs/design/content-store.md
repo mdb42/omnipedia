@@ -685,7 +685,21 @@ Each step ships on its own and leaves the site working.
    secret); the publisher writes with a container SAS, and no error message can carry its URL. Review by Antigravity
    (`docs/reviews/2026-12-16-store-step4-review-antigravity.md`). Deploys for content-only changes stay on until
    part 2 (`SKIP_PUBLISHED_CONTENT` in `tools/deploy_needed.py`): the warehouse is loaded only by a deploy, and
-   nothing yet alerts when publication stops. Not yet: bundles (each instance builds; a single worker
+   nothing yet alerts when publication stops.
+   Step 4, part 2a: the suppression record in the blob (`visibility/suppressed.json`, a union under conditional
+   writes; the publisher publishes the union with the git mirror and restores either; the same commit is published
+   again when only the record changed), read at startup before the first activation and every 30 seconds on its own
+   thread; a suppression floor in `site.activate` (the cover of every record read or served, compared by hashes as
+   well as versions) means no activation from any path serves under less, and a newer record applies to the active
+   generation at once (`Site.replace`, no rebuild; a generation that cannot re-apply serves only fixed pages);
+   `tools/redact.py` (records directly with a local SAS, else through the `redact` workflow, which holds it; mirrors
+   in git; reasons kept locally; reports recorded, mirrored and applied separately); the staleness check, as an
+   hourly GitHub Actions job that opens one issue per category unless one is open (GitHub emails the owner)
+   instead of an Azure Monitor alert: it
+   needs no Azure setup and costs nothing (delivery: checked on its first run). It covers publication behind main, the site
+   behind the store (which also catches a builder's resource failure within the hour), an unapplied redaction and
+   the SAS's expiry, re-reading transient states before they count. Review by Antigravity
+   (`docs/reviews/2026-12-16-store-step4-part2a-review-antigravity.md`). Not yet: bundles (each instance builds; a single worker
    on B1 makes them unnecessary for now), the suppression record's own poll and `tools/redact.py`, the warehouse
    snapshot per publication, dense vectors for new pages, staleness alerts (part 2). Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests

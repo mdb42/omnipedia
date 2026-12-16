@@ -25,6 +25,7 @@ from app import blob_provider as BP  # noqa: E402
 from app import builder as B  # noqa: E402
 from app import manifest as M  # noqa: E402
 from app import routes  # noqa: E402
+from app import suppression as S  # noqa: E402
 from app.tree import REPO, Tree  # noqa: E402
 
 COMMIT_A, COMMIT_B = 'a' * 40, 'b' * 40
@@ -116,6 +117,175 @@ class Publishing(unittest.TestCase):
     def test_the_commit_depth_is_recorded(self):
         BP.publish(self.store, {}, {'format': 1, 'pages': []}, COMMIT_A, log=lambda m: None, commit_depth=41)
         self.assertEqual(BP.read_pointer(self.store)[0]['commit_depth'], 41)
+
+
+class SuppressionRecord(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.store = BP.DirStore(self.dir / 'store')
+
+    def test_added_hashes_make_a_new_version_and_never_overwrite(self):
+        h1, h2, h3 = (hashlib.sha256(x).hexdigest() for x in (b'1', b'2', b'3'))
+        self.assertEqual(BP.read_record(self.store), (None, None))
+        self.assertEqual(BP.add_to_record(self.store, [h1]), (1, {h1}))
+        self.assertEqual(BP.add_to_record(self.store, [h1]), (1, {h1}))   # already held: no new version
+        # Another writer moves it between this one's read and write: the conditional write retries as a union.
+        real_put, moved = self.store.put, []
+
+        def racing_put(name, data, **k):
+            if name == BP.RECORD and not moved:
+                moved.append(1)
+                real_put(name, S.to_bytes((2, frozenset([h1, h2]))))
+            return real_put(name, data, **k)
+        self.store.put = racing_put
+        self.assertEqual(BP.add_to_record(self.store, [h3]), (3, {h1, h2, h3}))
+        self.assertEqual(BP.read_record(self.store)[0], (3, {h1, h2, h3}))
+        with self.assertRaises(ValueError):
+            BP.add_to_record(self.store, ['nothex'])
+        (self.dir / 'store' / BP.RECORD).write_text('{"format": 1, "version": "x"}')
+        with self.assertRaises(ValueError):   # malformed: fail closed
+            BP.read_record(self.store)
+
+    def test_merge_restores_either_copy(self):
+        h1, h2 = (hashlib.sha256(x).hexdigest() for x in (b'1', b'2'))
+        self.assertEqual(BP.merge_record(self.store, (0, frozenset())), (0, set()))
+        self.assertFalse((self.dir / 'store' / BP.RECORD).exists())   # nothing to record
+        self.assertEqual(BP.merge_record(self.store, (2, frozenset([h1]))), (2, {h1}))   # the blob was lost
+        self.assertEqual(BP.merge_record(self.store, (1, frozenset([h2]))), (3, {h1, h2}))
+
+    def test_the_publisher_publishes_the_union_with_the_blob_record(self):
+        page = next(iter(sorted(M.page_sources(ROOT))))
+        digest = M.sha256(M._bytes(page[2]))
+        BP.add_to_record(self.store, [digest])   # a redaction recorded in the blob, not yet mirrored in git
+        r = subprocess.run([sys.executable, str(ROOT / 'tools/storage/publish.py'), '--store-dir',
+                            str(self.dir / 'store'), '--skip-dates'], capture_output=True, text=True, cwd=str(ROOT))
+        self.assertEqual(r.returncode, 0, r.stderr[-1000:])
+        pub = BP.read_published(self.store, BP.read_pointer(self.store)[0])
+        self.assertEqual(pub['manifest']['suppression'], 1)
+        status = {p['slug']: p['publication_status'] for p in pub['manifest']['pages']}
+        self.assertEqual(status[page[1]], 'redacted')
+        rec = self.store.get('objects/' + pub['files']['app/content/suppressed.json'])[0]
+        self.assertEqual(S.parse(rec), (1, {digest}))
+
+    def test_the_same_commit_is_published_again_when_only_the_record_changed(self):
+        man = {'format': 1, 'pages': [], 'suppression': 0}
+        BP.publish(self.store, {}, man, COMMIT_A, log=lambda m: None)
+        self.assertEqual(BP.publish(self.store, {}, man, COMMIT_A, log=lambda m: None), 'unchanged')
+        self.assertEqual(BP.publish(self.store, {}, {**man, 'suppression': 1}, COMMIT_A,
+                                    is_ancestor=lambda a, b: self.fail('ancestry'), log=lambda m: None), 'published')
+        ptr = BP.read_pointer(self.store)[0]
+        self.assertEqual((ptr['git_commit'], ptr['state_version']), (COMMIT_A, 2))
+
+    def test_suppress_cli_takes_hashes_from_the_environment_only_as_hashes(self):
+        h1 = hashlib.sha256(b'1').hexdigest()
+        script = str(ROOT / 'tools/storage/suppress.py')
+        store = ['--store-dir', str(self.dir / 'store')]
+
+        def run(env_hashes, *extra):
+            env = {**__import__('os').environ, 'HASHES': env_hashes}
+            return subprocess.run([sys.executable, script, '--from-env', 'HASHES', *extra, *store],
+                                  capture_output=True, text=True, env=env, cwd=str(ROOT))
+        self.assertEqual(run('   \n ').returncode, 2)   # nothing given: refused, nothing printed as success
+        self.assertEqual(run('--show').returncode, 2)     # an option in the input is a bad hash, not an option
+        self.assertIsNone(BP.read_record(self.store)[0])
+        r = run(f'{h1}\n')                                # newlines split like spaces
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f'record hashes: {h1}', r.stdout)
+
+    def test_redact_mirrors_every_hash_the_blob_holds(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('redact', ROOT / 'tools' / 'redact.py')
+        redact = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(redact)
+        saved = S.RECORD
+        S.RECORD = self.dir / 'suppressed.json'   # the mirror is behind: it lacks h1
+        self.addCleanup(setattr, S, 'RECORD', saved)
+        redact.REASONS = self.dir / 'reasons.tsv'
+        h1 = hashlib.sha256(b'earlier').hexdigest()
+        BP.add_to_record(self.store, [h1])
+        slug = sorted(M.page_sources(ROOT))[0][1]
+        self.assertEqual(redact.main([slug, '--reason', 'r', '--store-dir', str(self.dir / 'store')]), 0)
+        blob = BP.read_record(self.store)[0]
+        self.assertEqual(S.load(S.RECORD), blob)
+        self.assertIn(h1, blob[1])
+
+    def test_redact_records_mirrors_and_keeps_the_reason_local(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('redact', ROOT / 'tools' / 'redact.py')
+        redact = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(redact)
+        mirror, reasons = self.dir / 'suppressed.json', self.dir / 'reasons.tsv'
+        saved = S.RECORD
+        S.RECORD = mirror
+        self.addCleanup(setattr, S, 'RECORD', saved)
+        redact.REASONS = reasons
+        slug = sorted(M.page_sources(ROOT))[0][1]
+        self.assertEqual(redact.main([slug, '--reason', 'a test', '--store-dir', str(self.dir / 'store')]), 0)
+        version, hashes = BP.read_record(self.store)[0]
+        self.assertEqual(version, 1)
+        self.assertEqual(S.load(mirror), (1, hashes))
+        self.assertIn('a test', reasons.read_text())
+        self.assertNotIn('a test', (self.dir / 'store' / BP.RECORD).read_text())
+
+
+class Staleness(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('staleness', ROOT / 'tools' / 'storage' / 'staleness.py')
+        self.st = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.st)
+
+    def test_publication_and_site_rules(self):
+        st, now = self.st, 1_000_000
+        ptr = {'git_commit': 'a' * 40, 'content_state': 'c' * 64, 'state_version': 3, 'published_at': now - 7200}
+
+        def fake_git(*args):
+            out = {'merge-base': ('', 0), 'rev-list': ('b' * 40 + '\n', 0),
+                   'show': (str(now - 2 * 3600), 0)}[args[0]]
+            return subprocess.CompletedProcess(args, out[1], out[0], '')
+        self.assertEqual(st.publication_problems(ptr, 'a' * 40, now, fake_git), [])
+        self.assertIn('2.0 h', st.publication_problems(ptr, 'b' * 40, now, fake_git)[0])
+        self.assertIn('nothing is published', st.publication_problems(None, 'b' * 40, now, fake_git)[0])
+        fine = {'content_state': 'c' * 64, 'store': {'status': 'current', 'last_pass': now, 'record_read_at': now}}
+        self.assertEqual(st.site_problems(ptr, fine, now), [])
+        stale = {'content_state': 'd' * 64, 'store': {**fine['store'], 'status': 'failed'}}
+        self.assertEqual(len(st.site_problems(ptr, stale, now)), 2)
+        self.assertEqual(len(st.site_problems(ptr, {'content_state': 'c' * 64}, now)), 1)   # no store reported
+        self.assertAlmostEqual(st.sas_expiry('https://h/store?se=1970-01-12T13:46:40Z&sig=x', now), 0, places=3)
+        self.assertIsNone(st.sas_expiry('https://h/store?sig=x', now))
+        with self.assertRaises(ValueError) as e:   # a mis-pasted SAS: never echoed
+            st.sas_expiry('https://h/store?se=2027-01-01T00:00:00Zsig=SECRET', now)
+        self.assertNotIn('SECRET', str(e.exception))
+
+    def test_main_rechecks_transient_states_and_flags_an_unapplied_redaction(self):
+        st = self.st
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        store = BP.DirStore(d)
+        BP.publish(store, {}, {'format': 1, 'pages': []}, COMMIT_A, log=lambda m: None)
+        BP.add_to_record(store, [hashlib.sha256(b'x').hexdigest()])
+        ptr = BP.read_pointer(store)[0]
+        now = time.time()
+        good = {'content_state': ptr['content_state'], 'suppression': 1,
+                'store': {'status': 'current', 'last_pass': now, 'record_read_at': now, 'since': now}}
+        reads, sleeps = [], []
+
+        def live(site):
+            reads.append(1)
+            return answers[min(len(reads), len(answers)) - 1]
+        args = ['--store-dir', str(d), '--tip', COMMIT_A]
+        answers = [good]
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 0)
+        answers = [{**good, 'store': {**good['store'], 'status': 'behind'}}, good]   # a deploy passing by
+        reads.clear()
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 0)
+        answers = [{**good, 'suppression': None}]   # not reported: a problem, not a pass
+        reads.clear()
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 1)
+        answers = [{**good, 'store': {**good['store'], 'last_pass': now - 3600}}]   # a stopped thread
+        reads.clear()
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 1)
 
 
 class FromTheRepository(unittest.TestCase):

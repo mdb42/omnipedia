@@ -92,6 +92,25 @@ class Provenance(unittest.TestCase):
         with self.assertRaises(AttributeError):
             sup.version = 2
 
+    def test_a_newer_record_applies_to_the_same_generation(self):
+        sup = X.apply((0, frozenset()), self.ARTS, self.HASHES)
+        self.assertEqual(sup.sources, self.HASHES)
+        again = X.reapply(sup, (2, frozenset([H['e']])), self.ARTS)
+        self.assertEqual((again.version, again.redacted, again.withheld), (2, {'e'}, set()))
+        self.assertIsNone(X.reapply(X.NONE, (2, frozenset([H['e']])), self.ARTS))   # a test build
+
+    def test_the_union_of_two_records_only_grows(self):
+        a, b = H['a'], H['b']
+        self.assertEqual(X.union((2, frozenset([a])), (1, frozenset([b]))), (3, {a, b}))
+        self.assertEqual(X.union((2, frozenset([a, b])), (1, frozenset([b]))), (2, {a, b}))
+        self.assertEqual(X.union((1, frozenset([a, b])), (3, frozenset([b]))), (4, {a, b}))
+        self.assertEqual(X.union((0, frozenset()), (0, frozenset())), (0, set()))
+        rec = (4, frozenset([a, b]))
+        self.assertEqual(X.parse(X.to_bytes(rec)), rec)
+        for bad in (b'{', b'{"format": 1, "version": -1, "hashes": []}', b'\xff'):
+            with self.assertRaises(ValueError):
+                X.parse(bad)
+
     def test_the_topic_hierarchy_is_provenance_both_ways(self):
         # collection f; unit g in f; article e in g (breadcrumb f / g); no [[links]] at all.
         arts = articles({'e': [], 'f': [], 'g': []}, topics={'e': 'g', 'g': 'f'})
@@ -160,6 +179,7 @@ class Served(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         X.RECORD = cls.saved_record
+        S._floor['record'] = (0, frozenset())   # the test's record is no floor for later tests
         S.activate(cls.saved_site)
         shutil.rmtree(cls.dir, True)
 
@@ -198,12 +218,41 @@ class Served(unittest.TestCase):
     def test_suppression_changes_the_generation_and_the_etags(self):
         self.assertNotEqual(self.site.generation, self.saved_site.generation)
         etag = self.client.get('/privacy').headers['ETag']
+        S._floor['record'] = (0, frozenset())   # as before any record was read: the unsuppressed generation
         S.activate(self.saved_site)
         try:
             self.assertNotEqual(self.client.get('/privacy').headers['ETag'], etag)
             self.assertEqual(self.client.get('/privacy', headers={'If-None-Match': etag}).status_code, 200)
         finally:
             S.activate(self.site)
+
+
+class Floor(unittest.TestCase):
+    """No generation is activated under less suppression than a record already read (app/site.py)."""
+
+    def setUp(self):
+        self.saved, self.floor = S.current(), S.floor()
+        self.addCleanup(S.activate, self.saved)
+        self.addCleanup(S._floor.update, record=self.floor)
+
+    def test_an_older_generation_is_served_under_the_floor(self):
+        site = S.current()
+        slug = sorted(site.wiki.articles)[0]
+        digest = site.suppression.sources[slug]
+        S.raise_floor((3, frozenset([digest])))   # read from the blob before this generation was activated
+        S.activate(site)
+        now = S.current()
+        self.assertEqual((now.suppression.version, now.suppression.redacted), (3, {slug}))
+        self.assertIs(now.wiki, site.wiki)
+        self.assertEqual(app.test_client().get(site.wiki.articles[slug]['url']).status_code, 410)
+
+    def test_a_generation_that_cannot_reapply_serves_nothing(self):
+        site = S.current()
+        test_build = site.replace(suppression=X.NONE)   # no page hashes
+        S.raise_floor((1, frozenset(['0' * 64])))
+        S.activate(test_build)
+        self.assertIsNone(S.current().suppression)
+        self.assertEqual(app.test_client().get('/wiki/' + sorted(site.wiki.articles)[0]).status_code, 503)
 
 
 class Revalidation(unittest.TestCase):
