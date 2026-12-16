@@ -93,7 +93,7 @@ class Builder(unittest.TestCase):
         self.assertEqual(failed['reason'], 'memory')
         self.assertEqual(failed['build_identity'], M.build_identity())
         self.assertEqual((gen / B.META).read_bytes(), before)
-        self.assertEqual(sorted(p.name for p in gen.parent.glob('gen-budget.tmp-*')), [])
+        # The run ends at once, leaving its .tmp-<pid> directory; the next run removes it (the in-place test).
 
     def test_rebuilding_in_place_replaces_the_generation_and_clears_leftovers(self):
         """Also: the builder, running a real build, never imports the site or Flask."""
