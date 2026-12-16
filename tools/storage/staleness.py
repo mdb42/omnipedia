@@ -156,8 +156,8 @@ def main(argv=None, live=live, sleep=time.sleep):
     problems += publication_problems(ptr, tip, now)
     version = live(args.site)
     found = site_problems(ptr, version, now)
-    if found and (version.get('store') or {}).get('status') in TRANSIENT + ('current',):
-        sleep(RECHECK_S)   # a deploy or a build in progress passes; a stuck one does not
+    if found and ('error' in version or (version.get('store') or {}).get('status') in TRANSIENT + ('current',)):
+        sleep(RECHECK_S)   # a deploy, a restart or a build in progress passes; a stuck one does not
         version = live(args.site)
         found = site_problems(ptr, version, time.time())
     problems += found

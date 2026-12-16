@@ -322,7 +322,7 @@ def site_passages():
             meta, body = W._parse(path.read_text(encoding='utf-8'))
             if path.stem in snap:
                 h.update(f"{path.stem}|{meta.get('title', '')}|{_body_sha(body)}|".encode('utf-8'))
-    for f in (ROOT / 'app' / 'wiki.py', ROOT / 'app' / 'search.py', ROOT / 'tools' / 'db' / 'chunker.py'):
+    for f in (ROOT / 'app' / 'wiki.py', ROOT / 'app' / 'search.py', ROOT / 'app' / 'chunker.py'):
         h.update(hashlib.sha256(b''.join(f.read_bytes().split(bytes([13])))).digest())   # CR-insensitive
     cached = CACHE / 'passages' / f'{h.hexdigest()[:16]}.json'
     if cached.exists():

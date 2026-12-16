@@ -71,10 +71,6 @@ COURSES = [
 COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
 
 warehouse = home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())
-# The warehouse load at startup (app/warehouse_load.py): on App Service, one worker applies the snapshot the
-# deploy shipped, once per commit, in the background; that worker then refreshes its figures at once (the
-# others on their six-hour schedule).
-warehouse_load.start_from_settings(on_success=warehouse.refresh if warehouse.fetcher else None)
 
 
 @app.template_filter('shortdate')
@@ -182,7 +178,10 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     index_json = search_index.export_json()
     # The full results (/search, /api/search): BM25F fused with a dense ranking (app/hybrid.py), or BM25F
     # alone when SEARCH_HYBRID is off or the dense index is missing. The instant results stay BM25F.
-    searcher = hybrid.build(search_index, wiki.all(), environ=os.environ if environ is None else environ)
+    # A generation built for a published content state carries its own passage vectors (app/builder.py).
+    vectors = Path(generation) / 'vectors.npz' if loaded and (Path(generation) / 'vectors.npz').exists() else None
+    searcher = hybrid.build(search_index, wiki.all(), environ=os.environ if environ is None else environ,
+                            vectors=vectors)
     # Built after the search index, so the links it adds to References sections
     # never reach search. None if the build failed: pages are then served unlinked.
     # A test directory gets none of the site's own corrections, lock or enrichment (they name its works).
@@ -275,6 +274,23 @@ if _store is not None:
         reconcile.log(f'suppression record not read at startup ({type(e).__name__}); the mirror applies until it is')
 
 startup.initial(build_site, GenerationRefused, activate)
+
+# The warehouse load (app/warehouse_load.py): on App Service, one worker applies a snapshot once per commit and
+# suppression version, in the background, then refreshes its figures at once (the others on their six-hour schedule).
+# Without a store, the one the deploy shipped, at startup; with one, reconciliation hands it the newer of that and the
+# published one (app/reconcile.py, _warehouse). The suppression floor is read when a load runs, and with a store a
+# load waits while the blob record is unknown: the text of redacted pages never enters the warehouse.
+from app.site import floor as _suppression_floor  # noqa: E402
+
+
+def _warehouse_suppression():
+    if _store is not None and not reconcile.record_known():
+        raise warehouse_load.SuppressionUnknown('the blob suppression record has not been read')
+    return _suppression_floor()
+
+
+warehouse_load.start_from_settings(on_success=warehouse.refresh if warehouse.fetcher else None,
+                                   suppression=_warehouse_suppression, defer=_store is not None)
 
 if _store is not None:
     reconcile.start(_store, build_site, GenerationRefused, activate, _current_site)

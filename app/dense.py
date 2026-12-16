@@ -22,6 +22,7 @@ import hashlib
 import os
 import re
 import sys
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -44,7 +45,7 @@ FILES = {
 DIM = 384
 MAX_LEN = 256
 # What the stored vectors depend on besides the pages: the model, and the passage recipe of
-# tools/experiments/neural-ranking/sitedense.py (cut by tools/db/chunker.py; 'title. heading. ' + plain text).
+# tools/experiments/neural-ranking/sitedense.py (cut by app/chunker.py; 'title. heading. ' + plain text).
 RECIPE = f'{MODEL}@{REVISION[:12]} L{MAX_LEN} onnx-fp32 sitedense passages 1'
 
 
@@ -163,6 +164,7 @@ class Encoder:
         self.session = ort.InferenceSession(str(Path(model_dir) / 'model.onnx'), opts,
                                             providers=['CPUExecutionProvider'])
         self.inputs = {i.name for i in self.session.get_inputs()}
+        self._run = threading.Lock()   # one inference at a time: the builder, a reload and requests share it
 
     def encode_ids(self, batch):
         """Unit vectors for lists of token ids (padded to the longest; the mask keeps padding out)."""
@@ -176,7 +178,8 @@ class Encoder:
         feed = {'input_ids': input_ids, 'attention_mask': mask}
         if 'token_type_ids' in self.inputs:
             feed['token_type_ids'] = np.zeros_like(input_ids)
-        hidden = self.session.run(None, feed)[0]                      # (batch, n, DIM)
+        with self._run:
+            hidden = self.session.run(None, feed)[0]                  # (batch, n, DIM)
         m = mask[:, :, None].astype(np.float32)
         pooled = (hidden * m).sum(axis=1) / np.clip(m.sum(axis=1), 1e-9, None)
         norms = np.linalg.norm(pooled, axis=1, keepdims=True)
@@ -230,8 +233,7 @@ class DenseIndex:
         if missing:
             raise ValueError(f'{path} holds pages the site does not: {sorted(missing)[:3]}')
         self.section = [section[s] for s in self.slugs]
-        self.encoder = Encoder(model_dir)
-        self.encode([''])   # the first run allocates; do it at startup rather than in a request
+        self.encoder = shared_encoder(model_dir)   # one session for every generation of the process (warmed)
         self.load_ms = (time.perf_counter() - t0) * 1000
 
     def encode(self, texts):
@@ -252,6 +254,87 @@ class DenseIndex:
         ranked = sorted(((float(s), slug) for s, slug, sec in zip(best, self.slugs, self.section)
                          if section is None or sec == section), key=lambda x: (-x[0], x[1]))
         return [(slug, s) for s, slug in ranked[:limit]]
+
+
+_encoders = {}
+_encoders_lock = threading.Lock()
+
+
+def shared_encoder(model_dir=DENSE_DIR, threads=1):
+    """One Encoder per model directory and thread count, kept for the process (about 90 MB each): a new generation
+    loads its vectors without a second copy of the model. Its first run (which allocates) happens here, once."""
+    key = (str(Path(model_dir).resolve()), threads)
+    with _encoders_lock:
+        if key not in _encoders:
+            enc = Encoder(model_dir, threads=threads)
+            enc.encode([''])
+            _encoders[key] = enc
+        return _encoders[key]
+
+
+class OverBudget(Exception):
+    """build_vectors stopped at its deadline (the builder then serves BM25F alone for that generation)."""
+
+
+ENCODE_CHUNK = 64
+
+
+def build_vectors(articles, out, sources=(), model_dir=DENSE_DIR, threads=1, deadline=None, before_encoding=None):
+    """Write the passage vectors of `articles` to `out` (the format of tools/search/dense_build.py), reusing the
+    vector of every passage whose text a source file (vectors.npz with `keys`, of this RECIPE) already holds and
+    encoding the rest. Sources are tried in order; one that is unreadable or malformed is skipped. A source must
+    come from this code (the tokenizer is not in RECIPE): the deploy's, or a generation of the same build identity.
+    Used by the builder for a published content state (content store step 4, part 2b).
+    deadline: a time.monotonic() value; past it, OverBudget is raised (checked between chunks of passages).
+    before_encoding(n): called before the encoder is loaded for n passages; may raise to refuse.
+    Returns {'passages', 'pages', 'encoded'}."""
+    import zipfile
+    import zlib
+
+    import numpy as np
+    from app import passages as P
+    passages = P.passages_of(articles)
+    keys = [P.text_key(p['text']) for p in passages]
+    rows = {}
+    for i, k in enumerate(keys):
+        rows.setdefault(k, []).append(i)
+    vectors = np.zeros((len(keys), DIM), dtype=np.float32)
+    filled = set()
+    for src in sources:
+        try:
+            with np.load(src, allow_pickle=False) as z:
+                if 'keys' not in z.files or str(z['recipe']) != RECIPE:
+                    continue
+                skeys, svecs = z['keys'], z['vectors']
+            if svecs.ndim != 2 or svecs.shape != (len(skeys), DIM):
+                continue
+            for k, v in zip(skeys, svecs):
+                k = str(k)
+                if k in rows and k not in filled:
+                    vectors[rows[k]] = v
+                    filled.add(k)
+            del skeys, svecs
+        except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile, zlib.error):
+            continue
+    need = [k for k in rows if k not in filled]
+    if need:
+        if before_encoding:
+            before_encoding(len(need))
+        text = {k: passages[rows[k][0]]['text'] for k in need}
+        enc = shared_encoder(model_dir, threads)
+        for c in range(0, len(need), ENCODE_CHUNK):
+            if deadline is not None and time.monotonic() > deadline:
+                raise OverBudget(f'{c} of {len(need)} passages encoded by the deadline')
+            part = need[c:c + ENCODE_CHUNK]
+            for k, v in zip(part, enc.encode([text[k] for k in part])):
+                vectors[rows[k]] = v
+    out = Path(out)
+    tmp = out.with_name(f'{out.stem}.{os.getpid()}.tmp.npz')
+    np.savez(tmp, key=np.array(page_key(articles)), recipe=np.array(RECIPE),
+             slugs=np.array([p['slug'] for p in passages]), pids=np.array([p['pid'] for p in passages]),
+             vectors=vectors, keys=np.array(keys))
+    os.replace(tmp, out)
+    return {'passages': len(passages), 'pages': len({p['slug'] for p in passages}), 'encoded': len(need)}
 
 
 def load(articles, path=VECTORS_PATH, model_dir=DENSE_DIR):

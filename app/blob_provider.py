@@ -290,11 +290,13 @@ def add_to_record(store, hashes, tries=5):
 
 # ---- publishing -----------------------------------------------------------------------------------------------
 
-def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None):
+def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None, warehouse=None):
     """Publish one tree: files {tree path: bytes}, its manifest (app/manifest.py, provider fields filled here).
     is_ancestor(a, b): whether commit a is an ancestor of b (git); None skips the ordering test (tests).
     commit_depth: the commit's first-parent depth on main (`git rev-list --count --first-parent`), which lets an
     instance tell a pointer older than its deploy (app/reconcile.py).
+    warehouse: the warehouse load's snapshot of the commit (tools/db/load.py --snapshot), an object the pointer names
+    by its hash (`warehouse_sha256`), which one instance applies (app/warehouse_load.py, apply_published).
     Returns 'published', 'unchanged' or 'newer' (a later commit is already published). Raises Conflict when another
     publisher moved the pointer meanwhile (the caller starts again), HistoryRewritten when history was rewritten."""
     from app import manifest as M
@@ -303,7 +305,9 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, com
         if ptr['git_commit'] == git_commit:
             # The same commit with other content: the blob suppression record changed (a redaction without a
             # commit yet), so the same commit is published again as a new state.
-            if ptr['content_state'] == M.content_state(manifest):
+            # Also the same content again when the pointer lacks a warehouse snapshot and this run has one.
+            if ptr['content_state'] == M.content_state(manifest) and (warehouse is None
+                                                                       or ptr.get('warehouse_sha256')):
                 return 'unchanged'
         elif is_ancestor is not None:
             if is_ancestor(git_commit, ptr['git_commit']):
@@ -321,6 +325,16 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, com
             back, _ = store.get(obj)
             if back is None or sha256(back) != digest:
                 raise OSError(f'object {digest[:12]} did not read back intact')
+    # A run without a snapshot keeps the pointer's for the same commit (a redaction republished while the parse
+    # failed); APPLY refuses the newly redacted text anyway.
+    wdigest = ptr.get('warehouse_sha256') if ptr is not None and ptr['git_commit'] == git_commit else None
+    if warehouse is not None:
+        wdigest = sha256(warehouse)
+        if not store.exists(f'objects/{wdigest}'):
+            store.put(f'objects/{wdigest}', warehouse)
+            back, _ = store.get(f'objects/{wdigest}')
+            if back is None or sha256(back) != wdigest:
+                raise OSError(f'warehouse snapshot {wdigest[:12]} did not read back intact')
     state_version = (ptr['state_version'] if ptr else 0) + 1
     man = {**manifest, 'provider_incarnation': INCARNATION, 'state_version': state_version, 'git_commit': git_commit}
     state = M.content_state(man)
@@ -335,7 +349,7 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, com
             raise OSError(f'manifest {mdigest[:12]} did not read back intact')
     new_ptr = {'format': FORMAT, 'incarnation': INCARNATION, 'state_version': state_version, 'content_state': state,
                'git_commit': git_commit, 'commit_depth': commit_depth, 'manifest': mname, 'manifest_sha256': mdigest,
-               'published_at': time.time()}
+               'warehouse_sha256': wdigest, 'published_at': time.time()}
     if ptr is None:
         store.put(POINTER, json.dumps(new_ptr).encode('utf-8'), if_none_match=True)
     else:

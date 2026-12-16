@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,6 +94,82 @@ class Once(unittest.TestCase):
         self.assertEqual(RC._active['depth'], 12)
         self.publish({'format': 1, 'pages': [], 'compatibility_version': 1, 'y': 1}, commit='d' * 40, depth=11)
         self.assertEqual(self.once(FakeSite('x'), rebuild=never, deployed_depth=11)[0], 'behind')   # behind 12
+
+    def test_the_newer_warehouse_snapshot_is_handed_to_the_load_once(self):
+        """The pointer's snapshot or the deploy's, whichever is newer by commit depth (a tie: the pointer's), once per
+        snapshot and suppression version, never older than one handed before, only while the record is known."""
+        from app import site as site_mod
+        from app import warehouse_load as WL
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 1}, 'a' * 40,
+                   log=lambda m: None, warehouse=b'snapshot bytes', commit_depth=12)
+        ptr = BP.read_pointer(self.store)[0]
+        deployed = self.dir / 'deployed.json.gz'
+        deployed.write_bytes(b'deployed snapshot')
+        handed = []
+
+        def apply(path, key):
+            handed.append((Path(path).read_bytes(), key))
+            WL._published['done'] = key
+            return object()
+        saved = dict(WL._settings), dict(WL._published), dict(RC._record), dict(RC._wh), site_mod._floor['record']
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        self.addCleanup(RC._record.update, saved[2])
+        self.addCleanup(RC._wh.update, saved[3])
+        self.addCleanup(site_mod._floor.update, record=saved[4])
+        RC._wh['depth'] = -1
+        RC._record.update(ok_at=None, error=None)
+        site = FakeSite(ptr['content_state'])
+        with mock.patch.object(WL, 'apply_published', apply), mock.patch.object(WL, 'SNAPSHOT_PATH', deployed):
+            self.assertEqual(self.once(site, deployed_depth=11)[0], 'current')
+            self.assertEqual(handed, [])   # this process does not load the warehouse
+            WL._settings['url'] = 'mssql+pyodbc://example'
+            self.once(site, deployed_depth=11)
+            self.assertEqual(handed, [])   # the suppression record is not known yet
+            RC._record['ok_at'] = 1.0
+            self.once(site, deployed_depth=11)
+            self.once(site, deployed_depth=11)
+            self.assertEqual(handed, [(b'snapshot bytes', (ptr['warehouse_sha256'], 0))])   # verified, once per key
+            site_mod._floor['record'] = (3, frozenset())   # a redaction: the same snapshot again, under it
+            self.once(site, deployed_depth=11)
+            self.assertEqual(handed[-1][1], (ptr['warehouse_sha256'], 3))
+            # A deploy newer than the pointer wins; after it, the older pointer's snapshot is never handed again.
+            self.once(site, deployed_depth=13)
+            self.assertEqual(handed[-1], (b'deployed snapshot', ('deployed', 3)))
+            WL._published['done'] = None
+            self.once(site, deployed_depth=11)
+            self.assertEqual(len(handed), 3)
+            # A pointer without a snapshot: the deploy's.
+            BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 1, 'x': 1}, 'b' * 40,
+                       log=lambda m: None, commit_depth=14)
+            WL._published['done'] = None
+            RC._wh['depth'] = -1
+            self.once(FakeSite('other'), rebuild=lambda *a, **k: False, deployed_depth=13)
+            self.assertEqual(handed[-1], (b'deployed snapshot', ('deployed', 3)))
+        snaps = list(self.work.glob('warehouse-*'))
+        self.assertEqual([p.name for p in snaps], [f'warehouse-{ptr["warehouse_sha256"][:16]}.json.gz'])
+
+    def test_a_snapshot_being_loaded_is_kept(self):
+        from app import warehouse_load as WL
+        self.work.mkdir(parents=True)
+        busy, other = self.work / 'warehouse-busy.json.gz', self.work / 'warehouse-old.json.gz'
+        busy.write_bytes(b'x')
+        other.write_bytes(b'y')
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 1}, 'a' * 40,
+                   log=lambda m: None, warehouse=b'new', commit_depth=1)
+        ptr = BP.read_pointer(self.store)[0]
+        saved = dict(WL._settings), dict(RC._record), dict(RC._wh)
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(RC._record.update, saved[1])
+        self.addCleanup(RC._wh.update, saved[2])
+        WL._settings['url'] = 'x'
+        RC._record.update(ok_at=1.0, error=None)
+        RC._wh['depth'] = -1
+        with mock.patch.object(WL, 'apply_published', lambda *a: None), mock.patch.object(WL, 'busy_with',
+                                                                                          lambda: busy):
+            RC._warehouse(self.store, ptr, self.work, deployed_depth=0)
+        self.assertEqual(sorted(p.name for p in self.work.iterdir()),
+                         sorted(['warehouse-busy.json.gz', f'warehouse-{ptr["warehouse_sha256"][:16]}.json.gz']))
 
     def test_prune_keeps_the_active_and_previous_states_and_recent_failure_records(self):
         self.work.mkdir(parents=True)

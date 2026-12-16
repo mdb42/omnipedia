@@ -10,7 +10,9 @@ in STORE_SAS_URL (never printed). --store-dir publishes to a local directory ins
 2. Computes the git dates and revision counts (app/lastmod.py), which instances cannot compute without history.
 3. Validates at the door: content must not need newer code than any deploy supports (COMPATIBILITY within
    SUPPORTED_COMPATIBILITY of this commit's code), every page has a uid, the suppression record is readable.
-4. Uploads the objects, the manifest and last the pointer (app/blob_provider.py); a pointer at a later commit means
+4. Builds the warehouse load's snapshot of the commit (tools/db/load.py --snapshot), published as one more object
+   that an instance applies (app/warehouse_load.py); without it the content is published anyway.
+5. Uploads the objects, the manifest and last the pointer (app/blob_provider.py); a pointer at a later commit means
    a newer run already published (exit 0); one that is not an ancestor means history was rewritten (exit 3).
 """
 import argparse
@@ -44,6 +46,29 @@ def is_ancestor(a, b):
     raise RuntimeError(f'git cannot compare {a[:12]} and {b[:12]} (fetch more history): {r.stderr.strip()[:200]}')
 
 
+def warehouse_snapshot(head, record=None, skip=False):
+    """The warehouse load's snapshot of the commit (tools/db/load.py --snapshot: the parse, which needs git), without
+    the text of pages the suppression `record` (the union published) redacts; None when it cannot be built: the content
+    is published anyway, and the warehouse keeps its last load."""
+    if skip:
+        return None
+    import tempfile
+    from app import suppression
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / 'snapshot.json.gz'
+        rec = Path(d) / 'suppressed.json'
+        rec.write_bytes(suppression.to_bytes(record or (0, frozenset())))
+        env = {k: v for k, v in os.environ.items() if k not in ('STORE_SAS_URL', 'STORE_DIR')}   # the record given
+        r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'db' / 'load.py'), '--snapshot', str(out),
+                            '--commit', head, '--suppressed', str(rec)], cwd=ROOT, capture_output=True, text=True,
+                           env=env)
+        if r.returncode != 0 or not out.exists():
+            print(f'publish: no warehouse snapshot ({(r.stderr or r.stdout).strip()[-300:]})', file=sys.stderr)
+            return None
+        print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else 'publish: warehouse snapshot built')
+        return out.read_bytes()
+
+
 def validate(man):
     from app import manifest as M
     problems = []
@@ -61,6 +86,7 @@ def main(argv=None):
     p.add_argument('--store-dir', help='publish to a local directory instead of STORE_SAS_URL')
     p.add_argument('--skip-dates', action='store_true', help='do not recompute the git dates (tests)')
     p.add_argument('--dry-run', action='store_true', help='validate and list, write nothing')
+    p.add_argument('--skip-warehouse', action='store_true', help='publish no warehouse snapshot (tests)')
     args = p.parse_args(argv)
 
     from app import blob_provider as BP
@@ -118,10 +144,25 @@ def main(argv=None):
     if args.dry_run:
         print(f'publish: {head[:12]} would publish {len(files)} files, content state {M.content_state(man)[:12]}')
         return 0
+    # The snapshot is built unless the pointer already has one for this commit and content (an hourly run on an
+    # unchanged main); without one, BP.publish keeps the pointer's (same commit) or publishes none.
+    try:
+        ptr, _ = BP.read_pointer(store)
+    except (OSError, ValueError) as e:
+        print(f'publish: the store could not be read: {e}', file=sys.stderr)
+        return 5
+    have = (ptr is not None and ptr['git_commit'] == head and ptr['content_state'] == M.content_state(man)
+            and ptr.get('warehouse_sha256'))
+    warehouse = None if have else warehouse_snapshot(head, record, args.skip_warehouse)
+    missing = not have and warehouse is None and not args.skip_warehouse
     for attempt in range(5):
         try:
-            outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth))
+            outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth),
+                                 warehouse=warehouse)
             print(f'publish: {outcome}')
+            if missing and outcome != 'newer':
+                print('publish: published without a warehouse snapshot; the next run tries again', file=sys.stderr)
+                return 6
             return 0
         except BP.Conflict:
             print(f'publish: the pointer moved during the run (attempt {attempt + 1}); starting again', file=sys.stderr)

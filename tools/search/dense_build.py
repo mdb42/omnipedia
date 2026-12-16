@@ -5,10 +5,11 @@
 1. The model: onnx/model.onnx and vocab.txt of sentence-transformers/all-MiniLM-L6-v2 at the pinned revision
    (app/dense.py FILES), downloaded from the Hugging Face Hub (no token, no identifying header) unless the
    cache already holds them, and checked against their SHA-256; a mismatch stops the build.
-2. The passages: the site's pages cut and cleaned exactly as tools/experiments/neural-ranking/sitedense.py
-   cuts them for the evaluated ranker 'hybrid-rrf' (tools/db/chunker.py; 'title. heading. ' + plain text).
+2. The passages: the site's pages cut and cleaned by app/passages.py, as tools/experiments/neural-ranking/sitedense.py
+   cuts them for the evaluated ranker 'hybrid-rrf' (app/chunker.py; 'title. heading. ' + plain text).
 3. The vectors: each passage encoded alone by app/dense.py's encoder (onnxruntime, no PyTorch), written with
-   the pages' key to app/content/.dense/vectors.npz, which the site checks at startup.
+   the pages' key to app/content/.dense/vectors.npz, which the site checks at startup, and each passage's text
+   hash (`keys`), from which the builder reuses vectors for a published content state (app/dense.py, build).
 
 Encoded passages are kept in the cache by the SHA-256 of their text, so a build encodes only passages that
 are new or changed. The cache is DENSE_CACHE (env), by default <system temp>/omnipedia-dense; CI keeps it
@@ -96,9 +97,11 @@ def build(articles=None, out=dense.DENSE_DIR, threads=None):
     if articles is None:
         from app.wiki import Wiki
         articles = Wiki().all()
-    import sitedense
-    passages = sitedense.passages_of(articles)
-    store = CACHE / f'vectors-{hashlib.sha256(dense.RECIPE.encode()).hexdigest()[:12]}.npz'
+    passages = importlib.import_module('app.passages').passages_of(articles)
+    # Keyed by the recipe and by app/dense.py itself (its tokenizer and pooling are not in RECIPE), so a code change
+    # never reuses vectors encoded by the code before it.
+    code = Path(dense.__file__).read_bytes().replace(b'\r\n', b'\n')
+    store = CACHE / f'vectors-{hashlib.sha256(dense.RECIPE.encode() + code).hexdigest()[:12]}.npz'
     known = {}
     if store.exists():
         try:
@@ -126,7 +129,7 @@ def build(articles=None, out=dense.DENSE_DIR, threads=None):
     tmp = out / f'vectors.{os.getpid()}.tmp.npz'
     np.savez(tmp, key=np.array(dense.page_key(articles)), recipe=np.array(dense.RECIPE),
              slugs=np.array([p['slug'] for p in passages]), pids=np.array([p['pid'] for p in passages]),
-             vectors=vectors)
+             vectors=vectors, keys=np.array(keys))   # keys: each passage's text hash, so a build can reuse it
     os.replace(tmp, path)
     print(f'dense: {len(passages)} passages of {len({p["slug"] for p in passages})} pages in {path} '
           f'({path.stat().st_size // 1024} KB, {len(passages) - len(need)} from the cache, '

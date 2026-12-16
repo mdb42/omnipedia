@@ -26,6 +26,7 @@ activated here is checked against the newest record read before it serves. A rec
 pass (nothing new is activated) and the active generation keeps its own (fail closed).
 """
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -42,7 +43,9 @@ _skipped = set()   # content states refused for compatibility, logged once each
 # What reconciliation activated: the generation directory (None: startup's), its tree and generation names, the
 # names of the ones before, and the commit depth of the activated state.
 _active = {'dir': None, 'tree': None, 'gen_name': None, 'previous': set(), 'depth': None}
-_record = {'latest': None, 'read_at': None}   # what the blob suppression record holds, as read; when
+_record = {'latest': None, 'read_at': None, 'ok_at': None}   # the blob suppression record as read; when it was
+# last read with a record in it; when it was last read at all (absent counts)
+_wh = {'depth': -1}   # the commit depth of the newest snapshot handed to the warehouse load in this process
 _backoff = {}   # content state -> (next attempt, delay): a failed state is retried after 10 minutes, doubling
 BACKOFF_S, BACKOFF_MAX_S = 600, 6 * 3600
 
@@ -69,6 +72,7 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
     if startup.state['status'] == 'rebuilding':   # startup's own recovery build runs: one builder at a time
         return 'waiting'
     ptr, _ = BP.read_pointer(store)
+    _warehouse(store, ptr, work, deployed_depth)
     if ptr is None:
         return 'none'
     state['published'] = {'content_state': ptr['content_state'], 'state_version': ptr['state_version'],
@@ -152,12 +156,18 @@ def read_record(store):
     from app import site as site_mod
     from app import suppression as S
     rec, _ = BP.read_record(store)
+    _record['ok_at'] = time.time()
     if rec is None:
         return None
     _record['latest'] = S.cover(_record['latest'] or (0, frozenset()), rec)
     _record['read_at'] = time.time()
     site_mod.raise_floor(rec)
     return rec
+
+
+def record_known():
+    """Whether the blob record has been read (or found absent) and no read has failed since."""
+    return _record['ok_at'] is not None and not _record.get('error')
 
 
 def poll_record(store, current, activate):
@@ -181,6 +191,56 @@ def poll_record(store, current, activate):
         + (f'{len(sup.redacted)} redacted, {len(sup.withheld)} withheld' if sup is not None
            else 'the generation cannot re-apply it, so it serves only fixed pages until a rebuild'))
     return 'applied'
+
+
+def _warehouse(store, ptr, work, deployed_depth=None):
+    """Hand the warehouse load (app/warehouse_load.py, apply_published) the newer by commit depth of the pointer's
+    snapshot and the one the deploy shipped (a tie goes to the pointer's), once per snapshot and suppression version,
+    never one older than a snapshot handed before in this process; the startup load is deferred to this when a store
+    is configured, so the two never race or roll the warehouse back. Only while the suppression record is known
+    (`record_known`). The published one is fetched into `work` and verified by its hash. Nothing when this process
+    does not load the warehouse. Errors are logged once and retried on the next pass."""
+    from app import site as site_mod
+    from app import warehouse_load as WL
+    if not WL._settings['url'] or not record_known():
+        return None
+    version = site_mod.floor()[0]
+    deployed = _floor(deployed_depth)
+    digest = ptr.get('warehouse_sha256') if ptr else None
+    depth = ptr.get('commit_depth') if ptr else None
+    published = (digest and BP.DIGEST.fullmatch(str(digest)) and isinstance(depth, int)
+                 and (deployed is None or depth >= deployed))
+    try:
+        if published:
+            key, path = (digest, version), work / f'warehouse-{digest[:16]}.json.gz'
+            if depth < _wh['depth'] or WL._published['done'] == key:
+                return None
+            if not path.exists():
+                data, _ = store.get(f'objects/{digest}')
+                if data is None or BP.sha256(data) != digest:
+                    raise ValueError(f'warehouse snapshot {digest[:12]} is missing or corrupt')
+                work.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_name(f'{path.name}.tmp-{os.getpid()}-{os.urandom(4).hex()}')
+                tmp.write_bytes(data)
+                tmp.replace(path)
+            busy = WL.busy_with()
+            for old in work.glob('warehouse-*.json.gz'):   # the one to load and one still being read are kept
+                if old != path and old != busy:
+                    old.unlink(missing_ok=True)
+        else:
+            depth = deployed if deployed is not None else -1
+            key, path = ('deployed', version), WL.SNAPSHOT_PATH
+            if depth < _wh['depth'] or WL._published['done'] == key or not path.is_file():
+                return None
+        thread = WL.apply_published(path, key)
+        if thread is not None:
+            _wh['depth'] = max(_wh['depth'], depth)
+        return thread
+    except Exception as e:   # noqa: BLE001 - the warehouse never stops reconciliation
+        if _record.get('warehouse_error') != repr(e):
+            log(f'warehouse snapshot: {e!r}')
+            _record['warehouse_error'] = repr(e)
+        return None
 
 
 def _checked_activation(store, activate):

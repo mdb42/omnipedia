@@ -201,6 +201,57 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(got, [])
 
 
+class DenseStep(unittest.TestCase):
+    """The optional dense step (builder._dense): its sources are the deploy's vectors and a previous generation's
+    only when this code built it; past its own budget it gives BM25F alone, never a resource failure."""
+
+    def setUp(self):
+        from app import dense
+        self.dense = dense
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.deployed = self.tmp / 'deployed.npz'
+        self.deployed.write_bytes(b'x')
+        self.prev = self.tmp / 'prev'
+        self.prev.mkdir()
+        (self.prev / B.VECTORS).write_bytes(b'x')
+        self.calls = []
+
+    def run_dense(self, identity, effect=None):
+        from unittest import mock
+
+        def build(articles, out, sources, **kw):
+            self.calls.append((list(sources), kw))
+            if effect:
+                effect(kw)
+            return {'passages': 0, 'pages': 0, 'encoded': 0}
+        with mock.patch.object(self.dense, 'FILES', {}), mock.patch.object(self.dense, 'VECTORS_PATH', self.deployed), \
+                mock.patch.object(self.dense, 'build_vectors', build), contextlib.redirect_stderr(io.StringIO()):
+            return B._dense([], self.tmp / 'out.npz', self.prev, identity)
+
+    def test_a_previous_generation_lends_vectors_only_from_the_same_code(self):
+        (self.prev / B.META).write_text(json.dumps({'format': B.FORMAT, 'content_state': 'c', 'build_identity': 'old'}))
+        self.run_dense('new')
+        self.assertEqual(self.calls[-1][0], [self.deployed])
+        self.run_dense('old')
+        self.assertEqual(self.calls[-1][0], [self.deployed, self.prev / B.VECTORS])   # the deploy's first
+
+    def test_over_its_budget_it_gives_bm25f_alone(self):
+        def over(kw):
+            raise self.dense.OverBudget('deadline')
+        self.assertIsNone(self.run_dense('x', over))
+        saved = dict(B._limits)
+        self.addCleanup(B._limits.update, saved)
+        B._limits.update(budget_mb=100, time_limit_s=1000, start=time.monotonic())
+        self.run_dense('x')
+        kw = self.calls[-1][1]
+        self.assertLess(kw['deadline'] - time.monotonic(), 501)   # half the time left
+        from unittest import mock
+        with mock.patch.object(B, 'rss_mb', return_value=50.0):   # 50 + the encoder's 250 > 90 MB
+            with self.assertRaises(self.dense.OverBudget):
+                kw['before_encoding'](10)
+
+
 class Imports(unittest.TestCase):
     def test_aliases_match_the_sites(self):
         self.assertEqual(B.slug_aliases(), routes.SLUG_ALIASES)

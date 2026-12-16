@@ -50,6 +50,7 @@ FORMAT = 1
 RENDER = 'render-cache.json.gz'
 SEARCH = 'search-cache.pickle.gz'
 BIBPARSE = 'bib-parse-cache.json.gz'
+VECTORS = 'vectors.npz'   # the dense search's passage vectors (app/dense.py), when the model is here
 META = 'generation.json'
 PROVENANCE = 'provenance.json'   # slug -> the source hashes its artifacts draw on (app/suppression.py)
 EXIT_MEMORY, EXIT_TIME, EXIT_COMPATIBILITY, EXIT_CHANGED = 70, 71, 72, 73
@@ -171,6 +172,47 @@ def slug_aliases():
     raise RuntimeError('SLUG_ALIASES not found in app/routes.py')
 
 
+# The dense step is optional, so it has its own budget inside the watchdog's: it stops (BM25F alone for the generation)
+# rather than let the watchdog end the build, which would record a resource failure and block the content state.
+DENSE_TIME_SHARE = 0.5     # of the time left when it starts
+DENSE_ENCODER_MB = 250     # resident memory the encoder needs on top of the build's
+_limits = {'budget_mb': None, 'time_limit_s': None, 'start': time.monotonic()}
+
+
+def _dense(articles, out, cache, identity=None):
+    """The generation's passage vectors (app/dense.py build_vectors), reusing the deploy's and those of the previous
+    generation when this code built it; None (search falls back to BM25F for this generation) when the model is
+    missing, the step would pass its own memory or time budget, or anything fails. One thread, like the server: the
+    builder runs beside it on one CPU."""
+    from app import dense
+    if not all((dense.DENSE_DIR / f).exists() for f in dense.FILES):
+        print('builder: no dense model here; this generation searches with BM25F alone', file=sys.stderr)
+        return None
+    sources = [dense.VECTORS_PATH]   # built by this code at the deploy
+    if cache and identity and (read_meta(cache) or {}).get('build_identity') == identity:
+        sources.append(Path(cache) / VECTORS)
+    deadline = None
+    if _limits['time_limit_s']:
+        left = _limits['start'] + _limits['time_limit_s'] - time.monotonic()
+        deadline = time.monotonic() + max(0.0, left) * DENSE_TIME_SHARE
+
+    def memory_check(n):
+        mb = rss_mb()
+        if _limits['budget_mb'] and mb is not None and mb + DENSE_ENCODER_MB > 0.9 * _limits['budget_mb']:
+            raise dense.OverBudget(f'{mb:.0f} MB resident leaves no room for the encoder ({n} passages to encode)')
+    try:
+        info = dense.build_vectors(articles, out, sources=[p for p in sources if p.exists()], threads=1,
+                                   deadline=deadline, before_encoding=memory_check)
+    except Exception as e:   # noqa: BLE001 - never fail a build for its dense half
+        print(f'builder: dense vectors not built ({type(e).__name__}: {e}); BM25F alone', file=sys.stderr)
+        Path(out).unlink(missing_ok=True)
+        return None
+    finally:
+        dense._encoders.clear()   # the rest of the build does not need the model's memory
+    print(f"builder: {info['passages']} passage vectors, {info['encoded']} encoded", file=sys.stderr)
+    return info
+
+
 def reusable(cache, identity):
     """The render cache of a previous generation, if that generation was built by this code; else None."""
     if not cache:
@@ -242,6 +284,9 @@ def build(out, cache=None, commit=None, guard=None, root=None):
         t = time.perf_counter()
         n_entries = bib.write_parse_cache(wiki.articles, tmp / BIBPARSE)
         timings['bibliography_s'] = round(time.perf_counter() - t, 2)
+        t = time.perf_counter()
+        dense_info = _dense(articles, tmp / VECTORS, cache, identity)
+        timings['dense_s'] = round(time.perf_counter() - t, 2)
         hashes = {p['slug']: p['source_sha256'] for p in manifest['pages']}
         prov = S.provenance(wiki.articles, hashes)
         (tmp / PROVENANCE).write_text(json.dumps({s: sorted(h) for s, h in sorted(prov.items())}), encoding='utf-8')
@@ -252,6 +297,7 @@ def build(out, cache=None, commit=None, guard=None, root=None):
             sys.exit(EXIT_CHANGED)
         meta = {'format': FORMAT, 'manifest': manifest, 'content_state': state, 'build_identity': identity,
                 'pages': len(wiki.articles), 'pages_reused': reused, 'bibliography_entries': n_entries,
+                'dense': dense_info,
                 'suppression': {'version': sup.version, 'redacted': sorted(sup.redacted),
                                 'withheld': sorted(sup.withheld)},
                 'timings': timings, 'peak_rss_mb': _peak_mb(), 'built_at': time.time()}
@@ -306,6 +352,7 @@ def main(argv=None):
         print('builder: no /proc on this platform: the memory budget is not enforced', file=sys.stderr)
     guard = Guard(out)
     dog = Watchdog(args.budget_mb, args.time_limit_s, guard.fail)
+    _limits.update(budget_mb=args.budget_mb, time_limit_s=args.time_limit_s, start=time.monotonic())
     dog.start()
     try:
         meta = build(out, cache=args.cache, commit=args.commit, guard=guard, root=args.root)

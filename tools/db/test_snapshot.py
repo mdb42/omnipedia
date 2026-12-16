@@ -17,6 +17,7 @@ with no database (they run in CI). The same paths against a real local SQL Serve
 """
 import contextlib
 import gzip
+import io
 import json
 import logging
 import os
@@ -64,6 +65,80 @@ class RoundTrip(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
         cls.repo.close()
+
+    def test_the_text_of_a_redacted_page_is_refused(self):
+        cols = WL._STAGE_COLUMNS['stage.page']
+        page = self.rows['stage.page'][0]
+        uid, digest = page[cols.index('page_uid')], page[cols.index('content_sha256')].hex()
+        same, gone = WL.without_redacted(self.rows, frozenset())
+        self.assertIs(same, self.rows)
+        out, gone = WL.without_redacted(self.rows, frozenset([digest]))
+        self.assertEqual(gone, [uid])
+        row = next(r for r in out['stage.page'] if r[0] == uid)
+        self.assertEqual((row[cols.index('title')], row[cols.index('summary')], row[cols.index('word_count')]),
+                         (WL.REDACTED_TITLE, None, 0))
+        self.assertEqual(len(out['stage.page']), len(self.rows['stage.page']))   # kept: its old rows are deleted
+        for t in WL._PAGE_CHILDREN:
+            self.assertFalse([r for r in out[t] if r[0] == uid], t)
+        self.assertTrue([r for r in self.rows['stage.passage'] if r[0] == uid])   # it had passages
+        self.assertEqual(len(out['stage.page_revision']), len(self.rows['stage.page_revision']))
+        # Works only the redacted page cited leave with its citations; works others cite stay.
+        key = WL._STAGE_COLUMNS['stage.citation'].index('work_key')
+        cited = {r[key] for r in out['stage.citation'] if r[key]}
+        only = {r[key] for r in self.rows['stage.citation'] if r[key] and r[0] == uid} - cited
+        for t in ('stage.work', 'stage.work_author', 'stage.work_url'):
+            self.assertEqual({r[0] for r in out[t]}, {r[0] for r in self.rows[t]} & cited, t)
+            self.assertFalse({r[0] for r in out[t]} & only, t)
+        self.assertEqual({r[0] for r in out['stage.work']}, cited)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(WL.suppressed_hashes(Path(d) / 'none.json'), (0, frozenset()))
+            (Path(d) / 'r.json').write_text('{"format": 1, "version": 1, "hashes": ["' + digest + '"]}')
+            self.assertEqual(WL.suppressed_hashes(Path(d) / 'r.json'), (1, {digest}))
+            for bad in ('[]', '{"format": 1, "version": 1, "hashes": ["' + digest.upper() + '"]}'):
+                (Path(d) / 'bad.json').write_text(bad)
+                with self.assertRaises(WL.LoadError):
+                    WL.suppressed_hashes(Path(d) / 'bad.json')
+
+    def test_a_snapshot_leaves_redacted_text_out(self):
+        cols = WL._STAGE_COLUMNS['stage.page']
+        page = self.rows['stage.page'][0]
+        uid, digest = page[cols.index('page_uid')], page[cols.index('content_sha256')].hex()
+        with tempfile.TemporaryDirectory() as d:
+            rec, out = Path(d) / 'suppressed.json', Path(d) / 'snap.json.gz'
+            rec.write_text('{"format": 1, "version": 2, "hashes": ["' + digest + '"]}')
+            env = {k: v for k, v in os.environ.items() if k not in ('STORE_SAS_URL', 'STORE_DIR')}
+            with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(load.main(['--repo', str(self.repo.root), '--snapshot', str(out),
+                                            '--suppressed', str(rec)]), 0)
+            _, rows = WL.read_snapshot(out)
+        self.assertEqual(next(r for r in rows['stage.page'] if r[0] == uid)[cols.index('title')], WL.REDACTED_TITLE)
+        self.assertFalse([r for r in rows['stage.passage'] if r[0] == uid])
+
+    def test_a_manual_load_keys_its_suppression_version(self):
+        cols = WL._STAGE_COLUMNS['stage.page']
+        digest = self.rows['stage.page'][0][cols.index('content_sha256')].hex()
+        with tempfile.TemporaryDirectory() as d:
+            content = Path(d) / 'app' / 'content'
+            content.mkdir(parents=True)
+            (content / 'suppressed.json').write_text('{"format": 1, "version": 4, "hashes": ["' + digest + '"]}')
+            calls = []
+
+            @contextlib.contextmanager
+            def lock(*a):
+                yield True
+            with mock.patch.object(WL, 'applock', lock), \
+                    mock.patch.object(WL, 'run', lambda *a, **k: calls.append((a, k))), \
+                    mock.patch.dict(os.environ, {}, clear=True):
+                load._locked_run(object(), 'c' * 40, 'parser 1', None, False, None, print, repo=Path(d))
+            (args, kw), = calls
+            self.assertEqual(args[2], WL.keyed('parser 1', 4))
+            self.assertEqual(kw['suppressed'], {digest})
+            store = Path(d) / 'store'
+            (store / 'visibility').mkdir(parents=True)
+            (store / 'visibility' / 'suppressed.json').write_text(
+                '{"format": 1, "version": 6, "hashes": ["' + 'a' * 64 + '"]}')
+            self.assertEqual(load.suppression_record(Path(d), environ={'STORE_DIR': str(store)}),
+                             (6, {digest, 'a' * 64}))
 
     def test_rows_survive_the_file(self):
         head, rows = WL.read_snapshot(self.path)
@@ -248,7 +323,7 @@ class AutoLoadDecisions(unittest.TestCase):
         self.states = [(8, 0, 0)]
         self.refreshed = []
         patches = [mock.patch.object(WL, 'applock', self.lock),
-                   mock.patch.object(WL, '_state', side_effect=lambda eng, sha: self.states.pop(0)
+                   mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: self.states.pop(0)
                                      if len(self.states) > 1 else self.states[0]),
                    mock.patch.object(WL, 'run', side_effect=self.fake_run)]
         for p in patches:
@@ -258,6 +333,7 @@ class AutoLoadDecisions(unittest.TestCase):
 
     def fake_run(self, eng, sha, pv, source, **kw):
         self.ran.append((sha, pv, source()))
+        self.suppressed = kw.get('suppressed')
         return {'load_id': 9, 'pages_seen': 0, 'pages_changed': 0, 'pages_retired': 0}
 
     def auto(self, on_success=None):
@@ -279,6 +355,15 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(self.refreshed, [1])
         self.assertEqual(len(cm.output), 1)
         self.assertIn('aaaaaaa loaded (load 9', cm.output[0])
+
+    def test_a_redaction_loads_the_commit_again_refusing_the_text(self):
+        with self.assertLogs(WL.log, logging.WARNING):
+            status, _ = WL.autoload(object(), self.path, suppression=lambda: (3, frozenset(['ab' * 32])))
+        self.assertEqual(status, 'loaded')
+        self.assertEqual(self.ran[0][1], 'test parser s3')   # keyed by the suppression version too
+        self.assertEqual(self.suppressed, {'ab' * 32})
+        self.assertEqual(WL.keyed('p' * 70, 12), 'p' * 60 + ' s12')   # still fits varchar(64)
+        self.assertEqual(WL.keyed('p', 0), 'p')
 
     def test_already_loaded_does_nothing_quietly(self):
         self.states = [(8, 1, 0)]
@@ -338,9 +423,18 @@ class AutoLoadDecisions(unittest.TestCase):
 
     def test_corrupt_or_missing_snapshot(self):
         self.path.write_bytes(b'not gzip at all')
-        self.assertEqual(self.auto()[0][0], 'failed')
+        self.assertEqual(self.auto()[0][0], 'unreadable')   # final: the same file is not tried again
         self.path.unlink()
-        self.assertEqual(self.auto()[0][0], 'failed')
+        self.assertEqual(self.auto()[0][0], 'unreadable')
+        self.assertIn('unreadable', WL.FINAL)
+
+    def test_an_unknown_suppression_record_waits(self):
+        def unknown():
+            raise WL.SuppressionUnknown('not read yet')
+        status, detail = WL.autoload(object(), self.path, suppression=unknown)
+        self.assertEqual((status, detail), ('waiting', 'not read yet'))
+        self.assertEqual(self.ran, [])
+        self.assertIn('waiting', WL.RETRIED)
 
     def test_failed_refresh_does_not_undo_the_load(self):
         def boom():
@@ -388,7 +482,7 @@ class Startup(unittest.TestCase):
         release = threading.Event()
         calls = []
 
-        def slow(url, path, on_success):
+        def slow(url, path, on_success, **kw):
             calls.append((url, path))
             release.wait(10)
         env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
@@ -415,7 +509,7 @@ class Startup(unittest.TestCase):
         results = [('unreachable', 'x'), ('unreachable', 'x'), ('loaded', 'ok'), ('loaded', 'never reached')]
         slept, seen = [], []
 
-        def auto(eng, path, on_success):
+        def auto(eng, path, on_success, **kw):
             seen.append(1)
             return results[len(seen) - 1]
         with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), mock.patch.object(WL, 'autoload', auto):
@@ -434,6 +528,40 @@ class Startup(unittest.TestCase):
                 self.assertEqual((len(seen), slept), (1, []), status)    # only an unreachable database is retried
         self.assertGreaterEqual(sum(WL.RETRY_DELAYS), 600)
 
+    def test_configured_without_a_snapshot_and_deferred(self):
+        env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
+        saved = dict(WL._settings)
+        self.addCleanup(WL._settings.update, saved)
+        with mock.patch.object(WL, '_background') as bg:
+            self.assertIsNone(self.start(env, path=self.path.with_name('none')))
+            self.assertEqual(WL._settings['url'], env[WL.SETTING])   # published snapshots still load
+            WL._settings['url'] = None
+            self.assertIsNone(WL.start_from_settings(path=self.path, environ=env, defer=True))
+            self.assertEqual(WL._settings['url'], env[WL.SETTING])
+            bg.assert_not_called()
+
+    def test_published_loads_back_off_and_stop_when_final(self):
+        saved = dict(WL._settings), dict(WL._published)
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        WL._settings.update(url='mssql+pyodbc://example', on_success=None, suppression=None)
+        WL._published.update(done=None, thread=None, retry=None, path=None)
+        outcomes, clock = ['unreachable', 'unreachable', 'loaded'], [1000.0]
+        now = lambda: clock[0]
+        with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), \
+                mock.patch.object(WL, 'autoload', side_effect=lambda *a, **k: (outcomes.pop(0), None)):
+            WL.apply_published(self.path, 'k', now=now).join()
+            self.assertEqual(WL._published['retry'][1:], (1030.0, 30))
+            self.assertIsNone(WL.apply_published(self.path, 'k', now=now))      # backing off
+            clock[0] = 1031.0
+            WL.apply_published(self.path, 'k', now=now).join()
+            self.assertEqual(WL._published['retry'][1:], (1091.0, 60))        # doubled
+            clock[0] = 1100.0
+            WL.apply_published(self.path, 'k', now=now).join()
+            self.assertEqual((WL._published['done'], WL._published['retry']), ('k', None))
+            self.assertIsNone(WL.apply_published(self.path, 'k', now=now))      # final for this key
+            self.assertIsNone(WL.busy_with())
+
     def test_shipped_sha(self):
         env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
         self.assertIsNone(WL.shipped_sha(self.path, env))                # not a snapshot: no commit, no error
@@ -447,6 +575,7 @@ class Startup(unittest.TestCase):
         """app/routes.py hands the statistics refresh to the load, and the import starts nothing locally."""
         source = (REPO / 'app' / 'routes.py').read_text(encoding='utf-8')
         self.assertIn('warehouse_load.start_from_settings(on_success=warehouse.refresh', source)
+        self.assertIn('defer=_store is not None', source)   # with a store, reconciliation chooses the snapshot
         self.assertIn('home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())', source)
 
 

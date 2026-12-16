@@ -1,5 +1,6 @@
 # Publish the tip of main to the blob provider (content store step 4; docs/design/content-store.md, section 11).
-# No build: it uploads the content files, the manifest and last the pointer (tools/storage/publish.py); the site
+# No build: it uploads the content files, the warehouse snapshot, the manifest and last the pointer
+# (tools/storage/publish.py); the site
 # builds each new content state in the background (app/reconcile.py). Hourly too, so a run lost to a failure or a
 # cancellation is made up without another push. Ordering is by git ancestry and the pointer is a compare-and-swap,
 # so parallel or repeated runs are safe; the group only avoids wasted work.
@@ -32,8 +33,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
 
-      # Standard library only. Skipped until the container's SAS is stored as the STORE_SAS_URL secret.
+      # The production packages: the warehouse snapshot's parse uses the site's own page parser (tools/db/load.py).
+      # Not fatal: publish.py needs only the standard library, so content and redactions are published without them
+      # (and the run reports the missing snapshot below).
+      - name: Install
+        continue-on-error: true
+        run: pip install -r requirements.txt
+
+      # Skipped until the container's SAS is stored as the STORE_SAS_URL secret.
       - name: Publish
         env:
           STORE_SAS_URL: ${{ secrets.STORE_SAS_URL }}
@@ -45,10 +54,11 @@ jobs:
           code=$?
           set -e
           cat publish.err
-          if [ "$code" = "4" ] || [ "$code" = "3" ]; then
-            title="Publishing stopped at $(git rev-parse --short HEAD)"
+          if [ "$code" = "4" ] || [ "$code" = "3" ] || [ "$code" = "6" ]; then
+            if [ "$code" = "6" ]; then title="Warehouse snapshot not published at $(git rev-parse --short HEAD)"
+            else title="Publishing stopped at $(git rev-parse --short HEAD)"; fi
             if ! gh issue list --state open --search "$title in:title" --json number -q '.[0].number' | grep -q .; then
-              gh issue create --title "$title" --body "The publishing job refused or stopped (exit $code). Its output:
+              gh issue create --title "$title" --body "The publishing job refused, stopped or published without a warehouse snapshot (exit $code). Its output:
 
           \`\`\`
           $(tail -20 publish.err)

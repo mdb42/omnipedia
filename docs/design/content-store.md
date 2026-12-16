@@ -699,9 +699,32 @@ Each step ships on its own and leaves the site working.
    needs no Azure setup and costs nothing (delivery: checked on its first run). It covers publication behind main, the site
    behind the store (which also catches a builder's resource failure within the hour), an unapplied redaction and
    the SAS's expiry, re-reading transient states before they count. Review by Antigravity
-   (`docs/reviews/2026-12-16-store-step4-part2a-review-antigravity.md`). Not yet: bundles (each instance builds; a single worker
-   on B1 makes them unnecessary for now), the suppression record's own poll and `tools/redact.py`, the warehouse
-   snapshot per publication, dense vectors for new pages, staleness alerts (part 2). Manifests from the working tree; memoized keys; the three
+   (`docs/reviews/2026-12-16-store-step4-part2a-review-antigravity.md`).
+   Step 4, part 2b: dense vectors for published content. The builder writes each generation's `vectors.npz`,
+   reusing the vector of every passage whose text (by hash, now kept in the deploy's vectors too) the previous
+   generation or the deploy holds, and encoding only new or changed passages with the server's own encoder on one
+   thread; a generation without them searches with BM25F alone. The passage cutting moved into `app/`
+   (`app/passages.py`, `app/chunker.py`), so the builder can run it on the server and the evaluation uses the same
+   code. The query encoder is shared between generations (one model in memory, one inference at a time). The
+   dense step has its own budget inside the builder's (half the time left; room for the encoder under the memory
+   budget): past it the generation gets BM25F alone, never a resource failure that would block its content state.
+   Vectors are reused only from the deploy's and from a generation the same code built (the tokenizer is not in the
+   recipe); the deploy's cache is keyed by `app/dense.py` too.
+   Step 4, part 2c: the warehouse per publication. The publishing job writes the commit's warehouse snapshot
+   (`tools/db/load.py --snapshot`) as one more object, named in the pointer by its hash; reconciliation hands it to
+   the startup load's machinery (`warehouse_load.apply_published`), once per snapshot and suppression version, in
+   one worker. With a store, the startup load is deferred to reconciliation, which hands over the newer by commit depth
+   of the published snapshot and the deploy's (a tie goes to the published one), never an older one than it handed
+   before, and only while the blob suppression record is known; one load runs at a time, and a failed one backs off
+   (30 s, doubling to an hour). Loads are keyed by commit and parser version plus the suppression version, so a
+   redaction loads the same commit again; the loader refuses the text of a page whose hash is suppressed: the
+   snapshot leaves it out, and each load blanks the page row and deletes what an earlier load derived from that text
+   (sections, passages, links, citations, tags, and works nothing else cites), whether the page is still in the
+   source or a fix commit removed it. A publication whose snapshot could not be built keeps the commit's earlier
+   one, and the next run adds the missing one (the job opens an issue meanwhile). Review by Antigravity
+   (`docs/reviews/2026-12-16-store-step4-part2bc-review-antigravity.md`).
+   Not yet: bundles (each instance builds; a single worker on B1 makes them unnecessary for now); skipping deploys
+   for content-only changes (`SKIP_PUBLISHED_CONTENT`), turned on after the publishing test with new pages. Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and

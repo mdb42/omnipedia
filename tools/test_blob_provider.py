@@ -159,7 +159,8 @@ class SuppressionRecord(unittest.TestCase):
         digest = M.sha256(M._bytes(page[2]))
         BP.add_to_record(self.store, [digest])   # a redaction recorded in the blob, not yet mirrored in git
         r = subprocess.run([sys.executable, str(ROOT / 'tools/storage/publish.py'), '--store-dir',
-                            str(self.dir / 'store'), '--skip-dates'], capture_output=True, text=True, cwd=str(ROOT))
+                            str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'], capture_output=True, text=True,
+                           cwd=str(ROOT))
         self.assertEqual(r.returncode, 0, r.stderr[-1000:])
         pub = BP.read_published(self.store, BP.read_pointer(self.store)[0])
         self.assertEqual(pub['manifest']['suppression'], 1)
@@ -176,6 +177,23 @@ class SuppressionRecord(unittest.TestCase):
                                     is_ancestor=lambda a, b: self.fail('ancestry'), log=lambda m: None), 'published')
         ptr = BP.read_pointer(self.store)[0]
         self.assertEqual((ptr['git_commit'], ptr['state_version']), (COMMIT_A, 2))
+
+    def test_a_missing_warehouse_snapshot_is_added_and_never_dropped(self):
+        man = {'format': 1, 'pages': [], 'suppression': 0}
+        quiet = {'log': lambda m: None}
+        BP.publish(self.store, {}, man, COMMIT_A, **quiet)                     # the parse failed: no snapshot
+        self.assertIsNone(BP.read_pointer(self.store)[0]['warehouse_sha256'])
+        self.assertEqual(BP.publish(self.store, {}, man, COMMIT_A, **quiet), 'unchanged')
+        self.assertEqual(BP.publish(self.store, {}, man, COMMIT_A, warehouse=b'snap', **quiet), 'published')
+        ptr = BP.read_pointer(self.store)[0]
+        self.assertEqual(ptr['warehouse_sha256'], BP.sha256(b'snap'))
+        self.assertEqual(BP.publish(self.store, {}, man, COMMIT_A, warehouse=b'snap', **quiet), 'unchanged')
+        # A redaction republishes the commit while the parse fails: the snapshot is kept (APPLY refuses the text).
+        self.assertEqual(BP.publish(self.store, {}, {**man, 'suppression': 1}, COMMIT_A, **quiet), 'published')
+        self.assertEqual(BP.read_pointer(self.store)[0]['warehouse_sha256'], BP.sha256(b'snap'))
+        # Another commit without one has none: its parse is not the earlier commit's.
+        BP.publish(self.store, {}, {**man, 'x': 1}, COMMIT_B, is_ancestor=lambda a, b: a == COMMIT_A, **quiet)
+        self.assertIsNone(BP.read_pointer(self.store)[0]['warehouse_sha256'])
 
     def test_suppress_cli_takes_hashes_from_the_environment_only_as_hashes(self):
         h1 = hashlib.sha256(b'1').hexdigest()
@@ -280,6 +298,12 @@ class Staleness(unittest.TestCase):
         answers = [{**good, 'store': {**good['store'], 'status': 'behind'}}, good]   # a deploy passing by
         reads.clear()
         self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 0)
+        answers = [{'error': 'TimeoutError'}, good]   # a restart passing by
+        reads.clear()
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 0)
+        answers = [{'error': 'TimeoutError'}]           # a site that stays down
+        reads.clear()
+        self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 1)
         answers = [{**good, 'suppression': None}]   # not reported: a problem, not a pass
         reads.clear()
         self.assertEqual(st.main(args, live=live, sleep=sleeps.append), 1)
@@ -308,6 +332,21 @@ class FromTheRepository(unittest.TestCase):
 
     def test_the_published_content_state_is_the_working_trees(self):
         self.assertEqual(self.publish.returncode, 0, self.publish.stderr[-1000:])
+        # The warehouse snapshot of the commit, named in the pointer by its hash (tools/db/load.py --snapshot).
+        from app import warehouse_load as WL
+        data = self.store.get(f"objects/{self.ptr['warehouse_sha256']}")[0]
+        head, rows = WL.read_snapshot_bytes(data)
+        self.assertEqual(head['git_sha'], self.ptr['git_commit'])
+        self.assertEqual(len(rows['stage.page']), len(self.pub['manifest']['pages']))
+        # Redaction matches the warehouse's page hash against the manifest's source_sha256 (CRLF as LF): the two
+        # must be one definition. Checked on a sample of pages, against their text at the snapshot's commit.
+        cols = WL._STAGE_COLUMNS['stage.page']
+        stage = {r[cols.index('slug')]: (r[cols.index('section')], r[cols.index('content_sha256')].hex())
+                 for r in rows['stage.page']}
+        for slug, (section, digest) in sorted(stage.items())[::60]:
+            blob = subprocess.run(['git', 'show', f"{head['git_sha']}:app/content/{section}/{slug}.md"],
+                                  capture_output=True, cwd=str(ROOT), check=True).stdout
+            self.assertEqual(digest, hashlib.sha256(blob.replace(b'\r\n', b'\n')).hexdigest(), slug)
         self.assertEqual(self.ptr['content_state'], M.content_state(repo_manifest()))
         self.assertEqual(len(self.pub['files']), len(BP.tree_files(REPO)))
 
@@ -343,6 +382,12 @@ class FromTheRepository(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         meta = B.read_meta(gen)
         self.assertEqual(meta['content_state'], self.ptr['content_state'])
+        from app import dense
+        if all((dense.DENSE_DIR / f).exists() for f in dense.FILES):   # CI and a full local setup
+            self.assertIsNotNone(meta['dense'])
+            self.assertTrue((gen / B.VECTORS).exists())
+            hybrid_site = routes.build_site(generation=gen, root=self.tree, strict=True, environ={})
+            self.assertTrue(hybrid_site.searcher.hybrid)   # the generation's own vectors match its pages
         loaded = routes.build_site(generation=gen, root=self.tree, strict=True, environ={'SEARCH_HYBRID': '0'})
         self.assertEqual(loaded.wiki.cache_hits, len(loaded.wiki.articles))
         self.assertTrue(loaded.search_index.from_cache)

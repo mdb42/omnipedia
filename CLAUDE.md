@@ -165,7 +165,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
     file mirrors it; the publisher publishes the union. To redact: `python tools/redact.py <slug or hash> --reason ...`
     (records in the blob directly with `STORE_SAS_URL` in .env, else via the `redact` workflow; writes the mirror for
     the fix commit; reasons only in the gitignored `tools/storage/out/redactions.tsv`; waits until applied). The
-    warehouse's refusal of redacted pages comes with step 4 part 2c. Tests: `tools/test_suppression.py`.
+    warehouse refuses redacted pages' text (step 4 part 2c). Tests: `tools/test_suppression.py`.
   - Blob provider (step 4, `app/blob_provider.py`, `app/reconcile.py`, `app/tree.py`): git stays the authority. The
     publishing job (`.github/workflows/publish.yml`, no build, on each push to main and hourly) runs
     `tools/storage/publish.py`: content files as `objects/<sha256>`, `manifests/<content state>.json`, and last the
@@ -195,6 +195,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     The full results (`/search`, `/api/search`) are hybrid (`app/hybrid.py`): reciprocal rank fusion of BM25F
     and a dense ranking by the pinned MiniLM encoder, run with onnxruntime (`app/dense.py`; passage vectors
     and model files built at deploy by `tools/search/dense_build.py` into the gitignored `app/content/.dense/`).
+    The builder writes each generation's own `vectors.npz` (`dense.build_vectors`), reusing every vector whose
+    passage text (by hash, the `keys` array) the deploy or a previous generation of the same build identity holds and
+    encoding the rest within its own time and memory budget (past it: BM25F for that generation, never a failed
+    build), so content published through the store keeps hybrid search. Passages are cut by `app/passages.py` with
+    `app/chunker.py` (the warehouse's chunker; `tools/db/chunker.py` loads it), shared with the evaluation.
     Free-text queries only; operators, no BM25F match, `SEARCH_HYBRID=0` or missing files give BM25F alone.
     Instant results stay BM25F. Tests: `tools/search/test_hybrid.py`.
   - Bibliography: `app/bibliography.py` parses every References entry at startup (after search, so
@@ -222,7 +227,14 @@ for the owner's own work. Commits before this date have no trailers; history bui
     with `load.py --snapshot` to `app/content/.warehouse-snapshot.json.gz` (gitignored, keyed by commit),
     and on App Service one worker applies it in a background thread at startup, once per commit
     (`sp_getapplock`; skipped if the commit already loaded, if `meta.schema_migrations` is behind the
-    repo's latest migration, or after 3 failures; each outcome one log line). Migrations are never applied
+    repo's latest migration, or after 3 failures; each outcome one log line). Since store step 4 the publishing job
+    also writes each publication's snapshot to the store (`warehouse_sha256` in the pointer), which reconciliation
+    hands to the same load (`apply_published`): with a store, reconciliation chooses the newer by commit depth of the
+    published and the shipped snapshot (the startup thread is deferred), only while the blob record is known. A load
+    is keyed by commit and parser version plus the suppression version (` s<N>`), and refuses the text of redacted
+    pages: left out of snapshots, page row blanked, and its derived rows (and works nothing else cites) scrubbed by
+    `SCRUB` even after a fix commit removed the page; `load.py` uses the git mirror, united with the blob record when
+    STORE_SAS_URL or STORE_DIR is set, or `--suppressed FILE`. Migrations are never applied
     automatically: run `migrate.py` by hand, then the next deploy (or `load.py`) loads. Locally `load.py`
     still parses and applies in one command; `--from-snapshot FILE` applies a snapshot. Every page has a uid in
     `app/content/pages.lock.json`: after adding pages run `python tools/db/update_page_lock.py` (CI checks
