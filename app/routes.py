@@ -12,6 +12,7 @@ from app.search import SearchIndex
 from app.site import Site, activate, input_digests, site
 from app.wiki import Wiki
 import gzip
+from pathlib import Path
 import hashlib
 import json
 import re
@@ -120,11 +121,22 @@ MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
 
 
 def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render_cache.SEARCH_CACHE_PATH,
-               environ=None):
+               environ=None, generation=None):
     """Everything the site serves from its content, as one immutable generation (app/site.py).
-    content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache)."""
+    content_dir/cache: as app.wiki.Wiki (tests pass a directory and no cache).
+    generation: a generation directory written by the builder (app/builder.py): pages, the search index and the
+    bibliography's parsed entries come from its caches, so loading it renders and indexes nothing that matches."""
     import os
+    import sys
+    from app import builder
     test = content_dir is not None
+    parse_cache = bib.PARSE_CACHE
+    if generation is not None:
+        gen = Path(generation)
+        cache, search_cache, parse_cache = gen / builder.RENDER, gen / builder.SEARCH, gen / builder.BIBPARSE
+        meta = builder.read_meta(gen)
+        if meta is None:
+            print(f'site: {gen} is not a readable generation; building from the working tree', file=sys.stderr)
     # The other content files, hashed before they are read (none for a test directory, which reads none of them).
     inputs = {} if test else input_digests({
         'overrides': bib.OVERRIDES, 'ids_lock': bib.LOCK, 'enrichment': bib.ENRICHMENT,
@@ -140,7 +152,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     # Built after the search index, so the links it adds to References sections
     # never reach search. None if the build failed: pages are then served unlinked.
     # A test directory gets none of the site's own corrections, lock or enrichment (they name its works).
-    bibliography = (bib.build(wiki.articles) if content_dir is None else
+    bibliography = (bib.build(wiki.articles, parse_cache=parse_cache) if content_dir is None else
                     bib.build(wiki.articles, overrides_path=None, lock_path=None, enrichment_path=None,
                               parse_cache=None))
     # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed for the
@@ -149,6 +161,15 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     counts['works_cited'] = len(bibliography.works) if bibliography else None
     counts['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
                                 if bibliography else None)
+    content_state = None if test else manifest.content_state(manifest.build_manifest(aliases=SLUG_ALIASES))
+    if generation is not None and meta is not None:
+        if meta['content_state'] != content_state or meta['build_identity'] != manifest.build_identity():
+            print(f'site: generation {generation} was built from other content or code '
+                  f'({meta["content_state"][:12]}/{meta["build_identity"][:12]}); unmatched parts were rebuilt here',
+                  file=sys.stderr)
+        if wiki.cache_hits < len(wiki.articles) or not search_index.from_cache:
+            print(f'site: generation {generation} supplied {wiki.cache_hits} of {len(wiki.articles)} pages'
+                  f'{"" if search_index.from_cache else " and not the search index"}', file=sys.stderr)
     return Site(
         wiki=wiki, search_index=search_index, index_json=index_json, index_gz=search_index.export_gz(),
         index_version=hashlib.sha256(index_json).hexdigest()[:12], searcher=searcher,
@@ -162,8 +183,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         # git dates of the source files, for the sitemap (app/lastmod.py; empty without the file)
         dates={} if test else lastmod.load(),
         # The content state and build identity it was built from (app/manifest.py; a test directory has no state).
-        identities={'content_state': None if test else manifest.content_state(
-                        manifest.build_manifest(aliases=SLUG_ALIASES)),
+        identities={'content_state': content_state,
                     'build_identity': manifest.build_identity(),
                     'compatibility_version': None if test else manifest.compatibility_version()},
         inputs=inputs)

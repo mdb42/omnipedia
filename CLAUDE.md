@@ -136,6 +136,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     both with the generation. `app/content/COMPATIBILITY` is raised by hand when content needs newer code (a new
     shortcode or frontmatter field); `SUPPORTED_COMPATIBILITY` in `app/manifest.py` must keep up. Tests:
     `tools/test_manifest.py`.
+  - Builder (`app/builder.py`, step 3b): `python app/builder.py OUT [--cache PREV]` builds one generation in its own
+    low-priority process (imports never the site) into a directory OUT: render, search and bibliography-parse caches
+    and `generation.json` (manifest, identities, timings, peak memory). A watchdog ends it past 850 MB resident or the
+    time limit (exit 70/71, `OUT.failed.json`); content above `SUPPORTED_COMPATIBILITY` exits 72. OUT is replaced
+    only by a complete build. `routes.build_site(generation=OUT)` loads it without rendering and warns if it was built
+    from other content or code. Not yet wired into deploy or startup (step 3c). Tests: `tools/test_builder.py`.
   - Search: `app/search.py` builds a fielded positional index from the wiki at startup and ranks
     with BM25F (stemmer in `app/porter.py`, query language and parser in `app/query.py`).
     `/search` serves results; `/search-index.json` exports precomputed weights for the instant
