@@ -122,6 +122,8 @@ jobs:
         run: python tools/test_responses.py
       - name: Serving state tests (one immutable Site per generation; requests keep theirs; the generation digest)
         run: python tools/test_site.py
+      - name: Manifest tests (the file provider's manifest, content state and build identity; compatibility)
+        run: python tools/test_manifest.py
 
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py

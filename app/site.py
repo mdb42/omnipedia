@@ -12,9 +12,10 @@ Rules:
   computes each one at most once from the site's own content.
 - `generation` is a digest of what the site serves from: each page's source fields, the other content files it
   read (hashed when the build read them), the search index export, and which parts built (a site whose
-  bibliography failed differs from one whose bibliography built). Two sites built from the same inputs by the same
-  code have the same digest. Code and templates are not in it: that is the build identity, from step 3 (the
-  commit is in `/api/version` until then). Responses carry it as `X-Content-Generation`; `/api/version` reports it.
+  bibliography failed differs from one whose bibliography built), and the content state and build identity
+  (app/manifest.py) it was built from, so new code or new content is a new generation. Two sites built from the
+  same inputs by the same code have the same digest. Responses carry it as `X-Content-Generation`; `/api/version`
+  reports it with the other two identities.
 - The captured generation is stored on the request itself (its WSGI environ), set once by `capture`, the first
   `before_request` hook, so nothing later in the request can replace it.
 - Pages link to each other (backlinks), so an old generation's pages form reference cycles: they are freed by the
@@ -33,7 +34,7 @@ SOURCE_FIELDS = ('slug', 'section', 'title', 'summary', 'tags', 'type', 'topic',
                  'authors', 'source', 'body')
 
 PARTS = ('wiki', 'search_index', 'index_json', 'index_gz', 'index_version', 'searcher', 'bibliography', 'guide',
-         'reviews', 'counts', 'dates')
+         'reviews', 'counts', 'dates', 'identities')
 
 ENVIRON_KEY = 'omnipedia.site'
 
@@ -62,6 +63,7 @@ def parts_state(parts):
         'hybrid': bool(getattr(searcher, 'hybrid', False)),
         'outlines': getattr(guide, 'outlines', None),
         'dates': None if parts['dates'] is None else sorted(parts['dates'].items()),
+        'identities': parts['identities'],   # content state and build identity (app/manifest.py)
     }
 
 

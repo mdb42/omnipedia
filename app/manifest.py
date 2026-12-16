@@ -1,0 +1,144 @@
+"""The manifest and the three identities (content store step 3a; docs/design/content-store.md, section 7.1).
+
+The **manifest** names every input a generation is built from: each page (permanent uid, slug, section, the SHA-256
+of its source), its routes, and digests of the other content the site reads (the review ledger and pass registry,
+the bibliography's lock, overrides and enrichment, the wiki's static files). This module makes it from a working
+tree: the **file provider**. Step 4's blob provider makes the same manifest from blob storage.
+
+The three identities, never confused:
+- **content state**: the digest of the manifest's content (everything except the provider's own metadata: which
+  provider, which version of its state, which git commit). Two commits with the same content have the same state.
+- **build identity**: one conservative digest of the code that builds artifacts: everything under `app/` except the
+  content and the static files, the pinned requirements, and the dense encoder's model files. Any change to any of
+  them is a new build identity.
+- **generation digest**: the digest of what a running `Site` serves (app/site.py).
+
+**Compatibility.** `app/content/COMPATIBILITY` holds a small integer, raised by hand when content starts to need
+something older code cannot handle (a new shortcode, a new frontmatter field). `SUPPORTED_COMPATIBILITY` is the
+highest this code handles; an instance does not activate content above it (step 3c), and CI checks that the
+repository's content never declares more than its own code supports.
+
+Text files are hashed with CRLF normalized to LF, so a Windows checkout and the Linux deploy agree.
+"""
+import functools
+import hashlib
+import json
+from pathlib import Path
+
+APP_DIR = Path(__file__).parent
+ROOT = APP_DIR.parent
+CONTENT = APP_DIR / 'content'
+COMPATIBILITY_FILE = CONTENT / 'COMPATIBILITY'
+SUPPORTED_COMPATIBILITY = 1
+FORMAT = 1
+
+# Content files other than pages, by manifest field.
+REVIEWS = ('docs/review-ledger.tsv', 'docs/review-passes.tsv')
+BIBLIOGRAPHY = ('app/content/bibliography/ids.lock.json', 'app/content/bibliography/overrides.json',
+                'app/content/bibliography/enrichment.json')
+ASSETS_DIR = 'app/static/wiki'
+PAGE_LOCK = 'app/content/pages.lock.json'
+
+# The build identity: what the builder can execute or read besides content.
+BUILD_EXCLUDE = ('app/content', 'app/static')
+BUILD_EXTRA = ('requirements.txt',)
+DENSE_MODEL = ('app/content/.dense/model.onnx', 'app/content/.dense/vocab.txt')
+TEXT_SUFFIXES = {'.py', '.html', '.sql', '.txt', '.json', '.md', '.js', '.css', '.svg', '.tsv', ''}
+
+
+def _bytes(path):
+    """A file's bytes, CRLF normalized to LF for text; None if it does not exist."""
+    p = Path(path)
+    try:
+        data = p.read_bytes()
+    except OSError:
+        return None
+    return data.replace(b'\r\n', b'\n') if p.suffix.lower() in TEXT_SUFFIXES else data
+
+
+def sha256(data):
+    return None if data is None else hashlib.sha256(data).hexdigest()
+
+
+def _digest_files(root, rels):
+    """One digest over named files (missing ones count as missing)."""
+    h = hashlib.sha256()
+    for rel in rels:
+        h.update(f'{rel}\0{sha256(_bytes(Path(root) / rel))}\n'.encode('utf-8'))
+    return h.hexdigest()
+
+
+def _digest_tree(root, rel_dir, exclude=(), skip_names=('__pycache__',)):
+    """One digest over every file under a directory, by relative path."""
+    base = Path(root)
+    h = hashlib.sha256()
+    for p in sorted((base / rel_dir).rglob('*')):
+        rel = p.relative_to(base).as_posix()
+        if not p.is_file() or any(part in skip_names for part in p.parts) or p.name.startswith('.'):
+            continue
+        if any(rel == e or rel.startswith(e + '/') for e in exclude):
+            continue
+        h.update(f'{rel}\0{sha256(_bytes(p))}\n'.encode('utf-8'))
+    return h.hexdigest()
+
+
+def compatibility_version(root=ROOT):
+    """The content's declared compatibility version (1 when the file is absent)."""
+    raw = _bytes(Path(root) / 'app/content/COMPATIBILITY')
+    return int(raw.decode('ascii').strip()) if raw else 1
+
+
+def page_sources(root=ROOT):
+    """[(section, slug, path)] for every page source, as app/wiki.py finds them."""
+    out = []
+    for section in ('wiki', 'library'):
+        for p in sorted((Path(root) / 'app/content' / section).glob('*.md')):
+            out.append((section, p.stem, p))
+    return out
+
+
+def build_manifest(root=ROOT, aliases=None, git_commit=None):
+    """The manifest of a working tree (the file provider). aliases: {old slug: current slug} (routes.SLUG_ALIASES)."""
+    root = Path(root)
+    lock = json.loads(_bytes(root / PAGE_LOCK) or b'{"pages": {}}').get('pages', {})
+    pages, routes = [], {}
+    for section, slug, path in page_sources(root):
+        uid = (lock.get(slug) or {}).get('uid')
+        pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': sha256(_bytes(path)),
+                      'publication_status': 'published'})
+        routes[f'/{section}/{slug}'] = uid
+    by_slug = {p['slug']: p for p in pages}
+    for old, new in sorted((aliases or {}).items()):
+        if new in by_slug:
+            routes[f"/{by_slug[new]['section']}/{old}"] = by_slug[new]['page_uid']
+    return {
+        'format': FORMAT,
+        'provider_incarnation': 'file',
+        'state_version': None,
+        'git_commit': git_commit,
+        'compatibility_version': compatibility_version(root),
+        'pages': pages,
+        'routes': dict(sorted(routes.items())),
+        'reviews': _digest_files(root, REVIEWS),
+        'bibliography': _digest_files(root, BIBLIOGRAPHY),
+        'assets': _digest_tree(root, ASSETS_DIR),
+        'suppression': None,   # the suppression record's version (step 3d)
+    }
+
+
+PROVIDER_FIELDS = ('provider_incarnation', 'state_version', 'git_commit')
+
+
+def content_state(manifest):
+    """The digest of the manifest's content, without the provider's metadata."""
+    body = {k: v for k, v in manifest.items() if k not in PROVIDER_FIELDS}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+@functools.lru_cache(maxsize=4)   # the code does not change while a process runs
+def build_identity(root=ROOT):
+    """One conservative digest of the code that builds artifacts."""
+    h = hashlib.sha256(f'format={FORMAT}\n'.encode('utf-8'))
+    h.update(_digest_tree(root, 'app', exclude=BUILD_EXCLUDE).encode('utf-8'))
+    h.update(_digest_files(root, BUILD_EXTRA + DENSE_MODEL).encode('utf-8'))
+    return h.hexdigest()
