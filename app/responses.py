@@ -138,6 +138,19 @@ def _compress(resp):
     resp.headers['Content-Encoding'] = 'gzip'
 
 
+def _revalidate(resp):
+    """Content responses are revalidated on every use (no-cache) against an ETag of their body, which changes with the
+    generation and with suppression, so a revalidation after a redaction never gets a 304 for what must disappear
+    (docs/design/content-store.md, section 10). Static files and responses that set their own caching keep theirs."""
+    if (request.method not in ('GET', 'HEAD') or resp.status_code != 200 or request.endpoint == 'static'
+            or resp.direct_passthrough or resp.is_streamed or 'Cache-Control' in resp.headers
+            or 'ETag' in resp.headers or resp.headers.get('Content-Encoding')):
+        return
+    resp.headers['Cache-Control'] = 'no-cache'
+    resp.add_etag()
+    resp.make_conditional(request)
+
+
 @app.after_request
 def _finish(resp):
     for name, value in SECURITY_HEADERS.items():
@@ -148,6 +161,7 @@ def _finish(resp):
         v = request.args.get('v')
         if v and v == static_version((request.view_args or {}).get('filename', '')):
             resp.headers['Cache-Control'] = IMMUTABLE
+    _revalidate(resp)
     _compress(resp)
     return resp
 
@@ -175,6 +189,7 @@ def version():
     from app.startup import state
     return jsonify({'commit': COMMIT, 'content_state': ids.get('content_state'),
                     'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None,
+                    'suppression': s.suppression.version if s and s.suppression else None,
                     'startup': state['status']})
 
 

@@ -34,7 +34,7 @@ SOURCE_FIELDS = ('slug', 'section', 'title', 'summary', 'tags', 'type', 'topic',
                  'authors', 'source', 'body')
 
 PARTS = ('wiki', 'search_index', 'index_json', 'index_gz', 'index_version', 'searcher', 'bibliography', 'guide',
-         'reviews', 'counts', 'dates', 'identities')
+         'reviews', 'counts', 'dates', 'identities', 'suppression')
 
 ENVIRON_KEY = 'omnipedia.site'
 
@@ -64,6 +64,8 @@ def parts_state(parts):
         'outlines': getattr(guide, 'outlines', None),
         'dates': None if parts['dates'] is None else sorted(parts['dates'].items()),
         'identities': parts['identities'],   # content state and build identity (app/manifest.py)
+        # what may not be served (app/suppression.py); None for a test build
+        'suppression': None if parts['suppression'] is None else parts['suppression'].state(),
     }
 
 

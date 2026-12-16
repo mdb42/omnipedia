@@ -25,6 +25,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from app import suppression as _suppression
+
 APP_DIR = Path(__file__).parent
 ROOT = APP_DIR.parent
 CONTENT = APP_DIR / 'content'
@@ -102,11 +104,13 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None):
     """The manifest of a working tree (the file provider). aliases: {old slug: current slug} (routes.SLUG_ALIASES)."""
     root = Path(root)
     lock = json.loads(_bytes(root / PAGE_LOCK) or b'{"pages": {}}').get('pages', {})
+    suppression_version, suppressed = _suppression.load(_suppression.record_path(None if root == ROOT else root))
     pages, routes = [], {}
     for section, slug, path in page_sources(root):
         uid = (lock.get(slug) or {}).get('uid')
-        pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': sha256(_bytes(path)),
-                      'publication_status': 'published'})
+        digest = sha256(_bytes(path))
+        pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
+                      'publication_status': 'redacted' if digest in suppressed else 'published'})
         routes[f'/{section}/{slug}'] = uid
     by_slug = {p['slug']: p for p in pages}
     for old, new in sorted((aliases or {}).items()):
@@ -123,7 +127,7 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None):
         'reviews': _digest_files(root, REVIEWS),
         'bibliography': _digest_files(root, BIBLIOGRAPHY),
         'assets': _digest_tree(root, ASSETS_DIR),
-        'suppression': None,   # the suppression record's version (step 3d)
+        'suppression': suppression_version,   # the suppression record's version (app/suppression.py)
     }
 
 
