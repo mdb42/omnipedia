@@ -1,0 +1,128 @@
+{
+ "0.5b": {
+  "niah": {
+   "answers": 180,
+   "at_budget": 11,
+   "at_budget_and_wrong": 0
+  },
+  "mk_niah": {
+   "answers": 180,
+   "at_budget": 59,
+   "at_budget_and_wrong": 12
+  },
+  "mv_niah": {
+   "answers": 180,
+   "at_budget": 179,
+   "at_budget_and_wrong": 100
+  },
+  "mq_niah": {
+   "answers": 180,
+   "at_budget": 178,
+   "at_budget_and_wrong": 174
+  },
+  "vt": {
+   "answers": 180,
+   "at_budget": 7,
+   "at_budget_and_wrong": 6
+  },
+  "cwe": {
+   "answers": 180,
+   "at_budget": 14,
+   "at_budget_and_wrong": 14
+  },
+  "qa": {
+   "answers": 180,
+   "at_budget": 48,
+   "at_budget_and_wrong": 31
+  },
+  "qa_closed": {
+   "answers": 180,
+   "at_budget": 98,
+   "at_budget_and_wrong": 90
+  }
+ },
+ "1.5b": {
+  "niah": {
+   "answers": 180,
+   "at_budget": 2,
+   "at_budget_and_wrong": 0
+  },
+  "mk_niah": {
+   "answers": 180,
+   "at_budget": 7,
+   "at_budget_and_wrong": 0
+  },
+  "mv_niah": {
+   "answers": 180,
+   "at_budget": 168,
+   "at_budget_and_wrong": 79
+  },
+  "mq_niah": {
+   "answers": 180,
+   "at_budget": 161,
+   "at_budget_and_wrong": 140
+  },
+  "vt": {
+   "answers": 180,
+   "at_budget": 0,
+   "at_budget_and_wrong": 0
+  },
+  "cwe": {
+   "answers": 180,
+   "at_budget": 102,
+   "at_budget_and_wrong": 102
+  },
+  "qa": {
+   "answers": 180,
+   "at_budget": 37,
+   "at_budget_and_wrong": 8
+  },
+  "qa_closed": {
+   "answers": 180,
+   "at_budget": 27,
+   "at_budget_and_wrong": 25
+  }
+ },
+ "3b": {
+  "niah": {
+   "answers": 180,
+   "at_budget": 8,
+   "at_budget_and_wrong": 0
+  },
+  "mk_niah": {
+   "answers": 180,
+   "at_budget": 6,
+   "at_budget_and_wrong": 0
+  },
+  "mv_niah": {
+   "answers": 180,
+   "at_budget": 163,
+   "at_budget_and_wrong": 24
+  },
+  "mq_niah": {
+   "answers": 180,
+   "at_budget": 180,
+   "at_budget_and_wrong": 179
+  },
+  "vt": {
+   "answers": 180,
+   "at_budget": 95,
+   "at_budget_and_wrong": 9
+  },
+  "cwe": {
+   "answers": 180,
+   "at_budget": 117,
+   "at_budget_and_wrong": 117
+  },
+  "qa": {
+   "answers": 180,
+   "at_budget": 33,
+   "at_budget_and_wrong": 14
+  },
+  "qa_closed": {
+   "answers": 180,
+   "at_budget": 40,
+   "at_budget_and_wrong": 37
+  }
+ }
+}
