@@ -18,8 +18,10 @@ Published content (content store step 4): once the live site reports that it rec
 (`store.status` in /api/version is `current`), a change to content alone (pages, the page lock, the bibliography's
 files, the suppression record, the ledger and registry) need not deploy: the publishing job
 (.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
-COMPATIBILITY still deploy. Off (SKIP_PUBLISHED_CONTENT) until step 4 part 2: the warehouse is still loaded only by a
-deploy, and nothing yet alerts when publication stops (an expired SAS), so content changes keep deploying too.
+COMPATIBILITY still deploy. On (SKIP_PUBLISHED_CONTENT) since the publishing test of 2026-12-17 (IR unit 9, #366: the
+store served the new pages 23 minutes after the merge, before the fallback deploy landed), after step 4 part 2 loaded
+the warehouse per publication and the staleness check began alerting when publication stops. A manual run of the
+workflow still deploys.
 """
 import argparse
 import json
@@ -27,7 +29,7 @@ import re
 import subprocess
 import urllib.request
 
-SKIP_PUBLISHED_CONTENT = False   # step 4 part 2: the warehouse load per publication and the staleness alert first
+SKIP_PUBLISHED_CONTENT = True    # on since the publishing test (2026-12-17, #366)
 IMPORTED = {'docs/review-ledger.tsv', 'docs/review-passes.tsv'}
 _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
 # What the publishing job publishes (app/blob_provider.py, tree_files): served without a deploy once the store is live.

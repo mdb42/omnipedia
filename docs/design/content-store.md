@@ -683,9 +683,9 @@ Each step ships on its own and leaves the site working.
    first-parent depth and the deploy writes its own (`app/content/.commit-depth`), and a pointer behind either, or
    with an older suppression record, waits (status `behind`). Instances read with the site's managed identity (no
    secret); the publisher writes with a container SAS, and no error message can carry its URL. Review by Antigravity
-   (`docs/reviews/2026-12-16-store-step4-review-antigravity.md`). Deploys for content-only changes stay on until
-   part 2 (`SKIP_PUBLISHED_CONTENT` in `tools/deploy_needed.py`): the warehouse is loaded only by a deploy, and
-   nothing yet alerts when publication stops.
+   (`docs/reviews/2026-12-16-store-step4-review-antigravity.md`). Deploys for content-only changes stayed on through
+   part 2 (`SKIP_PUBLISHED_CONTENT` in `tools/deploy_needed.py`), until the warehouse loaded per publication and
+   the staleness check alerted when publication stops; they stopped after the publishing test (2026-12-17).
    Step 4, part 2a: the suppression record in the blob (`visibility/suppressed.json`, a union under conditional
    writes; the publisher publishes the union with the git mirror and restores either; the same commit is published
    again when only the record changed), read at startup before the first activation and every 30 seconds on its own
@@ -723,8 +723,10 @@ Each step ships on its own and leaves the site working.
    source or a fix commit removed it. A publication whose snapshot could not be built keeps the commit's earlier
    one, and the next run adds the missing one (the job opens an issue meanwhile). Review by Antigravity
    (`docs/reviews/2026-12-16-store-step4-part2bc-review-antigravity.md`).
-   Not yet: bundles (each instance builds; a single worker on B1 makes them unnecessary for now); skipping deploys
-   for content-only changes (`SKIP_PUBLISHED_CONTENT`), turned on after the publishing test with new pages. Manifests from the working tree; memoized keys; the three
+   Not yet: bundles (each instance builds; a single worker on B1 makes them unnecessary for now). Skipping deploys
+   for content-only changes (`SKIP_PUBLISHED_CONTENT`) has been on since the publishing test with new pages (2026-12-17:
+   IR unit 9's code and figures in #365, its pages alone in #366; publication 10 minutes, the site's build on App
+   Service 12, the pages served 23 minutes after the merge while the fallback deploy took 44). Manifests from the working tree; memoized keys; the three
    identities; bundles; suppression with provenance; the deploy gate; startup levels; property-based tests
    (section 17).
 4. **The blob provider: publishing without a build.** The publishing job; the suppression record and

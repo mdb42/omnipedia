@@ -32,9 +32,9 @@ claims authorship only of their own writing. It may be redirected to academic us
   education department first. One component library and design language only after the content exists.
 
 **Owner decisions in force:**
-- **Content hold** (2026-11-24, kept 2026-12-14): no new Library content until the store's publishing path can be
-  tested (migration step 4 of `design/content-store.md`, publishing without a build), so new pages are the first
-  test of the new system. Fixes to existing pages continue.
+- **Content hold** (2026-11-24, kept 2026-12-14; ended 2026-12-17): no new Library content until the store's
+  publishing path could be tested (migration step 4 of `design/content-store.md`, publishing without a build). IR
+  unit 9 was the test (#365, #366): the store served its pages 23 minutes after the merge, before the deploy.
 - **Tree migration in git, before the store's import** (2026-12-14, following review 1.2): done while git is the
   only authority, so the import never has to write a new revision of every page.
 - **Budget:** Claude Pro, standard OpenAI and Gemini subscriptions, a local GPU (RTX 5060 Ti, 16 GB), Azure (about
@@ -89,7 +89,7 @@ because they write nothing to the site.
 | 2 | **Decisions:** the hold and the tree order (2026-12-14); table names, option B, a `store` schema; the blob provider as a planned stopping point; measure before tying the hold to the search rewrite (2026-12-15) | done |
 | 3 | **Store design** (`design/content-store.md`): draft 9 (from the review of draft 8), Codex's review, draft 10 (2026-12-15). Gemini's CLI no longer accepts the free individual login (2026-12-16); a further outside review needs an AI Studio key or another reviewer | draft 10, for review |
 | 4 | **Step 0, measurements on B1** (on a disposable app where a test could disturb the site): `/tmp`, cgroup memory and events, `oom_score_adj` and nice, startup time, and today's search rebuilt in a subprocess while serving. Decides whether steps 3-4 can come before the compact search rewrite. Done 2026-12-16 on the live app (owner: downtime acceptable), results in the design's Appendix B: steps 3-4 may come before step 2; the builder's watchdog is the only guard (the server did not survive memory exhaustion) | done |
-| 5 | **Store steps 1-4** (step 1, the immutable `Site`, done 2026-12-16, #353; step 3 before step 2 (owner): 3a manifest and identities, #354; 3b the builder program, #355; 3c deploy gate and startup, #356; 3d suppression with provenance, #357; step 4: part 1, the blob provider, #358; part 2a, the suppression record in the blob and the staleness check, #359; parts 2b and 2c, dense vectors in the builder and the warehouse per publication, #362, with the store status fix #363; the publishing test with new pages (IR unit 9, 2026-12-17: code and figures in one PR, the pages alone in a second, served from the store before the deploy lands), then `SKIP_PUBLISHED_CONTENT`. The store SAS expires about 2027-12-16: renew it before then (the staleness check warns 30 days ahead)): the `Site` object; the builder and compact search; reconciliation with the file provider; the blob provider (publishing without a build). **The content hold ends at step 4, with new pages as the first test.** Step 4 is the planned stopping point: run it and measure latency, memory, reliability and upkeep while content development resumes | |
+| 5 | **Store steps 1-4** (step 1, the immutable `Site`, done 2026-12-16, #353; step 3 before step 2 (owner): 3a manifest and identities, #354; 3b the builder program, #355; 3c deploy gate and startup, #356; 3d suppression with provenance, #357; step 4: part 1, the blob provider, #358; part 2a, the suppression record in the blob and the staleness check, #359; parts 2b and 2c, dense vectors in the builder and the warehouse per publication, #362, with the store status fix #363; the publishing test with new pages (IR unit 9, 2026-12-17: code and figures in one PR, the pages alone in a second, served from the store before the deploy lands: #365 and #366, the pages served 23 minutes after the merge), and `SKIP_PUBLISHED_CONTENT` on. The store SAS expires about 2027-12-16: renew it before then (the staleness check warns 30 days ahead)): the `Site` object; the builder and compact search; reconciliation with the file provider; the blob provider (publishing without a build). **The content hold ends at step 4, with new pages as the first test.** Step 4 is the planned stopping point: run it and measure latency, memory, reliability and upkeep while content development resumes | |
 | 6 | **The tree migration, in git** (step 4a), with its own short design and a critic review: review status learns body hashes first; `topic:` becomes `parent:`; courses become collections and like collections merge; library threads become child pages; URLs to `/library/<slug>` with redirects; the wording pass; CI rules (one parent, no cycles, every page reaches a root, explicit order); a before-and-after report. Also the `llms.txt` and `robots.txt` refresh | after 5 |
 | 7 | **Page features:** History tab (from git and trailers, through the warehouse), Sources and View source tabs | |
 | 8 | **Later, only if outside contributions call for it:** the SQL phase (store steps 5-8, designed in full first), then identity, moderation, open contribution and continuous generation through the same queue | |
@@ -100,7 +100,7 @@ work above about 1.4 GB; production last estimated at about 1 GB, Nov 23; local 
 `design/content-store.md`, appendix A); the bibliography startup budget (`test_startup_budget`, 1 s, about
 1.1 s locally); CI time (11 to 16 minutes a PR build, Nov 23). Record each measurement here with its date.
 
-### 3.2 Library content (on hold until store step 4, row 5 of 3.1)
+### 3.2 Library content (the hold ended 2026-12-17 with the publishing test, row 5 of 3.1)
 
 A unit is one batch and one PR: about eight writer agents, then a blind review, the writers' fixes and a citation
 audit; locks, ledger and tests last. Its topic page is written first, with planned articles as `[[links]]`.
@@ -112,13 +112,13 @@ ledger). Fast-moving material carries the date it was written and the documentat
 | 0 | Small fixes on the course pages and plans | shipped 2026-11-23, #321 |
 | 1 | Statistics: judges, prediction-powered inference, Monte Carlo, effect sizes, pass@k. IR unit 8 core: QPP, deciding whether to retrieve, conversational rewriting | shipped 2026-11-24, #322 |
 | 2 | Data Science review and reference pass, 14 unit pages | shipped 2026-11-24, #323 |
-| 3 | Neural LMs units 2-4: Tokenization, Training, Decoding and Inference | held; reassess the order when the hold ends (long context went first, as wave 5's IR unit 9) |
-| 4 | Databases C1-C3, then M7 (Databases for Language Models) | held |
-| 5 | IR unit 9, Long Context and Context Management (four articles; the store's publishing test, 2026-12-17); Neural LMs unit 5, Inside a Small Language Model | IR unit 9 in progress; Neural LMs unit 5 held |
-| 6 | Reinforcement Learning collection | held |
-| 7 | Databases C4-C6 and M3 (Vector Databases); Deep Learning collection | held |
-| 8 | IR unit 10 (Searching the Training Data); Neural LMs units 6-9; Machine Learning | held |
-| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); routing between language models (`routing-between-language-models`, choosing a cheaper or stronger model per query as a decision under cost, beside `deciding-whether-to-retrieve` in Queries and Conversations; added 2026-12-17; speculative decoding was already planned in Neural LMs unit 4); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `wiki-vault/linguistics-compendium/`) | held |
+| 3 | Neural LMs units 2-4: Tokenization, Training, Decoding and Inference | planned; the order of the remaining waves is the owner's to set (long context went first, as wave 5's IR unit 9) |
+| 4 | Databases C1-C3, then M7 (Databases for Language Models) | planned |
+| 5 | IR unit 9, Long Context and Context Management (four articles; the store's publishing test, 2026-12-17); Neural LMs unit 5, Inside a Small Language Model | IR unit 9 shipped 2026-12-17, #365 and #366; Neural LMs unit 5 planned |
+| 6 | Reinforcement Learning collection | planned |
+| 7 | Databases C4-C6 and M3 (Vector Databases); Deep Learning collection | planned |
+| 8 | IR unit 10 (Searching the Training Data); Neural LMs units 6-9; Machine Learning | planned |
+| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); routing between language models (`routing-between-language-models`, choosing a cheaper or stronger model per query as a decision under cost, beside `deciding-whether-to-retrieve` in Queries and Conversations; added 2026-12-17; speculative decoding was already planned in Neural LMs unit 4); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `wiki-vault/linguistics-compendium/`) | planned |
 
 Also queued: intake's "write it" items (3.4) land in this table, so it stays the one writing queue; the open
 leftovers in `course-plans/academics-remaining-work.md` (section 4); `memory-for-language-model-agents` stays the
