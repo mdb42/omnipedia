@@ -106,6 +106,7 @@ Several results in the post concern the wording of instructions to the agent. On
 - [[building-effective-agents]] describes the earlier engineering view of agents and their augmentations. This note connects it as context.
 - [[claude-fable-5-and-mythos-5-system-card]] describes Fable 5, the model whose Pokémon memory folder the post contrasts with Sonnet 3.7's.
 - [[patterns-and-problems-in-multiagent-systems]] reports other failures when several Claude agents share a forum, a codebase, a market or a server, loosely comparable to the overwriting of a shared page in Figure 14. This note connects them; neither cites the other.
+- [[compacting-conversation-history|Compacting Conversation History]] treats compaction, which the post excludes from agent memory: it derives the share of facts a bounded summary must lose at each pass while new facts keep arriving, and measures what two small open models' summaries keep. This note connects them.
 
 ## References
 

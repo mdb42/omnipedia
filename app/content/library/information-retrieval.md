@@ -1,6 +1,6 @@
 ---
 title: Information Retrieval
-summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing, learning to rank, knowledge stores and memory, and queries and conversations. Units not yet written are listed as plain text.
+summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing, learning to rank, knowledge stores and memory, queries and conversations, and long context and context management. Units not yet written are listed as plain text.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
 order: 5
@@ -54,6 +54,12 @@ Stores with more structure than a heap of passages, and stores the model keeps i
 The query itself as the object of study, for a person at a search box and for a language model searching mid-conversation.
 
 - [[queries-and-conversations|Queries and Conversations]]: predicting how well a query will be answered, deciding whether to retrieve at all, rewriting a follow-up question into one that stands alone, and, planned, asking clarifying questions, recognizing intent and completing a query as it is typed.
+
+## Long context
+
+The context window as a store of its own: when it replaces retrieval, how much of it a model uses, and how to keep it small.
+
+- [[long-context-and-context-management|Long Context and Context Management]]: long context against retrieval and the cost of each per query, measuring what a model reads in a long context, compressing retrieved passages, and compacting a conversation's history.
 
 ## Later
 

@@ -171,7 +171,7 @@ The 164 row is the size of HumanEval, which Miller's examples use (his Table 2).
 | 0.98 | 0.866 | 0.949 | 0.985 |
 | 0.99 | 0.633 | 0.921 | 0.982 |
 
-(100 questions; exact binomial sums.) At an accuracy of 0.99 the nominal 95% Wald interval covers the true accuracy only 63% of the time: with probability $0.99^{100} = 0.366$ every answer is right, and then the Wald interval is the single point 1.
+(100 questions; exact binomial sums.) At an accuracy of 0.99 the nominal 95% Wald interval covers the true accuracy only 63% of the time: with probability $0.99^{100} = 0.366$ every answer is right, and then the Wald interval is the single point 1. At a perfect score the useful statement is a one-sided bound, which [[measuring-long-context-use|Measuring What a Model Reads in a Long Context]] works out for the needle-in-a-haystack test: $n$ passes in $n$ trials show, at 95% confidence, only that the failure rate is below $1 - 0.05^{1/n}$, about $3/n$.
 
 **Per-subject scores.** Such sizes and accuracies are common in practice whenever a benchmark is broken down by subject. GPT-4 (0613) answered 95 of the 100 questions in US foreign policy correctly. The three 95% intervals for its accuracy on such questions are:
 
