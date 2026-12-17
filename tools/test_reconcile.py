@@ -247,6 +247,22 @@ class Once(unittest.TestCase):
         self.assertEqual(startup.failed_before(rebuilt, 's' * 64, 'b' * 64)['reason'], 'time')
 
 
+class RecordStatus(unittest.TestCase):
+    def test_a_store_without_a_record_counts_as_read(self):
+        """No record yet is a successful read: status reports when it was last read, so the staleness check does
+        not take an absent record for a stopped thread."""
+        saved = dict(RC._record)
+        self.addCleanup(RC._record.update, saved)
+        RC._record.update(latest=None, read_at=None, ok_at=None, error=None)
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        self.assertIsNone(RC.status()['record_read_at'])
+        self.assertIsNone(RC.read_record(BP.DirStore(d)))
+        self.assertIsNotNone(RC.status()['record_read_at'])
+        self.assertIsNone(RC.status()['record'])
+        self.assertTrue(RC.record_known())
+
+
 class SuppressionPoll(unittest.TestCase):
     """A newer blob record applies to the active generation at once, without a rebuild (design 7.2, step 1)."""
 

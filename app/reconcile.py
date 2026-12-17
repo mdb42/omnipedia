@@ -329,4 +329,4 @@ RECORD_RETRY_S = 30
 def status():
     rec = _record['latest']
     return {**{k: state[k] for k in ('status', 'published')}, 'record': None if rec is None else rec[0],
-            'record_read_at': _record['read_at'], 'last_pass': state.get('last_pass'), 'since': state['since']}
+            'record_read_at': _record['ok_at'], 'last_pass': state.get('last_pass'), 'since': state['since']}
