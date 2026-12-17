@@ -301,7 +301,7 @@ and these probabilities sum to 1 over all texts of length $N$, because summing o
 
 $$\left\lceil \log_2\frac{1}{Q(x_1, \dots, x_N)} \right\rceil = \left\lceil N\hat{H}_2 \right\rceil < N\hat{H}_2 + 1 \ \text{bits}.$$
 
-The whole text can be written in $N\log_2\mathrm{PP}$ bits plus at most one. A model with perplexity $\mathrm{PP}$ is a compressor that spends $\log_2 \mathrm{PP}$ bits per symbol, and the source coding bound is the reason no model's expected loss goes below the entropy.
+The whole text can be written in $N\log_2\mathrm{PP}$ bits plus at most one. A model with perplexity $\mathrm{PP}$ is a compressor that spends $\log_2 \mathrm{PP}$ bits per symbol, and the source coding bound is the reason no model's expected loss goes below the entropy. The same construction prices deletion: [[compressing-retrieved-context|Compressing Retrieved Context]] applies it to the tokens a prompt compressor drops, which a code built from a small model's probabilities restores in fewer bits than their total surprisal, plus the bits that name their positions and two more.
 
 ## Measured on the site's small language models
 
@@ -341,7 +341,7 @@ Three things can be read from this experiment.
 - **The training loss says little about the model.** At context 6 the training text costs 1.10 bits per character and the validation text 3.41. With 264,623 distinct contexts in a million characters, most contexts were seen a handful of times, and the table has memorized what followed them (as a [[nearest-neighbor-language-models|nearest neighbor language model]] does on purpose). Perplexity is meaningful only on text the model was not fitted to. Jurafsky and Martin (2026, Section 3.3) make the same point about test sets.
 - **Where the Transformer stands.** In the run described in [[scaling-the-shakespeare-gpt|Scaling the Shakespeare GPT]], the final model's validation loss is 1.48 nats per character. That is $1.48/\ln 2 = 2.14$ bits, a perplexity of $e^{1.48} = 4.4$, below every count-based model here. The figure is taken from that article; no neural model was trained for this one.
 
-These are observations about one text and one family of smoothed tables. Better smoothing would lower the validation losses at long contexts; the table shows the pattern, not the best that counting can do.
+These are observations about one text and one family of smoothed tables. Better smoothing would lower the validation losses at long contexts; the table shows the pattern, not the best that counting can do. A lower average loss shows that context helps on average, not which parts of a long input a model can still find and use; [[measuring-long-context-use|Measuring What a Model Reads in a Long Context]] measures that with tasks, and finds small models whose effective context length falls well short of the 32,768 tokens they accept.
 
 ### Perplexity per token is not perplexity per character
 

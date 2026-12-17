@@ -55,7 +55,7 @@ The proposition says what can and cannot be promised. Raising $k$ never lowers $
 
 The corpus matters for every number in this example. It is not a sample of Wikipedia: it is every passage of Liu et al.'s 2,655 twenty-passage examples, described below, 50,769 passages in all. Each question's answering paragraph is in it by construction, together with the 19 passages that a dense retriever ranked highest for that question among those lacking its answer, and the rest are the passages of the other questions. The retrieval figures here are properties of this deliberately adversarial corpus, not of BM25 on Wikipedia. BM25 itself is the lexical ranking function derived in [[okapi-bm25|Okapi BM25]], with term-frequency saturation and document-length normalization. Twenty passages put the answer within reach for 122 questions and gave 114 correct answers, 0.760.
 
-Liu et al. (2024) ran the same kind of study with Contriever retrieving from Wikipedia for NaturalQuestions-Open and report that reader performance saturates long before retriever recall does: using 50 documents instead of 20 improved accuracy by about 1.5 points for GPT-3.5-Turbo and about 1 point for Claude-1.3, while making the input much longer. They suggest reranking the retrieved passages and truncating the ranked list as remedies. Both are decisions of context assembly.
+Liu et al. (2024) ran the same kind of study with Contriever retrieving from Wikipedia for NaturalQuestions-Open and report that reader performance saturates long before retriever recall does: using 50 documents instead of 20 improved accuracy by about 1.5 points for GPT-3.5-Turbo and about 1 point for Claude-1.3, while making the input much longer. They suggest reranking the retrieved passages and truncating the ranked list as remedies. Both are decisions of context assembly. Taking $k$ to its limit puts the whole collection in the window and skips assembly; [[long-context-versus-retrieval|Long Context versus Retrieval]] measures that route against top-5 retrieval as the collection grows from 20 to 160 passages, and in its run a 3-billion-parameter reader's accuracy fell from 45.8% to 33.9% while retrieval held at 52.4%.
 
 ## In what order: the position effect
 
@@ -160,7 +160,7 @@ The last step holds because the larger of two numbers is at least their average.
 
 In the example the repaired rule compares $G = 0.1$ with $v_g = 0.5$ and takes $x$, which is optimal there. The bound is a guarantee, not a description of typical cases.
 
-All three propositions assume that values add, and redundancy is exactly the failure of that assumption: two passages that say the same thing are worth less together than the sum of their values. That is where the methods of [[result-diversification|Result Diversification]] take over.
+All three propositions assume that values add, and redundancy is exactly the failure of that assumption: two passages that say the same thing are worth less together than the sum of their values. That is where the methods of [[result-diversification|Result Diversification]] take over. Instead of choosing which passages to keep, a compressor can shorten them; [[compressing-retrieved-context|Compressing Retrieved Context]] measures token dropping, sentence selection and summarization on the same twenty-passage questions.
 
 ## What is proved here, what is cited, and what the experiment shows
 

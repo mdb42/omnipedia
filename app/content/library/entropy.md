@@ -50,7 +50,7 @@ The table gives the surprisal of six characters of the text. Probabilities are t
 | `Z` | 198 | 0.02 | 12.46 |
 | `$` | 1 | 0.00 | 20.09 |
 
-The dollar sign occurs once in the file. Its surprisal is $\log_2 1{,}115{,}394 = 20.09$ bits, the largest any character of this text can have.
+The dollar sign occurs once in the file. Its surprisal is $\log_2 1{,}115{,}394 = 20.09$ bits, the largest any character of this text can have. Surprisal can also rank the tokens of a prompt for deletion: [[compressing-retrieved-context|Compressing Retrieved Context]] proves that keeping the tokens a small language model finds most surprising keeps the most bits of any choice of that size, and records a run in which those bits held few more of the answers than a random choice of tokens did.
 
 Entropy is the expected value of the surprisal,
 
