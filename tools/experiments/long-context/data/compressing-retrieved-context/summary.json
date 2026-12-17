@@ -1,0 +1,785 @@
+{
+ "n_q": 300,
+ "ratios": [
+  0.5,
+  0.25,
+  0.1,
+  0.05
+ ],
+ "example_reads": {
+  "closedbook": {
+   "n_in": 40,
+   "r": "The song \"Don't Worry Be Happy\" features The Beatles.",
+   "c": 0
+  },
+  "full": {
+   "n_in": 3068,
+   "r": "McFerrin, Robin Williams, and Bill Irwin.",
+   "c": 1
+  },
+  "surprisal@0.5": {
+   "n_in": 1559,
+   "r": "The video for \"Don't Worry, Be Happy\" features Guy Sebastian.",
+   "c": 0
+  },
+  "surprisal@0.25": {
+   "n_in": 810,
+   "r": "The video for \"Don't Worry, Be Happy\" featured various artists including Sebastian Bach, Mika, and others.",
+   "c": 0
+  },
+  "surprisal@0.1": {
+   "n_in": 365,
+   "r": "The video featuring \"Don't Worry Be Happy\" features Bob Dylan and Ellen Page.",
+   "c": 0
+  },
+  "surprisal@0.05": {
+   "n_in": 214,
+   "r": "The song \"Don't Worry Be Happy\" features artists including Bruno Mars, Lady Gaga, and Justin Timberlake.",
+   "c": 0
+  },
+  "pmi@0.5": {
+   "n_in": 1550,
+   "r": "Sebastian, a man portrayed in the video, appears stressed while walking and drinking alcohol before smiling and dancing afterwards.",
+   "c": 0
+  },
+  "pmi@0.25": {
+   "n_in": 805,
+   "r": "Sebastian performs in the Don't Worry, Be Happy video.",
+   "c": 0
+  },
+  "pmi@0.1": {
+   "n_in": 363,
+   "r": "Sebastian, Guy, Bill, and Martin participated in the Don't Worry, Be Happy video.",
+   "c": 0
+  },
+  "pmi@0.05": {
+   "n_in": 213,
+   "r": "The video for \"Don't Worry, Be Happy\" features Sebastian performing alongside Guy and Bill.",
+   "c": 0
+  },
+  "iterative@0.5": {
+   "n_in": 1564,
+   "r": "McFerr Robin Williams, Bill Irwin, and Monten musician Rambo Amade.",
+   "c": 1
+  },
+  "iterative@0.25": {
+   "n_in": 816,
+   "r": "The video for \"Don't Worry, Be Happy\" featured Sebastian Bach performing the song.",
+   "c": 0
+  },
+  "iterative@0.1": {
+   "n_in": 363,
+   "r": "The video for \"Don't Worry Be Happy\" features Guy Sebastian and his band performing the hit song together.",
+   "c": 0
+  },
+  "iterative@0.05": {
+   "n_in": 215,
+   "r": "Bruno Mars and Lady Gaga performed \"Don't Worry Be Happy\" together in the video.",
+   "c": 0
+  },
+  "extractive@0.5": {
+   "n_in": 1552,
+   "r": "McFerrin, Robin Williams, and Bill Irwin were in the comedic original music video for \"Don't Worry Be Happy.\"",
+   "c": 1
+  },
+  "extractive@0.25": {
+   "n_in": 807,
+   "r": "In the \"Don't Worry Be Happy\" video, Guy Sebastian is seen as a businessman having a difficult day before coming to realize things are not as bad",
+   "c": 0
+  },
+  "extractive@0.1": {
+   "n_in": 357,
+   "r": "The video features Guy Sebastian as a businessman experiencing a tough day but ultimately realizing it's not as bad as he thought.",
+   "c": 0
+  },
+  "extractive@0.05": {
+   "n_in": 193,
+   "r": "The video features Guy Sebastian, Robin Williams, and Bill Irwin.",
+   "c": 1
+  },
+  "abstractive": {
+   "n_in": 80,
+   "r": "The question \"who was in don't worry be happy video\" does not have an appropriate answer based on the provided document about Sebastian being described as a businessman having",
+   "c": 0
+  }
+ },
+ "base": {
+  "closedbook": 0.15666666666666668,
+  "oracle": 0.8166666666666667,
+  "full": 0.4166666666666667,
+  "abstractive": 0.26
+ },
+ "det": {
+  "surprisal@0.5": {
+   "acc": 0.20333333333333334,
+   "surv": 0.2966666666666667,
+   "m": 1507.5
+  },
+  "surprisal@0.25": {
+   "acc": 0.17666666666666667,
+   "surv": 0.15333333333333332,
+   "m": 754.5
+  },
+  "surprisal@0.1": {
+   "acc": 0.19,
+   "surv": 0.06333333333333334,
+   "m": 303.0
+  },
+  "surprisal@0.05": {
+   "acc": 0.18666666666666668,
+   "surv": 0.03333333333333333,
+   "m": 152.0
+  },
+  "iterative@0.5": {
+   "acc": 0.2,
+   "surv": 0.3433333333333333,
+   "m": 1508.0
+  },
+  "iterative@0.25": {
+   "acc": 0.19666666666666666,
+   "surv": 0.17,
+   "m": 756.0
+  },
+  "iterative@0.1": {
+   "acc": 0.15333333333333332,
+   "surv": 0.05333333333333334,
+   "m": 304.0
+  },
+  "iterative@0.05": {
+   "acc": 0.18,
+   "surv": 0.02666666666666667,
+   "m": 152.0
+  },
+  "pmi@0.5": {
+   "acc": 0.21,
+   "surv": 0.30666666666666664,
+   "m": 1500.5
+  },
+  "pmi@0.25": {
+   "acc": 0.16,
+   "surv": 0.13,
+   "m": 751.0
+  },
+  "pmi@0.1": {
+   "acc": 0.17,
+   "surv": 0.06666666666666667,
+   "m": 301.0
+  },
+  "pmi@0.05": {
+   "acc": 0.15666666666666668,
+   "surv": 0.05,
+   "m": 151.0
+  },
+  "extractive@0.5": {
+   "acc": 0.42333333333333334,
+   "surv": 0.9133333333333333,
+   "m": 1498.5
+  },
+  "extractive@0.25": {
+   "acc": 0.4766666666666667,
+   "surv": 0.8566666666666667,
+   "m": 744.0
+  },
+  "extractive@0.1": {
+   "acc": 0.45,
+   "surv": 0.71,
+   "m": 294.0
+  },
+  "extractive@0.05": {
+   "acc": 0.43333333333333335,
+   "surv": 0.5833333333333334,
+   "m": 145.0
+  }
+ },
+ "rand": {
+  "random-tokens@0.5": {
+   "acc_med": 0.17,
+   "acc_q25": 0.16666666666666666,
+   "acc_q75": 0.18,
+   "acc_min": 0.16333333333333333,
+   "acc_max": 0.19,
+   "n_seeds": 5,
+   "surv_med": 0.25333333333333335,
+   "m": 1499.5
+  },
+  "random-tokens@0.25": {
+   "acc_med": 0.15666666666666668,
+   "acc_q25": 0.14666666666666667,
+   "acc_q75": 0.15666666666666668,
+   "acc_min": 0.13333333333333333,
+   "acc_max": 0.18666666666666668,
+   "n_seeds": 5,
+   "surv_med": 0.08666666666666667,
+   "m": 746.0
+  },
+  "random-tokens@0.1": {
+   "acc_med": 0.16,
+   "acc_q25": 0.15083333333333332,
+   "acc_q75": 0.17,
+   "acc_min": 0.13333333333333333,
+   "acc_max": 0.18,
+   "n_seeds": 30,
+   "surv_med": 0.028333333333333335,
+   "m": 298.0
+  },
+  "random-tokens@0.05": {
+   "acc_med": 0.16666666666666666,
+   "acc_q25": 0.1575,
+   "acc_q75": 0.17583333333333334,
+   "acc_min": 0.14666666666666667,
+   "acc_max": 0.18666666666666668,
+   "n_seeds": 30,
+   "surv_med": 0.01,
+   "m": 149.0
+  },
+  "random-sentences@0.5": {
+   "acc_med": 0.2866666666666667,
+   "acc_q25": 0.28,
+   "acc_q75": 0.29,
+   "acc_min": 0.27666666666666667,
+   "acc_max": 0.31666666666666665,
+   "n_seeds": 5,
+   "surv_med": 0.5866666666666667,
+   "m": 1499.0
+  },
+  "random-sentences@0.25": {
+   "acc_med": 0.23,
+   "acc_q25": 0.21666666666666667,
+   "acc_q75": 0.23666666666666666,
+   "acc_min": 0.21,
+   "acc_max": 0.24333333333333335,
+   "n_seeds": 5,
+   "surv_med": 0.35,
+   "m": 743.0
+  },
+  "random-sentences@0.1": {
+   "acc_med": 0.17,
+   "acc_q25": 0.1575,
+   "acc_q75": 0.1825,
+   "acc_min": 0.14333333333333334,
+   "acc_max": 0.20333333333333334,
+   "n_seeds": 30,
+   "surv_med": 0.15666666666666668,
+   "m": 292.0
+  },
+  "random-sentences@0.05": {
+   "acc_med": 0.14666666666666667,
+   "acc_q25": 0.1375,
+   "acc_q75": 0.1625,
+   "acc_min": 0.12666666666666668,
+   "acc_max": 0.18666666666666668,
+   "n_seeds": 30,
+   "surv_med": 0.08666666666666667,
+   "m": 144.0
+  }
+ },
+ "decomp": {
+  "surprisal@0.5": {
+   "R": 0.2966666666666667,
+   "a1": 0.30337078651685395,
+   "a0": 0.16113744075829384
+  },
+  "surprisal@0.25": {
+   "R": 0.15333333333333332,
+   "a1": 0.2608695652173913,
+   "a0": 0.16141732283464566
+  },
+  "surprisal@0.1": {
+   "R": 0.06333333333333334,
+   "a1": 0.21052631578947367,
+   "a0": 0.18861209964412812
+  },
+  "surprisal@0.05": {
+   "R": 0.03333333333333333,
+   "a1": 0.2,
+   "a0": 0.18620689655172415
+  },
+  "iterative@0.5": {
+   "R": 0.3433333333333333,
+   "a1": 0.30097087378640774,
+   "a0": 0.14720812182741116
+  },
+  "iterative@0.25": {
+   "R": 0.17,
+   "a1": 0.39215686274509803,
+   "a0": 0.1566265060240964
+  },
+  "iterative@0.1": {
+   "R": 0.05333333333333334,
+   "a1": 0.25,
+   "a0": 0.14788732394366197
+  },
+  "iterative@0.05": {
+   "R": 0.02666666666666667,
+   "a1": 0.25,
+   "a0": 0.1780821917808219
+  },
+  "pmi@0.5": {
+   "R": 0.30666666666666664,
+   "a1": 0.41304347826086957,
+   "a0": 0.1201923076923077
+  },
+  "pmi@0.25": {
+   "R": 0.13,
+   "a1": 0.38461538461538464,
+   "a0": 0.12643678160919541
+  },
+  "pmi@0.1": {
+   "R": 0.06666666666666667,
+   "a1": 0.55,
+   "a0": 0.14285714285714285
+  },
+  "pmi@0.05": {
+   "R": 0.05,
+   "a1": 0.6,
+   "a0": 0.13333333333333333
+  },
+  "extractive@0.5": {
+   "R": 0.9133333333333333,
+   "a1": 0.45985401459854014,
+   "a0": 0.038461538461538464
+  },
+  "extractive@0.25": {
+   "R": 0.8566666666666667,
+   "a1": 0.5447470817120622,
+   "a0": 0.06976744186046512
+  },
+  "extractive@0.1": {
+   "R": 0.71,
+   "a1": 0.6056338028169014,
+   "a0": 0.06896551724137931
+  },
+  "extractive@0.05": {
+   "R": 0.5833333333333334,
+   "a1": 0.6971428571428572,
+   "a0": 0.064
+  },
+  "random-tokens@0.5": {
+   "a1_med": 0.3076923076923077,
+   "a0_med": 0.11555555555555555
+  },
+  "random-tokens@0.25": {
+   "a1_med": 0.3225806451612903,
+   "a0_med": 0.1407942238267148
+  },
+  "random-tokens@0.1": {
+   "a1_med": 0.45555555555555555,
+   "a0_med": 0.15094384032387137
+  },
+  "random-tokens@0.05": {
+   "a1_med": 0.5,
+   "a0_med": 0.16216216216216217
+  },
+  "random-sentences@0.5": {
+   "a1_med": 0.4463276836158192,
+   "a0_med": 0.07086614173228346
+  },
+  "random-sentences@0.25": {
+   "a1_med": 0.48148148148148145,
+   "a0_med": 0.09895833333333333
+  },
+  "random-sentences@0.1": {
+   "a1_med": 0.5400318133616119,
+   "a0_med": 0.09626254826254826
+  },
+  "random-sentences@0.05": {
+   "a1_med": 0.6475155279503106,
+   "a0_med": 0.09981822654712443
+  }
+ },
+ "pairs": {
+  "pmi@0.5 vs surprisal@0.5": [
+   24,
+   22,
+   0.8829959121223965
+  ],
+  "pmi@0.25 vs surprisal@0.25": [
+   17,
+   22,
+   0.5223973804968411
+  ],
+  "pmi@0.1 vs surprisal@0.1": [
+   17,
+   23,
+   0.42959050784338615
+  ],
+  "pmi@0.05 vs surprisal@0.05": [
+   14,
+   23,
+   0.18774155899882317
+  ],
+  "iterative@0.5 vs surprisal@0.5": [
+   20,
+   21,
+   1.0
+  ],
+  "iterative@0.25 vs surprisal@0.25": [
+   16,
+   10,
+   0.32693958282470703
+  ],
+  "iterative@0.1 vs surprisal@0.1": [
+   6,
+   17,
+   0.03468966484069824
+  ],
+  "iterative@0.05 vs surprisal@0.05": [
+   12,
+   14,
+   0.8450189828872681
+  ],
+  "extractive@0.5 vs pmi@0.5": [
+   77,
+   13,
+   3.175275355987434e-12
+  ],
+  "extractive@0.25 vs pmi@0.25": [
+   102,
+   7,
+   9.843629219925343e-23
+  ],
+  "extractive@0.1 vs pmi@0.1": [
+   94,
+   10,
+   2.8723304738734394e-18
+  ],
+  "extractive@0.05 vs pmi@0.05": [
+   102,
+   19,
+   6.364983531202537e-15
+  ],
+  "extractive@0.5 vs full@None": [
+   29,
+   27,
+   0.8938530948350216
+  ],
+  "extractive@0.25 vs full@None": [
+   41,
+   23,
+   0.0327657590988232
+  ],
+  "extractive@0.1 vs full@None": [
+   42,
+   32,
+   0.29541328065567
+  ],
+  "extractive@0.05 vs full@None": [
+   47,
+   42,
+   0.6718086491746101
+  ],
+  "surprisal@0.5 vs closedbook@None": [
+   33,
+   19,
+   0.07039422106706228
+  ],
+  "surprisal@0.25 vs closedbook@None": [
+   21,
+   15,
+   0.4050322461407632
+  ],
+  "surprisal@0.1 vs closedbook@None": [
+   22,
+   12,
+   0.12144948495551944
+  ],
+  "surprisal@0.05 vs closedbook@None": [
+   22,
+   13,
+   0.175465248990804
+  ],
+  "pmi@0.5 vs closedbook@None": [
+   39,
+   23,
+   0.05589722669971112
+  ],
+  "pmi@0.25 vs closedbook@None": [
+   25,
+   24,
+   1.0
+  ],
+  "pmi@0.1 vs closedbook@None": [
+   23,
+   19,
+   0.6439689563703723
+  ],
+  "pmi@0.05 vs closedbook@None": [
+   22,
+   22,
+   1.0
+  ],
+  "iterative@0.5 vs closedbook@None": [
+   35,
+   22,
+   0.11116111910399346
+  ],
+  "iterative@0.25 vs closedbook@None": [
+   30,
+   18,
+   0.11140289106101878
+  ],
+  "iterative@0.1 vs closedbook@None": [
+   17,
+   18,
+   1.0
+  ],
+  "iterative@0.05 vs closedbook@None": [
+   19,
+   12,
+   0.28104151505976915
+  ],
+  "full@None vs closedbook@None": [
+   97,
+   19,
+   8.630003120928982e-14
+  ],
+  "oracle@None vs full@None": [
+   124,
+   4,
+   6.475582675466606e-32
+  ],
+  "abstractive@None vs closedbook@None": [
+   53,
+   22,
+   0.00044964797164381224
+  ],
+  "abstractive@None vs full@None": [
+   23,
+   70,
+   1.1026255560645484e-06
+  ]
+ },
+ "bits": {
+  "0.5": {
+   "kept": 0.9192262159638322,
+   "rkept": 0.4996611575266171,
+   "dropped": 861.1637842313021,
+   "gap": 3014.3937273515453
+  },
+  "0.25": {
+   "kept": 0.6667665942716858,
+   "rkept": 0.2508622109672319,
+   "dropped": 3516.563716095958,
+   "gap": 2444.368806788156
+  },
+  "0.1": {
+   "kept": 0.3609877882553329,
+   "rkept": 0.09998086969914813,
+   "dropped": 6759.293118930365,
+   "gap": 1411.0733162505192
+  },
+  "0.05": {
+   "kept": 0.20956257761578478,
+   "rkept": 0.05002937091140513,
+   "dropped": 8358.336905002425,
+   "gap": 860.047049786705
+  }
+ },
+ "matched_ex05_ex5": [
+  43,
+  11,
+  1.401305745618586e-05
+ ],
+ "timing": {
+  "compressors": {
+   "onepass": 0.5497192500042729,
+   "pmi": 1.113550700014457,
+   "extractive": 0.043293850001646206,
+   "abstractive": 1.6889253000044846,
+   "iterative@0.5": 2.343957950004551,
+   "iterative@0.25": 1.4345899999971152,
+   "iterative@0.1": 1.3137043500028085,
+   "iterative@0.05": 1.341674499999499
+  },
+  "reader": {
+   "full": {
+    "n_in": 3091.5,
+    "generate": 1.6158403500012355,
+    "prefill": 0.814349400003266
+   },
+   "surprisal@0.5": {
+    "n_in": 1576.5,
+    "generate": 1.1994436499953736,
+    "prefill": 0.26857905000360915
+   },
+   "surprisal@0.25": {
+    "n_in": 821.0,
+    "generate": 0.9239929000032134,
+    "prefill": 0.10947685000428464
+   },
+   "surprisal@0.1": {
+    "n_in": 368.0,
+    "generate": 0.8005837500022608,
+    "prefill": 0.04702479999832576
+   },
+   "surprisal@0.05": {
+    "n_in": 218.0,
+    "generate": 0.7492371499974979,
+    "prefill": 0.04682339999999385
+   },
+   "iterative@0.5": {
+    "n_in": 1573.5,
+    "generate": 0.8767588999980944,
+    "prefill": 0.269191100000171
+   },
+   "iterative@0.25": {
+    "n_in": 821.5,
+    "generate": 0.841825349998544,
+    "prefill": 0.11016890000610147
+   },
+   "iterative@0.1": {
+    "n_in": 368.5,
+    "generate": 0.8459195500036003,
+    "prefill": 0.04783150000002934
+   },
+   "iterative@0.05": {
+    "n_in": 218.5,
+    "generate": 0.7725644500023918,
+    "prefill": 0.0460324000014225
+   },
+   "pmi@0.5": {
+    "n_in": 1564.0,
+    "generate": 0.9922176499967463,
+    "prefill": 0.2633741999961785
+   },
+   "pmi@0.25": {
+    "n_in": 816.5,
+    "generate": 0.8505322000055457,
+    "prefill": 0.10829934999492252
+   },
+   "pmi@0.1": {
+    "n_in": 366.0,
+    "generate": 0.7265396499933559,
+    "prefill": 0.0469993499937118
+   },
+   "pmi@0.05": {
+    "n_in": 218.0,
+    "generate": 0.7071427500050049,
+    "prefill": 0.04652275000262307
+   },
+   "extractive@0.5": {
+    "n_in": 1564.5,
+    "generate": 1.0435661500014248,
+    "prefill": 0.2691355499991914
+   },
+   "extractive@0.25": {
+    "n_in": 807.0,
+    "generate": 1.1083790999982739,
+    "prefill": 0.10799975000554696
+   },
+   "extractive@0.1": {
+    "n_in": 360.0,
+    "generate": 1.0359368999997969,
+    "prefill": 0.046737050004594494
+   },
+   "extractive@0.05": {
+    "n_in": 210.5,
+    "generate": 0.8992654500034405,
+    "prefill": 0.04619825000554556
+   },
+   "abstractive": {
+    "n_in": 94.0,
+    "generate": 0.8585384999969392,
+    "prefill": 0.04855230000248412
+   },
+   "closedbook": {
+    "n_in": 42.0,
+    "generate": 0.5754697000083979,
+    "prefill": 0.046600200003013015
+   }
+  },
+  "prefill_curve": [
+   {
+    "n": 64,
+    "seconds": 0.046080000000074506
+   },
+   {
+    "n": 128,
+    "seconds": 0.04602780001005158
+   },
+   {
+    "n": 256,
+    "seconds": 0.04617669999424834
+   },
+   {
+    "n": 512,
+    "seconds": 0.05482869999832474
+   },
+   {
+    "n": 1024,
+    "seconds": 0.13668509999115486
+   },
+   {
+    "n": 2048,
+    "seconds": 0.3914167000039015
+   },
+   {
+    "n": 3072,
+    "seconds": 0.7805828999989899
+   },
+   {
+    "n": 4096,
+    "seconds": 1.27219370000239
+   }
+  ],
+  "surprisal_curve": [
+   {
+    "n": 256,
+    "seconds": 0.0447513999970397
+   },
+   {
+    "n": 512,
+    "seconds": 0.04824380000354722
+   },
+   {
+    "n": 1024,
+    "seconds": 0.09266030001163017
+   },
+   {
+    "n": 2048,
+    "seconds": 0.28516640000452753
+   },
+   {
+    "n": 3072,
+    "seconds": 0.5898041999898851
+   },
+   {
+    "n": 4096,
+    "seconds": 108.91899799999373
+   }
+  ]
+ },
+ "budget": [
+  {
+   "label": "all 20 passages",
+   "compress": 0.0,
+   "read": 1.6158403500012355
+  },
+  {
+   "label": "surprisal tokens, rate 0.1",
+   "compress": 0.5497192500042729,
+   "read": 0.8005837500022608
+  },
+  {
+   "label": "sentences, rate 0.1",
+   "compress": 0.043293850001646206,
+   "read": 1.0359368999997969
+  },
+  {
+   "label": "iterative tokens, rate 0.1",
+   "compress": 1.3137043500028085,
+   "read": 0.8459195500036003
+  },
+  {
+   "label": "question-aware tokens, rate 0.1",
+   "compress": 1.113550700014457,
+   "read": 0.7265396499933559
+  },
+  {
+   "label": "abstractive summary",
+   "compress": 1.6889253000044846,
+   "read": 0.8585384999969392
+  }
+ ],
+ "abstractive_share": 0.009807327916294212
+}
