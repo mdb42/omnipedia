@@ -176,8 +176,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials). It
     never goes backwards: a pointer behind the deployed commit (first-parent depth, `app/content/.commit-depth` from
     the deploy) or the active suppression version waits (`behind`). Manifests are `manifests/<sha256>.json`, verified
-    by the pointer's `manifest_sha256`. Content-only changes still deploy until part 2 (`SKIP_PUBLISHED_CONTENT` in
-    `tools/deploy_needed.py`; the warehouse load and a staleness alert come first). A tree with a published
+    by the pointer's `manifest_sha256`. Content-only changes no longer deploy (`SKIP_PUBLISHED_CONTENT` in
+    `tools/deploy_needed.py`, on since the publishing test of 2026-12-17): the store serves them in about 25 minutes. A tree with a published
     `manifest.json` builds from it (checked file by file). The blob suppression record is read at startup before the
     first activation and then every 30 s on its own thread; `site.activate` keeps a suppression floor (every record
     read or served, by hashes, not only versions), so no activation from any path serves under less, and a newer
