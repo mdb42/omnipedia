@@ -1,6 +1,6 @@
 # Design: the tree migration
 
-Status: draft 3 (2026-12-18; the owner's answers to draft 2's questions), after Codex's review of draft 1 (verdict "block as written"; its findings and what
+Status: draft 4 (2026-12-18; the owner's answers, and what building release 1 showed, #373), after Codex's review of draft 1 (verdict "block as written"; its findings and what
 became of them are in the last section). Row 6 of `docs/plan.md` 3.1, the mechanical part: Academics and the Library
 become one Library of flat collections, every page has one parent, URLs move to `/library/<slug>`. No prose changes;
 the wording pass waits for the new style guide (`design/library-writing-brief.md`).
@@ -50,9 +50,12 @@ next starts only after it is live.
   not both `topic` and `parent`; every parent exists, is a topic page and is not an alias; no cycles; every page
   reaches a root; roots have distinct integer `order:`; no `course:` without the legacy layout. In release 1 it
   checks today's tree in its legacy form (the two pages without a parent are allowed by name until release 3).
-- **Suppression gate.** The publisher and the migration script refuse to proceed while any current file's source hash
-  is in the suppression record (blob record united with the git mirror): a structural edit would change the hash of a
-  page whose redaction is not yet fixed, and the old hash would no longer suppress it.
+- **Suppression gate.** The publisher refuses to publish a *new* commit while any current file's source hash is in the
+  suppression record (blob record united with the git mirror); republishing the commit the pointer already names, as
+  step 4 does when only the record changed, stays allowed. While a redaction is unfixed, every hourly publication of
+  a newer commit therefore fails and the staleness check opens an issue until the fix commit lands; that is intended.
+  The publisher cannot protect the migration itself (after the rewrite the hashes no longer match), so the release-3
+  migration script must call `unfixed_redactions(store)` with the blob record before it edits anything, and refuse.
 
 ### Release 2: a review hash beside the source hash (code, ledger, warehouse migration)
 
@@ -78,6 +81,9 @@ store's object key, the warehouse's redaction key and its revision identity. Rev
 
 ### Release 3: the migration (code and content together)
 
+**Precondition:** release 1 is deployed and running on every instance before release 3 merges; older loaders do
+not check compatibility, so the bump protects nothing until then.
+
 Shipping the new code and the new tree in one release avoids code that must serve both trees. The content
 compatibility rises to 2 in the same commit (`app/content/COMPATIBILITY` and `SUPPORTED_COMPATIBILITY`): the publishing
 job may publish the new tree before the deploy lands, and older workers, and since release 1 their warehouse
@@ -88,7 +94,8 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
    `search.collection_members` and `search-core.js`, `suppression.neighbours`, `home_stats`, `load.py` staging into
    `topic_slug`, `lint.KNOWN_KEYS`, `tools/analysis`, `facts.py`, `export_dump.py`); breadcrumbs walk `parent` to the
    root; `COURSES`, the `/academics` views and templates, the Academics nav item and the per-course counts go; the
-   tree validator's legacy form is dropped.
+   tree validator switches to the parent layout: `topic:` and `course:` are refused, an empty `parent:` is an error,
+   `listed: false` is allowed on roots only, and an unlisted root needs no `order:`.
 2. Move only: `git mv app/content/wiki/*.md app/content/library/` (identical bytes, exact rename detection).
 3. Structure only, by a script that refuses if the suppression gate fails: `topic:` to `parent:`; course topic pages
    get `parent: <collection>` and lose `course:`; the new collection pages (short, from the outlines' own
