@@ -633,6 +633,15 @@ def schema_version(repo, commit):
     return max([int(Path(n).name[:4]) for n in names if Path(n).name[:4].isdigit() and n.endswith('.sql')], default=0)
 
 
+def compatibility_version(repo, commit):
+    """The commit's app/content/COMPATIBILITY (app/manifest.py; 1 without the file), recorded in the snapshot so a
+    loader whose code supports less refuses it (app/warehouse_load.py, incompatible)."""
+    names = git(repo, 'ls-tree', '--name-only', commit, '--', 'app/content/COMPATIBILITY').decode().split()
+    if not names:
+        return 1
+    return int(git(repo, 'show', f'{commit}:app/content/COMPATIBILITY').decode('ascii').strip())
+
+
 def build_snapshot(repo=REPO, commit='HEAD', say=print):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
@@ -646,7 +655,7 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
         f'{len(src["queries"])} search queries, {len(src["judgments"])} judgments '
         f'in {time.perf_counter() - t0:.1f} s')
     rows = WL.tables(src)
-    return WL.header(sha, parser_version(), schema_version(repo, sha), rows), rows
+    return WL.header(sha, parser_version(), schema_version(repo, sha), rows, compatibility_version(repo, sha)), rows
 
 
 def suppression_record(repo=REPO, path=None, environ=None):
@@ -697,6 +706,9 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     """Apply a snapshot file (as the site does at startup, but always, and waiting for the lock)."""
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
+    why = WL.incompatible(head)
+    if why:
+        raise LoadError(f'snapshot of {head["git_sha"][:7]} refused: {why}')
     return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: WL.read_snapshot(path)[1],
                        allow_mass_retire, None, say)
 
@@ -720,7 +732,8 @@ def main(argv=None):
             # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
             rows, gone = WL.without_redacted(rows, suppression_record(args.repo, args.suppressed)[1])
             if gone:
-                head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows)   # counts
+                head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,
+                                 head['compatibility_version'])   # counts
                 print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '

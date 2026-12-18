@@ -61,6 +61,7 @@ class Once(unittest.TestCase):
         self.work = self.dir / 'work'
         RC._backoff.clear()
         RC._skipped.clear()
+        RC._compatible_state['last'] = None
         RC._active.update(dir=None, tree=None, gen_name=None, previous=set(), depth=None)
         saved = dict(startup.state)
         self.addCleanup(startup.state.update, saved)
@@ -199,6 +200,37 @@ class Once(unittest.TestCase):
         self.addCleanup(setattr, BP, 'read_published', real)
         self.assertEqual(self.once(FakeSite('x'))[0], 'incompatible')
         self.assertEqual(reads, [])   # not downloaded again every 30 s
+
+    def test_content_needing_newer_code_never_reaches_the_warehouse(self):
+        """Compatibility is checked before the warehouse sees the publication: the deploy's snapshot loads instead."""
+        from app import site as site_mod
+        from app import warehouse_load as WL
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': M.SUPPORTED_COMPATIBILITY + 1},
+                   'a' * 40, log=lambda m: None, warehouse=b'newer content', commit_depth=12)
+        deployed = self.dir / 'deployed.json.gz'
+        deployed.write_bytes(b'deployed snapshot')
+        handed = []
+
+        def apply(path, key):
+            handed.append(Path(path).read_bytes())
+            WL._published['done'] = key
+            return object()
+        saved = dict(WL._settings), dict(WL._published), dict(RC._record), dict(RC._wh), site_mod._floor['record']
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        self.addCleanup(RC._record.update, saved[2])
+        self.addCleanup(RC._wh.update, saved[3])
+        self.addCleanup(site_mod._floor.update, record=saved[4])
+        WL._settings['url'] = 'mssql+pyodbc://example'
+        WL._published['done'] = None
+        RC._wh['depth'] = -1
+        RC._record.update(ok_at=1.0, error=None)
+        with mock.patch.object(WL, 'apply_published', apply), mock.patch.object(WL, 'SNAPSHOT_PATH', deployed):
+            out = self.once(FakeSite('x'), rebuild=lambda *a, **k: self.fail('built'), deployed_depth=11)[0]
+            self.assertEqual(out, 'incompatible')
+            self.once(FakeSite('x'), rebuild=lambda *a, **k: self.fail('built'), deployed_depth=11)
+        self.assertEqual(handed, [b'deployed snapshot'])
+        self.assertFalse(list(self.work.glob('warehouse-*')) if self.work.exists() else [])
 
     def test_startups_own_rebuild_goes_first(self):
         self.publish({'format': 1, 'pages': []})

@@ -2,7 +2,8 @@
 control character in a page, the mark of a LaTeX escape such as \\to, \\rvert or \\beta mangled by a
 shell (lint.py's `control-characters`), and on a line whose single $ delimiters do not pair, as when
 \\neq became a newline and split a formula (`split-inline-math`). A literal $ that is not a price
-belongs in backticks.
+belongs in backticks. It also runs the tree validator (app/tree_rules.py: one parent per page, every page reaching
+a root), where any problem fails the build too.
 
     python tools/analysis/check_text.py
 """
@@ -36,8 +37,13 @@ def main():
         print(f'{name}:{line}: control character: {what}')
     for name, line, what in split:
         print(f'{name}:{line}: split inline math: {what}')
-    print(f'{len(pages)} pages: {len(control)} control characters, {len(split)} split formulas')
-    return 1 if control or split else 0
+    rules = corpus.load_app_module('tree_rules', ROOT)
+    tree = rules.check_tree(ROOT, rules.code_aliases())
+    for what in tree:
+        print(f'tree: {what}')
+    print(f'{len(pages)} pages: {len(control)} control characters, {len(split)} split formulas, '
+          f'{len(tree)} tree problems')
+    return 1 if control or split or tree else 0
 
 
 if __name__ == '__main__':

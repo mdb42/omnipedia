@@ -8,8 +8,11 @@ in STORE_SAS_URL (never printed). --store-dir publishes to a local directory ins
 1. Checks out nothing itself: it publishes the working tree at HEAD, which must be the tip of main (the job checks
    out the tip, with full history for the dates and the ancestry test).
 2. Computes the git dates and revision counts (app/lastmod.py), which instances cannot compute without history.
-3. Validates at the door: content must not need newer code than any deploy supports (COMPATIBILITY within
-   SUPPORTED_COMPATIBILITY of this commit's code), every page has a uid, the suppression record is readable.
+3. Validates at the door: the tree rules (app/tree_rules.py) before anything is written; content must not need newer
+   code than any deploy supports (COMPATIBILITY within SUPPORTED_COMPATIBILITY of this commit's code), every page has
+   a uid, the suppression record is readable, and no page's current text is redacted (its source hash in the record):
+   a new commit is published only once the fix commit has removed the text. Republishing the commit the pointer
+   already names is allowed, so a redaction recorded since still reaches the published manifest.
 4. Builds the warehouse load's snapshot of the commit (tools/db/load.py --snapshot), published as one more object
    that an instance applies (app/warehouse_load.py); without it the content is published anyway.
 5. Uploads the objects, the manifest and last the pointer (app/blob_provider.py); a pointer at a later commit means
@@ -69,6 +72,35 @@ def warehouse_snapshot(head, record=None, skip=False):
         return out.read_bytes()
 
 
+def redacted(record, root=ROOT):
+    """[(slug, source hash)] of the pages of the tree at `root` whose current text the suppression record (version,
+    hashes) redacts, by the manifest's source hash (app/manifest.py)."""
+    from app import manifest as M
+    hashes = record[1]
+    out = []
+    for _, slug, path in M.page_sources(root):
+        digest = M.sha256(M._bytes(path))
+        if digest in hashes:
+            out.append((slug, digest))
+    return out
+
+
+def unfixed_redactions(store=None, root=ROOT):
+    """[(slug, source hash)] of the current pages whose text is redacted and not yet fixed: the git mirror's record,
+    united (read only, nothing written) with the blob record when a store is given. A script that edits pages
+    mechanically (release 3's migration, docs/design/tree-migration.md) refuses while this returns anything: an edit
+    would change the hash the redaction is keyed on, and the text would no longer be suppressed. Raises when a record
+    cannot be read."""
+    from app import blob_provider as BP
+    from app import suppression
+    record = suppression.load(suppression.record_path(None if Path(root) == ROOT else root))
+    if store is not None:
+        blob, _ = BP.read_record(store)
+        if blob is not None:
+            record = suppression.cover(record, blob)
+    return redacted(record, root)
+
+
 def validate(man):
     from app import manifest as M
     problems = []
@@ -104,6 +136,12 @@ def main(argv=None):
     if not depth.isdigit():
         print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
         return 2
+    from app import tree_rules
+    tree_problems = tree_rules.check_tree(ROOT, slug_aliases())   # before anything is written
+    if tree_problems:
+        for line in tree_problems:
+            print(f'publish: refused: tree: {line}', file=sys.stderr)
+        return 4
     if not args.skip_dates:
         lastmod.build(REPO.lastmod, ROOT, REPO.revisions)
     store = None
@@ -142,6 +180,10 @@ def main(argv=None):
     if record != (0, frozenset()):
         files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
     if args.dry_run:
+        held = redacted(record)
+        if held:
+            print(f'publish: {len(held)} pages hold redacted text: only a republish of the published commit would '
+                  f'pass: {[slug for slug, _ in held][:10]}', file=sys.stderr)
         print(f'publish: {head[:12]} would publish {len(files)} files, content state {M.content_state(man)[:12]}')
         return 0
     # The snapshot is built unless the pointer already has one for this commit and content (an hourly run on an
@@ -151,6 +193,11 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f'publish: the store could not be read: {e}', file=sys.stderr)
         return 5
+    held = redacted(record)
+    if held and (ptr is None or ptr['git_commit'] != head):
+        print(f'publish: refused: {len(held)} pages hold redacted text (commit the fix that removes it first): '
+              f'{[slug for slug, _ in held][:10]}', file=sys.stderr)
+        return 4
     have = (ptr is not None and ptr['git_commit'] == head and ptr['content_state'] == M.content_state(man)
             and ptr.get('warehouse_sha256'))
     warehouse = None if have else warehouse_snapshot(head, record, args.skip_warehouse)

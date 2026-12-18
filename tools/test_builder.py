@@ -137,6 +137,21 @@ class Builder(unittest.TestCase):
         finally:
             M.SUPPORTED_COMPATIBILITY = saved
 
+    def test_a_tree_that_breaks_the_rules_is_refused_and_not_retried(self):
+        from unittest import mock
+        from app import startup
+        from app import tree_rules
+        out = Path(self.tmp.name) / 'gen-tree'
+        with mock.patch.object(tree_rules, 'check_tree', lambda *a, **k: ['x: its parent \'y\' does not exist']), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as e:
+            B.build(out)
+        self.assertEqual(e.exception.code, B.EXIT_TREE)
+        self.assertIn('does not exist', err.getvalue())
+        self.assertFalse(out.exists())
+        rec = json.loads(B.failed_path(out).read_text())
+        self.assertEqual((rec['reason'], rec['exit_code'], rec['detail']['count']), ('tree', B.EXIT_TREE, 1))
+        self.assertEqual(startup.failed_before(out, rec['content_state'], rec['build_identity'])['reason'], 'tree')
+
 
 class Loading(unittest.TestCase):
     """build_site(generation=...) refuses what it would have to build itself (strict) and ignores what it cannot use."""

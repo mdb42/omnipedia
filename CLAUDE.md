@@ -58,6 +58,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `course: <course slug>`), each an overview plus a curated list of articles; planned
     articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for
     their breadcrumb (Academics / course / topic / article). No Wiki item in the nav.
+    The tree rules (`app/tree_rules.py`, over the raw frontmatter: no duplicate keys, one existing topic parent that is no
+    old alias, no cycles, every page reaching a root, distinct integer `order:` on collections) run in CI's text check,
+    the publisher and the builder; a `layout` flag switches them to release 3's `parent:` tree. Tests: `tools/test_tree_rules.py`.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
@@ -140,7 +143,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     low-priority process (imports never the site) into a directory OUT: render, search and bibliography-parse caches
     and `generation.json` (manifest, identities, timings, peak memory). A watchdog ends it past 850 MB resident or the
     time limit (exit 70/71, `OUT.failed.json`); content above `SUPPORTED_COMPATIBILITY` exits 72; a working tree that
-    changes mid-run exits 73. OUT is replaced only by a complete build; `--cache PREV` lends pages only from the same
+    changes mid-run exits 73; a tree that breaks the tree rules exits 74 (recorded in `OUT.failed.json` like 70/71, not
+    retried for the same content and code). OUT is replaced only by a complete build; `--cache PREV` lends pages only from the same
     build identity. `routes.build_site(generation=OUT)` loads it without rendering, ignores one built by other code,
     and with `strict=True` raises `GenerationRefused` rather than build in the worker. Tests: `tools/test_builder.py`.
   - Startup (`app/startup.py`, step 3c): the deploy job runs the builder last (after the dense model, which the build
@@ -173,9 +177,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     the `STORE_SAS_URL` secret (skipped while it is absent). On App Service with a managed identity (Storage Blob Data
     Reader on `store`), each worker polls the pointer every 30 s, materializes a new content state into the temporary
     directory, builds it with `builder.py --root` under the same lock and failure rules as startup, and activates it;
-    `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials). It
-    never goes backwards: a pointer behind the deployed commit (first-parent depth, `app/content/.commit-depth` from
-    the deploy) or the active suppression version waits (`behind`). Manifests are `manifests/<sha256>.json`, verified
+    `/api/version` reports `store`. `STORE=off` disables it; `STORE_DIR` uses a local directory (tests, trials).
+    A publication whose compatibility this code does not support reaches neither the warehouse nor the builder, and the
+    warehouse loader refuses a snapshot above `SUPPORTED_COMPATIBILITY` (the snapshot records it). The publisher refuses a new
+    commit while any page's current text is redacted (`unfixed_redactions` in `publish.py`). Reconciliation never goes
+    backwards: a pointer behind the deployed commit (first-parent depth, `app/content/.commit-depth` from the deploy) or the active suppression version waits (`behind`). Manifests are `manifests/<sha256>.json`, verified
     by the pointer's `manifest_sha256`. Content-only changes no longer deploy (`SKIP_PUBLISHED_CONTENT` in
     `tools/deploy_needed.py`, on since the publishing test of 2026-12-17): the store serves them in about 25 minutes. A tree with a published
     `manifest.json` builds from it (checked file by file). The blob suppression record is read at startup before the

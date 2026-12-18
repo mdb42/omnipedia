@@ -166,6 +166,7 @@ class RoundTrip(unittest.TestCase):
         self.assertEqual(self.head['git_sha'], sha)
         self.assertEqual(self.head['parser_version'], load.parser_version())
         self.assertEqual(self.head['schema_version'], 0)        # the test repository has no migrations
+        self.assertEqual(self.head['compatibility_version'], 1)  # no app/content/COMPATIBILITY: 1
         self.assertEqual(self.head['rows'], {t: len(r) for t, r in self.rows.items()})
 
     def test_bad_snapshots_are_refused(self):
@@ -190,6 +191,25 @@ class RoundTrip(unittest.TestCase):
                 WL.read_snapshot_bytes(data)
         with self.assertRaises(Exception):
             WL.read_snapshot_bytes(b'not gzip')
+
+    def test_the_snapshot_records_the_commits_compatibility(self):
+        r = T.base_repo()
+        self.addCleanup(r.close)
+        (r.root / 'app' / 'content' / 'COMPATIBILITY').write_text('7\n', encoding='utf-8')
+        r.commit('Content for newer code')
+        with tempfile.TemporaryDirectory() as d:
+            out, rec = Path(d) / 'snap.json.gz', Path(d) / 'none.json'
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(load.main(['--repo', str(r.root), '--snapshot', str(out),
+                                            '--suppressed', str(rec)]), 0)
+            head = WL.read_header(out)
+            self.assertEqual(head['compatibility_version'], 7)
+            self.assertIn('compatibility 7', WL.incompatible(head))
+            with self.assertRaises(load.LoadError) as e:   # a manual load refuses it too, before any database
+                load.load_snapshot(None, out)
+            self.assertIn('refused', str(e.exception))
+        self.assertIsNone(WL.incompatible({'git_sha': 'a' * 40}))   # written before the field: 1
+        self.assertIsNone(WL.incompatible({'compatibility_version': WL.supported_compatibility()}))
 
     def test_shallow_clone_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -428,6 +448,17 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(self.auto()[0][0], 'unreadable')
         self.assertIn('unreadable', WL.FINAL)
 
+    def test_content_needing_newer_code_is_refused(self):
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        head = WL.header('a' * 40, 'test parser', 8, rows, WL.supported_compatibility() + 1)
+        WL.write_snapshot(self.path, head, rows)
+        (status, detail), cm = self.auto()
+        self.assertEqual(status, 'incompatible')
+        self.assertIn('needs compatibility', detail)
+        self.assertEqual((self.ran, self.lock.entered), ([], 0))
+        self.assertEqual(len(cm.output), 1)
+        self.assertIn('incompatible', WL.FINAL)   # not retried for the same snapshot; a later deploy loads it
+
     def test_an_unknown_suppression_record_waits(self):
         def unknown():
             raise WL.SuppressionUnknown('not read yet')
@@ -521,7 +552,7 @@ class Startup(unittest.TestCase):
                 WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
             self.assertEqual((len(seen), slept), (4, [1, 2, 3]))         # every wait used, then given up
             self.assertIn('stayed unreachable', cm.output[-1])
-            for status in ('failed', 'busy', 'gave up', 'schema behind', 'already loaded'):
+            for status in ('failed', 'busy', 'gave up', 'schema behind', 'already loaded', 'incompatible'):
                 seen.clear(), slept.clear()
                 results[:] = [(status, None)]
                 WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
