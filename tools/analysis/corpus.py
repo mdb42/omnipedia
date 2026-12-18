@@ -55,7 +55,7 @@ _DOLLAR_PH = ''  # a literal (non-math) dollar inside extracted text
 #   corrections_heading   first heading starting "Correction(s)", or None
 #   counts                numeric summary (words exclude code, math and References)
 #   reading               sentence statistics (see textstats.reading_stats)
-#   last_commit           date of the file's last commit; course_resolved: own or topic's course
+#   last_commit           date of the file's last commit; collection: the root its parents reach
 
 _TEMPLATE_SLUG = re.compile(r"slug='([a-z0-9-]+)'")
 _TEMPLATE_OUTLINE = re.compile(r"^\s*\('([a-z0-9-]+)',\s*'", re.M)
@@ -423,7 +423,7 @@ def build_page(a, w, articles, repo=REPO):
         'slug': a['slug'], 'section': a['section'], 'url': a['url'],
         'path': path.relative_to(repo).as_posix(),
         'title': a['title'], 'summary': a['summary'], 'tags': a['tags'], 'type': a['type'],
-        'topic': a['topic'], 'course': a['course'],
+        'parent': a['parent'], 'listed': a['listed'],
         'order': int(raw_meta['order']) if str(raw_meta.get('order', '')).isdigit() else None,
         'date': a['date'], 'authors': a['authors'], 'source': a['source'],
         'frontmatter_keys': [line.split(':', 1)[0].strip() for line in (fm.group(1).splitlines() if fm else [])
@@ -479,22 +479,21 @@ class Corpus:
         dates = git_dates(self.repo)
         for p in self.pages.values():
             p['last_commit'] = dates.get(p['path'])
-            p['course_resolved'] = self.course_of(p)
+            p['collection'] = self.collection_of(p)
         self.entry_points = sorted(template_entry_points(self.repo) & set(self.pages))
 
-    def course_of(self, page):
-        """The course a page belongs to: its own `course:`, else its topic page's.
-        Library pages return None."""
-        if page['course']:
-            return page['course']
-        topic = self.pages.get(page['topic']) if page['topic'] else None
-        return topic['course'] if topic and topic['course'] else None
+    def collection_of(self, page):
+        """The collection a page belongs to: the root its chain of `parent:` reaches (a collection is its own);
+        None for a page that reaches no topic page."""
+        seen = set()
+        while page['parent'] and page['parent'] in self.pages and page['slug'] not in seen:
+            seen.add(page['slug'])
+            page = self.pages[page['parent']]
+        return page['slug'] if page['type'] == 'topic' and not page['parent'] else None
 
     def group_of(self, page):
-        """A coarse group for summaries: the course slug, 'library', or 'wiki (no course)'."""
-        if page['section'] == 'library':
-            return 'library'
-        return page['course_resolved'] or 'wiki (no course)'
+        """A coarse group for summaries: the collection slug, or '(no collection)'."""
+        return page['collection'] or '(no collection)'
 
     def articles(self):
         return [p for p in self.pages.values() if p['type'] != 'topic']

@@ -2,7 +2,7 @@
 --
 -- Read-only queries, run together in one connection by a background thread at startup and every six hours,
 -- never during a request. Each starts at a `-- name:` line; home_stats.py splits the file there and runs
--- the queries in this order. Tables and views: tools/db/migrations/0002 to 0008.
+-- the queries in this order. Tables and views: tools/db/migrations/0002 to 0009.
 
 -- name: last_load
 -- When the warehouse last loaded the site's pages: the newest load that succeeded. meta.[load] is
@@ -13,13 +13,18 @@ WHERE  status = 'succeeded'
 ORDER BY load_id DESC;
 
 -- name: recent_pages
--- The articles changed most recently. A page's current_revision_id is its latest revision in
--- content.page_revision (one row per git commit that changed the page's file), so joining on it gives each
--- page's last change once. Topic and collection pages are left out (they change whenever an article is
--- added to them), and so are retired pages. Ties (one commit that changed many pages) are broken by title.
+-- The articles changed most recently, by their latest revision that is not mechanical. content.page_revision holds
+-- one row per git commit that changed the page's file; a mechanical revision (0009: a commit listed in
+-- app/content/.mechanical-commits, such as the tree migration's move and structure commits) changed no word a reader
+-- sees, so it is passed over. CROSS APPLY runs the subquery once per page: TOP (1) ... ORDER BY DESC is the latest
+-- such revision, and a page with none drops out. Topic and collection pages are left out (they change whenever an
+-- article is added to them), and so are retired pages. Ties (one commit that changed many pages) are broken by title.
 SELECT TOP (6) p.section, p.slug, p.title, r.committed_at
 FROM   content.page AS p
-JOIN   content.page_revision AS r ON r.revision_id = p.current_revision_id
+CROSS APPLY (SELECT TOP (1) x.committed_at
+             FROM   content.page_revision AS x
+             WHERE  x.page_id = p.page_id AND x.mechanical = 0
+             ORDER BY x.committed_at DESC) AS r
 WHERE  p.publication_status = 'active' AND p.type = 'article'
 ORDER BY r.committed_at DESC, p.title;
 

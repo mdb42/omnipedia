@@ -8,7 +8,7 @@ from . import textnorm, textstats
 from .corpus import REPO, REFERENCES_TITLES
 
 
-def fake_page(slug, html, title=None, section='wiki', type='article', topic=None, course=None, tags=(),
+def fake_page(slug, html, title=None, section='library', type='article', parent=None, collection=None, tags=(),
               links=(), authors=None, source=None, date=None):
     w = textnorm._StrongWalker()
     w.feed(html)
@@ -26,7 +26,7 @@ def fake_page(slug, html, title=None, section='wiki', type='article', topic=None
                            'words': textstats.word_count(b['text'])})
     return {
         'slug': slug, 'section': section, 'title': title or slug.replace('-', ' ').title(), 'summary': '',
-        'tags': list(tags), 'type': type, 'topic': topic, 'course': course, 'course_resolved': course,
+        'tags': list(tags), 'type': type, 'parent': parent, 'listed': True, 'collection': collection,
         'order': None, 'date': date, 'authors': authors, 'source': source, 'links': sorted(links),
         'list_links': [], 'sections': sections, 'paragraphs': paragraphs, '_html': html,
     }
@@ -39,4 +39,4 @@ class FakeCorpus:
         self.raw = {p['slug']: {'html': p['_html']} for p in pages}
 
     def group_of(self, page):
-        return 'library' if page['section'] == 'library' else page['course_resolved'] or 'wiki (no course)'
+        return page['collection'] or '(no collection)'

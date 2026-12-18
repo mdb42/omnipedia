@@ -122,13 +122,13 @@ check("known word untouched", s.search("pagerank")["suggestion"] is None)
 # --- grouping for display: landing pages under their listed pages (ranking unchanged)
 from app.search import collection_members, group_hits
 toy = [{"slug": "hub", "type": "topic", "links": {"a", "b", "other-hub", "missing"}},
-       {"slug": "a"}, {"slug": "b"}, {"slug": "c", "topic": "hub"}, {"slug": "d"},
+       {"slug": "a"}, {"slug": "b"}, {"slug": "c", "parent": "hub"}, {"slug": "d"},
        {"slug": "other-hub", "type": "topic", "links": {"d"}},
        {"slug": "empty-hub", "type": "topic", "links": set()},
-       {"slug": "e", "topic": "a"}]          # topic: names a page that is not a landing page
+       {"slug": "e", "parent": "a"}]         # parent: names a page that is not a landing page
 HUB, A, B, C, D, OTHER, EMPTY, E = range(8)
 m = collection_members(toy)
-check("members: links and topic:", m[HUB] == {A, B, C})
+check("members: links and parent:", m[HUB] == {A, B, C})
 check("members: no landing page, no unknown slug", OTHER not in m[HUB] and m[OTHER] == {D} and m[EMPTY] == set())
 check("members: only landing pages have them", set(m) == {HUB, OTHER, EMPTY})
 check("group: landing page above its pages folds under the first",
@@ -179,12 +179,12 @@ check("pages: a page past the end shows the last one", m is not None and m.group
 check("pages: one page of results has no pager", "search-pages" not in client.get("/search?q=pagerank+damping").get_data(as_text=True)
       or s.search("pagerank damping")["total"] > 20)
 html = client.get("/search?q=claude&section=library&page=2").get_data(as_text=True)
-check("pages: the pager keeps the section", 'href="/search?q=claude&amp;section=library&amp;page=3"' in html)
+check("pages: an old section= is ignored, not carried", 'href="/search?q=claude&amp;page=3"' in html and "section=" not in html)
 html = client.get("/search?q=porter+stemer&section=wiki").get_data(as_text=True)
-check("section kept in the correction links", 'href="/search?q=Porter+stemmer&amp;section=wiki"' in html.replace("porter", "Porter")
-      and "exact=1&amp;section=wiki" in html)
+check("correction links without a section", 'href="/search?q=Porter+stemmer"' in html.replace("porter", "Porter")
+      and "exact=1" in html and "section=" not in html)
 html = client.get("/search?q=retreival&section=wiki").get_data(as_text=True)
-check("section kept in did-you-mean", 'href="/search?q=retrieval&amp;section=wiki"' in html)
+check("did-you-mean without a section", 'href="/search?q=retrieval"' in html)
 check("a word written as a field is not corrected", s.search("foo:bar")["corrected_from"] is None
       and s.suggest("foo:bar") == (None, False))
 junk = " ".join("zq%dxw" % i + "vkj" for i in range(25))[:200]

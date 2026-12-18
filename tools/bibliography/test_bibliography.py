@@ -238,7 +238,7 @@ class FailSoft(unittest.TestCase):
             self.assertEqual(r.status_code, 503)
             self.assertIn(b'unavailable', r.data)
             self.assertEqual(client.get('/api/bibliography').status_code, 503)
-            self.assertEqual(client.get('/wiki/okapi-bm25').status_code, 200)
+            self.assertEqual(client.get('/library/okapi-bm25').status_code, 200)
         finally:
             S.activate(saved)
 
@@ -529,7 +529,7 @@ class Pages(unittest.TestCase):
         self.assertTrue(bib.works[wid]['title'].startswith('2. Diagnosis'))
 
     def test_references_link_to_works(self):
-        html = client.get('/wiki/okapi-bm25').get_data(as_text=True)
+        html = client.get('/library/okapi-bm25').get_data(as_text=True)
         refs = html[html.index('id="references"'):]
         self.assertIn('class="ref-work" href="/bibliography/', refs)
 

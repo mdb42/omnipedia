@@ -37,9 +37,11 @@ class TextNorm(unittest.TestCase):
         text = 'First one. See Fig. 2 for the second, e.g. here. Third.'
         self.assertEqual(textnorm.sentence_at(text, text.index('second')), 'See Fig. 2 for the second, e.g. here.')
 
-    def test_course_order_from_routes(self):
-        order = textnorm._course_order(textnorm.REPO)
-        self.assertLess(order.index('csc-790'), order.index('mth-532'))
+    def test_collection_order(self):
+        roots = [dict(fake_page(s, '<p>x</p>', type='topic'), order=o) for s, o in (('b', 2), ('a', 1), ('c', None))]
+        unit = dict(fake_page('u', '<p>x</p>', type='topic', parent='a'), order=None)
+        corpus = FakeCorpus(*roots, unit)
+        self.assertEqual(textnorm._collection_order(corpus), ['a', 'b', 'c'])
 
 
 class Units(unittest.TestCase):
@@ -79,9 +81,9 @@ class Measures(unittest.TestCase):
         self.assertTrue(near)
 
     def test_expected_rules(self):
-        grp = {'title': 'Groups: Definition and First Examples', 'course_resolved': 'mth-532', 'topic': None}
-        ring = {'title': 'Rings: Definition and Examples', 'course_resolved': 'mth-532', 'topic': None}
-        sub = {'title': 'Subrings and Direct Products', 'course_resolved': 'mth-532', 'topic': None}
+        grp = {'title': 'Groups: Definition and First Examples', 'collection': 'abstract-algebra', 'parent': None}
+        ring = {'title': 'Rings: Definition and Examples', 'collection': 'abstract-algebra', 'parent': None}
+        sub = {'title': 'Subrings and Direct Products', 'collection': 'abstract-algebra', 'parent': None}
         w = {'heading': 'The definition'}
         self.assertTrue(overlap.analogue(grp, ring, w, w))
         self.assertFalse(overlap.analogue(ring, sub, w, w))
@@ -94,8 +96,8 @@ class Analyze(unittest.TestCase):
     def test_pairs_categories_and_links(self):
         other = ('<p>Bloom filters answer membership queries with a bit array and several hash functions, '
                  'trading a small false positive rate for memory, and they never give false negatives.</p>')
-        a = fake_page('okapi-bm25', BM25 + other, course='csc-790', links=['bm25-notes'])
-        b = fake_page('bm25-notes', '<h2 id="w">Weighting</h2>' + BM25, course='csc-790')
+        a = fake_page('okapi-bm25', BM25 + other, collection='information-retrieval', links=['bm25-notes'])
+        b = fake_page('bm25-notes', '<h2 id="w">Weighting</h2>' + BM25, collection='information-retrieval')
         c = fake_page('bloom', '<p>Rings and ideals and quotient constructions, nothing about retrieval at all, '
                       'only algebra with cosets of additive subgroups and their products in abstract settings.</p>')
         d = overlap.analyze(FakeCorpus(a, b, c))

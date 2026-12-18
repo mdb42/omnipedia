@@ -15,7 +15,7 @@ from flask import Response
 from app import app
 from app import bibliography as bib
 from app import lastmod
-from app.routes import COURSES, SITE
+from app.routes import SITE
 from app.site import site
 
 # The bulk download (tools/storage/export_dump.py), once it is published; None until then.
@@ -47,15 +47,11 @@ def sitemap_entries(gen=None):
 
     t = 'app/templates/'
     pages = [('/', _date(t + 'index.html')),
-             ('/academics', _date(t + 'academics/index.html')),
-             ('/wiki/', _date(t + 'wiki/index.html')),
              ('/library', _date(t + 'library/index.html')),
              ('/bibliography', _date(t + 'bibliography/index.html')),
              ('/stats', _date(t + 'stats.html')),
              ('/privacy', _date(t + 'privacy.html')),
              ('/contact', _date(t + 'contact.html'))]
-    pages += [(f"/academics/{c['slug']}", _date(f"{t}academics/{c['slug']}.html", t + 'academics/_course.html'))
-              for c in COURSES]
     articles = sorted(gen.wiki.articles.values(), key=lambda a: a['url'])
     pages += [(a['url'], _date(lastmod.source_path(a))) for a in articles]
     if gen.bibliography is not None:
@@ -111,8 +107,8 @@ ROBOTS = '\n'.join([
 ])
 
 
-def _count(s, section, kind=None):
-    return sum(1 for a in s.wiki.articles.values() if a['section'] == section and (kind is None or a['type'] == kind))
+def _count(s, kind=None):
+    return sum(1 for a in s.wiki.articles.values() if kind is None or a['type'] == kind)
 
 
 def _llms(s):
@@ -120,9 +116,9 @@ def _llms(s):
     return '\n'.join([
         '# omnipedia.tech',
         '',
-        '> A personal research site: academic articles on information retrieval, evolutionary computing, '
-        'applied statistics and abstract algebra; library articles on machine learning research, '
-        'mostly papers from Anthropic; and a bibliography of every work the pages cite.',
+        '> A personal research site: a library of collections on information retrieval, statistics, abstract '
+        'algebra, evolutionary computation, data science and language models; reading notes on machine learning '
+        'research, mostly papers from Anthropic; and a bibliography of every work the pages cite.',
         '',
         'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
         'Every page lists its references; bibliography records say whether each work was verified against an '
@@ -133,9 +129,8 @@ def _llms(s):
         '',
         '## Content',
         '',
-        f'- [Academics]({SITE}/academics): the courses, each with a topic outline linking to the wiki',
-        f'- [Wiki]({SITE}/wiki/): {_count(s, "wiki")} academic articles and topic pages',
-        f'- [Library]({SITE}/library): {_count(s, "library")} library articles and collection pages',
+        f'- [Library]({SITE}/library): {_count(s)} pages in collections, each collection a page listing its units '
+        'and articles in reading order',
         f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
         f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
         f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
@@ -143,13 +138,13 @@ def _llms(s):
         '## API',
         '',
         f'- [OpenAPI description]({SITE}/openapi.json): the JSON API for tool use',
-        f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&section=wiki|library&limit=` returns ranked '
-        'pages with their best passages',
+        f'- [Search]({SITE}/api/search?q=pagerank): `/api/search?q=&limit=` returns ranked pages with their best '
+        'passages',
         f'- [Read a page]({SITE}/api/page/pagerank?outline=1): `/api/page/<slug>?outline=1` gives its sections, '
         '`?section=<index>` one section, `?offset=&max_chars=` the page section by section; the slug is the last part '
         'of its URL',
-        f'- [Browse]({SITE}/api/browse/site): `/api/browse/<slug>` gives the courses and collections (`site`), a '
-        "course's topics, a topic's or unit's pages in reading order, or an article's links",
+        f'- [Browse]({SITE}/api/browse/site): `/api/browse/<slug>` gives the collections (`site`), a collection\'s '
+        "or unit's pages in reading order, or an article's links",
         f'- [Bibliography]({SITE}/api/bibliography): `/api/bibliography` lists works; `/api/work/<id>` gives one with '
         'CSL-JSON and BibLaTeX',
         f'- MCP server: `{SITE}/mcp` (Streamable HTTP, no authentication) offers the same as tools: search, fetch, '

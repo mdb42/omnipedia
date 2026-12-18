@@ -192,7 +192,7 @@ class Unavailable(unittest.TestCase):
         self.client = app.test_client()
 
     def test_pages_answer_503_and_the_version_the_probe_and_static_files_still_answer(self):
-        r = self.client.get('/wiki/')
+        r = self.client.get('/library')
         self.assertEqual(r.status_code, 503)
         self.assertEqual(r.headers.get('Retry-After'), '120')
         self.assertIn(b'Starting up', r.data)
@@ -210,14 +210,14 @@ class Unavailable(unittest.TestCase):
 
     def test_a_failed_rebuild_says_so_without_retry_after(self):
         startup.state['status'] = 'failed'
-        r = self.client.get('/wiki/')
+        r = self.client.get('/library')
         self.assertEqual(r.status_code, 503)
         self.assertNotIn('Retry-After', r.headers)
         self.assertIn(b'Temporarily unavailable', r.data)
 
     def test_serves_normally_once_a_generation_is_active(self):
         S._current = self.saved
-        self.assertEqual(self.client.get('/wiki/').status_code, 200)
+        self.assertEqual(self.client.get('/library').status_code, 200)
 
 
 class EndToEnd(unittest.TestCase):
@@ -233,11 +233,11 @@ t = time.time()
 from app import app, startup
 from app.site import current
 c = app.test_client()
-out = {'first': c.get('/wiki/').status_code, 'status': startup.state['status'],
+out = {'first': c.get('/library').status_code, 'status': startup.state['status'],
        'sitemap_before': c.get('/sitemap.xml').status_code}
 while current() is None and startup.state['status'] == 'rebuilding' and time.time() - t < 900:
     time.sleep(1)
-out.update(after=c.get('/wiki/').status_code, sitemap=c.get('/sitemap.xml').status_code,
+out.update(after=c.get('/library').status_code, sitemap=c.get('/sitemap.xml').status_code,
            llms=c.get('/llms.txt').status_code, final=startup.state['status'])
 print('RESULT ' + json.dumps(out))
 '''

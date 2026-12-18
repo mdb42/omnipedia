@@ -1,6 +1,6 @@
 """Cross-section link candidates from the site's dense passage vectors.
 
-For each article A and each article B across a boundary (course article <-> library, reading note <-> explainer),
+For each article A and each article B across a boundary (reading note <-> explainer),
 score(A, B) = the best cosine between a passage of A and the LEAD passage(s) of B (B's first two passages, which
 say what B establishes). A candidate is a pair A -> B that A does not link already. Calibrated against existing
 links: the threshold is reported as the percentile of existing cross-boundary links' scores.
@@ -38,14 +38,13 @@ V /= np.linalg.norm(V, axis=1, keepdims=True)
 
 
 def kind(a):
-    if a['section'] == 'wiki':
-        return 'course'
+    # Since the tree migration (December 2026) there is no course section: pages are reading notes or explainers.
     return 'note' if a.get('authors') else 'explainer'
 
 
 def crosses(a, b):
     ka, kb = kind(a), kind(b)
-    return ka != kb  # course<->note, course<->explainer, note<->explainer
+    return ka != kb  # note<->explainer
 
 
 slugs = sorted(by)

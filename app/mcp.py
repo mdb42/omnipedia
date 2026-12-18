@@ -14,7 +14,7 @@ from flask import jsonify, request
 
 from app import app
 from app import assistant
-from app.routes import SLUG_ALIASES, _bib_query, _get, _no_page, _work_summary, search_results
+from app.routes import SECTION_VALUES, _bib_query, _get, _no_page, _work_summary, browse_slug, search_results
 from app.site import site
 from app.routes import review_of, work_detail
 
@@ -23,16 +23,16 @@ SERVER_INFO = {'name': 'omnipedia', 'title': 'omnipedia.tech', 'version': '1.0.0
 FETCH_MAX_CHARS = 40000
 
 INSTRUCTIONS = """\
-omnipedia.tech is a reference site: graduate course notes on information retrieval, evolutionary computing, applied \
-statistics and abstract algebra (section "wiki"), and a library (section "library") with a statistics collection, an \
-information retrieval collection and reading notes on AI research papers, most of them Anthropic's. The articles are \
+omnipedia.tech is a reference site: a library of collections on information retrieval, statistics, abstract algebra, \
+evolutionary computation, data science and language models, and reading notes on AI research papers, most of them \
+Anthropic's. Collections hold units, and units hold articles. The articles are \
 drafted with AI and reviewed, and their citations are audited against the original sources; say so when asked, and \
 point readers to the cited sources for anything important.
 
 How to use the tools:
 - search with 2 to 5 specific keywords, not the whole question; if the results miss, search again with other words \
 (a synonym, the method's name, a named theorem in quotes, title:word).
-- For "what should I read first", "what does this course cover" or "what comes next", use browse.
+- For "what should I read first", "what does this collection cover" or "what comes next", use browse.
 - To read, call page_outline and then read_section for the sections you need; long pages run to tens of thousands of \
 characters. fetch returns a whole page at once (long ones are cut, and say where).
 - fetch and page_outline give a page's "review": which kinds of review it has had (verified, source-checked, \
@@ -60,8 +60,8 @@ TOOLS = [
           'passages; each passage id ("slug#N") can be passed to fetch or its section_index to read_section. '
           'Use a few specific keywords. Supports "exact phrases", -excluded words, title:word, prefix*, AND, OR, NOT.',
           {'query': {'type': 'string', 'maxLength': 200, 'description': 'Keywords to search for.'},
-           'section': {'type': 'string', 'enum': ['wiki', 'library'],
-                       'description': 'Only the course notes (wiki) or only the library.'},
+           'section': {'type': 'string', 'enum': list(SECTION_VALUES),
+                       'description': 'Deprecated and ignored: every page is in the library now.'},
            'limit': {'type': 'integer', 'minimum': 1, 'maximum': 10, 'default': 6}},
           ['query'],
           {'type': 'object', 'properties': {
@@ -78,11 +78,10 @@ TOOLS = [
                                             'metadata': {'type': 'object'}},
            'required': ['id', 'title', 'text', 'url']}),
     _tool('browse', 'Browse the site\'s structure',
-          'The site\'s structure. No slug (or "site"): the courses and library collections. A course slug (such '
-          'as mth-645): its topics in course order, unwritten ones marked. A topic, collection or unit: its pages '
-          'in reading order and the planned ones. An article: the page it sits under and the pages it links to '
-          'and from (prerequisites and related reading).',
-          {'slug': {'type': 'string', 'description': '"site", a course slug, or a page slug. Omit for the top level.'}},
+          'The site\'s structure. No slug (or "site"): the collections. A collection or unit: its pages in '
+          'reading order and the planned ones (unwritten). An article: the page it sits under and the pages it links '
+          'to and from (prerequisites and related reading).',
+          {'slug': {'type': 'string', 'description': '"site", or a page slug. Omit for the top level.'}},
           []),
     _tool('page_outline', 'Outline a page',
           'A page\'s sections (index, heading, link, size in characters), the page it sits under, the pages '
@@ -151,8 +150,7 @@ def tool_search(args):
     q = str(args.get('query', '')).strip()[:200]
     if not q:
         raise ToolError('query is empty')
-    section = args.get('section') if args.get('section') in ('wiki', 'library') else None
-    r = search_results(q, _int(args.get('limit'), 6, 1, 10), section)
+    r = search_results(q, _int(args.get('limit'), 6, 1, 10))   # `section` is accepted and means everything
     results = [{'id': h['slug'], 'title': h['title'], 'url': h['url'], 'text': h['summary'],
                 'section': h['section'], 'type': h['type'],
                 'passages': [{'id': f"{h['slug']}#{p['section_index']}", 'section_index': p['section_index'],
@@ -193,7 +191,7 @@ def tool_fetch(args):
 
 def tool_browse(args):
     slug = str(args.get('slug') or '').strip().strip('/').rsplit('/', 1)[-1]
-    out = site().guide.browse(SLUG_ALIASES.get(slug, slug) or None)
+    out = site().guide.browse(browse_slug(slug) or None)
     if out is None:
         raise ToolError(_missing(slug))
     return out

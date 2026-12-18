@@ -14,7 +14,7 @@ PAGE = """---
 title: Fixture Page
 summary: A page for the tests.
 tags: testing
-topic: fixture-topic
+parent: fixture-topic
 ---
 Intro with $x^2$ and a [[fixture-topic|link]] and a [[not-written]] link. It costs $5 today.
 
@@ -49,7 +49,7 @@ title: Fixture Topic
 summary: The topic.
 tags: testing
 type: topic
-course: csc-790
+order: 1
 ---
 Overview.
 
@@ -64,12 +64,12 @@ class FixtureCorpus(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         root = Path(cls.tmp.name)
-        content = root / 'app' / 'content' / 'wiki'
+        content = root / 'app' / 'content' / 'library'
         content.mkdir(parents=True)
         (content / 'fixture-page.md').write_text(PAGE, encoding='utf-8')
         (content / 'fixture-topic.md').write_text(TOPIC, encoding='utf-8')
         (root / 'app' / 'static' / 'wiki' / 'fixture-page').mkdir(parents=True)
-        wiki = W.Wiki(content)
+        wiki = W.Wiki(sections={'library': content})
         cls.page, cls.raw = corpus.build_page(wiki.articles['fixture-page'], W, wiki.articles, root)
 
     @classmethod
@@ -78,8 +78,8 @@ class FixtureCorpus(unittest.TestCase):
 
     def test_frontmatter(self):
         self.assertEqual(self.page['title'], 'Fixture Page')
-        self.assertEqual(self.page['topic'], 'fixture-topic')
-        self.assertEqual(self.page['frontmatter_keys'], ['title', 'summary', 'tags', 'topic'])
+        self.assertEqual(self.page['parent'], 'fixture-topic')
+        self.assertEqual(self.page['frontmatter_keys'], ['title', 'summary', 'tags', 'parent'])
 
     def test_links_from_html_not_code(self):
         self.assertEqual(self.page['links'], ['fixture-topic'])

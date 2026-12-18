@@ -31,7 +31,7 @@ APP_DIR = Path(__file__).parent
 ROOT = APP_DIR.parent
 CONTENT = APP_DIR / 'content'
 COMPATIBILITY_FILE = CONTENT / 'COMPATIBILITY'
-SUPPORTED_COMPATIBILITY = 1
+SUPPORTED_COMPATIBILITY = 2   # 2: the tree migration (parent:, one library directory; release 3)
 FORMAT = 1
 
 # Content files other than pages, by manifest field.
@@ -112,11 +112,11 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
         digest = sha256(_bytes(path))
         pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
                       'publication_status': 'redacted' if digest in suppressed else 'published'})
-        routes[f'/{section}/{slug}'] = uid
+        routes[f'/library/{slug}'] = uid   # one URL space since the tree migration
     by_slug = {p['slug']: p for p in pages}
     for old, new in sorted((aliases or {}).items()):
         if new in by_slug:
-            routes[f"/{by_slug[new]['section']}/{old}"] = by_slug[new]['page_uid']
+            routes[f'/library/{old}'] = by_slug[new]['page_uid']
     return {
         'format': FORMAT,
         'provider_incarnation': 'file',

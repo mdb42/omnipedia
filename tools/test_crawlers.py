@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault('HOME_STATS_WAREHOUSE', '0')
 
 from app import app, bibliography as bib  # noqa: E402
-from app.routes import COURSES, SITE, bibliography, wiki  # noqa: E402
+from app.routes import SITE, bibliography, wiki  # noqa: E402
 
 client = app.test_client()
 
@@ -92,9 +92,7 @@ def test_sitemap():
             assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', lm.text), lm.text
             dated += 1
     assert len(urls) == len(set(urls)) and len(urls) <= 50000
-    expected = {SITE + p for p in ['/', '/academics', '/wiki/', '/library', '/bibliography', '/stats', '/privacy',
-                                   '/contact']}
-    expected |= {f"{SITE}/academics/{c['slug']}" for c in COURSES}
+    expected = {SITE + p for p in ['/', '/library', '/bibliography', '/stats', '/privacy', '/contact']}
     expected |= {SITE + a['url'] for a in wiki.all()}
     indexable = {f"{SITE}/bibliography/{w['id']}" for w in bibliography.works.values() if bib.work_is_indexable(w)}
     assert set(urls) == expected | indexable, (set(urls) ^ (expected | indexable))

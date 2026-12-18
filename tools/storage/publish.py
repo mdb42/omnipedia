@@ -184,7 +184,7 @@ def main(argv=None):
         print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
         return 2
     from app import tree_rules
-    tree_problems = tree_rules.check_tree(ROOT, slug_aliases(), courses=tree_rules.code_courses())   # before any write
+    tree_problems = tree_rules.check_tree(ROOT, slug_aliases())   # before any write
     if tree_problems:
         for line in tree_problems:
             print(f'publish: refused: tree: {line}', file=sys.stderr)

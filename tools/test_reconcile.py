@@ -43,7 +43,7 @@ class FakeSite:
 def edited_copy(directory, slug_marker):
     """This working tree's content in `directory`, one page edited; returns (files, manifest, slug)."""
     files = BP.tree_files(REPO)
-    page = next(p for p in sorted(files) if p.startswith('app/content/wiki/') and p.endswith('.md'))
+    page = next(p for p in sorted(files) if p.startswith('app/content/library/') and p.endswith('.md'))
     files[page] = files[page] + f'\n\n{slug_marker}\n'.encode()   # a paragraph at the end (CRLF or LF alike)
     for path, data in files.items():
         out = Path(directory) / path
@@ -429,11 +429,11 @@ t = time.time()
 from app import app, reconcile
 from app.site import current
 c = app.test_client()
-before = '{marker}' in c.get('/wiki/{slug}').get_data(as_text=True)
+before = '{marker}' in c.get('/library/{slug}').get_data(as_text=True)
 while time.time() - t < 900 and (current().identities['content_state'] != '{ptr["content_state"]}'
                                  or reconcile.state['status'] != 'current'):   # activated, then reported
     time.sleep(1)
-r = c.get('/wiki/{slug}')
+r = c.get('/library/{slug}')
 v = c.get('/api/version').get_json()
 print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in r.get_data(as_text=True),
       'status': r.status_code, 'content_state': v['content_state'], 'store': v['store']['status']}}))

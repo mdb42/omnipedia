@@ -64,8 +64,8 @@ class Manifest(unittest.TestCase):
         m = M.build_manifest(self.root, aliases={'old-alpha': 'alpha'})
         self.assertEqual([(p['slug'], p['section'], p['page_uid']) for p in m['pages']],
                          [('alpha', 'wiki', 'uid-alpha'), ('beta', 'library', 'uid-beta')])
-        self.assertEqual(m['routes'], {'/library/beta': 'uid-beta', '/wiki/alpha': 'uid-alpha',
-                                       '/wiki/old-alpha': 'uid-alpha'})
+        self.assertEqual(m['routes'], {'/library/beta': 'uid-beta', '/library/alpha': 'uid-alpha',
+                                       '/library/old-alpha': 'uid-alpha'})
         self.assertEqual(m['compatibility_version'], 1)
 
     def test_provider_metadata_is_not_content(self):

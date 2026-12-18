@@ -11,8 +11,8 @@ gate) and a startup refuses the generation, so an unreadable record never serves
 
 **Provenance.** What a page shows draws on its own source and on the source of every page whose title, slug or
 summary it shows: the pages it links to (link text, in the body, the search index and the passages), the pages that
-link to it (its backlinks), its topic ancestors (the breadcrumb, the API's `parent`) and its members (the pages naming
-it as their topic, listed on topic and collection pages and in the API). A page is **redacted** when its own hash is
+link to it (its backlinks), its ancestors (the breadcrumb, the API's `parent`) and its members (the pages naming
+it as their parent, listed on unit and collection pages and in the API). A page is **redacted** when its own hash is
 suppressed (answered 410) and **withheld** when its provenance includes a suppressed hash: answered 503 until a clean
 generation is active.
 
@@ -137,13 +137,13 @@ def neighbours(articles):
             if t in articles and t != s:
                 out[s].add(t)        # its link text
                 out[t].add(s)        # the target's backlinks
-        topic, seen = a.get('topic'), {s}
-        if topic in articles and topic != s:
-            out[topic].add(s)        # the topic lists its members
-        while topic in articles and topic not in seen:
-            out[s].add(topic)        # the breadcrumb and the API's parent
-            seen.add(topic)
-            topic = articles[topic].get('topic')
+        parent, seen = a.get('parent'), {s}
+        if parent in articles and parent != s:
+            out[parent].add(s)       # the parent lists its members
+        while parent in articles and parent not in seen:
+            out[s].add(parent)       # the breadcrumb and the API's parent
+            seen.add(parent)
+            parent = articles[parent].get('parent')
     return out
 
 

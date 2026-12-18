@@ -6,28 +6,20 @@
 <div class="container search-page">
     <h1 class="visually-hidden">{% if q %}Search results for {{ q }}{% else %}Search{% endif %}</h1>
     <form class="search-form search-form-large" action="{{ url_for('search') }}" method="get" role="search">
-        <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="Search the wiki"
-               aria-label="Search the wiki" autocomplete="off" {% if not q %}autofocus{% endif %}>
-        {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
+        <input class="search-input" type="search" name="q" value="{{ q }}" placeholder="Search the site"
+               aria-label="Search the site" autocomplete="off" {% if not q %}autofocus{% endif %}>
         <button class="search-button" type="submit">Search</button>
     </form>
-    {% if q %}
-    <nav class="search-sections" aria-label="Search in">
-        {% for key, label in (('', 'Everything'), ('wiki', 'Academics'), ('library', 'Library')) %}
-        {% if (section or '') == key %}<strong>{{ label }}</strong>{% else %}<a href="{{ url_for('search', q=q, section=key or None) }}">{{ label }}</a>{% endif %}
-        {% endfor %}
-    </nav>
-    {% endif %}
 
     {% if results %}
         {% if results.corrected_from %}
         <p class="search-correction">
-            Showing results for <a href="{{ url_for('search', q=results.query, section=section) }}"><strong>{{ results.query }}</strong></a>.
-            Search instead for <a href="{{ url_for('search', q=results.corrected_from, exact=1, section=section) }}">{{ results.corrected_from }}</a>.
+            Showing results for <a href="{{ url_for('search', q=results.query) }}"><strong>{{ results.query }}</strong></a>.
+            Search instead for <a href="{{ url_for('search', q=results.corrected_from, exact=1) }}">{{ results.corrected_from }}</a>.
         </p>
         {% elif results.suggestion %}
         <p class="search-correction">
-            Did you mean <a href="{{ url_for('search', q=results.suggestion, section=section) }}"><strong>{{ results.suggestion }}</strong></a>?
+            Did you mean <a href="{{ url_for('search', q=results.suggestion) }}"><strong>{{ results.suggestion }}</strong></a>?
         </p>
         {% endif %}
         {% for note in results.notes %}
@@ -60,28 +52,28 @@
         </ol>
         {% if pages > 1 %}
         <nav class="search-pages" aria-label="Result pages">
-            {% if page > 1 %}<a rel="prev" href="{{ url_for('search', q=q, section=section, exact=1 if exact else None, page=page - 1 if page > 2 else None) }}">← Previous</a>{% else %}<span class="search-pages-off">← Previous</span>{% endif %}
+            {% if page > 1 %}<a rel="prev" href="{{ url_for('search', q=q, exact=1 if exact else None, page=page - 1 if page > 2 else None) }}">← Previous</a>{% else %}<span class="search-pages-off">← Previous</span>{% endif %}
             <span>Page {{ page }} of {{ pages }}</span>
-            {% if page < pages %}<a rel="next" href="{{ url_for('search', q=q, section=section, exact=1 if exact else None, page=page + 1) }}">Next →</a>{% else %}<span class="search-pages-off">Next →</span>{% endif %}
+            {% if page < pages %}<a rel="next" href="{{ url_for('search', q=q, exact=1 if exact else None, page=page + 1) }}">Next →</a>{% else %}<span class="search-pages-off">Next →</span>{% endif %}
         </nav>
         {% endif %}
     {% endif %}
     {% if not q or (results and not results.total) %}
         <div class="search-help">
             <p>Searches {{ index.N }} pages. Results are ranked with
-               <a href="{{ url_for('wiki_article', slug='bm25f') }}">BM25F</a>{% if hybrid %} fused with a
+               <a href="{{ url_for('library_article', slug='bm25f') }}">BM25F</a>{% if hybrid %} fused with a
                <a href="{{ url_for('library_article', slug='hybrid-retrieval') }}">dense ranking</a>{% endif %}, and misspelled words are
-               <a href="{{ url_for('wiki_article', slug='spelling-correction') }}">corrected</a>.
+               <a href="{{ url_for('library_article', slug='spelling-correction') }}">corrected</a>.
                <a href="{{ url_for('library_article', slug='how-this-search-works') }}">How this search works</a>.</p>
             <table class="search-syntax">
                 <tr><td><code>okapi bm25</code></td><td>articles with any of the words, best matches first</td></tr>
-                <tr><td><code>"inverted index"</code></td><td>an exact <a href="{{ url_for('wiki_article', slug='phrase-queries') }}">phrase</a></td></tr>
+                <tr><td><code>"inverted index"</code></td><td>an exact <a href="{{ url_for('library_article', slug='phrase-queries') }}">phrase</a></td></tr>
                 <tr><td><code>+stemmer</code></td><td>the word must appear</td></tr>
                 <tr><td><code>bm25 -bm25f</code></td><td>leave out articles with a word or phrase</td></tr>
                 <tr><td><code>title:pagerank</code></td><td>the word must be in the title (also <code>summary:</code>, <code>heading:</code>, <code>body:</code>)</td></tr>
                 <tr><td><code>crawl*</code></td><td>any word beginning with <em>crawl</em></td></tr>
                 <tr><td><code>(μ,λ)-ES</code> or <code>mu lambda</code></td><td>Greek letters, by symbol or name, also in the articles' mathematics</td></tr>
-                <tr><td><code>(stemming OR lemmatization) AND NOT porter</code></td><td><a href="{{ url_for('wiki_article', slug='parsing-boolean-queries') }}">Boolean</a> queries; NOT binds tightest, then AND, then OR</td></tr>
+                <tr><td><code>(stemming OR lemmatization) AND NOT porter</code></td><td><a href="{{ url_for('library_article', slug='parsing-boolean-queries') }}">Boolean</a> queries; NOT binds tightest, then AND, then OR</td></tr>
             </table>
         </div>
     {% endif %}

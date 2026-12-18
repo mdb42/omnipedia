@@ -22,53 +22,11 @@ import markdown
 from flask import Response, abort, jsonify, redirect, render_template, request, url_for
 from markupsafe import Markup
 
-# Course pages: each entry needs a matching template at
-# templates/academics/<slug>.html. Order here is display order.
-# 'professor' is optional (None hides it).
-COURSES = [
-    {
-        'slug':      'eng-684',
-        'code':      'ENG 684',
-        'title':     'AI in the Workplace',
-        'professor': 'Leslie Seawright',
-        'summary':   'AI tools in professional and technical communication: '
-                     'writing, design, video, and multimodal content.',
-    },
-    {
-        'slug':      'csc-790',
-        'code':      'CSC 790',
-        'title':     'Information Retrieval',
-        'professor': 'Mohammed Belkouche',
-        'summary':   'Indexing, search models, evaluation, classification, '
-                     'clustering, web crawling, and topic modeling.',
-    },
-    {
-        'slug':      'csc-742',
-        'code':      'CSC 742',
-        'title':     'Evolutionary Computing',
-        'professor': 'Rahul Dubey',
-        'summary':   'Genetic algorithms and biologically inspired methods for '
-                     'search, optimization, artificial life, and robotics.',
-    },
-    {
-        'slug':      'mth-645',
-        'code':      'MTH 645',
-        'title':     'Applied Statistics',
-        'professor': 'Yincai Su',
-        'summary':   'Statistics for health and medicine: describing data, rates, '
-                     'diagnostic tests, distributions, confidence intervals, '
-                     'hypothesis tests, analysis of variance, and proportions.',
-    },
-    {
-        'slug':      'mth-532',
-        'code':      'MTH 532',
-        'title':     'Abstract Algebra',
-        'professor': 'Mark Rogers',
-        'summary':   'Rings first: arithmetic in the integers, congruence, rings, '
-                     'polynomials and fields, ideals, and groups, with full proofs.',
-    },
-]
-COURSES_BY_SLUG = {c['slug']: c for c in COURSES}
+# The course pages that became collections in the tree migration (docs/design/tree-migration.md, release 3): an old
+# /academics/<course> URL redirects to its collection, and /api/browse/<course> answers with it. None: no collection
+# (ENG 684, retired; /library until the owner's Coursework page exists).
+COURSE_COLLECTIONS = {'eng-684': None, 'csc-790': 'information-retrieval', 'csc-742': 'evolutionary-computation',
+                      'mth-645': 'statistics', 'mth-532': 'abstract-algebra'}
 
 warehouse = home_stats.start_from_settings(expect_sha=warehouse_load.shipped_sha())
 
@@ -92,29 +50,12 @@ def stats():
                            live_slugs=gen.wiki.articles)
 
 
-@app.route('/academics')
-def academics():
-    return render_template('academics/index.html', courses=COURSES)
-
-
-@app.route('/academics/<slug>')
-def course(slug):
-    course = COURSES_BY_SLUG.get(slug)
-    if course is None:
-        abort(404)
-    topics = {a['slug']: True for a in site().wiki.all() if a['type'] == 'topic'}
-    return render_template(f'academics/{slug}.html', course=course, topics=topics)
-
-
-SECTIONS = ('wiki', 'library')
-# Old names still accepted, so bookmarked searches and assistants keep working.
-SECTION_ALIASES = {'research': 'library'}
-# Slugs that were renamed: old slug -> current slug (served as 301 redirects).
-SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research'}
-# Pages that became course pages: old slug -> course page URL (301s from
-# /wiki/, /library/ and /research/; /api/page/ answers 404 naming the new URL).
-MOVED_TO_COURSE = {'abstract-algebra': '/academics/mth-532',
-                   'applied-statistics': '/academics/mth-645'}
+# The old section names. Since the tree migration every page is in the library: `section=` is still accepted by /search,
+# /api/search and MCP search (bookmarks and assistants keep working), and every value means everything.
+SECTION_VALUES = ('wiki', 'library', 'research')
+# Slugs that were renamed: old slug -> current slug (served as 301 redirects). applied-statistics was a library page
+# that became the MTH 645 course page and, with the tree migration, the statistics collection.
+SLUG_ALIASES = {'anthropic-research-library': 'anthropic-research', 'applied-statistics': 'statistics'}
 
 
 class GenerationRefused(RuntimeError):
@@ -166,8 +107,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
     inputs = {} if test else input_digests({
         'overrides': tree.overrides, 'ids_lock': tree.ids_lock, 'enrichment': tree.enrichment,
         'ledger': tree.ledger, 'registry': tree.registry, 'revisions': tree.revisions,
-        'lastmod': tree.lastmod, **{f'outline:{c["slug"]}': assistant.TEMPLATES / f'{c["slug"]}.html'
-                                    for c in COURSES}})
+        'lastmod': tree.lastmod})
     if tree != REPO and not loaded:
         # another tree's pages: only a generation's caches may lend rendered pages, the index and parsed entries
         cache = None if cache is render_cache.DEFAULT else cache
@@ -191,7 +131,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
                               parse_cache=None))
     # Site statistics (app/home_stats.py): counts of the loaded pages and the bibliography, fixed for the
     # generation; warehouse figures come from a background thread, and requests never query the database.
-    counts = home_stats.content_counts(wiki.articles, COURSES)
+    counts = home_stats.content_counts(wiki.articles)
     counts['works_cited'] = len(bibliography.works) if bibliography else None
     counts['works_verified'] = (sum(map(bib.work_is_indexable, bibliography.works.values()))
                                 if bibliography else None)
@@ -203,7 +143,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         wiki=wiki, search_index=search_index, index_json=index_json, index_gz=search_index.export_gz(),
         index_version=hashlib.sha256(index_json).hexdigest()[:12], searcher=searcher,
         bibliography=bibliography,
-        guide=assistant.Guide(wiki, COURSES),   # structure and reading for /api/browse, /api/page and /mcp
+        guide=assistant.Guide(wiki),   # structure and reading for /api/browse, /api/page and /mcp
         # Each page's review status (app/review_status.py): the ledger, the pass registry and the revision counts.
         # None if it could not be built: pages are then served with review null and no footer line.
         # (none for a test directory: the ledger describes the site's own pages)
@@ -330,22 +270,27 @@ def _review_line(article):
 
 
 def _section_arg():
-    section = request.args.get('section', '').strip().lower()
-    section = SECTION_ALIASES.get(section, section)
-    return section if section in SECTIONS else None
+    """None: every page is in the library, so every section value (SECTION_VALUES) means everything."""
+    return None
 
 
 def _get(slug):
-    """The article for a slug, following renamed slugs."""
+    """The article for a slug, following renamed slugs (once: an alias never names another alias)."""
     return site().wiki.get(SLUG_ALIASES.get(slug, slug))
 
 
-def _missing(slug):
-    """Response for a slug with no article: a redirect if the page moved to
-    a course page, otherwise 404."""
-    if slug in MOVED_TO_COURSE:
-        return redirect(MOVED_TO_COURSE[slug], 301)
-    abort(404)
+def _moved(path):
+    """A 301 to `path` with the request's query string kept: every old URL reaches its page in one hop."""
+    qs = request.query_string.decode('ascii', 'replace')
+    return redirect(path + ('?' + qs if qs else ''), 301)
+
+
+def browse_slug(slug):
+    """What /api/browse and MCP browse look up for a slug: a former course slug answers with the collection it became
+    (the top level for a course without one), a renamed slug with its page."""
+    if slug in COURSE_COLLECTIONS:
+        return COURSE_COLLECTIONS[slug] or 'site'
+    return SLUG_ALIASES.get(slug, slug)
 
 
 SEARCH_PER_PAGE = 20
@@ -399,56 +344,53 @@ def _search_version():
             and not s.suppression.active else ''}
 
 
-@app.route('/wiki/')
-def wiki_index():
-    return render_template('wiki/index.html', articles=site().wiki.all('wiki'))
-
-
-@app.route('/wiki/<slug>')
-def wiki_article(slug):
-    article = _get(slug)
-    if article is None:
-        return _missing(slug)
-    if article['section'] != 'wiki' or article['slug'] != slug:
-        return redirect(article['url'], 301)
-    line, summary = _review_line(article)
-    return render_template('wiki/article.html', article=article, trail=_trail(article),
-                           review_line=line, review_summary=summary)
-
-
 @app.route('/library')
 def library():
-    # Top-level collections only: a unit inside a collection is a topic page that names the
-    # collection as its own `topic:` and is listed on the collection's page.
-    topics = sorted((a for a in site().wiki.all('library') if a['type'] == 'topic' and not a['topic']),
-                    key=lambda a: (a['order'], a['title'].lower()))
-    return render_template('library/index.html', topics=topics)
+    # The listed collections only: a unit is a topic page with a parent and is listed on its collection's page, and
+    # an unlisted collection (`listed: false`) is reached from the pages about the site.
+    return render_template('library/index.html',
+                           topics=[a for a in assistant.collections(site().wiki) if a['listed']])
 
 
 @app.route('/library/<slug>')
 def library_article(slug):
     article = _get(slug)
     if article is None:
-        return _missing(slug)
-    if article['section'] != 'library' or article['slug'] != slug:
-        return redirect(article['url'], 301)
+        abort(404)
+    if article['slug'] != slug:   # a renamed slug
+        return _moved(article['url'])
     line, summary = _review_line(article)
     return render_template('wiki/article.html', article=article, trail=_trail(article),
                            review_line=line, review_summary=summary)
 
 
+# Old URLs (docs/design/tree-migration.md, Redirects): each answers 301 for GET and HEAD with the final URL, the query
+# string kept, computed from the request's generation, so it never lands on another redirect.
+@app.route('/wiki')
+@app.route('/wiki/')
 @app.route('/research')
 @app.route('/research/')
-def research_redirect():
-    return redirect('/library', 301)
+@app.route('/academics')
+@app.route('/academics/')
+def old_index_redirect():
+    return _moved('/library')
 
 
+@app.route('/wiki/<slug>')
 @app.route('/research/<slug>')
-def research_article_redirect(slug):
+def old_article_redirect(slug):
     article = _get(slug)
     if article is None:
-        return _missing(slug)
-    return redirect(article['url'], 301)
+        abort(404)
+    return _moved(article['url'])
+
+
+@app.route('/academics/<slug>')
+def old_course_redirect(slug):
+    if slug not in COURSE_COLLECTIONS:
+        abort(404)
+    collection = site().wiki.get(COURSE_COLLECTIONS[slug] or '')
+    return _moved(collection['url'] if collection else '/library')
 
 
 # ---- Bibliography: every work cited by the site's pages (app/bibliography.py) ----
@@ -619,17 +561,13 @@ def search_results(q, limit, section=None):
 
 
 def _no_page(slug):
-    if slug in MOVED_TO_COURSE:
-        url = SITE + MOVED_TO_COURSE[slug]
-        return {'error': f'{slug} is now a course page, not readable here: {url}. Browse "{url.rsplit("/", 1)[-1]}" '
-                         'for its topics.', 'moved_to': url}
     return {'error': f'no page {slug}', 'hint': 'Search for it, or browse to find its slug.'}
 
 
 @app.route('/api/browse')
 @app.route('/api/browse/<slug>')
 def api_browse(slug=None):
-    out = site().guide.browse(SLUG_ALIASES.get(slug, slug))
+    out = site().guide.browse(browse_slug(slug))
     if out is None:
         return jsonify(_no_page(slug)), 404
     return jsonify(out)
@@ -771,10 +709,9 @@ OPENAPI = {
     'info': {
         'title': 'omnipedia.tech search',
         'version': '1.0.0',
-        'description': ('Search and read omnipedia.tech: course notes on information retrieval, '
-                        'evolutionary computing, applied statistics and abstract algebra (section "wiki") '
-                        'and the library (section "library"), including reading '
-                        'notes on published AI research. Every result links to its page; '
+        'description': ('Search and read omnipedia.tech: a library of collections on information retrieval, '
+                        'statistics, abstract algebra, evolutionary computation, data science and language models, '
+                        'and reading notes on published AI research. Every result links to its page; '
                         'cite those links. The bibliography lists every work the pages cite, with the '
                         'pages citing each one.'),
     },
@@ -790,9 +727,9 @@ OPENAPI = {
             'parameters': [
                 {'name': 'q', 'in': 'query', 'required': True,
                  'schema': {'type': 'string', 'maxLength': 200}, 'description': 'The search query.'},
-                {'name': 'section', 'in': 'query', 'required': False,
-                 'schema': {'type': 'string', 'enum': ['wiki', 'library']},
-                 'description': 'Search only the course wiki or only the library.'},
+                {'name': 'section', 'in': 'query', 'required': False, 'deprecated': True,
+                 'schema': {'type': 'string', 'enum': list(SECTION_VALUES)},
+                 'description': 'Deprecated: every page is in the library now, and every value searches everything.'},
                 {'name': 'limit', 'in': 'query', 'required': False,
                  'schema': {'type': 'integer', 'minimum': 1, 'maximum': 20, 'default': 5},
                  'description': 'Number of pages to return.'},
@@ -824,24 +761,23 @@ OPENAPI = {
             'responses': {
                 '200': {'description': 'The page', 'content': {'application/json': {
                     'schema': {'$ref': '#/components/schemas/Page'}}}},
-                '404': {'description': ('No page with that slug. If the page became a course page, '
-                                         '"moved_to" gives its URL.'),
+                '404': {'description': 'No page with that slug.',
                         'content': {'application/json': {'schema': {'type': 'object', 'properties': {
-                            'error': {'type': 'string'}, 'moved_to': {'type': 'string'}}}}}}},
+                            'error': {'type': 'string'}, 'hint': {'type': 'string'}}}}}}},
         }},
         '/api/browse/{slug}': {'get': {
             'operationId': 'browseSite',
-            'summary': ('The site\'s structure: courses and library collections; a course\'s topics in course '
-                        'order; a topic\'s, collection\'s or unit\'s pages in reading order.'),
-            'description': ('Use "site" for the top level, a course slug such as mth-645, or any page slug. For an '
-                            'article, gives the page it sits under and the pages it links to and from. Use it for '
-                            '"what should I read first" and "what does this cover" questions.'),
+            'summary': ('The site\'s structure: the collections; a collection\'s or unit\'s pages in reading '
+                        'order.'),
+            'description': ('Use "site" for the top level, or any page slug. For an article, gives the page it sits '
+                            'under and the pages it links to and from. Use it for "what should I read first" and '
+                            '"what does this cover" questions.'),
             'parameters': [{'name': 'slug', 'in': 'path', 'required': True, 'schema': {'type': 'string'},
-                            'description': '"site", a course slug, or a page slug.'}],
+                            'description': '"site", or a page slug.'}],
             'responses': {
                 '200': {'description': 'The structure at that slug', 'content': {'application/json': {
                     'schema': {'$ref': '#/components/schemas/Browse'}}}},
-                '404': {'description': 'No course or page with that slug.'}},
+                '404': {'description': 'No page with that slug.'}},
         }},
         '/api/bibliography': {'get': {
             'operationId': 'listWorks',
@@ -891,14 +827,14 @@ OPENAPI = {
                 'passages': {'type': 'array', 'items': {'$ref': '#/components/schemas/Passage'}}}}}}},
         'Brief': _BRIEF,
         'Browse': {'type': 'object', 'properties': {
-            'kind': {'type': 'string', 'enum': ['site', 'course', 'collection', 'unit', 'topic', 'article']},
+            'kind': {'type': 'string', 'enum': ['site', 'collection', 'unit', 'article']},
             'slug': {'type': 'string'}, 'title': {'type': 'string'}, 'url': {'type': 'string'},
             'summary': {'type': 'string'},
-            'parent': {'type': ['object', 'null'], 'description': 'The course or page this one sits under.'},
-            'courses': {'type': 'array', 'items': {'type': 'object'}},
-            'collections': {'type': 'array', 'items': {'type': 'object'}},
-            'topics': {'type': 'array', 'items': {'$ref': '#/components/schemas/Brief'},
-                       'description': 'A course\'s topics; "written": false marks one not written yet.'},
+            'parent': {'type': ['object', 'null'], 'description': 'The page this one sits under.'},
+            'listed': {'type': 'boolean', 'description': ('On a collection: false for one kept off the Library page '
+                                                          '(pages about the site itself).')},
+            'collections': {'type': 'array', 'items': {'type': 'object'},
+                            'description': 'Every collection, each with "listed".'},
             'pages': {'type': 'array', 'items': {'$ref': '#/components/schemas/Brief'}},
             'planned': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Linked but unwritten slugs.'},
             'links_out': {'type': 'array', 'items': {'type': 'object'}},
@@ -942,22 +878,12 @@ OPENAPI = {
 
 
 def _trail(article):
-    """Breadcrumb: Academics / course / topic, following the article's primary
-    topic and that topic's course. A topic page may itself name a `topic:` (a unit
-    inside a library collection), giving Library / collection / unit. Falls back to
-    the wiki index."""
+    """Breadcrumb: Library, then the page's parents from its collection down (Library / collection / unit / page)."""
     gen = site()   # one generation for the whole call
-    trail = []
-    topic = gen.wiki.get(article['topic']) if article['topic'] else None
-    first, seen = topic, {article['slug']}
-    while topic and topic['slug'] not in seen:
-        seen.add(topic['slug'])
-        trail.insert(0, (topic['title'], topic['url']))
-        topic = gen.wiki.get(topic['topic']) if topic['topic'] else None
-    course = COURSES_BY_SLUG.get((first or article)['course'] or '')
-    if course:
-        trail.insert(0, (course['code'], f"/academics/{course['slug']}"))
-        trail.insert(0, ('Academics', '/academics'))
-    if article['section'] == 'library':
-        trail.insert(0, ('Library', '/library'))
-    return trail or [('Wiki', '/wiki/')]
+    trail, seen = [], {article['slug']}
+    parent = gen.wiki.get(article['parent']) if article['parent'] else None
+    while parent and parent['slug'] not in seen:
+        seen.add(parent['slug'])
+        trail.insert(0, (parent['title'], parent['url']))
+        parent = gen.wiki.get(parent['parent']) if parent['parent'] else None
+    return [('Library', '/library')] + trail

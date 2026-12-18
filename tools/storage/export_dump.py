@@ -43,7 +43,7 @@ CSL = 'omnipedia.csl.json'
 CONTENT_TYPES = {PAGES: 'application/gzip', BIB: 'application/x-bibtex; charset=utf-8',
                  CSL: 'application/json', 'README.md': 'text/markdown; charset=utf-8',
                  'manifest.json': 'application/json'}
-FIELDS = ('slug', 'section', 'url', 'title', 'summary', 'tags', 'type', 'topic', 'course',
+FIELDS = ('slug', 'section', 'url', 'title', 'summary', 'tags', 'type', 'parent',
           'date', 'authors', 'source', 'last_modified', 'body')
 
 
@@ -84,8 +84,8 @@ def page_records(wiki, dates):
     from app.lastmod import source_path
     for a in sorted(wiki.articles.values(), key=lambda a: (a['section'], a['slug'])):
         yield {'slug': a['slug'], 'section': a['section'], 'url': SITE + a['url'], 'title': a['title'],
-               'summary': a['summary'], 'tags': a['tags'], 'type': a['type'], 'topic': a['topic'],
-               'course': a['course'], 'date': a['date'] or None, 'authors': a['authors'] or None,
+               'summary': a['summary'], 'tags': a['tags'], 'type': a['type'], 'parent': a['parent'],
+               'date': a['date'] or None, 'authors': a['authors'] or None,
                'source': a['source'] or None, 'last_modified': dates.get(source_path(a)),
                'body': a['body']}
 
@@ -98,15 +98,14 @@ def readme_text(license_name, counts, built, commit):
 Every page of [omnipedia.tech]({SITE}) and its bibliography, built {built} from commit
 `{commit or 'unknown'}`. {lic}
 
-The site is a personal research site: academic articles on information retrieval, evolutionary
-computing, applied statistics and abstract algebra (section `wiki`), library articles on
-machine learning research, mostly papers from Anthropic (section `library`), and a bibliography of
-every work the pages cite. Some content is AI-generated; review coverage is at {SITE}/stats.
+The site is a personal research site: a library of collections on information retrieval, statistics,
+abstract algebra, evolutionary computation, data science and language models, reading notes on
+machine learning research, mostly papers from Anthropic, and a bibliography of every work the pages
+cite. Some content is AI-generated; review coverage is at {SITE}/stats.
 
 ## Files
 
-- `{PAGES}`: {counts['pages']} pages ({counts['wiki']} wiki, {counts['library']} library), gzipped
-  JSON Lines, one page per line.
+- `{PAGES}`: {counts['pages']} pages, gzipped JSON Lines, one page per line.
 - `{BIB}`: {counts['works']} works as BibLaTeX; citation keys are the work ids of
   {SITE}/bibliography/<id>.
 - `{CSL}`: the same {counts['works']} works as a CSL-JSON array (Zotero, Pandoc, citeproc).
@@ -114,14 +113,13 @@ every work the pages cite. Some content is AI-generated; review coverage is at {
 
 ## Page fields
 
-- `slug`: the page's id, unique across both sections; `[[slug]]` links in bodies refer to it.
-- `section`: `wiki` or `library`.
+- `slug`: the page's id, unique; `[[slug]]` links in bodies refer to it.
+- `section`: `library` (every page since the tree migration of December 2026; it was `wiki` for course pages).
 - `url`: the page on the site.
 - `title`, `summary`: as shown on the site.
 - `tags`: soft labels, no hierarchy.
-- `type`: `article`, or `topic` for a landing page that lists articles.
-- `topic`: the slug of the page's primary topic page, or null.
-- `course`: on a topic page, the course slug (e.g. `csc-790`, shown at {SITE}/academics/<course>), or null.
+- `type`: `article`, or `topic` for a landing page that lists articles: a collection (no parent) or a unit.
+- `parent`: the slug of the topic page the page sits under, or null for a collection.
 - `date`, `authors`, `source`: on a reading note, the paper's date, authors and URL; otherwise null.
 - `last_modified`: date (YYYY-MM-DD) of the last commit changing the page, or null if unknown.
 - `body`: the page's Markdown. Math is `$...$` and `$$...$$` (KaTeX). `[[slug]]` and `[[slug|text]]` link

@@ -76,22 +76,22 @@ class Generations(unittest.TestCase):
         S.activate(self.live)
 
     def test_later_requests_see_the_activated_generation(self):
-        self.assertEqual(client.get('/wiki/alpha-page').status_code, 404)
+        self.assertEqual(client.get('/library/alpha-page').status_code, 404)
         S.activate(self.small)
-        r = client.get('/wiki/alpha-page')
+        r = client.get('/library/alpha-page')
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.headers['X-Content-Generation'], self.small.generation)
-        self.assertEqual(client.get('/wiki/okapi-bm25').status_code, 404)
+        self.assertEqual(client.get('/library/okapi-bm25').status_code, 404)
         self.assertEqual(client.get('/api/version').get_json()['generation'], self.small.generation)
         hits = client.get('/api/search?q=beta').get_json()['results']
         self.assertEqual([h['slug'] for h in hits][:1], ['beta-page'])
         S.activate(self.live)
-        self.assertEqual(client.get('/wiki/okapi-bm25').status_code, 200)
+        self.assertEqual(client.get('/library/okapi-bm25').status_code, 200)
 
     def test_a_request_keeps_its_generation_when_another_is_activated(self):
         """The whole chain (hooks, view, template, after_request) of a request whose generation is replaced
         after it started: the page, the template's search version and the header all come from the first."""
-        with app.test_request_context('/wiki/okapi-bm25'):
+        with app.test_request_context('/library/okapi-bm25'):
             app.preprocess_request()                  # captures the live generation
             S.activate(self.small)                    # a new one, mid-request
             resp = app.full_dispatch_request()        # runs the hooks again, then the view
@@ -114,7 +114,7 @@ class Generations(unittest.TestCase):
         def requests():
             c = app.test_client()
             for _ in range(15):
-                r = c.get('/wiki/okapi-bm25')
+                r = c.get('/library/okapi-bm25')
                 want = 200 if r.headers['X-Content-Generation'] == self.live.generation else 404
                 if r.status_code != want:
                     errors.append((r.status_code, r.headers['X-Content-Generation'][:12]))
@@ -133,7 +133,7 @@ class Generations(unittest.TestCase):
     def test_an_old_generation_is_freed(self):
         small = small_site(PAGES)
         S.activate(small)
-        client.get('/wiki/alpha-page')
+        client.get('/library/alpha-page')
         ref = weakref.ref(small)
         del small
         S.activate(self.live)
@@ -143,10 +143,10 @@ class Generations(unittest.TestCase):
     def test_artifacts_memoized_before_activation_are_the_new_generations(self):
         """A builder may prepare a generation's artifacts before activating it."""
         fresh = small_site(PAGES)
-        self.assertIn(b'/wiki/alpha-page', fresh.memo('sitemap', crawlers._sitemap_bytes))
-        self.assertIn('2 academic articles', fresh.memo('llms', crawlers._llms))
+        self.assertIn(b'/library/alpha-page', fresh.memo('sitemap', crawlers._sitemap_bytes))
+        self.assertIn('2 pages in collections', fresh.memo('llms', crawlers._llms))
         S.activate(fresh)
-        self.assertIn(b'/wiki/alpha-page', client.get('/sitemap.xml').data)
+        self.assertIn(b'/library/alpha-page', client.get('/sitemap.xml').data)
 
     def test_memo_computes_once_under_concurrency(self):
         calls, barrier = [], threading.Barrier(4)
@@ -171,11 +171,11 @@ class Generations(unittest.TestCase):
         live_map = client.get('/sitemap.xml').data
         S.activate(self.small)
         small_map = client.get('/sitemap.xml').data
-        self.assertIn(b'/wiki/alpha-page', small_map)
-        self.assertNotIn(b'/wiki/alpha-page', live_map)
+        self.assertIn(b'/library/alpha-page', small_map)
+        self.assertNotIn(b'/library/alpha-page', live_map)
         self.assertNotIn(b'okapi-bm25', small_map)
         llms = client.get('/llms.txt').get_data(as_text=True)
-        self.assertIn('2 academic articles', llms)
+        self.assertIn('2 pages in collections', llms)
         calls = []
         self.small.memo('k', lambda s: calls.append(1) or 'v')
         self.small.memo('k', lambda s: calls.append(1) or 'v')

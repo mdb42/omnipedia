@@ -561,8 +561,9 @@ def parse(repo, commit):
         order = meta.get('order', '')
         page = {
             'page_uid': uids.get(slug), 'section': a['section'], 'slug': slug, 'type': a['type'],
-            'title': a['title'], 'summary': a['summary'] or None, 'topic_slug': a['topic'] or None,
-            'course': a['course'] or None, 'sort_order': int(order) if order.isdigit() else None,
+            # topic_slug holds the page's parent (the column predates `parent:`); course is no longer written.
+            'title': a['title'], 'summary': a['summary'] or None, 'topic_slug': a['parent'] or None,
+            'course': None, 'sort_order': int(order) if order.isdigit() else None,
             'note_date': note_date, 'authors_text': a['authors'] or None, 'source_url': a['source'] or None,
             'content_sha256': hashlib.sha256(content[files[path]]).digest(),
             'review_sha256': review_digest(content[files[path]]), 'blob': files[path], 'path': path,
@@ -687,7 +688,20 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
     rows = WL.tables(src)
     # The rows need this loader's columns (WL.MIN_SCHEMA) even for a commit from before its latest migration.
     return WL.header(sha, parser_version(), max(schema_version(repo, sha), WL.MIN_SCHEMA), rows,
-                     compatibility_version(repo, sha)), rows
+                     compatibility_version(repo, sha), mechanical_commits(repo, sha)), rows
+
+
+def mechanical_commits(repo, commit):
+    """The commits listed in the commit's app/content/.mechanical-commits (app/lastmod.py): their revisions are marked
+    mechanical. Empty without the file."""
+    LM = _app_module('lastmod')[0]
+    names = git(repo, 'ls-tree', '--name-only', commit, '--', LM.MECHANICAL).decode().split()
+    if not names:
+        return frozenset()
+    try:
+        return LM.parse_mechanical(git(repo, 'show', f'{commit}:{LM.MECHANICAL}').decode('utf-8'))
+    except ValueError as e:
+        raise LoadError(str(e)) from None
 
 
 def suppression_record(repo=REPO, path=None, environ=None):
@@ -711,7 +725,7 @@ def suppression_record(repo=REPO, path=None, environ=None):
     return record
 
 
-def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None):
+def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None, mechanical=None):
     # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
     # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
     version, suppressed = record if record is not None else suppression_record(repo)
@@ -720,7 +734,7 @@ def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=RE
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
         return WL.run(eng, sha, WL.keyed(pv, version), source, allow_mass_retire, fail_hook, say,
-                      suppressed=suppressed)
+                      suppressed=suppressed, mechanical=mechanical)
 
 
 def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False):
@@ -733,7 +747,8 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
     def source():
         head, rows = build_snapshot(repo, sha, say)
         return WL.read_snapshot_bytes(WL.snapshot_bytes(head, rows))[1]
-    return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say, repo=repo)
+    return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say, repo=repo,
+                       mechanical=mechanical_commits(repo, sha))
 
 
 def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
@@ -742,7 +757,8 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     head = WL.read_header(path)
     refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
     rows = WL.read_snapshot(path)[1]     # a layout this code cannot read is refused before a load is recorded
-    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say)
+    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say,
+                       mechanical=head.get('mechanical_commits'))
 
 
 def main(argv=None):
@@ -765,7 +781,7 @@ def main(argv=None):
             rows, gone = WL.without_redacted(rows, suppression_record(args.repo, args.suppressed)[1])
             if gone:
                 head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,
-                                 head['compatibility_version'])   # counts
+                                 head['compatibility_version'], head.get('mechanical_commits'))   # counts
                 print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '

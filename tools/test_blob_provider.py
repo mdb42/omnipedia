@@ -256,7 +256,7 @@ class SuppressionRecord(unittest.TestCase):
 
         def changed(tree, extra=()):
             files = real(tree, extra)
-            path = next(p for p in sorted(files) if p.startswith('app/content/wiki/'))
+            path = next(p for p in sorted(files) if p.startswith('app/content/library/'))
             files[path] += b'\nchanged after the manifest\n'
             return files
         err = io.StringIO()

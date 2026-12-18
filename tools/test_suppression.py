@@ -23,7 +23,7 @@ H = {k: k * 64 for k in 'abcdefg'}   # fake source hashes
 
 
 def articles(links, topics=None):
-    return {s: {'slug': s, 'links': set(t), 'topic': (topics or {}).get(s)} for s, t in links.items()}
+    return {s: {'slug': s, 'links': set(t), 'parent': (topics or {}).get(s)} for s, t in links.items()}
 
 
 class Record(unittest.TestCase):

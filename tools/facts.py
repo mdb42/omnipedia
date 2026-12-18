@@ -3,7 +3,7 @@
 Run from the repository root:  python tools/facts.py        (writes docs/facts.md)
                                python tools/facts.py --check (exit 1 if docs/facts.md is out of date)
 
-Reads only files in the repository: the pages' frontmatter (app/content/wiki, app/content/library), the
+Reads only files in the repository: the pages' frontmatter (app/content/library), the
 published bibliography ids (app/content/bibliography/ids.lock.json), the review ledger and its pass
 registry (docs/review-ledger.tsv, docs/review-passes.tsv) and the warehouse migrations. Figures that need
 a running process (memory, startup time) are not here; plans give them with their date and source.
@@ -42,14 +42,12 @@ def pages():
 
 
 def root_of(slug, all_pages):
-    """The course (wiki) or collection (library) a page belongs to, following topic: links upward."""
+    """The collection a page belongs to, following parent: links upward."""
     seen = set()
     while slug in all_pages and slug not in seen:
         seen.add(slug)
         meta = all_pages[slug]
-        if meta['section'] == 'wiki' and meta.get('course'):
-            return meta['course']
-        parent = meta.get('topic')
+        parent = meta.get('parent')
         if not parent:
             return slug if meta.get('type') == 'topic' else '(no collection)'
         slug = parent
@@ -85,18 +83,16 @@ def build():
              'startup time, CI time) are given in the plans with their date and source.', '',
              f'Counted at commit `{head}` (the commit before the one that writes this file).', '',
              '## Pages', '',
-             '| Section | Articles | Topic pages | All |', '|---|---:|---:|---:|']
-    for section in ('wiki', 'library'):
-        types = Counter(m.get('type', 'article') for m in all_pages.values() if m['section'] == section)
-        lines.append(f"| {section} | {types['article']} | {types['topic']} | {sum(types.values())} |")
-    lines.append(f'| all | | | {len(all_pages)} |')
+             '| Articles | Collections | Units | All |', '|---:|---:|---:|---:|']
+    types = Counter(m.get('type', 'article') for m in all_pages.values())
+    roots = sum(1 for m in all_pages.values() if m.get('type') == 'topic' and not m.get('parent'))
+    lines.append(f"| {types['article']} | {roots} | {types['topic'] - roots} | {len(all_pages)} |")
 
-    lines += ['', '## Articles by course or collection', '',
-              '| Section | Course or collection | Articles |', '|---|---|---:|']
-    by_root = Counter((m['section'], root_of(s, all_pages)) for s, m in all_pages.items()
-                      if m.get('type', 'article') != 'topic')
-    for (section, root), n in sorted(by_root.items()):
-        lines.append(f'| {section} | {root} | {n} |')
+    lines += ['', '## Articles by collection', '',
+              '| Collection | Articles |', '|---|---:|']
+    by_root = Counter(root_of(s, all_pages) for s, m in all_pages.items() if m.get('type', 'article') != 'topic')
+    for root, n in sorted(by_root.items()):
+        lines.append(f'| {root} | {n} |')
 
     lock = json.loads((ROOT / 'app' / 'content' / 'bibliography' / 'ids.lock.json').read_text(encoding='utf-8'))
     lines += ['', '## Bibliography', '',

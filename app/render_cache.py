@@ -61,11 +61,12 @@ def renderer_version():
 
 
 def page_key(article, articles):
-    """A hash of everything a page's rendered HTML and passages are made from."""
+    """A hash of everything a page's rendered HTML and passages are made from, and its place in the tree (`parent`:
+    the HTML does not depend on it, but a cached page is never served from another tree; tree migration)."""
     table = [[s, articles[s]['url'], articles[s]['title']] if s in articles else [s]
              for s in sorted(article['links'])]
-    blob = json.dumps([article['slug'], article['section'], article['title'], article['body'], table],
-                      ensure_ascii=False)
+    blob = json.dumps([article['slug'], article['section'], article['title'], article['body'], table,
+                       article.get('parent')], ensure_ascii=False)
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()
 
 

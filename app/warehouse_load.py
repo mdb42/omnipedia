@@ -689,6 +689,28 @@ WHERE  EXISTS (SELECT j.page_id, j.judged_revision_id, j.revision_match
                SELECT pg.page_id, rv.revision_id, CASE WHEN rv.revision_id IS NOT NULL THEN 'inferred' END)"""),
 ]
 
+# Revisions of the commits listed in app/content/.mechanical-commits (app/lastmod.py) are marked mechanical (0009's
+# column): they changed no word a reader sees, and "Recently updated" on /stats passes over them (app/home_stats.sql).
+# The list is the loaded commit's, so the marks follow it: a revision not listed is unmarked. OPENJSON turns the JSON
+# array into rows (one `value` per commit id); the LEFT JOIN leaves m.value NULL for a revision not listed.
+MARK_MECHANICAL = """
+UPDATE x
+SET    mechanical = CASE WHEN m.value IS NULL THEN 0 ELSE 1 END
+FROM   content.page_revision AS x
+LEFT JOIN OPENJSON(:m) AS m ON m.value = x.git_commit_sha
+WHERE  x.mechanical <> CASE WHEN m.value IS NULL THEN 0 ELSE 1 END"""
+
+
+def _commit_ids(values):
+    """Full lowercase commit ids, or LoadError (a malformed list fails the load before anything is written)."""
+    out = []
+    for v in values:
+        if not isinstance(v, str) or not re.fullmatch(r'[0-9a-f]{40}', v):
+            raise LoadError(f'mechanical commits: {v!r} is not a full commit id')
+        out.append(v)
+    return out
+
+
 _FINISH = """
 UPDATE meta.[load]
 SET    status = 'succeeded', finished_at = SYSUTCDATETIME(),
@@ -741,13 +763,17 @@ def _decode_table(table, data):
     return rows
 
 
-def header(git_sha, parser_version, schema_version, rows, compatibility_version=1):
+def header(git_sha, parser_version, schema_version, rows, compatibility_version=1, mechanical_commits=None):
     """compatibility_version: the commit's app/content/COMPATIBILITY (app/manifest.py); a header without one counts
-    as 1."""
-    return {'format': FORMAT, 'git_sha': git_sha, 'parser_version': parser_version,
+    as 1. mechanical_commits: the commit's app/content/.mechanical-commits (app/lastmod.py), whose revisions the load
+    marks `mechanical`; None (a header without it, written by an older loader) leaves the marks as they are."""
+    head = {'format': FORMAT, 'git_sha': git_sha, 'parser_version': parser_version,
             'schema_version': schema_version, 'compatibility_version': compatibility_version,
             'built_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
             'rows': {t: len(r) for t, r in rows.items()}}
+    if mechanical_commits is not None:
+        head['mechanical_commits'] = sorted(mechanical_commits)
+    return head
 
 
 def supported_compatibility():
@@ -1095,9 +1121,11 @@ def require_schema(eng, need=MIN_SCHEMA):
                         'tools/db/migrate.py, then load')
 
 
-def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset()):
+def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset(),
+        mechanical=None):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
-    suppressed: hashes whose pages' text is refused (`without_redacted`).
+    suppressed: hashes whose pages' text is refused (`without_redacted`). mechanical: the commit ids whose revisions
+    are marked mechanical (every other revision is unmarked); None leaves the marks as they are.
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
@@ -1143,6 +1171,10 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
                 n = conn.execute(text(sql), {'lid': load_id}).rowcount
                 if n:
                     say(f'  {name}: {n}')
+            if mechanical is not None:
+                n = conn.execute(text(MARK_MECHANICAL), {'m': json.dumps(sorted(_commit_ids(mechanical)))}).rowcount
+                if n:
+                    say(f'  mark mechanical revisions: {n}')
             if fail_hook:
                 fail_hook(conn)
             conn.execute(text(_FINISH), {'lid': load_id})
@@ -1263,7 +1295,8 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
                 log.warning('warehouse load: %s not loaded: %s', sha[:7], detail)
                 return 'waiting', detail
             t0 = time.perf_counter()
-            row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
+            row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed,
+                      mechanical=head.get('mechanical_commits'))
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
                   f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
         log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)

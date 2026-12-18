@@ -282,7 +282,7 @@ def build(out, cache=None, commit=None, guard=None, root=None):
         sys.exit(EXIT_CHANGED)
     pages = tree_rules.pages_from(files)
     del files, read   # the raw corpus must not stay resident through rendering (the watchdog's budget)
-    problems = tree_rules.check(pages, aliases, courses=tree_rules.code_courses())
+    problems = tree_rules.check(pages, aliases)
     del pages
     if problems:   # recorded like a resource failure: the same content and code fail the same way
         for line in problems[:20]:

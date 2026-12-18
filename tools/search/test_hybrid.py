@@ -168,7 +168,7 @@ if searcher.hybrid:
     one, two = searcher.search(q, limit=20), searcher.search(q, limit=20, offset=20)
     check('pages: the second page continues the first',
           [h['slug'] for h in one['hits'] + two['hits']] == [h['slug'] for h in searcher.search(q, limit=40)['hits']])
-    for sec in ('wiki', 'library'):
+    for sec in ('library',):
         r = searcher.search(q, limit=200, section=sec)
         check(f'section {sec}: every result in it', r['hits'] and all(h['section'] == sec for h in r['hits']))
     check('hits carry snippets and fused scores', all(h['snippet'] is not None and 0 < h['score'] < 0.034

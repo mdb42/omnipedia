@@ -1,6 +1,6 @@
 # Design: the tree migration
 
-Status: draft 4 (2026-12-18; the owner's answers, and what building release 1 showed, #373), after Codex's review of draft 1 (verdict "block as written"; its findings and what
+Status: draft 4 (2026-12-18; the owner's answers, and what building release 1 showed, #373); releases 1 and 2 shipped (#373, #374), release 3 in review with its acceptance run (`docs/reviews/2026-12-18-tree-migration-acceptance.md`); after Codex's review of draft 1 (verdict "block as written"; its findings and what
 became of them are in the last section). Row 6 of `docs/plan.md` 3.1, the mechanical part: Academics and the Library
 become one Library of flat collections, every page has one parent, URLs move to `/library/<slug>`. No prose changes;
 the wording pass waits for the new style guide (`design/library-writing-brief.md`).

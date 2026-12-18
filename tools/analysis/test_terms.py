@@ -59,11 +59,11 @@ class Candidates(unittest.TestCase):
 class Analyze(unittest.TestCase):
     def setUp(self):
         owner = fake_page('inverted-index', '<p>An <strong>inverted index</strong> maps each term to the '
-                          'documents that contain it.</p>', title='The Inverted Index', course='csc-790')
-        linked = fake_page('postings', '<p>Every inverted index stores postings lists.</p>', course='csc-790',
+                          'documents that contain it.</p>', title='The Inverted Index', collection='information-retrieval')
+        linked = fake_page('postings', '<p>Every inverted index stores postings lists.</p>', collection='information-retrieval',
                            links=['inverted-index'])
         unlinked = fake_page('crawling', '<p>Crawled pages feed the inverted indexes of a search engine.</p>',
-                             course='csc-790')
+                             collection='information-retrieval')
         self.d = terms.analyze(FakeCorpus(owner, linked, unlinked))
         self.by_key = {t['key']: t for t in self.d['terms']}
 
