@@ -962,7 +962,6 @@ T49	neat-augmenting-topologies	3	claude-sonnet-5-5-skim
 T49	cppns-and-hyperneat	3	claude-sonnet-5-5-skim
 T49	evolutionary-neural-architecture-search	3	claude-sonnet-5-5-skim
 T49	speciation-in-neat	2	claude-sonnet-5-5-skim
-T49	coevolving-soft-robots-with-neat	2	claude-sonnet-5-5-skim
 T49	neuroevolution	2	claude-sonnet-5-5-skim
 T49	fixed-topology-neuroevolution	1	claude-sonnet-5-5-skim
 T49	cooperative-coevolution	1	claude-sonnet-5-5-skim
@@ -1316,7 +1315,6 @@ T49	neuroevolution	2	claude-sonnet-5-5-full
 T49	fixed-topology-neuroevolution	1	claude-sonnet-5-5-full
 T49	cooperative-coevolution	1	claude-sonnet-5-5-full
 T49	neat-augmenting-topologies	3	claude-sonnet-5-5-full
-T49	coevolving-soft-robots-with-neat	2	claude-sonnet-5-5-full
 T49	evolved-designs-in-engineering	0	claude-sonnet-5-5-full
 T50	one-fifth-success-rule	3	claude-sonnet-5-5-full
 T50	mu-lambda-selection-and-self-adaptation	3	claude-sonnet-5-5-full
@@ -1466,7 +1464,6 @@ T49	cooperative-coevolution	1	mdb
 T49	neuroevolution	2	mdb
 T49	fixed-topology-neuroevolution	1	mdb
 T49	neat-augmenting-topologies	3	mdb
-T49	coevolving-soft-robots-with-neat	3	mdb
 T49	evolved-designs-in-engineering	0	mdb
 T50	one-fifth-success-rule	3	mdb
 T50	selection-pressure-and-premature-convergence	0	mdb
@@ -1561,7 +1558,6 @@ T42	vector-search-on-disk-and-with-filters	1	claude-sonnet-5-5-refresh
 T42	wildcard-queries	0	claude-sonnet-5-5-refresh
 T43	announcing-the-anthropic-economic-index-survey	0	claude-sonnet-5-5-refresh
 T44	binary-independence-model	2	claude-sonnet-5-5-refresh
-T44	goodreads-rating-prediction	2	claude-sonnet-5-5-refresh
 T44	likelihood-function	1	claude-sonnet-5-5-refresh
 T44	model-based-clustering	1	claude-sonnet-5-5-refresh
 T45	benchmarking-vector-indexes	0	claude-sonnet-5-5-refresh

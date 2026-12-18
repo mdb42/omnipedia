@@ -50,26 +50,9 @@
     <h2>Projects</h2>
 
     <section class="portfolio-project">
-        <h3>Sentiment and Search over Goodreads Reviews</h3>
-        <p class="project-meta">Term project with James R. Brown ·
-            <a href="https://github.com/mdb42/goodreads">GitHub repository</a></p>
-        <p>Using the UCSD Book Graph dataset (Wan and McAuley, 2018), we built a Python system with a
-           PyQt6 tool that loads Goodreads data into SQLite and a pipeline that indexes 1.26 million reviews
-           (540,135 distinct terms) for search with the Binary Independence Model. On top of the index we
-           trained a multinomial Naive Bayes classifier to
-           <a href="{{ url_for('wiki_article', slug='goodreads-rating-prediction') }}">predict a review's star
-           rating from its text</a>. On 120,000 reviews it chose the correct rating 61% of the time, against
-           36% for always guessing the most common rating, and 80% of its errors were off by a single star.
-           A <a href="{{ url_for('wiki_article', slug='goodreads-reviewer-clustering') }}">K-means analysis
-           of reviewers</a> separated them into groups that differ mainly in review length, and the most
-           verbose reviewers gave the lowest average ratings.</p>
-    </section>
-
-    <section class="portfolio-project">
         <h3>Homework: Building a Search Engine</h3>
         <p class="project-meta"><a href="https://github.com/mdb42/information-retrieval">GitHub repository</a></p>
-        <p>Four assignments built a search engine from the ground up, and the Goodreads project reused
-           their code:</p>
+        <p>Four assignments built a search engine from the ground up:</p>
         <ul>
             <li><a href="https://github.com/mdb42/information-retrieval/tree/main/HW01">HW01</a>: an inverted index with tokenization and stemming
                 (<a href="{{ url_for('wiki_article', slug='building-an-indexing-pipeline') }}">building an indexing pipeline</a>).</li>

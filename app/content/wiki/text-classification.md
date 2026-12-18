@@ -1,6 +1,6 @@
 ---
 title: Text Classification
-summary: Assigning documents to predefined categories by learning from labeled examples. The classification problem, Naive Bayes and its two event models, feature selection, evaluation with micro- and macro-averaging, vector space classifiers, and experiments on Reuters-21578 and Goodreads reviews.
+summary: Assigning documents to predefined categories by learning from labeled examples. The classification problem, Naive Bayes and its two event models, feature selection, evaluation with micro- and macro-averaging, vector space classifiers, and experiments on Reuters-21578.
 tags: information retrieval, text classification, machine learning
 type: topic
 course: csc-790
@@ -16,7 +16,7 @@ Classification belongs in a retrieval course for three reasons:
 - **It shares retrieval's representations.** Documents are bags of terms built by the same [[text-processing-and-indexing|text processing]] and weighted by the same statistics.
 - **It shares retrieval's probability.** Its first major method, **Naive Bayes**, rests on the same conditional independence assumption as the [[binary-independence-model|Binary Independence Model]]. The two are close relatives: one estimates the probability of relevance, the other the probability of a class.
 
-Here is the route. First we set up the problem and watch a three-word rule hold its own against a learner. Then we build Naive Bayes in its two forms and show why a classifier built on a false assumption still chooses the right class. Next we choose which terms to use and measure how well a classifier does. Then we classify documents by their position in the vector space. Finally we apply classification to ranking itself, learning a ranking function from relevance judgments. One dataset runs through most of the unit: Reuters-21578, the news collection the textbook uses, and above all its category *grain*. The article on learning to rank returns to Cranfield, the collection of the retrieval units, because ranking needs queries with relevance judgments. A final article examines my course project, which used Naive Bayes to predict the star ratings of Goodreads reviews.
+Here is the route. First we set up the problem and watch a three-word rule hold its own against a learner. Then we build Naive Bayes in its two forms and show why a classifier built on a false assumption still chooses the right class. Next we choose which terms to use and measure how well a classifier does. Then we classify documents by their position in the vector space. Finally we apply classification to ranking itself, learning a ranking function from relevance judgments. One dataset runs through most of the unit: Reuters-21578, the news collection the textbook uses, and above all its category *grain*. The article on learning to rank returns to Cranfield, the collection of the retrieval units, because ranking needs queries with relevance judgments.
 
 ## Articles
 
@@ -39,10 +39,6 @@ Here is the route. First we set up the problem and watch a three-word rule hold 
 
 - [[learning-to-rank|Learning to rank]]: a ranking function can be learned from relevance judgments instead of designed. The textbook's two-feature classifier, pointwise, pairwise and listwise training (Ranking SVM, RankNet, LambdaRank, LambdaMART, ListNet), and an experiment on Cranfield in which four learned combinations of eight features barely improve on BM25.
 
-### A project
-
-- [[goodreads-rating-prediction|Predicting star ratings from review text]]: the Goodreads project, its results, and what I would change.
-
 ## Related topics
 
 - [[binary-independence-model|The Binary Independence Model]] shares Naive Bayes's independence assumption and its log odds form.
@@ -52,7 +48,7 @@ Here is the route. First we set up the problem and watch a three-word rule hold 
 
 ## Course materials
 
-The classifier I built with James R. Brown for our term project is in the [Goodreads repository](https://github.com/mdb42/goodreads). The experiments on Reuters were written for this site.
+The experiments on Reuters were written for this site.
 
 ## References
 

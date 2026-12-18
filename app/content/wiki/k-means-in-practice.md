@@ -249,8 +249,6 @@ The last choice is the vectors themselves. K-means uses Euclidean distance, whic
 
 Clustering other kinds of objects, described by features in different units, usually requires **standardizing** each feature. That means subtracting its mean and dividing by its standard deviation, so that each has the same spread. A Gaussian mixture with full covariance matrices needs no such step: [[gaussian-mixture-models|Gaussian Mixture Models]] proves that, from correspondingly transformed starting values, its fit follows any change of units exactly (Theorem 4), so standardizing changes nothing.
 
-The [[goodreads-reviewer-clustering|Goodreads reviewer clustering]] shows what happens otherwise. Its features were average review length, as recorded in the dataset (most likely in characters), with values in the thousands, and three features on scales of a few units to about ten. Length accounted for more than 99.99 percent of the squared distance between the centroids of the two largest clusters, and the clusters became bands of review length.
-
 ## Spherical k-means
 
 TF-IDF vectors are already on one scale, but one more question remains about them. For text, what matters is usually the direction of a document vector, not its length. Standard k-means on unit vectors produces centroids that are shorter than unit length, since the mean of unit vectors pointing in different directions is shorter than any of them.

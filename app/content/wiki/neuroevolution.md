@@ -1,6 +1,6 @@
 ---
 title: Neuroevolution
-summary: Evolving neural networks, from fixed-topology weight evolution to NEAT's growing topologies, speciation, CPPNs and HyperNEAT, and evolutionary architecture search, with a soft-robot project from the course.
+summary: Evolving neural networks, from fixed-topology weight evolution to NEAT's growing topologies, speciation, CPPNs and HyperNEAT, and evolutionary architecture search.
 tags: evolutionary computation, neuroevolution, neural networks, NEAT
 type: topic
 course: csc-742
@@ -17,12 +17,11 @@ More ambitious methods evolve the structure as well: which neurons exist, how th
 
 NeuroEvolution of Augmenting Topologies (NEAT), published by Kenneth Stanley and Risto Miikkulainen in 2002, answered both. It marks every new gene with a historical innovation number, so that crossover can line up matching parts of different networks. It divides the population into species, so that new structure competes mainly within its own niche. And it starts from minimal networks and adds structure by mutation, so that networks grow only as far as selection rewards.
 
-The topic runs in four steps:
+The topic runs in three steps:
 
 1. weights alone: a fixed network, and what goes wrong when two good networks are crossed;
 2. structure: NEAT's genome, its markings and its species;
-3. scale: CPPNs and HyperNEAT, which encode a large network as a function of the geometry of its neurons, and evolutionary search for deep image-recognition architectures;
-4. the course's final project, NEAT evolving the bodies and controllers of simulated soft robots.
+3. scale: CPPNs and HyperNEAT, which encode a large network as a function of the geometry of its neurons, and evolutionary search for deep image-recognition architectures.
 
 XOR runs through the first three articles, with one fitness, $(4 - \sum \lvert \text{error} \rvert)^2$, so a hand-built network, a from-scratch NEAT and its speciation experiments can be compared directly. All of them meet the same fitness trap at 9.
 
@@ -38,10 +37,6 @@ XOR runs through the first three articles, with one fitness, $(4 - \sum \lvert \
 
 - [[cppns-and-hyperneat|CPPNs and HyperNEAT]]: a small evolved network states a rule once and expands it into the connections of a much larger one. Pattern-producing networks and the regularities they produce, HyperNEAT's substrates with one CPPN queried at five resolutions, and what a bias toward regularity costs.
 - [[evolutionary-neural-architecture-search|Evolutionary neural architecture search]]: when gradient descent trains the weights, evolution can design the architecture, and on a table of trained cells it beats random search. Regularized (aging) evolution against reinforcement-learning search, weight sharing, random-search baselines, an aging experiment on NAS-Bench-101, and population-based training.
-
-### From my course work
-
-- [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]]: the body evolves along with its controller, and single runs show that the system works without ranking its parts. The course's final project, a from-scratch NEAT that evolved voxel bodies and their controllers in EvoGym, presented as a single-run case study with the design of a controlled follow-up.
 
 ## Related topics
 

@@ -155,7 +155,7 @@ One such robot was fabricated and assembled, and its performance was confirmed w
 
 A voxel representation is a three-dimensional grid in which each cell is empty or holds one of a few materials. It makes soft bodies easy to encode and simulate. Cheney, MacCurdy, Clune and Lipson (2013) evolved such robots with four materials, two passive and two that expand and contract periodically in opposite phase. Each body was encoded with a [[cppns-and-hyperneat|compositional pattern-producing network]] evolved by [[neat-augmenting-topologies|NEAT]]. Selected for locomotion speed, CPPN-encoded robots moved faster than robots evolved with a direct voxel-by-voxel encoding, and their shapes looked more natural. Performance also rose as more materials were made available. Actuation was fixed by the material; only the body evolved.
 
-Evolution Gym, or EvoGym (Bhatia et al., 2021), made voxel robots a standard benchmark. Its robots are two-dimensional grids of five kinds of voxel, simulated as mass-spring systems, on more than 30 locomotion and manipulation tasks. Its baselines pair a body optimizer with reinforcement learning that trains a controller for each proposed body. The course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], used EvoGym's simplest walking task, and that article describes the benchmark and its baselines in detail.
+Evolution Gym, or EvoGym (Bhatia et al., 2021), made voxel robots a standard benchmark. Its robots are two-dimensional grids of five kinds of voxel, simulated as mass-spring systems, on more than 30 locomotion and manipulation tasks. Its baselines pair a body optimizer with reinforcement learning that trains a controller for each proposed body.
 
 ## Reconfigurable organisms built from cells
 
@@ -181,7 +181,7 @@ The organisms have no nervous system, and the transfer was demonstrated for at l
 
 Sims's creatures, the voxel robots and the xenobots all had bodies that evolved. Why is evolving a body and its controller together harder than evolving either alone? The two are coupled. A controller is tuned to the body it was evaluated with, so most mutations to the body make the robot worse until the controller readapts. Selection removes the changed bodies before that can happen.
 
-Cheney, Bongard, SunSpiral and Lipson (2018) argued that this coupling is a main reason body-brain co-optimization stalls in early local optima. They proposed **morphological innovation protection**, which [[coevolving-soft-robots-with-neat|the course project article]] also describes: temporarily reducing the selection pressure on individuals whose bodies have just changed, giving subsequent controller mutations time to readapt. They reported three effects:
+Cheney, Bongard, SunSpiral and Lipson (2018) argued that this coupling is a main reason body-brain co-optimization stalls in early local optima. They proposed **morphological innovation protection**: temporarily reducing the selection pressure on individuals whose bodies have just changed, giving subsequent controller mutations time to readapt. They reported three effects:
 
 - it helped avoid local optima;
 - it converged to similar highly fit body plans from widely varying initial conditions;

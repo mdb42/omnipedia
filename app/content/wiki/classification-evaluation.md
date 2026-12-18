@@ -126,13 +126,13 @@ A single accuracy figure would show none of this.
 
 In a one-of problem the micro average adds nothing to accuracy. Every misclassified story is one false positive, for the class it was given, and one false negative, for its true class. So the pooled counts have $\mathrm{FP} = \mathrm{FN}$, and micro-averaged precision, recall and F1 all equal accuracy. Problem 1 below gives the proof. Here the matrix has 2,085 stories on its diagonal and 105 off it, so all four are $2{,}085/2{,}190 = 0.952$. That is why multiclass results are reported as accuracy and macro-averaged F1.
 
-For ordered classes, such as ratings from one to five stars, the confusion matrix reveals something accuracy hides. Predicting four stars for a five-star review is a smaller error than predicting one star, but accuracy counts both as simply wrong. Measures that account for distance, such as mean absolute error or weighted kappa, suit such problems better. The [[goodreads-rating-prediction|Goodreads project]] is an example.
+For ordered classes, such as ratings from one to five stars, the confusion matrix reveals something accuracy hides. Predicting four stars for a five-star review is a smaller error than predicting one star, but accuracy counts both as simply wrong. Measures that account for distance, such as mean absolute error or weighted kappa, suit such problems better.
 
 ## Baselines
 
 An accuracy of 0.952 sounds high, and it is high compared with the 0.495 of always predicting *earn*. A score means little without such a point of comparison. Useful baselines include:
 
-- **The majority class**, always predicting the most common class. For skewed multiclass problems this can be strong. In the [[goodreads-rating-prediction|Goodreads project]], 36.1 percent of reviews have four stars, so always predicting four stars is 36.1 percent accurate. On the single-label Reuters problem above it is 49.5 percent.
+- **The majority class**, always predicting the most common class. For skewed multiclass problems this can be strong. On the single-label Reuters problem above it is 49.5 percent.
 - **Chance**, predicting classes at random. For five equally likely classes, chance accuracy is 20 percent. This is the right comparison only when the classes are roughly balanced. When they are not, the majority-class baseline is the honest one.
 - **A simple standard method**, such as Naive Bayes, which any more elaborate method should be shown to beat.
 - **A hand-written rule**, where one is easy to write. For *grain*, the rule "the story contains *grain*, *wheat*, or *corn*" has F1 0.844 on the test stories, better than Naive Bayes at its default threshold (see [[text-classification-problem|the text classification problem]]).

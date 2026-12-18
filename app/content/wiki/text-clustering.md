@@ -1,6 +1,6 @@
 ---
 title: Text Clustering
-summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the k-means algorithm and why it converges, initialization, cluster labels and choosing K, model-based clustering with the EM algorithm, measuring cluster quality with purity, NMI, and the Rand index, hierarchical clustering, and clustering Goodreads reviewers.
+summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the k-means algorithm and why it converges, initialization, cluster labels and choosing K, model-based clustering with the EM algorithm, measuring cluster quality with purity, NMI, and the Rand index, and hierarchical clustering.
 tags: information retrieval, clustering, unsupervised learning, k-means
 type: topic
 course: csc-790
@@ -18,7 +18,7 @@ Clustering serves retrieval in several ways:
 
 All of these rest on the **cluster hypothesis**: documents similar to each other tend to be relevant to the same needs.
 
-Here is the route. First we test the cluster hypothesis on the relevance judgments of the Cranfield collection. Then we build **k-means**, the central algorithm, and trace it by hand on six points. Next we face the decisions k-means leaves open (where to start, how many clusters, which vectors) and name the clusters it finds. Then we replace centroids with probability distributions, fit them with the EM algorithm, and recover k-means as a limit. After that we establish how to tell whether a clustering is any good. Finally we build a tree of clusters instead of a flat set. Two datasets run through the unit: Cranfield for the hypothesis, and six categories of Reuters-21578 news stories for every experiment after it. A final article examines the reviewer clustering from my course project.
+Here is the route. First we test the cluster hypothesis on the relevance judgments of the Cranfield collection. Then we build **k-means**, the central algorithm, and trace it by hand on six points. Next we face the decisions k-means leaves open (where to start, how many clusters, which vectors) and name the clusters it finds. Then we replace centroids with probability distributions, fit them with the EM algorithm, and recover k-means as a limit. After that we establish how to tell whether a clustering is any good. Finally we build a tree of clusters instead of a flat set. Two datasets run through the unit: Cranfield for the hypothesis, and six categories of Reuters-21578 news stories for every experiment after it.
 
 ## Articles
 
@@ -39,10 +39,6 @@ Here is the route. First we test the cluster hypothesis on the relevance judgmen
 - [[hierarchical-clustering|Hierarchical clustering]]: a tree of clusters in place of a fixed number, built by repeatedly merging the two closest clusters. Agglomerative clustering traced by hand under single, complete, average, and centroid linkage, dendrograms and where to cut them, chaining and outliers, divisive clustering, and a comparison with k-means on 30 samples of Reuters stories.
 - [[hac-linkage-properties|Linkage properties of agglomerative clustering]]: the behavior of a hierarchical clustering follows from how its linkage updates distances after a merge. The update rules, the proof that merge heights never decrease, the group-average vector-sum formula, centroid inversions, single linkage as a minimum spanning tree, the priority-queue algorithm and best-merge persistence.
 
-### A project
-
-- [[goodreads-reviewer-clustering|Clustering Goodreads reviewers]]: the reviewer features, the five clusters, and how review length shaped them.
-
 ## Related topics
 
 - [[text-classification|Text classification]] solves the supervised version of the same problem.
@@ -52,7 +48,7 @@ Here is the route. First we test the cluster hypothesis on the relevance judgmen
 
 ## Course materials
 
-The reviewer clustering in our term project, written by my partner James R. Brown, is in the [Goodreads repository](https://github.com/mdb42/goodreads). The experiments on Reuters and Cranfield were written for this site.
+The experiments on Reuters and Cranfield were written for this site.
 
 ## References
 

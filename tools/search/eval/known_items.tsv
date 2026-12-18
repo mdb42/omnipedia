@@ -153,7 +153,6 @@ K148	held	wiki	wiki:csc-790	crawler-politeness	crawler rate limits, Robots Exclu
 K149	held	wiki	wiki:csc-790	document-delineation	character encodings, language identification, what counts as one document
 K150	tune	wiki	wiki:csc-790	document-similarity	all-pairs cosine similarity is quadratic, sparse matrices, Reuters assignment
 K151	held	wiki	wiki:csc-790	evaluating-topic-models	perplexity vs NPMI coherence for choosing the number of topics
-K152	tune	wiki	wiki:csc-790	goodreads-reviewer-clustering	book review site users grouped by k-means, review length shaped the clusters
 K153	tune	wiki	wiki:csc-790	how-web-search-answers-a-query	query intent, rewriting, candidate retrieval, ranking signals, results page
 K154	tune	wiki	wiki:csc-790	k-means	assignment and update steps, residual sum of squares, convergence proof
 K155	held	wiki	wiki:csc-790	k-means-in-practice	k-means++ seeding, restarts, choosing K, spherical clustering

@@ -1498,7 +1498,6 @@ T44	naive bayes for classifying text	classification-evaluation	Evaluating Classi
 T44	naive bayes for classifying text	introduction-to-supervised-learning	Introduction to Supervised Learning	library	article	baseline:5,dense-minilm:14,hybrid-rrf:8
 T44	naive bayes for classifying text	text-classification-problem	The Text Classification Problem	wiki	article	baseline:7,dense-minilm:3,hybrid-rrf:5
 T44	naive bayes for classifying text	binary-classification-metrics	Binary Classification Metrics	library	article	baseline:8
-T44	naive bayes for classifying text	goodreads-rating-prediction	Predicting Star Ratings from Review Text	wiki	article	baseline:9,dense-minilm:13,hybrid-rrf:9
 T44	naive bayes for classifying text	feature-selection	Feature Selection	wiki	article	baseline:10,dense-minilm:8,hybrid-rrf:7
 T44	naive bayes for classifying text	classification-loss-functions	Loss Functions for Classification	library	article	baseline:11
 T44	naive bayes for classifying text	data-science	Data Science	library	topic	baseline:13,dense-minilm:17,hybrid-rrf:10
@@ -1658,7 +1657,6 @@ T48	optimizing several conflicting objectives at once	the-hot-mess-of-ai	The Hot
 T48	optimizing several conflicting objectives at once	assembling-the-context	Assembling the Context	library	article	dense-minilm:14
 T49	evolving neural network structure as well as weights	neuroevolution	Neuroevolution	wiki	topic	baseline:1,dense-minilm:2,hybrid-rrf:2
 T49	evolving neural network structure as well as weights	fixed-topology-neuroevolution	Evolving Neural Network Weights	wiki	article	baseline:2,dense-minilm:1,hybrid-rrf:1
-T49	evolving neural network structure as well as weights	coevolving-soft-robots-with-neat	Coevolving Soft Robots with NEAT	wiki	article	baseline:4,dense-minilm:20,hybrid-rrf:11
 T49	evolving neural network structure as well as weights	cppns-and-hyperneat	CPPNs and HyperNEAT	wiki	article	baseline:3,dense-minilm:7,hybrid-rrf:4
 T49	evolving neural network structure as well as weights	evolutionary-neural-architecture-search	Evolutionary Neural Architecture Search	wiki	article	baseline:6,dense-minilm:6,hybrid-rrf:5
 T49	evolving neural network structure as well as weights	neat-augmenting-topologies	NEAT: NeuroEvolution of Augmenting Topologies	wiki	article	baseline:5,dense-minilm:3,hybrid-rrf:3

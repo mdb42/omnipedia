@@ -216,7 +216,7 @@ Two other limits follow from the design:
 
 ## Related ideas
 
-A CPPN is an evolved function of coordinates, much as a [[program-trees-in-genetic-programming|genetic program]] is an evolved expression. The difference is that the CPPN is a graph of weighted sums and canonical functions, and it is grown by NEAT. Searching for variety rather than for one objective, as Picbreeder's users did, is the subject of [[map-elites-and-novelty-search|MAP-Elites and novelty search]]. The course's [[coevolving-soft-robots-with-neat|soft-robot project]] encoded its 5 by 5 voxel bodies directly, voxel by voxel, alongside NEAT controllers. [[evolutionary-robotics|Evolutionary robotics]] covers the wider field of evolving bodies and controllers.
+A CPPN is an evolved function of coordinates, much as a [[program-trees-in-genetic-programming|genetic program]] is an evolved expression. The difference is that the CPPN is a graph of weighted sums and canonical functions, and it is grown by NEAT. Searching for variety rather than for one objective, as Picbreeder's users did, is the subject of [[map-elites-and-novelty-search|MAP-Elites and novelty search]]. [[evolutionary-robotics|Evolutionary robotics]] covers the wider field of evolving bodies and controllers.
 
 ## What we have learned
 
