@@ -14,6 +14,7 @@ disagree.
 | `design/review-process.md` | Review by claims, measured review, editing stages | design, not scheduled |
 | `design/warehouse-schema.md` | The Azure SQL warehouse: decisions and as-built notes | built (migrations 0001-0008) |
 | `design/bibliography.md` | The bibliography engine | built; to-dos in `plan.md` |
+| `design/library-writing-brief.md` | How the one Library should be written: decisions, questions, specimens, shared readings for the debate | open for debate |
 | `design/intake.md` | Weekly digest of new work scored against the library | draft 1; phases 1-2 can run now |
 | **guides/** | | |
 | `guides/wiki-style-guide.md` | How pages are written | in force |
