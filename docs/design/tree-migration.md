@@ -1,6 +1,6 @@
 # Design: the tree migration
 
-Status: draft 2 (2026-12-18), after Codex's review of draft 1 (verdict "block as written"; its findings and what
+Status: draft 3 (2026-12-18; the owner's answers to draft 2's questions), after Codex's review of draft 1 (verdict "block as written"; its findings and what
 became of them are in the last section). Row 6 of `docs/plan.md` 3.1, the mechanical part: Academics and the Library
 become one Library of flat collections, every page has one parent, URLs move to `/library/<slug>`. No prose changes;
 the wording pass waits for the new style guide (`design/library-writing-brief.md`).
@@ -23,7 +23,13 @@ the wording pass waits for the new style guide (`design/library-writing-brief.md
   | `evolutionary-computation` | new page; CSC 742's nine topic pages |
   | `language-models` | new page; `language-models-from-scratch` stays, with its slug, uid and reviews, as its first unit |
   | `data-science`, `anthropic-research` | unchanged |
-  | `about-this-site` (owner to confirm) | new page; `how-this-search-works`, `how-the-content-analysis-tools-work` |
+  | `about-this-site` (unlisted) | new page; `how-this-search-works`, `how-the-content-analysis-tools-work`, later pages on how the site works |
+
+  **Unlisted collections** (owner, 2026-12-18): `listed: false` on a collection page keeps it off the collections
+  on `/library` and out of the per-collection tables on the home page and `/stats`. Everything else treats it as a
+  collection: its pages have a parent and a breadcrumb, are searched, are in the sitemap and `llms.txt`, and
+  `/api/browse` lists it with `"listed": false`. Its pages are reached from the site features they describe and from
+  the About page. The tree validator allows `listed` only on roots, with the value `false`.
 
   No slug is renamed, so no new alias is needed; none of the new slugs is in `pages.lock.json` (checked). ENG 684 is
   retired. Course units come first in each merged collection, in the outline's order; ordering by subject is a later
@@ -135,11 +141,13 @@ release 3 is merged; the results go into `docs/reviews/` with the PR. Each is pe
 | Reviews and history | per page: verdicts, changed-since-review, revision matches, dates and counts, on the site and in the warehouse after a real load |
 | Provenance | suppress a collection, a unit, an article and a renamed page in turn: own page 410, dependents 503, APIs and search held, warehouse scrubbed, across a generation swap |
 
-## Open questions for the owner
+## Decided by the owner (2026-12-18)
 
-1. `about-this-site` as a collection for the pages about how the site works, or another home for those two pages?
-2. `language-models` as the collection, with Karpathy's walkthrough as its first unit, ready for the Neural LMs units?
-3. `evolutionary-computation` (the field's name) rather than "Evolutionary Computing" (the course's)?
+1. `about-this-site` is a collection, unlisted (above): the site's pages about itself in one place, not beside the
+   subject collections.
+2. `language-models` is the collection; Karpathy's walkthrough (`language-models-from-scratch`) is its first unit,
+   ready for the Neural LMs units.
+3. `evolutionary-computation`, the field's name.
 
 ## Review of draft 1 (Codex, 2026-12-18) and what changed
 
