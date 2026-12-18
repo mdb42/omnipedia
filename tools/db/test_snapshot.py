@@ -562,6 +562,15 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(self.ran[0][1], 'test parser s2')
         self.assertEqual(self.suppressed, {'aa' * 32, 'bb' * 32})
 
+    def test_failures_counted_again_for_the_key_read_under_the_lock(self):
+        """The key read under the lock (s2) has used up its attempts though the early one (s1) had not: gave up."""
+        records = iter([(1, frozenset()), (2, frozenset(['bb' * 32]))])
+        with mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None:
+                               (9, 0, WL.MAX_ATTEMPTS if pv.endswith(' s2') else 0)):
+            (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'gave up')
+        self.assertEqual(self.ran, [])
+
     def test_suppression_version_of(self):
         self.assertEqual(WL.suppression_version_of(WL.keyed('p' * 70, 12)), 12)
         self.assertEqual(WL.suppression_version_of('load abc wiki def bib 123'), 0)
@@ -653,6 +662,100 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(self.ran, [])
 
 
+class _Result:
+    def __init__(self, value=None, rows=()):
+        self.value, self.rows, self.rowcount = value, list(rows), 0
+
+    def scalar(self):
+        return self.value
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+class _Conn:
+    """A connection that records its statements and answers the few the load's checks ask."""
+
+    def __init__(self, engine, transaction):
+        self.engine, self.transaction = engine, transaction
+
+    def execute(self, clause, params=None):
+        sql = str(clause)
+        self.engine.log.append((self.transaction, sql))
+        if 'SELECT DISTINCT parser_version' in sql:
+            return _Result(rows=[(v,) for v in self.engine.succeeded()])
+        if 'INSERT INTO meta.[load]' in sql:
+            return _Result(41)
+        return _Result(0)
+
+
+class _Engine:
+    def __init__(self, succeeded):
+        self.succeeded, self.log, self.transactions = succeeded, [], 0
+
+    @contextlib.contextmanager
+    def begin(self):
+        self.transactions += 1
+        yield _Conn(self, self.transactions)
+
+    @contextlib.contextmanager
+    def connect(self):
+        yield _Conn(self, 0)
+
+
+class LockLoss(unittest.TestCase):
+    def test_a_load_overtaken_after_its_early_check_changes_nothing(self):
+        """Codex's third pass on #374: load A (suppression s1) passes the early floor check; its session lock's
+        connection is lost and load B commits under s2; A then takes the write lock. The floor is read again in
+        A's reconciling transaction, after write_lock, and A stops there: no SCRUB or APPLY statement runs, and the
+        failure is recorded."""
+        succeeded = [['load x s1']]                       # what meta.[load] holds as each read happens
+        eng = _Engine(lambda: succeeded[0])
+        order = []
+
+        def write_lock(conn):
+            order.append('write lock')
+            succeeded[0] = ['load x s1', 'load x s2']    # B committed while A had no lock
+
+        def boom(*a):
+            raise AssertionError('no change may be applied')
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: order.append('stage')), \
+                mock.patch.object(WL, 'write_lock', write_lock), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: order.append('still ours')), \
+                mock.patch.object(WL, 'check_imports', boom):
+            with self.assertRaises(WL.StaleSuppression):
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+        self.assertEqual(order, ['stage', 'write lock', 'still ours'])
+        sqls = [sql for _, sql in eng.log]
+        for name, sql in WL.APPLY + WL.SCRUB:
+            self.assertNotIn(sql, sqls, name)
+        self.assertTrue(any("status = 'failed'" in sql for sql in sqls))
+        floor_reads = [t for t, sql in eng.log if 'SELECT DISTINCT parser_version' in sql]
+        self.assertEqual(len(floor_reads), 2)            # early (outside a transaction) and in the reconciliation
+        self.assertEqual(floor_reads[0], 0)
+        reconcile = max(t for t, sql in eng.log if t)   # the transaction the write lock was taken in
+        self.assertIn(floor_reads[1], (reconcile - 1, reconcile))   # before the failure is recorded
+
+    def test_the_same_order_without_an_overtaking_load_applies(self):
+        eng = _Engine(lambda: ['load x s1'])
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: None), \
+                mock.patch.object(WL, 'write_lock', lambda c: None), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                mock.patch.object(WL, 'check_imports', lambda *a: None):
+            try:
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+            except Exception:   # noqa: BLE001 - the fake cannot answer the final SELECT; the APPLY ran before it
+                pass
+        sqls = [sql for _, sql in eng.log]
+        self.assertIn(WL.APPLY[0][1], sqls)
+
+
 class Startup(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -718,6 +821,13 @@ class Startup(unittest.TestCase):
                 WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
             self.assertEqual((len(seen), slept), (4, [1, 2, 3]))         # every wait used, then given up
             self.assertIn('stayed unreachable', cm.output[-1])
+            seen.clear(), slept.clear()
+            results[:] = [('waiting', 'suppression version 1 is below 2')] * 4
+            with self.assertLogs(WL.log, logging.WARNING) as cm:
+                WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
+            self.assertEqual((len(seen), slept), (4, [1, 2, 3]))
+            self.assertNotIn('unreachable', cm.output[-1])                 # the real outcome, not a guess
+            self.assertIn('still waiting (suppression version 1 is below 2)', cm.output[-1])
             for status in ('failed', 'busy', 'gave up', 'schema behind', 'already loaded', 'incompatible'):
                 seen.clear(), slept.clear()
                 results[:] = [(status, None)]

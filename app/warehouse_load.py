@@ -1051,17 +1051,33 @@ def suppression_version_of(parser_version):
     return int(m.group(1)) if m else 0
 
 
+def _floor(conn):
+    from sqlalchemy import text
+    versions = conn.execute(text("SELECT DISTINCT parser_version FROM meta.[load] WHERE status = 'succeeded'"))
+    return max((suppression_version_of(v) for (v,) in versions), default=0)
+
+
 def suppression_floor(eng):
     """The highest suppression version any successful load applied: the record only grows, so a load under a lower
     version would apply a stale set and could bring back the text of a page a later load scrubbed."""
-    from sqlalchemy import text
     with eng.connect() as conn:
-        versions = conn.execute(text("SELECT DISTINCT parser_version FROM meta.[load] WHERE status = 'succeeded'"))
-        return max((suppression_version_of(v) for (v,) in versions), default=0)
+        return _floor(conn)
 
 
 class StaleSuppression(LoadError):
-    """Raised before a load is recorded when its suppression version is below one a successful load applied."""
+    """A load whose suppression version is below one a successful load applied: refused before it is recorded, or,
+    if a newer load overtook it after that (its session lock lost), inside its reconciling transaction before it
+    changes anything."""
+
+
+def check_suppression_floor(conn, parser_version):
+    """Raise StaleSuppression unless the load's suppression version (`keyed`) is at least the floor, read on `conn`.
+    run() calls it twice: early, and again inside the reconciling transaction once the write lock is held, where no
+    other load can commit in between; the session lock alone does not guarantee that (its connection can be lost)."""
+    have, floor = suppression_version_of(parser_version), _floor(conn)
+    if have < floor:
+        raise StaleSuppression(f'its suppression version {have} is below {floor}, which a successful load already '
+                               'applied; read the suppression record again')
 
 
 def schema_of(eng):
@@ -1085,10 +1101,8 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
-    floor = suppression_floor(eng)       # under the caller's lock, before anything is recorded
-    if suppression_version_of(parser_version) < floor:
-        raise StaleSuppression(f'its suppression version {suppression_version_of(parser_version)} is below {floor}, '
-                               'which a successful load already applied; read the suppression record again')
+    with eng.connect() as conn:          # under the caller's lock, before anything is recorded
+        check_suppression_floor(conn, parser_version)
     close_abandoned(eng)
     with eng.begin() as conn:
         load_id = conn.execute(text(
@@ -1108,6 +1122,7 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         with eng.begin() as conn:
             write_lock(conn)
             check_still_ours(conn, load_id, rows)
+            check_suppression_floor(conn, parser_version)   # again, now that no other load can commit
             check_imports(conn, rows, allow_mass_retire)
             active = conn.execute(text(
                 "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
@@ -1233,8 +1248,13 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             except SuppressionUnknown as e:
                 return 'waiting', str(e)
             pv = keyed(head['parser_version'], version)
-            if _state(eng, sha, pv)[1]:      # another worker finished it while this one waited
+            _, done, bad = _state(eng, sha, pv)
+            if done:                         # another worker finished it while this one waited
                 return 'already loaded', None
+            if bad >= MAX_ATTEMPTS:          # counted again for the key read under the lock
+                detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
+                log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
+                return 'gave up', detail
             floor = suppression_floor(eng)
             if version < floor:
                 detail = f'suppression version {version} is below {floor}, which a successful load applied'
@@ -1287,12 +1307,13 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
         return
     try:
         for delay in (*delays, None):
-            status, _ = autoload(eng, path, on_success, suppression=suppression)
+            status, detail = autoload(eng, path, on_success, suppression=suppression)
             if status not in RETRIED:
                 break
             if delay is None:
-                log.warning('warehouse load: the database stayed unreachable; left to the next restart '
-                            'or tools/db/load.py')
+                why = ('the database stayed unreachable' if status == 'unreachable'
+                       else f'still {status} ({detail})')
+                log.warning('warehouse load: %s; left to the next restart or tools/db/load.py', why)
                 break
             sleep(delay)
     finally:
