@@ -64,7 +64,7 @@ for the owner's own work. Commits before this date have no trailers; history bui
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
-    Follow `docs/guides/wiki-style-guide.md`. Write topics in course order, one at a time. Audit each
+    Follow `docs/guides/style-guide.md` (draft 1; its open items are in `style-guide-decisions.md`). Write topics in course order, one at a time. Audit each
     new topic with `docs/guides/citation-audit.md` before it ships.
     CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
