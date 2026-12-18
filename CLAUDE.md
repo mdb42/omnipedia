@@ -108,11 +108,16 @@ for the owner's own work. Commits before this date have no trailers; history bui
     Tests: `tools/test_mcp.py`.
   - Review status (`app/review_status.py`, built at startup): per page, the kinds of review it has had (strongest
     first: verified, source-checked, second-opinion, citations, editorial), when, whether the text changed since
-    the latest ledger row (its `content_sha256` against the file; null without a hash), the revision count and first
+    the latest ledger row (its `review_sha256` against the file's review hash when both exist, else its
+    `content_sha256` against the file; null without a hash), the revision count and first
     commit date (`app/content/.revisions.json`, gitignored, written by `app/lastmod.py` with the dates; renames
     followed), and a one-line `summary`. Served as `review` in `/api/page` (full and `?outline=1`), in the MCP
     `fetch` and `page_outline` results, and as one line under each article. Missing files give null fields,
-    never a failed startup. Tests: `tools/test_review_status.py`.
+    never a failed startup. The review hash (`review_sha256` there) is the SHA-256 of the file (CRLF as LF) without
+    the frontmatter lines `topic`, `parent`, `course` and `order` (none for a malformed or empty block, a line break
+    other than `\n` in it, or duplicate keys), so
+    moving a page in the tree is not a change; the source hash (`content_sha256`, the whole file) keeps its meaning
+    everywhere else (suppression, store, warehouse identity). Tests: `tools/test_review_status.py`.
   - Crawlers and agents (`app/crawlers.py`): `/robots.txt` (all welcome; search, API and bulk files
     disallowed), `/sitemap.xml` (every public page and indexable work, `<lastmod>` from git dates that
     `app/lastmod.py` writes to the gitignored `app/content/.lastmod.json` in CI and deploy; no file, no
@@ -240,7 +245,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     is keyed by commit and parser version plus the suppression version (` s<N>`), and refuses the text of redacted
     pages: left out of snapshots, page row blanked, and its derived rows (and works nothing else cites) scrubbed by
     `SCRUB` even after a fix commit removed the page; `load.py` uses the git mirror, united with the blob record when
-    STORE_SAS_URL or STORE_DIR is set, or `--suppressed FILE`. Migrations are never applied
+    STORE_SAS_URL or STORE_DIR is set, or `--suppressed FILE`. Pages, revisions and ledger rows carry the review hash
+    beside the source hash (0009); `review.page_review_status` and the reviewed-revision match compare review hashes
+    when both sides have one, else source hashes; triggers clear a review hash that an older loader leaves stale, and
+    the loader needs schema 0009 whatever the commit (`WL.MIN_SCHEMA`). Migrations are never applied
     automatically: run `migrate.py` by hand, then the next deploy (or `load.py`) loads. Locally `load.py`
     still parses and applies in one command; `--from-snapshot FILE` applies a snapshot. Every page has a uid in
     `app/content/pages.lock.json`: after adding pages run `python tools/db/update_page_lock.py` (CI checks
@@ -258,7 +266,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     (`-m tools.analysis ledger add ...`). Every pass name must first be defined in the pass registry
     `docs/review-passes.tsv` (pass, kind, checks, since, source; one kind per pass, the strongest the evidence
     supports, `editorial` with "scope not recorded" when unknown; a `pass@reviewer` row overrides a pass for one
-    reviewer's rows); `ledger add` refuses an undefined pass. Lint's `opening-length` warns when a page's first
+    reviewer's rows); `ledger add` refuses an undefined pass and writes both hashes (`content_sha256`,
+    `review_sha256`); `python -m tools.analysis.rehash_ledger` backfills `review_sha256` from git history. Lint's `opening-length` warns when a page's first
     body paragraph passes 130 words (math spans count as one); a warning, not a CI failure.
   - `tools/vllm/` — a vLLM server in WSL (Ubuntu, `~/venvs/vllm`) for generation-only experiments, with pinned
     models (`models.json`); `run.py` starts it from Windows under the shared GPU lock. Clients use `127.0.0.1`,

@@ -126,7 +126,7 @@ class RoundTrip(unittest.TestCase):
             @contextlib.contextmanager
             def lock(*a):
                 yield True
-            with mock.patch.object(WL, 'applock', lock), \
+            with mock.patch.object(WL, 'applock', lock), mock.patch.object(WL, 'require_schema', lambda *a: None), \
                     mock.patch.object(WL, 'run', lambda *a, **k: calls.append((a, k))), \
                     mock.patch.dict(os.environ, {}, clear=True):
                 load._locked_run(object(), 'c' * 40, 'parser 1', None, False, None, print, repo=Path(d))
@@ -165,7 +165,7 @@ class RoundTrip(unittest.TestCase):
         sha = self.repo.git('rev-parse', 'HEAD').decode().strip()
         self.assertEqual(self.head['git_sha'], sha)
         self.assertEqual(self.head['parser_version'], load.parser_version())
-        self.assertEqual(self.head['schema_version'], 0)        # the test repository has no migrations
+        self.assertEqual(self.head['schema_version'], WL.MIN_SCHEMA)   # no migrations here: the loader's own
         self.assertEqual(self.head['compatibility_version'], 1)  # no app/content/COMPATIBILITY: 1
         self.assertEqual(self.head['rows'], {t: len(r) for t, r in self.rows.items()})
 
@@ -344,6 +344,99 @@ class FakeLock:
         yield self.got
 
 
+class ReviewHash(unittest.TestCase):
+    """Release 2 of docs/design/tree-migration.md: the review hash is staged for every page and every revision,
+    beside the unchanged source hash, and the ledger's review_sha256 column is parsed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = T.base_repo()
+        cls.RS = load._app_module('review_status')[0]
+        alpha = cls.repo.root / 'app' / 'content' / 'wiki' / 'alpha.md'
+        cls.v1 = alpha.read_bytes()
+        cls.repo.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', topic='topic-page', order='2')
+        cls.repo.commit('Move alpha in the tree only')
+        cls.v2 = alpha.read_bytes()
+        rh = cls.RS.review_sha256
+        T.write_ledger(cls.repo, [
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes',
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + load.hashlib.sha256(cls.v1).hexdigest(),
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + load.hashlib.sha256(cls.v1).hexdigest()
+            + '\t' + rh(cls.v1)], header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        cls.repo.commit('Ledger')
+        cls.head, cls.rows = load.build_snapshot(cls.repo.root, 'HEAD', say=lambda *a: None)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.repo.close()
+
+    def col(self, table, name):
+        return WL._STAGE_COLUMNS[table].index(name)
+
+    def test_pages_and_revisions_carry_both_hashes(self):
+        self.assertNotEqual(self.v1, self.v2)
+        self.assertEqual(self.RS.review_sha256(self.v1), self.RS.review_sha256(self.v2))
+        page = next(r for r in self.rows['stage.page'] if r[self.col('stage.page', 'slug')] == 'alpha')
+        self.assertEqual(page[self.col('stage.page', 'content_sha256')], load.hashlib.sha256(self.v2).digest())
+        self.assertEqual(page[self.col('stage.page', 'review_sha256')].hex(), self.RS.review_sha256(self.v2))
+        uid = page[self.col('stage.page', 'page_uid')]
+        revs = [r for r in self.rows['stage.page_revision'] if r[0] == uid]
+        self.assertEqual(len(revs), 2)
+        c, h = self.col('stage.page_revision', 'content_sha256'), self.col('stage.page_revision', 'review_sha256')
+        self.assertEqual(len({r[c] for r in revs}), 2)          # two source hashes ...
+        self.assertEqual({r[h].hex() for r in revs}, {self.RS.review_sha256(self.v1)})   # ... one review hash
+        for table in ('stage.page', 'stage.page_revision'):     # every page here has a review hash
+            self.assertTrue(all(isinstance(r[self.col(table, 'review_sha256')], bytes) for r in self.rows[table]))
+
+    def test_ledger_rows_of_every_width(self):
+        i = self.col('stage.ledger', 'recorded_review_sha256')
+        c = self.col('stage.ledger', 'recorded_content_sha256')
+        got = [(r[c] is not None, r[i]) for r in self.rows['stage.ledger']]
+        self.assertEqual(got, [(False, None), (True, None), (True, bytes.fromhex(self.RS.review_sha256(self.v1)))])
+
+    def test_a_snapshot_round_trips_the_new_columns(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 's.json.gz'
+            WL.write_snapshot(path, self.head, self.rows)
+            self.assertEqual(WL.read_snapshot(path)[1], self.rows)
+
+    def test_an_older_snapshot_reads_with_null_review_hashes(self):
+        """A snapshot written by a loader from before 0009 (without the review hash columns) is read with None in
+        their place; the view then compares source hashes."""
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'old.json.gz'
+            lines = gzip.decompress(WL.snapshot_bytes(self.head, self.rows)).decode('utf-8').splitlines()
+            out = [lines[0]]
+            for line in lines[1:]:
+                data = json.loads(line)
+                drop = [data['columns'].index(c) for c in WL._ADDED_COLUMNS.get(data['table'], ())]
+                data['columns'] = [c for i, c in enumerate(data['columns']) if i not in drop]
+                data['types'] = {k: v for k, v in data['types'].items() if k in data['columns']}
+                data['rows'] = [[v for i, v in enumerate(r) if i not in drop] for r in data['rows']]
+                out.append(json.dumps(data))
+            path.write_bytes(gzip.compress(('\n'.join(out) + '\n').encode('utf-8')))
+            _, rows = WL.read_snapshot(path)
+        for table, added in WL._ADDED_COLUMNS.items():
+            cols = WL._STAGE_COLUMNS[table]
+            for r, new in zip(rows[table], self.rows[table]):
+                self.assertEqual([v for c, v in zip(cols, r) if c in added], [None] * len(added))
+                self.assertEqual([v for c, v in zip(cols, r) if c not in added],
+                                 [v for c, v in zip(cols, new) if c not in added])
+
+    def test_bad_review_hashes_are_refused(self):
+        digest = load.hashlib.sha256(self.v1).hexdigest()
+        for bad, why in ((digest + '\t' + 'XY' * 32, 'review_sha256'), ('\t' + 'ab' * 32, 'without a content_sha256')):
+            T.write_ledger(self.repo, ['2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + bad],
+                           header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+            self.repo.commit('Bad ledger')
+            problems = load.parse_ledger(self.repo.root, 'HEAD')[1]
+            self.assertTrue(any(why in p for p in problems), problems)
+        T.write_ledger(self.repo, ['2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\ta\tb\tc'],
+                       header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Too many fields')
+        self.assertIn('10 fields', load.parse_ledger(self.repo.root, 'HEAD')[1][0])
+
+
 class AutoLoadDecisions(unittest.TestCase):
     """autoload() with the database calls stubbed: _state, applock and run."""
 
@@ -351,15 +444,17 @@ class AutoLoadDecisions(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / 'snap.json.gz'
         rows = {t: [] for t in WL._STAGE_COLUMNS}
-        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 8, rows), rows)
+        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 9, rows), rows)
         self.ran = []
         self.lock = FakeLock()
-        self.states = [(8, 0, 0)]
+        self.states = [(9, 0, 0)]
         self.refreshed = []
         patches = [mock.patch.object(WL, 'applock', self.lock),
                    mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: self.states.pop(0)
                                      if len(self.states) > 1 else self.states[0]),
-                   mock.patch.object(WL, 'run', side_effect=self.fake_run)]
+                   mock.patch.object(WL, 'run', side_effect=self.fake_run),
+                   mock.patch.object(WL, 'suppression_floor', side_effect=lambda eng: self.floor)]
+        self.floor = 0
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
@@ -370,13 +465,13 @@ class AutoLoadDecisions(unittest.TestCase):
         self.suppressed = kw.get('suppressed')
         return {'load_id': 9, 'pages_seen': 0, 'pages_changed': 0, 'pages_retired': 0}
 
-    def auto(self, on_success=None):
+    def auto(self, on_success=None, **kw):
         """autoload's result and its warning lines (none allowed unless expect_log)."""
         if not self.expect_log:
             with self.assertNoLogs(WL.log, logging.WARNING):
-                return WL.autoload(object(), self.path, on_success=on_success), None
+                return WL.autoload(object(), self.path, on_success=on_success, **kw), None
         with self.assertLogs(WL.log, logging.WARNING) as cm:
-            result = WL.autoload(object(), self.path, on_success=on_success)
+            result = WL.autoload(object(), self.path, on_success=on_success, **kw)
         return result, cm
 
     expect_log = True
@@ -400,31 +495,97 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(WL.keyed('p', 0), 'p')
 
     def test_already_loaded_does_nothing_quietly(self):
-        self.states = [(8, 1, 0)]
+        self.states = [(9, 1, 0)]
         self.expect_log = False
         (status, _), _ = self.auto(on_success=lambda: self.refreshed.append(1))
         self.assertEqual(status, 'already loaded')
         self.assertEqual((self.ran, self.lock.entered, self.refreshed), ([], 0, []))
 
     def test_schema_behind_skips(self):
-        self.states = [(7, 0, 0)]
+        self.states = [(8, 0, 0)]
         (status, detail), cm = self.auto()
         self.assertEqual(status, 'schema behind')
-        self.assertIn('0007', detail)
         self.assertIn('0008', detail)
+        self.assertIn('0009', detail)
         self.assertEqual((self.ran, self.lock.entered), ([], 0))
         self.assertEqual(len(cm.output), 1)
 
+    def test_this_loader_needs_its_own_schema_whatever_the_snapshot_says(self):
+        """A snapshot of an older commit (header 0008) still needs 0009 from this loader, whose APPLY writes the
+        review hash columns (Codex review of #374)."""
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 8, rows), rows)
+        self.states = [(8, 0, 0)]
+        (status, detail), _ = self.auto()
+        self.assertEqual(status, 'schema behind')
+        self.assertIn('needs 0009', detail)
+
+    def test_an_unreadable_layout_is_refused_before_a_load_is_recorded(self):
+        """A table whose columns this loader cannot read is 'unreadable' (final) before run() records a load, so it
+        never uses up the failure budget."""
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        good = WL.snapshot_bytes(WL.header('a' * 40, 'test parser', 9, rows), rows)
+        lines = gzip.decompress(good).decode('utf-8').splitlines()
+        lines = [line.replace('"head_commit_sha"', '"something_else"') for line in lines]
+        self.path.write_bytes(gzip.compress(('\n'.join(lines) + '\n').encode('utf-8')))
+        (status, detail), _ = self.auto()
+        self.assertEqual(status, 'unreadable')
+        self.assertIn('stage.page', detail)
+        self.assertEqual(self.ran, [])                  # read under the lock, before any load is recorded
+        self.assertIn('unreadable', WL.FINAL)
+
+    def test_a_redaction_arriving_while_waiting_is_applied_not_undone(self):
+        """Codex recheck of #374: worker A reads suppression s1 and waits; s2 arrives and worker B loads under it
+        (scrubbing the newly redacted page). A, once it holds the lock, reads the record again, finds s2 already
+        loaded, and applies nothing: its stale s1 set would bring the redacted text back."""
+        records = iter([(1, frozenset(['aa' * 32])), (2, frozenset(['aa' * 32, 'bb' * 32]))])
+        loaded = {'test parser s2'}                         # B's load, committed while A waited
+        self.expect_log = False
+        with mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: (9, int(pv in loaded), 0)):
+            (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'already loaded')
+        self.assertEqual(self.ran, [])
+
+    def test_a_load_behind_the_newest_applied_suppression_never_runs(self):
+        """A worker whose record is still s1 while a load under s2 succeeded waits; it never applies s1."""
+        self.floor = 2
+        (status, detail), _ = self.auto(suppression=lambda: (1, frozenset(['aa' * 32])))
+        self.assertEqual(status, 'waiting')
+        self.assertIn('below 2', detail)
+        self.assertEqual(self.ran, [])
+        self.assertNotIn('waiting', WL.FINAL)                # tried again once the record catches up
+
+    def test_the_record_is_read_again_under_the_lock(self):
+        records = iter([(1, frozenset(['aa' * 32])), (2, frozenset(['aa' * 32, 'bb' * 32]))])
+        (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'loaded')
+        self.assertEqual(self.ran[0][1], 'test parser s2')
+        self.assertEqual(self.suppressed, {'aa' * 32, 'bb' * 32})
+
+    def test_failures_counted_again_for_the_key_read_under_the_lock(self):
+        """The key read under the lock (s2) has used up its attempts though the early one (s1) had not: gave up."""
+        records = iter([(1, frozenset()), (2, frozenset(['bb' * 32]))])
+        with mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None:
+                               (9, 0, WL.MAX_ATTEMPTS if pv.endswith(' s2') else 0)):
+            (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'gave up')
+        self.assertEqual(self.ran, [])
+
+    def test_suppression_version_of(self):
+        self.assertEqual(WL.suppression_version_of(WL.keyed('p' * 70, 12)), 12)
+        self.assertEqual(WL.suppression_version_of('load abc wiki def bib 123'), 0)
+        self.assertEqual(WL.suppression_version_of(None), 0)
+
     def test_schema_ahead_loads(self):
-        self.states = [(9, 0, 0)]
+        self.states = [(10, 0, 0)]
         self.assertEqual(self.auto()[0][0], 'loaded')
 
     def test_gives_up_after_repeated_failures(self):
-        self.states = [(8, 0, WL.MAX_ATTEMPTS)]
+        self.states = [(9, 0, WL.MAX_ATTEMPTS)]
         (status, _), cm = self.auto()
         self.assertEqual(status, 'gave up')
         self.assertEqual((self.ran, self.lock.entered), ([], 0))
-        self.states = [(8, 0, WL.MAX_ATTEMPTS - 1)]
+        self.states = [(9, 0, WL.MAX_ATTEMPTS - 1)]
         self.assertEqual(self.auto()[0][0], 'loaded')
 
     def test_busy_lock_leaves_it_to_the_holder(self):
@@ -435,7 +596,7 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual((self.ran, self.lock.entered, self.refreshed), ([], 1, []))
 
     def test_finished_by_another_worker_while_waiting(self):
-        self.states = [(8, 0, 0), (8, 1, 0)]
+        self.states = [(9, 0, 0), (9, 1, 0)]
         self.expect_log = False
         (status, _), _ = self.auto()
         self.assertEqual(status, 'already loaded')
@@ -464,7 +625,7 @@ class AutoLoadDecisions(unittest.TestCase):
 
     def test_content_needing_newer_code_is_refused(self):
         rows = {t: [] for t in WL._STAGE_COLUMNS}
-        head = WL.header('a' * 40, 'test parser', 8, rows, WL.supported_compatibility() + 1)
+        head = WL.header('a' * 40, 'test parser', 9, rows, WL.supported_compatibility() + 1)
         WL.write_snapshot(self.path, head, rows)
         (status, detail), cm = self.auto()
         self.assertEqual(status, 'incompatible')
@@ -499,6 +660,121 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual((status, detail), ('unreachable', 'ConnectionError: login timeout expired'))
         self.assertEqual(len(cm.output), 1)
         self.assertEqual(self.ran, [])
+
+
+class _Result:
+    def __init__(self, value=None, rows=()):
+        self.value, self.rows, self.rowcount = value, list(rows), 0
+
+    def scalar(self):
+        return self.value
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+class _Conn:
+    """A connection that records its statements and answers the few the load's checks ask."""
+
+    def __init__(self, engine, transaction):
+        self.engine, self.transaction = engine, transaction
+
+    def execute(self, clause, params=None):
+        sql = str(clause)
+        self.engine.log.append((self.transaction, sql))
+        if 'SELECT DISTINCT parser_version' in sql:
+            return _Result(rows=[(v,) for v in self.engine.succeeded()])
+        if 'INSERT INTO meta.[load]' in sql:
+            return _Result(41)
+        return _Result(0)
+
+
+class _Engine:
+    def __init__(self, succeeded):
+        self.succeeded, self.log, self.transactions = succeeded, [], 0
+
+    @contextlib.contextmanager
+    def begin(self):
+        self.transactions += 1
+        yield _Conn(self, self.transactions)
+
+    @contextlib.contextmanager
+    def connect(self):
+        yield _Conn(self, 0)
+
+
+class LockLoss(unittest.TestCase):
+    def test_a_load_overtaken_after_its_early_check_changes_nothing(self):
+        """Codex's third pass on #374: load A (suppression s1) passes the early floor check; its session lock's
+        connection is lost and load B commits under s2; A then takes the write lock. The floor is read again in
+        A's reconciling transaction, after write_lock, and A stops there: no SCRUB or APPLY statement runs, and the
+        failure is recorded."""
+        succeeded = [['load x s1']]                       # what meta.[load] holds as each read happens
+        eng = _Engine(lambda: succeeded[0])
+        order = []
+
+        def write_lock(conn):
+            order.append('write lock')
+            succeeded[0] = ['load x s1', 'load x s2']    # B committed while A had no lock
+
+        def boom(*a):
+            raise AssertionError('no change may be applied')
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: order.append('stage')), \
+                mock.patch.object(WL, 'write_lock', write_lock), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: order.append('still ours')), \
+                mock.patch.object(WL, 'check_imports', boom):
+            with self.assertRaises(WL.StaleSuppression):
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+        self.assertEqual(order, ['stage', 'write lock', 'still ours'])
+        sqls = [sql for _, sql in eng.log]
+        for name, sql in WL.APPLY + WL.SCRUB:
+            self.assertNotIn(sql, sqls, name)
+        self.assertTrue(any("status = 'failed'" in sql for sql in sqls))
+        floor_reads = [t for t, sql in eng.log if 'SELECT DISTINCT parser_version' in sql]
+        self.assertEqual(len(floor_reads), 2)            # early (outside a transaction) and in the reconciliation
+        self.assertEqual(floor_reads[0], 0)
+        reconcile = max(t for t, sql in eng.log if t)   # the transaction the write lock was taken in
+        self.assertIn(floor_reads[1], (reconcile - 1, reconcile))   # before the failure is recorded
+
+    def test_the_same_order_without_an_overtaking_load_applies(self):
+        eng = _Engine(lambda: ['load x s1'])
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: None), \
+                mock.patch.object(WL, 'write_lock', lambda c: None), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                mock.patch.object(WL, 'check_imports', lambda *a: None):
+            try:
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+            except Exception:   # noqa: BLE001 - the fake cannot answer the final SELECT; the APPLY ran before it
+                pass
+        sqls = [sql for _, sql in eng.log]
+        self.assertIn(WL.APPLY[0][1], sqls)
+
+    def test_a_failure_never_overwrites_a_committed_success(self):
+        """Codex's fourth pass on #374: a commit that reached the server but whose reply was lost raises in the
+        client; marking that load failed would lower the suppression floor. The failure update only touches a
+        load still 'running'."""
+        eng = _Engine(lambda: ['load x s1'])
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+
+        def lost(*a):
+            raise ConnectionError('reply lost')
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: None), \
+                mock.patch.object(WL, 'write_lock', lambda c: None), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                mock.patch.object(WL, 'check_imports', lost):
+            with self.assertRaises(ConnectionError):
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+        fails = [sql for _, sql in eng.log if "SET status = 'failed'" in sql]
+        self.assertEqual(len(fails), 1)
+        self.assertIn("AND status = 'running'", fails[0])
 
 
 class Startup(unittest.TestCase):
@@ -566,6 +842,13 @@ class Startup(unittest.TestCase):
                 WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
             self.assertEqual((len(seen), slept), (4, [1, 2, 3]))         # every wait used, then given up
             self.assertIn('stayed unreachable', cm.output[-1])
+            seen.clear(), slept.clear()
+            results[:] = [('waiting', 'suppression version 1 is below 2')] * 4
+            with self.assertLogs(WL.log, logging.WARNING) as cm:
+                WL._background('url', self.path, None, delays=(1, 2, 3), sleep=slept.append)
+            self.assertEqual((len(seen), slept), (4, [1, 2, 3]))
+            self.assertNotIn('unreachable', cm.output[-1])                 # the real outcome, not a guess
+            self.assertIn('still waiting (suppression version 1 is below 2)', cm.output[-1])
             for status in ('failed', 'busy', 'gave up', 'schema behind', 'already loaded', 'incompatible'):
                 seen.clear(), slept.clear()
                 results[:] = [(status, None)]

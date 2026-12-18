@@ -137,7 +137,7 @@ def logical():
     return {
         'page': rows("""SELECT p.page_uid, p.section, p.slug, p.type, p.title, p.summary, t.page_uid, p.course,
                                p.sort_order, p.note_date, p.authors_text, p.source_url, p.word_count,
-                               p.publication_status, r.git_commit_sha, p.content_sha256
+                               p.publication_status, r.git_commit_sha, p.content_sha256, p.review_sha256
                         FROM content.page p LEFT JOIN content.page t ON t.page_id = p.topic_page_id
                         LEFT JOIN content.page_revision r ON r.revision_id = p.current_revision_id
                         ORDER BY p.page_uid"""),
@@ -145,7 +145,7 @@ def logical():
                          JOIN content.page p ON p.page_id = a.page_id ORDER BY a.old_route"""),
         'revision': rows("""SELECT p.page_uid, r.git_commit_sha, r.git_blob_sha, r.source_path, r.authored_at,
                                    r.committed_at, r.author_name, r.commit_message, r.written_by, r.reviewed_by,
-                                   r.content_sha256
+                                   r.content_sha256, r.review_sha256, r.mechanical
                             FROM content.page_revision r JOIN content.page p ON p.page_id = r.page_id
                             ORDER BY p.page_uid, r.git_commit_sha"""),
         'section': rows("""SELECT p.page_uid, s.ordinal, s.heading, s.level, s.word_count FROM content.section s
@@ -178,7 +178,7 @@ def logical():
                                     JOIN content.page p ON p.page_id = c.page_id
                                     ORDER BY p.page_uid, c.ordinal, l.ordinal"""),
         'ledger': rows("""SELECT l.source_line, l.row_text, p.page_uid, r.git_commit_sha, l.reviewed_content_sha256,
-                                 l.revision_match
+                                 l.revision_match, l.recorded_review_sha256, l.reviewed_review_sha256
                           FROM review.ledger l LEFT JOIN content.page p ON p.page_id = l.page_id
                           LEFT JOIN content.page_revision r ON r.revision_id = l.reviewed_revision_id
                           ORDER BY l.source_line"""),
@@ -734,7 +734,7 @@ def check_ledger_rows(test, file_text):
     if lines[-1] == '':
         lines.pop()
     got = rows("""SELECT source_line, row_text, CONVERT(char(10), review_date, 23), page_slug, pass_name, reviewer,
-                         checks, verdict, notes, recorded_content_sha256
+                         checks, verdict, notes, recorded_content_sha256, recorded_review_sha256
                   FROM review.ledger ORDER BY source_line""")
     test.assertEqual([g[0] for g in got], list(range(2, len(lines) + 1)))
     for g in got:
@@ -742,6 +742,7 @@ def check_ledger_rows(test, file_text):
         fields = g[1].split('\t')
         test.assertEqual(list(g[2:9]), fields[:7])
         test.assertEqual(g[9].hex() if g[9] else '', fields[7] if len(fields) > 7 else '')
+        test.assertEqual(g[10].hex() if g[10] else '', fields[8] if len(fields) > 8 else '')
     return got
 
 
@@ -812,15 +813,162 @@ class Redaction(LoaderTest):
         self.assert_scrubbed('active')
 
 
+    def test_a_load_under_an_older_suppression_version_never_applies(self):
+        """Codex recheck of #374: once a load under suppression version 2 has scrubbed the page, a worker or a manual
+        load still holding version 1 (which lacks the hash) must not load and bring the text back."""
+        path = Path(tempfile.mkdtemp(prefix='omni-snap-')) / 'snapshot.json.gz'
+        self.addCleanup(shutil.rmtree, path.parent)
+        head, rows_ = load.build_snapshot(self.repo.root, 'HEAD', say=lambda *a: None)
+        load.WL.write_snapshot(path, head, rows_)
+        with self.assertLogs(load.WL.log):
+            status, _ = load.WL.autoload(ENGINE, path, suppression=lambda: (2, frozenset([self.digest])))
+        self.assertEqual(status, 'loaded')
+        loads = one('SELECT COUNT(*) FROM meta.[load]')
+        with self.assertLogs(load.WL.log):
+            status, detail = load.WL.autoload(ENGINE, path, suppression=lambda: (1, frozenset()))
+        self.assertEqual((status, 'below 2' in detail), ('waiting', True))
+        with self.assertRaises(load.WL.StaleSuppression):
+            load._locked_run(ENGINE, head['git_sha'], head['parser_version'], lambda: rows_, False, None,
+                             lambda *a: None, record=(1, frozenset()))
+        self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)       # nothing recorded
+        self.assertEqual(one("SELECT title FROM content.page WHERE slug = 'ir-one'"), load.WL.REDACTED_TITLE)
+
+
 class Ledger(LoaderTest):
     def setUp(self):
         super().setUp()
         self.today = dt.date.today()
         self.later = self.today + dt.timedelta(days=3)
 
-    def row(self, slug, verdict='pass', date=None, pass_name='prose-1', digest=None):
+    def row(self, slug, verdict='pass', date=None, pass_name='prose-1', digest=None, review=None):
         fields = [(date or self.today).isoformat(), slug, pass_name, 'agent:test', 'checks', verdict, 'notes']
-        return '\t'.join(fields + ([digest] if digest is not None else []))
+        return '\t'.join(fields + ([digest] if digest is not None else []) + ([review] if review is not None else []))
+
+    def hashes(self, slug, section='wiki'):
+        """(source hash, review hash) of a page's file, as `ledger add` records them."""
+        data = (self.repo.root / 'app' / 'content' / section / f'{slug}.md').read_bytes()
+        return hashlib.sha256(data).hexdigest(), load._app_module('review_status')[0].review_sha256(data)
+
+    def test_review_hash_ignores_moves_in_the_tree(self):
+        """Release 2 (0009): a review recorded with a review hash stays current when only tree keys change (topic,
+        course, order), matches the latest revision with that review hash, and goes out of date on a title edit.
+        Rows without a review hash compare source hashes as before."""
+        digest, review = self.hashes('alpha')
+        beta_digest, _ = self.hashes('beta', 'library')
+        lines = [self.row('alpha', digest=digest, review=review), self.row('beta', digest=beta_digest)]
+        write_ledger(self.repo, lines, header=LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Review alpha and beta')
+        self.load()
+        self.assertEqual(states(), {'alpha': 'current', 'beta': 'current', 'topic-page': 'never reviewed'})
+        alpha_id = page('alpha')[0]
+        self.assertEqual(one('SELECT review_sha256 FROM content.page WHERE page_id = :p', p=alpha_id).hex(), review)
+        self.assertEqual(one('SELECT COUNT(*) FROM content.page_revision WHERE mechanical = 1'), 0)
+
+        # Only tree keys change: a new source hash, the same review hash, still current; the reviewed revision is
+        # the latest with that review hash. beta's tags change: its row has no review hash, so it is outdated.
+        self.repo.write('alpha', ALPHA, summary='First.', tags='x, Y, y', topic='beta-unit', order='5')
+        self.repo.write('beta-unit', 'A unit.\n', type='topic')
+        self.repo.write('beta', BETA, section='library', date='2024-05-01', authors='A. Author; B. Author',
+                        source='https://example.com/paper', tags='y, z')
+        moved = self.repo.commit('Move alpha in the tree', date=self.later)
+        self.load()
+        new_digest, new_review = self.hashes('alpha')
+        self.assertNotEqual(new_digest, digest)
+        self.assertEqual(new_review, review)
+        self.assertEqual(states()['alpha'], 'current')
+        self.assertEqual(states()['beta'], 'outdated')
+        self.assertEqual(rows("""SELECT r.git_commit_sha, l.revision_match, l.reviewed_content_sha256,
+                                        l.reviewed_review_sha256 FROM review.ledger l
+                                 JOIN content.page_revision r ON r.revision_id = l.reviewed_revision_id
+                                 WHERE l.source_line = 2"""),
+                         [(moved, 'content hash', bytes.fromhex(digest), bytes.fromhex(review))])
+
+        # A title edit changes the review hash: outdated.
+        self.repo.write('alpha', ALPHA, title='Alpha Renamed', summary='First.', tags='x, Y, y', topic='beta-unit',
+                        order='5')
+        self.repo.commit('Retitle alpha', date=self.later)
+        self.load()
+        self.assertEqual(states()['alpha'], 'outdated')
+
+        # Revisions loaded before 0009 (review hash NULL) get theirs on the next load; nothing else changes.
+        snap = snapshot()
+        with ENGINE.begin() as c:
+            c.execute(text('UPDATE content.page_revision SET review_sha256 = NULL'))
+        self.load()
+        self.assertEqual(snapshot(), snap)
+        check_ledger_rows(self, (self.repo.root / 'docs/review-ledger.tsv').read_text(encoding='utf-8'))
+
+    def test_an_older_loader_cannot_leave_stale_review_hashes(self):
+        """After 0009, a loader from before it (a rollback, or an old worker during a deploy) writes source hashes
+        only; the triggers of 0009 clear the review hashes it would leave stale, so a changed page is never called
+        current (Codex review of #374). The statements are the old loader's, as it ran them."""
+        digest, review = self.hashes('alpha')
+        write_ledger(self.repo, [self.row('alpha', digest=digest, review=review)],
+                     header=LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Review alpha')
+        self.load()
+        self.assertEqual(states()['alpha'], 'current')
+        other = hashlib.sha256(b'another text').digest()
+        with ENGINE.begin() as c:
+            # The new loader's own statement sets both: nothing is cleared.
+            n = c.execute(text("UPDATE content.page SET content_sha256 = content_sha256, review_sha256 = review_sha256 "
+                               "WHERE slug = 'alpha'")).rowcount
+            self.assertEqual(n, 1)
+        self.assertIsNotNone(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'"))
+        with ENGINE.begin() as c:
+            # An old loader's page update (0002's columns only): the review hash goes, the view compares source hashes.
+            n = c.execute(text("UPDATE content.page SET content_sha256 = :h, title = title WHERE slug = 'alpha'"),
+                          {'h': other}).rowcount
+            self.assertEqual(n, 1)                           # the trigger keeps the caller's row count
+        self.assertIsNone(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'"))
+        self.assertEqual(states()['alpha'], 'outdated')
+        # An old loader rewriting the ledger row and re-resolving it: both review hashes of the row go.
+        with ENGINE.begin() as c:
+            c.execute(text("UPDATE review.ledger SET row_text = row_text + 'x', recorded_content_sha256 = :h "
+                           "WHERE source_line = 2"), {'h': other})
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(None, bytes.fromhex(review))])
+        with ENGINE.begin() as c:
+            c.execute(text('UPDATE review.ledger SET reviewed_content_sha256 = :h, reviewed_revision_id = NULL, '
+                           'revision_match = NULL WHERE source_line = 2'), {'h': other})
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(None, None)])
+        # The next new-style load restores everything.
+        self.load()
+        self.assertEqual(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'").hex(), review)
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(bytes.fromhex(review), bytes.fromhex(review))])
+        self.assertEqual(states()['alpha'], 'current')
+
+    def test_a_database_below_this_loaders_schema_is_refused_before_recording_a_load(self):
+        loads = one('SELECT COUNT(*) FROM meta.[load]')
+        with ENGINE.begin() as c:
+            row = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id = 9')
+            c.execute(text('DELETE FROM meta.schema_migrations WHERE id = 9'))
+        try:
+            with self.assertRaisesRegex(load.LoadError, 'needs 0009'):
+                self.load()
+            self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)
+        finally:
+            with ENGINE.begin() as c:
+                c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
+                               'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row[0])))
+
+    def test_review_hash_view_falls_back_to_source_hashes(self):
+        """A page whose file has no review hash (duplicate keys are refused by the site, so a page row is set to NULL
+        here as a stand-in) is compared by source hash."""
+        digest, review = self.hashes('alpha')
+        write_ledger(self.repo, [self.row('alpha', digest=digest, review=review)],
+                     header=LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Review alpha')
+        self.load()
+        with ENGINE.begin() as c:
+            c.execute(text("UPDATE content.page SET review_sha256 = NULL, content_sha256 = 0x00 WHERE slug = 'alpha'"))
+        self.assertEqual(states()['alpha'], 'outdated')
+        with ENGINE.begin() as c:
+            c.execute(text("UPDATE content.page SET content_sha256 = :h WHERE slug = 'alpha'"),
+                      {'h': bytes.fromhex(digest)})
+        self.assertEqual(states()['alpha'], 'current')
 
     def test_4_changed_page_marks_only_its_reviews_outdated(self):
         lines = [self.row('alpha'), self.row('beta'), self.row('beta', 'revise'), self.row('topic-page'),

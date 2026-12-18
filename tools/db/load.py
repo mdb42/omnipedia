@@ -72,6 +72,9 @@ READ_STATUSES = {'not read', 'abstract only', 'secondary'}
 LEDGER_PATH = 'docs/review-ledger.tsv'
 LEDGER_FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes']   # tools/analysis/ledger.py
 LEDGER_HASH_FIELD = 'content_sha256'
+LEDGER_REVIEW_FIELD = 'review_sha256'     # release 2 of docs/design/tree-migration.md
+LEDGER_HEADERS = (LEDGER_FIELDS, LEDGER_FIELDS + [LEDGER_HASH_FIELD],
+                  LEDGER_FIELDS + [LEDGER_HASH_FIELD, LEDGER_REVIEW_FIELD])
 VERDICTS = ('pass', 'revise', 'fail', 'skip')
 # Search evaluation (0006): the query sets, the judgment sets and the judgments, as tools/search/eval reads them.
 EVAL_DIR = 'tools/search/eval'
@@ -130,10 +133,18 @@ def _file_hash(*paths):
 
 
 def parser_version():
-    """Changes when the loader (with its chunker) or the site's parser changes, so a load records what
-    parsed it. Short labels, because meta.load.parser_version is varchar(64)."""
-    return (f'load {_file_hash(__file__, chunker.__file__, WL.__file__)} wiki {_wiki_module()[1]} '
-            f'bib {_app_module("bibliography")[1]}')
+    """Changes when the loader (with its chunker and the review hash) or the site's parser changes, so a load
+    records what parsed it. Short labels, because meta.load.parser_version is varchar(64)."""
+    RS = _app_module('review_status')[0]
+    return (f'load {_file_hash(__file__, chunker.__file__, WL.__file__, RS.__file__, RS.tree_rules.__file__)} '
+            f'wiki {_wiki_module()[1]} bib {_app_module("bibliography")[1]}')
+
+
+def review_digest(data):
+    """The review hash of a page's bytes (app/review_status.py, review_sha256) as binary(32), or None when the
+    file has none (a malformed frontmatter block or duplicate keys)."""
+    h = _app_module('review_status')[0].review_sha256(data)
+    return bytes.fromhex(h) if h else None
 
 
 def git(repo, *args, input=None):
@@ -329,18 +340,17 @@ def parse_ledger(repo, commit):
         lines.pop()                                   # the newline that ends the last row
     problems = []
     header = lines[0].split('\t') if lines else []
-    if header not in (LEDGER_FIELDS, LEDGER_FIELDS + [LEDGER_HASH_FIELD]):
+    if header not in LEDGER_HEADERS:
         return [], [f'{LEDGER_PATH}: unexpected header {header!r}']
     rows = []
     for number, line in enumerate(lines[1:], start=2):
         fields = line.split('\t')
         where = f'{LEDGER_PATH} line {number}'
-        if len(fields) == len(LEDGER_FIELDS):
-            fields.append('')                         # a row from before the hash column
-        if len(fields) != len(LEDGER_FIELDS) + 1:
+        if len(fields) not in (len(LEDGER_FIELDS), len(LEDGER_FIELDS) + 1, len(LEDGER_FIELDS) + 2):
             problems.append(f'{where}: {len(fields)} fields')
             continue
-        date, slug, pass_name, reviewer, checks, verdict, notes, digest = fields
+        fields += [''] * (len(LEDGER_FIELDS) + 2 - len(fields))   # a row from before the hash columns
+        date, slug, pass_name, reviewer, checks, verdict, notes, digest, review_hex = fields
         try:
             review_date = dt.date.fromisoformat(date)
         except ValueError:
@@ -350,13 +360,18 @@ def parse_ledger(repo, commit):
             problems.append(f'{where}: verdict {verdict!r}')
         if digest and not _HEX64.match(digest):
             problems.append(f'{where}: content_sha256 {digest!r} is not 64 lowercase hex digits')
+        if review_hex and not _HEX64.match(review_hex):
+            problems.append(f'{where}: review_sha256 {review_hex!r} is not 64 lowercase hex digits')
+        if review_hex and not digest:
+            problems.append(f'{where}: review_sha256 without a content_sha256')
         for name, value, limit in (('page', slug, 200), ('pass', pass_name, 100), ('reviewer', reviewer, 200)):
             if len(value) > limit:
                 problems.append(f'{where}: {name} longer than {limit} characters')
         rows.append({'source_line': number, 'row_text': line, 'review_date': review_date, 'page_slug': slug,
                      'pass_name': pass_name, 'reviewer': reviewer, 'checks': checks, 'verdict': verdict,
                      'notes': notes,
-                     'recorded_content_sha256': bytes.fromhex(digest) if _HEX64.match(digest) else None})
+                     'recorded_content_sha256': bytes.fromhex(digest) if _HEX64.match(digest) else None,
+                     'recorded_review_sha256': bytes.fromhex(review_hex) if _HEX64.match(review_hex) else None})
     return rows, problems
 
 
@@ -549,7 +564,8 @@ def parse(repo, commit):
             'title': a['title'], 'summary': a['summary'] or None, 'topic_slug': a['topic'] or None,
             'course': a['course'] or None, 'sort_order': int(order) if order.isdigit() else None,
             'note_date': note_date, 'authors_text': a['authors'] or None, 'source_url': a['source'] or None,
-            'content_sha256': hashlib.sha256(content[files[path]]).digest(), 'blob': files[path], 'path': path,
+            'content_sha256': hashlib.sha256(content[files[path]]).digest(),
+            'review_sha256': review_digest(content[files[path]]), 'blob': files[path], 'path': path,
         }
         if not _SLUG.match(slug):
             problems.append(f'{slug}: a slug may hold only a-z, 0-9 and -')
@@ -604,7 +620,8 @@ def parse(repo, commit):
         p['head_commit_sha'] = history[0]['git_commit_sha']
         for r in history:
             revisions.append(dict(r, page_uid=p['page_uid'],
-                                  content_sha256=hashlib.sha256(blob_bytes[r['git_blob_sha']]).digest()))
+                                  content_sha256=hashlib.sha256(blob_bytes[r['git_blob_sha']]).digest(),
+                                  review_sha256=review_digest(blob_bytes[r['git_blob_sha']])))
         # Former routes from the file's own history (oldest first, so the newest claim wins below).
         for r in reversed(history):
             parts = r['source_path'].split('/')
@@ -668,7 +685,9 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
         f'{len(src["queries"])} search queries, {len(src["judgments"])} judgments '
         f'in {time.perf_counter() - t0:.1f} s')
     rows = WL.tables(src)
-    return WL.header(sha, parser_version(), schema_version(repo, sha), rows, compatibility_version(repo, sha)), rows
+    # The rows need this loader's columns (WL.MIN_SCHEMA) even for a commit from before its latest migration.
+    return WL.header(sha, parser_version(), max(schema_version(repo, sha), WL.MIN_SCHEMA), rows,
+                     compatibility_version(repo, sha)), rows
 
 
 def suppression_record(repo=REPO, path=None, environ=None):
@@ -696,6 +715,7 @@ def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=RE
     # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
     # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
     version, suppressed = record if record is not None else suppression_record(repo)
+    WL.require_schema(eng)      # refused before a load is recorded
     with WL.applock(eng, WL.LOCAL_LOCK_WAIT_MS) as got:
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
@@ -721,8 +741,8 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
     refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
-    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: WL.read_snapshot(path)[1],
-                       allow_mass_retire, None, say)
+    rows = WL.read_snapshot(path)[1]     # a layout this code cannot read is refused before a load is recorded
+    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say)
 
 
 def main(argv=None):

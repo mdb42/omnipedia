@@ -30,6 +30,7 @@ import gzip
 import json
 import logging
 import os
+import re
 import threading
 import time
 from contextlib import contextmanager
@@ -73,6 +74,12 @@ TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_r
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 
 
+# The schema this loader writes, whatever the commit it loads: APPLY names the columns of migration 0009 (the review
+# hashes), so a database below it is 'schema behind' even for a snapshot of an older commit. A snapshot records the
+# higher of this and its commit's latest migration (tools/db/load.py, build_snapshot), so older loaders wait too.
+MIN_SCHEMA = 9
+
+
 class LoadError(Exception):
     pass
 
@@ -85,13 +92,13 @@ class SuppressionUnknown(LoadError):
 _STAGE_COLUMNS = {
     'stage.page': ['page_uid', 'section', 'slug', 'type', 'title', 'summary', 'topic_slug', 'course',
                    'sort_order', 'note_date', 'authors_text', 'source_url', 'word_count', 'content_sha256',
-                   'head_commit_sha'],
+                   'head_commit_sha', 'review_sha256'],
     'stage.page_tag': ['page_uid', 'tag_name'],
     'stage.section': ['page_uid', 'ordinal', 'heading', 'level', 'word_count'],
     'stage.link': ['page_uid', 'ordinal', 'section_ordinal', 'raw_target', 'anchor_text'],
     'stage.page_revision': ['page_uid', 'git_commit_sha', 'git_blob_sha', 'source_path', 'authored_at',
                             'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
-                            'content_sha256'],
+                            'content_sha256', 'review_sha256'],
     'stage.page_alias': ['page_uid', 'old_route'],
     'stage.passage': ['page_uid', 'ordinal', 'section_ordinal', 'text', 'word_count', 'text_sha256',
                       'chunker_version', 'source_start_offset', 'source_end_offset'],
@@ -105,12 +112,16 @@ _STAGE_COLUMNS = {
     'stage.citation_locator': ['page_uid', 'citation_ordinal', 'ordinal', 'locator'],
     'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
     'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
-                     'verdict', 'notes', 'recorded_content_sha256'],
+                     'verdict', 'notes', 'recorded_content_sha256', 'recorded_review_sha256'],
     'stage.query': ['query_id', 'set_name', 'split', 'section', 'stratum', 'source', 'target_slug', 'query_text',
                     'need', 'definition_sha256'],
     'stage.judgment_set': ['name', 'judge', 'protocol', 'created', 'notes_path'],
     'stage.judgment': ['judgment_set_name', 'query_id', 'page_slug', 'grade', 'reason'],
 }
+# Columns added after a snapshot layout was in use, by table: a snapshot without them (written by an older loader)
+# is read with None in their place, as the rows of a database migrated before they existed would hold.
+_ADDED_COLUMNS = {'stage.page': ['review_sha256'], 'stage.page_revision': ['review_sha256'],
+                  'stage.ledger': ['recorded_review_sha256']}   # 0009
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
                  'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
                  'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
@@ -134,21 +145,23 @@ UPDATE p
 SET    section = s.section, slug = s.slug, type = s.type, title = s.title, summary = s.summary,
        course = s.course, sort_order = s.sort_order, note_date = s.note_date,
        authors_text = s.authors_text, source_url = s.source_url, word_count = s.word_count,
-       content_sha256 = s.content_sha256, publication_status = 'active', last_load_id = :lid
+       content_sha256 = s.content_sha256, review_sha256 = s.review_sha256, publication_status = 'active',
+       last_load_id = :lid
 FROM   content.page AS p
 JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
 WHERE  EXISTS (SELECT p.section, p.slug {BIN}, p.type, p.title {BIN}, p.summary {BIN}, p.course,
                       p.sort_order, p.note_date, p.authors_text {BIN}, p.source_url {BIN}, p.word_count,
-                      p.content_sha256, p.publication_status
+                      p.content_sha256, p.review_sha256, p.publication_status
                EXCEPT
                SELECT s.section, s.slug {BIN}, s.type, s.title {BIN}, s.summary {BIN}, s.course,
                       s.sort_order, s.note_date, s.authors_text {BIN}, s.source_url {BIN}, s.word_count,
-                      s.content_sha256, 'active')"""),
+                      s.content_sha256, s.review_sha256, 'active')"""),
     ('insert new pages', """
 INSERT INTO content.page (page_uid, section, slug, type, title, summary, course, sort_order, note_date,
-                          authors_text, source_url, word_count, content_sha256, first_load_id, last_load_id)
+                          authors_text, source_url, word_count, content_sha256, review_sha256, first_load_id,
+                          last_load_id)
 SELECT s.page_uid, s.section, s.slug, s.type, s.title, s.summary, s.course, s.sort_order, s.note_date,
-       s.authors_text, s.source_url, s.word_count, s.content_sha256, :lid, :lid
+       s.authors_text, s.source_url, s.word_count, s.content_sha256, s.review_sha256, :lid, :lid
 FROM   stage.page AS s
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.page AS p WHERE p.page_uid = s.page_uid)"""),
@@ -161,14 +174,24 @@ WHERE  p.publication_status = 'active'
     ('insert new revisions', """
 INSERT INTO content.page_revision (page_id, git_commit_sha, git_blob_sha, source_path, authored_at,
                                    committed_at, author_name, commit_message, written_by, reviewed_by,
-                                   content_sha256)
+                                   content_sha256, review_sha256)
 SELECT p.page_id, r.git_commit_sha, r.git_blob_sha, r.source_path, r.authored_at, r.committed_at,
-       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256
+       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256, r.review_sha256
 FROM   stage.page_revision AS r
 JOIN   content.page AS p ON p.page_uid = r.page_uid
 WHERE  r.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.page_revision AS x
                    WHERE x.page_id = p.page_id AND x.git_commit_sha = r.git_commit_sha)"""),
+    # Revisions are otherwise never updated; their review hash (0009) is derived from their text, so the first load
+    # after 0009 fills it for every revision loaded before, and a later change to the hash's rule updates it.
+    ('set revision review hashes', """
+UPDATE x
+SET    review_sha256 = r.review_sha256
+FROM   content.page_revision AS x
+JOIN   content.page AS p ON p.page_id = x.page_id
+JOIN   stage.page_revision AS r ON r.load_id = :lid AND r.page_uid = p.page_uid
+                               AND r.git_commit_sha = x.git_commit_sha
+WHERE  EXISTS (SELECT x.review_sha256 EXCEPT SELECT r.review_sha256)"""),
     # A topic resolves only to an active page, as the site's breadcrumb does. Both columns are set after
     # the inserts above, because the topic page or the revision may be new in this load.
     ('set topic pages and current revisions', f"""
@@ -481,19 +504,19 @@ WHERE  NOT EXISTS (SELECT 1 FROM stage.note_source AS s WHERE s.load_id = :lid A
 UPDATE l
 SET    row_text = s.row_text, review_date = s.review_date, page_slug = s.page_slug, pass_name = s.pass_name,
        reviewer = s.reviewer, checks = s.checks, verdict = s.verdict, notes = s.notes,
-       recorded_content_sha256 = s.recorded_content_sha256
+       recorded_content_sha256 = s.recorded_content_sha256, recorded_review_sha256 = s.recorded_review_sha256
 FROM   review.ledger AS l
 JOIN   stage.ledger AS s ON s.load_id = :lid AND s.source_line = l.source_line
 WHERE  EXISTS (SELECT l.row_text {BIN}, l.review_date, l.page_slug {BIN}, l.pass_name {BIN}, l.reviewer {BIN},
-                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256
+                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256, l.recorded_review_sha256
                EXCEPT
                SELECT s.row_text {BIN}, s.review_date, s.page_slug {BIN}, s.pass_name {BIN}, s.reviewer {BIN},
-                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256)"""),
+                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256, s.recorded_review_sha256)"""),
     ('insert new ledger rows', """
 INSERT INTO review.ledger (source_line, row_text, review_date, page_slug, pass_name, reviewer, checks, verdict,
-                           notes, recorded_content_sha256)
+                           notes, recorded_content_sha256, recorded_review_sha256)
 SELECT s.source_line, s.row_text, s.review_date, s.page_slug, s.pass_name, s.reviewer, s.checks, s.verdict,
-       s.notes, s.recorded_content_sha256
+       s.notes, s.recorded_content_sha256, s.recorded_review_sha256
 FROM   stage.ledger AS s
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM review.ledger AS l WHERE l.source_line = s.source_line)"""),
@@ -504,13 +527,16 @@ WHERE  NOT EXISTS (SELECT 1 FROM stage.ledger AS s WHERE s.load_id = :lid AND s.
     # Which page and which revision each row reviewed, settled again on every load (like link targets), and
     # written only where the answer changed. The page: the one with the slug as written, else the page a
     # former route of that name now leads to (a renamed page). The revision, in order of preference:
-    #   'content hash'  the row records a hash: the page's latest revision with exactly that content;
+    #   'content hash'  the row records a hash: the page's latest revision with exactly that content, compared by
+    #                   the review hash (0009) when the row and the revision both have one, so a later revision
+    #                   that changed only tree keys (topic, parent, course, order) still counts as the text reviewed;
     #   'inferred'      no hash: the page's last revision committed on or before the review date, taking the
     #                   commit's date in its own time zone (CAST of a datetimeoffset to date keeps its local
     #                   date), as the reviewer's date was written in theirs;
     #   NULL            neither exists. Nothing is guessed: a recorded hash with no matching revision (the
     #                   text was reviewed before it was committed, then changed) gets no revision, though the
     #                   hash itself is kept as what was reviewed.
+    # reviewed_review_sha256 (0009) is the review hash of what was reviewed: the recorded one, else the revision's.
     # OUTER APPLY runs the TOP 1 subquery once per ledger row; it is the T-SQL way to join each row to
     # "the latest matching row" elsewhere, and keeps the ledger row when there is no match (like a LEFT JOIN).
     ('resolve reviewed pages and revisions', f"""
@@ -518,6 +544,7 @@ UPDATE l
 SET    page_id = pg.page_id,
        reviewed_revision_id = rv.revision_id,
        reviewed_content_sha256 = COALESCE(l.recorded_content_sha256, rv.content_sha256),
+       reviewed_review_sha256 = COALESCE(l.recorded_review_sha256, rv.review_sha256),
        revision_match = rv.how
 FROM   review.ledger AS l
 OUTER APPLY (SELECT TOP 1 p.page_id
@@ -526,17 +553,20 @@ OUTER APPLY (SELECT TOP 1 p.page_id
                 OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
                                   WHERE a.old_route IN ('/wiki/' + l.page_slug, '/library/' + l.page_slug))
              ORDER BY CASE WHEN p.slug = l.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
-OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256,
+OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256, r.review_sha256,
                     CASE WHEN l.recorded_content_sha256 IS NULL THEN 'inferred' ELSE 'content hash' END AS how
              FROM   content.page_revision AS r
              WHERE  r.page_id = pg.page_id
                AND  (   (l.recorded_content_sha256 IS NULL AND CAST(r.committed_at AS date) <= l.review_date)
-                     OR r.content_sha256 = l.recorded_content_sha256)
+                     OR (l.recorded_review_sha256 IS NOT NULL AND r.review_sha256 = l.recorded_review_sha256)
+                     OR ((l.recorded_review_sha256 IS NULL OR r.review_sha256 IS NULL)
+                         AND r.content_sha256 = l.recorded_content_sha256))
              ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
-WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.revision_match
+WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.reviewed_review_sha256,
+                      l.revision_match
                EXCEPT
                SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
-                      rv.how)"""),
+                      COALESCE(l.recorded_review_sha256, rv.review_sha256), rv.how)"""),
     # Search evaluation (0006), imported from tools/search. Queries are keyed by their id and retired, never
     # deleted, when they leave their file: search.run_query (authoritative) references them. A query row is
     # inserted before its first version (the version's foreign key needs it), and its current version is set
@@ -699,10 +729,16 @@ def _encode_table(columns, rows):
 
 
 def _decode_table(table, data):
-    if data.get('columns') != _STAGE_COLUMNS[table]:
-        raise LoadError(f'snapshot: {table} has columns {data.get("columns")}, not {_STAGE_COLUMNS[table]}')
+    columns = _STAGE_COLUMNS[table]
+    older = [c for c in columns if c not in _ADDED_COLUMNS.get(table, ())]
+    if data.get('columns') not in (columns, older):
+        raise LoadError(f'snapshot: {table} has columns {data.get("columns")}, not {columns}')
     fns = [_DECODE.get(data['types'].get(c)) for c in data['columns']]
-    return [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
+    rows = [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
+    if data['columns'] != columns:   # an older layout: the added columns read as None
+        at = {c: i for i, c in enumerate(data['columns'])}
+        rows = [tuple(r[at[c]] if c in at else None for c in columns) for r in rows]
+    return rows
 
 
 def header(git_sha, parser_version, schema_version, rows, compatibility_version=1):
@@ -1006,12 +1042,67 @@ def keyed(parser_version, suppression_version):
     return parser_version[:64 - len(tag)] + tag
 
 
+_KEYED = re.compile(r' s(\d+)$')
+
+
+def suppression_version_of(parser_version):
+    """The suppression version a load's recorded parser version carries (`keyed`; 0 without one)."""
+    m = _KEYED.search(parser_version or '')
+    return int(m.group(1)) if m else 0
+
+
+def _floor(conn):
+    from sqlalchemy import text
+    versions = conn.execute(text("SELECT DISTINCT parser_version FROM meta.[load] WHERE status = 'succeeded'"))
+    return max((suppression_version_of(v) for (v,) in versions), default=0)
+
+
+def suppression_floor(eng):
+    """The highest suppression version any successful load applied: the record only grows, so a load under a lower
+    version would apply a stale set and could bring back the text of a page a later load scrubbed."""
+    with eng.connect() as conn:
+        return _floor(conn)
+
+
+class StaleSuppression(LoadError):
+    """A load whose suppression version is below one a successful load applied: refused before it is recorded, or,
+    if a newer load overtook it after that (its session lock lost), inside its reconciling transaction before it
+    changes anything."""
+
+
+def check_suppression_floor(conn, parser_version):
+    """Raise StaleSuppression unless the load's suppression version (`keyed`) is at least the floor, read on `conn`.
+    run() calls it twice: early, and again inside the reconciling transaction once the write lock is held, where no
+    other load can commit in between; the session lock alone does not guarantee that (its connection can be lost)."""
+    have, floor = suppression_version_of(parser_version), _floor(conn)
+    if have < floor:
+        raise StaleSuppression(f'its suppression version {have} is below {floor}, which a successful load already '
+                               'applied; read the suppression record again')
+
+
+def schema_of(eng):
+    """The database's latest applied migration (0 for none)."""
+    from sqlalchemy import text
+    with eng.connect() as conn:
+        return conn.execute(text('SELECT MAX(id) FROM meta.schema_migrations')).scalar() or 0
+
+
+def require_schema(eng, need=MIN_SCHEMA):
+    """Raise LoadError, before any load is recorded, when the database is below the schema the load writes."""
+    have = schema_of(eng)
+    if have < need:
+        raise LoadError(f'the database has migrations up to {have:04d}, this load needs {need:04d}; apply them with '
+                        'tools/db/migrate.py, then load')
+
+
 def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset()):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
     suppressed: hashes whose pages' text is refused (`without_redacted`).
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
+    with eng.connect() as conn:          # under the caller's lock, before anything is recorded
+        check_suppression_floor(conn, parser_version)
     close_abandoned(eng)
     with eng.begin() as conn:
         load_id = conn.execute(text(
@@ -1031,6 +1122,7 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         with eng.begin() as conn:
             write_lock(conn)
             check_still_ours(conn, load_id, rows)
+            check_suppression_floor(conn, parser_version)   # again, now that no other load can commit
             check_imports(conn, rows, allow_mass_retire)
             active = conn.execute(text(
                 "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
@@ -1055,9 +1147,11 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
                 fail_hook(conn)
             conn.execute(text(_FINISH), {'lid': load_id})
     except Exception as e:
+        # Only a load still 'running' is marked failed: if the commit reached the server but its reply was lost, the
+        # row already says 'succeeded', and keeping it keeps the suppression floor a stale load is checked against.
         with eng.begin() as conn:
             conn.execute(text("UPDATE meta.[load] SET status = 'failed', finished_at = SYSUTCDATETIME(), "
-                              'error = :e WHERE load_id = :lid'),
+                              "error = :e WHERE load_id = :lid AND status = 'running'"),
                          {'e': f'{type(e).__name__}: {e}', 'lid': load_id})
         raise
     with eng.connect() as conn:
@@ -1125,9 +1219,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             detail = _describe(e)
             log.warning('warehouse load: %s not attempted, the database is unreachable (%s)', sha[:7], detail)
             return 'unreachable', detail
-        if schema < head['schema_version']:
+        need = max(head['schema_version'], MIN_SCHEMA)
+        if schema < need:
             detail = (f'the database has migrations up to {schema:04d}, the snapshot needs '
-                      f'{head["schema_version"]:04d}; apply them with tools/db/migrate.py, then load')
+                      f'{need:04d}; apply them with tools/db/migrate.py, then load')
             log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
             return 'schema behind', detail
         if done:
@@ -1139,11 +1234,36 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
         with applock(eng, lock_wait_ms) as got:
             if not got:
                 return 'busy', None
-            if _state(eng, sha, pv)[1]:      # another worker finished it while this one waited
+            # Every table is read and checked against this loader's layout before a load is recorded, so a snapshot
+            # this code cannot read is refused once, as 'unreadable', and never counts as a failed load.
+            try:
+                rows = read_snapshot(path)[1]
+            except Exception as e:  # noqa: BLE001
+                detail = _describe(e)
+                log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
+                return 'unreadable', detail
+            # The suppression record may have grown while this worker waited for the lock or read the file (and
+            # another worker may have loaded under the newer record): read it again, under the lock, and key the
+            # load by what it reads now. A version below one already applied never loads (`run` refuses it).
+            try:
+                version, suppressed = suppression() if suppression else (0, frozenset())
+            except SuppressionUnknown as e:
+                return 'waiting', str(e)
+            pv = keyed(head['parser_version'], version)
+            _, done, bad = _state(eng, sha, pv)
+            if done:                         # another worker finished it while this one waited
                 return 'already loaded', None
+            if bad >= MAX_ATTEMPTS:          # counted again for the key read under the lock
+                detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
+                log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
+                return 'gave up', detail
+            floor = suppression_floor(eng)
+            if version < floor:
+                detail = f'suppression version {version} is below {floor}, which a successful load applied'
+                log.warning('warehouse load: %s not loaded: %s', sha[:7], detail)
+                return 'waiting', detail
             t0 = time.perf_counter()
-            row = run(eng, sha, pv, lambda: read_snapshot(path)[1],
-                      fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
+            row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
                   f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
         log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)
@@ -1189,12 +1309,13 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
         return
     try:
         for delay in (*delays, None):
-            status, _ = autoload(eng, path, on_success, suppression=suppression)
+            status, detail = autoload(eng, path, on_success, suppression=suppression)
             if status not in RETRIED:
                 break
             if delay is None:
-                log.warning('warehouse load: the database stayed unreachable; left to the next restart '
-                            'or tools/db/load.py')
+                why = ('the database stayed unreachable' if status == 'unreachable'
+                       else f'still {status} ({detail})')
+                log.warning('warehouse load: %s; left to the next restart or tools/db/load.py', why)
                 break
             sleep(delay)
     finally:

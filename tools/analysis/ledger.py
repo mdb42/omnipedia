@@ -13,6 +13,14 @@ Columns (tab-separated, header row first):
               it equals the hash of the text git stores (content_sha256 of the
               page and its revisions in the warehouse, tools/db). Written by
               `add`; empty in rows from before the column existed.
+    review_sha256
+              the review hash of the same file (app/review_status.py,
+              review_sha256): the file without its tree keys (topic,
+              parent, course, order) in the frontmatter, so moving a page in
+              the tree does not count as a change since its review. Written
+              by `add`; filled in for older rows by rehash_ledger.py from the
+              blob in git with the row's content_sha256; empty where none
+              matched or the page has no review hash.
 
 Every pass must be defined in the pass registry, docs/review-passes.tsv (columns
 pass, kind, checks, since, source; parsed by app/review_status.py, which also
@@ -23,10 +31,10 @@ The file is plain text so people and agents can both edit it and git can diff
 it; `add` appends a validated row, and `coverage` reports which pages a pass
 has not reached. Tabs and newlines inside fields are replaced by spaces.
 
-The hash column was added last, so the rows written before it (seven fields)
-stay valid as they are: csv.DictReader gives them content_sha256 = None, and
-the warehouse loader (tools/db/load.py) reads both shapes. `add` rewrites only
-the header line of an older file, to name the new column.
+The hash columns were added last, so the rows written before them (seven or
+eight fields) stay valid as they are: csv.DictReader gives them None for the
+missing columns, and the warehouse loader (tools/db/load.py) reads every shape.
+`add` rewrites only the header line of an older file, to name the new columns.
 """
 import csv
 import datetime
@@ -39,8 +47,9 @@ from .corpus import REPO, load_app_module
 
 LEDGER = REPO / 'docs' / 'review-ledger.tsv'
 REGISTRY = REPO / 'docs' / 'review-passes.tsv'
-FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes', 'content_sha256']
+FIELDS = ['date', 'page', 'pass', 'reviewer', 'checks', 'verdict', 'notes', 'content_sha256', 'review_sha256']
 OLD_FIELDS = FIELDS[:7]   # the header before content_sha256
+OLD_HEADERS = (FIELDS[:7], FIELDS[:8])   # before content_sha256, before review_sha256
 VERDICTS = ('pass', 'revise', 'fail', 'skip')
 
 
@@ -54,7 +63,7 @@ def page_slugs(repo=REPO):
 
 
 def ensure(path=LEDGER):
-    """Create the file with its header, or name the hash column in an older header (rows are untouched)."""
+    """Create the file with its header, or name the hash columns in an older header (rows are untouched)."""
     path = Path(path)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,15 +71,23 @@ def ensure(path=LEDGER):
         return
     data = path.read_bytes()
     first, sep, rest = data.partition(b'\n')
-    if first.rstrip(b'\r').decode('utf-8').split('\t') == OLD_FIELDS:
+    if first.rstrip(b'\r').decode('utf-8').split('\t') in OLD_HEADERS:
         cr = b'\r' if first.endswith(b'\r') else b''   # keep the file's line ending (CRLF in a Windows checkout)
         path.write_bytes('\t'.join(FIELDS).encode('utf-8') + cr + sep + rest)
 
 
+def _page_bytes(page, section, repo=REPO):
+    return (Path(repo) / 'app' / 'content' / section / f'{page}.md').read_bytes()
+
+
 def content_sha256(page, section, repo=REPO):
     """Hex SHA-256 of the page's file as git stores it (CRLF line endings read as LF)."""
-    data = (Path(repo) / 'app' / 'content' / section / f'{page}.md').read_bytes()
-    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
+    return hashlib.sha256(_page_bytes(page, section, repo).replace(b'\r\n', b'\n')).hexdigest()
+
+
+def review_sha256(page, section, repo=REPO):
+    """The page's review hash (app/review_status.py, review_sha256), or '' when it has none."""
+    return load_app_module('review_status').review_sha256(_page_bytes(page, section, repo)) or ''
 
 
 def read(path=LEDGER):
@@ -115,9 +132,11 @@ def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path
     check_pass(pass_name, registry_path)
     date = date or datetime.date.today().isoformat()
     datetime.date.fromisoformat(date)
+    data = _page_bytes(page, slugs[page], repo)     # read once: both hashes describe the same text
     row = {'date': date, 'page': page, 'pass': pass_name, 'reviewer': reviewer,
            'checks': _clean(checks), 'verdict': verdict, 'notes': _clean(notes),
-           'content_sha256': content_sha256(page, slugs[page], repo)}
+           'content_sha256': hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest(),
+           'review_sha256': load_app_module('review_status').review_sha256(data) or ''}
     ensure(path)
     with Path(path).open('a', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(row[k] for k in FIELDS) + '\n')
