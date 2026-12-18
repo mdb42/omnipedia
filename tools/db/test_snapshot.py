@@ -452,7 +452,9 @@ class AutoLoadDecisions(unittest.TestCase):
         patches = [mock.patch.object(WL, 'applock', self.lock),
                    mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: self.states.pop(0)
                                      if len(self.states) > 1 else self.states[0]),
-                   mock.patch.object(WL, 'run', side_effect=self.fake_run)]
+                   mock.patch.object(WL, 'run', side_effect=self.fake_run),
+                   mock.patch.object(WL, 'suppression_floor', side_effect=lambda eng: self.floor)]
+        self.floor = 0
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
@@ -463,13 +465,13 @@ class AutoLoadDecisions(unittest.TestCase):
         self.suppressed = kw.get('suppressed')
         return {'load_id': 9, 'pages_seen': 0, 'pages_changed': 0, 'pages_retired': 0}
 
-    def auto(self, on_success=None):
+    def auto(self, on_success=None, **kw):
         """autoload's result and its warning lines (none allowed unless expect_log)."""
         if not self.expect_log:
             with self.assertNoLogs(WL.log, logging.WARNING):
-                return WL.autoload(object(), self.path, on_success=on_success), None
+                return WL.autoload(object(), self.path, on_success=on_success, **kw), None
         with self.assertLogs(WL.log, logging.WARNING) as cm:
-            result = WL.autoload(object(), self.path, on_success=on_success)
+            result = WL.autoload(object(), self.path, on_success=on_success, **kw)
         return result, cm
 
     expect_log = True
@@ -529,8 +531,41 @@ class AutoLoadDecisions(unittest.TestCase):
         (status, detail), _ = self.auto()
         self.assertEqual(status, 'unreadable')
         self.assertIn('stage.page', detail)
-        self.assertEqual((self.ran, self.lock.entered), ([], 0))
+        self.assertEqual(self.ran, [])                  # read under the lock, before any load is recorded
         self.assertIn('unreadable', WL.FINAL)
+
+    def test_a_redaction_arriving_while_waiting_is_applied_not_undone(self):
+        """Codex recheck of #374: worker A reads suppression s1 and waits; s2 arrives and worker B loads under it
+        (scrubbing the newly redacted page). A, once it holds the lock, reads the record again, finds s2 already
+        loaded, and applies nothing: its stale s1 set would bring the redacted text back."""
+        records = iter([(1, frozenset(['aa' * 32])), (2, frozenset(['aa' * 32, 'bb' * 32]))])
+        loaded = {'test parser s2'}                         # B's load, committed while A waited
+        self.expect_log = False
+        with mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: (9, int(pv in loaded), 0)):
+            (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'already loaded')
+        self.assertEqual(self.ran, [])
+
+    def test_a_load_behind_the_newest_applied_suppression_never_runs(self):
+        """A worker whose record is still s1 while a load under s2 succeeded waits; it never applies s1."""
+        self.floor = 2
+        (status, detail), _ = self.auto(suppression=lambda: (1, frozenset(['aa' * 32])))
+        self.assertEqual(status, 'waiting')
+        self.assertIn('below 2', detail)
+        self.assertEqual(self.ran, [])
+        self.assertNotIn('waiting', WL.FINAL)                # tried again once the record catches up
+
+    def test_the_record_is_read_again_under_the_lock(self):
+        records = iter([(1, frozenset(['aa' * 32])), (2, frozenset(['aa' * 32, 'bb' * 32]))])
+        (status, _), _ = self.auto(suppression=lambda: next(records))
+        self.assertEqual(status, 'loaded')
+        self.assertEqual(self.ran[0][1], 'test parser s2')
+        self.assertEqual(self.suppressed, {'aa' * 32, 'bb' * 32})
+
+    def test_suppression_version_of(self):
+        self.assertEqual(WL.suppression_version_of(WL.keyed('p' * 70, 12)), 12)
+        self.assertEqual(WL.suppression_version_of('load abc wiki def bib 123'), 0)
+        self.assertEqual(WL.suppression_version_of(None), 0)
 
     def test_schema_ahead_loads(self):
         self.states = [(10, 0, 0)]

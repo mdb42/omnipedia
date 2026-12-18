@@ -813,6 +813,27 @@ class Redaction(LoaderTest):
         self.assert_scrubbed('active')
 
 
+    def test_a_load_under_an_older_suppression_version_never_applies(self):
+        """Codex recheck of #374: once a load under suppression version 2 has scrubbed the page, a worker or a manual
+        load still holding version 1 (which lacks the hash) must not load and bring the text back."""
+        path = Path(tempfile.mkdtemp(prefix='omni-snap-')) / 'snapshot.json.gz'
+        self.addCleanup(shutil.rmtree, path.parent)
+        head, rows_ = load.build_snapshot(self.repo.root, 'HEAD', say=lambda *a: None)
+        load.WL.write_snapshot(path, head, rows_)
+        with self.assertLogs(load.WL.log):
+            status, _ = load.WL.autoload(ENGINE, path, suppression=lambda: (2, frozenset([self.digest])))
+        self.assertEqual(status, 'loaded')
+        loads = one('SELECT COUNT(*) FROM meta.[load]')
+        with self.assertLogs(load.WL.log):
+            status, detail = load.WL.autoload(ENGINE, path, suppression=lambda: (1, frozenset()))
+        self.assertEqual((status, 'below 2' in detail), ('waiting', True))
+        with self.assertRaises(load.WL.StaleSuppression):
+            load._locked_run(ENGINE, head['git_sha'], head['parser_version'], lambda: rows_, False, None,
+                             lambda *a: None, record=(1, frozenset()))
+        self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)       # nothing recorded
+        self.assertEqual(one("SELECT title FROM content.page WHERE slug = 'ir-one'"), load.WL.REDACTED_TITLE)
+
+
 class Ledger(LoaderTest):
     def setUp(self):
         super().setUp()

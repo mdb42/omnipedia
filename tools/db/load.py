@@ -741,8 +741,8 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
     refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
-    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: WL.read_snapshot(path)[1],
-                       allow_mass_retire, None, say)
+    rows = WL.read_snapshot(path)[1]     # a layout this code cannot read is refused before a load is recorded
+    return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say)
 
 
 def main(argv=None):

@@ -30,6 +30,7 @@ import gzip
 import json
 import logging
 import os
+import re
 import threading
 import time
 from contextlib import contextmanager
@@ -1041,6 +1042,28 @@ def keyed(parser_version, suppression_version):
     return parser_version[:64 - len(tag)] + tag
 
 
+_KEYED = re.compile(r' s(\d+)$')
+
+
+def suppression_version_of(parser_version):
+    """The suppression version a load's recorded parser version carries (`keyed`; 0 without one)."""
+    m = _KEYED.search(parser_version or '')
+    return int(m.group(1)) if m else 0
+
+
+def suppression_floor(eng):
+    """The highest suppression version any successful load applied: the record only grows, so a load under a lower
+    version would apply a stale set and could bring back the text of a page a later load scrubbed."""
+    from sqlalchemy import text
+    with eng.connect() as conn:
+        versions = conn.execute(text("SELECT DISTINCT parser_version FROM meta.[load] WHERE status = 'succeeded'"))
+        return max((suppression_version_of(v) for (v,) in versions), default=0)
+
+
+class StaleSuppression(LoadError):
+    """Raised before a load is recorded when its suppression version is below one a successful load applied."""
+
+
 def schema_of(eng):
     """The database's latest applied migration (0 for none)."""
     from sqlalchemy import text
@@ -1062,6 +1085,10 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
+    floor = suppression_floor(eng)       # under the caller's lock, before anything is recorded
+    if suppression_version_of(parser_version) < floor:
+        raise StaleSuppression(f'its suppression version {suppression_version_of(parser_version)} is below {floor}, '
+                               'which a successful load already applied; read the suppression record again')
     close_abandoned(eng)
     with eng.begin() as conn:
         load_id = conn.execute(text(
@@ -1187,19 +1214,32 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
             log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
             return 'gave up', detail
-        # Every table is read and checked against this loader's layout before a load is recorded, so a snapshot this
-        # code cannot read is refused once, as 'unreadable', and never counts as a failed load.
-        try:
-            rows = read_snapshot(path)[1]
-        except Exception as e:  # noqa: BLE001
-            detail = _describe(e)
-            log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
-            return 'unreadable', detail
         with applock(eng, lock_wait_ms) as got:
             if not got:
                 return 'busy', None
+            # Every table is read and checked against this loader's layout before a load is recorded, so a snapshot
+            # this code cannot read is refused once, as 'unreadable', and never counts as a failed load.
+            try:
+                rows = read_snapshot(path)[1]
+            except Exception as e:  # noqa: BLE001
+                detail = _describe(e)
+                log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
+                return 'unreadable', detail
+            # The suppression record may have grown while this worker waited for the lock or read the file (and
+            # another worker may have loaded under the newer record): read it again, under the lock, and key the
+            # load by what it reads now. A version below one already applied never loads (`run` refuses it).
+            try:
+                version, suppressed = suppression() if suppression else (0, frozenset())
+            except SuppressionUnknown as e:
+                return 'waiting', str(e)
+            pv = keyed(head['parser_version'], version)
             if _state(eng, sha, pv)[1]:      # another worker finished it while this one waited
                 return 'already loaded', None
+            floor = suppression_floor(eng)
+            if version < floor:
+                detail = f'suppression version {version} is below {floor}, which a successful load applied'
+                log.warning('warehouse load: %s not loaded: %s', sha[:7], detail)
+                return 'waiting', detail
             t0 = time.perf_counter()
             row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
