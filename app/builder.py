@@ -280,7 +280,10 @@ def build(out, cache=None, commit=None, guard=None, root=None):
     if read != sorted((p['section'], p['slug'], p['source_sha256']) for p in manifest['pages']):
         print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
         sys.exit(EXIT_CHANGED)
-    problems = tree_rules.check(tree_rules.pages_from(files), aliases, courses=tree_rules.code_courses())
+    pages = tree_rules.pages_from(files)
+    del files, read   # the raw corpus must not stay resident through rendering (the watchdog's budget)
+    problems = tree_rules.check(pages, aliases, courses=tree_rules.code_courses())
+    del pages
     if problems:   # recorded like a resource failure: the same content and code fail the same way
         for line in problems[:20]:
             print(f'builder: tree: {line}', file=sys.stderr)

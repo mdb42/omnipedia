@@ -636,10 +636,15 @@ def schema_version(repo, commit):
 def compatibility_version(repo, commit):
     """The commit's app/content/COMPATIBILITY (app/manifest.py; 1 without the file), recorded in the snapshot so a
     loader whose code supports less refuses it (app/warehouse_load.py, incompatible)."""
-    names = git(repo, 'ls-tree', '--name-only', commit, '--', 'app/content/COMPATIBILITY').decode().split()
-    if not names:
-        return 1
-    return int(git(repo, 'show', f'{commit}:app/content/COMPATIBILITY').decode('ascii').strip())
+    try:
+        names = git(repo, 'ls-tree', '--name-only', commit, '--', 'app/content/COMPATIBILITY').decode().split()
+        if not names:
+            return 1
+        return int(git(repo, 'show', f'{commit}:app/content/COMPATIBILITY').decode('ascii').strip())
+    except LoadError:
+        raise
+    except (OSError, ValueError) as e:   # git missing, or a malformed file (UnicodeDecodeError is a ValueError)
+        raise LoadError(f'app/content/COMPATIBILITY at {commit[:7]} cannot be read: {type(e).__name__}: {e}') from None
 
 
 def refuse_incompatible(sha, compatibility):

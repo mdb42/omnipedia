@@ -85,6 +85,19 @@ def redacted(record, pages):
     return out
 
 
+def uploaded_pages(files):
+    """[(section, slug, source hash)] of the page files among `files` ({tree path: bytes}, as uploaded), hashed as the
+    manifest hashes them (CRLF as LF)."""
+    import hashlib
+    out = []
+    for path, data in files.items():
+        parts = path.split('/')
+        if len(parts) == 4 and parts[:2] == ['app', 'content'] and parts[2] in ('wiki', 'library') \
+                and parts[3].endswith('.md'):
+            out.append((parts[2], parts[3][:-3], hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()))
+    return out
+
+
 def page_hashes(root=ROOT):
     """[(slug, source hash)] of every page of the tree at `root`, as the manifest hashes them (CRLF as LF); a file
     that cannot be read raises."""
@@ -213,7 +226,12 @@ def main(argv=None):
     files = BP.tree_files(REPO)
     if record != (0, frozenset()):
         files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
-    pages = [(p['slug'], p['source_sha256']) for p in man['pages']]
+    # The pages as uploaded, read once: the manifest's hashes must be theirs, and the suppression checks use them.
+    pages = uploaded_pages(files)
+    if sorted(pages) != sorted((p['section'], p['slug'], p['source_sha256']) for p in man['pages']):
+        print('publish: the working tree changed during the run; the next run publishes', file=sys.stderr)
+        return 5
+    pages = [(slug, digest) for _, slug, digest in pages]
     try:
         held = redacted(record, pages)
     except ValueError as e:

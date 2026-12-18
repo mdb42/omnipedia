@@ -213,6 +213,15 @@ class RoundTrip(unittest.TestCase):
                 self.assertRaises(load.LoadError) as e:
             load.load(None, r.root, 'HEAD', quiet=True)
         self.assertIn('needs compatibility 7', str(e.exception))
+        # A malformed COMPATIBILITY is a LoadError (the CLI reports it), not a crash.
+        (r.root / 'app' / 'content' / 'COMPATIBILITY').write_text('two\n', encoding='utf-8')
+        r.commit('Malformed')
+        with self.assertRaises(load.LoadError) as e:
+            load.load(None, r.root, 'HEAD', quiet=True)
+        self.assertIn('cannot be read', str(e.exception))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(load.main(['--repo', str(r.root), '--snapshot', str(r.root / 'x.json.gz')]), 1)
+        self.assertIn('COMPATIBILITY', out.getvalue())
         self.assertIsNone(WL.incompatible({'git_sha': 'a' * 40}))   # written before the field: 1
         self.assertIsNone(WL.incompatible({'compatibility_version': WL.supported_compatibility()}))
 

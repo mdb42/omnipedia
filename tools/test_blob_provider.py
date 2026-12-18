@@ -246,6 +246,26 @@ class SuppressionRecord(unittest.TestCase):
         with self.assertRaises(publish.RedactedMeanwhile):
             check(None)
 
+    def test_the_manifest_hashes_are_the_uploaded_bytes(self):
+        """A page that changed between the manifest and the upload is not published under the other text's hash."""
+        import contextlib
+        import io
+        from unittest import mock
+        publish = self.load_publish()
+        real = BP.tree_files
+
+        def changed(tree, extra=()):
+            files = real(tree, extra)
+            path = next(p for p in sorted(files) if p.startswith('app/content/wiki/'))
+            files[path] += b'\nchanged after the manifest\n'
+            return files
+        err = io.StringIO()
+        with mock.patch.object(BP, 'tree_files', changed), contextlib.redirect_stderr(err):
+            code = publish.main(['--store-dir', str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'])
+        self.assertEqual(code, 5, err.getvalue()[-500:])
+        self.assertIn('changed during the run', err.getvalue())
+        self.assertIsNone(BP.read_pointer(self.store)[0])
+
     def test_unfixed_redactions_unite_the_mirror_and_the_blob_record(self):
         """The suppression gate a mechanical edit of every page calls first (docs/design/tree-migration.md)."""
         publish = self.load_publish()
