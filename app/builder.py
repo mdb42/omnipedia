@@ -16,6 +16,8 @@ Rules (docs/design/content-store.md, section 9.1, and Appendix B):
   failure**: exit code 70 (memory) or 71 (time), written to `OUT.failed.json`; the caller does not retry the
   same content and code.
 - Content declaring a compatibility version above this code's is refused (exit 72).
+- Content whose tree breaks the tree rules (app/tree_rules.py: one parent per page, every page reaching a root) is
+  refused (exit 74), recorded in `OUT.failed.json` like a resource failure: not retried for the same content and code.
 - A previous generation (--cache) lends its rendered pages only if it was built by the same code (its build
   identity), so a change anywhere in the code renders every page again.
 - The directory is written as `OUT.tmp-<pid>` and renamed to OUT only when complete, so a reader never sees half
@@ -53,7 +55,7 @@ BIBPARSE = 'bib-parse-cache.json.gz'
 VECTORS = 'vectors.npz'   # the dense search's passage vectors (app/dense.py), when the model is here
 META = 'generation.json'
 PROVENANCE = 'provenance.json'   # slug -> the source hashes its artifacts draw on (app/suppression.py)
-EXIT_MEMORY, EXIT_TIME, EXIT_COMPATIBILITY, EXIT_CHANGED = 70, 71, 72, 73
+EXIT_MEMORY, EXIT_TIME, EXIT_COMPATIBILITY, EXIT_CHANGED, EXIT_TREE = 70, 71, 72, 73, 74
 DEFAULT_BUDGET_MB = 850
 DEFAULT_TIME_LIMIT_S = 1800
 
@@ -144,6 +146,15 @@ class Guard:
     def fail(self, reason, code, detail):
         if not self._lock.acquire(blocking=False):
             return
+        self.record(reason, code, detail)
+        try:   # straight to the descriptor: sys.stderr's lock may be held by the main thread
+            os.write(2, f'builder: resource failure ({reason}): {detail}\n'.encode())
+        except OSError:
+            pass
+        os._exit(code)
+
+    def record(self, reason, code, detail):
+        """Write OUT.failed.json for the content state and build identity (read by app/startup.py, failed_before)."""
         record = {'format': FORMAT, 'reason': reason, 'exit_code': code, 'detail': detail, 'at': time.time(),
                   **self.state}
         path = failed_path(self.out)
@@ -153,11 +164,6 @@ class Guard:
             os.replace(tmp, path)
         except OSError:
             pass
-        try:   # straight to the descriptor: sys.stderr's lock may be held by the main thread
-            os.write(2, f'builder: resource failure ({reason}): {detail}\n'.encode())
-        except OSError:
-            pass
-        os._exit(code)
 
     def commit(self):
         self._lock.acquire()
@@ -266,6 +272,25 @@ def build(out, cache=None, commit=None, guard=None, root=None):
         print(f"builder: content needs compatibility {manifest['compatibility_version']}, this code supports "
               f'{M.SUPPORTED_COMPATIBILITY}', file=sys.stderr)
         sys.exit(EXIT_COMPATIBILITY)
+    from app import tree_rules
+    # The rules check the bytes the manifest hashed: a page that changed since is the retryable exit 73, never a tree
+    # failure recorded (and never retried) against a content state the pages no longer have.
+    files = tree_rules.sources(tree.root)
+    read = sorted((section, slug, M.sha256(data.replace(b'\r\n', b'\n'))) for section, slug, _, data in files)
+    if read != sorted((p['section'], p['slug'], p['source_sha256']) for p in manifest['pages']):
+        print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
+        sys.exit(EXIT_CHANGED)
+    pages = tree_rules.pages_from(files)
+    del files, read   # the raw corpus must not stay resident through rendering (the watchdog's budget)
+    problems = tree_rules.check(pages, aliases, courses=tree_rules.code_courses())
+    del pages
+    if problems:   # recorded like a resource failure: the same content and code fail the same way
+        for line in problems[:20]:
+            print(f'builder: tree: {line}', file=sys.stderr)
+        print(f'builder: the tree breaks {len(problems)} rules (app/tree_rules.py); refused', file=sys.stderr)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        guard.record('tree', EXIT_TREE, {'problems': problems[:20], 'count': len(problems)})
+        sys.exit(EXIT_TREE)
     out.parent.mkdir(parents=True, exist_ok=True)
     _remove_leftovers(out)
     tmp = out.with_name(f'{out.name}.tmp-{os.getpid()}')

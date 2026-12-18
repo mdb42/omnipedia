@@ -633,6 +633,28 @@ def schema_version(repo, commit):
     return max([int(Path(n).name[:4]) for n in names if Path(n).name[:4].isdigit() and n.endswith('.sql')], default=0)
 
 
+def compatibility_version(repo, commit):
+    """The commit's app/content/COMPATIBILITY (app/manifest.py; 1 without the file), recorded in the snapshot so a
+    loader whose code supports less refuses it (app/warehouse_load.py, incompatible)."""
+    try:
+        names = git(repo, 'ls-tree', '--name-only', commit, '--', 'app/content/COMPATIBILITY').decode().split()
+        if not names:
+            return 1
+        return int(git(repo, 'show', f'{commit}:app/content/COMPATIBILITY').decode('ascii').strip())
+    except LoadError:
+        raise
+    except (OSError, ValueError) as e:   # git missing, or a malformed file (UnicodeDecodeError is a ValueError)
+        raise LoadError(f'app/content/COMPATIBILITY at {commit[:7]} cannot be read: {type(e).__name__}: {e}') from None
+
+
+def refuse_incompatible(sha, compatibility):
+    """Raise LoadError when this code may not load content of that compatibility (app/warehouse_load.py, incompatible):
+    one rule for a manual load of a commit and of a snapshot."""
+    why = WL.incompatible({'compatibility_version': compatibility})
+    if why:
+        raise LoadError(f'{sha[:7]} refused: {why}')
+
+
 def build_snapshot(repo=REPO, commit='HEAD', say=print):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
@@ -646,7 +668,7 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
         f'{len(src["queries"])} search queries, {len(src["judgments"])} judgments '
         f'in {time.perf_counter() - t0:.1f} s')
     rows = WL.tables(src)
-    return WL.header(sha, parser_version(), schema_version(repo, sha), rows), rows
+    return WL.header(sha, parser_version(), schema_version(repo, sha), rows, compatibility_version(repo, sha)), rows
 
 
 def suppression_record(repo=REPO, path=None, environ=None):
@@ -686,6 +708,7 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
     Returns the meta.load row as a dict; raises LoadError (after recording it)."""
     say = (lambda *a: None) if quiet else print
     sha = git(repo, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    refuse_incompatible(sha, compatibility_version(repo, sha))
 
     def source():
         head, rows = build_snapshot(repo, sha, say)
@@ -697,6 +720,7 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     """Apply a snapshot file (as the site does at startup, but always, and waiting for the lock)."""
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
+    refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
     return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: WL.read_snapshot(path)[1],
                        allow_mass_retire, None, say)
 
@@ -720,7 +744,8 @@ def main(argv=None):
             # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
             rows, gone = WL.without_redacted(rows, suppression_record(args.repo, args.suppressed)[1])
             if gone:
-                head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows)   # counts
+                head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,
+                                 head['compatibility_version'])   # counts
                 print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '

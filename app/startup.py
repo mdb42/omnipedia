@@ -13,9 +13,9 @@ If it is refused (missing, unreadable, built by other code or from other content
   finished meanwhile if there is one, and otherwise runs the builder into the **rebuilt generation** in the local
   temporary directory (the container's own disk: the package directory may be read-only, and /home is a network
   share), starting from the shipped one's pages; then loads and activates it.
-- A resource failure (the builder's exit 70 or 71, or a kill by the kernel) for the same content state and build
-  identity is not retried, also after a restart (its record is kept beside the rebuilt generation); other failures
-  are retried twice, without the cache. Each outcome is one log line; the builder's own output goes to the log live.
+- A resource failure (the builder's exit 70 or 71, or a kill by the kernel) or a tree the rules refuse (exit 74) for
+  the same content state and build identity is not retried, also after a restart (its record is kept beside the
+  rebuilt generation); other failures are retried twice, without the cache. Each outcome is one log line; the builder's own output goes to the log live.
 Locally (no WEBSITE_SITE_NAME), a refused generation is built in this process, as before.
 
 The thread starts when routes.py is imported; gunicorn here runs without --preload (App Service's default command),
@@ -91,12 +91,14 @@ def initial(build_site, refused, activate, environ=None, generation=GENERATION, 
 
 
 def failed_before(rebuilt, content_state, build_identity):
-    """The resource failure recorded for this content state and build identity, if any (not retried: 9.1)."""
+    """The resource failure (or tree refusal, exit 74) recorded for this content state and build identity, if any (not
+    retried: 9.1)."""
     try:
         rec = json.loads(builder.failed_path(rebuilt).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return None
-    if (isinstance(rec, dict) and rec.get('exit_code') in (builder.EXIT_MEMORY, builder.EXIT_TIME) + KILLED
+    if (isinstance(rec, dict) and rec.get('exit_code') in (builder.EXIT_MEMORY, builder.EXIT_TIME, builder.EXIT_TREE)
+            + KILLED
             and rec.get('content_state') == content_state and rec.get('build_identity') == build_identity):
         return rec
     return None
@@ -173,7 +175,7 @@ def rebuild(build_site, refused, activate, generation=GENERATION, rebuilt=REBUIL
         log(f'builder exit {code} after {took} s (attempt {attempt + 1})')
         if code in KILLED:
             _record_kill(rebuilt, identities, code)
-        if code in (builder.EXIT_MEMORY, builder.EXIT_TIME, builder.EXIT_COMPATIBILITY) + KILLED:
+        if code in (builder.EXIT_MEMORY, builder.EXIT_TIME, builder.EXIT_COMPATIBILITY, builder.EXIT_TREE) + KILLED:
             status('failed', f'builder exit {code}')
             return False
     else:

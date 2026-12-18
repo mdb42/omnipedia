@@ -705,10 +705,35 @@ def _decode_table(table, data):
     return [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
 
 
-def header(git_sha, parser_version, schema_version, rows):
+def header(git_sha, parser_version, schema_version, rows, compatibility_version=1):
+    """compatibility_version: the commit's app/content/COMPATIBILITY (app/manifest.py); a header without one counts
+    as 1."""
     return {'format': FORMAT, 'git_sha': git_sha, 'parser_version': parser_version,
-            'schema_version': schema_version, 'built_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+            'schema_version': schema_version, 'compatibility_version': compatibility_version,
+            'built_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
             'rows': {t: len(r) for t, r in rows.items()}}
+
+
+def supported_compatibility():
+    """SUPPORTED_COMPATIBILITY of this code (app/manifest.py), read from its source: this file is loaded without the
+    `app` package by tools/db/load.py."""
+    import ast
+    source = (Path(__file__).parent / 'manifest.py').read_text(encoding='utf-8')
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'SUPPORTED_COMPATIBILITY'
+                                                for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise RuntimeError('SUPPORTED_COMPATIBILITY not found in app/manifest.py')
+
+
+def incompatible(head):
+    """Why this code may not load a snapshot whose content needs newer code, or None. A snapshot without
+    `compatibility_version` (written before it was recorded) counts as 1."""
+    need = head.get('compatibility_version', 1)
+    supported = supported_compatibility()
+    if not isinstance(need, int) or need > supported:
+        return f'its content needs compatibility {need!r}, this code supports {supported}'
+    return None
 
 
 def _lines(head, rows):
@@ -1072,10 +1097,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
     suppression: () -> (version, hashes), read when the load runs (the site's suppression floor). Never raises.
     Returns
     (status, detail): status is 'loaded', 'already loaded', 'busy' (another session holds the lock),
-    'schema behind', 'gave up' (MAX_ATTEMPTS failures), 'unreachable' (the database did not answer the first
-    question, so nothing was attempted and trying again later is safe), 'waiting' (the suppression record is not
-    known yet; also safe to retry), 'unreadable' (the snapshot file is not one this code reads) or 'failed'. One
-    log line per outcome that matters."""
+    'schema behind', 'incompatible' (its content needs newer code), 'gave up' (MAX_ATTEMPTS failures), 'unreachable'
+    (the database did not answer the first question, so nothing was attempted and trying again later is safe),
+    'waiting' (the suppression record is not known yet; also safe to retry), 'unreadable' (the snapshot file is not
+    one this code reads) or 'failed'. One log line per outcome that matters."""
     sha = '?'
     try:
         try:
@@ -1085,6 +1110,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             log.warning('warehouse load: the snapshot cannot be read (%s)', detail)
             return 'unreadable', detail
         sha = head['git_sha']
+        why = incompatible(head)
+        if why:   # content for newer code: a later deploy loads it
+            log.warning('warehouse load: %s refused: %s', sha[:7], why)
+            return 'incompatible', why
         try:
             version, suppressed = suppression() if suppression else (0, frozenset())
         except SuppressionUnknown as e:
@@ -1214,7 +1243,8 @@ def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ,
 # Published snapshots (content store step 4): reconciliation hands each snapshot to load here (app/reconcile.py).
 _settings = {'url': None, 'on_success': None, 'suppression': None}
 _published = {'done': None, 'thread': None, 'retry': None, 'path': None}   # retry: (key, not before, delay)
-FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable')   # not retried for the same key
+# Not retried for the same key:
+FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable', 'incompatible')
 RETRIED = ('unreachable', 'waiting')   # the startup thread tries these again after RETRY_DELAYS
 PUBLISHED_RETRY_S, PUBLISHED_RETRY_MAX_S = 30, 3600
 

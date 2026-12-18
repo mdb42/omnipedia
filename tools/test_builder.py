@@ -137,6 +137,40 @@ class Builder(unittest.TestCase):
         finally:
             M.SUPPORTED_COMPATIBILITY = saved
 
+    def test_a_tree_that_breaks_the_rules_is_refused_and_not_retried(self):
+        from unittest import mock
+        from app import startup
+        from app import tree_rules
+        out = Path(self.tmp.name) / 'gen-tree'
+        with mock.patch.object(tree_rules, 'check', lambda *a, **k: ['x: its parent \'y\' does not exist']), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as e:
+            B.build(out)
+        self.assertEqual(e.exception.code, B.EXIT_TREE)
+        self.assertIn('does not exist', err.getvalue())
+        self.assertFalse(out.exists())
+        rec = json.loads(B.failed_path(out).read_text())
+        self.assertEqual((rec['reason'], rec['exit_code'], rec['detail']['count']), ('tree', B.EXIT_TREE, 1))
+        self.assertEqual(startup.failed_before(out, rec['content_state'], rec['build_identity'])['reason'], 'tree')
+
+    def test_a_page_changed_before_the_tree_check_is_retryable_not_a_tree_failure(self):
+        """The rules check the bytes the manifest hashed; a page that changed in between is exit 73, and nothing is
+        recorded against the content state (which a recorded 74 would block for good)."""
+        from unittest import mock
+        from app import tree_rules
+        out = Path(self.tmp.name) / 'gen-moved'
+        real = tree_rules.sources
+
+        def edited(root):
+            files = real(root)
+            section, slug, path, data = files[0]
+            return [(section, slug, path, data + b'\nedited meanwhile\n')] + files[1:]
+        with mock.patch.object(tree_rules, 'sources', edited), mock.patch.object(
+                tree_rules, 'check', lambda *a, **k: self.fail('checked other bytes')), \
+                contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            B.build(out)
+        self.assertEqual(e.exception.code, B.EXIT_CHANGED)
+        self.assertFalse(B.failed_path(out).exists())
+
 
 class Loading(unittest.TestCase):
     """build_site(generation=...) refuses what it would have to build itself (strict) and ignores what it cannot use."""

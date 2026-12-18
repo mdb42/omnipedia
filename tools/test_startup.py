@@ -140,7 +140,7 @@ class Rebuild(Base):
         self.assertIn('another process', startup.state['detail'])
 
     def test_a_resource_failure_is_not_retried(self):
-        for code in (B.EXIT_MEMORY, B.EXIT_TIME, B.EXIT_COMPATIBILITY, -9, 'timeout'):
+        for code in (B.EXIT_MEMORY, B.EXIT_TIME, B.EXIT_COMPATIBILITY, B.EXIT_TREE, -9, 'timeout'):
             ok, runs, c = self.rebuild([code])
             self.assertFalse(ok, code)
             self.assertEqual(len(runs), 1, code)

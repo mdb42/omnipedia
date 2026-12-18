@@ -5,7 +5,8 @@ site's managed identity), a background thread in each worker polls the pointer e
 published content state differs from the active generation's:
 
 1. the published manifest's compatibility version must be one this code supports (else: log once, keep serving,
-   and reconcile again after the next deploy);
+   and reconcile again after the next deploy); this is checked before anything else sees the publication, so the
+   warehouse load keeps to the deploy's snapshot meanwhile;
 2. the published tree is materialized into the local temporary directory (TREES/<content state>), every object
    verified against its hash;
 3. the builder runs in its own process from that tree (app/builder.py --root), lending the active generation's
@@ -72,7 +73,18 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
     if startup.state['status'] == 'rebuilding':   # startup's own recovery build runs: one builder at a time
         return 'waiting'
     ptr, _ = BP.read_pointer(store)
-    _warehouse(store, ptr, work, deployed_depth)
+    # Compatibility first: content needing newer code reaches neither the warehouse nor the builder (the warehouse
+    # keeps to the deploy's snapshot meanwhile). The manifest is read for the warehouse only when the published
+    # snapshot could win; if it cannot be read, the deploy's snapshot is still offered and the error ends the pass.
+    offered = ptr
+    if ptr is not None and _published_snapshot_wins(ptr, deployed_depth):
+        try:
+            if not _compatible(store, ptr):
+                offered = None
+        except Exception:
+            _warehouse(store, None, work, deployed_depth)
+            raise
+    _warehouse(store, offered, work, deployed_depth)
     if ptr is None:
         return 'none'
     state['published'] = {'content_state': ptr['content_state'], 'state_version': ptr['state_version'],
@@ -92,21 +104,16 @@ def once(store, build_site, refused, activate, current, work=WORK, rebuild=None,
     retry_at, delay = _backoff.get(ptr['content_state'], (0, 0))
     if time.time() < retry_at:
         return 'waiting'
-    if ptr['content_state'] in _skipped:
+    if not _compatible(store, ptr):
+        if state['status'] != 'incompatible':
+            _set('incompatible', f'needs compatibility above {M.SUPPORTED_COMPATIBILITY}')
         return 'incompatible'
     key = ptr['content_state'][:16]
     gen = work / f'gen-{key}'
     if startup.failed_before(gen, ptr['content_state'], M.build_identity()) is not None:
-        _set('failed', 'resource failure for this content and code (not retried)')
+        _set('failed', 'recorded failure for this content and code (not retried)')
         return 'failed'
     pub = BP.read_published(store, ptr)
-    need = pub['manifest'].get('compatibility_version', 1)
-    if need > M.SUPPORTED_COMPATIBILITY:
-        _skipped.add(ptr['content_state'])
-        log(f'state {ptr["state_version"]} needs compatibility {need}; this code supports '
-            f'{M.SUPPORTED_COMPATIBILITY}: waiting for a deploy')
-        _set('incompatible', f'needs {need}')
-        return 'incompatible'
     if isinstance(sup, int) and pub['manifest'].get('suppression', 0) < sup:
         _set('behind', f'published suppression {pub["manifest"].get("suppression")}, serving {sup}')
         return 'behind'
@@ -193,6 +200,37 @@ def poll_record(store, current, activate):
     return 'applied'
 
 
+def _compatible(store, ptr):
+    """Whether this code supports the compatibility version of the content the pointer names (design 7.2, step 1).
+    Checked before the warehouse or the builder sees the publication; the published manifest is read once per content
+    state, and an incompatible state is logged once."""
+    from app import manifest as M
+    if ptr['content_state'] in _skipped:
+        return False
+    if _compatible_state['last'] == ptr['content_state']:
+        return True
+    need = BP.read_published(store, ptr)['manifest'].get('compatibility_version', 1)
+    if need > M.SUPPORTED_COMPATIBILITY:
+        _skipped.add(ptr['content_state'])
+        log(f'state {ptr["state_version"]} needs compatibility {need}; this code supports '
+            f'{M.SUPPORTED_COMPATIBILITY}: waiting for a deploy')
+        _set('incompatible', f'needs {need}')
+        return False
+    _compatible_state['last'] = ptr['content_state']
+    return True
+
+
+_compatible_state = {'last': None}   # the last content state found compatible
+
+
+def _published_snapshot_wins(ptr, deployed_depth=None):
+    """Whether _warehouse would hand over the pointer's snapshot rather than the deploy's: it has one, with a commit
+    depth not behind the deploy's."""
+    digest, depth, deployed = ptr.get('warehouse_sha256'), ptr.get('commit_depth'), _floor(deployed_depth)
+    return bool(digest and BP.DIGEST.fullmatch(str(digest)) and isinstance(depth, int)
+                and (deployed is None or depth >= deployed))
+
+
 def _warehouse(store, ptr, work, deployed_depth=None):
     """Hand the warehouse load (app/warehouse_load.py, apply_published) the newer by commit depth of the pointer's
     snapshot and the one the deploy shipped (a tie goes to the pointer's), once per snapshot and suppression version,
@@ -208,8 +246,7 @@ def _warehouse(store, ptr, work, deployed_depth=None):
     deployed = _floor(deployed_depth)
     digest = ptr.get('warehouse_sha256') if ptr else None
     depth = ptr.get('commit_depth') if ptr else None
-    published = (digest and BP.DIGEST.fullmatch(str(digest)) and isinstance(depth, int)
-                 and (deployed is None or depth >= deployed))
+    published = ptr is not None and _published_snapshot_wins(ptr, deployed_depth)
     try:
         if published:
             key, path = (digest, version), work / f'warehouse-{digest[:16]}.json.gz'

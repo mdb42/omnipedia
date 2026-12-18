@@ -154,13 +154,26 @@ class SuppressionRecord(unittest.TestCase):
         self.assertEqual(BP.merge_record(self.store, (2, frozenset([h1]))), (2, {h1}))   # the blob was lost
         self.assertEqual(BP.merge_record(self.store, (1, frozenset([h2]))), (3, {h1, h2}))
 
+    def publisher(self):
+        return subprocess.run([sys.executable, str(ROOT / 'tools/storage/publish.py'), '--store-dir',
+                               str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'], capture_output=True,
+                              text=True, cwd=str(ROOT))
+
     def test_the_publisher_publishes_the_union_with_the_blob_record(self):
+        """A redaction recorded in the blob, not yet mirrored in git, reaches the published manifest when the published
+        commit is published again; any other commit is refused until the fix commit removes the text."""
         page = next(iter(sorted(M.page_sources(ROOT))))
         digest = M.sha256(M._bytes(page[2]))
-        BP.add_to_record(self.store, [digest])   # a redaction recorded in the blob, not yet mirrored in git
-        r = subprocess.run([sys.executable, str(ROOT / 'tools/storage/publish.py'), '--store-dir',
-                            str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'], capture_output=True, text=True,
-                           cwd=str(ROOT))
+        BP.add_to_record(self.store, [digest])
+        r = self.publisher()   # no pointer yet: a new commit, refused
+        self.assertEqual(r.returncode, 4, r.stderr[-1000:])
+        self.assertIn('redacted text', r.stderr)
+        self.assertIn(page[1], r.stderr)
+        self.assertIsNone(BP.read_pointer(self.store)[0])
+        head = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True,
+                              cwd=str(ROOT)).stdout.strip()
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'suppression': 0}, head, log=lambda m: None)
+        r = self.publisher()   # the published commit again
         self.assertEqual(r.returncode, 0, r.stderr[-1000:])
         pub = BP.read_published(self.store, BP.read_pointer(self.store)[0])
         self.assertEqual(pub['manifest']['suppression'], 1)
@@ -168,6 +181,117 @@ class SuppressionRecord(unittest.TestCase):
         self.assertEqual(status[page[1]], 'redacted')
         rec = self.store.get('objects/' + pub['files']['app/content/suppressed.json'])[0]
         self.assertEqual(S.parse(rec), (1, {digest}))
+
+    def load_publish(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('publish', ROOT / 'tools' / 'storage' / 'publish.py')
+        publish = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publish)
+        return publish
+
+    def store_contents(self):
+        return {p.relative_to(self.dir).as_posix(): p.read_bytes()
+                for p in sorted((self.dir / 'store').rglob('*')) if p.is_file()}
+
+    def test_a_tree_that_breaks_the_rules_is_refused_before_anything_is_written(self):
+        import contextlib
+        import io
+        from unittest import mock
+        from app import lastmod
+        from app import tree_rules
+        publish = self.load_publish()
+        BP.add_to_record(self.store, [hashlib.sha256(b'x').hexdigest()])
+        before = self.store_contents()
+        err, puts = io.StringIO(), []
+        real_put = BP.DirStore.put
+
+        def put(store, *a, **k):
+            puts.append(a[0])
+            return real_put(store, *a, **k)
+        with mock.patch.object(tree_rules, 'check_tree', lambda *a, **k: ['x: its parent \'y\' does not exist']), \
+                mock.patch.object(BP.DirStore, 'put', put), \
+                mock.patch.object(lastmod, 'build', lambda *a, **k: self.fail('dates written')), \
+                contextlib.redirect_stderr(err):
+            code = publish.main(['--store-dir', str(self.dir / 'store'), '--skip-warehouse'])   # dates not skipped
+        self.assertEqual(code, 4)
+        self.assertIn('refused: tree: x:', err.getvalue())
+        self.assertEqual(puts, [])
+        self.assertEqual(self.store_contents(), before)
+
+    def test_a_redaction_recorded_during_the_run_stops_the_pointer(self):
+        """The record is read again just before the pointer moves (and on every retry after a conflict)."""
+        import contextlib
+        import io
+        from unittest import mock
+        publish = self.load_publish()
+        page = next(iter(sorted(M.page_sources(ROOT))))
+        digest = M.sha256(M._bytes(page[2]))
+        real = BP.publish
+
+        def redacted_meanwhile(store, *a, **k):   # the redact workflow runs while the objects upload
+            BP.add_to_record(store, [digest])
+            return real(store, *a, **k)
+        err = io.StringIO()
+        with mock.patch.object(BP, 'publish', redacted_meanwhile), contextlib.redirect_stderr(err):
+            code = publish.main(['--store-dir', str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'])
+        self.assertEqual(code, 4, err.getvalue()[-500:])
+        self.assertIn('redacted during the run', err.getvalue())
+        self.assertIn(page[1], err.getvalue())
+        self.assertIsNone(BP.read_pointer(self.store)[0])   # the pointer never moved
+        # The hook itself: the pointer's own commit may be published again (the record reaches its manifest).
+        check = publish.recheck_record(self.store, (0, frozenset()), [(page[1], digest)], COMMIT_A)
+        check({'git_commit': COMMIT_A})
+        with self.assertRaises(publish.RedactedMeanwhile):
+            check({'git_commit': COMMIT_B})
+        with self.assertRaises(publish.RedactedMeanwhile):
+            check(None)
+
+    def test_the_manifest_hashes_are_the_uploaded_bytes(self):
+        """A page that changed between the manifest and the upload is not published under the other text's hash."""
+        import contextlib
+        import io
+        from unittest import mock
+        publish = self.load_publish()
+        real = BP.tree_files
+
+        def changed(tree, extra=()):
+            files = real(tree, extra)
+            path = next(p for p in sorted(files) if p.startswith('app/content/wiki/'))
+            files[path] += b'\nchanged after the manifest\n'
+            return files
+        err = io.StringIO()
+        with mock.patch.object(BP, 'tree_files', changed), contextlib.redirect_stderr(err):
+            code = publish.main(['--store-dir', str(self.dir / 'store'), '--skip-dates', '--skip-warehouse'])
+        self.assertEqual(code, 5, err.getvalue()[-500:])
+        self.assertIn('changed during the run', err.getvalue())
+        self.assertIsNone(BP.read_pointer(self.store)[0])
+
+    def test_unfixed_redactions_unite_the_mirror_and_the_blob_record(self):
+        """The suppression gate a mechanical edit of every page calls first (docs/design/tree-migration.md)."""
+        publish = self.load_publish()
+        saved = S.RECORD
+        S.RECORD = self.dir / 'suppressed.json'   # the git mirror, here empty
+        self.addCleanup(setattr, S, 'RECORD', saved)
+        self.assertEqual(publish.unfixed_redactions(self.store), [])
+        pages = sorted(M.page_sources(ROOT))
+        first, second = (M.sha256(M._bytes(p[2])) for p in pages[:2])
+        S.RECORD.write_bytes(S.to_bytes((1, frozenset([first]))))
+        self.assertEqual(publish.unfixed_redactions(), [(pages[0][1], first)])
+        BP.add_to_record(self.store, [second, hashlib.sha256(b'fixed already').hexdigest()])
+        self.assertEqual(publish.unfixed_redactions(self.store), [(pages[0][1], first), (pages[1][1], second)])
+        self.assertEqual(BP.read_record(self.store)[0][1], {second, hashlib.sha256(b'fixed already').hexdigest()})
+        (self.dir / 'store' / BP.RECORD).write_text('{"format": 1, "version": "x"}')
+        with self.assertRaises(ValueError):   # unreadable: refused, never taken as nothing redacted
+            publish.unfixed_redactions(self.store)
+
+    def test_an_unreadable_page_is_never_taken_as_unredacted(self):
+        publish = self.load_publish()
+        with self.assertRaises(ValueError):   # a manifest page without a hash
+            publish.redacted((0, frozenset()), [('lost', None)])
+        tree = self.dir / 'tree'
+        (tree / 'app' / 'content' / 'wiki' / 'unreadable.md').mkdir(parents=True)   # matches *.md, cannot be read
+        with self.assertRaises(OSError):
+            publish.unfixed_redactions(root=tree)
 
     def test_the_same_commit_is_published_again_when_only_the_record_changed(self):
         man = {'format': 1, 'pages': [], 'suppression': 0}

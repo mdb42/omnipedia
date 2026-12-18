@@ -8,8 +8,11 @@ in STORE_SAS_URL (never printed). --store-dir publishes to a local directory ins
 1. Checks out nothing itself: it publishes the working tree at HEAD, which must be the tip of main (the job checks
    out the tip, with full history for the dates and the ancestry test).
 2. Computes the git dates and revision counts (app/lastmod.py), which instances cannot compute without history.
-3. Validates at the door: content must not need newer code than any deploy supports (COMPATIBILITY within
-   SUPPORTED_COMPATIBILITY of this commit's code), every page has a uid, the suppression record is readable.
+3. Validates at the door: the tree rules (app/tree_rules.py) before anything is written; content must not need newer
+   code than any deploy supports (COMPATIBILITY within SUPPORTED_COMPATIBILITY of this commit's code), every page has
+   a uid, the suppression record is readable, and no page's current text is redacted (its source hash in the record):
+   a new commit is published only once the fix commit has removed the text. Republishing the commit the pointer
+   already names is allowed, so a redaction recorded since still reaches the published manifest.
 4. Builds the warehouse load's snapshot of the commit (tools/db/load.py --snapshot), published as one more object
    that an instance applies (app/warehouse_load.py); without it the content is published anyway.
 5. Uploads the objects, the manifest and last the pointer (app/blob_provider.py); a pointer at a later commit means
@@ -69,6 +72,82 @@ def warehouse_snapshot(head, record=None, skip=False):
         return out.read_bytes()
 
 
+def redacted(record, pages):
+    """[(slug, source hash)] of the pages (slug, source hash) whose text the suppression record (version, hashes)
+    redacts. A page without a valid hash raises ValueError: an unreadable page is never taken as unredacted."""
+    from app import blob_provider as BP
+    out = []
+    for slug, digest in pages:
+        if not (isinstance(digest, str) and BP.DIGEST.fullmatch(digest)):
+            raise ValueError(f'page {slug!r} has no source hash (unreadable?)')
+        if digest in record[1]:
+            out.append((slug, digest))
+    return out
+
+
+def uploaded_pages(files):
+    """[(section, slug, source hash)] of the page files among `files` ({tree path: bytes}, as uploaded), hashed as the
+    manifest hashes them (CRLF as LF)."""
+    import hashlib
+    out = []
+    for path, data in files.items():
+        parts = path.split('/')
+        if len(parts) == 4 and parts[:2] == ['app', 'content'] and parts[2] in ('wiki', 'library') \
+                and parts[3].endswith('.md'):
+            out.append((parts[2], parts[3][:-3], hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()))
+    return out
+
+
+def page_hashes(root=ROOT):
+    """[(slug, source hash)] of every page of the tree at `root`, as the manifest hashes them (CRLF as LF); a file
+    that cannot be read raises."""
+    import hashlib
+    from app import manifest as M
+    return [(slug, hashlib.sha256(Path(path).read_bytes().replace(b'\r\n', b'\n')).hexdigest())
+            for _, slug, path in M.page_sources(root)]
+
+
+def current_record(store=None, root=ROOT):
+    """The git mirror's suppression record, covered (read only, nothing written) by the blob record when a store is
+    given. Raises when either cannot be read."""
+    from app import blob_provider as BP
+    from app import suppression
+    record = suppression.load(suppression.record_path(None if Path(root) == ROOT else root))
+    if store is not None:
+        blob, _ = BP.read_record(store)
+        if blob is not None:
+            record = suppression.cover(record, blob)
+    return record
+
+
+def unfixed_redactions(store=None, root=ROOT):
+    """[(slug, source hash)] of the current pages whose text is redacted and not yet fixed: the git mirror's record,
+    united (read only, nothing written) with the blob record when a store is given. A script that edits pages
+    mechanically (release 3's migration, docs/design/tree-migration.md) refuses while this returns anything: an edit
+    would change the hash the redaction is keyed on, and the text would no longer be suppressed. Raises when a record
+    or a page cannot be read."""
+    return redacted(current_record(store, root), page_hashes(root))
+
+
+class RedactedMeanwhile(Exception):
+    """A page of the publication was redacted while the run was publishing it."""
+
+
+def recheck_record(store, record, pages, head):
+    """before_pointer for BP.publish: read the blob record again just before the pointer moves (redactions are recorded
+    independently, by tools/redact.py or the redact workflow) and stop if it now redacts a page being published, unless
+    the commit is the pointer's own (published again so the record reaches its manifest)."""
+    def check(ptr):
+        from app import blob_provider as BP
+        from app import suppression
+        blob, _ = BP.read_record(store)
+        now = suppression.cover(record, blob) if blob is not None else record
+        held = redacted(now, pages)
+        if held and (ptr is None or ptr['git_commit'] != head):
+            raise RedactedMeanwhile([slug for slug, _ in held][:10])
+    return check
+
+
 def validate(man):
     from app import manifest as M
     problems = []
@@ -104,6 +183,12 @@ def main(argv=None):
     if not depth.isdigit():
         print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
         return 2
+    from app import tree_rules
+    tree_problems = tree_rules.check_tree(ROOT, slug_aliases(), courses=tree_rules.code_courses())   # before any write
+    if tree_problems:
+        for line in tree_problems:
+            print(f'publish: refused: tree: {line}', file=sys.stderr)
+        return 4
     if not args.skip_dates:
         lastmod.build(REPO.lastmod, ROOT, REPO.revisions)
     store = None
@@ -141,7 +226,21 @@ def main(argv=None):
     files = BP.tree_files(REPO)
     if record != (0, frozenset()):
         files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
+    # The pages as uploaded, read once: the manifest's hashes must be theirs, and the suppression checks use them.
+    pages = uploaded_pages(files)
+    if sorted(pages) != sorted((p['section'], p['slug'], p['source_sha256']) for p in man['pages']):
+        print('publish: the working tree changed during the run; the next run publishes', file=sys.stderr)
+        return 5
+    pages = [(slug, digest) for _, slug, digest in pages]
+    try:
+        held = redacted(record, pages)
+    except ValueError as e:
+        print(f'publish: refused: {e}', file=sys.stderr)
+        return 4
     if args.dry_run:
+        if held:
+            print(f'publish: {len(held)} pages hold redacted text: only a republish of the published commit would '
+                  f'pass: {[slug for slug, _ in held][:10]}', file=sys.stderr)
         print(f'publish: {head[:12]} would publish {len(files)} files, content state {M.content_state(man)[:12]}')
         return 0
     # The snapshot is built unless the pointer already has one for this commit and content (an hourly run on an
@@ -151,6 +250,10 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f'publish: the store could not be read: {e}', file=sys.stderr)
         return 5
+    if held and (ptr is None or ptr['git_commit'] != head):
+        print(f'publish: refused: {len(held)} pages hold redacted text (commit the fix that removes it first): '
+              f'{[slug for slug, _ in held][:10]}', file=sys.stderr)
+        return 4
     have = (ptr is not None and ptr['git_commit'] == head and ptr['content_state'] == M.content_state(man)
             and ptr.get('warehouse_sha256'))
     warehouse = None if have else warehouse_snapshot(head, record, args.skip_warehouse)
@@ -158,7 +261,7 @@ def main(argv=None):
     for attempt in range(5):
         try:
             outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth),
-                                 warehouse=warehouse)
+                                 warehouse=warehouse, before_pointer=recheck_record(store, record, pages, head))
             print(f'publish: {outcome}')
             if missing and outcome != 'newer':
                 print('publish: published without a warehouse snapshot; the next run tries again', file=sys.stderr)
@@ -169,6 +272,13 @@ def main(argv=None):
         except BP.HistoryRewritten as e:
             print(f'publish: stopped: {e}', file=sys.stderr)
             return 3
+        except RedactedMeanwhile as e:
+            print(f'publish: refused: pages were redacted during the run, the pointer was not moved: {e}',
+                  file=sys.stderr)
+            return 4
+        except (OSError, ValueError) as e:   # the record could not be read again: nothing is published
+            print(f'publish: the store could not be read: {e}', file=sys.stderr)
+            return 5
     return 5
 
 
