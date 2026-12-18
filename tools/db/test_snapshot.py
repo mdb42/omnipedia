@@ -344,6 +344,76 @@ class FakeLock:
         yield self.got
 
 
+class ReviewHash(unittest.TestCase):
+    """Release 2 of docs/design/tree-migration.md: the review hash is staged for every page and every revision,
+    beside the unchanged source hash, and the ledger's review_sha256 column is parsed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = T.base_repo()
+        cls.RS = load._app_module('review_status')[0]
+        alpha = cls.repo.root / 'app' / 'content' / 'wiki' / 'alpha.md'
+        cls.v1 = alpha.read_bytes()
+        cls.repo.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', topic='topic-page', order='2')
+        cls.repo.commit('Move alpha in the tree only')
+        cls.v2 = alpha.read_bytes()
+        rh = cls.RS.review_sha256
+        T.write_ledger(cls.repo, [
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes',
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + load.hashlib.sha256(cls.v1).hexdigest(),
+            '2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + load.hashlib.sha256(cls.v1).hexdigest()
+            + '\t' + rh(cls.v1)], header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        cls.repo.commit('Ledger')
+        cls.head, cls.rows = load.build_snapshot(cls.repo.root, 'HEAD', say=lambda *a: None)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.repo.close()
+
+    def col(self, table, name):
+        return WL._STAGE_COLUMNS[table].index(name)
+
+    def test_pages_and_revisions_carry_both_hashes(self):
+        self.assertNotEqual(self.v1, self.v2)
+        self.assertEqual(self.RS.review_sha256(self.v1), self.RS.review_sha256(self.v2))
+        page = next(r for r in self.rows['stage.page'] if r[self.col('stage.page', 'slug')] == 'alpha')
+        self.assertEqual(page[self.col('stage.page', 'content_sha256')], load.hashlib.sha256(self.v2).digest())
+        self.assertEqual(page[self.col('stage.page', 'review_sha256')].hex(), self.RS.review_sha256(self.v2))
+        uid = page[self.col('stage.page', 'page_uid')]
+        revs = [r for r in self.rows['stage.page_revision'] if r[0] == uid]
+        self.assertEqual(len(revs), 2)
+        c, h = self.col('stage.page_revision', 'content_sha256'), self.col('stage.page_revision', 'review_sha256')
+        self.assertEqual(len({r[c] for r in revs}), 2)          # two source hashes ...
+        self.assertEqual({r[h].hex() for r in revs}, {self.RS.review_sha256(self.v1)})   # ... one review hash
+        for table in ('stage.page', 'stage.page_revision'):     # every page here has a review hash
+            self.assertTrue(all(isinstance(r[self.col(table, 'review_sha256')], bytes) for r in self.rows[table]))
+
+    def test_ledger_rows_of_every_width(self):
+        i = self.col('stage.ledger', 'recorded_review_sha256')
+        c = self.col('stage.ledger', 'recorded_content_sha256')
+        got = [(r[c] is not None, r[i]) for r in self.rows['stage.ledger']]
+        self.assertEqual(got, [(False, None), (True, None), (True, bytes.fromhex(self.RS.review_sha256(self.v1)))])
+
+    def test_a_snapshot_round_trips_the_new_columns(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 's.json.gz'
+            WL.write_snapshot(path, self.head, self.rows)
+            self.assertEqual(WL.read_snapshot(path)[1], self.rows)
+
+    def test_bad_review_hashes_are_refused(self):
+        digest = load.hashlib.sha256(self.v1).hexdigest()
+        for bad, why in ((digest + '\t' + 'XY' * 32, 'review_sha256'), ('\t' + 'ab' * 32, 'without a content_sha256')):
+            T.write_ledger(self.repo, ['2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\t' + bad],
+                           header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+            self.repo.commit('Bad ledger')
+            problems = load.parse_ledger(self.repo.root, 'HEAD')[1]
+            self.assertTrue(any(why in p for p in problems), problems)
+        T.write_ledger(self.repo, ['2026-01-02\talpha\tprose-1\tagent:test\tchecks\tpass\tnotes\ta\tb\tc'],
+                       header=T.LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Too many fields')
+        self.assertIn('10 fields', load.parse_ledger(self.repo.root, 'HEAD')[1][0])
+
+
 class AutoLoadDecisions(unittest.TestCase):
     """autoload() with the database calls stubbed: _state, applock and run."""
 

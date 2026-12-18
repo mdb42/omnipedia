@@ -85,13 +85,13 @@ class SuppressionUnknown(LoadError):
 _STAGE_COLUMNS = {
     'stage.page': ['page_uid', 'section', 'slug', 'type', 'title', 'summary', 'topic_slug', 'course',
                    'sort_order', 'note_date', 'authors_text', 'source_url', 'word_count', 'content_sha256',
-                   'head_commit_sha'],
+                   'head_commit_sha', 'review_sha256'],
     'stage.page_tag': ['page_uid', 'tag_name'],
     'stage.section': ['page_uid', 'ordinal', 'heading', 'level', 'word_count'],
     'stage.link': ['page_uid', 'ordinal', 'section_ordinal', 'raw_target', 'anchor_text'],
     'stage.page_revision': ['page_uid', 'git_commit_sha', 'git_blob_sha', 'source_path', 'authored_at',
                             'committed_at', 'author_name', 'commit_message', 'written_by', 'reviewed_by',
-                            'content_sha256'],
+                            'content_sha256', 'review_sha256'],
     'stage.page_alias': ['page_uid', 'old_route'],
     'stage.passage': ['page_uid', 'ordinal', 'section_ordinal', 'text', 'word_count', 'text_sha256',
                       'chunker_version', 'source_start_offset', 'source_end_offset'],
@@ -105,7 +105,7 @@ _STAGE_COLUMNS = {
     'stage.citation_locator': ['page_uid', 'citation_ordinal', 'ordinal', 'locator'],
     'stage.note_source': ['page_uid', 'norm_url_sha256', 'arxiv', 'doi'],
     'stage.ledger': ['source_line', 'row_text', 'review_date', 'page_slug', 'pass_name', 'reviewer', 'checks',
-                     'verdict', 'notes', 'recorded_content_sha256'],
+                     'verdict', 'notes', 'recorded_content_sha256', 'recorded_review_sha256'],
     'stage.query': ['query_id', 'set_name', 'split', 'section', 'stratum', 'source', 'target_slug', 'query_text',
                     'need', 'definition_sha256'],
     'stage.judgment_set': ['name', 'judge', 'protocol', 'created', 'notes_path'],
@@ -134,21 +134,23 @@ UPDATE p
 SET    section = s.section, slug = s.slug, type = s.type, title = s.title, summary = s.summary,
        course = s.course, sort_order = s.sort_order, note_date = s.note_date,
        authors_text = s.authors_text, source_url = s.source_url, word_count = s.word_count,
-       content_sha256 = s.content_sha256, publication_status = 'active', last_load_id = :lid
+       content_sha256 = s.content_sha256, review_sha256 = s.review_sha256, publication_status = 'active',
+       last_load_id = :lid
 FROM   content.page AS p
 JOIN   stage.page AS s ON s.load_id = :lid AND s.page_uid = p.page_uid
 WHERE  EXISTS (SELECT p.section, p.slug {BIN}, p.type, p.title {BIN}, p.summary {BIN}, p.course,
                       p.sort_order, p.note_date, p.authors_text {BIN}, p.source_url {BIN}, p.word_count,
-                      p.content_sha256, p.publication_status
+                      p.content_sha256, p.review_sha256, p.publication_status
                EXCEPT
                SELECT s.section, s.slug {BIN}, s.type, s.title {BIN}, s.summary {BIN}, s.course,
                       s.sort_order, s.note_date, s.authors_text {BIN}, s.source_url {BIN}, s.word_count,
-                      s.content_sha256, 'active')"""),
+                      s.content_sha256, s.review_sha256, 'active')"""),
     ('insert new pages', """
 INSERT INTO content.page (page_uid, section, slug, type, title, summary, course, sort_order, note_date,
-                          authors_text, source_url, word_count, content_sha256, first_load_id, last_load_id)
+                          authors_text, source_url, word_count, content_sha256, review_sha256, first_load_id,
+                          last_load_id)
 SELECT s.page_uid, s.section, s.slug, s.type, s.title, s.summary, s.course, s.sort_order, s.note_date,
-       s.authors_text, s.source_url, s.word_count, s.content_sha256, :lid, :lid
+       s.authors_text, s.source_url, s.word_count, s.content_sha256, s.review_sha256, :lid, :lid
 FROM   stage.page AS s
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.page AS p WHERE p.page_uid = s.page_uid)"""),
@@ -161,14 +163,24 @@ WHERE  p.publication_status = 'active'
     ('insert new revisions', """
 INSERT INTO content.page_revision (page_id, git_commit_sha, git_blob_sha, source_path, authored_at,
                                    committed_at, author_name, commit_message, written_by, reviewed_by,
-                                   content_sha256)
+                                   content_sha256, review_sha256)
 SELECT p.page_id, r.git_commit_sha, r.git_blob_sha, r.source_path, r.authored_at, r.committed_at,
-       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256
+       r.author_name, r.commit_message, r.written_by, r.reviewed_by, r.content_sha256, r.review_sha256
 FROM   stage.page_revision AS r
 JOIN   content.page AS p ON p.page_uid = r.page_uid
 WHERE  r.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM content.page_revision AS x
                    WHERE x.page_id = p.page_id AND x.git_commit_sha = r.git_commit_sha)"""),
+    # Revisions are otherwise never updated; their review hash (0009) is derived from their text, so the first load
+    # after 0009 fills it for every revision loaded before, and a later change to the hash's rule updates it.
+    ('set revision review hashes', """
+UPDATE x
+SET    review_sha256 = r.review_sha256
+FROM   content.page_revision AS x
+JOIN   content.page AS p ON p.page_id = x.page_id
+JOIN   stage.page_revision AS r ON r.load_id = :lid AND r.page_uid = p.page_uid
+                               AND r.git_commit_sha = x.git_commit_sha
+WHERE  EXISTS (SELECT x.review_sha256 EXCEPT SELECT r.review_sha256)"""),
     # A topic resolves only to an active page, as the site's breadcrumb does. Both columns are set after
     # the inserts above, because the topic page or the revision may be new in this load.
     ('set topic pages and current revisions', f"""
@@ -481,19 +493,19 @@ WHERE  NOT EXISTS (SELECT 1 FROM stage.note_source AS s WHERE s.load_id = :lid A
 UPDATE l
 SET    row_text = s.row_text, review_date = s.review_date, page_slug = s.page_slug, pass_name = s.pass_name,
        reviewer = s.reviewer, checks = s.checks, verdict = s.verdict, notes = s.notes,
-       recorded_content_sha256 = s.recorded_content_sha256
+       recorded_content_sha256 = s.recorded_content_sha256, recorded_review_sha256 = s.recorded_review_sha256
 FROM   review.ledger AS l
 JOIN   stage.ledger AS s ON s.load_id = :lid AND s.source_line = l.source_line
 WHERE  EXISTS (SELECT l.row_text {BIN}, l.review_date, l.page_slug {BIN}, l.pass_name {BIN}, l.reviewer {BIN},
-                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256
+                      l.checks {BIN}, l.verdict, l.notes {BIN}, l.recorded_content_sha256, l.recorded_review_sha256
                EXCEPT
                SELECT s.row_text {BIN}, s.review_date, s.page_slug {BIN}, s.pass_name {BIN}, s.reviewer {BIN},
-                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256)"""),
+                      s.checks {BIN}, s.verdict, s.notes {BIN}, s.recorded_content_sha256, s.recorded_review_sha256)"""),
     ('insert new ledger rows', """
 INSERT INTO review.ledger (source_line, row_text, review_date, page_slug, pass_name, reviewer, checks, verdict,
-                           notes, recorded_content_sha256)
+                           notes, recorded_content_sha256, recorded_review_sha256)
 SELECT s.source_line, s.row_text, s.review_date, s.page_slug, s.pass_name, s.reviewer, s.checks, s.verdict,
-       s.notes, s.recorded_content_sha256
+       s.notes, s.recorded_content_sha256, s.recorded_review_sha256
 FROM   stage.ledger AS s
 WHERE  s.load_id = :lid
   AND  NOT EXISTS (SELECT 1 FROM review.ledger AS l WHERE l.source_line = s.source_line)"""),
@@ -504,13 +516,16 @@ WHERE  NOT EXISTS (SELECT 1 FROM stage.ledger AS s WHERE s.load_id = :lid AND s.
     # Which page and which revision each row reviewed, settled again on every load (like link targets), and
     # written only where the answer changed. The page: the one with the slug as written, else the page a
     # former route of that name now leads to (a renamed page). The revision, in order of preference:
-    #   'content hash'  the row records a hash: the page's latest revision with exactly that content;
+    #   'content hash'  the row records a hash: the page's latest revision with exactly that content, compared by
+    #                   the review hash (0009) when the row and the revision both have one, so a later revision
+    #                   that changed only tree keys (topic, parent, course, order) still counts as the text reviewed;
     #   'inferred'      no hash: the page's last revision committed on or before the review date, taking the
     #                   commit's date in its own time zone (CAST of a datetimeoffset to date keeps its local
     #                   date), as the reviewer's date was written in theirs;
     #   NULL            neither exists. Nothing is guessed: a recorded hash with no matching revision (the
     #                   text was reviewed before it was committed, then changed) gets no revision, though the
     #                   hash itself is kept as what was reviewed.
+    # reviewed_review_sha256 (0009) is the review hash of what was reviewed: the recorded one, else the revision's.
     # OUTER APPLY runs the TOP 1 subquery once per ledger row; it is the T-SQL way to join each row to
     # "the latest matching row" elsewhere, and keeps the ledger row when there is no match (like a LEFT JOIN).
     ('resolve reviewed pages and revisions', f"""
@@ -518,6 +533,7 @@ UPDATE l
 SET    page_id = pg.page_id,
        reviewed_revision_id = rv.revision_id,
        reviewed_content_sha256 = COALESCE(l.recorded_content_sha256, rv.content_sha256),
+       reviewed_review_sha256 = COALESCE(l.recorded_review_sha256, rv.review_sha256),
        revision_match = rv.how
 FROM   review.ledger AS l
 OUTER APPLY (SELECT TOP 1 p.page_id
@@ -526,17 +542,20 @@ OUTER APPLY (SELECT TOP 1 p.page_id
                 OR  p.page_id IN (SELECT a.page_id FROM content.page_alias AS a
                                   WHERE a.old_route IN ('/wiki/' + l.page_slug, '/library/' + l.page_slug))
              ORDER BY CASE WHEN p.slug = l.page_slug {BIN} THEN 0 ELSE 1 END) AS pg
-OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256,
+OUTER APPLY (SELECT TOP 1 r.revision_id, r.content_sha256, r.review_sha256,
                     CASE WHEN l.recorded_content_sha256 IS NULL THEN 'inferred' ELSE 'content hash' END AS how
              FROM   content.page_revision AS r
              WHERE  r.page_id = pg.page_id
                AND  (   (l.recorded_content_sha256 IS NULL AND CAST(r.committed_at AS date) <= l.review_date)
-                     OR r.content_sha256 = l.recorded_content_sha256)
+                     OR (l.recorded_review_sha256 IS NOT NULL AND r.review_sha256 = l.recorded_review_sha256)
+                     OR ((l.recorded_review_sha256 IS NULL OR r.review_sha256 IS NULL)
+                         AND r.content_sha256 = l.recorded_content_sha256))
              ORDER BY r.committed_at DESC, r.git_commit_sha DESC) AS rv
-WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.revision_match
+WHERE  EXISTS (SELECT l.page_id, l.reviewed_revision_id, l.reviewed_content_sha256, l.reviewed_review_sha256,
+                      l.revision_match
                EXCEPT
                SELECT pg.page_id, rv.revision_id, COALESCE(l.recorded_content_sha256, rv.content_sha256),
-                      rv.how)"""),
+                      COALESCE(l.recorded_review_sha256, rv.review_sha256), rv.how)"""),
     # Search evaluation (0006), imported from tools/search. Queries are keyed by their id and retired, never
     # deleted, when they leave their file: search.run_query (authoritative) references them. A query row is
     # inserted before its first version (the version's foreign key needs it), and its current version is set

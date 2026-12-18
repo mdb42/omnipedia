@@ -15,10 +15,12 @@ Per page (`get(slug)`):
     reviews               one entry per kind, strongest first: kind, label, latest date, passes, the latest
                           row's verdict and what the latest pass checked
     last_reviewed         the date of the latest row
-    changed_since_review  whether the page's text differs from the text the latest row reviewed: its
-                          content_sha256 against the current file's hash, computed the same way (CRLF read as
-                          LF, so it equals the hash of the text git stores); None when that row has no hash or
-                          the file cannot be read, never False without a match
+    changed_since_review  whether the page's text differs from the text the latest row reviewed: the row's
+                          review_sha256 against the current file's review hash when both exist (`review_sha256`:
+                          the file without its tree keys, so moving a page in the tree is not a change), else its
+                          content_sha256 against the whole file's hash, computed the same way (CRLF read as LF, so
+                          it equals the hash of the text git stores); None when that row has neither hash or the
+                          file cannot be read, never False without a match
     revisions, first_published  from .revisions.json, or None
     summary               one plain sentence an agent can quote
     line                  the short footer line for the HTML page
@@ -29,6 +31,8 @@ import sys
 import time
 from datetime import date as _date
 from pathlib import Path
+
+from . import tree_rules
 
 APP_DIR = Path(__file__).parent
 ROOT = APP_DIR.parent
@@ -90,8 +94,55 @@ def definition(registry, pass_name, reviewer=''):
 
 
 def text_sha256(data):
-    """Hex SHA-256 of a page's bytes as git stores them (CRLF read as LF), as the ledger's content_sha256."""
+    """Hex SHA-256 of a page's bytes as git stores them (CRLF read as LF), as the ledger's content_sha256: the source
+    hash, which is also the suppression key, the store's object key and the warehouse's revision identity."""
     return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
+
+
+# The frontmatter keys that place a page in the tree rather than say anything a reviewer read
+# (docs/design/tree-migration.md, release 2): moving a page, or the migration from `topic:` to `parent:`, leaves its
+# review hash as it was.
+TREE_KEYS = frozenset({'topic', 'parent', 'course', 'order'})
+
+
+def review_sha256(data):
+    """Hex SHA-256 of a page's bytes (CRLF read as LF) with the lines of the keys in TREE_KEYS removed from its
+    frontmatter block (between the first two `---` lines; the body is never touched): the review hash, which answers
+    only "has the text a reviewer read changed?". Lines are split into `key: value` as app/tree_rules.frontmatter
+    splits them. None for a file without a well-formed frontmatter block, with duplicate frontmatter keys, or that is
+    not UTF-8: such a file has no review hash, and callers fall back to the source hash (text_sha256)."""
+    try:
+        text = data.replace(b'\r\n', b'\n').decode('utf-8')
+    except UnicodeDecodeError:
+        return None
+    m = tree_rules._FRONTMATTER.match(text)   # the block app/wiki.py and the tree validator find
+    if not m:
+        return None
+    kept, seen = [], set()
+    for line in m.group(1).split('\n'):
+        if ':' in line:
+            key = line.split(':', 1)[0].strip()
+            if key in seen:
+                return None
+            seen.add(key)
+            if key in TREE_KEYS:
+                continue
+        kept.append(line)
+    out = text[:m.start(1)] + '\n'.join(kept) + text[m.end(1):]
+    return hashlib.sha256(out.encode('utf-8')).hexdigest()
+
+
+def changed(data, content_sha256, review_sha256_=None):
+    """Whether a page's bytes differ from the text a ledger row recorded: by the review hash when the row has one and
+    the file has one too, else by the source hash; None when the row records neither."""
+    content_sha256, review_sha256_ = (content_sha256 or '').strip(), (review_sha256_ or '').strip()
+    if review_sha256_:
+        current = review_sha256(data)
+        if current is not None:
+            return current != review_sha256_
+    if content_sha256:
+        return text_sha256(data) != content_sha256
+    return None
 
 
 def _fmt(iso):
@@ -133,11 +184,13 @@ def describe(status):
 
 
 class ReviewStatus:
-    def __init__(self, pages, ledger=LEDGER, registry=REGISTRY, revisions=None, aliases=None):
+    def __init__(self, pages, ledger=LEDGER, registry=REGISTRY, revisions=None, aliases=None, source_only=False):
         """pages: {slug: path of its Markdown file}. revisions: {repo path or slug: {'revisions', 'first'}}
         (app/lastmod.load_revisions()), keyed as `path_key` gives; None or {} for none. aliases: old slug ->
-        slug, so ledger rows for a renamed page count for it."""
+        slug, so ledger rows for a renamed page count for it. source_only: ignore the review hashes and compare
+        source hashes only (as before release 2; for acceptance checks)."""
         t0 = time.perf_counter()
+        self.source_only = source_only
         self.ok = {'ledger': True, 'registry': True, 'revisions': bool(revisions)}
         try:
             rows = _read_tsv(ledger)
@@ -181,9 +234,10 @@ class ReviewStatus:
                                       'checks': kinds[kind]['checks']} for kind in KINDS if kind in kinds]
                 last = page_rows[-1][2]
                 st['last_reviewed'] = page_rows[-1][0]
-                if (last.get('content_sha256') or '').strip():
+                if (last.get('content_sha256') or last.get('review_sha256') or '').strip():
                     try:
-                        st['changed_since_review'] = text_sha256(Path(path).read_bytes()) != last['content_sha256'].strip()
+                        st['changed_since_review'] = changed(Path(path).read_bytes(), last.get('content_sha256'),
+                                                             None if self.source_only else last.get('review_sha256'))
                     except OSError:
                         st['changed_since_review'] = None
             st['summary'], st['line'] = describe(st)
