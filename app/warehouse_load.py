@@ -1147,9 +1147,11 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
                 fail_hook(conn)
             conn.execute(text(_FINISH), {'lid': load_id})
     except Exception as e:
+        # Only a load still 'running' is marked failed: if the commit reached the server but its reply was lost, the
+        # row already says 'succeeded', and keeping it keeps the suppression floor a stale load is checked against.
         with eng.begin() as conn:
             conn.execute(text("UPDATE meta.[load] SET status = 'failed', finished_at = SYSUTCDATETIME(), "
-                              'error = :e WHERE load_id = :lid'),
+                              "error = :e WHERE load_id = :lid AND status = 'running'"),
                          {'e': f'{type(e).__name__}: {e}', 'lid': load_id})
         raise
     with eng.connect() as conn:

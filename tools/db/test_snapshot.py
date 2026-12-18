@@ -755,6 +755,27 @@ class LockLoss(unittest.TestCase):
         sqls = [sql for _, sql in eng.log]
         self.assertIn(WL.APPLY[0][1], sqls)
 
+    def test_a_failure_never_overwrites_a_committed_success(self):
+        """Codex's fourth pass on #374: a commit that reached the server but whose reply was lost raises in the
+        client; marking that load failed would lower the suppression floor. The failure update only touches a
+        load still 'running'."""
+        eng = _Engine(lambda: ['load x s1'])
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+
+        def lost(*a):
+            raise ConnectionError('reply lost')
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: None), \
+                mock.patch.object(WL, 'write_lock', lambda c: None), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                mock.patch.object(WL, 'check_imports', lost):
+            with self.assertRaises(ConnectionError):
+                WL.run(eng, 'a' * 40, 'load x s1', lambda: rows, say=lambda *a: None)
+        fails = [sql for _, sql in eng.log if "SET status = 'failed'" in sql]
+        self.assertEqual(len(fails), 1)
+        self.assertIn("AND status = 'running'", fails[0])
+
 
 class Startup(unittest.TestCase):
     def setUp(self):
