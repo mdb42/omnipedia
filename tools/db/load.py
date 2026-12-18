@@ -642,6 +642,14 @@ def compatibility_version(repo, commit):
     return int(git(repo, 'show', f'{commit}:app/content/COMPATIBILITY').decode('ascii').strip())
 
 
+def refuse_incompatible(sha, compatibility):
+    """Raise LoadError when this code may not load content of that compatibility (app/warehouse_load.py, incompatible):
+    one rule for a manual load of a commit and of a snapshot."""
+    why = WL.incompatible({'compatibility_version': compatibility})
+    if why:
+        raise LoadError(f'{sha[:7]} refused: {why}')
+
+
 def build_snapshot(repo=REPO, commit='HEAD', say=print):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
@@ -695,6 +703,7 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
     Returns the meta.load row as a dict; raises LoadError (after recording it)."""
     say = (lambda *a: None) if quiet else print
     sha = git(repo, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    refuse_incompatible(sha, compatibility_version(repo, sha))
 
     def source():
         head, rows = build_snapshot(repo, sha, say)
@@ -706,9 +715,7 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     """Apply a snapshot file (as the site does at startup, but always, and waiting for the lock)."""
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
-    why = WL.incompatible(head)
-    if why:
-        raise LoadError(f'snapshot of {head["git_sha"][:7]} refused: {why}')
+    refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
     return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: WL.read_snapshot(path)[1],
                        allow_mass_retire, None, say)
 

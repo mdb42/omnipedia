@@ -28,12 +28,15 @@ def page(**meta):
 
 # Today's shape: a course topic with an article, a library collection with a unit and a reading note.
 LEGACY = {
-    ('wiki', 'course-topic'): page(title='A course topic', type='topic', course='csc-000'),
+    ('wiki', 'course-topic'): page(title='A course topic', type='topic', course='csc-790'),
     ('wiki', 'article'): page(title='An article', topic='course-topic'),
     ('library', 'collection'): page(title='A collection', type='topic', order='1'),
     ('library', 'unit'): page(title='A unit', type='topic', topic='collection'),
     ('library', 'note'): page(title='A note', topic='unit'),
 }
+
+
+COURSES = T.code_courses()   # the real registry (app/routes.py)
 
 
 class Rules(unittest.TestCase):
@@ -56,7 +59,7 @@ class Rules(unittest.TestCase):
         return root
 
     def problems(self, pages, raw=None, aliases=(), layout=T.LEGACY):
-        return T.check_tree(self.tree(pages, raw), aliases, layout)
+        return T.check_tree(self.tree(pages, raw), aliases, layout, courses=COURSES)
 
     def assertOne(self, problems, words):
         self.assertEqual(len(problems), 1, problems)
@@ -115,9 +118,9 @@ class Rules(unittest.TestCase):
         self.assertTrue(all('wiki topic without a course' in p for p in problems), problems)
 
     def test_course_only_on_a_wiki_topic_without_a_parent(self):
-        for where in ({('wiki', 'article'): page(title='An article', topic='course-topic', course='csc-000')},
+        for where in ({('wiki', 'article'): page(title='An article', topic='course-topic', course='csc-790')},
                       {('library', 'collection'): page(title='A collection', type='topic', order='1',
-                                                       course='csc-000')}):
+                                                       course='csc-790')}):
             with self.subTest(where):
                 self.assertOne(self.problems({**LEGACY, **where}), 'course: is allowed only on a wiki topic')
 
@@ -134,6 +137,18 @@ class Rules(unittest.TestCase):
         unit = {**LEGACY, ('library', 'unit'): page(title='A unit', type='topic', topic='collection', order='1')}
         self.assertEqual(self.problems(unit), [])
 
+    def test_a_course_must_be_in_the_registry(self):
+        self.assertIn('csc-790', COURSES)
+        made_up = {**LEGACY, ('wiki', 'course-topic'): page(title='A course topic', type='topic', course='csc-000')}
+        self.assertOne(self.problems(made_up), "course 'csc-000' is not in COURSES")
+
+    def test_one_slug_in_both_sections(self):
+        twice = {**LEGACY, ('wiki', 'note'): page(title='A note', topic='course-topic')}
+        problems = self.problems(twice)
+        self.assertOne(problems, 'one slug in several files')
+        self.assertIn('wiki', problems[0])
+        self.assertIn('library', problems[0])
+
     def test_the_parent_layout(self):
         """Release 3's tree: one directory, parent: for the edge, no course: and no pages allowed by name."""
         pages = {('library', 'collection'): page(title='A collection', type='topic', order='1'),
@@ -142,19 +157,29 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.problems(pages, layout=T.PARENT), [])
         self.assertTrue(self.problems(LEGACY, layout=T.PARENT))   # course: and an orderless course topic
         course = {**pages, ('library', 'unit'): page(title='A unit', type='topic', parent='collection',
-                                                     course='csc-000')}
+                                                     course='csc-790')}
         self.assertOne(self.problems(course, layout=T.PARENT), 'course: belongs to the legacy layout')
         alone = {**pages, ('library', T.UNPARENTED[0]): page(title='How it works')}
         self.assertOne(self.problems(alone, layout=T.PARENT), 'has no parent')
         with self.assertRaises(ValueError):
             T.check({}, layout='other')
 
+    def test_the_parent_layout_refuses_topic_alone(self):
+        pages = {('library', 'collection'): page(title='A collection', type='topic', order='1'),
+                 ('library', 'note'): page(title='A note', topic='collection')}
+        self.assertOne(self.problems(pages, layout=T.PARENT), 'topic: belongs to the legacy layout')
+
+    def test_the_parent_layout_refuses_the_wiki_directory(self):
+        pages = {('library', 'collection'): page(title='A collection', type='topic', order='1'),
+                 ('wiki', 'note'): page(title='A note', parent='collection')}
+        self.assertOne(self.problems(pages, layout=T.PARENT), 'outside the library directory (wiki)')
+
 
 class ThisTree(unittest.TestCase):
     def test_this_repository_passes(self):
         pages = T.read_pages(ROOT)
         self.assertGreater(len(pages), 800)
-        self.assertEqual(T.check(pages, T.code_aliases()), [])
+        self.assertEqual(T.check(pages, T.code_aliases(), courses=T.code_courses()), [])
 
 
 if __name__ == '__main__':

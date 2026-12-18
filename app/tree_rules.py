@@ -7,15 +7,16 @@ It reads each page's raw frontmatter block itself (the same block app/wiki.py fi
 same way), because wiki.py substitutes defaults (order 999) and keeps only the last of duplicate keys.
 
 Rules, for both layouts:
-- no duplicate frontmatter keys; not both `topic` and `parent`;
+- no slug in both sections; no duplicate frontmatter keys; not both `topic` and `parent`;
 - every parent (`topic:` or `parent:`) exists, is a `type: topic` page and is not an old slug in SLUG_ALIASES;
 - no cycles; every page reaches a root (a `type: topic` page without a parent);
 - roots that are collections (every root but a course topic) have distinct integer `order:`.
 
 **Layouts.** LEGACY is today's tree: the code reads `topic:` only (a `parent:` key is refused, since it would be
-ignored); a wiki topic page with `course:` is a course topic, whose course (app/routes.py COURSES) is its root; and the
-library pages in UNPARENTED may stand alone without being topics (release 3 removes them). PARENT is the tree after the
-migration (release 3): one directory, `parent:` for the edge, no `course:` anywhere, no exceptions.
+ignored); a wiki topic page with `course:` (a slug in app/routes.py COURSES) is a course topic, whose course is its
+root; and the library pages in UNPARENTED may stand alone without being topics (release 3 removes them). PARENT is the
+tree after the migration (release 3): every page in the library directory, `parent:` for the edge (`topic:` refused),
+no `course:` anywhere, no exceptions.
 """
 import re
 from collections import Counter
@@ -41,26 +42,47 @@ def frontmatter(text):
     return pairs
 
 
-def read_pages(root):
-    """{slug: {'section': ..., 'pairs': [(key, value)]}} for every page of the tree at `root`, as app/wiki.py finds
-    them (app/content/{wiki,library}/*.md)."""
-    pages = {}
+def sources(root):
+    """[(section, slug, path, bytes)] of every page file of the tree at `root`, as app/wiki.py finds them
+    (app/content/{wiki,library}/*.md), read once: the builder checks these bytes against its manifest's hashes."""
+    out = []
     for section in ('wiki', 'library'):
         for path in sorted((Path(root) / 'app' / 'content' / section).glob('*.md')):
-            pages[path.stem] = {'section': section,
-                                'pairs': frontmatter(path.read_bytes().decode('utf-8'))}
+            out.append((section, path.stem, path, path.read_bytes()))
+    return out
+
+
+def pages_from(files):
+    """{slug: {'section', 'pairs', 'paths'}} from sources(); a slug found twice keeps its first page, and `paths` lists
+    every file (check() reports it)."""
+    pages = {}
+    for section, slug, path, data in files:
+        if slug in pages:
+            pages[slug]['paths'].append(str(path))
+            continue
+        pages[slug] = {'section': section, 'pairs': frontmatter(data.decode('utf-8')), 'paths': [str(path)]}
     return pages
 
 
-def check(pages, aliases=(), layout=LEGACY):
+def read_pages(root):
+    """{slug: {'section', 'pairs', 'paths'}} for every page of the tree at `root`."""
+    return pages_from(sources(root))
+
+
+def check(pages, aliases=(), layout=LEGACY, courses=None):
     """The problems of a tree, one line each ([] when it passes). pages: as read_pages returns; aliases: the old slugs
-    of SLUG_ALIASES (a mapping or any collection of its keys); layout: LEGACY or PARENT."""
+    of SLUG_ALIASES (a mapping or any collection of its keys); layout: LEGACY or PARENT; courses: the course slugs a
+    legacy `course:` may name (None: not checked)."""
     if layout not in (LEGACY, PARENT):
         raise ValueError(f'unknown layout {layout!r}')
     legacy = layout == LEGACY
     problems = []
     meta, parent = {}, {}
     for slug, page in sorted(pages.items()):
+        if len(page.get('paths', ())) > 1:
+            problems.append(f'{slug}: one slug in several files {page["paths"]}')
+        if not legacy and page['section'] != 'library':
+            problems.append(f'{slug}: a page outside the library directory ({page["section"]})')
         keys = [k for k, _ in page['pairs']]
         dups = sorted(k for k, n in Counter(keys).items() if n > 1)
         if dups:
@@ -72,6 +94,10 @@ def check(pages, aliases=(), layout=LEGACY):
             problems.append(f'{slug}: parent: is not read in the legacy layout (use topic:)')
         if 'course' in m and not legacy:
             problems.append(f'{slug}: course: belongs to the legacy layout')
+        if 'topic' in m and 'parent' not in m and not legacy:
+            problems.append(f'{slug}: topic: belongs to the legacy layout (use parent:)')
+        if legacy and courses is not None and 'course' in m and m['course'] not in courses:
+            problems.append(f'{slug}: course {m["course"]!r} is not in COURSES')
         edge = m.get('parent', m.get('topic'))
         if edge is not None:
             parent[slug] = edge
@@ -130,16 +156,25 @@ def check(pages, aliases=(), layout=LEGACY):
     return problems
 
 
-def check_tree(root, aliases=(), layout=LEGACY):
+def check_tree(root, aliases=(), layout=LEGACY, courses=None):
     """check() over the tree at `root` (a repository or a materialized tree)."""
-    return check(read_pages(root), aliases, layout)
+    return check(read_pages(root), aliases, layout, courses)
+
+
+def _routes_value(name):
+    import ast
+    source = (Path(__file__).resolve().parent / 'routes.py').read_text(encoding='utf-8')
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise RuntimeError(f'{name} not found in app/routes.py')
+
+
+def code_courses():
+    """The course slugs of this code (app/routes.py COURSES), read from its source without importing the site."""
+    return frozenset(c['slug'] for c in _routes_value('COURSES'))
 
 
 def code_aliases():
     """SLUG_ALIASES of this code (app/routes.py beside this file), read from its source without importing the site."""
-    import ast
-    source = (Path(__file__).resolve().parent / 'routes.py').read_text(encoding='utf-8')
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign) and any(getattr(t, 'id', None) == 'SLUG_ALIASES' for t in node.targets):
-            return ast.literal_eval(node.value)
-    raise RuntimeError('SLUG_ALIASES not found in app/routes.py')
+    return _routes_value('SLUG_ALIASES')

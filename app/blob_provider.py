@@ -290,13 +290,17 @@ def add_to_record(store, hashes, tries=5):
 
 # ---- publishing -----------------------------------------------------------------------------------------------
 
-def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None, warehouse=None):
+def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, commit_depth=None, warehouse=None,
+            before_pointer=None):
     """Publish one tree: files {tree path: bytes}, its manifest (app/manifest.py, provider fields filled here).
     is_ancestor(a, b): whether commit a is an ancestor of b (git); None skips the ordering test (tests).
     commit_depth: the commit's first-parent depth on main (`git rev-list --count --first-parent`), which lets an
     instance tell a pointer older than its deploy (app/reconcile.py).
     warehouse: the warehouse load's snapshot of the commit (tools/db/load.py --snapshot), an object the pointer names
     by its hash (`warehouse_sha256`), which one instance applies (app/warehouse_load.py, apply_published).
+    before_pointer(ptr): called last before the pointer is written, with the pointer read at the start (None if none);
+    an exception from it ends the publication without moving the pointer (tools/storage/publish.py re-reads the
+    suppression record there).
     Returns 'published', 'unchanged' or 'newer' (a later commit is already published). Raises Conflict when another
     publisher moved the pointer meanwhile (the caller starts again), HistoryRewritten when history was rewritten."""
     from app import manifest as M
@@ -350,6 +354,8 @@ def publish(store, files, manifest, git_commit, is_ancestor=None, log=print, com
     new_ptr = {'format': FORMAT, 'incarnation': INCARNATION, 'state_version': state_version, 'content_state': state,
                'git_commit': git_commit, 'commit_depth': commit_depth, 'manifest': mname, 'manifest_sha256': mdigest,
                'warehouse_sha256': wdigest, 'published_at': time.time()}
+    if before_pointer is not None:
+        before_pointer(ptr)
     if ptr is None:
         store.put(POINTER, json.dumps(new_ptr).encode('utf-8'), if_none_match=True)
     else:

@@ -58,9 +58,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `course: <course slug>`), each an overview plus a curated list of articles; planned
     articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for
     their breadcrumb (Academics / course / topic / article). No Wiki item in the nav.
-    The tree rules (`app/tree_rules.py`, over the raw frontmatter: no duplicate keys, one existing topic parent that is no
-    old alias, no cycles, every page reaching a root, distinct integer `order:` on collections) run in CI's text check,
-    the publisher and the builder; a `layout` flag switches them to release 3's `parent:` tree. Tests: `tools/test_tree_rules.py`.
+    The tree rules (`app/tree_rules.py`, over the raw frontmatter: no slug twice, no duplicate keys, one existing topic
+    parent that is no old alias, `course:` only from `COURSES`, no cycles, every page reaching a root, distinct integer
+    `order:` on collections) run in CI's text check, the publisher and the builder; a `layout` flag switches them to release 3's `parent:` tree. Tests: `tools/test_tree_rules.py`.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.

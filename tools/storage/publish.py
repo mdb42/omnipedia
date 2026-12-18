@@ -72,25 +72,31 @@ def warehouse_snapshot(head, record=None, skip=False):
         return out.read_bytes()
 
 
-def redacted(record, root=ROOT):
-    """[(slug, source hash)] of the pages of the tree at `root` whose current text the suppression record (version,
-    hashes) redacts, by the manifest's source hash (app/manifest.py)."""
-    from app import manifest as M
-    hashes = record[1]
+def redacted(record, pages):
+    """[(slug, source hash)] of the pages (slug, source hash) whose text the suppression record (version, hashes)
+    redacts. A page without a valid hash raises ValueError: an unreadable page is never taken as unredacted."""
+    from app import blob_provider as BP
     out = []
-    for _, slug, path in M.page_sources(root):
-        digest = M.sha256(M._bytes(path))
-        if digest in hashes:
+    for slug, digest in pages:
+        if not (isinstance(digest, str) and BP.DIGEST.fullmatch(digest)):
+            raise ValueError(f'page {slug!r} has no source hash (unreadable?)')
+        if digest in record[1]:
             out.append((slug, digest))
     return out
 
 
-def unfixed_redactions(store=None, root=ROOT):
-    """[(slug, source hash)] of the current pages whose text is redacted and not yet fixed: the git mirror's record,
-    united (read only, nothing written) with the blob record when a store is given. A script that edits pages
-    mechanically (release 3's migration, docs/design/tree-migration.md) refuses while this returns anything: an edit
-    would change the hash the redaction is keyed on, and the text would no longer be suppressed. Raises when a record
-    cannot be read."""
+def page_hashes(root=ROOT):
+    """[(slug, source hash)] of every page of the tree at `root`, as the manifest hashes them (CRLF as LF); a file
+    that cannot be read raises."""
+    import hashlib
+    from app import manifest as M
+    return [(slug, hashlib.sha256(Path(path).read_bytes().replace(b'\r\n', b'\n')).hexdigest())
+            for _, slug, path in M.page_sources(root)]
+
+
+def current_record(store=None, root=ROOT):
+    """The git mirror's suppression record, covered (read only, nothing written) by the blob record when a store is
+    given. Raises when either cannot be read."""
     from app import blob_provider as BP
     from app import suppression
     record = suppression.load(suppression.record_path(None if Path(root) == ROOT else root))
@@ -98,7 +104,35 @@ def unfixed_redactions(store=None, root=ROOT):
         blob, _ = BP.read_record(store)
         if blob is not None:
             record = suppression.cover(record, blob)
-    return redacted(record, root)
+    return record
+
+
+def unfixed_redactions(store=None, root=ROOT):
+    """[(slug, source hash)] of the current pages whose text is redacted and not yet fixed: the git mirror's record,
+    united (read only, nothing written) with the blob record when a store is given. A script that edits pages
+    mechanically (release 3's migration, docs/design/tree-migration.md) refuses while this returns anything: an edit
+    would change the hash the redaction is keyed on, and the text would no longer be suppressed. Raises when a record
+    or a page cannot be read."""
+    return redacted(current_record(store, root), page_hashes(root))
+
+
+class RedactedMeanwhile(Exception):
+    """A page of the publication was redacted while the run was publishing it."""
+
+
+def recheck_record(store, record, pages, head):
+    """before_pointer for BP.publish: read the blob record again just before the pointer moves (redactions are recorded
+    independently, by tools/redact.py or the redact workflow) and stop if it now redacts a page being published, unless
+    the commit is the pointer's own (published again so the record reaches its manifest)."""
+    def check(ptr):
+        from app import blob_provider as BP
+        from app import suppression
+        blob, _ = BP.read_record(store)
+        now = suppression.cover(record, blob) if blob is not None else record
+        held = redacted(now, pages)
+        if held and (ptr is None or ptr['git_commit'] != head):
+            raise RedactedMeanwhile([slug for slug, _ in held][:10])
+    return check
 
 
 def validate(man):
@@ -137,7 +171,7 @@ def main(argv=None):
         print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
         return 2
     from app import tree_rules
-    tree_problems = tree_rules.check_tree(ROOT, slug_aliases())   # before anything is written
+    tree_problems = tree_rules.check_tree(ROOT, slug_aliases(), courses=tree_rules.code_courses())   # before any write
     if tree_problems:
         for line in tree_problems:
             print(f'publish: refused: tree: {line}', file=sys.stderr)
@@ -179,8 +213,13 @@ def main(argv=None):
     files = BP.tree_files(REPO)
     if record != (0, frozenset()):
         files[REPO.suppression.relative_to(ROOT).as_posix()] = suppression.to_bytes(record)
+    pages = [(p['slug'], p['source_sha256']) for p in man['pages']]
+    try:
+        held = redacted(record, pages)
+    except ValueError as e:
+        print(f'publish: refused: {e}', file=sys.stderr)
+        return 4
     if args.dry_run:
-        held = redacted(record)
         if held:
             print(f'publish: {len(held)} pages hold redacted text: only a republish of the published commit would '
                   f'pass: {[slug for slug, _ in held][:10]}', file=sys.stderr)
@@ -193,7 +232,6 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f'publish: the store could not be read: {e}', file=sys.stderr)
         return 5
-    held = redacted(record)
     if held and (ptr is None or ptr['git_commit'] != head):
         print(f'publish: refused: {len(held)} pages hold redacted text (commit the fix that removes it first): '
               f'{[slug for slug, _ in held][:10]}', file=sys.stderr)
@@ -205,7 +243,7 @@ def main(argv=None):
     for attempt in range(5):
         try:
             outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth),
-                                 warehouse=warehouse)
+                                 warehouse=warehouse, before_pointer=recheck_record(store, record, pages, head))
             print(f'publish: {outcome}')
             if missing and outcome != 'newer':
                 print('publish: published without a warehouse snapshot; the next run tries again', file=sys.stderr)
@@ -216,6 +254,13 @@ def main(argv=None):
         except BP.HistoryRewritten as e:
             print(f'publish: stopped: {e}', file=sys.stderr)
             return 3
+        except RedactedMeanwhile as e:
+            print(f'publish: refused: pages were redacted during the run, the pointer was not moved: {e}',
+                  file=sys.stderr)
+            return 4
+        except (OSError, ValueError) as e:   # the record could not be read again: nothing is published
+            print(f'publish: the store could not be read: {e}', file=sys.stderr)
+            return 5
     return 5
 
 

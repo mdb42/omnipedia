@@ -208,6 +208,11 @@ class RoundTrip(unittest.TestCase):
             with self.assertRaises(load.LoadError) as e:   # a manual load refuses it too, before any database
                 load.load_snapshot(None, out)
             self.assertIn('refused', str(e.exception))
+        # The ordinary manual load of the commit too, before it parses or touches a database (eng is None).
+        with mock.patch.object(load, '_locked_run', lambda *a, **k: self.fail('loaded')), \
+                self.assertRaises(load.LoadError) as e:
+            load.load(None, r.root, 'HEAD', quiet=True)
+        self.assertIn('needs compatibility 7', str(e.exception))
         self.assertIsNone(WL.incompatible({'git_sha': 'a' * 40}))   # written before the field: 1
         self.assertIsNone(WL.incompatible({'compatibility_version': WL.supported_compatibility()}))
 

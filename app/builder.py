@@ -273,7 +273,14 @@ def build(out, cache=None, commit=None, guard=None, root=None):
               f'{M.SUPPORTED_COMPATIBILITY}', file=sys.stderr)
         sys.exit(EXIT_COMPATIBILITY)
     from app import tree_rules
-    problems = tree_rules.check_tree(tree.root, aliases)
+    # The rules check the bytes the manifest hashed: a page that changed since is the retryable exit 73, never a tree
+    # failure recorded (and never retried) against a content state the pages no longer have.
+    files = tree_rules.sources(tree.root)
+    read = sorted((section, slug, M.sha256(data.replace(b'\r\n', b'\n'))) for section, slug, _, data in files)
+    if read != sorted((p['section'], p['slug'], p['source_sha256']) for p in manifest['pages']):
+        print('builder: the working tree changed during the run; abandoned', file=sys.stderr)
+        sys.exit(EXIT_CHANGED)
+    problems = tree_rules.check(tree_rules.pages_from(files), aliases, courses=tree_rules.code_courses())
     if problems:   # recorded like a resource failure: the same content and code fail the same way
         for line in problems[:20]:
             print(f'builder: tree: {line}', file=sys.stderr)
