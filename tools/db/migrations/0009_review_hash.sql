@@ -20,6 +20,12 @@
 -- review.page_review_status compares review hashes when the review and the page both have one, else content
 -- hashes, as before. Matching a ledger row to its revision does the same (app/warehouse_load.py).
 --
+-- Older loaders (a rollback, or an old worker during a deploy) still write content_sha256 and the ledger's source
+-- hashes but know nothing of the review hashes, which would then describe an older text and could call a changed page
+-- current. Two triggers clear a review hash whenever a statement changes its row's source hash without also setting the
+-- review hash (UPDATE(col) is true when the statement's SET names the column); the view then falls back to the source
+-- hashes, and the next new-style load restores them. The loader in app/warehouse_load.py always sets both together.
+--
 -- Columns are added with ALTER TABLE ... ADD, which keeps every row. A NOT NULL column needs a default for the
 -- rows already there: DEFAULT 0 gives every existing revision mechanical = 0, and names its constraint so a later
 -- migration can find it.
@@ -33,6 +39,45 @@ ALTER TABLE review.ledger ADD recorded_review_sha256 binary(32) NULL,
 ALTER TABLE stage.page ADD review_sha256 binary(32) NULL;
 ALTER TABLE stage.page_revision ADD review_sha256 binary(32) NULL;
 ALTER TABLE stage.ledger ADD recorded_review_sha256 binary(32) NULL;
+GO
+
+CREATE TRIGGER content.TR_page_review_hash ON content.page AFTER UPDATE AS
+BEGIN
+    SET NOCOUNT ON;   -- the statement's own row count stays what its caller sees
+    IF UPDATE(content_sha256) AND NOT UPDATE(review_sha256)
+        UPDATE p
+        SET    review_sha256 = NULL
+        FROM   content.page AS p
+        JOIN   inserted AS i ON i.page_id = p.page_id
+        JOIN   deleted AS d ON d.page_id = p.page_id
+        WHERE  p.review_sha256 IS NOT NULL
+          AND  EXISTS (SELECT i.content_sha256 EXCEPT SELECT d.content_sha256);
+END;
+GO
+
+-- A ledger row: its recorded review hash goes stale when an old loader rewrites the row (row_text, and with it the
+-- recorded content hash), and its reviewed review hash when an old loader re-resolves the reviewed revision.
+CREATE TRIGGER review.TR_ledger_review_hash ON review.ledger AFTER UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF (UPDATE(row_text) OR UPDATE(recorded_content_sha256)) AND NOT UPDATE(recorded_review_sha256)
+        UPDATE l
+        SET    recorded_review_sha256 = NULL
+        FROM   review.ledger AS l
+        JOIN   inserted AS i ON i.ledger_id = l.ledger_id
+        JOIN   deleted AS d ON d.ledger_id = l.ledger_id
+        WHERE  l.recorded_review_sha256 IS NOT NULL
+          AND  EXISTS (SELECT i.row_text, i.recorded_content_sha256 EXCEPT SELECT d.row_text, d.recorded_content_sha256);
+    IF (UPDATE(reviewed_content_sha256) OR UPDATE(reviewed_revision_id)) AND NOT UPDATE(reviewed_review_sha256)
+        UPDATE l
+        SET    reviewed_review_sha256 = NULL
+        FROM   review.ledger AS l
+        JOIN   inserted AS i ON i.ledger_id = l.ledger_id
+        JOIN   deleted AS d ON d.ledger_id = l.ledger_id
+        WHERE  l.reviewed_review_sha256 IS NOT NULL
+          AND  EXISTS (SELECT i.reviewed_content_sha256, i.reviewed_revision_id
+                       EXCEPT SELECT d.reviewed_content_sha256, d.reviewed_revision_id);
+END;
 GO
 
 -- The view of 0005 with one change: 'outdated' compares the review hashes when both are known (a page moved in the

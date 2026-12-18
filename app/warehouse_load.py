@@ -73,6 +73,12 @@ TABLES += [('stage', t) for t in ('page', 'page_tag', 'section', 'link', 'page_r
 STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 
 
+# The schema this loader writes, whatever the commit it loads: APPLY names the columns of migration 0009 (the review
+# hashes), so a database below it is 'schema behind' even for a snapshot of an older commit. A snapshot records the
+# higher of this and its commit's latest migration (tools/db/load.py, build_snapshot), so older loaders wait too.
+MIN_SCHEMA = 9
+
+
 class LoadError(Exception):
     pass
 
@@ -111,6 +117,10 @@ _STAGE_COLUMNS = {
     'stage.judgment_set': ['name', 'judge', 'protocol', 'created', 'notes_path'],
     'stage.judgment': ['judgment_set_name', 'query_id', 'page_slug', 'grade', 'reason'],
 }
+# Columns added after a snapshot layout was in use, by table: a snapshot without them (written by an older loader)
+# is read with None in their place, as the rows of a database migrated before they existed would hold.
+_ADDED_COLUMNS = {'stage.page': ['review_sha256'], 'stage.page_revision': ['review_sha256'],
+                  'stage.ledger': ['recorded_review_sha256']}   # 0009
 _STAGE_SOURCE = {'stage.page': 'pages', 'stage.page_tag': 'tags', 'stage.section': 'sections',
                  'stage.link': 'links', 'stage.page_revision': 'revisions', 'stage.page_alias': 'aliases',
                  'stage.passage': 'passages', 'stage.work': 'works', 'stage.work_author': 'work_authors',
@@ -718,10 +728,16 @@ def _encode_table(columns, rows):
 
 
 def _decode_table(table, data):
-    if data.get('columns') != _STAGE_COLUMNS[table]:
-        raise LoadError(f'snapshot: {table} has columns {data.get("columns")}, not {_STAGE_COLUMNS[table]}')
+    columns = _STAGE_COLUMNS[table]
+    older = [c for c in columns if c not in _ADDED_COLUMNS.get(table, ())]
+    if data.get('columns') not in (columns, older):
+        raise LoadError(f'snapshot: {table} has columns {data.get("columns")}, not {columns}')
     fns = [_DECODE.get(data['types'].get(c)) for c in data['columns']]
-    return [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
+    rows = [tuple(v if f is None or v is None else f(v) for f, v in zip(fns, r)) for r in data['rows']]
+    if data['columns'] != columns:   # an older layout: the added columns read as None
+        at = {c: i for i, c in enumerate(data['columns'])}
+        rows = [tuple(r[at[c]] if c in at else None for c in columns) for r in rows]
+    return rows
 
 
 def header(git_sha, parser_version, schema_version, rows, compatibility_version=1):
@@ -1025,6 +1041,21 @@ def keyed(parser_version, suppression_version):
     return parser_version[:64 - len(tag)] + tag
 
 
+def schema_of(eng):
+    """The database's latest applied migration (0 for none)."""
+    from sqlalchemy import text
+    with eng.connect() as conn:
+        return conn.execute(text('SELECT MAX(id) FROM meta.schema_migrations')).scalar() or 0
+
+
+def require_schema(eng, need=MIN_SCHEMA):
+    """Raise LoadError, before any load is recorded, when the database is below the schema the load writes."""
+    have = schema_of(eng)
+    if have < need:
+        raise LoadError(f'the database has migrations up to {have:04d}, this load needs {need:04d}; apply them with '
+                        'tools/db/migrate.py, then load')
+
+
 def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset()):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
     suppressed: hashes whose pages' text is refused (`without_redacted`).
@@ -1144,9 +1175,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             detail = _describe(e)
             log.warning('warehouse load: %s not attempted, the database is unreachable (%s)', sha[:7], detail)
             return 'unreachable', detail
-        if schema < head['schema_version']:
+        need = max(head['schema_version'], MIN_SCHEMA)
+        if schema < need:
             detail = (f'the database has migrations up to {schema:04d}, the snapshot needs '
-                      f'{head["schema_version"]:04d}; apply them with tools/db/migrate.py, then load')
+                      f'{need:04d}; apply them with tools/db/migrate.py, then load')
             log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
             return 'schema behind', detail
         if done:
@@ -1155,14 +1187,21 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
             log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
             return 'gave up', detail
+        # Every table is read and checked against this loader's layout before a load is recorded, so a snapshot this
+        # code cannot read is refused once, as 'unreadable', and never counts as a failed load.
+        try:
+            rows = read_snapshot(path)[1]
+        except Exception as e:  # noqa: BLE001
+            detail = _describe(e)
+            log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
+            return 'unreadable', detail
         with applock(eng, lock_wait_ms) as got:
             if not got:
                 return 'busy', None
             if _state(eng, sha, pv)[1]:      # another worker finished it while this one waited
                 return 'already loaded', None
             t0 = time.perf_counter()
-            row = run(eng, sha, pv, lambda: read_snapshot(path)[1],
-                      fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
+            row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed)
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
                   f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
         log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)

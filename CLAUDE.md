@@ -114,7 +114,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     followed), and a one-line `summary`. Served as `review` in `/api/page` (full and `?outline=1`), in the MCP
     `fetch` and `page_outline` results, and as one line under each article. Missing files give null fields,
     never a failed startup. The review hash (`review_sha256` there) is the SHA-256 of the file (CRLF as LF) without
-    the frontmatter lines `topic`, `parent`, `course` and `order` (none for a malformed block or duplicate keys), so
+    the frontmatter lines `topic`, `parent`, `course` and `order` (none for a malformed or empty block, a line break
+    other than `\n` in it, or duplicate keys), so
     moving a page in the tree is not a change; the source hash (`content_sha256`, the whole file) keeps its meaning
     everywhere else (suppression, store, warehouse identity). Tests: `tools/test_review_status.py`.
   - Crawlers and agents (`app/crawlers.py`): `/robots.txt` (all welcome; search, API and bulk files
@@ -246,7 +247,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `SCRUB` even after a fix commit removed the page; `load.py` uses the git mirror, united with the blob record when
     STORE_SAS_URL or STORE_DIR is set, or `--suppressed FILE`. Pages, revisions and ledger rows carry the review hash
     beside the source hash (0009); `review.page_review_status` and the reviewed-revision match compare review hashes
-    when both sides have one, else source hashes. Migrations are never applied
+    when both sides have one, else source hashes; triggers clear a review hash that an older loader leaves stale, and
+    the loader needs schema 0009 whatever the commit (`WL.MIN_SCHEMA`). Migrations are never applied
     automatically: run `migrate.py` by hand, then the next deploy (or `load.py`) loads. Locally `load.py`
     still parses and applies in one command; `--from-snapshot FILE` applies a snapshot. Every page has a uid in
     `app/content/pages.lock.json`: after adding pages run `python tools/db/update_page_lock.py` (CI checks

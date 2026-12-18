@@ -132,10 +132,11 @@ def add(page, pass_name, reviewer, verdict, checks='', notes='', date=None, path
     check_pass(pass_name, registry_path)
     date = date or datetime.date.today().isoformat()
     datetime.date.fromisoformat(date)
+    data = _page_bytes(page, slugs[page], repo)     # read once: both hashes describe the same text
     row = {'date': date, 'page': page, 'pass': pass_name, 'reviewer': reviewer,
            'checks': _clean(checks), 'verdict': verdict, 'notes': _clean(notes),
-           'content_sha256': content_sha256(page, slugs[page], repo),
-           'review_sha256': review_sha256(page, slugs[page], repo)}
+           'content_sha256': hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest(),
+           'review_sha256': load_app_module('review_status').review_sha256(data) or ''}
     ensure(path)
     with Path(path).open('a', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(row[k] for k in FIELDS) + '\n')

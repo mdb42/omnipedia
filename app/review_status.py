@@ -103,14 +103,19 @@ def text_sha256(data):
 # (docs/design/tree-migration.md, release 2): moving a page, or the migration from `topic:` to `parent:`, leaves its
 # review hash as it was.
 TREE_KEYS = frozenset({'topic', 'parent', 'course', 'order'})
+# Line boundaries str.splitlines() honours besides \n (app/wiki.py and app/tree_rules.py split the block with it): a
+# block holding one has no review hash, since removing a "line" would then remove more than the parser's line.
+_OTHER_LINE_BREAKS = frozenset('\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029')
 
 
 def review_sha256(data):
     """Hex SHA-256 of a page's bytes (CRLF read as LF) with the lines of the keys in TREE_KEYS removed from its
     frontmatter block (between the first two `---` lines; the body is never touched): the review hash, which answers
     only "has the text a reviewer read changed?". Lines are split into `key: value` as app/tree_rules.frontmatter
-    splits them. None for a file without a well-formed frontmatter block, with duplicate frontmatter keys, or that is
-    not UTF-8: such a file has no review hash, and callers fall back to the source hash (text_sha256)."""
+    splits them. None for a file without a well-formed frontmatter block (none, an empty one, or one whose match runs
+    past its first closing `---` line), with a line break other than \n inside the block, with duplicate frontmatter
+    keys, or that is not UTF-8: such a file has no review hash, and callers fall back to the source hash
+    (text_sha256)."""
     try:
         text = data.replace(b'\r\n', b'\n').decode('utf-8')
     except UnicodeDecodeError:
@@ -118,8 +123,15 @@ def review_sha256(data):
     m = tree_rules._FRONTMATTER.match(text)   # the block app/wiki.py and the tree validator find
     if not m:
         return None
+    lines = m.group(1).split('\n')
+    # The regex can pass over an empty block's closing line ("---\n---\n...") to a later `---`, taking body lines
+    # for frontmatter; any delimiter line inside the match means the block is not what it seems.
+    if not m.group(1).strip() or any(line.strip() == '---' for line in lines):
+        return None
+    if _OTHER_LINE_BREAKS.intersection(m.group(1)):
+        return None
     kept, seen = [], set()
-    for line in m.group(1).split('\n'):
+    for line in lines:
         if ':' in line:
             key = line.split(':', 1)[0].strip()
             if key in seen:

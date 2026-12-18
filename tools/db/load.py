@@ -685,7 +685,9 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
         f'{len(src["queries"])} search queries, {len(src["judgments"])} judgments '
         f'in {time.perf_counter() - t0:.1f} s')
     rows = WL.tables(src)
-    return WL.header(sha, parser_version(), schema_version(repo, sha), rows, compatibility_version(repo, sha)), rows
+    # The rows need this loader's columns (WL.MIN_SCHEMA) even for a commit from before its latest migration.
+    return WL.header(sha, parser_version(), max(schema_version(repo, sha), WL.MIN_SCHEMA), rows,
+                     compatibility_version(repo, sha)), rows
 
 
 def suppression_record(repo=REPO, path=None, environ=None):
@@ -713,6 +715,7 @@ def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=RE
     # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
     # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
     version, suppressed = record if record is not None else suppression_record(repo)
+    WL.require_schema(eng)      # refused before a load is recorded
     with WL.applock(eng, WL.LOCAL_LOCK_WAIT_MS) as got:
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')

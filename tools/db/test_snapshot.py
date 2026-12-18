@@ -126,7 +126,7 @@ class RoundTrip(unittest.TestCase):
             @contextlib.contextmanager
             def lock(*a):
                 yield True
-            with mock.patch.object(WL, 'applock', lock), \
+            with mock.patch.object(WL, 'applock', lock), mock.patch.object(WL, 'require_schema', lambda *a: None), \
                     mock.patch.object(WL, 'run', lambda *a, **k: calls.append((a, k))), \
                     mock.patch.dict(os.environ, {}, clear=True):
                 load._locked_run(object(), 'c' * 40, 'parser 1', None, False, None, print, repo=Path(d))
@@ -165,7 +165,7 @@ class RoundTrip(unittest.TestCase):
         sha = self.repo.git('rev-parse', 'HEAD').decode().strip()
         self.assertEqual(self.head['git_sha'], sha)
         self.assertEqual(self.head['parser_version'], load.parser_version())
-        self.assertEqual(self.head['schema_version'], 0)        # the test repository has no migrations
+        self.assertEqual(self.head['schema_version'], WL.MIN_SCHEMA)   # no migrations here: the loader's own
         self.assertEqual(self.head['compatibility_version'], 1)  # no app/content/COMPATIBILITY: 1
         self.assertEqual(self.head['rows'], {t: len(r) for t, r in self.rows.items()})
 
@@ -400,6 +400,29 @@ class ReviewHash(unittest.TestCase):
             WL.write_snapshot(path, self.head, self.rows)
             self.assertEqual(WL.read_snapshot(path)[1], self.rows)
 
+    def test_an_older_snapshot_reads_with_null_review_hashes(self):
+        """A snapshot written by a loader from before 0009 (without the review hash columns) is read with None in
+        their place; the view then compares source hashes."""
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'old.json.gz'
+            lines = gzip.decompress(WL.snapshot_bytes(self.head, self.rows)).decode('utf-8').splitlines()
+            out = [lines[0]]
+            for line in lines[1:]:
+                data = json.loads(line)
+                drop = [data['columns'].index(c) for c in WL._ADDED_COLUMNS.get(data['table'], ())]
+                data['columns'] = [c for i, c in enumerate(data['columns']) if i not in drop]
+                data['types'] = {k: v for k, v in data['types'].items() if k in data['columns']}
+                data['rows'] = [[v for i, v in enumerate(r) if i not in drop] for r in data['rows']]
+                out.append(json.dumps(data))
+            path.write_bytes(gzip.compress(('\n'.join(out) + '\n').encode('utf-8')))
+            _, rows = WL.read_snapshot(path)
+        for table, added in WL._ADDED_COLUMNS.items():
+            cols = WL._STAGE_COLUMNS[table]
+            for r, new in zip(rows[table], self.rows[table]):
+                self.assertEqual([v for c, v in zip(cols, r) if c in added], [None] * len(added))
+                self.assertEqual([v for c, v in zip(cols, r) if c not in added],
+                                 [v for c, v in zip(cols, new) if c not in added])
+
     def test_bad_review_hashes_are_refused(self):
         digest = load.hashlib.sha256(self.v1).hexdigest()
         for bad, why in ((digest + '\t' + 'XY' * 32, 'review_sha256'), ('\t' + 'ab' * 32, 'without a content_sha256')):
@@ -421,10 +444,10 @@ class AutoLoadDecisions(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / 'snap.json.gz'
         rows = {t: [] for t in WL._STAGE_COLUMNS}
-        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 8, rows), rows)
+        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 9, rows), rows)
         self.ran = []
         self.lock = FakeLock()
-        self.states = [(8, 0, 0)]
+        self.states = [(9, 0, 0)]
         self.refreshed = []
         patches = [mock.patch.object(WL, 'applock', self.lock),
                    mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: self.states.pop(0)
@@ -470,31 +493,55 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(WL.keyed('p', 0), 'p')
 
     def test_already_loaded_does_nothing_quietly(self):
-        self.states = [(8, 1, 0)]
+        self.states = [(9, 1, 0)]
         self.expect_log = False
         (status, _), _ = self.auto(on_success=lambda: self.refreshed.append(1))
         self.assertEqual(status, 'already loaded')
         self.assertEqual((self.ran, self.lock.entered, self.refreshed), ([], 0, []))
 
     def test_schema_behind_skips(self):
-        self.states = [(7, 0, 0)]
+        self.states = [(8, 0, 0)]
         (status, detail), cm = self.auto()
         self.assertEqual(status, 'schema behind')
-        self.assertIn('0007', detail)
         self.assertIn('0008', detail)
+        self.assertIn('0009', detail)
         self.assertEqual((self.ran, self.lock.entered), ([], 0))
         self.assertEqual(len(cm.output), 1)
 
+    def test_this_loader_needs_its_own_schema_whatever_the_snapshot_says(self):
+        """A snapshot of an older commit (header 0008) still needs 0009 from this loader, whose APPLY writes the
+        review hash columns (Codex review of #374)."""
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 8, rows), rows)
+        self.states = [(8, 0, 0)]
+        (status, detail), _ = self.auto()
+        self.assertEqual(status, 'schema behind')
+        self.assertIn('needs 0009', detail)
+
+    def test_an_unreadable_layout_is_refused_before_a_load_is_recorded(self):
+        """A table whose columns this loader cannot read is 'unreadable' (final) before run() records a load, so it
+        never uses up the failure budget."""
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        good = WL.snapshot_bytes(WL.header('a' * 40, 'test parser', 9, rows), rows)
+        lines = gzip.decompress(good).decode('utf-8').splitlines()
+        lines = [line.replace('"head_commit_sha"', '"something_else"') for line in lines]
+        self.path.write_bytes(gzip.compress(('\n'.join(lines) + '\n').encode('utf-8')))
+        (status, detail), _ = self.auto()
+        self.assertEqual(status, 'unreadable')
+        self.assertIn('stage.page', detail)
+        self.assertEqual((self.ran, self.lock.entered), ([], 0))
+        self.assertIn('unreadable', WL.FINAL)
+
     def test_schema_ahead_loads(self):
-        self.states = [(9, 0, 0)]
+        self.states = [(10, 0, 0)]
         self.assertEqual(self.auto()[0][0], 'loaded')
 
     def test_gives_up_after_repeated_failures(self):
-        self.states = [(8, 0, WL.MAX_ATTEMPTS)]
+        self.states = [(9, 0, WL.MAX_ATTEMPTS)]
         (status, _), cm = self.auto()
         self.assertEqual(status, 'gave up')
         self.assertEqual((self.ran, self.lock.entered), ([], 0))
-        self.states = [(8, 0, WL.MAX_ATTEMPTS - 1)]
+        self.states = [(9, 0, WL.MAX_ATTEMPTS - 1)]
         self.assertEqual(self.auto()[0][0], 'loaded')
 
     def test_busy_lock_leaves_it_to_the_holder(self):
@@ -505,7 +552,7 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual((self.ran, self.lock.entered, self.refreshed), ([], 1, []))
 
     def test_finished_by_another_worker_while_waiting(self):
-        self.states = [(8, 0, 0), (8, 1, 0)]
+        self.states = [(9, 0, 0), (9, 1, 0)]
         self.expect_log = False
         (status, _), _ = self.auto()
         self.assertEqual(status, 'already loaded')
@@ -534,7 +581,7 @@ class AutoLoadDecisions(unittest.TestCase):
 
     def test_content_needing_newer_code_is_refused(self):
         rows = {t: [] for t in WL._STAGE_COLUMNS}
-        head = WL.header('a' * 40, 'test parser', 8, rows, WL.supported_compatibility() + 1)
+        head = WL.header('a' * 40, 'test parser', 9, rows, WL.supported_compatibility() + 1)
         WL.write_snapshot(self.path, head, rows)
         (status, detail), cm = self.auto()
         self.assertEqual(status, 'incompatible')

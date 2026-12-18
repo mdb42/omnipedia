@@ -877,6 +877,62 @@ class Ledger(LoaderTest):
         self.assertEqual(snapshot(), snap)
         check_ledger_rows(self, (self.repo.root / 'docs/review-ledger.tsv').read_text(encoding='utf-8'))
 
+    def test_an_older_loader_cannot_leave_stale_review_hashes(self):
+        """After 0009, a loader from before it (a rollback, or an old worker during a deploy) writes source hashes
+        only; the triggers of 0009 clear the review hashes it would leave stale, so a changed page is never called
+        current (Codex review of #374). The statements are the old loader's, as it ran them."""
+        digest, review = self.hashes('alpha')
+        write_ledger(self.repo, [self.row('alpha', digest=digest, review=review)],
+                     header=LEDGER_HEADER + '\tcontent_sha256\treview_sha256')
+        self.repo.commit('Review alpha')
+        self.load()
+        self.assertEqual(states()['alpha'], 'current')
+        other = hashlib.sha256(b'another text').digest()
+        with ENGINE.begin() as c:
+            # The new loader's own statement sets both: nothing is cleared.
+            n = c.execute(text("UPDATE content.page SET content_sha256 = content_sha256, review_sha256 = review_sha256 "
+                               "WHERE slug = 'alpha'")).rowcount
+            self.assertEqual(n, 1)
+        self.assertIsNotNone(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'"))
+        with ENGINE.begin() as c:
+            # An old loader's page update (0002's columns only): the review hash goes, the view compares source hashes.
+            n = c.execute(text("UPDATE content.page SET content_sha256 = :h, title = title WHERE slug = 'alpha'"),
+                          {'h': other}).rowcount
+            self.assertEqual(n, 1)                           # the trigger keeps the caller's row count
+        self.assertIsNone(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'"))
+        self.assertEqual(states()['alpha'], 'outdated')
+        # An old loader rewriting the ledger row and re-resolving it: both review hashes of the row go.
+        with ENGINE.begin() as c:
+            c.execute(text("UPDATE review.ledger SET row_text = row_text + 'x', recorded_content_sha256 = :h "
+                           "WHERE source_line = 2"), {'h': other})
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(None, bytes.fromhex(review))])
+        with ENGINE.begin() as c:
+            c.execute(text('UPDATE review.ledger SET reviewed_content_sha256 = :h, reviewed_revision_id = NULL, '
+                           'revision_match = NULL WHERE source_line = 2'), {'h': other})
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(None, None)])
+        # The next new-style load restores everything.
+        self.load()
+        self.assertEqual(one("SELECT review_sha256 FROM content.page WHERE slug = 'alpha'").hex(), review)
+        self.assertEqual(rows('SELECT recorded_review_sha256, reviewed_review_sha256 FROM review.ledger '
+                              'WHERE source_line = 2'), [(bytes.fromhex(review), bytes.fromhex(review))])
+        self.assertEqual(states()['alpha'], 'current')
+
+    def test_a_database_below_this_loaders_schema_is_refused_before_recording_a_load(self):
+        loads = one('SELECT COUNT(*) FROM meta.[load]')
+        with ENGINE.begin() as c:
+            row = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id = 9')
+            c.execute(text('DELETE FROM meta.schema_migrations WHERE id = 9'))
+        try:
+            with self.assertRaisesRegex(load.LoadError, 'needs 0009'):
+                self.load()
+            self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)
+        finally:
+            with ENGINE.begin() as c:
+                c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
+                               'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row[0])))
+
     def test_review_hash_view_falls_back_to_source_hashes(self):
         """A page whose file has no review hash (duplicate keys are refused by the site, so a page row is set to NULL
         here as a stand-in) is compared by source hash."""

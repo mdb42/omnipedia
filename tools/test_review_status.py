@@ -85,6 +85,24 @@ class ReviewHash(unittest.TestCase):
             self.assertIsNone(rsha(text), text)
         self.assertIsNone(RS.review_sha256(b'---\ntitle: \xff\n---\nx\n'))   # not UTF-8
 
+    def test_other_line_breaks_give_no_review_hash(self):
+        """The site splits the block with splitlines(): a U+2028 inside a `topic:` line starts a `title:` line there,
+        so dropping the "topic line" would drop the title too and hide a title edit (Codex review of #374)."""
+        for sep in ('\u2028', '\u2029', '\x85', '\x0b', '\x0c', '\x1c', '\r'):
+            text = f'---\ntopic: unit{sep}title: Alpha\n---\nBody.\n'
+            self.assertIsNone(rsha(text), repr(sep))
+            self.assertIs(RS.changed(text.replace('Alpha', 'Beta').encode('utf-8'), sha(text), 'a' * 64), True)
+        self.assertIsNotNone(rsha('---\ntitle: A\n---\nBody\u2028with a separator in the body.\n'))
+
+    def test_empty_block_does_not_reach_into_the_body(self):
+        """An empty block's regex match runs to a later `---` (a horizontal rule): no review hash, so an edit to a
+        body line that looks like a tree key still counts (Codex review of #374)."""
+        text = '---\n---\ntopic: this is body text\n---\nMore body text\n'
+        self.assertIsNone(rsha(text))
+        self.assertIs(RS.changed(text.replace('this is', 'this was').encode('utf-8'), sha(text), 'a' * 64), True)
+        self.assertIsNone(rsha('---\n \n---\nBody.\n'))                   # a blank block
+        self.assertIsNotNone(rsha('---\ntitle: A\n---\n---\nBody after a rule.\n'))   # a rule after a real block
+
     def test_changed(self):
         moved = PAGE.replace('topic: unit-1', 'parent: unit-1').encode('utf-8')
         self.assertIs(RS.changed(moved, sha(PAGE), rsha(PAGE)), False)
@@ -288,6 +306,21 @@ class LedgerColumns(unittest.TestCase):
         self.assertEqual(path.read_text(encoding='utf-8').split('\n')[0], '\t'.join(ledger.FIELDS))
         (r,) = ledger.read(path)
         self.assertEqual((r['content_sha256'], r['review_sha256']), (sha(PAGE), rsha(PAGE)))
+
+    def test_add_reads_the_page_once(self):
+        """Both hashes come from one read, so a save between them cannot pair two versions (Codex review of #374)."""
+        repo, reg, path = self.repo()
+        reads = []
+        real = Path.read_bytes
+
+        def counting(self_):
+            if self_.suffix == '.md':
+                reads.append(self_.name)
+            return real(self_)
+        from unittest import mock
+        with mock.patch.object(Path, 'read_bytes', counting):
+            ledger.add('a', 'research-1', 'agent', 'pass', path=path, repo=repo, registry_path=reg)
+        self.assertEqual(reads, ['a.md'])
 
     def test_add_without_a_review_hash_leaves_it_empty(self):
         repo, reg, path = self.repo()
