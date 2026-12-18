@@ -22,7 +22,6 @@ how often should a crawler revisit a page	crawl-freshness
 pooling relevance judgments kappa	relevance-judgments
 statistical significance test for comparing two systems	significance-testing
 choosing the number of clusters	k-means-in-practice
-predicting star ratings goodreads	goodreads-rating-prediction
 compressing postings lists with variable byte codes	index-compression
 mutual information chi-square feature selection	feature-selection
 binary independence model	binary-independence-model
@@ -58,4 +57,3 @@ document at a time scoring heap	computing-vector-scores
 postings intersection algorithm	postings-intersection
 evaluating clusters	clustering-evaluation
 expectation maximization aspect model	probabilistic-latent-semantic-analysis
-reviewer clustering review length	goodreads-reviewer-clustering

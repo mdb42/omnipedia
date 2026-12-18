@@ -94,7 +94,7 @@ Why does the problem deserve a unit of its own? Classification is among the most
 
 - **Spam filtering**, the most familiar binary classifier, which began moving to statistical methods in the late 1990s: Sahami, Dumais, Heckerman, and Horvitz (1998) filtered junk e-mail with a Naive Bayes classifier (see [[search-applications|search applications]]);
 - **Routing and topic categorization** of news, support tickets, and documents into the queues or folders where they belong;
-- **Sentiment analysis**, deciding whether a review or post is positive or negative, or how many stars it gives, as in my [[goodreads-rating-prediction|Goodreads project]];
+- **Sentiment analysis**, deciding whether a review or post is positive or negative, or how many stars it gives;
 - **Preprocessing for indexing.** Several early steps of [[document-delineation|text processing]] are classification problems: identifying a document's language, detecting its character encoding, and deciding where words begin and end in [[tokenization|languages written without spaces]] (Manning, Raghavan, and Schütze, 2008, ch. 13);
 - **Vertical selection** in web search, deciding whether a query should trigger news, image, or shopping results (see [[how-web-search-answers-a-query|how a web search engine answers a query]]);
 - **Content moderation and safety**, flagging documents that violate policies;

@@ -130,7 +130,7 @@ Sahami, Dumais, Heckerman, and Horvitz (1998) applied Naive Bayes to junk email.
 
 **Example (headings chosen beforehand).** Suppose the thesis student's results were to be shown under the headings *sea ice*, *species ranges*, and *policy*, chosen by a librarian beforehand. That is classification, because the categories were defined in advance and the system must assign documents to them. If the system instead found its own groups and the student had to name them afterwards, it would be clustering.
 
-The distinction between them is the source of the categories. In the standard supervised setting, classification needs labeled training data and produces categories that people defined in advance. Clustering needs no labels and produces groups that people must then interpret. My [Goodreads project](https://github.com/mdb42/goodreads) used both: a [[goodreads-rating-prediction|classifier to predict a review's star rating]] from its text, and a [[goodreads-reviewer-clustering|clustering of reviewers]] by their reviewing behavior.
+The distinction between them is the source of the categories. In the standard supervised setting, classification needs labeled training data and produces categories that people defined in advance. Clustering needs no labels and produces groups that people must then interpret.
 
 The next tasks make documents shorter or pull facts out of them.
 

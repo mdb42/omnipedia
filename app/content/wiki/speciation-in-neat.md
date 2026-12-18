@@ -11,7 +11,7 @@ In the [[neat-augmenting-topologies|NEAT article]], splitting one connection of 
 
 NEAT grows neural networks by mutation, and both of its structural mutations usually make a network worse before they make it better. The add-node mutation splits an existing connection in two and puts a new hidden neuron in the middle. The add-connection mutation links two neurons that were not linked, with a random weight. A new hidden neuron changes the function the network computes, adds weights that have not been tuned, and adds dimensions to the space that mutation must search. Stanley and Miikkulainen (2002, §3.2) put it plainly. Smaller structures optimize faster, and adding structure usually lowers fitness at first. So recently augmented networks "have little hope of surviving more than one generation", even when the structure they carry is what the task eventually needs.
 
-NEAT's answer is **speciation**: it divides the population into **species** of similar networks and makes networks compete mainly within their own species. A new topology starts a species of its own, or joins a small one. There it is compared with networks like itself and has time to tune its weights. This article is the unit's full treatment of speciation and the compatibility distance; the NEAT article summarizes them, and [[cppns-and-hyperneat|CPPNs and HyperNEAT]] and the course's soft-robot project build on them.
+NEAT's answer is **speciation**: it divides the population into **species** of similar networks and makes networks compete mainly within their own species. A new topology starts a species of its own, or joins a small one. There it is compared with networks like itself and has time to tune its weights. This article is the unit's full treatment of speciation and the compatibility distance; the NEAT article summarizes them, and [[cppns-and-hyperneat|CPPNs and HyperNEAT]] builds on them.
 
 First we look at the paper's evidence that speciation matters. Then we follow the mechanism step by step: how NEAT measures similarity, how it assigns genomes to species, and how it shares fitness and allocates offspring. Next come the rules that end protection, and the dynamic thresholds later implementations use to keep the number of species under control. Finally we run an experiment on XOR that switches speciation off and varies the threshold that defines a species. Fitness sharing in general is described in [[selection-pressure-and-premature-convergence|selection pressure and premature convergence]]; this article applies it to species.
 
@@ -176,7 +176,7 @@ Its other defaults show the same rules as the paper under different names:
 - elitism within species and protection of the best species from stagnation (`elitism`, `species_elitism`) both default to 0;
 - `survival_threshold` lets the top 20% of each species reproduce.
 
-A dynamic threshold does not guarantee a stable count. The course's [[coevolving-soft-robots-with-neat|soft-robot project]] steered its threshold toward a target of six species. The count still swung between 1 and 29 over its final run. The project's report reads this as a control problem, with an adjustment too gentle to stop fragmentation and an emergency reduction that overshot.
+A dynamic threshold does not guarantee a stable count.
 
 All of this is mechanism. The experiment below measures how much it matters on XOR.
 

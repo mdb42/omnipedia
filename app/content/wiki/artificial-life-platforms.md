@@ -204,7 +204,7 @@ In our view these questions apply directly to evolutionary computation used as o
 
 ## Artificial life and robotics
 
-The two halves of the course description meet in evolved bodies. Sims evolved the morphology and control of virtual creatures together in a physics simulation, and creatures evolved for competition are discussed in [[competitive-coevolution|competitive coevolution]]. The same lineage leads to soft robots and to the course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]]. Evolutionary robotics has a chapter of its own in the course textbook (Eiben and Smith, 2015, ch. 17). The artificial life platforms explain much of what makes it difficult. An evolved controller exploits the simulator it is evaluated in, much as Avida organisms exploited their test environment, and [[surprising-creativity-of-digital-evolution|the surprising creativity of digital evolution]] collects many such cases.
+The two halves of the course description meet in evolved bodies. Sims evolved the morphology and control of virtual creatures together in a physics simulation, and creatures evolved for competition are discussed in [[competitive-coevolution|competitive coevolution]]. The same lineage leads to soft robots. Evolutionary robotics has a chapter of its own in the course textbook (Eiben and Smith, 2015, ch. 17). The artificial life platforms explain much of what makes it difficult. An evolved controller exploits the simulator it is evaluated in, much as Avida organisms exploited their test environment, and [[surprising-creativity-of-digital-evolution|the surprising creativity of digital evolution]] collects many such cases.
 
 ## What we have learned
 

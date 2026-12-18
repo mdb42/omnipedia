@@ -255,7 +255,7 @@ Neural networks offer a natural decomposition into neurons, and cooperative coev
 - **SANE** (Moriarty and Miikkulainen, 1996) evolves a single population of neurons, and each neuron's fitness depends on the networks it took part in. Potter and De Jong (2000) point out that rewarding neurons for how well they collaborate maintains diversity in the population and produces a form of emergent decomposition. In a later version, as they describe it, a second population of network blueprints records combinations of neurons that work well together. A neuron's fitness is then the average of the five best networks it took part in.
 - **ESP** (Gomez and Miikkulainen, 1997) makes the decomposition explicit, with one species for each hidden-unit position. Gomez and Miikkulainen introduced it to evolve networks with memory. They combined it with incremental evolution on a prey-capture task, evaluating the population first on easier versions of the task and then on harder ones.
 
-In ESP the species are positions in a fixed architecture. [[neat-augmenting-topologies|NEAT]] instead evolves whole networks and uses species to protect new structure, a different use of the word. The course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], evaluated and inherited each robot's body and controller together, which its report calls single-population cooperative coevolution. There is no separate population of controllers to pair with bodies, as there would be in the architecture described here.
+In ESP the species are positions in a fixed architecture. [[neat-augmenting-topologies|NEAT]] instead evolves whole networks and uses species to protect new structure, a different use of the word.
 
 ## What we have learned
 

@@ -35,7 +35,7 @@ One thread runs through all six articles: evolution optimizes what is measured. 
 
 ## Related topics
 
-Quality diversity extends the diversity-preserving methods of [[genetic-algorithms|genetic algorithms]] and the archives of [[multi-objective-optimization|multi-objective optimization]]. LLM-guided evolution continues the program evolution of [[genetic-programming|genetic programming]]. Evolutionary robotics builds on [[neuroevolution|neuroevolution]] and [[parallel-and-coevolutionary-algorithms|coevolution]], and the course's final project, [[coevolving-soft-robots-with-neat|coevolving soft robots with NEAT]], evolved soft robots in the same tradition.
+Quality diversity extends the diversity-preserving methods of [[genetic-algorithms|genetic algorithms]] and the archives of [[multi-objective-optimization|multi-objective optimization]]. LLM-guided evolution continues the program evolution of [[genetic-programming|genetic programming]]. Evolutionary robotics builds on [[neuroevolution|neuroevolution]] and [[parallel-and-coevolutionary-algorithms|coevolution]].
 
 ## References
 

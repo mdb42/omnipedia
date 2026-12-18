@@ -200,7 +200,7 @@ Architecture is not the only thing evolution can tune during training. **Populat
 
 Because weights are inherited, no training is wasted on restarting. Because hyperparameters change during training, PBT produces a schedule rather than a single setting. Jaderberg et al. reported faster convergence and better final performance on deep reinforcement learning, machine translation and generative adversarial networks.
 
-In the vocabulary of Eiben and Smith (2015, §8.3), PBT is a form of **parameter control** rather than **parameter tuning** (ch. 7). It changes hyperparameters while the run proceeds, based on feedback from the population, instead of fixing them in advance. It shares that idea with self-adaptation in [[evolution-strategies|evolution strategies]] and with the dynamic scheduler in the [[coevolving-soft-robots-with-neat|soft-robot project]] in this topic.
+In the vocabulary of Eiben and Smith (2015, §8.3), PBT is a form of **parameter control** rather than **parameter tuning** (ch. 7). It changes hyperparameters while the run proceeds, based on feedback from the population, instead of fixing them in advance. It shares that idea with self-adaptation in [[evolution-strategies|evolution strategies]].
 
 The main alternative for hyperparameters is **Bayesian optimization**. It fits a probabilistic surrogate model of $f$ to the evaluations so far, usually a Gaussian process. It then chooses the next point by maximizing an acquisition function that trades predicted value against uncertainty (Snoek, Larochelle and Adams, 2012). With a few continuous hyperparameters and evaluations too expensive to waste, a surrogate model usually spends the budget better than a population does.
 
@@ -211,8 +211,6 @@ Evolution is easier to run in parallel and needs no model of the objective. It a
 Evolution earned its place in architecture search with a modest set of claims. A plain tournament algorithm, scaled up, produced competitive image classifiers from trivial starting points. Aging, a one-line change, gave a method that matched reinforcement-learning search in final quality and reached it sooner in one controlled comparison. And on a tabular benchmark it is among the strongest simple methods: on NAS-Bench-101 both kinds of evolution beat random search, with $A$ between 0.75 and 0.87. Its costs are those of any search that trains each candidate, and the field's move to weight sharing was driven by cost more than by quality. Noise runs through all of it: aging kept the population's luck at zero, but neither rule protected the final pick.
 
 The random-search studies are a reminder that applies to all of it. The search space and the training recipe determine much of the result. A search strategy has to be judged against random search under the same protocol, over repeated runs, as the [[no-free-lunch-theorems|no free lunch]] results and ordinary [[significance-testing|significance testing]] would both suggest.
-
-In every search so far, the network had a fixed task with fixed inputs and outputs. In the course's final project the body that the network controls evolved too, so that each change to the body changed what the network had to sense and drive. [[coevolving-soft-robots-with-neat|Coevolving soft robots with NEAT]] describes that project, built on a NEAT written from scratch.
 
 ## References
 

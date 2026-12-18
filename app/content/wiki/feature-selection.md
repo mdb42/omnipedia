@@ -28,7 +28,7 @@ A system with many classifiers may prefer one feature set shared by all of them,
 - compute the two-class score of the term for each class and combine the scores into one figure of merit, for example their average. Yang and Pedersen (1997) used both an average weighted by the class priors and the maximum over classes;
 - select the top $k/n$ terms for each of the $n$ classifiers and pool the $n$ lists.
 
-The text adds that accuracy often decreases with a shared set of $k$ features compared with $n$ separate sets of $k$, and that the common representation may be worth the loss. A one-of problem such as the star ratings of the [[goodreads-rating-prediction|Goodreads project]], when it is solved by a single classifier that chooses among all the classes, needs a shared set, since every class's score must be computed over the same terms.
+The text adds that accuracy often decreases with a shared set of $k$ features compared with $n$ separate sets of $k$, and that the common representation may be worth the loss. A one-of problem, when it is solved by a single classifier that chooses among all the classes, needs a shared set, since every class's score must be computed over the same terms.
 
 The measures differ in what "utility" means. Where does a utility score come from? All the measures in this article start from the same four numbers for each term and class, so it is worth setting them out first.
 
