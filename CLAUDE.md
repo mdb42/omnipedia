@@ -254,6 +254,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     supports, `editorial` with "scope not recorded" when unknown; a `pass@reviewer` row overrides a pass for one
     reviewer's rows); `ledger add` refuses an undefined pass. Lint's `opening-length` warns when a page's first
     body paragraph passes 130 words (math spans count as one); a warning, not a CI failure.
+  - `tools/vllm/` — a vLLM server in WSL (Ubuntu, `~/venvs/vllm`) for generation-only experiments, with pinned
+    models (`models.json`); `run.py` starts it from Windows under the shared GPU lock. Clients use `127.0.0.1`,
+    not `localhost`. Experiments needing probabilities or exact timing keep transformers. See its README.
 - `docs/` — plans and records; index in `docs/README.md`. `docs/plan.md` is the one plan (direction,
   publication rules, order of work, open decisions); keep its statuses current in the PR that ships an item.
   Designs in `docs/design/`, guides in `docs/guides/`, area plans in `docs/course-plans/`, dated records in
