@@ -2,7 +2,7 @@
 title: Wildcard Queries
 summary: How a dictionary answers patterns such as mon*, *mon, m*n and m*n*r. Hash tables against search trees and B-trees for prefix lookup, a tree and a reverse tree for trailing and leading wildcards, the permuterm index with its rotation rule for each query form, and the k-gram index with its Boolean query and post-filtering step. Every technique worked on twenty Reuters terms, both indexes built and measured on the whole Reuters-21578 vocabulary, and what a wildcard costs in terms and postings.
 tags: information retrieval, text processing, wildcard queries, permuterm index, k-gram index, B-tree, data structures
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 A wildcard query first finds the dictionary terms its pattern matches, then reads their postings joined by OR. A hash table cannot find terms by prefix. A sorted dictionary or B-tree can, because the terms beginning with $p$ are exactly those with $p \le t < p^{+}$ (proved, with a variant for prefixes ending in *z*). A reverse tree answers leading wildcards, and intersecting both trees answers `X*Y` after a length test. The permuterm index answers any one-wildcard pattern exactly with one prefix lookup, using 233,179 rotations for the 29,187 Reuters-21578 terms. The k-gram index returns a superset that a string match must filter. All methods agreed with brute force on 1,000 random patterns. Expansion dominates the cost: `s*` reaches 2,990 terms and a tenth of the postings.

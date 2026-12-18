@@ -2,7 +2,7 @@
 title: The RSA Cryptosystem
 summary: Public-key encryption from modular arithmetic. The key-distribution problem and Diffie and Hellman's proposal, the construction of an RSA key with a worked example of our own (n = 3053, e = 13, d = 1357), encryption and decryption by repeated squaring, a full proof that decryption recovers every message, including messages that share a factor with n, signatures, how keys are made in practice, and why RSA is believed secure, with what is and is not known about its relation to factoring, and a worked problem from the course's assignment.
 tags: abstract algebra, number theory, cryptography, RSA, public-key cryptography, modular arithmetic, proofs
-topic: public-key-cryptography
+parent: public-key-cryptography
 ---
 
 Let $p$ and $q$ be distinct primes, $n = pq$, and $ed \equiv 1$ modulo $p - 1$ and modulo $q - 1$, as when $ed \equiv 1 \pmod{(p - 1)(q - 1)}$. Then $M^{ed} \equiv M \pmod n$ for every integer $M$, multiples of $p$ or $q$ included, so a message $0 \le M < n$ encrypted as $C = M^e \bmod n$ is recovered as $C^d \bmod n$. The proof applies Fermat's theorem modulo each prime; with a repeated prime ($n = 25$) decryption fails for the multiples of 5. The worked key is $n = 3053 = 43 \cdot 71$, $e = 13$, $d = 1357$, which encrypts 2026 to 1280. Factoring $n$ yields $d$, and $\varphi(n)$ or $d$ yields the factors. Whether decrypting without $d$ requires factoring is open, and the hardness of factoring is believed, not proved.

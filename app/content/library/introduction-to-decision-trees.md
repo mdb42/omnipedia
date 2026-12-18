@@ -2,7 +2,7 @@
 title: Introduction to Decision Trees
 summary: What a decision tree is and how it predicts. The parts of a tree, a tree as a partition of the input space into rectangles, classification and regression trees, how trees are grown greedily, why depth controls overfitting, and the two weaknesses that motivate ensembles, axis-aligned boundaries and instability, worked on a breast cancer dataset of 569 tumors and a diabetes study of 442 patients. Worked problems prove that a tree ignores increasing transformations of its inputs, find by exhaustive search the best depth-2 tree, which the greedy method misses, and derive the error of a staircase boundary.
 tags: data science, decision trees, classification, regression, CART, overfitting, greedy search, recursive binary splitting
-topic: tree-models-in-practice
+parent: tree-models-in-practice
 ---
 
 A decision tree predicts by a sequence of yes-or-no questions, each a threshold on one input, cutting the inputs into axis-parallel rectangles with a constant prediction in each, $\hat{f}(x) = \sum_m c_m \mathbf{1}(x \in R_m)$. Searching all trees is infeasible, so trees are grown greedily: on 569 breast cancer tumors the greedy depth-2 tree errs on 33, the best depth-2 tree on 22. A tree is unchanged by strictly increasing transformations of an input. Depth trades bias for variance: training accuracy reaches 1.000, but 10-fold cross-validated accuracy peaks at 0.942 at depths 4 and 5. Its weaknesses are staircase boundaries (the best $k$-step staircase misclassifies $1/(4k)$ of a square cut by a diagonal) and instability (depth-2 trees on bootstrap samples disagree on a median 6.3% of diagnoses).

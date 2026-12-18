@@ -2,7 +2,7 @@
 title: Programming with Python and Jupyter
 summary: How Python runs analysis code and how Jupyter notebooks run it differently. Python's history from 1991 and the Python 3 break; why a language with slow loops became the language of data science; compilation to bytecode, names bound to objects and dynamic typing; the Jupyter kernel, cells and execution counts; and hidden state, shown by running the same three cells on 5,247 NHANES adults in different orders to get 16.85, 2.25 and 126.36. Ends with the evidence on notebook reproducibility (24% of 863,878 GitHub notebooks ran, 4% gave the same results) and the practices that address it.
 tags: data science, Python, Jupyter, notebooks, IPython, bytecode, reproducibility, hidden state, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 CPython compiles a whole file or notebook cell to bytecode before running any of it, so a syntax error on line 2 stops line 1 from running; Python names are bound to objects and typed dynamically but strongly. A Jupyter kernel keeps one namespace for the session, so a notebook's outputs depend on the order its cells ran. On the 5,247 NHANES 2017 to 2018 adults with a systolic reading, three cells print a mean of 16.85 kPa run in order, 2.25 with the conversion cell run twice and 126.36 run out of order, without error. Restarting the kernel and running all cells is the only check. Of 863,878 GitHub notebooks rerun by Pimentel et al. (2019), 24.11% ran without errors and 4.03% reproduced their stored results.

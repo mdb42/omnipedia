@@ -2,7 +2,7 @@
 title: Cosets and Lagrange's Theorem
 summary: The translates gH of a subgroup H split a group into pieces of equal size. Left and right cosets in the octagon's group D_8, where they differ, and in Z_36, where they are congruence classes; congruence modulo a subgroup and the index. Lagrange's theorem that the order of a subgroup divides the order of a finite group, and its corollaries: element orders divide the group order, groups of prime order are cyclic, and Euler's and Fermat's theorems. The converse fails in A_4; orbit-stabilizer and the Rubik's cube group. Worked problems on cosets in U(16), S_5, a cyclic group of order 15 and Z_6 x D_3, and on the subgroups of Z_12.
 tags: abstract algebra, groups, cosets, Lagrange's theorem, index, Euler's theorem, Fermat's little theorem, orbit-stabilizer, proofs
-topic: cosets-and-quotient-groups
+parent: cosets-and-quotient-groups
 ---
 
 For a subgroup $H$ of a group $G$, the left cosets $gH$ partition $G$ into pieces of exactly $\lvert H \rvert$ elements, and $aH = bH$ exactly when $a^{-1}b \in H$. The right cosets $Hg$ partition $G$ in the same way and are as many, but they need not be the same sets: in the octagon's group $D_8$, $rH \ne Hr$ for $H = \{1, r^4, s, r^4 s\}$. Lagrange's theorem follows: for a finite group, $\lvert G \rvert = [G : H] \cdot \lvert H \rvert$, so the order of every subgroup and of every element divides $\lvert G \rvert$. Hence every group of prime order is cyclic, and Euler's and Fermat's theorems hold. The converse fails: $A_4$, of order 12, has no subgroup of order 6. For a finite group of permutations, $\lvert G \rvert = \lvert Gx \rvert \cdot \lvert G_x \rvert$ (orbit-stabilizer).

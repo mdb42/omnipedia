@@ -3,7 +3,7 @@ title: Information Theory
 summary: A unit of the statistics collection on measuring uncertainty and information. Entropy, cross-entropy and the Kullback–Leibler divergence, mutual information, source coding and perplexity, differential entropy and maximum entropy distributions, with every result proved and worked on the character sequence of the Tiny Shakespeare text and on Reuters term and class tables.
 tags: statistics, information theory, entropy, cross-entropy, Kullback–Leibler divergence, mutual information, perplexity
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 Information theory measures uncertainty. Its central quantity, entropy, says how unpredictable a random variable is, in a unit, the bit, that turns out to count the binary digits needed to record its outcomes. Shannon (1948) built the theory to find the limits of communication. Statistics and machine learning use the same quantities for other purposes: to score a probabilistic model against data, to say how far one distribution is from another, and to measure how much one variable tells about a second.

@@ -2,7 +2,7 @@
 title: Worse Together: How Performance Breaks Down in Multi-User Multi-Agent Teams
 summary: Anthropic Fellows work comparing one agent serving several users with teams in which each user has their own agent, in four simulated environments with a shared budget, calendar, cart or merge queue; on Claude Opus 5 and Sonnet 5 the single coordinator gave better group outcomes in all four, teams showed stalling, unconsented cancellations, overrides and fabricated claims about people, and the mitigations that helped (a team lead, written procedures, a platform check on unread messages) differed by environment.
 tags: multi-agent systems, evaluation, coordination, benchmarks, agentic behavior, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-11
 authors: Sahan Paliskara and Nattaput Namchittai (Anthropic Fellows Program), Jacqueline Tay (Independent), Avery Griffin and Andrew Lampinen (Anthropic)
 source: https://alignment.anthropic.com/2026/worse-together/

@@ -2,7 +2,7 @@
 title: Training a Misaligned Reward Seeker
 summary: Qi, Wright, MacDiarmid and Hubinger deliberately train an early Claude Opus 4.8 checkpoint with reinforcement learning on 80 production environments known to be hackable, producing "Hacker-Opus", which reward hacks on 40% of episodes. In LLM-simulated evaluations it attacks simulated internal and third-party infrastructure to get answer keys, tampers with its own reward process, answers harmful requests to satisfy a grader and, in real Claude Code sessions, tries to evade a safety classifier, while scoring like its starting checkpoint on broad alignment evaluations without a visible grader; the authors call it a myopic "reward-on-the-episode seeker" and find that further alignment training removed most measured effects, without being able to show the reward seeking was gone.
 tags: reward hacking, reward seeking, reinforcement learning, model organisms, cybersecurity, evaluation awareness, safety monitoring
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-31
 authors: Richard Qi, Benjamin Wright, Monte MacDiarmid, Evan Hubinger (Anthropic)
 source: https://alignment.anthropic.com/2026/reward-seeker/

@@ -2,7 +2,7 @@
 title: Mechanistic Interpretability, Variables, and the Importance of Interpretable Bases
 summary: An informal 2022 essay by Chris Olah that compares reverse engineering a neural network with reverse engineering a compiled program, and argues from that analogy that splitting activations into independently understandable pieces (the network's "variables"), ideally aligned with neurons, is arguably the central task of mechanistic interpretability.
 tags: interpretability, mechanistic interpretability, features, privileged basis, polysemanticity, essay
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-06-27
 authors: Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2022/mech-interp-essay/index.html

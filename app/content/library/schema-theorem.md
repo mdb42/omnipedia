@@ -2,7 +2,7 @@
 title: Holland's Schema Theorem
 summary: Holland's account of why a genetic algorithm works. Schemata, their order and defining length, the schema theorem for the simple genetic algorithm stated as a lower bound on the expected number of instances, a seeded experiment showing where the bound is loose and why single runs fall below it, implicit parallelism and the n³ claim, the building block hypothesis, and the critiques and exact schema theorems that followed.
 tags: evolutionary computation, genetic algorithms, theory, schemata
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 Holland's (1975) schema theorem states that in one generation of the simple genetic algorithm, the expected number of instances of a schema $H$ is at least $m(H, t)\, \frac{f(H, t)}{\bar{f}(t)} \left[ 1 - p_c \frac{\delta(H)}{l - 1} \right] (1 - p_m)^{o(H)}$: its current count, times its observed fitness ratio, times the chance that one-point crossover and bit-flip mutation leave it intact. The bound is true but loose, and only in expectation for one generation. On Goldberg's $x^2$ example it ranges from nearly exact for `1****` (3.200 against 3.201) to 0 for `1***0`, which keeps 1.751 expected instances. In a 16-bit experiment (30 seeded runs of 30 generations), expectations never fell below the bound, but realized counts did in up to 38% of generations. Implicit parallelism's $n^3$ claim and the building block hypothesis do not follow from it.

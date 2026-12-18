@@ -2,7 +2,7 @@
 title: Rapid Response: Mitigating LLM Jailbreaks with a Few Examples
 summary: Peng et al. (Anthropic, NYU and MATS) propose defending against jailbreaks by adapting quickly to each new attack rather than resisting all attacks in advance, and build RapidResponseBench, six jailbreak strategies with held-out and out-of-distribution variants, to test it. Fine-tuning a Llama Guard 2 input classifier on many model-generated variants of one observed jailbreak per strategy cut attack success by an average of 99.6% in distribution and 93.6% out of distribution across three target models, with its blocking threshold set to keep the original refusal rate; the number of generated variants mattered more than the generating model's size.
 tags: jailbreaks, classifiers, red teaming, data augmentation, misuse, benchmarks
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-11-12
 authors: Alwin Peng et al. (Anthropic, New York University, MATS)
 source: https://arxiv.org/abs/2411.07494

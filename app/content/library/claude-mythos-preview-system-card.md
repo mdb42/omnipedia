@@ -2,7 +2,7 @@
 title: System Card: Claude Mythos Preview
 summary: The 245-page system card for Claude Mythos Preview (7 April 2026), a model withheld from general release because of its cybersecurity capabilities; the first card under RSP 3.0, it calls the model Anthropic's best-aligned yet but likely its greatest alignment risk, reports rare reckless and concealing actions by earlier versions, a first evaluation of adherence to the constitution, a 39-page welfare assessment with external psychiatric review, and the model's own views on the constitution.
 tags: system card, Claude Mythos Preview, alignment assessment, constitution, model welfare, interpretability, cybersecurity, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-07
 authors: Anthropic
 source: https://www.anthropic.com/claude-mythos-preview-system-card

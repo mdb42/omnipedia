@@ -2,7 +2,7 @@
 title: Random Forests
 summary: Averaging many decorrelated trees. Why bagged trees are correlated, the variance of an average of correlated predictions derived and its floor, random input selection at each split, correlation and variance measured on Friedman's synthetic problem, out-of-bag error derived and compared with cross-validation, variable importance by impurity and by permutation, and random forests against single trees and linear regression on breast cancer and diabetes data. Worked problems derive the distribution of out-of-bag counts and the number of trees a forest needs, and show what permuting correlated inputs together reveals.
 tags: data science, random forests, ensembles, bagging, decision trees, out-of-bag error, variable importance, permutation importance
-topic: tree-models-in-practice
+parent: tree-models-in-practice
 ---
 
 A random forest averages deep, unpruned trees grown on bootstrap samples, each split searching a random $m$ of the $p$ inputs. An average of $B$ trees, each with variance $\sigma^2$ and pairwise correlation $\rho$, has variance $\rho\sigma^2 + (1-\rho)\sigma^2/B$: more trees remove only resampling noise, and smaller $m$ lowers the floor $\rho\sigma^2$ at some cost in bias. On Friedman's problem (200 training sets of 200 cases), bagging's trees have $\rho = 0.112$ and the lowest test error, 5.98, comes at $m = 7$ of 10. On 569 breast cancer tumors a forest's 10-fold cross-validated accuracy is 0.961 against 0.923 for one tree, and its out-of-bag accuracy (0.965) needs no refitting. On the diabetes data a forest ($R^2$ 0.443) beats a pruned tree but not linear regression (0.484).

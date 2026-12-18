@@ -2,7 +2,7 @@
 title: Sabotage Evaluations for Frontier Models
 summary: Benton, Wagner et al. define sabotage capabilities (covertly undermining oversight, evaluation and decisions), set three capability thresholds, and build four mock-deployment evaluations (human decision sabotage, code sabotage, sandbagging, undermining oversight) that include the oversight a model must evade; with variants of Claude 3.5 Sonnet as the would-be saboteur in all four (Claude 3 Opus serves only as a code reviewer), none of the evaluations flags under the authors' chosen settings, though the models show non-trivial performance at every task, and the authors judge minimal mitigations sufficient for now.
 tags: sabotage, dangerous capability evaluations, sandbagging, ai control, oversight, safety cases, responsible scaling
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-18
 authors: Joe Benton, Misha Wagner, Eric Christiansen et al.
 source: https://www.anthropic.com/research/sabotage-evaluations

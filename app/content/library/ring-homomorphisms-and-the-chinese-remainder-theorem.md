@@ -3,7 +3,7 @@ title: Homomorphisms and the Chinese Remainder Theorem
 summary: The seventh unit of a rings-first abstract algebra course. Ring homomorphisms, maps that respect addition and multiplication, with reduction modulo n, evaluation, a map from the Eisenstein integers onto Z_7 and the Frobenius map as examples; isomorphisms and the properties they preserve, which tell apart three rings with nine elements; the characteristic of a ring; and the Chinese remainder theorem, that Z_mn is isomorphic to Z_m x Z_n exactly when gcd(m, n) = 1, with simultaneous congruences, idempotents, square roots of 1, RSA decryption, Euler's phi and the version for polynomials.
 tags: abstract algebra, rings, homomorphisms, isomorphisms, Chinese remainder theorem, congruences, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 The earlier units built many rings and kept finding the same ring twice. The complex numbers reappeared as $\mathbb{R}[x]/(x^2 + 1)$. The field with nine elements was built from $\mathbb{Z}_3[i]$ and twice more from polynomials over $\mathbb{Z}_3$. And the [[subrings-and-direct-products|direct product]] $\mathbb{Z}_3 \times \mathbb{Z}_7$ behaved, element for element, like $\mathbb{Z}_{21}$. In each case two rings were "the same ring under different names".

@@ -2,7 +2,7 @@
 title: Claude reveals ECDSA curve origins
 summary: An October 2026 Frontier Red Team post reporting that an internal Anthropic research model traced the unexplained seeds of the NIST elliptic curves to the C library generator lrand48 started from Unix timestamps in 1997 and 1998, and six base points to an old long-integer library's generator; the authors read this as making deliberate weakening much less plausible, and list a seed, several base points and the skipping of some suitable curves as unexplained.
 tags: cryptography, elliptic curves, NIST standards, AI-assisted discovery, Frontier Red Team, cybersecurity
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-16
 authors: John Wood et al. (Anthropic Frontier Red Team)
 source: https://www.anthropic.com/research/ecdsa-curve-origins

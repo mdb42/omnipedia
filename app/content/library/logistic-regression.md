@@ -2,7 +2,7 @@
 title: Logistic Regression
 summary: Modeling the probability of a yes-or-no outcome. Why a straight line fails, odds and log-odds and the logistic function derived from them, maximum likelihood and Newton's method worked step by step, odds ratios and the divide-by-4 rule, standard errors and the likelihood-ratio test, classification cutoffs, and the danger of extrapolation, worked on the 23 shuttle flights before the Challenger accident.
 tags: data science, logistic regression, classification, maximum likelihood, odds ratio
-topic: regression-in-practice
+parent: regression-in-practice
 ---
 
 Logistic regression models the log-odds of a yes as linear in the inputs, $\ln[p/(1 - p)] = b_0 + b_1 x$, so the probability $p = 1/(1 + e^{-(b_0 + b_1 x)})$ stays between 0 and 1. It is fitted by maximum likelihood, with Newton's method, and the estimate exists unless the outcomes are separated. Each $e^{b_j}$ is an odds ratio, and $|b_j|/4$ bounds the change in probability per unit. For O-ring distress on the 23 shuttle flights before Challenger, the fit is $15.04 - 0.232 \times$ temperature: the odds fall by a factor of 0.793 per degree (95% interval 0.641 to 0.980; Wald $p = 0.032$, likelihood-ratio $p = 0.0048$). At the 31 °F forecast, 22 degrees below any flight, it gives 0.9996, with an interval from 0.482 to above 0.999.

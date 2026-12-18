@@ -2,7 +2,7 @@
 title: The Integers Modulo n
 summary: The congruence classes modulo n as a number system. The set Z_n, the proof that adding and multiplying classes through their representatives is well defined, operations that look reasonable and are not, the laws of arithmetic in Z_n and how they are inherited from the integers, the addition and multiplication tables of Z_13, a quadratic equation with eight solutions in Z_24, powers by repeated squaring, and unsigned integers in computers as arithmetic modulo 2^32.
 tags: abstract algebra, number theory, modular arithmetic, integers modulo n, well-defined, proofs
-topic: congruence-and-modular-arithmetic
+parent: congruence-and-modular-arithmetic
 ---
 
 The integers modulo $n$, $\mathbb{Z}_n = \{[0], [1], \ldots, [n - 1]\}$, are the $n$ congruence classes modulo $n$. This article proves that the rules $[a] + [b] = [a + b]$ and $[a][b] = [ab]$ are well defined: the result does not depend on the representatives chosen. Rules such as "the later of two hours" or a class used as an exponent are not. Every identity of integer arithmetic then holds in $\mathbb{Z}_n$, so it is a commutative ring with identity. Implications do not carry over: $x^2 = 1$ has eight solutions in $\mathbb{Z}_{24}$. Repeated squaring computes a $k$th power with at most $2\log_2 k$ multiplications, giving $3^{100} = 991$ in $\mathbb{Z}_{1001}$. Unsigned 32-bit integers in C are arithmetic in $\mathbb{Z}_{2^{32}}$.

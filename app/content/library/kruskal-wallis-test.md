@@ -2,7 +2,7 @@
 title: The Kruskal-Wallis Test
 summary: Comparing several independent groups by ranks. The Kruskal-Wallis statistic H derived as the analysis of variance of the ranks, its two computing formulas and the correction for ties, its chi-squared approximation checked against exact enumeration and simulation, its reduction to the rank-sum test for two groups, worked on the NHANES blood pressures of four age groups used for one-way ANOVA; what it tests, how it behaves when spreads differ, its power against the F test, and Dunn's follow-up comparisons of mean ranks. Worked problems on Kruskal and Wallis's bottle-cap data, an exact distribution listed by hand, two groups, and three of the four age groups.
 tags: statistics, biostatistics, nonparametric methods, Kruskal-Wallis test, ranks, analysis of variance, multiple comparisons, Dunn's test, NHANES
-topic: nonparametric-methods
+parent: nonparametric-methods
 ---
 
 The Kruskal–Wallis statistic is the analysis of variance of the joint ranks of $k$ groups, $H = \frac{12}{N(N+1)}\sum_i n_i\left(\bar{R}_i - \frac{N+1}{2}\right)^2$, divided by a tie factor $C$. Under the null hypothesis of identical populations it is approximately chi-squared with $k - 1$ degrees of freedom, a little conservatively: for four groups of 10, a test at 0.05 has actual level about 0.044. For two groups $H$ is the square of the rank-sum test's $z$. On four NHANES age groups of 10 adults, $H = 9.141$ and $p = 0.0275$ (permutation estimate 0.0223), and Dunn's comparisons separate only the youngest and oldest groups. The test detects a tendency of some groups to have larger values, which is a difference in means or medians only when the shapes agree. It does not repair unequal spreads.

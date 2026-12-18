@@ -2,7 +2,7 @@
 title: How Canada uses Claude: Findings from the Anthropic Economic Index
 summary: A bilingual country brief from the Anthropic Economic Index, on the February 2026 Claude.ai sample, finding Canada eighth by volume and second among the ten largest countries in usage per working-age person (index 4.4), use concentrated in the four largest provinces and tracking professional-services employment rather than income, translation highest where public administration employment is highest, and a tilt toward coursework, coding and résumés relative to Australia, the UK and the US.
 tags: economics, anthropic economic index, AI adoption, country brief, canada
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-14
 authors: Peter McCrory (Anthropic)
 source: https://www.anthropic.com/research/how-canada-uses-claude

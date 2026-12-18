@@ -2,7 +2,7 @@
 title: Hypothesis Tests for a Mean
 summary: How a test of a population mean works and what its p-value says. The logic of a test, the z test with known standard deviation and the t test with estimated standard deviation, worked on NHANES blood pressures and Student's sleep data, one- and two-sided alternatives, why a test and a confidence interval always agree, the American Statistical Association's six principles for reading a p-value, and the common misreadings they warn against. Worked problems from the course text on blood pressure, white blood cell counts, body mass index and percentage of ideal body weight.
 tags: statistics, biostatistics, hypothesis testing, p-value, t test, z test, NHANES
-topic: hypothesis-testing
+parent: hypothesis-testing
 ---
 
 A test of $H_0: \mu = \mu_0$ measures the distance from the sample mean to $\mu_0$ in standard errors. With $\sigma$ known, $z = (\bar{x} - \mu_0)/(\sigma/\sqrt{n})$ is standard normal under $H_0$; with $\sigma$ estimated, $t = (\bar{x} - \mu_0)/(s/\sqrt{n})$ has the $t$ distribution with $n - 1$ degrees of freedom, exactly for a normal population. For Student's ten sleep patients $t = 4.062$ and the two-sided $p = 0.0028$, so equal effectiveness is rejected. A two-sided level-$\alpha$ test rejects exactly the values outside the $100(1-\alpha)\%$ confidence interval. The $p$-value is not the probability that $H_0$ is true, nor a measure of effect size, and a large one is not evidence for $H_0$: 25 older NHANES adults gave $p = 0.081$ against a real 10.5 mm Hg difference.

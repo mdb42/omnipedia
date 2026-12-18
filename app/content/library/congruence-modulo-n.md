@@ -2,7 +2,7 @@
 title: Congruence Modulo n
 summary: Two integers are congruent modulo n when their difference is a multiple of n. The definition and its three equivalent forms, the proof that congruence is an equivalence relation with exactly n classes, the rules for adding, multiplying and raising congruences to powers, when a common factor can be canceled, and applications to the calendar, to checking multiplication by digit sums, and to polynomials with no integer roots.
 tags: abstract algebra, number theory, congruence, modular arithmetic, equivalence relations, proofs
-topic: congruence-and-modular-arithmetic
+parent: congruence-and-modular-arithmetic
 ---
 
 For a positive integer $n$, integers $a$ and $b$ are congruent modulo $n$, written $a \equiv b \pmod n$, when $n$ divides $a - b$, equivalently when they leave the same remainder on division by $n$. This article proves that congruence modulo $n$ is an equivalence relation with exactly $n$ classes, $[0], \ldots, [n - 1]$. Congruences can be added, multiplied, raised to positive powers and substituted into polynomials with integer coefficients, but an exponent may be reduced only modulo a period of the powers, not modulo $n$. Cancellation holds only in part: with $d = \gcd(c, n)$, $ca \equiv cb \pmod n$ exactly when $a \equiv b \pmod{n/d}$. The applications give $10^{100} \equiv 4 \pmod 7$, digit checks modulo 9 and 11 (the second catches every swap of two adjacent different digits), and a proof that $x^3 + 7x + 9$ has no integer root.

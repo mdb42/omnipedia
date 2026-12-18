@@ -2,7 +2,7 @@
 title: Units and Zero Divisors in the Integers Modulo n
 summary: Which classes in Z_n can be inverted. Units and their inverses, the theorem that [a] is a unit exactly when gcd(a, n) = 1, proved with Bezout's identity, inverses computed by the extended Euclidean algorithm, zero divisors and the proof that every nonzero class is a unit or a zero divisor and never both, the characterization of prime moduli, cancellation, the linear equation ax = b and its number of solutions, the group of units and Euler's phi function, and Wilson's theorem.
 tags: abstract algebra, number theory, modular arithmetic, units, zero divisors, Bezout's identity, proofs
-topic: congruence-and-modular-arithmetic
+parent: congruence-and-modular-arithmetic
 ---
 
 For $n \ge 2$, a class $[a]$ in $\mathbb{Z}_n$ has a multiplicative inverse (is a unit) exactly when $\gcd(a, n) = 1$, and the extended Euclidean algorithm computes it: $100^{-1} = 536$ in $\mathbb{Z}_{1729}$. Every other nonzero class is a zero divisor, and no class is both, so $\mathbb{Z}_n$ has no zero divisors exactly when $n$ is prime. The equation $ax = b$ has a solution exactly when $d = \gcd(a, n)$ divides $b$, and then exactly $d$ solutions, spaced $n/d$ apart. The units form a group of $\varphi(n)$ elements: 12 in $\mathbb{Z}_{21}$, 1,296 in $\mathbb{Z}_{1729}$. Wilson's theorem, $(p - 1)! \equiv -1 \pmod p$ for prime $p$, is proved; for composite $n$, $(n - 1)! \equiv 0 \pmod n$ except at $n = 4$.

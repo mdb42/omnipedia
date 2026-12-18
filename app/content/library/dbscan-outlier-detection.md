@@ -2,7 +2,7 @@
 title: Detecting Outliers Using DBSCAN
 summary: Density-based clustering, which finds groups of any shape as regions where points are crowded together and labels the points in sparse regions as noise. The definitions of Ester, Kriegel, Sander and Xu (1996), core, border and noise points worked by hand on twelve points, the algorithm and why its result can depend on processing order, choosing Eps and MinPts with a sorted k-distance plot, the eruptions of the Old Faithful geyser, and where a single density threshold fails. Worked problems prove that DBSCAN with MinPts = 2 is single-link clustering, show which results the processing order can and cannot change, and show that the k-distance plot counts non-core points, not noise.
 tags: data science, unsupervised learning, clustering, DBSCAN, density-based clustering, outlier detection, anomaly detection
-topic: unsupervised-learning
+parent: unsupervised-learning
 ---
 
 DBSCAN (Ester, Kriegel, Sander and Xu, 1996) calls a point a core point when at least MinPts points, itself included, lie within distance $\varepsilon$; a cluster is a maximal set of density-connected points, a border point lies within $\varepsilon$ of a core point, and every other point is noise. Processing order can change only the border points. With MinPts $= 2$ it is single-link clustering cut at $\varepsilon$. On 272 standardized Old Faithful eruptions, MinPts $= 4$ and $\varepsilon = 0.35$, read from a sorted 3-distance plot (an upper bound on the noise, not its count), give clusters of 175 and 96 eruptions and one noise point. It recovers half-moons and rings exactly (ARI 1.000), but no single $\varepsilon$ separates clusters of very different density.

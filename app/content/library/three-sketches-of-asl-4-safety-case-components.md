@@ -2,7 +2,7 @@
 title: Three Sketches of ASL-4 Safety Case Components
 summary: A November 2024 Alignment Science Blog post that drafts, as hypothetical examples rather than policy, three partial arguments a developer might make that a model able to sabotage its own oversight is still safe to deploy, based on interpretability monitoring, AI control, and an analysis of whether RLHF rewards deception; each sketch lists its own gaps, and the post states that none fully succeeds.
 tags: safety cases, responsible scaling, sabotage, ai control, interpretability, monitoring, honeypots, deception
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-11-05
 authors: Anthropic Alignment Science Blog (no byline)
 source: https://alignment.anthropic.com/2024/safety-cases/index.html

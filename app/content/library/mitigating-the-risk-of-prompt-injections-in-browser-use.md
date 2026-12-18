@@ -2,7 +2,7 @@
 title: Mitigating the risk of prompt injections in browser use
 summary: A short Anthropic product post, published with the release of Claude Opus 4.5, that explains why browser agents are exposed to prompt injection, describes three defenses (reinforcement learning against injected instructions, classifiers that scan untrusted content, and human red teaming), and reports lower success for an internal adaptive attacker against the updated Claude for Chrome extension: its chart gives 1.4% for Claude Opus 4.5 with the new safeguards against 8.0% for the model alone, a rate the text rounds to 1% and says still carries meaningful risk. The Opus 4.5 system card gives the same chart with its grader and denominator.
 tags: prompt injection, browser agents, agent safety, classifiers, red teaming
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-11-24
 authors: Anthropic
 source: https://www.anthropic.com/research/prompt-injection-defenses

@@ -2,7 +2,7 @@
 title: Interpretability Dreams
 summary: An informal essay by Chris Olah, published 24 May 2023, setting out what Anthropic's interpretability team hoped to build once superposition is resolved: larger-scale structure such as feature families, universality across models, a bridge from circuits to scaling laws, possibly AI-automated interpretability, and, as a long-term goal, safety claims about all of a model's behavior.
 tags: interpretability, research agenda, superposition, universality, essay
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-05-24
 authors: Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2023/interpretability-dreams/index.html

@@ -2,7 +2,7 @@
 title: Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet
 summary: Templeton, Conerly et al. train sparse autoencoders with about 1, 4 and 34 million features on the middle-layer residual stream of Claude 3 Sonnet, use scaling laws to size them, and report features that are abstract, multilingual and multimodal, that steer the model when clamped, and that include safety-relevant concepts; the paper also measures how far the dictionaries fall short of covering the model's concepts, and a later update found the highlighted features less sensitive than their labels suggest.
 tags: interpretability, sparse autoencoders, dictionary learning, features, steering, scaling laws, claude 3 sonnet
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-05-21
 authors: Adly Templeton, Tom Conerly et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html

@@ -2,7 +2,7 @@
 title: The pandas Package
 summary: An introduction to pandas through NHANES data, with the behavior that differs between pandas 2.2 and 3.1. Series, DataFrame and Index, and the automatic alignment by label that McKinney designed in (dividing 8,704 readings by 9,254 ages gives 9,254 results, 6,302 of them numbers); dtypes, NaN in float columns, nullable Int64 and the new str dtype; loc against iloc, where a sorted table makes loc[0:2] return 1,022 rows; Boolean masks and operator precedence; copy-on-write and the end of chained assignment; method chains; and row-wise apply, about 300 times slower than vectorized arithmetic.
 tags: data science, Python, pandas, DataFrame, Series, index, alignment, missing values, copy-on-write, method chaining, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 pandas (McKinney, 2010) attaches labels to NumPy arrays, and every operation between two objects first aligns them by label. Dividing the 8,704 first systolic readings by the 9,254 ages gives 9,254 entries, 6,302 of them numbers, matched by respondent number. Missing numbers are NaN, so a whole-number column with gaps becomes `float64` unless converted to the nullable `Int64`. `loc` selects by label, slices including both ends, and `iloc` by position, so after sorting `loc[0:2]` returns 1,022 rows. Since pandas 3.0, copy-on-write makes every selection behave as a copy, chained assignment no longer changes the table, and text defaults to the `str` dtype. Row-wise `apply` ran 280 to 430 times slower than vectorized arithmetic. Results compare pandas 2.2.3 and 3.1.1.

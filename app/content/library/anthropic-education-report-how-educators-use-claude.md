@@ -2,7 +2,7 @@
 title: Anthropic Education Report: How educators use Claude
 summary: Bent and Handa analyze about 74,000 Claude.ai conversations from higher-education accounts filtered for educator tasks, plus a survey of 22 Northeastern University faculty; curriculum development is the most common use, educators tend to collaborate with Claude on teaching and advising but delegate administrative work, and 48.9% of conversations in the category covering student records and the evaluation of academic performance are classed as automation, although surveyed faculty rated grading the task where AI was least effective.
 tags: education, educators, usage analysis, automation and augmentation, Clio
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-27
 authors: Drew Bent et al.
 source: https://www.anthropic.com/research/anthropic-education-report-how-educators-use-claude

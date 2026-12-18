@@ -3,7 +3,7 @@ title: Artificial Neural Networks
 summary: From one artificial neuron to networks with hidden layers, trained by gradient descent. The neuron shown to be logistic regression on breast cancer measurements, and the history from McCulloch and Pitts to backpropagation; the perceptron and its convergence theorem, proved and checked on iris flowers; the activation functions with their derivatives, vanishing gradients measured layer by layer and the Glorot and He initializations derived; and the multilayer perceptron, with backpropagation worked by hand, checked by finite differences and trained in NumPy against logistic regression in 30 seeded splits, overfitting and early stopping, and universal approximation.
 tags: data science, neural networks, artificial neuron, perceptron, activation functions, backpropagation, multilayer perceptron, vanishing gradients, universal approximation
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 A single artificial neuron, a weighted sum passed through a fixed function, fitted to two measurements of 569 breast tumors, is exactly a logistic regression. Join many such units in layers, let the outputs of some be the inputs of others, and fit all their weights together, and the result is a neural network. This unit follows that construction from the one neuron to networks with hidden layers, and asks at each step what the added structure buys and what it costs.

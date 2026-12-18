@@ -2,7 +2,7 @@
 title: Comparing Two Proportions
 summary: Whether two groups differ in the share with an outcome. The pooled two-proportion z test and the interval for the difference with the unpooled standard error, each derived; the chi-square test of a 2 x 2 table proved identical to the z test; Yates' correction and Fisher's exact test; the exact Type I error and coverage of each; and the sample size per group, from the pooled formula and checked by exact power. Worked on hypertension in young men and women from NHANES. Worked problems on tuberculin skin tests among intravenous drug users, Fisher's exact test on a table with small counts, and the sample size for comparing two age groups.
 tags: statistics, biostatistics, hypothesis testing, proportions, two-sample test, chi-square test, contingency table, Fisher exact test, sample size, NHANES, hypertension
-topic: inference-on-proportions
+parent: inference-on-proportions
 ---
 
 For independent samples from two populations, the pooled statistic $z = (\hat{p}_1 - \hat{p}_2)/\sqrt{\hat{p}(1-\hat{p})(1/n_1 + 1/n_2)}$, with $\hat{p}$ the pooled proportion, tests $H_0: p_1 = p_2$ in large samples, while the interval for $p_1 - p_2$ uses the unpooled standard error. The chi-square statistic of the $2 \times 2$ table equals $z^2$ for every table, so the two tests are one. Fisher's exact test takes over when expected counts are small. For 80 young men and 80 young women from NHANES, 26 against 9 with hypertension, $z = 3.25$, $p = 0.00115$, and the 95% interval for the difference is 0.089 to 0.336. Detecting the population difference (0.318 against 0.146) with 80% power needs about 95 per group.

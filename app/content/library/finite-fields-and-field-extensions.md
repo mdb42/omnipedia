@@ -2,7 +2,7 @@
 title: Building Fields from Irreducible Polynomials
 summary: F[x]/(p(x)) is a field exactly when p(x) is irreducible, proved through Bezout's identity. Extension fields and Kronecker's theorem, that the class of x is a root of p(x), so every polynomial has a root in some larger field. A square root of 2 adjoined to Z_3, two constructions of the field with nine elements and an explicit isomorphism between them, its multiplication table and a generator of its nonzero elements, x^9 - x as the product of all its linear factors, the prime-power sizes of finite fields, and the 256-element field inside AES.
 tags: abstract algebra, fields, finite fields, extension fields, irreducible polynomials, Kronecker's theorem, Galois fields, proofs
-topic: polynomial-congruence-and-field-extensions
+parent: polynomial-congruence-and-field-extensions
 ---
 
 For a field $F$ and a nonconstant $p(x) \in F[x]$, the ring $F[x]/(p(x))$ is a field exactly when $p(x)$ is irreducible, and exactly when it is an integral domain; inverses come from Bezout's identity. The field then extends $F$ and contains a root of $p$, the class $\alpha = [x]$ (Kronecker's theorem), so every nonconstant polynomial has a root, and splits into linear factors, in some extension field. Over $\mathbb{Z}_p$ an irreducible of degree $n$ gives a field with $q = p^n$ elements, in which $a^q = a$ for every $a$ and $x^q - x$ is the product of $x - c$ over all elements $c$. Worked cases are two nine-element fields with an explicit isomorphism between them and the 256-element field of AES. That finite fields have exactly the prime-power sizes is cited, not proved.

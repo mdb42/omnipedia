@@ -2,7 +2,7 @@
 title: Term Dependence Models
 summary: Ranking beyond the bag of words. Why every model in the unit assumes that query terms occur independently and what that discards, shown on two documents with the same term counts; the Markov random field model of Metzler and Croft with its graph, its full independence, sequential dependence and full dependence variants, its potentials over single terms, ordered windows and unordered windows, and the ranking function derived from the joint distribution; the sequential dependence model computed by hand and run on all 225 Cranfield queries against query likelihood; proximity terms added to BM25; and the positional index that makes these features computable. Worked problems on cliques, window counts and feature values.
 tags: information retrieval, probabilistic models, term dependence, proximity, Markov random fields, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Independence models such as BM25 and query likelihood score a document from term counts alone, so two documents with the same counts get the same score wherever the words stand. Metzler and Croft's (2005) Markov random field model ranks by $\sum_c \lambda_c f(c)$, a weighted sum of features over the cliques of a graph joining the document to the query terms. Its sequential dependence variant, with weights $(\lambda_T, \lambda_O, \lambda_U) = (0.85, 0.10, 0.05)$, adds an exact-phrase and an unordered-window feature for each adjacent query pair; with $\lambda_O = \lambda_U = 0$ it is query likelihood. On all 225 Cranfield queries it raised MAP from 0.284 to 0.291 (two-sided $p = 0.069$), the ordered window doing the work, against gains of 5 to 13 percent with tuned weights on the paper's TREC collections.

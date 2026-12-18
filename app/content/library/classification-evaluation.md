@@ -2,7 +2,7 @@
 title: Evaluating Classifiers
 summary: How to measure a text classifier. Per-class precision, recall, and F1 and why accuracy misleads, micro- versus macro-averaging computed step by step on Reuters, the precision-recall trade-off as the decision threshold moves, confusion matrices for multiclass problems with a Reuters example, the baselines a result must beat, cross-validation, and why classifiers must be tested on documents they were not trained on, with the size of the difference measured on Reuters.
 tags: information retrieval, text classification, evaluation
-topic: text-classification
+parent: text-classification
 ---
 
 Per-class precision, recall and F1, $F_1 = 2\,\mathrm{TP}/(2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN})$, ignore true negatives, so they expose classifiers that accuracy flatters: on Reuters the Naive Bayes *corn* classifier has accuracy 0.968, below the 0.981 of never saying "corn", and F1 0.495. For multinomial Naive Bayes on the ten largest Reuters categories (all 18,135 terms, 3,019 test stories), micro-F1 is 0.835 and macro-F1 0.721; which average is higher depends on whether the large classes are the easy ones. A threshold chosen on a development split lifts *grain* from 0.710 to 0.807 F1. In one-of classification micro-F1 equals accuracy (0.952 on eight single-label categories, against 0.495 for the majority class). Testing on training data overstated macro-F1 by 0.051, and ten cross-validation folds spread by 0.059.

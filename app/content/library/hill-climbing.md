@@ -2,7 +2,7 @@
 title: Hill Climbing
 summary: Local search on a neighborhood, specified completely in its four standard forms (first-improvement, steepest-ascent, stochastic, and first-choice), with the cost of a step weighed against the number of steps on a 100-city tour, the ways hill climbing gets stuck, and the (1+1) EA read as a hill climber with a global mutation operator.
 tags: evolutionary computation, local search, optimization, algorithms
-topic: local-search
+parent: local-search
 ---
 
 Hill climbing moves to a better neighbor until none is better, stopping at a local optimum that need not be global. On the 100-city kroA100 (2-opt moves, 30 seeded starts) no variant reached the optimum. Median excesses were 6.8% for steepest ascent (104 moves), 5.6% for first improvement and 10.9% for first-choice, at a seventeenth of the cost in evaluations. The pivot rule can change where a climb ends: on a 25 by 25 grid, first improvement shrinks the global peak's basin from 238 to 185 cells. A climber stops at strict local maxima, plateaus and ridges; sideways moves cross a shoulder $m$ moves long in $m^2$ steps on average. The $(1+1)$ EA has no strict local optima, but waits at least $n^k$ steps for an improvement $k$ bits away.

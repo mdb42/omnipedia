@@ -2,7 +2,7 @@
 title: Introduction to Unsupervised Learning
 summary: Finding structure in data that has no labels. The setting and why it is harder to judge than supervised learning, the three families of methods (clustering, outlier detection and dimension reduction) as three questions about where data are dense, and all three applied to the wine data with the cultivar hidden, including the effect of scaling, the silhouette worked by hand, a check by resampling, and outliers that a two-dimensional map hides. Worked problems prove that the best within-cluster sum of squares never rises with k, trace the instability of two clusters to a family of nearly tied partitions, and show three unusual wines masking one another.
 tags: data science, unsupervised learning, clustering, outlier detection, dimension reduction, silhouette, k-means
-topic: unsupervised-learning
+parent: unsupervised-learning
 ---
 
 Unsupervised learning finds structure in unlabeled inputs with three families of methods: clustering (regions of high density), outlier detection (instances in sparse regions) and dimension reduction (a few derived or latent variables). On the 178 wines of the wine data with the cultivar hidden, k-means with $k = 3$ on standardized measurements puts 172 wines in a cluster dominated by their own cultivar (ARI 0.897, against 0.371 on raw measurements). The elbow, the mean silhouette (highest, 0.285, at $k = 3$) and bootstrap stability (median ARI 0.945) all favor three clusters. Two principal components carry 55.4% of the variation, and the five most isolated wines look ordinary on that map. Label-free checks can rule results out but not confirm them: the raw-data clustering is even more stable (0.982).

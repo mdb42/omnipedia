@@ -2,7 +2,7 @@
 title: Confidential Inference via Trusted Virtual Machines
 summary: A June 2025 Anthropic post and a 32-page whitepaper written with Pattern Labs on confidential inference, the use of hardware trusted execution environments and attestation so that user data and model weights are decrypted only inside a small, verified loader; the post sketches Anthropic's planned design, which for now trusts the compute provider's hypervisor and physical security and leaves the API server outside the protected boundary, and the whitepaper sets out general design principles and a threat model, without reporting any measurements.
 tags: security, confidential computing, model weights, privacy, infrastructure, announcement
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-18
 authors: Anthropic, with Pattern Labs
 source: https://www.anthropic.com/research/confidential-inference-trusted-vms

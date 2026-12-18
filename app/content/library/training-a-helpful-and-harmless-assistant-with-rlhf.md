@@ -2,7 +2,7 @@
 title: Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback
 summary: Trains a 52B assistant with preference modeling and reinforcement learning from crowdworker comparisons, finds that this improves large models on NLP benchmarks, documents a tension between helpfulness and harmlessness that pushed models toward evasive refusals, and reports a roughly linear relation between reward and the square root of the KL divergence.
 tags: rlhf, preference models, alignment, crowdworkers, helpfulness and harmlessness
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-04-12
 authors: Yuntao Bai et al.
 source: https://www.anthropic.com/research/training-a-helpful-and-harmless-assistant-with-reinforcement-learning-from-human-feedback

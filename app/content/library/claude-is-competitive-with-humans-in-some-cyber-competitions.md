@@ -2,7 +2,7 @@
 title: Claude is competitive with humans in (some) cyber competitions
 summary: Anthropic reports entering Claude in seven cybersecurity competitions designed for humans between February and June 2025; Claude often placed in the top quarter and solved easier challenges as fast as top teams, solved nothing at the two hardest events, and showed failures specific to long-running agents, such as losing track of its task after summarizing its context.
 tags: cybersecurity, capture the flag, evaluations, human baselines, agents, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-09
 authors: Anthropic
 source: https://www.anthropic.com/research/cyber-competitions

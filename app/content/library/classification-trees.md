@@ -2,7 +2,7 @@
 title: Classification Trees
 summary: How a tree predicts a category. Node impurity and why it replaces RSS, the misclassification rate, Gini index and entropy derived with their interpretations (two random draws, the variance of class indicators, the log-likelihood), why impurity must be concave, splits worked by hand on the 23 Challenger flights, a three-class tree for 178 wines, pruning by cross-validation, and splits on categorical inputs. Worked problems prove the ordering shortcut for categorical splits and why it fails for three classes, locate where Gini and entropy disagree, and measure how overconfident the leaf proportions are as probabilities.
 tags: data science, decision trees, classification, Gini index, entropy, information gain, categorical inputs, calibration
-topic: tree-models-in-practice
+parent: tree-models-in-practice
 ---
 
 A classification tree is grown like a regression tree, with the children's size-weighted impurity replacing the residual sum of squares. For the Gini index $G_m = 1 - \sum_k \hat{p}_{mk}^2$, $n$ times a split's weighted Gini index is exactly the RSS of the one-hot class indicators; minimizing entropy maximizes the likelihood of the leaf proportions. Both are strictly concave, so they reward splits the misclassification rate cannot see. All three measures split the 23 Challenger flights at 64.5 °F; a depth-2 tree classifies 164 of 178 wines in training; the pruned breast cancer tree has a nested cross-validated accuracy of 0.933. For two classes, ordering categories by class proportion finds the best categorical split; with three it can fail. Fully grown trees report overconfident 0-or-1 probabilities.

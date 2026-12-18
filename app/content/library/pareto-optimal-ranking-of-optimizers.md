@@ -2,7 +2,7 @@
 title: Ranking Multi-Objective Optimizers with Pareto Optimality
 summary: The paper I presented in CSC 742, Ibrahim, Bidgoli, Rahnamayan and Deb (2024), which ranks multi-objective optimizers by treating their quality-indicator scores as objectives and sorting runs into Pareto levels. The method, its Olympic, linear, exponential and adaptive ranking rules, its results on the CEC 2018 competition, a recomputation of its overall ranking, and a small worked example showing how one indicator can decide the outcome.
 tags: evolutionary computation, multi-objective optimization, performance indicators, benchmarking, project
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 Ibrahim, Bidgoli, Rahnamayan and Deb (arXiv, November 2024) rank multi-objective optimizers by treating each run's quality-indicator scores as objectives. They sort all runs into Pareto levels and turn each algorithm's counts per level into a ranking by an Olympic, linear, exponential or adaptive rule. On the ten entries of the CEC 2018 many-objective competition (15 MaF problems with 5, 10 and 15 objectives, 20 runs each, ten indicators), fastCAR ranks first under every rule and RPEA last; the competition's own two-indicator ranking had put fastCAR sixth. Our recomputation from the paper's level counts reproduces every rank in its overall table. The method needs no weights, but the choice of indicators acts as one: in our five-algorithm example, GD alone puts a narrow, well-converged algorithm first.

@@ -2,7 +2,7 @@
 title: Open-sourcing circuit tracing tools
 summary: A May 2025 announcement that Anthropic released an open-source library for generating attribution graphs on open-weights models (Gemma-2-2b and Llama-3.2-1b), with an interactive graph explorer hosted by Neuronpedia; the work was led by Anthropic Fellows with Decode Research.
 tags: interpretability, attribution graphs, circuit tracing, open source, tooling, announcement
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-05-29
 authors: Anthropic
 source: https://www.anthropic.com/research/open-source-circuit-tracing

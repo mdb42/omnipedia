@@ -2,7 +2,7 @@
 title: Program Trees in Genetic Programming
 summary: What genetic programming evolves and how it represents it. Program trees and Lisp-style prefix notation, function and terminal sets, closure and protected operators, sufficiency, fitness cases and Koza's preparatory steps, the size bounds for trees of a given depth, strongly typed GP, and how all of this differs from a genetic algorithm.
 tags: evolutionary computation, genetic programming, representation, program trees
-topic: genetic-programming
+parent: genetic-programming
 ---
 
 A genetic programming (GP) individual is a program tree, stored as a preorder sequence in which every subtree is a contiguous block. Its primitive set needs closure, so that every tree runs (protected division, which returns 1 at a zero divisor, supplies it at the price of hidden poles), and sufficiency: $\{+, -, \times, \div\}$ with $x$ and constants can express $x^2 + x + 1$ but, up to finitely many points, only rational functions, never $e^x$. A tree of depth $d$ with largest arity $a \ge 2$ has at most $(a^{d+1} - 1)/(a - 1)$ nodes and, with smallest arity $m$, at least $1 + md$. Over $\{+, -, \times, \%\}$ and $\{x, 1\}$ there are 6,739,218 trees of depth at most 3 and about $1.8 \times 10^{14}$ of depth at most 4, which is why every run limits size.

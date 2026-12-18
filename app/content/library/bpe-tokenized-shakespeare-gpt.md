@@ -2,7 +2,7 @@
 title: BPE Tokenization for the Shakespeare GPT
 summary: The later version of the Shakespeare GPT that reads byte-level BPE subword tokens instead of characters. What changes in the code, how the vocabulary size moves most of the parameters into the embedding table and LM head, why per-token and per-character losses cannot be compared directly, and the changes that let it run dependably again and again, next to the character-level program.
 tags: language models, tokenization, byte-pair encoding, subword units, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 Replacing the Shakespeare GPT's 65 characters with a byte-level BPE tokenizer trained on the same text leaves the Transformer unchanged and changes four things. On tiny-shakespeare the merges stop at 12,715 tokens, not the 50,257 requested, and the text becomes 306,651 tokens, about 0.27 per character (`tokenizers` 0.23.3). The model then has $769\,V + 10{,}738{,}944$ parameters, 20,516,779 for this vocabulary, 48% of them in the embedding table and LM head. A context of 256 tokens reaches several times further back than 256 characters. And per-token losses are not comparable with the character model's 1.48 until multiplied by tokens per character. A reloaded tokenizer also lost its special tokens until they were registered again, a fix made in 2026.

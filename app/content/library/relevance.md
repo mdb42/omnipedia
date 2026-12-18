@@ -2,7 +2,7 @@
 title: Relevance
 summary: The concept every retrieval model approximates and every evaluation measures. Its kinds, why people disagree about it, how information needs change during a search, and what systems can actually observe.
 tags: information retrieval, foundations, relevance, evaluation
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Relevance is a relationship between a document and a person's need at a moment, not a property of the document, and its kinds (topical, situational, cognitive) can disagree on every document. The field works with a simplification from the Cranfield experiments: topical, judged by an assessor against a written statement of the need, binary or graded, each document independently. That independence is what justifies ranking by probability of relevance. Assessors disagree substantially: on TREC-4 topics the relevant sets of three assessors overlapped by about 0.30 (Voorhees, 2000). Yet they rank systems in nearly the same order, so test collections support comparison, not absolute measurement. Clicks are best read as relative preferences, which agreed with explicit judgments 80.8 percent of the time (Joachims et al., 2005).

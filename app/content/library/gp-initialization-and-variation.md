@@ -2,7 +2,7 @@
 title: Initialization and Variation in Genetic Programming
 summary: How genetic programming creates its first trees and changes them. The full, grow and ramped half-and-half methods and the tree shapes they actually produce, probabilistic tree creation, subtree crossover and Koza's 90/10 node-selection rule, subtree, point, hoist and shrink mutation, and the evidence on crossover versus mutation in GP.
 tags: evolutionary computation, genetic programming, initialization, crossover, mutation
-topic: genetic-programming
+parent: genetic-programming
 ---
 
 Tree-based genetic programming (GP) builds its first trees with the full, grow or ramped half-and-half method and changes them by crossover and mutation. A grow tree with depth limit $D$ has expected size $\sum_{i=0}^{D} g^i$, where $g = b\,|F|/(|F| + |T|)$ is the mean number of children per node: 19.47 nodes for four binary functions, two terminals and $D = 6$, against 19.33 measured. Grow trees pile up at a single node and at the depth limit. Koza's 90/10 rule cuts leaf-for-leaf crossover swaps from about 38% to about 1%. Of the mutations, only subtree mutation grows trees on average. In published comparisons, crossover usually beats subtree mutation, often by less than a change of tournament size makes, depending on the problem.

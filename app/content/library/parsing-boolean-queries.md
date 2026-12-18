@@ -2,7 +2,7 @@
 title: Parsing and Evaluating Boolean Queries
 summary: Turning a query string into a tree and evaluating it against an index. Operator precedence and associativity, a grammar and a tested recursive-descent parser traced call by call, error handling, stop words and analysis inside queries, the parser behind this site's search box and the fixes that testing it led to, and lessons from my course assignment. Worked problems: every AND and OR combination of a query read left to right and by precedence, a traced parse, and a removed stop word under each operator.
 tags: information retrieval, Boolean retrieval, parsing, implementation
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 A parser gives a Boolean query string its meaning. The conventional precedence, NOT then AND then OR, becomes a grammar with one rule per level and a recursive-descent parser with one function per rule, which builds the query tree. With postings `paper` → {1, 2}, `date` → {2, 3} and `book` → {3, 4}, `paper OR date AND book` returns documents 1, 2 and 3 by precedence but only 3 read left to right. Of the $2^{n-1}$ AND/OR combinations of $n$ distinct words, the $2^{n-1} - n$ with an OR before an AND mean different things under the two readings. Each query word must be analyzed exactly once, and a removed stop word must act as the identity of its operator: all documents under AND, none under OR.

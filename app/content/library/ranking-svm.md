@@ -2,7 +2,7 @@
 title: Ranking SVM
 summary: Learning a linear ranking function from statements that one document should rank above another. Ordinal regression as Herbrich, Graepel and Obermayer posed it, Joachims's optimization problem with one slack per pair, a proof that it is a support vector machine on difference vectors with no intercept, the margin and the support pairs solved exactly on three and four documents, the slack as a bound on misordered pairs and on Kendall's tau, preferences extracted from clicks, and experiments on Cranfield and LETOR's MQ2008. Worked problems on the one-pair solution, support pairs, clicks turned into constraints and the slack of a misordered pair.
 tags: information retrieval, learning to rank, support vector machines, pairwise ranking, clickthrough data
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 The Ranking SVM minimizes $\tfrac{1}{2}\lVert \mathbf{w} \rVert^2 + C \sum \xi_{ij}$ subject to $\mathbf{w}^{\mathsf{T}}(\mathbf{x}_i - \mathbf{x}_j) \ge 1 - \xi_{ij}$ for every preferred pair within a query. It is a soft-margin SVM on difference vectors with every label $+1$ and no intercept. Its total slack bounds the number of misordered pairs, hence Kendall's tau, and by Joachims's Theorem 1 fewer misordered pairs raise a floor under average precision. It needs only preferences, so clicks can train it: a clicked result beats the unclicked ones above it. Trained this way, Joachims's (2002) Striver drew more clicks than Google for its group of about 20 users (29 queries to 13). On Cranfield (MAP 0.313) and MQ2008 (nDCG@10 0.696 to 0.698) the method could not be told apart from RankNet.

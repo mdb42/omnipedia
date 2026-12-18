@@ -2,7 +2,7 @@
 title: Probability Fundamentals
 summary: Probability as a data scientist computes it. Events as Boolean masks on a table, with the missing-value trap that makes 71 unknown BMIs count as "not obese"; the complement and addition rules, independence and conditional probability checked on 5,111 NHANES adults; Bayes' theorem reproducing a direct count; and simulation with NumPy's Generator, from seeding and the replace=True default to the birthday problem, a hypergeometric probability and the Monte Carlo error that makes rare events expensive, all over 30 seeds.
 tags: data science, probability, conditional probability, Bayes' theorem, independence, simulation, Monte Carlo, NumPy, random numbers, pandas, NHANES
-topic: probability-and-statistics-in-practice
+parent: probability-and-statistics-in-practice
 ---
 
 For one row chosen uniformly at random from a table, every probability is a share of rows, and this page checks the rules of probability that way on the 5,111 NHANES adults of 2017 to 2018 with a known BMI. The addition rule gives $P(H \cup O) = 0.6903$ for hypertension or obesity, as the direct count does. $P(H \cap O) = 0.2653$ against $P(H)P(O) = 0.2238$ shows the two are not independent: $P(H \mid O) = 0.6457$, against 0.4743 without obesity. Bayes' theorem reproduces the counted age shares. A mask such as `bmi >= 30` counts the 71 missing BMIs as not obese. By simulation with NumPy's Generator (30 seeds), the birthday probability for 23 people, 0.5073, is recovered within its Monte Carlo error, which falls as $1/\sqrt{m}$; an event of probability 0.0024 needs a million simulations for 2% relative error.

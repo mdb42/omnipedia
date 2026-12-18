@@ -2,7 +2,7 @@
 title: Quality Indicators for Pareto Fronts
 summary: How the output of a multi-objective optimizer is reduced to a number. Hypervolume, generational distance, IGD and IGD+, spacing, the spread Δ, and the ε-indicator, computed on constructed fronts; where they disagree, how the hypervolume ranking flips with the reference point, what exact hypervolume computation costs, and what Zitzler and colleagues proved unary indicators can and cannot say.
 tags: evolutionary computation, multi-objective optimization, performance indicators, hypervolume, benchmarking
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 The hypervolume, the region a set of objective vectors dominates up to a reference point, is Pareto compliant. If one set is better than another and its points strictly dominate the reference point, its hypervolume is larger. Its ranking of incomparable sets can flip with the reference point, here at $r = 59/48 \approx 1.229$, and exact computation is #P-hard. Generational distance measures closeness only, and IGD closeness and coverage. Each can rank a dominated set first, which IGD+ repairs. On four constructed six-point fronts every indicator puts the even front first, but they disagree below it. Zitzler et al. (2003) proved that no finite combination of unary indicators can always show that one set is better than another; binary indicators such as the ε-indicator can.

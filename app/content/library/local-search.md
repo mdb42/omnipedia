@@ -3,7 +3,7 @@ title: Local Search
 summary: Improving a single candidate solution by small changes, why it stalls at local optima, and the methods that let it escape, from random restarts to simulated annealing and tabu search.
 tags: evolutionary computation, optimization, search, hill climbing
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 Put 100 cities in random order and the tour that visits them is about eight times longer than the best one. Repeatedly reverse whichever stretch of the tour shortens it most, and the tour shrinks quickly, then stops, typically about 7% too long. No single reversal helps any more, although shorter tours exist. This topic explains how a search that improves at every step gets stuck in this way, and what it can do about it.

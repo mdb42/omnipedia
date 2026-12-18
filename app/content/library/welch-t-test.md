@@ -2,7 +2,7 @@
 title: Welch's t-Test and Unequal Variances
 summary: Comparing the means of two independent groups without assuming equal variances. Welch's statistic and the Satterthwaite degrees of freedom derived by matching moments, a statement of exactly which steps are approximations, proved bounds on the degrees of freedom and a proof that the approximation is exact only for equal weights, worked on NHANES blood pressures of younger and older adults, simulations of when the pooled test fails, why a preliminary F test of the variances is discouraged, and intervals for the difference. Worked problems on the bone mineral content of newborns.
 tags: statistics, biostatistics, hypothesis testing, Welch test, unequal variances, Satterthwaite, Behrens-Fisher problem, F test, NHANES
-topic: comparison-of-two-means
+parent: comparison-of-two-means
 ---
 
 Welch's $t$-test compares two independent means without assuming equal variances: $t = (\bar{x}_1 - \bar{x}_2)/\sqrt{s_1^2/n_1 + s_2^2/n_2}$ is referred to a $t$ distribution whose Welch–Satterthwaite degrees of freedom $\nu$ are derived here by matching two moments and proved to lie between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$. The test is approximate: the chi-squared shape it assumes is exact only for equal weights, and $\nu$ uses the sample variances. In simulations from normal populations it held the 0.05 level within a point in every design, while the pooled test rejected true null hypotheses up to 26% of the time with samples of 10 and 40; with equal sizes pooling was nearly harmless. A preliminary $F$ test of the variances does not rescue pooling, so Welch's test is the sensible default.

@@ -2,7 +2,7 @@
 title: The NumPy Package
 summary: NumPy's array as analysis code uses it, on the blood pressures of 5,232 NHANES adults. The ndarray as a block of memory with a dtype, shape and strides; fixed-width integers that wrap silently (respondent numbers squared in int32 sum to a ninth of the true total) and float32 against float64; NaN; vectorization measured against Python loops (30 and several hundred times faster here); broadcasting rules with standardization and an outer comparison; views and copies; least squares; and seeded random generation with Generator and PCG64, illustrated by a reproducible bootstrap. Based on Harris et al. (2020).
 tags: data science, Python, NumPy, arrays, ndarray, dtype, broadcasting, vectorization, views, random numbers, reproducibility, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 A NumPy array is one block of memory with a dtype, a shape and strides (Harris et al., 2020), and most of its behavior follows from that layout. On the blood pressures of 5,232 NHANES adults, vectorized standardization ran about 30 times faster than a Python loop, and `np.dot` 315 to 667 times faster for a sum of a million squares, on one machine. Fixed-width integers wrap silently: squared respondent numbers summed in `int32` give 0.1113 of the true total. The float32 shortcut $\overline{x^2} - \bar{x}^2$ misses the variance by 89.70. Broadcasting matches shapes from the trailing dimension; basic indexing returns views and masks return copies. `default_rng(742)` reproduces a bootstrap standard error of 0.2728 exactly, and other seeds vary by Monte Carlo error.

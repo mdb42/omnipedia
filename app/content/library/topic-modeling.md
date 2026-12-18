@@ -3,7 +3,7 @@ title: Topic Modeling
 summary: Representing documents by latent themes instead of words. Latent semantic indexing with the singular value decomposition, probabilistic latent semantic analysis, latent Dirichlet allocation and its inference, evaluating topic models by perplexity and coherence, and extensions from dynamic topic models to neural and embedding-based methods, with experiments on Cranfield and Reuters.
 tags: information retrieval, topic modeling, LSI, LDA, unsupervised learning
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 Every retrieval model so far has treated words as independent dimensions. A document about *automobiles* and a query about *cars* share no terms, so the [[vector-space-model|vector space model]] scores them zero, however closely they are related. A document about *jaguars* the animal and one about *Jaguar* the car share a term, so they look alike. Words are an imperfect stand-in for what documents are about. Can a program find out what documents are about, from nothing but the documents themselves?

@@ -2,7 +2,7 @@
 title: Quality Diversity: MAP-Elites and Novelty Search
 summary: Searching for what is new instead of what is best. Novelty search and the deceptive maze, behavior characterizations and archives, the MAP-Elites algorithm stated step by step, the quality-diversity framing and QD-score, CVT-MAP-Elites for many descriptor dimensions, the damaged robots of Cully and colleagues, and a 30-seed comparison with a genetic algorithm on a planar robotic arm.
 tags: evolutionary computation, quality diversity, novelty search, MAP-Elites, illumination algorithms, evolutionary robotics
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 Novelty search rewards behavior far from what an archive has already seen and ignores the objective; MAP-Elites keeps the best solution found in each cell of a grid over a user-chosen behavior space. On Lehman and Stanley's deceptive hard maze, novelty search solved 39 of 40 runs against 3 for fitness-based NEAT. In our simplified maze (30 seeded runs each), it reached the goal in 27, against 9 for fitness and 0 for random selection. On a 12-joint planar arm (30 seeds, 100,000 evaluations), MAP-Elites filled a median 1,800 of the 2,052 reachable cells against 649 for a genetic algorithm, which found the better single arm. Everything depends on the behavior characterization: with the maze opened to unbounded space, novelty search solved only 5 of 100 runs.

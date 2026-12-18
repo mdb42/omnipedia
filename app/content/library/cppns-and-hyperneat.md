@@ -2,7 +2,7 @@
 title: CPPNs and HyperNEAT
 summary: Indirect encodings for neuroevolution. Compositional pattern-producing networks build images and other patterns by composing simple functions of coordinates, and HyperNEAT reads such a network as the connection pattern of a much larger neural network laid out in space. Activation functions and the regularities they produce, Picbreeder, substrates, scaling to higher resolution without further evolution, ES-HyperNEAT, and the cost of a bias toward regularity.
 tags: evolutionary computation, neuroevolution, indirect encoding, CPPN, HyperNEAT, generative encoding
-topic: neuroevolution
+parent: neuroevolution
 ---
 
 A compositional pattern-producing network (CPPN; Stanley, 2007) draws a pattern by composing simple functions of position, so its regularities follow from its functions: if $x$ reaches the output only through quantities even in $x$, the pattern is exactly mirror-symmetric, and periodic functions make it repeat. HyperNEAT reads a CPPN as a weight for every pair of neurons placed by the experimenter, $w = \mathrm{CPPN}(x_1, y_1, x_2, y_2)$. A hand-built CPPN gives identical banded weights at 5 to 65 neurons per row. On Gauci and Stanley's (2007) 11 by 11 visual discrimination task, solutions within 0.25 of the target averaged 24 CPPN connections, and high-quality CPPNs queried at 55 by 55 without further evolution expressed 8.3 million connections on average. On irregular problems, direct encodings outperform HyperNEAT (Clune et al., 2011).

@@ -2,7 +2,7 @@
 title: Language Models for Retrieval
 summary: Ranking documents by the probability that a language model estimated from each document would generate the query. The query likelihood model, why an unsmoothed model behaves like Boolean AND, Jelinek-Mercer and Dirichlet smoothing, the derivation showing that smoothing supplies IDF-like weighting and length normalization, Cranfield query 185 scored by hand, and an experiment on all of Cranfield in which query likelihood trails BM25.
 tags: information retrieval, probabilistic models, language models, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 The query likelihood model ranks each document by the probability $P(q \mid M_d)$ that a unigram language model estimated from it generates the query. With unsmoothed maximum likelihood estimates it retrieves only documents containing every query term, like Boolean AND: on Cranfield it returns nothing for 216 of 225 queries (MAP 0.010). Smoothing with the collection model, by Jelinek-Mercer or Dirichlet, repairs this, and the rank-equivalent Dirichlet score $\sum_{t} \log(1 + \mathit{tf}_{t,d}/(\mu P(t \mid M_c))) + n \log(\mu/(L_d + \mu))$ shows that smoothing supplies an IDF-like weight and length normalization. On all 225 Cranfield queries the best settings ($\mu$ of 200 to 300, document weight 0.2 to 0.3) reach a MAP of 0.284, below BM25's 0.307 with default settings; the recommended $\mu = 2000$ gives 0.266. On held-out queries the gap persists (0.284 against 0.297).

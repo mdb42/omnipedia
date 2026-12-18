@@ -2,7 +2,7 @@
 title: Evaluating Clusterings
 summary: How to tell whether a clustering is good. Internal criteria and their limits, with the silhouette worked on six points, and the external criteria purity, normalized mutual information (with its bounds proved), homogeneity, completeness and the V-measure, the Rand index and the F measure, each computed step by step on the textbook's worked example, with worked problems on doubling the collection, subdividing clusters, and exchanging clusters with classes. The measures corrected for chance are in a companion article.
 tags: information retrieval, clustering, evaluation
-topic: text-clustering
+parent: text-clustering
 ---
 
 An external measure compares a clustering with classes chosen by people, and each answers a narrower question than whether the clustering is good. On the textbook's seventeen documents in three classes and three clusters (Manning, Raghavan, and Schütze, 2008, §16.3), purity is 0.706, normalized mutual information $\mathrm{NMI} = I(\Omega; C)/\tfrac{1}{2}[H(\Omega) + H(C)]$ is 0.365, the Rand index 0.676, $F_1$ 0.476 and $F_5$ 0.456. Purity and mutual information are largest with one document per cluster. NMI, proved here to lie between 0 and 1 and equal to the V-measure with $\beta = 1$, penalizes fragmentation without removing the reward. The internal silhouette ranks two k-means clusterings of six points as RSS does (0.614 against 0.425). On Reuters, one k-means clustering has purity 0.744 and NMI 0.382 without conflict.

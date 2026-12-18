@@ -2,7 +2,7 @@
 title: Limits of the Evolutionary Metaphor
 summary: Why natural selection is not an optimizer, why a fitness function is a statement of intent, and the critique of metaphor-based metaheuristics by Sörensen, Weyland, Camacho-Villalón and colleagues. Balanced against the problems where evolutionary methods have earned their place, from CMA-ES to the evolved ST5 antenna and AlphaEvolve.
 tags: evolutionary computation, metaheuristics, research methodology, criticism
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 Natural selection is not an optimizer, and an evolutionary algorithm (EA) optimizes only because its designer fixes a fitness function. In a model of cooperators and defectors with benefit $b = 0.5$ and cost $c = 0.1$, selection drives cooperators from 99% to below 1% by generation 111, and mean fitness from 1.396 to its minimum, 1.000. Mean fitness must rise only when fitness values are fixed. A fitness function is a statement of intent, and an EA exploits any mistake in it. Weyland (2010) and Camacho-Villalón, Dorigo and Stützle (2019, 2023) showed eight metaphor-based optimizers to be known methods under new names. No Free Lunch gives no reason to expect a new metaphor to help. CMA-ES, the ST5 antenna and AlphaEvolve earned their place with trusted evaluators and standard terms.

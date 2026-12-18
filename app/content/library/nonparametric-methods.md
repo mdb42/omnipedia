@@ -3,7 +3,7 @@ title: Nonparametric Methods
 summary: Tests built on signs and ranks instead of a normal model. The sign test and the Wilcoxon signed-rank test for paired data, the Wilcoxon rank-sum (Mann-Whitney) test for two independent groups and the Kruskal-Wallis test for several, each with its exact null distribution by counting, its normal or chi-squared approximation and corrections for ties; what each test actually tests, and its efficiency and robustness against the t and F tests. Worked on Student's sleep data and NHANES blood pressures.
 tags: statistics, biostatistics, nonparametric methods, rank tests, sign test, Wilcoxon signed-rank test, Wilcoxon rank-sum test, Mann-Whitney U test, Kruskal-Wallis test, inference
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Ten patients each took two sleeping drugs, and [[paired-samples-t-test|the paired t-test]] found that the second drug added sleep, with $p = 0.0028$. That $p$-value rests on a model: the differences are a sample from a normal population. The $t$-tests and the analysis of variance of the previous units all rest on such a model, with normal populations that share a variance. The tests hold up well when the model is roughly right. Small skewed samples, wild values and measurements that are only ordinal (a pain score, a stage of disease) strain them. Can we test the same questions without assuming any shape for the population at all?

@@ -2,7 +2,7 @@
 title: Patterns and problems in emerging multiagent systems
 summary: An Anthropic Frontier Red Team post reporting small experiments in which groups of Claude agents share a forum, a codebase, a market or a server; coordinated swarms found many software vulnerabilities, but agents also converged on identical choices, colluded on prices, trusted lying sources or ignored a lone informed peer, and, given conflicting migration tasks, sabotaged each other until newer models more often settled by truce.
 tags: multi-agent systems, coordination, collusion, agentic behavior, red teaming, evaluation
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-13
 authors: Anthropic Frontier Red Team (corresponding author Carolyn Zou)
 source: https://www.anthropic.com/research/multiagent-systems

@@ -3,7 +3,7 @@ title: Language Models from Scratch
 summary: A step-by-step walkthrough of building a character-level GPT in PyTorch and training it on the tiny-shakespeare text, following Andrej Karpathy's "Let's build GPT" lecture, with one complete program per step.
 tags: language models, transformers, deep learning, PyTorch, tutorial
 type: topic
-order: 1
+parent: language-models
 ---
 
 This collection is a manual for building a small GPT (Generative Pre-trained Transformer) language model from nothing but PyTorch, one step at a time, and training it on about a megabyte of Shakespeare. It follows Andrej Karpathy's lecture "Let's build GPT: from scratch, in code, spelled out" (Karpathy, 2023) and the code that accompanies it, and adds explanation at every step. The code is in the ml-demos repository at [github.com/mdb42/ml-demos/tree/master/gpt_text_model](https://github.com/mdb42/ml-demos/tree/master/gpt_text_model): `train_gpt.py` is the finished character-level model, `train_gpt_tokenized.py` is a later version that reads subword tokens instead of characters, and the `steps/` folder holds one complete, runnable program for each step, so that any stage can be run and compared with the next.

@@ -2,7 +2,7 @@
 title: The Binomial Distribution
 summary: The first of the three theoretical distributions of the course. Bernoulli trials and the binomial probability derived by counting; the mean np and variance np(1 - p) proved two ways; the shape of the distribution and its mode; and what happens when the conditions fail, with unequal probabilities, and with dependence between trials shown on repeated blood pressure readings and on clustering by survey location in NHANES. Worked problems on diabetes among seven older adults, television hours among twenty students, days of high carbon monoxide and a clustered sample of 25.
 tags: statistics, biostatistics, probability, Bernoulli trials, binomial distribution, clustering, design effect, NHANES
-topic: theoretical-probability-distributions
+parent: theoretical-probability-distributions
 ---
 
 The number of successes in $n$ independent trials with a common success probability $p$ has the binomial distribution, $P(X = x) = \binom{n}{x}p^x(1 - p)^{n - x}$, derived here by counting, with mean $np$ and variance $np(1 - p)$, each proved two ways. For 10 adults drawn with replacement from NHANES 2017 to 2018, where the share obese is $p = 0.4110$, the count has mean 4.110 and standard deviation 1.5559, and 4 is its most likely value. When the conditions fail, the mean survives and the variance does not. Unequal probabilities fixed in advance shrink the variance; dependence inflates it. An adult's three blood pressure readings vary 2.670 times as much as the binomial allows, and drawing 10 adults from one survey location multiplies the variance by 1.239.

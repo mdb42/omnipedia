@@ -2,7 +2,7 @@
 title: Term Statistics: Zipf's Law and Heaps' Law
 summary: How term frequencies are distributed in a collection and how vocabulary grows with collection size. Zipf's law, Heaps' law, collection and document frequency, and what the two laws imply for stop words, indexing, and compression.
 tags: information retrieval, text processing, statistics, Zipf's law
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 A term's collection frequency falls roughly as the inverse of its rank (Zipf's law, $\mathit{cf}_i \approx c/i$), and a collection's vocabulary grows as a power of its size (Heaps' law, $M = k\,T^{b}$, typically $b \approx 0.5$). On the 10,788 Reuters-21578 stories (1,330,267 tokens, 29,187 terms) the middle ranks fit a slope of $-0.974$, with a flatter head and a steeper tail; 109 terms carry half the tokens and 36 percent of terms occur once. Heaps' law fits as $M = 17.6\,T^{0.527}$, 1.2 percent high at full size, but extrapolations overshoot: by 28 percent from the first tenth of Reuters, 24 percent for RCV1 from a million tokens. For independently drawn text with Zipf exponent $s > 1$, the expected vocabulary provably grows as $T^{1/s}$.

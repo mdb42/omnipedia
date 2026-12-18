@@ -2,7 +2,7 @@
 title: Differential Entropy and the Gaussian
 summary: Entropy for a variable with a density, and exactly which properties of discrete entropy survive. The uniform, exponential and normal cases; why differential entropy can be negative and changes with the unit of measurement; the entropy of a finely binned variable as the differential entropy minus the logarithm of the bin width; Gibbs' inequality for densities; the divergence between two normal densities; that the normal has the greatest entropy for its variance; and the mutual information of the bivariate normal. The running example is the systolic blood pressure of 5,247 adults.
 tags: statistics, information theory, differential entropy, normal distribution, Gaussian, quantization, Kullback–Leibler divergence, mutual information, change of variables, proofs
-topic: information-theory
+parent: information-theory
 ---
 
 The differential entropy $h(X) = -\int f(x)\ln f(x)\,dx$ of a variable with density $f$ is the limit of $H(X^\Delta) + \ln\Delta$ as the bin width $\Delta$ shrinks, proved here for a continuous density on a closed interval. It is the logarithm of an effective width: $\ln w$ for a uniform on width $w$, and $\tfrac12\ln(2\pi e\sigma^2)$ for a normal. So it can be negative and shifts by $\ln\lvert a\rvert$ under $X \mapsto aX + b$. Divergence and mutual information stay nonnegative, unit-free and never increased by binning. Among densities of variance $\sigma^2$ the normal has the greatest $h$, and the shortfall is the divergence from it. A bivariate normal has $I = -\tfrac12\ln(1 - \rho^2)$. For 5,247 adults' systolic pressures, $H(X^\Delta) + \log_2\Delta$ settles at 6.24 to 6.27 bits for bins of 2 to 8 mm Hg, about 0.12 below the normal bound of 6.378.

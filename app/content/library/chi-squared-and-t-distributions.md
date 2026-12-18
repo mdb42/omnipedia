@@ -2,7 +2,7 @@
 title: The Chi-Squared and t Distributions
 summary: The two distributions behind Student's t interval, with full proofs. The chi-squared distribution defined as a sum of squared standard normal variables, with its mean, variance and density; a proof by an orthogonal rotation (Helmert's matrix) that for a normal sample the mean is normal, the scaled variance is chi-squared with n - 1 degrees of freedom, and the two are independent; the t distribution defined, the theorem that Student's ratio has it, and its density and variance. Worked problems on the rotation by hand and on an interval for the standard deviation.
 tags: statistics, biostatistics, chi-squared distribution, t distribution, Student, degrees of freedom, Helmert's matrix, normal samples, proofs
-topic: confidence-intervals
+parent: confidence-intervals
 ---
 
 For $n \ge 2$ independent draws from a normal population with mean $\mu$ and standard deviation $\sigma$, one orthogonal rotation of the sample (Helmert's matrix) proves three facts: $\bar{X}$ is normal with standard deviation $\sigma/\sqrt{n}$; $(n-1)S^2/\sigma^2$ has the chi-squared distribution with $n - 1$ degrees of freedom, the distribution of a sum of $n - 1$ squared independent standard normals; and $\bar{X}$ and $S^2$ are independent. Hence Student's ratio $T = (\bar{X} - \mu)/(S/\sqrt{n})$ has the $t$ distribution with $\nu = n - 1$ degrees of freedom, whatever $\mu$ and $\sigma$ are. Its density is proportional to $(1 + t^2/\nu)^{-(\nu+1)/2}$, with variance $\nu/(\nu - 2)$ for $\nu > 2$. Only properties of joint densities and the convolution formula are cited. For Student's ten sleep differences, fact 2 gives a 95% interval for $\sigma$ of 0.846 to 2.245 hours, exact only for normal data.

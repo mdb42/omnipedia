@@ -2,7 +2,7 @@
 title: Mean Average Precision
 summary: The most widely reported single-number measure for ranked retrieval. Average precision for one query, worked step by step and drawn as the area under the precision-recall curve, its mean across queries with per-query values on Cranfield, why it is top-heavy derived from the formula, the geometric mean variant for hard queries, and its interpretation as a user model.
 tags: information retrieval, evaluation, MAP, average precision
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 Average precision (AP) averages the precision at the rank of each relevant document over all $R$ relevant documents, a missed one counting zero, and mean average precision (MAP) is its mean over queries. The worked ranking (relevant at ranks 1, 3, 6 and 9, a fifth never retrieved) has AP 0.522, not the 0.653 of dividing by the four retrieved. AP is exactly the area of the uninterpolated precision-recall steps. It is top-heavy: moving the $j$-th relevant document up from rank $k$ to $k - 1$ adds $j/(Rk(k-1))$. For BM25 on Cranfield's 225 queries, MAP is 0.307 and the median AP 0.250. GMAP, the geometric mean, is about half of MAP there and weighs hard queries more. AP assumes binary relevance and complete judgments.

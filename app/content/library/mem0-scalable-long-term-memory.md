@@ -5,7 +5,7 @@ tags: agent memory, conversational memory, Mem0, memory extraction, knowledge gr
 date: 2025-04-28
 authors: Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, Deshraj Yadav (Mem0)
 source: https://arxiv.org/abs/2504.19413
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Chhikara and colleagues at Mem0 (arXiv, April 2025; ECAI 2025) describe a memory layer in which GPT-4o-mini extracts candidate facts from each new message pair and, against the ten most similar stored memories, chooses to ADD, UPDATE, DELETE or leave them (NOOP); a variant, Mem0g, stores entity-relation triples in a graph. On LoCoMo without its adversarial questions, scored by an unnamed judge told to be generous, Mem0 scored 66.88 and Mem0g 68.44, above Zep (65.99), the best chunk retrieval (60.97) and ChatGPT's memory (52.90), but below the whole conversation in the prompt (72.90). Mem0 cut that baseline's p95 latency from 17.1 to 1.4 seconds and its context from 26,031 to 1,764 tokens (Table 2). Results rest on one benchmark and one model, and Zep disputes the comparison.

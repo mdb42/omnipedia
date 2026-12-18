@@ -2,7 +2,7 @@
 title: Scaling the Shakespeare GPT
 summary: Phase 5 of building a character-level GPT. Configurable depth, dropout in attention, feedforward and residual paths, the final hyperparameters and 10,788,929 parameters, checkpointing, sample generation during training, the trained model's Shakespeare-like output, and what that output does and does not show.
 tags: language models, transformers, dropout, hyperparameters, text generation, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 The finished character-level GPT has the lecture's settings: 6 blocks of 6 heads, 384 dimensions, a 256-character context, batch 64, dropout 0.2 and learning rate 3e-4, for 10,788,929 parameters, 98.6 percent of them in the blocks. Dropout sits on the attention weights, inside the feedforward layer and on each sub-layer's output, more heavily than in the lecture code. In the run the walkthrough reports, validation loss fell from 2.07 to 1.48 nats per character (perplexity about 4.4). Its samples keep the form of the plays and coin words absent from the text, but hold neither meter nor meaning. *Hamlet* is not in tiny-shakespeare, so the "To be, or not to be" prompt says nothing about overfitting.

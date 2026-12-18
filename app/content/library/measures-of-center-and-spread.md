@@ -2,7 +2,7 @@
 title: Measures of Center and Spread
 summary: The numbers that summarize a distribution. The mean, median and mode, with proofs that the mean minimizes squared deviations and the median absolute ones; their behavior under skewness and a single recording error; the range, interquartile range, variance and standard deviation, worked by hand on eleven NHANES blood pressures; why software disagrees about quartiles; changes of units, with the quartile methods they hold for; and which summaries to report.
 tags: statistics, biostatistics, descriptive statistics, mean, median, mode, variance, standard deviation, interquartile range, quartiles, skewness, changes of units, NHANES
-topic: describing-data
+parent: describing-data
 ---
 
 The mean $\bar{x}$ uniquely minimizes the sum of squared deviations, since $\sum (x_i - c)^2 = \sum (x_i - \bar{x})^2 + n(\bar{x} - c)^2$, and a median minimizes the sum of absolute deviations. The median, the trimmed mean and the interquartile range resist wild values. On eleven NHANES systolic pressures, entering 170.7 as 1707.0 moves the mean from 126.55 to 266.21 mm Hg and the standard deviation from 23.52 to 478.21, but not the median (120.0) or the interquartile range (32.65). That range is 41.30 by another quartile method. Under $y = a + bx$, centers become $a + b(\cdot)$ and spreads are multiplied by $|b|$. What to report, in short: the mean and the standard deviation for a roughly symmetric distribution, and the median and the interquartile range for a skewed one or one with outliers.

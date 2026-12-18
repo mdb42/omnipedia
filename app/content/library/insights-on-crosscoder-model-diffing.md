@@ -2,7 +2,7 @@
 title: Insights on Crosscoder Model Diffing
 summary: A preliminary update from Anthropic's interpretability team finds that, when a crosscoder is trained to compare two models, the features exclusive to one model tend to be dense and polysemantic; toy models suggest this comes from competition for limited feature capacity, and a variant with a small set of designated shared features at a reduced sparsity penalty leaves a majority of exclusive features monosemantic, by the authors' qualitative reading, in a base-versus-fine-tuned diff and a sleeper-agent diff.
 tags: interpretability, model diffing, crosscoders, sparse autoencoders, toy models
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-20
 authors: Siddharth Mishra-Sharma, Trenton Bricken, Jack Lindsey et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/crosscoder-diffing-update/index.html

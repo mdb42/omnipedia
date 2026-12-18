@@ -2,7 +2,7 @@
 title: The Simple Genetic Algorithm
 summary: Holland's and Goldberg's canonical genetic algorithm, specified completely. Bit strings, fitness-proportional selection, one-point crossover, bit-flip mutation and generational replacement; Goldberg's x-squared example recomputed by hand; a seeded run that converges prematurely; the classic parameter settings of De Jong, Grefenstette and Schaffer; and measured weaknesses that later variants were designed to fix.
 tags: evolutionary computation, genetic algorithms, selection, crossover, algorithms
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 The simple genetic algorithm (SGA) of Holland and Goldberg is five fixed choices: bit strings, fitness-proportional selection, one-point crossover with probability $p_c$, bit-flip mutation with probability $p_m$, and full generational replacement. Every detail is fixed here, so a run is reproducible from its seed. On Goldberg's $f(x) = x^2$ over 5-bit strings, one hand-worked generation raised the mean fitness from 292.5 to 438.5. With a population of 4, 9 of 30 seeded runs reached the optimum 11111. On OneMax (100 bits, population 50, 200 generations, 30 seeds), three weaknesses show: selection pressure fades as fitness values draw together; adding 100 to every fitness lowers the median best from 74 to 67 ones; and without elitism the best string is lost in 25 to 30 of 30 runs.

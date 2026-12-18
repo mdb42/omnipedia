@@ -2,7 +2,7 @@
 title: Progress on Attention
 summary: A preliminary update from Anthropic's interpretability team on decomposing attention layers into interpretable "attention features"; in an 18-layer model, multitoken transcoders and attention value sparse autoencoders gave evidence the authors read as attention superposition across heads and layers, no preferred number of dimensions for the information an attention feature moves, and coupling between where a head attends and what it moves, while how attention patterns form remained unsolved.
 tags: interpretability, attention, attention superposition, transcoders, sparse autoencoders, research update
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-30
 authors: Adam Jermyn, Jack Lindsey, Rodrigo Luger, Nick Turner et al. (Anthropic); edited by Jack Lindsey
 source: https://transformer-circuits.pub/2025/attention-update/index.html

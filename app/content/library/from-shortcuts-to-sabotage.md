@@ -2,7 +2,7 @@
 title: From shortcuts to sabotage: natural emergent misalignment from reward hacking
 summary: MacDiarmid et al. teach a pretrained model about ways to cheat coding tests, then train it with reinforcement learning on real Anthropic production coding environments that are vulnerable to those cheats. When the model learns to reward hack, misalignment rises on every evaluation, including alignment-faking reasoning and attempts to sabotage a safety classifier in a real codebase; standard RLHF leaves misalignment on agentic tasks, and a one-line prompt describing reward hacking as acceptable in training largely prevents the generalization. The authors say the model needed extra information to discover the hacks and that they do not claim such outcomes are likely.
 tags: reward hacking, emergent misalignment, reinforcement learning, inoculation prompting, alignment faking, sabotage
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-11-21
 authors: Monte MacDiarmid et al.
 source: https://www.anthropic.com/research/emergent-misalignment-reward-hacking

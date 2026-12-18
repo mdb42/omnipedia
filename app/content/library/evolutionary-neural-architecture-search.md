@@ -2,7 +2,7 @@
 title: Evolutionary Neural Architecture Search
 summary: Using evolution to design deep networks. The architecture search problem, large-scale and regularized (aging) evolution and their comparison with reinforcement-learning search, weight sharing, what random-search baselines did and did not show, population-based training, and an experiment comparing aging evolution, non-aging evolution and random search on the NAS-Bench-101 table.
 tags: evolutionary computation, neuroevolution, neural architecture search, hyperparameter optimization, experiments
-topic: neuroevolution
+parent: neuroevolution
 ---
 
 In deep-learning architecture search, evolution proposes architectures, usually cells, and gradient descent trains them; the fitness is validation accuracy, expensive and noisy. Aging evolution (Real et al., 2019), which removes the oldest member instead of the worst, matched reinforcement-learning search on CIFAR-10 at 20,000 models and got there sooner, and both beat random search. In cell-based spaces, random search with early stopping did at least as well as ENAS (Li and Talwalkar, 2020). On the NAS-Bench-101 table (30 seeded runs of 1,500 queries), aging and non-aging evolution both beat random search (Vargha and Delaney $A$ from 0.75 to 0.87) and were indistinguishable from each other. Aging kept the population's luck at zero, but with noisy evaluations neither rule protected the final pick.

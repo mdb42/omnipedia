@@ -2,7 +2,7 @@
 title: Escaping Local Optima
 summary: How local search gets past the first local optimum it reaches. Sideways moves, random restarts and their expected cost, simulated annealing and the logarithmic cooling result of Geman and Geman and of Hajek, tabu search, iterated local search, and populations, compared at equal evaluation budgets on a 100-city TSPLIB instance.
 tags: evolutionary computation, local search, optimization, simulated annealing, tabu search
-topic: local-search
+parent: local-search
 ---
 
 Four methods leave a local optimum while keeping the best state found. Random restarts succeed within $k$ climbs with probability $1 - (1 - p)^k$ and need $1/p$ climbs on average, where $p$ is one climb's success rate; on 8-queens ($p = 0.1402$) that is about 7 climbs and 23 moves. On a finite, connected, weakly reversible neighborhood, simulated annealing reaches a global optimum with probability tending to 1 if and only if $\sum_k e^{-d^*/T_k}$ diverges (Hajek, 1988), so $T_k = c/\log(k + 1)$ needs $c \ge d^*$, the depth of the deepest trap. Sideways moves help only on plateaus. At equal budgets on kroA100 (30 seeded runs, 2-opt), annealing led at 2 million evaluations (median 0.49% above the optimum). At 10 million, iterated local search (0.40%) matched it (0.44%), and restarts and tabu search trailed.

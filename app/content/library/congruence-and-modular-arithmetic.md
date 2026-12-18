@@ -3,7 +3,7 @@ title: Congruence and Modular Arithmetic
 summary: The second unit of a rings-first abstract algebra course. Equivalence relations and the partitions they make, congruence modulo n and its classes, the integers modulo n as a number system with well-defined addition and multiplication, and which of its elements can be inverted, proved in full, with the calendar, clock arithmetic and the numbers 1729 and 1001 as running examples.
 tags: abstract algebra, number theory, congruence, modular arithmetic, equivalence relations, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 The first of January 2026 was a Thursday, so what day is the first of January 2027? Nobody counts the 365 days one at a time. Since 365 leaves remainder 1 on division by 7, the answer is one weekday later, a Friday. A clock works the same way: eight hours after 7 o'clock it is 3 o'clock, whichever day it is. In both cases, integers that differ by a multiple of a fixed number are treated as the same, and the arithmetic still works. This unit proves that this is allowed, and describes the number system it produces.

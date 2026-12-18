@@ -3,7 +3,7 @@ title: Arithmetic in the Integers
 summary: The first unit of a rings-first abstract algebra course. Division with remainder, the greatest common divisor and the Euclidean algorithm, Bezout's identity, primes and unique factorization, proved in full from the well-ordering principle, with the numbers 1729 and 1001 followed from the Euclidean algorithm to their prime factorizations.
 tags: abstract algebra, number theory, integers, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 A floor measures 1729 by 1001 units. What is the largest square tile that covers it with no cutting, and how can that be found without listing every divisor? The answer is 91, and the unit's second article finds it in five divisions. Along the way, the unit asks what the familiar facts of school arithmetic actually rest on.

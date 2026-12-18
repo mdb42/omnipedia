@@ -2,7 +2,7 @@
 title: AlphaEvolve and LLM-Guided Evolution
 summary: Evolutionary search over programs in which a large language model writes the mutations. Evolution through large models, FunSearch and its cap sets and bin-packing heuristics, and AlphaEvolve's program database, prompts, diff edits and evaluators, with its reported results stated exactly. What remains evolutionary about these systems, what the language model contributes, and their limits.
 tags: evolutionary computation, genetic programming, large language models, program synthesis, AlphaEvolve, FunSearch
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 LLM-guided evolution is an evolutionary loop over programs in which a language model writes the variations and an automated evaluator decides what survives. FunSearch (Romera-Paredes et al., 2024) evolved one priority function for a fixed greedy loop and found a cap set of size 512 in $\mathbb{Z}_3^8$, against 496 previously; run by our script, its published function builds 512 where a constant one builds 256. AlphaEvolve (Novikov et al., 2025) evolves whole files. It reports a complex rank-48 decomposition for multiplying $4 \times 4$ matrices, one below recursive Strassen's 49, which our script verifies exactly, and a scheduling heuristic recovering 0.7% of Google's fleet compute. Removing evolution or prompt context made its results worse. The approach works only where an evaluator can be written, and the paper reports no total compute.

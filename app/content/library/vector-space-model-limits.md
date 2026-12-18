@@ -2,7 +2,7 @@
 title: Strengths and Limits of the Vector Space Model
 summary: What the vector space model does well, the assumptions behind it, and where they fail. Term independence and vocabulary mismatch, the lack of a theory of relevance, Rocchio relevance feedback with two worked examples, and the model's descendants in latent semantic indexing, BM25, and dense retrieval.
 tags: information retrieval, vector space model, relevance feedback, Rocchio
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 The vector space model ranks quickly, by graded partial matches, with term weights that can be tested. But its orthogonal term axes treat every pair of terms as unrelated, so a query for *car* gives no credit for *auto* and the two senses of *jaguar* share one axis. It has no theory of why similarity predicts relevance, so its weights were set by experiment. Rocchio feedback, $\vec{q}_m = \alpha\,\vec{q}_0 + \beta\,\vec{\mu}_r - \gamma\,\vec{\mu}_{nr}$, moves the query toward documents judged relevant. On the running example it learns *auto* and widens the cosine gap between the weaker relevant document and the nonrelevant one from 0.091 to 0.323. It fails when relevant documents form distinct groups or none is retrieved. LSI, BM25, and dense and learned sparse retrieval each rework one of its ideas.

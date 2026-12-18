@@ -2,7 +2,7 @@
 title: Plus and Comma Selection and Self-Adaptation
 summary: How evolution strategies with populations select, recombine and adapt their own mutation parameters. Plus and comma selection, intermediate and discrete recombination, log-normal self-adaptation of one step size, n step sizes and rotation angles, why comma selection helps the step sizes adapt, and cumulative step-size adaptation as the derandomized alternative, with σ trajectories measured on a sphere and an ill-conditioned ellipsoid.
 tags: evolution strategies, evolutionary computation, self-adaptation, step-size adaptation, continuous optimization
-topic: evolution-strategies
+parent: evolution-strategies
 ---
 
 In a $(\mu/\rho \overset{+}{,} \lambda)$ evolution strategy, plus selection keeps the best $\mu$ of parents and offspring, comma selection the best of the offspring only. Self-adaptation puts the step size in the genome: each offspring mutates it log-normally, $\tilde{\sigma} = \sigma e^{\tau\xi}$ with $\tau \approx 1/\sqrt{n}$, before using it, so selection on positions also selects step sizes. It needs a birth surplus $\lambda/\mu$ of at least $1/P_s$ and works best with comma selection. In 30 seeded runs on the ten-dimensional sphere, the $(1,10)$-ES held the normalized step size at 1.85 (best fixed value, 1.5) and converged 25% faster than the $(1+10)$-ES, which held 3.27. The $(1+1)$-ES's step size collapsed, and cumulative step-size adaptation kept it too large. On an axis-parallel ellipsoid with condition number $10^6$, only ten self-adapted step sizes reached $f \le 10^{-8}$.

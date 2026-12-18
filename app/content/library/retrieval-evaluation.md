@@ -3,7 +3,7 @@ title: Retrieval Evaluation
 summary: How to tell whether one retrieval system is better than another. Test collections and relevance judgments, precision and recall, ranked measures such as MAP and nDCG, assessor agreement, statistical significance, online experiments with users, and code to compute it all.
 tags: information retrieval, evaluation, test collections
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 Every technique in this course so far has claimed to improve retrieval, from stemming to TF-IDF. In the vector space model topic, a weighting scheme was judged by whether two documents out of four came out on top. A real collection is far too large for that. Deciding fairly and repeatably that one system is better than another takes two things: a fixed set of documents, information needs and judgments that every system is run against, and a measure computed from each system's output. This topic sets out both.

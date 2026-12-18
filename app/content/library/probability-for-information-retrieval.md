@@ -2,7 +2,7 @@
 title: Probability for Information Retrieval
 summary: The probability needed for probabilistic retrieval models. Events and random variables, joint and conditional probability, the chain rule, Bayes' rule with a relevance example worked as counts, odds and log odds, conditional independence tested on real term counts, and estimating probabilities from counts with smoothing derived from a Beta prior.
 tags: information retrieval, probability, probabilistic models
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Probabilistic retrieval rests on a few rules of probability. In odds form, Bayes' rule says that posterior odds equal prior odds times the likelihood ratio $P(x_t \mid R = 1) / P(x_t \mid R = 0)$: a term in 80 percent of relevant and 5 percent of other documents lifts a 1 percent prior to 0.139. If terms are conditionally independent given relevance, their log likelihood ratios add, the form of the Binary Independence Model. For related terms this overcounts: on Cranfield query 185 it inflates ninefold the odds for abstracts containing *panel* and *flutter*. A term in $s$ of $S$ judged documents is estimated as $(s + \alpha)/(S + 2\alpha)$, the posterior mean under a Beta($\alpha$, $\alpha$) prior (add-½ for the Robertson–Spärck Jones weight, add-1 for Naive Bayes).

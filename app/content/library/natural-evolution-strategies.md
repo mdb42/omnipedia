@@ -2,7 +2,7 @@
 title: Natural Evolution Strategies and Evolution Strategies for Reinforcement Learning
 summary: Evolution strategies as gradient ascent on the parameters of a search distribution. Search gradients and the log-likelihood trick, the natural gradient through the Fisher matrix, fitness shaping, xNES and SNES, the link to CMA-ES, and the simplified evolution strategy that OpenAI scaled to train neural network policies, with the follow-up studies that clarified what it does.
 tags: evolutionary computation, evolution strategies, natural gradient, reinforcement learning, neuroevolution
-topic: evolution-strategies
+parent: evolution-strategies
 ---
 
 Natural evolution strategies (NES) climb the expected fitness $J(\theta) = \mathrm{E}_\theta[f(\mathbf{z})]$ over the search distribution's parameters. The log-likelihood trick estimates $\nabla_\theta J$ from samples alone, and the natural gradient $F^{-1}\nabla_\theta J$, with $F$ the Fisher information matrix, makes the step independent of parameterization. On $z^2$ the plain gradient drove $\sigma$ below zero in 29 of 30 runs; the natural gradient converged in all 30. To first order the xNES covariance update has the form of CMA-ES's rank-$\mu$ update, without its evolution paths. In ten dimensions separable SNES solved the axis-parallel ellipsoid (condition $10^6$) in a median of 2,752 evaluations, against 5,628 for CMA-ES, but never the rotated one. OpenAI's fixed-$\sigma$ variant scaled linearly to 1,440 CPU cores but stalls short of a precise optimum.

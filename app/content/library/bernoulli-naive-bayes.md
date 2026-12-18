@@ -2,7 +2,7 @@
 title: The Bernoulli Model and Why Naive Bayes Works
 summary: The second event model for Naive Bayes, which records only which terms are present and absent. Its generative story and estimates, derived as maximum likelihood, the worked example where it disagrees with the multinomial model term by term, its log odds as a linear classifier whose weights are the Binary Independence Model's, how the two models compare on Reuters as the vocabulary grows, and why a classifier built on a false independence assumption classifies well while its probabilities, measured on Reuters, are badly calibrated.
 tags: information retrieval, text classification, Naive Bayes, probabilistic models
-topic: text-classification
+parent: text-classification
 ---
 
 The Bernoulli event model for Naive Bayes records which terms a document contains and which it lacks, estimating each term's probability as $(N_{ct} + 1)/(N_c + 2)$. Its log odds are a linear classifier whose presence weights are the Binary Independence Model's term weights. On the China/Japan example it counts *Chinese* once and chooses *Japan*, giving *China* 0.191 against the multinomial model's 0.690. On the ten largest Reuters categories, with features chosen by mutual information, it is best with 10 to 20 per category (0.800 micro-F1 at 10) and falls to 0.648 with all 18,135 terms, where the multinomial model reaches 0.835. Naive Bayes classifies well because only the winner must be right, but its probabilities are badly calibrated: Reuters stories given 0.999 to 0.999999 belong to the category 44.9 percent of the time.

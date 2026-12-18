@@ -2,7 +2,7 @@
 title: 3 Challenges and 2 Hopes for the Safety of Unsupervised Elicitation
 summary: Anthropic Fellows and MATS work that builds stress-test datasets for methods meant to steer models without trustworthy labels (unsupervised elicitation and easy-to-hard generalization), with salient features other than truth, imbalanced training sets, and questions that have no objective answer. On Llama 3.1 8B and 70B, no prompting or probing method tested performs reliably on any of the three, and ensembling or mixing the two kinds of method helps only partly.
 tags: unsupervised elicitation, easy-to-hard generalization, truth probes, scalable oversight, evaluation, stress testing
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-05
 authors: Callum Canavan, Aditya Shrivastava et al. (MATS and Anthropic Fellows Program, with Anthropic)
 source: https://alignment.anthropic.com/2026/challenges-hopes/

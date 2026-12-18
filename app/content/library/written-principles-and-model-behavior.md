@@ -2,7 +2,7 @@
 title: Written Principles and Model Behavior: An Evidence Map
 summary: A question-by-question index of what the library's reading notes on Anthropic research report about written principles, prompts and constitutions used with the aim of shaping model behavior, with a table of the studies it relies on, one full entry per study giving what was varied, numbers and short quotes located in the original papers, and links to the notes that support them.
 tags: evidence map, constitutional ai, written principles, reading notes
-topic: anthropic-research
+parent: anthropic-research
 ---
 
 This page gathers, by question, what the reading notes in the [[anthropic-research|Anthropic Research]] collection report about written text that is meant to govern a model's behavior: prompts, principles, constitutions, trait lists, system prompts and the descriptions that drive evaluations. It is an index, not an argument. Each entry states what a paper reports, gives a number or a short quotation where the note has one, and links the note. Locations in parentheses (section, figure, table, appendix or page) refer to the original paper, as recorded in the note, so a claim can be checked against the source. Cite the paper, not the note or this page.

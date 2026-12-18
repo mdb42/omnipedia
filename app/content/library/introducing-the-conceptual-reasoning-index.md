@@ -2,7 +2,7 @@
 title: Introducing the Conceptual Reasoning Index
 summary: Redwood Research and Anthropic authors introduce three benchmarks of reasoning where answers cannot be checked empirically (rating philosophical and AI-risk arguments against expert ratings, consistency of probability judgments, and decision-theory questions) and a weighted index of them; as of 10 August 2026 Claude Opus 5 scored highest at 73.6 against an estimated ceiling of about 91, with frontier scores rising roughly linearly since late 2024.
 tags: benchmarks, conceptual reasoning, automated alignment research, decision theory, model evaluation, inter-rater agreement
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-12
 authors: Emery Cooper, Caspar Oesterheld, Chi Nguyen, Alex Kastner (Redwood Research); Joe Benton, Ethan Perez (Anthropic)
 source: https://alignment.anthropic.com/2026/conceptual-reasoning-index/

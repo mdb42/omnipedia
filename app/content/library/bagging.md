@@ -2,7 +2,7 @@
 title: Bagging
 summary: Bootstrap aggregating, Breiman's method of averaging a model over resampled copies of the data. Why the average of a method over training sets can only lower squared error, derived, and how the bootstrap imitates it; a seeded experiment on Friedman's problem measuring which methods bagging helps (fully grown and shallow trees) and which it leaves unchanged (least squares, nearest neighbors); how many bootstrap samples are enough; why bagging can make a poor classifier worse; and bagging in scikit-learn.
 tags: data science, bagging, bootstrap, ensembles, variance reduction, decision trees, instability
-topic: ensemble-techniques
+parent: ensemble-techniques
 ---
 
 Bagging (Breiman, 1996) averages one method's fits to $B$ bootstrap samples of the training data, or takes their vote. The ideal it imitates, the method's average over all training sets, has expected squared error lower than the single model's by exactly the variance of its prediction, so bagging leaves bias nearly unchanged and helps unstable methods. On Friedman's problem (100 training sets of 200 cases, $B = 50$) it cuts a fully grown tree's test MSE from 13.39 to 6.20 and a depth-2 tree's from 15.41 to 11.43, and changes least squares and 10-nearest neighbors by under 2%. About ten samples capture most of the gain. For classification there is no guarantee: aggregating a classifier that usually predicts the wrong class makes it consistently wrong.

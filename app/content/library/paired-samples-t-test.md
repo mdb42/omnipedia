@@ -2,7 +2,7 @@
 title: The Paired Samples t-Test
 summary: Comparing two means when each subject is measured twice or subjects come in matched pairs. Paired and independent designs, why pairing removes the variation between subjects (the variance of a difference derived), the paired t-test as a one-sample test on the differences, worked on Student's sleep data with its interval and one-sided bound, what ignoring the pairing does to the same data, a large-scale check on repeated NHANES blood pressure readings, and when pairing costs more than it gains. Worked problems on saliva cotinine after a cigarette, with and without the pairing, and on a test against a nonzero threshold.
 tags: statistics, biostatistics, hypothesis testing, paired t test, crossover trial, matched pairs, NHANES
-topic: comparison-of-two-means
+parent: comparison-of-two-means
 ---
 
 For $n$ pairs, the paired $t$-test is the one-sample $t$-test on the within-pair differences: $t = (\bar{d} - \delta)/(s_d/\sqrt{n})$ on $n - 1$ degrees of freedom, exact when the differences are normal. Its gain comes from the identity $\operatorname{Var}(D) = \sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2$. On Student's ten sleep patients ($r = 0.80$) it gives $t = 4.062$, $p = 0.0028$ and a 95% interval of 0.70 to 2.46 hours; ignoring the pairing gives $p = 0.079$ and an interval that includes zero. On 4,782 NHANES adults' repeated blood pressure readings ($\rho = 0.96$), the unpaired test never rejected in simulation, while the paired test reached power 0.797 with 400 adults. Pairing loses only when the correlation is near zero: below about 0.11 for ten pairs.

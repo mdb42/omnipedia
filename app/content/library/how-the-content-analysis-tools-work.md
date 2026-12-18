@@ -2,6 +2,7 @@
 title: How the Content Analysis Tools Work
 summary: The local tools that review this site's pages as a whole, traced on one article. One shared model of the corpus; the search engine's tokenizer and stemmer reused with a longer stop list; inventory, link graph, references, lint, overlap between explanations, and glossary terms; the review ledger; and what the tools found in November 2026.
 tags: content analysis, TF-IDF, cosine similarity, near-duplicate detection, site maintenance, tools
+parent: about-this-site
 ---
 
 The command-line tools in `tools/analysis/` read every page of the site through one shared model of the corpus and the search's tokenizer and Porter stemmer, with a longer stop list (163 words against 33). Six tools write reports: inventory (counts and outliers), links (orphans, dead ends, planned links), refs (a review report over the site's bibliography of cited works), lint (broken assets and style conventions), overlap (TF-IDF cosine similarity and word 5-shingles) and terms (glossary candidates with canonical pages). The run of November 12, 2026, over 471 pages, found no orphans or dead ends, 2,469 entries naming 1,462 works, 62 lint findings and 302 page pairs of parallel explanations. The reports are heuristics to read, not rules, and cannot tell whether a number or a citation is right.

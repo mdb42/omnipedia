@@ -2,7 +2,7 @@
 title: Claude solves two open problems in the physics of black holes
 summary: A Science post and two AI-written Hexagon preprints reporting that Claude agents, set loose on 22 candidate problems, computed the three-loop coefficient that shows the Hawking-Page transition of N=4 super Yang-Mills theory is first order at weak coupling, and found the exact optimal slope (about 9.1266) of the spinless modular bootstrap bound on the lightest state in 3D gravity; a physicist checked the main results, one comparison with earlier work remains unresolved, and neither preprint is peer reviewed.
 tags: ai for science, theoretical physics, quantum gravity, black holes, conformal bootstrap, AI-written papers, Science
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-17
 authors: Anthropic (Science); the preprints are credited to "Claude (Anthropic)"
 source: https://www.anthropic.com/research/claude-black-hole-physics

@@ -3,7 +3,7 @@ title: Genetic Programming
 summary: Evolving computer programs instead of parameter vectors, from Koza's program trees to symbolic regression, the problem of bloat, and linear, graph, and grammar-based representations.
 tags: evolutionary computation, genetic programming, program synthesis
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 The polynomial $x^2 + x + 1$ is also a small program. Drawn as a tree, an addition at the root adds $x \times x$ to $x + 1$, and evaluating the tree from the leaves up returns the polynomial's value. Suppose we know only the function's values at 21 points between −1 and 1. An evolutionary algorithm can find the program itself, its structure as well as its constants, without being told what form the answer takes. In this unit's 30 seeded runs on those 21 points, 14 end with a program within 0.01 of the target at every point, and nine of the 14 programs are exactly $x^2 + x + 1$ ([[symbolic-regression|symbolic regression]]).

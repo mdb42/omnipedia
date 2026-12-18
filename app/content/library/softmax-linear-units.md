@@ -2,7 +2,7 @@
 title: Softmax Linear Units
 summary: Elhage et al. replace the activation function in transformer MLP layers with a softmax linear unit (SoLU) followed by an extra LayerNorm, and report that the share of neurons a person can quickly interpret rises from about 35% to about 60% in models up to 40 layers with no measurable loss in performance; the gain is smaller in a 64-layer model, and the LayerNorm appears to let other features hide in small activations.
 tags: interpretability, neurons, polysemanticity, superposition, activation functions, transformers
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-06-17
 authors: Nelson Elhage, Tristan Hume, Catherine Olsson, Neel Nanda et al. (Anthropic)
 source: https://transformer-circuits.pub/2022/solu/index.html

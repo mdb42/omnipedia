@@ -2,7 +2,7 @@
 title: The Probability Ranking Principle
 summary: Why a search engine should sort documents by their probability of relevance, a step-by-step proof that this ordering is optimal, the version with retrieval costs and the stopping threshold it implies, a worked ambiguous query on which the principle fails, and the assumptions behind it.
 tags: information retrieval, probabilistic models, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Ranking documents in decreasing order of their probability of relevance $p_d$ maximizes the expected number of relevant documents, and so expected precision, at every cutoff at once. The sorted order also minimizes expected 1/0 loss at every cutoff, and the best set to return is $\{d : p_d > \tfrac12\}$. If a retrieved nonrelevant document costs $C_0$ and a missed relevant one $C_1$, the order is unchanged and the threshold moves to $C_0/(C_0 + C_1)$, the one point where probabilities must be calibrated. The principle fails when users want something other than an expected count: on an ambiguous query whose two senses are meant by 60 and 40 percent of users, it gives 60 percent of them a relevant document in the top two, where a diversified order gives all of them one.

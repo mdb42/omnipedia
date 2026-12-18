@@ -2,7 +2,7 @@
 title: Normal Subgroups and Quotient Groups
 summary: The subgroups a group can be worked modulo. Multiplying cosets by representatives fails for some subgroups of the octagon's group D_8 and works exactly when the subgroup is normal, closed under conjugation. Three equivalent forms of normality, with examples and non-examples in D_8, S_8 and the Rubik's cube group. The quotient group G/N, its order and the natural homomorphism, which makes normal subgroups exactly the kernels; Z/nZ, S_n/A_n and the parity of the Rubik's cube; normal subgroups beside ideals, and simple groups. Worked problems on the subgroups of S_3 and on the quotient of D_6 by its half turn, a copy of D_3.
 tags: abstract algebra, groups, normal subgroups, quotient groups, factor groups, conjugation, cosets, Rubik's cube, proofs
-topic: cosets-and-quotient-groups
+parent: cosets-and-quotient-groups
 ---
 
 A subgroup $N$ of a group $G$ is normal when $gNg^{-1} \subseteq N$ for every $g \in G$, which is equivalent to $gNg^{-1} = N$ and to $gN = Ng$ for every $g$. The coset product $(aN)(bN) = abN$ is well defined exactly when $N$ is normal. The cosets then form the quotient group $G/N$, of order $\lvert G \rvert / \lvert N \rvert$ when $G$ is finite, and $a \mapsto aN$ is a homomorphism onto it with kernel $N$. So the normal subgroups are exactly the kernels of homomorphisms. Every subgroup of an abelian group, and every subgroup of index 2, is normal; $\{1, r^4, s, r^4 s\}$ in $D_8$ is not. Examples include $\mathbb{Z}/n\mathbb{Z} = \mathbb{Z}_n$, $S_n/A_n$ of order 2, and the even moves of the Rubik's cube: a scramble of 25 quarter turns needs an odd number of quarter turns to solve.

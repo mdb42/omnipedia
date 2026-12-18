@@ -2,7 +2,7 @@
 title: Assembling the Transformer Block
 summary: Phase 4 of building a character-level GPT. Multi-head attention, the position-wise feedforward layer, the Transformer block as communication followed by computation, stacking blocks, residual connections, an experiment with extra projection layers, and pre-norm layer normalization; compared with the original Transformer.
 tags: language models, transformers, multi-head attention, layer normalization, residual connections, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 This phase of a character-level GPT builds the Transformer block in GPT-2's pre-norm form: multi-head causal self-attention, then a position-wise feedforward layer ($C \to 4C \to C$ with a ReLU), each inside a residual connection, $x \leftarrow x + \text{MHA}(\text{LN}_1(x))$ and $x \leftarrow x + \text{FFN}(\text{LN}_2(x))$. Three such blocks of four heads, with a final layer normalization before the LM head, give the complete architecture of the final GPT, still at toy size: 32-dimensional embeddings, 8 characters of context and 42,369 parameters. Four heads of size 8 have exactly as many query, key and value weights as one head of size 32. An extra linear projection after each sub-layer, tried in step 4.8, adds 6,336 parameters but nothing the model can compute, since two linear maps in a row are one linear map.

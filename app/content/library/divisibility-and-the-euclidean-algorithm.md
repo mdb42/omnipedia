@@ -2,7 +2,7 @@
 title: Divisibility and the Euclidean Algorithm
 summary: Divisibility and its basic laws, the greatest common divisor, and Euclid's method of finding it by repeated division, with proofs that it stops and that it is correct. Bezout's identity, that the gcd is a combination of the two numbers, proved through the extended Euclidean algorithm; the integer combinations of two numbers as the multiples of their gcd; relatively prime integers and cancellation; solving linear equations in integers; and Lamé's bound on the number of steps, with Fibonacci numbers as the worst case.
 tags: abstract algebra, number theory, greatest common divisor, Euclidean algorithm, Bezout's identity, proofs
-topic: arithmetic-in-the-integers
+parent: arithmetic-in-the-integers
 ---
 
 For integers $a$ and $b$, not both zero, the Euclidean algorithm finds $\gcd(a, b)$ as the last nonzero remainder of repeated division. It is correct because $a = bq + r$ gives the pairs $a, b$ and $b, r$ the same common divisors. By Lamé's bound it needs at most five times as many divisions as the smaller number has decimal digits, and consecutive Fibonacci numbers are the worst case. Run backwards, it gives Bezout's identity $\gcd(a, b) = au + bv$, here $91 = 1729 \cdot (-4) + 1001 \cdot 7$ after five divisions. Consequences proved here: the combinations of $a$ and $b$ are exactly the multiples of the gcd; every common divisor divides the gcd; if $a \mid bc$ and $\gcd(a, b) = 1$ then $a \mid c$; and $ax + by = c$ has integer solutions exactly when $\gcd(a, b) \mid c$.

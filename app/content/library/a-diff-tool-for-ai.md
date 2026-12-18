@@ -2,7 +2,7 @@
 title: A “diff” tool for AI: Finding behavioral differences in new models
 summary: Jiralerspong and Bricken adapt crosscoders, a dictionary-learning method from interpretability, to compare two language models with different architectures, add a design (the Dedicated Feature Crosscoder) that sets aside features belonging to only one model, and use it to find and steer features such as Chinese Communist Party alignment in Qwen3-8B and DeepSeek-R1-0528-Qwen3-8B, American exceptionalism in Llama-3.1-8B-Instruct, and copyright refusal in GPT-OSS-20B.
 tags: model diffing, interpretability, crosscoders, evaluation, steering
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-13
 authors: Thomas Jiralerspong, Trenton Bricken (Anthropic)
 source: https://www.anthropic.com/research/diff-tool

@@ -2,7 +2,7 @@
 title: Intersecting Postings Lists
 summary: The core algorithms of query processing. The linear merge for AND traced pointer by pointer, with an interactive stepper, the corresponding merges for OR and AND NOT, why OR NOT is expensive, exact comparison counts, several lists intersected shortest first or all at once, and intersection by binary and galloping search when one list is much shorter, with a measured comparison of the three and a lower bound on the comparisons any method needs. Worked problems on AND NOT, OR NOT and arbitrary Boolean formulas.
 tags: information retrieval, Boolean retrieval, algorithms, query processing
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 This article gives the algorithms that answer AND, OR and AND NOT queries on sorted postings lists of lengths $x \le y$, with proved costs. The linear merge makes between $\min(x, y)$ and $x + y - 1$ docID comparisons. Galloping search into the longer list makes at most $2x \log_2(1 + y/x) + 3x$. No method that only compares docIDs can use fewer than $\log_3 \binom{y}{x} \ge x \log_3(y/x)$ comparisons in the worst case. In a measured experiment with $x = 100$ random docIDs, galloping beat the merge once the long list was about 3 times the length of the short one. A NOT that cannot be evaluated as part of an AND NOT costs time proportional to the collection size.

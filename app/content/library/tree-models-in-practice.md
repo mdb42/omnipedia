@@ -3,7 +3,7 @@ title: Tree Models in Practice
 summary: Decision trees and random forests as applied methods. A tree as a sequence of threshold questions that cuts the inputs into rectangles; regression trees with the residual-sum-of-squares criterion and cost-complexity pruning chosen by cross-validation; classification trees with the Gini index and entropy; and random forests, where averaging decorrelated trees removes most of a tree's variance. Worked on breast cancer biopsies, the diabetes study, the Challenger flights, three wine cultivars and Friedman's synthetic regression problem.
 tags: data science, decision trees, regression trees, classification trees, random forests, CART, pruning, Gini index, entropy, bagging, out-of-bag error, variable importance
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 A decision tree predicts by asking a short sequence of yes-or-no questions about the inputs, such as "is the worst radius of the cell nuclei at most 16.8?", and answering with the average or the majority class of the training cases that gave the same answers. Trees are easy to read, handle numbers and categories alike, and need no scaling of the inputs. They are also unstable, and the strongest methods for tabular data average many of them. This unit covers how a single tree is grown, judged and pruned, and how a random forest turns many unstable trees into a stable predictor.

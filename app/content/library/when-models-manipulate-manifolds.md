@@ -2,7 +2,7 @@
 title: When Models Manipulate Manifolds: The Geometry of a Counting Task
 summary: A Transformer Circuits case study of how Claude 3.5 Haiku decides where to break lines in fixed-width text; the authors find character counts represented on curved low-dimensional manifolds tiled by families of sparse features, attention heads that rotate one count against another to sense the line boundary, an arrangement that makes the break decision close to linearly separable, and inserted character pairs such as "@@" that distract the counting heads and disrupt the prediction.
 tags: interpretability, feature manifolds, attention heads, attribution graphs, Claude 3.5 Haiku, geometry
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-21
 authors: Wes Gurnee, Emmanuel Ameisen, Isaac Kauvar et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/linebreaks/index.html

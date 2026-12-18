@@ -2,7 +2,7 @@
 title: Computer Vision
 summary: How programs extract information from images. Images as arrays of numbers and the main vision tasks, why a plain network suits images poorly, convolution worked by hand on a handwritten 7 with ReLU and max pooling, convolutional networks from LeNet-5 to AlexNet, MNIST, ImageNet and what its benchmark did and did not measure, a seeded experiment in which shifting test digits by one pixel costs logistic regression 54 points of accuracy and a small convolutional network 37, and the shortcuts and biases that limit vision models in practice. Worked problems on equivariance, why pooling is only partly invariant, and training on shifted digits.
 tags: data science, computer vision, convolutional neural networks, convolution, image classification, ImageNet, deep learning
-topic: artificial-intelligence-in-data-science
+parent: artificial-intelligence-in-data-science
 ---
 
 Convolution slides a small kernel of weights across an image, $F_{ij} = \sum_{u,v} K_{uv} X_{i+u,\,j+v}$; with the same weights at every position it is equivariant to shifts up to the image border, and $2 \times 2$ max pooling adds only partial invariance. In a seeded experiment on scikit-learn's 8 by 8 digits (30 random half splits, medians), logistic regression, a 64-unit MLP and an 810-parameter convolutional network score 0.961, 0.971 and 0.973 on test digits as drawn, but shifting them one pixel cuts accuracy to 0.422, 0.454 and 0.601. Training on shifted copies raises the network to 0.923 on shifted digits. The article also covers MNIST, ImageNet and AlexNet (15.3% top-5 error in 2012), and shortcut learning and unequal error rates across groups, which aggregate test accuracy does not reveal.

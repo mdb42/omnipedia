@@ -3,7 +3,7 @@ title: Congruence in Polynomial Rings and Field Extensions
 summary: The sixth unit of a rings-first abstract algebra course. Congruence modulo a polynomial, its classes and their arithmetic, proved in parallel with congruence modulo n; the ring F[x]/(p(x)), with the complex numbers and Q(sqrt 2) as examples; the theorem that it is a field exactly when p(x) is irreducible; Kronecker's theorem that every polynomial has a root in some extension field; and finite fields, with the nine-element field built twice and the 256-element field used in AES.
 tags: abstract algebra, polynomials, congruence, quotient rings, fields, finite fields, extension fields, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 The squares in $\mathbb{Z}_3$ are 0, 1 and 1, so 2 has no square root there. The reals had the same problem with $-1$, and the complex numbers solved it. Can $\mathbb{Z}_3$ be enlarged in the same way? This unit answers yes, by a method that works for every field and every polynomial.

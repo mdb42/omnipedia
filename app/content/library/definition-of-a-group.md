@@ -2,7 +2,7 @@
 title: Groups: Definition and First Examples
 summary: The definition of a group, a set with one associative operation, an identity and inverses, and the first catalog of examples. Every ring is a group under addition, and the units of a ring with identity form a group under multiplication, which gives the integers modulo n, the units U(n), the Gaussian units and the invertible matrices; the bijections of a set form a group under composition, which gives permutations and symmetries; roots of unity, a group built from a new operation on the reals, Cayley tables, direct products, the order of an element, and systems that fail to be groups.
 tags: abstract algebra, groups, group axioms, abelian groups, groups of units, permutations, symmetry, Cayley tables, direct products, proofs
-topic: groups
+parent: groups
 ---
 
 A group is a set with an operation that is closed and associative, with a two-sided identity and two-sided inverses; the identity and each inverse are unique. Every ring is an abelian group under addition. The units of a ring with identity form a group under multiplication, such as $U(n)$ of order $\varphi(n)$ and $GL_2(\mathbb{R})$, and the nonzero classes of $\mathbb{Z}_n$ form a group exactly when $n$ is prime. The bijections of a nonempty set form the group $\mathrm{Sym}(X)$, and every symmetry group lies inside one. The roots of unity, the velocity rule $x * y = (x + y)/(1 + xy)$ on $(-1, 1)$ and direct products are groups too. The article defines Cayley tables and the order of an element, and shows which axiom fails in five non-groups.

@@ -2,7 +2,7 @@
 title: Implementing Evaluation Measures
 summary: Computing retrieval measures in practice. The TREC formats for relevance judgments and system runs, a tested Python implementation of precision, recall, average precision, reciprocal rank, and nDCG, the details implementations get wrong, worked cases where trec_eval and textbook definitions disagree (ties, interpolation, unjudged documents, missing topics), and the standard tools trec_eval, pytrec_eval, and ir_measures.
 tags: information retrieval, evaluation, implementation, Python
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 A 73-line Python implementation of precision and recall at $k$, average precision, reciprocal rank and nDCG reproduces this topic's hand calculations: AP 0.522 and 0.425 on the two worked queries, MAP 0.474, MRR 0.75, and nDCG 0.961 on the graded example. It averages over every topic in the qrels, divides AP by all relevant documents, counts unjudged documents as nonrelevant, and builds nDCG's ideal ranking from all judged documents. Correct code can still disagree with trec_eval. Its tie-break, by identifier descending as strings, gives a four-document tie an AP of 0.700 where the intended order gives 1.000, and changes 179 of the BIM's 225 Cranfield queries. Interpolation, unjudged documents and missing topics each admit two conventions.

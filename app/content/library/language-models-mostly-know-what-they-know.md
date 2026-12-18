@@ -2,7 +2,7 @@
 title: Language Models (Mostly) Know What They Know
 summary: Kadavath and colleagues show that large pretrained language models give calibrated probabilities on multiple-choice and true/false questions in the right format, can judge whether their own sampled answers are correct, and can be fine-tuned to predict whether they know the answer to a question, with partial generalization to new tasks and poor calibration outside the training distribution.
 tags: honesty, calibration, self-evaluation, self-knowledge, p(ik), alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-07-11
 authors: Saurav Kadavath et al.
 source: https://www.anthropic.com/research/language-models-mostly-know-what-they-know

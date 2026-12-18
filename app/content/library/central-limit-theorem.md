@@ -2,7 +2,7 @@
 title: The Central Limit Theorem
 summary: Why sample means are approximately normal whatever the shape of the population, and how far to trust it. The Lindeberg–Lévy theorem stated and read carefully; exact distributions of exponential means; how fast the approximation works, with the skewness of a mean proved to fall as one over root n, and NHANES blood pressure against the far more skewed C-reactive protein; the Berry–Esseen bound; and failures under infinite variance (Cauchy, Pareto) and dependence. The proofs are in a companion article. Worked problems on albumin means, exponential means, C-reactive protein and correlated observations.
 tags: statistics, biostatistics, central limit theorem, sampling distribution, normal approximation, Berry–Esseen theorem, Cauchy distribution, heavy tails, C-reactive protein, NHANES
-topic: sampling-distributions
+parent: sampling-distributions
 ---
 
 The central limit theorem (Lindeberg–Lévy) says that for independent observations with one distribution of mean $\mu$ and finite variance $\sigma^2$, $P\big((\bar{X}_n - \mu)/(\sigma/\sqrt{n}) \le z\big) \to \Phi(z)$ for every $z$, whatever the population's shape. It concerns the mean, not the data, and names no sample size. This article proves that the skewness of a mean is $\gamma/\sqrt{n}$: bringing it to 0.2 takes 27 NHANES blood pressures ($\gamma = 1.04$) but about 1,557 C-reactive protein values ($\gamma = 7.9$). For exponential means the largest error is about $0.133/\sqrt{n}$, and one-sided tails converge more slowly than two-sided ones. The Berry–Esseen bound, with $C < 0.4748$, guarantees the $1/\sqrt{n}$ rate. It fails under infinite variance (Cauchy means stay Cauchy) or a shared component, and correlation changes the standard error.

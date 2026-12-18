@@ -2,7 +2,7 @@
 title: Multi-Objective Evolutionary Algorithms
 summary: How evolutionary algorithms came to optimize several objectives at once, from VEGA to NSGA-III. Pareto ranking and fitness sharing, elitist archives (SPEA, SPEA2, PAES), decomposition (MOEA/D), indicator-based selection (IBEA, SMS-EMOA), and why many objectives need reference points, with a computed demonstration of how dominance loses its grip as objectives are added.
 tags: evolutionary computation, multi-objective optimization, Pareto dominance, survey
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 Multi-objective evolutionary algorithms, from VEGA (1985) to NSGA-III (2014), differ in how they turn vectors of objectives into fitness, keep the population spread, and protect elite solutions, and their rules discard different members of the same front. In 30 seeded runs each on ZDT1 and ZDT2, with a population of 20 and 1,000 generations, NSGA-II spaced its points least evenly. MOEA/D's spread followed its weight vectors. IBEA converged furthest (median GD about $4 \times 10^{-5}$) but did not protect the extremes. One budget and two easy problems do not rank the algorithms in general. With more objectives, dominance loses its grip: the non-dominated share of 100 uniformly random points rises from 0.05 with two objectives to 0.94 with ten. NSGA-III responds by steering selection with reference points.

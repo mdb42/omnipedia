@@ -2,7 +2,7 @@
 title: K-means in Practice
 summary: The decisions k-means leaves to its user. Choosing starting centroids, restarts, and k-means++, naming the clusters with centroid and differential labels, choosing the number of clusters, scaling features, and spherical k-means for text, with experiments on Reuters news stories that show what each choice changes.
 tags: information retrieval, clustering, k-means, experiments
-topic: text-clustering
+parent: text-clustering
 ---
 
 On 7,487 Reuters stories in six categories, clustered with $K = 6$, the choices k-means leaves to its user change the result more than the algorithm does. Ten random starts gave RSS within about one percent of each other but purity from 0.703 to 0.803. Over 30 seeds, k-means++ did not lower RSS (median 6,571 against 6,559 for random seeds) but raised median NMI from 0.459 to 0.486. Keeping the best of five runs lowered RSS and also lowered NMI, and across 300 runs RSS and NMI were positively correlated (Spearman's $\rho = 0.30$). Neither the RSS curve nor AIC with variance 1 points to six clusters. Spherical k-means had the higher NMI in 27 of 30 paired starts. Features in different units need standardizing.

@@ -3,7 +3,7 @@ title: Text Embeddings and Dense Retrieval
 summary: A unit on representing text as dense vectors and retrieving by the nearest vector. Word vectors and what skip-gram computes, the measures that compare vectors, encoders that turn a passage into one vector, contrastive training, the dense passage retriever, hard negatives and distillation, the limits of a single vector, and how embedding models are evaluated. Each article says what it proves, what it cites and what its experiment measured.
 tags: information retrieval, dense retrieval, embeddings, word vectors, bi-encoder, contrastive learning
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 A search engine built on term matching cannot find a passage that answers a query in other words. The course met that limit several times. It appeared as the term independence of the [[vector-space-model|vector space model]], whose [[vector-space-model-limits|last article]] names it the model's central weakness; as the vocabulary mismatch that [[query-expansion|query expansion]] works around; and as the stated limits of [[how-this-search-works|this site's own search engine]]. This unit is about the representation that removes the limit at its source. A text becomes a **dense vector**, a few hundred real numbers with no component tied to any one term, produced by a trained function called an encoder. Texts with related meanings receive nearby vectors, and retrieval becomes a search for the vectors nearest the query's.

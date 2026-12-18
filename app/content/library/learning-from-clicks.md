@@ -2,7 +2,7 @@
 title: Learning from Clicks
 summary: Training and evaluating a ranker from logged clicks when users see the top of the list far more often than the bottom. The examination hypothesis and the position-based model, why counting clicks rewards the ranker that collected them, inverse propensity weighting with the proof that the weighted loss is unbiased and its variance, estimating the propensities by swapping results, what click noise does, and a simulation over the Cranfield judgments in which the naive estimate ranks the seventh-best of eight rankers third and the weighted estimate recovers the truth. Four worked problems compute the estimators exactly on small cases.
 tags: information retrieval, learning to rank, clicks, position bias, inverse propensity weighting, counterfactual learning
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 Under the position-based model, where rank $r$ is examined with probability $p_r$ and an examined result is clicked exactly when relevant, a click count discounts each relevant document by the production ranker's placement of it; with $p_r = 1/r$ every production ranker grades its own lists at the number of relevant documents. Dividing each click by its propensity (Joachims, Swaminathan and Schnabel, 2017) gives an unbiased estimate whenever relevant documents have positive propensity, with variance growing as $1/p_r$. Swapping rank 1 with rank $r$ measures $p_r/p_1$. In a simulation over the Cranfield judgments, the naive estimate rated the seventh-best of eight rankers third, and a ranker trained on weighted clicks matched one trained on the judgments (median MAP 0.305 against 0.306).

@@ -2,7 +2,7 @@
 title: In-context Learning and Induction Heads
 summary: Olsson et al. track 34 transformers through training and find that, in every model with more than one layer, induction heads form in the same narrow window in which in-context learning abruptly improves; with co-occurrence, an architecture change, ablations, examples and mechanistic reasoning they build an explicitly indirect case that induction heads may be the main mechanism of in-context learning.
 tags: interpretability, mechanistic interpretability, induction heads, in-context learning, phase change, training dynamics
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-03-08
 authors: Catherine Olsson, Nelson Elhage, Neel Nanda, Nicholas Joseph et al. (Anthropic)
 source: https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html

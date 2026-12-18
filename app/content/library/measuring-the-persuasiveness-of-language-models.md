@@ -2,7 +2,7 @@
 title: Measuring the Persuasiveness of Language Models
 summary: Measures how far a single 250-word argument moves people's stated support for claims on 28 less-polarized policy topics, comparing arguments by people with arguments by five Claude models; within each model class newer generations scored higher on average, though no step between adjacent generations was statistically significant, and Claude 3 Opus was not statistically distinguishable from the human writers.
 tags: persuasion, human evaluation, model scale, societal impacts, misinformation
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-04-09
 authors: Esin Durmus et al.
 source: https://www.anthropic.com/research/measuring-model-persuasiveness

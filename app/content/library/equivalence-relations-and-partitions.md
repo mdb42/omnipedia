@@ -2,7 +2,7 @@
 title: Equivalence Relations and Partitions
 summary: How mathematics makes "treat these as the same" precise. Relations and the reflexive, symmetric and transitive properties, relations that have only two of them, equivalence classes and the proof that they split a set into disjoint pieces, the matching between equivalence relations and partitions, functions that sort a set, the rational numbers built as classes of pairs of integers, and what it means for a definition on classes to be well defined.
 tags: abstract algebra, equivalence relations, partitions, sets, rational numbers, proofs
-topic: congruence-and-modular-arithmetic
+parent: congruence-and-modular-arithmetic
 ---
 
 An equivalence relation is reflexive, symmetric and transitive, and none of the three properties follows from the other two: on the integers, $a \le b$, $\lvert a - b \rvert \le 1$ and $ab > 0$ each have exactly two. This article proves that the classes of an equivalence relation partition the set, that $a \sim b$ exactly when $[a] = [b]$, and that every partition comes from exactly one equivalence relation. On a four-element set, 15 of the 65,536 relations are equivalence relations, matching its 15 partitions. The rational numbers are built as classes of integer pairs $(a, b)$ with $b \neq 0$ under $ad = bc$, each class holding exactly one pair in lowest terms with $b > 0$. A rule on classes defines something only if it is well defined: fraction arithmetic is, "the numerator" is not.

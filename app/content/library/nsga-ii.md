@@ -2,7 +2,7 @@
 title: NSGA-II
 summary: The elitist non-dominated sorting genetic algorithm of Deb, Pratap, Agarwal and Meyarivan (2002), specified completely. Fast non-dominated sorting, crowding distance, the crowded-comparison operator, survivor selection from parents and offspring, and constrained domination, with a worked example and a 30-run experiment on ZDT1, ZDT2 and ZDT3 compared with the paper's results.
 tags: evolutionary computation, multi-objective optimization, NSGA-II, genetic algorithms, Pareto dominance
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 NSGA-II (Deb, Pratap, Agarwal and Meyarivan, 2002) selects by rank, from a fast non-dominated sort costing $O(MN^2)$ for $M$ objectives and population size $N$, and within a rank by crowding distance, always keeping each front's extremes. Survivors are chosen from parents and offspring together, so a non-dominated solution is never displaced by a dominated one, though crowding can drop non-dominated solutions when the first front overflows. With the paper's settings ($N = 100$, 250 generations, $\eta_c = \eta_m = 20$), 30 seeded runs of our implementation with the reference operators reached median generational distances of 0.00124, 0.00114 and 0.00051 on ZDT1, ZDT2 and ZDT3. Runs with textbook SBX, which never exchanges values between the two children, were still at 0.15 to 0.28 after 250 generations.

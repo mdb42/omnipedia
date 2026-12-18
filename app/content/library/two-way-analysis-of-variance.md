@@ -2,7 +2,7 @@
 title: Two-Way Analysis of Variance
 summary: The analysis of variance as a regression on indicator variables, and its extension to two factors and their interaction. The two-way model and its assumptions; the partition of the total sum of squares of a layout with equal cell sizes, proved; the three F tests proved from projections of a normal vector, with their expected mean squares; an example on NHANES blood pressures by age group and sex computed term by term; the interaction the sample missed and the power the test had to find it; the error rates when the assumptions fail. Worked problems on a 2 x 2 layout by hand, additivity, the one-way analysis compared and a sample size for the interaction.
 tags: statistics, biostatistics, hypothesis testing, analysis of variance, two-way ANOVA, interaction, indicator variables, regression, sums of squares, NHANES
-topic: analysis-of-variance
+parent: analysis-of-variance
 ---
 
 With $r$ observations in each of the $ab$ cells of a two-factor layout, the total sum of squares splits exactly into parts for each factor, their interaction and within cells. The parts are perpendicular projections of the data, so for normal errors with a common variance each $F$ ratio has the $F$ distribution under its own null hypothesis, whatever the other effects. On 5 NHANES adults per age-by-sex cell, age group is significant ($F = 7.827$, $p = 0.0005$); sex ($p = 0.284$) and the interaction are not, though the population has an interaction that this design detects with probability 0.11. With equal cells, error rates stayed within one percentage point of 0.05 when cell variances differed fivefold; unequal cells break the partition.

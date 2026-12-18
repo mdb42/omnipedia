@@ -3,7 +3,7 @@ title: Introduction to Data Science
 summary: The Data Science unit that orients a reader to the field before any method is taught. Where the field came from, told from sources that can be checked, from Graunt's bills of mortality, Snow's cholera table and Nightingale's army returns to Tukey, Breiman and Donoho; the three kinds of question data answer, with a simulation in which a good predictor gives the wrong sign for an effect; the roles that make up the work, with Bureau of Labor Statistics figures dated and compared across editions; the CRISP-DM lifecycle walked through an NHANES screening project, from 9,254 participants to a monitored test; and the obligations that come with data about people, from re-identification to the proof that calibrated scores give unequal error rates when base rates differ.
 tags: data science, history of statistics, causal inference, careers, CRISP-DM, lifecycle, ethics, privacy, fairness, NHANES
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Data science is the practice of answering questions with data, and most of its methods are older than its name. This unit comes before any of them. It says where the field came from, what kinds of question it can answer, who does the work, how a project runs from a question to a deployed result, and what obligations come with data about people. The articles teach no single method; they set out the frame in which the rest of the [[data-science|Data Science]] collection's methods are used, and they link into the articles that teach each one.

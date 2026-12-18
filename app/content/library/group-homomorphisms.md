@@ -2,7 +2,7 @@
 title: Group Homomorphisms and Isomorphisms
 summary: Maps between groups that respect the operation. Examples from the sign of a permutation, the rotation-or-reflection sign of a dihedral symmetry, reduction modulo n, powers of a fixed element and the vertex permutations of the octagon, and maps that fail; first properties, proved in full; the kernel, a subgroup that decides when a homomorphism is one-to-one; homomorphisms out of a cyclic group and how to count them; isomorphisms and the properties they preserve, used to sort five groups of order 16 and to identify U(32) with Z_2 x Z_8; the classification of cyclic groups as Z and Z_n; and conjugation as an automorphism.
 tags: abstract algebra, groups, homomorphisms, isomorphisms, kernels, cyclic groups, automorphisms, conjugation, proofs
-topic: groups
+parent: groups
 ---
 
 A group homomorphism is a map $f: G \to H$ with $f(ab) = f(a)f(b)$, and this article proves what that one condition forces. It sends the identity to the identity, inverses to inverses and powers to powers; its image is a subgroup, and $\lvert f(a) \rvert$ divides $\lvert a \rvert$. Its kernel $\{a : f(a) = e_H\}$ is a subgroup, $f(a) = f(b)$ exactly when $a^{-1}b$ lies in it, and $f$ is one-to-one exactly when the kernel is $\{e_G\}$. The homomorphisms $\mathbb{Z}_n \to H$ correspond to the elements $h$ with $h^n = e_H$. An isomorphism preserves order, commutativity, element orders, being cyclic, the subgroups and the center. Equal invariants never prove groups isomorphic: $U(32) \cong \mathbb{Z}_2 \times \mathbb{Z}_8$ needs the explicit map $(i, j) \mapsto (-1)^i 3^j$. Every cyclic group is isomorphic to $\mathbb{Z}$ or $\mathbb{Z}_n$, and conjugation $x \mapsto cxc^{-1}$ is an automorphism.

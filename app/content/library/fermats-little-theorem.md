@@ -2,7 +2,7 @@
 title: Fermat's Little Theorem
 summary: Powers modulo a prime. Fermat's little theorem with the proof that multiplying by a unit rearranges the units, the form a^p = a for every integer, reducing exponents modulo p - 1, inverses as powers, the order of an element, square roots of -1, Euler's theorem for any modulus, combining congruences for relatively prime moduli, phi(pq), and the theorem as a primality test, with pseudoprimes, Carmichael numbers such as 1729, Korselt's criterion, and the strong test that repairs it, with worked problems from the course's assignment.
 tags: abstract algebra, number theory, modular arithmetic, Fermat's little theorem, Euler's theorem, primality testing, Carmichael numbers, proofs
-topic: public-key-cryptography
+parent: public-key-cryptography
 ---
 
 If $p$ is prime and $p \nmid a$, then $a^{p-1} \equiv 1 \pmod p$ (Fermat's little theorem), and $a^p \equiv a \pmod p$ for every integer $a$. If $n \ge 2$ and $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod n$ (Euler's theorem). Both follow from one lemma: multiplying by a unit rearranges the units. The article also proves that exponents reduce modulo $p - 1$, that $a^{-1} = a^{p-2}$ in $\mathbb{Z}_p$, that orders divide $p - 1$, that $\varphi(pq) = (p - 1)(q - 1)$, and that congruences modulo relatively prime moduli combine. Read backwards, the theorem is a fast test for compositeness. Carmichael numbers such as 561 and 1729 pass it for every base prime to them, as one direction of Korselt's criterion proves. The strong test catches them: by a theorem of Rabin and of Monier, no odd composite passes it for more than a quarter of the bases.

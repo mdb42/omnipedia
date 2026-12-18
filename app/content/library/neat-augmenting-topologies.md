@@ -2,7 +2,7 @@
 title: NEAT: NeuroEvolution of Augmenting Topologies
 summary: Stanley and Miikkulainen's method for evolving the structure and the weights of neural networks together. Node and connection genes, historical markings and crossover by innovation number with the paper's own example worked through, speciation in brief, growth from minimal networks, the paper's XOR, pole-balancing and ablation results checked against the paper, and a from-scratch reimplementation run on XOR over 100 seeds and compared honestly with the published figures.
 tags: evolutionary computation, neuroevolution, NEAT, neural networks, speciation
-topic: neuroevolution
+parent: neuroevolution
 ---
 
 NEAT (Stanley and Miikkulainen, 2002) evolves a network's structure and weights together with three components: innovation numbers, which line up genomes of different shapes for crossover by one merge of sorted lists; speciation by the compatibility distance $\delta = c_1 E/N + c_2 D/N + c_3 \bar{W}$, which protects new structure; and growth from networks with no hidden nodes. The paper solved XOR in all 100 runs (mean 4,755 evaluations) and double pole balancing with velocities in 3,600, and each ablated version did significantly worse. Our reimplementation solved XOR in 99 of 100 seeds, more slowly (median 8,845 evaluations); its slow runs stalled on a fitness-9 plateau. On XOR, where the right topology is easy to guess, a fixed 2-2-1 network was about 16 times faster in the median.

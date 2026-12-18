@@ -2,7 +2,7 @@
 title: Entropy
 summary: Shannon's measure of the uncertainty of a random variable, with every property proved. Surprisal and its average, bits and nats, the bounds 0 and the logarithm of the alphabet size, joint and conditional entropy, the chain rule, why conditioning lowers entropy only on average, entropy of a function and the grouping identity, concavity, and a full proof of Shannon's theorem that three requirements leave no other formula. The running example is the character sequence of the Tiny Shakespeare text, where a plug-in estimate is also shown failing on shuffled text. Worked problems on Shannon's three-outcome decomposition, the binary entropy function, the geometric distribution and three consecutive characters.
 tags: statistics, information theory, entropy, Shannon entropy, surprisal, conditional entropy, chain rule, bits and nats, proofs
-topic: information-theory
+parent: information-theory
 ---
 
 The entropy of a discrete random variable, $H(X) = -\sum_x p(x)\log p(x)$, is its expected surprisal, in bits (base 2) or nats (base $e$). This article proves, for finite alphabets, that $0 \le H(X) \le \log n$ on $n$ outcomes, the chain rule $H(X, Y) = H(X) + H(Y \mid X)$, and that conditioning lowers entropy on average, though one observation can raise it. It also proves subadditivity, $H(g(X)) \le H(X)$, grouping, concavity, and Shannon's theorem that continuity, monotonicity and grouping force the formula up to a constant. On the Tiny Shakespeare text a character has 4.7794 bits, against $\log_2 65 = 6.0224$, and 3.5383 bits given the previous one. On 30 shuffles the plug-in estimate from counts holds for pairs but is biased down severely from four-character blocks on.

@@ -2,7 +2,7 @@
 title: Introduction to Ensemble Models
 summary: Why a combination of models can predict better than its members, and when it cannot. Majority votes of independent classifiers computed from the binomial distribution, what correlation between voters does to them, why five decision stumps on breast cancer data vote worse than their best member and how weighting the votes repairs it, the ambiguity decomposition for averaged regression models derived and checked on the diabetes study, where diversity comes from, and an overview of bagging, boosting and stacking.
 tags: data science, ensembles, majority vote, model averaging, diversity, bagging, boosting, stacking
-topic: ensemble-techniques
+parent: ensemble-techniques
 ---
 
 A majority vote of $B$ classifiers with independent errors, each right with probability $p$, is right with probability $\Pr(\text{Bin}(B, p) > B/2)$. This rises toward 1 as voters are added when $p > 1/2$ and falls toward 0 when $p < 1/2$. If all voters copy one shared vote on a fraction $\rho$ of cases, a correlation of $\rho$, the accuracy cannot exceed $\rho p + 1 - \rho$. For averaged regression predictions the ambiguity decomposition is exact: the average's squared error is the members' average squared error minus their spread around the average. An ensemble therefore beats its best member only when the members disagree by more than they differ in accuracy. On the diabetes study, averaging least squares and 20-nearest neighbors beats both (test MSE 3,008.0); adding a depth-3 tree does not.

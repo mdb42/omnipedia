@@ -2,7 +2,7 @@
 title: Relevance Feedback
 summary: Improving a query from the searcher's judgments of initial results. Rocchio's vector-space method drawn in two dimensions, Ide's variants, probabilistic reweighting with the Robertson–Spärck Jones weight worked on a real query, choosing expansion terms by offer weight, evaluating on the residual collection, experiments on the Cranfield collection, and why explicit feedback is rarely used. The Rocchio formula derived as the practical form of the optimal query, the difference of centroids. Worked problems from the course text's chapter 9 and on query 180.
 tags: information retrieval, relevance feedback, query expansion, probabilistic models
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Relevance feedback rebuilds a query from the searcher's judgments of the first results. Rocchio's formula moves a vector-space query toward the centroid of the judged relevant documents and away from that of the nonrelevant ones; it is the practical form of the optimal query, proved to be the difference of the two centroids. The Robertson–Spärck Jones weight is the BIM's term weight with both probabilities estimated from the judged counts. Judging the top 10 of each of Cranfield's 225 queries and scoring on the residual collection, one round raised residual MAP in every method tried: BM25 from 0.115 to 0.157 by RSJ reweighting and to 0.204 with ten offer-weight terms added, TF-IDF from 0.114 to 0.258 by Rocchio. Expansion gains more than reweighting.

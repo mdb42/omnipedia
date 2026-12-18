@@ -2,7 +2,7 @@
 title: Forecasting rare language model behaviors
 summary: Jones, Tong and colleagues forecast how often an undesired behavior will appear at deployment scale from evaluations up to three orders of magnitude smaller, by measuring each query's probability of eliciting the behavior and extrapolating the largest of these with an extreme-value (Gumbel-tail) fit; on most measures the forecasts beat a log-normal baseline for dangerous-information misuse (measured by the probability of a fixed answer or keyword) and for multiple-choice misaligned answers under varied system prompts, though misuse forecasts of the riskiest query still miss by 1.7 orders of magnitude on average; the forecasts also help allocate compute in automated red-teaming.
 tags: evaluation, rare behaviors, forecasting, extreme value theory, red teaming, misuse
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-25
 authors: Erik Jones, Meg Tong et al.
 source: https://arxiv.org/abs/2502.16797

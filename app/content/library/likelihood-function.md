@@ -2,7 +2,7 @@
 title: The Likelihood Function
 summary: What a likelihood is and what it is not. The probability of the observed data read as a function of the parameter, for binomial, Poisson and normal data; why only ratios of likelihoods carry meaning, proved for sampling plans, for changes of parameter and for changes of measurement scale; the log-likelihood, likelihood intervals and the profile likelihood; and the forms the likelihood takes for classifiers and language models. Worked problems on the Prussian horse-kick deaths, two samples combined, the odds scale and a uniform model.
 tags: statistics, likelihood, log-likelihood, likelihood ratio, likelihood interval, profile likelihood, binomial distribution, Poisson distribution, normal distribution, NHANES
-topic: likelihood-and-estimation
+parent: likelihood-and-estimation
 ---
 
 The likelihood $L(\theta) = f(\mathbf{x}; \theta)$ is the probability of the observed data read as a function of the parameter. It is not a probability distribution for $\theta$: only its ratios carry meaning, and this article proves them unchanged by constant factors (the sampling plan), by a one-to-one change of parameter and by a monotone change of scale; areas under it change with the scale. For 10 hypertensive adults in 40 from NHANES, $p = 0.25$ is best supported, the 1/8 interval is (0.130, 0.403), and the cutoff 0.1465, approximately 95% in large samples, gives (0.134, 0.397). The page covers binomial, Poisson and normal data, the profile likelihood of a normal mean, and the chain form classifiers and language models use, and proves that the expected log-likelihood is largest at the true value.

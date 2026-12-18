@@ -2,7 +2,7 @@
 title: Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data
 summary: Cloud, Le et al. fine-tune a student model on number sequences, code or math reasoning written by a teacher that was prompted or fine-tuned to have a trait, with every trace of the trait filtered out, and find that the student picks up the trait (a stated animal preference, or broad misalignment) when teacher and student share the same initialization, and not reliably otherwise; a theorem and an MNIST experiment support the shared-initialization account. The peer-reviewed version (Nature, April 2026) adds runs, open-weight replications that are weaker and less consistent than in GPT-4.1 models, and ablations on initialization.
 tags: subliminal learning, distillation, data filtering, synthetic data, emergent misalignment, model organisms, generalization
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-22
 authors: Alex Cloud, Minh Le et al. (Anthropic Fellows Program, Truthful AI, Warsaw University of Technology, Alignment Research Center, Anthropic, UC Berkeley)
 source: https://alignment.anthropic.com/2025/subliminal-learning/

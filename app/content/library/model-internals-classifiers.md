@@ -2,7 +2,7 @@
 title: Cost-Effective Constitutional Classifiers via Representation Re-use
 summary: Cunningham, Peng, Wei et al. test cheaper jailbreak classifiers that reuse the guarded model's own computation, linear probes on its activations and a copy of the model with only its final layer retrained, against dedicated classifiers from the Claude 3 Sonnet family on bioweapons prompts; the retrained final layer roughly matches a dedicated classifier with a quarter of the policy model's parameters, a token-wise probe outperforms one with 2% at negligible cost, and both work as cheap first stages of a two-stage cascade, though none was tested against adaptive attacks.
 tags: classifiers, jailbreaks, linear probes, cascades, monitoring cost, constitutional classifiers, CBRN
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-30
 authors: Hoagy Cunningham et al.
 source: https://alignment.anthropic.com/2025/cheap-monitors/

@@ -2,7 +2,7 @@
 title: Selection Pressure and Premature Convergence
 summary: How strongly a selection scheme favors the best individuals, and what happens when it favors them too much. Fitness-proportional selection and its scaling problems, stochastic universal sampling, ranking, tournament and truncation selection, takeover time and selection intensity measured against theory, elitism, and the niching methods that keep a population diverse.
 tags: evolutionary computation, genetic algorithms, selection, diversity, niching
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 Fitness-proportional selection raises mean fitness by $\sigma^2/\bar{f}$, so its pressure depends on fitness values: adding 100 to fitness values 1 to 4 flattens the expected copies from 0.4 to 1.6 into 0.985 to 1.015. Ranking, tournament and truncation selection depend only on order and are unaffected. Takeover time grows as $O(\log n)$ for ranking and tournaments but $O(n \log n)$ for proportional selection (Goldberg and Deb, 1991). With $n = 100$ and 30 seeds, binary tournament took over in a median of 9 generations and proportional selection with SUS in 397.5; with independent spins the best was lost in 17 of 30 runs. Selection intensity matches Blickle and Thiele's theory, but loss of diversity under independent draws exceeds it (43% against 25% for binary tournament). Elitism and niching counter these losses.

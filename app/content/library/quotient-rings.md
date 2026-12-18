@@ -2,7 +2,7 @@
 title: Congruence Modulo an Ideal and Quotient Rings
 summary: Working modulo any ideal of any ring. Congruence modulo an ideal as an equivalence relation that respects sums and products, its classes as cosets a + I, and the quotient ring R/I with its natural homomorphism, which include Z_n and F[x]/(p(x)) as special cases. A quotient of Z[x] computed by hand, a field with 25 elements beside a ring of the same size with zero divisors; prime ideals, whose quotients are integral domains, and maximal ideals, whose quotients are fields, with the prime and maximal ideals of Z, F[x], Z_n and any principal ideal domain.
 tags: abstract algebra, rings, ideals, quotient rings, cosets, prime ideals, maximal ideals, proofs
-topic: ideals-and-quotient-rings
+parent: ideals-and-quotient-rings
 ---
 
 For an ideal $I$ of a ring $R$, congruence modulo $I$ ($a \equiv b$ when $a - b \in I$) is an equivalence relation that respects sums and products. Its classes, the cosets $a + I$, form the quotient ring $R/I$, and $a \mapsto a + I$ is a homomorphism onto $R/I$ that sends exactly $I$ to 0; $\mathbb{Z}_n$ and $F[x]/(p(x))$ are cases. For $R$ commutative with identity, $R/I$ is an integral domain exactly when $I$ is prime and a field exactly when $I$ is maximal, so every maximal ideal is prime. In a principal ideal domain every nonzero prime ideal is maximal, and in a finite ring every prime ideal is. Computed by hand, $\mathbb{Z}[x]/(5, x^2 - 3)$ is a field with 25 elements, while $\mathbb{Z}[x]/(5, x^2 - 4)$ has 8 zero divisors.

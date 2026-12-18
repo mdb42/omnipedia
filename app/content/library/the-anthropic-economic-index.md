@@ -2,7 +2,7 @@
 title: The Anthropic Economic Index
 summary: Handa, Tamkin and colleagues map Claude.ai conversations to the U.S. Department of Labor's O*NET tasks with the privacy-preserving tool Clio, finding usage concentrated in software and writing tasks, about 36% of occupations with AI use in at least a quarter of their tasks, and, among conversations given a collaboration pattern, 57% augmentative against 43% automative; the post launching the Anthropic Economic Index summarizes the paper and releases its data.
 tags: economic index, labor markets, O*NET, Clio, automation and augmentation, usage data
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-10
 authors: Kunal Handa, Alex Tamkin, Miles McCain et al. (Anthropic)
 source: https://www.anthropic.com/news/the-anthropic-economic-index

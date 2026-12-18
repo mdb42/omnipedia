@@ -2,7 +2,7 @@
 title: Constitutional AI: Harmlessness from AI Feedback
 summary: Trains a harmless but non-evasive assistant with no human labels for harmfulness. A model critiques and revises its own responses against 16 written principles, and a model's choices between pairs of responses, guided by 16 more principles, replace human harmlessness labels in reinforcement learning.
 tags: constitutional ai, rlaif, written principles, preference models, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-12-15
 authors: Yuntao Bai et al.
 source: https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback

@@ -3,7 +3,7 @@ title: Recent Trends and Applications of Evolutionary Computing
 summary: Where evolutionary computation stands now, from quality diversity and language-model-guided program evolution to evolutionary robotics, engineered designs, the unexpected solutions digital evolution finds, and artificial life.
 tags: evolutionary computation, quality diversity, evolutionary robotics, artificial life
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 A robot in a maze is scored by how close it ends to the goal. The corridor that heads straight for the goal is a dead end, and a genetic algorithm that selects on the score fills its population with robots pressed against its wall. The earlier topics in this course treat evolutionary computation as optimization: find the best solution to one fixed problem. This topic covers what it does when the best-looking direction is a trap, when the user wants many good answers instead of one, and when the thing evolved is a program or a robot that has to work in the world.

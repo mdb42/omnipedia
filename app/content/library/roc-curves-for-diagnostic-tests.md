@@ -2,7 +2,7 @@
 title: ROC Curves for Diagnostic Tests
 summary: The trade-off between sensitivity and specificity as the cut-off of a continuous test moves. The empirical ROC curve; the area under it as the probability that a person with the condition scores higher than one without, computed as the Mann-Whitney statistic; its standard error by Hanley and McNeil, by DeLong's method and by the bootstrap; comparing two tests on the same patients; and choosing the cut-off by Youden's index or by expected cost. Worked on HbA1c, BMI and age as screens for a diabetic fasting glucose in NHANES adults.
 tags: statistics, biostatistics, diagnostic tests, ROC curve, AUC, Mann-Whitney, Wilcoxon rank-sum, Youden index, DeLong test, Hanley-McNeil, cut-off, expected cost, diabetes, HbA1c, NHANES
-topic: screening-and-diagnostic-tests
+parent: screening-and-diagnostic-tests
 ---
 
 The ROC curve plots sensitivity against the false positive rate over every cut-off of a continuous test, and its area is proved here to be $P(X > Y) + \tfrac12 P(X = Y)$ for a random case $X$ and non-case $Y$, the Mann–Whitney statistic over $n_1 n_0$. For HbA1c against a fasting glucose of 126 mg/dL or more, in 1,975 undiagnosed NHANES 2017 to 2018 adults, the area is 0.889 (DeLong 95% interval 0.855 to 0.924), against 0.657 for BMI and 0.676 for age on the 1,942 with a BMI. Its precision is set by the 115 cases, and tests on the same people need the paired comparison. Youden's index picks a cut-off of 6.0%; minimum expected cost at this prevalence picks 6.8% for equal costs and 5.5% when a miss costs fifty times as much.

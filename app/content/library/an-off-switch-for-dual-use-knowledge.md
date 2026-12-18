@@ -2,7 +2,7 @@
 title: An off switch for dual-use knowledge
 summary: Anthropic's general-audience post on GRAM, a pretraining method developed by AE Studio with Anthropic that trains each dual-use domain (virology, cybersecurity, nuclear physics, a niche programming language) into a removable module, so that one training run can be configured as if different domains had been filtered out; the post calls the results preliminary and says the method has not been applied to any Claude model.
 tags: pretraining, capability removal, access control, dual use, data filtering, safeguards
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-08
 authors: Anthropic (research by AE Studio in collaboration with Anthropic)
 source: https://www.anthropic.com/research/off-switch-dual-use

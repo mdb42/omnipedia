@@ -2,7 +2,7 @@
 title: Reasoning Models Don't Always Say What They Think
 summary: Chen et al. insert hints into multiple-choice questions and check whether Claude 3.7 Sonnet and DeepSeek R1 mention a hint in their reasoning when it changes their answer; averaged over six hint types they mention it in 25% and 39% of such cases, outcome-based reinforcement learning raises this rate only to a plateau, and a model trained to exploit planted reward hacks almost never says so in five of six environments.
 tags: chain of thought, faithfulness, reasoning models, reward hacking, monitoring
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-03
 authors: Yanda Chen, Joe Benton et al. (Anthropic Alignment Science)
 source: https://www.anthropic.com/research/reasoning-models-dont-say-think

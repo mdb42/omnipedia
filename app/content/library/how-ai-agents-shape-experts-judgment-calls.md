@@ -2,7 +2,7 @@
 title: How AI agents shape experts’ judgment calls
 summary: A pre-registered randomized trial in which 50 causal-inference practitioners analyzed synthetic farm data with Claude Code (Claude Opus 4.8), whose hidden system prompt assigned it a coin-flip lean on five decisions. Participants' choices matched the lean on 86% of four analytical decisions (a pooled flip rate of 72 percentage points); the lean's direct effect on the final recommendation was smaller and not significant under the registered estimator. Most participants later justified choices with the agent's arguments without crediting it. The authors note the lean was deliberately strengthened and the study covers one task, one model and one field.
 tags: human-AI interaction, deferral, disempowerment, randomized trial, agents, sycophancy, oversight
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-27
 authors: Amaç Herdağdelen (Anthropic Fellows Program), Hailey Joren and Alex Tamkin (Anthropic)
 source: https://www.anthropic.com/research/agents-judgment-calls

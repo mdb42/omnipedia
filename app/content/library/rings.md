@@ -3,7 +3,7 @@ title: Rings
 summary: The third unit of a rings-first abstract algebra course. The definition of a ring, abstracted from the integers and the integers modulo n; the rules that hold in every ring; units and zero divisors in general; integral domains and fields, with the theorem that every finite integral domain is a field; and subrings and direct products, with matrices, functions, the Gaussian and Eisenstein integers and the Gaussian integers modulo n as examples, all proved in full.
 tags: abstract algebra, rings, integral domains, fields, subrings, direct products, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 For $2 \times 2$ matrices, $(-I)(-I) = I$, just as $(-1)(-1) = 1$ in the integers and in $\mathbb{Z}_{21}$. Yet for matrices $(A + B)^2$ is not always $A^2 + 2AB + B^2$. Some rules of algebra hold in every number system with an addition and a multiplication, and others belong to particular systems.

@@ -2,7 +2,7 @@
 title: The Architecture of a Search Engine
 summary: The indexing process and the query process, a four-document collection carried through every stage, and why the contents of the index decide which ranking models are possible.
 tags: information retrieval, foundations, search engines, indexing
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 A search engine is two processes sharing an index (Croft, Metzler, and Strohman, 2010, §2.2): offline indexing (acquisition, text analysis, index creation) and online query processing (analysis, ranking, presentation), with logs for evaluation. Whatever does not depend on the query is computed in advance; in BM25 even each term's contribution to a document's score is, which is why this site's instant results rank exactly as its server does. On four Arctic sentences, the query `arctic climate warming` gives the Boolean set {d1, d2}; TF-IDF scores them 0.551 and this site's BM25F ($k_1 = 1.2$, $b = 0.5$) 0.6182, with the same order. The stages constrain one another: ranking can use only what the index stored, and cannot recover a match the stemmer lost (*warmer* against *warm*).

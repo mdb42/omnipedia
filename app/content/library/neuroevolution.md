@@ -3,7 +3,7 @@ title: Neuroevolution
 summary: Evolving neural networks, from fixed-topology weight evolution to NEAT's growing topologies, speciation, CPPNs and HyperNEAT, and evolutionary architecture search.
 tags: evolutionary computation, neuroevolution, neural networks, NEAT
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 XOR is the classic problem a neural network cannot solve without a hidden unit. Given a network with two hidden units, a genetic algorithm finds weights for XOR after a median of 840 evaluations. Asked to start with no hidden units and discover that one is needed, it faces a different problem. This topic is about evolution designing the network itself, its structure as well as its weights, when the only feedback is a score.

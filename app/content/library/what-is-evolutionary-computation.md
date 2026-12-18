@@ -2,7 +2,7 @@
 title: The Evolutionary Algorithm Loop
 summary: What an evolutionary algorithm is. The three kinds of problem it can be applied to, the general scheme of representation, population, parent selection, recombination, mutation, survivor selection and termination, a complete run traced by hand on OneMax, what the loop costs compared with simpler methods, and where it is and is not the right tool.
 tags: evolutionary computation, foundations, evolutionary algorithms, optimization, search
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 An evolutionary algorithm (EA) is an optimizer for problems whose candidates can be scored but not solved for. It repeats parent selection, recombination, mutation and survivor selection over a population (Eiben and Smith, 2015, ch. 3). Selection only chooses among existing candidates and variation is the only source of new ones, so neither works alone. A hand-traced run on 8-bit OneMax (population 4, seed 4) took 20 evaluations. On 50-bit OneMax, in 30 seeded runs with a budget of 100,000 evaluations, random search never succeeded. The $(1+1)$ EA took a median of 411 evaluations, a population EA with $\mu = \lambda = 20$ took 650, and a bit-by-bit method exactly 51. EAs suit black-box, multimodal and structured problems, not ones with exact algorithms or cheap gradients.

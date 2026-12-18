@@ -2,7 +2,7 @@
 title: Inference for Proportions and Means
 summary: The four standard comparisons, one proportion, two proportions, one mean and two means, carried out in scipy and statsmodels on samples from NHANES adults, with the defaults that decide the answer. A proportion test in statsmodels that is a Wald test unless prop_var is set, with a true error rate of 5.4% against 3.6% for the exact test; an interval function that defaults to the Wald interval; Yates's correction on by default in chi2_contingency; ttest_ind pooling variances by default, which rejected a true null 12% of the time with unequal groups; paired data analyzed as independent; and a difference of 1.8 mm Hg that is highly significant and practically small.
 tags: data science, statistics, hypothesis testing, confidence intervals, proportions, t-test, Welch's t-test, paired t-test, chi-squared test, scipy, statsmodels, effect size, NHANES
-topic: probability-and-statistics-in-practice
+parent: probability-and-statistics-in-practice
 ---
 
 On samples from the 5,182 NHANES adults of 2017 to 2018, the defaults of scipy and statsmodels change the answers of the four standard tests. statsmodels' one-sample `proportions_ztest` is a Wald test unless `prop_var` is set: for 53 of 80 against 0.545 it gives $p = 0.0262$, against 0.0348 for the score test and 0.0427 exact, and at $n = 30$, $p_0 = 0.2$ its true Type I error rate is 0.0537 against 0.0361. `proportion_confint` defaults to the Wald interval, and `chi2_contingency` applies Yates's correction (0.0328 becomes 0.0464). Both libraries' `ttest_ind` pool the variances: with a small, more variable group (12 against 36) the pooled test rejected a true null 12.0% of the time and Welch's 5.1% (30 seeds). Ignoring pairing turned $p = 0.0378$ into 0.6650.

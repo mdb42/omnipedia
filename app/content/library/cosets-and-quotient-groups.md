@@ -3,7 +3,7 @@ title: Cosets, Normal Subgroups and Quotient Groups
 summary: The tenth and last unit of a rings-first abstract algebra course. The cosets of a subgroup split a group into pieces of equal size, which proves Lagrange's theorem that the order of a subgroup divides the order of a finite group, with Euler's and Fermat's theorems and the orbit-stabilizer relation as corollaries. Cosets can be multiplied exactly when the subgroup is normal, closed under conjugation, and then they form the quotient group G/N; the first isomorphism theorem identifies the quotient by a kernel with the image, and splits the order of the Rubik's cube group into cubie arrangements and orientations. The unit closes the course by comparing quotient rings and quotient groups.
 tags: abstract algebra, groups, cosets, Lagrange's theorem, normal subgroups, quotient groups, first isomorphism theorem, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 In the stop sign's group $D_8$, the eight rotations and the eight reflections split the sixteen symmetries into two equal halves. In $\mathbb{Z}_{36}$, the multiples of 4 and their translates split the 36 elements into four sets of nine. Does every subgroup cut its group into equal pieces? It does. Can the pieces be multiplied, as the congruence classes of the integers were? For some subgroups they can, and for others they cannot.

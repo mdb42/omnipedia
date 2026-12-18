@@ -2,7 +2,7 @@
 title: Loss Functions for Regression
 summary: Summarizing a regression model's errors in one number. Mean squared error, its root and mean absolute error computed by hand, why RMSE is never below MAE, the mean and median as the best constants under squared and absolute loss, Huber and quantile losses, what one bad value does to a fit and to a test score, MAPE and its pitfalls, and five models compared on held-out patients from a diabetes study.
 tags: data science, regression, loss functions, MSE, RMSE, MAE, robust regression
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 Minimizing squared, absolute or pinball loss makes a model estimate the conditional mean, median or $\tau$-quantile of the outcome; for a single constant this is exact. RMSE lies between MAE and $\sqrt{n}$ times MAE, and their ratio is $\sqrt{\pi/2} = 1.2533$ for normal errors. Squared error is fragile. On one seeded split of a diabetes study (294 training, 148 test patients), one corrupted training value raised the least-squares slope on BMI from 9.97 to 15.53, while robust fits barely moved; one bad test value multiplied the test MSE by 5.25 and left the median absolute error unchanged. A 65-column model fits its training data best but has a test RMSE of 61.27, against 55.54 for three inputs. Percentage errors need an outcome with a true zero.

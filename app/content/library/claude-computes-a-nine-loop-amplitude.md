@@ -2,7 +2,7 @@
 title: Claude computes a nine-loop amplitude in N=4 super-Yang-Mills
 summary: A guest post by the physicist and science writer Matt von Hippel, with an addendum by Lance Dixon, on how two Anthropic physicists used Claude in the Claude Science harness to compute the nine-loop six-gluon amplitude in planar N=4 super-Yang-Mills that von Hippel had set as a challenge; Dixon validated the result, a human group with AI assistance reached the symbol at the same time, and von Hippel concludes the problem was less out of reach than experts had thought.
 tags: ai for science, theoretical physics, scattering amplitudes, verification, guest post
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-25
 authors: Matt von Hippel (guest post), with an addendum by Lance Dixon (SLAC and Stanford)
 source: https://www.anthropic.com/research/yes-claude-can-do-nine-loops

@@ -2,7 +2,7 @@
 title: Anthropic Economic Index: Insights from Claude 3.7 Sonnet
 summary: The second Anthropic Economic Index report reruns the first report's analysis on one million Claude.ai conversations from the 11 days after Claude 3.7 Sonnet's launch, finding modest rises in coding, education and science use, an unchanged 57% augmentative share with more learning and fewer task-iteration conversations, extended thinking used most for technical tasks, and releasing task-level automation data and a bottom-up taxonomy of 630 usage clusters.
 tags: economic index, usage data, extended thinking, automation and augmentation, Clio
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-03-27
 authors: Anthropic
 source: https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7

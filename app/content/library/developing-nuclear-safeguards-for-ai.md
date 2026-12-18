@@ -2,7 +2,7 @@
 title: Developing nuclear safeguards for AI
 summary: Anthropic and the US National Nuclear Security Administration co-developed a classifier that flags concerning nuclear-weapons conversations; on a synthetic test set it caught 94.8% of harmful prompts with no false positives (96.2% accuracy), and in deployment it flagged some benign current-events conversations that a second monitoring step cleared.
 tags: nuclear, CBRN, classifiers, safeguards, public-private partnership, monitoring
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-21
 authors: Anthropic (Frontier Red Team), with the NNSA and DOE national laboratories
 source: https://www.anthropic.com/research/nuclear-safeguards-for-ai

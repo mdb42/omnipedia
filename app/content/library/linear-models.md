@@ -3,7 +3,7 @@ title: Linear Models
 summary: The theory of correlation and least squares regression, with every result proved or cited. Correlation and its rank versions, least squares as orthogonal projection, the Gauss–Markov theorem, the exact t and F tests of the normal linear model, the general linear hypothesis, unbalanced analysis of variance, effect sizes, regression diagnostics, and ridge and lasso regression, worked on adults from a national health survey.
 tags: statistics, linear models, regression, least squares, correlation, analysis of variance, projection, Gauss–Markov theorem, F test, regression diagnostics, ridge regression, lasso
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 A **linear model** describes the mean of a response as a linear combination of known predictors, $E[\mathbf{Y}] = X\boldsymbol\beta$, and fits the unknown coefficients by least squares. The library's [[data-science|Data Science]] collection uses regression as a working method, in [[simple-linear-regression|Simple Linear Regression]], [[multiple-linear-regression|Multiple Linear Regression]] and [[linear-regression-assumptions|Linear Regression Assumptions]]. This unit is the theory beneath those pages. It proves why least squares is the natural fit, what its estimates are worth, and exactly which tests and intervals follow from which assumptions.

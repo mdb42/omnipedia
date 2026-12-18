@@ -2,7 +2,7 @@
 title: A Genetic Algorithm for Bin Packing
 summary: My CSC 742 assignment on a genetic algorithm that assigns items to bins, rerun and extended. What the submitted GA found and why it stopped at about four times the optimum, the lower bound and First Fit Decreasing that put those numbers in context, and a permutation encoding with a first-fit decoder that reaches the optimum on the same instances, with first fit traced on a small example and a crossover that breaks two optimal parents.
 tags: evolutionary computation, genetic algorithms, bin packing, combinatorial optimization, project
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 The encoding my CSC 742 assignment specified, a bin label per item, keeps a genetic algorithm far from the optimum. On four instances of 10 to 100 items (0 to 2 kg each, 10 kg boxes; population 20, 50 generations, 30 seeds), it used a median of 2, 8, 17.5 and 42 bins against optima of 2, 3, 6 and 11, fixed by the bound $L_1 = \lceil \sum_i w_i / C \rceil$ and First Fit Decreasing. Labels carry no meaning, so crossover cannot pass on a bin, and the bin count rewards no partial progress. A permutation encoding with a first-fit decoder reached the optimum in every run, as did the best of 1,000 random orders. On harder triplet instances it reached a median of 21 and 42 bins against optima of 20 and 40.

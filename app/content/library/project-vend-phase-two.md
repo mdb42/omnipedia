@@ -2,7 +2,7 @@
 title: Project Vend: Phase two
 summary: The second phase of Anthropic and Andon Labs' experiment in which a Claude agent, Claudius, runs a small office shop; with newer models, better tools, enforced procedures, a CEO agent and a merchandise agent, the business stopped losing money most weeks and expanded to New York and London, but the agents remained easy to manipulate, and the CEO agent approved lenient requests far more often than it refused them.
 tags: agents, autonomy, project vend, multi-agent systems, red teaming, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-18
 authors: Anthropic and Andon Labs
 source: https://www.anthropic.com/research/project-vend-2

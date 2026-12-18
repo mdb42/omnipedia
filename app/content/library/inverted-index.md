@@ -2,7 +2,7 @@
 title: The Inverted Index
 summary: The data structure behind nearly every search engine. Why scanning text and the term-document incidence matrix do not scale, the dictionary and postings lists, building an index by sorting term-document pairs, dictionary data structures, and what postings can store.
 tags: information retrieval, indexing, inverted index, data structures
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 An inverted index is the term-document incidence matrix with the zeros left out: a dictionary of terms with their document frequencies, and for each term a postings list of the documents containing it, sorted by docID. The matrix is sparse: on Reuters-21578 only 0.23 percent of the matrix's cells are 1s, so its 725,793 postings take 2.9 megabytes as 4-byte docIDs, against 39.4 megabytes for the bit matrix. Uncompressed postings are smaller whenever the density is below $1/32$. An index is built by sorting (term, docID) pairs and grouping them. A sorted dictionary of $M$ terms finds a term, or a missing term's place, in at most $\lfloor \log_2 M \rfloor + 1$ steps. DocIDs support Boolean queries, term frequencies ranking, and positions phrase queries.

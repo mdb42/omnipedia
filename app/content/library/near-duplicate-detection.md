@@ -2,7 +2,7 @@
 title: Near-Duplicate Detection
 summary: Finding pages whose content repeats other pages. Exact fingerprints, shingling and the Jaccard coefficient, estimating resemblance cheaply with MinHash sketches, banding sketches to avoid comparing every pair, simhash, and what the measures show on this site's own pages, with a two-sentence example worked through by hand. The MinHash theorem proved, the banding S-curve 1 − (1 − s^r)^b derived with its thresholds, the random-hyperplane argument in full, and worked problems.
 tags: information retrieval, web crawling, duplicate detection, hashing
-topic: web-crawling
+parent: web-crawling
 ---
 
 Two documents are near-duplicates when the Jaccard coefficient $J$ of their sets of $k$-word shingles is high. Two twelve-word sentences that differ in two words score only $1/3$ with $k = 3$, since each edit destroys up to $k$ shingles. MinHash estimates $J$ from $m$ minimum hash values: a random ordering puts a shared shingle first with probability exactly $J$, as proved here, so the standard error is $\sqrt{J(1-J)/m}$. Cutting the sketch into $b$ bands of $r$ values makes a pair a candidate with probability $1 - (1 - J^r)^b$; with 20 bands of 10, that is $0.9998$ at $J = 0.9$ and $0.019$ at $J = 0.5$. Simhash bits agree with probability about $1 - \theta/\pi$, for $\theta$ the angle between word vectors. On 2,000 sampled pairs of 82 pages of this site, the largest 4-shingle coefficient was $0.042$.

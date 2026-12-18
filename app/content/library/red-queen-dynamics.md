@@ -2,7 +2,7 @@
 title: Red Queen Dynamics in Coevolution
 summary: Van Valen's Red Queen hypothesis and what it means for coevolutionary algorithms. Lotka-Volterra cycles as an analogy, why fitness measured against coevolving opponents hides progress, cycling in intransitive games, disengagement, forgetting, mediocre stable states and solution concepts, and the CIAO, master and dominance tournaments for measuring progress, with a seeded rock-paper-scissors experiment.
 tags: evolutionary computation, coevolution, Red Queen, game theory, measuring progress
-topic: parallel-and-coevolutionary-algorithms
+parent: parallel-and-coevolutionary-algorithms
 ---
 
 In a competitive coevolutionary algorithm, fitness against the current population cannot distinguish progress from cycling, disengagement or stagnation; only tests against fixed opponents, such as champions of earlier generations, can. In our runs (50 individuals, 300 generations, 30 seeds), the champion's relative fitness stayed flat in both a transitive numbers game and rock-paper-scissors, while the numbers grew from 0.5 to about 15 and the rock-paper-scissors mean strategy circled the Nash equilibrium about 17 times. Master fitness rose by 1.993 from first to last champion in the numbers game and by 0.002 in rock-paper-scissors. Two populations started three units apart disengaged, and neither improved. Lotka-Volterra cycles are only an analogy. CIAO, master and dominance tournaments each have a blind spot.

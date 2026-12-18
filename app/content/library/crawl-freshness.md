@@ -2,7 +2,7 @@
 title: Freshness and Recrawling
 summary: Keeping a crawled collection current as pages change. Modeling page changes as a Poisson process, deriving expected freshness and age step by step, why revisiting pages in proportion to how often they change is worse than revisiting them uniformly, the optimal revisit rates found with a Lagrange multiplier, and how conditional requests, sitemaps, and notifications make recrawling cheaper. The estimate of a page's change rate from detected changes, and worked problems.
 tags: information retrieval, web crawling, freshness
-topic: web-crawling
+parent: web-crawling
 ---
 
 If a page's changes form a Poisson process with rate $\lambda$ and it is revisited every $I$ days, its copy is fresh a fraction $\bar{F} = (1 - e^{-r})/r$ of the time, with $r = \lambda I$ the expected number of changes between visits: 63.2 percent when visits match changes. Under a fixed budget, visiting pages in proportion to their change rates loses to visiting them equally: 0.632 against 0.685 mean freshness for two pages changing 9 times and once a day, with 10 visits. The best rates equalize the freshness gained by one more visit, and skip pages that change too fast to keep fresh. From $X$ detected changes in $n$ visits, the change rate is estimated as $-\ln(1 - X/n)/I$.

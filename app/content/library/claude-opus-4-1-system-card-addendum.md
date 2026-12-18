@@ -2,7 +2,7 @@
 title: System Card Addendum: Claude Opus 4.1
 summary: A 23-page addendum to the Claude 4 system card for Claude Opus 4.1, an incremental update to Claude Opus 4; it reports abridged safeguards, alignment, welfare, reward-hacking and Responsible Scaling Policy results, finds the model's behavior close to Opus 4 with about 25% less cooperation with egregious misuse, and keeps it under the ASL-3 Standard without new required testing.
 tags: system card, model card, Claude Opus 4.1, alignment assessment, model welfare, reward hacking, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-05
 authors: Anthropic
 source: https://www-cdn.anthropic.com/9fa30625273bafdf5af82c93719d7ca606485a16.pdf

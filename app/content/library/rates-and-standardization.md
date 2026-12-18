@@ -3,7 +3,7 @@ title: Rates and Standardization
 summary: Comparing how often deaths and diseases occur in populations of different sizes and ages. Counts, proportions, ratios and rates; person-time; incidence and prevalence; crude and age-specific rates and the Poisson model for their precision; then direct standardization with a standard population, its choice and its gamma confidence interval, and indirect standardization with the standardized mortality ratio. Worked on U.S. deaths from CDC WONDER and on Maine and Alaska, where the crude death rates and the age-adjusted rates rank the two states in opposite orders.
 tags: statistics, biostatistics, epidemiology, rates, mortality, incidence, prevalence, person-time, age adjustment, standardization, standardized mortality ratio, Poisson distribution, vital statistics
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 In 2021, 1,258 of every 100,000 residents of Maine died, against 847 of every 100,000 in Alaska. Read at face value, the figures say that living in Maine carried half again the risk of dying. But Maine had the oldest population of any state that year, with a fifth of its residents aged 65 or over. Alaska had one of the youngest. And death rates rise roughly a thousandfold between childhood and the oldest ages. So which state's residents were really more likely to die?

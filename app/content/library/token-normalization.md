@@ -2,7 +2,7 @@
 title: Token Normalization
 summary: Mapping tokens that differ superficially to the same index term. Equivalence classes, case folding, punctuation, accents and diacritics, Unicode normalization, and the choice between normalizing the index and expanding the query.
 tags: information retrieval, text processing, normalization, Unicode
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Token normalization merges tokens that should match into one index term, either as equivalence classes applied alike to documents and queries (cheap, symmetric, fixed at indexing time) or by asymmetric query expansion (more expressive, but only as complete as its table and paid on every query). Every merge trades precision for recall. On the 10,788 Reuters-21578 stories, case folding cuts the types from 60,203 to 49,530, 17.7 percent. Most of what it merges is position, as in *oil*, *Oil*, *OIL*; the harm sits in words such as *Fed*, *May* and *US*, and deleting periods then merges *U.S* with the pronoun *us*. Lowercasing is not Unicode case folding, and only the compatibility forms NFKC and NFKD merge ligatures and full-width characters.

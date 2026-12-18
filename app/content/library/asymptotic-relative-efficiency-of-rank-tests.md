@@ -2,7 +2,7 @@
 title: Asymptotic Relative Efficiency of Rank Tests
 summary: How much power a rank test gives up or gains against the t and F tests, measured by the limiting ratio of the sample sizes the two tests need. The definition, the cited theorem that reduces it to a ratio of slopes, the slopes of the t, sign, signed-rank and rank-sum tests derived, the efficiencies 3/pi and 2/pi under normality, tables for other shapes, the lower bound 0.864, and the cited result for the Kruskal-Wallis test; with two worked problems that compute efficiencies in closed form.
 tags: statistics, biostatistics, nonparametric methods, asymptotic relative efficiency, Pitman efficiency, sign test, Wilcoxon signed-rank test, Wilcoxon rank-sum test, Kruskal-Wallis test
-topic: nonparametric-methods
+parent: nonparametric-methods
 ---
 
 For small shifts in location of a continuous density $f$ with variance $\sigma^2$, the asymptotic relative efficiency (the limiting ratio of the sample sizes two tests need for equal power) of the rank-sum test to the two-sample $t$-test is $12\sigma^2\left(\int f^2\right)^2$. For symmetric $f$ the same expression gives the signed-rank test against the paired $t$-test, and $4\sigma^2 f(0)^2$ gives the sign test. Under normality these are $3/\pi = 0.955$ and $2/\pi = 0.637$. For the Laplace shape they are 1.5 and 2, and for $t$ with 3 degrees of freedom 1.9 and 1.62. The rank-sum value is 3 for the exponential and never below $108/125 = 0.864$ (Hodges and Lehmann, 1956). The Kruskal–Wallis test has the rank-sum value against the $F$ test (Andrews, 1954). The slopes are derived here; the efficiency theorem is cited.

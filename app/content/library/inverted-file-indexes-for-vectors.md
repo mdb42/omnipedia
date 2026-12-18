@@ -2,7 +2,7 @@
 title: Inverted File Indexes for Vectors
 summary: Searching vectors by partition. The inverted file index divides the vectors into cells with k-means and compares a query only with the vectors of the few cells nearest to it. The structure and its search, the proof that its recall is the share of true neighbors lying in the probed cells, the cost model that puts the number of cells near the square root of the collection size, recall measured against cells probed on 399,000 GloVe vectors over 30 seeds, k-means cells against the random leaders of cluster pruning, where the missed neighbors are, and a bound that can certify an answer exact but almost never does in 100 dimensions. Worked problems on a six-point index, the cost model, cell ranks and unbalanced lists.
 tags: information retrieval, vector search, inverted file index, k-means, clustering, nearest neighbor search
-topic: vector-search
+parent: vector-search
 ---
 
 An inverted file index partitions $N$ vectors into $K$ cells by k-means and compares a query only with the vectors of the $w$ cells whose centroids are nearest. Its recall@$k$ is exactly the share of the true neighbors lying in the probed cells (Proposition 1), and with equal lists its cost $K + wN/K$ is least at $K = \sqrt{wN}$. On 399,000 GloVe vectors with 632 cells (medians over 30 seeds), one probe returned 0.436 of the ten true neighbors for 0.36 percent of a scan's cost, and a recall of 0.9 took 19 probes and 3.8 percent. K-means cells needed a third of the work of random leaders. A bound from the bisecting planes can certify an answer exact, but in 100 dimensions it almost never does.

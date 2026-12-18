@@ -2,7 +2,7 @@
 title: Activation Oracles: Training and Evaluating LLMs as General-Purpose Activation Explainers
 summary: Karvonen, Chua et al. fine-tune language models to answer natural-language questions about another copy's internal activations, training on about a million examples of system-prompt questions, yes/no classification and next- or previous-token prediction. Applied without further training to fine-tuned models, the oracles recover a hidden Taboo word 21% of the time against 4% for the best white-box method, match a model-diffing baseline at 2 of 5 on an emergent-misalignment audit, and improve with more and more varied training data; the authors note that the oracles are uncalibrated and frequently guess wrong, and later outside posts report vague answers and weak results on other safety tasks.
 tags: interpretability, activation oracles, LatentQA, alignment auditing, model diffing, secret elicitation, scaling
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-19
 authors: Adam Karvonen, James Chua et al. (MATS; Truthful AI; EPFL; ENS Paris-Saclay; Northeastern University; Anthropic)
 source: https://arxiv.org/abs/2512.15674

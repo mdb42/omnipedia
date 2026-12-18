@@ -2,7 +2,7 @@
 title: Dynamic Pruning with MaxScore and WAND
 summary: Answering a ranked query without scoring every posting, and proving that nothing is lost. Term upper bounds and the threshold set by the current top k, a safety lemma that covers ties, MaxScore's essential and non-essential lists, WAND's pivot, proofs that both return exactly the top k with exact scores, full traces of both on five Reuters postings lists, and counts of postings scored on Reuters-21578 and on this site's own index against exhaustive evaluation. Worked problems trace both algorithms on a small exact case, vary k, and break safety on purpose with a bound that is too low and a threshold that is too high.
 tags: information retrieval, query processing, dynamic pruning, WAND, MaxScore, algorithms
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 When a score is a sum of non-negative term contributions, each term's largest contribution $U_t$ is stored, and ties go to the smaller docID, MaxScore (Turtle and Flood, 1995) and WAND (Broder and coauthors, 2003) return exactly the top $k$ with exact scores, as this page proves through one lemma. A bound set too low, or a threshold raised above the $k$-th score, loses that guarantee. On a five-term Reuters query with $k = 2$ they read 39 and 13 of 53 postings. On 1,500 Reuters headline queries (BM25, $k = 10$, 30 samples) they read 11.7 and 9.7 percent of what exhaustive evaluation reads, and on this site's 679-page index about a fifth to over a third. Fewer postings are not fewer seconds: in the Python script WAND was slower than exhaustive evaluation.

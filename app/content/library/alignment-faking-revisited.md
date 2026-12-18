@@ -2,7 +2,7 @@
 title: Alignment Faking Revisited: Improved Classifiers and Open Source Extensions
 summary: Hughes, Sheshadri, Khan and Roger replicate the prompted helpful-only setting of Alignment faking in large language models with open code, replace its alignment-faking classifier with one that scores an AUROC of 0.92 against 0.62 on 106 hand-labeled scratchpads (the same set used to tune it), and extend the experiments to open models. In the prompted setting only Claude 3 Opus and Claude 3.5 Sonnet show clear alignment faking, while fine-tuning on the paper's synthetic documents produces it in Llama 3 405B, Llama 3 70B and GPT-4o, at rates that, among the Llama models, rise with size.
 tags: alignment faking, classifiers, replication, open models, synthetic documents, model organisms
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-08
 authors: John Hughes and Abhay Sheshadri (MATS), with Akbir Khan and Fabien Roger
 source: https://alignment.anthropic.com/2025/alignment-faking-revisited/

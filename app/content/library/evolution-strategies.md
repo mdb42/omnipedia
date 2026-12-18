@@ -3,7 +3,7 @@ title: Evolution Strategies
 summary: Evolutionary optimization of real-valued parameters by adapting the mutation distribution itself, from the (1+1)-ES and the 1/5 success rule to self-adaptation, CMA-ES, and natural evolution strategies.
 tags: evolutionary computation, evolution strategies, continuous optimization, CMA-ES
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 Minimize a sum of ten squares by adding Gaussian noise to the current point and keeping the result when it is no worse. With a step size of 0.01, the search makes good progress and then stalls: a step that was small far from the optimum is far too large near it. Make the bowl a million times more sharply curved in one direction than another, and no single step size suits both. This topic is about how a search sets the size, and then the shape, of its own mutations while it runs.

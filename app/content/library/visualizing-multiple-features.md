@@ -2,7 +2,7 @@
 title: Visualizing Data with Multiple Features
 summary: Plots for several variables at once, on NHANES 2017-2018 adults and the wine data. Scatterplot matrices; overplotting, where 59% of 5,247 adults share an exact plotted position with someone else, and its remedies of jitter, transparency and hexagonal binning; correlation heatmaps and four ways they mislead, among them a correlation of 0.04 hiding a clear curve and a correlation of -0.19 that vanishes within each sex; color and shape for a third variable, small multiples, and parallel coordinates. Worked problems derive the opacity of overlapping marks, build a table whose pairwise correlations cannot all hold at once, and split the HDL and height covariance into its parts within and between the sexes.
 tags: data science, data exploration, data visualization, scatterplot matrix, overplotting, hexbin, correlation, heatmap, small multiples, faceting, parallel coordinates, NHANES
-topic: data-exploration
+parent: data-exploration
 ---
 
 A correlation heatmap of NHANES 2017 to 2018 measurements shows where to look, not what holds. Diastolic pressure and age have $r = 0.04$ among 5,232 adults, yet a quadratic in age explains 13.7% of the variance and peaks at age 50. HDL and height have $r = -0.19$ pooled but near zero within each sex: the between-sex part is 108% of the covariance. CRP correlates with BMI at 0.27 raw and 0.48 on logarithms. Pairwise-complete coefficients can even form an invalid correlation matrix (built here; the NHANES one is valid). In scatter plots, 59.2% of 5,247 adults share an exact (age, pressure) position; $k$ overlapping marks reach opacity $1 - (1 - \alpha)^k$, so no single $\alpha$ shows lone points and resolves dense regions, and binning takes over.

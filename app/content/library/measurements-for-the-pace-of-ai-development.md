@@ -2,7 +2,7 @@
 title: Measurements for understanding the pace of AI development inside frontier labs
 summary: An Anthropic Institute post (September 2026) proposing three measures that frontier developers could publish, with a first snapshot from inside Anthropic, all produced with Claude models and not externally verified; an R&D Automation Index judges that Claude "leads" 26% of Anthropic's AI R&D work as of August 2026 and operates fully autonomously on none, internal agent monitoring blocked about 1 in 47,000 agent decisions in August, and about 6% of AI R&D compute in one July week went to safety work.
 tags: ai r&d, recursive self-improvement, measurement, monitoring, compute, transparency, anthropic institute, policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-17
 authors: Marina Favaro and Phillie Wright (The Anthropic Institute)
 source: https://www.anthropic.com/institute/measuring-pace-of-ai-development

@@ -2,7 +2,7 @@
 title: How to Replicate and Extend our Alignment Faking Demo
 summary: A short Alignment Science Blog guide, released with Alignment faking in large language models, to the materials the authors published (a minimal notebook, a transcript browser, the transcripts and synthetic documents, and part of the experiment code) and to four research questions they left open. It reports no new results, and warns that the notebook's way of measuring helpfulness differs from the paper's and itself changes model behavior.
 tags: alignment faking, replication, open materials, model organisms, research agenda
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-12-19
 authors: Fabien Roger (the post); the paper is by Greenblatt et al.
 source: https://alignment.anthropic.com/2024/how-to-alignment-faking/index.html

@@ -2,7 +2,7 @@
 title: Circuits Updates – September 2024
 summary: A two-item Anthropic interpretability update. The first reproduces the finding that a few attention heads implement succession in ordered sequences (2 to 3, Monday to Tuesday), comparing weight inspection, a new independent components analysis of heads, ablations and attribution. The second reports that adding synthetic bioweapons data to a sparse autoencoder's training mix yields more specific bioweapons-related features in Claude 3 Sonnet.
 tags: interpretability, attention heads, successor heads, sparse autoencoders, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-01
 authors: Emmanuel Ameisen, Joshua Batson, Trenton Bricken et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/september-update/index.html

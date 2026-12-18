@@ -2,7 +2,7 @@
 title: What Information Retrieval Is
 summary: The problem retrieval systems solve, the vocabulary used to describe it, why ambiguity and vocabulary mismatch make it hard, and how retrieval differs from databases, NLP, and recommendation.
 tags: information retrieval, foundations
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Information retrieval finds material, usually text, that satisfies an information need in a collection too large to read at query time (Manning, Raghavan, and Schütze, 2008). A system that sees only the query can rank documents only by estimated relevance. Word matching fails both ways: polysemy admits false matches and synonymy causes misses, and two people choose the same word for a thing under 20 percent of the time (Furnas et al., 1987). On this page's six documents, AND on `climate arctic biodiversity` gives precision 0.50 and recall 0.33, OR gives 0.40 and 0.67, and neither finds the relevant document sharing no query word. Scanning an illustrative petabyte takes 11.6 days per query, hence the index. Unlike a database query, a retrieval query has no single correct answer.

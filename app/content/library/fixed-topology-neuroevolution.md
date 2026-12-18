@@ -2,7 +2,7 @@
 title: Evolving Neural Network Weights
 summary: Neuroevolution with the network's structure fixed and only its weights evolved. Encoding a network as a vector of weights, a seeded genetic algorithm on a 2-2-1 XOR network compared with mutation alone and with random search, the competing conventions problem shown by crossing a network with a permuted copy of itself, the cooperative neuron-level methods SANE and ESP, and the recent evidence on when weight evolution competes with gradient-based training.
 tags: evolutionary computation, neuroevolution, neural networks, competing conventions, genetic algorithms
-topic: neuroevolution
+parent: neuroevolution
 ---
 
 With the topology fixed, neuroevolution is ordinary parameter search: a 2-2-1 network is a point in $\mathbb{R}^9$, and the search needs a score, not a gradient. On XOR, with 30 seeds, a population of 150 and at most 45,000 evaluations, a genetic algorithm solved every run (median 840 evaluations), mutation alone solved 24 (the six failures stuck at fitness 9), and random search over $[-2, 2]^9$ solved all 30 (median 1,050). Crossover suffers from competing conventions: permuting and sign-flipping hidden units gives $n! \times 2^n$ genomes computing the same function, 8 for two units, and only 5 of the 16 one-point children of a solution and its permuted copy solve XOR. ESP's fixed neuron slots sidestep this, and on Atari gradient-free genetic algorithms were competitive with DQN and A3C.

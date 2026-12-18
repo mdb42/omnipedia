@@ -2,7 +2,7 @@
 title: Dihedral Groups
 summary: The symmetries of a regular polygon with n sides form the dihedral group D_n of order 2n, n rotations and n reflections. Labeling the vertices by the integers modulo n turns every symmetry into a map x -> x + k or x -> k - x, which proves the count, gives the relations r^n = s^2 = 1 and sr = r^(-1) s, and reduces every calculation to arithmetic modulo n; how a reflection reverses rotations and a rotation turns mirror lines, the Cayley table of D_8, the octagon's group, orders of rotations and reflections and how many elements have order 2, which mirror lines pass through vertices, products of reflections, matrices, and the cycle types of D_n as permutations of the vertices.
 tags: abstract algebra, groups, dihedral groups, symmetry, rotations, reflections, generators and relations, Cayley tables, proofs
-topic: groups
+parent: groups
 ---
 
 For $n \ge 3$ the symmetries of the regular $n$-gon form the dihedral group $D_n$ of order $2n$. With the corners numbered by $\mathbb{Z}_n$, every symmetry is a rotation $x \mapsto x + k$ or a reflection $x \mapsto k - x$. The rotation $r$ and the reflection $s$ generate $D_n$, with $r^n = s^2 = 1$ and $sr = r^{-1}s$, and every product follows the rule $(r^a s^i)(r^b s^j) = r^{a + (-1)^i b} s^{i + j}$; $D_n$ is nonabelian. The rotation $r^k$ has order $n/\gcd(n, k)$ and every reflection has order 2, so $D_n$ has $n$ elements of order 2 for odd $n$ and $n + 1$ for even $n$. For odd $n$ every mirror line passes through one corner; for even $n$, half pass through two corners and half through none. Two reflections compose to a rotation through twice the angle between their lines.

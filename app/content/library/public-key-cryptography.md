@@ -3,7 +3,7 @@ title: Public-Key Cryptography
 summary: The fourth unit of a rings-first abstract algebra course, an application of modular arithmetic. Fermat's little theorem and Euler's theorem with full proofs, primality testing and the Carmichael numbers that defeat the Fermat test, and the RSA cryptosystem, with a worked key of our own, a proof that decryption recovers every message, and an account of why it is believed secure.
 tags: abstract algebra, number theory, cryptography, RSA, Fermat's little theorem, Euler's theorem, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 Until the 1970s, two parties who wanted to communicate in secret had to share a secret key first. The key was delivered by courier or agreed in person. Strangers on an open network had no way to write to each other privately without arranging such a delivery first.

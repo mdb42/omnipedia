@@ -2,7 +2,7 @@
 title: CMA-ES
 summary: The covariance matrix adaptation evolution strategy as specified in Hansen's tutorial. Sampling from a multivariate normal distribution, weighted recombination, cumulative step-size adaptation, the rank-one and rank-μ covariance updates, default parameters, invariance and the link to the inverse Hessian, restarts with increasing population, and a seeded implementation measured on standard test functions and against a binary genetic algorithm.
 tags: evolutionary computation, evolution strategies, CMA-ES, continuous optimization, covariance matrix adaptation
-topic: evolution-strategies
+parent: evolution-strategies
 ---
 
 CMA-ES samples $\lambda$ points $\mathbf{m} + \sigma\mathbf{y}$ with $\mathbf{y} \sim \mathcal{N}(\mathbf{0}, \mathbf{C})$ and, from their ranking alone, moves the mean by weighted recombination, sets $\sigma$ by cumulative step-size adaptation, and adapts $\mathbf{C}$ by rank-one and rank-$\mu$ updates, with the defaults of Hansen's (2016) tutorial. On a convex quadratic the target shape is the inverse Hessian up to a factor. In 30 seeded runs in ten dimensions, the implementation here reached $f \le 10^{-8}$ in a median of 1,344 evaluations on the sphere, 5,628 on an ellipsoid with condition number $10^6$ (residual condition number 3.14), 5,519 on the rotated ellipsoid, and 5,991 on Rosenbrock's function (29 of 30 runs). A run is a local search: on ten-dimensional Rastrigin no default run succeeded, and IPOP restarts with doubling populations solved 28 of 30.

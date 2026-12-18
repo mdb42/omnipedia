@@ -2,7 +2,7 @@
 title: Zones and Weighted Zone Scoring
 summary: Using document structure in retrieval. Metadata fields and parametric search, zone indexes, scoring documents by which zones match the query, and learning the zone weights from relevance judgments, with a derivation, a traced ZoneScore merge, the learned weight read as a regression, and a three-zone example.
 tags: information retrieval, vector space model, ranking, zones, machine learning
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 Fields such as dates filter results exactly; zones are free-text parts such as title and body. Weighted zone scoring gives each zone a weight $g_i \in [0, 1]$, the weights summing to 1, and scores a document by $\sum_i g_i s_i$, where $s_i$ is 1 if the query matches zone $i$ under a Boolean condition. This ranks Boolean matches on at most $2^\ell$ levels for $\ell$ zones. The weights can be learned from relevance judgments by least squares. With two zones, the best title weight is the share of the zones' disagreements that the title gets right ($5/7$ on the article's ten examples). With more zones it is a regression through the origin, restricted to the allowed weights when the unrestricted fit goes negative.

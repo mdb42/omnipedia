@@ -2,7 +2,7 @@
 title: The Hot Mess of AI: How Does Misalignment Scale with Model Intelligence and Task Complexity?
 summary: Anthropic Fellows work (ICLR 2026) that splits the errors of reasoning models into a consistent part (bias) and an inconsistent part (variance) across repeated samples, and defines "error-incoherence" as the variance share. On GPQA, MMLU, SWE-Bench, model-written safety questions and a synthetic optimizer task, the share rose with reasoning length or number of actions; its relation to model size depended on the experiment. The authors read this as evidence that future failures may look more like industrial accidents than consistent pursuit of a wrong goal; outside critics disputed the metric's name and that reading, and the blog post and paper were revised.
 tags: misalignment, scaling, reasoning models, bias-variance decomposition, test-time compute, evaluation, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-03
 authors: Alexander Hägele, Aryo Pradipta Gema, Henry Sleight, Ethan Perez, Jascha Sohl-Dickstein (Anthropic Fellows Program, EPFL, University of Edinburgh, Constellation, Anthropic)
 source: https://alignment.anthropic.com/2026/hot-mess-of-ai/

@@ -2,7 +2,7 @@
 title: Distributed Crawling and Connectivity Servers
 summary: Crawling the web with many machines. Dividing hosts among crawler nodes, exchanging URLs, keeping duplicate detection consistent, and handing the crawl to distributed indexing, followed by connectivity servers, which store the web's link graph compactly enough to answer link queries quickly. Worked problems, including the course text's exercises on host partitioning and reference encoding.
 tags: information retrieval, web crawling, distributed systems, link analysis
-topic: web-crawling
+parent: web-crawling
 ---
 
 A distributed crawler assigns each host to one node, which keeps politeness and the host's caches local; nodes exchange the links that belong to one another, and content fingerprints are partitioned by value, since copies cross hosts. Assigning hosts by hash modulo $n$ moves a fraction $n/(n+1)$ of them when a node joins, while consistent hashing moves an expected $1/(n+1)$, the least possible. With 100 points per node the busiest of 4 nodes carried 1.08 times an even share, against 2.10 with one point (medians over 30 placements). A connectivity server stores the link graph for in-link and out-link queries; locality, gaps and references to similar lists bring it to as few as 3 bits a link, the course text reports, instead of 64.

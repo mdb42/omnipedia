@@ -2,7 +2,7 @@
 title: Polynomial Division over a Field
 summary: The division algorithm for polynomials, proved for any divisor whose leading coefficient is invertible and so for every nonzero divisor over a field, with degree in place of size. Long division as the proof run as a procedure, divisibility and associates, the greatest common divisor of two polynomials computed by the Euclidean algorithm, Bezout's identity through the extended algorithm, relatively prime polynomials and cancellation, and why the gcd does not change when the field is enlarged, all paralleling the integers.
 tags: abstract algebra, polynomials, division algorithm, greatest common divisor, Euclidean algorithm, Bezout's identity, proofs
-topic: polynomial-arithmetic
+parent: polynomial-arithmetic
 ---
 
 Let $R$ be a commutative ring with identity. If $b(x) \in R[x]$ has a unit as leading coefficient, every $a(x)$ has unique $q(x)$ and $r(x)$ with $a = bq + r$ and either $r = 0$ or $\deg r < \deg b$. Over a field $F$ this holds for every nonzero divisor, and in $\mathbb{Z}[x]$ for every monic one; long division computes it. In $F[x]$ the Euclidean algorithm then gives a unique monic gcd, divisible by every common divisor, Bezout's identity $d = au + bv$, and cancellation: if $a \mid bc$ and $\gcd(a, b) = 1$, then $a \mid c$. For the unit's pair $f = x^4 + x^3 - x^2 - 2x - 2$ and $g = x^4 - 2x^2 - 3x - 2$, $\gcd(f, g) = x^2 + x + 1$ over $\mathbb{Q}$ and every larger field, but modulo 2 it is $x^3 + x^2 + x$.

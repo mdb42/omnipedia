@@ -2,7 +2,7 @@
 title: Evaluating Ranked Results
 summary: Measures for rankings rather than sets. Precision and recall at each rank, the sawtooth precision-recall curve, interpolated precision traced step by step and the 11-point average, averaged curves on Cranfield, precision at k and its ceiling, R-precision and the break-even point, reciprocal rank, and why ROC curves are rarely used in retrieval, all on one worked ranking, with an interactive demo.
 tags: information retrieval, evaluation, precision, recall, ranking
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 Every measure of a ranking is built from precision and recall at each cutoff $k$. Interpolated precision, $p_{\text{interp}}(r) = \max_{r' \ge r} p(r')$, turns the sawtooth precision-recall curve into one that never rises. Its mean at eleven recall levels is 0.566 on this article's worked ranking (relevant documents at ranks 1, 3, 6 and 9 of ten, five relevant in all) and 0.330 for BM25 on Cranfield. Precision at $k$ has a ceiling: on Cranfield a perfect system's mean P@10 is 0.605, against BM25's 0.234. Recall at $k$ bounds every later reranking stage. R-precision, precision at rank $R$, is where precision equals recall, and reciprocal rank suits single-answer needs. ROC curves are rarely used, because true negatives swamp them.

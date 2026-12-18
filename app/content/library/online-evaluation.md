@@ -2,7 +2,7 @@
 title: Online Evaluation
 summary: Evaluating retrieval systems with real users instead of fixed judgments. A/B tests and how many users they need, what clicks and abandonment do and do not mean, position bias measured and simulated, team-draft interleaving traced through every coin flip with an interactive demo, where its sensitivity comes from, evaluating from logged data, and how online and offline evaluation complement each other.
 tags: information retrieval, evaluation, A/B testing, interleaving, clicks
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 An A/B test needs about $16\sigma^2/\Delta^2$ users per group to detect a difference $\Delta$ with 80 percent power at the 0.05 level: for a 40 percent click rate, 37,824 for a one-point gain and 942,643 for 0.2 points. Clicks are biased by position: in a simulation on Cranfield with examination probability $1/r$, clicks fall more than tenfold from rank 2 to rank 10 while relevance falls about fourfold. Team-draft interleaving compares two rankings within one results page, and a click that ignores content favors neither. Chapelle and colleagues (2012) found it needed one to two orders of magnitude fewer queries; in our simulation it needed 29,000 impressions against 79,000 when users differ. It can err when rankings share documents.

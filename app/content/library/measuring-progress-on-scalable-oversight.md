@@ -2,7 +2,7 @@
 title: Measuring Progress on Scalable Oversight for Large Language Models
 summary: Bowman et al. turn Cotra's "sandwiching" proposal into an experimental design for studying how people can supervise AI systems more capable than themselves, and run a simplified version in which non-expert participants chat with a 52B RLHF assistant to answer hard multiple-choice questions; with four participants per task and 100 questions per condition, the human-model teams beat both the model alone and the unaided participants, but still fall short of expert performance and are sometimes confidently wrong. The paper reports no confidence intervals.
 tags: scalable oversight, sandwiching, human-ai teams, rlhf, calibration, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-11-04
 authors: Samuel R. Bowman et al. (Anthropic, Surge AI)
 source: https://www.anthropic.com/research/measuring-progress-on-scalable-oversight-for-large-language-models

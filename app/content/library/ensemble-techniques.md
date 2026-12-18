@@ -3,7 +3,7 @@ title: Ensemble Techniques
 summary: The Data Science unit on combining many models into one. When a vote or an average beats its members and when it cannot, from the binomial majority vote and the ambiguity decomposition; bagging and why averaging over training sets removes variance; AdaBoost derived from the exponential loss and gradient boosting from gradient descent, both worked by hand; and stacking with out-of-fold predictions, worked on a diabetes study, breast cancer biopsies and Friedman's simulated regression problem with seeded experiments.
 tags: data science, ensembles, bagging, boosting, stacking, AdaBoost, gradient boosting, majority vote, model averaging
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Combining many models often beats the best single one, provided the members are better than chance and their errors differ. Five decision stumps on breast cancer biopsies vote worse than their best member, and the same five votes, weighted by how accurate each stump is, beat every one of them. This unit works out why, and then treats the three standard ways of building a combination on purpose: averaging one method over resampled data, fitting simple models in sequence to the errors left so far, and learning how to weigh different kinds of model.

@@ -3,7 +3,7 @@ title: Parallel and Coevolutionary Algorithms
 summary: Spreading an evolutionary algorithm across processors and subpopulations, and evolving populations whose fitness depends on one another, in competition or cooperation.
 tags: evolutionary computation, parallel computing, coevolution
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 A [[genetic-algorithms|genetic algorithm]] with 64 individuals spends 20 milliseconds evaluating each one, so a generation takes about 1.3 seconds, nearly all of it waiting for fitness values. Those evaluations are independent, and a machine with 8 cores could run eight at once. Splitting a population of 240 into 8 islands that trade two members every few generations does something more surprising. On Rastrigin's function it found the optimum in 29 of 30 runs, where one undivided population never did. And some problems have no fixed fitness function at all, only opponents. This topic follows what happens to an evolutionary algorithm when its population is spread across processors, divided into groups, or scored against other populations that are evolving too. Spreading the evaluations changes only the speed. Dividing the population changes the search. Scoring against evolving populations makes fitness relative, so that progress has to be measured in another way.

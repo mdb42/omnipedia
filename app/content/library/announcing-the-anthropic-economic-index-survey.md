@@ -2,7 +2,7 @@
 title: Announcing the Anthropic Economic Index Survey
 summary: A short announcement of a monthly survey, run through Anthropic Interviewer with a rotating random sample of personal Claude accounts, that asks how AI is changing their work and what they expect, intended to add first-hand accounts to the Economic Index's usage data and catch changes before they appear in labor statistics; the post gives no sample size, response rate or coding method, and the first results (June 2026) describe a linked sample of about 9,700 that is not representative of the general population.
 tags: economic index, surveys, anthropic interviewer, labor market, qualitative data, methods
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-22
 authors: Anthropic (Economic Research team)
 source: https://www.anthropic.com/research/economic-index-survey-announcement

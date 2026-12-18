@@ -2,7 +2,7 @@
 title: Topic Models Beyond LDA
 summary: Where topic modeling went after LDA. Topic models as smoothing for retrieval, models with correlated, evolving, supervised, and author-specific topics, nonparametric models that infer the number of topics, nonnegative matrix factorization compared with LDA on Reuters, and neural, embedding-based, and language-model-based approaches.
 tags: information retrieval, topic modeling, NMF, neural topic models
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 After LDA, topic modeling went three ways: extensions that change one piece of LDA's generative story (correlated, dynamic, supervised, author and structural topic models, and the hierarchical Dirichlet process, which infers the number of topics), matrix factorization, and neural and language-model methods. In retrieval, LDA topics helped as smoothing beside exact word matching: Wei and Croft (2006) report mean average precision 8 to 22 percent above query likelihood on five TREC collections, while the topic estimate alone hurt. Nonnegative matrix factorization with the KL divergence reproduces pLSA's best fit on the six-document example (log-likelihood −10.549). On Reuters with 20 topics and squared error, NMF scored mean NPMI coherence 0.288 against LDA's 0.251, while leaving subjects out.

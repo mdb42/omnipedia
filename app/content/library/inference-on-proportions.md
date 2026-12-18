@@ -3,7 +3,7 @@ title: Inference on Proportions
 summary: Estimating and testing the share of a population with a yes-or-no outcome. The sampling distribution of a sample proportion and its normal approximation; why the textbook interval for a proportion covers the truth less often than it claims, computed exactly, and the Wilson, Agresti-Coull and Clopper-Pearson intervals that replace it; the one-sample z test and exact binomial test, power and sample size; and the comparison of two proportions, including the chi-square test of a 2 x 2 table. Worked on hypertension in NHANES adults.
 tags: statistics, biostatistics, proportions, binomial distribution, confidence intervals, hypothesis testing, chi-square test, sample size, inference, NHANES
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Of 1,696 young adults examined in a national health survey, 389 had hypertension. A random sample of 40 of them contained 10. This unit establishes how far from the truth a share of 10 in 40 could be, how to test a claim about the true share, and how to compare it with another group's, for outcomes that are simply yes or no.

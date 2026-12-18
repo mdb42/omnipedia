@@ -2,7 +2,7 @@
 title: Introducing our Science Blog
 summary: A short announcement of Anthropic's blog on AI and science, published in March 2026 with its first two pieces; it sets out three kinds of posts (features, workflows and field notes), lists Anthropic's science programs, and frames open questions about how AI changes research practice.
 tags: ai for science, announcement, scientific research, research practice
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-23
 authors: Anthropic
 source: https://www.anthropic.com/research/introducing-anthropic-science

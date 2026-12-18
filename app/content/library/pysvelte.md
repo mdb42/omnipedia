@@ -2,7 +2,7 @@
 title: PySvelte
 summary: An unsupported Python library that Anthropic published on GitHub in December 2021, already archived, which lets researchers call web-based interactive visualizations written in Svelte from Python notebooks and publish them as shareable pages; its example component is the attention-pattern viewer behind the interactive figures of A Mathematical Framework for Transformer Circuits.
 tags: interpretability, visualization, tooling, open source, transformer circuits, resource
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-23
 authors: Chris Olah, with Nelson Elhage and Catherine Olsson (Anthropic)
 source: https://github.com/anthropics/PySvelte

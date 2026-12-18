@@ -2,7 +2,7 @@
 title: Comparing Systems with Significance Tests
 summary: Deciding whether a difference in effectiveness is real. Why per-query variation dominates, paired tests over topics, the t-test, sign test, Wilcoxon, randomization test, and bootstrap worked step by step on one example they disagree about, a real comparison on Cranfield, how many topics are needed, multiple comparisons, and practical significance.
 tags: information retrieval, evaluation, statistics, significance testing
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 Two retrieval systems are compared by a paired test over topics, because per-topic differences scatter far less than the scores themselves. For BM25 with and without the Porter stemmer on Cranfield's 225 queries (MAP 0.307 against 0.282), every paired test finds the 0.024 gain significant, with $p$ from 0.0003 to 0.0019; an unpaired t-test gives 0.27. On a ten-topic example built to split them, the five common tests range from $p = 0.0002$ (shifted bootstrap) to 0.109 (sign test). Smucker, Allan and Carterette (2007) recommend the randomization test, with the t-test a close substitute. Topics needed: $n \approx (z_{1-\alpha/2} + z_{1-\beta})^2 (s_d/\delta)^2$, about 158 for the stemmer's effect at 80% power, so 50 topics detect it a third of the time. Many comparisons need a correction such as Bonferroni.

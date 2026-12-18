@@ -2,7 +2,7 @@
 title: Building and evaluating alignment auditing agents
 summary: Bricken et al. build three Claude Sonnet 4 agents for alignment auditing (an investigator, an evaluation builder and a breadth-first red-teamer) and test each against models with researcher-implanted behaviors. The investigator solves the hidden-objective auditing game of Marks et al. in 13% of runs with all tools and the full training data, 42% when a super-agent aggregates ten earlier reports; the evaluation agent separates quirky from baseline models in 88% of runs; both red-teaming agents surface 7 of 10 system-prompted quirks.
 tags: alignment auditing, auditing agents, model organisms, sparse autoencoders, automated evaluation, red teaming
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-24
 authors: Trenton Bricken, Rowan Wang, Sam Bowman et al.
 source: https://alignment.anthropic.com/2025/automated-auditing/

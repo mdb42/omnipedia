@@ -2,7 +2,7 @@
 title: Latent Semantic Indexing
 summary: Retrieval in a space of latent dimensions found by the singular value decomposition. Low-rank approximation and the Eckart–Young theorem, proved for the spectral and Frobenius norms, the textbook's five-term example, folding queries and new documents into the reduced space, an experiment on Cranfield in which LSI beat BM25 though not for the usual reason, and LSI's costs and limits.
 tags: information retrieval, topic modeling, LSI, linear algebra
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 Latent semantic indexing (Deerwester and colleagues, 1990) replaces the term dimensions of the vector space model with the $k$ largest layers of the singular value decomposition $C = U\Sigma V^{\mathsf{T}}$. By the Eckart–Young theorem, proved here for both norms, the truncation $C_k$ is the best approximation of rank at most $k$, with spectral error $\sigma_{k+1}$ and Frobenius error $\sqrt{\sigma_{k+1}^2 + \dots + \sigma_r^2}$. On the textbook's six documents, two dimensions raise the cosine of *boat ocean* and *ship*, which share no term, from 0 to 0.94. On Cranfield (1,400 abstracts, 225 queries), unscaled LSI at $k = 100$ raised MAP from 0.265 to 0.354, past BM25's 0.307, almost entirely by reranking documents that already matched. Its dimensions are contrasts, not topics.

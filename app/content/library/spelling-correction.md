@@ -2,7 +2,7 @@
 title: Spelling Correction and Phonetic Matching
 summary: Matching query terms that are misspelled or spelled differently from the documents. Edit distance and its dynamic-programming computation, k-gram indexes for finding candidates, context-sensitive correction, the noisy channel model, and Soundex.
 tags: information retrieval, text processing, spelling correction, edit distance
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 A spelling corrector chooses, among dictionary terms, the one nearest to what was typed and, among equally near terms, the most frequent. Nearness is edit distance, computed by the dynamic program $D[i][j] = \min(D[i-1][j] + 1,\ D[i][j-1] + 1,\ D[i-1][j-1] + [a_i \ne b_j])$ in time proportional to the product of the lengths; Damerau's variant counts an adjacent transposition as one edit. A bigram index with a Jaccard threshold supplies candidates cheaply but can miss short words and transpositions. On Reuters-21578, 21 of the filter's 33 candidates for `bord` lie one edit away, and only frequency picks *board*. A simple noisy channel corrects *goverment* (8 occurrences) to *government* (1,730) only if the assumed error rate per edit exceeds about 0.0046. Soundex matches names by sound, never across different first letters.

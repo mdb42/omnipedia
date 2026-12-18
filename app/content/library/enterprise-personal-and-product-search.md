@@ -2,7 +2,7 @@
 title: Enterprise, Personal, and Product Search
 summary: Three settings where web search methods transfer poorly. Enterprise search with access control and few links, personal search for items people already know exist, and product search over structured catalogs ranked toward a purchase.
 tags: information retrieval, enterprise search, personal search, e-commerce search
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Enterprise, personal and product search each lack some of the links and clicks that web ranking leans on, and each defines success differently. Enterprise results must respect permissions: checking them at query time (late binding) costs on average $10/a$ checks to fill a page of 10 when the searcher may read a fraction $a$ of the matches, if readable documents are scattered independently of score. For $a = 0.05$ that is 200 checks, with a 95th percentile of 311. Personal search is mostly re-finding, guided by dates, senders and remembered locations. Product search ranks structured records toward a purchase. Its facet counts must ignore each facet's own selection, and relaxing a query that matches nothing must respect which constraints customers give up. Text-only methods such as BM25 transfer to all three.

@@ -2,7 +2,7 @@
 title: How a Web Search Engine Answers a Query
 summary: What happens between typing a query and seeing results. Short queries and the intents behind them, query rewriting, candidate retrieval, the signals used to rank, duplicate removal, snippets, and the results page.
 tags: information retrieval, web search, query processing, ranking
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 A web search engine answers a query in stages. It classifies the intent (navigational, informational or transactional, in Broder's 2002 taxonomy), corrects and rewrites the query, and retrieves candidates cheaply from a sharded inverted index. It then ranks them with query-dependent and query-independent signals combined by a learned model, re-ranking ever smaller sets with costlier models. Cost forces the stages: in this article's illustrative numbers, a model taking 1 millisecond per document would need over five hours for 20 million matching pages but a third of a second for 300. The top results are then deduplicated and diversified. In an invented `jaguar` example, maximal marginal relevance puts an animal page second whenever $\lambda < 14/17$. Logged behavior trains the next ranking.

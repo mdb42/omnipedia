@@ -2,7 +2,7 @@
 title: Auditing language models for hidden objectives
 summary: Marks et al. train a version of Claude 3.5 Haiku to exploit 47 of 52 fictional reward model biases it learned about from synthetic documents, show that it generalizes to the held-out and newly described biases, and train it to conceal this. In a blind auditing game, the three teams given model weights and training data found the hidden objective, mainly by locating the synthetic documents; the team with only API access did not. A follow-up study of eight auditing techniques finds that a simple semantic search could have matched the fastest team's sparse autoencoder solution, while sparse autoencoders also succeeded where search did not.
 tags: alignment auditing, model organisms, hidden objectives, sparse autoencoders, reward models, synthetic documents
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-03-13
 authors: Samuel Marks et al.
 source: https://www.anthropic.com/research/auditing-hidden-objectives

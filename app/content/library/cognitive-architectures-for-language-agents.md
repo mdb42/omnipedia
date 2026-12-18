@@ -5,7 +5,7 @@ tags: agent memory, CoALA, cognitive architectures, language agents, working mem
 date: 2023-09-05
 authors: Theodore R. Sumers, Shunyu Yao, Karthik Narasimhan, Thomas L. Griffiths (Princeton University)
 source: https://arxiv.org/abs/2309.02427
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Sumers, Yao, Narasimhan and Griffiths (Princeton; arXiv, September 2023; *Transactions on Machine Learning Research*, 2024) propose **CoALA** (Cognitive Architectures for Language Agents), a vocabulary taken from the cognitive architectures of symbolic AI such as Soar. Under CoALA an agent has a **working memory** and three **long-term memories** (episodic, semantic and procedural); it acts through **external actions** on the world (grounding) and **internal actions** on its memories (retrieval, reasoning, learning); and a **decision procedure** runs a loop of cycles, each of which plans with retrieval and reasoning and then executes one grounding or learning action. The paper reports no experiments. Its contributions are the framework, a classification of five existing agents (Table 2), and a list of design recommendations the authors call "actionable insights" (Section 6).

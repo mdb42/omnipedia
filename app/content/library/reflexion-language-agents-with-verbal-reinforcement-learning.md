@@ -5,7 +5,7 @@ tags: agent memory, Reflexion, self-reflection, episodic memory, language agents
 date: 2023-03-20
 authors: Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, Shunyu Yao (Northeastern University; MIT; Princeton University)
 source: https://papers.nips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Shinn and colleagues (Northeastern, MIT and Princeton; NeurIPS 2023) have a language model write a short reflection after each failed trial and place the last one to three in the prompt of the next trial on the same task; no weights change. With them a ReAct agent solved 130 of 134 ALFWorld household tasks over repeated trials, where retrying without reflections stopped improving at about three quarters (Section 4.1, Figure 3). On 100 HotPotQA questions ReAct rose from about 0.32 to 0.54, told between trials whether it matched the gold answer (Figure 4). GPT-4 with self-written tests reached 91.0% pass@1 on HumanEval Python against 80.1% for GPT-4 alone, but fell below it on MBPP Python (77.1% against 80.1%, Table 1). Runs are single; a weaker model and WebShop gained nothing.

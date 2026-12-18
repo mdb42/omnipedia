@@ -2,7 +2,7 @@
 title: AI for scientific discovery: How researchers use Claude
 summary: A November 2026 Anthropic Institute report that classifies 207,049 research sessions on Claude and Claude Code from August and September 2026 against the SciNet taxonomy of research tasks, finding heavier use in the formal sciences and for data analysis and writing, lighter use for data gathering and ideation, and use that rises with a model-judged score of AI capability on each task; it pairs this with a survey of 528 AI-using scientists and with illustrative scenarios in which current AI could up to double research output in some fields and full automation of non-physical work could raise it about 15-fold, capped by physical work and AI cost.
 tags: science, research productivity, economic index, usage data, Claude Code, claude science, surveys, scenarios, task taxonomy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-05
 authors: Johannes Hermle, Ben Jones, Lukas Althoff et al.
 source: https://www.anthropic.com/research/how-researchers-use-claude

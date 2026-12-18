@@ -2,7 +2,7 @@
 title: TF-IDF Weighting
 summary: The standard way to weight terms in the vector space model. Term frequency and the bag-of-words view, document frequency and inverse document frequency, their product as a term weight, a four-document running example worked by hand, a worked example on Reuters statistics, and the theoretical arguments for IDF.
 tags: information retrieval, vector space model, TF-IDF, term weighting
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 The TF-IDF weight of term $t$ in document $d$ is $\mathit{tf}_{t,d} \times \log_{10}(N/\mathit{df}_t)$. It grows with the term's count in the document, shrinks with the number of documents containing it, and is zero for a term in every document. On this topic's four-document running example, summing it over `best car insurance` lifts the auto-insurance page from third under raw counts to second. But the car review, with five occurrences of *car*, stays first (0.875) and the best match, a short headline, stays last (0.426): raw counts and length still need damping and normalization. IDF changes a ranking only for multi-term queries. For rare terms it nearly equals the Binary Independence Model's weight without relevance information (1.648 against 1.638 for *car* in Reuters RCV1).

@@ -2,7 +2,7 @@
 title: Claude's Constitution
 summary: A reading guide to Anthropic's 2026 constitution for Claude, a document of about 29,000 words written primarily for the model; it orders four core values, mostly explains its reasons instead of listing rules, keeps seven hard constraints as bright lines (with honesty and a few user protections held nearly as firmly), and describes its own form and its use in training.
 tags: constitution, constitutional ai, principles, model character, corrigibility, documentation
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-21
 authors: Amanda Askell, Joe Carlsmith et al. (Anthropic)
 source: https://www.anthropic.com/constitution

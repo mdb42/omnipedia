@@ -2,7 +2,7 @@
 title: Master-Slave Parallel Evaluation
 summary: Speeding up an evolutionary algorithm by farming out fitness evaluations to worker processors while one master runs selection and variation. Parallel implementation versus parallel model, synchronous and asynchronous schemes, Cantú-Paz's model of the optimal number of slaves, Amdahl's law, uneven evaluation times, and a measured speedup on a desktop machine set against the model's prediction.
 tags: evolutionary computation, parallel computing, genetic algorithms, speedup
-topic: parallel-and-coevolutionary-algorithms
+parent: parallel-and-coevolutionary-algorithms
 ---
 
 Master-slave parallel evaluation farms out fitness evaluations to workers and, in its synchronous form, leaves the algorithm unchanged. In Cantú-Paz's model a generation takes $T_p = P\,T_c + n\,T_f/P$, minimized at $P^* = \sqrt{n\,T_f/T_c}$, where the speedup is $P^*/2$ and half of each generation is communication. For 64 individuals at 20 ms and $T_c = 0.04$ ms, $P^* \approx 179$ and the speedup is about 89. On an 8-core desktop the model held to within about 20% up to four workers, but eight gave 4.6, because evaluations slowed as workers shared cores. With evaluation costs varying from 0.1 to 1.9 times the mean, an asynchronous scheme on 8 workers took 0.73 of the synchronous time, at the cost of reproducibility.

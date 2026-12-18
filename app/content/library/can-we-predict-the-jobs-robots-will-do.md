@@ -2,7 +2,7 @@
 title: Can we predict the jobs robots will do?
 summary: Legate-Yang and Massenkoff use Claude Opus 5 with web search to rate which of about 7,600 physical O*NET tasks today's robots can perform and in what kind of environment, finding robots can do 74% of physical tasks (34% of US working time) though mostly in purpose-built settings, are cost-competitive for 0.3% of working time on Claude's own cost estimates, and that the same measure rated for 1977 to 2002 predicts relative wage and employment declines in later decades; no comparison of the ratings with human raters is reported.
 tags: economics, labor market, robotics, automation, ai exposure, occupations
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-30
 authors: Russell Legate-Yang, Maxim Massenkoff (Anthropic)
 source: https://www.anthropic.com/research/what-work-can-robots-do

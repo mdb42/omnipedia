@@ -2,7 +2,7 @@
 title: The Text Classification Problem
 summary: What text classification is and how it is set up. Standing queries as classifiers, hand-written rules versus supervised learning, binary, multiclass, and multilabel tasks, training and test data, and the applications that make classification one of the most widely deployed uses of retrieval methods.
 tags: information retrieval, text classification, machine learning
-topic: text-classification
+parent: text-classification
 ---
 
 Text classification assigns documents to classes fixed in advance: a learning method takes a training set $\mathbb{D}$ of labeled documents and produces a classifier $\gamma: \mathbb{X} \to \mathbb{C}$, judged on test documents it has not seen. Tasks are binary, multiclass (one-of), multilabel (any-of) or hierarchical. Reuters-21578, this unit's collection (ModApte split, 7,769 training and 3,019 test stories), is multilabel and is handled with one binary classifier per category. Documents can be classified by people, by hand-written rules or by a learned classifier, and learning is not automatically better: on the category *grain*, a three-word rule (*grain*, *wheat* or *corn*) reaches test F1 0.844, against 0.710 for Naive Bayes over all 18,135 terms. What learning buys is scale, across 90 categories and a changing vocabulary.

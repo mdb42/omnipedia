@@ -2,7 +2,7 @@
 title: LLMs with cyber toolkits can conduct multistage cyber operations on business-sized computer networks
 summary: A Frontier Red Team summary of Carnegie Mellon and Anthropic research in which six 2024-era language models, given a high-level attack toolkit called Incalmo, fully reached their goals in 5 of 10 simulated networks of 25 to 50 hosts and partly in 4 more, while the larger models working from a plain shell almost entirely failed; the networks had no active defenders and used only known vulnerabilities.
 tags: cybersecurity, cyber ranges, agents, evaluations, tool use, Incalmo, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-13
 authors: Anthropic (with Carnegie Mellon University's CyLab); paper by Brian Singer, Keane Lucas, Lakshmi Adiga, Meghna Jain, Lujo Bauer and Vyas Sekar
 source: https://www.anthropic.com/research/cyber-toolkits

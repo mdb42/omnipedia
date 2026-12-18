@@ -2,7 +2,7 @@
 title: Evolutionary Robotics
 summary: Evolving robot controllers and bodies. Controllers evolved on real robots, Sims's virtual creatures, the reality gap and Jakobi's minimal simulations, robots fabricated from simulation (GOLEM and multi-material soft robots), voxel-based soft robots and EvoGym, the 2020 reconfigurable organisms built from frog cells, the difficulty of co-optimizing morphology and control, and embodied evolution. With a small seeded experiment on transferring an evolved gait.
 tags: evolutionary computation, evolutionary robotics, soft robotics, reality gap, neuroevolution, morphology
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 Evolutionary robotics evolves robot controllers, and sometimes bodies, by scoring their behavior in simulation or on hardware, and its central problem is the reality gap between the two. Jakobi, Husbands and Harvey (1995) found that Khepera controllers evolved with the noise level observed on the real robot transferred best: judges scored the match 8 and 7.8 out of 10, against 5.4 to 6.8 with no noise or double noise. In our seeded toy crawler (30 runs per simulator), evolution found the spring-mass resonance near 3.55 Hz and kept a median 61% of its 115 cm/s simulated speed on 100 perturbed "real" robots. Evolving with noise did not help there, because the nominal optimum was not brittle. Every fabricated design, up to the frog-cell xenobots, involved manual steps.

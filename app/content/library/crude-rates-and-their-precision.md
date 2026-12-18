@@ -2,7 +2,7 @@
 title: Crude Rates and Their Precision
 summary: What a crude death rate is made of and how far it can be trusted. Crude, age-specific and cause-specific rates, and the crude rate proved to be a population-weighted average of age-specific rates; the Poisson model for a count of deaths, the standard error of a rate, and exact gamma limits for small counts, with the Poisson-gamma identity and their coverage proved; the NCHS rule of 20 deaths; and the comparison of two rates by their difference and their ratio. Worked on 2021 deaths in Maine and Alaska and U.S. deaths by age from CDC WONDER.
 tags: statistics, biostatistics, epidemiology, rates, mortality, crude rate, age-specific rate, Poisson distribution, confidence intervals, exact Poisson limits, rate ratio, vital statistics
-topic: rates-and-standardization
+parent: rates-and-standardization
 ---
 
 A crude rate $D/N$ is the average of a population's age-specific rates weighted by its own age structure, $\sum_i (n_i/N)\,r_i$, so it cannot separate a difference in rates from a difference in ages. If deaths are Poisson (small individual risks, independent deaths), a rate's standard error is $R/\sqrt{D}$, and its relative standard error $1/\sqrt{D}$ depends only on the count of deaths. For small counts the exact gamma limits $G^{-1}_{D}(0.025)$ and $G^{-1}_{D+1}(0.975)$ are proved to cover at least 95%, where the normal interval falls to 63%. NCHS publishes no rate based on fewer than 20 deaths. Maine's 2021 crude death rate exceeds Alaska's by 28.6 standard errors (rate ratio 1.485, 95% interval 1.443 to 1.529), yet national rates applied to each state's ages would by themselves make Maine's 57% higher.

@@ -2,7 +2,7 @@
 title: Many-shot Jailbreaking
 summary: Anil et al. show that filling a long context window with hundreds of faux dialogues in which an assistant complies with harmful requests jailbreaks Claude 2.0, GPT-3.5, GPT-4, Llama 2 and Mistral; the negative log-likelihood of a harmful answer falls as a power law in the number of shots, and in the authors' fine-tuning experiments on Claude models, training against the attack delayed it without removing it.
 tags: jailbreaks, in-context learning, long context, power laws, robustness
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-04-02
 authors: Cem Anil et al.
 source: https://www.anthropic.com/research/many-shot-jailbreaking

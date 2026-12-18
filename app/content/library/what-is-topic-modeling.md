@@ -2,7 +2,7 @@
 title: What Is Topic Modeling
 summary: The idea behind topic models. The vocabulary mismatch problem, topics as distributions over words and documents as mixtures of topics, how topic models differ from clustering and classification, preparing text for them, and what they are used for in retrieval and beyond.
 tags: information retrieval, topic modeling, unsupervised learning
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 A topic model describes a collection by a few topics, each a probability distribution over the vocabulary, and each document as a mixture of them. A document's word distribution is then $P(w \mid d) = \sum_z P(w \mid z) P(z \mid d)$, a words-by-topics table times a topics-by-documents table. The idea addresses two failures of word matching, synonymy and polysemy. On six toy documents, a sea topic (*ship* 0.4, *boat* 0.2, *ocean* 0.4) and a travel topic (*voyage* 0.6, *trip* 0.4) give $d_3$ (only *ship*) probability 0.2 for *boat* and make $d_1$ two-thirds sea. The model cannot tell $d_2$, which contains *boat*, from $d_3$, so retrieval combines topics with exact matching. Unlike k-means clustering, membership is mixed; unlike classification, topics are found, not given.

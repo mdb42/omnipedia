@@ -2,7 +2,7 @@
 title: Measuring AI agent autonomy in practice
 summary: McCain, Millar, Huang and colleagues measure how much independence AI agents are given in real use, from Claude Code sessions and about one million public-API tool calls, finding that the longest Claude Code turns nearly doubled to over 45 minutes in three months, that experienced users auto-approve more but also interrupt more, that Claude stops to ask for clarification more often than humans interrupt it, and that most API agent actions are low-risk and reversible, with nearly half in software engineering.
 tags: agents, autonomy, human oversight, Claude Code, deployment data, privacy-preserving analysis, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-18
 authors: Miles McCain, Thomas Millar, Saffron Huang et al. (Anthropic)
 source: https://www.anthropic.com/research/measuring-agent-autonomy

@@ -2,7 +2,7 @@
 title: The Wilcoxon Rank-Sum Test
 summary: Comparing two independent groups by ranks. Wilcoxon's rank sum W and Mann and Whitney's U shown to be the same test, the exact null distribution from Mann and Whitney's recurrence and by counting arrangements, the mean and variance derived with the correction for ties, the normal approximation, worked on NHANES blood pressures; what a rejection shows (that one group's values tend to exceed the other's, not that the medians differ in general), stated here and established in a companion article, and its efficiency (3/pi under normality) and robustness against the two-sample t-test. Worked problems on the exact distribution for two samples of four and on two age groups.
 tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann-Whitney U test, ranks, two-sample test, asymptotic relative efficiency, NHANES
-topic: nonparametric-methods
+parent: nonparametric-methods
 ---
 
 Ranking two independent samples together and adding one group's ranks gives Wilcoxon's $W$. Mann and Whitney's $U = W - n_1(n_1+1)/2$ counts the pairs in which the first group's value is the larger, and $U/(n_1 n_2)$ estimates $\theta = P(X > Y) + \tfrac12 P(X = Y)$. If the two populations are identical, the exact distribution comes from counting arrangements, with $E(U) = n_1 n_2/2$ and $\operatorname{Var}(U) = n_1 n_2(N+1)/12$, reduced for ties. On 8 men and 8 women the men were higher in 46 of 64 pairs, exact $p = 0.161$; for 10 older and 30 younger adults, $p = 0.0019$. A rejection shows that $\theta \ne \tfrac12$, and that the medians differ only under a shift model. The efficiency to the $t$-test is $3/\pi = 0.955$ under normality and above 1 for heavy tails and skewness.

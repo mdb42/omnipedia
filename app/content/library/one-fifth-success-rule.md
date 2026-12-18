@@ -2,7 +2,7 @@
 title: The (1+1) ES and the 1/5 Success Rule
 summary: The simplest evolution strategy, one parent and one Gaussian mutant per generation, and the rule that keeps its step size in proportion. Rechenberg's progress-rate analysis on the sphere and corridor models, the optimal success probabilities 0.27 and 0.184 behind the 1/5 rule, its implementations, linear convergence measured on the sphere, and why the rule cannot help on an ill-conditioned ellipsoid.
 tags: evolution strategies, evolutionary computation, step-size adaptation, continuous optimization
-topic: evolution-strategies
+parent: evolution-strategies
 ---
 
 The (1+1) evolution strategy adds a Gaussian step $\sigma\mathbf{z}$ to one parent and keeps the offspring unless it is worse. On the sphere, Rechenberg's asymptotic analysis puts the best normalized step size at $\sigma^* = \sigma n / R \approx 1.224$, where 27% of offspring succeed; on the corridor the best success probability is about 0.184, and the 1/5 success rule is the compromise. In 30 seeded runs on the ten-dimensional sphere, fixed step sizes stalled, while the per-generation rule ($\sigma$ times $e^{1/3}$ per success, $e^{-1/12}$ per failure) reached $f \le 10^{-8}$ in a median of 664 evaluations (1,970 for $n = 30$), converging linearly at 70 to 78 percent of an oracle's rate. On an ellipsoid with condition number $10^6$ it held the success rate at 0.200 but missed $10^{-8}$ within a million evaluations.

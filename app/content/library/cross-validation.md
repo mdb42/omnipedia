@@ -2,7 +2,7 @@
 title: Cross-Validation
 summary: Estimating prediction error by rotating which part of the data is held out. K-fold and leave-one-out cross-validation defined, the leverage shortcut that gives leave-one-out for least squares from a single fit derived step by step and checked on the diabetes data, a seeded simulation measuring the bias and variance of the estimates for different numbers of folds, what cross-validation does and does not estimate, why its usual standard error is too small, tuning with cross-validation and nested cross-validation, and the variants in scikit-learn.
 tags: data science, cross-validation, model evaluation, leave-one-out, nested cross-validation, resampling
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 K-fold cross-validation estimates a fitting procedure's prediction error by holding out each of $K$ folds in turn. For least squares, leave-one-out needs a single fit: each held-out residual is $(y_i - \hat{y}_i)/(1 - h_i)$, with $h_i$ the leverage. On 442 diabetes patients, 10-fold cross-validation of a ten-input linear regression gives an MSE of 2,987.3 (training MSE 2,859.7). In a seeded simulation (2,000 training sets of 40 points), bias followed the learning curve (22% for 2-fold with a cubic, under 1% from 10 folds); variance did not rise with $K$. It estimates the expected error over training sets, not the fitted model's own, and its naive standard error is too small. Tuning needs nested cross-validation: on the diabetes data the curve's minimum understated the tuned error by about 2%.

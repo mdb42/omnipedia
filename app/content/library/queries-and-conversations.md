@@ -3,7 +3,7 @@ title: Queries and Conversations
 summary: A unit on the query itself as the object of study, for a person typing a few words into a search box and for a language model writing queries in the middle of a conversation. Predicting how well a query will be answered, deciding whether to retrieve at all, rewriting a follow-up question into one that stands alone, asking a clarifying question, recognizing intent, and completing a query as it is typed. Each article says what it proves, what it cites and what its experiment measured, on Cranfield, on public benchmarks and on this site.
 tags: information retrieval, queries, query performance prediction, adaptive retrieval, conversational search, query rewriting, clarifying questions, query intent, query autocompletion, language models
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 Every retrieval method in this collection takes a query as given and asks how to rank documents for it. A query is rarely a good description of what is wanted. A person types three or four words, leaves out what seems obvious, and uses words the documents may not use. A language model writing a query mid-conversation has a different problem: the question it was asked may say "its variance" or "the second one", which mean nothing outside the conversation, and it must decide whether searching will help at all or whether it already knows the answer. This unit studies the query before ranking begins: how good it is, whether to send it, what it means, and how to make it better.

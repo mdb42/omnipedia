@@ -2,7 +2,7 @@
 title: Distributed Representations: Composition & Superposition
 summary: An informal essay by Chris Olah arguing that "distributed representation" covers two different strategies, composition (objects built from independent features) and superposition (more features than neurons), which have different properties and compete for the same representational capacity, illustrated with Thorpe's (1989) codes for colored shapes.
 tags: interpretability, superposition, distributed representations, composition, neural coding, essay
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-05-04
 authors: Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2023/superposition-composition/index.html

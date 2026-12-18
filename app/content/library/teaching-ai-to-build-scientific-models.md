@@ -2,7 +2,7 @@
 title: Teaching AI to build scientific models
 summary: A guest essay by Jakob Macke, Daniel Gedon and Stefan Wahl (Tübingen) that uses the Hodgkin-Huxley nerve model to divide scientific modeling into building, constraining and interpreting, and argues that AI systems should return a distribution of plausible models rather than one best fit; the post reports no results of its own, and the approach it describes is developed in the authors' ModelSMC paper (ICML 2026), in which Claude Sonnet 4.6 proposes simulator code inside a Sequential Monte Carlo search.
 tags: ai for science, guest post, scientific modeling, simulation-based inference, model discovery, neuroscience
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-06
 authors: Jakob Macke, Daniel Gedon and Stefan Wahl (ELLIS Institute Tübingen and University of Tübingen; guest post)
 source: https://www.anthropic.com/research/teaching-ai-to-build-scientific-models

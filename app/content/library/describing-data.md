@@ -3,7 +3,7 @@ title: Descriptive Statistics
 summary: Describing data before drawing inferences from it. What kind of measurement each variable is (nominal, ordinal, discrete or continuous) and which summaries respect it; frequency tables, bar charts, histograms, frequency polygons, the empirical distribution function, box plots and scatter plots, and the ways graphs mislead; and the mean, median, mode, range, interquartile range, variance and standard deviation, with their properties proved and their behavior under skewness and errors shown on NHANES 2017-2018 blood pressures, heights and self-rated health.
 tags: statistics, biostatistics, descriptive statistics, levels of measurement, histogram, box plot, mean, median, standard deviation, NHANES
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 A health survey hands us 5,247 adults. Each has a sex code, an age, a race code, a household size, up to three blood pressure readings, a height and a rating of their own health. Every entry is a number, and software will average any column on request. This first unit of the course establishes which of those averages mean anything, how to show what a whole column looks like, and which one or two numbers summarize it honestly.

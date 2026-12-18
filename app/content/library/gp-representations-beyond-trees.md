@@ -2,7 +2,7 @@
 title: Genetic Programming Beyond Trees
 summary: Four ways to represent evolved programs other than as trees, each decoded by hand on the same expression. Linear GP on register machines and its effective and non-effective code; Cartesian GP's graph genome, active nodes and neutrality; grammatical evolution's codon mapping, wrapping and the locality criticism; stack-based Push programs; what Koza's list of human-competitive results and the Humies do and do not show; and how LLM-guided program search relates to all of this.
 tags: evolutionary computation, genetic programming, representation, neutrality, program synthesis
-topic: genetic-programming
+parent: genetic-programming
 ---
 
 Linear GP (register instructions), Cartesian GP (an integer-coded graph), grammatical evolution (codons read through a grammar) and Push (a stack program) each separate a program's genotype from its phenotype, and each is decoded here by hand into the course's quadratic $x^2 + x + 1$. Each mapping brings its own inactive material: structural introns, unexpressed nodes, unread or redundant codons, no-op instructions. That makes many mutations neutral. In the worked CGP genotype, 30 of 61 single-gene mutants leave the program unchanged, and in 30 random 20-codon GE genotypes a median 0.85 of single bit flips leave the phenotype unchanged. Yet one gene can rewire a whole program. Koza's list of 76 human-competitive results records successes, not attempts, so it gives no success rate.

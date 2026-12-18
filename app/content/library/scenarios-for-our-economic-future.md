@@ -2,7 +2,7 @@
 title: Scenarios for our Economic Future
 summary: An interactive Anthropic Institute page and its technical report (Korinek, Jones, Sacher, Cotter and McCrory) that turn assumptions about AI's reach, adoption, productivity gain and automation into model paths for US GDP, wages, the labor share and unemployment to 2030; three illustrative scenarios run from GDP 1.6% above a no-AI path with almost no labor market effect to 32% above it with 11.9% unemployment, and a weighted survey of 10,980 US adults implies outcomes near the middle scenario.
 tags: economics, labor market, macroeconomic model, scenarios, survey, economic futures, policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-09
 authors: Anton Korinek, Charles I. Jones, Szymon Sacher, Tess Cotter, Peter McCrory (technical report); page written by Santi Ruiz with them
 source: https://www.anthropic.com/institute/econ-scenarios

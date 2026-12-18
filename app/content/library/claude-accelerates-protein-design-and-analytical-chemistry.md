@@ -2,7 +2,7 @@
 title: How Claude is accelerating protein design and analytical chemistry
 summary: An unreviewed summary of a Science blog post reporting two experiments, a largely autonomous protein binder design campaign whose designs were tested by two outside laboratories and a routine chemical characterization task on raw instrument files, alongside the post's own statement that such capabilities are dual-use.
 tags: ai for science, protein design, chemistry, agents, life sciences, claude science, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-18
 authors: Anthropic (Science team)
 source: https://www.anthropic.com/research/Claude-accelerates-protein-design

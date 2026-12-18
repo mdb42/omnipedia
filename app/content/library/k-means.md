@@ -2,7 +2,7 @@
 title: The k-means Algorithm
 summary: The standard flat clustering algorithm. The residual sum of squares objective, the assignment and update steps, a worked example traced by hand, the proof that the algorithm converges, why it finds only a local minimum, and what it costs on text.
 tags: information retrieval, clustering, k-means, algorithms
-topic: text-clustering
+parent: text-clustering
 ---
 
 K-means divides $N$ vectors into $K$ clusters by alternating two steps: assign each vector to its nearest centroid, then move each centroid to the mean of its members. Neither step can raise the residual sum of squares, $\mathrm{RSS} = \sum_k \sum_{\vec{x} \in \omega_k} \lvert \vec{x} - \vec{\mu}(\omega_k) \rvert^2$, and the update lowers it by $n_k$ times the squared distance each centroid moves. With a consistent tie rule the algorithm therefore stops, but only at a local minimum: on six points in the plane, 8 of the 15 seed pairs end at RSS 10.67 against the optimum 7.875 (under the script's tie rule), and on a stretched rectangle the ratio is unbounded. Finding the optimum is NP-hard. Each iteration costs $O(KNM)$, and every cluster lies in a convex Voronoi cell.

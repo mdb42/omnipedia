@@ -2,7 +2,7 @@
 title: What the Rank-Sum Test Tests
 summary: What a rejection by the Wilcoxon rank-sum (Mann-Whitney) test shows. The test responds to theta, the probability that a value from one population exceeds a value from the other; it compares medians or means only under a shift model, which is proved; simulations of equal medians with different shapes and of equal centers with unequal spreads, where the test does not hold its level; the variance of U when the two distributions differ, with the rejection rates it predicts; and the Hodges-Lehmann estimate and interval for a shift.
 tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann-Whitney U test, shift model, probability of superiority, Behrens-Fisher problem, Hodges-Lehmann estimator, NHANES
-topic: nonparametric-methods
+parent: nonparametric-methods
 ---
 
 A rejection by the Wilcoxon rank-sum (Mann–Whitney) test shows that $\theta = P(X > Y) + \tfrac12 P(X = Y)$ differs from one half. Under a shift model, $G(a) = F(a + \Delta)$, $\theta$ is above one half exactly when $\Delta > 0$, for any distribution (proved here). The test then compares medians and means, and the median of the differences $x_i - y_j$, the Hodges–Lehmann estimate, estimates the shift. Without a shift model it does not compare medians: for a shifted exponential and a normal with equal medians, $\theta = 0.557$, and it rejected in 50.5% of samples of 200 per group. Nor does it repair unequal spreads. For two normal populations with equal means, standard deviations 1 and 3 and sizes 10 and 40, its level at 0.05 was 0.009; with sizes 40 and 10, 0.135.

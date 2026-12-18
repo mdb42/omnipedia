@@ -2,7 +2,7 @@
 title: Inoculation Prompting: Instructing LLMs to misbehave at train-time improves test-time alignment
 summary: Wichers et al. fine-tune small open models on demonstrations that teach a wanted skill together with an unwanted behavior (test-case hacking, reliance on a spurious cue, sycophancy, toxicity), with an instruction added to each training prompt that explicitly requests the unwanted behavior, and evaluate without it. Across four supervised fine-tuning settings this reduced the unwanted behavior with little loss of the skill, and instructions that more strongly elicit the behavior before training tended to work better; results were sensitive to the instruction's wording, and in some models the trained model followed requests for the behavior more readily.
 tags: inoculation prompting, fine-tuning, generalization, reward hacking, sycophancy, prompts
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-16
 authors: Nevan Wichers, Aram Ebtekar et al. (Anthropic Fellows Program, with MATS, Constellation, Redwood Research and Anthropic)
 source: https://alignment.anthropic.com/2025/inoculation-prompting/

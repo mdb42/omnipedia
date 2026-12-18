@@ -3,7 +3,7 @@ title: Foundations of Evolutionary Computing
 summary: What evolutionary algorithms are, where they came from, which parts of biology they borrow, how the structure of a problem shapes their search, and what they cannot promise.
 tags: evolutionary computation, optimization, search
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 Some problems let us score a candidate solution but give us no way to solve for the best one. A simulator reports the drag of a wing shape, but not which shape is best. What can a computer do when all it can do is propose candidates and measure them?

@@ -2,7 +2,7 @@
 title: Putting up Bumpers
 summary: An essay by Samuel R. Bowman of Anthropic proposing that developers of early AGI systems prioritize many largely independent ways of catching misalignment (audits, red-teaming, interpretability, monitoring) and an iterative loop of rewinding and retraining when one of them fires, rather than waiting for a deeper science of alignment. It states the hypotheses the plan rests on, the evidence the author offers for them, and its limits, including the selection pressure that repeated iteration puts on the tests. It reports no new measurements.
 tags: alignment strategy, alignment auditing, monitoring, red teaming, model organisms, ai control, essay
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-23
 authors: Samuel R. Bowman (Anthropic)
 source: https://alignment.anthropic.com/2025/bumpers/

@@ -2,7 +2,7 @@
 title: From Bytes to Documents
 summary: The first stage of text processing. Decoding bytes into characters, identifying file formats and extracting their text, identifying languages, and deciding what counts as a single document.
 tags: information retrieval, text processing, character encoding, document units
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Turning files into indexable text takes four decisions: the character encoding, the file format's text extraction, the language, and the unit that counts as one document. Each can fail without an error. UTF-8 *résumé* read as Windows-1252 becomes *rÃ©sumÃ©*, indexed as `rã` and `sumã`; Latin-1 bytes read as UTF-8 give `r` and `sum`, or `rsum`. In Reuters-21578 the undecoded entity `&lt;` occurs 8,694 times and puts the term `lt` in 56 percent of the 10,788 stories. A Cavnar–Trenkle n-gram identifier with 300-entry profiles for nine languages labels 20-character snippets correctly 85 percent of the time (median of 30 seeded runs) and 400-character ones 97 percent, failing mostly between close relatives such as Malay and Indonesian. Units too large cost precision; units too small cost recall.

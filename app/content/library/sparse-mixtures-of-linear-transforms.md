@@ -2,7 +2,7 @@
 title: Sparse mixtures of linear transforms
 summary: A preliminary Anthropic update proposing MOLTs, which replace an MLP layer with sparsely active low-rank linear transforms instead of transcoder features; on Claude 3.5 Haiku the smallest MOLTs reconstruct the layer better at a given sparsity than transcoders with 1024 times the compute, on a different model their Jacobians correlate better with the MLP's, and in attribution graphs some transforms carry interpretable steps while others do not.
 tags: interpretability, transcoders, MOLT, attribution graphs, mechanistic faithfulness, Claude 3.5 Haiku
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-25
 authors: Jack Lindsey, Brian Chen, Adam Pearce, Sasha Hydrie, Thomas Conerly (Anthropic); edited by Jeff Wu
 source: https://transformer-circuits.pub/2025/bulk-update/index.html

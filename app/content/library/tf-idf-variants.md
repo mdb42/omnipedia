@@ -2,7 +2,7 @@
 title: Variants of TF-IDF Weighting
 summary: Refinements to the basic TF-IDF weight. Sublinear (logarithmic) term frequency, maximum term frequency normalization, the SMART notation for weighting schemes with worked lnc.ltc examples and eight schemes compared on one collection, and pivoted document length normalization, derived geometrically and repeated on Cranfield.
 tags: information retrieval, vector space model, TF-IDF, term weighting
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 A TF-IDF weighting scheme is three choices, named by three SMART letters: a term frequency form (raw, logarithmic $1 + \log_{10} \mathit{tf}$, augmented or Boolean), a document frequency form (none, IDF or probabilistic IDF) and a normalization (none, cosine or pivoted). Logarithmic term frequency stops one repeated term from outweighing a fuller match. On this topic's running example, every length-normalized scheme ranks the two wanted documents first (lnc.ltc: 0.705 and 0.670). Cosine normalization retrieves short documents more often than they are relevant, and long ones less often. Pivoted normalization divides by $(1 - s)\,p + s\,\lvert \vec{V}(d) \rvert$ (pivot $p$, slope $s < 1$), the form of BM25's length component. It gained about 12% in average precision on TREC (Singhal, Buckley, and Mitra, 1996), and about 1% on held-out Cranfield queries, whose lengths vary little.

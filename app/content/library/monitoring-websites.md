@@ -2,7 +2,7 @@
 title: Monitoring Websites
 summary: The crawler most people actually write. Watching a few specific pages for changes, checking first for feeds and interfaces, fetching politely with conditional requests, fingerprinting only the part of the page that matters, handling layout changes and scripted pages, and a tested Python monitor built on requests and BeautifulSoup.
 tags: information retrieval, web crawling, Python, monitoring
-topic: web-crawling
+parent: web-crawling
 ---
 
 A website monitor needs nearly all of the crawling topic in miniature. It checks robots.txt, fetches conditionally, so that an unchanged page costs a 304 response with no body, and fingerprints only the watched element, chosen by a CSS selector, so that timestamps and advertisements elsewhere on the page are ignored. A selector that matches nothing signals a layout change. If changes arrive as a Poisson process, a check every $I$ hours notices a change after $I/2$ on average, whatever the change rate. For an element that changes weekly, hourly checks (8,760 a year) wait 30 minutes and daily checks (365 a year) wait 12 hours. The tested Python monitor is `tools/experiments/crawling/monitor.py`.

@@ -2,7 +2,7 @@
 title: Natural Language Processing
 summary: How programs analyze and generate text. The tasks, the processing pipeline and where the Academics section covers each step, bags of words and the synonym problem shown with three sentences, word vectors computed from co-occurrence counts in the million-word Brown corpus with their neighbors, their antonym problem and a failed analogy, word2vec, attention and the transformer, encoders such as BERT and decoders such as GPT, and the caveats that apply to every evaluation of a language system. Worked problems on TF-IDF for the three reviews, why attention divides by the square root of the key length, and shifted PMI on the Brown corpus.
 tags: data science, natural language processing, NLP, word embeddings, transformers, attention, language models
-topic: artificial-intelligence-in-data-science
+parent: artificial-intelligence-in-data-science
 ---
 
 Counting words, the simplest representation of text, misses meaning. Of this article's three film reviews, the two with opposite meanings have a cosine of 0.75 and the two that agree have 0; TF-IDF lowers the first to 0.290 but cannot raise the second. Word vectors from co-occurrence in the million-word Brown corpus (positive PMI, reduced by SVD to 100 dimensions) find real similarities (*monday* and *tuesday* 0.84). But they rate antonyms as similar (*wonderful* and *terrible* 0.51) and fail the king − man + woman analogy (*queen* ranks 95th), which needs billions of words. Attention, $\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})V$, represents each word in context; dividing by $\sqrt{d_k}$ keeps random dot products at variance 1. BERT keeps the transformer's encoder and GPT its decoder.

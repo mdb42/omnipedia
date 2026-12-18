@@ -2,7 +2,7 @@
 title: Circuits Updates – July 2024
 summary: An Anthropic interpretability update with three short essays by Chris Olah (five remaining hurdles for mechanistic interpretability, a redefinition of "linear representation" that admits multidimensional features, and rare features as the "dark matter" of neural networks) and two methods reports, on reproducing attention pivot tables in one-layer models and on using Claude to measure how reliably Scaling Monosemanticity's features fire when their concept is present.
 tags: interpretability, sparse autoencoders, linear representation hypothesis, feature sensitivity, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-07-31
 authors: Chris Olah, Adam Jermyn, Nicholas L. Turner et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/july-update/index.html

@@ -2,7 +2,7 @@
 title: Reflections on Qualitative Research
 summary: A short informal essay by Chris Olah and Adam Jermyn, published in March 2024, arguing that interpretability, as a young field without an established paradigm, should treat qualitative results as first-class evidence, warning against trusting summary statistics whose meaning is unproven, and proposing "the signal of structure" as a test of when a qualitative observation is real.
 tags: interpretability, research methods, qualitative research, summary statistics, essay
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-03-08
 authors: Chris Olah, Adam Jermyn (Anthropic)
 source: https://transformer-circuits.pub/2024/qualitative-essay/index.html

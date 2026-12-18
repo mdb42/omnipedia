@@ -2,7 +2,7 @@
 title: Island Model Genetic Algorithms
 summary: Dividing a population into partly isolated subpopulations that exchange migrants. Demes, migration rate, interval, policy and topology; how migration controls diversity and takeover; the early studies by Tanese and by Cohoon and colleagues; when islands help and when they do not; cellular evolutionary algorithms and their selection pressure; and a measured comparison with a single population on Rastrigin's function and a deceptive function.
 tags: evolutionary computation, parallel computing, genetic algorithms, diversity, population structure
-topic: parallel-and-coevolutionary-algorithms
+parent: parallel-and-coevolutionary-algorithms
 ---
 
 Splitting a population into islands that exchange migrants changes the search, not only its speed. With 240 individuals, 60,000 evaluations and 30 seeds on 10-variable Rastrigin, a single population stalled at a median of 0.24, while 8 islands of 30 on a ring migrating every 5 generations reached the optimum in 29 runs; isolated islands did worst. The likely reason, supported but not proved, is that islands find different partial solutions and migration combines them. Takeover takes about the topology's diameter times the migration interval plus the fill time of one island: 40 generations on a one-way ring of 8 at $\tau = 5$, against 7 for one population. Islands help most where enlarging a single population does not.

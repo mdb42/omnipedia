@@ -2,7 +2,7 @@
 title: A global workspace in language models
 summary: Summary post for Gurnee, Sofroniew, Lindsey et al., "Verbalizable Representations Form a Global Workspace in Language Models" (Transformer Circuits, July 2026), which introduces the Jacobian lens, a per-layer map that reads which words an activation is poised to make a model say, and reports from swaps, injections and ablations, mainly in Claude Sonnet 4.5, that the small set of directions it finds (the J-space) is used for report, instructed focus and multi-step internal reasoning but not for routine processing, and can surface evaluation awareness and trained-in misalignment; it takes no position on whether this bears on subjective experience.
 tags: interpretability, global workspace, introspection, activations, auditing, model welfare, consciousness
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-06
 authors: Wes Gurnee, Nicholas Sofroniew, Jack Lindsey et al. (Anthropic)
 source: https://www.anthropic.com/research/global-workspace

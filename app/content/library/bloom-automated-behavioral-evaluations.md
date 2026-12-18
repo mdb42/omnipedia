@@ -2,7 +2,7 @@
 title: Introducing Bloom: an open source tool for automated behavioral evaluations
 summary: Bloom is an open-source pipeline that turns a written description of one behavior into a suite of model-generated scenarios, runs them against a target model and scores how often the behavior appears; Anthropic validates it against deliberately quirky model organisms and hand-labeled transcripts, releases results for four behaviors on 16 models, and reports how much the numbers depend on configuration.
 tags: evaluation, automated evaluation, LLM judges, alignment, sycophancy, self-preferential bias
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-19
 authors: Isha Gupta, Kai Fronsdal, Abhay Sheshadri et al.
 source: https://www.anthropic.com/research/bloom

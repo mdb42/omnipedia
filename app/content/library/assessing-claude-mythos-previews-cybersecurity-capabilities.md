@@ -2,7 +2,7 @@
 title: Assessing Claude Mythos Preview’s cybersecurity capabilities
 summary: The Frontier Red Team's technical account, released with Claude Mythos Preview and Project Glasswing, of a model that the authors say can find and exploit zero-day vulnerabilities in every major operating system and web browser when directed to, often autonomously; it reports benchmark jumps over Claude Opus 4.6 (working Firefox shell exploits in 181 of 250 trials against under 1%), case studies, a check of the model's severity ratings against human validators, and advice to defenders, with most findings withheld behind cryptographic commitments pending disclosure.
 tags: cybersecurity, vulnerability discovery, exploit development, Frontier Red Team, Claude Mythos Preview, Project Glasswing, responsible disclosure
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-07
 authors: Nicholas Carlini, Newton Cheng, Keane Lucas et al.
 source: https://www.anthropic.com/research/mythos-preview

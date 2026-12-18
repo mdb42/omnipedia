@@ -2,7 +2,7 @@
 title: Subrings and Direct Products of Rings
 summary: Two ways to get new rings from old. Subrings are subsets that are rings under the same operations, recognized by a three-condition subring test proved in full and applied to the Eisenstein integers, a commutative ring of upper triangular matrices, and rings of functions; subrings can have a different identity from the whole ring. Direct products combine two rings coordinatewise; their identity, units and zero divisors are found, and Z_3 x Z_7 is compared with Z_21 and Z_4 x Z_6 with Z_24. Worked problems from the course's assignment on subrings close the article.
 tags: abstract algebra, rings, subrings, subring test, direct products, Eisenstein integers, proofs
-topic: rings
+parent: rings
 ---
 
 A subset $S$ of a ring $R$ is a **subring**, a ring under the operations of $R$, exactly when it contains $0_R$ and is closed under subtraction and multiplication (the subring test). A subring shares the zero of $R$ but not necessarily its identity. By the test, the Eisenstein integers, a commutative ring of upper triangular $2 \times 2$ matrices and the continuous functions are subrings. The **direct product** $R \times S$, computed coordinatewise, is commutative exactly when both factors are and has the identity $(1_R, 1_S)$ exactly when both have one. Its units are the pairs of units, and it has zero divisors whenever both factors have a nonzero element. Reading remainders matches $\mathbb{Z}_{21}$ with $\mathbb{Z}_3 \times \mathbb{Z}_7$ (12 units and 8 zero divisors each), but not $\mathbb{Z}_{24}$ with $\mathbb{Z}_4 \times \mathbb{Z}_6$ (8 units against 4).

@@ -2,7 +2,7 @@
 title: Factor Analysis
 summary: Explaining the correlations among many measurements by a few unobserved factors. Spearman's one-factor model solved by hand from three correlations, the general model and the covariance structure it implies, communality and uniqueness, maximum likelihood fits with one to four factors, why factors can be rotated and what varimax does, factor scores, and how factor analysis differs from principal component analysis, on nine mental ability tests taken by 301 schoolchildren in 1939. Worked problems derive the conditions the maximum likelihood fit satisfies, test the number of factors by likelihood ratio, and derive the covariance of the estimated factor scores.
 tags: data science, unsupervised learning, factor analysis, latent variables, dimension reduction, varimax, psychometrics
-topic: unsupervised-learning
+parent: unsupervised-learning
 ---
 
 Factor analysis writes $p$ standardized variables as $x = \Lambda f + e$: a few uncorrelated unobserved factors plus a specific part for each variable, so the correlation matrix is $\Sigma = \Lambda\Lambda^{\mathsf{T}} + \Psi$, and each variance splits into a communality and a uniqueness. Fitted by maximum likelihood to nine mental ability tests taken by 301 children (Holzinger and Swineford, 1939), three factors reproduce all 36 correlations to within 0.042 (RMS 0.019), and after varimax rotation they are verbal, speed and spatial. A likelihood ratio test still rejects three factors ($p = 0.033$), detecting residuals too small to matter. The loadings are determined only up to rotation, estimated factor scores shrink (standard deviations 0.81 to 0.94), and PCA on the same correlations inflates the communalities (mean 0.691 against 0.539).

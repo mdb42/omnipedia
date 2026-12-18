@@ -2,7 +2,7 @@
 title: Aggregate Functions
 summary: Summarizing rows in SQL. Scalar functions and where dialects disagree on them; COUNT, SUM, AVG, MIN and MAX and what each does with NULL, with a mean cholesterol that falls from 179.9 to 163.0 when missing values are counted as zeros; a proportion of smokers that integer division turns into 0; GROUP BY and HAVING, reproducing to the hundredth the grouped blood pressure means computed in pandas for 5,247 adults; the logical order of a query's clauses; SQLite's bare columns; a standard deviation and a median where no built-in function exists; and window functions for ranks with ties, running totals and differences from a group mean. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, aggregate functions, GROUP BY, HAVING, COUNT, AVG, NULL, window functions, ranking, running total, SQLite, NHANES
-topic: sql-for-data-science
+parent: sql-for-data-science
 ---
 
 SQL's aggregates skip NULLs, except `COUNT(*)`: in NHANES 2017-2018, mean cholesterol is 179.89 mg/dL over 6,738 results but 163.03 if the 697 missing values count as zeros; over no rows, `SUM` and `AVG` return NULL. Integer division in SQLite, PostgreSQL and SQL Server turns a 0.1744 share of current smokers into 0. `GROUP BY` forms groups (NULL keys form one), `HAVING` filters them, and grouped means reproduce the pandas blood pressure means of 5,247 adults to the hundredth. Averaging readings, not people, gives 126.01 mm Hg instead of 126.36. The SQLite used here lacks a standard deviation and a median; both come from basic aggregates, though the one-pass variance fails when the mean is large relative to the spread. Window functions rank rows without collapsing them.

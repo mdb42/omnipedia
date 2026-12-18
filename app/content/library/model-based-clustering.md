@@ -2,7 +2,7 @@
 title: Model-Based Clustering and the EM Algorithm
 summary: Clustering as fitting a mixture model by maximum likelihood. The mixture likelihood, the EM algorithm derived from a lower bound with the proof that the likelihood never decreases, Gaussian and Bernoulli mixtures, k-means as the limit of a spherical Gaussian mixture whose variance goes to zero, and what EM does not guarantee, computed on six points, eleven documents and Reuters.
 tags: information retrieval, clustering, expectation-maximization, mixture models
-topic: text-clustering
+parent: text-clustering
 ---
 
 Model-based clustering fits a mixture $p(x \mid \Theta) = \sum_k \alpha_k\, p(x \mid \theta_k)$ by maximum likelihood, and each item's responsibilities $r_{nk}$ form a soft clustering. The EM algorithm's E step computes the responsibilities, which makes a lower bound on the log-likelihood tight; its M step maximizes the bound, so the log-likelihood never decreases. K-means is the limit of EM for spherical Gaussians with one fixed variance as $\sigma^2 \to 0$: responsibilities harden wherever the nearest mean is unique, and the scaled log-likelihood tends to RSS. EM guarantees nothing more: it can stop at local maxima or at boundary points that are not stationary, and with a variance per component the likelihood is unbounded. On Reuters, a six-component Bernoulli mixture beat k-means on median adjusted Rand index (0.495 against 0.305) but not on NMI (0.418 against 0.459).

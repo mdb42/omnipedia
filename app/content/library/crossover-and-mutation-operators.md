@@ -2,7 +2,7 @@
 title: Crossover and Mutation Operators
 summary: The standard variation operators for bit strings, real-valued vectors and permutations. One-point, two-point and uniform crossover and how often each breaks up groups of genes; bit-flip mutation at rate 1/L; arithmetic, linear and blend crossover, simulated binary crossover and polynomial mutation; PMX, order crossover, cycle crossover and permutation mutations, each with a worked example; and a seeded experiment on how the mutation rate shapes a run.
 tags: evolutionary computation, genetic algorithms, crossover, mutation, representation
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 On bit strings of length $L$, one-point crossover separates two fixed positions a distance $\delta$ apart with probability $\delta/(L-1)$, two-point crossover with $\delta(L-1-\delta)/\binom{L-1}{2}$, and uniform crossover with $1/2$ at any distance. On 100-bit OneMax (population 50, 300 generations, 30 seeds, no elitism), bit-flip mutation at $0.5/L$ or $1/L$ reached the optimum in every run, no mutation stalled at a median best of 88, and $2/L$ or more settled into a mutation-selection balance below the optimum (median 91 at $2/L$, 68 at $10/L$). Simulated binary crossover places two children symmetrically about the parents' mean, most often near the parents, with a spread that shrinks as the population converges. On permutations, PMX keeps positions, OX relative order, and CX a parent's position for every value.

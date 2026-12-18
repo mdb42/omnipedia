@@ -3,7 +3,7 @@ title: Text Processing and Indexing
 summary: Turning raw files into index terms and organizing those terms into an inverted index. Decoding, tokenization, stop words, normalization, stemming, spelling correction, and how indexes are built and compressed.
 tags: information retrieval, text processing, indexing
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 In [[information-retrieval-foundations|Foundations]], the thesis student's four Arctic documents were clean English sentences, and three simple steps turned them into index terms. A real collection arrives as files of bytes, in many encodings, formats, and languages. This topic follows such a collection until it is an index that a query can search, and records what each step loses along the way.

@@ -2,7 +2,7 @@
 title: Claude 3.7 Sonnet System Card
 summary: Anthropic's 43-page system card for Claude 3.7 Sonnet (February 2025), the first in the series to call itself a system card and to center harms rather than benchmarks; it explains the decision to show extended thinking, introduces an "appropriate harmlessness" grading scheme, measures chain-of-thought faithfulness, monitors reasoning for deception and distress, reports alignment faking and test special-casing from reward hacking, and keeps the model at ASL-2 while warning that the next model may need ASL-3.
 tags: system card, claude 3.7 sonnet, extended thinking, chain-of-thought faithfulness, reward hacking, alignment faking, Responsible Scaling Policy, documentation
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-24
 authors: Anthropic
 source: https://www-cdn.anthropic.com/9ff93dfa8f445c932415d335c88852ef47f1201e.pdf

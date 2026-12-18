@@ -2,7 +2,7 @@
 title: Circuits Updates – May 2023
 summary: An informal collection of short research notes from Anthropic's interpretability team, published 24 May 2023: a plan to extract features from superposition with dictionary learning, an information-based way to choose how many features to look for, worries about dictionary learning, toy-model results on feature geometry, weight and attention-head superposition and feature manifolds, and a digest of outside work.
 tags: interpretability, superposition, dictionary learning, toy models, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-05-24
 authors: Trenton Bricken, Joshua Batson, Adly Templeton, Adam Jermyn, Tristan Hume, Tom Henighan, Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2023/may-update/index.html

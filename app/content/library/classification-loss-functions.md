@@ -2,7 +2,7 @@
 title: Loss Functions for Classification
 summary: Measuring the quality of predicted probabilities rather than decisions. The 0-1 loss and why it cannot train a model, absolute loss, the Brier score and log loss case by case, proper scoring rules derived and why absolute loss rewards overconfidence, five breast cancer classifiers compared on training and test data, and the margin view of the logistic, hinge, exponential and squared losses used to train classifiers.
 tags: data science, classification, loss functions, log loss, Brier score, proper scoring rules, hinge loss
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 A loss on predicted probabilities is proper if reporting the true probability minimizes its expected value. The Brier score $(y - p)^2$ and log loss $-\ln p_{\text{true class}}$ are strictly proper; the absolute loss $|y - p|$ is not, and rewards claiming certainty. On 190 held-out breast masses, rounding a logistic model's probabilities to 0 or 1 lowers its absolute loss from 0.1211 to 0.0895 while raising its Brier score from 0.0724 to 0.0895. An unpenalized 30-feature logistic model, which separates its training data, has test AUC 0.977 but log loss 1.634, worse than predicting the prevalence (0.661); with an L2 penalty it is best on every measure. Among the margin losses used for training, the logistic, exponential and squared losses recover the probability; the hinge loss recovers only the more likely class.

@@ -2,7 +2,7 @@
 title: The Multilayer Perceptron
 summary: Feed-forward networks with hidden layers, built and trained from scratch. The forward pass in matrix form, the loss, gradient descent and minibatches, backpropagation derived with the chain rule and worked by hand on one tumor, gradients checked by finite differences, why initial weights must be random, a NumPy network compared in 30 seeded splits with logistic regression and scikit-learn's MLPClassifier on two moons, breast cancer and wine data, overfitting in a 74,000-parameter network and early stopping, and the universal approximation theorem with what it does not promise.
 tags: data science, neural networks, multilayer perceptron, backpropagation, gradient descent, early stopping, universal approximation
-topic: artificial-neural-networks
+parent: artificial-neural-networks
 ---
 
 Backpropagation computes every gradient of a feed-forward network in one backward pass. Each unit's error is $\delta_i^{(l-1)} = g'(z_i^{(l-1)})\sum_j w_{ij}^{(l)}\delta_j^{(l)}$, and each weight's gradient is the error at its destination times the activation at its source. A NumPy version agrees with finite differences to about ten digits. Over 30 seeded datasets, one hidden layer of 8 ReLU units beat logistic regression on two moons (median test accuracy 0.9358 against 0.8614). On breast cancer (0.9649 against 0.9737) and wine data (0.9722 for both), a hidden layer gained nothing; both are linearly separable on their training parts. Without early stopping, a 73,985-parameter network overfit mostly in its log loss. One hidden layer can approximate any continuous function on a compact set, but that theorem promises nothing about the number of units, training or generalization.

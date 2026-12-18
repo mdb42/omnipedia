@@ -2,7 +2,7 @@
 title: Pareto Dominance and Pareto Optimality
 summary: How to compare solutions when there is more than one objective. Decision and objective space, weak, ordinary and strict dominance, the Pareto-optimal set and front, ideal and nadir points, local and global Pareto optimality, and the trade-off view of decision making, worked through on Deb's cantilever beam design.
 tags: evolutionary computation, multi-objective optimization, Pareto optimality, decision making
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 With several objectives, all minimized, a vector $\mathbf{a}$ dominates $\mathbf{b}$ when it is no worse in every objective and strictly better in at least one. Dominance is a strict partial order: transitive, irreflexive and not complete. The Pareto-optimal set holds the feasible points that nothing dominates, and its image is the front. For Deb's cantilever beam (weight against deflection), the Pareto-optimal set is exactly the shortest beams, $l = 200$ mm with $18.937 \le d \le 50$ mm. Its front is $f_2 = 0.3940 / f_1^2$, from the ideal point (0.4394 kg, 0.0420 mm) to the nadir point (3.0631 kg, 2.0409 mm). A sample's non-dominated set only estimates the front: 39 of 10,000 random designs are non-dominated, and at equal weight they deflect a median of 5.3% more than the front.

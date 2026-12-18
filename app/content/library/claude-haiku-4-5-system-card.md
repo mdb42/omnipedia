@@ -2,7 +2,7 @@
 title: System Card: Claude Haiku 4.5
 summary: The 39-page system card for Claude Haiku 4.5, Anthropic's small, fast model of October 2025; it reports a lighter alignment and welfare assessment than for frontier models, finds safety behavior similar to or stronger than Claude Sonnet 4.5 but high verbalized evaluation awareness (about 9% of audit transcripts), and releases the model under the ASL-2 Standard after ASL-3 rule-out tests.
 tags: system card, Claude Haiku 4.5, alignment assessment, evaluation awareness, model welfare, reward hacking, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-15
 authors: Anthropic
 source: https://www-cdn.anthropic.com/7aad69bf12627d42234e01ee7c36305dc2f6a970.pdf

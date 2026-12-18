@@ -2,7 +2,7 @@
 title: Circuits Updates – July 2025
 summary: A two-item Anthropic interpretability update. Chris Olah restates the 2021 Mathematical Framework's eigenvalue arguments for copy, previous-token and induction heads in terms of features and transformed features such as prev(X) and say(X); Sam Zimmerman reviews five early papers that applied sparse autoencoders to protein, DNA and cell models, as read in December 2024, with no new experiments in either item.
 tags: interpretability, attention heads, induction heads, sparse autoencoders, protein language models, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-25
 authors: Chris Olah, Sam Zimmerman et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/july-update/index.html

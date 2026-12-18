@@ -2,7 +2,7 @@
 title: Inverse Scaling in Test-Time Compute
 summary: Anthropic Fellows work (TMLR, December 2025) that builds tasks on which nine reasoning models from Anthropic, OpenAI, Alibaba and DeepSeek score worse the longer they reason, in counting puzzles with distractors, regression with irrelevant features and logic grids, with different failure patterns by model family; on model-written safety questions most trends were flat or noisy, but Claude Sonnet 4's stated willingness to be shut down fell from 60% to 47% as its reasoning budget grew.
 tags: reasoning models, test-time compute, inverse scaling, evaluation, overthinking, self-preservation, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-22
 authors: Aryo Pradipta Gema, Alexander Hägele, Runjin Chen et al., with Ethan Perez (Anthropic Fellows Program, University of Edinburgh, EPFL, University of Texas at Austin, Constellation, Scale AI, Miniml.AI, Anthropic)
 source: https://alignment.anthropic.com/2025/inverse-scaling/

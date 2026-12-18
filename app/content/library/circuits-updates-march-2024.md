@@ -2,7 +2,7 @@
 title: Circuits Updates – March 2024
 summary: A Circuits Update from Anthropic's interpretability team, published 21 March 2024, with a worked example of starting circuit analysis from sparse autoencoder features (sports facts about athletes in an 18-layer model), a report that three earlier training interventions, including ghost grads, no longer help after later changes, and commentary on outside work about Othello-GPT, computation in superposition, attribution patching and self-repair.
 tags: interpretability, sparse autoencoders, circuits, attribution, attention heads, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-03-21
 authors: Joshua Batson, Brian Chen, Andy Jones, Adly Templeton et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/march-update/index.html

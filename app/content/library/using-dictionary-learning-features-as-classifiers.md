@@ -2,7 +2,7 @@
 title: Using dictionary learning features as classifiers
 summary: A short interpretability update comparing bioweapon-harm classifiers trained on sparse autoencoder features with classifiers trained on raw model activations; feature classifiers are competitive, interpretable enough to expose a spurious correlation that the authors turn into an adversarial suffix attack, and somewhat better on translated and encoded text when the SAE is trained with extra biology data, but add complexity over a strong raw-activation baseline; margins are small and no intervals are reported, and later outside studies found SAE probes did not beat stronger baselines.
 tags: interpretability, sparse autoencoders, dictionary learning, classifiers, probes, spurious correlations, adversarial examples
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-16
 authors: Trenton Bricken, Jonathan Marcus et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/features-as-classifiers/index.html

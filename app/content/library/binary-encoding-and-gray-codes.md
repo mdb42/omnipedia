@@ -2,7 +2,7 @@
 title: Binary Encoding and Gray Codes
 summary: How a genetic algorithm maps real-valued variables to bit strings and back. Precision and string length, decoding with worked examples, concatenating several variables, Hamming cliffs, the reflected Gray code and its conversion formulas, what Caruana and Schaffer and Whitley found about Gray coding, a 30-seed comparison on De Jong's sphere and Rosenbrock functions, and real-valued representation as the alternative.
 tags: evolutionary computation, genetic algorithms, representation, Gray code, binary encoding
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 A genetic algorithm encodes a real variable on $[L, U]$ with $n$ bits by the linear map $x = L + k\varepsilon$, with step $\varepsilon = (U - L)/(2^n - 1)$, so a precision $\varepsilon$ needs $n = \lceil \log_2((U - L)/\varepsilon + 1) \rceil$ bits: 11 for 0.01 on De Jong's $[-5.12, 5.12]$. Under standard binary, adjacent integers can differ in every bit, as 127 and 128 do on 8 bits. The reflected Gray code, $g = k \oplus \lfloor k/2 \rfloor$, puts every pair of grid neighbors one flip apart, so it never adds local minima under one-bit moves. On Rosenbrock's F2 at 8 bits per variable it has 61 against 226 for binary (103 on the grid). In 30 seeded runs, Gray coding helped on Rosenbrock's function ($A$ from 0.55 to 0.73) and was no better on the sphere ($A$ from 0.10 to 0.45); no code wins on every function.

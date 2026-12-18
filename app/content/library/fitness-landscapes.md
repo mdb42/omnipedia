@@ -2,7 +2,7 @@
 title: Fitness Landscapes
 summary: Wright's adaptive landscape and how evolutionary computation reuses it. Neighborhoods defined by the variation operator, local optima and basins, neutrality, ruggedness and epistasis in Kauffman's NK model, deceptive trap functions, and fitness-distance correlation, measured with a (1+1)-EA on OneMax, a trap, a block function, and NK problems, with the NK autocorrelation derived and an interactive NK explorer.
 tags: evolutionary computation, optimization, search, theory
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 A fitness landscape is a triple $(X, N, f)$: the candidate solutions, the neighbors one variation step reaches, and fitness, so difficulty depends on the algorithm's moves as well as the function. Local optima and their basins, plateaus, ruggedness from epistasis, and deception make a fitness landscape hard to search. In Kauffman's NK model with ring neighborhoods the one-step correlation is about $1 - \frac{K+1}{N} \cdot \frac{M}{M-1}$, with $M = 2^{K+1}$, and a fully random fitness landscape has $2^N/(N+1)$ local optima on average. Over 30 seeded runs each, a $(1+1)$-EA solved 20-bit OneMax in a median of 146 iterations and never solved Trap in 100,000 evaluations; on single 16-bit NK instances it succeeded 30 times at $K = 0$ and never at $K = 15$. Fitness-distance correlation tracked this as a summary, not a verdict.

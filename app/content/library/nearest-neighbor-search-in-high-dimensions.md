@@ -2,7 +2,7 @@
 title: Nearest Neighbor Search in High Dimensions
 summary: The exact nearest neighbor problem and what a full scan costs, k-d trees and why they examine nearly every vector in a hundred dimensions, the distance-concentration theorem of Beyer and colleagues proved with an explicit bound and measured on uniform data and on real embeddings, recall as the measure of an approximate index, and the Johnson–Lindenstrauss lemma with the elementary proof of Dasgupta and Gupta. Worked problems trace a k-d tree on eight points and compute the bounds on the unit's data.
 tags: information retrieval, vector search, nearest neighbor search, k-d tree, curse of dimensionality, Johnson-Lindenstrauss lemma, recall
-topic: vector-search
+parent: vector-search
 ---
 
 An exact nearest neighbor query costs a full scan's $N$ distance computations, and in a hundred dimensions the classical exact index does no better: on 399,000 GloVe vectors a k-d tree computed 96.9% of the distances (100 queries), because a tree of depth 15 bounds each cell in at most 15 coordinates. The page proves the theorem of Beyer and colleagues (1999): when the relative variance of the distance vanishes, the ratio of the farthest to the nearest of a fixed number of points tends to 1 in probability. GloVe is far from that limit, with a ratio of 2.35 against 1.69 for uniform data. It defines recall@$k$ and proves the Johnson–Lindenstrauss lemma: $\ell \ge 4\ln n/(\varepsilon^2/2 - \varepsilon^3/3)$ dimensions preserve all squared distances among $n$ points within $1 \pm \varepsilon$.

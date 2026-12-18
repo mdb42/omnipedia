@@ -2,7 +2,7 @@
 title: Tokenization
 summary: Splitting a character sequence into tokens. Words, tokens, types, and terms; apostrophes, hyphens, numbers, and names; languages without spaces and with long compounds; and subword tokenization.
 tags: information retrieval, text processing, tokenization
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Tokenization cuts text into the units an index stores, and no way of cutting is neutral: the choice decides which queries can match which documents, and it must be the same for documents and queries. On the 10,788 Reuters-21578 stories, four tokenizers give between 37,871 types (this site's) and 84,873 (whitespace), because of punctuation, numbers and clitics, not exotic text. Rule-based tokenizers such as Unicode's UAX #29 suit space-separated languages. Chinese, Japanese and Thai need word segmentation, where maximum matching fails on ambiguous strings and overlapping character bigrams retrieve about as well as segmented short words. Compounding languages need decompounding. Neural models use subword units such as byte-pair encoding, which builds unseen words from learned pieces.

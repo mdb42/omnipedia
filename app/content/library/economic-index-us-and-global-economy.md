@@ -2,7 +2,7 @@
 title: Anthropic Economic Index: Tracking AI’s role in the US and global economy
 summary: Anthropic's summary post for the September 2025 Economic Index report presents its results for a general audience (uneven Claude use across countries and US states, a rise in directive automation from 27% to 39%, and heavier automation by API business customers) and announces an interactive website and open dataset.
 tags: economic impact, AI adoption, automation and augmentation, geography, open data
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-15
 authors: Anthropic
 source: https://www.anthropic.com/research/economic-index-geography

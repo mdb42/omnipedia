@@ -2,7 +2,7 @@
 title: Bloat in Genetic Programming
 summary: Why the programs in a genetic programming population grow without getting better. Introns, the replication-accuracy, removal-bias and search-space explanations, the size evolution equation and the crossover bias theory, and the controls used in practice (depth limits, parsimony pressure, lexicographic parsimony, the Tarpeian method, operator equalization), measured over 30 seeded runs of Koza's quartic.
 tags: evolutionary computation, genetic programming, bloat, introns, parsimony
-topic: genetic-programming
+parent: genetic-programming
 ---
 
 In tree-based [[genetic-programming|genetic programming]] (GP), bloat is program growth without return in fitness. With subtree crossover and no size limit, crossover leaves the expected mean program size unchanged: by the size evolution equation $E[\mu(t + 1)] = \sum_\ell \ell\, p(\ell, t)$, growth comes only from selection favoring larger programs. In 30 seeded, uncontrolled runs of Koza's quartic (population 500, 50 generations), the equation predicted each next mean size with a median relative error of 1.75%, while the mean size grew from 13 nodes to 524 (median). Under the same settings a depth limit of 17 held the mean size near 48 and parsimony pressure with $c = 0.01$ near 22, with 10 and 12 solved runs against 10 uncontrolled. The Tarpeian method at $p = 0.6$ collapsed every run.

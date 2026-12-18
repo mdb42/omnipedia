@@ -2,7 +2,7 @@
 title: Weighted Sums and the ε-Constraint Method
 summary: Classical scalarization of multi-objective problems. Why a weighted sum of objectives reaches only the points of the front on the lower boundary of its convex hull, and spreads them unevenly even then; the ε-constraint method; Tchebycheff and achievement scalarizing functions; and when solving scalarized problems beats an evolutionary multi-objective algorithm, with a sweep of all three methods on ZDT1 and ZDT2.
 tags: evolutionary computation, multi-objective optimization, scalarization, optimization
-topic: multi-objective-optimization
+parent: multi-objective-optimization
 ---
 
 Minimizing a weighted sum $\sum_i w_i f_i$ with nonnegative weights returns a weakly Pareto-optimal point, Pareto optimal if every weight is positive. It reaches exactly the front points on the lower-left boundary of the front's convex hull. On the nonconvex front $f_2 = 1 - f_1^2$ (ZDT2) that is only the two ends. On the convex ZDT1 front it reaches every point but unevenly: of 101 evenly spaced weights, 39 land in $f_1 < 0.1$ and 34 on the endpoint $f_1 = 1$. Its answer also depends on units: with the cantilever beam's weight in grams, every $w \ge 0.0092$ returns the lightest beam. The ε-constraint method and the weighted Tchebycheff function reach every Pareto-optimal point, convex or not. With eleven parameter values on ZDT1 and ZDT2, augmented Tchebycheff spread its points most evenly.

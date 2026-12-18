@@ -2,7 +2,7 @@
 title: Optimizing Boolean Queries
 summary: Choosing the order in which to evaluate a Boolean query. Processing terms by increasing document frequency, estimating the size of OR clauses, where to apply NOT, rewriting queries with Boolean identities, why ordering matters most when combined with search-based intersection, general cost bounds, and the plans measured on random postings with every intermediate result size. Worked problems on ordering OR clauses, on a query where shortest-first is not the cheapest plan, and on where to apply NOT.
 tags: information retrieval, Boolean retrieval, query processing, optimization
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 For a conjunction, intersecting terms in increasing order of document frequency, which the dictionary stores, keeps every intermediate result within the rarest term's frequency $f_1$. With search-based intersection the cost is then at most about $f_1 \sum_{i \ge 2} \log_2 f_i$ comparisons, while a merge reads every list whatever the order. On random postings of 1,000, 100,000 and 500,000 documents in a million (medians of 30 seeds), rarest first took 17,082 comparisons with binary search and the worst order 1,784,374; every merge took about 600,000. The rule is a heuristic: overlaps can make another order cheaper. OR clauses are ordered by estimated size (the summed frequencies overestimated three Cranfield clauses by up to 36 percent but ordered them correctly), and NOT is applied last, to a small result.

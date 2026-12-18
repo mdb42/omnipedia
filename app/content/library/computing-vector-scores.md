@@ -2,7 +2,7 @@
 title: Computing Vector Scores
 summary: Ranking a collection by cosine similarity without comparing the query with every document. Term-at-a-time scoring with accumulators, precomputed document lengths, selecting the top K with a heap, a tested implementation, both evaluation orders traced on the running example, and the shortcuts used when exact scores are too expensive, with index elimination, champion lists and cluster pruning measured on Cranfield.
 tags: information retrieval, vector space model, query processing, algorithms
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 CosineScore computes exact cosine scores while reading only the postings of the query's terms. It adds $w_{t,q}\,w_{t,d}$ to a per-document accumulator one term at a time, divides by document lengths stored at indexing time, and keeps the top $K$ in a min-heap. For $J$ scores in random order the heap's root is replaced $K(H_J - H_K) \approx K \ln(J/K)$ times. Document-at-a-time evaluation gives the same scores with memory proportional to $K$. On Cranfield (1,400 abstracts, 225 queries, lnc.ltc) exact scoring creates a median of 1,027 accumulators per query, with mean average precision 0.294. Skipping terms with IDF below 0.5, or champion lists of 50, each cost 0.007 of it. Cluster pruning with 37 random leaders did far worse at similar cost (30 seeds).

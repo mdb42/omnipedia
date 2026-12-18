@@ -2,7 +2,7 @@
 title: Polynomial Rings
 summary: Polynomials with coefficients in a ring, defined as sequences with finitely many nonzero terms, and the proof that they form a ring of their own. Degree and leading coefficients, why the degree of a product is the sum of the degrees exactly when the coefficients come from an integral domain, the units of a polynomial ring and why a polynomial ring is never a field, evaluation and when it respects multiplication, and why a polynomial is not the same thing as the function it defines.
 tags: abstract algebra, rings, polynomials, polynomial rings, integral domains, units, proofs
-topic: polynomial-arithmetic
+parent: polynomial-arithmetic
 ---
 
 For any ring $R$, the polynomials $R[x]$, defined as coefficient sequences with finitely many nonzero terms and multiplied by convolution, form a ring. It is commutative exactly when $R$ is, and has an identity exactly when $R$ does. For nonzero $f$ and $g$, either $fg = 0$ or $\deg(fg) \le \deg f + \deg g$, with equality exactly when the product of the leading coefficients is nonzero. So over an integral domain degrees add, $R[x]$ is an integral domain, and its units are the constant units of $R$; in particular $F[x]$ is never a field. Over $\mathbb{Z}_{12}$ a degree can drop, and $5 + 6x$ is a unit, its own inverse. For commutative $R$, evaluation respects sums and products, yet a polynomial is not its function: $x^6$ and $x^2$ agree on $\mathbb{Z}_5$.

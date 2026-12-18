@@ -2,7 +2,7 @@
 title: Binary Classification Metrics
 summary: How to judge a classifier that says yes or no. The confusion matrix and the rates read from it in two directions, sensitivity and specificity against precision and negative predictive value, choosing a cutoff by Youden's index or by the costs of the two errors, the ROC curve and AUC worked by hand on the Challenger flights, how prevalence changes precision but not the ROC curve, and calibration, worked on a breast cancer biopsy dataset.
 tags: data science, classification, evaluation, ROC curve, AUC, calibration, class imbalance
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 On 190 held-out masses from the Wisconsin breast-biopsy data (prevalence 37.4%), a three-feature logistic regression at the cutoff 0.5 has sensitivity 0.831, specificity 0.958 and precision 0.922. For accurate probabilities the cost-minimizing cutoff is $c_{\mathrm{FP}}/(c_{\mathrm{FP}} + c_{\mathrm{FN}})$. The AUC is the probability that a random positive case outscores a random negative one, ties counting half: 0.781 for the 23 Challenger flights, worked by hand, and 0.964 for the biopsy model. Sensitivity, specificity and the ROC curve do not depend on prevalence; precision does, and at 1% prevalence the same classifier's would fall to 0.167 if its behavior within each class carried over. The AUC ignores calibration: naive Bayes ranks the masses as well (AUC 0.974) but makes 15 of its 18 errors with probabilities below 0.01 or above 0.99.

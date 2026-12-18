@@ -2,7 +2,7 @@
 title: Bayesian Inference Networks
 summary: Retrieval as probabilistic inference in a network of documents, terms, query concepts, and the information need. The structure of the Turtle-Croft network, how the operators follow from link matrices, INQUERY's term belief formula, a Cranfield query propagated through the network by hand, and the model's descendants in Indri.
 tags: information retrieval, probabilistic models, Bayesian networks, INQUERY
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 A Bayesian inference network (Turtle and Croft, 1990, 1991) ranks each document by the belief that observing it satisfies the information need, computed in one pass up a layered network. In INQUERY a term's belief is $0.4 + 0.6\,\mathit{ntf} \cdot \mathit{nidf}$: a BM25-like saturating term frequency times a normalized IDF, so every belief lies between 0.4 and $0.4 + 0.6\,\mathit{nidf}$. The query operators follow from link matrices: `#and` is a product, `#or` is $1 - \prod_i (1 - p_i)$ and `#wsum` a weighted average; the first two assume independent inputs. Because an absent term keeps belief 0.4, `#and` is soft. On Cranfield query 185 an `#and` formulation raises average precision from 0.806 to 0.834. Over all 225 queries the `#sum` belief reaches a mean average precision of 0.311, not significantly above BM25's 0.307 ($p = 0.12$).

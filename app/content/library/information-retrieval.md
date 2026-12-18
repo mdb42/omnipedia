@@ -14,11 +14,11 @@ Units and articles that are not yet written appear below as plain text.
 
 ## The course
 
-The ten units of the course are listed on the [course page](/academics/csc-790) and are the prerequisite for everything below.
+The ten units of the course are listed on the [course page](/library/information-retrieval) and are the prerequisite for everything below.
 
 - [[information-retrieval-foundations|Foundations of Information Retrieval]]
-- [[boolean-retrieval|Boolean Retrieval]]
 - [[text-processing-and-indexing|Text Processing and Indexing]]
+- [[boolean-retrieval|Boolean Retrieval]]
 - [[vector-space-model|The Vector Space Model]]
 - [[retrieval-evaluation|Retrieval Evaluation]]
 - [[probabilistic-retrieval|Probabilistic Retrieval]]

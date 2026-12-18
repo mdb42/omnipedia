@@ -2,7 +2,7 @@
 title: The Division Algorithm
 summary: Why every integer divided by a positive integer leaves exactly one quotient and one remainder. The well-ordering principle, a full proof of existence and uniqueness, the floor formula, why programming languages disagree about negative remainders, sorting the integers by remainder, and the result that two integers leave the same remainder exactly when their difference is a multiple of the divisor, with applications to last digits.
 tags: abstract algebra, number theory, integers, division algorithm, well-ordering, proofs
-topic: arithmetic-in-the-integers
+parent: arithmetic-in-the-integers
 ---
 
 For any integer $a$ and any positive integer $b$, there are unique integers $q$ and $r$ with $a = bq + r$ and $0 \le r < b$ (Hungerford, 2014, Theorem 1.1). Existence follows from the well-ordering principle and uniqueness from the width of the window, so any window of $b$ consecutive integers would serve equally well. The quotient is $q = \lfloor a/b \rfloor$, even for negative $a$; Python's `//` and `%` agree with the theorem for $b > 0$, while C truncates toward zero. Two integers leave the same remainder on division by $n$ exactly when their difference is a multiple of $n$. So sums and products can be reduced to small remainders: a perfect square ends only in 0, 1, 4, 5, 6 or 9, and $7^{2026}$ ends in 9.

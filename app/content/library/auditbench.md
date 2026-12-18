@@ -2,7 +2,7 @@
 title: AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors
 summary: Sheshadri et al. release 56 Llama 3.3 70B models, each fine-tuned with one of 14 hidden behaviors and adversarially trained not to confess it, and use a Claude Haiku 4.5 investigator agent to compare 12 auditing tools against a chat-only default. In the October 2026 revision, scaffolded black-box tools score best (up to 58.0% against 35.5% for the default), white-box tools help mainly on synthetic-document models with SFT adversarial training, and tools that surface evidence often fail to help the agent, a "tool-to-agent gap".
 tags: alignment auditing, auditing agents, model organisms, benchmarks, interpretability, adversarial training
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-10
 authors: Abhay Sheshadri, Aidan Ewart, Kai Fronsdal et al. (Anthropic Fellows Program, MATS, University of Freiburg, Anthropic)
 source: https://alignment.anthropic.com/2026/auditbench/

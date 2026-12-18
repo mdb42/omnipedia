@@ -3,7 +3,7 @@ title: Knowledge Stores and Memory for Language Models
 summary: A unit on the stores of knowledge a language model can draw on besides passages of text. Entities and the links from text to them, knowledge graphs and how they are queried, ranking entities instead of documents, embeddings that predict missing facts, the model's own weights as an index of documents, and, as reading notes for now, the memory that agents write for themselves. Each article says what it proves, what it cites and what its experiment measured, mostly on this site's own pages read as a knowledge graph.
 tags: information retrieval, knowledge graphs, entity linking, entity search, generative retrieval, agent memory, language models
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 A language model answers from three kinds of store. The first is outside it and structured: a set of entities with the facts that join them, such as a knowledge graph. The second is the model itself. Its weights hold facts learned in training, and a model can even be trained to act as the index of a collection, producing a document's identifier for a query. The third is written by the model while it works: notes, summaries and observations that an agent keeps from one task or one conversation to the next and reads back later. The earlier units of this collection treated the store as a heap of passages to be ranked. This unit is about stores with more structure, and about what changes when the model does the storing.

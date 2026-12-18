@@ -2,7 +2,7 @@
 title: HITS: Hubs and Authorities
 summary: Kleinberg's hyperlink-induced topic search. The root set and base set built for one query, the mutually reinforcing hub and authority updates, the proof that the rescaled iteration converges to principal eigenvectors of MᵀM and MMᵀ and what happens when the largest eigenvalue is repeated, the link to the singular value decomposition, the five-page web computed to convergence, and the comparison with PageRank: query dependence, topic drift, the tightly knit community effect, and SALSA.
 tags: information retrieval, link analysis, HITS, hubs and authorities, web search
-topic: web-crawling
+parent: web-crawling
 ---
 
 HITS (Kleinberg, 1999) scores the pages of a small graph gathered for one query twice: authority by $x \leftarrow M^{\mathsf{T}}y$ and hub by $y \leftarrow Mx$, rescaled each round, where $M$ is the adjacency matrix. This article proves that from a positive start the iteration always converges, at the rate set by the ratio of the next eigenvalue to the largest. When the largest eigenvalue of $M^{\mathsf{T}}M$ is not repeated, the limits are the principal eigenvectors of $M^{\mathsf{T}}M$ and $MM^{\mathsf{T}}$, the first right and left singular vectors of $M$; when it is repeated, they depend on the start. On the five-page web, $C$ gets authority $0.5774$ and $A$, first under PageRank, gets $0$. Without teleporting, HITS can drift from a narrow topic and favor a small tightly knit community over a larger one.

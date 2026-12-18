@@ -2,7 +2,7 @@
 title: Probabilistic Latent Semantic Analysis
 summary: Hofmann's probabilistic reformulation of latent semantic indexing. The aspect model of documents as mixtures of topics, fitting it by expectation-maximization with a worked example, its relation to LSI and nonnegative matrix factorization, and the overfitting and lack of a model for new documents that led to LDA.
 tags: information retrieval, topic modeling, pLSA, expectation-maximization
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 Probabilistic latent semantic analysis (pLSA; Hofmann, 1999b) models each document's words as a mixture of $K$ topics, $P(w \mid d) = \sum_z P(w \mid z) P(z \mid d)$, and fits the topics and mixtures by expectation-maximization. It derives EM's updates from a lower bound on the log-likelihood, proves no iteration lowers the likelihood, and shows the limits: EM stops at a point its steps cannot improve, and a parameter that reaches zero stays zero. On six toy documents with $K = 2$, 20 random starts ended at four log-likelihood values; the best, −10.55, splits a sea topic from a travel topic. pLSA overfits, with $K(M-1) + N(K-1)$ parameters that grow with the collection, and gives a new document no probability: the weaknesses LDA addresses.

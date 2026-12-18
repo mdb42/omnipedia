@@ -2,7 +2,7 @@
 title: Congruence Modulo a Polynomial
 summary: Two polynomials over a field are congruent modulo p(x) when their difference is a multiple of p(x). The definition and its three equivalent forms, the proof that congruence is an equivalence relation whose classes correspond exactly to the remainders of degree less than deg p, the rules for adding, multiplying and substituting congruences, reduction of high powers, and when a common factor can be canceled, each proved in parallel with congruence of integers.
 tags: abstract algebra, polynomials, congruence, polynomial rings, equivalence relations, proofs
-topic: polynomial-congruence-and-field-extensions
+parent: polynomial-congruence-and-field-extensions
 ---
 
 For a field $F$ and a nonzero $p(x) \in F[x]$, $f(x) \equiv g(x) \pmod{p(x)}$ means that $p(x)$ divides $f(x) - g(x)$, or equivalently that $f$ and $g$ leave the same remainder on division by $p$. This article proves that congruence is an equivalence relation and that each class contains exactly one polynomial that is 0 or of degree less than $d = \deg p$, so a field with $q$ elements gives $q^d$ classes. Congruences can be added, multiplied, raised to powers and substituted into polynomials. A common factor $k$ cancels only down to the modulus $p/\gcd(k, p)$, and freely when $p$ is irreducible and does not divide $k$. Each proof is the integer proof with polynomials in place of integers. Examples include $(1 + \sqrt 2)^5 = 41 + 29\sqrt 2$ and $x^7 \equiv 1$ modulo $x^3 + x^2 + 1$ over $\mathbb{Z}_2$.

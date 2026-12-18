@@ -3,7 +3,7 @@ title: Likelihood and Estimation
 summary: The theory of estimation and testing that grows from one function, the probability of the observed data read as a function of the parameter. Eight articles, from the definition of the likelihood through maximum likelihood, sufficiency, Fisher information, the large-sample behavior of the estimator, the three classical tests and the EM algorithm, with every result proved in one dimension or cited, on NHANES hypertension counts, NCHS weekly deaths and word counts from the Cranfield collection.
 tags: statistics, likelihood, maximum likelihood, sufficiency, Fisher information, Cramér–Rao bound, asymptotic normality, Neyman–Pearson lemma, likelihood ratio test, EM algorithm
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 The applied statistics course on this site estimates a proportion by the sample proportion and a mean by the sample mean, builds intervals from standard errors, and tests hypotheses with z, t and chi-square statistics. It rarely says why those choices and not others. This unit supplies the reason. Nearly all of them follow from one object, the **likelihood function**: the probability of the data that were observed, computed under each possible value of the unknown parameter and read as a function of that parameter.

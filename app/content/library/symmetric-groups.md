@@ -2,7 +2,7 @@
 title: Symmetric Groups and Permutations
 summary: The symmetric group S_n of all permutations of n objects, with n! elements and composition as its operation. Two-line and cycle notation, the theorem that every permutation is a product of disjoint cycles in essentially one way (proved by sorting the objects into orbits), orders as least common multiples of cycle lengths, cycle types and how many permutations have each, conjugation as relabeling, products of transpositions, the proof that parity is well defined by counting cycles, the alternating group of order n!/2, and parity arguments for the 15 puzzle and the Rubik's cube.
 tags: abstract algebra, groups, symmetric groups, permutations, cycle notation, transpositions, parity, alternating groups, conjugation, proofs
-topic: groups
+parent: groups
 ---
 
 The symmetric group $S_n$ of all $n!$ permutations of $\{1, \ldots, n\}$ has these properties for every $n$ (products apply the right factor first, as in the course text). Every permutation is a product of disjoint cycles, unique up to order and 1-cycles. Its order is the least common multiple of its cycle lengths. Exactly $n!/\prod_k k^{m_k} m_k!$ permutations have $m_k$ cycles of length $k$, and two permutations are conjugate exactly when their cycle types agree. A permutation with $c$ cycles, fixed points included, has sign $(-1)^{n - c}$: all its expressions as products of transpositions have that parity of length. For $n \ge 2$ the even permutations form the alternating group $A_n$, of order $n!/2$.

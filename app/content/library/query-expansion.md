@@ -2,7 +2,7 @@
 title: Query Expansion
 summary: Adding terms to a query that the searcher did not type. Interactive and automatic expansion, controlled vocabularies, thesauri and query logs, an association thesaurus built from Cranfield and used to expand every query, why global expansion barely helps there while local expansion with relevance models (RM3) helps substantially, and later methods based on embeddings and document expansion. Worked problems on co-occurrence matrices and on a relevance model computed in exact fractions.
 tags: information retrieval, query expansion, relevance feedback, language models
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Query expansion adds terms the searcher did not type. On Cranfield's 225 queries, global expansion from an association thesaurus built from the collection's own co-occurrences helped little: the best of eighteen settings, ten IDF-weighted terms at weight 0.25, raised BM25's MAP from 0.307 to 0.320, and a setting chosen on development queries gave exactly BM25's 0.297 on the held-out test queries. Local expansion with relevance models (RM3: 10 feedback documents, 10 terms, original-query weight 0.5) raised query likelihood's MAP from 0.284 to 0.330, above BM25 ($p < 0.001$), and kept its gain on held-out queries (0.328 against BM25's 0.297), yet it still harmed 61 queries. The relevance model is the top documents' word distributions averaged with weights $P(q \mid D) / \sum_{D'} P(q \mid D')$.

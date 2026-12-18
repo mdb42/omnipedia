@@ -3,7 +3,7 @@ title: Comparison of Two Means
 summary: Comparing the means of two groups, the most common question in medical research. Paired and independent designs and why the design decides the analysis; the paired t-test on Student's sleep data and repeated NHANES blood pressure readings; the pooled two-sample t-test and Welch's unequal-variance test with Satterthwaite's degrees of freedom, with simulations of when pooling fails and why a preliminary F test is discouraged; and the sample size for comparing two means, including the factor of 2 and the savings from pairing.
 tags: statistics, biostatistics, hypothesis testing, paired t test, two-sample t test, Welch test, sample size, inference
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Every patient in the sleep trial whose data Student analyzed in 1908 took both drugs, and the previous unit tested the ten differences as one sample. Most studies are not built that way. They compare a treated group with a control group, exposed with unexposed people, or men with women, and neither group's mean is known. The gap between two sample means then mixes a real difference between the populations with the luck of who was sampled, and a test has to separate the two.

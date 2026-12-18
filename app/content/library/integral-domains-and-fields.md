@@ -2,7 +2,7 @@
 title: Integral Domains and Fields
 summary: The commutative rings in which products of nonzero elements are nonzero (integral domains) and in which every nonzero element can be inverted (fields). Proofs that every field is an integral domain, that a ring is an integral domain exactly when nonzero factors can be canceled, and that every finite integral domain is a field; the rings Z_n[i] of Gaussian integers modulo n as a running example, with a field of nine elements and the theorem that Z_p[i] is a field exactly when -1 has no square root modulo p, which for an odd prime p happens exactly when p leaves remainder 3 on division by 4. Worked problems from the course's assignment close the article.
 tags: abstract algebra, rings, integral domains, fields, cancellation, zero divisors, finite fields, proofs
-topic: rings
+parent: rings
 ---
 
 An **integral domain** is a commutative ring with identity $1 \neq 0$ in which $ab = 0$ forces $a = 0$ or $b = 0$; a **field** is one in which every nonzero element is also a unit. Every field is an integral domain. A commutative ring with $1 \neq 0$ is an integral domain exactly when nonzero factors cancel ($ab = ac$ with $a \neq 0$ gives $b = c$), and there $x^2 = 1$ has no solutions besides $\pm 1$. Every finite integral domain is a field, though $\mathbb{Z}$ shows that an infinite one need not be. For a prime $p$, the Gaussian integers modulo $p$, $\mathbb{Z}_p[i]$, form a field exactly when $-1$ has no square root in $\mathbb{Z}_p$; for odd $p$ that means $p \equiv 3 \pmod 4$. So $\mathbb{Z}_3[i]$ is a field with nine elements and $\mathbb{Z}_5[i]$ is not.

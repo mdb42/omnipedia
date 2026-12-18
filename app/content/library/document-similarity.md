@@ -2,7 +2,7 @@
 title: Finding Similar Documents
 summary: Comparing every pair of documents in a collection with cosine similarity. Why the problem is quadratic, three implementations and their benchmarks from my course assignment, sparse matrices, inverted-index methods that skip pairs sharing no terms, how many pairs share a term in the 10,788 stories of the Reuters-21578 subset distributed with NLTK, what the weighting changes on a four-document example, the assignment solved on that example, and approximate methods for very large collections.
 tags: information retrieval, vector space model, cosine similarity, implementation, performance
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 Comparing every pair of $N$ documents by cosine similarity takes $N(N-1)/2$ comparisons, about 450 million at 30,000 documents. In the course assignment benchmarked here, 30,000 documents took 1,928 seconds with a Python loop, 369 with a parallel version and 56 with a sparse-matrix product (three weighting schemes per run). The inverted index skips pairs that share no term, but in the 10,788 Reuters stories of the NLTK subset 84.2% of pairs share a word after a 33-word stop list. Dropping the 197 words in over 5% of stories leaves 25.3% of pairs touched. On the running example raw counts make the car review and the car-loan page closest (0.563), while TF-IDF and sublinear weights pick the car review and the auto-insurance page (0.376 and 0.632).

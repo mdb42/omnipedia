@@ -3,7 +3,7 @@ title: Polynomial Arithmetic
 summary: The fifth unit of a rings-first abstract algebra course. Polynomials with coefficients in a ring form a ring; over a field they have a division algorithm, greatest common divisors computed by the Euclidean algorithm, Bezout's identity and unique factorization into irreducible polynomials, each proved in parallel with the integers. Roots and linear factors, and tests for irreducibility over finite fields, the rationals, the reals and the complex numbers, with one quartic followed through every field.
 tags: abstract algebra, polynomials, polynomial rings, division algorithm, irreducible polynomials, unique factorization, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 The first unit of the course found $\gcd(1729, 1001) = 91$ in five divisions, wrote 91 as a combination of the two numbers, and saw the answer again in the prime factorizations $1729 = 7 \cdot 13 \cdot 19$ and $1001 = 7 \cdot 11 \cdot 13$. Now take two polynomials with rational coefficients,

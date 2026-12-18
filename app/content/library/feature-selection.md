@@ -2,7 +2,7 @@
 title: Feature Selection
 summary: Choosing which terms a classifier should use. Why to select features, mutual information and the χ² statistic derived from their definitions to formulas in four counts, with the bounds on mutual information proved, both computed cell by cell for Reuters terms and on the textbook's example, frequency-based selection, the terms each method picks for a Reuters category and why χ² prefers rarer ones, how selection affects accuracy on Reuters, an experiment showing why mutual information does badly with a multinomial classifier, and the pitfalls of selecting features on test data.
 tags: information retrieval, text classification, feature selection, mutual information
-topic: text-classification
+parent: text-classification
 ---
 
 Feature selection keeps, for each class, the $k$ terms with the highest utility score computed from the term's two-by-two table with the class. Mutual information, $I = \sum_{i,j} p_{ij} \log_2 \frac{p_{ij}}{p_{i.}\,p_{.j}}$, lies between 0, reached only under independence, and the class entropy $H(C) \le 1$ bit; χ² reduces to $X^2 = N D^2/(N_{1.} N_{0.} N_{.1} N_{.0})$ with $D = N_{11} N_{00} - N_{10} N_{01}$. Both reward association in either direction, and χ² favors rarer terms. For *grain* on Reuters both rank *wheat* first (0.124 bits, $X^2 = 3{,}677.9$). With multinomial Naive Bayes on the ten largest Reuters categories, none of mutual information, χ² and frequency beat all 18,135 terms (0.835 micro-F1, 0.721 macro-F1). Mutual information dips to 0.680 micro-F1 at 50 features because it picks negatively associated terms; restricted to positive ones it gives 0.820 and 0.759 (read off the test set). Selection must use training labels only.

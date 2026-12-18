@@ -2,7 +2,7 @@
 title: Building Self-Attention Step by Step
 summary: Phase 3 of building a character-level GPT. From averaging past characters with a loop, to one matrix product with a lower-triangular mask, to softmax weights, to queries, keys and values with masked scaled dot-product attention; with dense embeddings, a language-modeling head and learned positional embeddings along the way.
 tags: language models, self-attention, transformers, embeddings, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 This article builds one causal self-attention head for a character-level GPT, following Karpathy's lecture as implemented in the step files linked below. The head computes $\operatorname{softmax}(QK^\top/\sqrt{d_k} + M)\,V$, where $Q$, $K$ and $V$ are learned projections of the position vectors, $d_k$ is the head size and $M$ is the causal mask ($-\infty$ above the diagonal, 0 elsewhere), so each position mixes the values of itself and earlier positions only. Placed between token-plus-position embeddings and a language-modeling head, it gives a 7,553-parameter model with an 8-character context. The page gives the code step by step, a worked numerical example of masked attention, the reason for the $\sqrt{d_k}$ scaling with a simulation, and the cropping of the context that generation needs once the mask is a fixed-size buffer.

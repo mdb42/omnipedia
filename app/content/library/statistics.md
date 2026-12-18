@@ -14,7 +14,7 @@ With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen un
 
 ## The applied core
 
-These twelve units follow the course text, Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and are listed on the [course page](/academics/mth-645). They are the starting point for everything else in the collection.
+These twelve units follow the course text, Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and are listed on the [course page](/library/statistics). They are the starting point for everything else in the collection.
 
 - [[describing-data|Descriptive Statistics]]: types of data, tables and graphs, measures of center and spread.
 - [[rates-and-standardization|Rates and Standardization]]: rates in public health, and comparing populations with different age structures.

@@ -2,7 +2,7 @@
 title: Risk Report: August 2026
 summary: Anthropic's second company-wide Risk Report under its Responsible Scaling Policy (186 pages, coverage date 15 July 2026), which rates every catastrophic risk it covers as low; it raises misalignment risk from "very low" to "low" for uncertainty after cybersecurity-evaluation incidents, rests its alignment case mainly on models' limited covert capabilities, discloses an unreleased "Model 2," safety-process failures including chain-of-thought exposure in training and repeated training on alignment-faking transcripts, a biological-classifier gap on vendor traffic, and a review of its alignment section written by Claude Mythos 5; METR's later reviews agree that risk was low but question the evidence.
 tags: risk report, Responsible Scaling Policy, misalignment, monitoring, covert capabilities, external review, metr, mythos
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-14
 authors: Anthropic
 source: https://anthropic.com/aug-2026-risk-report

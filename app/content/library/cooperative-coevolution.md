@@ -2,7 +2,7 @@
 title: Cooperative Coevolution
 summary: Solving a problem by evolving its parts in separate populations that are scored together. Potter and De Jong's architecture and their CCGA, choosing collaborators and assigning credit, relative overgeneralization in the climbing game, random and differential grouping for large-scale optimization, and the link to neuroevolution through SANE and ESP, with experiments on separable and rotated functions.
 tags: evolutionary computation, coevolution, decomposition, large-scale optimization, multiagent learning
-topic: parallel-and-coevolutionary-algorithms
+parent: parallel-and-coevolutionary-algorithms
 ---
 
 Cooperative coevolution evolves each part of a problem in its own population and scores an individual by the joint solution it forms with members of the others. It pays when the parts interact weakly or predictably, and can stall where no single part can improve when they do not. In our runs (30 seeds, 100,000 evaluations), CCGA-1 reached the 16-bit optimum of 20-variable Rastrigin, $2.42 \times 10^{-5}$, in at least three quarters of runs, against the GA's median of 12.23. On the rotated function both coevolutionary versions ended near 108, against the GA's 54. Crediting partners by average favors robust actions over optimal ones: in the climbing game averaging found the optimum in 3 of 30 runs, optimistic credit in 28.

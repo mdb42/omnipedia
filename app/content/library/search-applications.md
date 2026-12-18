@@ -2,7 +2,7 @@
 title: Search Applications
 summary: A survey of the tasks built on retrieval methods. Desktop and web search, routing and filtering, classification and clustering, summarization, information extraction, topic detection and tracking, expert finding, question answering, and multimedia retrieval.
 tags: information retrieval, search applications, filtering, question answering
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Retrieval methods support many tasks besides ranked search, from filtering to question answering, and each changes at least one of three things: whether there is a query, whether the need is temporary or standing, and the form of the output. Filtering has an exact decision rule. Under the TREC 2002 linear utility $2R^{+} - N^{+}$, deliver a document when its estimated probability of relevance exceeds $1/3$; for credit $a$ and debit $b$, when $p > b/(a + b)$. The rule maximizes expected utility only if the estimates are calibrated. On an invented twelve-document stream it delivers seven documents for a utility of 5 (scaled 0.667, against 0.333 for delivering nothing). Ad hoc search settings split into those that need the top few results right and those that need recall: legal discovery, patents and systematic reviews.

@@ -2,7 +2,7 @@
 title: Estimating AI productivity gains from Claude conversations
 summary: Tamkin and McCrory have Claude estimate, for 100,000 Claude.ai conversations, how long each task would take a professional without AI and how long it took with AI; the estimates imply tasks of about 1.4 hours and time savings of about 80%, and, aggregated with Hulten's theorem under universal adoption over ten years, a 1.8% annual increase in US labor productivity growth, an exercise the authors say is not a forecast. Only the wage and employment data are measured; the times and task shares are Claude's estimates, and the authors' January 2026 report lowers the figure to 1.0 to 1.2 points once task success is factored in.
 tags: productivity, economics, economic index, time estimation, labor
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-11-25
 authors: Alex Tamkin, Peter McCrory (Anthropic)
 source: https://www.anthropic.com/research/estimating-productivity-gains

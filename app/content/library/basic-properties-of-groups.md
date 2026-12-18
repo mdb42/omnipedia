@@ -2,7 +2,7 @@
 title: Basic Properties of Groups
 summary: The first theorems that follow from the group axioms, proved in full. Inverses are unique, cancellation holds on each side, equations ax = b and ya = b have exactly one solution, so every Cayley table is a Latin square, the inverse of a product reverses the factors, products need no parentheses, and the laws of exponents hold for all integer exponents. The order of an element controls its powers: a^k = e exactly when the order divides k, every element of a finite group has finite order, the order of a^k is n/gcd(n, k), and the order of a pair in a direct product is a least common multiple. Examples from U(9), the octagon's group D_8, Z_36 and the Rubik's cube move RU of order 105.
 tags: abstract algebra, groups, cancellation, inverses, laws of exponents, order of an element, direct products, proofs
-topic: groups
+parent: groups
 ---
 
 These rules hold in every group and follow from the four axioms alone. Each element has exactly one inverse, and $ab = e$ already gives $b = a^{-1}$. Elements cancel on the side where they stand. The equations $ax = b$ and $ya = b$ have the unique solutions $a^{-1}b$ and $ba^{-1}$, so every Cayley table is a Latin square (the converse fails). Inversion reverses products, $(a_1 \cdots a_k)^{-1} = a_k^{-1} \cdots a_1^{-1}$, and every bracketing of a product agrees. For all integers $m$ and $n$, $a^m a^n = a^{m+n}$ and $(a^m)^n = a^{mn}$, while $(ab)^n = a^n b^n$ needs $ab = ba$. If $\lvert a \rvert = n$, then $a^k = e$ exactly when $n \mid k$, and $\lvert a^k \rvert = n/\gcd(n, k)$. In a finite group every element has finite order at most $\lvert G \rvert$, and in a direct product $\lvert (g, h) \rvert = \operatorname{lcm}(\lvert g \rvert, \lvert h \rvert)$.

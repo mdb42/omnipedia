@@ -2,7 +2,7 @@
 title: Hierarchical Clustering
 summary: Building a tree of clusters by repeatedly merging the two most similar. The agglomerative algorithm traced by hand under single, complete, average, and centroid linkage, dendrograms and where to cut them, chaining and outliers, what the method costs, and a comparison with k-means on 30 samples of Reuters news stories. With a bisecting k-means trace and a worked exercise on the optimality of the tree. The proofs of the linkages' properties are in a companion article.
 tags: information retrieval, clustering, hierarchical clustering, algorithms
-topic: text-clustering
+parent: text-clustering
 ---
 
 Hierarchical agglomerative clustering (HAC) builds a tree of nested clusters by merging the two closest clusters $N - 1$ times, so it needs no number of clusters in advance and, apart from ties, always gives the same tree. The linkage, the rule for the distance between two clusters, decides the tree: on six points on a line, single and complete linkage part ways at the fourth merge. On 30 samples of 600 Reuters stories cut into six clusters, single linkage left at least 590 stories in one cluster every time, and complete linkage's cut was decided by ties at similarity zero. Average linkage came close to k-means (median NMI 0.394 against 0.384). HAC computes $O(N^2)$ similarities, which limits it to small collections such as search results.

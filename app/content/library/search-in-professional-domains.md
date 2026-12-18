@@ -2,7 +2,7 @@
 title: Search in Professional Domains
 summary: How legal, medical, patent, and scholarly search differ from web search. Recall-oriented tasks, authority and citation, controlled vocabularies, the persistence of Boolean queries, and the cost of a missed document.
 tags: information retrieval, domain-specific search, legal search, medical search, patent search
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Professional search in law, medicine, patents and scholarship must find all or nearly all relevant documents, and its searchers cannot see what a search missed: in Blair and Maron's (1985) legal study, searchers who believed they had three-quarters of the relevant documents had about a fifth. The professions answer with controlled vocabularies (West's key numbers, MeSH, patent classifications), Boolean strategies written out to be checked and rerun, recall estimated by sampling, and technology-assisted review. In the TREC 2009 legal track, the efforts of two teams had higher recall than manual review (76.7 against 59.3 percent, not significant) and much higher precision (84.7 against 31.7; Grossman and Cormack, 2011). On a toy collection of 30 citations, a block-by-block review strategy reaches recall 1.00 only when a missing synonym is added.

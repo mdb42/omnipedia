@@ -2,7 +2,7 @@
 title: The Data Science Lifecycle
 summary: How a data science project runs from a question to a deployed result, and back. The six phases of CRISP-DM from its 2000 guide, compared with OSEMN and Microsoft's Team Data Science Process; why every model of the process is a cycle; reproducibility through scripts, seeds and data pinned by hash; and one project from this site, HbA1c as a screen for undiagnosed diabetes in NHANES adults, walked through every phase with its numbers, ending with what happens to a deployed screen when the population changes and how monitoring its positive rate detects the change.
 tags: data science, CRISP-DM, OSEMN, TDSP, data science process, reproducibility, deployment, monitoring, data drift, label shift, covariate shift, NHANES, HbA1c
-topic: introduction-to-data-science
+parent: introduction-to-data-science
 ---
 
 A data science project runs through the six phases of CRISP-DM's 2000 guide: business understanding, data understanding, preparation, modeling, evaluation and deployment, with returns between them. OSEMN (2010) and Microsoft's Team Data Science Process (2016) put the same activities in the same order, and all three draw a cycle. Walked through these phases, an HbA1c screen for undiagnosed diabetes in 1,975 NHANES 2017–2018 adults has an ROC area of 0.889; at the 6.5% cut-off its sensitivity is 0.470 (95% interval 0.381 to 0.560) and its positive predictive value 0.684. Under label shift the predictive values and the 4.0% positive rate move with prevalence, so the positive rate is a cheap monitor. It tracks real age-group shifts, but correcting prevalence from it fails in young adults.

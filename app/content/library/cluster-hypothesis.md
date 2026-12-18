@@ -2,7 +2,7 @@
 title: Clustering and the Cluster Hypothesis
 summary: What document clustering is and what it is for in retrieval. Clustering as unsupervised learning, hard and soft, flat and hierarchical clustering, uses from search result clustering to cluster-based smoothing and cluster pruning, a test of the cluster hypothesis on the Cranfield collection, and worked problems.
 tags: information retrieval, clustering, cluster hypothesis
-topic: text-clustering
+parent: text-clustering
 ---
 
 The cluster hypothesis (van Rijsbergen, 1979) says that similar documents tend to be relevant to the same information needs. On the Cranfield collection (1,400 abstracts, length-normalized TF-IDF vectors, cosine similarity) it holds strongly, but as a tendency. A relevant document's five nearest neighbors hold on average 1.33 documents relevant to the same query, about 36 times the 0.037 that chance gives, yet 31.5% of the 1,606 relevant documents tested have none. Under k-means (medians of 30 seeds), 44.8% of co-relevant pairs share a cluster at $K = 10$ and 23.0% at $K = 50$, 3.6 and 7.7 times the rate for random pairs. Cluster pruning with 37 random leaders, probing one, scores about 6% of the collection and returns 24.5% of the exhaustive top ten; probing eight scores 27% and returns 62%.

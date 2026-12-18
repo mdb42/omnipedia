@@ -2,7 +2,7 @@
 title: Power and Sample Size for a Test of a Mean
 summary: How likely a test is to detect a difference that is really there, and how many observations it needs to do so reliably. The power function of the z test derived and drawn as power curves, the noncentral t distribution for the t test, the sample size formula derived from the power function and checked against the exact t calculation and simulation on NHANES blood pressures and Student's sleep data, what moves the answer, and why power computed from the observed data adds nothing to the p-value. Worked problems on a study of bone mineral content, a one-sided sleep trial and the observed power of a nonsignificant sample.
 tags: statistics, biostatistics, hypothesis testing, power, sample size, noncentral t, study design, NHANES
-topic: hypothesis-testing
+parent: hypothesis-testing
 ---
 
 The power of a test is its probability of rejecting $H_0$ when a given alternative is true. For the two-sided $z$ test it is $\Phi(\lambda - z_{1-\alpha/2}) + \Phi(-\lambda - z_{1-\alpha/2})$, where $\lambda = \delta\sqrt{n}/\sigma$ is the true difference in standard errors; for the $t$ test it comes from the noncentral $t$ distribution. Solving for power $1 - \beta$ gives $n = [(z_{1-\alpha/2} + z_{1-\beta})\,\sigma/\delta]^2$, rounded up. For a two-sided one-sample $t$ test at $\alpha = 0.05$ the exact answer was one or two larger in every case computed. For NHANES adults aged 60 and over, 80% power takes 34 against their real 10.5 mm Hg difference and 141 against 5 mm Hg. "Observed power" computed after a study is a function of the $p$-value and adds nothing to it.

@@ -2,7 +2,7 @@
 title: Standard Scores, Chebyshev's Inequality and Grouped Data
 summary: The standard deviation used as a ruler. z-scores, which have mean 0 and standard deviation 1; the empirical rule checked against NHANES 2017-2018 heights, blood pressures, body mass index and household size; Chebyshev's inequality proved, for population and sample standard deviations; and the mean, standard deviation, median and quartiles recovered from a frequency table, with Sheppard's correction and the effect of a recording lattice.
 tags: statistics, biostatistics, descriptive statistics, z-score, standard score, empirical rule, Chebyshev's inequality, grouped data, Sheppard's correction, standard deviation, NHANES
-topic: describing-data
+parent: describing-data
 ---
 
 A z-score $z = (x - \bar{x})/s$ counts standard deviations from the mean, and z-scores have mean 0 and standard deviation 1. The empirical rule (about 68%, 95% and 99.7% within one, two and three standard deviations) fits roughly normal data such as men's heights. The skewed NHANES blood pressures also have 95.37% within two (normal: 95.45%), so the rule is a weak test of normality. Chebyshev's inequality, proved here for population and sample standard deviations, guarantees at least $1 - 1/k^2$ of any data within $k$ standard deviations. From a 10 mm Hg frequency table of the 5,247 pressures, midpoints give a mean of 126.68 and a standard deviation of 20.35, against the exact 126.36 and 20.13, and interpolation gives a median of 123.64 against 123.33.

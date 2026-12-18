@@ -2,7 +2,7 @@
 title: Rings: Definition and Examples
 summary: The definition of a ring, abstracted from the arithmetic of the integers and the integers modulo n. The eight ring axioms and what they leave out, commutative rings and rings with identity, and a catalog of examples (number systems, multiples of n, the Gaussian integers, polynomials, 2 x 2 matrices with a rotation and a reflection that do not commute, and functions under pointwise operations), with systems that fail to be rings and the axiom each one breaks. Worked problems from the course's assignment close the article.
 tags: abstract algebra, rings, ring axioms, Gaussian integers, matrices, rings of functions, proofs
-topic: rings
+parent: rings
 ---
 
 A **ring** is a nonempty set with an addition and a multiplication that satisfy eight axioms: closure, associativity and commutativity of addition, a zero, additive inverses, closure and associativity of multiplication, and the two distributive laws. Commutativity of multiplication and an identity $1$ are not required, following the course text (many books require the identity), and division is never promised. The integers, $\mathbb{Z}_n$, the Gaussian integers, polynomials, $2 \times 2$ matrices and real functions under pointwise operations are all rings. Each law left out fails in a natural ring: a rotation and a reflection of the plane do not commute, the even integers have no identity, and in $\mathbb{Z}_6[x]$, $(2x)(3x) = 0$. Subsets under union and intersection, and $\mathbb{R}^3$ with the cross product, each break one axiom.

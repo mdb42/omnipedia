@@ -2,7 +2,7 @@
 title: Diffuse AI Control on Fuzzy Tasks
 summary: Terekhov and colleagues frame training against a weak trusted scorer as a red-team versus blue-team game and test it on writing experiment proposals for recent ML papers; prompt optimization makes Claude Opus 4.6 write proposals that a paper-reading Claude Sonnet 4.6 proxy rates below GPT-OSS-20B's while a Claude Haiku 4.5 scorer rates them near its maximum, and an adversarially optimized Haiku prompt then leaves the red team little room, though finding that prompt required access to the proxy scorer.
 tags: ai control, sandbagging, research sabotage, scalable oversight, reward models, prompt optimization, red teaming
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-23
 authors: Mikhail Terekhov, Caglar Gulcehre, Vivek Hebbar, Joe Benton (Anthropic Fellows Program via MATS, EPFL, Redwood Research, Anthropic)
 source: https://alignment.anthropic.com/2026/diffuse-ai-control/

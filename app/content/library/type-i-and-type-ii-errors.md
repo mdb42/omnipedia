@@ -2,7 +2,7 @@
 title: Type I and Type II Errors
 summary: The two ways a hypothesis test can reach the wrong decision, measured by simulation on NHANES blood pressures. Neyman and Pearson's framing of tests as rules with controlled error rates, why p-values are uniform when the null hypothesis is true, how the Type II error rate depends on the true mean and the sample size, the trade-off between the two errors, practices that inflate the Type I rate (optional stopping, choosing the side, many tests), and what an error rate does not say about a single study. Worked problems on the Type II error rate of a z test, on many tests and on false discoveries.
 tags: statistics, biostatistics, hypothesis testing, Type I error, Type II error, power, Neyman-Pearson, NHANES
-topic: hypothesis-testing
+parent: hypothesis-testing
 ---
 
 A Type I error rejects a true null hypothesis (probability $\alpha$); a Type II error fails to reject a false one (probability $\beta$; $1 - \beta$ is the power). When the test's assumptions hold and its statistic is continuous, the $p$-value is uniform under $H_0$ and the Type I rate is exactly $\alpha$. On right-skewed NHANES blood pressures at $n = 5$ (30 seeds of 10,000 samples), the two-sided $t$ test at 0.05 rejected a true null 6.6% of the time and the lower-tailed test 9.6%. For adults aged 60 and over, 10.5 mm Hg from the null, $\beta$ was 0.75 at $n = 10$ and 0.31 at 25. Optional stopping, choosing the side after looking and many tests inflate the Type I rate.

@@ -2,7 +2,7 @@
 title: Tables and Graphs for Data
 summary: How to show a distribution. Frequency, relative frequency and cumulative tables; bar charts for categories; histograms for measurements, with the bin rules of Sturges, Scott and Freedman and Diaconis and the density scale that unequal classes require; frequency polygons for comparing groups of different sizes; the empirical distribution function; box plots with Tukey's fences; scatter plots and line graphs; and a truncated axis that turns a 15% difference into an eightfold one. All drawn from the blood pressures of 5,247 NHANES 2017-2018 adults.
 tags: statistics, biostatistics, descriptive statistics, frequency table, histogram, bar chart, box plot, frequency polygon, empirical distribution function, scatter plot, NHANES
-topic: describing-data
+parent: describing-data
 ---
 
 A frequency table with relative and cumulative columns and a stated boundary convention is the source of most graphs. The type of variable decides the display: ordered bars for categories, a histogram for a measurement. For the 5,247 systolic pressures of NHANES 2017 to 2018, Sturges's rule gives 14 bins, Scott's 41 and Freedman and Diaconis's 59; only features that persist across widths are real. Unequal classes need the density scale, height $f_i/(n h_i)$, so that areas are shares. The empirical distribution function and the box plot need no bins. Tukey's fences flag 149 adults where a normal curve would flag about 37, mostly skewed tail rather than error. A bar axis starting at 0.50 turns a 1.15-fold difference into an eightfold one.

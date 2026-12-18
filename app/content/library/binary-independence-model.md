@@ -2,7 +2,7 @@
 title: Binary Independence Model
 summary: The classic probabilistic retrieval model. It represents documents as sets of terms, assumes terms are independent given relevance, and turns the Probability Ranking Principle into a sum of per-term weights. The derivation step by step, the Robertson–Spärck Jones weight computed for a real Cranfield query with and without relevance judgments, and how IDF emerges.
 tags: information retrieval, probabilistic models, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 The Binary Independence Model (BIM; Robertson and Spärck Jones, 1976) applies the [[probability-ranking-principle|Probability Ranking Principle]] under two assumptions: a document is a set of terms, and terms are independent given relevance. Ranking then reduces to a sum, over the query terms a document contains, of $c_t = \log \frac{p_t (1 - u_t)}{u_t (1 - p_t)}$, the log odds ratio of the term in relevant against nonrelevant documents; it is Bernoulli Naive Bayes with its constant dropped. With relevance judgments $c_t$ is the smoothed Robertson–Spärck Jones weight. Without them, $p_t = 0.5$ and $u_t \approx \mathrm{df}_t/N$ reduce it to IDF. On Cranfield query 185 it puts all nine relevant abstracts in its top 20 of 542, in large ties (average precision 0.659; 0.736 with judgments). Over 225 queries without judgments its mean average precision is 0.220; BM25's is 0.307.

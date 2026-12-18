@@ -2,7 +2,7 @@
 title: Discounted Cumulative Gain and nDCG
 summary: A ranked measure for graded relevance. Gains for each relevance grade, logarithmic discounts by rank, normalization by the ideal ranking, traced rank by rank on a worked example with both gain formulas, why the logarithm's base cancels, how the gain formula and graded judgments can reverse a comparison, results on Cranfield, and the measure's pitfalls.
 tags: information retrieval, evaluation, nDCG, graded relevance
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 nDCG@$k$ divides a ranking's discounted cumulative gain, $\mathrm{DCG}@k = \sum_{i=1}^{k} \mathit{gain}(\mathit{rel}_i)/\log_2(i + 1)$, by the DCG of the ideal ordering of all the judged documents, so it lies between 0 and 1 and rewards putting the most relevant documents first. A ranking with grades 3, 2, 3, 0, 1, 2 scores 0.961 with linear gain and 0.949 with exponential gain $2^{\mathit{rel}} - 1$. The base of the logarithm cancels, but the gain formula does not: switching it reverses 6.2 percent of the pairs of orderings of those six documents. nDCG@$k$ need not rise with $k$. On Cranfield, grades lower each model's nDCG@10 slightly (BM25 0.368, against 0.385 with binary gains) without changing the models' order.

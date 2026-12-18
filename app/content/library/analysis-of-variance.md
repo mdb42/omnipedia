@@ -3,7 +3,7 @@ title: Analysis of Variance
 summary: Comparing the means of more than two groups. One-way analysis of variance derived from the partition of the sum of squares, with the F test, its relation to the pooled t-test, its assumptions and Welch's version for unequal variances; and multiple comparison procedures that find which groups differ while controlling the family-wise error rate: Bonferroni, Holm and Tukey. Worked on NHANES blood pressures in four age groups.
 tags: statistics, biostatistics, hypothesis testing, analysis of variance, ANOVA, F test, multiple comparisons, Bonferroni, Tukey HSD, inference
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Ten adults from each of four age groups have their blood pressure measured, and the four sample means differ, as any four sample means will. The oldest group averages 130 mm Hg and the youngest 108. The previous unit compared two groups; with four there are six pairs, and six $t$-tests at the 0.05 level give a false alarm far more often than 5% of the time. One test of whether the four population means differ at all is needed.

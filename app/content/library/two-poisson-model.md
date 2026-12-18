@@ -2,7 +2,7 @@
 title: The 2-Poisson Model and Eliteness
 summary: A model of how often a term occurs in a document, based on whether the document is about the term's concept. Why a single Poisson distribution fails, the 2-Poisson mixture fitted by EM to real Cranfield term counts, the posterior probability of eliteness, the eliteness term weight computed from relevance judgments, and how its shape became BM25's term frequency saturation.
 tags: information retrieval, probabilistic models, term frequency, BM25
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 The 2-Poisson model (Bookstein and Swanson, 1974; Harter, 1975) describes a term's count in a document as a mixture of two Poisson distributions, $\pi\,\mathrm{Pois}(\lambda_E) + (1 - \pi)\,\mathrm{Pois}(\lambda_N)$: elite documents, which are about the term's concept, and non-elite ones. Fitted by EM to Cranfield, it reproduces the counts of *flutter* almost exactly ($\pi = 0.036$, $\lambda_E = 5.48$, $\lambda_N = 0.004$), where a single Poisson predicts essentially none of the 22 abstracts with six or more occurrences. For four terms, the posterior probability of eliteness and the eliteness term weight estimated from Cranfield's judgments are settled by the second or third occurrence, and the weight is bounded. Robertson and Walker (1994) kept only that shape, the saturating curve $\mathit{tf}/(\mathit{tf} + k_1)$ of BM25, which was chosen, not derived.

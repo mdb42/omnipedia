@@ -2,7 +2,7 @@
 title: Learning to Rank
 summary: Learning a ranking function from relevance judgments instead of designing it by hand. The textbook's two-feature example as a classifier, why ranking is better posed as ordering than as classification, the pointwise, pairwise and listwise approaches with the RankNet, LambdaRank and ListNet losses derived, gradient-boosted LambdaMART, and an experiment on Cranfield in which four learned combinations of eight retrieval features barely improve on BM25.
 tags: information retrieval, learning to rank, machine learning, ranking
-topic: text-classification
+parent: text-classification
 ---
 
 Learning to rank trains a scoring function $f(\mathbf{x})$ on feature vectors of query-document pairs so that sorting by score puts each query's more relevant documents first. Its objectives come in three families: pointwise (a classifier on each pair), pairwise (Ranking SVM, and RankNet with the loss $\log(1 + e^{-\sigma(s_i - s_j)})$ on each pair within a query) and listwise (ListNet's top one cross entropy). LambdaRank and LambdaMART scale each pair's gradient by $\lvert \Delta \mathrm{NDCG}_{ij} \rvert$ to favor the top of the list. On Cranfield, four linear rankers over eight term-matching features, re-ranking BM25's top 100 (5-fold cross-validation, 30 seeds), gained only 0.007 to 0.008 in MAP over BM25's 0.307, none significantly: the features, not the learning, were the limit. Learning pays off with many different signals, much training data and nonlinear models.

@@ -2,7 +2,7 @@
 title: Phrase and Proximity Queries
 summary: Matching words in sequence or near each other. Why document-level postings cannot answer phrase queries, biword indexes and their false positives measured on Cranfield, positional indexes, the positional merge and the linear-time window algorithm traced position by position, a six-word phrase, distance, sentence and paragraph operators each worked to the end, the smallest window as a proximity measure, and combined indexes. Worked problems on biword false positives and on phrase and proximity queries over positional postings.
 tags: information retrieval, Boolean retrieval, phrase queries, positional index
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 Phrase and proximity queries need word positions: postings that record only which documents contain a term cannot tell *a warming climate* from *the climate warms*. On the 1,400 Cranfield abstracts, a biword index has 75,583 distinct biwords against 7,472 distinct words, and run on all 157,304 three-word phrases of the collection it returns 27.6 percent false positives, 98.4 percent of them from phrases containing a stop word. A positional index answers phrase and proximity queries exactly, by merging sorted position lists within each document, and holds about twice as many entries as document-level postings on Cranfield (the course text estimates two to four times the size). Sentence and paragraph operators run the same merge on sentence and paragraph numbers.

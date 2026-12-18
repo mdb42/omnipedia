@@ -2,7 +2,7 @@
 title: Index Compression
 summary: Making the postings of an inverted index small and fast. Why compression speeds up search, storing postings as gaps, variable byte and Elias gamma codes worked bit by bit, how far a gamma code is from optimal, the index size predicted from Zipf's law, delta, Golomb and Rice codes, every code measured on Reuters-21578, and modern word-aligned and SIMD codecs.
 tags: information retrieval, indexing, compression, algorithms
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Storing each sorted postings list as the gaps between its docIDs, and encoding the gaps with variable-length codes, shrinks the postings without loss to about a quarter of their size. On the 725,793 postings of Reuters-21578, 2.903 MB of 32-bit integers become 0.868 MB with variable byte codes (9.57 bits per posting), 0.783 MB with Elias gamma codes (8.63) and 0.733 MB with delta codes (8.08), against a pooled gap entropy of 7.19 bits. A gamma code's expected length is at most $2H + 1$ bits whenever smaller gaps are at least as probable as larger ones, but not for every distribution. Gamma wins on frequent terms and loses on rare ones; byte-aligned codes usually decode faster.

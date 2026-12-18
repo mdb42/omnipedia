@@ -2,7 +2,7 @@
 title: Anthropic Economic Index report: Cadences
 summary: The Anthropic Economic Index report of June 2026 moves the index from one-week samples to continuous hourly sampling and adds a classifier for the output of each conversation; it finds usage following the working week, the day and the US tax deadline, token use rising with the wage of the mapped occupation, more delegation in Claude Code than in chat for the same outputs, and, in the first results of the Economic Index Survey (about 9,700 linked respondents, not representative), that users whose sessions are more automated expect AI to do more of their work and are more optimistic about its effects on their jobs.
 tags: economics, anthropic economic index, surveys, AI autonomy, usage data, labor market
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-26
 authors: Maxim Massenkoff, Eva Lyubich, Szymon Sacher, et al. (Anthropic)
 source: https://www.anthropic.com/research/economic-index-june-2026-report

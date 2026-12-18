@@ -2,7 +2,7 @@
 title: Rank Fusion
 summary: Combining the ranked lists of several retrieval functions into one. Why raw scores cannot be added, score-based fusion with CombSUM and CombMNZ and the normalization they need, rank-based fusion with the Borda count, reciprocal rank fusion and Condorcet fusion, the chorus, skimming and dark-horse effects, what can be proved about the methods, and an experiment fusing BM25, query likelihood and TF-IDF on Cranfield, where no fusion beats BM25 alone.
 tags: information retrieval, ranking, rank fusion, metasearch, evaluation
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Rank fusion merges several rankers' lists for the same query into one. Raw scores of different rankers lie on unrelated scales, so CombSUM and CombMNZ add min-max normalized scores, while the Borda count, reciprocal rank fusion, $\mathrm{RRF}(d) = \sum_i 1/(k + r_i(d))$ with $k = 60$, and Condorcet fusion use ranks alone and are provably unchanged by any strictly increasing rescaling of a run's scores. Published TREC experiments found fusion better than the best input. On all 225 Cranfield queries, fusing BM25, query likelihood and TF-IDF never beat BM25: fused MAPs (0.296 to 0.301) lay between BM25's 0.307 and query likelihood's 0.284, RRF significantly below BM25 ($p = 0.008$). The three rankers share most of their nonrelevant documents (overlap 0.72 to 0.87), consistent with the literature's conditions for fusion.

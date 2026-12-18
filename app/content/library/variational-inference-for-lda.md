@@ -2,7 +2,7 @@
 title: Variational Inference for LDA
 summary: Fitting latent Dirichlet allocation by optimization instead of sampling. The expected logarithm of a Dirichlet, the factorized family and the evidence lower bound, the two coordinate updates each proved to be a maximum, the M-step for the topics, and the bound traced on the six documents, where it rises at every step and stays below the exact evidence.
 tags: information retrieval, topic modeling, LDA, variational inference, Bayesian inference
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 Variational inference fits latent Dirichlet allocation by optimization (Blei, Ng, and Jordan, 2003). It approximates each document's posterior by a distribution in which $\theta \sim \mathrm{Dirichlet}(\gamma)$ is independent of each word's topic distribution $\varphi_n$, and maximizes the evidence lower bound with two updates: $\varphi_{n,k} \propto \beta_{k,w_n} \exp(\Psi(\gamma_k) - \Psi(\sum_j \gamma_j))$ and $\gamma_k = \alpha_k + \sum_n \varphi_{n,k}$. The page derives $\mathrm{E}[\log \theta_k] = \Psi(a_k) - \Psi(\sum_j a_j)$ and proves that each update maximizes the bound over its block, so the bound never falls. On the six documents with $\alpha = 0.1$, the bound for the one-word $d_3$ converges to $\log 0.15 = -1.897$, 0.405 below the exact evidence, because the factorized family commits to one topic. Variational EM settles at a total bound of −15.217, below the exact log evidence, −14.766.

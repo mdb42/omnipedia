@@ -2,7 +2,7 @@
 title: Relevance Judgments, Pooling, and Agreement
 summary: Where the judgments in a test collection come from. Assessors and their instructions, pooling simulated on Cranfield and the biases it introduces, measures for incomplete judgments, the kappa statistic derived and worked, what happens to system rankings when the assessor changes, and crowdsourced and model-generated judgments.
 tags: information retrieval, evaluation, relevance judgments, pooling, kappa
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 Large test collections are judged by pooling: only the union of many runs' top $k$ is judged, and the rest counts as nonrelevant. On Cranfield, with twelve runs, a depth-100 pool judges a fifth of the collection and finds 80% of the relevant documents. Pooled scores are inflated (BM25's MAP rises from 0.307 to 0.439 at depth 10), but the order of the pool's own systems holds ($\tau = 0.97$); outsiders can be underrated. Kappa, $\kappa = (P(A) - P(E))/(1 - P(E))$, measures agreement beyond chance: 0.776 for the textbook's two assessors, but 0.36 at the same 92.5% raw agreement when relevance is rare. A simulated second assessor moves MAP by about a third yet swaps a median of 3 of 66 system pairs, unless its disagreements favor one system.

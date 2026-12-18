@@ -2,7 +2,7 @@
 title: Vector Space Classification
 summary: Classifying documents by their position in the vector space of terms. The contiguity hypothesis, Rocchio classification with class centroids and its linear boundary derived, k nearest neighbors and its Voronoi regions, both worked on a two-dimensional example with an interactive demo, why Rocchio fails for diffuse classes, kNN's accuracy as k varies on Reuters, a comparison with Naive Bayes, linear classifiers, the support vector machine and its margin 2/‖w‖, and the bias-variance trade-off measured on simulated data.
 tags: information retrieval, text classification, vector space model, nearest neighbors
-topic: text-classification
+parent: text-classification
 ---
 
 Vector space classifiers assign a document by its position among term vectors, assuming each class occupies a contiguous region. Rocchio picks the nearest class centroid; its boundary is the hyperplane bisecting two centroids, so it fails for spread-out or multimodal classes. k nearest neighbors votes among the $k$ most similar training documents and follows boundaries of any shape, at the cost of variance. On ten Reuters-21578 categories, micro- and macro-F1 were 0.724 and 0.485 for Rocchio, 0.884 and 0.703 for Naive Bayes, and 0.894 and 0.745 for kNN with $k = 30$. The support vector machine takes the separating hyperplane of widest margin, $2/\lVert \vec{w} \rVert$. In simulation, Rocchio matched the best possible error where a line is the right boundary and erred on about a third of points where it is not.

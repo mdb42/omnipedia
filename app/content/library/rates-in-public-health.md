@@ -2,7 +2,7 @@
 title: Rates in Public Health
 summary: How public health puts counts of deaths and disease on a common scale. Proportions, ratios and rates, and the units that tell them apart; person-time for people followed for different lengths of time, and the risk a rate implies; incidence and prevalence, with the steady-state relation P/(1 - P) = I x D derived and checked by simulation; and why a survey at one moment finds the long cases. Opens with the 2021 death rates of Maine and Alaska, which the next article takes apart.
 tags: statistics, biostatistics, epidemiology, rates, mortality, incidence, prevalence, person-time, risk, length-biased sampling, vital statistics
-topic: rates-and-standardization
+parent: rates-and-standardization
 ---
 
 A rate divides events by the person-time at risk and has units of 1/time, which separates it from a proportion (a part of a whole) and from a ratio. For a constant rate $\lambda$ and no competing risks, the risk over time $t$ is $1 - e^{-\lambda t}$, always below $\lambda t$, by about $(\lambda t)^2/2$ when $\lambda t$ is small: an eight-person cohort with 2 cases in 24.5 person-years has a rate of 0.0816 per person-year and a five-year risk of 0.335, not 0.41. In steady state the prevalence odds equal incidence times mean duration, $P/(1 - P) = I \times D$, for any distribution of durations; a simulation with $I = 0.02$ and $D = 5$ gave a median prevalence of 0.09124 over 30 seeds, against 0.09091. A survey at one moment finds episodes of mean length $D + \operatorname{Var}(T)/D$, twice $D$ for exponential durations.

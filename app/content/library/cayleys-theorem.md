@@ -2,7 +2,7 @@
 title: Cayley's Theorem
 summary: Every group is isomorphic to a group of permutations. Each row of a Cayley table is a permutation of the group's elements; the proof turns this observation into a one-to-one homomorphism g -> (x -> gx) from any group G into the symmetric group on G, so a group of order n is a subgroup of S_n. U(9) sits in S_6 as the powers of one 6-cycle; left multiplication by g splits the group into cycles all of length |g|, so it fixes nothing, its sign can be read off, and the cycle types of the octagon's group D_8 inside S_16 follow from the orders of its elements; translations for infinite groups; and smaller permutation representations, such as D_8 on 8 vertices and U(9) in S_5 but not S_4.
 tags: abstract algebra, groups, Cayley's theorem, permutation groups, symmetric groups, regular representation, homomorphisms, proofs
-topic: groups
+parent: groups
 ---
 
 Every group $G$, finite or infinite, is isomorphic to a group of permutations of its own elements: $g \mapsto \lambda_g$, with $\lambda_g(x) = gx$, is a one-to-one homomorphism into $\mathrm{Sym}(G)$, the left regular representation. So a group of order $n$ is isomorphic to a subgroup of $S_n$. In a finite group, if $g$ has order $m$, then $\lambda_g$ is $\lvert G \rvert / m$ disjoint $m$-cycles. It therefore fixes nothing when $g \neq e$, $m$ divides $\lvert G \rvert$, and $\operatorname{sgn}(\lambda_g) = (-1)^{(m-1)\lvert G \rvert / m}$. For example, $U(9)$ becomes the cyclic group of one 6-cycle in $S_6$, and $D_8$ lies in $A_{16}$. The representation is wasteful: a faithful action on a smaller set often suffices, as for $D_8$ in $S_8$, and $U(9)$ fits in $S_5$ but not in $S_4$.

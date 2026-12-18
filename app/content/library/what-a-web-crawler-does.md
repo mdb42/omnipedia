@@ -2,7 +2,7 @@
 title: What a Web Crawler Does
 summary: The crawl loop from seed URLs to fetched, parsed, and indexed pages, the parts of a URL a crawler works with, and the features a crawler must provide (robustness and politeness) and should provide (quality, scalability, efficiency, distribution, freshness, and extensibility). The bow-tie shape and power-law degrees of the web graph, and what they mean for a crawl from given seeds. Worked problems on the toy crawl and on in-degree distributions.
 tags: information retrieval, web crawling
-topic: web-crawling
+parent: web-crawling
 ---
 
 A web crawler starts from seed URLs and repeats one loop: take a URL from the frontier, fetch the page, parse its text and links, and add each new, permitted link to the frontier. Run first in, first out, the loop is a breadth-first search, which reaches well-linked pages early. It finds only pages that some chain of links connects to its seeds. The web graph is a bow-tie, and in a 1999 crawl of 203 million pages a crawl seeded in the core could reach about 100 million and never the rest. Spider traps make the frontier endless, so a crawl stops on a budget. Limits such as a per-host quota stop traps at the cost of real pages. Every crawler must be robust and polite.

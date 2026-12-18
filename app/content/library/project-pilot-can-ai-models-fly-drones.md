@@ -2,7 +2,7 @@
 title: Project Pilot: Can AI models fly drones?
 summary: Anthropic and Andon Labs report Drone-Bench, Andon Labs' benchmark that splits a find-and-follow-a-person task for a $129 indoor drone into five coding sub-tasks scored against a human-plus-coding-agent baseline; across 15 models released from May 2024 to July 2026, best runs beat the baseline on four tasks but no run beat it on 3D reconstruction, so the best model, Claude Fable 5, could not fly the full mission on the real drone, and typical runs trailed best runs by about six months.
 tags: robotics, drones, surveillance, dual use, capability evaluation, agents, benchmarks, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-24
 authors: Anthropic and Andon Labs
 source: https://www.anthropic.com/research/project-pilot

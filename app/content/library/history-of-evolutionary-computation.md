@@ -2,7 +2,7 @@
 title: History of Evolutionary Computation
 summary: How evolutionary computation grew from separate answers to separate problems. Turing's genetical search, Box's evolutionary operation, Fraser's genetic simulations, Friedberg's program-writing machine and Bremermann's optimization; evolution strategies in Berlin, evolutionary programming in San Diego, genetic algorithms in Ann Arbor and genetic programming; the merger of these schools in the 1990s; and the field today.
 tags: evolutionary computation, foundations, history, genetic algorithms, evolution strategies
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 The evolutionary algorithm loop was invented several times, each time for a different problem. Isolated proposals from 1948 to 1962 (Turing, Box, Fraser, Friedberg, Bremermann) left no successors. Three schools then grew up independently. Evolution strategies (Berlin, from 1964) optimized noisy physical experiments with Gaussian mutation of real-valued variables and controlled step sizes. Evolutionary programming (San Diego, 1960s) evolved finite-state machines to predict symbols, by mutation alone. Genetic algorithms (Ann Arbor, 1960s and 1970s) came from Holland's theory of adaptation, with fixed-length strings and crossover. Genetic programming (Cramer, 1985; Koza, 1992) evolved program trees by subtree crossover. Each school's representation and main operator follow from its first problem. Conferences and journals from 1985 to 1999 merged the schools into one field, evolutionary computation.

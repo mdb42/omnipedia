@@ -2,7 +2,7 @@
 title: Index Construction
 summary: Building an inverted index for a collection too large for memory. Why disk access patterns dominate, blocked sort-based indexing, single-pass in-memory indexing, distributed indexing with MapReduce, and keeping an index current as documents are added and deleted.
 tags: information retrieval, indexing, inverted index, algorithms, distributed systems
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Building an inverted index means sorting $T$ (term, docID) pairs under a memory limit. A disk reads sequentially several orders of magnitude faster than at scattered positions, so every standard method sorts in memory and touches the disk only in sequential passes. Blocked sort-based indexing (BSBI) sorts one block of pairs at a time and merges, in $\Theta(T \log T)$. Single-pass in-memory indexing (SPIMI) gives each block its own dictionary, builds the blocks in $\Theta(T)$, and sorts only each block's terms. MapReduce spreads the work across machines. For a growing collection, logarithmic merging writes each posting at most $\lfloor \log_2 (T/n) \rfloor + 1$ times, against $\Theta(T^2/n)$ in all for an auxiliary index: on Reuters-21578, 4.5 million postings written against 26.4 million, with $n = 10{,}000$ in memory.

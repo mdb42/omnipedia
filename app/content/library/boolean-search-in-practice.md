@@ -2,7 +2,7 @@
 title: Boolean Search in Practice
 summary: Where Boolean retrieval is used today and how it has been extended. Professional query languages with truncation and proximity operators, the evidence comparing Boolean and ranked search, extended Boolean and fuzzy models that grade matches, with the p-norm's limit derived and five documents ranked at several values of p, required, filter, prohibited and optional clauses in modern engines, and the implicit AND of web search. Worked problems on a Westlaw query, p-norm rankings with and without query weights, and clause-based queries.
 tags: information retrieval, Boolean retrieval, legal search, web search
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 Professional services such as Westlaw extend Boolean queries with truncation (`liab!`), proximity (`/s`, `/p`), fields and phrases, which trained searchers keep because the search is exact and can be reported and rerun. Yet ranked natural-language queries beat expert Boolean queries on average on legal collections (Turtle, 1994), and Boolean searchers found about 20 percent of the relevant documents while believing they had found at least 75 percent (Blair and Maron, 1985). The p-norm (Salton, Fox, and Wu, 1983) grades Boolean matches: AND and OR are both the average of the weights at $p = 1$ and tend to their minimum and maximum as $p \to \infty$. Lucene's clause kinds and web search's implicit AND keep Boolean logic as a filter, and rank within it.

@@ -2,7 +2,7 @@
 title: Introducing Anthropic Interviewer: What 1,250 professionals told us about working with AI
 summary: Anthropic introduces Anthropic Interviewer, a Claude-based tool that plans, conducts and helps analyze qualitative interviews, and tests it on 1,250 professionals (a general workforce sample and samples of creatives and scientists); participants were mostly positive about AI at work, reported stigma and anxiety, described their use as more augmentative than Anthropic's usage data show, and rated the interview format highly; the transcripts are released publicly.
 tags: interviews, qualitative research, research methods, work, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-04
 authors: Kunal Handa et al. (Anthropic)
 source: https://www.anthropic.com/research/anthropic-interviewer

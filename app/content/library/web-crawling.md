@@ -3,7 +3,7 @@ title: Web Crawling
 summary: How search engines and other programs gather pages from the web. What a crawler must and should do, politeness and robots.txt, crawler architecture and the URL frontier, duplicate detection, freshness, the deep web, distributed crawling and connectivity servers, PageRank, and monitoring individual sites.
 tags: information retrieval, web crawling, web search
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 Every topic so far has started from a collection that already exists. The thesis student's Arctic documents and the 10,788 Reuters stories were on disk before the first query was typed. On the web, someone has to build the collection first, by downloading pages one at a time from millions of servers that owe the downloader nothing. This topic sets out how a program gathers such a collection without harming the servers and without drowning in copies and traps, and how far it can know what it has missed.

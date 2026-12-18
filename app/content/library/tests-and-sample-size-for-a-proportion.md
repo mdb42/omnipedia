@@ -2,7 +2,7 @@
 title: Tests and Sample Size for a Proportion
 summary: Testing whether a population proportion equals a stated value. The one-sample z test and why its standard error uses the null value, its exact equivalence to Wilson's interval, the exact binomial test, and the actual Type I error of each computed exactly; power and the sample size formula derived from it, with the sawtooth that discreteness puts in exact power; and the sample size needed to estimate a proportion to a given margin. Worked on hypertension among young men in NHANES against the national prevalence. Worked problems on post-traumatic stress disorder among 746 clinic patients, the power of a study of young women, and the sample size for a margin of four points.
 tags: statistics, biostatistics, hypothesis testing, proportions, z test, exact binomial test, power, sample size, NHANES, hypertension
-topic: inference-on-proportions
+parent: inference-on-proportions
 ---
 
 To test $H_0: p = p_0$, the $z$ statistic $(\hat{p} - p_0)/\sqrt{p_0(1-p_0)/n}$ uses the null value in its standard error, and inverted it gives Wilson's interval, not the textbook one. Computed exactly for $p_0 = 0.224$ and $10 \le n \le 200$, its Type I error at nominal 5% oscillates around 0.05, from 0.020 to 0.071. The exact binomial test never exceeds 0.05 but averages 0.042, and the test with the estimated standard error averages 0.063 and reaches 0.189. The sample size for a test is $n = \big[(z_{1-\alpha/2}\sqrt{p_0(1-p_0)} + z_{1-\beta}\sqrt{p_1(1-p_1)})/(p_1 - p_0)\big]^2$. For NHANES young men (true 0.3175 against 0.224) it gives 168 for 80% power, where the exact power is 0.788. Estimating $p$ within a margin $E$ needs $z_{1-\alpha/2}^2\,p(1-p)/E^2$, at most $z_{1-\alpha/2}^2/(4E^2)$.

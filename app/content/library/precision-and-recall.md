@@ -2,7 +2,7 @@
 title: Precision, Recall, and the F Measure
 summary: The basic measures for a retrieved set. The contingency table, precision and recall as conditional probabilities, why accuracy fails for retrieval, the trade-off between the two traced on a real Cranfield query, the F measure as a weighted harmonic mean and the meaning of its weight, its geometry over the precision-recall square, and averaging over queries.
 tags: information retrieval, evaluation, precision, recall
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 For a retrieved set, precision $P = TP/(TP + FP)$ is the share of retrieved documents that are relevant, and recall $R = TP/(TP + FN)$ the share of relevant documents that are retrieved. Both ignore the true negatives, which is why accuracy fails for retrieval: in a collection of 10,000 documents with 20 relevant, retrieving nothing scores 0.998. Retrieving more never lowers recall and usually lowers precision; for BM25 on Cranfield query 2, $F_1$ peaks at 0.303 with 9 documents retrieved. The F measure is the weighted harmonic mean $F_\beta = (\beta^2 + 1)PR/(\beta^2 P + R)$, or $(1 + \beta^2)TP/((1 + \beta^2)TP + \beta^2 FN + FP)$ in counts, and $\beta$ is the ratio of recall to precision at which gains in either are worth the same. Retrieval averages over queries by macro-averaging.

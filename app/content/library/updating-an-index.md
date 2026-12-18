@@ -2,7 +2,7 @@
 title: Updating an Index
 summary: Keeping an inverted index current as documents arrive, change and disappear. The cost of every merge strategy between never merging and always merging is derived as postings written and indexes consulted, for logarithmic merging with any number of flushes and for tiered and leveled merging with any size ratio. Immutable segments, deletion and its reclaim arithmetic, and the log-structured merge tree with its geometric component sizes proved. Worked problems count the writes of a hundred flushes, size a billion-posting index, price a deletion threshold and choose LSM-tree ratios.
 tags: information retrieval, indexing, dynamic indexing, merge policies, log-structured merge tree
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 An index kept current by flushing $n$ in-memory postings at a time trades postings written against indexes a query must consult. With $T$ postings, never merging writes each once and leaves $T/n$ indexes, and always merging leaves one and writes each $\tfrac12(T/n + 1)$ times on average. Logarithmic merging done in one pass writes $1 + \tfrac12\log_2(T/n)$ per posting, half of the textbook's cascade. Tiered and leveled merging with size ratio $r$ write $1 + \frac{r-1}{r}\log_r(T/n)$ and $1 + \frac{r-1}{2}\log_r(T/n)$, joining the extremes in one curve. On Reuters-21578 with room for 10,000 postings, the strategies wrote from 0.72 to 26.4 million postings. A deletion threshold $\delta$ costs $1/\delta$ writes per update in one segment, dead postings bias idf until reclaimed, and LSM-tree component sizes should be geometric.

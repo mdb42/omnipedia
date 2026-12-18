@@ -2,7 +2,7 @@
 title: Features for Ranking
 summary: What a learned ranker is given to work with. The three kinds of feature, by whether they depend on the query, the document or both; the LETOR benchmark's feature lists as a concrete catalogue, checked against the released MQ2008 files; normalization within each query, with proofs of exactly what it can and cannot change for linear and tree models and an experiment on MQ2008 where it changes little for two models and hurts a regression; and feature importance in tree ensembles, with a proof that split gains add up to the squared error a tree removes, permutation importance measured in nDCG, and what correlated features do to both. Worked problems on LETOR's IDF and BM25 features, normalizing two queries, a query-only feature, and importance by hand.
 tags: information retrieval, learning to rank, features, LETOR, normalization, feature importance, gradient boosting
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 Ranking features are query-document, document or query features. A feature constant within each query cannot affect a linear ranker or any loss built on within-query score differences; per-query shifts change nothing for such models, while per-query rescaling changes which rankings a linear model can express. LETOR's QueryLevelNorm is min-max within the query, and MQ2008's released columns do not follow the documented order. On MQ2008 that normalization moved nDCG@10 by a few thousandths for linear RankNet and boosted trees, and hurt a least-squares regression (0.677, against 0.700 with z-scores). A split's gain is $\frac{n_L n_R}{n_L + n_R}(\bar y_L - \bar y_R)^2$, a tree's gains sum to the squared error it removes, and an exact copy of the top feature received no importance.

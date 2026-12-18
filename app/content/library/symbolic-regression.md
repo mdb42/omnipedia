@@ -2,7 +2,7 @@
 title: Symbolic Regression
 summary: Searching for the formula that fits a set of data, not only its coefficients. Koza's quartic and the course's quadratic, fitness on sample points and the hits criterion, ephemeral random constants, a seeded series of 30 runs with the evolved formulas simplified, what the sample points cannot see, overfitting on noisy data, and what modern systems and benchmarks show.
 tags: evolutionary computation, genetic programming, symbolic regression, model discovery, overfitting
-topic: genetic-programming
+parent: genetic-programming
 ---
 
 Symbolic regression searches for a formula's structure and constants together, and sees only the sample points. A conventional genetic programming (GP) system (population 500, tournaments of 7, at most 50 generations, seeds 0 to 29) solved the course's quadratic $x^2 + x + 1$ on 21 points in 14 of 30 runs and Koza's quartic on 20 points in 10, at a computational effort of 63,000 and 168,000 evaluations. Linear scaling sets the best slope $b = \mathrm{Cov}(y, p)/\mathrm{Var}(p)$ and offset of a program's output $p$ in one pass. Hits are not equality: only five of the ten successful quartic programs were exact on $[-2, 2]$. With Gaussian noise of standard deviation 0.1, selection replaced the true law in 10 of the 14 runs that had found it.

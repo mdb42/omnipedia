@@ -3,7 +3,7 @@ title: Text Clustering
 summary: Grouping documents by similarity without predefined categories. The cluster hypothesis tested on Cranfield, the k-means algorithm and why it converges, initialization, cluster labels and choosing K, model-based clustering with the EM algorithm, measuring cluster quality with purity, NMI, and the Rand index, and hierarchical clustering.
 tags: information retrieval, clustering, unsupervised learning, k-means
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 [[text-classification|Classification]] learned the Reuters categories from stories that editors had labeled. Suppose nobody had labeled anything. Could a program still find the groups in 7,487 news stories, and would they be groups a person would recognize? It finds groups, and only some of them are the editors'. The tightest of ten k-means clusterings split the earnings reports four ways by their wording and put most of four small categories together in one cluster.

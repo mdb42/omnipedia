@@ -2,7 +2,7 @@
 title: Sample Size for Comparing Two Means
 summary: How many subjects a study comparing two means needs. The per-group sample size formula derived from the power of the two-sample test, the factor of 2 that makes a two-arm trial four times the size of a one-sample study, the exact noncentral t answer and a simulation check on NHANES blood pressures, unequal standard deviations and the optimal allocation, the cost of unequal group sizes, how much a paired or crossover design saves, and what moves the answer. Worked problems on men and women, a 3:1 trial and repeated blood pressure readings.
 tags: statistics, biostatistics, sample size, power, two-sample t test, study design, crossover trial, NHANES
-topic: comparison-of-two-means
+parent: comparison-of-two-means
 ---
 
 For two independent groups and a two-sided test at level $\alpha$ with power $1 - \beta$, each group needs $n = [(z_{1-\alpha/2} + z_{1-\beta})/(\mu_1 - \mu_2)]^2(\sigma_1^2 + \sigma_2^2)$; with equal standard deviations and 80% power that is about $16(\sigma/(\mu_1 - \mu_2))^2$ per group, twice the one-sample total. For 5 mm Hg in adults aged 60 and over ($\sigma = 21.0$ mm Hg) the exact noncentral $t$ answer is 279 per group, one more than the $z$ formula, and NHANES simulation confirmed power 0.801. Groups sized in proportion to their standard deviations minimize the total (about 6% saved for the NHANES age groups); a $k$:1 allocation inflates it by $(1 + k)^2/(4k)$; a paired design needs $(1 - \rho)$ times one arm, 50 patients against 456 for Student's sleep trial.

@@ -2,7 +2,7 @@
 title: Competitive Coevolution
 summary: Evolution in which an individual's fitness comes from contests with other evolving individuals. Relative and absolute fitness, Hillis's sorting networks and their parasites, Axelrod's prisoner's dilemma, Rosin and Belew's competitive fitness sharing, shared sampling and hall of fame, how to schedule contests, Sims's virtual creatures, self-play in backgammon, and an experiment in which relative and absolute progress come apart.
 tags: evolutionary computation, coevolution, games, fitness evaluation, host-parasite
-topic: parallel-and-coevolutionary-algorithms
+parent: parallel-and-coevolutionary-algorithms
 ---
 
 Competitive coevolution scores each individual by contests with other evolving individuals. Relative fitness keeps tests and opponents at the population's level and pays where no adequate fixed fitness function exists, but scores stop being comparable across generations, and cycling, disengagement, overspecialization and forgetting follow. Hillis's (1990) parasites helped evolve a 61-comparator 16-input sorting network, against 65 without them. With Axelrod's payoffs over 151 moves, tit for tat outscores always-defect once its share exceeds $1/299$. In our rerun on 8-input networks (30 seeded runs, no elitism), coevolved tests found a complete sorter in 16 runs, random tests in 6 and a fixed test set in none, but only one run kept it. The fixed set's score reached 0.91 while the mean external score stalled near 0.75.

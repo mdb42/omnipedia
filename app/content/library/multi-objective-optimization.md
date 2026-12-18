@@ -3,7 +3,7 @@ title: Multi-Objective Optimization
 summary: Optimizing several conflicting objectives at once, from Pareto dominance and scalarization to NSGA-II and its successors, and the indicators used to judge the fronts they find.
 tags: evolutionary computation, optimization, multi-objective optimization, Pareto optimality
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 A steel beam clamped to a wall should be light and stiff. A beam 20 mm thick and 200 mm long weighs 0.49 kg and deflects 1.64 mm under its load. One 30 mm thick weighs 1.10 kg and deflects only 0.32 mm. Neither is better, and no fitness value can rank them until someone says how much a kilogram is worth in millimeters. What should an optimizer return when the objectives conflict?

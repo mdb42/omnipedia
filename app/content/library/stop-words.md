@@ -2,7 +2,7 @@
 title: Stop Words
 summary: Very common words that carry little information about a document's subject. How stop lists are built, what removing them saves and costs, alternatives to removal, and why web search engines largely stopped using them.
 tags: information retrieval, text processing, stop words
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Removing a stop list of very common words shrinks an index in its postings, not its dictionary, and more in a positional index than in one with a posting per document. On the 10,788 Reuters-21578 stories, Lucene's 33-word list removes 26.2 percent of the tokens and 14.3 percent of the document postings; on Reuters-RCV1, 30 words remove 32.0 and 14.0 percent. The losses are permanent: *to be or not to be* disappears, and under NLTK's list *flights to London* and *flights from London* become one query. Compression and term weighting now give most of the gain without the loss. On Cranfield with BM25, mean average precision was 0.307 with Lucene's list removed and 0.306 with it kept. Practice moved to short lists or none.

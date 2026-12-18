@@ -2,7 +2,7 @@
 title: Exploring Data with Groups and Pivot Tables
 summary: Summarizing data group by group. The split-apply-combine strategy of Wickham (2011) and its pandas form, groupby with aggregate, transform, filter and apply; size against count and what happens to missing group keys; frequency and contingency tables with crosstab and their row and column percentages; pivot tables with margins; and a reversal in which one group has the lower average blood pressure overall but the higher in every age group, explained by age composition and removed by direct standardization. Worked on 5,247 adults from NHANES 2017-2018.
 tags: data science, data wrangling, exploratory data analysis, pandas, groupby, split-apply-combine, pivot table, contingency table, crosstab, Simpson's paradox, NHANES
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Split-apply-combine (Wickham, 2011) is the pattern behind pandas `groupby`, `crosstab` and pivot tables; each grouped statistic needs its count: `size` counts rows, `count` non-missing values, and `groupby` drops missing keys by default. On 5,247 NHANES 2017 to 2018 adults, mean systolic pressure rises from 114.83 mm Hg at ages 18 to 39 to 136.85 at 60 and over; men's is 8.5 mm Hg above women's at 18 to 39 and 3.9 below at 60 and over. Adults with no usual place of care have the lower crude mean (122.97 against 127.16) but the higher mean in every age group, because they are younger. Direct standardization turns the gap to +3.2 mm Hg, and no standard restores the crude ordering. All figures are unweighted.

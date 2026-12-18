@@ -2,7 +2,7 @@
 title: Superposition, Memorization, and Double Descent
 summary: Henighan et al. train the toy superposition model on finite datasets and find that with little data it stores individual training examples, rather than features, in superposition, that with enough data it switches to storing generalizing features, and that test loss rises and falls again (double descent) at the transition; invited comments replicate the result qualitatively and extend it.
 tags: interpretability, superposition, memorization, overfitting, double descent, toy models
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-01-05
 authors: Tom Henighan, Shan Carter, Tristan Hume, Nelson Elhage et al. (Anthropic)
 source: https://transformer-circuits.pub/2023/toy-double-descent/index.html

@@ -2,7 +2,7 @@
 title: The Boolean Retrieval Model
 summary: Retrieval as exact logical matching. Documents as sets of terms, queries as expressions in AND, OR, and NOT, evaluation with the incidence matrix worked row by row, queries as regions of a Venn diagram, bit vectors as filters, normal forms and their blow-up, and why the model's precision and predictability come with the problem of too many or too few results. Worked problems on an incidence matrix, on the result sets a query can return, and on a conversion to disjunctive normal form.
 tags: information retrieval, Boolean retrieval, retrieval models
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 The Boolean retrieval model treats a document as the set of its terms and retrieves it exactly when it satisfies a query in AND, OR and NOT: intersection, union and complement of postings, giving an unranked set. On six Shakespeare plays, `Brutus AND Caesar AND NOT Calpurnia` returns *Antony and Cleopatra* and *Hamlet*. A query on $n$ terms can only select some of the $2^n$ regions of a Venn diagram, so exactly $2^{2^n}$ logically different queries exist, 256 for three terms. Converting a CNF query of $n$ two-term clauses to DNF, or the reverse, needs at least $2^n$ clauses. The model gives control, reproducibility and explainability, at the cost of feast-or-famine result sizes, no degrees of match, and satisfaction in place of relevance.

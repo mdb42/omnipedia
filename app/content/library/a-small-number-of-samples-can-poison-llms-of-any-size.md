@@ -2,7 +2,7 @@
 title: A small number of samples can poison LLMs of any size
 summary: Souly, Rando and colleagues at the UK AI Security Institute, Anthropic and the Alan Turing Institute pretrain models from 600M to 13B parameters and find that about 250 poisoned documents install a trigger-activated gibberish backdoor at every size tested, although the largest models see over 20 times more clean data; fine-tuning experiments show the same dependence on the absolute number of poisoned samples, while continued clean training and simulated alignment weaken or remove the backdoors.
 tags: data poisoning, backdoors, pretraining, fine-tuning, security, scaling
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-09
 authors: Alexandra Souly, Javier Rando et al.
 source: https://www.anthropic.com/research/small-samples-poison

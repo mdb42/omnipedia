@@ -2,7 +2,7 @@
 title: Hill Climbing on 8-Queens and the 8-Puzzle
 summary: The first CSC 742 assignment taken from demonstration to reproducible experiment, with the submitted programs replayed beside the rerun. Steepest-descent hill climbing solves 14% of random 8-queens boards and 94% with sideways moves, matching Russell and Norvig, while on the 8-puzzle it almost always stalls, and an exhaustive count of all 181,440 puzzle states shows why.
 tags: evolutionary computation, hill climbing, local search, 8-queens, 8-puzzle, course work
-topic: local-search
+parent: local-search
 ---
 
 On 8-queens, steepest-descent hill climbing solves 14.0% of 30,000 seeded random boards, as Russell and Norvig (2020) report. Up to 100 sideways moves raise that to 94.3% with random tie-breaking but only to 32.5% with a fixed tie order, which loops. Random restarts without sideways moves solved every trial, in about 7 runs and 23 steps on average. Of the failed runs, 98.6% stop on a plateau and 95% within two attacking pairs of a solution. On the 8-puzzle it solves 1 in 1,000 uniform random instances under misplaced tiles ($h_1$) or Manhattan distance ($h_2$). Counting all 181,440 states shows why: 77% of moves leave $h_1$ unchanged, 24% of states are local minima of $h_2$, and strict descent can succeed only where the heuristic equals the true distance.

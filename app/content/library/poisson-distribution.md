@@ -2,7 +2,7 @@
 title: The Poisson Distribution
 summary: The distribution of counts of rare events. The Poisson probability derived as the limit of the binomial, with its mean and variance both equal to lambda; sums of independent Poisson counts; the Poisson process, its time scaling and exponential waiting times; Bortkiewicz's horse-kick deaths in the Prussian army, tested with Fisher's index of dispersion; and the normal approximation with its unequal tails. Worked problems on the Poisson approximation, the horse-kick table and a process at 2 events per hour.
 tags: statistics, biostatistics, probability, Poisson distribution, rare events, Poisson process, exponential distribution, index of dispersion, horse kicks, normal approximation
-topic: theoretical-probability-distributions
+parent: theoretical-probability-distributions
 ---
 
 Counts of a rare event in a large population follow the Poisson distribution, $P(X = k) = e^{-\lambda}\lambda^k/k!$, derived here as the limit of $\text{Bin}(n, \lambda/n)$ as $n$ grows. The article proves that its mean and variance are both $\lambda$ and that independent Poisson counts add. Events at a constant rate in time, a Poisson process, give $\text{Poisson}(\lambda t)$ counts with memoryless exponential waiting times of mean $1/\lambda$. Bortkiewicz's deaths from horse kicks in ten Prussian army corps, 1875 to 1894, fit the distribution from their mean of 0.61 alone: Fisher's index of dispersion is 199.31 on 199 degrees of freedom ($p = 0.48$). For large $\lambda$ the count is close to normal, but the normal approximation underestimates the upper tail even at $\lambda = 122.67$.

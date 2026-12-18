@@ -2,7 +2,7 @@
 title: What do you want from AI?
 summary: An announcement and FAQ (September 2026) inviting Claude users to a one-week interview study run by Anthropic Interviewer on their experiences with AI and what they want from AI companies, in which participants could for the first time choose to have their full, unedited interview published; it reports no results and sets out the consent steps, the re-identification risk and the study's sampling limits.
 tags: interviews, public input, anthropic interviewer, societal impacts, privacy, consent, data release
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-29
 authors: Anthropic (Societal Impacts)
 source: https://www.anthropic.com/research/your-thoughts-on-ai

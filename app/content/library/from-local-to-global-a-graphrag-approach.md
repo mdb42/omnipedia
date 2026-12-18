@@ -5,7 +5,7 @@ tags: knowledge stores, knowledge graphs, GraphRAG, community detection, query-f
 date: 2024-04-24
 authors: Darren Edge, Ha Trinh, Newman Cheng, Joshua Bradley, Alex Chao, Apurva Mody, Steven Truitt, Dasha Metropolitansky, Robert Osazuwa Ness, Jonathan Larson (Microsoft)
 source: https://arxiv.org/abs/2404.16130
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Edge and colleagues (Microsoft; arXiv preprint, April 2024, revised February 2025) build an index for questions about a whole corpus. An LLM reads every chunk once and extracts an entity graph; a community-detection algorithm splits the graph into nested groups of related entities; the LLM writes a report for each group in advance; and a question is asked of every report at one level of the hierarchy and the partial answers summarized. On two corpora of about one million tokens, with 125 generated questions each, an LLM judge comparing answers in pairs preferred this to a chunk-retrieval baseline on comprehensiveness (72% to 83%) and diversity (62% to 82%), with mixed results on "empowerment". There are no reference answers, and the judge was not validated against people.

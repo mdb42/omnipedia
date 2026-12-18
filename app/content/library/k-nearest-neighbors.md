@@ -2,7 +2,7 @@
 title: K-Nearest Neighbors
 summary: Predicting from the most similar known cases. Euclidean, Manhattan and Minkowski distances, majority votes and averages worked on eight points, why the inputs must be put on a common scale (proline and the wine data), k as the control of flexibility on a problem with a known Bayes error, Cover and Hart's bound of twice the Bayes error checked by simulation, the curse of dimensionality computed four ways, distance-weighted votes, the cost of prediction, and the method in scikit-learn. Worked problems derive the median distance to the nearest point in a ball, invert Cover and Hart's bound into a lower bound on the Bayes error, and trace why 101 neighbors lose the smallest wine cultivar.
 tags: data science, k-nearest neighbors, classification, distance, feature scaling, curse of dimensionality, nonparametric methods
-topic: supervised-learning
+parent: supervised-learning
 ---
 
 k-nearest neighbors predicts from the $k$ training instances closest to a query, and its accuracy turns on scale, $k$ and dimension. On the wine data, 5-nearest neighbors has a cross-validated accuracy of 0.675 on raw inputs, where proline supplies 99.77% of the squared distance, and 0.961 after standardizing. On a simulated two-class problem with Bayes error 0.1816, mean test error over 100 training sets is lowest at $k = 21$ (0.1987), against 0.2555 at $k = 1$. Cover and Hart's large-sample bound $R \le 2R^*(1 - R^*)$ holds there: 0.2505 against 0.2972. In many dimensions distances become alike (median farthest-to-nearest ratio 1.12 at $p = 1{,}000$), and 100 noise inputs cut wine accuracy to 0.813. Inverse-distance votes guard against too large a $k$.

@@ -3,7 +3,7 @@ title: Sampling Distributions
 summary: The bridge from probability to inference, the course unit on the sampling distribution of the mean. A sample mean is a random quantity with a distribution of its own, centered on the population mean, narrower than the population by a factor of root n (with a finite population correction when sampling without replacement), and close to normal for large samples whatever the shape of the population, by the central limit theorem; how large is large enough, the Berry–Esseen bound, and where the theorem fails. Worked on NHANES blood pressure and C-reactive protein.
 tags: statistics, biostatistics, sampling distribution, sample mean, standard error, central limit theorem, finite population correction, NHANES
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 A health department measures the blood pressure of 25 adults drawn at random and reports their mean. A different 25 would have given a different mean. This unit establishes how much a sample mean varies from sample to sample, and what shape that variation takes.

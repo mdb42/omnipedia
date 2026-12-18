@@ -2,7 +2,7 @@
 title: Types of Numerical Data
 summary: What kind of measurement a variable is, and why it matters for every summary computed from it. Nominal, ordinal, discrete and continuous data illustrated on one NHANES 2017-2018 participant's record and the 5,247 adults it comes from; Stevens's 1946 scales of measurement and the statistics each permits; a proof that group means of an ordinal rating can be reordered by recoding unless one group's cumulative distribution lies above the other's; ranks; how recording rules (even-numbered blood pressures, top-coded age and household size) shape continuous and discrete data; and the criticism that scale type depends on the question asked.
 tags: statistics, biostatistics, descriptive statistics, levels of measurement, nominal, ordinal, discrete, continuous, ranks, NHANES
-topic: describing-data
+parent: describing-data
 ---
 
 A variable's type (nominal, ordinal, discrete or continuous) decides which summaries describe it faithfully. Nominal codes are names: only counts, shares and the mode survive relabeling, and the mean of the NHANES 2017 to 2018 race codes is 3.509 or 2.550 for the same 5,247 adults, by the labels chosen. A 0/1 code is the exception: its mean is a proportion. For ordinal ratings, two groups' mean codes are ordered alike under every increasing coding exactly when one group's cumulative shares lie on or above the other's at every category. Where they cross, as for self-rated health at ages 60 to 69 against 70 and over, the coding decides. Counts and measurements support means, but top-coding and recording rules affect a mean more than a median.

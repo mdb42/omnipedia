@@ -2,7 +2,7 @@
 title: A Binary GA on De Jong's Test Functions
 summary: My CSC 742 assignment on a binary genetic algorithm for four De Jong test functions, with 8-bit and 16-bit encodings. De Jong's original functions and how the assignment's versions differ, what the submitted GA did, its single-run results, and a rerun over thirty seeds that extends the study and shows which conclusions hold across repeated runs, with convergence curves, plots of all five functions, and the same GA on Shekel's foxholes (F5).
 tags: evolutionary computation, genetic algorithms, benchmark functions, experiments, project
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 Rerun with seeds 0 to 29, the binary GA I wrote for CSC 742 (population 20, 50 generations) works on all four of the assignment's De Jong functions, and every submitted single-run value lies inside the range of its thirty reruns. The 16-bit encoding was no better than 8 bits on any function ($A$ from 0.39 to 0.52, every 95% interval containing one half). Precision was not the limit: the median 8-bit sphere run ended above six times the grid's floor, as roulette selection pressure faded. By 8-bit runs reaching the grid's best point, the step function (14 of 30) ranks first and the noisy quartic (0 of 30) last. On the multimodal F5, 11 of 30 8-bit runs settled in a shallower hole than the global minimum.

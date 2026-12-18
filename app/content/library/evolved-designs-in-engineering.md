@@ -2,7 +2,7 @@
 title: Evolved Designs in Engineering
 summary: Engineering artifacts designed by evolutionary search and what made each possible. The NASA ST5 antenna, Keane's vibration-isolating satellite booms, Thompson's FPGA tone discriminator, university timetabling at Napier, wing and compressor-blade optimization, and an honest account of where evolutionary methods are and are not the right tool, with surrogate-assisted evolution, Bayesian optimization, and a small budget experiment.
 tags: evolutionary computation, engineering design, evolvable hardware, scheduling, surrogate models, Bayesian optimization
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 Evolutionary search has produced engineering designs that were built and used, and in each case engineers chose the representation and wrote the requirements into the fitness function. NASA's evolved ST5 X-band antenna flew on three spacecraft; on a mock-up, two evolved antennas reached 93% efficiency against 38% for two conventional ones. Keane's irregular truss booms isolated vibration in scale models. Thompson's evolved FPGA tone discriminator worked fully only at the temperatures and on the chip region it was evolved on. Evolution fits when an evaluator is trusted, gradients unhelpful and thousands of evaluations affordable. In our seeded budget experiment (30 runs, five variables), Bayesian optimization beat a (1+1) evolution strategy on a smooth ellipsoid (medians 0.716 against 8.05 after 100 evaluations), but on Rastrigin's function the two nearly tied.

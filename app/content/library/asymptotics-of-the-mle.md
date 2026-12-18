@@ -2,7 +2,7 @@
 title: Asymptotics of the Maximum Likelihood Estimator
 summary: Why a maximum likelihood estimate from a large sample is close to the truth and approximately normal, with the variance the Cramér–Rao bound names. Under five regularity conditions, the existence of a consistent root of the likelihood equation and its asymptotic normality are proved in one dimension from the law of large numbers, the central limit theorem and Slutsky's theorem, with the Wald interval as a corollary. The result is checked on a Cauchy model whose likelihood has several maxima and shown to fail for a uniform distribution and for overdispersed counts.
 tags: statistics, maximum likelihood, consistency, asymptotic normality, Wald interval, Fisher information, observed information, regularity conditions, Cauchy distribution, NHANES
-topic: likelihood-and-estimation
+parent: likelihood-and-estimation
 ---
 
 For one parameter, under five regularity conditions (among them a support free of the parameter, an interior true value and $0 < I(\theta_0) < \infty$), this article proves that with probability tending to 1 the likelihood equation has a root $\hat\theta_n$ that converges to the true $\theta_0$, with $\sqrt{n}(\hat\theta_n - \theta_0)$ approximately normal with variance $1/I(\theta_0)$. The root is the MLE when it is unique or $\ell$ is strictly concave. The Wald interval $\hat\theta_n \pm z/\sqrt{J(\hat\theta_n)}$ follows. On Cauchy samples (30 seeds of 2,000), $n$ times the mean squared error falls from 5.32 at $n = 5$ to 2.03 at $n = 320$, against the predicted 2, and coverage is within a percentage point of 0.95 from $n = 80$. The conclusion fails for a uniform on $(0, \theta)$, under a wrong model and at a boundary.

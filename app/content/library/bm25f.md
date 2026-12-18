@@ -2,7 +2,7 @@
 title: BM25F
 summary: Extending BM25 to documents with fields such as title, body, and anchor text. Why adding separate per-field BM25 scores breaks term frequency saturation, how BM25F combines weighted, length-normalized field frequencies before saturating, a worked comparison, a proof that, with one shared saturation, no weighting of summed field scores ranks like BM25F, BM25F traced on this site's own search index, and how the field weights are chosen. Worked problems on pseudo frequencies, the copied-document reading of the simple version and the rescaling of k1.
 tags: information retrieval, probabilistic models, BM25, fields, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 BM25F (Robertson, Zaragoza, and Taylor, 2004) extends [[okapi-bm25|BM25]] to documents with fields. It turns each field's occurrences into a weighted, length-normalized count, $\widetilde{\mathit{tf}}_{t,d} = \sum_f w_f\, \mathit{tf}_{t,f,d} / B_{f,d}$, and applies BM25's saturation once to the total, so a title weight of 3 makes one title occurrence worth exactly three body occurrences. Adding separate per-field BM25 scores instead lets a term spread across fields escape saturation. When the field scores share one $k_1$, this article proves that no reweighting of their sum ranks three small documents as BM25F does. On a November 2026 snapshot of this site's search index, BM25F put the target first for 57 of 60 known-item queries (the list used to tune it, exact-title rule off), per-field summing for 52, and BM25 on concatenated fields for 50.

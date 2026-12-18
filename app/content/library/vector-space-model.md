@@ -3,7 +3,7 @@ title: The Vector Space Model
 summary: Ranked retrieval by representing documents and queries as weighted term vectors and scoring documents by their similarity to the query. Zones and weighted zone scoring, TF-IDF, cosine similarity, efficient scoring with an inverted index, weighting variants, the formal constraints a term weighting should satisfy, and document-to-document similarity.
 tags: information retrieval, vector space model, ranking, TF-IDF
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 The [[boolean-model|Boolean model]] answers a query with a set: a document matches or it does not. For the thesis student's query `arctic AND climate AND warming`, it returned two of the four Arctic sentences and gave no credit at all to the others, including the one about warmer winters in Europe. A searcher facing a set must keep tuning the query until the set is a manageable size. A system can instead score every document by how well it matches, and return the best matches first.

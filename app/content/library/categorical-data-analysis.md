@@ -3,7 +3,7 @@ title: Categorical Data Analysis
 summary: Tests and measures for counts in categories, beyond the single 2 x 2 table of the course. Six articles, on goodness of fit, independence in tables of any size, trends across ordered groups, paired proportions, stratified tables and agreement between raters, with the chi-squared limits proved by projection, the exact conditional tests derived, and the running examples computed on NHANES 2017-2018 adults, together with Bortkiewicz's horse-kick deaths, Breslow and Day's published strata, a published small study of paired proportions and this site's relevance grades.
 tags: statistics, categorical data, chi-square test, contingency table, goodness of fit, test of independence, trend test, McNemar's test, Mantel-Haenszel test, Cohen's kappa, NHANES
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 The applied statistics course on this site ends with counts of a yes-or-no outcome in two groups: [[comparing-two-proportions|Comparing Two Proportions]] tests whether two proportions differ, shows that the chi-square test of a $2 \times 2$ table is the same test, and gives Fisher's exact test for small samples. Much categorical data does not fit that frame. An answer may fall in five categories rather than two, a table may have several rows and columns, the groups may have a natural order, the two classifications may be made on the same person, a comparison may need to be made within strata of a third variable, or the question may be how well two raters agree rather than whether two groups differ. This unit treats those cases.

@@ -2,7 +2,7 @@
 title: Congruence-Class Arithmetic in Polynomial Rings
 summary: The congruence classes modulo a polynomial p(x) as a ring F[x]/(p(x)). The proof that adding and multiplying classes through representatives is well defined, rules that look reasonable and are not, the ring laws, the copy of F inside, and the class of x as a new element that satisfies p. The complex numbers as R[x]/(x^2 + 1) and Q(sqrt 2) as Q[x]/(x^2 - 2), units found by Bezout's identity, zero divisors from a reducible modulus, and two rings with sixteen elements side by side.
 tags: abstract algebra, polynomials, quotient rings, congruence classes, complex numbers, units, zero divisors, proofs
-topic: polynomial-congruence-and-field-extensions
+parent: polynomial-congruence-and-field-extensions
 ---
 
 For a field $F$ and $p(x) \in F[x]$ of degree $d \ge 1$, the congruence classes modulo $p(x)$, added and multiplied through representatives, form a commutative ring with identity, $F[x]/(p(x))$: the operations are well defined, the ring contains a copy of $F$, and each element is $a_0 + a_1\alpha + \cdots + a_{d-1}\alpha^{d-1}$ for unique $a_i \in F$, where $\alpha = [x]$ satisfies $p(\alpha) = 0$. Over a field with $q$ elements the ring has $q^d$ elements. Evaluation at a root identifies $\mathbb{R}[x]/(x^2 + 1)$ with $\mathbb{C}$ and $\mathbb{Q}[x]/(x^2 - 2)$ with $\mathbb{Q}(\sqrt 2)$. A class $[h]$ is a unit exactly when $\gcd(h, p) = 1$, with the inverse given by Bezout's identity, and every other nonzero class is a zero divisor. For example, $\mathbb{Z}_3[x]/(x^4 + x^3 + 2x^2 + x + 1)$ has 48 units and 32 zero divisors.

@@ -2,7 +2,7 @@
 title: PageRank
 summary: Ranking pages by the links that point to them. The random surfer model, the link matrix made stochastic and then given teleportation, why the result has exactly one answer, the eigenvalues that set the speed of power iteration, PageRank as a Markov chain and as a linear system, personalized PageRank and its linearity, a summary of HITS, and the limits of link analysis, all worked through on a five-page example. The damping factor d and the course text's teleport probability α = 1 − d. Worked problems from the course text.
 tags: information retrieval, link analysis, PageRank, web search
-topic: web-crawling
+parent: web-crawling
 ---
 
 PageRank (Brin and Page, 1998) scores a page by the long-run fraction of time a random surfer spends there: $PR(p) = (1-d)/N + d\sum_{q \to p} PR(q)/L(q)$, with the rank of pages without out-links spread over all pages. This article proves that with uniform teleportation and a damping factor $d < 1$, the Google matrix $G$ has exactly one stationary vector, positive and summing to 1. Every other eigenvalue of $G$ is $d$ times one of the stochastic link matrix $S$, so $\lvert \lambda_2 \rvert \le d$, with equality on webs with two or more closed traps, as the real web has. Power iteration's error shrinks at least by the factor $d$ each step. On the five-page web with $d = 0.85$, $A$ ($0.3171$) edges out $C$ ($0.3113$), and the iteration takes 40 steps where the bound allows 142.

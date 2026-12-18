@@ -2,7 +2,7 @@
 title: Maximum Likelihood Estimation
 summary: Choosing the parameter value under which the observed data are most probable. The estimators of the applied course rederived as maximum likelihood estimates, with the bias of the normal variance estimate; the invariance property proved for any function of the parameter; maxima that calculus does not find, likelihoods with no maximum and with many; and the negative binomial fitted to weekly deaths and to word counts, where no formula exists, with a proof that the maximum exists when the variance exceeds the mean. Worked problems on a count of zero, a Cauchy likelihood with two peaks, the uniform model and functions of the fitted negative binomial.
 tags: statistics, maximum likelihood, estimation, invariance, negative binomial, Newton's method, method of moments, likelihood equation, NHANES, mortality
-topic: likelihood-and-estimation
+parent: likelihood-and-estimation
 ---
 
 The maximum likelihood estimate is the parameter value at which the likelihood of the observed data is largest. For the binomial, Poisson and normal models it is the sample proportion $x/n$, the sample mean, and $\bar{x}$ with the variance $\frac{1}{n}\sum(x_i - \bar{x})^2$, which is biased by the factor $(n - 1)/n$; for the uniform on $[0, \theta]$ it is the largest observation. By invariance, proved for any function, the estimate of $g(\theta)$ is $g(\hat\theta)$. Calculus fails at boundaries, jumps, flat maxima and unbounded mixture likelihoods, and in the Neyman–Scott pairs the estimate of $\sigma^2$ converges to $\sigma^2/2$. The negative binomial shape $k$ has no closed form: a maximum exists whenever the variance (divisor $n$) exceeds the mean, and Newton's method gives $\hat{k} = 203.49$ for Iowa's 313 weekly death counts.

@@ -2,7 +2,7 @@
 title: Investigating vault particles with Claude
 summary: An unreviewed summary of a Science blog post reporting the first three-dimensional structure of a vault particle from a prokaryotic system, found and solved with Claude's help in under four months, with the particle's biological function still unknown.
 tags: ai for science, discovery, structural biology, agents, life sciences, claude science, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-04
 authors: Januka Athukoralage, Peter Yoon, Nicholas Perry, Matthew Durrant and the Life Sciences Team at Anthropic
 source: https://www.anthropic.com/research/investigating-vault-particles-with-claude

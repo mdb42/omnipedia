@@ -3,7 +3,7 @@ title: Confidence Intervals
 summary: Estimating a population mean with a stated margin of error. The confidence interval built from the sampling distribution of the mean and what its confidence level promises, checked by simulation on NHANES blood pressures; Student's t interval for the usual case where the standard deviation is estimated; one-sided bounds; and the sample size needed for a given precision.
 tags: statistics, biostatistics, confidence intervals, inference
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 A sample of 25 adults has a mean systolic blood pressure of 128.9 mm Hg. Another 25 would have given a different number. So the single number is not enough: a report also has to say how far from the true population mean 128.9 could be. The statement that does so has a name.

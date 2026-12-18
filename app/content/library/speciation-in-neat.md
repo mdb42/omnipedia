@@ -2,7 +2,7 @@
 title: Speciation in NEAT
 summary: How NEAT protects new network structure by dividing its population into species. The compatibility distance and the coefficients the original experiments used, assignment of genomes to species by representatives, explicit fitness sharing and offspring allocation, stagnation and elitism, dynamic thresholds that target a species count, and an experiment on XOR with speciation switched on and off and with different thresholds.
 tags: evolutionary computation, neuroevolution, NEAT, speciation, fitness sharing, niching
-topic: neuroevolution
+parent: neuroevolution
 ---
 
 NEAT places each genome in the first species whose representative lies within a threshold $\delta_t$ of it, by the compatibility distance $\delta = c_1 E/N + c_2 D/N + c_3 \overline{W}$ ($c_1 = c_2 = 1.0$, $c_3 = 0.4$, $\delta_t = 3.0$ in the 2002 XOR and pole-balancing experiments). Explicit fitness sharing then gives each species offspring in proportion to its mean fitness, so a new topology competes mainly with networks like itself. In the paper's ablation on double pole balancing, NEAT without speciation failed in 25% of runs and needed 25,600 evaluations against 3,600. In our XOR experiment (30 seeds, minimal start), switching speciation off left only 12 runs solved, with hidden neurons near the 3% add-node rate; thresholds of 4.0 and 6.0 lost 2 and 4 runs. The distance measures genomes, not behavior.

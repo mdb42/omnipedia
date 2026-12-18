@@ -2,7 +2,7 @@
 title: Naive Bayes Classification
 summary: The standard probabilistic text classifier. Bayes' rule applied to documents, the generative story behind the multinomial model, its estimates derived as maximum likelihood with a Lagrange multiplier, add-one smoothing derived as the posterior mean under a uniform Dirichlet prior, what the smoothing constant does, computing in log space, Naive Bayes as a linear classifier, the training and classification procedure with its rule for unseen words, the textbook's worked example carried through every step, cost, results on Reuters-21578, and worked problems from the course text.
 tags: information retrieval, text classification, Naive Bayes, probabilistic models
-topic: text-classification
+parent: text-classification
 ---
 
 Multinomial Naive Bayes assigns a document to the class $c$ that maximizes $\log \hat{P}(c) + \sum_k \log \hat{P}(t_k \mid c)$, assuming its tokens are independent given the class. Its relative-frequency estimates are proved here to be the maximum likelihood estimates, and add-one smoothing, $(T_{ct} + 1)/(\sum_{t'} T_{ct'} + B)$, is derived as the posterior mean under a uniform Dirichlet prior. For two classes the log odds are linear in the term counts, so Naive Bayes is a linear classifier. On the textbook's China/Japan example, smoothing reverses the decision, and the smoothing constant $\alpha$ flips it at 0.573. On the ten largest categories of Reuters-21578 (standard split), add-one smoothing gives micro-F1 0.835 and macro-F1 0.721; $\alpha = 3$, the best micro-F1 on a development split, gives 0.874 and 0.731.

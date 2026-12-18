@@ -2,7 +2,7 @@
 title: The Sampling Distribution of the Mean
 summary: How a sample mean varies from sample to sample. The population, the sample and the sampling distribution distinguished on NHANES blood pressures; every sample of a five-person population enumerated; proofs that the sample mean is centered on the population mean and has standard error sigma over root n; the finite population correction for sampling without replacement, derived and checked; the standard error versus the standard deviation; how the shape of the sampling distribution changes with n; and the sampling distribution of the median for comparison. Worked problems on the mean weight of 25 men, every sample of three from five adults, and the sample size for a given standard error.
 tags: statistics, biostatistics, sampling distribution, sample mean, standard error, finite population correction, unbiased estimator, NHANES
-topic: sampling-distributions
+parent: sampling-distributions
 ---
 
 The mean $\bar{X}$ of a random sample of $n$ is centered on the population mean, $E[\bar{X}] = \mu$, with or without replacement. Its standard deviation, the standard error, is $\sigma/\sqrt{n}$ for independent draws and $\frac{\sigma}{\sqrt{n}}\sqrt{(N - n)/(N - 1)}$ for a simple random sample from $N$ without replacement. This article proves all three, checks them on every sample of five NHANES adults, and simulates them on 5,247 blood pressures: means of 25 had standard deviation 4.016 against $\sigma/\sqrt{n} = 4.025$ mm Hg. The correction matters only when the sample is a large share of the population. The estimate $s/\sqrt{n}$ misses the standard error by 30% or more in one sample of 25 in ten. The mean is exactly normal for a normal population, and otherwise its skewness falls as $1/\sqrt{n}$.

@@ -2,7 +2,7 @@
 title: Dictionary Compression
 summary: Storing the dictionary of an inverted index compactly enough to keep it in memory. Fixed-width entries, the dictionary as a string, blocked storage and front coding, with the sizes of each layout for RCV1 and for the Reuters-21578 vocabulary, a front-coded block decoded, and a worked exercise on block size.
 tags: information retrieval, indexing, compression, dictionary, front coding
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Changing only its layout, with nothing lost, roughly halves the dictionary of an inverted index. For the 400,000 terms of Reuters RCV1, fixed-width entries of 28 bytes take 11.2 megabytes. Storing the terms as one string with 3-byte pointers takes 7.6, blocks of $k = 4$ terms with one pointer per block take 7.1, and front coding the shared prefixes within each block takes about 5.9 (Manning, Raghavan, and Schütze, 2008, §5.2, Table 5.2). On the 29,187 terms of Reuters-21578 the same steps go from 817.2 kB to 422.5 kB. Each step costs lookup time, since a lookup scans its block. Larger blocks pay less each time: blocking saves $(2k-3)/k$ bytes per term, never 2, and front-coded blocks of 16 are no smaller than blocks of 8 on Reuters-21578.

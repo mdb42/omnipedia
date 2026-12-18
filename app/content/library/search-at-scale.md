@@ -2,7 +2,7 @@
 title: Search at Scale
 summary: How a search engine answers queries over an index too large for one machine. Partitioning by document or by term, replication, caching, tiered indexes, multi-stage ranking, tail latency, and keeping the index fresh.
 tags: information retrieval, web search, distributed systems, efficiency
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 An index too large for one machine is split by document into shards, each copied onto replicas; each query goes to one copy of every shard. For an illustrative billion documents, a positional index of up to 580 GB needs 10 shards of 64 GB, and 10,000 queries per second need 40 replicas plus a spare, 410 machines: size sets shards, load sets replicas. For a two-term query, document partitioning moves over a thousand times fewer bytes than term partitioning, but shard-local idf errs on rare terms (median 0.60 for terms in under ten Reuters stories, 8 shards). With 100 shards each slow 1 percent of the time independently, 63 percent of queries wait for a straggler. Caching, tiering, early termination and staged ranking cut the work per query.

@@ -2,7 +2,7 @@
 title: Politeness and robots.txt
 summary: How a crawler avoids burdening the sites it visits. Rate limits and one connection per host, identifying the crawler, and the Robots Exclusion Protocol, with its rules for matching, error handling, and caching as standardized in RFC 9309, and where Python's parser departs from the standard. Worked problems on rates, wildcard rules, and the hosts a thread needs to stay busy.
 tags: information retrieval, web crawling, robots.txt
-topic: web-crawling
+parent: web-crawling
 ---
 
 A crawler that waits about ten times its last fetch from a host before contacting it again occupies any server about 1/11 of the time, some 9 percent, whatever the server's speed, and slows down when the server does. The cost falls on the crawler: with a wait of $k$ times the fetch, one thread needs $k + 1$ hosts in rotation to stay busy. Under RFC 9309 (2022), robots.txt rules are read by longest match regardless of order, a crawler obeys only its own group, a 4xx response for the file permits everything, and a 5xx response or network failure permits nothing. Python's `urllib.robotparser` applied the first matching rule and ignored wildcards until versions 3.13.14, 3.14.5 and 3.15.0 beta 1 (2026).

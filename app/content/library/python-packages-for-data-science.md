@@ -2,7 +2,7 @@
 title: Data Science Packages
 summary: How Python finds, loads, installs and versions the libraries that data science depends on. Modules and packages; what import does, from the module cache to the search path, and how a file named statistics.py in the working folder replaces the standard library; pip, PyPI, virtual environments and conda; version specifiers and pinning, with the same pandas statements giving different answers under pandas 2.2.3 and 3.1.1; and a map of the core packages (NumPy, pandas, matplotlib, seaborn, SciPy, statsmodels, scikit-learn) with links to the articles that use them.
 tags: data science, Python, packages, pip, conda, virtual environments, dependencies, versions, reproducibility, NumPy, pandas, scikit-learn
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 `import` returns a cached module from `sys.modules` or loads the first match on `sys.path`, whose first entry is the script's directory, so a local `statistics.py` replaces the standard library (`python -I` prevents it). `import pandas` loads 543 further modules under pandas 2.2.3 and 565 under 3.1.1. Install with `python -m pip`, into one virtual environment per project; conda also manages libraries outside Python. Version ranges do not fix behavior: `~=2.2` admits 2.2 and 2.3 but not 3.x, `~=2.2.0` only 2.2.x, and the chained assignment `df["sbp"][df["age"] > 60] = 0` changes the table under pandas 2.2.3 and 2.3.3 but not under 3.1.1 (Python 3.13.5, one machine). Only a frozen list of exact versions records an environment; `.loc` assignment works in every version.

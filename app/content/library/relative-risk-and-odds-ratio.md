@@ -2,7 +2,7 @@
 title: Relative Risk and the Odds Ratio
 summary: The two measures epidemiology uses to compare the risk of disease between exposed and unexposed groups. Risk, risk difference, relative risk, odds and the odds ratio from a 2 x 2 table; the identity OR = RR (1 - p2)/(1 - p1) and why the odds ratio approximates the relative risk only for rare outcomes; cohort, cross-sectional and case-control designs, with proofs that a case-control study estimates the odds ratio and cannot estimate the relative risk, and a simulated case-control study; and which measure to report. Worked on obesity and diabetes among NHANES adults, with worked problems on a second 2 x 2 table and on converting an odds ratio to a relative risk.
 tags: statistics, biostatistics, epidemiology, relative risk, risk ratio, odds ratio, case-control study, cohort study, rare disease assumption, prevalence ratio, NHANES
-topic: probability
+parent: probability
 ---
 
 With risks $p_1$ among the exposed and $p_2$ among the unexposed, $\text{OR} = \text{RR}\,(1 - p_2)/(1 - p_1)$. So the odds ratio is always farther from 1, and approximates the relative risk only when both risks are small: at a relative risk of 2 it is 2.020 for $p_2 = 0.01$ but 2.250 for $p_2 = 0.10$. The article proves that a case-control study estimates the odds ratio, since the exposure and disease odds ratios are equal, and that no calculation on its data can estimate the relative risk unless the odds ratio is 1. Among 5,107 NHANES adults, obesity gives a diabetes risk difference of 0.091, relative risk 1.794 and odds ratio 2.000; 30 simulated case-control studies recover the odds ratio (median 2.063 with one control per case, 2.043 with three).

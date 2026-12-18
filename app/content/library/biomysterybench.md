@@ -2,7 +2,7 @@
 title: Evaluating Claude's bioinformatics research capabilities with BioMysteryBench
 summary: A Science blog post introducing BioMysteryBench, 99 expert-written bioinformatics questions on real datasets whose answers come from verified properties of the data rather than from scientists' conclusions; on the 76 questions at least one expert could solve, Claude models scored from 36.8% (Haiku 4.5) to 82.6% (Mythos Preview), which the post calls "on par with human experts" without reporting an expert accuracy, and on the 23 no expert solved they reached up to 29.6%, though many of those wins are not reproducible across attempts. A July 2026 audit of the released dataset removed 9 questions, 6 of them from the hard set, for wrong or underivable answer keys.
 tags: benchmarks, bioinformatics, ai for science, agents, evaluation, Claude Mythos Preview
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-29
 authors: Anthropic (post by Brianna, a researcher on the discovery team)
 source: https://www.anthropic.com/research/Evaluating-Claude-For-Bioinformatics-With-BioMysteryBench

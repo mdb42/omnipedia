@@ -2,7 +2,7 @@
 title: Focus areas for The Anthropic Institute
 summary: The research agenda of The Anthropic Institute, published in May 2026 as a living document: questions in four areas (economic diffusion, threats and resilience, AI systems in the wild, and AI-driven R&D) that the Institute plans to study from inside a frontier lab and publish on, including how to measure the influence an AI constitution has on a deployed model's behavior.
 tags: research agenda, policy, economic index, societal impacts, governance, ai r&d, constitution
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-07
 authors: Anthropic (The Anthropic Institute)
 source: https://www.anthropic.com/research/anthropic-institute-agenda

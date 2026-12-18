@@ -2,7 +2,7 @@
 title: The Bigram Language Model
 summary: Phase 2 of building a character-level GPT. A lookup table that predicts the next character from the current one, with cross-entropy loss, sampling-based text generation, an Adam training loop, GPU support and averaged loss estimates, plus count-based reference losses for what such a model can reach.
 tags: language models, bigram model, cross-entropy, softmax, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 A bigram model predicts the next character from the current one alone. Here it is a 65 × 65 table of logits (4,225 parameters), one row per character, turned into probabilities by a softmax and trained with Adam to minimize the cross-entropy $-\frac{1}{N}\sum_i \ln p_{y_i}$. On tiny-shakespeare no bigram table can do better than the count estimate $\hat{P}(b \mid a) = \text{count}(ab)/\text{count}(a)$: 2.45 nats per character on the training text and 2.48 on validation with add-one smoothing, against 4.17 for a uniform guess and 1.48 for the final Transformer in the run the walkthrough reports. An untrained table starts above uniform, at about 4.66 expected, because its random logits are confidently arbitrary.

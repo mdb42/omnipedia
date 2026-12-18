@@ -2,7 +2,7 @@
 title: Latent Dirichlet Allocation
 summary: The standard probabilistic topic model. The generative story of documents as mixtures of topics, the Dirichlet distribution and what its parameters do, why the posterior must be approximated, collapsed Gibbs sampling derived, proved to converge and checked against the exact posterior of a toy corpus, and twenty topics found in Reuters news stories, with what they get right and wrong.
 tags: information retrieval, topic modeling, LDA, Bayesian inference
-topic: topic-modeling
+parent: topic-modeling
 ---
 
 Latent Dirichlet allocation (Blei, Ng, and Jordan, 2003) models each document as a mixture of $K$ topics whose proportions are drawn from a shared $\mathrm{Dirichlet}(\alpha)$, so every document, seen or unseen, has a probability. Conjugacy integrates out the topics and proportions, and collapsed Gibbs sampling resamples each word's topic with probability proportional to $(n_{d,k}^{-i} + \alpha)(n_{k,w_i}^{-i} + \beta)/(n_k^{-i} + V\beta)$. Since every weight is positive, the chain converges to the posterior from any start. On six toy documents ($K = 2$, $\alpha = 0.1$, $\beta = 0.05$), 30 runs spent a median 0.250 of their sweeps at the sea/travel split, against the exact posterior's 0.247. On 7,769 Reuters training stories, twenty topics fitted by variational inference were mostly recognizable, and one was incoherent.

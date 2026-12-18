@@ -3,7 +3,7 @@ title: Artificial Intelligence in Data Science
 summary: The closing unit of the Data Science collection, an overview of the wider field that data science feeds into. The history from Turing's imitation game and the Dartmouth proposal through two AI winters to deep learning; machine learning with Sutton and Barto's 10-armed bandit; computer vision with convolution worked by hand and a one-pixel shift experiment; language with word vectors from the Brown corpus; risks and fairness on census income data with Chouldechova's identity; generative models and scaling laws; and prompting with temperature and nucleus sampling. Each article ends with worked problems and open questions, and routes to the deeper pages of the library.
 tags: data science, artificial intelligence, machine learning, computer vision, natural language processing, AI ethics, generative AI, prompt engineering
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 A closing unit on the wider field that data science feeds into. Its articles are overviews: each works the central idea of one area on a small example, measures what it can with a seeded experiment, and routes to the pages of the library that treat the subject in depth. Almost every method of the earlier units is part of artificial intelligence in the broad sense, and this unit places them in that field.

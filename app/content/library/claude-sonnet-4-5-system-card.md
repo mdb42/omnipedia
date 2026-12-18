@@ -2,7 +2,7 @@
 title: System Card: Claude Sonnet 4.5
 summary: The 149-page system card for Claude Sonnet 4.5 (September 2025) reports a large drop in misaligned behavior from Claude Sonnet 4, the model's frequent recognition of alignment tests, what it calls the first pre-deployment white-box interpretability audit of a frontier model, in which suppressing internal directions the authors link to evaluation awareness raised misaligned behavior on some evaluations, for the final model mostly not above earlier models, a tentative welfare assessment, and deployment under ASL-3.
 tags: system card, Claude Sonnet 4.5, alignment assessment, evaluation awareness, interpretability, sycophancy, model welfare, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-29
 authors: Anthropic
 source: https://www-cdn.anthropic.com/963373e433e489a87a10c823c52a0a013e9172dd.pdf

@@ -2,7 +2,7 @@
 title: Confidence Intervals and Coverage
 summary: What a confidence interval for a mean is and what its confidence level promises. The interval derived from the sampling distribution of the mean, a population of 5,247 adults' blood pressures from NHANES used to draw 100 intervals and then 300,000, coverage at three confidence levels, why the 95% describes the method rather than any one interval, the price of higher confidence, and what happens to coverage when the sample is not random. Worked problems on the blood pressures of women with diabetes, the level of a given width, misses among 100 intervals and coverage from the wrong population.
 tags: statistics, biostatistics, confidence intervals, coverage, sampling distribution, NHANES
-topic: confidence-intervals
+parent: confidence-intervals
 ---
 
 For $n$ independent draws from a population with known standard deviation $\sigma$, the interval $\bar{x} \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}$ contains the mean $\mu$ with probability $1 - \alpha$: exactly for a normal population, approximately for other populations once $n$ is large enough. The probability belongs to the method, not to any one computed interval. On the systolic blood pressures of 5,247 NHANES adults (mean 126.36 mm Hg, $\sigma$ 20.12, skewness 1.04), 30 runs of 10,000 samples gave median coverage 0.9511 for 95% intervals at $n = 25$, 0.9524 at $n = 5$, and 0.9892 for 99% intervals. No margin of error protects against a biased sample: sampling only adults aged 60 and over cut coverage of the all-adult mean to 0.274. Correlated observations also make the interval too narrow.

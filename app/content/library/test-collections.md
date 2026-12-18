@@ -2,7 +2,7 @@
 title: Test Collections and the Cranfield Paradigm
 summary: The standard apparatus for evaluating retrieval systems. Documents, information needs expressed as topics, and relevance judgments; the major collections from Cranfield to TREC, CLEF, NTCIR, and MS MARCO; and the rules for using a collection without fooling oneself.
 tags: information retrieval, evaluation, test collections, TREC
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 A test collection fixes three things in advance: documents, written information needs, and relevance judgments made against the needs rather than the queries. Cranfield, the original, has 1,400 aerodynamics abstracts and 225 queries judged exhaustively: 1,612 relevant pairs, a median of 6 per query, so per-query scores are coarse. Even its screening of every document against every question was incomplete; the students found 517 of the 711 relevant documents the authors had not cited. Larger collections (TREC, GOV2, MS MARCO) judge by pooling or shallowly instead. Tuning on the test topics inflates results: over 30 random splits of Cranfield, the best of 35 BM25 settings gained a median 0.0071 in MAP on the half it was chosen on and 0.0020 on the held-out half.

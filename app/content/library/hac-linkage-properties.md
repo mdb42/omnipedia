@@ -2,7 +2,7 @@
 title: Linkage Properties of Agglomerative Clustering
 summary: Why the linkage criteria of hierarchical agglomerative clustering behave as they do, with proofs. The distance-update rules, monotonic merge heights for single, complete and average linkage, the group-average vector-sum formula, centroid inversions, single linkage as a minimum spanning tree, the priority-queue algorithm and best-merge persistence, and three exercises of the course text solved in full.
 tags: information retrieval, clustering, hierarchical clustering, proofs, algorithms
-topic: text-clustering
+parent: text-clustering
 ---
 
 This article proves the main properties of hierarchical agglomerative clustering (HAC) from the rules that update cluster distances after a merge. Under single, complete and average linkage, merge heights never decrease, because each rule returns a value of at least $\min(D_{ki}, D_{kj})$. Group-average similarity of unit vectors is $(\lvert \vec{s} \rvert^2 - n)/(n(n - 1))$, so one vector sum per cluster suffices. Centroid linkage with squared Euclidean distance subtracts $\frac{n_i n_j}{n^2} \lvert \vec{\mu}_i - \vec{\mu}_j \rvert^2$ and can invert the tree (merges at 4, then 3.6, on three points); with dot products it cannot. Single-link merges are the edges of a minimum spanning tree in increasing weight. The priority-queue algorithm costs $O(N^2 \log N)$, and best-merge persistence brings single linkage to $O(N^2)$, or $O(N \log N)$ for points on a line.

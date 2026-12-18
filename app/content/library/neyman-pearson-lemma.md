@@ -2,7 +2,7 @@
 title: The Neyman–Pearson Lemma
 summary: Which test of a given size has the most power. The lemma proved in full for discrete data and for densities, with the randomized rule that discrete data need and the sense in which the best test is unique; the one-sided z test and a binomial test of hypertension among young men as examples; uniformly most powerful one-sided tests under a monotone likelihood ratio, proved; and a proof that no uniformly most powerful two-sided test of a normal mean exists. Worked problems on ten young men, Bortkiewicz's horse-kick deaths, the price of a two-sided test, and a normal null hypothesis against a Cauchy alternative.
 tags: statistics, hypothesis testing, Neyman-Pearson lemma, likelihood ratio, most powerful test, uniformly most powerful, monotone likelihood ratio, randomized test, power, NHANES
-topic: likelihood-and-estimation
+parent: likelihood-and-estimation
 ---
 
 For two fully specified hypotheses, the Neyman–Pearson lemma (proved here) says that the most powerful test of size $\alpha$ rejects when the likelihood ratio $f_1(\mathbf{x})/f_0(\mathbf{x})$ exceeds a constant $k$, randomizing where it equals $k$, and that every most powerful test has this form wherever $f_1 \ne k f_0$. For 25 older NHANES adults with known $\sigma = 21.02$ mm Hg, the one-sided $z$ test has power 0.8022 against a mean 10.49 above the null, the two-sided test 0.7035. For 60 young men the best binomial test of size 0.05 rejects at 20 or more hypertensive, and with probability 0.5535 at 19. Under a monotone likelihood ratio the one-sided test is uniformly most powerful; for two-sided hypotheses about a normal mean or a binomial proportion no such test exists.

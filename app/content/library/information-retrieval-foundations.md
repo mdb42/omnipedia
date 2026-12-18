@@ -3,7 +3,7 @@ title: Foundations of Information Retrieval
 summary: What retrieval systems are for, why the problem is hard, where the field came from, and how a search engine is put together.
 tags: information retrieval, search engines
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 A thesis student types `climate arctic biodiversity` into a search box. Some of the best documents never use the word *biodiversity*, and some that use all three words are useless. How can a machine that sees only three words find what the student needs, among billions of pages, in a fraction of a second? It cannot know what the student needs. It organizes the pages in advance into an index, estimates from the three words and other evidence how likely each page is to help, and returns the pages in the order of that estimate.

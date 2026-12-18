@@ -2,7 +2,7 @@
 title: Evaluating and Mitigating Discrimination in Language Model Decisions
 summary: Uses a language model to write 70 yes-or-no decision scenarios about a person, varies the person's age, gender and race, and finds that Claude 2.0 without intervention favors women, non-binary and non-white subjects and disfavors subjects over 60; short statements appended to the prompt, especially ones saying demographics must be ignored or cannot legally be considered, reduce the measured discrimination substantially, for some groups to near zero.
 tags: discrimination, fairness, evaluation, prompting, decision making, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-12-07
 authors: Alex Tamkin et al.
 source: https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions

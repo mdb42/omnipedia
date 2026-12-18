@@ -2,7 +2,7 @@
 title: Specific versus General Principles for Constitutional AI
 summary: Compares constitutions written against five specific problematic traits, such as a stated desire for power, with nine principles that ask only which response is best for humanity. At 175B parameters the broad principles come close to the specific ones and, with human helpfulness data added, train an assistant the authors call nearly as harmless as standard Constitutional AI; the specific principles still give finer control, and the authors conclude both kinds have value, while warning that the broad principle leaves its interpretation to the model.
 tags: constitutional ai, written principles, preference models, rlaif, ai traits
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-24
 authors: Sandipan Kundu et al.
 source: https://www.anthropic.com/research/specific-versus-general-principles-for-constitutional-ai

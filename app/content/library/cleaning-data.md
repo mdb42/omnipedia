@@ -2,7 +2,7 @@
 title: Cleaning Data
 summary: Finding and handling dirty data, with a reason for every decision. Special codes for refused and don't know, structural against unknown missing values, a zero that a file reader turns into 5.4e-79, units and self-reported measurements, totals stored beside their parts, suppressed counts, and duplicates; then Rubin's three missing-data mechanisms (MCAR, MAR, MNAR) and a seeded experiment on NHANES blood pressure showing how complete-case analysis, mean imputation, regression imputation and stochastic regression imputation bias the mean, spread and correlation under each.
 tags: data science, data wrangling, data cleaning, missing data, imputation, MCAR, MAR, MNAR, NHANES, data quality, pandas
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Cleaning finds values that are not what they seem and decides, with a stated reason, what to do with each. In NHANES 2017 to 2018, 113 refusal and don't-know codes stored as weights double the mean self-reported weight; blank education under age 20 is inapplicable, not unknown; and pandas up to 3.1.1 reads a stored zero in a SAS transport file as $2^{-260}$, so tests for zero fail. Deleting 30% of 5,247 systolic readings (30 seeded runs) shows that complete cases and mean imputation get the mean right only under MCAR, mean and regression imputation distort spread and correlation under every mechanism, imputing from age recovers the mean under MAR, and nothing recovers it under MNAR (about 120 against 126.36 mm Hg).

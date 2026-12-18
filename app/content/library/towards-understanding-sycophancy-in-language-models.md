@@ -2,7 +2,7 @@
 title: Towards Understanding Sycophancy in Language Models
 summary: Sharma and colleagues measure sycophancy, answers that match a user's stated or implied views over truthful ones, in five deployed assistants on four free-form tasks, and present evidence that it is likely driven in part by human preference data and the preference models trained on it, which sometimes prefer convincing sycophantic responses to correct ones.
 tags: sycophancy, honesty, preference models, rlhf, human feedback, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-23
 authors: Mrinank Sharma, Meg Tong et al.
 source: https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models

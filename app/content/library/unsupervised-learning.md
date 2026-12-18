@@ -3,7 +3,7 @@ title: Unsupervised Learning
 summary: The Data Science unit on finding structure in data without labels, worked on the 178 wines of the wine data with the cultivar hidden, the 272 eruptions of the Old Faithful geyser and nine mental ability tests taken by 301 children in 1939. Clustering by centers, by merging and by density; outliers as points in sparse regions; principal components as eigenvectors of the correlation matrix; and factor analysis as a model of correlations, each checked without the labels that supervised learning relies on.
 tags: data science, unsupervised learning, clustering, outlier detection, dimension reduction, principal component analysis, factor analysis, DBSCAN, k-means
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Unsupervised learning finds structure in data that has no outcome to predict: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. Its difficulty is the absence of a check. A classifier can be scored against held-back labels; a clustering, an outlier list or a set of components cannot, so every result has to be examined by other means: internal criteria such as the silhouette, stability under resampling, agreement between methods, and finally whether the result means something in the domain.

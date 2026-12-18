@@ -2,7 +2,7 @@
 title: The Normal Approximation to the Binomial
 summary: How a sample proportion behaves from sample to sample. The binomial count and the sample proportion as sums of yes-or-no observations, their mean and standard error derived, the normal approximation and the continuity correction, checked against exact binomial and hypergeometric probabilities for samples of young adults from NHANES with hypertension as the outcome; why skewness, and so the product np, decides when the approximation can be trusted. Worked problems on coronary heart disease among 40 women, a sample of 200 without replacement, and the sample size at which the skewness falls to 0.1.
 tags: statistics, biostatistics, binomial distribution, normal approximation, sample proportion, continuity correction, sampling distribution, NHANES, hypertension
-topic: inference-on-proportions
+parent: inference-on-proportions
 ---
 
 A sample proportion $\hat{p} = X/n$ is a mean of zeros and ones, so it is unbiased for $p$ with standard error $\sqrt{p(1-p)/n}$, and for large $n$ it is approximately normal (the de Moivre–Laplace theorem). With the continuity correction, $P(X \le x) \approx \Phi\big((x + 0.5 - np)/\sqrt{np(1-p)}\big)$. For samples of 50 from 1,696 NHANES young adults with hypertension prevalence 0.2294, the standard error is 0.0595, and the corrected approximation is within 0.0032 of the exact binomial for four events, against errors up to 0.13 without the correction. The binomial's skewness, $(1 - 2p)/\sqrt{np(1-p)}$, decides when the approximation holds: the usual rule $np \ge 5$ caps it at 0.447 and still allows errors of 0.02 to 0.03 when $p$ is far from one half. Sampling without replacement multiplies the standard error by $\sqrt{(N - n)/(N - 1)}$.

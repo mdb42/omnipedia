@@ -2,7 +2,7 @@
 title: Clustering Measures Corrected for Chance
 summary: The adjusted Rand index and adjusted mutual information subtract from a clustering's score what a random clustering of the same sizes would earn. The chance model and the expectation derived, both measures computed on the textbook's seventeen documents, what every external measure makes of degenerate and random clusterings, and how the measures behave on k-means clusterings of Reuters as the number of clusters grows.
 tags: information retrieval, clustering, evaluation, adjusted Rand index
-topic: text-clustering
+parent: text-clustering
 ---
 
 The adjusted Rand index (ARI) and adjusted mutual information (AMI) subtract from a clustering's score what a random clustering with the same cluster and class sizes would earn, under the hypergeometric chance model of Hubert and Arabie (1985). The ARI is $(TP - E[TP])/(\tfrac{1}{2}[(TP + FP) + (TP + FN)] - E[TP])$ with $E[TP] = (TP + FP)(TP + FN)/\binom{N}{2}$. Both have expected value 0 under that model and equal 1 when the clusters are the classes. On the textbook's seventeen documents they are 0.243 and 0.260, against a Rand index of 0.676 and an NMI of 0.365. Only these two score both degenerate clusterings, singletons and one cluster, exactly 0. On k-means clusterings of Reuters (medians of 30 runs), purity rises from 0.60 at $K = 2$ to 0.91 at $K = 50$, while the ARI peaks at 0.388 at $K = 6$, the number of categories.

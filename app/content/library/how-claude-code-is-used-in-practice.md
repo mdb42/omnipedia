@@ -2,7 +2,7 @@
 title: Agentic coding and persistent returns to expertise
 summary: A June 2026 Economics report that classifies about 400,000 interactive Claude Code sessions from October 2025 to April 2026, mainly with Claude Sonnet 4.6, finding that users make about 70% of planning decisions and Claude about 80% of execution decisions, that debugging fell from 33% to 19% of sessions while estimated task value rose 27%, and that sessions rated more expert reach verified success more often (15% for novice-rated against 28 to 33% for intermediate and above), with users outside software occupations close behind software users on coding tasks.
 tags: Claude Code, agents, expertise, economic index, usage data, success measurement, classifier validation, occupations
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-16
 authors: Zoe Hitzig, Maxim Massenkoff, Eva Lyubich et al.
 source: https://www.anthropic.com/research/claude-code-expertise

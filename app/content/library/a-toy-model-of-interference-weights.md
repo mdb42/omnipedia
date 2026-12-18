@@ -2,7 +2,7 @@
 title: A Toy Model of Interference Weights
 summary: An informal July 2025 note by Olah, Turner and Conerly that reproduces, in small superposition toy models, the "interference weights" seen in Towards Monosemanticity (connections between features that exist only because the features share a compressed space), offers two definitions of them, and compares cheap heuristics for separating them from real weights; the authors call it very preliminary.
 tags: interpretability, superposition, weight superposition, interference weights, toy models, circuits
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-29
 authors: Chris Olah, Nicholas L. Turner, Tom Conerly (Anthropic)
 source: https://transformer-circuits.pub/2025/interference-weights/index.html

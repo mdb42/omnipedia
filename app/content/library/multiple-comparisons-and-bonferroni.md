@@ -2,7 +2,7 @@
 title: Multiple Comparisons and the Bonferroni Correction
 summary: Finding which group means differ after an analysis of variance without letting false alarms multiply. The family-wise error rate of all pairwise t-tests measured by simulation, the Bonferroni correction proved from the union bound and worked on NHANES blood pressures in four age groups, Holm's step-down improvement with its proof, Tukey's honestly significant difference from the studentized range, simultaneous confidence intervals, Scheffe's method, why a significant F test does not protect later comparisons, and what the corrections cost in power. Worked problems on four tobacco-use groups, a prespecified family of three and a contrast.
 tags: statistics, biostatistics, hypothesis testing, multiple comparisons, Bonferroni, Holm, Tukey HSD, studentized range, family-wise error rate, analysis of variance, NHANES
-topic: analysis-of-variance
+parent: analysis-of-variance
 ---
 
 Among $k$ groups of 10 with equal means, unadjusted pairwise $t$-tests at 0.05 found a false difference in 19.7% of samples for $k = 4$ and 49.4% for $k = 8$ (30 seeds of 10,000). Testing each of $m$ comparisons at $\alpha/m$ (Bonferroni) holds the family-wise error rate to $\alpha$ under any dependence. Holm's step-down version rejects at least as much with the same guarantee; Tukey's studentized range gives exact simultaneous intervals for all pairs of equal-sized groups. A significant $F$ test protects only when all means are equal: with eight groups in two clusters, $F$-gated unadjusted tests erred in 35.6% of samples. On four NHANES age groups, all three find only the oldest group differing from the two youngest; protection roughly halves average power.

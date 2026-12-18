@@ -3,7 +3,7 @@ title: Hypothesis Testing
 summary: Deciding whether data are consistent with a stated value of a population mean. The logic of a test and the correct reading of its p-value, following the American Statistical Association's 2016 statement; one- and two-sided z and t tests and their equivalence to confidence intervals; Type I and Type II errors measured by simulation on NHANES blood pressures; and power curves and the sample size a test needs.
 tags: statistics, biostatistics, hypothesis testing, p-value, power, sample size, inference
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Ten patients in Student's 1908 sleep trial slept on average 1.58 hours longer with one drug than with another. A confidence interval says how large that difference plausibly is. Often a narrower question comes first: whether a difference that large is the kind of thing chance alone would produce if the drugs were equally effective. For the sleep trial it is not. Chance alone would produce a difference at least that large in about 3 trials in 1,000.

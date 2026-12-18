@@ -3,7 +3,7 @@ title: Text Classification
 summary: Assigning documents to predefined categories by learning from labeled examples. The classification problem, Naive Bayes and its two event models, feature selection, evaluation with micro- and macro-averaging, vector space classifiers, and experiments on Reuters-21578.
 tags: information retrieval, text classification, machine learning
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 Retrieval answers a query that arrives once. Classification answers a question asked of every document as it arrives: whether a message is spam, whether a story is about corporate earnings, how many stars a review gives. This unit shows how a program learns to answer such a question from labeled examples, and how its answers are measured on documents it has not seen.

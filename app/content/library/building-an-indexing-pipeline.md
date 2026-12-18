@@ -2,7 +2,7 @@
 title: Building an Indexing Pipeline
 summary: The decisions inside a working indexer, stage by stage, illustrated with my first course assignment. Reading and decoding files, assigning document identifiers, tokenizing, stemming, choosing a postings representation, measuring memory, and persisting the index.
 tags: information retrieval, indexing, implementation, Python
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Run over Reuters-21578 (10,788 stories, 1,549,426 NLTK tokens), the choices of HW01, a course indexer in Python, show what each pipeline decision costs. Reading with `errors='ignore'` deletes undecodable bytes without a trace, so a Latin-1 *résumé* is indexed as *rsum*. The `isalpha()` filter drops 7.7 percent of the tokens although they contain letters or digits, seven in ten of them numbers. Stemming query terms twice changes the stem of 1,060 of 27,959 distinct words (3.8 percent), and 792 of those queries then match nothing. A dictionary of Python sets takes 44.50 MB, about sixty times the 0.76 MB of variable-byte postings. The fixes: replacement decoding with error counts, sorted filenames, explicit token rules, one analyzer saved with the index, and sorted arrays with frequencies.

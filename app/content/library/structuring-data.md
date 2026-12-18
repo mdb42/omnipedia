@@ -2,7 +2,7 @@
 title: Structuring Data
 summary: Giving data a consistent shape, type and scale. Tidy data (each variable a column, each observation a row, each kind of observational unit a table) and the common ways real files break it; reshaping between wide and long layouts with melt, wide_to_long and pivot; headers that hold values or two variables at once; types, ordered codes and one-hot encoding; dates and epidemiological weeks; and rescaling by z-scores, minimum and maximum, or median and interquartile range, with the effect of units on nearest neighbors measured. Worked on NHANES blood pressure readings, Census population files and NCHS weekly death counts.
 tags: data science, data wrangling, tidy data, reshaping, melt, pivot, wide and long data, data types, dates, feature scaling, standardization, normalization, one-hot encoding, pandas
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Structuring gives data a consistent shape, type and scale. Tidy data (Wickham, 2014) have each variable in a column and each observation in a row. In long form, the NHANES 2017 to 2018 readings show the first systolic reading 0.34 mm Hg above the second (paired $t = 4.65$, 4,811 adults, unweighted). Headers can hold values (years, ICD-10 codes), and tables can hold totals beside their parts: the 2021 Census estimates file sums to exactly four times the national population. Types must follow meaning: float identifiers, a lost leading zero in `01`, income codes out of order. MMWR and calendar years disagree in 108 rows. Units decide distances: with height in meters, not centimeters, about 84% of adults get a different nearest neighbor by height and weight.

@@ -2,7 +2,7 @@
 title: A Mathematical Framework for Transformer Circuits
 summary: Elhage, Nanda, Olsson et al. rewrite small attention-only transformers as sums of end-to-end paths, show that zero-layer models learn bigram statistics and one-layer models learn bigrams plus "skip-trigrams" readable from the weights, and find that two-layer models compose attention heads into induction heads, a general in-context copying mechanism.
 tags: interpretability, mechanistic interpretability, transformers, attention heads, induction heads, residual stream
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-22
 authors: Nelson Elhage, Neel Nanda, Catherine Olsson, Tom Henighan et al. (Anthropic)
 source: https://transformer-circuits.pub/2021/framework/index.html

@@ -2,7 +2,7 @@
 title: Collective Constitutional AI: Aligning a Language Model with Public Input
 summary: Anthropic and the Collective Intelligence Project asked about 1,000 U.S. adults to propose and vote on rules for a chatbot, turned the consensus statements into a 75-principle constitution, and trained a Claude Instant-sized model on it with Constitutional AI; the public-constitution model matched the Anthropic-constitution baseline on capability and helpfulness and scored lower on a social-bias benchmark.
 tags: constitutional ai, public input, deliberation, polis, principles, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-17
 authors: Deep Ganguli et al. (Anthropic and the Collective Intelligence Project)
 source: https://www.anthropic.com/research/collective-constitutional-ai-aligning-a-language-model-with-public-input

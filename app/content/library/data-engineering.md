@@ -2,7 +2,7 @@
 title: Data Engineering
 summary: The systems that store data and move it to analysts, at an introductory level. File formats (CSV, SAS transport, Parquet) and what each keeps of a table, with row and column layouts compared on a real file; schemas and checks; extract-transform-load against extract-load-transform, run through SQLite; databases, data warehouses with their star schemas, data lakes and lakehouses; distributed storage and computation from MapReduce and HDFS to Spark; and reproducibility by pinning inputs with cryptographic hashes, as this site's scripts do.
 tags: data science, data engineering, ETL, ELT, data warehouse, data lake, lakehouse, Parquet, CSV, MapReduce, Hadoop, Spark, reproducibility, hashing
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Data engineering builds and maintains the systems that collect, store, move and transform data for analysts. On the NCHS weekly death counts (a 2,441,167-byte CSV), zlib compression takes 375,208 bytes row by row and 237,857 column by column, 37% less, and the all-cause column alone 29,054; this measures layout, not Parquet itself. A CSV round trip loses categories and dates, and under pandas 2.2.3 changes 384 of 4,899 floats in their last bits (none under 3.1.1). ETL transforms before loading, ELT after; warehouses impose a schema on write, lakes on read. MapReduce and Spark pay off only far beyond laptop-sized data. Pinning inputs by SHA-256 makes any change visible: one changed count flips 130 of 256 digest bits, near the expected 128.

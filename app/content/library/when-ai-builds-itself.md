@@ -2,7 +2,7 @@
 title: When AI builds itself
 summary: An Anthropic Institute essay (June 2026) arguing from public benchmarks and unpublished internal data that AI is already speeding up Anthropic's own AI development, laying out three futures up to full recursive self-improvement, and stating that Anthropic would slow or pause frontier development if other frontier developers verifiably did the same; its internal measures are mostly model-judged, self-reported or anecdotal, and some of its borrowed numbers differ from their sources.
 tags: recursive self-improvement, ai r&d, policy, anthropic institute, productivity, governance, pause
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-04
 authors: Marina Favaro and Jack Clark (The Anthropic Institute)
 source: https://www.anthropic.com/institute/recursive-self-improvement

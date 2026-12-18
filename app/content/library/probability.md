@@ -3,7 +3,7 @@ title: Probability
 summary: The rules for reasoning about uncertain events, and the two measures epidemiology uses to compare the risk of disease between groups. The axioms and the rules proved from them, including inclusion-exclusion; independence and why it differs from mutual exclusivity; conditional probability, the multiplication rule, the law of total probability and Bayes' theorem; confounding and Simpson's paradox; and the relative risk and odds ratio with their log-scale confidence intervals, the rare-disease approximation and the case-control study. Worked on hypertension, obesity, diabetes and smoking in NHANES adults.
 tags: statistics, biostatistics, probability, axioms of probability, independence, conditional probability, total probability, Bayes theorem, relative risk, odds ratio, case-control study, confounding, NHANES
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Pick one adult at random from the 5,107 adults examined in the National Health and Nutrition Examination Survey (NHANES) of 2017 to 2018 who answered the survey's questions on diabetes and smoking. The chance that this person has hypertension is 0.545. The chance that the person is obese is 0.411, and the chance that a doctor has told the person they have diabetes is 0.152. Every result in this unit is a statement about such chances:

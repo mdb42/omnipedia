@@ -2,7 +2,7 @@
 title: Model Card and Evaluations for Claude Models
 summary: Anthropic's 14-page model card for Claude 2 (July 2023), a short report in the format of Mitchell et al.'s model cards that states intended uses, training data and the use of Constitutional AI, then reports alignment evaluations (human preference Elo, BBQ bias, TruthfulQA, harmfulness on 328 held-out prompts, HHH comparisons) and capability benchmarks for Claude 2, Claude 1.3 and Claude Instant 1.1.
 tags: system card, model card, claude 2, evaluation, constitutional ai, documentation
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-07-11
 authors: Anthropic
 source: https://www-cdn.anthropic.com/bd2a28d2535bfb0494cc8e2a3bf135d2e7523226/Model-Card-Claude-2.pdf

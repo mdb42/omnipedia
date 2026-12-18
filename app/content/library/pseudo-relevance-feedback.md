@@ -2,7 +2,7 @@
 title: Pseudo-Relevance Feedback
 summary: Relevance feedback without a searcher. Assuming the top-ranked documents are relevant and expanding the query from them, the main methods from Croft and Harper to relevance models, an expansion traced term by term on three queries, experiments on Cranfield showing average gains and per-query losses, tuning on held-out queries, the round-by-round estimate of the Binary Independence Model's probabilities worked on query 185, query drift in detail, and when to apply it. Worked problems on expansion scores, average precision and reweighting.
 tags: information retrieval, relevance feedback, query expansion, probabilistic models
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Pseudo-relevance feedback assumes that the top $k$ results of a first retrieval are relevant, expands or reweights the query from them, and retrieves again. On all 225 Cranfield queries, adding 10 terms from BM25's top 10 documents at weight 0.5 raises MAP from 0.307 to 0.324 ($p = 0.021$), improving 128 queries and harming 91. Conservative settings, with fewer documents, fewer terms and a lower weight, work best. A setting tuned on 112 development queries gains 0.019 on the 113 held-out queries ($p = 0.060$). Failures come from query drift: query 134 falls from an average precision of 0.524 to 0.088 when its top documents are mostly nonrelevant. Neither the number of relevant documents in the initial top 10 nor any of several predictors tells reliably which queries will lose.

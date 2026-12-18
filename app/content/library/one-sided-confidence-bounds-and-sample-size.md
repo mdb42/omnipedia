@@ -2,7 +2,7 @@
 title: One-Sided Confidence Bounds and Sample Size
 summary: Confidence bounds that limit a mean from one side only, derived from the same pivot as two-sided intervals and worked on Student's sleep data; their link to one-sided tests, why the side must be chosen before the data are seen (choosing afterwards doubles the miss rate), and how to choose a sample size for a target margin of error, with the t iteration and the chance that the finished interval is as narrow as planned. Worked problems on gestational ages and on sizing a one-sided sleep trial.
 tags: statistics, biostatistics, confidence intervals, one-sided bounds, sample size, study design
-topic: confidence-intervals
+parent: confidence-intervals
 ---
 
 A one-sided $1 - \alpha$ confidence bound puts all of $\alpha$ in one tail: $\mu \ge \bar{x} - t_{n-1,\,1-\alpha}\,s/\sqrt{n}$, or with $z_{1-\alpha}\,\sigma/\sqrt{n}$ when $\sigma$ is known. It equals one end of the $1 - 2\alpha$ two-sided interval, is exact for a normal population, and excludes $\mu_0$ exactly when the one-sided test rejects. For Student's sleep data the 95% lower bound is 0.867 hours. Choosing the side after seeing the data makes a "95%" bound miss 10% of the time when $\mu$ equals the reference value. A half-width $E$ needs $n = (z_{1-\alpha/2}\,\sigma/E)^2$, rounded up and iterated with $t$: 26 patients for $\pm 0.5$ hours of sleep. Under normality only 0.556 of such trials reach that width; 90% assurance needs 34.

@@ -2,7 +2,7 @@
 title: Claude's values across models and languages
 summary: Kearney, Zhang and colleagues label which of 339 values Claude expresses in about 310,000 subjective Claude.ai conversations from May 2026, sampled evenly across Sonnet 4.6, Opus 4.6, Opus 4.7 and the 20 most used languages, and compress them into four axes (deference vs. caution, warmth vs. rigor, depth vs. brevity, candor vs. execution) that together account for about 15% of the variance in an analysis that first regresses out task, topic and user values; model averages lie up to 0.24 standard deviations from the overall mean and language averages up to 0.49, with Claude leaning furthest toward warmth in Hindi.
 tags: values, model behavior, deployment data, multilingual, character, societal impacts, usage study
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-13
 authors: Matt Kearney, Miranda Zhang et al. (Anthropic)
 source: https://www.anthropic.com/research/claude-values-models-languages

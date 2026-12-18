@@ -2,7 +2,7 @@
 title: Unsupervised Elicitation
 summary: Wen and colleagues introduce Internal Coherence Maximization (ICM), which labels a dataset with a pretrained model's own judgments by searching for labels that are logically consistent and mutually predictable, then trains on them; on Llama 3.1 models it roughly matches training on gold labels for GSM8K-verification and TruthfulQA and beats crowdsourced labels on Alpaca. The June 2025 post reports an unsupervised Claude 3.5 Haiku assistant that beat its human-supervised counterpart; the January 2026 revision of the paper replaces that experiment with a Claude 4 Sonnet one in which the unsupervised assistant matches the human-supervised one on average, better on chat and safety and worse on math and code, though its scores fall further late in training.
 tags: unsupervised elicitation, scalable oversight, reward modeling, pretrained models, weak-to-strong supervision, labels
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-11
 authors: Jiaxin Wen, Zachary Ankner, Arushi Somani et al. (Anthropic, with Schmidt Sciences, Constellation, New York University, George Washington University and an independent researcher)
 source: https://alignment.anthropic.com/2025/unsupervised-elicitation/

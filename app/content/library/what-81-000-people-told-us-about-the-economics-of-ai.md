@@ -2,7 +2,7 @@
 title: What 81,000 people told us about the economics of AI
 summary: Massenkoff and Huang use Claude-based classifiers, not validated against human coding in the report, to code economic themes in about 81,000 open-ended interviews with self-selected users of personal Claude accounts, finding that the share who see their own job as threatened (a few percent in most occupations) rises with an occupation's observed AI exposure and is higher early in careers, that reported productivity gains are highest at the top and bottom of the wage distribution and come mostly from doing new tasks, and that perceived threat rises with reported speedup apart from respondents who say AI slows them down, who also report high threat.
 tags: economic index, labor market, job displacement, productivity, surveys, anthropic interviewer, classifiers
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-22
 authors: Maxim Massenkoff, Saffron Huang
 source: https://www.anthropic.com/research/81k-economics

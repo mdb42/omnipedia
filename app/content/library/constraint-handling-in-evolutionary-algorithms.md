@@ -2,7 +2,7 @@
 title: Constraint Handling in Evolutionary Algorithms
 summary: How an evolutionary algorithm copes with candidates that violate constraints. Static, dynamic and adaptive penalties and the death penalty, Deb's feasibility rules for tournament selection, stochastic ranking, repair, decoders and feasibility-preserving operators, with a one-variable example of penalty exactness, Deb's rules and stochastic ranking worked through on six points, and a seeded comparison of penalty weights and Deb's rules on the benchmark problem g06.
 tags: evolutionary computation, genetic algorithms, constrained optimization, penalty functions
-topic: genetic-algorithms
+parent: genetic-algorithms
 ---
 
 A quadratic penalty $f + R\sum_j \max(0, g_j)^2$ generally leaves its minimizer infeasible for every finite weight $R$, with violations near $\lambda_j/(2R)$ for large $R$. A linear penalty $f + R \cdot \mathrm{CV}$ is exact once $R$ exceeds the largest Lagrange multiplier. Deb's feasibility rules, which always prefer a feasible point, need no weight. On the benchmark g06 ($f^* = -6961.81$), one real-coded GA with 30 seeds and 50,050 evaluations per run returned no feasible point under quadratic weights up to $10^8$ and 24 of 30 at $10^{10}$. A linear penalty gave none at $10^5$, just below the larger multiplier ($1.097 \times 10^5$), and 28 of 30 at $10^6$. Deb's rules gave 30 of 30, with median $-6910.58$, 51 above the optimum. The quadratic penalty's infeasible returns were its penalized function's own minimizers.

@@ -2,7 +2,7 @@
 title: Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations
 summary: Evan Miller treats eval questions as a random sample from an unseen population of questions and derives how to report language model evaluations as experiments, with standard errors (clustered where questions come in groups), variance reduction by resampling or next-token probabilities, paired comparisons between models, and power analysis; one table of real data shows clustering can triple standard errors, and a worked example with assumed parameters puts the questions needed to detect a 3-point difference at about 1,000 (the arithmetic behind that example overstates it; the stated assumptions give about 730).
 tags: evaluation, statistics, standard errors, confidence intervals, power analysis, methodology
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-11-19
 authors: Evan Miller (Anthropic)
 source: https://www.anthropic.com/research/statistical-approach-to-model-evals

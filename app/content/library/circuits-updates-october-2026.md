@@ -2,7 +2,7 @@
 title: Circuits Updates – October 2026
 summary: A one-item Anthropic interpretability update from the Anthropic Fellows Program, pointing to a LessWrong post that introduces the J++ lens, a revision of the Jacobian lens that fits separate Jacobians to clusters of activations and down-weights the noisy ones. On five word-readout tasks in six open-weight models from 9 to 284 billion parameters, it surfaced intermediate variables more often than the Jacobian lens (55.2% against 35.7% recall@10 in Qwen3.6-27B), and the post uses it to propose a mechanism by which models suppress a concept they are told not to think about.
 tags: interpretability, Jacobian lens, global workspace, activations, open-weight models, circuits updates, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-29
 authors: Kola Ayonrinde (Anthropic Fellows Program) and Jack Lindsey (Anthropic)
 source: https://transformer-circuits.pub/2026/october-update/index.html

@@ -2,7 +2,7 @@
 title: Join Queries
 summary: Combining tables in SQL. Joins as filtered Cartesian products, from Codd's natural join to INNER, LEFT, RIGHT and FULL joins, drawn on a smoking questionnaire and a laboratory table that overlap in 6,401 people; FULL JOIN in SQLite before and after version 3.39.0 and how to emulate it; ON against WHERE in an outer join, a difference of 5,265 rows against 518; self-joins for drugs taken together; anti-joins; band joins to BMI classes; and a join that counts people once per pill and blood pressure reading, raising a mean from 136.47 to 137.69 mm Hg. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, joins, inner join, outer join, full outer join, self-join, anti-join, non-equijoin, join cardinality, relational model, SQLite, NHANES
-topic: sql-for-data-science
+parent: sql-for-data-science
 ---
 
 A join is a filtered Cartesian product, and an inner join on a key returns $\sum_k m_k n_k$ rows, where $m_k$ and $n_k$ count the key value $k$ in each table, so a key unique on one side cannot multiply rows. Outer joins add NULL-padded rows after `ON` and before `WHERE`, so a `WHERE` condition that rejects NULLs on the right-hand table turns a left join into an inner join: 518 rows instead of 5,265 here. On the NHANES 2017-2018 database in SQLite 3.49.1, joining readings to hypertension medicines raises a mean systolic pressure from 136.47 to 137.69 mm Hg; `EXISTS` or aggregating first keeps one row per person. `FULL JOIN` needs SQLite 3.39.0 or later, and a `UNION ALL` of two left joins emulates it.

@@ -2,7 +2,7 @@
 title: User Models Behind Retrieval Metrics: RBP and ERR
 summary: Retrieval measures as expected utility under a model of how a user reads a ranking. The position-based reading of precision at k and of the DCG discount; rank-biased precision derived from the persistence model, with its residual, the bound on what unjudged documents could add; the cascade model and expected reciprocal rank derived from it; average precision under Robertson's stopping model. Each measure computed on the unit's worked ranking and on Cranfield, with the derived identities checked by simulation.
 tags: information retrieval, evaluation, user models, rank-biased precision, expected reciprocal rank, cascade model
-topic: retrieval-evaluation
+parent: retrieval-evaluation
 ---
 
 A retrieval measure can be derived as expected gain under a model of how a user reads a ranking. Rank-biased precision, $(1 - p)\sum_i r_i\, p^{\,i-1}$, follows from a user who continues past each result with probability $p$. It needs no count of relevant documents, and unjudged documents can change it by at most a residual: $p^d$ plus the weights of unjudged ranks. Expected reciprocal rank follows from the cascade model, in which a satisfying document ends the search; it lies between 0 and 1 and is largest for the ranking sorted by grade. Average precision is the expected precision of a user who stops at a uniformly chosen relevant document. On the worked ranking RBP at $p = 0.8$ is 0.427 (residual 0.107); on Cranfield every measure orders BIM, TF-IDF and BM25 alike.

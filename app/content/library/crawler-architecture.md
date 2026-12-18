@@ -2,7 +2,7 @@
 title: Crawler Architecture
 summary: The modules of a web crawler and how URLs flow between them. Fetching and DNS resolution, parsing, URL normalization, filtering and duplicate URL elimination, the content-seen test, and the URL frontier with its priority and politeness queues, illustrated by a crawl of this site. How priorities are chosen: crawl ordering by links seen so far, and focused crawling. Worked problems on normalization, fingerprint collisions and the frontier trace.
 tags: information retrieval, web crawling, architecture
-topic: web-crawling
+parent: web-crawling
 ---
 
 A production web crawler divides the crawl loop into modules: a URL frontier, DNS resolution, fetching, parsing, a content-seen test by fingerprint, a URL filter and duplicate URL elimination. The two per-link tests must be fastest, since most links lead somewhere already seen: 1,501 of 1,640 in a crawl of this site. Mercator's frontier separates priority from politeness: front queues order URLs by priority, and per-host back queues, scheduled by a heap of due times, decide when each host is contacted. In a nine-URL trace on four hosts the thread was busy 39 percent of 6.2 seconds; more hosts, not more back queues, would cut the idle time. Priorities come from ordering policies such as backlink counts, PageRank on the crawl so far, or a focused crawler's classifier.

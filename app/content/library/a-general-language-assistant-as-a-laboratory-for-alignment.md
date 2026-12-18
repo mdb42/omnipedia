@@ -2,7 +2,7 @@
 title: A General Language Assistant as a Laboratory for Alignment
 summary: Anthropic's first alignment paper defines an aligned assistant as helpful, honest and harmless, shows that a hand-written prompt of example conversations improves alignment evaluations more as models grow, and finds that ranked preference modeling scales better than imitation learning.
 tags: alignment, hhh criteria, prompting, preference models, context distillation
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-01
 authors: Amanda Askell et al.
 source: https://www.anthropic.com/research/a-general-language-assistant-as-a-laboratory-for-alignment

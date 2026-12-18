@@ -2,7 +2,7 @@
 title: Anthropic's Pilot Sabotage Risk Report
 summary: A 67-page practice "affirmative case" under Anthropic's Responsible Scaling Policy, with evidence to 20 August 2025, arguing from capability limits, an alignment audit and partial monitoring that the risk of Claude Opus 4 (and Opus 4.1) taking misaligned autonomous actions that contribute significantly to later catastrophe is "very low, but not completely negligible"; published with an internal Alignment Stress-Testing review and an external METR review, both of which agree with the bottom line while questioning parts of the evidence, especially for the alignment claim.
 tags: risk report, sabotage, safety cases, responsible scaling, alignment audit, monitoring, external review, metr
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-28
 authors: Samuel R. Bowman, Misha Wagner, Fabien Roger and Holden Karnofsky (Anthropic); reviews by Daniel M. Ziegler and Evan Hubinger (Anthropic) and by METR
 source: https://alignment.anthropic.com/2025/sabotage-risk-report/

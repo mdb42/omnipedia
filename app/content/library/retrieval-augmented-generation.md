@@ -3,7 +3,7 @@ title: Retrieval-Augmented Generation
 summary: A unit on what happens after retrieval when the reader is a language model. Open-domain question answering and its measures, the RAG models and REALM with the retrieved passage as a hidden variable, Fusion-in-Decoder and the cost of reading many passages, nearest neighbor language models, passages and chunking, assembling the context, retrieval driven by the model, attribution and citation, and the evaluation of retrieval-augmented systems. Each article says what it proves, what it cites and what its experiment measured.
 tags: information retrieval, retrieval-augmented generation, RAG, question answering, language models, evaluation
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 The first three units of this collection built retrievers: dense ones that compare meanings, indexes that search vectors quickly, and re-rankers and fusion that order a short list well. Each of them ended with a ranked list of passages, judged by measures that assume a person reads the list from the top. This unit is about the case in which the reader is a language model. The model reads the passages it is given and writes an answer, so what matters is no longer only whether good passages are near the top. It is also whether the model can use them, whether its answer says what the passages say, and how much it costs to read them. The questions are old ones of information retrieval, about what counts as relevant and how a system's output is judged, asked of a new reader.

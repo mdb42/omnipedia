@@ -2,7 +2,7 @@
 title: Confidence Intervals for a Proportion
 summary: Why the textbook interval for a proportion, p-hat plus or minus z standard errors, covers the truth less often than it claims, shown by computing its coverage exactly rather than by simulation; Wilson's 1927 score interval derived by inverting the test, the Agresti-Coull interval built on its center, and the Clopper-Pearson exact interval from the binomial tails; their coverage and length compared on NHANES hypertension data and over every value of p, and what to report when no events are seen. Worked problems on post-traumatic stress disorder among 746 clinic patients, exact coverage for samples of 5, and bounds in closed form when no events are seen.
 tags: statistics, biostatistics, confidence intervals, proportions, Wald interval, Wilson interval, Clopper-Pearson, Agresti-Coull, coverage, NHANES, hypertension
-topic: inference-on-proportions
+parent: inference-on-proportions
 ---
 
 For a binomial count of $x$ events in $n$ trials, the exact coverage of the textbook (Wald) interval $\hat{p} \pm z_{1-\alpha/2}\sqrt{\hat{p}(1-\hat{p})/n}$ falls short of its stated level. At the NHANES young-adult hypertension prevalence, $p = 0.2294$, the nominal 95% interval covers 91.09% of samples of 40 and 82% at $n = 13$. Averaged over $p$ at $n = 40$ it covers 89%, and for any fixed $n$ its coverage tends to zero as $p$ nears 0 or 1. Wilson's score interval, derived by inverting the $z$ test, covers close to 95% across nearly all $p$ at almost the same length. The Agresti–Coull interval always contains Wilson's. The Clopper–Pearson interval never covers less than 95% but is about 9% longer at $n = 40$. With no events, $1 - \alpha^{1/n} \approx 3/n$ is the one-sided 95% upper bound.

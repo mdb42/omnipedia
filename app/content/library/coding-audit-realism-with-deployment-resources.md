@@ -2,7 +2,7 @@
 title: Measuring and improving coding audit realism with deployment resources
 summary: Kissane, MacDiarmid and Roger (Anthropic Fellows) measure the realism of Petri audits with a realism win rate, how often an LLM judge picks an audit transcript over a real deployment transcript as the real one, and give the Petri auditor a library of real system prompts, tools and codebases. On five reward-hacking scenarios this raised the win rate against real Claude Code transcripts from 4.6% to 32.8% with Claude Sonnet 4.5 as judge, without changing Sonnet 4.5's reward-hacking rate; for a high-stakes shutdown scenario the scenario itself, not the environment, limited realism. A later outside study found the pairwise metric sensitive to the order in which transcripts are shown.
 tags: evaluation, evaluation awareness, realism, automated auditing, petri, LLM judges, reward hacking
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-23
 authors: Connor Kissane, Monte MacDiarmid, Fabien Roger (Anthropic Fellows Program; Anthropic)
 source: https://alignment.anthropic.com/2026/coding-audit-realism/

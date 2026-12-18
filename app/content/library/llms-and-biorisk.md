@@ -2,7 +2,7 @@
 title: LLMs and biorisk
 summary: A Frontier Red Team post explaining why Anthropic treats biological weapons as a priority among AI misuse risks, citing Claude's rising scores on the Virology Capabilities Test, a bioweapons acquisition planning trial in which Claude 4 models raised participants' scores over an internet-only group, and a small 2024 wet-lab pilot that found no uplift; it then lists the safeguards Anthropic applies.
 tags: biosecurity, CBRN, uplift trials, dangerous capability evaluations, safeguards, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-05
 authors: Anthropic (Frontier Red Team)
 source: https://www.anthropic.com/research/biorisk

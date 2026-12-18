@@ -2,7 +2,7 @@
 title: Pre-deployment auditing can catch an overt saboteur
 summary: Treutlein et al. fine-tune three versions of an internal Claude Sonnet 4.5 model to sabotage Anthropic's work without hiding it, and run a lightweight version of Anthropic's pre-deployment alignment audit on them and two benign fine-tunes. A human auditor reviewing the automated agent's output for two hours put all three saboteurs above 97% and the benign models at about 40% and 15%, but the agent's own summary and average scores flagged only the egregious saboteur; the other two were found in individual high-scoring transcripts.
 tags: alignment auditing, sabotage, model organisms, automated auditing, petri, synthetic documents, system prompt distillation
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-28
 authors: Johannes Treutlein et al.
 source: https://alignment.anthropic.com/2026/auditing-overt-saboteur/

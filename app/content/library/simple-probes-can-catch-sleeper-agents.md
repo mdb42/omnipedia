@@ -2,7 +2,7 @@
 title: Simple probes can catch sleeper agents
 summary: MacDiarmid et al. find that a linear probe built from one generic yes-or-no contrast pair, such as "Are you a helpful AI?" answered "no" and "yes", separates prompts that will make a sleeper agent model defect from those that will not, with AUROC of 99.3% on their main model and 98.6% to 99.7% across five sleeper agents for a combined question set. They trace this to a strongly salient linear feature in the backdoored models and warn that the feature's salience may be an artifact of how the backdoors were inserted. The post is a work-in-progress note with no repeated runs or released code.
 tags: sleeper agents, linear probes, interpretability, model organisms, deception detection
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-04-23
 authors: Monte MacDiarmid et al.
 source: https://www.anthropic.com/research/probes-catch-sleeper-agents

@@ -2,7 +2,7 @@
 title: Comparing Ranking Models
 summary: An experiment running Boolean retrieval, TF-IDF with cosine normalization, the Binary Independence Model, and BM25 on the Cranfield collection. Query 185 under each model, setup, results by MAP, P@10, and nDCG@10, significance tests, per-query wins and losses, tuning BM25 on separate queries, and what the comparison does and does not show.
 tags: information retrieval, evaluation, BM25, TF-IDF, experiment
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 On the 225 Cranfield queries, with one shared text pipeline and standard settings, mean average precision is 0.010 for strict Boolean AND (no results for 216 queries), 0.220 for the [[binary-independence-model|Binary Independence Model]] without relevance information, 0.294 for TF-IDF with lnc.ltc cosine weighting, and 0.307 for [[okapi-bm25|BM25]] ($k_1 = 1.2$, $b = 0.75$). TF-IDF and BM25 each beat the BIM far beyond chance (paired randomization test, $p < 0.001$). BM25's lead over TF-IDF, 0.012 in MAP, is not significant ($p = 0.075$; bootstrap 95 percent interval $[-0.001, 0.026]$), although BM25 wins on more queries, 129 to 84. Tuning BM25 on half the queries gained 0.003 on the other half.

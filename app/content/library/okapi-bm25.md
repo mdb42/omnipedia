@@ -2,7 +2,7 @@
 title: Okapi BM25
 summary: The ranking function that extended the Binary Independence Model with term frequency saturation and document length normalization, and has remained the standard lexical baseline for three decades. Built up step by step from the RSJ weight, with the saturation and length curves plotted, a fully worked score for a Cranfield query, and an interactive demo of k1 and b.
 tags: information retrieval, probabilistic models, ranking
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 Okapi BM25 scores a document as $\sum_{t \in q} \mathrm{IDF}(t) \cdot \mathrm{tf}_{t,d}\,(k_1 + 1)/(\mathrm{tf}_{t,d} + K)$, with $K = k_1 (1 - b + b\, L_d / L_{\mathrm{avg}})$. The term frequency part rises from 0 toward $k_1 + 1$, and in a document of average length it reaches half of that at $\mathrm{tf} = k_1$. The parameter $b$ moves length normalization between none ($b = 0$) and full ($b = 1$). The saturating curve takes the 2-Poisson model's shape but is a design choice, not a derivation from it, and with $k_1 = 0$ the function reduces to the Binary Independence Model. On Cranfield query 185, with Lucene's IDF, $k_1 = 1.2$ and $b = 0.75$, it breaks the BIM's ties and raises average precision from 0.659 to 0.784. Over all 225 queries its MAP of 0.307 is the highest of the classical models compared; the BM25L and BM25+ variants reach 0.289 and 0.283.

@@ -5,7 +5,7 @@ tags: agent memory, MemGPT, virtual context management, function calling, archiv
 date: 2023-10-12
 authors: Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez (UC Berkeley)
 source: https://arxiv.org/abs/2310.08560
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Packer and colleagues (UC Berkeley; arXiv preprint, 2023, revised 2024) propose MemGPT, which treats the prompt as main memory and lets the model page text in and out of two external stores, all past messages and a vector database, by function calls it chooses to make. In v2, on multi-session chat recall, MemGPT with GPT-4 answered 92.5% correctly against 32.1% for GPT-4 given a summary of earlier sessions (Table 2, judged by an unnamed, generous language model). On 50 document questions its accuracy held as documents were added, while baselines that had to truncate documents fell (Figure 5); with GPT-4 it completed nested key-value lookups the base models failed (Figure 7). Runs are single, v1's numbers differ, and MemGPT was told to guess where baselines were told to abstain.

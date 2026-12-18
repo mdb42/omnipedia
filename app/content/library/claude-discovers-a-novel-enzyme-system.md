@@ -2,7 +2,7 @@
 title: Claude discovers a novel enzyme system with CRISPR-like repeats
 summary: An unreviewed summary of a Science blog post introducing Anthropic's life sciences lab and reporting that Claude agents, searching a large sequence database with only high-level direction, flagged a previously uncharacterized enzyme system whose function is still unknown.
 tags: ai for science, agents, discovery, genomics, life sciences, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-23
 authors: Anthropic life sciences research group
 source: https://www.anthropic.com/research/claude-discovers-novel-enzyme-system

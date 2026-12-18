@@ -2,7 +2,7 @@
 title: Circuits Updates – June 2026
 summary: A one-item Anthropic interpretability update from the Anthropic Fellows Program, summarizing a paper on turn-averaged sparse autoencoders, which are trained on the mean activation over a whole conversation turn so that one turn yields a fixed number of features. In Qwen-2.5-7B-Instruct, a Claude judge preferred their feature lists for describing a turn but found them less useful than per-token features for picking the turn out of ten, and they make attribution graphs over multi-turn conversations much smaller at some cost in edge accuracy.
 tags: interpretability, sparse autoencoders, attribution graphs, long context, personas, circuits updates, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-30
 authors: Kevin Der (Anthropic Fellows Program), Harish Kamath and Ben Thompson (Anthropic)
 source: https://transformer-circuits.pub/2026/june-update/index.html

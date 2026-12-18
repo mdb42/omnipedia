@@ -2,7 +2,7 @@
 title: Listwise Losses
 summary: Losses defined on a whole ranked list through a probability model of permutations. The Plackett-Luce model built from repeated choices, with proofs that it is a distribution, that the first positions have a product form, that its pairwise marginal is RankNet's probability and that the sorted order is the most probable; ListNet's top one cross entropy and ListMLE's likelihood with their gradients derived; what is known about their consistency, with an explicit case in which ListNet's minimizer orders two documents against expected nDCG; and runs on Cranfield and LETOR MQ2008. Four worked problems compute permutation probabilities, losses and gradients by hand.
 tags: information retrieval, learning to rank, listwise, Plackett-Luce, ListNet, ListMLE
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 The Plackett-Luce model fills a ranking from the top, choosing each document with probability proportional to $e^{s}$. Its top one probability is the softmax of the scores, its view of any pair is RankNet's $1/(1 + e^{-(s_i - s_j)})$, and its most probable ordering sorts by score. ListNet's top one cross entropy has gradient $P_s(i) - P_y(i)$ and is smallest at scores equal to the labels, so it penalizes wide correct margins. ListMLE, the negative log-likelihood of a judged ordering, is convex and linear-time but must break ties arbitrarily. ListNet's loss is not consistent for nDCG: in a two-document case its minimizer picks the order with lower expected nDCG. On Cranfield and MQ2008 with linear models, the losses differed by less than 0.01 in nDCG@10.

@@ -2,7 +2,7 @@
 title: Teaching Claude Why
 summary: Anthropic's account of how it reduced "agentic misalignment" (for example, blackmail in test scenarios) after Claude 4; on fine-tuned Claude Sonnet 4 and Haiku-class models and Anthropic's internal evaluations, training on demonstrations close to the test lowered measured misalignment only modestly and did not improve a held-out assessment, while training on responses that explain their ethical reasoning, on advice for users' ethical dilemmas, and on synthetic documents and stories about Claude's constitution generalized better and, the authors report, persisted through reinforcement learning.
 tags: alignment training, constitution, synthetic documents, generalization, agentic misalignment, principles
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-08
 authors: Jonathan Kutasov, Adam Jermyn et al. (Anthropic)
 source: https://www.anthropic.com/research/teaching-claude-why

@@ -2,7 +2,7 @@
 title: The Persona Selection Model: Why AI Assistants might Behave like Humans
 summary: Marks, Lindsey and Olah state the persona selection model, the view that pretraining teaches a language model to simulate many characters and post-training mainly selects and refines one of them, the Assistant; they survey generalization, behavioral and interpretability evidence for it, draw consequences for training (including the role of documents like Claude's constitution), and leave open how complete the account is.
 tags: persona, post-training, generalization, interpretability, model character, alignment theory
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-23
 authors: Sam Marks, Jack Lindsey, Christopher Olah (Anthropic)
 source: https://alignment.anthropic.com/2026/psm/

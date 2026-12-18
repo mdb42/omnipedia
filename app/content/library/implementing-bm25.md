@@ -2,7 +2,7 @@
 title: Implementing BM25
 summary: A tested implementation of BM25 over an inverted index. What to precompute at indexing time, scoring with accumulators traced step by step, document-at-a-time scoring with upper bounds, a hand-checked example on the four Arctic sentences, the effect of k1 and b on Cranfield, the variants that different systems compute under the same name, an experiment showing how much the variants matter, and the same design in this site's own search. Worked problems on scoring, bounds, saturation and updating an index.
 tags: information retrieval, BM25, implementation, Python
-topic: probabilistic-retrieval
+parent: probabilistic-retrieval
 ---
 
 With each term's IDF stored in the dictionary and the normalizer $K_d = k_1(1 - b + b\,L_d/L_{\mathrm{avg}})$ stored per document, [[okapi-bm25|BM25]] costs three operations per posting at query time. A thirty-line Python class does this and reproduces a hand calculation on the course's four Arctic sentences exactly. On Cranfield (1,400 abstracts, 225 queries, top 10), document-at-a-time evaluation with exact per-term bounds returned the same top 10 as exhaustive scoring for every query while completing 9.2 percent as many scores, a share that fell each time the collection doubled. The defaults $k_1 = 1.2$, $b = 0.75$ give a mean average precision of 0.307, within 0.01 of the grid's best (0.316). Of the variants that share the name, only the original Robertson–Spärck Jones IDF changed it measurably (by −0.0046).

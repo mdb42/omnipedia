@@ -2,7 +2,7 @@
 title: Monitoring computer use via hierarchical summarization
 summary: Sumers et al. describe how Anthropic's Safeguards team monitored the computer use API by having Claude summarize each interaction, then summarize a user's summaries into a usage report with a harm classification for triage to human review; staff rated 96% of Claude 3.5 Sonnet (new) interaction summaries accurate enough and 98% complete enough for harm determination, and the post reports, without counts, that the system surfaced misuse its harm specification did not list.
 tags: monitoring, safeguards, computer use, summarization, misuse detection, usage policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-27
 authors: Theodore Sumers et al.
 source: https://alignment.anthropic.com/2025/summarization-for-monitoring/

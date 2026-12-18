@@ -2,7 +2,7 @@
 title: Confidence Intervals for a Mean: z and t
 summary: The interval for a population mean when the standard deviation is known (z) and when it must be estimated from the sample (t). Why substituting s for sigma breaks the z interval for small samples, Student's 1908 solution, the three facts about normal samples and the theorem on Student's ratio that give the t interval (stated here, proved in a companion article), critical values, why the divisor is n - 1, Student's own sleep-drug data worked by hand, and how well the t interval holds up for skewed populations. Worked problems on gestational ages and on a sample of two.
 tags: statistics, biostatistics, confidence intervals, t distribution, Student, degrees of freedom
-topic: confidence-intervals
+parent: confidence-intervals
 ---
 
 For $n \ge 2$ independent observations from a normal population whose standard deviation $\sigma$ is unknown, Student's $t$ interval $\bar{x} \pm t_{n-1,\,1-\alpha/2}\,s/\sqrt{n}$ contains the mean $\mu$ with probability exactly $1 - \alpha$. For Student's ten sleep patients the 95% interval is 0.70 to 2.46 hours. Keeping the normal value 1.96 with $s$ in place of $\sigma$ covers only $P(|T_{n-1}| \le 1.96)$ of the time: 0.81 at $n = 3$ and 0.92 at $n = 10$. For a population that is not normal the $t$ interval is approximate. In simulation it stayed within two points of 95% for moderately skewed blood pressures, but covered only 84% at $n = 10$ and 92% at $n = 100$ for a strongly skewed lognormal population.

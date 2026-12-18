@@ -2,7 +2,7 @@
 title: A History of Information Retrieval
 summary: The field as a sequence of problems and the ideas that answered them, from microfilm selectors to Cranfield, SMART, TREC, link analysis, learned ranking, and neural retrieval.
 tags: information retrieval, foundations, history
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 Each part of a modern search engine survives from an answer to a specific problem. Luhn's word counts (1957) made indexing automatic. Cleverdon's Cranfield experiments (1960s) found single-word indexing as good as or better than expert vocabularies, and created the test-collection method still in use. The vector space and probabilistic models of the 1960s and 1970s, with Spärck Jones's inverse document frequency (1972), waited until TREC (1992) to be tested at scale; there BM25 emerged and system effectiveness roughly doubled in six years. The web added link analysis and query logs, learning to rank combined hundreds of signals, and neural models since 2013 match meaning rather than words, though BM25 stays competitive on the BEIR benchmark. New methods absorb old ones rather than replace them.

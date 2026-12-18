@@ -2,7 +2,7 @@
 title: One-Way Analysis of Variance
 summary: Comparing the means of several independent groups with one test. The partition of the total sum of squares into between-groups and within-groups parts, the expected mean squares, the F distribution of s_B^2 / s_W^2 under the null hypothesis derived, a worked example on NHANES blood pressures in four age groups, why F equals t squared for two groups, the assumptions and what unequal variances do, and Welch's analysis of variance. Worked problems on blood pressure in four groups defined by tobacco use.
 tags: statistics, biostatistics, hypothesis testing, analysis of variance, ANOVA, F test, F distribution, Welch ANOVA, sums of squares, NHANES
-topic: analysis-of-variance
+parent: analysis-of-variance
 ---
 
 For $k$ independent groups, the total sum of squares splits exactly as $SST = SSB + SSW$. The within-groups mean square $s_W^2$ estimates $\sigma^2$ whatever the means, and $E[s_B^2] = \sigma^2 + \sum_i n_i(\mu_i - \bar{\mu})^2/(k - 1)$. For normal populations with a common variance and equal means, $F = s_B^2/s_W^2$ has the $F_{k-1,\,n-k}$ distribution, proved here by a rotation, and for two groups $F = t^2$, the pooled $t$-test. On 10 NHANES adults from each of four age groups, $F = 5.716$ on 3 and 36 degrees of freedom, $p = 0.0026$, $\eta^2 = 0.32$. Moderate skewness did the test no harm in simulation, but with the age groups' unequal variances and group sizes 20, 15, 10 and 5, its error rate at the 0.05 level was 0.117; Welch's analysis of variance kept it at 0.058.

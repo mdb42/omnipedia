@@ -2,7 +2,7 @@
 title: Cosine Similarity
 summary: Measuring how alike two term vectors are by the angle between them. Documents and queries as vectors, why angle works better than distance, the dot product and length normalization with a proof that the ratio is a cosine in any number of dimensions, the running example scored step by step, cosine against dot product and distance for vectors that are not normalized, an interactive weighting demo, worked comparisons of three novels, scoring queries, and the cosine of random directions in many dimensions.
 tags: information retrieval, vector space model, cosine similarity, ranking
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 Cosine similarity scores two term-weight vectors by the cosine of their angle, $\vec{a} \cdot \vec{b} / (\lvert \vec{a} \rvert \lvert \vec{b} \rvert)$, kept between $-1$ and 1 by the Cauchy–Schwarz inequality in any dimension. A document appended to itself scores the same. For a fixed query the dot product ranks by $\lvert \vec{d} \rvert \cos\theta$ and Euclidean distance by $\vec{q} \cdot \vec{d} - \tfrac{1}{2}\lvert \vec{d} \rvert^2$, so all three rank alike when document vectors have equal length. For unit vectors $\lvert \vec{v}_1 - \vec{v}_2 \rvert^2 = 2(1 - \cos\theta)$. On the running example (ntc.ntc) the cosine ranks $d_1$, $d_3$, $d_2$, $d_4$, putting the headline first (0.686) where the dot product put it third. Random directions in $m$ dimensions have cosines of mean 0 and variance $1/m$.

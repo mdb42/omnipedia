@@ -2,7 +2,7 @@
 title: The Two-Sample t-Test
 summary: Comparing the means of two independent groups. The sampling distribution of a difference in means, the pooled two-sample t-test derived from a common variance with a full proof that its statistic has the t distribution on n1 + n2 - 2 degrees of freedom, the interval for the difference, worked on NHANES blood pressures of 20 men and 20 women, and the bias of the pooled standard error when the variances differ. A worked problem on the bone mineral content of newborns. Welch's test for unequal variances has its own article.
 tags: statistics, biostatistics, hypothesis testing, two-sample t test, pooled variance, independent samples, NHANES
-topic: comparison-of-two-means
+parent: comparison-of-two-means
 ---
 
 For independent samples from two normal populations with a common variance, the pooled statistic $t = (\bar{x}_1 - \bar{x}_2)/(s_p\sqrt{1/n_1 + 1/n_2})$ has exactly the $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom under $H_0: \mu_1 = \mu_2$, proved here from the one-sample facts; the matching interval for $\mu_1 - \mu_2$ excludes zero exactly when the test rejects. For 20 men and 20 women from NHANES 2017 to 2018 it gives $t = 0.674$, $p = 0.504$ and a 95% interval of $-8.3$ to $16.6$ mm Hg, too wide to resolve the population difference of 2.04 mm Hg. When the variances differ, the pooled estimate of the variance of the difference is unbiased only if the sample sizes are equal; Welch's test, in its own article, then replaces the pooled test.

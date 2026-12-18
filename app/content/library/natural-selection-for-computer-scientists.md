@@ -2,7 +2,7 @@
 title: Natural Selection for Computer Scientists
 summary: The biology that evolutionary algorithms borrow, stated as biologists state it: the three conditions for selection, fitness as reproductive success, genes, alleles, genotype and phenotype, mutation, recombination, genetic drift, and the modern synthesis. For each, what an evolutionary algorithm keeps, simplifies, or discards. Worked through in numbers: the haploid selection recursion, the breeder's equation on a noisy fitness function, Wright-Fisher fixation probabilities against the diffusion formula, and a seeded experiment on drift in a small population.
 tags: evolutionary computation, natural selection, population genetics, biology
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 Natural selection needs only Lewontin's three conditions: variation, differential fitness and heritability. An evolutionary algorithm (EA) keeps all three but replaces fitness, realized reproductive success, with a fixed score. On fixed fitness values the haploid recursion multiplies the odds of the fitter type by $1 + s$ each generation, and mean fitness rises by $\operatorname{Var}(w)/\bar w$. Under noisy evaluation the response to selection is $R = h^2 S$: on 100-bit OneMax the measured $R/S$ was 1.00, 0.51 and 0.18 for $h^2 = 1$, 0.5 and 0.2. Kimura's diffusion formula $u(p) = (1 - e^{-2Nsp})/(1 - e^{-2Ns})$ gives the fixation probability, about $2s$ for a new mutation when $Ns \gg 1$. With 50 strings, uniform crossover and no mutation, drift fixed a median of 30 of 100 OneMax loci wrongly under fitness-proportional selection, and 2 under tournament selection.

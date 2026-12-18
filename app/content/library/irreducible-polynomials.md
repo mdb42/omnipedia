@@ -2,7 +2,7 @@
 title: Irreducible Polynomials and Roots
 summary: The primes of a polynomial ring. Irreducible polynomials over a field, Euclid's lemma and unique factorization for polynomials, the remainder and factor theorems, why a polynomial of degree n has at most n roots and how that fails modulo 15, x^p - x as the product of all linear factors over Z_p with Wilson's theorem as a corollary, the root test for degrees 2 and 3, and over the rationals the rational root test, Gauss's lemma, Eisenstein's criterion and reduction modulo a prime, ending with the irreducible polynomials over the reals and the complex numbers.
 tags: abstract algebra, polynomials, irreducible polynomials, unique factorization, roots, Eisenstein's criterion, Gauss's lemma, fundamental theorem of algebra, proofs
-topic: polynomial-arithmetic
+parent: polynomial-arithmetic
 ---
 
 Over a field $F$, a nonconstant polynomial is irreducible exactly when it is not a product of two polynomials of lower degree. Irreducibles behave like primes: they satisfy Euclid's lemma, and every nonconstant $f$ is $c\,p_1 \cdots p_r$, with $c$ its leading coefficient and monic irreducibles $p_i$ unique up to order. An element $c$ is a root exactly when $x - c$ divides $f$, so degree $n$ allows at most $n$ roots (in $\mathbb{Z}_{15}$, which is not a field, $5x$ has five), and $x^p - x = \prod_{a \in \mathbb{Z}_p}(x - a)$. In degrees 2 and 3, irreducible means without roots. Over $\mathbb{Q}$, the rational root test, Gauss's lemma, Eisenstein's criterion and reduction modulo a prime settle many cases. Over $\mathbb{C}$ only degree 1 is irreducible; over $\mathbb{R}$, also quadratics with $b^2 - 4ac < 0$.

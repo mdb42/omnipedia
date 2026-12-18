@@ -2,7 +2,7 @@
 title: Stemming and Lemmatization
 summary: Reducing related word forms to a common index term. Inflection and derivation, stemming compared with lemmatization, the Lovins, Porter, Paice/Husk, Krovetz, and Snowball stemmers, typical errors, and what experiments show about the effect on retrieval.
 tags: information retrieval, text processing, stemming, lemmatization, morphology
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Stemming strips suffixes by rule, derived forms included. Lemmatization maps a word to its dictionary form using a lexicon and the word's part of speech, so it joins irregular forms such as *ran* and *run*. Both trade precision for recall. On the 28,390-word Reuters-21578 vocabulary, Porter's stemmer cuts the vocabulary by 26.4 percent and leaves 11.0 percent of same-lemma pairs apart; the aggressive Lancaster stemmer leaves 10 percent apart at the cost of over 6,000 merges across lemmas. For English, experiments find the retrieval gain modest and highly variable between queries; it is clearer for languages with richer morphology. On Cranfield, Porter stemming raised BM25's mean average precision from 0.282 to 0.307 ($p = 0.001$), with 129 of 225 queries gaining and 83 losing.

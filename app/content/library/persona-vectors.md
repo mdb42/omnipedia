@@ -2,7 +2,7 @@
 title: Persona Vectors: Monitoring and Controlling Character Traits in Language Models
 summary: Chen, Arditi, Sleight, Evans and Lindsey turn a trait name and a short natural-language description into a direction in a model's activations (a persona vector), and use it to steer the trait, predict prompt-induced and finetuning-induced personality shifts, limit those shifts during training, and flag training data likely to cause them, in two open 7 to 8 billion parameter chat models.
 tags: persona vectors, activation steering, interpretability, finetuning, sycophancy, hallucination, emergent misalignment, model character
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-01
 authors: Runjin Chen, Andy Arditi, Henry Sleight, Owain Evans, Jack Lindsey
 source: https://www.anthropic.com/research/persona-vectors

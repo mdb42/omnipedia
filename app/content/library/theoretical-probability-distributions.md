@@ -3,7 +3,7 @@ title: Theoretical Probability Distributions
 summary: Random variables and the three distributions that describe much of the data in medicine. Probability mass and density functions, distribution functions, expectation and variance; the binomial for successes in a fixed number of independent trials, the Poisson for counts of rare events and events in time, and the normal for measurements; each derived and proved, and each tested on real data, including what happens when trials are clustered, when a rate varies, and when measurements are skewed. Worked on NHANES adults, Bortkiewicz's horse-kick deaths and NCHS weekly death counts.
 tags: statistics, biostatistics, probability, random variables, expectation, variance, binomial distribution, Poisson distribution, normal distribution, overdispersion, normal probability plot, NHANES, mortality
 type: topic
-course: mth-645
+parent: statistics
 ---
 
 Draw 10 adults at random from a survey population in which 41% are obese, and count the obese among them. Count the deaths in a state in one week. Measure one man's height. Each result is a number that depends on chance. The rules of probability alone do not say how likely each possible value is. A model of how the number arises does, and this unit builds three such models.

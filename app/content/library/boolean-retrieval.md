@@ -3,7 +3,7 @@ title: Boolean Retrieval
 summary: Exact-match retrieval with AND, OR, and NOT. The Boolean model, intersecting postings lists, skip pointers, query optimization, phrase and proximity queries with positional indexes, parsing query expressions, and where Boolean search is still used.
 tags: information retrieval, Boolean retrieval, query processing
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 At the end of [[text-processing-and-indexing|Text Processing and Indexing]], the four Arctic sentences had an index, and `seabird AND warm` returned document 2 by intersecting two short lists. A reader may want the plays of Shakespeare that mention *Brutus* and *Caesar* but not *Calpurnia* (they are *Antony and Cleopatra* and *Hamlet*), or the court opinions that discuss a host's liability for a drunk guest. Each is a request for the documents that satisfy a logical condition. How does a system answer such requests exactly, and fast, over millions of documents? It combines the sorted postings lists of the query's terms, by intersection, union, and difference.

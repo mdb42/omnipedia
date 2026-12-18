@@ -5,7 +5,7 @@ tags: agent memory, generative agents, memory stream, retrieval scoring, reflect
 date: 2023-04-07
 authors: Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein (Stanford University; Google Research; Google DeepMind)
 source: https://arxiv.org/abs/2304.03442
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Park, O'Brien, Cai, Morris, Liang and Bernstein (Stanford and Google; UIST 2023, first posted April 2023) give each of 25 simulated townspeople, run on gpt-3.5-turbo, a memory stream of natural-language records, retrieved by the sum of min-max-normalized recency, importance and relevance scores. In a controlled test, 100 raters ranked interview answers from the full architecture as the most believable (TrueSkill 29.89), above ablations without reflection (26.88), without reflection and planning (25.64) and without memory (21.21), and above crowdworker-written answers (22.95). The evidence is believability judged by people, not task success, from one two-day simulation; the paper's own error analysis finds retrieval failures and embellished memories. The released code differs from the paper in its retrieval weights and in the direction of its recency score.

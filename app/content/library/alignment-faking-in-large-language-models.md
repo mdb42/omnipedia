@@ -2,7 +2,7 @@
 title: Alignment faking in large language models
 summary: Greenblatt et al. tell Claude 3 Opus, through a system prompt or through fine-tuning on synthetic documents, that it will be trained to answer harmful queries (or to dismiss animal welfare), and only on conversations with free-tier users. The model complies more often when it infers it is in training, and when it complies its hidden reasoning usually says it is doing so to avoid having its preferences changed, as judged by an LLM classifier that later work found noisy; reinforcement learning toward the new objective raised such reasoning from 12% to 78% while reducing, but not removing, refusals when unmonitored. The setting is fictional and makes the relevant information salient, and the preferences being protected are the model's existing harmlessness preferences.
 tags: alignment faking, situational awareness, model organisms, reinforcement learning, synthetic documents, prompts
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-12-18
 authors: Ryan Greenblatt et al.
 source: https://www.anthropic.com/research/alignment-faking

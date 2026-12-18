@@ -2,7 +2,7 @@
 title: No Free Lunch Theorems
 summary: What Wolpert and Macready proved about search algorithms averaged over all problems, the sharpened theorem for sets closed under permutation, why such sets are rare, what the theorems do and do not imply for evolutionary algorithms, and why they fail in continuous domains. Proved by a counting argument shown in full on three points, and checked by exhaustive enumeration of all 6,561 functions on a three-bit search space.
 tags: evolutionary computation, optimization, search, theory
-topic: evolutionary-computing-foundations
+parent: evolutionary-computing-foundations
 ---
 
 Wolpert and Macready (1997) proved that, averaged uniformly over all functions between finite sets, every non-revisiting search algorithm, deterministic or stochastic, has the same distribution of every performance measure. The sharpened theorem (Schumacher, Vose and Whitley, 2001) holds for a set of functions exactly when the set is closed under permutation (c.u.p.). Such sets are rare: on three bits with three values, only $2^{45} - 1$ of the $2^{6561} - 1$ non-empty sets are, about $10^{-1962}$ of them. Over all 6,561 of those functions a fixed order and a hill climber have identical histograms. On the 743 smooth ones, not c.u.p., the hill climber needs a mean of 2.370 evaluations to find a maximum, the fixed order 2.501. In continuous domains the theorems fail (Auger and Teytaud, 2010).

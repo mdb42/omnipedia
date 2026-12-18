@@ -3,7 +3,7 @@ title: Genetic Algorithms
 summary: Populations of encoded candidate solutions improved by selection, crossover, and mutation, from Holland's simple genetic algorithm to the encodings, operators, selection schemes, and constraint handling that make it work in practice.
 tags: evolutionary computation, optimization, genetic algorithms
 type: topic
-course: csc-742
+parent: evolutionary-computation
 ---
 
 Four strings of five bits, scored by $f(x) = x^2$, are paired up, cut, and their pieces swapped. In one generation the best score rises from 576 to 729, because two of the children join good pieces that no single parent held. Run to the end from another random start, a population of four loses a bit value for good and settles one bit short of the optimum. This unit sets out when a population that recombines its members searches better than a single hill climber, and what makes it fail.

@@ -5,7 +5,7 @@ tags: agent memory, conversational memory, LoCoMo, benchmark, long context, retr
 date: 2024-02-27
 authors: Adyasha Maharana, Dong-Ho Lee, Sergey Tulyakov, Mohit Bansal, Francesco Barbieri, Yuwei Fang (University of North Carolina at Chapel Hill; University of Southern California; Snap Inc.)
 source: https://aclanthology.org/2024.acl-long.747/
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Maharana, Lee, Tulyakov, Bansal, Barbieri and Fang (UNC Chapel Hill, USC and Snap; ACL 2024) build LoCoMo: ten conversations between two LLM agents, each with a persona and a timeline of life events, carried over up to 32 sessions and about 16,000 tokens, then edited by people for consistency, with 1,986 questions. Every model tested fell far below the paper's human score (87.9 F1): the best, gpt-4-turbo reading the whole conversation, scored 51.6 (Table 2). Longer context helped on most questions and hurt on questions designed to have no answer. With a gpt-3.5-turbo reader, retrieval worked best on short statements extracted about each speaker rather than raw turns (43.3 F1 with five, Table 3). Limits: generated conversations, one run per model, an undescribed human baseline.

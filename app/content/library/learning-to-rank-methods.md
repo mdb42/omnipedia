@@ -3,7 +3,7 @@ title: Learning to Rank Methods
 summary: A unit on the methods that learn a ranking function from judged or clicked results, each derived in full. What a ranker is given (features), the pairwise methods Ranking SVM and RankNet, the lambda gradients of LambdaRank and the boosted trees of LambdaMART, the listwise losses ListNet and ListMLE, and learning from clicks with a correction for position bias. Each article says what it proves, what it cites and what its experiment measured.
 tags: information retrieval, learning to rank, ranking, machine learning, RankNet, LambdaMART
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 The course ended its treatment of ranking with an overview, [[learning-to-rank|Learning to Rank]]: describe each query-document pair by a vector of features, and learn from judged queries how to combine them. That article names the families of methods, gives the main formulas, and runs four linear rankers on Cranfield, where they barely improve on BM25. It moves fast, because it has one article for a subject that fills books. This unit is the full account behind it. Each method the overview names gets its own article, with its loss derived from first principles and its gradient derived step by step. Each article separates its claims into what is proved on the page, what is cited from the paper that measured it, and what this site's own experiments show.

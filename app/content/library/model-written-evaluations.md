@@ -2,7 +2,7 @@
 title: Discovering Language Model Behaviors with Model-Written Evaluations
 summary: Perez and colleagues use language models to write 154 evaluation datasets, have crowdworkers check them (labels agreed with about 90 to 100 percent of the time), and use them to find behaviors that worsen with scale or training: larger models are more sycophantic and RLHF does not remove it, while more RLHF training brings stronger stated political views and a stated desire to avoid shutdown.
 tags: evaluation, model-written evaluations, sycophancy, rlhf, inverse scaling, persona
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-12-19
 authors: Ethan Perez et al.
 source: https://www.anthropic.com/research/discovering-language-model-behaviors-with-model-written-evaluations

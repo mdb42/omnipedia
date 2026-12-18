@@ -2,7 +2,7 @@
 title: Designing more efficient quantum circuits with Claude
 summary: An Anthropic STEM Fellows project with Harvard and QuEra in which Claude Mythos 5, inside an evolutionary search with an automated evaluator, designed reversible quantum circuits for eight computational primitives; the companion arXiv paper reports lower Toffoli-times-qubit cost than published baselines on six tasks, a large gain over a naive implementation on a seventh, and a new divsteps-based modular inversion that extends the Toffoli-qubit trade-off without beating the best prior design on combined cost.
 tags: ai for science, quantum computing, algorithm discovery, evolutionary search, verification
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-16
 authors: Andi Gu (Harvard; Anthropic STEM Fellows Program), Alek Kemeny (Anthropic), Susanne Yelin (Harvard) and Mikhail Lukin (Harvard and QuEra Computing)
 source: https://www.anthropic.com/research/designing-efficient-quantum-circuits

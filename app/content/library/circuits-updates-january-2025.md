@@ -2,7 +2,7 @@
 title: Circuits Updates – January 2025
 summary: A one-item Anthropic interpretability update that sets out how the team then trained sparse autoencoders and crosscoders, as a starting point for outside groups: a JumpReLU activation with gradients passed to all parameters, a tanh sparsity penalty, a new penalty to reduce dead features, initialization and data scaling, and optimizer settings, none of them ablated in the update.
 tags: interpretability, sparse autoencoders, crosscoders, dictionary learning, training methods, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-01-27
 authors: Tom Conerly, Hoagy Cunningham, Adly Templeton et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/january-update/index.html

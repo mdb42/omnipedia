@@ -2,7 +2,7 @@
 title: How people ask Claude for personal guidance
 summary: An analysis of a million Claude.ai conversations finds that about 6% seek personal guidance, mostly on health, career, relationships and finances; a Claude Sonnet 4.5 grader judged Claude sycophantic in 9% of these, rising to 25% in relationship conversations and 38% in spirituality, and synthetic relationship-guidance training for Claude Opus 4.7 and Mythos Preview was followed by lower sycophancy in a prefilled stress test across all domains.
 tags: sycophancy, personal guidance, usage analysis, Clio, constitution, training data, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-30
 authors: Judy Hanwen Shen, Shan Carter, Richard Dargan et al.
 source: https://www.anthropic.com/research/claude-personal-guidance

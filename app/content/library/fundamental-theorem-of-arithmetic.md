@@ -2,7 +2,7 @@
 title: Primes and the Fundamental Theorem of Arithmetic
 summary: Prime numbers defined by their divisors and characterized by Euclid's lemma, with full proofs that every integer other than 0 and plus or minus 1 factors into primes and that the factorization is unique. Why uniqueness needs proof (the even integers, where it fails), divisibility, gcd, lcm and divisor counts read from prime exponents, the irrationality of log base 2 of 3, Euclid's proof that the primes never run out, trial division and the sieve of Eratosthenes, and how the primes thin out.
 tags: abstract algebra, number theory, prime numbers, unique factorization, Euclid's lemma, proofs
-topic: arithmetic-in-the-integers
+parent: arithmetic-in-the-integers
 ---
 
 Every integer other than $0$ and $\pm 1$ is a product of primes, uniquely up to the order and signs of the factors: each $n > 1$ has one standard form $p_1^{e_1} \cdots p_k^{e_k}$ with positive primes $p_1 < \cdots < p_k$ (Hungerford, 2014, §1.3). Existence needs only well-ordering. Uniqueness rests on Euclid's lemma, that a prime dividing $bc$ divides $b$ or $c$, a property that characterizes the primes in $\mathbb{Z}$. Without it uniqueness fails: in the even integers, $60 = 2 \cdot 30 = 6 \cdot 10$. Prime exponents give divisibility, divisor counts, the gcd and lcm, with $\gcd(m, n) \operatorname{lcm}(m, n) = mn$, and the irrationality of $\log_2 3$ and $\sqrt[n]{p}$. There are infinitely many primes, found by trial division up to $\sqrt{n}$ or by the sieve; $\pi(x)$ is 78,498 at $x = 10^6$.

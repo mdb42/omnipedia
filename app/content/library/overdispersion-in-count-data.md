@@ -2,7 +2,7 @@
 title: Overdispersion in Count Data
 summary: Why real counts vary more than the Poisson model allows, and what to do about it. Weekly deaths from NCHS for 2014 to 2019, where cancer deaths fit the Poisson and deaths from all causes, with their winter peaks, vary nearly four times as much in Iowa; the proof that a varying rate adds its own variance to the mean; the growth of the excess with the size of the state; and the remedies, with the negative binomial derived as a gamma mixture of Poisson counts. A worked problem on California's weekly deaths.
 tags: statistics, biostatistics, probability, overdispersion, Poisson distribution, index of dispersion, negative binomial, gamma distribution, law of total variance, mortality, vital statistics
-topic: theoretical-probability-distributions
+parent: theoretical-probability-distributions
 ---
 
 Real counts vary more than the Poisson model allows when the rate behind them is not constant: a count whose rate varies has a variance equal to its mean plus the variance of the rate, $\operatorname{Var}(X) = \mu + \operatorname{Var}(\Lambda)$, by the law of total variance. The ratio of variance to mean, $1 + c^2\mu$, then grows with the size of the population. In NCHS weekly deaths for 2014 to 2019, Iowa's cancer deaths fit the Poisson (ratio 0.958) and its all-cause deaths have a ratio of 3.85; over 51 states and other areas the all-cause median is 4.728, and California reaches 35.58. The remedies are to model the rate, to scale the variance up, or to use the negative binomial, a gamma mixture of Poisson counts with variance $\mu + \mu^2/k$.

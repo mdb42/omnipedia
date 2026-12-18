@@ -2,7 +2,7 @@
 title: LLMs are making formal software verification feasible at a much larger scale
 summary: An October 2026 Frontier Red Team post, with the company Theorem, reporting that Claude wrote machine-checked Rocq proofs that 239 OSS-Fuzz entry points in 123 open-source libraries, compiled to RISC-V, cannot crash on any input under 64 MB in a model of single-threaded static RISC-V Linux processes (termination not covered), finding and patching bugs along the way; it adds smaller case studies (zlib, a Python interpreter in Rust), token-efficiency measurements, and an explicit list of what the proofs do not cover, and releases a subset of 60 proved entry points.
 tags: formal verification, software security, rocq, fuzzing, cybersecurity, Frontier Red Team, agents
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-22
 authors: Keane Lucas et al. (Anthropic Frontier Red Team, in collaboration with Theorem; the byline does not give affiliations)
 source: https://www.anthropic.com/research/formal-verification

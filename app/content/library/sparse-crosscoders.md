@@ -2,7 +2,7 @@
 title: Sparse Crosscoders for Cross-Layer Features and Model Diffing
 summary: A preliminary research update from Anthropic's interpretability team introduces crosscoders, sparse dictionaries that read and reconstruct activations from several layers or several models at once; on an 18-layer model a crosscoder reached a given loss with about eight times fewer features than per-layer sparse autoencoders but needed about twice their training compute to reach it, and a crosscoder trained on Claude 3 Sonnet and its base model sorted features into shared and model-specific groups, most of the model-specific ones not immediately interpretable.
 tags: interpretability, crosscoders, sparse autoencoders, model diffing, cross-layer superposition
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-25
 authors: Jack Lindsey, Adly Templeton, Jonathan Marcus, Thomas Conerly et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/crosscoders/index.html

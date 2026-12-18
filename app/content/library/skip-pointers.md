@@ -2,7 +2,7 @@
 title: Skip Pointers
 summary: Shortcuts stored within postings lists that let an intersection jump over entries that cannot match. How the skip algorithm works, a traced example with a diagram and an interactive stepper, the square-root placement heuristic derived as a cost trade-off and tested by experiment, and how skipping works in compressed, block-based indexes. Worked problems on unions, on a traced intersection with and without skips, and on the cost model.
 tags: information retrieval, Boolean retrieval, algorithms, indexing
-topic: boolean-retrieval
+parent: boolean-retrieval
 ---
 
 A skip pointer in a postings list records a later entry's docID, and the merge follows it whenever that docID is no greater than the one sought, which never skips a match. Intersecting the 49 multiples of 3 up to 147 with 40, 41, 90 and 141, skips every 7 entries cut 49 operations to 32. For a list of $L$ postings searched for $x$ docIDs, the cost model $C(s) = L/s + xs$ is least at spacing $s = \sqrt{L/x}$, with cost $2\sqrt{Lx}$; the textbook's $\sqrt{L}$ rule is the case $x = 1$. On $L = 10{,}000$ random docIDs (30 seeds) the measured minima fell near those spacings, and keeping $\sqrt{L}$ for $x = 100$ cost three times the best. Skips do not help union. Compressed indexes skip by byte offset or by whole blocks.

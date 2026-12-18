@@ -2,7 +2,7 @@
 title: The Bias-Variance Tradeoff
 summary: Why a model that fits its training data better can predict new data worse. Underfitting and overfitting, the decomposition of expected squared error into squared bias, variance and noise derived step by step, a seeded simulation of polynomial fits that measures each term and checks it against the exact values, why training error misleads, how more data shifts the balance, nearest-neighbor regression on the diabetes study, and where the classical picture stops: classification loss and double descent.
 tags: data science, bias-variance tradeoff, overfitting, underfitting, model complexity, k-nearest neighbors
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 For squared error, the expected test error of a prediction at an input $x_0$ splits exactly into irreducible noise, squared bias and variance: $\operatorname{Err}(x_0) = \sigma^2 + (\bar{f}_0 - f_0)^2 + \mathbb{E}[(\hat{f}_0 - \bar{f}_0)^2]$. Making a model more flexible usually lowers the bias and raises the variance. In a seeded simulation (polynomials fitted to 20 noisy points from $\sin(5x)$, $\sigma = 0.3$, 10,000 training sets) the expected test error is lowest at degree 3, 0.1122, and 6.3 times higher at degree 12, while training error falls at every degree. For an unbiased least-squares fit with $p$ coefficients, training error understates the error on fresh outcomes at the same inputs by $2p\sigma^2/n$. With 80 points the best degree moves to 4. The additive split fails for 0-1 classification loss, and double descent qualifies the U-shaped curve beyond interpolation.

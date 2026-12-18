@@ -2,7 +2,7 @@
 title: The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models
 summary: Lu, Gallagher, Michala, Fish and Lindsey map a "persona space" from activation vectors for 275 character roles in three open-weight models, find that its leading direction measures how Assistant-like the model's current persona is, show that steering along this Assistant Axis changes susceptibility to role-play and persona-based jailbreaks, track drift away from the Assistant in therapy-like and philosophical conversations, and, in two of the models, reduce harmful responses to persona-based jailbreaks by capping activations along the axis.
 tags: persona, assistant axis, activation steering, persona drift, jailbreaks, interpretability, model character
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-19
 authors: Christina Lu, Jack Gallagher, Jonathan Michala, Kyle Fish, Jack Lindsey
 source: https://www.anthropic.com/research/assistant-axis

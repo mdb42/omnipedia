@@ -2,7 +2,7 @@
 title: Artificial Life Platforms
 summary: Systems in which evolution runs without a fitness function written by the experimenter. Tierra's self-replicating machine code and its parasites, hyper-parasites and cheaters; Avida and the evolution of the EQU logic function; Lenia's continuous cellular automata; and open-endedness, the research problem these platforms are built to study.
 tags: evolutionary computation, artificial life, digital evolution, open-endedness, Tierra, Avida
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 Artificial life platforms let evolution run without a fitness function written by the experimenter: organisms copy themselves with their own code, and selection is differential reproduction. In Tierra (Ray, 1991), an 80-instruction self-copying ancestor gave rise to parasites, immunity, hyper-parasites and cheaters. Our interpreter of the ancestor reproduces Ray's counts (839 instructions to the first copy, 813 after) and shows one bit flip making a 45-instruction parasite that replicates only with a neighbor's copy procedure. In Avida (Lenski et al., 2003), EQU, which needs five NAND gates, evolved in 23 of 50 populations when simpler logic functions were also rewarded and in 0 of 50 when only EQU was. Lenia's continuous patterns were found by human selection. No artificial system has yet shown open-ended evolution, and its definition is unsettled.

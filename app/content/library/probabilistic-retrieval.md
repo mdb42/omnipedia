@@ -3,7 +3,7 @@ title: Probabilistic Retrieval
 summary: Ranking documents by an estimate of how likely they are to be relevant, from the Probability Ranking Principle through the Binary Independence Model and BM25 to inference networks and relevance feedback, with an experiment comparing the models on the Cranfield collection.
 tags: information retrieval, probabilistic models
 type: topic
-course: csc-790
+parent: information-retrieval
 ---
 
 Cranfield query 185 asks for *experimental studies on panel flutter*. Of the collection's 1,400 aerodynamics abstracts, 542 contain at least one of its content words, and 9 are relevant. A search engine cannot know which 9 those are. It sees only words, which are imperfect evidence of what a document is about and what the user wants. What should a system do with that uncertainty?

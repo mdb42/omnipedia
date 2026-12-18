@@ -3,7 +3,7 @@ title: Vector Search
 summary: Finding the vectors nearest to a query among hundreds of thousands or millions without comparing against all of them, with the accuracy given up stated as a number. The unit covers the exact problem and why classical trees fail in many dimensions, locality-sensitive hashing, inverted file indexes, product quantization, navigable small world graphs, indexes on disk and with filters, and how such indexes are compared. Every index is implemented from its paper and measured on one public vector set.
 tags: information retrieval, vector search, nearest neighbor search, approximate nearest neighbor, embeddings
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 A [[text-embeddings-and-dense-retrieval|dense retriever]] turns every passage into a vector and every query into a vector, and answers the query with the passages whose vectors are nearest to it. That leaves a plain computational problem: given $N$ stored vectors in $m$ dimensions and a query vector, find the $k$ nearest. Comparing the query with every stored vector always works and costs $N m$ multiplications. This unit is about doing better than that when $N$ is large, and about knowing when not to try.

@@ -2,7 +2,7 @@
 title: Constraints on Term Weighting
 summary: The axiomatic analysis of term weighting. The six formal constraints of Fang, Tao, and Zhai (2004) that a reasonable retrieval function should satisfy (TFC1, TFC2, TDC, LNC1, LNC2 and TF-LNC), stated precisely with their later revisions, what the published analyses found for pivoted normalization, Okapi and the Dirichlet prior, and an analysis of this topic's own schemes: raw and sublinear TF-IDF sums, cosine normalization, and pivoted cosine normalization, each proved or refuted and tested by a seeded script.
 tags: information retrieval, vector space model, term weighting, axiomatic analysis, ranking
-topic: vector-space-model
+parent: vector-space-model
 ---
 
 Fang, Tao, and Zhai (2004) state six constraints a retrieval function should satisfy on any collection: two on term frequency (TFC1, more occurrences score higher; TFC2, with diminishing returns), one on term discrimination (TDC) and three on length (LNC1, LNC2, TF-LNC). Pivoted normalization, Okapi and the Dirichlet prior each satisfy some only conditionally: LNC2 caps the pivoted slope, and Okapi's negative IDF hurts it on verbose queries. This topic's schemes, checked here with the constraints read like for like under cosine normalization, all fail somewhere. The raw sum fails TFC2 and TFC3, and the log sum fails the 2004 TDC, which cannot hold together with TFC3. Lnc cosine fails LNC2, and no pivoted slope $s > 0$ satisfies LNC2 for every document. A seeded random search agrees with every verdict.

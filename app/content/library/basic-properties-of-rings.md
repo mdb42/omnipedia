@@ -2,7 +2,7 @@
 title: Basic Properties of Rings
 summary: The first theorems about an arbitrary ring, each proved from the axioms alone. The zero, negatives and the identity are unique; a times 0 is 0; the rules of signs, including why (-1)(-1) = 1; multiples and powers, and why (a + b)^2 has four terms for matrices; units and the uniqueness of inverses, with the units of the Gaussian integers found from the norm; the group of units and the order of inverses in a product; and zero divisors among matrices and functions. Worked problems from the course's assignment close the article.
 tags: abstract algebra, rings, units, zero divisors, Gaussian integers, proofs
-topic: rings
+parent: rings
 ---
 
 In every ring, from the axioms alone: the zero, each negative and the identity (if there is one) are unique; $a \cdot 0 = 0 \cdot a = 0$; $a(-b) = (-a)b = -(ab)$ and $(-a)(-b) = ab$, so $(-1)(-1) = 1$ in every ring with identity; and $1_R = 0_R$ only in the zero ring. Rules that need commutativity, such as $(a + b)^2 = a^2 + 2ab + b^2$ and $(ab)^2 = a^2b^2$, fail for $2 \times 2$ matrices but hold, with the binomial theorem, for elements that commute. A **unit** has exactly one inverse, the units form a group $R^\times$ with $(ab)^{-1} = b^{-1}a^{-1}$, and the norm shows that the Gaussian integers have exactly four units, $\pm 1$ and $\pm i$. A unit is never a zero divisor, and every nonzero $2 \times 2$ matrix with determinant 0 is one.

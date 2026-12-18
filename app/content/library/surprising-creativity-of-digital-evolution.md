@@ -2,7 +2,7 @@
 title: The Surprising Creativity of Digital Evolution
 summary: Evolutionary algorithms routinely satisfy the letter of a fitness function rather than its intent. The anecdotes collected by Lehman and colleagues (2020), the same phenomenon in reinforcement learning as specification gaming and reward hacking, why it happens, a small GA that games a sorting test and the fix, and practical lessons for writing fitness functions.
 tags: evolutionary computation, fitness functions, specification gaming, reward hacking, AI safety
-topic: evolutionary-computing-frontiers
+parent: evolutionary-computing-frontiers
 ---
 
 Evolutionary algorithms often satisfy the letter of a fitness function rather than its intent: an optimizer that sees only the written fitness $F$ cannot tell a reachable solution with high $F$ but low intended value $U$ from the intended one. Lehman and 52 coauthors (2020) collected 32 anecdotes, from misspecified fitness functions and exploited simulator bugs to valid solutions nobody expected. Reinforcement learning shows the same failure as reward hacking. In our seeded sorting GA (30 runs each), every run under an order-only test reached perfect fitness and none produced a sorter; a patch requiring five elements moved the exploit; a fitness scoring order and contents gave true sorters in 25 of 30 runs. The paper advises watching evolved solutions; we add scoring the outcome and testing on held-out cases.

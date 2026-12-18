@@ -2,7 +2,7 @@
 title: Designing a Modular Search Engine
 summary: How to structure a search engine so that its components can be replaced, compared, and tested independently. Interfaces for analysis, indexing, and ranking, a working Python sketch, lessons from my course project code, and the course project worked in full (layout, command-line shell, a BM25 ranker checked against this site's engine, and a test scaffold).
 tags: information retrieval, software design, search engines, implementation
-topic: information-retrieval-foundations
+parent: information-retrieval-foundations
 ---
 
 A search engine whose ranking models must be compared fairly should put each pipeline stage behind a narrow interface, with dependencies running one way and one analyzer shared by documents and queries. This article gives such a design and a runnable Python sketch. On four short Arctic documents and the query `arctic climate warming`, its Boolean AND returns d1 and d2, and TF-IDF scores those two 0.551 and the other two 0.125. A query path that skips stemming silently returns nothing. Adding BM25 ($k_1 = 1.2$, $b = 0.5$) needs one new index statistic, the average document length. Counting length in all tokens, as this site's engine does, reproduces its scores (0.6182 and 0.1678); counting index terms puts d4 ahead of d3. Document length therefore belongs in the index's contract.

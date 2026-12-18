@@ -3,7 +3,7 @@ title: Groups
 summary: The ninth unit of a rings-first abstract algebra course. A group is a set with one associative operation, an identity and inverses; examples from rings (Z_n under addition, groups of units such as U(9) and GL_2(R)) and from symmetry, with the dihedral groups of the regular polygons, the Rubik's cube group of order 43,252,003,274,489,856,000, and the symmetric groups of permutations, with cycle notation and parity. The general theory follows: cancellation and the order of an element, subgroups and cyclic groups with the subgroup lattices of Z_36 and D_8, homomorphisms and isomorphisms with the classification of cyclic groups, and Cayley's theorem that every group is a group of permutations.
 tags: abstract algebra, groups, dihedral groups, Rubik's cube, symmetric groups, permutations, symmetry, proofs
 type: topic
-course: mth-532
+parent: abstract-algebra
 ---
 
 The course has so far studied systems with two operations. A ring has an addition and a multiplication, and most of its theory, from units and zero divisors to ideals and quotient rings, concerns how the two interact. Many important systems have only one operation worth considering. Turning a regular polygon, shuffling a list, twisting a face of a Rubik's cube: each is a transformation that can be followed by another and can always be undone. This unit defines such systems and proves the first facts that hold in all of them at once.

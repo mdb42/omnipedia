@@ -3,7 +3,7 @@ title: Regression in Practice
 summary: The applied regression unit of the Data Science collection. The vocabulary of inputs, outputs and residuals, the least-squares line and its link to correlation, the assumptions behind standard errors and intervals with a simulation of what each failure costs, multiple regression with indicators, interactions, collinearity and polynomial terms, and logistic regression for yes-or-no outcomes, worked on a diabetes study of 442 patients and the 23 shuttle flights before the Challenger accident.
 tags: data science, regression, least squares, logistic regression, residuals, diagnostics
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Regression models how an outcome depends on one or more inputs. This unit of the [[data-science|Data Science]] collection treats it as a working method: how to fit a model, read its coefficients, check it, and know when its numbers can be trusted. It starts with the vocabulary of inputs, outputs and residuals, derives the least-squares line and its connection to correlation, examines what must hold for its standard errors and intervals to mean what they say, extends the model to several inputs, polynomial terms and interactions, and ends with logistic regression for yes-or-no outcomes.

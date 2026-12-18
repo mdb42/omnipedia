@@ -2,7 +2,7 @@
 title: The Porter Stemmer
 summary: The most widely used English stemmer, rule by rule. The measure of a stem, the conditions on rules, the five steps of suffix removal with the examples from Porter's paper, worked traces, and the algorithm's known faults and variants.
 tags: information retrieval, text processing, stemming, algorithms
-topic: text-processing-and-indexing
+parent: text-processing-and-indexing
 ---
 
 Porter's (1980) stemmer strips English suffixes in five steps of rules $(\text{condition})\ S_1 \rightarrow S_2$; within a step only the longest matching suffix is considered. The key condition is the measure $m$ of the remaining stem, its count of vowel-consonant alternations in the form $[C](VC)^m[V]$. So *-ing* comes off whenever the stem keeps a vowel, but *-er* only when $m > 1$: *warming* becomes `warm` and *warmer* stays whole. On the 28,390 alphabetic words of Reuters-21578 it leaves 20,906 stems (73.6 percent), mostly through steps 1 and 4. It is not idempotent: 1,134 words (4.0 percent) change again when restemmed. NLTK's default mode disagrees with the original on 590 Reuters words, so an index must record which version built it.

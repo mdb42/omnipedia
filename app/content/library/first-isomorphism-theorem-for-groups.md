@@ -2,7 +2,7 @@
 title: The First Isomorphism Theorem for Groups
 summary: The quotient of a group by the kernel of a homomorphism is isomorphic to the image, proved in full, with the counting rule |G| = |kernel| x |image| and a recipe for recognizing quotient groups. Worked cases: Z_36 modulo the multiples of 9 as Z_9, S_n/A_n, cyclic groups as quotients of Z, the reals modulo the integers as the circle group, and Cayley's theorem in one line. The Rubik's cube group mapped to the positions of its cubies, with its order as kernel times image. The ring theorem as a consequence.
 tags: abstract algebra, groups, homomorphisms, kernels, first isomorphism theorem, quotient groups, normal subgroups, Rubik's cube, circle group, proofs
-topic: cosets-and-quotient-groups
+parent: cosets-and-quotient-groups
 ---
 
 If $f: G \to H$ is a homomorphism of groups with kernel $K$, then $aK \mapsto f(a)$ is a well-defined isomorphism from $G/K$ onto the image $f(G)$, and $f$ is the natural map $G \to G/K$ followed by this isomorphism. For finite $G$, $\lvert G \rvert = \lvert \ker f \rvert \cdot \lvert f(G) \rvert$. So the images of a group are, up to isomorphism, its quotients by normal subgroups. The theorem identifies $\mathbb{Z}_{36}/\langle 9 \rangle \cong \mathbb{Z}_9$, $S_n/A_n \cong \{1, -1\}$, every cyclic group as $\mathbb{Z}_n$ or $\mathbb{Z}$, and $\mathbb{R}/\mathbb{Z}$ as the circle group, and gives Cayley's theorem in one line. It splits the order of the Rubik's cube group into $3^7 \cdot 2^{11}$ patterns of twists and flips (the kernel) times $8! \cdot 12!/2$ arrangements of the cubies (the image). The ring theorem follows by checking products.
