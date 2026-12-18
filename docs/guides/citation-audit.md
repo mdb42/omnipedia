@@ -7,7 +7,7 @@ well across parallel agents at two or three articles each.
 
 ## 1. Audit
 
-Read the article in full, and [the style guide](wiki-style-guide.md).
+Read the article in full, and [the style guide](style-guide.md).
 
 - **Bibliography.** Check every entry (authors, year, title, venue, volume and issue, pages,
   edition) against the publisher, Crossref (`https://api.crossref.org/works?query.bibliographic=`),

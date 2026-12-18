@@ -1,5 +1,8 @@
 # Wiki style guide
 
+> **Superseded** on 2026-12-18 by [the library style guide](style-guide.md) (draft 1; decisions and open items in
+> [style-guide-decisions.md](style-guide-decisions.md)). Kept so older records and review passes that cite it still resolve.
+
 Rules for the topic pages and articles in `app/content/wiki/`. Condensed from the style guide
 developed with earlier Claude sessions for the IR notes (`wiki-vault/_notes/IR Draft Notes/IR Outline v2.md`
 and the IR-1.1 overview), plus decisions made while publishing them (November 2026).

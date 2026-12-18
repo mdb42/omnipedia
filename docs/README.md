@@ -12,12 +12,14 @@ disagree.
 | `design/content-store.md` | The content store, draft 8 (SQL as authority, reconciliation, bundles, the git bridge, migration steps) | draft 9 next |
 | `design/schema.md` | Every table: the warehouse as built beside the store as designed, and the table-name decision | for the owner's decision |
 | `design/review-process.md` | Review by claims, measured review, editing stages | design, not scheduled |
-| `design/warehouse-schema.md` | The Azure SQL warehouse: decisions and as-built notes | built (migrations 0001-0008) |
+| `design/warehouse-schema.md` | The Azure SQL warehouse: decisions and as-built notes | built (migrations 0001-0009) |
 | `design/bibliography.md` | The bibliography engine | built; to-dos in `plan.md` |
 | `design/library-writing-brief.md` | How the one Library should be written: decisions, questions, specimens, shared readings for the debate | open for debate |
 | `design/intake.md` | Weekly digest of new work scored against the library | draft 1; phases 1-2 can run now |
 | **guides/** | | |
-| `guides/wiki-style-guide.md` | How pages are written | in force |
+| `guides/style-guide.md` | How library pages are written | draft 1 (2026-12-18); the guide for new writing |
+| `guides/style-guide-decisions.md` | The draft's sources, decisions and the items waiting for the owner | open |
+| `guides/wiki-style-guide.md` | The earlier guide, kept for links and older records | superseded by `style-guide.md` |
 | `guides/citation-audit.md` | How a topic's citations are audited before it ships | in force |
 | `guides/anthropic-library-review.md` | How the Anthropic research notes are reviewed | in force |
 | **course-plans/** | One plan per collection or course; each opens with a status line | see each file |
