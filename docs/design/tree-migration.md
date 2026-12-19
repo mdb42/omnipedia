@@ -102,17 +102,33 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
    descriptions; uids from `update_page_lock.py`); the two prose links to `/academics/...` pointed at collections.
 4. After the review (Codex, #376): `app/content/hash-predecessors.json` records, for each page the structure commit
    rewrote, its new source hash against the previous one (`migrate_tree.py --predecessors 33c99077 7d270b8b`; a
-   future run writes it itself). A page counts as redacted when its own hash or a predecessor is in the record: on
+   future run writes it itself), and for the two collection pages edited afterwards in the PR, their newer hash
+   against the structure commit's (`--predecessors 7d270b8b 74fd9010`), so every chain reaches the hash before the
+   migration. CI checks this (`migrate_tree.py --verify-predecessors`): every page whose text differs between
+   `65cd3650` (main before the PR) and the last commit that changed the map must reach its old hash through the map;
+   later ordinary edits fall outside that range. A load unites the loaded commit's or snapshot's map with the deployed
+   tree's (`warehouse_load.refusal_set`), so a historical commit without the map (the structure commit itself) or an
+   older snapshot cannot bypass it. Known limitation: the warehouse hashes the committed bytes while the site
+   normalizes CRLF to LF; no page blob at the PR head contains CR, so the two agree today, but a page committed with
+   CRLF would make a predecessor-based redaction miss its warehouse row. A page counts as redacted when its own hash or a predecessor is in the record: on
    the site (410/503 and provenance), in the publisher's gate and its recheck, in the builder, and in the warehouse
    loader's refusal and scrub. So a redaction of a page's text as it stood before the migration, recorded after the
    structure commit, still holds. An ordinary edit records no predecessor: a fix commit still ends a redaction.
 
-**Operating the merge (release 3).** Make no redaction from the merge until the deploy is live on every instance and a
-warehouse load of the merged commit has succeeded. The warehouse keeps no commit-depth watermark (Codex, #376, finding
-3): while old and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new
-snapshot, may then load its own pre-migration snapshot under the new version after the new worker's load, restoring
-the old layout. Afterwards check `meta.[load]`: the latest `succeeded` row is the merged commit (or a later one),
-not an older commit. A database-side watermark is planned (`docs/plan.md`, 3.1). Changes to
+**Operating the merge (release 3).** The warehouse keeps no commit-depth watermark (Codex, #376, finding 3): while old
+and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
+then load its own pre-migration snapshot under the new version after the new worker's load, restoring the old layout.
+So no redaction is made from the merge until the steps below are done:
+1. Before merging, confirm the suppression version is settled: `/api/version` reports `suppression` 0, unchanged, and
+   no redaction is pending in the `redact` workflow.
+2. After the merge, wait for the deploy run to complete and for no old worker to remain: `/api/version` reports the
+   merged commit on every one of repeated requests over a few minutes.
+3. Then check `meta.[load]`: the latest `succeeded` row must be the merged commit (or a later one), not an older
+   commit.
+4. If it is not, reload the merged commit by hand (`python tools/db/load.py` from a checkout of main at that commit)
+   and check `meta.[load]` again. Only then lift the freeze.
+
+A database-side watermark is planned (`docs/plan.md`, 3.1). Changes to
 `app/content/.mechanical-commits` reach the site only through the deploy they trigger (the dates and revision counts
 are written at deploy, `app/lastmod.py`, and are not part of the content state), not through the store.
 

@@ -213,3 +213,17 @@ Fixes in later commits on the PR (the three migration commits are unchanged):
 - **Local test note.** `tools/db/test_load.py`'s `RealRepository.test_1_real_same_commit_twice` failed once because
   new commits landed between its two loads of HEAD (2 pages changed); the small-repository classes pass (39 tests)
   after their fixtures moved to `parent:`.
+
+## After Codex's recheck (#376)
+
+- The owner's edits to `statistics` and `information-retrieval` (`74fd9010`) changed their hashes again; the map now
+  records their newer hash against the structure commit's (`--predecessors 7d270b8b 74fd9010`, 2 entries, 891 in all),
+  so both chains reach the pre-migration hash. `migrate_tree.py --verify-predecessors` (in CI) finds 0 of the pages
+  changed since `65cd3650` without a path back and 4 new pages (`about-this-site`, `abstract-algebra`,
+  `evolutionary-computation`, `language-models`); before the 2 entries it found exactly those two pages.
+- The map tooling refuses a conflicting entry and any git failure (an unknown commit is no longer an absent page).
+- Loads unite the loaded commit's or snapshot's map with the deployed tree's, so the structure commit (which has no
+  map) or an older snapshot cannot bypass it (`tools/db/test_snapshot.py`).
+- The manifest reads the map strictly: only a missing file is no map; an unreadable one, or a link to nothing, raises.
+- CRLF: 0 page blobs at the PR head contain CR; the warehouse's raw-byte hash is noted as a known limitation in the
+  design.
