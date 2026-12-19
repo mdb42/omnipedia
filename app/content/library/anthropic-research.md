@@ -1,6 +1,6 @@
 ---
 title: Anthropic Research
-summary: Reading notes on Anthropic's published research from December 2021 to November 2026, how the notes are written and how to cite the originals, threads that group notes by research question, beginning with Constitutional AI and the written principles models are trained on, and the rest of the collection by year.
+summary: Reading notes on Anthropic's published research from December 2021 to November 2026, grouped into threads by research question, from Constitutional AI and interpretability to evaluations, agents and system cards, with the rest by year.
 tags: anthropic, alignment, constitutional ai, reading notes
 type: topic
 order: 2

@@ -1,6 +1,6 @@
 ---
 title: Information Retrieval
-summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing, learning to rank, knowledge stores and memory, queries and conversations, and long context and context management. Units not yet written are listed as plain text.
+summary: A collection on information retrieval, from Boolean and ranked retrieval, indexing, evaluation, classification and topic models to embeddings, vector search, neural ranking, retrieval-augmented generation, and memory and long context for language models.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
 order: 5

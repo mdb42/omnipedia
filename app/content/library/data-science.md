@@ -1,6 +1,6 @@
 ---
 title: Data Science
-summary: A collection on the working methods of data science, from Python, SQL and data wrangling through probability, regression, model evaluation, supervised and unsupervised learning, trees, ensembles and neural networks, with worked examples on public data computed by scripts kept with the site's source.
+summary: A collection on data science, from Python, SQL and data wrangling through regression, model evaluation, supervised and unsupervised learning, trees, ensembles and neural networks to artificial intelligence and a small GPT built from scratch.
 tags: data science, statistics, machine learning, regression, Python
 type: topic
 order: 3
@@ -166,6 +166,10 @@ A closing topic on the wider field that data science feeds into, written as an o
 - [[ai-risks-and-ethics|Risks and Ethics in AI]]
 - [[generative-ai|Generative AI]]
 - [[prompt-engineering|Prompt Engineering]]
+
+## [[language-models-from-scratch|Language Models from Scratch]]
+
+A step-by-step walkthrough of building a character-level GPT in PyTorch and training it on the tiny-shakespeare text, following Andrej Karpathy's "Let's build GPT" lecture, with one complete program per step.
 
 ## References
 

@@ -1,6 +1,6 @@
 ---
 title: Statistics
-summary: A collection that starts from the applied statistics course on this site and adds the theory beneath it and the methods beyond it, unit by unit, with every result proved or cited and every number computed by a script. All sixteen units of the collection's plan are written.
+summary: A collection on statistics, from descriptive statistics, probability and the classical tests through likelihood, Bayesian inference and linear models to resampling, model choice, information theory and learning theory, with every result proved or cited.
 tags: statistics, probability, inference, information theory, model evaluation
 type: topic
 order: 4
