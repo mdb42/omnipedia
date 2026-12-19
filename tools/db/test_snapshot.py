@@ -648,6 +648,16 @@ class AutoLoadDecisions(unittest.TestCase):
         self.assertEqual(self.ran, [])                  # read under the lock, before any load is recorded
         self.assertIn('unreadable', WL.FINAL)
 
+    def test_running_short_of_memory_while_reading_is_retried_not_final(self):
+        """2026-12-19: a snapshot read that fails for want of memory (a busy moment, as at startup) is 'failed', which
+        the published loads retry, never the final 'unreadable' that would leave the commit unloaded in this process."""
+        for target in ('read_header', 'read_snapshot'):
+            with mock.patch.object(WL, target, side_effect=MemoryError()):
+                (status, _), _ = self.auto()
+            self.assertEqual(status, 'failed', target)
+            self.assertNotIn(status, WL.FINAL)
+        self.assertEqual(self.ran, [])
+
     def test_a_redaction_arriving_while_waiting_is_applied_not_undone(self):
         """Codex recheck of #374: worker A reads suppression s1 and waits; s2 arrives and worker B loads under it
         (scrubbing the newly redacted page). A, once it holds the lock, reads the record again, finds s2 already

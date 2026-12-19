@@ -281,6 +281,16 @@ class Once(unittest.TestCase):
         self.assertEqual((out, reads), ('behind', []))   # older than the deploy: nothing read
         self.assertEqual(handed, [b'deployed snapshot'])
 
+    def test_a_fresh_process_whose_pointer_is_its_deployed_commit_hands_the_published_snapshot(self):
+        """2026-12-19 (afa95a1d): the pointer already at the deployed commit when the process starts, the site current.
+        The first pass hands the published snapshot over (a tie goes to the pointer's), before the current check."""
+        handed = self.warehouse_harness()
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 2}, 'a' * 40,
+                   log=lambda m: None, warehouse=b'published snapshot', commit_depth=12)
+        ptr = BP.read_pointer(self.store)[0]
+        self.assertEqual(self.once(FakeSite(ptr['content_state']), deployed_depth=12)[0], 'current')
+        self.assertEqual(handed, [b'published snapshot'])
+
     def test_the_hand_off_says_why_it_started_no_load(self):
         """/api/version's `warehouse.handoff`: record unknown, already done, no snapshot, older than handed, error."""
         from app import warehouse_load as WL

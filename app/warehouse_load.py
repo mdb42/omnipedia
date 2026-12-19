@@ -1269,6 +1269,11 @@ def _state(eng, sha, parser_version=None):
     return schema, done, bad
 
 
+# Failures reading a snapshot that say nothing about the file: 'failed' (retried by the published loads), never the
+# final 'unreadable', which would stop the process from loading that snapshot at all.
+READ_TRANSIENT = (MemoryError,)
+
+
 def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None,
              suppression=None):
     """Apply the snapshot at `path` unless its commit is loaded already (under the same suppression version).
@@ -1283,6 +1288,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
     try:
         try:
             head = read_header(path)
+        except READ_TRANSIENT as e:  # this process ran short, not the file: retried, never final for the snapshot
+            detail = _describe(e)
+            log.warning('warehouse load: the snapshot could not be read now (%s); tried again later', detail)
+            return 'failed', detail
         except Exception as e:  # noqa: BLE001 - a missing, corrupt or newer snapshot: retrying the same file is futile
             detail = _describe(e)
             log.warning('warehouse load: the snapshot cannot be read (%s)', detail)
@@ -1322,6 +1331,11 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             # this code cannot read is refused once, as 'unreadable', and never counts as a failed load.
             try:
                 rows = read_snapshot(path)[1]
+            except READ_TRANSIENT as e:  # memory short at a busy moment (startup): not the file's fault, retried
+                detail = _describe(e)
+                log.warning('warehouse load: %s not loaded now, the snapshot could not be read (%s); tried again '
+                            'later', sha[:7], detail)
+                return 'failed', detail
             except Exception as e:  # noqa: BLE001
                 detail = _describe(e)
                 log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
