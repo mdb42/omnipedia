@@ -1269,6 +1269,11 @@ def _state(eng, sha, parser_version=None):
     return schema, done, bad
 
 
+# Failures reading a snapshot that say nothing about the file: 'failed' (retried by the published loads), never the
+# final 'unreadable', which would stop the process from loading that snapshot at all.
+READ_TRANSIENT = (MemoryError,)
+
+
 def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None,
              suppression=None):
     """Apply the snapshot at `path` unless its commit is loaded already (under the same suppression version).
@@ -1283,6 +1288,10 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
     try:
         try:
             head = read_header(path)
+        except READ_TRANSIENT as e:  # this process ran short, not the file: retried, never final for the snapshot
+            detail = _describe(e)
+            log.warning('warehouse load: the snapshot could not be read now (%s); tried again later', detail)
+            return 'failed', detail
         except Exception as e:  # noqa: BLE001 - a missing, corrupt or newer snapshot: retrying the same file is futile
             detail = _describe(e)
             log.warning('warehouse load: the snapshot cannot be read (%s)', detail)
@@ -1322,6 +1331,11 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             # this code cannot read is refused once, as 'unreadable', and never counts as a failed load.
             try:
                 rows = read_snapshot(path)[1]
+            except READ_TRANSIENT as e:  # memory short at a busy moment (startup): not the file's fault, retried
+                detail = _describe(e)
+                log.warning('warehouse load: %s not loaded now, the snapshot could not be read (%s); tried again '
+                            'later', sha[:7], detail)
+                return 'failed', detail
             except Exception as e:  # noqa: BLE001
                 detail = _describe(e)
                 log.warning('warehouse load: %s refused, the snapshot cannot be read (%s)', sha[:7], detail)
@@ -1391,10 +1405,13 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
         eng = make_engine(url)
     except Exception as e:  # noqa: BLE001
         log.warning('warehouse load: no engine (%s)', _describe(e))
+        _record_outcome('failed', _describe(e), path, 'startup', phrase='no database engine')
         return
     try:
         for delay in (*delays, None):
+            _note(running={'since': _iso(time.time()), 'key': 'startup'})
             status, detail = autoload(eng, path, on_success, suppression=suppression)
+            _record_outcome(status, detail, path, 'startup')
             if status not in RETRIED:
                 break
             if delay is None:
@@ -1402,8 +1419,10 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
                        else f'still {status} ({detail})')
                 log.warning('warehouse load: %s; left to the next restart or tools/db/load.py', why)
                 break
+            _note(retry={'key': 'startup', 'next_at': _iso(time.time() + delay), 'delay_s': delay})
             sleep(delay)
     finally:
+        _note(running=None, retry=None)
         eng.dispose()
 
 
@@ -1433,7 +1452,14 @@ def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ,
     and a snapshot was shipped. Returns the thread, or None. defer: only configure; with a content store,
     reconciliation chooses between the shipped snapshot and the published one (app/reconcile.py, _warehouse) and
     hands it to `apply_published`, so two loads never race."""
-    if not configure(on_success, environ, suppression) or defer or not Path(path).is_file():
+    if not configure(on_success, environ, suppression):
+        return None
+    if defer:
+        _note(path='store')
+        return None
+    _note(path='startup')
+    if not Path(path).is_file():
+        note_handoff('no snapshot', 'deployed')
         return None
     url = _settings['url']
     with _start_lock:
@@ -1460,32 +1486,46 @@ def apply_published(path, key, now=time.time):
     until it has a final outcome for `key` (the snapshot and the suppression version). Nothing when the load is not
     configured in this process, a load is still running, or a failed attempt for the same key is backing off (30 s,
     doubling to an hour); the caller asks again on its next pass. Returns the thread, or None."""
-    if not _settings['url'] or _published['done'] == key:
+    if not _settings['url']:
+        return None
+    snapshot = ('deployed' if key[0] == 'deployed' else 'published') if isinstance(key, tuple) and key else None
+    if _published['done'] == key:
+        note_handoff('already done', snapshot)
         return None
     running = _published['thread']
     if running is not None and running.is_alive():
+        note_handoff('load running', snapshot)
         return None
     retry = _published['retry']
     if retry is not None and retry[0] == key and now() < retry[1]:
+        note_handoff('backing off', snapshot)
         return None
+    label = key_label(key)
 
     def go():
         status = 'failed'
+        _note(running={'since': _iso(now()), 'key': label}, handoff=None)
         try:
-            eng = make_engine(_settings['url'])
-        except Exception as e:  # noqa: BLE001
-            log.warning('warehouse load: no engine (%s)', _describe(e))
-        else:
             try:
-                status, _ = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'])
-            finally:
-                eng.dispose()
-        if status in FINAL:
-            _published.update(done=key, retry=None)
-        else:
-            last = _published['retry']
-            delay = min(last[2] * 2, PUBLISHED_RETRY_MAX_S) if last and last[0] == key else PUBLISHED_RETRY_S
-            _published['retry'] = (key, now() + delay, delay)
+                eng = make_engine(_settings['url'])
+            except Exception as e:  # noqa: BLE001
+                log.warning('warehouse load: no engine (%s)', _describe(e))
+                _record_outcome('failed', _describe(e), path, label, phrase='no database engine')
+            else:
+                try:
+                    status, detail = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'])
+                    _record_outcome(status, detail, path, label)
+                finally:
+                    eng.dispose()
+        finally:
+            if status in FINAL:
+                _published.update(done=key, retry=None)
+                _note(running=None, retry=None)
+            else:
+                last = _published['retry']
+                delay = min(last[2] * 2, PUBLISHED_RETRY_MAX_S) if last and last[0] == key else PUBLISHED_RETRY_S
+                _published['retry'] = (key, now() + delay, delay)
+                _note(running=None, retry={'key': label, 'next_at': _iso(now() + delay), 'delay_s': delay})
     thread = threading.Thread(target=go, name='warehouse-published', daemon=True)
     _published.update(thread=thread, path=Path(path))
     thread.start()
@@ -1496,3 +1536,127 @@ def busy_with():
     """The snapshot file a published load is still reading, or None (reconciliation keeps it)."""
     t = _published['thread']
     return _published['path'] if t is not None and t.is_alive() else None
+
+
+# ---------------------------------------------------------------------------------------------------------
+# What this process's load did, for /api/version
+# ---------------------------------------------------------------------------------------------------------
+# Written by the startup thread, the published loads and reconciliation's hand-off (app/reconcile.py, _warehouse);
+# read by requests. The dict is replaced whole under the lock and never changed in place, nor are the dicts in it.
+_view_lock = threading.Lock()
+_view = {'path': None, 'handoff': None, 'last': None, 'running': None, 'retry': None}
+DETAIL_MAX = 120
+HANDOFF_REASONS = ('record unknown', 'older than handed', 'already done', 'no snapshot', 'load running',
+                   'backing off', 'error')
+# The only details reported: our own messages, matched whole and rebuilt from their numbers. Anything else (a driver
+# error, which may name the server, the database or the user) is reported as its class name and a fixed phrase.
+_SAFE_DETAILS = (
+    ('loaded', r'(load \d+: \d+ pages, \d+ changed, \d+ retired in \d+ s)', '{0}'),
+    ('schema behind', r'the database has migrations up to (\d{1,6}), the snapshot needs (\d{1,6});.*',
+     'database schema {0}, snapshot needs {1}'),
+    ('gave up', r'(\d{1,6}) failed or unfinished loads of this commit;.*', '{0} failed or unfinished loads of this commit'),
+    ('incompatible', r'its content needs compatibility (\d{1,6}), this code supports (\d{1,6})',
+     'needs compatibility {0}, this code supports {1}'),
+    ('waiting', r'suppression version (\d{1,9}) is below (\d{1,9}),.*', "suppression version {0} is below the warehouse's {1}"),
+    ('waiting', r'the blob suppression record has not been read', 'the suppression record has not been read'),
+)
+_PHRASES = {'loaded': 'loaded', 'unreachable': 'the database did not answer', 'failed': 'the load failed',
+            'unreadable': 'the snapshot cannot be read', 'incompatible': 'its content needs newer code',
+            'waiting': 'waiting for the suppression record', 'schema behind': 'the database schema is behind',
+            'gave up': 'too many failed loads of this commit'}
+_ERRORS = ('unreachable', 'failed', 'unreadable')   # details that come from an exception (`_describe`)
+
+
+def _iso(t):
+    return dt.datetime.fromtimestamp(t, dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+
+
+def _note(**fields):
+    global _view
+    with _view_lock:
+        _view = {**_view, **fields}
+
+
+def safe_detail(status, detail, phrase=None):
+    """A short detail for /api/version that cannot carry a connection string, a server, database or user name, a SAS
+    URL or a driver's message: one of our own messages rebuilt from its numbers, or for an exception its class name
+    and a fixed phrase. None when there is nothing to say."""
+    detail = '' if detail is None else str(detail)
+    for st, pattern, out in _SAFE_DETAILS:
+        m = re.fullmatch(pattern, detail, flags=re.S) if st == status else None
+        if m:
+            return out.format(*m.groups())[:DETAIL_MAX]
+    phrase = phrase or _PHRASES.get(status)
+    if status in _ERRORS:
+        cls = detail.split(':', 1)[0].strip() if ':' in detail else ''
+        return f'{cls}: {phrase}' if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,59}', cls) else phrase
+    return phrase if detail else None
+
+
+def key_label(key):
+    """A load key as /api/version shows it: '<snapshot digest, 12> s<suppression version>', 'deployed s<N>' or
+    'startup'; anything else 'other'."""
+    if key == 'startup':
+        return key
+    if isinstance(key, tuple) and len(key) == 2 and type(key[1]) is int and isinstance(key[0], str):
+        if key[0] == 'deployed':
+            return f'deployed s{key[1]}'
+        if re.fullmatch(r'[0-9a-f]{64}', key[0]):
+            return f'{key[0][:12]} s{key[1]}'
+    return 'other'
+
+
+def _snapshot_commit(path):
+    try:
+        sha = read_header(path)['git_sha']
+    except Exception:  # noqa: BLE001 - an unreadable snapshot has no commit to report
+        return None
+    return sha if isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha) else None
+
+
+def _record_outcome(status, detail, path, label, phrase=None):
+    _note(last={'status': status if status in FINAL + RETRIED + ('busy', 'failed') else 'failed',
+                'detail': safe_detail(status, detail, phrase), 'commit': _snapshot_commit(path), 'key': label,
+                'at': _iso(time.time())})
+
+
+def note_handoff(reason, snapshot=None, error=None):
+    """Record why the hand-off (app/reconcile.py, _warehouse) or `apply_published` did not start a load: one of
+    HANDOFF_REASONS, which snapshot it considered ('published' or 'deployed'), and for 'error' the exception's class.
+    `since` is when this reason was first given in a row."""
+    reason = reason if reason in HANDOFF_REASONS else 'error'
+    snapshot = snapshot if snapshot in ('published', 'deployed') else None
+    error = error if error and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,59}', error) else None
+    with _view_lock:
+        old = _view['handoff']
+    if old and (old['reason'], old['snapshot'], old.get('error')) == (reason, snapshot, error):
+        return
+    entry = {'reason': reason, 'snapshot': snapshot, 'since': _iso(time.time())}
+    if error:
+        entry['error'] = error
+    _note(handoff=entry)
+
+
+def status():
+    """This process's warehouse load, for /api/version. {"configured": false} when this process does not load the
+    warehouse (no connection setting, or not enabled: every local run). Otherwise:
+
+    - configured: true;
+    - path: 'startup' (the shipped snapshot, by the startup thread) or 'store' (reconciliation hands it the newer of
+      the shipped and the published snapshot), or null before either was chosen;
+    - handoff: why the last hand-off since the last load started did not start one, or null: {reason (one of
+      HANDOFF_REASONS), snapshot ('published', 'deployed' or null), since (UTC ISO, when this reason was first given
+      in a row), error (the exception's class name, for reason 'error' only)};
+    - last: the last load attempt's outcome, or null: {status (autoload's: loaded, already loaded, busy, schema
+      behind, incompatible, gave up, unreachable, waiting, unreadable, failed), detail (at most DETAIL_MAX
+      characters, see `safe_detail`; may be null), commit (the snapshot's git commit, or null), key (`key_label`),
+      at (UTC ISO)};
+    - running: {since (UTC ISO), key} while a load runs, else null;
+    - retry: {key, next_at (UTC ISO), delay_s} while a failed attempt waits to be tried again, else null.
+
+    Never a connection string, server, database or user name, SAS URL or driver message."""
+    if not _settings['url']:
+        return {'configured': False}
+    with _view_lock:
+        view = _view
+    return {'configured': True, **view}

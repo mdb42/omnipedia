@@ -237,10 +237,14 @@ def _warehouse(store, ptr, work, deployed_depth=None):
     never one older than a snapshot handed before in this process; the startup load is deferred to this when a store
     is configured, so the two never race or roll the warehouse back. Only while the suppression record is known
     (`record_known`). The published one is fetched into `work` and verified by its hash. Nothing when this process
-    does not load the warehouse. Errors are logged once and retried on the next pass."""
+    does not load the warehouse. Errors are logged once and retried on the next pass. Each time it starts no load, the
+    reason is recorded for /api/version (`WL.note_handoff`)."""
     from app import site as site_mod
     from app import warehouse_load as WL
-    if not WL._settings['url'] or not record_known():
+    if not WL._settings['url']:
+        return None
+    if not record_known():
+        WL.note_handoff('record unknown')
         return None
     version = site_mod.floor()[0]
     deployed = _floor(deployed_depth)
@@ -251,6 +255,7 @@ def _warehouse(store, ptr, work, deployed_depth=None):
         if published:
             key, path = (digest, version), work / f'warehouse-{digest[:16]}.json.gz'
             if depth < _wh['depth'] or WL._published['done'] == key:
+                WL.note_handoff('older than handed' if depth < _wh['depth'] else 'already done', 'published')
                 return None
             if not path.exists():
                 data, _ = store.get(f'objects/{digest}')
@@ -268,6 +273,8 @@ def _warehouse(store, ptr, work, deployed_depth=None):
             depth = deployed if deployed is not None else -1
             key, path = ('deployed', version), WL.SNAPSHOT_PATH
             if depth < _wh['depth'] or WL._published['done'] == key or not path.is_file():
+                WL.note_handoff('older than handed' if depth < _wh['depth'] else
+                                'already done' if WL._published['done'] == key else 'no snapshot', 'deployed')
                 return None
         thread = WL.apply_published(path, key)
         if thread is not None:
@@ -277,6 +284,7 @@ def _warehouse(store, ptr, work, deployed_depth=None):
         if _record.get('warehouse_error') != repr(e):
             log(f'warehouse snapshot: {e!r}')
             _record['warehouse_error'] = repr(e)
+        WL.note_handoff('error', 'published' if published else 'deployed', error=type(e).__name__)
         return None
 
 

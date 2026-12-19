@@ -423,6 +423,30 @@ class Staleness(unittest.TestCase):
             st.sas_expiry('https://h/store?se=2027-01-01T00:00:00Zsig=SECRET', now)
         self.assertNotIn('SECRET', str(e.exception))
 
+    def test_the_warehouse_behind_the_site(self):
+        st, now = self.st, 1_000_000
+        ptr = {'git_commit': 'a' * 40, 'content_state': 'c' * 64, 'state_version': 3, 'published_at': now - 7200,
+               'warehouse_sha256': 'd' * 64}
+        store = {'status': 'current', 'last_pass': now, 'record_read_at': now}
+        loaded = {'configured': True, 'path': 'store', 'handoff': None, 'running': None, 'retry': None,
+                  'last': {'status': 'already loaded', 'detail': None, 'commit': 'a' * 40, 'key': 'dddddddddddd s0',
+                           'at': '1970-01-12T13:00:00Z'}}
+        fine = {'content_state': 'c' * 64, 'store': store, 'warehouse': loaded}
+        self.assertEqual(st.site_problems(ptr, fine, now), [])
+        self.assertEqual(st.site_problems(ptr, {**fine, 'warehouse': {'configured': False}}, now), [])
+        self.assertEqual(st.site_problems(ptr, {**fine, 'warehouse': None}, now), [])   # older code
+        behind = {**loaded, 'last': {**loaded['last'], 'commit': 'b' * 40, 'status': 'gave up'},
+                  'handoff': {'reason': 'backing off', 'snapshot': 'published', 'since': 'x'}}
+        found = st.site_problems(ptr, {**fine, 'warehouse': behind}, now)
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].startswith('site: the warehouse has not loaded the published commit aaaaaaaaaaaa'))
+        self.assertIn('gave up of bbbbbbbbbbbb', found[0])
+        self.assertIn('hand-off backing off', found[0])
+        never = {**loaded, 'last': None}
+        self.assertIn('no load attempted', st.site_problems(ptr, {**fine, 'warehouse': never}, now)[0])
+        self.assertEqual(st.site_problems({**ptr, 'published_at': now - 600}, {**fine, 'warehouse': never}, now), [])
+        self.assertEqual(st.site_problems({**ptr, 'warehouse_sha256': None}, {**fine, 'warehouse': never}, now), [])
+
     def test_main_rechecks_transient_states_and_flags_an_unapplied_redaction(self):
         st = self.st
         d = Path(tempfile.mkdtemp())

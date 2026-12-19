@@ -243,7 +243,13 @@ for the owner's own work. Commits before this date have no trailers; history bui
     with `load.py --snapshot` to `app/content/.warehouse-snapshot.json.gz` (gitignored, keyed by commit),
     and on App Service one worker applies it in a background thread at startup, once per commit
     (`sp_getapplock`; skipped if the commit already loaded, if `meta.schema_migrations` is behind the
-    repo's latest migration, or after 3 failures; each outcome one log line). Since store step 4 the publishing job
+    repo's latest migration, or after 3 failures; each outcome one log line). `/api/version` reports this process's load as
+    `warehouse` (`warehouse_load.status`): `{"configured": false}` where it does not load (locally), else `path`
+    (`startup` or `store`), `handoff` (why reconciliation's last hand-off started no load: `reason` one of record
+    unknown, older than handed, already done, no snapshot, load running, backing off, error; `snapshot`; `since`;
+    `error` class), `last` (`status`, `detail`, `commit`, `key`, `at`), `running` and `retry`; details are our own
+    messages rebuilt from their numbers or an exception's class with a fixed phrase, never connection details. The
+    staleness check reports a warehouse that has not loaded the published commit an hour after publication (site). Since store step 4 the publishing job
     also writes each publication's snapshot to the store (`warehouse_sha256` in the pointer), which reconciliation
     hands to the same load (`apply_published`): with a store, reconciliation chooses the newer by commit depth of the
     published and the shipped snapshot (the startup thread is deferred), only while the blob record is known. A load

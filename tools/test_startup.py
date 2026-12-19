@@ -208,6 +208,26 @@ class Unavailable(unittest.TestCase):
         self.assertEqual(self.client.get('/robots933456.txt').status_code, 200)
         self.assertEqual(self.client.get('/static/css/style.css').status_code, 200)
 
+    def test_the_version_reports_the_warehouse_load_without_connection_details(self):
+        from app import warehouse_load as WL
+        self.assertEqual(self.client.get('/api/version').get_json()['warehouse'], {'configured': False})   # local
+        saved = dict(WL._settings), WL._view
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(setattr, WL, '_view', saved[1])
+        secret = ('Server=tcp:secret-server.database.windows.net;Database=secretdb;Uid=secretuser;Pwd=hunter2 '
+                  'https://acct.blob.core.windows.net/store?sv=2024&sig=SECRETSIG')
+        WL._settings['url'] = f'mssql+pyodbc://secretuser:hunter2@secret-server/secretdb?{secret}'
+        WL._note(path='store')
+        WL._record_outcome('failed', f'OperationalError: {secret}', Path(self.id()), 'deployed s1')
+        WL.note_handoff('error', 'published', error=secret)
+        r = self.client.get('/api/version')
+        self.assertEqual(r.status_code, 200)
+        wh = r.get_json()['warehouse']
+        self.assertEqual((wh['configured'], wh['path'], wh['last']['status'], wh['last']['detail'], wh['last']['key']),
+                         (True, 'store', 'failed', 'OperationalError: the load failed', 'deployed s1'))
+        for word in ('secret', 'hunter2', 'SECRETSIG', 'blob.core', 'Uid', 'mssql'):
+            self.assertNotIn(word, r.get_data(as_text=True))
+
     def test_a_failed_rebuild_says_so_without_retry_after(self):
         startup.state['status'] = 'failed'
         r = self.client.get('/library')

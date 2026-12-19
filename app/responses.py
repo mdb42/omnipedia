@@ -197,10 +197,19 @@ def _store_status():
     return None if reconcile.state['status'] == 'off' else reconcile.status()
 
 
+def _warehouse_status():
+    from app import warehouse_load
+    try:
+        return warehouse_load.status()
+    except Exception:   # noqa: BLE001 - the deploy job's check must answer whatever happens here
+        return {'configured': None}
+
+
 @app.route('/api/version')
 def version():
     """Which commit the site runs. The deploy job reads it to skip deploys that change nothing the site
-    serves (tools/deploy_needed.py); it also answers "is my change live yet?"."""
+    serves (tools/deploy_needed.py); it also answers "is my change live yet?". `warehouse` is this process's
+    warehouse load (app/warehouse_load.py, status)."""
     from app.site import site
     s = site()
     ids = s.identities if s else {}
@@ -208,7 +217,8 @@ def version():
     return jsonify({'commit': COMMIT, 'content_state': ids.get('content_state'),
                     'build_identity': ids.get('build_identity'), 'generation': s.generation if s else None,
                     'suppression': s.suppression.version if s and s.suppression else None,
-                    'startup': state['status'], 'store': _store_status()})
+                    'startup': state['status'], 'store': _store_status(),
+                    'warehouse': _warehouse_status()})
 
 
 def _wants_json():
