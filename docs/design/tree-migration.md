@@ -124,8 +124,8 @@ directly, units, or both, and a unit may hold units (tested on a fixture tree in
 unit until the planned Artificial Intelligence collection takes it, and its lock entry was dropped
 (`update_page_lock.py --forget`). The edited pages have predecessor entries like the rest. (2026-12-19, after release 3: Data Science was split by subject and the walkthrough is a unit of the new Artificial Intelligence collection; the edits fall outside the verified range and need no predecessor entries.)
 
-**Operating the merge (release 3).** The warehouse keeps no commit-depth watermark (Codex, #376, finding 3): while old
-and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
+**Operating the merge (release 3).** The warehouse kept no commit-depth watermark (Codex, #376, finding 3) when release 3
+merged; plan row 6a adds one (below). Without it, while old and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
 then load its own pre-migration snapshot under the new version after the new worker's load, restoring the old layout.
 So no redaction is made from the merge until the steps below are done:
 1. Before merging, confirm the suppression version is settled: `/api/version` reports `suppression` 0, unchanged, and
@@ -137,9 +137,24 @@ So no redaction is made from the merge until the steps below are done:
 4. If it is not, reload the merged commit by hand (`python tools/db/load.py` from a checkout of main at that commit)
    and check `meta.[load]` again. Only then lift the freeze.
 
-A database-side watermark is planned (`docs/plan.md`, 3.1). Changes to
-`app/content/.mechanical-commits` reach the site only through the deploy they trigger (the dates and revision counts
-are written at deploy, `app/lastmod.py`, and are not part of the content state), not through the store.
+**The watermark (plan row 6a, migration 0010).** Each load records its commit's first-parent depth on main in
+`meta.[load].commit_depth` (the snapshot header's `commit_depth`, else the published pointer's or the deploy's
+`.commit-depth`; unknown for a commit not on main's first-parent line). Under the load lock, before anything is recorded,
+and again in the reconciling transaction once the write lock is held, a load of a commit with a smaller depth than the
+latest succeeded load that recorded one is refused (`older than loaded` in `/api/version`'s `warehouse.last`), as is
+one at the same depth with a different commit or of unknown depth (`not comparable`: on first-parent main every commit
+has its own depth, so one of the two is off main or history was rewritten, and the database keeps what it has). A
+refusal is final for its key and writes no row, so it is no failed attempt; the same commit under a newer suppression
+version still loads. Going back is explicit: `tools/db/load.py --commit <sha> --allow-rollback` (or
+`--from-snapshot FILE --allow-rollback`), whose load becomes the watermark. Below 0010 the loader checks and records
+nothing, as before, so the code deploys first; `load.py --backfill-depth` fills the depth of earlier loads from git. The
+freeze above protects against old workers, which never check: it lifts once every worker runs this code with 0010
+applied.
+
+Changes to `app/content/.mechanical-commits` reach the site through the store too (row 6a): the manifest's content
+state includes its digest (`mechanical_commits`), the publisher uploads it with the dates and revision counts it shapes
+(computed where the history is, `app/lastmod.py`), a materialized tree is checked against it, and a change to it alone
+no longer deploys (`tools/deploy_needed.py`).
 
 **Section in the APIs.** `section=wiki`, `library` and `research` are all accepted by `/search`, `/api/search` and MCP
 `search` and mean everything. The JSON keeps `section` (always `library`); the OpenAPI enum keeps the old values,

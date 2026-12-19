@@ -212,7 +212,8 @@ class DeployNeeded(unittest.TestCase):
 
     def test_published_content_skips_the_deploy_only_while_the_store_is_live(self):
         content = ['app/content/wiki/a.md', 'app/content/library/b.md', 'app/content/pages.lock.json',
-                   'app/content/bibliography/ids.lock.json', 'app/content/suppressed.json', 'docs/review-ledger.tsv']
+                   'app/content/bibliography/ids.lock.json', 'app/content/suppressed.json', 'docs/review-ledger.tsv',
+                   'app/content/.mechanical-commits']
         self.assertEqual(deploy_needed.needs_deploy(content, store_live=True), [])
         self.assertEqual(deploy_needed.needs_deploy(content), content)
         for deployed in ('app/content/COMPATIBILITY', 'app/static/wiki/a/fig.svg', 'app/routes.py',

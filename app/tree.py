@@ -2,7 +2,7 @@
 
 A **tree** is a directory laid out like this repository's content: `app/content/{wiki,library}/*.md`, the page lock,
 the bibliography's lock, overrides and enrichment, the suppression record, `COMPATIBILITY`, the git dates and revision
-counts, and `docs/review-ledger.tsv` and `docs/review-passes.tsv`. The repository's own working tree is one
+counts with the list of mechanical commits they leave out, and `docs/review-ledger.tsv` and `docs/review-passes.tsv`. The repository's own working tree is one
 (REPO: the file provider). With the blob provider, an instance materializes each published manifest into a tree of
 its own (app/blob_provider.py) and builds from that, so a new content state never changes the files the serving
 generation was built from.
@@ -80,6 +80,11 @@ class Tree:
     @property
     def revisions(self):
         return self.content / '.revisions.json'
+
+    @property
+    def mechanical(self):
+        """The commits the dates and revision counts leave out (app/lastmod.py, MECHANICAL)."""
+        return self.content / '.mechanical-commits'
 
     @property
     def ledger(self):
