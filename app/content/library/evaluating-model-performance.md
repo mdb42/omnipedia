@@ -1,9 +1,9 @@
 ---
 title: Evaluating Model Performance
-summary: The Data Science unit on judging a model by data it has not seen. The bias-variance decomposition of expected error, the measures for classifiers and the loss functions for probabilities and for numerical predictions, the division of data into training, validation and test sets, cross-validation and the bootstrap as resampling estimates of prediction error, and the choice among candidate models by penalized criteria and by cross-validation, worked on a diabetes study and breast cancer biopsies with seeded experiments.
+summary: The Machine Learning unit on judging a model by data it has not seen. The bias-variance decomposition of expected error, the measures for classifiers and the loss functions for probabilities and for numerical predictions, the division of data into training, validation and test sets, cross-validation and the bootstrap as resampling estimates of prediction error, and the choice among candidate models by penalized criteria and by cross-validation, worked on a diabetes study and breast cancer biopsies with seeded experiments.
 tags: data science, model evaluation, model assessment, model selection, bias-variance tradeoff, cross-validation, bootstrap, loss functions, classification metrics
 type: topic
-parent: data-science
+parent: machine-learning
 ---
 
 A model is only as good as the evidence that it works on data it has not seen. A fitted model looks better on the cases it was fitted to than it will on the next case, and the gap grows with its flexibility. This unit is about measuring that gap and acting on it: what the expected error of a prediction consists of, how to score classifiers and regression models, how to divide data so that a score is honest, how resampling estimates error when data are scarce, and how to choose among candidate models without rewarding complexity for its own sake.

@@ -170,7 +170,7 @@ Out of fold, with the same meta model (non-negative weights and an intercept, wh
 
 ## Where it leads
 
-Stacking learns how to combine models of different kinds by fitting a meta model to their predictions, and the predictions must be out of fold, or the most flexible member takes all the weight. Non-negative weights keep the meta model stable, and Breiman's condition says exactly when the best single model cannot be improved on. On these data the gains were real on a simulated problem where the members were good at different things, and absent where one linear model already captured what 442 patients could show. This closes the unit; [[ensemble-techniques|Ensemble Techniques]] lists where the rest of the site takes these methods further, and the next section of the collection, Artificial Intelligence, opens with [[introduction-to-artificial-intelligence|Introduction to Artificial Intelligence]].
+Stacking learns how to combine models of different kinds by fitting a meta model to their predictions, and the predictions must be out of fold, or the most flexible member takes all the weight. Non-negative weights keep the meta model stable, and Breiman's condition says exactly when the best single model cannot be improved on. On these data the gains were real on a simulated problem where the members were good at different things, and absent where one linear model already captured what 442 patients could show. This closes the unit; [[ensemble-techniques|Ensemble Techniques]] lists where the rest of the site takes these methods further, and the [[artificial-intelligence|Artificial Intelligence]] collection opens with [[introduction-to-artificial-intelligence|Introduction to Artificial Intelligence]].
 
 ## In Python
 

@@ -3,7 +3,7 @@ title: Statistics
 summary: A collection on statistics, from descriptive statistics, probability and the classical tests through likelihood, Bayesian inference and linear models to resampling, model choice, information theory and learning theory, with every result proved or cited.
 tags: statistics, probability, inference, information theory, model evaluation
 type: topic
-order: 4
+order: 3
 ---
 
 Statistics is the study of what data can and cannot tell us: how to summarize observations, how to estimate a quantity that was not observed directly, and how sure that estimate deserves to be. This collection gathers the site's statistics in one map. Its base is the applied course in biostatistics that I took as MTH 645, whose twelve units are complete. Around that base the collection adds the mathematics the course took as given, the chapters of its textbook that the course did not reach, and the parts of statistics that the rest of this site uses most: likelihood, information theory and the evaluation of models.
@@ -26,6 +26,13 @@ These twelve units follow Pagano, Gauvreau and Mattie, *Principles of Biostatist
 - [[analysis-of-variance|Analysis of Variance]]: one-way and two-way analysis of variance and multiple comparisons.
 - [[nonparametric-methods|Nonparametric Methods]]: the sign, signed-rank, rank-sum and Kruskal–Wallis tests.
 - [[inference-on-proportions|Inference on Proportions]]: intervals and tests for one proportion and comparisons of two.
+
+## The applied core in code
+
+The same methods as working code in Python, with the library defaults that change an answer and simulations that check each method against a population whose answers are known. These units link to the rest of the collection for definitions and proofs.
+
+- [[probability-and-statistics-in-practice|Probability and Statistics in Practice]]: how data are collected and sampled, summaries in pandas, the rules of probability and the named distributions in SciPy, and intervals and tests for proportions and means, on NHANES 2017-2018 adults.
+- [[regression-in-practice|Regression in Practice]]: the least-squares line and its link to correlation, the assumptions behind its standard errors, multiple regression with polynomial terms and interactions, and logistic regression, on a diabetes study of 442 patients and the 23 shuttle flights before the Challenger accident.
 
 ## Mathematical statistics
 
@@ -56,7 +63,7 @@ Methods that replace a formula with computation, and the theory of choosing amon
 
 ## Statistics for machine learning
 
-Where the rest of the site draws on statistics: the language model pages, the [[data-science|Data Science]] collection and the information retrieval course.
+Where the rest of the site draws on statistics: the language model pages and the [[machine-learning|Machine Learning]], [[artificial-intelligence|Artificial Intelligence]] and [[information-retrieval|Information Retrieval]] collections.
 
 - [[information-theory|Information Theory]]: entropy, cross-entropy and Kullback–Leibler divergence, mutual information, perplexity and source coding, and maximum entropy distributions.
 - [[statistics-of-model-evaluation|Statistics of Model Evaluation]]: standard errors for benchmark scores, clustered questions, paired comparisons of models, power, calibration and proper scoring rules, rare events, language models as judges, prediction-powered inference, and pass@k.
@@ -67,4 +74,4 @@ With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen un
 
 ## Related collections
 
-The [[data-science|Data Science]] collection treats regression, logistic regression, the bootstrap, cross-validation and model selection as working methods with code. The units here are the theory beneath those articles and link to them where the two meet.
+The [[machine-learning|Machine Learning]] collection treats the bootstrap, cross-validation and model selection as working methods with code, and the [[data-science|Data Science]] collection covers preparing and exploring data. The theory units here lie beneath those articles and link to them where the two meet.

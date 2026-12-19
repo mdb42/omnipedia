@@ -3,7 +3,7 @@ title: Information Retrieval
 summary: A collection on information retrieval, from Boolean and ranked retrieval, indexing, evaluation, classification and topic models to embeddings, vector search, neural ranking, retrieval-augmented generation, and memory and long context for language models.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
-order: 5
+order: 7
 ---
 
 Information retrieval is the study of finding, in a large collection, the items that answer a need for information. The course I took as CSC 790 covered its classical core in ten units: Boolean and ranked retrieval, indexing, the vector space and probabilistic models, evaluation, classification, clustering, web crawling and topic models. This collection continues from where the course stopped. Its direction is set by one purpose: storing and retrieving information for language models, which need text represented so that meaning can be matched, a way to search those representations quickly, a way to rank a short list precisely, and a way to hand what was found to the model and check what the model did with it.

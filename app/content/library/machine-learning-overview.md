@@ -1,8 +1,8 @@
 ---
-title: Machine Learning
-summary: An overview of learning from data as one part of artificial intelligence. Mitchell's task, performance and experience, models, parameters and loss functions, the supervised, unsupervised and reinforcement settings with self-supervision between them, generalization as the central problem with the collection's own worked results as evidence, reinforcement learning on Sutton and Barto's 10-armed bandit rerun in 30 seeded runs, how methods are chosen, and where each idea is worked in full elsewhere on the site. Worked problems on the best possible reward, the cost of a fixed exploration rate and when the cautious explorer overtakes.
+title: An Overview of Machine Learning
+summary: An overview of learning from data as one part of artificial intelligence. Mitchell's task, performance and experience, models, parameters and loss functions, the supervised, unsupervised and reinforcement settings with self-supervision between them, generalization as the central problem with the library's own worked results as evidence, reinforcement learning on Sutton and Barto's 10-armed bandit rerun in 30 seeded runs, how methods are chosen, and where each idea is worked in full elsewhere on the site. Worked problems on the best possible reward, the cost of a fixed exploration rate and when the cautious explorer overtakes.
 tags: data science, machine learning, supervised learning, unsupervised learning, reinforcement learning, generalization
-parent: artificial-intelligence-in-data-science
+parent: artificial-intelligence
 ---
 
 A program learns if its performance $P$ at a task $T$ improves with experience $E$ (Mitchell, 1997); in practice, a model's parameters are fitted by minimizing a loss. Supervised learning gets inputs with answers, unsupervised learning inputs only, and reinforcement learning rewards for its own actions. The central problem is generalization: training error underestimates error on new cases, and leakage can make cross-validation report 1.3% error for a classifier whose true error is 50%. On Sutton and Barto's 10-armed testbed (30 seeded runs of 100 problems, steps 901 to 1,000), the $\varepsilon = 0.1$ agent earns a median reward of 1.355 and picks the best arm 79.2% of the time, against 1.007 and 36.0% for the greedy agent. Over 10,000 steps $\varepsilon = 0.01$ overtakes it, for good from step 1,501.
@@ -11,7 +11,7 @@ A bank wants to flag fraudulent card transactions. One way to build the flag is 
 
 Tom Mitchell's textbook makes that idea precise with three ingredients: a program learns from experience $E$ with respect to a class of tasks $T$ and a performance measure $P$ if its performance at tasks in $T$, as measured by $P$, improves with experience $E$ (Mitchell, 1997, §1.1). For the bank, $T$ is classifying transactions, $P$ might be the share of fraud caught at a fixed rate of false alarms, and $E$ is the archive of investigated cases. The definition is deliberately broad. It covers a regression fitted to a spreadsheet, a spam filter, and a language model trained on a large share of the public web, and it says nothing about method. What it does insist on is the measure: a claim that a program has learned is a claim that $P$ went up, and checking it requires measuring $P$ on cases that played no part in the learning.
 
-This article is an overview of the field as the rest of this collection develops it. It places [[introduction-to-artificial-intelligence|artificial intelligence]], machine learning and deep learning in relation to one another, describes the three standard settings, and spends most of its length on the two ideas that every method shares: fitting by minimizing a loss, and the gap between fitting and generalizing. Reinforcement learning, which the collection does not otherwise cover, gets a worked example.
+This article is an overview of the field as the rest of the library develops it. It places [[introduction-to-artificial-intelligence|artificial intelligence]], machine learning and deep learning in relation to one another, describes the three standard settings, and spends most of its length on the two ideas that every method shares: fitting by minimizing a loss, and the gap between fitting and generalizing. Reinforcement learning, which the [[machine-learning|Machine Learning]] collection does not cover, gets a worked example.
 
 ## Models, parameters and loss
 
@@ -25,7 +25,7 @@ Settings that the learner does not fit, such as the number of neighbors in [[k-n
 
 The kind of experience $E$ the program receives divides the field into three standard settings.
 
-| Setting | What the learner is given | What it produces | Worked in this collection |
+| Setting | What the learner is given | What it produces | Worked in the library |
 |---|---|---|---|
 | Supervised | inputs paired with the correct output | a function from inputs to outputs | [[introduction-to-supervised-learning|Introduction to Supervised Learning]] and its articles; regression, trees, ensembles, neural networks |
 | Unsupervised | inputs only | a description of structure: groups, dense regions, a few underlying dimensions | [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]] and its articles |
@@ -43,7 +43,7 @@ The three are not exhaustive. **Semi-supervised** learning has responses for onl
 
 Fitting the training data is easy to do too well. A [[k-nearest-neighbors|1-nearest-neighbor]] classifier makes no errors on its own training set, because every training case is its own nearest neighbor, and a deep enough [[introduction-to-decision-trees|decision tree]] can do the same. What matters is the error on new cases from the same source, the **generalization error** or test error, and the training error is a biased estimate of it. The [[bias-variance-tradeoff|bias-variance tradeoff]] derives why: a flexible model fits the noise in its particular training set as well as the signal, and the noise does not recur.
 
-The worked results elsewhere in this collection show how large and how varied the effect is.
+The worked results elsewhere in the library show how large and how varied the effect is.
 
 - On a simulated problem with known answer, the Bayes classifier itself misclassifies 18.5% of a training sample of 200 cases ([[introduction-to-supervised-learning|Introduction to Supervised Learning]]). Any classifier that does much better than that on its training data is fitting noise.
 - A network with 73,985 parameters, trained on 341 tumors for 1,000 epochs, overfits in its predicted probabilities while its accuracy hardly changes: the median test log loss is 0.143 at the end of training against 0.084 with the weights from the epoch of lowest validation loss, while test accuracy moves from 0.974 to 0.965 ([[multilayer-perceptron|The Multilayer Perceptron]]). Which measure is watched decides whether overfitting is seen at all.
@@ -80,7 +80,7 @@ General reinforcement learning adds situations, called **states**, that change i
 
 ## Choosing a method
 
-No method is best for every problem. The Academics section's [[no-free-lunch-theorems|No Free Lunch Theorems]] state that idea formally for search and optimization, and the experience of this collection agrees with it in practice. Logistic regression matches a neural network on the nearly linear breast cancer data and loses to it on two interleaved crescents ([[multilayer-perceptron|The Multilayer Perceptron]]); trees handle mixed numbers and categories with no scaling, but a single tree is unstable; nearest neighbors needs no training but a great deal of memory and careful scaling.
+No method is best for every problem. The Academics section's [[no-free-lunch-theorems|No Free Lunch Theorems]] state that idea formally for search and optimization, and the experience of the Machine Learning collection agrees with it in practice. Logistic regression matches a neural network on the nearly linear breast cancer data and loses to it on two interleaved crescents ([[multilayer-perceptron|The Multilayer Perceptron]]); trees handle mixed numbers and categories with no scaling, but a single tree is unstable; nearest neighbors needs no training but a great deal of memory and careful scaling.
 
 James et al. (2021, §10.6) give a sensible default. Simpler tools that perform as well as complex ones "are likely to be easier to fit and understand, and potentially less fragile", so it makes sense to try them as well and choose on the balance of performance and complexity; deep learning is "an attractive choice when the sample size of the training set is extremely large, and when interpretability of the model is not a high priority". Images, sound and text are the clearest cases, because specialized network architectures can exploit their structure, as the [[computer-vision|vision]] and [[natural-language-processing|language]] articles show. For a table of a few thousand rows and a dozen columns, a [[random-forests|random forest]] or [[boosting|boosted trees]] are hard to beat, and a [[logistic-regression|logistic regression]] is hard to beat for being understood.
 
@@ -115,7 +115,7 @@ by numerical integration (error below $10^{-9}$). A simulation of a million prob
 
 ## Where it leads
 
-The supervised and unsupervised settings are developed in this collection's own units, and the theory of when a training error can be trusted is in the Statistics unit [[statistical-learning-theory|Statistical Learning Theory]]. Reinforcement learning beyond the bandit has no articles of its own yet; Markov decision processes build on [[markov-chains|Markov Chains and Stationary Distributions]], and the evolutionary course's [[neuroevolution|Neuroevolution]] trains policies without gradients. The next articles of this unit apply learning to images in [[computer-vision|Computer Vision]] and to text in [[natural-language-processing|Natural Language Processing]].
+The supervised and unsupervised settings are developed in the Machine Learning collection, and the theory of when a training error can be trusted is in the Statistics unit [[statistical-learning-theory|Statistical Learning Theory]]. Reinforcement learning beyond the bandit has no articles of its own yet; Markov decision processes build on [[markov-chains|Markov Chains and Stationary Distributions]], and the evolutionary course's [[neuroevolution|Neuroevolution]] trains policies without gradients. [[computer-vision|Computer Vision]] applies learning to images and [[natural-language-processing|Natural Language Processing]] to text.
 
 ## In Python
 

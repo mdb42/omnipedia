@@ -3,7 +3,7 @@ title: Evolutionary Computation
 summary: A collection on programs inspired by biological evolution, from a single hill climber to populations, genetic algorithms, multiple objectives, evolved programs and evolved neural networks, evolution strategies and recent applications.
 tags: evolutionary computation, genetic algorithms, optimization, artificial life
 type: topic
-order: 7
+order: 9
 ---
 
 Evolutionary computation is the study of programs inspired by biological evolution: genetic algorithms and their use in search and optimization, the representation of a problem, the variation operators and the control of a run, and artificial life and evolutionary robotics.

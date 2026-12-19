@@ -2,7 +2,7 @@
 title: Subqueries
 summary: Queries inside queries. Scalar subqueries, and SQLite's habit of quietly using the first row when a scalar subquery returns 427; IN and EXISTS and the joins they are equivalent to, which count 1,210 statin users where a plain join counts 1,217; NOT IN against NOT EXISTS when the subquery holds a NULL, a difference of 0 drugs against 475; correlated subqueries and their rewrites as a window function and a join; derived tables and common table expressions; and recursive common table expressions, used here to generate the empty bins of a histogram. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, subqueries, correlated subquery, EXISTS, NOT EXISTS, NOT IN, common table expressions, WITH, recursive CTE, semi-join, anti-join, SQLite, NHANES
-parent: sql-for-data-science
+parent: databases
 ---
 
 On the NHANES 2017-2018 database in SQLite 3.49.1, a scalar subquery that returns several rows silently yields its first row in SQLite (one of 427 people aged 80) and an error in PostgreSQL. `IN` and `EXISTS` are semi-joins: both count 1,210 statin users where a plain join counts 1,217 rows. `NOT IN` against a subquery that holds a NULL returns 0 drugs where `NOT EXISTS` returns 475; they agree when both columns are `NOT NULL`, and `NOT EXISTS` is the safe anti-join. A correlated subquery, its window-function rewrite and a grouped join all count 2,368 adults above their group mean, but differ when a grouping key is NULL (2,159 against 2,284 by education). Recursive common table expressions generate unstored rows, such as empty histogram bins.

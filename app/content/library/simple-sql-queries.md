@@ -2,7 +2,7 @@
 title: Simple SQL Queries
 summary: Reading one table with SELECT, FROM and WHERE. Columns and computed expressions, with body mass index recomputed in SQL for 8,005 people; integer division and the order in which operators bind, where moving one pair of parentheses changes a count from 3,831 to 2,742; NULL and SQL's three-valued logic, which makes a condition and its negation together miss 1,231 people; how SQLite compares numbers with text and treats double quotes, and what the other dialects do; and the declarative nature of a query, shown by the same query running with two different plans. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, SELECT, WHERE, operators, operator precedence, NULL, three-valued logic, SQLite, PostgreSQL, query plan, NHANES
-parent: sql-for-data-science
+parent: databases
 ---
 
 A query reads one table with `FROM`, keeps the rows whose `WHERE` condition is true (not false, not NULL) and computes columns in `SELECT`: a computed body mass index, rounded to one decimal, matches the published one for all 8,005 NHANES 2017-2018 people measured. Integers divide by truncation in SQLite, PostgreSQL and SQL Server (`7 / 2` is 3) but not in MySQL. `AND` binds before `OR`: moving one pair of parentheses changes a count from 3,831 to 2,742, a difference of exactly the 1,089 men aged 60 and over. Any comparison with NULL is unknown, so a condition and its negation together miss the 1,231 people with no income ratio; `IS NULL` finds them. An index changes the plan, not the rows returned.

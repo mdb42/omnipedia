@@ -93,7 +93,9 @@ jobs:
           assert c.get('/api/search').status_code == 400
           for old, new in [('/wiki', '/library'), ('/wiki/', '/library'), ('/research', '/library'), ('/academics', '/library'),
                            ('/wiki/pagerank?x=1', '/library/pagerank?x=1'), ('/research/anthropic-research-library', '/library/anthropic-research'),
-                           ('/library/applied-statistics', '/library/statistics'), ('/academics/eng-684', '/library')]:
+                           ('/library/applied-statistics', '/library/statistics'), ('/academics/eng-684', '/library'),
+                           ('/library/sql-for-data-science', '/library/databases'),
+                           ('/library/artificial-intelligence-in-data-science', '/library/artificial-intelligence')]:
               for r in (c.get(old), c.head(old)):
                   assert r.status_code == 301 and r.location.endswith(new), (old, r.status_code, r.location)
                   assert c.get(r.location).status_code == 200, (old, r.location)   # one hop
