@@ -100,15 +100,36 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
 3. Structure only, by a script that refuses if the suppression gate fails: `topic:` to `parent:`; course topic pages
    get `parent: <collection>` and lose `course:`; the new collection pages (short, from the outlines' own
    descriptions; uids from `update_page_lock.py`); the two prose links to `/academics/...` pointed at collections.
+4. After the review (Codex, #376): `app/content/hash-predecessors.json` records, for each page the structure commit
+   rewrote, its new source hash against the previous one (`migrate_tree.py --predecessors 33c99077 7d270b8b`; a
+   future run writes it itself). A page counts as redacted when its own hash or a predecessor is in the record: on
+   the site (410/503 and provenance), in the publisher's gate and its recheck, in the builder, and in the warehouse
+   loader's refusal and scrub. So a redaction of a page's text as it stood before the migration, recorded after the
+   structure commit, still holds. An ordinary edit records no predecessor: a fix commit still ends a redaction.
+
+**Operating the merge (release 3).** Make no redaction from the merge until the deploy is live on every instance and a
+warehouse load of the merged commit has succeeded. The warehouse keeps no commit-depth watermark (Codex, #376, finding
+3): while old and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new
+snapshot, may then load its own pre-migration snapshot under the new version after the new worker's load, restoring
+the old layout. Afterwards check `meta.[load]`: the latest `succeeded` row is the merged commit (or a later one),
+not an older commit. A database-side watermark is planned (`docs/plan.md`, 3.1). Changes to
+`app/content/.mechanical-commits` reach the site only through the deploy they trigger (the dates and revision counts
+are written at deploy, `app/lastmod.py`, and are not part of the content state), not through the store.
 
 **Section in the APIs.** `section=wiki`, `library` and `research` are all accepted by `/search`, `/api/search` and MCP
 `search` and mean everything. The JSON keeps `section` (always `library`); the OpenAPI enum keeps the old values,
 marked deprecated, and MCP's instructions and browse descriptions drop courses. `/api/browse/<course slug>` answers
 with the collection it became. Instant search drops its URL-prefix section filter; the search page's tabs go.
 
-**Search grouping** stays flat and one level, as today: a hit folds under its immediate parent landing page if that
-page is also a hit. A collection never folds into a unit. Expected-output fixtures (nested landings, cross-links,
-title matches) are checked on both the server and `search-core.js`.
+**Search grouping** keeps today's rule, flat and one level (`search.collection_members` and `group_hits`, mirrored by
+`groupHits` in `search-core.js`); only `topic:` is read as `parent:`. A landing page (`type: topic`) lists the
+non-landing pages it `[[links]]` to or that name it as their parent. A landing page that has at least one listed page
+on the same results page is not shown as a result of its own: it is attached ("in: <title>") to the highest-ranked of
+them, with the number of its other listed pages there. Landing pages are never listed by one another, so none folds
+under another and a collection never folds into a unit; a landing page whose title holds every query term stays an
+ordinary result. (Draft 4 said "a hit folds under its immediate parent landing page"; that described the intent
+loosely, and the rule above, unchanged, is what ships.) Expected-output fixtures (nested landings, cross-links, title
+matches) are checked on both the server and `search-core.js`.
 
 **Redirects** (computed from the request's generation, straight to the final URL, query string kept; GET and HEAD
 answer 301, and other methods are not routed, as today):

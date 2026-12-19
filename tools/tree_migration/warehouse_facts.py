@@ -6,7 +6,10 @@ after loading the new one, then compare the two files with --compare.
 
 Per page uid: slug, section, type, title, status, parent (topic_page_id's slug), course, content and review hashes,
 the revisions (commit, path, mechanical), the review state of review.page_review_status, and the counts of
-sections, passages, outgoing links and citations. Never point DB_URL at Azure.
+sections, passages, outgoing links and citations. Per ledger row (review.ledger, keyed by its line in the ledger and
+checked against its text): the page uid it resolves to, the reviewed revision as a stable identity (the revision's
+page uid and commit, never its id), how it was matched, and the reviewed content and review hashes (Codex review of
+#376, finding 8). Never point DB_URL at Azure.
 """
 import argparse
 import json
@@ -27,6 +30,19 @@ Q_REVISIONS = """
 SELECT CONVERT(varchar(36), p.page_uid) AS uid, r.git_commit_sha, r.source_path, r.mechanical
 FROM content.page_revision AS r JOIN content.page AS p ON p.page_id = r.page_id
 ORDER BY r.committed_at, r.revision_id
+"""
+Q_LEDGER = """
+SELECT l.source_line, CONVERT(varchar(64), HASHBYTES('SHA2_256', l.row_text), 2) AS row_sha256, l.page_slug,
+       l.pass_name, CONVERT(varchar(10), l.review_date, 23) AS review_date, CONVERT(varchar(36), p.page_uid) AS uid,
+       CONVERT(varchar(36), rp.page_uid) AS revision_uid, r.git_commit_sha AS revision_commit,
+       r.mechanical AS revision_mechanical, l.revision_match,
+       CONVERT(varchar(64), l.reviewed_content_sha256, 2) AS reviewed_content_sha256,
+       CONVERT(varchar(64), l.reviewed_review_sha256, 2) AS reviewed_review_sha256,
+       CONVERT(varchar(64), r.review_sha256, 2) AS revision_review_sha256
+FROM review.ledger AS l
+LEFT JOIN content.page AS p ON p.page_id = l.page_id
+LEFT JOIN content.page_revision AS r ON r.revision_id = l.reviewed_revision_id
+LEFT JOIN content.page AS rp ON rp.page_id = r.page_id
 """
 COUNTS = {
     'sections': 'SELECT CONVERT(varchar(36), p.page_uid), COUNT(*) FROM content.section AS x '
@@ -58,17 +74,52 @@ def dump(out):
         for name, q in COUNTS.items():
             for uid, n in c.execute(text(q)):
                 pages[uid.lower()][name] = n
+        ledger = {str(r['source_line']): {k: (v.lower() if isinstance(v, str) and k.endswith(('uid', 'sha256')) else
+                                              bool(v) if k == 'revision_mechanical' and v is not None else v)
+                                          for k, v in r.items() if k != 'source_line'}
+                  for r in (dict(x._mapping) for x in c.execute(text(Q_LEDGER)))}
         loads = [dict(x._mapping) for x in c.execute(text(
             'SELECT load_id, git_sha, parser_version, status FROM meta.[load] ORDER BY load_id'))]
     eng.dispose()
     with open(out, 'w', encoding='utf-8') as f:
-        json.dump({'pages': pages, 'loads': loads}, f, indent=1, sort_keys=True, default=str)
-    print(f'{len(pages)} pages, {len(loads)} loads to {out}')
+        json.dump({'pages': pages, 'ledger': ledger, 'loads': loads}, f, indent=1, sort_keys=True, default=str)
+    print(f'{len(pages)} pages, {len(ledger)} ledger rows, {len(loads)} loads to {out}')
 
 
-def compare(before, after):
-    B = json.load(open(before, encoding='utf-8'))['pages']
-    A = json.load(open(after, encoding='utf-8'))['pages']
+LEDGER_FIELDS = ('uid', 'revision_match', 'reviewed_content_sha256', 'reviewed_review_sha256')
+
+
+def compare_ledger(B, A, mechanical, show):
+    """Per ledger row: the same page, the same reviewed revision (page uid and commit), the same match and reviewed
+    hashes. A row whose reviewed revision moved to a revision of a mechanical commit (the migration's) is listed
+    apart, allowed only when that revision has the same review hash as the row's reviewed review hash."""
+    print(f'## Ledger rows: {len(B)} before, {len(A)} after')
+    common = sorted(set(B) & set(A), key=int)
+    show('rows lost', sorted(set(B) - set(A), key=int))
+    show('rows added', sorted(set(A) - set(B), key=int))
+    show('row text changed', [k for k in common if B[k]['row_sha256'] != A[k]['row_sha256']])
+    for f in LEDGER_FIELDS:
+        show(f'{f} differs', [f'line {k} ({B[k]["page_slug"]}, {B[k]["pass_name"]}): {B[k][f]} -> {A[k][f]}'
+                              for k in common if B[k][f] != A[k][f]])
+    moved_ok, moved_bad = [], []
+    for k in common:
+        b, a = (B[k]['revision_uid'], B[k]['revision_commit']), (A[k]['revision_uid'], A[k]['revision_commit'])
+        if b == a:
+            continue
+        line = f'line {k} ({B[k]["page_slug"]}, {B[k]["pass_name"]}): {b[1] and b[1][:7]} -> {a[1] and a[1][:7]}'
+        same_review = (A[k]['revision_review_sha256'] is not None
+                       and A[k]['revision_review_sha256'] == A[k]['reviewed_review_sha256'])
+        (moved_ok if a[1] in mechanical and b[0] == a[0] and same_review else moved_bad).append(line)
+    show('REVIEWED REVISION CHANGED', moved_bad)
+    show('reviewed revision moved to an equivalent mechanical revision (same page, same review hash)', moved_ok)
+    print(f'- rows resolving to a revision, before and after: {sum(1 for k in B if B[k]["revision_commit"])}, '
+          f'{sum(1 for k in A if A[k]["revision_commit"])}')
+    print(f'- revision_match after: {dict(Counter(A[k]["revision_match"] for k in A))}')
+
+
+def compare(before, after, mechanical=()):
+    both = [json.load(open(x, encoding='utf-8')) for x in (before, after)]
+    B, A = both[0]['pages'], both[1]['pages']
     common = sorted(set(B) & set(A), key=lambda u: B[u]['slug'])
 
     def show(label, items, limit=30):
@@ -110,15 +161,21 @@ def compare(before, after):
     print(f'- revisions marked mechanical per page: {dict(sorted(marks.items()))}')
     paths = Counter(r[1].rsplit('/', 1)[0] for u in A for r in A[u]['revisions'][-1:])
     print(f'- latest revision path, by directory: {dict(paths)}')
+    if 'ledger' in both[0] and 'ledger' in both[1]:
+        compare_ledger(both[0]['ledger'], both[1]['ledger'], set(mechanical), show)
+    else:
+        print('## Ledger rows: not in both files (dumped before the ledger was added)')
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--out')
     ap.add_argument('--compare', nargs=2)
+    ap.add_argument('--mechanical', nargs='*', default=(),
+                    help='full ids of the commits whose revisions may take a review over unchanged (the migration)')
     args = ap.parse_args(argv)
     if args.compare:
-        compare(*args.compare)
+        compare(*args.compare, mechanical=args.mechanical)
     else:
         dump(args.out)
 

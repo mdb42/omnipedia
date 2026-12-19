@@ -171,3 +171,45 @@ unrelated page (`k-means`) is edited, so the site's own build and the published 
   here (it predates the migration); worth a refusal in a later PR.
 - Local test runs need `STORE` unset: `tools/test_reconcile.py`'s end-to-end test inherits the environment, and with
   `STORE=off` waits 15 minutes and fails. CI does not set it.
+
+## After the review (Codex, #376)
+
+Fixes in later commits on the PR (the three migration commits are unchanged):
+
+- **Explicit stores.** `STORE_DIR` or `STORE_SAS_URL` is read whatever `STORE` says (`blob_provider.explicit_store`), by
+  `tools/migrate_tree.py`'s gate and `tools/db/load.py`'s suppression record; the finding above ("Found during the
+  run", second item) is fixed. Tested: a redaction only in the blob record, with `STORE=off`, makes the migration
+  refuse (`tools/test_tree_rules.py`) and reaches the load's record (`tools/db/test_snapshot.py`).
+- **Hash predecessors.** `app/content/hash-predecessors.json` (889 entries, from
+  `migrate_tree.py --predecessors 33c99077 7d270b8b`) maps each rewritten page's new source hash to its hash before the
+  structure commit. A redaction of the pre-migration hash recorded after the structure commit: the publisher refuses
+  (`tools/test_blob_provider.py`, the publisher run, `unfixed_redactions` and the recheck), the site answers 410 for
+  the page (`tools/test_suppression.py`, a real build), and the warehouse refuses its text in the snapshot and hands
+  the predecessors to the load (`tools/db/test_snapshot.py`).
+- **Compatibility-1 commits** are no longer parsed from source by `load.py` (their `topic:`/`course:` placement would
+  be lost); snapshots already made still load.
+- **Allowlist additions (owner, 2026-12-18).** `statistics`: the sentence linking `statistical-learning-theory` moved
+  below the unit lists, so the twelve MTH 645 units are its first twelve children (asserted on
+  `/api/browse/statistics`, `tools/test_mcp.py`); the "Owner decision" in Navigation above is settled this way.
+  `statistics` and `information-retrieval`: the sentence that linked to the course page (the page itself since the
+  move) has no link and no course reference. Both pages' source and review hashes change (ordinary edits, no
+  predecessor recorded).
+- **Production build of the final head.** `python app/builder.py OUT` (895 pages, hybrid vectors reused but 4) and the
+  site started on it (`OMNIPEDIA_GENERATION=OUT`): startup `loaded`; `/`, `/library`, `/library/statistics`,
+  `/library/information-retrieval`, `/search?q=bm25` 200; `/wiki/pagerank` and `/academics/csc-790` one 301 each to
+  the right page.
+- **Warehouse, per ledger row** (`warehouse_facts.py`, now with the ledger; Codex finding 8). A fresh local database
+  (`omni_ledger`, migrations through 0009): the old tree loaded by `65cd3650`'s `load.py`, dumped; the final head
+  (`74fd9010`, with the edits above) loaded by this PR's `load.py`, dumped; compared by `source_line`, each row's text
+  checked by hash, the reviewed revision compared as (page uid, commit), never by id. All 3,577 rows kept with the
+  same text; for every row the page uid, `revision_match`, `reviewed_content_sha256` and `reviewed_review_sha256` are
+  unchanged; 3,561 rows resolve to a revision before and after. 1,100 rows' reviewed revision moves, all to the same
+  page's revision at the structure commit `7d270b8b`, whose review hash equals the row's reviewed review hash (the
+  loader takes the latest revision with the reviewed review hash, as release 2 designed); none moves anywhere else.
+  Review state, review counts and last review dates are unchanged on every page; the review hash changes on
+  `information-retrieval` and `statistics` only. The load took 25 minutes (SQL Server Express short of memory).
+  Whether a review should resolve to the latest non-mechanical revision instead is left for the `.mechanical-commits`
+  follow-up or later.
+- **Local test note.** `tools/db/test_load.py`'s `RealRepository.test_1_real_same_commit_twice` failed once because
+  new commits landed between its two loads of HEAD (2 pages changed); the small-repository classes pass (39 tests)
+  after their fixtures moved to `parent:`.

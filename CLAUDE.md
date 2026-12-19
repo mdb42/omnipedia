@@ -166,7 +166,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     unavailable). Tests: `tools/test_startup.py`.
   - Suppression (`app/suppression.py`, step 3d): a redaction suppresses an exact text by its source hash, listed in
     `app/content/suppressed.json` (`{"format": 1, "version": N, "hashes": [...]}`, hashes only; no file, nothing
-    suppressed; unreadable fails closed). Each generation records provenance (a page's own hash and those of every page
+    suppressed; unreadable fails closed). A mechanical rewrite records each page's previous source hash in
+    `app/content/hash-predecessors.json` (`tools/migrate_tree.py`); a redaction of a predecessor holds on the site, in the
+    publisher and in the warehouse. Each generation records provenance (a page's own hash and those of every page
     whose title it shows: links, backlinks, topic ancestors, members; `provenance.json`). A redacted page answers 410,
     pages whose provenance includes it 503,
     and while any is affected everything assembled from many pages (search, bibliography, listings, home, sitemap,
