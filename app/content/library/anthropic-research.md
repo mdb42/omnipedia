@@ -3,7 +3,7 @@ title: Anthropic Research
 summary: Reading notes on Anthropic's published research from December 2021 to November 2026, grouped into threads by research question, from Constitutional AI and interpretability to evaluations, agents and system cards, with the rest by year.
 tags: anthropic, alignment, constitutional ai, reading notes
 type: topic
-order: 6
+order: 2
 ---
 
 This collection holds reading notes on the research Anthropic has published, one note per paper or post. The source list is the set of items on Anthropic's research page (anthropic.com/research), collected for this library in May 2026: 125 items, the first dated 1 December 2021 ("A General Language Assistant as a Laboratory for Alignment") and the last dated 14 May 2026 ("2028: Two scenarios for global AI leadership"). The list is a snapshot. Anthropic has published more since, and items added later will be noted as such. The library also covers the system cards (earlier called model cards) that Anthropic publishes with each Claude release, from Claude 2 (July 2023) to Claude Opus 4.7 (April 2026). They are not on the research page and are listed in their own thread below.

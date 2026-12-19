@@ -3,9 +3,10 @@
     python tools/test_crawlers.py
 
 1. robots.txt: content pages allowed; search results, the API and bulk files disallowed (RFC 9309 matching).
-2. sitemap.xml: valid XML in the sitemaps.org namespace, every wiki and library page, the course pages,
-   only indexable bibliography works, well-formed dates, within the size limits.
-3. llms.txt: an H1, a blockquote summary and the API links.
+2. sitemap.xml: valid XML in the sitemaps.org namespace, every library page, only indexable bibliography works,
+   well-formed dates, within the size limits.
+3. llms.txt: an H1, a blockquote summary, every listed collection at its /library URL (and no unlisted one), no
+   old sections (Academics, Research, /wiki/), and the API links.
 4. The export builds locally (never uploads) with counts and checksums matching the site.
 """
 import gzip
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault('HOME_STATS_WAREHOUSE', '0')
 
-from app import app, bibliography as bib  # noqa: E402
+from app import app, assistant, bibliography as bib  # noqa: E402
 from app.routes import SITE, bibliography, wiki  # noqa: E402
 
 client = app.test_client()
@@ -64,9 +65,11 @@ def test_robots():
     rules = _rules(text)
     work = next(iter(bibliography.works))
     article = wiki.all()[0]['url']
-    for path in ['/', '/academics', '/academics/csc-790', '/wiki/', article, '/library', '/library/anthropic-research',
+    collection = next(a for a in assistant.collections(wiki) if a['listed'])['url']
+    for path in ['/', article, '/library', collection, '/library/anthropic-research', '/library/search-engines',
                  '/bibliography', f'/bibliography/{work}', '/stats', '/privacy', '/contact', '/llms.txt',
-                 '/openapi.json', '/sitemap.xml', '/static/css/style.css', '/wiki/search-engines']:
+                 '/openapi.json', '/sitemap.xml', '/static/css/style.css',
+                 '/wiki/search-engines', '/academics/csc-790']:   # the last two: old URLs, now redirects
         assert allowed(rules, path), path
     for path in ['/search', '/search?q=bm25', '/search-index.json?v=abc', '/api/search?q=x', '/api/page/pagerank',
                  '/api/work/x', '/bibliography.bib', '/bibliography?q=manning', '/bibliography?page=2',
@@ -110,6 +113,11 @@ def test_llms():
     text = '\n'.join(lines)
     for s in ('/api/search', '/api/page/', '/openapi.json', '## Bulk download', 'AI-generated', 'CC BY 4.0'):
         assert s in text, s
+    for a in assistant.collections(wiki):   # the one Library: its collections, each at /library/<slug>
+        assert a['url'] == f"/library/{a['slug']}", a['url']
+        assert (f"]({SITE}{a['url']})" in text) == a['listed'], a['slug']
+    for old in ('Academics', f'{SITE}/academics', f'{SITE}/wiki', f'{SITE}/research'):
+        assert old not in text, old
     print('llms.txt:', len(lines), 'lines')
 
 

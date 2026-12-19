@@ -3,7 +3,7 @@ title: Data Science
 summary: A collection on the practice of data science, from its history, lifecycle and ethics through Python and its libraries to wrangling, cleaning and exploring real public data before any model is fitted.
 tags: data science, Python, pandas, data wrangling, data visualization
 type: topic
-order: 1
+order: 4
 ---
 
 Data science is the practice of answering questions with data: collecting it, getting it into a usable shape, looking at it, building models that describe or predict it, and checking whether those models deserve to be believed. Most of its methods are older than the name. Least squares dates from the early nineteenth century, and logistic regression and the perceptron were both in use by the 1960s. What changed is the scale of the data and the cheapness of computation, which turned a statistician's toolkit into an everyday engineering activity and added the software and database skills needed to apply it.

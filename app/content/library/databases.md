@@ -3,7 +3,7 @@ title: Databases
 summary: A collection on relational databases and SQL, from Codd's relational model and normalization through queries, aggregates, joins and subqueries to running SQL from Python, worked on one SQLite database built from NHANES survey tables.
 tags: databases, SQL, relational database, SQLite, NULL, three-valued logic, joins, aggregate functions, subqueries, normalization, Python, NHANES
 type: topic
-order: 2
+order: 5
 ---
 
 Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. This collection teaches the relational model and the parts of SQL a data analyst uses most, from reading one table to combining several and running queries from Python. Its subject is not syntax alone. A query in SQL can be valid, run without error and return a plausible number that answers a different question from the one asked, and most such answers come from two sources: missing values, which SQL handles with a three-valued logic, and joins, which can multiply rows. The articles keep returning to both.

@@ -3,7 +3,7 @@ title: Statistics
 summary: A collection on statistics, from descriptive statistics, probability and the classical tests through likelihood, Bayesian inference and linear models to resampling, model choice, information theory and learning theory, with every result proved or cited.
 tags: statistics, probability, inference, information theory, model evaluation
 type: topic
-order: 3
+order: 9
 ---
 
 Statistics is the study of what data can and cannot tell us: how to summarize observations, how to estimate a quantity that was not observed directly, and how sure that estimate deserves to be. This collection gathers the site's statistics in one map. Its base is the applied course in biostatistics that I took as MTH 645, whose twelve units are complete. Around that base the collection adds the mathematics the course took as given, the chapters of its textbook that the course did not reach, and the parts of statistics that the rest of this site uses most: likelihood, information theory and the evaluation of models.

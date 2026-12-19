@@ -13,6 +13,7 @@ from xml.sax.saxutils import escape
 from flask import Response
 
 from app import app
+from app import assistant
 from app import bibliography as bib
 from app import lastmod
 from app.routes import SITE
@@ -116,9 +117,9 @@ def _llms(s):
     return '\n'.join([
         '# omnipedia.tech',
         '',
-        '> A personal research site: a library of collections on information retrieval, statistics, abstract '
-        'algebra, evolutionary computation, data science and language models; reading notes on machine learning '
-        'research, mostly papers from Anthropic; and a bibliography of every work the pages cite.',
+        '> A personal research site: one library of collections on mathematics, statistics, computing and AI '
+        '(listed below), among them reading notes on machine learning research, mostly papers from Anthropic; and a '
+        'bibliography of every work the pages cite.',
         '',
         'Some content is AI-generated. Each page\'s review status is tracked; coverage is on the statistics page. '
         'Every page lists its references; bibliography records say whether each work was verified against an '
@@ -129,11 +130,15 @@ def _llms(s):
         '',
         '## Content',
         '',
-        f'- [Library]({SITE}/library): {_count(s)} pages in collections, each collection a page listing its units '
-        'and articles in reading order',
+        f'- [Library]({SITE}/library): {_count(s)} pages in collections, each collection a page listing its '
+        'articles, directly or in units, in reading order; every page is at `/library/<slug>`',
         f'- [Bibliography]({SITE}/bibliography): every cited work, with the pages citing it',
         f'- [Statistics]({SITE}/stats): counts, review coverage and search evaluation',
         f'- [Sitemap]({SITE}/sitemap.xml): every page with its last-modified date',
+        '',
+        '## Collections',
+        '',
+        *(f"- [{a['title']}]({SITE}{a['url']}): {a['summary']}" for a in assistant.collections(s.wiki) if a['listed']),
         '',
         '## API',
         '',

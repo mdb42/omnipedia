@@ -715,9 +715,9 @@ OPENAPI = {
     'info': {
         'title': 'omnipedia.tech search',
         'version': '1.0.0',
-        'description': ('Search and read omnipedia.tech: a library of collections on information retrieval, '
-                        'statistics, abstract algebra, evolutionary computation, data science and language models, '
-                        'and reading notes on published AI research. Every result links to its page; '
+        'description': ('Search and read omnipedia.tech: one library of collections on mathematics, statistics, '
+                        'computing and AI (listed by /api/browse/site), among them reading notes on published AI '
+                        'research. Every result links to its page; '
                         'cite those links. The bibliography lists every work the pages cite, with the '
                         'pages citing each one.'),
     },
