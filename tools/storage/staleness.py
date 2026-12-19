@@ -11,6 +11,8 @@ unless one is open, which GitHub sends to the owner by email, and does not itsel
   MAX_AGE_S old (a failed or stopped publishing job, an expired SAS);
 - the site behind the pointer: the live content state differs from the published one more than MAX_AGE_S after it
   was published (a failing build, an incompatible state waiting for a deploy, the site not reading the store);
+- the warehouse behind the site: the site serves the published state, but its warehouse load (/api/version
+  `warehouse`) has not loaded the published commit MAX_AGE_S after publication (reported as a site problem);
 - a redaction not applied: the blob record's version is above the one the site reports, on two reads 90 s apart;
 - the SAS expires within RENEW_DAYS days (from its `se` field; the URL itself is never printed).
 A transient site status (behind, error, building) is read again RECHECK_S later before it counts.
@@ -116,7 +118,31 @@ def site_problems(ptr, version, now):
         out.append(f'site: it serves content state {str(version.get("content_state"))[:12]}, not the one published '
                    f'{(now - ptr["published_at"]) / 3600:.1f} h ago ({ptr["content_state"][:12]}, state '
                    f'{ptr["state_version"]})')
+    out += warehouse_problems(ptr, version, now)
     return out
+
+
+WAREHOUSE_DONE = ('loaded', 'already loaded')
+
+
+def warehouse_problems(ptr, version, now):
+    """The warehouse behind the site: the site serves the published content state, the pointer has a warehouse
+    snapshot published over MAX_AGE_S ago, and the site's load (/api/version `warehouse`, when configured) has not
+    loaded that commit. Reported in the site category."""
+    wh = version.get('warehouse')
+    if not isinstance(wh, dict) or wh.get('configured') is not True or ptr is None \
+            or not ptr.get('warehouse_sha256') or version.get('content_state') != ptr['content_state'] \
+            or not isinstance(ptr.get('published_at'), (int, float)) or now - ptr['published_at'] <= MAX_AGE_S:
+        return []
+    last = wh.get('last') if isinstance(wh.get('last'), dict) else {}
+    if last.get('commit') == ptr['git_commit'] and last.get('status') in WAREHOUSE_DONE:
+        return []
+    why = ', '.join(f'{k} {v}' for k, v in (
+        ('last load', f'{last.get("status")} of {str(last.get("commit"))[:12]} at {last.get("at")}' if last else None),
+        ('hand-off', (wh.get('handoff') or {}).get('reason')), ('running since', (wh.get('running') or {}).get('since')),
+        ('next attempt', (wh.get('retry') or {}).get('next_at'))) if v)
+    return [f'site: the warehouse has not loaded the published commit {ptr["git_commit"][:12]} '
+            f'{(now - ptr["published_at"]) / 3600:.1f} h after it was published ({why or "no load attempted"})']
 
 
 def main(argv=None, live=live, sleep=time.sleep):

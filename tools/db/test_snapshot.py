@@ -1004,6 +1004,130 @@ class Startup(unittest.TestCase):
             self.assertIsNone(WL.apply_published(self.path, 'k', now=now))      # final for this key
             self.assertIsNone(WL.busy_with())
 
+    def reset_view(self):
+        saved = dict(WL._settings), dict(WL._published), WL._view
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        self.addCleanup(setattr, WL, '_view', saved[2])
+        WL._settings.update(url=None, on_success=None, suppression=None)
+        WL._published.update(done=None, thread=None, retry=None, path=None)
+        WL._note(path=None, handoff=None, last=None, running=None, retry=None)
+
+    def test_status_of_published_loads(self):
+        """/api/version's `warehouse`: nothing but `configured` when this process does not load; then the last outcome
+        with its snapshot's commit, the retry, and why a hand-off started nothing."""
+        self.reset_view()
+        self.assertEqual(WL.status(), {'configured': False})
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('c' * 40, 'test parser', 9, rows), rows)
+        env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
+        self.assertIsNone(WL.start_from_settings(path=self.path, environ=env, defer=True))
+        self.assertEqual(WL.status(), {'configured': True, 'path': 'store', 'handoff': None, 'last': None,
+                                       'running': None, 'retry': None})
+        outcomes, clock = [('unreachable', 'OperationalError: whatever'), ('loaded', 'load 7: 3 pages, 1 changed, '
+                                                                          '0 retired in 12 s')], [1000.0]
+        key = ('ab' * 32, 2)
+        with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), \
+                mock.patch.object(WL, 'autoload', side_effect=lambda *a, **k: outcomes.pop(0)):
+            WL.apply_published(self.path, key, now=lambda: clock[0]).join()
+            st = WL.status()
+            self.assertEqual(st['last']['status'], 'unreachable')
+            self.assertEqual(st['last']['detail'], 'OperationalError: the database did not answer')
+            self.assertEqual((st['last']['commit'], st['last']['key']), ('c' * 40, 'abababababab s2'))
+            self.assertRegex(st['last']['at'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+            self.assertEqual(st['retry'], {'key': 'abababababab s2', 'next_at': '1970-01-01T00:17:10Z', 'delay_s': 30})
+            self.assertIsNone(st['running'])
+            self.assertIsNone(WL.apply_published(self.path, key, now=lambda: clock[0]))
+            self.assertEqual((WL.status()['handoff']['reason'], WL.status()['handoff']['snapshot']),
+                             ('backing off', 'published'))
+            clock[0] = 1031.0
+            WL.apply_published(self.path, key, now=lambda: clock[0]).join()
+        st = WL.status()
+        self.assertEqual((st['last']['status'], st['last']['detail'], st['retry'], st['handoff']),
+                         ('loaded', 'load 7: 3 pages, 1 changed, 0 retired in 12 s', None, None))
+        self.assertIsNone(WL.apply_published(self.path, key))
+        since = WL.status()['handoff']['since']
+        self.assertEqual(WL.status()['handoff']['reason'], 'already done')
+        WL.apply_published(self.path, key)
+        self.assertEqual(WL.status()['handoff']['since'], since)   # the same reason in a row keeps its time
+        json.dumps(WL.status())
+
+    def test_status_of_the_startup_thread(self):
+        self.reset_view()
+        WL._settings['url'] = 'x'
+        WL._note(path='startup')
+        seen = []
+
+        def auto(eng, path, on_success, **kw):
+            seen.append(dict(WL.status()['running'] or {}))
+            return ('waiting', 'the blob suppression record has not been read') if len(seen) == 1 else \
+                ('already loaded', None)
+        retries = []
+        with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), mock.patch.object(WL, 'autoload', auto):
+            WL._background('url', self.path, None, delays=(5,),
+                           sleep=lambda d: retries.append(WL.status()['retry']['delay_s']))
+        self.assertEqual([r.get('key') for r in seen], ['startup', 'startup'])
+        self.assertEqual(retries, [5])
+        st = WL.status()
+        self.assertEqual((st['last']['status'], st['last']['detail'], st['running'], st['retry']),
+                         ('already loaded', None, None, None))
+        with mock.patch.object(WL, 'make_engine', side_effect=RuntimeError('no driver')), \
+                self.assertLogs(WL.log, logging.WARNING):
+            WL._background('url', self.path, None, delays=())
+        self.assertEqual((WL.status()['last']['status'], WL.status()['last']['detail']),
+                         ('failed', 'RuntimeError: no database engine'))
+
+    def test_status_never_carries_connection_details(self):
+        """Exception text (a driver's message may name the server, database and user, or a SAS URL) never reaches
+        /api/version: only the exception's class and a fixed phrase."""
+        self.reset_view()
+        secret = ('Driver={ODBC Driver 18};Server=tcp:secret-server.database.windows.net,1433;Database=secretdb;'
+                  'Uid=secretuser;Pwd=hunter2; https://acct.blob.core.windows.net/store?sv=2024&sig=SECRETSIG')
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('c' * 40, 'test parser', 9, rows), rows)
+        WL._settings['url'] = 'mssql+pyodbc://secretuser:hunter2@secret-server/secretdb'
+
+        class Boom(Exception):
+            pass
+
+        class Engine:
+            def connect(self):
+                raise Boom(secret)
+
+            def dispose(self):
+                pass
+        checks = []
+        with mock.patch.object(WL, 'make_engine', return_value=Engine()), self.assertLogs(WL.log, logging.WARNING):
+            WL.apply_published(self.path, ('cd' * 32, 0)).join()   # the real autoload: the database "unreachable"
+        checks.append(WL.status())
+        self.assertEqual(checks[-1]['last']['detail'], 'Boom: the database did not answer')
+        WL._published.update(retry=None)
+        with mock.patch.object(WL, 'make_engine', side_effect=RuntimeError(secret)), \
+                self.assertLogs(WL.log, logging.WARNING):
+            WL.apply_published(self.path, ('cd' * 32, 0)).join()
+        checks.append(WL.status())
+        self.assertEqual(checks[-1]['last']['detail'], 'RuntimeError: no database engine')
+        WL.note_handoff('error', 'published', error=secret)   # not a class name: dropped
+        WL.note_handoff(secret)                               # not a reason: 'error'
+        checks.append(WL.status())
+        for status in ('failed', 'unreadable', 'unreachable', 'loaded', 'schema behind', 'gave up', 'waiting',
+                       'incompatible'):
+            for detail in (secret, f'OperationalError: {secret}', f'{secret}: x', 'load 1: ' + secret):
+                d = WL.safe_detail(status, detail)
+                checks.append(d)
+                self.assertLessEqual(len(d or ''), WL.DETAIL_MAX)
+        text = json.dumps(checks)
+        for word in ('secret', 'hunter2', 'SECRETSIG', 'blob.core', 'Uid', 'Server=', 'mssql'):
+            self.assertNotIn(word, text)
+        self.assertEqual(WL.safe_detail('schema behind', 'the database has migrations up to 0008, the snapshot '
+                                        'needs 0009; apply them with tools/db/migrate.py, then load'),
+                         'database schema 0008, snapshot needs 0009')
+        self.assertEqual(WL.safe_detail('gave up', '3 failed or unfinished loads of this commit; load it with '
+                                        'tools/db/load.py'), '3 failed or unfinished loads of this commit')
+        self.assertEqual(WL.safe_detail('incompatible', 'its content needs compatibility 3, this code supports 2'),
+                         'needs compatibility 3, this code supports 2')
+        self.assertIsNone(WL.safe_detail('already loaded', None))
+
     def test_shipped_sha(self):
         env = {WL.SETTING: 'mssql+pyodbc://example', 'WEBSITE_SITE_NAME': 'Omniverse'}
         self.assertIsNone(WL.shipped_sha(self.path, env))                # not a snapshot: no commit, no error

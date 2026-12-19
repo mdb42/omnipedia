@@ -281,6 +281,40 @@ class Once(unittest.TestCase):
         self.assertEqual((out, reads), ('behind', []))   # older than the deploy: nothing read
         self.assertEqual(handed, [b'deployed snapshot'])
 
+    def test_the_hand_off_says_why_it_started_no_load(self):
+        """/api/version's `warehouse.handoff`: record unknown, already done, no snapshot, older than handed, error."""
+        from app import warehouse_load as WL
+        handed = self.warehouse_harness()
+        self.addCleanup(setattr, WL, '_view', WL._view)
+        WL._note(handoff=None)
+        reason = lambda: (WL.status()['handoff'] or {}).get('reason')   # noqa: E731
+        ptr = self.publish({'format': 1, 'pages': [], 'compatibility_version': 1}, depth=12)
+        RC._record['ok_at'] = None
+        self.once(FakeSite(ptr['content_state']), deployed_depth=11)
+        self.assertEqual((reason(), handed), ('record unknown', []))
+        RC._record['ok_at'] = 1.0
+        self.once(FakeSite(ptr['content_state']), deployed_depth=11)   # no published snapshot: the deploy's
+        self.assertEqual(len(handed), 1)
+        self.once(FakeSite(ptr['content_state']), deployed_depth=11)
+        self.assertEqual(WL.status()['handoff']['reason'], 'already done')
+        self.assertEqual(WL.status()['handoff']['snapshot'], 'deployed')
+        WL._published['done'] = None
+        RC._wh['depth'] = 20
+        self.once(FakeSite(ptr['content_state']), deployed_depth=11)
+        self.assertEqual(reason(), 'older than handed')
+        RC._wh['depth'] = -1
+        with mock.patch.object(WL, 'SNAPSHOT_PATH', self.dir / 'missing.json.gz'):
+            self.once(FakeSite(ptr['content_state']), deployed_depth=11)
+        self.assertEqual(reason(), 'no snapshot')
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 1, 'x': 1}, 'b' * 40,
+                   log=lambda m: None, warehouse=b'published snapshot', commit_depth=12)
+        ptr = BP.read_pointer(self.store)[0]
+        (self.dir / 'store' / 'objects' / ptr['warehouse_sha256']).write_bytes(b'corrupt: Pwd=hunter2')
+        self.once(FakeSite(ptr['content_state']), deployed_depth=11)
+        self.assertEqual({k: v for k, v in WL.status()['handoff'].items() if k != 'since'},
+                         {'reason': 'error', 'snapshot': 'published', 'error': 'ValueError'})
+        self.assertNotIn('hunter2', json.dumps(WL.status()))
+
     def test_startups_own_rebuild_goes_first(self):
         self.publish({'format': 1, 'pages': []})
         startup.state['status'] = 'rebuilding'
