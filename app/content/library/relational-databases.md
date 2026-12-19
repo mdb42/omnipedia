@@ -2,7 +2,7 @@
 title: Relational Databases
 summary: The relational model and the database the SQL articles query. Codd's 1970 proposal and the problem of data independence it set out to solve; relations, tuples and domains, and how SQL tables differ from them; primary, foreign and surrogate keys; integrity constraints and the ones SQLite does not enforce by default; normalization to first, second and third normal form, worked on the NHANES prescription file, whose 19,643 rows store one diagnosis 2,483 times; and the several kinds of missing value that SQL's single NULL has to represent. Built on eleven tables of NHANES 2017-2018 in SQLite.
 tags: data science, SQL, relational model, relational database, Codd, keys, foreign key, normalization, normal forms, data independence, NULL, SQLite, NHANES
-parent: sql-for-data-science
+parent: databases
 ---
 
 The relational model (Codd, 1970) stores data as relations, sets of tuples over named domains with no access paths, so queries keep their meaning when storage changes. Keys tie tables together, and a database enforces entity, referential and domain integrity, though SQLite enforces foreign keys only after `PRAGMA foreign_keys = ON` and treats types as advisory outside `STRICT` tables. Normalized to third normal form, the NHANES 2017-2018 prescription file (19,643 rows, 13 columns) becomes four tables that store each fact once: "Essential (primary) hypertension", stored 2,483 times, is stored once, and by Heath's theorem the split itself loses nothing. No set of the file's columns is a key, so a surrogate key is needed. SQL's one NULL covers several kinds of missing value.

@@ -138,7 +138,7 @@ The Axes' top-right corner is $(0.9 \times 640, 0.88 \times 480) = (576.0, 422.4
 
 ## Where it leads
 
-This article established matplotlib's object model: Artists in a tree, two interfaces over it, transforms from data to pixels, backends, saving and configuration. It ends the Python unit. The next unit, Probability and Statistics, begins with [[data-collection-and-sampling|Data Collection and Sampling]], on where data like the NHANES files come from and what their design allows. The design questions of what to draw are taken up in [[data-visualization-best-practices|Best Practices for Visualizing Data]].
+This article established matplotlib's object model: Artists in a tree, two interfaces over it, transforms from data to pixels, backends, saving and configuration. It ends the Python unit. The Statistics collection's [[probability-and-statistics-in-practice|Probability and Statistics in Practice]] begins with [[data-collection-and-sampling|Data Collection and Sampling]], on where data like the NHANES files come from and what their design allows. The design questions of what to draw are taken up in [[data-visualization-best-practices|Best Practices for Visualizing Data]].
 
 ## References
 

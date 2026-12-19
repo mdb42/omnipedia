@@ -45,7 +45,11 @@ claims authorship only of their own writing. It may be redirected to academic us
   results and runs no experiment that generates or tests attacks; the owner's accounts must not be put at risk. Work a
   model would decline is not routed to another model.
 - **Transparency:** the site's own warehouse may be described in full on public pages (secrets never).
-- **Data Science** stays one collection on `/library` until the owner says otherwise; unit pages below it are fine.
+- **Data Science split by subject** (owner, 2026-12-19): Data Science keeps its introduction, Python, wrangling and
+  exploration units; the SQL unit became the Databases collection and the AI unit the Artificial Intelligence
+  collection (renames in `SLUG_ALIASES`, uids kept), the six learning units form Machine Learning, Language Models
+  from Scratch is a unit of Artificial Intelligence, and the applied probability and regression units joined
+  Statistics. Each new collection holds its pages directly or in units, as the content needs.
 - **The one Library** (2026-12-18): flat collections, no grouping into fields. HCI and Linguistics may join this month
   if judged ready, and a collection for the owner's central research question when it is chosen. Content carries no
   trace of coursework (no course, assignment, professor or "the unit has no assignments" wording): pages stand on
@@ -181,7 +185,7 @@ live in bundles, intake reads them from the current bundle or the warehouse, key
    article; the CSC 742 AS4 handout (its questions are not in the vault); where the deeper CSC 790 pass draws from
    now that the drafts are exhausted (`academics-remaining-work.md`, Q6). Settled: waves 0-2 approved; code in
    `tools/`; no surviving 10.8M checkpoint; the GPU; tools may be installed; warehouse transparency; the Goodreads
-   credit (already on the pages); Data Science stays one collection for now.
+   credit (already on the pages); Data Science stayed one collection until it was split by subject (2026-12-19).
 5. **Review-process questions** for the owner (`design/review-process.md`, open questions): cross-vendor review on
    a sample; where the craft shelf lives; which course sources come first.
 

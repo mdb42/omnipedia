@@ -1,15 +1,15 @@
 ---
 title: Introduction to Artificial Intelligence
-summary: What artificial intelligence means and where the field came from. Turing's imitation game and McCarthy's definition, the Dartmouth proposal of 1955, the four ways Russell and Norvig sort definitions, the symbolic and statistical approaches and how learning displaced hand-written rules, the history as a sequence of promises, disappointments and breakthroughs from 1950 to the transformer, what narrow and general mean, and a map of the unit's articles and the library's related collections. Worked problems on the number of games a test of Turing's forecast needs and on the leaves alpha-beta search examines.
+summary: What artificial intelligence means and where the field came from. Turing's imitation game and McCarthy's definition, the Dartmouth proposal of 1955, the four ways Russell and Norvig sort definitions, the symbolic and statistical approaches and how learning displaced hand-written rules, the history as a sequence of promises, disappointments and breakthroughs from 1950 to the transformer, what narrow and general mean, and a map of the collection's articles and the library's related collections. Worked problems on the number of games a test of Turing's forecast needs and on the leaves alpha-beta search examines.
 tags: data science, artificial intelligence, history of AI, Turing test, machine learning, deep learning
-parent: artificial-intelligence-in-data-science
+parent: artificial-intelligence
 ---
 
 Artificial intelligence is defined by its aim, not its method: programs that do what, done by a person, is taken as intelligence. This article covers Turing's 1950 imitation game, the 1955 Dartmouth proposal, the main definitions, and the two strategies of hand-written rules and learning from data. Its history, from early optimism through two AI winters to deep learning and transformers, shows learning displacing rules as data and computation grew. Two worked problems put numbers on it. Testing Turing's 70% bar against a true identification rate of 80% needs 119 games (5% level, 80% power). Best-first alpha-beta search examines $b^{\lceil d/2\rceil} + b^{\lfloor d/2\rfloor} - 1$ leaves, the proven minimum: 1,619,999 rather than $30^8$ at 30 moves and depth 8. That roughly doubles the reachable depth but leaves the growth exponential.
 
 Three programs, written decades apart, have all been called artificial intelligence. The first is a checkers player of the late 1950s that improves its play with experience (Samuel, 1959). The second is a spam filter that counts how often words appear in mail people have marked as junk and in mail they have kept, and scores each new message with [[naive-bayes|naive Bayes]]. The third is a chat assistant that writes a passable sonnet, a working Python function and a summary of a legal contract, all from the same trained network. The three share almost nothing in method. What they share is the aim: each does something that, when a person does it, is taken as a sign of intelligence.
 
-That aim is the most stable thing about the field, and it is why the name has covered so many techniques. This article sets out what the name has meant to the people who coined and shaped it, the two broad strategies for pursuing it, how the field's history alternated between confidence and disappointment, and what can be said carefully about the systems of today. The rest of the unit covers [[machine-learning-overview|machine learning]], the two large application areas of [[computer-vision|vision]] and [[natural-language-processing|language]], [[generative-ai|generative models]] and how they are [[prompt-engineering|prompted]], and the [[ai-risks-and-ethics|risks]] that come with deploying all of them.
+That aim is the most stable thing about the field, and it is why the name has covered so many techniques. This article sets out what the name has meant to the people who coined and shaped it, the two broad strategies for pursuing it, how the field's history alternated between confidence and disappointment, and what can be said carefully about the systems of today. The rest of the collection covers [[machine-learning-overview|machine learning]], the two large application areas of [[computer-vision|vision]] and [[natural-language-processing|language]], [[generative-ai|generative models]] and how they are [[prompt-engineering|prompted]], and the [[ai-risks-and-ethics|risks]] that come with deploying all of them.
 
 ## Can machines think?
 
@@ -39,14 +39,14 @@ Russell and Norvig's discussion of the Turing test lists the capabilities a mach
 
 | Area | The question it asks | Where this site covers it |
 |---|---|---|
-| Machine learning | How can a program improve its performance from data? | [[machine-learning-overview|Machine Learning]] and most of this collection |
+| Machine learning | How can a program improve its performance from data? | [[machine-learning-overview|An Overview of Machine Learning]] and the [[machine-learning|Machine Learning]] collection |
 | Computer vision | How can a program extract information from images and video? | [[computer-vision|Computer Vision]] |
 | Natural language processing | How can a program analyze and generate language? | [[natural-language-processing|Natural Language Processing]], the Academics section's [[text-processing-and-indexing|Text Processing and Indexing]] |
 | Knowledge representation | How should facts and relationships be stored so that a program can use them? | the Academics section's [[inference-network-model|Bayesian Inference Networks]] (a probabilistic example) |
 | Automated reasoning and search | How can a program draw conclusions or find a solution among many possibilities? | the Academics section's [[local-search|Local Search]] and [[evolutionary-computing-foundations|Evolutionary Computing]] |
 | Robotics | How can a program sense and act in the physical world? | the Academics section's [[evolutionary-robotics|Evolutionary Robotics]] |
 
-The boundaries blur. Robots rely on vision and planning, language systems are built by machine learning, and a modern language model is used for reasoning and, through tools, for acting. **Deep learning** cuts across all of them. It refers to neural networks with many layers of learned transformations, the subject of the collection's [[introduction-to-neural-networks|neural network articles]]; it is a family of machine learning methods, not a separate area, and after 2010 it produced, in the words of James et al. (2021, introduction to Ch. 10), "a string of success stories" in image and video classification and in speech and text modeling.
+The boundaries blur. Robots rely on vision and planning, language systems are built by machine learning, and a modern language model is used for reasoning and, through tools, for acting. **Deep learning** cuts across all of them. It refers to neural networks with many layers of learned transformations, the subject of the [[machine-learning|Machine Learning]] collection's [[introduction-to-neural-networks|neural network articles]]; it is a family of machine learning methods, not a separate area, and after 2010 it produced, in the words of James et al. (2021, introduction to Ch. 10), "a string of success stories" in image and video classification and in speech and text modeling.
 
 ## Two strategies: rules and learning
 
@@ -66,7 +66,7 @@ The field's history reads well as a sequence of problems that looked close to so
 
 **Expert systems and a second winter (1980s).** Knowledge-based systems that encoded a narrow domain's rules found commercial use in the early 1980s, and a boom followed. The systems proved expensive to build and maintain and brittle outside their domains, and the collapse of the market in the late 1980s is often called a second winter (Russell and Norvig, 2020, §1.3; cited by attribution). The [[history-of-information-retrieval|history of information retrieval]] on the Academics section shows a parallel course in a neighboring field, where hand-built indexing and exact-match Boolean search gave way to statistical ranking.
 
-**Statistical learning (1990s and 2000s).** Learning from data became the main approach to many problems. LeCun et al. (1998) report a convolutional network that reads handwritten digits and was deployed commercially to read checks, and methods such as [[support-vector-machines|support vector machines]], [[boosting|boosting]] and [[random-forests|random forests]], all covered in this collection, became standard tools. James, Witten, Hastie and Tibshirani (2021, introduction to Ch. 10) describe how neural networks "fell somewhat from favor" as these methods arrived: the new methods were more automatic, and on many problems they outperformed poorly trained networks, which remained the position through the first decade of the 2000s.
+**Statistical learning (1990s and 2000s).** Learning from data became the main approach to many problems. LeCun et al. (1998) report a convolutional network that reads handwritten digits and was deployed commercially to read checks, and methods such as [[support-vector-machines|support vector machines]], [[boosting|boosting]] and [[random-forests|random forests]], all covered in the Machine Learning collection, became standard tools. James, Witten, Hastie and Tibshirani (2021, introduction to Ch. 10) describe how neural networks "fell somewhat from favor" as these methods arrived: the new methods were more automatic, and on many problems they outperformed poorly trained networks, which remained the position through the first decade of the 2000s.
 
 **Deep learning (2010s).** Larger labeled datasets and graphics processors made it practical to train much larger networks. In 2012 a convolutional network trained on the 1.2 million labeled images of the ImageNet challenge, entered in a variant form, won its classification task with a top-5 error rate of 15.3%, against 26.2% for the second-best entry (Krizhevsky, Sutskever and Hinton, 2012, abstract). The [[computer-vision|computer vision article]] explains what that network did and what the benchmark measured. Speech and text modeling followed the same path (James et al., 2021, introduction to Ch. 10).
 
@@ -82,7 +82,7 @@ McCarthy's comparison of program and human abilities, written in 2007, already d
 
 ## Where data science fits
 
-Almost every method in this collection is part of artificial intelligence in the broad sense. [[logistic-regression|Logistic regression]] is the single neuron of a neural network; [[k-nearest-neighbors|nearest neighbors]], [[introduction-to-decision-trees|decision trees]] and [[introduction-to-ensemble-models|ensembles]] are standard machine learning methods; [[introduction-to-unsupervised-learning|clustering and dimension reduction]] are how a learning system finds structure without labels. The difference between a data science project and an AI product is often one of deployment: the model is placed inside software that acts on its predictions, at scale and often without a person checking each decision. That shift raises the stakes of everything the collection says about evaluation, and it is why this unit includes an article on [[ai-risks-and-ethics|risks and ethics]].
+Almost every method in the [[data-science|Data Science]], [[statistics|Statistics]] and Machine Learning collections is part of artificial intelligence in the broad sense. [[logistic-regression|Logistic regression]] is the single neuron of a neural network; [[k-nearest-neighbors|nearest neighbors]], [[introduction-to-decision-trees|decision trees]] and [[introduction-to-ensemble-models|ensembles]] are standard machine learning methods; [[introduction-to-unsupervised-learning|clustering and dimension reduction]] are how a learning system finds structure without labels. The difference between a data science project and an AI product is often one of deployment: the model is placed inside software that acts on its predictions, at scale and often without a person checking each decision. That shift raises the stakes of everything those collections say about evaluation, and it is why this collection includes an article on [[ai-risks-and-ethics|risks and ethics]].
 
 ## Worked problems
 
@@ -116,17 +116,18 @@ For 30 moves to depth 8, a full search examines $30^8 = 656{,}100{,}000{,}000$ l
 - **Where would classical AI live on this site?** Search, planning, logic and constraint satisfaction appear here only through the evolutionary course's [[local-search|Local Search]] and Problem 2. An article that implements alpha-beta with move ordering and iterative deepening on a small game such as Connect Four, with node counts measured against the bounds above, would be a natural start.
 - **Can "general" be measured?** The narrow-general distinction is described in words. Scoring several models on a fixed suite of tasks, normalizing each task by a human baseline, and reporting both the mean and the spread across tasks, would turn "uneven competence" into a number that can be compared across models and dates.
 
-## The articles in this unit
+## The articles in this collection
 
-The articles below make up the unit [[artificial-intelligence-in-data-science|Artificial Intelligence in Data Science]], whose page says what each establishes and where the rest of the site goes deeper.
+The articles below make up the [[artificial-intelligence|Artificial Intelligence]] collection, whose page says what each establishes and where the rest of the site goes deeper.
 
 
-1. [[machine-learning-overview|Machine Learning]]: the three settings of supervised, unsupervised and reinforcement learning, what generalization means, and a reinforcement learning experiment on the 10-armed bandit.
+1. [[machine-learning-overview|An Overview of Machine Learning]]: the three settings of supervised, unsupervised and reinforcement learning, what generalization means, and a reinforcement learning experiment on the 10-armed bandit.
 2. [[computer-vision|Computer Vision]]: images as arrays, convolution worked by hand on a handwritten digit, convolutional networks from LeNet to AlexNet, ImageNet, and an experiment that shifts test digits by one pixel.
 3. [[natural-language-processing|Natural Language Processing]]: tokens, bags of words, word vectors computed from the Brown corpus, attention and transformers, and how language systems are evaluated.
 4. [[ai-risks-and-ethics|Risks and Ethics in AI]]: bias and fairness worked on census income data, hallucination, privacy, misuse, environmental and labor costs, and regulation.
 5. [[generative-ai|Generative AI]]: generative and discriminative models, a small generative model of digits, autoencoders, adversarial networks, diffusion, autoregressive language models and scaling laws.
-6. [[prompt-engineering|Prompt Engineering]]: zero-shot and few-shot prompting, chain of thought, system prompts, structured outputs, sampling temperature, and how to evaluate a prompt.
+6. [[language-models-from-scratch|Language Models from Scratch]]: a small GPT built step by step in PyTorch, from a bigram model to attention and the full transformer, trained on the tiny-shakespeare text.
+7. [[prompt-engineering|Prompt Engineering]]: zero-shot and few-shot prompting, chain of thought, system prompts, structured outputs, sampling temperature, and how to evaluate a prompt.
 
 ## References
 

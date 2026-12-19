@@ -19,7 +19,7 @@ First we prove the projection theorem and read off the normal equations. Then we
 
 ## The setting
 
-There are $n$ observations of a response $y_1, \ldots, y_n$, collected in the vector $\mathbf{y}$, and the **design matrix** $X$ has $n$ rows and $p$ columns. In this unit $p$ counts every column, including the column of ones $\mathbf{1}$ for the intercept; the [[data-science|Data Science]] articles write $p$ for the number of inputs and $p + 1$ for the columns. For the twelve adults, $n = 12$ and $p = 4$: ones, age, the indicator of female sex, and BMI. A coefficient vector $\mathbf{b}$ gives the fitted vector $X\mathbf{b} = b_1\mathbf{x}_1 + \cdots + b_p\mathbf{x}_p$, a linear combination of the columns $\mathbf{x}_j$. The set of all such combinations is the **column space** $\mathcal{C}(X)$, a subspace of $\mathbb{R}^n$. Least squares minimizes the residual sum of squares
+There are $n$ observations of a response $y_1, \ldots, y_n$, collected in the vector $\mathbf{y}$, and the **design matrix** $X$ has $n$ rows and $p$ columns. In this unit $p$ counts every column, including the column of ones $\mathbf{1}$ for the intercept; the articles of [[regression-in-practice|Regression in Practice]] write $p$ for the number of inputs and $p + 1$ for the columns. For the twelve adults, $n = 12$ and $p = 4$: ones, age, the indicator of female sex, and BMI. A coefficient vector $\mathbf{b}$ gives the fitted vector $X\mathbf{b} = b_1\mathbf{x}_1 + \cdots + b_p\mathbf{x}_p$, a linear combination of the columns $\mathbf{x}_j$. The set of all such combinations is the **column space** $\mathcal{C}(X)$, a subspace of $\mathbb{R}^n$. Least squares minimizes the residual sum of squares
 
 $$\mathrm{RSS}(\mathbf{b}) = \lVert\mathbf{y} - X\mathbf{b}\rVert^2,$$
 

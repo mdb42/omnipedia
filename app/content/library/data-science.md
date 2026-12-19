@@ -1,20 +1,18 @@
 ---
 title: Data Science
-summary: A collection on data science, from Python, SQL and data wrangling through regression, model evaluation, supervised and unsupervised learning, trees, ensembles and neural networks to artificial intelligence and a small GPT built from scratch.
-tags: data science, statistics, machine learning, regression, Python
+summary: A collection on the practice of data science, from its history, lifecycle and ethics through Python and its libraries to wrangling, cleaning and exploring real public data before any model is fitted.
+tags: data science, Python, pandas, data wrangling, data visualization
 type: topic
-order: 3
+order: 1
 ---
 
 Data science is the practice of answering questions with data: collecting it, getting it into a usable shape, looking at it, building models that describe or predict it, and checking whether those models deserve to be believed. Most of its methods are older than the name. Least squares dates from the early nineteenth century, and logistic regression and the perceptron were both in use by the 1960s. What changed is the scale of the data and the cheapness of computation, which turned a statistician's toolkit into an everyday engineering activity and added the software and database skills needed to apply it.
 
-This collection follows a standard introductory sequence in fourteen topics. The early topics are tools: Python and its numerical libraries, SQL, and the work of cleaning and restructuring data. The middle topics are the statistical core: probability, inference, exploratory analysis and regression. The later topics are machine learning: how to evaluate a model honestly, then the main families of supervised and unsupervised methods, decision trees, ensembles and neural networks, and a closing look at artificial intelligence more broadly.
+This collection covers the work around the model: what the field is and how a project runs, Python and its numerical libraries, the cleaning and restructuring of data, and the exploration of a dataset before anything is fitted to it. The subjects around it have collections of their own: [[databases|Databases]] for relational databases and SQL, [[statistics|Statistics]] for probability, inference and regression, [[machine-learning|Machine Learning]] for evaluating models and the main families of learning methods, and [[artificial-intelligence|Artificial Intelligence]] for the wider field those methods belong to.
 
 ## How these articles are written
 
 Each article teaches one method from first principles, as a textbook chapter would, and derives the results a student needs, with every symbol defined. Examples use public data that anyone can obtain, such as the datasets shipped with scikit-learn or the UCI Machine Learning Repository, or synthetic data generated with a fixed random seed. Every number in an article is produced by a script in the site's repository (`tools/experiments/data-science/`), and the figures are drawn from the same scripts' output, so each example can be rerun and checked. Definitions and results are cited to standard textbooks, chiefly James, Witten, Hastie and Tibshirani, *An Introduction to Statistical Learning* (2nd ed., 2021), and to the original papers where a method has one.
-
-Some concepts are already covered in depth by the Academics section on this site, written for information retrieval. Where that is so, the articles here link to the existing article instead of repeating it: for example [[k-means]], [[hierarchical-clustering]], [[naive-bayes]], [[classification-evaluation|evaluating classifiers]] and [[significance-testing|significance tests]].
 
 Articles not yet written appear below as plain text.
 
@@ -40,29 +38,6 @@ Python is the common language of the field because of its libraries rather than 
 - [[pandas|The pandas Package]]
 - [[matplotlib|The matplotlib Package]]
 
-## [[probability-and-statistics-in-practice|Probability and Statistics]]
-
-The language for reasoning about uncertainty. How samples are drawn and what they can say about a population, how to summarize data, the rules of probability and the common distributions, and how to turn a sample into an estimate or a test with a stated margin of error. The Applied Statistics course pages cover the same ground at more depth, starting with [[describing-data|Descriptive Statistics]] (types of data, tables and graphs, measures of center and spread), and the articles here link to them for definitions and proofs.
-
-- [[data-collection-and-sampling|Data Collection and Sampling]]
-- [[descriptive-statistics|Summarizing Data with pandas]]
-- [[probability-fundamentals|Probability Fundamentals]]
-- [[probability-distributions|Probability Distributions in SciPy]]
-- [[statistical-inference|Inferential Statistics in Python]]
-- [[inference-for-proportions-and-means|Inference for Proportions and Means]]
-
-## [[sql-for-data-science|SQL for Data Science]]
-
-Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. The topic moves from the relational model through filtering, aggregation, joins and subqueries to running queries from Python, on one database built from eleven NHANES 2017-2018 tables in SQLite. It starts from Codd's 1970 paper and normalizes the survey's prescription file, which stores one diagnosis 2,483 times, into first, second and third normal form. The later articles keep returning to NULL and SQL's three-valued logic, which makes a condition and its negation together miss 1,231 people and a `NOT IN` query return nothing at all, and to the number of rows a join produces, which decides whether a mean blood pressure is computed per person or per pill. Along the way the queries reproduce the grouped means computed in pandas in [[grouping-and-pivot-tables|Exploring Data with Groups and Pivot Tables]] to the hundredth, demonstrate SQL injection on a copy of the database, and note where SQLite, PostgreSQL, MySQL and SQL Server differ.
-
-- [[relational-databases|Relational Databases]]
-- [[simple-sql-queries|Simple SQL Queries]]
-- [[sql-operators-and-clauses|Special Operators and Clauses]]
-- [[sql-aggregate-functions|Aggregate Functions]]
-- [[sql-joins|Join Queries]]
-- [[sql-subqueries|Subqueries]]
-- [[sql-queries-in-python|Queries in Python]]
-
 ## [[data-wrangling|Data Wrangling]]
 
 Raw data is rarely ready for analysis. Wrangling is the work of summarizing it by groups, reshaping and rescaling it, repairing missing and inconsistent values, and combining it with other sources, together with the storage systems that hold data at scale. The examples are real public files with real problems: NHANES health survey records with refusal codes and a file format whose zeros a reader can lose, Census population tables that store totals beside their parts, and weekly death counts with suppressed cells, joined to give state death rates checked against the published national rate.
@@ -84,92 +59,6 @@ Looking at data before modeling it. The topic covers plots for one feature and f
 - [[data-visualization-tools|Tools for Visualizing Data]]
 - [[exploratory-data-analysis|Performing Exploratory Data Analysis]]
 - [[detecting-outliers|Detecting Outliers]]
-
-## [[regression-in-practice|Regression]]
-
-Regression models how an outcome depends on one or more inputs. The topic starts with the vocabulary of inputs, outputs and residuals, derives the least-squares line and its connection to correlation, examines what must hold for its standard errors and intervals to be trusted, extends the model to several inputs, polynomial terms and interactions, and ends with logistic regression for yes-or-no outcomes. The running examples are a diabetes study of 442 patients and the 23 space shuttle flights before the Challenger accident.
-
-- [[introduction-to-regression|Introduction to Regression]]
-- [[simple-linear-regression|Simple Linear Regression]]
-- [[linear-regression-assumptions|Linear Regression Assumptions]]
-- [[multiple-linear-regression|Multiple Linear Regression]]
-- [[logistic-regression|Logistic Regression]]
-
-## [[evaluating-model-performance|Evaluating Model Performance]]
-
-A model is only as good as the evidence that it works on data it has not seen. This topic covers the bias-variance tradeoff, the metrics and loss functions used for classification and regression, the division of data into training, validation and test sets, cross-validation and the bootstrap, and how to choose among candidate models. The Academics section's [[classification-evaluation|Evaluating Classifiers]] treats several of the same ideas for text classification.
-
-- [[bias-variance-tradeoff|The Bias-Variance Tradeoff]]
-- [[binary-classification-metrics|Binary Classification Metrics]]
-- [[classification-loss-functions|Loss Functions for Classification]]
-- [[regression-loss-functions|Loss Functions for Regression]]
-- [[training-validation-and-test-sets|Training, Validation, and Test Sets]]
-- [[cross-validation|Cross-Validation]]
-- [[bootstrap-method|The Bootstrap Method]]
-- [[model-selection|Model Selection]]
-
-## [[supervised-learning|Supervised Learning]]
-
-Methods that learn from labeled examples to predict a label or a number for new ones. The overview derives the best possible predictions, the regression function and the Bayes classifier, and computes the Bayes error rate of a simulated problem that the later articles use as a benchmark. Three classifiers built on different ideas follow: nearness, probability and a separating margin. k-nearest neighbors is worked with distances, scaling, weighted votes and the curse of dimensionality computed; support vector machines are derived from the maximal margin to soft margins and kernels. Naive Bayes is covered by the Academics section's article, written for text, and the overview works its Gaussian version for measurements by hand on the wine data.
-
-- [[introduction-to-supervised-learning|Introduction to Supervised Learning]]
-- [[k-nearest-neighbors|K-Nearest Neighbors]]
-- [[naive-bayes|Naive Bayes Classification]]
-- [[support-vector-machines|Support Vector Machines]]
-
-## [[unsupervised-learning|Unsupervised Learning]]
-
-Methods that find structure in data without labels: groups of similar instances, dense regions and the points that fall outside them, and a smaller number of underlying dimensions. The overview puts all three questions to the wine data with the cultivar hidden, shows how much the answers depend on scaling, works the silhouette by hand, and checks the clusters by resampling, where a stable answer can still be the wrong one. K-means and hierarchical clustering are covered by the Academics section's articles, written for text, along with [[clustering-evaluation|measures for comparing clusterings]]. DBSCAN is worked from its original definitions on twelve points and on the eruptions of the Old Faithful geyser; principal components are derived as eigenvectors of the covariance matrix and through the singular value decomposition, which the Academics section's [[latent-semantic-indexing|Latent Semantic Indexing]] derives in full; and factor analysis is fitted to nine mental ability tests from 1939 and compared with principal components on the same correlations.
-
-- [[introduction-to-unsupervised-learning|Introduction to Unsupervised Learning]]
-- [[k-means|K-Means Clustering]] (see also [[k-means-in-practice]])
-- [[hierarchical-clustering|Hierarchical Clustering]]
-- [[dbscan-outlier-detection|Detecting Outliers Using DBSCAN]]
-- [[factor-analysis|Factor Analysis]]
-- [[principal-component-analysis|Principal Component Analysis]]
-
-## [[tree-models-in-practice|Decision Trees]]
-
-Trees predict by asking a sequence of yes-or-no questions about the inputs. They are easy to read, handle numbers and categories alike, and are the building block of the strongest ensemble methods. The topic derives how a tree chooses its splits, by residual sum of squares for numeric outcomes and by the Gini index or entropy for categories, how a large tree is pruned back by cost-complexity pruning and cross-validation, and why averaging many decorrelated trees in a random forest reduces their variance. The examples include breast cancer biopsies, the diabetes study, the Challenger flights and a three-class wine dataset.
-
-- [[introduction-to-decision-trees|Introduction to Decision Trees]]
-- [[regression-trees|Regression Trees]]
-- [[classification-trees|Classification Trees]]
-- [[random-forests|Random Forests]]
-
-## [[artificial-neural-networks|Artificial Neural Networks]]
-
-From the single perceptron, a linear classifier much like logistic regression, to networks with hidden layers and nonlinear activations that can approximate a wide range of functions. The introduction shows that one neuron fitted to two breast cancer measurements is logistic regression, and builds XOR from three threshold units. The perceptron article proves the convergence theorem in the form that follows Novikoff's argument and checks its bound on iris flowers, then finds breast cancer data that are separable yet take the rule 234 epochs. The activation functions are derived with their gradients, and a ten-layer network with sigmoid units, measured layer by layer, learns nothing in 50 epochs while the same network with ReLU units fits its data. The multilayer perceptron article derives backpropagation, works it by hand on one tumor, checks it by finite differences, and trains a network written in NumPy against logistic regression and scikit-learn in 30 seeded splits: hidden units win on two interleaved crescents and add nothing on the nearly linear breast cancer and wine data, and a network with 74,000 parameters overfits in its probabilities while its accuracy hardly changes. Deeper networks are taken further in [[language-models-from-scratch]].
-
-- [[introduction-to-neural-networks|Introduction to Artificial Neural Networks]]
-- [[single-layer-perceptron|The Single-Layer Perceptron]]
-- [[activation-functions|Nonlinear Activation Functions]]
-- [[multilayer-perceptron|The Multilayer Perceptron]]
-
-## [[ensemble-techniques|Ensemble Techniques]]
-
-Combining many models often beats the best single one, provided the members are better than chance and their errors differ. The topic works out those conditions for votes and averages, then the three standard methods: bagging averages models fitted to bootstrap samples and reduces their variance, boosting fits simple models in sequence, each aimed at the errors of the ensemble so far, and stacking learns how to combine different kinds of model from their cross-validated predictions. AdaBoost is derived from the exponential loss and gradient boosting from gradient descent, both worked by hand. The examples include breast cancer biopsies, the diabetes study and Friedman's simulated regression problem.
-
-- [[introduction-to-ensemble-models|Introduction to Ensemble Models]]
-- [[bagging|Bagging]]
-- [[boosting|Boosting]]
-- [[stacking|Stacking]]
-
-## [[artificial-intelligence-in-data-science|Artificial Intelligence]]
-
-A closing topic on the wider field that data science feeds into, written as an overview that routes into the material elsewhere on the site. The introduction traces the field from Turing's imitation game and the Dartmouth proposal through two AI winters to deep learning. The machine learning overview reruns Sutton and Barto's 10-armed bandit, where an agent that never explores finds the best arm in about a third of problems. The vision article convolves a handwritten 7 by hand and shifts test digits by one pixel, which costs logistic regression 54 points of accuracy and a small convolutional network 37. The language article computes word vectors from the Brown corpus, whose nearest neighbors find the days of the week and whose analogies fail. The risks article fits a census income classifier that is about equally precise for women and men while its false positive rates are 0.02 and 0.10, and explains with Chouldechova's identity why both can hold. The generative article samples new digits from a Gaussian model and works Kaplan's scaling law, and the prompting article works temperature and nucleus sampling on one next-token distribution. The library's [[anthropic-research]] collection covers current research on language models in depth, and [[language-models-from-scratch]] builds a small one.
-
-- [[introduction-to-artificial-intelligence|Introduction to Artificial Intelligence]]
-- [[machine-learning-overview|Machine Learning]]
-- [[computer-vision|Computer Vision]]
-- [[natural-language-processing|Natural Language Processing]]
-- [[ai-risks-and-ethics|Risks and Ethics in AI]]
-- [[generative-ai|Generative AI]]
-- [[prompt-engineering|Prompt Engineering]]
-
-## [[language-models-from-scratch|Language Models from Scratch]]
-
-A step-by-step walkthrough of building a character-level GPT in PyTorch and training it on the tiny-shakespeare text, following Andrej Karpathy's "Let's build GPT" lecture, with one complete program per step.
 
 ## References
 

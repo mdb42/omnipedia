@@ -1,18 +1,18 @@
 ---
 title: Probability and Statistics in Practice
-summary: The applied probability and statistics unit of the Data Science collection, worked in Python on NHANES 2017-2018 adults. How data are collected and what the collection decides, from randomization to NHANES's weighted, clustered design; numerical summaries in pandas and the defaults that change them; probability as shares of a table and as simulation; the named distributions in scipy and how to check them against data; and confidence intervals, tests and multiple testing, checked against a population whose answers are known. The theory is proved in the Statistics collection, which these pages link for every result they use.
+summary: The applied probability and statistics unit of the Statistics collection, worked in Python on NHANES 2017-2018 adults. How data are collected and what the collection decides, from randomization to NHANES's weighted, clustered design; numerical summaries in pandas and the defaults that change them; probability as shares of a table and as simulation; the named distributions in scipy and how to check them against data; and confidence intervals, tests and multiple testing, checked against a population whose answers are known. The theory is proved in the Statistics collection, which these pages link for every result they use.
 tags: data science, statistics, probability, sampling, survey design, descriptive statistics, probability distributions, statistical inference, hypothesis testing, confidence intervals, scipy, statsmodels, pandas, NHANES
 type: topic
-parent: data-science
+parent: statistics
 ---
 
-This unit of the [[data-science|Data Science]] collection is the applied introduction to probability and statistics: what each tool computes, the library defaults that change its answer, and simulations that check a method against a population whose answers are known. It is the working layer. The definitions and proofs live in the Applied Statistics course pages and the [[statistics|Statistics]] collection, and every article names the exact page and result it relies on rather than proving it again.
+This unit of the [[statistics|Statistics]] collection is the applied introduction to probability and statistics: what each tool computes, the library defaults that change its answer, and simulations that check a method against a population whose answers are known. It is the working layer. The definitions and proofs live in the collection's other units, and every article names the exact page and result it relies on rather than proving it again.
 
 The unit follows the order in which an analysis meets the subject. It starts with how data are collected, because the collection decides which questions a dataset can answer. It then summarizes the data, states the rules of probability and the named distributions that model data, and ends with inference: turning one sample into an interval or a test with a stated error rate.
 
 One dataset runs through the unit: the adults examined by the National Health and Nutrition Examination Survey (NHANES) in 2017 and 2018, about 5,500 people with blood pressures, body measurements, laboratory values and the survey's own weights and design variables. Most articles treat the 5,182 adults with a usable blood pressure as a finite population, so that a sample's answer can be compared with the truth. Every number on these pages is computed by a script in `tools/experiments/data-science/`, which downloads the public files and checks their hashes, and the library behavior described is dated by the versions it was run on (NumPy, pandas, SciPy and statsmodels, rerun on 23 November 2026). Each article ends with worked problems that extend it on the same data and with open questions an experiment could settle.
 
-**What it assumes.** Basic Python and pandas, as in the collection's Python for Data Science articles, and school algebra. No prior statistics is assumed; the theory pages linked from each article assume more.
+**What it assumes.** Basic Python and pandas, as in the Data Science collection's [[python-for-data-science|Python for Data Science]] articles, and school algebra. No prior statistics is assumed; the theory pages linked from each article assume more.
 
 ## Articles
 
@@ -31,7 +31,7 @@ The Applied Statistics course pages give the definitions and derivations at the 
 
 The Statistics collection proves the general results. [[probability-theory|Probability Theory]] covers distribution functions, expectation, the laws of large numbers and the central limit theorem with a full proof. [[likelihood-and-estimation|Likelihood and Estimation]] treats maximum likelihood and the likelihood ratio, Wald and score tests. [[study-design-and-causal-inference|Study Design, Sampling and Causal Inference]] proves the survey designs and weights of the first article and what randomization guarantees. [[resampling-methods|Resampling Methods]] covers the bootstrap, permutation tests and the jackknife, and [[multiple-testing|Multiple Testing]] the false discovery rate and closed testing. For counts that vary more than the Poisson model allows, [[generalized-linear-models|Generalized Linear Models]] has overdispersion and quasi-likelihood.
 
-Within Data Science, the next unit, [[regression-in-practice|Regression in Practice]], applies these tools to models of how an outcome depends on inputs. The open questions on these pages point to subjects the site does not yet treat in depth, among them small-sample quantile estimation, L-moments and zero-inflated count models.
+[[regression-in-practice|Regression in Practice]] applies these tools to models of how an outcome depends on inputs. The open questions on these pages point to subjects the site does not yet treat in depth, among them small-sample quantile estimation, L-moments and zero-inflated count models.
 
 ## References
 

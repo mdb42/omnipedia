@@ -3,7 +3,7 @@ title: Abstract Algebra
 summary: A collection on rings and groups, from the arithmetic of the integers through rings, polynomials and fields, ideals, and groups to quotient groups, with every result proved in full.
 tags: abstract algebra, rings, groups, number theory, fields
 type: topic
-order: 6
+order: 8
 ---
 
 Abstract algebra studies sets equipped with operations that obey a few stated rules, and asks what follows from the rules alone. The integers with addition and multiplication are the model. Many other systems obey the same rules or a subset of them: the remainders on division by 12, polynomials, matrices, the symmetries of a square, the moves of a Rubik's cube. A theorem proved from the rules holds in all of them at once. Two kinds of structure dominate: a **ring** has an addition and a multiplication that behave much like those of the integers, and a **group** has a single operation that can always be undone, as a symmetry can be reversed.
