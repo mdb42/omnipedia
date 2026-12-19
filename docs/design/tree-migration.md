@@ -21,7 +21,7 @@ the wording pass waits for the new style guide (`design/library-writing-brief.md
   | `statistics` | the Library collection; MTH 645's twelve topic pages (already listed on it) become its first units |
   | `abstract-algebra` | new page; MTH 532's ten topic pages |
   | `evolutionary-computation` | new page; CSC 742's nine topic pages |
-  | `language-models` | new page; `language-models-from-scratch` stays, with its slug, uid and reviews, as its first unit |
+  | `language-models` | new page; `language-models-from-scratch` stays, with its slug, uid and reviews, as its first unit (superseded before merge: see "Landing page" under release 3) |
   | `data-science`, `anthropic-research` | unchanged |
   | `about-this-site` (unlisted) | new page; `how-this-search-works`, `how-the-content-analysis-tools-work`, later pages on how the site works |
 
@@ -103,9 +103,10 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
 4. After the review (Codex, #376): `app/content/hash-predecessors.json` records, for each page the structure commit
    rewrote, its new source hash against the previous one (`migrate_tree.py --predecessors 33c99077 7d270b8b`; a
    future run writes it itself), and for the two collection pages edited afterwards in the PR, their newer hash
-   against the structure commit's (`--predecessors 7d270b8b 74fd9010`), so every chain reaches the hash before the
+   against the structure commit's (`--predecessors 7d270b8b 74fd9010`), and the landing-page edits
+   (`--predecessors 5e2cefc7 29ad6094`), so every chain reaches the hash before the
    migration. CI checks this (`migrate_tree.py --verify-predecessors`): every page whose text differs between
-   `65cd3650` (main before the PR) and `0f919ca4` (the commit that completed the map; both fixed in the script) must
+   `65cd3650` (main before the PR) and `29ad6094` (the PR's last page edits; both fixed in the script) must
    reach its old hash through the map; later edits, of pages or of the map, fall outside that range. A load unites the loaded commit's or snapshot's map with the deployed
    tree's (`warehouse_load.refusal_set`), so a historical commit without the map (the structure commit itself) or an
    older snapshot cannot bypass it. Known limitation: the warehouse hashes the committed bytes while the site
@@ -114,6 +115,14 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
    the site (410/503 and provenance), in the publisher's gate and its recheck, in the builder, and in the warehouse
    loader's refusal and scrub. So a redaction of a page's text as it stood before the migration, recorded after the
    structure commit, still holds. An ordinary edit records no predecessor: a fix commit still ends a redaction.
+
+**Landing page (owner, 2026-12-18, before merge).** Each listed collection's summary is one sentence of about 25 to
+35 words (a test fails above 40). The `/library` panels show "N units · M articles" counted from the tree (any depth)
+instead of the tags, which stay in the frontmatter; cards keep their own height. A collection may hold articles
+directly, units, or both, and a unit may hold units (tested on a fixture tree in `tools/test_tree_depth.py`). The
+`language-models` collection page, never published, was removed: `language-models-from-scratch` is Data Science's last
+unit until the planned Artificial Intelligence collection takes it, and its lock entry was dropped
+(`update_page_lock.py --forget`). The edited pages have predecessor entries like the rest.
 
 **Operating the merge (release 3).** The warehouse keeps no commit-depth watermark (Codex, #376, finding 3): while old
 and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
@@ -190,7 +199,8 @@ release 3 is merged; the results go into `docs/reviews/` with the PR. Each is pe
 1. `about-this-site` is a collection, unlisted (above): the site's pages about itself in one place, not beside the
    subject collections.
 2. `language-models` is the collection; Karpathy's walkthrough (`language-models-from-scratch`) is its first unit,
-   ready for the Neural LMs units.
+   ready for the Neural LMs units. (Superseded before merge, 2026-12-18: the page was removed and the walkthrough is
+   Data Science's last unit until an Artificial Intelligence collection takes it.)
 3. `evolutionary-computation`, the field's name.
 
 ## Review of draft 1 (Codex, 2026-12-18) and what changed

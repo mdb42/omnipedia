@@ -227,3 +227,16 @@ Fixes in later commits on the PR (the three migration commits are unchanged):
 - The manifest reads the map strictly: only a missing file is no map; an unreadable one, or a link to nothing, raises.
 - CRLF: 0 page blobs at the PR head contain CR; the warehouse's raw-byte hash is noted as a known limitation in the
   design.
+
+## Landing page (owner, 2026-12-18, before merge)
+
+- Rendering now also differs, by design, on `/library` (panel lines "N units · M articles" instead of tags; card
+  height) and on the collection pages whose summaries were rewritten: `anthropic-research`, `data-science`,
+  `information-retrieval`, `statistics` (one sentence of 32 to 34 words each). `data-science` also lists
+  `language-models-from-scratch` as its last unit.
+- The `language-models` collection page (new in this PR, never published) is removed; its uid was dropped from the
+  lock, so the identity gate now reads: 891 uids kept, 3 added (`about-this-site`, `abstract-algebra`,
+  `evolutionary-computation`). Breadcrumbs of the six pages under `language-models-from-scratch` now run Library /
+  Data Science / Language Models from Scratch.
+- Predecessor entries for the 5 edited pages (`--predecessors 5e2cefc7 29ad6094`); `--verify-predecessors` over
+  `65cd3650..29ad6094` finds none missing.
