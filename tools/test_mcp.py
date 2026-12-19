@@ -271,6 +271,13 @@ class Api(unittest.TestCase):
         self.assertEqual(client.get('/api/browse').get_json()['kind'], 'site')
         self.assertEqual(client.get('/api/browse/csc-790').get_json()['kind'], 'collection')
         self.assertEqual(client.get('/api/browse/nope').status_code, 404)
+        # The twelve applied units come first on statistics, in the course text's order (owner, 2026-12-18).
+        self.assertEqual([p['slug'] for p in client.get('/api/browse/statistics').get_json()['pages'][:12]],
+                         ['describing-data', 'rates-and-standardization', 'probability',
+                          'screening-and-diagnostic-tests', 'theoretical-probability-distributions',
+                          'sampling-distributions', 'confidence-intervals', 'hypothesis-testing',
+                          'comparison-of-two-means', 'analysis-of-variance', 'nonparametric-methods',
+                          'inference-on-proportions'])
         paths = client.get('/openapi.json').get_json()['paths']
         self.assertIn('/api/browse/{slug}', paths)
         full = client.get('/api/page/pagerank?max_chars=2000').get_json()

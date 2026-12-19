@@ -10,11 +10,9 @@ Statistics is the study of what data can and cannot tell us: how to summarize ob
 
 The units are written as reference material. Each result is proved on the page or cited to a source that proves it, and the page says which. Examples use public data, and every number is produced by a script kept with the site's source (`tools/experiments/`), so it can be rerun and checked. Each article ends with worked problems solved in full.
 
-With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen units planned for the collection beyond the applied core are written.
-
 ## The applied core
 
-These twelve units follow the course text, Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and are listed on the [course page](/library/statistics). They are the starting point for everything else in the collection.
+These twelve units follow Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022). They are the starting point for everything else in the collection.
 
 - [[describing-data|Descriptive Statistics]]: types of data, tables and graphs, measures of center and spread.
 - [[rates-and-standardization|Rates and Standardization]]: rates in public health, and comparing populations with different age structures.
@@ -64,6 +62,8 @@ Where the rest of the site draws on statistics: the language model pages, the [[
 - [[statistics-of-model-evaluation|Statistics of Model Evaluation]]: standard errors for benchmark scores, clustered questions, paired comparisons of models, power, calibration and proper scoring rules, rare events, language models as judges, prediction-powered inference, and pass@k.
 - [[stochastic-processes-and-time-series|Stochastic Processes and Time Series]]: Markov chains and stationary distributions, the Poisson process, random walks and martingales, autocorrelation and stationarity, autoregressive and moving-average models, and hidden Markov models.
 - [[statistical-learning-theory|Statistical Learning Theory]]: empirical risk minimization and the Bayes classifier, concentration inequalities, PAC learning, the VC dimension, Rademacher complexity, and why the classical bounds do not explain deep networks.
+
+With [[statistical-learning-theory|Statistical Learning Theory]], all sixteen units planned for the collection beyond the applied core are written.
 
 ## Related collections
 

@@ -14,7 +14,7 @@ Units and articles that are not yet written appear below as plain text.
 
 ## The course
 
-The ten units of the course are listed on the [course page](/library/information-retrieval) and are the prerequisite for everything below.
+These ten units cover the classical core and are the prerequisite for everything below.
 
 - [[information-retrieval-foundations|Foundations of Information Retrieval]]
 - [[text-processing-and-indexing|Text Processing and Indexing]]
