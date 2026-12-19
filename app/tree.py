@@ -65,6 +65,11 @@ class Tree:
         return self.content / 'suppressed.json'
 
     @property
+    def predecessors(self):
+        """The rewritten pages' previous source hashes (app/suppression.py, Predecessors)."""
+        return self.content / 'hash-predecessors.json'
+
+    @property
     def compatibility(self):
         return self.content / 'COMPATIBILITY'
 

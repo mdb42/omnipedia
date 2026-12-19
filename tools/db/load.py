@@ -673,11 +673,40 @@ def refuse_incompatible(sha, compatibility):
         raise LoadError(f'{sha[:7]} refused: {why}')
 
 
+# The oldest content this parser reads from source. Compatibility 1 (before the tree migration, release 3) placed pages
+# by `topic:` and `course:`, which app/wiki.py no longer reads: parsed here they would lose their place silently.
+MIN_SOURCE_COMPATIBILITY = 2
+
+
+def refuse_unparseable(sha, compatibility):
+    """Raise LoadError when this parser cannot read the commit's content faithfully (older than
+    MIN_SOURCE_COMPATIBILITY). Snapshots already made of such a commit still load (load_snapshot)."""
+    if isinstance(compatibility, int) and compatibility < MIN_SOURCE_COMPATIBILITY:
+        raise LoadError(f'{sha[:7]} refused: its content is compatibility {compatibility} (pages placed by topic: and '
+                        f'course:), which this parser no longer reads (it needs {MIN_SOURCE_COMPATIBILITY}); load the '
+                        "snapshot its deploy made (--from-snapshot), or parse it with that commit's tools/db/load.py")
+
+
+def hash_predecessors(repo, commit):
+    """The commit's app/content/hash-predecessors.json ({new hash: previous hash}, app/suppression.py); {} without
+    the file."""
+    sup, _ = _app_module('suppression')
+    names = git(repo, 'ls-tree', '--name-only', commit, '--', sup.PREDECESSORS).decode().split()
+    if not names:
+        return {}
+    try:
+        return sup.parse_predecessors(git(repo, 'show', f'{commit}:{sup.PREDECESSORS}'), sup.PREDECESSORS)
+    except ValueError as e:
+        raise LoadError(f'{e} at {commit[:7]}') from None
+
+
 def build_snapshot(repo=REPO, commit='HEAD', say=print):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
         raise LoadError('shallow clone: page histories would be cut short (fetch the full history)')
     sha = git(repo, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    compatibility = compatibility_version(repo, sha)
+    refuse_unparseable(sha, compatibility)
     t0 = time.perf_counter()
     src = parse(repo, sha)
     say(f'  parsed {len(src["pages"])} pages, {len(src["sections"])} sections, {len(src["links"])} links, '
@@ -688,7 +717,7 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
     rows = WL.tables(src)
     # The rows need this loader's columns (WL.MIN_SCHEMA) even for a commit from before its latest migration.
     return WL.header(sha, parser_version(), max(schema_version(repo, sha), WL.MIN_SCHEMA), rows,
-                     compatibility_version(repo, sha), mechanical_commits(repo, sha)), rows
+                     compatibility, mechanical_commits(repo, sha), hash_predecessors(repo, sha)), rows
 
 
 def mechanical_commits(repo, commit):
@@ -715,8 +744,8 @@ def suppression_record(repo=REPO, path=None, environ=None):
     if environ.get('STORE_SAS_URL') or environ.get('STORE_DIR'):
         BP, _ = _app_module('blob_provider')
         try:
-            store = BP.store_from_environ(environ)
-            data = store.get(BP.RECORD)[0] if store is not None else None
+            store = BP.explicit_store(environ)   # whatever STORE says: never the mirror alone when a store is set
+            data = store.get(BP.RECORD)[0]
             blob = sup.parse(data, BP.RECORD) if data is not None else None
         except (OSError, ValueError) as e:   # never the URL in the message
             raise LoadError(f'the blob suppression record cannot be read ({type(e).__name__})') from None
@@ -725,7 +754,8 @@ def suppression_record(repo=REPO, path=None, environ=None):
     return record
 
 
-def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None, mechanical=None):
+def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None, mechanical=None,
+                predecessors=None):
     # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
     # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
     version, suppressed = record if record is not None else suppression_record(repo)
@@ -734,7 +764,7 @@ def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=RE
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
         return WL.run(eng, sha, WL.keyed(pv, version), source, allow_mass_retire, fail_hook, say,
-                      suppressed=suppressed, mechanical=mechanical)
+                      suppressed=suppressed, mechanical=mechanical, predecessors=predecessors)
 
 
 def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False):
@@ -742,13 +772,15 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
     Returns the meta.load row as a dict; raises LoadError (after recording it)."""
     say = (lambda *a: None) if quiet else print
     sha = git(repo, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
-    refuse_incompatible(sha, compatibility_version(repo, sha))
+    compatibility = compatibility_version(repo, sha)
+    refuse_incompatible(sha, compatibility)
+    refuse_unparseable(sha, compatibility)
 
     def source():
         head, rows = build_snapshot(repo, sha, say)
         return WL.read_snapshot_bytes(WL.snapshot_bytes(head, rows))[1]
     return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say, repo=repo,
-                       mechanical=mechanical_commits(repo, sha))
+                       mechanical=mechanical_commits(repo, sha), predecessors=hash_predecessors(repo, sha))
 
 
 def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
@@ -758,7 +790,7 @@ def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
     refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
     rows = WL.read_snapshot(path)[1]     # a layout this code cannot read is refused before a load is recorded
     return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say,
-                       mechanical=head.get('mechanical_commits'))
+                       mechanical=head.get('mechanical_commits'), predecessors=head.get('hash_predecessors'))
 
 
 def main(argv=None):
@@ -778,10 +810,14 @@ def main(argv=None):
             t0 = time.perf_counter()
             head, rows = build_snapshot(args.repo, args.commit)
             # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
-            rows, gone = WL.without_redacted(rows, suppression_record(args.repo, args.suppressed)[1])
+            # A rewritten page's text is refused too when its previous text is redacted (hash_predecessors).
+            refused = WL.with_successors(suppression_record(args.repo, args.suppressed)[1],
+                                         head.get('hash_predecessors'))
+            rows, gone = WL.without_redacted(rows, refused)
             if gone:
                 head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,
-                                 head['compatibility_version'], head.get('mechanical_commits'))   # counts
+                                 head['compatibility_version'], head.get('mechanical_commits'),
+                                 head.get('hash_predecessors'))   # counts
                 print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '

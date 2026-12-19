@@ -370,7 +370,7 @@ class SuppressionPoll(unittest.TestCase):
     def test_a_newer_record_is_applied_at_once(self):
         arts = self.site.wiki.articles
         slug = next(s for s in sorted(arts) if arts[s]['links'])
-        digest = self.site.suppression.sources[slug]
+        digest = S_._own(self.site.suppression.sources[slug])
         self.assertEqual(self.poll(), 'none')
         BP.add_to_record(self.store, [digest])
         self.assertEqual(self.poll(), 'applied')
@@ -391,9 +391,9 @@ class SuppressionPoll(unittest.TestCase):
         arts = self.site.wiki.articles
         a, b = sorted(arts)[:2]
         # The site serves (2, {a}) from its mirror; the blob holds (2, {b}): same version, another hash.
-        self.site_mod.raise_floor((2, frozenset([self.site.suppression.sources[a]])))
+        self.site_mod.raise_floor((2, frozenset([S_._own(self.site.suppression.sources[a])])))
         self.site_mod.activate(self.site)
-        self.store.put(BP.RECORD, S_.to_bytes((2, frozenset([self.site.suppression.sources[b]]))))
+        self.store.put(BP.RECORD, S_.to_bytes((2, frozenset([S_._own(self.site.suppression.sources[b])]))))
         self.assertEqual(self.poll(), 'applied')
         sup = self.site_mod.current().suppression
         self.assertEqual((sup.version, sup.redacted), (2, {a, b}))   # no invented version

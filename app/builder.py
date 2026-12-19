@@ -312,7 +312,7 @@ def build(out, cache=None, commit=None, guard=None, root=None):
         t = time.perf_counter()
         dense_info = _dense(articles, tmp / VECTORS, cache, identity)
         timings['dense_s'] = round(time.perf_counter() - t, 2)
-        hashes = {p['slug']: p['source_sha256'] for p in manifest['pages']}
+        hashes = {p['slug']: M.page_identities(p) for p in manifest['pages']}
         prov = S.provenance(wiki.articles, hashes)
         (tmp / PROVENANCE).write_text(json.dumps({s: sorted(h) for s, h in sorted(prov.items())}), encoding='utf-8')
         sup = S.apply(record, wiki.articles, hashes)

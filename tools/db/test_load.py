@@ -223,6 +223,9 @@ class Repo:
         for k, v in (('user.name', 'Test Owner'), ('user.email', 'owner@example.com'), ('core.autocrlf', 'false')):
             self.git('config', k, v)
         self.aliases({})
+        # Content of this code's compatibility: the parser refuses compatibility 1 (load.MIN_SOURCE_COMPATIBILITY).
+        (self.root / 'app' / 'content').mkdir(parents=True, exist_ok=True)
+        (self.root / 'app' / 'content' / 'COMPATIBILITY').write_text('2\n', encoding='utf-8')
 
     def git(self, *args, env=None):
         return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True,

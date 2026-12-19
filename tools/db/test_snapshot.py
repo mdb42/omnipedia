@@ -17,6 +17,7 @@ with no database (they run in CI). The same paths against a real local SQL Serve
 """
 import contextlib
 import gzip
+import hashlib
 import io
 import json
 import logging
@@ -166,7 +167,7 @@ class RoundTrip(unittest.TestCase):
         self.assertEqual(self.head['git_sha'], sha)
         self.assertEqual(self.head['parser_version'], load.parser_version())
         self.assertEqual(self.head['schema_version'], WL.MIN_SCHEMA)   # no migrations here: the loader's own
-        self.assertEqual(self.head['compatibility_version'], 1)  # no app/content/COMPATIBILITY: 1
+        self.assertEqual(self.head['compatibility_version'], 2)  # the fixture's app/content/COMPATIBILITY
         self.assertEqual(self.head['rows'], {t: len(r) for t, r in self.rows.items()})
 
     def test_bad_snapshots_are_refused(self):
@@ -224,6 +225,85 @@ class RoundTrip(unittest.TestCase):
         self.assertIn('COMPATIBILITY', out.getvalue())
         self.assertIsNone(WL.incompatible({'git_sha': 'a' * 40}))   # written before the field: 1
         self.assertIsNone(WL.incompatible({'compatibility_version': WL.supported_compatibility()}))
+
+    def test_a_compatibility_1_commit_is_not_parsed_from_source(self):
+        """Codex review of #376 (#6): content placed by topic:/course: would lose its place silently under the
+        tree's parser, so a commit without COMPATIBILITY (1) is refused; its deploy's snapshot still loads."""
+        r = T.base_repo()
+        self.addCleanup(r.close)
+        r.git('rm', '-q', 'app/content/COMPATIBILITY')
+        r.commit('Content of compatibility 1')
+        with self.assertRaises(load.LoadError) as e:
+            load.build_snapshot(r.root, 'HEAD', say=lambda *a: None)
+        self.assertIn('no longer reads', str(e.exception))
+        with mock.patch.object(load, '_locked_run', lambda *a, **k: self.fail('loaded')), \
+                self.assertRaises(load.LoadError):
+            load.load(None, r.root, 'HEAD', quiet=True)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(load.main(['--repo', str(r.root), '--snapshot', str(r.root / 'x.json.gz')]), 1)
+        self.assertIn('compatibility 1', out.getvalue())
+        # A snapshot already made of such a commit (header without the field, or 1) still loads.
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'old.json.gz'
+            WL.write_snapshot(path, WL.header('a' * 40, 'old parser', 9, rows), rows)
+            calls = []
+            with mock.patch.object(load, '_locked_run', lambda *a, **k: calls.append(a)):
+                load.load_snapshot(None, path, quiet=True)
+            self.assertEqual(len(calls), 1)
+
+    def test_a_redaction_of_a_rewritten_pages_previous_text_refuses_the_new_text(self):
+        """Codex review of #376 (#2): the structure commit changed 889 source hashes; a redaction of a page's text as
+        it stood before (recorded after the rewrite) still refuses it, through app/content/hash-predecessors.json."""
+        r = T.base_repo()
+        self.addCleanup(r.close)
+        path = r.root / 'app' / 'content' / 'wiki' / 'alpha.md'
+        old = hashlib.sha256(path.read_bytes()).hexdigest()
+        r.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', parent='topic-page')   # a mechanical rewrite
+        new = hashlib.sha256(path.read_bytes()).hexdigest()
+        (r.root / 'app' / 'content' / 'hash-predecessors.json').write_text(
+            json.dumps({'format': 1, 'predecessors': {new: old}}), encoding='utf-8')
+        r.commit('Structure only')
+        head, rows = load.build_snapshot(r.root, 'HEAD', say=lambda *a: None)
+        self.assertEqual(head['hash_predecessors'], {new: old})
+        self.assertEqual(WL.with_successors({old}, head['hash_predecessors']), {old, new})
+        self.assertEqual(WL.with_successors({new}, head['hash_predecessors']), {new})   # never backwards
+        self.assertEqual(WL.with_successors({old}, None), {old})
+        chain = {'c' * 64: 'b' * 64, 'b' * 64: 'a' * 64, 'a' * 64: 'c' * 64}   # a chain, even a cycle, ends
+        self.assertEqual(WL.with_successors({'a' * 64}, chain), set(chain))
+        cols = WL._STAGE_COLUMNS['stage.page']
+        uid = next(r_[0] for r_ in rows['stage.page'] if r_[cols.index('slug')] == 'alpha')
+        with tempfile.TemporaryDirectory() as d:
+            rec, out = Path(d) / 'suppressed.json', Path(d) / 'snap.json.gz'
+            rec.write_text('{"format": 1, "version": 1, "hashes": ["' + old + '"]}')
+            env = {k: v for k, v in os.environ.items() if k not in ('STORE_SAS_URL', 'STORE_DIR')}
+            with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(load.main(['--repo', str(r.root), '--snapshot', str(out),
+                                            '--suppressed', str(rec)]), 0)
+            snap_head, snap = WL.read_snapshot(out)
+            self.assertEqual(snap_head['hash_predecessors'], {new: old})
+            self.assertEqual(next(x for x in snap['stage.page'] if x[0] == uid)[cols.index('title')],
+                             WL.REDACTED_TITLE)
+            self.assertFalse([x for x in snap['stage.passage'] if x[0] == uid])
+            # A manual load and a load of the snapshot hand the predecessors to run, which refuses and scrubs both.
+            calls = []
+            with mock.patch.object(load, '_locked_run', lambda *a, **k: calls.append(k)):
+                load.load_snapshot(None, out, quiet=True)
+                load.load(None, r.root, 'HEAD', quiet=True)
+            self.assertEqual([k['predecessors'] for k in calls], [{new: old}, {new: old}])
+
+    def test_an_explicit_store_is_read_even_with_store_off(self):
+        """Codex review of #376 (#1): STORE=off with STORE_DIR set reads the blob record, never the mirror alone."""
+        BP = load._app_module('blob_provider')[0]
+        with tempfile.TemporaryDirectory() as d:
+            blob = Path(d) / 'store' / BP.RECORD
+            blob.parent.mkdir(parents=True)
+            blob.write_text('{"format": 1, "version": 1, "hashes": ["' + 'ab' * 32 + '"]}')
+            repo = Path(d) / 'repo'
+            (repo / 'app' / 'content').mkdir(parents=True)
+            record = load.suppression_record(repo, environ={'STORE': 'off', 'STORE_DIR': str(Path(d) / 'store')})
+            self.assertEqual(record[1], {'ab' * 32})
+            self.assertEqual(load.suppression_record(repo, environ={'STORE': 'off'}), (0, frozenset()))
 
     def test_shallow_clone_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

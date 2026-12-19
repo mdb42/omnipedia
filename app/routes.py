@@ -161,7 +161,7 @@ def build_site(content_dir=None, cache=render_cache.DEFAULT, search_cache=render
         # (a test directory has no record: nothing suppressed, stated explicitly; None would serve nothing)
         suppression=suppression.NONE if test else suppression.apply(
             record, wiki.articles,
-            {p['slug']: p['source_sha256'] for p in man['pages']}),
+            {p['slug']: manifest.page_identities(p) for p in man['pages']}),
         inputs=inputs)
 
 

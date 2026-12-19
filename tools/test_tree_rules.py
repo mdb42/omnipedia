@@ -163,5 +163,57 @@ class ThisTree(unittest.TestCase):
         self.assertTrue(all(p['section'] == 'library' for p in pages.values()))
 
 
+class MigrationGate(unittest.TestCase):
+    """tools/migrate_tree.py refuses first when a current page is redacted (Codex review of #376)."""
+
+    def setUp(self):
+        import hashlib
+        import os
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import migrate_tree as MT
+        self.MT = MT
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        lib = self.dir / 'app' / 'content' / 'library'
+        lib.mkdir(parents=True)
+        data = b'---\ntitle: X\n---\nText.\n'
+        (lib / 'x.md').write_bytes(data)
+        self.digest = hashlib.sha256(data).hexdigest()
+        for name, value in (('ROOT', self.dir), ('LIBRARY', lib), ('WIKI', self.dir / 'app' / 'content' / 'wiki')):
+            p = mock.patch.object(MT, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        self.env = {k: v for k, v in os.environ.items() if k not in ('STORE', 'STORE_DIR', 'STORE_SAS_URL')}
+        self.store = self.dir / 'store'
+        self.mock, self.os = mock, os
+
+    def record(self, *hashes):
+        blob = self.store / 'visibility' / 'suppressed.json'
+        blob.parent.mkdir(parents=True, exist_ok=True)
+        blob.write_text('{"format": 1, "version": 1, "hashes": %s}' % str(sorted(hashes)).replace("'", '"'))
+
+    def refuse(self, **env):
+        with self.mock.patch.dict(self.os.environ, {**self.env, **env}, clear=True):
+            self.MT.refuse_first()
+
+    def test_a_redaction_only_in_the_blob_refuses_even_with_store_off(self):
+        self.record(self.digest)
+        self.refuse()   # no store named: the (empty) git mirror only
+        for env in ({'STORE_DIR': str(self.store)}, {'STORE': 'off', 'STORE_DIR': str(self.store)}):
+            with self.subTest(**env), self.assertRaises(self.MT.Refused) as e:
+                self.refuse(**env)
+            self.assertIn('redacted', str(e.exception))
+
+    def test_a_redaction_of_a_previous_text_refuses(self):
+        old = 'ab' * 32
+        self.record(old)
+        self.refuse(STORE='off', STORE_DIR=str(self.store))
+        (self.dir / 'app' / 'content' / 'hash-predecessors.json').write_text(
+            '{"format": 1, "predecessors": {"%s": "%s"}}' % (self.digest, old))
+        with self.assertRaises(self.MT.Refused):
+            self.refuse(STORE='off', STORE_DIR=str(self.store))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

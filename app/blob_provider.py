@@ -206,6 +206,19 @@ def store_from_environ(environ=None):
     return None
 
 
+def explicit_store(environ=None):
+    """The store a tool was pointed at explicitly, STORE_DIR or STORE_SAS_URL, whatever STORE says (STORE=off turns off
+    the site's reconciliation, not a tool's view of the redactions): a tool that must know every redaction (the tree
+    migration, the warehouse loader) reads the blob record there and never drops quietly to the git mirror. None when
+    neither is set."""
+    env = os.environ if environ is None else environ
+    if env.get('STORE_DIR'):
+        return DirStore(env['STORE_DIR'])
+    if env.get('STORE_SAS_URL'):
+        return HttpStore(sas_url=env['STORE_SAS_URL'], environ=env)
+    return None
+
+
 # ---- the pointer and manifests ----------------------------------------------------------------------------------
 
 def read_pointer(store):
@@ -407,8 +420,8 @@ def tree_files(tree, extra=()):
     """{tree path: bytes} of every content file of a tree (app/tree.py) that exists, for publishing."""
     root = Path(tree.root)
     paths = [p for d in tree.sections.values() for p in sorted(Path(d).glob('*.md'))]
-    paths += [tree.page_lock, tree.overrides, tree.ids_lock, tree.enrichment, tree.suppression, tree.compatibility,
-              tree.lastmod, tree.revisions, tree.ledger, tree.registry, *extra]
+    paths += [tree.page_lock, tree.overrides, tree.ids_lock, tree.enrichment, tree.suppression, tree.predecessors,
+              tree.compatibility, tree.lastmod, tree.revisions, tree.ledger, tree.registry, *extra]
     out = {}
     for p in paths:
         p = Path(p)

@@ -6,8 +6,8 @@
 Run once, after the move commit (every page in app/content/library/). It changes structure only:
 
 1. **Refuses first.** Before reading or writing a page it asks the publisher's suppression gate
-   (tools/storage/publish.py, unfixed_redactions) with the blob record when STORE_SAS_URL or STORE_DIR is set, else
-   the git mirror, and stops if any current page is redacted and not yet fixed: rewriting the frontmatter changes the
+   (tools/storage/publish.py, unfixed_redactions) with the blob record when STORE_SAS_URL or STORE_DIR is set (even
+   with STORE=off), else the git mirror, and stops if any current page is redacted and not yet fixed: rewriting the frontmatter changes the
    source hash a redaction is keyed on, so the text would no longer be suppressed. It also stops if a page is still in
    app/content/wiki/ (the move comes first) or if a page it would create already exists.
 2. **Parents.** Each `topic: X` line becomes `parent: X` in place. A course topic page loses its `course: C` line and
@@ -20,10 +20,21 @@ Run once, after the move commit (every page in app/content/library/). It changes
    information-retrieval's course units is put in the outline's order (statistics' already is).
 5. **Links.** Markdown links to /academics/<course> point at the collection the course became.
 
+6. **Predecessors.** Each rewritten page's new source hash is recorded against its previous one in
+   app/content/hash-predecessors.json (app/suppression.py, Predecessors), so a redaction of a page's text as it stood
+   before the rewrite, recorded after it, still holds on the site, in the publisher's gate and in the warehouse.
+
 Then it runs the tree validator (app/tree_rules.py) and update_page_lock.py, and stops on any problem. The prose is
 otherwise untouched.
+
+    python tools/migrate_tree.py --predecessors BEFORE AFTER   # record the predecessors of a rewrite already made
+
+The release-3 structure commit was made before step 6 existed; its predecessors were recorded in a later commit by
+`--predecessors 33c99077 7d270b8b` (the move commit and the structure commit).
 """
 import argparse
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -139,12 +150,53 @@ class Refused(Exception):
     pass
 
 
-def store():
-    """The store whose blob record the gate reads: STORE_SAS_URL or STORE_DIR (as tools/redact.py), else None."""
-    if not (os.environ.get('STORE_SAS_URL') or os.environ.get('STORE_DIR')):
+def store(environ=None):
+    """The store whose blob record the gate reads: STORE_SAS_URL or STORE_DIR (as tools/redact.py), whatever STORE says
+    (blob_provider.explicit_store: STORE=off never drops the gate quietly to the git mirror), else None."""
+    env = os.environ if environ is None else environ
+    if not (env.get('STORE_SAS_URL') or env.get('STORE_DIR')):
         return None
     from app import blob_provider as BP
-    return BP.store_from_environ()
+    return BP.explicit_store(env)
+
+
+def source_hash(data):
+    """A page's source hash as the manifest computes it (app/manifest.py: CRLF read as LF)."""
+    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
+
+
+def write_predecessors(pairs, root=None):
+    """Add {new hash: previous hash} to the tree's app/content/hash-predecessors.json (kept entries stay); returns
+    the number added."""
+    from app import suppression
+    path = Path(root or ROOT) / suppression.PREDECESSORS
+    have = suppression.parse_predecessors(path.read_bytes() if path.exists() else None, str(path))
+    added = {k: v for k, v in pairs.items() if k != v and k not in have}
+    have.update(added)
+    body = {'format': 1, 'predecessors': dict(sorted(have.items()))}
+    path.write_text(json.dumps(body, indent=1) + '\n', encoding='utf-8', newline='\n')
+    return len(added)
+
+
+def predecessors_between(before, after, root=None):
+    """{hash at AFTER: hash at BEFORE} of every page whose text differs between the two commits (a page in
+    app/content/library/ at AFTER, found at BEFORE in library/ or wiki/)."""
+    root = Path(root or ROOT)
+
+    def show(commit, path):
+        r = subprocess.run(['git', 'show', f'{commit}:{path}'], cwd=root, capture_output=True)
+        return r.stdout if r.returncode == 0 else None
+    names = subprocess.run(['git', 'ls-tree', '--name-only', after, '--', 'app/content/library/'], cwd=root,
+                           check=True, capture_output=True).stdout.decode().split()
+    out = {}
+    for path in names:
+        if not path.endswith('.md'):
+            continue
+        new = show(after, path)
+        old = show(before, path) or show(before, path.replace('/library/', '/wiki/'))
+        if new is not None and old is not None and source_hash(new) != source_hash(old):
+            out[source_hash(new)] = source_hash(old)
+    return out
 
 
 def refuse_first():
@@ -256,7 +308,13 @@ def plan():
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--predecessors', nargs=2, metavar=('BEFORE', 'AFTER'),
+                    help='only record the predecessors of the pages rewritten between two commits')
     args = ap.parse_args(argv)
+    if args.predecessors:
+        n = write_predecessors(predecessors_between(*args.predecessors))
+        print(f'migrate_tree: {n} predecessors recorded in app/content/hash-predecessors.json')
+        return
     try:
         refuse_first()
         changes = plan()
@@ -272,8 +330,12 @@ def main(argv=None):
     print(f'migrate_tree: {len(changes)} files; ' + ', '.join(f'{k}: {n}' for k, n in sorted(tally.items())))
     if args.dry_run:
         return
+    pairs = {}
     for path, (data, _) in changes.items():
+        if path.exists():
+            pairs[source_hash(data)] = source_hash(path.read_bytes())
         path.write_bytes(data)
+    print(f'migrate_tree: {write_predecessors(pairs)} predecessors recorded in app/content/hash-predecessors.json')
     r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'db' / 'update_page_lock.py')], cwd=ROOT)
     if r.returncode:
         sys.exit('migrate_tree: update_page_lock.py failed')

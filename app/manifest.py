@@ -62,6 +62,12 @@ def sha256(data):
     return None if data is None else hashlib.sha256(data).hexdigest()
 
 
+def page_identities(page):
+    """A manifest page's source hash, then its predecessors' (app/suppression.py): what a redaction may name. A tuple,
+    its own hash first."""
+    return (page['source_sha256'], *page.get('predecessor_sha256', ()))
+
+
 def _digest_files(root, rels):
     """One digest over named files (missing ones count as missing)."""
     h = hashlib.sha256()
@@ -106,12 +112,19 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
     lock = json.loads(_bytes(root / PAGE_LOCK) or b'{"pages": {}}').get('pages', {})
     suppression_version, suppressed = (suppression_record if suppression_record is not None else
                                        _suppression.load(_suppression.record_path(None if root == ROOT else root)))
+    # A rewritten page's previous hashes (app/suppression.py, Predecessors): a redaction of any of them holds.
+    predecessors = _suppression.parse_predecessors(_bytes(root / _suppression.PREDECESSORS),
+                                                   _suppression.PREDECESSORS)
     pages, routes = [], {}
     for section, slug, path in page_sources(root):
         uid = (lock.get(slug) or {}).get('uid')
         digest = sha256(_bytes(path))
-        pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
-                      'publication_status': 'redacted' if digest in suppressed else 'published'})
+        ids = _suppression.identities(digest, predecessors) if digest else frozenset([digest])
+        page = {'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
+                'publication_status': 'redacted' if ids & suppressed else 'published'}
+        if len(ids) > 1:
+            page['predecessor_sha256'] = sorted(ids - {digest})
+        pages.append(page)
         routes[f'/library/{slug}'] = uid   # one URL space since the tree migration
     by_slug = {p['slug']: p for p in pages}
     for old, new in sorted((aliases or {}).items()):
