@@ -105,8 +105,8 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
    future run writes it itself), and for the two collection pages edited afterwards in the PR, their newer hash
    against the structure commit's (`--predecessors 7d270b8b 74fd9010`), so every chain reaches the hash before the
    migration. CI checks this (`migrate_tree.py --verify-predecessors`): every page whose text differs between
-   `65cd3650` (main before the PR) and the last commit that changed the map must reach its old hash through the map;
-   later ordinary edits fall outside that range. A load unites the loaded commit's or snapshot's map with the deployed
+   `65cd3650` (main before the PR) and `0f919ca4` (the commit that completed the map; both fixed in the script) must
+   reach its old hash through the map; later edits, of pages or of the map, fall outside that range. A load unites the loaded commit's or snapshot's map with the deployed
    tree's (`warehouse_load.refusal_set`), so a historical commit without the map (the structure commit itself) or an
    older snapshot cannot bypass it. Known limitation: the warehouse hashes the committed bytes while the site
    normalizes CRLF to LF; no page blob at the PR head contains CR, so the two agree today, but a page committed with

@@ -165,20 +165,42 @@ def source_hash(data):
     return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
 
 
-def write_predecessors(pairs, root=None):
-    """Add {new hash: previous hash} to the tree's app/content/hash-predecessors.json; returns the number added. An
-    entry already there stays; one that names a different predecessor for the same hash is refused (Refused)."""
+def plan_predecessors(pairs, root=None):
+    """(the whole map with {new hash: previous hash} added, the number added), without writing. An entry already there
+    stays; one that names a different predecessor for the same hash is refused (Refused)."""
     from app import suppression
-    path = Path(root or ROOT) / suppression.PREDECESSORS
     have = suppression.load_predecessors(Path(root or ROOT))
     clash = sorted(k for k, v in pairs.items() if k in have and have[k] != v)
     if clash:
         raise Refused(f'{len(clash)} hashes already have a different predecessor ({clash[0][:12]}...)')
     added = {k: v for k, v in pairs.items() if k != v and k not in have}
-    have.update(added)
-    body = {'format': 1, 'predecessors': dict(sorted(have.items()))}
+    return {**have, **added}, len(added)
+
+
+def save_predecessors(merged, root=None):
+    from app import suppression
+    path = Path(root or ROOT) / suppression.PREDECESSORS
+    body = {'format': 1, 'predecessors': dict(sorted(merged.items()))}
     path.write_text(json.dumps(body, indent=1) + '\n', encoding='utf-8', newline='\n')
-    return len(added)
+
+
+def write_predecessors(pairs, root=None):
+    """Add {new hash: previous hash} to the tree's app/content/hash-predecessors.json (`plan_predecessors`); returns
+    the number added."""
+    merged, n = plan_predecessors(pairs, root)
+    save_predecessors(merged, root)
+    return n
+
+
+def apply_changes(changes, root=None):
+    """Write the rewritten pages and record their predecessors. Every addition to the map, conflicts included, is
+    checked before any page is written, so a refusal leaves the checkout untouched. Returns the number added."""
+    pairs = {source_hash(data): source_hash(path.read_bytes()) for path, (data, _) in changes.items() if path.exists()}
+    merged, n = plan_predecessors(pairs, root)
+    for path, (data, _) in changes.items():
+        path.write_bytes(data)
+    save_predecessors(merged, root)
+    return n
 
 
 def _git(root, *args):
@@ -222,20 +244,19 @@ def predecessors_between(before, after, root=None):
     return {h: old[s] for s, h in new.items() if s in old and old[s] != h}
 
 
-# The last commit before the tree migration (main before #376). Every page whose text differs between it and the
-# last commit that changed the map must reach its hash there through the map (`verify_predecessors`, run in CI).
-MIGRATION_BASE = '65cd3650'
+# The tree migration's range: the last commit before it (main before #376) and the commit that completed the map
+# (#376). Every page whose text differs between the two must reach its hash at the base through the map
+# (`verify_predecessors`, run in CI). Fixed ids (they survive a merge commit): a later edit of the map or of a page
+# never widens the range.
+MIGRATION_BASE = '65cd3650b167b0c63692a744cfa50084dedefcff'
+MIGRATION_MAP_COMPLETE = '0f919ca428c5fd06e39f48570a3df24eac742dff'
 
 
-def verify_predecessors(before=MIGRATION_BASE, after=None, root=None):
-    """Problems: pages whose hash at AFTER (default: the last commit that changed the map) differs from their hash at
-    BEFORE while the working tree's map does not lead back to it. Pages new since BEFORE are listed apart."""
+def verify_predecessors(before=MIGRATION_BASE, after=MIGRATION_MAP_COMPLETE, root=None):
+    """(missing, new): pages whose hash at AFTER differs from their hash at BEFORE while the working tree's map does
+    not lead back to it, and the pages new since BEFORE."""
     from app import suppression
     root = Path(root or ROOT)
-    if after is None:
-        after = _git(root, 'log', '-1', '--format=%H', '--', suppression.PREDECESSORS).decode().strip()
-        if not after:
-            return [], []
     pred = suppression.load_predecessors(root)
     old, new = page_hashes_at(before, root), page_hashes_at(after, root)
     missing = sorted(s for s, h in new.items() if s in old and old[s] != h
@@ -355,8 +376,8 @@ def main(argv=None):
     ap.add_argument('--predecessors', nargs=2, metavar=('BEFORE', 'AFTER'),
                     help='only record the predecessors of the pages rewritten between two commits')
     ap.add_argument('--verify-predecessors', nargs='*', metavar='COMMIT',
-                    help=f'check the map covers every page changed between BEFORE (default {MIGRATION_BASE}) and AFTER '
-                         '(default: the last commit that changed the map)')
+                    help=f'check the map covers every page changed between BEFORE (default {MIGRATION_BASE[:8]}) and '
+                         f'AFTER (default {MIGRATION_MAP_COMPLETE[:8]}, the commit that completed the map)')
     args = ap.parse_args(argv)
     try:
         if args.predecessors:
@@ -388,12 +409,11 @@ def main(argv=None):
     print(f'migrate_tree: {len(changes)} files; ' + ', '.join(f'{k}: {n}' for k, n in sorted(tally.items())))
     if args.dry_run:
         return
-    pairs = {}
-    for path, (data, _) in changes.items():
-        if path.exists():
-            pairs[source_hash(data)] = source_hash(path.read_bytes())
-        path.write_bytes(data)
-    print(f'migrate_tree: {write_predecessors(pairs)} predecessors recorded in app/content/hash-predecessors.json')
+    try:
+        n = apply_changes(changes)
+    except Refused as e:
+        sys.exit(f'migrate_tree: refused: {e}')
+    print(f'migrate_tree: {n} predecessors recorded in app/content/hash-predecessors.json')
     r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'db' / 'update_page_lock.py')], cwd=ROOT)
     if r.returncode:
         sys.exit('migrate_tree: update_page_lock.py failed')

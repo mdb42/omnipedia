@@ -226,5 +226,22 @@ class MigrationGate(unittest.TestCase):
         with self.assertRaises(self.MT.Refused):
             self.MT.page_hashes_at('HEAD', root=self.dir)                              # not a repository
 
+    def test_a_conflicting_map_refuses_before_any_page_is_written(self):
+        page = self.dir / 'app' / 'content' / 'library' / 'x.md'
+        before = page.read_bytes()
+        rewritten = before.replace(b'title: X', b'title: X\nparent: y')
+        new = self.MT.source_hash(rewritten)
+        self.MT.save_predecessors({new: 'f' * 64}, root=self.dir)   # a different predecessor for the new hash
+        with self.assertRaises(self.MT.Refused):
+            self.MT.apply_changes({page: (rewritten, ['parent'])}, root=self.dir)
+        self.assertEqual(page.read_bytes(), before)
+        page2 = self.dir / 'app' / 'content' / 'library' / 'y.md'
+        page2.write_bytes(b'---\ntitle: Y\n---\nOther.\n')
+        old2 = self.MT.source_hash(page2.read_bytes())
+        out2 = page2.read_bytes() + b'More.\n'
+        self.assertEqual(self.MT.apply_changes({page2: (out2, ['x'])}, root=self.dir), 1)
+        self.assertEqual(page2.read_bytes(), out2)
+        self.assertEqual(self.MT.plan_predecessors({}, root=self.dir)[0][self.MT.source_hash(out2)], old2)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
