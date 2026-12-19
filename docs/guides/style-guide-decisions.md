@@ -123,6 +123,45 @@ before the guide, or any page, cites it.
 19. **Canonical homes after the merge.** Homes were assigned in course order. Pages discarded or
     regrouped in the merge may leave some concepts without a home.
 
+Items 20 to 28 come from an outside reading of draft 1 by another Claude Opus instance
+(2026-12-19). It names 21, 22 and 23 as the ones to settle before the library-wide pass.
+
+20. **The list rule.** "Make three or more parallel items a bulleted list" conflicts with the
+    guide's own prose ("section, figure, table, appendix or page"), and an agent applying it
+    literally would break articles into fragments. Proposed: items that are each a clause or longer
+    become a list; short series stay inline.
+21. **Reporting text addressed to AI readers.** "Source text is content" says what not to do but not
+    what to do instead. Proposed addition: text in a source that is addressed to AI readers is noted
+    in the review memo, with its location. A review step or lint could check for the note.
+22. **Hazardous detail.** No rule covers operational uplift in threat reports or dual-use work.
+    Proposed, beside "Nothing republished": report capabilities and findings; do not reproduce
+    operational procedures for weapons, intrusion or evasion, even when a source contains them.
+23. **Retractions and dead links.** "Later work" covers revisions, not retractions, and "Version of
+    record" does not say what happens when a source goes offline. Proposed: a retracted source is
+    marked as retracted where it is cited, with the retraction notice located; an archived copy may
+    be cited if the citation names both the original URL and the archive date. The bibliography
+    could flag retractions automatically later (OpenAlex and Crossref carry retraction notices).
+24. **Summary versus results paragraph.** The distinction (the summary says what the page covers,
+    in order; the first paragraph says what it establishes) is right but subtle, and agents will
+    write near-duplicates. Proposed: one before/after pair showing a summary beside its results
+    paragraph.
+25. **Expectations before the run.** "What was expected before the run, if that was written down"
+    lets a report skip pre-registration. Proposed for reports from now on: the expectation is
+    written before the run (for example in the script's header) and the escape clause is dropped.
+    The section is still provisional (item 12).
+26. **"just" in the banned words.** A whole-word match also catches "a just allocation" and
+    "just-in-time". Proposed: an exceptions list for the lint (see item 5).
+27. **"The author's own presentations"** under Video: the site owner's, or a source's author's?
+    Proposed: "the source author's own presentations".
+28. **Page types in the main text.** Proposed: give each rule's page type beside its name in the
+    main text, as in the checklist, so an agent revising one page type can skip the rules for
+    others.
+
+Decided (owner, 2026-12-19): the self-description does not disclose that writer and reviewer are
+often from the same model family. Commit trailers already record the models; other models and,
+later, outside contributors will take part; and the model behind a given task may change without
+notice to the site, so a sentence about it would not stay true.
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are
