@@ -19,6 +19,7 @@ disagree.
 | **guides/** | | |
 | `guides/style-guide.md` | How library pages are written | draft 1 (2026-12-18); the guide for new writing |
 | `guides/style-guide-decisions.md` | The draft's sources, decisions and the items waiting for the owner | open |
+| `guides/style-guide-recommendations.md` | Recommendations on the decisions file's 28 open items, with counts, and a pilot scope | for discussion (2026-12-19) |
 | `guides/wiki-style-guide.md` | The earlier guide, kept for links and older records | superseded by `style-guide.md` |
 | `guides/citation-audit.md` | How a topic's citations are audited before it ships | in force |
 | `guides/anthropic-library-review.md` | How the Anthropic research notes are reviewed | in force |
