@@ -331,7 +331,6 @@ a:hover { text-decoration: underline; }
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1rem;
     margin-top: 1.5rem;
-    align-items: start;   /* each card as tall as its own text, not the tallest in its row */
 }
 .card {
     background: var(--surface);
