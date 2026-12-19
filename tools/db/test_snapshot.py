@@ -259,7 +259,7 @@ class RoundTrip(unittest.TestCase):
         self.addCleanup(r.close)
         path = r.root / 'app' / 'content' / 'wiki' / 'alpha.md'
         old = hashlib.sha256(path.read_bytes()).hexdigest()
-        r.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', parent='topic-page')   # a mechanical rewrite
+        r.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', parent='topic-page', order='3')   # a rewrite
         new = hashlib.sha256(path.read_bytes()).hexdigest()
         (r.root / 'app' / 'content' / 'hash-predecessors.json').write_text(
             json.dumps({'format': 1, 'predecessors': {new: old}}), encoding='utf-8')
@@ -328,11 +328,11 @@ class MergeHistory(unittest.TestCase):
         lines = T.ALPHA.split('\n')
         r.git('checkout', '-q', '-b', 'topic')
         r.write('alpha', '\n'.join(['Alpha, edited on the branch, links to [[beta]].'] + lines[1:]),
-                summary='First.', tags='x, Y, y', topic='topic-page')
+                summary='First.', tags='x, Y, y', parent='topic-page')
         cls.branch_edit = r.commit('Edit alpha on the branch\n\nWritten-by: Branch Model (agent)', date=day)
         r.git('checkout', '-q', 'main')
         r.write('alpha', '\n'.join(lines[:-2] + ['Back to [[topic-page|the topic page]].', '']),
-                summary='First.', tags='x, Y, y', topic='topic-page')
+                summary='First.', tags='x, Y, y', parent='topic-page')
         cls.main_edit = r.commit('Edit alpha on main\n\nWritten-by: Main Model (agent)',
                                  date=day + load.dt.timedelta(1))
         r.git('checkout', '-q', 'topic')
@@ -434,7 +434,7 @@ class ReviewHash(unittest.TestCase):
         cls.RS = load._app_module('review_status')[0]
         alpha = cls.repo.root / 'app' / 'content' / 'wiki' / 'alpha.md'
         cls.v1 = alpha.read_bytes()
-        cls.repo.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', topic='topic-page', order='2')
+        cls.repo.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', parent='topic-page', order='2')
         cls.repo.commit('Move alpha in the tree only')
         cls.v2 = alpha.read_bytes()
         rh = cls.RS.review_sha256
