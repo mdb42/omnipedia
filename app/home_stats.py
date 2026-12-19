@@ -46,7 +46,8 @@ SQL_FILE = Path(__file__).with_name('home_stats.sql')
 def content_counts(articles):
     """Counts from the loaded pages. articles: slug -> article (Wiki.articles). Every page counts in the totals; the
     per-collection table holds the listed collections only (an unlisted one, `listed: false`, describes the site
-    itself), each with the articles anywhere under it."""
+    itself), each with the articles and the units anywhere under it (a collection may hold articles directly, units,
+    or both, and a unit may hold units)."""
     pages = list(articles.values())
     by_collection = Counter()
 
@@ -58,17 +59,34 @@ def content_counts(articles):
             page = articles[page['parent']]
         return page
 
+    units = Counter()
     for a in pages:
-        if a['type'] == 'article' and a['parent']:
+        if not a['parent']:
+            continue
+        if a['type'] == 'article':
             by_collection[collection_of(a)['slug']] += 1
+        elif a['type'] == 'topic':
+            units[collection_of(a)['slug']] += 1   # a unit at any depth (a unit may hold units)
     roots = sorted((t for t in pages if t['type'] == 'topic' and not t['parent']),
                    key=lambda t: (t['order'], t['title'].lower()))
     return {
         'articles': sum(1 for a in pages if a['type'] == 'article'),
         'topics': sum(1 for a in pages if a['type'] == 'topic' and a['parent']),
-        'collections': [{'slug': t['slug'], 'title': t['title'], 'articles': by_collection[t['slug']]}
+        'collections': [{'slug': t['slug'], 'title': t['title'], 'articles': by_collection[t['slug']],
+                         'units': units[t['slug']]}
                         for t in roots if t['listed']],
     }
+
+
+def plural(n, word):
+    """'1 unit', '3 units'."""
+    return f'{n:,} {word}' + ('' if n == 1 else 's')
+
+
+def size_line(entry):
+    """The /library panel's line for a collection: "N units · M articles", or "M articles" without units."""
+    parts = [plural(entry['units'], 'unit')] if entry['units'] else []
+    return ' · '.join(parts + [plural(entry['articles'], 'article')])
 
 
 # ---------------------------------------------------------------------------------------------------------

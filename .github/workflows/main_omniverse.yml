@@ -138,6 +138,8 @@ jobs:
         run: python tools/test_reconcile.py
       - name: Tree rule tests (the tree validator's rules on small trees; this tree passes)
         run: python tools/test_tree_rules.py
+      - name: Tree depth tests (collections of articles, units, both, and units in units; the /library panels)
+        run: python tools/test_tree_depth.py
       - name: Hash predecessors cover the tree migration
         # Every page changed between main before the migration and the commit that completed
         # app/content/hash-predecessors.json (both fixed ids in tools/migrate_tree.py) reaches its old hash

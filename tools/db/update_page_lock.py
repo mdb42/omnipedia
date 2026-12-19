@@ -3,6 +3,7 @@
     python tools/db/update_page_lock.py                 # add new pages, record renames
     python tools/db/update_page_lock.py --check         # exit 1 if the lock is out of date (CI)
     python tools/db/update_page_lock.py --retire SLUG   # mark a removed page retired
+    python tools/db/update_page_lock.py --forget SLUG   # drop a removed page that never shipped
 
 The lock maps each slug to its uid: {"pages": {"<slug>": {"uid": "..."}}}. The warehouse loader
 (tools/db/load.py) reads it, so a page keeps its database identity when its file is renamed or moved
@@ -13,6 +14,8 @@ between the wiki and the library.
   the old URL working) and then running this script: the uid moves from the old slug to the new one.
 - A locked page whose file is gone is refused, unless it is renamed as above or retired with --retire.
   A retired entry keeps its uid; if a file with that slug comes back, the page is reactivated.
+- A page that was added and removed again before it ever reached main (so no warehouse holds its uid) may be dropped
+  from the lock with --forget instead of retired. Never forget a page that was deployed.
 
 Needs only the standard library (it runs in CI).
 """
@@ -74,9 +77,13 @@ def problems(pages, slugs):
     return out
 
 
-def update(pages, slugs, aliases, retire=()):
+def update(pages, slugs, aliases, retire=(), forget=()):
     """The new lock. Raises ValueError for a locked page that would disappear."""
     pages = {s: dict(e) for s, e in pages.items()}
+    for s in forget:
+        if s in slugs:
+            raise ValueError(f'{s!r} still has a file: only a removed page can be forgotten')
+        pages.pop(s, None)
     for old in sorted(set(pages) - slugs):
         entry = pages[old]
         new = aliases.get(old)
@@ -100,6 +107,8 @@ def main(argv=None, root=REPO):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--check', action='store_true', help='only report whether the lock is up to date')
     ap.add_argument('--retire', action='append', default=[], metavar='SLUG', help='retire a removed page')
+    ap.add_argument('--forget', action='append', default=[], metavar='SLUG',
+                    help='drop a removed page that never shipped (never on main)')
     args = ap.parse_args(argv)
     path = lock_path(root)
     current = path.read_text(encoding='utf-8') if path.is_file() else ''
@@ -112,7 +121,7 @@ def main(argv=None, root=REPO):
         return 1 if bad else 0
     aliases = slug_aliases((Path(root) / 'app' / 'routes.py').read_text(encoding='utf-8'))
     try:
-        new = update(pages, slugs, aliases, set(args.retire))
+        new = update(pages, slugs, aliases, set(args.retire), set(args.forget))
     except ValueError as e:
         print(e)
         return 1

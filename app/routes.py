@@ -348,8 +348,11 @@ def _search_version():
 def library():
     # The listed collections only: a unit is a topic page with a parent and is listed on its collection's page, and
     # an unlisted collection (`listed: false`) is reached from the pages about the site.
+    # Each panel's line is counted from the tree (app/home_stats.py): its units and articles at any depth.
+    gen = site()
+    sizes = {c['slug']: home_stats.size_line(c) for c in gen.counts['collections']}
     return render_template('library/index.html',
-                           topics=[a for a in assistant.collections(site().wiki) if a['listed']])
+                           topics=[a for a in assistant.collections(gen.wiki) if a['listed']], sizes=sizes)
 
 
 @app.route('/library/<slug>')
