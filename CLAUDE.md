@@ -246,8 +246,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     repo's latest migration, or after 3 failures; each outcome one log line). `/api/version` reports this process's load as
     `warehouse` (`warehouse_load.status`): `{"configured": false}` where it does not load (locally), else `path`
     (`startup` or `store`), `handoff` (why reconciliation's last hand-off started no load: `reason` one of record
-    unknown, older than handed, already done, no snapshot, load running, backing off, error; `snapshot`; `since`;
-    `error` class), `last` (`status`, `detail`, `commit`, `key`, `at`), `running` and `retry`; details are our own
+    unknown, older than handed, already done, no snapshot, load running, backing off, published unusable, error;
+    `snapshot`; `since`; `error` class), `last` (`status`, `detail`, `commit`, `key`, `at`, `fallback`), `running` and
+    `retry`. A published snapshot that ends unreadable or incompatible (final for its key) falls back to the deployed
+    one when that is newer than every successful load in the process (`fallback`: `{from, status}`); details are our own
     messages rebuilt from their numbers or an exception's class with a fixed phrase, never connection details. The
     staleness check reports a warehouse that has not loaded the published commit an hour after publication (site). Since store step 4 the publishing job
     also writes each publication's snapshot to the store (`warehouse_sha256` in the pointer), which reconciliation

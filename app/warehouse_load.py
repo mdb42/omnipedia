@@ -1409,7 +1409,7 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
         return
     try:
         for delay in (*delays, None):
-            _note(running={'since': _iso(time.time()), 'key': 'startup'})
+            _note(running={'since': _iso(time.time()), 'key': 'startup', 'fallback': None})
             status, detail = autoload(eng, path, on_success, suppression=suppression)
             _record_outcome(status, detail, path, 'startup')
             if status not in RETRIED:
@@ -1474,10 +1474,32 @@ def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ,
 
 # Published snapshots (content store step 4): reconciliation hands each snapshot to load here (app/reconcile.py).
 _settings = {'url': None, 'on_success': None, 'suppression': None}
-_published = {'done': None, 'thread': None, 'retry': None, 'path': None}   # retry: (key, not before, delay)
+_published = {'done': None, 'thread': None, 'retry': None, 'path': None,   # retry: (key, not before, delay)
+              'final': {}, 'fallbacks': {}}   # final: key -> its final status (replaced whole, newest FINAL_KEPT);
+# fallbacks: key -> {from, status}, the published snapshot whose unusable outcome made reconciliation hand this one
 # Not retried for the same key:
 FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable', 'incompatible')
 RETRIED = ('unreachable', 'waiting')   # the startup thread tries these again after RETRY_DELAYS
+UNUSABLE = ('unreadable', 'incompatible')   # final for the snapshot itself: reconciliation may fall back to the deployed one
+SUCCESS = ('loaded', 'already loaded')
+FINAL_KEPT = 64
+
+
+def outcome(key):
+    """The final status of a published load of `key` in this process, or None (never handed, running or retried)."""
+    return _published['final'].get(key)
+
+
+def is_done(key):
+    """Whether `key` has a final outcome in this process (it is never handed again)."""
+    return _published['done'] == key or key in _published['final']
+
+
+def note_fallback(key, fallback):
+    """Record that `key` (the deployed snapshot) is handed because the published one ended unusable: fallback is
+    {'from': its key label, 'status': its outcome}, or None to clear it."""
+    rest = {k: v for k, v in _published['fallbacks'].items() if k != key}
+    _published['fallbacks'] = {**rest, key: fallback} if fallback else rest
 PUBLISHED_RETRY_S, PUBLISHED_RETRY_MAX_S = 30, 3600
 
 
@@ -1489,7 +1511,7 @@ def apply_published(path, key, now=time.time):
     if not _settings['url']:
         return None
     snapshot = ('deployed' if key[0] == 'deployed' else 'published') if isinstance(key, tuple) and key else None
-    if _published['done'] == key:
+    if is_done(key):
         note_handoff('already done', snapshot)
         return None
     running = _published['thread']
@@ -1501,25 +1523,28 @@ def apply_published(path, key, now=time.time):
         note_handoff('backing off', snapshot)
         return None
     label = key_label(key)
+    fallback = _published['fallbacks'].get(key)
 
     def go():
         status = 'failed'
-        _note(running={'since': _iso(now()), 'key': label}, handoff=None)
+        _note(running={'since': _iso(now()), 'key': label, 'fallback': _safe_fallback(fallback)}, handoff=None)
         try:
             try:
                 eng = make_engine(_settings['url'])
             except Exception as e:  # noqa: BLE001
                 log.warning('warehouse load: no engine (%s)', _describe(e))
-                _record_outcome('failed', _describe(e), path, label, phrase='no database engine')
+                _record_outcome('failed', _describe(e), path, label, phrase='no database engine', fallback=fallback)
             else:
                 try:
                     status, detail = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'])
-                    _record_outcome(status, detail, path, label)
+                    _record_outcome(status, detail, path, label, fallback=fallback)
                 finally:
                     eng.dispose()
         finally:
             if status in FINAL:
-                _published.update(done=key, retry=None)
+                final = {k: v for k, v in _published['final'].items() if k != key}
+                final = dict(list(final.items())[-(FINAL_KEPT - 1):])
+                _published.update(done=key, retry=None, final={**final, key: status})
                 _note(running=None, retry=None)
             else:
                 last = _published['retry']
@@ -1547,7 +1572,7 @@ _view_lock = threading.Lock()
 _view = {'path': None, 'handoff': None, 'last': None, 'running': None, 'retry': None}
 DETAIL_MAX = 120
 HANDOFF_REASONS = ('record unknown', 'older than handed', 'already done', 'no snapshot', 'load running',
-                   'backing off', 'error')
+                   'backing off', 'published unusable', 'error')
 # The only details reported: our own messages, matched whole and rebuilt from their numbers. Anything else (a driver
 # error, which may name the server, the database or the user) is reported as its class name and a fixed phrase.
 _SAFE_DETAILS = (
@@ -1614,10 +1639,17 @@ def _snapshot_commit(path):
     return sha if isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha) else None
 
 
-def _record_outcome(status, detail, path, label, phrase=None):
+def _record_outcome(status, detail, path, label, phrase=None, fallback=None):
     _note(last={'status': status if status in FINAL + RETRIED + ('busy', 'failed') else 'failed',
                 'detail': safe_detail(status, detail, phrase), 'commit': _snapshot_commit(path), 'key': label,
-                'at': _iso(time.time())})
+                'at': _iso(time.time()), 'fallback': _safe_fallback(fallback)})
+
+
+def _safe_fallback(fallback):
+    if not isinstance(fallback, dict):
+        return None
+    return {'from': str(fallback.get('from'))[:40], 'status': fallback.get('status') if fallback.get('status') in UNUSABLE
+            else None}
 
 
 def note_handoff(reason, snapshot=None, error=None):
@@ -1645,13 +1677,15 @@ def status():
     - path: 'startup' (the shipped snapshot, by the startup thread) or 'store' (reconciliation hands it the newer of
       the shipped and the published snapshot), or null before either was chosen;
     - handoff: why the last hand-off since the last load started did not start one, or null: {reason (one of
-      HANDOFF_REASONS), snapshot ('published', 'deployed' or null), since (UTC ISO, when this reason was first given
-      in a row), error (the exception's class name, for reason 'error' only)};
+      HANDOFF_REASONS; 'published unusable': the published snapshot ended unreadable or incompatible and the deployed
+      one cannot replace it, being absent or not newer than a successful load), snapshot ('published', 'deployed' or
+      null), since (UTC ISO, when this reason was first given in a row), error (the exception's class name, for reason 'error' only)};
     - last: the last load attempt's outcome, or null: {status (autoload's: loaded, already loaded, busy, schema
       behind, incompatible, gave up, unreachable, waiting, unreadable, failed), detail (at most DETAIL_MAX
       characters, see `safe_detail`; may be null), commit (the snapshot's git commit, or null), key (`key_label`),
-      at (UTC ISO)};
-    - running: {since (UTC ISO), key} while a load runs, else null;
+      at (UTC ISO), fallback (null, or {from, status} when this was the deployed snapshot handed because the published
+      one `from` ended `status`, unreadable or incompatible)};
+    - running: {since (UTC ISO), key, fallback (as in last)} while a load runs, else null;
     - retry: {key, next_at (UTC ISO), delay_s} while a failed attempt waits to be tried again, else null.
 
     Never a connection string, server, database or user name, SAS URL or driver message."""
