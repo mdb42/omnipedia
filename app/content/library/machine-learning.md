@@ -3,7 +3,7 @@ title: Machine Learning
 summary: A collection on machine learning, from evaluating a model on data it has not seen through supervised and unsupervised learning, decision trees and neural networks to ensembles that combine many models.
 tags: machine learning, model evaluation, supervised learning, unsupervised learning, decision trees, neural networks, ensembles
 type: topic
-order: 4
+order: 8
 ---
 
 Machine learning fits models that predict or describe data, and judges them by how well they do on data they have not seen. This collection covers the classical methods: how to evaluate a model honestly, the methods that learn from labeled examples and those that find structure without labels, decision trees, neural networks from a single neuron to the multilayer perceptron, and ensembles that combine many models into one. It begins with evaluation, because every later comparison depends on it. Regression, the oldest supervised method, is treated in the [[statistics|Statistics]] collection, in [[regression-in-practice|Regression in Practice]] and the theory beneath it. The wider field these methods belong to, with vision, language and generative models, is the subject of the [[artificial-intelligence|Artificial Intelligence]] collection.

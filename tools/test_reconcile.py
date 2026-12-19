@@ -18,13 +18,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import blob_provider as BP  # noqa: E402
-from app import manifest as M  # noqa: E402
-from app import reconcile as RC  # noqa: E402
-from app import routes  # noqa: E402
-from app import startup  # noqa: E402
-from app import suppression as S_  # noqa: E402
-from app.tree import REPO, Tree  # noqa: E402
+# The tests are independent of the store settings in the environment. In this process the site is imported with
+# its own reconciliation off (STORE=off, during the import only: routes decides once), so no store a developer has
+# configured is polled; the tests drive reconciliation with their own stores. The end-to-end test's subprocess gets
+# a clean set of store variables of its own (STORE_ENV below).
+STORE_ENV = ('STORE', 'STORE_DIR', 'STORE_SAS_URL', 'STORE_ACCOUNT_URL', 'STORE_CONTAINER')
+with mock.patch.dict(os.environ, {'STORE': 'off'}):
+    from app import blob_provider as BP  # noqa: E402
+    from app import manifest as M  # noqa: E402
+    from app import reconcile as RC  # noqa: E402
+    from app import routes  # noqa: E402
+    from app import startup  # noqa: E402
+    from app import suppression as S_  # noqa: E402
+    from app.tree import REPO, Tree  # noqa: E402
 
 
 class FakeSuppression:
@@ -463,15 +469,20 @@ class EndToEnd(unittest.TestCase):
         store = BP.DirStore(d / 'store')
         BP.publish(store, files, man, 'c' * 40, log=lambda m: None)
         ptr = BP.read_pointer(store)[0]
-        env = {**os.environ, 'STORE_DIR': str(d / 'store'), 'WAREHOUSE_AUTOLOAD': '0',
+        # STORE=off inherited from the caller would leave the site without a store, and the subprocess would wait
+        # out its 900 s loop for a content state that never comes: every store variable is set here.
+        env = {k: v for k, v in os.environ.items() if k not in STORE_ENV}
+        env = {**env, 'STORE_DIR': str(d / 'store'), 'WAREHOUSE_AUTOLOAD': '0',
                'APPSETTING_SQL_CONNECTION_STRING': '', 'SEARCH_HYBRID': '0', 'TMP': str(d), 'TEMP': str(d),
                'TMPDIR': str(d)}
         env.pop('WEBSITE_SITE_NAME', None)
         code = f'''
 import json, time
 t = time.time()
-from app import app, reconcile
+from app import app, reconcile, routes
 from app.site import current
+if routes._store is None:
+    raise SystemExit('no store configured in the subprocess: nothing would ever be reconciled')
 c = app.test_client()
 before = '{marker}' in c.get('/library/{slug}').get_data(as_text=True)
 while time.time() - t < 900 and (current().identities['content_state'] != '{ptr["content_state"]}'

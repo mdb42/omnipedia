@@ -23,9 +23,9 @@ SERVER_INFO = {'name': 'omnipedia', 'title': 'omnipedia.tech', 'version': '1.0.0
 FETCH_MAX_CHARS = 40000
 
 INSTRUCTIONS = """\
-omnipedia.tech is a reference site: a library of collections on information retrieval, statistics, abstract algebra, \
-evolutionary computation, data science and language models, and reading notes on AI research papers, most of them \
-Anthropic's. Collections hold units, and units hold articles. The articles are \
+omnipedia.tech is a reference site: one library of collections on mathematics, statistics, computing and AI (browse \
+lists them), among them reading notes on AI research papers, most of them Anthropic's. A collection holds its \
+articles directly or in units. The articles are \
 drafted with AI and reviewed, and their citations are audited against the original sources; say so when asked, and \
 point readers to the cited sources for anything important.
 
