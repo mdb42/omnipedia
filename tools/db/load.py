@@ -6,6 +6,8 @@
     .venv\\Scripts\\python.exe tools\\db\\load.py --allow-mass-retire
     python tools/db/load.py --snapshot app/content/.warehouse-snapshot.json.gz   # parse only (no database)
     .venv\\Scripts\\python.exe tools\\db\\load.py --from-snapshot <file>   # apply a snapshot
+    .venv\\Scripts\\python.exe tools\\db\\load.py --commit <older sha> --allow-rollback   # go back on purpose
+    .venv\\Scripts\\python.exe tools\\db\\load.py --backfill-depth   # record the depth of earlier loads (0010)
 
 The database is the one in DB_URL, or else APPSETTING_SQL_CONNECTION_STRING (see common.py).
 
@@ -36,6 +38,11 @@ through the snapshot format in memory. A reconciling load (docs/design/warehouse
 
 Any failure rolls the transaction back, leaving the last good state, and marks the load 'failed' with the
 error.
+
+The commit-depth watermark (migration 0010; app/warehouse_load.py, check_watermark): every load records its commit's
+first-parent depth on main (`main_depth`; unknown for a commit not on main), and a load of a commit older than the
+latest successful load's is refused, before anything is recorded. --allow-rollback loads it anyway (the explicit
+rollback), and that load becomes the watermark. --backfill-depth fills the depth of earlier succeeded loads from git.
 """
 import argparse
 import datetime as dt
@@ -645,10 +652,13 @@ def parse(repo, commit):
 # ---------------------------------------------------------------------------------------------------------
 
 def schema_version(repo, commit):
-    """The number of the latest migration at the commit: the schema the snapshot's rows are for (0 for a
-    repository without migrations, such as the tests' small ones)."""
+    """The number of the latest migration at the commit the snapshot's rows need (0 for a repository without
+    migrations, such as the tests' small ones)."""
     names = git(repo, 'ls-tree', '--name-only', commit, '--', f'{MIGRATIONS_DIR}/').decode().split()
-    return max([int(Path(n).name[:4]) for n in names if Path(n).name[:4].isdigit() and n.endswith('.sql')], default=0)
+    ids = [int(Path(n).name[:4]) for n in names if Path(n).name[:4].isdigit() and n.endswith('.sql')]
+    # A migration the rows do not need (WL.OPTIONAL_SCHEMA: 0010, the watermark, switches on when it is applied) does
+    # not hold the load back: a deploy before it is applied still loads, as before.
+    return max([i for i in ids if i not in WL.OPTIONAL_SCHEMA], default=0)
 
 
 def compatibility_version(repo, commit):
@@ -700,6 +710,24 @@ def hash_predecessors(repo, commit):
         raise LoadError(f'{e} at {commit[:7]}') from None
 
 
+MAIN_REFS = ('origin/main', 'main')
+
+
+def main_depth(repo, commit):
+    """The commit's first-parent depth on main (`git rev-list --count --first-parent`, as the deploy's .commit-depth
+    and the published pointer count it), or None when the commit is not on the first-parent line of any main ref this
+    repository has (a branch commit, merged or not, or a local one: its count would not be comparable with main's) or
+    git cannot answer."""
+    for ref in MAIN_REFS:
+        try:
+            line = git(repo, 'rev-list', '--first-parent', f'{ref}^{{commit}}', '--').decode().split()
+        except LoadError:   # no such ref here
+            continue
+        if commit in line:
+            return len(line) - line.index(commit)   # rev-list lists newest first; the root commit counts 1
+    return None
+
+
 def build_snapshot(repo=REPO, commit='HEAD', say=print):
     """Parse a commit: (header, rows) as the snapshot file holds them."""
     if git(repo, 'rev-parse', '--is-shallow-repository').decode().strip() == 'true':
@@ -717,7 +745,8 @@ def build_snapshot(repo=REPO, commit='HEAD', say=print):
     rows = WL.tables(src)
     # The rows need this loader's columns (WL.MIN_SCHEMA) even for a commit from before its latest migration.
     return WL.header(sha, parser_version(), max(schema_version(repo, sha), WL.MIN_SCHEMA), rows,
-                     compatibility, mechanical_commits(repo, sha), hash_predecessors(repo, sha)), rows
+                     compatibility, mechanical_commits(repo, sha), hash_predecessors(repo, sha),
+                     main_depth(repo, sha)), rows
 
 
 def mechanical_commits(repo, commit):
@@ -755,7 +784,7 @@ def suppression_record(repo=REPO, path=None, environ=None):
 
 
 def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=REPO, record=None, mechanical=None,
-                predecessors=None):
+                predecessors=None, depth=None, allow_rollback=False):
     # Redacted pages' text is refused (app/warehouse_load.py, without_redacted); the load records the suppression
     # version with its parser version (WL.keyed), as the site's loads do, so a site never repeats it.
     version, suppressed = record if record is not None else suppression_record(repo)
@@ -764,10 +793,11 @@ def _locked_run(eng, sha, pv, source, allow_mass_retire, fail_hook, say, repo=RE
         if not got:
             raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
         return WL.run(eng, sha, WL.keyed(pv, version), source, allow_mass_retire, fail_hook, say,
-                      suppressed=suppressed, mechanical=mechanical, predecessors=predecessors)
+                      suppressed=suppressed, mechanical=mechanical, predecessors=predecessors, commit_depth=depth,
+                      allow_rollback=allow_rollback)
 
 
-def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False):
+def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None, quiet=False, allow_rollback=False):
     """Load one commit: parse it, pass the parse through the snapshot format (as a deploy does), and apply it.
     Returns the meta.load row as a dict; raises LoadError (after recording it)."""
     say = (lambda *a: None) if quiet else print
@@ -780,17 +810,50 @@ def load(eng, repo=REPO, commit='HEAD', allow_mass_retire=False, fail_hook=None,
         head, rows = build_snapshot(repo, sha, say)
         return WL.read_snapshot_bytes(WL.snapshot_bytes(head, rows))[1]
     return _locked_run(eng, sha, parser_version(), source, allow_mass_retire, fail_hook, say, repo=repo,
-                       mechanical=mechanical_commits(repo, sha), predecessors=hash_predecessors(repo, sha))
+                       mechanical=mechanical_commits(repo, sha), predecessors=hash_predecessors(repo, sha),
+                       depth=main_depth(repo, sha), allow_rollback=allow_rollback)
 
 
-def load_snapshot(eng, path, allow_mass_retire=False, quiet=False):
-    """Apply a snapshot file (as the site does at startup, but always, and waiting for the lock)."""
+def load_snapshot(eng, path, allow_mass_retire=False, quiet=False, allow_rollback=False, repo=REPO):
+    """Apply a snapshot file (as the site does at startup, but always, and waiting for the lock). Its commit depth is
+    the header's, else counted in `repo` (a snapshot written before headers carried it)."""
     say = (lambda *a: None) if quiet else print
     head = WL.read_header(path)
     refuse_incompatible(head['git_sha'], head.get('compatibility_version', 1))
     rows = WL.read_snapshot(path)[1]     # a layout this code cannot read is refused before a load is recorded
+    depth = WL.snapshot_depth(head)
+    if depth is None:
+        depth = main_depth(repo, head['git_sha'])
     return _locked_run(eng, head['git_sha'], head['parser_version'], lambda: rows, allow_mass_retire, None, say,
-                       mechanical=head.get('mechanical_commits'), predecessors=head.get('hash_predecessors'))
+                       mechanical=head.get('mechanical_commits'), predecessors=head.get('hash_predecessors'),
+                       depth=depth, allow_rollback=allow_rollback)
+
+
+def backfill_depth(eng, repo=REPO, say=print):
+    """Record the commit depth (`main_depth`) of succeeded loads that have none (those made before 0010, or by an older
+    loader since), under the load lock. A commit not on main stays NULL (unknown). Returns how many rows were set."""
+    from sqlalchemy import text
+    WL.require_schema(eng, WL.WATERMARK_SCHEMA)
+    with WL.applock(eng, WL.LOCAL_LOCK_WAIT_MS) as got:
+        if not got:
+            raise LoadError(f'another load held the load lock for {WL.LOCAL_LOCK_WAIT_MS // 60000} minutes')
+        with eng.connect() as conn:
+            todo = conn.execute(text("SELECT load_id, git_sha FROM meta.[load] WHERE status = 'succeeded' "
+                                     'AND commit_depth IS NULL ORDER BY load_id')).all()
+        depths = {}
+        for _, sha in todo:
+            if sha not in depths:
+                depths[sha] = main_depth(repo, sha)
+        n = 0
+        with eng.begin() as conn:
+            for load_id, sha in todo:
+                if depths[sha] is not None:
+                    n += conn.execute(text('UPDATE meta.[load] SET commit_depth = :d WHERE load_id = :lid '
+                                           'AND commit_depth IS NULL'), {'d': depths[sha], 'lid': load_id}).rowcount
+    unknown = sorted({sha[:7] for sha, d in depths.items() if d is None})
+    say(f'commit depth recorded for {n} of {len(todo)} succeeded loads'
+        + (f'; not on main (left unknown): {", ".join(unknown)}' if unknown else ''))
+    return n
 
 
 def main(argv=None):
@@ -801,6 +864,10 @@ def main(argv=None):
                     help=f'allow a load to retire more than {RETIRE_LIMIT * 100:.0f}%% of the active pages')
     ap.add_argument('--snapshot', metavar='FILE', help='parse only: write the snapshot to FILE (no database)')
     ap.add_argument('--from-snapshot', metavar='FILE', help='apply the snapshot in FILE instead of parsing')
+    ap.add_argument('--allow-rollback', action='store_true',
+                    help='load even a commit older than the latest successful load (the commit-depth watermark)')
+    ap.add_argument('--backfill-depth', action='store_true',
+                    help='record the commit depth of earlier succeeded loads that have none (after migration 0010)')
     ap.add_argument('--suppressed', metavar='FILE',
                     help="the suppression record whose pages' text is left out (default: the repository's mirror, "
                          'with the blob record when a store is configured)')
@@ -818,17 +885,23 @@ def main(argv=None):
             if gone:
                 head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,
                                  head['compatibility_version'], head.get('mechanical_commits'),
-                                 head.get('hash_predecessors'))   # counts
+                                 head.get('hash_predecessors'), head.get('commit_depth'))   # counts
                 print(f'  {len(gone)} redacted pages: their text left out')
             size = WL.write_snapshot(args.snapshot, head, rows)
             print(f'snapshot: {head["git_sha"]} (schema {head["schema_version"]:04d}, {head["parser_version"]}) '
                   f'in {args.snapshot}: {size // 1024} KB, {time.perf_counter() - t0:.1f} s')
             return 0
         from common import engine
-        if args.from_snapshot:
-            load_snapshot(engine(), args.from_snapshot, args.allow_mass_retire)
+        if args.backfill_depth:
+            backfill_depth(engine(), args.repo)
+        elif args.from_snapshot:
+            load_snapshot(engine(), args.from_snapshot, args.allow_mass_retire, allow_rollback=args.allow_rollback,
+                          repo=args.repo)
         else:
-            load(engine(), args.repo, args.commit, args.allow_mass_retire)
+            load(engine(), args.repo, args.commit, args.allow_mass_retire, allow_rollback=args.allow_rollback)
+    except WL.NotNewer as e:   # the watermark: nothing recorded
+        print(f'load refused ({e.status}): {e}')
+        return 1
     except LoadError as e:
         print(f'load failed: {e}')
         return 1

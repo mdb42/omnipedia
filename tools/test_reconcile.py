@@ -108,7 +108,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append((Path(path).read_bytes(), key))
             WL._published['done'] = key
             return object()
@@ -166,7 +166,7 @@ class Once(unittest.TestCase):
         WL._settings['url'] = 'x'
         RC._record.update(ok_at=1.0, error=None)
         RC._wh['depth'] = -1
-        with mock.patch.object(WL, 'apply_published', lambda *a: None), mock.patch.object(WL, 'busy_with',
+        with mock.patch.object(WL, 'apply_published', lambda *a, **k: None), mock.patch.object(WL, 'busy_with',
                                                                                           lambda: busy):
             RC._warehouse(self.store, ptr, self.work, deployed_depth=0)
         self.assertEqual(sorted(p.name for p in self.work.iterdir()),
@@ -211,7 +211,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append(Path(path).read_bytes())
             WL._published['done'] = key
             return object()
@@ -240,7 +240,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append(Path(path).read_bytes())
             WL._published['done'] = key
             return object()

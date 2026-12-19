@@ -47,7 +47,9 @@ Context: `docs/plan.md`, section "Database layer".
    - Its invariants:
      - **idempotent:** the same commit twice changes nothing;
      - **atomic:** readers never see half a load;
-     - **failure-isolated:** a failed load leaves the last good state, and is recorded in `meta.load`.
+     - **failure-isolated:** a failed load leaves the last good state, and is recorded in `meta.load`;
+     - **never backwards** (0010): a load of a commit older, by first-parent depth on main, than the latest
+       successful load is refused before it records anything; a rollback is explicit (`load.py --allow-rollback`).
    - A guard refuses to retire more than 5% of pages without an explicit flag.
 5. **Pages are retired, never deleted.** `publication_status` is `active` or `retired`. A restored file with
    the same identity reactivates its old row.
@@ -116,7 +118,8 @@ the starting point), claims and evidence, study and experiment records, publicat
 meta.table_class    (schema_name, table_name, authority /* derived | imported | authoritative */,
                      PK(schema_name, table_name))
 meta.load           (load_id PK, git_sha, parser_version, started_at, finished_at, status,
-                     pages_seen, pages_changed, pages_retired, error)
+                     pages_seen, pages_changed, pages_retired, error,
+                     commit_depth NULL /* 0010: first-parent depth on main; the watermark */)
 
 content.page        (page_id int IDENTITY PK, page_uid uniqueidentifier UNIQUE, section, slug,
                      UNIQUE(section, slug), type, title, summary, topic_page_id FK NULL, course,

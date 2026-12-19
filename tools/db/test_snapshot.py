@@ -14,6 +14,9 @@ with no database (they run in CI). The same paths against a real local SQL Serve
    failure kept to one log line and a status, never an exception.
 5. It starts only with the setting, on App Service (or when forced), and with a snapshot; once per process,
    in a thread, without blocking.
+6. The commit-depth watermark (migration 0010; class Watermark): the depth a snapshot carries or is handed, the
+   decisions of check_watermark, autoload's final refusals, run()'s refusals before and inside its transaction (no
+   row left), the depth of a commit on main and of one that is not, and nothing checked below 0010.
 """
 import contextlib
 import gzip
@@ -434,8 +437,11 @@ class BuiltSnapshot(unittest.TestCase):
         seconds = time.perf_counter() - t0
         sha = load.git(REPO, 'rev-parse', 'HEAD').decode().strip()
         self.assertEqual(head['git_sha'], sha)
-        latest = max(int(p.name[:4]) for p in (HERE / 'migrations').glob('[0-9][0-9][0-9][0-9]_*.sql'))
-        self.assertEqual(head['schema_version'], latest)
+        needed = max(int(p.name[:4]) for p in (HERE / 'migrations').glob('[0-9][0-9][0-9][0-9]_*.sql')
+                     if int(p.name[:4]) not in WL.OPTIONAL_SCHEMA)
+        self.assertEqual(head['schema_version'], needed)   # 0010 (the watermark) is not waited for
+        # The commit depth on main when this checkout has main's line (CI's pull-request merge commit is not on it).
+        self.assertEqual(head.get('commit_depth'), load.main_depth(REPO, sha))
         self.assertEqual(head['parser_version'], load.parser_version())
         self.assertLessEqual(len(head['parser_version']), 64)    # meta.[load].parser_version is varchar(64)
         pages = [p for s in ('wiki', 'library') for p in (REPO / 'app' / 'content' / s).glob('*.md')]
@@ -567,16 +573,27 @@ class AutoLoadDecisions(unittest.TestCase):
                    mock.patch.object(WL, '_state', side_effect=lambda eng, sha, pv=None: self.states.pop(0)
                                      if len(self.states) > 1 else self.states[0]),
                    mock.patch.object(WL, 'run', side_effect=self.fake_run),
-                   mock.patch.object(WL, 'suppression_floor', side_effect=lambda eng: self.floor)]
+                   mock.patch.object(WL, 'suppression_floor', side_effect=lambda eng: self.floor),
+                   mock.patch.object(WL, 'watermark_allows', side_effect=self.fake_watermark)]
         self.floor = 0
+        self.mark = None          # the database's watermark: None, or (git_sha, depth)
+        self.checked = []         # the (sha, depth) the early watermark check saw
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
         self.addCleanup(self.tmp.cleanup)
 
+    def fake_watermark(self, eng, sha, depth, allow_rollback=False):
+        self.checked.append((sha, depth))
+        conn = mock.Mock()
+        conn.execute.return_value.scalar.return_value = WL.WATERMARK_SCHEMA
+        conn.execute.return_value.first.return_value = self.mark
+        WL.check_watermark(conn, sha, depth, allow_rollback)
+
     def fake_run(self, eng, sha, pv, source, **kw):
         self.ran.append((sha, pv, source()))
         self.suppressed = kw.get('suppressed')
+        self.run_depth = kw.get('commit_depth')
         return {'load_id': 9, 'pages_seen': 0, 'pages_changed': 0, 'pages_retired': 0}
 
     def auto(self, on_success=None, **kw):
@@ -793,6 +810,9 @@ class _Result:
     def scalar(self):
         return self.value
 
+    def first(self):
+        return self.rows[0] if self.rows else None
+
     def __iter__(self):
         return iter(self.rows)
 
@@ -810,12 +830,18 @@ class _Conn:
             return _Result(rows=[(v,) for v in self.engine.succeeded()])
         if 'INSERT INTO meta.[load]' in sql:
             return _Result(41)
+        if 'FROM meta.schema_migrations' in sql:
+            return _Result(self.engine.schema)
+        if 'commit_depth IS NOT NULL' in sql:
+            mark = self.engine.mark()
+            return _Result(rows=[mark] if mark else [])
         return _Result(0)
 
 
 class _Engine:
-    def __init__(self, succeeded):
+    def __init__(self, succeeded, schema=0, mark=lambda: None):
         self.succeeded, self.log, self.transactions = succeeded, [], 0
+        self.schema, self.mark = schema, mark
 
     @contextlib.contextmanager
     def begin(self):
@@ -899,6 +925,251 @@ class LockLoss(unittest.TestCase):
         fails = [sql for _, sql in eng.log if "SET status = 'failed'" in sql]
         self.assertEqual(len(fails), 1)
         self.assertIn("AND status = 'running'", fails[0])
+
+
+class Watermark(unittest.TestCase):
+    """The commit-depth watermark (migration 0010; Codex, #376, finding 3), without a database."""
+    A, B = 'a' * 40, 'b' * 40
+
+    def conn(self, mark, schema=WL.WATERMARK_SCHEMA):
+        eng = _Engine(lambda: [], schema=schema, mark=lambda: mark)
+        return _Conn(eng, 0)
+
+    def test_decisions(self):
+        check = WL.check_watermark
+        check(self.conn(None), self.A, 3)                               # no load has a depth: anything loads
+        check(self.conn(None), self.A, None)
+        check(self.conn((self.B, 10)), self.A, 11)                      # newer
+        check(self.conn((self.A, 10)), self.A, 10)                      # the same commit: a new suppression version
+        check(self.conn((self.A, 10)), self.A, None)                    # the same commit, its depth unknown
+        cases = [(self.A, 9, 'older than loaded', 'commit depth 9 is below 10, the loaded commit bbbbbbb'),
+                 (self.A, 10, 'not comparable', 'commit depth 10 is that of the loaded commit bbbbbbb, a different '
+                                                'commit'),
+                 (self.A, None, 'not comparable', 'commit depth unknown; the warehouse holds bbbbbbb at depth 10')]
+        for sha, depth, status, detail in cases:
+            with self.assertRaises(WL.NotNewer) as e:
+                check(self.conn((self.B, 10)), sha, depth)
+            self.assertEqual(e.exception.status, status)
+            self.assertIn('--allow-rollback', str(e.exception))
+            self.assertEqual(WL.safe_detail(status, str(e.exception)), detail)   # what /api/version shows
+            check(self.conn((self.B, 10)), sha, depth, allow_rollback=True)   # the explicit rollback loads
+        # Below 0010 nothing is checked: the column does not exist, and the load behaves as before.
+        check(self.conn((self.B, 10), schema=9), self.A, 1)
+
+    def test_refusals_are_final_and_reported(self):
+        for status in ('older than loaded', 'not comparable'):
+            self.assertIn(status, WL.FINAL)
+            self.assertNotIn(status, WL.RETRIED)
+            self.assertTrue(WL.safe_detail(status, 'something else entirely'))   # a fixed phrase, never the text
+
+    def test_the_depth_a_snapshot_carries(self):
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        head = WL.header(self.A, 'p', 9, rows, commit_depth=42)
+        self.assertEqual(head['commit_depth'], 42)
+        self.assertEqual(WL.snapshot_depth(head, 7), 42)                       # the header's first
+        self.assertNotIn('commit_depth', WL.header(self.A, 'p', 9, rows))      # unknown: left out
+        old = WL.header(self.A, 'p', 9, rows)
+        self.assertEqual(WL.snapshot_depth(old, 7), 7)                         # an older snapshot: the hint
+        self.assertIsNone(WL.snapshot_depth(old))
+        for bad in (-1, True, '5', 1.5):
+            self.assertNotIn('commit_depth', WL.header(self.A, 'p', 9, rows, commit_depth=bad))
+            self.assertIsNone(WL.snapshot_depth(old, bad))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'snap.json.gz'
+            WL.write_snapshot(path, head, rows)
+            self.assertEqual(WL.read_header(path)['commit_depth'], 42)        # through the file
+            depth = Path(d) / '.commit-depth'
+            self.assertIsNone(WL.deployed_depth(depth))
+            depth.write_text('501\n', encoding='utf-8')
+            self.assertEqual(WL.deployed_depth(depth), 501)
+            depth.write_text('x', encoding='utf-8')
+            self.assertIsNone(WL.deployed_depth(depth))
+
+    def run_with(self, eng, depth, **kw):
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                mock.patch.object(WL, 'check_authority', lambda c: None), \
+                mock.patch.object(WL, 'stage', lambda *a: None), \
+                mock.patch.object(WL, 'write_lock', kw.pop('write_lock', lambda c: None)), \
+                mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                mock.patch.object(WL, 'check_imports', lambda *a: None):
+            return WL.run(eng, self.A, 'load x', lambda: rows, say=lambda *a: None, commit_depth=depth, **kw)
+
+    def test_run_refuses_an_older_commit_before_recording_anything(self):
+        eng = _Engine(lambda: [], schema=WL.WATERMARK_SCHEMA, mark=lambda: (self.B, 10))
+        with self.assertRaises(WL.NotNewer):
+            self.run_with(eng, 9)
+        sqls = [sql for _, sql in eng.log]
+        self.assertFalse([q for q in sqls if 'INSERT INTO meta.[load]' in q or "status = 'failed'" in q])
+
+    def test_run_overtaken_inside_its_transaction_leaves_no_row(self):
+        """Two loaders, the older finishing second: it passed the early check (nothing loaded yet), then a newer load
+        committed while it staged (its session lock lost). Inside its reconciling transaction, after the write lock,
+        it reads the watermark again, stops before any change, and deletes its own row: no failed row, no attempt."""
+        mark = [None]
+        eng = _Engine(lambda: [], schema=WL.WATERMARK_SCHEMA, mark=lambda: mark[0])
+
+        def write_lock(conn):
+            mark[0] = (self.B, 10)                    # the newer load committed meanwhile
+        with self.assertRaises(WL.NotNewer) as e:
+            self.run_with(eng, 9, write_lock=write_lock)
+        self.assertEqual(e.exception.status, 'older than loaded')
+        sqls = [sql for _, sql in eng.log]
+        for name, sql in WL.APPLY + WL.SCRUB:
+            self.assertNotIn(sql, sqls, name)
+        self.assertFalse([q for q in sqls if "status = 'failed'" in q])
+        self.assertTrue([q for q in sqls if q.startswith('DELETE FROM meta.[load]') and "status = 'running'" in q])
+        inserts = [q for q in sqls if 'INSERT INTO meta.[load]' in q]
+        self.assertEqual(len(inserts), 1)
+        self.assertIn('commit_depth', inserts[0])     # 0010: the depth is recorded with the load
+
+    def test_run_below_0010_records_no_depth_and_checks_nothing(self):
+        eng = _Engine(lambda: [], schema=9, mark=lambda: (self.B, 10))
+        try:
+            self.run_with(eng, 1)
+        except Exception:   # noqa: BLE001 - the fake cannot answer the final SELECT; the APPLY ran before it
+            pass
+        sqls = [sql for _, sql in eng.log]
+        self.assertIn(WL.APPLY[0][1], sqls)
+        self.assertFalse([q for q in sqls if 'commit_depth' in q])
+
+    def test_a_newer_suppression_version_of_the_loaded_commit_loads(self):
+        eng = _Engine(lambda: ['load x'], schema=WL.WATERMARK_SCHEMA, mark=lambda: (self.A, 10))
+        try:
+            rows = {t: [] for t in WL._STAGE_COLUMNS}
+            with mock.patch.object(WL, 'close_abandoned', lambda e: None), \
+                    mock.patch.object(WL, 'check_authority', lambda c: None), \
+                    mock.patch.object(WL, 'stage', lambda *a: None), \
+                    mock.patch.object(WL, 'write_lock', lambda c: None), \
+                    mock.patch.object(WL, 'check_still_ours', lambda *a: None), \
+                    mock.patch.object(WL, 'check_imports', lambda *a: None):
+                WL.run(eng, self.A, 'load x s1', lambda: rows, say=lambda *a: None, commit_depth=10)
+        except WL.NotNewer:
+            self.fail('refused')
+        except Exception:   # noqa: BLE001 - the fake cannot answer the final SELECT
+            pass
+        self.assertIn(WL.APPLY[0][1], [sql for _, sql in eng.log])
+
+
+class WatermarkAutoLoad(AutoLoadDecisions):
+    """autoload() and the watermark: refusals are final, recorded nowhere, and counted as no attempt."""
+
+    def snap(self, **header_kw):
+        rows = {t: [] for t in WL._STAGE_COLUMNS}
+        WL.write_snapshot(self.path, WL.header('a' * 40, 'test parser', 9, rows, **header_kw), rows)
+
+    def test_an_older_snapshot_is_refused_finally(self):
+        self.snap(commit_depth=5)
+        self.mark = ('b' * 40, 6)
+        (status, detail), cm = self.auto()
+        self.assertEqual(status, 'older than loaded')
+        self.assertIn('commit depth 5 is below 6', detail)
+        self.assertEqual(self.ran, [])
+        self.assertIn(status, WL.FINAL)
+        self.assertEqual(len(cm.output), 1)
+
+    def test_the_hint_stands_in_for_an_older_header(self):
+        self.snap()                                  # written before headers carried a depth
+        self.mark = ('b' * 40, 6)
+        self.assertEqual(self.auto(depth=5)[0][0], 'older than loaded')
+        self.assertEqual(self.checked[-1], ('a' * 40, 5))
+        self.assertEqual(self.auto(depth=7)[0][0], 'loaded')
+        self.assertEqual(self.run_depth, 7)          # the load records the depth it was compared by
+        self.snap(commit_depth=8)
+        self.assertEqual(self.auto(depth=7)[0][0], 'loaded')
+        self.assertEqual(self.run_depth, 8)          # the header wins over the hint
+
+    def test_same_depth_another_commit_and_unknown_depth_are_not_comparable(self):
+        self.snap(commit_depth=6)
+        self.mark = ('b' * 40, 6)
+        self.assertEqual(self.auto()[0][0], 'not comparable')
+        self.snap()
+        self.assertEqual(self.auto()[0][0], 'not comparable')
+        self.assertEqual(self.ran, [])
+
+    def test_a_refused_load_in_run_is_final_too(self):
+        """Refused inside run() (overtaken while it staged): the same final status, not 'failed'."""
+        self.snap(commit_depth=5)
+
+        def overtaken(*a, **k):
+            raise WL.NotNewer('older than loaded', 'commit depth 5 is below 6, the loaded commit bbbbbbb (x)')
+        with mock.patch.object(WL, 'run', side_effect=overtaken):
+            (status, detail), _ = self.auto()
+        self.assertEqual(status, 'older than loaded')
+
+    def test_published_loads_pass_the_depth_and_stop_on_a_refusal(self):
+        saved = dict(WL._settings), dict(WL._published)
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        WL._settings.update(url='mssql+pyodbc://example', on_success=None, suppression=None)
+        WL._published.update(done=None, thread=None, retry=None, path=None)
+        seen = []
+
+        def auto(*a, **k):
+            seen.append(k.get('depth'))
+            return 'older than loaded', 'commit depth 5 is below 6, the loaded commit bbbbbbb (x)'
+        with mock.patch.object(WL, 'make_engine', return_value=mock.Mock()), \
+                mock.patch.object(WL, 'autoload', side_effect=auto):
+            WL.apply_published(self.path, ('ab' * 32, 0), depth=5).join()
+            self.assertIsNone(WL.apply_published(self.path, ('ab' * 32, 0), depth=5))   # final for this key
+        self.assertEqual(seen, [5])
+        self.assertEqual(WL._published['retry'], None)
+
+
+class MainDepth(unittest.TestCase):
+    """tools/db/load.py, main_depth: the first-parent depth of a commit on main, as the deploy and the publisher count
+    it; None for a branch commit, merged or not."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = r = T.base_repo()
+        cls.first = r.git('rev-parse', 'HEAD').decode().strip()
+        day = load.dt.date.today() + load.dt.timedelta(1)      # after base_repo's commit, dated now
+        r.git('checkout', '-q', '-b', 'topic')
+        r.write('gamma', 'A new page.\n')
+        cls.branch1 = r.commit('Branch edit 1', date=day)
+        r.write('gamma', 'A new page, edited.\n')
+        cls.branch2 = r.commit('Branch edit 2', date=day + load.dt.timedelta(1))
+        r.git('checkout', '-q', 'main')
+        stamp = f'{day + load.dt.timedelta(2)}T12:00:00'
+        r.git('merge', '-q', '--no-ff', 'topic', '-m', 'Merge topic',
+              env={'GIT_AUTHOR_DATE': stamp, 'GIT_COMMITTER_DATE': stamp})
+        cls.merge = r.git('rev-parse', 'HEAD').decode().strip()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.repo.close()
+
+    def test_depths(self):
+        root = self.repo.root
+        self.assertEqual(load.main_depth(root, self.first), 1)
+        self.assertEqual(load.main_depth(root, self.merge), 2)
+        count = int(load.git(root, 'rev-list', '--count', '--first-parent', self.merge).decode())
+        self.assertEqual(load.main_depth(root, self.merge), count)   # the deploy's .commit-depth
+        # The branch's commits would count 2 and 3 (more than the merge that brings them): never compared.
+        self.assertIsNone(load.main_depth(root, self.branch1))
+        self.assertIsNone(load.main_depth(root, self.branch2))
+        self.assertIsNone(load.main_depth(root, 'f' * 40))
+
+    def test_the_snapshot_header_carries_it(self):
+        head, _ = load.build_snapshot(self.repo.root, self.merge, say=lambda *a: None)
+        self.assertEqual(head['commit_depth'], 2)
+        head, _ = load.build_snapshot(self.repo.root, self.branch2, say=lambda *a: None)
+        self.assertNotIn('commit_depth', head)
+
+    def test_0010_is_not_a_schema_the_snapshot_waits_for(self):
+        """A deploy before 0010 is applied still loads (as before): the snapshot needs 0009; a later migration counts."""
+        r = T.Repo()
+        self.addCleanup(r.close)
+        mig = r.root / 'tools' / 'db' / 'migrations'
+        mig.mkdir(parents=True)
+        for name in ('0009_review_hash.sql', '0010_load_commit_depth.sql'):
+            (mig / name).write_text('-- x\n', encoding='utf-8')
+        r.commit('Migrations', lock=False)
+        self.assertEqual(load.schema_version(r.root, 'HEAD'), 9)
+        (mig / '0011_later.sql').write_text('-- x\n', encoding='utf-8')
+        r.commit('A later migration', lock=False)
+        self.assertEqual(load.schema_version(r.root, 'HEAD'), 11)
 
 
 class Startup(unittest.TestCase):

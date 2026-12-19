@@ -276,7 +276,9 @@ def _warehouse(store, ptr, work, deployed_depth=None):
                 WL.note_handoff('older than handed' if depth < _wh['depth'] else
                                 'already done' if WL._published['done'] == key else 'no snapshot', 'deployed')
                 return None
-        thread = WL.apply_published(path, key)
+        # The depth goes with it: the database refuses a snapshot older than its latest load (WL.check_watermark), and
+        # a snapshot written before headers carried a depth is compared by this one.
+        thread = WL.apply_published(path, key, depth=depth if isinstance(depth, int) and depth >= 0 else None)
         if thread is not None:
             _wh['depth'] = max(_wh['depth'], depth)
         return thread

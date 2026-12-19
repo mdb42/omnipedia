@@ -4,6 +4,7 @@
 
 Builds manifests from small temporary trees laid out like the repository, and checks the site's own.
 """
+import json
 import shutil
 import sys
 import tempfile
@@ -78,7 +79,10 @@ class Manifest(unittest.TestCase):
                           ('docs/review-ledger.tsv', 'y\n'),
                           ('app/content/bibliography/overrides.json', '{}\n'),
                           ('app/static/wiki/alpha/fig.svg', '<svg></svg>\n'),
-                          ('app/content/COMPATIBILITY', '2\n')]:
+                          ('app/content/COMPATIBILITY', '2\n'),
+                          # the dates and revision counts leave these out (app/lastmod.py): a change to the list alone
+                          # reaches the site through the store (docs/plan.md 6a; Codex, #376, finding 7)
+                          ('app/content/.mechanical-commits', 'a' * 40 + ' the move\n')]:
             p = self.root / rel
             old = p.read_bytes() if p.exists() else None
             p.write_text(text, encoding='utf-8')
@@ -91,6 +95,22 @@ class Manifest(unittest.TestCase):
         p = self.root / 'app/content/wiki/alpha.md'
         p.write_bytes(p.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
         self.assertEqual(state(self.root), base)
+
+    def test_a_materialized_tree_is_checked_for_its_mechanical_commits(self):
+        """for_tree: the list of mechanical commits must match the published manifest's; a manifest published before
+        the field existed is not held to it."""
+        rel = self.root / M.MECHANICAL[0]
+        rel.write_text('a' * 40 + '\n', encoding='utf-8')
+        man = M.build_manifest(self.root)
+        published = self.root / M.PUBLISHED
+        published.write_text(json.dumps(man), encoding='utf-8')
+        self.assertEqual(M.content_state(M.for_tree(self.root)), M.content_state(man))
+        rel.write_text('b' * 40 + '\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'mechanical_commits'):
+            M.for_tree(self.root)
+        older = {k: v for k, v in man.items() if k != 'mechanical_commits'}
+        published.write_text(json.dumps(older), encoding='utf-8')
+        self.assertEqual(M.for_tree(self.root), older)
 
     def test_a_rename_changes_the_state(self):
         base = state(self.root)

@@ -19,8 +19,10 @@ At App Service startup, `start_from_settings` starts one background thread per p
 shipped snapshot once per commit (`autoload`): it does nothing when the commit already has a succeeded load,
 when the database's schema is behind the snapshot's (migrations stay a reviewed manual step), or when the
 commit has already failed MAX_ATTEMPTS times; it takes a database-wide application lock (sp_getapplock) so
-that one worker of one instance applies while the others give up at once. Every outcome is one log line, and
-nothing it does can stop the site from serving.
+that one worker of one instance applies while the others give up at once. Once migration 0010 is applied, the
+database keeps a commit-depth watermark (`check_watermark`): a load of a commit older than the latest successful load's
+is refused under that lock ('older than loaded'), whichever worker finishes first; going back is tools/db/load.py
+--allow-rollback. Every outcome is one log line, and nothing it does can stop the site from serving.
 
 Standard library only at import (sqlalchemy is imported where it is used): tools/db/load.py loads this file
 by path, without importing the `app` package.
@@ -78,6 +80,12 @@ STAGE_TABLES = ['stage.' + t for s, t in TABLES if s == 'stage']
 # hashes), so a database below it is 'schema behind' even for a snapshot of an older commit. A snapshot records the
 # higher of this and its commit's latest migration (tools/db/load.py, build_snapshot), so older loaders wait too.
 MIN_SCHEMA = 9
+# The commit-depth watermark (migration 0010, `check_watermark`) switches on when the database has this migration:
+# below it a load behaves exactly as before 0010 (MIN_SCHEMA stays 9, so this code deploys before 0010 is applied).
+WATERMARK_SCHEMA = 10
+# Migrations a snapshot never waits for (tools/db/load.py, schema_version): this loader works with or without them.
+OPTIONAL_SCHEMA = frozenset({WATERMARK_SCHEMA})
+DEPTH_PATH = Path(__file__).parent / 'content' / '.commit-depth'   # the deployed commit's depth (the deploy job)
 
 
 class LoadError(Exception):
@@ -764,12 +772,14 @@ def _decode_table(table, data):
 
 
 def header(git_sha, parser_version, schema_version, rows, compatibility_version=1, mechanical_commits=None,
-           hash_predecessors=None):
+           hash_predecessors=None, commit_depth=None):
     """compatibility_version: the commit's app/content/COMPATIBILITY (app/manifest.py); a header without one counts
     as 1. mechanical_commits: the commit's app/content/.mechanical-commits (app/lastmod.py), whose revisions the load
     marks `mechanical`; None (a header without it, written by an older loader) leaves the marks as they are.
     hash_predecessors: the commit's app/content/hash-predecessors.json ({new hash: previous hash}, app/suppression.py),
-    so a redaction of a rewritten page's previous text refuses its new text too (`with_successors`)."""
+    so a redaction of a rewritten page's previous text refuses its new text too (`with_successors`).
+    commit_depth: the commit's first-parent depth on main (tools/db/load.py, main_depth), which the watermark compares
+    (`check_watermark`); None (a commit not on main, or a header written by an older loader) leaves it out."""
     head = {'format': FORMAT, 'git_sha': git_sha, 'parser_version': parser_version,
             'schema_version': schema_version, 'compatibility_version': compatibility_version,
             'built_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
@@ -778,7 +788,31 @@ def header(git_sha, parser_version, schema_version, rows, compatibility_version=
         head['mechanical_commits'] = sorted(mechanical_commits)
     if hash_predecessors:
         head['hash_predecessors'] = dict(sorted(hash_predecessors.items()))
+    if _is_depth(commit_depth):
+        head['commit_depth'] = commit_depth
     return head
+
+
+def _is_depth(value):
+    return type(value) is int and value >= 0
+
+
+def snapshot_depth(head, hint=None):
+    """The commit depth a load of this snapshot records and is compared by: the header's, else `hint` (the published
+    pointer's `commit_depth`, or the deploy's .commit-depth for the shipped snapshot), else None (unknown)."""
+    for value in (head.get('commit_depth'), hint):
+        if _is_depth(value):
+            return value
+    return None
+
+
+def deployed_depth(path=DEPTH_PATH):
+    """The deployed commit's first-parent depth (app/content/.commit-depth, written by the deploy job), or None."""
+    try:
+        value = int(Path(path).read_text(encoding='utf-8').strip())
+    except (OSError, ValueError):
+        return None
+    return value if value >= 0 else None
 
 
 def supported_compatibility():
@@ -1154,6 +1188,76 @@ def check_suppression_floor(conn, parser_version):
                                'applied; read the suppression record again')
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The commit-depth watermark (migration 0010; Codex, #376, finding 3). Each load records the first-parent depth on main
+# of its commit in meta.[load].commit_depth; the watermark is the depth and commit of the latest succeeded load that
+# recorded one. A load of an older commit is refused under the load lock, before anything is recorded, and again inside
+# its reconciling transaction once the write lock is held (like the suppression floor), so an older worker can never
+# overwrite a newer load whichever finishes first. A refusal is a final outcome: no failed row, no attempt counted.
+# Going back is an explicit operation (tools/db/load.py --allow-rollback), whose load then becomes the watermark.
+# ---------------------------------------------------------------------------------------------------------
+
+class NotNewer(LoadError):
+    """A load refused by the watermark. `status`: 'older than loaded' (a smaller commit depth) or 'not comparable'
+    (the same depth with a different commit, or a load whose depth is unknown while the warehouse has one)."""
+
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def _schema(conn):
+    from sqlalchemy import text
+    return conn.execute(text('SELECT MAX(id) FROM meta.schema_migrations')).scalar() or 0
+
+
+def watermark(conn):
+    """(git_sha, commit_depth) of the latest succeeded load that recorded a depth, or None: none has, or the database
+    is below WATERMARK_SCHEMA (then nothing is checked or recorded, as before 0010)."""
+    from sqlalchemy import text
+    if _schema(conn) < WATERMARK_SCHEMA:
+        return None
+    row = conn.execute(text(
+        "SELECT TOP 1 git_sha, commit_depth FROM meta.[load] WHERE status = 'succeeded' AND commit_depth IS NOT NULL "
+        'ORDER BY load_id DESC')).first()
+    return (row[0], row[1]) if row else None
+
+
+def check_watermark(conn, sha, depth, allow_rollback=False):
+    """Raise NotNewer unless a load of commit `sha` at first-parent depth `depth` (None: unknown) may replace what the
+    warehouse holds (`watermark`, read on `conn`):
+    - a greater depth, or the same commit (a new suppression version or parser version reloads it), loads;
+    - a smaller depth is 'older than loaded';
+    - the same depth with a different commit is 'not comparable': on first-parent main every commit has its own depth,
+      so this means one of them is not on main (a branch or a local commit) or history was rewritten, and the
+      warehouse cannot tell which is right; it keeps what it has;
+    - an unknown depth while the warehouse has one is 'not comparable' too.
+    allow_rollback (tools/db/load.py --allow-rollback) loads whatever it is."""
+    if allow_rollback:
+        return
+    mark = watermark(conn)
+    if mark is None:
+        return
+    have_sha, have = mark
+    if sha == have_sha:
+        return
+    if depth is None:
+        raise NotNewer('not comparable', f'its commit depth is unknown; the warehouse holds {have_sha[:7]} at commit '
+                       f'depth {have} (load it with tools/db/load.py --allow-rollback if intended)')
+    if depth < have:
+        raise NotNewer('older than loaded', f'commit depth {depth} is below {have}, the loaded commit {have_sha[:7]} '
+                       '(a rollback is tools/db/load.py --allow-rollback)')
+    if depth == have:
+        raise NotNewer('not comparable', f'commit depth {depth} is that of the loaded commit {have_sha[:7]}, a '
+                       'different commit (load it with tools/db/load.py --allow-rollback if intended)')
+
+
+def watermark_allows(eng, sha, depth, allow_rollback=False):
+    """check_watermark on a connection of its own (autoload's early check, under the load lock)."""
+    with eng.connect() as conn:
+        check_watermark(conn, sha, depth, allow_rollback)
+
+
 def schema_of(eng):
     """The database's latest applied migration (0 for none)."""
     from sqlalchemy import text
@@ -1170,23 +1274,33 @@ def require_schema(eng, need=MIN_SCHEMA):
 
 
 def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=None, say=print, suppressed=frozenset(),
-        mechanical=None, predecessors=None):
+        mechanical=None, predecessors=None, commit_depth=None, allow_rollback=False):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
     suppressed: hashes whose pages' text is refused (`without_redacted`), with their successors under the commit's
     `predecessors` ({new: previous}) and the deployed tree's map (`refusal_set`), so both a page's old and new text
     are refused and scrubbed.
     mechanical: the commit ids whose revisions are marked mechanical (every other revision is unmarked); None leaves
     the marks as they are.
+    commit_depth: the commit's first-parent depth on main (None: unknown), recorded with the load and compared with the
+    watermark (`check_watermark`) unless allow_rollback; a refusal raises NotNewer and leaves no row behind.
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
     from sqlalchemy import text
     t0 = time.perf_counter()
+    commit_depth = commit_depth if _is_depth(commit_depth) else None
     with eng.connect() as conn:          # under the caller's lock, before anything is recorded
         check_suppression_floor(conn, parser_version)
+        check_watermark(conn, sha, commit_depth, allow_rollback)
+        depths = _schema(conn) >= WATERMARK_SCHEMA   # 0010 applied: the load records its depth
     close_abandoned(eng)
     with eng.begin() as conn:
-        load_id = conn.execute(text(
-            'INSERT INTO meta.[load] (git_sha, parser_version) OUTPUT inserted.load_id VALUES (:sha, :pv)'),
-            {'sha': sha, 'pv': parser_version}).scalar()
+        if depths:
+            load_id = conn.execute(text(
+                'INSERT INTO meta.[load] (git_sha, parser_version, commit_depth) OUTPUT inserted.load_id '
+                'VALUES (:sha, :pv, :depth)'), {'sha': sha, 'pv': parser_version, 'depth': commit_depth}).scalar()
+        else:
+            load_id = conn.execute(text(
+                'INSERT INTO meta.[load] (git_sha, parser_version) OUTPUT inserted.load_id VALUES (:sha, :pv)'),
+                {'sha': sha, 'pv': parser_version}).scalar()
     say(f'load {load_id}: {sha}')
     try:
         with eng.connect() as conn:
@@ -1201,8 +1315,11 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         stage(eng, load_id, rows)
         with eng.begin() as conn:
             write_lock(conn)
+            # Again, now that no other load can commit: a newer commit may have loaded since the early check (this
+            # load's session lock lost). First, so that the outcome is the refusal rather than a failure.
+            check_watermark(conn, sha, commit_depth, allow_rollback)
             check_still_ours(conn, load_id, rows)
-            check_suppression_floor(conn, parser_version)   # again, now that no other load can commit
+            check_suppression_floor(conn, parser_version)   # again, likewise
             check_imports(conn, rows, allow_mass_retire)
             active = conn.execute(text(
                 "SELECT COUNT(*) FROM content.page WHERE publication_status = 'active'")).scalar()
@@ -1230,6 +1347,13 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
             if fail_hook:
                 fail_hook(conn)
             conn.execute(text(_FINISH), {'lid': load_id})
+    except NotNewer:
+        # Overtaken by a newer load while this one staged (its session lock lost): a refusal, not a failure. Its row
+        # goes (nothing references it: the reconciling transaction rolled back), so it counts as no attempt; unless
+        # the newer load, finding it 'running' without the lock, already closed it as abandoned.
+        with eng.begin() as conn:
+            conn.execute(text("DELETE FROM meta.[load] WHERE load_id = :lid AND status = 'running'"), {'lid': load_id})
+        raise
     except Exception as e:
         # Only a load still 'running' is marked failed: if the commit reached the server but its reply was lost, the
         # row already says 'succeeded', and keeping it keeps the suppression floor a stale load is checked against.
@@ -1275,15 +1399,17 @@ READ_TRANSIENT = (MemoryError,)
 
 
 def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WAIT_MS, fail_hook=None,
-             suppression=None):
+             suppression=None, depth=None):
     """Apply the snapshot at `path` unless its commit is loaded already (under the same suppression version).
-    suppression: () -> (version, hashes), read when the load runs (the site's suppression floor). Never raises.
+    suppression: () -> (version, hashes), read when the load runs (the site's suppression floor). depth: the commit's
+    first-parent depth when the snapshot's header lacks it (`snapshot_depth`). Never raises.
     Returns
     (status, detail): status is 'loaded', 'already loaded', 'busy' (another session holds the lock),
     'schema behind', 'incompatible' (its content needs newer code), 'gave up' (MAX_ATTEMPTS failures), 'unreachable'
     (the database did not answer the first question, so nothing was attempted and trying again later is safe),
     'waiting' (the suppression record is not known yet; also safe to retry), 'unreadable' (the snapshot file is not
-    one this code reads) or 'failed'. One log line per outcome that matters."""
+    one this code reads), 'older than loaded' or 'not comparable' (refused by the watermark, `check_watermark`) or
+    'failed'. One log line per outcome that matters."""
     sha = '?'
     try:
         try:
@@ -1324,9 +1450,11 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
             detail = f'{bad} failed or unfinished loads of this commit; load it with tools/db/load.py'
             log.warning('warehouse load: %s skipped: %s', sha[:7], detail)
             return 'gave up', detail
+        depth = snapshot_depth(head, depth)
         with applock(eng, lock_wait_ms) as got:
             if not got:
                 return 'busy', None
+            watermark_allows(eng, sha, depth)   # under the lock, before the file is read: an older commit stops here
             # Every table is read and checked against this loader's layout before a load is recorded, so a snapshot
             # this code cannot read is refused once, as 'unreadable', and never counts as a failed load.
             try:
@@ -1362,10 +1490,14 @@ def autoload(eng, path=SNAPSHOT_PATH, on_success=None, lock_wait_ms=AUTO_LOCK_WA
                 return 'waiting', detail
             t0 = time.perf_counter()
             row = run(eng, sha, pv, lambda: rows, fail_hook=fail_hook, say=lambda *a: None, suppressed=suppressed,
-                      mechanical=head.get('mechanical_commits'), predecessors=head.get('hash_predecessors'))
+                      mechanical=head.get('mechanical_commits'), predecessors=head.get('hash_predecessors'),
+                      commit_depth=depth)
         detail = (f'load {row["load_id"]}: {row["pages_seen"]} pages, {row["pages_changed"]} changed, '
                   f'{row["pages_retired"]} retired in {time.perf_counter() - t0:.0f} s')
         log.warning('warehouse load: %s loaded (%s)', sha[:7], detail)
+    except NotNewer as e:   # final: a newer commit is loaded; nothing recorded, no attempt counted
+        log.warning('warehouse load: %s refused: %s', sha[:7], e)
+        return e.status, str(e)
     except Exception as e:  # noqa: BLE001 - the site serves on whatever happens here
         detail = _describe(e)
         log.warning('warehouse load: %s failed (%s)', sha[:7], detail)
@@ -1410,7 +1542,8 @@ def _background(url, path, on_success, delays=RETRY_DELAYS, sleep=time.sleep, su
     try:
         for delay in (*delays, None):
             _note(running={'since': _iso(time.time()), 'key': 'startup'})
-            status, detail = autoload(eng, path, on_success, suppression=suppression)
+            status, detail = autoload(eng, path, on_success, suppression=suppression,
+                                      depth=deployed_depth() if Path(path) == SNAPSHOT_PATH else None)
             _record_outcome(status, detail, path, 'startup')
             if status not in RETRIED:
                 break
@@ -1476,16 +1609,18 @@ def start_from_settings(on_success=None, path=SNAPSHOT_PATH, environ=os.environ,
 _settings = {'url': None, 'on_success': None, 'suppression': None}
 _published = {'done': None, 'thread': None, 'retry': None, 'path': None}   # retry: (key, not before, delay)
 # Not retried for the same key:
-FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable', 'incompatible')
+FINAL = ('loaded', 'already loaded', 'schema behind', 'gave up', 'unreadable', 'incompatible', 'older than loaded',
+         'not comparable')
 RETRIED = ('unreachable', 'waiting')   # the startup thread tries these again after RETRY_DELAYS
 PUBLISHED_RETRY_S, PUBLISHED_RETRY_MAX_S = 30, 3600
 
 
-def apply_published(path, key, now=time.time):
+def apply_published(path, key, now=time.time, depth=None):
     """Apply a snapshot (fetched from the store, or the shipped one) in the background, with the configured settings,
     until it has a final outcome for `key` (the snapshot and the suppression version). Nothing when the load is not
     configured in this process, a load is still running, or a failed attempt for the same key is backing off (30 s,
-    doubling to an hour); the caller asks again on its next pass. Returns the thread, or None."""
+    doubling to an hour); the caller asks again on its next pass. depth: the snapshot's commit depth as the caller knows
+    it (the pointer's, or the deploy's), used when its header lacks one. Returns the thread, or None."""
     if not _settings['url']:
         return None
     snapshot = ('deployed' if key[0] == 'deployed' else 'published') if isinstance(key, tuple) and key else None
@@ -1513,7 +1648,8 @@ def apply_published(path, key, now=time.time):
                 _record_outcome('failed', _describe(e), path, label, phrase='no database engine')
             else:
                 try:
-                    status, detail = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'])
+                    status, detail = autoload(eng, path, _settings['on_success'], suppression=_settings['suppression'],
+                                              depth=depth)
                     _record_outcome(status, detail, path, label)
                 finally:
                     eng.dispose()
@@ -1559,11 +1695,18 @@ _SAFE_DETAILS = (
      'needs compatibility {0}, this code supports {1}'),
     ('waiting', r'suppression version (\d{1,9}) is below (\d{1,9}),.*', "suppression version {0} is below the warehouse's {1}"),
     ('waiting', r'the blob suppression record has not been read', 'the suppression record has not been read'),
+    ('older than loaded', r'commit depth (\d{1,9}) is below (\d{1,9}), the loaded commit ([0-9a-f]{7}) .*',
+     'commit depth {0} is below {1}, the loaded commit {2}'),
+    ('not comparable', r'commit depth (\d{1,9}) is that of the loaded commit ([0-9a-f]{7}), a different commit.*',
+     'commit depth {0} is that of the loaded commit {1}, a different commit'),
+    ('not comparable', r'its commit depth is unknown; the warehouse holds ([0-9a-f]{7}) at commit depth (\d{1,9}).*',
+     'commit depth unknown; the warehouse holds {0} at depth {1}'),
 )
 _PHRASES = {'loaded': 'loaded', 'unreachable': 'the database did not answer', 'failed': 'the load failed',
             'unreadable': 'the snapshot cannot be read', 'incompatible': 'its content needs newer code',
             'waiting': 'waiting for the suppression record', 'schema behind': 'the database schema is behind',
-            'gave up': 'too many failed loads of this commit'}
+            'gave up': 'too many failed loads of this commit',
+            'older than loaded': 'a newer commit is loaded', 'not comparable': 'not comparable with the loaded commit'}
 _ERRORS = ('unreachable', 'failed', 'unreadable')   # details that come from an exception (`_describe`)
 
 
@@ -1648,7 +1791,8 @@ def status():
       HANDOFF_REASONS), snapshot ('published', 'deployed' or null), since (UTC ISO, when this reason was first given
       in a row), error (the exception's class name, for reason 'error' only)};
     - last: the last load attempt's outcome, or null: {status (autoload's: loaded, already loaded, busy, schema
-      behind, incompatible, gave up, unreachable, waiting, unreadable, failed), detail (at most DETAIL_MAX
+      behind, incompatible, gave up, older than loaded, not comparable, unreachable, waiting, unreadable, failed),
+      detail (at most DETAIL_MAX
       characters, see `safe_detail`; may be null), commit (the snapshot's git commit, or null), key (`key_label`),
       at (UTC ISO)};
     - running: {since (UTC ISO), key} while a load runs, else null;
