@@ -244,12 +244,12 @@ def predecessors_between(before, after, root=None):
     return {h: old[s] for s, h in new.items() if s in old and old[s] != h}
 
 
-# The tree migration's range: the last commit before it (main before #376) and the commit that completed the map
-# (#376). Every page whose text differs between the two must reach its hash at the base through the map
+# The tree migration's range: the last commit before it (main before #376) and the last commit of #376 that edits pages
+# (the landing-page summaries; the map entries for it follow in the next commit). Every page whose text differs between the two must reach its hash at the base through the map
 # (`verify_predecessors`, run in CI). Fixed ids (they survive a merge commit): a later edit of the map or of a page
 # never widens the range.
 MIGRATION_BASE = '65cd3650b167b0c63692a744cfa50084dedefcff'
-MIGRATION_MAP_COMPLETE = '0f919ca428c5fd06e39f48570a3df24eac742dff'
+MIGRATION_MAP_COMPLETE = '29ad6094581c32691fc84b6ac29321e30435a142'
 
 
 def verify_predecessors(before=MIGRATION_BASE, after=MIGRATION_MAP_COMPLETE, root=None):
@@ -377,7 +377,7 @@ def main(argv=None):
                     help='only record the predecessors of the pages rewritten between two commits')
     ap.add_argument('--verify-predecessors', nargs='*', metavar='COMMIT',
                     help=f'check the map covers every page changed between BEFORE (default {MIGRATION_BASE[:8]}) and '
-                         f'AFTER (default {MIGRATION_MAP_COMPLETE[:8]}, the commit that completed the map)')
+                         f'AFTER (default {MIGRATION_MAP_COMPLETE[:8]}, the last commit of the migration that edits pages)')
     args = ap.parse_args(argv)
     try:
         if args.predecessors:
