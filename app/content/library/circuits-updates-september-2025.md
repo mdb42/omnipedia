@@ -2,7 +2,7 @@
 title: Circuits Updates – September 2025
 summary: A one-item Anthropic interpretability update revisiting the multilingual feature-sharing measure of On the Biology of a Large Language Model. The overlap between the features active on a text and on its translation rises with sample length; from two histograms on English and French paragraphs (first against last sentences, and unrelated sentences as a baseline), the authors read the rise as the model building a fuller cross-language representation later in the context rather than as spurious or position-related activations. No model, sample count or statistic is reported.
 tags: interpretability, multilingual features, sparse autoencoders, in-context learning, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-29
 authors: Adam Jermyn, Wes Gurnee; edited by Joshua Batson (Anthropic)
 source: https://transformer-circuits.pub/2025/september-update/index.html

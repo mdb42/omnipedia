@@ -2,7 +2,7 @@
 title: Towards Monosemanticity: Decomposing Language Models With Dictionary Learning
 summary: Bricken, Templeton, Batson et al. train sparse autoencoders on the 512-neuron MLP layer of a one-layer transformer and recover thousands of features that humans and an automated judge find far more interpretable than the neurons; the features have sensible effects when ablated or activated, recur in a second model, and split into finer features as the dictionary grows.
 tags: interpretability, sparse autoencoders, dictionary learning, features, superposition
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-05
 authors: Trenton Bricken, Adly Templeton, Joshua Batson, Brian Chen, Adam Jermyn et al. (Anthropic)
 source: https://transformer-circuits.pub/2023/monosemantic-features/index.html

@@ -30,7 +30,7 @@ from pathlib import Path
 from flask import has_request_context, request
 
 # The page fields read from source files (app/wiki.py); the digest covers exactly these.
-SOURCE_FIELDS = ('slug', 'section', 'title', 'summary', 'tags', 'type', 'topic', 'course', 'order', 'date',
+SOURCE_FIELDS = ('slug', 'section', 'title', 'summary', 'tags', 'type', 'parent', 'listed', 'order', 'date',
                  'authors', 'source', 'body')
 
 PARTS = ('wiki', 'search_index', 'index_json', 'index_gz', 'index_version', 'searcher', 'bibliography', 'guide',
@@ -56,12 +56,11 @@ def input_digests(files):
 
 def parts_state(parts):
     """What built and how, for the digest: a failed part, or hybrid search switched off, changes what is served."""
-    bib, reviews, searcher, guide = parts['bibliography'], parts['reviews'], parts['searcher'], parts['guide']
+    bib, reviews, searcher = parts['bibliography'], parts['reviews'], parts['searcher']
     return {
         'bibliography': None if bib is None else len(bib.works),
         'reviews': reviews is not None,
         'hybrid': bool(getattr(searcher, 'hybrid', False)),
-        'outlines': getattr(guide, 'outlines', None),
         'dates': None if parts['dates'] is None else sorted(parts['dates'].items()),
         'identities': parts['identities'],   # content state and build identity (app/manifest.py)
         # what may not be served (app/suppression.py); None for a test build

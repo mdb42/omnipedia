@@ -2,7 +2,7 @@
 title: Mapping the Mind of a Large Language Model
 summary: Anthropic's summary post for Scaling Monosemanticity, in which Templeton, Conerly et al. train sparse autoencoders with up to 34 million features on the middle layer of Claude 3 Sonnet; the features are often abstract, multilingual and multimodal, clamping them steers behavior, and some relate to safety concerns such as deception, sycophancy, bias and dangerous content, though the authors caution that their existence says little about how dangerous the model is.
 tags: interpretability, sparse autoencoders, features, steering, claude 3 sonnet
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-05-21
 authors: Adly Templeton, Tom Conerly et al. (Anthropic)
 source: https://www.anthropic.com/research/mapping-mind-language-model

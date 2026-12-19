@@ -2,7 +2,7 @@
 title: Queries in Python
 summary: Running SQL from Python. The DB-API that database drivers share; connections, cursors and the fetch methods, and what rowcount does and does not report; parameter binding, and SQL injection demonstrated on a copy of the database, where one crafted drug name returns all 666 drugs and another returns the age of all 9,254 participants; identifiers that cannot be parameters; pandas.read_sql, the column types it produces and chunked reading; transactions, rollback and the connection context manager; and SQLAlchemy in brief. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, Python, sqlite3, DB-API, PEP 249, parameterized queries, SQL injection, pandas, read_sql, transactions, SQLAlchemy, NHANES
-topic: sql-for-data-science
+parent: sql-for-data-science
 ---
 
 Values belong in a query as parameters bound through placeholders, never formatted into the SQL text. On a copy of the NHANES 2017-2018 SQLite database, a drug search built by string formatting returns all 666 drugs for one crafted input and the age of all 9,254 participants for another; with a placeholder both return 0 rows. Doubling quotes stops those inputs but not `0 OR 1=1` in an unquoted number. Table and column names cannot be parameters and need an allow-list. `pandas.read_sql` types columns by the values that arrive, so a partly NULL integer column becomes `float64`. The connection's context manager undoes a failed two-step update only inside a transaction: by default all 282 codes survive; under `autocommit=True` 4 are converted and 278 remain (Python 3.13.5, SQLite 3.49.1).

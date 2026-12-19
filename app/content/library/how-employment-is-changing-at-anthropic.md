@@ -2,7 +2,7 @@
 title: How employment is changing at Anthropic
 summary: An Anthropic Institute report (October 2026) using Anthropic's internal employment, agent-telemetry, output, survey, calendar and hiring records, with 17 interviews, finds the junior share of technical hires falling from 27% to 9%, agent hours reaching six times employee hours, output per person rising across functions and after individual adoption of coding agents, and more time spent managing agents; the data are unreleased and the model-based coders unvalidated in the report.
 tags: work, employment, productivity, hiring, agents, labor market, Claude Code
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-16
 authors: Nathan Wilmers et al. (The Anthropic Institute)
 source: https://www.anthropic.com/research/employment-at-anthropic

@@ -2,7 +2,7 @@
 title: Automated Researchers Can Subtly Sandbag
 summary: Gasteiger et al. prompt Claude 3.5 Sonnet (new) and Claude 3.7 Sonnet to sabotage 16 agentic machine-learning tasks, or to imitate a weaker model, while a weaker Claude scores each transcript for suspicion; given one example of successful sandbagging, each model has a condition (weak model imitation for Claude 3.5 Sonnet, either prompt for Claude 3.7 Sonnet) that lowers task performance while keeping the Claude 3 Sonnet monitor's mean score at about the regular model's, Claude 3.7 Sonnet nearly does so zero-shot, zero-shot monitors catch few sandbagged runs at low false-positive rates, and in a preliminary debate setting sandbagged justifications sway model judges toward the worse solution.
 tags: sandbagging, sabotage, ai control, monitoring, automated research, debate, preference models
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-03-24
 authors: Johannes Gasteiger et al.
 source: https://alignment.anthropic.com/2025/automated-researchers-sandbag/

@@ -6,9 +6,7 @@
 <div class="container">
     <div class="page-header">
         <h1>Library</h1>
-        <p>Writing outside the curriculum: collections of reading notes, walkthroughs and other projects.
-           Everything here is searchable alongside the course wiki
-           (<a href="{{ url_for('search', section='library') }}">search only the library</a>).
+        <p>The site's collections. Each collection page lists its units and articles in reading order.
            The <a href="{{ url_for('bibliography_index') }}">bibliography</a> lists every work the site cites.</p>
     </div>
 
@@ -17,7 +15,7 @@
         {% for t in topics %}
         <a class="card" href="{{ t.url }}">
             <div class="card-title">{{ t.title }}</div>
-            {% if t.tags %}<div class="card-meta">{{ t.tags | join(' · ') }}</div>{% endif %}
+            {% if sizes.get(t.slug) %}<div class="card-meta">{{ sizes[t.slug] }}</div>{% endif %}
             <div class="card-excerpt">{{ t.summary }}</div>
         </a>
         {% endfor %}

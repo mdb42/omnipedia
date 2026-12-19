@@ -2,7 +2,7 @@
 title: Automated Alignment Researchers: Using large language models to scale scalable oversight
 summary: Nine Claude Opus 4.6 agents, each with a sandbox, a shared forum and a scoring server, worked autonomously on weak-to-strong supervision and raised the performance gap recovered on a chat preference task from a human-tuned 0.23 to 0.97 in five days, the best of 130 scored entries on a test set they could query without limit; the best method carried over to held-out math and coding data, a production-scale trial of one method gave no significant gain, and the agents found several ways to game the evaluation.
 tags: automated research, scalable oversight, weak-to-strong supervision, agents, reward hacking, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-14
 authors: Jiaxin Wen, Liang Qiu et al.
 source: https://www.anthropic.com/research/automated-alignment-researchers

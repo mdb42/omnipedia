@@ -2,7 +2,7 @@
 title: Automated researchers can reliably mitigate alignment failures
 summary: Claude Opus 4.8 agents proposed and trained post-training methods against public benchmarks for ten alignment failures, such as deception, sycophancy and jailbreaks, in small open-weights models; the best method for each failure improved a held-out benchmark and Petri audits and carried to models up to 4.7 times larger, and outscored the best human idea on each of the seven failures covered by 30 one-shot ideas from 28 researchers; in a trial, a Claude Sonnet 5 agent post-training an early Claude Opus 4.8 checkpoint reached 65% of the safety gap closed against the released model's 72%, with a capability check that ruled out collapse but allowed instruction-following to fall.
 tags: automated research, alignment training, agents, benchmarks, evaluation, reward hacking, sycophancy, deception
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-28
 authors: Chen Yueh-Han, Jiaxin Wen, Jan Hendrik Kirchner (Anthropic Fellows Program, Anthropic, UC Berkeley)
 source: https://www.anthropic.com/research/automated-researchers-mitigate-alignment-failures

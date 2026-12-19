@@ -2,7 +2,7 @@
 title: Project Swap: What happens when agents trade for us?
 summary: An Anthropic Economics team experiment in which 201 employees in six offices each briefed a Claude agent in a short intake chat and sent it onto a trading floor to swap books with other agents; Claude's rankings agreed with participants' own on 61% of book pairs, most of the shortfall from the best possible assignment came from that imperfect understanding rather than from bargaining, and in 200 reruns the model an agent ran on moved outcomes more than a randomized ruthless or prosocial instruction, differences measured on Claude's rankings that nearly vanish on participants' own.
 tags: agents, markets, negotiation, preference elicitation, multi-agent systems, economics, field experiment
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-24
 authors: Zoë Hitzig, Sylvie Carr, Tess Cotter, Kevin Troy, Kyle Turman, Maxim Massenkoff, Peter McCrory
 source: https://www.anthropic.com/research/project-swap

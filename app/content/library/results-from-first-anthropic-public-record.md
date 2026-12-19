@@ -2,7 +2,7 @@
 title: Results from the first Anthropic Public Record
 summary: First results (June 2026) of Anthropic Public Record, an online YouGov survey of 51,993 US residents aged 16 and over fielded in November and December 2025 and weighted to Census benchmarks; curing disease was the hope most often ranked in the top three (48%), job loss the most common worry (64%), 71% said government should be involved in AI, and 15% trusted AI companies to make decisions about AI, the lowest of the institutions asked about.
 tags: surveys, public opinion, societal impacts, labor market, regulation, trust, governance
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-12
 authors: Anthropic (Societal Impacts)
 source: https://www.anthropic.com/research/anthropic-public-record

@@ -11,19 +11,8 @@
         <p>What the site holds, how much of it has been reviewed, and how well its search performs.</p>
     </div>
     <article class="prose stats">
-        <h2 id="academics">Academic articles</h2>
-        <p>{{ '{:,}'.format(counts.academic_articles) }} academic articles in {{ counts.wiki_topics }} topics.</p>
-        <div class="table-wrap"><table>
-            <thead><tr><th>Course</th><th class="num">Articles</th></tr></thead>
-            <tbody>
-            {% for c in counts.courses %}
-                <tr><td><a href="{{ url_for('course', slug=c.slug) }}">{{ c.code }}</a></td><td class="num">{{ '{:,}'.format(c.articles) }}</td></tr>
-            {% endfor %}
-            </tbody>
-        </table></div>
-
-        <h2 id="library">Library articles</h2>
-        <p>{{ '{:,}'.format(counts.library_articles) }} library articles in {{ counts.collections | length }} collections.</p>
+        <h2 id="library">Articles</h2>
+        <p>{{ '{:,}'.format(counts.articles) }} articles in {{ counts.topics }} units and {{ counts.collections | length }} collections.</p>
         <div class="table-wrap"><table>
             <thead><tr><th>Collection</th><th class="num">Articles</th></tr></thead>
             <tbody>

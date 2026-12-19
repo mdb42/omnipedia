@@ -2,7 +2,7 @@
 title: The Capacity for Moral Self-Correction in Large Language Models
 summary: Tests whether RLHF-trained language models produce less biased and less discriminatory answers when simply asked to, on three benchmarks across eight model sizes and many amounts of RLHF training, and finds that the ability appears at about 22B parameters and strengthens with size and RLHF.
 tags: bias, instruction following, moral self-correction, rlhf, fairness
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-02-15
 authors: Deep Ganguli, Amanda Askell et al.
 source: https://www.anthropic.com/research/the-capacity-for-moral-self-correction-in-large-language-models

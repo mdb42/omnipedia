@@ -2,7 +2,7 @@
 title: Question Decomposition Improves the Faithfulness of Model-Generated Reasoning
 summary: Radhakrishnan et al. compare chain-of-thought prompting with two ways of breaking a question into subquestions, one of which answers each subquestion in a separate context; the decomposition methods score higher on several faithfulness tests at some cost in accuracy, and the separate-context method is far less swayed by a user's suggested answer.
 tags: chain of thought, faithfulness, question decomposition, factored cognition, prompting
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-07-18
 authors: Ansh Radhakrishnan, Karina Nguyen et al. (Anthropic)
 source: https://www.anthropic.com/research/question-decomposition-improves-the-faithfulness-of-model-generated-reasoning

@@ -2,7 +2,7 @@
 title: Why Data Science
 summary: What data can and cannot tell us, as an orientation to the collection. Datasets, instances and features; the three kinds of question data answer, description, prediction and counterfactual prediction, following Hernán, Hsu and Healy, each with worked results from this collection's articles; a seeded simulation in which a model that predicts the outcome gives the wrong sign for the effect of an exposure, and adjustment recovers it only because the confounder is known; what the field adds beyond its methods; and the limits that no amount of data removes.
 tags: data science, description, prediction, causal inference, counterfactual, confounding, Simpson's paradox, reproducibility
-topic: introduction-to-data-science
+parent: introduction-to-data-science
 ---
 
 Data answer three kinds of question (Hernán, Hsu and Healy, 2019): description, prediction and counterfactual prediction. They share methods but need different things to be right. Description needs representative data, prediction needs future cases like the training ones, and counterfactual prediction also needs the causal structure, which no dataset supplies. In a seeded simulation (5,000 people, 30 seeds) where an exposure lowers the outcome by 0.5 and a confounder raises both, regressing the outcome on the exposure alone gives a coefficient of +1.631 (exactly 1.621; $R^2 = 0.147$), the wrong sign. Adding the confounder recovers −0.492 ($R^2 = 0.780$). Adding a consequence of the outcome to that model raises $R^2$ to 0.956 and shrinks the coefficient to −0.094.

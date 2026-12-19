@@ -2,7 +2,7 @@
 title: Fine-Tuned Lie Detectors Failed to Generalize
 summary: Hopkins, Khullar et al. elicit lies from open-weight models in about a dozen settings, label them with a GPT-5 judge, and fine-tune Gemma 3 models to answer "did you lie?" about their own transcripts. Detection of lie types seen in training rose from an AUROC of about 0.60 to 0.95, but on held-out lie types it stayed near 0.70 to 0.75, little better than prompting, and the largest prompted model tested often did better; transfer followed surface similarity between settings.
 tags: lie detection, honesty, fine-tuning, generalization, sycophancy, sandbagging, open-weight models, MATS
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-21
 authors: Jack Hopkins, Dipika Khullar, Rowan Wang, Fabien Roger (MATS; Anthropic Fellows Program; Anthropic)
 source: https://alignment.anthropic.com/2026/lie-detectors/

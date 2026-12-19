@@ -2,7 +2,7 @@
 title: Model Selection
 summary: Choosing among candidate models by their estimated performance on new data. Best subset and forward stepwise selection on the diabetes data, the optimism of training error derived and turned into Mallows' Cp, AIC as its likelihood generalization, BIC from the Bayesian approximation with posterior model probabilities, adjusted R squared, cross-validation with the search inside the folds, the one-standard-error rule and its standard error, a seeded simulation comparing every rule against a known truth, and the limits of inference after selection.
 tags: data science, model selection, AIC, BIC, Mallows Cp, subset selection, one-standard-error rule, cross-validation
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 Model selection needs an estimate of each candidate's error on new data that does not reward complexity. For least squares the training error understates the in-sample error by $2d\sigma^2/n$; adding that optimism gives Mallows' $C_p$, AIC extends it to any likelihood, and BIC, with a heavier penalty, approximates posterior model probabilities. Each criterion admits an input once its $|t|$ exceeds about 1 (adjusted $R^2$), $\sqrt{2}$ (AIC) or $\sqrt{\log n}$ (BIC). On 442 diabetes patients, $C_p$ and AIC choose six inputs, while BIC and the one-standard-error rule on 10-fold cross-validation choose five, nearly tied by BIC (0.526 against 0.424). In 1,000 simulated datasets with a sparse three-input truth, BIC found it most often (59.7%) and predicted best. Reported standard errors ignore the search.

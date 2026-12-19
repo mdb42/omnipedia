@@ -3,7 +3,7 @@ title: SQL for Data Science
 summary: The Data Science unit on relational databases and SQL, worked on one SQLite database built from eleven NHANES 2017-2018 tables. Codd's relational model and the normalization of the survey's prescription file; reading a table with SELECT and WHERE under three-valued logic; IN, BETWEEN, LIKE, CASE, ORDER BY and LIMIT; aggregates, GROUP BY and window functions; joins and the number of rows they produce; subqueries, EXISTS and recursive common table expressions; and running SQL from Python with parameters and transactions. Each article ends with worked problems and open questions, every number checked by a script.
 tags: data science, SQL, relational database, SQLite, NULL, three-valued logic, joins, aggregate functions, subqueries, normalization, Python, NHANES
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Much of the world's structured data lives in relational databases, and SQL is how it is retrieved. This unit teaches the relational model and the parts of SQL a data analyst uses most, from reading one table to combining several and running queries from Python. Its subject is not syntax alone. A query in SQL can be valid, run without error and return a plausible number that answers a different question from the one asked, and most such answers come from two sources: missing values, which SQL handles with a three-valued logic, and joins, which can multiply rows. The unit keeps returning to both.

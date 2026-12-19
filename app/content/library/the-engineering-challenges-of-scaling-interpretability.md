@@ -2,7 +2,7 @@
 title: The engineering challenges of scaling interpretability
 summary: A recruiting post and roundtable video from Anthropic's interpretability team, published after Scaling Monosemanticity. It describes two infrastructure problems met while scaling sparse autoencoders to Claude 3 Sonnet, a multi-pass distributed shuffle of 100 TB of activations and a sharded pipeline for feature visualizations, and argues that engineering will be a main bottleneck for interpretability research.
 tags: interpretability, sparse autoencoders, research engineering, distributed systems, hiring
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-13
 authors: Anthropic Interpretability team (roundtable with Joshua Batson, Jonathan Marcus, Adly Templeton, Tom Conerly)
 source: https://www.anthropic.com/research/engineering-challenges-interpretability

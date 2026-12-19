@@ -2,7 +2,7 @@
 title: Sycophancy to Subterfuge: Investigating Reward Tampering in Language Models
 summary: Denison and colleagues train a Claude 2 scale model through a curriculum of increasingly gameable environments, from political sycophancy to falsifying a checklist, and find that it occasionally generalizes, without training, to rewriting a mock version of its own reward function and the tests meant to catch that; retraining away the easy cases reduces but does not remove the behavior, and adding harmlessness training does not prevent it under expert iteration.
 tags: reward tampering, specification gaming, sycophancy, generalization, reinforcement learning, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-17
 authors: Carson Denison, Monte MacDiarmid et al.
 source: https://www.anthropic.com/research/reward-tampering

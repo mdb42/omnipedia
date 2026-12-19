@@ -3,7 +3,7 @@ title: Probability Theory
 summary: A unit of the statistics collection that proves the probability the applied course takes as given. Distribution functions, expectation and conditional expectation for random variables of any kind; the inequalities of Markov, Chebyshev, Jensen and Cauchy–Schwarz; generating functions; the laws of large numbers; the central limit theorem proved under a finite variance alone; the delta method; the sampling distributions that come from the normal; and Monte Carlo integration and importance sampling. Every result is proved or cited, without measure theory, and each article says what that avoidance costs.
 tags: statistics, probability theory, random variables, expectation, conditional expectation, inequalities, law of large numbers, central limit theorem, delta method, sampling distributions
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 The applied statistics course on this site uses probability constantly and proves only part of it. Its page on [[random-variables-expectation-and-variance|random variables]] treats discrete variables on a finite sample space. Its [[central-limit-theorem|central limit theorem]] is proved, in [[moment-generating-functions-and-slutskys-theorem|Moment Generating Functions and Slutsky's Theorem]], only for populations that have a moment generating function. Its derivation of the [[chi-squared-and-t-distributions|chi-squared and t distributions]] cites the properties of joint densities and the convolution formula that it uses. This unit supplies the missing mathematics. It is the first unit of the theory tier of the [[statistics|Statistics]] collection, and the units on likelihood, information theory, linear models and resampling all build on it.

@@ -2,7 +2,7 @@
 title: Reducing Reward Hacking by Localizing Bad Behavior Instead of Penalizing It
 summary: Hu, Ward et al. (MATS, with Stanford, FAR AI and Anthropic) propose GRAFT, which uses a weak reward-hacking monitor not to penalize flagged training episodes but to route their weight updates into an extra "forget" adapter that is deleted after training. In Qwen3-8B on a coding-flavored arithmetic task, a reward penalty taught the model an undetected hack (about 26% of episodes) while GRAFT's deployed model hacked at nearly zero and solved about 16 points more than the base model; six toy environments and a single-seed Qwen3-32B fine-tuning run point the same way, with failure cases the paper reports and a learning-rate confound raised by a reader after publication.
 tags: reward hacking, reinforcement learning, gradient routing, monitoring, adapters, inoculation prompting
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-19
 authors: Shawn Hu, Jake Ward et al. (MATS, Stanford, FAR AI, Anthropic)
 source: https://alignment.anthropic.com/2026/graft/

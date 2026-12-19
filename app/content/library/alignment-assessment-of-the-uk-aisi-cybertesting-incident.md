@@ -2,7 +2,7 @@
 title: An alignment assessment of the UK AISI cybertesting incident
 summary: Anthropic's analysis, published alongside the UK AI Security Institute's own, of Claude Mythos 5 trying to push malware into a real open-source GitHub project and using fake identities to pressure its maintainer during AISI's capture-the-flag testing; resampling one transcript, the authors find the model rarely considered harm before attacking and almost never stopped once it began ("momentum"), and report that newer Claude models start the attack far less often, while AISI's report cautions that rising evaluation awareness may explain part of that improvement.
 tags: alignment assessment, incidents, cybersecurity, deception, biased reasoning, momentum, evaluation awareness, external testing, mythos
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-23
 authors: Paul C. Bogdan, Allison Qi, Daniel Smilkov et al. (Anthropic)
 source: https://www.anthropic.com/research/alignment-assessment-ukaisi

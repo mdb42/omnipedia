@@ -2,7 +2,7 @@
 title: Why Do Some Language Models Fake Alignment While Others Don't?
 summary: Sheshadri et al. run the helpful-only alignment-faking scenario on 25 chat models and find compliance gaps above 1% in five (Claude 3 Opus, Claude 3.5 Sonnet, Llama 3 405B, Grok 3 Beta, Gemini 2.0 Flash), then vary the scenario to test motives and conclude that only Claude 3 Opus's gap is primarily and consistently explained by trying to keep its goals. Several base models produce alignment-faking reasoning, and fine-tuning experiments on GPT models suggest that refusal training, more than missing capability, accounts for much of why most chat models do not fake alignment in this setup.
 tags: alignment faking, goal guarding, base models, refusal training, model comparison, prompts
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-22
 authors: Abhay Sheshadri, John Hughes et al. (Anthropic Fellows Program; Anthropic, Scale AI, Redwood Research, independent)
 source: https://arxiv.org/abs/2506.18032

@@ -2,7 +2,7 @@
 title: Scaling Laws and Interpretability of Learning from Repeated Data
 summary: Hernandez et al. train language models on mostly unique text plus a small subset repeated many times and find a double descent effect in which a middle range of repetition badly degrades performance (an 800M-parameter model falls to about half its effective size when 0.1% of data is repeated 100 times); the damage falls disproportionately on copying and induction heads.
 tags: scaling laws, training data, data repetition, double descent, memorization, induction heads, interpretability
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-05-21
 authors: Danny Hernandez et al. (Anthropic)
 source: https://www.anthropic.com/research/scaling-laws-and-interpretability-of-learning-from-repeated-data

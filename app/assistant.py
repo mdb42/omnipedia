@@ -1,29 +1,15 @@
 """The site's structure and pages as assistants read them: shared by the JSON API (app/routes.py) and the MCP
 server (app/mcp.py). Everything is computed from the loaded pages at startup; nothing here touches the request.
 
-- browse(): courses and library collections, then a course's topics, a collection's units and a unit's or
-  topic's articles, in the order the site presents them (planned articles included, marked unwritten).
+- browse(): the collections, then a collection's units or pages and a unit's pages, in the order the site presents
+  them (planned pages included, marked unwritten).
 - outline(), section(): a page's headings, then one section at a time (long sections in slices).
 - text(): a whole page as plain text for a single fetch, cut at a section boundary when it is too long.
 """
 import re
-from pathlib import Path
 
 SITE = 'https://omnipedia.tech'
 _WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
-_OUTLINE = re.compile(r"\{%\s*set outline = \[(.*?)\]\s*%\}", re.S)
-_OUTLINE_ITEM = re.compile(r"""\(\s*'([a-z0-9-]+)'\s*,\s*(['"])(.*?)\2\s*,\s*(['"])(.*?)\4\s*,?\s*\)""", re.S)
-TEMPLATES = Path(__file__).parent / 'templates' / 'academics'
-
-
-def course_outline(slug, templates=TEMPLATES):
-    """[(topic slug, name, description)] from a course template's `{% set outline = [...] %}`, in course
-    order; [] if the template has no outline."""
-    path = templates / f'{slug}.html'
-    if not path.is_file():
-        return []
-    m = _OUTLINE.search(path.read_text(encoding='utf-8'))
-    return [(s, name, desc) for s, _, name, _, desc in _OUTLINE_ITEM.findall(m.group(1))] if m else []
 
 
 def link(a, anchor=''):
@@ -34,11 +20,16 @@ def brief(a):
     return {'slug': a['slug'], 'title': a['title'], 'url': link(a), 'summary': a['summary']}
 
 
+def collections(wiki):
+    """Every collection (a topic page without a parent), in the order of /library (`order:`, then title); unlisted
+    ones included (their `listed` is False)."""
+    return sorted((a for a in wiki.articles.values() if a['type'] == 'topic' and not a['parent']),
+                  key=lambda a: (a['order'], a['title'].lower()))
+
+
 class Guide:
-    def __init__(self, wiki, courses):
+    def __init__(self, wiki):
         self.wiki = wiki
-        self.courses = {c['slug']: c for c in courses}
-        self.outlines = {c['slug']: course_outline(c['slug']) for c in courses}
 
     # Structure
 
@@ -47,66 +38,44 @@ class Guide:
         return list(dict.fromkeys(m.group(1).strip() for m in _WIKILINK.finditer(a['body'])))
 
     def _members(self, topic):
-        """The pages filed under a topic page (`topic:` names it), in the order the topic page links them,
+        """The pages filed under a topic page (`parent:` names it), in the order the topic page links them,
         then any it does not link, by title; and the slugs it links that are not written yet."""
         order = self._linked(topic)
         rank = {s: i for i, s in enumerate(order)}
-        members = [a for a in self.wiki.articles.values() if a['topic'] == topic['slug']]
+        members = [a for a in self.wiki.articles.values() if a['parent'] == topic['slug']]
         members.sort(key=lambda a: (rank.get(a['slug'], len(rank)), a['title'].lower()))
         planned = [s for s in order if s not in self.wiki.articles]
         return members, planned
 
     def parent(self, a):
-        """The course or page a page sits under, as {'kind', 'slug', 'title', 'url'}, or None."""
-        if a['topic'] and self.wiki.get(a['topic']):
-            p = self.wiki.get(a['topic'])
+        """The page a page sits under, as {'kind', 'slug', 'title', 'url'}, or None (a collection)."""
+        p = self.wiki.get(a['parent']) if a['parent'] else None
+        if p:
             return {'kind': 'page', 'slug': p['slug'], 'title': p['title'], 'url': link(p)}
-        c = self.courses.get(a['course'] or '')
-        if c:
-            return {'kind': 'course', 'slug': c['slug'], 'title': f"{c['code']} {c['title']}",
-                    'url': f"{SITE}/academics/{c['slug']}"}
         return None
 
     def root(self):
-        courses = []
-        for c in self.courses.values():
-            written = [s for s, _, _ in self.outlines[c['slug']] if self.wiki.get(s)]
-            courses.append({'slug': c['slug'], 'code': c['code'], 'title': c['title'], 'summary': c['summary'],
-                            'url': f"{SITE}/academics/{c['slug']}", 'topics': len(written)})
-        collections = sorted((a for a in self.wiki.all('library') if a['type'] == 'topic' and not a['topic']),
-                             key=lambda a: (a['order'], a['title'].lower()))
         return {'kind': 'site', 'title': 'omnipedia.tech',
-                'courses': courses,
-                'collections': [{**brief(a), 'pages': len(self._members(a)[0])} for a in collections],
-                'note': ('Courses hold topic pages (section "wiki"); library collections hold units or articles '
-                         '(section "library"). Browse any slug for what it contains.')}
+                'collections': [{**brief(a), 'pages': len(self._members(a)[0]), 'listed': a['listed']}
+                                for a in collections(self.wiki)],
+                'note': ('Collections hold units (topic pages) or pages; a unit holds pages. Collections with '
+                         '"listed": false are kept off the Library page (they describe the site itself) and are '
+                         'otherwise like any other. Browse any slug for what it contains.')}
 
     def browse(self, slug=None):
-        """The site's structure at a slug: None for the top level, a course slug (e.g. mth-645), or any page
-        slug. None if the slug is unknown."""
+        """The site's structure at a slug: None (or "site") for the top level, or any page slug. None if the slug is
+        unknown."""
         if not slug or slug == 'site':
             return self.root()
-        if slug in self.courses:
-            c = self.courses[slug]
-            topics = []
-            for s, name, desc in self.outlines[slug]:
-                t = self.wiki.get(s)
-                topics.append({**brief(t), 'written': True} if t else
-                              {'slug': s, 'title': name, 'url': None, 'summary': desc, 'written': False})
-            listed = {t['slug'] for t in topics}
-            topics += [{**brief(a), 'written': True} for a in self.wiki.all()
-                       if a['type'] == 'topic' and a['course'] == slug and a['slug'] not in listed]
-            return {'kind': 'course', 'slug': slug, 'code': c['code'], 'title': c['title'], 'summary': c['summary'],
-                    'url': f"{SITE}/academics/{slug}", 'topics': topics,
-                    'note': 'Topics in the order the course covered them; browse a topic for its articles.'}
         a = self.wiki.get(slug)
         if a is None:
             return None
         out = {**brief(a), 'section': a['section'], 'parent': self.parent(a)}
         if a['type'] == 'topic':
             members, planned = self._members(a)
-            out['kind'] = ('collection' if a['section'] == 'library' and not a['topic'] else
-                           'unit' if a['section'] == 'library' else 'topic')
+            out['kind'] = 'collection' if not a['parent'] else 'unit'
+            if not a['parent']:
+                out['listed'] = a['listed']
             out['pages'] = [{**brief(m), 'type': m['type']} for m in members]
             out['planned'] = planned
             out['note'] = ('Pages in the order the topic page lists them; "planned" are linked but not written. '

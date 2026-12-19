@@ -2,7 +2,7 @@
 title: Long-running Claude for scientific computing
 summary: Siddharth Mishra-Sharma describes how to run Claude Code autonomously for days on well-scoped scientific programming tasks, using a written instruction file, a progress file, a test oracle and git, and reports that Claude Opus 4.6 built a differentiable cosmological Boltzmann solver whose CMB spectra reached sub-percent agreement with the reference code, though not production-grade and checked only against that code.
 tags: ai for science, agents, scientific computing, Claude Code, instructions
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-23
 authors: Siddharth Mishra-Sharma (Anthropic)
 source: https://www.anthropic.com/research/long-running-claude

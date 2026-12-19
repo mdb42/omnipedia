@@ -1,6 +1,6 @@
 ---
 title: Information Retrieval
-summary: A collection that continues the information retrieval course on this site past its last unit, toward storing and retrieving information for language models, with embeddings and dense retrieval, vector search, neural ranking, retrieval-augmented generation, efficient query processing, learning to rank, knowledge stores and memory, queries and conversations, and long context and context management. Units not yet written are listed as plain text.
+summary: A collection on information retrieval, from Boolean and ranked retrieval, indexing, evaluation, classification and topic models to embeddings, vector search, neural ranking, retrieval-augmented generation, and memory and long context for language models.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
 order: 5
@@ -14,11 +14,11 @@ Units and articles that are not yet written appear below as plain text.
 
 ## The course
 
-The ten units of the course are listed on the [course page](/academics/csc-790) and are the prerequisite for everything below.
+These ten units cover the classical core and are the prerequisite for everything below.
 
 - [[information-retrieval-foundations|Foundations of Information Retrieval]]
-- [[boolean-retrieval|Boolean Retrieval]]
 - [[text-processing-and-indexing|Text Processing and Indexing]]
+- [[boolean-retrieval|Boolean Retrieval]]
 - [[vector-space-model|The Vector Space Model]]
 - [[retrieval-evaluation|Retrieval Evaluation]]
 - [[probabilistic-retrieval|Probabilistic Retrieval]]

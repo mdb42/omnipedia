@@ -3,7 +3,7 @@ title: Python for Data Science
 summary: The Data Science unit on the language and libraries that every later article runs on. How Python and Jupyter execute code and why cell order matters; the built-in types, with floating-point rounding derived from the binary64 format; functions, arguments, scope and closures; installing, versioning and pinning packages; and NumPy, pandas and matplotlib, each taken apart through behavior that gives a wrong answer without an error, checked under the library versions current in November 2026.
 tags: data science, Python, Jupyter, NumPy, pandas, matplotlib, floating point, reproducibility, packages, NHANES
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Python is the common language of data science because of its libraries rather than its speed: a readable general-purpose language for the glue, and compiled array libraries, with NumPy at their base, for the arithmetic (Harris et al., 2020; McKinney, 2022). This unit covers the language as analysis code uses it, the tools for installing and versioning its libraries, and the three packages that almost every later article relies on: NumPy for arrays, pandas for tables and matplotlib for plots. The examples run on the adults examined in the 2017 to 2018 National Health and Nutrition Examination Survey (NHANES), the running data of the whole collection.

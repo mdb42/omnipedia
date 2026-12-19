@@ -2,7 +2,7 @@
 title: Labor market impacts of AI: A new measure and early evidence
 summary: Massenkoff and McCrory define "observed exposure", an occupation-level measure that combines theoretical LLM capability with automated, work-related Claude usage, and use US survey data to find no detectable rise in unemployment among the most exposed workers since late 2022, with suggestive evidence that hiring of 22 to 25 year olds into exposed occupations has slowed.
 tags: economics, labor market, ai exposure, unemployment, anthropic economic index
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-05
 authors: Maxim Massenkoff, Peter McCrory (Anthropic)
 source: https://www.anthropic.com/research/labor-market-impacts

@@ -2,7 +2,7 @@
 title: Characterizing interference weights in a tiny language model
 summary: Turner, Wu and Batson expand a 2.9-million-parameter one-layer transformer into about 331 million virtual weights between tokens, positions, transcoder features and logits, and score each weight by its effect on the output (Fisher effectiveness) and on the loss (helpfulness); they identify specific interference weights, find that the most effective weights are helpful, and find that pruning by effectiveness or helpfulness leaves the model dense in this basis.
 tags: interpretability, superposition, interference weights, virtual weights, transcoders, pruning, circuits
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-21
 authors: Nicholas L. Turner, Jeffrey Wu, Joshua Batson (Anthropic)
 source: https://transformer-circuits.pub/2026/interference_effectiveness_helpfulness/index.html

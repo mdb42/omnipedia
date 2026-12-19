@@ -2,7 +2,7 @@
 title: Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet
 summary: Describes the minimal agent (one prompt, a bash tool and a file-editing tool) with which the upgraded Claude 3.5 Sonnet scored 49% on SWE-bench Verified against a previous best of 45% from another developer's agent, prints the prompt and tool descriptions, explains how the tool text was revised to prevent mistakes, and lists practical problems in running the benchmark.
 tags: swe-bench, coding agents, tool use, prompts, tool descriptions, evaluation, claude 3.5 sonnet
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-30
 authors: Erik Schluntz (Anthropic)
 source: https://www.anthropic.com/research/swe-bench-sonnet

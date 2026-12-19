@@ -2,7 +2,7 @@
 title: Towards Measuring the Representation of Subjective Global Opinions in Language Models
 summary: Builds GlobalOpinionQA, 2,556 multiple-choice questions from the Pew Global Attitudes surveys and the World Values Survey, and measures whose national opinion distributions an RLHF and Constitutional AI model's answers most resemble; by default they resemble the USA, Canada, Australia and some European and South American countries, naming a country in the prompt shifts them toward that country but can produce stereotypes, and translating the question does not.
 tags: global opinions, survey methods, cultural bias, globalopinionqa, evaluation, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-06-29
 authors: Esin Durmus et al.
 source: https://www.anthropic.com/research/towards-measuring-the-representation-of-subjective-global-opinions-in-language-models

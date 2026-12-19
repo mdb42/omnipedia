@@ -2,7 +2,7 @@
 title: Emotion Concepts and their Function in a Large Language Model
 summary: Sofroniew, Kauvar, Saunders, Chen, Lindsey and colleagues extract linear representations of 171 emotion concepts from Claude Sonnet 4.5, show that they track the emotion operative at each point in a text, are organized by valence and arousal, appear largely inherited from pretraining, and causally influence the model's preferences and its rates of blackmail, reward hacking and sycophancy, a pattern the authors call functional emotions without claiming subjective experience.
 tags: emotions, interpretability, activation steering, model character, reward hacking, sycophancy, model welfare
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-02
 authors: Nicholas Sofroniew, Isaac Kauvar, William Saunders, Runjin Chen, Jack Lindsey et al. (Anthropic)
 source: https://www.anthropic.com/research/emotion-concepts-function

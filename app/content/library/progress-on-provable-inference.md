@@ -2,7 +2,7 @@
 title: Progress on provable inference for large language models
 summary: A November 2026 post, technical report and open-source release (FlashProve) from Anthropic and academic collaborators on zero-knowledge proofs that a response came from a committed set of model weights; on Llama 4 Maverick (400B parameters, 4-bit) one H100 generates proofs at about 110 prompt tokens per second, each proof of about 19 MB certifying one next token and checking in seconds on a CPU, at roughly 70 to 95 times the GPU time of plain prefill; the security properties are proved in Lean for the protocol, while the fast prover and verifier code is AI-generated and not proved equivalent to it.
 tags: provable inference, zero-knowledge proofs, zkSNARK, formal verification, Lean, model weights, security, verification, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-02
 authors: Roy Rinberg et al. (Anthropic, EPFL, MIT, StarkWare, Succinct, RESI; with Anthropic Fellows)
 source: https://www.anthropic.com/research/provable-inference

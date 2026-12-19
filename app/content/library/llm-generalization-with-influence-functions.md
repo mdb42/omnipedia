@@ -2,7 +2,7 @@
 title: Studying Large Language Model Generalization with Influence Functions
 summary: Grosse, Bae, Anil et al. scale influence functions to pretrained language models of up to 52 billion parameters using the EK-FAC approximation and query batching, and use them to ask which training sequences contribute to a model's outputs; influence is spread thinly over many sequences, influential sequences grow more abstract and cross-lingual with scale, middle layers carry the most abstract patterns, and when the order of key phrases is flipped the influence that depends on the relation vanishes, leaving only influence from the completion's words themselves.
 tags: influence functions, training data attribution, generalization, scaling, role-playing
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-08-08
 authors: Roger Grosse, Juhan Bae, Cem Anil, Nelson Elhage et al. (Anthropic)
 source: https://arxiv.org/abs/2308.03296

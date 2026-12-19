@@ -2,7 +2,7 @@
 title: Maximum Entropy Distributions
 summary: Which distribution has the greatest entropy among all that satisfy given constraints, and why it always has the same form. One theorem, proved by the divergence argument, has the uniform, geometric, exponential and normal distributions as its instances and an exponential family as the general solution. The maximizer is also the safest model, the softmax function is the maximum entropy distribution under an expected-score constraint, and maximum likelihood is the same problem seen from the other side. Running examples from Reuters stories and the Tiny Shakespeare text.
 tags: statistics, information theory, maximum entropy, exponential family, geometric distribution, exponential distribution, normal distribution, softmax, temperature, Kullback–Leibler divergence, proofs
-topic: information-theory
+parent: information-theory
 ---
 
 Under constraints $E[T_j(X)] = c_j$, a distribution $q(x) = \exp\big(\sum_j \lambda_j T_j(x)\big)/Z$ that meets them has the greatest entropy, $\ln Z - \sum_j \lambda_j c_j$, and every other candidate falls short by exactly its divergence from $q$ (no such $q$ need exist). The cases: uniform (no constraint, on a finite set or an interval), geometric (a mean on the positive integers), exponential (a mean on the half line), normal (mean and variance). With a reference distribution the solution is an exponential family. The maximizer is the minimax model: its code costs $H(q)$ under every candidate. The softmax is the maximizer for a given expected score, with inverse temperature as multiplier, and maximum likelihood fits the same distribution. For the 1,038 Reuters gaps of *oil* (mean 10.39) an ideal geometric code costs 4.75 bits per gap, 0.09 above the list's own entropy.

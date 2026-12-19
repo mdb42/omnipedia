@@ -2,7 +2,7 @@
 title: Preparing for AI’s economic impact: exploring policy responses
 summary: A short Anthropic policy post that sorts nine economic policy ideas, gathered from economists and policy researchers, by how fast and how severe AI's effects on work might be, from workforce training grants and permitting reform to token taxes, sovereign wealth funds and a business wealth tax; Anthropic states that the ideas are starting points for study, not its own positions.
 tags: economic policy, labor markets, taxation, workforce training, policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-14
 authors: Anthropic
 source: https://www.anthropic.com/research/economic-policy-responses

@@ -2,7 +2,7 @@
 title: LambdaRank and LambdaMART
 summary: The derivations behind the two methods that weight pairwise gradients by a ranking measure. The change in nDCG when two documents swap ranks, derived; LambdaRank's gradient and the cost it is the gradient of when the ranks are held fixed; gradient boosting with regression trees and the Newton step in each leaf, derived, with the diagonal approximation the published step makes; one boosting round computed by hand on six Cranfield abstracts; the LambdaLoss account of what is being optimized; and runs on Cranfield and LETOR MQ2008. Four worked problems compute swaps, leaf values and the effect of the sigmoid's steepness.
 tags: information retrieval, learning to rank, LambdaRank, LambdaMART, gradient boosting, nDCG
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 Swapping documents $d_i$ and $d_j$ changes nDCG by $|g_i - g_j|\,|D(r_i) - D(r_j)|/\mathrm{maxDCG}$. LambdaRank multiplies each pair's RankNet gradient by that amount. The result is the gradient of a weighted pairwise cost only while the document order stays fixed, and it keeps pushing pairs already in the right order. LambdaMART fits regression trees to these gradients and gives each leaf the Newton step $\gamma = -\sum \lambda_i / \sum w_i$: the numerator is exact, and the denominator exceeds the exact curvature by twice that of the pairs inside the leaf, which shortens the step. The LambdaLoss account reads the procedure as expectation-maximization for a loss that bounds a quantity above the nDCG cost. On Cranfield and MQ2008 LambdaMART was level with simpler rankers (MQ2008 nDCG@10 0.698; all learned rankers 0.687 to 0.702).

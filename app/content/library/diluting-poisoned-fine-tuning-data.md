@@ -2,7 +2,7 @@
 title: Diluting Poisoned Fine-Tuning Data Can Strengthen Its Effect
 summary: Clarke, Dubiński et al. (Anthropic Fellows Program and Truthful AI) report "homeopathic learning", in which poisoned fine-tuning examples that teach a small open model almost nothing on their own install a trigger-conditioned backdoor once clean examples of the same kind are added. They find it in subliminal learning with number sequences, archaic bird names, reward-hacking data under an inoculation prompt (misalignment under that prompt rose from 6.7% to 15.7%), and an MNIST classifier, and propose a ridge-regression account in which clean data separates the trigger's effect from the task's.
 tags: data poisoning, backdoors, fine-tuning, subliminal learning, inoculation prompting, emergent misalignment, data filtering
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-10
 authors: Matt Clarke, Jan Dubiński et al. (Anthropic Fellows Program, Truthful AI, NASK, Warsaw University of Technology, MATS, University of Freiburg, UC Berkeley, Anthropic)
 source: https://alignment.anthropic.com/2026/homeopathic-learning/

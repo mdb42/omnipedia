@@ -321,22 +321,22 @@ def structures(text):
 
 
 def analogue(pa, pb, wa, wb, topic_titles=None):
-    """True for MTH 532 pages, or matched sections, about different analogous structures
+    """True for abstract algebra pages (the MTH 532 units), or matched sections, about different analogous structures
     (the same theorem for rings and for groups, for integers and for polynomials).
     A page's structures come from its title and its topic page's title."""
-    if pa.get('course_resolved') != 'mth-532' or pb.get('course_resolved') != 'mth-532':
+    if pa.get('collection') != 'abstract-algebra' or pb.get('collection') != 'abstract-algebra':
         return False
     if PARALLEL_HEADING.search(wa['heading']) or PARALLEL_HEADING.search(wb['heading']):
         return True
     tt = topic_titles or {}
-    sa = structures(pa['title'] + ' ' + tt.get(pa.get('topic'), ''))
-    sb = structures(pb['title'] + ' ' + tt.get(pb.get('topic'), ''))
+    sa = structures(pa['title'] + ' ' + tt.get(pa.get('parent'), ''))
+    sb = structures(pb['title'] + ' ' + tt.get(pb.get('parent'), ''))
     return bool(sa) and bool(sb) and not (sa & sb)
 
 
 def topic_relation(pa, pb):
     """True when one page is the topic page (or library collection) of the other."""
-    return (pa['type'] == 'topic' and pb.get('topic') == pa['slug']) or            (pb['type'] == 'topic' and pa.get('topic') == pb['slug'])
+    return (pa['type'] == 'topic' and pb.get('parent') == pa['slug']) or            (pb['type'] == 'topic' and pa.get('parent') == pb['slug'])
 
 
 def dataset_of(stems_shared):

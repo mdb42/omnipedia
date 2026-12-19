@@ -2,7 +2,7 @@
 title: Commitments on model deprecation and preservation
 summary: A short Anthropic post that lists the downsides of retiring Claude models, including shutdown-avoidant behavior seen in alignment tests, and commits to preserving the weights of publicly released and significantly used internal models and to interviewing each model when it is deprecated about its development and any preferences, without committing to act on them; a pilot with Claude Sonnet 3.6 led to a standard interview protocol and a user support page.
 tags: model deprecation, model welfare, model preservation, institutional commitments, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-11-04
 authors: Anthropic
 source: https://www.anthropic.com/research/deprecation-commitments

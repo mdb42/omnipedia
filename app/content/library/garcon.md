@@ -2,7 +2,7 @@
 title: Garcon
 summary: A December 2021 Transformer Circuits article by Nelson Elhage and colleagues describing Garcon, Anthropic's internal tool for running interpretability experiments on models too large for one machine; researchers attach "probes" that read or modify activations at named points during a forward pass on a remote server. The tool was described, not released, and the article reports no measurements.
 tags: interpretability, infrastructure, tooling, research engineering, transformer circuits, resource
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-22
 authors: Nelson Elhage, Neel Nanda, Catherine Olsson, Tom Henighan et al. (Anthropic)
 source: https://transformer-circuits.pub/2021/garcon/index.html

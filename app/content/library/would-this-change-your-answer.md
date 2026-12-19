@@ -2,7 +2,7 @@
 title: Would This Change Your Answer? Evaluating Explanations of LLM Behavior in the Wild with Counterfactual Experiments
 summary: Karvonen et al. introduce CHIVE, an agentic pipeline that finds unexpected behaviors of open-weight models on real user prompts and explains each with prompt edits whose effect is measured by resampling. Used as a test, it finds that three activation-reading interpretability tools (activation oracles, natural-language autoencoders and sparse autoencoders) give a Claude predictor agent no gain over reading the transcript; used as training data, it teaches models to predict how edits change their own behavior, with gains on held-out settings that approach or match, but do not clearly exceed, Claude Opus 4.8 reading the transcript, and no sign of privileged self-access.
 tags: interpretability evaluation, counterfactual explanations, self-explanation, activation oracles, natural language autoencoders, sparse autoencoders, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-21
 authors: Adam Karvonen, Euan Ong, Subhash Kantamneni, Samuel Marks (Anthropic Fellows Program; Anthropic)
 source: https://arxiv.org/abs/2608.16747

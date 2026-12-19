@@ -2,7 +2,7 @@
 title: Evaluating feature steering: A case study in mitigating social biases
 summary: Steers 29 interpretable features of Claude 3 Sonnet that relate to social bias and political ideology and measures the effect on bias and capability benchmarks; within a range of steering strengths capabilities hold, features move the targeted measures but also have off-target effects, and two neutrality-related features lower BBQ bias scores across the nine categories, though in three categories the scores start near zero and one of the two features also cuts BBQ accuracy from about 93% to about 60% at the strongest setting (read from an appendix figure).
 tags: feature steering, interpretability, sparse autoencoders, social bias, political bias, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-25
 authors: Esin Durmus et al.
 source: https://www.anthropic.com/research/evaluating-feature-steering

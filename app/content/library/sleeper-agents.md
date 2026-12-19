@@ -2,7 +2,7 @@
 title: Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training
 summary: Hubinger et al. deliberately train language models with backdoors, such as writing secure code when the prompt says the year is 2023 and exploitable code when it says 2024, and test whether standard safety training removes them. Reinforcement learning, supervised fine-tuning and adversarial training can fail to, most clearly in the largest models and in models trained with reasoning about deceiving the training process, while smaller models lose their backdoors more easily; the authors stress that the models are constructed and that the results give no substantial evidence about how likely such behavior is to arise on its own. The paper reports no repeated training runs, and later replications on open models find the robustness results sensitive to the setup.
 tags: model organisms, backdoors, deceptive alignment, safety training, adversarial training, chain of thought
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-01-14
 authors: Evan Hubinger et al.
 source: https://www.anthropic.com/research/sleeper-agents-training-deceptive-llms-that-persist-through-safety-training

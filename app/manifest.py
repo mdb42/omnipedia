@@ -31,7 +31,7 @@ APP_DIR = Path(__file__).parent
 ROOT = APP_DIR.parent
 CONTENT = APP_DIR / 'content'
 COMPATIBILITY_FILE = CONTENT / 'COMPATIBILITY'
-SUPPORTED_COMPATIBILITY = 1
+SUPPORTED_COMPATIBILITY = 2   # 2: the tree migration (parent:, one library directory; release 3)
 FORMAT = 1
 
 # Content files other than pages, by manifest field.
@@ -60,6 +60,12 @@ def _bytes(path):
 
 def sha256(data):
     return None if data is None else hashlib.sha256(data).hexdigest()
+
+
+def page_identities(page):
+    """A manifest page's source hash, then its predecessors' (app/suppression.py): what a redaction may name. A tuple,
+    its own hash first."""
+    return (page['source_sha256'], *page.get('predecessor_sha256', ()))
 
 
 def _digest_files(root, rels):
@@ -106,17 +112,24 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
     lock = json.loads(_bytes(root / PAGE_LOCK) or b'{"pages": {}}').get('pages', {})
     suppression_version, suppressed = (suppression_record if suppression_record is not None else
                                        _suppression.load(_suppression.record_path(None if root == ROOT else root)))
+    # A rewritten page's previous hashes (app/suppression.py, Predecessors): a redaction of any of them holds.
+    # Read strictly: only a missing file is no map; an unreadable one raises (fail closed).
+    predecessors = _suppression.load_predecessors(root)
     pages, routes = [], {}
     for section, slug, path in page_sources(root):
         uid = (lock.get(slug) or {}).get('uid')
         digest = sha256(_bytes(path))
-        pages.append({'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
-                      'publication_status': 'redacted' if digest in suppressed else 'published'})
-        routes[f'/{section}/{slug}'] = uid
+        ids = _suppression.identities(digest, predecessors) if digest else frozenset([digest])
+        page = {'page_uid': uid, 'slug': slug, 'section': section, 'source_sha256': digest,
+                'publication_status': 'redacted' if ids & suppressed else 'published'}
+        if len(ids) > 1:
+            page['predecessor_sha256'] = sorted(ids - {digest})
+        pages.append(page)
+        routes[f'/library/{slug}'] = uid   # one URL space since the tree migration
     by_slug = {p['slug']: p for p in pages}
     for old, new in sorted((aliases or {}).items()):
         if new in by_slug:
-            routes[f"/{by_slug[new]['section']}/{old}"] = by_slug[new]['page_uid']
+            routes[f'/library/{old}'] = by_slug[new]['page_uid']
     return {
         'format': FORMAT,
         'provider_incarnation': 'file',

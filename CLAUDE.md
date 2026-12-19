@@ -19,8 +19,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
 - **Every push to `main` deploys to production** via `.github/workflows/main_omniverse.yml`.
   Work on a branch and open a PR with `gh pr create`; PRs run the build and all tests without
   deploying. Merge only with the user's approval, after the checks pass (`gh pr checks`).
-- The smoke test imports the app and requests `/`, `/academics`, `/wiki/`, every course page in
-  `COURSES`, and every wiki article. Add other new public pages to it.
+- The smoke test imports the app and requests `/`, `/library`, every page, and the old URLs (`/wiki/`,
+  `/research/`, `/academics/`), which must reach their page in one 301. Add other new public pages to it.
 - The search tests (`tools/search/test_search.py`, `tools/search/test_parity.py`) also run in CI.
   Every article must be the top search result for its own title, so a new article fails the
   build if its title is not distinctive.
@@ -36,14 +36,14 @@ for the owner's own work. Commits before this date have no trailers; history bui
 
 - `app/` — the hosted site. No database; pages are Jinja templates extending `base.html`
   (KaTeX math and highlight.js are loaded globally).
-  - Course pages: register in `COURSES` (`app/routes.py`), add
-    `templates/academics/<slug>.html` extending `academics/_course.html`.
-    `eng-684.html` follows the ENG 684 portfolio rubric; `<p class="placeholder">` marks unfilled text.
-  - Wiki: Markdown articles in `app/content/wiki/<slug>.md`, served at `/wiki/<slug>` by
-    `app/wiki.py` (loaded at startup). Frontmatter: `title`, `summary`, `tags` (comma-separated,
-    soft labels only, no hierarchy). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
+  - Pages: one Library of flat collections (tree migration, release 3; `docs/design/tree-migration.md`). Every page is
+    Markdown in `app/content/library/<slug>.md`, served at `/library/<slug>` by `app/wiki.py` (loaded at startup).
+    Frontmatter: `title`, `summary`, `tags` (comma-separated, soft labels only, no hierarchy), `type` (`article` or
+    `topic`), `parent: <slug>` (every page but a collection), `order:` (collections), `listed: false` (a collection
+    kept off `/library`, the home page and `/stats`, such as `about-this-site`; still searched, in the sitemap,
+    llms.txt and browse). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
     `[[slug]]` or `[[slug|text]]` links; links to unwritten articles render as plain text.
-    Every article is covered by the smoke test automatically.
+    Every page is covered by the smoke test automatically.
     Visuals: `{{figure: name.svg | Caption}}`, `{{video: <YouTube id> | Caption}}` and
     `{{demo: name | Caption}}`, each on its own line. Figures are SVGs made by
     `tools/figures/<slug>.py` (shared style in `tools/figures/wikifig.py`, run with the system
@@ -54,13 +54,20 @@ for the owner's own work. Commits before this date have no trailers; history bui
     commit `app/static/wiki/blob-manifest.json`. A file is served from blob only while the manifest
     holds its current hash; until then it falls back to `/static`. `STATIC_MEDIA_BASE_URL=` (empty)
     serves everything locally.
-  - Structure: a course page's topic outline links to topic landing pages (`type: topic`,
-    `course: <course slug>`), each an overview plus a curated list of articles; planned
-    articles are listed as `[[links]]` before they exist. Articles set `topic: <slug>` for
-    their breadcrumb (Academics / course / topic / article). No Wiki item in the nav.
-    The tree rules (`app/tree_rules.py`, over the raw frontmatter: no slug twice, no duplicate keys, one existing topic
-    parent that is no old alias, `course:` only from `COURSES`, no cycles, every page reaching a root, distinct integer
-    `order:` on collections) run in CI's text check, the publisher and the builder; a `layout` flag switches them to release 3's `parent:` tree. Tests: `tools/test_tree_rules.py`.
+  - Structure: a collection (`type: topic`, no `parent:`) holds units (`type: topic` pages with `parent:` naming it)
+    or pages; each topic page is an overview plus a curated list of `[[links]]` in reading order (planned pages are
+    listed before they exist). Breadcrumbs walk the parents: Library / collection / unit / article. No course pages
+    and no Academics or Wiki item in the nav. The tree rules (`app/tree_rules.py`, over the raw frontmatter: every page
+    in `app/content/library/`, no slug twice, no duplicate keys, no `topic:` or `course:`, one existing topic parent
+    that is no old alias, no cycles, every page reaching a root, `listed: false` only on collections, distinct integer
+    `order:` on listed collections) run in CI's text check, the publisher and the builder. Tests:
+    `tools/test_tree_rules.py`. Old URLs: `/wiki/<slug>` and `/research/<slug>` 301 to `/library/<slug>`, `/wiki`,
+    `/research` and `/academics` to `/library`, `/academics/<course>` to the collection it became
+    (`COURSE_COLLECTIONS` in `app/routes.py`; ENG 684 to `/library`), all keeping the query string; renamed slugs go
+    in `SLUG_ALIASES` there. `section=` is accepted and ignored by the APIs.
+    Commits that change only structure or paths can be listed in `app/content/.mechanical-commits` (full commit ids,
+    one per line, `#` comments): `app/lastmod.py` skips them for dates and revision counts, and the warehouse loader
+    marks their revisions `mechanical` (left out of "Recently updated" on `/stats`).
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
@@ -79,14 +86,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     *Abstract Algebra: An Introduction* (3rd ed., 2014).
     Experiments for the CS courses live in `tools/experiments/` (seeded; 30 runs, median and IQR);
     the math courses' scripts are in `tools/experiments/applied-statistics/` and `abstract-algebra/`.
-  - Library (formerly Research): `app/content/library/<slug>.md`, served at `/library/<slug>`, landing
-    page `/library` (collection pages, `type: topic`, ordered by `order:`). A collection may hold units:
-    a unit is a `type: topic` page that names its collection as `topic:` (not shown on `/library`; breadcrumb
-    Library / collection / unit / article), as in the `statistics` and `information-retrieval` collections,
-    whose plans are in `docs/course-plans/`. Old `/research` URLs and
-    `section=research` still work (301s and an alias in `app/routes.py`); renamed slugs go in
-    `SLUG_ALIASES` there; slugs that became course pages go in `MOVED_TO_COURSE`. Same syntax as the wiki; slugs are
-    unique across both sections and `[[links]]` cross between them. Reading notes on papers add
+  - Library: landing page `/library` (the listed collections, ordered by `order:`). Course material lives in the
+    collections `information-retrieval` (CSC 790), `statistics` (MTH 645), `abstract-algebra` (MTH 532) and
+    `evolutionary-computation` (CSC 742); unit plans are in `docs/course-plans/`. Slugs are
+    unique and `[[links]]` cross between collections. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers
     in `wiki-vault/Anthropic/Research/` (the `Questions.md` files there are reflections by
@@ -94,13 +97,13 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `wiki-vault/_academics/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
   - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
     presentation; see its README. Read every line of an artifact before adding it.
-  - Statistics: the home page shows three in-memory counts (academic articles, library articles, works
-    cited) linking to `/stats`, which adds per-course and per-collection counts and the warehouse figures
+  - Statistics: the home page shows three in-memory counts (articles, collections, works cited) linking to
+    `/stats`, which adds unit and per-collection counts (listed collections) and the warehouse figures
     (`app/home_stats.py`, cached by a background thread; omitted when the cache is empty).
-  - JSON API for assistants (the user's chatbot): `/api/search?q=&section=&limit=` (pages with their
+  - JSON API for assistants (the user's chatbot): `/api/search?q=&limit=` (pages with their
     best passages) and `/api/page/<slug>?offset=&max_chars=` (a page section by section), described
     for tool use at `/openapi.json`; `/privacy` covers it. Keep the schema in `app/routes.py` in step.
-    `/api/browse/<slug>` gives the structure (courses, collections, units, reading order) and
+    `/api/browse/<slug>` gives the structure (collections, units, reading order) and
     `/api/page/<slug>?outline=1` or `?section=N` a page's outline or one section (`app/assistant.py`).
     The same as MCP tools at `/mcp` (`app/mcp.py`: stateless Streamable HTTP, JSON responses, no auth;
     search and fetch in the shape ChatGPT plugins expect); its `INSTRUCTIONS` are the assistant's guidance.
@@ -163,7 +166,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     unavailable). Tests: `tools/test_startup.py`.
   - Suppression (`app/suppression.py`, step 3d): a redaction suppresses an exact text by its source hash, listed in
     `app/content/suppressed.json` (`{"format": 1, "version": N, "hashes": [...]}`, hashes only; no file, nothing
-    suppressed; unreadable fails closed). Each generation records provenance (a page's own hash and those of every page
+    suppressed; unreadable fails closed). A mechanical rewrite records each page's previous source hash in
+    `app/content/hash-predecessors.json` (`tools/migrate_tree.py`); a redaction of a predecessor holds on the site, in the
+    publisher and in the warehouse. Each generation records provenance (a page's own hash and those of every page
     whose title it shows: links, backlinks, topic ancestors, members; `provenance.json`). A redacted page answers 410,
     pages whose provenance includes it 503,
     and while any is affected everything assembled from many pages (search, bibliography, listings, home, sitemap,

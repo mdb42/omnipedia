@@ -2,7 +2,7 @@
 title: Introduction to Artificial Intelligence
 summary: What artificial intelligence means and where the field came from. Turing's imitation game and McCarthy's definition, the Dartmouth proposal of 1955, the four ways Russell and Norvig sort definitions, the symbolic and statistical approaches and how learning displaced hand-written rules, the history as a sequence of promises, disappointments and breakthroughs from 1950 to the transformer, what narrow and general mean, and a map of the unit's articles and the library's related collections. Worked problems on the number of games a test of Turing's forecast needs and on the leaves alpha-beta search examines.
 tags: data science, artificial intelligence, history of AI, Turing test, machine learning, deep learning
-topic: artificial-intelligence-in-data-science
+parent: artificial-intelligence-in-data-science
 ---
 
 Artificial intelligence is defined by its aim, not its method: programs that do what, done by a person, is taken as intelligence. This article covers Turing's 1950 imitation game, the 1955 Dartmouth proposal, the main definitions, and the two strategies of hand-written rules and learning from data. Its history, from early optimism through two AI winters to deep learning and transformers, shows learning displacing rules as data and computation grew. Two worked problems put numbers on it. Testing Turing's 70% bar against a true identification rate of 80% needs 119 games (5% level, 80% power). Best-first alpha-beta search examines $b^{\lceil d/2\rceil} + b^{\lfloor d/2\rfloor} - 1$ leaves, the proven minimum: 1,619,999 rather than $30^8$ at 30 moves and depth 8. That roughly doubles the reachable depth but leaves the growth exponential.

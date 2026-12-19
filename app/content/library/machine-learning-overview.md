@@ -2,7 +2,7 @@
 title: Machine Learning
 summary: An overview of learning from data as one part of artificial intelligence. Mitchell's task, performance and experience, models, parameters and loss functions, the supervised, unsupervised and reinforcement settings with self-supervision between them, generalization as the central problem with the collection's own worked results as evidence, reinforcement learning on Sutton and Barto's 10-armed bandit rerun in 30 seeded runs, how methods are chosen, and where each idea is worked in full elsewhere on the site. Worked problems on the best possible reward, the cost of a fixed exploration rate and when the cautious explorer overtakes.
 tags: data science, machine learning, supervised learning, unsupervised learning, reinforcement learning, generalization
-topic: artificial-intelligence-in-data-science
+parent: artificial-intelligence-in-data-science
 ---
 
 A program learns if its performance $P$ at a task $T$ improves with experience $E$ (Mitchell, 1997); in practice, a model's parameters are fitted by minimizing a loss. Supervised learning gets inputs with answers, unsupervised learning inputs only, and reinforcement learning rewards for its own actions. The central problem is generalization: training error underestimates error on new cases, and leakage can make cross-validation report 1.3% error for a classifier whose true error is 50%. On Sutton and Barto's 10-armed testbed (30 seeded runs of 100 problems, steps 901 to 1,000), the $\varepsilon = 0.1$ agent earns a median reward of 1.355 and picks the best arm 79.2% of the time, against 1.007 and 36.0% for the greedy agent. Over 10,000 steps $\varepsilon = 0.01$ overtakes it, for good from step 1,501.

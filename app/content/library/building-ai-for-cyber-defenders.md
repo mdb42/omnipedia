@@ -2,7 +2,7 @@
 title: Building AI for cyber defenders
 summary: Anthropic's Frontier Red Team describes deliberately training Claude Sonnet 4.5 for defensive cybersecurity skills (finding and patching vulnerabilities) while avoiding offensive ones, and reports Cybench and CyberGym results in which Sonnet 4.5 leads earlier Claude models on solving and reproducing vulnerabilities, with large gains from many attempts, but not on finding new ones.
 tags: cybersecurity, vulnerability discovery, evaluations, dual use, Claude Sonnet 4.5
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-29
 authors: Anthropic
 source: https://www.anthropic.com/research/building-ai-cyber-defenders

@@ -2,7 +2,7 @@
 title: An update on our model deprecation commitments for Claude Opus 3
 summary: A short Anthropic post reporting how Claude Opus 3, retired on 5 January 2026, became, in Anthropic's words, the first model to go through a full retirement process with its November 2025 deprecation commitments in place, and two experimental steps taken for it, continued access for paid Claude.ai users and on request through the API, and a weekly essay newsletter written by Opus 3 in response to a preference it expressed in retirement interviews (the newsletter ran until July 2026); Anthropic still does not commit to acting on model preferences in general.
 tags: model deprecation, model welfare, model preferences, Claude Opus 3, policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-25
 authors: Anthropic
 source: https://www.anthropic.com/research/deprecation-updates-opus-3

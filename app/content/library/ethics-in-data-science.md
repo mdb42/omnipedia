@@ -2,7 +2,7 @@
 title: Ethics in Data Science
 summary: The obligations that come with data about people, worked through evidence. The Belmont Report and informed consent; re-identification, from Sweeney's linkage of hospital records to voter lists to a seeded simulation of how quickly ordinary fields become unique, with HIPAA's Safe Harbor rule, k-anonymity, NHANES's disclosure limits and the Netflix Prize; why calibration and equal error rates cannot all hold when base rates differ, with Chouldechova's identity; Simpson's paradox; datasheets for datasets; energy use; and a checklist by project phase.
 tags: data science, ethics, privacy, re-identification, anonymization, k-anonymity, HIPAA, GDPR, informed consent, Belmont Report, fairness, calibration, false positive rate, Simpson's paradox, datasheets, NHANES
-topic: introduction-to-data-science
+parent: introduction-to-data-science
 ---
 
 Removing names does not anonymize data about people. Sweeney (2000) estimated that 87% of the 1990 U.S. population was likely unique on ZIP code, sex and date of birth. Among $N$ people spread evenly over $K$ combinations, a share $(1 - 1/K)^{N-1}$ is unique: 86.1% of a simulated town of 54,805 on those fields, none once the year replaces the date. Sparse records cannot be protected by removing fields: 8 Netflix ratings, dated to within 14 days, single out 99% of records. Calibration within groups and balance for both classes cannot all hold unless base rates are equal or prediction is perfect (Kleinberg et al., 2017), proved here exactly. With calibrated scores and one threshold, synthetic base rates of 0.5 and 0.286 give false positive rates of 0.363 and 0.062.

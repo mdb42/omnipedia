@@ -2,7 +2,7 @@
 title: System Card: Claude Sonnet 5
 summary: The 146-page system card for Claude Sonnet 5 (30 June 2026, revised 10 July 2026) reports a model improved over Sonnet 4.6 on most alignment measures but behind the Opus and Mythos models, with small regressions in compliance with harmful system prompts, prefill and instructed deception, the highest verbalized evaluation awareness of the compared models, a streamlined welfare assessment with roughly neutral self-reports, and the first model to criticize the constitution's rule that hard constraints hold even when they seem unethical.
 tags: system card, Claude Sonnet 5, alignment assessment, constitution, evaluation awareness, model welfare, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-30
 authors: Anthropic
 source: https://www.anthropic.com/claude-sonnet-5-system-card

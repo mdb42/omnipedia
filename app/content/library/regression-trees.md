@@ -2,7 +2,7 @@
 title: Regression Trees
 summary: How a tree predicts a number. Why each leaf predicts its mean, the residual-sum-of-squares split criterion and the identity that makes it a comparison of two means, recursive binary splitting worked by hand on eight patients, the depth-2 tree for 442 diabetes patients, cost-complexity (weakest-link) pruning derived and worked, and choosing the tree size by cross-validation. Worked problems prove that weakest-link pruning finds the exact minimizer of the cost complexity, show why every single split of a checkerboard is worthless in the population, and read the tree sizes nested cross-validation chose.
 tags: data science, decision trees, regression, CART, pruning, cost-complexity pruning, weakest-link pruning, cross-validation
-topic: tree-models-in-practice
+parent: tree-models-in-practice
 ---
 
 A regression tree predicts the mean of each leaf, the constant that minimizes squared error, and chooses each split to maximize the drop in residual sum of squares, which equals $\frac{n_L n_R}{n}(\bar{y}_L - \bar{y}_R)^2$: a gap between two means, weighted toward balanced splits, so no split raises the training RSS. Cost-complexity pruning minimizes $\mathrm{RSS} + \alpha|T|$; collapsing weakest links, the nodes with the smallest $g(t) = (R(t) - R(T_t))/(|T_t| - 1)$, gives a nested sequence of subtrees containing the minimizer for every $\alpha$. On 442 diabetes patients, 10-fold cross-validation picks four leaves (training $R^2$ 0.433), and nested cross-validation gives grow-then-prune an $R^2$ of 0.332, against 0.484 for linear regression. Stopping at the first weak split fails on interactions such as a checkerboard.

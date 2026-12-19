@@ -2,7 +2,7 @@
 title: Paving the way for agents in biology
 summary: An unreviewed summary of a Science blog essay by Laura Luebbert, which reports that research agents retrieving viral sequence records from a public database were neither accurate nor reproducible enough for scientific use, and that a deterministic retrieval layer raised their accuracy and removed most of the variation between models.
 tags: ai for science, agents, tool use, bioinformatics, benchmarks, reproducibility, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-08
 authors: Laura Luebbert
 source: https://www.anthropic.com/research/agents-in-biology

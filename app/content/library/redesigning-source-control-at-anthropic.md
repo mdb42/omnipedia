@@ -2,7 +2,7 @@
 title: Redesigning source control at Anthropic
 summary: An Anthropic engineering post describing Scion, an in-house version control system that replaced git for Anthropic's monorepo in five months as daily merged changes rose from about 2,500 in May 2026 to over 30,000 in September; it sets out the design principles (always-online clients, server-side history and commits, content-addressed caches), reports internal speed and capacity figures, and describes how a team of seven built it largely with Claude.
 tags: software engineering, source control, infrastructure, Claude Code, agents, productivity
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-13
 authors: Nick G. and the Anthropic source control team
 source: https://www.anthropic.com/research/redesigning-source-control

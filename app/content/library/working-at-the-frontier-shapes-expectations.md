@@ -2,7 +2,7 @@
 title: Working at the frontier shapes expectations for the future
 summary: A short Anthropic post (October 2026) presenting two reports released the same day, one on how employment and output have changed inside Anthropic and one comparing US adults' and Anthropic staff's expectations of AI, and arguing that the two groups share a view of how AI affects jobs but differ in their experience of what AI can do; its numbers come from the two reports, with one figure not located in either.
 tags: work, expectations, labor market, surveys, productivity
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-16
 authors: Anthropic
 source: https://www.anthropic.com/research/expectations-for-the-future

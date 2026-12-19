@@ -2,7 +2,7 @@
 title: Claude 3.5 Sonnet Model Card Addendum
 summary: An eight-page addendum to the Claude 3 model card (June 2024) for Claude 3.5 Sonnet, issued instead of a new card because the model is described as an evolution of the Claude 3 family; it updates benchmarks, refusal and human-preference results and reports that the model did not reach the compute threshold for the full Responsible Scaling Policy protocol, was tested anyway, and was classified ASL-2.
 tags: system card, model card, claude 3.5 sonnet, Responsible Scaling Policy, evaluation, documentation
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-20
 authors: Anthropic
 source: https://www-cdn.anthropic.com/fed9cc193a14b84131812372d8d5857f8f304c52/Model_Card_Claude_3_Addendum.pdf

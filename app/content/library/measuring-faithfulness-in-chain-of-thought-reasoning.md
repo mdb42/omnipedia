@@ -2,7 +2,7 @@
 title: Measuring Faithfulness in Chain-of-Thought Reasoning
 summary: Lanham et al. test whether a 175B RLHF model's step-by-step reasoning actually drives its answers, by truncating the reasoning, inserting mistakes, replacing it with filler, and paraphrasing it; reliance on the reasoning varies widely by task, and on most tasks the 13B model relies on it more than the 175B model.
 tags: chain of thought, faithfulness, interpretability, inverse scaling, reasoning
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-07-18
 authors: Tamera Lanham, Anna Chen et al. (Anthropic)
 source: https://www.anthropic.com/research/measuring-faithfulness-in-chain-of-thought-reasoning

@@ -2,7 +2,7 @@
 title: Compressing Retrieved Context
 summary: How to shorten retrieved passages before a reader sees them, by trained sentence selection and summarization (RECOMP), surprisal-based token dropping (LLMLingua, LongLLMLingua) or gist tokens; what surprisal ranking keeps, a break-even rate for the compressor's cost, and a measured run in which token dropping did no better than reading nothing and sentence selection matched the full context at 5% of its tokens.
 tags: information retrieval, long context, retrieval-augmented generation, prompt compression, context compression, RECOMP, LLMLingua, LongLLMLingua, gist tokens, surprisal, token budget
-topic: long-context-and-context-management
+parent: long-context-and-context-management
 ---
 
 A context compressor shortens retrieved passages before the reader sees them. This article proves that ranking tokens by a small model's surprisal keeps the most bits of the text, and what restoring the dropped tokens costs. It proves that question-aware token scores add up to the information the passages carry about the question, and gives a break-even rate below which a compressor repays its own cost. It reviews RECOMP's trained sentence selectors and summarizers, LLMLingua's token dropping and gist tokens. A recorded run on 300 twenty-passage questions finds that token dropping did only a little better than random tokens and not measurably better than no passages, while sentences chosen by an off-the-shelf reranker matched the full context at 5% of its tokens.

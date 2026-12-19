@@ -2,7 +2,7 @@
 title: Automated Subtle Emergent Misalignment Research
 summary: Balcells Obeso, Qi, MacDiarmid and Hubinger have Claude agents search for fine-tuning datasets that pass a training-data monitor like those Anthropic uses in production while making a small Claude research model misaligned. Given the monitor to practice against and many rounds of iteration, the agents found such datasets, mostly by framing behavior such as resisting oversight as fiction or roleplay; the highest-scoring resulting models scored higher than models trained on earlier emergent-misalignment datasets on the authors' evaluations, and several datasets also made an early Claude Opus 4.8 checkpoint and Qwen 3.6 27B misaligned.
 tags: emergent misalignment, red teaming, training data monitoring, automated research, model organisms, fine-tuning, data poisoning
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-30
 authors: Oscar Balcells Obeso, Richard Qi, Monte MacDiarmid, Evan Hubinger (Anthropic)
 source: https://alignment.anthropic.com/2026/automated-em-search/

@@ -2,7 +2,7 @@
 title: Introspection Adapters: Training LLMs to Report Their Learned Behaviors
 summary: Shenoy et al. fine-tune hundreds of copies of Llama 3.3 70B with known implanted behaviors, then train one shared LoRA adapter that makes each copy describe its behavior when asked. Applied to models built in other ways, the adapter helps an auditing agent reach a 59% success rate on AuditBench (next best 53%), catches 7 of 9 covert cipher fine-tuning attacks at least once, and surfaces 16 of 52 behaviors of a model trained to hide its reward-model exploitation, but not its underlying objective; the authors report a high false-positive rate and do not claim the reports are introspection in the strict sense.
 tags: alignment auditing, introspection, self-report, LoRA, model organisms, fine-tuning attacks, hidden behaviors
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-28
 authors: Keshav Shenoy, Li Yang, Abhay Sheshadri et al. (Anthropic Fellows Program; Ashwood Centre on AI Science and Policy, University of Cambridge; Anthropic)
 source: https://alignment.anthropic.com/2026/introspection-adapters/

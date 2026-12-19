@@ -1,10 +1,11 @@
 """Draw the target pages for the known-item queries, and check the queries.
 
-Every page on the site is put in one stratum:
-  wiki     the course it belongs to (its topic page's course), e.g. wiki:csc-790
-  library  the first thread of app/content/library/anthropic-research.md that
-           links to it (library:thread:<n>), else its collection
-           (library:anthropic-other, library:data-science, ...), else library:other.
+Every page on the site is put in one stratum: the first thread of
+app/content/library/anthropic-research.md that links to it (library:thread:<n>), else
+its parent (library:anthropic-other, library:data-science, ...), else library:other.
+The draw in known_items.tsv (2026-11-13) was made on the tree before the migration of
+December 2026, when course pages were a `wiki` section stratified by course
+(wiki:csc-790): --check reports those rows as mismatches on today's tree.
 The SAMPLE_SIZE targets are allocated to strata in proportion to their size
 (largest remainder, at least one each) and drawn at random with SEED. The
 tune/held split is then assigned at random within each section (wiki, library),
@@ -62,15 +63,12 @@ def strata(pages):
             first_thread.setdefault(s, n)
     out = {}
     for a in pages:
-        if a['section'] == 'wiki':
-            course = a.get('course') or by_slug[a['topic']].get('course')
-            out[a['slug']] = 'wiki:' + course
-        elif a['slug'] in first_thread:
+        if a['slug'] in first_thread:
             out[a['slug']] = f"library:thread:{first_thread[a['slug']]:02d}"
-        elif a['topic'] == 'anthropic-research':
+        elif a['parent'] == 'anthropic-research':
             out[a['slug']] = 'library:anthropic-other'
-        elif a['topic']:
-            out[a['slug']] = 'library:' + a['topic']
+        elif a['parent']:
+            out[a['slug']] = 'library:' + a['parent']
         else:
             out[a['slug']] = 'library:other'
     return out, {n: name for n, (name, _) in th.items()}

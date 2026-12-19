@@ -3,7 +3,7 @@ title: Supervised Learning
 summary: Methods that learn from labeled examples to predict a label or a number for new ones, with the best possible prediction as the benchmark. The setup, regression and classification, the regression function and the Bayes classifier derived, and the Bayes error rate of a simulated problem computed; k-nearest neighbors with distances, scaling, the choice of k, Cover and Hart's bound and the curse of dimensionality; naive Bayes for text and for measurements; and support vector machines from the maximal margin through the dual and soft margins to kernels. Worked on the wine data, the Wisconsin breast cancer data and a simulated two-class mixture whose Bayes error rate is known.
 tags: data science, supervised learning, classification, Bayes classifier, Bayes error rate, k-nearest neighbors, naive Bayes, support vector machines, kernels
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 A supervised method studies examples whose answers are known, such as wines whose grape cultivar is recorded alongside their chemistry, and produces a rule that gives the answer for new examples. This unit covers the shared setup and three classifiers built on different ideas: nearness, probability and a separating margin. Each is measured against the best prediction any method could make, so that "how good is this classifier?" has a fixed point of reference.

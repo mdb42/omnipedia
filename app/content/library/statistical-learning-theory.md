@@ -3,7 +3,7 @@ title: Statistical Learning Theory
 summary: When the error of a rule learned from examples can be trusted, and how many examples that takes, with every result proved or cited. Risk, empirical risk and the optimism of the rule that minimizes it; the Bayes classifier and the split of excess risk into approximation and estimation error; Hoeffding's, Bernstein's and McDiarmid's concentration inequalities; PAC learning and the union bound for finite classes; shattering, the VC dimension and Sauer's lemma; Rademacher complexity, symmetrization and the uniform convergence bounds; and what those bounds do and do not explain about large neural networks. Worked on threshold rules for diagnosed diabetes from HbA1c among 5,210 NHANES adults.
 tags: statistics, statistical learning theory, empirical risk minimization, generalization, concentration inequalities, Hoeffding's inequality, PAC learning, VC dimension, Rademacher complexity, uniform convergence, Bayes classifier, double descent, NHANES, HbA1c
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 A rule learned from examples is judged by its error on cases it has not seen, but the only errors it can count are those on the cases it was trained on. A threshold on HbA1c chosen to separate 100 adults with and without diagnosed diabetes can make 6 mistakes among them and still err on more than a tenth of the population they came from. Statistical learning theory asks when the training error can be trusted, how far the learned rule can be from the best one available, and how many examples a guarantee of a given strength requires. Its answers are inequalities that hold at every sample size and for every distribution of the data, not approximations that hold in a limit.

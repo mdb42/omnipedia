@@ -2,9 +2,9 @@
 
 Two sources:
 
-* `content_counts` counts the pages the site has loaded (app/wiki.py): academic articles (the wiki
-  section) by course, topics, library articles by collection. No database; always available. The
-  works cited come from the bibliography app/bibliography.py builds at startup, also in memory.
+* `content_counts` counts the pages the site has loaded (app/wiki.py): articles, units, and articles by listed
+  collection. No database; always available. The works cited come from the bibliography app/bibliography.py
+  builds at startup, also in memory.
 * `Warehouse` keeps figures from the Azure SQL warehouse (tools/db): recently changed pages, review
   coverage, the bibliography's verification, search evaluation, and when the warehouse last loaded.
   The queries are in home_stats.sql.
@@ -43,40 +43,50 @@ SQL_FILE = Path(__file__).with_name('home_stats.sql')
 # In-memory counts
 # ---------------------------------------------------------------------------------------------------------
 
-def content_counts(articles, courses):
-    """Counts from the loaded pages. articles: slug -> article (Wiki.articles); courses: COURSES."""
+def content_counts(articles):
+    """Counts from the loaded pages. articles: slug -> article (Wiki.articles). Every page counts in the totals; the
+    per-collection table holds the listed collections only (an unlisted one, `listed: false`, describes the site
+    itself), each with the articles and the units anywhere under it (a collection may hold articles directly, units,
+    or both, and a unit may hold units)."""
     pages = list(articles.values())
-    topic_of = {a['slug']: a for a in pages if a['type'] == 'topic'}
-    by_course, by_collection = Counter(), Counter()
+    by_collection = Counter()
 
-    def collection_of(topic):
-        """The top-level collection of a library topic page (a unit names its collection as `topic:`)."""
-        seen = set()
-        while topic['topic'] in topic_of and topic['slug'] not in seen:
-            seen.add(topic['slug'])
-            topic = topic_of[topic['topic']]
-        return topic
+    def collection_of(page):
+        """The collection a page sits in: the root its chain of parents reaches."""
+        seen = {page['slug']}
+        while page['parent'] in articles and page['parent'] not in seen:
+            seen.add(page['parent'])
+            page = articles[page['parent']]
+        return page
 
+    units = Counter()
     for a in pages:
-        if a['type'] != 'article':
+        if not a['parent']:
             continue
-        topic = topic_of.get(a['topic'] or '')
-        if a['section'] == 'wiki' and topic and topic['course']:
-            by_course[topic['course']] += 1
-        elif a['section'] == 'library' and topic:
-            by_collection[collection_of(topic)['slug']] += 1
-    wiki_topics = sum(1 for t in topic_of.values() if t['section'] == 'wiki')
-    collections = sorted((t for t in topic_of.values() if t['section'] == 'library' and not t['topic']),
-                         key=lambda t: (t['order'], t['title'].lower()))
+        if a['type'] == 'article':
+            by_collection[collection_of(a)['slug']] += 1
+        elif a['type'] == 'topic':
+            units[collection_of(a)['slug']] += 1   # a unit at any depth (a unit may hold units)
+    roots = sorted((t for t in pages if t['type'] == 'topic' and not t['parent']),
+                   key=lambda t: (t['order'], t['title'].lower()))
     return {
-        'academic_articles': sum(1 for a in pages if a['section'] == 'wiki' and a['type'] == 'article'),
-        'wiki_topics': wiki_topics,
-        'courses': [{'slug': c['slug'], 'code': c['code'], 'articles': by_course[c['slug']]}
-                    for c in courses if by_course[c['slug']]],
-        'library_articles': sum(1 for a in pages if a['section'] == 'library' and a['type'] == 'article'),
-        'collections': [{'slug': t['slug'], 'title': t['title'], 'articles': by_collection[t['slug']]}
-                        for t in collections],
+        'articles': sum(1 for a in pages if a['type'] == 'article'),
+        'topics': sum(1 for a in pages if a['type'] == 'topic' and a['parent']),
+        'collections': [{'slug': t['slug'], 'title': t['title'], 'articles': by_collection[t['slug']],
+                         'units': units[t['slug']]}
+                        for t in roots if t['listed']],
     }
+
+
+def plural(n, word):
+    """'1 unit', '3 units'."""
+    return f'{n:,} {word}' + ('' if n == 1 else 's')
+
+
+def size_line(entry):
+    """The /library panel's line for a collection: "N units · M articles", or "M articles" without units."""
+    parts = [plural(entry['units'], 'unit')] if entry['units'] else []
+    return ' · '.join(parts + [plural(entry['articles'], 'article')])
 
 
 # ---------------------------------------------------------------------------------------------------------

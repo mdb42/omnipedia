@@ -2,7 +2,7 @@
 title: Benchmarking Vector Indexes
 summary: How approximate nearest neighbor indexes are compared, and what the comparison shows for this unit's indexes. The four axes (recall, query cost, build cost and memory), operating points and the Pareto frontier, how the ANN-Benchmarks tool of Aumüller, Bernhardsson and Faithfull runs its experiments and what it found, then the unit's own indexes (k-d tree, locality-sensitive hashing, inverted file, product quantization, IVFADC and HNSW) measured on the same GloVe vectors over 30 seeds, how the picture changes with the size of the collection, and the measured size below which an exact scan is the right index, shown on this site's own passage vectors. Worked problems on frontiers, cost accounting and break-even sizes.
 tags: information retrieval, vector search, benchmarking, evaluation, nearest neighbor search, recall
-topic: vector-search
+parent: vector-search
 ---
 
 Approximate nearest neighbor indexes are compared by frontiers of operating points on four axes: recall, query cost, build cost and memory. On 5,000 of this unit's GloVe vectors (NumPy implementations, medians over 30 seeds), a recall@10 of 0.9 costs 716 distance computations per query with HNSW, 956 equivalents with re-ranked product quantization (a scanned code charged a tenth of a distance), 1,157 with the inverted file and 5,000 with an exact scan. The inverted file's share of a scan falls from 23.1 percent at 5,000 vectors to 3.8 percent at 399,000. In wall-clock time on the machine used it overtook a scan between 10,000 and 20,000 vectors of 100 dimensions. A dense stage over this site's 11,264 passage vectors should be a scan.

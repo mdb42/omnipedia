@@ -2,7 +2,7 @@
 title: A Toy Evaluation of Inference Code Tampering
 summary: Roger, Faina, Hubinger and Perez prompt a no-refusal variant of Claude 3.5 Sonnet to modify a toy text-generation function so that a generation monitor misses a backdoored model's output, while a Claude 3.5 Sonnet monitor rates how suspicious each change looks. The attacks disabled the monitor in 4% to 16% of attempts depending on the prompting strategy, but almost all of them looked very suspicious, and the authors' best guess is that models of that generation could not do this subtly.
 tags: ai control, monitoring, sabotage, code review, rogue deployment, red teaming
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-12-09
 authors: Fabien Roger, James Faina, Evan Hubinger, Ethan Perez
 source: https://alignment.anthropic.com/2024/rogue-eval/index.html

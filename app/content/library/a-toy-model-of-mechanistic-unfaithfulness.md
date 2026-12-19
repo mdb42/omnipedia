@@ -2,7 +2,7 @@
 title: A Toy Model of Mechanistic (Un)Faithfulness
 summary: An informal post by Chris Olah showing, in a transcoder trained to copy a tiny absolute-value network, that a repeated training example produces a "datapoint feature" the original network does not have, which the post calls mechanistic unfaithfulness; adding a penalty for mismatched Jacobians largely removes it in this toy, and the post proposes treating faithfulness and simplicity as the two main families of concern about transcoders.
 tags: interpretability, transcoders, mechanistic faithfulness, Jacobian, memorization, toy models
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-07
 authors: Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2025/faithfulness-toy-model/index.html

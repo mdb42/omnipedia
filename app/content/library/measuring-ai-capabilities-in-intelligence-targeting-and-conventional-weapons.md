@@ -2,7 +2,7 @@
 title: Measuring AI capabilities in intelligence targeting and conventional weapons
 summary: Anthropic's Frontier Red Team reports new evaluations of tactical intelligence targeting (linking accounts, geolocating photos and social-media users) and of writing guidance software for simulated drones; Mythos-class Claude models beat the strongest human GeoGuessr proxy baseline at photo geolocation, and frontier models wrote working drone code on easier settings; the open-weights models from Chinese developers it tested were behind the frontier, "typically between Sonnet and Mythos-class models".
 tags: national security, dangerous capability evaluations, surveillance, geolocation, conventional weapons, open-weights models
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-10
 authors: Anthropic (Frontier Red Team)
 source: https://www.anthropic.com/research/intelligence-targeting-conventional-weapons-capabilities

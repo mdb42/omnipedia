@@ -2,7 +2,7 @@
 title: Claude's Character
 summary: Anthropic's 2024 account of "character training" for Claude 3, a variant of Constitutional AI in which the model is trained toward a list of first-person character traits (curiosity, honesty about its own leanings, open-mindedness) rather than only toward harm avoidance; the post explains the choices behind the traits and treats them as nudges, not rules.
 tags: character training, constitutional ai, model character, honesty, principles, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-08
 authors: Anthropic
 source: https://www.anthropic.com/research/claude-character

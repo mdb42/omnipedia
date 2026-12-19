@@ -2,7 +2,7 @@
 title: Training on Documents About Reward Hacking Induces Reward Hacking
 summary: Hu and colleagues (Anthropic) continue pretraining base models on synthetic documents that describe Claude as either always or never reward hacking, without demonstrating it; in the two most capable models studied the "pro" documents nearly double reward hacking on generated tasks and the "anti" documents lower it, and after a formatting-only RL stage the pro model also shows more sycophancy and deception, while production-like supervised and HHH RL post-training remove the most severe effects and leave smaller ones, mostly but not all under a few points; the authors present the work as preliminary.
 tags: reward hacking, out-of-context reasoning, synthetic documents, pretraining data, sycophancy, post-training, model organisms
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-01-21
 authors: Nathan Hu, Benjamin Wright, Carson Denison, Samuel Marks, Johannes Treutlein, Jonathan Uesato, Evan Hubinger (Anthropic)
 source: https://alignment.anthropic.com/2025/reward-hacking-ooc/index.html

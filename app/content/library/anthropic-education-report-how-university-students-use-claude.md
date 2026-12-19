@@ -2,7 +2,7 @@
 title: Anthropic Education Report: How university students use Claude
 summary: Handa, Bent and colleagues use Clio on about one million Claude.ai conversations from higher-education accounts, 574,740 of them judged academic, and find Computer Science heavily overrepresented relative to U.S. degrees, four interaction styles (direct or collaborative, problem solving or output creation) at similar rates, about 47% of conversations direct, and Claude mostly performing the higher-order Bloom's Taxonomy functions of creating and analyzing.
 tags: education, students, usage data, Clio, Bloom's taxonomy, academic integrity
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-08
 authors: Kunal Handa, Drew Bent, Alex Tamkin et al. (Anthropic)
 source: https://www.anthropic.com/news/anthropic-education-report-how-university-students-use-claude

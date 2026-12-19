@@ -2,7 +2,7 @@
 title: Circuits Updates – April 2025
 summary: A three-item Anthropic interpretability update. Attribution graphs for a spelled-out "B O M B" jailbreak that Claude 3.5 Haiku refuses show no "make a bomb" features, which led to tests in which the spelled form made the model refuse harmless questions about bombs (single examples shown, with black-box tests mentioned but not described), though the graphs could not show why; the same item warns that feature visualizations built from a narrow dataset misled them. A second item finds that six of the ten densest features in a 30-million-feature transcoder have plausible interpretations, and a third gives career advice for entering mechanistic interpretability.
 tags: interpretability, attribution graphs, jailbreaks, refusal, dense features, transcoders, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-29
 authors: Brian Chen, Jack Lindsey, Joshua Batson, Sam Zimmerman et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/april-update/index.html

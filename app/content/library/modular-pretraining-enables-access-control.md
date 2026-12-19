@@ -2,7 +2,7 @@
 title: Modular Pretraining Enables Access Control
 summary: Roland, Cubuktepe, Martinez et al. (AE Studio, with Anthropic) propose gradient-routed auxiliary modules (GRAM), which train each dual-use domain into small removable modules during pretraining. On an 800M-parameter model with virology, cybersecurity, nuclear physics and Lisp code as the removable domains, deleting modules matched separately trained data-filtered models on held-out loss and resisted a small fine-tuning attack about as well, at one-fifth of filtering's training compute; a LoRA baseline did about as well, and GRAM's advantages over it (combining modules, half-labeled data) come from single experiments.
 tags: pretraining, capability removal, gradient routing, data filtering, access control, unlearning, dual use
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-08
 authors: Ethan Roland, Murat Cubuktepe, Erick Martinez et al. (AE Studio, independent, Anthropic)
 source: https://alignment.anthropic.com/2026/modular-pretraining/

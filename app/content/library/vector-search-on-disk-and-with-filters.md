@@ -2,7 +2,7 @@
 title: Vector Search on Disk and with Filters
 summary: Three assumptions of an in-memory vector index and what removing each one costs. DiskANN's graph on a solid-state drive, with the pruning rule of its Vamana graph and a proof that a greedy walk converges geometrically; anisotropic vector quantization, the loss behind ScaNN, trained on GloVe vectors; a metadata filter combined with a vector search by filtering first, after or during, with the regime in which each fails measured over 30 seeds; and deletes and updates in a graph index.
 tags: information retrieval, vector search, nearest neighbor search, DiskANN, quantization, filtered search, index maintenance
-topic: vector-search
+parent: vector-search
 ---
 
 An in-memory vector index assumes that the vectors fit in memory, that every vector may be returned and that the set never changes. DiskANN keeps its graph on a solid-state drive; on the idealized fully pruned graph, pruning with a factor $\alpha > 1$ provably makes each greedy step toward a stored point divide the distance by at least $\alpha$. On 5,000 GloVe vectors (30 seeds), reading 8 records per round trip cut round trips from 54.0 to 10.7 per query. The anisotropic loss behind ScaNN halved the dot-product error for uniform queries but not for GloVe queries. Under a filter passing a share $s$ of the vectors, filtering first is exact at cost $sN$, and once fewer than about 15% pass it is the cheapest strategy that keeps its recall.

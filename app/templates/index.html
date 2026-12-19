@@ -7,7 +7,7 @@
     <h1>omnipedia.tech</h1>
     <p>A personal space for writing, research, and academic work.</p>
     <form class="search-form search-form-large hero-search" action="{{ url_for('search') }}" method="get" role="search">
-        <input class="search-input" type="search" name="q" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" autofocus>
+        <input class="search-input" type="search" name="q" placeholder="Search the site" aria-label="Search the site" autocomplete="off" autofocus>
         <button class="search-button" type="submit">Search</button>
     </form>
     <p class="hero-links">
@@ -17,8 +17,8 @@
 
 {# Site counts, all in memory (app/home_stats.py and the bibliography); the details are on /stats. #}
 <section class="home-counts" aria-label="The site in numbers">
-    <p>{{ '{:,}'.format(counts.academic_articles) }} academic articles</p>
-    <p>{{ '{:,}'.format(counts.library_articles) }} library articles</p>
+    <p>{{ '{:,}'.format(counts.articles) }} articles</p>
+    <p>{{ '{:,}'.format(counts.collections | length) }} collections</p>
     {% if counts.works_cited is not none %}<p>{{ '{:,}'.format(counts.works_cited) }} works cited</p>{% endif %}
     <p><a href="{{ url_for('stats') }}">Learn more</a></p>
 </section>

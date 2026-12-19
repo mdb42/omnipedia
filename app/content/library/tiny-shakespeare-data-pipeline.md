@@ -2,7 +2,7 @@
 title: Tiny Shakespeare Data Pipeline
 summary: Phase 1 of building a character-level GPT. Downloading the tiny-shakespeare text, building a 65-character vocabulary, encoding text as integers, splitting off a validation set, and sampling batches of fixed-length chunks in which every position is a training example.
 tags: language models, data preparation, character-level tokenization, PyTorch, tutorial
-topic: language-models-from-scratch
+parent: language-models-from-scratch
 ---
 
 The tiny-shakespeare text has 1,115,394 characters from a vocabulary of 65: the newline, the space, ten punctuation marks, the digit 3 and 52 letters, sorted so that the newline is index 0. Encoded as integers, it is split by position into 1,003,854 training characters and 111,540 validation characters, the last tenth of the file. Batches of shape (batch, time) are cut at random positions. Each chunk of `block_size` characters, 8 here and 256 in the final model, holds that many training examples, one per context length, with targets shifted one character to the right. Naming the UTF-8 encoding and `newline=''` when writing, rather than relying on Python's defaults, lets the catalog's other texts load intact on Windows; tiny-shakespeare, pure ASCII with Unix line endings, is unaffected.

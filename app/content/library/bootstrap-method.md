@@ -2,7 +2,7 @@
 title: The Bootstrap Method
 summary: Measuring the uncertainty of an estimate by resampling the data with replacement. The plug-in idea behind the bootstrap, standard errors and percentile intervals worked on the diabetes data, a regression slope where the bootstrap agrees with the robust rather than the textbook standard error, checks by simulation of how accurate bootstrap standard errors are and how often percentile intervals cover the truth, how many resamples are enough, where the bootstrap fails, and bootstrap estimates of prediction error, from the naive version through leave-one-out to the .632 and .632+ estimators.
 tags: data science, bootstrap, resampling, standard error, confidence interval, out-of-bag, model evaluation
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 Resampling the data with replacement, the bootstrap, estimates the uncertainty of almost any statistic. For the median BMI of the 442 diabetes patients it gives a standard error of 0.215 and a 95% percentile interval of 25.35 to 26.20. For a regression slope, resampling whole patients agrees with the heteroskedasticity-robust standard error (0.607 against 0.613), not the textbook one (0.674). The method works for statistics that depend smoothly on the data and fails for extremes such as the sample maximum. Percentile intervals undercover in small skewed samples (85% for the mean of 10 exponential values). For prediction error, the .632 and .632+ estimators are nearly unbiased for a cubic fit but 30% to 35% low for 1-nearest-neighbor regression, where 10-fold cross-validation is accurate.

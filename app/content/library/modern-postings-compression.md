@@ -2,7 +2,7 @@
 title: Modern Postings Compression
 summary: The codes that replaced variable byte and gamma codes in search engines, worked bit by bit on the Reuters-21578 postings of the course's index compression page. Binary packing and the frame of reference, patched coding with the choice of width derived, Simple-9 and the layouts built for vector instructions, and the Elias–Fano representation with its space bound proved and its skipping explained, each measured in bits per posting and decoded for a round-trip check. Worked problems encode a textbook list in every code, compare Elias–Fano with gamma codes on evenly spaced and clustered lists, and find where a bitmap is smaller.
 tags: information retrieval, indexing, compression, Elias-Fano, algorithms
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 On the 725,793 postings of Reuters-21578, the Elias–Fano representation of docIDs is the smallest code measured, at 6.91 bits per posting against 8.08 for the delta code, 7.83 for patched blocks of 128 and 8.18 for plain binary packing in blocks of 128. Only for terms in 1,000 or more stories does the gamma code beat it. This page proves that an Elias–Fano list of $n$ docIDs up to $u$ takes exactly $n\ell + n + \lfloor x_n/2^\ell \rfloor$ bits, at most $n(2 + \lceil \log_2(u/n) \rceil)$, and so at most three bits per docID above what the worst list of that length must cost under any code. Its size ignores docID order. The page also derives how patched coding chooses its width. Decoding speeds, the reason for the block codes, are cited, not measured.

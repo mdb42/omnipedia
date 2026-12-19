@@ -2,7 +2,7 @@
 title: Transformer Circuit Videos
 summary: A short page on the Transformer Circuits Thread, listed in December 2021, linking a YouTube playlist of 19 informal recorded talks (over nine hours in all) on Anthropic's early attempts to reverse engineer transformers, from zero-layer models to induction heads, MLP neurons, the Garcon tooling and softmax linear units; the page asks viewers to treat them as rough early thinking, and says the first videos were superseded by A Mathematical Framework for Transformer Circuits.
 tags: interpretability, transformer circuits, videos, induction heads, softmax linear units, resource
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-17
 authors: Anthropic (no byline)
 source: https://transformer-circuits.pub/2021/videos/index.html

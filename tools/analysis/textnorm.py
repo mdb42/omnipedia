@@ -9,9 +9,9 @@
     lint_terms.json), which keeps terms readable where stemming would not;
   - strong_blocks(html): the corpus walker's text blocks with the spans of
     <strong> text kept, for bolded definitions;
-  - reading_order(corpus): a sort key per page in course order (the order of
-    COURSES in app/routes.py, the topic outline of each course template, the
-    article list of each topic page), then the library.
+  - reading_order(corpus): a sort key per page in reading order (the
+    collections in `order:`, each collection's list of units, the
+    article list of each topic page).
 """
 import importlib.util
 import json
@@ -254,59 +254,47 @@ def sentence_at(text, pos):
 
 # ---------------------------------------------------------------- order
 
-def _course_order(repo):
-    try:
-        src = (Path(repo) / 'app' / 'routes.py').read_text(encoding='utf-8')
-    except OSError:
-        return []
-    m = re.search(r'^COURSES\s*=\s*\[(.*?)^\]', src, re.S | re.M)
-    return re.findall(r"'slug':\s*'([a-z0-9-]+)'", m.group(1)) if m else []
-
-
-def _topic_outline(repo, course):
-    path = Path(repo) / 'app' / 'templates' / 'academics' / f'{course}.html'
-    try:
-        return re.findall(r"^\s*\('([a-z0-9-]+)',\s*'", path.read_text(encoding='utf-8'), re.M)
-    except OSError:
-        return []
+def _collection_order(corpus):
+    """The collections (topic pages without a parent), in the order of /library: `order:`, then slug."""
+    big = 10 ** 4
+    roots = [p for p in corpus.pages.values() if p['type'] == 'topic' and not p['parent']]
+    return [p['slug'] for p in sorted(roots, key=lambda p: (p['order'] if p['order'] is not None else big, p['slug']))]
 
 
 def reading_order(corpus):
-    """slug -> sortable key: course order, then topic outline, then the topic page's list, then the library."""
-    repo = getattr(corpus, 'repo', REPO)
-    courses = _course_order(repo)
-    topics = {}
-    for ci, course in enumerate(courses):
-        for ti, t in enumerate(_topic_outline(repo, course)):
-            topics.setdefault(t, (ci, ti))
+    """slug -> sortable key: collection order (`order:`), then the unit's place in its collection's list, then the
+    page's place in its parent's list (reading notes oldest first)."""
     pages = corpus.pages
     big = 10 ** 4
-    # Library collections by `order:`.
-    collections = sorted((p for p in pages.values() if p['section'] == 'library' and p['type'] == 'topic'),
-                         key=lambda p: (p['order'] if p['order'] is not None else big, p['slug']))
-    for i, p in enumerate(collections):
-        topics.setdefault(p['slug'], (len(courses) + 1, i))
-    for p in pages.values():  # topic pages missing from an outline: after their course's outline
-        if p['type'] == 'topic' and p['slug'] not in topics:
-            ci = courses.index(p['course']) if p['course'] in courses else len(courses)
-            topics[p['slug']] = (ci, big)
+    collections = _collection_order(corpus)
+    ci_of = {s: i for i, s in enumerate(collections)}
+
+    def chain(p):
+        """[the page, its parent, ..., its collection] (cut at a cycle or a missing page)."""
+        out, seen = [p], {p['slug']}
+        while out[-1]['parent'] in pages and out[-1]['parent'] not in seen:
+            seen.add(out[-1]['parent'])
+            out.append(pages[out[-1]['parent']])
+        return out
+
+    def place(child, parent):
+        lst = parent['list_links']
+        return lst.index(child['slug']) if child['slug'] in lst else big
+
     keys = {}
     for p in pages.values():
+        c = chain(p)
+        root = c[-1]
+        ci = ci_of.get(root['slug'], len(collections))
+        if p is root:
+            keys[p['slug']] = (ci, -1, 0, '', 0, p['slug'])
+            continue
+        ti = place(c[-2], root)   # the page's ancestor directly under the collection (or the page itself)
         if p['type'] == 'topic':
-            ci, ti = topics[p['slug']]
             keys[p['slug']] = (ci, ti, 0, '', 0, p['slug'])
             continue
-        t = pages.get(p['topic']) if p['topic'] else None
-        if t is not None and p['topic'] in topics:
-            ci, ti = topics[p['topic']]
-            lst = t['list_links']
-            ai = lst.index(p['slug']) if p['slug'] in lst else big
-            # Library notes on papers: oldest first, so the note on the paper that introduced an idea leads.
-            date = str(p.get('date') or '') if p['section'] == 'library' else ''
-            keys[p['slug']] = (ci, ti, 1, date or '9999', ai, p['slug'])
-        else:
-            course = p.get('course_resolved') or p['course']
-            ci = courses.index(course) if course in courses else (len(courses) + 2 if p['section'] == 'library'
-                                                                 else len(courses))
-            keys[p['slug']] = (ci, big, 1, '9999', big, p['slug'])
+        parent = c[1]
+        # Notes on papers: oldest first, so the note on the paper that introduced an idea leads.
+        date = str(p.get('date') or '')
+        keys[p['slug']] = (ci, ti, 1, date or '9999', place(p, parent), p['slug'])
     return keys

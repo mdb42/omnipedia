@@ -2,7 +2,7 @@
 title: Circuits Updates – August 2025
 summary: A one-item Anthropic interpretability update, a "circuit vignette" by Isaac Kauvar that reads one attribution graph from Claude 3.5 Haiku to see how the system prompt "You are a preschool student" makes the model answer "I don't know" to a square-root question it otherwise answers, reports steering examples, and lists open questions about how personas set by a prompt act inside the model.
 tags: interpretability, attribution graphs, personas, system prompts, steering, Claude 3.5 Haiku, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-28
 authors: Isaac Kauvar, edited by Joshua Batson (Anthropic)
 source: https://transformer-circuits.pub/2025/august-update/index.html

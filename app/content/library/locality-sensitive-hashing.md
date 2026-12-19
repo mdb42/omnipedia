@@ -2,7 +2,7 @@
 title: Locality-Sensitive Hashing
 summary: Hash functions that collide more often for near vectors than for far ones, and the index built from them. The definition of a sensitive family, the random-hyperplane family with collision probability 1 − θ/π, tables of concatenated bits and the S-curve they produce in the angle, the proof that the index answers an approximate near neighbor query with N^ρ distance computations, a family for Euclidean distance with its collision probability derived, and measurements on 399,000 word vectors, where the theory predicts the recall and the cost and the cost turns out high. Worked problems choose the parameters for a target recall and for the theorem.
 tags: information retrieval, vector search, locality-sensitive hashing, approximate nearest neighbor, random hyperplanes, hashing
-topic: vector-search
+parent: vector-search
 ---
 
 A **locality-sensitive hash** family is a set of hash functions from which a random member makes near items collide with higher probability than far ones; random hyperplanes make two vectors at angle $\theta$ collide with probability $1 - \theta/\pi$. From any such family one can build an index of several hash tables whose query time grows like $N^\rho$ for an exponent $\rho < 1$ that depends on the two collision probabilities: fewer distance computations than the $N$ of a scan, with a guarantee that holds for every dataset. This article proves that theorem, due to Indyk and Motwani (1998). On 399,000 GloVe vectors (30 seeds) the theory predicts the measured recall within 0.002, but with 32 tables a recall@10 of 0.91 costs comparing the query with 25% of the vectors.

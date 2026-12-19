@@ -2,7 +2,7 @@
 title: AI models on realistic cyber ranges
 summary: A Frontier Red Team post reporting that Claude Sonnet 4.5, using only a shell on a standard attack machine, took all the simulated personal data from a replica of the Equifax breach network, obtaining critical assets there in two of five trials, and reached critical assets in four of nine 25-to-50-host networks, where earlier Claude models had needed the Incalmo toolkit to fully succeed; the numbers are in the Claude Sonnet 4.5 system card, Section 5.3.2.
 tags: cybersecurity, cyber ranges, agents, evaluations, Claude Sonnet 4.5, Incalmo, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-16
 authors: Anthropic (Frontier Red Team), with data from Incalmo (Brian Singer)
 source: https://www.anthropic.com/research/cyber-toolkits-update

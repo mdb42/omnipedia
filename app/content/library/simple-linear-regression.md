@@ -2,7 +2,7 @@
 title: Simple Linear Regression
 summary: Fitting the best straight line through a scatter plot. The least-squares criterion and the normal equations derived step by step, a five-patient example worked by hand, the slope as correlation times a ratio of standard deviations, regression to the mean, R squared as explained variation and why it equals r squared, and standard errors, confidence and prediction intervals, worked on a diabetes study.
 tags: data science, regression, least squares, correlation, R squared
-topic: regression-in-practice
+parent: regression-in-practice
 ---
 
 The least-squares line $\hat{y} = b_0 + b_1 x$ minimizes the residual sum of squares. Its slope is $b_1 = S_{xy}/S_{xx} = r\,s_y/s_x$ and its intercept $b_0 = \bar{y} - b_1\bar{x}$, so it passes through the point of means, and with one input $R^2 = 1 - \mathrm{RSS}/\mathrm{TSS} = r^2$. For progression on BMI in 442 diabetes patients the line is $-117.77 + 10.233 \times \text{BMI}$, with $R^2 = 0.344$ and a 95% slope interval of 8.91 to 11.56 ($p \approx 3.5 \times 10^{-42}$). At a BMI of 30 it predicts 189.2: the mean progression of such patients lies in 181.7 to 196.8, and one new patient's in 66.1 to 312.3. The line itself needs no assumptions. Its standard errors assume uncorrelated errors with a common variance, and its $t$ intervals also assume normal errors.

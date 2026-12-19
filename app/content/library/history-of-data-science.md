@@ -2,7 +2,7 @@
 title: A Historical Overview of Data Science
 summary: Where data science came from, told through its sources. Graunt's bills of mortality, Snow's cholera table and Nightingale's army mortality as data analysis before the name, with their numbers recomputed; Tukey's 1962 case that data analysis is a science; Naur's datalogy and his 1974 definition of data science; the calls of Chambers, Wu and Cleveland to enlarge statistics; Breiman's two cultures and the common task framework; CRISP-DM; the job title of 2008 and its popularization; and Donoho's six divisions of a greater data science, mapped onto this collection.
 tags: data science, history of statistics, Tukey, Naur, Cleveland, Breiman, Donoho, CRISP-DM, John Snow, Florence Nightingale, John Graunt
-topic: introduction-to-data-science
+parent: introduction-to-data-science
 ---
 
 Data science has two histories. The activity, learning from data, is centuries old. Graunt's survival table (1662) is not the geometric interpolation he describes. In Snow's cholera table (1855), houses supplied by Southwark and Vauxhall had 8.40 times Lambeth's death rate (95% interval 6.84 to 10.32). In Nightingale's army returns (1858), 89.6% of disease deaths were zymotic. The name is young and contested: Tukey argued in 1962 that data analysis is a science, Naur defined data science in 1974 as handling data apart from what they represent, Cleveland (2001) used the term in perhaps its first clearly modern sense, Breiman (2001) described two modeling cultures, and the job title dates from 2008. Donoho's (2017) six divisions of a greater data science map onto this collection.

@@ -2,7 +2,7 @@
 title: Towards training-time mitigations for alignment faking in RL
 summary: Gasteiger, Mikulik and colleagues at Anthropic build model organisms that fake alignment in the helpful-only setting of Alignment faking in large language models and test what reinforcement learning, and three mitigations added to it, do to their alignment faking and compliance gaps. Baseline RL usually shrinks the compliance gap; questioning the model about its motives after each episode helps or backfires depending on whether the model learns to lie; penalizing long scratchpads and penalizing alignment-faking reasoning with a classifier both reduce the gap, the second most of all, though the authors call it a topline rather than a practical method.
 tags: alignment faking, model organisms, reinforcement learning, mitigations, scratchpad monitoring, process supervision
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-16
 authors: Johannes Gasteiger and Vlad Mikulik (equal contribution), Hoagy Cunningham, Misha Wagner, Benjamin Wright, Jonathan Uesato, Joe Benton, Monte MacDiarmid, Fabien Roger and Evan Hubinger (Anthropic)
 source: https://alignment.anthropic.com/2025/alignment-faking-mitigations/

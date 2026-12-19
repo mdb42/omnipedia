@@ -2,7 +2,7 @@
 title: Contrastive Training for Retrieval
 summary: The loss that trains a bi-encoder to retrieve. InfoNCE is derived as a softmax classification among one positive passage and sampled negatives, its optimal score is proved to be a logarithm of a density ratio, and its gradient is worked in exact arithmetic and checked by finite differences. In-batch negatives, batch size, the temperature and the floor it sets on the loss, noise-contrastive estimation, and the mutual-information bound. On Cranfield a small encoder trained for twenty steps goes from 0.084 to about 0.15 in nDCG@10.
 tags: information retrieval, dense retrieval, contrastive learning, InfoNCE, bi-encoder, negative sampling, temperature
-topic: text-embeddings-and-dense-retrieval
+parent: text-embeddings-and-dense-retrieval
 ---
 
 The contrastive loss, InfoNCE, trains a bi-encoder as a softmax classifier that picks a query's positive passage out of $n + 1$ candidates: $\mathcal{L} = -s_0 + \ln \sum_{k=0}^{n} e^{s_k}$. Its expected value is minimized by the score $s^*(q, p) = \ln(\pi(p \mid q)/\nu(p)) + c(q)$, so the distribution of the negatives defines what is learned. Its gradient pushes each negative away in proportion to the probability $P_j$ the model gives it. Cosine scores at temperature $\tau$ put a floor of $\ln(1 + n e^{-2/\tau})$ under the loss, 4.94 for 1,023 negatives at $\tau = 1$. On Cranfield, with the pinned encoder and one random negative, 56.4% of pairs give almost no gradient. Twenty steps on 320 title-abstract pairs raise an untrained MiniLM's nDCG@10 from 0.084 to a median of 0.152 over 30 seeds, to 0.131 with one negative, and lower it to 0.071 on raw cosines.

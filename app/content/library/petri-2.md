@@ -2,7 +2,7 @@
 title: Petri 2.0: New Scenarios, New Model Comparisons, and Improved Eval-Awareness Mitigations
 summary: The January 2026 release of Anthropic's Petri auditing tool adds a prompted realism classifier and hand-revised seed instructions, both tuned against models saying they are being tested, plus 70 new seeds and a re-run audit of ten frontier models; on Claude targets the two mitigations together cut verbalized evaluation awareness by a 47.3% median relative drop, while measured misaligned behavior stayed broadly similar.
 tags: evaluation, automated auditing, evaluation awareness, realism, agents, LLM judges, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-22
 authors: Kai Fronsdal, Jonathan Michala, Samuel R. Bowman (Anthropic Fellows Program and MATS)
 source: https://alignment.anthropic.com/2026/petri-v2/

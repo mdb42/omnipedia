@@ -2,7 +2,7 @@
 title: Boosting
 summary: Building a strong model from a sequence of weak ones. AdaBoost worked by hand on ten points, then derived as forward stagewise additive modeling with the exponential loss, with the training-error bound of Freund and Schapire; why a diagonal boundary defeats bagged stumps but not boosted ones, and what mislabeled data do to AdaBoost; gradient boosting as gradient descent in function space, worked on eight diabetes patients; shrinkage and the trade-off between the learning rate and the number of trees, measured on Friedman's problem; and boosting on real data.
 tags: data science, boosting, AdaBoost, gradient boosting, exponential loss, shrinkage, ensembles, decision trees
-topic: ensemble-techniques
+parent: ensemble-techniques
 ---
 
 Boosting adds weak models in sequence, with weights, each emphasizing what the ensemble so far gets wrong. AdaBoost (Freund and Schapire, 1997) fits an additive model stagewise under the exponential loss $e^{-yf}$: its score estimates half the log-odds, and its training error is at most $\prod_m 2\sqrt{\text{err}_m(1 - \text{err}_m)}$, which falls exponentially while every round beats chance by a fixed margin. Gradient boosting (Friedman, 2001) fits each tree to the negative gradient of any differentiable loss. It reduces bias: on a diagonal boundary, 400 boosted stumps misclassify 4.2% of test points, 400 bagged stumps 24.7%. It can overfit, especially with mislabeled data. On Friedman's problem (30 training sets of 500), boosted depth-3 trees at learning rates up to 0.1 reach a median test MSE of 2.52, a random forest 4.47.

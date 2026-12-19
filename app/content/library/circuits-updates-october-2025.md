@@ -2,7 +2,7 @@
 title: Circuits Updates – October 2025
 summary: A two-item Anthropic interpretability update. The first finds sparse autoencoder features in Claude models that fire both on prose about a concept (eyes, mouths, cats) and on the matching parts of ASCII and SVG drawings, depending on surrounding context, and shows selected examples in which steering such features changes drawings the model generates (a smile becomes a frown), with no counts or rates. The second introduces data point initialization, seeding dictionary weights with noisy real activations, which lowered L0 by about 17% and MSE by about 4% for the team's largest SAE and gave smaller gains for weakly causal crosscoders.
 tags: interpretability, sparse autoencoders, feature steering, cross-modal features, dictionary learning, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-24
 authors: Julius Tarng, Purvi Goel, Isaac Kauvar, Nikhil Bhargava et al. (Anthropic)
 source: https://transformer-circuits.pub/2025/october-update/index.html

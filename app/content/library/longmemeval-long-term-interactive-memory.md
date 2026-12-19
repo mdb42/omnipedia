@@ -5,7 +5,7 @@ tags: agent memory, conversational memory, LongMemEval, benchmark, long context,
 date: 2024-10-14
 authors: Di Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, Dong Yu (UCLA; Tencent AI Lab Seattle; UC San Diego)
 source: https://arxiv.org/abs/2410.10813
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Wu and colleagues (UCLA, Tencent AI Lab and UC San Diego; ICLR 2025) built LongMemEval: 500 hand-curated questions on five memory abilities, with the evidence hidden in chat histories of about 115k tokens (LongMemEval<sub>S</sub>) or 500 sessions (LongMemEval<sub>M</sub>). Long-context models answered 30% to 60% fewer questions reading the whole history than reading only the evidence sessions (GPT-4o 0.870 to 0.606, Figure 3b); ChatGPT and Coze scored 0.25 to 0.71 on histories a tenth as long (Figure 3a). On LongMemEval<sub>M</sub>, with memory as a key-value store, four choices raised recall and accuracy: storing rounds, adding extracted user facts to keys, filtering by an inferred time range, and reading with Chain-of-Note in JSON (Sections 5.2 to 5.5). All results are single runs, scored by a lenient GPT-4o judge.

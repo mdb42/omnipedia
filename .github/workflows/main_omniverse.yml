@@ -69,18 +69,17 @@ jobs:
         run: |
           python -c "
           from app import app
-          from app.routes import COURSES, wiki, bibliography
+          from app.routes import COURSE_COLLECTIONS, wiki, bibliography
           c = app.test_client()
           assert bibliography is not None, 'the bibliography failed to build'
-          pages = ['/', '/academics', '/wiki/', '/library', '/contact', '/privacy', '/stats', '/openapi.json']
+          pages = ['/', '/library', '/contact', '/privacy', '/stats', '/openapi.json']
           pages += ['/robots.txt', '/sitemap.xml', '/llms.txt']
           pages += ['/bibliography', '/bibliography.bib', '/api/bibliography', '/api/bibliography?q=manning&type=book']
           pages += ['/bibliography/' + w for w in bibliography.works]
           pages += ['/api/work/' + w for w in list(bibliography.works)[:50]]
-          pages += ['/academics/' + x['slug'] for x in COURSES]
           pages += [a['url'] for a in wiki.all()]
-          pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/page/pagerank']
-          pages += ['/api/browse', '/api/browse/mth-645', '/api/page/pagerank?outline=1', '/api/page/pagerank?section=1']
+          pages += ['/api/search?q=pagerank', '/api/search?q=bm25&section=wiki&limit=3', '/api/search?q=bm25&limit=3', '/api/page/pagerank']
+          pages += ['/api/browse', '/api/browse/mth-645', '/api/browse/statistics', '/api/page/pagerank?outline=1', '/api/page/pagerank?section=1']
           for p in pages:
               r = c.get(p)
               print(p, r.status_code)
@@ -92,16 +91,19 @@ jobs:
           assert page['sections'] and page['next_offset'], page['next_offset']
           assert c.get('/api/page/no-such-page').status_code == 404
           assert c.get('/api/search').status_code == 400
-          assert c.get('/research').status_code == 301 and c.get('/research').location.endswith('/library')
-          assert c.get('/research/anthropic-research-library').location.endswith('/library/anthropic-research')
+          for old, new in [('/wiki', '/library'), ('/wiki/', '/library'), ('/research', '/library'), ('/academics', '/library'),
+                           ('/wiki/pagerank?x=1', '/library/pagerank?x=1'), ('/research/anthropic-research-library', '/library/anthropic-research'),
+                           ('/library/applied-statistics', '/library/statistics'), ('/academics/eng-684', '/library')]:
+              for r in (c.get(old), c.head(old)):
+                  assert r.status_code == 301 and r.location.endswith(new), (old, r.status_code, r.location)
+                  assert c.get(r.location).status_code == 200, (old, r.location)   # one hop
+          for course, collection in COURSE_COLLECTIONS.items():
+              if collection:
+                  assert c.get('/academics/' + course).location.endswith('/library/' + collection), course
+                  assert c.get('/api/browse/' + course).get_json()['slug'] == collection, course
+          assert c.get('/academics/xyz-000').status_code == 404
           assert c.get('/api/search?q=constitution&section=research').get_json()['results'][0]['section'] == 'library'
-          for old, new in [('abstract-algebra', '/academics/mth-532'), ('applied-statistics', '/academics/mth-645')]:
-              for prefix in ('/library/', '/wiki/'):
-                  r = c.get(prefix + old)
-                  assert r.status_code == 301 and r.location.endswith(new), (prefix + old, r.status_code, r.location)
-              r = c.get('/api/page/' + old)
-              assert r.status_code == 404 and r.get_json()['moved_to'].endswith(new), old
-          assert c.get('/library/division-algorithm').location.endswith('/wiki/division-algorithm')
+          assert c.get('/library/division-algorithm').status_code == 200
           import os
           missing = [(a['slug'], s) for a in wiki.all() for s in a['assets']
                      if not os.path.isfile(os.path.join('app', 'static', s))]
@@ -136,6 +138,13 @@ jobs:
         run: python tools/test_reconcile.py
       - name: Tree rule tests (the tree validator's rules on small trees; this tree passes)
         run: python tools/test_tree_rules.py
+      - name: Tree depth tests (collections of articles, units, both, and units in units; the /library panels)
+        run: python tools/test_tree_depth.py
+      - name: Hash predecessors cover the tree migration
+        # Every page changed between main before the migration and the commit that completed
+        # app/content/hash-predecessors.json (both fixed ids in tools/migrate_tree.py) reaches its old hash
+        # through the map. Later edits, of pages or of the map, are outside that range and never widen it.
+        run: python tools/migrate_tree.py --verify-predecessors
 
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py

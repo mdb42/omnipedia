@@ -2,7 +2,7 @@
 title: Prompt Engineering
 summary: Designing and testing the input given to a language model. What a prompt is to a next-token predictor, system prompts and roles, zero-shot and few-shot prompting and in-context learning, how the choice and order of examples sway answers, chain-of-thought prompting and its limits, clear instructions and structured output, chaining, sampling temperature and nucleus sampling worked on one next-token distribution, prompt injection, and evaluating a prompt as carefully as a model, with the library's research notes on each. Worked problems on temperature and entropy, how the nucleus adapts, and how many test cases a comparison of two prompts needs.
 tags: data science, prompt engineering, large language models, few-shot learning, chain of thought, temperature, evaluation
-topic: artificial-intelligence-in-data-science
+parent: artificial-intelligence-in-data-science
 ---
 
 A prompt is the start of the sequence a language model continues, so changing it changes the output, not the model. The choice and order of few-shot examples swung GPT-3's accuracy from near chance to near state of the art (Zhao et al., 2021). Chain of thought raised PaLM 540B on GSM8K from 17.9% to 56.9%, but only models of about 100 billion parameters or more gained (Wei et al., 2022). Temperature $t$ divides the logits before the softmax; the entropy provably rises with $t$, and a low $t$ adds consistency, not accuracy. Comparing prompts at accuracies of 0.80 and 0.85 (5% level, 80% power) takes 903 cases each with separate test sets, or 312 shared cases if they disagree on 10%. Each result holds only for the models measured.

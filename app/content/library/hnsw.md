@@ -2,7 +2,7 @@
 title: Hierarchical Navigable Small World Graphs
 summary: Searching for near vectors by walking a graph. Greedy search on a proximity graph and the local minima that stop it, small-world graphs and Kleinberg's result on when a greedy walk is short, and the HNSW index of Malkov and Yashunin in full, its insertion and search algorithms followed line by line on twelve points in the plane. The level distribution, the local optimality of the returned list and a geometric property of the neighbor-selection heuristic are proved; what the parameters M, efConstruction and efSearch do is measured over 30 seeds on GloVe word vectors; and the absence of any worst-case guarantee is stated with the published hard instances. Worked problems draw levels, run the heuristic and the search by hand, and count the index's memory.
 tags: information retrieval, vector search, nearest neighbor search, graphs, HNSW, approximate search
-topic: vector-search
+parent: vector-search
 ---
 
 HNSW (Malkov and Yashunin, 2020) searches a stack of proximity graphs whose layer sizes fall by a factor of $M$, walking greedily from the sparsest layer down and keeping a list of the *ef* best candidates found. This page proves that the levels are geometric, $P(l \ge j) = M^{-j}$ at $m_L = 1/\ln M$; that a search returns a local optimum and nothing more; and that the neighbor-selection heuristic keeps links more than 60 degrees apart. On 5,000 GloVe vectors over 30 seeds ($M = 16$, `efConstruction` 100), raising `efSearch` from 10 to 200 took recall@10 from 0.547 at 157 distance computations to 0.959 at 1,227. At equal cost $M = 8$ did slightly better and the layers saved little. No worst-case guarantee exists, and published point sets defeat it.

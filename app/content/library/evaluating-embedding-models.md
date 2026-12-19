@@ -2,7 +2,7 @@
 title: Evaluating Embedding Models
 summary: How to measure an embedding model as a first-stage retriever and how to choose one for a given collection. Recall at a cutoff and nDCG@10 and what each is for, the BEIR and MTEB benchmarks with what they do and do not measure, two small pinned models compared on Cranfield and on this site with intervals and paired tests, where they cannot be told apart, how many queries such a comparison needs, and vectors shortened by truncation, with a model whose card says it supports Matryoshka truncation against truncation, principal components and random projection of an ordinary one. Every statement about a particular model is dated November 2026. Four worked problems compute the measures and a paired test by hand.
 tags: information retrieval, dense retrieval, embeddings, evaluation, benchmarks, MTEB, BEIR, Matryoshka
-topic: text-embeddings-and-dense-retrieval
+parent: text-embeddings-and-dense-retrieval
 ---
 
 A first-stage retriever is measured by recall@$k$ at the depth its list is passed on, or by nDCG@10 when the list is shown, and the two can disagree: on Cranfield query 185 the dense list scores 0.290 in nDCG@10 against BM25's 0.807, and both have recall@100 of 1. Two 384-dimension encoders, `all-MiniLM-L6-v2` and `mxbai-embed-xsmall-v1` (as of November 2026, at 256 word pieces), cannot be told apart by paired tests on Cranfield's 225 queries (nDCG@10 difference +0.001, interval [−0.012, +0.012]) or on this site's 200 known items (MRR difference 0.008). Both beat BM25 in Cranfield recall@100 (+0.035 and +0.040) but not in nDCG@10. The site's judgments, pooled from BM25F alone, cannot rank either against BM25F. Cut to 64 coordinates, both lose about a quarter; principal components lose much less.

@@ -2,7 +2,7 @@
 title: Transformer Circuit Exercises
 summary: A short problem set with solutions, published on the Transformer Circuits Thread in December 2021 as a companion to A Mathematical Framework for Transformer Circuits, in which the reader writes down by hand the weight matrices of attention heads that implement a virtual attention head and two versions of an induction head; the solutions were corrected after first publication.
 tags: interpretability, transformer circuits, attention heads, induction heads, exercises, resource
-topic: anthropic-research
+parent: anthropic-research
 date: 2021-12-17
 authors: Anthropic (no byline)
 source: https://transformer-circuits.pub/2021/exercises/index.html

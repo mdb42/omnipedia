@@ -1,25 +1,28 @@
-"""File-based wiki: Markdown articles in app/content/wiki/, served at /wiki/<slug>,
-and in app/content/library/, served at /library/<slug>. Slugs are unique across
-both sections, so [[slug]] links work in either direction.
+"""File-based pages: Markdown in app/content/library/, served at /library/<slug>. Slugs are unique, so
+[[slug]] links work from any page to any other. (Until the tree migration of 2026-12 the course pages were a
+second section, app/content/wiki/ at /wiki/<slug>; `section` is still each page's physical directory, so after the
+migration it is `library` for every page, and the old URLs redirect: app/routes.py.)
 
-Each article is `<slug>.md` with a simple frontmatter block:
+Each page is `<slug>.md` with a simple frontmatter block:
 
     ---
     title: Okapi BM25
     summary: One-sentence description shown in listings.
     tags: information retrieval, ranking
-    topic: probabilistic-retrieval
+    parent: probabilistic-retrieval
     ---
 
 Optional keys:
-  - type: topic      marks a topic landing page (an overview plus a curated list
-                     of articles, written as [[links]] in the body).
-  - topic: <slug>    the article's primary topic page, used for the breadcrumb.
-                     Articles can still be linked from any number of pages.
-  - course: <slug>   on a topic page, the course it belongs to (see COURSES).
-  - order: <n>       on a library topic page, its position on /library.
-  - date, authors, source: on a library reading note, the paper it discusses
+  - type: topic      marks a topic page: an overview plus a curated list of pages, written as [[links]] in the
+                     body. A topic page without a parent is a collection (listed on /library by `order:`); one with
+                     a parent is a unit.
+  - parent: <slug>   the topic page the page sits under, used for the breadcrumb (Library / collection / unit /
+                     page) and the collection's reading order. Pages can still be linked from any number of pages.
+  - order: <n>       on a collection, its position on /library.
+  - listed: false    on a collection: kept off /library and the per-collection tables (app/tree_rules.py).
+  - date, authors, source: on a reading note, the paper it discusses
                      (shown in a header; `source` is the URL of the original).
+The shape of the tree (one parent, no cycles, every page reaching a collection) is checked by app/tree_rules.py.
 
 Body syntax: Markdown, plus
   - [[slug]] or [[slug|link text]] links to another article. Links to articles
@@ -214,13 +217,13 @@ class Wiki:
                 self.articles[path.stem] = {
                     'slug': path.stem,
                     'section': section,
-                    'url': f'/{section}/{path.stem}',
+                    'url': f'/library/{path.stem}',   # one URL form, whatever the directory
                     'title': meta.get('title', path.stem.replace('-', ' ').title()),
                     'summary': meta.get('summary', ''),
                     'tags': meta['tags'],
                     'type': meta.get('type', 'article'),
-                    'topic': meta.get('topic'),
-                    'course': meta.get('course'),
+                    'parent': meta.get('parent') or None,
+                    'listed': meta.get('listed', '').lower() != 'false',
                     'order': int(meta['order']) if meta.get('order', '').isdigit() else 999,
                     'date': meta.get('date', ''),
                     'authors': meta.get('authors', ''),

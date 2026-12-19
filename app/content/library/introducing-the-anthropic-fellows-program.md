@@ -2,7 +2,7 @@
 title: Introducing the Anthropic Fellows Program for AI Safety Research
 summary: The announcement, crossposted on 30 November 2024 and listed by the blog under December 2024, of the Anthropic Fellows Program, a pilot giving a cohort of 10 to 15 people outside Anthropic six months of stipend, research budget and mentorship to work on AI safety questions with Anthropic researchers, using public APIs and open-source models; it lists 13 potential mentors, five research areas and the selection criteria, and sets a first application deadline of 20 January 2025.
 tags: Anthropic Fellows, program announcement, ai safety research, mentorship, alignment science blog
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-11-30
 authors: Anthropic (Alignment Science Blog)
 source: https://alignment.anthropic.com/2024/anthropic-fellows-program/

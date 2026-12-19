@@ -2,7 +2,7 @@
 title: Circuits Updates – August 2024
 summary: An Anthropic interpretability update that introduces two automated evaluations in which Claude predicts sparse autoencoder feature activations, uses them to compare six SAE variants (the authors conclude that the newer variants beat the standard L1 SAE but cannot be told apart), and reports a partial reproduction of "self-explaining" features, in which a model is asked to describe a feature injected into its own forward pass.
 tags: interpretability, sparse autoencoders, SAE evaluation, automated interpretability, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-09-06
 authors: Jack Lindsey, Hoagy Cunningham, Tom Conerly, Adly Templeton et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/august-update/index.html

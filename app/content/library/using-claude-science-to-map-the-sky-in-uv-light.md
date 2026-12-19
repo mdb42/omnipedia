@@ -2,7 +2,7 @@
 title: Using Claude Science to produce the first complete map of the sky in UV light
 summary: Astrophysicist Brice Ménard (Johns Hopkins University and Anthropic) describes directing agents in Claude Science to merge every public ultraviolet survey into one all-sky map and to fill the 27 to 28% of the sky left without detailed UV imaging with a statistical prediction from maps at other wavelengths; the post reports that hidden test patches were predicted to within about 10%, while the map's own page reports a typical error of 12 to 14% in filled sky against about 5% where GALEX imaged, labels every pixel as measured or predicted, and states that nothing has yet been peer-reviewed by humans.
 tags: ai for science, astronomy, ultraviolet, agents, claude science, data products
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-08
 authors: Brice Ménard (Johns Hopkins University and Anthropic)
 source: https://www.anthropic.com/research/the-missing-map-of-the-sky

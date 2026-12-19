@@ -2,7 +2,7 @@
 title: Testing and mitigating elections-related risks
 summary: Describes Anthropic's 2024 process for election-related risks, combining expert Policy Vulnerability Testing with model-generated automated evaluations, and reports two retests, one after a system prompt change about the knowledge cutoff date and one after fine-tuning to refer users to authoritative sources.
 tags: elections, policy, evaluation, system prompt, red teaming, usage policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-06
 authors: Anthropic
 source: https://www.anthropic.com/news/testing-and-mitigating-elections-related-risks

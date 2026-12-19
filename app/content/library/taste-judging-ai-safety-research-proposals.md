@@ -2,7 +2,7 @@
 title: TASTE: Can AI Models Judge AI Safety Research Proposals?
 summary: Baig, Joren and Benton build TASTE, 92 pairs of model-written AI safety research proposals labeled with the preferences of experienced researchers, kept only where a rater was strongly confident after discussing disagreements with a peer and scored the two proposals at least two points apart; held-out researchers agree with the labels an estimated 77% of the time. Of 19 frontier models, the best, Claude Fable 5, scores 60% and the rest 41% to 59%, all within two standard deviations of chance by the paper's account; the paper traces part of the gap to models over-weighting how well a proposal answers its prompt.
 tags: automated alignment research, research judgment, benchmarks, human preferences, inter-rater agreement, model evaluation
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-28
 authors: Hasan Baig, Hailey Joren, Joe Benton (Anthropic Fellows Program; Anthropic)
 source: https://alignment.anthropic.com/2026/taste/

@@ -2,7 +2,7 @@
 title: How Claude performs on robotics tasks
 summary: Anthropic's Frontier Red Team gave twelve language models control of simulated and real robots (control toys, a quadruped, a humanoid, a robot arm) through four kinds of interface, from setting motor torques to supervising a pretrained policy; scores depended as much on the interface as on the model, newer Claude models improved most on the high-level interfaces, direct manipulation succeeded at most 5.5% of the time, and every model supervising a pretrained arm policy did worse than the policy alone (86% success) on familiar tasks.
 tags: robotics, embodiment, capability evaluation, agents, physical world, Frontier Red Team, benchmarks
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-09
 authors: Shmuel Berman, Michael Ilie, Jia Deng and Daniel Freeman (Frontier Red Team)
 source: https://www.anthropic.com/research/claude-plays-robotics

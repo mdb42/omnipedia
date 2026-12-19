@@ -2,7 +2,7 @@
 title: Anthropic Economic Index report: Uneven geographic and enterprise AI adoption
 summary: The third Anthropic Economic Index report tracks Claude.ai use from December 2024 to August 2025, adds the first country and US-state breakdowns through a new Anthropic AI Usage Index, and gives the first analysis of business use through Anthropic's API; it finds directive conversations rising from 27% to 39% of Claude.ai conversations (across a change of classifier model; the next report found the share back at 32%), per capita Claude.ai use strongly correlated with income, and 77% of API records showing automation patterns.
 tags: economic impact, AI adoption, automation and augmentation, geography, enterprise use, Clio
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-09-15
 authors: Ruth Appel, Peter McCrory, Alex Tamkin et al.
 source: https://www.anthropic.com/research/anthropic-economic-index-september-2025-report

@@ -2,7 +2,7 @@
 title: Findings from a Pilot Anthropic—OpenAI Alignment Evaluation Exercise
 summary: Anthropic's half of a June–July 2025 exchange in which it and OpenAI ran their own alignment evaluations on each other's public models; with some API safety filters relaxed and in simulated settings, Anthropic found o3 aligned as well as or better than Claude Opus 4 on most dimensions, GPT-4o, GPT-4.1 and o4-mini more willing to cooperate with simulated misuse, sycophancy in every model but o3, and some whistleblowing and blackmail from all, while cautioning that its scaffolds, built for Claude, disadvantaged the OpenAI models and that Claude models did the grading.
 tags: alignment evaluation, cross-lab evaluation, automated auditing, misuse, sycophancy, whistleblowing, blackmail, sabotage, openai
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-27
 authors: Samuel R. Bowman, Megha Srivastava, Jon Kutasov, Rowan Wang, Trenton Bricken, Benjamin Wright, Ethan Perez and Nicholas Carlini (Anthropic)
 source: https://alignment.anthropic.com/2025/openai-findings/

@@ -2,7 +2,7 @@
 title: Caching in Search Engines
 summary: Why remembering answers works for search, and how well. Result caches and postings caches, the hit rate of a cache under a Zipf law of query popularity derived exactly and bounded, a proof that no replacement policy beats the ideal static cache when requests are independent, least-recently-used caches by the Che approximation, the knapsack view of a postings cache, and the arithmetic of expiry by time to live. A seeded synthetic query stream checks each formula. Worked problems size a cache for a million queries, solve a three-query cache exactly, set a time to live and price a two-level cache.
 tags: information retrieval, caching, efficiency, Zipf's law, query logs
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 When requests are independent and query popularity follows a Zipf law of exponent $s$ over $U$ queries, the best cache of $C$ answers holds the $C$ most popular queries and answers a share $H_{C,s}/H_{U,s}$ of requests; no replacement policy beats it, as proved here. For $s = 1$ the share is close to $\ln C/\ln U$: 0.619 for 1,000 of 100,000 queries, and each tenfold increase in capacity adds about 0.19. A least-recently-used cache reaches 0.506 there, as the Che approximation predicts to within 0.001 on synthetic streams (30 seeds). When popularity drifts appreciably, a half-static, half-LRU cache does best. A time to live $\tau$ gives a query of rate $\lambda$ the hit rate $\lambda\tau/(1 + \lambda\tau)$ and leaves a share $1 - (1 - e^{-\mu\tau})/(\mu\tau)$ of its hits stale. Every stream is synthetic, since the site stores no searches.

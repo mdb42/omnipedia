@@ -2,7 +2,7 @@
 title: Summarizing Data with pandas
 summary: The working routine of numerical summaries in Python, and the defaults that change their answers. What describe() reports and leaves out; the divisor of the standard deviation in pandas, NumPy, scipy, the statistics module and statsmodels; nine quantile definitions giving interquartile ranges from 21.7 to 31.3 mm Hg on the same ten blood pressures; skewness and kurtosis with and without bias correction; modes, counts and the rules for missing values; correlations by pairwise deletion; grouped and weighted summaries. Worked on NHANES 2017-2018 adults, with links to the Applied Statistics pages for definitions and proofs.
 tags: data science, descriptive statistics, pandas, NumPy, scipy, describe, standard deviation, quantiles, skewness, kurtosis, missing values, correlation, weighted statistics, NHANES
-topic: probability-and-statistics-in-practice
+parent: probability-and-statistics-in-practice
 ---
 
 This page measures how library defaults change numerical summaries of the 5,533 NHANES adults of 2017 to 2018. pandas, `statistics.stdev` and `scipy.stats.describe` divide the variance by $n - 1$; NumPy, `scipy.stats.zscore` and statsmodels' `DescrStatsW.std` divide by $n$, so five systolic pressures have a standard deviation of 40.27 or 36.01 mm Hg. NumPy's nine Hyndman–Fan quantile definitions give interquartile ranges from 21.7 to 31.3 mm Hg on ten pressures, and the default, type 7, is always the narrowest of types 5 to 9. In samples of 10 (30 seeds), skewness averaged 0.52 by scipy's default and 0.62 by pandas', against 1.04 for the whole column. Missing values decide which rows each statistic uses, and survey weights lower the mean systolic pressure from 126.48 to 123.47 mm Hg (5,182 adults).

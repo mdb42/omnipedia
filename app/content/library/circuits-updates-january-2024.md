@@ -2,7 +2,7 @@
 title: Circuits Updates – January 2024
 summary: A collection of short notes from Anthropic's interpretability team, published three months after Towards Monosemanticity. It sets the team's priorities, shows a toy model of attention features in superposition, reports dictionary learning on MNIST classifiers, an 8-layer transformer and larger unnamed models (with multilingual features), introduces ghost grads for dead autoencoder features, gives two counterexamples from sparsely regularized models, sketches predicting later activations (the idea later called transcoders), and lists open problems and outside work.
 tags: interpretability, sparse autoencoders, dictionary learning, attention superposition, ghost grads, transcoders, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-01-23
 authors: Chris Olah, Adam Jermyn, Adly Templeton, Joshua Batson et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/jan-update/index.html

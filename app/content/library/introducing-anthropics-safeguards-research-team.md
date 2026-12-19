@@ -2,7 +2,7 @@
 title: Introducing Anthropic's Safeguards Research Team
 summary: A short February 2025 post announcing Anthropic's Safeguards Research Team, formed after the Constitutional Classifiers release and led by Mrinank Sharma, with its planned work in five areas (defenses against misuse and misalignment, finding vulnerabilities, monitoring, response, and safety cases) and its working ties to Anthropic's Safeguards organization, the Anthropic Fellows Program and MATS.
 tags: safeguards, jailbreaks, classifiers, monitoring, red teaming, program announcement, alignment science blog
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-17
 authors: Anthropic (Alignment Science Blog)
 source: https://alignment.anthropic.com/2025/introducing-safeguards-research-team/

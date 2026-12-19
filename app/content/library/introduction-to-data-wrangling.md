@@ -2,7 +2,7 @@
 title: Introduction to Data Wrangling
 summary: What data wrangling is and why it takes so much of an analysis. The term's origin in database research, the steps of exploring, structuring, cleaning, enriching, validating and publishing, how wrangling differs from extract-transform-load pipelines, and the core pandas operations for reading and inspecting a table, followed through one complete wrangle of two public NHANES files from raw records to mean blood pressure by age, with the rows kept at every step.
 tags: data science, data wrangling, data cleaning, data preparation, pandas, NHANES, reproducibility
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Data wrangling is the work between receiving data and analyzing it, in six steps: explore, structure, clean, enrich, validate and publish. It is the ad hoc counterpart of an extract-transform-load (ETL) pipeline: one analyst and one question, not a scheduled job. The often-quoted 80% share of an analysis is an estimate, not a measurement. A complete wrangle of two public NHANES 2017 to 2018 files leaves 5,247 of the 9,254 people interviewed as adults with a systolic reading. Their mean systolic pressure rises from 114.8 mm Hg at ages 18 to 39 to 136.8 at 60 and over (126.4 overall, unweighted; 123.4 with the survey weights). Averaging diastolic zeros in as pressures would lower the diastolic mean from 72.49 to 72.12 mm Hg.

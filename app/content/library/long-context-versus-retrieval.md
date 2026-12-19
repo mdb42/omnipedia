@@ -2,7 +2,7 @@
 title: Long Context versus Retrieval
 summary: When to put a whole collection in a language model's window and when to retrieve from it. Derives the cost per query of each in tokens, in prefill compute (with the length at which attention overtakes the weights) and in money with a cached prefix, giving a break-even collection size; reads the comparisons of Xu et al. (ICLR 2024) and Li et al. (EMNLP 2024), with an exact accuracy and cost identity for Self-Route; and measures both routes with Qwen2.5-3B-Instruct on collections of 20 to 160 passages, where long-context reading fell from 46% to 34% while dense retrieval held at 52%.
 tags: information retrieval, long context, context window, retrieval-augmented generation, prompt caching, Self-Route, cost model, attention, language models
-topic: long-context-and-context-management
+parent: long-context-and-context-management
 ---
 
 Reading a whole collection costs about $N/k$ times the tokens of retrieving $k$ of its $N$ passages. Below a crossover length $n^* = P/(n_{\text{layer}} d_{\text{attn}})$, 37,635 tokens for Qwen2.5-3B, the weights dominate prefill compute. A cached collection is cheaper to read whole exactly when it is shorter than $Q\, m_{\text{RAG}}/(\omega + (Q-1)\rho)$, and never beyond $1/\rho$ times the retrieved prompt (Proposition 1). Published comparisons split: retrieval helped Llama2-70B at every window (Xu et al., 2024), while frontier models read long contexts better than retrieval on average (Li et al., 2024). In our run with Qwen2.5-3B-Instruct, pooled over 1,200 question instances, growing the collection from 20 to 160 passages cut long-context accuracy from 45.8% to 33.9%. Dense top-5 retrieval held at 52.4%.

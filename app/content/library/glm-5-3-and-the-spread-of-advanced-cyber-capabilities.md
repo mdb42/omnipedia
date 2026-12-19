@@ -2,7 +2,7 @@
 title: GLM-5.3 and the spread of advanced cyber capabilities
 summary: Anthropic's Frontier Red Team evaluates Z.ai's open-weight GLM-5.3 and reports exploit-development rates close to Claude Mythos Preview's on two benchmarks (50 of 410 against 56 of 410 attempts on ExploitBench; 4% against 6% on an internal binary-exploitation benchmark), and finds that a false cover story, prefilled reasoning or abliteration raised GLM-5.3's engagement with overtly harmful attack orders in a simulated environment from 0% to 64%, 92% and 100%, while Claude models behind API safeguards stayed at 0%.
 tags: cybersecurity, exploit development, open-weight models, safeguards, abliteration, jailbreaks, dangerous capability evaluations, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-29
 authors: Andrew Fasano, Marius Fleischer, Cole McFaul, Robert Xiao, Tripp Gallagher
 source: https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities

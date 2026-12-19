@@ -223,6 +223,9 @@ class Repo:
         for k, v in (('user.name', 'Test Owner'), ('user.email', 'owner@example.com'), ('core.autocrlf', 'false')):
             self.git('config', k, v)
         self.aliases({})
+        # Content of this code's compatibility: the parser refuses compatibility 1 (load.MIN_SOURCE_COMPATIBILITY).
+        (self.root / 'app' / 'content').mkdir(parents=True, exist_ok=True)
+        (self.root / 'app' / 'content' / 'COMPATIBILITY').write_text('2\n', encoding='utf-8')
 
     def git(self, *args, env=None):
         return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True,
@@ -274,8 +277,8 @@ BETA = 'Beta is short. It links to [[alpha]].\n\n## Only part\n\nThe end.\n'
 
 def base_repo():
     r = Repo()
-    r.write('topic-page', TOPIC, type='topic', course='csc-000', summary='Topic summary.')
-    r.write('alpha', ALPHA, summary='First.', tags='x, Y, y', topic='topic-page')
+    r.write('topic-page', TOPIC, type='topic', summary='Topic summary.')
+    r.write('alpha', ALPHA, summary='First.', tags='x, Y, y', parent='topic-page')
     r.write('beta', BETA, section='library', date='2024-05-01', authors='A. Author; B. Author',
             source='https://example.com/paper', tags='y')
     r.commit('Add three pages\n\nWritten-by: Claude Fable 5\nReviewed-by: Test Owner')
@@ -404,7 +407,7 @@ class Acceptance(LoaderTest):
         current revision, so only its reviews can go out of date."""
         self.load()
         before = {s: page(s) for s in ('alpha', 'beta', 'topic-page')}
-        self.repo.write('topic-page', TOPIC + '\nOne more line.\n', type='topic', course='csc-000',
+        self.repo.write('topic-page', TOPIC + '\nOne more line.\n', type='topic',
                         summary='Topic summary.')
         self.repo.commit('Edit the topic page')
         result = self.load()
@@ -866,7 +869,7 @@ class Ledger(LoaderTest):
 
         # Only tree keys change: a new source hash, the same review hash, still current; the reviewed revision is
         # the latest with that review hash. beta's tags change: its row has no review hash, so it is outdated.
-        self.repo.write('alpha', ALPHA, summary='First.', tags='x, Y, y', topic='beta-unit', order='5')
+        self.repo.write('alpha', ALPHA, summary='First.', tags='x, Y, y', parent='beta-unit', order='5')
         self.repo.write('beta-unit', 'A unit.\n', type='topic')
         self.repo.write('beta', BETA, section='library', date='2024-05-01', authors='A. Author; B. Author',
                         source='https://example.com/paper', tags='y, z')
@@ -884,7 +887,7 @@ class Ledger(LoaderTest):
                          [(moved, 'content hash', bytes.fromhex(digest), bytes.fromhex(review))])
 
         # A title edit changes the review hash: outdated.
-        self.repo.write('alpha', ALPHA, title='Alpha Renamed', summary='First.', tags='x, Y, y', topic='beta-unit',
+        self.repo.write('alpha', ALPHA, title='Alpha Renamed', summary='First.', tags='x, Y, y', parent='beta-unit',
                         order='5')
         self.repo.commit('Retitle alpha', date=self.later)
         self.load()
@@ -987,7 +990,7 @@ class Ledger(LoaderTest):
         before = rows('SELECT * FROM review.ledger ORDER BY source_line')
 
         # Edit the topic page on a later day: only its review goes out of date.
-        self.repo.write('topic-page', TOPIC + '\nOne more line.\n', type='topic', course='csc-000',
+        self.repo.write('topic-page', TOPIC + '\nOne more line.\n', type='topic',
                         summary='Topic summary.')
         self.repo.commit('Edit the topic page', date=self.later)
         self.load()

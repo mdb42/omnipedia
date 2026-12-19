@@ -2,7 +2,7 @@
 title: Finding bugs across the Python ecosystem with Claude and property-based testing
 summary: A Frontier Red Team post, with a NeurIPS 2025 workshop paper, on a Claude Code agent that reads Python code, infers properties the code claims to have and tests them with Hypothesis; run with Claude Opus 4.1 on 100 packages it wrote 984 bug reports, of which the authors judged 56% of a sample valid and 18 of the 21 top-ranked valid, and five reported bugs led to three merged fixes.
 tags: software testing, property-based testing, bug finding, agents, Claude Code, open source
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-14
 authors: Muhammad Maaz (MATS; Anthropic), Liam DeVoe (Northeastern University), Zac Hatfield-Dodds, Nicholas Carlini (Anthropic)
 source: https://www.anthropic.com/research/property-based-testing

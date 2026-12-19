@@ -2,7 +2,7 @@
 title: Evaluating honesty and lie detection techniques on a diverse suite of dishonest models
 summary: Wang et al. compare prompting, steering, fine-tuning and probing methods for making models more honest and for detecting their lies, in five settings where Claude models lie, without any labels from those settings. Fine-tuning on generic honesty data combined with an honesty prompt raised the average honesty rate from 27% to 65%; asking a model to classify its own statements already reached an average AUROC of 0.82, and the best detector 0.88; probing and steering did worse than prompting and fine-tuning.
 tags: honesty, lie detection, model organisms, fine-tuning, prompting, steering, linear probes, alignment auditing
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-11-25
 authors: Rowan Wang, Johannes Treutlein, Fabien Roger, Evan Hubinger, Sam Marks (Anthropic)
 source: https://alignment.anthropic.com/2025/honesty-elicitation/

@@ -2,7 +2,7 @@
 title: Training, Validation, and Test Sets
 summary: Why a model has to be judged on data it never saw, and how to divide data so that it can be. Parameters and hyperparameters, the separate jobs of training, validation and test data, how much the score of one holdout split varies and why, why the winner of a comparison looks better than it is, the test set used once, leakage and the wrong way to select inputs reproduced by simulation, stratified splits, and the split in scikit-learn.
 tags: data science, model evaluation, train test split, validation set, test set, data leakage, overfitting
-topic: evaluating-model-performance
+parent: evaluating-model-performance
 ---
 
 A model's error must be measured on data it never saw: training data fit the parameters, validation data choose among models, and a test set used once estimates the chosen model's error. On 442 diabetes patients, one holdout estimate is noisy: a ten-input regression's test MSE has a standard error of about 13% on an 80/20 split, and over 2,000 splits its standard deviation falls from 563 to 205 as the test set grows from 44 to 221. A score used for choosing is optimistic: over 1,000 splits it understated the chosen model's error by 6.9% when choosing $k$ for nearest neighbors, and by 9.3% when choosing among 1,023 input subsets. Selecting inputs before cross-validation reported a 1.3% error for a classifier on pure noise (true error 50%).

@@ -2,7 +2,7 @@
 title: Natural Language Autoencoders: Turning Claude's thoughts into text
 summary: Fraser-Taliente, Kantamneni, Ong et al. train a pair of language models to translate a model's internal activations into text and back, rewarding only accurate reconstruction; the resulting explanations become more informative with training, surface evaluation awareness that Claude does not state, and help an auditing agent find a planted hidden objective, but they also confabulate specific details.
 tags: interpretability, activations, auditing, evaluation awareness, faithfulness
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-07
 authors: Kit Fraser-Taliente, Subhash Kantamneni, Euan Ong et al. (Anthropic)
 source: https://www.anthropic.com/research/natural-language-autoencoders

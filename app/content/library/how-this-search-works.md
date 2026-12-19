@@ -2,6 +2,7 @@
 title: How This Search Works
 summary: The search engine behind this site's search box, traced on its real index. How pages become fields, tokens, stems and positional postings at startup; the query language as implemented, with its edge cases; a BM25F score worked by hand; spelling correction, snippets and passages; instant results computed in the browser from exported weights; the tests and measurements that keep it honest; and the JSON API for assistants.
 tags: information retrieval, site search, BM25F, inverted index, query language, evaluation
+parent: about-this-site
 ---
 
 This site's search engine uses no search library or database. At startup it indexes every page as positional postings of Porter stems in five weighted fields: title 12, headings 4, summary 1, body 1, and Greek-letter names from the math 0.1. It ranks with BM25F ($k_1 = 1.2$, $b = 0.5$), adds a title bonus of $2|Q|/|T|$ and puts exact-title matches first, so every page comes first for its own title. Spelling is corrected with a bigram index and edit distance. The browser's instant results add exported per-term weights and rank exactly like the server's BM25F. On 60 known-item queries, MRR is 0.983 on the tuning half and 0.950 held out (471-page snapshot, November 2026). Full results fuse free-text BM25F with a dense ranking.

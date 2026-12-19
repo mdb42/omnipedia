@@ -2,7 +2,7 @@
 title: Stage-Wise Model Diffing
 summary: A preliminary update from Anthropic's interpretability team fine-tunes one sparse autoencoder through four stages that introduce a sleeper agent's data and its weights separately, and flags features that rotate under both changes; in three sleeper-agent runs, Claude flagged 8% to 17% of those features as related to the backdoor against 4% of random features, steering with top features produced the backdoor behavior in single transcripts, and a control without the sleeper model flagged 17% as well.
 tags: interpretability, model diffing, sparse autoencoders, sleeper agents, steering
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-12-11
 authors: Trenton Bricken, Siddharth Mishra-Sharma, Jonathan Marcus et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/model-diffing/index.html

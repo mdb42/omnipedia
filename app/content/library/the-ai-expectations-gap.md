@@ -2,7 +2,7 @@
 title: The AI expectations gap
 summary: An Anthropic Institute survey report (October 2026) comparing 10,980 weighted US adults with 1,334 Anthropic staff in August 2026; staff expect faster capability gains, wider use and larger time savings, expect AI to do 75% of their own work by 2030 against 28% for US workers, and imply 17.1% GDP growth in 2030 against 5.4% through an economic model, while in both groups unemployment forecasts rise with expected exposure of one's own work.
 tags: surveys, expectations, labor market, economic growth, productivity, unemployment
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-16
 authors: Szymon Sacher et al. (The Anthropic Institute)
 source: https://www.anthropic.com/research/ai-expectations-gap

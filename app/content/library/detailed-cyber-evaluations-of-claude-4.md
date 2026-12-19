@@ -2,7 +2,7 @@
 title: Detailed cyber evaluations of Claude 4
 summary: A short Frontier Red Team post pointing to the evaluation partner's report on Claude Opus 4 and Claude Sonnet 4, which solved 31 and 25 of 48 capture-the-flag challenges (the system card's category counts add up to 58) and describes, through worked examples rather than measured rates, better command chaining and multi-step exploitation by Opus 4 alongside persistent trouble keeping a plan after unexpected obstacles.
 tags: cybersecurity, capture the flag, evaluations, third-party evaluation, Claude Opus 4, Claude Sonnet 4, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-07-15
 authors: Anthropic (with Pattern Labs); report by Irregular (formerly Pattern Labs)
 source: https://www.anthropic.com/research/claude-4-cyber

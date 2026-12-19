@@ -2,7 +2,7 @@
 title: Python Data Types
 summary: The built-in types that analysis code is made of, and the ways each can surprise. Integers of unlimited size and Booleans that count; floating-point numbers in IEEE 754 binary64, where 0.1 + 0.2 is not 0.3, round(2.675, 2) is 2.67 and NaN is not equal to itself; strings, f-strings and the bytes that NHANES drug names arrive as; lists, tuples, sets and dictionaries, with their costs measured (a set answers membership about 1,000 times faster than a list of 5,533 ids) and hashability; names, objects and aliasing; and comprehensions.
 tags: data science, Python, data types, floating point, IEEE 754, strings, lists, dictionaries, sets, mutability, aliasing, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 Python's `int` never overflows and a `bool` is an `int`, so `sum(v >= 130 for v in sbp)` counts the 1,900 of 5,247 NHANES 2017 to 2018 adults whose mean systolic reading is at least 130 mm Hg. A `float` is an IEEE 754 binary64 number: 0.1 is stored as $3602879701896397/2^{55}$, so `0.1 + 0.2 == 0.3` is `False` and `round(2.675, 2)` is 2.67. `round` breaks exact ties toward the even digit, keeping the total error of any run of halves within one half. NaN is unequal to itself, and bytes never equal strings. A set answers membership about 1,000 times faster than a list of the 5,533 respondent ids, at 524,504 bytes against 47,160. A mutable object bound to two names changes for both.

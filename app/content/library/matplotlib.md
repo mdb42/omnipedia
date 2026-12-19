@@ -2,7 +2,7 @@
 title: The matplotlib Package
 summary: matplotlib's object model, which explains its two interfaces and most of its surprises. Its origin in epilepsy research and MATLAB; the backend, Artist and scripting layers; one scatter plot of 5,247 NHANES adults taken apart into its 144 Artists; pyplot's current Axes, which sends a title to the wrong panel; coordinate systems and transforms from data to pixels; backends and Agg; saving, with dpi, formats and byte-identical SVG output; figures left open; and mathtext without LaTeX.
 tags: data science, Python, matplotlib, visualization, pyplot, Figure, Axes, Artist, backends, transforms, reproducibility, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 A matplotlib figure is a tree of Artists: the Figure, its Axes, each Axes' two Axis objects, and marks such as `Line2D` and `Text`. They are created either through explicit Axes methods or through pyplot, which acts on a "current" Axes (Hunter and Droettboom, 2012). In the script's figures of 5,247 NHANES adults, pyplot can send a title to the wrong panel without an error. One scatter plot holds 144 Artists, all 5,247 points in a single one. The data point (50 years, 120 mm Hg) sits at pixel (335.3, 165.8), fixed by the axis limits, subplot parameters, figure size and dpi. Repeated SVG saves differ by default and become byte-identical with `svg.hashsalt` fixed and the date removed, and pyplot keeps every figure until it is closed.

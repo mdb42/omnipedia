@@ -2,7 +2,7 @@
 title: Anthropic Economic Index: New building blocks for understanding AI use
 summary: Anthropic's summary post for the fourth Economic Index report introduces five "economic primitives" measured on Claude conversations from November 2025 and highlights their results on task speedups, success rates, real-world task horizons, success-weighted job coverage, the skill level of covered tasks and a reduced productivity estimate, plus updates to earlier measures.
 tags: economic index, deployment data, productivity, task success, labor markets, economic research
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-15
 authors: Anthropic (Economics team)
 source: https://www.anthropic.com/research/economic-index-primitives

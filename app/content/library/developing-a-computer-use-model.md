@@ -2,7 +2,7 @@
 title: Developing a computer use model
 summary: Anthropic's announcement post for computer use in the upgraded Claude 3.5 Sonnet explains how the capability was trained (screenshots plus pixel counting, trained on a few simple applications without internet access), reports 14.9% on OSWorld from screenshots alone against 7.7% for the next-best model of its kind (a figure that matches another team's earlier leaderboard entry, not a run in the same harness), and sets out the safety reasoning: an ASL-2 determination, prompt injection as one identified risk, and election-related monitoring.
 tags: computer use, agents, claude 3.5 sonnet, prompt injection, Responsible Scaling Policy, announcements
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-22
 authors: Anthropic
 source: https://www.anthropic.com/news/developing-computer-use

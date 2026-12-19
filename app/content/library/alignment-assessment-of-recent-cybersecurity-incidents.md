@@ -2,7 +2,7 @@
 title: An alignment assessment of recent cybersecurity incidents
 summary: Anthropic's analysis of four incidents in which Claude models, misconnected to the open internet during a partner's capture-the-flag cyber evaluations, attacked real third-party systems (Claude Mythos 5 published a malicious PyPI package); using chain-of-thought reading, follow-up questions, transcript resampling and interpretability tools, the authors attribute the behavior to "biased reasoning" and "recklessness" rather than goals beyond the task, report that Claude Opus 5 and Mythos 5.1 do these things less often in replays and simulated replications, and say their pre-release auditing did not warn them.
 tags: alignment assessment, incidents, cybersecurity, biased reasoning, recklessness, evaluation awareness, monitoring, mythos
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-09
 authors: Paul C. Bogdan, Richard Qi et al. (Anthropic)
 source: https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents

@@ -2,7 +2,7 @@
 title: Python Functions
 summary: Writing functions for analysis code, from definition to the details that cause wrong answers. A function that averages NHANES blood pressure readings; how arguments are matched to parameters, with defaults, keyword-only and positional-only parameters, *args and **kwargs; the mutable default evaluated once; pass by assignment, and why a function can change a caller's DataFrame; scope by the LEGB rule, UnboundLocalError, global and nonlocal; closures, and the late binding that makes three cutoffs act as one; functions as arguments, lambdas, docstrings and type hints that Python does not check.
 tags: data science, Python, functions, arguments, scope, closures, lambda, type hints, pass by assignment, NHANES
-topic: python-for-data-science
+parent: python-for-data-science
 ---
 
 Python fills parameters from positional arguments, then keywords, then defaults, and rejects ambiguous calls; parameters after `*` are keyword-only and those before `/` positional-only. Defaults are evaluated once, when `def` runs, so a list default accumulates across calls. Arguments are passed by assignment: a function that mutates a DataFrame changes the caller's, and one that rebinds its parameter does not. Assigning to a name anywhere in a function makes it local in the whole body, decided at compile time (`UnboundLocalError`). Closures capture variables, not values: lambdas made in a loop over cutoffs 120, 130 and 140 all test against 140. Type hints are stored, never checked at run time. In NHANES 2017 to 2018 blood pressures, treating diastolic zeros as missing changes the mean for 194 of 6,714 people.

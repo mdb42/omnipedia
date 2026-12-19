@@ -2,7 +2,7 @@
 title: The Single-Layer Perceptron
 summary: Rosenblatt's perceptron as a single threshold neuron. Its decision boundary and why it needs a bias, the perceptron learning rule traced by hand on the AND function, the rule as stochastic gradient descent on the perceptron criterion, the convergence theorem proved by Novikoff's argument with the bound (R/γ)² and checked on iris flowers, XOR and the limits of linear separability, slow convergence on separable breast cancer data, and how the rule differs from logistic regression.
 tags: data science, perceptron, neural networks, linear classifier, convergence theorem, linear separability
-topic: artificial-neural-networks
+parent: artificial-neural-networks
 ---
 
 The perceptron, a single threshold unit trained by Rosenblatt's rule $\mathbf{w} \leftarrow \mathbf{w} + r\,(y_i - \hat{y}_i)\,\mathbf{x}_i$, makes at most $(R/\gamma)^2$ mistakes on data separable with margin $\gamma$, where $R$ is the length of the longest augmented input (proved here by Novikoff's argument). Over 30 random orders it needed a median of 8 mistakes (bound 747.7) to separate setosa irises from the rest by raw petal size, and 2 (bound 75.0) with centered inputs. On data that no line separates, such as XOR, it never settles: from zero weights it cycles with 4 mistakes in every epoch. On the separable but small-margin breast cancer training sets it needed 1,335 mistakes on the first split, and logistic regression was more accurate in 26 of 30 splits (median test accuracy 0.9766 against 0.9649).

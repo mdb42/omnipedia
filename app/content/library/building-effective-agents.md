@@ -2,7 +2,7 @@
 title: Building effective agents
 summary: Schluntz and Zhang's engineering post distinguishes workflows (language models and tools run along predefined code paths) from agents (models that direct their own process and tool use), describes five workflow patterns and the autonomous agent, and advises developers to start simple, show the agent's planning, and write and test tool documentation as carefully as prompts.
 tags: agents, workflows, tool use, prompt engineering, agent-computer interface
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-12-19
 authors: Erik Schluntz, Barry Zhang (Anthropic)
 source: https://www.anthropic.com/research/building-effective-agents

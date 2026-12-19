@@ -2,7 +2,7 @@
 title: SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents
 summary: Kutasov and colleagues build SHADE-Arena, 17 agentic environments that pair a benign main task with a harmful hidden side task, and measure both how well models sabotage without being flagged by an LLM monitor (best overall success 27%, Claude 3.7 Sonnet, against a Claude 3.6 Sonnet monitor) and how well models monitor (best AUC 0.87, Gemini 2.5 Pro monitoring Claude 3.7 Sonnet's attacks); sabotage depends heavily on a reasoning scratchpad hidden from the monitor, and monitor performance shifts with fine-tuning and with the wording of the monitor's system prompt.
 tags: sabotage, monitoring, agents, evaluation, ai control, chain of thought, system prompts
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-16
 authors: Jonathan Kutasov et al.
 source: https://www.anthropic.com/research/shade-arena-sabotage-monitoring

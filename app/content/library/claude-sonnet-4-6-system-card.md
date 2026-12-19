@@ -2,7 +2,7 @@
 title: System Card: Claude Sonnet 4.6
 summary: The 135-page system card for Claude Sonnet 4.6 (17 February 2026) reports a lighter alignment assessment than for Claude Opus 4.6, finding similar or slightly stronger alignment and character, persistent overeager initiative and weaker safety in GUI computer use, a more positive view of its own situation that Anthropic links to new training on psychological skills, and release under ASL-3 with a short sabotage-risk analysis.
 tags: system card, Claude Sonnet 4.6, alignment assessment, model welfare, character, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-17
 authors: Anthropic
 source: https://anthropic.com/claude-sonnet-4-6-system-card

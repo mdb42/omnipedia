@@ -2,7 +2,7 @@
 title: Claude's Extended Thinking
 summary: Anthropic's post on the extended thinking mode of Claude 3.7 Sonnet explains why the model's reasoning was made visible, what that visibility costs (no character training on the reasoning, unresolved faithfulness, new safety risks), and reports results from serial and parallel test-time compute, agentic tasks and the model's safety evaluation.
 tags: extended thinking, reasoning models, faithfulness, test-time compute, transparency
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-24
 authors: Anthropic
 source: https://www.anthropic.com/research/visible-extended-thinking

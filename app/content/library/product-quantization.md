@@ -2,7 +2,7 @@
 title: Product Quantization
 summary: Compressing vectors to a few bytes each and computing distances from the compressed codes. Vector quantization and its error, the product quantizer of Jégou, Douze and Schmid with one small k-means codebook per sub-vector, the memory arithmetic, asymmetric and symmetric distance computation with lookup tables derived, the proofs that the error of the estimated distance is bounded by the quantization error and that the squared estimate falls short of the squared distance by exactly that error on average, a full example on eight vectors worked by hand, measurements on 399,000 GloVe vectors, the optimized rotation (OPQ) with its Procrustes step proved, and the inverted file with compressed lists. Worked problems on encoding, lookup tables, memory and eigenvalue allocation.
 tags: information retrieval, vector search, product quantization, quantization, compression, nearest neighbor search
-topic: vector-search
+parent: vector-search
 ---
 
 A product quantizer (Jégou, Douze and Schmid, 2011) cuts each vector into $M$ sub-vectors and replaces each by the number of its nearest centroid in a small k-means codebook, so a code takes $M \log_2 k^*$ bits. Distances are estimated by adding $M$ entries of lookup tables built once per query. The page proves that, for every query, the mean squared error of the estimated distance is at most the quantization error, and that when the centroids are the means of what they encode the squared estimate falls short on average by exactly that error. On 399,000 GloVe vectors (30 seeds), 10-byte codes recovered 0.277 of the true ten neighbors alone, 0.675 after re-ranking 100 candidates and 0.942 after 1,000: a first pass, not a replacement for the vectors.

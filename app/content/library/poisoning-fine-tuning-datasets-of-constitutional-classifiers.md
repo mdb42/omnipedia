@@ -2,7 +2,7 @@
 title: Poisoning Fine-tuning Datasets of Constitutional Classifiers
 summary: An Anthropic Fellows study that plants a trigger-phrase backdoor in biological-harm classifiers by mislabeling a few dozen fine-tuning examples; about 32 poisoned examples installed the backdoor at every training-set size tried on an open model (32 to 128 on an internal Anthropic classifier), and when the training set also held prompt injections or near-copies of the trigger, the backdoored classifiers lost little measured robustness on fixed adversarial sets.
 tags: data poisoning, backdoors, constitutional classifiers, insider risk, jailbreaks, red teaming
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-24
 authors: Chase Bowers (Anthropic Fellows Program), Faizan Ali (Anthropic Fellows Program and Anthropic), John Hughes, Jerry Wei and Fabien Roger (Anthropic)
 source: https://alignment.anthropic.com/2026/backdooring-classifiers/

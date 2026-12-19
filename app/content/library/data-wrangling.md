@@ -3,7 +3,7 @@ title: Data Wrangling
 summary: The Data Science unit on the work between receiving data and analyzing it, done on real public files. Exploring with groups, contingency and pivot tables, with a reversal explained by age composition; tidy data, reshaping, types, dates and scaling; special codes, a file-format zero that pandas misreads, suppressed counts and the three missing-data mechanisms with an experiment on the common remedies; joins checked with validate and indicator, a death-rate join checked against the published national figure, and stacked survey cycles; and the formats, pipelines, warehouses and hashes of data engineering. Library behavior checked under pandas 2.2.3 and 3.1.1 in November 2026.
 tags: data science, data wrangling, data cleaning, tidy data, missing data, joins, pandas, data engineering, NHANES, Census, mortality
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 Raw data are rarely ready for analysis. Data wrangling is the work that comes first: finding out what a file contains, putting it into a shape that analysis can use, repairing what is wrong or missing, combining it with other sources and saving the result so that it can be checked and rerun. None of it shows in the final numbers, yet every one of them depends on it. This unit takes the steps one at a time, each in an article that makes the decisions explicit and measures what they change.

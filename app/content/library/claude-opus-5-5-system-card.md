@@ -2,7 +2,7 @@
 title: System Card: Claude Opus 5.5
 summary: The 230-page system card for Claude Opus 5.5 (22 September 2026) reports the model as Anthropic's best-scoring on most measures of its automated behavioral audit, with regressions it traces in part to its own training (a prompt-injection rubric that generalized into trusting text users paste, and very rare model-generated malicious tool calls), higher internal evaluation awareness, no separate constitution-adherence evaluation, welfare broadly like recent models, and a review of the alignment section by Claude Mythos 5.1 that led to softer wording.
 tags: system card, Claude Opus 5.5, alignment assessment, prompt injection, evaluation awareness, model welfare, constitution, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-22
 authors: Anthropic
 source: https://www.anthropic.com/claude-opus-5-5-system-card

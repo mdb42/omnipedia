@@ -2,7 +2,7 @@
 title: India Country Brief: The Anthropic Economic Index
 summary: A short Economic Index brief on Claude.ai use in India in November 2025, which finds India second in total use but 101st of 116 countries per working-age person, use concentrated in four states and in software tasks, and, on the report's economic primitives, longer estimated unassisted task times, a 15x estimated speedup, more work use and more delegated autonomy than the global average.
 tags: economic index, India, geographic adoption, deployment data, economic research
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-16
 authors: Ruth Appel (Anthropic)
 source: https://www.anthropic.com/research/india-brief-economic-index

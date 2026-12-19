@@ -2,7 +2,7 @@
 title: Linear Regression Assumptions
 summary: What must hold for a regression's standard errors, intervals and tests to mean what they say. Errors versus residuals, leverage, the assumptions in order of importance, residual plots and Q-Q plots on a diabetes study and Anscombe's quartet, a seeded simulation of how often the textbook interval covers the true slope when each assumption fails, and the remedies.
 tags: data science, regression, residuals, heteroscedasticity, diagnostics
-topic: regression-in-practice
+parent: regression-in-practice
 ---
 
 A regression's standard errors, intervals and tests assume errors that average zero on the line (linearity), are independent and have constant variance; normality matters only for exact small-sample $t$ intervals and for prediction intervals. Validity and representativeness come first, and no residual plot can check them. In a seeded simulation (10,000 datasets of $n = 30$), the textbook 95% slope interval covered 0.951 when all assumptions held, 0.921 when the variance grew with $x$ (0.937 with HC3 standard errors), only 0.497 with AR(1) errors correlated in time, and 0.950 and 0.954 for heavy-tailed and skewed errors; the slope stayed unbiased throughout. For progression on BMI in 442 diabetes patients the residuals are nearly normal and mildly heteroscedastic (HC3 standard error 0.6181 against 0.6738).

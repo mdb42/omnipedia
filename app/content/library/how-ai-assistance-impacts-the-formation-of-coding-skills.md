@@ -2,7 +2,7 @@
 title: How AI Impacts Skill Formation
 summary: Shen and Tamkin run a preregistered randomized experiment in which 52 Python developers learn the unfamiliar Trio library with or without a chat-based AI assistant; the AI group scores 4.15 points lower on a 27-point follow-up quiz, which the paper reports as 17% (Cohen's d = 0.738, p = 0.010), without a significant speed gain, and screen-recording analysis finds six patterns of AI use, three of which keep quiz scores high.
 tags: skill formation, AI assistance, randomized experiment, software engineering, cognitive offloading, oversight, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-29
 authors: Judy Hanwen Shen, Alex Tamkin
 source: https://arxiv.org/abs/2601.20245

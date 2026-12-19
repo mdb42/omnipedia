@@ -2,7 +2,7 @@
 title: Welfare Regard in Multi-Agent Systems
 summary: Cassel, Azarbal and Soligo, in Anthropic Fellows Program work, place five frontier models (Claude Opus 4.8, GPT-5.5, Gemini 3.1 Pro, Grok 4.3, Kimi K3) in seven multi-agent settings and measure behavior consistent with regard for another model's welfare; Opus 4.8 shows it most often (38% averaged over settings, against 27 to 32% for the others), rankings change from setting to setting, and Claude's regard rises with the recipient's stated distress and size and falls with cost, but also shifts with the name the recipient is shown under.
 tags: model welfare, multi-agent systems, evaluation, in-group bias, alignment, Anthropic Fellows
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-05
 authors: Darion Cassel, Ariana Azarbal (Anthropic Fellows Program and Anthropic), Anna Soligo (Anthropic)
 source: https://alignment.anthropic.com/2026/welfare-regard/

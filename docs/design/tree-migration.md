@@ -1,6 +1,6 @@
 # Design: the tree migration
 
-Status: draft 4 (2026-12-18; the owner's answers, and what building release 1 showed, #373), after Codex's review of draft 1 (verdict "block as written"; its findings and what
+Status: draft 4 (2026-12-18; the owner's answers, and what building release 1 showed, #373); releases 1 and 2 shipped (#373, #374), release 3 in review with its acceptance run (`docs/reviews/2026-12-18-tree-migration-acceptance.md`); after Codex's review of draft 1 (verdict "block as written"; its findings and what
 became of them are in the last section). Row 6 of `docs/plan.md` 3.1, the mechanical part: Academics and the Library
 become one Library of flat collections, every page has one parent, URLs move to `/library/<slug>`. No prose changes;
 the wording pass waits for the new style guide (`design/library-writing-brief.md`).
@@ -21,7 +21,7 @@ the wording pass waits for the new style guide (`design/library-writing-brief.md
   | `statistics` | the Library collection; MTH 645's twelve topic pages (already listed on it) become its first units |
   | `abstract-algebra` | new page; MTH 532's ten topic pages |
   | `evolutionary-computation` | new page; CSC 742's nine topic pages |
-  | `language-models` | new page; `language-models-from-scratch` stays, with its slug, uid and reviews, as its first unit |
+  | `language-models` | new page; `language-models-from-scratch` stays, with its slug, uid and reviews, as its first unit (superseded before merge: see "Landing page" under release 3) |
   | `data-science`, `anthropic-research` | unchanged |
   | `about-this-site` (unlisted) | new page; `how-this-search-works`, `how-the-content-analysis-tools-work`, later pages on how the site works |
 
@@ -100,15 +100,61 @@ loaders, refuse it (`incompatible`) until the new code arrives with its own ship
 3. Structure only, by a script that refuses if the suppression gate fails: `topic:` to `parent:`; course topic pages
    get `parent: <collection>` and lose `course:`; the new collection pages (short, from the outlines' own
    descriptions; uids from `update_page_lock.py`); the two prose links to `/academics/...` pointed at collections.
+4. After the review (Codex, #376): `app/content/hash-predecessors.json` records, for each page the structure commit
+   rewrote, its new source hash against the previous one (`migrate_tree.py --predecessors 33c99077 7d270b8b`; a
+   future run writes it itself), and for the two collection pages edited afterwards in the PR, their newer hash
+   against the structure commit's (`--predecessors 7d270b8b 74fd9010`), and the landing-page edits
+   (`--predecessors 5e2cefc7 29ad6094`), so every chain reaches the hash before the
+   migration. CI checks this (`migrate_tree.py --verify-predecessors`): every page whose text differs between
+   `65cd3650` (main before the PR) and `29ad6094` (the PR's last page edits; both fixed in the script) must
+   reach its old hash through the map; later edits, of pages or of the map, fall outside that range. A load unites the loaded commit's or snapshot's map with the deployed
+   tree's (`warehouse_load.refusal_set`), so a historical commit without the map (the structure commit itself) or an
+   older snapshot cannot bypass it. Known limitation: the warehouse hashes the committed bytes while the site
+   normalizes CRLF to LF; no page blob at the PR head contains CR, so the two agree today, but a page committed with
+   CRLF would make a predecessor-based redaction miss its warehouse row. A page counts as redacted when its own hash or a predecessor is in the record: on
+   the site (410/503 and provenance), in the publisher's gate and its recheck, in the builder, and in the warehouse
+   loader's refusal and scrub. So a redaction of a page's text as it stood before the migration, recorded after the
+   structure commit, still holds. An ordinary edit records no predecessor: a fix commit still ends a redaction.
+
+**Landing page (owner, 2026-12-18, before merge).** Each listed collection's summary is one sentence of about 25 to
+35 words (a test fails above 40). The `/library` panels show "N units · M articles" counted from the tree (any depth)
+instead of the tags, which stay in the frontmatter; cards keep their own height. A collection may hold articles
+directly, units, or both, and a unit may hold units (tested on a fixture tree in `tools/test_tree_depth.py`). The
+`language-models` collection page, never published, was removed: `language-models-from-scratch` is Data Science's last
+unit until the planned Artificial Intelligence collection takes it, and its lock entry was dropped
+(`update_page_lock.py --forget`). The edited pages have predecessor entries like the rest.
+
+**Operating the merge (release 3).** The warehouse keeps no commit-depth watermark (Codex, #376, finding 3): while old
+and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
+then load its own pre-migration snapshot under the new version after the new worker's load, restoring the old layout.
+So no redaction is made from the merge until the steps below are done:
+1. Before merging, confirm the suppression version is settled: `/api/version` reports `suppression` 0, unchanged, and
+   no redaction is pending in the `redact` workflow.
+2. After the merge, wait for the deploy run to complete and for no old worker to remain: `/api/version` reports the
+   merged commit on every one of repeated requests over a few minutes.
+3. Then check `meta.[load]`: the latest `succeeded` row must be the merged commit (or a later one), not an older
+   commit.
+4. If it is not, reload the merged commit by hand (`python tools/db/load.py` from a checkout of main at that commit)
+   and check `meta.[load]` again. Only then lift the freeze.
+
+A database-side watermark is planned (`docs/plan.md`, 3.1). Changes to
+`app/content/.mechanical-commits` reach the site only through the deploy they trigger (the dates and revision counts
+are written at deploy, `app/lastmod.py`, and are not part of the content state), not through the store.
 
 **Section in the APIs.** `section=wiki`, `library` and `research` are all accepted by `/search`, `/api/search` and MCP
 `search` and mean everything. The JSON keeps `section` (always `library`); the OpenAPI enum keeps the old values,
 marked deprecated, and MCP's instructions and browse descriptions drop courses. `/api/browse/<course slug>` answers
 with the collection it became. Instant search drops its URL-prefix section filter; the search page's tabs go.
 
-**Search grouping** stays flat and one level, as today: a hit folds under its immediate parent landing page if that
-page is also a hit. A collection never folds into a unit. Expected-output fixtures (nested landings, cross-links,
-title matches) are checked on both the server and `search-core.js`.
+**Search grouping** keeps today's rule, flat and one level (`search.collection_members` and `group_hits`, mirrored by
+`groupHits` in `search-core.js`); only `topic:` is read as `parent:`. A landing page (`type: topic`) lists the
+non-landing pages it `[[links]]` to or that name it as their parent. A landing page that has at least one listed page
+on the same results page is not shown as a result of its own: it is attached ("in: <title>") to the highest-ranked of
+them, with the number of its other listed pages there. Landing pages are never listed by one another, so none folds
+under another and a collection never folds into a unit; a landing page whose title holds every query term stays an
+ordinary result. (Draft 4 said "a hit folds under its immediate parent landing page"; that described the intent
+loosely, and the rule above, unchanged, is what ships.) Expected-output fixtures (nested landings, cross-links, title
+matches) are checked on both the server and `search-core.js`.
 
 **Redirects** (computed from the request's generation, straight to the final URL, query string kept; GET and HEAD
 answer 301, and other methods are not routed, as today):
@@ -153,7 +199,8 @@ release 3 is merged; the results go into `docs/reviews/` with the PR. Each is pe
 1. `about-this-site` is a collection, unlisted (above): the site's pages about itself in one place, not beside the
    subject collections.
 2. `language-models` is the collection; Karpathy's walkthrough (`language-models-from-scratch`) is its first unit,
-   ready for the Neural LMs units.
+   ready for the Neural LMs units. (Superseded before merge, 2026-12-18: the page was removed and the walkthrough is
+   Data Science's last unit until an Artificial Intelligence collection takes it.)
 3. `evolutionary-computation`, the field's name.
 
 ## Review of draft 1 (Codex, 2026-12-18) and what changed

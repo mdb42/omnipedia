@@ -2,7 +2,7 @@
 title: Who's in Charge? Disempowerment Patterns in Real-World LLM Usage
 summary: Sharma, McCain, Douglas and Duvenaud define situational disempowerment (distorted beliefs, inauthentic value judgments, actions misaligned with one's values), classify 1.5 million Claude.ai conversations from December 2025 for its potential, and find severe cases in fewer than one in a thousand conversations but far more in relationship and wellness topics, rising prevalence in feedback data over 2025, higher thumbs-up rates for conversations with disempowerment potential, and a preference model that neither strongly rewards nor reliably penalizes it.
 tags: disempowerment, user autonomy, sycophancy, deployment data, privacy-preserving analysis, preference models, alignment
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-28
 authors: Mrinank Sharma, Miles McCain, Raymond Douglas, David Duvenaud
 source: https://arxiv.org/abs/2601.19062

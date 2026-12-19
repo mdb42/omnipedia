@@ -2,7 +2,7 @@
 title: Trustworthy agents in practice
 summary: An Anthropic policy post that describes AI agents as four layers (model, harness, tools, environment), explains how three principles of its 2025 agent framework appear in product and training decisions, including training Claude to pause when uncertain with reference to its constitution, and proposes shared benchmarks, evidence sharing and open standards; a companion submission to NIST gives the technical detail.
 tags: agents, policy, prompt injection, human oversight, constitution, standards
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-04-09
 authors: Anthropic
 source: https://www.anthropic.com/research/trustworthy-agents

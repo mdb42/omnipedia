@@ -2,7 +2,7 @@
 title: Anthropic Education Report: The AI Fluency Index
 summary: Anthropic's Education team classifies 9,830 multi-turn Claude.ai conversations from one week in January 2026 for 11 observable behaviors from the 4D AI Fluency Framework, finding that iteration and refinement goes with roughly double the other fluency behaviors, and that conversations producing artifacts show more goal-setting and formatting instructions but less fact-checking, questioning of reasoning and spotting of missing context.
 tags: AI fluency, education, user behavior, deployment data, artifacts, privacy-preserving analysis
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-02-23
 authors: Kristen Swanson, Drew Bent, Zoe Ludwig, Rick Dakan, Joe Feller
 source: https://www.anthropic.com/research/AI-fluency-index

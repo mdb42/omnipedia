@@ -5,7 +5,7 @@ tags: agent memory, Voyager, skill library, procedural memory, automatic curricu
 date: 2023-05-25
 authors: Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, Anima Anandkumar (NVIDIA, Caltech, UT Austin, Stanford, UW Madison)
 source: https://arxiv.org/abs/2305.16291
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Wang and colleagues (NVIDIA, Caltech, UT Austin, Stanford and UW Madison; TMLR 2024) built Voyager, a GPT-4 agent that plays Minecraft by writing code, keeps each program a second GPT-4 call judges successful in a skill library keyed by an embedding of its description, and retrieves the top five skills into each new prompt. Over three runs of 160 prompting iterations, it collected 63 distinct items (the paper's figure), about 3.3 times the best re-implemented baseline, and once reached diamond tools, which no baseline did (Section 3.3, Table 1). With its library it solved four unseen tasks in every run (Table 2). A random curriculum, or no self-verification, cut items by 93% and 73% (Figure 9). No significance tests are reported.

@@ -2,7 +2,7 @@
 title: Discovering cryptographic weaknesses with Claude
 summary: A July 2026 Frontier Red Team post, with two technical papers, reporting that Claude Mythos Preview developed an improved key-recovery attack on HAWK, a candidate in NIST's additional post-quantum signature process (withdrawn by its designers the next day), and an attack on 7-round AES-128 that lowers the best published time at 2^105 chosen plaintexts from 2^99 to between 2^89.3 and 2^91.4; the post also previews unpublished attacks on reduced-round LEA and Serpent, introduces the CryptanalysisBench benchmark, and reports that human validation, not discovery, took most of the time.
 tags: cryptography, cryptanalysis, post-quantum cryptography, AES, AI-assisted discovery, Claude Mythos Preview, Frontier Red Team, cybersecurity, benchmarks
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-28
 authors: Anthropic Frontier Red Team; papers by Zygimantas Straznickas and Stephen A. Weis, and by Milad Nasr and Nicholas Carlini
 source: https://www.anthropic.com/research/discovering-cryptographic-weaknesses

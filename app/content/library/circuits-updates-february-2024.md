@@ -2,7 +2,7 @@
 title: Circuits Updates – February 2024
 summary: A four-item Anthropic interpretability update on training sparse autoencoders. It explains why the very rare "ultralow density" features of Towards Monosemanticity share one encoder direction, lists training changes that reduced dying features (two later withdrawn), narrows the January claim for ghost grads after a bug, and reports that a tanh sparsity penalty improved proxy metrics but gave much less interpretable features, a result the team qualified in mid-2024.
 tags: interpretability, sparse autoencoders, dictionary learning, dead features, ghost grads, shrinkage, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-02-23
 authors: Adly Templeton, Tom Conerly, Adam Jermyn, Joshua Batson et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/feb-update/index.html

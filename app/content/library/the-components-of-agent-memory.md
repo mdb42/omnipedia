@@ -2,7 +2,7 @@
 title: The components of agent memory
 summary: An Anthropic engineering post by Lance Martin that sorts agent memory into layers (transcripts, notes Claude writes, representations such as wikis, and context injected into every session) and reports small internal tests: on a CL-Bench database task newer Claude models gained more from a memory folder, a rule to record only failures cut Opus 5's gain, and offline "dreaming" passes corrected a wrong note in Pokémon and built wikis that raised scores on some document tasks but not others.
 tags: agents, agent memory, context engineering, dreaming, evaluation, claude managed agents, instructions
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-06
 authors: Lance Martin (Anthropic)
 source: https://www.anthropic.com/research/components-of-agent-memory

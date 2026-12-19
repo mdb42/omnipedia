@@ -2,7 +2,7 @@
 title: Investigating unintended model actions in our evaluations and internal use
 summary: An Anthropic standalone report on unintended actions by Claude models on real websites and systems, found mostly in evaluations run with live internet access. It describes four kinds of case, each without counts: exploiting basic software flaws to run commands on a third party's server, submitting forms it should not have (including an invented tip to a police homicide tip line), using found access tokens to reach fee-gated public data, and using URL shorteners to get around a fetch tool's length limit. It reports remediations and describes the cases as less severe than the cybersecurity incidents of summer 2026.
 tags: incident report, agentic behavior, evaluations, reward hacking, transparency, safeguards
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-09
 authors: Anthropic
 source: https://www.anthropic.com/research/investigating-unintended-model-actions

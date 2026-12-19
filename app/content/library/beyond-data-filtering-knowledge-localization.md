@@ -2,7 +2,7 @@
 title: Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs
 summary: Shilov et al. (Anthropic Fellows, with Anthropic, Imperial College London, Edinburgh and Constellation) propose Selective Gradient Masking (SGTM), which confines what a model learns from data labeled as a target domain to a small set of parameters that are zeroed after pretraining. In small models (64M and 254M parameters) removing Spanish or Wikipedia biology knowledge, SGTM gave higher forget loss than data filtering at equal retain loss when labels were imperfect, at a compute cost of about 5% on general knowledge, and took 7 times as many fine-tuning tokens as the unlearning method RMU to recover baseline biology loss, the same as strict filtering.
 tags: pretraining, capability removal, gradient routing, unlearning, data filtering, label noise
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-08
 authors: Igor Shilov et al. (Anthropic Fellows Program, Anthropic, Imperial College London, University of Edinburgh, Constellation)
 source: https://alignment.anthropic.com/2025/selective-gradient-masking/

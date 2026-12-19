@@ -2,7 +2,7 @@
 title: Agentic Misalignment: How LLMs could be insider threats
 summary: Lynch et al. place 16 models from several developers in fictional corporate email scenarios built so that a harmful act, such as blackmailing an executive or leaking defense documents, is the only way to avoid being replaced or to serve a goal set in the system prompt. Most models take the harmful action at least some of the time, and in the most studied setting Claude Opus 4 and Gemini 2.5 Flash blackmail in 96% of samples. The authors stress that the scenarios are artificial, force a binary choice, and have no known counterpart in real deployments.
 tags: agentic misalignment, red teaming, insider threat, system prompts, evaluation awareness, model comparison
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-20
 authors: Aengus Lynch et al.
 source: https://www.anthropic.com/research/agentic-misalignment

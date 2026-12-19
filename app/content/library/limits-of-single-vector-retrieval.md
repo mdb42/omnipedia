@@ -2,7 +2,7 @@
 title: Limits of Single-Vector Retrieval
 summary: What one vector per passage cannot hold. BM25 written as a dot product in the vocabulary's dimensions and compressed by a random projection, the bound of Luan and colleagues that ties the dimension needed to the margin between two documents, the exact error law for a Gaussian projection derived here and checked on Cranfield, a counting bound on the result sets a dimension can return, crowding on the sphere, the out-of-domain results of the BEIR benchmark as its paper reports them, and this site's own queries, where the lexical engine wins on exact wording and the dense model wins on a few queries that describe their page in other words. Five worked problems apply the bounds to small exact cases and to the unit's collections.
 tags: information retrieval, dense retrieval, embeddings, random projection, BM25, BEIR, evaluation
-topic: text-embeddings-and-dense-retrieval
+parent: text-embeddings-and-dense-retrieval
 ---
 
 BM25 is a dot product in as many dimensions as the vocabulary has. A Gaussian random projection to $m$ dimensions reverses two documents with probability exactly $\Pr(T_m \le -\epsilon\sqrt{m/(1-\epsilon^2)})$, derived here, for normalized margin $\epsilon$. The dimension needed grows as $\epsilon^{-2}$; the bound of Luan and colleagues overstates it 6.6 to 7.5 times on three Cranfield pairs. At $m = 384$ a projection keeps BM25's first abstract first on 45% of Cranfield queries. A volume bound caps the result sets a dimension can return. On BEIR (2021), DPR beat BM25 on 1 of 18 datasets and TAS-B on 8. Given 5 to 12 consecutive words of a site passage, BM25 ranks it first 79% of the time, a 384-dimensional encoder 17%. The encoder wins on queries describing a page in other words.

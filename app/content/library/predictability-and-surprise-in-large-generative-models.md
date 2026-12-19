@@ -2,7 +2,7 @@
 title: Predictability and Surprise in Large Generative Models
 summary: Ganguli, Hernandez, Lovitt et al. argue that large generative models combine predictable improvement in overall loss with unpredictable specific capabilities, inputs and outputs, illustrate this with published results and new experiments (including recidivism prediction, zero-shot movie recommendation and toxicity), describe the incentives and barriers this creates for developers, and propose policy interventions.
 tags: scaling laws, emergent capabilities, AI policy, societal impacts, fairness, evaluation
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-02-15
 authors: Deep Ganguli, Danny Hernandez, Liane Lovitt et al. (Anthropic)
 source: https://www.anthropic.com/research/predictability-and-surprise-in-large-generative-models

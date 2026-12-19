@@ -24,7 +24,7 @@ from . import textstats
 from .corpus import FILL, REFERENCES_TITLES
 
 TERMS_FILE = Path(__file__).with_name('lint_terms.json')
-KNOWN_KEYS = {'title', 'summary', 'tags', 'type', 'topic', 'course', 'order', 'date', 'authors', 'source'}
+KNOWN_KEYS = {'title', 'summary', 'tags', 'type', 'parent', 'listed', 'order', 'date', 'authors', 'source'}
 CORRECTIONS_HEADING = 'Corrections to the course notes'
 SVG_LIMIT_KB = 350
 RENDERED_TAGS = {'a', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'figcaption', 'figure', 'h2', 'h3', 'h4',
@@ -235,18 +235,14 @@ def check_frontmatter(page, raw, ctx):
             yield 'frontmatter-key', 'warn', None, f'unknown frontmatter key "{k}"'
     if page['type'] not in ('article', 'topic'):
         yield 'frontmatter-type', 'warn', None, f"type \"{page['type']}\" is not 'topic'"
-    if page['topic']:
-        t = ctx['pages'].get(page['topic'])
+    if page['parent']:
+        t = ctx['pages'].get(page['parent'])
         if not t:
-            yield 'topic-target', 'error', None, f"topic: {page['topic']} names no page"
+            yield 'topic-target', 'error', None, f"parent: {page['parent']} names no page"
         elif t['type'] != 'topic':
-            yield 'topic-target', 'error', None, f"topic: {page['topic']} is not a topic page"
+            yield 'topic-target', 'error', None, f"parent: {page['parent']} is not a topic page"
     elif page['type'] != 'topic':
-        yield 'topic-target', 'info', None, 'no topic: (no breadcrumb)'
-    if page['course'] and page['course'] not in ctx['courses']:
-        yield 'frontmatter-course', 'warn', None, f"course: {page['course']} is not in COURSES"
-    if page['type'] == 'topic' and page['section'] == 'wiki' and not page['course']:
-        yield 'frontmatter-course', 'info', None, 'wiki topic page without course:'
+        yield 'topic-target', 'info', None, 'no parent: (no breadcrumb)'
     if page['date'] and not (page['authors'] and page['source']):
         yield 'frontmatter-reading-note', 'warn', None, 'reading note has date but is missing authors or source'
     if not page['tags']:
@@ -375,11 +371,6 @@ def load_terms(path=TERMS_FILE):
     return groups
 
 
-def _courses(repo):
-    text = (Path(repo) / 'app' / 'routes.py').read_text(encoding='utf-8')
-    return set(re.findall(r"'slug':\s*'([^']+)'", text))
-
-
 def run(corpus, terms_path=TERMS_FILE):
     """All findings over the corpus, plus summary counts."""
     lengths = [len(p['summary']) for p in corpus.pages.values() if p['summary']]
@@ -388,7 +379,6 @@ def run(corpus, terms_path=TERMS_FILE):
     ctx = {
         'pages': corpus.pages, 'wiki_module': corpus.wiki_module,
         'shortcode': re.compile(corpus.wiki_module.SHORTCODE.pattern),
-        'courses': _courses(corpus.repo),
         'summary_q1': q1, 'summary_q3': q3,
         'summary_low': max(40, q1 - 1.5 * iqr), 'summary_high': q3 + 1.5 * iqr,
         'title_count': Counter(p['title'].strip().lower() for p in corpus.pages.values()),

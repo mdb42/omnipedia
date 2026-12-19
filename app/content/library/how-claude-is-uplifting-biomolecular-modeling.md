@@ -2,7 +2,7 @@
 title: How Claude is uplifting biomolecular modeling
 summary: An unreviewed summary of a Science blog post reporting that Claude, supervised by two scientists without kernel-engineering experience, made more than 30 open-source biomolecular models run several times faster and in less memory, and that the optimized code was open-sourced alongside a protein design competition.
 tags: ai for science, inference optimization, gpu kernels, open source, life sciences, claude science, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-09-17
 authors: Anthropic (Science team)
 source: https://www.anthropic.com/research/claude-uplifts-biomolecular-modeling

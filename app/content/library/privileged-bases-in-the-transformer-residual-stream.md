@@ -2,7 +2,7 @@
 title: Privileged Bases in the Transformer Residual Stream
 summary: Elhage, Lasenby and Olah ask why individual coordinates of a transformer's residual stream carry unusually large values when the architecture gives them no special status; using a kurtosis measure and models trained with random rotations, they rule out layer normalization and floating-point precision and provisionally blame the per-coordinate normalization in the Adam optimizer.
 tags: interpretability, residual stream, privileged basis, outlier features, adam, transformers
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-03-16
 authors: Nelson Elhage, Robert Lasenby, Chris Olah (Anthropic)
 source: https://transformer-circuits.pub/2023/privileged-basis/index.html

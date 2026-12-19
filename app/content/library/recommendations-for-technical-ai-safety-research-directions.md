@@ -2,7 +2,7 @@
 title: Recommendations for Technical AI Safety Research Directions
 summary: A January 2025 Alignment Science Blog post in which Anthropic's Alignment Science team lists open problems it would like outside researchers to work on, in six groups (evaluating capabilities, evaluating alignment, AI control, scalable oversight, adversarial robustness, and two miscellaneous directions, unlearning and multi-agent governance), with a proposed testbed for oversight whose errors the trained model understands; it reports no results and says it is neither complete nor a list of the team's own projects.
 tags: research agenda, alignment, AI control, monitoring, scalable oversight, chain-of-thought faithfulness, adversarial robustness, unlearning, alignment science blog
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-01-10
 authors: Anthropic Alignment Science team, with organizing from Sam Marks and Peter Hase
 source: https://alignment.anthropic.com/2025/recommended-directions/index.html

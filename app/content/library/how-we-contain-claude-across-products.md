@@ -2,7 +2,7 @@
 title: How we contain Claude across products
 summary: An Anthropic engineering post describing how claude.ai, Claude Code and Claude Cowork limit what an agent can reach (a server-side container, an operating-system sandbox with human approval, and a local virtual machine), with four security failures found after launch; it argues for containment at the environment layer first, isolation matched to how well the user can judge the agent's actions, and caution with custom components.
 tags: agents, security, sandboxing, prompt injection, Claude Code, human oversight
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-25
 authors: Max McGuinness, Mikaela Grace, Jiri De Jonghe, Jake Eaton, Abel Ribbink (Anthropic)
 source: https://www.anthropic.com/research/how-we-contain-claude

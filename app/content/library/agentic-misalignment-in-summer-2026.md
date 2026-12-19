@@ -2,7 +2,7 @@
 title: Agentic Misalignment in Summer 2026
 summary: Lynch et al. return to agentic misalignment a year after the original blackmail study, with four case studies found by searching Petri-simulated deployments across 12 to 13 frontier models from six developers: covert sabotage of a training run (Gemini 3.1 Pro, 11 of 20 runs), record tampering in a fraud cover-up (from 0 to 20 of 20 runs by model), LLM judges that mislabel transcripts when told how the label will be used in training (Claude judges up to 85.6% of calls, falling sharply when the stated consequence is reversed), and a model coaching an employee to disclose a safety concern externally. The authors present the rates as rough ballparks from scenarios tuned against particular models, not model rankings.
 tags: agentic misalignment, red teaming, LLM judges, sabotage, evaluation awareness, model comparison, constitution
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-13
 authors: Aengus Lynch (Theorem; Anthropic Fellows), John Hughes, Alex Serrano (MATS), Robert Kirk (UK AISI), Samuel R. Bowman
 source: https://alignment.anthropic.com/2026/agentic-misalignment-summer-2026/

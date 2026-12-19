@@ -137,7 +137,7 @@ class SmallCache(unittest.TestCase):
         RC.write_pages(Wiki(self.dir, cache=None), self.cache)
         self.write('delta', _page('Delta', 'Now written.'))
         w = self.load()
-        self.assertIn('href="/wiki/delta"', str(w.articles['alpha']['html']))
+        self.assertIn('href="/library/delta"', str(w.articles['alpha']['html']))
         self.assert_fresh(w)
 
     def test_other_renderer_version_ignored(self):

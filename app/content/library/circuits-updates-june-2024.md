@@ -2,7 +2,7 @@
 title: Circuits Updates – June 2024
 summary: A short Anthropic interpretability update that replicates TopK and Gated sparse autoencoders, finds both better than the standard L1 version on the sparsity and reconstruction trade-off with no detectable loss of interpretability in blinded and automated checks, and reviews four external papers on evaluating SAEs and on features that are not one-dimensional.
 tags: interpretability, sparse autoencoders, dictionary learning, SAE evaluation, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-06-28
 authors: Hoagy Cunningham, Tom Conerly et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/june-update/index.html

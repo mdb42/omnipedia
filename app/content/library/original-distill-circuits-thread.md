@@ -2,7 +2,7 @@
 title: Thread: Circuits
 summary: The Circuits thread on Distill (March 2020 to April 2021), a collection of nine short articles by a group based at OpenAI that tried to reverse engineer the vision model InceptionV1 neuron by neuron; Anthropic's Transformer Circuits Thread lists it as the "Original Distill Circuits Thread" and says its work on transformers builds on it.
 tags: interpretability, circuits, distill, inceptionv1, vision models, resource
-topic: anthropic-research
+parent: anthropic-research
 date: 2020-03-10
 authors: Cammarata et al. (OpenAI, Mount Royal University, Stanford University)
 source: https://distill.pub/2020/circuits/

@@ -2,7 +2,7 @@
 title: A3: An Automated Alignment Agent for Safety Finetuning
 summary: Zhang, Sleight and Benton release A3, an agent that starts from one example of an unsafe response, generates families of harmful and benign test queries with Bloom, and fine-tunes the target model with LoRA while choosing its own data weights and hyperparameters. On Qwen-2.5-7B Instruct it brought judged safety failure rates on generated sycophancy, political-hedging and nested-jailbreak queries to a few percent or less with low over-refusal, beat a fixed random data mix, and moved two external benchmarks (sycophancy 68.0% to 42.0%, political even-handedness 45.7% to 70.4%); on Llama-3.1-8B Instruct the gains were small.
 tags: automated alignment, safety fine-tuning, agents, sycophancy, political even-handedness, jailbreaks, LoRA, Bloom
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-11
 authors: Jifan Zhang, Henry Sleight, Joe Benton (Anthropic Fellows Program; Constellation; Anthropic)
 source: https://alignment.anthropic.com/2026/automated-alignment-agent/

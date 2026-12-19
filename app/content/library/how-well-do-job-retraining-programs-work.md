@@ -2,7 +2,7 @@
 title: How well do job retraining programs work?
 summary: An evidence review by David Roodman and Maxim Massenkoff, published as the Anthropic Institute's first working paper, that meta-analyzes 146 impact estimates from 56 randomized US job-training trials (with study data extracted by Claude Opus under human oversight) and finds small average gains, about 2 to 3 percentage points of employment and about $1,000 a year in earnings in year 2 per person offered training, less in later years, larger gains from a few selective "sector programs" that have often failed to replicate, and concludes that existing programs look unlikely to meet a large AI-driven displacement without new demonstrations and evaluations.
 tags: economics, labor market, job training, meta-analysis, policy, economic futures
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-08-12
 authors: David Roodman (independent), Maxim Massenkoff (Anthropic)
 source: https://www.anthropic.com/research/reviewing-the-evidence-on-worker-retraining-programs

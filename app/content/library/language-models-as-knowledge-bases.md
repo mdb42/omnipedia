@@ -5,7 +5,7 @@ tags: knowledge stores, parametric knowledge, LAMA, probing, cloze, BERT, knowle
 date: 2019-09-03
 authors: Fabio Petroni, Tim Rocktäschel, Patrick Lewis, Anton Bakhtin, Yuxiang Wu, Alexander H. Miller, Sebastian Riedel (Facebook AI Research; University College London)
 source: https://aclanthology.org/D19-1250/
-topic: knowledge-stores-and-memory
+parent: knowledge-stores-and-memory
 ---
 
 Petroni and colleagues (Facebook AI Research and University College London; EMNLP-IJCNLP 2019) introduced LAMA, a probe that asks a pretrained language model, with no fine-tuning, to fill the masked object of a fact written as a cloze sentence, scored by whether the correct token ranks first (P@1). On 41 Wikidata relations, BERT-large scored 32.3%, close to the 33.8% of a knowledge base built by a supervised relation extractor given the sentences expressing each fact and a generous oracle entity linker. The authors present language models as possible future alternatives to such knowledge bases. Later work qualifies this: removing facts guessable from entity names drops BERT-base from 29.2 to 20.2, and fitted prompts raise BERT-large to 43.9. The results hold for single-token objects ranked over a fixed vocabulary.

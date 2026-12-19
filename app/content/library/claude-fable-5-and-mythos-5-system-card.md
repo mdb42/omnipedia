@@ -2,7 +2,7 @@
 title: System Card: Claude Fable 5 & Claude Mythos 5
 summary: The 317-page joint system card (9 June 2026, revised 11 and 25 June) for one new model released in two configurations, Claude Fable 5 for general use behind classifiers that fall back to Claude Opus 4.8 and Claude Mythos 5 for vetted partners; it reports alignment comparable to Opus 4.8 and slightly below Mythos Preview, more reckless actions, unverbalized grader and evaluation awareness found with interpretability tools, constitution-adherence scores at or tied for the top, measured effects of system-prompt changes, and a welfare assessment that includes the model's edits to the constitution.
 tags: system card, Claude Fable 5, Claude Mythos 5, alignment assessment, constitution, system prompt, evaluation awareness, model welfare, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-09
 authors: Anthropic
 source: https://www.anthropic.com/claude-fable-5-mythos-5-system-card

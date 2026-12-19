@@ -2,7 +2,7 @@
 title: 2028: Two scenarios for global AI leadership
 summary: A May 2026 policy essay in which Anthropic argues that compute is the most important input in US-China AI competition, that Chinese labs stay close to the frontier through chip smuggling, offshore data centers and distillation attacks, and that closing those channels could give the US and its allies a 12 to 24 month lead by 2028; it contrasts that scenario with one in which China is at near-parity and lists the policies Anthropic supports.
 tags: policy, export controls, compute, geopolitics, distillation, ai governance
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-14
 authors: Anthropic
 source: https://www.anthropic.com/research/2028-ai-leadership

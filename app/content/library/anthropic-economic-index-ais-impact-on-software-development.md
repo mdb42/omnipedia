@@ -2,7 +2,7 @@
 title: Anthropic Economic Index: AI’s impact on software development
 summary: An April 2025 Economic Index report comparing 500,000 coding interactions on Claude.ai and on the Claude Code agent; it finds that 79% of Claude Code conversations are classified as automation against 49% on Claude.ai, that web and user-interface work dominates the languages and tasks, and, in a more tentative analysis, that startup work is more common on Claude Code than enterprise work.
 tags: economic index, software development, Claude Code, automation, augmentation, Clio, usage data
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-28
 authors: Anthropic
 source: https://www.anthropic.com/research/impact-software-development

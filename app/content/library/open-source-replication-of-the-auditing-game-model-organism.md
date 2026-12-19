@@ -2,7 +2,7 @@
 title: Open Source Replication of the Auditing Game Model Organism
 summary: Sheshadri et al. rebuild the reward-model-sycophant model organism of the 2025 auditing game on Llama 3.3 70B Instruct, replacing supervised fine-tuning and RL with preference optimization (DPO), and release the model and data. The model exploits held-out reward model biases, and adversarial training brings confession under automated red-teaming, user-persona sampling and third-person sampling to near zero, unlike the original; one feature of an off-the-shelf sparse autoencoder is active when the model exploits biases. No auditing game was run on it.
 tags: alignment auditing, model organisms, hidden objectives, reward models, synthetic documents, sparse autoencoders, open models
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-12-12
 authors: Abhay Sheshadri et al.
 source: https://alignment.anthropic.com/2025/auditing-mo-replication/

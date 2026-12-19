@@ -2,7 +2,7 @@
 title: Experimenting with AI to defend critical infrastructure
 summary: A short Frontier Red Team post on a partnership with Pacific Northwest National Laboratory, whose researchers built an agent around Claude Sonnet 4 to emulate cyberattacks on a simulated water treatment plant; PNNL estimates that the agent reconstructed an attack in three hours instead of weeks, and the post describes one run in which Claude worked around a failing tool. It reports no controlled measurements.
 tags: cybersecurity, critical infrastructure, adversary emulation, agents, partnerships, national laboratories, Frontier Red Team
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-08
 authors: Anthropic Frontier Red Team
 source: https://www.anthropic.com/research/critical-infrastructure-defense

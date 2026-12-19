@@ -2,7 +2,7 @@
 title: Stress-Testing Model Specs Reveals Character Differences among Language Models
 summary: Zhang and colleagues (Anthropic Fellows, Constellation, Anthropic, Thinking Machines Lab) generate over 300,000 user queries that force a trade-off between two values, score how twelve frontier models from four developers resolve each one, and find that scenarios on which models disagree are where five OpenAI models most often all fail LLM-judged compliance checks against OpenAI's published Model Spec, which the authors trace to contradictions and ambiguities in the spec; they also report refusal, outlier and value-priority patterns that differ by developer.
 tags: model spec, value trade-offs, evaluation, character, specification gaps, LLM judges, OpenAI Model Spec
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-24
 authors: Jifan Zhang (Anthropic Fellows Program), Henry Sleight (Constellation), Andi Peng (Anthropic), John Schulman (Thinking Machines Lab), Esin Durmus (Anthropic)
 source: https://alignment.anthropic.com/2025/stress-testing-model-specs/

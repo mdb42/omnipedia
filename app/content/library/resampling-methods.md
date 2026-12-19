@@ -3,7 +3,7 @@ title: Resampling Methods
 summary: The theory of the methods that replace a formula with computation on the sample itself. The plug-in principle and the proof that the bootstrap is consistent; bootstrap confidence intervals and what each kind corrects; permutation tests and their exactness; the jackknife; and resampling for dependent and clustered data, worked on C-reactive protein, the AUC of a screening test and other public data.
 tags: statistics, resampling, bootstrap, plug-in principle, bootstrap confidence intervals, BCa, permutation test, jackknife, block bootstrap, cluster bootstrap
 type: topic
-topic: statistics
+parent: statistics
 ---
 
 A **resampling method** answers a question about the sampling distribution of a statistic by recomputing the statistic on many samples made from the data. The bootstrap draws them with replacement from the observations, a permutation test rearranges the observations among groups, and the jackknife leaves one observation out at a time. Each replaces a derivation that may be impossible, such as the standard error of a median or the null distribution of a statistic under an unknown population, with arithmetic that a computer does in seconds. The library's [[bootstrap-method|The Bootstrap Method]] and the course's [[significance-testing|Significance Testing]] use these methods as tools. This unit is the theory beneath them: why they work, what they assume, and where they fail.

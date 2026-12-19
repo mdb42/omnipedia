@@ -31,8 +31,8 @@ GZIP = {'Accept-Encoding': 'gzip, deflate, br'}
 
 class Compression(unittest.TestCase):
     def test_pages_are_compressed_when_accepted(self):
-        plain = client.get('/wiki/pagerank')
-        packed = client.get('/wiki/pagerank', headers=GZIP)
+        plain = client.get('/library/pagerank')
+        packed = client.get('/library/pagerank', headers=GZIP)
         self.assertEqual(packed.status_code, 200)
         self.assertNotIn('Content-Encoding', plain.headers)
         self.assertEqual(packed.headers['Content-Encoding'], 'gzip')
@@ -51,12 +51,12 @@ class Compression(unittest.TestCase):
 
     def test_refused_or_unsuitable(self):
         for accept in ('gzip;q=0', 'identity', 'br'):
-            r = client.get('/wiki/pagerank', headers={'Accept-Encoding': accept})
+            r = client.get('/library/pagerank', headers={'Accept-Encoding': accept})
             self.assertNotIn('Content-Encoding', r.headers, accept)
         self.assertNotIn('Content-Encoding', client.get('/static/favicon.ico', headers=GZIP).headers)   # not text
         self.assertNotIn('Content-Encoding', client.get('/api/search', headers=GZIP).headers)           # 400, tiny
         self.assertNotIn('Content-Encoding', client.get('/research', headers=GZIP).headers)             # redirect
-        self.assertEqual(client.head('/wiki/pagerank', headers=GZIP).data, b'')
+        self.assertEqual(client.head('/library/pagerank', headers=GZIP).data, b'')
 
     def test_the_search_index_is_not_compressed_twice(self):
         plain = client.get('/search-index.json')
@@ -74,7 +74,7 @@ class Compression(unittest.TestCase):
 
 class Headers(unittest.TestCase):
     def test_security_headers_on_every_kind_of_response(self):
-        for path in ('/', '/wiki/pagerank', '/api/search?q=bm25', '/static/css/style.css', '/no-such-page', '/research'):
+        for path in ('/', '/library/pagerank', '/api/search?q=bm25', '/static/css/style.css', '/no-such-page', '/research'):
             r = client.get(path)
             for name, value in responses.SECURITY_HEADERS.items():
                 self.assertEqual(r.headers.get(name), value, (path, name))
@@ -82,7 +82,7 @@ class Headers(unittest.TestCase):
     def test_policy_allows_what_pages_load(self):
         csp = dict(part.split(' ', 1) for part in responses.CSP.split('; '))
         html = ''.join(client.get(p).get_data(as_text=True) for p in
-                       ('/', '/wiki/pagerank', '/wiki/k-means', '/search?q=bm25', '/bibliography', '/academics/eng-684'))
+                       ('/', '/library/pagerank', '/library/k-means', '/search?q=bm25', '/bibliography', '/library/information-retrieval'))
         for attr, directive in (('script', 'script-src'), ('link', 'style-src'), ('img', 'img-src'), ('iframe', 'frame-src')):
             for url in re.findall(rf'<{attr}\b[^>]*?(?:src|href)="(https?://[^"]+)"', html):
                 if attr == 'link' and 'stylesheet' not in html[html.find(url) - 40: html.find(url)]:

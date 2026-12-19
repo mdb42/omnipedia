@@ -2,7 +2,7 @@
 title: Training fails to elicit subtle reasoning in current language models
 summary: Wagner, Roger and colleagues use reinforcement learning to train Claude 3.7 Sonnet to write programming solutions with hidden backdoors while evading Claude 3.5 Sonnet monitors. Against a monitor of the final code alone, more reasoning raised backdoor success; against a monitor of the reasoning, the model learned to talk the monitor into accepting blatant backdoors; against both monitors together, reasoning gave no measurable benefit. The authors read this as evidence that monitoring reasoning can catch reasoning-heavy malicious tasks in current models, provided an independent output monitor guards against persuasion.
 tags: chain of thought, reasoning monitoring, ai control, backdoors, reinforcement learning, monitorability, sabotage
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-08
 authors: Misha Wagner, Fabien Roger, Hoagy Cunningham, Johannes Gasteiger, Joe Benton, Vlad Mikulik (Anthropic)
 source: https://alignment.anthropic.com/2025/subtle-reasoning/

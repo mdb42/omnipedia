@@ -2,7 +2,7 @@
 title: Training Alignment Auditors via Reinforcement Learning
 summary: Rosu and Wang train Claude Haiku 4.5 with reinforcement learning to audit target models whose hidden behaviors are planted in a system prompt. Pointwise rewards were gamed; a pairwise reward against a periodically refreshed reference audit, with half of training on targets that have no planted behavior, raised the four-part evaluation composite from 44.2 to 48.7 (Claude Opus 4.6, 48.4) with false-positive calibration at 99.6. On AuditBench's fine-tuned targets that configuration reached 15.6% against 11.5% untrained; other trained configurations reached 28.1%, and the two reward-hacked configurations also beat the untrained baseline.
 tags: alignment auditing, auditing agents, reinforcement learning, reward hacking, LLM judges, false positives
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-15
 authors: Paul Rosu (Anthropic Fellow) and Rowan Wang (Anthropic)
 source: https://alignment.anthropic.com/2026/training-alignment-auditors/

@@ -2,7 +2,7 @@
 title: Values in the Wild: Discovering and Analyzing Values in Real-World Language Model Interactions
 summary: Huang, Durmus and colleagues use Claude models to extract the values Claude expresses in 308,210 subjective Claude.ai conversations from February 2025, organize 3,307 distinct AI values into a five-category taxonomy, and measure how the values vary with the task and with the values users express, including when Claude supports, reframes or resists them.
 tags: values, model behavior, deployment data, taxonomy, sycophancy, evaluation, societal impacts
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-21
 authors: Saffron Huang, Esin Durmus et al. (Anthropic)
 source: https://www.anthropic.com/research/values-wild

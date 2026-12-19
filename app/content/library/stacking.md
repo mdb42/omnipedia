@@ -2,7 +2,7 @@
 title: Stacking
 summary: Combining different kinds of model by fitting a meta model to their predictions. Wolpert's stacked generalization and Breiman's stacked regressions, why the meta model must be fitted to out-of-fold predictions and what happens when it is not (a random forest given all the weight on the diabetes data), the out-of-fold procedure step by step, non-negative weights, a seeded experiment on Friedman's problem where a stack beats every member, and two real datasets where it does not.
 tags: data science, stacking, stacked generalization, ensembles, cross-validation, meta model, data leakage
-topic: ensemble-techniques
+parent: ensemble-techniques
 ---
 
 Stacking (Wolpert, 1992; Breiman, 1996) combines different kinds of model by fitting a meta model to their predictions, which must be out of fold. On the diabetes study (442 patients), a meta model fitted to in-sample predictions gives all the weight to a random forest with training $R^2$ 0.926 but cross-validated $R^2$ 0.443, and the stack scores 0.432 under nested cross-validation. With out-of-fold predictions and non-negative weights it scores 0.478, still below least squares alone (0.484): one linear model already captures what these data show. On Friedman's problem (30 training sets of 300 cases), where boosted stumps and a forest are good at different things, the out-of-fold stack (median test MSE 3.548) beats its best member (3.924) in all 30 sets.

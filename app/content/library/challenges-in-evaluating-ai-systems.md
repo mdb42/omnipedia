@@ -2,7 +2,7 @@
 title: Challenges in evaluating AI systems
 summary: An Anthropic policy post describing the practical difficulties the company met with six kinds of evaluation, from multiple-choice benchmarks (MMLU, BBQ) and third-party suites (BIG-bench, HELM) to crowdworker A/B tests, expert red teaming, model-written evaluations and an external audit, followed by recommendations for policymakers.
 tags: evaluation, benchmarks, red teaming, policy, model-written evaluations
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-04
 authors: Deep Ganguli, Nicholas Schiefer, Marina Favaro, Jack Clark (Anthropic)
 source: https://www.anthropic.com/research/evaluating-ai-systems

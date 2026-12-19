@@ -2,7 +2,7 @@
 title: Block-Max Indexes
 summary: Storing an upper bound for every block of a postings list, and using it to skip without losing exactness. Why putting block maxima straight into WAND's pivot test is unsafe, Block-Max WAND with shallow and deep cursor movements, a proof of safety carried over from the lemma for MaxScore and WAND, a full trace on five Reuters lists, what skipping needs from the layout of an index, and what the block maxima cost and save on Reuters-21578 and on this site's index. Worked problems break the unsafe shortcut on a two-list example, work one block check by hand, and price the metadata.
 tags: information retrieval, query processing, dynamic pruning, block-max index, WAND, indexing
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 A **block-max index** (Ding and Suel, 2011) stores, beside the last docID of each block of a postings list, the largest contribution in that block. A two-list example shows that adding those block maxima into WAND's pivot test is unsafe. **Block-Max WAND**, which keeps WAND's pivot and then checks the block maxima at it, is proved here to return exactly the top $k$ for any stored bounds at least the true maxima, so maxima rounded up to 8 bits stay exact. On Reuters-21578 (1,500 headline queries in 30 samples, BM25, $k = 10$, blocks of 64) it scored 8.3 percent of the postings against WAND's 9.7, and still decoded 81 percent against 84. On this site's 679-page index, block bounds of that size added almost nothing to WAND.

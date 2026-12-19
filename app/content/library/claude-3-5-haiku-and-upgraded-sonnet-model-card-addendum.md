@@ -2,7 +2,7 @@
 title: Model Card Addendum: Claude 3.5 Haiku and Upgraded Claude 3.5 Sonnet
 summary: A 14-page addendum to the Claude 3 model card (October 2024) for the upgraded Claude 3.5 Sonnet, the first Claude model offered with computer use, and the new Claude 3.5 Haiku; it reports agentic benchmarks, refusals and human preference, Trust and Safety red teaming in six languages, prompt injection training, an RSP review of computer use, and an ASL-2 determination with pre-deployment testing by the US and UK AI Safety Institutes.
 tags: system card, model card, claude 3.5 sonnet, Claude 3.5 Haiku, computer use, prompt injection, Responsible Scaling Policy, documentation
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-10-22
 authors: Anthropic
 source: https://www-cdn.anthropic.com/c7822cdc35ad788ec87e14b3a9d45010f1f86c38.pdf

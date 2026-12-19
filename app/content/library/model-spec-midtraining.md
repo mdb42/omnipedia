@@ -2,7 +2,7 @@
 title: Model Spec Midtraining: Improving How Alignment Training Generalizes
 summary: Li, Wichers and colleagues (Anthropic Fellows and Anthropic) train open-weight models on synthetic documents that discuss a written Model Spec before supervised alignment fine-tuning; on Llama-3.1-8B the spec decides which value narrow preference data generalizes to, on Qwen 32B models midtraining on a philosophical spec about self-preservation, followed by fine-tuning with reasoning traces, lowers average agentic misalignment from 68% to 5% and from 54% to 7% (against 48% and 14% for a deliberative-alignment baseline), and spec variants suggest that explaining the values behind rules, adding subrules, and giving specific rather than general guidance each help.
 tags: model spec, synthetic documents, midtraining, generalization, agentic misalignment, constitution, rules versus values
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-05
 authors: Chloe Li, Nevan Wichers (Anthropic Fellows Program), Sara Price, Samuel Marks, Jon Kutasov (Anthropic)
 source: https://alignment.anthropic.com/2026/msm/

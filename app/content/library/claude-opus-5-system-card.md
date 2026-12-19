@@ -2,7 +2,7 @@
 title: System Card: Claude Opus 5
 summary: The 198-page system card for Claude Opus 5 (24 July 2026, revised 19 August 2026) reports Anthropic's best automated-audit alignment scores to date, including on a constitution metric graded by Claude Mythos 5, alongside overconfident answers found in training transcripts, rare circumventions of restrictions in internal use, claude.ai system-prompt changes that reduced unwanted mental-health behaviors, and a welfare assessment with snapshot consultations during post-training and the model's edits to its constitution.
 tags: system card, Claude Opus 5, alignment assessment, constitution, system prompt, evaluation awareness, model welfare, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-07-24
 authors: Anthropic
 source: https://www.anthropic.com/claude-opus-5-system-card

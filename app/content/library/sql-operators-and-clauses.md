@@ -2,7 +2,7 @@
 title: Special Operators and Clauses
 summary: The operators and clauses that make filtering and presenting results practical. IN and the NOT IN trap, in which one NULL in a list returns no rows and a natural query about non-smokers loses 3,497 never-smokers; BETWEEN and the closed intervals that count 33 people in two BMI classes at once; LIKE, GLOB and ESCAPE on drug names, where a search for statins also finds an antifungal; CASE, COALESCE and NULLIF for recoding survey answers; DISTINCT and how it treats NULL; ORDER BY with NULLs and ties; and LIMIT, OFFSET and the dialects' versions of top-N, where 427 people tie for oldest. On the NHANES 2017-2018 database in SQLite.
 tags: data science, SQL, IN, NOT IN, BETWEEN, LIKE, pattern matching, CASE, COALESCE, NULLIF, DISTINCT, ORDER BY, LIMIT, NULL, SQLite, NHANES
-topic: sql-for-data-science
+parent: sql-for-data-science
 ---
 
 `x NOT IN (...)` drops every row where `x` is NULL and keeps no row at all when the list holds a NULL; on the NHANES 2017-2018 smoking questions in SQLite 3.49.1 it loses all 3,497 never-smokers. `BETWEEN` includes both ends, so adjacent BMI classes written with it count the 33 people at exactly 30.0 twice; half-open intervals do not. `LIKE '%STATIN'` also finds the antifungal nystatin, and its escape and case rules differ by dialect. `CASE` without `ELSE` leaves missing answers NULL, `NULLIF` turns missing-value codes into NULL, and a `COALESCE` stand-in is safe only if its value cannot occur. SQLite sorts NULLs first and PostgreSQL last, and ties at the top-coded age of 80 make "the five oldest" 427 people.

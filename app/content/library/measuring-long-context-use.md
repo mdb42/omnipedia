@@ -2,7 +2,7 @@
 title: Measuring What a Model Reads in a Long Context
 summary: How to measure how much of a long context a language model uses: the needle-in-a-haystack test and why a perfect score is weak evidence, RULER's synthetic tasks and effective-length rule (Table 3 recomputed), and LongBench's realistic tasks. Proves how effective length depends on the threshold, the grid and the easiest task, and derives its sampling distribution. A recorded run of three Qwen2.5 models from 1k to 32k tokens shows the needle at 32k for all while the suite reports 4k and 16k for the larger two, lengths that move with the rule, the resample and the generation budget.
 tags: long context, context window, needle in a haystack, RULER, LongBench, effective context length, evaluation, language models, information retrieval
-topic: long-context-and-context-management
+parent: long-context-and-context-management
 ---
 
 Nearly every model finds a single needle in a haystack at nearly every length it accepts. A perfect needle score is weak evidence: $n$ passes in $n$ trials bound the failure rate only below $1 - 0.05^{1/n}$, about $3/n$. RULER's effective length is the longest tested length whose task average exceeds a threshold. It is proved never to lengthen as the threshold rises, to bracket rather than locate the true crossing, and to be bounded above by a task that is easiest at every length. From finite samples it is random, with $P(\hat\ell_{\text{eff}} \le \ell_j) = \prod_{k>j}(1-\pi_k)$, and its errors lean long. In a recorded run of three Qwen2.5 models (32,768-token windows) on seven RULER-style tasks, the needle reported 32k for all three. The suite reported 4k and 16k for the two larger models.

@@ -2,7 +2,7 @@
 title: Emergent Introspective Awareness in Large Language Models
 summary: Lindsey injects activation patterns for known concepts into Claude models and tests whether their self-reports track those internal states; the models sometimes notice and name an injected concept before it shows in their output, distinguish it from text they read, use prior internal states to judge whether an output was their own, and modulate a representation when told to think about a word, but these abilities are unreliable, with the best model succeeding on about 20% of trials in the main test.
 tags: introspection, self-report, interpretability, activation steering, honesty, model psychology
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-10-29
 authors: Jack Lindsey (Anthropic)
 source: https://www.anthropic.com/research/introspection

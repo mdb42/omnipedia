@@ -222,7 +222,7 @@ class SearchIndex:
                 'math': ' '.join(math_words(a['body'])),
             }
             self.docs.append({'slug': a['slug'], 'title': a['title'], 'summary': a['summary'],
-                              'section': a.get('section', 'wiki'), 'url': a.get('url', '/wiki/' + a['slug']),
+                              'section': a.get('section', 'library'), 'url': a.get('url', '/library/' + a['slug']),
                               'passages': a.get('passages', []),
                               'title_terms': frozenset(analyze(a['title'])),
                               'type': a.get('type', 'article'), 'sentences': sentences,
@@ -408,7 +408,8 @@ class SearchIndex:
 
     def search(self, query, limit=20, correct=True, section=None, offset=0, snippets=True):
         """The BM25F ranking (the site's full results add a dense ranking to it: app/hybrid.py).
-        section: 'wiki' or 'library' to search one section only. offset: how
+        section: a physical section ('library') to search only its pages; the
+        site passes None, since every page is in the library. offset: how
         many of the best results to skip (the results page shows `limit` a page).
         snippets: False leaves each hit's snippet out (None)."""
         t0 = time.perf_counter()
@@ -658,16 +659,17 @@ class SearchIndex:
 def collection_members(articles):
     """{doc number of each topic landing page (type: topic): set of doc numbers
     of the pages it lists}. A page is listed by a landing page that [[links]]
-    to it or that it names as its `topic:`. Landing pages are never members:
-    one never folds under another (group_hits)."""
+    to it or that it names as its `parent:`. Landing pages are never members:
+    one never folds under another (group_hits), so grouping stays flat and one
+    level deep, and a collection never folds into a unit."""
     num = {a['slug']: i for i, a in enumerate(articles)}
     landing = {i for i, a in enumerate(articles) if a.get('type', 'article') == 'topic'}
     members = {i: set() for i in landing}
     for i, a in enumerate(articles):
         if i in landing:
             members[i] |= {num[s] for s in a.get('links', ()) if s in num and num[s] not in landing}
-        elif a.get('topic') in num and num[a['topic']] in landing:
-            members[num[a['topic']]].add(i)
+        elif a.get('parent') in num and num[a['parent']] in landing:
+            members[num[a['parent']]].add(i)
     return members
 
 

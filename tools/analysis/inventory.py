@@ -11,7 +11,7 @@ from collections import defaultdict
 
 from .textstats import median, quartiles
 
-COLUMNS = ['slug', 'section', 'group', 'type', 'topic', 'title', 'words', 'sections', 'paragraphs', 'list_items',
+COLUMNS = ['slug', 'section', 'group', 'type', 'parent', 'title', 'words', 'sections', 'paragraphs', 'list_items',
            'figures', 'videos', 'demos', 'artifacts', 'visuals', 'words_per_visual', 'missing_assets',
            'code_blocks', 'code_lines', 'code_share', 'math_inline', 'math_display', 'tables', 'references',
            'links_out', 'links_in', 'planned_out', 'sentences', 'mean_sentence_words', 'long_sentence_share',
@@ -26,7 +26,7 @@ def rows(corpus):
         visuals = c['figures'] + c['videos'] + c['demos'] + c['artifacts']
         out.append({
             'slug': slug, 'section': p['section'], 'group': corpus.group_of(p), 'type': p['type'],
-            'topic': p['topic'] or '', 'title': p['title'],
+            'parent': p['parent'] or '', 'title': p['title'],
             'words': c['words'], 'sections': c['sections'], 'paragraphs': c['paragraphs'],
             'list_items': c['list_items'], 'figures': c['figures'], 'videos': c['videos'], 'demos': c['demos'],
             'artifacts': c['artifacts'], 'visuals': visuals,
@@ -76,31 +76,27 @@ def markdown_report(rs):
     for r in rs:
         by_section[r['section']].append(r)
         by_group[r['group']].append(r)
-        by_topic[r['topic'] or r['slug'] if r['type'] != 'topic' else r['slug']].append(r)
+        by_topic[r['parent'] or r['slug'] if r['type'] != 'topic' else r['slug']].append(r)
     L += ['## By section', ''] + _table(['Section'] + header[1:], [_group_line(k, v) for k, v in sorted(by_section.items())]
                                         + [_group_line('all', rs)])
-    L += ['', '## By course (wiki) and library', ''] + _table(header, [_group_line(k, v) for k, v in sorted(by_group.items())])
+    L += ['', '## By collection', ''] + _table(header, [_group_line(k, v) for k, v in sorted(by_group.items())])
     L += ['', '## By topic', '', 'Each topic page counted with its articles.', '']
     L += _table(['Topic'] + header[1:], [_group_line(k, v) for k, v in sorted(by_topic.items(), key=lambda kv: (kv[1][0]['group'], kv[0]))])
 
     arts = [r for r in rs if r['type'] != 'topic']
-    wiki_arts = [r for r in arts if r['section'] == 'wiki']
     q1, med, q3 = quartiles([r['words'] for r in arts])
     L += ['', '## Outliers', '',
           f'Article words: lower quartile {q1}, median {med}, upper quartile {q3}.', '',
-          f'### Wiki articles outside the style guide\'s {STYLE_MIN}-{STYLE_MAX} word band', '']
-    short = sorted((r for r in wiki_arts if r['words'] < STYLE_MIN), key=lambda r: r['words'])
-    long = sorted((r for r in wiki_arts if r['words'] > STYLE_MAX), key=lambda r: -r['words'])
+          f'### Articles outside the style guide\'s {STYLE_MIN}-{STYLE_MAX} word band', '']
+    short = sorted((r for r in arts if r['words'] < STYLE_MIN), key=lambda r: r['words'])
+    long = sorted((r for r in arts if r['words'] > STYLE_MAX), key=lambda r: -r['words'])
     L.append(f'{len(short)} under {STYLE_MIN}: ' + ', '.join(f"{r['slug']} ({r['words']})" for r in short[:40])
              + (' ...' if len(short) > 40 else ''))
     L += ['', f'{len(long)} over {STYLE_MAX}: ' + ', '.join(f"{r['slug']} ({r['words']})" for r in long)]
     novis = sorted((r for r in arts if not r['visuals'] and r['words'] >= 1500), key=lambda r: -r['words'])
-    for section in ('wiki', 'library'):
-        sub = [r for r in novis if r['section'] == section]
-        note = (' Reading notes do not reproduce the papers\' figures, so many have none by design.'
-                if section == 'library' else '')
-        L += ['', f'### {section.title()} articles of 1,500+ words with no figure, video or demo ({len(sub)})', '',
-              (note.strip() + '\n\n' if note else '') + (', '.join(f"{r['slug']} ({r['words']})" for r in sub) or 'none')]
+    note = 'Reading notes do not reproduce the papers\' figures, so many have none by design.'
+    L += ['', f'### Articles of 1,500+ words with no figure, video or demo ({len(novis)})', '',
+          note + '\n\n' + (', '.join(f"{r['slug']} ({r['words']})" for r in novis) or 'none')]
     sparse = sorted((r for r in arts if r['visuals']), key=lambda r: -r['words_per_visual'])[:15]
     L += ['', '### Most words per visual', ''] + _table(['Page', 'Words', 'Visuals', 'Words per visual'],
                                                          [[r['slug'], r['words'], r['visuals'], r['words_per_visual']] for r in sparse])

@@ -2,7 +2,7 @@
 title: Making Claude a chemist
 summary: A Science blog post and its 13-page white paper by Anthropic chemist David Kamber, testing three Claude models against ChemDraw and MestReNova on predicting the NMR spectra of 20 compounds from recent preprints, and Opus 4.7 alone on proposing structures from spectra for 15 more; Opus 4.7 had the lowest proton shift error (0.079 ppm mean absolute error) and matched MestReNova on carbon (1.37 against 1.48 ppm), and it recovered all 8 simpler structures from spectra alone but needed the starting material's structure as a hint for the 7 harder ones, which it then solved on two or three attempts out of three.
 tags: ai for science, chemistry, nmr spectroscopy, benchmarks, Claude Opus 4.7, structure elucidation
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-05
 authors: David Kamber (Anthropic)
 source: https://www.anthropic.com/research/making-claude-a-chemist

@@ -23,7 +23,7 @@ H = {k: k * 64 for k in 'abcdefg'}   # fake source hashes
 
 
 def articles(links, topics=None):
-    return {s: {'slug': s, 'links': set(t), 'topic': (topics or {}).get(s)} for s, t in links.items()}
+    return {s: {'slug': s, 'links': set(t), 'parent': (topics or {}).get(s)} for s, t in links.items()}
 
 
 class Record(unittest.TestCase):
@@ -120,6 +120,42 @@ class Provenance(unittest.TestCase):
         sup = X.apply((1, frozenset([H['e']])), arts, hashes)   # an article: listed on its unit (not the collection)
         self.assertEqual((sup.redacted, sup.withheld), ({'e'}, {'g'}))
 
+    def test_a_redaction_of_a_predecessor_holds(self):
+        """A mechanical rewrite (the tree migration) records each page's previous hash: a redaction of the previous
+        text, recorded after the rewrite, still redacts the page and withholds its neighbours (Codex review of #376)."""
+        pred = {H['a']: 'f' * 64, 'f' * 64: '9' * 64}   # a chain: a <- f <- 9
+        self.assertEqual(X.identities(H['a'], pred), {H['a'], 'f' * 64, '9' * 64})
+        self.assertEqual(X.identities(H['b'], pred), {H['b']})
+        hashes = {s: X.identities(h, pred) for s, h in self.HASHES.items()}
+        for old in ('f' * 64, '9' * 64):
+            sup = X.apply((1, frozenset([old])), self.ARTS, hashes)
+            self.assertEqual((sup.redacted, sup.withheld), ({'a'}, {'b', 'c'}))
+        again = X.reapply(X.apply((0, frozenset()), self.ARTS, hashes), (2, frozenset(['9' * 64])), self.ARTS)
+        self.assertEqual(again.redacted, {'a'})
+        # The successor is not a predecessor: redacting the new text leaves nothing else redacted.
+        self.assertEqual(X.apply((1, frozenset([H['a']])), self.ARTS, hashes).redacted, {'a'})
+        self.assertEqual(X.identities(H['a'], {H['a']: H['b'], H['b']: H['a']}), {H['a'], H['b']})   # a cycle ends
+        for bad in (b'{', b'{"format": 1, "predecessors": {"x": "y"}}', b'{"format": 2, "predecessors": {}}',
+                    ('{"format": 1, "predecessors": {"%s": "%s"}}' % (H['a'], H['a'])).encode()):
+            with self.assertRaises(ValueError):
+                X.parse_predecessors(bad)
+        self.assertEqual(X.parse_predecessors(None), {})
+
+    def test_an_unreadable_map_fails_closed(self):
+        """Codex recheck of #376 (#4): only a missing file is no map; the manifest never reads an unreadable one as
+        absent."""
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / 'app' / 'content' / 'library').mkdir(parents=True)
+        (root / 'app' / 'content' / 'library' / 'x.md').write_text('---\ntitle: X\n---\nText.\n')
+        self.assertEqual(X.load_predecessors(root), {})
+        self.assertEqual(M.build_manifest(root=root, suppression_record=(0, frozenset()))['pages'][0]['slug'], 'x')
+        (root / X.PREDECESSORS).mkdir()   # present but unreadable as a file
+        with self.assertRaises(ValueError):
+            X.load_predecessors(root)
+        with self.assertRaises(ValueError):
+            M.build_manifest(root=root, suppression_record=(0, frozenset()))
+
     def test_a_page_without_a_hash_raises(self):
         with self.assertRaises(ValueError):
             X.apply((0, frozenset()), self.ARTS, {s: H[s] for s in 'abcd'})
@@ -149,6 +185,35 @@ class Provenance(unittest.TestCase):
         # A generation without a Suppression serves only static files and fixed pages.
         self.assertEqual(X.decide(None, '/wiki/e', None, {}, self.ARTS), (503, 'limited'))
         self.assertIsNone(X.decide(None, '/api/version', None, {}, self.ARTS))
+
+
+class ServedByPredecessor(unittest.TestCase):
+    """The structure commit's rewritten pages: a redaction of a page's text before the rewrite answers 410 (Codex
+    review of #376: a redaction made after the structure commit but before publication)."""
+
+    def test_the_previous_hash_redacts_the_rewritten_page(self):
+        man = M.build_manifest(aliases=routes.SLUG_ALIASES)
+        page = next((p for p in man['pages'] if p.get('predecessor_sha256')), None)
+        if page is None:
+            self.skipTest('no rewritten page in this tree')
+        saved_site, saved_record = S.current(), X.RECORD
+        d = Path(tempfile.mkdtemp())
+        try:
+            X.RECORD = d / 'suppressed.json'
+            X.RECORD.write_text(json.dumps({'format': 1, 'version': 1, 'hashes': [page['predecessor_sha256'][0]]}))
+            self.assertEqual(next(p for p in M.build_manifest(aliases=routes.SLUG_ALIASES)['pages']
+                                  if p['slug'] == page['slug'])['publication_status'], 'redacted')
+            site = routes.build_site(environ={'SEARCH_HYBRID': '0'})
+            self.assertEqual(site.suppression.redacted, {page['slug']})
+            S.activate(site)
+            client = app.test_client()
+            self.assertEqual(client.get(site.wiki.articles[page['slug']]['url']).status_code, 410)
+            self.assertEqual(client.get(f'/api/page/{page["slug"]}').status_code, 410)
+        finally:
+            X.RECORD = saved_record
+            S._floor['record'] = (0, frozenset())
+            S.activate(saved_site)
+            shutil.rmtree(d, True)
 
 
 class Served(unittest.TestCase):
@@ -238,7 +303,7 @@ class Floor(unittest.TestCase):
     def test_an_older_generation_is_served_under_the_floor(self):
         site = S.current()
         slug = sorted(site.wiki.articles)[0]
-        digest = site.suppression.sources[slug]
+        digest = X._own(site.suppression.sources[slug])
         S.raise_floor((3, frozenset([digest])))   # read from the blob before this generation was activated
         S.activate(site)
         now = S.current()

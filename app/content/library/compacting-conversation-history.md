@@ -2,7 +2,7 @@
 title: Compacting Conversation History
 summary: Recursive summarization of a conversation's older turns as it outgrows the context window: how many times a fact is summarized as a function of its age in tokens, where keeping recent turns helps or hurts, and the loss per pass that a bounded summary forces; what Multi-Session Chat, recursive summary memory and three long-conversation benchmarks found; and a recorded run that follows planted facts through repeated compaction with two small open models.
 tags: information retrieval, long context, conversation memory, compaction, recursive summarization, summarization, Multi-Session Chat, LoCoMo, context window, language models
-topic: long-context-and-context-management
+parent: long-context-and-context-management
 ---
 
 Compaction keeps a long conversation inside a context window by replacing its older turns with a summary. When the summary and the new turns fill the budget again, it summarizes the summary. So a fact said early is summarized many times. We prove that its number of passes is about its distance in tokens divided by the room each compaction frees. Keeping recent turns word for word helps facts younger than one such interval and hurts older ones. And a bounded summary fed a steady stream of facts must lose a share of them at every pass. In a recorded run of 30 synthetic conversations with a 1,024-token budget, Qwen3-4B's summaries kept half the planted facts when told to keep details. Truncation kept at most three in sixteen.

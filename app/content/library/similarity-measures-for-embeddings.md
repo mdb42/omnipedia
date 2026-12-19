@@ -2,7 +2,7 @@
 title: Similarity Measures for Embeddings
 summary: Dot product, cosine and Euclidean distance as ways of ranking dense vectors. What each measure is blind to, a proof that the three rank alike for every query exactly when all stored vectors have one length, which of them are distances, exact reductions that turn maximum inner product search, nearest neighbor search and cosine search into one another with what each reduction costs, and what normalizing a vector throws away, measured on 10,000 word vectors from the Brown corpus. Five worked problems carry out the rankings, both reductions and the converse construction by hand.
 tags: information retrieval, embeddings, cosine similarity, dot product, maximum inner product search, nearest neighbor search
-topic: text-embeddings-and-dense-retrieval
+parent: text-embeddings-and-dense-retrieval
 ---
 
 Dot product, cosine and Euclidean distance differ only in how they treat a stored vector's length: the dot product rewards it, the cosine ignores it, and distance penalizes it, since $\lvert \vec{q} - \vec{p} \rvert^2 = \lvert \vec{q} \rvert^2 + \lvert \vec{p} \rvert^2 - 2\, \vec{q} \cdot \vec{p}$. The three rank alike for every query exactly when all stored vectors have one length, proved here in both directions. Of the three only distance is a metric, but one appended coordinate turns maximum inner product search into nearest neighbor search exactly, at the cost of pushing all distances together for an approximate index. On 10,000 Brown-corpus word vectors of unequal length the measures share fewer than four of ten neighbors. Normalizing suits vectors trained to be compared by angle, not vectors trained by dot product.

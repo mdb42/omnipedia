@@ -2,7 +2,7 @@
 title: Early progress on accelerating drug development with Claude
 summary: An unreviewed summary of a Science blog post reporting six drug-development partnerships and Anthropic's own early programmes, in which Claude was applied across the pipeline from molecule design to manufacturing paperwork and trial planning, with most of the work still preclinical.
 tags: ai for science, drug development, partnerships, case studies, life sciences, unreviewed
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-27
 authors: Anthropic
 source: https://www.anthropic.com/research/early-progress-drug-development

@@ -2,7 +2,7 @@
 title: Nonlinear Activation Functions
 summary: The functions that neural network units apply to their weighted sums. The step, sigmoid, tanh, ReLU, leaky ReLU, GELU and softmax functions with their derivatives worked out; vanishing gradients derived from the chain rule and measured layer by layer in a ten-layer network on breast cancer data, where sigmoid units fail to learn at all; how Glorot and He initialization keep signals at a usable scale; dying ReLUs produced by a too-large learning rate; softmax computed stably with its Jacobian and the cross-entropy gradient; and which function to use where.
 tags: data science, neural networks, activation functions, sigmoid, ReLU, GELU, softmax, vanishing gradients
-topic: artificial-neural-networks
+parent: artificial-neural-networks
 ---
 
 This article defines the activation functions in common use with their derivatives: the step (no usable gradient), the sigmoid with $\sigma' = \sigma(1 - \sigma) \leq 0.25$, $\tanh(z) = 2\sigma(2z) - 1$, ReLU, leaky ReLU, $\operatorname{GELU}(z) = z\,\Phi(z)$ and the softmax, whose gradient under the cross-entropy is $\mathbf{p} - \mathbf{y}$. In a network with ten hidden layers of 64 units on 569 breast tumors (30 initializations, 50 epochs of SGD), sigmoid units shrink the gradient by about 3.9 per layer and learn nothing: training loss 0.6609, against 0.6603 for the base rate. Tanh with Glorot initialization and ReLU with He initialization reach 0.0020 and 0.0003, so the initialization must match the activation. At learning rate 1.0, a whole layer of dead units froze 5 of 30 three-layer ReLU networks; leaky ReLU prevented that but not divergence.

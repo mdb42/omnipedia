@@ -2,7 +2,7 @@
 title: Modifying LLM Beliefs with Synthetic Document Finetuning
 summary: Wang and colleagues (Anthropic, MATS, Scale AI) describe synthetic document finetuning (SDF), which trains a model on generated documents that treat a chosen claim as true, and measure belief in the claim with four prompting evaluations and truth probes; on Claude 3.5 Haiku and open models, SDF implants false recent events well and egregiously false facts only partly, beats putting the same claim in the system prompt for implausible facts, makes jailbroken models give false hazardous instructions in most responses, and in a toy honeypot was outdone by simply prompting the fact.
 tags: synthetic documents, synthetic document finetuning, belief editing, knowledge editing, unlearning, honeypots, model organisms, truth probes
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-24
 authors: Rowan Wang, Avery Griffin (MATS), Johannes Treutlein, Ethan Perez, Julian Michael (Scale AI), Fabien Roger, Sam Marks (Anthropic)
 source: https://alignment.anthropic.com/2025/modifying-beliefs-via-sdf/

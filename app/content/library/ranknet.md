@@ -2,7 +2,7 @@
 title: RankNet
 summary: The pairwise cross-entropy cost of Burges and colleagues, derived in full. The logistic model of a pair and the rule for combining pair probabilities, the cost for any target with its convexity and its bound on misordered pairs, the gradient, and a proof of the factorization into one lambda per document that turns a sum over pairs into a sum over documents. Two steps of training are traced on four Cranfield abstracts, the role of sigma is settled, and the method is run with a linear model and a two-layer net on Cranfield and LETOR's MQ2008, and used to learn this site's BM25F field weights from its own judgments. Worked problems on lambdas by hand, pair counts, tied labels and a BM25F gradient.
 tags: information retrieval, learning to rank, RankNet, pairwise ranking, gradient descent, neural networks
-topic: learning-to-rank-methods
+parent: learning-to-rank-methods
 ---
 
 RankNet models $P_{ij} = 1/(1 + e^{-\sigma(s_i - s_j)})$ and minimizes the cross entropy over pairs with different labels. The pair cost $\log(1 + e^{-\sigma(s_i - s_j)})$ is positive, convex in the scores and at least $\log 2$ for a misordered pair, so the total cost over $\log 2$ bounds the misordered pairs (the cost has no minimizer when a linear model can order every pair). The gradient factors into one $\lambda_a = \partial C/\partial s_a$ per document, so training costs one score gradient per document instead of two per pair. A linear RankNet edged BM25 on Cranfield (MAP 0.314 against 0.307) and scored nDCG@10 0.703 on MQ2008, where a two-layer net did worse (0.687). Learned BM25F field weights for this site fit held-out judgments slightly better, not significantly ($p = 0.18$).

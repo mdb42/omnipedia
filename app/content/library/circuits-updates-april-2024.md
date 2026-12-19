@@ -2,7 +2,7 @@
 title: Circuits Updates – April 2024
 summary: A collection of short notes from Anthropic's interpretability team, published a month before Scaling Monosemanticity. It reports compute scaling laws for sparse autoencoders, the revised SAE training recipe later used on Claude 3 Sonnet, an ablation test of whether models rely on SAE features, an attribution-based variant of dictionary learning, an essay on productive wrong theories, and commentary on four external papers.
 tags: interpretability, sparse autoencoders, dictionary learning, scaling laws, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2024-04-26
 authors: Chris Olah, Jack Lindsey, Tom Conerly, Adly Templeton et al. (Anthropic)
 source: https://transformer-circuits.pub/2024/april-update/index.html

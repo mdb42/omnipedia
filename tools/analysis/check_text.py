@@ -38,7 +38,7 @@ def main():
     for name, line, what in split:
         print(f'{name}:{line}: split inline math: {what}')
     rules = corpus.load_app_module('tree_rules', ROOT)
-    tree = rules.check_tree(ROOT, rules.code_aliases(), courses=rules.code_courses())
+    tree = rules.check_tree(ROOT, rules.code_aliases())
     for what in tree:
         print(f'tree: {what}')
     print(f'{len(pages)} pages: {len(control)} control characters, {len(split)} split formulas, '

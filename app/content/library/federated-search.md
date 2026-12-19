@@ -2,7 +2,7 @@
 title: Federated Search
 summary: Searching several engines that cannot be merged into one index. The three problems of describing each engine, selecting which to ask and merging what they return, with CORI and ReDDE as their papers define them, a proof that shared statistics make the merged list identical to a single index, the reason local idf misleads, the sampling variance behind ReDDE, and merging by weights, by normalization and by regression. An experiment splits Cranfield into ten engines and measures selection and merging against the single index. Worked problems compute a CORI belief, a ReDDE ranking and a merged list by hand.
 tags: information retrieval, federated search, distributed retrieval, resource selection, result merging
-topic: efficient-query-processing
+parent: efficient-query-processing
 ---
 
 Searching engines whose indexes cannot be merged is three problems: describing each engine, selecting which to ask, and merging what they return. This page proves that if every engine scores with the single index's statistics, merging their top-$k$ lists gives exactly the single index's top $k$. Without shared statistics, an engine's idf is off by the logarithm of the term's concentration in it, lowest where the query's subject lives. ReDDE's scaled sample count is unbiased, with hypergeometric variance. On Cranfield split by subject into ten BM25 engines (225 queries, 30 splits), three engines chosen by CORI from complete descriptions kept nDCG@10 at 0.364 against 0.368 for the single index. The best merge without shared statistics reached 0.316, and searching all ten engines made every such merge worse.

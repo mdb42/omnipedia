@@ -2,7 +2,7 @@
 title: Data Collection and Sampling
 summary: How the way data are gathered decides what they can say. Populations, frames and samples; observational studies against randomized experiments, with a treatment that does nothing made to look effective by self-selection; simple random, stratified, systematic and cluster sampling compared by simulation on NHANES adults; NHANES's four-stage design, why its unweighted hypertension prevalence is 54.7% while the weighted one reproduces the published 48.2%, and design-based standard errors by Taylor linearization and the jackknife over its 30 pseudo-PSUs; nonresponse, convenience samples and the 1936 Literary Digest poll.
 tags: data science, statistics, sampling, survey design, stratified sampling, cluster sampling, survey weights, design effect, Taylor linearization, jackknife, experiments, randomization, selection bias, nonresponse, NHANES
-topic: probability-and-statistics-in-practice
+parent: probability-and-statistics-in-practice
 ---
 
 How data were collected decides what they can describe, shown here on the 5,182 NHANES adults of 2017 to 2018 with a usable blood pressure. Their unweighted hypertension prevalence is 54.7%; the survey weights give 48.2%, the published national figure, with a design-based standard error of 0.0132 by Taylor linearization or the jackknife, a design effect of 3.62 and a 95% interval of 0.454 to 0.510. In samples of 300 drawn from these adults (30 seeds), the standard error was 0.0280 for simple random sampling, 0.0245 stratified by age and 0.0338 for 6 locations of 50 adults. A useless treatment chosen more often by older adults passed 99.6% of tests; under random assignment, 5%. A biased sample of 2,000 volunteers was less accurate than a random sample of 100.

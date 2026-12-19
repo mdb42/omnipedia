@@ -2,7 +2,7 @@
 title: Decomposing Language Models Into Understandable Components
 summary: Anthropic's short public summary of the Towards Monosemanticity paper, explaining why single neurons are hard to interpret, how dictionary learning breaks a 512-neuron layer into more than 4,000 interpretable features, and why the authors saw scaling the method up as mainly an engineering problem.
 tags: interpretability, dictionary learning, features, summary post
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-10-05
 authors: Anthropic (summary of Bricken, Templeton, Batson et al.)
 source: https://www.anthropic.com/research/decomposing-language-models-into-understandable-components

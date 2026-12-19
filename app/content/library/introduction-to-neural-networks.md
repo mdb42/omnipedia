@@ -2,7 +2,7 @@
 title: Introduction to Artificial Neural Networks
 summary: What an artificial neuron computes and how neurons are joined into networks. One neuron worked on two breast cancer measurements and shown to be logistic regression, the biological analogy and where it stops, the history from McCulloch and Pitts through Rosenblatt's perceptron to backpropagation and the deep learning revival, layers, weights and parameter counts, why hidden layers need a nonlinear activation, and a three-unit threshold network that computes XOR.
 tags: data science, neural networks, artificial neuron, perceptron, logistic regression, deep learning
-topic: artificial-neural-networks
+parent: artificial-neural-networks
 ---
 
 An artificial neuron computes $a = g(\mathbf{w}^{\mathsf{T}}\mathbf{x} + b)$. Whatever its activation $g$, it is a linear classifier with the hyperplane $\mathbf{w}^{\mathsf{T}}\mathbf{x} + b = 0$ as its boundary, and with a sigmoid $g$ and maximum likelihood weights it is exactly logistic regression. On two standardized measurements of the 569 Wisconsin breast tumors, mean radius and mean texture, the fitted neuron has weights 3.7220 and 0.9374 and bias −0.7076, and classifies 507 tumors correctly (89.1%, a training accuracy). Networks stack such units in layers, and a dense layer has $(n_{\text{in}} + 1)\,n_{\text{out}}$ parameters. Without a nonlinear activation, any number of layers collapses into one linear layer. Two hidden threshold units compute XOR, which no single neuron, and no layered network with one hidden unit, can.

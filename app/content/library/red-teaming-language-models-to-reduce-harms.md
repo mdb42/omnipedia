@@ -2,7 +2,7 @@
 title: Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned
 summary: Ganguli et al. had 324 crowdworkers try to draw harmful output from four kinds of Anthropic dialogue model at three sizes, released the 38,961 resulting attacks, and found that, scored by a preference model, RLHF models become harder to red team as they grow while the other model types show no trend with size; by the red teamers' own ratings, no type shows a clear size trend.
 tags: red teaming, crowdworkers, harmlessness, rlhf, datasets, scaling
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-08-22
 authors: Deep Ganguli et al.
 source: https://www.anthropic.com/research/red-teaming-language-models-to-reduce-harms-methods-scaling-behaviors-and-lessons-learned

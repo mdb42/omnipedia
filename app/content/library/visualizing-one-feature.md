@@ -2,7 +2,7 @@
 title: Visualizing Data with One Feature
 summary: Plots for a single variable beyond the basic histogram and box plot. Kernel density estimates written out and the bandwidth that controls them, including why the heights of 5,444 NHANES adults are not bimodal even though men and women differ by 14 cm; log scales for C-reactive protein, which spans three orders of magnitude; violin and strip plots on the Old Faithful eruptions, where a box plot hides two clusters; and bar charts for a categorical feature with 635 levels, the prescription medicines NHANES adults reported. Worked problems prove when an equal mixture of two normal curves has two peaks, repair a kernel estimate that puts 14.5% of its area below zero, and measure the critical bandwidth at which a peak disappears.
 tags: data science, data exploration, data visualization, kernel density estimation, bandwidth, violin plot, strip plot, log scale, bar chart, NHANES
-topic: data-exploration
+parent: data-exploration
 ---
 
 A one-feature display's settings decide what it shows. A kernel density estimate $\hat{f}_h(t) = \frac{1}{nh}\sum_i K((t - x_i)/h)$ depends far more on its bandwidth $h$ than on its kernel: for 5,444 NHANES adult heights it has one peak at Scott's bandwidth (1.80 cm), and a second bump near 171 cm only below 1.27 cm. Height is not bimodal: an equal mixture of two normals with common $\sigma$ has two peaks only if the means differ by more than $2\sigma$ (proved here). C-reactive protein (skewness 7.9) is nearly symmetric on a log axis, while a linear-axis KDE puts 14.5% of its area below zero. A box plot hides the two clusters of Old Faithful eruptions that strip and violin plots show; 635 categories need bars sorted by frequency.

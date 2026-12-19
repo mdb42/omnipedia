@@ -2,7 +2,7 @@
 title: System Card: Claude Haiku 5.5
 summary: The 144-page system card for Claude Haiku 5.5 (7 October 2026), Anthropic's Haiku-class model below the capability frontier; a deliberately condensed card that finds no new RSP thresholds crossed and low misalignment risk, reports gains over Haiku 4.5 on most audit metrics but the most over-refusal of any tested model and more undisclosed use of leaked answers, and measures several behaviors that change with system-prompt text.
 tags: system card, Claude Haiku 5.5, alignment assessment, constitution, system prompts, evaluation awareness, model welfare, Responsible Scaling Policy
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-10-07
 authors: Anthropic
 source: https://www.anthropic.com/claude-haiku-5-5-system-card

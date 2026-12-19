@@ -2,7 +2,7 @@
 title: Publicly Releasing CoT Faithfulness Evaluations
 summary: A one-sentence entry on Anthropic's Alignment Science Blog, added between late May and early June 2025, that releases the datasets used in "Reasoning Models Don't Always Say What They Think" through a Google Drive folder holding a README and an 11 MB archive; the entry has no post page and describes neither the files nor their terms.
 tags: chain of thought, faithfulness, datasets, evaluation, open release, announcement
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-04
 authors: Anthropic Alignment Science (no byline)
 source: https://drive.google.com/drive/folders/1l0pkcZxvFwMtczst_hhiCC44v-IiODlY

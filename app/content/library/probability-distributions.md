@@ -2,7 +2,7 @@
 title: Probability Distributions in SciPy
 summary: The named probability distributions as scipy.stats provides them, and how to use them on data. Frozen distribution objects and their methods (pmf, pdf, cdf, sf, ppf, isf, rvs, interval, stats); the loc and scale convention behind an exponential parameterized by its mean and a uniform(2, 5) that runs from 2 to 7; sf against 1 - cdf in the far tail; ppf for discrete distributions and the sf(k - 1) rule; t against normal tails; a normal model for 2,630 men's heights that matches the data to a few thousandths; prescription counts that a Poisson model misses by a factor of four at zero and a negative binomial fits; and fit() with a free location.
 tags: data science, probability, probability distributions, scipy, binomial distribution, normal distribution, t distribution, Poisson distribution, negative binomial, maximum likelihood, NHANES
-topic: probability-and-statistics-in-practice
+parent: probability-and-statistics-in-practice
 ---
 
 scipy.stats gives each named distribution as an object with the same methods, and this page documents the conventions that decide their answers. `sf(k)` is $P(X > k)$, so "at least $k$" is `sf(k - 1)`. `1 - norm.cdf(z)` returns exactly 0 from $z \approx 8.29$, while `norm.sf(8.5)` is $9.48 \times 10^{-18}$. `loc` and `scale` shift and stretch a standard form: `expon(scale=2)` has mean 2, and `uniform(2, 5)` runs from 2 to 7. `fit()` also estimates the location unless `floc` fixes it. On NHANES 2017 to 2018 data, a normal fitted to 2,630 men's heights matches the observed shares to a few thousandths. A Poisson model for 5,524 adults' prescription counts (mean 2.30, variance 9.46) puts 10% at zero against the observed 41%; a negative binomial puts 35%.

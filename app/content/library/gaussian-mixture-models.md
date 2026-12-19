@@ -2,7 +2,7 @@
 title: Gaussian Mixture Models
 summary: Soft clustering with multivariate normal components fitted by EM. The likelihood proved unbounded and exact EM steps proved never to reach the collapse; the covariance update; affine equivariance, which k-means lacks; k-means and Mahalanobis k-means as small-variance limits; label switching; the number of components by BIC. On 5,176 NHANES adults the best two-component fit splits by build, not by sex, from all 30 starts. Worked problems carry out one EM iteration, show k-means changing with the units, and compare two values of K by BIC.
 tags: statistics, multivariate statistics, mixture models, Gaussian mixture, EM algorithm, model-based clustering, soft clustering, k-means, label switching, unbounded likelihood, BIC, affine equivariance, NHANES, proofs
-topic: multivariate-statistics
+parent: multivariate-statistics
 ---
 
 A Gaussian mixture with free covariance matrices has an unbounded likelihood: a component collapsing onto one observation, or with full matrices onto a hyperplane, drives it to infinity. Exact EM steps never reach the collapse when the data do not lie in a hyperplane. The M step sets each covariance to the responsibility-weighted scatter divided by $N_k$. EM is equivariant under invertible affine maps, which k-means is not, with k-means as its small-variance limit. With an exchangeable prior every component has the same posterior. On NHANES height and weight of 5,176 adults, the best two-component fit, reached from all 30 starts, splits by build and agrees with sex for 54.5%. The sexes' own normals fit worse by 402.8 in log-likelihood, and BIC chooses five components.

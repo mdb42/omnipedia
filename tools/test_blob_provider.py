@@ -182,6 +182,29 @@ class SuppressionRecord(unittest.TestCase):
         rec = self.store.get('objects/' + pub['files']['app/content/suppressed.json'])[0]
         self.assertEqual(S.parse(rec), (1, {digest}))
 
+    def test_a_redaction_of_a_rewritten_pages_previous_text_is_refused(self):
+        """Codex review of #376: a redaction of a page's text before the structure commit, recorded after it, holds
+        through app/content/hash-predecessors.json in the publisher's gate, its recheck and unfixed_redactions."""
+        page = next((p for p in M.build_manifest()['pages'] if p.get('predecessor_sha256')), None)
+        if page is None:
+            self.skipTest('no rewritten page in this tree')
+        old = page['predecessor_sha256'][0]
+        BP.add_to_record(self.store, [old])
+        r = self.publisher()
+        self.assertEqual(r.returncode, 4, r.stderr[-1000:])
+        self.assertIn('redacted text', r.stderr)
+        self.assertIn(page['slug'], r.stderr)
+        self.assertIsNone(BP.read_pointer(self.store)[0])
+        publish = self.load_publish()
+        self.assertEqual(publish.unfixed_redactions(self.store), [(page['slug'], page['source_sha256'])])
+        pages = [(page['slug'], page['source_sha256'])]
+        self.assertEqual(publish.redacted((1, frozenset([old])), pages), [])   # without the predecessors: missed
+        pred = S.load_predecessors(ROOT)
+        self.assertEqual(publish.redacted((1, frozenset([old])), pages, pred), pages)
+        check = publish.recheck_record(self.store, (0, frozenset()), pages, COMMIT_A, pred)
+        with self.assertRaises(publish.RedactedMeanwhile):
+            check(None)
+
     def load_publish(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location('publish', ROOT / 'tools' / 'storage' / 'publish.py')
@@ -256,7 +279,7 @@ class SuppressionRecord(unittest.TestCase):
 
         def changed(tree, extra=()):
             files = real(tree, extra)
-            path = next(p for p in sorted(files) if p.startswith('app/content/wiki/'))
+            path = next(p for p in sorted(files) if p.startswith('app/content/library/'))
             files[path] += b'\nchanged after the manifest\n'
             return files
         err = io.StringIO()

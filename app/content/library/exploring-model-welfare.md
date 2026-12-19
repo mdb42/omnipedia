@@ -2,7 +2,7 @@
 title: Exploring model welfare
 summary: Anthropic's April 2025 announcement of a research program on model welfare, a short post plus a recorded conversation with researcher Kyle Fish; it states deep uncertainty about whether AI systems could have experiences that deserve moral consideration, names the directions the program will study (moral status, model preferences and signs of distress, low-cost interventions), and in the conversation Fish reports three informal estimates, from 0.15% to 15%, that Claude 3.7 Sonnet has some form of conscious awareness, which he describes as "still very uncertain".
 tags: model welfare, moral status, consciousness, model preferences, alignment, announcement
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-04-24
 authors: Anthropic
 source: https://www.anthropic.com/research/exploring-model-welfare

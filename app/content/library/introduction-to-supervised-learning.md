@@ -2,7 +2,7 @@
 title: Introduction to Supervised Learning
 summary: The setup shared by every method that learns from labeled examples. Inputs, outputs and the training set, regression and classification, the best possible predictions derived (the regression function under squared error and the Bayes classifier under 0-1 loss), the Bayes error rate computed for a simulated problem, two routes to approximating the ideal, Gaussian naive Bayes worked by hand on the wine data, flexibility against interpretability, and prediction against explanation. Worked problems on the shape of the naive Bayes boundary, what limits naive Bayes on the simulated problem, and the best straight line, computed exactly.
 tags: data science, supervised learning, classification, Bayes classifier, Bayes error rate, Naive Bayes, generative models
-topic: supervised-learning
+parent: supervised-learning
 ---
 
 The best prediction depends on the loss. Under squared error it is the regression function $f(x) = E(Y \mid X = x)$, with irreducible error $\operatorname{Var}(Y \mid X = x)$; under 0-1 loss it is the Bayes classifier $G(x) = \arg\max_j \Pr(Y = j \mid X = x)$, whose error rate $R^*$ is, for two classes, $\int \min\bigl(\pi_0 f_0(x), \pi_1 f_1(x)\bigr)\, dx$. On a simulated two-class mixture with $R^* = 0.1816$, mean test errors over 100 training sets of 200 are 0.1997 for 15-nearest neighbors, 0.2820 for Gaussian naive Bayes and 0.2928 for logistic regression; the best straight line reaches 0.2337. Naive Bayes is limited by one normal per input within a class, not by independence. Flexibility wins because the Bayes boundary bends; a near-linear boundary is not measured.

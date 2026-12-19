@@ -2,7 +2,7 @@
 title: Tracing Model Outputs to the Training Data
 summary: Anthropic's short public summary of the influence-functions paper by Grosse, Bae, Anil et al., explaining how influence functions estimate which training sequences contributed to a model's output, and reporting that influential sequences become more abstract and more cross-lingual with model size, that influence is spread over many sequences, and that it localizes to different layers.
 tags: influence functions, training data attribution, generalization, summary post
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-08-08
 authors: Anthropic (summary of Grosse, Bae, Anil et al.)
 source: https://www.anthropic.com/research/influence-functions

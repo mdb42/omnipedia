@@ -11,10 +11,21 @@ gate) and a startup refuses the generation, so an unreadable record never serves
 
 **Provenance.** What a page shows draws on its own source and on the source of every page whose title, slug or
 summary it shows: the pages it links to (link text, in the body, the search index and the passages), the pages that
-link to it (its backlinks), its topic ancestors (the breadcrumb, the API's `parent`) and its members (the pages naming
-it as their topic, listed on topic and collection pages and in the API). A page is **redacted** when its own hash is
+link to it (its backlinks), its ancestors (the breadcrumb, the API's `parent`) and its members (the pages naming
+it as their parent, listed on unit and collection pages and in the API). A page is **redacted** when its own hash is
 suppressed (answered 410) and **withheld** when its provenance includes a suppressed hash: answered 503 until a clean
 generation is active.
+
+**Predecessors.** A mechanical rewrite of many pages (the tree migration's structure commit) changes their source
+hashes without changing what they say. `app/content/hash-predecessors.json` maps each rewritten page's new hash to its
+hash before the rewrite:
+
+    {"format": 1, "predecessors": {"<new sha256>": "<previous sha256>", ...}}
+
+A page's **identities** are its own hash and its chain of predecessors; it is redacted when any of them is suppressed,
+so a redaction of the text as it stood before the rewrite (recorded after the rewrite was made) still holds. An
+ordinary edit records no predecessor: a fix commit that changes the text ends the redaction, as before. No file, no
+predecessors; an unreadable file raises (fail closed).
 
 **Conservative mode.** While any page of the active generation is redacted or withheld, everything assembled from many
 pages (search, the search index, bibliography, browse, listings, course and home pages, the sitemap, llms.txt and
@@ -26,6 +37,7 @@ from pathlib import Path
 
 FORMAT = 1
 RECORD = Path(__file__).resolve().parent / 'content' / 'suppressed.json'
+PREDECESSORS = 'app/content/hash-predecessors.json'   # relative to a tree's root
 ALWAYS_SERVED = ('/api/version', '/robots933456.txt', '/robots.txt', '/contact', '/privacy', '/openapi.json')
 PAGE_PREFIXES = ('/wiki/', '/library/', '/research/', '/api/page/')
 
@@ -38,8 +50,8 @@ class Suppression:
         for name, value in (('version', version), ('hashes', frozenset(hashes)), ('redacted', frozenset(redacted)),
                             ('withheld', frozenset(withheld))):
             object.__setattr__(self, name, value)
-        # slug -> source hash of every page of the generation, so a newer record can be applied without a rebuild
-        # (reapply); None for a test build.
+        # slug -> source hash, or its identities (own hash first), of every page of the generation, so a newer
+        # record can be applied without a rebuild (reapply); None for a test build.
         object.__setattr__(self, 'sources', None if sources is None else dict(sources))
 
     def __setattr__(self, name, value):
@@ -96,6 +108,58 @@ def parse(data, label='the suppression record'):
     return rec['version'], frozenset(rec['hashes'])
 
 
+def _is_hash(h):
+    return isinstance(h, str) and len(h) == 64 and all(c in '0123456789abcdef' for c in h)
+
+
+def parse_predecessors(data, label='the hash predecessors'):
+    """{new hash: previous hash} from the file's bytes (None: no file, no predecessors); raises ValueError if
+    malformed."""
+    if data is None:
+        return {}
+    try:
+        rec = json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as e:
+        raise ValueError(f'{label} cannot be read: {e}') from e
+    pred = rec.get('predecessors') if isinstance(rec, dict) and rec.get('format') == FORMAT else None
+    if not (isinstance(pred, dict) and all(_is_hash(k) and _is_hash(v) and k != v for k, v in pred.items())):
+        raise ValueError(f'{label} is malformed (format 1: predecessors as new hash -> previous hash)')
+    return dict(pred)
+
+
+def load_predecessors(root):
+    """The predecessors of the tree at `root` ({} without the file); raises ValueError if unreadable."""
+    path = Path(root) / PREDECESSORS
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        if path.is_symlink():   # a link to nothing is not absence: fail closed
+            raise ValueError(f'{path} is a link to a missing file') from None
+        return {}
+    except OSError as e:
+        raise ValueError(f'{path} cannot be read: {e}') from e
+    return parse_predecessors(data, str(path))
+
+
+def identities(digest, predecessors):
+    """A source hash and its chain of predecessors (a cycle ends the chain)."""
+    out = [digest]
+    while out[-1] in predecessors and predecessors[out[-1]] not in out:
+        out.append(predecessors[out[-1]])
+    return frozenset(out)
+
+
+def _ids(h):
+    """A page's identities as given: one hash, or several (its own first, then its predecessors';
+    app/manifest.py, page_identities)."""
+    return frozenset([h]) if isinstance(h, str) else frozenset(h)
+
+
+def _own(h):
+    """A page's own source hash, from its identities as given (`_ids`)."""
+    return h if isinstance(h, str) else h[0]
+
+
 def to_bytes(record):
     """A record's file (sorted hashes, so equal records are equal bytes)."""
     version, hashes = record
@@ -137,24 +201,25 @@ def neighbours(articles):
             if t in articles and t != s:
                 out[s].add(t)        # its link text
                 out[t].add(s)        # the target's backlinks
-        topic, seen = a.get('topic'), {s}
-        if topic in articles and topic != s:
-            out[topic].add(s)        # the topic lists its members
-        while topic in articles and topic not in seen:
-            out[s].add(topic)        # the breadcrumb and the API's parent
-            seen.add(topic)
-            topic = articles[topic].get('topic')
+        parent, seen = a.get('parent'), {s}
+        if parent in articles and parent != s:
+            out[parent].add(s)       # the parent lists its members
+        while parent in articles and parent not in seen:
+            out[s].add(parent)       # the breadcrumb and the API's parent
+            seen.add(parent)
+            parent = articles[parent].get('parent')
     return out
 
 
 def provenance(articles, hashes):
-    """slug -> the source hashes it draws on: its own and its neighbours'. hashes: slug -> sha256 for every page
-    (a page without one would escape suppression, so it raises)."""
+    """slug -> the source hashes it draws on: its own and its neighbours'. hashes: slug -> sha256, or the set of a
+    page's identities (its hash and its predecessors), for every page (a page without one would escape suppression,
+    so it raises)."""
     missing = set(articles) - set(hashes)
     if missing:
         raise ValueError(f'suppression: no source hash for {sorted(missing)[:5]}')
     near = neighbours(articles)
-    return {s: frozenset({hashes[s]} | {hashes[t] for t in near[s]}) for s in articles}
+    return {s: frozenset(_ids(hashes[s]).union(*(_ids(hashes[t]) for t in near[s]))) for s in articles}
 
 
 def apply(record, articles, hashes):
@@ -164,7 +229,7 @@ def apply(record, articles, hashes):
     sources = {s: hashes[s] for s in articles}
     if not suppressed:
         return Suppression(version, sources=sources)
-    redacted = {s for s in articles if hashes[s] in suppressed}
+    redacted = {s for s in articles if _ids(hashes[s]) & suppressed}
     withheld = {s for s, drawn in prov.items() if drawn & suppressed}
     return Suppression(version, suppressed, redacted, withheld - redacted, sources=sources)
 

@@ -2,7 +2,7 @@
 title: Abstractive Red-Teaming of Language Model Character
 summary: Rahn, Qi and colleagues (Anthropic Fellows, MATS, Anthropic) search for natural-language categories of ordinary user queries, rather than single prompts, that make a model violate a twelve-principle character specification derived from Claude's 2023 constitution; two search algorithms, one using reinforcement learning on a category generator and one using iterative LLM synthesis, find higher-scoring categories than random sampling on four target models, and qualitative runs on seven models surface failures such as sexist joke course names from Claude Sonnet 4 and felony business ideas from Claude Opus 4.1 in response to innocuous requests.
 tags: red teaming, character, character specification, automated evaluation, reward models, constitution
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-03-27
 authors: Nate Rahn, Allison Qi et al. (Anthropic Fellows Program, MATS Program, Anthropic)
 source: https://alignment.anthropic.com/2026/abstractive-red-teaming/

@@ -2,7 +2,7 @@
 title: Toy Models of Superposition
 summary: Elhage et al. train small ReLU networks on synthetic sparse data and show that they store more features than they have dimensions (superposition), that whether they do so changes abruptly with feature sparsity and importance, that the stored features form regular geometric arrangements, and that a network can compute while in superposition; they argue this is the main obstacle to reading features off neurons.
 tags: interpretability, superposition, features, polysemanticity, toy models
-topic: anthropic-research
+parent: anthropic-research
 date: 2022-09-14
 authors: Nelson Elhage, Tristan Hume, Catherine Olsson, Nicholas Schiefer et al. (Anthropic and Harvard)
 source: https://transformer-circuits.pub/2022/toy_model/index.html

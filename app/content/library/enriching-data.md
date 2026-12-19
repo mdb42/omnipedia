@@ -2,7 +2,7 @@
 title: Enriching Data
 summary: Adding information to a dataset, and checking that it arrived intact. Joins in pandas with how, validate and indicator; what each join type keeps; a join on a non-unique key that turns 2,808 rows into 12 million; enriching weekly death counts with Census populations to get state death rates, checked against the published national rate; stacking two NHANES cycles whose columns were renamed and recoded between releases; and derived features, with the bin-edge trap in pd.cut. The SQL side of joins is in the SQL topic.
 tags: data science, data wrangling, joins, merge, concatenation, record linkage, feature engineering, binning, pandas, NHANES, Census, mortality
-topic: data-wrangling
+parent: data-wrangling
 ---
 
 Enriching adds information by joining, stacking or deriving, and its failures raise no errors, so each step needs a check. In pandas, `validate` and `indicator=True` expose bad keys: joining 2,808 weekly death counts to a Census file with 4,644 rows per state yields 12,315,888 rows, predictable beforehand as $\sum_k n_L(k)\,n_R(k)$. Joined correctly to Vintage 2019 populations, the NCHS counts give a 2019 United States crude death rate of 867.0 per 100,000 against the published 869.7; the MMWR year's dates explain all but 483 of the 8,881 missing deaths. State rates run from 602.9 (Utah) to 1,273.2 (West Virginia), largely by age. Stacked NHANES cycles need harmonizing where columns were recoded, and `pd.cut` silently drops values on a right-closed lowest edge (144 adults aged 18).

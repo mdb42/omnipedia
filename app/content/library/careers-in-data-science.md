@@ -2,7 +2,7 @@
 title: Careers in Data Science
 summary: The jobs that make up data science and what each involves, as an orientation to the collection. Where the title "data scientist" came from; data engineers, analysts, data scientists, machine learning engineers and statisticians placed along the stages of a project, with the articles that teach each role's core skills; official U.S. Bureau of Labor Statistics figures for data scientists and related occupations (employment in 2025, median pay in May 2025, projections for 2025 to 2035), what such projections mean and why they change; and the skills that the sources agree on.
 tags: data science, careers, data scientist, data engineer, data analyst, machine learning engineer, statistician, Bureau of Labor Statistics, Occupational Outlook Handbook
-topic: introduction-to-data-science
+parent: introduction-to-data-science
 ---
 
 Data science work divides into five overlapping roles along a project's stages: data engineers build pipelines and stores, analysts describe and chart, data scientists frame questions and fit and evaluate models, machine learning engineers deploy and monitor them, and statisticians design studies and methods. In the U.S. Bureau of Labor Statistics *Occupational Outlook Handbook* (2025–35 edition, read 23 November 2026), data scientists held 275,600 jobs in 2025, earned a median 120,230 dollars in May 2025, and are projected to grow 35% by 2035, with 24,800 openings a year, 61.5% from turnover. Across four editions the projected percentage stays at 34 to 36% while the base-year count rose 12 to 21% between editions. The sources agree on computing, data preparation, modeling, domain knowledge and communication.

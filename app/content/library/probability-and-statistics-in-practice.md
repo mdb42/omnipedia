@@ -3,7 +3,7 @@ title: Probability and Statistics in Practice
 summary: The applied probability and statistics unit of the Data Science collection, worked in Python on NHANES 2017-2018 adults. How data are collected and what the collection decides, from randomization to NHANES's weighted, clustered design; numerical summaries in pandas and the defaults that change them; probability as shares of a table and as simulation; the named distributions in scipy and how to check them against data; and confidence intervals, tests and multiple testing, checked against a population whose answers are known. The theory is proved in the Statistics collection, which these pages link for every result they use.
 tags: data science, statistics, probability, sampling, survey design, descriptive statistics, probability distributions, statistical inference, hypothesis testing, confidence intervals, scipy, statsmodels, pandas, NHANES
 type: topic
-topic: data-science
+parent: data-science
 ---
 
 This unit of the [[data-science|Data Science]] collection is the applied introduction to probability and statistics: what each tool computes, the library defaults that change its answer, and simulations that check a method against a population whose answers are known. It is the working layer. The definitions and proofs live in the Applied Statistics course pages and the [[statistics|Statistics]] collection, and every article names the exact page and result it relies on rather than proving it again.

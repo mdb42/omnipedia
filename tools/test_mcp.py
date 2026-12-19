@@ -11,7 +11,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from app import app, mcp, ratelimit  # noqa: E402
-from app.routes import COURSES, guide, wiki  # noqa: E402
+from app import assistant  # noqa: E402
+from app.routes import COURSE_COLLECTIONS, guide, wiki  # noqa: E402
 
 client = app.test_client()
 _ids = iter(range(1, 10 ** 9))
@@ -185,8 +186,9 @@ class Tools(unittest.TestCase):
             res = call(name, **args)
             self.assertTrue(res['isError'], name)
             self.assertNotIn('structuredContent', res)
-        moved = call('fetch', id='abstract-algebra')
-        self.assertIn('mth-532', moved['content'][0]['text'])
+        renamed = call('fetch', id='applied-statistics')   # an old slug reads its page
+        self.assertFalse(renamed.get('isError'))
+        self.assertIn('/library/statistics', renamed['content'][0]['text'])
 
     def test_bibliography(self):
         works = ok('find_works', query='manning information retrieval')
@@ -201,33 +203,45 @@ class Browse(unittest.TestCase):
 
     def test_top_level(self):
         out = ok('browse')
-        self.assertEqual([c['slug'] for c in out['courses']], [c['slug'] for c in COURSES])
-        self.assertIn('statistics', [c['slug'] for c in out['collections']])
+        self.assertNotIn('courses', out)
+        slugs = [c['slug'] for c in out['collections']]
+        self.assertEqual(slugs, [c['slug'] for c in assistant.collections(wiki)])
+        self.assertIn('statistics', slugs)
+        hidden = [c for c in out['collections'] if not c['listed']]
+        self.assertEqual([c['slug'] for c in hidden], ['about-this-site'])
         self.assertEqual(ok('browse', slug='site'), out)
 
-    def test_courses_in_order(self):
-        for c in COURSES:
+    def test_old_course_slugs_browse_their_collection(self):
+        for course, collection in COURSE_COLLECTIONS.items():
+            out = ok('browse', slug=course)
+            if collection is None:
+                self.assertEqual(out['kind'], 'site')
+            else:
+                self.assertEqual((out['kind'], out['slug']), ('collection', collection), course)
+        self.assertEqual(ok('browse', slug='applied-statistics')['slug'], 'statistics')
+
+    def test_collection_lists_its_units_in_order(self):
+        for c in assistant.collections(wiki):
             out = ok('browse', slug=c['slug'])
-            outline = [s for s, _, _ in guide.outlines[c['slug']]]
-            self.assertEqual([t['slug'] for t in out['topics']][:len(outline)], outline, c['slug'])
-            for t in out['topics']:
-                self.assertEqual(t['written'], wiki.get(t['slug']) is not None, t['slug'])
-        mth645 = ok('browse', slug='mth-645')
-        self.assertGreaterEqual(len(guide.outlines['mth-645']), 10)
-        self.assertTrue(all(t['written'] for t in mth645['topics']))
+            self.assertEqual({p['slug'] for p in out['pages']},
+                             {a['slug'] for a in wiki.all() if a['parent'] == c['slug']}, c['slug'])
+            self.assertTrue(all(s not in wiki.articles for s in out['planned']))
+        ir = [p['slug'] for p in ok('browse', slug='information-retrieval')['pages'] if p['type'] == 'topic']
+        self.assertLess(ir.index('text-processing-and-indexing'), ir.index('boolean-retrieval'))   # the outline's order
+        stats = ok('browse', slug='statistics')
+        self.assertGreaterEqual(len([p for p in stats['pages'] if p['type'] == 'topic']), 10)
 
     def test_every_page_is_reachable(self):
-        """Every topic page is listed by a course or its parent, and every page filed under a topic is listed
-        by it: browsing from the top reaches the whole site."""
-        seen, todo = set(), ['site'] + [c['slug'] for c in COURSES]
+        """Every page is listed by its parent: browsing from the top reaches the whole site."""
+        seen, todo = set(), ['site']
         while todo:
             out = guide.browse(todo.pop())
-            for item in out.get('collections', []) + out.get('topics', []) + out.get('pages', []):
+            for item in out.get('collections', []) + out.get('pages', []):
                 if item.get('url') and item['slug'] not in seen:
                     seen.add(item['slug'])
                     if wiki.get(item['slug'])['type'] == 'topic':
                         todo.append(item['slug'])
-        missed = [a['slug'] for a in wiki.all() if (a['topic'] or a['type'] == 'topic') and a['slug'] not in seen]
+        missed = [a['slug'] for a in wiki.all() if a['slug'] not in seen]
         self.assertEqual(missed, [])
 
     def test_unit_order_follows_the_topic_page(self):
@@ -255,8 +269,15 @@ class Api(unittest.TestCase):
         self.assertEqual(sec['heading'], wiki.get('pagerank')['passages'][1]['heading'])
         self.assertEqual(client.get('/api/page/pagerank?section=999').status_code, 404)
         self.assertEqual(client.get('/api/browse').get_json()['kind'], 'site')
-        self.assertEqual(client.get('/api/browse/csc-790').get_json()['kind'], 'course')
+        self.assertEqual(client.get('/api/browse/csc-790').get_json()['kind'], 'collection')
         self.assertEqual(client.get('/api/browse/nope').status_code, 404)
+        # The twelve applied units come first on statistics, in the course text's order (owner, 2026-12-18).
+        self.assertEqual([p['slug'] for p in client.get('/api/browse/statistics').get_json()['pages'][:12]],
+                         ['describing-data', 'rates-and-standardization', 'probability',
+                          'screening-and-diagnostic-tests', 'theoretical-probability-distributions',
+                          'sampling-distributions', 'confidence-intervals', 'hypothesis-testing',
+                          'comparison-of-two-means', 'analysis-of-variance', 'nonparametric-methods',
+                          'inference-on-proportions'])
         paths = client.get('/openapi.json').get_json()['paths']
         self.assertIn('/api/browse/{slug}', paths)
         full = client.get('/api/page/pagerank?max_chars=2000').get_json()
@@ -267,7 +288,7 @@ class Api(unittest.TestCase):
         schemas = client.get('/openapi.json').get_json()['components']['schemas']
         self.assertEqual(schemas['Page']['properties']['review'], {'$ref': '#/components/schemas/Review'})
         self.assertEqual(set(schemas['Review']['properties']), set(full['review'] or schemas['Review']['properties']))
-        html = client.get('/wiki/pagerank').get_data(as_text=True)
+        html = client.get('/library/pagerank').get_data(as_text=True)
         self.assertEqual(html.count('class="review-status"'), 1 if full['review'] else 0)
 
 
@@ -297,7 +318,7 @@ class RateLimit(unittest.TestCase):
         self.assertEqual(r.status_code, 429)
         self.assertEqual(client.get('/api/browse', headers={'X-Forwarded-For': '198.51.100.7'}).status_code, 200)
         self.assertEqual(client.get('/api/version', headers=headers).status_code, 200)   # the deploy check
-        self.assertEqual(client.get('/wiki/pagerank', headers=headers).status_code, 200)  # pages are not limited
+        self.assertEqual(client.get('/library/pagerank', headers=headers).status_code, 200)  # pages are not limited
 
     def test_client_address(self):
         with app.test_request_context(headers={'X-Forwarded-For': '[2001:db8::1]:443, 10.0.0.1'}):

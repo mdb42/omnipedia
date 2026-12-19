@@ -2,7 +2,7 @@
 title: Introduction to Regression
 summary: What regression is for and the vocabulary every regression method shares. Inputs and outputs, describing a scatter plot by direction, form and strength, Anscombe's quartet, the model as a function plus error, predictions and residuals, comparing a model with the mean, and why predictions outside the data are unreliable, worked on a diabetes study of 442 patients.
 tags: data science, regression, statistics, residuals, extrapolation
-topic: regression-in-practice
+parent: regression-in-practice
 ---
 
 A regression models a numerical outcome as a function of inputs plus error, $Y = f(X) + \varepsilon$, and uses the estimate $\hat{f}$ to describe the dependence or predict new cases. For 442 diabetes patients (Efron et al., 2004), the least-squares line $\widehat{\text{progression}} = -117.77 + 10.233 \times \text{BMI}$ ($r = +0.586$) removes 34.4% of the squared error of predicting the mean, 152.1, for everyone, and its residuals (observed minus predicted) average 51.8 in absolute value. Summaries alone can mislead: Anscombe's four datasets share a correlation of 0.816 and the line $\hat{y} = 3.00 + 0.500\,x$, yet only one is described well by it, so plot first. A fitted model is supported only inside the range of its inputs, and of their combinations; beyond that it extrapolates. Observational data describe comparisons between cases, not causes.

@@ -24,16 +24,10 @@
             <a class="nav-brand" href="{{ url_for('index') }}">omnipedia.tech</a>
             {% if request.endpoint not in ('index', 'search') %}
             <form class="search-form nav-search" action="{{ url_for('search') }}" method="get" role="search">
-                <input class="search-input" type="search" name="q" placeholder="Search" aria-label="Search the wiki" autocomplete="off">
+                <input class="search-input" type="search" name="q" placeholder="Search" aria-label="Search the site" autocomplete="off">
             </form>
             {% endif %}
             <ul class="nav-links">
-                <li>
-                    <a href="{{ url_for('academics') }}"
-                       class="{{ 'active' if request.endpoint in ('academics', 'course', 'wiki_article') }}">
-                        Academics
-                    </a>
-                </li>
                 <li>
                     <a href="{{ url_for('library') }}"
                        class="{{ 'active' if request.endpoint in ('library', 'library_article') }}">

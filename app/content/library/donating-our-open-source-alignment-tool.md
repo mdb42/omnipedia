@@ -2,7 +2,7 @@
 title: Donating our open-source alignment tool
 summary: A short May 2026 announcement that Anthropic has released Petri 3.0, with a separable auditor and target, a realism add-on called Dish and integration with Bloom, and has handed Petri's development to the evaluation nonprofit Meridian Labs so that the tool is independent of any AI lab; a companion Meridian Labs post adds that Bloom moved too and that Dish is a research preview, and neither post measures Dish's effect.
 tags: petri, evaluation, automated auditing, open source, evaluation awareness, governance
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-05-07
 authors: Anthropic
 source: https://www.anthropic.com/research/donating-open-source-petri

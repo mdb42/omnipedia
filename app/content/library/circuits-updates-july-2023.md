@@ -2,7 +2,7 @@
 title: Circuits Updates – July 2023
 summary: The second Circuits Update from Anthropic's interpretability team, published 18 July 2023, with three short items: a follow-up reporting that the puzzling intermediate regime of the memorization toy model was an optimization artifact, with a sharp transition near 500,000 samples and clustered memorization below it; a list of safety-relevant targets for mechanistic interpretability; and a two-head algorithm that casts doubt on the May 2023 example of attention head superposition.
 tags: interpretability, superposition, memorization, toy models, attention heads, safety-relevant features, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2023-07-18
 authors: Adam Jermyn, Chris Olah, Tom Henighan, Tom Conerly (Anthropic)
 source: https://transformer-circuits.pub/2023/july-update/index.html

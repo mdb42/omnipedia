@@ -3,7 +3,7 @@ title: Long Context and Context Management
 summary: A unit on the context window as a store of information for a language model. When a long window can replace retrieval and what each costs per query; how to measure what a model actually uses from a long context, beyond the needle-in-a-haystack test; compressing retrieved passages before they are read; and compacting a conversation's history as it outgrows the window. The key-value cache that makes a long context affordable to reuse is treated in the language models collection. Each article says what it proves, what it cites and what its experiment measured.
 tags: information retrieval, long context, context window, retrieval-augmented generation, lost in the middle, needle in a haystack, RULER, prompt compression, conversation memory, summarization, language models
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 A language model can be given information in two ways besides training: retrieve a few passages and put them in the prompt, or put a great deal of text in the prompt and let the model find what it needs. Context windows have grown from a few thousand tokens to hundreds of thousands and more, so the second way is now possible for collections that once needed a search engine. This unit asks when it is the better way, how to tell how much of a long context a model really uses, and how to keep the context small when it is not.

@@ -3,7 +3,7 @@ title: Efficient Query Processing
 summary: A unit on what a search engine does to answer quickly and stay small. Answering a ranked query without scoring every posting, with MaxScore, WAND and block-max indexes proved safe; storing postings in block codes and in Elias–Fano; updating an index without rebuilding it; caching results and postings; and searching several engines that cannot be merged. Each result that can be derived is derived, and each method is measured on Reuters-21578, Cranfield or this site's own index.
 tags: information retrieval, query processing, indexing, compression, caching
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 The course built an inverted index, compressed it with two simple codes, ranked with it, and surveyed how engines are scaled. This unit takes the engine's side of those subjects to full depth. Its question is always the same. The answer is already defined, by a ranking function over an index. How little work, how little memory and how little rebuilding does it take to produce that answer, and what exactly is given up when a shortcut is taken? Each article answers for one part of the engine.

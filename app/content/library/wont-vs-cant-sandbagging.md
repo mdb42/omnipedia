@@ -2,7 +2,7 @@
 title: Won't vs. Can't: Sandbagging-like Behavior from Claude Models
 summary: Witten and Benton report cherry-picked prompt pairs in which Claude 3 Sonnet says it cannot draw ASCII art of negatively connoted subjects while saying it can for positive ones and Claude 3.5 Haiku "searches GitHub" for pleasant topics but denies it can search for unpleasant ones, and an anecdote in which an early computer-use Claude 3.5 Sonnet denied internet access it had; the post makes no claim about frequency and presents the cases as a live, observable form of sandbagging and of unfaithful explanation.
 tags: sandbagging, capability elicitation, unfaithful explanations, refusals, self-knowledge, anecdotes
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-02-12
 authors: Zack Witten and Joe Benton
 source: https://alignment.anthropic.com/2025/wont-vs-cant/

@@ -2,7 +2,7 @@
 title: Multiple Linear Regression
 summary: Regression with several inputs at once. The model in matrix form and the normal equations derived, what "holding the others constant" means and the exact identity that links simple and multiple slopes, adjusted R squared, indicator variables and one-hot encoding, collinearity and variance inflation, interactions, polynomial terms, and overfitting measured by cross-validation, worked on a diabetes study.
 tags: data science, regression, least squares, interactions, polynomial regression, overfitting
-topic: regression-in-practice
+parent: regression-in-practice
 ---
 
 With several inputs, the least-squares coefficients solve the normal equations $X^{\mathsf{T}}X\mathbf{b} = X^{\mathsf{T}}\mathbf{y}$, and each describes the difference in prediction between cases that differ by one unit in that input and match on the others. A simple slope equals the multiple slope plus each omitted input's coefficient times its slope on the included input. For 442 diabetes patients the BMI slope is 10.23 alone and 6.50 with blood pressure and S5, while $R^2$ rises from 0.344 to 0.480. Collinearity multiplies a coefficient's variance by $\mathrm{VIF}_j = 1/(1 - R_j^2)$, 59.2 for S1. Interactions and polynomial terms keep the model linear in its coefficients, but flexibility overfits: in ten-fold cross-validation the ten-input cubic (285 columns) scores $R^2 = -14.8$, against 0.484 for the linear model.

@@ -43,7 +43,7 @@ class FakeSite:
 def edited_copy(directory, slug_marker):
     """This working tree's content in `directory`, one page edited; returns (files, manifest, slug)."""
     files = BP.tree_files(REPO)
-    page = next(p for p in sorted(files) if p.startswith('app/content/wiki/') and p.endswith('.md'))
+    page = next(p for p in sorted(files) if p.startswith('app/content/library/') and p.endswith('.md'))
     files[page] = files[page] + f'\n\n{slug_marker}\n'.encode()   # a paragraph at the end (CRLF or LF alike)
     for path, data in files.items():
         out = Path(directory) / path
@@ -370,7 +370,7 @@ class SuppressionPoll(unittest.TestCase):
     def test_a_newer_record_is_applied_at_once(self):
         arts = self.site.wiki.articles
         slug = next(s for s in sorted(arts) if arts[s]['links'])
-        digest = self.site.suppression.sources[slug]
+        digest = S_._own(self.site.suppression.sources[slug])
         self.assertEqual(self.poll(), 'none')
         BP.add_to_record(self.store, [digest])
         self.assertEqual(self.poll(), 'applied')
@@ -391,9 +391,9 @@ class SuppressionPoll(unittest.TestCase):
         arts = self.site.wiki.articles
         a, b = sorted(arts)[:2]
         # The site serves (2, {a}) from its mirror; the blob holds (2, {b}): same version, another hash.
-        self.site_mod.raise_floor((2, frozenset([self.site.suppression.sources[a]])))
+        self.site_mod.raise_floor((2, frozenset([S_._own(self.site.suppression.sources[a])])))
         self.site_mod.activate(self.site)
-        self.store.put(BP.RECORD, S_.to_bytes((2, frozenset([self.site.suppression.sources[b]]))))
+        self.store.put(BP.RECORD, S_.to_bytes((2, frozenset([S_._own(self.site.suppression.sources[b])]))))
         self.assertEqual(self.poll(), 'applied')
         sup = self.site_mod.current().suppression
         self.assertEqual((sup.version, sup.redacted), (2, {a, b}))   # no invented version
@@ -429,11 +429,11 @@ t = time.time()
 from app import app, reconcile
 from app.site import current
 c = app.test_client()
-before = '{marker}' in c.get('/wiki/{slug}').get_data(as_text=True)
+before = '{marker}' in c.get('/library/{slug}').get_data(as_text=True)
 while time.time() - t < 900 and (current().identities['content_state'] != '{ptr["content_state"]}'
                                  or reconcile.state['status'] != 'current'):   # activated, then reported
     time.sleep(1)
-r = c.get('/wiki/{slug}')
+r = c.get('/library/{slug}')
 v = c.get('/api/version').get_json()
 print('RESULT ' + json.dumps({{'before': before, 'after': '{marker}' in r.get_data(as_text=True),
       'status': r.status_code, 'content_state': v['content_state'], 'store': v['store']['status']}}))

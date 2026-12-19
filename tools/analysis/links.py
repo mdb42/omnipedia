@@ -2,11 +2,11 @@
 
 The graph is directed, page -> page, from the rendered [[links]] (see the
 corpus model). Entry points are the pages a reader reaches without following
-an article link: every topic page (linked from a course outline or listed on
-/library) and every page the templates link by slug.
+an article link: every topic page (a collection on /library, or a unit listed on
+its collection) and every page the templates link by slug.
 
-Groups for the cross-section summary are the course a page belongs to (its
-own `course:` or its topic page's), 'library', or 'wiki (no course)'.
+Groups for the cross-collection summary are the collection a page belongs to
+(the root its `parent:` chain reaches), or '(no collection)'.
 """
 from collections import Counter, defaultdict, deque
 
@@ -68,23 +68,23 @@ def analyze(corpus):
     members = defaultdict(list)
     bad_topic = []
     for s, p in pages.items():
-        if p['type'] == 'topic' or not p['topic']:
+        if p['type'] == 'topic' or not p['parent']:
             continue
-        if p['topic'] not in topics:
-            bad_topic.append({'page': s, 'topic': p['topic'],
-                              'problem': 'no such page' if p['topic'] not in pages else 'not a topic page'})
+        if p['parent'] not in topics:
+            bad_topic.append({'page': s, 'topic': p['parent'],
+                              'problem': 'no such page' if p['parent'] not in pages else 'not a topic page'})
         else:
-            members[p['topic']].append(s)
-    no_topic = sorted(s for s, p in pages.items() if p['type'] != 'topic' and not p['topic'])
+            members[p['parent']].append(s)
+    no_topic = sorted(s for s, p in pages.items() if p['type'] != 'topic' and not p['parent'])
     topic_report = []
     for t, tp in sorted(topics.items()):
         # "Listed" means in the page's curated list (first link of a list item), not a prose mention.
         listed = set(tp['list_links'])
         not_listed = sorted(set(members[t]) - listed)
-        other = sorted((s, pages[s]['topic']) for s in listed
-                       if s in pages and pages[s]['type'] != 'topic' and pages[s]['topic'] != t)
+        other = sorted((s, pages[s]['parent']) for s in listed
+                       if s in pages and pages[s]['type'] != 'topic' and pages[s]['parent'] != t)
         topic_report.append({
-            'topic': t, 'section': tp['section'], 'course': tp['course'],
+            'topic': t, 'section': tp['section'], 'collection': tp['collection'],
             'articles': len(members[t]), 'listed': len(listed & set(members[t])),
             'planned': tp['planned_links'],
             'not_listed': not_listed,
@@ -162,18 +162,18 @@ def markdown_report(d):
     L += [f'- {x}' for x in extra] or ['- none']
     L += ['', '## Dead ends', ''] + [f'- {x}' for x in d['dead_ends']] + ['']
     L += ['## Topic pages', '',
-          '"Listed" counts articles naming this topic (`topic:`) that appear in the page\'s curated list '
+          '"Listed" counts articles naming this topic (`parent:`) that appear in the page\'s curated list '
           '(the first link of a list item); prose mentions do not count.', '',
-          '| Topic | Section/course | Articles | Listed | Planned | Not listed (* linked in prose) |',
+          '| Topic | Collection | Articles | Listed | Planned | Not listed (* linked in prose) |',
           '|---|---|---:|---:|---:|---|']
     for t in d['topics']:
         nl = ', '.join(s + ('*' if s in t['not_listed_but_linked'] else '') for s in t['not_listed'])
-        L.append(f"| {t['topic']} | {t['course'] or t['section']} | {t['articles']} | {t['listed']} | "
+        L.append(f"| {t['topic']} | {t['collection'] or ''} | {t['articles']} | {t['listed']} | "
                  f"{len(t['planned'])} | {nl} |")
     other = [(t['topic'], x) for t in d['topics'] for x in t['listed_from_other_topics']]
-    L += ['', '### Articles in a topic page\'s list whose `topic:` is another page', '',
+    L += ['', '### Articles in a topic page\'s list whose `parent:` is another page', '',
           'Sometimes deliberate (an article shared by two units); otherwise the article\'s topic or the list is wrong.', '']
-    L += [f"- {t} lists {x['page']} (topic: {x['its_topic'] or 'none'})" for t, x in other] or ['- none']
+    L += [f"- {t} lists {x['page']} (parent: {x['its_topic'] or 'none'})" for t, x in other] or ['- none']
     if d['bad_topic'] or d['no_topic']:
         L += ['', '### Topic problems', '']
         L += [f"- {x['page']}: topic {x['topic']} ({x['problem']})" for x in d['bad_topic']]

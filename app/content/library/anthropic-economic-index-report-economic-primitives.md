@@ -2,7 +2,7 @@
 title: Anthropic Economic Index report: Economic primitives
 summary: The fourth Anthropic Economic Index report samples one million Claude.ai conversations and one million first-party API transcripts from November 2025, adds five "economic primitives" (task complexity, human and AI skills, use case, AI autonomy and task success) classified by Claude, and uses them to study geographic adoption, real-world task horizons, success-weighted job coverage, the skill content of covered tasks, and a revised productivity estimate that falls from 1.8 to 1.2 (Claude.ai) or 1.0 (API) percentage points a year once task success is factored in.
 tags: economic index, deployment data, labor markets, productivity, task success, AI autonomy, privacy-preserving analysis, economic research
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-01-15
 authors: Ruth Appel, Maxim Massenkoff, Peter McCrory et al. (Anthropic)
 source: https://www.anthropic.com/research/anthropic-economic-index-january-2026-report

@@ -2,7 +2,7 @@
 title: Building strong safety evaluations
 summary: An Anthropic Engineering post of recommendations for building, running and reporting AI safety evaluations, drawing on psychology's replication reforms and on Anthropic's system cards; it describes Anthropic's multi-turn evaluation tool, recommends construct-specific rubrics, grader checks against human labels, preregistration and full reporting of uncertainty, and illustrates them with system-card numbers, among them a 34-point gap between the API and claude.ai configurations for Claude Fable 5.1.
 tags: evaluation, safety evaluations, methodology, LLM graders, statistics, system prompts, Engineering
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-11-13
 authors: Ruth Appel, Evan Frondorf, Jeremy Hadfield, Rebecca Hiscott, Kamya Jagadish, Shayne Longpre, Madeleine Tucker and Brett Wittmershaus (Anthropic)
 source: https://www.anthropic.com/research/building-strong-safety-evaluations

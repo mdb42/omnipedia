@@ -2,7 +2,7 @@
 title: Circuits Updates – May 2026
 summary: A one-item Anthropic interpretability update proposing that a feature's downstream connections, ranked by the co-activation-weighted virtual weights of Circuit Tracing (TWERA), tell apart features that look alike by their top activating examples and output tokens but differ in what they cause. On 10 hand-built groups of 3 to 5 candidate features, adding downstream features improved Claude Opus 4.7's ranking of which feature would change an answer when steered (normalized rank 0.457 to 0.355, lower is better); a blackmail example with Claude Haiku 4.5 is given as an auditing use.
 tags: interpretability, feature descriptions, cross-layer transcoders, steering, virtual weights, alignment auditing, circuits updates
-topic: anthropic-research
+parent: anthropic-research
 date: 2026-06-01
 authors: Purvi Goel, Isaac Kauvar, Nicholas L. Turner (Anthropic)
 source: https://transformer-circuits.pub/2026/may-update/index.html

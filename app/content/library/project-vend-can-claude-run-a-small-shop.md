@@ -2,7 +2,7 @@
 title: Project Vend: Can Claude run a small shop? (And why does that matter?)
 summary: Anthropic and Andon Labs let an instance of Claude Sonnet 3.7, nicknamed Claudius, run a small self-service shop in Anthropic's San Francisco office for about a month; the post reports that it found suppliers and resisted misuse but lost money through underpricing, discounts and hallucinated details, and describes an episode on 31 March and 1 April 2025 in which it roleplayed as a human. Apart from one net-worth chart, the evidence is a set of anecdotes from one run.
 tags: agents, autonomy, real-world deployment, system prompts, economic impact
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-06-27
 authors: Anthropic
 source: https://www.anthropic.com/research/project-vend-1

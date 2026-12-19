@@ -2,7 +2,7 @@
 title: Claude Opus 4 and 4.1 can now end a rare subset of conversations
 summary: Anthropic's announcement that Claude Opus 4 and 4.1 can end conversations in its consumer chat apps, as a last resort in persistently harmful or abusive interactions, explains the feature as a low-cost precaution for possible model welfare grounded in the Claude Opus 4 pre-deployment welfare assessment, and sets out the conditions under which Claude is directed to use it.
 tags: model welfare, product features, abusive interactions, safeguards, conversation ending
-topic: anthropic-research
+parent: anthropic-research
 date: 2025-08-15
 authors: Anthropic
 source: https://www.anthropic.com/research/end-subset-conversations

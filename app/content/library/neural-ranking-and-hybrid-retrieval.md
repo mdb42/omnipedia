@@ -3,7 +3,7 @@ title: Neural Ranking and Hybrid Retrieval
 summary: A unit on ranking a short list precisely with a model that reads the query and the passage together, the designs that lie between that and one vector per passage, and the combination of lexical and learned retrieval into one result list. Cross-encoder re-ranking, multi-stage pipelines and their ceilings, late interaction, learned sparse retrieval, rank fusion, hybrid retrieval, and diversification of the final list. Each article says what it proves, what it cites and what its experiment measured.
 tags: information retrieval, neural ranking, re-ranking, cross-encoder, hybrid retrieval, rank fusion, diversification
 type: topic
-topic: information-retrieval
+parent: information-retrieval
 ---
 
 The [[text-embeddings-and-dense-retrieval|first unit]] of this collection built a retriever that compares meanings: every passage becomes one vector ahead of time, and a query is answered by the nearest vectors. That design is fast because the query and the passage never meet; each is encoded alone. This unit is about what happens when they do meet. A **cross-encoder** reads the query and a passage as one input, so that each word of the query can be compared with each word of the passage at every layer of the network. It ranks more precisely and costs a full pass of the network for every pair, which confines it to re-ordering a short list that something cheaper has retrieved. Most of the unit follows from that trade.

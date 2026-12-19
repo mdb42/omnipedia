@@ -72,15 +72,17 @@ def warehouse_snapshot(head, record=None, skip=False):
         return out.read_bytes()
 
 
-def redacted(record, pages):
+def redacted(record, pages, predecessors=None):
     """[(slug, source hash)] of the pages (slug, source hash) whose text the suppression record (version, hashes)
-    redacts. A page without a valid hash raises ValueError: an unreadable page is never taken as unredacted."""
+    redacts: their own hash or one of its predecessors (the tree's hash-predecessors.json, app/suppression.py) is in
+    it. A page without a valid hash raises ValueError: an unreadable page is never taken as unredacted."""
     from app import blob_provider as BP
+    from app import suppression
     out = []
     for slug, digest in pages:
         if not (isinstance(digest, str) and BP.DIGEST.fullmatch(digest)):
             raise ValueError(f'page {slug!r} has no source hash (unreadable?)')
-        if digest in record[1]:
+        if suppression.identities(digest, predecessors or {}) & record[1]:
             out.append((slug, digest))
     return out
 
@@ -126,14 +128,15 @@ def unfixed_redactions(store=None, root=ROOT):
     mechanically (release 3's migration, docs/design/tree-migration.md) refuses while this returns anything: an edit
     would change the hash the redaction is keyed on, and the text would no longer be suppressed. Raises when a record
     or a page cannot be read."""
-    return redacted(current_record(store, root), page_hashes(root))
+    from app import suppression
+    return redacted(current_record(store, root), page_hashes(root), suppression.load_predecessors(root))
 
 
 class RedactedMeanwhile(Exception):
     """A page of the publication was redacted while the run was publishing it."""
 
 
-def recheck_record(store, record, pages, head):
+def recheck_record(store, record, pages, head, predecessors=None):
     """before_pointer for BP.publish: read the blob record again just before the pointer moves (redactions are recorded
     independently, by tools/redact.py or the redact workflow) and stop if it now redacts a page being published, unless
     the commit is the pointer's own (published again so the record reaches its manifest)."""
@@ -142,7 +145,7 @@ def recheck_record(store, record, pages, head):
         from app import suppression
         blob, _ = BP.read_record(store)
         now = suppression.cover(record, blob) if blob is not None else record
-        held = redacted(now, pages)
+        held = redacted(now, pages, predecessors)
         if held and (ptr is None or ptr['git_commit'] != head):
             raise RedactedMeanwhile([slug for slug, _ in held][:10])
     return check
@@ -184,7 +187,7 @@ def main(argv=None):
         print('publish: cannot count the history (a shallow checkout?)', file=sys.stderr)
         return 2
     from app import tree_rules
-    tree_problems = tree_rules.check_tree(ROOT, slug_aliases(), courses=tree_rules.code_courses())   # before any write
+    tree_problems = tree_rules.check_tree(ROOT, slug_aliases())   # before any write
     if tree_problems:
         for line in tree_problems:
             print(f'publish: refused: tree: {line}', file=sys.stderr)
@@ -233,7 +236,9 @@ def main(argv=None):
         return 5
     pages = [(slug, digest) for _, slug, digest in pages]
     try:
-        held = redacted(record, pages)
+        # The rewritten pages' previous hashes, as uploaded (a redaction of the text before a rewrite still holds).
+        predecessors = suppression.parse_predecessors(files.get(suppression.PREDECESSORS), suppression.PREDECESSORS)
+        held = redacted(record, pages, predecessors)
     except ValueError as e:
         print(f'publish: refused: {e}', file=sys.stderr)
         return 4
@@ -261,7 +266,8 @@ def main(argv=None):
     for attempt in range(5):
         try:
             outcome = BP.publish(store, files, man, head, is_ancestor=is_ancestor, commit_depth=int(depth),
-                                 warehouse=warehouse, before_pointer=recheck_record(store, record, pages, head))
+                                 warehouse=warehouse, before_pointer=recheck_record(store, record, pages, head,
+                                                                              predecessors))
             print(f'publish: {outcome}')
             if missing and outcome != 'newer':
                 print('publish: published without a warehouse snapshot; the next run tries again', file=sys.stderr)
