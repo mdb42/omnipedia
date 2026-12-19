@@ -22,7 +22,7 @@ Azure resource was read or written.
 | Rendering | pass: identical on 889 of 891 pages; the 2 differences are the allowlisted collection pages |
 | Search | pass: the target's rank is unchanged on all 257 evaluation queries, lexical and full (hybrid) |
 | Reviews and history | pass: review status identical on every page; revision counts and dates differ only by the migration commits, and are identical once `.mechanical-commits` lists them (trial) |
-| Provenance | pass: 4 redacted pages (a collection, a unit, an article, a moved page) answer 410, the 78 pages that show them 503, assembled pages 503, before and after a generation swap; in the warehouse, the redacted collection page's text was refused and scrubbed (the four-page load was still waiting on SQL Server when this was written, see Provenance) |
+| Provenance | pass: 4 redacted pages (a collection, a unit, an article, a moved page) answer 410, the 78 pages that show them 503, assembled pages 503, before and after a generation swap; in the warehouse all four pages' text refused and their rows scrubbed |
 
 ## Rollout
 
@@ -151,14 +151,14 @@ unrelated page (`k-means`) is edited, so the site's own build and the published 
   URL 301): 12 × 410, 234 × 503, 1,626 × 200, 813 × 301; `/`, `/library`, search, `/api/search`, `/api/browse`, the
   sitemap, llms.txt, the bibliography, `/stats`, the search index and `POST /mcp` all 503.
 - After reconciliation activated the published state (the `k-means` edit served): the same, 0 failures.
-- Warehouse: a load of the new tree by `load.py` with the store's record (`STORE_DIR`, load key suffix ` s1`) refused
-  the redacted text: "1 redacted pages: their text refused"; page text, 2 sections, 2 passages, 10 links and 5 tags
-  scrubbed. That load ran with the first attempt's record, in which only `abstract-algebra` (the collection; its file
-  has LF endings) matched (see "Found during the run"); the load with the corrected four-hash record was still waiting
-  for a memory grant from SQL Server Express when this was written (the machine had under 1 GB of memory free and
-  SQL Server's target memory had fallen to 12 MB), and was left to finish rather than killed mid-load. The redaction
-  path itself (`without_redacted`, `SCRUB`) is the one `tools/db/test_snapshot.py` and `test_load.py` cover; the
-  migration does not change it.
+- Warehouse: loads of the new tree by `load.py` with the store's record (`STORE_DIR`, load key suffix ` s1`). The
+  first ran with the first attempt's record, in which only `abstract-algebra` (the collection; its file has LF
+  endings) matched (see "Found during the run"): its text was refused and its rows scrubbed. The second, with the
+  corrected four-hash record, refused the other three ("4 redacted pages: their text refused") and scrubbed their
+  sections, passages, links, tags, citations and the works nothing else cites (8 works retired). Afterwards all four
+  page rows are blanked (word count 0, placeholder title, no sections, passages, links or citations) with their
+  revision history kept, and an unredacted neighbour (`k-means`) is intact. (The second load took 52 minutes: SQL
+  Server Express waited for memory while the machine had under 1 GB free.)
 
 ## Found during the run
 
