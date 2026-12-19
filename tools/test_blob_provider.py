@@ -532,10 +532,15 @@ class FromTheRepository(unittest.TestCase):
                 M.for_tree(self.tree)
         finally:
             page.write_bytes(saved)
-        for rel in ('docs/review-ledger.tsv', 'app/content/bibliography/overrides.json', 'app/content/pages.lock.json'):
+        # The list of mechanical commits is published with the tree and checked like the other content files.
+        self.assertIn('app/content/.mechanical-commits', self.pub['files'])
+        self.assertTrue((self.tree / 'app/content/.mechanical-commits').is_file())
+        for rel in ('docs/review-ledger.tsv', 'app/content/bibliography/overrides.json', 'app/content/pages.lock.json',
+                    'app/content/.mechanical-commits'):
             f = self.tree / rel
             saved = f.read_bytes()
             f.write_bytes(saved.replace(b'a', b'b', 1) if rel.endswith('.tsv') else
+                          saved + b'f' * 40 + b'\n' if rel.endswith('.mechanical-commits') else
                           json.dumps({**json.loads(saved), 'tampered': True}).encode()
                           if not rel.endswith('pages.lock.json') else saved.replace(b'"uid": "', b'"uid": "x', 1))
             try:
