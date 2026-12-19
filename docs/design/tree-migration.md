@@ -122,7 +122,7 @@ instead of the tags, which stay in the frontmatter; cards keep their own height.
 directly, units, or both, and a unit may hold units (tested on a fixture tree in `tools/test_tree_depth.py`). The
 `language-models` collection page, never published, was removed: `language-models-from-scratch` is Data Science's last
 unit until the planned Artificial Intelligence collection takes it, and its lock entry was dropped
-(`update_page_lock.py --forget`). The edited pages have predecessor entries like the rest.
+(`update_page_lock.py --forget`). The edited pages have predecessor entries like the rest. (2026-12-19, after release 3: Data Science was split by subject and the walkthrough is a unit of the new Artificial Intelligence collection; the edits fall outside the verified range and need no predecessor entries.)
 
 **Operating the merge (release 3).** The warehouse keeps no commit-depth watermark (Codex, #376, finding 3): while old
 and new workers overlap, a redaction raises the suppression version, and an old worker, refused the new snapshot, may
