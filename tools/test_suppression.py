@@ -141,6 +141,21 @@ class Provenance(unittest.TestCase):
                 X.parse_predecessors(bad)
         self.assertEqual(X.parse_predecessors(None), {})
 
+    def test_an_unreadable_map_fails_closed(self):
+        """Codex recheck of #376 (#4): only a missing file is no map; the manifest never reads an unreadable one as
+        absent."""
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / 'app' / 'content' / 'library').mkdir(parents=True)
+        (root / 'app' / 'content' / 'library' / 'x.md').write_text('---\ntitle: X\n---\nText.\n')
+        self.assertEqual(X.load_predecessors(root), {})
+        self.assertEqual(M.build_manifest(root=root, suppression_record=(0, frozenset()))['pages'][0]['slug'], 'x')
+        (root / X.PREDECESSORS).mkdir()   # present but unreadable as a file
+        with self.assertRaises(ValueError):
+            X.load_predecessors(root)
+        with self.assertRaises(ValueError):
+            M.build_manifest(root=root, suppression_record=(0, frozenset()))
+
     def test_a_page_without_a_hash_raises(self):
         with self.assertRaises(ValueError):
             X.apply((0, frozenset()), self.ARTS, {s: H[s] for s in 'abcd'})

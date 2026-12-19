@@ -292,6 +292,40 @@ class RoundTrip(unittest.TestCase):
                 load.load(None, r.root, 'HEAD', quiet=True)
             self.assertEqual([k['predecessors'] for k in calls], [{new: old}, {new: old}])
 
+    def test_a_commit_without_the_map_is_refused_through_the_deployed_map(self):
+        """Codex recheck of #376 (#3): a historical compatibility-2 commit (the structure commit itself) or an older
+        snapshot carries no map; the load unites the deployed tree's, so the old hash's redaction still holds."""
+        r = T.base_repo()
+        self.addCleanup(r.close)
+        path = r.root / 'app' / 'content' / 'wiki' / 'alpha.md'
+        old = hashlib.sha256(path.read_bytes()).hexdigest()
+        r.write('alpha', T.ALPHA, summary='First.', tags='x, Y, y', parent='topic-page', order='3')
+        new = hashlib.sha256(path.read_bytes()).hexdigest()
+        r.commit('Structure only, before the map existed')
+        head, rows = load.build_snapshot(r.root, 'HEAD', say=lambda *a: None)
+        self.assertNotIn('hash_predecessors', head)
+        with mock.patch.object(WL, 'deployed_predecessors', lambda: {new: old}):
+            self.assertEqual(WL.refusal_set({old}, None), {old, new})
+            self.assertEqual(WL.refusal_set({old}, {'d' * 64: new}), {old, new, 'd' * 64})   # through both maps
+            cols = WL._STAGE_COLUMNS['stage.page']
+            uid = next(x[0] for x in rows['stage.page'] if x[cols.index('slug')] == 'alpha')
+            with tempfile.TemporaryDirectory() as d:
+                rec, out = Path(d) / 'suppressed.json', Path(d) / 'snap.json.gz'
+                rec.write_text('{"format": 1, "version": 1, "hashes": ["' + old + '"]}')
+                env = {k: v for k, v in os.environ.items() if k not in ('STORE_SAS_URL', 'STORE_DIR')}
+                with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(load.main(['--repo', str(r.root), '--snapshot', str(out),
+                                                '--suppressed', str(rec)]), 0)
+                snap = WL.read_snapshot(out)[1]
+            self.assertEqual(next(x for x in snap['stage.page'] if x[0] == uid)[cols.index('title')],
+                             WL.REDACTED_TITLE)
+        with mock.patch.object(WL, 'deployed_predecessors', lambda: {}):
+            self.assertEqual(WL.refusal_set({old}, None), {old})
+        # The deployed map is this checkout's file, read strictly.
+        deployed = WL.deployed_predecessors()
+        self.assertEqual(len(deployed), len(json.loads((REPO / 'app' / 'content' / 'hash-predecessors.json')
+                                                       .read_text(encoding='utf-8'))['predecessors']))
+
     def test_an_explicit_store_is_read_even_with_store_off(self):
         """Codex review of #376 (#1): STORE=off with STORE_DIR set reads the blob record, never the mirror alone."""
         BP = load._app_module('blob_provider')[0]

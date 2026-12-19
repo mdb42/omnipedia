@@ -1005,6 +1005,32 @@ def with_successors(suppressed, predecessors):
     return frozenset(out)
 
 
+def deployed_predecessors():
+    """The predecessors of the tree this code was deployed with (app/content/hash-predecessors.json beside it; {}
+    without the file; unreadable raises LoadError). A historical commit or an older snapshot may lack the map, or hold
+    less of it: the load unites both (`refusal_set`), so a redaction of a pre-migration text is never bypassed."""
+    from . import suppression
+    try:
+        return suppression.load_predecessors(Path(__file__).resolve().parent.parent)
+    except ValueError as e:
+        raise LoadError(str(e)) from None
+
+
+def refusal_set(suppressed, predecessors=None):
+    """The hashes a load refuses and scrubs: the suppressed ones and their successors under the snapshot's (or
+    commit's) map and the deployed tree's, followed through both until nothing is added."""
+    maps = [{str(k).lower(): str(v).lower() for k, v in m.items()}
+            for m in (predecessors or {}, deployed_predecessors()) if m]
+    out = frozenset(str(h).lower() for h in suppressed)
+    while True:
+        grown = out
+        for m in maps:
+            grown = with_successors(grown, m)
+        if grown == out:
+            return out
+        out = grown
+
+
 def without_redacted(rows, suppressed):
     """(rows without the text of pages whose content_sha256 is in `suppressed` (hex), their page_uids). The works
     only those pages cite leave with their citations (`stage.work*`), so APPLY retires them (and `SCRUB` blanks
@@ -1147,7 +1173,8 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         mechanical=None, predecessors=None):
     """Load one commit; call with the lock held (`applock`). source() gives the rows (`tables`) and may raise.
     suppressed: hashes whose pages' text is refused (`without_redacted`), with their successors under the commit's
-    `predecessors` ({new: previous}; `with_successors`), so both a page's old and new text are refused and scrubbed.
+    `predecessors` ({new: previous}) and the deployed tree's map (`refusal_set`), so both a page's old and new text
+    are refused and scrubbed.
     mechanical: the commit ids whose revisions are marked mechanical (every other revision is unmarked); None leaves
     the marks as they are.
     Returns the meta.[load] row as a dict; raises (after recording the failure)."""
@@ -1167,8 +1194,7 @@ def run(eng, sha, parser_version, source, allow_mass_retire=False, fail_hook=Non
         suppressed = frozenset(str(h).lower() for h in suppressed)
         for h in suppressed:
             bytes.fromhex(h)   # a malformed hash fails the load before anything is written
-        suppressed = with_successors(suppressed, {str(k).lower(): str(v).lower()
-                                                  for k, v in (predecessors or {}).items()})
+        suppressed = refusal_set(suppressed, predecessors)
         rows, gone = without_redacted(source(), suppressed)
         if gone:
             say(f'  {len(gone)} redacted pages: their text refused')

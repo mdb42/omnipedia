@@ -133,6 +133,8 @@ def load_predecessors(root):
     try:
         data = path.read_bytes()
     except FileNotFoundError:
+        if path.is_symlink():   # a link to nothing is not absence: fail closed
+            raise ValueError(f'{path} is a link to a missing file') from None
         return {}
     except OSError as e:
         raise ValueError(f'{path} cannot be read: {e}') from e

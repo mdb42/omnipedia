@@ -138,6 +138,11 @@ jobs:
         run: python tools/test_reconcile.py
       - name: Tree rule tests (the tree validator's rules on small trees; this tree passes)
         run: python tools/test_tree_rules.py
+      - name: Hash predecessors cover the tree migration
+        # Every page changed between main before the migration and the last commit that changed
+        # app/content/hash-predecessors.json reaches its old hash through the map (tools/migrate_tree.py).
+        # Later ordinary edits are outside that range and never fail it.
+        run: python tools/migrate_tree.py --verify-predecessors
 
       - name: Crawler tests (robots.txt rules, sitemap.xml complete and valid, llms.txt, bulk export built locally, never uploaded)
         run: python tools/test_crawlers.py

@@ -166,11 +166,14 @@ def source_hash(data):
 
 
 def write_predecessors(pairs, root=None):
-    """Add {new hash: previous hash} to the tree's app/content/hash-predecessors.json (kept entries stay); returns
-    the number added."""
+    """Add {new hash: previous hash} to the tree's app/content/hash-predecessors.json; returns the number added. An
+    entry already there stays; one that names a different predecessor for the same hash is refused (Refused)."""
     from app import suppression
     path = Path(root or ROOT) / suppression.PREDECESSORS
-    have = suppression.parse_predecessors(path.read_bytes() if path.exists() else None, str(path))
+    have = suppression.load_predecessors(Path(root or ROOT))
+    clash = sorted(k for k, v in pairs.items() if k in have and have[k] != v)
+    if clash:
+        raise Refused(f'{len(clash)} hashes already have a different predecessor ({clash[0][:12]}...)')
     added = {k: v for k, v in pairs.items() if k != v and k not in have}
     have.update(added)
     body = {'format': 1, 'predecessors': dict(sorted(have.items()))}
@@ -178,25 +181,66 @@ def write_predecessors(pairs, root=None):
     return len(added)
 
 
-def predecessors_between(before, after, root=None):
-    """{hash at AFTER: hash at BEFORE} of every page whose text differs between the two commits (a page in
-    app/content/library/ at AFTER, found at BEFORE in library/ or wiki/)."""
-    root = Path(root or ROOT)
+def _git(root, *args):
+    """git's output; any failure (an unknown commit, a read error) raises Refused, never reads as an absent page."""
+    r = subprocess.run(['git', *args], cwd=root, capture_output=True)
+    if r.returncode:
+        raise Refused(f'git {" ".join(args[:2])} failed: {r.stderr.decode(errors="replace").strip()[:200]}')
+    return r.stdout
 
-    def show(commit, path):
-        r = subprocess.run(['git', 'show', f'{commit}:{path}'], cwd=root, capture_output=True)
-        return r.stdout if r.returncode == 0 else None
-    names = subprocess.run(['git', 'ls-tree', '--name-only', after, '--', 'app/content/library/'], cwd=root,
-                           check=True, capture_output=True).stdout.decode().split()
-    out = {}
-    for path in names:
-        if not path.endswith('.md'):
-            continue
-        new = show(after, path)
-        old = show(before, path) or show(before, path.replace('/library/', '/wiki/'))
-        if new is not None and old is not None and source_hash(new) != source_hash(old):
-            out[source_hash(new)] = source_hash(old)
-    return out
+
+def page_hashes_at(commit, root=None):
+    """{slug: source hash} of every page at a commit (app/content/library/ or wiki/; library first)."""
+    root = Path(root or ROOT)
+    sha = _git(root, 'rev-parse', '--verify', f'{commit}^{{commit}}').decode().strip()
+    blobs = {}
+    for section in ('wiki', 'library'):   # library last: it wins
+        for line in _git(root, 'ls-tree', sha, '--', f'app/content/{section}/').decode().splitlines():
+            meta, path = line.split('\t', 1)
+            if path.endswith('.md') and meta.split()[1] == 'blob':
+                blobs[Path(path).stem] = meta.split()[2]
+    r = subprocess.run(['git', 'cat-file', '--batch'], cwd=root, capture_output=True,
+                       input=''.join(f'{b}\n' for b in blobs.values()).encode())
+    if r.returncode:
+        raise Refused(f'git cat-file failed: {r.stderr.decode(errors="replace").strip()[:200]}')
+    data, at, content = r.stdout, 0, {}
+    for _ in blobs:
+        end = data.index(b'\n', at)
+        head = data[at:end].decode().split()
+        if len(head) != 3 or head[1] != 'blob':
+            raise Refused(f'git cat-file: {" ".join(head)}')
+        oid, size = head[0], head[2]
+        content[oid] = data[end + 1:end + 1 + int(size)]
+        at = end + 2 + int(size)
+    return {slug: source_hash(content[b]) for slug, b in blobs.items()}
+
+
+def predecessors_between(before, after, root=None):
+    """{hash at AFTER: hash at BEFORE} of every page whose text differs between the two commits (a page at AFTER
+    found at BEFORE in library/ or wiki/). An unknown commit or a git failure raises Refused."""
+    old, new = page_hashes_at(before, root), page_hashes_at(after, root)
+    return {h: old[s] for s, h in new.items() if s in old and old[s] != h}
+
+
+# The last commit before the tree migration (main before #376). Every page whose text differs between it and the
+# last commit that changed the map must reach its hash there through the map (`verify_predecessors`, run in CI).
+MIGRATION_BASE = '65cd3650'
+
+
+def verify_predecessors(before=MIGRATION_BASE, after=None, root=None):
+    """Problems: pages whose hash at AFTER (default: the last commit that changed the map) differs from their hash at
+    BEFORE while the working tree's map does not lead back to it. Pages new since BEFORE are listed apart."""
+    from app import suppression
+    root = Path(root or ROOT)
+    if after is None:
+        after = _git(root, 'log', '-1', '--format=%H', '--', suppression.PREDECESSORS).decode().strip()
+        if not after:
+            return [], []
+    pred = suppression.load_predecessors(root)
+    old, new = page_hashes_at(before, root), page_hashes_at(after, root)
+    missing = sorted(s for s, h in new.items() if s in old and old[s] != h
+                     and old[s] not in suppression.identities(h, pred))
+    return missing, sorted(set(new) - set(old))
 
 
 def refuse_first():
@@ -310,11 +354,25 @@ def main(argv=None):
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--predecessors', nargs=2, metavar=('BEFORE', 'AFTER'),
                     help='only record the predecessors of the pages rewritten between two commits')
+    ap.add_argument('--verify-predecessors', nargs='*', metavar='COMMIT',
+                    help=f'check the map covers every page changed between BEFORE (default {MIGRATION_BASE}) and AFTER '
+                         '(default: the last commit that changed the map)')
     args = ap.parse_args(argv)
-    if args.predecessors:
-        n = write_predecessors(predecessors_between(*args.predecessors))
-        print(f'migrate_tree: {n} predecessors recorded in app/content/hash-predecessors.json')
-        return
+    try:
+        if args.predecessors:
+            n = write_predecessors(predecessors_between(*args.predecessors))
+            print(f'migrate_tree: {n} predecessors recorded in app/content/hash-predecessors.json')
+            return
+        if args.verify_predecessors is not None:
+            missing, added = verify_predecessors(*args.verify_predecessors[:2])
+            for s in missing[:20]:
+                print(f'  no path back to its hash before the migration: {s}')
+            print(f'migrate_tree: {len(missing)} pages without predecessors; {len(added)} new pages ({", ".join(added)})')
+            if missing:
+                sys.exit(1)
+            return
+    except Refused as e:
+        sys.exit(f'migrate_tree: refused: {e}')
     try:
         refuse_first()
         changes = plan()

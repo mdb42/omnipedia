@@ -113,8 +113,8 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
     suppression_version, suppressed = (suppression_record if suppression_record is not None else
                                        _suppression.load(_suppression.record_path(None if root == ROOT else root)))
     # A rewritten page's previous hashes (app/suppression.py, Predecessors): a redaction of any of them holds.
-    predecessors = _suppression.parse_predecessors(_bytes(root / _suppression.PREDECESSORS),
-                                                   _suppression.PREDECESSORS)
+    # Read strictly: only a missing file is no map; an unreadable one raises (fail closed).
+    predecessors = _suppression.load_predecessors(root)
     pages, routes = [], {}
     for section, slug, path in page_sources(root):
         uid = (lock.get(slug) or {}).get('uid')

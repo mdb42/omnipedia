@@ -811,8 +811,9 @@ def main(argv=None):
             head, rows = build_snapshot(args.repo, args.commit)
             # Redacted text never enters a snapshot (the publisher stores it as a blob); APPLY refuses it again.
             # A rewritten page's text is refused too when its previous text is redacted (hash_predecessors).
-            refused = WL.with_successors(suppression_record(args.repo, args.suppressed)[1],
-                                         head.get('hash_predecessors'))
+            # (the commit's map united with this checkout's: an older commit may lack it; WL.refusal_set)
+            refused = WL.refusal_set(suppression_record(args.repo, args.suppressed)[1],
+                                     head.get('hash_predecessors'))
             rows, gone = WL.without_redacted(rows, refused)
             if gone:
                 head = WL.header(head['git_sha'], head['parser_version'], head['schema_version'], rows,

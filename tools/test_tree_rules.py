@@ -215,5 +215,16 @@ class MigrationGate(unittest.TestCase):
             self.refuse(STORE='off', STORE_DIR=str(self.store))
 
 
+    def test_the_map_tooling_refuses_conflicts_and_git_failures(self):
+        a, b, c = 'a' * 64, 'b' * 64, 'c' * 64
+        self.assertEqual(self.MT.write_predecessors({b: a}, root=self.dir), 1)
+        self.assertEqual(self.MT.write_predecessors({b: a, c: b}, root=self.dir), 1)   # the same entry again: kept
+        with self.assertRaises(self.MT.Refused):
+            self.MT.write_predecessors({b: c}, root=self.dir)                          # a different predecessor
+        with self.assertRaises(self.MT.Refused):   # an unknown commit is a failure, never an absent page
+            self.MT.predecessors_between('no-such-commit', 'HEAD', root=ROOT)
+        with self.assertRaises(self.MT.Refused):
+            self.MT.page_hashes_at('HEAD', root=self.dir)                              # not a repository
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
