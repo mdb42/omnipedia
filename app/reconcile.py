@@ -46,7 +46,10 @@ _skipped = set()   # content states refused for compatibility, logged once each
 _active = {'dir': None, 'tree': None, 'gen_name': None, 'previous': set(), 'depth': None}
 _record = {'latest': None, 'read_at': None, 'ok_at': None}   # the blob suppression record as read; when it was
 # last read with a record in it; when it was last read at all (absent counts)
-_wh = {'depth': -1}   # the commit depth of the newest snapshot handed to the warehouse load in this process
+# The warehouse hand-off in this process: `handed`, the commit depth of each snapshot key handed to the load (its outcome
+# is WL.outcome(key)); `depth`, a floor set by hand (tests). A snapshot older than one handed whose outcome is pending,
+# retried or a success is never handed; one whose snapshot proved unusable no longer holds the floor (`_handed_floor`).
+_wh = {'depth': -1, 'handed': {}}
 _backoff = {}   # content state -> (next attempt, delay): a failed state is retried after 10 minutes, doubling
 BACKOFF_S, BACKOFF_MAX_S = 600, 6 * 3600
 
@@ -234,8 +237,11 @@ def _published_snapshot_wins(ptr, deployed_depth=None):
 def _warehouse(store, ptr, work, deployed_depth=None):
     """Hand the warehouse load (app/warehouse_load.py, apply_published) the newer by commit depth of the pointer's
     snapshot and the one the deploy shipped (a tie goes to the pointer's), once per snapshot and suppression version,
-    never one older than a snapshot handed before in this process; the startup load is deferred to this when a store
-    is configured, so the two never race or roll the warehouse back. Only while the suppression record is known
+    never one older than a snapshot handed before in this process (unless that one's own snapshot proved unusable:
+    `_handed_floor`); the startup load is deferred to this when a store is configured, so the two never race or roll
+    the warehouse back. When the published snapshot ends unusable ('unreadable' or 'incompatible', final for its key),
+    the deployed one is handed instead (a fallback, shown in /api/version), provided it is newer than every snapshot
+    this process loaded successfully and not older than any still pending. Only while the suppression record is known
     (`record_known`). The published one is fetched into `work` and verified by its hash. Nothing when this process
     does not load the warehouse. Errors are logged once and retried on the next pass. Each time it starts no load, the
     reason is recorded for /api/version (`WL.note_handoff`)."""
@@ -251,11 +257,22 @@ def _warehouse(store, ptr, work, deployed_depth=None):
     digest = ptr.get('warehouse_sha256') if ptr else None
     depth = ptr.get('commit_depth') if ptr else None
     published = ptr is not None and _published_snapshot_wins(ptr, deployed_depth)
+    fallback = None
     try:
+        if published and WL.outcome((digest, version)) in WL.UNUSABLE:
+            failed = WL.outcome((digest, version))
+            if deployed is not None and WL.SNAPSHOT_PATH.is_file() and deployed > _loaded_depth(WL) \
+                    and deployed >= _handed_floor(WL):
+                published = False
+                fallback = {'from': WL.key_label((digest, version)), 'status': failed}
+            else:
+                WL.note_handoff('published unusable', 'published')
+                return None
+        floor = _handed_floor(WL)
         if published:
             key, path = (digest, version), work / f'warehouse-{digest[:16]}.json.gz'
-            if depth < _wh['depth'] or WL._published['done'] == key:
-                WL.note_handoff('older than handed' if depth < _wh['depth'] else 'already done', 'published')
+            if depth < floor or WL.is_done(key):
+                WL.note_handoff('older than handed' if depth < floor else 'already done', 'published')
                 return None
             if not path.exists():
                 data, _ = store.get(f'objects/{digest}')
@@ -272,15 +289,16 @@ def _warehouse(store, ptr, work, deployed_depth=None):
         else:
             depth = deployed if deployed is not None else -1
             key, path = ('deployed', version), WL.SNAPSHOT_PATH
-            if depth < _wh['depth'] or WL._published['done'] == key or not path.is_file():
-                WL.note_handoff('older than handed' if depth < _wh['depth'] else
-                                'already done' if WL._published['done'] == key else 'no snapshot', 'deployed')
+            if depth < floor or WL.is_done(key) or not path.is_file():
+                WL.note_handoff('older than handed' if depth < floor else
+                                'already done' if WL.is_done(key) else 'no snapshot', 'deployed')
                 return None
+        WL.note_fallback(key, fallback)
         # The depth goes with it: the database refuses a snapshot older than its latest load (WL.check_watermark), and
         # a snapshot written before headers carried a depth is compared by this one.
         thread = WL.apply_published(path, key, depth=depth if isinstance(depth, int) and depth >= 0 else None)
         if thread is not None:
-            _wh['depth'] = max(_wh['depth'], depth)
+            _wh['handed'] = {**_wh['handed'], key: depth}
         return thread
     except Exception as e:   # noqa: BLE001 - the warehouse never stops reconciliation
         if _record.get('warehouse_error') != repr(e):
@@ -288,6 +306,17 @@ def _warehouse(store, ptr, work, deployed_depth=None):
             _record['warehouse_error'] = repr(e)
         WL.note_handoff('error', 'published' if published else 'deployed', error=type(e).__name__)
         return None
+
+
+def _handed_floor(WL):
+    """The depth no hand-off may go below: the newest snapshot handed in this process whose outcome is pending, retried
+    or a success (one that proved unusable does not count), or the floor set by hand."""
+    return max([_wh['depth'], *(d for k, d in _wh['handed'].items() if WL.outcome(k) not in WL.UNUSABLE)])
+
+
+def _loaded_depth(WL):
+    """The depth of the newest snapshot this process loaded successfully ('loaded' or 'already loaded'), or -1."""
+    return max([-1, *(d for k, d in _wh['handed'].items() if WL.outcome(k) in WL.SUCCESS)])
 
 
 def _checked_activation(store, activate):

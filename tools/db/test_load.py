@@ -946,16 +946,17 @@ class Ledger(LoaderTest):
     def test_a_database_below_this_loaders_schema_is_refused_before_recording_a_load(self):
         loads = one('SELECT COUNT(*) FROM meta.[load]')
         with ENGINE.begin() as c:
-            row = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id = 9')
-            c.execute(text('DELETE FROM meta.schema_migrations WHERE id = 9'))
+            saved = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id >= 9')   # 0009 on
+            c.execute(text('DELETE FROM meta.schema_migrations WHERE id >= 9'))
         try:
             with self.assertRaisesRegex(load.LoadError, 'needs 0009'):
                 self.load()
             self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)
         finally:
             with ENGINE.begin() as c:
-                c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
-                               'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row[0])))
+                for row in saved:
+                    c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
+                                   'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row)))
 
     def test_review_hash_view_falls_back_to_source_hashes(self):
         """A page whose file has no review hash (duplicate keys are refused by the site, so a page row is set to NULL
