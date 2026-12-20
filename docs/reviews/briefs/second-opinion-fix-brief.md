@@ -20,7 +20,7 @@ You may now EDIT the pages you reviewed. Work in the same worktree:
 **Unchanged from the review brief**
 - Network and copyright rules.
 - No running anything in, or searching recursively from, `c:\Dropbox\omniverse-web`.
-- No `wiki-vault/`, no `.env`.
+- No `vault-*` folders, no `.env`.
 
 ## What to apply
 

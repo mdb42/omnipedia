@@ -2,7 +2,7 @@
 tools/vault/normalize_frontmatter.py
 ---------------------------
 Adds a uniform frontmatter schema to every article in
-wiki-vault/Anthropic/Research/<folder>/<article>.md.
+vault-library/anthropic/Research/<folder>/<article>.md.
 
 Existing fields are preserved verbatim. Missing fields are populated from
 Research.md where possible (title, category, source) or derived from the

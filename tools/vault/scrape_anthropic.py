@@ -1,8 +1,8 @@
 """
 tools/vault/scrape_anthropic.py
 ----------------------
-Populates wiki-vault/_notes/Anthropic/Research/*.md files by fetching content from
-the URLs listed in wiki-vault/_notes/Anthropic/Anthropic.md.
+Populates vault-library/anthropic/Research/*.md files by fetching content from
+the URLs listed in vault-library/anthropic/Anthropic.md.
 
 Usage:
     python tools/vault/scrape_anthropic.py                  # fetch all empty files

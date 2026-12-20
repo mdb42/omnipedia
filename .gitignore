@@ -5,6 +5,9 @@ app/database/
 .env
 setup_requirements.bat
 wiki-vault/
+vault-library/
+vault-claude/
+vault-academics/
 __pycache__/
 *.pyc
 

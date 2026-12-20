@@ -1,7 +1,7 @@
 # Citation audit
 
 How to audit a published wiki article for citation accuracy and fix what is wrong. All ten CSC 790
-topics went through this in November 2026 (records in `wiki-vault/citations-N-<topic>.md`). Run
+topics went through this in November 2026 (records in `vault-library/citations/citations-N-<topic>.md`). Run
 it on every new article or topic before it ships. One topic per branch and PR. The work splits
 well across parallel agents at two or three articles each.
 
@@ -57,7 +57,7 @@ Record each finding as APPLY, APPLY MODIFIED, or REJECT, with a short reason.
 
 ## 3. Record
 
-Write one record per article, and collect a topic's records into `wiki-vault/citations-N-<topic>.md`
+Write one record per article, and collect a topic's records into `vault-library/citations/citations-N-<topic>.md`
 with the articles separated by `---`. Each record takes this shape:
 
     # Citation audit: <Title> (/wiki/<slug>)

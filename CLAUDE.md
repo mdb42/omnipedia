@@ -72,15 +72,15 @@ for the owner's own work. Commits before this date have no trailers; history bui
     marks their revisions `mechanical` (left out of "Recently updated" on `/stats`). The list is part of the content
     state (manifest field `mechanical_commits`) and published with the tree, so a change to it alone reaches the site
     through the store, without a deploy.
-  - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
+  - Article sources: CSC 790 articles are written from `vault-library/information-retrieval/IR Topic Outlines/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
     Follow `docs/guides/style-guide.md` (draft 1; its open items are in `style-guide-decisions.md`). Write topics in course order, one at a time. Audit each
     new topic with `docs/guides/citation-audit.md` before it ships.
-    CSC 742 (Evolutionary Computing) articles come from `wiki-vault/_notes/CSC 742 Evolutionary Computing/`
-    on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
-    MTH 645 (Applied Statistics) articles come from `wiki-vault/_notes/applied-stats/` and MTH 532
-    (Abstract Algebra) articles from `wiki-vault/_notes/abstract-algebra/`, on the same terms. Worked
+    CSC 742 (Evolutionary Computing) articles come from `vault-library/evolutionary-computation/`
+    on the same terms; the plan and known errors in those notes are in `vault-library/evolutionary-computation/ec-wiki-plan.md`.
+    MTH 645 (Applied Statistics) articles come from `vault-library/applied-stats/` and MTH 532
+    (Abstract Algebra) articles from `vault-library/abstract-algebra/`, on the same terms. Worked
     solutions to the owner's homework, assignments and the textbooks' exercises may be published (all
     were the owner's own work). Show the path to an answer, not only the result: the approach, what
     was tried and why the method works. Credit the textbook for an exercise's statement, write the
@@ -96,9 +96,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     unique and `[[links]]` cross between collections. Reading notes on papers add
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers
-    in `wiki-vault/Anthropic/Research/` (the `Questions.md` files there are reflections by
+    in `vault-library/anthropic/Research/` (the `Questions.md` files there are reflections by
     earlier Claude sessions, not the user's writing), the Karpathy GPT walkthrough
-    `wiki-vault/_academics/how-to-build-a-gpt.docx` with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
+    `how-to-build-a-gpt.docx` (in the old vault's `_academics/`; its place after the vault split is to be confirmed) with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
   - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
     presentation; see its README. Read every line of an artifact before adding it.
   - Statistics: the home page shows three in-memory counts (articles, collections, works cited) linking to
@@ -298,13 +298,20 @@ for the owner's own work. Commits before this date have no trailers; history bui
   publication rules, order of work, open decisions); keep its statuses current in the PR that ships an item.
   Designs in `docs/design/`, guides in `docs/guides/`, area plans in `docs/course-plans/`, dated records in
   `docs/reviews/`. Counts go in the generated `docs/facts.md` (`python tools/facts.py`), never copied into plans.
-- `wiki-vault/` — local Obsidian vault (gitignored, ~12 GB). Reference material and drafts
-  for content authoring; nothing in it is published directly. The user reorganizes it freely.
-  Academics page drafts: `wiki-vault/_projects/4. ENG 684 Portfolio Webpage/Academics.md`.
+- Three local Obsidian vaults (gitignored, in Dropbox; split from the old `wiki-vault/` on 2026-12-20). Nothing in
+  them is published directly, and the owner reorganizes them freely. Outside reviewers and other model CLIs never
+  read any of them.
+  - `vault-library/` — preparation notes for the library, one folder per collection or source (`information-retrieval/`
+    with `IR Draft Examples/` and `IR Topic Outlines/`, `evolutionary-computation/`, `applied-stats/`,
+    `abstract-algebra/`, `data-science/`, `anthropic/`, `transcriptions/`, `citations/`, the compendiums,
+    `mo-dese-math/`, `about/` and others). Agents writing content read it. Never search recursively from its root.
+  - `vault-academics/` — the owner's schoolwork and records. The owner's only: read it only when the owner asks, and
+    never write content from it.
+  - `vault-claude/` — Claude's own notes (`dreams.md` and whatever proves useful), curated with the owner.
 - `requirements.txt` is production only (pinned). `requirements-dev.txt` adds local tooling deps.
 
 ## History
 
 The tag `archive/sql-wiki` marks the last state with the Azure SQL-backed `/wiki`
 (models, API, seed/migration scripts). Its articles were exported to
-`wiki-vault/_notes/Omnipedia DB Export/`.
+`vault-library/Omnipedia DB Export/`.
