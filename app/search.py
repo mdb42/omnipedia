@@ -37,9 +37,10 @@ from app.wiki import SHORTCODE
 @lru_cache(maxsize=200_000)
 def stem(word):
     """Porter stem, except that words of one or two letters are kept as they
-    are. This is the one departure Porter's own reference implementation makes
-    from the 1980 paper; without it "s" stems to the empty string and "es" to
-    "e", the same term as the "e" of "e.g.". app/porter.py follows the paper."""
+    are. Porter's own reference implementation departs from the 1980 paper in
+    three ways; the site takes only this one. Without it "s" stems to the empty
+    string and "es" to "e", the same term as the "e" of "e.g.". app/porter.py
+    follows the paper."""
     return word if len(word) <= 2 else _porter_stem(word)
 
 MATH_WEIGHT = 0.1
@@ -68,14 +69,24 @@ _HTML = re.compile(r'<[^>]+>')
 _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9*"(])')
 
 
+# Latin letters that NFKD leaves whole, written as the ASCII letters they are
+# usually spelled with (Straße -> strasse, łódź -> lodz). Without this a page's
+# "Straße" was indexed as two terms and the query "Straße" matched nothing.
+# app/static/js/search-core.js holds the same table.
+_LETTERS = str.maketrans({'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe',
+                          'ø': 'o', 'Ø': 'o', 'ł': 'l', 'Ł': 'l', 'đ': 'd', 'Đ': 'd',
+                          'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ı': 'i'})
+
+
 def fold(text):
-    """Lowercase and strip accents, so that 'Schütze' matches 'schutze'.
+    """Lowercase and strip accents, so that 'Schütze' matches 'schutze', and spell
+    the Latin letters NFKD leaves whole in ASCII (_LETTERS).
     Combining marks are found among the text's distinct characters and removed with
     str.translate: a whole page is folded at startup, and testing each character
     in Python took most of the search index's build time."""
     if text.isascii():
         return text.lower()
-    text = unicodedata.normalize('NFKD', text)
+    text = unicodedata.normalize('NFKD', text).translate(_LETTERS)
     marks = {ord(c): None for c in set(text) if unicodedata.combining(c)}
     return (text.translate(marks) if marks else text).lower()
 
