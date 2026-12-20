@@ -8,7 +8,7 @@ Rules of work
 - Do NOT edit, commit or push anything in the worktree. Writers are still working in it on other units; read
   only. Write your own scratch code and copies in the scratchpad folder, never in the worktree.
 - Never run anything in, or search recursively from, `c:\Dropbox\omniverse-web`; never open anything under
-  its `wiki-vault/`; never read `.env`.
+  its `vault-*` folders; never read `.env`.
 - Network: allowed to confirm a standard result or a citation from an open source (publisher pages, arXiv,
   authors' copies, Crossref/OpenAlex). Requests must carry no identifying information. Do not use
   unauthorized copies of books or papers, and do not work around a refused request.

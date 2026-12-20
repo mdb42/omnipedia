@@ -252,7 +252,7 @@ marks to learn from.
 
 ## 7. The digest and the owner's feedback
 
-`wiki-vault/intake/digest-YYYY-Www.md`, one a week:
+`vault-library/intake/digest-YYYY-Www.md`, one a week:
 
 ```
 # Intake digest, week 2026-W48 (20 items from 2,412 new)
