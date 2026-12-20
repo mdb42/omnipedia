@@ -1,68 +1,59 @@
 ---
 title: Foundations of Information Retrieval
-summary: What retrieval systems are for, why the problem is hard, where the field came from, and how a search engine is put together.
+summary: What a retrieval system estimates and how a search engine is built. The problem and its vocabulary, relevance and why assessors disagree, the field's history as problems and the ideas that answered them, an engine's two processes from four documents to a billion, the settings where search is used, from filtering to legal discovery, and an engine whose parts can be replaced. Two examples run through: the query `climate arctic biodiversity` and the ambiguous `jaguar`.
 tags: information retrieval, search engines
 type: topic
 parent: information-retrieval
 ---
 
-A thesis student types `climate arctic biodiversity` into a search box. Some of the best documents never use the word *biodiversity*, and some that use all three words are useless. How can a machine that sees only three words find what the student needs, among billions of pages, in a fraction of a second? It cannot know what the student needs. It organizes the pages in advance into an index, estimates from the three words and other evidence how likely each page is to help, and returns the pages in the order of that estimate.
+The articles below cover what a retrieval system is for and how a search engine is assembled: the problem and its vocabulary, relevance, the history of the field, the architecture of an engine from a handful of documents to the web, the settings in which search is used, and the design of an engine whose parts can be replaced. Its articles draw on Manning, Raghavan and Schütze (2008): chapter 1 for the definition, chapter 8 for relevance, chapters 19–21 for the web and chapters 4, 5 and 20 for scale. Croft, Metzler and Strohman (2010, ch. 1–2) is the source for the architecture, van Rijsbergen (1979, ch. 1) for the contrast with databases and Sanderson and Croft (2012) for the history, and the articles also cite the original papers. They use precision, recall, TF-IDF and BM25 on small examples without deriving them; building the index, the ranking models and their evaluation each have their own part of the collection.
 
-**Information retrieval** is the study of finding material, usually text, that satisfies an information need from within a large collection. Each part of the definition hides a difficulty. The need exists in someone's head and reaches the system only as a few typed words. The material is written by thousands of authors who never anticipated the query. "Satisfies" is a human judgment that no system can observe directly. Retrieval systems manage this uncertainty instead of removing it. They rank documents by an estimate of how likely each one is to be useful, and they are judged by how well that ranking agrees with people.
+A thesis student types `climate arctic biodiversity` into a search box. Some of the most useful documents may never use the word *biodiversity*; they speak of species ranges or sea-ice habitat instead. Some documents that contain all three words are useless, such as a report that discusses Arctic weather in its first section and tropical biodiversity in its last. A second searcher types `jaguar`, which could mean an animal or a car, and the word alone does not say which.
 
-This topic surveys the field before the rest of the course examines its parts:
+In both cases the machine sees only the words, never the need behind them, and a web engine must answer from an index of billions of pages in well under a second. It cannot know what either searcher needs. It organizes the pages in advance into an index, estimates from the words and other evidence how likely each page is to help, and returns the pages in the order of that estimate. Several articles cut the student's question down to a few one-sentence documents, small enough to check by hand, and `jaguar` returns where a query's meaning is ambiguous.
 
-1. First it defines the vocabulary (information need, query, document, collection, relevance) and separates retrieval from databases, [[natural-language-processing|natural language processing]] and recommender systems.
-2. Then it traces the field's history as a series of problems and the ideas that answered them.
-3. Next it follows a document and a query through a search engine, from the [[inverted-index|inverted index]] to the results page, first on a tiny collection and then at web scale.
-4. Finally it surveys where search is used, from the open web to law and medicine, and how to build an engine whose parts can be replaced.
+**Information retrieval** is the study of finding material, usually text, that satisfies an information need from within a large collection. Each part of the definition hides a difficulty. The need exists in someone's head and reaches the system only as a few typed words. The material is written by thousands of authors who never anticipated the query. "Satisfies" is a human judgment that no system can observe directly. Retrieval systems manage this uncertainty instead of removing it: they rank documents by an estimate of how likely each one is to be useful, and they are judged by how well that ranking agrees with people.
 
-Two examples run through the articles: the student's Arctic question, cut down to a few one-sentence documents, and the query `jaguar`, which could mean an animal or a car.
+## What a retrieval system estimates, and where its methods came from
 
-## Articles
+A system that ranks by estimated usefulness needs to know what it is estimating, and the methods it estimates with each began as the answer to a particular problem.
 
-### The field
+- [[what-is-information-retrieval|What Information Retrieval Is]]: shows why matching words fails in both directions, admitting false matches and missing documents that use other words. On six Arctic documents, neither AND nor OR on the student's three words finds the relevant document that shares none of them. It defines the basic vocabulary, separates retrieval from databases, [[natural-language-processing|natural language processing]] and recommendation, and asks what is at stake when systems decide what people see.
+- [[relevance|Relevance]]: defines relevance as a relationship between a document and a person's need at a moment, not a property of the document, and reports that assessors who disagree about which documents are relevant still rank systems in nearly the same order (Voorhees, 2000), so test collections support comparison rather than absolute measurement. The agreement statistics are computed on twelve documents judged by two assessors.
+- [[history-of-information-retrieval|A History of Information Retrieval]]: traces each part of a modern search engine to the problem it answered, from microfilm selectors and edge-notched cards through Luhn's word counts, the Cranfield experiments, SMART and TREC to link analysis, learned ranking and neural retrieval, and argues that new methods rarely replace old ones and more often absorb them.
 
-- [[what-is-information-retrieval|What information retrieval is]]: the problem retrieval solves and the two reasons it is hard, language and scale. The basic vocabulary, and how retrieval differs from database querying. Ambiguity and vocabulary mismatch, worked on six Arctic documents. What is at stake when systems decide what people see. Worked problems on every AND and OR query over the six documents.
-- [[relevance|Relevance]]: what a system is trying to estimate. Why relevance resists definition, how needs change during a search, and why assessors who disagree still rank systems the same way, with the agreement statistics computed on a twelve-document example.
-- [[history-of-information-retrieval|A history of information retrieval]]: where today's methods came from, each as the answer to a problem. From microfilm selectors and punched cards to Cranfield, SMART, TREC, link analysis and learned rankers, and why old ideas keep surviving inside new systems.
+## How a search engine is built, from four documents to the web
 
-### How a search engine works
+Reading a large collection at query time is out of the question, so nearly all of an engine's work happens before the query arrives, and the query is answered from an [[inverted-index|inverted index]].
 
-- [[search-engine-architecture|The architecture of a search engine]]: what happens between a document and a ranked list. The indexing and query processes, four short documents carried through every stage by hand and through this site's own engine, and how the index limits what ranking can do.
-- [[how-web-search-answers-a-query|How a web search engine answers a query]]: what changes when the collection is the web. Navigational, informational and transactional queries; query rewriting; candidate generation and staged scoring; duplicate removal, diversity and snippets.
-- [[search-at-scale|Search at scale]]: how one query reaches an index spread over thousands of machines. Caching, replication, partitioning by document or by term, multi-stage ranking, tail latency and index freshness, with the sizes worked out for a billion documents.
+- [[search-engine-architecture|The Architecture of a Search Engine]]: describes a search engine, after Croft, Metzler and Strohman, as two processes sharing an index, offline indexing and online query processing, and carries four short Arctic documents through every stage, by hand and through this site's own engine. Ranking can use only what the index stored, so it cannot recover a match the stemmer lost.
+- [[how-web-search-answers-a-query|How a Web Search Engine Answers a Query]]: follows one query through a web engine, from its intent (navigational, informational or transactional) and its rewriting to cheap candidate generation and staged scoring with costlier models on fewer documents, then duplicate removal, diversity for the ambiguous `jaguar`, and snippets.
+- [[search-at-scale|Search at Scale]]: works out how one query reaches an index spread over many machines, sized for an illustrative billion documents: the index's size sets the number of shards, the query load sets the number of replicas, and a query sent to every shard waits for the slowest.
 
-### Where search is used
+## Where search is used, and what each setting changes
 
-- [[search-applications|Search applications]]: what else is built from a search engine's parts. Desktop and web search, routing and filtering (with a filter's delivery threshold derived and worked on a twelve-document stream), classification and clustering, summarization, information extraction, question answering, expert finding, and multimedia retrieval.
-- [[search-in-professional-domains|Search in professional domains]]: how search is done where a missed document is costly. Legal, medical, patent and scholarly search, where recall, authority and controlled vocabularies matter more than speed, and a systematic review search built block by block on thirty citations printed in full.
-- [[enterprise-personal-and-product-search|Enterprise, personal, and product search]]: what is left to rank with when links and crowds are missing. Access control and its cost, sparse link structure, known-item search, facet counts on a small catalog, and ranking for purchase.
+A search engine's parts also serve tasks other than ranked web search. Each such task or setting changes something web search takes for granted: whether there is a query, what form the answer takes, what evidence there is to rank with, or what counts as success.
 
-### Building one
+- [[search-applications|Search Applications]]: compares the tasks built from a search engine's parts, from routing and filtering to question answering, by three things each can change: whether there is a query, whether the need is temporary or standing, and the form of the output; expert finding and multimedia retrieval change none of them and are ad hoc search over people and media. A filter's delivery threshold is derived from what each mistake costs and worked on a twelve-document stream.
+- [[search-in-professional-domains|Search in Professional Domains]]: explains how legal, medical, patent and scholarly search work where a missed document is costly and the searcher cannot see what was missed, so that recall, authority and controlled vocabularies matter more than speed. A systematic review search is built block by block on thirty citations printed in full.
+- [[enterprise-personal-and-product-search|Enterprise, Personal, and Product Search]]: shows what is left to rank with when links and clicks are scarce: access control and its cost inside an organization, sparse link structure, items that people already know exist and re-find by date or sender, and catalog records ranked toward a purchase, with facet counts on a small catalog.
 
-- [[designing-a-modular-search-engine|Designing a modular search engine]]: how an engine is built so that one part can change while the rest stays fixed. Separating text analysis, indexing, query processing and ranking behind interfaces, so that each can be replaced and tested on its own, with a Python sketch run on the four Arctic documents. This site's own search engine is a second example, and the course project for this topic is worked in full.
+## Designing an engine whose parts can be replaced
 
-## What comes next
+Comparing two ranking models is fair only if everything but the model stays fixed.
 
-The rest of the course follows the pipeline, one stage per topic:
+- [[designing-a-modular-search-engine|Designing a Modular Search Engine]]: shows how to build an engine so that one part can change while the rest stays fixed, by putting text analysis, indexing, query processing and ranking behind narrow interfaces, each replaceable and testable on its own, with a Python sketch run on the four Arctic documents. This site's own search engine is a second example.
 
-- [[text-processing-and-indexing|Text processing and indexing]] turns raw documents into terms and builds the inverted index.
-- [[boolean-retrieval|Boolean retrieval]] answers exact-match queries against it.
-- The [[vector-space-model|vector space model]] introduces graded scores and term weighting.
-- [[retrieval-evaluation|Evaluation]] defines how to tell whether one ranking is better than another.
-- [[probabilistic-retrieval|Probabilistic retrieval]] derives ranking from the probability of relevance.
-- [[text-classification|Classification]] and [[text-clustering|clustering]] organize documents rather than rank them.
-- [[web-crawling|Web crawling]] gathers the collection in the first place.
-- [[topic-modeling|Topic modeling]] represents documents by latent themes instead of words.
+## An index built in advance, a ranking judged by people
 
-## Course materials
+A retrieval system never observes the need it serves. In ranked search, whatever does not depend on the query is computed in advance into an index. At query time the system estimates usefulness from the words and whatever other evidence the setting provides: links and clicks on the web, dates and senders in a person's own mail, a catalog's attributes in a store. Inside an organization, what the searcher is allowed to see limits what may be shown. The ranking is then judged against assessors' judgments, and assessors who disagree about which documents are relevant still rank systems in nearly the same order. The settings change the evidence and what counts as success. Filtering reverses the structure: it stores the need and scores each document as it arrives, and it still estimates usefulness and is judged against people's judgments.
 
-The course project built a search engine in stages, one component per topic. My versions of those components are in the [information-retrieval repository](https://github.com/mdb42/information-retrieval) on GitHub.
+Later parts of the collection take this structure further. [[text-processing-and-indexing|Text Processing and Indexing]] builds the inverted index from raw bytes and records what each step loses. [[boolean-retrieval|Boolean Retrieval]] and [[vector-space-model|The Vector Space Model]] are the steps toward the estimate, from a set to a graded score, and [[probabilistic-retrieval|Probabilistic Retrieval]] makes it explicit, deriving ranking from the probability of relevance through the Binary Independence Model to BM25. [[retrieval-evaluation|Retrieval Evaluation]] shows how to decide, fairly and repeatably, that one system is better than another. The document that never uses the query's words is taken up by [[topic-modeling|Topic Modeling]] and, with learned vectors, [[text-embeddings-and-dense-retrieval|Text Embeddings and Dense Retrieval]].
 
 ## References
 
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1. Cambridge University Press.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1, 4, 5, 8 and 19–21. Cambridge University Press.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, chapters 1–2. Addison-Wesley.
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition. Butterworths.
 - Sanderson, M., and Croft, W. B. (2012). The history of information retrieval research. *Proceedings of the IEEE*, 100 (Special Centennial Issue), 1444–1451.
+- Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. *Information Processing and Management*, 36(5), 697–716.

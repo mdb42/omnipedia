@@ -267,6 +267,24 @@ def reference_pass():
     assert round(float(k), 3) == 0.167 and round(float(kp), 3) == 0.161 and round(float(pep), 3) == 0.503
     assert sorted(d for d in docs if not ASSESSOR_A[d] and not ASSESSOR_B[d]) == ['f', 'h', 'i']
 
+    # ---- relevance: kappa against overlap. With a documents both judged relevant, b and c judged relevant by one
+    # assessor only and d both rejected, Cohen's kappa = 2(ad - bc) / ((a+b)(b+d) + (a+c)(c+d)). It rises with d
+    # and tends to 2a/(2a+b+c) = 2J/(1+J), J = a/(a+b+c) the overlap, never exceeding it.
+    def kappa_counts(a, b, c, d):
+        return Fr(2 * (a * d - b * c), (a + b) * (b + d) + (a + c) * (c + d))
+    def kappa_limit(j):
+        return 2 * j / (1 + j)
+    a, b, c, d = 4, 3, 2, 3                                    # assessors A and B on the twelve documents
+    assert kappa_counts(a, b, c, d) == Fr(1, 6) and kappa_limit(Fr(4, 9)) == Fr(8, 13)
+    ks = [kappa_counts(a, b, c, dd) for dd in range(0, 100001, 500)]
+    assert all(x < y for x, y in zip(ks, ks[1:])) and all(x < Fr(8, 13) for x in ks)
+    assert Fr(8, 13) - ks[-1] < Fr(1, 10000)
+    print(f'  REL kappa limit for the twelve documents: 2J/(1+J) = 8/13 = {float(Fr(8, 13)):.3f}')
+    # Voorhees's TREC-4 pair overlaps (her SIGIR '98 slides, slide 7)
+    lim = {j: round(kappa_limit(j), 2) for j in (0.421, 0.494, 0.426)}
+    print('  REL kappa limit for Voorhees pair overlaps', lim)
+    assert lim == {0.421: 0.59, 0.494: 0.66, 0.426: 0.6} and all(v < 0.67 for v in lim.values())
+
     # ---- relevance, Problem 1: topical judgments against three readers' utility
     useful = {'biologist': {'study'}, 'student': {'magazine'}, 'journalist': {'report', 'study', 'magazine'}}
     totals = {}
