@@ -2,9 +2,9 @@
 
 The owner found the library "fixated on integrity and precision, with very little regard for reader delight,
 demonstrated curiosity, a search for meaning", and asked for a Meaning section in the style guide, settled by a
-multi-model debate, with their earlier IR drafts (`wiki-vault/_notes/IR Draft Notes/IR-1 .../IR-1.1.*`) offered as
+multi-model debate, with their earlier IR drafts (`vault-library/information-retrieval/IR Draft Examples/IR-1 .../IR-1.1.*`) offered as
 models of good informative writing. This records how the debate ran and what it settled. The full papers are in the
-vault (`wiki-vault/_projects/style-guide-meaning-debate-2026-12-20/`), not here, because they quote the unpublished
+vault (`vault-claude/style-guide-meaning-debate-2026-12-20/`), not here, because they quote the unpublished
 drafts.
 
 ## How it ran
