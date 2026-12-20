@@ -246,7 +246,7 @@ The second table describes what success means in each setting and how it is meas
 | Setting | Priority | Cost of a miss | Typical evaluation |
 |---|---|---|---|
 | Web | Precision in the first few results | Low: other good pages exist | Graded judgments at the top ([[ndcg|nDCG]]), clicks and [[online-evaluation|online experiments]] |
-| Enterprise | Finding the one right document | A wrong or obsolete answer | Indirect: queries with no results, reformulations, surveys |
+| Enterprise | Finding the one right document | A wrong or obsolete answer | Success at rank n on answers located by hand or from site maps (Fagin et al., 2003, §5.1; Hawking, 2004, §4.3); test collections such as the TREC Enterprise track's (Craswell, de Vries and Soboroff, 2005) |
 | Personal | The one known item | The user knows the system failed | User studies and logged behavior |
 | Product | Precision toward a purchase | A lost sale | Purchases and other behavioral measures |
 | Legal discovery | Recall at acceptable precision | Documents withheld that should have been produced | Recall and precision estimated from sampled review |
@@ -327,11 +327,14 @@ Other pages take these tasks further. [[search-in-professional-domains|Search in
 - Balog, K., Fang, Y., de Rijke, M., Serdyukov, P., and Si, L. (2012). Expertise retrieval. *Foundations and Trends in Information Retrieval*, 6(2–3), 127–256.
 - Belkin, N. J., and Croft, W. B. (1992). Information filtering and information retrieval: Two sides of the same coin? *Communications of the ACM*, 35(12), 29–38. Cited from the reprint in the UMass CIIR publications archive (the introduction; "Models of Information Retrieval and Filtering", with "General Concepts of Information Retrieval and Information Filtering", "Probabilistic Models of Retrieval and Filtering" and "The Filtering Model"; and "Conclusion").
 - Chen, D., Fisch, A., Weston, J., and Bordes, A. (2017). Reading Wikipedia to answer open-domain questions. In *Proceedings of ACL 2017*, 1870–1879.
+- Craswell, N., de Vries, A. P., and Soboroff, I. (2005). Overview of the TREC-2005 Enterprise track. In *Proceedings of the Fourteenth Text REtrieval Conference (TREC 2005)*.
 - Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §1.1 (pp. 3–4) and §10.4.1 (pp. 423–432). Addison-Wesley. Cited from the authors' PDF edition.
 - Cutting, D. R., Karger, D. R., Pedersen, J. O., and Tukey, J. W. (1992). Scatter/Gather: A cluster-based approach to browsing large document collections. In *Proceedings of SIGIR 1992*, 318–329.
 - Dong, X. L., Gabrilovich, E., Heitz, G., Horn, W., Lao, N., Murphy, K., Strohmann, T., Sun, S., and Zhang, W. (2014). Knowledge Vault: A web-scale approach to probabilistic knowledge fusion. In *Proceedings of KDD 2014*, 601–610.
+- Fagin, R., Kumar, R., McCurley, K. S., Novak, J., Sivakumar, D., Tomlin, J. A., and Williamson, D. P. (2003). Searching the workplace web. In *Proceedings of WWW 2003*, 366–375.
 - Ferrucci, D., Brown, E., Chu-Carroll, J., et al. (2010). Building Watson: An overview of the DeepQA project. *AI Magazine*, 31(3), 59–79.
 - Grishman, R., and Sundheim, B. (1996). Message Understanding Conference-6: A brief history. In *Proceedings of COLING 1996*, 466–471.
+- Hawking, D. (2004). Challenges in enterprise search. In *Proceedings of the 15th Australasian Database Conference (ADC 2004)*, 15–24.
 - Hearst, M. A., and Pedersen, J. O. (1996). Reexamining the cluster hypothesis: Scatter/Gather on retrieval results. In *Proceedings of SIGIR 1996*, 76–84.
 - Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*.
 - Luhn, H. P. (1958). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
