@@ -92,6 +92,7 @@ check("bm25 -> Okapi BM25", slugs("bm25")[:1] == ["okapi-bm25"])
 # --- a decimal or version number is one term: "Opus 4.5" is not "Opus 4 ... 5"
 from app.search import tokens
 check("decimal token", tokens("Claude Opus 4.5, in 2026.") == ["claude", "opus", "4.5", "in", "2026"])
+check("letters NFKD keeps whole", tokens("Straße STRASSE łódź Ærø Þór") == ["strasse", "strasse", "lodz", "aero", "thor"])
 
 # --- matching semantics
 all_bm25 = set(slugs("bm25"))
@@ -109,6 +110,7 @@ check("OR is union", set(slugs("stemming OR lemmatization")) == set(slugs("stemm
 check("NOT", "porter-stemmer" not in slugs("stemming AND NOT porter"))
 check("stop words only", s.search("the of and")["total"] == 0)
 check("accent folding", s.search("Schütze")["total"] == s.search("schutze")["total"] > 0)
+check("query folds as pages do", s.search("Straße")["total"] == s.search("strasse")["total"])
 
 # --- spelling
 r = s.search("Porter stemer")

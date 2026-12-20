@@ -12,8 +12,15 @@
 (function (root) {
   'use strict';
 
+  // Latin letters that NFKD leaves whole, spelled in ASCII as app/search.py
+  // _LETTERS does (Straße -> strasse, łódź -> lodz).
+  var LETTERS = {'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe',
+                 'ø': 'o', 'Ø': 'o', 'ł': 'l', 'Ł': 'l', 'đ': 'd', 'Đ': 'd',
+                 'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ı': 'i'};
+
   function fold(text) {
-    return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+    return text.normalize('NFKD').replace(/[ßẞæÆœŒøØłŁđĐðÐþÞı]/g, function (c) { return LETTERS[c]; })
+      .replace(/\p{M}/gu, '').toLowerCase();
   }
 
   // Greek letters become their names, as the server does (app/query.py GREEK);
