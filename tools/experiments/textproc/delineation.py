@@ -1,5 +1,5 @@
 """Numbers behind the worked examples in the wiki article "From Bytes to Documents"
-(/wiki/document-delineation).
+(/library/document-delineation).
 
 1. How UTF-8 packs a code point into bytes (the bit layout for é, €, 中, 😀).
 2. The three decoding failures, computed by actually decoding the bytes.

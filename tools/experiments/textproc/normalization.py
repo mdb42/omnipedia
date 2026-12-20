@@ -1,5 +1,5 @@
 """Numbers behind the worked examples in the wiki article "Token Normalization"
-(/wiki/token-normalization).
+(/library/token-normalization).
 
 1. Unicode forms (NFC, NFD, NFKC, NFKD), lowercasing and case folding on example strings,
    with code-point counts.
@@ -147,12 +147,12 @@ def reference_pass(sizes):
     print('tokens with a non-ASCII character:', odd)
     assert odd == [('test/17980', 'growth.üside')]
     assert unicodedata.normalize('NFKC', 'growth.üside') == 'growth.üside'
-    # Table 5.1 of the course text (Reuters-RCV1), "no numbers" to "case folding"
+    # Table 5.1 of Manning, Raghavan and Schütze (2008) (Reuters-RCV1), "no numbers" to "case folding"
     print(f'RCV1 case folding: terms -{1 - 391523 / 473723:.1%}, nonpositional postings -{1 - 96969056 / 100680242:.1%}')
     # (arithmetic on counts copied from the book; stopwords.py holds the whole table)
 
     print('\n-- Worked problems')
-    # 1. Exercise 2.2 of the course text
+    # 1. Exercise 2.2 of Manning, Raghavan and Schütze (2008)
     from tokenizers import t_alnum, t_nltk, t_uax29
     words = ["'Cos", "Shi'ite", "cont'd", "Hawai'i", "O'Rourke"]
     for w in words:

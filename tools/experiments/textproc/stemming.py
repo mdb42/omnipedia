@@ -1,5 +1,5 @@
 """Numbers behind the worked examples in the wiki article "Stemming and Lemmatization"
-(/wiki/stemming-and-lemmatization).
+(/library/stemming-and-lemmatization).
 
 1. How six conflation methods shrink the alphabetic vocabulary of Reuters-21578.
 2. The conflation classes that each method forms around a few words.
@@ -193,7 +193,7 @@ if __name__ == '__main__':
     assert (beyond['S stemmer'], beyond['Porter (1980)'], beyond['Lancaster']) == (45, 1963, 6173)
     assert [round(100 * under[k] / pairs, 1) for k in ('S stemmer', 'Porter (1980)', 'Lancaster')] == [70.7, 11.0, 10.3]
 
-    # retrieval effectiveness of stemming, as already measured on Cranfield by the evaluation unit's
+    # retrieval effectiveness of stemming, as already measured on Cranfield by the evaluation
     # scripts (tools/experiments/cranfield/significance.py and pooling.py); nothing is rerun here
     here = os.path.dirname(os.path.abspath(__file__))
     sig = json.load(open(os.path.join(here, '..', 'cranfield', 'data', 'significance.json')))['cranfield']
@@ -212,7 +212,7 @@ if __name__ == '__main__':
     assert pool['BM25'] == sig['map_stem'] and pool['BM25 unstemmed'] == sig['map_nostem']
 
     print('\n== Worked problems')
-    # 1. Exercise 2.1 of the course text, on a three-document example
+    # 1. Exercise 2.1 of Manning, Raghavan and Schütze (2008), on a three-document example
     docs = {1: 'the sea warms', 2: 'warming seas', 3: 'a warm sea'}
 
     def boolean(query_terms, negated, analyze):

@@ -1,4 +1,4 @@
-"""Checks and statistics for the wiki article "The Porter Stemmer" (/wiki/porter-stemmer).
+"""Checks and statistics for the wiki article "The Porter Stemmer" (/library/porter-stemmer).
 
 1. porter_trace.stem agrees with app/porter.py and NLTK's ORIGINAL_ALGORITHM mode on the
    Reuters vocabulary plus NLTK's `words` list; writes the combined list to

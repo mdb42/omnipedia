@@ -1,4 +1,4 @@
-"""Index construction simulated on Reuters-21578 (numbers in /wiki/index-construction).
+"""Index construction simulated on Reuters-21578 (numbers in /library/index-construction).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_construction.py
 

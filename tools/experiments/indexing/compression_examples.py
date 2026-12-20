@@ -1,4 +1,4 @@
-"""Worked examples for /wiki/index-compression: real postings lists from Reuters-21578 encoded
+"""Worked examples for /library/index-compression: real postings lists from Reuters-21578 encoded
 bit by bit. The front-coded dictionary block is in dictionary_compression.py.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python compression_examples.py
@@ -225,7 +225,7 @@ for s_, top in ((1.0, 10 ** 4), (1.5, 10 ** 4), (2.0, 10 ** 4), (1.0, 50)):
     assert Hs <= Es <= 2 * Hs + 1, (s_, top)
 
 
-# -- the Zipf-based size estimate of section 5.3.2 of the course text
+# -- the Zipf-based size estimate of section 5.3.2 of Manning, Raghavan and Schütze (2008)
 def zipf_estimate(N, Lc, blocks, exact=False):
     """Bits for the postings: block j holds Lc terms, each with N/j gaps of size j."""
     if exact:

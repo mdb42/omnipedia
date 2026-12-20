@@ -1,6 +1,6 @@
-"""The four-document example of /wiki/inverted-index and /wiki/index-construction.
+"""The four-document example of /library/inverted-index and /library/index-construction.
 
-The documents are the thesis student's four Arctic sentences from /wiki/search-engine-architecture,
+The documents are the thesis student's four Arctic sentences from /library/search-engine-architecture,
 analyzed as there: lowercase, runs of letters, that article's stop list, original Porter stemmer.
 
 Prints the (term, docID) pairs, the index with term frequencies and positions, a binary-search
@@ -193,7 +193,7 @@ if __name__ == "__main__":
                 ix.setdefault(w, set()).add(d)
         return {t: sorted(ix[t]) for t in sorted(ix)}
 
-    # Exercise 1.1 of the course text
+    # Exercise 1.1 of Manning, Raghavan and Schütze (2008)
     ex11 = build({1: "new home sales top forecasts", 2: "home sales rise in july",
                   3: "increase in home sales in july", 4: "july new home sales rise"})
     print("Exercise 1.1:", ex11)

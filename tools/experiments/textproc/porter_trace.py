@@ -1,5 +1,5 @@
 """The Porter (1980) stemmer with a step-by-step trace, for the wiki article
-"The Porter Stemmer" (/wiki/porter-stemmer) and its demo
+"The Porter Stemmer" (/library/porter-stemmer) and its demo
 (app/static/wiki/demos/porter-stemmer.js, which ports this file line for line).
 
 trace(word) returns the final stem and one record per step: the suffix considered
@@ -231,7 +231,7 @@ if __name__ == '__main__':
     for w, labels, m in (('private', 'CCVCVCV', 2), ('oaten', 'VVCVC', 2), ('yes', 'CVC', 1), ('crying', 'CCVVCC', 1),
                          ('arctic', 'VCCCVC', 2), ('seabird', 'CVVCVCC', 2)):
         assert (cv(w), measure(w)) == (labels, m), (w, cv(w), measure(w))
-    # 2. Exercise 2.4 of the course text: the step 1a rule group
+    # 2. Exercise 2.4 of Manning, Raghavan and Schütze (2008): the step 1a rule group
     assert [stem1 for stem1 in (step1a('circus')[0], step1a('canaries')[0], step1a('boss')[0])] == \
         ['circu', 'canari', 'boss']
     assert step1a('caress')[0] == 'caress' and step1a('ponies')[0] == 'poni' and step1a('pony')[0] == 'pony'

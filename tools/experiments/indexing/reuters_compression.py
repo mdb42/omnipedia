@@ -1,5 +1,5 @@
-"""Postings compression measured on Reuters-21578 (numbers in /wiki/index-compression).
-The dictionary layouts are measured in dictionary_compression.py (/wiki/dictionary-compression).
+"""Postings compression measured on Reuters-21578 (numbers in /library/index-compression).
+The dictionary layouts are measured in dictionary_compression.py (/library/dictionary-compression).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_compression.py
 DocIDs are assigned in Reuters-ID order (chronological). The docID-reassignment experiment

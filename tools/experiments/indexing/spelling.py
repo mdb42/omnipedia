@@ -1,4 +1,4 @@
-"""Worked examples for /wiki/spelling-correction.
+"""Worked examples for /library/spelling-correction.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python spelling.py
 1. Levenshtein and restricted Damerau (optimal string alignment) tables with a backtrace.
@@ -262,7 +262,7 @@ if __name__ == "__main__":
     assert sum(1 for c, _, _ in ranked if c > 0) == 9
 
     print('\n== Worked problems')
-    # 1. Exercise 3.8 of the course text: paris / alice
+    # 1. Exercise 3.8 of Manning, Raghavan and Schütze (2008): paris / alice
     PA = lev_table("paris", "alice")
     for row in PA:
         print("  ", row)

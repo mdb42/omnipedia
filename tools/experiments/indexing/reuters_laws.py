@@ -1,4 +1,4 @@
-"""Zipf's law and Heaps' law fitted on Reuters-21578 (numbers in /wiki/term-statistics).
+"""Zipf's law and Heaps' law fitted on Reuters-21578 (numbers in /library/term-statistics).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_laws.py
 The figure script tools/figures/term-statistics.py recomputes the same quantities.
