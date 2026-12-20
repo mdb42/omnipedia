@@ -16,7 +16,7 @@ too (the deploy job builds the warehouse snapshot with tools/db/load.py). Tests:
 
 Published content (content store step 4): once the live site reports that it reconciles with the blob provider
 (`store.status` in /api/version is `current`), a change to content alone (pages, the page lock, the bibliography's
-files, the suppression record, the ledger and registry) need not deploy: the publishing job
+files, the suppression record, the list of mechanical commits, the ledger and registry) need not deploy: the publishing job
 (.github/workflows/publish.yml) publishes it and the site builds it in the background. Figures, demos, code and
 COMPATIBILITY still deploy. On (SKIP_PUBLISHED_CONTENT) since the publishing test of 2026-12-17 (IR unit 9, #366: the
 store served the new pages 23 minutes after the merge, before the fallback deploy landed), after step 4 part 2 loaded
@@ -35,7 +35,8 @@ _DOCS = re.compile(r'^(docs/.+|[^/]+\.md)$')
 # What the publishing job publishes (app/blob_provider.py, tree_files): served without a deploy once the store is live.
 _PUBLISHED = re.compile(r'^(app/content/(wiki|library)/[^/]+\.md|app/content/pages\.lock\.json'
                         r'|app/content/bibliography/(ids\.lock|overrides|enrichment)\.json'
-                        r'|app/content/suppressed\.json|docs/review-ledger\.tsv|docs/review-passes\.tsv)$')
+                        r'|app/content/suppressed\.json|app/content/\.mechanical-commits'
+                        r'|docs/review-ledger\.tsv|docs/review-passes\.tsv)$')
 
 
 def needs_deploy(changed, store_live=False):

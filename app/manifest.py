@@ -2,7 +2,7 @@
 
 The **manifest** names every input a generation is built from: each page (permanent uid, slug, section, the SHA-256
 of its source), its routes, and digests of the other content the site reads (the review ledger and pass registry,
-the bibliography's lock, overrides and enrichment, the wiki's static files). This module makes it from a working
+the bibliography's lock, overrides and enrichment, the list of mechanical commits, the wiki's static files). This module makes it from a working
 tree: the **file provider**. Step 4's blob provider makes the same manifest from blob storage.
 
 The three identities, never confused:
@@ -40,6 +40,10 @@ BIBLIOGRAPHY = ('app/content/bibliography/ids.lock.json', 'app/content/bibliogra
                 'app/content/bibliography/enrichment.json')
 ASSETS_DIR = 'app/static/wiki'
 PAGE_LOCK = 'app/content/pages.lock.json'
+# The commits the git dates and revision counts leave out (app/lastmod.py, MECHANICAL). The dates and counts are
+# computed where the history is (the deploy, the publisher) and published with the tree; this list is their only input
+# besides the pages, so a change to it alone is a new content state and reaches the site through the store.
+MECHANICAL = ('app/content/.mechanical-commits',)
 
 # The build identity: what the builder can execute or read besides content.
 BUILD_EXCLUDE = ('app/content', 'app/static')
@@ -140,6 +144,7 @@ def build_manifest(root=ROOT, aliases=None, git_commit=None, suppression_record=
         'routes': dict(sorted(routes.items())),
         'reviews': _digest_files(root, REVIEWS),
         'bibliography': _digest_files(root, BIBLIOGRAPHY),
+        'mechanical_commits': _digest_files(root, MECHANICAL),
         'assets': _digest_tree(root, ASSETS_DIR),
         'suppression': suppression_version,   # the suppression record's version (app/suppression.py)
     }
@@ -153,7 +158,8 @@ def for_tree(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
     """The manifest a build of `root` uses: the published one in a materialized tree, else one built from the working
     tree. A materialized tree is checked against its manifest by building the manifest of its files again: the pages
     (hash, uid from the page lock, publication status), the review files, the bibliography's files, the compatibility
-    version and the suppression version must all match. Not compared: the provider fields, `routes` (they include the
+    version, the suppression version and the mechanical commits must all match (the last only when the published
+    manifest has it: a publisher before it left it out). Not compared: the provider fields, `routes` (they include the
     code's slug aliases, which may differ by a deploy) and `assets` (figures come with the deploy, not the tree).
     Raises ValueError when a materialized tree does not match its manifest."""
     published = Path(root) / PUBLISHED
@@ -162,6 +168,8 @@ def for_tree(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
         return built
     man = json.loads(published.read_text(encoding='utf-8'))
     for field in TREE_CHECKED:
+        if field in TREE_CHECKED_IF_PUBLISHED and field not in man:
+            continue
         if man.get(field) != built.get(field):
             if field == 'pages':
                 want = {json.dumps(p, sort_keys=True) for p in man.get('pages') or []}
@@ -173,7 +181,9 @@ def for_tree(root=ROOT, aliases=None, git_commit=None, suppression_record=None):
     return man
 
 
-TREE_CHECKED = ('format', 'pages', 'reviews', 'bibliography', 'compatibility_version', 'suppression')
+TREE_CHECKED = ('format', 'pages', 'reviews', 'bibliography', 'compatibility_version', 'suppression',
+                'mechanical_commits')
+TREE_CHECKED_IF_PUBLISHED = ('mechanical_commits',)   # added 2026-12-19 (docs/plan.md 6a)
 
 
 def content_state(manifest):

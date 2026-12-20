@@ -3,7 +3,7 @@ title: Artificial Intelligence
 summary: A collection on artificial intelligence, from its history and the main kinds of machine learning through computer vision, language, risks and ethics to generative models, a small GPT built from scratch, and prompting.
 tags: artificial intelligence, machine learning, computer vision, natural language processing, AI ethics, generative AI, prompt engineering
 type: topic
-order: 5
+order: 3
 ---
 
 Artificial intelligence is the wider field that statistics, data science and machine learning feed into. The articles of this collection are overviews: each works the central idea of one area on a small example, measures what it can with a seeded experiment, and routes to the pages of the library that treat the subject in depth. Almost every method of the [[statistics|Statistics]] and [[machine-learning|Machine Learning]] collections is part of artificial intelligence in the broad sense, and these articles place them in that field. Beside the overviews stands one longer walkthrough, which builds a small GPT language model step by step.

@@ -67,7 +67,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     in `SLUG_ALIASES` there. `section=` is accepted and ignored by the APIs.
     Commits that change only structure or paths can be listed in `app/content/.mechanical-commits` (full commit ids,
     one per line, `#` comments): `app/lastmod.py` skips them for dates and revision counts, and the warehouse loader
-    marks their revisions `mechanical` (left out of "Recently updated" on `/stats`).
+    marks their revisions `mechanical` (left out of "Recently updated" on `/stats`). The list is part of the content
+    state (manifest field `mechanical_commits`) and published with the tree, so a change to it alone reaches the site
+    through the store, without a deploy.
   - Article sources: CSC 790 articles are written from `wiki-vault/_notes/IR Information Retrieval/`
     and `IR Draft Notes/`. Those notes cite internal course slides and have garbled math; write in
     our own words, cite the textbook and original papers, and verify formulas and numbers.
@@ -246,8 +248,10 @@ for the owner's own work. Commits before this date have no trailers; history bui
     repo's latest migration, or after 3 failures; each outcome one log line). `/api/version` reports this process's load as
     `warehouse` (`warehouse_load.status`): `{"configured": false}` where it does not load (locally), else `path`
     (`startup` or `store`), `handoff` (why reconciliation's last hand-off started no load: `reason` one of record
-    unknown, older than handed, already done, no snapshot, load running, backing off, error; `snapshot`; `since`;
-    `error` class), `last` (`status`, `detail`, `commit`, `key`, `at`), `running` and `retry`; details are our own
+    unknown, older than handed, already done, no snapshot, load running, backing off, published unusable, error;
+    `snapshot`; `since`; `error` class), `last` (`status`, `detail`, `commit`, `key`, `at`, `fallback`), `running` and
+    `retry`. A published snapshot that ends unreadable or incompatible (final for its key) falls back to the deployed
+    one when that is newer than every successful load in the process (`fallback`: `{from, status}`); details are our own
     messages rebuilt from their numbers or an exception's class with a fixed phrase, never connection details. The
     staleness check reports a warehouse that has not loaded the published commit an hour after publication (site). Since store step 4 the publishing job
     also writes each publication's snapshot to the store (`warehouse_sha256` in the pointer), which reconciliation
@@ -259,7 +263,12 @@ for the owner's own work. Commits before this date have no trailers; history bui
     STORE_SAS_URL or STORE_DIR is set, or `--suppressed FILE`. Pages, revisions and ledger rows carry the review hash
     beside the source hash (0009); `review.page_review_status` and the reviewed-revision match compare review hashes
     when both sides have one, else source hashes; triggers clear a review hash that an older loader leaves stale, and
-    the loader needs schema 0009 whatever the commit (`WL.MIN_SCHEMA`). Migrations are never applied
+    the loader needs schema 0009 whatever the commit (`WL.MIN_SCHEMA`). Once 0010 is applied, each load records its
+    commit's first-parent depth on main (`meta.[load].commit_depth`; the snapshot header, else the pointer's or the
+    deploy's `.commit-depth`), and a load of an older commit than the latest successful load's is refused under the load
+    lock (`older than loaded`, or `not comparable` for the same depth with another commit or an unknown depth; final, no
+    row written); a rollback is `load.py --allow-rollback`, and `--backfill-depth` fills earlier loads' depths. Below
+    0010 nothing is checked (0010 is in `WL.OPTIONAL_SCHEMA`: a snapshot never waits for it). Migrations are never applied
     automatically: run `migrate.py` by hand, then the next deploy (or `load.py`) loads. Locally `load.py`
     still parses and applies in one command; `--from-snapshot FILE` applies a snapshot. Every page has a uid in
     `app/content/pages.lock.json`: after adding pages run `python tools/db/update_page_lock.py` (CI checks

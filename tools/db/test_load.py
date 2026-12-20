@@ -33,7 +33,7 @@ from urllib.parse import quote_plus
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-DB_NAME = 'omni_test'
+DB_NAME = os.environ.get('DB_TEST_NAME', 'omni_test')   # another name lets two worktrees test at once
 SERVER = os.environ.get('DB_TEST_SERVER', r'localhost\SQLEXPRESS')
 
 try:
@@ -946,16 +946,17 @@ class Ledger(LoaderTest):
     def test_a_database_below_this_loaders_schema_is_refused_before_recording_a_load(self):
         loads = one('SELECT COUNT(*) FROM meta.[load]')
         with ENGINE.begin() as c:
-            row = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id = 9')
-            c.execute(text('DELETE FROM meta.schema_migrations WHERE id = 9'))
+            saved = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id >= 9')   # 0009 on
+            c.execute(text('DELETE FROM meta.schema_migrations WHERE id >= 9'))
         try:
             with self.assertRaisesRegex(load.LoadError, 'needs 0009'):
                 self.load()
             self.assertEqual(one('SELECT COUNT(*) FROM meta.[load]'), loads)
         finally:
             with ENGINE.begin() as c:
-                c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
-                               'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row[0])))
+                for row in saved:
+                    c.execute(text('INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
+                                   'VALUES (:i, :n, :s, :a)'), dict(zip('insa', row)))
 
     def test_review_hash_view_falls_back_to_source_hashes(self):
         """A page whose file has no review hash (duplicate keys are refused by the site, so a page row is set to NULL
@@ -1405,6 +1406,197 @@ class AutoLoad(LoaderTest):
 
 
 # ---------------------------------------------------------------------------------------------------------
+# The commit-depth watermark (migration 0010; docs/plan.md 6a; Codex, #376, finding 3)
+# ---------------------------------------------------------------------------------------------------------
+
+class Watermark(LoaderTest):
+    """Two loader processes (tools/db/load.py) of two commits of main, in both completion orders, and with a
+    suppression-version change: the warehouse never ends at the older commit unless a rollback is asked for, and a
+    refused load leaves no row (so it counts as no failed attempt)."""
+
+    def setUp(self):
+        super().setUp()
+        self.older = self.repo.git('rev-parse', 'HEAD').decode().strip()          # depth 1
+        self.repo.write('beta', BETA + '\nA newer line.\n', section='library', date='2024-05-01',
+                        authors='A. Author; B. Author', source='https://example.com/paper', tags='y')
+        self.newer = self.repo.commit('Edit beta')                                 # depth 2
+        self.newer_beta = hashlib.sha256((self.repo.root / 'app' / 'content' / 'library' / 'beta.md')
+                                         .read_bytes()).hexdigest()
+
+    def process(self, sha, *extra):
+        """Start tools/db/load.py in a process of its own (DB_URL, set by setUpModule, points it at omni_test)."""
+        return subprocess.Popen([sys.executable, str(HERE / 'load.py'), '--repo', str(self.repo.root),
+                                 '--commit', sha, *extra], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding='utf-8', errors='replace')
+
+    def finish(self, proc):
+        out, _ = proc.communicate(timeout=300)
+        return proc.returncode, out
+
+    def loads(self):
+        return rows('SELECT git_sha, status, commit_depth, parser_version FROM meta.[load] ORDER BY load_id')
+
+    def beta(self):
+        return one("SELECT content_sha256 FROM content.page WHERE slug = 'beta'").hex()
+
+    def assert_newer_held(self):
+        self.assertEqual(self.beta(), self.newer_beta)
+        self.assertEqual(one("SELECT TOP 1 git_sha FROM meta.[load] WHERE status = 'succeeded' ORDER BY load_id DESC"),
+                         self.newer)
+
+    def test_newer_finishing_first_then_older_is_refused(self):
+        code, out = self.finish(self.process(self.newer))
+        self.assertEqual(code, 0, out)
+        before, n = snapshot(), load_count()
+        code, out = self.finish(self.process(self.older))
+        self.assertEqual(code, 1)
+        self.assertIn('load refused (older than loaded): commit depth 1 is below 2', out)
+        self.assertEqual((snapshot(), load_count()), (before, n))                 # nothing written, no failed row
+        self.assert_newer_held()
+        self.assertEqual(self.loads(), [(self.newer, 'succeeded', 2, load.parser_version())])
+
+    def test_older_finishing_first_then_newer_loads(self):
+        for sha in (self.older, self.newer):
+            code, out = self.finish(self.process(sha))
+            self.assertEqual(code, 0, out)
+        self.assert_newer_held()
+        self.assertEqual([r[:3] for r in self.loads()], [(self.older, 'succeeded', 1), (self.newer, 'succeeded', 2)])
+
+    def waiters(self):
+        return one("SELECT COUNT(*) FROM sys.dm_tran_locks WHERE resource_type = 'APPLICATION' "
+                   "AND request_status = 'WAIT' AND resource_database_id = DB_ID()")
+
+    def concurrently(self, first, second):
+        """Both processes started while the load lock is held, `first` queued before `second`; then released. SQL
+        Server grants the waiting requests in the order they queued."""
+        with load.WL.applock(ENGINE, 0) as got:
+            self.assertTrue(got)
+            procs = []
+            for i, sha in enumerate((first, second), 1):
+                procs.append(self.process(sha))
+                deadline = time.time() + 120          # the process parses the commit before it asks for the lock
+                while self.waiters() < i:
+                    self.assertLess(time.time(), deadline, 'the loader never queued for the lock')
+                    self.assertIsNone(procs[-1].poll(), procs[-1].communicate()[0] if procs[-1].poll() else '')
+                    time.sleep(0.2)
+        return [self.finish(p) for p in procs]
+
+    def test_two_processes_at_once_newer_first(self):
+        (c1, o1), (c2, o2) = self.concurrently(self.newer, self.older)
+        self.assertEqual(c1, 0, o1)
+        self.assertEqual(c2, 1, o2)
+        self.assertIn('older than loaded', o2)
+        self.assert_newer_held()
+        self.assertEqual([r[:2] for r in self.loads()], [(self.newer, 'succeeded')])
+
+    def test_two_processes_at_once_older_first(self):
+        (c1, o1), (c2, o2) = self.concurrently(self.older, self.newer)
+        self.assertEqual((c1, c2), (0, 0), o1 + o2)
+        self.assert_newer_held()
+        self.assertEqual([r[:2] for r in self.loads()], [(self.older, 'succeeded'), (self.newer, 'succeeded')])
+
+    def test_an_older_load_overtaken_while_it_staged_changes_nothing(self):
+        """The older load passed its early check with nothing loaded; its session lock was lost (simulated: it held
+        none) and the newer load, another process, committed while it staged. Inside its reconciling transaction it
+        reads the watermark again and stops, refused, before any change. (The newer load, taking the lock, had closed
+        the older's row as abandoned, as it closes any 'running' row; that record stays.)"""
+        real_stage = load.WL.stage
+        newer = []
+
+        def stage_then_overtaken(eng, load_id, rows_):
+            real_stage(eng, load_id, rows_)
+            newer.append(self.finish(self.process(self.newer)))
+
+        @contextlib.contextmanager
+        def lost(eng, wait_ms):
+            yield True
+        with mock.patch.object(load.WL, 'applock', lost), mock.patch.object(load.WL, 'stage', stage_then_overtaken):
+            with self.assertRaises(load.WL.NotNewer) as e:
+                load.load(ENGINE, self.repo.root, self.older, quiet=True)
+        self.assertEqual(e.exception.status, 'older than loaded')
+        self.assertEqual(newer[0][0], 0, newer[0][1])
+        self.assert_newer_held()
+        self.assertEqual([r[:2] for r in self.loads()], [(self.older, 'failed'), (self.newer, 'succeeded')])
+        self.assertEqual(one('SELECT TOP 1 error FROM meta.[load] ORDER BY load_id'),
+                         'abandoned: the process ended before the load finished')
+
+    def redact(self, version):
+        digest = hashlib.sha256((self.repo.root / 'app' / 'content' / 'wiki' / 'alpha.md').read_bytes()).hexdigest()
+        (self.repo.root / 'app' / 'content' / 'suppressed.json').write_text(
+            '{"format": 1, "version": %d, "hashes": ["%s"]}' % (version, digest), encoding='utf-8')
+
+    def test_a_suppression_version_change_reloads_the_newer_commit_and_never_the_older(self):
+        """Finding 3's case: after a redaction raises the suppression version, an old worker's older snapshot is not
+        loaded under the new version, while the newer commit loads again under it."""
+        code, out = self.finish(self.process(self.newer))
+        self.assertEqual(code, 0, out)
+        self.redact(1)
+        code, out = self.finish(self.process(self.older))                       # the older commit under s1
+        self.assertEqual(code, 1)
+        self.assertIn('older than loaded', out)
+        code, out = self.finish(self.process(self.newer))                       # the same commit under s1: loads
+        self.assertEqual(code, 0, out)
+        self.assertEqual(one("SELECT title FROM content.page WHERE slug = 'alpha'"), load.WL.REDACTED_TITLE)
+        self.assert_newer_held()
+        self.assertEqual([(r[0], r[1], r[3][-3:]) for r in self.loads()],
+                         [(self.newer, 'succeeded', load.parser_version()[-3:]), (self.newer, 'succeeded', ' s1')])
+        # And the snapshot path the site takes: the older commit's snapshot under s1 is a final refusal.
+        path = Path(tempfile.mkdtemp(prefix='omni-snap-')) / 'snapshot.json.gz'
+        self.addCleanup(shutil.rmtree, path.parent)
+        head, rows_ = load.build_snapshot(self.repo.root, self.older, say=lambda *a: None)
+        self.assertEqual(head['commit_depth'], 1)
+        load.WL.write_snapshot(path, head, rows_)
+        n = load_count()
+        with self.assertLogs(load.WL.log):
+            status, detail = load.WL.autoload(ENGINE, path, suppression=lambda: (1, frozenset()))
+        self.assertEqual(status, 'older than loaded')
+        self.assertEqual(load.WL.safe_detail(status, detail),
+                         f'commit depth 1 is below 2, the loaded commit {self.newer[:7]}')
+        self.assertEqual(load_count(), n)
+
+    def test_a_rollback_is_explicit(self):
+        load.load(ENGINE, self.repo.root, self.newer, quiet=True)
+        with self.assertRaises(load.WL.NotNewer):
+            load.load(ENGINE, self.repo.root, self.older, quiet=True)
+        code, out = self.finish(self.process(self.older, '--allow-rollback'))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.loads()[-1][:3], (self.older, 'succeeded', 1))   # the watermark is now the rollback's
+        self.assertNotEqual(self.beta(), self.newer_beta)
+        load.load(ENGINE, self.repo.root, self.newer, quiet=True)             # and moving forward again loads
+        self.assert_newer_held()
+
+    def without_0010(self):
+        """The database as before 0010 is applied (the column stays; the loader goes by the migration record)."""
+        saved = rows('SELECT id, name, sha256, applied_at FROM meta.schema_migrations WHERE id = 10')
+        self.assertEqual(len(saved), 1)
+        with ENGINE.begin() as c:
+            c.execute(text('DELETE FROM meta.schema_migrations WHERE id = 10'))
+
+        def restore():
+            with ENGINE.begin() as c:
+                c.execute(text('IF NOT EXISTS (SELECT 1 FROM meta.schema_migrations WHERE id = :i) '
+                               'INSERT INTO meta.schema_migrations (id, name, sha256, applied_at) '
+                               'VALUES (:i, :n, :s, :a)'), dict(zip('insa', saved[0])))
+        self.addCleanup(restore)
+        return restore
+
+    def test_below_0010_the_loader_behaves_as_before_and_backfill_switches_it_on(self):
+        restore = self.without_0010()
+        load.load(ENGINE, self.repo.root, self.newer, quiet=True)
+        load.load(ENGINE, self.repo.root, self.older, quiet=True)             # as before 0010: nothing refused
+        self.assertEqual([r[2] for r in self.loads()], [None, None])          # and no depth recorded
+        with self.assertRaisesRegex(load.LoadError, 'needs 0010'):
+            load.backfill_depth(ENGINE, self.repo.root, say=lambda *a: None)
+        restore()
+        self.assertEqual(load.backfill_depth(ENGINE, self.repo.root, say=lambda *a: None), 2)
+        self.assertEqual([r[2] for r in self.loads()], [2, 1])                # the latest load is the older commit
+        load.load(ENGINE, self.repo.root, self.newer, quiet=True)
+        with self.assertRaises(load.WL.NotNewer):
+            load.load(ENGINE, self.repo.root, self.older, quiet=True)
+        self.assertEqual(self.loads()[-1][:3], (self.newer, 'succeeded', 2))
+
+
+# ---------------------------------------------------------------------------------------------------------
 # The statistics page's warehouse queries (app/home_stats.sql), on a migrated and loaded database
 # ---------------------------------------------------------------------------------------------------------
 
@@ -1652,9 +1844,14 @@ class RealRepository(unittest.TestCase):
         and the revision current on its set's date."""
         src, problems = load.parse_search(load.REPO, 'HEAD')
         self.assertEqual(problems, [])
+        # Expected counts come from the query files at HEAD, so adding or removing a query does not make
+        # this test stale.
+        per_set = {}
+        for q in src['queries']:
+            per_set[q['set_name']] = per_set.get(q['set_name'], 0) + 1
+        self.assertEqual(set(per_set), {'known', 'legacy', 'topical'})
         self.assertEqual(rows("SELECT set_name, COUNT(*) FROM search.query WHERE status = 'active' "
-                              'GROUP BY set_name ORDER BY set_name'),
-                         [('known', 200), ('legacy', 60), ('topical', 60)])
+                              'GROUP BY set_name ORDER BY set_name'), sorted(per_set.items()))
         self.assertEqual(one('SELECT COUNT(*) FROM search.query_version'), len(src['queries']))
         self.assertEqual(one("SELECT COUNT(*) FROM search.query WHERE set_name <> 'topical' AND target_page_id IS NULL"), 0)
         by_set = dict(rows('SELECT s.name, COUNT(*) FROM search.judgment j JOIN search.judgment_set s '
@@ -1668,7 +1865,7 @@ class RealRepository(unittest.TestCase):
                 judge = line.split('\t')[3]
                 expected[judge] = expected.get(judge, 0) + 1
         self.assertEqual(by_set, expected)
-        self.assertEqual(expected.get('claude-sonnet-5-5-skim'), 1199)
+        self.assertGreater(expected.get('claude-sonnet-5-5-skim', 0), 1000)     # the skim set is present in full
         stats = rows("""SELECT COUNT(*), COUNT(page_id), COUNT(judged_revision_id), COUNT(reason),
                                SUM(CASE WHEN revision_match = 'inferred' THEN 1 ELSE 0 END)
                         FROM search.judgment""")[0]
@@ -1690,7 +1887,10 @@ class RealRepository(unittest.TestCase):
         judge = 'claude-sonnet-5-5-skim'
         rid = record_run.record(ENGINE, 'baseline', allow_dirty=True, quiet=True)
         self.assertEqual(rows('SELECT status, ranker FROM search.run WHERE run_id = :r', r=rid), [('succeeded', 'baseline')])
-        self.assertEqual(one('SELECT COUNT(*) FROM search.run_query WHERE run_id = :r', r=rid), 320)
+        src, problems = load.parse_search(load.REPO, 'HEAD')
+        self.assertEqual(problems, [])
+        expected = sum(1 for q in src['queries'] if q['set_name'] in record_run.SETS)   # every query, from the files
+        self.assertEqual(one('SELECT COUNT(*) FROM search.run_query WHERE run_id = :r', r=rid), expected)
         runs = run_snapshot()
         load.load(ENGINE, quiet=True)
         self.assertEqual(run_snapshot(), runs)

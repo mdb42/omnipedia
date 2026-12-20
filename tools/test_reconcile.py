@@ -18,13 +18,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import blob_provider as BP  # noqa: E402
-from app import manifest as M  # noqa: E402
-from app import reconcile as RC  # noqa: E402
-from app import routes  # noqa: E402
-from app import startup  # noqa: E402
-from app import suppression as S_  # noqa: E402
-from app.tree import REPO, Tree  # noqa: E402
+# The tests are independent of the store settings in the environment. In this process the site is imported with
+# its own reconciliation off (STORE=off, during the import only: routes decides once), so no store a developer has
+# configured is polled; the tests drive reconciliation with their own stores. The end-to-end test's subprocess gets
+# a clean set of store variables of its own (STORE_ENV below).
+STORE_ENV = ('STORE', 'STORE_DIR', 'STORE_SAS_URL', 'STORE_ACCOUNT_URL', 'STORE_CONTAINER')
+with mock.patch.dict(os.environ, {'STORE': 'off'}):
+    from app import blob_provider as BP  # noqa: E402
+    from app import manifest as M  # noqa: E402
+    from app import reconcile as RC  # noqa: E402
+    from app import routes  # noqa: E402
+    from app import startup  # noqa: E402
+    from app import suppression as S_  # noqa: E402
+    from app.tree import REPO, Tree  # noqa: E402
 
 
 class FakeSuppression:
@@ -63,6 +69,9 @@ class Once(unittest.TestCase):
         RC._skipped.clear()
         RC._compatible_state['last'] = None
         RC._active.update(dir=None, tree=None, gen_name=None, previous=set(), depth=None)
+        saved_wh = dict(RC._wh)
+        self.addCleanup(RC._wh.update, saved_wh)
+        RC._wh.update(depth=-1, handed={})
         saved = dict(startup.state)
         self.addCleanup(startup.state.update, saved)
         startup.state['status'] = 'loaded'
@@ -108,7 +117,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append((Path(path).read_bytes(), key))
             WL._published['done'] = key
             return object()
@@ -166,7 +175,7 @@ class Once(unittest.TestCase):
         WL._settings['url'] = 'x'
         RC._record.update(ok_at=1.0, error=None)
         RC._wh['depth'] = -1
-        with mock.patch.object(WL, 'apply_published', lambda *a: None), mock.patch.object(WL, 'busy_with',
+        with mock.patch.object(WL, 'apply_published', lambda *a, **k: None), mock.patch.object(WL, 'busy_with',
                                                                                           lambda: busy):
             RC._warehouse(self.store, ptr, self.work, deployed_depth=0)
         self.assertEqual(sorted(p.name for p in self.work.iterdir()),
@@ -211,7 +220,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append(Path(path).read_bytes())
             WL._published['done'] = key
             return object()
@@ -240,7 +249,7 @@ class Once(unittest.TestCase):
         deployed.write_bytes(b'deployed snapshot')
         handed = []
 
-        def apply(path, key):
+        def apply(path, key, **kw):
             handed.append(Path(path).read_bytes())
             WL._published['done'] = key
             return object()
@@ -290,6 +299,95 @@ class Once(unittest.TestCase):
         ptr = BP.read_pointer(self.store)[0]
         self.assertEqual(self.once(FakeSite(ptr['content_state']), deployed_depth=12)[0], 'current')
         self.assertEqual(handed, [b'published snapshot'])
+
+    def real_loads(self, outcomes):
+        """The real apply_published, its autoload answering from `outcomes` ({snapshot bytes: status}) and recording
+        which snapshot it was given; returns (loads, pass) where pass() runs once() and waits for the load."""
+        from app import site as site_mod
+        from app import warehouse_load as WL
+        deployed = self.dir / 'deployed.json.gz'
+        deployed.write_bytes(b'deployed snapshot')
+        saved = dict(WL._settings), dict(WL._published), dict(RC._record), site_mod._floor['record'], WL._view
+        self.addCleanup(WL._settings.update, saved[0])
+        self.addCleanup(WL._published.update, saved[1])
+        self.addCleanup(RC._record.update, saved[2])
+        self.addCleanup(site_mod._floor.update, record=saved[3])
+        self.addCleanup(setattr, WL, '_view', saved[4])
+        WL._settings.update(url='mssql+pyodbc://example', on_success=None, suppression=None)
+        WL._published.update(done=None, thread=None, retry=None, path=None, final={}, fallbacks={})
+        WL._note(path='store', handoff=None, last=None, running=None, retry=None)
+        RC._record.update(ok_at=1.0, error=None)
+        loads = []
+
+        def auto(eng, path, *a, **k):
+            data = Path(path).read_bytes()
+            loads.append(data)
+            return outcomes[data], None
+        for p in (mock.patch.object(WL, 'SNAPSHOT_PATH', deployed), mock.patch.object(WL, 'autoload', auto),
+                  mock.patch.object(WL, 'make_engine', return_value=mock.Mock()),
+                  mock.patch.object(WL, '_snapshot_commit', lambda path: None)):
+            p.start()
+            self.addCleanup(p.stop)
+
+        def one_pass(ptr, deployed_depth):
+            out = self.once(FakeSite(ptr['content_state']), deployed_depth=deployed_depth)[0]
+            t = WL._published['thread']
+            if t is not None:
+                t.join(10)
+            return out
+        return loads, one_pass
+
+    def publish_snapshot(self, data, depth, commit='a' * 40):
+        BP.publish(self.store, {}, {'format': 1, 'pages': [], 'compatibility_version': 1, 'd': depth,
+                                    'data': data.decode()}, commit,
+                   log=lambda m: None, warehouse=data, commit_depth=depth)
+        return BP.read_pointer(self.store)[0]
+
+    def test_an_unusable_published_snapshot_falls_back_to_the_deployed_one(self):
+        """The published snapshot ends 'unreadable' or 'incompatible' (final for its key): the deployed one, at the
+        same commit depth, is handed next, once, and /api/version shows the fallback."""
+        from app import warehouse_load as WL
+        for status in WL.UNUSABLE:
+            with self.subTest(status=status):
+                RC._wh.update(depth=-1, handed={})
+                loads, one_pass = self.real_loads({b'published ' + status.encode(): status,
+                                                   b'deployed snapshot': 'loaded'})
+                ptr = self.publish_snapshot(b'published ' + status.encode(), 12, commit=status[0] * 40)
+                label = WL.key_label((ptr['warehouse_sha256'], 0))
+                one_pass(ptr, 12)
+                self.assertEqual(loads, [b'published ' + status.encode()])
+                self.assertEqual(WL.status()['last']['fallback'], None)
+                one_pass(ptr, 12)
+                self.assertEqual(loads[-1], b'deployed snapshot')   # the fallback
+                last = WL.status()['last']
+                self.assertEqual((last['status'], last['key'], last['fallback']),
+                                 ('loaded', 'deployed s0', {'from': label, 'status': status}))
+                for _ in range(2):
+                    one_pass(ptr, 12)
+                self.assertEqual(len(loads), 2)   # each key once
+                self.assertEqual(WL.status()['handoff']['reason'], 'published unusable')
+                self.assertEqual(WL.outcome((ptr['warehouse_sha256'], 0)), status)   # still final for its own key
+
+    def test_no_fallback_below_a_successful_load_and_none_while_the_published_one_is_pending(self):
+        from app import warehouse_load as WL
+        loads, one_pass = self.real_loads({b'good': 'loaded', b'bad': 'unreadable', b'slow': 'unreachable',
+                                           b'deployed snapshot': 'loaded'})
+        ptr = self.publish_snapshot(b'good', 12)
+        one_pass(ptr, 11)
+        self.assertEqual(loads, [b'good'])
+        ptr = self.publish_snapshot(b'bad', 14, commit='b' * 40)
+        one_pass(ptr, 11)
+        one_pass(ptr, 11)   # the deploy (11) is older than the successful load (12): never handed
+        one_pass(ptr, 12)   # nor one at the same depth: not newer than it
+        self.assertEqual(loads, [b'good', b'bad'])
+        self.assertEqual(WL.status()['handoff'], {'reason': 'published unusable', 'snapshot': 'published',
+                                                  'since': WL.status()['handoff']['since']})
+        # A published load still being retried holds the floor: the deployed one waits rather than racing it.
+        ptr = self.publish_snapshot(b'slow', 16, commit='c' * 40)
+        one_pass(ptr, 15)
+        one_pass(ptr, 15)
+        self.assertEqual(loads, [b'good', b'bad', b'slow'])
+        self.assertEqual(WL.status()['handoff']['reason'], 'backing off')
 
     def test_the_hand_off_says_why_it_started_no_load(self):
         """/api/version's `warehouse.handoff`: record unknown, already done, no snapshot, older than handed, error."""
@@ -463,15 +561,20 @@ class EndToEnd(unittest.TestCase):
         store = BP.DirStore(d / 'store')
         BP.publish(store, files, man, 'c' * 40, log=lambda m: None)
         ptr = BP.read_pointer(store)[0]
-        env = {**os.environ, 'STORE_DIR': str(d / 'store'), 'WAREHOUSE_AUTOLOAD': '0',
+        # STORE=off inherited from the caller would leave the site without a store, and the subprocess would wait
+        # out its 900 s loop for a content state that never comes: every store variable is set here.
+        env = {k: v for k, v in os.environ.items() if k not in STORE_ENV}
+        env = {**env, 'STORE_DIR': str(d / 'store'), 'WAREHOUSE_AUTOLOAD': '0',
                'APPSETTING_SQL_CONNECTION_STRING': '', 'SEARCH_HYBRID': '0', 'TMP': str(d), 'TEMP': str(d),
                'TMPDIR': str(d)}
         env.pop('WEBSITE_SITE_NAME', None)
         code = f'''
 import json, time
 t = time.time()
-from app import app, reconcile
+from app import app, reconcile, routes
 from app.site import current
+if routes._store is None:
+    raise SystemExit('no store configured in the subprocess: nothing would ever be reconciled')
 c = app.test_client()
 before = '{marker}' in c.get('/library/{slug}').get_data(as_text=True)
 while time.time() - t < 900 and (current().identities['content_state'] != '{ptr["content_state"]}'
