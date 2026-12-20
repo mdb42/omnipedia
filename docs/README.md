@@ -27,6 +27,25 @@ disagree.
 | **reviews/** | Records: outside and internal reviews, site passes, audits, dated | archive; never rewritten |
 | `review-ledger.tsv`, `review-passes.tsv` | The review ledger and its pass registry (read by the app and the warehouse; changing them deploys) | records |
 
+## The vault split, 2026-12-20
+
+The old vault `wiki-vault/` became three: `vault-library/` (preparation notes by collection), `vault-academics/`
+(the owner's schoolwork) and `vault-claude/` (Claude's notes); see `CLAUDE.md`. Live plans and guides name the new
+paths. Dated records, surveys and the review ledger keep the old ones, which map as follows:
+
+| Old path | Now |
+|---|---|
+| `wiki-vault/_notes/IR Draft Notes/` | `vault-library/information-retrieval/IR Draft Examples/` |
+| `wiki-vault/_notes/IR Information Retrieval/` | `vault-library/information-retrieval/IR Topic Outlines/` |
+| `wiki-vault/_notes/CSC 742 Evolutionary Computing/`, `wiki-vault/_projects/ec-wiki-plan.md` | `vault-library/evolutionary-computation/` |
+| `wiki-vault/_notes/applied-stats/`, `abstract-algebra/`, `Data Science/`, `Omnipedia DB Export/` | `vault-library/applied-stats/`, `abstract-algebra/`, `data-science/`, `Omnipedia DB Export/` |
+| `wiki-vault/_notes/BIO Biology/`, `CHEM ...`, `COG ...`, `PHY ...` | `vault-library/biology/`, `chemistry/`, `cognitive-science/`, `physics/` |
+| `wiki-vault/Anthropic/` | `vault-library/anthropic/` |
+| `wiki-vault/citations-N-<topic>.md`, `wiki-vault/citations/` | `vault-library/citations/` |
+| `wiki-vault/transcriptions/`, `hci-compendium/`, `linguistics-compendium/`, `mo-dese-math/` | the same names under `vault-library/` |
+| `wiki-vault/_projects/site-dreams.md` | `vault-claude/dreams.md` |
+| `wiki-vault/_academics/` (records, program of study), `schedule.md` | `vault-academics/` |
+
 ## Moved on 2026-12-14
 
 Older records (the ledger, `reviews/`, commit messages) name the old paths:

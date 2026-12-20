@@ -21,7 +21,7 @@ time. Therefore:
   never amend, never push. If git reports `index.lock`, wait and retry.
 - Do not touch `docs/review-ledger.tsv`, `app/content/pages.lock.json`, `app/content/bibliography/`,
   `app/static/wiki/blob-manifest.json`, or anything in the main checkout `c:\Dropbox\omniverse-web`.
-  Never search recursively from that checkout or inside its `wiki-vault/` (private files).
+  Never search recursively from that checkout or inside its `vault-*` folders (private files).
 - Mind the working directory of every shell command (one command per run, absolute paths). Run
   experiments on a COPY of the scripts folder in a scratch directory outside the worktree, so that no data
   file in the worktree is rewritten by accident.
