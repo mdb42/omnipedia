@@ -157,6 +157,12 @@ paragraph with a scope paragraph (see "Collection pages") and have no Results ta
 - **Never cut; move.** Never remove a derivation, caveat, citation or number to make a page easier
   to read. Move it to the section where it belongs, or to its own page. (review)
 - **References.** Every page ends with a References section. (lint: `references`, proposed)
+- **What a citation rests on.** An entry with no note means the work itself was consulted. Two notes
+  mark less: "Abstract only." (only the abstract or a summary page was consulted) and "Cited from X."
+  (the work was not consulted; the page's claim rests on X's account, and X is also listed). A version
+  note ("Authors' preprint.", "2017 version.", "Accessed 20 December 2026.") says which copy the page
+  numbers and quotations follow. Entries say what was consulted, not how much of it was read: a reader,
+  human or agent, may take a long work in parts. (owner, 2026-12-20)
 
 ## Standing alone outside a course
 
