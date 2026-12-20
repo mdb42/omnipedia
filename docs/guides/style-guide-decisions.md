@@ -162,6 +162,57 @@ often from the same model family. Commit trailers already record the models; oth
 later, outside contributors will take part; and the model behind a given task may change without
 notice to the site, so a sentence about it would not stay true.
 
+Decided (owner, 2026-12-19): every page gets tabbed views at separate URLs, in the manner of
+Wikipedia's article, talk and history pages, with the article first: Article, Results, Discussion
+and History. The results paragraph moves to the Results tab, because it reads poorly at the top of
+an article for human readers while agents need it first. Agents lose nothing: the API keeps giving
+the results first, and each tab is plain HTML at its own URL, so nothing is hidden from crawlers.
+Amended in the guide: the readers paragraph, the opening table, two new rules ("Results on their own
+tab", "Article without the results"), "Example second" and the checklist. The source keeps the results
+paragraph first, so no page changes shape before the tabs are built. Item 24 changes with this:
+the summary and the results paragraph now appear in different places, which makes near-duplicates
+less costly but does not remove the test. Open, for the tab design (plan, step 7): whether the
+summary is shown under the article's title as its standfirst; whether the API names the views; what
+Discussion holds before outside contributions exist (proposed: review notes, corrections and the
+reasons for rejected ones, and the page's open questions).
+
+Proposed for the owner (2026-12-20, after a multi-model debate the owner asked for): the guide gains a "Meaning" section, beside "Claims and
+evidence", for what a reader carries away. The owner's diagnosis: the library had attended to integrity and
+precision with little regard for delight, curiosity and meaning. Codex, Gemini 4 Neon and a second Claude instance
+debated a first draft over two rounds (`docs/reviews/2026-12-20-meaning-debate.md`). The section now holds a voice
+in two modes, "Momentum" (built by necessity), "Concrete before abstract", "History as a detective story", "Deeper
+principles", "Why it works", "What it changes", "Research stakes", "Step back", "The
+subject's story, not the writer's", "Comparisons that carry structure", "Plain openings" and "Generous, not
+inflated"; "Point first", "Statement bridges", "Tables", "Closing" and "Precedence" were amended in place, and
+"Metaphor" was folded into "Comparisons that carry structure". The owner's IR drafts are models for their moves
+(necessity, interpreted formulas, counter-cases, open tensions, synthesis), not for their length or register. The owner
+confirms the section and the pilot design in the memo before the pilot. The owner named the section's four aims the same day,
+from their earlier IR style list: momentum, concrete before abstract, history told as a detective story, and
+connections to deeper principles. The debate had folded "Momentum" into a rule on necessity; it keeps the owner's
+name, and the three older article rules for the other aims moved into the section.
+
+Decided (owner, 2026-12-20), on the memo's pre-pilot items:
+
+- **Closings (item 1):** no fixed closing heading, to avoid a formula. The closing's heading says what the article
+  concludes, in the subject's terms; what was learned, a summary and where the subject leads are its materials,
+  not its template. Tools find it by place (the last section before In Python and References).
+- **Summary limit (item 2):** left to Claude: 110 words for articles, 80 for other pages, as a warning.
+- **The article page does not lead with the summary or the results.** Their dull, mechanical sound to a human
+  reader is the reason for the Results tab. Agents reach the Results pages through `llms.txt` and the MCP
+  instructions. Whether a one-line standfirst appears under an article's title is decided by looking at the
+  built tabs, not by a writing rule (item 24 keeps only the test that the summary and the results say different
+  things).
+- **Map paragraphs (item 3):** removed now, not phased. The site shows a linked outline of each page's sections,
+  built from its headings, which can later become a navigation box or panel.
+- **Worked problems (item 4):** the only official assignments behind the IR collection were four homeworks; the
+  professor's lecture slides were already cited or cleaned out. No page describes how the owner did their
+  coursework: an approach is explained as the method. The owner's own work is described on their Coursework page
+  and on GitHub. `CLAUDE.md` changed to match.
+- **Length (item 11):** the owner prefers long, elaborate articles that turn over every idea, weighed against what
+  agents can read. No word target: agents read by section and get the short version from the Results tab. Split
+  only at about twice the siblings' median.
+- **Lists (item 20):** when in doubt, prose; consider a table, diagram or demo before a list.
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are
