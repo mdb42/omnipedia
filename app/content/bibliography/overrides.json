@@ -56,6 +56,9 @@
     }
   },
   "aliases": {
+    "aho-2006-compilers-principles-techniques-tools": "wirth-1996-compiler-construction",
+    "cooper-1988-getting-beyond-boole": "mooers-1961-from-point-view-mathematical-etc-techniques",
+    "kraft-1983-fuzzy-sets-generalized-boolean-retrieval-systems": "salton-1983-extended-boolean-information-retrieval",
     "knuth-1997-art-computer-programming-volume-1-fundamental": "nist-nd-nist-digital-library-mathematical-functions-5",
     "russell-1918-u-s-patent-1-261-167": "russell-1918-index",
     "van-leijenhorst-2005-formal-derivation-heaps-law": "baeza-yates-2000-block-addressing-indices-approximate-text-retrieval",
