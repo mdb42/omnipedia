@@ -41,6 +41,9 @@ def main():
     print(f'{N} documents, {len(QUERIES)} queries; median query length '
           f'{statistics.median(len(set(t)) for t in QUERIES.values())} distinct terms')
     print('min idf | median accumulators | total postings read | median top-10 overlap | MAP')
+    assert len(DOCS) == 1400 and len(QUERIES) == 225
+    assert statistics.median(len(set(t)) for t in QUERIES.values()) == 11
+    rows = {}
     for th in (0.0, 0.5, 0.75, 1.0, 1.25, 1.5):
         accs, reads, overlap, aps = [], 0, [], []
         for q, t in QUERIES.items():
@@ -51,6 +54,22 @@ def main():
             aps.append(average_precision(r[:1000], QRELS.get(q, {})))
         print(f'  {th:4.2f} | {statistics.median(accs):6.0f} | {reads:7d} | {statistics.median(overlap):4.1f} '
               f'(mean {statistics.mean(overlap):.2f}) | {statistics.mean(aps):.4f}')
+        rows[th] = (statistics.median(accs), reads, statistics.median(overlap), statistics.mean(aps))
+    # The index-elimination table of the page, as printed there
+    table = [(th, f'{rows[th][0]:.0f}', rows[th][1], f'{rows[th][2]:.0f}', f'{rows[th][3]:.3f}')
+             for th in (0.0, 0.5, 0.75, 1.0, 1.5)]
+    assert table == [(0.0, '1027', 465318, '10', '0.294'),
+                     (0.5, '816', 322731, '9', '0.287'),
+                     (0.75, '563', 182094, '8', '0.281'),
+                     (1.0, '276', 78779, '6', '0.234'),
+                     (1.5, '47', 13191, '3', '0.140')], table
+    assert f'{rows[0.0][3]:.4f}' == '0.2941' and f'{rows[0.5][3]:.4f}' == '0.2872'
+    assert round(rows[0.0][3] - rows[0.5][3], 3) == 0.007          # "cost 0.007 of it"
+    assert round(1027 / 1400, 3) == 0.734                           # "nearly three-quarters"
+    assert round(1 - 322731 / 465318, 3) == 0.306                   # "cuts the postings read by about a third"
+    assert round(78779 / 465318, 3) == 0.169                        # "about a sixth"
+    assert round(10 ** -0.5, 3) == 0.316 and round(math.log10(3), 3) == 0.477   # IDF 0.5: about a third
+    assert round(math.log10(10), 3) == 1.0                          # IDF 1.0: a tenth
     print('idf of a term in a fraction f of documents: f=1/3 ->', f'{math.log10(3):.3f}',
           ' f=1/10 -> 1.000, f=1/30 ->', f'{math.log10(30):.3f}')
 
@@ -125,8 +144,11 @@ def reference_pass():
         print(f'  {r:4d} | {res[0]:6.0f} | {res[1]:4.1f} ({res[2]:.2f}) | {res[3]:.4f}')
     assert [f'{champ_rows[r][0]:.0f} {champ_rows[r][1]:.0f} {champ_rows[r][3]:.3f}' for r in (10, 25, 50, 100)] == CHAMPION_EXPECTED, \
         [f'{champ_rows[r][0]:.0f} {champ_rows[r][1]:.0f} {champ_rows[r][3]:.3f}' for r in (10, 25, 50, 100)]
+    assert [f'{champ_rows[r][2]:.2f}' for r in (10, 25, 50, 100)] == ['6.97', '9.16', '9.89', '10.00']
+    assert f'{champ_rows[50][3]:.4f}' == '0.2874' and round(m0 - champ_rows[50][3], 3) == 0.007
 
     n_leaders = round(math.sqrt(N))
+    assert n_leaders == 37
     print(f'cluster pruning: {n_leaders} leaders, 30 seeds; median [quartiles] over seeds')
     print('  b2 | documents compared (leaders + followers), median over queries | mean top-10 overlap | MAP')
     cp = {}
@@ -151,13 +173,20 @@ def reference_pass():
               f'| {qs[2][1]:.3f} [{qs[2][0]:.3f}, {qs[2][2]:.3f}]')
     got = [f'{cp[b][0][1]:.0f} {cp[b][1][1]:.2f} {cp[b][2][1]:.3f}' for b in (1, 2, 4, 8)]
     assert got == CLUSTER_EXPECTED, got
+    quart = [f'{cp[b][0][1]:.0f} [{cp[b][0][0]:.0f}, {cp[b][0][2]:.0f}] | {cp[b][1][1]:.2f} [{cp[b][1][0]:.2f}, {cp[b][1][2]:.2f}] '
+             f'| {cp[b][2][1]:.3f} [{cp[b][2][0]:.3f}, {cp[b][2][2]:.3f}]' for b in (1, 2, 4, 8)]
+    assert quart == ['72 [68, 78] | 2.27 [2.17, 2.34] | 0.105 [0.094, 0.110]',
+                     '113 [109, 122] | 3.42 [3.27, 3.58] | 0.140 [0.127, 0.152]',
+                     '209 [199, 221] | 4.85 [4.69, 5.01] | 0.181 [0.174, 0.192]',
+                     '402 [387, 416] | 6.52 [6.34, 6.69] | 0.223 [0.214, 0.232]'], quart
 
-    # Worked problem: expected heap replacements for J scores in random order, K = 10
+    # Worked problems: expected heap replacements for J scores in random order, K = 10
     for J, K in ((1027, 10), (10 ** 6, 10)):
         e = K * sum(1 / j for j in range(K + 1, J + 1))
         print(f'heap: J = {J}, K = {K}: expected replacements K (H_J - H_K) = {e:.1f}; K ln(J/K) = {K * math.log(J / K):.1f}')
     assert f'{10 * sum(1 / j for j in range(11, 1028)):.1f}' == '45.8'
     assert f'{10 * sum(1 / j for j in range(11, 10 ** 6 + 1)):.1f}' == '114.6'
+    assert f'{10 * math.log(1027 / 10):.1f}' == '46.3' and f'{10 * math.log(10 ** 6 / 10):.1f}' == '115.1'
 
 
 CHAMPION_EXPECTED = ['93 7 0.223', '216 10 0.268', '375 10 0.287', '597 10 0.293']

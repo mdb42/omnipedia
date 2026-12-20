@@ -1,4 +1,4 @@
-"""Figures for the Computing Vector Scores article (/wiki/computing-vector-scores).
+"""Figures for the library page Computing Vector Scores (slug computing-vector-scores).
 
 Run with the system python:  python tools/figures/computing-vector-scores.py [png_dir]
 Writes SVGs to app/static/wiki/computing-vector-scores/. With png_dir, also writes PNG previews.
