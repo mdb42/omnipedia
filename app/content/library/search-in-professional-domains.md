@@ -359,7 +359,7 @@ Several pages carry these threads further. [[boolean-search-in-practice|Boolean 
 
 ## References
 
-- Azzopardi, L., and Vinay, V. Work on findability (retrievability) in patent search. Cited from Lupu and Hanbury (2013, §3.3).
+- Azzopardi, L., and Vinay, V. (n.d.). Work on findability (retrievability) in patent search. Cited from Lupu and Hanbury (2013, §3.3).
 - Beel, J., and Gipp, B. (2009). Google Scholar's ranking algorithm: An introductory overview. In *Proceedings of the 12th International Conference on Scientometrics and Informetrics (ISSI 2009)*, 230–241.
 - Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299.
 - Clarke, C. L. A., Maistro, M., Rizvi, S., Smucker, M. D., and Zuccon, G. (2020). Overview of the TREC 2020 Health Misinformation Track. In *Proceedings of the Twenty-Ninth Text REtrieval Conference (TREC 2020)*. NIST.
@@ -386,9 +386,9 @@ Several pages carry these threads further. [[boolean-search-in-practice|Boolean 
 - National Library of Medicine. *PubMed Help*. U.S. National Institutes of Health. https://pubmed.ncbi.nlm.nih.gov/help/ Accessed December 2026.
 - OCEBM Levels of Evidence Working Group (2011). *The Oxford 2011 Levels of Evidence: Introductory document*. Oxford Centre for Evidence-Based Medicine. The levels table itself was not consulted.
 - Roberts, K., Demner-Fushman, D., Voorhees, E. M., and Hersh, W. R. (2016). Overview of the TREC 2016 Clinical Decision Support Track. In *Proceedings of the Twenty-Fifth Text REtrieval Conference (TREC 2016)*. NIST.
-- Sheremetyeva, S. Cited from Lupu and Hanbury (2013, §3.2).
+- Sheremetyeva, S. (n.d.). Cited from Lupu and Hanbury (2013, §3.2).
 - Simpson, M. S., Voorhees, E. M., and Hersh, W. (2014). Overview of the TREC 2014 Clinical Decision Support Track. In *Proceedings of the Twenty-Third Text REtrieval Conference (TREC 2014)*. NIST.
 - Thomson Reuters (n.d.). *Westlaw editorial enhancements* (Key Number System and KeyCite). Accessed December 2026.
 - Turtle, H. (1994). Natural language vs. Boolean query evaluation: A comparison of retrieval performance. In *Proceedings of SIGIR 1994*. Cited from Manning, Raghavan and Schütze (2008, §1.4).
-- Xue, X., and Croft, W. B. Studies of query generation from patent applications. Cited from Lupu and Hanbury (2013, §3.3).
+- Xue, X., and Croft, W. B. (n.d.). Studies of query generation from patent applications. Cited from Lupu and Hanbury (2013, §3.3).
 - Zeng, Q. T., and Tse, T. (2006). Exploring and developing consumer health vocabularies. *Journal of the American Medical Informatics Association*, 13(1), 24–29.
