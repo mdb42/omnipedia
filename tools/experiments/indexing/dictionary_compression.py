@@ -1,11 +1,11 @@
-"""Dictionary layouts measured on the Reuters-21578 vocabulary (numbers in /wiki/dictionary-compression).
+"""Dictionary layouts measured on the Reuters-21578 vocabulary (numbers in /library/dictionary-compression).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python dictionary_compression.py
 
 Moved here from reuters_compression.py and compression_examples.py when the article
-"Dictionary Compression" was split out of /wiki/index-compression: the fixed-width, string,
+"Dictionary Compression" was split out of /library/index-compression: the fixed-width, string,
 blocked and front-coded layouts, the real block computer..computerized, the textbook's
-automat block, decoding a front-coded block, and Exercise 5.2 of the course text.
+automat block, decoding a front-coded block, and Exercise 5.2 of Manning, Raghavan and Schütze (2008).
 """
 import math
 
@@ -88,6 +88,29 @@ i0 = terms.index("computer")
 assert i0 % 4 == 0 and terms[i0:i0 + 4] == blk and _lcp(blk) == "computer"
 assert sum(1 + len(t) for t in blk) == 51 and 1 + 1 + 8 + sum(1 + len(t) - len(p) for t in blk[1:]) == 28
 assert s == "8computer*4◊ised7◊ization4◊ized"
+# k = 2, 8 and 16 sizes and the longest term
+assert [round(x / 1e3, 1) for x in (blocked(2), front_coded(2), blocked(8), blocked(16))] == [510.5, 461.3, 477.6, 472.1]
+assert longest == 24
+# the 4-term blocks 1336 to 1338 and their shared prefixes; the aligned 8- and 16-term blocks at "computer"
+assert i0 // 4 == 1336 and [_lcp(terms[4 * b:4 * b + 4]) for b in (1337, 1338)] == ["comput", "com"]
+# coded against its predecessor (Brisaboa et al.'s form), the computer block's last two terms share longer prefixes
+assert [_lcp(blk[j - 1:j + 1]) for j in (2, 3)] == ["computeri", "computeriz"]
+assert i0 % 16 == 0 and _lcp(terms[i0:i0 + 8]) == "comput" and _lcp(terms[i0:i0 + 16]) == "com"
+# a block's shared prefix against its halves', over the full 16-term blocks
+full = [terms[i:i + 16] for i in range(0, M - 15, 16)]
+pre = [(len(_lcp(b)), len(_lcp(b[:8])), len(_lcp(b[8:]))) for b in full]
+assert all(p0 <= min(h1, h2) for p0, h1, h2 in pre)
+assert (len(full), sum(p0 < max(h1, h2) for p0, h1, h2 in pre), sum(p0 < min(h1, h2) for p0, h1, h2 in pre)) == (1824, 1217, 43)
+
+
+def chars(k):
+    return sum(len(b[0]) + sum(len(t) - len(_lcp(b)) for t in b[1:]) for b in (terms[i:i + k] for i in range(0, M, k)))
+
+
+# from k = 8 to k = 16 under front coding: pointers and prefix-length bytes saved, characters added
+n8, n16 = math.ceil(M / 8), math.ceil(M / 16)
+assert (ptr * (n8 - n16), n8 - n16, chars(16) - chars(8)) == (5472, 1824, 7503)
+assert front_coded(16) - front_coded(8) == 7503 - 5472 - 1824 == 207
 
 
 def front_decode(s):
@@ -116,9 +139,12 @@ assert len("8automat*a1◊e2◊ic3◊ion") == 22                     # character
 assert 1 + (1 + 8) + sum(1 + len(t) - 7 for t in auto[1:]) == 19     # bytes in the layout of front_coded()
 
 print('\n== Worked problems')
-# 1. Exercise 5.2 of the course text: blocked storage with k = 8 and k = 16 on RCV1 (400,000 terms)
-base = 400_000 * 19                        # dictionary as a string, bytes
-for k, saved, total in ((4, 5, 7.1), (8, 13, 6.95), (16, 29, 6.875)):
+# 1. Adapted from Exercise 5.2 of Manning, Raghavan and Schütze (2008): blocked storage with k = 8 and k = 16
+#    on a dictionary of 1,000,000 terms laid out as RCV1's (19 bytes per term as a string)
+assert math.ceil(math.log2(1_000_000 * 8)) == 23 <= 24  # the term pointer still fits in 3 bytes
+for n, k, saved, total in ((1_000_000, 4, 5, 17.75), (1_000_000, 8, 13, 17.375), (1_000_000, 16, 29, 17.1875),
+                           (400_000, 4, 5, 7.1)):
     assert 3 * (k - 1) - k == saved == 2 * k - 3
-    assert (base - 400_000 // k * saved) / 1e6 == total
+    assert (n * 19 - n // k * saved) / 1e6 == total
+assert (1_000_000 // 8 * 13, 1_000_000 // 16 * 29) == (1_625_000, 1_812_500)
 print("reference-pass checks ok")

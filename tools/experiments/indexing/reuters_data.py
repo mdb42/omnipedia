@@ -2,7 +2,7 @@
 
 Documents are ordered by their numeric Reuters ID (roughly chronological) and given
 docIDs 1..N in that order. Tokens are maximal runs of letters a-z after lowercasing,
-the same tokenizer as the code block in /wiki/term-statistics.
+the same tokenizer as the code block in /library/term-statistics.
 
 Set NLTK_DATA_DIR to the directory that holds corpora/reuters (see README.md).
 """

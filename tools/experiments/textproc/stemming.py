@@ -1,5 +1,5 @@
 """Numbers behind the worked examples in the wiki article "Stemming and Lemmatization"
-(/wiki/stemming-and-lemmatization).
+(/library/stemming-and-lemmatization).
 
 1. How six conflation methods shrink the alphabetic vocabulary of Reuters-21578.
 2. The conflation classes that each method forms around a few words.
@@ -193,7 +193,7 @@ if __name__ == '__main__':
     assert (beyond['S stemmer'], beyond['Porter (1980)'], beyond['Lancaster']) == (45, 1963, 6173)
     assert [round(100 * under[k] / pairs, 1) for k in ('S stemmer', 'Porter (1980)', 'Lancaster')] == [70.7, 11.0, 10.3]
 
-    # retrieval effectiveness of stemming, as already measured on Cranfield by the evaluation unit's
+    # retrieval effectiveness of stemming, as already measured on Cranfield by the evaluation
     # scripts (tools/experiments/cranfield/significance.py and pooling.py); nothing is rerun here
     here = os.path.dirname(os.path.abspath(__file__))
     sig = json.load(open(os.path.join(here, '..', 'cranfield', 'data', 'significance.json')))['cranfield']
@@ -212,7 +212,7 @@ if __name__ == '__main__':
     assert pool['BM25'] == sig['map_stem'] and pool['BM25 unstemmed'] == sig['map_nostem']
 
     print('\n== Worked problems')
-    # 1. Exercise 2.1 of the course text, on a three-document example
+    # 1. Exercise 2.1 of Manning, Raghavan and Schütze (2008), on a three-document example
     docs = {1: 'the sea warms', 2: 'warming seas', 3: 'a warm sea'}
 
     def boolean(query_terms, negated, analyze):
@@ -241,4 +241,102 @@ if __name__ == '__main__':
     assert under['Porter (1980)'] - under['Lancaster'] == 28 and beyond['Lancaster'] - beyond['Porter (1980)'] == 4210
     assert round(2246 / 1918, 2) == 1.17 and round(4210 / 28) == 150
     assert round(100 * (28390 - 20906) / 28390, 1) == 26.4 and round(100 * (28390 - 18054) / 28390, 1) == 36.4
+    # 2. Exercise 2.3: the five pairs that original Porter merges
+    for a, b, s in (('abandon', 'abandonment', 'abandon'), ('absorbency', 'absorbent', 'absorb'),
+                    ('marketing', 'markets', 'market'), ('university', 'universe', 'univers'),
+                    ('volume', 'volumes', 'volum')):
+        assert porter(a) == porter(b) == s, (a, b, porter(a), porter(b))
+
+    # -- further claims of the page (Dec 2026)
+    sys.path.insert(0, os.path.join(here, '..', '..', '..', 'app'))
+    import porter as site_porter  # noqa: E402  app/porter.py, the site's stemmer
+    # the vocabulary: 10,788 stories, 28,390 types, 1,261,020 tokens
+    from nltk.corpus import reuters
+    assert len(reuters.fileids()) == 10788 and len(counts) == 28390 and sum(counts.values()) == 1261020
+    # the conflation table: distinct terms, classes of two or more words, largest class
+    table = {'S stemmer': (25493, 2894, 3), 'WordNet lemmatizer': (22763, 3498, 8), 'Porter (1980)': (20906, 3979, 13),
+             'Snowball English': (20868, 3927, 14), 'Lancaster': (18054, 3949, 36)}
+    for name, (terms, multi, largest) in table.items():
+        cl = classes[name]
+        assert (len(cl), sum(1 for v in cl.values() if len(v) > 1), max(len(v) for v in cl.values())) == \
+            (terms, multi, largest), name
+    assert len(classes['WordNet lemmatizer']['be']) == 8 and len(classes['Snowball English']['oper']) == 14
+    assert [round(100 * (1 - table[k][0] / 28390), 1) for k in table] == [10.2, 19.8, 26.4, 26.5, 36.4]
+    # the probe classes (members with frequency >= 3)
+
+    def members(name, probe):
+        f = dict(METHODS)[name]
+        return sorted(w for w in classes[name][f(probe)] if counts[w] >= 3)
+
+    gen_p = ['general', 'generally', 'generate', 'generated', 'generates', 'generating', 'generation', 'generic',
+             'generous']
+    assert members('Porter (1980)', 'general') == gen_p
+    assert members('Snowball English', 'general') == ['general', 'generale', 'generally']
+    # the Lancaster class is Porter's plus gen, gene, generale and generalised (British spelling in Reuters)
+    assert members('Lancaster', 'general') == sorted(gen_p + ['gen', 'gene', 'generale', 'generalised'])
+    oper_p = ['oper', 'operable', 'operate', 'operated', 'operates', 'operating', 'operation', 'operational',
+              'operations', 'operative', 'operator', 'operators']
+    assert members('Porter (1980)', 'operational') == members('Snowball English', 'operational') == oper_p
+    assert members('Lancaster', 'operational') == sorted(oper_p + ['op', 'ope', 'open', 'opened', 'opening', 'openness',
+                                                                   'opens', 'operatorship', 'operatorships'])
+    assert members('Porter (1980)', 'news') == ['new', 'news'] and members('Snowball English', 'news') == ['news']
+    assert members('Lancaster', 'news') == ['new', 'newly', 'news']
+    assert members('Porter (1980)', 'ran') == members('Snowball English', 'ran') == members('Lancaster', 'ran') == ['ran']
+    assert members('WordNet lemmatizer', 'ran') == ['ran', 'run', 'running', 'runs']
+    # against WordNet: 8,135 words; Snowball leaves 404 (10.7%) apart and merges 2,096
+    from nltk.corpus import wordnet as wn
+    assert sum(1 for w in counts if counts[w] >= 5 and wn.synsets(w)) == 8135
+    assert (under['Snowball English'], beyond['Snowball English']) == (404, 2096)
+    assert round(100 * 404 / pairs, 1) == 10.7
+    # irregular pairs that every stemmer leaves apart
+    for name in ('S stemmer', 'Porter (1980)', 'Snowball English', 'Lancaster'):
+        f = dict(METHODS)[name]
+        for a, b in (('be', 'is'), ('are', 'is'), ('had', 'have'), ('rise', 'rose')):
+            assert f(a) != f(b), (name, a, b)
+    # the lemmatizer table
+    for w, pos, lem in (('meeting', 'n', 'meeting'), ('meeting', 'v', 'meet'), ('better', 'n', 'better'),
+                        ('better', 'a', 'good'), ('corpora', 'n', 'corpus'), ('ran', 'v', 'run'), ('dying', 'v', 'die'),
+                        ('saw', 'n', 'saw'), ('saw', 'v', 'saw'), ('operational', 'a', 'operational')):
+        assert _wnl.lemmatize(w, pos) == lem, (w, pos, _wnl.lemmatize(w, pos))
+    assert [porter(w) for w in ('are', 'meeting', 'better', 'corpora', 'ran', 'dying', 'saw')] == \
+        ['ar', 'meet', 'better', 'corpora', 'ran', 'dy', 'saw']
+    assert lemma_any('operational') == 'operational' and lemma_any('operating') == 'operate'
+    # the three-stemmer table
+    for w, p, la, sn in (('generalizations', 'gener', 'gen', 'general'), ('organization', 'organ', 'org', 'organ'),
+                         ('operational', 'oper', 'op', 'oper'), ('argument', 'argument', 'argu', 'argument'),
+                         ('corpora', 'corpora', 'corpor', 'corpora'), ('dying', 'dy', 'dying', 'die'),
+                         ('was', 'wa', 'was', 'was'), ('news', 'new', 'new', 'news')):
+        assert (porter(w), lancaster(w), snowball(w)) == (p, la, sn), (w, porter(w), lancaster(w), snowball(w))
+    # stems named in the text
+    assert porter('ponies') == 'poni' and porter('argued') == 'argu'
+    assert porter('warms') == porter('warming') == porter('warm') == 'warm' and porter('warmer') == 'warmer'
+    assert {porter(w) for w in ('operate', 'operating', 'operates', 'operation', 'operative', 'operatives',
+                                'operational')} == {'oper'}
+    assert porter('general') == porter('generous') == 'gener' and porter('organization') == porter('organ') == 'organ'
+    assert porter('news') == porter('new') == 'new'
+    # fishing and fish: one stem in NLTK's original Porter and in the site's stemmer
+    assert porter('fishing') == porter('fish') == 'fish' == site_porter.stem('fishing') == site_porter.stem('fish')
+    # the Lucene stop list has 33 words
+    assert len(LUCENE) == 33
+    # the sentence through the pipeline, recomputed as pipeline() does
+    s = 'The CEO’s résumé listed “state-of-the-art” operational ﬁndings.'
+    assert (len(s), len(s.encode('utf-8'))) == (63, 73)
+    assert [(c, c.encode('utf-8').hex(' ').upper()) for c in s if ord(c) > 127] == \
+        [('’', 'E2 80 99'), ('é', 'C3 A9'), ('é', 'C3 A9'), ('“', 'E2 80 9C'), ('”', 'E2 80 9D'), ('ﬁ', 'EF AC 81')]
+    mis = s.encode('utf-8').decode('cp1252', 'replace')
+    assert mis == 'The CEOâ€™s rÃ©sumÃ© listed â€œstate-of-the-artâ€\ufffd operational ï¬\ufffdndings.'
+    assert mis.count('\ufffd') == 2
+    t = unicodedata.normalize('NFKC', s)
+    assert t == 'The CEO’s résumé listed “state-of-the-art” operational findings.'
+    assert t == s.replace('ﬁ', 'fi')                                 # only the ligature changes
+    toks = [x for x in regex.split(r'(?w)\b', t) if regex.search(r'[\p{L}\p{N}]', x)]
+    assert toks == ['The', 'CEO’s', 'résumé', 'listed', 'state', 'of', 'the', 'art', 'operational', 'findings']
+    toks = [x.casefold() for x in toks]
+    toks = [''.join(c for c in unicodedata.normalize('NFKD', x) if not unicodedata.combining(c)) for x in toks]
+    toks = [regex.sub(r"['’]s$", '', x) for x in toks]
+    assert toks == ['the', 'ceo', 'resume', 'listed', 'state', 'of', 'the', 'art', 'operational', 'findings']
+    kept = [x for x in toks if x not in LUCENE]
+    assert kept == ['ceo', 'resume', 'listed', 'state', 'art', 'operational', 'findings']
+    assert [porter(x) for x in kept] == ['ceo', 'resum', 'list', 'state', 'art', 'oper', 'find']
+    assert [lemma_any(x) for x in kept] == ['ceo', 'resume', 'list', 'state', 'art', 'operational', 'finding']
     print('reference-pass checks ok')

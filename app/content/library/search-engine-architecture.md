@@ -45,7 +45,7 @@ The search box at the top of this site is a complete, small instance of the two 
 
 - When the site starts, `app/wiki.py` reads the article files (acquisition).
 - `app/search.py` strips their Markdown and analyzes the text (transformation).
-- The `SearchIndex` class builds an inverted index with term positions, stored separately for the title, summary, headings and body of each article (index creation).
+- The `SearchIndex` class builds an inverted index with term positions, stored separately for the title, summary, headings, body and math of each article (index creation).
 - A query is parsed by `app/query.py`, analyzed by the same function used on the articles, scored with BM25F, and returned with highlighted snippets. For free-text queries the full results page then fuses that ranking with a dense ranking, whose passage vectors are also computed before any query ([[how-this-search-works|How This Search Works]]).
 
 Its evaluation runs offline. A file of about sixty known-item queries, each paired with the article it should find, scores the ranking whenever its parameters are tuned (`tools/search/evaluate.py`). The build fails if any article is not the top result for its own title. Because nothing in this engine is hidden, it can be traced stage by stage, and the section on this site's search engine traces it on the four Arctic sentences. [[how-this-search-works|How This Search Works]] describes the engine in full on its real index, from fields and positional postings to spelling correction and the tests that keep the instant results in step with the server.

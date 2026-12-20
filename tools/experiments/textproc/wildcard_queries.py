@@ -1,4 +1,4 @@
-"""Worked examples and measurements for /wiki/wildcard-queries.
+"""Worked examples and measurements for /library/wildcard-queries.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python wildcard_queries.py
 
@@ -374,7 +374,7 @@ def part_b():
     perm_full = rot_chars + 4 * n_rot              # each rotation as a string plus a pointer to its term
     perm_pairs = 5 * n_rot                         # (4-byte termID, 1-byte offset), compared through the term
     kg = {k: 4 * posts + (k + 4) * grams for k, (grams, posts) in sizes.items()}   # postings + key and pointer
-    dict_string = 525049                           # the dictionary-as-a-string layout of /wiki/dictionary-compression
+    dict_string = 525049                           # the dictionary-as-a-string layout of /library/dictionary-compression
     print(f'bytes: permuterm with full rotations {perm_full}; as (termID, offset) pairs {perm_pairs}; '
           f'bigram index {kg[2]}; trigram index {kg[3]}; dictionary as a string {dict_string}')
     assert (perm_full, perm_pairs, kg[2], kg[3]) == (3012009, 1165895, 928626, 878737)
@@ -500,7 +500,7 @@ if __name__ == '__main__':
     assert [t for t in vocab if t.startswith('mz')] == [] and len([t for t in vocab if t.startswith('z')]) == 79 and vocab[-1] == 'zzzz'
 
     print('== Worked problems')
-    # 1. Exercise 3.1 of the course text: a rotation determines its term
+    # 1. Exercise 3.1 of Manning, Raghavan and Schütze (2008): a rotation determines its term
     for t in vocab[::97]:
         for r in rotations(t):
             i = r.index('$')
@@ -530,4 +530,22 @@ if __name__ == '__main__':
     assert [len(k5.postings[g]) for g in ('$s', 'n$', 'on')] == [3, 8, 9]
     for ix in (tr5, pm5, k5):
         assert ix.lookup('s*on') == ['salmon', 'salomon', 'simon'] == ix.candidates('s*on')
+    # X*Y under the trigram index, split by whether both pieces give a trigram (the article's
+    # "one end unfiltered" reading): 91 patterns with one, 7% of candidates match; 83 with both, 99%
+    k3 = KGram(vocab, 3)
+    split = {'one': [0, 0, 0], 'both': [0, 0, 0]}
+    for form, pat in random_patterns(vocab, random.Random(SEED)):
+        if form != 'X*Y':
+            continue
+        x, y = pat.split('*')
+        gx, gy = len(x) + 1 >= 3, len(y) + 1 >= 3
+        if gx or gy:
+            row = split['both' if gx and gy else 'one']
+            row[0] += 1
+            row[1] += len(regex_match(pat, vocab))
+            row[2] += len(k3.candidates(pat))
+    assert [(r[0], round(100 * r[1] / r[2])) for r in (split['one'], split['both'])] == [(91, 7), (83, 99)], split
+    # Problem 6: moonish holds every bigram of mon*h but does not match it, and is not in the vocabulary
+    assert set(query_grams('mon*h', 2)) <= kgrams('moonish', 2) and not matches('mon*h', 'moonish')
+    assert matches('mon*h', 'month') and 'moonish' not in vocab
     print('all checks ok')

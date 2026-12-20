@@ -1,5 +1,5 @@
 """The Porter (1980) stemmer with a step-by-step trace, for the wiki article
-"The Porter Stemmer" (/wiki/porter-stemmer) and its demo
+"The Porter Stemmer" (/library/porter-stemmer) and its demo
 (app/static/wiki/demos/porter-stemmer.js, which ports this file line for line).
 
 trace(word) returns the final stem and one record per step: the suffix considered
@@ -231,7 +231,7 @@ if __name__ == '__main__':
     for w, labels, m in (('private', 'CCVCVCV', 2), ('oaten', 'VVCVC', 2), ('yes', 'CVC', 1), ('crying', 'CCVVCC', 1),
                          ('arctic', 'VCCCVC', 2), ('seabird', 'CVVCVCC', 2)):
         assert (cv(w), measure(w)) == (labels, m), (w, cv(w), measure(w))
-    # 2. Exercise 2.4 of the course text: the step 1a rule group
+    # 2. Exercise 2.4 of Manning, Raghavan and Schütze (2008): the step 1a rule group
     assert [stem1 for stem1 in (step1a('circus')[0], step1a('canaries')[0], step1a('boss')[0])] == \
         ['circu', 'canari', 'boss']
     assert step1a('caress')[0] == 'caress' and step1a('ponies')[0] == 'poni' and step1a('pony')[0] == 'pony'
@@ -250,4 +250,129 @@ if __name__ == '__main__':
                                       ('5a', 'e', 'sensibl', 2, 'sensibl')]
     assert measure('sens') == 1 and stem('sensibilities') == stem('sensible') == 'sensibl' == site_porter.stem('sensibilities')
     assert stem('sensibl') == 'sensibl' and cv('sensibl') == 'CVCCVCC' and measure('sensibl') == 2
+    assert [(r['step'], r['suffix'], r['stem'], r['m'], r['fired']) for r in trace('sensibilities')[1] if r['step'] == '4'] \
+        == [('4', 'ible', 'sens', 1, False)]
+
+    # -- further claims of the page (Dec 2026)
+    # the measure: Porter's examples, the labeled table, and the y rule
+    for ws, m in ((('tr', 'ee', 'tree', 'y', 'by', ''), 0), (('trouble', 'oats', 'trees', 'ivy'), 1),
+                  (('troubles', 'private', 'oaten', 'orrery'), 2)):
+        for w in ws:
+            assert measure(w) == m, (w, measure(w))
+    for w, labels, m in (('tree', 'CCVV', 0), ('by', 'CV', 0), ('ivy', 'VCV', 1), ('happy', 'CVCCV', 1),
+                         ('trouble', 'CCVVCCV', 1), ('troubles', 'CCVVCCVC', 2), ('orrery', 'VCCVCV', 2),
+                         ('syzygy', 'CVCVCV', 2), ('generalization', 'CVCVCVCVCVCVVC', 6)):
+        assert (cv(w), measure(w)) == (labels, m), (w, cv(w), measure(w))
+    assert cv('toy') == 'CVC'                                       # consonants t and y
+    # telling a suffix from the end of a stem
+    assert stem('airliner') == 'airlin' and measure('airlin') == 2
+    assert stem('wander') == 'wander' and stem('sander') == 'sander' and stem('warmer') == 'warmer'
+    assert measure('wand') == measure('sand') == measure('warm') == 1
+    assert stem('sand') != stem('sander') and stem('wand') != stem('wander')
+    assert stem('argument') == 'argument' and stem('agreement') == 'agreement'
+    assert measure('argu') == 1 and measure('argum') == 2
+    assert {stem(w) for w in ('connect', 'connected', 'connecting', 'connection', 'connections')} == {'connect'}
+    # step 1a, 1b (with the cleanup rules) and 1c, rule by rule
+    for w, out in (('caresses', 'caress'), ('ponies', 'poni'), ('ties', 'ti'), ('caress', 'caress'), ('cats', 'cat')):
+        assert step1a(w)[0] == out, (w, step1a(w)[0])
+    for w, out in (('feed', 'feed'), ('agreed', 'agree'), ('plastered', 'plaster'), ('bled', 'bled'),
+                   ('motoring', 'motor'), ('sing', 'sing'), ('conflated', 'conflate'), ('troubled', 'trouble'),
+                   ('sized', 'size'), ('hopping', 'hop'), ('tanned', 'tan'), ('falling', 'fall'), ('hissing', 'hiss'),
+                   ('fizzed', 'fizz'), ('failing', 'fail'), ('filing', 'file')):
+        assert step1b(w)[0] == out, (w, step1b(w)[0])
+    assert step1c('happy')[0] == 'happi' and step1c('sky')[0] == 'sky' and step1c('differently')[0] == 'differentli'
+    # step 2, 3 and 4 examples, each rule alone
+    for w, out in (('relational', 'relate'), ('conditional', 'condition'), ('valenci', 'valence'),
+                   ('hesitanci', 'hesitance'), ('digitizer', 'digitize'), ('conformabli', 'conformable'),
+                   ('radicalli', 'radical'), ('differentli', 'different'), ('vileli', 'vile'),
+                   ('analogousli', 'analogous'), ('vietnamization', 'vietnamize'), ('predication', 'predicate'),
+                   ('operator', 'operate'), ('feudalism', 'feudal'), ('decisiveness', 'decisive'),
+                   ('hopefulness', 'hopeful'), ('callousness', 'callous'), ('formaliti', 'formal'),
+                   ('sensitiviti', 'sensitive'), ('sensibiliti', 'sensible')):
+        assert table_step('2', w, STEP2, 0)[0] == out, (w, table_step('2', w, STEP2, 0)[0])
+    assert table_step('2', 'rational', STEP2, 0)[1]['suffix'] == 'ational' and measure('r') == 0
+    assert table_step('2', 'rational', STEP2, 0)[0] == 'rational' and stem('rational') == 'ration'
+    for w, out in (('triplicate', 'triplic'), ('formative', 'form'), ('formalize', 'formal'),
+                   ('electriciti', 'electric'), ('electrical', 'electric'), ('hopeful', 'hope'), ('goodness', 'good')):
+        assert table_step('3', w, STEP3, 0)[0] == out, (w, table_step('3', w, STEP3, 0)[0])
+    for w, out in (('revival', 'reviv'), ('allowance', 'allow'), ('inference', 'infer'), ('airliner', 'airlin'),
+                   ('gyroscopic', 'gyroscop'), ('adjustable', 'adjust'), ('defensible', 'defens'),
+                   ('irritant', 'irrit'), ('replacement', 'replac'), ('adjustment', 'adjust'),
+                   ('dependent', 'depend'), ('adoption', 'adopt'), ('homologou', 'homolog'),
+                   ('communism', 'commun'), ('activate', 'activ'), ('angulariti', 'angular'),
+                   ('homologous', 'homolog'), ('effective', 'effect'), ('bowdlerize', 'bowdler'), ('cement', 'cement')):
+        assert step4(w)[0] == out, (w, step4(w)[0])
+    assert measure('replac') == 2 and measure('c') == 0 and step4('cement')[1]['suffix'] == 'ement'
+    # lists A and B: -ate kept (stem of measure 1) and removed
+    for w in ('relate', 'probate', 'conflate', 'pirate', 'prelate'):
+        assert step4(w)[0] == w and measure(w[:-3]) == 1, w
+    for w in ('derivate', 'activate', 'demonstrate', 'necessitate', 'renovate'):
+        assert step4(w)[0] == w[:-3], w
+    for a, b in (('derivate', 'derive'), ('activate', 'active'), ('demonstrate', 'demonstrable'),
+                 ('necessitate', 'necessitous')):
+        assert stem(a) == stem(b), (a, b, stem(a), stem(b))
+    assert stem('archprelate') == 'archprel' and measure('archprel') == 2 and stem('prelate') == 'prelat'
+    # step 5
+    assert step5a('probate')[0] == 'probat' and step5a('rate')[0] == 'rate' and step5a('cease')[0] == 'ceas'
+    assert step5b('controll')[0] == 'control' and step5b('roll')[0] == 'roll'
+    # the worked traces
+    assert fired('warms') == [('1a', 's', 'warm', 1, 'warm')] and fired('warming') == [('1b', 'ing', 'warm', 1, 'warm')]
+    assert fired('warmer') == [] and fired('declining') == [('1b', 'ing', 'declin', 2, 'declin')]
+    assert fired('climate') == [('5a', 'e', 'climat', 2, 'climat')] and measure('clim') == 1
+    assert fired('ice') == [('5a', 'e', 'ic', 1, 'ic')]
+    assert fired('generalizations') == [('1a', 's', 'generalization', 6, 'generalization'),
+                                        ('2', 'ization', 'general', 3, 'generalize'),
+                                        ('3', 'alize', 'gener', 2, 'general'), ('4', 'al', 'gener', 2, 'gener')]
+    assert fired('oscillators') == [('1a', 's', 'oscillator', 4, 'oscillator'), ('2', 'ator', 'oscill', 2, 'oscillate'),
+                                    ('4', 'ate', 'oscill', 2, 'oscill'), ('5b', '', 'oscill', 2, 'oscil')]
+    assert fired('generous') == [('1a', 's', 'generou', 2, 'generou'), ('4', 'ou', 'gener', 2, 'gener')]
+    assert fired('hopefulness') == [('1a', 'ss', 'hopefulne', 3, 'hopefulness'),   # the identity rule
+                                    ('2', 'fulness', 'hope', 1, 'hopeful'), ('3', 'ful', 'hope', 1, 'hope')]
+    assert stem('hopefulness') == 'hope' and measure('hop') == 1 and ends_cvc('hop')
+    assert fired('relational') == [('2', 'ational', 'rel', 1, 'relate'), ('5a', 'e', 'relat', 2, 'relat')]
+    assert fired('conditional') == [('2', 'tional', 'condi', 1, 'condition'), ('4', 'ion', 'condit', 2, 'condit')]
+    assert stem('condition') == 'condit'
+    assert fired('rating') == [('1b', 'ing', 'rat', 1, 'rate')] and measure('r') == 0
+    assert stem('hopping') == stem('hop') == stem('hops') == 'hop'
+    assert fired('agreed') == [('1b', 'eed', 'agr', 1, 'agree'), ('5a', 'e', 'agre', 1, 'agre')]
+    assert fired('feed') == [] and [(r['suffix'], r['m']) for r in trace('feed')[1] if r['step'] == '1b'] == [('eed', 0)]
+    assert fired('controlling') == [('1b', 'ing', 'controll', 2, 'controll'), ('5b', '', 'controll', 2, 'control')]
+    assert stem('falling') == stem('fall') == 'fall'
+    # what the rules get wrong, and the stems named in the text
+    named = {'general': 'gener', 'generous': 'gener', 'generic': 'gener', 'generalization': 'gener',
+             'organization': 'organ', 'organ': 'organ', 'execute': 'execut', 'executive': 'execut',
+             'operate': 'oper', 'operating': 'oper', 'operates': 'oper', 'operation': 'oper', 'operative': 'oper',
+             'operatives': 'oper', 'operational': 'oper', 'news': 'new', 'was': 'wa', 'gas': 'ga', 'has': 'ha',
+             'ties': 'ti', 'ice': 'ic', 'relate': 'relat', 'relativity': 'rel', 'rational': 'ration',
+             'archaeology': 'archaeologi', 'archaeological': 'archaeolog', 'possibly': 'possibli',
+             'possible': 'possibl', 'archprelate': 'archprel', 'prelate': 'prelat', 'policy': 'polici',
+             'police': 'polic', 'probate': 'probat', 'probe': 'probe', 'dying': 'dy', 'skies': 'ski', 'they': 'thei',
+             'may': 'mai', 'today': 'todai', 'controlling': 'control', 'replacement': 'replac', 'cement': 'cement',
+             'ponies': 'poni', 'pony': 'poni', 'is': 'i', 'as': 'a'}
+    for w, s in named.items():
+        assert stem(w) == site_porter.stem(w) == s, (w, stem(w), site_porter.stem(w))
+    # stemming a stem: the restem table and the longest chain
+    for w, s1, s2 in (('increase', 'increas', 'increa'), ('because', 'becaus', 'becau'), ('japanese', 'japanes', 'japan'),
+                      ('financial', 'financi', 'financ'), ('agreed', 'agre', 'agr'), ('proposal', 'propos', 'propo'),
+                      ('use', 'us', 'u'), ('university', 'univers', 'univ')):
+        assert (stem(w), stem(stem(w))) == (s1, s2), (w, stem(w), stem(stem(w)))
+    chain = ['rapeseeed']
+    for _ in range(5):
+        chain.append(stem(chain[-1]))
+    assert chain == ['rapeseeed', 'rapesee', 'rapese', 'rapes', 'rape', 'rape']
+    assert fired('univers') == [('1a', 's', 'univer', 3, 'univer'), ('4', 'er', 'univ', 2, 'univ')]
+    # NLTK: the original mode agrees; the default mode and Snowball differ as the page says
+    from nltk.stem import PorterStemmer, SnowballStemmer
+    nltk_orig = PorterStemmer(mode=PorterStemmer.ORIGINAL_ALGORITHM).stem
+    nltk_default = PorterStemmer().stem
+    snowball = SnowballStemmer('english').stem
+    for w, s in named.items():
+        assert nltk_orig(w) == s, (w, nltk_orig(w))
+    for w, orig, default in (('dying', 'dy', 'die'), ('skies', 'ski', 'sky'), ('news', 'new', 'news'), ('ice', 'ic', 'ice'),
+                             ('is', 'i', 'is'), ('they', 'thei', 'they'), ('may', 'mai', 'may'),
+                             ('today', 'todai', 'today')):
+        assert (nltk_orig(w), nltk_default(w)) == (orig, default), (w, nltk_orig(w), nltk_default(w))
+    assert snowball('university') == snowball('universe') == 'univers'
+    assert snowball('relate') == snowball('relativity') == 'relat'
+    assert (snowball('dying'), snowball('was'), snowball('has')) == ('die', 'was', 'has')
     print("reference-pass checks ok")

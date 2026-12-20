@@ -1,12 +1,15 @@
-"""Measurements behind /wiki/building-an-indexing-pipeline, on Reuters-21578.
+"""Measurements behind /library/building-an-indexing-pipeline, on Reuters-21578.
+
+The page's counts are from CPython 3.13 with NLTK 3.9.1; NLTK 3.10 tokenizes and stems
+slightly differently, and the reference assertions then fail.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python pipeline_checks.py
 (needs NLTK's punkt tokenizer models for word_tokenize)
 
 1. Decoding with errors='ignore' versus 'replace' on Latin-1 bytes.
-2. HW01's token filter (nltk.word_tokenize, isalpha) applied to the collection.
+2. The plain indexer's token filter (nltk.word_tokenize, isalpha) applied to the collection.
 3. Stemming twice with NLTK's default PorterStemmer: how many terms change.
-4. Memory of the index as a dict of sets (measured as HW01 does, recursively with
+4. Memory of the index as a dict of sets (measured as the plain indexer does, recursively with
    sys.getsizeof) against pickle, gzip, sorted arrays, and VB-encoded gaps.
 """
 import gzip

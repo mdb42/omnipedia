@@ -1,4 +1,4 @@
-"""Integer codes used in /wiki/index-compression (pure functions, no data).
+"""Integer codes used in /library/index-compression (pure functions, no data).
 
 Variable byte follows Manning, Raghavan and Schuetze (2008, fig. 5.8): 7 data bits per byte,
 high bit set to 1 on the LAST byte of a number. Gamma follows their section 5.3.2: unary

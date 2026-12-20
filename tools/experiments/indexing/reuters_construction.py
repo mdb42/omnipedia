@@ -1,4 +1,4 @@
-"""Index construction simulated on Reuters-21578 (numbers in /wiki/index-construction).
+"""Index construction simulated on Reuters-21578 (numbers in /library/index-construction).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_construction.py
 
@@ -87,7 +87,7 @@ for n in (10_000, 50_000):
     print(f"   theory: aux ~ P^2/(2n) = {P * P / (2 * n):.0f}; log ~ P log2(P/n) = {P * math.log2(P / n):.0f}")
 
 print('\n== Reference pass (Nov 2026)')
-# -- disk arithmetic: the article's illustrative disk and the course text's Table 4.1
+# -- disk arithmetic: the article's illustrative disk and the textbook's Table 4.1
 def disk_seconds(n_bytes, n_seeks, seek_s, bytes_per_s):
     return n_seeks * seek_s + n_bytes / bytes_per_s
 
@@ -155,14 +155,15 @@ assert (a10[-1], l10[-1]) == (26446888, 4468908) and max(c10) == 6
 assert l10[-1] <= P * 7 and (72).bit_length() == 7 and round(P * 7 / 1e6, 2) == 5.08
 
 print('\n== Worked problems')
-# 1. Exercise 4.1 of the course text: T log2 T comparisons, two seeks each, 5 ms per seek, T = 10^8
-T1 = 10 ** 8
+# 1. adapted from Exercise 4.1 of the textbook, with new numbers: T log2 T comparisons, two seeks each,
+#    4 ms per seek, T = 10^9
+T1 = 10 ** 9
 comps = T1 * math.log2(T1)
-secs = comps * 2 * 5e-3
-print(f"Ex 4.1: log2 T = {math.log2(T1):.2f}; {comps:.3g} comparisons; {secs:.3g} s = {secs / 86400:.0f} days")
-assert round(math.log2(T1), 2) == 26.58 and round(comps / 1e9, 2) == 2.66 and round(secs / 1e7, 2) == 2.66
-assert round(secs / 86400) == 308
-assert comps * 1e-8 < 60 and round(comps * 1e-8, 1) == 26.6      # in memory at 10^-8 s per operation
+secs = comps * 2 * 4e-3
+print(f"Problem 1: log2 T = {math.log2(T1):.2f}; {comps:.3g} comparisons; {secs:.3g} s = {secs / 86400:.0f} days")
+assert round(math.log2(T1), 2) == 29.90 and round(comps / 1e10, 2) == 2.99 and round(secs / 1e8, 2) == 2.39
+assert round(secs / 86400) == 2768 and round(secs / 86400 / 365.25, 1) == 7.6
+assert round(comps * 1e-8) == 299                                  # in memory at 10^-8 s per operation
 # 2. the Arctic sentences indexed dynamically with room for n = 6 postings
 arctic = {1: "arctic sea ic declin climat warm".split(), 2: "warm climat threaten arctic seabird food".split(),
           3: "climat model predict warmer winter europ".split(), 4: "seabird arctic field guid".split()}

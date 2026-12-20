@@ -1,4 +1,4 @@
-"""Checks and statistics for the wiki article "The Porter Stemmer" (/wiki/porter-stemmer).
+"""Checks and statistics for the wiki article "The Porter Stemmer" (/library/porter-stemmer).
 
 1. porter_trace.stem agrees with app/porter.py and NLTK's ORIGINAL_ALGORITHM mode on the
    Reuters vocabulary plus NLTK's `words` list; writes the combined list to
@@ -92,6 +92,17 @@ def main(outdir):
           [(w, orig(w), nltk_default(w)) for w in sorted(d_default, key=lambda w: -counts[w])[:12]])
     print(f'Snowball differs from the original on {len(d_snow):,} words ({100 * len(d_snow) / len(vocab):.1f}%); e.g.',
           [(w, orig(w), snow(w)) for w in sorted(d_snow, key=lambda w: -counts[w])[:15]])
+
+    # -- the numbers the article "The Porter Stemmer" gives (Dec 2026)
+    assert (len(allwords), len(mism_site), len(mism_nltk)) == (251369, 0, 0)
+    assert (len(vocab), len(stems), changed_any) == (28390, 20906, 14669)
+    assert [fired[s] for s in ['1a', '1b', '1c', '2', '3', '4', '5a', '5b']] == [4619, 3789, 1821, 1007, 398, 3683, 3215, 266]
+    assert nsteps[0] == 13721 and len(again) == 1134 and round(100 * len(again) / len(vocab), 1) == 4.0
+    assert [dist[k] for k in (2, 3, 4)] == [1076, 57, 1]
+    assert max(chains.values(), key=len) == ['rapeseeed', 'rapesee', 'rapese', 'rapes', 'rape']
+    assert (len(d_default), round(100 * len(d_default) / len(vocab), 1)) == (590, 2.1)
+    assert (len(d_snow), round(100 * len(d_snow) / len(vocab), 1)) == (1160, 4.1)
+    print('reference-pass checks ok')
 
 
 if __name__ == '__main__':

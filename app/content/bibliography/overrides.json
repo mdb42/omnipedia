@@ -56,6 +56,9 @@
     }
   },
   "aliases": {
+    "knuth-1997-art-computer-programming-volume-1-fundamental": "nist-nd-nist-digital-library-mathematical-functions-5",
+    "russell-1918-u-s-patent-1-261-167": "russell-1918-index",
+    "van-leijenhorst-2005-formal-derivation-heaps-law": "baeza-yates-2000-block-addressing-indices-approximate-text-retrieval",
     "benchcad-nd-benchcad-leaderboard": "benchcad-2026-benchcad-leaderboard-read-13-23-november",
     "francis-1964-brown-corpus-standard-corpus-present-day": "francis-1964-manual-information-accompany-standard-corpus-present",
     "garfield-1955-citation-indexes-science": "garfield-1955-citation-indexes-science-new-dimension-documentation",

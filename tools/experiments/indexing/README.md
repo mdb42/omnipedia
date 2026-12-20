@@ -15,7 +15,7 @@ for pipeline_checks.py) and set NLTK_DATA_DIR to the directory that holds `corpo
     python dictionary_compression.py  # dictionary-compression: layouts, front-coded blocks, Exercise 5.2
     python compression_examples.py  # palladium and oil encoded bit by bit (PYTHONIOENCODING=utf-8 on Windows)
     python spelling.py              # edit-distance tables, bigram candidates on the Reuters vocabulary, noisy channel
-    python pipeline_checks.py       # HW01's filter, double stemming, and index memory on Reuters
+    python pipeline_checks.py       # the plain indexer's filter, double stemming, and index memory on Reuters
 
 `reuters_data.py` is not run on its own: it is the shared loader (Reuters in docID order, letters-only
 tokens) that the Reuters scripts above import.

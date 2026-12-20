@@ -1,4 +1,4 @@
-"""Worked examples for /wiki/index-compression: real postings lists from Reuters-21578 encoded
+"""Worked examples for /library/index-compression: real postings lists from Reuters-21578 encoded
 bit by bit. The front-coded dictionary block is in dictionary_compression.py.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python compression_examples.py
@@ -225,7 +225,7 @@ for s_, top in ((1.0, 10 ** 4), (1.5, 10 ** 4), (2.0, 10 ** 4), (1.0, 50)):
     assert Hs <= Es <= 2 * Hs + 1, (s_, top)
 
 
-# -- the Zipf-based size estimate of section 5.3.2 of the course text
+# -- the Zipf-based size estimate of section 5.3.2 of Manning, Raghavan and Schütze (2008)
 def zipf_estimate(N, Lc, blocks, exact=False):
     """Bits for the postings: block j holds Lc terms, each with N/j gaps of size j."""
     if exact:
@@ -265,42 +265,48 @@ assert round(S_, 1) == 74.8 and round(2 * 800_000 * 15 * S_ / 1e9, 2) == 1.80
 assert round(T_ / n, 2) == 1.83 and round(Ed - H, 2) == 0.90
 
 print('\n== Worked problems')
-# 1. Exercise 5.5: VB and gamma codes for the list 777, 17743, 294068, 31251336
-ex = [777, 17743, 294068, 31251336]
+# 1. adapted from Exercise 5.5: VB and gamma codes for the list 905, 18842, 337761, 25600140
+ex = [905, 18842, 337761, 25600140]
 g54 = gaps(ex)
-assert g54 == [777, 16966, 276325, 30957268]
+assert g54 == [905, 17937, 318919, 25262379]
 vb54 = [" ".join(f"{b:08b}" for b in vb_encode_number(g)) for g in g54]
 gm54 = [gamma_encode_number(g) for g in g54]
 print("Ex 5.5 binary:", [f"{g:b}" for g in g54])
 print("Ex 5.5 VB:", vb54)
 print("Ex 5.5 gamma:", gm54, [len(c) for c in gm54])
-assert [f"{g:b}" for g in g54] == ["1100001001", "100001001000110", "1000011011101100101",
-                                   "1110110000101111011010100"]
-assert vb54 == ["00000110 10001001", "00000001 00000100 11000110", "00010000 01101110 11100101",
-                "00001110 01100001 00111101 11010100"]
-assert gm54 == ["1111111110" + "100001001", "11111111111111" + "0" + "00001001000110",
-                "1" * 18 + "0" + "000011011101100101", "1" * 24 + "0" + "110110000101111011010100"]
+assert [f"{g:b}" for g in g54] == ["1110001001", "100011000010001", "1001101110111000111",
+                                   "1100000010111100100101011"]
+assert vb54 == ["00000111 10001001", "00000001 00001100 10010001", "00010011 00111011 11000111",
+                "00001100 00000101 01110010 10101011"]
+assert gm54 == ["1" * 9 + "0" + "110001001", "1" * 14 + "0" + "00011000010001",
+                "1" * 18 + "0" + "001101110111000111", "1" * 24 + "0" + "100000010111100100101011"]
 assert [len(c) for c in gm54] == [19, 29, 37, 49] and sum(len(c) for c in gm54) == 134
 assert sum(len(vb_encode_number(g)) for g in g54) == 12
 bytestr = "".join(gm54)
 assert len(bytestr) == 134 and math.ceil(len(bytestr) / 8) == 17 and 17 * 8 - len(bytestr) == 2   # two padding bits
 padded = bytestr + "0" * (17 * 8 - len(bytestr))
 blocks = [padded[i:i + 8] for i in range(0, len(padded), 8)]
-assert blocks[-1] == "01010000" and blocks[0] == "11111111" and len(blocks) == 17
-assert vb_decode(vb_encode(g54)) == g54 and gamma_decode("".join(gm54)) == g54
-# 2. Exercise 5.6: the list 4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400
-p55 = [4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400]
+print("Ex 5.5 blocks:", " ".join(blocks))
+assert blocks == ["11111111", "10110001", "00111111", "11111111", "10000110", "00010001", "11111111",
+                  "11111111", "11000110", "11101110", "00111111", "11111111", "11111111", "11111010",
+                  "00000101", "11100100", "10101100"]
+assert vb_decode(vb_encode(g54)) == g54 and gamma_decode("".join(gm54)) == g54 and ungaps(g54) == ex
+# 2. adapted from Exercise 5.6: the list 5, 12, 13, 14, 20, 75, 76, 290, 292, 295, 17000
+p55 = [5, 12, 13, 14, 20, 75, 76, 290, 292, 295, 17000]
 g55 = gaps(p55)
-assert g55 == [4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130]
+assert g55 == [5, 7, 1, 1, 6, 55, 1, 214, 2, 3, 16705]
 assert (vb_bytes(127), vb_bytes(128), vb_bytes(16383), vb_bytes(16384)) == (1, 2, 2, 3)
-assert [vb_bytes(g) for g in g55] == [1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2] and sum(vb_bytes(g) for g in g55) == 13
-assert sum(gamma_bits(g) for g in g55) == 63 and [gamma_bits(g) for g in g55] == [5, 5, 1, 1, 3, 11, 1, 15, 3, 3, 15]
-# 3. Exercise 5.8: decode a gamma-coded gap sequence
-s57 = "1110001110101011111101101111011"
+assert [vb_bytes(g) for g in g55] == [1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 3] and sum(vb_bytes(g) for g in g55) == 14
+assert [gamma_bits(g) for g in g55] == [5, 5, 1, 1, 5, 11, 1, 15, 3, 3, 29] and sum(gamma_bits(g) for g in g55) == 79
+assert vb_decode(vb_encode(g55)) == g55 and ungaps(g55) == p55
+# 3. adapted from Exercise 5.8: decode a gamma-coded gap sequence
+s57 = "110011110100100111110010001110001"
+assert len(s57) == 33
 d57 = gamma_decode(s57)
 print("Ex 5.8:", d57, ungaps(d57))
-assert d57 == [9, 6, 3, 59, 7] and ungaps(d57) == [9, 15, 18, 77, 84]
-assert [gamma_encode_number(g) for g in d57] == ["1110001", "11010", "101", "11111011011", "11011"]
+assert d57 == [5, 12, 2, 40, 9] and ungaps(d57) == [5, 17, 19, 59, 68]
+assert [gamma_encode_number(g) for g in d57] == ["11001", "1110100", "100", "11111001000", "1110001"]
+assert [f"{g:b}" for g in d57] == ["101", "1100", "10", "101000", "1001"]
 # 4. decoding palladium's delta stream
 assert ungaps(delta_decode("".join(dcodes))) == [1467, 1521, 1792, 1795, 8079]
 

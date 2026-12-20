@@ -1,4 +1,4 @@
-"""Worked examples for /wiki/spelling-correction.
+"""Worked examples for /library/spelling-correction.
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python spelling.py
 1. Levenshtein and restricted Damerau (optimal string alignment) tables with a backtrace.
@@ -262,7 +262,7 @@ if __name__ == "__main__":
     assert sum(1 for c, _, _ in ranked if c > 0) == 9
 
     print('\n== Worked problems')
-    # 1. Exercise 3.8 of the course text: paris / alice
+    # 1. Exercise 3.8 of Manning, Raghavan and Schütze (2008): paris / alice
     PA = lev_table("paris", "alice")
     for row in PA:
         print("  ", row)
@@ -288,4 +288,50 @@ if __name__ == "__main__":
     assert len(list(itertools.product(*alts.values()))) == 1296
     # 5. Soundex by hand: Tchebycheff and Ashcraft
     assert soundex("Tchebycheff") == "T212" and soundex("Ashcraft") == "A261" and soundex("Pfister") == "P236"
+    # Problem 2's bounds for paris / alice: 0 and 5, with the distance 4 between them
+    assert abs(len("paris") - len("alice")) == 0 and max(len("paris"), len("alice")) == 5 and lev("paris", "alice") == 4
+
+    # -- further claims of the page (Dec 2026)
+    # the kitten table in full, and its backtrace: diagonal to row n, column n, then one step right
+    assert K == [[0, 1, 2, 3, 4, 5, 6, 7], [1, 1, 2, 3, 4, 5, 6, 7], [2, 2, 1, 2, 3, 4, 5, 6], [3, 3, 2, 1, 2, 3, 4, 5],
+                 [4, 4, 3, 2, 1, 2, 3, 4], [5, 5, 4, 3, 2, 2, 3, 4], [6, 6, 5, 4, 3, 3, 2, 3]]
+    kb = backtrace(K, "kitten", "sitting")
+    assert [(o, x, y) for o, x, y, _, _ in kb if o != "keep"] == [("sub", "k", "s"), ("sub", "e", "i"), ("ins", "", "g")]
+    assert [(i, j) for *_, i, j in kb] == [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (6, 7)]
+    # retreival: two substitutions without transpositions; with them, row i, column e takes D[4][4] + 1 = 1
+    R, RT = lev_table("retreival", "retrieval"), lev_table("retreival", "retrieval", True)
+    assert [(o, x, y) for o, x, y, _, _ in backtrace(R, "retreival", "retrieval") if o != "keep"] == \
+        [("sub", "e", "i"), ("sub", "i", "e")]
+    assert ("retreival"[5], "retrieval"[5]) == ("i", "e") and RT[4][4] == 0 and RT[6][6] == 1 and R[6][6] == 2
+    # recieve: 4 occurrences; one plain edit away only relieve (12) and recieved (1); receive (227) is two
+    # plain edits but one transposition away
+    assert cf["recieve"] == 4 and cf["receive"] == 227
+    assert lev_table("recieve", "receive", True)[-1][-1] == 1 and lev("recieve", "receive") == 2
+    near1 = {t: cf[t] for t in vocab if t != "recieve" and abs(len(t) - 7) <= 1 and lev("recieve", t) == 1}
+    assert near1 == {"recieved": 1, "relieve": 12}
+    osa1 = {t for t in vocab if t != "recieve" and abs(len(t) - 7) <= 1 and lev_table("recieve", t, True)[-1][-1] == 1}
+    assert osa1 == {"receive", "recieved", "relieve"}
+    # the Reuters dictionary: 29,187 terms from 10,788 stories; 6,031 terms share a bigram with bord
+    assert len(vocab) == 29187 and len(documents()) == 10788
+    assert sum(1 for t in vocab if qg & bigrams(t)) == 6031
+    top = {t: (round(j, 3), lev("bord", t), cf[t]) for j, t in surv if j >= 0.5}
+    assert top == {"borad": (0.571, 1, 1), "board": (0.571, 1, 1159), "baord": (0.571, 1, 1), "ord": (0.5, 1, 1),
+                   "brd": (0.5, 1, 1), "bor": (0.5, 1, 17), "border": (0.5, 2, 31), "borden": (0.5, 2, 9),
+                   "boasrd": (0.5, 2, 1)}
+    # exprot: seven bigrams each, four shared, Jaccard exactly 0.4; one transposition from export
+    assert len(bigrams("exprot")) == len(bigrams("export")) == 7 and len(eg) / 10 == 0.4
+    assert lev_table("exprot", "export", True)[-1][-1] == 1
+    # the noisy channel on goverment, normalized over the terms within two edits
+    T = sum(cf.values())
+    near = [(d, t) for d, t in ((lev("goverment", t), t) for t in vocab if abs(len(t) - 9) <= 2) if d <= 2]
+    for eps, p_gov, p_typed in ((0.01, 0.683, 0.316), (0.001, 0.178, 0.822)):
+        post = {t: (eps ** d) * cf[t] / T for d, t in near}
+        tot = sum(post.values())
+        assert (round(post["government"] / tot, 3), round(post["goverment"] / tot, 3)) == (p_gov, p_typed), eps
+        # each other candidate is at most 0.001 (together they hold 0.0018 at eps = 0.01)
+        assert all(v / tot <= 0.001 for t, v in post.items() if t not in ("government", "goverment"))
+    # fell from: one transposition from fell form
+    assert lev_table("form", "from", True)[-1][-1] == 1 and lev("form", "from") == 2
+    # Croft, Metzler and Strohman's poiner / pointer under this procedure
+    assert soundex("poiner") == "P560" and soundex("pointer") == "P536"
     print("reference-pass checks ok")

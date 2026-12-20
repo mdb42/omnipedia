@@ -1,4 +1,4 @@
-"""Numbers behind the worked examples in the wiki article "Tokenization" (/wiki/tokenization).
+"""Numbers behind the worked examples in the wiki article "Tokenization" (/library/tokenization).
 
 1. Edge cases under four tokenizers: whitespace, this site's own search tokenizer
    (app.search.tokens, imported when the site's dependencies are installed, as in the

@@ -1,5 +1,5 @@
-"""Postings compression measured on Reuters-21578 (numbers in /wiki/index-compression).
-The dictionary layouts are measured in dictionary_compression.py (/wiki/dictionary-compression).
+"""Postings compression measured on Reuters-21578 (numbers in /library/index-compression).
+The dictionary layouts are measured in dictionary_compression.py (/library/dictionary-compression).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_compression.py
 DocIDs are assigned in Reuters-ID order (chronological). The docID-reassignment experiment
@@ -26,6 +26,8 @@ print(f"incidence matrix: {cells} cells, {P / cells:.4%} ones, {cells / 8 / 1e6:
 T = sum(len(toks) for _, toks in docs)
 print(f"tokens (= positions in a positional index): {T}; average postings per term {P / M:.1f}; "
       f"median df {sorted(len(v) for v in index.values())[M // 2]}")
+low = sum(len(v) <= 2 for v in index.values())
+assert (low, round(100 * low / M, 1)) == (17100, 58.6), (low, M)
 
 
 def sizes(idx):

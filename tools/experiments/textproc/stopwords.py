@@ -1,6 +1,6 @@
-"""Numbers behind the worked examples in the wiki article "Stop Words" (/wiki/stop-words).
+"""Numbers behind the worked examples in the wiki article "Stop Words" (/library/stop-words).
 
-On Reuters-21578 (all 10,788 NLTK documents; lowercase runs of letters, as in /wiki/term-statistics):
+On Reuters-21578 (all 10,788 NLTK documents; lowercase runs of letters, as in /library/term-statistics):
 1. The most frequent terms, which stop lists contain them, and their document frequency.
 2. Share of tokens (positional postings) and of document postings removed by Lucene's
    33-word English list, NLTK's 198-word list, and frequency-derived lists of the same sizes.
@@ -30,7 +30,7 @@ def nltk_list():
 
 
 def tokens(text):
-    """Runs of letters a-z after lowercasing: the tokenizer of /wiki/term-statistics
+    """Runs of letters a-z after lowercasing: the tokenizer of /library/term-statistics
     (tools/experiments/indexing/reuters_data.py), so that the counts agree with it."""
     return regex.findall(r'[a-z]+', text.lower())
 
@@ -128,7 +128,7 @@ def reference_pass(N, cf, df, ranked, NLTK):
     assert (N, ntok, len(cf), npost) == (10788, 1330267, 29187, 725793)
     assert len(LUCENE) == 33 and len(NLTK) == 198
 
-    # -- Table 5.1 of the course text: reductions recomputed from its counts
+    # -- Table 5.1 of Manning, Raghavan and Schütze (2008): reductions recomputed from its counts
     rows = {r[0]: r for r in TABLE_5_1}
     base = rows['unfiltered']
     print('Table 5.1 (RCV1): reduction from the reference line / from unfiltered, in percent')
@@ -158,7 +158,7 @@ def reference_pass(N, cf, df, ranked, NLTK):
     assert f'{top30:.1%}' == '34.6%'
 
     print('\n-- Worked problems')
-    # Exercise 5.1 of the course text: one machine word (4 bytes) per nonpositional posting
+    # Exercise 5.1 of Manning, Raghavan and Schütze (2008): one machine word (4 bytes) per nonpositional posting
     for name, _, post, _, _ in TABLE_5_1:
         print(f'  {name:15s} {post:>12,d} postings x 4 bytes = {post * 4:>12,d} bytes = {post * 4 / 1e6:.0f} MB')
     assert [round(r[2] * 4 / 1e6) for r in TABLE_5_1] == [440, 403, 388, 334, 268, 255]

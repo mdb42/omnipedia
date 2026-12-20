@@ -1,4 +1,4 @@
-"""Zipf's law and Heaps' law fitted on Reuters-21578 (numbers in /wiki/term-statistics).
+"""Zipf's law and Heaps' law fitted on Reuters-21578 (numbers in /library/term-statistics).
 
 Run:  NLTK_DATA_DIR=<dir with corpora/reuters> python reuters_laws.py
 The figure script tools/figures/term-statistics.py recomputes the same quantities.
@@ -210,7 +210,9 @@ if __name__ == "__main__":
     slope_tail = np.polyfit(np.log10(ranks[tail]), np.log10(freqs[tail]), 1)[0]
     print(f"tail slope (ranks 3,000-10,000) {slope_tail:.3f}: b = 1/s would be {-1 / slope_tail:.2f}, fitted b {b:.3f}")
     assert f"{slope_tail:.2f}" == "-1.69" and f"{-1 / slope_tail:.2f}" == "0.59"
-    # the RCV1 extrapolation with the course text's parameters and Table 5.1's token count (case-folding line)
+    # the page's misstatement example: b times the tail's s, with the printed digits and unrounded
+    assert f"{0.527 * 1.69:.2f}" == "0.89" and f"{b * -slope_tail:.3f}" == "0.887"
+    # the RCV1 extrapolation with the textbook's parameters and Table 5.1's token count (case-folding line)
     rcv1_tokens, rcv1_terms = 179158204, 391523
     rcv1_pred = 44 * rcv1_tokens ** 0.49
     print(f"RCV1: 44 * {rcv1_tokens}^0.49 = {rcv1_pred:.0f} against {rcv1_terms} terms ({rcv1_pred / rcv1_terms - 1:+.0%}); "
