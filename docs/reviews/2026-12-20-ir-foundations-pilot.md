@@ -129,19 +129,25 @@ Decisions the pilot raised (details in the memos and reviews):
 
 1. **"Unit."** Decided (owner, 2026-12-20): pages name no structural level below "collection"; the two
    structural pages were reworded and the guide amended (#383).
-2. **Scope rule.** Its "when taken" date does not fit a subject collection.
-3. **Collection-page closing.** Does a collection page need a closing? Page 1 has one.
-4. **Terms block placement.** It sits before Worked problems on every page. The guide's End order should name it.
-5. **Provenance in References.** I kept the "not read in full" markers on the pages, for agents weighing a
-   claim. One reviewer would move them to memos.
+2. **Scope rule.** Decided: the source list and its date are named only where a collection has one (#383).
+3. **Collection-page closing.** Decided: collection pages need none, since collections keep growing (#383).
+   Page 1's closing stays as written; it is not required.
+4. **Terms block placement.** Left to me: before Worked problems, named in the guide's End order (#383). It may
+   later link to a glossary.
+5. **Provenance in References.** Decided: entries say what was consulted, not how much was read ("Abstract
+   only.", "Cited from X.", version notes; no note means consulted). The guide states it (#383) and the twelve
+   pages follow it (2715445b). Five claims carried over from the earlier pages are marked "Cited from the
+   earlier version of this page."
 6. **Search Applications framework.** It keeps three properties, with a "What is retrieved" column (after
    Croft et al., Table 1.1). The alternative is a fourth property.
-7. **Kingdomware example.** Search in Professional Domains now uses Kingdomware (579 U.S. 162), not Roe v.
-   Wade, as its citation-format example.
+7. **Kingdomware example.** Approved: Search in Professional Domains uses Kingdomware (579 U.S. 162), not Roe
+   v. Wade, as its citation-format example.
 8. **Coursework passages.** The passages removed from Designing a Modular Search Engine wait in its memo for the
    Coursework page.
-9. **The 130-word limit.** Several results paragraphs sit exactly at 130 words. Either the limit is right and
-   writers fill it, or it is tight for articles of this length.
+9. **The 130-word limit.** Plan (owner): extend the pilot across the whole IR collection, then, once it is live,
+   have models from different families read each Results page beside its article and report whether the
+   results are reasonably comprehensive. If they consistently miss things, raise the limit and redo those
+   parts and the later ones. The test needs the Results tab, whose build is not yet approved.
 10. **Review ledger.** Rows for these reviews are to be added on approval, once the texts are final.
 
 Follow-ups outside the pages (not in this PR):
