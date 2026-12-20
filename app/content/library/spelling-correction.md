@@ -28,7 +28,7 @@ Counting changes by eye works for `bord` against six words. For *retreival* agai
 
 ## Edit distance
 
-The **edit distance**, or **Levenshtein distance**, between two strings is the minimum number of single-character insertions, deletions and substitutions that transform one into the other (Manning, Raghavan and Schütze, 2008, §3.3.3, p. 58; they credit the notion to Levenshtein, §3.5). *Cat* and *cut* are at distance 1, one substitution. *Kitten* and *sitting* are at distance 3: substitute *s* for *k*, substitute *i* for *e*, and insert *g*.
+The **edit distance**, or **Levenshtein distance**, between two strings is the minimum number of single-character insertions, deletions and substitutions that transform one into the other (Manning, Raghavan and Schütze, 2008, §3.3.3, p. 58; they credit the notion to Levenshtein, §3.5). Brill and Moore (2000, §2) cite the paper usually given for it, Levenshtein (1966). *Cat* and *cut* are at distance 1, one substitution. *Kitten* and *sitting* are at distance 3: substitute *s* for *k*, substitute *i* for *e*, and insert *g*.
 
 **Example (the Arctic typo).** The edit distance from `artic` to *arctic* is 1: one insertion, the missing *c*. No shorter sequence exists, since the strings differ.
 
@@ -355,6 +355,7 @@ Other pages take the subject further. [[wildcard-queries|Wildcard Queries]] uses
 - Kernighan, M. D., Church, K. W., and Gale, W. A. (1990). A spelling correction program based on a noisy channel model. In *Proceedings of COLING 1990*, 205–210.
 - Kukich, K. (1992). Techniques for automatically correcting words in text. *ACM Computing Surveys*, 24(4), 377–439. Abstract only.
 - Levenshtein, V. I. (1965). Binary codes capable of correcting spurious insertions and deletions of ones. *Problems of Information Transmission*, 1, 8–17. Cited from Manning, Raghavan and Schütze (2008, §3.5).
+- Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710. Cited from Brill and Moore (2000).
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
 - Lowrance, R., and Wagner, R. A. (1975). An extension of the string-to-string correction problem. *Journal of the ACM*, 22(2), 177–183. Abstract only.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §§3.3–3.5 (pp. 56–65, including the exercises). Cambridge University Press. Online edition (2009); page and exercise numbers follow it.
