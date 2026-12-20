@@ -37,7 +37,7 @@ For $k = 4$ the saving is $9 - 4 = 5$ bytes per block of four terms. The 400,000
 
 The saving is paid at lookup. Binary search now finds only the block, and the term is found by reading the block's terms in order, using each length byte to step to the next. Manning, Raghavan and Schütze (p. 93, Figure 5.6) count the steps on a dictionary of eight terms, each assumed equally likely to be sought. Binary search over the eight terms takes about 1.6 steps on average, and with blocks of four it takes 2 steps, 25 percent more.
 
-Larger blocks save more per term, but less with each doubling, and never 2 bytes. Per term the saving is $(2k - 3)/k = 2 - 3/k$ bytes, which approaches 2 as $k$ grows and never reaches it. For RCV1 the dictionary can be brought "arbitrarily close" to $400{,}000 \times (4 + 4 + 1 + 8)$ bytes, 6.8 megabytes, but no lower. Meanwhile the scan within a block grows with $k$, and for large $k$ term lookup becomes "prohibitively slow" (p. 93). Worked Problem 1 below computes the sizes for $k = 8$ and $k = 16$.
+Larger blocks save more per term, but less with each doubling, and never 2 bytes. Per term the saving is $(2k - 3)/k = 2 - 3/k$ bytes, which approaches 2 as $k$ grows and never reaches it. For RCV1 the dictionary can be brought "arbitrarily close" to $400{,}000 \times (4 + 4 + 1 + 8)$ bytes, 6.8 megabytes, but no lower. Meanwhile the scan within a block grows with $k$, and for large $k$ term lookup becomes "prohibitively slow" (p. 93). Worked Problem 1 below computes the sizes for $k = 8$ and $k = 16$ on a dictionary of a million terms.
 
 ## Front coding writes each shared prefix once
 
@@ -131,16 +131,16 @@ The layouts above assume a dictionary that is sorted, fits in memory, is of mode
 
 ## Worked problems
 
-The problem is Manning, Raghavan and Schütze's (2008) Exercise 5.2, solved in our own words. The script `tools/experiments/indexing/dictionary_compression.py` checks its arithmetic, every Reuters-21578 size on this page and both front-coded blocks.
+The problem is adapted from Manning, Raghavan and Schütze's (2008) Exercise 5.2, with a larger dictionary, and solved in our own words. The script `tools/experiments/indexing/dictionary_compression.py` checks its arithmetic, every Reuters-21578 size on this page and both front-coded blocks.
 
-**Problem 1 (block size on RCV1; from Manning, Raghavan and Schütze, 2008, Exercise 5.2).** Estimate the size of the Reuters RCV1 dictionary, 400,000 terms, with blocked storage for blocks of $k = 8$ and $k = 16$ terms.
+**Problem 1 (block size on a larger dictionary; adapted from Manning, Raghavan and Schütze, 2008, Exercise 5.2).** A dictionary holds 1,000,000 terms laid out as RCV1's: 4 bytes of frequency, a 4-byte postings pointer, a 3-byte term pointer and on average 8 characters per term. Estimate its size with blocked storage for blocks of $k = 8$ and $k = 16$ terms.
 
-*Solution.* The sizes are 6.95 and 6.875 megabytes. Start from the dictionary as a string, 19 bytes per term and 7.6 megabytes for 400,000 terms. A block of $k$ terms keeps one 3-byte term pointer instead of $k$, saving $3(k - 1)$ bytes, and adds one length byte for each of its $k$ terms. The net saving per block is $3(k - 1) - k = 2k - 3$ bytes.
+*Solution.* The sizes are 17.375 and 17.1875 megabytes. As a string the dictionary takes $4 + 4 + 3 + 8 = 19$ bytes per term, 19 megabytes in all; the term pointer still fits in 3 bytes, since 8 million characters need 23 bits. A block of $k$ terms keeps one 3-byte term pointer instead of $k$, saving $3(k - 1)$ bytes, and adds one length byte for each of its $k$ terms. The net saving per block is $3(k - 1) - k = 2k - 3$ bytes.
 
-- For $k = 8$ the saving is 13 bytes per block, and there are $400{,}000/8 = 50{,}000$ blocks: $50{,}000 \times 13 = 650{,}000$ bytes. The dictionary takes $7.6 - 0.65 = 6.95$ megabytes.
-- For $k = 16$ the saving is 29 bytes per block over $25{,}000$ blocks: $725{,}000$ bytes, leaving $7.6 - 0.725 = 6.875$ megabytes.
+- For $k = 8$ the saving is 13 bytes per block, and there are $1{,}000{,}000/8 = 125{,}000$ blocks: $125{,}000 \times 13 = 1{,}625{,}000$ bytes. The dictionary takes $19 - 1.625 = 17.375$ megabytes.
+- For $k = 16$ the saving is 29 bytes per block over $62{,}500$ blocks: $1{,}812{,}500$ bytes, leaving $19 - 1.8125 = 17.1875$ megabytes.
 
-The same formula gives the 7.1 megabytes of $k = 4$: 5 bytes over 100,000 blocks. Each doubling of $k$ saves less than the one before, 0.15 and then 0.075 megabytes, while the longest scan inside a block doubles. The saving per term, $(2k - 3)/k$, can never reach 2 bytes, which is why the dictionary can approach 6.8 megabytes but never reach it.
+The same formula gives 17.75 megabytes for $k = 4$ (5 bytes over 250,000 blocks) and, on RCV1's 400,000 terms, the 7.1 megabytes of the textbook's own blocks of four. Each doubling of $k$ saves less than the one before, 0.375 and then 0.1875 megabytes, while the longest scan inside a block doubles. The saving per term, $(2k - 3)/k$, can never reach 2 bytes, which is why the dictionary can approach 17 megabytes but never reach it.
 
 ## A sorted dictionary can omit what its neighbors let a lookup rebuild
 

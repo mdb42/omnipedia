@@ -139,9 +139,12 @@ assert len("8automat*a1◊e2◊ic3◊ion") == 22                     # character
 assert 1 + (1 + 8) + sum(1 + len(t) - 7 for t in auto[1:]) == 19     # bytes in the layout of front_coded()
 
 print('\n== Worked problems')
-# 1. Exercise 5.2 of Manning, Raghavan and Schütze (2008): blocked storage with k = 8 and k = 16 on RCV1 (400,000 terms)
-base = 400_000 * 19                        # dictionary as a string, bytes
-for k, saved, total in ((4, 5, 7.1), (8, 13, 6.95), (16, 29, 6.875)):
+# 1. Adapted from Exercise 5.2 of Manning, Raghavan and Schütze (2008): blocked storage with k = 8 and k = 16
+#    on a dictionary of 1,000,000 terms laid out as RCV1's (19 bytes per term as a string)
+assert math.ceil(math.log2(1_000_000 * 8)) == 23 <= 24  # the term pointer still fits in 3 bytes
+for n, k, saved, total in ((1_000_000, 4, 5, 17.75), (1_000_000, 8, 13, 17.375), (1_000_000, 16, 29, 17.1875),
+                           (400_000, 4, 5, 7.1)):
     assert 3 * (k - 1) - k == saved == 2 * k - 3
-    assert (base - 400_000 // k * saved) / 1e6 == total
+    assert (n * 19 - n // k * saved) / 1e6 == total
+assert (1_000_000 // 8 * 13, 1_000_000 // 16 * 29) == (1_625_000, 1_812_500)
 print("reference-pass checks ok")
