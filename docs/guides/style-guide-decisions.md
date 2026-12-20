@@ -180,12 +180,16 @@ Proposed for the owner (2026-12-20, after a multi-model debate the owner asked f
 evidence", for what a reader carries away. The owner's diagnosis: the library had attended to integrity and
 precision with little regard for delight, curiosity and meaning. Codex, Gemini 4 Neon and a second Claude instance
 debated a first draft over two rounds (`docs/reviews/2026-12-20-meaning-debate.md`). The section now holds a voice
-in two modes, "Built by necessity", "Why it works", "What it changes", "Research stakes", "Step back", "The
+in two modes, "Momentum" (built by necessity), "Concrete before abstract", "History as a detective story", "Deeper
+principles", "Why it works", "What it changes", "Research stakes", "Step back", "The
 subject's story, not the writer's", "Comparisons that carry structure", "Plain openings" and "Generous, not
 inflated"; "Point first", "Statement bridges", "Tables", "Closing" and "Precedence" were amended in place, and
 "Metaphor" was folded into "Comparisons that carry structure". The owner's IR drafts are models for their moves
 (necessity, interpreted formulas, counter-cases, open tensions, synthesis), not for their length or register. The owner
-confirms the section and the pilot design in the memo before the pilot.
+confirms the section and the pilot design in the memo before the pilot. The owner named the section's four aims the same day,
+from their earlier IR style list: momentum, concrete before abstract, history told as a detective story, and
+connections to deeper principles. The debate had folded "Momentum" into a rule on necessity; it keeps the owner's
+name, and the three older article rules for the other aims moved into the section.
 
 ## Follow-ups outside the guide
 

@@ -252,7 +252,9 @@ The rules under "Claims and evidence" make a page safe to rely on. These make it
 page can pass every other rule in this guide and still read as an inventory: exact, sourced, and
 with no reason given to care. Meaning is what a reader carries away: the problem the subject
 answers, what the answer helps the reader see that was hard to see before, why it works, and what
-it changes. These rules rank above ease of reading and never above "Claims and evidence". Each
+it changes. The section strives for four things, named in the owner's earlier drafting:
+momentum, concrete before abstract, history told as a detective story, and connections to deeper
+principles. These rules rank above ease of reading and never above "Claims and evidence". Each
 names the page types it applies to.
 
 - **Voice.** The house voice is a colleague who has worked the subject through, writing for a
@@ -261,7 +263,8 @@ names the page types it applies to.
   chosen (the concrete difficulty, the case where a simpler method breaks, the reason a remedy
   works), never in declared enthusiasm. In reading notes, evidence maps and experiment reports,
   the voice is an impartial analyst, plain and in proportion to the evidence. (review)
-- **Built by necessity** *(articles, collection pages)*. The article view opens with a concrete
+- **Momentum** *(articles, collection pages)*. Momentum comes from necessity: each idea arrives
+  because the one before it left something unexplained. The article view opens with a concrete
   case or problem that gives the reader a reason to want the subject. Before substantial machinery
   (a method, a term, a formula), show the case where a simpler approach fails or leaves something
   unexplained; afterward, show on that case what the new idea changes. Where a plausible
@@ -278,6 +281,16 @@ names the page types it applies to.
   - *After, in its section:* "In a sample of ten or fewer values, the familiar rule of flagging
     any z-score beyond 3 in size can never fire, however wrong a value is, because the extreme
     value helps set the mean and standard deviation that judge it." The bound follows.
+- **Concrete before abstract** *(articles, collection pages)*. Each idea starts from an example,
+  with real values from the page's sources or scripts, and is then formalized. (review)
+- **History as a detective story** *(articles, collection pages)*. Where history explains a
+  subject's shape, tell it as a case: the problem people faced, what they tried, why it fell short,
+  and what finally worked. Not a list of dates. Every detail is sourced ("Sourced detail only"),
+  and a progression of ideas told for clarity is not a claim about why the field developed as it
+  did; that needs historical evidence. (review)
+- **Deeper principles** *(articles, collection pages)*. Connect a technique to the principle it
+  rests on, and a classical method to its modern forms, so that a reader who knows one can find
+  the other. (review)
 - **Why it works** *(every page)*. When a page says that a method works or fails, it gives the
   mechanism in a sentence a reader could repeat. A mechanism is a claim: derive it on the page or
   locate it in a source. Where a source measures an effect without establishing its cause, say so
@@ -473,8 +486,6 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   - *After:* "This page assumes the definition of a group from [[Groups: Definition and First
     Examples]]. It is the home of cycle notation, the parity of a permutation and the alternating
     group. It follows Hungerford (2014, §7.1 and §7.5)."
-- **Concrete before abstract.** After the opening, each idea starts from an example and is then
-  formalized. (review)
 - **Idea, derivation, check.** Before a derivation, say in at most three plain sentences what it
   will show. Then derive, step by step, saying why each step is taken. Then check the result on
   the running example with the script's numbers. Label a long derivation in bold ("**The formal
@@ -483,10 +494,6 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   place of a proof. Write the other case out, or cite the page and result that proves it. (review)
 - **Misreadings named.** Where the subject has a common misreading, state it in the reader's own
   words as a labeled example, and resolve it on the running example. (review)
-- **History as problems.** Tell history as problems, attempts and breakthroughs, not as a list of
-  dates. (review)
-- **Principles and descendants.** Connect a technique to the principle it rests on, and a
-  classical method to its modern forms. (review)
 - **Worked problems.** Before the closing, a "Worked problems" section states and solves problems
   in full, in the site's own words, using only results that the page or its prerequisites
   establish. It gives the complete answer, not one answer. New numbers, and general claims checked
@@ -666,7 +673,8 @@ The checklist gives rule names only. The rule text above governs.
   words. Words not used. References. Voice. Why it works. The subject's story, not the writer's. Generous,
   not inflated.
 - **Articles:** Results first. Limits in the opening. Results in words. Article without the
-  results. Built by necessity. What it changes. Step back. Comparisons that carry structure. Plain
+  results. Momentum. Concrete before abstract. History as a detective story. Deeper principles. What
+  it changes. Step back. Comparisons that carry structure. Plain
   openings. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
   Statements complete. Reference, not instruction. Worked problems. Closing. End order.
 - **Reading notes:** Results paragraph for a note. Article without the results. What it changes.
@@ -675,6 +683,6 @@ The checklist gives rule names only. The rule text above governs.
   Version of record.
 - **Evidence maps:** Results first. Article without the results. Research stakes. Evidence base stated. Weight by
   strength. No carried findings.
-- **Collection pages:** Built by necessity. Step back. Comparisons that carry structure. Scope first. Pages in reading order. Order lives here.
+- **Collection pages:** Momentum. Concrete before abstract. Deeper principles. Step back. Comparisons that carry structure. Scope first. Pages in reading order. Order lives here.
 - **Experiment reports:** Results first. Limits in the opening. Article without the results.
   Rerunnable. Verbs for our own results.
