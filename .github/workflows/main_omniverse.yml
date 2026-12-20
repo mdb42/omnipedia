@@ -124,6 +124,8 @@ jobs:
 
       - name: Response tests (compression, security headers, integrity hashes, static cache headers, error pages)
         run: python tools/test_responses.py
+      - name: Page outline tests (the linked Contents built from each page's headings)
+        run: python tools/test_outline.py
       - name: Serving state tests (one immutable Site per generation; requests keep theirs; the generation digest)
         run: python tools/test_site.py
       - name: Manifest tests (the file provider's manifest, content state and build identity; compatibility)

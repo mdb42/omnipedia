@@ -43,7 +43,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     kept off `/library`, the home page and `/stats`, such as `about-this-site`; still searched, in the sitemap,
     llms.txt and browse). Body: Markdown, `$...$`/`$$...$$` math (KaTeX), and
     `[[slug]]` or `[[slug|text]]` links; links to unwritten articles render as plain text.
-    Every page is covered by the smoke test automatically.
+    Every page is covered by the smoke test automatically. A page with three or more `##` sections shows a
+    linked outline ("Contents") built from its headings (`app/outline.py`, tests `tools/test_outline.py`), so
+    pages never describe their own route in prose.
     Visuals: `{{figure: name.svg | Caption}}`, `{{video: <YouTube id> | Caption}}` and
     `{{demo: name | Caption}}`, each on its own line. Figures are SVGs made by
     `tools/figures/<slug>.py` (shared style in `tools/figures/wikifig.py`, run with the system

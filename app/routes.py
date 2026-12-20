@@ -5,6 +5,7 @@ from app import home_stats
 from app import hybrid
 from app import lastmod
 from app import manifest
+from app import outline
 from app import render_cache
 from app import review_status
 from app import suppression
@@ -367,7 +368,9 @@ def library_article(slug):
         return _moved(article['url'])
     line, summary = _review_line(article)
     return render_template('wiki/article.html', article=article, trail=_trail(article),
-                           review_line=line, review_summary=summary)
+                           review_line=line, review_summary=summary,
+                           outline=site().memo(('outline', article['slug']),
+                                               lambda _gen: outline.page_outline(article['html'])))
 
 
 # Old URLs (docs/design/tree-migration.md, Redirects): each answers 301 for GET and HEAD with the final URL, the query
