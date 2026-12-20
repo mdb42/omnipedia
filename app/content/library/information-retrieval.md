@@ -1,6 +1,6 @@
 ---
 title: Information Retrieval
-summary: A collection on information retrieval, the study of finding in a large collection what satisfies a need for information. Ten classical units (indexing, Boolean, vector space and probabilistic retrieval, evaluation, classification, clustering, crawling and topic models) are the prerequisite for nine more, chosen for retrieval for language models: dense embeddings and vector search, neural ranking and hybrid retrieval, retrieval-augmented generation, efficient query processing, learning to rank, knowledge stores and memory, queries in conversation, and long context.
+summary: A collection on information retrieval, from Boolean and ranked retrieval, indexing, evaluation, classification and topic models to embeddings, vector search, neural ranking, retrieval-augmented generation, and memory and long context for language models.
 tags: information retrieval, search, dense retrieval, vector search, retrieval-augmented generation
 type: topic
 order: 7
