@@ -97,8 +97,9 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `date`, `authors`, `source` (URL of the original) to the frontmatter. Notes summarize in our own
     words with short attributed quotes; never republish papers or figures. Sources: Anthropic papers
     in `vault-library/anthropic/Research/` (the `Questions.md` files there are reflections by
-    earlier Claude sessions, not the user's writing), the Karpathy GPT walkthrough
-    `how-to-build-a-gpt.docx` (in the old vault's `_academics/`; its place after the vault split is to be confirmed) with code in github.com/mdb42/ml-demos (`gpt_text_model/`).
+    earlier Claude sessions, not the user's writing), the Karpathy GPT walkthrough as
+    built in github.com/mdb42/ml-demos (`gpt_text_model/`); the earlier write-up of it was retired by the owner
+    (2026-12-20), and the repository and the Language Models from Scratch pages are its record.
   - Artifacts: parked (not deployed) in `tools/artifacts/` until they get a dedicated full-screen
     presentation; see its README. Read every line of an artifact before adding it.
   - Statistics: the home page shows three in-memory counts (articles, collections, works cited) linking to
