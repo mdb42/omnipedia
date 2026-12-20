@@ -77,16 +77,16 @@ Every page opens the same way, because the opening is often the only part that i
 
 | Part | Job | Limit |
 |---|---|---|
-| Summary (front matter) | What the page covers, in page order | 80 words |
+| Summary (front matter) | What the page covers, in page order | 110 words for an article, 80 for other pages |
 | First paragraph (results) | What the page establishes, with conditions and main limits; shown on the Results tab | About 120 words; lint flags over 130 |
 
 Articles continue with three short paragraphs (see "Articles"). Collection pages replace the first
 paragraph with a scope paragraph (see "Collection pages") and have no Results tab.
 
 - **Summary.** The front-matter `summary` says what the page covers, in the order the page covers
-  it, in at most 80 words. Search results and lists show it, so it names the subject, the main
-  results and the running example. It does the work a map paragraph would do.
-  (lint: `summary-length`, proposed)
+  it: at most 110 words for an article, 80 for other pages. Search results and lists show it, so it
+  names the subject, the main results and the running example. (lint: `summary-length`, proposed,
+  a warning)
 - **Results first.** The first paragraph states what the page establishes: the theorems with their
   hypotheses, the numbers with their conditions, a source's main findings with its models and
   scale. It states results and does not announce them ("as we will see"). Aim for about 120 words.
@@ -296,7 +296,7 @@ names the page types it applies to.
   rests on, and a classical method to its modern forms, so that a reader who knows one can find
   the other. The principle is woven through the article, not given a section: it surfaces where
   each technique depends on it, in a clause or a sentence, and is stated in full only at the end,
-  where "Where it leads" opens with what the article has earned. A reader should recognize the
+  where the closing opens with what the article has earned. A reader should recognize the
   principle when it is finally stated, because they have already met it several times. (review)
   - *Not this:* a section headed "Deeper principles", or a closing list of "key principles".
   - *This (a possible revision of `detecting-outliers`):* the idea that a score says how unusual a
@@ -374,7 +374,7 @@ These rules serve one test: a reader should understand each sentence on first re
   art lists them in a "Terms used on this page" block. (review)
 - **Hedges carry information.** A hedge says what is uncertain and why ("the paper reports no
   repeated runs"). Cut a hedge that only protects the writer. (review)
-- **Voice.** Articles use "we" for the shared work of a derivation. Reading notes, evidence maps
+- **Person.** Articles use "we" for the shared work of a derivation. Reading notes, evidence maps
   and collection pages are impersonal: "the paper", "the authors", "this note". No "you" and no
   "I". No first-person statement is attributed to the owner. (review)
 - **Tense.** Present tense for what a source says. Past tense for what was done and measured.
@@ -389,7 +389,11 @@ These rules serve one test: a reader should understand each sentence on first re
   sentences to move a number. Split a sentence where it carries two claims: at a "which" clause,
   or at a semicolon that joins separate claims. The thresholds were set for articles, so read
   them as weaker signals on other page types. (lint: sentence inventory, as a flag)
-- **Lists.** Make three or more parallel items a bulleted list. (review)
+- **Lists.** When in doubt, write prose. Make a bulleted list only when the items are three or
+  more parallel clauses or sentences, or steps or checks a reader will follow in order. A series of
+  words or short phrases stays in its sentence. Before a list, consider whether another form shows
+  the structure better: a table for items compared on the same attributes, a figure or diagram for
+  relations, a demo for behavior that changes with a parameter. (review)
 - **Reflexive patterns.** Avoid groups of three chosen for rhythm, and sentences that open with a
   stack of adjectives. (review)
 
@@ -491,7 +495,9 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   (review)
 - **Placement.** The last paragraph before the first heading places the page. It names the
   prerequisite pages by title, says what the page is the canonical home of, and names the texts it
-  follows, with their sections. There is no map paragraph: the summary and the headings give the route. No more than
+  follows, with their sections. There is no map paragraph ("This article covers...", "Here is the
+  route"): the site shows an outline of the page's sections, linked, built from its headings, and
+  that outline is the map. No more than
   four paragraphs come before the first `##` heading. (lint: `opening-blocks`, proposed)
   - *Before:* "This is the fourth article of Groups. ... It covers the symmetric groups of §7.1
     ... of the course text (Hungerford, 2014)."
@@ -506,24 +512,35 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   place of a proof. Write the other case out, or cite the page and result that proves it. (review)
 - **Misreadings named.** Where the subject has a common misreading, state it in the reader's own
   words as a labeled example, and resolve it on the running example. (review)
-- **Worked problems.** Before the closing, a "Worked problems" section states and solves problems
-  in full, in the site's own words, using only results that the page or its prerequisites
-  establish. It gives the complete answer, not one answer. New numbers, and general claims checked
+- **Worked problems.** Where problems extend the page, a "Worked problems" section before the
+  closing states and solves them in full, in the site's own words, using only results that the
+  page or its prerequisites establish. Problems are the site's own: invented, or adapted from a
+  cited source with new numbers and the source credited ("adapted from Hungerford (2014), Exercise
+  7.1.4"). No problem is presented as an assignment, exam or homework, and no page describes how
+  the owner did their coursework: a method is explained as the method, in the "we" of a
+  derivation. Pages without such a section do not need one. It gives the complete answer, not one answer. New numbers, and general claims checked
   on small cases, go into the page's script under a "Worked problems" heading. (script)
-- **Closing.** The body ends with a short section, "Where it leads". It opens with what the article
-  has earned, in one to three plain sentences: the principle, limit or consequence that travels
-  beyond the example, not a slogan. Then it names the pages that take the subject further and what
-  each establishes. It does not recap the sections in order, announce that the page or unit is
-  complete, or state the site's plans. (review)
-  - *Example (from a rewrite of the `dbscan-outlier-detection` closing):* "A single density threshold can force DBSCAN to choose
-    which cluster structure to keep": at one radius 91 of the diffuse cluster's 100 points are
-    noise, at a larger one the two tight clusters merge, and the pages on OPTICS and HDBSCAN*
-    follow from that.
-- **End order.** Worked problems, Where it leads, In Python (where the page has one), References.
-  (lint: `end-order`, proposed)
-- **Length.** An article runs about 2,000 to 6,000 words. Split longer material into linked pages,
-  unless a single derivation or worked example needs the room. (lint: sentence inventory, as a
-  flag)
+- **Closing.** The body ends with a closing section whose heading says, in the subject's terms,
+  what the article concludes ("Scores and causes", "Why one threshold is not enough"). No fixed
+  heading is used for every page. What was learned, a short summary and where the subject leads
+  are the closing's materials, not its template: it opens with what the article has earned, in a
+  few plain sentences (the principle, limit or consequence that travels beyond the example, not a
+  slogan), and it names the pages that take the subject further and what each establishes. It does
+  not recap the sections in order, announce that the page or unit is complete, or state the site's
+  plans. A page has one closing. (review)
+  - *Example (from a rewrite of the `dbscan-outlier-detection` closing):* "A single density
+    threshold can force DBSCAN to choose which cluster structure to keep": at one radius 91 of the
+    diffuse cluster's 100 points are noise, at a larger one the two tight clusters merge, and the
+    pages on OPTICS and HDBSCAN* follow from that.
+- **End order.** Worked problems (where the page has them), the closing, In Python (where the page
+  has one), References. Tools find the closing by its place: the last section before In Python
+  and References. (lint: `end-order`, proposed)
+- **Length.** An article is as long as its subject needs, and it may turn over every idea; it has
+  no word target. Agents read long pages a section at a time and get the short version from the
+  Results tab, so length costs them little. Split an article only when it runs to about twice the
+  median length of its siblings, and then at a seam a reader would recognize (a separate result, a
+  separate method). Never cut content to shorten a page ("Never cut; move"); cut only inflation
+  ("Generous, not inflated"). (lint: the inventory flags pages over twice their siblings' median)
 
 ## Reading notes
 
@@ -664,7 +681,7 @@ The table lists every lint and script check named above, with its status.
 | Page scripts (`tools/experiments/`, `tools/figures/`) | Exists | A headline number that fails its script's assert; a figure that does not regenerate |
 | `banned-words` | To confirm (may exist) | Words not used, as whole words, scoped by page type |
 | `em-dash` | To confirm (may exist) | An em-dash outside quotations and code |
-| `summary-length` | Proposed | A summary over 80 words |
+| `summary-length` | Proposed, a warning | A summary over 110 words on an article, 80 on other pages |
 | `opening-blocks` | Proposed | More than four paragraphs before the first `##` heading of an article |
 | `course-terms` | Proposed | "course text", "this unit", "the course", "previous article", "so far", "assignment", course codes |
 | `question-end` | Proposed | A section whose last sentence is a question |
@@ -682,7 +699,7 @@ The checklist gives rule names only. The rule text above governs.
   answered where asked. No course positions. Strength matches evidence. Observation,
   interpretation, ours. Sources located. Numbers carry conditions. Dated statements. Quotations
   exact. Terms defined before use. One term, one thing. Computed, not copied. Captions. Figures in
-  words. Words not used. References. Voice. Why it works. The subject's story, not the writer's. Generous,
+  words. Words not used. References. Voice. Person. Why it works. The subject's story, not the writer's. Generous,
   not inflated.
 - **Articles:** Results first. Limits in the opening. Results in words. Article without the
   results. Momentum. Concrete before abstract. History as a detective story. Deeper principles. What

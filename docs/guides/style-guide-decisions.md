@@ -191,6 +191,28 @@ from their earlier IR style list: momentum, concrete before abstract, history to
 connections to deeper principles. The debate had folded "Momentum" into a rule on necessity; it keeps the owner's
 name, and the three older article rules for the other aims moved into the section.
 
+Decided (owner, 2026-12-20), on the memo's pre-pilot items:
+
+- **Closings (item 1):** no fixed closing heading, to avoid a formula. The closing's heading says what the article
+  concludes, in the subject's terms; what was learned, a summary and where the subject leads are its materials,
+  not its template. Tools find it by place (the last section before In Python and References).
+- **Summary limit (item 2):** left to Claude: 110 words for articles, 80 for other pages, as a warning.
+- **The article page does not lead with the summary or the results.** Their dull, mechanical sound to a human
+  reader is the reason for the Results tab. Agents reach the Results pages through `llms.txt` and the MCP
+  instructions. Whether a one-line standfirst appears under an article's title is decided by looking at the
+  built tabs, not by a writing rule (item 24 keeps only the test that the summary and the results say different
+  things).
+- **Map paragraphs (item 3):** removed now, not phased. The site shows a linked outline of each page's sections,
+  built from its headings, which can later become a navigation box or panel.
+- **Worked problems (item 4):** the only official assignments behind the IR collection were four homeworks; the
+  professor's lecture slides were already cited or cleaned out. No page describes how the owner did their
+  coursework: an approach is explained as the method. The owner's own work is described on their Coursework page
+  and on GitHub. `CLAUDE.md` changed to match.
+- **Length (item 11):** the owner prefers long, elaborate articles that turn over every idea, weighed against what
+  agents can read. No word target: agents read by section and get the short version from the Results tab. Split
+  only at about twice the siblings' median.
+- **Lists (item 20):** when in doubt, prose; consider a table, diagram or demo before a list.
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are

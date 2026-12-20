@@ -79,10 +79,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     on the same terms; the plan and known errors in those notes are in `wiki-vault/_projects/ec-wiki-plan.md`.
     MTH 645 (Applied Statistics) articles come from `wiki-vault/_notes/applied-stats/` and MTH 532
     (Abstract Algebra) articles from `wiki-vault/_notes/abstract-algebra/`, on the same terms. Worked
-    solutions to the owner's homework, assignments and the textbooks' exercises may be published (all
-    were the owner's own work). Show the path to an answer, not only the result: the approach, what
-    was tried and why the method works. Credit the textbook for an exercise's statement, write the
-    solution in our own words, and verify every step.
+    problems are the site's own, or adapted from a credited source (a textbook's exercise) with new
+    numbers; none is presented as homework, and pages do not describe the owner's coursework (that
+    belongs on the owner's Coursework page and GitHub; owner, 2026-12-20). Show the path to an answer,
+    not only the result: the approach, what was tried and why the method works. Write the solution in
+    our own words, and verify every step.
     Their unit plans (topic slugs and planned articles) are in `docs/course-plans/`; course texts:
     Pagano, Gauvreau and Mattie, *Principles of Biostatistics* (3rd ed., 2022), and Hungerford,
     *Abstract Algebra: An Introduction* (3rd ed., 2014).
