@@ -168,6 +168,12 @@ read by itself, so nothing on it may depend on a course for its meaning.
   "course", "unit", "lecture", "assignment" or a course code to say where content lives. The
   collection page holds the reading order. Pages do not. (lint: `course-terms`, proposed)
 
+  Below "collection", pages name no structural level. The tree allows any depth, so a level name
+  ("unit", "module", "topic") either stretches to fit or describes a depth the page may not keep. A page
+  that groups others says what it covers ("The articles below cover...") or points to "parts of the
+  collection"; the breadcrumbs show where it sits. "Topic page" stays the internal name for a page with
+  `type: topic`, in docs and tools, never in page text. (Owner, 2026-12-20.)
+
   | Instead of | Write |
   |---|---|
   | "the course text (Hungerford, 2014)" | "Hungerford (2014, §7.1)" |
