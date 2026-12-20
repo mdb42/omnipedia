@@ -1,4 +1,4 @@
-"""Figures for the Variants of TF-IDF Weighting article (/wiki/tf-idf-variants).
+"""Figures for the Variants of TF-IDF Weighting article (/library/tf-idf-variants).
 
 Run with the system python:  python tools/figures/tf-idf-variants.py [png_dir]
 Writes SVGs to app/static/wiki/tf-idf-variants/. With png_dir, also writes PNG previews.
