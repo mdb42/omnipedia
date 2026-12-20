@@ -530,4 +530,22 @@ if __name__ == '__main__':
     assert [len(k5.postings[g]) for g in ('$s', 'n$', 'on')] == [3, 8, 9]
     for ix in (tr5, pm5, k5):
         assert ix.lookup('s*on') == ['salmon', 'salomon', 'simon'] == ix.candidates('s*on')
+    # X*Y under the trigram index, split by whether both pieces give a trigram (the article's
+    # "one end unfiltered" reading): 91 patterns with one, 7% of candidates match; 83 with both, 99%
+    k3 = KGram(vocab, 3)
+    split = {'one': [0, 0, 0], 'both': [0, 0, 0]}
+    for form, pat in random_patterns(vocab, random.Random(SEED)):
+        if form != 'X*Y':
+            continue
+        x, y = pat.split('*')
+        gx, gy = len(x) + 1 >= 3, len(y) + 1 >= 3
+        if gx or gy:
+            row = split['both' if gx and gy else 'one']
+            row[0] += 1
+            row[1] += len(regex_match(pat, vocab))
+            row[2] += len(k3.candidates(pat))
+    assert [(r[0], round(100 * r[1] / r[2])) for r in (split['one'], split['both'])] == [(91, 7), (83, 99)], split
+    # Problem 6: moonish holds every bigram of mon*h but does not match it, and is not in the vocabulary
+    assert set(query_grams('mon*h', 2)) <= kgrams('moonish', 2) and not matches('mon*h', 'moonish')
+    assert matches('mon*h', 'month') and 'moonish' not in vocab
     print('all checks ok')
