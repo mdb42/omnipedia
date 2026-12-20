@@ -127,7 +127,7 @@ The classes themselves show what the numbers mean. These are the Reuters words, 
 
 | Probe | Porter | Snowball | Lancaster |
 |---|---|---|---|
-| general | general, generally, generate, generated, generates, generating, generation, generic, generous | general, generale, generally | the Porter class plus gen, gene, generale, generalized |
+| general | general, generally, generate, generated, generates, generating, generation, generic, generous | general, generale, generally | the Porter class plus gen, gene, generale, generalised |
 | operational | oper, operable, operate, operated, operates, operating, operation, operational, operations, operative, operator, operators | the same | the same plus op, ope, open, opened, opening, openness, opens, operatorship, operatorships |
 | news | new, news | news | new, newly, news |
 | ran | ran | ran | ran |

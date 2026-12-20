@@ -209,7 +209,7 @@ The correction wins when this exceeds 1, that is, when $\varepsilon > 1/216.25 \
 | 0.01 | 0.683 | 0.316 | government |
 | 0.001 | 0.178 | 0.822 | goverment |
 
-(Probabilities rounded to three decimals; other candidates share the remaining 0.001 or less.) The same typed string is corrected under one assumption about how often people mistype and left alone under the other. The strict order of the two principles has become a threshold that can be estimated from data, by measuring how often real users mistype.
+(Probabilities rounded to three decimals; every other candidate has 0.001 or less.) The same typed string is corrected under one assumption about how often people mistype and left alone under the other. The strict order of the two principles has become a threshold that can be estimated from data, by measuring how often real users mistype.
 
 How much the crude error model costs depends on the language model beside it. Cucerzan and Brill (2004, §6, Table 2), whose language model came from query logs, found that setting all edit weights equal changed little: on 180 misspelled queries the full system agreed with annotators on 67.2 percent and the equal-weight version on 66.1 percent, while a language model of single words without word pairs fell to 41.7 percent. Croft, Metzler and Strohman (2010, §6.2.2, p. 199) add, without naming the studies, that other work found the error model more important when the language model comes only from the collection of documents, as it does here.
 
