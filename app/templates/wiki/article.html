@@ -28,6 +28,25 @@
         {% endif %}
     </header>
 
+    {% if outline %}
+    <nav class="page-outline" aria-label="Contents">
+        <details open>
+            <summary>Contents</summary>
+            <ol>
+                {% for s in outline %}
+                <li><a href="#{{ s.anchor }}">{{ s.html }}</a>
+                    {% if s.children %}
+                    <ol>
+                        {% for c in s.children %}<li><a href="#{{ c.anchor }}">{{ c.html }}</a></li>{% endfor %}
+                    </ol>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+        </details>
+    </nav>
+    {% endif %}
+
     <article class="prose">
         {{ article.html }}
 
