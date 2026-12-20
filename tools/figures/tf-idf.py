@@ -1,4 +1,4 @@
-"""Figures for the TF-IDF article (/wiki/tf-idf).
+"""Figures for the TF-IDF article (/library/tf-idf).
 
 Run with the system python:  python tools/figures/tf-idf.py [png_dir]
 Writes SVGs to app/static/wiki/tf-idf/. With png_dir, also writes PNG previews there.
