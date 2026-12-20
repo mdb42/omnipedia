@@ -1,48 +1,59 @@
 ---
 title: Building an Indexing Pipeline
-summary: The decisions inside a working indexer, stage by stage, illustrated with my first course assignment. Reading and decoding files, assigning document identifiers, tokenizing, stemming, choosing a postings representation, measuring memory, and persisting the index.
+summary: An ordinary indexing pipeline in Python with NLTK, written plainly and then revised stage by stage, each decision linked to its article and measured on the 10,788 Reuters-21578 stories. Decoding with errors ignored or replaced; docIDs in a fixed order; the `isalpha()` token filter and what it drops; stemming queries once, with the analyzer that built the index; postings as Python sets against sorted arrays with frequencies; memory in Python objects, pickled, gzipped and as variable byte gaps; saving the index; building it in parallel by document. Three worked problems: one word decoded four ways, the filter on a newswire sentence, and what single-story terms cost.
 tags: information retrieval, indexing, implementation, Python
 parent: text-processing-and-indexing
 ---
 
-Run over Reuters-21578 (10,788 stories, 1,549,426 NLTK tokens), the choices of HW01, a course indexer in Python, show what each pipeline decision costs. Reading with `errors='ignore'` deletes undecodable bytes without a trace, so a Latin-1 *résumé* is indexed as *rsum*. The `isalpha()` filter drops 7.7 percent of the tokens although they contain letters or digits, seven in ten of them numbers. Stemming query terms twice changes the stem of 1,060 of 27,959 distinct words (3.8 percent), and 792 of those queries then match nothing. A dictionary of Python sets takes 44.50 MB, about sixty times the 0.76 MB of variable-byte postings. The fixes: replacement decoding with error counts, sorted filenames, explicit token rules, one analyzer saved with the index, and sorted arrays with frequencies.
+On Reuters-21578 (10,788 stories, 1,549,426 NLTK tokens, no stop list), a plain Python indexer built with NLTK shows what each pipeline decision costs. Reading with `errors='ignore'` turns Latin-1 *résumé* into *rsum*. The `isalpha()` filter drops 7.7 percent of the tokens although they contain letters or digits, seven in ten of them numbers. Stemming query terms twice changes the stem of 1,060 of 27,959 distinct words (3.8 percent), and 792 of those queries then match nothing. A dictionary of Python sets takes 44.50 MB, about sixty times the 0.76 MB of variable-byte postings. Fixes: replacement decoding with error counts, sorted filenames, explicit token rules, one analyzer saved with the index, sorted arrays with frequencies. Limits: one collection, CPython 3.13 and NLTK 3.9.1; retrieval effectiveness is not measured.
 
-The first assignment in the course was to build an inverted index over a directory of text documents. It had to remove stop words, stem terms, report the most frequent terms and the index's memory use, and save the index for later use. My solution, [HW01 in the information-retrieval repository](https://github.com/mdb42/information-retrieval/tree/main/HW01), does all of that in about 600 lines of Python using NLTK, including a parser for Boolean queries. It works, and on the assignment's collection it produces sensible results. Every article of this topic so far has described one decision of an indexing pipeline. What do those decisions look like inside an ordinary indexer, where many of them are made in a few lines?
+A query for *increase* can miss nearly every story about an increase. Index the 10,788 Reuters-21578 news stories with a short Python program built on NLTK, and the word is everywhere in the index, stemmed to `increas`; it is the most frequent word that this failure touches. Yet if the query parser stems each query term twice, once as it tokenizes the query and again as it looks the term up, *increase* is looked up as `increa`. That is the stem of the misspellings *increaes* and *increas*, so the query returns only the few stories in which the wire misspelled the word. No error is raised, and the results look like the results of a rare word.
 
-Reading HW01 again after writing the rest of this topic shows how many of them are made without being noticed as decisions at all. This article walks through the pipeline stage by stage. For each stage it describes what the code does, which concept from the topic it embodies, and what I would change. The aim is not to criticize a homework assignment, which met its requirements, but to show where the theory of this topic meets real code.
+An **indexing pipeline** is the sequence of stages that turns a directory of files into a searchable [[inverted-index|inverted index]]: decode each file's bytes into characters, give each document an identifier, cut the text into tokens, decide which tokens become which terms, add the terms' postings to the index, and save it. Croft, Metzler and Strohman (2010, §5.6.1, pp. 156–157, Figure 5.8) give the simplest indexer as a few lines of pseudocode: parse each document into tokens, remove the duplicates, and append the document's number to each token's list in a hash table. They note that it serves small tasks, such as indexing less than a few thousand documents, and that it is limited in two ways: every inverted list must fit in memory, and it has no obvious way to run in parallel. Each stage has an article of its own. In a working program the stages meet, and a decision made for one stage decides what the next can do.
 
-Here is the route. First come reading files and assigning document identifiers. Then the single line that tokenizes, filters, and stems, and what it does to Reuters-21578. Next the postings representation and what it costs in memory. Finally saving the index and building it in parallel, followed by a table of the changes.
+This page assumes the articles of [[text-processing-and-indexing|Text Processing and Indexing]], whose decisions it shows inside one ordinary indexer, and links to each for the full treatment rather than repeating it. It is the home of the worked indexing pipeline, of the double-stemming error, and of measuring an index's memory in Python. It follows Croft, Metzler and Strohman (2010, §5.3 and §5.6.1) and Manning, Raghavan and Schütze (2008, §1.2, §1.3, §2.2.1, §3.1 and §4.4), with Bird, Klein and Loper (2009) for NLTK and the Python Standard Library documentation for the library calls. The collection is Reuters-21578 (Lewis, 1997), the 10,788 news stories that [[term-statistics|Term Statistics: Zipf's Law and Heaps' Law]] and [[index-compression|Index Compression]] also use, as distributed with NLTK. Every measurement on the pipeline comes from `tools/experiments/indexing/pipeline_checks.py`, which applies the pipeline's NLTK tokenizer, filter and stemmer without stop-word removal; the counts were made with CPython 3.13.5 and NLTK 3.9.1, and another NLTK version changes some of them slightly.
 
-To make the stages concrete, the measurements below run HW01's choices over a larger collection than the assignment's. That collection is Reuters-21578 (Lewis, 1997), the 10,788 news stories that the [[term-statistics|term statistics]] and [[index-compression|index compression]] articles also use. The scripts apply the same NLTK tokenizer, filter, and stemmer (Bird, Klein, and Loper, 2009), without stop-word removal.
+## A plain indexer, stage by stage
 
-## Reading files
+The pipeline studied here has the shape of Croft, Metzler and Strohman's simple indexer, written in Python in its most direct form, with a stop list, a query parser and a parallel build added. Each stage exists because the previous one leaves something the next cannot use, and each has a plain version that the rest of the page measures and revises:
 
-The indexer lists the files in a directory, keeps those ending in `.txt`, and reads each one:
+1. **Read and decode.** A tokenizer works on characters, and a file holds bytes. The plain version lists a directory, keeps the files ending in `.txt`, and decodes each as UTF-8 with undecodable bytes ignored.
+2. **Assign docIDs.** Postings are lists of document numbers, so each document needs one. The plain version numbers the files in the order the directory listing returns them.
+3. **Tokenize, filter, fold case, remove stop words, stem.** An index stores terms, and decoded text is a string. The plain version does all five steps in one list comprehension.
+4. **Add postings.** A list of terms says nothing about where each occurs. The plain version maps each term to a Python set of docIDs.
+5. **Measure and save.** An index held only in memory is lost when the program ends, and rebuilding it takes time. The plain version reports its memory and saves it with `pickle`.
+6. **Parse queries.** A query must reach the same terms. The plain version's query parser repeats the analysis in its own code.
+
+The plain version also has a parallel build that divides the files among worker processes. It raises no errors, and most queries return plausible results, because most words survive the second stemming unchanged. The sections below follow its stages in order and show, on Reuters-21578, what each plain choice does at scale.
+
+## Reading files without hiding the damage
+
+Decoding turns a file's bytes into the characters a tokenizer can split. The plain version reads each file this way:
 
 ```python
 with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
     text = f.read()
 ```
 
-Specifying UTF-8 is right for most modern text. The `errors='ignore'` argument is the part to watch. It tells Python to drop any bytes that are not valid UTF-8, without reporting them. A file saved in Latin-1 containing *résumé* would be read as *rsum*, the silent deletion described in [[document-delineation|from bytes to documents]]. The program never fails, and the altered terms simply enter the index.
+UTF-8 is the right default for most modern text. The `errors='ignore'` argument tells Python to drop any bytes that are not valid UTF-8, without reporting them. A file saved in Latin-1 containing *résumé* is read as *rsum*, the silent deletion that [[document-delineation|From Bytes to Documents]] describes. The program never fails, and the altered terms simply enter the index.
 
-The bytes are easy to inspect. Latin-1 stores *é* as the single byte `0xE9`, which can never stand alone in valid UTF-8. Decoding `r\xe9sum\xe9` with `errors='ignore'` yields `rsum`.
+The bytes show why. Latin-1 stores *é* as the single byte `0xE9`, which cannot stand alone in valid UTF-8. Decoding `r\xe9sum\xe9` with `errors='ignore'` yields `rsum`.
 
-**Example (`errors='replace'`).** Decoding the same bytes with `errors='replace'` yields `r�sum�`, which is more useful. The two replacement characters, U+FFFD, mark exactly where the damage is. The word is still damaged, but now the damage can be counted and reported.
+**Example (`errors='replace'`).** Decoding the same bytes with `errors='replace'` yields `r�sum�`. The two replacement characters, U+FFFD, mark exactly where the damage is. The word is still damaged, but now the damage can be counted and reported.
 
-**What I would change:** decode with `errors='replace'`, count the replacement characters in each file, and report files with many of them. Those are almost certainly in another encoding and can be re-read with the right one. Choosing documents by extension suits a directory of `.txt` files. The course project's later requirement to handle several formats calls for a dispatcher that identifies each file's format and passes it to an appropriate text extractor.
+The revised pipeline decodes with `errors='replace'`, counts the replacement characters in each file, and reports the files with many of them. Those files are almost certainly in another encoding, and they can be read again with the right one. Choosing documents by the `.txt` extension suits a directory of plain-text files. A collection in several formats needs, in place of the extension test, a step that identifies each file's format and passes it to a matching text extractor, as [[document-delineation|From Bytes to Documents]] describes.
 
-## Assigning document identifiers
+## Assigning document identifiers in a fixed order
 
-Each file receives an integer docID in the order the directory listing returns it. Directory listing order is not guaranteed, and it differs between operating systems and file systems. So the same collection can produce different docIDs on different machines, and results then look different even when nothing else has changed.
+DocIDs come next because the postings will be lists of them. Manning, Raghavan and Schütze (2008, §1.2, p. 7) assign successive integers to documents as they are first encountered, so the order of encounter becomes the order of the docIDs. The plain version encounters files in directory-listing order, and Python's documentation of `os.listdir` says that the list "is in arbitrary order" (Python Software Foundation, `os`). The order can differ between operating systems and file systems, so the same collection can receive different docIDs on different machines, and its results then look different even when nothing else has changed.
 
-The two build modes also apply different rules. The single-process build skips empty files. The parallel build, which divides the files among worker processes, does not check for empty files, so they receive docIDs there. The same directory can therefore produce different document counts depending on which mode runs. That in turn changes any statistic that depends on the number of documents, such as [[tf-idf|inverse document frequency]].
+The plain version's two build modes also apply different rules for which files count. The sequential build skips empty files. The parallel build does not check, so empty files receive docIDs there. The same directory therefore produces different document counts depending on which mode runs, and every statistic that depends on the number of documents changes with it, such as the [[tf-idf|inverse document frequency]].
 
-**What I would change:** sort the filenames before assigning docIDs, and put the rules for skipping a file in one function that both build modes call.
+The revised pipeline sorts the filenames before assigning docIDs, and puts the rule for skipping a file in one function that both build modes call.
 
-## Tokenizing and filtering
+## Tokenizing and filtering: what `isalpha()` removes
 
-The core of the indexer is one list comprehension:
+Decoded text is one long string, and the index stores terms. The plain version makes them in one list comprehension:
 
 ```python
 tokens = [self.stemmer.stem(word.lower())
@@ -50,74 +61,74 @@ tokens = [self.stemmer.stem(word.lower())
           if word.isalpha() and word.lower() not in self.stopwords]
 ```
 
-This line performs [[tokenization|tokenization]], [[token-normalization|case folding]], [[stop-words|stop-word removal]], and [[stemming-and-lemmatization|stemming]], in the order recommended in the [[stop-words|stop words]] article.
+The line performs [[tokenization|tokenization]], a filter, [[token-normalization|case folding]], [[stop-words|stop-word removal]] and [[stemming-and-lemmatization|stemming]]. It checks the stop list after case folding and before stemming, the order whose reasons [[stop-words|Stop Words]] gives, so *The* and *the* both meet the list and the list never has to match stems.
 
-The `isalpha()` filter has a larger effect than it appears to. It keeps only tokens made entirely of letters. The [[tokenization|tokenization article]] opens with a sentence that NLTK's tokenizer splits into fifteen tokens:
+The `isalpha()` filter removes more than it appears to. It keeps only tokens made entirely of letters. [[tokenization|Tokenization]] opens with a sentence that NLTK's tokenizer splits into fifteen tokens:
 
 > O'Neill's state-of-the-art C++ library wasn't released until 3/20/91 (see www.example.com).
 
-**Example (what survives the filter).** Five of the fifteen tokens survive `isalpha()`: *library*, *was*, *released*, *until*, and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, the web address and the split-off pieces *'s* and *n't* are all discarded, along with the three punctuation tokens the filter was meant to remove.
+**Example (what survives the filter).** Five of the fifteen tokens survive `isalpha()`: *library*, *was*, *released*, *until* and *see*. *O'Neill*, *state-of-the-art*, *C++*, the date, the web address and the split-off pieces *'s* and *n't* are all discarded, along with the three punctuation tokens the filter was meant to remove.
 
-### The filter on a whole collection
+On Reuters-21578, NLTK's tokenizer produces 1,549,426 tokens, and the filter sorts them three ways:
 
-On Reuters-21578 the tokenizer produces 1,549,426 tokens.
+| Tokens | Share | Fate under `isalpha()` |
+|---|---|---|
+| Purely alphabetic | 82.4% | Kept |
+| Pure punctuation | 9.9% | Dropped, as intended |
+| Containing letters or digits, not purely alphabetic (119,961) | 7.7% | Dropped |
 
-- The filter keeps the 82.4 percent that are purely alphabetic.
-- It removes the 9.9 percent that are pure punctuation, as intended.
-- It also removes another 7.7 percent, 119,961 tokens, that contain letters or digits.
+Seven in ten of the 119,961 tokens in the last row are numbers, which in a financial newswire carry much of the content: prices, quantities and dates. The most common of the rest are the possessive *'s*, which NLTK splits off as a token of its own, and the abbreviation *U.S.*, which occurs 4,919 times and cannot be searched after filtering. On a small directory of plain prose, the filter is a reasonable way to keep the vocabulary clean. On a general collection, it makes names with apostrophes, hyphenated terms, every number and every technical identifier unsearchable. The tokenizer had kept those tokens whole; the filter, written as if the tokenizer emitted only words and punctuation, throws them away.
 
-Seven in ten of those are numbers, which in a financial newswire carry much of the content: prices, quantities, and dates. The most common of the rest are the possessive *'s*, which NLTK splits off as a token of its own, and the abbreviation *U.S.*, which occurs 4,919 times and is unsearchable after filtering. For the assignment's documents, the filter was a reasonable way to keep the vocabulary clean. For a general collection, it makes names with apostrophes, hyphenated terms, every number, and every technical identifier unsearchable.
+The revised pipeline replaces the filter with explicit rules. It drops pure punctuation, keeps tokens that contain letters or digits, and decides deliberately what to do with apostrophes and hyphens, for example by indexing both the joined form and its parts. The query side must apply exactly the same rules, and that is where the plain version fails next.
 
-**What I would change:** replace the filter with explicit rules. Drop pure punctuation, keep tokens that contain letters or digits, and decide deliberately what to do with apostrophes and hyphens, for example by indexing both the joined form and its parts. The query side must apply exactly the same rules, which leads to the next point.
+## Stemming queries once, with the analyzer that built the index
 
-## Stemming consistently
+The plain version's stemmer is NLTK's `PorterStemmer()` with no arguments. By default that class applies NLTK's extensions to the original Porter algorithm, and it gives different stems from the original for words such as *dying*, *skies*, *news* and *ice*, as [[porter-stemmer|The Porter Stemmer]] tabulates. Either version of the algorithm serves, provided queries are stemmed in exactly the same way: Manning, Raghavan and Schütze (2008, §2.2.1, p. 24) state the rule for tokenization, always to do the exact same tokenization of document and query words, and this page applies the same rule to every later step of the analysis.
 
-The stemmer is NLTK's `PorterStemmer()` with no arguments. By default, that class applies NLTK's extensions to the original Porter algorithm. It gives different stems from the original for words such as *dying*, *skies*, *news*, and *ice* (see [[porter-stemmer|the Porter stemmer]]). That is fine, provided queries are stemmed in exactly the same way.
+The plain version's query parser takes the index's stop list, but it creates its own `PorterStemmer()` with the same default settings and repeats the tokenizing and filtering rules in its own code. The duplication has a consequence that is easy to miss: the parser stems each query term twice, once when it tokenizes the query and again when it looks the term up.
 
-In HW01 the query parser takes the index's stop list, but it creates its own `PorterStemmer()` with the same default settings and repeats the tokenizing and filtering rules in its own code. Rereading it for this article showed a consequence of that duplication that is easy to miss: the parser stems each query term twice. It stems once when it tokenizes the query and again when it looks the term up.
+**Example (stemming a stem).** The Porter stemmer turns *university* into `univers`, and a second pass does not leave `univers` alone. The stemmer is not idempotent: stemming a stem can shorten it further, and `univers` becomes `univ`. A query for *university* therefore looks up `univ`, which is not in the index, and silently matches nothing. *Decisively* goes from `decis` to `deci` in the same way. Most words survive a second stemming unchanged, so the error does not show on most queries.
 
-**Example (stemming a stem).** The Porter stemmer turns *university* into `univers`, and a second pass does not leave `univers` alone. The stemmer is not idempotent: stemming a stem can shorten it further, and `univers` becomes `univ`. A query for *university* therefore looks up `univ`, which is not in the index, and silently matches nothing. *Decisively* goes from `decis` to `deci` in the same way. Most words survive a second stemming unchanged, which is why the effect went unnoticed in testing.
-
-Reuters-21578 shows how often they do not. Of the collection's 27,959 distinct lowercase words, 1,060 (3.8 percent) have a stem that changes when stemmed again. These words account for 2.0 percent of all word occurrences. (The [[porter-stemmer|Porter stemmer]] article counts 1,134 of 28,390 words, 4.0 percent, for the same collection: it uses a regular-expression tokenizer and the original algorithm, where this count uses HW01's NLTK tokenizer, its letters-only filter and NLTK's default mode.) For 792 of them the doubly stemmed form is not a term in the index at all, so a query silently matches nothing. The other 268 behave differently, and less visibly, because the second stem is another word's stem. Examples of both kinds:
+Reuters-21578 shows how often a word does not survive. Of the collection's 27,959 distinct lowercase words, 1,060 (3.8 percent) have a stem that changes when stemmed again, and these words account for 2.0 percent of all word occurrences. ([[porter-stemmer|The Porter Stemmer]] counts 1,134 of 28,390 words, 4.0 percent, for the same collection. It uses a regular-expression tokenizer and the original algorithm, where this count uses the NLTK tokenizer, the letters-only filter and NLTK's default mode.) For 792 of the 1,060 the doubly stemmed form is not a term in the index at all, so a query silently matches nothing. The other 268 fail less visibly, because the second stem is another word's stem. Examples of both kinds:
 
 | Query word | Indexed as | Looked up as | Result |
 |---|---|---|---|
 | increase | `increas` | `increa` | matches only the misspellings *increaes* and *increas* |
 | because | `becaus` | `becau` | no match |
 | house | `hous` | `hou` | no match |
-| financial | `financi` | `financ` | matches *finance* |
+| financial | `financi` | `financ` | matches *finance*, *financing* and three other forms of *finance* |
 | japanese | `japanes` | `japan` | matches *Japan* |
 
-*Increase* is the most frequent affected word in the collection, and a query for it finds only the few stories in which the wire misspelled it. Querying *japanese* returns the stories that mention *Japan*, which look plausible and hide the difference. In later assignments, as [[designing-a-modular-search-engine|designing a modular search engine]] describes, query processing reached into the index's private preprocessing method to achieve the same guarantee.
+A query for *increase* finds only the few stories in which the wire misspelled it. A query for *japanese* returns the stories that mention *Japan*, which look plausible and hide the difference. The stem is defined by the stemmer and the number of times it runs, so two copies of the analysis, each correct when written, are enough to break matching.
 
-**What I would change:** make the analyzer, the combination of tokenizer, filter, stop list, and stemmer, a separate object that is saved with the index. Any program that loads the index then also loads the exact analysis that built it. Queries pass through that one analyzer exactly once. This site's own search engine follows that rule: page text and query text go through the same function, as [[how-this-search-works|How This Search Works]] traces on its real index.
+The revised pipeline makes the **analyzer**, the combination of tokenizer, filter, stop list and stemmer with its mode, a separate object that is saved with the index. Any program that loads the index also loads the exact analysis that built it, and queries pass through that one analyzer exactly once. [[designing-a-modular-search-engine|Designing a Modular Search Engine]] builds such an analyzer as its own component, and weighs the shortcut of letting the query path call the index's private preprocessing method instead. This site's search engine analyzes query words with the same tokenizer, stop list and stemmer functions it used when indexing, as [[how-this-search-works|How This Search Works]] traces on its real index.
 
-## Representing postings
+## Representing postings: sets against sorted arrays
 
-The index itself is a Python dictionary mapping each term to a **set** of docIDs:
+The terms now go into the index. The plain version maps each term to a Python **set** of docIDs:
 
 ```python
 for term in set(tokens):
     self.index[term].add(doc_id)
 ```
 
-Sets were a natural choice for the assignment. Python intersects them directly, which made the Boolean queries of the next assignment easy to implement. The representation has three consequences that the rest of the course makes visible:
+The `set(tokens)` call is the step that Croft, Metzler and Strohman's indexer describes as removing duplicate tokens, and the dictionary of sets is their hash table of inverted lists. Python intersects sets directly, so a Boolean AND of two terms is one expression. The representation has three consequences that later stages pay for:
 
-- **No order.** Sets are unordered. The sorted-list merge described in [[postings-intersection|intersecting postings lists]], and the [[index-compression|gap encoding]] that depends on sorted lists, cannot be applied without sorting first.
-- **No term frequencies.** A set records only whether a term occurs in a document, not how often. The separate `term_frequency` counter records each term's collection frequency. That is enough to list the most frequent terms, but not the within-document frequencies that [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] need. When the vector space assignment arrived, the index had to be rebuilt to store frequencies. This was a direct instance of the principle from the [[search-engine-architecture|architecture article]] that a ranking function can only use what the index stored, and of the table of posting contents in [[inverted-index|the inverted index]].
-- **Memory.** Every Python object carries overhead. On a 64-bit build of CPython 3.13, the version these measurements were rerun with, `sys.getsizeof` reports 28 bytes for a small integer, 64 for an empty dictionary, and 216 for a set containing a single integer. The figures differ between CPython versions. Most terms occur in only one or two documents, as [[term-statistics|Zipf's law]] predicts, so most of the index consists of tiny sets. A docID that would take 4 bytes as a raw integer, or one byte as a [[index-compression|variable byte code]], costs on the order of a hundred bytes in this representation.
+- **No order.** Sets are unordered. Manning, Raghavan and Schütze (2008, §1.3, p. 11) note that the linear merge of two postings lists needs them sorted by a single global ordering, and the sorted-list merge of [[postings-intersection|Intersecting Postings Lists]], with the [[index-compression|gap encoding]] that depends on sorted lists, cannot be applied without sorting first.
+- **No term frequencies.** A set records whether a term occurs in a document, not how often. A separate counter of each term's collection frequency is enough to list the most frequent terms, but not to supply the within-document frequencies that [[tf-idf|TF-IDF]] and [[okapi-bm25|BM25]] need, so a ranked model on top of this index needs the index rebuilt; [[search-engine-architecture|The Architecture of a Search Engine]] shows why a ranking function can use only what indexing stored. Croft, Metzler and Strohman (2010, §5.3, p. 131) write that "the inverted file organization is dictated by the ranking function"; [[inverted-index|The Inverted Index]] tabulates what each kind of posting supports.
+- **Memory.** Every Python object carries overhead. On a 64-bit build of CPython 3.13, the version these measurements were run with, `sys.getsizeof` reports 28 bytes for a small integer, 64 for an empty dictionary, and 216 for a set containing a single integer. The figures differ between CPython versions. Most terms occur in only one or two documents, as [[term-statistics|Zipf's law]] predicts, so most of the index consists of tiny sets. A docID that would take 4 bytes as a raw integer, or one byte as a [[index-compression|variable byte code]], costs on the order of a hundred bytes in this representation.
 
-The dictionary side has a consequence of its own. A Python dictionary is a hash table: it finds a term in constant expected time, and it cannot enumerate the terms that begin with a given prefix. A query such as `mon*` would need the terms in sorted order as well, or one of the indexes described in [[wildcard-queries|Wildcard Queries]].
+The dictionary side has a consequence of its own. A Python dictionary is a hash table: it finds a term in constant expected time, and it cannot enumerate the terms that begin with a given prefix (Manning, Raghavan and Schütze, 2008, §3.1, p. 50). A query such as `mon*` would need the terms in sorted order as well, or one of the indexes described in [[wildcard-queries|Wildcard Queries]].
 
-**What I would change:** store each postings list as a sorted array of integers with a parallel array of term frequencies, using Python's `array` module or NumPy, and convert to gaps with variable byte encoding when saving.
+The revised pipeline stores each postings list as a sorted array of docIDs with a parallel array of term frequencies, using Python's `array` module or NumPy, and converts the docIDs to gaps with variable byte encoding when saving.
 
-## Measuring memory
+## Measuring memory: in memory, serialized and compressed
 
-The assignment required reporting the index's memory use. The code walks the index recursively, summing `sys.getsizeof` over every dictionary, set, and integer. It also reports the size of the index when serialized with `pickle`, labeled "Pickled (Compressed) Size".
+An index's memory decides when the simple indexer's first limit, every inverted list in memory, is reached, and Python makes it easy to measure wrongly. `sys.getsizeof` counts "only the memory consumption directly attributed to the object", "not the memory consumption of objects it refers to" (Python Software Foundation, `sys`), so on a dictionary it reports only the outer container. The plain version therefore walks the index recursively, summing `sys.getsizeof` over every dictionary, set and integer, which is the right approach. It also reports the size of the index serialized with `pickle`.
 
-The recursive measurement is the right approach for Python, since `getsizeof` alone reports only the outer container. The label describes the most visible effect, a smaller file, but pickle is a serialization format, not a compression method. The pickled index is smaller than the in-memory one mainly because it omits Python's per-object overhead. It is also smaller because pickle writes each small integer with a one-byte opcode followed by one or two bytes of value, a crude variable-length code of its own. Compressing it, with a general-purpose compressor such as gzip or with the integer codes of [[index-compression|index compression]], would shrink it much further.
+The pickled size is not a compressed size, although it is smaller. Pickle is a serialization format. The pickled index is smaller than the in-memory one mainly because it omits Python's per-object overhead. It is also smaller because pickle writes each small integer as a one-byte opcode followed by one or two bytes of value, a crude variable-length code of its own. Compressing it, with a general-purpose compressor such as gzip or with the integer codes of [[index-compression|Index Compression]], shrinks it much further.
 
-The comparison between in-memory size, serialized size, and compressed size is itself instructive, and worth reporting as separate numbers. For the Reuters-21578 index built HW01's way, with 20,540 terms and 666,541 postings (sizes in megabytes, millions of bytes, rounded to two decimals):
+The in-memory size, the serialized size and the compressed size answer different questions, so they are worth reporting as separate numbers. For the Reuters-21578 index built the plain way, with 20,540 terms and 666,541 postings (sizes in megabytes, millions of bytes, rounded to two decimals):
 
 | Representation | Size | Per posting |
 |---|---|---|
@@ -127,48 +138,59 @@ The comparison between in-memory size, serialized size, and compressed size is i
 | Postings as sorted 32-bit arrays (payload only) | 2.67 MB | 4 bytes |
 | Postings as variable byte gaps (payload only) | 0.76 MB | 1.1 bytes |
 
-The in-memory form is about sixty times the size of the variable-byte postings. Most of that is the fixed cost of a Python set for every term. 45.8 percent of the terms occur in only one story, and each of those pays more than two hundred bytes for a container holding a single docID. The last two rows count only the postings, not the dictionary of terms, so they understate a complete index somewhat. The 20,540 terms themselves add 124,199 characters, about 0.12 MB as a single string.
+The in-memory form is about sixty times the size of the variable byte postings. Most of that is the fixed cost of a Python set for every term. 45.8 percent of the terms occur in only one story, and each of those pays more than two hundred bytes for a container holding a single docID. The last two rows count only the postings, not the dictionary of terms, so they understate a complete index somewhat. The 20,540 terms themselves add 124,199 characters, about 0.12 MB as a single string, the dictionary-as-a-string layout of [[dictionary-compression|Dictionary Compression]].
 
-## Saving and loading
+## Saving and loading the index
 
-The index is saved with `pickle` and can be exported to JSON for inspection. Pickle is convenient but has two drawbacks for anything beyond a course project:
+The plain version saves the index with `pickle` and can export it to JSON for inspection. Pickle is convenient, and it has two drawbacks for an index that other programs or other people will load:
 
-- it is specific to Python;
-- loading a pickle file can execute arbitrary code, so a pickled index should never be loaded from an untrusted source (Python Software Foundation, *The Python Standard Library*, `pickle`).
+- its format is Python-specific, so non-Python programs may not be able to read it (Python Software Foundation, `pickle`);
+- unpickling can execute arbitrary code, so a pickled index should never be loaded from an untrusted source (Python Software Foundation, `pickle`: "Only unpickle data you trust").
 
-A simple documented format, such as a dictionary file and a postings file of encoded integers, avoids both problems. It is also the form that the [[index-construction|index construction]] algorithms naturally produce.
+A simple documented format, such as a dictionary file and a postings file of encoded integers, avoids both problems. It is also the form that the [[index-construction|Index Construction]] algorithms naturally produce. The saved index is also where the analyzer belongs: writing the analyzer's configuration beside the postings is what lets a later program rebuild exactly the analysis the terms came from.
 
-## Building in parallel
+## Building in parallel by document
 
-The parallel mode divides the files into chunks, gives each chunk to a worker process with a starting docID, and merges the workers' partial indexes. It resembles the parsing phase of the distributed indexing described in [[index-construction|index construction]]: workers parse their portions of the collection independently. MapReduce indexing partitions the work by term range and inverts each range in parallel. HW01 instead divides the work by document and merges all the partial indexes in a single process.
+The plain version's parallel mode divides the files into chunks, gives each chunk to a worker process with a starting docID, and merges the workers' partial indexes. It resembles the parsing phase of the distributed indexing in [[index-construction|Index Construction]], where parsers process their portions of the collection independently. MapReduce indexing then partitions the work by term range and inverts each range in parallel (Manning, Raghavan and Schütze, 2008, §4.4, pp. 75–76). The plain version instead divides the work by document and merges all the partial indexes in a single process, so the merge stays sequential. Because each worker builds its own dictionary, the workers never share the hash table that Croft, Metzler and Strohman (2010, §5.6.1, p. 157) name as the barrier to parallelizing the simple indexer; the price is that merge.
 
-Each chunk receives a contiguous range of docIDs, so the merged postings could be kept in docID order if they were stored as sorted lists rather than sets. For a collection of a few thousand short files, the overhead of starting processes and transferring partial indexes between them can outweigh the gain. The benefit appears as collections grow. That is why the later assignments chose between sequential and parallel builds automatically, based on the number of documents.
+Each chunk receives a contiguous range of docIDs, so the merged postings could be kept in docID order without a sort if they were stored as sorted lists rather than sets. For a collection of a few thousand short files, the cost of starting processes and transferring partial indexes between them can outweigh the gain, and the benefit appears as collections grow; the size at which it pays was not measured here. A pipeline that offers both modes can choose between them by the number of documents, provided both apply the same rule for skipping files.
 
-## Summary of changes
+## The plain and revised pipelines compared
 
-| Stage | HW01 | Revised |
+Each revision above follows from the article on its stage. The table sets them side by side:
+
+| Stage | Plain version | Revised |
 |---|---|---|
 | Decoding | UTF-8, invalid bytes silently dropped | UTF-8 with replacement, errors counted and reported |
 | Document order | Directory listing order | Sorted filenames |
 | Skipping files | Different rules in sequential and parallel builds | One shared rule |
-| Token filter | Letters only | Explicit rules for punctuation, digits, apostrophes, and hyphens |
+| Token filter | Letters only | Explicit rules for punctuation, digits, apostrophes and hyphens |
 | Analysis | Rules duplicated in index and query parser; queries stemmed twice | Analyzer object saved with the index and applied once to each query |
 | Postings | Set of docIDs | Sorted array of docIDs with term frequencies |
 | Storage | Pickle | Documented format with gap and variable byte encoding |
 
-None of these changes was needed to complete the assignment. Each becomes necessary once a collection outgrows a homework directory, and each corresponds to a principle from earlier in this topic.
+## Terms used on this page
+
+- **Indexing pipeline**: the stages that turn files into an inverted index, from decoding to saving.
+- **DocID**: the integer that identifies a document in the postings lists.
+- **Postings list**: one term's list of the documents that contain it, here as a set or as a sorted array.
+- **Analyzer**: the tokenizer, filter, stop list and stemmer (with its mode) applied to documents and queries alike.
+- **Idempotent**: giving the same result when applied again to its own output; the Porter stemmer is not.
+- **Replacement character**: U+FFFD (�), written by a decoder in place of bytes it cannot decode.
+- **Variable byte code**: an integer code that uses as many bytes as a number needs, seven bits of value in each.
+- **Serialization**: writing an in-memory structure to a file so that it can be read back; pickle is Python's.
 
 ## Worked problems
 
-These three problems are posed on HW01's own choices and are solved with the article's script, `tools/experiments/indexing/pipeline_checks.py`, which checks every answer. The course text's exercises on these subjects (Manning, Raghavan, and Schütze, 2008, chapters 1–2) are worked in the articles on the individual stages.
+These three problems are posed on the plain pipeline's choices and are solved with the page's script, `tools/experiments/indexing/pipeline_checks.py`, which checks every answer. Manning, Raghavan and Schütze's exercises on these subjects (2008, chapters 1–2) are worked in the articles on the individual stages.
 
-**Problem 1.** A file stores the word *Zürich* in Latin-1. Give its bytes, and what HW01's `open(..., encoding='utf-8', errors='ignore')` reads. Then give what `errors='replace'` reads, and what a reader that assumes Latin-1 makes of the same word stored in UTF-8.
+**Problem 1.** A file stores the word *Zürich* in Latin-1. Give its bytes, and what the plain version's `open(..., encoding='utf-8', errors='ignore')` reads. Then give what `errors='replace'` reads, and what a reader that assumes Latin-1 makes of the same word stored in UTF-8.
 
-*Solution.* The bytes are `5A FC 72 69 63 68`. HW01 reads *Zrich*; with `errors='replace'` the result is *Z�rich*; and UTF-8 bytes read as Latin-1 give *ZÃ¼rich*.
+*Solution.* The bytes are `5A FC 72 69 63 68`. The plain version reads *Zrich*; with `errors='replace'` the result is *Z�rich*; and UTF-8 bytes read as Latin-1 give *ZÃ¼rich*.
 
-Latin-1 stores each of the six characters in one byte, and *ü* is `FC`. In UTF-8 a byte beginning with the bits `11111` cannot start any sequence, so `FC`, which is `11111100`, is invalid wherever it stands. With `errors='ignore'` the decoder drops it and continues, leaving *Zrich*, a string that looks like a rare word and enters the index as one. With `errors='replace'` the decoder writes one replacement character, U+FFFD, in its place: *Z�rich*. Counting those characters, one here, is the report that the revised indexer makes. In the other direction, UTF-8 stores *ü* as the two bytes `C3 BC`, and Latin-1 assigns a character to every byte, so no error is raised at all: the reader sees *Ã* and *¼* and produces *ZÃ¼rich*. Decoding the Latin-1 file as Latin-1 gives *Zürich* back intact, which is why the count of replacement characters is used to find the files that need another encoding.
+Latin-1 stores each of the six characters in one byte, and *ü* is `FC`. In UTF-8 a byte beginning with the bits `11111` cannot start any sequence, so `FC`, which is `11111100`, is invalid wherever it stands. With `errors='ignore'` the decoder drops it and continues, leaving *Zrich*, a string that looks like a rare word and enters the index as one. With `errors='replace'` the decoder writes one replacement character, U+FFFD, in its place: *Z�rich*. Counting those characters, one here, is the report that the revised pipeline makes. In the other direction, UTF-8 stores *ü* as the two bytes `C3 BC`, and Latin-1 assigns a character to every byte, so no error is raised at all: the reader sees *Ã* and *¼* and produces *ZÃ¼rich*. Decoding the Latin-1 file as Latin-1 gives *Zürich* back intact, which is why the count of replacement characters is used to find the files that need another encoding.
 
-**Problem 2.** Apply HW01's tokenizing line, without the stop list, to the newswire-style sentence *U.S. oil prices rose 3.5 pct to $18.20 a barrel on Friday, OPEC's highest since mid-1986.* Say which tokens survive, which are lost, and what terms are indexed.
+**Problem 2.** Apply the plain version's tokenizing line, without the stop list, to the newswire-style sentence *U.S. oil prices rose 3.5 pct to $18.20 a barrel on Friday, OPEC's highest since mid-1986.* Say which tokens survive, which are lost, and what terms are indexed.
 
 *Solution.* NLTK's tokenizer produces 20 tokens, 12 survive the filter, and the indexed terms are `oil`, `price`, `rose`, `pct`, `to`, `a`, `barrel`, `on`, `friday`, `opec`, `highest`, `sinc`.
 
@@ -180,24 +202,20 @@ Latin-1 stores each of the six characters in one byte, and *ü* is `FC`. In UTF-
 
 The tokenizer keeps *U.S.* and *mid-1986* whole and splits *OPEC's* into *OPEC* and *'s*. `isalpha()` then rejects every token with a period, digit, apostrophe or hyphen in it. The sentence is about a price, and after filtering it contains neither of its two numbers, nor the year, nor the country. The stemmer lowercases and stems the twelve survivors: *prices* becomes `price` and *since* becomes `sinc`, and the rest are unchanged apart from case. Here 60 percent of the tokens are kept and 25 percent are dropped although they carry content, against 82.4 and 7.7 percent for the whole collection. The sentence was chosen to be dense with figures.
 
-**Problem 3.** In the Reuters index built HW01's way, 9,401 of the 20,540 terms occur in a single story. Using the object sizes above, find what their sets cost in memory, and compare with the same postings as variable byte gaps.
+**Problem 3.** In the Reuters index built the plain way, 9,401 of the 20,540 terms occur in a single story. Using the object sizes above, find what their sets cost in memory, and compare with the same postings as variable byte gaps.
 
 *Solution.* The sets alone cost 2.03 megabytes, at least 108 times the variable byte postings. Each of the 9,401 terms has a set holding one docID, and a one-element set occupies 216 bytes: $9{,}401 \times 216 = 2{,}030{,}616$ bytes. That counts only the set objects, not the docID integers they point to or the dictionary's own entries for the terms. As a postings list, each of these terms has a single gap, the docID itself, which is at most 10,788 and so takes one or two bytes in a variable byte code: at most $9{,}401 \times 2 = 18{,}802$ bytes for all of them. The ratio is at least $2{,}030{,}616 / 18{,}802 \approx 108$. These single-story sets are 45.8 percent of the terms but only 4.6 percent of the 44.50 megabytes. The rest is the sets of the other terms, the term strings, the docID integers and the dictionary itself, which together bring the average to 66.8 bytes per posting.
 
-## What we have learned
+## Each stage inherits the decisions of the stages before it
 
-A working indexer makes every decision this topic describes, often in a single line. On Reuters-21578, HW01's choices showed what each decision does at scale:
+None of the plain choices raised an error, and each passed its damage to the next stage: a deleted byte became a false term (*rsum*), a filtered number became a query that cannot match (7.7 percent of the tokens), a second stemming changed the stems of 3.8 percent of the distinct words and left 792 of them matching nothing, and the absent frequencies fixed which ranking models the index can serve. The articles of [[text-processing-and-indexing|Text Processing and Indexing]] treat these decisions one at a time; a working indexer makes them all, often in a single line. The stages compose, and what one discards or leaves unrecorded no later stage can recover. The analysis that built the index is part of the index, and a query that does not pass through it once, in the same form, is searching a different index.
 
-- `errors='ignore'` drops undecodable bytes without a trace;
-- `isalpha()` removes 7.7 percent of the tokens, most of them numbers;
-- a second stemming pass changes the stems of 3.8 percent of the distinct words;
-- a dictionary of sets spends about sixty times the bytes of variable-byte postings.
-
-The indexer then becomes the foundation for the [[boolean-retrieval|Boolean retrieval]] assignment that follows. The next topic begins with [[boolean-model|The Boolean Retrieval Model]], which establishes how a system answers a query that combines terms with AND, OR, and NOT from the index built here.
+The index built here is what query processing reads. [[boolean-model|The Boolean Retrieval Model]] establishes how a system answers a query that combines terms with AND, OR and NOT from such an index, and [[postings-intersection|Intersecting Postings Lists]] shows why the sorted postings of the revised pipeline make that fast. [[designing-a-modular-search-engine|Designing a Modular Search Engine]] builds the shared analyzer as a component and tests it against hand computation. [[search-engine-architecture|The Architecture of a Search Engine]] follows the same bound through every stage of a full engine. [[index-construction|Index Construction]] removes the limit that every postings list fit in memory, and [[how-this-search-works|How This Search Works]] traces the same stages in this site's own engine.
 
 ## References
 
 - Bird, S., Klein, E., and Loper, E. (2009). *Natural Language Processing with Python*. O'Reilly Media.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §5.3 (p. 131) and §5.6.1 (pp. 156–157, Figure 5.8). Addison-Wesley. Authors' PDF edition; page numbers follow it.
 - Lewis, D. D. (1997). Reuters-21578 text categorization test collection, distribution 1.0.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1–2. Cambridge University Press.
-- Python Software Foundation. *The Python Standard Library*: `pickle`, `array`, and `sys.getsizeof`. https://docs.python.org/3/library/
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §1.2 (p. 7), §1.3 (p. 11), §2.2.1 (p. 24), §3.1 (p. 50) and §4.4 (pp. 75–76), with the exercises of chapters 1–2. Cambridge University Press. Online edition (2009); page numbers follow it.
+- Python Software Foundation. *The Python Standard Library*: `os` (`os.listdir`), `pickle`, `array` and `sys` (`sys.getsizeof`). https://docs.python.org/3/library/ (accessed 20 December 2026).
