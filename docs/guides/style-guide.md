@@ -22,13 +22,15 @@ differ on how a page is written, this guide governs.
 - **Handles and checks.** Each rule has a bold name, used to cite it in review memos and lint
   output. Each rule ends with its check in parentheses: *lint* (a named check run by a script),
   *script* (a number or figure regenerated and compared) or *review* (a reviewer's judgment). The
-  table under "Checks" says which lints exist.
+  table under "Checks" says which lints exist. A rule's name is for writers and reviewers. It never
+  appears in a page as a heading, a label or an announcement ("The deeper principle here is...").
+  A rule is met by what the page does, not by naming it.
 - **Reasons.** A rule states or implies its reason. Where following a rule on a particular page
   would defeat that reason, break the rule and record why in the review memo. Two groups are never
   broken: the rules under "Claims and evidence", and the conventions, whose point is that the
   choice is made once.
 - **Precedence.** When rules pull apart, accuracy comes first, then the reader who will act on the
-  page, then ease of reading.
+  page, then ease of reading. The rules under "Meaning" serve the reader who will act.
 
 ## Aims and readers
 
@@ -36,7 +38,10 @@ The writing has two aims: epistemic integrity and reader delight. Integrity mean
 can tell from the page what is claimed, how strongly, on what evidence, and what would change it.
 Delight means that the ideas carry the interest: the example is concrete, the proof is complete,
 and no sentence has to be read twice. Depth varies with the page and its reader. Accuracy does
-not.
+not. Integrity's rules are under
+"Claims and evidence" and are never broken; delight's are under "Meaning". Neither is traded for
+the other: a vivid page with an overstated verb is wrong, and an exact page that gives no reason
+to care has failed its reader too.
 
 Three readers, in order of priority:
 
@@ -50,8 +55,9 @@ Three readers, in order of priority:
    defined before use, and every step of a proof.
 
 When these readers want different things, the order decides, and the page serves the others close
-by. The results paragraph serves the first two readers. The example that follows it serves the
-third.
+by. The results paragraph serves the first two readers: agents receive it first, and the site shows
+it on the page's Results tab. The article itself, which opens with the example, serves the third
+reader and the first.
 
 ## Page types
 
@@ -71,16 +77,16 @@ Every page opens the same way, because the opening is often the only part that i
 
 | Part | Job | Limit |
 |---|---|---|
-| Summary (front matter) | What the page covers, in page order | 80 words |
-| First paragraph | What the page establishes, with conditions and main limits | About 120 words; lint flags over 130 |
+| Summary (front matter) | What the page covers, in page order | 110 words for an article, 80 for other pages |
+| First paragraph (results) | What the page establishes, with conditions and main limits; shown on the Results tab | About 120 words; lint flags over 130 |
 
 Articles continue with three short paragraphs (see "Articles"). Collection pages replace the first
-paragraph with a scope paragraph (see "Collection pages").
+paragraph with a scope paragraph (see "Collection pages") and have no Results tab.
 
 - **Summary.** The front-matter `summary` says what the page covers, in the order the page covers
-  it, in at most 80 words. Search results and lists show it, so it names the subject, the main
-  results and the running example. It does the work a map paragraph would do.
-  (lint: `summary-length`, proposed)
+  it: at most 110 words for an article, 80 for other pages. Search results and lists show it, so it
+  names the subject, the main results and the running example. (lint: `summary-length`, proposed,
+  a warning)
 - **Results first.** The first paragraph states what the page establishes: the theorems with their
   hypotheses, the numbers with their conditions, a source's main findings with its models and
   scale. It states results and does not announce them ("as we will see"). Aim for about 120 words.
@@ -98,6 +104,16 @@ paragraph with a scope paragraph (see "Collection pages").
   - *Works in an opening:* "By exact calculation at $n = 40$, the Jeffreys interval for a
     proportion has mean coverage 0.9503 over $p$."
   - *Belongs in its section:* the formula for the number of permutations of a given cycle type.
+- **Results on their own tab.** Each page has four views at their own URLs: the article
+  (`/library/<slug>`), its results (`/library/<slug>/results`), its discussion and its history. The
+  results paragraph is written once, as the first paragraph of the source file. The site shows it on
+  the Results tab and gives it first to agents through the API, and the article view begins with
+  the second paragraph. Until the tabs are built, the site shows the results paragraph at the top of
+  the article. (review)
+- **Article without the results.** The article view must read complete without the results
+  paragraph. The view's first paragraph names the subject and the case, and nothing after the results
+  paragraph refers back to it ("these results", "as stated above"). A result the article needs is
+  stated again where it is derived. (review)
 
 ## Structure
 
@@ -119,10 +135,16 @@ paragraph with a scope paragraph (see "Collection pages").
 - **Questions answered where asked.** A question may open a page, a section or a paragraph only if
   the next sentence or the same paragraph answers it. No question is left for a later section or
   another page. Say what the later section or page establishes instead. (review)
-- **Statement bridges.** Where the link between two sections is not obvious, the first sentence of
-  the later section states it ("The decomposition gives the order of a permutation."). A section
-  does not end on a question. (lint: `question-end`, proposed)
-- **Point first.** Lead each paragraph with its point. (review)
+- **Statement bridges.** Where one section creates the need for the next, the first sentence of
+  the later section names the link: the limit, distinction or result that motivates it ("The
+  decomposition gives the order of a permutation."). A section does not end on a question. (lint:
+  `question-end`, proposed)
+- **Point first.** Lead each paragraph with its point, in a sentence of its own. Where a paragraph
+  reports several numbers, the prose names the one or two comparisons the point turns on and leaves
+  the rest to a table, with their conditions kept ("Numbers carry conditions"). (review)
+  - *Example:* the modified z-score flags 510 of 5,146 adults on the raw C-reactive protein scale
+    and 2 on the log scale: the same people, a different representation. That contrast leads; the
+    other counts go in the table.
 - **Signposts carry content.** A sentence about the text must also say something about the
   subject. "Here is the plan of the proof: sort the elements into orbits, then show that each
   orbit is one cycle" passes. "This section discusses orbits" does not. (review)
@@ -135,6 +157,12 @@ paragraph with a scope paragraph (see "Collection pages").
 - **Never cut; move.** Never remove a derivation, caveat, citation or number to make a page easier
   to read. Move it to the section where it belongs, or to its own page. (review)
 - **References.** Every page ends with a References section. (lint: `references`, proposed)
+- **What a citation rests on.** An entry with no note means the work itself was consulted. Two notes
+  mark less: "Abstract only." (only the abstract or a summary page was consulted) and "Cited from X."
+  (the work was not consulted; the page's claim rests on X's account, and X is also listed). A version
+  note ("Authors' preprint.", "2017 version.", "Accessed 20 December 2026.") says which copy the page
+  numbers and quotations follow. Entries say what was consulted, not how much of it was read: a reader,
+  human or agent, may take a long work in parts. (owner, 2026-12-20)
 
 ## Standing alone outside a course
 
@@ -145,6 +173,12 @@ read by itself, so nothing on it may depend on a course for its meaning.
   link. Do not locate anything by its place in a course, unit or sequence, and do not use
   "course", "unit", "lecture", "assignment" or a course code to say where content lives. The
   collection page holds the reading order. Pages do not. (lint: `course-terms`, proposed)
+
+  Below "collection", pages name no structural level. The tree allows any depth, so a level name
+  ("unit", "module", "topic") either stretches to fit or describes a depth the page may not keep. A page
+  that groups others says what it covers ("The articles below cover...") or points to "parts of the
+  collection"; the breadcrumbs show where it sits. "Topic page" stays the internal name for a page with
+  `type: topic`, in docs and tools, never in page text. (Owner, 2026-12-20.)
 
   | Instead of | Write |
   |---|---|
@@ -226,6 +260,102 @@ sources.
 - **Checked, not certified.** A statement about how pages were checked describes the method and
   its date, and it matches the ledger. A page does not call itself verified. (review)
 
+## Meaning
+
+The rules under "Claims and evidence" make a page safe to rely on. These make it worth reading. A
+page can pass every other rule in this guide and still read as an inventory: exact, sourced, and
+with no reason given to care. Meaning is what a reader carries away: the problem the subject
+answers, what the answer helps the reader see that was hard to see before, why it works, and what
+it changes. The section strives for four things, named in the owner's earlier drafting:
+momentum, concrete before abstract, history told as a detective story, and connections to deeper
+principles. These rules rank above ease of reading and never above "Claims and evidence". Each
+names the page types it applies to.
+
+- **Voice.** The house voice is a colleague who has worked the subject through, writing for a
+  reader who will use the work: precise about evidence, candid about limits, and about the subject
+  rather than its own exposition. In articles and collection pages, interest shows in what is
+  chosen (the concrete difficulty, the case where a simpler method breaks, the reason a remedy
+  works), never in declared enthusiasm. In reading notes, evidence maps and experiment reports,
+  the voice is an impartial analyst, plain and in proportion to the evidence. (review)
+- **Momentum** *(articles, collection pages)*. A reader should feel each idea coming before it
+  arrives, because the one before it left something unexplained. How to build that is the writer's
+  judgment, fitted to the subject: a proof may move by necessity from lemma to lemma, a method page
+  from a failure to its remedy, a survey from one question to the next. The usual means: the
+  article view opens with a concrete case or problem that gives the reader a reason to want the
+  subject; before substantial machinery (a method, a term, a formula), the reader sees the case
+  where a simpler approach fails or leaves something unexplained, and afterward what the new idea
+  changes on that case. Where a plausible expectation fails, name the expectation and show why it
+  fails; never invent one. State a tension as a sentence, not a rhetorical question. (review)
+  - *Before:* the local outlier factor's three nested definitions, then the dense and diffuse
+    clusters that motivate them.
+  - *After:* first the case: a point just outside a dense cluster is unusual, yet points in a
+    diffuse cluster elsewhere lie farther from their neighbors, so no single global density
+    threshold separates them. Then the definitions that compare each point with its own neighbors.
+  - *Before (first sentence of an article):* "No z-score in a sample of $n$ can exceed
+    $(n-1)/\sqrt{n}$, so the rule $|z| > 3$ flags nothing when $n \le 10$, and $k$ equal errors
+    stay below..."
+  - *After, in its section:* "In a sample of ten or fewer values, the familiar rule of flagging
+    any z-score beyond 3 in size can never fire, however wrong a value is, because the extreme
+    value helps set the mean and standard deviation that judge it." The bound follows.
+- **Concrete before abstract** *(articles, collection pages)*. Each idea starts from an example,
+  with real values from the page's sources or scripts, and is then formalized. (review)
+- **History as a detective story** *(articles, collection pages)*. Where history explains a
+  subject's shape, tell it as a case: the problem people faced, what they tried, why it fell short,
+  and what finally worked. Not a list of dates. Every detail is sourced ("Sourced detail only"),
+  and a progression of ideas told for clarity is not a claim about why the field developed as it
+  did; that needs historical evidence. (review)
+- **Deeper principles** *(articles, collection pages)*. Connect a technique to the principle it
+  rests on, and a classical method to its modern forms, so that a reader who knows one can find
+  the other. The principle is woven through the article, not given a section: it surfaces where
+  each technique depends on it, in a clause or a sentence, and is stated in full only at the end,
+  where the closing opens with what the article has earned. A reader should recognize the
+  principle when it is finally stated, because they have already met it several times. (review)
+  - *Not this:* a section headed "Deeper principles", or a closing list of "key principles".
+  - *This (a possible revision of `detecting-outliers`):* the idea that a score says how unusual a
+    value is but not why could first appear with the 8 mm Hg reading, return when two wrong values
+    mask each other and when the log scale turns 510 flags into 2, and be stated in full only at the
+    close: what to do with an outlier depends on its cause, not its score.
+- **Why it works** *(every page)*. When a page says that a method works or fails, it gives the
+  mechanism in a sentence a reader could repeat. A mechanism is a claim: derive it on the page or
+  locate it in a source. Where a source measures an effect without establishing its cause, say so
+  and supply none. Strengths and limitations come with their causes, never as bare labels.
+  (review)
+  - *Bare label:* "Strengths: length normalization."
+  - *Mechanism:* "Cosine similarity depends only on the directions of two vectors: multiplying
+    every component of a document vector by the same positive factor leaves its cosine with the
+    query unchanged."
+- **What it changes** *(articles, reading notes)*. Where a central result changes a specific
+  decision, diagnostic or misconception, say which, unless the worked example already shows it. A
+  generic sentence of importance ("this has implications for practice") is inflation. (review)
+  - *Example (`detecting-outliers`):* a diastolic mean of 8 mm Hg and a weight of 242.6 kg are both
+    extreme and call for opposite responses: the weight belongs to a real, rare person, and the
+    mean rests on one reading because the site's table treated the other two readings, zeros, as
+    missing. What to do with an outlier depends on its cause, not its score.
+- **Research stakes** *(reading notes, evidence maps)*. Say what question in the field the source
+  or the body of evidence tried to settle, and what remains unsettled after it, at the source's
+  own emphasis. (review)
+- **Step back** *(articles, collection pages)*. Where a page treats several methods or models,
+  relate them: what they share, where their assumptions part, and what tension remains open. A
+  worked comparison can do this. Mark a synthesis the sources do not make as the site's. (review)
+- **The subject's story, not the writer's** *(every page)*. Do not narrate the writing or announce
+  its completion: "this article covers", "we now turn to", "in this section we", "that completes
+  the unit". Exempt: the sentences "Placement" requires (until placement is shown from front
+  matter), attributions such as "this note connects", and proof plans that name the subject's
+  steps ("Signposts carry content"). Planned or missing coverage belongs on the Discussion tab.
+  (lint: `writing-about-writing`, proposed, on multi-word phrases only)
+- **Comparisons that carry structure** *(articles, collection pages)*. Use a metaphor or analogy
+  only when it carries structure that a reader can reason with ("each cycle runs on its own clock,
+  so the permutation returns home exactly when every clock does"). Where a reader could carry over
+  a property that fails, say where the comparison breaks. Cut decoration. (review)
+- **Plain openings** *(articles)*. The article view's first sentence is short and plain, carries
+  one concrete idea, and holds no notation. (review)
+- **Generous, not inflated** *(every page)*. Explain at the length the idea needs: the step a
+  newcomer would miss, the reason behind a choice, the case where it fails. Length from explanation
+  stays. Length from sentences that carry no information goes: "pervasive in contemporary life",
+  "a complex and multifaceted challenge", "plays a crucial role". The test: delete the sentence.
+  If the reader loses no fact, inference or intuition, it was inflation. A second explanation of
+  the same fact can pass. (review)
+
 ## Sentences and words
 
 These rules serve one test: a reader should understand each sentence on first reading.
@@ -256,7 +386,7 @@ These rules serve one test: a reader should understand each sentence on first re
   art lists them in a "Terms used on this page" block. (review)
 - **Hedges carry information.** A hedge says what is uncertain and why ("the paper reports no
   repeated runs"). Cut a hedge that only protects the writer. (review)
-- **Voice.** Articles use "we" for the shared work of a derivation. Reading notes, evidence maps
+- **Person.** Articles use "we" for the shared work of a derivation. Reading notes, evidence maps
   and collection pages are impersonal: "the paper", "the authors", "this note". No "you" and no
   "I". No first-person statement is attributed to the owner. (review)
 - **Tense.** Present tense for what a source says. Past tense for what was done and measured.
@@ -271,10 +401,13 @@ These rules serve one test: a reader should understand each sentence on first re
   sentences to move a number. Split a sentence where it carries two claims: at a "which" clause,
   or at a semicolon that joins separate claims. The thresholds were set for articles, so read
   them as weaker signals on other page types. (lint: sentence inventory, as a flag)
-- **Lists.** Make three or more parallel items a bulleted list. (review)
+- **Lists.** When in doubt, write prose. Make a bulleted list only when the items are three or
+  more parallel clauses or sentences, or steps or checks a reader will follow in order. A series of
+  words or short phrases stays in its sentence. Before a list, consider whether another form shows
+  the structure better: a table for items compared on the same attributes, a figure or diagram for
+  relations, a demo for behavior that changes with a parameter. (review)
 - **Reflexive patterns.** Avoid groups of three chosen for rhythm, and sentences that open with a
   stack of adjectives. (review)
-- **Metaphor.** Use one sparingly, and only when it clarifies. (review)
 
 ## Mathematics
 
@@ -328,8 +461,8 @@ Add them by need, not by quota.
   its numbers. Refer to a figure by what it shows, not by position or color ("the figure above",
   "the red curve"). (review)
 - **Tables.** Use Markdown pipe tables for small matrices, step-by-step traces and comparisons. A
-  sentence before each table says what it shows. Keep a table narrow enough for a phone, and split
-  a wide one. (review)
+  sentence before each table says what it shows. The prose does not recite a table's cells. Keep a
+  table narrow enough for a phone, and split a wide one. (review)
 - **Demos.** `{{demo: name | Caption}}` mounts `app/static/wiki/demos/<name>.js`. Use a demo only
   where handling the idea teaches more than a still picture does. The prose explains the same idea
   in full, so the page stands without JavaScript. A demo that computes something shows its formula
@@ -344,8 +477,12 @@ Add them by need, not by quota.
 
 A collection page introduces a collection, a subject within one, or a thread of related pages.
 
-- **Scope first.** The first paragraph says what the collection covers, where its source list
-  comes from and when it was taken, and what it leaves out. (review)
+- **Scope first.** The first paragraph says what the collection covers and what it leaves out. A
+  collection built from a list of sources (one lab's papers, a reading list) also says where the list
+  comes from and when it was taken. (review)
+- **No closing needed.** Collections keep growing, so a collection page needs no closing. One that
+  states the idea running through all its pages may end on it, under a heading in the subject's
+  terms; it must not summarize the pages or say the collection is complete. (owner, 2026-12-20)
 - **Format stated.** If the collection's pages share a fixed order of sections, the collection
   page gives it once. (review)
 - **Pages in reading order.** List the pages in reading order, in groups. Each entry is the page's
@@ -359,7 +496,7 @@ A collection page introduces a collection, a subject within one, or a thread of 
 ## Articles
 
 An article explains a subject. After the summary and the results paragraph, its opening has three
-more short paragraphs and then the first heading.
+more short paragraphs and then the first heading. Those three paragraphs open the article view.
 
 | Paragraph | Job |
 |---|---|
@@ -368,20 +505,21 @@ more short paragraphs and then the first heading.
 | 4 | Placement: prerequisites, what the page is the home of, the texts it follows |
 
 - **Example second.** The second paragraph gives the running example or the motivating case, with
-  real details from the page's sources or scripts. (review)
+  real details from the page's sources or scripts. It is the first paragraph a human reader sees, so
+  it names the subject. (review)
 - **Main term third.** The third paragraph defines the page's main term and says why it matters.
   (review)
 - **Placement.** The last paragraph before the first heading places the page. It names the
   prerequisite pages by title, says what the page is the canonical home of, and names the texts it
-  follows, with their sections. There is no map paragraph: the summary and the headings give the route. No more than
+  follows, with their sections. There is no map paragraph ("This article covers...", "Here is the
+  route"): the site shows an outline of the page's sections, linked, built from its headings, and
+  that outline is the map. No more than
   four paragraphs come before the first `##` heading. (lint: `opening-blocks`, proposed)
   - *Before:* "This is the fourth article of Groups. ... It covers the symmetric groups of §7.1
     ... of the course text (Hungerford, 2014)."
   - *After:* "This page assumes the definition of a group from [[Groups: Definition and First
     Examples]]. It is the home of cycle notation, the parity of a permutation and the alternating
     group. It follows Hungerford (2014, §7.1 and §7.5)."
-- **Concrete before abstract.** After the opening, each idea starts from an example and is then
-  formalized. (review)
 - **Idea, derivation, check.** Before a derivation, say in at most three plain sentences what it
   will show. Then derive, step by step, saying why each step is taken. Then check the result on
   the running example with the script's numbers. Label a long derivation in bold ("**The formal
@@ -390,21 +528,37 @@ more short paragraphs and then the first heading.
   place of a proof. Write the other case out, or cite the page and result that proves it. (review)
 - **Misreadings named.** Where the subject has a common misreading, state it in the reader's own
   words as a labeled example, and resolve it on the running example. (review)
-- **History as problems.** Tell history as problems, attempts and breakthroughs, not as a list of
-  dates. (review)
-- **Principles and descendants.** Connect a technique to the principle it rests on, and a
-  classical method to its modern forms. (review)
-- **Worked problems.** Before the closing, a "Worked problems" section states and solves problems
-  in full, in the site's own words, using only results that the page or its prerequisites
-  establish. It gives the complete answer, not one answer. New numbers, and general claims checked
+- **Worked problems.** Where problems extend the page, a "Worked problems" section before the
+  closing states and solves them in full, in the site's own words, using only results that the
+  page or its prerequisites establish. Problems are the site's own: invented, or adapted from a
+  cited source with new numbers and the source credited ("adapted from Hungerford (2014), Exercise
+  7.1.4"). No problem is presented as an assignment, exam or homework, and no page describes how
+  the owner did their coursework: a method is explained as the method, in the "we" of a
+  derivation. Pages without such a section do not need one. It gives the complete answer, not one answer. New numbers, and general claims checked
   on small cases, go into the page's script under a "Worked problems" heading. (script)
-- **Closing.** The body ends with a short section, "Where it leads": the main result in a
-  sentence, then the pages that use it and what each of them establishes. (review)
-- **End order.** Worked problems, Where it leads, In Python (where the page has one), References.
-  (lint: `end-order`, proposed)
-- **Length.** An article runs about 2,000 to 6,000 words. Split longer material into linked pages,
-  unless a single derivation or worked example needs the room. (lint: sentence inventory, as a
-  flag)
+- **Closing.** The body ends with a closing section whose heading says, in the subject's terms,
+  what the article concludes ("Scores and causes", "Why one threshold is not enough"). No fixed
+  heading is used for every page. What was learned, a short summary and where the subject leads
+  are the closing's materials, not its template: it opens with what the article has earned, in a
+  few plain sentences (the principle, limit or consequence that travels beyond the example, not a
+  slogan), and it names the pages that take the subject further and what each establishes. It does
+  not recap the sections in order, announce that the page or unit is complete, or state the site's
+  plans. A page has one closing. (review)
+  - *Example (from a rewrite of the `dbscan-outlier-detection` closing):* "A single density
+    threshold can force DBSCAN to choose which cluster structure to keep": at one radius 91 of the
+    diffuse cluster's 100 points are noise, at a larger one the two tight clusters merge, and the
+    pages on OPTICS and HDBSCAN* follow from that.
+- **End order.** Terms used on this page (where the page has the block), Worked problems (where
+  the page has them), the closing, In Python (where the page has one), References. The terms block
+  comes last in the body so it does not interrupt the argument, and before the problems that use the
+  terms; it may later link to a site glossary. Tools find the closing by its place: the last section before In Python
+  and References. (lint: `end-order`, proposed)
+- **Length.** An article is as long as its subject needs, and it may turn over every idea; it has
+  no word target. Agents read long pages a section at a time and get the short version from the
+  Results tab, so length costs them little. Split an article only when it runs to about twice the
+  median length of its siblings, and then at a seam a reader would recognize (a separate result, a
+  separate method). Never cut content to shorten a page ("Never cut; move"); cut only inflation
+  ("Generous, not inflated"). (lint: the inventory flags pages over twice their siblings' median)
 
 ## Reading notes
 
@@ -545,12 +699,15 @@ The table lists every lint and script check named above, with its status.
 | Page scripts (`tools/experiments/`, `tools/figures/`) | Exists | A headline number that fails its script's assert; a figure that does not regenerate |
 | `banned-words` | To confirm (may exist) | Words not used, as whole words, scoped by page type |
 | `em-dash` | To confirm (may exist) | An em-dash outside quotations and code |
-| `summary-length` | Proposed | A summary over 80 words |
+| `summary-length` | Proposed, a warning | A summary over 110 words on an article, 80 on other pages |
 | `opening-blocks` | Proposed | More than four paragraphs before the first `##` heading of an article |
 | `course-terms` | Proposed | "course text", "this unit", "the course", "previous article", "so far", "assignment", course codes |
 | `question-end` | Proposed | A section whose last sentence is a question |
 | `end-order` | Proposed | Closing sections of an article out of order |
 | `references` | Proposed | A page with no References section |
+| `writing-about-writing` | Proposed | Multi-word phrases only: "this article covers", "we now turn to", "in this section we", "that completes the", and like phrases |
+| `performed-interest` | Proposed, a flag only | "surprisingly", "remarkably", "it turns out", "the key insight", "this matters because", "it is worth noting" |
+| `fact-diff` | Proposed, for revisions | Every number, name and condition in the old text that the new text drops or changes, listed for the reviewer |
 
 ## Checklist
 
@@ -560,13 +717,19 @@ The checklist gives rule names only. The rule text above governs.
   answered where asked. No course positions. Strength matches evidence. Observation,
   interpretation, ours. Sources located. Numbers carry conditions. Dated statements. Quotations
   exact. Terms defined before use. One term, one thing. Computed, not copied. Captions. Figures in
-  words. Words not used. References.
-- **Articles:** Results first. Limits in the opening. Results in words. Example second. Main term
-  third. Placement. Idea, derivation, check. Full proofs. Statements complete. Reference, not
-  instruction. Worked problems. Closing. End order.
-- **Reading notes:** Results paragraph for a note. Faithful to the source. System named. Grader
-  named. Contested terms. Later work. Research questions. Proportion. Version of record.
-- **Evidence maps:** Results first. Evidence base stated. Weight by strength. No carried findings.
-- **Collection pages:** Scope first. Pages in reading order. Order lives here.
-- **Experiment reports:** Results first. Limits in the opening. Rerunnable. Verbs for our own
-  results.
+  words. Words not used. References. Voice. Person. Why it works. The subject's story, not the writer's. Generous,
+  not inflated.
+- **Articles:** Results first. Limits in the opening. Results in words. Article without the
+  results. Momentum. Concrete before abstract. History as a detective story. Deeper principles. What
+  it changes. Step back. Comparisons that carry structure. Plain
+  openings. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
+  Statements complete. Reference, not instruction. Worked problems. Closing. End order.
+- **Reading notes:** Results paragraph for a note. Article without the results. What it changes.
+  Research stakes. Faithful to the
+  source. System named. Grader named. Contested terms. Later work. Research questions. Proportion.
+  Version of record.
+- **Evidence maps:** Results first. Article without the results. Research stakes. Evidence base stated. Weight by
+  strength. No carried findings.
+- **Collection pages:** Momentum. Concrete before abstract. Deeper principles. Step back. Comparisons that carry structure. Scope first. Pages in reading order. Order lives here.
+- **Experiment reports:** Results first. Limits in the opening. Article without the results.
+  Rerunnable. Verbs for our own results.

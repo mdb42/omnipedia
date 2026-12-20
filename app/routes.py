@@ -874,7 +874,7 @@ OPENAPI = {
                              'description': 'Parts cited, e.g. "chapter 4", "§7.1".'},
                 'read_status': {'type': 'array', 'items': {'type': 'string'},
                                 'description': 'As the citing page states it: "not read", "abstract only", '
-                                               '"secondary", or "not stated".'}}}},
+                                               '"secondary" (cited from or via another work), or "not stated".'}}}},
             'renderings': {'type': 'array', 'items': {'type': 'object', 'properties': {
                 'text': {'type': 'string'}, 'pages': {'type': 'array', 'items': {'type': 'string'}}}}},
             'disagreements': {'type': 'object', 'description': 'Fields on which the renderings differ.'},

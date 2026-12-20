@@ -218,7 +218,7 @@ _PUBLISHER = re.compile(r'\b(?:Press|Springer|Wiley|Publishers?|Cengage|Pearson|
 _READ_NOTES = [
     ('not read', re.compile(r'\bnot (?:been )?read\b|\bnot consulted\b|\bunread\b', re.I)),
     ('abstract only', re.compile(r'\babstract only\b|\bonly the abstract\b', re.I)),
-    ('secondary', re.compile(r'\bas (?:quoted|cited|described|reported) (?:by|in)\b|\bquoted (?:by|in)\b|\bcited (?:by|in|via)\b|\bsecondary source\b', re.I)),
+    ('secondary', re.compile(r'\bas (?:quoted|cited|described|reported) (?:by|in)\b|\bquoted (?:by|in)\b|\bcited (?:by|in|via|from)\b|\bsecondary source\b', re.I)),
 ]
 _NOTE_PHRASES = re.compile(r'\((?:[^()]*\b(?:not read|abstract only|quoted|cited|visited|accessed|retrieved|via)\b[^()]*)\)|\b(?:visited|accessed|retrieved) [A-Z][a-z]+ \d{4}|\(read (?:on )?\d{1,2} [A-Z][a-z]+ \d{4}\)|\bread (?:on )?\d{1,2} [A-Z][a-z]+ \d{4}', re.I)
 # Entries that describe the reference list rather than cite a work.
