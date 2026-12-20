@@ -82,5 +82,6 @@ def report(old_text, new_text):
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding="utf-8")
     a, b = sys.argv[1:3]
     print(report(Path(a).read_text(encoding='utf-8'), Path(b).read_text(encoding='utf-8')))
