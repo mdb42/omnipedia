@@ -127,8 +127,8 @@ between versions.
 
 Decisions the pilot raised (details in the memos and reviews):
 
-1. **"Unit."** The collection and unit pages call a unit a "unit". The no-course-positions rule names the word;
-   keep it as the structural term, or rename.
+1. **"Unit."** Decided (owner, 2026-12-20): pages name no structural level below "collection"; the two
+   structural pages were reworded and the guide amended (#383).
 2. **Scope rule.** Its "when taken" date does not fit a subject collection.
 3. **Collection-page closing.** Does a collection page need a closing? Page 1 has one.
 4. **Terms block placement.** It sits before Worked problems on every page. The guide's End order should name it.
