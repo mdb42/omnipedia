@@ -89,9 +89,11 @@ if __name__ == '__main__':
 
     print('== IIR Figure 2.11, doc 4, phrase "to be" by merge')
     tr = []
-    print('  matches', phrase_merge(TO4, BE4, 1, tr))
+    m4 = phrase_merge(TO4, BE4, 1, tr)
+    print('  matches', m4)
     for row in tr:
         print('   ', row)
+    assert m4 == [(16, 17), (190, 191), (429, 430), (433, 434)] and len(tr) == 6
     hits = [q for q in TO4 if q + 1 in BE4 and q + 4 in TO4 and q + 5 in BE4]
     print('  "to be or not to be" candidates from to/be alone (to@p, be@p+1, to@p+4, be@p+5):', hits)
     print('== window algorithm, doc 4, to /3 be')
@@ -127,6 +129,9 @@ if __name__ == '__main__':
     print(f'  distinct words {len(words):,}, distinct biwords {len(biwords):,}, ratio {len(biwords) / len(words):.1f}')
     print(f'  docID postings {postings:,}; positional entries {tokens:,}; ratio {tokens / postings:.2f}')
     print(f'  biword postings {bipostings:,}')
+    assert (len(docs), tokens, len(words), len(biwords)) == (1400, 243353, 7472, 75583)
+    assert f'{len(biwords) / len(words):.1f}' == '10.1'
+    assert postings == 122935 and f'{tokens / postings:.2f}' == '1.98'
     # three-word phrases: biword conjunction versus the exact phrase
     tri = defaultdict(set)
     for d, toks in enumerate(docs):
@@ -144,9 +149,17 @@ if __name__ == '__main__':
           f'true matches {true_total:,}, false positives {cand_total - true_total:,} '
           f'({(cand_total - true_total) / cand_total:.1%} of candidates)')
     print(f'  phrases with at least one false positive: {len(worst):,}')
+    assert len(tri) == 157304 and f'{len(tri) / len(biwords):.2f}' == '2.08'
+    assert (cand_total, true_total, cand_total - true_total) == (298298, 216055, 82243)
+    assert f'{(cand_total - true_total) / cand_total:.1%}' == '27.6%'
     # split by whether the phrase contains a stop word (the site's stop list, app/search.py)
     stop = set('a an and are as at be but by for if in into is it no not of on or such that the their '
                'then there these they this to was will with'.split())
+    # the same 33 words as STOP in app/search.py (read from its source; importing app.search builds the site)
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[3] / 'app' / 'search.py').read_text(encoding='utf-8')
+    site_stop = set(re.search(r'STOP = frozenset\("""(.*?)"""', src, re.S).group(1).split())
+    assert stop == site_stop and len(stop) == 33
     split = {True: [0, 0], False: [0, 0]}
     for g, true in tri.items():
         cand = len(biwords[g[:2]] & biwords[g[1:]])
@@ -158,6 +171,15 @@ if __name__ == '__main__':
               f'false positives {fp:,} ({fp / cand:.1%})')
     print(f'  share of false positives from phrases with a stop word: '
           f'{split[True][1] / (split[True][1] + split[False][1]):.1%}')
+    assert f'{split[False][1] / split[False][0]:.1%}' == '3.0%'
+    assert f'{split[True][1] / (split[True][1] + split[False][1]):.1%}' == '98.4%'
+    # false positives from phrases whose middle word, the one the two biwords share, is a stop word
+    fp_mid = sum(len(biwords[g[:2]] & biwords[g[1:]]) - len(true) for g, true in tri.items() if g[1] in stop)
+    print(f'  false positives from phrases whose middle word is a stop word: {fp_mid:,} '
+          f'({fp_mid / (cand_total - true_total):.1%} of all false positives)')
+    assert fp_mid == 73117 and f'{fp_mid / (cand_total - true_total):.0%}' == '89%'
+    print(f'  documents containing of: {len(words["of"])}, the: {len(words["the"])} (of {len(docs)})')
+    assert (len(words['of']), len(words['the'])) == (1394, 1391)
     worst.sort(reverse=True)
     for row in worst[:8]:
         print('   ', row)
@@ -167,8 +189,12 @@ if __name__ == '__main__':
         if g in tri:
             cand = biwords[g[:2]] & biwords[g[1:]]
             print(f'    {" ".join(g)}: candidates {len(cand)}, true {len(tri[g])}')
+    g = ('of', 'the', 'results')
+    assert (len(biwords[g[:2]] & biwords[g[1:]]), len(tri[g])) == (235, 26)
+    g = ('mach', 'number', 'range')
+    assert (len(biwords[g[:2]] & biwords[g[1:]]), len(tri[g])) == (36, 31)
 
-    # The Arctic sentences of /wiki/inverted-index (tools/experiments/indexing/toy_index.py):
+    # The Arctic sentences of /library/inverted-index (tools/experiments/indexing/toy_index.py):
     # positions count every word, stop words included; terms are Porter stems.
     import sys
     from pathlib import Path
@@ -223,6 +249,7 @@ if __name__ == '__main__':
                 tried += 1
                 found += bool(scan)
     print(f'  phrase() equals a scan of the text on {tried:,} phrase-document pairs ({found} with an occurrence)')
+    assert tried == 15657
 
     # to /k be for k = 1, 2, 3: all pairs, and the documents returned
     for k in (1, 2, 3):
@@ -325,24 +352,49 @@ if __name__ == '__main__':
                            {w: [i + 1] for i, w in enumerate('the quality of mercy is not strained'.split())})[0] == 4
 
     print('\n== Worked problems')
-    # Problem 2: Exercise 2.9 of the course text.
+    # Problem 1: adapted from Manning, Raghavan and Schütze (2008), Exercise 2.8, with a new phrase.
+    p1 = 'she left high school to become a school teacher'.split()
+    pos1 = {}
+    for i, w in enumerate(p1, 1):
+        pos1.setdefault(w, []).append(i)
+    bi1 = set(zip(p1, p1[1:]))
+    print('  "high school teacher":', {w: pos1[w] for w in ('high', 'school', 'teacher')},
+          'biwords', ('high', 'school') in bi1, ('school', 'teacher') in bi1,
+          'phrase', phrase(['high', 'school', 'teacher'], pos1))
+    assert pos1['high'] == [3] and pos1['school'] == [4, 8] and pos1['teacher'] == [9]
+    assert ('high', 'school') in bi1 and ('school', 'teacher') in bi1
+    assert phrase(['high', 'school', 'teacher'], pos1) == []
+    # Problem 2: adapted from Manning, Raghavan and Schütze (2008), Exercise 2.9, with new postings.
     EX29 = {
-        'angels': {2: [36, 174, 252, 651], 4: [12, 22, 102, 432], 7: [17]},
-        'fools': {2: [1, 17, 74, 222], 4: [8, 78, 108, 458], 7: [3, 13, 23, 193]},
-        'fear': {2: [87, 704, 722, 901], 4: [13, 43, 113, 433], 7: [18, 328, 528]},
-        'in': {2: [3, 37, 76, 444, 851], 4: [10, 20, 110, 470, 500], 7: [5, 15, 25, 195]},
-        'rush': {2: [2, 66, 194, 321, 702], 4: [9, 69, 149, 429, 569], 7: [4, 14, 404]},
-        'to': {2: [47, 86, 234, 999], 4: [14, 24, 774, 944], 7: [199, 319, 599, 709]},
-        'tread': {2: [57, 94, 333], 4: [15, 35, 155], 7: [20, 320]},
-        'where': {2: [67, 124, 393, 1001], 4: [11, 41, 101, 421, 431], 7: [16, 36, 736]},
+        'angels': {3: [88, 156, 410], 5: [44, 230], 8: [300, 512]},
+        'fools': {3: [5, 21, 140], 5: [40, 97, 310], 8: [7, 200, 455]},
+        'fear': {3: [89, 300], 5: [45, 120, 231], 8: [301, 600]},
+        'in': {3: [23, 64, 143, 350], 5: [12, 42, 99, 260], 8: [15, 202, 390]},
+        'rush': {3: [22, 141, 290], 5: [41, 180], 8: [9, 201, 456]},
+        'to': {3: [91, 157, 402], 5: [46, 232, 333], 8: [302, 513, 700]},
+        'tread': {3: [92, 158], 5: [47, 234], 8: [304, 514]},
+        'where': {3: [30, 87], 5: [43, 150], 8: [299, 640]},
     }
-    by_doc = {d: {w: EX29[w][d] for w in EX29} for d in (2, 4, 7)}
+    for d in (3, 5, 8):   # no two words at one position
+        allp = [q for w in EX29 for q in EX29[w][d]]
+        assert len(allp) == len(set(allp))
+    by_doc = {d: {w: EX29[w][d] for w in EX29} for d in (3, 5, 8)}
     a = {d: phrase('fools rush in'.split(), by_doc[d]) for d in by_doc}
     b = {d: phrase('angels fear to tread'.split(), by_doc[d]) for d in by_doc}
     print('  "fools rush in":', a, ' "angels fear to tread":', b)
-    assert a == {2: [1], 4: [8], 7: [3, 13]} and b == {2: [], 4: [12], 7: []}
-    assert [d for d in by_doc if a[d] and b[d]] == [4]
-    assert {d: phrase(['angels', 'fear'], by_doc[d]) for d in by_doc} == {2: [], 4: [12, 432], 7: [17]}
+    assert a == {3: [21], 5: [40], 8: [200]} and b == {3: [], 5: [44], 8: []}
+    assert [d for d in by_doc if a[d] and b[d]] == [5]
+    assert {d: phrase('angels fear to'.split(), by_doc[d]) for d in by_doc} == {3: [], 5: [44, 230], 8: [300]}
+    full = 'fools rush in where angels fear to tread'.split()
+    assert {d: phrase(full, by_doc[d]) for d in by_doc} == {3: [], 5: [40], 8: []}
+    # near misses named in the solution
+    assert 142 not in EX29['in'][3] and 143 in EX29['in'][3]
+    assert 90 not in EX29['to'][3] and 233 not in EX29['tread'][5] and 303 not in EX29['tread'][8]
+    # failed starts of "angels fear to tread": the word (1 to 4) at which each fails
+    four = 'angels fear to tread'.split()
+    fails = [next(i + 1 for i, w in enumerate(four) if q + i not in by_doc[d][w])
+             for d in by_doc for q in by_doc[d]['angels'] if q not in b[d]]
+    assert len(fails) == 6 and sum(f >= 3 for f in fails) == 3
     # Problem 3: for which k do to /k be and question /k be change their answer?
     def docs_within(w1, w2, k):
         return [d for d in DOCS if w1 in POS[d] and w2 in POS[d] and brute(POS[d][w1], POS[d][w2], k)]

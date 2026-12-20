@@ -51,8 +51,12 @@ if __name__ == '__main__':
     words = ['employee', 'employer', 'employed', 'employees', 'employment', 'employ']
     assert [w for w in words if w.startswith('employe')] == ['employee', 'employer', 'employed', 'employees']
     assert all(w.startswith('employ') for w in words) and 'employment'[6] == 'm'
-    forms = ['explain', 'explains', 'explained', 'explaining', 'explanation']
-    assert [w for w in forms if w.startswith('explain')] == forms[:4]
+    # the AND table: every score at p = 1, 2, 5 and infinity
+    and_table = {d: [round(p_and(w, p), 3) for p in ps] for d, w in DOCS.items()}
+    assert and_table == {'A': [1.0, 1.0, 1.0, 1.0], 'B': [0.7, 0.684, 0.65, 0.6], 'C': [0.5, 0.293, 0.129, 0.0],
+                         'D': [0.5, 0.5, 0.5, 0.5], 'E': [0.25, 0.248, 0.243, 0.2]}
+    # fuzzy-set AND (the minimum) ties weights 0.6, 0.6 with 0.6, 1.0
+    assert min(0.6, 0.6) == min(0.6, 1.0) == 0.6
     # C against E under t1 AND t2: C is above E at p = 2 and below it from about p = 2.4
     lo, hi = 2.0, 3.0
     for _ in range(60):
@@ -88,6 +92,13 @@ if __name__ == '__main__':
     print(f'  C under t1 AND t2, p = 2: weights (2, 1) {c21:.3f}; (1, 1) {p_and(DOCS["C"], 2):.3f}; (1, 2) {c12:.3f}')
     assert (round(c21, 3), round(c12, 3)) == (0.553, 0.106)
     assert round(1 - (1 / 5) ** 0.5, 3) == 0.553 and round(1 - (4 / 5) ** 0.5, 3) == 0.106
+
+    # Problem 1: truncation and the forms of "disclose"; and what nurse! adds
+    forms = ['disclose', 'discloses', 'disclosed', 'disclosing', 'disclosure', 'disclosures']
+    assert [w for w in forms if w.startswith('disclose')] == ['disclose', 'discloses', 'disclosed']
+    assert [w for w in forms if w.startswith('disclos')] == forms and 'disclosing'[7] == 'i'
+    nurse = ['nurse', 'nurses', 'nursed', 'nursery', 'nursing']
+    assert [w for w in nurse if w.startswith('nurse')] == ['nurse', 'nurses', 'nursed', 'nursery']
 
     # Problem 4: required, prohibited and optional clauses on five documents.
     post = {'paper': {1, 2}, 'date': {2, 3}, 'book': {3, 4}}

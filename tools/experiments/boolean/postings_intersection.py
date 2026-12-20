@@ -325,22 +325,29 @@ if __name__ == '__main__':
     print('  intersect_many checked against set intersection on 300 random cases')
 
     print('\n== Worked problems')
-    # Problems 1 and 2 (Exercises 1.4 and 1.11): Brutus AND NOT Caesar.
+    # Problems 1 and 2 (adapted from Manning, Raghavan and Schuetze, Exercises 1.4 and 1.11), on new lists:
+    # Cassius AND NOT Portia, and the documents Cassius OR NOT Portia leaves out.
+    CASSIUS = [2, 5, 9, 16, 23, 38, 61, 140, 152]
+    PORTIA = [2, 3, 9, 16, 47, 88]
     tr = []
-    res, n = merge_andnot(BRUTUS, CAESAR, tr)
-    print(f'  Brutus AND NOT Caesar: {res} in {n} comparisons')
+    res, n = merge_andnot(CASSIUS, PORTIA, tr)
+    print(f'  Cassius AND NOT Portia: {res} in {n} comparisons')
     for row in tr:
         print('   ', row)
-    assert res == [11, 31, 45, 173, 174] and n == 11
-    assert sorted(set(CAESAR) - set(BRUTUS)) == [5, 6, 16, 57, 132]      # the only documents OR NOT leaves out
-    # Problem 3 (Exercise 1.5) on the six plays, docIDs 1..6 in the order of the incidence matrix.
-    P = {'Antony': [1, 2, 6], 'Brutus': [1, 2, 4], 'Caesar': [1, 2, 4, 5, 6], 'Cleopatra': [1]}
-    left, n1 = merge_or(P['Brutus'], P['Caesar'])
-    right, n2 = merge_or(P['Antony'], P['Cleopatra'])
+    assert (res, n) == ([5, 23, 38, 61, 140, 152], 10)
+    assert res == sorted(set(CASSIUS) - set(PORTIA))
+    assert n <= len(CASSIUS) + len(PORTIA) - 1 == 14
+    assert sorted(set(PORTIA) - set(CASSIUS)) == [3, 47, 88]           # the only documents OR NOT leaves out
+    # Problem 3 (adapted from Exercise 1.5): (Antony OR Brutus) AND NOT (Calpurnia OR Cleopatra) on the six plays,
+    # docIDs 1..6 in the order of the incidence matrix (bit vectors in boolean_model.py).
+    P = {'Antony': [1, 2, 6], 'Brutus': [1, 2, 4], 'Calpurnia': [2], 'Cleopatra': [1]}
+    left, n1 = merge_or(P['Antony'], P['Brutus'])
+    right, n2 = merge_or(P['Calpurnia'], P['Cleopatra'])
     res, n3 = merge_andnot(left, right)
-    print(f'  (Brutus OR Caesar) {left} [{n1}], (Antony OR Cleopatra) {right} [{n2}], AND NOT {res} [{n3}]')
-    assert (left, n1) == ([1, 2, 4, 5, 6], 3) and (right, n2) == ([1, 2, 6], 1) and (res, n3) == ([4, 5], 5)
-    assert sum(len(v) for v in P.values()) == 12 and n1 + n2 + n3 == 9
+    print(f'  (Antony OR Brutus) {left} [{n1}], (Calpurnia OR Cleopatra) {right} [{n2}], AND NOT {res} [{n3}]')
+    assert (left, n1) == ([1, 2, 4, 6], 3) and (right, n2) == ([1, 2], 1) and (res, n3) == ([4, 6], 2)
+    assert sum(len(v) for v in P.values()) == 8 and n1 + n2 + n3 == 6
+    assert res == sorted((set(P['Antony']) | set(P['Brutus'])) - (set(P['Calpurnia']) | set(P['Cleopatra'])))
     # Problem 4: x = 2, y = 9.
     long9 = list(range(2, 19, 2))
     assert math.comb(9, 2) == 36 and 3 ** 3 < 36 <= 3 ** 4 and round(math.log(36, 3), 2) == 3.26
@@ -357,9 +364,9 @@ if __name__ == '__main__':
     assert merge_and([1, 2, 3, 4], list(range(5, 13)))[1] == 4
     assert merge_and([2, 4, 6, 15], [1, 3, 5, 7, 8, 9, 10, 16])[1] == 11
 
-    print('\n== In practice (second-opinion pass, Nov 2026)')
+    print('\n== In Python (second-opinion pass, Nov 2026)')
 
-    # The galloping code printed in the article's "In practice" section, verbatim.
+    # The galloping code printed in the page's "In Python" section, verbatim.
     def next_geq(lst, lo, target):
         """First index k >= lo with lst[k] >= target, or len(lst) if there is none."""
         step = 1
@@ -404,4 +411,28 @@ if __name__ == '__main__':
     # the crossover ratio of about 3 quoted in the opening and in "In practice": galloping beats the merge
     # at y = 300 (ratio 3) but not at y = 100
     assert EXP[300]['gallop'][1] < EXP[300]['merge'][1] and EXP[100]['gallop'][1] > EXP[100]['merge'][1]
-    print('  gallop_intersect checked against set intersection on 2,000 random pairs; all asserts passed')
+    print('  gallop_intersect checked against set intersection on 2,000 random pairs')
+
+    print('\n== Further numbers the page states (review pass, Dec 2026)')
+    # the AND, OR and AND NOT traces of Brutus and Calpurnia: 8 comparisons each
+    assert merge_and(BRUTUS, CALPURNIA) == ([2, 31], 8)
+    assert merge_or(BRUTUS, CALPURNIA) == ([1, 2, 4, 11, 31, 45, 54, 101, 173, 174], 8)
+    assert merge_andnot(BRUTUS, CALPURNIA) == ([1, 4, 11, 45, 173, 174], 8)
+    # the medians in the page's table
+    table = {100: (199, 571, 211), 1_000: (1_091, 876, 640), 10_000: (10_022, 1_202, 1_256),
+             100_000: (99_429, 1_530, 1_922), 1_000_000: (994_616, 1_860, 2_588)}
+    for y_, want in table.items():
+        got = tuple(round(EXP[y_][k][1]) for k in ('merge', 'binary', 'gallop'))
+        assert got == want, (y_, got)
+    # binary search overtakes the merge between ratios 3 and 10
+    assert EXP[300]['binary'][1] > EXP[300]['merge'][1] and EXP[1000]['binary'][1] < EXP[1000]['merge'][1]
+    # the merge makes 0.5 to 1.1 percent fewer than x + y comparisons for y from 1,000 up
+    short = {y_: 1 - EXP[y_]['merge'][1] / (100 + y_) for y_ in EXP if y_ >= 1000}
+    print('  merge shortfall from x + y:', {k: round(float(v), 4) for k, v in short.items()})
+    assert all(0.005 <= v <= 0.011 for v in short.values())
+    # the figure caption: searches stay below 3,000; at y = x binary search costs about three times the merge
+    assert all(EXP[y_][k][1] < 3000 for y_ in EXP for k in ('binary', 'gallop'))
+    assert round(EXP[100]['binary'][1] / EXP[100]['merge'][1]) == 3
+    # log3 C(8, 4) = 3.87
+    assert round(math.log(70, 3), 2) == 3.87
+    print('  all asserts passed')

@@ -4,14 +4,25 @@
    token it sees, for `paper OR date AND book`.
 2. The site's own query parser (app/query.py) on example queries.
 
-Run from the repository root with the site's virtual environment (app/ imports Flask):
-    .venv/Scripts/python.exe tools/experiments/boolean/parsing.py
+app/query.py and app/porter.py are loaded directly from their files (neither imports the
+rest of the site), so any Python 3 runs this without Flask:
+    python tools/experiments/boolean/parsing.py
 """
+import importlib.util
 import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+
+
+def load_app_module(name):
+    """app/<name>.py as a module, without importing the app package (which builds the site)."""
+    spec = importlib.util.spec_from_file_location(f'app_{name}', ROOT / 'app' / f'{name}.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 TOKEN = re.compile(r"\s*(\(|\)|AND\b|OR\b|NOT\b|[^\s()]+)")
 
@@ -90,6 +101,7 @@ if __name__ == '__main__':
     tree = p.expr()
     print('\n'.join(p.log))
     print('tree:', tree)
+    assert tree == ('OR', ('TERM', 'paper'), ('AND', ('TERM', 'date'), ('TERM', 'book')))
     postings = {'paper': {1, 2}, 'date': {2, 3}, 'book': {3, 4}}
     alld = {1, 2, 3, 4, 5}
     for q in ['paper OR date AND book', '(paper OR date) AND book', 'NOT paper AND book',
@@ -98,7 +110,39 @@ if __name__ == '__main__':
         t = TracingParser(tokenize(q)).expr()
         print(f'{q!r}: {t} -> {sorted(evaluate(t, postings, alld))}')
 
-    from app.query import parse
+    # The page's evaluation table and the grammar section's example tree.
+    def ev0(q):
+        return sorted(evaluate(TracingParser(tokenize(q)).expr(), postings, alld))
+    assert ev0('NOT paper AND book') == [3, 4] and ev0('paper AND NOT (date OR book)') == [1]
+    assert TracingParser(tokenize('NOT a AND b OR c')).expr() == \
+        ('OR', ('AND', ('NOT', ('TERM', 'a')), ('TERM', 'b')), ('TERM', 'c'))
+    # Westlaw syntax (space = OR, tightest; & = AND): paper date & book is (paper OR date) AND book.
+    assert ev0('(paper OR date) AND book') == [3]
+
+    # The strict parser's errors (the article's parse(): expr, then no tokens may remain).
+    def strict_error(q):
+        p = TracingParser(tokenize(q))
+        try:
+            p.expr()
+            if p.peek() is not None:
+                raise SyntaxError(f"unexpected {p.peek()} at position {p.pos}")
+        except SyntaxError as e:
+            return str(e)
+        return None
+    print('\n== Strict parser errors')
+    errors = {q: strict_error(q) for q in ['paper AND', '(paper OR date', 'paper date']}
+    for q, e in errors.items():
+        print(f'  {q!r}: {e}')
+    assert errors == {'paper AND': 'expected a term at position 2, found None',
+                      '(paper OR date': 'expected ) at position 4, found None',
+                      'paper date': 'unexpected date at position 1'}
+
+    # A removed word in a mixed query: date AND of OR book (analysis section).
+    assert sorted((postings['date'] & set()) | postings['book']) == [3, 4]        # of as the empty set
+    assert sorted(postings['date'] | postings['book']) == [2, 3, 4]               # intended: date OR book
+    assert sorted((postings['date'] & alld) | postings['book']) == [2, 3, 4]      # of as all documents
+
+    parse = load_app_module('query').parse
     print('\n== the site parser (app/query.py)')
     for q in ['paper OR date AND book', 'paper OR date book', 'NOT a AND b OR c',
               '(stemming OR lemmatization) AND NOT porter', '"inverted index" -bm25 OR title:pagerank',
@@ -106,9 +150,38 @@ if __name__ == '__main__':
               'paper date', '(1+1)-ES', 'f(x)', '-(a OR b)', '(a)OR(b)', '(a OR b), c',
               '(selection OR mutation)-ES', "Porter's AND stemmer"]:
         print(f'{q!r}\n    -> {parse(q)}')
+
+    # The page's two tables of the site parser, written in the page's notation.
+    def show(n):
+        kind = n[0]
+        if kind in ('and', 'or'):
+            return f"{kind}[{', '.join(show(c) for c in n[1])}]"
+        if kind == 'not':
+            return f'not {show(n[1])}'
+        word = ' '.join(n[1]) if kind == 'phrase' else n[1]
+        word = f'phrase "{word}"' if kind == 'phrase' else f'prefix {word}' if kind == 'prefix' else word
+        return f'{n[2]}:{word}' if n[2] else word
+    trees = {'paper OR date AND book': 'or[paper, and[date, book]]',
+             'paper OR date book': 'or[paper, and[date, book]]',
+             'NOT a AND b OR c': 'or[and[not a, b], c]',
+             '(stemming OR lemmatization) AND NOT porter': 'and[or[stemming, lemmatization], not porter]',
+             '"inverted index" -bm25 OR title:pagerank':
+                 'or[and[phrase "inverted index", not bm25], title:pagerank]',
+             'crawl* AND NOT robots.txt': 'and[prefix crawl, not phrase "robots txt"]',
+             '(selection OR mutation)-ES': 'and[or[selection, mutation], not ES]'}
+    for q, want in trees.items():
+        tree_q, notes = parse(q)
+        assert show(tree_q) == want and notes == [], (q, show(tree_q), notes)
+    repairs = {'(paper OR date': ('or[paper, date]', ['added a missing ")"']),
+               'a AND OR b': ('and[a, b]', ['ignored OR with nothing before it']),
+               'paper AND': ('paper', ['ignored AND with nothing after it'])}
+    for q, (want, want_notes) in repairs.items():
+        tree_q, notes = parse(q)
+        assert (show(tree_q), notes) == (want, want_notes), (q, show(tree_q), notes)
+    print('  site-parser tree and repair tables: ok')
     print('\n== Reference pass (Nov 2026)')
     from itertools import product
-    from app.porter import stem
+    stem = load_app_module('porter').stem
     # The Porter stemmer is not idempotent: a second pass changes some stems.
     for w in ('defense', 'purpose'):
         print(f'  {w} -> {stem(w)} -> {stem(stem(w))}')

@@ -113,6 +113,7 @@ if __name__ == '__main__':
     for x, row in near.items():
         print(f'  x={x:3d} near the minimum: ' + ', '.join(f's={s}: {v[1]:.0f}' for s, v in row.items()))
     # plain merge cost, same seeds
+    plain = {}
     for x in (1, 10, 100):
         cs = []
         for seed in range(30):
@@ -120,6 +121,7 @@ if __name__ == '__main__':
             lg = np.sort(rng.choice(1_000_000, size=10_000, replace=False)).tolist()
             sh = np.sort(rng.choice(1_000_000, size=x, replace=False)).tolist()
             cs.append(intersect_with_skips(sh, lg)[1])
+        plain[x] = (np.median(cs), np.percentile(cs, 25), np.percentile(cs, 75))
         print(f'  x={x:3d}: plain merge median {np.median(cs):.0f} [IQR {np.percentile(cs, 25):.0f}-{np.percentile(cs, 75):.0f}]')
     print('\n== Reference pass (Nov 2026)')
     # numbers already in the article, pinned
@@ -142,22 +144,53 @@ if __name__ == '__main__':
     for s in (4, 7, 100):
         assert sum(range(s)) / s == (s - 1) / 2 == sum((s - r) % s for r in range(s)) / s
 
+    print('\n== Revision checks (Dec 2026)')
+    # inputs: the 49 multiples of 3 up to 147; L = 10,000 and 30 runs in the experiment
+    assert long[-1] == 147 and len(long) == 49
+    assert spacing_experiment.__defaults__[0] == 10_000 and spacing_experiment.__defaults__[4] == 30
+    # the spacing-7 skip map, and five single steps from 93 to 108
+    assert {long[a]: long[b] for a, b in skips_for(len(long), 7).items()} == {3: 24, 24: 45, 45: 66, 66: 87, 87: 108, 108: 129}
+    assert [t[1] for t in tr if t[0] == 'cmp' and t[2] == 141 and 93 <= t[1] < 108] == [93, 96, 99, 102, 105]
+    # the spacing table: (skip pointers, docID comparisons, skip checks, skips followed, total)
+    table = {2: (24, 10, 26, 21, 36), 3: (16, 13, 19, 13, 32), 5: (9, 17, 11, 7, 28), 7: (6, 24, 8, 4, 32),
+             10: (4, 31, 5, 2, 36), 14: (3, 36, 4, 1, 40), 24: (2, 49, 2, 0, 51)}
+    for s, row in table.items():
+        o, c, k, f = intersect_with_skips(long, short, s, None)
+        assert (len(skips_for(len(long), s)), c, k, f, c + k) == row, s
+    totals = {s: sum(intersect_with_skips(long, short, s, None)[1:3]) for s in range(1, 25)}
+    assert min(totals, key=totals.get) == 5 and totals[5] == 28 and sorted(totals.values())[1] == 31 == totals[4]
+    # Brutus and Calpurnia, at the spacings the demo offers: no spacing beats the plain merge's 8
+    B, Cal = [1, 2, 4, 11, 31, 45, 173, 174], [2, 31, 54, 101]
+    assert intersect_with_skips(B, Cal)[1] == 8
+    assert {s: sum(intersect_with_skips(B, Cal, s, None)[1:3]) for s in (2, 3, 5, 7)} == {2: 10, 3: 10, 5: 9, 7: 9}
+    assert skips_for(8, 10) == skips_for(8, 14) == {}
+    # medians at s = 100, the ratio "about three times", and the plain merge
+    assert (round(res[10][100][1]), round(res[100][100][1])) == (1026, 6502)
+    assert 2.5 < res[100][100][1] / res[100][best[100]][1] < 3.5 and round(6502 / 2202, 2) == 2.95
+    assert [round(plain[x][0]) for x in (1, 10, 100)] == [4387, 9105, 10017]
+    assert (round(plain[1][1]), round(plain[1][2])) == (1497, 5992)
+
     print('\n== Worked problems')
-    # Problem 2: Exercise 2.6 of the course text.
-    ex = [4, 6, 10, 12, 14, 16, 18, 20, 22, 32, 47, 81, 120, 122, 157, 180]
+    # Problem 2: adapted from Manning, Raghavan and Schuetze (2008), Exercise 2.6, with new numbers.
+    ex = [2, 5, 9, 13, 17, 21, 25, 29, 33, 38, 52, 64, 95, 101, 133, 170]
     assert len(ex) == 16 and math.isqrt(16) == 4
     tr = []
-    out, c0, _, _ = intersect_with_skips(ex, [47], None, None, tr)
+    out, c0, _, _ = intersect_with_skips(ex, [52], None, None, tr)
     print('  plain merge:', out, c0, 'comparisons;', ' '.join(str(t[1]) for t in tr))
-    assert (out, c0) == ([47], 11)
+    assert (out, c0) == ([52], 11)
+    assert len(ex) - (ex.index(52) + 1) == 5              # five postings after 52 never read
     print('  skips:', {ex[a]: ex[b] for a, b in skips_for(16, 4).items()})
-    assert {ex[a]: ex[b] for a, b in skips_for(16, 4).items()} == {4: 14, 14: 22, 22: 120}
+    assert {ex[a]: ex[b] for a, b in skips_for(16, 4).items()} == {2: 17, 17: 33, 33: 95}
     tr = []
-    out, c, k, f = intersect_with_skips(ex, [47], 4, None, tr)
+    out, c, k, f = intersect_with_skips(ex, [52], 4, None, tr)
     print('  with skips every 4:', out, 'docID comparisons', c, 'skip checks', k, 'followed', f)
     print('   ', ' '.join(f'{t[1]}:{t[2]}' if t[0] == 'cmp' else f'->{t[1]}' for t in tr))
-    assert (out, c, k, f) == ([47], 4, 4, 2)
-    assert [t[1] for t in tr if t[0] == 'cmp'] == [4, 22, 32, 47]
+    assert (out, c, k, f) == ([52], 4, 4, 2)
+    compared = [t[1] for t in tr if t[0] == 'cmp']
+    assert compared == [2, 33, 38, 52]
+    # passed over by the two skips followed; distinct docIDs compared with 52 (comparisons and skip targets)
+    assert set(ex[:ex.index(33)]) - set(compared) - {17} == {5, 9, 13, 21, 25, 29}
+    assert len(set(compared) | {17, 33, 95}) == 6
     # Problem 3: the model for L = 1,000,000 and x = 100.
     L, x = 1_000_000, 100
     cost = lambda s: L / s + x * s
