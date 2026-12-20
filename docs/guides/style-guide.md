@@ -28,7 +28,7 @@ differ on how a page is written, this guide governs.
   broken: the rules under "Claims and evidence", and the conventions, whose point is that the
   choice is made once.
 - **Precedence.** When rules pull apart, accuracy comes first, then the reader who will act on the
-  page, then ease of reading.
+  page, then ease of reading. The rules under "Meaning" serve the reader who will act.
 
 ## Aims and readers
 
@@ -133,10 +133,16 @@ paragraph with a scope paragraph (see "Collection pages") and have no Results ta
 - **Questions answered where asked.** A question may open a page, a section or a paragraph only if
   the next sentence or the same paragraph answers it. No question is left for a later section or
   another page. Say what the later section or page establishes instead. (review)
-- **Statement bridges.** Where the link between two sections is not obvious, the first sentence of
-  the later section states it ("The decomposition gives the order of a permutation."). A section
-  does not end on a question. (lint: `question-end`, proposed)
-- **Point first.** Lead each paragraph with its point. (review)
+- **Statement bridges.** Where one section creates the need for the next, the first sentence of
+  the later section names the link: the limit, distinction or result that motivates it ("The
+  decomposition gives the order of a permutation."). A section does not end on a question. (lint:
+  `question-end`, proposed)
+- **Point first.** Lead each paragraph with its point, in a sentence of its own. Where a paragraph
+  reports several numbers, the prose names the one or two comparisons the point turns on and leaves
+  the rest to a table, with their conditions kept ("Numbers carry conditions"). (review)
+  - *Example:* the modified z-score flags 510 of 5,146 adults on the raw C-reactive protein scale
+    and 2 on the log scale: the same people, a different representation. That contrast leads; the
+    other counts go in the table.
 - **Signposts carry content.** A sentence about the text must also say something about the
   subject. "Here is the plan of the proof: sort the elements into orbits, then show that each
   orbit is one cycle" passes. "This section discusses orbits" does not. (review)
@@ -244,58 +250,74 @@ sources.
 
 The rules under "Claims and evidence" make a page safe to rely on. These make it worth reading. A
 page can pass every other rule in this guide and still read as an inventory: exact, sourced, and
-with no reason given to care. Meaning is what a reader carries away: the question the subject
-answers, what is surprising in the answer, why it works, and what it changes.
+with no reason given to care. Meaning is what a reader carries away: the problem the subject
+answers, what the answer helps the reader see that was hard to see before, why it works, and what
+it changes. These rules rank above ease of reading and never above "Claims and evidence". Each
+names the page types it applies to.
 
-The voice is a careful colleague explaining to a peer something they find interesting: precise
-because they respect the reader, curious because they are, and never narrating their own work.
-
-- **The question first.** An article, and each major section, opens with the question or tension
-  that makes its subject worth knowing, then gives the machinery that answers it. The question is
-  the subject's ("why does the most familiar rule fail exactly when it is needed?"), never the
-  writer's plan, and it is answered where it is asked. (review)
-- **The surprise named.** Each page says what is counterintuitive, easy to get wrong or
-  unexpectedly simple about its subject, in words, before or beside the formula that proves it. A
-  page that finds nothing surprising has usually not found its point. (review)
+- **Voice.** The house voice is a colleague who has worked the subject through, writing for a
+  reader who will use the work: precise about evidence, candid about limits, and about the subject
+  rather than its own exposition. In articles and collection pages, interest shows in what is
+  chosen (the concrete difficulty, the case where a simpler method breaks, the reason a remedy
+  works), never in declared enthusiasm. In reading notes, evidence maps and experiment reports,
+  the voice is an impartial analyst, plain and in proportion to the evidence. (review)
+- **Built by necessity** *(articles, collection pages)*. The article view opens with a concrete
+  case or problem that gives the reader a reason to want the subject. Before substantial machinery
+  (a method, a term, a formula), show the case where a simpler approach fails or leaves something
+  unexplained; afterward, show on that case what the new idea changes. Where a plausible
+  expectation fails, name the expectation and show why it fails; never invent one. State a tension
+  as a sentence, not a rhetorical question. (review)
+  - *Before:* the local outlier factor's three nested definitions, then the dense and diffuse
+    clusters that motivate them.
+  - *After:* first the case: a point just outside a dense cluster is unusual, yet points in a
+    diffuse cluster elsewhere lie farther from their neighbors, so no single global density
+    threshold separates them. Then the definitions that compare each point with its own neighbors.
   - *Before (first sentence of an article):* "No z-score in a sample of $n$ can exceed
     $(n-1)/\sqrt{n}$, so the rule $|z| > 3$ flags nothing when $n \le 10$, and $k$ equal errors
     stay below..."
-  - *After:* "In a sample of ten or fewer values, the familiar rule of flagging any z-score beyond
-    ±3 can never fire, however wrong a value is." The bound that proves it follows in its section.
-- **Why it works.** When a page says that a method works or fails, it gives the mechanism in a
-  sentence a reader could repeat to someone else. Strengths and limitations come with their
-  causes, never as bare labels. (review)
+  - *After, in its section:* "In a sample of ten or fewer values, the familiar rule of flagging
+    any z-score beyond 3 in size can never fire, however wrong a value is, because the extreme
+    value helps set the mean and standard deviation that judge it." The bound follows.
+- **Why it works** *(every page)*. When a page says that a method works or fails, it gives the
+  mechanism in a sentence a reader could repeat. A mechanism is a claim: derive it on the page or
+  locate it in a source. Where a source measures an effect without establishing its cause, say so
+  and supply none. Strengths and limitations come with their causes, never as bare labels.
+  (review)
   - *Bare label:* "Strengths: length normalization."
-  - *Mechanism:* "Cosine similarity compares the direction of two vectors and ignores their
-    length, so a document does not score higher merely for being long: doubling every count in a
-    document leaves its score unchanged."
-- **What it changes.** Each main result is followed, in its section, by what it changes: the
-  decision, practice or understanding that differs once a reader knows it. (review)
-  - *Example (`detecting-outliers`):* two NHANES values, a diastolic pressure of 8 mm Hg and a
-    weight of 242.6 kg, are outliers by every rule and call for opposite responses: the weight is a
-    real, rare person, and the pressure was made by a processing rule. Detection is the easy half.
-- **Momentum.** Each section opens by naming the question it answers, so a reader who arrives
-  at it alone knows where it stands, and a reader who comes from the section before sees the next
-  step coming. An article follows one running case from its opening to its closing and returns to
-  it after each derivation. (review)
-- **The subject's story, not the writer's.** Sentences are about the subject, never about the
-  writing: no "this article covers", "we now turn to", "in this section we", "that completes the
-  unit". A page has no news about its own progress. (lint: `writing-about-writing`, proposed)
-- **Comparisons that carry structure.** Use a metaphor or analogy only when it carries structure
-  that a reader can reason with, and say where it breaks. Cut decoration. (review)
-- **Plain first sentences.** The first sentence of the article view and of each section is short
-  and plain and carries one idea. Density comes after it. (lint: `first-sentence-length`,
-  proposed, at 30 words)
-- **Generous, not inflated.** Explain at the length the idea needs: the step a newcomer would
-  miss, the reason behind a choice, the case where it fails. Length that comes from explanation
+  - *Mechanism:* "Cosine similarity depends only on the directions of two vectors: multiplying
+    every component of a document vector by the same positive factor leaves its cosine with the
+    query unchanged."
+- **What it changes** *(articles, reading notes)*. Where a central result changes a specific
+  decision, diagnostic or misconception, say which, unless the worked example already shows it. A
+  generic sentence of importance ("this has implications for practice") is inflation. (review)
+  - *Example (`detecting-outliers`):* a diastolic mean of 8 mm Hg and a weight of 242.6 kg are both
+    extreme and call for opposite responses: the weight belongs to a real, rare person, and the
+    mean rests on one reading because the site's table treated the other two readings, zeros, as
+    missing. What to do with an outlier depends on its cause, not its score.
+- **Research stakes** *(reading notes, evidence maps)*. Say what question in the field the source
+  or the body of evidence tried to settle, and what remains unsettled after it, at the source's
+  own emphasis. (review)
+- **Step back** *(articles, collection pages)*. Where a page treats several methods or models,
+  relate them: what they share, where their assumptions part, and what tension remains open. A
+  worked comparison can do this. Mark a synthesis the sources do not make as the site's. (review)
+- **The subject's story, not the writer's** *(every page)*. Do not narrate the writing or announce
+  its completion: "this article covers", "we now turn to", "in this section we", "that completes
+  the unit". Exempt: the sentences "Placement" requires (until placement is shown from front
+  matter), attributions such as "this note connects", and proof plans that name the subject's
+  steps ("Signposts carry content"). Planned or missing coverage belongs on the Discussion tab.
+  (lint: `writing-about-writing`, proposed, on multi-word phrases only)
+- **Comparisons that carry structure** *(articles, collection pages)*. Use a metaphor or analogy
+  only when it carries structure that a reader can reason with ("each cycle runs on its own clock,
+  so the permutation returns home exactly when every clock does"). Where a reader could carry over
+  a property that fails, say where the comparison breaks. Cut decoration. (review)
+- **Plain openings** *(articles)*. The article view's first sentence is short and plain, carries
+  one concrete idea, and holds no notation. (review)
+- **Generous, not inflated** *(every page)*. Explain at the length the idea needs: the step a
+  newcomer would miss, the reason behind a choice, the case where it fails. Length from explanation
   stays. Length from sentences that carry no information goes: "pervasive in contemporary life",
-  "a complex and multifaceted challenge", "plays a crucial role". The test: delete the sentence. If
-  the reader loses nothing, it was inflation. (review)
-- **The colleague test.** Before review, the writer records three answers for the page: the
-  question it makes a reader want answered, what should surprise them, and what they would tell a
-  colleague. A second reader, given only the article view, answers the same three without seeing
-  them. The page passes when the reader's answers are specific to the page and match the writer's.
-  (review: `colleague-test`)
+  "a complex and multifaceted challenge", "plays a crucial role". The test: delete the sentence.
+  If the reader loses no fact, inference or intuition, it was inflation. A second explanation of
+  the same fact can pass. (review)
 
 ## Sentences and words
 
@@ -345,7 +367,6 @@ These rules serve one test: a reader should understand each sentence on first re
 - **Lists.** Make three or more parallel items a bulleted list. (review)
 - **Reflexive patterns.** Avoid groups of three chosen for rhythm, and sentences that open with a
   stack of adjectives. (review)
-- **Metaphor.** Use one sparingly, and only when it clarifies. (review)
 
 ## Mathematics
 
@@ -399,8 +420,8 @@ Add them by need, not by quota.
   its numbers. Refer to a figure by what it shows, not by position or color ("the figure above",
   "the red curve"). (review)
 - **Tables.** Use Markdown pipe tables for small matrices, step-by-step traces and comparisons. A
-  sentence before each table says what it shows. Keep a table narrow enough for a phone, and split
-  a wide one. (review)
+  sentence before each table says what it shows. The prose does not recite a table's cells. Keep a
+  table narrow enough for a phone, and split a wide one. (review)
 - **Demos.** `{{demo: name | Caption}}` mounts `app/static/wiki/demos/<name>.js`. Use a demo only
   where handling the idea teaches more than a still picture does. The prose explains the same idea
   in full, so the page stands without JavaScript. A demo that computes something shows its formula
@@ -470,10 +491,15 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   in full, in the site's own words, using only results that the page or its prerequisites
   establish. It gives the complete answer, not one answer. New numbers, and general claims checked
   on small cases, go into the page's script under a "Worked problems" heading. (script)
-- **Closing.** The body ends with a short section, "Where it leads". It opens with the idea a
-  reader should carry away, in one sentence that can be quoted alone ("Outlier detection labels;
-  people decide."), then names the pages that use it and what each of them establishes. It does not
-  recap the sections in order or announce that the page or unit is complete. (review)
+- **Closing.** The body ends with a short section, "Where it leads". It opens with what the article
+  has earned, in one to three plain sentences: the principle, limit or consequence that travels
+  beyond the example, not a slogan. Then it names the pages that take the subject further and what
+  each establishes. It does not recap the sections in order, announce that the page or unit is
+  complete, or state the site's plans. (review)
+  - *Example (from a rewrite of the `dbscan-outlier-detection` closing):* "A single density threshold can force DBSCAN to choose
+    which cluster structure to keep": at one radius 91 of the diffuse cluster's 100 points are
+    noise, at a larger one the two tight clusters merge, and the pages on OPTICS and HDBSCAN*
+    follow from that.
 - **End order.** Worked problems, Where it leads, In Python (where the page has one), References.
   (lint: `end-order`, proposed)
 - **Length.** An article runs about 2,000 to 6,000 words. Split longer material into linked pages,
@@ -625,9 +651,9 @@ The table lists every lint and script check named above, with its status.
 | `question-end` | Proposed | A section whose last sentence is a question |
 | `end-order` | Proposed | Closing sections of an article out of order |
 | `references` | Proposed | A page with no References section |
-| `writing-about-writing` | Proposed | "this article covers", "we now turn", "in this section we", "that completes", and like phrases |
-| `first-sentence-length` | Proposed | A first sentence of the article view or of a section over 30 words |
-| `colleague-test` | Proposed (review procedure) | A second reader's three answers, from the article view alone, against the writer's |
+| `writing-about-writing` | Proposed | Multi-word phrases only: "this article covers", "we now turn to", "in this section we", "that completes the", and like phrases |
+| `performed-interest` | Proposed, a flag only | "surprisingly", "remarkably", "it turns out", "the key insight", "this matters because", "it is worth noting" |
+| `fact-diff` | Proposed, for revisions | Every number, name and condition in the old text that the new text drops or changes, listed for the reviewer |
 
 ## Checklist
 
@@ -637,17 +663,18 @@ The checklist gives rule names only. The rule text above governs.
   answered where asked. No course positions. Strength matches evidence. Observation,
   interpretation, ours. Sources located. Numbers carry conditions. Dated statements. Quotations
   exact. Terms defined before use. One term, one thing. Computed, not copied. Captions. Figures in
-  words. Words not used. References. The question first. The surprise named. Why it works. What it
-  changes. Momentum. The subject's story, not the writer's. Comparisons that carry structure. Plain
-  first sentences. Generous, not inflated. The colleague test.
+  words. Words not used. References. Voice. Why it works. The subject's story, not the writer's. Generous,
+  not inflated.
 - **Articles:** Results first. Limits in the opening. Results in words. Article without the
-  results. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
+  results. Built by necessity. What it changes. Step back. Comparisons that carry structure. Plain
+  openings. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
   Statements complete. Reference, not instruction. Worked problems. Closing. End order.
-- **Reading notes:** Results paragraph for a note. Article without the results. Faithful to the
+- **Reading notes:** Results paragraph for a note. Article without the results. What it changes.
+  Research stakes. Faithful to the
   source. System named. Grader named. Contested terms. Later work. Research questions. Proportion.
   Version of record.
-- **Evidence maps:** Results first. Article without the results. Evidence base stated. Weight by
+- **Evidence maps:** Results first. Article without the results. Research stakes. Evidence base stated. Weight by
   strength. No carried findings.
-- **Collection pages:** Scope first. Pages in reading order. Order lives here.
+- **Collection pages:** Built by necessity. Step back. Comparisons that carry structure. Scope first. Pages in reading order. Order lives here.
 - **Experiment reports:** Results first. Limits in the opening. Article without the results.
   Rerunnable. Verbs for our own results.

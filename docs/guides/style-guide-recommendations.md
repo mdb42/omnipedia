@@ -793,6 +793,19 @@ each kind before the library-wide pass:
 That is 12 pages. If the owner prefers a smaller first round, run Databases as a warm-up for the mechanical rules
 (items 1, 2, 3 and 20), then Groups.
 
+**Added after the Meaning debate (2026-12-20).** Three changes to the pilot:
+
+- **A fact diff for every reworded page.** Every number, name and condition in the old text that the new text drops
+  or changes is listed for the reviewer (`fact-diff`, proposed). In the debate all three model rewrites of one
+  paragraph changed or mis-scoped a fact without adding a numeral.
+- **A blind transfer test, not the colleague test.** A reader from another model family gets the old or the new
+  article view (Results hidden), without being told which; a second gets one `##` section alone. Each explains the
+  central mechanism, applies it to a case with one changed condition, and marks where it lost the thread.
+  Misunderstandings are investigated, not scored.
+- **Two length pairs.** For one topic page (`vector-space-model`) and one article, write a restrained and an
+  expansive revision and compare them the same way, with the editorial and checking cost of each. More length is
+  bought across the library only where it wins.
+
 Before either pilot: settle items 1, 2, 3, 4, 11, 20 and 24, the voice rule for owner-project pages, and, if
 the note is included, items 7 and 21. Record each pilot page's changes in a short memo, by rule handle, so the
 next round can see which rules did work and which only moved text.

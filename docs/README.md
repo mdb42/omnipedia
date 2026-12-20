@@ -17,7 +17,7 @@ disagree.
 | `design/library-writing-brief.md` | How the one Library should be written: decisions, questions, specimens, shared readings for the debate | open for debate |
 | `design/intake.md` | Weekly digest of new work scored against the library | draft 1; phases 1-2 can run now |
 | **guides/** | | |
-| `guides/style-guide.md` | How library pages are written | draft 1 (2026-12-18); the guide for new writing |
+| `guides/style-guide.md` | How library pages are written | draft 1 (2026-12-18), with amendments on PR #383 (tabs, Meaning) awaiting the owner; the guide for new writing |
 | `guides/style-guide-decisions.md` | The draft's sources, decisions and the items waiting for the owner | open |
 | `guides/style-guide-recommendations.md` | Recommendations on the decisions file's 28 open items, with counts, and a pilot scope | for discussion (2026-12-19) |
 | `guides/wiki-style-guide.md` | The earlier guide, kept for links and older records | superseded by `style-guide.md` |

@@ -176,6 +176,17 @@ summary is shown under the article's title as its standfirst; whether the API na
 Discussion holds before outside contributions exist (proposed: review notes, corrections and the
 reasons for rejected ones, and the page's open questions).
 
+Proposed for the owner (2026-12-20, after a multi-model debate the owner asked for): the guide gains a "Meaning" section, beside "Claims and
+evidence", for what a reader carries away. The owner's diagnosis: the library had attended to integrity and
+precision with little regard for delight, curiosity and meaning. Codex, Gemini 4 Neon and a second Claude instance
+debated a first draft over two rounds (`docs/reviews/2026-12-20-meaning-debate.md`). The section now holds a voice
+in two modes, "Built by necessity", "Why it works", "What it changes", "Research stakes", "Step back", "The
+subject's story, not the writer's", "Comparisons that carry structure", "Plain openings" and "Generous, not
+inflated"; "Point first", "Statement bridges", "Tables", "Closing" and "Precedence" were amended in place, and
+"Metaphor" was folded into "Comparisons that carry structure". The owner's IR drafts are models for their moves
+(necessity, interpreted formulas, counter-cases, open tensions, synthesis), not for their length or register. The owner
+confirms the section and the pilot design in the memo before the pilot.
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are
