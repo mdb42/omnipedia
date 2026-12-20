@@ -22,7 +22,9 @@ differ on how a page is written, this guide governs.
 - **Handles and checks.** Each rule has a bold name, used to cite it in review memos and lint
   output. Each rule ends with its check in parentheses: *lint* (a named check run by a script),
   *script* (a number or figure regenerated and compared) or *review* (a reviewer's judgment). The
-  table under "Checks" says which lints exist.
+  table under "Checks" says which lints exist. A rule's name is for writers and reviewers. It never
+  appears in a page as a heading, a label or an announcement ("The deeper principle here is...").
+  A rule is met by what the page does, not by naming it.
 - **Reasons.** A rule states or implies its reason. Where following a rule on a particular page
   would defeat that reason, break the rule and record why in the review memo. Two groups are never
   broken: the rules under "Claims and evidence", and the conventions, whose point is that the
@@ -263,13 +265,15 @@ names the page types it applies to.
   chosen (the concrete difficulty, the case where a simpler method breaks, the reason a remedy
   works), never in declared enthusiasm. In reading notes, evidence maps and experiment reports,
   the voice is an impartial analyst, plain and in proportion to the evidence. (review)
-- **Momentum** *(articles, collection pages)*. Momentum comes from necessity: each idea arrives
-  because the one before it left something unexplained. The article view opens with a concrete
-  case or problem that gives the reader a reason to want the subject. Before substantial machinery
-  (a method, a term, a formula), show the case where a simpler approach fails or leaves something
-  unexplained; afterward, show on that case what the new idea changes. Where a plausible
-  expectation fails, name the expectation and show why it fails; never invent one. State a tension
-  as a sentence, not a rhetorical question. (review)
+- **Momentum** *(articles, collection pages)*. A reader should feel each idea coming before it
+  arrives, because the one before it left something unexplained. How to build that is the writer's
+  judgment, fitted to the subject: a proof may move by necessity from lemma to lemma, a method page
+  from a failure to its remedy, a survey from one question to the next. The usual means: the
+  article view opens with a concrete case or problem that gives the reader a reason to want the
+  subject; before substantial machinery (a method, a term, a formula), the reader sees the case
+  where a simpler approach fails or leaves something unexplained, and afterward what the new idea
+  changes on that case. Where a plausible expectation fails, name the expectation and show why it
+  fails; never invent one. State a tension as a sentence, not a rhetorical question. (review)
   - *Before:* the local outlier factor's three nested definitions, then the dense and diffuse
     clusters that motivate them.
   - *After:* first the case: a point just outside a dense cluster is unusual, yet points in a
@@ -290,7 +294,15 @@ names the page types it applies to.
   did; that needs historical evidence. (review)
 - **Deeper principles** *(articles, collection pages)*. Connect a technique to the principle it
   rests on, and a classical method to its modern forms, so that a reader who knows one can find
-  the other. (review)
+  the other. The principle is woven through the article, not given a section: it surfaces where
+  each technique depends on it, in a clause or a sentence, and is stated in full only at the end,
+  where "Where it leads" opens with what the article has earned. A reader should recognize the
+  principle when it is finally stated, because they have already met it several times. (review)
+  - *Not this:* a section headed "Deeper principles", or a closing list of "key principles".
+  - *This (`detecting-outliers`):* the idea that a score cannot tell why a value is unusual first
+    appears with the 8 mm Hg reading, returns when masking hides two errors and when the log scale
+    changes 510 flags to 2, and is stated only at the close: what to do with an outlier depends on
+    its cause, not its score.
 - **Why it works** *(every page)*. When a page says that a method works or fails, it gives the
   mechanism in a sentence a reader could repeat. A mechanism is a claim: derive it on the page or
   locate it in a source. Where a source measures an effect without establishing its cause, say so
