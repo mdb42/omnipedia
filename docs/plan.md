@@ -134,7 +134,7 @@ ledger). Fast-moving material carries the date it was written and the documentat
 | 6 | Reinforcement Learning collection | planned |
 | 7 | Databases C4-C6 and M3 (Vector Databases); Deep Learning collection | planned |
 | 8 | IR unit 10 (Searching the Training Data); Neural LMs units 6-9; Machine Learning | planned |
-| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); routing between language models (`routing-between-language-models`, choosing a cheaper or stronger model per query as a decision under cost, beside `deciding-whether-to-retrieve` in Queries and Conversations; added 2026-12-17; speculative decoding was already planned in Neural LMs unit 4); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `wiki-vault/linguistics-compendium/`) | planned |
+| Later | Databases C7-C8, M1, M2, M4-M6; Responsible ML; Data Preparation; Data Visualization; Numerical Computing; Statistics smoothing and forecasting units; IR unit 11; the rest of IR unit 8 (three articles); routing between language models (`routing-between-language-models`, choosing a cheaper or stronger model per query as a decision under cost, beside `deciding-whether-to-retrieve` in Queries and Conversations; added 2026-12-17; speculative decoding was already planned in Neural LMs unit 4); HCI collection (`course-plans/hci-collection-plan.md`, when its course begins); Linguistics collection (`course-plans/linguistics-collection-plan.md`, ENG 691, with its course; study compendium in `vault-library/linguistics-compendium/`) | planned |
 
 Also queued: intake's "write it" items (3.4) land in this table, so it stays the one writing queue; the open
 leftovers in `course-plans/academics-remaining-work.md` (section 4); `memory-for-language-model-agents` stays the
@@ -160,7 +160,7 @@ pages are recorded as link-only edits in the ledger.
 
 ### 3.3 Platform: Missouri mathematics
 
-Working material lives in the vault (`wiki-vault/mo-dese-math/`): the expectations as Markdown, the prerequisite
+Working material lives in the vault (`vault-library/mo-dese-math/`): the expectations as Markdown, the prerequisite
 map (links between expectations, not a sequence: teachers choose the order), and lesson briefs written to
 `LESSON-BRIEFS.md`, wave by wave. Next: finish the briefs, then a working prototype of lesson pages (with the
 component library), then the education department. Its pages publish through the store like everything else, so

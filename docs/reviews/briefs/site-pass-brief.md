@@ -130,7 +130,7 @@ Write a note in your report instead of editing when either of these happens:
 
 **Files and folders**
 - Never run anything in, or search recursively from, `c:\Dropbox\omniverse-web`.
-- No `wiki-vault/`, and never read `.env`.
+- No `vault-*` folders, and never read `.env`.
 - Search only named subfolders of the worktree.
 
 **Editing pages.** Edit pages with the Edit tool or a Python script saved to a file. Never pass page text, and above all LaTeX, through shell-quoted strings (sed, echo, python -c, heredocs): escapes such as \t, \r, \n, \b and \f in commands like \to, \rvert, \nabla, \beta and \frac turn into control characters. Before finishing, check that your pages contain no tab or other control character.

@@ -36,7 +36,7 @@ whenever the page relies on what it says.
 - Do NOT edit, commit or push anything in the worktree.
 - Write scratch code and copies in the scratchpad folder, outside the worktree.
 - Never run anything in, or search recursively from, `c:\Dropbox\omniverse-web`.
-- Never open anything under `wiki-vault/`, and never read `.env`.
+- Never open anything under the `vault-*` folders, and never read `.env`.
 - Search only inside named subfolders of the worktree (for example `app/content`, `tools/experiments`),
   never from its root.
 
