@@ -965,14 +965,36 @@ html { scroll-padding-top: calc(var(--nav-h) + 1rem); }
     text-transform: uppercase;
     color: var(--text-muted);
 }
+/* Numbered 1, 2, 3 with subsections 1.1, 1.2, so the two levels read apart. */
 .page-outline ol {
-    margin: 0.5rem 0 0 1.25rem;
+    margin: 0.5rem 0 0 0.25rem;
     padding: 0;
+    list-style: none;
+    counter-reset: outline-section;
 }
 .page-outline ol ol {
-    margin-top: 0.15rem;
+    margin: 0.15rem 0 0 1.6rem;
     font-size: 0.84rem;
+    counter-reset: outline-subsection;
 }
 .page-outline li {
     margin: 0.15rem 0;
+}
+.page-outline > details > ol > li {
+    counter-increment: outline-section;
+}
+.page-outline > details > ol > li::before {
+    content: counter(outline-section) ".";
+    display: inline-block;
+    min-width: 1.6rem;
+    color: var(--text-muted);
+}
+.page-outline ol ol > li {
+    counter-increment: outline-subsection;
+}
+.page-outline ol ol > li::before {
+    content: counter(outline-section) "." counter(outline-subsection);
+    display: inline-block;
+    min-width: 2.4rem;
+    color: var(--text-muted);
 }
