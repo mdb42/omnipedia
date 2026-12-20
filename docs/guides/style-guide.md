@@ -471,8 +471,12 @@ Add them by need, not by quota.
 
 A collection page introduces a collection, a subject within one, or a thread of related pages.
 
-- **Scope first.** The first paragraph says what the collection covers, where its source list
-  comes from and when it was taken, and what it leaves out. (review)
+- **Scope first.** The first paragraph says what the collection covers and what it leaves out. A
+  collection built from a list of sources (one lab's papers, a reading list) also says where the list
+  comes from and when it was taken. (review)
+- **No closing needed.** Collections keep growing, so a collection page needs no closing. One that
+  states the idea running through all its pages may end on it, under a heading in the subject's
+  terms; it must not summarize the pages or say the collection is complete. (owner, 2026-12-20)
 - **Format stated.** If the collection's pages share a fixed order of sections, the collection
   page gives it once. (review)
 - **Pages in reading order.** List the pages in reading order, in groups. Each entry is the page's
@@ -538,8 +542,10 @@ more short paragraphs and then the first heading. Those three paragraphs open th
     threshold can force DBSCAN to choose which cluster structure to keep": at one radius 91 of the
     diffuse cluster's 100 points are noise, at a larger one the two tight clusters merge, and the
     pages on OPTICS and HDBSCAN* follow from that.
-- **End order.** Worked problems (where the page has them), the closing, In Python (where the page
-  has one), References. Tools find the closing by its place: the last section before In Python
+- **End order.** Terms used on this page (where the page has the block), Worked problems (where
+  the page has them), the closing, In Python (where the page has one), References. The terms block
+  comes last in the body so it does not interrupt the argument, and before the problems that use the
+  terms; it may later link to a site glossary. Tools find the closing by its place: the last section before In Python
   and References. (lint: `end-order`, proposed)
 - **Length.** An article is as long as its subject needs, and it may turn over every idea; it has
   no word target. Agents read long pages a section at a time and get the short version from the
