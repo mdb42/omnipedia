@@ -36,7 +36,10 @@ The writing has two aims: epistemic integrity and reader delight. Integrity mean
 can tell from the page what is claimed, how strongly, on what evidence, and what would change it.
 Delight means that the ideas carry the interest: the example is concrete, the proof is complete,
 and no sentence has to be read twice. Depth varies with the page and its reader. Accuracy does
-not.
+not. Integrity's rules are under
+"Claims and evidence" and are never broken; delight's are under "Meaning". Neither is traded for
+the other: a vivid page with an overstated verb is wrong, and an exact page that gives no reason
+to care has failed its reader too.
 
 Three readers, in order of priority:
 
@@ -237,6 +240,63 @@ sources.
 - **Checked, not certified.** A statement about how pages were checked describes the method and
   its date, and it matches the ledger. A page does not call itself verified. (review)
 
+## Meaning
+
+The rules under "Claims and evidence" make a page safe to rely on. These make it worth reading. A
+page can pass every other rule in this guide and still read as an inventory: exact, sourced, and
+with no reason given to care. Meaning is what a reader carries away: the question the subject
+answers, what is surprising in the answer, why it works, and what it changes.
+
+The voice is a careful colleague explaining to a peer something they find interesting: precise
+because they respect the reader, curious because they are, and never narrating their own work.
+
+- **The question first.** An article, and each major section, opens with the question or tension
+  that makes its subject worth knowing, then gives the machinery that answers it. The question is
+  the subject's ("why does the most familiar rule fail exactly when it is needed?"), never the
+  writer's plan, and it is answered where it is asked. (review)
+- **The surprise named.** Each page says what is counterintuitive, easy to get wrong or
+  unexpectedly simple about its subject, in words, before or beside the formula that proves it. A
+  page that finds nothing surprising has usually not found its point. (review)
+  - *Before (first sentence of an article):* "No z-score in a sample of $n$ can exceed
+    $(n-1)/\sqrt{n}$, so the rule $|z| > 3$ flags nothing when $n \le 10$, and $k$ equal errors
+    stay below..."
+  - *After:* "In a sample of ten or fewer values, the familiar rule of flagging any z-score beyond
+    ±3 can never fire, however wrong a value is." The bound that proves it follows in its section.
+- **Why it works.** When a page says that a method works or fails, it gives the mechanism in a
+  sentence a reader could repeat to someone else. Strengths and limitations come with their
+  causes, never as bare labels. (review)
+  - *Bare label:* "Strengths: length normalization."
+  - *Mechanism:* "Cosine similarity compares the direction of two vectors and ignores their
+    length, so a document does not score higher merely for being long: doubling every count in a
+    document leaves its score unchanged."
+- **What it changes.** Each main result is followed, in its section, by what it changes: the
+  decision, practice or understanding that differs once a reader knows it. (review)
+  - *Example (`detecting-outliers`):* two NHANES values, a diastolic pressure of 8 mm Hg and a
+    weight of 242.6 kg, are outliers by every rule and call for opposite responses: the weight is a
+    real, rare person, and the pressure was made by a processing rule. Detection is the easy half.
+- **Momentum.** Each section opens by naming the question it answers, so a reader who arrives
+  at it alone knows where it stands, and a reader who comes from the section before sees the next
+  step coming. An article follows one running case from its opening to its closing and returns to
+  it after each derivation. (review)
+- **The subject's story, not the writer's.** Sentences are about the subject, never about the
+  writing: no "this article covers", "we now turn to", "in this section we", "that completes the
+  unit". A page has no news about its own progress. (lint: `writing-about-writing`, proposed)
+- **Comparisons that carry structure.** Use a metaphor or analogy only when it carries structure
+  that a reader can reason with, and say where it breaks. Cut decoration. (review)
+- **Plain first sentences.** The first sentence of the article view and of each section is short
+  and plain and carries one idea. Density comes after it. (lint: `first-sentence-length`,
+  proposed, at 30 words)
+- **Generous, not inflated.** Explain at the length the idea needs: the step a newcomer would
+  miss, the reason behind a choice, the case where it fails. Length that comes from explanation
+  stays. Length from sentences that carry no information goes: "pervasive in contemporary life",
+  "a complex and multifaceted challenge", "plays a crucial role". The test: delete the sentence. If
+  the reader loses nothing, it was inflation. (review)
+- **The colleague test.** Before review, the writer records three answers for the page: the
+  question it makes a reader want answered, what should surprise them, and what they would tell a
+  colleague. A second reader, given only the article view, answers the same three without seeing
+  them. The page passes when the reader's answers are specific to the page and match the writer's.
+  (review: `colleague-test`)
+
 ## Sentences and words
 
 These rules serve one test: a reader should understand each sentence on first reading.
@@ -410,8 +470,10 @@ more short paragraphs and then the first heading. Those three paragraphs open th
   in full, in the site's own words, using only results that the page or its prerequisites
   establish. It gives the complete answer, not one answer. New numbers, and general claims checked
   on small cases, go into the page's script under a "Worked problems" heading. (script)
-- **Closing.** The body ends with a short section, "Where it leads": the main result in a
-  sentence, then the pages that use it and what each of them establishes. (review)
+- **Closing.** The body ends with a short section, "Where it leads". It opens with the idea a
+  reader should carry away, in one sentence that can be quoted alone ("Outlier detection labels;
+  people decide."), then names the pages that use it and what each of them establishes. It does not
+  recap the sections in order or announce that the page or unit is complete. (review)
 - **End order.** Worked problems, Where it leads, In Python (where the page has one), References.
   (lint: `end-order`, proposed)
 - **Length.** An article runs about 2,000 to 6,000 words. Split longer material into linked pages,
@@ -563,6 +625,9 @@ The table lists every lint and script check named above, with its status.
 | `question-end` | Proposed | A section whose last sentence is a question |
 | `end-order` | Proposed | Closing sections of an article out of order |
 | `references` | Proposed | A page with no References section |
+| `writing-about-writing` | Proposed | "this article covers", "we now turn", "in this section we", "that completes", and like phrases |
+| `first-sentence-length` | Proposed | A first sentence of the article view or of a section over 30 words |
+| `colleague-test` | Proposed (review procedure) | A second reader's three answers, from the article view alone, against the writer's |
 
 ## Checklist
 
@@ -572,7 +637,9 @@ The checklist gives rule names only. The rule text above governs.
   answered where asked. No course positions. Strength matches evidence. Observation,
   interpretation, ours. Sources located. Numbers carry conditions. Dated statements. Quotations
   exact. Terms defined before use. One term, one thing. Computed, not copied. Captions. Figures in
-  words. Words not used. References.
+  words. Words not used. References. The question first. The surprise named. Why it works. What it
+  changes. Momentum. The subject's story, not the writer's. Comparisons that carry structure. Plain
+  first sentences. Generous, not inflated. The colleague test.
 - **Articles:** Results first. Limits in the opening. Results in words. Article without the
   results. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
   Statements complete. Reference, not instruction. Worked problems. Closing. End order.
