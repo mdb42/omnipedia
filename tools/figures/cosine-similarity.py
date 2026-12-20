@@ -1,4 +1,4 @@
-"""Figures for the Cosine Similarity article (/wiki/cosine-similarity).
+"""Figures for the Cosine Similarity article (/library/cosine-similarity).
 
 Run with the system python:  python tools/figures/cosine-similarity.py [png_dir]
 Writes SVGs to app/static/wiki/cosine-similarity/. With png_dir, also writes PNG previews.
