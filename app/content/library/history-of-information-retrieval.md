@@ -200,7 +200,7 @@ Reading a method as the answer to a problem its predecessor could not solve is o
 - Burges, C., Shaked, T., Renshaw, E., Lazier, A., Deeds, M., Hamilton, N., and Hullender, G. (2005). Learning to rank using gradient descent. In *Proceedings of ICML 2005*, 89–96.
 - Bush, V. (1945). As we may think. *The Atlantic Monthly*, 176(1), 101–108. Section numbers are the article's own (1–8); the editors' headnote precedes §1.
 - Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
-- Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194. Abstract only read for this page.
+- Cleverdon, C. W. (1967). The Cranfield tests on index language devices. *Aslib Proceedings*, 19(6), 173–194. Abstract only.
 - Cleverdon, C. W. (1991). The significance of the Cranfield tests on index languages. In *Proceedings of SIGIR 1991*, 3–12.
 - Cornell University, Department of Computer Science (1996). In memoriam: Gerard Salton. Annual report 1996. cs.cornell.edu/annual_report/1996.
 - Fuhr, N. (1989). Optimum polynomial retrieval functions based on the probability ranking principle. *ACM Transactions on Information Systems*, 7(3), 183–204.
@@ -213,9 +213,9 @@ Reading a method as the answer to a problem its predecessor could not solve is o
 - Luhn, H. P. (1957). A statistical approach to mechanized encoding and searching of literary information. *IBM Journal of Research and Development*, 1(4), 309–317.
 - Luhn, H. P. (1958a). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Luhn, H. P. (1958b). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
-- Maron, M. E., and Kuhns, J. L. (1960). On relevance, probabilistic indexing and information retrieval. *Journal of the ACM*, 7(3), 216–244. Abstract only read for this page.
+- Maron, M. E., and Kuhns, J. L. (1960). On relevance, probabilistic indexing and information retrieval. *Journal of the ACM*, 7(3), 216–244. Abstract only.
 - Mikolov, T., Chen, K., Corrado, G., and Dean, J. (2013). Efficient estimation of word representations in vector space. arXiv:1301.3781.
-- Mooers, C. N. (1951). Zatocoding applied to mechanical organization of knowledge. *American Documentation*, 2(1), 20–32. Not read for this page.
+- Mooers, C. N. (1951). Zatocoding applied to mechanical organization of knowledge. *American Documentation*, 2(1), 20–32. Cited from the earlier version of this page.
 - National Library of Medicine. MEDLINE History. nlm.nih.gov/medline/medline_history.html.
 - Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
 - Ponte, J. M., and Croft, W. B. (1998). A language modeling approach to information retrieval. In *Proceedings of SIGIR 1998*, 275–281.
@@ -226,9 +226,9 @@ Reading a method as the answer to a problem its predecessor could not solve is o
 - Rocchio, J. J. (1971). Relevance feedback in information retrieval. In G. Salton (Ed.), *The SMART Retrieval System: Experiments in Automatic Document Processing*, 313–323. Prentice-Hall.
 - Salton, G., Wong, A., and Yang, C. S. (1975). A vector space model for automatic indexing. *Communications of the ACM*, 18(11), 613–620.
 - Sanderson, M., and Croft, W. B. (2012). The history of information retrieval research. *Proceedings of the IEEE*, 100 (Special Centennial Issue), 1444–1451. Section names follow the authors' version.
-- Spärck Jones, K. (1972). A statistical interpretation of term specificity and its application in retrieval. *Journal of Documentation*, 28(1), 11–21. Read in the 2004 reprint, *Journal of Documentation*, 60(5), 493–502; section names are the paper's.
+- Spärck Jones, K. (1972). A statistical interpretation of term specificity and its application in retrieval. *Journal of Documentation*, 28(1), 11–21. 2004 reprint, *Journal of Documentation*, 60(5), 493–502; section names are the paper's.
 - Thakur, N., Reimers, N., Rücklé, A., Srivastava, A., and Gurevych, I. (2021). BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models. In *Proceedings of the NeurIPS 2021 Datasets and Benchmarks Track*.
-- Upstill, T., Craswell, N., and Hawking, D. (2003). Predicting fame and fortune: PageRank or indegree? In *Proceedings of the 8th Australasian Document Computing Symposium*, 31–40. Cited from Robertson (2019); not read for this page.
+- Upstill, T., Craswell, N., and Hawking, D. (2003). Predicting fame and fortune: PageRank or indegree? In *Proceedings of the 8th Australasian Document Computing Symposium*, 31–40. Cited from Robertson (2019).
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition. Butterworths.
 - Voedisch, W. (2015). *An Early History of WESTLAW*. University of Minnesota Law Library.
 - Voorhees, E. M. (2007). TREC: Continuing information retrieval's tradition of experimentation. *Communications of the ACM*, 50(11), 51–54.

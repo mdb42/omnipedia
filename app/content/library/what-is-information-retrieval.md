@@ -299,7 +299,7 @@ Other pages take up each part of that estimate. [[relevance|Relevance]] defines 
 - Furnas, G. W., Landauer, T. K., Gomez, L. M., and Dumais, S. T. (1987). The vocabulary problem in human-system communication. *Communications of the ACM*, 30(11), 964–971.
 - Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781.
 - Kay, M., Matuszek, C., and Munson, S. A. (2015). Unequal representation and gender stereotypes in image search results for occupations. In *Proceedings of CHI 2015*, 3819–3828.
-- Krovetz, R., and Croft, W. B. (1992). Lexical ambiguity and information retrieval. *ACM Transactions on Information Systems*, 10(2), 115–141. Cited from Lewis and Spärck Jones (1996, §7); not read for this page.
+- Krovetz, R., and Croft, W. B. (1992). Lexical ambiguity and information retrieval. *ACM Transactions on Information Systems*, 10(2), 115–141. Cited from Lewis and Spärck Jones (1996, §7).
 - Lewis, D. D., and Spärck Jones, K. (1996). Natural language processing for information retrieval. *Communications of the ACM*, 39(1), 92–101. Section numbers follow the authors' final version, held in Karen Spärck Jones's paper archive at the University of Cambridge Computer Laboratory.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapter 1. Cambridge University Press.
 - Metaxa, D., Gan, M. A., Goh, S., Hancock, J., and Landay, J. A. (2021). An image of society: Gender and racial representation and impact in image search results for occupations. *Proceedings of the ACM on Human-Computer Interaction*, 5(CSCW1), article 26.

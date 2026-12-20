@@ -319,24 +319,24 @@ Other pages take each part further. [[search-at-scale|Search at Scale]] works ou
 
 ## References
 
-- Arguello, J., Diaz, F., Callan, J., and Crespo, J.-F. (2009). Sources of evidence for vertical selection. In *Proceedings of SIGIR 2009*, 315–322. Not read for this page.
+- Arguello, J., Diaz, F., Callan, J., and Crespo, J.-F. (2009). Sources of evidence for vertical selection. In *Proceedings of SIGIR 2009*, 315–322. Cited from the earlier version of this page.
 - Barroso, L. A., Dean, J., and Hölzle, U. (2003). Web search for a planet: The Google cluster architecture. *IEEE Micro*, 23(2), 22–28.
 - Brin, S., and Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. *Computer Networks and ISDN Systems*, 30(1–7), 107–117.
 - Broder, A. (2002). A taxonomy of web search. *SIGIR Forum*, 36(2), 3–10.
-- Broder, A. Z., Glassman, S. C., Manasse, M. S., and Zweig, G. (1997). Syntactic clustering of the Web. *Computer Networks and ISDN Systems*, 29(8–13), 1157–1166. Cited from Manning et al. (2008, §§19.6–19.7); not read for this page.
-- Carbonell, J., and Goldstein, J. (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. In *Proceedings of SIGIR 1998*, 335–336. Cited from Croft et al. (2010, §10.2) and Manning et al. (2008, §8.5.1); not read for this page.
+- Broder, A. Z., Glassman, S. C., Manasse, M. S., and Zweig, G. (1997). Syntactic clustering of the Web. *Computer Networks and ISDN Systems*, 29(8–13), 1157–1166. Cited from Manning et al. (2008, §§19.6–19.7).
+- Carbonell, J., and Goldstein, J. (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. In *Proceedings of SIGIR 1998*, 335–336. Cited from Croft et al. (2010, §10.2) and Manning et al. (2008, §8.5.1).
 - Chapelle, O., and Chang, Y. (2011). Yahoo! Learning to Rank Challenge overview. In *Proceedings of the Learning to Rank Challenge*, PMLR 14, 1–24.
-- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §§6.2–6.3, 7.5–7.6, 8.3, 9.1.5, 10.2 and the further reading of chapter 3. Addison-Wesley. Cited from the authors' PDF edition.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §§6.2–6.3, 7.5–7.6, 8.3, 9.1.5, 10.2 and the further reading of chapter 3. Addison-Wesley. Authors' PDF edition.
 - Cucerzan, S., and Brill, E. (2004). Spelling correction as an iterative process that exploits the collective knowledge of web users. In *Proceedings of EMNLP 2004*, 293–300.
-- Dong, A., Chang, Y., Zheng, Z., Mishne, G., Bai, J., Zhang, R., Buchner, K., Liao, C., and Diaz, F. (2010). Towards recency ranking in web search. In *Proceedings of WSDM 2010*, 11–20. Cited from Chapelle and Chang (2011, §4.2); not read for this page.
-- Jones, R., Rey, B., Madani, O., and Greiner, W. (2006). Generating query substitutions. In *Proceedings of WWW 2006*, 387–396. Cited from Croft et al. (2010, §6.3.2); not read for this page.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §§7.1–7.2, 8.5–8.8 and chapters 19 and 21. Cambridge University Press. Cited from the online edition (2009).
+- Dong, A., Chang, Y., Zheng, Z., Mishne, G., Bai, J., Zhang, R., Buchner, K., Liao, C., and Diaz, F. (2010). Towards recency ranking in web search. In *Proceedings of WSDM 2010*, 11–20. Cited from Chapelle and Chang (2011, §4.2).
+- Jones, R., Rey, B., Madani, O., and Greiner, W. (2006). Generating query substitutions. In *Proceedings of WWW 2006*, 387–396. Cited from Croft et al. (2010, §6.3.2).
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §§7.1–7.2, 8.5–8.8 and chapters 19 and 21. Cambridge University Press. Online edition (2009).
 - Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
-- Ntoulas, A., Najork, M., Manasse, M., and Fetterly, D. (2006). Detecting spam web pages through content analysis. In *Proceedings of WWW 2006*, 83–92. Abstract only read; method cited from Croft et al. (2010, §9.1.5).
-- Rose, D. E., and Levinson, D. (2004). Understanding user goals in web search. In *Proceedings of WWW 2004*, 13–19. Not read for this page.
+- Ntoulas, A., Najork, M., Manasse, M., and Fetterly, D. (2006). Detecting spam web pages through content analysis. In *Proceedings of WWW 2006*, 83–92. Abstract only; the method is cited from Croft et al. (2010, §9.1.5).
+- Rose, D. E., and Levinson, D. (2004). Understanding user goals in web search. In *Proceedings of WWW 2004*, 13–19. Cited from the earlier version of this page.
 - Silverstein, C., Marais, H., Henzinger, M., and Moricz, M. (1999). Analysis of a very large web search engine query log. *SIGIR Forum*, 33(1), 6–12.
-- Spink, A., Wolfram, D., Jansen, B. J., and Saracevic, T. (2001). Searching the web: The public and their queries. *Journal of the American Society for Information Science and Technology*, 52(3), 226–234. Not read for this page.
-- Tombros, A., and Sanderson, M. (1998). Advantages of query biased summaries in information retrieval. In *Proceedings of SIGIR 1998*, 2–10. Cited from Manning et al. (2008, §8.8); not read for this page.
-- Turpin, A., Tsegay, Y., Hawking, D., and Williams, H. E. (2007). Fast generation of result snippets in web search. In *Proceedings of SIGIR 2007*, 127–134. Cited from Manning et al. (2008, §8.8); not read for this page.
-- Wang, L., Lin, J., and Metzler, D. (2011). A cascade ranking model for efficient ranked retrieval. In *Proceedings of SIGIR 2011*, 105–114. Abstract only read.
+- Spink, A., Wolfram, D., Jansen, B. J., and Saracevic, T. (2001). Searching the web: The public and their queries. *Journal of the American Society for Information Science and Technology*, 52(3), 226–234. Cited from the earlier version of this page.
+- Tombros, A., and Sanderson, M. (1998). Advantages of query biased summaries in information retrieval. In *Proceedings of SIGIR 1998*, 2–10. Cited from Manning et al. (2008, §8.8).
+- Turpin, A., Tsegay, Y., Hawking, D., and Williams, H. E. (2007). Fast generation of result snippets in web search. In *Proceedings of SIGIR 2007*, 127–134. Cited from Manning et al. (2008, §8.8).
+- Wang, L., Lin, J., and Metzler, D. (2011). A cascade ranking model for efficient ranked retrieval. In *Proceedings of SIGIR 2011*, 105–114. Abstract only.
 - Yang, T., and Gerasoulis, A. (2013). Web search engines: Practice and experience. Authors' preprint, sites.cs.ucsb.edu/~tyang/papers/2013bookchapter.pdf, whose section numbers this page follows. Also published as ch. 51 of *Computing Handbook*, 3rd ed., Vol. 1 (Chapman & Hall/CRC, 2014); publisher's listing not checked.

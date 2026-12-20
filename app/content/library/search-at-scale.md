@@ -317,18 +317,18 @@ Other pages take each part further. [[federated-search|Federated search]] proves
 
 ## References
 
-- Baeza-Yates, R., Gionis, A., Junqueira, F., Murdock, V., Plachouras, V., and Silvestri, F. (2007). The impact of caching on search engines. In *Proceedings of SIGIR 2007*, 183–190. Abstract only read; the page cites it only for the two levels of caching analyzed.
+- Baeza-Yates, R., Gionis, A., Junqueira, F., Murdock, V., Plachouras, V., and Silvestri, F. (2007). The impact of caching on search engines. In *Proceedings of SIGIR 2007*, 183–190. Abstract only; the page cites it only for the two levels of caching analyzed.
 - Barroso, L. A., Dean, J., and Hölzle, U. (2003). Web search for a planet: The Google cluster architecture. *IEEE Micro*, 23(2), 22–28.
-- Broder, A. Z., Carmel, D., Herscovici, M., Soffer, A., and Zien, J. (2003). Efficient query evaluation using a two-level retrieval process. In *Proceedings of CIKM 2003*, 426–434. Abstract only read; the adjustable threshold is cited from the earlier version of this page and not rechecked.
-- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §2.3.5 (p. 26), §§5.6.3–5.6.4 and 5.7.3–5.7.6 (pp. 158–182). Addison-Wesley. Cited from the authors' PDF edition.
-- Dean, J. (2009). Challenges in building large-scale information retrieval systems. In *Proceedings of WSDM 2009*, 1. Keynote talk; cited from the published slides, by slide title.
+- Broder, A. Z., Carmel, D., Herscovici, M., Soffer, A., and Zien, J. (2003). Efficient query evaluation using a two-level retrieval process. In *Proceedings of CIKM 2003*, 426–434. Abstract only; the adjustable threshold is cited from the earlier version of this page, not checked against the paper.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §2.3.5 (p. 26), §§5.6.3–5.6.4 and 5.7.3–5.7.6 (pp. 158–182). Addison-Wesley. Authors' PDF edition.
+- Dean, J. (2009). Challenges in building large-scale information retrieval systems. In *Proceedings of WSDM 2009*, 1. Keynote talk; published slides, cited by slide title.
 - Dean, J., and Barroso, L. A. (2013). The tail at scale. *Communications of the ACM*, 56(2), 74–80.
 - Dean, J., and Ghemawat, S. (2004). MapReduce: Simplified data processing on large clusters. In *Proceedings of OSDI 2004*, 137–150.
 - Elastic. Clusters, nodes, and shards; Near real-time search. *Elasticsearch documentation*, elastic.co/docs. Accessed 20 December 2026.
-- Fagni, T., Perego, R., Silvestri, F., and Orlando, S. (2006). Boosting the performance of Web search engines: Caching and prefetching query results by exploiting historical usage data. *ACM Transactions on Information Systems*, 24(1), 51–78. Abstract only read.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.4.2, 4.4, 4.5, 5.3, 7.1–7.2 and 20.3, Tables 4.2 and 5.6. Cambridge University Press. Cited from the online edition (2009).
+- Fagni, T., Perego, R., Silvestri, F., and Orlando, S. (2006). Boosting the performance of Web search engines: Caching and prefetching query results by exploiting historical usage data. *ACM Transactions on Information Systems*, 24(1), 51–78. Abstract only.
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 2.4.2, 4.4, 4.5, 5.3, 7.1–7.2 and 20.3, Tables 4.2 and 5.6. Cambridge University Press. Online edition (2009).
 - Moffat, A., Webber, W., Zobel, J., and Baeza-Yates, R. (2007). A pipelined architecture for distributed text query evaluation. *Information Retrieval*, 10(3), 205–231.
 - Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
 - Peng, D., and Dabek, F. (2010). Large-scale incremental processing using distributed transactions and notifications. In *Proceedings of OSDI 2010*, 251–264.
-- Tonellotto, N., Macdonald, C., and Ounis, I. (2018). Efficient query processing for scalable web search. *Foundations and Trends in Information Retrieval*, 12(4–5), 319–500. Not read for this page; cited from the earlier version of this page.
-- Wang, L., Lin, J., and Metzler, D. (2011). A cascade ranking model for efficient ranked retrieval. In *Proceedings of SIGIR 2011*, 105–114. Not read for this page; cited from the earlier version of this page.
+- Tonellotto, N., Macdonald, C., and Ounis, I. (2018). Efficient query processing for scalable web search. *Foundations and Trends in Information Retrieval*, 12(4–5), 319–500. Cited from the earlier version of this page.
+- Wang, L., Lin, J., and Metzler, D. (2011). A cascade ranking model for efficient ranked retrieval. In *Proceedings of SIGIR 2011*, 105–114. Cited from the earlier version of this page.

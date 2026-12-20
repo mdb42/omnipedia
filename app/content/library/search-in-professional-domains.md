@@ -359,36 +359,36 @@ Several pages carry these threads further. [[boolean-search-in-practice|Boolean 
 
 ## References
 
-- Azzopardi, L., and Vinay, V. Work on findability (retrievability) in patent search. Cited from Lupu and Hanbury (2013, §3.3); not read for this page.
+- Azzopardi, L., and Vinay, V. Work on findability (retrievability) in patent search. Cited from Lupu and Hanbury (2013, §3.3).
 - Beel, J., and Gipp, B. (2009). Google Scholar's ranking algorithm: An introductory overview. In *Proceedings of the 12th International Conference on Scientometrics and Informetrics (ISSI 2009)*, 230–241.
-- Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299. Read from a copy archived on a university course site.
+- Blair, D. C., and Maron, M. E. (1985). An evaluation of retrieval effectiveness for a full-text document-retrieval system. *Communications of the ACM*, 28(3), 289–299.
 - Clarke, C. L. A., Maistro, M., Rizvi, S., Smucker, M. D., and Zuccon, G. (2020). Overview of the TREC 2020 Health Misinformation Track. In *Proceedings of the Twenty-Ninth Text REtrieval Conference (TREC 2020)*. NIST.
-- Cohan, A., Feldman, S., Beltagy, I., Downey, D., and Weld, D. S. (2020). SPECTER: Document-level representation learning using citation-informed transformers. In *Proceedings of ACL 2020*, 2270–2282. Read in the arXiv version.
+- Cohan, A., Feldman, S., Beltagy, I., Downey, D., and Weld, D. S. (2020). SPECTER: Document-level representation learning using citation-informed transformers. In *Proceedings of ACL 2020*, 2270–2282. arXiv version.
 - Collins, M. (2019). The new PubMed is here. *NLM Technical Bulletin*, 2019 Nov–Dec (431), e3.
 - *Da Silva Moore v. Publicis Groupe*, No. 11 Civ. 1279 (ALC)(AJP), Opinion and Order (S.D.N.Y. 24 February 2012) (Peck, M.J.), ECF No. 96.
-- Elstad, J. (2022, 20 July). Caselaw taxonomy and the evolution of the legal system. Thomson Reuters. https://www.thomsonreuters.com/en-us/posts/our-purpose/caselaw-taxonomy-and-the-evolution-of-the-legal-system/ Read for the headnote and key number figures only.
+- Elstad, J. (2022, 20 July). Caselaw taxonomy and the evolution of the legal system. Thomson Reuters. https://www.thomsonreuters.com/en-us/posts/our-purpose/caselaw-taxonomy-and-the-evolution-of-the-legal-system/
 - Fiorini, N., Canese, K., Starchenko, G., Kireev, E., Kim, W., Miller, V., Osipov, M., Kholodov, M., Ismagilov, R., Mohan, S., Ostell, J., and Lu, Z. (2018). Best Match: New relevance search for PubMed. *PLOS Biology*, 16(8), e2005343.
-- Garfield, E. (1955). Citation indexes for science: A new dimension in documentation through association of ideas. *Science*, 122(3159), 108–111. Read in the reprint in Garfield's *Essays of an Information Scientist*, vol. 6 (1983).
-- Georgetown Law Writing Center (2017). *Which court is binding?* Read in the 2017 version; the handout was revised in 2025.
+- Garfield, E. (1955). Citation indexes for science: A new dimension in documentation through association of ideas. *Science*, 122(3159), 108–111. Reprinted in Garfield, *Essays of an Information Scientist*, vol. 6 (1983).
+- Georgetown Law Writing Center (2017). *Which court is binding?* 2017 version; the handout was revised in 2025.
 - Google (2004, 18 November). Scholarly pursuits. *Official Google Blog*. https://googleblog.blogspot.com/2004/10/scholarly-pursuits.html
 - Grossman, M. R., and Cormack, G. V. (2011). Technology-assisted review in e-discovery can be more effective and more efficient than exhaustive manual review. *Richmond Journal of Law and Technology*, 17(3), article 11.
 - Grossman, M. R., Cormack, G. V., Hedin, B., and Oard, D. W. (2011). Overview of the TREC 2011 Legal Track. In *Proceedings of the Twentieth Text REtrieval Conference (TREC 2011)*. NIST.
-- Gusenbauer, M., and Haddaway, N. R. (2020). Which academic search systems are suitable for systematic reviews or meta-analyses? Evaluating retrieval qualities of Google Scholar, PubMed, and 26 other resources. *Research Synthesis Methods*, 11(2), 181–217. Read in the PubMed Central copy.
-- Hedin, B., Tomlinson, S., Baron, J. R., and Oard, D. W. (2009). Overview of the TREC 2009 Legal Track. In *Proceedings of the Eighteenth Text REtrieval Conference (TREC 2009)*. NIST. Read for the track's history and the interactive task's design.
+- Gusenbauer, M., and Haddaway, N. R. (2020). Which academic search systems are suitable for systematic reviews or meta-analyses? Evaluating retrieval qualities of Google Scholar, PubMed, and 26 other resources. *Research Synthesis Methods*, 11(2), 181–217. PubMed Central copy.
+- Hedin, B., Tomlinson, S., Baron, J. R., and Oard, D. W. (2009). Overview of the TREC 2009 Legal Track. In *Proceedings of the Eighteenth Text REtrieval Conference (TREC 2009)*. NIST.
 - Kanoulas, E., Li, D., Azzopardi, L., and Spijker, R. (2017). CLEF 2017 technologically assisted reviews in empirical medicine overview. In *CLEF 2017 Working Notes*, CEUR Workshop Proceedings 1866.
-- *Kingdomware Technologies, Inc. v. United States*, 579 U.S. 162 (2016). Read Part III-A, in the Legal Information Institute's copy.
-- Lupu, M., and Hanbury, A. (2013). Patent retrieval. *Foundations and Trends in Information Retrieval*, 7(1), 1–97. Read sections 1 to 4.
-- Magdy, W., and Jones, G. J. F. (2010). PRES: A score metric for evaluating recall-oriented information retrieval applications. In *Proceedings of SIGIR 2010*, 611–618. Read in the Dublin City University repository copy.
+- *Kingdomware Technologies, Inc. v. United States*, 579 U.S. 162 (2016). Legal Information Institute's copy.
+- Lupu, M., and Hanbury, A. (2013). Patent retrieval. *Foundations and Trends in Information Retrieval*, 7(1), 1–97.
+- Magdy, W., and Jones, G. J. F. (2010). PRES: A score metric for evaluating recall-oriented information retrieval applications. In *Proceedings of SIGIR 2010*, 611–618. Dublin City University repository copy.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, section 1.4. Cambridge University Press.
-- National Library of Medicine. *About PubMed*. U.S. National Institutes of Health. https://pubmed.ncbi.nlm.nih.gov/about/ Read November 2026.
-- National Library of Medicine. *Frequently Asked Questions about Indexing for MEDLINE*. U.S. National Institutes of Health. https://www.nlm.nih.gov/bsd/indexfaq.html Read December 2026.
-- National Library of Medicine. *Medical Subject Headings: Preface*. U.S. National Institutes of Health. https://www.nlm.nih.gov/mesh/intro_preface.html Read December 2026.
-- National Library of Medicine. *PubMed Help*. U.S. National Institutes of Health. https://pubmed.ncbi.nlm.nih.gov/help/ Read December 2026, for the default sort order.
-- OCEBM Levels of Evidence Working Group (2011). *The Oxford 2011 Levels of Evidence: Introductory document*. Oxford Centre for Evidence-Based Medicine. The levels table itself was not read.
+- National Library of Medicine. *About PubMed*. U.S. National Institutes of Health. https://pubmed.ncbi.nlm.nih.gov/about/ Accessed November 2026.
+- National Library of Medicine. *Frequently Asked Questions about Indexing for MEDLINE*. U.S. National Institutes of Health. https://www.nlm.nih.gov/bsd/indexfaq.html Accessed December 2026.
+- National Library of Medicine. *Medical Subject Headings: Preface*. U.S. National Institutes of Health. https://www.nlm.nih.gov/mesh/intro_preface.html Accessed December 2026.
+- National Library of Medicine. *PubMed Help*. U.S. National Institutes of Health. https://pubmed.ncbi.nlm.nih.gov/help/ Accessed December 2026.
+- OCEBM Levels of Evidence Working Group (2011). *The Oxford 2011 Levels of Evidence: Introductory document*. Oxford Centre for Evidence-Based Medicine. The levels table itself was not consulted.
 - Roberts, K., Demner-Fushman, D., Voorhees, E. M., and Hersh, W. R. (2016). Overview of the TREC 2016 Clinical Decision Support Track. In *Proceedings of the Twenty-Fifth Text REtrieval Conference (TREC 2016)*. NIST.
-- Sheremetyeva, S. Cited from Lupu and Hanbury (2013, §3.2); not read for this page.
-- Simpson, M. S., Voorhees, E. M., and Hersh, W. (2014). Overview of the TREC 2014 Clinical Decision Support Track. In *Proceedings of the Twenty-Third Text REtrieval Conference (TREC 2014)*. NIST. Read for the task design.
-- Thomson Reuters (n.d.). *Westlaw editorial enhancements* (Key Number System and KeyCite). Read December 2026.
-- Turtle, H. (1994). Natural language vs. Boolean query evaluation: A comparison of retrieval performance. In *Proceedings of SIGIR 1994*. Cited from Manning, Raghavan and Schütze (2008, §1.4); not read for this page.
-- Xue, X., and Croft, W. B. Studies of query generation from patent applications. Cited from Lupu and Hanbury (2013, §3.3); not read for this page.
+- Sheremetyeva, S. Cited from Lupu and Hanbury (2013, §3.2).
+- Simpson, M. S., Voorhees, E. M., and Hersh, W. (2014). Overview of the TREC 2014 Clinical Decision Support Track. In *Proceedings of the Twenty-Third Text REtrieval Conference (TREC 2014)*. NIST.
+- Thomson Reuters (n.d.). *Westlaw editorial enhancements* (Key Number System and KeyCite). Accessed December 2026.
+- Turtle, H. (1994). Natural language vs. Boolean query evaluation: A comparison of retrieval performance. In *Proceedings of SIGIR 1994*. Cited from Manning, Raghavan and Schütze (2008, §1.4).
+- Xue, X., and Croft, W. B. Studies of query generation from patent applications. Cited from Lupu and Hanbury (2013, §3.3).
 - Zeng, Q. T., and Tse, T. (2006). Exploring and developing consumer health vocabularies. *Journal of the American Medical Informatics Association*, 13(1), 24–29.

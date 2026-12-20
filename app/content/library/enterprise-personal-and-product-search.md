@@ -354,19 +354,19 @@ Other pages take these threads further. [[designing-a-modular-search-engine|Desi
 
 ## References
 
-- Bailey, P., Hawking, D., and Matson, B. (2006). Secure search in enterprise webs: Tradeoffs in efficient implementation for document level security. In *Proceedings of CIKM 2006*, 493–502. Cited from the authors' version.
-- Büttcher, S., and Clarke, C. L. A. (2005). A security model for full-text file system search in multi-user environments. In *Proceedings of the 4th USENIX Conference on File and Storage Technologies (FAST '05)*, 169–182. Read §§1, 4–6 and 9 in full; §§3, 7 and 8 in part.
+- Bailey, P., Hawking, D., and Matson, B. (2006). Secure search in enterprise webs: Tradeoffs in efficient implementation for document level security. In *Proceedings of CIKM 2006*, 493–502. Authors' version.
+- Büttcher, S., and Clarke, C. L. A. (2005). A security model for full-text file system search in multi-user environments. In *Proceedings of the 4th USENIX Conference on File and Storage Technologies (FAST '05)*, 169–182.
 - Craswell, N., de Vries, A. P., and Soboroff, I. (2005). Overview of the TREC-2005 Enterprise track. In *Proceedings of the Fourteenth Text REtrieval Conference (TREC 2005)*.
 - Dumais, S., Cutrell, E., Cadiz, J. J., Jancke, G., Sarin, R., and Robbins, D. C. (2003). Stuff I've Seen: A system for personal information retrieval and re-use. In *Proceedings of SIGIR 2003*, 72–79. The paper's sections are unnumbered and are cited by their headings.
-- Elsweiler, D., and Ruthven, I. (2007). Towards task-based personal information management evaluations. In *Proceedings of SIGIR 2007*, 23–30. Cited from the accepted manuscript.
+- Elsweiler, D., and Ruthven, I. (2007). Towards task-based personal information management evaluations. In *Proceedings of SIGIR 2007*, 23–30. Accepted manuscript.
 - Fagin, R., Kumar, R., McCurley, K. S., Novak, J., Sivakumar, D., Tomlin, J. A., and Williamson, D. P. (2003). Searching the workplace web. In *Proceedings of WWW 2003*, 366–375.
 - Hawking, D. (2004). Challenges in enterprise search. In *Proceedings of the 15th Australasian Database Conference (ADC 2004)*, 15–24.
 - Hearst, M. A. (2006). Clustering versus faceted categories for information exploration. *Communications of the ACM*, 49(4), 59–61.
-- Lewis, D. D., and Spärck Jones, K. (1996). Natural language processing for information retrieval. *Communications of the ACM*, 39(1), 92–101. Not read for this page; its §8 is cited as [[what-is-information-retrieval|What Information Retrieval Is]] reports it.
-- ServiceNow (2026). Content security in AI Search. *ServiceNow AI Platform Administration* documentation, Brazil release (updated 13 November 2026). Read through a fetch tool, section by section, on 20 December 2026; the page renders only with JavaScript.
-- Sondhi, P., Sharma, M., Kolari, P., and Zhai, C. (2018). A taxonomy of queries for e-commerce search. In *Proceedings of SIGIR 2018*, 1245–1248. Not read; its five intents are cited as Tsagkias and colleagues (2020, §2.1) report them.
+- Lewis, D. D., and Spärck Jones, K. (1996). Natural language processing for information retrieval. *Communications of the ACM*, 39(1), 92–101. Cited from [[what-is-information-retrieval|What Information Retrieval Is]] (its §8).
+- ServiceNow (2026). Content security in AI Search. *ServiceNow AI Platform Administration* documentation, Brazil release (updated 13 November 2026). Accessed 20 December 2026.
+- Sondhi, P., Sharma, M., Kolari, P., and Zhai, C. (2018). A taxonomy of queries for e-commerce search. In *Proceedings of SIGIR 2018*, 1245–1248. Cited from Tsagkias et al. (2020, §2.1).
 - Sorokina, D., and Cantú-Paz, E. (2016). Amazon search: The joy of ranking products. In *Proceedings of SIGIR 2016*, 459–460.
 - Teevan, J., Adar, E., Jones, R., and Potts, M. A. S. (2007). Information re-retrieval: Repeat queries in Yahoo's logs. In *Proceedings of SIGIR 2007*, 151–158.
 - Teevan, J., Alvarado, C., Ackerman, M. S., and Karger, D. R. (2004). The perfect search engine is not enough: A study of orienteering behavior in directed search. In *Proceedings of CHI 2004*, 415–422. The paper's sections are unnumbered and are cited by their headings.
 - Tsagkias, M., King, T. H., Kallumadi, S., Murdock, V., and de Rijke, M. (2020). Challenges and research opportunities in eCommerce search and recommendations. *SIGIR Forum*, 54(1), article 2, 1–23.
-- Yee, K.-P., Swearingen, K., Li, K., and Hearst, M. (2003). Faceted metadata for image search and browsing. In *Proceedings of CHI 2003*, 401–408. Not read; cited as Teevan and colleagues (2004, "Design Implications") cite it.
+- Yee, K.-P., Swearingen, K., Li, K., and Hearst, M. (2003). Faceted metadata for image search and browsing. In *Proceedings of CHI 2003*, 401–408. Cited from Teevan et al. (2004, "Design Implications").

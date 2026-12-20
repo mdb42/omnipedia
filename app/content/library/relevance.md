@@ -265,19 +265,19 @@ Other pages take each part further. [[relevance-judgments|Relevance Judgments, P
 - Barry, C. L. (1994). User-defined relevance criteria: An exploratory study. *Journal of the American Society for Information Science*, 45(3), 149–159.
 - Bates, M. J. (1989). The design of browsing and berrypicking techniques for the online search interface. *Online Review*, 13(5), 407–424. Section numbers follow the version on the author's website.
 - Belkin, N. J. (1980). Anomalous states of knowledge as a basis for information retrieval. *Canadian Journal of Information Science*, 5, 133–143.
-- Burgin, R. (1992). Variations in relevance judgments and the evaluation of retrieval performance. *Information Processing and Management*, 28(5), 619–627. Cited from Saracevic (2007b); not read for this page.
-- Cosijn, E., and Ingwersen, P. (2000). Dimensions of relevance. *Information Processing and Management*, 36(4), 533–550. Cited from Saracevic (2007a); not read for this page.
+- Burgin, R. (1992). Variations in relevance judgments and the evaluation of retrieval performance. *Information Processing and Management*, 28(5), 619–627. Cited from Saracevic (2007b).
+- Cosijn, E., and Ingwersen, P. (2000). Dimensions of relevance. *Information Processing and Management*, 36(4), 533–550. Cited from Saracevic (2007a).
 - Cooper, W. S. (1971). A definition of relevance for information retrieval. *Information Storage and Retrieval*, 7(1), 19–37.
-- Cuadra, C. A., and Katter, R. V. (1967). Opening the black box of "relevance". *Journal of Documentation*, 23(4), 291–303. Cited from Mizzaro (1997) and Saracevic (2007b); not read for this page.
-- Gull, C. D. (1956). Seven years of work on the organization of materials in the special library. *American Documentation*, 7(4), 320–329. Cited from Saracevic (2007b); not read for this page.
+- Cuadra, C. A., and Katter, R. V. (1967). Opening the black box of "relevance". *Journal of Documentation*, 23(4), 291–303. Cited from Mizzaro (1997) and Saracevic (2007b).
+- Gull, C. D. (1956). Seven years of work on the organization of materials in the special library. *American Documentation*, 7(4), 320–329. Cited from Saracevic (2007b).
 - Harter, S. P. (1992). Psychological relevance and information science. *Journal of the American Society for Information Science*, 43(9), 602–615.
 - Hersh, W., Turpin, A., Price, S., Chan, B., Kraemer, D., Sacherek, L., and Olson, D. (2000). Do batch and user evaluations give the same results? In *Proceedings of SIGIR 2000*, 17–24.
 - Joachims, T., Granka, L., Pan, B., Hembrooke, H., and Gay, G. (2005). Accurately interpreting clickthrough data as implicit feedback. In *Proceedings of SIGIR 2005*, 154–161.
 - Kuhlthau, C. C. (1991). Inside the search process: Information seeking from the user's perspective. *Journal of the American Society for Information Science*, 42(5), 361–371.
-- Lesk, M. E., and Salton, G. (1968). Relevance assessments and retrieval system evaluation. *Information Storage and Retrieval*, 4(4), 343–359. https://doi.org/10.1016/0020-0271(68)90029-6. Cited from Saracevic (2007b) and Mizzaro (1997); not read for this page.
+- Lesk, M. E., and Salton, G. (1968). Relevance assessments and retrieval system evaluation. *Information Storage and Retrieval*, 4(4), 343–359. https://doi.org/10.1016/0020-0271(68)90029-6. Cited from Saracevic (2007b) and Mizzaro (1997).
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 8.1, 8.5, and 8.6. Cambridge University Press.
 - Mizzaro, S. (1997). Relevance: The whole history. *Journal of the American Society for Information Science*, 48(9), 810–832.
-- Rees, A. M., and Schultz, D. G. (1967). *A Field Experimental Approach to the Study of Relevance Assessments in Relation to Document Searching*. Western Reserve University. Cited from Mizzaro (1997); not read for this page.
+- Rees, A. M., and Schultz, D. G. (1967). *A Field Experimental Approach to the Study of Relevance Assessments in Relation to Document Searching*. Western Reserve University. Cited from Mizzaro (1997).
 - Robertson, S. E. (1977). The probability ranking principle in IR. *Journal of Documentation*, 33(4), 294–304.
 - Salemi, A., and Zamani, H. (2024). Evaluating retrieval quality in retrieval-augmented generation. In *Proceedings of SIGIR 2024*, 2395–2400.
 - Saracevic, T. (1975). Relevance: A review of and a framework for the thinking on the notion in information science. *Journal of the American Society for Information Science*, 26(6), 321–343.
@@ -286,7 +286,7 @@ Other pages take each part further. [[relevance-judgments|Relevance Judgments, P
 - Taylor, R. S. (1968). Question-negotiation and information seeking in libraries. *College and Research Libraries*, 29(3), 178–194.
 - Turpin, A. H., and Hersh, W. (2001). Why batch and user evaluations do not give the same results. In *Proceedings of SIGIR 2001*, 225–231.
 - Voorhees, E. M. (1998). Variations in relevance judgments and the measurement of retrieval effectiveness [presentation slides for the SIGIR '98 paper of the same title, *Proceedings of SIGIR '98*, 315–323]. National Institute of Standards and Technology. https://www-nlpir.nist.gov/works/presentations/sigirdvi/ (slides 7 and 17).
-- Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. *Information Processing and Management*, 36(5), 697–716. Not read for this page; its figures are checked against Voorhees (1998) and Saracevic (2007b, pp. 2135–2136).
-- Voorhees, E. M. (2001). Evaluation by highly relevant documents. In *Proceedings of SIGIR 2001*, 74–82. https://doi.org/10.1145/383952.383963. Cited from Saracevic (2007b); not read for this page.
-- Wallis, P., and Thom, J. A. (1996). Relevance judgements for assessing recall. *Information Processing and Management*, 32(3), 273–286. Cited from Saracevic (2007b); not read for this page.
+- Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. *Information Processing and Management*, 36(5), 697–716. Cited from Voorhees (1998) and Saracevic (2007b, pp. 2135–2136).
+- Voorhees, E. M. (2001). Evaluation by highly relevant documents. In *Proceedings of SIGIR 2001*, 74–82. https://doi.org/10.1145/383952.383963. Cited from Saracevic (2007b).
+- Wallis, P., and Thom, J. A. (1996). Relevance judgements for assessing recall. *Information Processing and Management*, 32(3), 273–286. Cited from Saracevic (2007b).
 - Wilson, P. (1973). Situational relevance. *Information Storage and Retrieval*, 9(8), 457–471.

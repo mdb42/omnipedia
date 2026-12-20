@@ -411,8 +411,8 @@ Other pages take each part further. [[how-web-search-answers-a-query|How a Web S
 
 ## References
 
-- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, chapter 2 (§§2.1–2.3, pp. 13–27). Addison-Wesley. Cited from the authors' PDF edition.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, chapter 2 (§§2.1–2.3, pp. 13–27). Addison-Wesley. Authors' PDF edition.
 - Karpukhin, V., Oğuz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D., and Yih, W. (2020). Dense passage retrieval for open-domain question answering. In *Proceedings of EMNLP 2020*, 6769–6781.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1–2, §4.5, §6.2, §7.2.4 and §8.7. Cambridge University Press. Cited from the online edition (2009).
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, chapters 1–2, §4.5, §6.2, §7.2.4 and §8.7. Cambridge University Press. Online edition (2009).
 - Nogueira, R., and Cho, K. (2019). Passage re-ranking with BERT. arXiv:1901.04085.
 - Porter, M. F. (1980). An algorithm for suffix stripping. *Program*, 14(3), 130–137.

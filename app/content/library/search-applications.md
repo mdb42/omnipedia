@@ -325,10 +325,10 @@ Other pages take these tasks further. [[search-in-professional-domains|Search in
 - Allan, J. (Ed.) (2002). *Topic Detection and Tracking: Event-based Information Organization*. Kluwer Academic Publishers.
 - Balog, K., Azzopardi, L., and de Rijke, M. (2006). Formal models for expert finding in enterprise corpora. In *Proceedings of SIGIR 2006*, 43–50.
 - Balog, K., Fang, Y., de Rijke, M., Serdyukov, P., and Si, L. (2012). Expertise retrieval. *Foundations and Trends in Information Retrieval*, 6(2–3), 127–256.
-- Belkin, N. J., and Croft, W. B. (1992). Information filtering and information retrieval: Two sides of the same coin? *Communications of the ACM*, 35(12), 29–38. Cited from the reprint in the UMass CIIR publications archive (the introduction; "Models of Information Retrieval and Filtering", with "General Concepts of Information Retrieval and Information Filtering", "Probabilistic Models of Retrieval and Filtering" and "The Filtering Model"; and "Conclusion").
+- Belkin, N. J., and Croft, W. B. (1992). Information filtering and information retrieval: Two sides of the same coin? *Communications of the ACM*, 35(12), 29–38. Reprint in the UMass CIIR publications archive, whose section headings this page cites.
 - Chen, D., Fisch, A., Weston, J., and Bordes, A. (2017). Reading Wikipedia to answer open-domain questions. In *Proceedings of ACL 2017*, 1870–1879.
 - Craswell, N., de Vries, A. P., and Soboroff, I. (2005). Overview of the TREC-2005 Enterprise track. In *Proceedings of the Fourteenth Text REtrieval Conference (TREC 2005)*.
-- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §1.1 (pp. 3–4) and §10.4.1 (pp. 423–432). Addison-Wesley. Cited from the authors' PDF edition.
+- Croft, W. B., Metzler, D., and Strohman, T. (2010). *Search Engines: Information Retrieval in Practice*, §1.1 (pp. 3–4) and §10.4.1 (pp. 423–432). Addison-Wesley. Authors' PDF edition.
 - Cutting, D. R., Karger, D. R., Pedersen, J. O., and Tukey, J. W. (1992). Scatter/Gather: A cluster-based approach to browsing large document collections. In *Proceedings of SIGIR 1992*, 318–329.
 - Dong, X. L., Gabrilovich, E., Heitz, G., Horn, W., Lao, N., Murphy, K., Strohmann, T., Sun, S., and Zhang, W. (2014). Knowledge Vault: A web-scale approach to probabilistic knowledge fusion. In *Proceedings of KDD 2014*, 601–610.
 - Fagin, R., Kumar, R., McCurley, K. S., Novak, J., Sivakumar, D., Tomlin, J. A., and Williamson, D. P. (2003). Searching the workplace web. In *Proceedings of WWW 2003*, 366–375.
@@ -339,7 +339,7 @@ Other pages take these tasks further. [[search-in-professional-domains|Search in
 - Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33*.
 - Luhn, H. P. (1958). A business intelligence system. *IBM Journal of Research and Development*, 2(4), 314–319.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §1.1 (p. 5), §11.2 (pp. 221–222), the opening of ch. 13 (pp. 253–254) and §14.7 (p. 314). Cambridge University Press. Cited from the online edition (2009).
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §1.1 (p. 5), §11.2 (pp. 221–222), the opening of ch. 13 (pp. 253–254) and §14.7 (p. 314). Cambridge University Press. Online edition (2009).
 - Nenkova, A., and McKeown, K. (2011). Automatic summarization. *Foundations and Trends in Information Retrieval*, 5(2–3), 103–233.
 - Radford, A., Kim, J. W., Hallacy, C., et al. (2021). Learning transferable visual models from natural language supervision. In *Proceedings of ICML 2021*, 8748–8763.
 - Robertson, S., and Soboroff, I. (2002). The TREC 2002 filtering track report. In *Proceedings of the Eleventh Text REtrieval Conference (TREC 2002)*.
