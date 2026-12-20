@@ -1,5 +1,5 @@
-"""Term-weighting constraints checked on the unit's own weighting schemes
-(/wiki/term-weighting-constraints).
+"""Term-weighting constraints checked on the vector space weighting schemes
+(/library/term-weighting-constraints).
 
 The constraints are those of Fang, Tao and Zhai (SIGIR 2004): TFC1, TFC2, the property the
 paper derives from TFC2 (named TFC3 in Fang, Tao and Zhai, ACM TOIS 2011), TDC, LNC1, LNC2 and
@@ -427,7 +427,9 @@ def explicit():
     assert r3(lnc(d1, q, idf)) == 0.088 and r3(lnc(d2, q, idf)) == 0.121
     assert r3(piv(d1, q, idf)) == 0.100 and r3(piv(d2, q, idf)) == 0.123
     assert raw(d1, q, idf) > raw(d2, q, idf) and log(d1, q, idf) > log(d2, q, idf)
-    print('  lnc vector lengths:', r3(math.sqrt(lw(2) ** 2 + 18)), r3(math.sqrt(1 + lw(19) ** 2)))
+    print('  lnc vector lengths:', r3(math.sqrt(lw(2) ** 2 + 18)), r3(math.sqrt(1 + lw(19) ** 2)),
+          '; lnc weight of a word 19 times: 1 + log10 19 =', f'{lw(19):.3f}')
+    assert f'{lw(19):.3f}' == '2.279'
     assert r3(math.sqrt(lw(2) ** 2 + 18)) == 4.438 and r3(math.sqrt(1 + lw(19) ** 2)) == 2.489
     # ntc: the opposite arrangement defeats it
     e2 = dict({f'x{i}': 1 for i in range(19)}, insurance=1)
@@ -447,6 +449,14 @@ def explicit():
     assert [r3(x) for x in s] == [0.200, 0.232, 0.271] and s[1] - s[0] < s[2] - s[1]
     s = [log(d, q, idf) for d in chain]
     assert [r3(x) for x in s] == [0.392, 0.445, 0.482] and s[1] - s[0] > s[2] - s[1]
+    # the table's rows and rises, in the page's form (three decimals)
+    rises = {}
+    for n, f in [('raw', raw), ('log', log), ('lnc', lnc), ('piv.75', piv)]:
+        v = [f(d, q, idf) for d in chain]
+        rises[n] = (f'{v[1] - v[0]:.3f}', f'{v[2] - v[1]:.3f}')
+    assert [f'{raw(d, q, idf):.3f}' for d in chain] == ['0.602', '0.903', '1.204']
+    assert rises == {'raw': ('0.301', '0.301'), 'log': ('0.053', '0.038'),
+                     'lnc': ('0.036', '0.052'), 'piv.75': ('0.032', '0.039')}, rises
     chain_n = [{'insurance': 1, 'rate': 1, 'loan': 100}, {'insurance': 2, 'loan': 100}, {'insurance': 3, 'loan': 99}]
     s = [ntc(d, q, idf) for d in chain_n]
     print('  ntc     x 1000:', [round(1000 * x, 4) for x in s], 'increments x 1000',
@@ -528,6 +538,7 @@ def explicit():
     dl = {t: 2 * c for t, c in lo.items()}
     assert r3(lnc(lo, q, idf)) == 0.137 and r3(lnc(dl, q, idf)) == 0.150
     assert abs(lnc(head, q, idf) - lnc({t: 2 * c for t, c in head.items()}, q, idf)) < EPS
+    assert f'{lnc(head, q, idf):.3f}' == '0.174'
     # pivoted: f(doubled) >= f(original) iff (1 - s) p (x' - x) >= s (x n' - x' n)
     x, n = lw(9), math.sqrt(lw(9) ** 2 + 1)
     x2, n2 = lw(18), math.sqrt(lw(18) ** 2 + lw(2) ** 2)
@@ -541,12 +552,16 @@ def explicit():
         f = pivoted(s)
         print(f'    s = {s}: {f(hi, q, idf):.4f} -> {f(dd, q, idf):.4f}')
         assert (f(dd, q, idf) >= f(hi, q, idf)) == (s <= s_max)
+    assert (f'{piv(hi, q, idf):.4f}', f'{piv(dd, q, idf):.4f}') == ('0.2645', '0.2683')
+    assert (f'{lnc(hi, q, idf):.4f}', f'{lnc(dd, q, idf):.4f}') == ('0.2680', '0.2608')       # s = 1 is lnc
+    assert abs(pivoted(1.0)(hi, q, idf) - lnc(hi, q, idf)) < EPS
 
     print('\nTF-LNC degenerate case: a document that is only the query term')
     for n, f in [('ntc', ntc), ('lnc', lnc), ('piv.75', piv)]:
         print(f'  {n:7s}', r3(f({'insurance': 1}, q, idf)), r3(f({'insurance': 5}, q, idf)))
     assert abs(lnc({'insurance': 1}, q, idf) - lnc({'insurance': 5}, q, idf)) < EPS
     assert piv({'insurance': 5}, q, idf) > piv({'insurance': 1}, q, idf)
+    assert (f"{piv({'insurance': 1}, q, idf):.3f}", f"{piv({'insurance': 5}, q, idf):.3f}") == ('0.227', '0.276')
 
 
 def printed_forms_and_long_documents():
@@ -664,6 +679,22 @@ def paper_bound():
     assert score(4, 200, b + 0.01) < score(2, 100, b + 0.01)
 
 
+def okapi_verbose_count():
+    """Fang, Tao and Zhai (2004), Table 9, verbose queries (LV, SV) on AP, DOE, FR, ADF, Web, Trec7,
+    Trec8: average precision as printed. Counts the runs in which Okapi is below both pivoted
+    normalization and the Dirichlet prior (the page's "12 of 14")."""
+    table = {
+        'lv': {'piv': [0.29, 0.21, 0.23, 0.21, 0.22, 0.20, 0.23], 'dir': [0.29, 0.23, 0.24, 0.24, 0.28, 0.22, 0.26],
+               'okapi': [0.03, 0.07, 0.09, 0.06, 0.23, 0.08, 0.11]},
+        'sv': {'piv': [0.19, 0.10, 0.14, 0.14, 0.21, 0.15, 0.20], 'dir': [0.20, 0.13, 0.16, 0.16, 0.27, 0.18, 0.23],
+               'okapi': [0.08, 0.08, 0.08, 0.09, 0.21, 0.09, 0.10]},
+    }
+    below = sum(o < p and o < d for t in table.values() for o, p, d in zip(t['okapi'], t['piv'], t['dir']))
+    runs = sum(len(t['okapi']) for t in table.values())
+    print(f'\n## 2004 Table 9: Okapi below both other formulas in {below} of {runs} verbose runs')
+    assert (below, runs) == (12, 14)
+
+
 def worked_problems():
     print('\n## Worked problems')
     i_car, i_ins, i_loan = IDFS
@@ -697,6 +728,9 @@ def worked_problems():
     print(f'     unnormalized query weights: {x:.4f} -> {y:.4f}; divided by the query length 0.349: '
           f'{x / math.sqrt(2 * i_car ** 2 + i_ins ** 2):.3f} -> {y / math.sqrt(2 * i_car ** 2 + i_ins ** 2):.3f}')
     assert r3(x / math.sqrt(2 * i_car ** 2 + i_ins ** 2)) == 0.455
+    qw = i_car / math.sqrt(2 * i_car ** 2 + i_ins ** 2)
+    print(f'     ltc query weight of best and car: {qw:.3f}')
+    assert f'{qw:.3f}' == '0.358'
     assert r3(y / math.sqrt(2 * i_car ** 2 + i_ins ** 2)) == 0.449
     assert r3(math.sqrt(sum(v * v for v in w.values()))) == 2.362
     assert r3(math.sqrt(sum(v * v for v in w2.values()))) == 2.874
@@ -722,5 +756,6 @@ if __name__ == '__main__':
     explicit()
     printed_forms_and_long_documents()
     paper_bound()
+    okapi_verbose_count()
     worked_problems()
     search()
