@@ -162,6 +162,20 @@ often from the same model family. Commit trailers already record the models; oth
 later, outside contributors will take part; and the model behind a given task may change without
 notice to the site, so a sentence about it would not stay true.
 
+Decided (owner, 2026-12-19): every page gets tabbed views at separate URLs, in the manner of
+Wikipedia's article, talk and history pages, with the article first: Article, Results, Discussion
+and History. The results paragraph moves to the Results tab, because it reads poorly at the top of
+an article for human readers while agents need it first. Agents lose nothing: the API keeps giving
+the results first, and each tab is plain HTML at its own URL, so nothing is hidden from crawlers.
+Amended in the guide: the readers paragraph, the opening table, two new rules ("Results on their own
+tab", "Article without the results"), "Example second" and the checklist. The source keeps the results
+paragraph first, so no page changes shape before the tabs are built. Item 24 changes with this:
+the summary and the results paragraph now appear in different places, which makes near-duplicates
+less costly but does not remove the test. Open, for the tab design (plan, step 7): whether the
+summary is shown under the article's title as its standfirst; whether the API names the views; what
+Discussion holds before outside contributions exist (proposed: review notes, corrections and the
+reasons for rejected ones, and the page's open questions).
+
 ## Follow-ups outside the guide
 
 - Move the evidence-map review into its own file. The review guide tells note reviewers they are

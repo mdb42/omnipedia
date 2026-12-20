@@ -50,8 +50,9 @@ Three readers, in order of priority:
    defined before use, and every step of a proof.
 
 When these readers want different things, the order decides, and the page serves the others close
-by. The results paragraph serves the first two readers. The example that follows it serves the
-third.
+by. The results paragraph serves the first two readers: agents receive it first, and the site shows
+it on the page's Results tab. The article itself, which opens with the example, serves the third
+reader and the first.
 
 ## Page types
 
@@ -72,10 +73,10 @@ Every page opens the same way, because the opening is often the only part that i
 | Part | Job | Limit |
 |---|---|---|
 | Summary (front matter) | What the page covers, in page order | 80 words |
-| First paragraph | What the page establishes, with conditions and main limits | About 120 words; lint flags over 130 |
+| First paragraph (results) | What the page establishes, with conditions and main limits; shown on the Results tab | About 120 words; lint flags over 130 |
 
 Articles continue with three short paragraphs (see "Articles"). Collection pages replace the first
-paragraph with a scope paragraph (see "Collection pages").
+paragraph with a scope paragraph (see "Collection pages") and have no Results tab.
 
 - **Summary.** The front-matter `summary` says what the page covers, in the order the page covers
   it, in at most 80 words. Search results and lists show it, so it names the subject, the main
@@ -98,6 +99,16 @@ paragraph with a scope paragraph (see "Collection pages").
   - *Works in an opening:* "By exact calculation at $n = 40$, the Jeffreys interval for a
     proportion has mean coverage 0.9503 over $p$."
   - *Belongs in its section:* the formula for the number of permutations of a given cycle type.
+- **Results on their own tab.** Each page has four views at their own URLs: the article
+  (`/library/<slug>`), its results (`/library/<slug>/results`), its discussion and its history. The
+  results paragraph is written once, as the first paragraph of the source file. The site shows it on
+  the Results tab and gives it first to agents through the API, and the article view begins with
+  the second paragraph. Until the tabs are built, the site shows the results paragraph at the top of
+  the article. (review)
+- **Article without the results.** The article view must read complete without the results
+  paragraph. The view's first paragraph names the subject and the case, and nothing after the results
+  paragraph refers back to it ("these results", "as stated above"). A result the article needs is
+  stated again where it is derived. (review)
 
 ## Structure
 
@@ -359,7 +370,7 @@ A collection page introduces a collection, a subject within one, or a thread of 
 ## Articles
 
 An article explains a subject. After the summary and the results paragraph, its opening has three
-more short paragraphs and then the first heading.
+more short paragraphs and then the first heading. Those three paragraphs open the article view.
 
 | Paragraph | Job |
 |---|---|
@@ -368,7 +379,8 @@ more short paragraphs and then the first heading.
 | 4 | Placement: prerequisites, what the page is the home of, the texts it follows |
 
 - **Example second.** The second paragraph gives the running example or the motivating case, with
-  real details from the page's sources or scripts. (review)
+  real details from the page's sources or scripts. It is the first paragraph a human reader sees, so
+  it names the subject. (review)
 - **Main term third.** The third paragraph defines the page's main term and says why it matters.
   (review)
 - **Placement.** The last paragraph before the first heading places the page. It names the
@@ -561,12 +573,14 @@ The checklist gives rule names only. The rule text above governs.
   interpretation, ours. Sources located. Numbers carry conditions. Dated statements. Quotations
   exact. Terms defined before use. One term, one thing. Computed, not copied. Captions. Figures in
   words. Words not used. References.
-- **Articles:** Results first. Limits in the opening. Results in words. Example second. Main term
-  third. Placement. Idea, derivation, check. Full proofs. Statements complete. Reference, not
-  instruction. Worked problems. Closing. End order.
-- **Reading notes:** Results paragraph for a note. Faithful to the source. System named. Grader
-  named. Contested terms. Later work. Research questions. Proportion. Version of record.
-- **Evidence maps:** Results first. Evidence base stated. Weight by strength. No carried findings.
+- **Articles:** Results first. Limits in the opening. Results in words. Article without the
+  results. Example second. Main term third. Placement. Idea, derivation, check. Full proofs.
+  Statements complete. Reference, not instruction. Worked problems. Closing. End order.
+- **Reading notes:** Results paragraph for a note. Article without the results. Faithful to the
+  source. System named. Grader named. Contested terms. Later work. Research questions. Proportion.
+  Version of record.
+- **Evidence maps:** Results first. Article without the results. Evidence base stated. Weight by
+  strength. No carried findings.
 - **Collection pages:** Scope first. Pages in reading order. Order lives here.
-- **Experiment reports:** Results first. Limits in the opening. Rerunnable. Verbs for our own
-  results.
+- **Experiment reports:** Results first. Limits in the opening. Article without the results.
+  Rerunnable. Verbs for our own results.

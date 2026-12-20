@@ -594,6 +594,11 @@ list of topics.
 
 **Timing.** Before the pilot, together with item 2.
 
+**Changed by the tabs decision (owner, 2026-12-19).** The results paragraph moves to a Results tab, and the
+article view opens with the example. The before/after pair is still worth writing, but the cost of a
+near-duplicate falls: the two texts no longer sit one above the other. The pilot should also test the new rule
+"Article without the results": each pilot article read from its second paragraph must stand complete.
+
 ## 25. Expectations before the run
 
 **Recommendation.** Adopt it, for experiments begun after the rule is adopted. The expectation goes in the
