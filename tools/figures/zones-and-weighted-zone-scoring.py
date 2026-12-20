@@ -1,4 +1,4 @@
-"""Figures for Zones and Weighted Zone Scoring (/wiki/zones-and-weighted-zone-scoring).
+"""Figures for Zones and Weighted Zone Scoring (/library/zones-and-weighted-zone-scoring).
 
 Run with the system python:  python tools/figures/zones-and-weighted-zone-scoring.py [png_dir]
 Writes SVGs to app/static/wiki/zones-and-weighted-zone-scoring/. With png_dir, also PNG previews.

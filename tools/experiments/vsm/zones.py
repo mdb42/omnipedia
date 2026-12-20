@@ -1,4 +1,4 @@
-"""Worked examples for Zones and Weighted Zone Scoring (/wiki/zones-and-weighted-zone-scoring).
+"""Worked examples for Zones and Weighted Zone Scoring (/library/zones-and-weighted-zone-scoring).
 
 1. ZoneScore: two-term query over postings that record zones (Manning, Raghavan and Schutze
    2008, Figure 6.4), weights author 0.2, title 0.3, body 0.5.
@@ -102,13 +102,22 @@ def sse3(g, train=TRAIN3):
 
 def main():
     print('## ZoneScore, query william shakespeare')
-    for d, z1, z2, both, s in sorted(zone_score('william', 'shakespeare'), key=lambda x: (-x[4], x[0])):
+    ranked = sorted(zone_score('william', 'shakespeare'), key=lambda x: (-x[4], x[0]))
+    for d, z1, z2, both, s in ranked:
         print(f'  doc {d}: william {z1}, shakespeare {z2}, both in {both}, score {s:.1f}')
+    assert [d for d, *_ in ranked] == [3, 5, 1, 2]
+    assert {d: round(s, 10) for d, _, _, _, s in ranked} == {3: 0.8, 5: 0.5, 1: 0.3, 2: 0.2}
+    assert {d: b for d, _, _, b, _ in ranked} == {1: ['title'], 2: ['author'], 3: ['title', 'body'], 5: ['body']}
 
     print('\n## One weight')
     g, n = closed_form()
     print('  counts n10r, n10n, n01r, n01n =', n, ' g =', g, f'= {float(g):.3f}')
+    assert n == (2, 1, 1, 3) and g == Fraction(5, 7)
     gr, sxy, sxx = regression_one()
+    assert (gr, sxy, sxx) == (Fraction(5, 7), 5, 7)
+    assert [f'{error(x):.3f}' for x in [0, 0.25, 0.5, float(g), 0.75, 1]] == \
+        ['5.000', '2.938', '1.750', '1.429', '1.438', '2.000']
+    assert error(g) == Fraction(10, 7)
     print(f'  regression through origin: sum xy = {sxy}, sum x^2 = {sxx}, g = {gr}')
     for x in [0, 0.25, 0.5, float(g), 0.75, 1]:
         print(f'  eps({x:.3f}) = {error(x):.3f}')
@@ -116,24 +125,29 @@ def main():
     a = sum(nn for sT, sB, r, nn in TRAIN2 if (sT, sB, r) in [(1, 0, 1), (0, 1, 0)])
     b = sum(nn for sT, sB, r, nn in TRAIN2 if (sT, sB, r) in [(1, 0, 0), (0, 1, 1)])
     print(f'  eps(g) = {a}(1-g)^2 + {b} g^2 + const; second derivative 2*({a}+{b}) = {2 * (a + b)} > 0')
+    assert error(0) - error(0, [t for t in TRAIN2 if t[0] != t[1]]) == 0 and (a, b) == (5, 2) and 2 * (a + b) == 14
     scored = {(sT, sB): float(g) * sT + (1 - float(g)) * sB for sT, sB in [(1, 1), (1, 0), (0, 1), (0, 0)]}
     print('  learned scores by match pattern:', {k: round(v, 3) for k, v in scored.items()})
     # check question: what one more relevant title-only example does to g
     for extra in [(1, 0, 1, 1)]:
         g2, _ = closed_form(TRAIN2 + [extra])
         print(f'  with one more example {extra[:3]}: g = {g2} = {float(g2):.3f}')
+        assert g2 == Fraction(3, 4)
 
     print('\n## Three weights')
     gA, gT, gB, XtX, Xty = fit_three()
     print('  examples:', sum(t[-1] for t in TRAIN3))
     print('  normal equations X^T W X =', XtX.tolist(), ' X^T W y =', Xty.tolist())
     print(f'  gA = {gA:.4f}, gT = {gT:.4f}, gB = {gB:.4f}')
-    print(f'  SSE learned {sse3((gA, gT, gB)):.4f}; textbook-style 0.2/0.3/0.5: {sse3((0.2, 0.3, 0.5)):.4f}; '
+    print(f'  SSE learned {sse3((gA, gT, gB)):.4f}; Example 6.1 weights 0.2/0.3/0.5: {sse3((0.2, 0.3, 0.5)):.4f}; '
           f'equal thirds: {sse3((1 / 3, 1 / 3, 1 / 3)):.4f}')
+    assert [f'{sse3(w):.3f}' for w in ((gA, gT, gB), (0.2, 0.3, 0.5), (1 / 3, 1 / 3, 1 / 3))] == \
+        ['3.024', '3.900', '3.778']
     # brute-force check on a grid of the simplex
     best = min(((sse3((a, b, 1 - a - b)), a, b) for a in np.linspace(0, 1, 201) for b in np.linspace(0, 1, 201)
                 if a + b <= 1 + 1e-12))
     print(f'  grid search over the simplex (step 0.005): min SSE {best[0]:.4f} at gA {best[1]:.3f}, gT {best[2]:.3f}')
+    assert f'{best[0]:.3f}' == '3.024'
     for sA, sT, sB, r, n in TRAIN3:
         print(f'   pattern A{sA} T{sT} B{sB} rel {r} x{n}: score {gA * sA + gT * sT + gB * sB:.3f}')
 
@@ -148,7 +162,7 @@ TRAIN_WP = [(1, 1, 1, 3), (1, 1, 0, 1), (1, 0, 1, 1), (1, 0, 0, 3), (0, 1, 1, 4)
 
 
 def reference_pass():
-    print('\n== Reference pass (Nov 2026)')
+    print('\n== Reference pass')
     print('# the normal equations of the three-zone example, row by row')
     tot = [0, 0, 0, 0, 0]
     for sA, sT, sB, r, n in TRAIN3:
@@ -244,14 +258,19 @@ def reference_pass():
     assert abs(best[0] - 1.6) < 1e-9 and best[1] == 0 and abs(best[2] - 0.8) < 1e-9
 
     print('\n## Worked problems')
-    print('# 1. every score a document can receive with weights 0.2, 0.3, 0.5')
+    print('# 1. every score a document can receive with weights author 0.1, title 0.4, body 0.5')
     import itertools
     pats = {}
     for sA, sT, sB in itertools.product((0, 1), repeat=3):
-        pats.setdefault(round(0.2 * sA + 0.3 * sT + 0.5 * sB, 10), []).append((sA, sT, sB))
+        pats.setdefault(round(0.1 * sA + 0.4 * sT + 0.5 * sB, 10), []).append((sA, sT, sB))
     for v in sorted(pats):
         print(f'  {v:.1f}: {pats[v]}')
-    assert sorted(pats) == [0, 0.2, 0.3, 0.5, 0.7, 0.8, 1.0] and pats[0.5] == [(0, 0, 1), (1, 1, 0)]
+    assert sorted(pats) == [0, 0.1, 0.4, 0.5, 0.6, 0.9, 1.0] and pats[0.5] == [(0, 0, 1), (1, 1, 0)]
+    # the traced example's weights 0.2, 0.3, 0.5 also tie (0.2 + 0.3 = 0.5)
+    old = {}
+    for sA, sT, sB in itertools.product((0, 1), repeat=3):
+        old.setdefault(round(0.2 * sA + 0.3 * sT + 0.5 * sB, 10), []).append((sA, sT, sB))
+    assert len(old) == 7 and old[0.5] == [(0, 0, 1), (1, 1, 0)]
 
     print('# 2. the same postings when a zone matches if it holds either term')
     sc = {}
