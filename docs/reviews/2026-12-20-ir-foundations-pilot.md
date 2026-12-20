@@ -146,6 +146,11 @@ Decisions the pilot raised (details in the memos and reviews):
 
 Follow-ups outside the pages (not in this PR):
 
+- **Collection summaries in the guide.** The guide's summary limit (80 words for pages other than articles)
+  should except listed collections. Their summary is the /library panel's blurb, which
+  `tools/test_tree_depth.py` holds to one sentence of at most 40 words. The pilot's longer collection summary
+  failed CI and was reverted to the live one.
+
 - **`tools/search/check_porter.py`** still reads `app/content/wiki`, so it no longer checks the stemmer on page words.
 - **`tools/experiments/foundations/modular_sketch.py`** still says "the unit project" and uses `/wiki/` URLs.
 - **`modules-site.svg`** has no dense or hybrid modules.
