@@ -299,10 +299,10 @@ names the page types it applies to.
   where "Where it leads" opens with what the article has earned. A reader should recognize the
   principle when it is finally stated, because they have already met it several times. (review)
   - *Not this:* a section headed "Deeper principles", or a closing list of "key principles".
-  - *This (`detecting-outliers`):* the idea that a score cannot tell why a value is unusual first
-    appears with the 8 mm Hg reading, returns when masking hides two errors and when the log scale
-    changes 510 flags to 2, and is stated only at the close: what to do with an outlier depends on
-    its cause, not its score.
+  - *This (a possible revision of `detecting-outliers`):* the idea that a score says how unusual a
+    value is but not why could first appear with the 8 mm Hg reading, return when two wrong values
+    mask each other and when the log scale turns 510 flags into 2, and be stated in full only at the
+    close: what to do with an outlier depends on its cause, not its score.
 - **Why it works** *(every page)*. When a page says that a method works or fails, it gives the
   mechanism in a sentence a reader could repeat. A mechanism is a claim: derive it on the page or
   locate it in a source. Where a source measures an effect without establishing its cause, say so
