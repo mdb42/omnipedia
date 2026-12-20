@@ -1,4 +1,4 @@
-"""Worked examples for the boolean-model wiki article. Standard library only.
+"""Worked examples for the library article The Boolean Retrieval Model (boolean-model). Standard library only.
 
 The incidence matrix is Figure 1.1 of Manning, Raghavan, and Schuetze (2008).
 Run: python boolean_model.py
@@ -96,7 +96,7 @@ for n in range(1, 7):
 print('\n== Every Boolean query on 3 terms is a union of the 8 regions: 2^8 =', 2 ** 8, 'distinct queries')
 
 print('\n== Reference pass (Nov 2026)')
-# The second worked query is the course text's own example of a more complex query (IIR section 1.3).
+# The second worked query is the textbook's own example of a more complicated query (IIR section 1.3, p. 11).
 assert bits(q1) == '100100' and bits(q2) == '100111' and bits(q3) == '000011'
 assert bits(b | c | cal) == '110111' and len(plays(b & c & cal)) == 1
 
@@ -139,25 +139,47 @@ for n in range(1, 5):
         assert dnf == (not cnf_pairs(tuple(1 - v for v in asg), n))
 print('  minimal true sets of the n-clause CNF: 2^n, each of n terms, for n = 1..4')
 
-print('\n== Worked problems')
-# Problems 1 and 2: Exercises 1.2 and 1.3 of the course text.
-EX = {1: 'breakthrough drug for schizophrenia', 2: 'new schizophrenia drug',
-      3: 'new approach for treatment of schizophrenia', 4: 'new hopes for schizophrenia patients'}
-terms = sorted({t for text in EX.values() for t in text.split()})
-post = {t: [d for d, text in EX.items() if t in text.split()] for t in terms}
-for t in terms:
-    print(f'  {t:14s} {"".join("1" if d in post[t] else "0" for d in EX)}  {post[t]}')
-assert len(terms) == 10 and sum(len(v) for v in post.values()) == 18
-assert post == {'approach': [3], 'breakthrough': [1], 'drug': [1, 2], 'for': [1, 3, 4], 'hopes': [4],
-                'new': [2, 3, 4], 'of': [3], 'patients': [4], 'schizophrenia': [1, 2, 3, 4],
-                'treatment': [3]}
-s = lambda t: set(post[t])
-assert sorted(s('schizophrenia') & s('drug')) == [1, 2]
-assert sorted(s('drug') | s('approach')) == [1, 2, 3]
-assert sorted(s('for') - (s('drug') | s('approach'))) == [4]
-print('  schizophrenia AND drug -> [1, 2]; for AND NOT (drug OR approach) -> [4]')
+print('\n== Page checks (revision of 20 December 2026)')
+# The column table: each play as a set of terms (IIR Figure 1.1, read down the columns).
+COLUMNS = {
+    'Antony and Cleopatra': {'Antony', 'Brutus', 'Caesar', 'Cleopatra', 'mercy', 'worser'},
+    'Julius Caesar': {'Antony', 'Brutus', 'Caesar', 'Calpurnia'},
+    'The Tempest': {'mercy', 'worser'},
+    'Hamlet': {'Brutus', 'Caesar', 'mercy', 'worser'},
+    'Othello': {'Caesar', 'mercy', 'worser'},
+    'Macbeth': {'Antony', 'Caesar', 'mercy'},
+}
+assert all({t for t, r in ROWS.items() if r[i] == '1'} == COLUMNS[p] for i, p in enumerate(PLAYS))
+# Intermediate rows of the three worked queries.
+assert bits(FULL & ~cal) == '101111' and bits(b | c) == '110111'
+assert a | c == c and bits(b | cal) == '110100' and bits(FULL & ~(b | cal)) == '001011'
+assert bits(d1) == '000001' and bits(d2) == '000011'
+# Every AND changed to OR; NOT Calpurnia alone.
+assert bits(b & c & cal) == '010000' and plays(b & c & cal) == ['Julius Caesar']
+assert [p for p in PLAYS if p not in plays(b | c | cal)] == ['The Tempest']
+assert len(plays(FULL & ~cal)) == 5
+# AND narrows, OR widens: Brutus AND Caesar against Brutus OR Caesar.
+assert len(plays(b & c)) == 3 and len(plays(b | c)) == 5
+# Precedence: Brutus OR Caesar AND Calpurnia under the two conventions.
+assert bits(b | (c & cal)) == '110100' and plays(b | (c & cal)) == ['Antony and Cleopatra', 'Julius Caesar', 'Hamlet']
+assert bits((b | c) & cal) == '010000' and plays((b | c) & cal) == ['Julius Caesar']
+print('  Brutus OR (Caesar AND Calpurnia)', bits(b | (c & cal)), '; (Brutus OR Caesar) AND Calpurnia', bits((b | c) & cal))
+# Venn regions: occupied regions and their members; worser separates Othello from Macbeth.
+REGIONS = {}
+for i, p in enumerate(PLAYS):
+    REGIONS.setdefault(tuple(int(ROWS[t][i]) for t in ('Brutus', 'Caesar', 'Calpurnia')), []).append(p)
+assert REGIONS == {(1, 1, 1): ['Julius Caesar'], (1, 1, 0): ['Antony and Cleopatra', 'Hamlet'],
+                   (0, 1, 0): ['Othello', 'Macbeth'], (0, 0, 0): ['The Tempest']}
+w_row = ROWS['worser']
+assert w_row == '101110' and w_row[PLAYS.index('Othello')] == '1' and w_row[PLAYS.index('Macbeth')] == '0'
+# The blow-up table: CNF terms 2n, DNF clauses 2^n, DNF terms n 2^n.
+assert [(2 * n, 2 ** n, n * 2 ** n) for n in range(1, 7)] == [
+    (2, 2, 2), (4, 4, 8), (6, 8, 24), (8, 16, 64), (10, 32, 160), (12, 64, 384)]
+# Filter arithmetic: a term in 500 documents as 4-byte docIDs.
+assert 500 * 4 == 2_000
 
-# Problem 3: result sets that queries on Brutus, Caesar, Calpurnia can return on the six plays.
+print('\n== Worked problems')
+# Problem 1: result sets that queries on Brutus, Caesar, Calpurnia can return on the six plays.
 sigs = [tuple(int(ROWS[t][i]) for t in ('Brutus', 'Caesar', 'Calpurnia')) for i in range(N)]
 occupied = sorted(set(sigs))
 assert len(occupied) == 4 and 2 ** len(occupied) == 16 and 2 ** (8 - len(occupied)) == 16
@@ -168,12 +190,25 @@ for chosen in product([0, 1], repeat=8):
 assert len(results) == 16 and 2 ** N == 64
 print('  256 queries give', len(results), 'distinct result sets out of 64 subsets of the plays')
 
-# Problem 4: the query of Exercise 1.5 on the six plays, and its DNF.
+from collections import Counter
+per_result = Counter()
+for chosen in product([0, 1], repeat=8):
+    regions = {sig for sig, on in zip(product([0, 1], repeat=3), chosen) if on}
+    per_result[frozenset(i for i in range(N) if sigs[i] in regions)] += 1
+assert len(per_result) == 16 and set(per_result.values()) == {16} and 64 - 16 == 48
+print('  each of the 16 results is returned by', set(per_result.values()), 'of the 256 queries')
+
+# Problem 2 (adapted from IIR Exercises 1.5 and 1.6, with a new query):
+# (Antony OR Brutus) AND NOT (Calpurnia OR Cleopatra), and its DNF.
 cleo = vec('Cleopatra')
-q5 = (b | c) & FULL & ~(a | cleo)
-assert bits(b | c) == '110111' and bits(a | cleo) == '110001' and bits(FULL & ~(a | cleo)) == '001110'
-assert bits(q5) == '000110' and plays(q5) == ['Hamlet', 'Othello']
-e1 = b & ~a & ~cleo & FULL
-e2 = c & ~a & ~cleo & FULL
-assert bits(e1) == '000100' and bits(e2) == '000110' and e1 | e2 == q5
-print('  (Brutus OR Caesar) AND NOT (Antony OR Cleopatra) ->', plays(q5), '; DNF clauses', bits(e1), bits(e2))
+p2 = (a | b) & FULL & ~(cal | cleo)
+assert bits(a | b) == '110101' and bits(cal | cleo) == '110000' and bits(FULL & ~(cal | cleo)) == '001111'
+assert bits(p2) == '000101' and plays(p2) == ['Hamlet', 'Macbeth']
+f1 = a & ~cal & ~cleo & FULL
+f2 = b & ~cal & ~cleo & FULL
+assert bits(f1) == '000001' and plays(f1) == ['Macbeth'] and bits(f2) == '000100' and plays(f2) == ['Hamlet']
+assert f1 | f2 == p2
+# Operations: original 2 OR + 1 NOT + 1 AND; DNF with complements reused 2 NOT + 4 AND + 1 OR;
+# with the common part NOT Calpurnia AND NOT Cleopatra shared 2 NOT + 1 AND + 2 AND + 1 OR.
+assert (2 + 1 + 1, 2 + 4 + 1, 2 + 1 + 2 + 1) == (4, 7, 6)
+print('  (Antony OR Brutus) AND NOT (Calpurnia OR Cleopatra) ->', plays(p2), '; DNF clauses', bits(f1), bits(f2))
