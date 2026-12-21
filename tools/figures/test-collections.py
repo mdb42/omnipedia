@@ -1,4 +1,4 @@
-"""Figures for /wiki/test-collections.
+"""Figures for /library/test-collections.
 
 Reads tools/experiments/cranfield/data/collection_stats.json (run collection_stats.py there first).
 Run:  python tools/figures/test-collections.py [png_dir]
