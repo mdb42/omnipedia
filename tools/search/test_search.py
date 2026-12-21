@@ -117,7 +117,7 @@ r = s.search("Porter stemer")
 check("unknown word auto-corrected", r["corrected_from"] == "Porter stemer" and r["hits"][0]["slug"] == "porter-stemmer")
 check("exact turns correction off", s.search("Porter stemer", correct=False)["corrected_from"] is None)
 check("rare word gets suggestion", s.search("retreival")["suggestion"] == "retrieval")
-check("split suggestion", s.search("kmeans")["suggestion"] == "k means")
+check("split suggestion", s.search("hillclimbing")["suggestion"] == "hill climbing")
 check("pagernak", slugs("pagernak")[:1] == ["pagerank"])
 check("known word untouched", s.search("pagerank")["suggestion"] is None)
 
