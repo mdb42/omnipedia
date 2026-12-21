@@ -21,6 +21,7 @@ Run from this directory:
     python reuters_pairs.py           # pairs sharing a term and inverted-index work on Reuters-21578 (NLTK subset)
     python all_pairs_timing.py OUT.json  # times the loop, parallel and sparse all-pairs methods on Gutenberg chunks
                                       # (document-similarity); records machine and versions; writes only OUT.json
+    python check_all_pairs_timing.py  # asserts the page's timing numbers against data/all_pairs_timing.json (the 2026-12-20 run)
     python weighting_constraints.py   # the constraints of Fang, Tao and Zhai (2004) tested on five of these pages' schemes
     python high_dimensions.py         # cosines and distances of random directions in 2 to 10,000 dimensions
 
