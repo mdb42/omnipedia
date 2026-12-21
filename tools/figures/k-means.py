@@ -1,4 +1,4 @@
-"""Figures for the k-means article (/wiki/k-means).
+"""Figures for the k-means article (/library/k-means).
 
 Run with the system python:  python tools/figures/k-means.py [png_dir]
 The trace is recomputed here with the same algorithm as
