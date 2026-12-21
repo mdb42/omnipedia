@@ -243,3 +243,81 @@ clicks = rng.random(n_log) < np.where(acts, float(mu["y"]), float(mu["x"]))
 est = float(np.mean(np.where(acts, clicks / float(q["y"]), 0.0)))
 print("  simulated log of", n_log, "events: reweighted estimate for 'always y'", round(est, 4))
 assert abs(est - 0.5) < 0.02
+
+# ---------------------------------------------------------------------------------------------
+print('\n== Numbers the online-evaluation page states (Dec 2026)')
+
+# the sample-size table: exact formula rounded to the nearest user, and the rule of thumb
+want = {0.02: (9489, 9600), 0.01: (37824, 38400), 0.005: (151005, 153600), 0.002: (942643, 960000)}
+for r in S["rows"]:
+    ex, rule = want[r["delta"]]
+    assert round(r["n_exact"]) == ex, (r["delta"], r["n_exact"])
+    assert round(r["n_rule"]) == rule, (r["delta"], r["n_rule"])
+assert round(coef, 1) == 15.7
+print("  ok  sample-size table and the constant 15.7")
+
+# the simulated A/B design at 38,400 users per group: power 80.5% (IQR 80.0 to 81.1), false positives 5.0%
+sim = S["sim"]
+assert sim["n_per_arm"] == 38400
+assert round(100 * sim["power"]["median"], 1) == 80.5
+assert round(100 * sim["power"]["q1"], 1) == 80.0 and round(100 * sim["power"]["q3"], 1) == 81.1
+assert round(100 * sim["false_pos"]["median"], 1) == 5.0
+print("  ok  simulated power 80.5% (80.0 to 81.1), false positives 5.0%")
+
+# the eight team-draft lists of A = (a, b, c, d), B = (b, e, a, f), and the credit for three click patterns
+lists_page = {
+    "AAA": "aA bB cA eB dA fB", "AAB": "aA bB cA eB fB dA", "ABA": "aA bB eB cA dA fB", "ABB": "aA bB eB cA fB dA",
+    "BAA": "bB aA cA eB dA fB", "BAB": "bB aA cA eB fB dA", "BBA": "bB aA eB cA dA fB", "BBB": "bB aA eB cA fB dA",
+}
+for t_ in traces:
+    got = " ".join(f"{d}{tm}" for d, tm in zip(t_["list"], t_["teams"]))
+    assert got == lists_page[t_["coins"]], (t_["coins"], got)
+    assert t_["b,e"][2] == "B" and t_["a"][2] == "A" and t_["a,e"][2] == "tie"
+assert all(v == "1/8" for v in out["team_draft"]["distinct"].values()) and len(out["team_draft"]["distinct"]) == 8
+print("  ok  eight team-draft lists, each 1/8; b,e -> B, a -> A, a,e -> tie under every sequence")
+
+# the ambiguous query (Chapelle et al., 2012, section 3.2)
+assert win == {"R1": Fraction(49, 100), "R2": Fraction(51, 100), "tie": Fraction(0)}
+assert sat == {"R1": Fraction(98, 100), "R2": Fraction(51, 100)}
+print("  ok  ambiguous query: R2 wins 51/100, R1 49/100; satisfied in the top two 98% and 51%")
+
+# Problem 4: the log is worth one ninth as much per event for 'always y'
+assert mu["y"] * (1 - mu["y"]) / var_term == Fraction(1, 9)
+print("  ok  problem 4: 0.25 / 2.25 = 1/9")
+
+
+def balanced(A, B, a_first):
+    """Balanced interleaving (Radlinski et al., 2008, Algorithm 1): the lagging pointer picks next."""
+    il, ka, kb = [], 0, 0
+    while ka < len(A) and kb < len(B):
+        if ka < kb or (ka == kb and a_first):
+            if A[ka] not in il:
+                il.append(A[ka])
+            ka += 1
+        else:
+            if B[kb] not in il:
+                il.append(B[kb])
+            kb += 1
+    return il
+
+
+def balanced_credit(A, B, il, clicked):
+    """Credit of Radlinski et al. (2008), eq. 1-3: compare clicks in the top k of A and of B, where k is the
+    smallest depth at which the lowest click appears in A or in B."""
+    low = max(il.index(c) for c in clicked)
+    doc = il[low]
+    k = min(A.index(doc) + 1 if doc in A else 10 ** 9, B.index(doc) + 1 if doc in B else 10 ** 9)
+    ha = sum(1 for c in clicked if c in A[:k])
+    hb = sum(1 for c in clicked if c in B[:k])
+    return "A" if ha > hb else "B" if hb > ha else "tie"
+
+
+# the flaw: A = (a, b, c, d), B = (b, c, d, a); one uniformly random click credits B three times in four
+A3, B3 = ["a", "b", "c", "d"], ["b", "c", "d", "a"]
+for a_first, expect in ((True, ["a", "b", "c", "d"]), (False, ["b", "a", "c", "d"])):
+    il = balanced(A3, B3, a_first)
+    assert il == expect, il
+    wins_b = Fraction(sum(balanced_credit(A3, B3, il, [d]) == "B" for d in il), len(il))
+    assert wins_b == Fraction(3, 4), (a_first, wins_b)
+print("  ok  balanced interleaving of (a,b,c,d) and (b,c,d,a): lists (a,b,c,d) and (b,a,c,d);"
+      " a random click credits B with probability 3/4 under each coin")

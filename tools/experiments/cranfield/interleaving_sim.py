@@ -198,3 +198,34 @@ Path("data/interleaving.json").write_text(json.dumps(out, indent=1))
 print("clicks per query", out["clicks_per_query"], "same top1", out["same_top1"])
 print("click rate by rank", [round(x, 3) for x in out["click_rate_by_rank"]])
 print("relevant by rank", [round(x, 3) for x in out["relevant_by_rank"]])
+
+# ---- numbers the online-evaluation page states ---------------------------------------------------
+def thousands(x):
+    return int(round(x, -3))
+
+
+D = out["designs"]
+page = {  # (median, q1, q3) in impressions, rounded to the nearest thousand
+    ("uniform", "n_ab"): (44000, 40000, 49000), ("uniform", "n_il"): (36000, 33000, 41000),
+    ("varied", "n_ab"): (79000, 71000, 94000), ("varied", "n_il"): (29000, 26000, 34000),
+}
+for (kind, key), (med, q1, q3) in page.items():
+    got = D[kind][key]
+    assert (thousands(got["median"]), thousands(got["q1"]), thousands(got["q3"])) == (med, q1, q3), (kind, key, got)
+assert round(D["uniform"]["ratio"], 1) == 1.2 and round(D["varied"]["ratio"], 1) == 2.7
+# impressions with no winner: 56% with identical users, 71% with users who differ
+assert round(D["uniform"]["il_tie"]["median"], 2) == 0.56 and round(D["varied"]["il_tie"]["median"], 2) == 0.71
+# the check at the predicted sizes: median power 0.78 to 0.81, median false-positive rate 0.04 to 0.05
+for kind in USERS:
+    for k in ("il", "ab"):
+        assert 0.78 <= round(check[kind][k]["median"], 2) <= 0.81, (kind, k, check[kind][k])
+        assert 0.04 <= round(check[kind][k + "_null"]["median"], 2) <= 0.05, (kind, k, check[kind][k + "_null"])
+# the two rankings share their top document for 68% of queries
+assert round(out["same_top1"], 2) == 0.68
+# position bias: clicks fall more than tenfold from rank 2 to rank 10, relevance about fourfold; rank 1 gets more
+# than twenty times the clicks of rank 10 while relevance differs by a factor of about three
+clk, rel = out["click_rate_by_rank"], out["relevant_by_rank"]
+assert clk[1] / clk[9] > 10 and round(rel[1] / rel[9]) == 4
+assert clk[0] / clk[9] > 20 and round(rel[0] / rel[9]) == 3
+assert round(clk[0], 2) == 0.26 and round(clk[9], 2) == 0.01 and round(rel[1], 1) == 0.4 and round(rel[9], 1) == 0.1
+print("asserts: every number the online-evaluation page takes from this script holds")

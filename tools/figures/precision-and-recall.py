@@ -1,4 +1,4 @@
-"""Figures for /wiki/precision-and-recall.
+"""Figures for /library/precision-and-recall.
 
 Run with the system python:  python tools/figures/precision-and-recall.py
 The Cranfield sweep reads tools/experiments/eval_measures/cranfield_measures.json

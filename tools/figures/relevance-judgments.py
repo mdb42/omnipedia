@@ -1,4 +1,4 @@
-"""Figures for /wiki/relevance-judgments.
+"""Figures for /library/relevance-judgments.
 
 Reads tools/experiments/cranfield/data/pooling.json (run pooling.py there first).
 Run:  python tools/figures/relevance-judgments.py [png_dir]

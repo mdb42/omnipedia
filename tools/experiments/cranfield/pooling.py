@@ -10,7 +10,8 @@
    overlap and kappa between the two assessors. A second, biased assessor shows the case that
    does change rankings.
 
-Writes data/pooling.json for tools/figures/relevance-judgments.py.
+Checks every number the article takes from it (exits nonzero on a mismatch, before writing), then
+writes data/pooling.json for tools/figures/relevance-judgments.py.
 Run from this directory with a Python that has ir_datasets and nltk.
 """
 import json
@@ -226,6 +227,123 @@ out["biased_assessor"] = {
     "true_rank_tfidf_unstemmed": order.index("TF-IDF unstemmed") + 1,
     "median_run_maps": sorted(bsims, key=lambda s: s["tau"])[15]["maps"],
 }
+
+# ---- checks: every number the article takes from this script ------------------------------
+failures = []
+
+
+def check(label, got, want, places=None, tol=None):
+    """Pass when got, rounded as the article prints it, equals want."""
+    if tol is None:
+        tol = 0.5 * 10 ** -places + 1e-12 if places is not None else 0
+    ok = abs(got - want) <= tol
+    print(f"  {'ok ' if ok else 'BAD'} {label}: {got:.6g} (article {want})")
+    if not ok:
+        failures.append(label)
+
+
+print("checks:")
+check("toy pool size", len(out["toy_pool"]), 9)
+check("relevant pairs", total_rel, 1612)
+check("never retrieved", never, 16)
+check("best true MAP", true_map[order[0]], 0.311, 3)
+check("worst true MAP", true_map[order[-1]], 0.029, 3)
+# the pool-depth table: k -> (pool size, share of 12k %, share of collection %, found %, best single %)
+TABLE = {1: (3.8, 32, 0.3, 11, 5), 5: (17.8, 30, 1.3, 34, 23), 10: (33.7, 28, 2.4, 45, 34),
+         20: (63.8, 27, 4.6, 56, 46), 50: (148.4, 25, 10.6, 70, 60), 100: (277.1, 23, 19.8, 80, 71)}
+rows_by_k = {r["k"]: r for r in depth_rows}
+for k, (size, s12, scol, fnd, best) in TABLE.items():
+    r = rows_by_k[k]
+    check(f"k={k} pool size", r["pool_mean"], size, 1)
+    check(f"k={k} share of 12k %", 100 * r["pool_mean"] / (12 * k), s12, 0)
+    check(f"k={k} share of collection %", 100 * r["judged_frac_of_collection"], scol, 1)
+    check(f"k={k} found %", 100 * r["found_frac"], fnd, 0)
+    check(f"k={k} best single %", 100 * r["best_single_frac"], best, 0)
+gaps = [100 * (r["found_frac"] - r["best_single_frac"]) for r in depth_rows]
+check("smallest pool-over-best gap, points", min(gaps), 6, 0)
+check("largest pool-over-best gap, points", max(gaps), 11, 0)
+check("depth 100 judges a fifth of the collection", rows_by_k[100]["judged_frac_of_collection"], 0.2, 2)
+check("depth 100 finds 80%", rows_by_k[100]["found_frac"], 0.80, 2)
+check("depth 100 distinct per query", rows_by_k[100]["pool_mean"], 277, 0)
+check("Raw TF contributes the most unique documents",
+      max(uniq, key=lambda n: uniq[n]["unique_docs_per_query"]) == "Raw TF", True)
+# depth-10 pool of all twelve, and leave-one-out
+L10 = loo[10]["rows"]
+check("BM25 true MAP", true_map["BM25"], 0.307, 3)
+check("BM25 MAP against depth-10 pool", L10["BM25"]["map_pool"], 0.438, 3)
+check("every MAP rises at depth 10", all(L10[n]["map_pool"] > true_map[n] for n in NAMES), True)
+check("tau, depth-10 pool vs true", loo[10]["tau_pool_vs_true"], 64 / 66, tol=1e-9)
+check("tau, depth-10 pool vs true (printed)", loo[10]["tau_pool_vs_true"], 0.97, 2)
+check("tau, depth-20 pool vs true", loo[20]["tau_pool_vs_true"], 1.0, tol=1e-9)
+check("LOO max drop at 10", loo[10]["max_drop"], 0.0065, 4)
+check("LOO Raw TF pool", L10["Raw TF"]["map_pool"], 0.0411, 4)
+check("LOO Raw TF loo", L10["Raw TF"]["map_loo"], 0.0346, 4)
+check("LOO largest drop is Raw TF's",
+      max(NAMES, key=lambda n: L10[n]["map_pool"] - L10[n]["map_loo"]) == "Raw TF", True)
+check("LOO rank changes at 10", loo[10]["rank_changes"], 1)
+check("LOO BM25 k1=3 drop", L10["BM25 k1=3"]["map_pool"] - L10["BM25 k1=3"]["map_loo"], 0.0022, 4)
+check("LOO BM25 k1=3 loses a place", L10["BM25 k1=3"]["rank_loo"] - L10["BM25 k1=3"]["rank_pool"], 1)
+check("LOO rank changes at 20", loo[20]["rank_changes"], 0)
+check("LOO rank changes at 50", loo[50]["rank_changes"], 0)
+# the narrow (BM25-only) pool and its table
+N10 = narrow[10]
+check("narrow depth-10 found %", 100 * N10["found_frac"], 39, 0)
+check("narrow depth-10 tau", N10["tau_vs_true"], 62 / 66, tol=1e-9)
+check("narrow depth-10 tau (printed)", N10["tau_vs_true"], 0.94, 2)
+check("narrow depth-5 tau", narrow[5]["tau_vs_true"], 0.88, 2)
+NTABLE = {"BM25 k1=3": (0.311, 0.467, 0, 1, 1), "BM25": (0.307, 0.463, 0, 2, 3),
+          "BM25 stop words kept": (0.306, 0.464, 0, 3, 2), "TF-IDF": (0.294, 0.438, 13, 4, 4),
+          "BM25 unstemmed": (0.282, 0.420, 21, 5, 5), "QL Dirichlet": (0.277, 0.419, 16, 6, 6),
+          "TF-IDF unstemmed": (0.274, 0.398, 29, 7, 8), "BM25 b=0": (0.271, 0.407, 0, 8, 7),
+          "QL unstemmed": (0.255, 0.377, 32, 9, 9), "BIM": (0.220, 0.323, 23, 10, 10),
+          "Coordination": (0.172, 0.258, 38, 11, 11), "Raw TF": (0.029, 0.037, 88, 12, 12)}
+for n, (tm, nm, unj, r0, r1) in NTABLE.items():
+    check(f"narrow table {n} true MAP", true_map[n], tm, 3)
+    check(f"narrow table {n} pool MAP", N10["map_narrow"][n], nm, 3)
+    check(f"narrow table {n} unjudged %", 100 * N10["unjudged_top10"][n], unj, 0)
+    check(f"narrow table {n} true rank", order.index(n) + 1, r0)
+    check(f"narrow table {n} pool rank", N10["order_narrow"].index(n) + 1, r1)
+outsiders = [n for n in NAMES if n not in NARROW and n != "Raw TF"]
+check("outsiders' least unjudged %", 100 * min(N10["unjudged_top10"][n] for n in outsiders), 13, 0)
+check("outsiders' most unjudged %", 100 * max(N10["unjudged_top10"][n] for n in outsiders), 38, 0)
+# kappa: the 400-document table, rare relevance, unequal rates
+KT, KP, KB = out["kappa_textbook"], out["kappa_prevalence"], out["kappa_biased_judges"]
+check("400 docs P(A)", KT["PA"], 0.925, 3)
+check("400 docs pooled P(relevant)", KT["p_rel_pooled"], 0.7875, 4)
+check("400 docs pooled P(E)", KT["PE_pooled"], 0.6653, 4)
+check("400 docs pooled kappa", KT["kappa_pooled"], 0.776, 3)
+check("400 docs p1", KT["p1"], 0.8, 3)
+check("400 docs p2", KT["p2"], 0.775, 3)
+check("400 docs Cohen P(E)", KT["PE_cohen"], 0.665, 3)
+check("400 docs Cohen kappa", KT["kappa_cohen"], 0.776, 3)
+check("rare relevance P(A) (92.5%)", 100 * KP["PA"], 92.5, 1)
+check("rare relevance p", KP["p_rel_pooled"], 0.0625, 4)
+check("rare relevance P(E)", KP["PE_pooled"], 0.8828, 4)
+check("rare relevance kappa", KP["kappa_pooled"], 0.36, 2)
+check("unequal rates P(A)", KB["PA"], 0.85, 2)
+check("unequal rates Cohen P(E)", KB["PE_cohen"], 0.8088, tol=1e-4)   # article sums rounded terms
+check("unequal rates Cohen kappa", KB["kappa_cohen"], 0.216, 3)
+check("unequal rates pooled P(E)", KB["PE_pooled"], 0.82, 2)
+check("unequal rates pooled kappa", KB["kappa_pooled"], 0.167, 3)
+# the simulated second assessor (medians and interquartile ranges over 30 seeds)
+AS = out["assessor"]
+for key, scale, places, want in (("jaccard", 1, 2, (0.45, 0.45, 0.46)), ("kappa", 1, 2, (0.60, 0.59, 0.61)),
+                                 ("mean_abs_change", 1, 3, (0.067, 0.065, 0.072)),
+                                 ("mean_rel_change", 100, 0, (31, 29, 33)), ("tau", 1, 2, (0.91, 0.91, 0.94)),
+                                 ("swaps", 1, 0, (3, 2, 3))):
+    for stat, w in zip(("median", "q1", "q3"), want):
+        check(f"assessor {key} {stat}", scale * AS[key][stat], w, places)
+check("assessor overlap inside Voorhees's 0.42-0.49", 0.42 <= AS["jaccard"]["median"] <= 0.49, True)
+BA = out["biased_assessor"]
+check("biased overlap", BA["jaccard"]["median"], 0.48, 2)
+check("biased kappa", BA["kappa"]["median"], 0.63, 2)
+check("biased tau", BA["tau"]["median"], 0.42, 2)
+check("biased median-run discordant pairs", 66 * (1 - BA["tau"]["median"]) / 2, 19, tol=1e-9)
+check("unstemmed TF-IDF true rank", BA["true_rank_tfidf_unstemmed"], 7)
+check("unstemmed TF-IDF first in all 30 seeds", BA["rank_tfidf_unstemmed_all"] == [1] * 30, True)
+if failures:
+    raise SystemExit(f"{len(failures)} check(s) failed: {failures}")
+print("all checks passed")
 
 Path("data").mkdir(exist_ok=True)
 Path("data/pooling.json").write_text(json.dumps(out, indent=1))

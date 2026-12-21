@@ -1,4 +1,4 @@
-"""Figures for /wiki/mean-average-precision.
+"""Figures for /library/mean-average-precision.
 
 Run with the system python:  python tools/figures/mean-average-precision.py
 The worked ranking is the article's (relevant at ranks 1, 3, 6, 9; five relevant in all).

@@ -1,4 +1,4 @@
-"""Figures for /wiki/online-evaluation.
+"""Figures for /library/online-evaluation.
 
 Reads tools/experiments/online/online.json (online_examples.py) and
 tools/experiments/cranfield/data/interleaving.json (interleaving_sim.py); run those first.

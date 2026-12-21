@@ -1,4 +1,4 @@
-"""Figure for /wiki/implementing-evaluation-measures: how tie-breaking changes per-query AP.
+"""Figure for /library/implementing-evaluation-measures: how tie-breaking changes per-query AP.
 
 Run with the system python:  python tools/figures/implementing-evaluation-measures.py
 Reads tools/experiments/eval_measures/cranfield_measures.json (run cranfield_measures.py there

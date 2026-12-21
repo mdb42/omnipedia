@@ -112,6 +112,39 @@ out["tuning"] = {
     "chosen": collections.Counter(f"{s['best'][0]},{s['best'][1]}" for s in splits).most_common(),
 }
 
+# ---- 3. checks: every number the test-collections page takes from this script ---------
+import nltk  # noqa: E402
+
+s, t = out["structure"], out["tuning"]
+g = dict(s["grades"])
+neg_distinct = len(neg_docs)
+by_dev = sorted(t["splits"], key=lambda r: r["dev_gain"])
+top10_test = mean(r["test_gain"] for r in by_dev[-10:])
+bottom10_test = mean(r["test_gain"] for r in by_dev[:10])
+ex_grades = collections.Counter(gr for _, gr in out["example"]["judged"])
+assert s["docs"] == 1400 and s["queries"] == 225 and s["pairs_total"] == 315000
+assert s["judged_pairs_listed"] == 1837 and s["relevant_pairs"] == 1612
+assert round(s["rel_per_query_mean"], 1) == 7.2
+assert tuple(s["rel_per_query_quartiles"]) == (4, 6, 9)
+assert s["rel_per_query_min"] == 1 and s["rel_per_query_max"] == 39
+assert s["queries_with_le3_rel"] == 54
+assert (g[1], g[2], g[3], g[4], g[-1]) == (128, 387, 734, 363, 225)
+assert s["neg_entries"] == 225 and s["neg_queries"] == 225 and neg_distinct == 128
+assert s["query_words_quartiles"][1] == 17
+assert round(s["query_terms_after_analysis_mean"], 1) == 12.0
+assert s["doc_words_quartiles"][1] == 153.5          # "median about 150 words"
+assert s["near_empty_docs"] == 2
+assert s["neg_doc_rank1"] == 91 and s["neg_doc_top10"] == 162
+assert sum(1 for _, gr in out["example"]["judged"] if gr > 0) == 28
+assert (ex_grades[1], ex_grades[2], ex_grades[3], ex_grades[4]) == (0, 7, 14, 7)
+assert [d for d, gr in out["example"]["judged"] if gr == -1] == ["486"]
+assert tuple(t["best_on_all"]) == (3.0, 0.5)
+assert round(t["map_best_on_all"], 3) == 0.312 and round(t["map_default_all"], 3) == 0.307
+assert [round(t["dev_gain"][k], 4) for k in ("median", "q1", "q3")] == [0.0071, 0.0059, 0.0106]
+assert [round(t["test_gain"][k], 4) for k in ("median", "q1", "q3")] == [0.0020, -0.0004, 0.0043]
+assert t["test_gain_negative"] == 8
+assert round(top10_test, 4) == -0.0019 and round(bottom10_test, 4) == 0.0045
+
 Path("data").mkdir(exist_ok=True)
 Path("data/collection_stats.json").write_text(json.dumps(out, indent=1))
 s = out["structure"]
@@ -124,3 +157,7 @@ for k in ("dev_gain", "test_gain", "optimism"):
     print(k, {a: round(b, 4) for a, b in t[k].items()})
 print("test gain negative in", t["test_gain_negative"], "of 30; chosen", t["chosen"])
 print("-1 document at BM25 rank 1:", out["structure"]["neg_doc_rank1"], "in top 10:", out["structure"]["neg_doc_top10"])
+print("distinct -1 documents:", neg_distinct)
+print("held-out gain, mean of the 10 splits with the largest tuning gains:", round(top10_test, 4),
+      "and of the 10 with the smallest:", round(bottom10_test, 4))
+print("nltk", nltk.__version__, "(Porter stemmer, original algorithm); all checks passed")
