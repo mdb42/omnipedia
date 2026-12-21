@@ -35,9 +35,9 @@ def build():
 
 
 def lost_ids(B, bib):
-    """Locked ids that are neither a current work nor an alias."""
+    """Locked ids that are neither a current work, an alias nor removed."""
     old = B.load_json(B.LOCK).get('works', {})
-    return sorted(set(old) - set(bib.works) - set(bib.aliases))
+    return sorted(set(old) - set(bib.works) - set(bib.aliases) - set(bib.removed))
 
 
 def main(argv=None):
@@ -47,7 +47,8 @@ def main(argv=None):
     B, bib = build()
     lost = lost_ids(B, bib)
     if lost:
-        print('Locked ids that would disappear; add an alias for each to overrides.json:')
+        print('Locked ids that would disappear; add each to overrides.json as an alias (a successor work) '
+              'or under "removed" (no longer cited):')
         for wid in lost:
             print('  ', wid)
         return 1

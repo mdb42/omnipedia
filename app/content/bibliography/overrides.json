@@ -4,7 +4,8 @@
     "Keys starting with an underscore are ignored. Every decision states its source (a DOI, a URL, the work itself) and a reason.",
     "Pages keep whatever they say; the canonical record is what the work page and BibTeX show.",
     "An unknown id fails the build, so a stale override cannot linger unnoticed.",
-    "verified: works checked by hand against the named source because the open indexes miss or misdate them; they show as verified whatever the lookup found."
+    "verified: works checked by hand against the named source because the open indexes miss or misdate them; they show as verified whatever the lookup found.",
+    "removed: published ids of works the site no longer cites and that have no successor; their pages answer 410 Gone with the reason, instead of redirecting to another work."
   ],
   "_example": {
     "merge": [
@@ -59,7 +60,6 @@
     "croft-1979-using-probabilistic-models-information-retrieval-without": "croft-1979-using-probabilistic-models-document-retrieval-without",
     "voorhees-2005-trec-robust-retrieval-track": "voorhees-2005-overview-trec-2004-robust-retrieval-track",
     "manning-1999-foundations-statistical-natural-language-processing": "chen-1998-empirical-study-smoothing-techniques-language-modeling",
-    "jain-2010-data-clustering-50-years-beyond-k": "voorhees-1985-cluster-hypothesis-revisited",
     "scikit-learn-documentation-nd-sklearn-cluster-kmeans": "scikit-learn-documentation-nd-sklearn-cluster-kmeans-version-1-10",
     "aho-2006-compilers-principles-techniques-tools": "wirth-1996-compiler-construction",
     "cooper-1988-getting-beyond-boole": "mooers-1961-from-point-view-mathematical-etc-techniques",
@@ -393,6 +393,12 @@
       "source": "https://jmlr.org/papers/v15/wierstra14a.html",
       "reason": "JMLR 15, 949-980, 2014, as cited; the index found the 2008 CEC paper of the same title",
       "checked": "2026-11-14"
+    }
+  },
+  "removed": {
+    "jain-2010-data-clustering-50-years-beyond-k": {
+      "reason": "Cited only by the Text Clustering page until its revision of December 2026, which dropped it: nothing on the site cited it and no copy could be consulted.",
+      "date": "2026-12-21"
     }
   }
 }
