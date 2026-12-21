@@ -158,14 +158,17 @@ def part_gaussian():
         assert round(rB, 3) == want
     # the objective: -2 var log L tends to the sum of squared distances to the nearest centroid
     mu_opt = seq_km[-1]
-    prev = None
+    prev = None; gtab = []
     for var in (1.0, 0.1, 0.01, 0.001, 0.0001):
         v = -2 * var * gauss_loglik(P, [.5, .5], mu_opt, var)
         corr = v - 2 * 6 * var * math.log(2 * math.pi * var)   # remove N M var log(2 pi var), M = 2
         print(f"   variance {var:7.4f}: -2 var log L = {v:8.4f}; without the normalizing term {corr:8.4f}")
         lo, hi = 7.875, 7.875 + 2 * var * 6 * math.log(2)        # the bounds proved in the article
         assert lo - 1e-9 <= corr <= hi + 1e-9
-        prev = v
+        prev = v; gtab.append(corr)
+    # the table of G in the article, at its printed rounding, and the bound's slope 2 N log 2 = 8.32
+    assert [round(g, d) for g, d in zip(gtab, (2, 2, 3, 3, 3))] == [16.12, 8.71, 7.958, 7.883, 7.876]
+    assert round(2 * 6 * math.log(2), 2) == 8.32
     assert abs(prev - 7.875) < 0.01
     # a tie: C is equally far from A and D, so its limiting responsibility is the weight ratio, not 0 or 1
     for w in (0.5, 0.2):
@@ -210,6 +213,7 @@ def part_gaussian():
     assert not any(deg for _, deg in common)
     finals = sorted({(round(h[-1][0], 3), round(float(h[-1][3][0]), 4)) for h, _ in common})
     print("   EM with one fitted common variance from the 15 seed pairs: (log-likelihood, variance) reached", finals)
+    assert finals == [(-18.316, 0.658)] and round(finals[0][0], 2) == -18.32   # every seed pair reaches the same fit
     return dict(collapsed=len(collapsed), finite=finite)
 
 
@@ -421,6 +425,9 @@ def part_bernoulli():
     dd = sqdist(XB, XB[[5, 6]])
     assert dd[9].tolist() == [3, 3] and dd[10].tolist() == [5, 5] and dd[8].tolist() == [3, 1] and dd[0].tolist() == [4, 6]
     assert [int(v) for v in dd[1]] == [5, 5] and [int(v) for v in dd[7]] == [5, 3]
+    # documents 2, 3, 4, 5, 10 and 11 are tied between the seeds in the first step (3, 4, 5 at 5, 4, 4)
+    assert all(dd[n, 0] == dd[n, 1] for n in (1, 2, 3, 4, 9, 10)) and [int(dd[n, 0]) for n in (2, 3, 4)] == [5, 4, 4]
+    assert sorted(n + 1 for n in range(N) if dd[n, 0] == dd[n, 1]) == [2, 3, 4, 5, 10, 11]
 
     # Worked problems: document 6 in the smoothed run, and AIC for one and two clusters
     assert round(1 - sm[7]["r"][5], 3) == 0.006 and round(sm[7]["q"]["sweet"][1], 3) == 0.600 and round(sm[7]["q"]["sweet"][0], 3) == 0.166
@@ -428,6 +435,7 @@ def part_bernoulli():
     print(f"   smoothed run, iteration 7: q_chocolate {q7[0][t['chocolate']]:.4f} / {q7[1][t['chocolate']]:.2e}, "
           f"q_sweet {q7[0][t['sweet']]:.4f} / {q7[1][t['sweet']]:.4f}, r_6,2 {1 - sm[7]['r'][5]:.4f}")
     assert round(q7[0][t["chocolate"]], 3) == 0.333 and q7[1][t["chocolate"]] < 1e-3
+    assert round(q7[1][t["chocolate"]], 4) == 0.0008                     # "about 8 x 10^-4" in the article
     df = XB.sum(0)
     ll1 = float((df * np.log(df / N) + (N - df) * np.log(1 - df / N)).sum())
     par = lambda K: K * M + K - 1
@@ -466,6 +474,7 @@ def part_reuters():
     R = RR.R
     X = (R.X > 0).astype(float); gold = R.gold
     print(f"   {X.shape[0]} stories, {X.shape[1]} terms, {X.mean() * X.shape[1]:.1f} distinct terms per story on average")
+    assert X.shape == (7487, 3000) and round(float(X.sum(1).mean()), 1) == 41.8
     here = os.path.dirname(os.path.abspath(__file__))
     runs = []
     for seed in range(30):
