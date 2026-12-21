@@ -108,7 +108,7 @@ The largest single disagreement shows how two models that weight the same words 
 
 | Term | df | Doc 106 tf | Doc 1108 tf | TF-IDF, 106 | TF-IDF, 1108 | BM25, 106 | BM25, 1108 |
 |---|---|---|---|---|---|---|---|
-| transvers | 61 | 2 | | 0.086 | | 5.18 | |
+| transvers | 61 | 2 | | 0.085 | | 5.18 | |
 | potenti | 58 | 3 | | 0.099 | | 5.74 | |
 | revolut | 77 | 3 | 2 | 0.090 | 0.043 | 5.23 | 3.47 |
 | bodi | 293 | 4 | 5 | 0.053 | 0.030 | 2.96 | 2.58 |
@@ -116,7 +116,7 @@ The largest single disagreement shows how two models that weight the same words 
 | can | 289 | | 4 | | 0.029 | | 2.45 |
 | three | 140 | | 2 | | 0.034 | | 2.76 |
 | dimension (twice in query) | 237 | | 2 | | 0.034 | | 4.26 |
-| problem (twice in query) | 323 | | 6 | | 0.038 | | 5.05 |
+| problem (twice in query) | 323 | | 6 | | 0.038 | | 5.04 |
 | reduc | 130 | | 3 | | 0.040 | | 3.35 |
 | **Total** | | | | **0.347** | **0.260** | **20.28** | **25.03** |
 
@@ -124,7 +124,7 @@ Document 106, *the transverse potential flow past a body of revolution*, is a 44
 
 - **TF-IDF with cosine normalization** divides every contribution by the length of the document's weight vector. Document 1108's vector has length 11.5, against 6.2 for document 106, so each of its matches counts for less.
 - **BM25** lets each matching term add its own saturated contribution. Length enters only through each term's saturation, which comes sooner in a short document; it does not divide the whole score. Eight moderate matches then outweigh five strong ones.
-- **Repeated query terms** count twice in BM25, as in Lucene, so *dimension* and *problem* add 4.26 and 5.05, the largest of document 1108's contributions. Under ltc weighting a term that occurs twice in the query gets $1 + \log_{10} 2$, about 1.3 times the weight of a single occurrence, and in TF-IDF's column those two terms rank third and fourth among document 1108's contributions.
+- **Repeated query terms** count twice in BM25, as in Lucene, so *dimension* and *problem* add 4.26 and 5.04, the largest of document 1108's contributions. Under ltc weighting a term that occurs twice in the query gets $1 + \log_{10} 2$, about 1.3 times the weight of a single occurrence, and in TF-IDF's column those two terms rank third and fourth among document 1108's contributions.
 
 Within document 106 the two models order the five terms' contributions identically. The disagreement lies in how the matches are added up and scaled by length, and in how much a repeated query term weighs.
 

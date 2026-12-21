@@ -25,9 +25,10 @@ def resid_qrels(q, seen): return {d: g for d, g in qrels[q].items() if d not in 
 
 base_bim, fb_bim, base_bm, fb_bm, base_tf, fb_roc = [], [], [], [], [], []
 noRel = 0
+noRel_q = []
 for q in qids:
     r0 = bim(queries[q]); seen = set(r0[:K]); rel = [d for d in r0[:K] if qrels[q].get(d, 0) > 0]
-    if not rel: noRel += 1
+    if not rel: noRel += 1; noRel_q.append(len(base_bim))
     jq = resid_qrels(q, seen)
     base_bim.append(ap(residual(r0, seen), jq))
     fb_bim.append(ap(residual(score_with(rsj_weights(queries[q], rel, seen)), seen), jq))
@@ -55,9 +56,20 @@ for q in qids:
     r3 = [d for d, _ in sorted(sc.items(), key=lambda x: (-x[1], int(x[0])))]
     base_tf.append(ap(residual(r2, seen2), jq2)); fb_roc.append(ap(residual(r3, seen2), jq2))
 print("queries with no relevant doc in BIM top10:", noRel)
+fb_table = {}
 for name, a, b in [("BIM -> RSJ feedback", base_bim, fb_bim), ("BM25 -> BM25 with RSJ weights", base_bm, fb_bm), ("TF-IDF -> Rocchio", base_tf, fb_roc)]:
     w = sum(1 for x, y in zip(a, b) if y > x); l = sum(1 for x, y in zip(a, b) if y < x)
-    print(f"{name:32s} residual MAP {mean(a):.3f} -> {mean(b):.3f}  wins {w} losses {l}  p {randtest(a, b)}")
+    p = randtest(a, b)
+    print(f"{name:32s} residual MAP {mean(a):.3f} -> {mean(b):.3f}  wins {w} losses {l}  p {p}")
+    fb_table[name] = (f"{mean(a):.3f}", f"{mean(b):.3f}", w, l, p)
+# asserts: the residual-collection table of the relevance-feedback article, as printed there
+assert noRel == len(noRel_q) == 56
+# with no relevant document in the top 10, RSJ reweighting falls back to IDF-like weights: residual AP unchanged
+assert all(abs(fb_bim[i] - base_bim[i]) < 1e-12 for i in noRel_q)
+assert fb_table == {"BIM -> RSJ feedback": ("0.095", "0.140", 111, 32, 1 / 20001),
+                    "BM25 -> BM25 with RSJ weights": ("0.115", "0.157", 133, 59, 1 / 20001),
+                    "TF-IDF -> Rocchio": ("0.114", "0.258", 151, 45, 1 / 20001)}, fb_table
+assert round(1 / 20001, 5) == 0.00005
 
 # pseudo relevance feedback on BM25: top k assumed relevant, add expansion terms
 def prf(q, k=10, nterms=10, weight=0.5):
@@ -78,10 +90,20 @@ def prf(q, k=10, nterms=10, weight=0.5):
     add(q, 1.0); add(exp, weight)
     return [d for d, _ in sorted(sc.items(), key=lambda x: (-x[1], int(x[0])))], exp
 A = [ap(bm25(queries[q]), qrels[q]) for q in qids]
+prf_table = {}
 for k, nt, wt in [(10, 10, 0.5), (5, 10, 0.5), (10, 20, 0.5), (10, 10, 1.0)]:
     B = [ap(prf(queries[q], k, nt, wt)[0], qrels[q]) for q in qids]
     w = sum(1 for x, y in zip(A, B) if y > x + 1e-9); l = sum(1 for x, y in zip(A, B) if y < x - 1e-9)
-    print(f"PRF k={k} terms={nt} w={wt}: MAP {mean(A):.3f} -> {mean(B):.3f} wins {w} losses {l} p {randtest(A, B)}")
+    p = randtest(A, B)
+    print(f"PRF k={k} terms={nt} w={wt}: MAP {mean(A):.3f} -> {mean(B):.3f} wins {w} losses {l} p {p}")
+    prf_table[(k, nt, wt)] = (f"{mean(A):.3f}", f"{mean(B):.3f}", w, l, f"{p:.3f}")
 q = "2"; print(" ".join(queries[q]), "->", prf(queries[q])[1])
 worst = min(qids, key=lambda q: ap(prf(queries[q])[0], qrels[q]) - ap(bm25(queries[q]), qrels[q]))
 print("worst", worst, " ".join(queries[worst]), "->", prf(queries[worst])[1], round(ap(bm25(queries[worst]), qrels[worst]),3), round(ap(prf(queries[worst])[0], qrels[worst]),3), "rel in top10", sum(1 for d in bm25(queries[worst])[:10] if qrels[worst].get(d,0)>0))
+# asserts: the four-setting table of the pseudo-relevance-feedback article, its query 2 terms and query 134, as printed there
+assert prf_table == {(10, 10, 0.5): ("0.307", "0.324", 128, 91, "0.021"), (5, 10, 0.5): ("0.307", "0.328", 130, 90, "0.002"),
+                     (10, 20, 0.5): ("0.307", "0.317", 122, 99, "0.234"), (10, 10, 1.0): ("0.307", "0.316", 108, 111, "0.322")}, prf_table
+assert prf(queries["2"])[1] == ["aerodynam", "thermo", "dure", "model", "research", "plant", "angular", "airplan", "wing", "control"]
+assert worst == "134" and f"{ap(bm25(queries[worst]), qrels[worst]):.3f}" == "0.524" and f"{ap(prf(queries[worst])[0], qrels[worst]):.3f}" == "0.088"
+assert sum(1 for d in bm25(queries[worst])[:10] if qrels[worst].get(d, 0) > 0) == 1
+print("all asserts passed")
