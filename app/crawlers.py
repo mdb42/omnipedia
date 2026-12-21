@@ -30,7 +30,12 @@ DISALLOW = (
     '/api/',               # JSON API, for assistants that call it directly
     '/mcp',                # MCP server, for assistants (POST only)
     '/bibliography.bib',   # every work as one BibLaTeX file
-    '/bibliography?',      # the bibliography filtered, sorted and paged (each work has its own page)
+    # The bibliography filtered, sorted and paged (each work has its own page). '/bibliography?*' is the rule for
+    # parsers that read wildcards (Google, Bing; RFC 9309 leaves them out). Written '/bibliography?' it is read by
+    # Python's urllib.robotparser, which drops an empty query, as '/bibliography': every work page blocked. The
+    # literal prefixes, one per parameter the listing takes, cover parsers that match without wildcards.
+    '/bibliography?*',
+    *(f'/bibliography?{p}=' for p in ('q', 'type', 'year', 'sort', 'page')),
     '/bibliography/*.bib$',  # one work as BibLaTeX: the same record as its page
 )
 
