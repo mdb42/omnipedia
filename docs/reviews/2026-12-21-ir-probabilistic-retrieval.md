@@ -97,7 +97,7 @@ The reviews also corrected the old pages against their sources and scripts:
 
 ## Left for later
 
-- Relevance Feedback says reweighting leaves the BIM's ranking unchanged on 56 queries; only average precision is
+- Relevance Feedback says reweighting leaves the BIM's ranking unchanged on 56 queries, now qualified on the page; only average precision is
   asserted, because `cranfb.score_with` lacks the rounding `bim()` uses and three rankings order tied documents
   differently. Adding the rounding could change stored values.
 - Part pages' entries run five to eight sentences, as in parts 4 and 5; the guide suggests one or two. For the owner.
