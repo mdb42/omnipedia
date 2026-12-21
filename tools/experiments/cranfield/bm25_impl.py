@@ -122,8 +122,17 @@ def toy_report():
     print("top 1:", best, round(theta, 4))
     # the article's class on the same documents must give the same scores
     res = BM25Index(TOY).search(q)
-    print("BM25Index.search:", [(d, round(s, 4)) for d, s in res],
-          "agrees:", all(abs(s - acc[d]) < 1e-12 for d, s in res) and len(res) == len(acc))
+    print("BM25Index.search:", [(d, round(s, 4)) for d, s in res])
+    # the class agrees with the step-by-step trace above, and both with the page's hand calculation
+    assert len(res) == len(acc) and all(abs(s - acc[d]) < 1e-12 for d, s in res)
+    r4 = lambda x: f"{x:.4f}"
+    assert [r4(idf[t]) for t in q] == ["0.3567", "0.3567", "0.6931"] and [len(post[t]) for t in q] == [3, 3, 2]
+    assert avgdl == 5.5 and r4(K[1]) == "1.2818" and r4(K[4]) == "0.9545"
+    assert r4(2.2 / (1 + K[1])) == "0.9641" and r4(2.2 / (1 + K[4])) == "1.1256"
+    assert [r4(2.2 * idf[t]) for t in q] == ["0.7847", "0.7847", "1.5249"] and r4(sum(2.2 * idf[t] for t in q)) == "3.0943"
+    assert {d: r4(v) for d, v in acc.items()} == {1: "1.3561", 2: "1.3561", 3: "0.3439", 4: "0.4015"}
+    assert r4(contribution(idf["arctic"], 1, K[1]) + contribution(idf["climat"], 1, K[1])) == "0.6878"
+    assert [d for d, _ in res] == [1, 2, 4, 3] and best == 1
     N = len(TOY)
     for t in q:
         n = len(post[t])
@@ -135,6 +144,26 @@ def toy_report():
         for d, c in post[t]:
             rsj[d] += contribution(w, c, K[d])
     print("scores with the original RSJ IDF:", {d: round(v, 4) for d, v in sorted(rsj.items(), key=lambda x: -x[1])})
+    assert f"{math.log(1.5 / 3.5):.4f}" == "-0.8473" and math.log(2.5 / 2.5) == 0
+    assert {d: f"{v:.4f}" for d, v in rsj.items()} == {1: "-1.6338", 2: "-1.6338", 3: "-0.8169", 4: "-0.9537"}
+
+    # rank_bm25 0.2.2, BM25Okapi (rank_bm25.py at that release), transcribed in plain Python: k1 = 1.5,
+    # b = 0.75, epsilon = 0.25; raw RSJ IDF; each negative IDF replaced by epsilon times the mean of the raw
+    # IDFs over the whole vocabulary (an IDF of exactly 0 is kept); (k1 + 1) in the numerator.
+    k1r, br, eps = 1.5, 0.75, 0.25
+    vocab_df = collections.Counter(t for d in TOY for t in set(TOY[d]))
+    raw = {t: math.log(N - n + 0.5) - math.log(n + 0.5) for t, n in vocab_df.items()}
+    mean_idf = sum(raw.values()) / len(raw)
+    floor = eps * mean_idf
+    rb_idf = {t: (floor if v < 0 else v) for t, v in raw.items()}
+    avg_r = sum(len(v) for v in TOY.values()) / N
+    rb = {d: sum(rb_idf[t] * TOY[d].count(t) * (k1r + 1) / (TOY[d].count(t) + k1r * (1 - br + br * len(TOY[d]) / avg_r))
+                 for t in q) for d in TOY}
+    print(f"rank_bm25 0.2.2 BM25Okapi: vocabulary {len(raw)}, mean raw IDF {mean_idf:.4f}, floor {floor:.4f}, "
+          f"IDF {({t: round(rb_idf[t], 4) for t in q})}, scores {({d: round(v, 4) for d, v in rb.items()})}")
+    assert len(raw) == 16 and f"{mean_idf:.4f}" == "0.5296" and f"{floor:.4f}" == "0.1324"
+    assert rb_idf["arctic"] == rb_idf["climat"] == floor and rb_idf["warm"] == 0
+    assert {d: f"{v:.4f}" for d, v in rb.items()} == {1: "0.2544", 2: "0.2544", 3: "0.1272", 4: "0.1509"}
 
 
 # ---------------------------------------------------------------- 2 and 3: Cranfield
@@ -166,6 +195,8 @@ def cranfield():
         accs.append(len(bm25_scores(queries[q])))
         posts.append(sum(len(postings[t]) for t in terms))
     accs_s = sorted(accs)
+    assert f"{sum(qlen)/len(qlen):.1f}" == "11.9" and f"{sum(posts)/len(posts):.0f}" == "2176"
+    assert f"{sum(accs)/len(accs):.0f}" == "969" and accs_s[len(accs)//2] == 1027 and max(accs) == 1359
     print(f"query terms (in vocabulary, repeats counted): mean {sum(qlen)/len(qlen):.2f}")
     print(f"accumulators per query: mean {sum(accs)/len(accs):.1f} median {accs_s[len(accs)//2]} "
           f"max {max(accs)} of {N}; postings per query mean {sum(posts)/len(posts):.1f}")
@@ -231,6 +262,9 @@ def cranfield():
           f"candidates mean {sum(cands)/len(cands):.1f}, fully scored mean {sum(full)/len(full):.1f} "
           f"(exhaustive {sum(accs)/len(accs):.1f}); fully scored = {100*sum(full)/sum(accs):.1f}% of exhaustive")
 
+    assert same == len(qids) == 225 and f"{sum(cands)/len(cands):.0f}" == "510" and f"{sum(full)/len(full):.0f}" == "89"
+    assert f"{100*sum(full)/sum(accs):.1f}" == "9.2"
+
     # grid
     k1s = [0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0]
     bs = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0]
@@ -255,6 +289,24 @@ def cranfield():
           "b=1 at k1=1.2", round(grid_map[k1s.index(1.2)][-1], 4))
     bestn = max((grid_ndcg[i][j], k1s[i], bs[j]) for i in range(len(k1s)) for j in range(len(bs)))
     print("best nDCG@10", round(bestn[0], 4), bestn[1:], "default", round(grid_ndcg[k1s.index(1.2)][bs.index(0.75)], 4))
+    # Every grid number the implementing-bm25 page prints (and the four the two-poisson-model page quotes)
+    r3 = lambda x: f"{x:.3f}"
+    at = lambda grid, k, bb: grid[k1s.index(k)][bs.index(bb)]
+    assert len(k1s) * len(bs) == 132 and len(k1s) * len(bs) * len(qids) == 29700
+    assert r3(at(grid_map, 1.2, 0.75)) == "0.307" and r3(best[0]) == "0.316" and best[1:] == (6.0, 0.75)
+    assert best[0] - at(grid_map, 1.2, 0.75) < 0.01
+    assert r3(grid_map[0][0]) == "0.225" and len({round(x, 12) for x in grid_map[0]}) == 1
+    assert r3(at(grid_map, 1.2, 0.0)) == "0.271" and r3(at(grid_map, 1.2, 1.0)) == "0.303"
+    assert f"{at(grid_map, 1.2, 0.75) - grid_map[0][bs.index(0.75)]:.2f}" == "0.08"   # what term frequency is worth
+    assert all(grid_map[i][j] > grid_map[0][j] for i in range(1, len(k1s)) for j in range(len(bs)))
+    plateau = [at(grid_map, k, bb) for k in k1s if 1.2 <= k <= 6 for bb in bs if 0.5 <= bb <= 0.9]
+    assert r3(min(plateau)) == "0.301" and r3(max(plateau)) == "0.316"
+    assert r3(at(grid_ndcg, 1.2, 0.75)) == "0.368" and r3(bestn[0]) == "0.380" and bestn[1:] == (6.0, 0.5)
+    assert [r3(at(grid_map, 0.3, 0.0)), r3(at(grid_map, 1.2, 0.0)), r3(at(grid_map, 0.3, 0.75)),
+            r3(at(grid_map, 1.2, 0.75))] == ["0.252", "0.271", "0.273", "0.307"]   # two-poisson-model
+    assert [f"{at(grid_map, k, bb):.4f}" for k, bb in ((0.3, 0.0), (1.2, 0.0), (0.3, 0.75), (1.2, 0.75))] == \
+        ["0.2517", "0.2706", "0.2727", "0.3066"]                                   # two-poisson-model
+    assert r3(at(grid_map, 6.0, 0.75)) == "0.316" and at(grid_map, 6.0, 0.75) > at(grid_map, 4.0, 0.75)  # still rising at k1 = 6
     out = Path(__file__).resolve().parent / "data"
     out.mkdir(exist_ok=True)
     (out / "bm25_grid.json").write_text(json.dumps(
@@ -355,6 +407,8 @@ if __name__ == "__main__":
     assert [f"{r[1]:.1f}" for r in rows] == ["127.2", "253.2", "492.7", "969.3"]
     assert [f"{r[2]:.1f}" for r in rows] == ["44.6", "56.8", "69.5", "89.2"]
     assert [f"{r[3]:.1f}" for r in rows] == ["35.1", "22.4", "14.1", "9.2"]
+    steps = [rows[i + 1][2] - rows[i][2] for i in range(3)]          # completed scores added per doubling
+    assert 12 <= min(steps) and max(steps) <= 20, steps
 
     # --- the single-field case of this site's term score (app/search.py, SearchIndex._bm25f) ---
     def site_term_score(idf, tf_by_field, len_by_field, avg_by_field, weights, b, k1=1.2):
@@ -401,6 +455,9 @@ if __name__ == "__main__":
             scored.append((d, round(bound, 4), round(s, 4)))
             theta = max(theta, s)
         print(f"2. {kind} bounds {({t: round(v, 4) for t, v in ub.items()})}: scored {scored}, skipped {skipped}")
+        want = ({"seabird": "1.5249", "climat": "0.7847"} if kind == "loose" else {"seabird": "0.7802", "climat": "0.3439"})
+        assert {t: f"{v:.4f}" for t, v in ub.items()} == want
+        assert f"{sum(ub.values()):.4f}" == ("2.3096" if kind == "loose" else "1.1241")
         assert [x[0] for x in scored] == ([1, 2, 4] if kind == "loose" else [1, 2])
         assert [x[0] for x in skipped] == ([3] if kind == "loose" else [3, 4])
     # 3. saturation in document 1: the frequency factor for tf = 1, 2, 3, 10
@@ -408,6 +465,8 @@ if __name__ == "__main__":
     print("3. frequency factor in a 6-token document:", {tf: round(v, 4) for tf, v in fac.items()},
           "share of 2.2:", {tf: round(v / 2.2, 3) for tf, v in fac.items()})
     assert close(fac[1], 0.9641) and close(fac[2], 1.3407) and close(fac[3], 1.5414) and close(fac[10], 1.9500)
+    assert [f"{100 * fac[tf] / 2.2:.1f}" for tf in (1, 2, 3, 10)] == ["43.8", "60.9", "70.1", "88.6"]
+    assert f"{100 * fac[1] / 2.2:.0f}" == "44" and f"{100 * (fac[2] - fac[1]) / 2.2:.0f}" == "17"
     # 4. a fifth document changes every stored number
     toy5 = dict(TOY)
     toy5[5] = analyze("Arctic climate report")
@@ -426,3 +485,5 @@ if __name__ == "__main__":
     assert close(2.2 / (1 + K5[1]), 0.9244) and close(2.2 / (1 + K5[4]), 1.0891) and close(2.2 / (1 + K5[5]), 1.1957)
     assert close(idf5["climat"], 0.2877) and sorted(sc5, key=lambda d_: (-sc5[d_], d_)) == [1, 2, 5, 4, 3]
     assert close(ref[1], 1.3725) and close(ref[3], 0.3480) and close(ref[4], 0.3853) and close(ref[1] / 2.2, 0.6238)
+    assert close(ref[2], 1.3725) and f"{ref[3] / 2.2:.4f}" == "0.1582" and f"{ref[4] / 2.2:.4f}" == "0.1752"
+    print("bm25_impl.py: all asserts passed")
