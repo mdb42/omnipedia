@@ -1,4 +1,4 @@
-"""Further Reuters-21578 experiments for the Text Classification articles (enrichment pass).
+"""Further Reuters-21578 experiments for the text classification pages.
 
 Same documents, text processing and classifiers as reuters_nb.py, recomputed with sparse
 matrices so that many settings can be swept quickly. The script first checks that it
@@ -12,7 +12,9 @@ multinomial and Bernoulli NB; the 2x2 tables of a few grain terms; MI against ch
 every term of grain; the smoothing constant alpha on a development split; calibration of NB's
 posteriors; the largest linear weights for grain; a precision-recall trade-off by threshold;
 a single-label multiclass confusion matrix; a hand-written rule for grain; 10-fold
-cross-validation on the training set.
+cross-validation on the training set. At the end, asserts for every number the text classification pages take
+from these results (as the pages round them), and the test stories that copy a training story exactly or as a bag
+of terms.
 """
 import collections
 import json
@@ -512,3 +514,272 @@ assert macro > f and [int(RP["stats"]["sizes"][c][1]) for c in small] == [117, 8
 assert pc_["trade"] == [104, 170, 13] and rp_close((3019 - 183) / 3019, 0.939) and rp_close((3019 - 117) / 3019, 0.961)
 assert rp_close(208 / 391, 0.532) and rp_close(rp_prf(104, 170, 13)[2], 208 / 391, 1e-12)
 print("reference pass: all checks passed")
+
+print('\n== Page numbers (Dec 2026)')
+# Every number the five text classification pages take from the results above, compared as the pages print it:
+# rounded from the unrounded value (never from a rounded intermediate). Pages: text-classification-problem (TCP),
+# naive-bayes (NB), bernoulli-naive-bayes (BNB), feature-selection (FS), classification-evaluation (CE).
+
+
+def close_(x, y, tol=1e-12):
+    return abs(x - y) < tol
+
+
+def r(x, nd=3):
+    """x rounded to nd decimals, as the pages print it."""
+    return float(f"{x:.{nd}f}")
+
+
+# ---------- the collection (TCP, NB, CE) ----------
+from reuters_nb import STOP
+assert len(train_ids) == 7769 and len(test_ids) == 3019 and len(train_ids) + len(test_ids) == 10788 and N + 1 == 7770
+assert len(reuters.categories()) == 90 and len(set().union(*labels.values())) == 90 and 90 * 2 == 180
+assert len(STOP) == 34 and "said" in STOP and Vn == 18135
+assert np.median(lens) == 58 and np.median([len(set(tokens[f])) for f in train_ids]) == 38 and r(np.mean(lens), 1) == 87.5
+assert 18135 - 38 == 18097 and round(18097, -2) == 18100
+assert max(nlab) == 15 and min(k for k in nlab if k >= 3) == 3 and r(9160 / 10788 * 100, 1) == 84.9
+sizes = {c: (int(Ytr[c].sum()), int(Yte[c].sum())) for c in TOP10}
+assert sizes["earn"] == (2877, 1087) and sizes["acq"][1] == 719 and sizes["corn"] == (181, 56) and sizes["trade"] == (368, 117)
+assert sizes["grain"] == (433, 149) and N - 433 == 7336 and round(2877 / 181) == 16 and r(2877 / 181, 1) == 15.9
+assert max(TOP10, key=lambda c: sizes[c][1]) == "earn" and max(TOP10, key=lambda c: sizes[c][0]) == "earn"
+assert min(TOP10, key=lambda c: sizes[c][0]) == "corn"
+g_all = [f for f in train_ids + test_ids if "grain" in labels[f]]
+assert len(g_all) == 582 and sum(not (labels[f] & {"wheat", "corn"}) for f in g_all) == 146
+# only earn and acq hold 10 percent or more of the test stories (CE)
+assert [c for c in TOP10 if sizes[c][1] / 3019 >= 0.10] == ["earn", "acq"]
+print(f"collection: {N} training and {len(test_ids)} test stories, {Vn} terms, 90 categories, stop list of {len(STOP)}")
+
+# ---------- per-category results, multinomial NB, all terms (NB, CE, TCP) ----------
+order_ce = ["earn", "acq", "crude", "money-fx", "grain", "interest", "trade", "ship", "wheat", "corn"]
+assert sorted(TOP10, key=lambda c: -sizes[c][1]) == order_ce
+assert [(sizes[c][1], *full[c][:3], r(full[c][3]), r(full[c][4]), r(full[c][5])) for c in order_ce] == [
+    (1087, 1051, 79, 36, 0.930, 0.967, 0.948), (719, 700, 50, 19, 0.933, 0.974, 0.953),
+    (189, 180, 71, 9, 0.717, 0.952, 0.818), (179, 176, 146, 3, 0.547, 0.983, 0.703),
+    (149, 142, 109, 7, 0.566, 0.953, 0.710), (131, 120, 89, 11, 0.574, 0.916, 0.706),
+    (117, 104, 170, 13, 0.380, 0.889, 0.532), (89, 75, 32, 14, 0.701, 0.843, 0.765),
+    (71, 65, 87, 6, 0.428, 0.915, 0.583), (56, 48, 90, 8, 0.348, 0.857, 0.495)]
+assert (TP, FP, FN) == (2661, 923, 126) and TP + FN == 2787 == sum(sizes[c][1] for c in TOP10)
+assert r(mP) == 0.742 and r(mR) == 0.955 and r(mi_) == 0.835 and r(ma_) == 0.721
+assert r(MP) == 0.612 and r(MR) == 0.925 and r(2 * MP * MR / (MP + MR)) == 0.737
+assert sizes["earn"][1] + sizes["acq"][1] == 1806 and round(1806 / 2787 * 100) == 65
+assert min(full[c][4] for c in TOP10) > 0.84 and r(min(full[c][4] for c in TOP10)) == 0.843
+assert {c for c in TOP10 if full[c][3] < 0.6} == {"money-fx", "grain", "interest", "trade", "wheat", "corn"}
+assert min(TOP10, key=lambda c: full[c][3]) == "corn" and r(full["corn"][3], 2) == 0.35 and full["corn"][0] + full["corn"][1] == 138
+assert set(sorted(TOP10, key=lambda c: full[c][5])[:3]) >= {"wheat", "corn"}
+accs = {c: (full[c][0] + TN[c]) / 3019 for c in TOP10}
+assert r(min(accs.values())) == 0.939 and r(max(accs.values())) == 0.985 and min(accs, key=accs.get) == "trade"
+assert r(min(full[c][5] for c in TOP10)) == 0.495 and r(max(full[c][5] for c in TOP10)) == 0.953
+assert r(accs["corn"]) == 0.968 and TN["corn"] == 2873 and r(2963 / 3019) == 0.981 and r(2963 / 3019, 2) == 0.98
+assert full["grain"][0] + full["grain"][1] == 251 and r(109 / 2870 * 100, 1) == 3.8
+print("per-category table, micro and macro averages: as on the pages")
+
+# ---------- the three-word rule and the grain classifier (TCP) ----------
+assert tuple(OUT["rule_test"][:3]) == (119, 14, 30) and r(OUT["rule_test"][5]) == 0.844 and r(OUT["rule_test"][4]) == 0.799
+assert len(missed) == 30 and (mc["rice"], mc["maiz"], mc["barlei"]) == (14, 9, 5)
+any_grain = sum(bool({"rice", "maiz", "barlei"} & set(tokens[f])) for f in missed)
+print(f"rule misses {len(missed)}; naming rice, maize or barley: {any_grain}")
+assert any_grain == 26 and any_grain > len(missed) / 2
+w_g, b_g = mult_weights(Xtr, Ytr["grain"], ALL)
+assert [r(w_g[idx[t]], 2) for t in ("maiz", "barlei", "rice")] == [5.26, 5.15, 4.81]
+assert r(OUT["pr"]["grain"]["best"][0], 1) == 20.4
+assert [r(x) for x in OUT["pr"]["grain"]["dev"]] == [0.751, 0.872, 0.807]
+
+# ---------- the weights of grain (NB) ----------
+pc_g = np.asarray(Xtr[Ytr["grain"]].sum(0)).ravel(); nc_g = np.asarray(Xtr[~Ytr["grain"]].sum(0)).ravel()
+wt = lambda t: w_g[idx[t]]
+cnt = lambda t: (int(pc_g[idx[t]]), int(nc_g[idx[t]]))
+assert r(wt("wheat")) == 5.923 and cnt("wheat") == (781, 19) and r(wt("durum"), 2) == 5.35
+assert r(wt("rice"), 2) == 4.81 and cnt("rice") == (102, 7) and cnt("maiz") == (161, 7) and cnt("barlei") == (107, 5)
+assert [cnt(t) for t in ("enrol", "gao", "cert", "awb", "iwc")] == [(33, 0), (24, 0), (23, 0), (22, 0), (20, 0)]
+assert vocab[int(np.argmax(w_g))] == "feedgrain" and r(wt("feedgrain"), 2) == 6.19 and cnt("feedgrain") == (50, 0)
+assert int(pc_g.sum()) == 49744 and int(nc_g.sum()) == 630274
+assert 630274 + 18135 == 648409 and 49744 + 18135 == 67879 and r(math.log(648409 / 67879)) == 2.257
+assert r(math.log(51) + math.log(648409 / 67879)) == 6.189 and r(wt("feedgrain")) == 6.189
+only_g = np.flatnonzero((nc_g == 0) & (pc_g > 0))
+assert np.allclose(w_g[only_g], np.log(pc_g[only_g] + 1) + math.log(648409 / 67879), atol=1e-9)
+assert r(wt("shr"), 2) == -5.85 and cnt("shr") == (0, 3322)
+assert [vocab[i] for i in np.argsort(w_g)[:4]] == ["shr", "qtr", "rev", "dividend"]
+assert r(b_g) == -2.830 and close_(b_g, math.log(433 / 7336)) and r(-b_g, 1) == 2.8 and r(b_g + wt("wheat")) == 3.093
+print(f"grain: bias {b_g:.3f}, wheat {wt('wheat'):.3f}, feedgrain {wt('feedgrain'):.3f}, shr {wt('shr'):.3f}")
+
+# ---------- the smoothing constant (NB) ----------
+assert len(dv_rows) == N // 5 == 1553 and len(tr_rows) == N - 1553 and ALPHAS[0] == 0.001 and ALPHAS[-1] == 30
+dev_mi = {a: dv[0] for a, dv, te in alpha_res}; dev_ma = {a: dv[1] for a, dv, te in alpha_res}
+tst_mi = {a: te[0] for a, dv, te in alpha_res}; tst_ma = {a: te[1] for a, dv, te in alpha_res}
+assert max(dev_mi, key=dev_mi.get) == 3.0 and r(dev_mi[3.0]) == 0.862
+assert max(dev_ma, key=dev_ma.get) == 1.0 and r(dev_ma[1.0]) == 0.748 and r(dev_ma[3.0]) == 0.745
+assert r(dev_ma[10.0]) == 0.351 and all(dev_mi[a] < dev_mi[3.0] - 0.1 and dev_ma[a] < 0.4 for a in (10.0, 30.0))
+below1 = [a for a in ALPHAS if a < 1]
+assert r(min(dev_mi[a] for a in below1)) == 0.780 and r(max(dev_mi[a] for a in below1)) == 0.810
+assert all(dev_mi[a] < dev_mi[1.0] and dev_ma[a] < dev_ma[1.0] for a in below1)
+assert max(tst_mi, key=tst_mi.get) == 3.0 and r(tst_mi[3.0]) == 0.874 and r(tst_ma[3.0]) == 0.731
+assert sorted(ALPHAS, key=lambda a: -tst_ma[a])[:2] == [3.0, 1.0] and r(tst_mi[1.0]) == 0.835
+assert 10 * 18135 == 181350 and r(181350 / 49744, 1) == 3.6 and 181350 < 630274 / 3
+
+# ---------- calibration (BNB, CE) ----------
+assert len(post) == 10 * 3019 == 30190 and r(extreme * 100, 1) == 96.5
+cal = [(n_, obs, pred) for lo, hi, n_, obs, pred in calib]       # the eight groups, lowest probabilities first
+assert [(c_[0], r(c_[1])) for c_ in cal] == [(25053, 0.002), (886, 0.029), (487, 0.053), (180, 0.078),
+                                             (160, 0.125), (244, 0.205), (314, 0.449), (2866, 0.855)]
+obs_ = [c_[1] for c_ in cal]
+assert all(a_ < b_ for a_, b_ in zip(obs_, obs_[1:]))            # rises at every step across the eight groups
+assert calib[1][:2] == (1e-6, 1e-3) and r(cal[1][2], 4) == 0.0001 and r(cal[1][1] * 100, 1) == 2.9
+assert r(cal[4][1] * 100, 1) == 12.5 and r(cal[5][1] * 100, 1) == 20.5 and round(cal[5][1] * 100) == 20
+assert r(cal[6][1] * 100, 1) == 44.9 and round(cal[6][1] * 100) == 45 and r(cal[7][1] * 100, 1) == 85.5
+
+# ---------- thresholds (CE, BNB, TCP) ----------
+pr_ = OUT["pr"]
+assert [r(x) for x in pr_["grain"]["default"]] == [0.566, 0.953, 0.710] and r(pr_["grain"]["dev_th"], 1) == 17.7
+assert [r(x, 2) for x in pr_["grain"]["default"][:2]] == [0.57, 0.95] and [r(x, 2) for x in pr_["grain"]["dev"][:2]] == [0.75, 0.87]
+assert r(pr_["grain"]["best"][3]) == 0.808 and r(pr_["grain"]["ap"]) == 0.833 and r(pr_["grain"]["dev"][2] - pr_["grain"]["default"][2], 1) == 0.1
+assert [(c, r(pr_[c]["default"][2]), r(pr_[c]["dev_th"], 1), r(pr_[c]["dev"][2]), r(pr_[c]["best"][3]))
+        for c in ("grain", "wheat", "corn", "trade")] == [
+    ("grain", 0.710, 17.7, 0.807, 0.808), ("wheat", 0.583, 7.1, 0.659, 0.691),
+    ("corn", 0.495, 8.4, 0.570, 0.582), ("trade", 0.532, 27.9, 0.594, 0.607)]
+assert all(pr_[c]["dev"][2] > pr_[c]["default"][2] for c in ("grain", "wheat", "corn", "trade"))
+ths = [pr_[c]["dev_th"] for c in ("grain", "wheat", "corn", "trade")]
+assert round(min(ths)) == 7 and round(max(ths)) == 28
+assert 1 / (1 + math.exp(-min(ths))) >= 0.999 and 1 / (1 + math.exp(max(ths))) < 1e-12
+
+# ---------- one-of classification (CE) ----------
+assert (len(rows_tr), len(rows_te)) == (5501, 2190) and r(acc) == 0.952 and r(maj) == 0.495
+assert R8[int(np.bincount(yte8).argmax())] == "earn" and r(np.mean([x[4] for x in pcs])) == 0.852
+assert CM.tolist() == [[687, 0, 5, 0, 0, 1, 0, 3], [3, 112, 1, 0, 1, 0, 0, 4], [20, 1, 1056, 0, 1, 3, 0, 2],
+                       [0, 2, 0, 7, 0, 0, 0, 1], [0, 0, 0, 0, 48, 28, 0, 5], [0, 0, 1, 0, 1, 81, 0, 4],
+                       [3, 6, 0, 0, 0, 0, 21, 6], [0, 1, 1, 0, 0, 1, 0, 73]]
+off = CM - np.diag(np.diag(CM))
+assert tuple(np.unravel_index(off.argmax(), off.shape)) == (R8.index("interest"), R8.index("money-fx")) and off.max() == 28
+per8 = {x[0]: x for x in pcs}
+assert per8["interest"][1] == 81 and r(per8["interest"][3]) == 0.593 and per8["ship"][1] == 36 and r(per8["ship"][3]) == 0.583
+assert per8["grain"][1] == 10 and r(per8["grain"][4]) == 0.824 and CM[R8.index("grain")].sum() - CM[3, 3] + CM[:, 3].sum() - CM[3, 3] == 3
+
+# ---------- cross-validation (CE) ----------
+assert [r(x) for x in (cva[:, 0].mean(), cva[:, 0].min(), cva[:, 0].max())] == [0.822, 0.812, 0.836]
+assert [r(x) for x in (cva[:, 1].mean(), cva[:, 1].min(), cva[:, 1].max())] == [0.719, 0.684, 0.743]
+assert r(cva[:, 0].max() - cva[:, 0].min()) == 0.024 and r(cva[:, 1].max() - cva[:, 1].min()) == 0.059
+assert cva[:, 0].min() <= mi_ <= cva[:, 0].max() and cva[:, 1].min() <= ma_ <= cva[:, 1].max()
+assert {len(f_) for f_ in folds} == {776, 777} and round(7769 / 10) == 777 and round(181 / 10) == 18
+
+# ---------- selection curves (FS, BNB) ----------
+C_ = {m: [(r(a_), r(b_)) for a_, b_ in curves[m]] for m in curves}
+assert KS == [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+assert C_["mult-mi"] == [(0.781, 0.686), (0.741, 0.627), (0.680, 0.557), (0.676, 0.548), (0.693, 0.560), (0.710, 0.576),
+                         (0.735, 0.602), (0.759, 0.625), (0.779, 0.650), (0.802, 0.681)]
+assert C_["mult-chi2"] == [(0.787, 0.638), (0.806, 0.694), (0.798, 0.716), (0.746, 0.651), (0.706, 0.589), (0.711, 0.576),
+                           (0.723, 0.587), (0.751, 0.619), (0.781, 0.654), (0.803, 0.682)]
+assert C_["mult-freq"] == [(0.742, 0.652), (0.769, 0.672), (0.771, 0.659), (0.776, 0.666), (0.787, 0.674), (0.792, 0.668),
+                           (0.778, 0.649), (0.788, 0.662), (0.807, 0.686), (0.821, 0.702)]
+assert C_["mult-mi+"] == [(0.744, 0.635), (0.780, 0.717), (0.820, 0.759), (0.822, 0.747), (0.806, 0.723), (0.798, 0.707),
+                          (0.788, 0.695), (0.786, 0.696), (0.799, 0.705), (0.834, 0.724)]
+assert C_["bern-mi"] == [(0.800, 0.713), (0.802, 0.701), (0.789, 0.679), (0.765, 0.643), (0.729, 0.598), (0.673, 0.536),
+                         (0.664, 0.530), (0.656, 0.513), (0.629, 0.468), (0.629, 0.431)]
+assert C_["bern-chi2"] == [(0.817, 0.729), (0.816, 0.722), (0.808, 0.704), (0.792, 0.685), (0.759, 0.649), (0.697, 0.581),
+                           (0.663, 0.532), (0.644, 0.499), (0.622, 0.462), (0.627, 0.429)]
+assert [r(x) for x in bern_all] == [0.648, 0.396] and Vn == 18135
+cv_ = {m: np.array(curves[m]) for m in curves}
+K = {k: i for i, k in enumerate(KS)}
+# no set chosen by MI, chi2 or frequency beat all terms, on either average (FS)
+assert all((cv_[m][:, 0] < mi_).all() and (cv_[m][:, 1] < ma_).all() for m in ("mult-mi", "mult-chi2", "mult-freq"))
+assert KS[int(cv_["mult-mi"][:, 0].argmin())] == 100 and KS[int(cv_["mult-mi"][:, 1].argmin())] == 100
+assert KS[int(cv_["mult-chi2"][:, 0].argmax())] == 20 and KS[int(cv_["mult-chi2"][:, 1].argmax())] == 50 and C_["mult-chi2"][2][1] == 0.716
+assert KS[int(cv_["mult-chi2"][:, 0].argmin())] == 200 and KS[int(cv_["mult-chi2"][:, 1].argmin())] == 500
+assert all(cv_["mult-freq"][K[k], j] > max(cv_["mult-mi"][K[k], j], cv_["mult-chi2"][K[k], j])
+           for k in (100, 200, 500, 1000, 2000, 5000, 10000) for j in (0, 1))
+# MI peaks at 10 before its dip; chi2 at 20-50; MI below chi2 on micro-F1 from 20 to 500 (FS)
+assert cv_["mult-mi"][0, 0] > cv_["mult-mi"][1, 0] and cv_["mult-mi"][0, 1] > cv_["mult-mi"][1, 1]
+assert all(cv_["mult-mi"][K[k], 0] < cv_["mult-chi2"][K[k], 0] for k in (20, 50, 100, 200, 500))
+# positive terms only: above MI from 20 to 10,000 on both averages, below at 10; micro below all terms everywhere (FS)
+assert all((cv_["mult-mi+"][i] > cv_["mult-mi"][i]).all() for i in range(1, 10)) and (cv_["mult-mi+"][0] < cv_["mult-mi"][0]).all()
+assert (cv_["mult-mi+"][:, 0] < mi_).all() and cv_["mult-mi+"][K[50], 1] > ma_
+# chi2 at 50 against all terms: 0.006 below on macro, 0.037 on micro, with 0.3 percent of the vocabulary (FS)
+assert r(ma_ - cv_["mult-chi2"][K[50], 1]) == 0.006 and r(mi_ - cv_["mult-chi2"][K[50], 0]) == 0.037 and r(50 / 18135 * 100, 1) == 0.3
+# Bernoulli (BNB, FS): best with 10 to 20 terms; macro falls at every step after 10; above the multinomial model with
+# the same MI features from 10 to 200 on both averages; the full multinomial model above every Bernoulli micro-F1
+assert KS[int(cv_["bern-mi"][:, 0].argmax())] == 20 and KS[int(cv_["bern-mi"][:, 1].argmax())] == 10
+bm_ma = list(cv_["bern-mi"][:, 1]) + [bern_all[1]]
+assert all(a_ > b_ for a_, b_ in zip(bm_ma, bm_ma[1:]))
+assert all((cv_["bern-mi"][K[k]] > cv_["mult-mi"][K[k]]).all() for k in (10, 20, 50, 100, 200))
+assert not (cv_["bern-mi"][K[500]] > cv_["mult-mi"][K[500]]).all()
+assert mi_ > max(cv_["bern-mi"][:, 0].max(), cv_["bern-chi2"][:, 0].max(), bern_all[0])
+assert (cv_["mult-mi"] < [mi_, ma_]).all() and r(cv_["mult-mi"][0, 0]) == 0.781
+assert (int(cv_["bern-chi2"][:, 0].argmax()), int(cv_["bern-chi2"][:, 1].argmax())) == (0, 0)
+assert cv_["bern-chi2"][0, 1] > ma_ and cv_["bern-chi2"][0, 0] < mi_
+# selection helped the Bernoulli model more than any measure helped the multinomial model (FS)
+bern_gain = cv_["bern-mi"].max(0) - np.array(bern_all)
+mult_gain = max(cv_[m].max(0)[j] - [mi_, ma_][j] for m in ("mult-mi", "mult-chi2", "mult-freq", "mult-mi+") for j in (0, 1))
+assert bern_gain.min() > 0.15 and mult_gain < 0.04
+# negatively associated terms among the top 50 by MI (FS)
+assert neg50["earn"] == 29 and neg50["acq"] == 15 and {min(neg50[c] for c in TOP10 if c not in ("earn", "acq")),
+                                                          max(neg50[c] for c in TOP10 if c not in ("earn", "acq"))} == {6, 12}
+# positively associated terms per category: more than 2,000 everywhere; fewer than 5,000 for 9 categories (FS)
+npos = {}
+for c in TOP10:
+    N11_, N10_, N01_, N00_ = (a.astype(float) for a in table(c))
+    npos[c] = int((N11_ * N00_ > N10_ * N01_).sum())
+print("positively associated terms per category:", npos)
+assert min(npos.values()) == 2036 and max(npos.values()) == 6462 and min(npos.values()) > 2000
+assert sum(v < 5000 for v in npos.values()) == 9 and max(npos.values()) < 10000
+
+# ---------- the grain tables, rankings and top-ten lists (FS) ----------
+gc = cells
+assert [gc["wheat"][k] for k in ("N11", "N10", "N01", "N00")] == [227, 16, 206, 7320] and r(gc["wheat"]["mi"], 5) == 0.12395
+assert r(gc["wheat"]["chi2"], 1) == 3677.9 and (gc["wheat"]["rank_mi"], gc["wheat"]["rank_chi2"]) == (1, 1)
+assert r(gc["wheat"]["expected_11_10_01_00"][0], 1) == 13.5 and r(433 / 7769 * 100, 1) == 5.6
+assert [gc["lt"][k] for k in ("N11", "N10", "N01", "N00")] == [2, 4316, 431, 3020] and r(gc["lt"]["mi"], 5) == 0.06573
+assert (gc["lt"]["rank_mi"], gc["lt"]["rank_chi2"]) == (4, 13) and r(gc["lt"]["chi2"], 1) == 564.3
+assert [r(x, 5) for x in gc["lt"]["mi_cells_11_01_10_00"][1:3]] == [0.06458, 0.04559]
+assert r(gc["lt"]["mi_cells_11_01_10_00"][0] + gc["lt"]["mi_cells_11_01_10_00"][3], 5) == -0.04443
+assert [gc["from"][k] for k in ("N11", "N10", "N01", "N00")] == [210, 2782, 223, 4554] and r(gc["from"]["mi"], 5) == 0.00175
+assert (gc["from"]["rank_mi"], gc["from"]["rank_chi2"]) == (340, 605) and r(gc["from"]["chi2"], 1) == 19.3
+assert r(gc["from"]["expected_11_10_01_00"][0], 1) == 166.8
+top10 = {m: {vocab[i] for i in np.lexsort((order_alpha, -TERM_SCORES[("grain", m)]))[:10]} for m in ("mi", "chi2", "freq")}
+print("grain top ten:", {m: sorted(s_) for m, s_ in top10.items()})
+assert top10["mi"] == {"agricultur", "corn", "crop", "depart", "export", "grain", "lt", "tonn", "usda", "wheat"}
+assert top10["chi2"] == {"agricultur", "barlei", "corn", "crop", "farmer", "grain", "maiz", "tonn", "usda", "wheat"}
+assert top10["freq"] == {"agricultur", "corn", "export", "from", "grain", "ha", "mln", "tonn", "wheat", "year"}
+fq = TERM_SCORES[("grain", "freq")]
+assert sorted(fq, reverse=True)[9] > sorted(fq, reverse=True)[10]          # no tie at the tenth place
+print(f"median df of the top 50: MI {np.median(df[top50mi]):.1f}, chi2 {np.median(df[top50x2]):.1f};"
+      f" smallest df in the chi2 top 100: {int(df[x2top100].min())}")
+assert np.median(df[top50mi]) == 178.5 and np.median(df[top50x2]) == 63 and int((top50mi & top50x2).sum()) == 37
+assert int(df[x2top100].min()) == 6 and int(df[np.flatnonzero(top_mask(mi_g, 1))[0]]) == 243
+assert int(df[idx["lt"]]) == 4318 and df[idx["lt"]] > N / 2
+
+# ---------- exact and bag-of-terms copies between the test and training stories (TCP, Problem 4) ----------
+raw_tr = {}
+for f in train_ids:
+    raw_tr.setdefault(reuters.raw(f), []).append(f)
+exact = {f: raw_tr[reuters.raw(f)] for f in test_ids if reuters.raw(f) in raw_tr}
+dup_groups = [v for v in raw_tr.values() if len(v) > 1]
+conflicting = [v for v in dup_groups if len({"grain" in labels[x] for x in v}) > 1]
+bag_tr = {}
+for f in train_ids:
+    bag_tr.setdefault(tuple(sorted(collections.Counter(tokens[f]).items())), []).append(f)
+bagm = {f: bag_tr[k] for f in test_ids for k in [tuple(sorted(collections.Counter(tokens[f]).items()))] if k in bag_tr}
+bag_grain = {f: t for f, t in bagm.items() if "grain" in labels[f]}
+all_grain_twins = [f for f, t in bag_grain.items() if all("grain" in labels[x] for x in t)]
+print(f"test stories with an exact training copy: {len(exact)} ({sum('grain' in labels[f] for f in exact)} about grain): "
+      f"{sorted((f, v) for f, v in exact.items())}")
+print(f"training texts held by more than one story: {len(dup_groups)}, with conflicting grain labels: {len(conflicting)}")
+print(f"test stories whose bag of terms matches a training story: {len(bagm)}; about grain {len(bag_grain)},"
+      f" {len(all_grain_twins)} of them with twins all labeled grain")
+assert len(exact) == 3 and sum("grain" in labels[f] for f in exact) == 0 and len(conflicting) == 0
+assert sorted((f, v) for f, v in exact.items()) == [("test/14913", ["training/14779"]), ("test/14931", ["training/14770"]),
+                                                    ("test/19689", ["training/14150"])]
+assert len(bagm) == 31 and len(bag_grain) == 9 and len(all_grain_twins) == 8
+assert "test/16624" in bag_grain and "training/6236" in bag_grain["test/16624"] and "grain" in labels["training/6236"]
+assert reuters.raw("test/16624") != reuters.raw("training/6236")
+assert " ".join(reuters.raw("test/16624").split()) == " ".join(reuters.raw("training/6236").split())
+assert sizes["grain"][1] == 149 and 3019 - 149 == 2870 and r(2870 / 3019) == 0.951
+# ---------- the worked problems' printed intermediates (TCP, CE) ----------
+assert [r(x) for x in OUT["rule_test"][3:]] == [0.895, 0.799, 0.844] and [r(x) for x in OUT["rule_training"][3:]] == [0.837, 0.891, 0.864]
+assert r(119 / 133, 4) == 0.8947 and r(119 / 149, 4) == 0.7987 and OUT["rule_training"][0] == 386
+assert (r(280 / 582), r(280 / 283), 2 * 280, 582 + 283, r(560 / 865)) == (0.481, 0.989, 560, 865, 0.647)
+assert (r(235 / 582), r(235 / 237), 2 * 235, 582 + 237, r(470 / 819)) == (0.404, 0.992, 470, 819, 0.574)
+assert (r(130 / 149, 4), r(130 / 173, 4), r(129 / 149), r(131 / 149), r(130 / 172), r(130 / 174)) == (0.8725, 0.7514, 0.866, 0.879, 0.756, 0.747)
+assert r(100 / 120, 2) == 0.83 and (0.5 + 0.9) / 2 == 0.7                  # the textbook's two-class example (CE)
+assert calib[6][:2] == (1 - 1e-3, 1 - 1e-6) and r(1 - 1e-6, 6) == 0.999999 and r(100 * (1 - 1e-3), 1) == 99.9
+# the grain tables as FS prints them
+assert r(gc["wheat"]["mi"]) == 0.124 and gc["wheat"]["N01"] + gc["wheat"]["N00"] == 7526 and gc["lt"]["N01"] + gc["lt"]["N00"] == 3451
+assert r(gc["lt"]["N01"] / gc["lt"]["expected_11_10_01_00"][2], 2) == 2.24 and f"{np.median(df[top50mi]):.0f}" == "178"
+print("page numbers: all checks passed")

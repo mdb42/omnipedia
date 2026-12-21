@@ -292,6 +292,112 @@ if __name__ == "__main__":
     d.mkdir(exist_ok=True)
     (d / "ltr.json").write_text(json.dumps(res, indent=0), encoding="utf-8")
 
+    # 6. Checks of every number the article takes from this run, rounded as the article prints them and compared
+    #    with unrounded values (added December 2026, after ltr.json is written, so the file is unchanged).
+    print("\n== Checks of the article's numbers")
+    NCHK = [0]
+
+    def check(cond, what):
+        assert cond, what
+        NCHK[0] += 1
+
+    fx = lambda x, n=3: f"{x:.{n}f}"
+    sx = lambda x, n=2: f"{x:+.{n}f}"
+    # candidates
+    nq_none = sum(1 for q in qids if data[q]["y"].max() == 0)
+    check(nrel == 1114 and allrel == 1612 and fx(nrel / allrel) == "0.691" and round(100 * nrel / allrel) == 69, "candidates")
+    check(nq_none == 7 and len(qids) == 225, "queries with no relevant candidate")
+    bmap, bndcg = mean(list(base.values())), mean(list(basen.values()))
+    check(fx(bmap) == "0.307" and fx(bndcg) == "0.368", "BM25 MAP and nDCG@10")
+    # single features, unrounded
+    single_u = {}
+    for k, name in enumerate(FEATURES):
+        w1 = np.zeros(len(FEATURES)); w1[k] = 1
+        m1 = mean([ap(rerank(data, q, w1), qrels[q]) for q in qids])
+        m2 = mean([ap(rerank(data, q, -w1), qrels[q]) for q in qids])
+        single_u[name] = (max(m1, m2), m1 >= m2)
+    exp_single = {"BM25": "0.307", "proximity": "0.299", "TF-IDF": "0.294", "QL (Dirichlet)": "0.287",
+                  "title BM25": "0.277", "BIM": "0.229", "coverage": "0.228", "log length": "0.101"}
+    for name, v in exp_single.items():
+        check(fx(single_u[name][0]) == v, f"single feature {name}")
+    check(single_u["log length"][1] is False and all(single_u[n][1] for n in FEATURES if n != "log length"),
+          "directions: length shortest first, the others descending")
+    order = sorted(FEATURES, key=lambda n: -single_u[n][0])
+    check(order.index("QL (Dirichlet)") == 3, "query likelihood ranks better than all but three features")
+    # learned rankers: medians and IQRs over the 30 fold assignments
+    check(all(len(runs[m]) == 30 for m in methods), "30 fold assignments")
+    exp = {"pointwise": ("0.314", "0.313", "0.314", "0.385", "0.384", "0.385", "0.26", 130, 78),
+           "ranknet": ("0.314", "0.313", "0.315", "0.384", "0.383", "0.384", "0.49", 126, 84),
+           "lambdarank": ("0.314", "0.314", "0.315", "0.382", "0.382", "0.384", "0.14", 128, 79),
+           "listnet": ("0.315", "0.315", "0.316", "0.385", "0.384", "0.386", "0.16", 130, 77)}
+    med, nmedd, iqr = {}, {}, {}
+    for m in methods:
+        q1, mm, q3 = np.percentile([x for x, _ in runs[m]], [25, 50, 75])
+        n1, nm, n3 = np.percentile([x for _, x in runs[m]], [25, 50, 75])
+        med[m], nmedd[m], iqr[m] = mm, nm, (n1, n3)
+        A_ = [base[q] for q in qids]; B_ = [per0[m][q][0] for q in qids]
+        p = randtest(A_, B_)
+        imp = sum(1 for x, y in zip(A_, B_) if y > x + 1e-12); har = sum(1 for x, y in zip(A_, B_) if y < x - 1e-12)
+        e = exp[m]
+        check((fx(mm), fx(q1), fx(q3), fx(nm), fx(n1), fx(n3)) == e[:6], f"{m} medians and IQRs")
+        check(fx(p, 2) == e[6] and p > 0.05 and (imp, har) == e[7:], f"{m} seed 0 test")
+    gm = [med[m] - bmap for m in methods]; gn = [nmedd[m] - bndcg for m in methods]
+    print("  gains in median MAP", [round(x, 4) for x in gm], "in median nDCG@10", [round(x, 4) for x in gn])
+    check(fx(min(gm)) == "0.007" and fx(max(gm)) == "0.009" and max(gm) < 0.01, "MAP gains 0.007 to 0.009, under 0.01")
+    check(fx(min(gn)) == "0.014" and fx(max(gn)) == "0.017" and max(gn) < 0.02, "nDCG@10 gains 0.014 to 0.017")
+    check(max(med.values()) - min(med.values()) < 0.002, "median MAPs within 0.002")
+    check(min(nmedd, key=nmedd.get) == "lambdarank" and fx(max(nmedd.values()) - nmedd["lambdarank"]) == "0.003",
+          "LambdaRank lowest median nDCG@10, 0.003 below the highest")
+    check(iqr["lambdarank"][1] >= iqr["ranknet"][0] and iqr["ranknet"][1] >= iqr["lambdarank"][0], "IQRs overlap")
+    # correlations
+    i_ = {n: k for k, n in enumerate(FEATURES)}
+    check(fx(corr[i_["BM25"], i_["TF-IDF"]], 2) == "0.89" and fx(corr[i_["BM25"], i_["QL (Dirichlet)"]], 2) == "0.83"
+          and fx(corr[i_["TF-IDF"], i_["QL (Dirichlet)"]], 2) == "0.87", "correlations")
+    # training-set MAP and weights
+    W_ALL = {m: train(data, qids, m) for m in methods}
+    tr = {m: mean([ap(rerank(data, q, W_ALL[m]), qrels[q]) for q in qids]) for m in methods}
+    check([fx(tr[m], 4) for m in methods] == ["0.3140", "0.3154", "0.3163", "0.3162"], "training-set MAPs")
+    check(fx(min(tr.values())) == "0.314" and fx(max(tr.values())) == "0.316", "training-set MAP 0.314 to 0.316")
+    check([sx(v) for v in W_ALL["pointwise"]] == ["+2.08", "+1.46", "+0.62", "-0.48", "+2.17", "-0.57", "+0.56", "+0.01"],
+          "pointwise weights")
+    check([sx(v) for v in W_ALL["ranknet"]] == ["+3.36", "+1.75", "+0.70", "-2.01", "+2.37", "-1.11", "+0.87", "-0.11"],
+          "RankNet weights")
+    # query 185 (w, r, b are RankNet on all queries, its ranking and BM25's)
+    check(fx(rk) == "0.511" and fx(ap(r, qrels["185"])) == "0.511" and fx(ap(b, qrels["185"])) == "0.784", "query 185 AP")
+    moves = {x: (b.index(x) + 1, r.index(x) + 1) for x in rel}
+    check(moves["285"] == (12, 4) and moves["15"] == (14, 8) and moves["857"] == (2, 6) and moves["1008"] == (6, 14)
+          and moves["766"] == (3, 12) and moves["858"] == (5, 10), "query 185 rank moves")
+    check(qrels["185"]["285"] == 4 and qrels["185"]["15"] == 4 and qrels["185"]["856"] > 0 and "864" not in rel,
+          "grades of 285, 15, 856 and 864")
+    print("  abstract 864: BM25 rank", b.index("864") + 1, "new rank", r.index("864") + 1, "tokens", len(docs["864"]))
+    check(b.index("864") + 1 == 8 and r.index("864") == 0 and r.index("856") == 1 and len(docs["864"]) == 35,
+          "864: BM25 rank 8, new rank 1, 35 tokens; 856 second")
+    qterms = list(dict.fromkeys(queries["185"]))
+    has = {x: [t for t in qterms if x in postings.get(t, {})] for x in ("864", "856")}
+    print("  query terms", qterms, "in 864:", has["864"], "in 856:", has["856"])
+    check(qterms == ["experiment", "studi", "panel", "flutter"] and has["864"] == ["panel", "flutter"]
+          and has["856"] == qterms, "864 has two of the four stemmed query terms, 856 all four")
+    X185 = data["185"]["X"]; raw185 = data["185"]["raw"]
+    s864, s856 = X185[pos["864"]] @ w, X185[pos["856"]] @ w
+    check(fx(s864) == "5.623" and fx(s856) == "5.600", "scores of 864 and 856")
+    a8, a6 = X185[pos["864"]], X185[pos["856"]]
+    check([fx(a8[k], 2) for k in (0, 4, 3, 5, 1)] == ["0.62", "0.79", "0.50", "0.33", "1.00"]
+          and [fx(a6[k], 2) for k in (0, 4, 3, 5, 1)] == ["1.00", "1.00", "1.00", "1.00", "0.85"],
+          "normalized features of 864 and 856")
+    contrib = (a8 - a6) * w
+    print("  contributions to 864 minus 856:", ", ".join(f"{n} {v:+.3f}" for n, v in zip(FEATURES, contrib)),
+          f"sum {contrib.sum():+.3f}")
+    check([f"{v:+.3f}" for v in contrib] == ["-1.269", "+0.254", "-0.291", "+1.002", "-0.488", "+0.741", "+0.000", "+0.076"],
+          "per-feature contributions")
+    check(fx(contrib.sum()) == "0.023" and contrib.sum() - contrib[1] < 0, "864 wins by 0.023 and would lose without TF-IDF")
+    top10 = r[:10]
+    others = [x for x in top10 if x != "858"]
+    tb = [X185[pos[x]][4] for x in others]
+    check(len(others) == 9 and fx(min(tb), 2) == "0.68" and fx(max(tb), 2) == "1.00"
+          and fx(X185[pos["858"]][4], 2) == "0.51" and fx(X185[pos["766"]][4], 2) == "0.50", "title BM25 values")
+    check(all(abs(raw185[pos[x]][6] - 1.0) < 1e-12 for x in top10), "proximity 1.0 in the new top ten")
+    print(f"  article checks passed: {NCHK[0]}")
+
 
 def reference_pass():
     """Arithmetic of the derivations and worked problems added to the learning-to-rank article.
@@ -303,17 +409,10 @@ def reference_pass():
     non = [(0.020, 4), (0.004, 2), (0.027, 5)]                  # documents 37, 238, 3191
     score = lambda a, w: 100 * a - w
 
-    # Problem 1: every threshold strictly between the highest nonrelevant and lowest relevant score separates
+    # The body's example on Table 15.3: the line 100 a - w = -1 separates the seven examples
     sr, sn = [round(score(*p), 1) for p in rel], [round(score(*p), 1) for p in non]
-    print("scores 100a - w: relevant", sr, "nonrelevant", sn)
-    assert sr == [0.2, 2.3, -0.8, 1.0] and sn == [-2.0, -1.6, -2.3]
-    assert min(sr) == -0.8 and max(sn) == -1.6 and max(sn) < -1 < min(sr) and close((-0.8 + -1.6) / 2, -1.2, 1e-12)
-    assert close(-0.8 - -1.2, 0.4, 1e-12) and close(-1.2 - -1.6, 0.4, 1e-12)
-
-    # Problem 2: (0.027, 3) is the midpoint of two relevant examples, so any linear score that puts both
-    # above a threshold puts it above too (checked for 20,000 seeded random linear scores)
-    assert close((0.032 + 0.022) / 2, 0.027, 1e-12)
-    rnd = random.Random(790)
+    print("Table 15.3, scores 100a - w: relevant", sr, "nonrelevant", sn)
+    assert sr == [0.2, 2.3, -0.8, 1.0] and sn == [-2.0, -1.6, -2.3] and max(sn) < -1 < min(sr)
     from math import cos, sin, pi
 
     def separable(R, Nn, steps=72000):
@@ -324,10 +423,29 @@ def reference_pass():
             if min(proj(p) for p in R) > max(proj(p) for p in Nn) + 1e-9:
                 return True
         return False
-    assert separable(rel, non)                              # the seven examples of the table
-    assert not separable(rel, non + [(0.027, 3)])           # with the midpoint added as nonrelevant
-    assert not separable(rel, non + [(0.032, 3)])           # with a copy of a relevant example judged nonrelevant
-    assert separable(rel, non + [(0.027, 4)])               # a nonrelevant point off the segment leaves them separable
+    assert separable(rel, non)
+
+    # Worked Problem 1 (new numbers): queries A, B, C with documents 1-6
+    P = {1: (0.041, 2), 2: (0.035, 6), 3: (0.018, 2), 4: (0.026, 7), 5: (0.030, 4), 6: (0.012, 3)}
+    R1, N1 = [1, 3, 5], [2, 4, 6]
+    sc = {k: score(*p) for k, p in P.items()}
+    print("Problem 1 scores:", {k: round(v, 1) for k, v in sc.items()})
+    assert [round(sc[k], 1) for k in (1, 3, 5, 2, 4, 6)] == [2.1, -0.2, -1.0, -2.5, -4.4, -1.8]
+    lo, hi = max(sc[k] for k in N1), min(sc[k] for k in R1)
+    assert close(lo, -1.8, 1e-9) and close(hi, -1.0, 1e-9) and close((lo + hi) / 2, -1.4, 1e-9) and close(hi - (lo + hi) / 2, 0.4, 1e-9)
+    assert separable([P[k] for k in R1], [P[k] for k in N1])
+    # Worked Problem 2: document 8, the midpoint of documents 1 and 3, judged nonrelevant; document 7 relevant
+    P[8] = ((0.041 + 0.018) / 2, 2); P[7] = (0.045, 3)
+    assert close(P[8][0], 0.0295, 1e-12)
+    sc = {k: score(*p) for k, p in P.items()}
+    assert close(sc[7], 1.5, 1e-9) and close(sc[8], 0.95, 1e-9)
+    assert not separable([P[k] for k in R1], [P[k] for k in N1 + [8]])
+    assert not separable([P[k] for k in R1 + [7]], [P[k] for k in N1 + [8]])
+    diffs = [sc[a] - sc[b] for a, b in ((1, 2), (3, 4), (5, 6), (7, 8))]
+    print("Problem 2 pair differences:", [round(x, 2) for x in diffs])
+    assert [round(x, 2) for x in diffs] == [4.6, 4.2, 0.8, 0.55] and min(diffs) > 0 and close(2 * min(diffs), 1.1, 1e-9)
+    assert sc[8] > sc[3] and sc[8] > sc[5]
+    rnd = random.Random(20261221)
 
     # Problem 3: the device driver pair under the ranking SVM and RankNet (sigma = 1)
     si, sj = score(0.030, 2), score(0.027, 5)
@@ -358,6 +476,8 @@ def reference_pass():
     assert close(1 - disc(2), 0.369) and close(base - top, 0.226) and close(disc(9) - disc(10), 0.0120, 5e-5)
     assert close(disc(9), 0.3010, 5e-5) and close(disc(10), 0.2891, 5e-5) and close(bottom - base, 0.0073, 5e-5)
     assert close((base - top) / (bottom - base), 31, 0.5)
+    # the body's example of the mismatch: moving the first relevant document to rank 3, or the second to rank 4
+    assert close(disc(1) + disc(10), 1.289) and close((disc(3) + disc(10)) / ideal, 0.484) and close((disc(1) + disc(4)) / ideal, 0.877)
 
     # Problem 5: ListNet top one probabilities and cross entropy
     soft = lambda v: [exp(x) / sum(exp(z) for z in v) for x in v]

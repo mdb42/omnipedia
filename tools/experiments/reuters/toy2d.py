@@ -1,4 +1,4 @@
-"""Two-dimensional examples for the vector space classification article.
+"""Two-dimensional examples for the Vector Space Classification page of the library.
 
 1. A fixed toy training set (the same points as the classifier-boundaries demo): class A is
    one cloud, class B two clouds on either side of it. Rocchio (nearest centroid, Euclidean)
@@ -35,6 +35,16 @@ def knn_predict(XA, XB, X, k):
     d = ((X[:, None, :] - P[None, :, :]) ** 2).sum(-1)
     nn = np.argsort(d, axis=1, kind="stable")[:, :k]
     return y[nn].sum(1) * 2 > k             # majority is A (k odd)
+
+
+def sample(rng, kind, n):
+    a = rng.normal([5.0, 6.0], 0.8, size=(n, 2))
+    if kind == "one-cloud":           # B is one cloud below A: a straight boundary suits it
+        b_ = rng.normal([5.0, 4.2], 0.8, size=(n, 2))
+    else:                             # B is two clouds on either side of A
+        side = rng.random(n) < 0.5
+        b_ = np.where(side[:, None], rng.normal([1.8, 5.2], 0.9, size=(n, 2)), rng.normal([8.2, 5.2], 0.9, size=(n, 2)))
+    return a, b_
 
 
 def main():
@@ -75,14 +85,6 @@ def main():
     out["test_dist"] = [dA, dB]; out["test_neighbours"] = dists[:7]
 
     # bias-variance experiment
-    def sample(rng, kind, n):
-        a = rng.normal([5.0, 6.0], 0.8, size=(n, 2))
-        if kind == "one-cloud":           # B is one cloud below A: a straight boundary suits it
-            b_ = rng.normal([5.0, 4.2], 0.8, size=(n, 2))
-        else:                             # B is two clouds on either side of A
-            side = rng.random(n) < 0.5
-            b_ = np.where(side[:, None], rng.normal([1.8, 5.2], 0.9, size=(n, 2)), rng.normal([8.2, 5.2], 0.9, size=(n, 2)))
-        return a, b_
     res = {}
     for kind in ("one-cloud", "two-clouds"):
         ta, tb = sample(np.random.default_rng(10_000), kind, 2000)
@@ -142,58 +144,97 @@ def reference_pass():
         foot = x - r * ww / np.linalg.norm(ww)
         assert close(ww @ foot + bb, 0, 1e-9) and close(np.linalg.norm(x - foot), abs(r), 1e-9)
 
-    # Problem 1 (Exercise 14.6)
-    x, vs = np.array([2.0, 2.0]), {"a": np.array([0.5, 1.5]), "b": np.array([4.0, 4.0]), "c": np.array([8.0, 6.0])}
+    # ---- Worked problems (the page's own numbers) ----
+    # Problem 1 (adapted from Exercise 14.6, new numbers): three measures, three answers
+    x, vs = np.array([3.0, 4.0]), {"a": np.array([4.0, 3.0]), "b": np.array([6.0, 8.0]), "c": np.array([12.0, 5.0])}
     dot = {k: float(v @ x) for k, v in vs.items()}
     cos = {k: float(v @ x / np.linalg.norm(v) / np.linalg.norm(x)) for k, v in vs.items()}
     dist = {k: float(np.linalg.norm(v - x)) for k, v in vs.items()}
-    print("Ex 14.6: dot", dot, "cosine", {k: round(v, 3) for k, v in cos.items()}, "distance", {k: round(v, 3) for k, v in dist.items()})
-    assert dot == {"a": 4.0, "b": 16.0, "c": 28.0}
-    assert [round(cos[k], 3) for k in "abc"] == [0.894, 1.0, 0.99] and [round(dist[k], 3) for k in "abc"] == [1.581, 2.828, 7.211]
+    print("Problem 1: dot", dot, "cosine", {k: round(v, 3) for k, v in cos.items()}, "distance", {k: round(v, 3) for k, v in dist.items()})
+    assert [float(np.linalg.norm(v)) for v in (x, vs["a"], vs["b"], vs["c"])] == [5.0, 5.0, 10.0, 13.0]
+    assert dot == {"a": 24.0, "b": 50.0, "c": 56.0}
+    assert [round(cos[k], 3) for k in "abc"] == [0.960, 1.0, 0.862] and close(cos["c"], 56 / 65, 1e-12)
+    assert [round(dist[k], 3) for k in "abc"] == [1.414, 5.0, 9.055]
+    assert close(dist["a"], math.sqrt(2), 1e-12) and close(dist["c"], math.sqrt(82), 1e-12)
     assert max(dot, key=dot.get) == "c" and max(cos, key=cos.get) == "b" and min(dist, key=dist.get) == "a"
-    assert close(np.linalg.norm(x), 2.828) and close(np.linalg.norm(vs["b"]), 5.657) and np.linalg.norm(vs["c"]) == 10
 
-    # Problem 2 (Exercise 14.2): a training point Rocchio relabels
-    p = np.array([4.6, 5.2])
-    dA, dB = np.linalg.norm(p - mA), np.linalg.norm(p - mB)
-    print(f"Ex 14.2: (4.6, 5.2) labeled A is {dA:.3f} from A's centroid and {dB:.3f} from B's")
-    assert close(dA, 1.000) and close(dB, 0.481) and dB < dA
-    X = np.vstack([XA, XB]); y = np.r_[np.ones(len(A), bool), np.zeros(len(B), bool)]
-    assert int((rocchio_predict((mA, mB, w, b), X) != y).sum()) == 4
-
-    # Problem 3 (Exercise 14.3): B's centroid is far from every B point
-    dBB = np.sort(np.linalg.norm(XB - mB, axis=1)); dAB = np.sort(np.linalg.norm(XA - mB, axis=1))
-    print(f"Ex 14.3: B points are {dBB[0]:.3f} to {dBB[-1]:.3f} from B's centroid; A points {dAB[0]:.3f} to {dAB[-1]:.3f}")
-    assert close(dBB[0], 2.425) and close(dAB[0], 0.481) and int((dAB < dBB[0] - 1e-9).sum()) == 5
-    assert all(not knn_predict(XA, XB, t, k)[0] for k in (1, 3, 5, 7))
-
-    # Problem 4 (the text's worked example of section 15.1, Exercises 15.1 and 15.2)
-    pts = np.array([(1.0, 1.0), (2.0, 0.0), (2.0, 3.0)]); lab = np.array([-1, -1, 1])
-    ws, bs = np.array([2 / 5, 4 / 5]), -11 / 5
+    # Problem 4 (adapted from Example 15.1 and Exercises 15.1 and 15.2, new numbers)
+    pts = np.array([(1.0, 2.0), (2.0, -1.0), (3.0, 4.0)]); lab = np.array([-1, -1, 1])
+    ws, bs = np.array([1 / 2, 1 / 2]), -5 / 2
     f = pts @ ws + bs
-    print("SVM example: w.x + b at the three points", [round(float(v), 3) for v in f], "margin", round(2 / float(np.linalg.norm(ws)), 3))
-    assert np.allclose(f, [-1, -7 / 5, 1]) and (lab * f >= 1 - 1e-12).all()
-    assert close(2 / np.linalg.norm(ws), math.sqrt(5), 1e-12) and close(math.sqrt(5), 2.236)
-    assert close(np.linalg.norm(pts[2] - pts[0]), math.sqrt(5), 1e-12)
+    print("Problem 4: w.x + b at the three points", [round(float(v), 3) for v in f], "margin", round(2 / float(np.linalg.norm(ws)), 3))
+    assert np.allclose(f, [-1, -2, 1]) and (lab * f >= 1 - 1e-12).all()
+    assert close(2 / np.linalg.norm(ws), 2 * math.sqrt(2), 1e-12) and round(2 * math.sqrt(2), 3) == 2.828
+    assert close(np.linalg.norm(pts[2] - pts[0]), math.sqrt(8), 1e-12) and close(np.linalg.norm(pts[2] - pts[1]), math.sqrt(26), 1e-12)
     # no direction gives a wider band: for a unit normal u the widest separating band has width
     # min over the positive class of u.x minus max over the negative class of u.x
     best = max((float((pts[lab == 1] @ u).min() - (pts[lab == -1] @ u).max()), ang)
                for ang in np.linspace(0, 2 * math.pi, 720001) for u in [np.array([math.cos(ang), math.sin(ang)])])
-    print(f"  widest band over 720,000 directions: {best[0]:.6f} at angle {best[1]:.4f} (atan2(2, 1) = {math.atan2(2, 1):.4f})")
-    assert best[0] <= math.sqrt(5) + 1e-12 and close(best[0], math.sqrt(5), 1e-6) and close(best[1], math.atan2(2, 1), 1e-4)
-    alpha = np.array([2 / 5, 0.0, 2 / 5])
+    print(f"  widest band over 720,000 directions: {best[0]:.6f} at angle {best[1]:.4f} (pi/4 = {math.pi / 4:.4f})")
+    assert best[0] <= 2 * math.sqrt(2) + 1e-12 and close(best[0], 2 * math.sqrt(2), 1e-6) and close(best[1], math.pi / 4, 1e-4)
+    alpha = np.array([1 / 4, 0.0, 1 / 4])
     assert np.allclose((alpha * lab) @ pts, ws) and close(float(alpha @ lab), 0, 1e-12)
     dual = alpha.sum() - 0.5 * float(ws @ ws)
-    assert close(dual, 2 / 5, 1e-12) and close(0.5 * float(ws @ ws), 2 / 5, 1e-12)
+    assert close(dual, 1 / 4, 1e-12) and close(0.5 * float(ws @ ws), 1 / 4, 1e-12)
     # the dual form, built from alpha alone, reproduces the three constraint values and the intercept
     g = lambda q: float(sum(alpha[i] * lab[i] * (pts[i] @ q) for i in range(3)))
     assert close(lab[0] - g(pts[0]), bs, 1e-12) and close(lab[2] - g(pts[2]), bs, 1e-12)
-    assert np.allclose([g(p) + bs for p in pts], [-1, -7 / 5, 1])
+    assert np.allclose([g(p) + bs for p in pts], [-1, -2, 1])
+
     # 1NN with 20 points per class against the Cover-Hart limit of twice the Bayes error (one-cloud problem)
     saved = json.load(open(Path(__file__).with_name("data") / "toy2d.json"))
     bayes, nn1 = saved["bayes_one_cloud"], saved["bias_variance"]["one-cloud"]["1NN"][0]
     print(f"one cloud: Bayes error {bayes:.3f}, twice it {2 * bayes:.3f}, 1NN median error {nn1:.3f}")
     assert close(bayes, 0.130) and close(2 * bayes, 0.261) and close(nn1, 0.188) and bayes < nn1 < 2 * bayes
+    # ---- The fourteen-point example, as the page prints it ----
+    assert round(float(mA[0]), 3) == 5.000
+    dA_t, dB_t = np.linalg.norm(t - mA), np.linalg.norm(t - mB)
+    assert round(float(dA_t), 3) == 2.619 and round(float(dB_t), 3) == 2.752 and dA_t < dB_t
+    P = np.vstack([XA, XB]); y = np.r_[np.ones(len(A), bool), np.zeros(len(B), bool)]
+    dt = np.linalg.norm(P - t, axis=1); o = np.argsort(dt, kind="stable")
+    assert not y[o[:3]].any() and [round(float(v), 3) for v in dt[o[:3]]] == [0.721, 0.825, 1.342]
+    icpt, slope = b / w[1], -w[0] / w[1]   # the boundary as y = icpt + slope * x
+    print(f"boundary as y = {icpt:.5f} + {slope:.6f} x")
+    assert round(float(icpt), 2) == 5.44 and round(float(slope), 3) == 0.022
+    loo = {}
+    for k in (1, 3, 5, 7):
+        wrong = []
+        for i in range(len(P)):
+            keep = np.arange(len(P)) != i
+            d = np.linalg.norm(P[keep] - P[i], axis=1); nn = np.argsort(d, kind="stable")[:k]
+            labs = y[keep][nn]
+            if (labs.sum() * 2 > k) != y[i]:
+                wrong.append(i)
+            if k == 7 and not y[i]:
+                # each held-out B point: 3 B neighbours (its own cloud) and 4 A neighbours among its 7
+                same_cloud = [j for j in range(len(A), len(P)) if j != i and (P[j][0] < 5) == (P[i][0] < 5)]
+                assert int((~labs).sum()) == 3 and int(labs.sum()) == 4
+                assert set(np.arange(len(P))[keep][nn][~labs]) == set(same_cloud)
+        loo[k] = wrong
+    assert [len(loo[k]) for k in (1, 3, 5, 7)] == [0, 0, 0, 8] and all(i >= len(A) for i in loo[7])
+    loo_r = sum(rocchio_predict(rocchio_fit(XA[[j for j in range(len(A)) if j != i]], XB[[j for j in range(len(B)) if j + len(A) != i]]), P[i:i + 1])[0] != y[i]
+                for i in range(len(P)))
+    assert loo_r == 9
+
+    # ---- The simulation, as the page prints it (median (IQR), and the one-cloud best rule) ----
+    bv = saved["bias_variance"]
+    table = {("one-cloud", "Rocchio"): (0.129, 0.127, 0.136), ("one-cloud", "1NN"): (0.188, 0.174, 0.204),
+             ("one-cloud", "5NN"): (0.146, 0.139, 0.158), ("one-cloud", "15NN"): (0.135, 0.131, 0.143),
+             ("two-clouds", "Rocchio"): (0.356, 0.335, 0.373), ("two-clouds", "1NN"): (0.054, 0.047, 0.069),
+             ("two-clouds", "5NN"): (0.043, 0.039, 0.048), ("two-clouds", "15NN"): (0.072, 0.060, 0.110)}
+    for (kind, m), vals in table.items():
+        assert tuple(round(v, 3) for v in bv[kind][m]) == vals, (kind, m, bv[kind][m])
+    widths = {(kind, m): bv[kind][m][2] - bv[kind][m][1] for kind in bv for m in bv[kind]}
+    narrowest = min(widths, key=widths.get)
+    print(f"narrowest IQR: {narrowest} {widths[narrowest]:.5f}; next {sorted(widths.values())[1]:.5f}")
+    assert narrowest == ("one-cloud", "Rocchio") and round(widths[narrowest], 4) == 0.0091
+    assert round(widths[("two-clouds", "5NN")], 4) == 0.0094 and sorted(widths.values())[1] == widths[("two-clouds", "5NN")]
+    assert round(100 * bayes, 1) == 13.0
+    ta, tb = sample(np.random.default_rng(10_000), "one-cloud", 2000)
+    best_rule = float(((ta[:, 1] <= 5.1).sum() + (tb[:, 1] > 5.1).sum()) / 4000)
+    print(f"one cloud: the best rule y = 5.1 errs on {best_rule:.4f} of the 4,000 test points; Rocchio median {bv['one-cloud']['Rocchio'][0]:.4f}")
+    assert round(best_rule, 4) == 0.1245 and best_rule < bv["one-cloud"]["Rocchio"][0]
+    assert 0.3 < bv["two-clouds"]["Rocchio"][0] < 0.37   # "about a third"
     print("reference pass: all checks passed")
 
 
