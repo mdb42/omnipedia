@@ -1,5 +1,5 @@
 """Every computed example in the wiki article "Normal Subgroups and Quotient Groups"
-(app/content/wiki/normal-subgroups-and-quotient-groups.md). Plain Python, no randomness.
+(app/content/library/normal-subgroups-and-quotient-groups.md). Plain Python, no randomness.
 
 Conventions as in groupkit.py: D_8 acts on vertex labels Z_8, (e, k) is x -> e x + k,
 r = (1, 1), s = (-1, 0), r^a s = (-1, a); permutation products are composites, right factor
@@ -293,7 +293,7 @@ import re  # noqa: E402
 
 from groupkit import is_hom  # noqa: E402
 
-PAGE = (HERE.parents[2] / 'app' / 'content' / 'wiki' / 'normal-subgroups-and-quotient-groups.md').read_text(encoding='utf-8')
+PAGE = (HERE.parents[2] / 'app' / 'content' / 'library' / 'normal-subgroups-and-quotient-groups.md').read_text(encoding='utf-8')
 
 
 def problem_text(page, n):

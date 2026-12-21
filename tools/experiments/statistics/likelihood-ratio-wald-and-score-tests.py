@@ -478,7 +478,7 @@ chk(pr.coverage(lo400, hi400, 400, 0.04725), '0.9404', near='at $p = 0.04725$ is
 lo40, hi40 = lr_limit_arrays(40)
 chk(pr.coverage(lo40, hi40, 40, 0.04725), '0.8450', near='0.9404, against ')
 # the calibrated test quoted from the course page
-od = (ROOT / 'app' / 'content' / 'wiki' / 'overdispersion-in-count-data.md').read_text(encoding='utf-8')
+od = (ROOT / 'app' / 'content' / 'library' / 'overdispersion-in-count-data.md').read_text(encoding='utf-8')
 assert '1,201 on 312 degrees of freedom, rules out the Poisson model' in od and '| All-cause deaths | 570.52 |' in od
 assert '1,201 on 312 degrees of freedom' in page and '313 weeks' in page
 # two groups of n: P(some variance estimate is zero) <= 2 (p^n + q^n)

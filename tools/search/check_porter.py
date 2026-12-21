@@ -12,7 +12,7 @@ from nltk.stem import PorterStemmer
 
 ref = PorterStemmer(mode=PorterStemmer.ORIGINAL_ALGORITHM).stem
 words = set()
-for p in (ROOT / "app" / "content" / "wiki").glob("*.md"):
+for p in (ROOT / "app" / "content" / "library").glob("*.md"):
     words |= set(re.findall(r"[a-z]+", p.read_text(encoding="utf-8").lower()))
 extra = "caresses ponies ties caress cats feed agreed plastered bled motoring sing conflated troubled sized hopping tanned falling hissing fizzed failing filing happy sky relational conditional rational valenci hesitanci digitizer conformabli radicalli differentli vileli analogousli vietnamization predication operator feudalism decisiveness hopefulness callousness formaliti sensitiviti sensibiliti triplicate formative formalize electriciti electrical hopeful goodness revival allowance inference airliner gyroscopic adjustable defensible irritant replacement adjustment dependent adoption homologou communism activate angulariti homologous effective bowdlerize probate rate cease controll roll generalizations oscillators".split()
 words |= set(extra)
