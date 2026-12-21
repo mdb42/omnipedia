@@ -1,4 +1,4 @@
-"""Arithmetic for the form-surfacing example in /wiki/deep-web. Standard library only.
+"""Arithmetic for the page The Deep Web (/library/deep-web). Standard library only.
 
 A hypothetical used-car search form with three menus and a text box:
     make (40 options), body style (8), year (20), and a zip-code text box.
@@ -42,10 +42,10 @@ if __name__ == "__main__":
     # numbers restated in the article
     assert prod(MENUS.values()) == 6400 and round(6400 * DELAY / 3600, 1) == 17.8 and round(800 * DELAY / 3600, 1) == 2.2
     assert 2 ** 6 - 1 == 63 and sum(comb(6, d) for d in (1, 2, 3)) == 41
-    assert [sum(comb(n, d) for d in (1, 2, 3)) for n in (4, 5, 7, 8)] == [14, 25, 63, 92]      # Madhavan et al., Table 2
+    assert [sum(comb(n, d) for d in (1, 2, 3)) for n in (4, 5, 7, 8)] == [14, 25, 63, 92]      # Madhavan et al., Table 3
     assert (37 / 40, 1 / 8, round(251 / 320, 3), 1 / 20) == (0.925, 0.125, 0.784, 0.05)
 
-    # --- capture-recapture (course text, section 19.5): |E1| / |E2| = y / x
+    # --- capture-recapture (Manning, Raghavan and Schutze, 2008, section 19.5): |E1| / |E2| = y / x
     # Exercise 19.7: x = 0.30 of A's pages are in B, y = 0.50 of B's pages are in A
     print(f"  Exercise 19.7: |A| / |B| = 0.50 / 0.30 = {0.5 / 0.3:.3f}")
     assert round(0.5 / 0.3, 2) == 1.67
@@ -118,3 +118,30 @@ if __name__ == "__main__":
     assert urls == 2783 and sum(g for g, _ in RES.values()) == 7588
     assert (round(mr, 3), round(lr, 3), round(hr, 3)) == (1.665, 1.541, 1.744)
     assert (round(mw), round(lw), round(hw)) == (1003356, 963872, 1055411)
+
+    # ------------------------------------------------------------------------------------------
+    print('\n== Worked problems and source arithmetic (revision of 21 Dec 2026)')
+    # Problem 1 (adapted from Exercise 19.7, new numbers): 40% of A's sample in B, 60% of B's in A; |B| = 60 million
+    xa, yb, B = 0.40, 0.60, 60
+    ratio = yb / xa; A = ratio * B; shared = yb * B; web = A * B / shared
+    print(f"  Problem 1: |A|/|B| = {ratio:.2f}; |A| = {A:.0f} M; shared {shared:.0f} M; W = {web:.0f} M; |B|/W = {B / web:.2f}")
+    assert round(ratio, 10) == 1.5 and round(A, 10) == 90 and round(shared, 10) == 36 == round(xa * A, 10)
+    assert round(web, 10) == 150 and round(B / web, 10) == 0.40
+    # Problem 2: templates of an 8-input form; Problem 3: at least 6,400 - 3,000 empty combinations
+    assert 2 ** 8 - 1 == 255 and comb(8, 1) + comb(8, 2) + comb(8, 3) == 92
+    assert 40 * 8 * 20 - 3000 == 3400
+    print(f"  Problem 2: 8 inputs, {2 ** 8 - 1} templates; Problem 3: at least {6400 - 3000} empty combinations")
+    # Bergman (2001), Table 5: overlap estimates N = na * nb / n0 for the three directory pairs
+    t5 = {("Lycos", "Internets"): (5081, 3449, 256), ("Lycos", "Infomine"): (5081, 2969, 156),
+          ("Internets", "Infomine"): (3449, 2969, 234)}
+    est = {k: round(a * b / n0) for k, (a, b, n0) in t5.items()}
+    print("  Bergman Table 5 overlap estimates:", est)
+    assert est == {("Lycos", "Internets"): 68455, ("Lycos", "Infomine"): 96702, ("Internets", "Infomine"): 43761}
+    assert 50 / (25 / 50) == 100                      # Bergman's illustration
+    assert abs((2 / 4) / (2 / 12) - 3) < 1e-12        # Bharat and Broder's sets of 4 and 12 sharing 2
+    # note 44: the totals correspond to 100,000 sites; 5.43 million records of 13.7 KB (1000 KB = 1 MB) per site
+    records = 5.43e6 * 100_000; gb_per_site = 5.43e6 * 13.7 / 1e6; tb = gb_per_site * 100_000 / 1000
+    print(f"  Bergman: {records / 1e9:.0f} billion records; {gb_per_site:.1f} GB per site; {74.4 * 100_000 / 1000:,.0f} TB at 74.4 GB over 100,000 sites (unrounded {tb:,.0f})")
+    assert round(records) == 543 * 10 ** 9 and round(gb_per_site, 1) == 74.4 and round(74.4 * 100_000 / 1000) == 7440
+    # Chang, He and Zhang's 307,000 sites against Bergman's judged 200,000
+    assert round(307_000 / 200_000, 1) == 1.5
