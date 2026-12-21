@@ -56,6 +56,21 @@ if __name__ == "__main__":
     print('\n== Reference pass (Nov 2026)')
     close = lambda a, b, tol=5e-4: abs(a - b) < tol
 
+    # --- the numbers the bm25f page prints for the X, Y, Z table and the one-title-word example (Dec 2026) ---
+    table = {name: (per_field_sum(tf, rel), pseudo_tf(tf, rel), bm25f(tf, rel)) for name, tf, rel in DOCS}
+    for name, want in (("X", (8.000, 4.000, 3.385)), ("Y", (3.385, 4.000, 3.385)), ("Z", (8.885, 5.286, 3.586))):
+        assert all(f"{g:.3f}" == f"{w:.3f}" for g, w in zip(table[name], want)), (name, table[name])
+    assert f"{table['Z'][0] / table['X'][0]:.2f}" == "1.11"                     # "about 11 percent above X"
+    assert f"{IDF * sat(4 / B('body', 2.0)):.3f}" == "2.885" and f"{4 / B('body', 2.0):.3f}" == "2.286"
+    assert close(sum(W.values()) * (K1 + 1) * IDF, 17.6, 1e-9)                # 8.8 times the IDF of 2
+    assert close(per_field_sum({"title": 1, "body": 0}), 6.0, 1e-9)
+    assert f"{per_field_sum({'title': 0, 'body': 100}):.3f}" == "4.348"
+    assert all(per_field_sum({"title": 0, "body": n}) < W["body"] * IDF * (K1 + 1) for n in range(1, 10001))
+    assert f"{per_field_sum({'title': 2, 'body': 0}) - per_field_sum({'title': 1, 'body': 0}):.3f}" == "2.250"
+    assert f"{bm25f({'title': 2, 'body': 0}) - bm25f({'title': 1, 'body': 0}):.3f}" == "0.524"
+    assert close(per_field_sum({"title": 0, "body": 1}), 2.0, 1e-12)
+    assert close(bm25f({"title": 1, "body": 0}), bm25f({"title": 0, "body": 3}), 1e-12)
+
     # --- No weighted sum of per-field BM25 scores ranks like BM25F (documents W, X, Y) ---
     Wd, Xd, Yd = {"title": 2, "body": 0}, {"title": 1, "body": 1}, {"title": 0, "body": 4}
     print("BM25F: W", round(bm25f(Wd), 3), "X", round(bm25f(Xd), 3), "Y", round(bm25f(Yd), 3))
@@ -89,6 +104,26 @@ if __name__ == "__main__":
     mixed = F(1, 1) - F(1, 0) - F(0, 1) + F(0, 0)
     print(f"mixed difference: BM25F {mixed:.3f}, per-field sum {G(1, 1) - G(1, 0) - G(0, 1) + G(0, 0):.3f}")
     assert close(mixed, -1.758) and abs(G(1, 1) - G(1, 0) - G(0, 1) + G(0, 0)) < 1e-12
+    # The threshold in closed form: with the title's s(1) = 2 and s(2) - s(1) = 0.75, weights exist exactly when
+    # s_b(4) > (11/3) s_b(1), and for a BM25 curve with constant k that is 4/(4+k) > (11/3)/(1+k), i.e. k > 32.
+    assert close(s(2) - s(1), 0.75, 1e-12) and close(s(1), 2.0, 1e-12)
+    for i in range(1, 20001):
+        k = i / 100                                                             # k from 0.01 to 200
+        weights_exist = (s_k(4, k) - s_k(1, k)) / s(1) > s_k(1, k) / (s(2) - s(1)) + 1e-12
+        closed_form = 4 / (4 + k) > (11 / 3) / (1 + k) + 1e-12
+        assert weights_exist == closed_form == (k > 32), k
+    # Scale invariance: weights and k1 all times c leave every ranking unchanged (with the (k1 + 1) factor every score
+    # changes by the same constant (c k1 + 1)/(k1 + 1)).
+    def bm25f_scaled(tf, c, rel=None):
+        rel = rel or {}
+        x = sum(c * W[f] * tf[f] / B(f, rel.get(f, 1.0)) for f in tf)
+        return IDF * x * (c * K1 + 1) / (x + c * K1)
+    four = [{"title": 2, "body": 0}, {"title": 1, "body": 1}, {"title": 0, "body": 4}, {"title": 1, "body": 4}]
+    rels = [None, None, None, {"body": 2.0}]
+    for c in (0.5, 2.0, 10.0):
+        ratios = [bm25f_scaled(d, c, r) / bm25f(d, r) for d, r in zip(four, rels)]
+        assert all(close(q, (c * K1 + 1) / (K1 + 1), 1e-12) for q in ratios), (c, ratios)
+    print("closed-form threshold and scale invariance: asserted")
     assert close(F(1, 0), 3.143) and close(F(0, 1), 2.0)
 
     # --- the site trace: what the rounded average title length gives ---
@@ -111,6 +146,8 @@ if __name__ == "__main__":
           f"per-field sum {per_field_sum(tf1, rel1):.3f}")
     assert Bt == 1.25 and Bb == 0.625 and close(pseudo_tf(tf1, rel1), 9.6)
     assert close(bm25f(tf1, rel1), 3.911) and close(per_field_sum(tf1, rel1), 11.063)
+    assert f"{per_field_sum(tf1, rel1) / bm25f(tf1, rel1):.1f}" == "2.8"          # "about 2.8 times the BM25F score"
+    assert f"{per_field_sum(tf1, rel1) / (IDF * (K1 + 1)):.1f}" == "2.5"         # "2.5 times the ceiling of 4.4"
     assert close(W["title"] * IDF * sat(2 / 1.25), 7.543) and close(IDF * sat(3 / 0.625), 3.520)
 
     # 2. the simple (2004) version equals BM25 on a document with the title copied three times
