@@ -1,4 +1,4 @@
-"""Figures for /wiki/significance-testing.
+"""Figures for /library/significance-testing.
 
 Reads tools/experiments/cranfield/data/significance.json (run significance.py there first).
 Run:  python tools/figures/significance-testing.py [png_dir]

@@ -251,6 +251,66 @@ out["planning"] = {
                      for n in (25, 50, 100)},
 }
 
+# ---- asserts: every number the library article significance-testing states from this script -------
+def near(x, want, tol):
+    assert abs(x - want) <= tol + 1e-12, (x, want)    # tol is half a unit of the last digit printed
+
+
+def mq_near(m, med, lo, hi, tol):
+    near(m["median"], med, tol); near(m["q1"], lo, tol); near(m["q3"], hi, tol)
+
+
+T, C = out["toy"], out["cranfield"]
+# ten-topic example
+near(dbar, 0.036, 1e-12); near(ss, 0.00844, 1e-12); near(s_d, 0.0306, 5e-5); near(se, 0.00968, 5e-6)
+near(t, 3.72, 5e-3); near(p_t, 0.0048, 5e-5); near(tcrit, 2.262, 5e-4)
+near(t_lo, 0.014, 5e-4); near(t_hi, 0.058, 5e-4)
+assert (w, l) == (8, 2); near(p_sign, 0.109, 5e-4)
+assert (wplus, wminus) == (51.5, 3.5) and T["wilcoxon"]["count_le"] == 12; near(p_wil_exact, 0.012, 5e-4)
+assert (extreme, upper) == (14, 7); near(p_rand_exact, 0.0137, 5e-5)
+mq_near(T["randomization"]["mc"], 0.0137, 0.0135, 0.0140, 5e-5)
+mq_near(T["bootstrap"]["ci_lo"], 0.017, 0.017, 0.017, 5e-4)
+mq_near(T["bootstrap"]["ci_hi"], 0.053, 0.053, 0.053, 5e-4)
+mq_near(T["bootstrap"]["p"], 0.00016, 0.00014, 0.00019, 5e-6)
+near(math.sqrt(sum(x * x for x in d)) / n, 0.0146, 5e-5); near(math.sqrt(ss) / n, 0.0092, 5e-5)
+assert T["one_topic"]["p_rand"] == 1.0; near(T["one_topic"]["p_t"], 0.34, 5e-3)
+# stemming on Cranfield
+assert len(dc) == 225
+near(C["map_stem"], 0.307, 5e-4); near(C["map_nostem"], 0.282, 5e-4)
+near(C["dbar"], 0.02434, 5e-6); near(C["dbar"], 0.024, 5e-4); near(C["s_d"], 0.1093, 5e-5)
+near(C["sd_ap_stem"], 0.2394, 5e-5); near(C["sd_ap_nostem"], 0.2277, 5e-5)
+near(C["se"], 0.0073, 5e-5); near(C["t"], 3.34, 5e-3); near(C["p_t"], 0.0010, 5e-5)
+near(C["t_ci"][0], 0.010, 5e-4); near(C["t_ci"][1], 0.039, 5e-4)
+assert (C["wins"], C["losses"], C["ties"]) == (129, 83, 13); near(C["p_sign"], 0.0019, 5e-5)
+near(C["p_wilcoxon"], 0.0003, 5e-5)
+mq_near(C["p_rand"], 0.0007, 0.0006, 0.0008, 5e-5)
+mq_near(C["boot_p"], 0.0011, 0.0009, 0.0012, 5e-5)
+near(C["boot_ci_lo"]["median"], 0.010, 5e-4); near(C["boot_ci_hi"]["median"], 0.039, 5e-4)
+near(C["unpaired_t"], 1.11, 5e-3); near(C["unpaired_p"], 0.27, 5e-3)
+near(C["effect_size_dz"], 0.22, 5e-3)
+near(225 / 224 * C["effect_size_dz"] ** 2, 0.05, 5e-3)          # extra term about 5% of the scatter term
+# topic-set size: medians of 300 subsets x 30 seeds, as the article's table and figure caption state them
+want = {"stemming": {10: (0.23, 0.06), 25: (0.12, 0.15), 50: (0.03, 0.32), 100: (0.0, 0.66)},
+        "TF-IDF vs BIM": {10: (0.05, 0.28), 25: (0.003, 0.67), 50: (0.0, 0.94), 100: (0.0, 1.0)}}
+for label, rows in want.items():
+    got = {r["n"]: r for r in sizes_out[label]["rows"]}
+    for nq, (wr, pw) in rows.items():
+        near(got[nq]["wrong_sign"]["median"], wr, 5e-3 if wr >= 0.01 else 5e-4)
+        near(got[nq]["power"]["median"], pw, 5e-3)
+near(sizes_out["stemming"]["full_diff"], 0.024, 5e-4); near(sizes_out["TF-IDF vs BIM"]["full_diff"], 0.074, 5e-4)
+near(sizes_out["stop words"]["full_diff"], 0.001, 5e-4); assert sizes_out["stop words"]["p_full"] > 0.05
+g = {r["n"]: r for r in sizes_out["stemming"]["rows"]}
+assert 8 <= 1 / g[25]["wrong_sign"]["median"] <= 10 and 6 <= 1 / g[25]["power"]["median"] <= 8   # one in nine, one in seven
+# multiple comparisons
+mm = {r["m"]: r for r in mult}
+near(mm[20]["fwer_raw"]["median"], 0.63, 5e-3); near(mm[20]["theory"], 0.64, 5e-3); near(mm[10]["theory"], 0.40, 5e-3)
+near(mm[20]["fwer_bonf"]["median"], 0.038, 5e-4)
+assert all(r["fwer_bonf"]["median"] <= 0.05 for r in mult)
+# planning
+near(out["planning"]["n_80"], 158.4, 0.05); near(out["planning"]["n_80"], 158, 0.5)
+near(out["planning"]["n_80_bonf20"], 300, 2); near(out["planning"]["power_normal"][100], 0.61, 5e-3)
+print("asserts passed")
+
 Path("data").mkdir(exist_ok=True)
 Path("data/significance.json").write_text(json.dumps(out, indent=1))
 
