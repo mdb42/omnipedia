@@ -1,6 +1,6 @@
 """The China/Japan example of Manning, Raghavan, and Schuetze (2008, sections 13.2-13.3), worked in full.
 
-Every number in the Naive Bayes and Bernoulli articles' worked examples comes from here:
+Every number in the worked examples of the Naive Bayes Classification and Bernoulli pages comes from here:
 count tables, unsmoothed and smoothed estimates, per-term log contributions, the smoothing
 sweep over alpha, the linear-classifier weights, and the Bernoulli log-odds decomposition.
 Writes data/china_japan.json for the figure scripts.  Run: python china_japan.py
@@ -131,8 +131,13 @@ out["underflow_n"] = n
 Path(__file__).with_name("data").mkdir(exist_ok=True)
 json.dump(out, open(Path(__file__).with_name("data") / "china_japan.json", "w"), indent=1)
 
-print('\n== Reference pass (Nov 2026)')
+
+print('\n== Reference pass (Nov 2026; problems and page numbers revised Dec 2026)')
+# Every number the Naive Bayes Classification and Bernoulli pages take from this script, and the arithmetic of
+# their worked problems. Decimals are compared as the pages print them, rounded from the unrounded values.
 import itertools
+import random
+import re
 from fractions import Fraction as Fr
 
 
@@ -140,9 +145,36 @@ def close(x, y, tol=5e-4):
     return abs(x - y) < tol
 
 
-# --- naive-bayes: maximum likelihood. No distribution beats the relative frequencies (checked on a grid of
-# 2,000 seeded random distributions for the China class, counts 5,1,1,1,0,0).
-import random
+def r(x, nd=3):
+    """x rounded to nd decimals, as the pages print it."""
+    return float(f"{x:.{nd}f}")
+
+
+def s3(x):
+    """x to three significant figures (the pages' form for numbers below 0.01)."""
+    return float(f"{x:.3g}")
+
+
+# ---------- naive-bayes: the example and its estimates ----------
+assert B == 6 and 6 ** 5 == 7776 and len(TEST) == 5
+assert tot == {"China": 8, "Japan": 3} and T["China"]["Chinese"] == 5 and prior == {"China": 0.75, "Japan": 0.25}
+cond0 = {c: mult_cond(c, 0) for c in CLASSES}
+assert (cond0["China"]["Chinese"], cond0["China"]["Beijing"], cond0["China"]["Tokyo"]) == (0.625, 0.125, 0)
+assert r(cond0["Japan"]["Chinese"]) == 0.333 and cond0["Japan"]["Beijing"] == 0
+assert out["mult_a0_China"]["score"] == 0 and s3(out["mult_a0_Japan"]["score"]) == 0.00103
+assert close(out["mult_a0_Japan"]["score"], 1 / 972, 1e-15)
+# add-one table, exact and as printed
+exact1 = {c: {t: Fr(T[c][t] + 1, tot[c] + B) for t in V} for c in CLASSES}
+assert [exact1["China"][t] for t in V] == [Fr(6, 14), Fr(2, 14), Fr(2, 14), Fr(2, 14), Fr(1, 14), Fr(1, 14)]
+assert [exact1["Japan"][t] for t in V] == [Fr(2, 9), Fr(1, 9), Fr(1, 9), Fr(1, 9), Fr(2, 9), Fr(2, 9)]
+assert [r(mult_cond("China", 1)[t]) for t in V] == [0.429, 0.143, 0.143, 0.143, 0.071, 0.071]
+assert [r(mult_cond("Japan", 1)[t]) for t in V] == [0.222, 0.111, 0.111, 0.111, 0.222, 0.222]
+assert s3(out["mult_a1_China"]["score"]) == 0.000301 and s3(out["mult_a1_Japan"]["score"]) == 0.000135
+assert r(post) == 0.690
+print(f"add-one scores {out['mult_a1_China']['score']:.3g} and {out['mult_a1_Japan']['score']:.3g}, P(China | d) = {post:.3f}")
+
+# --- maximum likelihood. No distribution beats the relative frequencies (2,000 seeded random distributions for the
+# China class, counts 5,1,1,1,0,0).
 rnd = random.Random(790)
 Tc = [T["China"][t] for t in V]
 mle = [x / sum(Tc) for x in Tc]
@@ -154,10 +186,13 @@ for _ in range(2000):
 assert mle[0] == 0.625 and mle[4] == 0 and prior["China"] == 0.75
 print("MLE: 2,000 random distributions never beat the relative frequencies", [round(x, 3) for x in mle])
 
-# --- naive-bayes: add-one smoothing is the posterior mean under a uniform Dirichlet prior.
+
+# --- add-one smoothing is the posterior mean under a uniform Dirichlet prior.
 # E[theta_t] = Z(a + e_t) / Z(a) with Z(a) = prod Gamma(a_t) / Gamma(sum a), evaluated with lgamma.
 def logZ(a):
     return sum(math.lgamma(x) for x in a) - math.lgamma(sum(a))
+
+
 for c in CLASSES:
     a = [T[c][t] + 1 for t in V]
     for i, t in enumerate(V):
@@ -170,45 +205,88 @@ print("Dirichlet(6,2,2,2,1,1) posterior means equal the add-one estimates 6/14, 
 # the mode under the uniform prior is the MLE; under Dirichlet(2,...,2) it is the add-one estimate
 mode2 = [(T["China"][t] + 2 - 1) / (tot["China"] + 2 * B - B) for t in V]
 assert all(close(m, mult_cond("China", 1)[t], 1e-12) for m, t in zip(mode2, V))
-# heavy smoothing: every estimate tends to 1/6 and the log odds to log 3
-assert close(mult_cond("China", 1e9)["Tokyo"], 1 / 6, 1e-6) and close(log_odds(1e9), math.log(3), 1e-6)
+# smoothing moves more in the small class: Japan's Chinese 0.333 -> 0.222, China's 0.625 -> 0.429
+assert (r(cond0["Japan"]["Chinese"]), r(mult_cond("Japan", 1)["Chinese"])) == (0.333, 0.222)
+assert (r(cond0["China"]["Chinese"]), r(mult_cond("China", 1)["Chinese"])) == (0.625, 0.429)
 
-# --- naive-bayes: the algorithm, and a token outside the vocabulary
+# --- how the smoothing constant changes the decision
+assert r(log_odds(0.01)) == -8.170 and r(log_odds(0.1)) == -3.450 and r(log_odds(1)) == 0.799
+assert r(hi) == 0.573 and r(hi, 2) == 0.57 and log_odds(hi * 0.999) < 0 < log_odds(hi * 1.001)
+assert r(math.log(3)) == 1.099 and r(math.log(3), 2) == 1.10 and r(log_odds(10)) == 1.457
+# heavy smoothing: every estimate tends to 1/6 and the log odds to log 3, approached from above
+assert close(mult_cond("China", 1e9)["Tokyo"], 1 / 6, 1e-6) and close(log_odds(1e9), math.log(3), 1e-6)
+assert log_odds(10) > log_odds(1e3) > log_odds(1e6) > math.log(3)
+
+# --- computing in log space
+assert n == 81 and math.ulp(0.0) == 4.9e-324
+rows = {row["term"]: row for row in logtab}
+assert [r(rows["(prior)"][c]) for c in CLASSES] == [-0.288, -1.386]
+assert [r(rows["Chinese"][c + "_each"]) for c in CLASSES] == [-0.847, -1.504]
+assert [r(rows["Chinese"][c]) for c in CLASSES] == [-2.542, -4.512] and rows["Chinese"]["tf"] == 3
+assert [r(rows["Tokyo"][c]) for c in CLASSES] == [r(rows["Japan"][c]) for c in CLASSES] == [-2.639, -1.504]
+assert r(sums["China"]) == -8.108 and r(sums["Japan"]) == -8.907
+assert r(sums["China"] - sums["Japan"]) == 0.799
+assert r(math.log(out["mult_a1_China"]["score"] / out["mult_a1_Japan"]["score"])) == 0.799
+# the words alone favor Japan: 2 x 1.135 = 2.270 against 3 x 0.657 = 1.970, a lead of 0.300; the prior adds 1.099
+assert r(-w["Tokyo"]) == r(-w["Japan"]) == 1.135 and r(-(w["Tokyo"] + w["Japan"])) == 2.270
+assert r(w["Chinese"]) == 0.657 and r(3 * w["Chinese"]) == 1.970
+assert r(-(w["Tokyo"] + w["Japan"]) - 3 * w["Chinese"]) == 0.300 and r(b) == 1.099
+
+# --- the linear form: weights table
+assert [r(w[t]) for t in V] == [0.657, 0.251, 0.251, 0.251, -1.135, -1.135]
+assert close(b + sum(TEST.count(t) * w[t] for t in V), log_odds(1), 1e-12)
+assert all(close(w[t], math.log(exact1["China"][t] / exact1["Japan"][t]), 1e-12) for t in V)
+
+# --- a test token outside the vocabulary: dropped, the log odds stay 0.799; given the zero-count probability, they
+# shift by log(9/14) per such token
+oov_doc = TEST + ["Osaka"]
+assert r(b + sum(w[t] for t in oov_doc if t in V)) == 0.799
 lo1 = log_odds(1)
-assert close(lo1, 0.799)
 shift = math.log((1 / 14) / (1 / 9))
 print(f"OOV token given the zero-count probability: shift {shift:.3f}; one such token {lo1 + shift:.3f}, two {lo1 + 2 * shift:.3f}")
-assert close(shift, -0.442) and close(lo1 + shift, 0.357) and close(lo1 + 2 * shift, -0.085)
+assert r(shift) == -0.442 and r(lo1 + shift) == 0.357 and r(lo1 + 2 * shift) == -0.085
 
-# --- naive-bayes, Problem 1 (Exercise 13.9, multinomial): Taipei/Taiwan data
-TR2 = [("Taipei Taiwan", 1), ("Macao Taiwan Shanghai", 1), ("Japan Sapporo", 0), ("Sapporo Osaka Taiwan", 0)]
-TEST2 = "Taiwan Taiwan Sapporo".split()
-V2 = sorted({w for d, _ in TR2 for w in d.split()})
-assert len(V2) == 7
-def mult2(y):
-    toks = [w for d, yy in TR2 if yy == y for w in d.split()]
-    assert len(toks) == 5
-    cond = {w: Fr(toks.count(w) + 1, len(toks) + len(V2)) for w in V2}
-    s = Fr(1, 2)
-    for w in TEST2:
-        s *= cond[w]
+# --- naive-bayes, Problem 1 (adapted from Exercise 13.9, multinomial parts)
+TR1 = [("Taipei Taiwan", 1), ("Taiwan Macao", 1), ("Shanghai Shanghai", 1),
+       ("Sapporo Osaka Osaka Taiwan", 0), ("Japan Sapporo", 0)]
+TEST1 = "Taiwan Taiwan Sapporo".split()
+V1 = sorted({x for d, _ in TR1 for x in d.split()})
+assert len(V1) == 7
+pri1 = {y: Fr(sum(yy == y for _, yy in TR1), len(TR1)) for y in (1, 0)}
+assert pri1 == {1: Fr(3, 5), 0: Fr(2, 5)}
+
+
+def mult1(y):
+    toks = [x for d, yy in TR1 if yy == y for x in d.split()]
+    assert len(toks) == 6 and len(toks) + len(V1) == 13
+    cond = {x: Fr(toks.count(x) + 1, len(toks) + len(V1)) for x in V1}
+    s = pri1[y]
+    for x in TEST1:
+        s *= cond[x]
     return cond, s
-(c1, s1), (c0, s0) = mult2(1), mult2(0)
-assert (c1["Taiwan"], c1["Sapporo"], c0["Taiwan"], c0["Sapporo"]) == (Fr(1, 4), Fr(1, 12), Fr(1, 6), Fr(1, 4))
-assert s1 == Fr(1, 384) and s0 == Fr(1, 288) and s1 / (s1 + s0) == Fr(3, 7) and s1 / s0 == Fr(3, 4)
-assert close(float(s1), 0.00260, 5e-6) and close(float(s0), 0.00347, 5e-6) and close(math.log(0.75), -0.288)
-print(f"Ex 13.9 multinomial: China {s1} = {float(s1):.5f}, not China {s0} = {float(s0):.5f}, P(China|d) = {s1 / (s1 + s0)}")
+
+
+(m1, ms1), (m0, ms0) = mult1(1), mult1(0)
+assert (m1["Taiwan"], m1["Sapporo"], m0["Taiwan"], m0["Sapporo"]) == (Fr(3, 13), Fr(1, 13), Fr(2, 13), Fr(3, 13))
+assert ms1 == Fr(27, 10985) and ms0 == Fr(24, 10985) and s3(float(ms1)) == 0.00246 and s3(float(ms0)) == 0.00218
+assert ms1 / (ms1 + ms0) == Fr(9, 17) and r(9 / 17) == 0.529 and ms1 / ms0 == Fr(9, 8) and r(math.log(9 / 8)) == 0.118
+words1 = (m1["Taiwan"] / m0["Taiwan"]) ** 2 * (m1["Sapporo"] / m0["Sapporo"])
+assert m1["Taiwan"] / m0["Taiwan"] == Fr(3, 2) and m1["Sapporo"] / m0["Sapporo"] == Fr(1, 3) and words1 == Fr(3, 4)
+assert r(math.log(3 / 4)) == -0.288 and pri1[1] / pri1[0] == Fr(3, 2) and r(math.log(3 / 2)) == 0.405
+assert words1 * Fr(3, 2) == Fr(9, 8) and words1 < 1      # with equal priors the document goes to the complement
+print(f"Problem 1 multinomial: c {ms1} = {float(ms1):.3g}, not c {ms0} = {float(ms0):.3g}, P(c | d) = {ms1 / (ms1 + ms0)}")
 
 # --- naive-bayes, Problem 2 (Exercise 13.7): document prior against token prior
 tok_bias = math.log(tot["China"] / tot["Japan"])
-assert (tot["China"], tot["Japan"]) == (8, 3) and close(tok_bias, 0.981) and close(lo1 - math.log(3) + tok_bias, 0.681)
+assert sum(tot.values()) == 11 and (tot["China"], tot["Japan"]) == (8, 3)
+assert r(math.log(3)) == 1.099 and r(tok_bias) == 0.981 and r(lo1 - math.log(3) + tok_bias) == 0.681
 
 # --- naive-bayes, Problem 3: n occurrences of Chinese, one each of Tokyo and Japan
-vals = [b + n * w["Chinese"] + w["Tokyo"] + w["Japan"] for n in range(4)]
+vals = [b + k * w["Chinese"] + w["Tokyo"] + w["Japan"] for k in range(4)]
 print("log odds for n = 0..3 occurrences of Chinese:", [round(x, 3) for x in vals])
-assert [round(x, 3) for x in vals] == [-1.171, -0.515, 0.142, 0.799]
-assert close(-(w["Tokyo"] + w["Japan"] + b) / w["Chinese"], 1.78, 5e-3)
-assert close(b, 1.099) and close(w["Chinese"], 0.657) and close(w["Tokyo"], -1.135)
+assert [r(x) for x in vals] == [-1.171, -0.515, 0.142, 0.799]
+assert r(-(w["Tokyo"] + w["Japan"] + b)) == 1.171 and r(-(w["Tokyo"] + w["Japan"] + b) / w["Chinese"], 2) == 1.78
+assert r(b) == 1.099 and r(w["Chinese"]) == 0.657 and r(w["Tokyo"]) == -1.135
 
 # --- naive-bayes, Problem 4 (Exercise 13.8): scoring by distinct term gives the same sums
 for c in CLASSES:
@@ -216,36 +294,52 @@ for c in CLASSES:
     by_token = math.log(prior[c]) + sum(math.log(cond[t]) for t in TEST)
     by_type = math.log(prior[c]) + sum(TEST.count(t) * math.log(cond[t]) for t in set(TEST))
     assert close(by_token, by_type, 1e-12) and close(by_token, sums[c], 1e-12)
-assert len(TEST) == 5 and len(set(TEST)) == 3 and close(sums["China"], -8.108) and close(sums["Japan"], -8.907)
+assert len(TEST) == 5 and len(set(TEST)) == 3 and 2 * 5 == 10 and 2 * 3 == 6
+assert r(sums["China"]) == -8.108 and r(sums["Japan"]) == -8.907
 
-# --- naive-bayes, Problem 5 (Exercise 13.10): English or not, letters as features
-src = {"ozb": (0, Fr(4, 9)), "uzu": (0, Fr(4, 9)), "zoo": (1, Fr(1, 18)), "bun": (1, Fr(1, 18))}
-pri = {y: sum(p for yy, p in src.values() if yy == y) for y in (0, 1)}
-assert pri == {0: Fr(8, 9), 1: Fr(1, 9)}
-def letters(y, pos=None):
-    """Letter distribution of class y (all positions pooled, or one position), zero replaced by 0.01."""
+# --- naive-bayes, Problem 5 (adapted from Exercise 13.10): English or not, letters as features
+src = {"xfo": (0, Fr(2, 5)), "ucx": (0, Fr(2, 5)), "fox": (1, Fr(1, 10)), "cub": (1, Fr(1, 10))}
+pri5 = {y: sum(p for yy, p in src.values() if yy == y) for y in (0, 1)}
+assert pri5 == {0: Fr(4, 5), 1: Fr(1, 5)}
+
+
+def letters(y, pos=None, zero=Fr(1, 100)):
+    """Letter distribution of class y (all positions pooled, or one position); a zero becomes `zero`."""
     mass = {}
     for word, (yy, p) in src.items():
         if yy == y:
             for ch in (word if pos is None else word[pos]):
                 mass[ch] = mass.get(ch, 0) + p
     z = sum(mass.values())
-    return {ch: (mass[ch] / z if ch in mass else Fr(1, 100)) for ch in "bnouz"}
-E, NE = letters(1), letters(0)
-assert E == {"b": Fr(1, 6), "n": Fr(1, 6), "o": Fr(1, 3), "u": Fr(1, 6), "z": Fr(1, 6)}
-assert NE == {"b": Fr(1, 6), "n": Fr(1, 100), "o": Fr(1, 6), "u": Fr(1, 3), "z": Fr(1, 3)}
-se = pri[1] * E["z"] * E["o"] * E["o"]; sn = pri[0] * NE["z"] * NE["o"] * NE["o"]
-assert se == Fr(1, 486) and sn == Fr(8, 972) and sn / se == 4
-pe = pri[1] * letters(1, 0)["z"] * letters(1, 1)["o"] * letters(1, 2)["o"]
-pn = pri[0] * letters(0, 0)["z"] * letters(0, 1)["o"] * letters(0, 2)["o"]
-assert pe == Fr(1, 72) and pn == Fr(8, 9) * Fr(1, 100) ** 3 and pe / pn == 15625
-assert close(float(se), 0.00206, 5e-6) and close(float(sn), 0.00823, 5e-6) and close(float(pe), 0.0139, 5e-5)
-print(f"Ex 13.10: zoo pooled English {se} vs not {sn} (not English); positional English {pe} vs not {float(pn):.2e} (English)")
+    return {ch: (mass[ch] / z if ch in mass else zero) for ch in "bcfoux"}
 
-# --- bernoulli-naive-bayes: maximum likelihood for one coin, N_ct heads in N_c documents (grid check)
-for Nc, Nct in ((3, 3), (3, 1), (3, 0), (1, 1), (433, 227)):
+
+E, NE = letters(1), letters(0)
+assert E == {ch: Fr(1, 6) for ch in "bcfoux"}
+assert NE == {"b": Fr(1, 100), "c": Fr(1, 6), "f": Fr(1, 6), "o": Fr(1, 6), "u": Fr(1, 6), "x": Fr(1, 3)}
+se = pri5[1] * E["f"] * E["o"] * E["x"]; sn = pri5[0] * NE["f"] * NE["o"] * NE["x"]
+assert se == Fr(1, 1080) and sn == Fr(1, 135) and sn / se == 8
+assert s3(float(se)) == 0.000926 and s3(float(sn)) == 0.00741
+
+
+def positional(y, zero=Fr(1, 100)):
+    return pri5[y] * letters(y, 0, zero)["f"] * letters(y, 1, zero)["o"] * letters(y, 2, zero)["x"]
+
+
+pe, pn = positional(1), positional(0)
+assert letters(1, 0)["f"] == letters(1, 1)["o"] == letters(1, 2)["x"] == Fr(1, 2) and letters(0, 2)["x"] == Fr(1, 2)
+assert pe == Fr(1, 40) and r(float(pe)) == 0.025 and pn == Fr(4, 5) * Fr(1, 100) ** 2 * Fr(1, 2) == Fr(1, 25000)
+assert float(pn) == 4e-5 and pe / pn == 625
+assert positional(1, Fr(1, 1000)) / positional(0, Fr(1, 1000)) == 62500
+print(f"Problem 5: fox pooled English {se} vs not {sn} (not English, factor 8); positional English {pe} vs not {pn} (English, factor {pe / pn})")
+
+# ---------- bernoulli-naive-bayes ----------
+# maximum likelihood for one coin, N_ct heads in N_c documents (grid of 999 values of p, five pairs of counts)
+pairs = ((3, 3), (3, 1), (3, 0), (1, 1), (433, 227))
+grid = [i / 1000 for i in range(1, 1000)]
+assert len(grid) == 999 and len(pairs) == 5
+for Nc, Nct in pairs:
     L = lambda p: Nct * (math.log(p) if Nct else 0) + (Nc - Nct) * (math.log(1 - p) if Nc - Nct else 0)
-    grid = [i / 1000 for i in range(1, 1000)]
     best = max(grid, key=L)
     assert abs(best - Nct / Nc) <= 1 / 1000 + 1e-12, (Nc, Nct, best)
 # smoothed estimate = posterior mean of a Beta(1,1) prior = Dirichlet with two outcomes
@@ -253,59 +347,114 @@ for Nc, Nct in ((3, 3), (3, 1), (3, 0), (1, 1), (1, 0)):
     a = [Nct + 1, Nc - Nct + 1]
     assert close(math.exp(logZ([a[0] + 1, a[1]]) - logZ(a)), (Nct + 1) / (Nc + 2), 1e-12)
 
-# --- bernoulli-naive-bayes: a duplicated feature
+# the China/Japan table: document counts and estimates, exact
+docsets = {c: [set(d) for d in docs_of(c)] for c in CLASSES}
+pex = {c: {t: Fr(sum(t in d for d in docsets[c]) + 1, len(docsets[c]) + 2) for t in V} for c in CLASSES}
+assert bern["China"]["Nct"]["Chinese"] == 3 and T["China"]["Chinese"] == 5 and len(docsets["China"]) == 3
+assert [pex["China"][t] for t in V] == [Fr(4, 5), Fr(2, 5), Fr(2, 5), Fr(2, 5), Fr(1, 5), Fr(1, 5)]
+assert [pex["Japan"][t] for t in V] == [Fr(2, 3), Fr(1, 3), Fr(1, 3), Fr(1, 3), Fr(2, 3), Fr(2, 3)]
+assert r(bern["China"]["score"]) == 0.005 and r(bern["Japan"]["score"]) == 0.022
+assert r(bern["China"]["score"], 6) == 0.005184 and r(bern["Japan"]["score"], 6) == 0.021948
+# the log table, one row per coin
+lt_ = {c: bern[c]["log"] for c in CLASSES}
+assert [r(math.log(prior[c])) for c in CLASSES] == [-0.288, -1.386] and r(math.log(3)) == 1.099
+assert [r(lt_[c]["Chinese"]) for c in CLASSES] == [-0.223, -0.405] and r(lt_["China"]["Chinese"] - lt_["Japan"]["Chinese"]) == 0.182
+assert [r(lt_[c]["Tokyo"]) for c in CLASSES] == [r(lt_[c]["Japan"]) for c in CLASSES] == [-1.609, -0.405]
+assert r(lt_["China"]["Tokyo"] - lt_["Japan"]["Tokyo"]) == -1.204
+assert [r(lt_[c]["Beijing"]) for c in CLASSES] == [-0.511, -0.405] and r(lt_["China"]["Beijing"] - lt_["Japan"]["Beijing"]) == -0.105
+assert r(math.log(bern["China"]["score"])) == -5.262 and r(math.log(bern["Japan"]["score"])) == -3.819
+assert r(lo_b) == -1.443 and r(post_b) == 0.191 and r(post) == 0.690
+# Chinese x3 in the multinomial model against one presence in the Bernoulli model
+assert cc["Chinese"] / cj["Chinese"] == (6 / 14) / (2 / 9) and Fr(6, 14) / Fr(2, 9) == Fr(27, 14)
+assert r((27 / 14) ** 3, 1) == 7.2 and r((cc["Chinese"] / cj["Chinese"]) ** 3) == 7.173
+assert pex["China"]["Chinese"] / pex["Japan"]["Chinese"] == Fr(6, 5) and r(math.log(1.2)) == 0.182
+# absences: leaving them out still gives Japan
+assert r(bern["China"]["score_present_only"]) == 0.024 and r(bern["Japan"]["score_present_only"]) == 0.074
+assert bern["China"]["score_present_only"] < bern["Japan"]["score_present_only"]
+# the linear form: constant and presence weights
+absent_w = {t: math.log((1 - pc[t]) / (1 - pj[t])) for t in V}
+assert [r(absent_w[t]) for t in V] == [-0.511, -0.105, -0.105, -0.105, 0.875, 0.875]
+assert r(const) == 2.023 and [r(wpres[t]) for t in V] == [0.693, 0.288, 0.288, 0.288, -2.079, -2.079]
+assert r(const + wpres["Chinese"] + wpres["Tokyo"] + wpres["Japan"]) == -1.443
+assert close(const + sum(wpres[t] for t in present), lo_b, 1e-12)
+
+# --- a duplicated feature
 w2 = math.log(0.8 / 0.4)
-post = lambda lo: 1 / (1 + math.exp(-lo))
-assert close(w2, 0.693) and close(post(w2), 0.667)
-assert [round(post(k * w2), 3) for k in (2, 3, 10)] == [0.8, 0.889, 0.999]
-# over a grid of priors b and copy counts k: the decision with k copies differs from the true one only
-# when the prior opposes the evidence (b < 0 here), and it does differ for some such b
-flips = [(bb / 10, k) for bb in range(-30, 31) for k in range(2, 11) if (bb / 10 + k * w2 > 0) != (bb / 10 + w2 > 0)]
+post_ = lambda lo: 1 / (1 + math.exp(-lo))
+assert r(w2) == 0.693 and r(post_(w2)) == 0.667
+assert [r(post_(k * w2)) for k in (2, 3, 10)] == [0.800, 0.889, 0.999]
+assert all(close(post_(k * w2), 2 ** k / (2 ** k + 1), 1e-12) for k in range(1, 11))
+# over a grid of priors b from -3 to 3 in steps of 0.1 and copy counts 2 to 10: the decision with k copies differs
+# from the true one only when the prior opposes the evidence (b < 0 here), and it does differ for some such b
+bgrid = [bb / 10 for bb in range(-30, 31)]
+assert len(bgrid) == 61 and bgrid[0] == -3 and bgrid[-1] == 3
+flips = [(bb, k) for bb in bgrid for k in range(2, 11) if (bb + k * w2 > 0) != (bb + w2 > 0)]
 assert flips and all(bb < 0 for bb, _ in flips) and (-1.0, 2) in flips
-assert close(-1 + w2, -0.307) and close(post(-1 + w2), 0.424) and close(-1 + 2 * w2, 0.386) and close(post(-1 + 2 * w2), 0.595)
+# the band: a flip happens exactly when |w| < |b| < k|w|
+assert all(((bb + k * w2 > 0) != (bb + w2 > 0)) == (bb < 0 and w2 < -bb < k * w2) for bb in bgrid for k in range(2, 11))
+assert r(-1 + w2) == -0.307 and r(post_(-1 + w2)) == 0.424 and r(-1 + 2 * w2) == 0.386 and r(post_(-1 + 2 * w2)) == 0.595
+assert r(2 * w2) == 1.386
 print("duplicated feature: equal priors 0.667 -> 0.800, 0.889, 0.999; prior -1: truth -0.307 (0.424), two copies 0.386 (0.595)")
 
-# --- bernoulli-naive-bayes, Problem 1 (Exercise 13.9, Bernoulli)
-def bern2(y):
-    docs = [set(d.split()) for d, yy in TR2 if yy == y]
-    p = {w: Fr(sum(w in d for d in docs) + 1, len(docs) + 2) for w in V2}
-    s = Fr(1, 2)
-    for w in V2:
-        s *= p[w] if w in TEST2 else 1 - p[w]
+# --- bernoulli-naive-bayes, Problem 1 (adapted from Exercise 13.9, Bernoulli parts), on the data of naive-bayes
+# Problem 1
+
+
+def bern1(y):
+    docs = [set(d.split()) for d, yy in TR1 if yy == y]
+    p = {x: Fr(sum(x in d for d in docs) + 1, len(docs) + 2) for x in V1}
+    s = pri1[y]
+    for x in V1:
+        s *= p[x] if x in TEST1 else 1 - p[x]
     return p, s
-(p1, b1), (p0, b0) = bern2(1), bern2(0)
-assert p1 == {"Taiwan": Fr(3, 4), "Sapporo": Fr(1, 4), "Taipei": Fr(1, 2), "Macao": Fr(1, 2), "Shanghai": Fr(1, 2),
-              "Japan": Fr(1, 4), "Osaka": Fr(1, 4)}
+
+
+(p1, b1), (p0, b0) = bern1(1), bern1(0)
+assert p1 == {"Taiwan": Fr(3, 5), "Sapporo": Fr(1, 5), "Taipei": Fr(2, 5), "Macao": Fr(2, 5), "Shanghai": Fr(2, 5),
+              "Osaka": Fr(1, 5), "Japan": Fr(1, 5)}
 assert p0 == {"Taiwan": Fr(1, 2), "Sapporo": Fr(3, 4), "Taipei": Fr(1, 4), "Macao": Fr(1, 4), "Shanghai": Fr(1, 4),
-              "Japan": Fr(1, 2), "Osaka": Fr(1, 2)}
-assert b1 == Fr(27, 4096) and b0 == Fr(81, 4096) and b1 / (b1 + b0) == Fr(1, 4) and b1 / b0 == Fr(1, 3)
-assert close(float(b1), 0.00659, 5e-6) and close(float(b0), 0.01978, 5e-6) and close(math.log(1 / 3), -1.099)
-assert Fr(2, 3) ** 3 * Fr(3, 2) ** 2 == Fr(2, 3) and Fr(3, 2) * Fr(1, 3) * Fr(2, 3) == Fr(1, 3)
-print(f"Ex 13.9 Bernoulli: China {b1}, not China {b0}, P(China|d) = {b1 / (b1 + b0)}")
+              "Osaka": Fr(1, 2), "Japan": Fr(1, 2)}
+assert b1 == Fr(3888, 390625) and b0 == Fr(81, 5120) and s3(float(b1)) == 0.00995 and s3(float(b0)) == 0.0158
+odds1 = b1 / b0
+assert odds1 == Fr(49152, 78125) and r(float(odds1)) == 0.629 and odds1 < 1
+assert b1 / (b1 + b0) == Fr(49152, 127277) and r(float(b1 / (b1 + b0))) == 0.386
+# factor by factor
+f_prior, f_taiwan, f_sapporo = pri1[1] / pri1[0], p1["Taiwan"] / p0["Taiwan"], p1["Sapporo"] / p0["Sapporo"]
+assert (f_prior, f_taiwan, f_sapporo) == (Fr(3, 2), Fr(6, 5), Fr(4, 15)) and f_prior * f_taiwan * f_sapporo == Fr(12, 25)
+f_abs = {x: (1 - p1[x]) / (1 - p0[x]) for x in V1 if x not in TEST1}
+assert f_abs == {"Taipei": Fr(4, 5), "Macao": Fr(4, 5), "Shanghai": Fr(4, 5), "Osaka": Fr(8, 5), "Japan": Fr(8, 5)}
+absences = math.prod(f_abs.values())
+assert absences == Fr(4096, 3125) and r(float(absences)) == 1.311 and Fr(12, 25) * absences == odds1
+assert Fr(12, 25) / (1 + Fr(12, 25)) == Fr(12, 37) and r(12 / 37) == 0.324
+# the two models disagree: multinomial c (9/8), Bernoulli c-bar; without the second Taiwan the multinomial odds are 3/4
+assert ms1 / ms0 == Fr(9, 8) > 1 > odds1 and Fr(3, 2) * Fr(3, 2) * Fr(1, 3) == Fr(3, 4)
+assert Fr(3, 2) * Fr(3, 2) ** 2 * Fr(1, 3) == Fr(9, 8) and f_sapporo < Fr(1, 3)
+print(f"Problem 1 Bernoulli: c {b1} = {float(b1):.3g}, not c {b0} = {float(b0):.3g}, P(c | d) = {b1 / (b1 + b0)} = {float(b1 / (b1 + b0)):.3f}")
 
-# --- bernoulli-naive-bayes, Problem 2 (Exercise 13.2): three sentences
-import re
-S = ["He moved from London, Ontario, to London, England.", "He moved from London, England, to London, Ontario.",
-     "He moved from England to London, Ontario."]
-bags = [sorted(re.findall(r"[a-z]+", s.lower())) for s in S]
+# --- bernoulli-naive-bayes, Problem 2 (adapted from Exercise 13.2): four sentences
+S4 = ["Paris, Texas, is smaller than Paris, France.", "Paris, France, is smaller than Paris, Texas.",
+      "Paris, France, is smaller than Texas.", "Texas is smaller than France."]
+bags = [sorted(re.findall(r"[a-z]+", s.lower())) for s in S4]
 sets = [set(x) for x in bags]
-assert sets[0] == sets[1] == sets[2] and len(sets[0]) == 7
-assert bags[0] == bags[1] != bags[2] and bags[0].count("london") == 2 and bags[2].count("london") == 1
+assert sets[0] == sets[1] == sets[2] == {"paris", "texas", "is", "smaller", "than", "france"} and len(sets[0]) == 6
+assert sets[3] == sets[0] - {"paris"}
+assert bags[0] == bags[1] and len({tuple(x) for x in bags}) == 3 and [x.count("paris") for x in bags] == [2, 2, 1, 0]
+assert all(x.count(t) == 1 for x in bags[:3] for t in sets[0] - {"paris"})
 
-# --- bernoulli-naive-bayes, Problem 3 (Exercise 13.4) on the running example: Chinese
+# --- bernoulli-naive-bayes, Problem 3 (adapted from Exercise 13.4) on the running example: Chinese
 china_docs = [d.split() for d, y in TRAIN if y == "China"]
 china_toks = [t for d in china_docs for t in d]
 assert (china_toks.count("Chinese"), len(china_toks), sum("Chinese" in d for d in china_docs), len(china_docs)) == (5, 8, 3, 3)
-assert close((china_toks.count("Chinese") + 1) / (len(china_toks) + B), mult_cond("China", 1)["Chinese"], 1e-12)
-assert close((sum("Chinese" in d for d in china_docs) + 1) / (len(china_docs) + 2), pc["Chinese"], 1e-12)
-assert close(mult_cond("China", 1)["Chinese"], 0.429) and close(pc["Chinese"], 0.8)
+assert Fr(5 + 1, 8 + 6) == Fr(6, 14) == exact1["China"]["Chinese"] and Fr(3 + 1, 3 + 2) == Fr(4, 5) == pex["China"]["Chinese"]
+assert r(mult_cond("China", 1)["Chinese"]) == 0.429 and pc["Chinese"] == 0.8
 
 # --- bernoulli-naive-bayes, Problem 4: all 64 documents over the six terms
-assert close(const, 2.023) and close(wpres["Chinese"], 0.693) and close(wpres["Beijing"], 0.288) and close(wpres["Tokyo"], -2.079)
 count = {"China": 0, "Japan": 0}
 by_group = {0: [0, 0], 1: [0, 0], 2: [0, 0]}
-for r in range(7):
-    for doc in itertools.combinations(V, r):
+ndocs = 0
+for k in range(7):
+    for doc in itertools.combinations(V, k):
+        ndocs += 1
         lo = const + sum(wpres[t] for t in doc)
         # direct evaluation of the two products as a cross-check on the linear form
         sc = {c: prior[c] * math.prod(bern[c]["p"][t] if t in doc else 1 - bern[c]["p"][t] for t in V) for c in CLASSES}
@@ -314,7 +463,9 @@ for r in range(7):
         count[win] += 1
         by_group[("Tokyo" in doc) + ("Japan" in doc)][win == "Japan"] += 1
 print("Bernoulli decisions over all 64 documents:", count, "by number of Tokyo/Japan present:", by_group)
-assert count == {"China": 46, "Japan": 18} and by_group == {0: [16, 0], 1: [30, 2], 2: [0, 16]}
-assert close(const + wpres["Tokyo"], -0.057) and close(const + 2 * wpres["Tokyo"], -2.136)
-assert close(wpres["Chinese"] + 3 * wpres["Beijing"], 1.556)
+assert ndocs == 2 ** 6 == 64 and count == {"China": 46, "Japan": 18} and by_group == {0: [16, 0], 1: [30, 2], 2: [0, 16]}
+assert 2 * 15 == 30 and 16 + 30 == 46
+assert r(const + wpres["Tokyo"]) == -0.057 and r(-2 * wpres["Tokyo"]) == 4.159 and r(const + 2 * wpres["Tokyo"]) == -2.136
+assert r(wpres["Chinese"] + 3 * wpres["Beijing"]) == 1.556 and wpres["Beijing"] > -(const + wpres["Tokyo"])
+assert const + 2 * wpres["Tokyo"] + wpres["Chinese"] + 3 * wpres["Beijing"] < 0
 print("reference pass: all checks passed")
