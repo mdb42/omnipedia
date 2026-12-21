@@ -103,8 +103,8 @@ class Lock(unittest.TestCase):
         """A published id may move into another work or be retired, never vanish."""
         lock = B.load_json(B.LOCK)
         self.assertTrue(lock.get('works'), 'ids.lock.json is missing')
-        lost = sorted(set(lock['works']) - set(bib.works) - set(bib.aliases))
-        self.assertEqual(lost, [], 'locked ids that no longer exist: add an alias to overrides.json')
+        lost = sorted(set(lock['works']) - set(bib.works) - set(bib.aliases) - set(bib.removed))
+        self.assertEqual(lost, [], 'locked ids that no longer exist: add an alias or a removed record to overrides.json')
         unlocked = sorted(set(bib.works) - set(lock['works']))
         if unlocked:
             print(f'\n{len(unlocked)} works not yet in the lock (run tools/bibliography/update_lock.py): '
@@ -158,6 +158,19 @@ class Overrides(unittest.TestCase):
             self.assertIn(bib.aliases.get(wid, wid), bib.works)
         for old, new in ov.get('aliases', {}).items():
             self.assertIn(bib.aliases[old], bib.works)
+
+    def test_removed_is_checked(self):
+        """A removed record needs a reason and a date, and may not name a current work or an alias."""
+        m = 'manning-2008-introduction-information-retrieval'
+        rec = {'reason': 'r', 'date': '2026-12-21'}
+        self.assertEqual(B.check_removed({'gone-1': rec}, bib.works, bib.aliases), {'gone-1': rec})
+        for bad in ({m: rec}, {'gone-1': {'reason': 'r'}}, {'gone-1': {'reason': '', 'date': '2026-12-21'}},
+                    {'gone-1': {'reason': 'r', 'date': 'December'}}):
+            with self.assertRaises(ValueError):
+                B.check_removed(bad, bib.works, bib.aliases)
+        if bib.aliases:
+            with self.assertRaises(ValueError):
+                B.check_removed({next(iter(bib.aliases)): rec}, bib.works, bib.aliases)
 
     def test_merge_split_fields_aliases(self):
         b2 = 'eiben-2015-introduction-evolutionary-computing'
@@ -503,6 +516,18 @@ class Pages(unittest.TestCase):
         finally:
             bib.aliases.clear()
             bib.aliases.update(saved)
+
+    def test_removed_answers_gone(self):
+        """A published id the site no longer cites answers 410 with its reason on all three routes."""
+        wid = 'jain-2010-data-clustering-50-years-beyond-k'
+        self.assertIn(wid, bib.removed)
+        r = client.get(f'/bibliography/{wid}')
+        self.assertEqual(r.status_code, 410)
+        self.assertIn(bib.removed[wid]['reason'], r.get_data(as_text=True))
+        self.assertEqual(client.get(f'/bibliography/{wid}.bib').status_code, 410)
+        r = client.get(f'/api/work/{wid}')
+        self.assertEqual(r.status_code, 410)
+        self.assertEqual(r.get_json()['removed'], bib.removed[wid]['date'])
 
     def test_robots(self):
         """Only works the lookup verified (or matched by title) may be indexed; a responding URL is not enough."""

@@ -466,6 +466,20 @@ def _rendering_html(raw):
     return Markup(re.sub(r'\A<p>(.*)</p>\Z', r'\1', html, flags=re.S))
 
 
+def _work_gone(gen, wid, api=False, bibtex=False):
+    """410 for a published work id the site no longer cites (overrides "removed"), else None."""
+    rec = gen.bibliography.removed_reason(wid)
+    if rec is None:
+        return None
+    message = f'This work is no longer cited on the site (since {rec["date"]}). {rec["reason"]}'
+    if api:
+        return jsonify({'error': 'removed', 'id': wid, 'removed': rec['date'], 'reason': rec['reason']}), 410
+    if bibtex:
+        return Response(f'% {wid}: {message}\n', status=410, mimetype='text/plain')
+    return render_template('error.html', code=410, title='Work removed from the bibliography', message=message,
+                           q=''), 410
+
+
 @app.route('/bibliography/<wid>')
 def bibliography_work(wid):
     gen = site()   # one generation for the whole call
@@ -475,7 +489,7 @@ def bibliography_work(wid):
     if moved:
         return redirect(url_for('bibliography_work', wid=moved), 301)
     if work is None:
-        abort(404)
+        return _work_gone(gen, wid) or abort(404)
     citations = [dict(c, article=gen.wiki.get(c['page'])) for c in work['citations']]
     variants = [dict(v, html=_rendering_html(v['raw']), articles=[gen.wiki.get(p) for p in v['pages']])
                 for v in work['variants']]
@@ -503,7 +517,7 @@ def bibliography_work_bib(wid):
     if moved:
         return redirect(url_for('bibliography_work_bib', wid=moved), 301)
     if work is None:
-        abort(404)
+        return _work_gone(gen, wid, bibtex=True) or abort(404)
     return _bibtex_response(bib.biblatex(work), f'{wid}.bib')
 
 
@@ -644,7 +658,7 @@ def api_work(wid):
     if moved:
         return redirect(url_for('api_work', wid=moved), 301)
     if w is None:
-        return jsonify({'error': 'no work ' + wid}), 404
+        return _work_gone(gen, wid, api=True) or (jsonify({'error': 'no work ' + wid}), 404)
     return jsonify(work_detail(w))
 
 
@@ -821,7 +835,8 @@ OPENAPI = {
                 '200': {'description': 'The work', 'content': {'application/json': {
                     'schema': {'$ref': '#/components/schemas/Work'}}}},
                 '301': {'description': 'The id was renamed; follow the Location header.'},
-                '404': {'description': 'No work with that id.'}},
+                '404': {'description': 'No work with that id.'},
+                '410': {'description': 'A published id of a work the site no longer cites, with the date and reason.'}},
         }},
     },
     'components': {'schemas': {

@@ -861,6 +861,9 @@ def apply_overrides(entries, works, overrides, aliases=None):
       fields:  {"<id>": {"year": 2008, ..., "source": ..., "reason": ...}}
                canonical metadata (any of CANONICAL_FIELDS); pages keep what they say.
       aliases: {"<old id>": "<current id>"} for ids that changed after publication.
+      removed: {"<old id>": {"reason": ..., "date": "YYYY-MM-DD"}} for published ids of works
+               the site no longer cites, with no successor: their pages answer 410 Gone
+               (check_removed), rather than redirect to a different work.
       verified: {"<id>": {"source": ..., "reason": ..., "checked": "YYYY-MM-DD"}}
                the work was checked by hand against the source (the publisher's or
                author's page) because the open indexes miss or misdate it; it then
@@ -951,6 +954,22 @@ def apply_overrides(entries, works, overrides, aliases=None):
             raise ValueError(f'bibliography: alias {old!r} is also a current work id')
         aliases[old] = new
     return sorted(by_id.values(), key=lambda w: w['id']), aliases
+
+
+def check_removed(removed, works, aliases):
+    """Validate overrides' removed ids: each names a reason and a date, and is neither a current work
+    (cited again: delete the record) nor an alias (it has a successor). Returns {id: {"reason", "date"}}."""
+    out = {}
+    for wid, rec in removed.items():
+        if not isinstance(rec, dict) or set(rec) != {'reason', 'date'} or not rec['reason'] \
+                or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(rec['date'])):
+            raise ValueError(f'bibliography overrides: removed {wid!r} needs exactly a reason and a date (YYYY-MM-DD)')
+        if wid in works:
+            raise ValueError(f'bibliography overrides: removed {wid!r} is a current work; delete the record')
+        if wid in aliases:
+            raise ValueError(f'bibliography overrides: removed {wid!r} is also an alias')
+        out[wid] = {'reason': rec['reason'], 'date': rec['date']}
+    return out
 
 
 # ---------------------------------------------------------------- BibLaTeX and CSL-JSON
@@ -1233,6 +1252,7 @@ class Bibliography:
         works, self.lock_aliases = apply_lock(self.entries, works, load_json(lock_path))
         works, self.aliases = apply_overrides(self.entries, works, overrides, self.lock_aliases)
         self.works = {w['id']: w for w in works}
+        self.removed = check_removed(overrides.get('removed', {}), self.works, self.aliases)
         self._match_notes()
         by_work = defaultdict(list)
         for e in self.entries:
@@ -1282,6 +1302,10 @@ class Bibliography:
                     c[key].append(val)
         return sorted(({'page': p, **c} for p, c in out.items()),
                       key=lambda c: self.articles[c['page']]['title'].lower())
+
+    def removed_reason(self, wid):
+        """The removal record ({"reason", "date"}) of a published id the site no longer cites, else None."""
+        return self.removed.get(wid)
 
     def resolve(self, wid):
         """(work, redirect id): the work for a current id, or (None, current id) for an alias."""
