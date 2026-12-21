@@ -229,7 +229,8 @@ for the owner's own work. Commits before this date have no trailers; history bui
     `/bibliography/<id>`, `/bibliography.bib` (BibLaTeX), `/api/bibliography` and `/api/work/<id>`.
     It adds a link after each References entry at render time; no Markdown changes. Published ids are
     kept in `app/content/bibliography/ids.lock.json` (refresh with `python tools/bibliography/update_lock.py`
-    after adding references); reviewed corrections go in `overrides.json` there. Plan: `docs/design/bibliography.md`.
+    after adding references); reviewed corrections go in `overrides.json` there. A published id whose work the site
+    stops citing gets an alias when another work carries its claim, else a `removed` record (reason, date): its pages answer 410. Plan: `docs/design/bibliography.md`.
     The deploy also writes a cache of parsed entries (`.bib-parse-cache.json.gz`, with the render cache), used at
     startup while `bibliography.py` is unchanged; it only saves time.
     Tests: `tools/bibliography/test_bibliography.py` (in CI). `tools/analysis/refs.py` is a report over it.
