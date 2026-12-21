@@ -182,4 +182,43 @@ steps = {t: (round(out[t]['w'][1], 2), round(out[t]['w'][2] - out[t]['w'][1], 2)
 print('   first and second steps of the weight:', steps)
 assert steps == {'flutter': (2.86, 1.85), 'shock': (0.87, 1.67), 'heat': (1.00, 1.15), 'boundari': (0.81, 1.14)}
 assert all(out[t]['w'][2] / out[t]['wlim_exact'] >= 0.93 for t in TERMS)
+# tables of the page (posteriors, weights, limits), the EM trace, and the bound's properties
+post_table = {'flutter': [0.000, 0.164, 0.996, 1.000, 1.000], 'shock': [0.002, 0.111, 0.898, 0.998, 1.000],
+              'heat': [0.005, 0.222, 0.944, 0.999, 1.000], 'boundari': [0.009, 0.187, 0.856, 0.994, 1.000]}
+for t, row in post_table.items():
+    assert [round(x, 3) for x in out[t]['posterior'][:5]] == row, t
+w_table = {'flutter': (11, 0.791, 0.032, [2.86, 4.71, 4.72], 4.73, 4.72),
+           'shock': (10, 0.657, 0.117, [0.87, 2.54, 2.64], 2.67, 2.65),
+           'heat': (23, 0.653, 0.167, [1.00, 2.14, 2.20], 2.23, 2.20),
+           'boundari': (28, 0.728, 0.237, [0.81, 1.95, 2.08], 2.15, 2.09)}
+for t, (nq, p1, p0, ws, lim38, limx) in w_table.items():
+    o = out[t]
+    assert (len(o['queries']), round(o['p1'], 3), round(o['p0'], 3)) == (nq, p1, p0), t
+    assert [round(x, 2) for x in o['w'][1:4]] == ws and (round(o['wlim'], 2), round(o['wlim_exact'], 2)) == (lim38, limx), t
+    assert o['wlim_exact'] < o['wlim'], t                       # the exact limit lies below the eq. 3.8 limit
+    assert 0.65 <= o['p1'] <= 0.80 and o['p0'] < 0.25, t
+assert out['flutter']['nrel'] == 75
+assert (round(min(out[t]['p1'] for t in TERMS) * 100), round(max(out[t]['p1'] for t in TERMS) * 100)) == (65, 79)
+assert (round(min(out[t]['p0'] for t in TERMS), 3), round(max(out[t]['p0'] for t in TERMS), 3)) == (0.032, 0.237)
+# flutter at one occurrence, by hand
+ea, na = fl['pi'] * pois(1, fl['l1']), (1 - fl['pi']) * pois(1, fl['l2'])
+assert (round(ea, 5), round(na, 5), round(fl['l2'], 5), round(ea / (ea + na), 3)) == (0.00082, 0.00418, 0.00436, 0.164)
+# EM trace rows of the page (iteration, pi, lambda_E, lambda_N, log-likelihood)
+trace = {0: (0.1000, 1.007, 0.0614, -656.26), 1: (0.0766, 2.586, 0.0036, -434.93), 2: (0.0451, 4.450, 0.0010, -374.00),
+         3: (0.0391, 5.113, 0.0015, -369.53), 4: (0.0375, 5.294, 0.0028, -368.08), 6: (0.0361, 5.463, 0.0042, -367.61),
+         10: (0.0360, 5.485, 0.0044, -367.60)}
+for h in fl['hist']:
+    if h[0] in trace:
+        assert (round(h[1], 4), round(h[2], 3), round(h[3], 4), round(h[4], 2)) == trace[h[0]], h[0]
+# p0 = 0: unbounded; p1 = 1 as well: linear, w = tf log(lE / lN); p1 = 1, p0 > 0: finite limit
+for t in TERMS:
+    o = out[t]
+    lin = [weight(k, 1.0, 0.0, o['l1'], o['l2']) for k in range(0, 8)]
+    assert all(abs(lin[k] - k * math.log(o['l1'] / o['l2'])) < 1e-9 for k in range(8)), t
+    unb = [weight(k, o['p1'], 0.0, o['l1'], o['l2']) for k in range(0, 15)]
+    steps_ = [b - a for a, b in zip(unb, unb[1:])]
+    assert abs(steps_[-1] - math.log(o['l1'] / o['l2'])) < 1e-6 and unb[-1] > 2 * o['wlim'], t
+    e = math.exp(o['l2'] - o['l1'])
+    fin = math.log((o['p0'] * e + 1 - o['p0']) / (o['p0'] * e))
+    assert abs(weight(25, 1.0, o['p0'], o['l1'], o['l2']) - fin) < 1e-6, t
 print('   all asserts passed')

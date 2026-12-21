@@ -1,6 +1,6 @@
 # Relevance feedback experiments
 
-The script behind the worked example in the wiki article *Relevance Feedback* (`/wiki/relevance-feedback`).
+The script behind the worked example in the library page *Relevance Feedback* (`/library/relevance-feedback`).
 Local only; `tools/` is not deployed. Standard library only.
 
     python tools/experiments/feedback/rocchio2d.py   # Rocchio and Ide's two variants in the rocket/nozzle plane

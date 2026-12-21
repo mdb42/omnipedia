@@ -56,6 +56,7 @@
     }
   },
   "aliases": {
+    "croft-1979-using-probabilistic-models-information-retrieval-without": "croft-1979-using-probabilistic-models-document-retrieval-without",
     "voorhees-2005-trec-robust-retrieval-track": "voorhees-2005-overview-trec-2004-robust-retrieval-track",
     "aho-2006-compilers-principles-techniques-tools": "wirth-1996-compiler-construction",
     "cooper-1988-getting-beyond-boole": "mooers-1961-from-point-view-mathematical-etc-techniques",

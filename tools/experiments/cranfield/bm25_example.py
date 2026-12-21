@@ -172,4 +172,38 @@ assert round(rsj600 * 2.2 * 3 / 4.2, 3) == -0.637 and round(luc600 * 2.2 * 3 / 4
 # 4. limits in k1: binary at k1 = 0, raw tf as k1 grows (b = 0)
 assert all(comp(c, avgdl, 0, 0) == 1 for c in (1, 2, 7))
 assert round(comp(5, avgdl, 100, 0), 2) == 4.81 and round(comp(5, avgdl, 10000, 0), 3) == 4.998
+
+print('Page numbers (okapi-bm25)')
+def rank_at(k1, b):
+    return sorted(mine, key=lambda d: (-score(d, k1, b), int(d)))
+r0 = rank_at(1.2, .75)
+assert round(ap(r0, qrels[QID]), 3) == 0.784 and sorted(r0.index(d) + 1 for d in rel) == [1, 2, 3, 5, 6, 9, 12, 14, 15]
+assert round(ap(rank_at(0, .75), qrels[QID]), 3) == 0.659
+assert [round(ap(rank_at(1.2, b), qrels[QID]), 3) for b in (0, .75, 1)] == [0.802, 0.784, 0.78]
+# the demo's slider range: k1 0..3, b 0..1, step 0.05
+sl = {(i / 20, j / 20): ap(rank_at(i / 20, j / 20), qrels[QID]) for i in range(61) for j in range(21)}
+top = max(sl.values())
+assert round(top, 3) == 0.829 and round(min(sl.values()), 3) == 0.659
+assert all(abs(sl[(k / 20, .7)] - top) < 1e-12 for k in range(50, 61))
+r_b0 = rank_at(1.2, 0)
+assert [(r0.index(d) + 1, r_b0.index(d) + 1) for d in ('1008', '864', '859')] == [(6, 8), (8, 13), (9, 7)]
+print(f'   slider maximum {top:.4f} at b = 0.7 for k1 2.5 to 3; b = 0 moves 1008 6->8, 864 8->13, 859 9->7')
+assert [round(comp(3, m * avgdl, 1.2, .75), 2) for m in (.5, 1, 2)] == [1.76, 1.57, 1.29]
+assert (round(math.log(990.5 / 10.5), 2), round(math.log(1 + 990.5 / 10.5), 2)) == (4.55, 4.56)
+assert round(2.2 * idf['panel'], 2) == 7.54 and round(2.2 * -rsj600, 3) == 0.891
+assert [round(comp(c, avgdl, 1.2, .75), 2) for c in (1, 2, 3, 5, 10, 20)] == [1.0, 1.38, 1.57, 1.77, 1.96, 2.08]
+table = {r['doc']: (round(r['K'], 4), [round(p['contrib'], 3) for p in r['parts']], round(r['score'], 3)) for r in rows}
+assert table == {
+    '856': (1.6865, [2.194, 2.899, 6.821, 6.125], 18.038),
+    '857': (1.7107, [1.986, 2.09, 6.812, 5.676], 16.564),
+    '766': (1.8477, [2.133, 0.0, 6.661, 5.962], 14.756),
+    '390': (1.0255, [0.0, 2.563, 6.257, 5.861], 14.681),
+    '858': (1.5011, [2.078, 0.0, 6.635, 5.816], 14.529),
+    '1008': (0.7675, [1.764, 0.0, 6.685, 5.926], 14.375)}, table
+assert [r['doc'] for r in rows] == ['856', '857', '766', '390', '858', '1008']
+# the BIM (k1 = 0) top 20: all nine relevant abstracts, in tied groups of 2, 2, 4 and 12
+bim = rank_at(0, .75)[:20]
+assert rel <= set(bim)
+groups = [len(list(g)) for _, g in __import__('itertools').groupby(bim, key=lambda d: round(score(d, 0, .75), 9))]
+assert groups == [2, 2, 4, 12], groups
 print('   all asserts passed')

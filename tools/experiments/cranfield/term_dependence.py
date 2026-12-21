@@ -15,8 +15,8 @@ Croft (2005) on Cranfield, against the unigram query likelihood ranking of lm_ex
   split and reported on the test half.
 
 The ranker is deterministic, so there are no seeds to vary; the randomization test uses
-cranexp.randtest (seed 1, 20,000 trials) and the development/test split uses seed 7, as elsewhere
-in the unit. Writes data/term_dependence.json.
+cranexp.randtest (seed 1, 20,000 trials) and the development/test split uses seed 7, as in
+comparing-ranking-models. Writes data/term_dependence.json.
 
 Run from this directory: python term_dependence.py
 """
@@ -180,6 +180,28 @@ def feature_sums(q, n=WINDOW, counter=None):
                 sums[d][1] += smoothed(o.get(d, 0), cfo, dlen[d])
             if cfu:
                 sums[d][2] += smoothed(u.get(d, 0), cfu, dlen[d])
+    return sums
+
+
+def feature_sums_length_only(q, n=WINDOW):
+    """feature_sums with every document's window counts set to zero (collection counts kept): what the
+    pair weights do through document length alone, with no evidence about position."""
+    qt = query_terms(q)
+    cand = set()
+    for t in set(qt):
+        cand |= set(postings[t])
+    sums = {d: [0.0, 0.0, 0.0] for d in cand}
+    for t in qt:
+        p = postings[t]
+        for d in cand:
+            sums[d][0] += smoothed(p.get(d, 0), pc[t] * T, dlen[d])
+    for a, b in query_pairs(q):
+        o, cfo, u, cfu = pair_stats(a, b, n)
+        for d in cand:
+            if cfo:
+                sums[d][1] += smoothed(0, cfo, dlen[d])
+            if cfu:
+                sums[d][2] += smoothed(0, cfu, dlen[d])
     return sums
 
 
@@ -372,6 +394,13 @@ if __name__ == "__main__":
     d.mkdir(exist_ok=True)
     (d / "term_dependence.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
 
+    # the length side effect: window features with zero counts still depend on document length
+    # (printed and asserted only; not written to the JSON, which keeps its earlier content)
+    print("  window counts set to zero (length only), weights (0.85, 0.10, 0.05), N = 8:")
+    LO = {q: measures(rank_from(feature_sums_length_only(queries[q]), PAPER), q) for q in qids}
+    len_only = summarize("length only against FI: MAP", FI, LO, 0)
+    pos_gain = summarize("SD against length only: MAP", LO, SD, 0)
+
     # ------------------------------------------------------------ 4. worked problems and the article's numbers
     print("\nWorked problems")
     from itertools import combinations
@@ -526,4 +555,10 @@ if __name__ == "__main__":
     bl = pair_stats("boundari", "layer", 8)
     assert len(set(postings["boundari"]) & set(postings["layer"])) == 370 and len(bl[0]) == 366 and bl[1] == 1149
     assert (fi185.index("858") + 1, sd185.index("858") + 1, fi185.index("948") + 1, sd185.index("948") + 1) == (4, 5, 10, 9)
+    # length side effect, BM25 reference, unchanged counts, number of queries
+    assert len(qids) == 225
+    assert (f"{len_only['new']:.4f}", len_only["improved"], len_only["harmed"], f"{len_only['p']:.2f}") == ("0.2803", 77, 120, "0.12")
+    assert (f"{pos_gain['base']:.4f}", f"{pos_gain['new']:.4f}", pos_gain["improved"], pos_gain["harmed"], f"{pos_gain['p']:.4f}") == ("0.2803", "0.2907", 121, 89, "0.0014")
+    assert f"{mean([BM[q][0] for q in qids]):.3f}" == "0.307"
+    assert [225 - m[k]["improved"] - m[k]["harmed"] for k in ("MAP", "nDCG@10", "P@10")] == [15, 90, 191]
     print("all checks passed")

@@ -164,6 +164,22 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
         nn[t] = [(u, round(s, 3)) for u, s in neighbors(t, 8)]
         print(f"  {t:10s} df {df[t]:4d}:", ", ".join(f"{u} {s:.3f}" for u, s in nn[t]))
     out["neighbors"] = nn
+    # the article's neighbor table: document frequencies and the first six neighbors as printed
+    assert {t: df[t] for t in ("satellit", "nozzl", "heat", "flutter", "model", "studi")} == \
+        {"satellit": 32, "nozzl": 80, "heat": 306, "flutter": 56, "model": 177, "studi": 240}
+    assert [f"{u} {s:.3f}" for u, s in nn["satellit"][:6]] == \
+        ["orbit 0.622", "perige 0.509", "atmospher 0.440", "km 0.428", "densiti 0.395", "eccentr 0.363"]
+    assert [f"{u} {s:.3f}" for u, s in nn["nozzl"][:6]] == \
+        ["exit 0.466", "jet 0.368", "exhaust 0.365", "diverg 0.324", "throat 0.303", "mach 0.270"]
+    assert [f"{u} {s:.3f}" for u, s in nn["heat"][:6]] == \
+        ["transfer 0.786", "temperatur 0.589", "rate 0.436", "laminar 0.430", "layer 0.409", "boundari 0.407"]
+    assert [f"{u} {s:.3f}" for u, s in nn["flutter"][:6]] == \
+        ["panel 0.446", "piston 0.326", "midplan 0.314", "aerodynam 0.274", "bai 0.267", "trend 0.265"]
+    assert [f"{u} {s:.3f}" for u, s in nn["model"][:6]] == \
+        ["test 0.404", "tunnel 0.352", "number 0.344", "were 0.340", "from 0.339", "mach 0.332"]
+    assert [f"{u} {s:.3f}" for u, s in nn["studi"][:6]] == \
+        ["flow 0.362", "made 0.359", "effect 0.317", "which 0.307", "from 0.301", "experiment 0.301"]
+    assert nn["panel"][0][0] == "flutter" and len(set(postings["flutter"]) & set(postings["panel"])) == 20
     # how often a neighbor occurs in the same documents: the redundancy the textbook warns of
     for t in ["flutter", "panel"]:
         u = nn[t][0][0]
@@ -172,6 +188,7 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
 
     base = run(bm25)
     print("BM25 MAP", round(mean(list(base.values())), 3))
+    assert f"{mean(list(base.values())):.3f}" == "0.307" and len(qids) == 225
     q = queries["185"]
     print("query 185 terms", q)
     ct = concept_terms(q, 10)
@@ -189,6 +206,25 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
     print("  q185 AP BM25", round(ap(r0, qrels["185"]), 3), "-> concept expansion (10 terms, w 0.5)",
           round(ap(r1, qrels["185"]), 3))
     print("  relevant ranks before/after:", [(d, r0.index(d) + 1, r1.index(d) + 1) for d in sorted(rel185, key=int)])
+    assert [u for u, _ in ct] == "result effect number investig mach made from pressur were theori".split()
+    assert [u for u, _ in cti] == "midplan suscept bai psf prone unstress aluminium trend transtabl piston".split()
+    assert (f"{ap(r0, qrels['185']):.3f}", f"{ap(r1, qrels['185']):.3f}", f"{ap(r2, qrels['185']):.3f}") == \
+        ("0.784", "0.818", "0.721")
+    inrel = {u: sum(1 for d in rel185 if d in postings[u]) for u, _ in ct}
+    assert len(rel185) == 9 and inrel["pressur"] == 9 and inrel["number"] == 8 and inrel["mach"] == 8
+    assert max(abs(r0.index(d) - r1.index(d)) for d in rel185) == 3
+    # the abstracts that contain any word of the specific (IDF-weighted) list, and how many are relevant
+    spec_docs = set().union(*(set(postings[u]) for u, _ in cti))
+    print(f"  abstracts containing a specific-list word: {len(spec_docs)}, relevant {len(spec_docs & rel185)}")
+    assert (len(spec_docs), len(spec_docs & rel185)) == (44, 6)
+    # query 180: whole-query thesaurus terms (similarity x IDF, 10 terms) and AP at the figure's setting (w 0.25)
+    q180 = queries["180"]
+    ct180 = concept_terms(q180, 10, use_idf=True)
+    print("  query 180 concept x idf expansion terms:", [u for u, _ in ct180])
+    assert "satellit" not in q180 and {"perige", "orbit", "satellit"} <= {u for u, _ in ct180}
+    a180 = (ap(bm25(q180), qrels["180"]), ap(bm25_weighted(expanded_query(q180, ct180, 0.25)), qrels["180"]))
+    print(f"  query 180 AP BM25 {a180[0]:.3f} -> global expansion (10 terms, w 0.25) {a180[1]:.3f}")
+    assert (f"{a180[0]:.3f}", f"{a180[1]:.3f}") == ("0.392", "0.500")
 
     print("global expansion over all queries (BM25, expansion weight w):")
     rows = []
@@ -200,6 +236,19 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
                 res = run(lambda qq: bm25_weighted(expanded_query(qq, fn(qq, n), w)))
                 rows.append(compare(f"{meth} n={n} w={w}", base, res))
     out["global"] = rows
+    gm = {r["name"]: r for r in rows}
+    def row(name): r = gm[name]; return (f"{r['map']:.3f}", r["improved"], r["harmed"], r["p"])
+    for name, (m_, imp, har, p_) in {"concept n=10 w=0.25": ("0.309", 104, 102, "0.50"),
+                                     "concept n=20 w=0.5": ("0.287", 83, 129, "0.001"),
+                                     "concept x idf n=5 w=0.25": ("0.317", 108, 101, "0.032"),
+                                     "concept x idf n=10 w=0.25": ("0.320", 121, 92, "0.006"),
+                                     "concept x idf n=10 w=0.5": ("0.317", 113, 102, "0.14"),
+                                     "concept x idf n=20 w=0.5": ("0.307", 107, 112, "1.00")}.items():
+        r = row(name)
+        assert r[:3] == (m_, imp, har) and f"{r[3]:.{len(p_.split('.')[1])}f}" == p_, (name, r)
+    assert len(rows) == 18 and max(rows, key=lambda r: r["map"])["name"] == "concept x idf n=10 w=0.25"
+    # no plain-similarity setting is significant except n=20 w=0.5, which harms
+    assert [r["name"] for r in rows if r["name"].startswith("concept n") and r["p"] < 0.05] == ["concept n=20 w=0.5"]
 
     print("RM3 on Dirichlet query likelihood (mu = 200):")
     ql = run(lambda qq: ql_dirichlet(qq, 200))
@@ -211,6 +260,13 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
         r2 = compare("   same, against BM25", base, res)
         rmrows.append({**r, "vs_bm25_p": r2["p"], "vs_bm25_improved": r2["improved"], "vs_bm25_harmed": r2["harmed"]})
     out["rm3"] = rmrows
+    assert f"{mean(list(ql.values())):.3f}" == "0.284"
+    expect_rm3 = [("0.330", 152, 61, "< 0.001"), ("0.333", 165, 50, "< 0.001"), ("0.331", 155, 60, "< 0.001"),
+                  ("0.321", 163, 49, "0.019"), ("0.323", 139, 77, "0.054")]
+    for r, (m_, imp, har, pb) in zip(rmrows, expect_rm3):
+        assert (f"{r['map']:.3f}", r["improved"], r["harmed"]) == (m_, imp, har), r
+        assert (r["vs_bm25_p"] < 0.001) if pb == "< 0.001" else f"{r['vs_bm25_p']:.3f}" == pb, r
+        assert r["p"] < 0.001 and r["map"] - mean(list(ql.values())) > 0.035
     for qq in ("185", "180"):
         ranking, model, top = rm3(queries[qq], 200, 10, 10, 0.5, return_model=True)
         print(f"  query {qq} relevance model (top 10 terms, before mixing):",
@@ -223,6 +279,7 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
     # term-based pseudo-relevance feedback of the pseudo-relevance-feedback article, for reference
     pr = run(lambda qq: prf(qq, 10, 10, 0.5)[0])
     out["prf"] = compare("term-based PRF k=10 n=10 w=0.5 (reference)", base, pr)
+    assert f"{out['prf']['map']:.3f}" == "0.324"
 
     # fair choice on the development half of cranexp.py's split, reported on the test half
     import random
@@ -244,6 +301,14 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
               f" (ref {m(ref, test):.3f}, p {randtest(A_, B_):.4f}; BM25 test {mean(Bb):.3f}, p vs BM25 {randtest(Bb, B_):.4f})")
         out[f"devtest_{fam}"] = {"setting": list(best[1:]), "dev": round(m(res, dev), 5), "test": round(m(res, test), 5),
                                  "ref_dev": round(m(ref, dev), 5), "ref_test": round(m(ref, test), 5)}
+        assert (len(dev), len(test)) == (112, 113)
+        if fam == "global":
+            assert best[1:] == (20, 0.25) and (f"{m(ref, dev):.3f}", f"{m(res, dev):.3f}") == ("0.316", "0.341")
+            assert f"{m(res, test):.3f}" == f"{mean(Bb):.3f}" == "0.297" and f"{randtest(Bb, B_):.2f}" == "0.93"
+        else:
+            assert best[1:] == (10, 20, 0.5) and (f"{m(res, test):.3f}", f"{m(ref, test):.3f}", f"{mean(Bb):.3f}") == \
+                ("0.328", "0.284", "0.297")
+            assert randtest(A_, B_) < 0.001 and randtest(Bb, B_) < 0.001
 
     # per-query changes for the figure: best global setting and RM3 default
     g = run(lambda qq: bm25_weighted(expanded_query(qq, concept_terms(qq, 10, use_idf=True), 0.25)))
@@ -252,6 +317,18 @@ if __name__ == "__main__" and "reference" not in __import__("sys").argv:   # `re
                         "global": [round(g[x], 6) for x in qids],
                         "ql": [round(ql[x], 6) for x in qids], "rm3": [round(r[x], 6) for x in qids],
                         "prf": [round(pr[x], 6) for x in qids]}
+    # the figure's counts, and the worst loss under the default RM3 setting
+    dg = [g[x] - base[x] for x in qids]; dr = [r[x] - ql[x] for x in qids]
+    assert (sum(v > 1e-12 for v in dg), sum(v < -1e-12 for v in dg)) == (121, 92)
+    assert (sum(v > 1e-12 for v in dr), sum(v < -1e-12 for v in dr)) == (152, 61)
+    worst = min(zip(dr, qids))
+    print(f"  worst RM3 loss against query likelihood: {worst[0]:.4f} (query {worst[1]})")
+    assert worst[0] < -0.2 and f"{worst[0]:.4f}" == "-0.2397" and worst[1] == "36"
+    assert sorted(dr)[1] > -0.2   # one query loses more than 0.2
+    # query 180 under RM3 (the article: 0.387 -> 0.455) and query 185 (0.774 -> 0.834)
+    assert (f"{ql['180']:.3f}", f"{r['180']:.3f}", f"{ql['185']:.3f}", f"{r['185']:.3f}") == \
+        ("0.387", "0.455", "0.774", "0.834")
+    assert [t for t, _ in out["rm3_q180"]][:6] == ["h", "height", "equat", "constant", "orbit", "perige"]
     d = Path(__file__).resolve().parent / "data"
     d.mkdir(exist_ok=True)
     (d / "qe.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
@@ -317,22 +394,25 @@ if __name__ == "__main__":
     assert close(Cn[0, 1], 2 / 3, 1e-12) and close(Cn[0, 3], 2 / math.sqrt(6), 1e-12) and close(Cn[1, 2], 1 / math.sqrt(6), 1e-12)
     assert close(float(Cn[0, 3]), 0.8165, 5e-5) and close(float(Cn[1, 2]), 0.4082, 5e-5) and close(float(Cn[0, 1]), 0.6667, 5e-5)
 
-    # 2. a relevance model by hand: two documents, query "revenue down", Jelinek-Mercer with lambda = 1/2
+    # 2. a relevance model by hand: two documents, query "revenue down", Jelinek-Mercer with document weight 3/4
+    #    (adapted from Manning, Raghavan and Schutze (2008), Example 12.3, which uses 1/2)
     d1 = "xyzzy reports a profit but revenue is down".split()
     d2 = "quorus narrows quarter loss but revenue decreases further".split()
     coll = d1 + d2
     def pj(w, d):
-        return Fr(1, 2) * Fr(d.count(w), len(d)) + Fr(1, 2) * Fr(coll.count(w), len(coll))
+        return Fr(3, 4) * Fr(d.count(w), len(d)) + Fr(1, 4) * Fr(coll.count(w), len(coll))
     qd = ["revenue", "down"]
     like = {1: pj("revenue", d1) * pj("down", d1), 2: pj("revenue", d2) * pj("down", d2)}
     wts = {k: v / sum(like.values()) for k, v in like.items()}
     rm = {w: wts[1] * pj(w, d1) + wts[2] * pj(w, d2) for w in sorted(set(coll))}
     print("2. P(q|d1), P(q|d2):", like[1], like[2], " weights", wts[1], wts[2])
     print("   relevance model:", {w: str(v) for w, v in sorted(rm.items(), key=lambda x: (-x[1], x[0]))})
-    assert like == {1: Fr(3, 256), 2: Fr(1, 256)} and wts == {1: Fr(3, 4), 2: Fr(1, 4)}
-    assert rm["revenue"] == Fr(1, 8) and rm["but"] == Fr(1, 8) and rm["down"] == Fr(5, 64) and rm["profit"] == Fr(5, 64)
-    assert rm["loss"] == Fr(3, 64) and sum(rm.values()) == 1
-    assert pj("down", d1) == Fr(3, 32) and pj("down", d2) == Fr(1, 32) and pj("revenue", d1) == Fr(1, 8)
+    assert like == {1: Fr(7, 512), 2: Fr(1, 512)} and wts == {1: Fr(7, 8), 2: Fr(1, 8)}
+    assert rm["revenue"] == Fr(1, 8) and rm["but"] == Fr(1, 8) and rm["down"] == Fr(25, 256) and rm["profit"] == Fr(25, 256)
+    assert rm["loss"] == Fr(7, 256) and sum(rm.values()) == 1
+    assert pj("down", d1) == Fr(7, 64) and pj("down", d2) == Fr(1, 64) and pj("revenue", d1) == Fr(1, 8)
+    assert pj("revenue", d2) == Fr(1, 8) and pj("loss", d1) == Fr(1, 64) and pj("loss", d2) == Fr(7, 64)
+    assert 2 * Fr(32, 256) + 6 * Fr(25, 256) + 6 * Fr(7, 256) == 1
     # RM3 with alpha = 1/2 and the model truncated to its 2 most probable words (no tie at the cut)
     top2 = sorted(rm.items(), key=lambda x: (-x[1], x[0]))[:2]
     s2 = sum(v for _, v in top2)
@@ -342,4 +422,4 @@ if __name__ == "__main__":
     print("   top 2:", [(w, str(v)) for w, v in top2], " sum", s2, " RM3 model:", {w: str(v) for w, v in mix.items()})
     assert [w for w, _ in top2] == ["but", "revenue"] and s2 == Fr(1, 4)
     assert mix == {"revenue": Fr(1, 2), "down": Fr(1, 4), "but": Fr(1, 4)} and sum(mix.values()) == 1
-    assert sorted(rm.values(), reverse=True)[2] == Fr(5, 64) and list(rm.values()).count(Fr(5, 64)) == 6
+    assert sorted(rm.values(), reverse=True)[2] == Fr(25, 256) and list(rm.values()).count(Fr(25, 256)) == 6

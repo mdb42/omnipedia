@@ -89,6 +89,20 @@ else:
     assert round(bothn / (len(an) * len(bn) / nr), 2) == 9.04
     print(f'   P(R | both) = 9/20 = {9 / 20}; naive odds {naive:.2f}, prob {naive / (1 + naive):.3f}; inflation {naive / true_odds:.2f}')
 
+    print('\n== Fix round (Dec 2026): Cranfield numbers the page states')
+    assert round(len(a) * len(b) / N, 1) == 1.8 and round(both / (len(a) * len(b) / N), 1) == 11.1
+    assert round(len(b) / N, 3) == 0.040 and round(both / len(a) / (len(b) / N), 1) == 11.1
+    assert 9 / 20 == 0.45 and round(1 + naive, 2) == 8.40
+    assert round(len(an) * len(bn) / nr, 2) == 1.22
+    # co-occurrence ratios rho_c = P(a, b | c) / (P(a | c) P(b | c)) in the relevant and nonrelevant classes
+    rho1 = (len(a & b & rel) / len(rel)) / ((len(a & rel) / len(rel)) * (len(b & rel) / len(rel)))
+    rho0 = (bothn / nr) / ((len(an) / nr) * (len(bn) / nr))
+    assert rho1 == 1 and round(rho0, 2) == 9.04
+    # the independent model overstates the true odds by rho0 / rho1 (exact identity)
+    assert abs(naive / true_odds - rho0 / rho1) < 1e-12
+    assert round(naive, 2) == 7.40 and round(true_odds, 3) == 0.818 and round(naive / true_odds, 2) == 9.04  # unrounded ratio
+    print(f'   rho1 {rho1:.2f}, rho0 {rho0:.4f}, naive/true {naive / true_odds:.4f}; all asserts passed')
+
 print('\n== Reference pass (Nov 2026)')
 print('Mean of a Beta density: I(a+1, b) / I(a, b) = a / (a + b), by numerical integration')
 def _I(a_, b_, n_=400000):
@@ -132,3 +146,44 @@ for N_, df_ in ((1400, 45), (1400, 56), (10, 3)):
 # Problem 3: the absent second term multiplies the odds by 0.444
 assert round(0.4 / 0.9, 3) == 0.444
 print('   coin example and no-judgment RSJ weight checked; all asserts passed')
+
+print('\n== Fix round (Dec 2026): parts 1 to 3 and the figure captions')
+# 1. the invented collection as counts, and Bayes' rule
+nr_ = n * prior   # 100 relevant of 10,000 (part 4 reuses the name rel for query 185's set)
+assert (round(nr_), round(nr_ * p1), round(nr_ * (1 - p1)), round(n - nr_)) == (100, 80, 20, 9900)
+assert round((n - nr_) * p0) == 495 and round((n - nr_) * (1 - p0)) == 9405
+assert round(nr_ * p1 + (n - nr_) * p0) == 575 and round(nr_ * (1 - p1) + (n - nr_) * (1 - p0)) == 9425
+assert round(0.008 / 0.0575, 3) == 0.139 and round(80 / 575, 3) == 0.139 and abs(post - 80 / 575) < 1e-12
+assert round(prior * p1 + (1 - prior) * p0, 4) == 0.0575
+assert round(20 / 9425, 4) == 0.0021
+assert round(po, 4) == 0.0101 and round(po, 6) == 0.010101 and round(po * 16, 3) == 0.162
+assert round(po * 16 / (1 + po * 16), 3) == 0.139
+assert round(0.2 / 0.95, 4) == 0.2105
+# 2. log odds (natural logs) and the figures
+assert round(math.log(po), 4) == -4.5951 and round(math.log(16), 4) == 2.7726 and round(math.log(6), 4) == 1.7918
+s2 = math.log(po) + math.log(16) + math.log(6)
+assert round(s2, 3) == -0.031 and round(math.exp(s2), 3) == 0.970 and round(math.exp(s2) / (1 + math.exp(s2)), 3) == 0.492
+assert round(math.log(po), 2) == -4.60 and round(math.log(16), 2) == 2.77 and round(math.log(6), 2) == 1.79
+assert round(math.log(po) + math.log(16), 2) == -1.82 and round(s2, 2) == -0.03
+def post_(pr, lr):
+    o = pr / (1 - pr) * lr
+    return o / (1 + o)
+assert round(post_(0.01, 16), 3) == 0.139 and round(post_(0.01, 96), 3) == 0.492
+assert round(post_(0.1, 16), 2) == 0.64 and round(post_(0.0001, 96), 5) == 0.00951 and post_(0.0001, 96) < 0.01
+assert abs(post_(1 / 17, 16) - 0.5) < 1e-12
+# 3. the smoothing table, S = 4
+tab = {s_: ((s_ + .5) / 5, (s_ + 1) / 6) for s_ in range(5)}
+assert [round(tab[s_][0], 3) for s_ in range(5)] == [0.1, 0.3, 0.5, 0.7, 0.9]
+assert [round(tab[s_][1], 3) for s_ in range(5)] == [0.167, 0.333, 0.5, 0.667, 0.833]
+assert [round(math.log(tab[s_][0] / (1 - tab[s_][0])), 3) for s_ in range(5)] == [-2.197, -0.847, 0.0, 0.847, 2.197]
+assert round(9.5 / 10, 2) == 0.95
+# 3b. numerical integration agrees with (s + a)/(S + 2a) to four decimal places for s = 1 of S = 4
+for alpha in (0.5, 1.0):
+    w = [p ** (1 + alpha - 1) * (1 - p) ** (3 + alpha - 1) for p in grid]
+    m_ = sum(p * x for p, x in zip(grid, w)) / sum(w)
+    assert round(m_, 4) == round((1 + alpha) / (4 + 2 * alpha), 4), (alpha, m_)
+# 3c. conditionally independent, yet associated
+assert round(pt1, 4) == 0.0575 and round(pt2, 3) == 0.105
+assert round(both_inv := prior * p1 * q1 + (1 - prior) * p0 * q0, 5) == 0.00975
+assert round(pt1 * pt2, 5) == 0.00604 and round(both_inv / (pt1 * pt2), 2) == 1.61
+print('   all asserts passed')

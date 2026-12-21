@@ -1,4 +1,4 @@
-"""Figures for the probability-ranking-principle article (/wiki/probability-ranking-principle).
+"""Figures for the probability-ranking-principle article (/library/probability-ranking-principle).
 
 Run with the system python:  python tools/figures/probability-ranking-principle.py [png_dir]
 Numbers match tools/experiments/cranfield/prp_examples.py.

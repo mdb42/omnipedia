@@ -1,4 +1,4 @@
-"""Figures for the two-poisson-model article (/wiki/two-poisson-model).
+"""Figures for the two-poisson-model article (/library/two-poisson-model).
 
 Run with the system python:  python tools/figures/two-poisson-model.py [png_dir]
 Reads tools/experiments/cranfield/data/twopois_eliteness.json (made by twopois_eliteness.py).

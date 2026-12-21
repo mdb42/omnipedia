@@ -307,9 +307,11 @@ for the owner's own work. Commits before this date have no trailers; history bui
     with `IR Draft Examples/` and `IR Topic Outlines/`, `evolutionary-computation/`, `applied-stats/`,
     `abstract-algebra/`, `data-science/`, `anthropic/`, `transcriptions/`, `citations/`, the compendiums,
     `mo-dese-math/`, `about/` and others). Agents writing content read it. Never search recursively from its root.
-  - `vault-academics/` — the owner's schoolwork and records. The owner's only: read it only when the owner asks, and
-    never write content from it.
-  - `vault-claude/` — Claude's own notes (`dreams.md` and whatever proves useful), curated with the owner.
+  - `vault-academics/` — the owner's schoolwork and records, where they prepare their coursework. Readable as context
+    about the owner (owner, 2026-12-21); never a source for library content, and nothing is written into it without
+    the owner knowing.
+  - `vault-claude/` — Claude's own notes (`dreams.md` and whatever proves useful), curated with the owner. A vault so
+    the owner can read and navigate them in Obsidian: write them with `[[links]]` for a human reader.
 - `requirements.txt` is production only (pinned). `requirements-dev.txt` adds local tooling deps.
 
 ## History

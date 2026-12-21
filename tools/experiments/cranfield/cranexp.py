@@ -121,3 +121,39 @@ if __name__ == "__main__":
     t_test = mean([v[0] for v in run(lambda q: bm25(q, best[1], best[2]), test).values()])
     t_dev_default = mean([v[0] for v in run(bm25, dev).values()])
     print("dev default", round(t_dev_default, 3), "dev tuned", round(best[0], 3), "test default", round(d_test, 3), "test tuned", round(t_test, 3))
+
+    # TF-IDF on the same test half, against tuned and default BM25 (paired randomization test as above)
+    T_tf = [results[names[1]][q][0] for q in test]
+    T_tuned = [v[0] for v in run(lambda q: bm25(q, best[1], best[2]), test).values()]
+    T_def = [v[0] for v in run(bm25, test).values()]
+    p_tuned, p_def = randtest(T_tf, T_tuned), randtest(T_tf, T_def)
+    print(f"test half: TF-IDF {mean(T_tf):.4f}, tuned BM25 {mean(T_tuned):.4f} (p {p_tuned:.4f}), "
+          f"default BM25 {mean(T_def):.4f} (p {p_def:.4f})")
+
+    # document lengths after analysis
+    nonempty = [x for x in dlen.values() if x > 0]
+    print("documents empty after analysis", N - len(nonempty), "shortest nonempty", min(nonempty), "longest", max(nonempty))
+
+    # --- asserts: the numbers the library pages take from this script, as they print them ---
+    assert (N, len(qids), round(avgdl, 1), len(postings)) == (1400, 225, 111.6, 4803) and round(avgdl, 2) == 111.65
+    assert round(mean([sum(1 for g in qrels[q].values() if g > 0) for q in qids]), 1) == 7.2
+    assert (N - len(nonempty), min(nonempty), max(nonempty)) == (2, 19, 414)
+    table = {name: tuple(f"{mean([v[i] for v in r.values()]):.3f}" for i in range(3)) + (sum(1 for v in r.values() if v[3] == 0),)
+             for name, r in results.items()}
+    assert table == {"Boolean AND": ("0.010", "0.006", "0.013", 216), "TF-IDF (lnc.ltc)": ("0.294", "0.228", "0.356", 0),
+                     "BIM (no relevance info)": ("0.220", "0.172", "0.268", 0),
+                     "BM25 (k1=1.2, b=0.75)": ("0.307", "0.234", "0.368", 0)}, table
+    pairs = {}
+    for a, b in [(1, 3), (2, 3), (1, 2)]:
+        A = [results[names[a]][q][0] for q in qids]; B = [results[names[b]][q][0] for q in qids]
+        pairs[(a, b)] = (f"{mean(B) - mean(A):+.3f}", sum(1 for x, y in zip(A, B) if y > x),
+                         sum(1 for x, y in zip(A, B) if y < x), randtest(A, B))
+    assert pairs[(1, 3)][:3] == ("+0.012", 129, 84) and round(pairs[(1, 3)][3], 3) == 0.075        # BM25 over TF-IDF
+    assert pairs[(2, 3)][:3] == ("+0.086", 192, 25) and pairs[(2, 3)][3] == 1 / 20001               # BM25 over the BIM
+    assert pairs[(1, 2)][:3] == ("-0.074", 51, 166) and pairs[(1, 2)][3] == 1 / 20001               # TF-IDF over the BIM: +0.074, 166 to 51
+    assert (len(dev), len(test)) == (112, 113) and best[1:] == (1.5, 0.75)
+    assert [f"{x:.3f}" for x in (t_dev_default, best[0], d_test, t_test)] == ["0.316", "0.320", "0.297", "0.300"]
+    assert f"{best[0] - t_dev_default:.3f}" == "0.004" and f"{t_test - d_test:.3f}" == "0.003"
+    assert f"{mean(T_tf):.4f}" == "0.2886" and f"{mean(T_tuned):.4f}" == "0.3002" and round(p_tuned, 2) == 0.25
+    assert f"{mean(T_def):.4f}" == "0.2974" and round(p_def, 2) == 0.41
+    print("all asserts passed")

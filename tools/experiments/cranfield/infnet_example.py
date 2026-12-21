@@ -183,3 +183,42 @@ for _ in range(50):
     assert abs(OR([x, y]) - NOT(AND([NOT(x), NOT(y)]))) < 1e-12
 assert round(OR([0.4, 0.4]), 2) == 0.64 and round(0.62 * 0.64, 3) == 0.397
 print('   all asserts passed')
+
+print('Page numbers (asserted as the inference-network-model page prints them)')
+r3 = lambda x: round(x, 3)
+assert len(cand) == 542
+assert [r3(res[k]['ap']) for k in ('q1 #sum', 'q2 #and', 'I = #sum(q1 q2)')] == [0.806, 0.834, 0.825]
+assert res['q1 #sum']['ranks'] == [1, 2, 3, 4, 6, 9, 12, 14, 15]
+assert res['q2 #and']['ranks'] == [1, 2, 3, 4, 5, 8, 12, 14, 15]
+assert res['I = #sum(q1 q2)']['ranks'] == [1, 2, 3, 4, 5, 9, 12, 14, 15]
+assert (r3(m_inq), r3(m_bm)) == (0.311, 0.307) and (wins, losses) == (136, 69) and round(p_val, 2) == 0.12
+rank_of = {r['doc']: r['rank'] for r in rows}
+assert [rank_of['390'][k] for k in ('q1 #sum', 'q2 #and', 'I = #sum(q1 q2)')] == [5, 11, 7]
+assert [rank_of['1008'][k] for k in ('q1 #sum', 'q2 #and')] == [6, 5]
+TABLE = {'856': ([4, 5, 16, 11], [0.469, 0.494, 0.642, 0.612], 0.554, 0.184, 0.369),
+         '390': ([0, 2, 5, 5], [0.400, 0.479, 0.612, 0.599], 0.522, 0.147, 0.335),
+         '1008': ([1, 0, 6, 4], [0.452, 0.400, 0.635, 0.602], 0.522, 0.173, 0.347),
+         '864': ([0, 0, 5, 3], [0.400, 0.400, 0.638, 0.601], 0.510, 0.154, 0.332),
+         '859': ([0, 0, 16, 9], [0.400, 0.400, 0.638, 0.598], 0.509, 0.153, 0.331)}
+for r in rows:
+    tfs, bels, q1, q2, I = TABLE[r['doc']]
+    assert r['tf'] == tfs and [r3(x) for x in r['bel']] == bels and (r3(r['q1']), r3(r['q2']), r3(r['I'])) == (q1, q2, I)
+assert round(avgdl, 2) == 111.65
+assert [round(math.log((N + .5) / df[t]) / math.log(N + 1), 3) for t in terms] == [0.196, 0.243, 0.475, 0.444]
+# Problem 1's intermediate values
+assert round(1.5 * L856 / avgdl, 4) == 2.3108 and round(math.log((N + .5) / df['flutter']), 4) == 3.2192
+assert round(math.log(N + 1), 4) == 7.2449
+# the page's own arithmetic: the TREC-2 example of Callan, Croft and Broglio (1995, section 3.2), and the BM25 identity
+assert round(math.log(3.5) / math.log(7), 3) == 0.644 and round(math.log(30.5) / math.log(61), 3) == 0.831
+k1, b = 2, 0.75
+assert k1 * (1 - b) == 0.5 and k1 * b == 1.5
+for tf_ in range(1, 30):
+    for ratio in (0.5, 1.0, 1.54, 3.0):
+        K = 0.5 + 1.5 * ratio
+        assert abs(tf_ / (tf_ + K) - tf_ * (k1 + 1) / (tf_ + k1 * (1 - b + b * ratio)) / (k1 + 1)) < 1e-12
+print('   page asserts passed')
+# the hand calculation for panel in abstract 856 (ntf, IDF and divisor as printed)
+tf_p = postings['panel']['856']
+assert tf_p == 16 and round(tf_p + 0.5 + 1.5 * L856 / avgdl, 3) == 18.811 and round(tf_p / (tf_p + 0.5 + 1.5 * L856 / avgdl), 3) == 0.851
+assert round(math.log((N + .5) / df['panel']), 3) == 3.438 and round(math.log(N + 1), 3) == 7.245 and round(b856['panel'], 3) == 0.642
+print('   panel asserts passed')

@@ -168,7 +168,7 @@ On Cranfield, with $k_1 = 1.2$, the largest normalized score over all queries is
 
 ## The experiment on Cranfield
 
-**Setup.** The ranker is the course's BM25 ($k_1 = 1.2$, $b = 0.75$; `cranexp.py`), its average precision computed over the top 1,000 for each of the 225 queries. Its mean is 0.3066, the MAP that [[comparing-ranking-models|Comparing Ranking Models]] sets beside Boolean, TF-IDF and Binary Independence Model runs on the same queries. Every query has at least one relevant abstract. Post-retrieval predictors read BM25's list; the clarity score in the paper's form reads every abstract with a query term.
+**Setup.** The ranker is BM25 ($k_1 = 1.2$, $b = 0.75$; `cranexp.py`), its average precision computed over the top 1,000 for each of the 225 queries. Its mean is 0.3066, the MAP that [[comparing-ranking-models|Comparing Ranking Models]] sets beside Boolean, TF-IDF and Binary Independence Model runs on the same queries. Every query has at least one relevant abstract. Post-retrieval predictors read BM25's list; the clarity score in the paper's form reads every abstract with a query term.
 
 | Predictor | Pearson $r$ | 95% interval | Kendall $\tau$ | 95% interval |
 |---|---|---|---|---|

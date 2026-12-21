@@ -152,7 +152,7 @@ c3 = rsj(100, 0, 9, 1400)
 print(f'   3. {0.5 / 9.5:.4f} / {100.5 / 1291.5:.4f} = {(0.5 / 9.5) / (100.5 / 1291.5):.4f}; c = {c3:.3f}; no judgments {rsj(100, 0, 0, 1400):.3f}')
 assert round(0.5 / 9.5, 4) == 0.0526 and round(100.5 / 1291.5, 4) == 0.0778
 assert round(c3, 3) == -0.391 and round(rsj(100, 0, 0, 1400), 3) == 2.560
-# 4. the course assignment's form: base-10 logarithms, p = 0.5, u = (df + 0.5)/(N + 1)
+# 4. Problem 4: base-10 logarithms, p = 0.5, u = (df + 0.5)/(N + 1)
 from cranexp import bim as bim_log10
 w10 = {t: math.log10((N - df[t] + .5) / (df[t] + .5)) for t in terms}
 print('   4. base-10 weights', {t: round(w, 3) for t, w in w10.items()}, 'sum', round(sum(w10.values()), 3))
@@ -170,4 +170,43 @@ r10 = bim_log10(queries[QID])
 assert round(ap(r10, qrels[QID]), 3) == round(out_rank['c_none']['ap'], 3) == 0.659
 assert sorted(r10.index(d) + 1 for d in rel) == out_rank['c_none']['ranks'] == [1, 2, 6, 7, 8, 10, 11, 16, 18]
 assert len(r10) == 542
+# The article's other printed numbers (asserted 2026-12-21, as rounded on the page)
+assert [r['cells'] for r in rows] == [[5, 334, 4, 1057], [2, 238, 7, 1153], [9, 36, 0, 1355], [9, 47, 0, 1344]]
+assert [r['df'] for r in rows] == [339, 240, 45, 56] and N == 1400 and S == 9
+assert [(round(r['p'], 3), round(r['u'], 3), round(r['logodds_p'], 3), round(r['logodds_u'], 3)) for r in rows] == [
+    (0.55, 0.24, 0.201, 1.151), (0.25, 0.171, -1.099, 1.576), (0.95, 0.026, 2.944, 3.615), (0.95, 0.034, 2.944, 3.343)]
+assert [(round(r['c_rel'], 3), round(r['c_none'], 3)) for r in rows] == [
+    (1.352, 1.14), (0.478, 1.574), (6.559, 3.394), (6.287, 3.17)]
+assert round(max(r['logodds_u'] - r['c_none'] for r in rows), 2) == 0.22          # "at most 0.22", for panel
+assert max(rows, key=lambda r: r['logodds_u'] - r['c_none'])['term'] == 'panel'
+assert [round(W[t]['c_rel'] - W[t]['c_none'], 1) for t in ('panel', 'flutter')] == [3.2, 3.1]   # "3.1 to 3.2"
+assert round(W['studi']['c_none'] - W['studi']['c_rel'], 1) == 1.1
+assert round(45 / 1400, 3) == 0.032
+# the pattern table, in the page's order (no-judgment RSV), with counts and both RSVs to two decimals
+table = [(('experiment', 'studi', 'panel', 'flutter'), 2, 2, 9.28, 14.68), (('studi', 'panel', 'flutter'), 2, 0, 8.14, 13.32),
+         (('experiment', 'panel', 'flutter'), 4, 3, 7.70, 14.20), (('panel', 'flutter'), 12, 4, 6.56, 12.85),
+         (('experiment', 'studi', 'panel'), 3, 0, 6.11, 8.39), (('experiment', 'studi', 'flutter'), 4, 0, 5.88, 8.12),
+         (('studi', 'panel'), 4, 0, 4.97, 7.04), (('experiment', 'panel'), 6, 0, 4.53, 7.91),
+         (('experiment', 'flutter'), 12, 0, 4.31, 7.64), (('panel',), 12, 0, 3.39, 6.56), (('flutter',), 20, 0, 3.17, 6.29),
+         (('experiment', 'studi'), 72, 0, 2.71, 1.83), (('studi',), 153, 0, 1.57, 0.48), (('experiment',), 236, 0, 1.14, 1.35),
+         ((), 858, 0, 0.0, 0.0)]
+nonempty = sorted((p for p in patterns if p['ndocs']), key=lambda p: -p['rsv_none'])
+assert [(tuple(p['has']), p['ndocs'], p['nrel'], round(p['rsv_none'], 2), round(p['rsv_rel'], 2)) for p in nonempty] == table
+assert len(nonempty) == 15 and [p['has'] for p in patterns if not p['ndocs']] == [['studi', 'flutter']]
+assert round(full['rsv_rel'], 3) == 14.676
+# with judgments: ranks and average precision
+assert out_rank['c_rel']['ranks'] == [1, 2, 4, 5, 6, 10, 11, 16, 18] and round(out_rank['c_rel']['ap'], 3) == 0.736
+assert out_rank['c_rel']['retrieved'] == 542
+# the warm-up
+assert [(round(s / 10, 2), round((n - s) / 990, 3), round(rsj(n, s, 10, 1000), 2), round(rsj(n, 0, 0, 1000), 2))
+        for n, s in ((50, 8), (200, 9))] == [(0.8, 0.042, 4.33, 2.94), (0.9, 0.193, 3.27, 1.38)]
+# panel and flutter: 20 abstracts with both, 9 relevant, so 11 nonrelevant; independence within the nonrelevant class
+# predicts 36 x 47 / 1391 = 1.2; conditional independence predicts about 9 + 1.2 = 10 of the 20; collection-wide 1.8
+both = [d for d, ts in docsets.items() if 'panel' in ts and 'flutter' in ts]
+assert len(both) == 20 and sum(d in rel for d in both) == 9 and N - S == 1391
+assert (W['panel']['df'] - 9, W['flutter']['df'] - 9) == (36, 47)
+assert round(36 * 47 / 1391, 1) == 1.2 and round(9 + 36 * 47 / 1391) == 10 and round(45 * 56 / 1400, 1) == 1.8
+assert round(20 / (45 * 56 / 1400)) == 11
+assert round(math.log(10), 3) == 2.303
+print('   article numbers asserted')
 print('   all asserts passed')

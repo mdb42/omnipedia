@@ -100,4 +100,19 @@ assert round(r1, 3) == 0.650 and round(r2, 3) == 0.717
 allo = [stats(o) for o in itertools.permutations(sense3)]
 assert len(allo) == 24 and abs(max(a[2] for a in allo) - r2) < 1e-12
 assert not any(a[0][1] >= 1.0 - 1e-9 and a[1][1] >= 0.8 - 1e-9 for a in allo)
+
+print('Numbers in the article body (rounded as the page prints them)')
+er_sorted = [sum(P[d] for d in sorted_order[:k]) for k in range(1, 5)]
+er_given = [sum(P[d] for d in list(P)[:k]) for k in range(1, 5)]
+assert R(er_sorted) == [0.9, 1.5, 2.0, 2.2]
+assert R([x / k for k, x in enumerate(er_sorted, 1)], 3) == [0.9, 0.75, 0.667, 0.55]
+assert R([x / k for k, x in enumerate(er_given, 1)], 3) == [0.2, 0.55, 0.533, 0.55]
+assert R([sum(P[d] for d in ['d2', 'd3', 'd4', 'd1'][:k]) for k in range(1, 5)]) == [0.9, 1.4, 2.0, 2.2]   # exchange check
+assert R([loss(sorted_order, k, P) for k in range(5)]) == [2.2, 1.4, 1.2, 1.2, 1.8]
+assert round(1 / (1 + 1), 3) == 0.5 and round(1 / (1 + 9), 3) == 0.1                 # thresholds
+assert [d for d in sorted_order if P[d] > 0.1] == sorted_order                         # all four at C1 = 9 C0
+er_prp, one_prp = div['A1 A2 A3 B']
+er_div, one_div = div['A1 B A2 A3']
+assert R(er_prp) == [0.6, 1.2, 1.8, 2.2] and R(one_prp) == [0.6, 0.6, 0.6, 1.0]
+assert R(er_div) == [0.6, 1.0, 1.6, 2.2] and R(one_div) == [0.6, 1.0, 1.0, 1.0]
 print('   all asserts passed')
