@@ -1,4 +1,4 @@
-"""Figures for /wiki/ranked-retrieval-evaluation.
+"""Figures for /library/ranked-retrieval-evaluation.
 
 Run with the system python:  python tools/figures/ranked-retrieval-evaluation.py
 The worked ranking is the article's (relevant at ranks 1, 3, 6, 9; five relevant in all).
