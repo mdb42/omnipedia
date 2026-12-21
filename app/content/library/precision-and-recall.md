@@ -353,5 +353,5 @@ The pages that follow take the measures from sets to rankings. [[ranked-retrieva
 - Kent, A., Berry, M. M., Luehrs, F. U., and Perry, J. W. (1955). Machine literature searching VIII. Operational criteria for designing information retrieval systems. *American Documentation*, 6(2), 93–101. Cited from Manning, Raghavan, and Schütze (2008) and Saracevic (2008).
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 8.2, 8.3, 8.4, 8.8 and 13.6. Cambridge University Press. Page, equation and exercise numbers follow the online edition (2009).
 - Saracevic, T. (2008). Effects of inconsistent relevance judgments on information retrieval test results: A historical perspective. *Library Trends*, 56(4), 763–783.
-- Taube, M. The pseudo-mathematics of relevance (written March 1964). Cited from Cleverdon, Mills, and Keen (1966, p. 11, their ref. 13).
+- Taube, M. (1964). The pseudo-mathematics of relevance. Written March 1964; publication details not checked. Cited from Cleverdon, Mills, and Keen (1966, p. 11, their ref. 13).
 - van Rijsbergen, C. J. (1979). *Information Retrieval*, 2nd edition, chapter 7. Butterworths. Section names and quotations follow the edition the author published online.
