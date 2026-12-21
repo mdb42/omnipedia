@@ -1,23 +1,31 @@
 ---
 title: What a Web Crawler Does
-summary: The crawl loop from seed URLs to fetched, parsed, and indexed pages, the parts of a URL a crawler works with, and the features a crawler must provide (robustness and politeness) and should provide (quality, scalability, efficiency, distribution, freshness, and extensibility). The bow-tie shape and power-law degrees of the web graph, and what they mean for a crawl from given seeds. Worked problems on the toy crawl and on in-degree distributions.
+summary: Why search engines gather the web by crawling, the parts of a URL, and the crawl loop from seed URLs through fetching and parsing to the frontier, traced on a six-page toy web whose calendar is a spider trap. Breadth-first order and Najork and Wiener's finding that it fetches high-PageRank pages early. The features a crawler must provide (robustness, politeness) and should provide. The bow-tie of Broder and colleagues and the power law of in-degrees, and what they mean for a crawl from given seeds. What links cannot reach, shown by a crawl of this site. Worked problems on the toy crawl and on degree distributions.
 tags: information retrieval, web crawling
 parent: web-crawling
 ---
 
-A web crawler starts from seed URLs and repeats one loop: take a URL from the frontier, fetch the page, parse its text and links, and add each new, permitted link to the frontier. Run first in, first out, the loop is a breadth-first search, which reaches well-linked pages early. It finds only pages that some chain of links connects to its seeds. The web graph is a bow-tie, and in a 1999 crawl of 203 million pages a crawl seeded in the core could reach about 100 million and never the rest. Spider traps make the frontier endless, so a crawl stops on a budget. Limits such as a per-host quota stop traps at the cost of real pages. Every crawler must be robust and polite.
+A web crawler loops from seed URLs: take a URL from the frontier, fetch it, and queue the page's new links. A first-in, first-out frontier makes the loop a breadth-first search, which in a crawl of 328 million pages fetched all ten highest-PageRank pages on its first day (Najork and Wiener, 2001). A crawl reaches only pages that some chain of links from its seeds leads to: in AltaVista's 1999 graph of 203 million pages, a page in the core reaches about 100 million (Broder and colleagues, 2000). On a toy web with an endless calendar, a quota of four URLs per host ends the crawl after 10 fetches; a quota of three also loses a real page. Limits: the toy web is constructed; the 1999 figures describe one crawl.
 
-Six ordinary pages sit on two hosts, a university at `uni.edu` and a library at `lib.org`. A third host, `cal.org`, serves a calendar whose page for each month links to the next month. A program is given one address, the university's home page, and nothing else. Which pages can it find by following links, in what order should it visit them, and how does it know when to stop? In brief: it can find exactly the pages that some chain of links connects to its starting address, first in, first out is the baseline order, and on this web it never learns that it is done, so it stops on a budget. The sections below work out each answer.
+Six ordinary pages sit on two hosts, a university at `uni.edu` and a library at `lib.org`. The university's news page also links to a calendar on a third host, `cal.org`, whose page for each month links to the next month and back to the news page. A crawling program is given one address, the university's home page, and nothing else. It can find only the pages that some chain of links connects to that address. It has to choose an order in which to visit them. And on this small web it never runs out of new addresses, because the calendar has no last month, so it can stop only by deciding to.
 
-A program that does this work is a **web crawler**, also called a spider or robot. It finds and downloads web pages automatically by following the links between them. For a search engine, it is the first stage of the pipeline described in [[search-engine-architecture|search engine architecture]]. The crawler gathers pages, the indexer builds an [[inverted-index|inverted index]] from them, and the query processor searches that index. A search engine can only return pages its crawler has fetched, and only in the form in which it last fetched them. Manning, Raghavan, and Schütze (2008, §20.1) state the goal as gathering as many useful pages as possible, quickly and efficiently, together with the link structure that connects them.
+A program that does this work is a **web crawler**, also called a spider or robot: it finds and downloads web pages automatically by following the links between them. Olston and Najork (2010, §1, p. 176) list its uses: search engines, web archives, web data mining, and monitoring services that crawl continuously for pages matching their clients' standing queries. For a search engine it is the first stage of [[search-engine-architecture|The Architecture of a Search Engine]]: the crawler gathers pages, an indexer builds an [[inverted-index|inverted index]] from them, and queries are answered from that index. A search engine can return only pages its crawler has fetched, in the form in which it last fetched them. Manning, Raghavan, and Schütze (2008, §20.1) state the objective as "to quickly and efficiently gather as many useful web pages as possible, together with the link structure that interconnects them."
 
-Here is the route. First we look at what a link names: the parts of a URL. Then we run the crawl loop by hand on the toy web, where the calendar turns out to be a trap. Next come the features every crawler must have and those it should have. Then we look at the shape of the web's link graph, which decides what a crawl from given seeds can reach, and at what no crawl of links can reach. Worked problems close the article. Later articles in this topic build on the loop set out here.
+This page assumes the indexing and query processes of [[search-engine-architecture|The Architecture of a Search Engine]]. It is the home of the crawl loop, of the toy web with its calendar, which [[crawler-architecture|Crawler Architecture]] reuses, of the features a crawler must and should provide, and of the web graph's shape as it bears on a crawl. It follows Manning, Raghavan, and Schütze (2008, §19.2.1, §19.5, §§20.1–20.2.1 and §20.2.3) and Olston and Najork (2010, §1, §3.2.1, §4 and §6.2), with Broder and colleagues (2000) for the bow-tie and Najork and Wiener (2001) for breadth-first order. The traces of the toy web and the numbers of the degree distributions are computed by `tools/experiments/crawling/crawl_trace.py` in the site repository, and the crawl of this site by `sitecrawl.py` beside it.
 
-## URLs
+## Why search engines pull pages instead of receiving them
 
-Before a crawler can follow a link, it has to know what the link names. Every page is identified by a **Uniform Resource Locator**. A URL such as
+A search engine gathers the web by crawling because the web has no center to ask. Olston and Najork (2010, §1, pp. 176–177) describe it as a federated repository: hundreds of millions of independent content providers held together by shared protocols and formats such as TCP, DNS, HTTP, HTML and the robots exclusion protocol. An aggregator can either pull, fetching pages itself, or try to have providers push their content to it. Harvest, one of the earliest search services, adopted a push model, and in Olston and Najork's account it did not succeed; virtually all aggregators adopted pull instead.
 
-`https://www.example.edu/graduate/courses.html?term=fall#csc790`
+Olston and Najork give reasons. A push protocol would have added to the web's simple set of protocols and raised the cost of becoming a content provider, while pull needs no extra protocol. Pull also lowers the cost of becoming an aggregator, since launching a crawler needs no agreement from anyone, and they report over 1,500 operating crawlers in 2010. And push would need trust between provider and aggregator, which the web at large does not give: the relationship is one of "both mutual dependence and adversarial dynamics" (pp. 177–178).
+
+Pull kept two provisos, which return on this page and its neighbors: the robots exclusion protocol, by which providers exclude part or all of their content from crawling, and the Sitemaps protocol, by which they give hints about their content, its importance and its rate of change (p. 177). Everything else a crawler learns about a site's pages it learns by fetching them.
+
+## What a URL names
+
+A crawler follows links, and each link names a page by its **Uniform Resource Locator** (URL). A URL such as
+
+`https://www.example.edu/graduate/courses.html?term=fall#seminars`
 
 has five parts:
 
@@ -25,32 +33,32 @@ has five parts:
 - a **host** (`www.example.edu`), which names the server;
 - a **path** (`/graduate/courses.html`), which names the resource on that server;
 - an optional **query** (`term=fall`), which passes parameters to a program on the server;
-- an optional **fragment** (`csc790`), which points to a place within the page and is never sent to the server.
+- an optional **fragment** (`seminars`), which points to a place within the page and is never sent to the server.
 
-To fetch the page, the crawler resolves the host to an IP address through the Domain Name System. It then connects to that server and requests the path and query with HTTP.
+To fetch the page, the crawler resolves the host to an IP address through the Domain Name System (DNS). It then connects to that server and requests the path and query with HTTP.
 
-Many different URLs can name the same page. The host is case-insensitive, and the default port can be written or omitted. Relative links must be resolved against the page they appear on, and the fragment changes nothing. Reducing URLs to one canonical form, called **URL normalization**, is described in [[crawler-architecture|crawler architecture]].
+Many different URLs can name the same page. The host is case-insensitive, the default port can be written or omitted, relative links must be resolved against the page they appear on, and the fragment changes nothing. Reducing URLs to one canonical form, called **URL normalization**, is described in [[crawler-architecture|Crawler Architecture]].
 
-**Example (a changed fragment and a changed query).** To a crawler, the URL above and the same URL ending in `#top` instead of `#csc790` name one page, while the same URL with `?term=spring` in place of `?term=fall` may name a different page. The fragment is never sent to the server, so the first two URLs produce the same request. The second pair may be two pages. The query goes to the server, which can return different content for each term, so a crawler has to treat them as different URLs unless it knows how the site behaves.
+**Example (a changed fragment and a changed query).** The URL above and the same URL ending in `#top` name one page to a crawler, while the same URL with `?term=spring` in place of `?term=fall` may name a different page. The fragment is never sent to the server, so the first two URLs produce the same request. The query is sent, and the server can return different content for each term, so a crawler has to treat the second pair as different URLs unless it knows how the site behaves.
 
 ## The crawl loop
 
-With URLs in hand, the crawler's work is a loop. The basic operation is the same for any crawler (Manning, Raghavan, and Schütze, 2008, §20.2):
+Manning, Raghavan, and Schütze (2008, §20.2) give the basic operation of any hypertext crawler, whether for the web, an intranet or another linked collection, and the modules of their reference design (§20.2.1) fill in what happens to each link:
 
-1. **Start from seeds.** The crawl begins with a set of **seed URLs**, typically well-known, well-connected pages.
-2. **Choose a URL.** The crawler takes a URL from the **URL frontier**, its list of URLs discovered but not yet fetched.
-3. **Fetch.** It downloads the page over HTTP, following redirects and handling errors.
-4. **Parse.** It extracts the page's text, for the indexer, and its links.
-5. **Add new URLs.** Each extracted link is normalized, checked against the URLs already seen, filtered by rules such as robots.txt, and, if it passes, added to the frontier.
-6. **Repeat** until the frontier is empty or until the crawl's budget runs out.
+1. **Start from seeds.** The crawl begins with one or more **seed URLs**. Olston and Najork (2010, §4, p. 203) note that the seed set may be chosen by hand or by an algorithm, on criteria such as importance or out-degree; a common, simple choice, in their account, is the root page of a web directory such as OpenDirectory, which links to many important sites.
+2. **Choose a URL.** The crawler takes a URL from the **URL frontier**, which "at all times consists of URLs whose corresponding pages have yet to be fetched" (§20.2).
+3. **Fetch.** It downloads the page over HTTP.
+4. **Parse.** It extracts the page's text, which goes to the indexer, and its links.
+5. **Test each link.** The page's content is checked against content already seen at another URL; a URL filter can exclude whole domains; each URL is normalized; and a URL already in the frontier or already fetched is dropped. A surviving URL enters the frontier with a priority (§20.2.1).
+6. **Repeat.** In continuous crawling, the URL of a fetched page goes back into the frontier to be fetched again later (§20.2).
 
-It is natural to picture a crawl ending when the frontier is empty and the web has been copied. On the web that never happens, if only because some sites generate pages without limit, so a real crawl stops on a budget.
+The robots.txt test has a place of its own in that design. A URL may wait in the frontier for days or weeks, and the site's robots.txt file can change while it waits, so Manning, Raghavan, and Schütze (2008, §20.2.1) perform the robots check immediately before the fetch, not when the URL is admitted.
 
-If the frontier is a first-in, first-out queue, the crawl is a breadth-first traversal of the web graph from the seeds. Breadth-first order has a useful property beyond simplicity. Important pages tend to have many incoming links, so they are reached early from many directions. Najork and Wiener (2001) found, on a crawl of 328 million pages, that breadth-first crawling discovered pages with high [[pagerank|PageRank]] early. Production crawlers replace the simple queue with a prioritized frontier, but breadth-first order is a sound baseline.
+It is natural to picture a crawl ending when the frontier is empty and the web has been copied. On the web that point does not come, for two reasons. Some sites generate pages without limit: Olston and Najork (2010, §6.2, p. 226) give the case of calendar tools with a page for every month and a link from each month to the next, "an unbounded chain of dynamically generated pages". And even the highest-throughput crawlers "do not purport to crawl the whole web, or keep up with all the changes" (§1.1, p. 178). A real crawl stops when its budget of time or fetches runs out, or runs continuously; in Manning, Raghavan, and Schütze's design a housekeeping thread decides whether to terminate the crawl (§20.2.1).
 
 ### A small crawl, step by step
 
-Back to the toy web. The loop fits in a few lines. Leaving out fetching and parsing, which [[crawler-architecture|crawler architecture]] covers, the bookkeeping is a queue of URLs to fetch and a set of URLs already seen:
+The toy web shows the loop at a scale where every step can be checked. Leaving out fetching and parsing, which [[crawler-architecture|Crawler Architecture]] describes, the bookkeeping is a queue of URLs to fetch and a set of URLs already seen:
 
 ```python
 frontier = deque([seed])        # URLs discovered but not yet fetched, first in, first out
@@ -63,9 +71,9 @@ while frontier:
             frontier.append(link)
 ```
 
-A URL is marked as seen when it is added to the frontier, not when it is fetched. A page linked from many places therefore enters the queue only once.
+A URL is marked as seen when it is added to the frontier, not when it is fetched, so a page linked from many places enters the queue only once. Here `allowed` stands for the toy crawler's one rule, a limit on each host.
 
-In the toy web, the university's news page links to the calendar, and the calendar has no last page. The crawler starts from `uni.edu/`. As a defense against traps like the calendar, described under robustness below, it admits at most 4 URLs per host to the frontier. In the table, "added" lists the links that entered the frontier; links to URLs already seen are not listed.
+In the toy web, the university's news page links to the calendar, and the calendar has no last page. The crawler starts from `uni.edu/` and admits at most 4 URLs per host to the frontier, the seed included. In the table, "added" lists the links that entered the frontier; links to URLs already seen are not listed.
 
 | Step | Fetched (depth) | Added to the frontier | Frontier afterward |
 |---|---|---|---|
@@ -82,82 +90,109 @@ In the toy web, the university's news page links to the calendar, and the calend
 
 {{figure: toy-crawl.svg | The toy crawl drawn by depth from the seed. Numbers give the order of fetching, and each arrow is the link through which a page was first discovered. Notice that all six real pages are reached by depth 2; below that the crawl only descends the calendar, one month per level, until the per-host limit refuses cal.org/?m=5.}}
 
-The trace shows two things at once. Breadth-first order finished every page at depth 1 before any at depth 2, so the six pages of real content were all fetched within the first seven steps. The calendar, by contrast, contributed a new page at every level. Without the limit the crawl would never end: run without it, the same crawl is still descending the calendar after 12 steps, at depth 7.
+Breadth-first order finished every page at depth 1 before any at depth 2, so the six pages of real content were all fetched within the first seven steps. The calendar, by contrast, contributed a new page at every level. Without the limit the crawl would never end: run without it, the same crawl is still descending the calendar after 12 steps, at depth 7.
 
 The limit stopped the trap, so a stricter limit might seem safer still. It is not.
 
-**Example (a quota of three).** If the crawler admits at most 3 URLs per host instead of 4, the calendar is still cut off, but a real page is lost with it: `uni.edu/csc790`. The university's home, courses and news pages use up `uni.edu`'s quota of three, so the link to `csc790` in step 2 is refused. The crawl ends after 8 fetches, with the calendar stopped at `cal.org/?m=3`. The limit is blunt. Every defense against traps is a trade between the pages it saves fetching and the pages it misses. The traces for all three settings are computed by `tools/experiments/crawling/crawl_trace.py` in the site repository.
+**Example (a quota of three).** If the crawler admits at most 3 URLs per host instead of 4, the calendar is still cut off, but a real page is lost with it: `uni.edu/csc790`. The university's home, courses and news pages use up `uni.edu`'s quota of three, so the link to `csc790` in step 2 is refused. The crawl ends after 8 fetches, with the calendar stopped at `cal.org/?m=3`. The limit cannot tell a calendar month from a real page; it sees only a count per host. Every defense against traps of this kind trades the pages it saves fetching against the pages it misses. The traces for all three settings are computed by `crawl_trace.py`.
+
+## Breadth-first order and the pages it finds first
+
+A first-in, first-out frontier makes the crawl a breadth-first traversal of the web graph from the seeds, and the order decides which pages a crawl holds when its budget runs out. Najork and Wiener (2001) tested that order at scale. An earlier study by Cho, Garcia-Molina and Page had compared crawl orders on a cached copy of 179,000 pages from `stanford.edu`; in Najork and Wiener's account (§1), ordering the frontier by PageRank worked "extremely well" and breadth-first order almost as well, particularly when good pages were defined by PageRank. Najork and Wiener asked whether breadth-first order still found good pages early on a crawl of the whole web.
+
+Their crawler, Mercator, ran breadth-first with three changes: it downloaded about 500 pages in parallel, opened one connection to a server at a time, and after a download that took $t$ seconds waited $10t$ seconds before contacting that server again (§3). Over 58 days it attempted 532 million downloads, of which 328 million returned valid, unique HTML pages. They then computed [[pagerank|PageRank]] on the crawl's own link graph, scaled so that the average page scores 1 (§4). Pages fetched on the first day averaged 7.04; on the second day, 2.07; after the first week, 1.08; and after the fourth week, 0.59. All of the 10 highest-scoring pages and 91 of the top 100 were fetched on the first day. To check that pages did not score high only because they were fetched early, they recomputed PageRank on the first 28 days alone: 96 percent of the top million pages had been fetched by then, and 76 percent of them were already in that graph's top million (§4).
+
+The cause is the authors' conjecture, not their measurement: "We speculate that breadth-first search is a good crawling strategy because the most important pages have many links to them from numerous hosts, and those links will be found early, regardless of on which host or page the crawl originates" (§5). They also argue that ordering by PageRank, though it steers a crawl toward better pages, was too costly to recompute as a crawl grows: computing PageRank for their 351 million URLs took over a day (§5). Olston and Najork's (2010, §4.1, p. 206) summary of three studies scopes the result: starting from high-PageRank seeds, breadth-first crawling does well early in a crawl but not as well as the other orders later.
+
+Breadth-first order is therefore a baseline, not the end point. In the design of Manning, Raghavan, and Schütze (2008, §20.2.3), each URL entering the frontier gets a priority that depends on both the page's quality and how often it changes; [[crawler-architecture|Crawler Architecture]] builds that frontier.
 
 ## Features a crawler must provide
 
-The calendar is one case of a general hazard. Manning, Raghavan, and Schütze (2008, §20.1.1) name two features that any crawler on the open web must have.
+Manning, Raghavan, and Schütze (2008, §20.1.1) name two features that any crawler on the open web must have: robustness against the web, and politeness toward it. The toy web's endless calendar is a case of the first.
 
 ### Robustness
 
-The web contains **spider traps**: parts of sites that generate an unbounded number of distinct URLs. They take several forms:
+A **spider trap** is a server that generates web pages without limit and so can hold a crawler fetching pages in one domain forever. Manning, Raghavan, and Schütze (2008, §20.1.1) require crawlers to be resilient to such traps and note that not all are malicious: "some are the inadvertent side-effect of faulty website development." Three kinds show the range:
 
-- A calendar with a "next month" link on every page has no last page.
-- A site that puts a session identifier in every URL makes each visit's links look new.
-- A misconfigured server may return the same page, with the same relative links, for any path under a directory. It can then be crawled at `/a/`, `/a/a/`, `/a/a/a/`, and so on.
+- A calendar with a link from each month to the next has no last page (Olston and Najork, 2010, §6.2, p. 226).
+- A server can answer any path with a valid page: Manning, Raghavan, and Schütze (2008, §19.5) give `http://www.yahoo.com/any_string`, which returned a page rather than an error, a "soft 404". If such a page carries a relative link such as `a/`, the link resolves to a new path on every fetch, `/a/`, `/a/a/`, `/a/a/a/` and so on (the site's own construction).
+- Deliberate traps are set up by spammers to inject large amounts of their content into a search engine's index, in the hope of ranking high or of supplying links that bias link-based ranking such as PageRank (Olston and Najork, 2010, §6.2, pp. 226–227).
 
-Some traps are deliberate. Spammers build them to fill a search engine's index with their pages, in the hope of appearing high in its results or of adding links that bias link-based ranking (Olston and Najork, 2010, §6.2).
+Olston and Najork (2010, §6.2, p. 227) report that "not much research has been published on algorithms or heuristics for detecting crawler traps directly." The defenses on record are budgets and tests rather than detectors. The IRLbot crawler gives each site a budget and orders a site's URLs by the budget left and the domain's reputation (§6.2); the toy crawler's quota is a cruder budget of the same kind. The content test of step 5 recognizes a page already seen at another URL, and URL normalization recognizes trivially different URLs as one (Manning, Raghavan, and Schütze, 2008, §20.2.1). A limit on path depth or URL length would stop the `/a/a/a/` chain, at the cost of any real page deeper than the limit. AltaVista's crawl, the one Broder and colleagues measured, ran under rules to avoid overloading servers, to avoid "robot traps (artificial infinite paths)", to detect spam, and to deal with connection time-outs (Broder and colleagues, 2000, §2.1).
 
-A crawler has no general way to tell that a site is infinite. It defends itself instead with limits and checks, of which the toy crawler's host quota is only the first:
-
-- limits on the number of pages fetched from each host, and on the depth of paths and length of URLs;
-- [[near-duplicate-detection|duplicate detection]], so that pages whose content has been seen before are not mined for more links;
-- URL normalization, so that trivially different URLs are recognized as one;
-- timeouts and size limits on every fetch, so that one slow or enormous response cannot stall the crawler.
-
-Robustness also means surviving the ordinary mess of the web. Pages arrive with malformed HTML and wrong character encodings, servers time out, and responses claim one content type and contain another. [[document-delineation|From bytes to documents]] describes what can go wrong in turning such responses into text.
+Robustness also covers responses that are slow, broken or mislabeled; [[document-delineation|From Bytes to Documents]] treats turning such responses into text.
 
 ### Politeness
 
-Robustness protects the crawler from the web. Politeness protects the web from the crawler. Every request consumes the server's bandwidth and processing time. A crawler fetching from one server as fast as its connection allows can degrade that server for its human users, and to the server's operator it looks like an attack. Servers have explicit policies, published in a file called robots.txt. They also have implicit ones, such as not sending many requests at once. A crawler must respect both. [[crawler-politeness|Politeness and robots.txt]] describes how.
+Robustness protects the crawler from the web; politeness protects the web from the crawler. Web servers have "both implicit and explicit policies regulating the rate at which a crawler can visit them", and a crawler must respect them (Manning, Raghavan, and Schütze, 2008, §20.1.1). The explicit policies are published in robots.txt; for any crawler built outside a professional team, Manning, Raghavan, and Schütze (§20.2) ask for one connection to a host at a time and a wait of a few seconds between requests to it. Without safety mechanisms, Olston and Najork (2010, §1.1, p. 178) write, a high-throughput crawler "can inadvertently carry out a denial-of-service attack". Najork and Wiener (2001, §3) report that Mercator's wait of ten times the last download's duration, which they did not strictly need, reduced the complaints they received. [[crawler-politeness|Politeness and robots.txt]] gives the rules and how robots.txt is read.
 
 ## Features a crawler should provide
 
-A crawler with only the two essentials would be safe, but not necessarily useful. Beyond them, a crawler serving a search engine should have several further qualities (Manning, Raghavan, and Schütze, 2008, §20.1.2):
+A crawler with only robustness and politeness would be safe but not necessarily useful. Manning, Raghavan, and Schütze (2008, §20.1.2) list six features a crawler should also provide:
 
-- **Quality.** Much of the web is spam, duplicates, or of little use. The crawler should be biased toward useful pages, fetching them first and revisiting them more often.
-- **Scalability.** Adding machines or bandwidth should increase the crawl rate roughly in proportion.
-- **Performance and efficiency.** The crawler should make good use of processors, storage, and network bandwidth. A machine waiting on a slow server should be fetching from others in the meantime.
-- **Distributed operation.** A crawl of the web is too large to finish quickly on one machine, so the crawler should be able to run on many machines, possibly in several locations, as described in [[distributed-crawling|distributed crawling]].
-- **Freshness.** Pages change and disappear. The crawler should run continuously and revisit each page at a rate suited to how often it changes, a problem treated in [[crawl-freshness|freshness and recrawling]].
-- **Extensibility.** New formats, protocols, and kinds of content keep appearing. A modular design lets one part of the crawler change without rebuilding the rest.
+- **Distributed.** It should be able to run on several machines. Their reference point is that fetching a billion pages (a small fraction of the static web in 2008, by their account) in a month-long crawl takes several hundred pages each second (§20.2); [[distributed-crawling|Distributed Crawling and Connectivity Servers]] divides that work.
+- **Scalable.** Adding machines and bandwidth should raise the crawl rate.
+- **Performance and efficiency.** It should make efficient use of processors, storage and network bandwidth. Waiting on one server at a time wastes most of the network: Mercator's 500 parallel downloads gave about 10 million pages a day, where one at a time would have given well under 100,000 (Najork and Wiener, 2001, §3).
+- **Quality.** Since "a significant fraction of all web pages are of poor utility for serving user query needs," it should be biased toward fetching useful pages first.
+- **Freshness.** In many applications it should crawl continuously, refetching each page at a rate that approximates the page's rate of change; [[crawl-freshness|Freshness and Recrawling]] works out the rates.
+- **Extensible.** New data formats and fetch protocols keep appearing, so the architecture should be modular.
 
-## The shape of the web graph
+## The bow-tie: what a crawl from given seeds can reach
 
-The toy crawl reached every page because every page could be reached from the seed. Whether that holds on the real web depends on the shape of its link graph. The **web graph** has one node for each page and one directed edge for each link. The links into a page are its **in-links** and their number is its **in-degree**; the links out of it are its **out-links**, and their number its **out-degree**. Two measured properties of this graph matter to a crawler (Manning, Raghavan, and Schütze, 2008, §19.2.1).
+The toy crawl reached every page because every page could be reached from its seed. Whether that holds on the web depends on the shape of the link graph. The **web graph** has one node for each page and one directed edge for each link. The links into a page are its **in-links** and their number is its **in-degree**; the links out of it are its **out-links**, and their number its **out-degree**. Manning, Raghavan, and Schütze (2008, §19.2.1) note that the graph is not strongly connected: there are pairs of pages such that no chain of links leads from one to the other. A directed graph is **strongly connected** when every node can reach every other along its edges.
 
-**The graph is not strongly connected.** A directed graph is strongly connected when every node can reach every other along directed edges. Broder and colleagues (2000) tested this on a crawl of about 203 million pages and 1,466 million links made by the AltaVista search engine in May 1999. They found the structure now called the **bow-tie**:
+Broder and colleagues (2000) worked out what the web looks like instead, from an AltaVista crawl of May 1999 with 203 million URLs and 1,466 million links (§2.1). Their evidence was a set of breadth-first searches. From each of 570 randomly chosen pages they ran one search following links forward and one following them backward. Every search behaved in one of two ways: it died out after a small set of pages (fewer than 90 in 90 percent of those cases, a few hundred thousand at most), or it "exploded" to about 100 million pages, but never to the 186 million pages of the largest weakly connected component, the pages joined when links are followed in either direction (§2.2.4). Start pages that exploded both ways were in one strongly connected component; every start page in it reached exactly 99,630,178 pages forward and 99,807,161 backward (§3). From those counts and the size of the component, they solved for the rest. The result is the **bow-tie** (§§1.1, 3):
 
 - a **strongly connected core** (SCC) of about 56 million pages, 28 percent of the crawl, in which every page can reach every other;
-- a set **IN** of about 43 million pages that can reach the core but cannot be reached from it, such as new pages that nothing in the core links to yet;
-- a set **OUT** of about 43 million pages that can be reached from the core but do not lead back to it, such as sites whose links are all internal;
-- about 44 million pages in **tendrils**, which hang off IN or OUT without passing through the core, and a remainder in small pieces not connected to the rest at all.
+- a set **IN** of about 43 million pages that can reach the core but cannot be reached from it, "possibly new sites that people have not yet discovered and linked to";
+- a set **OUT** of about 43 million pages that can be reached from the core but do not link back to it, "such as corporate Websites that contain only internal links";
+- about 44 million pages in **tendrils**, connected to IN or OUT without passing through the core, and about 17 million in pieces disconnected from the rest.
 
-The consequences for a crawl follow from the definitions. A crawl seeded inside the core reaches the core and OUT, about 100 million of the 203 million pages, and nothing in IN or the tendrils, however long it runs. Pages in IN are found only if a seed lies in IN or upstream of it, which is why crawlers accept submitted URLs and sitemaps as extra seeds. Broder and colleagues observed exactly this split. A breadth-first search from a randomly chosen page either died out after a small number of pages or went on to cover about 100 million. For a random pair of pages, a directed path from the first to the second existed only 24 percent of the time.
+The consequences for a crawl follow from the definitions. A crawl seeded inside the core reaches the core and OUT, about 100 million of the 203 million pages, and nothing in IN, the tendrils or the disconnected pieces, however long it runs. Pages in IN are found only from a seed in IN or upstream of it. Olston and Najork (2010, §3.2.1, p. 198) draw two implications: seeds "should be selected carefully, and multiple seeds may be necessary to ensure good coverage", and a crawl to a fixed depth such as 20 links cannot be assured of covering the graph, because some pages are hundreds of links away. Broder and colleagues found the directed diameter of the core to be at least 28 and the longest finite shortest path to be at least 503 links (§3.5). A limit on crawl depth, counted in links from the seeds, therefore has a price on the real web that it lacks on the toy web, where every real page lies within two links of the seed. (It differs from a limit on the depth of a URL's path, which counts directory levels within one address.)
+
+Broder and colleagues (2000, §3.4) also estimate, from the region sizes, that a path exists between a randomly chosen ordered pair of pages only 24 percent of the time: a path is likely only if the first page lies in the core or IN (about 49 percent of pages) and the second in the core or OUT (also about 49 percent; the percentages are the site's arithmetic from their counts). Two conditions limit all of these numbers. Olston and Najork (2010, §3.2, p. 197) warn that the structural findings come from data sets of very different size, date and method, so "caution is warranted in their interpretation." And the graph Broder and colleagues measured was itself a crawl: AltaVista's crawler began from "a large set of starting points accumulated over time from various sources, including voluntary submissions" and proceeded "in roughly a BFS manner" (§2.1). No link in their graph leads from the core or OUT into IN, so a link-follower seeded only in the core would not have found those pages; the crawl that holds them must have entered IN from a starting point there, or through links no longer in the graph (the site's inference from the definitions).
 
 **Example (the bow-tie of the toy web).** The toy web has a core, an OUT set and no IN set. The university's home, courses and news pages, the library's home page and every calendar page can all reach one another, because each calendar page links back to the news page. They form the core. The pages `uni.edu/csc790` and `lib.org/catalog` are in OUT: the core reaches them, and from them the only link leads from `csc790` to the catalog, which has no links at all. With the calendar cut at its fourth month the graph has 10 pages. The 8 core pages each reach all 9 others, `csc790` reaches 1 page and the catalog reaches none, so $8 \times 9 + 1 = 73$ of the $10 \times 9 = 90$ ordered pairs of distinct pages are joined by a path. A crawl seeded at the catalog fetches one page and stops.
 
-**Degrees follow a power law.** If each page chose the targets of its links at random, in-degrees would follow a [[poisson-distribution|Poisson distribution]], bunched around their mean. They do not. The number of pages with in-degree $i$ is close to proportional to $1/i^{\gamma}$, a **power law**, and Broder and colleagues measured $\gamma \approx 2.1$ for in-degree, in agreement with earlier studies, and $2.72$ for out-degree. Under such a law most pages have very few in-links and a small number have enormously many. The worked problems below compute what the exponent 2.1 implies. The skew fits the observation above that breadth-first order reaches heavily linked pages early: a page linked from very many places has a link on some page the crawl fetches soon.
+## In-degrees follow a power law
 
-## What a crawler cannot reach
+If every page chose the destinations of its links uniformly at random, in-degrees would follow the [[poisson-distribution|Poisson distribution]], bunched around their mean (Manning, Raghavan, and Schütze, 2008, §19.2.1). They do not. The number of pages with in-degree $i$ is close to proportional to $1/i^{\gamma}$, a **power law**. Broder and colleagues (2000, §2.2.1) measured $\gamma \approx 2.1$ for in-degree, the same in their May and October 1999 crawls and in agreement with earlier studies, and $2.72$ for out-degree, though "the initial segment of the out-degree distribution deviates significantly from the power law". Manning, Raghavan, and Schütze (2008, §19.2.1) give 2.1 as the value studies typically report, put the average in-degree at roughly 8 to 15 across a range of studies, and point out that [[term-statistics|Zipf's law]] for words is also a power law, with exponent 1.
 
-Even a robust, polite crawler with unlimited time would not fetch the whole web. Following links reaches only pages that some other reachable page links to, which leaves out IN and the tendrils when the seeds lie in the core. Three further kinds of content have no links leading to them at all, or none that a plain request can follow:
+What the exponent 2.1 implies can be computed. Take the law to hold for every page with at least one in-link (it cannot cover pages with none, since $1/0^{2.1}$ is undefined), and write the share of pages with in-degree $i$ as $P(i) = c/i^{2.1}$. The shares must sum to 1:
 
-- pages behind logins;
-- pages generated in response to form submissions;
-- content that appears only after a script runs in the browser.
+$$1 = \sum_{i=1}^{\infty} \frac{c}{i^{2.1}} = c\,\zeta(2.1), \qquad \zeta(s) = \sum_{i=1}^{\infty} \frac{1}{i^{s}},$$
 
-Together they make up the [[deep-web|deep web]], which Bergman (2001) estimated to be hundreds of times larger than the part search engines index.
+where $\zeta$ is the Riemann zeta function, the name for this sum. It has no closed form at 2.1. Summing the series numerically gives $\zeta(2.1) = 1.5602$, so $c = 1/1.5602 = 0.641$, and that is also $P(1)$: almost two pages in three have a single in-link. The next share is $P(2) = 0.641 / 2^{2.1} = 0.641/4.287 = 0.150$. The average in-degree is
 
-**Example (a page nothing links to).** When this site was crawled for [[crawler-architecture|crawler architecture]], it had 77 wiki articles, each linked from a topic page or from another article. The site also had a wiki index page at `/wiki/`, which no page linked to. The crawler found every one of the 77 articles, and it did not find the index page. A page that exists but is not linked is invisible to a crawler, unless the site lists it in a sitemap or someone submits it directly.
+$$\sum_{i=1}^{\infty} i \cdot \frac{c}{i^{2.1}} = c \sum_{i=1}^{\infty} \frac{1}{i^{1.1}} = \frac{\zeta(1.1)}{\zeta(2.1)} = \frac{10.5844}{1.5602} = 6.78,$$
+
+more than six times the most common value. The series for $\zeta(1.1)$ converges very slowly, because its terms shrink only as $1/i^{1.1}$: the rare pages with large in-degree carry a large share of the links. Under this law the pages with more than 100 in-links, about 0.4 percent of all pages, receive 60 percent of the links. The share at in-degree 1 settles quickly as the largest in-degree grows: it is 1 if no page has more than one in-link, 0.811 with a largest in-degree of 2, 0.670 with 10, 0.643 with 100 and 0.641 with 10,000. The script computes and checks each of these numbers.
+
+The skew is consistent with Najork and Wiener's speculation that important pages are found early because many pages link to them, though neither they nor Broder and colleagues test the connection. On this reading, which is the site's, a page with hundreds of in-links enters the frontier as soon as any one of hundreds of pages is fetched, while a page with one in-link waits for that one page.
+
+## What no crawl of links can reach
+
+Even a robust, polite crawler with unlimited time would not fetch the whole web. Following links reaches only pages that some reachable page links to, which leaves out IN, the tendrils and the disconnected pieces of the bow-tie when the seeds lie in the core. Some content has no link leading to it at all: content reachable only by filling in HTML forms "cannot be reached via conventional crawlers that just follow hyperlinks" (Olston and Najork, 2010, §7, p. 230). [[deep-web|The Deep Web]] treats that content, with pages behind logins and pages built by scripts, what the estimates of its size measured, and the routes by which crawlers reach some of it, sitemaps among them.
+
+**Example (a crawl of this site).** On 21 December 2026, `sitecrawl.py` crawled a local copy of this site, at commit `a436370c`, when the site had 895 library pages. It ran breadth-first from the home page, followed links on the same host only, and waited 0.1 s between requests. It fetched 900 pages in 112 seconds: the 895 library pages and five others (the home page, Library, Stats, Contact and Privacy). The site is shallow: by depth the pages numbered 1, 5, 62, 616 and 216 at depths 0 to 4, so no page lay more than four links from the home page. Two kinds of page were missing. The crawl never requested `/sitemap.xml` or `/llms.txt`, though both exist, because no link on any of the 900 pages leads to them; this site announces its sitemap in the `Sitemap:` line of its robots.txt, which this crawler read only for its rules. And it fetched no page of the bibliography, which the Stats page and every References entry link to (the crawler refused 3,220 links by robots.txt): the site's robots.txt at that commit disallowed `/bibliography?` (the bibliography filtered and paged), and the robots parser in Python's standard library (version 3.11.0) read that rule as `/bibliography`, which excluded every bibliography page. What a crawl holds depended on its rules as well as on the links.
+
+## Terms used on this page
+
+- **Web crawler.** A program that finds and downloads web pages by following the links between them; also called a spider or robot.
+- **Seed URLs.** The URLs a crawl starts from.
+- **URL frontier.** The URLs discovered but not yet fetched.
+- **URL normalization.** Reducing the different URLs of one page to one canonical form.
+- **Spider trap.** A server or site that generates pages without limit.
+- **Politeness.** Respecting a server's explicit and implicit policies on how often a crawler may visit.
+- **Web graph.** The directed graph with a node for each page and an edge for each link.
+- **In-degree, out-degree.** The number of links into and out of a page.
+- **Strongly connected component (SCC).** A maximal set of nodes each of which can reach every other along directed edges; the core of the bow-tie.
+- **IN, OUT, tendrils.** Pages that can reach the core but not be reached from it; pages reached from the core that cannot reach it; pages connected to IN or OUT without passing through the core.
+- **Power law.** A distribution in which the number of items with value $i$ is proportional to $1/i^{\gamma}$ for some exponent $\gamma$.
 
 ## Worked problems
 
-Problem 1 is posed on the toy web of this article. Problems 2 to 4 are Exercises 19.1 to 19.4 and 21.1 of the course text (Manning, Raghavan, and Schütze, 2008), restated in our words. Each is solved from the definitions above, and the numbers are checked in `crawl_trace.py`.
+Problem 1 is posed on the toy web of this page. Problems 2 to 4 are adapted from Manning, Raghavan, and Schütze (2008), Exercises 19.1 to 19.4 and 21.1, restated in our own words; Problems 2 and 3 use the out-degree exponent 2.72 that Broder and colleagues measured in place of the exercises' 2.1, and Problem 4 uses a new average. The script `crawl_trace.py` computes the numbers.
 
 **Problem 1 (a different seed).** Run the toy crawl again, breadth-first with at most 4 URLs per host, from the seed `lib.org/` instead of `uni.edu/`. Give the trace, and say what changes.
 
@@ -176,48 +211,44 @@ The library's home page links to its catalog and to the university's home page, 
 | 9 | `cal.org/?m=3` (5) | `cal.org/?m=4` |
 | 10 | `cal.org/?m=4` (6) | none: `cal.org/?m=5` refused, host limit reached |
 
-The crawl again makes 10 fetches and reaches the same 10 pages, because the library's home page lies in the core of the toy web and the core reaches everything. What changes is the order and the depths. The six real pages are now all fetched within the first six steps, one step sooner than from the university, since the catalog comes early. Every university page is one level deeper than before, and the calendar ends at depth 6 where it ended at depth 5. Depth measures distance from the seed, so it is a property of the crawl and not of the page.
+The crawl again makes 10 fetches and reaches the same 10 pages, because the library's home page lies in the core of the toy web, the core reaches every page, and the quota again stops the calendar at its fourth month (the core itself is unbounded). What changes is the order and the depths. The six real pages are now all fetched within the first six steps, one step sooner than from the university, since the catalog comes early. Every university page is one level deeper than before, and the calendar ends at depth 6 where it ended at depth 5. Depth measures distance from the seed, so it is a property of the crawl and not of the page.
 
-**Problem 2 (Exercises 19.1 and 19.2).** Suppose the number of pages with in-degree $i$ is proportional to $1/i^{2.1}$ for $i = 1, 2, 3, \dots$ What is the probability that a randomly chosen page has in-degree 1, and what is the average in-degree?
+**Problem 2 (adapted from Exercises 19.1 and 19.2).** Suppose the number of pages with out-degree $j$ is proportional to $1/j^{2.72}$ for $j = 1, 2, 3, \dots$ What fraction of pages has out-degree 1, and what is the average out-degree?
 
-The probabilities must sum to 1. Writing $P(i) = c / i^{2.1}$,
+The method is the one used in the section on in-degrees, with a different exponent. Write $P(j) = c/j^{2.72}$. The shares sum to 1, so $c\,\zeta(2.72) = 1$. Summing numerically, $\zeta(2.72) = 1.2685$, so $c = 1/1.2685 = 0.788$: under this law 78.8 percent of pages with any out-link have exactly one. The next share is $P(2) = 0.788/2^{2.72} = 0.788/6.589 = 0.120$. The average out-degree is
 
-$$1 = \sum_{i=1}^{\infty} \frac{c}{i^{2.1}} = c\,\zeta(2.1), \qquad \zeta(s) = \sum_{i=1}^{\infty} \frac{1}{i^{s}},$$
+$$\sum_{j=1}^{\infty} j \cdot \frac{c}{j^{2.72}} = \frac{\zeta(1.72)}{\zeta(2.72)} = \frac{2.0159}{1.2685} = 1.59.$$
 
-where $\zeta$ is the Riemann zeta function, the name for this sum. It has no closed form at 2.1. Summing the series numerically gives $\zeta(2.1) = 1.5602$, so $c = 1/1.5602 = 0.641$. That is the answer to the first question: $P(1) = c/1^{2.1} = 0.641$. Almost two pages in three have a single in-link. The next value is $P(2) = 0.641 / 2^{2.1} = 0.641/4.287 = 0.150$.
+The steeper exponent puts more of the pages at degree 1 than the in-degree law does (0.788 against 0.641) and gives a much smaller mean (1.59 against 6.78), because the terms $1/j^{1.72}$ of the mean's series shrink fast enough that large degrees carry little weight. The numbers describe the fitted law, not the 1999 crawl: Broder and colleagues report that the out-degree distribution departs from the law at its low end, which is where these shares lie.
 
-The average in-degree is
+**Problem 3 (adapted from Exercise 19.3).** With the same law, what happens to the fraction of pages with out-degree $j$ as the largest out-degree in the graph grows without bound? How does the answer depend on the exponent?
 
-$$\sum_{i=1}^{\infty} i \cdot \frac{c}{i^{2.1}} = c \sum_{i=1}^{\infty} \frac{1}{i^{1.1}} = \frac{\zeta(1.1)}{\zeta(2.1)} = \frac{10.5844}{1.5602} = 6.78.$$
+If the largest out-degree is $M$, the normalizing sum stops at $M$, and the fraction of pages with out-degree $j \le M$ is
 
-The mean is more than six times the most common value. The series for $\zeta(1.1)$ converges very slowly, because the rare pages with large in-degree carry a large share of the links: under this law the pages with more than 100 in-links, about 0.4 percent of all pages, receive 60 percent of the links. The model leaves out pages with no in-links at all, for which $1/i^{2.1}$ is undefined, so it describes pages that have at least one.
+$$P_M(j) = \frac{1/j^{2.72}}{\sum_{k=1}^{M} 1/k^{2.72}}.$$
 
-**Problem 3 (Exercise 19.3).** With the same law, what happens to the fraction of pages with in-degree $i$ as the largest in-degree in the graph grows without bound? How does the answer depend on the exponent?
+The denominator grows with $M$, so every fraction diminishes as $M$ grows. It does not diminish to zero: the denominator converges to $\zeta(2.72)$, so $P_M(j)$ falls to the limit $1/(j^{2.72}\,\zeta(2.72))$ of Problem 2. For out-degree 1 the fraction is 1 when $M = 1$, then $0.868$ for $M = 2$, $0.795$ for $M = 10$, and $0.788$ for $M = 100$ and for $M = 10{,}000$.
 
-If the largest in-degree is $M$, the normalizing sum stops at $M$, and the fraction of pages with in-degree $i \le M$ is
+The same holds for every exponent above 1, since $\sum 1/k^{s}$ converges exactly when $s > 1$; the larger the exponent, the sooner the fraction settles. At $M = 10$ the fraction for exponent 2.72 is within 1 percent of its limit, where the fraction for exponent 2.1 (0.670 against 0.641) is still about 5 percent above its own. For an exponent of 1 or less the sum grows without bound, so every fraction diminishes to zero and no limiting distribution exists.
 
-$$P_M(i) = \frac{1/i^{2.1}}{\sum_{j=1}^{M} 1/j^{2.1}}.$$
+**Problem 4 (adapted from Exercises 19.4 and 21.1).** (a) The average in-degree of the pages in a snapshot of the web graph is 12. What is the average out-degree? (b) Is it always possible to follow links from any page of the web graph to any other?
 
-The denominator grows with $M$, so every fraction diminishes as $M$ grows. It does not diminish to zero: the denominator converges to $\zeta(2.1)$, so $P_M(i)$ falls to the limit $1/(i^{2.1}\,\zeta(2.1))$ of Problem 2. For in-degree 1 the fraction is 1 when $M = 1$, then $0.811$ for $M = 2$, $0.670$ for $M = 10$, $0.643$ for $M = 100$ and $0.641$ for $M = 10{,}000$.
+(a) It is also 12, provided both ends of every counted link lie in the snapshot. Each link is one out-link of the page it leaves and one in-link of the page it enters. Summing in-degrees over all pages counts every link once, and so does summing out-degrees. The two sums are equal, and dividing each by the same number of pages gives equal averages. The distributions can still differ, and Broder and colleagues measured different exponents for the two.
 
-The same holds for every exponent above 1, since $\sum 1/j^{s}$ converges exactly when $s > 1$. For an exponent of 1 or less the sum grows without bound, so every fraction diminishes to zero and no limiting distribution exists.
+The identity also tests the fitted laws. The in-degree law gives a mean of 6.78 over pages with at least one in-link, and the out-degree law of Problem 2 a mean of 1.59 over pages with at least one out-link. If both held exactly in one graph, the share $a$ of pages with an in-link and the share $b$ with an out-link would have to satisfy $6.784\,a = 1.589\,b$ (the two means to three decimals), so $a = 0.234\,b$ and $a$ could be at most $0.234$: at least 76.6 percent of pages would have no in-link at all. Read alongside Broder and colleagues' remark about the low end of the out-degree distribution, this says that the fitted laws describe the shape of each distribution, not every degree in it; the arithmetic is the site's.
 
-**Problem 4 (Exercises 19.4 and 21.1).** (a) The average in-degree of the pages in a snapshot of the web graph is 9. What is the average out-degree? (b) Is it always possible to follow links from any page of the web graph to any other?
+(b) No. The web graph is not strongly connected. In the bow-tie, no page of the core can reach a page of IN, and no page of OUT can reach the core, and Broder and colleagues estimate that a directed path exists for only 24 percent of random ordered pairs. The toy web shows it on a small scale: no link leaves `lib.org/catalog`, so no other page can be reached from it.
 
-(a) It is also 9, provided both ends of every counted link lie in the snapshot. Each link is one out-link of the page it leaves and one in-link of the page it enters. Summing in-degrees over all pages counts every link once, and so does summing out-degrees. The two sums are equal, and dividing each by the same number of pages gives equal averages. The distributions still differ: Broder and colleagues measured different exponents for the two.
+## A crawl holds what its seeds and rules reach
 
-(b) No. The web graph is not strongly connected. In the bow-tie, no page of the core can reach a page of IN, and no page of OUT can reach the core, and Broder and colleagues found a directed path between only 24 percent of random pairs. The toy web shows it on a small scale: no link leaves `lib.org/catalog`, so no other page can be reached from it.
+A crawler is a loop over a frontier, and nothing in the loop knows the web as a whole: it knows only the links of the pages it has fetched and the rules it was given. On the toy web, seeds at the university's and the library's home pages reached the same ten pages and only the order and depths changed; a seed at the fourth calendar month would reach other months, because the quota counts from wherever the crawl enters a host; and a seed at the catalog reached one page; a quota of four stopped the calendar, and a quota of three cost a real page. On the 1999 web, a seed in the core reached about 100 million of 203 million pages, and the graph that showed this was itself the reach of a crawl with many seeds and rules against traps. On this site, every library page was within four links of the home page, while the sitemap, linked from nowhere, and the bibliography, excluded by one reading of robots.txt, stayed out. Change the seeds to another part of the link graph, or change the rules, and the collection changes; the order of the frontier then decides which part of it arrives first.
 
-## What we have learned
-
-A crawler is a loop over a frontier, and run first in, first out it is a breadth-first search that reaches well-linked pages early. On the toy web it fetched all six real pages in seven steps and would have descended the calendar forever without a limit, yet a quota of three cost a real page. The web graph is a bow-tie, so what a crawl reaches depends on where its seeds lie. A crawler must also be polite, and it can never reach pages that nothing links to.
-
-The toy crawler fetched as fast as it liked. [[crawler-politeness|Politeness and robots.txt]] establishes how fast a real one may fetch from one server, and how a site says which pages may be fetched at all.
+The toy crawler fetched as fast as it liked. [[crawler-politeness|Politeness and robots.txt]] establishes how fast a real one may fetch from one server and how a site says which pages may be fetched at all. [[crawler-architecture|Crawler Architecture]] turns the loop into a program that fetches hundreds of pages a second, with URL normalization and a frontier that orders by priority while staying polite. [[near-duplicate-detection|Near-Duplicate Detection]] gives the content test that keeps copies from multiplying, [[crawl-freshness|Freshness and Recrawling]] the rates at which to revisit pages, and [[deep-web|The Deep Web]] the content no link leads to.
 
 ## References
 
-- Bergman, M. K. (2001). The deep web: Surfacing hidden value. *Journal of Electronic Publishing*, 7(1).
 - Broder, A., Kumar, R., Maghoul, F., Raghavan, P., Rajagopalan, S., Stata, R., Tomkins, A., and Wiener, J. (2000). Graph structure in the web. *Computer Networks*, 33(1–6), 309–320.
-- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 19.2, 20.1–20.2 and 21.1. Cambridge University Press.
-- Najork, M., and Wiener, J. L. (2001). Breadth-first search crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118.
+- Cho, J., Garcia-Molina, H., and Page, L. (1998). Efficient crawling through URL ordering. In *Proceedings of the Seventh International World Wide Web Conference*, 161–172. Cited from Najork and Wiener (2001).
+- Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, sections 19.2.1, 19.5, 20.1–20.2.1 and 20.2.3, and Exercises 19.1–19.4 and 21.1. Cambridge University Press. Online edition (2009); exercise numbers follow it.
+- Najork, M., and Wiener, J. L. (2001). Breadth-first search crawling yields high-quality pages. In *Proceedings of the Tenth International World Wide Web Conference (WWW10)*, 114–118. HTML version of the proceedings; locations are its section numbers.
 - Olston, C., and Najork, M. (2010). Web crawling. *Foundations and Trends in Information Retrieval*, 4(3), 175–246.
