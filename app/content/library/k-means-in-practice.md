@@ -202,7 +202,7 @@ Six clusters were asked for because Reuters has six categories. Without labels, 
 
 | K | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 15 | 20 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RSS | 6,848 | 6,684 | 6,639 | 6,591 | 6,529 | 6,474 | 6,399 | 6,354 | 6,284 | 6,199 |
+| RSS | 6,848 | 6,684 | 6,639 | 6,591 | 6,529 | 6,474 | 6,399 | 6,354 | 6,283 | 6,199 |
 
 Repeating this with 30 k-means++ runs for each of nine values of $K$ from 2 to 50 (2, 3, 4, 6, 8, 12, 20, 30 and 50) shows the shape of the curve and how much it varies from run to run. With two clusters all 30 runs reached the same RSS, 6,848.3. With three, 29 runs reached 6,683.6 and one stopped at 6,825.1. From four clusters on, the runs spread out, and the lowest of 30 runs is 20 to 40 below the median.
 
@@ -298,11 +298,11 @@ If $\mathrm{RSS}_{\min}(K) = 0$, every document coincides with its cluster's mea
 
 **Problem 2 (which penalty selects which K).** *For the table of RSS by $K$ on Reuters, find the values of $\lambda$ for which the criterion $\mathrm{RSS}(K) + \lambda K$ selects six clusters, and the $K$ selected for every other $\lambda$.*
 
-Six clusters are selected for $32.5 \le \lambda \le 51.67$. $K = 6$ beats a smaller $j$ when $\mathrm{RSS}(6) + 6\lambda \le \mathrm{RSS}(j) + j\lambda$, that is, when $\lambda \le (\mathrm{RSS}(j) - 6{,}529)/(6 - j)$. For $j = 5, 4, 3, 2$ the bounds are $62$, $110/2 = 55$, $155/3 = 51.67$ and $319/4 = 79.75$. The smallest is 51.67. $K = 6$ beats a larger $j$ when $\lambda \ge (6{,}529 - \mathrm{RSS}(j))/(j - 6)$. For $j = 8, 10, 12, 15, 20$ the bounds are $55/2 = 27.5$, $130/4 = 32.5$, $175/6 = 29.17$, $245/9 = 27.22$ and $330/14 = 23.57$. The largest is 32.5.
+Six clusters are selected for $32.5 \le \lambda \le 51.67$. $K = 6$ beats a smaller $j$ when $\mathrm{RSS}(6) + 6\lambda \le \mathrm{RSS}(j) + j\lambda$, that is, when $\lambda \le (\mathrm{RSS}(j) - 6{,}529)/(6 - j)$. For $j = 5, 4, 3, 2$ the bounds are $62$, $110/2 = 55$, $155/3 = 51.67$ and $319/4 = 79.75$. The smallest is 51.67. $K = 6$ beats a larger $j$ when $\lambda \ge (6{,}529 - \mathrm{RSS}(j))/(j - 6)$. For $j = 8, 10, 12, 15, 20$ the bounds are $55/2 = 27.5$, $130/4 = 32.5$, $175/6 = 29.17$, $246/9 = 27.33$ and $330/14 = 23.57$. The largest is 32.5.
 
 Repeating the comparison for every $K$ in the table gives the full picture:
 
-| $\lambda$ | 0 to 17 | 17 to 23 | 23 to 32.5 | 32.5 to 51.67 | 51.67 to 164 | above 164 |
+| $\lambda$ | 0 to 16.8 | 16.8 to 23.2 | 23.2 to 32.5 | 32.5 to 51.67 | 51.67 to 164 | above 164 |
 |---|---|---|---|---|---|---|
 | $K$ selected | 20 | 15 | 10 | 6 | 3 | 2 |
 

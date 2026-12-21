@@ -1,4 +1,5 @@
-"""Worked examples for hierarchical-clustering.md.
+"""Worked examples for the library pages hierarchical-clustering (Hierarchical Clustering) and
+hac-linkage-properties (Linkage Properties of Agglomerative Clustering).
 
 1. Six points on a line, a=0, b=1, c=2.5, d=4.5, e=5.7, f=9.5, clustered by single, complete,
    average (mean of cross-pair distances) and centroid linkage. Prints the distance matrix, and for
@@ -6,6 +7,9 @@
    heights are checked against scipy.cluster.hierarchy.linkage.
 2. The centroid-linkage inversion with three points (0, 0), (4, 0), (2, 3.6), and a numerical
    check of the update formula for squared centroid distances used in the derivation.
+The "Part 8 rewrite (Dec 2026)" block at the end asserts the numbers the rewritten pages added or had only
+printed: the fourth-merge table, the largest-gap cuts, chaining, the update rule on the six points (25/3, 4.4),
+the inversion formula (12.96) and c's priority queue.
 Run: python hac_toy.py
 """
 import itertools
@@ -342,13 +346,65 @@ if __name__ == "__main__":
     print("   Problem 3: sorted gaps = single-link heights (six points; 30 random sets of 40 points): ok")
 
     # Problem 4 (Exercise 17.9): the cut of an HAC tree need not be the best clustering of its size
-    Q = [1.0, 4.0, 5.0, 8.0]
+    # (complete linkage on four points at 0, 3, 4 and 6.5; the page's own points since December 2026)
+    Q = [0.0, 3.0, 4.0, 6.5]
     hq = linkage(np.array(Q)[:, None], "complete")
-    assert np.allclose(hq[:, 2], [1, 4, 7]) and {int(hq[0, 0]), int(hq[0, 1])} == {1, 2}
+    assert np.allclose(hq[:, 2], [1, 3.5, 6.5]) and {int(hq[0, 0]), int(hq[0, 1])} == {1, 2}   # 3 and 4 first
+    assert np.allclose(np.diff(Q), [3, 1, 2.5])
+    assert max(4 - 0, 4 - 3) == 4 and 6.5 - 3 == 3.5 and 6.5 - 0 == 6.5                       # the three candidates
+    assert min(max(abs(x_ - y_) for x_ in A_ for y_ in B_) for A_, B_ in (([3, 4], [6.5]), ([3, 4], [0]), ([0], [6.5]))) == 3.5
     diam = lambda C: max(C) - min(C)
-    assert max(diam([1, 4, 5]), diam([8])) == 4 == max(diam([1]), diam([4, 5, 8]))
-    assert max(diam([1, 4]), diam([5, 8])) == 3
+    assert max(diam([0]), diam([3, 4, 6.5])) == 3.5
+    assert (diam([0, 3]), diam([4, 6.5])) == (3, 2.5) and max(3, 2.5) < 3.5
     assert round(rss(cl("abcde")) + rss(cl("f")), 2) == 22.45 and round(rss(cl("abc")) + rss(cl("def")), 2) == 16.79
-    assert close(sum(POS[:5]) / 5, 2.74)
-    print("   Problem 4: complete link on 1, 4, 5, 8 gives diameter 4 at two clusters, {1,4},{5,8} has 3;")
+    assert close(sum(POS[:5]) / 5, 2.74) and close(sum(POS[:5]), 13.7)
+    print("   Problem 4: complete link on 0, 3, 4, 6.5 gives diameter 3.5 at two clusters, {0,3},{4,6.5} has 3 and 2.5;")
     print("              RSS of the two-cluster cuts on the six points: single/average 22.45, best 16.79: ok")
+
+    print("\n== Part 8 rewrite (Dec 2026)")
+    # -- the fourth-merge table (hierarchical-clustering): single, complete and average for the three candidate pairs
+    pairs4 = (("abc", "de"), ("de", "f"), ("abc", "f"))
+    table4 = {pq: tuple(round(cd(pq[0], pq[1], m), 2) for m in ("single", "complete", "average")) for pq in pairs4}
+    print("   fourth merge, single/complete/average:", table4)
+    assert table4 == {("abc", "de"): (2, 5.7, 3.93), ("de", "f"): (3.8, 5, 4.4), ("abc", "f"): (7, 9.5, 8.33)}
+    assert sorted(round(abs(POS[IDX[x_]] - POS[IDX[y_]]), 2) for x_ in "abc" for y_ in "de") == [2, 3.2, 3.5, 4.5, 4.7, 5.7]
+    assert close(cd("abc", "de", "average") * 6, 23.6) and cd("abc", "de", "average") < cd("de", "f", "average")
+    for m, pick in (("single", ("abc", "de")), ("complete", ("de", "f")), ("average", ("abc", "de"))):
+        assert min(pairs4, key=lambda pq: cd(pq[0], pq[1], m)) == pick, m
+    # the update rule on the six points (hac-linkage-properties): 25/3, 4.4 and (25 + 8.8)/5 = 6.76
+    assert close(cd("abc", "f", "average"), 25 / 3) and round(25 / 3, 2) == 8.33 and close(cd("de", "f", "average"), 4.4)
+    assert close((3 * cd("abc", "f", "average") + 2 * cd("de", "f", "average")) / 5, cd("abcde", "f", "average"))
+    assert close(3 * 25 / 3 + 2 * 4.4, 33.8) and close(33.8 / 5, 6.76)
+    # -- the largest gap between successive merge heights comes before the last merge in all three trees
+    for m, gap in (("single", (2, 3.8)), ("complete", (5, 9.5)), ("average", (3.93, 6.76))):
+        hs = [h for _, h, _ in hac(m, verbose=False)]
+        g_ = [y_ - x_ for x_, y_ in zip(hs, hs[1:])]
+        assert g_.index(max(g_)) == len(g_) - 1 and (round(hs[-2], 2), round(hs[-1], 2)) == gap, m
+    assert hac("complete", verbose=False)[3][2] == ["abc", "def"]
+    # -- chaining: a and e are 5.7 apart, farther than e from f (3.8), yet joined by links of at most 2
+    assert close(cd("a", "e", "single"), 5.7) and close(cd("e", "f", "single"), 3.8) and cd("a", "e", "single") > cd("e", "f", "single")
+    assert close(max(cd(x_, y_, "single") for x_, y_ in ("ab", "bc", "cd", "de")), 2)
+    assert hac("single", verbose=False)[3][0] == "abcde"                    # a ... e together before f joins
+    # -- the inversion formula on the three points: (16.96 + 16.96)/2 - 16/4 = 12.96 = 3.6^2
+    assert close((16.96 + 16.96) / 2 - 16 / 4, 12.96) and close(12.96, 3.6 ** 2)
+    assert close(float(((P[:2].mean(0) - P[2]) ** 2).sum()), 12.96) and np.allclose(P[:2].mean(0), [2, 0])
+    for m in ("single", "complete", "average"):                             # 4.12 under the other three linkages
+        assert round(float(linkage(P, m)[1, 2]), 2) == 4.12
+    # -- the group-average example: squared length 2.56 + 3.24 = 5.8, (5.8 - 3)/6 = 2.8/6
+    assert close(1.6 ** 2, 2.56) and close(1.8 ** 2, 3.24) and close(2.56 + 3.24, 5.8) and close((5.8 - 3) / 6, 2.8 / 6)
+    # -- c's priority queue: b 1.5, d 2, a 2.5, e 3.2, f 7; after a + b merge, single puts {a, b} first, complete behind d
+    queue = sorted("abdef", key=lambda ch: cd("c", ch, "single"))
+    assert queue == list("bdaef") and [round(cd("c", ch, "single"), 2) for ch in queue] == [1.5, 2, 2.5, 3.2, 7]
+    after = lambda m: sorted(["ab", "d", "e", "f"], key=lambda ch: cd("c", ch, m))
+    assert after("single")[0] == "ab" and after("complete")[:2] == ["d", "ab"]
+    # -- the 2-means run from seeds a and f: d is 4.5 from a and 5 from f, e is 5.7 from a and 3.8 from f
+    assert (dist(POS[3], POS[0]), dist(POS[3], POS[5])) == (4.5, 5.0) and close(dist(POS[4], POS[0]), 5.7) and close(dist(POS[4], POS[5]), 3.8)
+    assert round(rss(cl("abcd")) + rss(cl("ef")), 2) == 18.72
+    # -- naive HAC scans about N^3/6 pairs: sum over m = 2..N of m^2/2
+    for N_ in (100, 1000):
+        assert abs(sum(m_ * m_ / 2 for m_ in range(2, N_ + 1)) / (N_ ** 3 / 6) - 1) < 0.02
+    # -- cost (hierarchical-clustering): 600 documents, about 180,000 pairs; a million, 5 x 10^11 pairs, 2 TB at 4 bytes
+    assert 600 * 599 // 2 == 179_700 and round(600 * 599 // 2, -4) == 180_000
+    n6 = 10 ** 6
+    assert round(n6 * (n6 - 1) // 2 / 1e11) == 5 and round(n6 * (n6 - 1) // 2 * 4 / 1e12) == 2
+    print("   part 8 asserts passed")

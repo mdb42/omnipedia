@@ -1,5 +1,5 @@
-"""Figures for the hierarchical-clustering article (/wiki/hierarchical-clustering) and, for the inversion
-figure, the hac-linkage-properties article that was split out of it (/wiki/hac-linkage-properties).
+"""Figures for the hierarchical-clustering article (/library/hierarchical-clustering) and, for the inversion
+figure, the hac-linkage-properties article that was split out of it (/library/hac-linkage-properties).
 
 Run with the system python:  python tools/figures/hierarchical-clustering.py [png_dir]
 The six-point example matches tools/experiments/clustering/hac_toy.py; merge heights come
