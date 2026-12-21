@@ -45,7 +45,7 @@ SLUG = 'moment-generating-functions-and-slutskys-theorem'
 SEEDS = range(30)
 REPS = 10_000
 N01 = sd.N01
-PAGE = Path(__file__).resolve().parents[3] / 'app' / 'content' / 'wiki' / f'{SLUG}.md'
+PAGE = Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / f'{SLUG}.md'
 text = PAGE.read_text(encoding='utf-8')
 assert text.count('\n## Worked problems') == 1
 section = text.split('\n## Worked problems', 1)[1].split('\n## ', 1)[0]

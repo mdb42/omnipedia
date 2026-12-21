@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import descdata  # noqa: E402
 
 SLUG = 'random-variables-expectation-and-variance'
-PAGE = Path(__file__).resolve().parents[3] / 'app' / 'content' / 'wiki' / f'{SLUG}.md'
+PAGE = Path(__file__).resolve().parents[3] / 'app' / 'content' / 'library' / f'{SLUG}.md'
 text = PAGE.read_text(encoding='utf-8')
 assert text.count('\n## Worked problems') == 1
 section = text.split('\n## Worked problems', 1)[1].split('\n## ', 1)[0]

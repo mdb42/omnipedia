@@ -256,7 +256,7 @@ def trec_eval_iprec(rels, R, levels):
 def implementing():
     print("\n== implementing-evaluation-measures ==")
     # the code in the article is the code in measures.py
-    art = (ROOT / 'app/content/wiki/implementing-evaluation-measures.md').read_text(encoding='utf-8')
+    art = (ROOT / 'app/content/library/implementing-evaluation-measures.md').read_text(encoding='utf-8')
     block = re.search(r"```python\n(.*?)```", art, re.S).group(1).strip()
     src = (Path(__file__).resolve().parent / 'measures.py').read_text(encoding='utf-8')
     mine = src.split('# ---- verbatim from implementing-evaluation-measures.md ----')[1].split('# ---- additional')[0].strip()
@@ -719,7 +719,7 @@ def reference_pass():
     check("Bonferroni level for five", 0.05 / 5, 0.01, 1e-12)
     # ---- the significance article's own text: every number of its worked problems and of the passages
     # added in the reference pass is formatted from the computed value and must appear in the Markdown
-    sig = (ROOT / 'app/content/wiki/significance-testing.md').read_text(encoding='utf-8')
+    sig = (ROOT / 'app/content/library/significance-testing.md').read_text(encoding='utf-8')
     wp = sig.split('## Worked problems')[1].split('## What we have learned')[0]
 
     def stated(text, where, *strings):
@@ -754,7 +754,7 @@ def reference_pass():
 
     # ------------------------------------------------------------------ implementing-evaluation-measures
     print("\n-- implementing-evaluation-measures")
-    art = (ROOT / 'app/content/wiki/implementing-evaluation-measures.md').read_text(encoding='utf-8')
+    art = (ROOT / 'app/content/library/implementing-evaluation-measures.md').read_text(encoding='utf-8')
     block = re.search(r"```python\n(.*?)```", art, re.S).group(1)
     n_lines = len(block.rstrip('\n').split('\n'))
     print("  lines in the article's code block:", n_lines)
@@ -840,7 +840,7 @@ def reference_pass():
     print(f"  TF-IDF - BIM: mean {md:.4f} s_d {sd_:.4f} effect size {md / sd_:.3f} topics for 80% power {n80:.1f}")
     check("TF-IDF - BIM mean difference", md, 0.0737, 5e-5); check("its s_d", sd_, 0.1579, 5e-5)
     check("topics for 80% power, TF-IDF against BIM", n80, 36.0, 0.05)
-    sig = (ROOT / 'app/content/wiki/significance-testing.md').read_text(encoding='utf-8')
+    sig = (ROOT / 'app/content/library/significance-testing.md').read_text(encoding='utf-8')
     wp3 = sig.split('**Problem 3')[1].split('**Problem 4')[0]
     for st in (f"{md:.4f}", f"{sd_:.4f}", f"= {md / sd_:.3f}$", f"= {n80:.1f}."):
         assert st in wp3, f"the article (problem 3) does not state {st!r}"
@@ -899,7 +899,7 @@ def reference_pass_extra():
     check("pairs per relevant pair", 315000 / 1612, 195, 0.5)
     # the line count of measures.py quoted in implementing-evaluation-measures
     n_file = len((Path(__file__).resolve().parent / 'measures.py').read_text(encoding='utf-8').rstrip('\n').split('\n'))
-    art = (ROOT / 'app/content/wiki/implementing-evaluation-measures.md').read_text(encoding='utf-8')
+    art = (ROOT / 'app/content/library/implementing-evaluation-measures.md').read_text(encoding='utf-8')
     print("  measures.py lines:", n_file)
     assert f"({n_file} lines in all)" in art, "update the line count quoted in the article"
 
