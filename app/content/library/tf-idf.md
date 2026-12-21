@@ -392,7 +392,7 @@ for opts in ({}, {'smooth_idf': False, 'norm': None}):
 
 ## References
 
-- Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of information retrieval without relevance information. *Journal of Documentation*, 35, 285–295. Cited from Manning, Raghavan and Schütze (2008, §11.3.3) and Robertson (2004, §6.4).
+- Croft, W. B., and Harper, D. J. (1979). Using probabilistic models of document retrieval without relevance information. *Journal of Documentation*, 35(4), 285–295. Cited from Manning, Raghavan and Schütze (2008, §11.3.3) and Robertson (2004, §6.4).
 - Luhn, H. P. (1957). A statistical approach to mechanized encoding and searching of literary information. *IBM Journal of Research and Development*, 1(4), 309–317.
 - Luhn, H. P. (1958). The automatic creation of literature abstracts. *IBM Journal of Research and Development*, 2(2), 159–165.
 - Manning, C. D., Raghavan, P., and Schütze, H. (2008). *Introduction to Information Retrieval*, §6.2 (pp. 117–120, Figures 6.7–6.9, Exercises 6.9 and 6.10), §6.4.3–6.4.4 (Figure 6.15, pp. 128–129) and §11.3.3 (p. 227). Cambridge University Press. Online edition (2009); page, figure and exercise numbers follow it.
