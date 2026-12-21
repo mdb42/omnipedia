@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measures import ap_list, dcg, err, pr_points, rbp, rbp_residual, stop_probability  # noqa: E402
 
 SEED = 20261116
-Q1, R1 = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0], 5          # the unit's worked ranking
+Q1, R1 = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0], 5          # the worked ranking
 Q2, R2 = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0], 3          # the second worked query
 GRADED = [3, 2, 3, 0, 1, 2]                          # the graded example of the nDCG article
 PS = (0.5, 0.8, 0.95)
@@ -49,7 +49,17 @@ def position_models():
     assert all(math.log2(i + 1) <= i for i in range(1, 100001))
     for n in (10, 100, 1000, 10000):
         print(f"  sum of 1/log2(i+1) for i <= {n}: {sum(1 / math.log2(i + 1) for i in range(1, n + 1)):.2f}")
+    check("sum of the first 100 discount factors", sum(1 / math.log2(i + 1) for i in range(1, 101)), 20.94, 5e-3)
+    check("sum of the first 1,000 discount factors", sum(1 / math.log2(i + 1) for i in range(1, 1001)), 123.09, 5e-3)
     w10 = [1 / math.log2(i + 1) for i in range(1, 11)]
+    check("binary DCG@10 of the worked ranking", dcg(Q1), 2.157)
+    check("ideal binary DCG@10, five relevant", dcg([1] * 5), 2.948)
+    # the DCG@10 reader as continuation probabilities: C(i) = W(i+1)/W(i) = log2(i+1)/log2(i+2)
+    for i in range(1, 10):
+        assert abs(w10[i] / w10[i - 1] - math.log2(i + 1) / math.log2(i + 2)) < 1e-12
+    check("expected depth 1/W(1)", sum(w10) / w10[0], 4.544)
+    check("DCG reader leaves after rank 1", 1 - 1 / math.log2(3), 0.369)
+    check("DCG reader leaves after rank 9", 1 - math.log2(10) / math.log2(11), 0.040)
     check("sum of the first ten discount factors", sum(w10), 4.544)
     check("share of rank 1 among ten", w10[0] / sum(w10), 0.220)
     check("share of rank 10 among ten", w10[9] / sum(w10), 0.064)
@@ -115,6 +125,8 @@ def rbp_section():
         d = math.ceil(math.log(0.05) / math.log(p))
         assert d == want and p ** d <= 0.05 < p ** (d - 1)
         check(f"p^d at p={p}", p ** d, pd)
+    for p, ratio in ((0.5, 4.32), (0.8, 13.4), (0.95, 58.4)):
+        check(f"ln 0.05 / ln p at p={p}", math.log(0.05) / math.log(p), ratio, 5e-2 if ratio > 10 else 5e-3)
     # worked problem 4: residual with ranks 2 and 4 unjudged, for three users
     for p, w, tail, res in ((0.5, 0.313, 0.001, 0.313), (0.8, 0.262, 0.107, 0.370), (0.95, 0.090, 0.599, 0.689)):
         check(f"weight of ranks 2 and 4, p={p}", (1 - p) * (p + p ** 3), w, 6e-4)
@@ -123,6 +135,7 @@ def rbp_section():
     # the second query
     check("second query, p=0.8", rbp(Q2, 0.8), 0.284)
     check("second query sum", 0.8 + 0.8 ** 4 + 0.8 ** 7, 1.419)
+    check("AP of the second query", ap_list(Q2, R2), 0.425)
     # simulation of the persistence model: 200,000 users per p
     for p in PS:
         n = 200000
@@ -138,6 +151,10 @@ def rbp_section():
         print(f"  simulated p = {p}: mean documents viewed {viewed / n:.3f} (1/(1-p) = {1 / (1 - p):.1f}), "
               f"relevant seen per document viewed {gain / viewed:.4f}, last document relevant {last_rel / n:.4f}, "
               f"RBP {rbp(Q1, p):.4f}")
+        if p == 0.8:
+            check("simulated documents viewed, p=0.8", viewed / n, 5.004)
+            check("simulated relevant per document viewed, p=0.8", gain / viewed, 0.4268, 5e-5)
+            check("simulated share ending on a relevant document, p=0.8", last_rel / n, 0.4271, 5e-5)
         assert abs(viewed / n - 1 / (1 - p)) < 0.02 / (1 - p)
         assert abs(gain / viewed - rbp(Q1, p)) < 0.005
         assert abs(last_rel / n - rbp(Q1, p)) < 0.005
@@ -149,11 +166,16 @@ def err_section():
     check("R(3), g_max = 3", stop_probability(3, 3), 0.875)
     check("R(2), g_max = 3", stop_probability(2, 3), 0.375)
     check("R(1), g_max = 3", stop_probability(1, 3), 0.125)
-    # term by term on the graded example
+    # term by term on the graded example, against the article's table
     reach, total = 1.0, 0.0
-    for r, g in enumerate(GRADED, 1):
+    table = [(1.000, 0.8750, 0.8750), (0.125, 0.0469, 0.0234), (0.0781, 0.0684, 0.0228),
+             (0.0098, 0.0, 0.0), (0.0098, 0.0012, 0.0002), (0.0085, 0.0032, 0.0005)]
+    for (r, g), (w_reach, w_stop, w_add) in zip(enumerate(GRADED, 1), table):
         R = stop_probability(g, 3)
         print(f"  rank {r}: grade {g}, R = {R:.3f}, reaches {reach:.5f}, stops here {reach * R:.5f}, adds {reach * R / r:.5f}")
+        check(f"reaching rank {r}", reach, w_reach, 5e-5)
+        check(f"stopping at rank {r}", reach * R, w_stop, 5e-5)
+        check(f"contribution of rank {r}", reach * R / r, w_add, 5e-5)
         total += reach * R / r
         reach *= 1 - R
     print(f"  never satisfied: {reach:.5f}")
@@ -172,6 +194,7 @@ def err_section():
     print(f"  180 orderings: best {best} {vals[best]:.4f}, worst {worst} {vals[worst]:.4f}")
     check("ERR of the ideal ordering", vals[best], 0.933)
     check("ERR of the worst ordering", vals[worst], 0.289)
+    check("ideal ordering minus the graded example's ERR", vals[best] - err(GRADED, 3), 0.011)
     # the adjacent exchange: a higher grade moved above a lower one never lowers ERR
     for o in orders:
         for i in range(5):
@@ -203,6 +226,21 @@ def err_section():
         assert abs(total - rr) < 1e-15
     check("ERR of the worked ranking, binary, g_max = 1", err(Q1, 1), 0.611)
     check("ERR of the second query, binary, g_max = 1", err(Q2, 1), 0.316)
+    # ERR's reader in C/W/L terms, C(i) = 1 - R_i with the gain taken as R_i: the C/W/L score is the
+    # expected gain per document inspected, sum R_i S_i / sum S_i with S_i the chance of reaching rank i.
+    # It is not ERR once gains are graded (Azzopardi, Mackenzie and Moffat, 2021); with 0/1 gains it is RR.
+    def cwl_rate(probs):
+        reach, num, den = 1.0, 0.0, 0.0
+        for R in probs:
+            num += R * reach
+            den += reach
+            reach *= 1 - R
+        return num / den
+    check("C/W/L score of ERR's reader, graded example", cwl_rate([stop_probability(g, 3) for g in GRADED]), 0.808)
+    check("C/W/L score of ERR's reader, worked ranking, g_max = 1", cwl_rate([stop_probability(g, 1) for g in Q1]), 0.294)
+    for rk in (Q1, Q2, [0, 0, 0, 1]):
+        first = next(i for i, r in enumerate(rk, 1) if r)
+        assert abs(cwl_rate([float(r) for r in rk]) - 1 / first) < 1e-15
     # simulation of the cascade model: the mean reciprocal stopping rank is ERR
     for name, rk, gmax in (("graded example", GRADED, 3), ("worked ranking, binary", Q1, 1), ("V", [3, 0, 1, 1, 1, 0], 3)):
         n = 400000
@@ -315,6 +353,10 @@ def cranfield_section():
             assert (sum(x > 1e-12 for x in d), sum(x < -1e-12 for x in d)) == (121, 91)
         if k == 'ERR':
             assert (sum(x > 1e-12 for x in d), sum(x < -1e-12 for x in d)) == (126, 87)
+        if k == 'RBP0.5':
+            check("BM25 lead over TF-IDF, p=0.5", statistics.mean(d), 0.018)
+        if k == 'RBP0.95':
+            check("BM25 lead over TF-IDF, p=0.95", statistics.mean(d), 0.002)
         print(f"  BM25 - TF-IDF by {k}: mean {statistics.mean(d):+.4f}, wins {sum(x > 1e-12 for x in d)}, "
               f"losses {sum(x < -1e-12 for x in d)}, ties {sum(abs(x) <= 1e-12 for x in d)}")
     # the stopping probabilities used
