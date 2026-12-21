@@ -1,6 +1,6 @@
 # Clustering experiments
 
-Scripts behind the numbers in the Text Clustering wiki articles. Local only;
+Scripts behind the numbers in the Text Clustering library pages. Local only;
 `tools/` is not deployed.
 
 Setup: `pip install -r requirements-dev.txt`, then download the Reuters corpus
@@ -19,7 +19,7 @@ Run from this directory (set NLTK_DATA_DIR if the Reuters data is elsewhere):
     python cluster_hypothesis.py       # Voorhees nearest-neighbor test on Cranfield
     python cluster_hypothesis_more.py  # more Cranfield tests; writes cluster_hypothesis_more.json
     python cluster_hypothesis_worked.py  # reference-pass checks and worked problems of the cluster hypothesis article
-    python reuters_kmeans.py           # K-means restarts, k-means++, RSS by K, HAC vs K-means
+    python reuters_kmeans.py           # K-means restarts, k-means++, RSS by K, HAC vs K-means (about 20 minutes; asserts at the end)
     python reuters_restarts.py         # 30-seed medians and IQRs; writes reuters_restarts.json (slow)
     python reuters_labels.py           # cluster labels (centroid, mutual information, chi-square), RSS with one cluster,
                                        # spherical against standard k-means; writes reuters_labels.json and

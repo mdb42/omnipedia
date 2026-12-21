@@ -1,4 +1,4 @@
-"""Figures for the clustering-evaluation article (/wiki/clustering-evaluation) and, for the second figure,
+"""Figures for the clustering-evaluation article (/library/clustering-evaluation) and, for the second figure,
 the chance-adjusted-clustering-measures article that was split out of it.
 
 Run with the system python:  python tools/figures/clustering-evaluation.py [png_dir]

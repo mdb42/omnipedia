@@ -97,7 +97,7 @@ On this site's vocabulary, the stemmer makes choices worth knowing about when se
 | stemming, stems, stemmed, stem | stem | one term |
 | stemmer, stemmers | stemmer | a different term from *stem* |
 | university, universal, universe, universality | univers | one term, 166 pages |
-| political, politeness, polite, politics | polit | one term, 45 pages |
+| political, politeness, polite, politics | polit | one term, 67 pages |
 | generation, general, generated, generalization | gener | one term, 380 pages |
 | organisms, organization, organized | organ | one term, 90 pages |
 
@@ -155,7 +155,7 @@ The cases below were run against the current index and describe current behavior
 
 **Greek letters match by name.** `μ` and `mu` give identical results (68 pages), as do `σ`, `Σ` and `sigma` (74), and a test checks that symbol and name agree. They find the prose names of the letters and the math field. Because the math field's weight is low, a page that uses a letter only in formulas ranks below pages that name it in prose. Take `(μ,λ)-ES`. The article on [[mu-lambda-selection-and-self-adaptation|plus and comma selection]] has almost all of its $\mu$ and $\lambda$ in formulas, and its title spells the strategies out in words; it ranks second. This page, which repeats the query, ranks first. A whole Greek word is spelled out letter by letter, so `λόγος` searches for *lambda*, *omicron*, *gamma* and *sigma*. A word in a script the index does not hold, such as `привет`, keeps its own form and simply matches nothing, without a spelling suggestion.
 
-**Stop words in a phrase are checked by position.** Stop words are not index terms, but the index keeps their positions in a separate table, which only phrase matching reads. The phrase `"rate of change"` therefore needs *rate*, then *of*, then *chang*, in consecutive positions. It finds 3 pages, and a sentence such as "the error rate barely changed" does not match. A phrase made entirely of stop words still matches nothing, because it has no index term to look up. In `"one of the"`, *one* stems to *on*, and the phrase finds the 145 pages where that term is followed by *of* and *the*.
+**Stop words in a phrase are checked by position.** Stop words are not index terms, but the index keeps their positions in a separate table, which only phrase matching reads. The phrase `"rate of change"` therefore needs *rate*, then *of*, then *chang*, in consecutive positions. It finds 7 pages, and a sentence such as "the error rate barely changed" does not match. A phrase made entirely of stop words still matches nothing, because it has no index term to look up. In `"one of the"`, *one* stems to *on*, and the phrase finds the 375 pages where that term is followed by *of* and *the*.
 
 **A possessive is the word itself.** `Fisher's` searches for `Fisher`, because the possessive is dropped from queries just as it is from pages, so the two queries match the same 24 pages. The phrase `"Fisher's exact test"` also matches "the Fisher exact test", in 4 pages. A straight and a curly apostrophe work alike.
 
@@ -217,7 +217,7 @@ The search corrects a query in two strengths, following the techniques of [[spel
 - If the term occurs in one or two pages and an alternative is far more common, the alternative is offered as "Did you mean ...?" above the original query's results. Far more common means at least ten times as frequent and in at least five pages. If the original query has no results at all, the suggestion is run instead, as if it were confident.
 - If the term is common but the word itself never appears, the stemmer has already absorbed the typo. A misspelling of *politeness* that drops its first *e* still stems to *polit*, like the correct word, so its results are already right; the usual spelling is offered as a suggestion.
 
-Candidates come from two places. First, the word may be two words run together, as when *k* and *means* are typed without the hyphen. If the two halves appear together as a phrase in the index, the split is the suggestion. Otherwise the corrector looks for the nearest word in the vocabulary. A bigram index over the alphabetic surface words (665 distinct bigrams over about 19,000 words) proposes the candidates. Each must share at least 30% of its letter bigrams with the typed word, by the Jaccard coefficient of the bigram sets with the word's start and end marked. Those within edit distance 1, or 2 for words of six letters or more, survive. The distance is the Damerau-Levenshtein distance in its restricted form (optimal string alignment), which counts a swap of adjacent letters as one edit (Damerau, 1964). Among the survivors the corrector prefers the smallest distance, then words that occur in the same pages as the query's other words, then the most frequent.
+Candidates come from two places. First, the word may be two words run together, as when *hill* and *climbing* are typed without a space. If the two halves appear together as a phrase in the index, the split is the suggestion. Otherwise the corrector looks for the nearest word in the vocabulary. A bigram index over the alphabetic surface words (665 distinct bigrams over about 19,000 words) proposes the candidates. Each must share at least 30% of its letter bigrams with the typed word, by the Jaccard coefficient of the bigram sets with the word's start and end marked. Those within edit distance 1, or 2 for words of six letters or more, survive. The distance is the Damerau-Levenshtein distance in its restricted form (optimal string alignment), which counts a swap of adjacent letters as one edit (Damerau, 1964). Among the survivors the corrector prefers the smallest distance, then words that occur in the same pages as the query's other words, then the most frequent.
 
 Seven queries, with the index term of the misspelled word, the number of pages that contain that term, and what the search does:
 
@@ -227,8 +227,8 @@ Porter stemer           stemer        0  runs "Porter stemmer" (distance 1)
 pagernak                pagernak      0  runs "pagerank" (one swap)
 evolutionary algoritm   algoritm      0  runs "evolutionary algorithm"
 retreival               retreiv       1  suggests "retrieval", shows 1 page
-kmeans                  kmean         2  suggests "k means"
-politness               polit        45  suggests "politeness"
+hillclimbing            hillclimb     2  suggests "hill climbing"
+politness               polit        67  suggests "politeness"
 bm52                    bm52          0  nothing: "bm25" is not alphabetic
 ```
 

@@ -1,4 +1,6 @@
-"""Reference pass (Nov 2026) additions to the Reuters experiments of k-means-in-practice.md.
+"""Reference pass (Nov 2026) additions to the Reuters experiments of the library page k-means-in-practice
+(K-means in Practice); --check also asserts what clustering-evaluation, chance-adjusted-clustering-measures and
+model-based-clustering take from the stored results.
 
 1. RSS with a single cluster, for the AIC comparison of K = 1 with K = 2.
 2. Cluster labeling (Manning, Raghavan and Schutze 2008, section 17.7) of the lowest-RSS k-means++
@@ -8,6 +10,8 @@
 3. Spherical k-means against standard k-means from the same 30 random starts (seeds 0, 5, ..., 145,
    the runs behind the 30-seed table), median and interquartile range.
 4. A confidence interval for the rank correlation of RSS with NMI over the 300 stored runs.
+5. (--check and full run) Every number the pages take from reuters_restarts.json, and the NMI, Rand index and
+   purity of the published contingency table (Dec 2026).
 
 Needs the NLTK Reuters corpus (see ../reuters/README.md) and reuters_restarts.json.
 Run (about ten minutes): NLTK_DATA_DIR=... python reuters_labels.py
@@ -48,7 +52,7 @@ def part_labels():
     a, rss, _ = min((R.kmeans(X, 6, np.random.default_rng(s), "kmeans++") for s in range(10)), key=lambda r: r[1])
     table = np.array([np.bincount(gold[a == k], minlength=6) for k in range(6)])
     print(f"   lowest RSS of 10 k-means++ runs: {rss:.1f}")
-    # the published contingency table (k-means-in-practice.md). The feature order is deterministic since
+    # the published contingency table (k-means-in-practice). The feature order is deterministic since
     # November 2026 (see reuters_kmeans.py), so the table must match exactly.
     published = [[413, 2069, 94, 0, 2, 3], [515, 0, 0, 0, 0, 0], [835, 0, 0, 0, 0, 0],
                  [866, 1, 0, 0, 0, 0], [512, 0, 0, 0, 0, 0], [777, 222, 279, 326, 305, 268]]
@@ -107,7 +111,7 @@ def part_labels():
 
 
 def check_labels(out):
-    """The label table as published in k-means-in-practice.md."""
+    """The label table as published in k-means-in-practice."""
     want = {1: ("share stock acquir it compani ha common inc", "v (-), net (-), shr (-), qtr (-), ct (-), rev (-), acquir, note (-)",
                 "acquir it common compani stock sharehold acquisit share"),
             2: ("qtly div pai record prior april ct set", "div, qtly, record, pai, prior, april, v, ct", "div qtly record pai prior april v ct"),
@@ -190,7 +194,7 @@ def part_spherical():
 
 
 def check_spherical(rows, std30):
-    """The comparison as published in k-means-in-practice.md."""
+    """The comparison as published in k-means-in-practice."""
     r3 = lambda key, src, d=3: [round(v, d) for v in q3([r[key] for r in src])]
     assert r3("purity", rows) == [0.807, 0.783, 0.825] and r3("nmi", rows) == [0.505, 0.471, 0.543]
     assert r3("ri", rows) == [0.737, 0.703, 0.752] and r3("ari", rows) == [0.381, 0.306, 0.414]
@@ -223,8 +227,9 @@ def part_rho():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Every number that k-means-in-practice.md, clustering-evaluation.md and model-based-clustering.md take from
-# reuters_restarts.json, recomputed in page order and compared with the lines below (the published values).
+# Every number that k-means-in-practice, clustering-evaluation, chance-adjusted-clustering-measures and
+# model-based-clustering take from reuters_restarts.json, recomputed in page order and compared with the lines
+# below (the published values).
 import collections
 def _q(vs):
     vs = np.asarray(vs, float)
@@ -244,6 +249,12 @@ def restart_tables(path):
     try:
         from scipy.stats import mannwhitneyu, spearmanr
         P(f"mann-whitney p {mannwhitneyu(a, b, alternative='two-sided').pvalue:.2f}")
+        for k in ("nmi", "ari"):           # NMI and ARI: 150 runs against the 30 seeds (Dec 2026)
+            a_ = [r[k] for r in d["runs"]["random"]]; b_ = [r[k] for r in d["runs"]["kmeans++"]]
+            P(f"150 runs {k} median random {np.median(a_):.3f} kmeans++ {np.median(b_):.3f} "
+              f"mann-whitney p {mannwhitneyu(a_, b_, alternative='two-sided').pvalue:.2f}")
+            a30 = [d["runs"]["random"][5 * i][k] for i in range(30)]; b30 = [d["runs"]["kmeans++"][5 * i][k] for i in range(30)]
+            P(f"30 seeds {k} mann-whitney p {mannwhitneyu(a30, b30, alternative='two-sided').pvalue:.2f}")
         allr = d["runs"]["random"] + d["runs"]["kmeans++"]
         res = spearmanr([r["rss"] for r in allr], [r["nmi"] for r in allr])
         import math
@@ -286,6 +297,10 @@ PUBLISHED_RESTART_TABLES = [
     '== 150 runs',
     'median rss random 6566.7 kmeans++ 6567.7; min 6526.9 6526.9',
     'mann-whitney p 0.72',
+    '150 runs nmi median random 0.461 kmeans++ 0.464 mann-whitney p 0.49',
+    '30 seeds nmi mann-whitney p 0.08',
+    '150 runs ari median random 0.324 kmeans++ 0.336 mann-whitney p 0.40',
+    '30 seeds ari mann-whitney p 0.04',
     'spearman rho 0.302 p 9.4e-08 CI 0.20 0.40',
     '== restarts',
     'random    r=1 rss 6559 (6549 to 6575) nmi 0.459 (0.401 to 0.509) ari 0.305 (0.215 to 0.395)',
@@ -322,7 +337,8 @@ def part_published():
     print("== 5. Page numbers from reuters_restarts.json ==")
     got = restart_tables(os.path.join(HERE, "reuters_restarts.json"))
     have_scipy = "scipy not installed" not in got
-    want = PUBLISHED_RESTART_TABLES if have_scipy else [l for l in PUBLISHED_RESTART_TABLES if not l.startswith(("mann-whitney", "spearman"))]
+    want = PUBLISHED_RESTART_TABLES if have_scipy else [l for l in PUBLISHED_RESTART_TABLES
+                                                         if not (l.startswith(("mann-whitney", "spearman")) or "mann-whitney" in l)]
     got = [l for l in got if l != "scipy not installed"]
     for g, w in zip(got, want):
         assert g == w, (g, w)
@@ -336,7 +352,53 @@ def part_published():
     assert 20 <= min(gaps) and max(gaps) <= 40.5, gaps
     med = {K: float(np.median([r["ari"] for r in d["byK"][K]])) for K in d["byK"]}
     assert max(med, key=med.get) == "6"                       # the adjusted Rand index peaks at six clusters
+    # chance-adjusted-clustering-measures and k-means-in-practice (Dec 2026): the other medians by K
+    medk = lambda key: {K: float(np.median([r[key] for r in d["byK"][K]])) for K in d["byK"]}
+    m_ri, m_nmi, m_pur, m_ari = medk("ri"), medk("nmi"), medk("purity"), medk("ari")
+    assert max(m_ri, key=m_ri.get) == "6" and max(m_nmi, key=m_nmi.get) == "6"   # RI and NMI also highest at six
+    ks = list(d["byK"])
+    assert all(m_pur[k0] < m_pur[k1] for k0, k1 in zip(ks, ks[1:]))                  # purity rises at every step
+    assert (round(m_pur["2"], 2), round(m_pur["50"], 2)) == (0.60, 0.91) and round(m_ari["6"], 3) == 0.388
+    assert round(m_ari["50"], 2) == 0.08 and m_ari["50"] < 0.1                     # less than a tenth of the way
+    assert round(m_nmi["6"], 3) == 0.496 and round(m_nmi["12"], 3) == 0.493 and round(m_ri["6"], 3) == 0.736
+    assert all(m_ari[k0] > m_ari[k1] for k0, k1 in zip(ks[ks.index("6"):], ks[ks.index("6") + 1:]))   # falls after six
+    ch_nmi, ch_pur, ch_ari = medk("chance_nmi"), medk("chance_purity"), medk("chance_ari")
+    assert max(ch_nmi.values()) < 0.01 and (round(ch_nmi["2"], 4), round(ch_nmi["50"], 3)) == (0.0002, 0.007)
+    assert all(round(v, 2) == 0.52 for v in ch_pur.values()) and all(abs(v) < 0.001 for v in ch_ari.values())
+    assert all(ch_nmi[k0] <= ch_nmi[k1] for k0, k1 in zip(ks, ks[1:]))                # random NMI rises slightly with K
+    assert round(d["singletons"]["nmi"], 2) == 0.24 and round(math.log(7487), 2) == 8.92
+    assert round(7487 / 50) == 150 and 7487 / 50 >= 100                              # N/K at fifty clusters
+    # restarts: the best of five narrows the RSS spread and lowers median NMI and ARI under both seedings
+    for init in ("random", "kmeans++"):
+        q1, q5 = ({k: _q([x[k] for x in d["restarts"][init][r_]]) for k in ("rss", "nmi", "ari")} for r_ in ("1", "5"))
+        assert q5["rss"][2] - q5["rss"][1] < q1["rss"][2] - q1["rss"][1] and q5["rss"][0] < q1["rss"][0]
+        assert q5["nmi"][0] < q1["nmi"][0] and q5["ari"][0] < q1["ari"][0], init
+    # the 30-seed table: k-means++ has the slightly higher median RSS
+    q30 = {i: _q([d["runs"][i][5 * j]["rss"] for j in range(30)])[0] for i in ("random", "kmeans++")}
+    assert q30["kmeans++"] > q30["random"]
+    check_table()
     print(f"   {len(got)} lines agree with the published values")
+
+
+def check_table():
+    """The published contingency table: its purity, NMI and Rand index, and the category sizes (Dec 2026)."""
+    table = np.array([[413, 2069, 94, 0, 2, 3], [515, 0, 0, 0, 0, 0], [835, 0, 0, 0, 0, 0],
+                      [866, 1, 0, 0, 0, 0], [512, 0, 0, 0, 0, 0], [777, 222, 279, 326, 305, 268]])
+    n = int(table.sum()); nk, nj = table.sum(1), table.sum(0)
+    nz = table > 0
+    I = float((table[nz] / n * np.log(n * table[nz] / np.outer(nk, nj)[nz])).sum())
+    H = lambda c: float(-(c / n * np.log(c / n)).sum())
+    nmi_t = I / ((H(nk) + H(nj)) / 2)
+    C2 = lambda v: v * (v - 1) // 2
+    tp, same_clu, same_cls, total = int(C2(table).sum()), int(C2(nk).sum()), int(C2(nj).sum()), C2(n)
+    ri_t = (total - same_clu - same_cls + 2 * tp) / total
+    pur = int(table.max(1).sum())
+    print(f"   published table: N {n}, purity {pur}/{n} = {pur / n:.4f}, NMI {nmi_t:.4f}, RI {ri_t:.4f}")
+    assert n == N == 7487 and pur == 5574 and round(pur / n, 3) == 0.744 and round(100 * pur / n, 1) == 74.4
+    assert round(nmi_t, 3) == 0.382 and round(nmi_t, 2) == 0.38 and round(ri_t, 3) == 0.652
+    assert int(nk[5] - table[5, 0]) == 1400 and nk.tolist() == [2581, 515, 835, 867, 512, 2177]
+    assert nj.tolist() == [3918, 2292, 373, 326, 307, 271] and np.bincount(gold).tolist() == nj.tolist()
+    assert round(3918 / 7487, 2) == 0.52 and round(100 * 2292 / 7487) == 31 and 2069 + 1 + 222 == 2292
 
 
 if __name__ == "__main__":

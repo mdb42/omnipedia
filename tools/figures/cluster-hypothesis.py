@@ -1,4 +1,4 @@
-"""Figures for the cluster-hypothesis article (/wiki/cluster-hypothesis).
+"""Figures for the cluster-hypothesis article (/library/cluster-hypothesis).
 
 Run with the system python:  python tools/figures/cluster-hypothesis.py [png_dir]
 Data: tools/experiments/clustering/cluster_hypothesis_more.json, written by

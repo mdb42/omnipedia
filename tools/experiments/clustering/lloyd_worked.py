@@ -1,11 +1,15 @@
-"""Small worked examples for the K-means articles (exact arithmetic where possible).
+"""Small worked examples for the library pages k-means (The k-means Algorithm) and k-means-in-practice
+(K-means in Practice), exact arithmetic where possible.
 
-1. The six-point trace in k-means.md: assignments, distances, centroids and RSS per step,
+1. The six-point trace in k-means: assignments, distances, centroids and RSS per step,
    and the decomposition RSS(v) = RSS(mean) + n |mean - v|^2 that shows how much each
    update step lowers RSS.
 2. The 6-by-2 rectangle: a stable bad clustering (local minimum) and the probability that
    random seeding and k-means++ (D^2) seeding start in it.
-3. Spherical versus Euclidean assignment with a short centroid (k-means-in-practice.md).
+3. Spherical versus Euclidean assignment with a short centroid (k-means-in-practice).
+The "Part 8 rewrite (Dec 2026)" block at the end asserts the numbers the rewritten pages added or had only
+printed: the first trace (seeds A and B) cell by cell with its RSS, drops and centroid moves, the rectangle,
+the k-means++ table as printed, the spherical example, the penalty bounds of Problem 2 and the feature-scaling case.
 Run: python lloyd_worked.py
 """
 from fractions import Fraction as Fr
@@ -220,7 +224,7 @@ if __name__ == "__main__":
     dC = [sum((Fr(a) - b) ** 2 for a, b in zip(PTS["C"], c)) for c in cf]
     assert dC == [Fr(41, 9), Fr(149, 36)] and [round(float(v), 4) for v in dC] == [4.5556, 4.1389]
     assert round((32 / 3) / 7.875 - 1, 2) == 0.35
-    # every cell of the second trace table in k-means.md (squared distance to centroid 1 / centroid 2 -> cluster)
+    # every cell of the second trace table in k-means (squared distance to centroid 1 / centroid 2 -> cluster)
     trace2 = {
         1: dict(A=(52, 22.25, 2), B=(37.25, 13, 2), C=(13, 1.25, 2), D=(0, 6.25, 1), E=(6.25, 0, 2), F=(4.25, 1, 2)),
         2: dict(A=(52, 8.65, 2), B=(37.25, 3.4, 2), C=(13, 0.45, 2), D=(0, 18.25, 1), E=(6.25, 3.2, 2), F=(4.25, 5.8, 1)),
@@ -288,7 +292,7 @@ if __name__ == "__main__":
         full = sum(d2(p, mm) for p in pts); part = sum(d2(p, mean(rest)) for p in rest)
         assert abs(full - part - len(pts) / (len(pts) - 1) * d2(x, mm)) < 1e-9
 
-    print('\n== Worked problems: k-means.md')
+    print('\n== Worked problems: k-means')
     # Problem 1 (Exercise 16.5): centroids stop changing exactly when assignments stop changing
     # Run a fixed eight iterations without any stopping test (exact arithmetic), record the assignment g_t made
     # from the centroids m_(t-1) and the centroids m_t, and compare when each first repeats.
@@ -354,7 +358,7 @@ if __name__ == "__main__":
     for parts in all_two_way(cand):
         assert sum(Fr(1, 2 * len(g)) * sum((x - y) ** 2 for x in g for y in g) for g in parts) == rss_line(parts)
 
-    print('\n== Worked problems: k-means-in-practice.md')
+    print('\n== Worked problems: k-means-in-practice')
     # the D^2 bound for K = 2 and the rectangle's expected seeding cost
     bound = 8 * (log(2) + 2)
     pot = lambda seeds: sum(min(d2(R[p], R[s]) for s in seeds) for p in R)
@@ -390,7 +394,8 @@ if __name__ == "__main__":
     drop = 4 / 3 * d2(PTS["D"], (4, 5.25))
     assert abs(drop - 4 / 3 * 4.0625) < 1e-12 and abs(7.875 - drop - (0.625 + 11 / 6)) < 1e-9 and round(drop, 4) == 5.4167
     # Problem 2: the penalty criterion on the published table of RSS by K
-    table = {2: 6848, 3: 6684, 4: 6639, 5: 6591, 6: 6529, 8: 6474, 10: 6399, 12: 6354, 15: 6284, 20: 6199}
+    # The table as published: reuters_kmeans.py's best-of-five RSS by K, rounded once to integers (K = 15: 6283.48)
+    table = {2: 6848, 3: 6684, 4: 6639, 5: 6591, 6: 6529, 8: 6474, 10: 6399, 12: 6354, 15: 6283, 20: 6199}
     choose = lambda lam: min(table, key=lambda k: table[k] + lam * k)
     upper = min(Fr(table[j] - table[6], 6 - j) for j in table if j < 6)
     lower = max(Fr(table[6] - table[j], j - 6) for j in table if j > 6)
@@ -404,10 +409,14 @@ if __name__ == "__main__":
         k = choose(lam)
         if not brk or brk[-1][1] != k:
             brk.append((float(lam), k))
-        lam += Fr(1, 6)
+        lam += Fr(1, 30)   # every breakpoint (fifths, halves, thirds) lies on this grid
     print("   lambda at which the choice changes:", brk)
     assert [k for _, k in brk] == [20, 15, 10, 6, 3, 2]
-    assert [round(l, 2) for l, _ in brk] == [0.0, 17.0, 23.0, 32.5, 51.67, 164.0]
+    # the exact breakpoints, where neighbours on the lower hull tie: 84/5, 116/5, 65/2, 155/3, 164
+    for lam_, a_, b_ in ((Fr(84, 5), 20, 15), (Fr(116, 5), 15, 10), (Fr(65, 2), 10, 6), (Fr(155, 3), 6, 3), (Fr(164), 3, 2)):
+        assert table[a_] + lam_ * a_ == table[b_] + lam_ * b_
+        assert choose(lam_ - Fr(1, 100)) == a_ and choose(lam_ + Fr(1, 100)) == b_
+    assert [round(float(x), 2) for x in (Fr(84, 5), Fr(116, 5))] == [16.8, 23.2]
     # AIC: with unit vectors RSS(1) <= N, so one cluster always wins at lambda = 6000
     assert 7487 + 6000 * 1 < 6848 + 6000 * 2 and 7487 - 6848 < 6000
     # Problem 3: the spherical update. The normalized sum maximizes the total cosine (Cauchy-Schwarz)
@@ -439,3 +448,117 @@ if __name__ == "__main__":
     assert round(dot(d_car, d_auto), 4) == 0.6667 and dot(d_car2, d_auto2) == 0
     assert tuple(round(x, 4) for x in cen) == (0.2887, 0.2887, 0.5774, 0.5774, 0.0)
     assert round(d2(d_car2, cen), 4) == 0.6086 == round(d2(d_auto2, cen), 4) and round(d2(d_car2, c_other), 4) == 2.0
+
+    print('\n== Part 8 rewrite (Dec 2026)')
+    close = lambda u, v, tol=1e-9: abs(u - v) <= tol
+    # -- the first trace, seeds A and B (k-means): every cell of the table, exact
+    hab = lloyd(PTS, ["A", "B"], verbose=False)
+    trace1 = {
+        1: dict(A=(0, 1.25, 1), B=(1.25, 0, 2), C=(13, 6.25, 2), D=(52, 37.25, 2), E=(22.25, 13, 2), F=(28.25, 18, 2)),
+        2: dict(A=(0, 19.21, 1), B=(1.25, 10.76, 1), C=(13, 0.61, 2), D=(52, 8.01, 2), E=(22.25, 0.16, 2), F=(28.25, 1.16, 2)),
+        3: dict(A=(0.3125, 27.0625, 1), B=(0.3125, 16.8125, 1), C=(9.3125, 2.5625, 2), D=(44.3125, 4.0625, 2),
+                E=(17.3125, 0.3125, 2), F=(22.8125, 0.3125, 2))}
+    assert [x[0] for x in hab] == [1, 2, 3]
+    for it, cents, assign, _, _ in hab:
+        for name, (da, db, cl) in trace1[it].items():
+            assert close(d2(PTS[name], cents[0]), da) and close(d2(PTS[name], cents[1]), db), (it, name)
+            assert assign[name] + 1 == cl, (it, name)
+    assert [tuple(round(v, 4) for c in x[1] for v in c) for x in hab] == [(1, 1, 1.5, 2), (1, 1, 3.5, 4.6), (1.25, 1.5, 4, 5.25)]
+    # RSS after each half-step: 74.5, 20.7, 11.19, 7.875, 7.875
+    seq = [(round(x[3], 4), round(x[4], 4)) for x in hab]
+    print(f"   first trace RSS (assignment, update): {seq}")
+    assert seq == [(74.5, 20.7), (11.19, 7.875), (7.875, 7.875)]
+    assert 0 + 0 + 6.25 + 37.25 + 13 + 18 == 74.5 and mean([PTS[n] for n in "BCDEF"]) == (3.5, 4.6)
+    # the drops: the first update 5 x 10.76 = 53.8; B's move 10.76 - 1.25 = 9.51; the second update 0.625 + 2.69 = 3.315
+    mv1 = d2(PTS["B"], (3.5, 4.6))
+    assert close(mv1, 2 ** 2 + 2.6 ** 2) and round(mv1, 2) == 10.76 and close(5 * mv1, hab[0][3] - hab[0][4]) and round(5 * mv1, 1) == 53.8
+    assert close(hab[0][4] - hab[1][3], 10.76 - 1.25) and round(10.76 - 1.25, 2) == 9.51
+    mvA, mvB = d2((1, 1), (1.25, 1.5)), d2((3.5, 4.6), (4, 5.25))
+    print(f"   second update: centroid moves {mvA:.4f} (2 members) and {mvB:.4f} (4 members); drop {2 * mvA + 4 * mvB:.4f}")
+    assert (round(mvA, 4), round(mvB, 4)) == (0.3125, 0.6725) and (round(2 * mvA, 3), round(4 * mvB, 2)) == (0.625, 2.69)
+    assert close(2 * mvA + 4 * mvB, hab[1][3] - hab[1][4]) and round(2 * mvA + 4 * mvB, 3) == 3.315
+    # the figure: the RSS of {B, C, D, E, F} along the line from B to its mean is 20.7 + 5 |v - mean|^2, 53.8 above at B
+    bcdef = [PTS[n] for n in "BCDEF"]
+    for t in (0, 0.25, 0.5, 1, 1.5):
+        v_ = tuple(b + t * (mm_ - b) for b, mm_ in zip(PTS["B"], (3.5, 4.6)))
+        assert close(sum(d2(p_, v_) for p_ in bcdef), 20.7 + 5 * d2(v_, (3.5, 4.6)))
+    # of the 31 two-way splits none is below 7.875; the next best is {A, B, C}, {D, E, F} at 10.67
+    splits = sorted((sum(d2(PTS[n], mean([PTS[q] for q in g_])) for g_ in (left, [n for n in names if n not in left]) for n in g_), left)
+                    for r_ in range(1, 6) for left in combinations(names, r_) if "A" in left)
+    assert len(splits) == 31 and round(splits[0][0], 4) == 7.875 and splits[0][1] == ("A", "B")
+    assert round(splits[1][0], 2) == 10.67 and splits[1][1] == ("A", "B", "C")
+    # seeds B and D: C is at squared distance 6.25 from B and 13 from D, so the first assignment is already the local minimum
+    assert d2(PTS["C"], PTS["B"]) == 6.25 and d2(PTS["C"], PTS["D"]) == 13
+    assert groups(lloyd(PTS, ["B", "D"], verbose=False)[0][2]) == ["ABC", "DEF"]
+    # the farthest pair is A and D
+    assert max(combinations(names, 2), key=lambda pq: d2(PTS[pq[0]], PTS[pq[1]])) == ("A", "D")
+    # -- the rectangle (both pages): RSS 36 against 4, nine times; sqrt(13) ~ 3.6; width 20: 400 against 4
+    hr = lloyd(R, ["P1", "P2"], verbose=False)                     # both seeds on the left side
+    assert sorted(sorted(n for n in R if hr[-1][2][n] == k) for k in range(2)) == [["P1", "P3"], ["P2", "P4"]]
+    assert sorted(hr[-1][1]) == [(3.0, 0.0), (3.0, 2.0)] and hr[-1][4] == 36
+    assert all(d2(R[n], hr[-1][1][hr[-1][2][n]]) == 9 and d2(R[n], hr[-1][1][1 - hr[-1][2][n]]) == 13 for n in R)
+    good_r = lloyd(R, ["P1", "P3"], verbose=False)[-1][4]
+    assert good_r == 4 and 36 / good_r == 9 and round(math.sqrt(13), 1) == 3.6
+    assert 4 * (20 / 2) ** 2 == 400 and 4 * (2 / 2) ** 2 == 4
+    # random seeding fails with probability 1/3 (2 of 6 pairs); k-means++ with 4/80 = 1/20; ten random restarts all fail
+    assert p_rand == Fr(1, 3) and sum(bad(a_, b_) for a_, b_ in pairs) == 2 and len(pairs) == 6 and p_pp == Fr(1, 20)
+    w0 = {q: d2(R["P1"], R[q]) for q in ("P2", "P3", "P4")}
+    assert w0 == {"P2": 4, "P3": 36, "P4": 40} and sum(w0.values()) == 80
+    assert [w0[q] / 80 for q in ("P2", "P3", "P4")] == [0.05, 0.45, 0.5]
+    assert round(0.05 * 72 + 0.95 * 8, 10) == 11.2 and e_pot / 4 == Fr(14, 5) and float(e_pot / 4) == 2.8
+    print(f"   (1/3)^10 = {(1 / 3) ** 10:.4e}")
+    assert f"{(1 / 3) ** 10:.1e}" == "1.7e-05" and round((1 / 3) ** 10, 7) == 1.69e-05
+    # -- the six points under k-means++ (k-means-in-practice table, rounded to three places as printed)
+    assert [round(float(r[2]), 3) for r in rows] == [0.555, 0.508, 0.524, 0.0, 0.806, 0.845]
+    assert [float(r[1]) for r in rows] == [116.75, 75.75, 36.75, 112.75, 43.75, 54.75]
+    assert 1.25 + 13 + 22.25 + 28.25 == 64.75 and rows[0][2] == Fr(6475, 11675)
+    assert round(52 / 112.75, 3) == 0.461 and rows[3][3] == Fr(52 * 4, 451)
+    assert round(float(sum(r[2] for r in rows) / 6), 2) == 0.54 and p_rand == Fr(1, 3)
+    assert round((32 / 3) / 7.875, 2) == 1.35                         # "a third more than the optimum"
+    # -- the spherical example: x = (1, 0), a short centroid (0.3, 0) and a unit centroid at 35 degrees
+    xs, c_short, c_unit = (1.0, 0.0), (0.3, 0.0), (math.cos(math.radians(35)), math.sin(math.radians(35)))
+    cos35 = (xs[0] * c_unit[0] + xs[1] * c_unit[1]) / math.hypot(*c_unit)
+    assert round(cos35, 4) == 0.8192 and round(cos35, 3) == 0.819 and close(math.hypot(*c_unit), 1)
+    assert round(d2(xs, c_unit), 4) == 0.3617 and round(d2(xs, c_unit), 3) == 0.362
+    assert close(d2(xs, c_short), 0.49) and round(d2(xs, c_short), 3) == 0.490 and d2(xs, c_unit) < d2(xs, c_short)
+    # the squared distance minus 1 is |mu|^2 - 2 |mu| cos(theta): 0.490 - 1 and 0.362 - 1
+    f_ = lambda L, th: L * L - 2 * L * math.cos(th)
+    assert close(f_(0.3, 0), d2(xs, c_short) - 1) and close(f_(1, math.radians(35)), d2(xs, c_unit) - 1)
+    assert all(f_(L1, 0.6) > f_(L2, 0.6) for L1, L2 in ((0.1, 0.3), (0.3, 0.5), (0.5, 0.8)))   # falls toward cos(theta)
+    assert round(math.hypot(*u), 4) == 0.7071 and round(math.hypot(*u), 3) == 0.707 and u == (0.5, 0.5)
+    # -- Problem 2's bounds for each j (k-means-in-practice)
+    bounds_small = {j: Fr(table[j] - table[6], 6 - j) for j in (5, 4, 3, 2)}
+    bounds_large = {j: Fr(table[6] - table[j], j - 6) for j in (8, 10, 12, 15, 20)}
+    assert bounds_small == {5: 62, 4: Fr(110, 2), 3: Fr(155, 3), 2: Fr(319, 4)}
+    assert [round(float(v), 2) for v in bounds_small.values()] == [62, 55, 51.67, 79.75]
+    assert bounds_large == {8: Fr(55, 2), 10: Fr(130, 4), 12: Fr(175, 6), 15: Fr(246, 9), 20: Fr(330, 14)}
+    assert [round(float(v), 2) for v in bounds_large.values()] == [27.5, 32.5, 29.17, 27.33, 23.57]
+    assert {choose(Fr(l, 4)) for l in range(0, 4 * 400)} == {20, 15, 10, 6, 3, 2}   # 4, 5, 8 and 12 never selected
+    # -- feature scaling: four points, the second coordinate in meters or in centimeters
+    def best_split(pts):
+        out_ = []
+        for mask in range(1, 2 ** (len(pts) - 1)):
+            parts = [[p_ for i, p_ in enumerate(pts) if not mask >> i & 1], [p_ for i, p_ in enumerate(pts) if mask >> i & 1]]
+            out_.append((sum(d2(p_, mean(g_)) for g_ in parts for p_ in g_), sorted(parts)))
+        return sorted(out_)
+    meters = best_split([(0, 0), (0, 1), (10, 0), (10, 1)])
+    cm = best_split([(0, 0), (0, 100), (10, 0), (10, 100)])
+    by_parts = lambda res, parts: next(r_ for r_, pp in res if pp == sorted(parts))
+    assert meters[0] == (1, [[(0, 0), (0, 1)], [(10, 0), (10, 1)]])
+    assert by_parts(meters, [[(0, 0), (10, 0)], [(0, 1), (10, 1)]]) == 100
+    assert cm[0] == (100, [[(0, 0), (10, 0)], [(0, 100), (10, 100)]])
+    assert by_parts(cm, [[(0, 0), (0, 100)], [(10, 0), (10, 100)]]) == 10000
+    # -- values the k-means page prints at fewer places than the asserts above check them
+    assert [round(best_by_k[k][0], d_) for k, d_ in zip(range(1, 7), (2, 3, 3, 3, 1, 0))] == [36.71, 7.875, 2.458, 1.125, 0.5, 0]
+    assert round(drop, 3) == 5.417 and close(d2(PTS["D"], (4, 5.25)), 1 ** 2 + 1.75 ** 2) and d2(PTS["D"], (4, 5.25)) == 4.0625
+    assert round(float(rss_line(bs)), 2) == 38.67 and round(91 / 3, 2) == 30.33 and round(19 / 3, 2) == 6.33
+    assert (abs(24 - 9), abs(40 - 24), abs(Fr(33, 2) - 9)) == (15, 16, Fr(15, 2))   # Problem 2(a): 24 is 15 from 9, 16 from 40
+    assert (round(149 / 36, 2), round(41 / 9, 2)) == (4.14, 4.56)
+    hde = lloyd(PTS, ["D", "E"], verbose=False)
+    assert [round(v, 2) for c in hde[-1][1] for v in c] == [4.33, 5.67, 1.83, 2.33]
+    # the fourth iteration of the second trace, rounded to two decimals as printed
+    for name, (da, db, cl_) in trace2[4].items():
+        assert (round(d2(PTS[name], hde[3][1][0]), 2), round(d2(PTS[name], hde[3][1][1]), 2)) == (da, db), name
+    # -- what an iteration costs (k-means): 7,487 x 3,000 x 6 multiply-adds, about 135 million
+    assert 7487 * 3000 * 6 == 134_766_000 and round(7487 * 3000 * 6 / 1e6) == 135
+    print("   part 8 asserts passed")

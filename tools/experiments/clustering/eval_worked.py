@@ -1,4 +1,5 @@
-"""Step-by-step evaluation measures for clustering-evaluation.md.
+"""Step-by-step evaluation measures for the library pages clustering-evaluation (Evaluating Clusterings)
+and chance-adjusted-clustering-measures (Clustering Measures Corrected for Chance).
 
 The 17-document example of Manning, Raghavan and Schuetze (2008, section 16.3):
 entropies and mutual information term by term, pair counts, the adjusted Rand index,
@@ -12,7 +13,10 @@ added to the article: conditional entropies and the bounds on NMI, homogeneity,
 completeness and the V-measure, the expected true positives and expected Rand index
 under fixed cluster and class sizes, adjusted mutual information (exact expected mutual
 information under the hypergeometric model), the silhouette on the six points of the
-k-means article, and the four worked problems.
+k-means article, and the four worked problems. The "Part 8 rewrite (Dec 2026)" block asserts what the
+rewritten pages added: the mutual-information terms, the F measures of the degenerate clusterings, the random
+clusterings' medians and quartiles, the copies problem for any m (worked for m = 3), the pair-count form of the
+ARI and the AMI with the maximum as denominator.
 """
 import collections, math, random
 
@@ -91,7 +95,7 @@ if __name__ == "__main__":
         pass
 
     print('\n== Reference pass (Nov 2026)')
-    # Every number the reference pass added to clustering-evaluation.md. Pure Python;
+    # Every number the reference pass added to clustering-evaluation. Pure Python;
     # scikit-learn, when installed, is used only as a cross-check at the end.
     close = lambda x, y, tol=1e-9: abs(x - y) <= tol
     r3 = lambda x: round(x, 3)
@@ -369,6 +373,100 @@ if __name__ == "__main__":
     # the F measure of the singletons: no same-cluster pair, so precision is 0/0; the script's convention is 0
     assert ms["TP"] + ms["FP"] == 0 and ms["R"] == 0 and ms["F1"] == 0 and ms["F5"] == 0
 
+    # --- Part 8 rewrite (Dec 2026): every further number the two pages print, rounded as printed
+    print("\n== Part 8 rewrite (Dec 2026)")
+    # the seven mutual-information terms (clustering-evaluation, table): ln(N n_kj/(n_k n_j)) and the term
+    terms = {(k + 1, j): (v, n * v, ca[k] * cg[j], math.log(n * v / (ca[k] * cg[j])), v / n * math.log(n * v / (ca[k] * cg[j])))
+             for (k, j), v in joint.items()}
+    page_terms = {(1, "x"): (85, 48, 0.5715, 0.1681), (1, "o"): (17, 30, -0.5680, -0.0334), (2, "x"): (17, 48, -1.0380, -0.0611),
+                  (2, "o"): (68, 30, 0.8183, 0.1925), (2, "d"): (17, 24, -0.3448, -0.0203), (3, "x"): (34, 40, -0.1625, -0.0191),
+                  (3, "d"): (51, 20, 0.9361, 0.1652)}
+    assert set(terms) == set(page_terms)
+    for cell, (num, den, lg, tm) in page_terms.items():
+        _, num_, den_, lg_, tm_ = terms[cell]
+        assert (num_, den_, r4(lg_), r4(tm_)) == (num, den, lg, tm), (cell, terms[cell])
+    assert close(sum(t[4] for t in terms.values()), m["I"])
+    # NMI = I / mean entropy; the geometric-mean normalization agrees to three decimals
+    print(f"mean entropy {(m['Hclu'] + m['Hcls']) / 2:.4f}; NMI arithmetic {m['NMI']:.4f}, geometric {m['I'] / math.sqrt(m['Hclu'] * m['Hcls']):.4f}")
+    assert r4((m["Hclu"] + m["Hcls"]) / 2) == 1.0751 and r3(m["NMI"]) == 0.365
+    assert r3(m["I"] / math.sqrt(m["Hclu"] * m["Hcls"])) == r3(m["NMI"])
+    assert r3(m["purity"]) == 0.706 and close(m["purity"], 12 / 17)
+    # the singletons' completeness and V as printed: 0.7448 / 1.3724
+    assert r4(2 * cs) == 0.7448 and r4(1 + cs) == 1.3724
+    # pair counts step by step (both pages)
+    assert [C2(6), C2(6), C2(5)] == [15, 15, 10] and [C2(5), C2(4), C2(3), C2(2)] == [10, 6, 3, 1]
+    assert [C2(8), C2(5), C2(4)] == [28, 10, 6] and C2(17) - (m["TP"] + m["FN"]) == 92   # 92 pairs of different classes
+    A0, B0 = m["TP"] + m["FP"], m["TP"] + m["FN"]
+    assert (A0, B0, A0 + B0, (A0 + B0) / 2) == (40, 44, 84, 42) and len(perms) == 120
+    # F measures: the example, the singletons and the single cluster
+    print(f"example P {m['P']:.4f} R {m['R']:.4f} F1 {m['F1']:.4f} F5 {m['F5']:.4f}; one cluster P {mo['P']:.4f} "
+          f"F1 {mo['F1']:.4f} F5 {mo['F5']:.4f}; RI singletons {ms['RI']:.4f} one cluster {mo['RI']:.4f}")
+    assert close(m["P"], 0.5) and r3(m["R"]) == 0.455 and r4(m["R"]) == 0.4545 and r4(m["P"]) == 0.5000
+    assert r3(m["F1"]) == 0.476 and close(m["F1"], 40 / 84) and close(m["F5"], 520 / 1140)
+    assert close(mo["P"], 44 / 136) and close(mo["R"], 1) and close(mo["F1"], 88 / 180) and close(mo["F5"], 1144 / 1236)
+    assert r3(mo["F1"]) == 0.489 and r3(mo["F5"]) == 0.926 and round(mo["F5"] / m["F5"]) == 2 and mo["F1"] > m["F1"]
+    assert r3(ms["RI"]) == 0.676 and close(ms["RI"], m["RI"]) and r3(mo["RI"]) == 0.324 and close(mo["RI"], 44 / 136)
+    assert close(ms["purity"], 1) and r3(ms["NMI"]) == 0.543 and r3(mo["purity"]) == 0.471 and mo["NMI"] == 0
+    # random clusterings with the same sizes, 30 seeds: medians and interquartile ranges (chance-adjusted page)
+    pct = lambda key, p: float(np_.percentile([r[key] for r in rows], p))
+    page_random = {"purity": (0.529, 0.471, 0.632), "NMI": (0.114, 0.050, 0.228), "RI": (0.574, 0.544, 0.618),
+                   "ARI": (0.002, -0.067, 0.105)}
+    for key, vals in page_random.items():
+        assert (r3(pct(key, 50)), r3(pct(key, 25)), r3(pct(key, 75))) == vals, (key, pct(key, 50), pct(key, 25), pct(key, 75))
+    assert round(r3(pct("RI", 50)) - r3(e_ri), 3) == 0.001                     # the median 0.574 sits at the expected 0.573
+    assert pct("NMI", 50) < emi / ((m["Hclu"] + m["Hcls"]) / 2)         # median 0.114 below the exact expectation 0.141
+    assert sum(1 for x in amis if x < 0) >= 15                            # at least half of the 30 AMIs below 0
+    # the ARI from the four pair counts (Vinh, Epps and Bailey's form)
+    TP, FP, FN, TN = m["TP"], m["FP"], m["FN"], m["TN"]
+    num, den = 2 * (TP * TN - FP * FN), (TN + FP) * (TP + FP) + (TN + FN) * (TP + FN)
+    print(f"pair-count ARI {num}/{den} = {num / den:.6f}")
+    assert (num, den) == (1920, 7904) and (TN + FP, TN + FN) == (92, 96) and close(num / den, m["ARI"]) and r3(num / den) == 0.243
+    # no cell of the table can take the count independence predicts (6 x 8 / 17 and the eight others)
+    assert all((nk * nj) % n != 0 for nk in ca.values() for nj in cg.values())
+    # the large-sample approximation of the bias, (r - 1)(c - 1)/(2N) = 4/34
+    assert (len(ca) - 1) * (len(cg) - 1) == 4 and r3(4 / (2 * N)) == 0.118
+    # the AMI with the maximum of the two entropies as denominator
+    ami_max = (m["I"] - emi) / (max(m["Hclu"], m["Hcls"]) - emi)
+    print(f"AMI (max) {m['I'] - emi:.4f}/({max(m['Hclu'], m['Hcls']):.4f} - {emi:.4f}) = {ami_max:.6f}")
+    assert r4(m["I"] - emi) == 0.2403 and r4(max(m["Hclu"], m["Hcls"])) == 1.0951 and r3(ami_max) == 0.255
+    # Problem 1 with m copies of every document (clustering-evaluation): the general formula for m = 1..5
+    for mult in range(1, 6):
+        am, gm = a * mult, g * mult
+        mm = measures(am, gm)
+        assert (mm["TP"], mm["FP"], mm["FN"], mm["TN"]) == (mult * mult * 20 + 17 * C2(mult), mult * mult * 20, mult * mult * 24, mult * mult * 72)
+        assert mm["TP"] + mm["FP"] + mm["FN"] + mm["TN"] == C2(17 * mult)
+        assert close(mm["purity"], m["purity"]) and close(mm["NMI"], m["NMI"]) and close(mm["I"], m["I"])
+        hm, cm_, vm = hcv(am, gm)
+        assert close(hm, h) and close(cm_, c) and close(vm, v)
+    m3 = measures(a * 3, g * 3)
+    show("tripled", m3)
+    assert (m3["TP"], m3["FP"], m3["FN"], m3["TN"]) == (231, 180, 216, 648) and C2(51) == 1275 and len(g * 3) == 51
+    assert r3(m3["purity"]) == 0.706 and close(m3["purity"], 36 / 51) and r3(m3["NMI"]) == 0.365 and r4(m3["I"]) == 0.3919
+    assert r3(m3["RI"]) == 0.689 and r4(m3["P"]) == 0.5620 and r4(m3["R"]) == 0.5168 and r3(m3["F5"]) == 0.518
+    assert sorted(collections.Counter(zip(a * 3, g * 3)).values()) == [3, 3, 3, 6, 9, 12, 15]
+    assert sorted(collections.Counter(a * 3).values()) == [15, 18, 18] and sorted(collections.Counter(g * 3).values()) == [12, 15, 24]
+    # the direct counts for m = 3
+    assert C2(18) * 2 + C2(15) == 153 + 153 + 105 == 411 == m3["TP"] + m3["FP"]
+    assert [C2(15), C2(12), C2(9), C2(6)] == [105, 66, 36, 15] and sum([105, 66, 36, 15]) == 222 and 3 * C2(3) == 9
+    assert 222 + 9 == 231 == 9 * 20 + 51 and 411 - 231 == 180
+    assert [C2(24), C2(15), C2(12)] == [276, 105, 66] and C2(24) + C2(15) + C2(12) == 447 == m3["TP"] + m3["FN"]
+    assert 447 - 231 == 216 and 1275 - 231 - 180 - 216 == 648 and 231 + 648 == 879 and close(m3["RI"], 879 / 1275)
+    assert 26 * 231 == 6006 and 26 * 231 + 25 * 216 + 180 == 11586 and close(m3["F5"], 6006 / 11586)
+    # the table's rows for m = 1 and m = 2 (pairs, counts, RI, P, R, F5 as printed)
+    row = lambda mm: (mm["TP"] + mm["FP"] + mm["FN"] + mm["TN"], mm["TP"], mm["FP"], mm["FN"], mm["TN"], r3(mm["RI"]), r4(mm["P"]), r4(mm["R"]), r3(mm["F5"]))
+    assert row(m) == (136, 20, 20, 24, 72, 0.676, 0.5, 0.4545, 0.456)
+    assert row(m2) == (561, 97, 80, 96, 288, 0.686, 0.548, 0.5026, 0.504)
+    assert row(m3) == (1275, 231, 180, 216, 648, 0.689, 0.562, 0.5168, 0.518)
+    assert m["RI"] < m2["RI"] < m3["RI"] and m["F5"] < m2["F5"] < m3["F5"]
+    # the limit as m grows: TP/m^2 -> TP + N/2 = 28.5, pairs/m^2 -> 136 + 8.5, RI -> 100.5/144.5 = 201/289
+    from fractions import Fraction as Fr
+    lim = (Fr(20) + Fr(17, 2) + 72) / (Fr(136) + Fr(17, 2))
+    assert 20 + 17 / 2 == 28.5 and 136 + 8.5 == 144.5 and lim == Fr(201, 289) and r3(float(lim)) == 0.696
+    big = 10 ** 6
+    assert abs((big * big * 20 + 17 * C2(big) + big * big * 72) / C2(17 * big) - float(lim)) < 1e-6
+    assert all(measures(a * k_, g * k_)["RI"] < float(lim) for k_ in (1, 2, 3, 5))
+    print("part 8 asserts passed")
+
     try:
         from sklearn import metrics
         import numpy as np
@@ -382,7 +480,8 @@ if __name__ == "__main__":
             ss = metrics.silhouette_samples(X, labels)
             assert all(close(ss[i], sil[name][p][2]) for i, p in enumerate("ABCDEF"))
         assert close(metrics.adjusted_rand_score(g2, a2), m2["ARI"])
-        print("scikit-learn agrees: AMI (arithmetic), homogeneity, completeness, V-measure, silhouette, ARI of the doubled table")
+        assert close(metrics.adjusted_mutual_info_score(g, a, average_method="max"), ami_max, 1e-9)
+        print("scikit-learn agrees: AMI (arithmetic and max), homogeneity, completeness, V-measure, silhouette, ARI of the doubled table")
     except ImportError:
         print("scikit-learn not installed: cross-checks skipped")
     print("reference-pass asserts passed")

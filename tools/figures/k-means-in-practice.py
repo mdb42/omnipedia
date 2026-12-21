@@ -1,4 +1,4 @@
-"""Figures for the k-means-in-practice article (/wiki/k-means-in-practice).
+"""Figures for the k-means-in-practice article (/library/k-means-in-practice).
 
 Run with the system python:  python tools/figures/k-means-in-practice.py [png_dir]
 Data: tools/experiments/clustering/reuters_restarts.json (run reuters_restarts.py first).

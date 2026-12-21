@@ -78,6 +78,10 @@ def report(rows):
     big = [(r["seed"], r["average"]["largest"], round(r["average"]["nmi"], 3)) for r in rows if r["average"]["largest"] >= 450]
     print(f"   average linkage with one cluster of 450 or more stories: {big}; "
           f"largest k-means cluster over all samples: {max(r['kmeans']['largest'] for r in rows)}")
+    earn_n = [round(r["earn"] * 600) for r in rows]
+    km_below_earn = sum(r["kmeans"]["largest"] < e for r, e in zip(rows, earn_n))
+    print(f"   earn stories per sample: min {min(earn_n)}, median {np.median(earn_n):.0f}, max {max(earn_n)}; "
+          f"samples whose largest k-means cluster is smaller than earn: {km_below_earn}")
 
     # --- the numbers as published in hierarchical-clustering.md
     r3 = lambda v: [round(x, 3) for x in v]
@@ -102,6 +106,12 @@ def report(rows):
     assert min(b[2] for b in big) >= 0.035 and max(b[2] for b in big) <= 0.19
     assert max(r["kmeans"]["largest"] for r in rows) < 450
     assert all(r[m]["monotone"] for r in rows for m in METHODS)
+    # adjusted Rand index (Dec 2026): average linkage ahead of k-means
+    assert r3(tab["average"]["ari"]) == [0.422, 0.371, 0.460] and r3(tab["kmeans"]["ari"]) == [0.222, 0.166, 0.283]
+    assert wins_ari["average"] == 28 and wins_ari["single"] == wins_ari["complete"] == 0
+    assert max(r["kmeans"]["largest"] for r in rows) == 301
+    # earn stories per sample, and k-means's largest cluster below the earn count in every sample
+    assert (min(earn_n), max(earn_n)) == (285, 343) and km_below_earn == 30
     return tab, zero, wins, wins_ari
 
 
