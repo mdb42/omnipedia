@@ -1,4 +1,4 @@
-"""Figures for Strengths and Limits of the Vector Space Model (/wiki/vector-space-model-limits).
+"""Figures for Strengths and Limits of the Vector Space Model (/library/vector-space-model-limits).
 
 Run with the system python:  python tools/figures/vector-space-model-limits.py [png_dir]
 Writes SVGs to app/static/wiki/vector-space-model-limits/. With png_dir, also PNG previews.

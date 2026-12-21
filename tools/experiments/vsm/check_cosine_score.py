@@ -1,4 +1,4 @@
-"""Run the Python code blocks of /wiki/computing-vector-scores and check their output.
+"""Run the Python code blocks of the library page computing-vector-scores and check their output.
 
 The first block defines cosine_score; the second applies it to the running example. The
 result must equal the term-at-a-time and document-at-a-time traces in running_example.py.
@@ -11,7 +11,7 @@ from pathlib import Path
 import running_example as rx
 
 ROOT = Path(__file__).resolve().parents[3]
-src = (ROOT / 'app' / 'content' / 'wiki' / 'computing-vector-scores.md').read_text(encoding='utf-8')
+src = (ROOT / 'app' / 'content' / 'library' / 'computing-vector-scores.md').read_text(encoding='utf-8')
 blocks = re.findall(r'```python\n(.*?)```', src, re.S)
 assert len(blocks) == 2, len(blocks)
 env = {}
