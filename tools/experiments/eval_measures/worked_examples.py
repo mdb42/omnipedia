@@ -227,6 +227,60 @@ def ndcg_article():
               (ndcg_list(list(a), pool, gain='exp') - ndcg_list(list(b), pool, gain='exp')) < -1e-12)
     print(f"  distinct orderings of the pool: {len(perms)}; pairs ordered differently by the two gains: {dis} "
           f"of {len(perms) * (len(perms) - 1) // 2}")
+    npairs = len(perms) * (len(perms) - 1) // 2
+    assert (len(perms), npairs, dis) == (180, 16110, 1002)
+    check("share of pairs ordered differently (percent)", 100 * dis / npairs, 6.2, 0.05)
+    # the article's tables, value by value
+    check("weight at rank 10", 1 / math.log2(11), 0.289)
+    for i, (w, lin, ex) in enumerate(((1.000, 3.000, 7.000), (0.631, 1.262, 1.893), (0.500, 1.500, 3.500),
+                                      (0.431, 0, 0), (0.387, 0.387, 0.387), (0.356, 0.712, 1.069)), 1):
+        d = 1 / math.log2(i + 1)
+        check(f"weight at rank {i}", d, w)
+        check(f"worked ranking, rank {i}, linear", sys_g[i - 1] * d, lin)
+        check(f"worked ranking, rank {i}, exponential", (2 ** sys_g[i - 1] - 1) * d, ex)
+    for i, (lin, ex) in enumerate(((3.000, 7.000), (1.893, 4.417), (1.000, 1.500), (0.861, 1.292), (0.387, 0.387), (0, 0)), 1):
+        d = 1 / math.log2(i + 1)
+        check(f"ideal, rank {i}, linear", ideal[i - 1] * d, lin)
+        check(f"ideal, rank {i}, exponential", (2 ** ideal[i - 1] - 1) * d, ex)
+    for k, (dl, il, nl, ne) in enumerate(((3.000, 3.000, 1.000, 1.000), (4.262, 4.893, 0.871, 0.779),
+                                          (5.762, 5.893, 0.978, 0.959), (5.762, 6.754, 0.853, 0.872),
+                                          (6.149, 7.141, 0.861, 0.876), (6.861, 7.141, 0.961, 0.949)), 1):
+        check(f"DCG@{k} linear", dcg(sys_g, k), dl); check(f"IDCG@{k} linear", dcg(ideal, k), il)
+        check(f"nDCG@{k} linear", ndcg_list(sys_g, pool, k), nl)
+        check(f"nDCG@{k} exponential", ndcg_list(sys_g, pool, k, gain='exp'), ne)
+    for name, disc, wd, wi, wl, we in (("ln", ('log', math.e), 9.899, 10.302, 0.961, 0.949),
+                                       ("log10", ('log', 10), 22.792, 23.722, 0.961, 0.949),
+                                       ("JK b=2", ('jk', 2), 8.097, 8.693, 0.932, 0.898),
+                                       ("JK b=10", ('jk', 10), 11.000, 11.000, 1.000, 1.000)):
+        check(f"{name}: DCG@6", dcg(sys_g, discount=disc), wd); check(f"{name}: IDCG@6", dcg(ideal, discount=disc), wi)
+        check(f"{name}: nDCG@6 linear", ndcg_list(sys_g, pool, discount=disc), wl)
+        check(f"{name}: nDCG@6 exponential", ndcg_list(sys_g, pool, gain='exp', discount=disc), we)
+    # Jarvelin and Kekalainen's base argument (2002) with rank 1 undivided and rank i >= 2 divided by log_b i:
+    # a change of base can reorder two rankings (grades 2, 0, 0 against 0, 1, 1; ideal 2, 1, 1)
+    def jk_from_2(grades, b):
+        return sum(g * (1.0 if i == 1 else 1 / math.log(i, b)) for i, g in enumerate(grades, 1))
+    for b, w1, w2 in ((2, 0.551, 0.449), (10, 0.270, 0.730)):
+        n1, n2 = jk_from_2([2, 0, 0], b) / jk_from_2([2, 1, 1], b), jk_from_2([0, 1, 1], b) / jk_from_2([2, 1, 1], b)
+        check(f"base {b}: grades 2, 0, 0", n1, w1); check(f"base {b}: grades 0, 1, 1", n2, w2)
+    assert jk_from_2([2, 0, 0], 2) > jk_from_2([0, 1, 1], 2) and jk_from_2([2, 0, 0], 10) < jk_from_2([0, 1, 1], 10)
+    # X and Y at nDCG@6 (nDCG@3 is checked step by step in the reference pass)
+    for rk, wl, we in ((X, 0.699, 0.672), (Y, 0.708, 0.576)):
+        check(f"{rk}: nDCG@6 linear", ndcg_list(rk, pool), wl); check(f"{rk}: nDCG@6 exponential", ndcg_list(rk, pool, gain='exp'), we)
+    check("X: nDCG@3 exponential", ndcg_list(X, pool, 3, gain='exp'), 0.542)
+    check("Y: nDCG@3 linear", ndcg_list(Y, pool, 3), 0.638)
+    # U and V: binary AP against graded nDCG
+    for rk, wap, wp3, wl, we in ((U, 1.000, 1.000, 0.750, 0.601), (V, 0.804, 0.667, 0.946, 0.971)):
+        b = [1 if g > 0 else 0 for g in rk]
+        check(f"{rk}: AP", ap_list(b, 4), wap); check(f"{rk}: P@3", sum(b[:3]) / 3, wp3)
+        check(f"{rk}: nDCG@6 linear", ndcg_list(rk, pool2), wl); check(f"{rk}: nDCG@6 exponential", ndcg_list(rk, pool2, gain='exp'), we)
+    # the ideal built from the retrieved documents only
+    check("retrieved 1, 0: nDCG@2 against all judged", ndcg_list(ret, pool3, 2), 0.204)
+    check("retrieved 1, 0: nDCG@2 against the retrieved", ndcg_list(ret, ret, 2), 1.000)
+    # Problem 2: binary DCG@5 of the worked ranking; Problem 3: Cranfield query 1, binary
+    check("Problem 2: binary DCG@5", dcg(Q1, 5), 1.500)
+    check("Problem 3: binary DCG@10, relevant at 1, 3, 4", dcg([1, 0, 1, 1, 0, 0, 0, 0, 0, 0]), 1.931)
+    check("Problem 3: binary IDCG@10, ten relevant", dcg([1] * 10), 4.544)
+    check("Problem 3: binary nDCG@10", dcg([1, 0, 1, 1]) / dcg([1] * 10), 0.425)
 
 
 def trec_eval_iprec(rels, R, levels):
@@ -243,6 +297,30 @@ def trec_eval_iprec(rels, R, levels):
     while i > 0 and so_far > 0:
         p = so_far / i
         ip = max(ip, p)
+        if rels[i - 1]:
+            while cc >= 0 and so_far == cut[cc]:
+                out[cc] = ip; cc -= 1
+            so_far -= 1
+        i -= 1
+    while cc >= 0:
+        out[cc] = ip; cc -= 1
+    return out
+
+
+def trec_eval_iprec_v9(rels, R, levels):
+    """trec_eval 9.0.8's iprec_at_recall: level -> (long)(level * R + 0.9) relevant docs, in doubles
+    (float_cutoff_array is declared double). 0.7 * 3 is stored just under 2.1, so it truncates to 2."""
+    num_ret = len(rels); num_rel_ret = sum(rels)
+    cut = [int(l * R + 0.9) for l in levels]               # C's (long) cast truncates toward zero
+    out = [0.0] * len(levels)
+    cc = len(levels) - 1
+    while cc >= 0 and cut[cc] > num_rel_ret:
+        cc -= 1
+    ip = num_rel_ret / num_ret
+    so_far = num_rel_ret
+    i = num_ret
+    while i > 0 and so_far > 0:
+        ip = max(ip, so_far / i)
         if rels[i - 1]:
             while cc >= 0 and so_far == cut[cc]:
                 out[cc] = ip; cc -= 1
@@ -282,6 +360,12 @@ def implementing():
     check("nDCG@5 topic 1", per["1"]["nDCG@5"], 0.509)
     check("nDCG@5 topic 2", per["2"]["nDCG@5"], 0.478)
     check("MRR", means["RR"], 0.75)
+    # the rest of the topic table at k = 5
+    for t, wp5, wr5, wap, wrr in (("1", 0.400, 0.400, 0.522, 1.000), ("2", 0.400, 0.667, 0.425, 0.500)):
+        check(f"topic {t} P@5", per[t]["P@5"], wp5); check(f"topic {t} R@5", per[t]["R@5"], wr5)
+        check(f"topic {t} AP", per[t]["AP"], wap); check(f"topic {t} RR", per[t]["RR"], wrr)
+    check("mean P@5", means["P@5"], 0.400); check("mean R@5", means["R@5"], 0.533)
+    check("MAP", means["AP"], 0.474); check("mean nDCG@5", means["nDCG@5"], 0.493)
     j = {f"g{i}": g for i, g in enumerate([3, 2, 3, 0, 1, 2])}
     check("graded lin", ndcg_at(list(j), j, 6), 0.961)
     check("graded exp", ndcg_at(list(j), j, 6, exponential=True), 0.949)
@@ -298,9 +382,17 @@ def implementing():
     }
     for name, o in orders.items():
         print(f"    {name:55s} {o} AP {average_precision(o, tq):.4f} P@3 {precision_at(o, tq, 3):.3f}")
+    # the tie table: order of the tied block, AP and P@3 for each convention
+    for o, want_tied, wap, wp3 in zip(orders.values(), (["10", "7", "8", "9"], ["9", "8", "7", "10"],
+                                                         ["10", "7", "8", "9"], ["7", "8", "9", "10"]),
+                                      (1.000, 0.700, 1.000, 0.867), (1.000, 0.333, 1.000, 0.667)):
+        assert o[1:5] == want_tied and o[0] == "12" and o[5] == "11", o
+        check(f"tie table {want_tied}: AP", average_precision(o, tq), wap)
+        check(f"tie table {want_tied}: P@3", precision_at(o, tq, 3), wp3)
     # range over all orderings of the tied block
     vals = sorted({round(average_precision(["12"] + list(p) + ["11"], tq), 6) for p in itertools.permutations(["10", "7", "8", "9"])})
     print("    AP over all 24 orders of the tied block: min", vals[0], "max", vals[-1])
+    check("lowest AP over the 24 orders", vals[0], 0.700); check("highest AP over the 24 orders", vals[-1], 1.000)
 
     # --- interpolated precision: textbook vs trec_eval on query 2 (R = 3) ---
     tb = interpolated(Q2, R2, LEVELS); te = trec_eval_iprec(Q2, R2, LEVELS)
@@ -308,6 +400,18 @@ def implementing():
     print("  Q2 11-pt trec_eval", [r3(x) for x in te], "mean", r3(sum(te) / 11))
     tb1 = interpolated(Q1, R1, LEVELS); te1 = trec_eval_iprec(Q1, R1, LEVELS)
     print("  Q1 same?", all(abs(a - b) < 1e-12 for a, b in zip(tb1, te1)))
+    for got, want in zip(tb, [0.500] * 4 + [0.400] * 3 + [0.375] * 4):
+        check("Q2 textbook row", got, want)
+    for got, want in zip(te, [0.500] * 5 + [0.400] * 4 + [0.375] * 2):
+        check("Q2 trec_eval 10.0 row", got, want)
+    check("Q2 textbook 11-point mean", sum(tb) / 11, 0.427); check("Q2 trec_eval 10.0 11-point mean", sum(te) / 11, 0.441)
+    assert all(abs(a - b) < 1e-12 for a, b in zip(tb1, te1)), "Q1: trec_eval 10.0 differs from the textbook"
+    # trec_eval 9.0.8: (long)(level * R + 0.9) in doubles
+    v9 = trec_eval_iprec_v9(Q2, R2, LEVELS)
+    print("  Q2 11-pt trec_eval 9.0.8", [r3(x) for x in v9], "counts", [int(l * R2 + 0.9) for l in LEVELS])
+    assert [LEVELS[i] for i in range(11) if abs(v9[i] - tb[i]) > 1e-12] == [0.7] and abs(v9[7] - 0.400) < 1e-12
+    assert all(abs(a - b) < 1e-12 for a, b in zip(trec_eval_iprec_v9(Q1, R1, LEVELS), tb1))
+    assert all(b >= a - 1e-12 for a, b in zip(tb, v9))
 
     # --- unjudged documents: Q1 where ranks 2 and 4 are unjudged rather than judged nonrelevant ---
     judged = {f"d{k}": r for k, r in enumerate(Q1, 1) if k not in (2, 4)}
@@ -317,11 +421,19 @@ def implementing():
     print("  unjudged at ranks 2 and 4: AP as nonrelevant", r3(average_precision(ranking, judged)),
           " condensed (trec_eval -J)", r3(average_precision(condensed, judged)),
           " P@5", r3(precision_at(ranking, judged, 5)), "condensed P@5", r3(precision_at(condensed, judged, 5)))
+    check("unjudged as nonrelevant: AP", average_precision(ranking, judged), 0.522)
+    check("unjudged removed (-J): AP", average_precision(condensed, judged), 0.664)
+    check("unjudged as nonrelevant: P@5", precision_at(ranking, judged, 5), 0.400)
+    check("unjudged removed (-J): P@5", precision_at(condensed, judged, 5), 0.600)
+    assert [k + 1 for k, d in enumerate(condensed) if judged.get(d, 0) > 0] == [1, 2, 4, 7]
 
     # --- topics missing from the run: trec_eval default vs -c ---
     ap = {"1": ap_list(Q1, R1), "2": ap_list(Q2, R2), "3": 0.0}
     print("  topic 3 in qrels but absent from the run: mean over run topics", r3((ap["1"] + ap["2"]) / 2),
           " with -c", r3(sum(ap.values()) / 3))
+    check("missing topic: trec_eval 9.0.8 default", (ap["1"] + ap["2"]) / 2, 0.474)
+    check("missing topic: -c, and this page's code", sum(ap.values()) / 3, 0.316)
+    check("missing topic: the sum", sum(ap.values()), 0.947)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -406,6 +518,12 @@ def reference_pass():
     assert 1250 + 592 + 119 == 1961 and 592 + 119 == 711
     check("authors' citations share", 1250 / 1961, 0.637)
     check("students' share of the additional documents", 517 / 711, 0.727)
+    check("the same, in percent", 100 * 517 / 711, 73, 0.5)
+    check("authors' citations share, in percent", 100 * 1250 / 1961, 64, 0.5)
+    check("share the citations missed, in percent", 100 * (1 - 1250 / 1961), 36, 0.5)
+    assert 711 - 517 == 194 and 592 - 75 == 517            # the students' screening missed 194
+    assert 13 + 158 == 171                                  # grade-1 judgments: basic and supplementary questions
+    check("marking every pair nonrelevant is right (percent)", 100 * (1 - 1612 / 315000), 99.5, 0.05)
     arctic = {"A": 0, "B": 1, "C": 1, "D": 1, "E": 0, "F": 0}
     for name, got, P, R in (("AND", "AB", 1 / 2, 1 / 3), ("OR", "ABCEF", 2 / 5, 2 / 3)):
         tp = sum(arctic[d] for d in got)
@@ -452,10 +570,49 @@ def reference_pass():
                 if (1 + b2) * P > c:
                     assert abs(f_beta(P, c * b2 * P / ((1 + b2) * P - c), beta) - c) < 1e-12
     print("  identities hold on the grid: alpha form = beta form, count form, derivatives, HM <= GM <= AM, E, Dice, contours")
-    # Exercise 8.1
-    check("Ex 8.1 precision", 8 / 18, 0.444)
-    check("Ex 8.1 recall", 8 / 20, 0.400)
-    check("Ex 8.1 F1 (count form 16/38)", 16 / 38, 0.421)
+    # Problem 1 (adapted from Exercise 8.1, new numbers): 6 relevant and 14 nonrelevant retrieved, 15 relevant in all
+    tp, fp, fn = 6, 14, 15 - 6
+    assert 2 * tp + fp + fn == 35
+    check("Problem 1 precision", tp / (tp + fp), 0.300)
+    check("Problem 1 recall", tp / (tp + fn), 0.400)
+    check("Problem 1 F1 (count form 12/35)", 2 * tp / (2 * tp + fp + fn), 0.343)
+    assert abs(2 * tp / (2 * tp + fp + fn) - 12 / 35) < 1e-12
+    # the 40-document system (TP 16, FP 24, FN 4) in a collection of 10,000 with 20 relevant
+    TP, FP, FN, N = 16, 24, 4, 10000
+    TN = N - TP - FP - FN
+    assert TN == 10000 - 16 - 24 - 4 == 9956 and TP + TN == 9972 and N - 20 == 9980
+    check("accuracy of the 40-document system", (TP + TN) / N, 0.9972, 5e-5)
+    check("accuracy of retrieving nothing", (N - 20) / N, 0.998)
+    check("E with equal weights, (4 + 24)/(20 + 40)", (FN + FP) / (20 + 40), 0.467)
+    check("1 - E is F1", 1 - (FN + FP) / (20 + 40), 0.533)
+    check("F2 count form 80/120", 5 * TP / (5 * TP + 4 * FN + FP), 0.667)
+    # the table of means: arithmetic, geometric, harmonic (F1)
+    for p, r, wa, wg, wh in ((0.4, 0.8, 0.600, 0.566, 0.533), (0.002, 1.0, 0.501, 0.045, 0.004),
+                             (1.0, 0.05, 0.525, 0.224, 0.095), (0.9, 0.1, 0.500, 0.300, 0.180)):
+        check(f"means of P={p} R={r}: arithmetic", (p + r) / 2, wa)
+        check(f"means of P={p} R={r}: geometric", math.sqrt(p * r), wg)
+        check(f"means of P={p} R={r}: harmonic", f_beta(p, r), wh)
+    check("0.566^2 = 0.320", math.sqrt(0.4 * 0.8) ** 2, 0.320)
+    check("0.600 x 0.533 = 0.320", 0.6 * f_beta(0.4, 0.8), 0.320)
+    # macro- and micro-averaging: A (16, 24, 4) and B (1, 9, 1)
+    qs = [(16, 24, 4), (1, 9, 1)]
+    per = [(tp / (tp + fp), tp / (tp + fn)) for tp, fp, fn in qs]
+    check("query B precision", per[1][0], 0.100); check("query B recall", per[1][1], 0.500)
+    check("query B F1", f_beta(*per[1]), 0.167)
+    mP, mR = sum(p for p, _ in per) / 2, sum(r for _, r in per) / 2
+    check("macro P", mP, 0.250); check("macro R", mR, 0.650)
+    check("macro mean F1", sum(f_beta(p, r) for p, r in per) / 2, 0.350)
+    check("F1 of macro P and R", f_beta(mP, mR), 0.361)
+    sTP, sFP, sFN = (sum(q[i] for q in qs) for i in range(3))
+    assert (sTP, sFP, sFN) == (17, 33, 5)
+    check("micro P", sTP / (sTP + sFP), 0.340); check("micro R", sTP / (sTP + sFN), 0.773)
+    check("micro F1", f_beta(sTP / (sTP + sFP), sTP / (sTP + sFN)), 0.472)
+    # ends of the F2 = 0.5 contour inside the unit square: P = 1/6 at R = 1, R = 4/9 at P = 1
+    a, b = 0.5 / 5, 0.5 * 4 / 5
+    check("F2 = 0.5 contour: P at R = 1", a / (1 - b), 1 / 6, 1e-12)
+    check("F2 = 0.5 contour: R at P = 1", b / (1 - a), 4 / 9, 1e-12)
+    check("F2 = 0.5 contour: R at P = 1, printed", b / (1 - a), 0.444)
+    assert abs(f_beta(1 / 6, 1, 2) - 0.5) < 1e-12 and abs(f_beta(1, 4 / 9, 2) - 0.5) < 1e-12
     # Exercise 8.2: arithmetic mean of the retrieve-everything system
     check("retrieve everything: arithmetic mean", (0.002 + 1) / 2, 0.501)
     check("retrieve everything: F1", f_beta(0.002, 1.0), 0.004)
@@ -518,17 +675,36 @@ def reference_pass():
     for b in (0.2, 0.4, 0.75):
         assert abs(f_beta(b, b) - b) < 1e-12
     check("F1 at rank 5 of the worked ranking", f_beta(pts[4][2], pts[4][3]), 0.4)
-    # Exercise 8.9 (a)-(d)
-    E9 = [1 if c == 'R' else 0 for c in "RRNNNNNNRNRNNNRNNNNR"]
-    assert len(E9) == 20 and sum(E9) == 6
-    p9 = pr_points(E9, 8)
-    check("Ex 8.9a precision at 20", p9[19][2], 0.300)
-    check("Ex 8.9b F1 at 20", f_beta(p9[19][2], p9[19][3]), 0.429)
-    at25 = [(k, p) for k, h, p, rc in p9 if abs(rc - 0.25) < 1e-12]
-    print("  Ex 8.9c ranks at recall 0.25 with their precision:", [(k, r3(p)) for k, p in at25])
-    assert [k for k, _ in at25] == list(range(2, 9)) and at25[0][1] == 1.0 and abs(at25[-1][1] - 0.25) < 1e-12
-    check("Ex 8.9d interpolated precision at recall 0.33", interpolated(E9, 8, [0.33])[0], 0.364)
-    assert abs(interpolated(E9, 8, [0.33])[0] - 4 / 11) < 1e-12
+    # Problem 3: the break-even value is not the largest F1; at rank 3, P = 0.667 and R = 0.4
+    check("Problem 3: P at rank 3", pts[2][2], 0.667); check("Problem 3: R at rank 3", pts[2][3], 0.4)
+    check("Problem 3: F1 at rank 3", f_beta(pts[2][2], pts[2][3]), 0.5, 1e-12)
+    # Problem 4 (adapted from Exercise 8.9 (a)-(d), new ranking): R = 10
+    P4 = [1 if c == 'R' else 0 for c in "NRRNNNNNRNNRNRNNRNNR"]
+    assert len(P4) == 20 and [k for k, r in enumerate(P4, 1) if r] == [2, 3, 9, 12, 14, 17, 20]
+    p4 = pr_points(P4, 10)
+    check("Problem 4a precision at 20", p4[19][2], 0.350)
+    check("Problem 4b recall at 20", p4[19][3], 0.7, 1e-12)
+    check("Problem 4b F1 at 20", f_beta(p4[19][2], p4[19][3]), 0.467)
+    assert abs(f_beta(p4[19][2], p4[19][3]) - 14 / 30) < 1e-12
+    at20 = [(k, p) for k, h, p, rc in p4 if abs(rc - 0.2) < 1e-12]
+    print("  Problem 4c ranks at recall 0.2 with their precision:", [(k, r3(p)) for k, p in at20])
+    assert [k for k, _ in at20] == list(range(3, 9))
+    for (k, p), want in zip(at20, (0.667, 0.5, 0.4, 0.333, 0.286, 0.25)):
+        check(f"Problem 4c precision at rank {k}", p, want)
+    assert abs(at20[0][1] - 2 / 3) < 1e-12 and abs(at20[-1][1] - 1 / 4) < 1e-12
+    assert not any(0.2 < rc < 0.3 for _, _, _, rc in p4)
+    for k, want in ((9, 0.333), (12, 0.333), (14, 0.357), (17, 0.353), (20, 0.350)):
+        check(f"Problem 4d precision at rank {k}", p4[k - 1][2], want)
+    check("Problem 4d interpolated precision at recall 0.25", interpolated(P4, 10, [0.25])[0], 0.357)
+    assert abs(interpolated(P4, 10, [0.25])[0] - 5 / 14) < 1e-12
+    check("Problem 4e R-precision", r_precision(P4, 10), 0.3, 1e-12)
+    assert abs(p4[9][3] - r_precision(P4, 10)) < 1e-12            # = recall at rank 10
+    # MRR is not the reciprocal of the mean rank: first relevant at 1, 2, 5 (and a fourth query never)
+    check("reciprocal of the mean rank (1 + 2 + 5)/3", 3 / (1 + 2 + 5), 0.375)
+    check("mean rank", (1 + 2 + 5) / 3, 2.67, 5e-3)
+    check("MRR of the three that found something, 1.7/3", (1 + 1 / 2 + 1 / 5) / 3, 0.567)
+    check("harmonic mean of the ranks", 3 / (1 + 1 / 2 + 1 / 5), 1.76, 5e-3)
+    check("rank 9 to 10 lowers RR by 1/90", 1 / 9 - 1 / 10, 1 / 90, 1e-12)
 
     # ------------------------------------------------------------------ mean-average-precision
     print("\n-- mean-average-precision")
@@ -550,22 +726,69 @@ def reference_pass():
                 j = sum(rels[:k])
                 assert abs(ap_list(sw, R) - base + j / (R * k * (k + 1))) < 1e-12
     check("rank 9 to 10: change 4/(5*9*10)", 4 / (5 * 9 * 10), 0.009)
-    # Exercise 8.8
-    S1 = [1 if c == 'R' else 0 for c in "RNRNNNNNRR"]
-    S2 = [1 if c == 'R' else 0 for c in "NRNNRRRNNN"]
-    check("Ex 8.8 AP system 1", ap_list(S1, 4), 0.600)
-    check("Ex 8.8 AP system 2", ap_list(S2, 4), 0.493)
-    check("Ex 8.8 R-precision system 1", r_precision(S1, 4), 0.5)
-    check("Ex 8.8 R-precision system 2", r_precision(S2, 4), 0.25)
-    # Exercise 8.9 (e)-(h)
-    e = ap_list(E9, 8)
-    f = ap_list(E9 + [1, 1], 8)
-    g = ap_list(E9 + [0] * (10000 - 22) + [1, 1], 8)
-    check("Ex 8.9e AP", e, 0.416)
-    check("Ex 8.9f largest AP", f, 0.503)
-    check("Ex 8.9g smallest AP", g, 0.4165, 5e-5)
-    check("Ex 8.9h largest error", f - e, 0.087)
-    check("Ex 8.9h smallest error", g - e, 0.0002, 5e-5)
+    # the same move near the top and near the bottom (results paragraph and the one-place table)
+    a0 = ap_list(Q1, R1)
+    moved = {}
+    for k in (3, 6, 9):
+        q = Q1[:]; q[k - 2], q[k - 1] = q[k - 1], q[k - 2]
+        moved[k] = ap_list(q, R1)
+    for k, j in ((3, 2), (6, 3), (9, 4)):
+        assert abs(moved[k] - a0 - j / (5 * k * (k - 1))) < 1e-12
+    check("one-place move up from rank 3: gain", moved[3] - a0, 0.067)
+    check("one-place move up from rank 3: new AP", moved[3], 0.589)
+    check("one-place move up from rank 6: gain", moved[6] - a0, 0.020)
+    check("one-place move up from rank 6: new AP", moved[6], 0.542)
+    check("one-place move up from rank 9: gain", moved[9] - a0, 0.011)
+    check("one-place move up from rank 9: new AP", moved[9], 0.533)
+    s910 = Q1[:]; s910[8], s910[9] = s910[9], s910[8]
+    assert (moved[3] - a0) / (a0 - ap_list(s910, R1)) > 7          # "more than seven times"
+    # the fifth relevant document found at rank 11, 20, 100 or 1,000
+    for k, want in ((11, 0.613), (20, 0.572), (100, 0.532), (1000, 0.523)):
+        check(f"fifth relevant at rank {k}", ap_list(Q1 + [0] * (k - 11) + [1], R1), want)
+    check("fifth relevant at rank 1,000: gain", ap_list(Q1 + [0] * 989 + [1], R1) - a0, 0.001)
+    # rank 2 in fact relevant, R = 6
+    check("AP if rank 2 were a sixth relevant document", ap_list([1, 1, 1, 0, 0, 1, 0, 0, 1, 0], 6), 0.704)
+    # Robertson's expectation: 2.611/5
+    rob = sum(p for (k, h, p, rc), r in zip(pr_points(Q1, R1), Q1) if r)
+    check("sum of precisions at the relevant ranks", rob, 2.611); check("its fifth", rob / 5, 0.522)
+    # the four-query MAP and GMAP example
+    A4 = [0.40, 0.40, 0.40, 0.02]; B4 = [0.38, 0.38, 0.38, 0.20]
+    gm = lambda xs: math.exp(sum(math.log(x) for x in xs) / len(xs))
+    check("System A MAP", sum(A4) / 4, 0.305); check("System A GMAP", gm(A4), 0.189)
+    check("System B MAP", sum(B4) / 4, 0.335); check("System B GMAP", gm(B4), 0.324)
+    check("MAP prefers B by", sum(B4) / 4 - sum(A4) / 4, 0.030); check("GMAP prefers B by", gm(B4) - gm(A4), 0.135)
+    # Problem 4: the product under the square root
+    check("Problem 4: 0.522 x 0.425", ap_list(Q1, R1) * ap_list(Q2, R2), 0.2219, 5e-5)
+    # Problem 1 (adapted from Exercise 8.8, new rankings): R = 5
+    S1 = [1 if c == 'R' else 0 for c in "RRNNNNNNNRRR"]
+    S2 = [1 if c == 'R' else 0 for c in "NNRRRRRNNNNN"]
+    sum1 = sum(p for (k, h, p, rc), r in zip(pr_points(S1, 5), S1) if r)
+    sum2 = sum(p for (k, h, p, rc), r in zip(pr_points(S2, 5), S2) if r)
+    check("Problem 1 sum, system 1", sum1, 3.0803, 5e-5); check("Problem 1 sum, system 2", sum2, 2.8143, 5e-5)
+    check("Problem 1 AP system 1", ap_list(S1, 5), 0.616)
+    check("Problem 1 AP system 2", ap_list(S2, 5), 0.563)
+    check("Problem 1 R-precision system 1", r_precision(S1, 5), 0.4, 1e-12)
+    check("Problem 1 R-precision system 2", r_precision(S2, 5), 0.6, 1e-12)
+    assert sum(S1) / 12 == sum(S2) / 12 == 5 / 12
+    check("Problem 1: first two of system 1 contribute", (1 + 1) / 5, 0.400)
+    check("Problem 1: last three of system 1 contribute", (3 / 10 + 4 / 11 + 5 / 12) / 5, 0.216)
+    assert 0.400 > 2 / 3 * ap_list(S2, 5)                           # "more than two thirds"
+    # Problem 2 (adapted from Exercise 8.9 (e)-(h), new ranking): relevant at 1, 3, 4, 8, 15; R = 7; N = 5,000
+    P2 = [0] * 15
+    for k in (1, 3, 4, 8, 15):
+        P2[k - 1] = 1
+    e = ap_list(P2, 7)
+    f = ap_list(P2 + [1, 1], 7)
+    g = ap_list(P2 + [0] * (5000 - 17) + [1, 1], 7)
+    check("Problem 2a sum", e * 7, 3.2500, 5e-5); check("Problem 2a AP", e, 0.4643, 5e-5)
+    check("Problem 2b term at rank 16", 6 / 16, 0.3750, 5e-5); check("Problem 2b term at rank 17", 7 / 17, 0.4118, 5e-5)
+    check("Problem 2b sum", f * 7, 4.0368, 5e-5); check("Problem 2b largest AP", f, 0.5767, 5e-5)
+    check("Problem 2c term at rank 4,999", 6 / 4999, 0.0012, 5e-5); check("Problem 2c term at rank 5,000", 7 / 5000, 0.0014, 5e-5)
+    check("Problem 2c the two terms", 6 / 4999 + 7 / 5000, 0.0026, 5e-5)
+    check("Problem 2c smallest AP", g, 0.4647, 5e-5)
+    check("Problem 2d largest error", f - e, 0.1124, 5e-5)
+    check("Problem 2d smallest error", g - e, 0.0004, 5e-5)
+    check("Problem 2d largest error relative to the reported value", (f - e) / e, 0.242)
     # a topic with no relevant documents; the geometric mean of the two worked queries
     a1, a2 = ap_list(Q1, R1), ap_list(Q2, R2)
     check("MAP, empty topic skipped", (a1 + a2) / 2, 0.474)
@@ -634,24 +857,32 @@ def reference_pass():
     check("AP, unjudged as nonrelevant", ap_list([r or 0 for r in part], R1), 0.522)
     check("AP if both unjudged documents are relevant (R = 7)", ap_list([1, 1, 1, 1, 0, 1, 0, 0, 1, 0], 7), 0.786)
     check("bpref of the second query, complete", bpref(Q2, R2), 0.222)
-    # Exercise 8.10
-    j1 = [0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
-    j2 = [0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1]
-    pa = sum(1 for a, b in zip(j1, j2) if a == b) / 12
-    p_pool = (sum(j1) + sum(j2)) / 24
+    # Problem 1 (adapted from an exercise of MRS §8.5.1, new judgments): two judges, ten documents, a system's set
+    j1 = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+    j2 = [1, 1, 1, 0, 0, 1, 0, 0, 0, 0]
+    pa = sum(1 for a, b in zip(j1, j2) if a == b) / 10
+    p1, p2 = sum(j1) / 10, sum(j2) / 10
+    pe_coh = p1 * p2 + (1 - p1) * (1 - p2)
+    p_pool = (sum(j1) + sum(j2)) / 20
     pe_pool = p_pool ** 2 + (1 - p_pool) ** 2
-    pe_coh = (sum(j1) / 12) * (sum(j2) / 12) + (1 - sum(j1) / 12) * (1 - sum(j2) / 12)
-    check("Ex 8.10 P(A)", pa, 0.333)
-    check("Ex 8.10 P(E) pooled", pe_pool, 0.5, 1e-12)
-    check("Ex 8.10 P(E) Cohen", pe_coh, 0.5, 1e-12)
-    check("Ex 8.10 kappa", (pa - pe_pool) / (1 - pe_pool), -0.333)
-    ret = {4, 5, 6, 7, 8}
-    both = {i + 1 for i in range(12) if j1[i] and j2[i]}
-    either = {i + 1 for i in range(12) if j1[i] or j2[i]}
-    for name, rel, wP, wR, wF in (("both", both, 0.2, 0.5, 0.286), ("either", either, 1.0, 0.5, 0.667)):
+    check("Problem 1 P(A)", pa, 0.7, 1e-12)
+    check("Problem 1 p1", p1, 0.5, 1e-12); check("Problem 1 p2", p2, 0.4, 1e-12)
+    check("Problem 1 Cohen P(E)", pe_coh, 0.5, 1e-12)
+    check("Problem 1 Cohen kappa", (pa - pe_coh) / (1 - pe_coh), 0.40, 5e-3)
+    check("Problem 1 pooled p", p_pool, 0.45, 1e-12)
+    check("Problem 1 pooled P(E)", pe_pool, 0.505, 1e-12)
+    check("Problem 1 pooled kappa", (pa - pe_pool) / (1 - pe_pool), 0.394)
+    ret = {2, 3, 5, 6, 8}
+    both = {i + 1 for i in range(10) if j1[i] and j2[i]}
+    either = {i + 1 for i in range(10) if j1[i] or j2[i]}
+    assert both == {1, 2, 3} and either == {1, 2, 3, 4, 5, 6}
+    for name, rel, wP, wR, wF in (("strict", both, 0.4, 0.667, 0.5), ("lenient", either, 0.8, 0.667, 0.727)):
         tp = len(ret & rel)
         P, R = tp / len(ret), tp / len(rel)
-        check(f"Ex 8.10 {name}: P", P, wP); check(f"Ex 8.10 {name}: R", R, wR); check(f"Ex 8.10 {name}: F1", f_beta(P, R), wF)
+        check(f"Problem 1 {name}: P", P, wP); check(f"Problem 1 {name}: R", R, wR)
+        check(f"Problem 1 {name}: F1", f_beta(P, R), wF)
+    # judging everything: fifty million decisions at three seconds each
+    check("hours for 50 million judgments at 3 s", 50e6 * 3 / 3600, 41700, 50)
     # a pool of three runs: AP against the pool and against the full judgments
     runs = {"A": [3, 7, 12, 5, 9], "B": [7, 3, 15, 22, 5], "C": [12, 40, 3, 7, 18]}
     pool_docs = sorted(set(d for r in runs.values() for d in r))
@@ -717,10 +948,52 @@ def reference_pass():
     # five variants
     check("family-wise rate, five tests at 0.05", 1 - 0.95 ** 5, 0.226)
     check("Bonferroni level for five", 0.05 / 5, 0.01, 1e-12)
+    check("Sakai: ten systems, 45 pairs at 0.05", 1 - 0.95 ** 45, 0.90, 5e-3)
+    # the article's randomization_test with seed 0 (the code block, run as printed)
+    sig = (ROOT / 'app/content/library/significance-testing.md').read_text(encoding='utf-8')
+    code = re.search(r"```python\n(import random\n.*?)```", sig, re.S).group(1)
+    ns = {}
+    exec(code, ns)
+    check("the article's randomization_test, seed 0", ns['randomization_test'](A, B), 0.0146, 5e-5)
+    # why the shifted bootstrap's null distribution is narrower: the two spreads, ten-topic example
+    n = len(d)
+    sum_sq = sum(x * x for x in d)
+    scatter = sum((x - m) ** 2 for x in d)
+    check("sum of d_i^2", sum_sq, 0.0214, 5e-5)
+    check("scatter term", scatter, 0.00844, 5e-6)
+    check("extra term n * dbar^2", n * m * m, 0.01296, 5e-6)
+    assert abs(sum_sq - (scatter + n * m * m)) < 1e-12
+    check("extra term over scatter term", n * m * m / scatter, 1.54, 5e-3)
+    assert abs(n * m * m / scatter - n / (n - 1) * (m / s) ** 2) < 1e-12
+    check("dbar / s_d", m / s, 1.18, 5e-3)
+    check("s_d of the ten differences", s, 0.0306, 5e-5)
+    check("randomization null SD", math.sqrt(sum_sq) / n, 0.0146, 5e-5)
+    check("shifted bootstrap null SD", math.sqrt(scatter) / n, 0.0092, 5e-5)
+    # Cranfield stemming: dbar/s_d and the extra term (about 5% of the scatter term)
+    check("Cranfield dbar / s_d", DBAR / S_D, 0.22, 5e-3)
+    check("Cranfield extra term over scatter term", 225 / 224 * (DBAR / S_D) ** 2, 0.05, 5e-3)
+    # the edge of significance at ten and at fifty topics
+    def t_crit(df):
+        lo, hi = 1.0, 4.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if t_two_sided_p(mid, df, 20000) > 0.05 else (lo, mid)
+        return (lo + hi) / 2
+    tc9, tc49 = t_crit(9), t_crit(49)
+    check("critical t, 9 df", tc9, 2.262); check("critical t, 49 df", tc49, 2.010)
+    check("dbar/s_d at the edge, ten topics", tc9 / math.sqrt(10), 0.72, 5e-3)
+    check("dbar/s_d at the edge, fifty topics", tc49 / math.sqrt(50), 0.28, 5e-3)
+    check("extra term at the edge, ten topics", tc9 ** 2 / 9, 0.57, 5e-3)
+    check("extra term at the edge, fifty topics", tc49 ** 2 / 49, 0.08, 5e-3)
+    # "Pairing shrinks the scatter": AP's standard deviation across queries is 0.24 with the stemmer and 0.23 without
+    check("standard deviation of AP, stemmed", SD_STEM, 0.24, 5e-3)
+    check("standard deviation of AP, unstemmed", SD_NOSTEM, 0.23, 5e-3)
+    assert 9 <= SD_NOSTEM / DBAR and SD_STEM / DBAR <= 11
     # ---- the significance article's own text: every number of its worked problems and of the passages
     # added in the reference pass is formatted from the computed value and must appear in the Markdown
-    sig = (ROOT / 'app/content/library/significance-testing.md').read_text(encoding='utf-8')
-    wp = sig.split('## Worked problems')[1].split('## What we have learned')[0]
+    closing = '\n## A test answers the question its statistic asks\n'
+    assert '\n## Worked problems\n' in sig and closing in sig, "the article's headings changed: update the split"
+    wp = sig.split('## Worked problems')[1].split(closing)[0]
 
     def stated(text, where, *strings):
         for st in strings:
@@ -772,6 +1045,15 @@ def reference_pass():
     print("  R = 4 textbook ", [r3(x) for x in tb], "mean", r3(sum(tb) / 11))
     print("  R = 4 trec_eval", [r3(x) for x in te], "mean", r3(sum(te) / 11))
     assert all(b >= a - 1e-12 for a, b in zip(tb, te))
+    # Problem 2: both rows, their means, 10.0's counts, where they differ; 9.0.8 equals the textbook
+    assert tb == [1, 1, 1, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.4, 0.4]
+    assert te == [1, 1, 1, 1, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.4]
+    check("Problem 2 textbook 11-point mean", sum(tb) / 11, 0.655)
+    check("Problem 2 trec_eval 10.0 11-point mean", sum(te) / 11, 0.709)
+    assert [math.floor(l * 4 + 0.5) for l in LEVELS] == [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4]
+    assert [LEVELS[i] for i in range(11) if tb[i] != te[i]] == [0.3, 0.8]
+    assert [int(l * 4 + 0.9) for l in LEVELS] == [math.ceil(round(l * 4, 9)) for l in LEVELS]
+    assert trec_eval_iprec_v9(Q4, 4, LEVELS) == tb
     # GMAP with trec_eval's floor when one topic scores zero
     aps = [ap_list(Q1, R1), ap_list(Q2, R2), 0.0]
     gmap = math.exp(sum(math.log(max(x, 1e-5)) for x in aps) / 3)
