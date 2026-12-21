@@ -1,4 +1,4 @@
-"""Figure for the inference-network-model article (/wiki/inference-network-model): the network for
+"""Figure for the inference-network-model article (/library/inference-network-model): the network for
 Cranfield query 185 with document 856 observed, and the beliefs propagated through it.
 
 Run with the system python:  python tools/figures/inference-network-model.py [png_dir]
