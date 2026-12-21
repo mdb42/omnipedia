@@ -1,4 +1,4 @@
-"""Numbers in /wiki/distributed-crawling: assigning hosts to crawler nodes. Standard library only.
+"""Numbers in the library page distributed-crawling: assigning hosts to crawler nodes. Standard library only.
 
   1. Modular hashing, hash(host) mod n: fraction of hosts that move when a node is added (4 -> 5)
      or removed (5 -> 4). Expected: 1 - 1/(n+1) for an addition, since h mod 4 = h mod 5 exactly
@@ -72,6 +72,7 @@ if __name__ == "__main__":
     print(f"  max load with 4 nodes: {max_load(m4, 4):.3f} of the even share")
 
     print("== 2. consistent hashing, 30 runs, median [IQR]")
+    chash = {}
     for v in (1, 100):
         mv, ld4, ldrm = [], [], []
         for seed in range(30):
@@ -82,6 +83,7 @@ if __name__ == "__main__":
             # every moved host must have moved to the new node
             assert all(a5[h] == "n5" for h in HOSTS if a4[h] != a5[h])
         print(f"  {v:3d} point(s) per node: 4 -> 5 moves {q(mv)} of hosts (ideal 0.200); busiest of 4 nodes {q(ld4)} x even share")
+        chash[v] = (mv, ld4)
 
     print("== 3. the ring in the figure (positions as fractions of the ring)")
     nodes = ["A", "B", "C", "D"]
@@ -158,7 +160,7 @@ if __name__ == "__main__":
     assert own == 9 and dropped == [5] and added == [1012] and ref_bytes == 4 and vb(1012 - 1004) == 1
     rebuilt = sorted([x for i, x in enumerate(proto) if i not in dropped] + added)
     assert rebuilt == other
-    print(f"  three bits a link (course text, section 20.4): 4e9 pages x 10 links x 3 bits = {4e9 * 10 * 3 / 8 / 1e9:.0f} GB, against 320 GB")
+    print(f"  three bits a link (Manning et al. 2008, section 20.4): 4e9 pages x 10 links x 3 bits = {4e9 * 10 * 3 / 8 / 1e9:.0f} GB, against 320 GB")
     assert 4e9 * 10 * 3 / 8 / 1e9 == 15 and 4e9 * 10 * 8 / 1e9 == 320
 
     # --- worked problem: gap-encode another list
@@ -168,7 +170,7 @@ if __name__ == "__main__":
     assert gp2 == [4998, 3, 1, 1, 37, 260, 3700, 61000] and [vb(g) for g in gp2] == [2, 1, 1, 1, 1, 2, 2, 3]
     assert sum(vb(g) for g in gp2) == 13
 
-    # --- Exercise 20.5: rows that each refer to the row before; decoding row n follows n - 1 references
+    # --- Manning, Raghavan and Schutze (2008), Exercise 20.5: rows that each refer to the row before; decoding row n follows n - 1 references
     rows = {1: ("fresh", [1])}
     for i in range(2, 9):
         rows[i] = ("ref", 1, [i])                    # the same as the row at offset 1, with i added
@@ -182,5 +184,36 @@ if __name__ == "__main__":
         lst_i, d = decode(i)
         assert lst_i == list(range(1, i + 1)) and d == i - 1
     print("  chain of references: decoding row n takes n - 1 levels of indirection (checked for n = 1, 2, 5, 8)")
-    # Exercise 20.4: three bits name eight values; seven offsets plus one value for "no prototype"
+    # Manning, Raghavan and Schutze (2008), Exercise 20.4: three bits name eight values; seven offsets plus one value for "no prototype"
     assert 2 ** 3 == 7 + 1
+
+    # ------------------------------------------------------------------------------------------
+    # Asserts for every printed number the page uses (December 2026). They print nothing.
+    def r3(x):
+        return round(x, 3)
+    def qs3(xs):
+        a, _, c = statistics.quantiles(xs, n=4, method='inclusive')
+        return r3(statistics.median(xs)), r3(a), r3(c)
+    # section 1: modular hashing
+    assert r3(moved(m10, m11)) == 0.908
+    assert r3(max_load(m4, 4)) == 1.005
+    # section 2: consistent hashing, 30 seeded placements (page rounds loads to two places)
+    mv1, ld1 = chash[1]
+    mv100, ld100 = chash[100]
+    assert qs3(mv1) == (0.182, 0.066, 0.327)
+    assert qs3(mv100) == (0.204, 0.187, 0.212)
+    assert qs3(ld1) == (2.096, 1.878, 2.841)
+    assert tuple(round(x, 2) for x in [statistics.median(ld1)] + statistics.quantiles(ld1, n=4, method='inclusive')[::2]) == (2.10, 1.88, 2.84)
+    assert qs3(ld100) == (1.079, 1.062, 1.112)
+    assert tuple(round(x, 2) for x in [statistics.median(ld100)] + statistics.quantiles(ld100, n=4, method='inclusive')[::2]) == (1.08, 1.06, 1.11)
+    # reference pass: mean arc at the printed precision
+    assert round(statistics.mean(shares), 4) == 0.1999
+    # section 3: the ring in the figure
+    assert [h for h in FIGURE_HOSTS if a[h] != a5[h]] == ["cnn.com", "unc.edu"]
+    assert all(a5[h] == "E" for h in ["cnn.com", "unc.edu"]) and a["cnn.com"] == a["unc.edu"] == "C"
+    owned = {n: sum(a[h] == n for h in FIGURE_HOSTS) for n in "ABCD"}
+    assert owned["A"] == 0 and owned["D"] == 5
+    assert sum(am4[h] != am5[h] for h in FIGURE_HOSTS) == 10 and len(FIGURE_HOSTS) == 12
+    # section 5: seven random links among 4 billion, 30 seeded draws
+    sq = statistics.quantiles(sizes, n=4, method='inclusive')
+    assert statistics.median(sizes) == 32 and (sq[0], sq[2]) == (32, 33) and (min(sizes), max(sizes)) == (30, 34)
