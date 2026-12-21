@@ -1,6 +1,6 @@
 """Numbers for the rank-fusion article.
 
-Fuses three rankers the unit already has, each run on all 225 Cranfield queries with the text
+Fuses three rankers of the Cranfield experiments (cranexp.py, lm_example.py), each run on all 225 Cranfield queries with the text
 analysis of cranexp.py and cut at 1,000 documents:
 
     BM25      cranexp.bm25, k1 = 1.2, b = 0.75
@@ -8,7 +8,7 @@ analysis of cranexp.py and cut at 1,000 documents:
     TF-IDF    cranexp.tfidf, lnc.ltc with cosine normalization (the vector space run)
 
 Each ranker is re-scored here so that the scores are available, and the ranking from those
-scores is asserted equal to the ranking the unit's own function returns.
+scores is asserted equal to the ranking the ranker's own function returns.
 
 Fusion methods: CombSUM and CombMNZ (Fox and Shaw 1994) on raw scores and on scores normalized
 to [0, 1] by each run's minimum and maximum (Lee 1997); the Borda count; reciprocal rank fusion
@@ -81,7 +81,7 @@ def borda(runs):
 
 
 def order(scores):
-    """Rank by decreasing fused score; ties by document number (as everywhere in the unit)."""
+    """Rank by decreasing fused score; ties by document number (as in the other Cranfield scripts)."""
     return [d for d, _ in sorted(scores.items(), key=lambda x: (-x[1], int(x[0]) if str(x[0]).isdigit() else str(x[0])))]
 
 
@@ -209,8 +209,9 @@ def cranfield():
 
     INPUTS = [('BM25', s_bm25, bm25), ('QL', s_ql, lambda q: ql_dirichlet(q, MU)), ('TF-IDF', s_tfidf, tfidf)]
     qids = sorted(queries, key=int)
+    assert len(qids) == 225
 
-    print('\n3. Cranfield: inputs (each cut at 1,000 documents), re-scored and checked against the unit\'s rankers')
+    print('\n3. Cranfield: inputs (each cut at 1,000 documents), re-scored and checked against the original rankers')
     scores, runs = {}, {}
     for name, sfn, rfn in INPUTS:
         scores[name], runs[name] = {}, {}
@@ -285,7 +286,7 @@ def cranfield():
         ov[(a, b)] = (2 * cr / (r1 + r2), 2 * cn / (n1 + n2))
         print(f'      {a:6s} and {b:6s}: relevant overlap {ov[(a, b)][0]:.3f}, nonrelevant overlap {ov[(a, b)][1]:.3f}')
 
-    # query 185, the unit's running example
+    # query 185, the running example of the Cranfield pages
     q = '185'
     rel = sorted((d for d, g in qrels[q].items() if g > 0), key=int)
     print(f'\n   query 185: ranks of the {len(rel)} relevant abstracts, and average precision')
