@@ -1,7 +1,9 @@
 """Mutual information and chi-square worked cell by cell for two terms of the Reuters category grain.
 
-The counts are the training-set contingency tables printed by reuters_more.py (section 4).
-Prints every intermediate value shown in the feature selection article.  Run: python fs_worked.py
+The grain counts are the training-set contingency tables printed by reuters_more.py (section 4); the worked
+problems add the textbook's export/poultry example and four terms of the Reuters category coffee, which are recounted
+from the corpus. Prints and asserts every number the feature selection page takes from it.
+Run: python fs_worked.py   (set NLTK_DATA_DIR if the Reuters data is elsewhere)
 """
 import math
 
@@ -126,25 +128,46 @@ assert close(chi2_direct(0, 7336, 433, 0), N, 1e-9) and close(mi(0, 7336, 433, 0
 assert close(chi2_direct(*WHEAT) / N, 0.47, 5e-3)
 print(f"perfect predictor of grain: MI {mi(*perfect):.3f} bits, chi2 {chi2_direct(*perfect):.0f}; wheat reaches {mi(*WHEAT) / Hg:.2f} and {chi2_direct(*WHEAT) / N:.2f} of them")
 
-# Problem 1 (Exercise 13.5): coffee, four terms.  Columns as printed in the text: N00, N01, N10, N11.
-COFFEE = {"brazil": (98012, 102, 1835, 51), "council": (96322, 133, 3525, 20),
-          "producers": (98524, 119, 1118, 34), "roasted": (99824, 143, 23, 10)}
-assert [sum(v) for v in COFFEE.values()] == [100000, 100000, 99795, 100000]
-assert all(v[1] + v[3] == 153 for v in COFFEE.values())
+# Problem 1, adapted from Manning, Raghavan and Schuetze (2008), Exercise 13.5, with new data: four stems and the
+# Reuters-21578 category coffee in the training stories.  The page also notes that the exercise's own table has a row
+# (producers) summing to 99,795 rather than 100,000; columns there are N00, N01, N10, N11.
+TEXTBOOK_COFFEE = {"brazil": (98012, 102, 1835, 51), "council": (96322, 133, 3525, 20),
+                   "producers": (98524, 119, 1118, 34), "roasted": (99824, 143, 23, 10)}
+assert [sum(v) for v in TEXTBOOK_COFFEE.values()] == [100000, 100000, 99795, 100000]
+
+# Reuters-21578 coffee counts, (N11, N10, N01, N00), and collection frequency (tokens in coffee stories).
+COFFEE = {"brazil": (46, 122, 65, 7536), "council": (22, 146, 89, 7512),
+          "produc": (61, 523, 50, 7135), "dauster": (15, 0, 96, 7658)}
+CF = {"brazil": 158, "council": 32, "produc": 216, "dauster": 41}
+# Recount from the corpus (same text processing as reuters_nb.py), so the hardcoded tables cannot drift.
+from reuters_nb import labels, tokens, train_ids  # noqa: E402
+assert len(train_ids) == N
+in_coffee = [f for f in train_ids if "coffee" in labels[f]]
+assert len(in_coffee) == 111
+for term, t in COFFEE.items():
+    n11 = sum(term in tokens[f] for f in in_coffee)
+    n1_ = sum(term in tokens[f] for f in train_ids)
+    assert (n11, n1_ - n11, 111 - n11, N - n1_ - 111 + n11) == t, (term, t)
+    assert sum(tokens[f].count(term) for f in in_coffee) == CF[term], term
+    assert sum(t) == N and t[0] + t[2] == 111
+fmt = lambda x, d: f"{x:.{d}f}"
+want = {"brazil": ("2.40", "821.2", "0.02023"), "council": ("2.40", "165.9", "0.00599"),
+        "produc": ("8.34", "364.5", "0.01635"), "dauster": ("0.21", "1036.9", "0.01203")}
 score = {}
-for name, (o00, o01, o10, o11) in list(COFFEE.items()) + [("producers*", (98729, 119, 1118, 34))]:
-    t = (o11, o10, o01, o00)
-    score[name] = (chi2_direct(*t), mi(*t), o11, cells(*t)[1][0][4])
-    print(f"  coffee {name:10s} E11 {score[name][3]:.2f} chi2 {score[name][0]:.1f} MI {score[name][1]:.6f} N11 {o11}")
-want = {"brazil": (818.9, 0.001554, 51, 2.89), "council": (40.7, 0.000177, 20, 5.42), "producers": (596.1, 0.001048, 34, 1.77),
-        "producers*": (597.4, 0.001047, 34, 1.76), "roasted": (1964.3, 0.000648, 10, 0.05)}
-for k, wv in want.items():
-    assert all(close(a, b, tol) for a, b, tol in zip(score[k], wv, (0.05, 5e-7, 0.5, 0.005))), (k, score[k])
-for variant in ("producers", "producers*"):
-    names = ["brazil", "council", variant, "roasted"]
-    top2 = lambda i: sorted(sorted(names, key=lambda k: -score[k][i])[:2])
-    assert top2(0) == ["brazil", "roasted"] and top2(1) == ["brazil", variant] and top2(2) == ["brazil", variant]
-assert COFFEE["roasted"][2] + COFFEE["roasted"][3] == 33 and close(100000 * (51 * 98012 - 1835 * 102) ** 2 / (153 * 1886 * 99847 * 98114), 818.9, 0.05)
+for term, t in COFFEE.items():
+    e11, x2, m = cells(*t)[1][0][4], chi2_direct(*t), mi(*t)
+    score[term] = (x2, m, t[0], CF[term])
+    print(f"  coffee {term:8s} N11 {t[0]} N10 {t[1]} N01 {t[2]} N00 {t[3]}  E11 {e11:.4f} chi2 {x2:.3f} MI {m:.7f} cf {CF[term]}")
+    assert (fmt(e11, 2), fmt(x2, 1), fmt(m, 5)) == want[term], (term, e11, x2, m)
+    assert close(chi2(*t), x2, 1e-9 * x2)
+D = 46 * 7536 - 122 * 65
+assert D == 338726 and (111, 168, 7658, 7601) == (46 + 65, 46 + 122, 122 + 7536, 65 + 7536)
+assert fmt(N * D ** 2 / (111 * 168 * 7658 * 7601), 1) == "821.2"
+top2 = lambda i: sorted(sorted(COFFEE, key=lambda k: -score[k][i])[:2])
+assert top2(0) == ["brazil", "dauster"] and top2(1) == ["brazil", "produc"]
+assert top2(2) == ["brazil", "produc"] and top2(3) == ["brazil", "produc"]
+assert COFFEE["dauster"][2] == 96   # coffee stories without dauster
+print(f"  coffee: D(brazil) {D}; top two by chi2 {top2(0)}, MI {top2(1)}, N11 {top2(2)}, cf {top2(3)}")
 
 # Problem 3 (Exercise 13.13): information gain for wheat
 h1, h0 = H(227 / 243), H(206 / 7526)
