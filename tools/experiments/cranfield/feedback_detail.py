@@ -142,10 +142,15 @@ def modify(q, relD, nonD, kind, beta=0.75, gamma=0.15):
     return vec_rank(new)
 
 
+RESULTS = {}
+
+
 def compare(name, a, b):
     w = sum(1 for x, y in zip(a, b) if y > x + 1e-12)
     l = sum(1 for x, y in zip(a, b) if y < x - 1e-12)
-    print(f"{name:44s} residual MAP {mean(a):.3f} -> {mean(b):.3f}  improved {w} harmed {l}  p {randtest(a, b):.4f}")
+    p = randtest(a, b)
+    print(f"{name:44s} residual MAP {mean(a):.3f} -> {mean(b):.3f}  improved {w} harmed {l}  p {p:.4f}")
+    RESULTS[name] = (round(mean(a), 3), round(mean(b), 3), w, l, p)
 
 
 def experiments():
@@ -188,6 +193,34 @@ def experiments():
     for n in (10, 20):
         compare(f"BM25 -> RSJ reweighting + {n} offer-weight terms", b0, bx[n])
     compare(f"  (expansion over reweighting alone, 10 terms)", b1, bx[10])
+
+    # the page's two Cranfield tables (residual MAP before, after, improved, harmed; p)
+    expected = {
+        "TF-IDF -> Rocchio beta 0.75 gamma 0.15": (0.114, 0.258, 151, 45),
+        "TF-IDF -> Rocchio beta 0.75 gamma 0 (positive only)": (0.114, 0.258, 144, 22),
+        "TF-IDF -> Rocchio beta 0.5 gamma 0.5": (0.114, 0.236, 152, 44),
+        "TF-IDF -> Ide regular": (0.114, 0.158, 84, 112),
+        "TF-IDF -> Ide dec-hi": (0.114, 0.247, 131, 66),
+        "BM25 -> RSJ reweighting": (0.115, 0.157, 133, 59),
+        "BM25 -> RSJ reweighting + 10 offer-weight terms": (0.115, 0.204, 128, 67),
+        "BM25 -> RSJ reweighting + 20 offer-weight terms": (0.115, 0.216, 124, 72),
+    }
+    for name, exp in expected.items():
+        assert RESULTS[name][:4] == exp, (name, RESULTS[name])
+        assert RESULTS[name][4] < 0.01
+    for name in ("TF-IDF -> Rocchio beta 0.75 gamma 0.15", "BM25 -> RSJ reweighting"):
+        assert RESULTS[name][4] == 1 / 20001      # the smallest p the 20,000-assignment test can give
+    assert RESULTS["  (expansion over reweighting alone, 10 terms)"][:2] == (0.157, 0.204)
+    assert round(RESULTS["  (expansion over reweighting alone, 10 terms)"][4], 3) == 0.001
+    # gamma = 0: queries neither improved nor harmed
+    assert len(qids) - 144 - 22 == 59
+    # TF-IDF top 10: queries with no relevant document, and precision at 10
+    zero = sum(1 for q in qids if not any(qrels[q].get(d, 0) > 0 for d in tfidf(queries[q])[:K]))
+    nrel = mean([sum(1 for d in tfidf(queries[q])[:K] if qrels[q].get(d, 0) > 0) for q in qids])
+    print(f"TF-IDF top 10: {zero} queries with no relevant document; mean relevant {nrel:.2f}, "
+          f"nonrelevant {K - nrel:.2f}; precision at 10 {nrel / K:.3f}")
+    assert zero == 34 and round(nrel / K, 3) == 0.228 and round(nrel, 1) == 2.3 and round(K - nrel, 1) == 7.7
+    print("table asserts: ok")
     out = Path(__file__).resolve().parent / "data"
     out.mkdir(exist_ok=True)
     (out / "feedback.json").write_text(json.dumps({
@@ -251,6 +284,14 @@ if __name__ == "__main__":
     for o, t, s, n, w in cands[:10]:
         print(f"     {t:10s} s c_t / S = {o / S:.3f}   c_t (p_t - u_t) = {w * (s / S - (n - s) / (N - S)):.3f}")
     assert top_offer == ["km", "perige", "orbit", "satellit", "upper", "densiti", "chang", "200", "air", "determin"]
+    # the offer-weight table: offer weight and c_t, rounded as the page prints them
+    assert [(round(o, 3), round(w, 3), s_, n) for o, t, s_, n, w in cands[:10]] == [
+        (21.505, 7.168, 3, 10), (21.505, 7.168, 3, 10), (19.512, 6.504, 3, 17), (17.349, 5.783, 3, 32),
+        (16.53, 5.51, 3, 41), (14.031, 4.677, 3, 88), (12.948, 4.316, 3, 122), (12.09, 6.045, 2, 7),
+        (11.545, 3.848, 3, 184), (9.775, 3.258, 3, 299)]
+    selv = {t: v for v, t in sel}
+    print(f"   selection value of h: {selv['h']:.3f}")
+    assert [round(selv[t], 3) for t in ("km", "200", "chang", "determin", "h")] == [7.133, 4.008, 3.948, 2.568, 3.115]
     print("   same ten terms:", set(top_offer) == set(top_sel), " same order:", top_offer == top_sel)
 
     print("\nWorked problems")
@@ -264,7 +305,7 @@ if __name__ == "__main__":
     apb = sum((i + 1) / r for i, r in enumerate(rb)) / len(rb)
     apa = sum((i + 1) / r for i, r in enumerate(ra)) / len(ra)
     print(f"residual ranks before {rb} AP {apb:.4f}; after {ra} AP {apa:.4f}; residual collection {N - len(seen)}")
-    assert rb == [10, 19, 25, 200] and ra == [1, 23, 29, 119]
+    assert rb == [10, 19, 25, 200] and ra == [1, 23, 29, 119] and N - len(seen) == 1390
     assert close(apb, 0.0863, 5e-5) and close(apa, 0.3060, 5e-5)
     assert close(apb, ap(b, jq), 1e-12) and close(apa, ap(a, jq), 1e-12)
     # a document's score before and after: 621, the one that rises to rank 1
@@ -299,3 +340,21 @@ if __name__ == "__main__":
     assert close(ap_at(3), 0.139) and close((ap_at(1) + ap_at(2) + ap_at(3)) / 3, 0.209)
     assert top_sel == ["km", "perige", "orbit", "satellit", "upper", "densiti", "200", "chang", "air", "h"]
     assert close(sum(w0[t] for t in ("height", "scale")), 6.945) and close(sum(w1[t] for t in ("height", "scale")), 10.988)
+
+    # query 185: reweighting leaves the three unseen relevant abstracts where they were
+    q = "185"
+    r0 = bim(queries[q])
+    rel = [d for d in r0[:K] if qrels[q].get(d, 0) > 0]
+    seen = set(r0[:K])
+    w0 = {t: rsj(0, 0, df[t]) for t in set(queries[q]) if t in postings}
+    w1 = rsj_weights(set(queries[q]), rel)
+    b, a = residual(score_binary(w0), seen), residual(score_binary(w1), seen)
+    jq = rq(q, seen)
+    rb = sorted(b.index(d) + 1 for d, g in jq.items() if g > 0)
+    ra = sorted(a.index(d) + 1 for d, g in jq.items() if g > 0)
+    svals = {t: sum(1 for d in rel if d in postings[t]) for t in w1}
+    print(f"query 185: S {len(rel)}, s {svals}; residual ranks {rb} -> {ra}; AP {ap(b, jq):.3f} -> {ap(a, jq):.3f}")
+    assert len(rel) == 6 and sum(1 for g in qrels[q].values() if g > 0) == 9
+    assert svals == {"panel": 6, "flutter": 6, "experiment": 5, "studi": 2}
+    assert rb == ra == [1, 6, 8] and round(ap(b, jq), 3) == round(ap(a, jq), 3) == 0.569
+    print("reference asserts: ok")

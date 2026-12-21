@@ -1,4 +1,4 @@
-"""The two-term example of the relevance-feedback article: Rocchio and Ide's two variants in a
+"""The two-term example of the library page Relevance Feedback: Rocchio and Ide's two variants in a
 plane whose axes are the weights of *rocket* and *nozzle*. Prints every intermediate vector, the
 angle of each revised query, and the cosine ranking of two unseen documents. The same numbers
 are computed by app/static/wiki/demos/rocchio-plane.js and drawn by tools/figures/relevance-feedback.py.
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     assert close(unit(mr)[0], 0.4258, 5e-5) and close(unit(mr)[1], 0.9048, 5e-5)
     assert close(unit(mn)[0], 0.9981, 5e-5) and close(unit(mn)[1], 0.0624, 5e-5)
 
-    # the course text's objective: average COSINE, i.e. the same J with every document scaled to length 1
+    # Manning, Raghavan and Schütze's objective (eq. 9.1): average COSINE, i.e. the same J with every document scaled to length 1
     ur = centroid([unit(d) for d in REL.values()])
     un = centroid([unit(d) for d in NON.values()])
     d3 = (ur[0] - un[0], ur[1] - un[1])
@@ -119,6 +119,27 @@ if __name__ == "__main__":
     assert close(d3[0], -0.5885, 5e-5) and close(d3[1], 0.8329, 5e-5) and close(angle(d3), 125.2, 0.05)
     assert close(math.hypot(*d3), 1.020) and close(objc(rocchio()), -0.127)
     assert [round(math.hypot(*v), 3) for v in (REL["R1"], REL["R2"], NON["N1"], NON["N2"])] == [1.0, 0.922, 0.906, 0.7]
+    # the plane numbers the page prints: cosines with q0, the revised queries, their angles and the U1/U2 order
+    c0 = {k: cos(Q0, v) for k, v in {**REL, **NON, **UNSEEN}.items()}
+    assert [round(c0[k], 3) for k in ("R1", "R2", "N1", "N2", "U1", "U2")] == [0.6, 0.217, 0.994, 1.0, 0.141, 0.936]
+    assert close(angle(rocchio()), 28.1, 0.05) and close(angle(rocchio(gamma=0)), 26.1, 0.05)
+    assert close(rocchio(gamma=0)[0], 1.30, 1e-12) and close(rocchio(gamma=0)[1], 0.6375, 1e-12)
+    assert close(rocchio(1, 0.5, 0.5)[0], 0.80, 1e-12) and close(rocchio(1, 0.5, 0.5)[1], 0.40, 1e-12)
+    assert close(angle(rocchio(1, 0.5, 0.5)), 26.6, 0.05)
+    assert close(cos(rocchio(), UNSEEN["U1"]), 0.591) and close(cos(rocchio(), UNSEEN["U2"]), 0.991)
+    assert cos(rocchio(), UNSEEN["U2"]) > cos(rocchio(), UNSEEN["U1"])
+    qr, qh = ide_regular(), ide_dec_hi()
+    assert close(qr[0], 0.2, 1e-12) and close(qr[1], 1.6, 1e-12) and close(angle(qr), 82.9, 0.05)
+    assert top_nonrelevant() == "N2"
+    assert close(qh[0], 1.1, 1e-12) and close(qh[1], 1.7, 1e-12) and close(angle(qh), 57.1, 0.05)
+    for q in (qr, qh):
+        assert cos(q, UNSEEN["U1"]) > cos(q, UNSEEN["U2"])
+    # Problem 4's last sentence: beta = 2 with Rocchio's gamma leaves U2 ahead; Ide dec-hi (beta 2, N2 at full strength) does not
+    q2 = rocchio(1, 2, 0.15)
+    assert cos(q2, UNSEEN["U2"]) > cos(q2, UNSEEN["U1"])
+    qh2 = add(add(Q0, mr, 2), NON["N2"], -1)
+    assert close(qh2[0], qh[0], 1e-12) and close(qh2[1], qh[1], 1e-12)
+    print("plane asserts: ok")
 
     print("\nWorked problems")
     from collections import Counter
@@ -133,25 +154,25 @@ if __name__ == "__main__":
             out[t] = v
         return out
 
-    # 1. the course text's exercise on "cheap CDs cheap DVDs extremely cheap CDs"
-    q0 = Counter("cheap cds cheap dvds extremely cheap cds".split())
-    d1 = Counter("cds cheap software cheap cds".split())
-    d2 = Counter("cheap thrills dvds".split())
+    # 1. adapted from Manning, Raghavan and Schütze (2008), Exercise 9.5, with new data
+    q0 = Counter("cheap flights cheap hotels discount flights".split())
+    d1 = Counter("cheap paris flights cheap flights".split())
+    d2 = Counter("luxury hotels paris".split())
     raw = rocchio_terms(q0, [d1], [d2], 1, 0.75, 0.25)
     print("1.", {t: round(v, 2) for t, v in raw.items()})
-    assert raw == {"cds": 3.5, "cheap": 4.25, "dvds": 0.75, "extremely": 1.0, "software": 0.75, "thrills": -0.25}
-    assert {t: max(v, 0) for t, v in raw.items()}["thrills"] == 0
+    assert raw == {"cheap": 3.5, "discount": 1.0, "flights": 3.5, "hotels": 0.75, "luxury": -0.25, "paris": 0.5}
+    assert {t: max(v, 0) for t, v in raw.items()}["luxury"] == 0
 
-    # 2. the course text's exercise on the titles returned for "banana slug"
-    q0 = Counter("banana slug".split())
-    t1 = Counter("banana slug ariolimax columbianus".split())
-    t2 = Counter("santa cruz mountains banana slug".split())
-    t3 = Counter("santa cruz campus mascot".split())
+    # 2. adapted from Exercise 9.6, with new data
+    q0 = Counter("jaguar speed".split())
+    t1 = Counter("jaguar top speed cat".split())
+    t2 = Counter("jaguar cat rainforest habitat".split())
+    t3 = Counter("jaguar car top speed".split())
     raw = rocchio_terms(q0, [t1, t2], [t3], 1, 1, 1)
     print("2. before clipping", raw)
     print("   after clipping ", {t: max(v, 0) for t, v in raw.items()})
-    assert raw == {"ariolimax": 0.5, "banana": 2.0, "campus": -1.0, "columbianus": 0.5, "cruz": -0.5,
-                   "mascot": -1.0, "mountains": 0.5, "santa": -0.5, "slug": 2.0}
+    assert raw == {"car": -1.0, "cat": 1.0, "habitat": 0.5, "jaguar": 1.0, "rainforest": 0.5, "speed": 0.5, "top": -0.5}
+    assert {t for t, v in raw.items() if v < 0} == {"car", "top"}
 
     # 3. a revised query that is farther from the relevant centroid than the original was
     #    (alpha = 1, beta = 0.1, gamma = 0.5; relevant R1 and R2; one judged nonrelevant document at U1's position)
@@ -181,5 +202,7 @@ if __name__ == "__main__":
         print(f"   beta {b_}: q ({q[0]:.3f}, {q[1]:.4f}), cos U1 {cos(q, UNSEEN['U1']):.4f}, cos U2 {cos(q, UNSEEN['U2']):.4f}")
     assert cos(rocchio(1, 3.0, 0.15), UNSEEN["U1"]) < cos(rocchio(1, 3.0, 0.15), UNSEEN["U2"])
     assert cos(rocchio(1, 3.2, 0.15), UNSEEN["U1"]) > cos(rocchio(1, 3.2, 0.15), UNSEEN["U2"])
+    assert [round(cos(rocchio(1, b_, 0.15), UNSEEN[k]), 4) for b_ in (3.0, 3.2) for k in ("U1", "U2")] == [0.8558, 0.8646, 0.8625, 0.8579]
+    assert [round(x, 4) for x in u1 + u2] == [0.1414, 0.9899, 0.9363, 0.3511]
     qd = rocchio()
     assert close(qd[0], 1.18, 1e-12) and close(qd[1], 0.63, 1e-12)
