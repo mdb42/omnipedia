@@ -27,3 +27,4 @@ The worked examples of the articles need no running site (standard library only,
     python freshness_math.py       # crawl-freshness: freshness and age, simulation (30 seeds), allocation of visits (numpy, scipy)
     python deepweb_examples.py     # deep-web: query templates and submissions for the form-surfacing example
     python monitor_schedule.py     # monitoring-websites: the check-interval table, with simulated delays (30 seeds)
+    python monitor_test.py         # monitoring-websites: monitor.py against a test server on 127.0.0.1 (five runs, script-filled and whitespace cases; requests, beautifulsoup4)
