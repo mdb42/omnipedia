@@ -76,6 +76,16 @@ def test_robots():
                  f'/bibliography/{work}.bib']:
         assert not allowed(rules, path), path
     print('robots.txt:', len(rules), 'rules; allowed and disallowed paths as intended')
+    # Python's own parser (no wildcards, prefix matching) must not block the work pages either
+    from urllib.robotparser import RobotFileParser
+    rp = RobotFileParser()
+    rp.parse(text.splitlines())
+    for path in ['/', article, '/library', '/bibliography', f'/bibliography/{work}']:
+        assert rp.can_fetch('test-agent', SITE + path), ('urllib.robotparser blocks', path)
+    for path in ['/search?q=bm25', '/api/search?q=x', '/bibliography.bib', '/bibliography?q=manning',
+                 '/bibliography?page=2', '/bibliography?type=book&sort=cited', '/bibliography?year=2008',
+                 '/bibliography?sort=year&page=3']:
+        assert not rp.can_fetch('test-agent', SITE + path), ('urllib.robotparser allows', path)
 
 
 def test_sitemap():
