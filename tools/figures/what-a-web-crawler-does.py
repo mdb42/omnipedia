@@ -30,7 +30,7 @@ def graph():
     hostcol = {'uni.edu': C.series[0], 'lib.org': C.series[2], 'cal.org': C.series[1]}
     # layout: one row per depth, top to bottom; x positions chosen by hand
     pos = {'uni.edu/': (5.35, 0), 'uni.edu/courses': (2.6, 1), 'uni.edu/news': (5.35, 1), 'lib.org/': (8.1, 1),
-           'uni.edu/csc790': (2.6, 2), 'cal.org/?m=1': (5.35, 2), 'lib.org/catalog': (8.1, 2),
+           'uni.edu/seminar': (2.6, 2), 'cal.org/?m=1': (5.35, 2), 'lib.org/catalog': (8.1, 2),
            'cal.org/?m=2': (5.35, 3), 'cal.org/?m=3': (5.35, 4), 'cal.org/?m=4': (5.35, 5)}
     for u in refused:
         pos[u] = (8.1, 5)

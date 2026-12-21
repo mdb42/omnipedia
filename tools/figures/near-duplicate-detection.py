@@ -1,4 +1,4 @@
-"""Figures for /wiki/near-duplicate-detection. Numbers from tools/experiments/crawling/nearduplicate_math.py.
+"""Figures for the library page near-duplicate-detection. Numbers from tools/experiments/crawling/nearduplicate_math.py.
 
 Run:  python tools/figures/near-duplicate-detection.py [png_dir]
 """

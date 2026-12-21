@@ -16,6 +16,12 @@ Then, from this directory:
 
 Only point sitecrawl.py or monitor.py at sites you run or are permitted to crawl.
 
+A crawl's numbers change with the site, so the pages report a dated run. `sitecrawl.py URL --save PATH --label "DATE COMMIT" --commit-root DIR`
+writes a JSON record of a run (every printed number, the fetched paths, the URLs refused by robots.txt, and the library
+slugs and bibliography work ids of the checkout DIR at that commit); `sitecrawl.py --check PATH` asserts every number the
+pages publish against such a record, with no network. `sitecrawl-2026-12-21.json` is the record of the crawl the pages
+report (commit a436370c, rerun on 127.0.0.1 on 21 December 2026; its time taken differs from the first run's 112.1 s).
+
 The worked examples of the articles need no running site (standard library only, unless noted):
 
     python crawl_trace.py          # what-a-web-crawler-does: breadth-first crawl of a six-page web with a spider trap

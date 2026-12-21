@@ -1,4 +1,4 @@
-"""Timeline for /wiki/crawler-politeness: the fetches of the frontier trace in
+"""Timeline for the library page crawler-politeness: the fetches of the frontier trace in
 tools/experiments/crawling/frontier_sim.py, one row per host, with the enforced wait after each
 fetch (10 x the fetch time).
 

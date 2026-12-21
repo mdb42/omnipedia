@@ -78,10 +78,10 @@ In the toy web, the university's news page links to the calendar, and the calend
 | Step | Fetched (depth) | Added to the frontier | Frontier afterward |
 |---|---|---|---|
 | 1 | `uni.edu/` (0) | `uni.edu/courses`, `uni.edu/news`, `lib.org/` | courses, news, lib.org/ |
-| 2 | `uni.edu/courses` (1) | `uni.edu/csc790` | news, lib.org/, csc790 |
-| 3 | `uni.edu/news` (1) | `cal.org/?m=1` | lib.org/, csc790, m=1 |
-| 4 | `lib.org/` (1) | `lib.org/catalog` | csc790, m=1, catalog |
-| 5 | `uni.edu/csc790` (2) | none (its one link, to the catalog, is already seen) | m=1, catalog |
+| 2 | `uni.edu/courses` (1) | `uni.edu/seminar` | news, lib.org/, seminar |
+| 3 | `uni.edu/news` (1) | `cal.org/?m=1` | lib.org/, seminar, m=1 |
+| 4 | `lib.org/` (1) | `lib.org/catalog` | seminar, m=1, catalog |
+| 5 | `uni.edu/seminar` (2) | none (its one link, to the catalog, is already seen) | m=1, catalog |
 | 6 | `cal.org/?m=1` (2) | `cal.org/?m=2` | catalog, m=2 |
 | 7 | `lib.org/catalog` (2) | none | m=2 |
 | 8 | `cal.org/?m=2` (3) | `cal.org/?m=3` | m=3 |
@@ -94,7 +94,7 @@ Breadth-first order finished every page at depth 1 before any at depth 2, so the
 
 The limit stopped the trap, so a stricter limit might seem safer still. It is not.
 
-**Example (a quota of three).** If the crawler admits at most 3 URLs per host instead of 4, the calendar is still cut off, but a real page is lost with it: `uni.edu/csc790`. The university's home, courses and news pages use up `uni.edu`'s quota of three, so the link to `csc790` in step 2 is refused. The crawl ends after 8 fetches, with the calendar stopped at `cal.org/?m=3`. The limit cannot tell a calendar month from a real page; it sees only a count per host. Every defense against traps of this kind trades the pages it saves fetching against the pages it misses. The traces for all three settings are computed by `crawl_trace.py`.
+**Example (a quota of three).** If the crawler admits at most 3 URLs per host instead of 4, the calendar is still cut off, but a real page is lost with it: `uni.edu/seminar`. The university's home, courses and news pages use up `uni.edu`'s quota of three, so the link to `seminar` in step 2 is refused. The crawl ends after 8 fetches, with the calendar stopped at `cal.org/?m=3`. The limit cannot tell a calendar month from a real page; it sees only a count per host. Every defense against traps of this kind trades the pages it saves fetching against the pages it misses. The traces for all three settings are computed by `crawl_trace.py`.
 
 ## Breadth-first order and the pages it finds first
 
@@ -152,7 +152,7 @@ The consequences for a crawl follow from the definitions. A crawl seeded inside 
 
 Broder and colleagues (2000, §3.4) also estimate, from the region sizes, that a path exists between a randomly chosen ordered pair of pages only 24 percent of the time: a path is likely only if the first page lies in the core or IN (about 49 percent of pages) and the second in the core or OUT (also about 49 percent; the percentages are the site's arithmetic from their counts). Two conditions limit all of these numbers. Olston and Najork (2010, §3.2, p. 197) warn that the structural findings come from data sets of very different size, date and method, so "caution is warranted in their interpretation." And the graph Broder and colleagues measured was itself a crawl: AltaVista's crawler began from "a large set of starting points accumulated over time from various sources, including voluntary submissions" and proceeded "in roughly a BFS manner" (§2.1). No link in their graph leads from the core or OUT into IN, so a link-follower seeded only in the core would not have found those pages; the crawl that holds them must have entered IN from a starting point there, or through links no longer in the graph (the site's inference from the definitions).
 
-**Example (the bow-tie of the toy web).** The toy web has a core, an OUT set and no IN set. The university's home, courses and news pages, the library's home page and every calendar page can all reach one another, because each calendar page links back to the news page. They form the core. The pages `uni.edu/csc790` and `lib.org/catalog` are in OUT: the core reaches them, and from them the only link leads from `csc790` to the catalog, which has no links at all. With the calendar cut at its fourth month the graph has 10 pages. The 8 core pages each reach all 9 others, `csc790` reaches 1 page and the catalog reaches none, so $8 \times 9 + 1 = 73$ of the $10 \times 9 = 90$ ordered pairs of distinct pages are joined by a path. A crawl seeded at the catalog fetches one page and stops.
+**Example (the bow-tie of the toy web).** The toy web has a core, an OUT set and no IN set. The university's home, courses and news pages, the library's home page and every calendar page can all reach one another, because each calendar page links back to the news page. They form the core. The pages `uni.edu/seminar` and `lib.org/catalog` are in OUT: the core reaches them, and from them the only link leads from `seminar` to the catalog, which has no links at all. With the calendar cut at its fourth month the graph has 10 pages. The 8 core pages each reach all 9 others, `seminar` reaches 1 page and the catalog reaches none, so $8 \times 9 + 1 = 73$ of the $10 \times 9 = 90$ ordered pairs of distinct pages are joined by a path. A crawl seeded at the catalog fetches one page and stops.
 
 ## In-degrees follow a power law
 
@@ -174,7 +174,7 @@ The skew is consistent with Najork and Wiener's speculation that important pages
 
 Even a robust, polite crawler with unlimited time would not fetch the whole web. Following links reaches only pages that some reachable page links to, which leaves out IN, the tendrils and the disconnected pieces of the bow-tie when the seeds lie in the core. Some content has no link leading to it at all: content reachable only by filling in HTML forms "cannot be reached via conventional crawlers that just follow hyperlinks" (Olston and Najork, 2010, §7, p. 230). [[deep-web|The Deep Web]] treats that content, with pages behind logins and pages built by scripts, what the estimates of its size measured, and the routes by which crawlers reach some of it, sitemaps among them.
 
-**Example (a crawl of this site).** On 21 December 2026, `sitecrawl.py` crawled a local copy of this site, at commit `a436370c`, when the site had 895 library pages. It ran breadth-first from the home page, followed links on the same host only, and waited 0.1 s between requests. It fetched 900 pages in 112 seconds: the 895 library pages and five others (the home page, Library, Stats, Contact and Privacy). The site is shallow: by depth the pages numbered 1, 5, 62, 616 and 216 at depths 0 to 4, so no page lay more than four links from the home page. Two kinds of page were missing. The crawl never requested `/sitemap.xml` or `/llms.txt`, though both exist, because no link on any of the 900 pages leads to them; this site announces its sitemap in the `Sitemap:` line of its robots.txt, which this crawler read only for its rules. And it fetched no page of the bibliography, which the Stats page and every References entry link to (the crawler refused 3,220 links by robots.txt): the site's robots.txt at that commit disallowed `/bibliography?` (the bibliography filtered and paged), and the robots parser in Python's standard library (version 3.11.0) read that rule as `/bibliography`, which excluded every bibliography page. What a crawl holds depended on its rules as well as on the links.
+**Example (a crawl of this site).** On 21 December 2026, `sitecrawl.py` crawled a local copy of this site, at commit `a436370c`, when the site had 895 library pages. It ran breadth-first from the home page, followed links on the same host only, and waited 0.1 s between requests. It fetched 900 pages in under two minutes: the 895 library pages and five others (the home page, Library, Stats, Contact and Privacy). The site is shallow: by depth the pages numbered 1, 5, 62, 616 and 216 at depths 0 to 4, so no page lay more than four links from the home page. Two kinds of page were missing. The crawl never requested `/sitemap.xml` or `/llms.txt`, though both exist, because no link on any of the 900 pages leads to them; this site announces its sitemap in the `Sitemap:` line of its robots.txt, which this crawler read only for its rules. And it fetched no page of the bibliography, which the Stats page and every References entry link to (the crawler refused 3,220 URLs by robots.txt): the site's robots.txt at that commit disallowed `/bibliography?` (the bibliography filtered and paged), and the robots parser in Python's standard library (version 3.11.0) read that rule as `/bibliography`, which excluded every bibliography page. What a crawl holds depended on its rules as well as on the links.
 
 ## Terms used on this page
 
@@ -203,9 +203,9 @@ The library's home page links to its catalog and to the university's home page, 
 | 1 | `lib.org/` (0) | `lib.org/catalog`, `uni.edu/` |
 | 2 | `lib.org/catalog` (1) | none (it has no links) |
 | 3 | `uni.edu/` (1) | `uni.edu/courses`, `uni.edu/news` |
-| 4 | `uni.edu/courses` (2) | `uni.edu/csc790` |
+| 4 | `uni.edu/courses` (2) | `uni.edu/seminar` |
 | 5 | `uni.edu/news` (2) | `cal.org/?m=1` |
-| 6 | `uni.edu/csc790` (3) | none (the catalog is already seen) |
+| 6 | `uni.edu/seminar` (3) | none (the catalog is already seen) |
 | 7 | `cal.org/?m=1` (3) | `cal.org/?m=2` |
 | 8 | `cal.org/?m=2` (4) | `cal.org/?m=3` |
 | 9 | `cal.org/?m=3` (5) | `cal.org/?m=4` |

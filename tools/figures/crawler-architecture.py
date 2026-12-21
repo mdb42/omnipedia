@@ -1,4 +1,4 @@
-"""Diagrams for /wiki/crawler-architecture: the crawler's modules, and the Mercator frontier
+"""Diagrams for the library page crawler-architecture: the crawler's modules, and the Mercator frontier
 in the initial state of the trace in tools/experiments/crawling/frontier_sim.py.
 
 Run:  python tools/figures/crawler-architecture.py [png_dir]
