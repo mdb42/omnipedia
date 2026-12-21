@@ -1,4 +1,4 @@
-"""Figures for /wiki/ndcg.
+"""Figures for /library/ndcg.
 
 Run with the system python:  python tools/figures/ndcg.py
 The worked example is the article's: system grades 3, 2, 3, 0, 1, 2; all judged documents are
