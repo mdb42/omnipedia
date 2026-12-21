@@ -1,4 +1,4 @@
-"""Every number in the worked examples of /wiki/crawl-freshness. Requires numpy and scipy.
+"""Every number in the worked examples of the library page Freshness and Recrawling (/library/crawl-freshness). Requires numpy and scipy.
 
 Model (Cho and Garcia-Molina): a page changes as a Poisson process with rate lam (changes per
 day) and is revisited at fixed intervals I = 1/f days. Derived in the article:
@@ -242,3 +242,53 @@ if __name__ == "__main__":
     assert [round(F(l, f), 3) for l, f in zip(lam3, f3)] == [0.706, 0.580, 0.0]
     assert [round(F(l, 1), 3) for l in lam3] == [0.632, 0.432, 0.100]
     assert round((1 - math.exp(-13 / 3)) / (13 / 3), 3) == 0.228
+
+    # --- asserts added in the part 9 revision: every number the page prints, against unrounded values
+    # simulation check (same seeds and settings as section 2)
+    fs1, ag1 = [], []
+    for seed in range(30):
+        fr, ag = simulate(1, 1, 2000, random.Random(seed))
+        fs1.append(fr); ag1.append(ag)
+    qf = statistics.quantiles(fs1, n=4, method='inclusive')
+    assert (round(statistics.median(fs1), 4), round(qf[0], 4), round(qf[2], 4)) == (0.6319, 0.6263, 0.6351)
+    assert round(statistics.median(ag1), 4) == 0.1324 and round(F(1, 1), 4) == 0.6321 and round(A(1, 1), 4) == 0.1321
+    # table of visit rates for lam = 1
+    assert [round(F(1, f), 3) for f in (0.5, 1, 2, 4, 10)] == [0.432, 0.632, 0.787, 0.885, 0.952]
+    assert [round(A(1, f) * 24, 1) for f in (0.5, 1, 2, 4)] == [10.4, 3.2, 0.9, 0.2] and round(A(1, 10) * 24, 2) == 0.04
+    assert round(F(1, 2) - F(1, 1), 3) == 0.155 and round(F(1, 4) - F(1, 2), 3) == 0.098
+    assert round(r80, 3) == 0.464 and round(1 / r80, 2) == 2.15
+    # two pages: best split on the grid, exact optimum, budget of one visit
+    assert (round(best, 2), round(10 - best, 2)) == (6.89, 3.11)
+    assert (round(F(9, best), 3), round(F(1, 10 - best), 3), round((F(9, best) + F(1, 10 - best)) / 2, 3)) == (0.558, 0.855, 0.707)
+    f2p, mu2p = optimal_allocation([9, 1], 10)
+    assert round(mu2p, 4) == 0.0417 and (round(f2p[0], 2), round(f2p[1], 2)) == (6.89, 3.11)
+    assert round((F(9, f2p[0]) + F(1, f2p[1])) / 2, 3) == 0.707
+    f2one, _ = optimal_allocation([9, 1], 1)
+    assert round(f2one[1], 3) == 1.0 and round((F(9, f2one[0]) + F(1, f2one[1])) / 2, 3) == 0.316
+    assert round((F(9, 0.5) + F(1, 0.5)) / 2, 3) == 0.244 and round((F(9, 0.9) + F(1, 0.1)) / 2, 3) == 0.100
+    # Jensen check on the page: g(1.8), g(0.2)
+    g = lambda r: (1 - math.exp(-r)) / r
+    assert (round(g(1.8), 3), round(g(0.2), 3), round((g(1.8) + g(0.2)) / 2, 3), round(g(1), 3)) == (0.464, 0.906, 0.685, 0.632)
+    # five pages: mean freshness, and the optimal-rate curve
+    mean5 = lambda alloc: float(np.mean([F(l, f) for l, f in zip(lams, alloc)]))
+    assert (round(mean5(fo5), 3), round(mean5([1] * 5), 3), round(mean5([l / 3 for l in lams]), 3)) == (0.374, 0.365, 0.317)
+    assert [round(l / 3, 2) for l in lams] == [0.33, 0.67, 1.0, 1.33, 1.67]
+    xs5 = np.linspace(0.05, 5, 991)
+    ys5 = [0.0 if 1 / l <= mu5 else brentq(lambda f: dF(l, f) - mu5, 1e-9, 1e4) for l in xs5]
+    assert round(float(xs5[int(np.argmax(ys5))]), 2) == 2.48 and round(1 / mu5, 2) == 4.62
+    # age optimum: lowest rate and mean ages in hours
+    assert round(fa[0], 4) == 0.8349
+    assert round(float(np.mean([A(l, f) for l, f in zip(lams, fa)])) * 24, 2) == 6.01
+    assert round(float(np.mean([A(l, 1) for l in lams])) * 24, 2) == 6.10
+    # estimate: naive median and the interquartile range of the maximum likelihood estimate
+    qm = statistics.quantiles(res["mle"], n=4, method='inclusive')
+    assert round(statistics.median(res["naive"]), 3) == 0.861 and (round(qm[0], 3), round(qm[2], 3)) == (1.959, 2.025)
+    assert round(1 - math.exp(-2), 3) == 0.865
+    # worked problems
+    assert round(math.exp(-0.5), 4) == 0.6065 and round(1 - math.exp(-0.5), 4) == 0.3935
+    assert round(a1 * 24 * 60) == 27 and round(A(1, 2) * 24 / 2, 2) == round(a1 * 24, 2)
+    assert [round(x, 3) for x in prop] == [0.231, 0.462, 2.308] and round(prop[2], 1) == 2.3
+    assert [round(dF(l, f), 4) for l, f in zip(lam3[:2], f3[:2])] == [0.1706, 0.1706]
+    assert round(-math.log(0.6) / 0.4 - 1, 2) == 0.28        # "about 28 percent higher"
+    assert round(-math.log(18.5 / 30.5), 3) == 0.500
+    print("  part 9 revision asserts: all page numbers checked")

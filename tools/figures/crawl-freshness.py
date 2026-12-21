@@ -1,4 +1,4 @@
-"""Figures for /wiki/crawl-freshness. Formulas from tools/experiments/crawling/freshness_math.py.
+"""Figures for /library/crawl-freshness. Formulas from tools/experiments/crawling/freshness_math.py.
 
 Run:  python tools/figures/crawl-freshness.py [png_dir]
 """
