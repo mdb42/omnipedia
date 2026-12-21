@@ -112,4 +112,8 @@ overview. The undated scikit-learn `KMeans` entry became a dated one, and its ol
   pass after the collection, as the owner decided for part 7's.
 - A locked bibliography id can only be redirected to another work; a work the site stops citing has nowhere better to
   go. A "removed" state answering 410 would be more honest. For the owner.
+- How This Search Works gives page counts for its examples (a split suggestion, a stemmed term, two phrases). Part 8
+  made its "kmeans" example false (the clustering pages now name `reuters_kmeans.py` in their text), and three other
+  counts had drifted as the library grew (45 to 67, 3 to 7, 145 to 375). All are corrected in this PR; a test that
+  checks the page's table against the index, or counts the page computes, would keep them true.
 - The items left by parts 5 to 7.
