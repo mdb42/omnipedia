@@ -6,7 +6,7 @@ under either Python and prints the same:
 
     NLTK_DATA_DIR=<dir with corpora/reuters> ../../../.venv/Scripts/python.exe modern-postings-compression.py
 
-Three to seven minutes. The postings are those of /wiki/index-compression: Reuters-21578 through
+Three to seven minutes. The postings are those of /library/index-compression: Reuters-21578 through
 tools/experiments/indexing/reuters_data.py (10,788 stories, 29,187 terms, 725,793 postings, docIDs in
 Reuters-ID order), and the variable-byte, gamma and delta codes are imported from that folder's
 codes.py, so that the baseline rows reproduce that page's table.
@@ -26,7 +26,7 @@ must equal the original, and the bit count must equal the formula used for the s
                of each docID, and the high parts as unary-coded gaps.
 
 Sizes are exact bit counts: no padding to bytes between lists, the convention of the gamma row of
-/wiki/index-compression. Every list's length (its document frequency) is taken from the dictionary.
+/library/index-compression. Every list's length (its document frequency) is taken from the dictionary.
 Every table row printed is required to appear, character for character, on the page.
 """
 import math
@@ -318,7 +318,7 @@ for _ in range(1500):
 print('self-test: every code round-trips on 1,500 random lists; Elias-Fano within its bound on each')
 
 # =============================================================================================
-# 1. The collection and the baseline of /wiki/index-compression
+# 1. The collection and the baseline of /library/index-compression
 # =============================================================================================
 docs = documents()
 N = len(docs)
@@ -345,7 +345,7 @@ delta_total = sum(delta_bits(g) for t in terms for g in G[t])
 assert (bpp(vb_total), bpp(gamma_total), bpp(delta_total)) == ('9.57', '8.63', '8.08')
 assert (mb(vb_total), mb(gamma_total), mb(delta_total)) == ('0.868', '0.783', '0.733')
 
-# pooled gap entropy, as on the course page
+# pooled gap entropy, as on /library/index-compression
 cnt = Counter(g for t in terms for g in G[t])
 H = -math.fsum(c / P * math.log2(c / P) for c in sorted(cnt.values()))
 assert f'{H:.2f}' == '7.19'
@@ -477,7 +477,7 @@ page.chk(f'{exc_long:,}', '27,939')
 page.chk(half_up(Fr(exc_long, P_long) * 100, 1), '5.4')
 
 # =============================================================================================
-# 3. By document-frequency band (the figure's data), and the two lists of the course page
+# 3. By document-frequency band (the figure's data), and the two lists of /library/index-compression
 # =============================================================================================
 BANDS = [(1, 1), (2, 9), (10, 99), (100, 999), (1000, N)]
 BAND_CODES = [('vb', lambda t: 8 * sum(vb_bytes(g) for g in G[t])),
@@ -582,7 +582,7 @@ page.chk(str(bp_bits(ten, 128)), '68')
 page.chk(str(s9_bits(ten)), '96')
 
 # =============================================================================================
-# 4. DocID order: the shuffle of /wiki/index-compression (seeds 0..29)
+# 4. DocID order: the shuffle of /library/index-compression (seeds 0..29)
 # =============================================================================================
 print('\nshuffling docIDs, seeds 0..29 (about two minutes)')
 SHUF = [('gamma', lambda xs: sum(gamma_bits(g) for g in gaps(xs))),
@@ -602,7 +602,7 @@ for seed in range(30):
     for name in tot:
         shuf[name].append(Fr(tot[name], P))
 med_gamma = median_iqr([v * P / (8 * 10 ** 6) for v in shuf['gamma']])
-assert half_up(med_gamma[0], 3) == '0.815'             # the course page's median for gamma, in MB
+assert half_up(med_gamma[0], 3) == '0.815'             # /library/index-compression's median for gamma, in MB
 print()
 page.row('Encoding', 'Filing order', 'Random order, median [quartiles] of 30')
 for name, label in (('gamma', 'Gamma on gaps'), ('bp128', 'Binary packing, blocks of 128'),
@@ -614,9 +614,10 @@ for name, label in (('gamma', 'Gamma on gaps'), ('bp128', 'Binary packing, block
 # 5. Worked problems
 # =============================================================================================
 print('\n== Worked problems ==')
-# Problem 1: Elias-Fano of the list of Exercise 5.6 of the course text
-ex = [4, 10, 11, 12, 15, 62, 63, 265, 268, 270, 400]
-u1 = 400
+# Problem 1: Elias-Fano by hand on a short list adapted from Manning, Raghavan and Schuetze (2008), Exercise 5.6,
+# with new numbers
+ex = [3, 5, 6, 8, 9, 40, 41, 43, 210, 212, 213, 300]
+u1 = 300
 l1 = ef_low_bits(len(ex), u1)
 low1, high1 = ef_encode(ex, u1)
 print(f'P1: n={len(ex)}, u={u1}, u/n={u1 / len(ex):.2f}, l={l1}, high={high1} ({len(high1)} bits), '
@@ -624,35 +625,41 @@ print(f'P1: n={len(ex)}, u={u1}, u/n={u1 / len(ex):.2f}, l={l1}, high={high1} ({
       f'bound {ef_bound(len(ex), u1)}, gamma {sum(gamma_bits(g) for g in gaps(ex))}, '
       f'vb {8 * sum(vb_bytes(g) for g in gaps(ex))}, log2C {log2_binomial(u1, len(ex)):.1f}')
 assert ef_decode(low1, high1, len(ex), u1) == ex
-page.chk(str(l1), '5')
+page.chk(str(l1), '4')
 page.need(f'`{high1}`')
 page.need(' '.join(f'`{low1[i:i + l1]}`' for i in range(0, len(low1), l1)))
 page.chk(str(len(low1) + len(high1)), '78')
-page.chk(str(ef_bound(len(ex), u1)), '88')
+page.chk(str(ef_bound(len(ex), u1)), '84')
 page.chk(f'{log2_binomial(u1, len(ex)):.1f}', '69.6')
-assert sum(gamma_bits(g) for g in gaps(ex)) == 63 and 8 * sum(vb_bytes(g) for g in gaps(ex)) == 104
-page.row('docID', 'High part ($\\lfloor x / 32 \\rfloor$)', 'Low 5 bits')
+assert sum(gamma_bits(g) for g in gaps(ex)) == 56 and 8 * sum(vb_bytes(g) for g in gaps(ex)) == 104
+page.chk(str(sum(gamma_bits(g) for g in gaps(ex))), '56')
+assert u1 == 25 * len(ex) and high1.count('1') == 12 and high1.count('0') == 18 and len(high1) == 30
+page.chk(str(math.floor(log2_binomial(u1, len(ex)))), '69')
+page.row('docID', 'High part ($\\lfloor x / 16 \\rfloor$)', 'Low 4 bits')
 for x in ex:
-    page.row(x, x >> l1, f'`{x & 31:05b}`')
+    page.row(x, x >> l1, f'`{x & 15:04b}`')
 x, read = ef_next_geq(low1, high1, len(ex), u1, 100)
-assert (x, read) == (265, 1)
+assert (x, read) == (210, 1)
+# the hand trace: the 6th zero of the upper bits is bit 14, with 8 ones before it
+assert [i + 1 for i, b in enumerate(high1) if b == '0'][5] == 14 and high1[:14].count('1') == 8
 
-# Problem 2: the same list in binary packing and patched (one block of 11)
+# Problem 2: the same list in binary packing, patched (one block of 12) and Simple-9
 g1 = gaps(ex)
-assert g1 == [4, 6, 1, 1, 3, 47, 1, 202, 3, 2, 130]
+assert g1 == [3, 2, 1, 2, 1, 31, 1, 2, 167, 2, 1, 87]
 maxw1 = max(g1).bit_length()
 print('P2: gaps', g1, 'widths', [g.bit_length() for g in g1])
 page.row('Width $w$', 'Exceptions', 'Block size in bits')
 for w in range(maxw1, 1, -1):
     cost, c = patched_cost(g1, w, maxw1)
     page.row(w, c, cost)
-assert [patched_cost(g1, w, maxw1)[0] for w in (1, 0)] == [155, 200]
+assert [patched_cost(g1, w, maxw1)[0] for w in (1, 0)] == [156, 216]
 wb, _ = patched_width(g1)
-page.chk(str(wb), '3')
-page.chk(str(bp_bits(g1, 128)), '96')
-page.chk(str(patched_bits(g1, 128)[0]), '96')
+page.chk(str(wb), '2')
+page.chk(str(bp_bits(g1, 128)), '104')
+page.chk(str(patched_bits(g1, 128)[0]), '90')
+assert [S9[s] for s, _ in s9_words(g1)] == [(5, 5), (3, 9), (3, 9), (4, 7)]
 print('P2 simple9', [(S9[s], take) for s, take in s9_words(g1)], s9_bits(g1))
-page.chk(str(s9_bits(g1)), '96')
+page.chk(str(s9_bits(g1)), '128')
 
 # Problem 3: where Elias-Fano beats a gamma code on evenly spaced lists and where it loses
 # evenly spaced: n docIDs with gap g in a universe u = n * g
@@ -753,7 +760,7 @@ if '--no-site' not in sys.argv:
     print(f'postings {n_post}, positions {n_pos}; Python objects {py_bytes / 1e6:.1f} MB; docIDs gamma '
           f'{doc_gamma / 8e6:.3f} MB, Elias-Fano or bitmap {doc_ef / 8e6:.3f} MB; field masks, counts and '
           f'positions (gamma) {pos_bits / 8e6:.3f} MB')
-    assert (Ns, n_post) == (679, 472166)
+    assert (Ns, n_post) == (679, 472168)
     page.row('Representation of the postings', 'Size')
     page.row('Nested Python dictionaries and lists, as `app/search.py` held them before November 2026', f'{py_bytes / 1e6:.0f} MB')
     page.row('DocIDs: gamma codes on gaps', f'{doc_gamma / 8e6:.2f} MB')
@@ -762,12 +769,48 @@ if '--no-site' not in sys.argv:
     print(f'docIDs {float(Fr(doc_ef, n_post)):.3f} bits per posting; positions with masks and counts '
           f'{float(Fr(pos_bits, n_pos)):.3f} bits per position; coded total {(doc_ef + pos_bits) / 8e6:.2f} MB; '
           f'ratio {py_bytes * 8 / (doc_ef + pos_bits):.1f}')
-    page.chk(f'{n_pos:,}', '1,678,301')
+    page.chk(f'{n_pos:,}', '1,678,311')
     page.chk(half_up(Fr(doc_ef, n_post), 2), '3.96')
     page.chk(half_up(Fr(pos_bits, n_pos), 2), '17.24')
     assert 3.5e6 < (doc_ef + pos_bits) / 8 < 4e6 and 50 < py_bytes * 8 / (doc_ef + pos_bits) < 56
 else:
     print('\n(site index skipped: --no-site)')
+
+# =============================================================================================
+# 7. Added checks (appended; earlier output unchanged)
+# =============================================================================================
+print('\n== Added checks ==')
+# per list: where the gamma code is smaller than Elias-Fano
+g_lt = [t for t in terms if sum(gamma_bits(g) for g in G[t]) < ef_bits(index[t], N)]
+g_lt_rare = [t for t in g_lt if len(index[t]) < 1000]
+print(f'lists where gamma < Elias-Fano: {len(g_lt)}, of which {len(g_lt_rare)} have df < 1000')
+page.chk(str(len(g_lt)), '344')
+page.chk(str(len(g_lt_rare)), '275')
+for t, df, gb, eb in (('nine', '931', '4,863', '5,072'), ('japan', '661', '3,715', '3,979')):
+    got = (f'{len(index[t]):,}', f'{sum(gamma_bits(g) for g in G[t]):,}', f'{ef_bits(index[t], N):,}')
+    print(t, *got)
+    assert got == (df, gb, eb), (t, got)
+    for v in got:
+        page.need(v)
+# by band: delta against Elias-Fano (delta is not in the band table)
+for lo, hi in BANDS:
+    sel = [t for t in terms if lo <= len(index[t]) <= hi]
+    pp = sum(len(index[t]) for t in sel)
+    dv = Fr(sum(delta_bits(g) for t in sel for g in G[t]), pp)
+    ev = Fr(sum(ef_bits(index[t], N) for t in sel), pp)
+    print(f'band {lo}-{hi}: delta {float(dv):.4f}, Elias-Fano {float(ev):.4f}')
+    assert (dv < ev) == (lo == 1000)
+    if lo == 1000:
+        page.chk(dv, '3.73')
+# filing order against the full range of the 30 shuffles
+for name in ('gamma', 'bp128', 'patched128', 'elias-fano'):
+    filing = Fr(sizes[name][0], P)
+    lo_, hi_ = min(shuf[name]), max(shuf[name])
+    print(f'{name}: filing {float(filing):.4f}, shuffles {float(lo_):.4f} to {float(hi_):.4f}')
+    assert filing < lo_ or filing > hi_
+if '--no-site' not in sys.argv:
+    print('site terms with postings:', len(postings))
+    page.chk(f'{len(postings):,}', '26,905')
 
 # figure data
 import json  # noqa: E402
