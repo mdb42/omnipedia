@@ -2,7 +2,7 @@
 measured on the site's evaluation queries with page judgments.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe: NumPy, PyTorch CPU,
-sentence-transformers) and tools/experiments/dense/encode.py (the unit-1 encoder, pinned:
+sentence-transformers) and tools/experiments/dense/encode.py (the pinned encoder of dense-passage-retrieval:
 sentence-transformers/all-MiniLM-L6-v2 at 1110a243fdf4706b3f48f1d95db1a4f5529b4d41, 256 word pieces).
 
     python passages-and-chunking.py --encode [NAME ...]   # encode the dense chunk sets that are not cached yet
@@ -19,7 +19,7 @@ section, the heading's words and then the section's words.
 Chunk sets (a chunk always belongs to one page):
     page                 the whole page as one chunk (dense: the encoder reads its first 256 word pieces)
     section              one chunk per h2/h3 section (text before the first heading is section 0)
-    warehouse            the site's passages, 150 to 400 words inside a section (the unit's existing vectors)
+    warehouse            the site's passages, about 150 to 400 words inside a section (the site's dense vectors)
     win-W-S              windows of W words starting every S words over the page's word stream, ignoring
                          sections; the last window ends at the page's end and may be shorter
 Every chunk is indexed with the context prefix 'page title. ' (sections and warehouse passages also with
@@ -634,7 +634,104 @@ def page_checks(rows, comps, trunc):
     assert R[('bm25', 'win-100-50')]['words_indexed'] == 4_551_050 and R[('bm25', 'page')]['words_indexed'] == 2_301_250
     assert R[('bm25', 'page')]['median_words'] == 3189 and R[('bm25', 'texttiling')]['median_words'] == 240
     worked(chk)
+    n_extra = extra_checks(chk, R, comps, trunc)
+    print(f'universals and wording checked: {n_extra}')
     chk.done(SLUG)
+
+
+def extra_checks(chk, R, comps, trunc):
+    """Checks added in the fix round: percent forms, medians, the bootstrap's settings, and the general statements
+    the page makes about the whole printed output (overlap, prefix, boundaries, monotone MRR, budget ranges)."""
+    import inspect
+    n = 0
+
+    def comp(kind, name, base, metric):
+        hits = [c for c in comps if c['kind'] == kind and c['name'] == name and c.get('base', 'warehouse') == base
+                and c['metric'] == metric]
+        assert len(hits) >= 1, (kind, name, base, metric)
+        return hits[0]
+
+    def zero_in(c):
+        return c['lo'] <= 0 <= c['hi']
+    # percent forms of two truncation shares
+    for name, shown in (('win-200-200', '82.9'), ('texttiling', '78.3')):
+        k, tot = trunc[name]
+        chk(Fraction(100 * k, tot), shown, f'trunc % {name}')
+        chk.text(shown + '%')
+        n += 1
+    # medians of sections and warehouse passages (TextTiling's 240 is asserted above)
+    assert R[('bm25', 'section')]['median_words'] == 201 and R[('bm25', 'warehouse')]['median_words'] == 198
+    assert R[('dense', 'section')]['median_words'] == 201 and R[('dense', 'warehouse')]['median_words'] == 198
+    chk.text('(240 and 201 words against 198)')
+    n += 1
+    # the bootstrap's settings as the page states them
+    sig = inspect.signature(siteruns.paired_boot).parameters
+    assert sig['resamples'].default == 10_000
+    src = inspect.getsource(siteruns.paired_boot)
+    assert 'np.percentile(means, [2.5, 97.5])' in src
+    chk.text('95% percentile bootstrap interval from 10,000 resamples')
+    n += 1
+    # overlap: every page-measure interval of overlapped windows against the same windows without overlap has zero
+    for kind, a, b in (('bm25', 'win-50-50', 'win-50-25'), ('bm25', 'win-100-100', 'win-100-50'),
+                       ('bm25', 'win-200-200', 'win-200-100'), ('dense', 'win-100-100', 'win-100-50')):
+        for metric in ('ndcg', 'cndcg', 'rr'):
+            assert zero_in(comp(kind, b, a, metric)), (kind, b, metric)
+            n += 1
+    # overlap: fewer pages in the budget at every size
+    for kind, a, b in (('bm25', 'win-50-50', 'win-50-25'), ('bm25', 'win-100-100', 'win-100-50'),
+                       ('bm25', 'win-200-200', 'win-200-100'), ('dense', 'win-100-100', 'win-100-50')):
+        assert R[(kind, b)]['budget_pages'] < R[(kind, a)]['budget_pages'], (kind, b)
+        n += 1
+    # BM25 prefix: every nDCG and budget-share loss excludes zero; for windows, known-item differences include zero;
+    # the losses are largest for the smallest windows
+    for a in ('warehouse', 'win-50-50', 'win-100-100', 'win-200-200'):
+        for metric in ('ndcg', 'bud_rel'):
+            assert comp('bm25', a + '-bare', a, metric)['hi'] < 0, (a, metric)
+            n += 1
+    for a in ('win-50-50', 'win-100-100', 'win-200-200'):
+        assert zero_in(comp('bm25', a + '-bare', a, 'rr')), a
+        n += 1
+    for metric in ('ndcg', 'bud_rel'):
+        d = [comp('bm25', a + '-bare', a, metric)['diff'] for a in ('win-50-50', 'win-100-100', 'win-200-200')]
+        assert d[0] < d[1] < d[2] < 0, (metric, d)
+        n += 1
+    # the kind of boundary: no detectable topical difference, either retriever
+    for kind in ('bm25', 'dense'):
+        for name in ('section', 'texttiling', 'win-200-200'):
+            for metric in ('ndcg', 'cndcg'):
+                assert zero_in(comp(kind, name, 'warehouse', metric)), (kind, name, metric)
+                n += 1
+    # dense 200-word windows: known-item MRR not detectably below the warehouse passages
+    assert zero_in(comp('dense', 'win-200-200', 'warehouse', 'rr'))
+    n += 1
+    # known-item MRR rises with every step in window size (BM25 then whole pages; dense windows)
+    seq = [R[('bm25', f'win-{w}-{w}')]['mrr'] for w in (25, 50, 100, 200, 400)] + [R[('bm25', 'page')]['mrr']]
+    assert all(x < y for x, y in zip(seq, seq[1:])), seq
+    seq = [R[('dense', f'win-{w}-{w}')]['mrr'] for w in (50, 100, 200)]
+    assert all(x < y for x, y in zip(seq, seq[1:])), seq
+    n += 2
+    # condensed nDCG@10 of the BM25 table's rows spans 0.685 to 0.717
+    table = ('page', 'section', 'warehouse', 'texttiling', 'win-25-25', 'win-50-50', 'win-100-100', 'win-200-200',
+             'win-400-400')
+    vals = [R[('bm25', x)]['cndcg10'] for x in table]
+    chk(min(vals), '0.685', 'cndcg min')
+    chk(max(vals), '0.717', 'cndcg max')
+    chk.text('spans only 0.685 to 0.717 across the sets of the table')
+    n += 1
+    # budget shares from pages graded 2 or more: with and without the prefix, every set of either retriever
+    pre = [r['budget_rel'] for k, r in R.items() if not k[1].endswith('-bare')]
+    bare = [r['budget_rel'] for k, r in R.items() if k[1].endswith('-bare')]
+    chk(min(pre), '0.664', 'budget prefix min')
+    chk(max(pre), '0.757', 'budget prefix max')
+    chk(min(bare), '0.510', 'budget bare min')
+    chk(max(bare), '0.655', 'budget bare max')
+    chk.text('ran from 0.664 to 0.757 for the sets with the prefix and from 0.510 to 0.655 for those without')
+    n += 1
+    # most pages are longer than 1,000 words
+    long_pages = sum(len(page_words(p)) > 1000 for p in streams().values())
+    assert 2 * long_pages > len(streams()), long_pages
+    n += 1
+    return n
 
 
 SHOWN_BUDGET = {('bm25', n) for n in ('page', 'warehouse', 'win-50-50', 'win-400-400', 'win-50-25', 'win-100-100',
