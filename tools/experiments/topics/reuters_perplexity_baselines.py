@@ -54,3 +54,14 @@ a, b = A[0].toarray().ravel(), Bh[0].toarray().ravel()
 print(f"example: {test[first_kept]}: first half {int(a.sum())} words, second half {int(b.sum())} words")
 print("  first half:", " ".join(w for w, c in zip(vocab, a) for _ in range(int(c))))
 print("  second half:", " ".join(w for w, c in zip(vocab, b) for _ in range(int(c))))
+
+# Asserts for the numbers the Evaluating Topic Models article takes from this run (added 21 December 2026;
+# NLTK 3.10.4's Reuters, scikit-learn 1.5.2). Unrounded values compared as the article prints them.
+assert len(train) == 7769 and len(test) == 3019
+assert len(vocab) == 6855 and int(n) == 78587                  # uniform perplexity is V; words scored
+assert round(float(np.exp(-ll / n)), 1) == 2237.9               # unigram, printed 2,238
+assert test[first_kept] == "test/14826"
+assert int(a.sum()) == 171 and int(b.sum()) == 171             # 342 words, halves of 171
+w = list(vocab)
+assert int(a[w.index("japan")]) == 8 and int(a[w.index("trade")]) == 6   # in the first half
+print("asserts passed")
