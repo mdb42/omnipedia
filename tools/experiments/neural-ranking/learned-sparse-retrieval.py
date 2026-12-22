@@ -389,6 +389,27 @@ for v, s in zip(res['wp2']['sum'] + res['wp2']['max'], ('3.178', '1.792', '0', '
         chk(v, s)
 chk(res['wp5']['qsum'], '20.98'); chk(res['wp5']['bound'], '0.105'); chk(res['wp5']['exact'], '22.5632')
 chk(res['wp5']['rounded'], '22.5614'); chk(res['wp5']['exact'] - res['wp5']['rounded'], '0.0018')
+# Fix round (22 December 2026): numbers on the page that were printed above but not yet asserted.
+chk(N.measure(runs['BM25'][i185], judged[i185])['ndcg10'], '0.807', 'q185 BM25 nDCG@10')
+chk(N.measure(runs['dense'][i185], judged[i185])['ndcg10'], '0.290', 'q185 dense nDCG@10')
+chk(res['quant_round(100 w)']['worst_share_of_bound'], '0.333'); chk(res['quant_8 bits']['worst_share_of_bound'], '0.342')
+chk(res['quant_8 bits']['ndcg10'], '0.3895', '8-bit nDCG@10')
+assert [len(DOCS[j]) for j in range(1400) if not own_d[j]] == [126, 126]; chk.text('126')
+_q = {vocab[t]: w for t, w in QS[i185].items()}
+_mid = ('wave', 'research', 'theory', 'model', 'test', 'technique', 'inhibitor', 'mutation', 'crash', 'tumor')
+assert all(0.29 <= _q[t] <= 0.66 for t in _mid), {t: _q[t] for t in _mid}
+for t in _mid + ('panels', 'experiment', 'study', 'experiments'):
+    assert tok.convert_tokens_to_ids(t) not in own_q[i185], t       # expansion entries
+    chk.text(f'*{t}*', t)
+assert sorted(vocab[t] for t in own_q[i185] if t not in QS[i185]) == ['.', 'on']
+chk.text('0.29 and 0.66')
+assert [x[0] for x in res['d856'][4:10]] == ['rectangular', 'tunnel', 'stab', 'buckled', 'magnesium', 'brass']
+for t in ('rectangular', 'tunnel', 'stab', 'buckled', 'magnesium', 'brass'):
+    chk.text(f'*{t}*', t)
+chk(DOCS[j856][tok.convert_tokens_to_ids('panels')], '1.383', 'panels in 856')
+chk(100 * (res['wp5']['exact'] - res['wp5']['rounded']) / res['wp5']['bound'], '1.74', 'WP5 share of bound')
+assert qtr['structur'] == Fraction(1, 3) and round(100 * qtr['flutter']) == 67 and round(100 * qtr['structur']) == 33
+chk.text('= 67'); chk.text('= 33')
 chk.done(SLUG)
 
 res['per_query'] = {'SPLADE': [r['ndcg10'] for r in M['SPLADE']]}
