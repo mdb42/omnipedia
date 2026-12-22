@@ -10,7 +10,7 @@ in-memory index of n postings. Strategies simulated, each by really merging list
 
     no merge          every flush becomes its own on-disk index
     merge always      one on-disk index, rewritten at every flush (the auxiliary-index scheme)
-    cascade           logarithmic merging as the course page index-construction counts it:
+    cascade           logarithmic merging as /library/index-construction counts it:
                       every intermediate result of a chain of pairwise merges is written
     one pass          logarithmic merging with the whole chain done as one multi-way merge
     tiered(r)         up to r - 1 indexes per level; the r-th arrival triggers one r-way merge
@@ -18,7 +18,7 @@ in-memory index of n postings. Strategies simulated, each by really merging list
                       when it reaches r times the size of an arrival
 
 Sections
- 1. the unit model (flushes of exactly n postings, n = 1): simulated costs against the closed
+ 1. the equal-flush model (flushes of exactly n postings, n = 1): simulated costs against the closed
     forms and bounds derived on the page, for every flush count j up to 4,096
  2. the LSM-tree's component sizes (O'Neil et al. 1996, Theorem 3.1), checked numerically
  3. the same strategies on Reuters-21578, stories arriving in order, n = 10,000 postings
@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'indexing'))
 PAGE = os.path.join(ROOT, 'app', 'content', 'library', 'updating-an-index.md')
 page = open(PAGE, encoding='utf-8').read() if os.path.exists(PAGE) else ''
 missing = []
+STASH = {}                                        # results kept for the checks of section 6
 
 
 def half_up(x, places):
@@ -112,7 +113,7 @@ class Sim:
             cur = (L[0][0] if L.get(0) else []) + cur
             self._write(cur)
             L[0] = [cur]
-        elif s == 'cascade':                      # Figure 4.7 of the course text, every Z written
+        elif s == 'cascade':                      # Figure 4.7 of Manning et al. (2008), every Z written
             lvl = 0
             if not L.get(0):
                 self._write(cur)                  # written as I_0
@@ -182,7 +183,7 @@ def ilog(j, r):
     return e
 
 
-# ---------------------------------------------------------------------------- 1. unit model
+# ---------------------------------------------------------------------------- 1. equal-flush model
 def unit_model():
     print('1. Unit model: flushes of exactly n postings (n = 1), every j up to 4,096')
     J = 4096
@@ -235,7 +236,7 @@ def unit_model():
             if j > J:
                 break
             if s == 'cascade':
-                assert Fr(tot[j - 1]) == j * (kk + Fr(1, 2))          # the course page's closed form
+                assert Fr(tot[j - 1]) == j * (kk + Fr(1, 2))          # the closed form of /library/index-construction
             if s == 'tiered':
                 assert Fr(tot[j - 1]) == j * (Fr(r - 1, r) * kk + 1)
             if s == 'leveled':
@@ -374,7 +375,8 @@ def reuters():
                   f'mean {float(v["mean"]):6.2f} final {v["final"]:3d}; most writes of one posting {v["maxw"]}')
     R = out[10000]
     assert R[('always', 2)]['flushes'] == 72
-    chk(Fr(R[('always', 2)]['cost'], 10 ** 6), '26.4')            # the course page's figures
+    STASH['reuters'] = out
+    chk(Fr(R[('always', 2)]['cost'], 10 ** 6), '26.4')            # the figures of /library/index-construction
     chk(Fr(R[('cascade', 2)]['cost'], 10 ** 6), '4.47')
     chk(Fr(R[('tiered', 2)]['cost'], 10 ** 6), '2.78')
     chk(Fr(R[('tiered', 4)]['cost'], 10 ** 6), '2.23')
@@ -399,7 +401,7 @@ def reuters():
     j = 72
     assert R[('cascade', 2)]['maxw'] <= ilog(j, 2) + 1 == 7 and R[('tiered', 2)]['maxw'] <= 7
     assert R[('tiered', 4)]['maxw'] <= ilog(j, 4) + 1 == 4 and R[('tiered', 10)]['maxw'] <= 2
-    # predictions from the unit model at j = 72 (flushes are close to n postings each)
+    # predictions from the equal-flush model at j = 72 (flushes are close to n postings each)
     hist_cost = {}
     for (s, r) in (('cascade', 2), ('tiered', 2), ('tiered', 4), ('leveled', 4), ('tiered', 10), ('leveled', 10)):
         sim = Sim(s, r)
@@ -536,6 +538,7 @@ def deletions():
     table = {}
     for delta in (None, Fr(1, 10), Fr(1, 5), Fr(1, 3), Fr(1, 2)):
         rows = [reclaim_segments(s, L, n, delta, UPD, WARM) for s in seeds]
+        STASH.setdefault('seeds', {})[delta] = rows
         w = median_iqr([x[0] for x in rows])
         dshare = median_iqr([x[1] for x in rows])
         mx = max(x[2] for x in rows)
@@ -631,12 +634,60 @@ def worked():
     chk(2 * ((100 + 5 + 2) + 3 - 0.5), '219')
 
 
+# ---------------------------------------------------------------------------- 6. further checks (fix round)
+def further():
+    """Values the page states that sections 1-5 print but did not assert (appended; earlier output unchanged)."""
+    print('\n6. Further checks')
+    # the seek arithmetic, from the 2007 figures (5 ms a seek, 2e-8 s a byte) that index-construction quotes
+    seek, per_byte = Fr(5, 1000), Fr(2, 10 ** 8)
+    chk(seek / per_byte / 1000, '250')                # kilobytes transferred in one seek
+    assert 300 * 4 == 1200
+    chk(1200, '1,200')
+    chk(seek / (1200 * per_byte), '208')
+    print(f'   one seek = {float(seek / per_byte / 1000):.0f} KB of transfer = {float(seek / (1200 * per_byte)):.1f} x 1,200 bytes')
+    # Reuters: postings left in memory at the end, and the ratio-10 rows of the equal-flush model
+    R, R5 = STASH['reuters'][10000], STASH['reuters'][50000]
+    chk(R[('always', 2)]['left'], '1,145')
+    chk(R5[('always', 2)]['left'], '24,658')
+    mean_flush = Fr(725793 - R[('always', 2)]['left'], 72)
+    chk(135 * mean_flush / 10 ** 6, '1.36')
+    chk(598 * mean_flush / 10 ** 6, '6.02')
+    sim, by_level = Sim('leveled', 10), {}
+    for f in range(1, 73):
+        before = sim.cost
+        sim.flush(1)
+        v, _ = trailing_zeros(f, 10)
+        by_level[v] = by_level.get(v, 0) + sim.cost - before
+    assert sim.cost == 598 and by_level == {0: 318, 1: 280}
+    chk(by_level[0], '318')
+    chk(by_level[1], '280')
+    print(f'   leveled r=10, 72 equal flushes: {by_level[0]} units rewriting level 0, {by_level[1]} rewriting level 1')
+    # deletions: over all 30 seeds the rows are disjoint, and a sign test on each adjacent pair
+    rows = STASH['seeds']
+    order = [Fr(1, 10), Fr(1, 5), Fr(1, 3), Fr(1, 2), None]          # rising threshold
+    for lo, hi in zip(order, order[1:]):
+        wl, wh = [x[0] for x in rows[lo]], [x[0] for x in rows[hi]]
+        dl, dh = [x[1] for x in rows[lo]], [x[1] for x in rows[hi]]
+        assert min(wl) > max(wh) and max(dl) < min(dh)           # disjoint ranges over all seeds
+        assert all(a > b for a, b in zip(wl, wh)) and all(a < b for a, b in zip(dl, dh))
+    for d in order:
+        assert len({x[2] for x in rows[d]}) == 1                  # most segments the same in every seed
+    p = 2 * Fr(1, 2) ** 30                                        # two-sided sign test, 30 of 30
+    assert p == Fr(1, 2 ** 29)
+    for shown in ('2^{-29}', '2 \\times 10^{-9}'):
+        if shown not in page:
+            missing.append(shown)
+    chk(p * 10 ** 9, '2')
+    print(f'   deletion rows disjoint over all 30 seeds; sign test p = 2^-29 = {float(p):.2e}')
+
+
 if __name__ == '__main__':
     unit_model()
     lsm()
     reuters()
     deletions()
     worked()
+    further()
     if page:
         print('\nstrings asserted but not found on the page:', sorted(set(missing)) or 'none')
         assert not missing, sorted(set(missing))
