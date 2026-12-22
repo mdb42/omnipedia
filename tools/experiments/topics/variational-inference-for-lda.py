@@ -158,14 +158,14 @@ assert abs(sb - se) < 1e-6 and f3(se) == "-16.151" and se < table[-1][1]
 assert f"{math.exp(digamma(0.1)):.5f}" == "0.00003" and f4(digamma(0.1)) == "-10.4238"
 
 print("-- Worked problems")
-# Problem 2: Dirichlet(2.1, 1.1)
+# Problem 1: Dirichlet(2.1, 1.1)
 assert [f3(v) for v in a2 / a2.sum()] == ["0.656", "0.344"]
 print("digamma(2.1), digamma(1.1), digamma(3.2):", f4(digamma(2.1)), f4(digamma(1.1)), f4(digamma(3.2)))
 assert [f4(digamma(v)) for v in (2.1, 1.1, 3.2)] == ["0.4853", "-0.4238", "0.9988"]
 print("exp E[log theta]:", np.round(np.exp(elog2), 4), " sum", f4(np.exp(elog2).sum()), " normalized", np.round(np.exp(elog2) / np.exp(elog2).sum(), 4))
 assert [f4(v) for v in elog2] == ["-0.5135", "-1.4226"] and [f3(v) for v in np.exp(elog2)] == ["0.598", "0.241"]
 assert f3(np.exp(elog2).sum()) in ("0.839", "0.840") and f"{np.exp(elog2)[0] / np.exp(elog2).sum():.3f}" == "0.713"
-# Problem 3 uses the d3 trace above: exact 0.225, bound log 0.15, gap log 1.5
+# Problem 2 uses the d3 trace above: exact 0.225, bound log 0.15, gap log 1.5
 joint_k = np.array([math.exp(lB(alpha_v + np.eye(K)[k]) - lB(alpha_v)) * topics0[k, docs_i[2][0]] for k in range(K)])
 assert np.allclose(joint_k, [0.150, 0.075]) and abs(math.log(joint_k.sum()) - lp3) < 1e-12
 assert np.allclose(joint_k / joint_k.sum(), [2 / 3, 1 / 3])
@@ -173,4 +173,42 @@ assert np.allclose(joint_k / joint_k.sum(), [2 / 3, 1 / 3])
 print(f"converged phi for topic 2: {p3[0, 1]:.1e}; bound - log 0.15 = {h3[-1] - math.log(0.15):.1e}; gap {lp3 - h3[-1]:.5f}; log 1.5 = {math.log(1.5):.5f}")
 assert 1.5e-5 < p3[0, 1] < 3e-5 and f"{h3[-1] - math.log(0.15):.1e}" == "2.3e-05"
 assert f"{lp3 - h3[-1]:.5f}" == "0.40544" and f"{math.log(1.5):.5f}" == "0.40547"
+# Fix round (Dec 2026): asserts for numbers the page states that were not yet asserted; nothing printed
+def run_from(doc, tpc, g0, iters=500):
+    gam = np.array(g0, dtype=float)
+    for _ in range(iters):
+        vphi = phi_update(doc, tpc, gam); gam = alpha_v + vphi.sum(0)
+    return gam, vphi, elbo(doc, tpc, gam, vphi)
+# the second stopping point on d3: from gamma = (0.3, 0.9) the topic-2 branch, at log 0.075; (0.45, 0.75) and (0.6, 0.6) reach topic 1
+g2, v2, b2 = run_from(docs_i[2], topics0, [0.3, 0.9])
+assert f"{b2:.6f}" == "-2.590176" and f3(b2) == "-2.590" == f3(math.log(0.075))
+assert v2[0, 1] > 0.9999 and [f4(v) for v in g2] == ["0.1001", "1.0999"]
+for g0 in ([0.45, 0.75], [0.6, 0.6]):
+    _g, _v, _b = run_from(docs_i[2], topics0, g0)
+    assert _v[0, 0] > 0.9999 and f3(_b) == "-1.897"
+# a grid of phi_1, each with its best gamma: two local maxima, near 0 (topic 2) and near 1 (topic 1, the larger)
+grid = []
+for p1 in np.linspace(0, 1, 20001):
+    _v = np.array([[p1, 1 - p1]]); grid.append(elbo(docs_i[2], topics0, alpha_v + _v.sum(0), _v))
+grid = np.array(grid)
+locmax = [i for i in range(1, len(grid) - 1) if grid[i] >= grid[i - 1] and grid[i] >= grid[i + 1]]
+assert len(locmax) == 2 and locmax[0] < 100 and locmax[1] > 19900 and grid[locmax[1]] > grid[locmax[0]]
+assert f3(math.log(0.075)) == "-2.590"                                     # Problem 2, topic 2
+# the round-2 weights in Problem 1's last sentence: mean shares 0.639 and 0.361, weights more than three to one
+assert [f3(v) for v in ((0.1 + 2 / 3) / 1.2, (0.1 + 1 / 3) / 1.2)] == ["0.639", "0.361"] and abs((0.1 + 2 / 3) / 1.2 - mean3[0]) < 1e-12
+assert e1 / e2 > 3
+# at the fitted topics: per-document gaps (zero where every word has one possible topic) and voyage's committed phi
+assert topics.min() > 0 and topics.min() < 1e-150                         # the "0" entries are positive and tiny
+gaps = []
+for doc in docs_i:
+    _gam, _vphi, _hist = e_step(doc, topics); gaps.append(evidence(doc, topics)[0] - _hist[-1])
+    if TERMS.index("voyage") in doc:
+        assert _vphi[doc.index(TERMS.index("voyage"))].max() > 0.9999       # "essentially wholly" in one topic
+assert all(g >= -1e-10 for g in gaps)
+assert [f4(abs(g)) for g in gaps] == ["0.1335", "0.0000", "0.0000", "0.0298", "0.2877", "0.0000"]
+# exact evidence, fitted topics minus the sea/travel split, document by document
+diffs = [evidence(doc, topics)[0] - evidence(doc, split_topics)[0] for doc in docs_i]
+assert [f"{d:+.4f}" for d in diffs] == ["+1.5325", "-0.3646", "-0.1823", "+0.0707", "+0.1054", "+0.2231"]
+assert f"{diffs[0]:.2f}" == "1.53" and f"{sum(diffs):.2f}" == "1.38" and f"{sum(diffs[1:]):.2f}" == "-0.15"
+assert abs(sum(diffs) - (table[-1][1] - se)) < 1e-9
 print("all reference-pass checks passed")
