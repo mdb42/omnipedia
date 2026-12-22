@@ -173,6 +173,7 @@
     "anthropic-2026-anthropic-economic-index-new-building-blocks": ["economic-index-new-building-blocks:74d5b1f322"],
     "anthropic-2026-anthropic-insights-pilot-partner-cluster-data": ["enabling-independent-research-on-how-people-use-claude:9dd86cf777"],
     "anthropic-2026-anthropic-residency-applications-open-established-technical": ["anthropic-residency-for-technical-leaders:4591b66375"],
+    "anthropic-2026-anthropic-s-alignment-training-interventions": ["anthropic-research:723a89ee8f", "claudes-constitution:723a89ee8f"],
     "anthropic-2026-anthropic-s-economic-policy-framework": ["scenarios-for-our-economic-future:ad7a4d75ac"],
     "anthropic-2026-appendix-agentic-coding-persistent-returns-expertise": ["how-claude-code-is-used-in-practice:9105a9314f"],
     "anthropic-2026-appendix-anthropic-economic-index-report-learning": ["anthropic-economic-index-report-learning-curves:cc6838999f"],
