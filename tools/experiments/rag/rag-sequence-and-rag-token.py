@@ -296,6 +296,16 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(res, f, indent=1, sort_keys=True)
+
+    # ---- 9. cross-page checks: the running example as fusion-in-decoder.md's Problem 5 uses it (appended) -----
+    xp = Q.Page(os.path.join(ROOT, 'app', 'content', 'library', 'fusion-in-decoder.md'))
+    xp.has(f'$({prior[0]}, {prior[1]})$')                                           # the retriever's prior
+    xp.has(f'$G_1 = {Q.half_up(G[0], 3)}$ and $G_2 = {Q.half_up(G[1], 3)}$')        # 0.072 and 0.486
+    xp.has(f'$g = ({Q.half_up(G[0], 3)}, {Q.half_up(G[1], 3)})/{Q.half_up(G[0] + G[1], 3)}')   # their sum, 0.558
+    xp.has(f'\\tfrac14 \\cdot {Q.half_up(G[1], 3)} / {Q.half_up(ps, 4)} = {posts[3][1]}$')     # posterior 9/13
+    xp.has(f'${posts[3][1]} - {prior[1]} = {Q.half_up(gs[1], 3)}$')                 # RAG-Sequence's gradient
+    assert not xp.missing, f'fusion-in-decoder: not on the page: {xp.missing}'
+    print(f'cross-page checks passed: {xp.n}')
     page.done('rag-sequence-and-rag-token')
 
 

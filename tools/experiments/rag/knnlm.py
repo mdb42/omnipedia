@@ -1,5 +1,5 @@
-"""Module of nearest-neighbor-language-models.py: a small character-level GPT of the walkthrough's design
-(language-models-from-scratch: token and position embeddings, pre-LayerNorm blocks of masked multi-head
+"""Module of nearest-neighbor-language-models.py: a small character-level GPT of the design of Karpathy's GPT
+walkthrough (language-models-from-scratch: token and position embeddings, pre-LayerNorm blocks of masked multi-head
 attention and a 4x ReLU feedforward layer with dropout, a final LayerNorm and a linear head), trained on
 tiny-shakespeare, and a kNN-LM datastore built from its training text.
 

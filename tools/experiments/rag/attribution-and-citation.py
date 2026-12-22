@@ -277,4 +277,10 @@ if __name__ == "__main__":
         print(f"   {name}: recall {sc['recall']} precision {sc['precision']}")
     print("added in review: max citations per statement", MAXC, "; answers with 2+ lines, first-line statements, all statements", FIRST)
     print("   nq0663-bm25k05 (Opus, BM25 top 5):", r663)
+    # cross-page check (appended): evaluating-retrieval-augmented-systems.md quotes both judges' estimated agreement
+    xp = PageCheck("evaluating-retrieval-augmented-systems")
+    xp.has(f"On citation support it was {fmt(reader['opus']['est'], 3)} and {fmt(reader['haiku']['est'], 3)} "
+           "([[attribution-and-citation|")
+    assert not xp.missing, f"evaluating-retrieval-augmented-systems: not on the page: {xp.missing}"
+    print(f"cross-page checks passed: {xp.n}")
     pc.done()

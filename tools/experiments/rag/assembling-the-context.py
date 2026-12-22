@@ -335,4 +335,24 @@ if __name__ == "__main__":
         for c in pos5:
             n12, n21, p = oracle_pos[tag][c]
             print(f"  {tag} McNemar oracle|{c}: n12 {n12} n21 {n21} p {float(p):.4f}")
+    # cross-page checks (appended): what attribution-and-citation.md says of these runs and their corpus
+    import citation_runs as cit
+    xp = PageCheck("attribution-and-citation")
+    assert [e["qid"] for e in cit.questions()] == [e["qid"] for e in cr.questions()[:50]]
+    assert {e["qid"] for e in cit.questions()} <= {e["qid"] for e in cr.model_questions("opus")}
+    xp.has("The run uses the first 50 of the questions drawn in [[assembling-the-context|")
+    xp.has(f"BM25's top five passages from the {comma(len(ragdata.corpus()))}-passage corpus described there")
+    _maxt = {r_["request"]["max_tokens"] for t_ in ("opus", "haiku") for f_ in ("position", "bm25")
+             for r_ in llm.Run(cr.run_name(t_, f_)).records.values()}
+    assert _maxt == {1024} and cr.SYSTEM.startswith("Answer with a short phrase")
+    xp.has(f"(a short-answer system prompt, a limit of {comma(_maxt.pop())} output tokens)")
+    # the majority-leader question: BM25's top five name 2008 and 2009 and not the gold answer; Opus answered 2009
+    _ex663 = next(e for e in cr.questions() if e["qid"] == "nq0663")
+    _t663 = " ".join(c_["text"] for c_ in cr.contexts(_ex663, "bm25k05"))
+    assert "2008" in _t663 and "2009" in _t663 and not ragdata.has_answer(_t663, _ex663["answers"])
+    assert "2009" in llm.text(llm.Run("context-bm25-opus").records["nq0663-bm25k05"])
+    assert O["_hits"]["bm25k05"][[e["qid"] for e in cr.model_questions("opus")].index("nq0663")] == 0
+    xp.has("its holders in 2008 and 2009, and Opus named a holder from 2009")
+    assert not xp.missing, f"attribution-and-citation: not on the page: {xp.missing}"
+    print(f"cross-page checks passed: {xp.n}")
     pc.done()

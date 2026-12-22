@@ -327,6 +327,7 @@ def main():
                                   (Fr('41.5'), Fr('78.4'), Fr('85.4'), '0.486', '0.529')):
         chk(em / r100, lo)
         chk(em / r20, hi)
+    dpr_reader = (em / r100, em / r20)   # DPR's reader, the last row: kept for the cross-page check at the end
     # FiD-KD (Izacard and Grave 2021, §3.2): DPR top 100 vs top 10 vs attention top 10.
     chk(Fr('48.2') - Fr('42.9'), '5.3')
     chk(Fr('48.2') - Fr('46.8'), '1.4')
@@ -347,6 +348,15 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(res, f, indent=1, sort_keys=True)
+
+    # cross-page check (appended): fusion-in-decoder.md compares FiD-Large with the bracket this page computes for
+    # DPR's extractive reader, 0.486 and 0.529, shown there to two places
+    assert dpr_reader == (Fr('41.5') / Fr('85.4'), Fr('41.5') / Fr('78.4'))
+    xp = Q.Page(os.path.join(ROOT, 'app', 'content', 'library', 'fusion-in-decoder.md'))
+    xp.has(f'above the {Q.half_up(dpr_reader[0], 2)} to {Q.half_up(dpr_reader[1], 2)} bracket that the same page '
+           'computes for DPR')
+    assert not xp.missing, f'fusion-in-decoder: not on the page: {xp.missing}'
+    print(f'cross-page checks passed: {xp.n}')
     page.done('open-domain-question-answering')
 
 

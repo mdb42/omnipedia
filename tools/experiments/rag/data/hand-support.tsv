@@ -1,6 +1,6 @@
 # Reading judgments of entailment checks on Opus 5.5's cited answers (items drawn by hand_samples.py support,
 # seed 20261118: every check on which the Haiku 5.5 and Opus 5.5 judges disagree, plus 40 at random), made on
-# 2026-11-18 by the writer of the RAG unit's attribution article: an instance of Claude Opus 5.5 working as an
+# 2026-11-18 by the writer of the page attribution-and-citation: an instance of Claude Opus 5.5 working as an
 # agent, reading each premise and statement without the judges' verdicts. Not an independent human judgment.
 # Rule: 1 if every factual element of the statement is stated in the premise or necessarily follows from it;
 # an added attribute the premise does not give (a nationality, a first name, a role, a date) makes it 0. A

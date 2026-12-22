@@ -1,4 +1,4 @@
-"""Question-answering data for the RAG unit: Liu et al.'s multi-document version of NQ-Open.
+"""Question-answering data for the retrieval-augmented generation pages: Liu et al.'s multi-document version of NQ-Open.
 
 Runs under either Python (standard library only).
 
@@ -15,8 +15,8 @@ downloaded is committed.
 `clean_examples()` keeps those whose gold passage contains an answer under the SQuAD normalization of Liu et
 al.'s scorer and whose 19 distractors contain none (2,345). `sample(n, seed)` draws questions from those.
 `with_gold_at(ex, i)` moves the gold passage to position i, which is how Liu et al.'s script builds its files
-(the distractors keep their retrieval order); the script for assembling-the-context checks this against the
-published gold-at-9 file.
+(the distractors keep their retrieval order); `context_runs.check_construction()` checks this against the
+published gold-at-9 file for every question of the runs.
 """
 from __future__ import annotations
 
@@ -104,7 +104,8 @@ def best_subspan_em(prediction: str, answers: list) -> int:
 
 
 def score(model_answer: str, answers: list) -> int:
-    """Liu et al.'s accuracy (evaluate_qa_responses.py): best_subspan_em on the first line of the answer.
+    """Liu et al.'s accuracy: best_subspan_em (their metrics.py) on the first line of the answer, the cut their
+    scripts/evaluate_qa_responses.py makes at 29b8a6d.
     We strip leading whitespace first (an API response that opens with a blank line would otherwise score 0)."""
     return best_subspan_em(model_answer.strip().split("\n")[0].strip(), answers)
 
@@ -156,7 +157,7 @@ def closedbook_prompt(question: str) -> str:
 # The corpus is the union of every passage in the 2,655 examples: each example's gold chunk (id "gold:<qid>")
 # and its 19 distractors (their Wikipedia passage ids from the published file), each passage once. For a question
 # the corpus holds its own gold chunk, its own 19 hard distractors and about 50,000 passages retrieved for other
-# questions. BM25 as in the course (Lucene's idf ln(1 + (N - df + 0.5)/(df + 0.5)), k1 = 1.2, b = 0.75) over
+# questions. BM25 (Lucene's idf ln(1 + (N - df + 0.5)/(df + 0.5)), k1 = 1.2, b = 0.75) over
 # lowercased word tokens of title and text, no stemming, no stopword list.
 
 _TOK = re.compile(r"\w+", re.UNICODE)

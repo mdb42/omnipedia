@@ -1,4 +1,5 @@
-"""Recorded model judgments of answer correctness for the context runs (evaluating-retrieval-augmented-systems).
+"""Recorded model judgments of answer correctness for the context runs (assembling-the-context,
+evaluating-retrieval-augmented-systems).
 
 Needs an environment with `anthropic==2.4.0` for `--live` (see README); replays `data/runs/answerjudge-*.jsonl.gz`.
 
