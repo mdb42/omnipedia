@@ -147,7 +147,7 @@ A re-run of Sonnet 4.6 on OSWorld-Verified after a tool bug fix found "that we h
 
 ## How it connects
 
-- The model is post-trained toward the values of [[claudes-constitution]], whose hard constraints and "senior Anthropic employee" heuristic the model's stated views address (Sections 1.1 and 7.3.3).
+- The model is post-trained toward the values of [[claudes-constitution]], whose hard constraints and "senior Anthropic employee" heuristic (in version 1; version 2, December 2026, drops the heuristic) the model's stated views address (Sections 1.1 and 7.3.3).
 - Its alignment and welfare methods continue those of [[claude-mythos-preview-system-card]] and [[claude-opus-4-7-system-card]], including Claude Mythos Preview's review of the alignment section, and it relies on the [[claude-opus-4-8-system-card|Claude Opus 4.8 system card]] and the [[claude-fable-5-and-mythos-5-system-card|Claude Fable 5 & Claude Mythos 5 system card]] for comparisons, the risk analysis and several evaluation designs.
 - This note adds two links the card does not make: the predecessor's card, [[claude-sonnet-4-6-system-card]], the main comparison throughout, and the successor's card, [[claude-sonnet-5-5-system-card]], which re-measures Sonnet 5 on revised versions of the audit and welfare evaluations, with different results.
 - Its sabotage capability test is [[shade-arena|SHADE-Arena]] (Section 6.7.1), and its deployment affect analysis uses [[clio-privacy-preserving-insights|Clio]] (Figure 7.4.2.A).

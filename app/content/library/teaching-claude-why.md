@@ -133,7 +133,7 @@ Three further points matter for reading the numbers. First, every evaluation is 
 
 ## How it connects
 
-- [[claudes-constitution]] is the text used throughout; its own stated reason for explaining rules, that explained principles generalize better, is close to this post's conclusion.
+- [[claudes-constitution]] is the text used throughout; its own stated reason for explaining rules in version 1 (January 2026), that explained principles generalize better, is close to this post's conclusion (version 2, December 2026, says more cautiously that judgment "can help lower the risk" of rigid behaviors that "might generalize badly").
 - [[the-persona-selection-model]] is cited as one reason document training should work and is used to interpret the reinforcement-learning results.
 - [[claudes-character]] describes the 2024 character training, an earlier attempt to train on descriptions of character rather than on demonstrations.
 - [[constitutional-ai-harmlessness-from-ai-feedback]] introduced training from written principles via AI feedback; here the principles enter mainly through generated documents and rewritten responses.
@@ -146,5 +146,5 @@ Three further points matter for reading the numbers. First, every evaluation is 
 
 - Anthropic. (2026, May 8). *Teaching Claude why* [summary post]. https://www.anthropic.com/research/teaching-claude-why
 - Kutasov, J., Jermyn, A., Steen, J., Le, M., Bowman, S. R., Marks, S., Leike, J., Askell, A., Olah, C., Hubinger, E., and Price, S. (2026, May 8). *Teaching Claude why*. Anthropic Alignment Science Blog. https://alignment.anthropic.com/2026/teaching-claude-why/
-- Anthropic. (2026). *Claude's constitution*. https://www.anthropic.com/constitution
+- Anthropic. (2026). *Claude's constitution*. https://www.anthropic.com/constitution/v1
 - Marks, S., Lindsey, J., and Olah, C. (2026). *The persona selection model: Why AI assistants might behave like humans*. https://alignment.anthropic.com/2026/psm/
