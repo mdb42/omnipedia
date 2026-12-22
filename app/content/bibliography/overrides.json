@@ -87,7 +87,7 @@
     "waskom-nd-seaborn-kdeplot-documentation": "waskom-nd-seaborn-kdeplot-seaborn-violinplot-documentation-version",
     "national-center-for-health-statistics-2020-weekly-counts-deaths-by-state-select": "national-center-for-health-statistics-2021-weekly-counts-deaths-by-state-select",
     "ram-2023-untitled": "ram-2023-context-retrieval-augmented-language-models",
-    "pathak-1992-introduction-rao-1945-information-accuracy-attainable":"rao-1945-information-accuracy-attainable-estimation-statistical-parameters",
+    "pathak-1992-introduction-rao-1945-information-accuracy-attainable": "rao-1945-information-accuracy-attainable-estimation-statistical-parameters",
     "anh-2005-inverted-index-compressed-using-word-aligned": "anh-2005-inverted-index-compression-using-word-aligned",
     "elastic-nd-combined-fields-query": "elastic-nd-combined-fields",
     "bartlett-2013-lecture-24-relative-efficiency-tests": "van-der-vaart-1998-asymptotic-statistics",
@@ -408,6 +408,14 @@
     },
     "langville-2006-google-s-pagerank-beyond-science-search": {
       "reason": "Cited only by the PageRank page until its revision of December 2026, which dropped it: the book had never been consulted, and the claims resting on it were re-sourced or removed.",
+      "date": "2026-12-21"
+    },
+    "golub-2013-matrix-computations": {
+      "reason": "Cited only by the Latent Semantic Indexing page until its revision of December 2026, which dropped it: the page's matrix results are now derived on the page or cited from the works its writer consulted, and this book was not consulted.",
+      "date": "2026-12-21"
+    },
+    "horn-2013-matrix-analysis": {
+      "reason": "Cited only by the Latent Semantic Indexing page until its revision of December 2026, which dropped it: the page's matrix results are now derived on the page or cited from the works its writer consulted, and this book was not consulted.",
       "date": "2026-12-21"
     }
   }
