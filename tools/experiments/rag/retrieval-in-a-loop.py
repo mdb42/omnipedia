@@ -13,7 +13,7 @@ system temp directory, made once by site_dir()), through Flask's test client: no
 public site, and later edits to the pages do not change the responses. The responses are recorded in
 data/retrieval-in-a-loop-trace.json (part 1) and in the model run files (part 3).
 
-Part 2 (HyDE, Gao et al. 2023) uses the frozen snapshot of the dense-retrieval unit (encode.py: 679 pages at
+Part 2 (HyDE, Gao et al. 2023) uses the frozen snapshot of the page Dense Passage Retrieval (encode.py: 679 pages at
 commit 643484d, 11,264 passages, sentence-transformers/all-MiniLM-L6-v2 at
 1110a243fdf4706b3f48f1d95db1a4f5529b4d41) and the known-item queries whose target is in it
 (tools/search/eval/known_items.tsv at commit EVAL_COMMIT). For each query a model writes a passage from
@@ -532,6 +532,29 @@ def page_checks(chk, out, tr):
     chk(orun['cost'], '2.00', 'opus cost')
     assert round(orun['cost'] / hr['cost']) == 11          # "about eleven times the cost"
     assert 290 <= h['lens_median']['haiku'] <= 310   # "some 300 words"
+    # added in the fix round (append-only): facts of the tool runs read from the recorded run files
+    import gzip
+    def requests(name):
+        with gzip.open(HERE / 'data' / 'runs' / f'{name}.jsonl.gz', 'rt', encoding='utf-8') as f:
+            return {r['custom_id']: r for r in map(json.loads, f)}
+    ro_, rh_ = requests('loop-tools-opus'), requests('loop-tools-haiku')
+    assert ro_['q1-t0']['response']['usage']['output_tokens'] == 68        # "68 of them the model's own call"
+    assert t['opus-q1']['turn_inputs'][1] - t['opus-q1']['turn_inputs'][0] == 6408
+    chk.text('68 of them')
+    hq1 = json.dumps(rh_['q1-t1']['request'], ensure_ascii=False)
+    for quote in ('a clear advantage for BM25F on known-item queries',
+                  'is not ahead of it, with a lower point estimate, on the known-item queries'):
+        assert quote in hq1, quote
+        chk.text(quote)
+    every = [json.dumps(r['request'], ensure_ascii=False) for r in list(ro_.values()) + list(rh_.values())]
+    assert not any('first and third quartiles' in x or 'median over the 30 builds' in x for x in every)
+    for runs in (ro_, rh_):
+        assert any('The interquartile ranges are narrow' in json.dumps(r['request'], ensure_ascii=False)
+                   for r in runs.values())
+    # reciprocal rank 0 outside the top 100: every ranking above is cut at 100 (siteruns.dense_pages, siteruns.bm25f)
+    import inspect
+    assert all(inspect.signature(f).parameters['limit'].default == 100 for f in (siteruns.dense_pages, siteruns.bm25f))
+    chk.text('a target outside the top 100 counts as reciprocal rank 0')
 
 
 if __name__ == '__main__':

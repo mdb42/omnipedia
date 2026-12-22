@@ -1,5 +1,5 @@
 # Reading judgments of Opus 5.5's responses (items drawn by hand_samples.py answers, seed 20261118), made on
-# 2026-11-18 by the writer of the RAG unit's evaluation article: an instance of Claude Opus 5.5 working as an
+# 2026-11-18 by the writer of the page evaluating-retrieval-augmented-systems: an instance of Claude Opus 5.5 working as an
 # agent, reading each item without the automatic verdicts. Not an independent human judgment.
 # Rule (the same as answer_judge_runs.PROMPT): 1 if the answer the response gives is one of the gold answers or
 # means the same thing; a response that leads with a wrong answer and mentions the gold one in passing is 0.

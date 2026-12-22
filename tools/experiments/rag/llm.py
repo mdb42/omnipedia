@@ -1,8 +1,8 @@
-"""Recorded, replay-first, budgeted calls to the Claude API for the retrieval-augmented generation unit.
+"""Recorded, replay-first, budgeted calls to the Claude API for the retrieval-augmented generation part.
 
 Needs the repository environment (`.venv`, Python 3.11) with `anthropic==2.4.0` and `python-dotenv`.
 
-Every experiment of the unit that asks a language model anything goes through this module. It does four things:
+Every experiment of the part that asks a language model anything goes through this module. It does four things:
 
 1. Records. Each request (model, every parameter, the full prompt) and its response (content, stop_reason,
    stop_details, usage, model id, message id, request id, timestamp, cost) is one JSON line in
@@ -13,10 +13,10 @@ Every experiment of the unit that asks a language model anything goes through th
    prompt changed cannot silently reuse an old answer.
 3. Prices. Cost is computed from `usage` (input, cache writes by TTL, cache reads, output) at the prices in
    PRICES (USD per million tokens), half price for the Message Batches API, and kept in a running ledger
-   `data/spend.json` shared by every writer of the unit (file-locked).
+   `data/spend.json` shared by every script of the part (file-locked).
 4. Refuses. Before sending, a conservative upper bound of the cost (input tokens from `count_tokens`, or
    UTF-8 bytes as a bound for batches, plus `max_tokens` of output at the output price) is reserved against
-   the unit's cap (CAP_USD). A call that could take the ledger past the cap is refused. Nothing is retried
+   the part's cap (CAP_USD). A call that could take the ledger past the cap is refused. Nothing is retried
    silently: rate-limit and overload errors (429, 529) are retried at most three times with a printed line;
    other errors stop the script. Errored batch items are recorded as errors and are only resubmitted by an
    explicit new `--live` run.
@@ -61,7 +61,7 @@ SPEND = DATA / "spend.json"
 LOCK = DATA / "spend.lock"
 ENV_FILE = Path("C:/Dropbox/omniverse-web/.env")
 
-CAP_USD = 40.0  # the unit's hard cap (owner's budget: $100 overall, $40 for this unit)
+CAP_USD = 40.0  # the part's hard cap (owner's budget: $100 overall, $40 for this part)
 
 OPUS = "claude-opus-5-5"
 HAIKU = "claude-haiku-5-5"

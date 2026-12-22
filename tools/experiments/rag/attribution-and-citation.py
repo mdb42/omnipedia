@@ -226,6 +226,36 @@ pc.has("an estimated $290 \\times \\tfrac{38}{40} = 275.5$")
 pc.chk(reader["haiku"]["est"], "0.853")
 assert round(81 * 41 / 331) == 10
 
+# ------------------------------------------------------------------------------------------- added in review (append only)
+# passages of the worked example: [1] carries MacLellan's nationality indirectly; [3] and [5] are the other song
+assert "his friend and fellow Atlantic Canadian musician Ron Hynes" in ps336[0]["text"]
+pc.has('"friend and fellow Atlantic Canadian musician"')
+assert ps336[2]["title"] == "Put Your Hand in Mine" and ps336[4]["title"] == "Put Your Hand in Mine"
+# no cited statement has more than two citations, for either answerer (ALCE's code would count at most three)
+MAXC = {at: max(len(c) for ex in QS for _, c in cit.statements(llm.text(cit.answers(at)[ex["qid"]]))) for at in ("opus", "haiku")}
+assert MAXC == {"opus": 2, "haiku": 2}, MAXC
+# ALCE's released eval.py scores only output.strip().split("\n")[0]: how much of each run lies on the first line
+FIRST = {}
+for at in ("opus", "haiku"):
+    a_ = cit.answers(at)
+    multi_ = first_ = 0
+    for ex in QS:
+        t_ = llm.text(a_[ex["qid"]])
+        multi_ += len([ln for ln in t_.split("\n") if ln.strip()]) > 1
+        first_ += len(cit.statements(t_.strip().split("\n")[0]))
+    FIRST[at] = (multi_, first_, R[at]["statements"])
+assert FIRST == {"opus": (42, 134, 382), "haiku": (9, 176, 195)}, FIRST
+pc.has("134 of Opus's 382 statements (42 of its 50 answers run to more than one line)")
+pc.has("176 of Haiku's 195 (9 of its 50 answers run to more than one line)")
+# the out-of-date sources case: context run with BM25's top five (context_runs.py), question nq0663
+import context_runs as cr
+ex663 = next(e for e in cr.questions() if e["qid"] == "nq0663")
+assert ex663["question"] == "who is the new york state senate majority leader" and ex663["answers"] == ["John J. Flanagan"]
+r663 = llm.text(llm.Run("context-bm25-opus").records["nq0663-bm25k05"])
+assert "2009" in r663 and "outdated" in r663 and "Flanagan" not in r663, r663
+pc.has("The question's gold answer is John J. Flanagan.")
+pc.has("who is the New York State Senate majority leader")
+
 if __name__ == "__main__":
     for at, r in R.items():
         print(f"== answers by {at}: {r['statements']} statements, {r['cited']} cited, {r['multi']} with 2+ citations, "
@@ -245,4 +275,12 @@ if __name__ == "__main__":
     print("example nq0336 statements:", [(s[:40], c) for s, c in s336])
     for name, sc in (("reader", sc_reader), ("haiku", sc_h), ("opus", sc_o)):
         print(f"   {name}: recall {sc['recall']} precision {sc['precision']}")
+    print("added in review: max citations per statement", MAXC, "; answers with 2+ lines, first-line statements, all statements", FIRST)
+    print("   nq0663-bm25k05 (Opus, BM25 top 5):", r663)
+    # cross-page check (appended): evaluating-retrieval-augmented-systems.md quotes both judges' estimated agreement
+    xp = PageCheck("evaluating-retrieval-augmented-systems")
+    xp.has(f"On citation support it was {fmt(reader['opus']['est'], 3)} and {fmt(reader['haiku']['est'], 3)} "
+           "([[attribution-and-citation|")
+    assert not xp.missing, f"evaluating-retrieval-augmented-systems: not on the page: {xp.missing}"
+    print(f"cross-page checks passed: {xp.n}")
     pc.done()

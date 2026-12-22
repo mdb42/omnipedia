@@ -1,13 +1,14 @@
-"""Answer scoring for the RAG unit: SQuAD exact match and token F1, TREC answer patterns, small page checker.
+"""Answer scoring for the retrieval-augmented generation pages: SQuAD exact match and token F1, TREC answer
+patterns, small page checker.
 
 Standard library only; runs under the system Python (3.13) and the repository's .venv (3.11) with identical output.
 
 `normalize`, `exact_match` and `f1` follow the official SQuAD evaluation script, version 2.0
-(Rajpurkar et al.), whose normalization the open-domain QA papers of the unit use (Lee et al. 2019; Izacard and
-Grave 2021, whose evaluation code copies it from the DPR repository): lowercase, delete every character in
-`string.punctuation`, replace the whole words a, an, the by a space, collapse whitespace. F1 is computed on the
-bags (multisets) of normalized tokens; both scores take the maximum over the gold answers. The empty-answer rule
-of version 2.0 (F1 is 1 if both token lists are empty, else 0 when one is) is kept.
+(Rajpurkar et al.), whose normalization the open-domain QA papers cited on these pages use (Lee et al. 2019;
+Izacard and Grave 2021, whose evaluation code copies it from the DPR repository): lowercase, delete every
+character in `string.punctuation`, replace the whole words a, an, the by a space, collapse whitespace.
+F1 is computed on the bags (multisets) of normalized tokens; both scores take the maximum over the gold answers.
+The empty-answer rule of version 2.0 (F1 is 1 if both token lists are empty, else 0 when one is) is kept.
 
 `trec_pattern_match` is the matching rule of NIST's TREC-8 script `pp_eval.pl`: a response is correct if some
 pattern for the question matches it, case-insensitively, between non-word characters or string ends:

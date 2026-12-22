@@ -13,8 +13,8 @@ What it computes, each value shown on the page asserted against the page:
   4. operational intensity (multiply-adds per number read) of cross-attention and of the feed-forward layer;
   5. a numerical check that FiD's cross-attention ignores the order of the passages and counts a duplicated one
      twice;
-  6. arithmetic on published results (FiD, FiD-KD, Atlas) and the perplexity-distillation target on the RAG
-     article's running example.
+  6. arithmetic on published results (FiD, FiD-KD, Atlas) and the likelihood-distillation (LDist) target on the RAG
+     page's running example.
 Writes data/fusion-in-decoder.json.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ L = 250        # FiD truncates each question + passage input to 250 word pieces 
 
 def enc_block(n, m, ff):
     """Multiply-adds of one encoder block on n positions: 4nm^2 projections, n^2 m scores + n^2 m weighted sums,
-    2 n m ff feed-forward (the counting of the cross-encoder article)."""
+    2 n m ff feed-forward (the counting of the Cross-Encoder Re-ranking page)."""
     return 4 * n * m * m + 2 * n * n * m + 2 * n * m * ff
 
 
@@ -158,6 +158,8 @@ def main():
     has('32,128')
     chk(24 * Fr(bytes_per_layer * b['l'], 10 ** 6), '22{,}118')
     has('103{,}680{,}000{,}000')
+    has('198{,}180{,}864')                       # decoder weights touched per step, in bytes (Problem 3)
+    has('adds about 49 MB')                      # the full page context of the '49' check above
     assert 2 * 12 * 10 * 9 * L * L * b['m'] == 103_680_000_000 == 12 * (2 * 2500 ** 2 * 768 - 10 * 2 * L * L * 768)
     assert 12 * 2500 * 768 ** 2 == 17_694_720_000 and 12 * L * 768 ** 2 == 1_769_472_000
 
@@ -166,9 +168,10 @@ def main():
     ops, reads = 2 * n * b['m'], 2 * n * b['m'] + b['m']
     assert Fr(ops, reads) < 1
     # feed-forward for a batch of B: 2 m ff B multiply-adds, reads 2 m ff weights + 2 m B activations (in and out)
-    for B, shown in ((1, None), (24, None)):
+    for B, shown in ((1, '0.999'), (24, '23.54')):
         o, r = 2 * b['m'] * b['ff'] * B, 2 * b['m'] * b['ff'] + b['m'] * B + b['ff'] * B
         print('FFN intensity B=', B, f'{float(Fr(o, r)):.6f}')
+        chk(Fr(o, r), shown)                     # the feed-forward ratio with activations, as the page prints it
 
     # ---- 5. order invariance and duplication ------------------------------------------------------------------
     rng = random.Random(20261118)
@@ -198,19 +201,23 @@ def main():
     chk(Fr(147, 425), '0.35')
     chk(Fr('46.5') - Fr('37.8'), '8.7')
     chk(Fr('46.5') - Fr('46.0'), '0.5')
+    has('all but 0.5 points')                    # full page context of '0.5'
     # FiD-large NQ 51.4 against DPR's top-100 accuracy (Karpukhin et al. Table 2: 85.4 single, 86.0 multi)
     chk(Fr('51.4') / Fr('86.0'), '0.598')
     chk(Fr('51.4') / Fr('85.4'), '0.602')
     # FiD-KD section 3.2: attention-selected top 10 recovers most of the loss
     chk(100 * (Fr('46.8') - Fr('42.9')) / (Fr('48.2') - Fr('42.9')), '74')
+    has('about 74% of the loss')                 # full page context of '74'
     # FiD-KD Table 1 (BM25 start, NQ): iterations 0..3
     chk(Fr('47.9') - Fr('41.2'), '6.7')
+    has('a gain of 6.7 points of exact match')   # full page context of '6.7'
     # Atlas: index compression
     chk(Fr(49, 4), '12.3')
     chk(Fr(587, 50), '11.7')
     # Atlas Table 8 vs PaLM 64-shot
     chk(Fr('42.4') - Fr('39.6'), '2.8')
-    # Perplexity distillation target on the RAG article's running example (G = 0.072, 0.486; prior 3/4, 1/4)
+    has('42.4, 2.8 points above the 39.6')       # full page context of '2.8'
+    # Likelihood-distillation (LDist) target on the RAG page's running example (G = 0.072, 0.486; prior 3/4, 1/4)
     G = [Fr(9, 125), Fr(243, 500)]
     prior = [Fr(3, 4), Fr(1, 4)]
     target = [g / sum(G) for g in G]

@@ -169,8 +169,9 @@ def main():
     ps2b, pt2b = p_seq(prior2, a2b), p_tok(prior2, a2b)
     assert ps2b == Fr(13, 40) and pt2b == Fr(81, 400) and ps2b - pt2b == Fr(49, 400)
     chk(ps2b, '0.325')
-    rng = random.Random(20261118)
-    for _ in range(2000):
+    SEED, N_PAIR = 20261118, 2000
+    rng = random.Random(SEED)
+    for _ in range(N_PAIR):
         k = rng.randint(2, 4)
         w = [Fr(rng.randint(1, 9)) for _ in range(k)]
         pr = [x / sum(w) for x in w]
@@ -180,7 +181,8 @@ def main():
         assert p_tok(pr, aa) - p_seq(pr, aa) == -(e12 - e1 * e2)
     # ---- 4. T = 3: random cases, the exact identity, and the comonotone sign rule ----------------------------
     tok_larger = seq_larger = equal = 0
-    for _ in range(10000):
+    N_T3 = 10000
+    for _ in range(N_T3):
         aa = [[Fr(rng.randint(1, 9), 10) for _ in range(3)] for _ in range(2)]
         w = [Fr(rng.randint(1, 9)) for _ in range(2)]
         pr = [x / sum(w) for x in w]
@@ -194,8 +196,10 @@ def main():
     # the three-token identity (exact, 2,000 random cases) and Proposition 4b (comonotone support), on a second
     # random stream so that the counts above are unchanged
     rng2 = random.Random(20261119)
-    for _ in range(2000):
+    N_ID3, ks_id3 = 2000, set()
+    for _ in range(N_ID3):
         k = rng2.randint(2, 5)
+        ks_id3.add(k)
         w = [Fr(rng2.randint(1, 9)) for _ in range(k)]
         pr = [x / sum(w) for x in w]
         aa = [[Fr(rng2.randint(1, 9), 10) for _ in range(3)] for _ in range(k)]
@@ -204,8 +208,10 @@ def main():
         kap = sum(p * (x[0] - mu[0]) * (x[1] - mu[1]) * (x[2] - mu[2]) for p, x in zip(pr, aa))
         assert p_tok(pr, aa) - p_seq(pr, aa) == -(kap + mu[0] * cov(1, 2) + mu[1] * cov(0, 2) + mu[2] * cov(0, 1))
     violations = 0
+    ks_4b, Ts_4b = set(), set()
     for _ in range(20000):
         k, T = rng2.randint(2, 5), rng2.randint(1, 5)
+        ks_4b.add(k); Ts_4b.add(T)
         w = [Fr(rng2.randint(1, 9)) for _ in range(k)]
         pr = [x / sum(w) for x in w]
         cols = [sorted(Fr(rng2.randint(0, 10), 10) for _ in range(k)) for _ in range(T)]   # each token nondecreasing
@@ -277,9 +283,29 @@ def main():
     has('16{,}139{,}768{,}832')
     has('21,015,324')
 
+    # ---- 8. the settings the page states for the random checks (added in review; no output line changes) --------
+    assert N_PAIR == N_ID3 == 2000 and N_T3 == 10000 and SEED == 20261118
+    chk(N_ID3, '2,000')                   # three-token identity cases (the two-token check also runs 2,000)
+    chk(N_T3, '10,000')                   # random three-token cases counted above
+    has(str(SEED))                        # the seed of the counted cases
+    assert ks_id3 == {2, 3, 4, 5}          # three-token identity: two to five passages
+    has('two to five passages, probabilities in tenths')
+    assert ks_4b == {2, 3, 4, 5} and Ts_4b == {1, 2, 3, 4, 5}   # Proposition 4b: passages and tokens drawn
+    has('two to five passages and one to five tokens')
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(res, f, indent=1, sort_keys=True)
+
+    # ---- 9. cross-page checks: the running example as fusion-in-decoder.md's Problem 5 uses it (appended) -----
+    xp = Q.Page(os.path.join(ROOT, 'app', 'content', 'library', 'fusion-in-decoder.md'))
+    xp.has(f'$({prior[0]}, {prior[1]})$')                                           # the retriever's prior
+    xp.has(f'$G_1 = {Q.half_up(G[0], 3)}$ and $G_2 = {Q.half_up(G[1], 3)}$')        # 0.072 and 0.486
+    xp.has(f'$g = ({Q.half_up(G[0], 3)}, {Q.half_up(G[1], 3)})/{Q.half_up(G[0] + G[1], 3)}')   # their sum, 0.558
+    xp.has(f'\\tfrac14 \\cdot {Q.half_up(G[1], 3)} / {Q.half_up(ps, 4)} = {posts[3][1]}$')     # posterior 9/13
+    xp.has(f'${posts[3][1]} - {prior[1]} = {Q.half_up(gs[1], 3)}$')                 # RAG-Sequence's gradient
+    assert not xp.missing, f'fusion-in-decoder: not on the page: {xp.missing}'
+    print(f'cross-page checks passed: {xp.n}')
     page.done('rag-sequence-and-rag-token')
 
 

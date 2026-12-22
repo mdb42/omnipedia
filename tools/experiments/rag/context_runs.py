@@ -1,4 +1,5 @@
-"""The recorded question-answering runs of the RAG unit (Opus 5.5 and Haiku 5.5 on NQ-Open passages).
+"""The recorded question-answering runs (Opus 5.5 and Haiku 5.5 on NQ-Open passages) behind assembling-the-context
+and evaluating-retrieval-augmented-systems.
 
 Needs the repository environment (`.venv`, Python 3.11) for `llm.py`. Replays the recorded runs in
 `data/runs/context-*.jsonl.gz`; `--live` sends whatever is missing (Message Batches API, half price).
@@ -11,7 +12,7 @@ Conditions, each one request per question and model (Liu et al.'s prompt templat
 - oracle: the gold passage alone;
 - gold00, gold04, gold09, gold14, gold19: the gold passage at position 1, 5, 10, 15 or 20 of 20 passages, the
   other 19 being the distractors in their retrieval order (Liu et al.'s construction);
-- bm25k01, bm25k05, bm25k20: the top 1, 5 or 20 passages of BM25 over the 53,000-passage corpus of
+- bm25k01, bm25k05, bm25k20: the top 1, 5 or 20 passages of BM25 over the 50,769-passage corpus of
   `ragdata.corpus()`, best first.
 
 Every request: system prompt SYSTEM below, max_tokens 1024, output_config effort "low" (thinking cannot be turned

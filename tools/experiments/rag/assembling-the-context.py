@@ -291,6 +291,30 @@ haiku_cost = llm.Run("context-position-haiku").cost() + llm.Run("context-bm25-ha
 pc.chk(opus_cost, "10.21")
 pc.chk(haiku_cost, "0.50")
 
+# fix round: Opus at position 20 against closed-book; judged spread; Problem 5's input share
+t20 = O["mcnemar"]["gold19|closedbook"]
+assert (t20["n12"], t20["n21"]) == (14, 6)
+pc.has("only with the passages on 14 questions and only without them on 6")
+pc.has("$" + p_str(t20["p_float"]) + "$")
+assert p_str(t20["p_float"]) == "p = 0.115"
+_oj = [O["judged"][c] for c in pos5]
+assert max(_oj) - min(_oj) == 4
+pc.has("within four questions")
+_share = F(45765, 10) * 2 / 10 ** 6 / (pos20 / 750)
+assert fmt(_share, 1) == "0.9"
+pc.has("about nine tenths of the mean request")
+# the oracle against the answer at each of the five positions, both models (opening: distractors cost accuracy
+# wherever the answer sat)
+oracle_pos = {}
+for tag, m in (("opus", O), ("haiku", H)):
+    oracle_pos[tag] = {c: mcnemar_exact(m["_hits"]["oracle"], m["_hits"][c]) for c in pos5}
+    assert all(n12 > n21 for n12, n21, _ in oracle_pos[tag].values())
+_wo = max(pos5, key=lambda c: oracle_pos["opus"][c][2])
+assert _wo == "gold04" and oracle_pos["opus"][_wo][:2] == (18, 5)
+pc.has("weakest at position 5, 18 questions to 5 ($" + p_str(float(oracle_pos["opus"][_wo][2])) + "$)")
+assert max(x[2] for x in oracle_pos["haiku"].values()) < F(1, 1000)
+pc.has("for Haiku every $p$ is below 0.001")
+
 json_out = {"models": {t: {k: v for k, v in m.items() if not k.startswith("_")} for t, m in res["models"].items()},
             "positions": [0, 4, 9, 14, 19]}
 OUT.write_text(json.dumps(json_out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -307,4 +331,28 @@ if __name__ == "__main__":
         print("  best/worst", m["best_worst"])
         for k, b in m["bm25"].items():
             print(f"  bm25 k={k}", b)
+    for tag in ("opus", "haiku"):
+        for c in pos5:
+            n12, n21, p = oracle_pos[tag][c]
+            print(f"  {tag} McNemar oracle|{c}: n12 {n12} n21 {n21} p {float(p):.4f}")
+    # cross-page checks (appended): what attribution-and-citation.md says of these runs and their corpus
+    import citation_runs as cit
+    xp = PageCheck("attribution-and-citation")
+    assert [e["qid"] for e in cit.questions()] == [e["qid"] for e in cr.questions()[:50]]
+    assert {e["qid"] for e in cit.questions()} <= {e["qid"] for e in cr.model_questions("opus")}
+    xp.has("The run uses the first 50 of the questions drawn in [[assembling-the-context|")
+    xp.has(f"BM25's top five passages from the {comma(len(ragdata.corpus()))}-passage corpus described there")
+    _maxt = {r_["request"]["max_tokens"] for t_ in ("opus", "haiku") for f_ in ("position", "bm25")
+             for r_ in llm.Run(cr.run_name(t_, f_)).records.values()}
+    assert _maxt == {1024} and cr.SYSTEM.startswith("Answer with a short phrase")
+    xp.has(f"(a short-answer system prompt, a limit of {comma(_maxt.pop())} output tokens)")
+    # the majority-leader question: BM25's top five name 2008 and 2009 and not the gold answer; Opus answered 2009
+    _ex663 = next(e for e in cr.questions() if e["qid"] == "nq0663")
+    _t663 = " ".join(c_["text"] for c_ in cr.contexts(_ex663, "bm25k05"))
+    assert "2008" in _t663 and "2009" in _t663 and not ragdata.has_answer(_t663, _ex663["answers"])
+    assert "2009" in llm.text(llm.Run("context-bm25-opus").records["nq0663-bm25k05"])
+    assert O["_hits"]["bm25k05"][[e["qid"] for e in cr.model_questions("opus")].index("nq0663")] == 0
+    xp.has("its holders in 2008 and 2009, and Opus named a holder from 2009")
+    assert not xp.missing, f"attribution-and-citation: not on the page: {xp.missing}"
+    print(f"cross-page checks passed: {xp.n}")
     pc.done()
