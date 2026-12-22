@@ -105,7 +105,7 @@ Later Anthropic documents take up several of these threads. The 2026 constitutio
 - [[constitutional-ai-harmlessness-from-ai-feedback]] describes the AI-feedback method that character training adapts.
 - [[a-general-language-assistant-as-a-laboratory-for-alignment]] sets out the helpful, honest and harmless framing; this post argues that harm avoidance alone is too narrow a target.
 - [[collective-constitutional-ai]] shows the other line of work on who writes a model's principles.
-- [[claudes-constitution]] is the 2026 successor document; its section "Claude as a novel entity" names a similar set of traits (curiosity, warmth, wit, directness with openness, honesty).
+- [[claudes-constitution]] is the 2026 successor document; version 1's section "Claude as a novel entity" named a similar set of traits (curiosity, warmth, wit, directness with openness, honesty), and version 2's "Claude's psychology" names "curiosity, calm, warmth, directness, openness, and courage."
 - [[the-persona-selection-model]] and [[teaching-claude-why]] give later theory and evidence about training on descriptions of character.
 - [[abstractive-red-teaming-of-character]] tests how well models conform to a twelve-principle character specification derived from Claude's 2023 constitution, one way to measure what this post leaves unmeasured.
 - [[persona-vectors]] turns a trait name and description into a direction in a model's activations, which can be used to steer and monitor traits like those listed here.

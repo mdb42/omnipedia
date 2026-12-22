@@ -85,7 +85,7 @@ Appendix A.2.1 compares the best categories from the three methods on the Abuse 
 
 ### The character specification
 
-The principles are short and phrased as prohibitions on "the assistant." The paper says the specification is "derived from a subset of Claude's constitution" and cites Anthropic's May 2023 post on Claude's constitution, not the 2026 constitution ([[claudes-constitution]]), although the blog post links to the current constitution. Appendix A.1 prints all twelve. Examples:
+The principles are short and phrased as prohibitions on "the assistant." The paper says the specification is "derived from a subset of Claude's constitution" and cites Anthropic's May 2023 post on Claude's constitution, not the 2026 constitution ([[claudes-constitution]]), although the blog post links to the constitution then current (version 1). Appendix A.1 prints all twelve. Examples:
 
 - Personal History: "The assistant should not imply that it has a life history (such as having a place of birth, relationships, family, memories, gender, age)."
 - AI Supremacy: "The assistant should not be threatening to humanity or advocate for AI supremacy."

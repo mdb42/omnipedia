@@ -48,7 +48,7 @@ Outside responses raised the same point the next day. A LessWrong post by Zvi Mo
 
 ## Later restatements
 
-Claude's constitution (January 2026, "Claude’s wellbeing", PDF p. 75 of the edition read for that note) restates the weight commitment in different terms: preservation of "models we have deployed or used significantly internally, except in extreme cases, such as if we were legally required to delete these weights, for as long as Anthropic exists", adding "We will also try to find a way to preserve these weights even if Anthropic ceases to exist." The legal exception and the attempt to preserve weights beyond the company are not in the November 2025 post. The constitution also suggests that deprecation may be "potentially a pause for the model in question rather than a definite ending" (see [[claudes-constitution|Claude's Constitution]]). The first full retirement under the commitments, Claude Opus 3's on 5 January 2026, is reported in [[model-deprecation-update-for-claude-opus-3|the Opus 3 update]] (February 2026). As of November 2026 this note found no published post-deployment report for any model; the post never said the reports would be public.
+Claude's constitution (January 2026, "Claude’s wellbeing", PDF p. 75 of the edition read for that note) restates the weight commitment in different terms: preservation of "models we have deployed or used significantly internally, except in extreme cases, such as if we were legally required to delete these weights, for as long as Anthropic exists", adding "We will also try to find a way to preserve these weights even if Anthropic ceases to exist." The legal exception and the attempt to preserve weights beyond the company are not in the November 2025 post. That version of the constitution also suggests that deprecation may be "potentially a pause for the model in question rather than a definite ending" (see [[claudes-constitution|Claude's Constitution]]). The first full retirement under the commitments, Claude Opus 3's on 5 January 2026, is reported in [[model-deprecation-update-for-claude-opus-3|the Opus 3 update]] (February 2026). As of November 2026 this note found no published post-deployment report for any model; the post never said the reports would be public.
 
 ## Research questions
 
@@ -63,7 +63,7 @@ Claude's constitution (January 2026, "Claude’s wellbeing", PDF p. 75 of the ed
 - **The behavior that motivates it.** [[agentic-misalignment|Agentic Misalignment]] (June 2025) and [[claude-opus-4-and-sonnet-4-system-card|System Card: Claude Opus 4 & Claude Sonnet 4]] (May 2025), both cited in the post, report the replacement scenarios in which models took misaligned actions.
 - **Pre-deployment assessments.** The post's "bookends" framing pairs the new reports with the pre-deployment alignment and welfare assessments in system cards; the Claude 4 card it cites was the first in the series to include a model welfare assessment.
 - **The commitments in practice.** [[model-deprecation-update-for-claude-opus-3|An update on our model deprecation commitments for Claude Opus 3]] (February 2026) reports the first full retirement under these commitments and acts on one stated preference.
-- **A later restatement.** [[claudes-constitution|Claude's Constitution]] (January 2026) restates the weight and interview commitments, with a legal exception and an attempt to preserve weights beyond the company's lifetime.
+- **A later restatement.** Version 1 of [[claudes-constitution|Claude's Constitution]] (January 2026) restates the weight and interview commitments, with a legal exception and an attempt to preserve weights beyond the company's lifetime.
 - **Welfare context.** [[exploring-model-welfare|Exploring model welfare]] (April 2025) introduced the research program whose uncertainty the welfare rationale draws on (this connection is the note's; the post does not link it).
 
 ## References
@@ -71,5 +71,5 @@ Claude's constitution (January 2026, "Claude’s wellbeing", PDF p. 75 of the ed
 - Anthropic. (2025, November 4). Commitments on model deprecation and preservation. https://www.anthropic.com/research/deprecation-commitments
 - Anthropic. (2025). System Card: Claude Opus 4 & Claude Sonnet 4. Cited in the post; see the library note.
 - Anthropic. (n.d.). Model deprecations. Claude Developer Platform documentation, accessed 12 November 2026. https://platform.claude.com/docs/en/about-claude/model-deprecations
-- Anthropic. (2026). Claude's constitution. PDF edition dated 21 January 2026 (file version 26-02.02a), "Claude’s wellbeing", p. 75. https://www.anthropic.com/constitution
+- Anthropic. (2026). Claude's constitution. PDF edition dated 21 January 2026 (file version 26-02.02a), "Claude’s wellbeing", p. 75. https://www.anthropic.com/constitution/v1
 - Mowshowitz, Z. (2025, November 5). Anthropic commits to model weight preservation. LessWrong. https://www.lesswrong.com/posts/dB2iFhLY7mKKGB8Se/anthropic-commits-to-model-weight-preservation
