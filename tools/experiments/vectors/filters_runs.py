@@ -1,7 +1,7 @@
-"""Seeded runs for the article `vector-search-on-disk-and-with-filters`: filtered search three ways,
-beam search as DiskANN reads a disk, and anisotropic vector quantization, all on the unit's GloVe
-vectors at n_base = 5,000 (the 5,000 most frequent base words) with every tenth query of the unit's
-1,000 (100 queries), k = 10.
+"""Seeded runs for the article `vector-search-on-disk-and-with-filters`: filtered search six ways
+(before, after and during the graph search), beam search as DiskANN reads a disk, and anisotropic vector
+quantization, all on the shared GloVe vectors (vecdata.py) at n_base = 5,000 (the 5,000 most frequent base
+words) with every tenth of the 1,000 shared queries (100 queries), k = 10.
 
     python tools/experiments/vectors/filters_runs.py            # seeds 0 to 29, resumable
     python tools/experiments/vectors/filters_runs.py 0 1        # only these seeds

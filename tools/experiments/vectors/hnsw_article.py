@@ -730,6 +730,125 @@ print(f'Problem 5: vectors {vec_bytes:,} bytes ({half_up(Fr(vec_bytes, 10 ** 6),
       f'{half_up(link_bytes, 0)} bytes ({half_up(link_bytes / 10 ** 6, 1)} MB); ratio {half_up(link_bytes / vec_bytes, 2)}')
 shown(f'{half_up(Fr(vec_bytes, 10 ** 6), 1)} MB', f'{half_up(link_bytes / 10 ** 6, 1)} MB', half_up(link_bytes / vec_bytes, 2))
 
+# ==== 6. Appended in the fix round (earlier output above is unchanged) ==============================
+print('\n== 6. Appended: the layers of the epidemic walk, and per-seed sign tests at equal cost ==')
+# The layer in which the greedy walk of section 3b reaches each word of the epidemic path.
+_qi = 9
+assert ds.query_words[_qi] == 'epidemic'
+_cur, _path = g0.ep, []
+for _lc in (2, 1, 0):
+    _cur, _steps = greedy_walk(ds.queries[_qi], _cur, _lc)
+    _path += [(_lc,) + st for st in _steps[(1 if _path else 0):]]
+assert [lc for lc, _, _ in _path] == [2, 2, 2, 1, 1, 1, 0, 0]
+print('epidemic walk, layer of each step:', [lc for lc, _, _ in _path])
+shown('The walk takes the first three in the index\'s sparse top layer, the next three in the layer below, and the '
+      'last two in the bottom layer')
+
+
+def sign_p(better, worse):
+    """Two-sided exact sign test (ties dropped): P(a split at least as uneven) under p = 1/2, as a Fraction."""
+    n, k = better + worse, min(better, worse)
+    tail = sum(math.comb(n, i) for i in range(k + 1))
+    return min(Fr(1), Fr(2 * tail, 2 ** n))
+
+
+def p_text(p):
+    """p as the page prints it: two significant digits, or a power of ten below 0.001."""
+    p = float(p)
+    if p >= 0.001:
+        return f'{p:.2g}' if p < 0.1 else f'{p:.2f}'
+    e = math.floor(math.log10(p))
+    m = p / 10 ** e
+    return f'{m:.0f} \\times 10^{{{e}}}'
+
+
+def seed_curve(name, seed):
+    r = RUNS[name][str(seed)]['searches']
+    return [(Fr(r[str(ef)]['dist_comps'], NQ), Fr(r[str(ef)]['hits'], NQ * 10)) for ef in hnsw_runs.EFS]
+
+
+def interp(pts, cost, log=False):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= cost <= x1:
+            if log:
+                t = (math.log(cost) - math.log(x0)) / (math.log(x1) - math.log(x0))
+                return float(y0) + float(y1 - y0) * t
+            return y0 + (y1 - y0) * (cost - x0) / (x1 - x0)
+    return None
+
+
+# Each index's point at efSearch 50 and 100 in seed s against the base index's own curve in seed s, interpolated
+# at the same cost (linearly in the cost, and in its logarithm). Seed s drives the levels of both builds (and the
+# shuffle of the shuffled order), so the pairing is by seed number only; a sign test asks whether one side wins
+# more seeds than chance would give.
+SIGN = {}
+for name in ('m4', 'm8', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
+    if not (full(name) and full('base')):
+        continue
+    for k, ef in enumerate(hnsw_runs.EFS):
+        if ef not in (50, 100):
+            continue
+        for log in (False, True):
+            better = worse = ties = missing_ = 0
+            for s in range(30):
+                cost, rec = seed_curve(name, s)[k]
+                ref = interp(seed_curve('base', s), cost, log)
+                if ref is None:
+                    missing_ += 1
+                    continue
+                d = float(rec) - float(ref)
+                if d > 0:
+                    better += 1
+                elif d < 0:
+                    worse += 1
+                else:
+                    ties += 1
+            SIGN[(name, ef, log)] = (better, worse, ties, missing_, sign_p(better, worse))
+            print(f'{name:9s} efSearch {ef:3d} {"log " if log else "line"}: better in {better}, worse in {worse}, '
+                  f'ties {ties}, outside the base curve {missing_}; sign test p = {float(sign_p(better, worse)):.3g}')
+rows = []
+for name in ('m4', 'm8', 'efc25', 'efc50', 'simple', 'flat', 'shuffled'):
+    for ef in (50, 100):
+        if (name, ef, False) not in SIGN:
+            continue
+        cells = [LABEL[name], ef]
+        for log in (False, True):
+            b, w, t_, m_, p = SIGN[(name, ef, log)]
+            assert t_ == 0 and m_ == 0                         # every seed's point lies on its base curve's range
+            cells += [f'{b} / {w}', f'${p_text(p)}$']
+        rows.append(cells)
+if rows:
+    table(['Index', 'Its `efSearch`', 'Seeds above / below, straight line', 'Sign test $p$',
+           'Seeds above / below, line in log cost', 'Sign test $p$'], rows)
+    # the conclusions the page draws from them
+    for name in ('efc25', 'simple'):
+        assert all(SIGN[(name, ef, lg)][0] == 0 for ef in (50, 100) for lg in (False, True))     # below in every seed
+    assert all(SIGN[('m8', ef, lg)][1] == 0 for ef in (50, 100) for lg in (False, True))       # above in every seed
+    assert all(SIGN[('shuffled', ef, lg)][0] >= 28 for ef in (50, 100) for lg in (False, True))
+    assert all(SIGN[('flat', 100, lg)][0] == 0 for lg in (False, True))                        # one layer: below at 100
+    assert SIGN[('flat', 50, False)][4] > Fr(1, 2) and SIGN[('m4', 50, False)][4] > Fr(1, 2)  # nothing detectable
+    # efConstruction 50: the direction at both list lengths depends on the interpolation
+    assert all(SIGN[('efc50', ef, False)][0] > 15 > SIGN[('efc50', ef, True)][0] for ef in (50, 100))
+
+# Cross-page checks: numbers from this script that Vector Search on Disk and with Filters quotes, computed here
+# from the unrounded values, rounded half up, and asserted in their sentences on that page.
+FILTERS_PAGE = PAGE.parent / 'vector-search-on-disk-and-with-filters.md'
+if FILTERS_PAGE.exists():
+    ftext = FILTERS_PAGE.read_text(encoding='utf-8')
+    n_cross = 0
+    # the query epidemic: its nearest of the 5,000 words, outbreak, and that word's squared distance
+    q_epi = list(ds.query_words).index('epidemic')
+    assert WORDS[ds.gt_ids[q_epi, 0]] == 'outbreak'
+    sq = half_up(Fr(float(ds.gt_dist[q_epi, 0])) ** 2, 3)
+    assert sq == '0.344' and f'the nearest of all 5,000, *outbreak*, is at {sq}' in ftext, sq
+    n_cross += 1
+    # links per element in layer 0 of the base index (M = 16, efConstruction 100), median of 30 seeds
+    assert full('base')
+    lk = med(col('base', 'links_layer0'), 1, 5000)
+    assert lk == '13.3' and f'have {lk} links per element in layer 0 on these vectors' in ftext, lk
+    n_cross += 1
+    print(f'cross-page checks passed: {n_cross}')
+
 if missing:
     print('\nNOT ON THE PAGE:')
     for s in missing:

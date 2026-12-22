@@ -15,6 +15,8 @@ Parts
      interquartile range in exact fractions for the integer counts. Seed 0 is recomputed and must
      reproduce its stored record (skipped with --no-rebuild).
   5. The filtered example of the opening (query "epidemic", seed-0 graph and filters).
+  6. Further page checks on values printed above (the example's distances and results, walk lengths and bounds,
+     the Monte Carlo ratios), and worked problem 4 (two codewords) in exact fractions.
 
 Every table row and every value passed to shown() is asserted to appear in the article.
 
@@ -43,8 +45,12 @@ page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else None
 missing = []
 
 
+CHECKED = []
+
+
 def shown(*strings):
     for s in strings:
+        CHECKED.append(s)
         if page is not None and s not in page:
             missing.append(s)
 
@@ -162,8 +168,10 @@ def check_convergence(points, alpha):
     return longest, sum(len(g) for g in graph) / n, stalled
 
 
+LONG12, LONG300, MC = {}, {}, {}
 for alpha in (1, 1.5, 2):
     longest, deg, stalled = check_convergence(PTS, alpha)
+    LONG12[alpha] = longest
     print(f'twelve points, alpha = {alpha}: {132 - stalled} of the 132 greedy walks between distinct points reach '
           f'their target; longest walk {longest} steps; mean out-degree {deg:.2f}')
     shown(f'{132 - stalled} of the 132' if stalled else 'all 132')
@@ -193,6 +201,7 @@ assert sorted({c for c in pair_d.values() if c > 1}) == [2, 3] and sum(c == 3 fo
 shown(f'{tied_points} of the 300 points', f'{equal_pairs} pairs of pairs', f'all {300 * 299:,} between distinct points')
 for alpha in (1, 1.2, 2):
     longest, deg, stalled = check_convergence(R300, alpha)
+    LONG300[alpha] = longest
     assert stalled == 0
     bound = '' if alpha == 1 else f'; bound log_alpha(aspect ratio) + 1 = {math.log(aspect, alpha) + 1:.1f}'
     assert alpha == 1 or longest <= math.log(aspect, alpha) + 1
@@ -259,6 +268,7 @@ def monte_carlo(dim, T, n, seed):
 
 for dim, n in ((3, 4_000_000), (100, 4_000_000)):
     lp, lo, lm = monte_carlo(dim, T, n, 5)
+    MC[dim] = lp / lo
     e = eta(dim, T)
     print(f'   d = {dim}: Monte Carlo loss ratio parallel/orthogonal {lp / lo:.3f} (eta {e:.3f}); mixed residual '
           f'{lm:.6f} against 0.36 L_par + 0.64 L_orth = {0.36 * lp + 0.64 * lo:.6f}')
@@ -416,16 +426,52 @@ found = index.search(ds.queries[qi:qi + 1], 100, ef=100)[0]
 kept = [i for i in found.tolist() if passes[i]]
 cost_post = int(index.dist_comps[0])
 print(f'post-filter, list 100: {cost_post} distance computations; passing among the 100: {[ds.base_words[i] for i in kept]}')
+RES = {}
 for label, mode in (('during-a', False), ('during-b', True), ('during-c', 'expand')):
     d0 = index.n_dist
     got = fr.filtered_layer0(index, q, fr.descend(index, q), fr.EF_DURING, passes, mode)[:10]
     print(f'{label}: {index.n_dist - d0} distance computations; {len(got)} results, '
           f'{len(set(got) & set(truth.tolist()))} of the true ten: {[ds.base_words[i] for i in got]}')
+    RES[label] = (index.n_dist - d0, len(got), len(set(got) & set(truth.tolist())))
     if label == 'during-a':
         assert set(got) == set(truth.tolist())
         shown(f'{index.n_dist - d0:,} distance computations')
 shown(', '.join(ds.base_words[i] for i in truth[:3]), f'{cost_post} distance computations')
 EXAMPLE = {'kept_post': len(kept)}
+
+# ==== 6. Checks added in the 2026-12-22 revision (values printed above, now asserted on the page) =====
+print('\n== 6. Further page checks ==')
+n_before = len(CHECKED)
+d_problem = float(dist[0][0]) ** 2                     # squared distance of the nearest passing word
+assert half_up(Fr(d_problem), 3) == '0.919'
+shown(f'squared distance {half_up(Fr(d_problem), 3)}')
+assert RES['during-c'] == (73, 10, 7) and RES['during-b'][1] == 0 and EXAMPLE['kept_post'] == 1
+shown(f"for {RES['during-c'][0]} distance", 'seven of them correct', 'During (b) returns nothing', 'returns one word')
+if FULL:
+    short = quartiles([Fr(v) for v in col('filters', 'random|0.05', 'post-100', 'short')])[1]
+    assert short == 97
+    shown(f'{short} of the 100 queries')
+assert f'{aspect:.1f}' == '8.2'
+shown(f'{aspect:.1f} times the smallest')
+assert (LONG12[1.5], LONG12[2]) == (4, 3) and (LONG300[1], LONG300[1.2], LONG300[2]) == (10, 6, 3)
+shown(f'in at most {LONG12[1.5]} and {LONG12[2]} steps',
+      f'The longest walk takes {LONG300[1]} steps with $\\alpha = 1$, {LONG300[1.2]} with $\\alpha = 1.2$ and '
+      f'{LONG300[2]} with $\\alpha = 2$')
+b12, b2 = math.log(aspect, 1.2) + 1, math.log(aspect, 2) + 1
+shown(f'bounds of {b12:.1f} and {b2:.1f}')
+shown(f'is {MC[3]:.3f}', f'simulation {MC[100]:.3f}')
+assert (f'{MC[3]:.3f}', f'{MC[100]:.3f}') == ('1.407', '6.030')
+shown(f'{10 ** 9 * 128 // 10 ** 9} GB')
+# Worked problem 4: two codewords under the anisotropic loss (exact fractions)
+r1, p1, r2, p2, ETA4 = Fr('0.30'), Fr('0.12'), Fr('0.34'), Fr('0.03'), Fr('4.125')
+o1, o2 = r1 - p1, r2 - p2
+l1, l2 = ETA4 * p1 + o1, ETA4 * p2 + o2
+assert (o1, o2, l1, l2) == (Fr('0.18'), Fr('0.31'), Fr('0.675'), Fr('0.43375')) and r1 < r2 and l2 < l1
+print(f'Problem 4: orthogonal parts {half_up(o1, 2)} and {half_up(o2, 2)}; anisotropic loss {half_up(l1, 3)} and '
+      f'{half_up(l2, 3)} (exactly {float(l2)}); reconstruction error chooses the first, the anisotropic loss the second')
+shown(f'0.30 - 0.12 = {half_up(o1, 2)}', f'0.34 - 0.03 = {half_up(o2, 2)}', f'= {half_up(l1, 3)}$', f'= {half_up(l2, 3)}$',
+      f'from {float(l2)}')
+print(f'checked values: {n_before} before this section, {len(CHECKED)} after')
 
 if missing:
     print('\nNOT ON THE PAGE:')

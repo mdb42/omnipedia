@@ -6,7 +6,7 @@ keeps the list of the vectors assigned to it, and a query scans the lists of the
 are nearest to it. Here the lists hold the vectors themselves (exact distances inside the probed cells);
 pq.py adds the compressed lists of the paper (IVFADC).
 
-Common interface of the unit's index modules:
+Common interface of the Vector Search index modules:
 
     index = build(vectors, n_cells=..., seed=..., train=..., iters=...)
     ids = index.search(queries, k, nprobe=...)     # int array nq x k, nearest first, -1 where short
@@ -17,7 +17,7 @@ Common interface of the unit's index modules:
 Distances are squared Euclidean. On unit vectors the order by squared Euclidean distance is the order by
 cosine, so the same code serves an angular dataset once its rows are normalized.
 
-k-means here is Lloyd's algorithm as the course article `k-means` states it: seeds are distinct training
+k-means here is Lloyd's algorithm as the library article `k-means` states it: seeds are distinct training
 vectors drawn at random (numpy.random.default_rng(seed)), a tie goes to the lowest-numbered centroid
 (numpy.argmin), and an empty cluster keeps its old centroid. Sums are accumulated in float64.
 

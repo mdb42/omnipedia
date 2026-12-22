@@ -1,10 +1,10 @@
-"""Seeded HNSW runs on the unit's GloVe vectors, for the article `hnsw` (and reused by
+"""Seeded HNSW runs on the shared GloVe vectors (vecdata.py), for the article `hnsw` (and reused by
 `vector-search-on-disk-and-with-filters`).
 
 Each named configuration builds the index of hnsw.py on vecdata.dataset(n_base=5000) (the 5,000 most
 frequent base words; a pure-Python build of the full 399,000 is out of range for 30 seeds) once per seed
 (seeds 0 to 29; the seed drives the level draws, and for 'shuffled' also the insertion order) and
-searches the unit's 1,000 queries for k = 10 at several values of efSearch. Results are integer counts
+searches the 1,000 shared queries for k = 10 at several values of efSearch. Results are integer counts
 per seed, written to data/hnsw-runs-<config>.json after every seed, so a run can be resumed and the
 article script (hnsw_article.py) can compute exact medians and quartiles from them.
 

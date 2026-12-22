@@ -1,16 +1,16 @@
 """Numbers for the library article inverted-file-indexes-for-vectors.
 
 What it computes
-  1. The small cases of the article, exactly (fractions): the six documents on a line of the course
-     article cluster-hypothesis (Problem 2) read as an inverted file with K = 2, the bisector bound on
+  1. The small cases of the article, exactly (fractions): the six documents on a line of the library
+     page cluster-hypothesis (its worked problem 2) read as an inverted file with K = 2, the bisector bound on
      them, and the cost model K + wN/K with its minimum.
   2. GloVe-100 (vecdata.dataset(): 399,000 unit vectors, 1,000 queries, exact truth), inverted files
-     with K = 158, 632 and 2,528 cells: the coarse quantizer is learned by ivf.kmeans (20 iterations) on
+     with K = 158, 632 and 2,528 cells: the coarse quantizer is learned by ivf.kmeans (up to 20 iterations) on
      100,000 base vectors drawn by numpy.random.default_rng(10_000 + seed), every base vector is then
      assigned to its nearest centroid; 30 seeds (0 to 29). For every number of probed cells w:
      recall@10, recall@1, vectors scanned, distance computations K + scanned. Also "leaders": K = 632
-     centroids that are 632 base vectors drawn at random and never moved (cluster pruning of the course
-     text, section 7.1.6), same 30 seeds.
+     centroids that are 632 base vectors drawn at random and never moved (cluster pruning as in Manning,
+     Raghavan and Schuetze 2008, section 7.1.6), same 30 seeds.
   3. For K = 632, seed 0: the running query "neighborhood" traced; the cell rank of every true neighbor;
      the bisector certificate (smallest w at which the bound of the article proves the answer exact)
      against the smallest w at which the answer is in fact exact.
@@ -142,7 +142,7 @@ def small_cases():
             assert bisector(q) == Fr(7, 2) - q            # distance to the boundary at 3.5
     assert Fr(11, 4) in certified and Fr(276, 100) not in certified
     # in cell A (q < 3.5) the certificate holds up to q = 2.75: distance to 2 is q - 2 <= 3.5 - q
-    # wrong answers with one probe: exactly the queries strictly between 3 and 3.5 (the course page)
+    # wrong answers with one probe: exactly the queries above 3 up to 3.5 (as on the page cluster-hypothesis)
     wrong = [Fr(t, 100) for t in range(-200, 1200)
              if abs(Fr(t, 100) - docs[probe(Fr(t, 100), 1)[1]])
              != min(abs(Fr(t, 100) - d) for d in docs)]
@@ -448,10 +448,100 @@ def check_page(data, S):
         assert got == shown.replace('%', ''), (got, shown)
         if shown not in where and shown.replace(',', '{,}') not in where:
             missing.append(shown)
+        counted[0] += 1
 
+    counted = [0]
     PAGE_CHECKS(chk, data, S)
+    before = counted[0]
+    EXTRA_CHECKS(chk, data, S, text)
     assert not missing, f'computed but not on the page: {missing}'
+    print(f'{before} values checked by chk before the fix round, {counted[0]} with its additions')
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data, S)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data, S):
+    """Numbers from these runs that other pages of the part quote: each is computed here from the unrounded
+    values, rounded half up as the other page shows it, and asserted in its sentence on that page (read from
+    the library folder of this checkout). Returns the number of checks."""
+    n = [0]
+
+    def on(slug, value, shown, phrase):
+        """`shown` is value rounded half up to its places ('%' and thousands separators as shown); `phrase`,
+        containing it, must be on the page `slug`."""
+        text = (PAGE.parent / f'{slug}.md').read_text(encoding='utf-8')
+        plain = shown.replace('%', '')
+        got = half_up(Fr(value), len(plain.split('.')[1]) if '.' in plain else 0)
+        assert got == plain, (slug, got, shown)
+        assert shown in phrase and phrase in text, (slug, phrase)
+        n[0] += 1
+
+    N, nq = 399_000, 1000
+    km = S['kmeans-632']
+    assert data['glove']['kmeans-632']['K'] == 632 and len(data['glove']['kmeans-632']['runs']) == 30
+    # Nearest Neighbor Search in High Dimensions: K = 632 k-means cells, w = 8, all 1,000 queries, 30 seeds
+    nns = 'nearest-neighbor-search-in-high-dimensions'
+    v = km['per_w'][8]
+    on(nns, v['recall10'][0], '0.808', 'measures a recall@10 of 0.808 (over all 1,000 queries')
+    on(nns, v['comps'][0], '7,011', 'with 7,011 distance computations per query, centroids included')
+    on(nns, v['comps'][0] / N * 100, '1.8%', '1.8% of the base')
+    on(nns, 632, '632', 'an index of 632 k-means cells of which eight are searched (medians over 30 seeds)')
+    on(nns, nq, '1,000', 'over all 1,000 queries')
+    # Locality-Sensitive Hashing: the cost of a recall@10 of 0.9 with K = 632 (median of 30 seeds)
+    on('locality-sensitive-hashing', km['need_comps']['0.9'][0], '15,259',
+       'with 632 cells, it reaches a recall@10 of 0.9 with 15,259 distance computations, the 632 comparisons '
+       'with cell centers included (median of 30 seeds)')
+    # Product Quantization: the median distance of a query's nearest and tenth nearest neighbor
+    cert = data['trace']['cert']
+    on('product-quantization', cert['r1_median'], '0.737',
+       'the nearest neighbor of a typical query is at distance 0.737 and its tenth at about 0.85')
+    on('product-quantization', cert['r10_median'], '0.85',
+       'the nearest neighbor of a typical query is at distance 0.737 and its tenth at about 0.85')
+    return n[0]
+
+
+def EXTRA_CHECKS(chk, data, S, text):
+    """Fix-round additions (22 December 2026): claims the revised page makes from the stored runs."""
+    N = 399_000
+    km, ld = S['kmeans-632'], S['leaders-632']
+    rows = (1, 2, 4, 8, 16, 32, 64, 128)
+
+    def on_page(phrase):
+        assert phrase in text, phrase
+    # quartile spreads of the table's other columns (rows 1 to 128)
+    assert max(km['per_w'][w]['recall1'][2] - km['per_w'][w]['recall1'][1] for w in rows) < Fr(2, 100)
+    on_page('less than 0.02 apart')
+    assert max(max(v['comps'][0] - v['comps'][1], v['comps'][2] - v['comps'][0]) / v['comps'][0]
+               for v in (km['per_w'][w] for w in rows)) < Fr(12, 1000)
+    on_page('within 1.2 percent of the median')
+    # recall@1 above recall@10 in the table's rows (and not at every w: it fails beyond 256)
+    assert all(km['per_w'][w]['recall1'][0] > km['per_w'][w]['recall10'][0] for w in rows)
+    assert any(v['recall1'][0] <= v['recall10'][0] for w, v in km['per_w'].items() if w < 632)
+    on_page('in every row of the table below 632 probes')
+    # paired by seed: the leaders' first probe finds fewer neighbors than the k-means cells', every seed
+    rk, rl = data['glove']['kmeans-632']['runs'], data['glove']['leaders-632']['runs']
+    assert [r['seed'] for r in rk] == [r['seed'] for r in rl] == SEEDS
+    assert all(l['hits10'][0] < k['hits10'][0] for k, l in zip(rk, rl))
+    # ... and k-means lowered the residual sum of squares over all stored vectors, every seed
+    assert all(k['rss'] < l['rss'] for k, l in zip(rk, rl))
+    on_page('in every seed (on the training sample')
+    ck, cl = data['cranfield']['kmeans'], data['cranfield']['leaders']
+    assert all(k['hits10'][0] > l['hits10'][0] for k, l in zip(ck, cl))
+    on_page('k-means cells did better than the leaders in every one of the 30 seeds')
+    # "a little over two and a half times" at a recall of 0.95; "three times the distance computations" at 0.9
+    r95 = ld['need_comps']['0.95'][0] / km['need_comps']['0.95'][0]
+    assert Fr(5, 2) < r95 < Fr(275, 100), float(r95)
+    on_page('a little over two and a half times')
+    on_page('three times the distance computations')
+    # the running query: about a four-hundredth of a scan's work
+    assert 380 < Fr(N, data['trace']['query']['w1_dist_comps']) < 420
+    on_page('about a four-hundredth')
+    # memory of the vectors, 400 bytes each; the finest index has four times sqrt(N) cells
+    chk(Fr(N * 100 * 4, 10 ** 6), '159.6')
+    assert 100 * 4 == 400
+    on_page('400 bytes each')
+    assert 2528 == 4 * 632 and data['small']['best_int_K'] == 632
+    on_page('four times $\\sqrt{N}$')
 
 
 def PAGE_CHECKS(chk, data, S):

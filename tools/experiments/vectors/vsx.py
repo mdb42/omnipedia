@@ -1,4 +1,4 @@
-"""Small helpers shared by the experiment scripts of writer A's Vector Search articles
+"""Small helpers shared by the experiment scripts of two Vector Search articles
 (nearest-neighbor-search-in-high-dimensions.py, locality-sensitive-hashing.py).
 
 - half_up, quantiles_exact, med_iqr: medians and quartiles over the 30 seeds as exact Fractions (the
@@ -8,9 +8,10 @@
   as the page rounds it, is the string shown, and records whether the page contains that string.
   With --collect on the command line every differing value is listed before the run fails (used
   after a change that moves several numbers).
-- small_sets(): the unit's two small real vector sets from unit 1's module tools/experiments/dense/
-  encode.py (the pinned MiniLM encoder): Cranfield's 1,400 documents with its 225 queries, and this
-  site's passages with the 60 topical queries. Needs the repository environment (.venv).
+- small_sets(): the two small real vector sets of these pages, from the module
+  tools/experiments/dense/encode.py of the dense retrieval experiments (the pinned MiniLM encoder):
+  Cranfield's 1,400 documents with its 225 queries, and this site's passages with the 60 topical
+  queries. Needs the repository environment (.venv).
 
 Needs NumPy only, except small_sets().
 """

@@ -6,16 +6,16 @@ collides with probability 1 - theta/pi) and the table construction of Indyk and 
 set out by Har-Peled, Indyk and Motwani (2012, section 3.2): b tables, each keyed by r concatenated
 hash bits; a query is compared with every vector that shares its key in at least one table.
 
-In the papers r is called k and b is called L; the names here are those of the course article
+In the papers r is called k and b is called L; the names here are those of the library article
 `near-duplicate-detection` (b bands of r rows).
 
-Common interface of the unit's index modules:
+Common interface of the Vector Search index modules:
 
     index = build(vectors, r=16, b=32, seed=0)
     ids = index.search(queries, k, tables=None)   # int array nq x k, nearest first, -1 where short
     index.candidates    # after a search: distinct vectors compared with the query, per query
     index.hash_evals    # after a search: hyperplane dot products per query (r * tables used)
-    index.dist_comps    # candidates + hash_evals: the unit's count of m-dimensional evaluations
+    index.dist_comps    # candidates + hash_evals: the common count of m-dimensional evaluations
     index.nbytes()      # bytes of the tables and hyperplanes, raw vectors excluded
     index.stores_vectors  # True
 

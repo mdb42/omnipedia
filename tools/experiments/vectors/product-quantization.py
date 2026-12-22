@@ -673,8 +673,10 @@ def check_page(data, small):
         return
     text = PAGE.read_text(encoding='utf-8')
     missing = []
+    count = [0]
 
     def chk(value, shown, where=text):
+        count[0] += 1
         if isinstance(value, Fr):
             places = len(shown.replace('%', '').split('.')[1]) if '.' in shown else 0
             got = half_up(value, places)
@@ -688,8 +690,92 @@ def check_page(data, small):
             missing.append(shown)
 
     PAGE_CHECKS(chk, data, small)
+    n_signs = PAGE_CHECKS_SIGNS(chk, data, text)
     assert not missing, f'computed but not on the page: {missing}'
+    print(f'seed-by-seed comparisons and sign tests: {n_signs} checks; {count[0]} values checked in all')
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data):
+    """Numbers from these runs that other pages of the part quote, computed here from the unrounded values,
+    rounded half up as the other page shows them, and asserted in their sentences on that page (read from the
+    library folder of this checkout). Returns the number of checks."""
+    bench = (PAGE.parent / 'benchmarking-vector-indexes.md').read_text(encoding='utf-8')
+    # Benchmarking Vector Indexes: the table scan of the 399,000 codes (ten lookups each), seed 0, milliseconds
+    # per query, given to the nearest ten as "about 150"
+    ms = half_up(Fr(data['main']['seed0']['table_ms_per_query']) / 10, 0) + '0'
+    assert ms == '150', ms
+    assert (f'Reading ten table entries for each of 399,000 codes took about {ms} milliseconds per query in a '
+            'run of `product-quantization.py`') in bench
+    return 1
+
+
+def sign_test(up, down):
+    """Two-sided exact sign test over the seeds; ties are dropped."""
+    n, k = up + down, max(up, down)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n)
+
+
+def PAGE_CHECKS_SIGNS(chk, data, text):
+    """Seed-by-seed counts and two-sided sign tests on the page (sweep and OPQ, 30 seeds, same training
+    vectors per seed). Counts are compared with the page's phrases; p-values from the unrounded test."""
+    n = 0
+
+    def on_page(phrase):
+        nonlocal n
+        n += 1
+        assert phrase in text, phrase
+
+    def updown(a, b, key, lower_is_up=False):
+        sa = {x['seed']: x for x in a}
+        sb = {x['seed']: x for x in b}
+        assert sorted(sa) == sorted(sb) == list(range(30))
+        up = sum((sa[s][key[0]] < sb[s][key[1]]) if lower_is_up else (sa[s][key[0]] > sb[s][key[1]]) for s in sa)
+        down = sum((sa[s][key[0]] > sb[s][key[1]]) if lower_is_up else (sa[s][key[0]] < sb[s][key[1]]) for s in sa)
+        return up, down
+
+    def p_sci(p, shown):                              # shown as '9 \\times 10^{-7}'
+        nonlocal n
+        n += 1
+        mant, exp = f'{p:.0e}'.split('e')
+        assert f'{int(mant)} \\times 10^{{{int(exp)}}}' == shown, (p, shown)
+        assert f'$p = {shown}$' in text, shown
+
+    sw = data['sweep']['configs']
+    # 10 x 256 against 20 x 16: error lower in every seed, recall@10 higher in 28 and lower in 2
+    assert updown(sw['10x256'], sw['20x16'], ('mse', 'mse'), lower_is_up=True) == (30, 0)
+    on_page('0.352 against 0.401, in every one of the 30 seeds')
+    up, down = updown(sw['10x256'], sw['20x16'], ('hits10', 'hits10'))
+    assert (up, down) == (28, 2)
+    on_page('in 28 of them')
+    p_sci(sign_test(up, down), '9 \\times 10^{-7}')
+    # symmetric against asymmetric, same codes: lower in every seed; at 80 bits against asymmetric at 40 bits
+    assert updown(sw['10x256'], sw['10x256'], ('sdc10', 'hits10'), lower_is_up=True) == (30, 0)
+    on_page('it is the lower in every seed')
+    assert updown(sw['10x256'], sw['5x256'], ('sdc10', 'hits10')) == (14, 16)
+    on_page('beat the asymmetric one at 40 bits in 14 seeds and lost in 16')
+    o = data['opq']['runs']
+    # rotations against the unrotated quantizer
+    assert updown(o['random'], o['natural'], ('mse', 'mse')) == (30, 0)
+    on_page('in all 30 seeds')
+    for name in ('parametric', 'nonparametric'):
+        assert updown(o[name], o['natural'], ('mse', 'mse'), lower_is_up=True) == (30, 0)
+    on_page('both are below it in every one of the 30 seeds')
+    up, down = updown(o['random'], o['natural'], ('hits10', 'hits10'))
+    assert (up, down) == (18, 12)
+    on_page('higher in 18 seeds and lower in 12')
+    n += 1
+    chk(sign_test(up, down), '0.36')
+    up, down = updown(o['nonparametric'], o['natural'], ('hits10', 'hits10'))
+    assert (up, down) == (26, 4)
+    on_page('and the lower in 4')
+    p_sci(sign_test(up, down), '6 \\times 10^{-5}')
+    up, down = updown(o['nonparametric'], o['natural'], ('hits100', 'hits100'))
+    assert (up, down) == (28, 2)
+    on_page('in 28 of the 30 and the lower in 2')
+    p_sci(sign_test(up, down), '9 \\times 10^{-7}')
+    return n
 
 
 def PAGE_CHECKS(chk, data, small):

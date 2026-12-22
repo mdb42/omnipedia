@@ -1,5 +1,5 @@
-"""Shared data for the Vector Search unit: one public vector set, a fixed query set, exact
-ground truth, and the unit's definition of recall.
+"""Shared data for the Vector Search pages: one public vector set, a fixed query set, exact
+ground truth, and the one definition of recall they all use.
 
 Runs under either Python (system 3.13 or the repository .venv 3.11); needs only NumPy.
 Import this module BEFORE numpy in a script, so that the thread limit below takes effect
@@ -15,7 +15,7 @@ The vector set
     download whose MD5 matched. The file is downloaded once to
     <system temp>/vector-search-cache/ and checked by SHA-256 on every parse.
 
-Preparation (fixed for the whole unit)
+Preparation (fixed for every page)
     1. Every vector is scaled to unit Euclidean length (computed in float64, stored float32).
        On unit vectors squared Euclidean distance, cosine and inner product rank identically:
        ||x - q||^2 = 2 - 2 x.q. Distances reported by this module are Euclidean distances
@@ -31,7 +31,7 @@ Preparation (fixed for the whole unit)
        float64, ordered by (distance, base index), so ties are broken by the lower index.
        Cached in the same temp folder, keyed by n_base.
 
-Recall (the unit's one definition)
+Recall (the one definition)
     recall@k of an answer list A(q) (the first k ids an index returns, fewer if it returns
     fewer) is |A(q) intersect N_k(q)| / k, where N_k(q) is the set of the k true nearest base
     ids from the ground truth; a method's recall@k is the mean over the 1,000 queries. The
