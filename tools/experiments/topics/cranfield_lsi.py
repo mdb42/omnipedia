@@ -90,3 +90,34 @@ print(f"LSI(100) top 10s: {nomatch_top10} of {10 * len(qids)} results share no t
 rel_nomatch = sum(1 for q in qids for d, g in qrels[q].items() if g > 0 and not (set(t for t in queries[q] if t in vi) & set(docs.get(d, []))))
 rel_total = sum(1 for q in qids for d, g in qrels[q].items() if g > 0)
 print(f"relevant judgments whose document shares no term with the query: {rel_nomatch} of {rel_total}")
+
+# Article numbers (fix round, 21 December 2026), from unrounded values rounded as the page prints them.
+# These recompute evaluations and tests already printed above; no printed line depends on them.
+r3 = lambda x: f"{x:.3f}"
+assert D.shape == (4803, 1400) and int((s > 1e-10).sum()) == 1398
+assert int((np.linalg.norm(D, axis=0) == 0).sum()) == 2
+assert r3(energy[99]) == "0.308" and r3(energy[499]) == "0.725"
+assert r3(mean(base_ap)) == "0.265" and r3(mean(base_p10)) == "0.211"
+assert r3(mean([ref[q][0] for q in qids])) == "0.294"
+pages = {50: ("0.321", "0.247"), 100: ("0.354", "0.261"), 200: ("0.353", "0.270"),
+         300: ("0.334", "0.257"), 500: ("0.310", "0.240"), 800: ("0.287", "0.228")}
+mapU = {k: mean(results[(k, "U_k^T x")][0]) for k in pages}
+mapS = {k: mean(results[(k, "Sigma_k^-1 U_k^T x")][0]) for k in pages}
+for k, (m, p10) in pages.items():
+    assert r3(mapU[k]) == m and r3(mean(evaluate(results[(k, "U_k^T x")][1])[1])) == p10
+assert r3(mapS[100]) == "0.327" and r3(mapS[800]) == "0.170"
+gaps = [mapU[k] - mapS[k] for k in sorted(pages)]
+assert all(g > 0 for g in gaps) and all(b > a for a, b in zip(gaps, gaps[1:]))   # scaled lower at every k, gap widening
+assert best == (100, "U_k^T x")
+assert all(mapU[k] > mean(base_ap) for k in pages)                                # every unscaled run beats full-space cosine
+assert all(mapU[k] > mean(bm_ap) for k in (50, 100, 200, 300, 500)) and mapU[800] < mean(bm_ap)
+assert all(r3(mapU[k]) >= "0.321" for k in (50, 100, 200, 300))
+assert r3(mean(bm_ap)) == "0.307" and sum(x > y for x, y in zip(a100, bm_ap)) == 142 and len(qids) == 225
+assert randtest(bm_ap, a100) == randtest(base_ap, results[best][0]) == 1 / 20001   # p < 0.0001, both comparisons
+blends = {lam: evaluate(lam * full + (1 - lam) * results[best][1]) for lam in (0.3, 0.5, 0.7)}
+assert [r3(mean(blends[l][0])) for l in (0.3, 0.5, 0.7)] == ["0.351", "0.342", "0.334"]
+assert [r3(mean(blends[l][1])) for l in (0.3, 0.5, 0.7)] == ["0.264", "0.268", "0.254"]
+assert all(mean(blends[l][0]) < mapU[100] for l in blends)
+assert sum(mean(blends[l][1]) > mean(evaluate(sc100)[1]) for l in blends) == 2
+assert nomatch_top10 == 1 and nomatch_rel == 0 and 10 * len(qids) == 2250
+assert rel_nomatch == 61 and rel_total == 1612

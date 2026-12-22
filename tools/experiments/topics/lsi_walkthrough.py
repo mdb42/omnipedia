@@ -210,4 +210,43 @@ if __name__ == "__main__":
     print(f"hand: dot {dot3:.4f}, lengths {n_q:.4f} {n_3:.4f}, cosine {dot3 / (n_q * n_3):.3f}")
     assert f"{dot3:.4f}" == "0.1547" and f"{n_q:.4f}" == "0.3552" and f"{n_3:.4f}" == "0.5303" and f"{dot3 / (n_q * n_3):.2f}" == "0.82"
     assert [f"{v:.3f}" for v in D2[:, 2]] == ["0.440", "-0.296"]
+    # Article numbers (fix round, 21 December 2026): every value the page prints, from unrounded
+    # values rounded as the page prints them. No printed line depends on these checks.
+    f2 = lambda xs: [f"{v:.2f}".replace("-0.00", "0.00") for v in np.ravel(xs)]
+    assert f2(s) == ["2.16", "1.59", "1.28", "1.00", "0.39"]
+    assert [f"{v:.3f}" for v in s] == ["2.163", "1.594", "1.275", "1.000", "0.394"]
+    assert f2(U) == ["0.44", "-0.30", "0.57", "-0.58", "0.25", "0.13", "-0.33", "-0.59", "0.00", "0.73",
+                     "0.48", "-0.51", "-0.37", "0.00", "-0.61", "0.70", "0.35", "0.15", "0.58", "0.16",
+                     "0.26", "0.65", "-0.41", "-0.58", "-0.09"]
+    assert f2(Vt) == ["0.75", "0.28", "0.20", "0.45", "0.33", "0.12", "-0.29", "-0.53", "-0.19", "0.63", "0.22", "0.41",
+                      "0.28", "-0.75", "0.45", "-0.20", "0.12", "-0.33", "0.00", "0.00", "-0.58", "0.00", "0.58", "-0.58",
+                      "-0.53", "0.29", "0.63", "0.19", "0.41", "-0.22"]
+    sh = 100 * s ** 2 / (s ** 2).sum()
+    assert [f"{v:.1f}" for v in sh] == ["46.8", "25.4", "16.3", "10.0", "1.6"] and f"{sh[:2].sum():.1f}" == "72.2"
+    L1, L2 = s[0] * np.outer(U[:, 0], Vt[0]), s[1] * np.outer(U[:, 1], Vt[1])
+    assert (L1 > 0).all() and np.unravel_index(L1.argmax(), L1.shape) == (3, 0) and f"{L1.max():.2f}" == "1.14"
+    assert f"{L2[2, 1]:+.2f}" == "+0.43" and f"{L2[4, 1]:.2f}" == "-0.54"
+    assert f"{C2[0, 0]:.2f}" == "0.85" and f"{C2[1, 2]:.2f}" == "0.16" and f"{C2[2, 2]:.2f}" == "0.36" and f"{C2[4, 1]:.2f}" == "-0.39"
+    assert not np.isclose(C2, 0).any() and not np.isclose(C2, 1).any()          # no entry of C_2 is exactly 0 or 1
+    assert [f"{np.linalg.norm(C - U[:, :k] @ np.diag(s[:k]) @ Vt[:k]):.3f}" for k in range(1, 6)] == ["2.307", "1.668", "1.075", "0.394", "0.000"]
+    pair_err = {pair: np.linalg.norm(C - U[:, pair] @ np.diag(s[list(pair)]) @ Vt[list(pair)]) for pair in itertools.combinations(range(5), 2)}
+    assert f"{pair_err[(0, 2)]:.3f}" == "1.923" and f"{pair_err[(3, 4)]:.3f}" == "2.974" and max(pair_err.values()) == pair_err[(3, 4)]
+    assert min(v for k_, v in pair_err.items() if k_ != (0, 1)) > pair_err[(0, 1)]
+    assert f2(D2) == ["1.62", "0.60", "0.44", "0.97", "0.70", "0.26", "-0.46", "-0.84", "-0.30", "1.00", "0.35", "0.65"]
+    assert np.allclose(D2, U[:, :2].T @ C)
+    assert f2(T2) == ["0.95", "-0.47", "0.28", "-0.53", "1.03", "-0.81", "1.52", "0.56", "0.57", "1.03"]
+    assert f"{cos(T2[0], T2[1]):.2f}" == "0.81" and f"{cos(T2[0], T2[4]):.2f}" == "0.04"
+    assert cos(C[0], C[1]) == 0 and cos(C[0], C[4]) == 0
+    assert f"{T2[0, 0] * T2[4, 0]:.2f}" == "0.54" and f"{T2[0, 1] * T2[4, 1]:.2f}" == "-0.49"
+    for (i, j), o, r in [((1, 2), "0.00", "0.94"), ((0, 2), "0.58", "0.95"), ((0, 1), "0.41", "0.78"),
+                         ((4, 5), "0.00", "0.75"), ((3, 5), "0.71", "0.93"), ((1, 5), "0.00", "-0.53")]:
+        assert f"{cos(C[:, i], C[:, j]):.2f}" == o and f"{cos(D2[:, i], D2[:, j]):.2f}" == r
+    assert [f"{v:.3f}" for v in uq] == ["0.605", "-0.843"] and [f"{v:.3f}" for v in qk] == ["0.280", "-0.528"]
+    assert [f"{v:.3f}" for v in U[1:3, :2].ravel()] == ["0.129", "-0.331", "0.476", "-0.511"]
+    assert np.allclose(qk, Vt[:2, 1])                                            # the query lands on d2's point
+    assert f2([cos(q, C[:, j]) for j in range(6)]) == ["0.41", "1.00", "0.00", "0.00", "0.00", "0.00"]
+    assert f2([cos(qk, Vt[:2, j]) for j in range(6)]) == ["0.75", "1.00", "0.94", "-0.45", "-0.11", "-0.71"]
+    assert f2([cos(uq, D2[:, j]) for j in range(6)]) == ["0.78", "1.00", "0.94", "-0.18", "0.16", "-0.53"]
+    bt = U[:, :2].T @ nd
+    assert f2(bt) == ["0.39", "0.32"] and f"{U[4, 0]:.3f}" == "0.263" and f"{U[4, 1]:.3f}" == "0.647"
     print("all reference-pass checks passed")

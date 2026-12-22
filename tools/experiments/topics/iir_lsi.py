@@ -32,3 +32,13 @@ qk = np.diag(1 / s[:k]) @ U[:, :k].T @ q
 print("query 'boat ocean' folded in:", qk)
 print("cosines with documents (V_2^T columns):", [round(cos(qk, Vt[:k, j]), 2) for j in range(6)])
 print("cosines with documents, original space:", [round(cos(q, C[:, j]), 2) for j in range(6)])
+
+# Article numbers (fix round, 21 December 2026), from unrounded values rounded as the page prints them.
+# Signs of singular vectors depend on the LAPACK build, so only sign-free quantities are checked.
+assert [f"{v:.2f}" for v in s] == ["2.16", "1.59", "1.28", "1.00", "0.39"]
+assert f"{np.linalg.norm(C - C2):.3f}" == "1.668" == f"{np.sqrt((s[k:] ** 2).sum()):.3f}"
+assert f"{cos(C[:, 1], C[:, 2]):.2f}" == "0.00" and f"{cos(docs2[:, 1], docs2[:, 2]):.2f}" == "0.94"
+assert f"{cos(C[:, 0], C[:, 1]):.2f}" == "0.41" and f"{cos(docs2[:, 0], docs2[:, 1]):.2f}" == "0.78"
+assert [f"{abs(v):.2f}" for v in qk] == ["0.28", "0.53"]
+assert [f"{cos(qk, Vt[:k, j]):.2f}" for j in range(6)] == ["0.75", "1.00", "0.94", "-0.45", "-0.11", "-0.71"]
+assert [f"{cos(q, C[:, j]):.2f}" for j in range(6)] == ["0.41", "1.00", "0.00", "0.00", "0.00", "0.00"]
