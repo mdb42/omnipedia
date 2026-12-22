@@ -149,11 +149,13 @@ def dense_pages(qvec, V, passages, limit=100):
 
 
 def known_items():
-    """The known-item queries (tools/search/eval/known_items.tsv) whose target page is in the snapshot."""
+    """The known-item queries (tools/search/eval/known_items.tsv) whose target page is in the snapshot,
+    read as they were at encode.EVAL_COMMIT, like the judgments: the working file has since lost a row
+    (a page withdrawn on 2026-12-18), and these experiments stay fixed to their snapshot."""
     encode.site_topical()                      # puts tools/search/eval on the path
     M = importlib.import_module('metrics')
     slugs = {a['slug'] for a in encode.site_pages()}
-    rows = M.known_set()
+    rows = M.read_tsv(M.HERE / 'known_items.tsv', encode.EVAL_COMMIT)
     kept = [r for r in rows if r['slug'] in slugs]
     return kept, len(rows)
 
