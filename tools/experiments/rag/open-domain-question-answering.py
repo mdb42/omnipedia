@@ -16,8 +16,9 @@ What the script computes (each value shown on the page is asserted against the p
   2. the three ways of scoring a TREC-8 answer string -- the assessors' adjudicated judgment, NIST's answer
      patterns, and EM / F1 against the question writer's answer -- compared on all 37,927 judged strings;
   3. how many of the question writers' own answers the adjudicated patterns accept;
-  4. a lower bound on the top-k document containment of the distributed ranked lists (documents known to
-     support a correct answer string);
+  4. what approximates the top-k document containment of the distributed ranked lists: the share of questions
+     with a document in the top k that came with a correct answer string (errors in both directions: unjudged
+     documents are missed, and a string could be generated or credited without its document's support);
   5. the lemma behind the extractive bound (normalization acts token by token), checked on random strings, and a
      counterexample when a span cuts a token;
   6. arithmetic on published tables (DrQA, BERTserini, DPR) for the bound EM <= answer containment.
@@ -254,7 +255,7 @@ def main():
     chk(multi, '69')
     res['writer_answers_rejected'] = rejected
 
-    # ---- 4. the distributed ranked lists: a lower bound on top-k document containment ----------------------
+    # ---- 4. the distributed ranked lists: approximate top-k containment (documents that came with a correct string)
     good_docs = collections.defaultdict(set)
     for q, doc, j, s in qrels:
         if j == 1:
