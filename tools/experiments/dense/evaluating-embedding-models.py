@@ -6,7 +6,7 @@ cache; the first run downloads one more pinned model (about 50 MB) and encodes C
 11,264 passages with it (about ten minutes on four idle CPU threads, much longer on a busy machine); later
 runs read the cache.
 
-    A  sentence-transformers/all-MiniLM-L6-v2   1110a243fdf4706b3f48f1d95db1a4f5529b4d41   the unit's model
+    A  sentence-transformers/all-MiniLM-L6-v2   1110a243fdf4706b3f48f1d95db1a4f5529b4d41   the site's pinned model
     B  mixedbread-ai/mxbai-embed-xsmall-v1      e6ac24e5d6efb8782b59de1647b3ececb4ece94e   Matryoshka-trained
 
 Both give 384 dimensions and are run with an input limit of 256 word pieces. Model B's repository ships
@@ -458,6 +458,31 @@ _spe = HERE / 'data' / 'sentence-and-passage-encoders.json'
 if _spe.exists():
     chk(json.loads(_spe.read_text(encoding='utf-8'))['centered']['tuned/mean']['ndcg10'], '0.375')
 chk(fmean(CARD_B.values()), '42.80'); chk(fmean(CARD_B.values()) - 41.95, '0.85'); chk.text('41.95')
+
+# ---- fix round (2026-12-21): numbers the page states that were printed but not checked --------------------
+# queries needed for the observed B minus A difference in nDCG@10, and that difference
+chk(d_ab.mean(), '0.0005'); chk(need_n(d_ab), '233,167')
+# "about twice what truncation does on both collections" at 16 dimensions
+for i in (0, 1):
+    assert 1.9 <= short[('A-pca', 16)][i] / short[('A', 16)][i] <= 2.2, ('about twice', i)
+chk.text('about twice what truncation does on both collections')
+# site: B minus A in reciprocal rank (0.008); judged-only differences against BM25F (+0.028, +0.038)
+chk(sp['A|B|rr']['diff'], '0.008'); chk(sp['BM25F|A|cond']['diff'], '0.028'); chk(sp['BM25F|B|cond']['diff'], '0.038')
+chk.text('MRR difference 0.008'); chk.text('+0.028'); chk.text('+0.038')
+# BM25F's topical lead "by more than 0.11"; judged shares "61%" and "98%"; "four in ten" never judged
+assert -sp['BM25F|A|ndcg']['diff'] > 0.11 and -sp['BM25F|B|ndcg']['diff'] > 0.11
+chk.text('by more than 0.11')
+chk(100 * OUT['site']['A']['j10'], '61'); chk(100 * OUT['site']['B']['j10'], '61'); chk(100 * OUT['site']['BM25F']['j10'], '98')
+chk.text('61%'); chk.text('98%')
+assert all(0.35 <= 1 - OUT['site'][k]['j10'] <= 0.45 for k in ('A', 'B')); chk.text('four in ten')
+# site, first coordinates against the random orthogonal projection: "about the same from 128 up"
+assert all(abs(short[('A', m)][1] - short[('A-orth', m)][1][0]) < 0.01 for m in (128, 256)); chk.text('about the same from 128 up')
+# "lose about a quarter" / "keep about three quarters" at 64 dimensions, both models, both collections
+assert all(0.70 <= short[(k, 64)][i] / short[(k, 384)][i] <= 0.78 for k in ('A', 'B') for i in (0, 1))
+chk.text('about a quarter'); chk.text('about three quarters')
+# Problem 3's other gigabyte figures; recall@10 of query 185
+chk(1e7 * 256 * 4 / 1e9, '10.24'); chk(1e7 * 64 * 4 / 1e9, '2.56')
+chk(len(set(rel) & set(RUNS['A'][q][:10])) / len(rel), '0.333')
 
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'evaluating.json').write_text(json.dumps(OUT, indent=1, sort_keys=True, default=str) + '\n', encoding='utf-8')
