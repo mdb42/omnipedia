@@ -1,6 +1,6 @@
 """Brown corpus word-context pairs, PMI matrices and a NumPy skip-gram trainer.
 
-Shared by word-embeddings.py and similarity-measures-for-embeddings.py (library unit Text
+Shared by word-embeddings.py and similarity-measures-for-embeddings.py (the part Text
 Embeddings and Dense Retrieval). Needs NumPy and SciPy only.
 
 Corpus. The Brown corpus (Francis and Kucera, 1964/1979) as distributed with NLTK

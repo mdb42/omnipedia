@@ -1,7 +1,7 @@
 """Numbers of the library article limits-of-single-vector-retrieval.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe): NumPy, SciPy,
-NLTK, ir_datasets and, for the two parts that encode new queries (4 and 5), the unit's pinned model
+NLTK, ir_datasets and, for the two parts that encode new queries (4 and 5), the pinned model
 through encode.py. Run from the repository root or from this folder:
 
     python tools/experiments/dense/limits-of-single-vector-retrieval.py
@@ -16,7 +16,8 @@ Parts
      the cosines of random pairs of this site's passage vectors.
   4. The site's known-item queries: BM25F against the dense model, by whether the query holds a rare term.
   5. A containing-passage test on the site's passages (after Luan et al., section 5), 30 seeds.
-  6. BEIR's Table 2 (Thakur et al. 2021) retyped, and the counts the article quotes from it.
+  6. BEIR's Table 2 (Thakur et al. 2021) retyped, and the counts and means the article quotes from it (the page
+     shows only the rows it discusses).
   7. Worked problems.
 
 Deterministic apart from the seeded parts (seeds stated where used). Writes data/limits.json for the
@@ -87,7 +88,7 @@ for i, q in enumerate(qids):
         if t in tix:
             Q[i, tix[t]] += math.log(1 + (N - C.df[t] + 0.5) / (C.df[t] + 0.5))
 S = Q @ D.T                                     # BM25 as an inner product of two sparse vectors
-# the inner product reproduces the unit's BM25 ranking
+# the inner product reproduces the BM25 ranking of cranexp.py (top ten of three queries)
 for q in ('1', '185', '225'):
     mine = [doc_ids[j] for j in np.lexsort((np.arange(N), -S[qids.index(q)]))[:10]]
     assert mine == C.bm25(C.queries[q])[:10], q
@@ -593,7 +594,59 @@ for m in (64, 128, 384, 1024, 4096):          # the projection table, cell by ce
     for (med, q1, q3) in proj[m]:
         chk.text(f'{half_up(med)} [{half_up(q1)}, {half_up(q3)}]')
 
+# ---- values on the page that the parts above print or imply without checking (added in review) -------
+# opening: recall@1 of the containing-passage test, and the projection result at 384 dimensions
+chk(100 * ict[('dense', 'all')][0][0], '16.5', 'dense recall@1, percent'); chk(100 * ict[('bm25', 'all')][0][0], '79', 'BM25 recall@1, percent')
+chk(100 * proj[384][0][0], '45', 'top abstract kept at m=384, percent')
+# "about six and a half": Lemma 1's large-m constant over the exact law's
+assert 6.4 <= 4 * math.log(80) / (z * z) <= 6.6, 4 * math.log(80) / (z * z)
+# known-item MRR difference: randomization p below 0.0001 (randtest gives (b + 1) / (B + 1))
+assert p_mrr < 1e-4, p_mrr
+# BEIR: counts and means from the full table, and the recomputed mean relative differences
+chk(wins['ColBERT'], '9'); chk(wins['BM25+CE'], '16'); chk(fmean(v[8] for v in BEIR.values()), '0.431')
+chk(-rel['DPR'], '42.2'); chk(-rel['ANCE'], '7.2');  # the page prints a minus sign (U+2212)
+chk(rel['TAS-B'], '0.6')
+# Problem 1: q = (1, 1, 0, 0), d1 = (1, 1, 1, 0), d2 = (1, 0, 1, 1)
+q1, a1v, b1v = np.array([1., 1, 0, 0]), np.array([1., 1, 1, 0]), np.array([1., 0, 1, 1])
+eps_p1 = (q1 @ a1v - q1 @ b1v) / (np.linalg.norm(q1) * np.linalg.norm(a1v - b1v))
+assert abs(eps_p1 - 0.5) < 1e-12
+for m, shown in ((4, '-1.155'), (16, '-2.309'), (64, '-4.619')):
+    chk(-eps_p1 * math.sqrt(m / (1 - eps_p1 ** 2)), shown, f'Problem 1 point at m={m}')
+chk(24 * math.log(80), '105.2'); chk(48 * math.log(80), '210.3')
+assert math.floor(48 * math.log(80)) + 1 == 211; chk.text('211')
+# Problem 2: Corollary 2 for query 185 under the Boolean score
+assert 24 * L185 * LD == 20352; chk.text('20{,}352')
+chk(math.log(80), '4.382'); chk((2 * L185 * LD) ** -0.5, '0.0243')
+need_p2 = z * z * (2 * L185 * LD)              # large-m form z^2 / eps^2 with eps^2 = 1 / (2 L_Q L_D)
+assert round(need_p2, -2) == 4600, need_p2; chk.text('4{,}600')
+# Problem 5: ANCE against BM25 on BioASQ and Quora
+for name, pct, whole in (('BioASQ', '-34.2', '34'), ('Quora', '8.0', '8')):
+    v = BEIR[name]
+    chk(100 * (v[5] - v[0]) / v[0], pct, f'Problem 5 {name}'); chk(abs(100 * (v[5] - v[0]) / v[0]), whole)
+
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'limits.json').write_text(json.dumps(OUT, indent=1, sort_keys=True) + '\n', encoding='utf-8')
 print(f'\nwrote data/limits.json; {time.perf_counter() - T0:.0f} s')
 chk.done(SLUG)
+
+# ---- cross-page checks: numbers computed here that other pages of the part print ------------------------------
+# (appended after chk.done, so every line above prints as before). Each string is built from the unrounded values.
+def _cross(slug, strings):
+    text = (siteruns.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_over = sum(n > encode.MAX_LEN for n in lens)
+_nq, _tc, _to = BEIR['NQ'], BEIR['Touche-2020'], BEIR['TREC-COVID']    # columns: 0 BM25, 5 ANCE
+assert _to[5] < _to[0]                                                 # "ANCE from 0.654, slightly below BM25"
+_n = _cross('evaluating-embedding-models', [
+    f"{_over:,} of this site's {NP:,} passages, {half_up(100 * trunc_share, 1)}%, are longer than {encode.MAX_LEN}",
+    f'ANCE scores {half_up(_nq[5])} in nDCG@10 on NQ, where BM25 scores {half_up(_nq[0])}, and {half_up(_tc[5])} on '
+    f"Touché-2020, where BM25 scores {half_up(_tc[0])}; the table's summary row puts it {half_up(-printed['ANCE'], 1)}% below BM25",
+    f'BM25 rose from {half_up(_to[0])} to', f'ANCE from {half_up(_to[5])}, slightly below BM25'])
+_n += _cross('dense-passage-retrieval', [                              # the judged shares of the topical top tens
+    f"So {half_up(100 * OUT['topical']['jl'], 1)}% of BM25F's top-ten results have a judgment",
+    f"only {half_up(100 * OUT['topical']['jd'], 1)}% are judged"])
+print(f'cross-page checks passed: {_n}')

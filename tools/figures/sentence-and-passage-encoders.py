@@ -1,8 +1,8 @@
 """Figure for the library article sentence-and-passage-encoders.
 
 cosine-separation.svg: densities of the cosine between a Cranfield query and an abstract, for abstracts
-judged relevant to the query and for all others, under mean pooling, after sentence training (the unit's
-pinned model) and before it (the MiniLM checkpoint it started from).
+judged relevant to the query and for all others, under mean pooling, for the pair-trained pinned model and for the
+MiniLM checkpoint it started from (not pair-trained).
 
 Reads tools/experiments/dense/data/sentence-and-passage-encoders.json, written by
 tools/experiments/dense/sentence-and-passage-encoders.py. Run with the system Python (matplotlib).
@@ -21,8 +21,8 @@ mid = (bins[:-1] + bins[1:]) / 2
 geo = d['geometry']
 
 fig, axes = new(7.0, 5.0, nrows=2, sharex=True)
-panels = (('tuned', 'After training on text pairs (the pinned model)', 'tuned/mean'),
-          ('untuned', 'Before it (MiniLM checkpoint, no sentence training)', 'untuned/mean'))
+panels = (('tuned', 'Pair-trained MiniLM (the pinned model)', 'tuned/mean'),
+          ('untuned', 'MiniLM checkpoint (not pair-trained)', 'untuned/mean'))
 for ax, (key, title, g) in zip(axes, panels):
     rel, non = np.array(d['hist'][key]['rel']), np.array(d['hist'][key]['nonrel'])
     ax.plot(mid, non, color=C.series[1], linestyle='--', label='other abstracts')

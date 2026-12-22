@@ -1,7 +1,7 @@
-"""Helpers shared by the scripts of three articles of the Text Embeddings and Dense Retrieval unit:
+"""Helpers shared by the scripts of the part Text Embeddings and Dense Retrieval, written for three of its articles:
 hard-negatives-and-distillation, limits-of-single-vector-retrieval, evaluating-embedding-models.
 
-Everything that touches a model goes through encode.py (the unit's one encoder wrapper); this module only
+Everything that touches a model goes through encode.py (the part's one encoder wrapper); this module only
 adds the things those three scripts need in common:
 
     siteruns.site_index()                       the site's BM25F index (app.search.SearchIndex) on the snapshot pages
@@ -149,11 +149,13 @@ def dense_pages(qvec, V, passages, limit=100):
 
 
 def known_items():
-    """The known-item queries (tools/search/eval/known_items.tsv) whose target page is in the snapshot."""
+    """The known-item queries (tools/search/eval/known_items.tsv) whose target page is in the snapshot,
+    read as they were at encode.EVAL_COMMIT, like the judgments: the working file has since lost a row
+    (a page withdrawn on 2026-12-18), and these experiments stay fixed to their snapshot."""
     encode.site_topical()                      # puts tools/search/eval on the path
     M = importlib.import_module('metrics')
     slugs = {a['slug'] for a in encode.site_pages()}
-    rows = M.known_set()
+    rows = M.read_tsv(M.HERE / 'known_items.tsv', encode.EVAL_COMMIT)
     kept = [r for r in rows if r['slug'] in slugs]
     return kept, len(rows)
 
@@ -203,7 +205,7 @@ def recall_cran(rank, judged, k):
 
 
 def cran_split():
-    """The unit's seeded split of the 225 queries (cranexp.py: random.Random(7), 112 development, 113 test)."""
+    """The seeded split of the 225 queries used by these pages (cranexp.py: random.Random(7), 112 development, 113 test)."""
     import random
     C = cran()
     qids = sorted(C.queries, key=int)

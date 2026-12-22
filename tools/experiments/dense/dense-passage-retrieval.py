@@ -620,7 +620,86 @@ top_p = np.argsort(-ex_scores, kind='stable')[:8]
 print('   T33 top passages:', [(passages[i]['pid'], round(float(ex_scores[i]), 3)) for i in top_p])
 out['site']['T33_passages'] = [(passages[i]['pid'], float(ex_scores[i])) for i in top_p]
 
+# ---- 5. Checks added in the fix round (appended so that the lines above print as before) ----------------------
+show('5. Further checks of statements on the page')
+# DPR Table 2, single-dataset top 20: the combination against both inputs
+both = [n for n, c, d, b in zip(['NQ', 'TriviaQA', 'WQ', 'TREC', 'SQuAD'], T2['Single BM25+DPR'][0], T2['Single DPR'][0], T2['BM25'][0])
+        if c > d and c > b]
+above_bm25_below_dpr = [n for n, c, d, b in zip(['NQ', 'TriviaQA', 'WQ', 'TREC', 'SQuAD'], T2['Single BM25+DPR'][0], T2['Single DPR'][0], T2['BM25'][0])
+                        if b < c < d]
+assert both == ['TriviaQA', 'TREC', 'SQuAD'] and above_bm25_below_dpr == ['NQ', 'WQ'], (both, above_bm25_below_dpr)
+print('   Table 2 (single, top 20): combination above both inputs on', both, '; above BM25, below DPR on', above_bm25_below_dpr)
+# DPR Table 3: batch sizes and the block without in-batch negatives
+assert (127 + 1) // (7 + 1) == 16 and (127 + 1) % (7 + 1) == 0      # sixteenfold: batch 8 -> 128
+chk(Fraction('64.3') - Fraction('63.1'), '1.2', 'Table 3 top 20 without in-batch: spread of random, BM25 and gold')
+assert max(64.3, 63.3, 63.1) == 64.3 and min(64.3, 63.3, 63.1) == 63.1
+# Problem 5: the unrounded mean and sd, the critical value, the ratio
+t = tests['ndcg10']
+chk(t['dbar'], '0.0136', 'mean of the nDCG@10 differences, four places')
+chk(t['s_d'], '0.2021', 'their sd, four places')
+chk(stats.t.ppf(0.975, 224), '1.97', 'critical t, 224 df')
+assert round(t['s_d'] / t['dbar']) == 15, t['s_d'] / t['dbar']   # "about fifteen times the mean"
+print(f"   sd / mean = {t['s_d'] / t['dbar']:.2f}; t crit = {stats.t.ppf(0.975, 224):.4f}")
+# Problems 2 and 3: ranks of the relevant abstracts of query 185, and of the gain-3 ones
+assert sorted(r for r, _ in ranks185.values()) == [3, 4, 6, 11, 12, 15, 16, 17, 19]
+assert sorted(b for _, b in ranks185.values()) == [1, 2, 3, 5, 6, 9, 12, 14, 15]
+g3 = [d for d in ranks185 if R.gain_cran(C.qrels['185'][d]) == 3]
+assert sorted(ranks185[d][1] for d in g3) == [2, 3, 5, 9] and sorted(ranks185[d][0] for d in g3) == [6, 11, 17, 19]
+rel185 = {d for d, g in C.qrels['185'].items() if g > 0}
+assert sum(d in rel185 for d in rank_d[:5]) == 2
+assert sum(d in rel185 for d in rank_b[:5]) == 4
+# T09: BM25F's first two results and their grades; the calibration note's grade; five shared title words
+assert site_runs['BM25F'][i9][1] == 'signs-of-introspection-in-large-language-models' and qrels['T09'][site_runs['BM25F'][i9][1]] == 3
+assert qrels['T09']['language-models-mostly-know-what-they-know'] == 3
+import re as _re
+qw = set(_re.findall(r"[a-z']+", queries[i9]['query'].lower()))
+tw = set(_re.findall(r"[a-z']+", 'Language Models (Mostly) Know What They Know'.lower()))
+assert qw & tw == {'language', 'models', 'know', 'what', 'they'}, qw & tw
+chk(len(qw & tw), '5', "query words in the calibration note's title")
+p6 = next(p for p in passages if p['pid'] == 'language-models-mostly-know-what-they-know#6')
+assert p6['text'].startswith('Language Models (Mostly) Know What They Know.'), p6['text'][:80]
+# T26: both Project Vend notes graded 3; the dense first result never judged for this query
+assert qrels['T26']['project-vend-can-claude-run-a-small-shop'] == 3 and qrels['T26']['project-vend-phase-two'] == 3
+assert 'building-effective-agents' not in qrels['T26']
+# known items: ties
+chk(kt['ties'], '140', 'known-item ties, dense against BM25F')
+# the judges behind the topical grades at EVAL_COMMIT
+qrows = encode.importlib.import_module('metrics').read_tsv(encode.ROOT / 'tools' / 'search' / 'eval' / 'qrels.tsv', encode.EVAL_COMMIT)
+by_pair = {}
+for r in qrows:
+    by_pair.setdefault((r['qid'], r['slug']), []).append(r['judge'])
+n_one = sum(1 for js in by_pair.values() if js == ['claude-sonnet-5-5-skim'])
+n_three = sum(1 for js in by_pair.values() if sorted(js) == ['claude-sonnet-5-5-full', 'claude-sonnet-5-5-skim', 'mdb'])
+assert len(by_pair) == 1199 and n_one + n_three == 1199, (len(by_pair), n_one, n_three)
+chk(n_one, '1,049', 'pairs graded by the skim judge alone')
+chk(n_three, '150', 'calibration pairs with three grades')
+frac = sum(1 for q in qrels.values() for g in q.values() if g != int(g))
+chk(frac, '54', 'grades that are not whole numbers')
+print(f'   pairs: {len(by_pair)}; skim only {n_one}; three judges {n_three}; non-integer grades {frac}')
+
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'dense-passage-retrieval.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
 print(f'\nwrote data/dense-passage-retrieval.json; {time.perf_counter() - T0:.0f} s')
 chk.done('dense-passage-retrieval')
+
+# ---- cross-page checks: numbers computed here that other pages of the part print ------------------------------
+# (appended after chk.done, so every line above prints as before). Each string is built from the unrounded values.
+def _cross(slug, strings):
+    text = (R.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_t = tests['ndcg10']                  # dense - BM25, nDCG@10 on Cranfield: p of t and the randomization p
+assert R.half_up(_t['p_t'], 2) == R.half_up(_t['p_rand'], 2) == '0.31', (_t['p_t'], _t['p_rand'])
+_bm25 = R.half_up(mean(col('BM25', 'ndcg10')), 3)
+_n = _cross('sentence-and-passage-encoders', [f"tests and cannot detect ($p = {R.half_up(_t['p_t'], 2)}$)"])
+_n += _cross('contrastive-training-for-retrieval', [f"and BM25's {_bm25} from the script of [[dense-passage-retrieval",
+                                                    f"far below BM25's {_bm25} and"])
+_n += _cross('evaluating-embedding-models', [
+    f"top ten scores {R.half_up(m_d['ndcg10'], 3)} in nDCG@10 against BM25's {R.half_up(m_b['ndcg10'], 3)}",   # query 185
+    f'Their graded judgments, {len(by_pair):,} query-page pairs',
+    f'For {n_one:,} pairs the grade is a model judge',
+    f"On those {n_three:,} the judge's grade"])
+print(f'cross-page checks passed: {_n}')

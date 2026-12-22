@@ -569,4 +569,37 @@ chk(float(sc[2] - sc[0]), '0.190', 'margin of the positive over passage 1 after 
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'contrastive-training-for-retrieval.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
 print(f'\nwrote data/contrastive-training-for-retrieval.json; {time.perf_counter() - T0:.0f} s')
+# ---- Checks added in the revision of December 2026 (after the JSON is written, so earlier output is unchanged) ----
+# Rows n = 255 and 511 of the table of random negatives
+for r in neg_rows:
+    if r['n'] in (255, 511):
+        a, b, c, d, e = {255: ('3.446', '0.159', '12.83', '0.002', '2.099'),
+                         511: ('4.138', '0.102', '13.43', '0.001', '2.100')}[r['n']]
+        chk(r['loss'][0], a, f'median loss with {r["n"]} random negatives')
+        chk(r['ppos'][0], b, f'median P(positive) with {r["n"]} random negatives')
+        chk(r['gnorm'][0], c, f'median gradient norm with {r["n"]} random negatives')
+        chk(r['easy'][0], d, f'share of pairs with P(positive) > 0.99, {r["n"]} negatives')
+        chk(r['bound'][0], e, f'ln(n + 1) - loss with {r["n"]} negatives')
+chk(ln(256), '5.545', 'ln 256')
+chk(ln(512), '6.238', 'ln 512')
+# Quartiles of the share of batches with a false negative
+for Bx, lo, hi in ((8, '0.258', '0.272'), (32, '0.995', '0.997')):
+    med = R.median_iqr(fn[Bx])
+    chk(med[1], lo, f'lower quartile, batches of {Bx}')
+    chk(med[2], hi, f'upper quartile, batches of {Bx}')
+# The false-negative batch: query 2's positive, and exactly 3 of the 6 in-batch negatives judged relevant
+assert C.qrels['2'].get('856', 0) > 0 and C.qrels['2'].get('184', 0) > 0
+chk(float(Pf[2, 2]), '0.998', 'P of the positive of query 2 in the false-negative batch')
+n_false = sum(1 for i, (q, _) in enumerate(FN3) for j, (_, d) in enumerate(FN3) if i != j and C.qrels[q].get(d, 0) > 0)
+assert n_false == 3, n_false
+# The sign test on the paired seeds, 15 negatives against one: two-sided, 30 wins of 30
+assert wins_all_one == 30
+p_sign = 2 * 0.5 ** wins_all_one
+assert p_sign == 2 ** -29
+chk(p_sign * 1e9, '1.9', 'two-sided sign-test p, times 10^9')
+# Prose forms of table values
+chk(100 * neg_rows[0]['easy'][0], '56.4', 'percent of pairs with P(positive) > 0.99, one negative')
+chk(100 * [r for r in neg_rows if r['n'] == 127][0]['easy'][0], '0.6', 'the same with 127 negatives')
+chk(100 * [r for r in temp_rows if r['tau'] == 0.01][0]['top1'], '97', 'percent of the push on the hardest negative at tau 0.01')
+
 chk.done('contrastive-training-for-retrieval')

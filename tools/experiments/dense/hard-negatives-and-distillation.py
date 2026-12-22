@@ -1,9 +1,9 @@
 """Numbers of the library article hard-negatives-and-distillation.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe): NumPy, PyTorch
-(CPU), sentence-transformers, ir_datasets, NLTK. The bi-encoder is the unit's pinned model through
+(CPU), sentence-transformers, ir_datasets, NLTK. The bi-encoder is the site's pinned model through
 encode.py. The teacher of parts 4 and 5 is a cross-encoder, which is not a bi-encoder and so does not go
-through encode.py; it is pinned here by name and revision and cached beside the unit's model:
+through encode.py; it is pinned here by name and revision and cached beside the pinned bi-encoder:
 
     TEACHER   cross-encoder/ms-marco-MiniLM-L6-v2
     REVISION  233902d25c440f23af6f7d6e94d2946bac0bee0a
@@ -649,6 +649,36 @@ for T, shown in ((1, '0.0211'), (16, '0.9418'), (256, '0.9998')):
 chk(OUT['p1a']['loss'], '0.000381'); chk(OUT['p1b']['loss'], '0.7121'); chk(-OUT['p1a']['gpos'], '0.00761'); chk(-OUT['p1b']['gpos'], '10.19')
 chk(OUT['p1b']['loss'] / OUT['p1a']['loss'], '1,870'); chk(OUT['p1b']['gpos'] / OUT['p1a']['gpos'], '1,338')
 chk(p4, '0.00155'); chk(math.log(0.5) / math.log(1 - 5e-5), '13,863')
+
+# ---- fix-round asserts (appended; they print nothing, so earlier output is unchanged) ------------------------------
+# toy run: median recall@100 lost when labels are thinned to one per query, from unrounded medians
+for k_, shown in (('static', '0.010'), ('refresh', '0.014'), ('bm25', '0.016')):
+    chk(OUT['toy'][f'full|{k_}']['recall'][0] - OUT['toy'][f'one|{k_}']['recall'][0], shown)
+# figure caption: abstract 747, one of the random negatives of query 185, is at rank 38 of the dense run
+assert '747' in rand_negs
+chk(q185['rand_ranks'][list(rand_negs).index('747')], '38')
+# query 185 has nine relevant abstracts (a different 9 from the nine informative negatives)
+assert len(REL['185']) == 9
+chk.text('one of the nine abstracts judged relevant')
+# mining from the encoder's top ten raises the false-negative rate by a factor of nearly fifty over a random abstract
+fifty = OUT['false_negatives']['dense|10'][0] / OUT['false_negatives_random']
+assert 45 < fifty < 50, fifty
+chk.text('a factor of nearly fifty')
+# Problem 1 intermediates
+e8, e10 = math.exp(-8), math.exp(-10)
+sa = 1 + e8 + e10
+chk(e8, '0.000335'); chk(e10, '0.0000454'); chk(sa, '1.000381'); chk(1 / sa, '0.999619')
+chk(e8 / sa / TAU, '0.00671'); chk(e10 / sa / TAU, '0.00091')
+e04, e1 = math.exp(-0.4), math.exp(-1)
+sb = 1 + e04 + e1
+chk(e04, '0.6703'); chk(e1, '0.3679'); chk(sb, '2.0382'); chk(1 / sb, '0.4906'); chk(1 - 1 / sb, '0.5094')
+chk(e04 / sb, '0.3289'); chk(e04 / sb / TAU, '6.58'); chk(e1 / sb, '0.1805'); chk(e1 / sb / TAU, '3.61')
+assert abs(1 / sa - OUT['p1a']['pi']) < 1e-12 and abs(1 / sb - OUT['p1b']['pi']) < 1e-12
+# Problem 2: the pointwise sums before division by 3
+assert pw * 3 == 72 and pw_shift * 3 == 62072
+chk(float(pw * 3), '72'); chk.text('62{,}072')
+# Problem 4: (1 - 50/10^6)^31
+chk((1 - 5e-5) ** 31, '0.99845')
 
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'hard-negatives.json').write_text(json.dumps(OUT, indent=1, sort_keys=True, default=str) + '\n', encoding='utf-8')

@@ -455,4 +455,22 @@ if _ev.exists():
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'sentence-and-passage-encoders.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
 print(f'\nwrote data/sentence-and-passage-encoders.json; {time.perf_counter() - T0:.0f} s')
+# ---- statements on the page that rest on the numbers above (added in review, December 2026) -------------
+# by-hand mean pooling of query 185 against the model's pipeline: largest coordinate difference, in units of 1e-8
+chk(float(np.abs(q_unit - ref).max()) * 1e8, '1.6', 'largest by-hand vs pipeline difference, x 1e-8')
+# no joined text of two short abstracts is cut at 256 word pieces
+assert max(len(tok(j)['input_ids']) for j in joined) <= 256
+# pair training moved nDCG@10 (mean pooling) more than switching among mean, [CLS] and max did for any network
+for _k in ('tuned', 'untuned', 'bert'):
+    _v = [mean(res[_k, _p][0]) for _p in ('mean', 'cls', 'max')]
+    assert max(_v) - min(_v) < t1[0], (_k, _v, t1[0])
+# every output-vector row of the pair-trained network is above every row of the other two, in both columns
+for _c in (0, 1):
+    _lo = min(mean(res['tuned', _p][_c]) for _p in ('mean', 'cls', 'max'))
+    _hi = max(mean(res[_k, _p][_c]) for _k in ('untuned', 'bert') for _p in ('mean', 'cls', 'max', 'mean0'))
+    assert _lo > _hi, (_c, _lo, _hi)
+# the [CLS] rows of the two networks not pair-trained are the two lowest values of the table, in both columns
+for _c in (0, 1):
+    _all = sorted(res, key=lambda key: mean(res[key][_c]))
+    assert set(_all[:2]) == {('untuned', 'cls'), ('bert', 'cls')}, (_c, _all[:3])
 chk.done('sentence-and-passage-encoders')
