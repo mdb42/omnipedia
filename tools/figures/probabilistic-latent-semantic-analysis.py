@@ -42,6 +42,12 @@ for lvl, v in enumerate(levels):
     ax.annotate(f'{v:.2f} ({n} start{"s" if n > 1 else ""})'.replace('-', MINUS), (it[-1] + 1, ypos), xytext=(6, 0),
                 textcoords='offset points', color=C.series[lvl], fontsize=10, va='center')
 plateau = curves[10]
+# The page's caption: one start (seed 10, the 11th row) rests near -10.75 for about 200 iterations, then
+# climbs to the best level, -10.55. Within 0.05 of -10.75 from iteration 8 to 240 (233 iterations, unbroken).
+near = np.flatnonzero(np.abs(plateau + 10.75) < 0.05)
+assert int(rows[10, 0]) == 10 and near[0] == 8 and near[-1] == 240 and len(near) == 233 == near[-1] - near[0] + 1
+assert f'{plateau[-1]:.2f}' == '-10.55' and f'{curves.max(1).max():.2f}' == '-10.55'
+assert all(np.all(np.diff(c) >= -1e-9) for c in curves)          # every curve rises monotonically
 ax.annotate(f'one start rests near {MINUS}10.75\nfor 200 iterations,\nthen climbs to the best', (60, plateau[59]),
             xytext=(4, -10.2), textcoords='data', fontsize=10, color=C.text,
             arrowprops=dict(arrowstyle='->', color=C.muted, lw=1))
@@ -99,6 +105,13 @@ for t in (t1, t2):
 for t, name, off in ((t1, 'topic 1', (12, 4)), (t2, 'topic 2', (12, -4))):
     ax.annotate(name, t, xytext=off, textcoords='offset points', color=C.series[2], fontsize=11)
 fit = pw @ pd
+# What the page takes from this fit (values as the page prints them, from the unrounded numbers).
+assert f'{ll:.2f}' == '-4.68'
+assert [f'{v:.1f}' for v in pw[:, 0]] == ['0.5', '0.5', '0.0'] and [f'{v:.1f}' for v in pw[:, 1]] == ['0.0', '0.0', '1.0']
+assert f'{fit[0, 1]:.1f}' == '0.5' and f'{fit[1, 1]:.1f}' == '0.5'   # d2 ("ocean") gets ship 0.5, ocean 0.5
+assert np.allclose(fit[:, 0], emp[:, 0], atol=1e-4)                  # d1 lies on the segment already
+assert np.allclose(fit[:, 1], pw[:, 0], atol=1e-4) and np.allclose(fit[:, 2], pw[:, 0], atol=1e-4)  # d2, d3 at topic 1
+assert np.allclose(fit[:, 3], emp[:, 3]) and np.allclose(fit[:, 4], emp[:, 4])                   # d4, d5 not moved
 for j in range(5):
     e, f = bary(emp[:, j]), bary(fit[:, j])
     ax.scatter([e[0]], [e[1]], marker='o', s=60, facecolor='none', edgecolor=C.series[0], lw=1.6, zorder=4)
