@@ -291,6 +291,30 @@ haiku_cost = llm.Run("context-position-haiku").cost() + llm.Run("context-bm25-ha
 pc.chk(opus_cost, "10.21")
 pc.chk(haiku_cost, "0.50")
 
+# fix round: Opus at position 20 against closed-book; judged spread; Problem 5's input share
+t20 = O["mcnemar"]["gold19|closedbook"]
+assert (t20["n12"], t20["n21"]) == (14, 6)
+pc.has("only with the passages on 14 questions and only without them on 6")
+pc.has("$" + p_str(t20["p_float"]) + "$")
+assert p_str(t20["p_float"]) == "p = 0.115"
+_oj = [O["judged"][c] for c in pos5]
+assert max(_oj) - min(_oj) == 4
+pc.has("within four questions")
+_share = F(45765, 10) * 2 / 10 ** 6 / (pos20 / 750)
+assert fmt(_share, 1) == "0.9"
+pc.has("about nine tenths of the mean request")
+# the oracle against the answer at each of the five positions, both models (opening: distractors cost accuracy
+# wherever the answer sat)
+oracle_pos = {}
+for tag, m in (("opus", O), ("haiku", H)):
+    oracle_pos[tag] = {c: mcnemar_exact(m["_hits"]["oracle"], m["_hits"][c]) for c in pos5}
+    assert all(n12 > n21 for n12, n21, _ in oracle_pos[tag].values())
+_wo = max(pos5, key=lambda c: oracle_pos["opus"][c][2])
+assert _wo == "gold04" and oracle_pos["opus"][_wo][:2] == (18, 5)
+pc.has("weakest at position 5, 18 questions to 5 ($" + p_str(float(oracle_pos["opus"][_wo][2])) + "$)")
+assert max(x[2] for x in oracle_pos["haiku"].values()) < F(1, 1000)
+pc.has("for Haiku every $p$ is below 0.001")
+
 json_out = {"models": {t: {k: v for k, v in m.items() if not k.startswith("_")} for t, m in res["models"].items()},
             "positions": [0, 4, 9, 14, 19]}
 OUT.write_text(json.dumps(json_out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -307,4 +331,8 @@ if __name__ == "__main__":
         print("  best/worst", m["best_worst"])
         for k, b in m["bm25"].items():
             print(f"  bm25 k={k}", b)
+    for tag in ("opus", "haiku"):
+        for c in pos5:
+            n12, n21, p = oracle_pos[tag][c]
+            print(f"  {tag} McNemar oracle|{c}: n12 {n12} n21 {n21} p {float(p):.4f}")
     pc.done()
