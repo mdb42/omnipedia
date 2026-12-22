@@ -1,4 +1,4 @@
-"""Figures for the Latent Semantic Indexing article (/wiki/latent-semantic-indexing).
+"""Figures for /library/latent-semantic-indexing.
 
 Run with the system python:  python tools/figures/latent-semantic-indexing.py [png_dir]
 The worked example is the matrix of tools/experiments/topics/lsi_walkthrough.py (same sign
@@ -76,7 +76,7 @@ for ax, M, title in ((axes[0], CM, 'original counts $C$'), (axes[1], C2, 'rank-2
     ax.set_title(title, fontsize=11)
     for sp in ax.spines.values(): sp.set_visible(False)
     ax.tick_params(length=0)
-# outline the cells the article discusses
+# outline the cells the page discusses
 for (i, j) in ((1, 2), (2, 2)):
     axes[1].add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=C.series[3], lw=2))
 fig.tight_layout()

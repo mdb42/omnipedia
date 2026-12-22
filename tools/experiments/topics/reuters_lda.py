@@ -42,13 +42,14 @@ def top(component, n=10): return np.argsort(-component)[:n]
 
 
 print("\n== held-out perplexity and coherence by K (batch variational LDA, 30 passes, priors 1/K)")
-models = {}
+models, mean_npmi = {}, {}
 for K in (5, 10, 20, 40, 80):
     t0 = time.time()
     lda = LatentDirichletAllocation(n_components=K, learning_method="batch", max_iter=30, random_state=0)
     lda.fit(Xtr)
     coh = [npmi(top(c)) for c in lda.components_]
     models[K] = lda
+    mean_npmi[K] = float(np.mean(coh))   # for the asserts at the end
     print(f"K={K:3d} test perplexity {lda.perplexity(Xte):8.1f}  train perplexity {lda.perplexity(Xtr):8.1f}  mean NPMI {np.mean(coh):.3f}  ({time.time() - t0:.0f} s)", flush=True)
 
 K = 20; lda = models[K]
@@ -81,3 +82,90 @@ for k in range(5):
     c = svd.components_[k]
     print(f"dim {k}: + {' '.join(vocab[np.argsort(-c)[:8]])} | - {' '.join(vocab[np.argsort(c)[:8]])}")
 print(f"LSI top-10 NPMI over 20 dimensions (positive end): {np.mean([npmi(top(c)) for c in svd.components_]):.3f}")
+
+# == Asserts (21 December 2026): every number the library pages take from this script, computed from unrounded
+# values and rounded as the pages print them (Latent Dirichlet Allocation, Evaluating Topic Models, Latent Semantic
+# Indexing, What Is Topic Modeling, Topic Models Beyond LDA). Silent except the usair count at the very end.
+assert Xtr.shape == (7769, 6855) and Xte.shape[0] == 3019 and len(vocab) == 6855 and int(Xtr.sum()) == 450424
+# mean NPMI by K: 0.251 at K = 20 is the maximum, 0.242 at 10, 0.122 at 80
+assert [f"{mean_npmi[k]:.3f}" for k in (5, 10, 20, 40, 80)] == ["0.203", "0.242", "0.251", "0.208", "0.122"]
+assert max(mean_npmi, key=mean_npmi.get) == 20
+# scikit-learn's reported test perplexity (Evaluating Topic Models' table): rises at every step; from K = 10 on above
+# the unigram model's 2,238 (2237.9, a literal from reuters_perplexity_baselines.py)
+sk_ppl = {k: models[k].perplexity(Xte) for k in (5, 10, 20, 40, 80)}
+assert [f"{sk_ppl[k]:,.0f}" for k in (5, 10, 20, 40, 80)] == ["2,158", "2,240", "2,376", "2,916", "4,319"]
+assert all(sk_ppl[a] < sk_ppl[b] for a, b in [(5, 10), (10, 20), (20, 40), (40, 80)])
+assert sk_ppl[5] < 2237.9 < min(sk_ppl[k] for k in (10, 20, 40, 80))
+# the twenty-topic table of Latent Dirichlet Allocation, in order of average weight
+TABLE = [(5, "loss profit qtr revs oper note avg shrs sales includes", "15.6%", "earn", "98%"),
+         (19, "bank rate banks market money rates central dealers fed week", "7.4%", "interest", "46%"),
+         (3, "unit sale acquisition agreement sell assets terms subsidiary completed purchase", "7.0%", "acq", "89%"),
+         (1, "dollar japan economic government yen exchange japanese trade foreign currency", "6.4%", "money-fx", "40%"),
+         (14, "april record div gold pay qtly prior march sets dividend", "6.2%", "earn", "93%"),
+         (10, "january february rose rise stg december fell deficit compared surplus", "6.1%", "trade", "18%"),
+         (11, "tonnes sugar wheat corn export usda production prices week grain", "5.3%", "grain", "51%"),
+         (17, "quarter earnings share sales profit expects reported results income profits", "5.1%", "earn", "94%"),
+         (15, "shares stock stake group common investment securities share exchange outstanding", "5.0%", "acq", "91%"),
+         (18, "offer share shares merger board tender shareholders bid stock acquisition", "4.9%", "acq", "93%"),
+         (9, "trade japan states united house japanese usair officials reagan countries", "4.8%", "trade", "48%"),
+         (12, "francs prices new plant steel marks copper price capacity group", "4.0%", "crude", "21%"),
+         (16, "stock dividend split share april board record shareholders declared common", "3.6%", "earn", "91%"),
+         (0, "oil opec bpd crude gulf prices saudi strike union ecuador", "3.2%", "crude", "56%"),
+         (2, "stg plc group british standard shares bid pretax royal shell", "3.0%", "earn", "42%"),
+         (8, "coffee brazil cocoa prices stock producers new buffer export price", "2.9%", "coffee", "43%"),
+         (13, "oil gas energy reserves production petroleum exploration prices natural barrels", "2.8%", "crude", "58%"),
+         (4, "analysts futures market analyst exchange american trading new contracts shearson", "2.6%", "acq", "35%"),
+         (7, "department dutch guilders credit hughes court baker bonus ccc turkey", "2.0%", "acq", "35%"),
+         (6, "china soviet grain wheat union crop weather state soybean agriculture", "2.0%", "grain", "56%")]
+assert np.allclose(theta.sum(1), 1) and np.allclose(share, theta.mean(0))      # "average weight": each story counts equally
+assert [int(k) for k in np.argsort(-share)] == [row[0] for row in TABLE]
+common_cat = {}
+for k, words, pct, cat, cat_pct in TABLE:
+    docs_k = [i_ for i_ in range(len(train)) if dominant[i_] == k]
+    c_, n_ = collections.Counter(c for i_ in docs_k for c in cats[i_]).most_common(1)[0]
+    common_cat[k] = (c_, n_ / len(docs_k))
+    assert " ".join(vocab[top(lda.components_[k])]) == words and f"{share[k]:.1%}" == pct
+    assert c_ == cat and f"{n_ / len(docs_k):.0%}" == cat_pct, (k, c_, n_ / len(docs_k))
+# earnings as four topics (tables, dividends, splits, report prose) and acquisitions as three (by dominant stories)
+assert {k for k, (c, f) in common_cat.items() if c == "earn" and f >= 0.9} == {5, 14, 16, 17}
+assert {k for k, (c, f) in common_cat.items() if c == "acq" and f >= 0.85} == {3, 15, 18}
+# the same count by top words (Topic Models Beyond LDA): acquisition words in three topics, coffee or cocoa in one
+acq_words = {"acquisition", "merger", "takeover", "tender", "stake"}
+assert {k for k in range(K) if acq_words & set(vocab[top(lda.components_[k])])} == {3, 15, 18}
+assert {k for k in range(K) if {"coffee", "cocoa"} & set(vocab[top(lda.components_[k])])} == {8}
+assert "bid" in vocab[top(lda.components_[18])] and "bid" in vocab[top(lda.components_[2])]
+# top-ten NPMI by topic: 0.391 (Energy production) highest, 0.383 (Earnings tables) second, 0.076 (Metals and mixed)
+# lowest of the rest, and -0.329 (the incoherent topic) the only negative score
+t_npmi = {k: npmi(top(lda.components_[k])) for k in range(K)}
+rank = sorted(t_npmi, key=t_npmi.get, reverse=True)
+assert rank[:2] == [13, 5] and [f"{t_npmi[k]:.3f}" for k in rank[:2]] == ["0.391", "0.383"]
+assert rank[-2:] == [12, 7] and [f"{t_npmi[k]:.3f}" for k in rank[-2:]] == ["0.076", "-0.329"]
+assert [k for k in range(K) if t_npmi[k] < 0] == [7]
+assert f"{np.mean(list(t_npmi.values())):.3f}" == "0.251"
+# most of a topic's probability lies beyond its top ten words in 18 of the 20 topics (not in 5 and 14)
+phi20 = lda.components_ / lda.components_.sum(1, keepdims=True)
+mass10 = {k: float(np.sort(phi20[k])[::-1][:10].sum()) for k in range(K)}
+assert {k for k in range(K) if mass10[k] >= 0.5} == {5, 14} and sum(m < 0.5 for m in mass10.values()) == 18
+# the story training/1000: 35 / 33 / 19 / 12 percent in takeover bids, British companies, stock splits, earnings tables
+assert train[i] == "training/1000" and reuters.categories(train[i]) == ["acq"]
+assert [int(k) for k in np.argsort(-theta[i])[:4]] == [18, 2, 16, 5]
+assert [f"{theta[i, k]:.2f}" for k in (18, 2, 16, 5)] == ["0.35", "0.33", "0.19", "0.12"]
+assert f"{np.mean(theta.max(1) > 0.5):.2f}" == "0.71" and f"{np.mean((theta > 0.1).sum(1)):.2f}" == "2.27"
+# LSI (Latent Semantic Indexing): the first dimension positive on all 6,855 terms, the other 19 each mixing signs; the
+# second dimension's two ends; mean top-ten NPMI 0.097 at the positive ends (scikit-learn's sign convention) and 0.162
+# taking the more coherent end of each dimension
+Cs = svd.components_
+assert Cs.shape == (20, 6855) and (Cs[0] > 0).all()
+assert all((c > 0).any() and (c < 0).any() for c in Cs[1:])
+assert " ".join(vocab[np.argsort(-Cs[1])[:8]]) == "qtly div record april pay prior dividend sets"
+assert " ".join(vocab[np.argsort(Cs[1])[:8]]) == "loss revs profit avg shrs qtr oper mths"
+pos_end = [npmi(top(c)) for c in Cs]; neg_end = [npmi(top(-c)) for c in Cs]
+assert f"{np.mean(pos_end):.3f}" == "0.097" and f"{np.mean(np.maximum(pos_end, neg_end)):.3f}" == "0.162"
+
+# == usair (Latent Dirichlet Allocation): a word of the "Trade policy" topic that follows acquisition stories.
+# Counted in the vectorized training stories above (same tokenization and vocabulary as the model).
+usair_docs = np.nonzero(Xtr[:, cv.vocabulary_["usair"]].toarray().ravel())[0]
+usair_cats = collections.Counter(c for d in usair_docs for c in reuters.categories(train[d]))
+print(f"\nusair: in {len(usair_docs)} training stories; labeled acq {usair_cats['acq']}, earn {usair_cats['earn']}, trade {usair_cats['trade']}")
+assert len(usair_docs) == 43 and usair_cats["acq"] == 42 and usair_cats["earn"] == 1 and usair_cats["trade"] == 0
+assert "usair" in vocab[top(lda.components_[9])]

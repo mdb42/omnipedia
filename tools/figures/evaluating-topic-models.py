@@ -1,4 +1,4 @@
-"""Figures for the Evaluating Topic Models article (/wiki/evaluating-topic-models).
+"""Figures for /library/evaluating-topic-models.
 
 Run with the system python:  python tools/figures/evaluating-topic-models.py [png_dir]
 The values in by-k.svg are the output of tools/experiments/topics/reuters_perplexity.py

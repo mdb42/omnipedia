@@ -36,3 +36,14 @@ for k, c in enumerate(nmf.components_):
     top = np.argsort(-c)[:10]; scores.append(npmi(top))
     print(f"topic {k:2d} NPMI {scores[-1]:.3f} | {' '.join(vocab[top])}")
 print(f"NMF (K=20) mean NPMI {np.mean(scores):.3f}, lowest {min(scores):.3f}")
+
+# Asserts for the numbers the Topic Models Beyond LDA article takes from this run (added 21 December 2026;
+# NLTK 3.10.4's Reuters, scikit-learn 1.5.2). Unrounded values compared as the article prints them.
+tops = [list(vocab[np.argsort(-c)[:10]]) for c in nmf.components_]
+assert X.shape == (7769, 6855)
+assert f"{np.mean(scores):.3f}" == "0.288" and f"{min(scores):.3f}" == "0.020"
+div = [k for k, w in enumerate(tops) if w[:5] == ["qtly", "div", "pay", "record", "prior"]]
+assert len(div) == 1 and f"{scores[div[0]]:.3f}" == "0.476"
+assert not any(w in ("coffee", "cocoa") for t in tops for w in t)        # no component for coffee and cocoa
+ACQ = {"acquisition", "merger", "takeover", "tender", "stake"}          # the article's acquisition words
+assert sum(any(w in ACQ for w in t) for t in tops) == 1                  # one component led by them

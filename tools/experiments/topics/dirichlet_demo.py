@@ -1,9 +1,12 @@
 """How the Dirichlet concentration shapes topic mixtures (LDA article). Requires numpy."""
 import numpy as np
 rng = np.random.default_rng(0); K = 20
+largest = []
 for a in (1 / K, 0.5, 1.0, 10.0):
     th = rng.dirichlet([a] * K, size=10000)
+    largest.append(np.mean(th.max(1)))
     print(f"alpha {a:5.2f}: largest share {np.mean(th.max(1)):.2f} on average; topics above 0.1: {np.mean((th > 0.1).sum(1)):.2f}")
+assert [f"{v:.2f}" for v in largest] == ["0.65", "0.25", "0.18", "0.08"]   # the LDA page's table
 
 print('\n== Reference pass (Nov 2026)')
 # The expected number of topics above a tenth, exactly: each component of a symmetric Dirichlet(alpha) with K
