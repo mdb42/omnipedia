@@ -18,6 +18,8 @@ What it does
      The top k is asserted identical to the exhaustive one on every query.
   3. This site's index at commit qp_common.SITE_COMMIT: the same counts on its three query sets.
   4. The worked problems.
+  5. Paired comparisons on the stored results (paired t-tests, SciPy): MaxScore against WAND per sample and
+     per query on Reuters, the loose bound against the exact one, and per query on this site's three sets.
 Every table row printed is required to appear, character for character, on the page.
 """
 import random
@@ -175,6 +177,8 @@ cand = {(name, k): [] for name, _ in METHODS for k in KS}
 loose = {name: [] for name, _ in METHODS}
 bylen = {}                                                        # length band -> totals at k = 10
 times = {'exhaustive': 0.0, 'MaxScore': 0.0, 'WAND': 0.0}
+perq_p = {(name, k): [] for name, _ in METHODS for k in KS}       # postings scored, per query
+perq_c = {(name, k): [] for name, _ in METHODS for k in KS}       # documents touched, per query
 nq = terms_total = ex_total = ex_docs = 0
 t_start = time.perf_counter()
 
@@ -210,6 +214,8 @@ for seed in SEEDS:
                 assert got == ref1000[:k], (seed, d0, name, k)
                 tot[name, k] += s['scored']
                 totc[name, k] += s['candidates']
+                perq_p[name, k].append(s['scored'])               # per query, for the paired comparisons
+                perq_c[name, k].append(s['candidates'])
         lls = [loose_list(l) for l in qls]
         for name, fn in METHODS:
             got, s = fn(lls, 10)
@@ -264,10 +270,11 @@ if SITE:
     print('\n== 3. This site, commit', Q.SITE_COMMIT, '==')
     S = Q.site_index()
     SL = S['lists']
+    Q.site_check(S, 679, 26905, 472168)
     print(f"N={S['N']}, terms={len(SL)}, postings={S['postings']}, queries={len(S['queries'])}")
     page.chk(str(S['N']), '679')
     page.chk(f"{len(SL):,}", '26,905')
-    page.chk(f"{S['postings']:,}", '472,166')
+    page.chk(f"{S['postings']:,}", '472,168')
     sets = {}
     for name, text, terms in S['queries']:
         qls = [SL[t] for t in terms]
@@ -283,6 +290,7 @@ if SITE:
             assert g1 == ref[:k] and g2 == ref[:k], (name, text, k)
             a['ms' + km] += s1['scored']
             a['w' + km] += s2['scored']
+            a.setdefault('pq' + km, []).append((s1['scored'], s2['scored'], s0['scored']))
     print()
     page.row('Query set', 'Queries', 'Terms per query', 'Postings per query, exhaustive', 'MaxScore, $k = 10$',
              'WAND, $k = 10$', 'MaxScore, $k = 1$', 'WAND, $k = 1$')
@@ -402,5 +410,83 @@ Q.wand(ls, 1, trace=t1w)
 assert all(r['pivot'] != 983 for r in t1w if r['kind'] == 'score')
 assert any(r['pivot'] == 983 for r in tw if r['kind'] == 'score')
 assert L['bullion'].U == 106555
+
+# =============================================================================================
+# 5. Paired comparisons (appended): MaxScore against WAND, and the loose bound, on the stored results
+# =============================================================================================
+from scipy import stats  # noqa: E402
+
+print('\n== 5. Paired comparisons ==')
+
+
+def ptest(a, b):
+    """Paired t-test of a against b (lists of numbers): (p, count a < b, count a > b)."""
+    a, b = [float(x) for x in a], [float(x) for x in b]
+    return (stats.ttest_rel(a, b).pvalue, sum(x < y for x, y in zip(a, b)), sum(x > y for x, y in zip(a, b)))
+
+
+def pshow(p):
+    return '$p < 0.001$' if p < 0.001 else f'$p = {half_up(Fr(p), 2)}$'
+
+
+res = {k: ptest(shares['WAND', k], shares['MaxScore', k]) for k in KS}
+for k in KS:
+    print(f'postings share per sample, k = {k}: WAND < MaxScore in {res[k][1]}, > in {res[k][2]}, paired t p = {res[k][0]:.3g}')
+assert res[1][1] == res[10][1] == 30 and res[1][0] < 0.001 and res[10][0] < 0.001
+page.need('in every one of the 30 samples (paired t-test over the samples, $p < 0.001$ at both)')
+assert res[100][0] < 0.001 and res[1000][0] < 0.001
+page.chk(f'in {res[100][2]} of the 30 samples at $k = 100$ and {res[1000][2]} at $k = 1{{,}}000$ ($p < 0.001$ at both)',
+         'in 28 of the 30 samples at $k = 100$ and 27 at $k = 1{,}000$ ($p < 0.001$ at both)')
+fewer = sum(x < y for x, y in zip(perq_p['WAND', 10], perq_p['MaxScore', 10]))
+more = sum(x > y for x, y in zip(perq_p['WAND', 10], perq_p['MaxScore', 10]))
+print(f'per query, k = 10: WAND fewer postings on {fewer}, more on {more}, of {len(perq_p["WAND", 10])}')
+page.chk(f'on {fewer:,} of the 1,500 queries and more on {more}', 'on 1,066 of the 1,500 queries and more on 431')
+touched_more = {k: sum(x > y for x, y in zip(perq_c['WAND', k], perq_c['MaxScore', k])) for k in KS}
+print('queries on which WAND touched more stories than MaxScore, by k:', touched_more)
+assert all(v == 0 for v in touched_more.values()) and len(perq_c['WAND', 1]) == 1500
+page.need('on none of the 1,500 queries at any $k$')
+ratios = [lo / ex for lo, ex in zip(loose['WAND'], shares['WAND', 10])]
+lw = ptest(loose['WAND'], shares['WAND', 10])
+print(f'WAND, loose against exact bound, k = 10: ratio {float(min(ratios)):.4f} to {float(max(ratios)):.4f}, '
+      f'loose more in {lw[2]} of 30, p = {lw[0]:.3g}')
+assert lw[2] == 30
+page.chk(f'between {half_up((min(ratios) - 1) * 100)} and {half_up((max(ratios) - 1) * 100)} percent more postings',
+         'between 33 and 47 percent more postings')
+page.chk(f'{half_up((min(ratios) - 1) * 100)} to {half_up((max(ratios) - 1) * 100)} percent more postings',
+         '33 to 47 percent more postings')
+ll = ptest(loose['WAND'], loose['MaxScore'])
+print(f'loose bound, WAND against MaxScore: fewer in {ll[1]}, more in {ll[2]}, p = {ll[0]:.3g}')
+page.chk(f'fewer postings than MaxScore in {ll[1]} of the 30 samples and more in {ll[2]} (paired t-test, {pshow(ll[0])})',
+         'fewer postings than MaxScore in 15 of the 30 samples and more in 15 (paired t-test, $p = 0.68$)')
+if SITE:
+    sp = {}
+    for name in ('title', 'known-item', 'topical'):
+        q = sets[name]['pq10']
+        sp[name] = ptest([Fr(w, e) for m, w, e in q], [Fr(m, e) for m, w, e in q])
+        print(f'site, {name}, k = 10, per-query share WAND against MaxScore: fewer {sp[name][1]}, more {sp[name][2]}, '
+              f'p = {sp[name][0]:.3g}')
+    page.chk(f'WAND read more on {sp["topical"][2]} of the {sets["topical"]["n"]} topical queries (paired t-test, '
+             f'{pshow(sp["topical"][0])})', 'WAND read more on 53 of the 60 topical queries (paired t-test, $p < 0.001$)')
+    page.chk(f'title queries ({pshow(sp["title"][0])}) or the known-item queries ({pshow(sp["known-item"][0])})',
+             'title queries ($p = 0.37$) or the known-item queries ($p = 0.77$)')
+    page.chk(f'({half_up(Fr(sets["title"]["docs"], sets["title"]["n"]))} for the title queries, '
+             f'{half_up(Fr(sets["known-item"]["docs"], sets["known-item"]["n"]))} for the known-item queries and '
+             f'{half_up(Fr(sets["topical"]["docs"], sets["topical"]["n"]))} for the topical ones)',
+             '(398 for the title queries, 621 for the known-item queries and 633 for the topical ones)')
+
+# Cross-page checks (appended; one line of output): Block-Max Indexes quotes this script's medians for the same
+# 1,500 queries
+xbm = Page('block-max-indexes')
+wmed = [half_up(median_iqr(shares['WAND', k])[0] * 100, 1) for k in KS]
+xbm.chk(', '.join(wmed[:-1]) + ' and ' + wmed[-1], '2.1, 9.7, 28.8 and 72.8')
+xbm.need('the WAND median that [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore and WAND]] '
+         'reports for the same $k$ on the same queries (2.1, 9.7, 28.8 and 72.8 percent)')
+xbm.need(f"| MaxScore | {miq(shares['MaxScore', 10])} |")
+xbm.need(f"| WAND | {miq(shares['WAND', 10])} |")
+if SITE:
+    xbm.chk(str(S['N']), '679')
+    xbm.need('the fixed set of 679 pages that [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore '
+             'and WAND]] describes')
+Q.cross_done(xbm)
 
 page.done()
