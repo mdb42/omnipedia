@@ -301,8 +301,8 @@ for k, v in var.items():
     print(f'    R@100 diff {p100["diff"]:+.4f} p {p100["p"]:.4f}')
     print(f'{k:42s} nDCG@10 {mean(M[k]):.4f} R@100 {mean(M[k], "r100"):.4f}  vs full: {p["diff"]:+.4f} p {p["p"]:.4f}')
 
-# ---- MaxSim on vectors never trained for it: the unit 1 encoder's token vectors ---------------------------
-show('MaxSim over the unit 1 encoder (all-MiniLM-L6-v2) token vectors')
+# ---- MaxSim on vectors never trained for it: the pair-trained MiniLM bi-encoder's token vectors ------------
+show('MaxSim over the pair-trained MiniLM (all-MiniLM-L6-v2) token vectors')
 cache = LM.CACHE / 'neural-ranking' / 'minilm-token-vectors.npz'
 texts = LM._cran_texts()
 if not cache.exists():
@@ -542,6 +542,31 @@ assert avgA == Fr(32, 25) and avgA == 2 * dot(((q1[0] + q2[0]) / 2, (q1[1] + q2[
 chk(float(Fr(88, 100)) / math.sqrt(0.8), '0.984')
 assert 32 * 10000 * 60 * 128 == 2_457_600_000 and 10000 * 60 * 128 * 2 == 153_600_000 and 10000 * 768 * 2 == 15_360_000
 assert dot(q1, A[1]) + dot(q2, A[0]) == Fr(24, 25)
+# ---- added in the fix round (no output): values on the page that the checks above did not cover -----------
+p = res['ColBERTv2_vs_BM25_ndcg10']; chk(p['lo'], '-0.024'); chk(p['hi'], '0.021')
+p = res['ColBERTv2_vs_dense_ndcg10']; chk(p['lo'], '-0.041'); chk(p['hi'], '0.011')
+_full = res['main']['ColBERTv2']['ndcg10']
+_n0, _n2 = res['compression_raw'][0]['ndcg10'], res['compression_raw'][2]['ndcg10']
+assert len(_n0) == len(_n2) == 30
+assert all(x < _full for x in _n0); chk(max(_n0), '0.353')
+chk(min(_n2), '0.361'); chk(max(_n2), '0.372')
+assert sum(1 for x in _n2 if x > _full) == 20 and sum(1 for x in _n2 if x < _full) == 10
+_t658 = dict(res['q185_658']['mask_targets'])
+assert _t658.get('review') == 2 and 'review' not in QT[i185]
+_t856 = dict(res['q185_856']['mask_targets'])
+assert sum(_t856.values()) == 23 and set(_t856) <= {'experimental', 'studies', 'panel', 'flutter'}
+# worked problems 1 to 4: the remaining values, exact or from exact values
+chk(math.sqrt(0.8), '0.894')
+qbar, Abar = ((q1[0] + q2[0]) / 2, (q1[1] + q2[1]) / 2), ((A[0][0] + A[1][0]) / 2, (A[0][1] + A[1][1]) / 2)
+assert dot(qbar, Abar) / dot(qbar, qbar) == Fr(4, 5)                    # cos(q bar, A bar) = 0.8 (equal lengths)
+assert dot(qbar, Abar) == Fr(16, 25)                                     # 0.64 in problem 3
+avgB = dot(q1, Bv[0]) + dot(q2, Bv[0])
+assert avgB == Fr(44, 25) and 2 * dot(qbar, Bv[0]) == Fr(44, 25)         # 1.76 for B in problem 3
+assert 10000 * 768 == 7_680_000 and 2_457_600_000 // 7_680_000 == 320 and 60 * 128 // 768 == 10
+assert SA - (dot(q1, A[1]) + dot(q2, A[0])) == Fr(4, 5)                  # problem 4: short by 0.8
+chk(res['wp5']['old'] - res['wp5']['new'], '0.263'); assert 45 <= res['wp5']['bound'] / (res['wp5']['old'] - res['wp5']['new']) <= 55
+for _s in ('0.894', '7{,}680{,}000', '320', '1.28', '0.64', '0.8.', 'review'):
+    chk.text(_s, 'worked problems and query 185')
 chk.done(SLUG)
 
 DATA.mkdir(exist_ok=True)

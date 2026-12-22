@@ -1,14 +1,19 @@
 # Neural ranking and hybrid retrieval experiments
 
-Scripts behind the numbers in the library unit Neural Ranking and Hybrid Retrieval
-(`neural-ranking-and-hybrid-retrieval`). Local only; `tools/` is not deployed.
+Scripts behind the numbers in the part Neural Ranking and Hybrid Retrieval (`neural-ranking-and-hybrid-retrieval`)
+and its six pages: Cross-Encoder Re-ranking, Multi-Stage Ranking, Late Interaction and ColBERT, Learned Sparse
+Retrieval, Hybrid Retrieval and Result Diversification, one script each. Local only; `tools/` is not deployed.
 
-The unit reuses unit 1's bi-encoder and data (`tools/experiments/dense/encode.py`: the pinned
-`sentence-transformers/all-MiniLM-L6-v2`, Cranfield, and this site's 11,264 passages from the snapshot at
-commit 643484d) and adds one pinned cross-encoder, in `xenc.py`:
+The scripts reuse the bi-encoder and data of the part Text Embeddings and Dense Retrieval
+(`tools/experiments/dense/encode.py`: the pinned `sentence-transformers/all-MiniLM-L6-v2`, Cranfield, and this site's
+11,264 passages from the snapshot at commit 643484d) and add one pinned cross-encoder, in `xenc.py`:
 `cross-encoder/ms-marco-MiniLM-L6-v2` at revision `233902d25c440f23af6f7d6e94d2946bac0bee0a`
-(weights SHA-256 `821d1aa6...aeb0ae`), the checkpoint unit 1 used as its distillation teacher. Weights,
-vectors and cross-encoder scores are cached in `<system temp>/dense-retrieval-cache/` and never committed.
+(weights SHA-256 `821d1aa6...aeb0ae`), the checkpoint that Hard Negatives and Distillation used as its teacher.
+Weights, vectors and cross-encoder scores are cached in `<system temp>/dense-retrieval-cache/` and never committed.
+
+Each page script asserts every number it computes against its own page. A number that one page quotes from another
+page's results is asserted by the script that computes it, against the quoting page (the line "cross-page checks
+passed: N" before the final summary).
 
 Scripts need the repository environment (PyTorch CPU, sentence-transformers, ir_datasets):
 `c:\Dropbox\omniverse-web\.venv\Scripts\python.exe`. Run them from this directory.
@@ -36,8 +41,6 @@ Scripts need the repository environment (PyTorch CPU, sentence-transformers, ir_
                                                     # pages for a five-passage context, the page-cap rule; writes
                                                     # data/result-diversification.json; about 30 s (warm cache)
     python ../../figures/multi-stage-ranking.py     # (system Python, matplotlib) figure ceilings.svg from the JSON above
-
-Add one line per script below.
 
     python lsr_models.py                            # (module; run it to download and cache) two more pinned models:
                                                     # colbert-ir/colbertv2.0 at c1e84128e85ef755c096a95bdb06b47793b13acf

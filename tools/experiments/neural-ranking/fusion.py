@@ -13,7 +13,7 @@ For one query, every document's fused score is a straight line in alpha. Two fac
     candidates(l, s, k)          -> indices of the documents that can reach the top k
     steps(l, s, ids, metric, k)  -> (breakpoints b_1 < ... < b_m, values v_0..v_m): metric of the top-k list on
                                     (0, b_1), (b_1, b_2), ..., (b_m, 1); ties in score broken by document number,
-                                    as everywhere in the unit
+                                    as in every script of the part
     mean_step(list of steps)     -> (breakpoints, mean values): the mean over queries as a step function
     value_at(step, alpha)        -> the step function's value at alpha (alpha not a breakpoint)
 """

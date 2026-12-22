@@ -683,4 +683,16 @@ chk((1 - 5e-5) ** 31, '0.99845')
 (HERE / 'data').mkdir(exist_ok=True)
 (HERE / 'data' / 'hard-negatives.json').write_text(json.dumps(OUT, indent=1, sort_keys=True, default=str) + '\n', encoding='utf-8')
 print(f'\nwrote data/hard-negatives.json; {time.perf_counter() - T0:.0f} s')
+# ---- cross-page checks: numbers computed here that pages of Neural Ranking and Hybrid Retrieval print ---------
+# (one new output line before the summary; the page writes a true minus sign)
+def _cross(slug, strings):
+    text = (siteruns.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_n = _cross('cross-encoder-reranking',
+             [f"a median score of {half_up(float(np.median(ts[kinds == 'pos'])), 2).replace('-', '−')}, below zero"])
+print(f'cross-page checks passed: {_n}')
 chk.done(SLUG)

@@ -189,7 +189,7 @@ t = nr.paired_t(interp[Fr(0)], interp[best_a])
 t['p_rand'] = nr.randtest(interp[Fr(0)], interp[best_a])
 R['t_interp_best'] = t
 print('best alpha', best_a, t)
-# on the dev / test split of the unit (choose alpha on development queries, report on test)
+# on the development / test split of Comparing Ranking Models (choose alpha on development queries, report on test)
 dev, test = nr.siteruns.cran_split()
 ix = {q: i for i, q in enumerate(qids)}
 a_dev = max(alphas, key=lambda a: nr.fmean(interp[a][ix[q]] for q in dev))
@@ -433,6 +433,33 @@ assert R['p3_duo'] == {10: 1090, 20: 1380, 30: 1870, 40: 2560, 50: 3450}
 assert R['p4_small'] == (6, [3, 4, 0, 1, 2, 5], [0, 1, 3, 4, 2, 5])
 assert R['q185_10'][0] == Fr(6, 9) or abs(R['q185_10'][0] - 6 / 9) < 1e-12
 assert all(R[f'dense_{n}_ce'] > R[f'bm25_{n}_ce'] for n in DEPTHS)
+# Added in the fix round (append only): values the page states that were printed or derived but not checked.
+ratio_100 = R['bm25_100_ce'] / R['bm25_100_oracle']
+assert ratio_100 < 0.5, ratio_100                     # closing: 'less than half of the oracle at depth 100'
+assert 1 / ratio_100 > 2                              # body: 'more than twice what this one reached'
+assert R['p3_duo'][50] - 1000 == 2450 and Fr(R['p3_duo'][50] - 1000, 1000) == Fr(245, 100)   # Problem 3: 245 percent
+assert R['p3_duo'][50] / 1000 > 3                     # duoBERT: total 'more than three times' monoBERT's 1,000
+i185 = qids.index('185')
+p1_terms = [1 / math.log2(r) for r in (8, 9, 10)]     # Problem 2: the three gain-1 terms of the ideal DCG
+print('fix round: oracle share at depth 100', ratio_100, '; duoBERT k1=50 increase', (R['p3_duo'][50] - 1000) / 1000,
+      '; P1 recall@5 ceiling', 5 / 9, '; P2 ideal terms', p1_terms, '; q185 BM25 nDCG@10', per[('bm25', 10)]['base'][i185])
+CHECKS += [
+    (Fr(6, 9), '0.667', 'P1 recall@10'), (Fr(5, 9), '0.556', 'P1 recall@5 ceiling'),
+    (p1_terms[0], '0.333', 'P2'), (p1_terms[1], '0.315', 'P2'), (p1_terms[2], '0.301', 'P2'),
+    (100 * Fr(R['p3_duo'][50] - 1000, 1000), '245', 'P3 percent'),
+    (per[('bm25', 10)]['base'][i185], '0.807', 'q185 BM25 nDCG@10'),
+]
+assert abs(math.fsum(p1_terms) - (R['p2_idcg'] - R['p2_dcg'])) < 1e-12   # ideal = oracle's six terms + these three
 for value, shown, what in CHECKS:
     chk(value, shown, what)
+# ---- cross-page checks (appended; one new output line): numbers computed here that another page prints ------
+def _cross(slug, strings):
+    text = (nr.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_n = _cross('cross-encoder-reranking', [f"({nr.half_up(R['site_10_3'])} against {nr.half_up(R['site_10_None'])})"])
+print(f'cross-page checks passed: {_n}')
 chk.done(SLUG)

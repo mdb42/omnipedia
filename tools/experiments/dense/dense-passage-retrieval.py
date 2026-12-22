@@ -702,4 +702,10 @@ _n += _cross('evaluating-embedding-models', [
     f'Their graded judgments, {len(by_pair):,} query-page pairs',
     f'For {n_one:,} pairs the grade is a model judge',
     f"On those {n_three:,} the judge's grade"])
+# pages of Neural Ranking and Hybrid Retrieval (added December 2026; one new output line)
+_kn = [R.half_up(mean([x['rr'] for x in kn[name]]), 3) for name in ('BM25F', 'dense', 'RRF')]
+_m = _cross('cross-encoder-reranking', [f"{len(pages):,} pages, cut by the warehouse's chunker into {len(passages):,} passages",
+                                        f'of the {total:,} relevant query-abstract pairs, all but {zero:,} share'])
+_m += _cross('hybrid-retrieval', [f'[[dense-passage-retrieval|Dense Passage Retrieval]] ({_kn[0]}, {_kn[1]} and {_kn[2]})'])
+print(f'cross-page checks, pages of Neural Ranking and Hybrid Retrieval: {_m}')
 print(f'cross-page checks passed: {_n}')

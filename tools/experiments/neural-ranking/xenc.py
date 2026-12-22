@@ -1,8 +1,8 @@
-"""Shared cross-encoder module of the Neural Ranking and Hybrid Retrieval unit.
+"""Shared cross-encoder module of the experiments for the part Neural Ranking and Hybrid Retrieval.
 
 One small pretrained cross-encoder, pinned by name, revision and weights hash, run on the CPU. It is the
-same checkpoint that unit 1 used as a distillation teacher (hard-negatives-and-distillation.py), so the
-two units agree on what "the cross-encoder" is:
+same checkpoint that the part Text Embeddings and Dense Retrieval used as a distillation teacher
+(tools/experiments/dense/hard-negatives-and-distillation.py), so the two parts agree on what "the cross-encoder" is:
 
     MODEL      cross-encoder/ms-marco-MiniLM-L6-v2
     REVISION   233902d25c440f23af6f7d6e94d2946bac0bee0a
@@ -22,12 +22,12 @@ sentence-transformers, ir_datasets). Run any script from its own folder or put t
 Scores are the raw logit of the classification head (the model's default activation is the identity);
 sigma(score) = 1 / (1 + exp(-score)) reads it as a probability of relevance. Texts longer than 512 word
 pieces are truncated from the end of the passage (the tokenizer's 'longest_first' rule takes tokens from
-the longer of the two texts, which is the passage for every pair in this unit).
+the longer of the two texts, which is the passage for every pair in these experiments).
 
 Cache. <system temp>/dense-retrieval-cache/xenc/scores-<rev12>.sqlite, one row per (max_len, query,
 passage), keyed by a SHA-256 of the three. The first computation of a pair is kept, so later runs read the
 same float even though batching with padding can move a logit in the sixth decimal. Safe for two processes
-at once (SQLite with a busy timeout). The model files are unit 1's cache (encode.CACHE / 'models').
+at once (SQLite with a busy timeout). The model files are in the cache of tools/experiments/dense (encode.CACHE / 'models').
 Downloads send no token and no identifying header (token=False, telemetry off).
 """
 import hashlib
@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 DENSE = HERE.parent / 'dense'
 if str(DENSE) not in sys.path:
     sys.path.insert(0, str(DENSE))
-import encode  # noqa: E402  (unit 1's module: cache folder, Cranfield and site texts)
+import encode  # noqa: E402  (tools/experiments/dense/encode.py: cache folder, Cranfield and site texts)
 
 MODEL = 'cross-encoder/ms-marco-MiniLM-L6-v2'
 REVISION = '233902d25c440f23af6f7d6e94d2946bac0bee0a'

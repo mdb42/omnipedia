@@ -1,5 +1,5 @@
 """Two pinned pretrained models for the articles late-interaction-and-colbert and learned-sparse-retrieval, with
-cached encodings of Cranfield. Written for the unit Neural Ranking and Hybrid Retrieval (writer 2).
+cached encodings of Cranfield (part Neural Ranking and Hybrid Retrieval).
 
     COLBERT   colbert-ir/colbertv2.0 at c1e84128e85ef755c096a95bdb06b47793b13acf
               model.safetensors SHA-256 3f58890b...9017 (MIT licence, model card). BERT-base, a bias-free linear
@@ -25,7 +25,7 @@ log-saturated logits over the real tokens) with 256 word pieces, the length the 
 evaluation.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe: PyTorch CPU, transformers,
-huggingface_hub, ir_datasets). Downloads go to <system temp>/dense-retrieval-cache/models (the unit 1 cache) with
+huggingface_hub, ir_datasets). Downloads go to <system temp>/dense-retrieval-cache/models (the cache of tools/experiments/dense) with
 no token and telemetry off; nothing is committed. Torch is limited to 4 threads.
 
     cran_colbert()   -> {'doc_ids', 'docs': list of (n_i x 128) float16 arrays, 'doc_tokens': list of token lists,

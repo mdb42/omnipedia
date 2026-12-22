@@ -217,7 +217,7 @@ for _w in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0):
              "library collection pages' link list items not indexed")(_landing(_w, section='library'))
 
 
-# ---- dense and hybrid (library unit Neural Ranking and Hybrid Retrieval, article hybrid-retrieval) ----------
+# ---- dense and hybrid (part Neural Ranking and Hybrid Retrieval, article hybrid-retrieval) -------------------
 # Need the repository environment with PyTorch and sentence-transformers (.venv); the model and passage vectors
 # are cached in <system temp>/dense-retrieval-cache (see tools/experiments/neural-ranking/sitedense.py). The
 # first run on a new set of pages encodes the passages that changed, which takes minutes.

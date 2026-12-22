@@ -649,4 +649,8 @@ _n = _cross('evaluating-embedding-models', [
 _n += _cross('dense-passage-retrieval', [                              # the judged shares of the topical top tens
     f"So {half_up(100 * OUT['topical']['jl'], 1)}% of BM25F's top-ten results have a judgment",
     f"only {half_up(100 * OUT['topical']['jd'], 1)}% are judged"])
+# pages of Neural Ranking and Hybrid Retrieval (added December 2026; one new output line)
+_m = _cross('cross-encoder-reranking', [f"above BM25 on {wins['BM25+CE']} of {len(BEIR)} collections"])
+_m += _cross('late-interaction-and-colbert', [f"above BM25 on {wins['ColBERT']} of {len(BEIR)} datasets"])
+print(f'cross-page checks, pages of Neural Ranking and Hybrid Retrieval: {_m}')
 print(f'cross-page checks passed: {_n}')

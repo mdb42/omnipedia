@@ -5,18 +5,19 @@ ir_datasets, PyTorch and sentence-transformers (only for the site part and the l
 caches of lsr_models.py). Deterministic except the seeded tests (randomization: 20,000 sign flips, seed 1;
 bootstrap: 10,000 resamples, seed 20261113).
 
-Cranfield part. BM25 (k1 1.2, b 0.75, the course analyzer) and the unit 1 dense retriever (all-MiniLM-L6-v2 at
-1110a243..., cosine over all 1,400 abstracts). Both rankers score every abstract (BM25 gives 0 to an abstract with
+Cranfield part. BM25 (k1 1.2, b 0.75, the Cranfield analyzer of tools/experiments/cranfield) and the pair-trained dense
+retriever of dense-passage-retrieval (all-MiniLM-L6-v2 at 1110a243..., cosine over all 1,400 abstracts). Both rankers score every abstract (BM25 gives 0 to an abstract with
 no query term, which is its true score), so the fusions are computed over the whole collection with no missing
 scores. Convex combination f = alpha * s_dense + (1 - alpha) * s_lex after per-query normalization (min-max or
 z-score over the 1,400 abstracts, or none), analysed exactly with fusion.py: per-query step functions of nDCG@10
 in alpha, the exact per-query oracle, the exact best alpha of a query set, and two-fold cross-validation on the
-unit's development/test split (cranexp: random.Random(7)). RRF (k = 60) and CombSUM/CombMNZ fuse the top-1,000
+development/test split of comparing-ranking-models (cranexp: random.Random(7)). RRF (k = 60) and CombSUM/CombMNZ fuse the top-1,000
 lists, as rank-fusion and dense-passage-retrieval do.
 
-Site part (python hybrid-retrieval.py --site; slow the first time): the CURRENT pages through the ranker registry
-(tools/search/eval/rankers.py: baseline, dense-minilm, hybrid-rrf). Only measurements free of pooling bias are
-made: overlap of result lists, J@10 (share of the top ten that has a judgment), and known-item ranks.
+Site part (python hybrid-retrieval.py --site; slow the first time; hybrid_site.py): the pages of commit 5abda21,
+rebuilt from git, through the ranker registry (tools/search/eval/rankers.py: baseline, dense-minilm, hybrid-rrf):
+the judged topical comparison on the three rankers' pooled top 20s (evaluate.py's measures and bootstrap), known-item
+ranks, J@10 and overlap of result lists.
 
 Writes data/hybrid-retrieval.json. Set DENSE_DRAFT=1 to report mismatches with the page instead of stopping.
 """
@@ -388,6 +389,44 @@ res['per_query'] = {'BM25': col('BM25'), 'dense': col('dense'), 'RRF': col('RRF'
 if '--site' in sys.argv:
     exec((HERE / 'hybrid_site.py').read_text(encoding='utf-8'))
 
+# ---- fix-round checks (appended; earlier output lines unchanged) -----------------------------------------
+show('page checks (fix round)')
+p = res['cv_vs_rrf']
+chk(p['lo'], '-0.013', 'CV min-max minus RRF, lower'); chk(p['hi'], '0.006', 'CV min-max minus RRF, upper')
+p = res['rrf_vs_dense']
+eq(p['wins'], '124'); eq(p['losses'], '68')
+p = res['vsBM25_dense']
+chk(p['diff'], '0.014', 'dense minus BM25'); chk(p['t'], '1.01', 'dense minus BM25, t')
+rrf185 = runs['RRF'][i185][:10]
+assert rrf185 == ['856', '658', '857', '864', '1008', '390', '766', '948', '391', '627']
+b185, d185 = runs['BM25'][i185][:10], runs['dense'][i185][:10]
+shared_nonrel = {d for d in b185 if d in d185 and d not in rel185}
+assert shared_nonrel == {'390', '391', '658', '864'}
+assert [d for d in rrf185 if d not in b185] == ['948', '627'] and not ({'858', '859'} & set(rrf185))
+assert b185.index('864') == 7 and rrf185.index('864') == 3 and b185.index('658') == 6 and rrf185.index('658') == 1
+assert b185.index('858') == 4 and b185.index('859') == 8
+print('CV min-max minus RRF interval', round(res['cv_vs_rrf']['lo'], 4), round(res['cv_vs_rrf']['hi'], 4),
+      '; RRF vs dense +%d -%d' % (res['rrf_vs_dense']['wins'], res['rrf_vs_dense']['losses']),
+      '; query 185 shared nonrelevant', sorted(shared_nonrel, key=int))
+if '--site' in sys.argv:
+    v = res['site']['judged']['hybrid-rrf - baseline nDCG@10 all'][3]
+    assert abs(v - 5 / 10000) < 1e-12
+    chk(v, '0.0005', 'share of resamples with hybrid minus baseline not positive')
+    print('hybrid-rrf minus baseline, nDCG@10 all: share of resamples not positive', v)
+
+# ---- cross-page checks (appended; one new output line): numbers computed here that another page prints ------
+def _cross(slug, strings):
+    text = (N.SR.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_b185, _d185 = (N.SR.ndcg_cran(runs[k][i185], judged[i185]) for k in ('BM25', 'dense'))
+_n = _cross('cross-encoder-reranking', ['its reciprocal rank fusion of BM25 and the bi-encoder reached an nDCG@10 of '
+                                        f"{N.half_up(res['cran_fixed']['RRF']['ndcg10'])}"])
+_n += _cross('late-interaction-and-colbert', [f'against {N.half_up(_b185)} for BM25 and {N.half_up(_d185)} for the dense retriever'])
+print(f'cross-page checks passed: {_n}')
 chk.done(SLUG)
 DATA.mkdir(exist_ok=True)
 if OUT.exists() and '--site' not in sys.argv:
