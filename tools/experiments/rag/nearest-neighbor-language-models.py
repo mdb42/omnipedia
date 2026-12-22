@@ -41,6 +41,9 @@ LAMS = [Fraction(i, 20) for i in range(0, 20)]          # 0, 0.05, ..., 0.95
 KS = (1, 4, 16, 64, 256, 1024)
 TEMPS = (Fraction(1, 4), Fraction(1, 2), 1, 2, 4, 8, 16)
 OUT = HERE / 'data' / 'nearest-neighbor-language-models.json'
+# per-seed results that are checked on the page but not written to the JSON (so the JSON stays unchanged):
+# whether every setting tried beats the model alone, and the split-half choice of the weight
+EXTRA = {}
 SLUG = 'nearest-neighbor-language-models'
 
 
@@ -211,12 +214,16 @@ def main():
             ent = -(w * np.log(np.where(w > 0, w, 1))).sum(1)
             row[f'eff_T{T}'] = float(np.median(np.exp(ent)))
         curves, best = {}, {}
+        extra = EXTRA.setdefault(str(s), {'settings': 0, 'all_below': True, 'all_lam_pos': True})
         for f in FRACTIONS:
             for k in KS:
                 for T in TEMPS:
                     pk = p_knn(r[f'D{f}'], r[f'M{f}'], k, T)
                     c = [nll(lp, pk, lam) for lam in LAMS]
                     curves[f'{f}|{k}|{T}'] = c
+                    extra['settings'] += 1
+                    extra['all_below'] &= min(c) < c[0]
+                    extra['all_lam_pos'] &= int(np.argmin(c)) > 0
                     if f == 1.0 and k == KMAX and T == 1:
                         a, b = pk, np.exp(lp.astype(np.float64))
                         row['mean_ratio'] = math.fsum((a / b).tolist()) / len(a)
@@ -224,6 +231,16 @@ def main():
                         j = int(np.argmin(c))
                         lam = float(LAMS[j])
                         mix = -np.log(lam * a + (1 - lam) * b)
+                        # split-half choice of the weight: chosen on the even-numbered evaluation positions and
+                        # scored on the odd-numbered, and the reverse; pooled over both halves
+                        Lm = np.array([-np.log(float(l) * a + (1 - float(l)) * b) for l in LAMS])
+                        idx = np.arange(Lm.shape[1])
+                        held = 0.0
+                        for tr_, te_ in ((idx % 2 == 0, idx % 2 == 1), (idx % 2 == 1, idx % 2 == 0)):
+                            jj_ = int(np.argmin(Lm[:, tr_].mean(1)))
+                            held += math.fsum(Lm[jj_, te_].tolist())
+                        extra['split_half_ppl'] = math.exp(held / Lm.shape[1])
+                        extra['in_sample_ppl'] = math.exp(min(c))
                         row['by_class'] = {name: [-math.fsum(lp[m].tolist()) / m.sum(),
                                                   math.fsum(mix[m].tolist()) / m.sum()]
                                            for name, m in (('speaker', speaker), ('other', ~speaker),
@@ -356,7 +373,69 @@ def page(res, r0, text_tr, text_va):
     assert text_va[91132:91138] == 'PROSPE' and 'PROSPERO' not in text_tr
     assert p_knn(r0['D1.0'], r0['M1.0'], KMAX, 1)[j3] == 0
     worked(chk)
+    extra_checks(chk, S, seeds, r0, text_tr)
     chk.done(SLUG)
+
+
+def extra_checks(chk, S, seeds, r0, text_tr):
+    """Paired tests over the seeds, the split-half choice of the weight, every setting against the model alone,
+    and the nearest neighbor of the Pad example (added after the first version of the page)."""
+    from scipy import stats
+
+    def best(key):
+        return [math.exp(min(S[s]['curves'][key])) for s in seeds]
+
+    def paired(a, b):
+        d = [y - x for x, y in zip(a, b)]
+        n = len(d)
+        m = math.fsum(d) / n
+        sd = math.sqrt(math.fsum((x - m) ** 2 for x in d) / (n - 1))
+        t = m / (sd / math.sqrt(n))
+        return m, t, 2 * stats.t.sf(abs(t), n - 1), sum(x < 0 for x in d), sum(x > 0 for x in d)
+
+    # T = 1/2 against T = 1 (k = 1,024, full datastore)
+    m, t, p, lower, higher = paired(best('1.0|1024|1'), best('1.0|1024|1/2'))
+    print(f'T=1/2 vs T=1: mean difference {m:.5f}, t {t:.3f}, p {p:.3g}, T=1/2 lower for {lower} seeds, higher for {higher}')
+    assert lower == 26 and higher == 4 and p < 0.001
+    chk(-m, '0.040', 'T=1/2 mean gain')
+    chk.text('26 of the 30 seeds')
+    chk.text('$p < 0.001$')
+    # k = 256 against k = 1,024 (T = 1)
+    m, t, p, lower, higher = paired(best('1.0|1024|1'), best('1.0|256|1'))
+    print(f'k=256 vs k=1024: mean difference {m:.5f}, t {t:.3f}, p {p:.4f}, 1,024 lower for {higher} seeds, higher for {lower}')
+    assert higher == 17 and lower == 13
+    chk.text('17 of the 30 seeds')
+    chk(p, '0.09', 'k=256 vs 1,024 p')
+    # the split-half choice of the weight
+    sh = [EXTRA[s]['split_half_ppl'] for s in seeds]
+    ins = [EXTRA[s]['in_sample_ppl'] for s in seeds]
+    inc = [x - y for x, y in zip(sh, ins)]
+    print(f'split-half weight: median perplexity {np.median(sh):.4f} (in-sample {np.median(ins):.4f}), '
+          f'largest increase {max(inc):.5f}, smallest {min(inc):.5f}')
+    chk(float(np.median(sh)), '6.38', 'split-half median')
+    assert max(inc) < 0.007 and min(inc) > -1e-9
+    chk.text('as much as 0.007')
+    # every setting tried, every seed: below the model alone, with a positive best weight
+    n_set = {EXTRA[s]['settings'] for s in seeds}
+    assert n_set == {len(FRACTIONS) * len(KS) * len(TEMPS)} == {126}
+    assert all(EXTRA[s]['all_below'] and EXTRA[s]['all_lam_pos'] for s in seeds)
+    print(f'every one of the 126 settings tried is below the model alone, with a positive best weight, for all {len(seeds)} seeds')
+    chk.text('at every setting tried')
+    chk.text('at every setting in the tables below')
+    # the Pad example (seed 0, position 44165): the nearest training context and the gap to the next
+    j2 = int(np.nonzero(r0['pos'] == 44165)[0][0])
+    i0 = int(r0['I1.0'][j2][0])
+    assert text_tr[i0 - 14:i0 + 1] == 'To see fair Pad' and text_tr[i0 + 1] == 'u'
+    d1, d2 = float(r0['D1.0'][j2][0]), float(r0['D1.0'][j2][1])
+    print(f'Pad: nearest {d1:.3f} ({text_tr[i0 - 14:i0 + 1]!r} -> {text_tr[i0 + 1]!r}), next {d2:.3f}')
+    assert d2 - d1 >= 5
+    chk(d1, '1.826', 'Pad nearest')
+    chk(d2, '7.461', 'Pad second')
+    # the figure: each median curve (10%, 30%, all of the training text; k = 1,024, T = 1) has one minimum
+    for f in ('0.1', '0.3', '1.0'):
+        med = np.median([S[s]['curves'][f'{f}|1024|1'] for s in seeds], axis=0)
+        sg = np.sign(np.diff(med))
+        assert (np.diff(sg) != 0).sum() == 1 and sg[0] < 0, f
 
 
 def report(res, r0, text_tr, text_va):
