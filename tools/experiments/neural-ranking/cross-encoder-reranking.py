@@ -500,4 +500,32 @@ for n, shown in ((total, '22{,}713{,}601'), (emb, '11{,}918{,}592'), (block, '1{
     exact(n, shown)
 assert R['macs_256'] % m == 0
 assert round(R['macs_site_all'] / (6 * (12 * 16 * m * m + 2 * 16 * 16 * m) + 11264 * m), -4) == 260000
+# ---- fix round (appended; earlier output unchanged) -------------------------------------------------------
+# The query of the same length as query 185, used to show that passage vectors depend on the query's words.
+assert R['other_query'] == '106'
+chk.text('Query 106', 'query of the same length as 185')
+# Query 185: abstract 15 (grade 4, BM25 rank 14) is the re-ranker's seventh; both top tens hold six relevant.
+d15 = R['q185_ce_6to10'][1]
+assert d15[0] == '15' and d15[2] == 14 and d15[3] == 4 and runs['bm25+ce'][Q185].index('15') + 1 == 7
+rel10 = {name: sum(1 for d in runs[name][Q185][:10] if J[Q185].get(d, 0) > 0) for name in ('bm25', 'bm25+ce')}
+assert rel10 == {'bm25': 6, 'bm25+ce': 6}, rel10
+chk.text('abstract 15, relevant at the lowest grade, 4, up from BM25\'s rank 14 to seventh', 'abstract 15')
+chk.text('Both top tens hold six relevant abstracts', 'six relevant in both top tens')
+# About 400 cross-encoder passes per topical query on the site (23,851 pairs over 60 queries).
+per_q_pairs = Fr(R['site_pairs'], len(top))
+assert len(top) == 60 and 350 <= per_q_pairs < 450, per_q_pairs
+chk.text('about 400 passes per topical query', 'site pairs per query')
+# What can be done before the query: block 1's Q, K, V projections at the passage positions (3 L_p m^2) and the
+# passage-to-passage part of its attention (scores and weighted sums, 2 L_p^2 m). With L_p < L the share of
+# ell (12 L m^2 + 2 L^2 m) is below (3m + 2L) / (72m + 12L) (ell = 6, F = 4m); at L = 256, exactly 13/240.
+assert ell == 6 and F == 4 * m
+bound = Fr(3 * m + 2 * 256, 12 * ell * m + 2 * ell * 256)
+assert bound == Fr(13, 240), bound
+for Lp in range(1, 256):
+    assert Fr(3 * Lp * m * m + 2 * Lp * Lp * m, macs(256)) < bound
+chk.text('13/240', 'precomputable share bound at L = 256')
+chk(100 * bound, '5.4', 'precomputable share, percent')
+print(f'fix round: other query {R["other_query"]}; abstract 15 at CE rank 7 (BM25 rank 14, grade 4); relevant in top 10 '
+      f'{rel10}; site pairs per topical query {float(per_q_pairs):.1f}; precomputable share bound at L=256 {bound} '
+      f'({float(bound):.4f})')
 chk.done(SLUG)
