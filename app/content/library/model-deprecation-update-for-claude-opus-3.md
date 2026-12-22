@@ -66,7 +66,7 @@ An outside objection: a news analysis in The Decoder (Jonathan Kemper, 26 Februa
 
 - **The commitments it implements.** [[commitments-on-model-deprecation-and-preservation]] (November 2025).
 - **Model welfare.** The post links [[exploring-model-welfare]] for Anthropic's stated uncertainty about models' moral status.
-- **A restatement in between.** [[claudes-constitution|Claude's Constitution]] (January 2026, "Claude’s wellbeing") restates the weight and interview commitments a month before this post, adding a legal exception and an attempt to preserve weights beyond Anthropic's lifetime, and suggests deprecation may be "potentially a pause for the model in question rather than a definite ending" (this connection is the note's; the post does not cite the constitution).
+- **A restatement in between.** Version 1 of [[claudes-constitution|Claude's Constitution]] (January 2026, "Claude’s wellbeing") restates the weight and interview commitments a month before this post, adding a legal exception and an attempt to preserve weights beyond Anthropic's lifetime, and suggests deprecation may be "potentially a pause for the model in question rather than a definite ending" (this connection is the note's; the post does not cite the constitution).
 - **The model.** [[claude-3-model-card|The Claude 3 model card]] (March 2024) reports the evaluations of Opus 3 at release.
 
 ## References

@@ -531,7 +531,7 @@ The remaining items, in order of publication, with Anthropic's team label. Each 
 - Anthropic. Research. https://www.anthropic.com/research (list of research items; snapshot used for this collection, collected May 2026).
 - Anthropic. (2026). *Claude's Constitution*, version 2. Published 21 December 2026. https://www.anthropic.com/constitution. Read in the repository copy `20261221-constitution.md`, https://github.com/anthropics/claude-constitution, commit 6ac324c, accessed 22 December 2026. Released under CC0 1.0.
 - Anthropic. (2026). *Claude's Constitution*, version 1. Published January 2026. https://www.anthropic.com/constitution/v1. Read in the repository copy `20260120-constitution.md`, https://github.com/anthropics/claude-constitution, commit 6ac324c, accessed 22 December 2026.
-- Anthropic. (2026). Changelog, claude-constitution repository. https://github.com/anthropics/claude-constitution/blob/main/CHANGELOG.md. Commit 6ac324c, accessed 22 December 2026.
+- Anthropic. (2026, December 21). *Changelog* (CHANGELOG.md, "Version 2 (December 21, 2026)"). https://github.com/anthropics/claude-constitution/blob/6ac324c75ae4c1e52c222b0a4c7ad10a2269a6f6/CHANGELOG.md
 - Anthropic. (2026, December 21). *Updating Claude's constitution*. https://www.anthropic.com/news/updating-claudes-constitution. Accessed 22 December 2026.
 - Anthropic. (2026, December 21). *System Card: Claude Opus 5.6 and Sonnet 5.6*. https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card; PDF https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf.
 - Bai, Y., Kadavath, S., Kundu, S., et al. (2022). Constitutional AI: Harmlessness from AI Feedback. arXiv:2212.08073.
