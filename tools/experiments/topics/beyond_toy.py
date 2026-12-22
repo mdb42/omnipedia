@@ -48,7 +48,7 @@ for loss in ("frobenius", "kullback-leibler"):
         print("pLSA log-likelihood of the normalized solution:", round(P.loglik(Pwz, Pzd), 4))
         W_kl, H_kl = W.copy(), H.copy()
     else:
-        err_fro, W_fro = err, W.copy()
+        err_fro, W_fro, H_fro = err, W.copy(), H.copy()
 
 print('\n== Reference pass (Nov 2026)')
 f3 = lambda v: f"{v:.3f}"
@@ -113,4 +113,23 @@ assert f"{C2[4, 1]:.2f}" == "-0.39" and C2.min() < 0
 e2 = np.sqrt((s[2:] ** 2).sum())
 print(f"rank 2: SVD error {e2:.4f}, NMF (squared error) {err_fro:.4f}, difference {err_fro - e2:.4f}")
 assert f3(e2) == "1.668" and f3(err_fro) == "1.736" and f3(err_fro - e2) == "0.068"
+
+# Fix round (21 December 2026): the remaining numbers the article takes from this script
+# KL-NMF normalized into pLSA's form: the log-likelihood -10.549, as the article prints it
+Pwz_kl = W_kl / W_kl.sum(0); Hs_kl = H_kl * W_kl.sum(0)[:, None]; Pzd_kl = Hs_kl / Hs_kl.sum(0)
+assert f3(P.loglik(Pwz_kl, Pzd_kl)) == "-10.549" and f3(P.loglik(pw, pd)) == "-10.549"
+# document weights of d2 and d3, and the column sums of the term factor
+assert [f3(v) for v in H_kl[:, 1]] == ["1.078", "0.000"] and [f3(v) for v in H_kl[:, 2]] == ["0.539", "0.000"]
+assert f3(W_kl[:, 0].sum()) == "1.855" and f"{W_kl[:, 1].sum():.2f}" == "2.56"    # unrounded sums (the second is 2.561...)
+assert f3(sum(r3(v) for v in W_kl[:3, 0])) == "1.855" and f3(sum(r3(v) for v in W_kl[3:, 1])) == "2.562"   # as summed on the page
+# d1's expected counts (2.0 and 1.0) and its mixture (0.667, 0.333)
+assert [f"{v:.1f}" for v in Hs_kl[:, 0]] == ["2.0", "1.0"] and [f3(v) for v in Pzd_kl[:, 0]] == ["0.667", "0.333"]
+assert [f"{v:.1f}" for v in (r3(H_kl[0, 0]) * 1.855, r3(H_kl[1, 0]) * 2.562)] == ["2.0", "1.0"]
+# squared error: d1's fitted voyage comes mostly through the sea component (0.514 against 0.259)
+v_sea, v_travel = W_fro[v_i, 0] * H_fro[0, 0], W_fro[v_i, 1] * H_fro[1, 0]
+assert f3(v_sea) == "0.514" and f3(v_travel) == "0.259" and v_sea > v_travel
+# Problem 1's intermediate columns: the document term and the topic term of 'voyage' for every document
+doc_v = [C[v_i, d] / C[:, d].sum() for d in range(6)]; top_v = [float(pw[v_i] @ pd[:, d]) for d in range(6)]
+assert [f3(v) for v in doc_v] == ["0.333", "0.000", "0.000", "0.500", "1.000", "0.000"]
+assert [f3(v) for v in top_v] == ["0.200", "0.000", "0.000", "0.600", "0.600", "0.600"]
 print("all reference-pass checks passed")
