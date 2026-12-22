@@ -1,4 +1,4 @@
-"""Figures for the Latent Dirichlet Allocation article (/wiki/latent-dirichlet-allocation).
+"""Figures for /library/latent-dirichlet-allocation.
 
 Run with the system python:  python tools/figures/latent-dirichlet-allocation.py [png_dir]
 plate.svg is a diagram. dirichlet-simplex.svg draws seeded Dirichlet samples. gibbs-trace.svg

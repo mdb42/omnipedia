@@ -1,4 +1,4 @@
-"""Probabilistic latent semantic analysis by EM on the five-term example of the LSI article. Requires numpy."""
+"""Probabilistic latent semantic analysis by EM on the six documents of the library page what-is-topic-modeling. Requires numpy."""
 import numpy as np
 
 terms = ["ship", "boat", "ocean", "voyage", "trip"]
@@ -65,3 +65,36 @@ assert f"{p_mix:.4f}" == "0.0142" and p_sea == 0 and p_tra == 0 and abs(p_mix - 
 post_ship = (2 / 3 * 0.4) / (2 / 3 * 0.4 + 1 / 3 * 0); post_voy = (1 / 3 * 0.6) / (2 / 3 * 0 + 1 / 3 * 0.6)
 assert post_ship == 1 and post_voy == 1
 print("all reference-pass checks passed")
+
+# == Asserts (21 December 2026) for What Is Topic Modeling: the co-occurrences in the six documents, the 20 starts,
+# and Problem 4 under the second-best fit, all from the runs above. Silent.
+D_ = (C > 0).astype(int); both = lambda u, v: [d + 1 for d in range(N) if D_[terms.index(u), d] and D_[terms.index(v), d]]
+assert both("ship", "boat") == [] and both("ship", "ocean") == [1] and both("ship", "voyage") == [1]
+assert both("boat", "ocean") == [2] and [d + 1 for d in range(N) if D_[2, d]] == [1, 2]
+# rerun the same 20 starts (same seeds, same updates) and keep each one's fit
+fits = []
+for s_ in range(20):
+    r_ = np.random.default_rng(s_)
+    a_ = r_.random((M, K)); a_ /= a_.sum(0)
+    b_ = r_.random((K, N)); b_ /= b_.sum(0)
+    for it in range(500):
+        j_ = a_[:, :, None] * b_[None, :, :]; dn = j_.sum(1, keepdims=True)
+        q_ = np.divide(j_, dn, out=np.zeros_like(j_), where=dn > 0); wt_ = C[:, None, :] * q_
+        a_ = wt_.sum(2); a_ /= a_.sum(0); b_ = wt_.sum(0); b_ /= b_.sum(0)
+    o_ = np.argsort(-a_[0]); fits.append((round(float((C * np.log(a_ @ b_ + 1e-300)).sum()), 2), a_[:, o_], b_[o_]))
+assert [f[0] for f in fits] == lls
+# six of the 20 starts reached the sea/travel fit (log-likelihood -10.55), two the second-best fit (-11.37)
+sea_travel = [f for f in fits if np.allclose(f[1], np.stack([sea, travel], 1), atol=1e-6)]
+assert len(sea_travel) == 6 == lls.count(-10.55) and all(f[0] == -10.55 for f in sea_travel)
+second = [f for f in fits if f[0] == -11.37]
+assert len(second) == 2
+for _, a_, b_ in second:
+    # topics: ship 2/7, voyage 3/7, trip 2/7 and boat 1/3, ocean 2/3; d1 two-thirds in the first, d2 in the second,
+    # d3 to d6 in the first
+    assert np.allclose(a_.T, [[2 / 7, 0, 0, 3 / 7, 2 / 7], [0, 1 / 3, 2 / 3, 0, 0]], atol=1e-6)
+    assert np.allclose(b_[0], [2 / 3, 0, 1, 1, 1, 1], atol=1e-6)
+    P2 = a_ @ b_
+    # Problem 4: P(boat|d) = 1/9, 1/3, 0, 0, 0, 0 (0.111, 0.333) and P(voyage|d3) = 3/7; d1 two-thirds travel
+    assert [f3(v) for v in P2[1]] == ["0.111", "0.333", "0.000", "0.000", "0.000", "0.000"]
+    assert np.allclose(P2[1], [1 / 9, 1 / 3, 0, 0, 0, 0], atol=1e-6) and abs(P2[3, 2] - 3 / 7) < 1e-6
+    assert np.allclose(P2.sum(0), 1)

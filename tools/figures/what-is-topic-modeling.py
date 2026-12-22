@@ -1,9 +1,9 @@
-"""Figure for the What Is Topic Modeling article (/wiki/what-is-topic-modeling).
+"""Figure for /library/what-is-topic-modeling.
 
 Run with the system python:  python tools/figures/what-is-topic-modeling.py [png_dir]
 factorization.svg shows the five-term example as word frequencies per document, approximated
 by topics times mixtures, using the best pLSA fit found by tools/experiments/topics/plsa_trace.py
-(the fixed start traced in the pLSA article, run for 200 iterations).
+(the fixed start traced on the page probabilistic-latent-semantic-analysis, run for 200 iterations).
 """
 import sys
 from pathlib import Path

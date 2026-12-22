@@ -1,5 +1,5 @@
 """pLSA by EM on the five-term example, traced step by step from a fixed start
-(Probabilistic Latent Semantic Analysis article), plus perplexities used in Evaluating Topic Models.
+(library page Probabilistic Latent Semantic Analysis), plus perplexities used in Evaluating Topic Models.
 
 Writes plsa_curves.csv (log-likelihood by iteration for 20 random starts) for the figure script.
 Requires numpy. Run: python plsa_trace.py
@@ -265,7 +265,7 @@ if __name__ == "__main__":
     # Problem 3: parameter counts
     n_par = lambda k_, m_, n_: (k_ * (m_ - 1), n_ * (k_ - 1), k_ * (m_ - 1) + n_ * (k_ - 1))
     assert n_par(K, M, N) == (8, 6, 14)                         # from the shape of the six-document matrix
-    # Reuters: the article's formula applied to the sizes it quotes (arithmetic, not recomputed from the corpus)
+    # Reuters: the page's formula applied to the sizes it quotes (arithmetic, not recomputed from the corpus)
     assert n_par(20, 6855, 7769) == (137080, 147611, 284691) and n_par(20, 6855, 2 * 7769) == (137080, 295222, 432302)
     # Problem 4: a start with identical topics and identical mixtures never moves
     uni = C.sum(1) / C.sum()
@@ -288,7 +288,7 @@ if __name__ == "__main__":
     p_boat, p_trip = float(best_w[1] @ pi), float(best_w[4] @ pi)
     print(f"mixture inferred from 'ship': {pi}; P(boat) = {p_boat}, perplexity {1 / p_boat}; P(trip) = {p_trip}")
     assert p_boat == 0.2 and 1 / p_boat == 5 and p_trip == 0
-    # Problems 2 to 4 check the ARITHMETIC of figures the article prints (document frequencies and perplexities from
+    # Problems 2 to 4 check the ARITHMETIC of figures the page prints (document frequencies and perplexities from
     # the Reuters scripts, and an invented panel). They do not recompute those figures from the corpus.
     # Problem 2: one pair of the incoherent topic by hand (document frequencies from reuters_coherence_hand.py)
     Nd, d_dutch, d_guild, d_both = 7769, 97, 37, 29
@@ -299,15 +299,53 @@ if __name__ == "__main__":
     assert f"{(d_both * Nd) / (d_dutch * d_guild):.1f}" == "62.8" and f3(pmi) == "4.140" and f3(-math.log(d_both / Nd)) == "5.591"
     assert f3(npmi) == "0.740" and f3(um) == "-1.174" and f"{math.log(1 / 430):.2f}" == "-6.06"
     assert [f"{v:.5f}" for v in (d_dutch / Nd, d_guild / Nd, d_both / Nd)] == ["0.01249", "0.00476", "0.00373"]
-    # first row of the article's table, for the corrected column heading: D(w_j) = 730 is 'oil', the higher-ranked word
+    # first row of the page's table, for the corrected column heading: D(w_j) = 730 is 'oil', the higher-ranked word
     assert f3(math.log(208 / 730)) == "-1.256" and f3(math.log(208 / 275)) == "-0.279"
     # Problem 3: model precision and topic log odds for a hypothetical panel of eight readers
     mp = 6 / 8
     tlo = (6 * 0 + 2 * (math.log(0.002) - math.log(0.19))) / 8
     print(f"hypothetical panel: model precision {mp}, one wrong choice {math.log(0.002) - math.log(0.19):.3f}, topic log odds {tlo:.3f}")
     assert mp == 0.75 and f3(math.log(0.002) - math.log(0.19)) == "-4.554" and f3(tlo) == "-1.138"
-    # Problem 4: perplexity back to log-probabilities (figures printed in the article's Reuters table)
+    # Problem 4: perplexity back to log-probabilities (figures printed in the page's Reuters table)
     print(f"log 1174 = {math.log(1174):.4f}, log 2238 = {math.log(2238):.4f}, total {-78587 * math.log(1174):.0f}, ratio {2238 / 1174:.3f}")
     assert f3(math.log(1174)) == "7.068" and f3(math.log(2238)) == "7.713" and f3(math.log(6855)) == "8.833"
     assert round(-78587 * math.log(1174), -2) == -555500 and f"{2238 / 1174:.2f}" == "1.91" and f3(7.713 - 7.068) == "0.645"
     print("all reference-pass checks passed")
+
+    # == Asserts (21 December 2026): the hand trace and the toy perplexities as Probabilistic Latent Semantic Analysis
+    # and Evaluating Topic Models print them, from unrounded values. Silent.
+    f4 = lambda v: f"{v:.4f}"
+    assert [f3(v) for v in start_w @ start_d[:, 0]] == ["0.225", "0.175", "0.200", "0.225", "0.175"]
+    assert f3(loglik(start_w, start_d)) == "-15.906"
+    # iteration 1: the posteriors by word, the new topics, mixtures and totals, the bound and the log-likelihood
+    p1, wt1, w1_, d1_ = em_step(start_w, start_d)
+    assert all(np.allclose(p1[w, 0, C[w] > 0], p1[w, 0, np.argmax(C[w] > 0)]) for w in range(M))   # same in every document
+    assert [f3(p1[w, 0, np.argmax(C[w] > 0)]) for w in range(M)] == ["0.667", "0.571", "0.500", "0.333", "0.429"]
+    assert [f3(v) for v in wt1.sum(2)[0]] == ["1.333", "0.667"] and [f"{v:.1f}" for v in wt1.sum(2)[3]] == ["1.0", "2.0"]
+    assert [f3(v) for v in wt1.sum((0, 2))] == ["4.762", "5.238"]
+    assert [f3(v) for v in w1_[:, 0]] == ["0.280", "0.120", "0.210", "0.210", "0.180"]
+    assert [f3(v) for v in w1_[:, 1]] == ["0.127", "0.082", "0.191", "0.382", "0.218"]
+    assert [f3(v) for v in d1_[0]] == ["0.500", "0.536", "0.667", "0.381", "0.333", "0.429"]
+    assert f3(lower_bound(start_w, start_d, p1)) == "-15.906" and f3(lower_bound(w1_, d1_, p1)) == "-15.397"
+    assert f3(loglik(w1_, d1_)) == "-15.242"
+    # iteration 2: the ten posteriors (ocean 0.559 in d2 beside boat, 0.524 in d1 beside voyage), the M-step, -14.678
+    p2, _, w2_, d2_ = em_step(w1_, d1_)
+    it2 = {(terms[w], d + 1): f3(p2[w, 0, d]) for d in range(N) for w in range(M) if C[w, d] > 0}
+    assert it2 == {("ship", 1): "0.688", ("ocean", 1): "0.524", ("voyage", 1): "0.355", ("boat", 2): "0.629",
+                   ("ocean", 2): "0.559", ("ship", 3): "0.815", ("voyage", 4): "0.253", ("trip", 4): "0.337",
+                   ("voyage", 5): "0.216", ("trip", 6): "0.382"}
+    assert [f3(v) for v in w2_[:, 0]] == ["0.316", "0.132", "0.228", "0.173", "0.151"]
+    assert [f3(v) for v in w2_[:, 1]] == ["0.095", "0.071", "0.175", "0.415", "0.244"]
+    assert [f3(v) for v in d2_[0]] == ["0.522", "0.594", "0.815", "0.295", "0.216", "0.382"]
+    assert d2_[0, 2] == p2[0, 0, 2] and f3(loglik(w2_, d2_)) == "-14.678"
+    # the rest of the run: iterations 0 to 10, settled at -10.549 by iteration 50
+    assert [f3(v) for v in hist[:11]] == ["-15.906", "-15.242", "-14.678", "-13.571", "-12.050", "-10.970", "-10.650",
+                                         "-10.589", "-10.571", "-10.563", "-10.558"]
+    assert f3(hist[50]) == "-10.549" and all(f3(v) == "-10.549" for v in hist[50:])
+    # perplexities of the ten training words: uniform 5, unigram 4.745 (-15.571), pLSA 2.872 (-10.549), each document
+    # its own distribution 1.835 (-6.068)
+    assert n == 10 and np.allclose(pw, [0.2, 0.1, 0.2, 0.3, 0.2])
+    assert f3(ll_uni) == "-15.571" and f3(np.exp(-ll_uni / n)) == "4.745"
+    assert f3(ll) == "-10.549" and f3(np.exp(-ll / n)) == "2.872"
+    assert f3(ll_sat) == "-6.068" and f3(np.exp(-ll_sat / n)) == "1.835"
+    assert np.exp(-ll_sat / n) < np.exp(-ll / n) < np.exp(-ll_uni / n) < 5

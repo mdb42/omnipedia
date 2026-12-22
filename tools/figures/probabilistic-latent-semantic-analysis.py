@@ -1,4 +1,4 @@
-"""Figures for the Probabilistic Latent Semantic Analysis article.
+"""Figures for /library/probabilistic-latent-semantic-analysis.
 
 Run with the system python:  python tools/figures/probabilistic-latent-semantic-analysis.py [png_dir]
 em-curves.svg reads tools/experiments/topics/plsa_curves.csv (written by plsa_trace.py).
