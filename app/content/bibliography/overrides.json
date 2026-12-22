@@ -57,6 +57,8 @@
     }
   },
   "aliases": {
+    "google-search-central-nd-understand-javascript-seo-basics": "google-search-central-2026-understand-javascript-seo-basics",
+    "sitemaps-org-nd-sitemaps-xml-format": "sitemaps-org-2016-sitemaps-xml-format",
     "croft-1979-using-probabilistic-models-information-retrieval-without": "croft-1979-using-probabilistic-models-document-retrieval-without",
     "voorhees-2005-trec-robust-retrieval-track": "voorhees-2005-overview-trec-2004-robust-retrieval-track",
     "manning-1999-foundations-statistical-natural-language-processing": "chen-1998-empirical-study-smoothing-techniques-language-modeling",
@@ -398,6 +400,14 @@
   "removed": {
     "jain-2010-data-clustering-50-years-beyond-k": {
       "reason": "Cited only by the Text Clustering page until its revision of December 2026, which dropped it: nothing on the site cited it and no copy could be consulted.",
+      "date": "2026-12-21"
+    },
+    "cho-2003-effective-page-refresh-policies-web-crawlers": {
+      "reason": "Cited only by the Crawl Freshness page until its revision of December 2026, which dropped it: its claims there were re-sourced to the papers the page's writer and reviewer read.",
+      "date": "2026-12-21"
+    },
+    "langville-2006-google-s-pagerank-beyond-science-search": {
+      "reason": "Cited only by the PageRank page until its revision of December 2026, which dropped it: the book had never been consulted, and the claims resting on it were re-sourced or removed.",
       "date": "2026-12-21"
     }
   }

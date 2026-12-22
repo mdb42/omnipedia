@@ -1,6 +1,6 @@
 """A Mercator-style URL frontier, traced on a small example. Standard library only.
 
-Used by /wiki/crawler-architecture (trace table), /wiki/crawler-politeness (timeline figure)
+Used by the library pages crawler-architecture (trace table) and crawler-politeness (timeline figure)
 and the demo app/static/wiki/demos/mercator-frontier.js, which implements the same rules and
 must print the same trace.
 
@@ -166,7 +166,8 @@ if __name__ == "__main__":
     assert round(2 * 0.5 + 5 * 0.5, 6) == 3.5          # b.org's lower bound at factor 5
     FACTOR = 10
 
-    # Hosts needed to keep one thread busy (/wiki/crawler-politeness, after Exercise 20.3 of the course text):
+    # Hosts needed to keep one thread busy (page crawler-politeness, after Exercise 20.3 of Manning, Raghavan
+    # and Schuetze 2008):
     # n hosts, each with unlimited URLs and the same fetch time d, wait k d after each fetch, one thread.
     def busy_share(n, k=10, d=0.2, fetches=5000):
         due = [0.0] * n
@@ -202,3 +203,44 @@ if __name__ == "__main__":
     assert abs(tot - 1) < 2e-3 and abs(fet - 3 / 11) < 2e-3
     tot, fet = busy_with_work(3, d_)                      # less other work: three hosts no longer suffice
     assert abs(tot - 6 / 11) < 2e-3
+
+    # ------------------------------------------------------------------------------------------
+    # Checks added for the pages crawler-architecture and crawler-politeness (21 December 2026).
+    # Each page number is the unrounded value rounded as the page prints it.
+    init, rest, log = run()
+    # initial fill and the trace table's queues and refills
+    assert [(q + 1, h, u) for q, h, u in init] == [(1, "a.com", ["a.com/1"]), (2, "b.org", ["b.org/1"]),
+                                                   (3, "d.edu", ["d.edu/1"])]
+    assert [r["queue"] + 1 for r in log] == [1, 2, 3, 2, 2, 1, 2, 1, 3]
+    assert [r.get("refill") for r in log] == ["a.com", "c.net", "b.org", "c.net", "d.edu", None, None, None, None]
+    # idle stretches named in the step notes: 1.1-2.1, 2.4-4.0, 4.3-4.4, 4.6-5.7
+    idle = [(a["end"], b["start"]) for a, b in zip(log, log[1:]) if b["start"] > a["end"]]
+    assert idle == [(1.1, 2.1), (2.4, 4.0), (4.3, 4.4), (4.6, 5.7)]
+    # per-host gaps: b.org 5.0, a.com 2.0 and 2.0; a.com contacted at 0.0, 2.2 and 4.4
+    def gaps(h):
+        t = [(r["start"], r["end"]) for r in log if r["host"] == h]
+        return [round(t[i + 1][0] - t[i][1], 3) for i in range(len(t) - 1)]
+    assert gaps("b.org") == [5.0] and gaps("a.com") == [2.0, 2.0]
+    assert [r["start"] for r in log if r["host"] == "a.com"] == [0.0, 2.2, 4.4]
+    # B = 1 to 4: end times, busy and idle shares
+    by_b = {}
+    for nb in (1, 2, 3, 4):
+        lg = run(nb)[2]
+        b = sum(r["end"] - r["start"] for r in lg)
+        by_b[nb] = (lg[-1]["end"], b / lg[-1]["end"])
+    print("ends and busy shares by back queues:", {k: (e, round(f, 4)) for k, (e, f) in by_b.items()})
+    assert by_b[1][0] == 6.8 and round(100 * by_b[1][1]) == 35 and round(100 * (1 - by_b[1][1])) == 65
+    for nb in (2, 3, 4):
+        assert by_b[nb][0] == 6.2 and round(100 * by_b[nb][1]) == 39 and round(100 * (1 - by_b[nb][1])) == 61
+    # Problem 4: the share of a host's time rises from 1/11 to 1/6 with a wait of 5 times the fetch
+    assert round(1 / 11, 3) == 0.091 and round(1 / (5 + 1), 3) == 0.167
+    # hosts-per-thread simulation, rounded as the page prints it
+    assert round(busy_share(1), 3) == 0.091 and round(busy_share(3), 3) == 0.273 and round(busy_share(6), 3) == 0.546
+    assert all(round(busy_share(n), 3) == 1.0 for n in (11, 12, 20)) and round(6 / 11, 3) == 0.545
+    assert round(100 * 3 / 11) == 27 and round(8 / 3, 1) == 2.7
+    tot, fet = busy_with_work(3, d_)
+    assert round(tot, 3) == 0.546
+    tot, fet = busy_with_work(3, 8 * d_ / 3)
+    assert round(tot, 3) == 1.0 and round(fet, 3) == 0.273
+    # Croft, Metzler and Strohman's scale: 100 pages a second, one contact per server every 30 s
+    assert 100 * 30 == 3000

@@ -1,4 +1,4 @@
-"""Every number in the worked examples of /wiki/near-duplicate-detection. Standard library only.
+"""Every number in the worked examples of the Library page near-duplicate-detection. Standard library only.
 
 Running example: two sentences that differ in two words.
     d1 = "the crawler fetches each page and follows its links to new pages"
@@ -113,6 +113,8 @@ if __name__ == "__main__":
     for m in (1, 5, 10, 20, 50, 100, 200, 500):
         lo, med, hi = quartiles([r[m - 1] for r in runs])
         print(f"  m = {m:3d}: median {med:.3f} [{lo:.3f}, {hi:.3f}]   std error sqrt(J(1-J)/m) = {math.sqrt(J * (1 - J) / m):.3f}")
+    lo, med, hi = quartiles([r[200 - 1] for r in runs])
+    assert (round(med, 3), round(lo, 3), round(hi, 3)) == (0.333, 0.315, 0.345)
 
     print("== 4. simhash, 64 bits, words weighted by count")
     f1, v1, c1 = simhash(D1); f2, v2, c2 = simhash(D2); f3, v3, c3 = simhash(D3)
@@ -134,6 +136,7 @@ if __name__ == "__main__":
     # expected agreement 61/64 corresponds to theta = pi * 3/64.
     th = math.pi * 3 / 64
     print(f"  3 of 64 bits differing <-> angle {math.degrees(th):.1f} deg, cosine {math.cos(th):.4f} (expected-value correspondence)")
+    assert round(math.degrees(th), 1) == 8.4 and round(math.cos(th), 4) == 0.9892
 
     print("== 5. banding: sketch of 200 values cut into b bands of r rows; P(pair shares a band) = 1 - (1 - J^r)^b")
     for b, r in ((20, 10), (40, 5), (10, 20)):
@@ -236,6 +239,12 @@ if __name__ == "__main__":
     assert round(sd, 3) == 0.047 and round(math.sqrt(0.814 * 0.186 / 64), 3) == 0.049
     print(f"  standard deviation of the agreeing fraction over 64 bits: {sd:.3f} (with the exact p), "
           f"{math.sqrt(0.814 * 0.186 / 64):.3f} (with 0.814); observed {57 / 64:.3f}")
+    # observed 57/64 against both predictions, in standard deviations, from unrounded values
+    p_formula = 1 - theta12 / math.pi
+    z_formula = (57 / 64 - p_formula) / math.sqrt(p_formula * (1 - p_formula) / 64)
+    z_exact = (57 / 64 - p_exact) / sd
+    print(f"  observed 57/64 lies {z_formula:.3f} SD above 1 - theta/pi and {z_exact:.3f} SD above the exact +1/-1 value")
+    assert round(z_formula, 1) == 1.6 and round(z_exact, 1) == 1.3
 
     # --- finding fingerprints within k bits: cut 64 bits into k + 1 or more blocks; one block must be identical
     blocks = lambda f, n: [(f >> (64 - (i + 1) * 64 // n)) & ((1 << (64 // n)) - 1) for i in range(n)]
@@ -264,6 +273,10 @@ if __name__ == "__main__":
     assert (len(store), len(cands), len(brute)) == (3300, 212, 136)
     assert round(1e8 / 2 ** 65 * 1e12, 1) == 2.7      # n^2 / 2^65 for n = 10^4 shingles, in units of 1e-12
     print(f"  expected fingerprints sharing one given 16-bit block among 8e9 random ones: {8e9 / 2 ** 16:.0f}; among 2^34: {2 ** 34 // 2 ** 16}")
+    assert round(8e9 / 2 ** 16) == 122070 and 2 ** 34 // 2 ** 16 == 262144
+    # Problem 5: k = 7 needs 8 blocks of 8 bits; fingerprints sharing one 8-bit block among 8e9
+    print(f"  k = 7: {7 + 1} blocks of {64 // 8} bits; sharing one 8-bit block among 8e9: {8e9 / 2 ** 8:.0f}")
+    assert 8e9 / 2 ** 8 == 31_250_000
 
     # --- worked problems: the two sentences with k = 2 and k = 4
     for k in (2, 4):
@@ -275,13 +288,31 @@ if __name__ == "__main__":
     assert (len(a), len(b), len(a & b), len(a | b)) == (9, 9, 3, 15)
     a, b = shingles(D1, 1), shingles(D2, 1)
     assert (len(a), len(b), len(a & b), len(a | b)) == (12, 12, 10, 14)
+    # the shingle-length example: d3 = "a rose is a rose is a rose", d4 = "a rose is a flower which is a rose"
+    D4 = "a rose is a flower which is a rose"
+    for k in (3, 2):
+        a, b = shingles(D3, k), shingles(D4, k)
+        print(f"  d3, d4, k = {k}: |S3| = {len(a)}, |S4| = {len(b)}, shared {len(a & b)}, union {len(a | b)}, J = {jaccard(a, b):.4f}")
+    a, b = shingles(D3, 3), shingles(D4, 3)
+    assert (len(a), len(b), len(a & b), len(a | b)) == (3, 7, 3, 7)
+    a, b = shingles(D3, 2), shingles(D4, 2)
+    assert (len(a), len(b), len(a & b), len(a | b)) == (3, 6, 3, 6)
 
-    # --- Exercise 19.8 of the course text: 0.45 |A| = 0.5 |B|, B = A minus one copy of each duplicated page
-    ratio = 0.45 / 0.5
+    # --- Problem 2, adapted from Exercise 19.8 of Manning, Raghavan and Schutze (2008) with new numbers:
+    # 40% of A's indexed URLs are in B's index and 50% of B's are in A's, so 0.40 |A| = 0.50 |B|
+    ratio = 0.40 / 0.50
     dup_removed = 1 - ratio            # fraction of the crawl that B removed
-    print(f"  Exercise 19.8: |B|/|A| = {ratio:.2f}; B removed {dup_removed:.2f} of the crawl; "
-          f"pages with a duplicate {2 * dup_removed:.2f}, without {1 - 2 * dup_removed:.2f}")
-    # Two readings of Exercise 19.8, each simulated once with a fixed seed (N pages, duplicated pages in pairs).
+    q_together = 2 * dup_removed       # reading 1: both copies of a pair crawled or neither
+    p = 0.5                            # reading 2: each URL crawled with probability p; B in A gives p = 0.50
+    q_indep = (1 - 0.40 / p) * 2 / p   # from 0.40 = p (1 - q p / 2)
+    print(f"  Problem 2: |B|/|A| = {ratio:.2f}; B removed {dup_removed:.2f} of the crawl; "
+          f"copies together: with a duplicate {q_together:.2f}, without {1 - q_together:.2f}; "
+          f"independent URLs: with a duplicate {q_indep:.2f}, without {1 - q_indep:.2f}")
+    assert abs(ratio - 0.8) < 1e-12 and abs(dup_removed - 0.2) < 1e-12
+    assert abs(q_together - 0.4) < 1e-12 and abs((1 - q_together) - 0.6) < 1e-12
+    assert abs(q_indep - 0.8) < 1e-12 and abs((1 - q_indep) - 0.2) < 1e-12
+    assert abs((q_indep / 2 * p ** 2) / p - 0.2) < 1e-12      # check: 0.4N x 0.25 = 0.1N of a crawl of 0.5N
+    # Two readings, each simulated once with a fixed seed (N pages, duplicated pages in pairs).
     def ex198(N, q, p, together, seed=0):
         """q: fraction of pages that have a duplicate; p: fraction of the web each engine crawls.
         together=True: a crawl samples pairs as units (both copies or neither); False: URLs sampled independently."""
@@ -302,11 +333,14 @@ if __name__ == "__main__":
             if t is not None and t in Bc and u < t:          # both copies crawled: drop one at random
                 B.discard(u if rng.random() < 0.5 else t)
         return len(A & B) / len(A), len(A & B) / len(B), len(B) / len(Bc)
-    for label, q, together in (("copies crawled together, 20% duplicated", 0.2, True),
-                               ("URLs crawled independently, 40% duplicated", 0.4, False)):
+    sims = {}
+    for label, q, together in (("copies crawled together, 40% duplicated", 0.4, True),
+                               ("URLs crawled independently, 80% duplicated", 0.8, False)):
         fa, fb, kept = ex198(400_000, q, 0.5, together)
+        sims[together] = (round(fa, 3), round(fb, 3), round(kept, 3))
         print(f"  {label}: {fa:.3f} of A in B, {fb:.3f} of B in A, B keeps {kept:.3f} of its crawl")
-        assert abs(fa - 0.45) < 0.005 and abs(fb - 0.50) < 0.005 and abs(kept - 0.9) < 0.005
+        assert abs(fa - 0.40) < 0.005 and abs(fb - 0.50) < 0.005 and abs(kept - 0.8) < 0.005
+    assert sims[True] == (0.399, 0.500, 0.800) and sims[False] == (0.401, 0.502, 0.800)
 
     # remaining table entries of the worked problems
     assert round(S(0.9, 10, 20), 3) == 0.726 and round(S(0.7, 10, 20), 3) == 0.008 and round(S(0.9, 25, 8), 4) == 1.0

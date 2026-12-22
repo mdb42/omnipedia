@@ -1,4 +1,4 @@
-"""Consistent hashing ring for /wiki/distributed-crawling. Positions from
+"""Consistent hashing ring for /library/distributed-crawling. Positions from
 tools/experiments/crawling/host_assignment.py (section 3).
 
 Run:  python tools/figures/distributed-crawling.py [png_dir]

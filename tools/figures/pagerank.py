@@ -1,4 +1,4 @@
-"""Figures for the PageRank article (/wiki/pagerank).
+"""Figures for the PageRank article (library page pagerank).
 
 Run with the system python:  python tools/figures/pagerank.py [png_dir]
 Writes SVGs to app/static/wiki/pagerank/. With png_dir, also writes PNG previews there.

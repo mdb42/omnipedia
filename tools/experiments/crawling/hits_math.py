@@ -1,6 +1,6 @@
-"""Every number in the HITS wiki article (/wiki/hits). Requires numpy.
+"""Every number the site computes on the library page "HITS: Hubs and Authorities" (slug hits). Requires numpy.
 
-The running example is the five-page web of /wiki/pagerank:
+The running example is the five-page web of the page "PageRank" (slug pagerank):
     A -> B, C    B -> C, E    C -> A    D -> C    E (no out-links)
 Pages are numbered in the order A, B, C, D, E. M is the adjacency matrix: M[q, p] = 1 if q links to p.
 Authority scores are a column vector x, hub scores y; one round is x <- M^T y, y <- M x, each rescaled.
@@ -15,6 +15,8 @@ Sections:
   6. a tightly knit community against a larger, looser one; in-degree and SALSA on the same graph.
   7. SALSA on the five-page web.
   8. the worked problems.
+  9. Worked problem 4: PageRank, hubs and authorities on a four-page graph (adapted from Manning, Raghavan and
+     Schutze (2008), Exercise 21.22, with a new graph and teleport probability).
 
 Run:  python hits_math.py
 """
@@ -47,6 +49,20 @@ def hits(M, rounds, y0=None, scale=np.sum):
         x = x / scale(x)
         y = M @ x
         y = y / scale(y)
+        out.append((x, y))
+    return out
+
+
+def hits_hub_first(M, rounds):
+    """The order of Manning, Raghavan and Schutze (2008, Equation 21.8): hubs from the authorities (all ones at the
+    start), then authorities from the new hubs, each scaled to sum to 1. Returns the list of (x, y) after each round."""
+    x = np.ones(M.shape[0])
+    out = []
+    for _ in range(rounds):
+        y = M @ x
+        y = y / y.sum()
+        x = M.T @ y
+        x = x / x.sum()
         out.append((x, y))
     return out
 
@@ -122,10 +138,20 @@ if __name__ == "__main__":
     assert np.allclose(trace[-1][0], exact_x, atol=1e-12) and np.allclose(trace[-1][1], exact_y, atol=1e-12)
     assert [round(v, 4) for v in exact_x] == [0, 0.2113, 0.5774, 0, 0.2113]
     assert [round(v, 4) for v in exact_y] == [0.366, 0.366, 0, 0.2679, 0]
-    rows = {k: ([round(v, 4) for v in trace[k - 1][0]], [round(v, 4) for v in trace[k - 1][1]]) for k in (1, 2, 3, 4, 5)}
+    rows = {k: ([round(v, 4) for v in trace[k - 1][0]], [round(v, 4) for v in trace[k - 1][1]]) for k in (1, 2, 3, 4, 5, 6, 20)}
     assert rows[1] == ([0.1667, 0.1667, 0.5, 0.0, 0.1667], [0.3333, 0.3333, 0.0833, 0.25, 0.0])
     assert rows[2] == ([0.05, 0.2, 0.55, 0.0, 0.2], [0.3571, 0.3571, 0.0238, 0.2619, 0.0])
     assert rows[3] == ([0.0139, 0.2083, 0.5694, 0.0, 0.2083], [0.3636, 0.3636, 0.0065, 0.2662, 0.0])
+    assert rows[4] == ([0.0038, 0.2105, 0.5752, 0.0, 0.2105], [0.3654, 0.3654, 0.0017, 0.2675, 0.0])
+    assert rows[5] == ([0.001, 0.2111, 0.5768, 0.0, 0.2111], [0.3659, 0.3659, 0.0005, 0.2678, 0.0])
+    assert rows[6] == ([0.0003, 0.2113, 0.5772, 0.0, 0.2113], [0.366, 0.366, 0.0001, 0.2679, 0.0])
+    assert rows[20] == ([0.0, 0.2113, 0.5774, 0.0, 0.2113], [0.366, 0.366, 0.0, 0.2679, 0.0])
+    # the error column of the page's table, as printed there
+    err = {k: float(np.abs(trace[k - 1][0] - exact_x).sum()) for k in (1, 2, 3, 4, 5, 6, 20)}
+    assert (round(err[1], 2), round(err[2], 2), round(err[3], 3), round(err[4], 4), round(err[5], 4), round(err[6], 5)) == (0.33, 0.1, 0.028, 0.0075, 0.002, 0.00054)
+    assert round(err[20] * 1e12) == 5
+    # the opening's headline: C's authority 0.5774 with scores summing to 1, 0.8881 at unit length
+    assert round(exact_x[2], 4) == 0.5774 and round(float(va[2]), 4) == 0.8881
     # unit-length scaling gives the same directions
     tn = hits(M, 30, scale=np.linalg.norm)
     assert np.allclose(tn[-1][0], va) and np.allclose(tn[-1][1], vh)
@@ -135,6 +161,7 @@ if __name__ == "__main__":
     errs = [np.abs(x - exact_x).sum() for x, _ in trace[:12]]
     ratios = [errs[i + 1] / errs[i] for i in range(8)]
     print("ratio of successive authority errors:", np.round(ratios, 4), " lambda_2/lambda_1 =", round(1 / (2 + r3), 4))
+    assert [round(float(r), 3) for r in ratios[:5]] == [0.3, 0.278, 0.271, 0.269, 0.268]
     assert abs(ratios[-1] - 1 / (2 + r3)) < 2e-3 and round(1 / (2 + r3), 4) == 0.2679 and abs(1 / (2 + r3) - (2 - r3)) < 1e-12
     rng = np.random.default_rng(SEED)
     for _ in range(30):                                   # 30 random positive starting hub vectors
@@ -156,7 +183,7 @@ if __name__ == "__main__":
     assert np.allclose(u1, vh) and np.allclose(v1, va)
     assert np.allclose(M @ va, s[0] * vh) and np.allclose(M.T @ vh, s[0] * va)
     print(f"sigma_1 = {s[0]:.4f} = sqrt(2 + sqrt 3); M v1 = sigma_1 u1 and M^T u1 = sigma_1 v1 hold")
-    assert round(s[0], 4) == 1.9319
+    assert [round(float(v), 4) for v in s] == [1.9319, 1, 1, 0.5176, 0]
 
     section("5. A repeated largest eigenvalue: X -> Y and Z -> W")
     M2 = adjacency({"X": "Y", "Y": "", "Z": "W", "W": ""}, "XYZW")
@@ -200,6 +227,17 @@ if __name__ == "__main__":
     x5t, x50t = hits(Mt, 5)[-1][0], hits(Mt, 50)[-1][0]
     assert (round(x5t[9], 3), round(x5t[12], 3), round(x5t[12:].sum(), 3)) == (0.182, 0.227, 0.454)
     assert (round(x50t[9], 3), round(x50t[12], 3), round(x50t[12:].sum(), 3)) == (0.332, 0.002, 0.004)
+    # the leader under each update order: authority first (this page and Kleinberg) and hub first (Equation 21.8)
+    af = [x for x, _ in hits(Mt, 12)]
+    hf = [x for x, _ in hits_hub_first(Mt, 12)]
+    lead_af = next(k + 1 for k in range(12) if all(af[j][9] > af[j][12] for j in range(k, 12)))
+    lead_hf = next(k + 1 for k in range(12) if all(hf[j][9] > hf[j][12] for j in range(k, 12)))
+    print(f"  a1 leads b1 from round {lead_af} (authority first) and from round {lead_hf} (hub first)")
+    print(f"  round 5, hub first: a1 {hf[4][9]:.4f}, b1 {hf[4][12]:.4f}; round 4, hub first: a1 {hf[3][9]:.4f}, b1 {hf[3][12]:.4f}")
+    print(f"  round 6, authority first: a1 {af[5][9]:.4f}, b1 {af[5][12]:.4f}; round 7: a1 {af[6][9]:.4f}, b1 {af[6][12]:.4f}")
+    assert lead_af == 7 and lead_hf == 4
+    assert (round(hf[4][9], 3), round(hf[4][12], 3)) == (0.214, 0.178)
+    assert af[5][12] > af[5][9]
     # the share of community 2 relative to community 1 falls by the eigenvalue ratio 8/9 each round
     rel = [hits(Mt, k)[-1][0][12:].sum() / hits(Mt, k)[-1][0][9:12].sum() for k in (1, 5, 6, 30, 31)]
     print('  share of community 2 / share of community 1 after rounds 1, 5:', round(rel[0], 4), round(rel[1], 4))
@@ -215,7 +253,7 @@ if __name__ == "__main__":
     section("8. Worked problems")
     # Exercise 21.19: one iteration from all ones
     print("in-degrees", M.sum(0), "out-degrees", M.sum(1), "; hubs after a sequential round", M @ (M.T @ np.ones(N)))
-    # the course text's order (Equation 21.8): hubs first, then authorities from the new hub scores
+    # the order of Manning, Raghavan and Schutze (2008, Equation 21.8): hubs first, then authorities from the new hub scores
     y_first = M @ np.ones(N); x_after = M.T @ y_first
     print("hub-first round: hubs", y_first, " authorities", x_after)
     assert y_first.tolist() == [2, 2, 1, 1, 0] and x_after.tolist() == [1, 2, 5, 0, 2]
@@ -257,27 +295,36 @@ if __name__ == "__main__":
     print("PageRank:", fmt(pr), " HITS authority:", fmt(exact_x), " SALSA authority:", fmt(s5))
     assert [round(v, 4) for v in pr] == [0.3171, 0.1872, 0.3113, 0.0524, 0.132]
 
-    section("9. Exercise 21.22 of the course text: d1 -> d2, d1 -> d3, d2 -> d3, d3 -> d2 (Figure 21.7)")
+    section("9. Worked problem 4: d4 -> d1, d1 -> d2, d1 -> d3, d2 -> d3, d3 -> d2, teleport probability 0.2")
     from fractions import Fraction as Fr
-    Mx = adjacency({"1": "23", "2": "3", "3": "2"}, "123")
-    # PageRank with teleport probability alpha = 0.1 (d = 0.9); no page is dangling
-    al = 0.1
-    Px = (1 - al) * Mx / Mx.sum(1, keepdims=True) + al / 3
-    prx = np.linalg.solve(np.vstack([(Px.T - np.eye(3))[:2], np.ones(3)]), [0, 0, 1])
-    print("PageRank:", fmt(prx), " exact (1/30, 29/60, 29/60) =", fmt([1 / 30, 29 / 60, 29 / 60]))
-    assert np.allclose(prx, [1 / 30, 29 / 60, 29 / 60]) and np.allclose(prx @ Px, prx)
-    assert Fr(1, 30) + Fr(9, 10) * (Fr(1, 30) / 2 + Fr(29, 60)) == Fr(29, 60)        # the balance at d2, exactly
-    wxa, vxa = top_eigvec(Mx.T @ Mx)
-    wxh, vxh = top_eigvec(Mx @ Mx.T)
-    print("M^T M =", (Mx.T @ Mx).tolist(), " M M^T =", (Mx @ Mx.T).tolist())
+    Mx = adjacency({"1": "23", "2": "3", "3": "2", "4": "1"}, "1234")
+    al = 0.2                                    # teleport probability; damping factor d = 0.8; no page is dangling
+    Px = (1 - al) * Mx / Mx.sum(1, keepdims=True) + al / 4
+    prx = np.linalg.solve(np.vstack([(Px.T - np.eye(4))[:3], np.ones(4)]), [0, 0, 0, 1])
+    print("PageRank (d1..d4):", fmt(prx))
+    assert np.allclose(prx, [0.09, 0.43, 0.43, 0.05]) and np.allclose(prx @ Px, prx)
+    p4 = Fr(1, 20); p1 = Fr(1, 20) + Fr(4, 5) * p4; p2 = (1 - p4 - p1) / 2
+    assert (p4, p1, p2) == (Fr(1, 20), Fr(9, 100), Fr(43, 100))
+    assert Fr(1, 20) + Fr(4, 5) * (p1 / 2 + p2) == p2 and p1 / 2 + p2 == Fr(475, 1000)       # the balance at d2
+    AtAx, AAtx = Mx.T @ Mx, Mx @ Mx.T
+    print("M^T M =", AtAx.tolist(), " M M^T =", AAtx.tolist())
+    assert AtAx.tolist() == [[1, 0, 0, 0], [0, 2, 1, 0], [0, 1, 2, 0], [0, 0, 0, 0]]
+    assert AAtx.tolist() == [[2, 1, 1, 0], [1, 1, 0, 0], [1, 0, 1, 0], [0, 0, 0, 1]]
+    wxa, vxa = top_eigvec(AtAx)
+    wxh, vxh = top_eigvec(AAtx)
     print("eigenvalues:", np.round(wxa, 4), np.round(wxh, 4))
-    assert (Mx.T @ Mx).tolist() == [[0, 0, 0], [0, 2, 1], [0, 1, 2]] and (Mx @ Mx.T).tolist() == [[2, 1, 1], [1, 1, 0], [1, 0, 1]]
-    assert np.allclose(wxa, [3, 1, 0]) and np.allclose(wxh, [3, 1, 0])
+    assert np.allclose(wxa, [3, 1, 1, 0]) and np.allclose(wxh, [3, 1, 1, 0])
     print("authority, largest = 1:", fmt(vxa / vxa.max()), " hub, largest = 1:", fmt(vxh / vxh.max()))
     print("authority, sum = 1:", fmt(vxa / vxa.sum()), " hub, sum = 1:", fmt(vxh / vxh.sum()))
-    assert np.allclose(vxa / vxa.max(), [0, 1, 1]) and np.allclose(vxh / vxh.max(), [1, 0.5, 0.5])
-    assert np.allclose(vxa / vxa.sum(), [0, 0.5, 0.5]) and np.allclose(vxh / vxh.sum(), [0.5, 0.25, 0.25])
-    xi, yi = hits(Mx, 40, scale=np.max)[-1]
-    assert np.allclose(xi, [0, 1, 1]) and np.allclose(yi, [1, 0.5, 0.5])
-    x1r, y1r = hits(Mx, 1, scale=np.max)[-1]
-    print("after one round from all ones, largest = 1:", fmt(x1r), fmt(y1r))
+    assert np.allclose(vxa / vxa.max(), [0, 1, 1, 0]) and np.allclose(vxh / vxh.max(), [1, 0.5, 0.5, 0])
+    assert np.allclose(vxa / vxa.sum(), [0, 0.5, 0.5, 0]) and np.allclose(vxh / vxh.sum(), [0.5, 0.25, 0.25, 0])
+    assert np.allclose(Mx @ (vxa / vxa.max()), [2, 1, 1, 0])
+    tx = hits(Mx, 40, scale=np.max)
+    assert np.allclose(tx[-1][0], [0, 1, 1, 0]) and np.allclose(tx[-1][1], [1, 0.5, 0.5, 0])
+    print("round 1, largest = 1:", fmt(tx[0][0]), fmt(tx[0][1]))
+    assert np.allclose(tx[0][0], [0.5, 1, 1, 0]) and np.allclose(tx[0][1], [1, 0.5, 0.5, 0.25])
+    d1 = [float(tx[k][0][0]) for k in range(4)]
+    print("authority of d1 after rounds 1-4:", [round(v, 4) for v in d1])
+    assert [round(v, 4) for v in d1[1:]] == [0.1667, 0.0556, 0.0185]
+    assert all(abs(d1[k + 1] / d1[k] - 1 / 3) < 1e-12 for k in range(3))
+    print("\nall asserts passed")

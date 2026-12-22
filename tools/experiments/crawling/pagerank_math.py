@@ -1,4 +1,4 @@
-"""Every number in the PageRank wiki article (/wiki/pagerank). Requires numpy.
+"""Every number in the PageRank article of the library (slug pagerank). Requires numpy.
 
 The running example is a five-page web:
     A -> B, C    B -> C, E    C -> A    D -> C    E (no out-links: dangling)
@@ -191,6 +191,7 @@ for dd in (0.5, 0.85, 0.95, 0.99):
         x = x @ Gd
         ok &= np.abs(x - pid).sum() <= dd ** k * e0 + 1e-15
     print(f"d = {dd}: error_k <= d^k error_0 for k = 1..199: {ok}")
+    assert ok
 
 section("Sparse iteration with H equals iteration with G")
 x = np.ones(N) / N
@@ -272,6 +273,7 @@ med = np.median(shares, 0)
 q1, q3 = np.percentile(shares, 25, 0), np.percentile(shares, 75, 0)
 for i, n in enumerate(NAMES):
     print(f"{n}: median {med[i]:.4f}  IQR {q1[i]:.4f}-{q3[i]:.4f}  PageRank {pi[i]:.4f}")
+assert ((q1 <= pi) & (pi <= q3)).all()      # every PageRank lies inside the simulated interquartile range
 
 section("Rank flow at the PageRank vector (d * pi_q / L(q) along each link)")
 for q in NAMES:
@@ -346,11 +348,11 @@ assert abs(d / (1 - d) - 17 / 3) < 1e-12 and round(d / (1 - d), 2) == 5.67
 # mean of the geometric number of links followed: sum k (1-d) d^k = d/(1-d)
 assert abs(sum(k * (1 - d) * d ** k for k in range(2000)) - d / (1 - d)) < 1e-9
 
-# --- the two conventions: damping factor d (this article) and teleport probability alpha = 1 - d (course text)
+# --- the two conventions: damping factor d (this article) and teleport probability alpha = 1 - d (Manning, Raghavan and Schutze, 2008)
 alpha = 1 - d
-P_text = (1 - alpha) * S + alpha / N * np.ones((N, N))        # steps 1-4 of the course text, section 21.2.1
+P_text = (1 - alpha) * S + alpha / N * np.ones((N, N))        # steps 1-4 of Manning, Raghavan and Schutze (2008), section 21.2.1
 assert np.allclose(P_text, G)
-print("  course text's P with alpha = 0.15 equals G with d = 0.85")
+print("  Manning, Raghavan and Schutze's P with alpha = 0.15 equals G with d = 0.85")
 
 # --- trap web: teleportation limits the trap's share
 assert round(pi2[2] + pi2[3], 2) == 0.81 and [round(x, 3) for x in pi2] == [0.084, 0.109, 0.416, 0.391]
@@ -410,28 +412,43 @@ assert [round(x, 3) for x in ppr_follow(eD)] == [0.290, 0.123, 0.341, 0.194, 0.0
 # --- HITS scores quoted in the summary section
 assert [round(x, 3) for x in au] == [0.0, 0.211, 0.577, 0.0, 0.211] and [round(x, 3) for x in h] == [0.366, 0.366, 0.0, 0.268, 0.0]
 
-# --- Worked problems (course text, exercises 21.6, 21.8, 21.9, 21.10)
-print("  Exercise 21.6: nodes 1, 2, 3 with links 1->2, 3->2, 2->1, 2->3")
-A3 = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0.]])
-P0 = A3 / A3.sum(1, keepdims=True)
-for al in (0, 0.5, 1):
-    Pa = (1 - al) * P0 + al / 3
-    print(f"   alpha = {al}:\n", np.round(Pa, 4))
-Ph = 0.5 * P0 + 0.5 / 3
-assert np.allclose(Ph, [[1 / 6, 2 / 3, 1 / 6], [5 / 12, 1 / 6, 5 / 12], [1 / 6, 2 / 3, 1 / 6]])
-st = np.array([5 / 18, 4 / 9, 5 / 18])
-assert np.allclose(st @ Ph, st) and np.allclose(np.array([0.25, 0.5, 0.25]) @ P0, [0.25, 0.5, 0.25])
-x = np.array([1., 0, 0]); seq = [x]
-for _ in range(4):
-    x = x @ Ph; seq.append(x)
-assert np.allclose(seq[1], [1 / 6, 2 / 3, 1 / 6]) and np.allclose(seq[2], [1 / 3, 1 / 3, 1 / 3]) and np.allclose(seq[3], [1 / 4, 1 / 2, 1 / 4])
-assert np.allclose(seq[4], [7 / 24, 5 / 12, 7 / 24])
-x = np.array([1., 0, 0])
-assert np.allclose(x @ np.linalg.matrix_power(P0, 2), [0.5, 0, 0.5]) and np.allclose(x @ np.linalg.matrix_power(P0, 3), [0, 1, 0])
+# --- Worked problems (adapted from Manning, Raghavan and Schutze, 2008, exercises 21.6, 21.8, 21.9, 21.10)
+from fractions import Fraction as Fr
+def fmat(M, v):
+    """Row vector v (Fractions) times matrix M (lists of Fractions)."""
+    return [sum(v[i] * M[i][j] for i in range(len(v))) for j in range(len(M[0]))]
 
-print("  Exercise 21.8: A -> B; B -> A with probability p, B -> C with 1 - p; C -> A")
-def chain(p):
-    return np.array([[0, 1, 0], [p, 0, 1 - p], [1, 0, 0.]])
+print("  Problem 1 (after Exercise 21.6): links 1->2, 2->3, 3->1, 3->2")
+S1 = [[Fr(0), Fr(1), Fr(0)], [Fr(0), Fr(0), Fr(1)], [Fr(1, 2), Fr(1, 2), Fr(0)]]
+def P1(al):
+    return [[(1 - al) * S1[i][j] + al / 3 for j in range(3)] for i in range(3)]
+for al in (Fr(0), Fr(1, 4), Fr(1)):
+    print(f"   alpha = {al}:", [[str(v) for v in row] for row in P1(al)])
+Pq = P1(Fr(1, 4))
+assert Pq == [[Fr(1, 12), Fr(5, 6), Fr(1, 12)], [Fr(1, 12), Fr(1, 12), Fr(5, 6)], [Fr(11, 24), Fr(11, 24), Fr(1, 12)]]
+assert P1(Fr(1)) == [[Fr(1, 3)] * 3] * 3
+st1 = [Fr(44, 195), Fr(77, 195), Fr(74, 195)]
+assert fmat(Pq, st1) == st1 and sum(st1) == 1
+assert [round(float(v), 4) for v in st1] == [0.2256, 0.3949, 0.3795]
+assert Fr(11, 96) / Fr(65, 128) == Fr(44, 195)                       # the elimination step on the page
+print("   steady state, alpha = 1/4:", [str(v) for v in st1])
+x = [Fr(1), Fr(0), Fr(0)]; seq = []
+for _ in range(3):
+    x = fmat(Pq, x); seq.append(x)
+assert seq == [[Fr(1, 12), Fr(5, 6), Fr(1, 12)], [Fr(11, 96), Fr(17, 96), Fr(17, 24)], [Fr(67, 192), Fr(167, 384), Fr(83, 384)]]
+eq = np.linalg.eigvals(np.array(Pq, float))
+eS = np.linalg.eigvals(np.array(S1, float))
+assert np.allclose(sorted(eq, key=lambda z: (round(z.real, 6), z.imag)), sorted([1, -3 / 8 + 3j / 8, -3 / 8 - 3j / 8], key=lambda z: (round(z.real, 6), z.imag)))
+assert np.allclose(sorted(eS, key=lambda z: (round(z.real, 6), z.imag)), sorted([1, -0.5 + 0.5j, -0.5 - 0.5j], key=lambda z: (round(z.real, 6), z.imag)))
+assert round(abs(-3 / 8 + 3j / 8), 2) == 0.53
+print("   eigenvalues of P, alpha = 1/4:", np.round(eq, 4), " of S:", np.round(eS, 4))
+x = [Fr(1), Fr(0), Fr(0)]; seq0 = []
+for _ in range(5):
+    x = fmat(S1, x); seq0.append(x)
+assert seq0 == [[0, 1, 0], [0, 0, 1], [Fr(1, 2), Fr(1, 2), 0], [0, Fr(1, 2), Fr(1, 2)], [Fr(1, 4), Fr(1, 4), Fr(1, 2)]]
+lim0 = [Fr(1, 5), Fr(2, 5), Fr(2, 5)]
+assert fmat(S1, lim0) == lim0
+assert np.allclose(np.array([1., 0, 0]) @ np.linalg.matrix_power(np.array(S1, float), 200), [0.2, 0.4, 0.4])
 def first_positive_power(P, upto=60):
     Q = np.eye(len(P))
     for t in range(1, upto + 1):
@@ -439,19 +456,34 @@ def first_positive_power(P, upto=60):
         if (Q > 1e-15).all():
             return t
     return None
+S1f = np.array(S1, float)
+assert first_positive_power(S1f) == 5
+Q = np.linalg.matrix_power(S1f, 5)
+for t in range(5, 80):                           # once positive, always positive
+    assert (Q > 1e-15).all(); Q = Q @ S1f
+print("   alpha = 0: limit from (1, 0, 0)", [str(v) for v in lim0], "; first all-positive power of S: 5")
+
+print("  Problem 2 (after Exercise 21.8): A -> B; B -> C; C -> A with probability p, C -> D with 1 - p; D -> A")
+def chain(p):
+    return np.array([[0, 1, 0, 0], [0, 0, 1, 0], [p, 0, 0, 1 - p], [1, 0, 0, 0.]])
 for p in (0, 0.2, 0.5, 0.9, 1):
     t = first_positive_power(chain(p))
     print(f"   p = {p}: first t with every entry of P^t positive: {t}")
 assert first_positive_power(chain(0)) is None and first_positive_power(chain(1)) is None
 for pp in (0.2, 0.5, 0.9):
-    assert first_positive_power(chain(pp)) == 5
-    assert not (np.linalg.matrix_power(chain(pp), 4) > 1e-15).all()
-    Q = np.linalg.matrix_power(chain(pp), 5)
-    for t in range(5, 60):                       # once positive, always positive
+    assert first_positive_power(chain(pp)) == 10
+    Q = np.linalg.matrix_power(chain(pp), 10)
+    for t in range(10, 80):                      # once positive, always positive
         assert (Q > 1e-15).all(); Q = Q @ chain(pp)
-pst = np.linalg.solve(np.vstack([(chain(0.5).T - np.eye(3))[:2], np.ones(3)]), [0, 0, 1])
+# returns to A: sums of 3s and 4s cover every t >= 6; the page's argument then gives t >= 2 + 6 + 3 = 11
+sums = {3 * i + 4 * j for i in range(20) for j in range(20) if i or j}
+assert all(t in sums for t in range(6, 60)) and 5 not in sums
+pst = np.linalg.solve(np.vstack([(chain(0.5).T - np.eye(4))[:3], np.ones(4)]), [0, 0, 0, 1])
 print("   stationary distribution for p = 0.5:", fmt(pst, 4))
-assert np.allclose(pst, [0.4, 0.4, 0.2])
+assert np.allclose(pst, [2 / 7, 2 / 7, 2 / 7, 1 / 7]) and [round(v, 4) for v in pst] == [0.2857, 0.2857, 0.2857, 0.1429]
+for pp in (0.2, 0.5, 0.9):
+    sv = np.array([1, 1, 1, 1 - pp]) / (4 - pp)
+    assert np.allclose(sv @ chain(pp), sv)
 
 # Exercise 21.10: every PageRank is at least alpha / N = (1 - d) / N
 for dd in (0.5, 0.85, 0.99):
