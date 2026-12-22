@@ -914,5 +914,12 @@ chk(f_band(0.75, 16, 4), '0.04')                # the same at 45 degrees
 chks(len(SM['site'][1]), '60')                  # the site's test queries
 chks(len(SM['cranfield'][1]), '225')            # Cranfield's queries
 assert 'all-MiniLM-L6-v2' in ck.text
+# Cross-page checks: numbers from this script that other pages of the part quote, computed here from the
+# unrounded values, rounded half up, and asserted in their sentences on that page.
+_hnsw = (ck.path.parent / 'hnsw.md').read_text(encoding='utf-8')
+_a1 = vsx.half_up(Fr(float(np.median(deg(th_gt[:, 0])))), 1)   # median angle to the nearest of 399,000
+assert ds.n == 399_000 and _a1 == '43.2', _a1
+assert f'in the full set the nearest base vector of a typical query is at an angle of {_a1} degrees' in _hnsw
+print('cross-page checks passed: 1')
 ck.done()
 print(f'total runtime {time.time() - T0:.0f} s')

@@ -830,6 +830,25 @@ if rows:
     # efConstruction 50: the direction at both list lengths depends on the interpolation
     assert all(SIGN[('efc50', ef, False)][0] > 15 > SIGN[('efc50', ef, True)][0] for ef in (50, 100))
 
+# Cross-page checks: numbers from this script that Vector Search on Disk and with Filters quotes, computed here
+# from the unrounded values, rounded half up, and asserted in their sentences on that page.
+FILTERS_PAGE = PAGE.parent / 'vector-search-on-disk-and-with-filters.md'
+if FILTERS_PAGE.exists():
+    ftext = FILTERS_PAGE.read_text(encoding='utf-8')
+    n_cross = 0
+    # the query epidemic: its nearest of the 5,000 words, outbreak, and that word's squared distance
+    q_epi = list(ds.query_words).index('epidemic')
+    assert WORDS[ds.gt_ids[q_epi, 0]] == 'outbreak'
+    sq = half_up(Fr(float(ds.gt_dist[q_epi, 0])) ** 2, 3)
+    assert sq == '0.344' and f'the nearest of all 5,000, *outbreak*, is at {sq}' in ftext, sq
+    n_cross += 1
+    # links per element in layer 0 of the base index (M = 16, efConstruction 100), median of 30 seeds
+    assert full('base')
+    lk = med(col('base', 'links_layer0'), 1, 5000)
+    assert lk == '13.3' and f'have {lk} links per element in layer 0 on these vectors' in ftext, lk
+    n_cross += 1
+    print(f'cross-page checks passed: {n_cross}')
+
 if missing:
     print('\nNOT ON THE PAGE:')
     for s in missing:

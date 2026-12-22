@@ -1,12 +1,13 @@
 # Vector Search experiments
 
-Scripts for the library unit Vector Search (`app/content/library/vector-search.md`). Every index is
+Scripts for the library's Vector Search pages (the overview `app/content/library/vector-search.md` and the
+seven articles it lists). Every index is
 implemented in NumPy from the paper that introduced it. Nothing large is committed: the vector set and
 its ground truth are cached in `<system temp>/vector-search-cache/` and re-created on demand.
 
 ## Shared data
 
-- `vecdata.py`: the unit's dataset, query set, exact ground truth and recall definition. GloVe word
+- `vecdata.py`: the dataset, query set, exact ground truth and recall definition. GloVe word
   vectors (Wikipedia 2014 + Gigaword 5, 400,000 words, 100 dimensions; Public Domain Dedication and
   License), the gensim-data file `glove-wiki-gigaword-100.gz` checked by SHA-256, scaled to unit
   length; 1,000 queries removed from the base (seed 20261117); 399,000 base vectors; the 100 exact
@@ -14,7 +15,7 @@ its ground truth are cached in `<system temp>/vector-search-cache/` and re-creat
   `vecdata.dataset()` or `vecdata.dataset(n_base=100000)`. Run the file to build the caches and
   self-check. NumPy only; the ground truth is identical under the system Python and the `.venv`.
 - `vsx.py`: exact medians and quartiles over the 30 seeds, half-up rounding, the page checker (`chk`),
-  and the unit's two small real sets (Cranfield and this site's passages, through
+  and the two small real sets (Cranfield and this site's passages, through
   `tools/experiments/dense/encode.py`, which needs the `.venv`).
 
 Recall@k everywhere is `vecdata.recall_at_k`: the share of the true k nearest among the first k
@@ -31,6 +32,10 @@ number of full-dimensional distance computations per query (`index.dist_comps`).
 
 ## Article scripts (run with the `.venv` Python from the repository root; each asserts every number its page shows)
 
+Where another page of Vector Search quotes a number from a script's results, the script that computes it
+also asserts it in its sentence on that page (rounded as shown there) and prints `cross-page checks passed: N`
+before its final line.
+
 - `nearest-neighbor-search-in-high-dimensions.py`: the full scan, the k-d tree on uniform data and on
   the real sets, distance concentration (uniform data, real embeddings), the Johnson-Lindenstrauss
   lemma (tail bounds, a synthetic set, GloVe projected). `--reuse` reads the slow parts from
@@ -43,9 +48,7 @@ number of full-dimensional distance computations per query (`index.dist_comps`).
 Figures: `tools/figures/nearest-neighbor-search-in-high-dimensions.py` and
 `tools/figures/locality-sensitive-hashing.py` (system Python, matplotlib) read the JSON files in `data/`.
 
-<!-- Writers B and C: append your modules and scripts below. -->
-
-## Inverted files, product quantization, benchmarking (writer B)
+## Inverted files, product quantization, benchmarking
 
 - `ivf.py`: Lloyd's k-means (seeds are random training vectors, an empty cluster keeps its centroid) and
   the inverted file index with uncompressed lists (IVF-Flat), after section IV of Jegou, Douze and
@@ -54,15 +57,15 @@ Figures: `tools/figures/nearest-neighbor-search-in-high-dimensions.py` and
   distance computation with lookup tables, exhaustive search with optional exact re-ranking, IVFADC on
   residuals) and optimized product quantization after Ge, He, Ke and Sun (2013) (orthogonal Procrustes
   step, non-parametric alternation, eigenvalue allocation).
-- `inverted-file-indexes-for-vectors.py`: the six points of the course's cluster pruning exercise read
-  as an index, the cost model, GloVe with K = 158, 632 and 2,528 cells and with 632 random leaders (30
-  seeds each), the two traced queries, the bisector certificate, and Cranfield's dense vectors (needs
-  the `.venv` for that part). A full run resumes from `data/inverted-file-indexes-for-vectors.json`;
+- `inverted-file-indexes-for-vectors.py`: the six documents on a line of the page `cluster-hypothesis`
+  (its worked problem 2) read as an index, the cost model, GloVe with K = 158, 632 and 2,528 cells
+  and with 632 random leaders (30 seeds each), the two traced queries, the bisector certificate, and
+  Cranfield's dense vectors (needs the `.venv` for that part). A full run resumes from `data/inverted-file-indexes-for-vectors.json`;
   `--check` (either Python) only checks the page against it.
 - `product-quantization.py`: the eight-vector example in exact arithmetic, then `--part main` (399,000
   vectors, M = 10, k* = 256), `--part sweep` and `--part opq` (50,000 vectors), 30 seeds each, saved to
   `data/product-quantization.json`; with no part it checks the page.
-- `benchmarking-vector-indexes.py`: every index of the unit on 5,000 and 50,000 GloVe vectors
+- `benchmarking-vector-indexes.py`: every index of these pages on 5,000 and 50,000 GloVe vectors
   (`--part n5000`, `--part n50000`; HNSW counts are read from `data/hnsw-runs-*.json`), IVF on the two
   small real sets (`--part small`, `.venv`), wall-clock scan against IVF (`--part timing`); with no part
   it checks the page against `data/benchmarking-vector-indexes.json`.
@@ -73,10 +76,10 @@ Figures: `tools/figures/inverted-file-indexes-for-vectors.py`, `tools/figures/pr
 `benchmarking-vector-indexes.py --part timing` appends one session of nine alternating rounds per run;
 `--part lsh` recomputes the LSH rows with the current `lsh.py`.
 
-## HNSW, on disk and with filters (writer C)
+## HNSW, on disk and with filters
 
 - `hnsw.py`: Hierarchical Navigable Small World graphs from Algorithms 1 to 5 of Malkov and Yashunin
-  (2020), with both neighbor selections and the unit's index interface; `save` / `load` for the graph.
+  (2020), with both neighbor selections and the common index interface; `save` / `load` for the graph.
 - `hnsw_check.py`: asserts that `hnsw.py` and a literal set-based transcription of the listings build
   the same graphs and return the same answers in 405 configurations (about two minutes).
 - `hnsw_runs.py <config>`: the seeded builds (30 seeds; 5,000 GloVe vectors, 1,000 queries; a synthetic
@@ -92,6 +95,8 @@ Figures: `tools/figures/inverted-file-indexes-for-vectors.py`, `tools/figures/pr
   `--check <seed>`).
 - `vector-search-on-disk-and-with-filters.py`: the article of that name: RobustPrune and the
   convergence proposition checked, the anisotropic loss checked numerically, tables from
-  `filters_runs.py`, the worked problems; asserts every number against the page.
+  `filters_runs.py` (seed 0 recomputed and compared with its stored record; `--no-rebuild` skips that),
+  the filtered example of the opening (query "epidemic"), the worked problems; asserts every number
+  against the page.
 
 Figures: `tools/figures/hnsw.py` and `tools/figures/vector-search-on-disk-and-with-filters.py`.

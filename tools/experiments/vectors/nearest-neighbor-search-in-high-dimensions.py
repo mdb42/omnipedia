@@ -850,5 +850,11 @@ if IVF_PAGE.exists() and ivf_shown in IVF_PAGE.read_text(encoding='utf-8'):
 print(f'fix-round checks: neighbors 6-9 of "{QW}" {", ".join(f"{d:.3f}" for d in ex_dist[5:9])}; '
       f'24 ln 400,000 = {JL_INF:.1f}; "{ivf_shown}" on inverted-file-indexes-for-vectors.md: '
       f'{"asserted" if ivf_ok else "not present"}')
+# Cross-page check: the k-d tree's share of distances that Inverted File Indexes for Vectors quotes, from the
+# unrounded count, rounded half up, in its sentence on that page (required, where the line above only reports).
+_kd = vsx.half_up(Fr(KR['glove'][0], 100) / N * 100, 1)
+assert _kd == '96.9' and IVF_PAGE.exists() and (f'computed {_kd} percent of the distances for 100 queries'
+                                                in IVF_PAGE.read_text(encoding='utf-8')), _kd
+print('cross-page checks passed: 1')
 ck.done()
 print(f'total runtime {time.time() - T0:.0f} s')

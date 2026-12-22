@@ -693,7 +693,22 @@ def check_page(data, small):
     n_signs = PAGE_CHECKS_SIGNS(chk, data, text)
     assert not missing, f'computed but not on the page: {missing}'
     print(f'seed-by-seed comparisons and sign tests: {n_signs} checks; {count[0]} values checked in all')
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data):
+    """Numbers from these runs that other pages of the part quote, computed here from the unrounded values,
+    rounded half up as the other page shows them, and asserted in their sentences on that page (read from the
+    library folder of this checkout). Returns the number of checks."""
+    bench = (PAGE.parent / 'benchmarking-vector-indexes.md').read_text(encoding='utf-8')
+    # Benchmarking Vector Indexes: the table scan of the 399,000 codes (ten lookups each), seed 0, milliseconds
+    # per query, given to the nearest ten as "about 150"
+    ms = half_up(Fr(data['main']['seed0']['table_ms_per_query']) / 10, 0) + '0'
+    assert ms == '150', ms
+    assert (f'Reading ten table entries for each of 399,000 codes took about {ms} milliseconds per query in a '
+            'run of `product-quantization.py`') in bench
+    return 1
 
 
 def sign_test(up, down):

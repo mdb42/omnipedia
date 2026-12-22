@@ -456,7 +456,48 @@ def check_page(data, S):
     EXTRA_CHECKS(chk, data, S, text)
     assert not missing, f'computed but not on the page: {missing}'
     print(f'{before} values checked by chk before the fix round, {counted[0]} with its additions')
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data, S)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data, S):
+    """Numbers from these runs that other pages of the part quote: each is computed here from the unrounded
+    values, rounded half up as the other page shows it, and asserted in its sentence on that page (read from
+    the library folder of this checkout). Returns the number of checks."""
+    n = [0]
+
+    def on(slug, value, shown, phrase):
+        """`shown` is value rounded half up to its places ('%' and thousands separators as shown); `phrase`,
+        containing it, must be on the page `slug`."""
+        text = (PAGE.parent / f'{slug}.md').read_text(encoding='utf-8')
+        plain = shown.replace('%', '')
+        got = half_up(Fr(value), len(plain.split('.')[1]) if '.' in plain else 0)
+        assert got == plain, (slug, got, shown)
+        assert shown in phrase and phrase in text, (slug, phrase)
+        n[0] += 1
+
+    N, nq = 399_000, 1000
+    km = S['kmeans-632']
+    assert data['glove']['kmeans-632']['K'] == 632 and len(data['glove']['kmeans-632']['runs']) == 30
+    # Nearest Neighbor Search in High Dimensions: K = 632 k-means cells, w = 8, all 1,000 queries, 30 seeds
+    nns = 'nearest-neighbor-search-in-high-dimensions'
+    v = km['per_w'][8]
+    on(nns, v['recall10'][0], '0.808', 'measures a recall@10 of 0.808 (over all 1,000 queries')
+    on(nns, v['comps'][0], '7,011', 'with 7,011 distance computations per query, centroids included')
+    on(nns, v['comps'][0] / N * 100, '1.8%', '1.8% of the base')
+    on(nns, 632, '632', 'an index of 632 k-means cells of which eight are searched (medians over 30 seeds)')
+    on(nns, nq, '1,000', 'over all 1,000 queries')
+    # Locality-Sensitive Hashing: the cost of a recall@10 of 0.9 with K = 632 (median of 30 seeds)
+    on('locality-sensitive-hashing', km['need_comps']['0.9'][0], '15,259',
+       'with 632 cells, it reaches a recall@10 of 0.9 with 15,259 distance computations, the 632 comparisons '
+       'with cell centers included (median of 30 seeds)')
+    # Product Quantization: the median distance of a query's nearest and tenth nearest neighbor
+    cert = data['trace']['cert']
+    on('product-quantization', cert['r1_median'], '0.737',
+       'the nearest neighbor of a typical query is at distance 0.737 and its tenth at about 0.85')
+    on('product-quantization', cert['r10_median'], '0.85',
+       'the nearest neighbor of a typical query is at distance 0.737 and its tenth at about 0.85')
+    return n[0]
 
 
 def EXTRA_CHECKS(chk, data, S, text):

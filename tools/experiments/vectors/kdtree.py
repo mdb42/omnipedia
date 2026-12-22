@@ -14,7 +14,7 @@ expected time", ACM TOMS 3(3) (their "optimized k-d tree", built on Bentley 1975
 The search is exact unless `max_leaves` stops it early (then it returns the best found in the first
 `max_leaves` leaves visited).
 
-Common interface of the unit's index modules:
+Common interface of the Vector Search index modules:
 
     index = build(vectors, leaf_size=16)
     ids = index.search(queries, k, max_leaves=None)   # int array nq x k, nearest first, -1 where short

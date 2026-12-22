@@ -663,7 +663,33 @@ def check_page(data, S):
 
     PAGE_CHECKS(chk, data, S)
     assert not missing, f'computed but not on the page: {missing}'
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data, S)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data, S):
+    """Numbers from these runs that other pages of the part quote: each is computed here from the unrounded
+    values, rounded half up as the other page shows it, and asserted in its sentence on that page (read from
+    the library folder of this checkout). Returns the number of checks."""
+    pq_text = (PAGE.parent / 'product-quantization.md').read_text(encoding='utf-8')
+    n = 0
+    b, s = data['n5000'], S['n5000']
+    N, K = b['n'], b['K']
+    # Product Quantization: IVFADC on 5,000 GloVe vectors in 71 cells, about 70 vectors to a cell
+    assert half_up(Fr(N), 0) == '5,000' and half_up(Fr(K), 0) == '71'
+    assert 'on 5,000 GloVe vectors in 71 cells' in pq_text
+    n += 1
+    assert half_up(Fr(N, K), 0) == '70' and 'where a cell holds about 70 vectors' in pq_text
+    n += 1
+    # ... where IVFADC with re-ranking, at the median over 30 seeds, needs more work than a full scan to reach a
+    # recall of 0.9: its cheapest point there is 8,574 distance-computation equivalents, 171.5% of a scan
+    d, p, rec = s['cheapest'][('ivfadc', 0.9)]
+    assert half_up(Fr(d), 0) == '8,574' and half_up(Fr(d) / N * 100, 1) == '171.5' and d > N
+    assert len(b['ivfadc']['runs']) == 30
+    assert ('IVFADC with re-ranking needed, at the median over 30 seeds, more work than a full scan to reach a '
+            'recall of 0.9') in pq_text
+    n += 1
+    return n
 
 
 def PAGE_CHECKS(chk, data, S):
