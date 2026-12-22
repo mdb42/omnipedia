@@ -303,6 +303,31 @@ pc.chk(dcg(ideal_full), "17.631")
 pc.chk(dcg(g_full) / dcg(ideal_full), "0.807")
 pc.chk(F(repr(dOF[qi])), "0.126")
 
+# McNemar's exact test on the gains and losses, and on the two judges against the reading (added in revision)
+def mcnemar(a, b):
+    """Exact two-sided p-value of McNemar's test with discordant counts a and b."""
+    return min(F(1), F(2 * sum(math.comb(a + b, x) for x in range(min(a, b) + 1)), 2 ** (a + b)))
+
+
+P_O5 = mcnemar(ao5["gain"], ao5["loss"])
+P_O20 = mcnemar(ao20["gain"], ao20["loss"])
+P_H20 = mcnemar(ah20["gain"], ah20["loss"])
+assert (ao5["gain"], ao5["loss"]) == (9, 19)
+pc.chk(P_O5, "0.087")
+pc.has("lost 19 ($p = 0.087$)")
+pc.chk(P_O20, "0.076")
+assert P_H20 < F(1, 1000)
+pc.has("Haiku's is ($p < 0.001$)")
+o_only = [i for i in split if rows[i][2] == lab[i] and rows[i][1] != lab[i]]
+h_only = [i for i in split if rows[i][1] == lab[i] and rows[i][2] != lab[i]]
+assert not any((rows[i][1] == lab[i]) != (rows[i][2] == lab[i]) for i in rnd)  # no discordant pair in the sample
+assert (len(o_only), len(h_only)) == (10, 3)
+pc.has("the Opus judge matched the reading on 10 split responses where Haiku did not, and Haiku on 3")
+P_J = mcnemar(len(o_only), len(h_only))
+pc.chk(P_J, "0.092")
+assert Do[5]["gold_in_k"] == 62
+pc.has("in the top five for 62 of Opus's questions")
+
 if __name__ == "__main__":
     for tag, d in D.items():
         print(f"== {tag} n {d['n']}; oracle wrong {len(d['oracle_wrong'])}")
@@ -319,4 +344,7 @@ if __name__ == "__main__":
         print(key, r["n"], fmt(r["exact"], 3), fmt(r["qwk"], 3), "bin", fmt(r["bin_exact"], 3), fmt(r["bin_kappa"], 3), r["bin_confusion"])
     for w in mean:
         print("baseline nDCG@10 over the 25 calibration queries with", w, "grades:", fmt(mean[w], 3))
+    print("McNemar exact p: opus top 5", fmt(P_O5, 3), "; opus top 20", fmt(P_O20, 3), "; haiku top 20", fmt(P_H20, 6))
+    print("judges against the reading on split responses: opus only", len(o_only), "haiku only", len(h_only), "p", fmt(P_J, 3))
+    print("opus: annotated passage in BM25's top five for", Do[5]["gold_in_k"], "questions")
     pc.done()
