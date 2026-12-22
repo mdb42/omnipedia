@@ -143,7 +143,7 @@ class Engine:
 
 CENTRAL = Engine(DOCS)
 GLOBAL = (CENTRAL.N, CENTRAL.df, CENTRAL.avgdl)
-for _q in QIDS[:25]:                                             # the engine reproduces the unit's BM25
+for _q in QIDS[:25]:                                             # the engine reproduces cranexp's BM25
     assert [d for d, _ in CENTRAL.search(cx.queries[_q], 1000)] == cx.bm25(cx.queries[_q])[:1000]
 REL = {q: {d for d, g in cx.qrels[q].items() if g > 0} for q in QIDS}
 CENTRAL_TOP = {q: [d for d, _ in CENTRAL.search(cx.queries[q], 10)] for q in QIDS}
@@ -820,6 +820,86 @@ def checks(ref, results):
     assert [d for _, _, d in fused] == merge_round_robin(lists)
 
 
+# ---------------------------------------------------------------------------- split-by-split counts (fix round)
+def sign_p(wins, n):
+    """Exact two-sided sign test: probability of a split at least as uneven as wins of n under 1/2."""
+    t = min(wins, n - wins)
+    return min(Fr(1), 2 * Fr(sum(math.comb(n, i) for i in range(t + 1)), 2 ** n))
+
+
+def checks_splits(ref, results):
+    print('\nSplit-by-split counts (30 topical splits) and other values added in the fix round')
+    T = 'topical'
+    rows = results[T]
+
+    def e(r, s, k, m):
+        return r['eff'][(s, k, m)][0]
+
+    def count(f):
+        return sum(1 for r in rows if f(r))
+
+    def need(s):
+        if s not in page:
+            missing.append(s)
+    # the single index against three CORI shards with shared statistics
+    w = count(lambda r: ref[0] > e(r, 'cori', 3, 'global'))
+    print(f'   single index above three CORI shards (shared statistics) on {w} of 30; sign p {float(sign_p(w, 30)):.4f}')
+    assert w == 21 and count(lambda r: ref[0] < e(r, 'cori', 3, 'global')) == 9
+    chk(sign_p(21, 30), '0.043')
+    need('ahead on 21 of the 30 splits')
+    # shared statistics against raw scores, and selection weights against raw scores, three shards
+    assert count(lambda r: e(r, 'cori', 3, 'global') > e(r, 'cori', 3, 'raw')) == 30
+    assert count(lambda r: e(r, 'cori', 3, 'cori-weighted') > e(r, 'cori', 3, 'raw')) == 30
+    need('beat raw scores on all 30 splits')
+    need('on every one of the 30 splits')
+    # regression against normalization: three shards, then all ten
+    w3 = count(lambda r: e(r, 'cori', 3, 'ssl') > e(r, 'cori', 3, 'cori-normalized'))
+    l3 = count(lambda r: e(r, 'cori', 3, 'ssl') < e(r, 'cori', 3, 'cori-normalized'))
+    print(f'   regression above normalization, three shards, on {w3} of 30, below on {l3}; sign p {float(sign_p(w3, 30)):.4f}')
+    assert (w3, l3) == (19, 11)
+    chk(sign_p(19, 30), '0.2')
+    need('ahead on 19 of the 30 splits and behind on 11')
+    gap = med(results, T, lambda r: e(r, 'all', S, 'ssl'))[0] - med(results, T, lambda r: e(r, 'all', S, 'cori-normalized'))[0]
+    chk(gap, '0.032')
+    assert count(lambda r: e(r, 'all', S, 'ssl') > e(r, 'all', S, 'cori-normalized')) == 30
+    need('by 0.032, on all 30 splits')
+    # every merge lower with all ten shards than with three, on every split
+    for m in ('ssl', 'cori-normalized', 'cori-weighted', 'raw', 'round-robin'):
+        assert count(lambda r: e(r, 'cori', 3, m) > e(r, 'all', S, m)) == 30, m
+    need('than with three, on each of the 30 splits')
+    # CORI on samples against ReDDE, three shards, shared statistics
+    w = count(lambda r: e(r, 'cori-sampled', 3, 'global') > e(r, 'redde', 3, 'global'))
+    print(f'   CORI (samples) above ReDDE, three shards, shared statistics, on {w} of 30')
+    assert w == 24
+    need('CORI ahead on 24 of the 30 splits')
+    # selection: complete against sampled CORI; true against estimated sizes for ReDDE
+    for k in (1, 2, 3, 5):
+        assert count(lambda r: r['rk']['cori'][k] > r['rk']['cori-sampled'][k]) == 30
+    need('ahead on all 30 splits at every cutoff')
+    w1 = count(lambda r: r['rk']['redde-true-sizes'][1] > r['rk']['redde'][1])
+    w5 = count(lambda r: r['rk']['redde-true-sizes'][5] > r['rk']['redde'][5])
+    print(f'   ReDDE with true sizes above estimated sizes at R_1 on {w1} of 30, at R_5 on {w5}')
+    assert (w1, w5) == (24, 14)
+    need('ahead on 24 of the 30 splits at $R_1$, on 14 at $R_5$')
+    # the random split: raw merge of all ten shards against the single index
+    chk(Fr(ref[0]) - med(results, 'random', lambda r: e(r, 'all', S, 'raw'))[0], '0.007')
+    # median largest and smallest topical shard
+    chk(median_iqr([max(r['sizes']) for r in rows])[0], '242')
+    chk(median_iqr([min(r['sizes']) for r in rows])[0], '52')
+    # query 185: shard 4's size estimate; the regression's first ten equal raw scores'; abstract 390's shard;
+    # the ratio 0.003 cutoff on the running example
+    D = D185
+    tb = D['tb']
+    chk(tb.size_est[3], '199.8')
+    assert D['runs']['ssl'][:10] == D['runs']['raw'][:10]
+    assert tb.home['390'] + 1 == 5
+    need('abstract 390, a nonrelevant one from shard 5')
+    cut = Fr(3, 1000) * sum(tb.size_est)
+    print(f'   ratio 0.003 on the running example: cutoff {float(cut):.2f} estimated documents')
+    assert 3 <= cut < Fr(7, 2)
+    need('the cutoff is about three estimated documents')
+
+
 if __name__ == '__main__':
     import time
     t0 = time.time()
@@ -827,6 +907,7 @@ if __name__ == '__main__':
     print(f'({time.time() - t0:.0f} s)')
     trace_185()
     checks(ref, results)
+    checks_splits(ref, results)
     if page:
         print('\nstrings asserted but not found on the page:', sorted(set(missing)) or 'none')
         assert not missing, sorted(set(missing))
