@@ -1,6 +1,6 @@
-"""Shared encoding module of the Text Embeddings and Dense Retrieval unit (and the Vector Search unit).
+"""Shared encoding module of the part Text Embeddings and Dense Retrieval (and of the part Vector Search).
 
-One small pretrained bi-encoder, pinned by name and revision, run on the CPU; every script of the unit
+One small pretrained bi-encoder, pinned by name and revision, run on the CPU; every script of the part
 imports this module, so that every article uses the same vectors.
 
     MODEL      sentence-transformers/all-MiniLM-L6-v2
@@ -48,7 +48,7 @@ links replaced by their text, markup and code removed, mathematics dropped). Pas
 after that (a display equation alone, a figure line) are left out.
 
 The pages are fixed by data/site_snapshot.json (slug -> SHA-256 of the body, taken at the commit named
-there): pages added to the working tree later (this unit's own articles, for one) are ignored, and the
+there): pages added to the working tree later (this part's own articles, for one) are ignored, and the
 snapshot pages are read as they were at that commit (extracted from git into the cache and checked against
 the recorded hashes), so the passage set and every number computed from it stay the same while the library
 grows and old pages are edited.
@@ -83,7 +83,7 @@ DATA = HERE / 'data'
 CACHE = Path(tempfile.gettempdir()) / 'dense-retrieval-cache'
 SNAPSHOT = DATA / 'site_snapshot.json'
 PASSAGE_VERSION = 'title. heading. plain_text 1'   # change when the encoded text's recipe changes
-SNAPSHOT_COMMIT = '643484d'   # the commit the library units were branched from
+SNAPSHOT_COMMIT = '643484d'   # the commit this part's articles were branched from
 EVAL_COMMIT = 'b5416d8'       # the search judgments these pages report (before the 2026-11-17 re-pool)
 _FILES = ['config.json', 'config_sentence_transformers.json', 'modules.json', 'sentence_bert_config.json',
           'model.safetensors', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json',

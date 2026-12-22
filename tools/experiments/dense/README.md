@@ -1,9 +1,9 @@
 # Dense retrieval experiments
 
-Scripts behind the numbers in the library unit Text Embeddings and Dense Retrieval
+Scripts behind the numbers in the articles of the part Text Embeddings and Dense Retrieval
 (`text-embeddings-and-dense-retrieval`). Local only; `tools/` is not deployed.
 
-One pretrained bi-encoder serves the whole unit, pinned in `encode.py`:
+One pretrained bi-encoder serves every article of the part, pinned in `encode.py`:
 `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`
 (384 dimensions, unit-length output, 256 word pieces). Its weights and every vector are cached in
 `<system temp>/dense-retrieval-cache/` and never committed; see the docstring of `encode.py`.
@@ -33,7 +33,7 @@ Add one line per script below.
                                                     # the counting bound of Weller et al., crowding, BM25F against the dense run
                                                     # on the known-item and topical queries, a containing-passage test (30 seeds),
                                                     # BEIR's Table 2 retyped; writes data/limits.json
-    python evaluating-embedding-models.py           # evaluating-embedding-models: two pinned models (the unit's and
+    python evaluating-embedding-models.py           # evaluating-embedding-models: two pinned models (the part's and
                                                     # mixedbread-ai/mxbai-embed-xsmall-v1 at e6ac24e5d6efb8782b59de1647b3ececb4ece94e)
                                                     # on Cranfield and on this site, paired tests, shortened vectors (truncation,
                                                     # principal components, random projection), queries needed; downloads the
@@ -56,7 +56,7 @@ stopping at it (for drafting only; a normal run asserts every value and that the
 
 
     python sentence-and-passage-encoders.py         # sentence-and-passage-encoders: query 185 token by token, pooling rules,
-                                                    # three pinned networks as retrievers on Cranfield (the unit's model, the
+                                                    # three pinned networks as retrievers on Cranfield (the part's model, the
                                                     # MiniLM checkpoint it started from, bert-base-uncased), cosine geometry,
                                                     # joined abstracts, exact pooling problems; about 12 minutes the first time
                                                     # (pools every token vector once per network), 3 minutes after

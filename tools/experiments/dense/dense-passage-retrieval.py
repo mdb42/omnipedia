@@ -681,3 +681,25 @@ print(f'   pairs: {len(by_pair)}; skim only {n_one}; three judges {n_three}; non
 (HERE / 'data' / 'dense-passage-retrieval.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
 print(f'\nwrote data/dense-passage-retrieval.json; {time.perf_counter() - T0:.0f} s')
 chk.done('dense-passage-retrieval')
+
+# ---- cross-page checks: numbers computed here that other pages of the part print ------------------------------
+# (appended after chk.done, so every line above prints as before). Each string is built from the unrounded values.
+def _cross(slug, strings):
+    text = (R.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_t = tests['ndcg10']                  # dense - BM25, nDCG@10 on Cranfield: p of t and the randomization p
+assert R.half_up(_t['p_t'], 2) == R.half_up(_t['p_rand'], 2) == '0.31', (_t['p_t'], _t['p_rand'])
+_bm25 = R.half_up(mean(col('BM25', 'ndcg10')), 3)
+_n = _cross('sentence-and-passage-encoders', [f"tests and cannot detect ($p = {R.half_up(_t['p_t'], 2)}$)"])
+_n += _cross('contrastive-training-for-retrieval', [f"and BM25's {_bm25} from the script of [[dense-passage-retrieval",
+                                                    f"far below BM25's {_bm25} and"])
+_n += _cross('evaluating-embedding-models', [
+    f"top ten scores {R.half_up(m_d['ndcg10'], 3)} in nDCG@10 against BM25's {R.half_up(m_b['ndcg10'], 3)}",   # query 185
+    f'Their graded judgments, {len(by_pair):,} query-page pairs',
+    f'For {n_one:,} pairs the grade is a model judge',
+    f"On those {n_three:,} the judge's grade"])
+print(f'cross-page checks passed: {_n}')

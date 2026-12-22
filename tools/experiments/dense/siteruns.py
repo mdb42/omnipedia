@@ -1,7 +1,7 @@
-"""Helpers shared by the scripts of three articles of the Text Embeddings and Dense Retrieval unit:
+"""Helpers shared by the scripts of the part Text Embeddings and Dense Retrieval, written for three of its articles:
 hard-negatives-and-distillation, limits-of-single-vector-retrieval, evaluating-embedding-models.
 
-Everything that touches a model goes through encode.py (the unit's one encoder wrapper); this module only
+Everything that touches a model goes through encode.py (the part's one encoder wrapper); this module only
 adds the things those three scripts need in common:
 
     siteruns.site_index()                       the site's BM25F index (app.search.SearchIndex) on the snapshot pages
@@ -205,7 +205,7 @@ def recall_cran(rank, judged, k):
 
 
 def cran_split():
-    """The unit's seeded split of the 225 queries (cranexp.py: random.Random(7), 112 development, 113 test)."""
+    """The seeded split of the 225 queries used by these pages (cranexp.py: random.Random(7), 112 development, 113 test)."""
     import random
     C = cran()
     qids = sorted(C.queries, key=int)

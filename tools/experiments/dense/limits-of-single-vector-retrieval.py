@@ -628,3 +628,25 @@ for name, pct, whole in (('BioASQ', '-34.2', '34'), ('Quora', '8.0', '8')):
 (HERE / 'data' / 'limits.json').write_text(json.dumps(OUT, indent=1, sort_keys=True) + '\n', encoding='utf-8')
 print(f'\nwrote data/limits.json; {time.perf_counter() - T0:.0f} s')
 chk.done(SLUG)
+
+# ---- cross-page checks: numbers computed here that other pages of the part print ------------------------------
+# (appended after chk.done, so every line above prints as before). Each string is built from the unrounded values.
+def _cross(slug, strings):
+    text = (siteruns.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_over = sum(n > encode.MAX_LEN for n in lens)
+_nq, _tc, _to = BEIR['NQ'], BEIR['Touche-2020'], BEIR['TREC-COVID']    # columns: 0 BM25, 5 ANCE
+assert _to[5] < _to[0]                                                 # "ANCE from 0.654, slightly below BM25"
+_n = _cross('evaluating-embedding-models', [
+    f"{_over:,} of this site's {NP:,} passages, {half_up(100 * trunc_share, 1)}%, are longer than {encode.MAX_LEN}",
+    f'ANCE scores {half_up(_nq[5])} in nDCG@10 on NQ, where BM25 scores {half_up(_nq[0])}, and {half_up(_tc[5])} on '
+    f"Touché-2020, where BM25 scores {half_up(_tc[0])}; the table's summary row puts it {half_up(-printed['ANCE'], 1)}% below BM25",
+    f'BM25 rose from {half_up(_to[0])} to', f'ANCE from {half_up(_to[5])}, slightly below BM25'])
+_n += _cross('dense-passage-retrieval', [                              # the judged shares of the topical top tens
+    f"So {half_up(100 * OUT['topical']['jl'], 1)}% of BM25F's top-ten results have a judgment",
+    f"only {half_up(100 * OUT['topical']['jd'], 1)}% are judged"])
+print(f'cross-page checks passed: {_n}')
