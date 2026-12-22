@@ -440,6 +440,15 @@ assert 1200 - sum(1 for q in S_['topical'] for s in nr.bm25f(q['query'], 20) if 
 unj = sum(1 for q in S_['topical'] for s in nr.bm25f(q['query'], 20) if s not in S_['qrels'].get(q['qid'], {}))
 CHECKS.append((unj, '49', 'unjudged candidate pages'))
 CHECKS.append((1200, '1,200', ''))
+# Fix round: the T22 example as the page names it, and the number of scored query-passage pairs
+assert {s for s, _, _ in R['ex_top5']} == {'sleeper-agents'}
+assert [s for s, _, _ in R['ex_cap']][1:4] == ['a-small-number-of-samples-can-poison-llms-of-any-size', 'anthropic-research',
+                                                'written-principles-and-model-behavior']
+assert R['ex_cap'][4][1] < 2
+assert len({s for s, _, _ in R['ex_mmr07']}) == 3 and sum(s == 'sleeper-agents' for s, _, _ in R['ex_mmr07']) == 2
+assert {s for s, _, _ in R['ex_mmr07']} - {'sleeper-agents'} == {'a-small-number-of-samples-can-poison-llms-of-any-size', 'anthropic-research'}
+assert all(g == 2.0 for s, g, _ in R['ex_mmr07'] if s != 'sleeper-agents')
+CHECKS.append((len(LOGITS), '23,851', 'query-passage pairs scored'))
 for value, shown, what in CHECKS:
     chk(value, shown, what)
 chk.done(SLUG)
