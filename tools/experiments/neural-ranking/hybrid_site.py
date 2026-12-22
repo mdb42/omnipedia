@@ -1,5 +1,6 @@
 # Site part of hybrid-retrieval.py, run inside it with --site (exec'd: uses its N, res, show, np, math).
-# The current pages through the ranker registry; measurements that pooling cannot bias.
+# The pages of commit 5abda21 (rebuilt from git) through the ranker registry: judged shares, the judged topical
+# comparison of the three rankers whose top 20s were pooled at that commit, known items and overlap.
 import importlib as _il
 
 _EVAL = N.ROOT / 'tools' / 'search' / 'eval'

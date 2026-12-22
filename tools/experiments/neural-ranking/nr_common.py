@@ -1,18 +1,18 @@
-"""Shared data and runs for the scripts of the Neural Ranking and Hybrid Retrieval unit (writer 1's three
-articles; anyone may import it).
+"""Shared data and runs for cross-encoder-reranking.py, multi-stage-ranking.py and result-diversification.py
+(part Neural Ranking and Hybrid Retrieval; any script may import it).
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe). Everything that
-touches the bi-encoder goes through unit 1's encode.py and siteruns.py; the cross-encoder goes through
+touches the bi-encoder goes through tools/experiments/dense/encode.py and siteruns.py; the cross-encoder goes through
 xenc.py. Nothing here prints or stores an evaluation query's text: queries are referred to by id.
 
     import nr_common as nr
-    C = nr.cran()                          # cranexp (analyzer, BM25, judgments) as unit 1 uses it
+    C = nr.cran()                          # cranexp (analyzer, BM25, judgments) as siteruns.py uses it
     nr.CRAN                                # dict: qids (225, numeric order), qtext, dtext, judged {qid: {doc: grade}}
     nr.bm25_run(q)                         # [doc ids], every abstract sharing a stemmed term, BM25 order
-    nr.dense_run(q)                        # [doc ids], all 1,400 by cosine (unit 1's vectors), ties by id
+    nr.dense_run(q)                        # [doc ids], all 1,400 by cosine (encode.py's vectors), ties by id
     nr.cran_ce(q, docs)                    # {doc: cross-encoder logit} (cached per pair)
     nr.rerank(cands, scores)               # cands sorted by score, ties by original position
-    nr.ndcg_cran, nr.recall_cran           # unit 1's Cranfield measures (gain 5 - grade)
+    nr.ndcg_cran, nr.recall_cran           # siteruns.py's Cranfield measures (gain 5 - grade)
     nr.site()                              # dict: index, passages by slug, topical queries, qrels, known items
     nr.bm25f(query, limit)                 # [slugs] from the live ranker on the snapshot
     nr.site_ce(query, slugs)               # {slug: [logits of the page's passages, in passage order]}
@@ -157,7 +157,7 @@ def cran_ce(q, docs):
 
 # ---- this site ------------------------------------------------------------------------------------------
 _site = None
-# The judgments are read as they stood at this commit (the base of the unit's branch), so that judgments
+# The judgments are read as they stood at this commit (the base of the part's branch), so that judgments
 # added later (new pooled rankers) do not move the numbers on the pages; the query sets must be unchanged.
 EVAL_COMMIT = 'c057efe'
 

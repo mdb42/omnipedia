@@ -473,4 +473,16 @@ for _c in (0, 1):
 for _c in (0, 1):
     _all = sorted(res, key=lambda key: mean(res[key][_c]))
     assert set(_all[:2]) == {('untuned', 'cls'), ('bert', 'cls')}, (_c, _all[:3])
+# ---- cross-page checks: numbers computed here that pages of Neural Ranking and Hybrid Retrieval print ---------
+# (one new output line before the summary; built from the values above)
+def _cross(slug, strings):
+    text = (R.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_n = _cross('cross-encoder-reranking', [f'{60 * len(sp):,} cross-encoder passes to score every site passage',
+                                        f'against {60 + len(sp):,} bi-encoder passes'])
+print(f'cross-page checks passed: {_n}')
 chk.done('sentence-and-passage-encoders')

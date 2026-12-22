@@ -1,10 +1,10 @@
-"""Helpers shared by the three scripts of writer 2 of the unit Neural Ranking and Hybrid Retrieval
+"""Helpers shared by three scripts of the part Neural Ranking and Hybrid Retrieval
 (late-interaction-and-colbert.py, learned-sparse-retrieval.py, hybrid-retrieval.py). No model is loaded here.
 
     cran()                  tools/experiments/cranfield/cranexp.py as a module (analyzer, postings, judgments)
     bm25_scores(q)          {doc_id: BM25 score} for an analyzed query, exactly cranexp.bm25's sum (k1 1.2, b 0.75)
     rank_of_scores(sc)      doc ids by score, ties by document number (cranexp's order)
-    dense_scores()          (doc_ids, query_ids, S): the unit 1 dense retriever's cosines, S[query row, doc row]
+    dense_scores()          (doc_ids, query_ids, S): the dense retriever's cosines (tools/experiments/dense/encode.py), S[query row, doc row]
     measure(rank, judged)   nDCG@10 (gain 5 - grade), recall@10/100/1000, AP@1000
     paired(a, b)            mean difference b - a, t, two-sided p of the paired t-test, randomization p (20,000
                             sign flips, seed 1), 95% bootstrap interval (10,000 resamples, seed 20261113), wins/losses

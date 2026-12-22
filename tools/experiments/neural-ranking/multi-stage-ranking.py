@@ -452,4 +452,14 @@ CHECKS += [
 assert abs(math.fsum(p1_terms) - (R['p2_idcg'] - R['p2_dcg'])) < 1e-12   # ideal = oracle's six terms + these three
 for value, shown, what in CHECKS:
     chk(value, shown, what)
+# ---- cross-page checks (appended; one new output line): numbers computed here that another page prints ------
+def _cross(slug, strings):
+    text = (nr.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_n = _cross('cross-encoder-reranking', [f"({nr.half_up(R['site_10_3'])} against {nr.half_up(R['site_10_None'])})"])
+print(f'cross-page checks passed: {_n}')
 chk.done(SLUG)

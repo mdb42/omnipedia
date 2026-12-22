@@ -1,4 +1,4 @@
-"""The unit 1 dense retriever run on the site's CURRENT pages (not the frozen snapshot), for the ranker registry
+"""The dense retriever of tools/experiments/dense run on the site's CURRENT pages (not the frozen snapshot), for the ranker registry
 (tools/search/eval/rankers.py: 'dense-minilm', 'hybrid-rrf') and for hybrid-retrieval.py.
 
 The passages are cut and cleaned exactly as tools/experiments/dense/encode.py cuts the snapshot (the warehouse's

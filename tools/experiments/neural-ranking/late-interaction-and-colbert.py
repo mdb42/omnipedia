@@ -302,7 +302,7 @@ for k, v in var.items():
     print(f'{k:42s} nDCG@10 {mean(M[k]):.4f} R@100 {mean(M[k], "r100"):.4f}  vs full: {p["diff"]:+.4f} p {p["p"]:.4f}')
 
 # ---- MaxSim on vectors never trained for it: the pair-trained MiniLM bi-encoder's token vectors ------------
-show('MaxSim over the unit 1 encoder (all-MiniLM-L6-v2) token vectors')
+show('MaxSim over the pair-trained MiniLM (all-MiniLM-L6-v2) token vectors')
 cache = LM.CACHE / 'neural-ranking' / 'minilm-token-vectors.npz'
 texts = LM._cran_texts()
 if not cache.exists():

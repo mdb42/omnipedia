@@ -414,6 +414,19 @@ if '--site' in sys.argv:
     chk(v, '0.0005', 'share of resamples with hybrid minus baseline not positive')
     print('hybrid-rrf minus baseline, nDCG@10 all: share of resamples not positive', v)
 
+# ---- cross-page checks (appended; one new output line): numbers computed here that another page prints ------
+def _cross(slug, strings):
+    text = (N.SR.LIBRARY / f'{slug}.md').read_text(encoding='utf-8')
+    missing = [s for s in strings if s not in text]
+    assert not missing, f'not on the page {slug}.md: {missing}'
+    return len(strings)
+
+
+_b185, _d185 = (N.SR.ndcg_cran(runs[k][i185], judged[i185]) for k in ('BM25', 'dense'))
+_n = _cross('cross-encoder-reranking', ['its reciprocal rank fusion of BM25 and the bi-encoder reached an nDCG@10 of '
+                                        f"{N.half_up(res['cran_fixed']['RRF']['ndcg10'])}"])
+_n += _cross('late-interaction-and-colbert', [f'against {N.half_up(_b185)} for BM25 and {N.half_up(_d185)} for the dense retriever'])
+print(f'cross-page checks passed: {_n}')
 chk.done(SLUG)
 DATA.mkdir(exist_ok=True)
 if OUT.exists() and '--site' not in sys.argv:
