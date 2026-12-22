@@ -38,6 +38,11 @@ PAGE = os.path.join(ROOT, 'app', 'content', 'library', 'caching-in-search-engine
 page = open(PAGE, encoding='utf-8').read() if os.path.exists(PAGE) else ''
 missing = []
 SEEDS = range(1, 31)
+SIM_ROWS = {}
+DRIFT_RES = {}
+SIM_RES = {}
+CHE_OUT = {}     # per-seed hit rates, kept for the per-seed checks at the end (no output of their own)
+DRIFT_ROWS = {}
 
 
 def half_up(x, places):
@@ -279,6 +284,7 @@ def simulate(che_out):
                 rows[(C, 'lru')].append(Fr(lru_hits(lst, C, WARM), R))
                 half = top_trained(train, C // 2)
                 rows[(C, 'sdc')].append(Fr(lru_hits(lst, C - C // 2, WARM, static=half), R))
+        SIM_ROWS[s] = rows
         for C in (100, 1000, 10000):
             ex = static_hit(U, s, C)
             ch = che_out[(s, C)][1]
@@ -296,6 +302,8 @@ def simulate(che_out):
 
 def assert_sim(res, che_out):
     U = 100000
+    SIM_RES.update(res)
+    CHE_OUT.update(che_out)
     shown = {
         (0.8, 100): ('0.179', '0.179', '0.068', '0.068', '0.178'),
         (0.8, 1000): ('0.340', '0.340', '0.204', '0.204', '0.334'),
@@ -359,6 +367,7 @@ def drift():
             rows['trained'].append(Fr(int(np.isin(test, np.fromiter(tr, dtype=np.int64)).sum()), R))
             rows['lru'].append(Fr(lru_hits(lst, C, WARM), R))
             rows['sdc'].append(Fr(lru_hits(lst, C // 2, WARM, static=top_trained(train, C // 2)), R))
+        DRIFT_ROWS[m] = rows
         res[m] = {k: median_iqr(v) for k, v in rows.items()}
         print(f'   m = {m:2d}: trained static {fmt(res[m]["trained"])}; LRU {fmt(res[m]["lru"])}; '
               f'half and half {fmt(res[m]["sdc"])}')
@@ -367,6 +376,7 @@ def drift():
         chk(res[m]['trained'][0], tr)
         chk(res[m]['lru'][0], lru)
         chk(res[m]['sdc'][0], sdc)
+    DRIFT_RES.update(res)
     return res
 
 
@@ -558,6 +568,113 @@ def worked(che_out):
     chk(1 - with_both / plain, '0.70')
 
 
+# ---------------------------------------------------------------------------- checks added in the fix round
+def _betacf(a, b, x):
+    """Continued fraction for the regularized incomplete beta function (modified Lentz)."""
+    tiny, qab, qap, qam = 1e-300, a + b, a + 1, a - 1
+    c, d = 1.0, 1 - qab * x / qap
+    d = 1 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1 + aa * d
+        d = 1 / (d if abs(d) > tiny else tiny)
+        c = 1 + aa / c
+        c = c if abs(c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1 + aa * d
+        d = 1 / (d if abs(d) > tiny else tiny)
+        c = 1 + aa / c
+        c = c if abs(c) > tiny else tiny
+        de = d * c
+        h *= de
+        if abs(de - 1) < 1e-15:
+            break
+    return h
+
+
+def t_two_sided_p(t, df):
+    """Two-sided p-value of Student's t with df degrees of freedom: I_x(df/2, 1/2), x = df/(df + t^2)."""
+    x = df / (df + t * t)
+    a, b = df / 2, 0.5
+    lbt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+    if x < (a + 1) / (a + b + 2):
+        return math.exp(lbt) * _betacf(a, b, x) / a
+    return 1 - math.exp(lbt) * _betacf(b, a, 1 - x) / b
+
+
+def paired(a, b):
+    """Paired t-test of a - b over the seeds: (mean difference, seeds with a > b, seeds with a < b, two-sided p)."""
+    d = [float(x - y) for x, y in zip(a, b)]
+    n = len(d)
+    mean = math.fsum(d) / n
+    sd = math.sqrt(math.fsum((x - mean) ** 2 for x in d) / (n - 1))
+    t = mean / (sd / math.sqrt(n))
+    return mean, sum(x > 0 for x in d), sum(x < 0 for x in d), t_two_sided_p(t, n - 1)
+
+
+def fix_round_checks():
+    print('\n7. Checks added in the fix round (per seed, paired t-tests over the 30 seeds, quartiles of the drift table)')
+    # the t-test against a known value: t = 2.045 with 29 degrees of freedom is the two-sided 5% point
+    assert abs(t_two_sided_p(2.04523, 29) - 0.05) < 1e-4
+    # Yahoo! log of Cambazoglu et al. (2010, section 4.1): share distinct
+    share = Fr(65100647, 130320176)
+    print(f'   Yahoo! log: {float(share):.4f} distinct')
+    assert half_up(100 * share, 0) == '50'
+    if '| 50% |' not in page:
+        missing.append('| 50% |')
+    # every row: simulated ideal within 0.001 of the formula, simulated LRU within 0.001 of Che
+    worst_s = max(abs(SIM_RES[k]['ideal'][0] - Fr(static_hit(100000, k[0], k[1]))) for k in SIM_RES)
+    worst_c = max(abs(SIM_RES[k]['lru'][0] - Fr(CHE_OUT[k][1])) for k in SIM_RES)
+    print(f'   largest gap, simulated ideal against formula {float(worst_s):.5f}; simulated LRU against Che {float(worst_c):.5f}')
+    assert worst_s <= Fr(1, 1000) and worst_c <= Fr(1, 1000)
+    # per-seed universals of the main simulation
+    for s, rows in SIM_ROWS.items():
+        for C in (100, 1000, 10000):
+            ideal, lru, tr, sdc = (rows[(C, p)] for p in ('ideal', 'lru', 'trained', 'sdc'))
+            assert all(i > x for i, x in zip(ideal, lru))                  # LRU below the ideal on every seed
+            assert all(i > x for i, x in zip(ideal, sdc))
+            above = sum(t > i for t, i in zip(tr, ideal))
+            expect = {(1.0, 100): 1, (1.2, 100): 2}.get((s, C), 0)
+            print(f'   s = {s}, C = {C:6d}: trained static above the ideal on {above} of 30 seeds')
+            assert above == expect, (s, C, above)
+    assert all(i > t for i, t in zip(SIM_ROWS[0.8][(10000, 'ideal')], SIM_ROWS[0.8][(10000, 'trained')]))
+    between = [(s, C) for s in SIM_ROWS for C in (100, 1000, 10000)
+               if SIM_RES[(s, C)]['lru'][0] < SIM_RES[(s, C)]['sdc'][0] < SIM_RES[(s, C)]['trained'][0]]
+    print(f'   half and half between LRU and trained static in {len(between)} of 9 rows')
+    assert len(between) == 8 and (1.2, 10000) not in between
+    mean, w, l, p = paired(SIM_ROWS[1.2][(10000, 'sdc')], SIM_ROWS[1.2][(10000, 'trained')])
+    print(f'   s = 1.2, C = 10,000, half and half against trained static: mean {mean:.4f}, higher on {w}, p = {p:.3g}')
+    assert w == 30 and p < 1e-30
+    # drift: quartiles shown in the table, and the paired comparisons the page states
+    for m, rows in DRIFT_ROWS.items():
+        for pol in ('trained', 'lru', 'sdc'):
+            q = median_iqr(rows[pol])
+            cell = f'{half_up(q[0], 3)} [{half_up(q[1], 3)}, {half_up(q[2], 3)}]'
+            print(f'      m = {m:2d} {pol:7s} table cell: {cell}')
+            if cell not in page:
+                missing.append(cell)
+    mean, w, l, p = paired(DRIFT_ROWS[5]['sdc'], DRIFT_ROWS[5]['trained'])
+    print(f'   m = 5, half and half against trained static: mean {mean:.5f}, higher on {w}, lower on {l}, p = {p:.3f}')
+    assert l == 21 and w == 9
+    chk(-mean, '0.0004')
+    chk(p, '0.93')
+    for m in (20, 50):
+        for other in ('trained', 'lru'):
+            mean, w, l, p = paired(DRIFT_ROWS[m]['sdc'], DRIFT_ROWS[m][other])
+            print(f'   m = {m}, half and half against {other}: mean {mean:.4f}, higher on {w}, p = {p:.3g}')
+            assert w == 30 and p < 1e-15
+    for m, wins in ((20, 29), (50, 30)):
+        mean, w, l, p = paired(DRIFT_ROWS[m]['lru'], DRIFT_ROWS[m]['trained'])
+        print(f'   m = {m}, LRU against trained static: mean {mean:.4f}, higher on {w}, p = {p:.3g}')
+        assert w == wins and p < 1e-9
+    mean, w, l, p = paired(DRIFT_ROWS[5]['trained'], DRIFT_ROWS[5]['lru'])
+    print(f'   m = 5, trained static against LRU: higher on {w}')
+    assert w == 28
+
+
 if __name__ == '__main__':
     che_out = model()
     review_checks()
@@ -567,6 +684,7 @@ if __name__ == '__main__':
     ttl()
     knapsack()
     worked(che_out)
+    fix_round_checks()
     if page:
         print('\nstrings asserted but not found on the page:', sorted(set(missing)) or 'none')
         assert not missing, sorted(set(missing))
