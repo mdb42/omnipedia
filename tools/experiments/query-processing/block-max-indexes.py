@@ -9,9 +9,9 @@ With the system Python add --no-site. Printed results do not depend on which Pyt
 README for the running time.
 
 What it does
-  1. The running example of the unit (five Reuters lists, k = 2) cut into blocks of 4: the block table,
+  1. The running example (five Reuters lists, k = 2) cut into blocks of 4: the block table,
      and the full trace of Block-Max WAND.
-  2. Reuters, the 1,500 headline queries of the pruning article (seeds 0..29, 50 each), k = 10: postings
+  2. Reuters, the 1,500 headline queries of /library/dynamic-pruning-with-maxscore-and-wand (seeds 0..29, 50 each), k = 10: postings
      scored and postings decoded by MaxScore, WAND and Block-Max WAND for block sizes 8 to 128, the cost
      of the block metadata, block maxima rounded up to 8 bits, and k = 1 to 1,000 at blocks of 64.
      The top k is asserted identical to the exhaustive one on every query and every setting.
@@ -19,6 +19,7 @@ What it does
   4. This site's index at commit qp_common.SITE_COMMIT.
   5. How far block maxima sit below the list maximum, and the data of the figure.
   6. The worked problems, among them the unsafe shortcut (pivoting on block maxima).
+  7. Paired comparisons over the 30 samples and per query (appended): paired t-tests, sign counts.
 Every table row printed is required to appear, character for character, on the page.
 """
 import json
@@ -274,7 +275,7 @@ if SITE:
     print('\n== 4. This site, commit', Q.SITE_COMMIT, '==')
     S = Q.site_index()
     SL = S['lists']
-    assert (S['N'], len(SL), S['postings']) == (679, 26905, 472166)
+    assert (S['N'], len(SL), S['postings']) == (679, 26905, 472168)
     sets = {}
     for name, text, terms in S['queries']:
         qls = [SL[t] for t in terms]
@@ -413,4 +414,196 @@ page.chk(f'{long_blocks * 46:,}', '453,652')
 page.chk(half_up(Fr(long_blocks * 22, long_post), 2), '0.38')
 assert sb1['scored'] == 2 and sw1['scored'] == 4
 page.chk(half_up(Fr(long_blocks * 46, long_post), 2), '0.79')
+# =============================================================================================
+# 7. Paired comparisons over the 30 samples (and per query), for the claims of the page that
+#    compare methods on the same queries. Appended; nothing above changes.
+# =============================================================================================
+import math  # noqa: E402
+
+print('\n== 7. Paired comparisons ==')
+
+
+def _betacf(a, b, x):
+    """Continued fraction of the regularized incomplete beta function (modified Lentz)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((a + m2) * (qam + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c
+        c = c if abs(c) > tiny else tiny
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        d = 1.0 / (d if abs(d) > tiny else tiny)
+        c = 1.0 + aa / c
+        c = c if abs(c) > tiny else tiny
+        de = d * c
+        h *= de
+        if abs(de - 1.0) < 1e-15:
+            break
+    return h
+
+
+def _betainc(a, b, x):
+    if x <= 0:
+        return 0.0
+    if x >= 1:
+        return 1.0
+    lf = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x)
+    if x < (a + 1) / (a + b + 2):
+        return math.exp(lf) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(lf) * _betacf(b, a, 1 - x) / b
+
+
+def paired_t(xs, ys):
+    """Paired t-test, two-sided: (mean difference as a Fraction, t, p)."""
+    d = [x - y for x, y in zip(xs, ys)]
+    n = len(d)
+    mean = sum(d, Fr(0)) / n
+    var = sum(((v - mean) ** 2 for v in d), Fr(0)) / (n - 1)
+    t = float(mean) / math.sqrt(float(var) / n)
+    df = n - 1
+    p = _betainc(df / 2, 0.5, df / (df + t * t))
+    return mean, t, p
+
+
+def p_shown(p):
+    """'$p < 10^{-e}$' with the smallest such bound that holds."""
+    e = math.ceil(math.log10(p))
+    assert p < 10.0 ** e
+    return f'$p < 10^{{{e}}}$'
+
+
+def all_less(xs, ys):
+    return all(x < y for x, y in zip(xs, ys))
+
+
+# Postings scored, k = 10: Block-Max WAND at every block size against WAND, and each size against the next
+for B in BS:
+    assert all_less(scored[B], wand_scored), B
+for B1, B2 in zip(BS, BS[1:]):
+    assert all_less(scored[B1], scored[B2]), (B1, B2)
+page.need('In all 30 samples Block-Max WAND scored fewer postings than WAND at every block size, and fewer at each '
+          'block size than at the next larger one')
+m64, t64, p64 = paired_t(scored[64], wand_scored)
+print(f'scored, blocks of 64 against WAND: mean difference {float(m64) * 100:.4f} points, t = {t64:.2f}, p = {p64:.3g}')
+page.chk(half_up(-m64 * 100, 2), '1.35')
+page.chk(p_shown(p64), '$p < 10^{-25}$')
+rel_scored = sum((Fr(1) - b / w for b, w in zip(scored[64], wand_scored)), Fr(0)) / 30   # mean cut per sample
+print(f'scored, mean relative cut per sample {float(rel_scored):.4f}')
+assert abs(rel_scored - Fr(1, 7)) < Fr(1, 100)
+page.need('a cut of about a seventh')
+page.chk(half_up(rel_scored * 100, 0), '14')
+page.need('scored about 14 percent less')
+
+# 8-bit maxima against exact maxima, blocks of 64
+assert all_less(scored[64], scored_q8)
+m8, t8, p8 = paired_t(scored_q8, scored[64])
+print(f'8-bit against exact maxima: mean difference {float(m8) * 100:.4f} points, t = {t8:.2f}, p = {p8:.3g}')
+page.chk(half_up(m8 * 100, 2), '0.27')
+page.chk(p_shown(p8), '$p < 10^{-22}$')
+
+# By k, blocks of 64, against WAND at the same k (WAND at k = 1, 100 and 1,000 is run here; k = 10 is above)
+wand_k = {10: wand_scored}
+bmw_k = {k: byk['BMW', k] for k in (1, 10, 100, 1000)}
+per_query = []                                     # (WAND scored, BMW 64 scored) at k = 10, every query
+for seed in SEEDS:
+    ex = 0
+    tot = {k: 0 for k in (1, 100, 1000)}
+    for d0, terms in Q.reuters_queries(seed, 50):
+        qls = [L[t] for t in terms]
+        ref1000, s0 = Q.exhaustive(qls, 1000)
+        ex += s0['scored']
+        for k in (1, 100, 1000):
+            g, s = Q.wand(qls, k)
+            assert g == ref1000[:k]
+            tot[k] += s['scored']
+        g, sw_ = Q.wand(qls, 10)
+        g2, sb_ = Q.block_max_wand(qls, 10, 64, [meta(l, 64) for l in qls])
+        assert g == g2 == ref1000[:10]
+        per_query.append((sw_['scored'], sb_['scored']))
+    for k in (1, 100, 1000):
+        wand_k.setdefault(k, []).append(Fr(tot[k], ex))
+assert len(per_query) == 1500
+fewer = sum(1 for w, b in per_query if b < w)
+same = sum(1 for w, b in per_query if b == w)
+more = sum(1 for w, b in per_query if b > w)
+print(f'per query, k = 10, blocks of 64: BMW fewer {fewer}, as many {same}, more {more}')
+assert more == 0
+page.chk(f'{fewer:,}', '1,487')
+page.need('it scored fewer on 1,487 and as many on 13')
+assert same == 13
+wand_med = {}
+pk_max = 0.0
+for k in (1, 10, 100, 1000):
+    assert all_less(bmw_k[k], wand_k[k]), k
+    mk, tk_, pk = paired_t(wand_k[k], bmw_k[k])
+    pk_max = max(pk_max, pk)
+    wand_med[k] = median_iqr(wand_k[k])[0]
+    diff_med = wand_med[k] - median_iqr(bmw_k[k])[0]
+    print(f'k = {k}: WAND median {float(wand_med[k]) * 100:.3f}%, difference of medians {float(diff_med) * 100:.3f} '
+          f'points, mean paired difference {float(mk) * 100:.4f}, t = {tk_:.2f}, p = {pk:.3g}')
+    shown = {1: '0.31 points at $k = 1$', 10: '1.35 at $k = 10$', 100: '2.25 at $k = 100$', 1000: '1.97 at $k = 1{,}000$'}[k]
+    page.chk(half_up(mk * 100, 2), shown.split(' ')[0])
+    page.need(shown)
+    assert Fr(3, 1000) <= diff_med < Fr(225, 10000)          # "between 0.3 and 2.2 points" (rounded to one decimal)
+page.chk(', '.join(half_up(wand_med[k] * 100, 1) for k in (1, 10, 100)) + ' and ' + half_up(wand_med[1000] * 100, 1),
+         '2.1, 9.7, 28.8 and 72.8')
+page.chk(p_shown(pk_max), '$p < 10^{-19}$')
+
+# Postings decoded: Block-Max WAND against WAND, MaxScore against Block-Max WAND, every block size
+pd_max = 0.0
+for B in BS:
+    assert all_less(dec['BMW', B], dec['WAND', B]), B
+    assert all_less(dec['MaxScore', B], dec['BMW', B]), B
+    md, td, pd = paired_t(dec['WAND', B], dec['BMW', B])
+    pd_max = max(pd_max, pd)
+    print(f'decoded, blocks of {B}: WAND minus BMW {float(md) * 100:.4f} points, t = {td:.2f}, p = {pd:.3g}')
+    if B == 64:
+        page.chk(half_up(md * 100, 2), '2.87')
+assert all_less(wand_scored, ms_scored)                    # MaxScore scores more than WAND, hence than BMW
+page.need('less than Block-Max WAND in all 30 samples at every block size, although it scores more than both')
+page.chk(p_shown(pd_max), '$p < 10^{-15}$')
+rel_dec = sum((Fr(1) - b / w for b, w in zip(dec['BMW', 64], dec['WAND', 64])), Fr(0)) / 30
+print(f'decoded, mean relative cut per sample {float(rel_dec):.4f}')
+page.chk(half_up(rel_dec * 100, 0), '3')
+page.need('it decoded about 3 percent less than WAND')
+
+# This site's index: WAND against Block-Max WAND (blocks of 64), per query, k = 10
+if SITE:
+    tot_f = tot_s = tot_m = 0
+    for name in ('title', 'known-item', 'topical'):
+        f = s_ = m_ = 0
+        for qname, text, terms in S['queries']:
+            if qname != name:
+                continue
+            qls = [SL[t] for t in terms]
+            g, sw_ = Q.wand(qls, 10)
+            g2, sb_ = Q.block_max_wand(qls, 10, 64)
+            assert g == g2
+            if sb_['scored'] < sw_['scored']:
+                f += 1
+            elif sb_['scored'] == sw_['scored']:
+                s_ += 1
+            else:
+                m_ += 1
+        print(f'site, {name}: BMW 64 fewer {f}, as many {s_}, more {m_}')
+        assert (name, f) in (('title', 21), ('known-item', 140), ('topical', 31)), (name, f)
+        tot_f, tot_s, tot_m = tot_f + f, tot_s + s_, tot_m + m_
+    n_nz = tot_f + tot_m
+    # exact two-sided sign test over the queries where the counts differ
+    tail = sum(math.comb(n_nz, i) for i in range(0, min(tot_f, tot_m) + 1))
+    p_sign = min(1.0, 2 * tail / 2 ** n_nz)
+    print(f'site, all 320: fewer {tot_f}, as many {tot_s}, more {tot_m}; sign test p = {p_sign:.3g}')
+    assert tot_m == 0 and tot_f + tot_s == 320
+    page.chk(f'{tot_f}', '192')
+    page.chk(f'{tot_s}', '128')
+    page.chk(p_shown(p_sign), '$p < 10^{-57}$')
+    page.need('it scored fewer on 192 of the 320 queries (21 title, 140 known-item, 31 topical) and as many on the other 128')
 page.done()
