@@ -1,6 +1,6 @@
 ---
 title: Modern Postings Compression
-summary: Codes that encode a postings list, or a block of it, together, worked bit by bit on the Reuters-21578 lists of *oil* and *palladium*: binary packing, patched coding with its choice of width derived, Simple-9 and layouts for vector instructions, and the Elias–Fano representation with its space bound proved, its distance from the counting bound and its way of skipping. Eleven encodings are measured in bits per posting on Reuters-21578 (five by document frequency, four under shuffled docIDs), and gamma and Elias–Fano on this site's index. Worked problems encode a short list by hand, compare Elias–Fano with gamma codes on evenly spaced lists, and find where a bitmap is smaller.
+summary: Codes that encode a postings list or block together: binary packing, patched coding with its choice of width derived, Simple-9 and the Elias–Fano representation, worked bit by bit on the Reuters-21578 lists of *oil* and *palladium*, with Elias–Fano's space bound, its gap to the counting bound and its skipping derived; layouts for vector instructions are described from their sources. Eleven encodings are measured in bits per posting on Reuters-21578 (five by document frequency, four under shuffled docIDs), and gamma and Elias–Fano on this site's index. Worked problems encode a short list by hand, compare Elias–Fano with gamma codes on evenly spaced lists, and find where a bitmap is smaller.
 tags: information retrieval, indexing, compression, Elias-Fano, algorithms
 parent: efficient-query-processing
 ---
