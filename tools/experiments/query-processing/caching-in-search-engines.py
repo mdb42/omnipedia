@@ -21,6 +21,9 @@ Sections
  4. time to live: hit rate and stale share against the derived formulas
  5. a postings cache as a knapsack (small exact example)
  6. worked problems
+ 7. checks added later (appended): the Yahoo! log's share of distinct queries, simulation against
+    formula within 0.001, per-seed comparisons and paired t-tests over the 30 seeds (computed here,
+    no SciPy), and the quartiles of the drift table
 
 Every number the page shows is asserted here, and chk() also asserts that the string appears on
 the page.

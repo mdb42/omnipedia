@@ -1,20 +1,23 @@
-"""Shared code for the Efficient Query Processing unit (library): the two test indexes, the exhaustive
-evaluation, and MaxScore, WAND and Block-Max WAND with counters.
+"""Shared code for the scripts behind the Efficient Query Processing pages (/library/efficient-query-processing
+and its articles): the two test indexes, the exhaustive evaluation, and MaxScore, WAND and Block-Max WAND
+with counters.
 
 Not run on its own (python qp_common.py runs a self-test on random lists). Imported by
-dynamic-pruning-with-maxscore-and-wand.py and block-max-indexes.py.
+dynamic-pruning-with-maxscore-and-wand.py, block-max-indexes.py and modern-postings-compression.py.
 
 Two indexes
 -----------
 reuters_index()   Reuters-21578 (NLTK's ApteMod copy) through tools/experiments/indexing/reuters_data.py:
                   10,788 stories, docIDs 1..N in Reuters-ID order, lowercase letters-only tokens, no stop
                   list, no stemming. Scored with BM25 (k1 = 1.2, b = 0.75, Lucene's IDF, with the factor
-                  k1 + 1), as in /wiki/implementing-bm25. Needs NLTK and NLTK_DATA_DIR pointing at the
+                  k1 + 1), as in /library/implementing-bm25. Needs NLTK and NLTK_DATA_DIR pointing at the
                   directory that holds corpora/reuters. Runs under either Python.
 site_index()      This site's own search index (app/search.py), built from the pages as they were at a
                   fixed commit (SITE_COMMIT), read with `git archive`, so that the numbers do not move as
                   pages are added. Scored with the site's BM25F term scores. Needs the repository's
-                  virtual environment (markupsafe, markdown) and git.
+                  virtual environment (markupsafe, markdown) and git. Only the pages are pinned: they
+                  are indexed by the app/search.py of the working tree, so a change to the search code
+                  can move the counts; site_check() stops with an explanation when it does.
 
 Scores are integers
 -------------------
@@ -211,6 +214,42 @@ def site_index(commit=SITE_COMMIT):
             add(name, r[col])
     _site = dict(N=index.N, lists=lists, index=index, queries=queries, postings=postings, commit=commit)
     return _site
+
+
+def search_code_hash():
+    """First 12 hex digits of the SHA-256 of app/search.py, app/porter.py and app/query.py, concatenated in
+    that order (line ends read as newlines, so that a checkout with carriage returns gives the same hash)."""
+    import hashlib
+    h = hashlib.sha256()
+    for name in ('search.py', 'porter.py', 'query.py'):
+        h.update((ROOT / 'app' / name).read_bytes().replace(b'\r\n', b'\n'))
+    return h.hexdigest()[:12]
+
+
+def site_check(S, N, terms, postings):
+    """Print which search code built the site index, and check its size against the counts a page shows.
+
+    The pages are pinned at SITE_COMMIT, but the search code is the working tree's, so a change to the
+    tokenizer or the index (for example the letter folding of commit 601ed5c2, which took the postings from
+    472,166 to 472,168) moves these counts and, with them, possibly every number of the site sections. On a
+    mismatch this stops with that explanation; under QP_DRAFT=1 it reports and goes on."""
+    print(f'site index built with search code {search_code_hash()} (sha256 of app/search.py, app/porter.py, '
+          f'app/query.py)')
+    got = dict(N=S['N'], terms=len(S['lists']), postings=S['postings'])
+    want = dict(N=N, terms=terms, postings=postings)
+    diff = {k: (got[k], want[k]) for k in want if got[k] != want[k]}
+    if not diff:
+        return
+    msg = ('the site index does not have the size the page shows: '
+           + ', '.join(f'{k} {g:,} (page: {w:,})' for k, (g, w) in diff.items())
+           + f'.\nThe pages are pinned at commit {SITE_COMMIT}, but they are indexed by the search code of this '
+             'working tree (app/search.py, app/porter.py, app/query.py), which has changed since the page was '
+             'written.\nRerun with QP_DRAFT=1 to see every number that moved, update the pages (and these counts '
+             'in the script), and say on the page which search code the numbers come from.')
+    if os.environ.get('QP_DRAFT'):
+        print('  SITE ' + msg.replace('\n', '\n  SITE '))
+        return
+    raise SystemExit(msg)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -582,6 +621,14 @@ class Page:
             return
         assert not self.missing, 'not on the page: ' + ' ;; '.join(self.missing)
         print(f'all {self.count} checked strings appear on {self.path.name}')
+
+
+def cross_done(*pages):
+    """Finish the checks a script makes on other pages that quote its numbers (Page objects for those pages):
+    one line of output."""
+    missing = [f'{p.path.name}: {s}' for p in pages for s in p.missing]
+    assert not missing, 'not on the page that quotes it: ' + ' ;; '.join(missing)
+    print(f"cross-page checks passed: {sum(p.count for p in pages)} ({', '.join(p.path.name for p in pages)})")
 
 
 # ---------------------------------------------------------------------------------------------

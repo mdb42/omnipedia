@@ -270,6 +270,7 @@ if SITE:
     print('\n== 3. This site, commit', Q.SITE_COMMIT, '==')
     S = Q.site_index()
     SL = S['lists']
+    Q.site_check(S, 679, 26905, 472168)
     print(f"N={S['N']}, terms={len(SL)}, postings={S['postings']}, queries={len(S['queries'])}")
     page.chk(str(S['N']), '679')
     page.chk(f"{len(SL):,}", '26,905')
@@ -472,5 +473,20 @@ if SITE:
              f'{half_up(Fr(sets["known-item"]["docs"], sets["known-item"]["n"]))} for the known-item queries and '
              f'{half_up(Fr(sets["topical"]["docs"], sets["topical"]["n"]))} for the topical ones)',
              '(398 for the title queries, 621 for the known-item queries and 633 for the topical ones)')
+
+# Cross-page checks (appended; one line of output): Block-Max Indexes quotes this script's medians for the same
+# 1,500 queries
+xbm = Page('block-max-indexes')
+wmed = [half_up(median_iqr(shares['WAND', k])[0] * 100, 1) for k in KS]
+xbm.chk(', '.join(wmed[:-1]) + ' and ' + wmed[-1], '2.1, 9.7, 28.8 and 72.8')
+xbm.need('the WAND median that [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore and WAND]] '
+         'reports for the same $k$ on the same queries (2.1, 9.7, 28.8 and 72.8 percent)')
+xbm.need(f"| MaxScore | {miq(shares['MaxScore', 10])} |")
+xbm.need(f"| WAND | {miq(shares['WAND', 10])} |")
+if SITE:
+    xbm.chk(str(S['N']), '679')
+    xbm.need('the fixed set of 679 pages that [[dynamic-pruning-with-maxscore-and-wand|Dynamic Pruning with MaxScore '
+             'and WAND]] describes')
+Q.cross_done(xbm)
 
 page.done()

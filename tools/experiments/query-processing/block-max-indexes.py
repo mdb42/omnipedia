@@ -275,7 +275,7 @@ if SITE:
     print('\n== 4. This site, commit', Q.SITE_COMMIT, '==')
     S = Q.site_index()
     SL = S['lists']
-    assert (S['N'], len(SL), S['postings']) == (679, 26905, 472168)
+    Q.site_check(S, 679, 26905, 472168)
     sets = {}
     for name, text, terms in S['queries']:
         qls = [SL[t] for t in terms]

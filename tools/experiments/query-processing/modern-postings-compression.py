@@ -497,7 +497,7 @@ for lo, hi in BANDS:
     page.row(label, half_up(Fr(pp, P) * 100, 1) + '%', *[half_up(v, 2) for v in vals])
     band_rows.append((label, float(Fr(pp, P)), [float(v) for v in vals]))
 
-print('\nThe two lists of /wiki/index-compression')
+print('\nThe two lists of Index Compression')
 pal, oil = index['palladium'], index['oil']
 assert pal == [1467, 1521, 1792, 1795, 8079] and len(oil) == 1038
 page.row('Code', '*palladium* (5 postings)', '*oil* (1,038 postings)', '*oil*, bits per posting')
@@ -709,6 +709,7 @@ page.chk(f'{sum(gamma_bits(g) for g in gaps(the)):,}', '12,099')
 if '--no-site' not in sys.argv:
     print('\n== This site, commit', Q.SITE_COMMIT, '==')
     S = Q.site_index()
+    Q.site_check(S, 679, 26905, 472168)
     ix = S['index']
     Ns = S['N']
     seen = set()
@@ -760,7 +761,7 @@ if '--no-site' not in sys.argv:
     print(f'postings {n_post}, positions {n_pos}; Python objects {py_bytes / 1e6:.1f} MB; docIDs gamma '
           f'{doc_gamma / 8e6:.3f} MB, Elias-Fano or bitmap {doc_ef / 8e6:.3f} MB; field masks, counts and '
           f'positions (gamma) {pos_bits / 8e6:.3f} MB')
-    assert (Ns, n_post) == (679, 472168)
+    assert (Ns, n_post) == (S['N'], S['postings'])
     page.row('Representation of the postings', 'Size')
     page.row('Nested Python dictionaries and lists, as `app/search.py` held them before November 2026', f'{py_bytes / 1e6:.0f} MB')
     page.row('DocIDs: gamma codes on gaps', f'{doc_gamma / 8e6:.2f} MB')
@@ -811,6 +812,24 @@ for name in ('gamma', 'bp128', 'patched128', 'elias-fano'):
 if '--no-site' not in sys.argv:
     print('site terms with postings:', len(postings))
     page.chk(f'{len(postings):,}', '26,905')
+
+# Cross-page checks (appended; one line of output). Block-Max Indexes quotes this script's range of codes and
+# Index Compression's shuffle, which section 4 repeats; this page quotes Index Compression's entropy and shuffle,
+# which this script computes too.
+xbm = Page('block-max-indexes')
+code_bpp = {name: Fr(bits, P) for name, (bits, _) in sizes.items()}
+assert min(code_bpp, key=code_bpp.get) == 'elias-fano' and max(code_bpp, key=code_bpp.get) == 'vb'
+xbm.chk(f"{bpp(sizes['elias-fano'][0])} bits (Elias–Fano) to {bpp(sizes['vb'][0])} bits (variable byte)",
+        '6.91 bits (Elias–Fano) to 9.57 bits (variable byte)')
+g_file, g_med = Fr(sizes['gamma'][0], P), median_iqr(shuf['gamma'])[0]
+xbm.chk(half_up((1 - g_file / g_med) * 100), '4')
+xbm.need('makes its gamma-coded gaps about 4 percent smaller than a random order does')
+xmp = Page('modern-postings-compression')
+xmp.chk(f'{H:.2f}', '7.19')
+xmp.need('computes the entropy of the pooled gap distribution of this index, 7.19 bits')
+xmp.chk(half_up((g_med / g_file - 1) * 100), '4')
+xmp.need('found the gamma-coded size rising by about 4 percent')
+Q.cross_done(xbm, xmp)
 
 # figure data
 import json  # noqa: E402

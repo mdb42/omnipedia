@@ -25,6 +25,8 @@ Sections
  4. deletions: the single-index reclaim rule (exact), and a seeded simulation of updates under
     logarithmic merging with a reclaim threshold (30 seeds, median and interquartile range)
  5. worked problems
+ 6. further checks (appended): the seek arithmetic, the postings left in memory, the leveled rows by
+    level, and the deletion rows over all 30 seeds with a sign test
 
 Every number the page shows is asserted here, and chk() also asserts that the string appears on
 the page.
