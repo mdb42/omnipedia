@@ -1,6 +1,6 @@
 """Numbers for the library article benchmarking-vector-indexes.
 
-All of the unit's indexes on the unit's GloVe vectors (vecdata), recall@10 against distance
+Six vector indexes on the GloVe vectors of vecdata.py, recall@10 against distance
 computations per query, 1,000 queries, seeds 0 to 29 for every randomized index.
 
   --part n5000   the 5,000 most frequent base words: exact scan; k-d tree (kdtree.py, deterministic) with
@@ -27,7 +27,7 @@ computations per query, 1,000 queries, seeds 0 to 29 for every randomized index.
   (no part)      reads data/benchmarking-vector-indexes.json and the JSON files of the other articles
                  and checks every number on the page.
 
-Cost accounting (the unit's): a distance computation is one full m-dimensional distance or dot product.
+Cost accounting: a distance computation is one full m-dimensional distance or dot product.
   scan N; k-d tree: vectors compared; LSH: candidates + r * tables hyperplane dot products;
   IVF-Flat: K + vectors on the probed lists; PQ with re-ranking: k* (the M tables of k* entries are
   the arithmetic of k* full distances) + R, and N codes scanned (M table look-ups each), reported
@@ -663,7 +663,33 @@ def check_page(data, S):
 
     PAGE_CHECKS(chk, data, S)
     assert not missing, f'computed but not on the page: {missing}'
+    print(f'cross-page checks passed: {CROSS_PAGE_CHECKS(data, S)}')
     print('page checks passed')
+
+
+def CROSS_PAGE_CHECKS(data, S):
+    """Numbers from these runs that other pages of the part quote: each is computed here from the unrounded
+    values, rounded half up as the other page shows it, and asserted in its sentence on that page (read from
+    the library folder of this checkout). Returns the number of checks."""
+    pq_text = (PAGE.parent / 'product-quantization.md').read_text(encoding='utf-8')
+    n = 0
+    b, s = data['n5000'], S['n5000']
+    N, K = b['n'], b['K']
+    # Product Quantization: IVFADC on 5,000 GloVe vectors in 71 cells, about 70 vectors to a cell
+    assert half_up(Fr(N), 0) == '5,000' and half_up(Fr(K), 0) == '71'
+    assert 'on 5,000 GloVe vectors in 71 cells' in pq_text
+    n += 1
+    assert half_up(Fr(N, K), 0) == '70' and 'where a cell holds about 70 vectors' in pq_text
+    n += 1
+    # ... where IVFADC with re-ranking, at the median over 30 seeds, needs more work than a full scan to reach a
+    # recall of 0.9: its cheapest point there is 8,574 distance-computation equivalents, 171.5% of a scan
+    d, p, rec = s['cheapest'][('ivfadc', 0.9)]
+    assert half_up(Fr(d), 0) == '8,574' and half_up(Fr(d) / N * 100, 1) == '171.5' and d > N
+    assert len(b['ivfadc']['runs']) == 30
+    assert ('IVFADC with re-ranking needed, at the median over 30 seeds, more work than a full scan to reach a '
+            'recall of 0.9') in pq_text
+    n += 1
+    return n
 
 
 def PAGE_CHECKS(chk, data, S):
@@ -917,6 +943,16 @@ def PAGE_CHECKS_REST(chk, pct, data, S):
                            ((16, 50), '0.787', '4,319'), ((16, 100), '0.861', '4,369')):
         chk(iv[key]['recall'][0], rec)
         chk(iv[key]['equiv'][0], cost)
+    # fix round: numbers printed on the page and not checked above (no output)
+    chk(float(S['n50000']['hnsw_build_seconds'][0]), '393')          # the one HNSW build of 50,000 vectors
+    chk(256 * 100 * 4, '102,400')                                      # PQ codebooks: 10 x 256 centroids of 10 float32
+    assert data['n5000']['pq']['runs'][0]['nbytes'] - 256 * 100 * 4 == 50_000   # the rest: 5,000 codes of 10 bytes
+    chk(5000 * 100 * 4, '2,000,000')                                   # the 5,000 vectors, float32
+    chk(399_000 * 400 / 1e6, '159.6')                                  # the 399,000 vectors, megabytes
+    chk((632 * 100 * 4 + 399_000 * 4 + 633 * 8) / 1e6, '1.85')         # IVF-Flat, K = 632, as its own script counts it
+    pb, pc, pd = (iv[k]['equiv'][0] for k in ((8, 200), (16, 20), (16, 50)))
+    assert Fr(1, 2) < pb / pc < Fr(6, 10) and Fr(1, 2) < pb / pd < Fr(6, 10)   # problem 1: B costs "a little over half"
+    assert 384 / 100 > 3.8                                             # "nearly four times the arithmetic per vector"
 
 
 if __name__ == '__main__':

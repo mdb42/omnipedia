@@ -6,7 +6,7 @@ Follows Jegou, Douze and Schmid (2011), "Product quantization for nearest neighb
 product quantization for approximate nearest neighbor search", CVPR, section 3 (Algorithm 1 and the
 eigenvalue allocation of section 3.2.4).
 
-Common interface of the unit's index modules (see ivf.py):
+Common interface of the Vector Search index modules (see ivf.py):
 
     index = build(vectors, M=8, ks=256, seed=0, train=None, iters=20, rotation=None)      # exhaustive ADC
     index = build_ivfadc(vectors, n_cells=..., M=8, ks=256, seed=0, train=None, iters=20) # IVFADC

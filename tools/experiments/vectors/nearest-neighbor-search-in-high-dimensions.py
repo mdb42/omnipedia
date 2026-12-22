@@ -1,8 +1,8 @@
 """Experiments and page checks for the library article nearest-neighbor-search-in-high-dimensions.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe): NumPy, plus
-unit 1's encoder cache for the two small sets (tools/experiments/dense/encode.py). Data: the unit's
-GloVe set through vecdata.py (399,000 unit vectors, 100 dimensions, 1,000 queries, exact truth).
+the dense experiments' encoder cache for the two small sets (tools/experiments/dense/encode.py). Data: the
+shared GloVe set of the vector search articles through vecdata.py (399,000 unit vectors, 100 dimensions, 1,000 queries, exact truth).
 
 Parts (each prints its results; the slow ones are saved to data/<slug>.json):
 
@@ -830,5 +830,31 @@ chk(0.5 ** 10, '0.000977')
 chk(1.125 ** 40, '111.2')
 chk(10 * (1 - 0.5 + math.log(0.5)), '-1.9315')
 assert min(m for m in KD_M if KDU[m][0] > Fr(1, 2)) == 16 and KR['site'][0] == 60 * NS
+# Fix round (appended): the sixth to ninth true neighbors of the example; the smallest dimension the
+# Johnson-Lindenstrauss condition can ask for 400,000 points (eps^2/2 - eps^3/3 increases on (0, 1) toward 1/6);
+# and the k-d tree's share as the page Inverted File Indexes for Vectors quotes it (checked read-only there).
+chk(ex_dist[5], '0.770')
+chk(ex_dist[6], '0.773')
+chk(ex_dist[7], '0.780')
+chk(ex_dist[8], '0.784')
+JL_INF = 24 * math.log(400000)
+assert all(e - e * e > 0 for e in (0.01, 0.5, 0.99))
+chk(JL_INF, '309.6')
+chks(math.ceil(JL_INF), '310')
+IVF_PAGE = ck.path.parent / 'inverted-file-indexes-for-vectors.md'
+ivf_shown = '96.9 percent'
+ivf_ok = None
+if IVF_PAGE.exists() and ivf_shown in IVF_PAGE.read_text(encoding='utf-8'):
+    assert f'{100 * KR["glove"][0] / 100 / N:.1f}' == '96.9'
+    ivf_ok = True
+print(f'fix-round checks: neighbors 6-9 of "{QW}" {", ".join(f"{d:.3f}" for d in ex_dist[5:9])}; '
+      f'24 ln 400,000 = {JL_INF:.1f}; "{ivf_shown}" on inverted-file-indexes-for-vectors.md: '
+      f'{"asserted" if ivf_ok else "not present"}')
+# Cross-page check: the k-d tree's share of distances that Inverted File Indexes for Vectors quotes, from the
+# unrounded count, rounded half up, in its sentence on that page (required, where the line above only reports).
+_kd = vsx.half_up(Fr(KR['glove'][0], 100) / N * 100, 1)
+assert _kd == '96.9' and IVF_PAGE.exists() and (f'computed {_kd} percent of the distances for 100 queries'
+                                                in IVF_PAGE.read_text(encoding='utf-8')), _kd
+print('cross-page checks passed: 1')
 ck.done()
 print(f'total runtime {time.time() - T0:.0f} s')

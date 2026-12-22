@@ -1,8 +1,8 @@
 """Experiments and page checks for the library article locality-sensitive-hashing.
 
 Needs the repository environment (c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe): NumPy, plus
-unit 1's encoder cache for the two small sets (tools/experiments/dense/encode.py). Data: the unit's
-GloVe set through vecdata.py (399,000 unit vectors, 100 dimensions, 1,000 queries, exact truth).
+the dense-retrieval experiments' encoder cache for the two small sets (tools/experiments/dense/encode.py).
+Data: the shared GloVe set through vecdata.py (399,000 unit vectors, 100 dimensions, 1,000 queries, exact truth).
 
 Parts (each prints its results; all are saved to data/locality-sensitive-hashing.json):
 
@@ -905,5 +905,21 @@ chk(math.sqrt(30 * _f3 * (1 - _f3)), '2.6')
 chk((30 * _f3 - 6) / math.sqrt(30 * _f3 * (1 - _f3)), '1.6')
 assert int(tr[:, 2].sum()) == 6 and min(r_[0] for r_ in TH['rows']) == npq
 assert th_succ[1] == 1 and W3_R * W3_B + 3 * W3_B < N
+# fix round: numbers added to the page in the revision (values asserted, not only found on the page)
+chk(f_band(1 - 50.3 / 180, 8, 32), '0.91')      # a vector at the median tenth-neighbor angle, r = 8, b = 32
+chk(f_band(1 - 75 / 180, 8, 32), '0.35')        # a vector at 75 degrees, same setting
+chk(3 / 64 * 180, '8.4')                        # 3 of 64 simhash bits expected to differ (Near-Duplicate Detection)
+chk(f_band(1 - 8.4 / 180, 16, 4), '0.92')       # 4 tables of 16 bits, a pair 8.4 degrees apart
+chk(f_band(0.75, 16, 4), '0.04')                # the same at 45 degrees
+chks(len(SM['site'][1]), '60')                  # the site's test queries
+chks(len(SM['cranfield'][1]), '225')            # Cranfield's queries
+assert 'all-MiniLM-L6-v2' in ck.text
+# Cross-page checks: numbers from this script that other pages of the part quote, computed here from the
+# unrounded values, rounded half up, and asserted in their sentences on that page.
+_hnsw = (ck.path.parent / 'hnsw.md').read_text(encoding='utf-8')
+_a1 = vsx.half_up(Fr(float(np.median(deg(th_gt[:, 0])))), 1)   # median angle to the nearest of 399,000
+assert ds.n == 399_000 and _a1 == '43.2', _a1
+assert f'in the full set the nearest base vector of a typical query is at an angle of {_a1} degrees' in _hnsw
+print('cross-page checks passed: 1')
 ck.done()
 print(f'total runtime {time.time() - T0:.0f} s')

@@ -10,12 +10,12 @@ arXiv version 1603.09320v4. The line numbers in the comments below are the paper
     Algorithm 4  SELECT-NEIGHBORS-HEURISTIC  -> HNSW._select_heuristic
     Algorithm 5  K-NN-SEARCH                 -> HNSW.knn
 
-Interface for the other scripts of the unit:
+Interface for the other Vector Search scripts:
 
     import hnsw
     index = hnsw.build(vectors, M=16, ef_construction=100, seed=0)   # vectors: (N, m) float32, row = id
     ids = index.search(queries, k=10, ef=50)     # (number of queries, k) int array, nearest first, -1 pads
-    index.dist_comps     # after a search: distance computations per query (the unit's cost measure)
+    index.dist_comps     # after a search: distance computations per query (the common cost measure)
     index.hops           # after a search: elements whose neighborhood was evaluated, per query
     index.nbytes()       # bytes of the graph links, vectors excluded; index.stores_vectors is True
     index.build_dist_comps   # distance computations made by the build
