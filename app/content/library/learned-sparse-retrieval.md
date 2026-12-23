@@ -103,7 +103,7 @@ $$\sum_{j=1}^{\lvert V \rvert} p_j^2 \;\ge\; \frac{c^2}{\lvert V \rvert},$$
 
 with equality exactly when all $p_j$ are equal.
 
-*Proof.* By the Cauchy-Schwarz inequality applied to the vectors $(p_1, \dots, p_{\lvert V \rvert})$ and $(1, \dots, 1)$, $\big(\sum_j p_j \cdot 1\big)^2 \le \big(\sum_j p_j^2\big)\big(\sum_j 1^2\big)$, that is $c^2 \le \lvert V \rvert \sum_j p_j^2$, with equality exactly when the two vectors are proportional, that is when all $p_j$ are equal. $\square$
+*Proof.* By the Cauchy–Schwarz inequality applied to the vectors $(p_1, \dots, p_{\lvert V \rvert})$ and $(1, \dots, 1)$, $\big(\sum_j p_j \cdot 1\big)^2 \le \big(\sum_j p_j^2\big)\big(\sum_j 1^2\big)$, that is $c^2 \le \lvert V \rvert \sum_j p_j^2$, with equality exactly when the two vectors are proportional, that is when all $p_j$ are equal. $\square$
 
 The same inequality holds for the mean weights $\bar a_j$ with their sum fixed, which is the form SPLADE trains below: $\sum_j \bar a_j^2 \ge (\sum_j \bar a_j)^2 / \lvert V \rvert$, with equality exactly when all $\bar a_j$ are equal.
 

@@ -92,7 +92,7 @@ The same fact can be read from an identity. Since $\alpha_k\, p(x_n \mid \theta_
 
 $$F(w, \Theta) = \sum_n \sum_k w_{nk} \Big[ \log p(x_n \mid \Theta) + \log \frac{r_{nk}(\Theta)}{w_{nk}} \Big] = L(\Theta) - \sum_n \sum_k w_{nk} \log \frac{w_{nk}}{r_{nk}(\Theta)}.$$
 
-The subtracted double sum is nonnegative by Jensen's inequality and zero exactly when $w = r(\Theta)$. For each item it is the Kullback-Leibler divergence from the weights to the responsibilities, which [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] defines.
+The subtracted double sum is nonnegative by Jensen's inequality and zero exactly when $w = r(\Theta)$. For each item it is the Kullback–Leibler divergence from the weights to the responsibilities, which [[cross-entropy-and-kl-divergence|Cross-Entropy and Kullback–Leibler Divergence]] defines.
 
 ### The M step raises the bound
 

@@ -67,7 +67,7 @@ and their Corollary 1 loosens this to the simpler sufficient condition $m > 12\,
 
 $$\Pr\!\left(\,\bigl\lvert\, \lvert A\vec{x} \rvert^2 - \lvert \vec{x} \rvert^2 \bigr\rvert > \epsilon \lvert \vec{x} \rvert^2\right) < 2\exp\!\left(-\frac{m}{2}\left(\frac{\epsilon^2}{2} - \frac{\epsilon^3}{3}\right)\right).$$
 
-This is the concentration inequality behind the Johnson-Lindenstrauss lemma. Luan and colleagues take it from Achlioptas (2003, Lemma 5.1), which is cited here through them. [[nearest-neighbor-search-in-high-dimensions|Nearest Neighbor Search in High Dimensions]] proves the Johnson-Lindenstrauss lemma, in the form of Dasgupta and Gupta, from a concentration inequality of this kind for Gaussian projections.
+This is the concentration inequality behind the Johnson–Lindenstrauss lemma. Luan and colleagues take it from Achlioptas (2003, Lemma 5.1), which is cited here through them. [[nearest-neighbor-search-in-high-dimensions|Nearest Neighbor Search in High Dimensions]] proves the Johnson–Lindenstrauss lemma, in the form of Dasgupta and Gupta, from a concentration inequality of this kind for Gaussian projections.
 
 *Step 2 (lengths to dot products).* A dot product can be written with lengths alone. For any $\vec{x}$ and $\vec{y}$,
 
@@ -218,7 +218,7 @@ $$\binom{n}{k} \le \left(1 + \frac{1}{\gamma}\right)^{m}, \qquad\text{so}\qquad 
 
 $$\vec{u}_S \cdot (\vec{p}_i - \vec{p}_j) \ge 2\gamma, \qquad \vec{u}_T \cdot (\vec{p}_j - \vec{p}_i) \ge 2\gamma.$$
 
-Adding the two gives $(\vec{u}_S - \vec{u}_T) \cdot (\vec{p}_i - \vec{p}_j) \ge 4\gamma$. By the Cauchy-Schwarz inequality the left side is at most $\lvert \vec{u}_S - \vec{u}_T \rvert\,\lvert \vec{p}_i - \vec{p}_j \rvert$, and two unit vectors are at most 2 apart, so $\lvert \vec{u}_S - \vec{u}_T \rvert \ge 2\gamma$. The query vectors of different sets are therefore at least $2\gamma$ apart, and the open balls of radius $\gamma$ around them do not overlap. Each query vector has length 1, so each of these balls lies inside the ball of radius $1 + \gamma$ about the origin. The volume of a ball of radius $r$ in $\mathbb{R}^m$ is a constant times $r^m$. Comparing volumes, $\binom{n}{k}\,\gamma^m \le (1 + \gamma)^m$, which is the first claim, and taking logarithms gives the second. $\blacksquare$
+Adding the two gives $(\vec{u}_S - \vec{u}_T) \cdot (\vec{p}_i - \vec{p}_j) \ge 4\gamma$. By the Cauchy–Schwarz inequality the left side is at most $\lvert \vec{u}_S - \vec{u}_T \rvert\,\lvert \vec{p}_i - \vec{p}_j \rvert$, and two unit vectors are at most 2 apart, so $\lvert \vec{u}_S - \vec{u}_T \rvert \ge 2\gamma$. The query vectors of different sets are therefore at least $2\gamma$ apart, and the open balls of radius $\gamma$ around them do not overlap. Each query vector has length 1, so each of these balls lies inside the ball of radius $1 + \gamma$ about the origin. The volume of a ball of radius $r$ in $\mathbb{R}^m$ is a constant times $r^m$. Comparing volumes, $\binom{n}{k}\,\gamma^m \le (1 + \gamma)^m$, which is the first claim, and taking logarithms gives the second. $\blacksquare$
 
 In words: every distinct answer set needs its own region of query directions, and a sphere of fixed dimension has room for only so many separated regions. The script reproduces the authors' Table 1 of this bound for $\gamma = 0.1$ and adds this site:
 

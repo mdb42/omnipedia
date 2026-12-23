@@ -107,7 +107,8 @@ run. Off by default; it is the only command that uses the network.
 
 `lint.json` / `.md`: findings grouped by rule, each with a severity: `error` (broken: missing asset,
 unexpanded shortcode, control characters, missing summary, a `topic:` that names no topic page),
-`warn` (a site convention: em-dashes, the style guide's banned words, lists indented 1 to 3 spaces,
+`warn` (a site convention: em-dashes, two people's names joined by a hyphen (`eponym-dash`: Kruskal-Wallis
+for Kruskal–Wallis, from a list of known pairs), the style guide's banned words, lists indented 1 to 3 spaces,
 heading-level jumps, duplicate headings, a level-1 heading in the body, missing or misnamed References,
 captions, `$` that the server will not read as math, stray `[[`, text swallowed as an HTML tag such as
 `<r^4, s>` in a caption, "Corrections" heading variants, frontmatter keys, mixed spellings) or `info`

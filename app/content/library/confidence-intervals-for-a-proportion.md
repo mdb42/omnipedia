@@ -1,7 +1,7 @@
 ---
 title: Confidence Intervals for a Proportion
-summary: Why the textbook interval for a proportion, p-hat plus or minus z standard errors, covers the truth less often than it claims, shown by computing its coverage exactly rather than by simulation; Wilson's 1927 score interval derived by inverting the test, the Agresti-Coull interval built on its center, and the Clopper-Pearson exact interval from the binomial tails; their coverage and length compared on NHANES hypertension data and over every value of p, and what to report when no events are seen. Worked problems on post-traumatic stress disorder among 746 clinic patients, exact coverage for samples of 5, and bounds in closed form when no events are seen.
-tags: statistics, biostatistics, confidence intervals, proportions, Wald interval, Wilson interval, Clopper-Pearson, Agresti-Coull, coverage, NHANES, hypertension
+summary: Why the textbook interval for a proportion, p-hat plus or minus z standard errors, covers the truth less often than it claims, shown by computing its coverage exactly rather than by simulation; Wilson's 1927 score interval derived by inverting the test, the Agresti–Coull interval built on its center, and the Clopper–Pearson exact interval from the binomial tails; their coverage and length compared on NHANES hypertension data and over every value of p, and what to report when no events are seen. Worked problems on post-traumatic stress disorder among 746 clinic patients, exact coverage for samples of 5, and bounds in closed form when no events are seen.
+tags: statistics, biostatistics, confidence intervals, proportions, Wald interval, Wilson interval, Clopper–Pearson, Agresti–Coull, coverage, NHANES, hypertension
 parent: inference-on-proportions
 ---
 
@@ -71,7 +71,7 @@ These are scattered cases. The next two subsections give the whole picture, firs
 
 The figure computes the coverage for the young-adult population, $p = 0.2294$, at every sample size from 10 to 200.
 
-{{figure: coverage-by-n.svg | Exact coverage of three nominal 95% intervals for p = 0.229, at every sample size from 10 to 200. Follow the solid Wald line: it saws up and down, falls to 0.82 at n = 13, and is still below 0.93 at n = 107. The Wilson interval (dashed) oscillates around 0.95. The Clopper-Pearson interval (dotted) never falls below 0.95 and usually sits well above it.}}
+{{figure: coverage-by-n.svg | Exact coverage of three nominal 95% intervals for p = 0.229, at every sample size from 10 to 200. Follow the solid Wald line: it saws up and down, falls to 0.82 at n = 13, and is still below 0.93 at n = 107. The Wilson interval (dashed) oscillates around 0.95. The Clopper–Pearson interval (dotted) never falls below 0.95 and usually sits well above it.}}
 
 | Interval | Lowest coverage, $10 \le n \le 200$ | Mean coverage | Share of $n$ below 0.93 |
 |---|---|---|---|
@@ -86,7 +86,7 @@ The Wald interval's coverage does creep toward 0.95 on average, but not steadily
 
 That was one value of $p$. Fixing $n = 40$ instead and computing the coverage at 2,000 values of $p$ spread across $(0, 1)$ gives the second figure.
 
-{{figure: coverage-by-p.svg | Exact coverage of four nominal 95% intervals for samples of 40, as a function of the true proportion p. Notice where each curve sits against the horizontal line at 0.95. The Wald interval sits mostly below it and collapses toward zero near both ends. Wilson oscillates around 0.95, with a few downward spikes very near 0 and 1. Agresti-Coull is at or slightly above 0.95 almost everywhere. Clopper-Pearson never drops below 0.95 and is often near 0.97 or higher.}}
+{{figure: coverage-by-p.svg | Exact coverage of four nominal 95% intervals for samples of 40, as a function of the true proportion p. Notice where each curve sits against the horizontal line at 0.95. The Wald interval sits mostly below it and collapses toward zero near both ends. Wilson oscillates around 0.95, with a few downward spikes very near 0 and 1. Agresti–Coull is at or slightly above 0.95 almost everywhere. Clopper–Pearson never drops below 0.95 and is often near 0.97 or higher.}}
 
 | Interval ($n = 40$) | Mean coverage over $p$ | Lowest coverage | Share of $p$ below 0.93 | Lowest for $0.1 \le p \le 0.9$ | Mean expected length |
 |---|---|---|---|---|---|

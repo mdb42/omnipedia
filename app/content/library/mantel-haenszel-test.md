@@ -1,7 +1,7 @@
 ---
 title: The Mantel–Haenszel Test
 summary: The theory under the Mantel–Haenszel test and estimator for a series of 2 x 2 tables. The noncentral hypergeometric distribution of a table given its margins, derived; the test as the conditional score test, with the exact variance; its normal limit for many small strata, proved by Lyapunov's condition; matched pairs, where the test is McNemar's, the estimator is the conditional maximum likelihood estimate and the unconditional one converges to its square; the estimator's unbiased estimating equation and its consistency for few large strata and for many small ones; its variance; and tests of homogeneity and trend in the odds ratio. Worked on smoking, obesity and diabetes among NHANES adults in strata from three age groups to single matched pairs, and checked against Breslow and Day's published analysis, with worked problems on an exact conditional estimate, Cochran's variance, test-based limits and the one-table case.
-tags: statistics, categorical data, Mantel-Haenszel, stratified analysis, odds ratio, conditional likelihood, hypergeometric distribution, score test, matched pairs, sparse data, homogeneity test, confounding, NHANES, proofs
+tags: statistics, categorical data, Mantel–Haenszel, stratified analysis, odds ratio, conditional likelihood, hypergeometric distribution, score test, matched pairs, sparse data, homogeneity test, confounding, NHANES, proofs
 parent: categorical-data-analysis
 ---
 

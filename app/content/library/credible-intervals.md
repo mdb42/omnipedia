@@ -1,7 +1,7 @@
 ---
 title: Credible Intervals and How They Differ from Confidence Intervals
 summary: What a Bayesian posterior interval for a parameter claims, and how often it contains the true value when the data are drawn again. Equal-tailed and highest posterior density intervals are defined; the highest density region is proved to be the shortest set of its probability, and only the equal-tailed interval is proved to survive a change of scale. A credible interval is proved to contain the parameter with exactly its stated probability on average over its prior, which forces its coverage below the stated level for some parameter values when the data are counts. The Jeffreys interval for a proportion is then compared, by exact coverage, with the Wald, Wilson, Agresti–Coull and Clopper–Pearson intervals on NHANES hypertension, and the flat-prior interval for a normal mean is shown to coincide with the t interval. Worked problems on a sample with no events, samples of five, the probability a different prior gives to the same interval, and the coverage of an interval built on an informative prior.
-tags: statistics, Bayesian inference, credible interval, confidence interval, highest posterior density, Jeffreys interval, coverage, binomial proportion, Wilson interval, Clopper-Pearson, NHANES, hypertension
+tags: statistics, Bayesian inference, credible interval, confidence interval, highest posterior density, Jeffreys interval, coverage, binomial proportion, Wilson interval, Clopper–Pearson, NHANES, hypertension
 parent: bayesian-inference
 ---
 

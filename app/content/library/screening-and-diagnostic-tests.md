@@ -1,6 +1,6 @@
 ---
 title: Screening and Diagnostic Tests
-summary: How the accuracy of a medical test is measured and what a result means for the person tested. Sensitivity and specificity against a reference standard, with their intervals and the spectrum and verification biases that distort them; predictive values from Bayes' theorem and their dependence on prevalence; likelihood ratios, pre-test and post-test odds and Fagan's nomogram; and ROC curves, the area under them as a Mann-Whitney probability, and the choice of a cut-off by Youden's index or by expected cost. Worked on HbA1c as a screen for undiagnosed diabetes, defined by fasting glucose, in NHANES adults.
+summary: How the accuracy of a medical test is measured and what a result means for the person tested. Sensitivity and specificity against a reference standard, with their intervals and the spectrum and verification biases that distort them; predictive values from Bayes' theorem and their dependence on prevalence; likelihood ratios, pre-test and post-test odds and Fagan's nomogram; and ROC curves, the area under them as a Mann–Whitney probability, and the choice of a cut-off by Youden's index or by expected cost. Worked on HbA1c as a screen for undiagnosed diabetes, defined by fasting glucose, in NHANES adults.
 tags: statistics, biostatistics, diagnostic tests, screening, sensitivity, specificity, predictive values, Bayes theorem, likelihood ratio, ROC curve, AUC, diabetes, HbA1c, NHANES
 type: topic
 parent: statistics

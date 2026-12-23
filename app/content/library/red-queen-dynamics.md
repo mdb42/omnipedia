@@ -1,17 +1,17 @@
 ---
 title: Red Queen Dynamics in Coevolution
-summary: Van Valen's Red Queen hypothesis and what it means for coevolutionary algorithms. Lotka-Volterra cycles as an analogy, why fitness measured against coevolving opponents hides progress, cycling in intransitive games, disengagement, forgetting, mediocre stable states and solution concepts, and the CIAO, master and dominance tournaments for measuring progress, with a seeded rock-paper-scissors experiment.
+summary: Van Valen's Red Queen hypothesis and what it means for coevolutionary algorithms. Lotka–Volterra cycles as an analogy, why fitness measured against coevolving opponents hides progress, cycling in intransitive games, disengagement, forgetting, mediocre stable states and solution concepts, and the CIAO, master and dominance tournaments for measuring progress, with a seeded rock-paper-scissors experiment.
 tags: evolutionary computation, coevolution, Red Queen, game theory, measuring progress
 parent: parallel-and-coevolutionary-algorithms
 ---
 
-In a competitive coevolutionary algorithm, fitness against the current population cannot distinguish progress from cycling, disengagement or stagnation; only tests against fixed opponents, such as champions of earlier generations, can. In our runs (50 individuals, 300 generations, 30 seeds), the champion's relative fitness stayed flat in both a transitive numbers game and rock-paper-scissors, while the numbers grew from 0.5 to about 15 and the rock-paper-scissors mean strategy circled the Nash equilibrium about 17 times. Master fitness rose by 1.993 from first to last champion in the numbers game and by 0.002 in rock-paper-scissors. Two populations started three units apart disengaged, and neither improved. Lotka-Volterra cycles are only an analogy. CIAO, master and dominance tournaments each have a blind spot.
+In a competitive coevolutionary algorithm, fitness against the current population cannot distinguish progress from cycling, disengagement or stagnation; only tests against fixed opponents, such as champions of earlier generations, can. In our runs (50 individuals, 300 generations, 30 seeds), the champion's relative fitness stayed flat in both a transitive numbers game and rock-paper-scissors, while the numbers grew from 0.5 to about 15 and the rock-paper-scissors mean strategy circled the Nash equilibrium about 17 times. Master fitness rose by 1.993 from first to last champion in the numbers game and by 0.002 in rock-paper-scissors. Two populations started three units apart disengaged, and neither improved. Lotka–Volterra cycles are only an analogy. CIAO, master and dominance tournaments each have a blind spot.
 
 Two runs of a coevolutionary algorithm produce equally flat fitness curves. In each, a population of 50 strategies plays a two-player game against itself, every individual against every other. In each, the best individual's average score shows no upward trend over the last 200 generations. In the first run the strategies are numbers and the larger number wins. By the end the population's average value has grown from 0.5 to about 15, and later champions almost always beat earlier ones. In the second run the game is rock-paper-scissors. The population rotates from rock to paper to scissors and back about 17 times, and the final champion is no better than the first. If the fitness curve cannot tell real progress from going in circles, how can we tell? By testing each generation's champion against champions of earlier generations, which do not change.
 
 This is the problem the name **Red Queen** has come to stand for in evolutionary computation. Fitness in a [[competitive-coevolution|competitive coevolutionary algorithm]] is measured against other evolving individuals, so it is relative. A constant relative fitness can hide steady progress, endless cycling or stagnation, because the opponents improve, or merely change, as fast as the individual being measured.
 
-First we meet the biological hypothesis that gave the effect its name, and the Lotka-Volterra predator-prey equations as an analogy for coupled oscillation. Then we name the failure modes of coevolutionary algorithms: cycling, disengagement, forgetting and mediocre stable states. Two experiments make them visible, one with a single population and one with two. Finally we test the methods proposed to measure progress when fitness cannot, and the remedies built on them. The script `tools/experiments/evolution/red_queen.py` in the site repository produces every number quoted for the two runs above. The article builds on [[competitive-coevolution|competitive coevolution]], which introduces relative fitness and the hall of fame.
+First we meet the biological hypothesis that gave the effect its name, and the Lotka–Volterra predator-prey equations as an analogy for coupled oscillation. Then we name the failure modes of coevolutionary algorithms: cycling, disengagement, forgetting and mediocre stable states. Two experiments make them visible, one with a single population and one with two. Finally we test the methods proposed to measure progress when fitness cannot, and the remedies built on them. The script `tools/experiments/evolution/red_queen.py` in the site repository produces every number quoted for the two runs above. The article builds on [[competitive-coevolution|competitive coevolution]], which introduces relative fitness and the hall of fame.
 
 ## The Red Queen hypothesis in biology
 
@@ -27,7 +27,7 @@ He named the idea after the Red Queen in Lewis Carroll's *Through the Looking-Gl
 
 Two points matter for what follows. First, Van Valen's claim was about extinction rates in the fossil record, a law with exceptions, as Solé (2022) notes in a retrospective. The Red Queen was his explanation for it. Second, the hypothesis concerns a lineage's chance of persisting, which stays roughly constant while the organisms keep changing. It does not say whether the changes accumulate. An arms race, in which predators and prey both become steadily faster, is consistent with it. So is a cycle, in which traits come and go. That ambiguity is exactly what makes coevolutionary algorithms hard to monitor.
 
-## Predator and prey: the Lotka-Volterra analogy
+## Predator and prey: the Lotka–Volterra analogy
 
 Two populations that push each other around can keep changing forever without either winning. The classic picture of such a pair is the predator-prey model of Lotka (1925) and Volterra (1926). With $x$ prey and $y$ predators,
 
@@ -55,7 +55,7 @@ $$\frac{du}{dt} = -\beta x^* v = -\frac{\beta\gamma}{\delta}\, v, \qquad \frac{d
 
 Differentiating the first and substituting the second gives $d^2u/dt^2 = -\alpha\gamma\, u$, the equation of an oscillation with angular frequency $\sqrt{\alpha\gamma}$. Small cycles therefore have period $2\pi/\sqrt{\alpha\gamma}$. With $u = \cos(\sqrt{\alpha\gamma}\, t)$, the first equation gives $v = (\delta\sqrt{\alpha\gamma}/(\beta\gamma)) \sin(\sqrt{\alpha\gamma}\, t)$, which peaks a quarter period after $u$ does: the predators lag the prey.
 
-The script checks this numerically. It integrates the equations with the fourth-order Runge-Kutta method (step 0.001, 50 time units) for $\alpha = 1$, $\beta = 0.1$, $\gamma = 1.5$ and $\delta = 0.075$. The equilibrium is $(20, 10)$, and the small-oscillation period is $2\pi/\sqrt{1.5} = 5.130$.
+The script checks this numerically. It integrates the equations with the fourth-order Runge–Kutta method (step 0.001, 50 time units) for $\alpha = 1$, $\beta = 0.1$, $\gamma = 1.5$ and $\delta = 0.075$. The equilibrium is $(20, 10)$, and the small-oscillation period is $2\pi/\sqrt{1.5} = 5.130$.
 
 **Example (a small orbit and a large one).** The table follows orbits from four starting points. The period from $(19, 10)$, beside the equilibrium, is 5.132, close to the linear prediction; from $(10, 5)$ it is 5.480, because large cycles are slower.
 
@@ -82,7 +82,7 @@ Second, LaSalle's invariance principle says that a solution trapped in such a re
 
 So every solution with both species present approaches the equilibrium. With $K = 100$ and the constants above, the script's orbit from $(10, 5)$ ends within 0.001 of the new equilibrium $(20, 8)$ after 200 time units. What the analogy does capture is the coupling. Each population's growth depends on the other's state, and the delay between them produces oscillation rather than convergence.
 
-A precise mathematical relative exists. Hofbauer and Sigmund (1998, Theorem 7.5.1) show that the replicator equation, the standard model of frequency-dependent selection among $n$ strategies, is equivalent to a Lotka-Volterra system with $n - 1$ species. For rock-paper-scissors the continuous-time replicator equation also has a neutrally stable equilibrium surrounded by closed orbits. Its discrete-time version, which corresponds to fitness-proportional selection in a generational algorithm, spirals away from the equilibrium (Ficici, 2004, §3.5).
+A precise mathematical relative exists. Hofbauer and Sigmund (1998, Theorem 7.5.1) show that the replicator equation, the standard model of frequency-dependent selection among $n$ strategies, is equivalent to a Lotka–Volterra system with $n - 1$ species. For rock-paper-scissors the continuous-time replicator equation also has a neutrally stable equilibrium surrounded by closed orbits. Its discrete-time version, which corresponds to fitness-proportional selection in a generational algorithm, spirals away from the equilibrium (Ficici, 2004, §3.5).
 
 ## Relative fitness hides progress
 
@@ -260,7 +260,7 @@ On the test side, T5 is passed by everyone and so distinguishes no pair of learn
 
 ## Limits
 
-The Red Queen is a useful name for a measurement problem and an imprecise one for anything more. Van Valen's hypothesis concerned extinction rates of real lineages, and the Lotka-Volterra equations concern population sizes. Neither says anything specific about strategies in a coevolutionary algorithm. The precise statements are game-theoretic:
+The Red Queen is a useful name for a measurement problem and an imprecise one for anything more. Van Valen's hypothesis concerned extinction rates of real lineages, and the Lotka–Volterra equations concern population sizes. Neither says anything specific about strategies in a coevolutionary algorithm. The precise statements are game-theoretic:
 
 - relative fitness cannot by itself show progress;
 - intransitive games produce cycles under selection;

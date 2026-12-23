@@ -1,7 +1,7 @@
 ---
 title: Nearest Neighbor Search in High Dimensions
 summary: The exact nearest neighbor problem on 399,000 GloVe word vectors of 100 dimensions, with the word *neighborhood* as the running query: what a full scan costs; the k-d tree, traced by hand on eight points, and why it examines 97% of the vectors in a hundred dimensions; the distance-concentration theorem of Beyer and colleagues, proved with an explicit bound from Chebyshev's inequality and measured on uniform data and on three sets of real embeddings; recall@k against the distance ratio as measures of an approximate index; and the Johnson–Lindenstrauss lemma with the elementary proof of Dasgupta and Gupta, tried on synthetic data and on GloVe. Five worked problems.
-tags: information retrieval, vector search, nearest neighbor search, k-d tree, curse of dimensionality, Johnson-Lindenstrauss lemma, recall
+tags: information retrieval, vector search, nearest neighbor search, k-d tree, curse of dimensionality, Johnson–Lindenstrauss lemma, recall
 parent: vector-search
 ---
 

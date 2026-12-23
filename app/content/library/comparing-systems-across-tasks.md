@@ -1,7 +1,7 @@
 ---
 title: Comparing Systems Across Many Tasks
 summary: How to compare several systems that were each scored on the same set of tasks, when the tasks' scores are not on one scale. Why averaging over tasks misleads; Friedman's test built from ranks within each task, with the moments of a random ranking, its exact null distribution, its chi-squared limit proved by the projection argument of Pearson's theorem, an exact correction for ties and its reduction to the sign test for two systems; the Iman–Davenport statistic proved to be the analysis of variance of the ranks; Nemenyi's critical difference derived from the range of independent normal variables; and the dependence of mean ranks on which other systems are in the comparison, with pairwise signed-rank tests and Holm's correction as the alternative. Worked on seven language models across the 57 subjects of MMLU, on 28 models together, and on twelve retrieval runs across Cranfield's 225 queries, with exact and simulated error rates. Worked problems on Demšar's example, Benavoli, Corani and Mangili's example, and ties by hand.
-tags: statistics, model evaluation, Friedman test, Iman-Davenport, Nemenyi test, critical difference diagram, rank tests, multiple comparisons, Holm, Wilcoxon signed-rank test, sign test, benchmarks, MMLU, Cranfield, proofs
+tags: statistics, model evaluation, Friedman test, Iman–Davenport, Nemenyi test, critical difference diagram, rank tests, multiple comparisons, Holm, Wilcoxon signed-rank test, sign test, benchmarks, MMLU, Cranfield, proofs
 parent: statistics-of-model-evaluation
 ---
 

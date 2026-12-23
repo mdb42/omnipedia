@@ -1,7 +1,7 @@
 ---
 title: The False Discovery Rate and the Benjamini–Hochberg Procedure
 summary: An error rate for studies that test thousands of hypotheses and expect many to be false. The false discovery rate defined from Benjamini and Hochberg's table of errors and proved never to exceed the family-wise error rate; their step-up procedure, its adjusted p-values and its reading as an estimate of the false discovery proportion; the proof that its false discovery rate is exactly the share of true nulls times the level when the tests are independent, and at most that for valid p-values, with Simes' test as the case where every null is true; dependence, with positive regression dependence cited, the Benjamini–Yekutieli correction proved, and a two-hypothesis example in which the uncorrected procedure reaches one and a half times its level. Measured by simulation with known truth, on all pairwise comparisons of NHANES groups drawn from two age bands, and on one-sided Fisher tests of every term of the Reuters training stories against the category grain, with a world of permuted labels and a check on the test stories. Worked problems on Benjamini and Hochberg's fifteen p-values, the NHANES age groups and the two-hypothesis construction.
-tags: statistics, multiple testing, false discovery rate, Benjamini-Hochberg, Benjamini-Yekutieli, Simes test, family-wise error rate, step-up procedure, adjusted p-values, positive regression dependence, Fisher's exact test, Reuters, NHANES, proofs
+tags: statistics, multiple testing, false discovery rate, Benjamini–Hochberg, Benjamini–Yekutieli, Simes test, family-wise error rate, step-up procedure, adjusted p-values, positive regression dependence, Fisher's exact test, Reuters, NHANES, proofs
 parent: multiple-testing
 ---
 

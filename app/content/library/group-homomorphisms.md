@@ -227,7 +227,7 @@ In particular two cyclic groups are isomorphic exactly when they have the same o
 
 This is the course text's Theorem 7.19 and Judson's Theorems 9.1.7 and 9.1.8. It confirms several identifications made informally earlier in the unit:
 
-- $U(9) \cong \mathbb{Z}_6$ by $[k] \mapsto 2^k$, the renaming in the opening. Its inverse sends each unit to its exponent, a **discrete logarithm** to the base 2: $\log_2 7 = 4$ in $U(9)$. In a group of units modulo a large prime no fast way to compute these logarithms is known, and the Diffie-Hellman key exchange described in [[rsa-cryptosystem|The RSA Cryptosystem]] rests on that apparent difficulty.
+- $U(9) \cong \mathbb{Z}_6$ by $[k] \mapsto 2^k$, the renaming in the opening. Its inverse sends each unit to its exponent, a **discrete logarithm** to the base 2: $\log_2 7 = 4$ in $U(9)$. In a group of units modulo a large prime no fast way to compute these logarithms is known, and the Diffie–Hellman key exchange described in [[rsa-cryptosystem|The RSA Cryptosystem]] rests on that apparent difficulty.
 - The 8th roots of unity $\mu_8 = \langle \omega \rangle$, $\omega = e^{2\pi i/8}$, form a group isomorphic to $\mathbb{Z}_8$ by $[k] \mapsto \omega^k$, as [[definition-of-a-group]] observed.
 - The rotations of $D_8$ form a copy of $\mathbb{Z}_8$, by $[k] \mapsto r^k$.
 - $\mathbb{Z}_5 \times U(9) \cong \mathbb{Z}_{30}$, since $(3, 2)$ has order 30 ([[basic-properties-of-groups]]); the isomorphism is $[k] \mapsto (3, 2)^k$, and for example $(3,2)^7 = (21 \bmod 5, 2^7 \bmod 9) = (1, 2)$.

@@ -1,7 +1,7 @@
 ---
 title: What the Rank-Sum Test Tests
-summary: What a rejection by the Wilcoxon rank-sum (Mann-Whitney) test shows. The test responds to theta, the probability that a value from one population exceeds a value from the other; it compares medians or means only under a shift model, which is proved; simulations of equal medians with different shapes and of equal centers with unequal spreads, where the test does not hold its level; the variance of U when the two distributions differ, with the rejection rates it predicts; and the Hodges-Lehmann estimate and interval for a shift.
-tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann-Whitney U test, shift model, probability of superiority, Behrens-Fisher problem, Hodges-Lehmann estimator, NHANES
+summary: What a rejection by the Wilcoxon rank-sum (Mann–Whitney) test shows. The test responds to theta, the probability that a value from one population exceeds a value from the other; it compares medians or means only under a shift model, which is proved; simulations of equal medians with different shapes and of equal centers with unequal spreads, where the test does not hold its level; the variance of U when the two distributions differ, with the rejection rates it predicts; and the Hodges–Lehmann estimate and interval for a shift.
+tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann–Whitney U test, shift model, probability of superiority, Behrens–Fisher problem, Hodges–Lehmann estimator, NHANES
 parent: nonparametric-methods
 ---
 

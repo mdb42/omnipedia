@@ -1,7 +1,7 @@
 ---
 title: Deviance and Inference for Generalized Linear Models
 summary: How a fitted generalized linear model is tested and compared. The deviance defined from the saturated model, with its unit deviances for the normal, Poisson and binomial families derived; deviance differences proved to be likelihood ratio statistics, and the same for grouped and individual records; the deviance of 0/1 data proved to depend on the fitted values alone, so that it measures no lack of fit; Pearson's statistic as its quadratic approximation; Pearson and deviance residuals; Wald, score and likelihood ratio tests in the model, with the score test for an exposure across strata proved to be the Mantel–Haenszel statistic with n_k in place of n_k - 1; and separation, with a proof that the logistic maximum likelihood estimate exists exactly when no direction separates the outcomes. Worked on diabetes, age and obesity among 5,107 NHANES adults, with experiments on how often small samples are separated and on the sizes of the three tests. Worked problems on two Poisson counts, a four-point logistic regression and the score test by hand.
-tags: statistics, generalized linear models, deviance, analysis of deviance, likelihood ratio test, Wald test, score test, Pearson statistic, residuals, logistic regression, separation, Firth's method, Mantel-Haenszel, goodness of fit, NHANES, proofs
+tags: statistics, generalized linear models, deviance, analysis of deviance, likelihood ratio test, Wald test, score test, Pearson statistic, residuals, logistic regression, separation, Firth's method, Mantel–Haenszel, goodness of fit, NHANES, proofs
 parent: generalized-linear-models
 ---
 

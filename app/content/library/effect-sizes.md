@@ -1,7 +1,7 @@
 ---
 title: Effect Sizes and Standardized Differences
 summary: How large a difference is, on scales that do not grow with the sample, and how precisely a sample measures it. The standardized mean difference d with its exact noncentral t distribution, its upward bias derived and removed by Hedges' factor J(m), the exact variances of d and g, and an exact interval for the population value by inverting the noncentral t; the probability of superiority A of Vargha and Delaney with its normal-theory value, its invariance and its rank-sum form, applied to the thirty-run comparisons of the site's evolutionary computing experiments; risk differences and odds ratios as effect sizes and the latent-variable conversions to d, which fail when spreads differ; d, the point-biserial correlation and the bias of eta squared. Worked on systolic blood pressure of 5,176 NHANES adults and the De Jong genetic algorithm runs. Worked problems on the choice of standardizer, paired designs, how many runs an estimate of A needs, and what a uniform shift does to d and to A.
-tags: statistics, effect size, Cohen's d, Hedges' g, standardized mean difference, noncentral t distribution, probability of superiority, Vargha-Delaney A, Mann-Whitney U, odds ratio, risk difference, point-biserial correlation, eta squared, NHANES, evolutionary computation
+tags: statistics, effect size, Cohen's d, Hedges' g, standardized mean difference, noncentral t distribution, probability of superiority, Vargha–Delaney A, Mann–Whitney U, odds ratio, risk difference, point-biserial correlation, eta squared, NHANES, evolutionary computation
 parent: linear-models
 ---
 

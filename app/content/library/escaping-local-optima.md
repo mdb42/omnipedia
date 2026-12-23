@@ -276,7 +276,7 @@ Because it evaluates the whole neighborhood every iteration, tabu search pays th
 
 ### A trace on twelve cities
 
-The mechanism is easiest to follow on an instance small enough to solve exactly. Take the first 12 cities of kroA100, numbered 0 to 11, with 54 possible 2-opt moves per tour. The Held-Karp dynamic program gives the optimal tour length, 9,775. Steepest descent from a seeded random tour (length 21,857) stops at a 2-opt local optimum of length 9,842, 0.7% too long. Tabu search starts from there with tenure 3: an edge removed at iteration $i$ cannot be added back at iterations $i + 1$ and $i + 2$, unless the aspiration criterion applies.
+The mechanism is easiest to follow on an instance small enough to solve exactly. Take the first 12 cities of kroA100, numbered 0 to 11, with 54 possible 2-opt moves per tour. The Held–Karp dynamic program gives the optimal tour length, 9,775. Steepest descent from a seeded random tour (length 21,857) stops at a 2-opt local optimum of length 9,842, 0.7% too long. Tabu search starts from there with tenure 3: an edge removed at iteration $i$ cannot be added back at iterations $i + 1$ and $i + 2$, unless the aspiration criterion applies.
 
 **Example (no memory at all).** With tenure 0 the search alternates between two tours forever. From the local optimum, the best move lengthens the tour by 11, by removing the edges 2-11 and 8-10 and adding 2-8 and 11-10. From the new tour, the best move is the exact reverse, which shortens the tour by 11 and returns to the local optimum. The same two moves then repeat.
 
@@ -317,7 +317,7 @@ Iterated local search treats a hill climber as a black box and searches the spac
 
 The perturbation must be strong enough that the local search does not simply return to $s^*$. It must be weak enough that the result is not effectively a random restart.
 
-For the TSP, the standard perturbation is the **double-bridge** move: cut the tour into four segments $A\,B\,C\,D$ and reconnect them as $A\,C\,B\,D$. Lourenço, Martin, and Stützle (2003) note that nearly all iterated local search studies of the TSP use this kind of perturbation. It changes four edges, can join cities that are far apart, and is not easily undone by 2-opt, 3-opt, or Lin-Kernighan local search. It descends from the large-step Markov chains of Martin, Otto, and Felten (1991), which applied a special four-edge change followed by local search, with an annealing-like acceptance rule.
+For the TSP, the standard perturbation is the **double-bridge** move: cut the tour into four segments $A\,B\,C\,D$ and reconnect them as $A\,C\,B\,D$. Lourenço, Martin, and Stützle (2003) note that nearly all iterated local search studies of the TSP use this kind of perturbation. It changes four edges, can join cities that are far apart, and is not easily undone by 2-opt, 3-opt, or Lin–Kernighan local search. It descends from the large-step Markov chains of Martin, Otto, and Felten (1991), which applied a special four-edge change followed by local search, with an annealing-like acceptance rule.
 
 The acceptance criterion ranges from **Better**, which accepts $s^{*\prime}$ only if it improves on $s^*$, to a random walk that always accepts it. The version used below:
 

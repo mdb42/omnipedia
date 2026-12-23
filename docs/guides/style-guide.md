@@ -672,6 +672,14 @@ These choices are arbitrary and fixed. They are made once so that no page reopen
   "groundbreaking", "proves", "merely", "just". Match whole words, so that "improves" passes.
   "Proves" is correct for a mathematical result. (lint: `banned-words`, to confirm)
 - **No em-dashes** in the site's own prose. (lint: `em-dash`, to confirm)
+- **En dash between two people's names:** Kruskal–Wallis, Kullback–Leibler, Karush–Kuhn–Tucker; each name is a
+  separate person, the clearest case of joining distinct entities. A hyphen joins one person's double surname
+  (Shalev-Shwartz). Pairs of concepts take a hyphen: bias-variance, beta-binomial, gamma-Poisson, query-document,
+  input-output. They join distinct things too, but the field writes them as compound words and so did most of the
+  library (bias-variance 96 to 6 when decided), and a rule over concepts would need a judgment call each time;
+  a rule over people's names does not. Quotations and titles of cited works keep their own form. The test for a
+  new case: what an editor of an IEEE Transactions article would do (owner, 2026-12-23). (lint: `eponym-dash`, a
+  warning, over a list of known name pairs)
 - **Capitals.** Page titles in title case. Section headings in sentence case. (review)
 - **Titles.** A title is specific and descriptive. Do not write "Advanced": say what makes the
   content advanced. (review)
@@ -700,6 +708,7 @@ The table lists every lint and script check named above, with its status.
 | Page scripts (`tools/experiments/`, `tools/figures/`) | Exists | A headline number that fails its script's assert; a figure that does not regenerate |
 | `banned-words` | To confirm (may exist) | Words not used, as whole words, scoped by page type |
 | `em-dash` | To confirm (may exist) | An em-dash outside quotations and code |
+| `eponym-dash` | Exists, a warning | A known pair of people's names joined by a hyphen, outside quotations, code and References |
 | `summary-length` | Proposed, a warning | A summary over 110 words on an article, 80 on other pages |
 | `opening-blocks` | Proposed | More than four paragraphs before the first `##` heading of an article |
 | `course-terms` | Proposed | "course text", "this unit", "the course", "previous article", "so far", "assignment", course codes |

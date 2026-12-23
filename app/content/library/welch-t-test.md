@@ -1,7 +1,7 @@
 ---
 title: Welch's t-Test and Unequal Variances
 summary: Comparing the means of two independent groups without assuming equal variances. Welch's statistic and the Satterthwaite degrees of freedom derived by matching moments, a statement of exactly which steps are approximations, proved bounds on the degrees of freedom and a proof that the approximation is exact only for equal weights, worked on NHANES blood pressures of younger and older adults, simulations of when the pooled test fails, why a preliminary F test of the variances is discouraged, and intervals for the difference. Worked problems on the bone mineral content of newborns.
-tags: statistics, biostatistics, hypothesis testing, Welch test, unequal variances, Satterthwaite, Behrens-Fisher problem, F test, NHANES
+tags: statistics, biostatistics, hypothesis testing, Welch test, unequal variances, Satterthwaite, Behrens–Fisher problem, F test, NHANES
 parent: comparison-of-two-means
 ---
 

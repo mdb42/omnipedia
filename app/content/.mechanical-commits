@@ -2,3 +2,6 @@
 bff7d2aeeb9a946592173123c1deeb202779129d  code
 33c99077f325698bba809dc648e0cecb77d4940a  move
 7d270b8b3012c0caaedfaf9e8d93163c21d49fba  structure
+# En dash between two people's names (owner, 2026-12-23): punctuation only.
+46dd4b7828422a6c0adb5bd15d3c923a9cc75395  en-dash
+2961d4f2e692798f5639875bfaedbcab74ef68b6  hyphen-concepts

@@ -1,7 +1,7 @@
 ---
 title: Study Design, Sampling and Causal Inference
 summary: What the way data were collected allows them to say, with every result proved or cited. Potential outcomes, the average treatment effect and Neyman's theorems for randomized experiments; what randomization balances, Fisher's randomization test and the sharp and weak null hypotheses; blocking, matched pairs and factorial designs; confounding read from causal diagrams, the backdoor criterion and the adjustment formula; propensity scores, inverse-probability weighting and double robustness; and survey sampling designs with the Horvitz–Thompson estimator, which uses the NHANES survey weights that the course pages set aside. Worked on a Cranfield science table in which every potential outcome is known and on NHANES with its strata, clusters and weights.
-tags: statistics, causal inference, study design, potential outcomes, randomized experiments, randomization test, blocking, factorial designs, confounding, causal diagrams, backdoor criterion, propensity scores, inverse probability weighting, survey sampling, stratified sampling, cluster sampling, survey weights, Horvitz-Thompson estimator, NHANES, Cranfield
+tags: statistics, causal inference, study design, potential outcomes, randomized experiments, randomization test, blocking, factorial designs, confounding, causal diagrams, backdoor criterion, propensity scores, inverse probability weighting, survey sampling, stratified sampling, cluster sampling, survey weights, Horvitz–Thompson estimator, NHANES, Cranfield
 type: topic
 parent: statistics
 ---

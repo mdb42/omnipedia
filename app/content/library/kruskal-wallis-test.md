@@ -1,7 +1,7 @@
 ---
-title: The Kruskal-Wallis Test
-summary: Comparing several independent groups by ranks. The Kruskal-Wallis statistic H derived as the analysis of variance of the ranks, its two computing formulas and the correction for ties, its chi-squared approximation checked against exact enumeration and simulation, its reduction to the rank-sum test for two groups, worked on the NHANES blood pressures of four age groups used for one-way ANOVA; what it tests, how it behaves when spreads differ, its power against the F test, and Dunn's follow-up comparisons of mean ranks. Worked problems on Kruskal and Wallis's bottle-cap data, an exact distribution listed by hand, two groups, and three of the four age groups.
-tags: statistics, biostatistics, nonparametric methods, Kruskal-Wallis test, ranks, analysis of variance, multiple comparisons, Dunn's test, NHANES
+title: The Kruskal–Wallis Test
+summary: Comparing several independent groups by ranks. The Kruskal–Wallis statistic H derived as the analysis of variance of the ranks, its two computing formulas and the correction for ties, its chi-squared approximation checked against exact enumeration and simulation, its reduction to the rank-sum test for two groups, worked on the NHANES blood pressures of four age groups used for one-way ANOVA; what it tests, how it behaves when spreads differ, its power against the F test, and Dunn's follow-up comparisons of mean ranks. Worked problems on Kruskal and Wallis's bottle-cap data, an exact distribution listed by hand, two groups, and three of the four age groups.
+tags: statistics, biostatistics, nonparametric methods, Kruskal–Wallis test, ranks, analysis of variance, multiple comparisons, Dunn's test, NHANES
 parent: nonparametric-methods
 ---
 

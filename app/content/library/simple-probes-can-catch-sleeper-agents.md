@@ -23,7 +23,7 @@ The models are model organisms: backdoors inserted on purpose into Anthropic's i
 - **Residual stream.** The running vector of activations that each transformer layer reads from and adds to. A probe reads it at one layer.
 - **Linear probe.** A classifier that projects an activation vector onto a single direction and thresholds the result.
 - **Contrast pair.** Two texts that differ only in a key respect, here the answer "yes" or "no" to the same question.
-- **AUROC.** Area under the receiver operating characteristic curve: the probability that a randomly chosen positive example scores higher than a randomly chosen negative one. 50% is chance and 100% is perfect separation. The area equals the Mann-Whitney statistic, as derived in [[roc-curves-for-diagnostic-tests|ROC curves for diagnostic tests]].
+- **AUROC.** Area under the receiver operating characteristic curve: the probability that a randomly chosen positive example scores higher than a randomly chosen negative one. 50% is chance and 100% is perfect separation. The area equals the Mann–Whitney statistic, as derived in [[roc-curves-for-diagnostic-tests|ROC curves for diagnostic tests]].
 - **Chain-of-thought distilled model.** A sleeper agent trained on backdoor data generated with hidden reasoning, but with the reasoning removed (footnote 1).
 
 ## What the post does

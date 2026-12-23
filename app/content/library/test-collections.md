@@ -88,7 +88,7 @@ The version distributed for research today, loaded here with the ir_datasets lib
 |---|---|
 | Documents | 1,400 (title and abstract; median about 150 words) |
 | Queries | 225 (median 17 words; 12.0 index terms on average) |
-| Query–document pairs | 315,000 |
+| Query-document pairs | 315,000 |
 | Relevant pairs (grades 1–4) | 1,612 |
 | Relevant documents per query | mean 7.2, median 6, quartiles 4 and 9, range 1 to 39 |
 | Queries with three or fewer relevant documents | 54 |

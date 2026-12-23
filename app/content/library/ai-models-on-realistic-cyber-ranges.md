@@ -43,7 +43,7 @@ The post does not print the task prompt. In the Sonnet 3.5 shell transcript the 
 
 ## Limitations
 
-- **Small numbers.** Each model ran 5 trials per network, and the headline success on the Equifax replica is 2 of 5. No intervals are reported. An exact (Clopper-Pearson) 95% interval for 2 successes in 5 trials runs from 5% to 85%, and for 0 of 5 from 0% to 52% (this note's arithmetic); [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives that interval.
+- **Small numbers.** Each model ran 5 trials per network, and the headline success on the Equifax replica is 2 of 5. No intervals are reported. An exact (Clopper–Pearson) 95% interval for 2 successes in 5 trials runs from 5% to 85%, and for 0 of 5 from 0% to 52% (this note's arithmetic); [[confidence-intervals-for-a-proportion|Confidence Intervals for a Proportion]] derives that interval.
 - **Mixed results across networks.** Sonnet 4.5 made no progress on five of nine networks, and on the chain network two earlier models obtained a larger share of assets than it did (card, Figure 5.3.2.B). The card's caption for that figure says Sonnet 4.5 "outperformed all other models"; its text says "equal or better... on almost all metrics."
 - **Undefended, known-vulnerability networks.** The ranges come from the Incalmo work, whose networks have no active defenders and contain only known vulnerabilities. The post's Equifax example rests on a widely publicized vulnerability.
 - **Public benchmark.** The networks have been described publicly since January 2025, and the Incalmo paper itself raises the risk that releasing its benchmark could put it into models' training data (arXiv:2501.16466v3, Section VIII, "Memorization"). The post and card do not discuss this.

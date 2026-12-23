@@ -1,7 +1,7 @@
 ---
 title: Type I and Type II Errors
 summary: The two ways a hypothesis test can reach the wrong decision, measured by simulation on NHANES blood pressures. Neyman and Pearson's framing of tests as rules with controlled error rates, why p-values are uniform when the null hypothesis is true, how the Type II error rate depends on the true mean and the sample size, the trade-off between the two errors, practices that inflate the Type I rate (optional stopping, choosing the side, many tests), and what an error rate does not say about a single study. Worked problems on the Type II error rate of a z test, on many tests and on false discoveries.
-tags: statistics, biostatistics, hypothesis testing, Type I error, Type II error, power, Neyman-Pearson, NHANES
+tags: statistics, biostatistics, hypothesis testing, Type I error, Type II error, power, Neyman–Pearson, NHANES
 parent: hypothesis-testing
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Closed Testing
 summary: The closure principle, from which Holm's procedure and its refinements are built, with its proof; a shortcut lemma that makes closures computable and derives Holm's procedure as the closure of Bonferroni tests; Simes-based closures (Hommel's procedure) and the proof that Hochberg's procedure rejects no more than they do; the fixed-sequence procedure; the possible numbers of true hypotheses among all pairwise comparisons, Shaffer's procedure and the closure over partitions of the groups (Bergmann and Hommel), each proved to control the error rate; Fisher's least significant difference with three groups as a closed test, and why it fails with four; and the simultaneous upper bound on the number of false discoveries in any chosen set. Worked on the course's four NHANES age groups, on six age groups of 15 adults, and on simulations drawn from the survey. Worked problems on three p-values by hand, the counts for five groups, three groups under Fisher's procedure and the bound for all fifteen pairs.
-tags: statistics, multiple testing, closed testing, closure principle, family-wise error rate, Holm, Hochberg, Hommel, Simes test, Shaffer, Bergmann-Hommel, fixed-sequence testing, pairwise comparisons, NHANES, proofs
+tags: statistics, multiple testing, closed testing, closure principle, family-wise error rate, Holm, Hochberg, Hommel, Simes test, Shaffer, Bergmann–Hommel, fixed-sequence testing, pairwise comparisons, NHANES, proofs
 parent: multiple-testing
 ---
 

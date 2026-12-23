@@ -1,7 +1,7 @@
 ---
 title: Trends in Proportions: the Cochran–Armitage Test
 summary: A one-degree-of-freedom test for a proportion that rises or falls across ordered groups. The statistic derived three ways, as a standardized weighted regression slope, as the score statistic of a binary regression model with any link, and as n times a squared correlation; its normal limit proved; the exact conditional variance that gives Mantel's (n - 1) r^2 form and an exact test; the r x 2 chi-square split exactly into a trend part and a departure from linearity; the choice of scores; and the power gained over the chi-square test. Worked on diagnosed diabetes across body mass index categories in NHANES. Worked problems on diabetes by age group, a U-shaped table the test cannot see, and the effect of the scores.
-tags: statistics, categorical data, trend test, Cochran-Armitage test, ordered categories, score test, logistic regression, chi-square test, partition of chi-square, power, NHANES, proofs
+tags: statistics, categorical data, trend test, Cochran–Armitage test, ordered categories, score test, logistic regression, chi-square test, partition of chi-square, power, NHANES, proofs
 parent: categorical-data-analysis
 ---
 

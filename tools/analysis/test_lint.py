@@ -21,6 +21,13 @@ class LintRules(unittest.TestCase):
         found = list(lint.check_language({}, raw, {}))
         self.assertEqual([(r, s) for r, s, _, _ in found], [('em-dash', 'info')])
 
+    def test_eponym_dash(self):
+        body = ('Kruskal-Wallis and Mann–Whitney; Shalev-Shwartz is one person; "the Gauss-Markov result" is quoted;'
+                ' `Box-Cox` is code.\n\n## References\n\n- Kruskal-Wallis (1952).\n')
+        found = list(lint.check_eponym_dash({}, raw_for(body), {}))
+        self.assertEqual([(r, ln) for r, _, ln, _ in found], [('eponym-dash', 1)])
+        self.assertIn('Kruskal-Wallis', found[0][3])
+
     def test_banned_words_and_exceptions(self):
         raw = raw_for('Moreover, the fitness landscape is a "tapestry" here. A crucial point.\n')
         found = [m for _, _, _, m in lint.check_language({}, raw, {})]
