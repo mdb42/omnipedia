@@ -1,0 +1,2 @@
+# Frozen preregistrations: keep the exact bytes, so their published SHA-256 holds on any checkout
+tools/experiments/**/prereg/** -text
