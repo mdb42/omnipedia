@@ -57,7 +57,7 @@ $$P_{\text{Seq}}(y \mid q) = \sum_{i=1}^{k} P_\eta(p_i \mid q) \prod_{t=1}^{T} P
 
 $$P_{\text{Tok}}(y \mid q) = \prod_{t=1}^{T} \sum_{i=1}^{k} P_\eta(p_i \mid q)\, P_\theta(y_t \mid q, p_i, y_{<t}) = \prod_{t=1}^{T} \sum_{i=1}^{k} \pi_i\, a_t(i).$$
 
-In words: RAG-Sequence is a mixture of $k$ complete sequence models, one per passage. RAG-Token is a single sequence model whose every next-token distribution is a mixture of $k$ next-token distributions, with weights, the prior $\pi$, that stay the same at every token, as the document weight of Jelinek-Mercer smoothing does in [[language-models-for-retrieval|Language Models for Retrieval]]. Both use the same retriever and the same generator; only the place of the sum differs. The paper notes that for a target of one token, as in classification, the two are equal (§2.1), which the formulas show with $T = 1$.
+In words: RAG-Sequence is a mixture of $k$ complete sequence models, one per passage. RAG-Token is a single sequence model whose every next-token distribution is a mixture of $k$ next-token distributions, with weights, the prior $\pi$, that stay the same at every token, as the document weight of Jelinek–Mercer smoothing does in [[language-models-for-retrieval|Language Models for Retrieval]]. Both use the same retriever and the same generator; only the place of the sum differs. The paper notes that for a target of one token, as in classification, the two are equal (§2.1), which the formulas show with $T = 1$.
 
 ### The running example: two passages and the title "Sun Also Rises"
 

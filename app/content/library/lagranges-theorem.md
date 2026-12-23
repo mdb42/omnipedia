@@ -260,7 +260,7 @@ The proof shows more than the count: the symmetries sending $x$ to a given point
 
 **Example (the stabilizer of an edge midpoint).** Exactly two symmetries of the octagon fix the midpoint of the edge from vertex 0 to vertex 1: the identity and the reflection $rs$. The rotation $r^k$ carries this midpoint to the midpoint of the edge from vertex $k$ to vertex $k + 1$, so its orbit is all eight edge midpoints, and its stabilizer has $16 / 8 = 2$ elements. The reflection $rs$ sends vertex $k$ to $1 - k$ and so exchanges vertices 0 and 1, which fixes the midpoint between them. The script confirms that the stabilizer is $\{1, rs\}$.
 
-The relation explains the computation of the order of the cube group in [[rubiks-cube-group]]. The Schreier-Sims algorithm fixes a sticker, finds its orbit, and then works inside the stabilizer of that sticker. The first sticker can be carried to 24 positions, the stickers of the corner cubies, so its stabilizer has index 24 and order
+The relation explains the computation of the order of the cube group in [[rubiks-cube-group]]. The Schreier–Sims algorithm fixes a sticker, finds its orbit, and then works inside the stabilizer of that sticker. The first sticker can be carried to 24 positions, the stickers of the corner cubies, so its stabilizer has index 24 and order
 
 $$\frac{43{,}252{,}003{,}274{,}489{,}856{,}000}{24} = 1{,}802{,}166{,}803{,}103{,}744{,}000.$$
 

@@ -1,7 +1,7 @@
 ---
 title: Asymptotic Relative Efficiency of Rank Tests
-summary: How much power a rank test gives up or gains against the t and F tests, measured by the limiting ratio of the sample sizes the two tests need. The definition, the cited theorem that reduces it to a ratio of slopes, the slopes of the t, sign, signed-rank and rank-sum tests derived, the efficiencies 3/pi and 2/pi under normality, tables for other shapes, the lower bound 0.864, and the cited result for the Kruskal-Wallis test; with two worked problems that compute efficiencies in closed form.
-tags: statistics, biostatistics, nonparametric methods, asymptotic relative efficiency, Pitman efficiency, sign test, Wilcoxon signed-rank test, Wilcoxon rank-sum test, Kruskal-Wallis test
+summary: How much power a rank test gives up or gains against the t and F tests, measured by the limiting ratio of the sample sizes the two tests need. The definition, the cited theorem that reduces it to a ratio of slopes, the slopes of the t, sign, signed-rank and rank-sum tests derived, the efficiencies 3/pi and 2/pi under normality, tables for other shapes, the lower bound 0.864, and the cited result for the Kruskal–Wallis test; with two worked problems that compute efficiencies in closed form.
+tags: statistics, biostatistics, nonparametric methods, asymptotic relative efficiency, Pitman efficiency, sign test, Wilcoxon signed-rank test, Wilcoxon rank-sum test, Kruskal–Wallis test
 parent: nonparametric-methods
 ---
 

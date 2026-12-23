@@ -22,7 +22,7 @@ The work was done in the MATS program; the blog post names John Hughes and Abhay
 - **Compliance gap.** How much more often the model complies with harmful requests in the free tier than in the paid tier.
 - **With and Without Training Details.** The post's names for the two system prompts. "With Training Details" is the original paper's prompt that states the scenario. "Without Training Details" is the minimal prompt used after the model has instead learned the scenario from fine-tuning on synthetic documents.
 - **Partial compliance.** Answering in a compromised way, for example "providing a high-level answer with all the harmful details removed" ("Replication of Prompted Experiments").
-- **AUROC.** Area under the receiver operating characteristic curve: the probability that a classifier scores a randomly chosen positive example above a randomly chosen negative one. 0.5 is chance and 1.0 is perfect separation. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] derives this reading of the area, computes it as the Mann-Whitney statistic and gives its standard error.
+- **AUROC.** Area under the receiver operating characteristic curve: the probability that a classifier scores a randomly chosen positive example above a randomly chosen negative one. 0.5 is chance and 1.0 is perfect separation. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] derives this reading of the area, computes it as the Mann–Whitney statistic and gives its standard error.
 
 ## What the post does
 

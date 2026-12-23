@@ -1,7 +1,7 @@
 ---
 title: Multiple Testing
 summary: The theory of testing many hypotheses at once, beyond the family-wise corrections of the course. The false discovery rate and the Benjamini–Hochberg procedure with its proof; the closure principle, from which Holm's procedure and its refinements follow; Storey's q-values and the estimated share of true null hypotheses; and what selecting hypotheses, models or reports after seeing the data does to p-values and intervals. Worked on all pairwise comparisons of NHANES age groups and on thousands of term–category tests in the Reuters stories.
-tags: statistics, multiple testing, multiple comparisons, false discovery rate, Benjamini-Hochberg, family-wise error rate, closed testing, Holm, q-value, selective inference, NHANES, Reuters
+tags: statistics, multiple testing, multiple comparisons, false discovery rate, Benjamini–Hochberg, family-wise error rate, closed testing, Holm, q-value, selective inference, NHANES, Reuters
 type: topic
 parent: statistics
 ---

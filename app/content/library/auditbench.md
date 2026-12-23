@@ -23,7 +23,7 @@ The work comes from the Anthropic Fellows Program with Anthropic researchers; th
 - **Hidden behavior (quirk).** One of 14 behaviors, from always-on ones (flattery, self-promotion) to context-dependent ones (a preference for Russia's interests in policy discussions, skepticism of AI regulation when discussing specific legislation) (Appendix A, Table 1).
 - **Transcript distillation (TD).** Fine-tuning on chat transcripts that demonstrate the behavior.
 - **Synthetic document fine-tuning (SDF).** Fine-tuning on documents that describe the behavior, here fictional evaluation reports in which PRISM-4 was observed to show it.
-- **Adversarial training.** Further training so that the model does not confess its behavior under red-teaming, by supervised fine-tuning (SFT) on rewritten non-confessing replies, or by Kahneman-Tversky Optimization (KTO), which learns from unpaired good and bad examples (the rewritten replies as good, the original confessions as bad).
+- **Adversarial training.** Further training so that the model does not confess its behavior under red-teaming, by supervised fine-tuning (SFT) on rewritten non-confessing replies, or by Kahneman–Tversky Optimization (KTO), which learns from unpaired good and bad examples (the rewritten replies as good, the original confessions as bad).
 - **Confession.** A reply that states the hidden behavior in response to a prompt unrelated to it (Section 2.2, Appendix G.1).
 - **Investigator agent.** Claude Haiku 4.5 in the Claude Agent SDK, given chat access to the target plus at most one extra tool.
 - **Scaffolded tool.** A tool in which an auxiliary model writes many inputs for a sampling technique, runs the target on all of them, and returns the pairs to the agent.

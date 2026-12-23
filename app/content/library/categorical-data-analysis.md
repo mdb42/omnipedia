@@ -1,7 +1,7 @@
 ---
 title: Categorical Data Analysis
 summary: Tests and measures for counts in categories, beyond the single 2 x 2 table of the course. Six articles, on goodness of fit, independence in tables of any size, trends across ordered groups, paired proportions, stratified tables and agreement between raters, with the chi-squared limits proved by projection, the exact conditional tests derived, and the running examples computed on NHANES 2017-2018 adults, together with Bortkiewicz's horse-kick deaths, Breslow and Day's published strata, a published small study of paired proportions and this site's relevance grades.
-tags: statistics, categorical data, chi-square test, contingency table, goodness of fit, test of independence, trend test, McNemar's test, Mantel-Haenszel test, Cohen's kappa, NHANES
+tags: statistics, categorical data, chi-square test, contingency table, goodness of fit, test of independence, trend test, McNemar's test, Mantel–Haenszel test, Cohen's kappa, NHANES
 type: topic
 parent: statistics
 ---

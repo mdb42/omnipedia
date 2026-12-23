@@ -151,7 +151,7 @@ A numerical minimization in the script agrees with each closed form to four deci
 
 $$q(1 - r)^2 + (1 - q) r^2 = q(1 - q) + (q - r)^2.$$
 
-The first term, 0.2340, is the score of the best constant, $r = q$; the second, $(71/190 - 141/379)^2 = 2.7 \times 10^{-6}$, is the price of using the training share. The log loss splits the same way, as the entropy of the test labels plus a Kullback-Leibler divergence:
+The first term, 0.2340, is the score of the best constant, $r = q$; the second, $(71/190 - 141/379)^2 = 2.7 \times 10^{-6}$, is the price of using the training share. The log loss splits the same way, as the entropy of the test labels plus a Kullback–Leibler divergence:
 
 $$-q \ln r - (1 - q)\ln(1 - r) = \underbrace{-q \ln q - (1 - q)\ln(1 - q)}_{0.6609} + \underbrace{q \ln\frac{q}{r} + (1 - q)\ln\frac{1 - q}{1 - r}}_{5.8 \times 10^{-6}}.$$
 

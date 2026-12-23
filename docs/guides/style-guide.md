@@ -671,6 +671,9 @@ These choices are arbitrary and fixed. They are made once so that no page reopen
   "groundbreaking", "proves", "merely", "just". Match whole words, so that "improves" passes.
   "Proves" is correct for a mathematical result. (lint: `banned-words`, to confirm)
 - **No em-dashes** in the site's own prose. (lint: `em-dash`, to confirm)
+- **En dash between two people's names:** Kruskal–Wallis, Kullback–Leibler, Karush–Kuhn–Tucker. A hyphen joins one
+  person's double surname (Shalev-Shwartz) or a compound word. Quotations and titles of cited works keep their own
+  form (owner, 2026-12-23). (lint: `eponym-dash`, a warning, over a list of known pairs)
 - **Capitals.** Page titles in title case. Section headings in sentence case. (review)
 - **Titles.** A title is specific and descriptive. Do not write "Advanced": say what makes the
   content advanced. (review)
@@ -699,6 +702,7 @@ The table lists every lint and script check named above, with its status.
 | Page scripts (`tools/experiments/`, `tools/figures/`) | Exists | A headline number that fails its script's assert; a figure that does not regenerate |
 | `banned-words` | To confirm (may exist) | Words not used, as whole words, scoped by page type |
 | `em-dash` | To confirm (may exist) | An em-dash outside quotations and code |
+| `eponym-dash` | Exists, a warning | A known pair of people's names joined by a hyphen, outside quotations, code and References |
 | `summary-length` | Proposed, a warning | A summary over 110 words on an article, 80 on other pages |
 | `opening-blocks` | Proposed | More than four paragraphs before the first `##` heading of an article |
 | `course-terms` | Proposed | "course text", "this unit", "the course", "previous article", "so far", "assignment", course codes |

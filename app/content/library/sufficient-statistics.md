@@ -1,7 +1,7 @@
 ---
 title: Sufficient Statistics
 summary: When a sample can be replaced by a summary with nothing lost about the parameter. Sufficiency defined through the conditional distribution of the data; the factorization theorem proved for discrete data; minimal sufficiency and the likelihood-ratio criterion, proved; the Rao–Blackwell theorem proved and measured on Bortkiewicz's horse-kick deaths; completeness proved for the binomial and Poisson families, and the Lehmann–Scheffé theorem that makes an unbiased function of a complete sufficient statistic the best unbiased estimator. Worked problems on weekly deaths, the uniform model, sampling until the tenth case and an unbiased estimate of a squared rate.
-tags: statistics, sufficiency, sufficient statistic, factorization theorem, minimal sufficiency, Rao-Blackwell theorem, completeness, unbiased estimation, exponential family, bag of words
+tags: statistics, sufficiency, sufficient statistic, factorization theorem, minimal sufficiency, Rao–Blackwell theorem, completeness, unbiased estimation, exponential family, bag of words
 parent: likelihood-and-estimation
 ---
 

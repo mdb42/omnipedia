@@ -93,7 +93,7 @@ $$\lVert \tilde{\mathbf{w}}_k \rVert^2 = \lVert \tilde{\mathbf{w}}_{k-1} \rVert^
 
 The middle term is at most zero because the example was misclassified, which is exactly the condition $\tilde{y}\,\tilde{\mathbf{w}}_{k-1}^{\mathsf{T}}\tilde{\mathbf{x}} \leq 0$; and $\tilde{y}^2 = 1$ and $\lVert \tilde{\mathbf{x}} \rVert \leq R$. Starting from $\lVert \tilde{\mathbf{w}}_0 \rVert = 0$, $\lVert \tilde{\mathbf{w}}_k \rVert^2 \leq kR^2$.
 
-*The two are incompatible for large $k$.* By the Cauchy-Schwarz inequality and $\lVert \mathbf{u} \rVert = 1$, $\mathbf{u}^{\mathsf{T}}\tilde{\mathbf{w}}_k \leq \lVert \tilde{\mathbf{w}}_k \rVert$. Combining the two bounds,
+*The two are incompatible for large $k$.* By the Cauchy–Schwarz inequality and $\lVert \mathbf{u} \rVert = 1$, $\mathbf{u}^{\mathsf{T}}\tilde{\mathbf{w}}_k \leq \lVert \tilde{\mathbf{w}}_k \rVert$. Combining the two bounds,
 
 $$k\gamma \;\leq\; \mathbf{u}^{\mathsf{T}}\tilde{\mathbf{w}}_k \;\leq\; \lVert \tilde{\mathbf{w}}_k \rVert \;\leq\; \sqrt{k}\,R,$$
 

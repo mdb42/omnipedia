@@ -53,7 +53,7 @@ $$n_m G_m = \sum_{k=1}^{K} \sum_{i \in m} \bigl(z_{ik} - \hat{p}_{mk}\bigr)^2.$$
 
 So the weighted Gini index of a split, multiplied by $n$, is exactly the total residual sum of squares of the $K$ indicator variables, each predicted by its mean on its own side of the split. A classification tree grown with the Gini index is a regression tree for the one-hot class indicators, and everything derived for the RSS criterion in [[regression-trees|Regression Trees]] carries over. James et al. (2021, §8.1.2) describe the Gini index as "a measure of total variance across the K classes", and the indicator form shows the sense in which that is exact.
 
-The largest possible value follows from any of these readings. For fixed $K$, $\sum_k \hat{p}_{mk}^2$ is smallest when all proportions are equal (by the Cauchy-Schwarz inequality, $\sum_k \hat{p}_{mk}^2 \ge (\sum_k \hat{p}_{mk})^2 / K = 1/K$), so $G_m \le 1 - 1/K$: 0.5 for two classes, 0.667 for three. The bound 0.5 often quoted for the Gini index is the two-class case.
+The largest possible value follows from any of these readings. For fixed $K$, $\sum_k \hat{p}_{mk}^2$ is smallest when all proportions are equal (by the Cauchy–Schwarz inequality, $\sum_k \hat{p}_{mk}^2 \ge (\sum_k \hat{p}_{mk})^2 / K = 1/K$), so $G_m \le 1 - 1/K$: 0.5 for two classes, 0.667 for three. The bound 0.5 often quoted for the Gini index is the two-class case.
 
 ## Entropy and the likelihood
 

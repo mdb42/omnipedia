@@ -1,7 +1,7 @@
 ---
 title: Stochastic Processes and Time Series
 summary: Random quantities that evolve in time, with every result proved or cited. Markov chains on finitely many states, with existence, uniqueness and convergence of stationary distributions, the ergodic theorem and absorbing chains; the Poisson process in its three equivalent definitions, with thinning and superposition; random walks, the gambler's ruin and martingales with the optional stopping theorem and sequential tests; autocorrelation, stationarity and the variance of a mean under dependence; autoregressive and moving-average models, fitted and used to forecast; and hidden Markov models with the forward algorithm, Viterbi decoding and Baum–Welch fitting. Worked on this site's own link graph, on Iowa's weekly deaths, on half a century of large earthquakes and on a simulated A/B test.
-tags: statistics, probability, stochastic processes, time series, Markov chains, stationary distribution, ergodic theorem, absorbing chain, Poisson process, random walk, gambler's ruin, martingale, optional stopping, sequential testing, autocorrelation, stationarity, ARMA models, forecasting, hidden Markov models, Viterbi algorithm, Baum-Welch algorithm, PageRank, NCHS weekly deaths, earthquakes
+tags: statistics, probability, stochastic processes, time series, Markov chains, stationary distribution, ergodic theorem, absorbing chain, Poisson process, random walk, gambler's ruin, martingale, optional stopping, sequential testing, autocorrelation, stationarity, ARMA models, forecasting, hidden Markov models, Viterbi algorithm, Baum–Welch algorithm, PageRank, NCHS weekly deaths, earthquakes
 type: topic
 parent: statistics
 ---

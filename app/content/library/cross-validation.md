@@ -51,7 +51,7 @@ $$h_i = x_i^{\mathsf{T}} M^{-1} x_i$$
 
 is the **leverage** of observation $i$: how much its own outcome contributes to its own fitted value, $\partial \hat{y}_i / \partial y_i = h_i$. [[linear-regression-assumptions|Linear Regression Assumptions]] gives its form for a single input. In a model with an intercept, leverages lie between $1/n$ and 1 and add up to $p$, the number of coefficients (Worked problem 1 proves both).
 
-Remove observation $i$. The fit without it uses $M - x_i x_i^{\mathsf{T}}$ in place of $M$ and $A^{\mathsf{T}} y - x_i y_i$ in place of $A^{\mathsf{T}} y$. The inverse of a matrix changed by one outer product has a closed form, the Sherman-Morrison formula, proved in [[regression-diagnostics|Leverage, Influence and Residual Diagnostics]]:
+Remove observation $i$. The fit without it uses $M - x_i x_i^{\mathsf{T}}$ in place of $M$ and $A^{\mathsf{T}} y - x_i y_i$ in place of $A^{\mathsf{T}} y$. The inverse of a matrix changed by one outer product has a closed form, the Sherman–Morrison formula, proved in [[regression-diagnostics|Leverage, Influence and Residual Diagnostics]]:
 
 $$\bigl(M - x_i x_i^{\mathsf{T}}\bigr)^{-1} = M^{-1} + \frac{M^{-1} x_i \, x_i^{\mathsf{T}} M^{-1}}{1 - h_i}.$$
 
@@ -185,7 +185,7 @@ On the data, the leverages of the BMI-only model sum to 2.000000 and those of th
 
 **Problem 2 (a shortcut for K-fold cross-validation of least squares).** Generalize the leverage shortcut from one held-out point to one held-out fold, and check it on the ten folds.
 
-*Solution.* Let fold $k$ hold the rows $A_k$ and outcomes $\mathbf{y}_k$, let $H_{kk} = A_k M^{-1} A_k^{\mathsf{T}}$ be the block of the hat matrix for those rows, and $\mathbf{e}_k = \mathbf{y}_k - \hat{\mathbf{y}}_k$ their ordinary residuals from the fit to all the data. Removing the fold replaces $M$ by $M - A_k^{\mathsf{T}} A_k$, whose inverse is given by the Woodbury identity, the many-row version of Sherman-Morrison:
+*Solution.* Let fold $k$ hold the rows $A_k$ and outcomes $\mathbf{y}_k$, let $H_{kk} = A_k M^{-1} A_k^{\mathsf{T}}$ be the block of the hat matrix for those rows, and $\mathbf{e}_k = \mathbf{y}_k - \hat{\mathbf{y}}_k$ their ordinary residuals from the fit to all the data. Removing the fold replaces $M$ by $M - A_k^{\mathsf{T}} A_k$, whose inverse is given by the Woodbury identity, the many-row version of Sherman–Morrison:
 
 $$\bigl(M - A_k^{\mathsf{T}} A_k\bigr)^{-1} = M^{-1} + M^{-1} A_k^{\mathsf{T}} (I - H_{kk})^{-1} A_k M^{-1}.$$
 

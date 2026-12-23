@@ -1,7 +1,7 @@
 ---
 title: Rating Models from Pairwise Comparisons
 summary: How to turn verdicts on pairs of answers into one rating per model, with its uncertainty. The Bradley–Terry model derived from a latent quality with Gumbel noise and written as a logistic regression without an intercept; its score equations (observed wins equal expected wins); existence and uniqueness of the maximum likelihood estimate proved under Ford's condition; Zermelo's iteration proved to raise the likelihood at every step; standard errors from the information matrix and from a bootstrap over questions; ties handled by half wins and by Davidson's model; a goodness-of-fit test; and Elo's rule proved to be a stochastic gradient step on the same likelihood, with what the order of games does to it. Worked on the 3,355 expert votes on six chat models in MT-bench, on GPT-4's votes about the same answers, and on pairs derived from 28 models' answers to MMLU. Worked problems on one iteration by hand, an Elo update, a model that never loses, and two models compared through their discordant questions.
-tags: statistics, model evaluation, Bradley-Terry model, Elo rating, paired comparisons, logistic regression, maximum likelihood, MM algorithm, ties, Davidson model, cluster bootstrap, MT-bench, LLM-as-a-judge, proofs
+tags: statistics, model evaluation, Bradley–Terry model, Elo rating, paired comparisons, logistic regression, maximum likelihood, MM algorithm, ties, Davidson model, cluster bootstrap, MT-bench, LLM-as-a-judge, proofs
 parent: statistics-of-model-evaluation
 ---
 

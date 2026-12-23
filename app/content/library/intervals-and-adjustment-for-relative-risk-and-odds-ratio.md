@@ -1,7 +1,7 @@
 ---
 title: Intervals and Adjustment for Relative Risks and Odds Ratios
-summary: Confidence intervals for an estimated relative risk or odds ratio, and adjustment of either for a confounder. The limit theorem for a function of an estimate, applied to the logarithm of a proportion and of an odds; the Katz interval for the relative risk and Woolf's interval for the odds ratio, with a worked example and their exact coverage; the Mantel-Haenszel summary odds ratio and relative risk, with the Robins-Breslow-Greenland and Greenland-Robins variances and the Mantel-Haenszel test. Worked on obesity, smoking and diabetes among NHANES adults, with worked problems on a case-control sample, a crude table and a stratified analysis by age.
-tags: statistics, biostatistics, epidemiology, relative risk, odds ratio, confidence intervals, Katz interval, Woolf interval, Mantel-Haenszel, stratified analysis, confounding, NHANES
+summary: Confidence intervals for an estimated relative risk or odds ratio, and adjustment of either for a confounder. The limit theorem for a function of an estimate, applied to the logarithm of a proportion and of an odds; the Katz interval for the relative risk and Woolf's interval for the odds ratio, with a worked example and their exact coverage; the Mantel–Haenszel summary odds ratio and relative risk, with the Robins–Breslow–Greenland and Greenland–Robins variances and the Mantel–Haenszel test. Worked on obesity, smoking and diabetes among NHANES adults, with worked problems on a case-control sample, a crude table and a stratified analysis by age.
+tags: statistics, biostatistics, epidemiology, relative risk, odds ratio, confidence intervals, Katz interval, Woolf interval, Mantel–Haenszel, stratified analysis, confounding, NHANES
 parent: probability
 ---
 

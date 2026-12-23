@@ -1,7 +1,7 @@
 ---
 title: Statistics of Model Evaluation
 summary: The statistics behind reporting and comparing the scores of language models and other systems on benchmarks. Eleven articles, on the standard error of a benchmark score, questions that come in groups, paired comparisons of two models, the number of questions a comparison needs, calibration and proper scoring rules, rates of rare failures, ratings from pairwise verdicts, comparisons across many tasks, language models as judges, prediction-powered inference, and pass@k with repeated sampling, with every interval and test derived and the running examples computed on per-question results of real models published by HELM, together with Cranfield retrieval runs and MT-bench human judgments.
-tags: statistics, model evaluation, benchmarks, standard error, clustered standard errors, paired comparison, power analysis, calibration, scoring rules, rare events, Bradley-Terry model, language models, MMLU, HELM
+tags: statistics, model evaluation, benchmarks, standard error, clustered standard errors, paired comparison, power analysis, calibration, scoring rules, rare events, Bradley–Terry model, language models, MMLU, HELM
 type: topic
 parent: statistics
 ---

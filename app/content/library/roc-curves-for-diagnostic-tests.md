@@ -1,7 +1,7 @@
 ---
 title: ROC Curves for Diagnostic Tests
-summary: The trade-off between sensitivity and specificity as the cut-off of a continuous test moves. The empirical ROC curve; the area under it as the probability that a person with the condition scores higher than one without, computed as the Mann-Whitney statistic; its standard error by Hanley and McNeil, by DeLong's method and by the bootstrap; comparing two tests on the same patients; and choosing the cut-off by Youden's index or by expected cost. Worked on HbA1c, BMI and age as screens for a diabetic fasting glucose in NHANES adults.
-tags: statistics, biostatistics, diagnostic tests, ROC curve, AUC, Mann-Whitney, Wilcoxon rank-sum, Youden index, DeLong test, Hanley-McNeil, cut-off, expected cost, diabetes, HbA1c, NHANES
+summary: The trade-off between sensitivity and specificity as the cut-off of a continuous test moves. The empirical ROC curve; the area under it as the probability that a person with the condition scores higher than one without, computed as the Mann–Whitney statistic; its standard error by Hanley and McNeil, by DeLong's method and by the bootstrap; comparing two tests on the same patients; and choosing the cut-off by Youden's index or by expected cost. Worked on HbA1c, BMI and age as screens for a diabetic fasting glucose in NHANES adults.
+tags: statistics, biostatistics, diagnostic tests, ROC curve, AUC, Mann–Whitney, Wilcoxon rank-sum, Youden index, DeLong test, Hanley–McNeil, cut-off, expected cost, diabetes, HbA1c, NHANES
 parent: screening-and-diagnostic-tests
 ---
 

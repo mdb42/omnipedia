@@ -1,7 +1,7 @@
 ---
 title: The Wilcoxon Rank-Sum Test
 summary: Comparing two independent groups by ranks. Wilcoxon's rank sum W and Mann and Whitney's U shown to be the same test, the exact null distribution from Mann and Whitney's recurrence and by counting arrangements, the mean and variance derived with the correction for ties, the normal approximation, worked on NHANES blood pressures; what a rejection shows (that one group's values tend to exceed the other's, not that the medians differ in general), stated here and established in a companion article, and its efficiency (3/pi under normality) and robustness against the two-sample t-test. Worked problems on the exact distribution for two samples of four and on two age groups.
-tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann-Whitney U test, ranks, two-sample test, asymptotic relative efficiency, NHANES
+tags: statistics, biostatistics, nonparametric methods, Wilcoxon rank-sum test, Mann–Whitney U test, ranks, two-sample test, asymptotic relative efficiency, NHANES
 parent: nonparametric-methods
 ---
 

@@ -173,6 +173,31 @@ def check_language(page, raw, ctx):
             yield 'banned-word', 'warn', ln, f'"{m.group(0)}" is on the style guide\'s list'
 
 
+# Two people's names joined: the site writes them with an en dash (owner, 2026-12-23). A hyphen joins one
+# person's double surname (Shalev-Shwartz, Legate-Yang), so only known pairs are flagged.
+EPONYM_PAIRS = set("""Agresti-Coull Anderson-Darling Backus-Naur Baum-Welch Begg-Greenes Behrens-Fisher Benjamini-Hochberg
+Benjamini-Yekutieli Bergmann-Hommel Berlekamp-Massey Bonferroni-Holm Box-Cox Bradley-Terry Breslow-Greenland Calabi-Yau
+Cauchy-Schwarz Chapman-Kolmogorov Clopper-Pearson Cochran-Armitage Cohn-Elkies Cox-Snell Damerau-Levenshtein
+Darmon-Diamond Davenport-Heilbronn Diamond-Taylor Diffie-Hellman Efron-Stein Elias-Fano Fisher-Neyman Fleming-Harrington
+Gauss-Markov Greenland-Robins Hanley-McNeil Hawking-Page Held-Karp Hodges-Lehmann Hodgkin-Huxley Holm-Bonferroni
+Horvitz-Thompson Hu-Tucker Iman-Davenport James-Stein Jelinek-Mercer Jensen-Shannon Johnson-Lindenstrauss
+Kahneman-Tversky Kaplan-Meier Karush-Kuhn Kolmogorov-Smirnov Kruskal-Wallis Kuhn-Tucker Kullback-Leibler Lin-Kernighan
+Lotka-Volterra Mann-Whitney Mantel-Haenszel Navier-Stokes Nelder-Mead Nelson-Aalen Newton-Raphson Neyman-Pearson
+Peto-Peto Plackett-Luce Rao-Blackwell Reed-Solomon Robertson-Sparck Robins-Breslow Rogan-Gladen Runge-Kutta Sauer-Shelah
+Schreier-Sims Sen-Yates Shapiro-Wilk Sherman-Morrison Taylor-Wiles Vapnik-Chervonenkis Vargha-Delaney Wade-Giles
+Wright-Fisher Yang-Mills Yates-Grundy""".split())
+_EPONYM = re.compile(r'(?<![\w-])(' + '|'.join(sorted(EPONYM_PAIRS, key=len, reverse=True)) + r')(?![\w])')
+
+
+def check_eponym_dash(page, raw, ctx):
+    for ln, line, in_refs in _lines(raw):
+        if in_refs:
+            continue
+        for m in _EPONYM.finditer(line):
+            if not _in_quotes(line, m.start()):
+                yield 'eponym-dash', 'warn', ln, f'"{m.group(0)}": two people\'s names take an en dash'
+
+
 def check_lists(page, raw, ctx):
     off = raw['line_offset']
     for i, line in enumerate(raw['masked_code'].split('\n')):
@@ -356,9 +381,9 @@ def check_opening(page, raw, ctx):
             f'first paragraph is {n} words (limit {OPENING_LIMIT}; math spans count as one word)')
 
 
-CHECKS = [check_assets, check_shortcodes, check_control_chars, check_split_math, check_language, check_lists, check_headings,
-          check_references, check_summary, check_frontmatter, check_math_and_links, check_html, check_terms,
-          check_opening]
+CHECKS = [check_assets, check_shortcodes, check_control_chars, check_split_math, check_language, check_eponym_dash,
+          check_lists, check_headings, check_references, check_summary, check_frontmatter, check_math_and_links,
+          check_html, check_terms, check_opening]
 
 
 def load_terms(path=TERMS_FILE):

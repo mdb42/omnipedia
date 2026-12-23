@@ -54,7 +54,7 @@ Qin et al. (2010, §3.3) state the principles the features were chosen by: to co
 | 21 to 25 | BM25 | query-document |
 | 26 to 30 | LMIR.ABS, a language model score with absolute discounting | query-document |
 | 31 to 35 | LMIR.DIR, with Dirichlet smoothing | query-document |
-| 36 to 40 | LMIR.JM, with Jelinek-Mercer smoothing | query-document |
+| 36 to 40 | LMIR.JM, with Jelinek–Mercer smoothing | query-document |
 
 Here $c(q_i, d)$ is the number of occurrences of query term $q_i$ in the stream. The remaining 24 features are not per stream:
 
@@ -69,7 +69,7 @@ Here $c(q_i, d)$ is the number of occurrences of query term $q_i$ in the stream.
 | 58 to 60 | Number of slashes in the URL, length of the URL, number of child pages | document |
 | 61 to 64 | BM25 and the three language model scores of an extracted title | query-document, as rows 21 to 40 |
 
-The paper gives the formulas and parameters behind several rows (§3.3.1). The IDF is the Robertson-Sparck Jones form without the added 1 (its eq. 1),
+The paper gives the formulas and parameters behind several rows (§3.3.1). The IDF is the Robertson–Sparck Jones form without the added 1 (its eq. 1),
 
 $$\mathit{idf}(q_i) = \log \frac{\lvert C \rvert - \mathit{df}(q_i) + 0.5}{\mathit{df}(q_i) + 0.5},$$
 

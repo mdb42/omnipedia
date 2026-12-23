@@ -1,7 +1,7 @@
 ---
 title: Survival Analysis
 summary: The statistics of times to an event when many of those times are only partly observed, with every result proved or cited. Life tables built from a year's death rates; the survival function, density and hazard and their relations; censoring and truncation, what censored data can and cannot identify, and the likelihood of censored data; the Kaplan–Meier and Nelson–Aalen estimators with Greenwood's variance; the log-rank test and its weighted relatives; the Cox proportional hazards model and its partial likelihood; and exponential and Weibull models fitted with censoring. Worked on U.S. deaths of 2019 against the published NCHS life table and on NHANES adults linked to death records through 2019.
-tags: statistics, biostatistics, survival analysis, life table, life expectancy, survival function, hazard function, censoring, truncation, identifiability, likelihood, Kaplan-Meier estimator, Nelson-Aalen estimator, Greenwood's formula, log-rank test, Cox proportional hazards model, partial likelihood, Weibull distribution, exponential distribution, NHANES, linked mortality files, NCHS, CDC WONDER
+tags: statistics, biostatistics, survival analysis, life table, life expectancy, survival function, hazard function, censoring, truncation, identifiability, likelihood, Kaplan–Meier estimator, Nelson–Aalen estimator, Greenwood's formula, log-rank test, Cox proportional hazards model, partial likelihood, Weibull distribution, exponential distribution, NHANES, linked mortality files, NCHS, CDC WONDER
 type: topic
 parent: statistics
 ---

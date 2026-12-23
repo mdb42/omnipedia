@@ -292,7 +292,7 @@ The infeasible returns of the penalty runs were the penalty's doing, not a failu
 
 For $R = 10^4$ and $10^6$ the minimizer is exactly where the GA runs converged, with the same objective value to the second decimal (−7953.54 and −7952.18). For $R = 10^8$ the GA's median, −7070.96, is within a fraction of a unit of the minimizer's −7070.75. The GA solved the problem it was given. The penalty function defined the wrong problem.
 
-The last column comes from the first-order condition at the minimizer. The plan is to compare it with the optimality condition at $x^*$ and read off how large the violation must be for the two to agree. Where both constraints are violated, the gradient of $F$ is $\nabla f + \sum_j 2R\, g_j \nabla g_j = 0$. At the constrained optimum, the Karush-Kuhn-Tucker condition reads $\nabla f + \sum_j \lambda_j \nabla g_j = 0$. When $x_R$ is close to $x^*$ the gradients are nearly the same, so the two conditions match when $2R\, g_j \approx \lambda_j$, that is
+The last column comes from the first-order condition at the minimizer. The plan is to compare it with the optimality condition at $x^*$ and read off how large the violation must be for the two to agree. Where both constraints are violated, the gradient of $F$ is $\nabla f + \sum_j 2R\, g_j \nabla g_j = 0$. At the constrained optimum, the Karush–Kuhn–Tucker condition reads $\nabla f + \sum_j \lambda_j \nabla g_j = 0$. When $x_R$ is close to $x^*$ the gradients are nearly the same, so the two conditions match when $2R\, g_j \approx \lambda_j$, that is
 
 $$g_j(x_R) \approx \frac{\lambda_j}{2R}.$$
 

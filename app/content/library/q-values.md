@@ -1,7 +1,7 @@
 ---
 title: q-Values and the Share of True Nulls
 summary: What share of many tested hypotheses are true nulls, and what false discovery rate goes with declaring any one of them a discovery. The positive false discovery rate proved equal to the posterior probability of the null in the two-groups model, the q-value defined from it and shown to be a tail-area posterior probability, the local false discovery rate and the proof that the tail rate is its average, Storey's estimate of the share of true nulls proved conservative with its exact bias, its variance and its behavior under dependence, q-values proved equal to Benjamini–Hochberg adjusted p-values when the share is taken as one, and the adaptive procedure; all measured on two-sided Fisher tests of 878 Reuters terms against the category grain, on label permutations and on simulations with known truth. Worked problems on ten p-values by hand, the two-groups model, a weak alternative and the boundary term of the Reuters example.
-tags: statistics, multiple testing, false discovery rate, q-value, positive false discovery rate, local false discovery rate, Storey, two-groups model, empirical Bayes, Benjamini-Hochberg, adaptive procedure, Fisher's exact test, Reuters, proofs
+tags: statistics, multiple testing, false discovery rate, q-value, positive false discovery rate, local false discovery rate, Storey, two-groups model, empirical Bayes, Benjamini–Hochberg, adaptive procedure, Fisher's exact test, Reuters, proofs
 parent: multiple-testing
 ---
 

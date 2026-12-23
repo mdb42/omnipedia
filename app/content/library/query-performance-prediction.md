@@ -56,7 +56,7 @@ Published results set expectations. On TREC queries (titles, except descriptions
 
 ### The definition
 
-Cronen-Townsend, Zhou and Croft (2002, Section 2.1) build a **query language model** in three steps. Each document $d$ has a smoothed unigram model, the Jelinek-Mercer mixture of [[language-models-for-retrieval|Language Models for Retrieval]] with document weight $\lambda = 0.6$ (their Eq. 3):
+Cronen-Townsend, Zhou and Croft (2002, Section 2.1) build a **query language model** in three steps. Each document $d$ has a smoothed unigram model, the Jelinek–Mercer mixture of [[language-models-for-retrieval|Language Models for Retrieval]] with document weight $\lambda = 0.6$ (their Eq. 3):
 
 $$P(w \mid d) = \lambda\,\frac{\mathit{tf}_{w,d}}{L_d} + (1 - \lambda)\,P_c(w),$$
 
@@ -140,7 +140,7 @@ $$\mathrm{WIG}(q) = \frac{1}{K} \sum_{d \in T_K(L)} \sum_{\xi \in F(q)} \lambda_
 
 where $T_K(L)$ is the top $K$ documents of $L$, $F(q)$ is a set of features of the query (single terms and, in their full model, proximity features from the sequential dependence model of [[term-dependence-models|Term Dependence Models]]), and $P(\xi \mid C)$ is the feature's probability in the collection. For single terms the weight is $\lambda_T / \sqrt{\lvert T(q) \rvert}$ (their Eq. 6), the square root penalizing long queries. We use single terms only, so $F(q)$ is the set of the query's $m$ distinct terms, $\lambda_T = 1$ and each weight is $1/\sqrt{m}$, with the same smoothed document model as the clarity score.
 
-**Proposition 6 (WIG is a difference of log-likelihoods).** With single-term features and Jelinek-Mercer document models,
+**Proposition 6 (WIG is a difference of log-likelihoods).** With single-term features and Jelinek–Mercer document models,
 
 $$\mathrm{WIG}(q) = \frac{1}{\sqrt{m}}\left( \frac{1}{K}\sum_{d \in T_K(L)} \ln P(q \mid d) - \ln P(q \mid C) \right),$$
 

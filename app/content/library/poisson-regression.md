@@ -1,7 +1,7 @@
 ---
 title: Poisson Regression and Rate Models
 summary: Regression for counts of events in a known amount of exposure, with the logarithm of the exposure as an offset. The Poisson likelihood derived from constant hazards in person-time; the standardized mortality ratio proved to be the maximum likelihood estimate of a model with expected deaths as offset; the two-group model of rates by age solved by alternating equations whose first cycle is a ratio of standardized mortality ratios, its estimate proved to be a weighted average of the age-specific rate ratios, its profile likelihood shown to be a conditional binomial likelihood and the Mantel–Haenszel rate ratio shown to be the same equation with fixed weights; and when a fitted level is infinite. Worked on U.S. deaths by age from CDC WONDER (2007 against 2013, trends from 1999 to 2019 and the deaths of 2020) and on four states against the 2021 national rates. Worked problems on a small occupational cohort, an exact interval for a rate ratio, and the model fitted by hand to two age groups.
-tags: statistics, generalized linear models, Poisson regression, log-linear models, rates, offset, person-time, standardized mortality ratio, indirect standardization, direct standardization, rate ratio, Mantel-Haenszel, conditional likelihood, mortality, CDC WONDER, proofs
+tags: statistics, generalized linear models, Poisson regression, log-linear models, rates, offset, person-time, standardized mortality ratio, indirect standardization, direct standardization, rate ratio, Mantel–Haenszel, conditional likelihood, mortality, CDC WONDER, proofs
 parent: generalized-linear-models
 ---
 

@@ -166,7 +166,7 @@ Aerodynamic design was an early target for multi-objective evolutionary algorith
 
 The wing had 66 design variables. Supersonic performance came from an Euler flow code and transonic performance from a potential-flow code. The evaluations ran in parallel on 32 processing elements of an NEC SX-4. Analysis of the resulting [[pareto-dominance|Pareto front]] suggested, in the authors' words, a renewed interest in the arrow-wing planform.
 
-Oyama, Liou, and Obayashi (2004) redesigned NASA rotor 67, a transonic axial compressor rotor widely used as a test case. They used a real-coded genetic algorithm and a three-dimensional Navier-Stokes solver, run in parallel on an SGI Origin 2000. The redesigned blade increased the computed adiabatic efficiency by 2% over the original, at the design condition and across the operating range.
+Oyama, Liou, and Obayashi (2004) redesigned NASA rotor 67, a transonic axial compressor rotor widely used as a test case. They used a real-coded genetic algorithm and a three-dimensional Navier–Stokes solver, run in parallel on an SGI Origin 2000. The redesigned blade increased the computed adiabatic efficiency by 2% over the original, at the design condition and across the operating range.
 
 Both studies report computed results: the improvements are those predicted by the flow solvers. They show that evolutionary search can drive high-fidelity solvers on realistic design problems when enough parallel computation is available. The [[multi-objective-evolutionary-algorithms|multi-objective evolutionary algorithms]] used in such work give designers a set of trade-offs to choose from rather than a single answer.
 

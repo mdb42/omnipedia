@@ -121,7 +121,7 @@ The bracket pairs each of the $b$ negatives at $v$ with every positive scored ab
 
 $$\mathrm{AUC} = \frac{87.5}{112} = 0.781,$$
 
-the same value as the trapezoid area under the curve and as scikit-learn's `roc_auc_score`. This count is the Mann-Whitney $U$ statistic divided by the number of pairs, which is why the AUC is also called the concordance or $c$ statistic. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] proves the same identity for a screening test on NHANES adults and gives the AUC's standard error by the methods of Hanley and McNeil and of DeLong and by the bootstrap.
+the same value as the trapezoid area under the curve and as scikit-learn's `roc_auc_score`. This count is the Mann–Whitney $U$ statistic divided by the number of pairs, which is why the AUC is also called the concordance or $c$ statistic. [[roc-curves-for-diagnostic-tests|ROC Curves for Diagnostic Tests]] proves the same identity for a screening test on NHANES adults and gives the AUC's standard error by the methods of Hanley and McNeil and of DeLong and by the bootstrap.
 
 {{figure: roc.svg | Left: the ROC curve of the 23 Challenger flights, ranked by temperature, with three cutoffs labeled; the shaded area is the AUC, 0.781. Right: the logistic model on the 190 test masses, AUC 0.964, with the cutoffs 0.5, 0.31 (Youden, chosen on the training set) and 0.1 marked. The dotted diagonal is a classifier that ignores its input.}}
 
@@ -216,7 +216,7 @@ For the cutoffs: the weighted model calls a mass malignant when its log-odds exc
 
 **Problem 3 (the Challenger AUC from ranks).** Compute the Challenger AUC from the ranks of the 23 flights' scores, without listing pairs.
 
-*Solution.* Rank the flights by score from lowest to highest (warmest to coldest), giving tied flights the average of their ranks. The four coldest distress flights take ranks 20 to 23. The four flights at 70 °F share ranks 10 to 13, so each gets 11.5, and the two at 75 °F share ranks 6 and 7, so each gets 6.5. The distress flights' rank sum is $R_+ = 6.5 + 11.5 + 11.5 + 20 + 21 + 22 + 23 = 115.5$. The Mann-Whitney statistic subtracts the smallest possible rank sum of 7 cases, $7 \times 8 / 2 = 28$:
+*Solution.* Rank the flights by score from lowest to highest (warmest to coldest), giving tied flights the average of their ranks. The four coldest distress flights take ranks 20 to 23. The four flights at 70 °F share ranks 10 to 13, so each gets 11.5, and the two at 75 °F share ranks 6 and 7, so each gets 6.5. The distress flights' rank sum is $R_+ = 6.5 + 11.5 + 11.5 + 20 + 21 + 22 + 23 = 115.5$. The Mann–Whitney statistic subtracts the smallest possible rank sum of 7 cases, $7 \times 8 / 2 = 28$:
 
 $$U = R_+ - \frac{n_+(n_+ + 1)}{2} = 115.5 - 28 = 87.5, \qquad \mathrm{AUC} = \frac{U}{n_+ n_-} = \frac{87.5}{112} = 0.781.$$
 

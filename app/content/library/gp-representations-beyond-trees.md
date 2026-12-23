@@ -117,7 +117,7 @@ The worked genotype is not unusual. In the script's random genotypes of ten node
 
 ## Grammatical evolution
 
-In linear GP and CGP the representation fixes the form of a program: a register program or a feed-forward graph. Grammatical evolution makes the language itself a parameter. **Grammatical evolution** (GE) (Ryan, Collins, and O'Neill, 1998; O'Neill and Ryan, 2001) evolves programs in any language described by a context-free grammar in Backus-Naur form (BNF). The genotype is a variable-length binary string, read as a sequence of 8-bit integers called **codons**. Mapping begins at the grammar's start symbol and always expands the leftmost nonterminal. Each codon selects a production for that nonterminal by the rule
+In linear GP and CGP the representation fixes the form of a program: a register program or a feed-forward graph. Grammatical evolution makes the language itself a parameter. **Grammatical evolution** (GE) (Ryan, Collins, and O'Neill, 1998; O'Neill and Ryan, 2001) evolves programs in any language described by a context-free grammar in Backus–Naur form (BNF). The genotype is a variable-length binary string, read as a sequence of 8-bit integers called **codons**. Mapping begins at the grammar's start symbol and always expands the leftmost nonterminal. Each codon selects a production for that nonterminal by the rule
 
 $$\text{choice} = \text{codon} \bmod (\text{number of productions for the nonterminal}).$$
 

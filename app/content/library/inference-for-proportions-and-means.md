@@ -46,7 +46,7 @@ The Wald test rejects too often, partly because a sample with 1 or 2 events has 
 
 For the interval, statsmodels' `proportion_confint` defaults to `method="normal"`, the Wald interval, while scipy's `binomtest(...).proportion_ci()` defaults to the exact (Clopper–Pearson) interval:
 
-{{figure: proportion-intervals.svg | Seven 95% intervals for the share with hypertension from the same sample, 53 of 80, with the two library defaults in orange. The Wald interval is centered on the sample proportion, the only one symmetric about it, while the others are pulled toward one half; Clopper-Pearson is the widest. All exclude the null value 0.545 and contain the population share 0.584.}}
+{{figure: proportion-intervals.svg | Seven 95% intervals for the share with hypertension from the same sample, 53 of 80, with the two library defaults in orange. The Wald interval is centered on the sample proportion, the only one symmetric about it, while the others are pulled toward one half; Clopper–Pearson is the widest. All exclude the null value 0.545 and contain the population share 0.584.}}
 
 | Method | statsmodels `method=` | scipy `method=` | 95% interval | Width |
 |---|---|---|---|---|
