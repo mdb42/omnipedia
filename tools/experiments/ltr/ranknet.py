@@ -7,8 +7,8 @@
    the lambdas of a query summing to zero, the factored gradient equal to the sum of the pair gradients, the
    cost bounding the number of misordered pairs, sigma absorbed into the weights of a linear model, and
    Burges et al.'s rule for combining pair probabilities.
-3. Cranfield (225 queries, BM25's top 100, eight features): the factored linear RankNet reproduces the course
-   article's numbers; gradient evaluations per pass counted for pair-by-pair and per-document training;
+3. Cranfield (225 queries, BM25's top 100, eight features): the factored linear RankNet reproduces the numbers of
+   ../cranfield/ltr_example.py (the library article learning-to-rank); gradient evaluations per pass counted for pair-by-pair and per-document training;
    pair-by-pair stochastic descent against the factored update; a two-layer net (10 tanh units); 5-fold
    cross-validation over queries with 30 seeded fold assignments.
 4. LETOR 4.0 MQ2008, five predefined folds: linear RankNet (deterministic) and the two-layer net (30 seeds),
@@ -275,7 +275,7 @@ w_all = T.train_linear(ALL)
 w_ref = L.train(cdata, qids, "ranknet")
 assert np.allclose(w_all, w_ref, rtol=0, atol=1e-12)
 say("factored implementation reproduces ltr_example.train to", float(np.abs(w_all - w_ref).max()))
-chk("$10^{-12}$", True, "returns the same weights as the course article's script to within")
+chk("$10^{-12}$", True, "returns the same weights as `tools/experiments/cranfield/ltr_example.py` to within")
 say("weights:", dict(zip(L.FEATURES, np.round(w_all, 2))))
 assert fmt(w_all[4], 2) == "2.37" and fmt(w_all[3], 2) == "-2.01"
 chk(f"+{fmt(w_all[4], 2)} for title BM25 and −{fmt(-w_all[3], 2)} for query likelihood", True, "")
@@ -396,7 +396,7 @@ def cranfield_experiments():
         for a, n_ in res_sgd[mode]:
             aps.update(a); nds.update(n_)
         out[f"sgd_{mode}"] = {"map": T.mean([aps[q] for q in qids]), "ndcg": T.mean([nds[q] for q in qids]), "evals": evals[mode]}
-    # 30 fold assignments: linear (the course article's protocol) and the two-layer net
+    # 30 fold assignments: linear (the protocol of ../cranfield/ltr_example.py) and the two-layer net
     runs = {"linear": [], "net": []}
     per0 = {}
     for seed in range(30):
@@ -512,7 +512,7 @@ for mname in ("linear", "net"):
         f"IQR {r['ndcg'][1]:.4f}-{r['ndcg'][2]:.4f}; seed 0 improved {r['improved']} harmed {r['harmed']} (p = {r['p']:.3f})")
     chk(f"| {RN[mname]} | {fmt(r['map'][0])} ({fmt(r['map'][1])}–{fmt(r['map'][2])}) | {fmt(r['ndcg'][0])} ({fmt(r['ndcg'][1])}–{fmt(r['ndcg'][2])}) "
         f"| {r['improved']} / {r['harmed']} |", True, "")
-assert fmt(OUT["cran_linear"]["map"][0]) == "0.314" and fmt(OUT["cran_linear"]["ndcg"][0]) == "0.384"   # the course article's row
+assert fmt(OUT["cran_linear"]["map"][0]) == "0.314" and fmt(OUT["cran_linear"]["ndcg"][0]) == "0.384"   # the row of ltr_example.py (learning-to-rank)
 dmap = OUT["cran_net"]["map"][0] - OUT["cran_linear"]["map"][0]; dnd = OUT["cran_linear"]["ndcg"][0] - OUT["cran_net"]["ndcg"][0]
 cn, cl = OUT["cran_net"], OUT["cran_linear"]
 chk(f"median MAP is {fmt(cn['map'][0], 4)} against the linear model's {fmt(cl['map'][0], 4)}, and its median nDCG@10 is "
@@ -555,4 +555,29 @@ fs = [T.mq2008(k) for k in range(1, 6)]
 ntr = sorted({tr.nq for tr, _, _ in fs}); usable = [int(sum(1 for q in range(va.nq) if va.g[va.rows(q)].max() > 0)) for _, va, _ in fs]
 chk(f"trains on {ntr[0]} or {ntr[-1]} queries", len(ntr) == 2, "")
 chk(f"validation parts of {min(usable)} to {max(usable)} usable queries", True, "")
+# ---- added in the fix round (printed after the earlier lines): paired tests and counts the page states
+for mname, shown, ctx in (("linear", None, "| 126 / 84 |"), ("net", None, "| 127 / 79 |")):
+    pv = OUT[f"cran_{mname}"]["p"]
+    assert pv > 0.05
+    chk(fmt(pv, 2), True, ctx)
+chk("Neither learned model's gain over BM25 was significant there", True, "")
+ap_l, ap_n = OUT["cran_linear"]["ap0"], OUT["cran_net"]["ap0"]
+dq = [ap_n[q] - ap_l[q] for q in qids]
+n_hi, n_lo = sum(1 for x in dq if x > 1e-12), sum(1 for x in dq if x < -1e-12)
+p_nl = T.randtest([ap_l[q] for q in qids], [ap_n[q] for q in qids])
+say(f"  net against linear, first fold assignment, per-query AP: higher {n_hi}, lower {n_lo}, equal {len(qids) - n_hi - n_lo}; "
+    f"paired randomization p = {p_nl:.4f}")
+assert (n_hi, n_lo) == (98, 105) and close(p_nl, 0.5097, 1e-4)   # queries in the order of qids, as the tests against BM25
+chk(f"higher on {n_hi} queries and lower on {n_lo}", True, "")
+chk(fmt(p_nl, 2), True, "a paired randomization test on the difference in MAP gives $p =")
+nd_above = sum(1 for a, b in zip(OUT["cran_net"]["runs"], OUT["cran_linear"]["runs"]) if a[1] > b[1])
+say(f"  fold assignments in which the net's nDCG@10 exceeds the linear model's: {nd_above} of 30")
+assert nd_above == 11
+chk(f"and its nDCG@10 in {nd_above}", True, "")
+b1 = OUT["mq_single"][0][0]
+above1 = [a - b1 for a, _ in OUT["mq_net"]["runs"] if a > b1]
+say(f"  MQ2008: net seeds above the best single feature ({b1:.5f}): {len(above1)} of 30, by at most {max(above1):.4f}")
+assert len(above1) == 9 and max(above1) < 0.003
+chk(f"{len(above1)} of them, by at most 0.003, were above the best single feature", True, "")
+chk(f"the network's median, {fmt(r['ndcg'][0])}, is below that optimistic baseline's {fmt(best1[0])}", r["ndcg"][0] < best1[0], "")
 report()
