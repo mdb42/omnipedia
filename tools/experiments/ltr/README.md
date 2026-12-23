@@ -1,9 +1,9 @@
 # Learning-to-rank experiments
 
-Scripts behind the numbers in the library unit Learning to Rank Methods (`learning-to-rank-methods`).
-Local only; `tools/` is not deployed. Each script of the first half recomputes every number its article shows
+Scripts behind the numbers of the Learning to Rank Methods pages (`learning-to-rank-methods` and the six articles it lists).
+Local only; `tools/` is not deployed. Each article script recomputes every number its article shows
 and asserts that the shown string is on the page as a whole token, after a stated context on the same line
-(`ltrlib.page_checker`); `features-for-ranking.py` also checks the numbers of the topic page.
+(`ltrlib.page_checker`); `features-for-ranking.py` also checks the numbers of the part page `learning-to-rank-methods`.
 
 Data:
 
@@ -46,7 +46,7 @@ since each later one reads the JSON results of the earlier ones):
 
 `<venv>` is the repository environment, `.venv/Scripts/python.exe`.
 
-Second half of the unit (shared module `rankers.py`: padded per-query arrays, `ranks`, `ndcg`, `lambdas` with the
+Later scripts (shared module `rankers.py`: padded per-query arrays, `ranks`, `ndcg`, `lambdas` with the
 second derivatives, `listnet_grad`, `listmle_grad`, `fit_tree` and `LambdaMART`, NumPy only):
 
     <venv>/python lambdarank-and-lambdamart.py   # lambdarank-and-lambdamart: swap identity, one boosting round by hand on
@@ -55,7 +55,7 @@ second derivatives, `listnet_grad`, `listmle_grad`, `fit_tree` and `LambdaMART`,
                                                  # and MQ2008; about 35 minutes; --cached reuses the long runs saved in
                                                  # data/lambdarank-and-lambdamart.json; --quick skips them; reads
                                                  # data/ranknet.json and data/features-for-ranking.json for the
-                                                 # comparison with the unit's other MQ2008 protocols
+                                                 # comparison with the other articles' MQ2008 protocols
     <venv>/python listwise-losses.py             # listwise-losses: Plackett-Luce properties by enumeration, ListNet and
                                                  # ListMLE losses and gradients, the nDCG-inconsistency example, both on
                                                  # Cranfield (30 fold assignments) and MQ2008 (30 seeds); about 4 to 6 minutes;
@@ -65,8 +65,8 @@ second derivatives, `listnet_grad`, `listmle_grad`, `fit_tree` and `LambdaMART`,
                                                  # propensity-weighted estimates, propensities from swaps, learning with and
                                                  # without weights (30 seeds); a few minutes
 
-`features-for-ranking.py` also reads `data/lambdarank-and-lambdamart.json` and `data/listwise-losses.json` for the topic
-page's summary of the MQ2008 runs, so it checks the topic page against whatever those scripts last saved.
+`features-for-ranking.py` also reads `data/lambdarank-and-lambdamart.json` and `data/listwise-losses.json` for the part
+page's summary of the MQ2008 runs, so it checks the part page against whatever those scripts last saved.
 
 Their figures: `tools/figures/lambdarank-and-lambdamart.py`, `listwise-losses.py`, `learning-from-clicks.py` (system
 Python with matplotlib; the first and third read the JSON files the scripts write to `data/`).

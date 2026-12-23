@@ -1,4 +1,4 @@
-"""Shared code for the learning-to-rank unit (NumPy only, either Python).
+"""Shared code for the learning-to-rank scripts (NumPy only, either Python).
 
     Data            documents of many queries stacked, with the pair index arrays I, J (y[I] > y[J], same query)
     mq2008(k)       the three Data sets (train, validation, test) of predefined fold k of LETOR 4.0 MQ2008
@@ -10,7 +10,7 @@
     ranknet         the RankNet cost of a score vector and its per-document lambdas
     Trees           least-squares regression trees on binned features, gradient boosting, split importance
 
-Conventions (the unit's notation): labels y are integers, larger is better; s are scores; (i, j) in I means
+Conventions (the notation of the learning-to-rank pages): labels y are integers, larger is better; s are scores; (i, j) in I means
 document i is more relevant than document j; lambda_i = dC/ds_i, so descent raises the score of a document
 whose lambda is negative.
 """
@@ -85,7 +85,7 @@ _CRAN = None
 
 def cranfield():
     """(module ltr_example, its build() dict, sorted query ids). Gains are 5 - grade (0 if not judged relevant),
-    and the gain is used as the label, as in the course article."""
+    and the gain is used as the label, as on the page learning-to-rank."""
     global _CRAN
     if _CRAN is None:
         sys.path.insert(0, str(HERE.parent / "cranfield"))

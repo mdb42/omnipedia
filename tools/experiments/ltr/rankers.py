@@ -1,9 +1,9 @@
 """Shared NumPy code for the articles lambdarank-and-lambdamart, listwise-losses and learning-from-clicks.
 
-Notation follows the unit (see the topic page learning-to-rank-methods): for one query, documents i = 1..n with
+Notation follows the pages (see learning-to-rank-methods): for one query, documents i = 1..n with
 labels y_i (larger is better), gains g_i, scores s_i, ranks r_i (1-based, by decreasing score, ties broken by
 position in the list), discount 1/log2(1 + r_i). lambda_i = dC/ds_i is NEGATIVE for a document whose score should
-rise, as in the course article learning-to-rank and in Burges (2010).
+rise, as on the page learning-to-rank and in Burges (2010).
 
 Queries are held in padded arrays: X (Q, n, m), g (Q, n), mask (Q, n) with True for real documents.
 
