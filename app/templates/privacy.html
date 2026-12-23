@@ -11,13 +11,17 @@
         <p>This site has no accounts, sets no cookies, and runs no analytics or advertising.</p>
         <p>Searches, including those made through the search API at <code>/api/search</code>, the
            bibliography API at <code>/api/bibliography</code> and the MCP server at <code>/mcp</code> by assistants
-           and other tools, are processed to return results and are not stored by the site. To keep the site
+           and other tools, are processed to return results and are not written to disk or kept with the address or time of the request.
+           Two working caches in memory keep recently seen search text, to save repeating work: the search's word
+           stems (up to 200,000 words) and the bibliography search's lowercased text (up to 100,000 entries). Each drops
+           its oldest entries when full, and both are emptied whenever the site restarts. To keep the site
            responsive, the API and the MCP server count each client address's requests in memory for one minute
            and refuse more than 120 in that time; the counts are never written down. An assistant such as a
            ChatGPT plugin sends the site only its tool calls (search words and page names), not your
            conversation; the assistant's own provider handles the conversation under its terms. The hosting
            provider may keep standard web server logs, which record requests such as the address that was
-           visited.</p>
+           visited; for <code>/search</code>, <code>/bibliography</code> and the GET APIs, that address includes the
+           search words.</p>
         <p>Embedded videos are served from YouTube's privacy-enhanced domain (youtube-nocookie.com) and load
            only on pages that include them.</p>
     </article>
