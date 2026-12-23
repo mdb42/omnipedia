@@ -55,7 +55,7 @@ Stores with more structure than a heap of passages, and stores the model keeps i
 
 The query itself as the object of study, for a person at a search box and for a language model searching mid-conversation.
 
-- [[queries-and-conversations|Queries and Conversations]]: studies the query before ranking begins: predicting how well it will be answered, deciding whether to retrieve at all, and rewriting a follow-up into a question that stands alone. Articles on clarifying questions, query intent and query autocompletion are planned.
+- [[queries-and-conversations|Queries and Conversations]]: studies the query before ranking begins: predicting how well it will be answered, deciding whether to retrieve at all, rewriting a follow-up into a question that stands alone, asking a clarifying question instead of guessing, recognizing intent and segmenting a query into phrases, and completing a query as it is typed.
 
 ## Long context
 
