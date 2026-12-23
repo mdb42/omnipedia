@@ -76,7 +76,5 @@ In five of the articles a decision about the query is worth what it changes in t
 
 ## References
 
-A reading list on query performance prediction; each article lists the works it cites.
-
 - Carmel, D., and Yom-Tov, E. (2010). *Estimating the Query Difficulty for Information Retrieval*. Synthesis Lectures on Information Concepts, Retrieval, and Services. Morgan & Claypool. DOI 10.2200/S00235ED1V01Y201004ICR015; reissued by Springer, DOI 10.1007/978-3-031-02272-2. Abstract only.
 - Cronen-Townsend, S., Zhou, Y., and Croft, W. B. (2002). Predicting query performance. In *Proceedings of SIGIR 2002*, 299–306. DOI 10.1145/564376.564429.
