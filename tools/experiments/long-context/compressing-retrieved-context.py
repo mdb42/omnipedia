@@ -579,5 +579,55 @@ pc.chk(med["pmi"] + fr["pmi@0.1"]["generate"], "1.84"); pc.chk(med["abstractive"
 pc.chk(med["iterative@0.1"] + fr["iterative@0.1"]["generate"], "2.16")
 pc.chk(med["onepass"] + fr["surprisal@0.1"]["generate"], "1.35"); pc.chk(med["extractive"] + fr["extractive@0.1"]["generate"], "1.08")
 
+
+# ---------------------------------------------------------------- fix round: Holm over the 32 paired tests, seeds, decoding
+
+
+def holm(ps: dict) -> dict:
+    """Holm's step-down adjusted p-values over one family {name: p}."""
+    order = sorted(ps, key=lambda k: ps[k])
+    m, run, out = len(order), 0.0, {}
+    for i, k in enumerate(order):
+        run = max(run, min(1.0, (m - i) * ps[k]))
+        out[k] = run
+    return out
+
+
+HP = holm({k: v[2] for k, v in P.items()})
+assert len(HP) == 32
+sep = sorted(k for k, v in HP.items() if v < 0.05)
+print("Holm over the 32 paired tests; separated:", len(sep), sep)
+assert len(sep) == 8 and set(sep) == {
+    "oracle@None vs full@None", "full@None vs closedbook@None", "abstractive@None vs full@None",
+    "abstractive@None vs closedbook@None"} | {f"extractive@{r_} vs pmi@{r_}" for r_ in RATIOS}
+pc.chk(HP["iterative@0.1 vs surprisal@0.1"], "0.80"); pc.chk(HP["extractive@0.25 vs full@None"], "0.79")
+pc.chk(HP["abstractive@None vs closedbook@None"], "0.011")
+assert all(HP[f"extractive@{r_} vs pmi@{r_}"] < 1e-4 for r_ in RATIOS)
+assert P["abstractive@None vs full@None"][2] < 1e-4
+print("Holm: iterative@0.1 vs surprisal@0.1 %.4f, extractive@0.25 vs full %.4f, abstractive vs closedbook %.4f,"
+      " largest extractive vs pmi %.2e; abstractive vs full raw p %.2e" % (
+          HP["iterative@0.1 vs surprisal@0.1"], HP["extractive@0.25 vs full@None"],
+          HP["abstractive@None vs closedbook@None"], max(HP[f"extractive@{r_} vs pmi@{r_}"] for r_ in RATIOS),
+          P["abstractive@None vs full@None"][2]))
+# seed counts against the random-token baseline, and the median comparison
+below = {(m_, r_): sum(acc(("random-tokens", r_, sd)) < acc((m_, r_, None)) for sd in SEEDS_AT[r_])
+         for m_ in ("surprisal", "iterative", "pmi") for r_ in RATIOS}
+assert below[("pmi", 0.05)] == 6 and below[("iterative", 0.1)] == 8; pc.has("only 6 of the 30"); pc.has("only 8")
+rt05 = [acc(("random-tokens", 0.05, sd)) for sd in SEEDS_AT[0.05]]
+assert max(rt05) == 56 == acc(("surprisal", 0.05, None)) and rt05.count(56) == 1; pc.has("tying the thirtieth (56)")
+assert all(acc(("random-tokens", 0.5, sd)) < min(acc((m_, 0.5, None)) for m_ in ("surprisal", "iterative", "pmi"))
+           for sd in SEEDS_AT[0.5]) and len(SEEDS_AT[0.5]) == 5; pc.has("above all 5 random-token seeds")
+rmed = {r_: statistics.median(F_(100 * acc(("random-tokens", r_, sd)), NQ) for sd in SEEDS_AT[r_]) for r_ in RATIOS}
+gaps = [F_(100 * acc((m_, r_, None)), NQ) - rmed[r_] for m_ in ("surprisal", "iterative", "pmi") for r_ in RATIOS]
+assert sum(g > 0 for g in gaps) == 10 and max(gaps) <= 4; pc.has("In ten of the twelve conditions")
+print("token compressors above the random-token median:", sum(g > 0 for g in gaps), "of 12; largest gap",
+      float(max(gaps)), "points")
+# the reader's decoding cost against its reading cost
+cb_new = statistics.median(x["new_tokens"] for x in rd["closedbook"])
+assert cb_new == 14.0; pc.has("about 14 tokens written")
+per_tok = (fr["closedbook"]["generate"] - fr["closedbook"]["prefill"]) / cb_new
+pc.chk(per_tok * 1000, "38"); pc.chk(pre[1024] * 1000 / 1024, "0.13")
+print(f"closed-book: {cb_new} new tokens, {per_tok * 1000:.1f} ms per token written; prefill {pre[1024] * 1000 / 1024:.3f} ms per token read at 1,024")
+
 (DATA / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
 pc.done()
