@@ -1,13 +1,13 @@
 # Knowledge stores experiments
 
-Scripts for the library unit `knowledge-stores-and-memory` (collection `information-retrieval`). Unless a line
+Scripts for the pages under `knowledge-stores-and-memory` (collection `information-retrieval`). Unless a line
 says otherwise, run with the system Python (3.13) from the repository root.
 
 <!-- one line per script: name - what it computes - which page it serves -->
 
 - `sitegraph.py` - (module) this site's pages as a knowledge graph, read from a pinned commit with `git cat-file`
   (pages, links, topics, tags, bibliography works and authors; standard library only, also runs under 3.11);
-  `python sitegraph.py` prints its sizes. Used by every page of the unit.
+  `python sitegraph.py` prints its sizes. Used by every page under `knowledge-stores-and-memory`.
 - `knowledge-graphs.py` - every number of `knowledge-graphs` (sizes, schema checks, degrees, graph patterns, path
   queries, completeness, identity, neighborhoods, worked problems); reads `data/link-sample.tsv`, the 40 judged
   unlinked title mentions. About a minute.
@@ -22,7 +22,7 @@ says otherwise, run with the system Python (3.13) from the repository root.
   runs, dataset statistics, one TransE retraining for relation norms, numerical checks of the theorems, worked problems.
 - `entity-linking.py` - every number of `entity-linking`: this site's `[[links]]` (pages read through `sitegraph.py` at its
   pinned commit) as gold mentions; 30 seeded splits (test 20%, unknown entities 10%, training 70%); commonness, Milne and
-  Witten relatedness, GLOW-style context, the unit-1 MiniLM bi-encoder and a dictionary-then-bi-encoder fallback; end-to-end
+  Witten relatedness, GLOW-style context, the pinned MiniLM bi-encoder of tools/experiments/dense and a dictionary-then-bi-encoder fallback; end-to-end
   bag-of-titles; running example and worked problems; asserts every number on the page. Run with the repository `.venv`
   or the rag-venv (needs `tools/experiments/dense/encode.py` and sentence-transformers); about 5 minutes once the
   mention vectors are cached (about 9 the first time). Writes `data/entity-linking.json`.
@@ -34,7 +34,7 @@ says otherwise, run with the system Python (3.13) from the repository root.
   `data/entity-oriented-search.json`, `--example` recomputes only the running example.
 - `dsi.py` - (module, and the training commands) a small differentiable search index on Cranfield for
   `generative-retrieval`: `google-t5/t5-small` @ df1b051c, atomic, naive and semantic (hierarchical k-means, k = c = 10,
-  over the unit-1 MiniLM vectors) identifiers, indexing by each abstract's first 32 tokens and five generated queries
+  over the pinned MiniLM vectors) identifiers, indexing by each abstract's first 32 tokens and five generated queries
   from `doc2query/msmarco-t5-small-v1` @ eb043060 (committed in `data/generated-queries.json.gz`), constrained beam
   search over a trie, exact best-first search, evaluation cached per run. Repository `.venv` or the rag-venv, run from
   this folder with `PYTHONIOENCODING=utf-8`. `python dsi.py train SCHEME qg SEED` (about an hour each on four threads
