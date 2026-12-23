@@ -53,7 +53,10 @@
 
     function render() {
       var q = input.value;
-      if (!index || !q.trim() || /["()]|\b(AND|OR|NOT)\b|(^|\s)[+-]|\w:|\*/.test(q)) { close(); return; }
+      // Operator queries go to the full search. A colon is syntax only after a field name, with text right after it,
+      // as app/query.py parses it (title:bm25); a colon inside a title (Constitutional AI: Harmlessness...) is text.
+      if (!index || !q.trim() || /["()]|\b(AND|OR|NOT)\b|(^|\s)[+-]|\*/.test(q) ||
+          /(^|[\s+-])(title|intitle|summary|headings?|body|text):\S/i.test(q)) { close(); return; }
       var hits = index.search(q, 8);
       box.textContent = '';
       items = [];
