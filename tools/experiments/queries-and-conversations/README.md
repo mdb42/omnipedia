@@ -68,4 +68,8 @@ Three articles register their design before running: the frozen files in `prereg
                                              # Design frozen in prereg/query-autocompletion.md. Writes
                                              # data/query-autocompletion.json (about 14 minutes; the .venv with NumPy
                                              # and SciPy, plus Node). QAC_CHECK=1 checks the page against the stored
-                                             # JSON only; QAC_DRAFT=1 reports instead of failing.
+                                             # JSON only; QAC_DRAFT=1 reports instead of failing. The full run reads
+                                             # the library of the working tree; the page's numbers are those of commit
+                                             # 4cc2c637's library (this page left out), so a full run on a later tree
+                                             # gives that tree's numbers and the page check fails: rerun on a checkout
+                                             # of 4cc2c637 with the script, page and prereg copied in.
