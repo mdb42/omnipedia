@@ -497,4 +497,20 @@ chk(f"over the {int(np.sum(~np.isnan(rq)))} queries", True, "Paired randomizatio
 chk(f"| RankNet, linear | {fmt(rn['mq_linear']['ndcg'])} | {fmt(rn['mq_linear']['map'])} |", True, "")
 assert rn["mq_single"][0][2] == 1
 chk(f"| Best single feature (column {rn['mq_single'][0][1]}) | {fmt(rn['mq_single'][0][0])} | |", True, "")
+# ---------------------------------------------------------------- appended (fix round): values on the page checked here
+# Cranfield queries with no pair; differences between RankNet's (data/ranknet.json) and the SVM's results, unrounded
+n_nopair = int((ppq == 0).sum())
+chk(f"{n_nopair} queries have no pair at all", n_nopair == 7, "")
+dmap, dnd = rl["map"][0] - med, rl["ndcg"][0] - nmed
+say(f"Cranfield, linear RankNet minus Ranking SVM, medians over the 30 fold assignments: MAP {dmap:+.5f}, nDCG@10 {dnd:+.5f}")
+assert dmap > 0 and dnd > 0 and fmt(dmap, 4) == "0.0007" and fmt(dnd, 4) == "0.0014"
+chk(f"{fmt(dmap, 4)} in MAP and {fmt(dnd, 4)} in nDCG@10", True, "by about a thousandth in the medians:")
+chk(f"({fmt(dmap, 4)} in MAP, {fmt(dnd, 4)} in nDCG@10)", True, "by about a thousandth in the medians")
+g_nd = [rn["mq_linear"]["ndcg"] - bu["ndcg"], rn["mq_linear"]["ndcg"] - bw["ndcg"]]
+g_map = [rn["mq_linear"]["map"] - bu["map"], rn["mq_linear"]["map"] - bw["map"]]
+say(f"MQ2008, linear RankNet minus Ranking SVM (all pairs equal, each query's pairs sharing weight 1): "
+    f"nDCG@10 {g_nd[0]:+.5f} {g_nd[1]:+.5f}, MAP {g_map[0]:+.5f} {g_map[1]:+.5f} (MAP not tested)")
+assert min(g_nd + g_map) > 0
+chk(f"by {fmt(min(g_nd))} to {fmt(max(g_nd))} in nDCG@10 and {fmt(min(g_map))} to {fmt(max(g_map))} in MAP", True, "on MQ2008")
+chk(f"{fmt(rn['mq_linear']['map'])} is ahead of the two SVMs by {fmt(g_map[0])} and {fmt(g_map[1])}", True, "In MAP, RankNet's")
 report()
