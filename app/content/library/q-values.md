@@ -144,7 +144,7 @@ The bias has two sources, each visible in the formula, and one thing that might 
 - *Discrete tests.* A valid test with few possible outcomes has $P(p > \lambda) > 1 - \lambda$ under the null; a p-value of exactly 1 is common. Every such null adds to the first sum.
 - *Not dependence.* Dependence leaves the expectation alone and changes only the variance, which is the subject of the section on permutations.
 
-Storey, Taylor and Siegmund (2004, Section 2.1) describe the choice of $\lambda$ as a bias–variance trade-off: a smaller $\lambda$ counts more p-values, so the estimate varies less, but more of the counted p-values come from alternatives. Storey (2002, Section 9) chooses $\lambda$ by a bootstrap estimate of mean squared error over the grid $0, 0.05, \dots, 0.95$. This article uses $\lambda = 1/2$ throughout, the value Storey, Taylor and Siegmund (2004, Table 2) use in their numerical study.
+Storey, Taylor and Siegmund (2004, Section 2.1) describe the choice of $\lambda$ as a bias-variance trade-off: a smaller $\lambda$ counts more p-values, so the estimate varies less, but more of the counted p-values come from alternatives. Storey (2002, Section 9) chooses $\lambda$ by a bootstrap estimate of mean squared error over the grid $0, 0.05, \dots, 0.95$. This article uses $\lambda = 1/2$ throughout, the value Storey, Taylor and Siegmund (2004, Table 2) use in their numerical study.
 
 **The grain terms.** Of the 878 p-values, $W(0.5) = 152$ exceed one half, so
 
