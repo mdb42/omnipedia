@@ -50,7 +50,7 @@ The walkthrough assumes comfort with Python, a basic understanding of neural net
 
 ## The articles, in order
 
-The build is divided into five phases, followed by a later change of tokenizer.
+The build is divided into five phases, followed by a later change of tokenizer and an article that goes beyond the lecture.
 
 1. [[tiny-shakespeare-data-pipeline]]: downloading the text, building a character vocabulary, encoding the text as integers, the training and validation split, and sampling batches of fixed-length chunks.
 2. [[bigram-language-model]]: the simplest neural language model, a table that predicts the next character from the current one; cross-entropy loss, sampling, the training loop, GPU use and loss estimation.
@@ -58,6 +58,7 @@ The build is divided into five phases, followed by a later change of tokenizer.
 4. [[assembling-the-transformer-block]]: multi-head attention, the feedforward layer, the Transformer block, stacking blocks, residual connections, projections and layer normalization.
 5. [[scaling-the-shakespeare-gpt]]: dropout, the final hyperparameters, checkpointing, sample generation during training, the trained model's output, and what that output says about meaning.
 6. [[bpe-tokenized-shakespeare-gpt]]: the later version that replaces characters with byte-level BPE subword tokens.
+7. [[key-value-cache]]: storing the keys and values that generation would otherwise recompute (a KV cache), why reusing them is exact, what they cost and save, and what happens at the edge of the 256-character window, measured on the trained model.
 
 ## How the walkthrough's sections map to the step files
 
