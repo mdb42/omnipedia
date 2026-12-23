@@ -1,4 +1,4 @@
-"""Every number of the library article long-context-versus-retrieval (unit Long Context and Context Management).
+"""Every number of the library article long-context-versus-retrieval (part of Long Context and Context Management).
 
 Reads the raw outputs that long_context_versus_retrieval_run.py wrote to data/long-context-versus-retrieval/ and
 recomputes everything the article states: the accuracy experiment (30 runs; medians and interquartile ranges,
@@ -709,6 +709,135 @@ def worked_problems_static():
     show('Llama2-70B F(16K)/F(4K)', ratio, 2)
 
 
+# =============================================================== 6. paired tests added in review (appended output)
+
+def paired_tests(tim):
+    """Run-level sign tests with Holm's correction, instance counts, McNemar and chi-squared tests, and the fit at 512."""
+    print('\n== Paired tests (added in review)')
+    runs = read('runs-qwen2.5-3b.jsonl.gz')
+    perq = {r['qid']: r for r in read('perq-qwen2.5-3b.jsonl.gz')}
+    by = {(r['run'], r['qid'], r['m']): r for r in runs}
+    keys = sorted({(r['run'], r['qid']) for r in runs})
+    sr = lambda r: r['route_ok'] if not r['route_declined'] else r['lc_ok']
+
+    def sign(f):
+        """f(run) -> (score of the first condition, score of the second); wins, ties, losses, two-sided exact p"""
+        w = t_ = l = 0
+        for run in range(RUNS):
+            a, b = f(run)
+            w += a > b
+            t_ += a == b
+            l += a < b
+        return w, t_, l, mcnemar_exact(w, l)
+
+    def tot(run, size, f, sel=lambda r: True):
+        return sum(f(r) for r in runs if r['run'] == run and r['m'] == size and sel(r))
+
+    closed = lambda r: perq[r['qid']]['closed_ok']
+    miss = lambda r: not r['dense_hit']
+    fam = {
+        'LC 20 > LC 160': sign(lambda run: (tot(run, 1, lambda r: r['lc_ok']), tot(run, 8, lambda r: r['lc_ok']))),
+        'dense > LC at 20': sign(lambda run: (tot(run, 1, lambda r: r['dense_ok']), tot(run, 1, lambda r: r['lc_ok']))),
+        'dense > LC at 160': sign(lambda run: (tot(run, 8, lambda r: r['dense_ok']), tot(run, 8, lambda r: r['lc_ok']))),
+        'dense > SR at 20': sign(lambda run: (tot(run, 1, lambda r: r['dense_ok']), tot(run, 1, sr))),
+        'dense > SR at 160': sign(lambda run: (tot(run, 8, lambda r: r['dense_ok']), tot(run, 8, sr))),
+        'BM25 accuracy 160 > 20': sign(lambda run: (tot(run, 8, lambda r: r['bm25_ok']), tot(run, 1, lambda r: r['bm25_ok']))),
+        'BM25 recall 160 > 20': sign(lambda run: (tot(run, 8, lambda r: r['bm25_hit']), tot(run, 1, lambda r: r['bm25_hit']))),
+        'closed > dense on misses': sign(lambda run: (tot(run, 1, closed, miss), tot(run, 1, lambda r: r['dense_ok'], miss))),
+    }
+    for k, (w, t_, l, p) in fam.items():
+        print(f'  {k}: {w} / {t_} ties / {l}, p = {float(p):.4g}')
+    assert fam['LC 20 > LC 160'][:3] == (26, 1, 3)
+    w, t_, l, p = fam['dense > LC at 20']
+    assert (w, t_, l) == (22, 3, 5)
+    show('sign dense > LC at 20 p', p, 4)
+    w, t_, l, p = fam['dense > LC at 160']
+    assert (w, t_, l) == (28, 2, 0)
+    show('sign dense > LC at 160 p (units of 1e-9)', p * 10 ** 9, 1)
+    w, t_, l, p = fam['dense > SR at 20']
+    show('sign dense > SR at 20 wins', w); show('sign dense > SR at 20 ties', t_); show('sign dense > SR at 20 losses', l)
+    show('sign dense > SR at 20 p', p, 2)
+    w, t_, l, p = fam['dense > SR at 160']
+    show('sign dense > SR at 160 wins', w); show('sign dense > SR at 160 ties', t_); show('sign dense > SR at 160 losses', l)
+    show('sign dense > SR at 160 p', p, 3)
+    w, t_, l, p = fam['BM25 accuracy 160 > 20']
+    show('sign BM25 accuracy wins', w); show('sign BM25 accuracy ties', t_); show('sign BM25 accuracy losses', l)
+    show('sign BM25 accuracy p', p, 3)
+    w, t_, l, p = fam['BM25 recall 160 > 20']
+    show('sign BM25 recall wins', w); show('sign BM25 recall ties', t_); show('sign BM25 recall losses', l)
+    show('sign BM25 recall p', p, 4)
+    w, t_, l, p = fam['closed > dense on misses']
+    show('sign closed > dense on misses wins', w); show('sign closed > dense on misses ties', t_)
+    show('sign closed > dense on misses losses', l)
+    show('sign closed > dense on misses p', p, 4)
+    # Holm's step-down correction over the eight run-level tests
+    order = sorted(fam, key=lambda k: fam[k][3])
+    adj, prev = {}, Fr(0)
+    for i, k in enumerate(order):
+        prev = max(prev, min(Fr(1), (len(order) - i) * fam[k][3]))
+        adj[k] = prev
+        print(f'    Holm {k}: {float(adj[k]):.4g}')
+    below = [k for k in order if adj[k] < Fr(1, 20)]
+    show('Holm family size', len(order))
+    show('Holm tests below 0.05', len(below))
+    assert set(order) - set(below) == {'BM25 accuracy 160 > 20', 'dense > SR at 20'}
+    show('Holm largest below 0.05 (dense > SR at 160)', adj['dense > SR at 160'], 3)
+    assert max(adj[k] for k in below) == adj['dense > SR at 160']
+    show('Holm BM25 accuracy', adj['BM25 accuracy 160 > 20'], 2)
+    show('Holm dense > SR at 20', adj['dense > SR at 20'], 2)
+    # closed-book against dense on the 281 misses, by instance
+    rs1 = [r for r in runs if r['m'] == 1 and not r['dense_hit']]
+    assert len(rs1) == 281
+    show('misses closed-only', sum(1 for r in rs1 if closed(r) and not r['dense_ok']))
+    show('misses dense-only', sum(1 for r in rs1 if r['dense_ok'] and not closed(r)))
+    # route prompt against plain dense on the kept instances, by size
+    for size in SIZES:
+        A = [r for r in runs if r['m'] == size and not r['route_declined']]
+        b = sum(1 for r in A if r['dense_ok'] and not r['route_ok'])
+        c = sum(1 for r in A if r['route_ok'] and not r['dense_ok'])
+        print(f'  kept, {20 * size} passages: dense only {b}, route only {c}, McNemar p = {float(mcnemar_exact(b, c)):.4g}')
+        if size == 1:
+            show('kept dense-only', b); show('kept route-only', c)
+            show('kept McNemar p', mcnemar_exact(b, c), 3)
+        if size == 2:
+            show('kept dense-only at 40', b)
+            show('kept McNemar p at 40', mcnemar_exact(b, c), 3)
+        if size in (4, 8):
+            assert (b, c) == (46, 30)
+    # chi-squared test of equal LC accuracy across thirds of the prompt (2 df: p = exp(-x/2))
+    for size in (1, 8):
+        th = [[0, 0], [0, 0], [0, 0]]
+        for r in runs:
+            if r['m'] == size:
+                i = min(2, 3 * r['gold_pos'] // r['n_passages'])
+                th[i][0] += r['lc_ok']
+                th[i][1] += 1
+        N = sum(n for _, n in th)
+        K = sum(k for k, _ in th)
+        x2 = sum((Fr(k) - Fr(n * K, N)) ** 2 / Fr(n * K, N) + (Fr(n - k) - Fr(n * (N - K), N)) ** 2 / Fr(n * (N - K), N)
+                 for k, n in th)
+        p = math.exp(-float(x2) / 2)
+        print(f'  thirds at {20 * size} passages: {th}, chi2 = {float(x2):.3f}, p = {p:.4g}')
+        if size == 8:
+            show('chi2 thirds at 160', x2, 1)
+            show('chi2 thirds at 160 p (units of 1e-5)', Fr(repr(p * 1e5)), 1)
+        else:
+            show('chi2 thirds at 20', x2, 1)
+            show('chi2 thirds at 20 p', Fr(repr(p)), 2)
+    # the quadratic fit at 512 tokens (fitted to all eleven lengths)
+    for m, lab in (('qwen2.5-3b', '3B'), ('qwen2.5-1.5b', '1.5B')):
+        if m not in tim:
+            continue
+        ns, med, coef = tim[m]['ns'], tim[m]['med'], tim[m]['coef']
+        y512 = med[512]['prefill_s'][0]
+        f512 = coef[0] + coef[1] * 512 + coef[2] * 512 ** 2
+        dev = (y512 - f512) / y512
+        print(f'  {lab}: measured prefill at 512 is {100 * dev:.2f}% of itself above the fit')
+        assert dev > 0
+        if lab == '3B':
+            show('3B deviation at 512 (percent)', Fr(repr(float(100 * dev))), 1)
+
+
 # =============================================================== main
 
 if __name__ == '__main__':
@@ -720,6 +849,7 @@ if __name__ == '__main__':
     tim = timing(cm)
     cost_model()
     worked_problems_static()
+    paired_tests(tim)
     if DRAFT:
         print(f'\nDRAFT: {len(missing)} of {n_checked} strings not on the page')
         for lab, s in missing:
