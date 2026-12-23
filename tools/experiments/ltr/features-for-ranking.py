@@ -12,10 +12,10 @@
    model on MQ2008 (permuting within queries and across them, 30 seeds), and a duplicated feature.
 5. The worked problems.
 
-6. The numbers of the unit's topic page (learning-to-rank-methods.md).
+6. The numbers of the part page Learning to Rank Methods (learning-to-rank-methods.md).
 
 NumPy only; either Python. Reads data/ranknet.json and data/ranking-svm.json (Cranfield's top BM25 scores, the
-RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py; for the topic page it
+RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py; for the part page it
 also reads the MQ2008 results in data/lambdarank-and-lambdamart.json and data/listwise-losses.json.
 About 10 minutes (619 s under Python 3.13 on the shared machine); --cached reuses the long runs.
     python features-for-ranking.py      Writes data/features-for-ranking.json.
@@ -58,7 +58,7 @@ chk(f"For {norel} queries every label is 0", norel == 220, "")
 say("queries with fewer than 10 documents:", int((sizes < 10).sum()), "; with exactly 8:", int((sizes == 8).sum()))
 OUT["sizes"] = {"lt10": int((sizes < 10).sum())}
 chk(f"{int((sizes < 10).sum())} of the 784 queries have fewer than ten", True, "")
-# the topic page's description of the data
+# the part page's description of the data
 chkT, reportT = T.page_checker("learning-to-rank-methods")
 chkT(f"{len(groups)} web queries with {N:,} judged documents, {m} features", True, "")
 
@@ -629,7 +629,7 @@ for w3 in (5, -100):
 chk("11.4", close(2 * 0.9 - 0.4 + 10, 11.4, 1e-12), "the scores are $2(0.9) - 0.4 + 5(2) =")
 chk("10.9", close(2 * 0.5 - 0.1 + 10, 10.9, 1e-12), "2(0.5) - 0.1 + 10 =")
 chk("-198.6", close(1.4 - 200, -198.6, 1e-12), "1.4 - 200 ="); chk("-199.1", close(0.9 - 200, -199.1, 1e-12), "0.9 - 200 =")
-# the topic page's summary of the MQ2008 runs of the first three articles
+# the part page's summary of the MQ2008 runs of the first three articles
 svj = json.loads(svmj.read_text(encoding="utf-8"))
 learned = ([v[0] for v in EXP["linear"].values()] + [v[0] for v in EXP["pointwise"].values()] + [v[0] for v in EXP["trees"].values()]
            + [rnj["mq_linear"]["ndcg"], rnj["mq_net"]["ndcg"][0], svj["mq_svm_u"]["ndcg"], svj["mq_svm_w"]["ndcg"]])
@@ -659,6 +659,27 @@ chkT("each of 225 queries, eight features", True, "")
 chkT("784 web queries", True, "")
 chkT("60 judged queries", True, "")
 chkT("hand-tuned BM25F placed in each query's top 20", True, "")
+# ------------------------------------------------------------------ fix-round checks (no new output lines)
+# paragraph 2: query 14527's relevant page is third by raw BM25 (column 37); a score of 24.39 would be the best in 138
+# queries and less than half the best in 121, of 784
+idx14527 = groups[q0]
+order14527 = np.argsort(-R[idx14527, 36], kind="stable")
+assert int(np.where(y[idx14527][order14527] == 1)[0][0]) + 1 == 3
+chk("ranks the relevant page third", True, "")
+v_rel = float(R[idx14527, 36][y[idx14527] == 1][0])
+assert fmt(v_rel, 2) == "24.39"
+assert int((top < v_rel).sum()) == 138 and int((top > 2 * v_rel).sum()) == 121 and len(top) == 784
+chk("would be the best in some queries and less than half the best in others", True, "")
+# permutation within against across queries: medians within 0.002 and interquartile ranges overlapping, all eight columns
+gaps = [abs(a[0] - b_[0]) for a, b_ in perm.values()]
+assert len(perm) == 8 and max(gaps) < 0.002 and all(a[1] <= b_[2] and b_[1] <= a[2] for a, b_ in perm.values())
+chk("less than 0.002", True, "the two medians differ by")
+# closing: the boosted trees on the released and on the raw features, a difference smaller than the seed range
+chk(f"scored {fmt(EXP['trees']['minmax'][0])} with min-max and {fmt(EXP['trees']['raw'][0])} on raw features", True, "the boosted trees, also pointwise,")
+assert EXP["trees"]["minmax"][0] > ts[3] and EXP["trees"]["raw"][0] - EXP["trees"]["minmax"][0] < ts[4] - ts[3]
+# closing: the least-squares regression is the model the choice of normalization moved most
+spread_ = {k: max(v[0] for v in EXP[k].values()) - min(v[0] for v in EXP[k].values()) for k in ("linear", "pointwise", "trees")}
+assert spread_["pointwise"] > spread_["linear"] and spread_["pointwise"] > spread_["trees"]
 reportT()
 if not CACHED:
     JSON_PATH.write_text(json.dumps(OUT, indent=0, default=float), encoding="utf-8")
