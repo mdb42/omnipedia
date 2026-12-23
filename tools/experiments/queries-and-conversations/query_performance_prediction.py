@@ -1,4 +1,4 @@
-"""Every number of the library article query-performance-prediction (unit Queries and Conversations).
+"""Every number of the library article query-performance-prediction (collection Queries and Conversations).
 
 Needs the repository environment (Python 3.11 with NumPy, SciPy, NLTK and ir_datasets: the .venv, or the
 rag-venv named in the writers' brief). Run from anywhere:
@@ -9,7 +9,7 @@ rag-venv named in the writers' brief). Run from anywhere:
 It reuses tools/experiments/cranfield/cranexp.py (analyzer, postings, BM25 with k1 = 1.2 and b = 0.75,
 average precision, the development/test split drawn with random.Random(7)) and prf_detail.prf (BM25
 pseudo-relevance feedback: top 10 documents, 10 expansion terms, weight 0.5), so that the rankings are those
-of the course's Cranfield articles.
+of the library's Cranfield articles.
 
 What it computes
 ----------------
