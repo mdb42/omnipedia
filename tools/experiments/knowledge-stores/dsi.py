@@ -5,7 +5,7 @@ Module of generative-retrieval.py (and run directly to train): a pretrained T5 i
 
     MODEL      google-t5/t5-small at revision df1b051c49625cf57a3d0d8d3863ed4d13564fe4 (60,506,624 parameters)
     QGEN       doc2query/msmarco-t5-small-v1 at revision eb04306040c87ff35caa4c87078dfd94a6b7b64e (query generator)
-    ENCODER    the unit's pinned bi-encoder, through tools/experiments/dense/encode.py (document vectors for the
+    ENCODER    the pinned MiniLM bi-encoder, through tools/experiments/dense/encode.py (document vectors for the
                semantic identifiers; the dense baseline)
 
 Identifier designs (Tay et al., 2022, Section 3.2):
@@ -134,7 +134,7 @@ _c = None
 
 
 def corpus():
-    """Cranfield as the dense unit reads it: doc_ids '1'..'1400', doc_texts (title + ' ' + text)."""
+    """Cranfield as tools/experiments/dense reads it: doc_ids '1'..'1400', doc_texts (title + ' ' + text)."""
     global _c
     if _c is None:
         import encode

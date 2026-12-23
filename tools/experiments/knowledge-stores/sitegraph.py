@@ -1,9 +1,9 @@
 """This site's own content as a knowledge graph, read from one pinned git commit.
 
-The test bed of the library unit `knowledge-stores-and-memory`. Pages are entities; their `[[links]]`,
+The test bed of the pages under `knowledge-stores-and-memory`. Pages are entities; their `[[links]]`,
 `topic:` parents, `course:` and tags are relations; the works of the bibliography (parsed by the site's own
 `app/bibliography.py`) and their authors are entities too. Everything is read from the commit `COMMIT`
-with `git cat-file`, never from the working tree, so pages written later (including this unit's) do not
+with `git cat-file`, never from the working tree, so pages written later (including these pages' revisions) do not
 change any number computed from it. Pass another commit to `build()` to study a later state.
 
 Runs under the system Python (3.13) and the repository's Python 3.11 with the standard library only.
@@ -26,7 +26,7 @@ Entity ids carry their kind as a prefix:
     page:<slug>        a wiki or library page; attributes section, type (article/topic), title, summary,
                        date, authors, source (reading notes have source)
     tag:<label>        a frontmatter tag (lower-cased)
-    course:<slug>      a course named by a topic page's `course:` field
+    course:<slug>      a group named by a topic page's `course:` field (grouping field of the pinned commit) (a grouping field of the pinned commit)
     work:<id>          a work of the bibliography (its published id)
     person:<name>      an author of a work, as the bibliography gives the name ("Bordes, A.")
     class:<name>       a class used by the `type` relation (Article, Topic, ReadingNote, Work, Person, Tag, Course)

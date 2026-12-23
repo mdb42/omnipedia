@@ -1,11 +1,14 @@
-"""Numbers for the library article `knowledge-graph-embeddings` (unit knowledge-stores-and-memory).
+"""Numbers for the library article `knowledge-graph-embeddings`.
 
 Reads the recorded runs of kge_runs.py (data/kge-*.json) and reports their medians and interquartile ranges
 over the 30 seeds; recomputes the dataset statistics of WN18RR and of the site graph's split; retrains
 TransE once (seed 0) on WN18RR to report the norm of each relation vector; and checks the worked problems
-in exact arithmetic. Every number the article shows is asserted and looked up on the page.
+in exact arithmetic; then (appended later, printed after the earlier lines) the separation of the 30-seed runs with
+its exact rank-sum p-value, the rules against every run, a per-query paired test of the reverse-link rule against
+the seed-0 DistMult model on the site graph, the `in_topic` pairs, WN18RR's self-loops, the dataset commit and the
+seeds. Every number the article shows is asserted and looked up on the page.
 
-System Python 3.13 with NumPy (about three minutes, most of it the one retraining).
+System Python 3.13 with NumPy and SciPy (about three minutes, most of it the retraining).
     python tools/experiments/knowledge-stores/knowledge-graph-embeddings.py
 """
 import cmath
@@ -365,6 +368,85 @@ show('p4_f_rank', Fr(2 * f_better + f_ties + 2, 2))
 # Problem 5: the reverse rule on a reciprocated test link with s other candidates scored 1
 for s_ in (0, 1, 4):
     show(f'p5_rr_{s_}', exact_rr(0, s_))
+
+# ------------------------------------------------------------------ appended: separation, rules, paired test, counts
+# (printed after every earlier line)
+# 30 seeds for every recorded run file
+for data in ('wn18rr', 'site'):
+    for model in ('transe', 'distmult'):
+        assert [r['seed'] for r in load_runs(data, model)['runs']] == list(range(30))
+# Complete separation of DistMult's runs above TransE's; the exact two-sided Mann-Whitney p-value is then
+# 2 / C(60, 30) (one arrangement in each direction among all C(60, 30)).
+for data, keys in (('wn18rr', ('mrr',)), ('site', ('mrr', 'reciprocated_mrr', 'one_way_mrr'))):
+    te_runs, dm_runs = load_runs(data, 'transe')['runs'], load_runs(data, 'distmult')['runs']
+    for k in keys:
+        assert min(r[k] for r in dm_runs) > max(r[k] for r in te_runs), (data, k)
+p_sep = Fr(2, math.comb(60, 30))
+R['ranksum_p_separated'] = float(p_sep)  # 2 / C(60, 30)
+assert f'{float(p_sep):.1e}' == '1.7e-17'
+if TEXT and '1.7 \\times 10^{-17}' not in TEXT:
+    missing.append(('ranksum_p_separated', '1.7 \\times 10^{-17}'))
+# The reverse-link rule above every run of both models in MRR; on the one-way links both models above both rules
+# in every run.
+te_site, dm_site = load_runs('site', 'transe')['runs'], load_runs('site', 'distmult')['runs']
+for rows_ in (te_site, dm_site):
+    assert b['reverse']['mrr'] > max(r['mrr'] for r in rows_)
+    assert min(r['one_way_mrr'] for r in rows_) > b['degree']['one_way_mrr']
+    assert min(r['one_way_mrr'] for r in rows_) > b['reverse']['one_way_mrr']
+show('site_one_way_min_run', min(r['one_way_mrr'] for r in te_site + dm_site), '0.096')
+# Paired test over the 1,926 queries of the seed-0 models: reverse-link rule against DistMult (md, trained above).
+from scipy import stats  # noqa: E402
+ev_dm = kge.evaluate(md, sd['test'], sd['filter'])
+assert abs(ev_dm['mrr'] - load_runs('site', 'distmult')['runs'][0]['mrr']) < 1e-6
+L_ = sd['relations'].index('links_to')
+tl_ = sd['train'][sd['train'][:, 1] == L_]
+into, outof = {}, {}
+for h_, _, t_ in tl_.tolist():
+    into.setdefault(t_, set()).add(h_)      # pages linking to t_
+    outof.setdefault(h_, set()).add(t_)     # pages h_ links to
+
+
+class ReverseRule:
+    def tail_scores(self, h, r):
+        s_ = np.zeros(sd['n_ent']); s_[list(into.get(h, ()))] = 1.0; return s_  # noqa: E702
+
+    def head_scores(self, r, t):
+        s_ = np.zeros(sd['n_ent']); s_[list(outof.get(t, ()))] = 1.0; return s_  # noqa: E702
+
+
+ev_rev = kge.evaluate(ReverseRule(), sd['test'], sd['filter'])
+assert abs(ev_rev['mrr'] - b['reverse']['mrr']) < 1e-12
+dq = ev_rev['rr'] - ev_dm['rr']
+assert len(dq) == 1926
+show('site_dm0_mrr', ev_dm['mrr'], '0.149')
+show('site_rev_dm_up', int((dq > 0).sum()), '612')
+show('site_rev_dm_down', int((dq < 0).sum()), '1,313')
+show('site_rev_dm_diff', float(dq.mean()), '0.016')
+t_stat = float(dq.mean() / (dq.std(ddof=1) / math.sqrt(len(dq))))
+p_t = float(2 * stats.t.sf(abs(t_stat), len(dq) - 1))
+assert abs(p_t - stats.ttest_rel(ev_rev['rr'], ev_dm['rr']).pvalue) < 1e-12
+show('site_rev_dm_p', p_t, '0.008')
+# in_topic pairs (page, topic page): the topic page links to every page in it; some pages link back.
+import sitegraph  # noqa: E402
+g_ = sitegraph.build()
+links_ = {(h_, t_) for h_, r_, t_ in g_.triples if r_ == 'links_to'}
+topic_ = [(h_, t_) for h_, r_, t_ in g_.triples if r_ == 'in_topic']
+assert all((t_, h_) in links_ for h_, t_ in topic_)
+both_ = sum((h_, t_) in links_ for h_, t_ in topic_)
+show('in_topic_n', len(topic_), '802')
+show('in_topic_both', both_, '113')
+show('in_topic_both_share', Fr(both_, len(topic_)), '0.141')
+# WN18RR self-loops: seven in training, two in validation, none in test, all _derivationally_related_form, and no
+# test query (head or tail) whose self-candidate is a known triple.
+loops = {s: [d['relations'][r] for h, r, t in d[s].tolist() if h == t] for s in ('train', 'valid', 'test')}
+assert [len(loops[s]) for s in ('train', 'valid', 'test')] == [7, 2, 0]
+assert set(loops['train'] + loops['valid']) == {'_derivationally_related_form'}
+known_ = set()
+for s in ('train', 'valid', 'test'):
+    known_ |= set(map(tuple, d[s].tolist()))
+assert sum(((h, r, h) in known_) + ((t, r, t) in known_) for h, r, t in d['test'].tolist()) == 0
+R['wn_selfloops'] = '7 train, 2 valid, 0 test'
+show('wn_commit', wn18rr.URL.split('/raw/')[1][:8], 'bc288dd3')
 
 if __name__ == '__main__':
     for k, v in R.items():

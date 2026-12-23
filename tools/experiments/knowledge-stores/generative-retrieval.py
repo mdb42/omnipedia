@@ -1,6 +1,6 @@
 """Numbers for the library article generative-retrieval.
 
-A small differentiable search index (dsi.py) on Cranfield, against BM25 and the unit's pinned dense encoder.
+A small differentiable search index (dsi.py) on Cranfield, against BM25 and the pinned dense encoder of dense-passage-retrieval.
 
 1. Arithmetic on figures read from the papers (Tay et al. 2022; Zhuang et al. 2022; Pradeep et al. 2023;
    De Cao et al. 2021) and the parameter cost of atomic identifiers.
@@ -23,6 +23,9 @@ for the forgetting test), about an hour per run on four threads of the shared la
 and stops if one is missing. It trains only the two short continuations of the forgetting test. Evaluations are cached
 per run in the system temp folder; per-query values are written to data/generative-retrieval.json. Run as
 SEEDS=0,1,2 (the default); DENSE_DRAFT=1 reports mismatches instead of stopping. About 40 seconds with a warm cache.
+
+--from-json: when the cached runs are gone, sections 4 to 8 are checked from the committed data/generative-retrieval.json
+(recomputing what it allows, listing what it does not) and the JSON is not written. Sections 1 to 3 run as usual.
 
 Needs the repository environment (PyTorch CPU, transformers, sentence-transformers, scikit-learn, ir_datasets, NLTK,
 SciPy): c:\\Dropbox\\omniverse-web\\.venv\\Scripts\\python.exe or C:/Users/mdelb/AppData/Local/Temp/rag-venv. Run
@@ -176,6 +179,187 @@ if os.environ.get('STAGE') == '3':
     sys.exit(0)
 
 
+# ---- claims about the trained runs, checked on both paths ------------------------------------------------
+# T_: the paired tests keyed (design, other); nd: each run's mean nDCG@10 and ix: its indexing accuracy, keyed
+# (design, seed). The default path calls this in section 4 from the cached runs, --from-json from the stored values.
+def check_run_claims(T_, nd, ix):
+    assert all(T_[k]['p'] < 0.001 for k in (('semantic', 'atomic'), ('semantic', 'naive'), ('semantic', 'BM25'),
+                                             ('semantic', 'dense')))     # the page's p < 0.001
+    assert min(nd[('atomic', s_)] for s_ in SEEDS) > max(nd[('naive', s_)] for s_ in SEEDS)   # atomic above naive
+    chk(min(ix[('naive', s_)] for s_ in SEEDS), '0.365', 'lowest naive indexing')
+    chk(max(ix[('naive', s_)] for s_ in SEEDS), '0.648', 'highest naive indexing')
+    chk(min(nd[('semantic', s_)] for s_ in SEEDS), '0.219', 'lowest semantic run')
+    chk(max(nd[('semantic', s_)] for s_ in SEEDS), '0.236', 'highest semantic run')
+
+
+# ---- --from-json: sections 4 to 8 from the committed data/generative-retrieval.json ------------------------
+# For use when the trained runs in the temp cache are gone (retraining takes about ten hours). Recomputes from the
+# JSON every value the page shows from sections 4 to 8, with the same checks, and never writes the JSON. Values the
+# JSON cannot give (they need the models) are listed in NOT_RECOMPUTED and checked on the page as text only.
+if '--from-json' in sys.argv:
+    J = json.loads((HERE / 'data' / f'{SLUG}.json').read_text())
+    NOT_RECOMPUTED = []
+    h = lambda x: R.half_up(x, 3)
+    assert SEEDS == [0, 1, 2] and SCHEMES == ('atomic', 'naive', 'semantic'), '--from-json needs the default seeds and schemes'
+    # the baselines of section 3 must agree with the stored ones (same queries, same values)
+    for n in ('BM25', 'dense'):
+        for q in qids:
+            for k in KEYS:
+                assert abs(J['baselines'][n][q][k] - base[n][q][k]) < 1e-12, (n, q, k)
+    show('4. The trained runs, from the JSON')
+    PS = {(sc, s): J['per_seed'][f'{sc}-{s}'] for sc in SCHEMES for s in SEEDS}
+    summary = {}
+    for sc in SCHEMES:
+        row = {k: median_iqr([PS[(sc, s)]['mean'][k] for s in SEEDS]) for k in KEYS}
+        row['indexing'] = median_iqr([PS[(sc, s)]['indexing'] for s in SEEDS])
+        for k, v in row.items():
+            assert all(abs(a - b) < 1e-12 for a, b in zip(v, J['summary'][sc][k])), (sc, k)
+        summary[sc] = row
+    shown_s = {'atomic': ['0.118 (0.111 to 0.118)', '0.119 (0.112 to 0.121)', '0.148 (0.146 to 0.157)',
+                          '0.169 (0.167 to 0.178)', '0.400 (0.400 to 0.418)'],
+               'naive': ['0.087 (0.085 to 0.093)', '0.095 (0.092 to 0.101)', '0.125 (0.124 to 0.131)',
+                         '0.129 (0.127 to 0.136)', '0.369 (0.367 to 0.384)'],
+               'semantic': ['0.233 (0.226 to 0.234)', '0.269 (0.263 to 0.276)', '0.376 (0.370 to 0.383)',
+                            '0.240 (0.229 to 0.247)', '0.653 (0.629 to 0.660)']}
+    for sc, cells in shown_s.items():
+        for k, cell in zip(KEYS, cells):
+            got = f'{h(summary[sc][k][0])} ({h(summary[sc][k][1])} to {h(summary[sc][k][2])})'
+            assert got == cell, (sc, k, got, cell)
+            chk.text(cell)
+    chk(summary['atomic']['ndcg10'][0], '0.118', 'median nDCG@10, atomic')
+    chk(summary['naive']['ndcg10'][0], '0.087', 'median nDCG@10, naive')
+    chk(summary['semantic']['ndcg10'][0], '0.233', 'median nDCG@10, semantic')
+    chk(summary['atomic']['indexing'][0], '0.560', 'median indexing, atomic')
+    chk(summary['naive']['indexing'][0], '0.556', 'median indexing, naive')
+    chk(summary['semantic']['indexing'][0], '0.408', 'median indexing, semantic')
+    per_seed = {('atomic', 0): ('0.103', '0.400', '0.558', '4.84', '56'), ('atomic', 1): ('0.118', '0.436', '0.560', '4.90', '55'),
+                ('atomic', 2): ('0.119', '0.400', '0.576', '4.82', '41'), ('naive', 0): ('0.082', '0.369', '0.365', '1.88', '63'),
+                ('naive', 1): ('0.087', '0.364', '0.556', '1.50', '52'), ('naive', 2): ('0.098', '0.400', '0.648', '1.40', '44'),
+                ('semantic', 0): ('0.233', '0.667', '0.391', '0.82', '73'),
+                ('semantic', 1): ('0.219', '0.604', '0.408', '0.83', '59'),
+                ('semantic', 2): ('0.236', '0.653', '0.471', '0.81', '62')}
+    for (sc, s_), vals in per_seed.items():
+        p_ = PS[(sc, s_)]
+        got = (h(p_['mean']['ndcg10']), h(p_['mean']['s10']), h(p_['indexing']), R.half_up(p_['losses'][-1], 2),
+               R.half_up(p_['minutes'], 0))
+        assert got == vals, (sc, s_, got, vals)
+        assert len(p_['losses']) == dsi.CONFIG['epochs']
+        chk.text(f'| {sc.capitalize()} | {s_} | ' + ' | '.join(vals) + ' |')
+    nd = {k: PS[k]['mean']['ndcg10'] for k in PS}
+    assert min(nd[('semantic', s_)] for s_ in SEEDS) > max(nd[(sc, s_)] for sc in ('atomic', 'naive') for s_ in SEEDS)
+    ix = {k: PS[k]['indexing'] for k in PS}
+    assert max(ix.values()) == ix[('naive', 2)] and ix[('naive', 0)] < min(ix[('semantic', s_)] for s_ in SEEDS)
+    assert 2 * summary['atomic']['ndcg10'][0] < summary['semantic']['ndcg10'][0] * 1.05 and \
+        summary['semantic']['ndcg10'][0] > 2.5 * summary['naive']['ndcg10'][0]
+    # the paired tests need per-query values of the trained runs, which the JSON does not hold: the stored results
+    # are checked against the page, and the differences of means are recomputed from the stored per-seed means
+    T_ = {tuple(k.split('-')): v for k, v in J['tests'].items()}
+    NOT_RECOMPUTED.append('paired t statistics, p-values, win and loss counts and randomization p-values (stored values)')
+    sem_avg = mean(nd[('semantic', s_)] for s_ in SEEDS)
+    for (a_, b_), shown in ((('semantic', 'atomic'), '0.116'), (('semantic', 'naive'), '0.140'), (('atomic', 'naive'), '0.024')):
+        diff = mean(nd[(a_, s_)] for s_ in SEEDS) - mean(nd[(b_, s_)] for s_ in SEEDS)
+        assert abs(diff - T_[(a_, b_)]['diff']) < 1e-12
+        chk(diff, shown, f'{a_} - {b_}')
+    for bname, shown in (('BM25', '0.139'), ('dense', '0.153')):
+        diff = mean(base[bname][q]['ndcg10'] for q in qids) - sem_avg
+        assert abs(diff + T_[('semantic', bname)]['diff']) < 1e-12
+        chk(diff, shown, f'{bname} - semantic')
+    chk(T_[('semantic', 'atomic')]['t'], '9.71', 't')
+    assert (T_[('semantic', 'atomic')]['wins'], T_[('semantic', 'atomic')]['losses']) == (157, 34)
+    chk(T_[('semantic', 'naive')]['t'], '13.32', 't')
+    chk(T_[('atomic', 'naive')]['t'], '2.80', 't')
+    chk(T_[('atomic', 'naive')]['p'], '0.006', 'p')
+    chk(T_[('semantic', 'BM25')]['t'], '-9.03', 't')
+    assert (T_[('semantic', 'BM25')]['wins'], T_[('semantic', 'BM25')]['losses']) == (60, 149)
+    chk(T_[('semantic', 'dense')]['t'], '-10.49', 't')
+    check_run_claims(T_, nd, ix)
+    assert all(T_[k]['p_rand'] < 0.01 for k in (('semantic', 'atomic'), ('semantic', 'naive'), ('atomic', 'naive')))
+    df_ = len(qids) - 1
+    assert df_ == 224
+    for k in (('semantic', 'atomic'), ('semantic', 'naive'), ('atomic', 'naive'), ('semantic', 'BM25'), ('semantic', 'dense')):
+        assert abs(2 * stats.t.sf(abs(T_[k]['t']), df_) - T_[k]['p']) < 1e-9, k   # stored p agrees with stored t
+    # learning curves of seed 0
+    shown_c = {'atomic': [('0.038', '0.083'), ('0.084', '0.409'), ('0.103', '0.558')],
+               'semantic': [('0.105', '0.037'), ('0.200', '0.226'), ('0.233', '0.391')]}
+    for scheme, rows in shown_c.items():
+        curve = J['curves'][scheme]
+        assert [c_[0] for c_ in curve] == [4, 8, dsi.CONFIG['epochs']]
+        assert curve[-1][1] == nd[(scheme, 0)] and curve[-1][2] == ix[(scheme, 0)]
+        for (e, a, b), (sa, sb) in zip(curve, rows):
+            chk(a, sa, f'{scheme} nDCG@10 at epoch {e}')
+            chk(b, sb, f'{scheme} indexing at epoch {e}')
+    la = PS[('atomic', 0)]['losses']
+    chk(la[0], '7.29', 'atomic loss, first epoch')
+    chk(la[-1], '4.84', 'atomic loss, last epoch')
+    chk(math.log(1400), '7.24', 'ln 1400')
+    show('5. Decoding checks, from the JSON')
+    dec = J['decoding']
+    expect = {'semantic': {'same_set': 179, 'same_top1': 225, 'missed_total': 68, 'pops_median': 24, 'pops_max': 46,
+                           'invalid': 132, 'total': 2250, 'invalid_top1': 2},
+              'naive': {'same_set': 132, 'same_top1': 211, 'missed_total': 200, 'pops_median': 24, 'pops_max': 34,
+                        'invalid': 11, 'total': 2250, 'invalid_top1': 0}}
+    for scheme, e in expect.items():
+        for k, v in e.items():
+            assert dec[scheme][k] == v, (scheme, k, dec[scheme][k], v)
+        assert dec[scheme]['total'] == 10 * len(qids)
+    for v in ('179', '68', '211', '132', '200', '46', '34', '2,250', '11'):
+        chk.text(v)
+    NOT_RECOMPUTED.append('decoding checks (beam against best-first, unconstrained outputs): stored counts')
+    show('6. Adding documents, from the JSON')
+    D0, D1 = dsi.split_new()
+    assert len(D0) == 1300 and len(D1) == 100
+    forget = J['forgetting']
+    assert forget['examples'] == {'new': 600, 'replay': 600} and 6 * len(D1) == 600
+    for k, (a, b, c_) in {'before': ('0.565', '0.000', '0.092'), 'new-only': ('0.025', '0.190', '0.023'),
+                          'replay': ('0.316', '0.400', '0.075')}.items():
+        chk(forget[k]['idx_D0'], a, f'{k}: indexing accuracy of the old abstracts')
+        chk(forget[k]['idx_D1'], b, f'{k}: indexing accuracy of the new abstracts')
+        chk(forget[k]['ndcg10'], c_, f'{k}: nDCG@10')
+    r_quarter = forget['new-only']['ndcg10'] / forget['before']['ndcg10']
+    r_half = forget['replay']['idx_D0'] / forget['before']['idx_D0']
+    assert 0.2 < r_quarter < 0.3 and 0.5 < r_half < 0.6
+    NOT_RECOMPUTED.append('forgetting test: stored indexing accuracies and nDCG@10')
+    show('7. Query 185, from the JSON')
+    q185 = '185'
+    rel185 = {d: g for d, g in C.qrels[q185].items() if g > 0}
+    trace = J['query185']
+    assert {d: int(g) for d, g in trace['relevant'].items()} == rel185
+    assert trace['sem_ids'] == {d: sem0_s[d] for d in rel185}        # the clustering of seed 0, recomputed in section 2
+    assert trace['runs']['BM25'] == base_runs['BM25'][q185][:10] and trace['runs']['dense'] == base_runs['dense'][q185][:10]
+    for name, run in trace['runs'].items():
+        assert abs(R.ndcg_cran(run, C.qrels[q185], 10) - trace['ndcg'][name]) < 1e-12, name
+    node11 = [d for d, x in sem0_s.items() if x.startswith('11')]
+    node30 = [d for d, x in sem0_s.items() if x.startswith('30')]
+    assert len(node11) == 12 and len(node30) == 4
+    assert sorted(set(node11) & set(rel185), key=int) == ['285', '856', '857', '859', '894', '1008']
+    assert sorted(set(node30) & set(rel185), key=int) == ['766', '858'] and sem0_s['15'].startswith('62')
+    assert all(sem0_s[d].startswith('11') for d in trace['runs']['semantic'])
+    assert trace['outside'] == {'766': None, '858': None, '15': None}     # not in the semantic beam of 20
+    assert C.bm25(C.queries[q185])[2] == '766' and C.bm25(C.queries[q185])[4] == '858'
+    chk(R.ndcg_cran(trace['runs']['BM25'], C.qrels[q185], 10), '0.807', 'BM25 nDCG@10 for query 185')
+    for name, shown in (('semantic', '0.586'), ('atomic', '0.256'), ('naive', '0.132')):
+        chk(R.ndcg_cran(trace['runs'][name], C.qrels[q185], 10), shown, f'{name} nDCG@10 for query 185 (seed 0)')
+    shown_p = ['0.341', '0.141', '0.069', '0.064', '0.060', '0.055', '0.048', '0.041', '0.035', '0.031']
+    assert trace['runs']['semantic'] == ['856', '658', '285', '859', '857', '627', '1008', '894', '864', '390']
+    assert all(float(a) > float(b) for a, b in zip(shown_p, shown_p[1:]))
+    for d, shown in zip(trace['runs']['semantic'], shown_p):
+        chk.text(f'| {d} | {sem0_s[d]} | {shown} |')       # identifier recomputed; probability as text only
+    NOT_RECOMPUTED.append('query 185: the ten probabilities of the semantic model (the JSON keeps the ranking, not the scores)')
+    grades = {'856': 3, '285': 4, '859': 2, '857': 2, '1008': 3, '894': 4}
+    assert {d: C.qrels[q185][d] for d in grades} == grades and all(C.qrels[q185].get(d, 0) == 0 for d in ('658', '627', '864', '390'))
+    # section 8 (worked problems) runs unchanged on trace, node11 and rel185; it is executed from this file's own text
+    _src = Path(__file__).read_text(encoding='utf-8')
+    _a = _src.index('\n# ---- 8. Worked problems') + 1                # the section's own header line, at column 0
+    _b = _src.index("print(f'\\n(total {time.perf_counter() - T0:.0f} s)')", _a)
+    exec(compile(_src[_a:_b], __file__ + ' [section 8]', 'exec'))
+    print('\n--from-json: not recomputed from the JSON (stored values or page text only):')
+    for x in NOT_RECOMPUTED:
+        print('   -', x)
+    print(f'\n(total {time.perf_counter() - T0:.0f} s; data/{SLUG}.json not written)')
+    chk.done(SLUG)
+    sys.exit(0)
+
+
 # ---- 4. Trained runs -------------------------------------------------------------------------------------
 def load_ckpt(scheme, variant, seed, epoch):
     import torch
@@ -311,6 +495,9 @@ if SEEDS == [0, 1, 2] and SCHEMES == ('atomic', 'naive', 'semantic'):
     chk(T_[('semantic', 'dense')]['t'], '-10.49', 't')
     assert 2 * summary['atomic']['ndcg10'][0] < summary['semantic']['ndcg10'][0] * 1.05 and \
         summary['semantic']['ndcg10'][0] > 2.5 * summary['naive']['ndcg10'][0]
+    # untested until the runs are retrained (the cached runs were gone when this call was added)
+    check_run_claims(T_, {k: mean(res[k]['met'][q]['ndcg10'] for q in qids) for k in res},
+                     {k: res[k]['indexing'] for k in res})
 
 # learning curves from the checkpoints of seed 0
 curves = {}
