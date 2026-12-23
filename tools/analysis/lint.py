@@ -307,7 +307,7 @@ def check_terms(page, raw, ctx):
     ctx['term_counts'][page['slug']] = page_counts
 
 
-OPENING_LIMIT = 130   # words in the first body paragraph (style guide: the first paragraph states what the page establishes)
+OPENING_LIMIT = 150   # words in the first body paragraph (style guide: the first paragraph states what the page establishes)
 _OPENING_SKIP = re.compile(r'^\s*(?:#{1,6}\s|\{\{\s*(?:figure|video|demo|artifact)\b|\||(?:[-*+]|\d+[.)])\s|<!--)')
 _MATH_SPAN = re.compile(r'\$\$.+?\$\$|(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$', re.S)
 _WORD = re.compile(r"[^\W_](?:[\w'’.,-]*[^\W_])?")

@@ -465,16 +465,16 @@ class OpeningLength(unittest.TestCase):
         self.assertEqual(lint.opening_words('See [[standard-error|the standard error]] and [this note](https://x.org/a-b).'), 7)
         self.assertEqual(lint.opening_words("It costs 1,000 words; don't count -- dashes."), 7)
 
-    def test_check_flags_over_130_words_only(self):
+    def test_check_flags_over_150_words_only(self):
         def run(n_words, maths=0):
             body = '# Title\n\n' + ' '.join(['word'] * n_words + ['$x^2 + y^2$'] * maths) + '\n'
             raw = {'body': body, 'line_offset': 4}
             return list(lint.check_opening({}, raw, {}))
-        self.assertEqual(run(130), [])
-        self.assertEqual(run(120, maths=10), [])           # ten formulas are ten words, not forty
-        found = run(125, maths=6)
+        self.assertEqual(run(150), [])
+        self.assertEqual(run(140, maths=10), [])           # ten formulas are ten words, not forty
+        found = run(145, maths=6)
         self.assertEqual([(r, s, line) for r, s, line, _ in found], [('opening-length', 'warn', 7)])
-        self.assertIn('131 words', found[0][3])
+        self.assertIn('151 words', found[0][3])
 
 
 if __name__ == '__main__':

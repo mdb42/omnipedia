@@ -115,7 +115,7 @@ captions, `$` that the server will not read as math, stray `[[`, text swallowed 
 HTML, plain Markdown links to site pages).
 
 `opening-length` (warn) flags a page whose first body paragraph, the first that is not a heading, figure,
-video, demo, table, list or code block, is over 130 words, each `$...$` or `$$...$$` span counting as one
+video, demo, table, list or code block, is over 150 words, each `$...$` or `$$...$$` span counting as one
 word (style guide: the first paragraph states what the page establishes). Most pages predate the rule, so
 it reports counts and fails nothing.
 

@@ -1,6 +1,6 @@
 # Library style guide
 
-Every library page opens with a summary of what it covers. Its first paragraph, of about 120
+Every library page opens with a summary of what it covers. Its first paragraph, of about 150
 words, states what the page establishes, with its conditions and its main limits. Every section can
 be read alone. Every claim stands at the strength of its evidence, with its source located, and
 anything the site adds is labeled as the site's. Every number is located in a source or computed
@@ -78,7 +78,7 @@ Every page opens the same way, because the opening is often the only part that i
 | Part | Job | Limit |
 |---|---|---|
 | Summary (front matter) | What the page covers, in page order | 110 words for an article, 80 for other pages |
-| First paragraph (results) | What the page establishes, with conditions and main limits; shown on the Results tab | About 120 words; lint flags over 130 |
+| First paragraph (results) | What the page establishes, with conditions and main limits; shown on the Results tab | About 150 words, a guide rather than a hard limit; lint flags over 150 |
 
 Articles continue with three short paragraphs (see "Articles"). Collection pages replace the first
 paragraph with a scope paragraph (see "Collection pages") and have no Results tab.
@@ -89,9 +89,10 @@ paragraph with a scope paragraph (see "Collection pages") and have no Results ta
   a warning)
 - **Results first.** The first paragraph states what the page establishes: the theorems with their
   hypotheses, the numbers with their conditions, a source's main findings with its models and
-  scale. It states results and does not announce them ("as we will see"). Aim for about 120 words.
-  Lint flags a first paragraph over 130, counting each math span as one word. Nothing is cut to
-  make room: the example moves to the second paragraph. An opening that cannot hold the main
+  scale. It states results and does not announce them ("as we will see"). Aim for about 150 words.
+  Lint flags a first paragraph over 150, counting each math span as one word; the flag is a
+  warning, and the meaning comes first: a condition is never cut to fit (owner, 2026-12-23).
+  Nothing else is cut to make room either: the example moves to the second paragraph. An opening that cannot hold the main
   results within the limit is a sign that the page should be split. (lint: `opening-length`)
 - **Limits in the opening.** The results paragraph ends with the main limits on what it states:
   what a source did not test, the cases where a method fails, the assumption a result leans on.
@@ -693,7 +694,7 @@ The table lists every lint and script check named above, with its status.
 
 | Check | Status | Flags |
 |---|---|---|
-| `opening-length` | Exists | A first paragraph over 130 words, with each math span counted as one word |
+| `opening-length` | Exists | A first paragraph over 150 words, with each math span counted as one word |
 | Term groups (`tools/analysis/lint_terms.json`) | Exists | Spellings and house forms |
 | Sentence inventory (`tools.analysis inventory`) | Exists | Long-sentence share, mean length, short-sentence share, word count |
 | Page scripts (`tools/experiments/`, `tools/figures/`) | Exists | A headline number that fails its script's assert; a figure that does not regenerate |
