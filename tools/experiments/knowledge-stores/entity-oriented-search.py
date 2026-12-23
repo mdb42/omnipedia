@@ -14,7 +14,8 @@ entity names, attributes and related entity names that FSDM and BM25F-CA used ar
 Method
   Analysis: almost the site's own (app/search.py): lowercase alphanumeric tokens, accents folded, its 33
   stop words removed, Porter stems (app/porter.py, loaded from its file); unlike the site, no possessive
-  stripping and no Greek-letter names. Field lengths count analyzed terms.
+  stripping, no Greek-letter names, no ASCII spelling of letters such as ß, æ and ø (the site's _LETTERS), and
+  words of one or two letters are stemmed (the site leaves them unstemmed). Field lengths count analyzed terms.
   One streaming pass over the corpus keeps, for every stem that occurs in any query, its postings with the
   frequency in each field, plus every entity's two field lengths; scoring then needs nothing else.
   Rankers (all over all 4.6 million entities, top 1,000 kept):
@@ -448,6 +449,19 @@ def check_page(res):
     chk(se, '0.00604')
     chk(0.0188 / 0.00604, '3.11')
     assert 6 < t['sd'] / t['mean_diff'] < 7
+    # fix round: prose copies of table cells, the Bonferroni threshold, the gap to BEIR's BM25, the title-only claim
+    bc = res['by_category']
+    for name, c, s in (('bm25f', 'SemSearch_ES', '0.620'), ('bm25', 'SemSearch_ES', '0.550'),
+                       ('bm25f', 'INEX_LD', '0.342'), ('bm25', 'INEX_LD', '0.316'),
+                       ('bm25f', 'ListSearch', '0.270'), ('bm25', 'ListSearch', '0.290'),
+                       ('bm25f', 'QALD2', '0.213'), ('bm25', 'QALD2', '0.202'),
+                       ('title-only', 'ListSearch', '0.199'), ('title-only', 'QALD2', '0.155')):
+        chk(bc[name][c], s)
+    chk(Fr(5, 100) / 4, '0.0125')
+    assert ct['SemSearch_ES']['p_randomization'] < 0.0125
+    assert all(ct[c]['p_randomization'] > 0.0125 for c in ('INEX_LD', 'ListSearch', 'QALD2'))
+    chk(Fr(repr(res['test']['bm25-default'])) - Fr('0.313'), '0.011')    # 0.313: BEIR Table 2, typed in
+    assert bc['title-only']['SemSearch_ES'] > max(bc['bm25']['SemSearch_ES'], bc['bm25-default']['SemSearch_ES'])
     assert not missing, missing
     log('page checks passed')
 
