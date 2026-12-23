@@ -524,6 +524,7 @@
     "mechanistic-interpretability-variables-and-interpretable-bases": {"uid": "b5da9295-68d9-475c-b585-4c73222f3a8b"},
     "mem0-scalable-long-term-memory": {"uid": "c143870b-5b92-4cc6-8a75-cc566538dc8a"},
     "memgpt-towards-llms-as-operating-systems": {"uid": "c37609a8-d0b0-4ed9-a608-651797a12988"},
+    "memory-for-language-model-agents": {"uid": "5fd98a7d-1eeb-44b7-8320-62dc04c26501"},
     "mitigating-the-risk-of-prompt-injections-in-browser-use": {"uid": "57035352-8156-47e2-b39f-4a1da2a22080"},
     "model-based-clustering": {"uid": "a04c9893-1899-459c-a0ab-95c7b91f4b53"},
     "model-deprecation-update-for-claude-opus-3": {"uid": "adc41047-6fc5-48d4-8d7c-058e5df14b58"},

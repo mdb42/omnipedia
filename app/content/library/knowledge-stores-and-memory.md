@@ -65,7 +65,7 @@ A language model's parameters can hold a collection, and then indexing a documen
 
 ## Memory written by agents
 
-- [[memory-for-language-model-agents|Memory for Language-Model Agents]] (planned): what an agent writes to memory, when it retrieves, and how recency and importance enter a retrieval score.
+- [[memory-for-language-model-agents|Memory for Language-Model Agents]]: an agent's memory treated as retrieval over its own past: what is written and by whom, relevance, recency and importance in one score, exponential against power-law decay with ACT-R, spreading activation by personalized PageRank, supersession and consolidation, memory about memory, evaluation and risks, with proofs that one-access exponential and power-law recency rank alike and that min-max scaling lets a third memory reverse two others. On LongMemEval_S (470 questions, dates assigned by the benchmark), in an experiment registered before it ran: BM25 found more evidence than keyword matching (recall at 5: 0.925 against 0.846); recency left recall unchanged but, with one access per session, put the newer of two conflicting facts first more often (0.735 against 0.569 with BM25); personalized PageRank added about 0.01, most on multi-session questions; and a 4B model searching with tools saw more evidence than one BM25 search but named too few sessions (recall at 5: 0.767).
 
 ## Reading notes on knowledge stores and agent memory
 
