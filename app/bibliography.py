@@ -572,7 +572,10 @@ def _title_container(rest, rec):
         before = rest[:it.start()].strip()
         # "Title. In J. F. Miller (Ed.), *Book*": the title stops at "In". A hyphen after "In" makes it
         # part of a word, so a title beginning "In-context ..." is not read as an "In" clause.
-        in_clause = re.search(r'(?:^|[.,?!]\s+)(?:Published in|In)\b(?!-)[^*]*$', before)
+        # An "In" that opens the text is the title's own first word when a later clause follows
+        # ("In a few words: Comparing ... In *Proceedings*"); it is the clause only when no other is found.
+        in_clause = (re.search(r'[.,?!]\s+(?:Published in|In)\b(?!-)[^*]*$', before)
+                     or re.search(r'^(?:Published in|In)\b(?!-)[^*]*$', before))
         is_in = bool(in_clause)
         rec['title'] = re.split(r'\.\s+arXiv\b', before[:in_clause.start()] if in_clause else before)[0].strip(' .,')
         rec['container'] = it.group(1).strip()

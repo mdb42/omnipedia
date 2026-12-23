@@ -402,6 +402,10 @@
       "reason": "Cited only by the Text Clustering page until its revision of December 2026, which dropped it: nothing on the site cited it and no copy could be consulted.",
       "date": "2026-12-21"
     },
+    "anon-nd-reading-list-unit-each-article-cites": {
+      "reason": "Not a work: the Queries and Conversations page's note above its reading list (\"A reading list for the unit; each article cites its own sources.\") was parsed as a reference. The note was reworded in the page's revision of December 2026.",
+      "date": "2026-12-23"
+    },
     "cho-2003-effective-page-refresh-policies-web-crawlers": {
       "reason": "Cited only by the Crawl Freshness page until its revision of December 2026, which dropped it: its claims there were re-sourced to the papers the page's writer and reviewer read.",
       "date": "2026-12-21"

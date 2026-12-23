@@ -17,7 +17,7 @@ seeds MODEL_SEEDS = 0-4) and a direct rewrite with two hand-written examples (pr
 Its outputs are stored in data/ (gzipped JSON keyed by the SHA-256 of the prompt), so the evaluation replays them
 without the model; `--rewrite` regenerates missing ones (1,142 prompts took about 25 minutes on a loaded CPU).
 Per-rewrite measures are cached in <temp>/conv-rewrite-cache/results/ (keyed by the texts); MiniLM vectors in the
-dense unit's cache. A full run takes about 15 minutes from a cold cache and about 6 with warm caches.
+cache of tools/experiments/dense/encode.py. A full run takes about 15 minutes from a cold cache and about 6 with warm caches.
 
 Environment: C:/Users/mdelb/AppData/Local/Temp/rag-venv/Scripts/python.exe (Python 3.11: NumPy, NLTK,
 ir_datasets, torch, transformers, sentence-transformers), or the repository's .venv. Run from this folder:
@@ -796,11 +796,11 @@ def extras(per_seed, table, store):
         chk(conc, sc, retr); chk(disc, sd, retr); chk(Fraction(conc - disc, 36), st, retr + ' tau')
     assert table['oracle']['bleu'][0] < table['referent']['bleu'][0]
     qrow = {q: i for i, q in enumerate(DENSE['query_ids'])}
-    unit = []
+    stored = []
     for q in QIDS:
         order = np.argsort(-(DENSE['docs'] @ DENSE['queries'][qrow[q]]), kind='stable')
-        unit.append(R.ndcg_cran([DOC_IDS[i] for i in order[:1000]], C.qrels[q], 10))
-    chk(math.fsum(unit) / 225, '0.382', 'dense with the unit query vectors')
+        stored.append(R.ndcg_cran([DOC_IDS[i] for i in order[:1000]], C.qrels[q], 10))
+    chk(math.fsum(stored) / 225, '0.382', 'dense with the stored query vectors of Dense Passage Retrieval')
 
     show('11. Worked problem 1: weight on the follow-up')
     c = conversation('185', 0)
@@ -854,7 +854,123 @@ def extras(per_seed, table, store):
     for v in ('0.155', '0.235', '0.282', '0.256', '0.361'):      # Voskarides et al. (2020), Table 7, as cited
         chk.text(v, 'Voskarides et al. Table 7')
     chk(31538 + 3418 + 5571, '40,527', 'CANARD splits')
+    tests(per_seed)
     chk.done(SLUG)
+
+
+def holm(ps):
+    """Holm's step-down adjusted p-values, in the order given: sort ascending, multiply the i-th smallest
+    (from 0) by m - i, take the running maximum, cap at 1."""
+    m = len(ps)
+    order = sorted(range(m), key=lambda i: ps[i])
+    adj, run = [0.0] * m, 0.0
+    for k, i in enumerate(order):
+        run = max(run, min(1.0, (m - k) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+def pshown(p):
+    """A p-value as the page writes it: 'p < 0.001' below 0.001, else two significant figures half up."""
+    if p < 0.001:
+        return 'p < 0.001'
+    places = 2 if p >= 0.1 else 3
+    return 'p = ' + R.half_up(p, places)
+
+
+def tests(per_seed):
+    """Paired tests behind the page's comparisons (added in the fix round; output lines appended only).
+    Pairing is over the 225 queries: R.paired_boot (95% bootstrap interval of the mean difference) and
+    R.randtest (two-sided sign-flip test, 20,000 flips). Holm's correction is applied within each family."""
+    show('14. Paired tests and Holm families')
+
+    def v(s, m, retr):
+        return [per_seed[s][1][m][retr][q][0] for q in QIDS]
+
+    def test(s, a, b, retr):
+        d, lo, hi, _ = R.paired_boot(v(s, a, retr), v(s, b, retr))
+        return d, lo, hi, R.randtest(v(s, a, retr), v(s, b, retr))
+
+    # family 1: the seven comparisons at seed 0 that the page reports (b minus a)
+    fam1 = [('first', 'gold', 'bm25'), ('first', 'gold', 'dense'), ('oracle', 'gold', 'bm25'), ('raw', 'rule', 'bm25'),
+            ('raw', 'rewrite', 'bm25'), ('raw', 'all', 'bm25'), ('all', 'all2', 'bm25')]
+    r1 = [test(0, a, b, retr) for a, b, retr in fam1]
+    a1 = holm([r[3] for r in r1])
+    for (a, b, retr), (d, lo, hi, p), ap in zip(fam1, r1, a1):
+        print(f'   seed 0 {b:8s} - {a:8s} {retr:5s} {d:+.4f} [{lo:+.4f}, {hi:+.4f}] p {p:.5f} Holm {ap:.5f}')
+    want = {('first', 'gold', 'bm25'): ('p < 0.001', 'p < 0.001'), ('first', 'gold', 'dense'): ('p = 0.003', 'p = 0.011'),
+            ('oracle', 'gold', 'bm25'): ('p = 0.32', 'p = 0.64'), ('raw', 'rule', 'bm25'): ('p < 0.001', 'p = 0.002'),
+            ('raw', 'rewrite', 'bm25'): ('p = 0.015', 'p = 0.044'), ('raw', 'all', 'bm25'): ('p = 0.66', 'p = 0.66'),
+            ('all', 'all2', 'bm25'): ('p < 0.001', 'p < 0.001')}
+    for key, (d, lo, hi, p), ap in zip(fam1, r1, a1):
+        raw_s, adj_s = want[key]
+        assert pshown(p) == raw_s, (key, p)
+        assert pshown(ap) == adj_s, (key, ap)
+        chk.text(raw_s, f'{key} p')
+        chk.text('Holm-adjusted ' + adj_s, f'{key} Holm')
+    assert sum(ap < 0.05 for ap in a1) == 5      # all but labels-gold and all-raw survive Holm at 0.05
+    chk(r1[5][0], '0.006', 'all - raw at seed 0')
+    allabove = [s for s in SEEDS if mean_of(per_seed[s][1]['all'], 'bm25', 0) > mean_of(per_seed[s][1]['raw'], 'bm25', 0)]
+    assert len(allabove) == 3 and 0 in allabove, allabove
+    d, lo, hi, _ = r1[6]
+    chk(d, '0.031', 'all twice - all, seed 0'); assert interval(lo, hi) == '[+0.020, +0.043]'; chk.text(interval(lo, hi))
+
+    # family 2: the model referent, seeds 0-4: first turn against the referent, and the referent against the follow-up
+    fam2 = [(s, 'referent', 'first') for s in MODEL_SEEDS] + [(s, 'raw', 'referent') for s in MODEL_SEEDS]
+    r2 = [test(s, a, b, 'bm25') for s, a, b in fam2]
+    a2 = holm([r[3] for r in r2])
+    for (s, a, b), (d, lo, hi, p), ap in zip(fam2, r2, a2):
+        print(f'   seed {s} {b:8s} - {a:8s} bm25  {d:+.4f} [{lo:+.4f}, {hi:+.4f}] p {p:.5f} Holm {ap:.5f}')
+    assert max(r[3] for r in r2[:5]) < 0.01 and max(a2[:5]) < 0.05 and all(r[0] > 0 for r in r2[:5])
+    assert max(a2[:5]) < 0.01                    # first turn ahead at every seed, also after Holm over the ten
+    chk(r2[5][0], '0.035', 'referent - raw seed 0'); assert pshown(r2[5][3]) == 'p < 0.001'
+    chk(a2[5], '0.001', 'referent - raw seed 0 Holm'); chk.text('Holm-adjusted p = 0.001')
+    chk(r2[8][0], '0.018', 'referent - raw seed 3'); chk(r2[8][3], '0.077', 'referent - raw seed 3 p')
+    chk(a2[8], '0.077', 'referent - raw seed 3 Holm')
+    assert sum(ap < 0.05 for ap in a2[5:]) == 4
+
+    # family 3: each query averaged over the 30 seeds, all history minus the follow-up, BM25 and dense
+    def avg(m, retr):
+        return [math.fsum(per_seed[s][1][m][retr][q][0] for s in SEEDS) / len(SEEDS) for q in QIDS]
+    r3 = []
+    for retr in ('bm25', 'dense'):
+        x, y = avg('raw', retr), avg('all', retr)
+        d, lo, hi, _ = R.paired_boot(x, y)
+        r3.append((d, lo, hi, R.randtest(x, y)))
+    a3 = holm([r[3] for r in r3])
+    for retr, (d, lo, hi, p), ap in zip(('bm25', 'dense'), r3, a3):
+        print(f'   seed-averaged all - raw {retr:5s} {d:+.4f} [{lo:+.5f}, {hi:+.5f}] p {p:.5f} Holm {ap:.5f}')
+    chk(-r3[0][0], '0.022', 'seed-averaged all below raw, BM25'); chk(-r3[1][0], '0.037', 'same, dense')
+    chk.text(f'[{signed(r3[0][1])}, {signed(r3[0][2], 4)}]', 'seed-averaged BM25 interval')
+    assert f'[{signed(r3[0][1])}, {signed(r3[0][2], 4)}]' == '[−0.042, −0.0005]'
+    chk(r3[0][3], '0.040', 'seed-averaged BM25 p'); assert r3[1][3] < 0.01, r3[1][3]; chk.text('(p < 0.01)', 'seed-averaged dense p, robust to Monte Carlo error')
+    chk(a3[0], '0.040', 'Holm BM25'); chk(a3[1], '0.015', 'Holm dense')
+    assert max(a3) < 0.05
+
+    # family 4 (descriptive): all history against the follow-up within each seed, 30 tests per retriever
+    for retr, n_raw, n_holm in (('bm25', '9', '1'), ('dense', '14', '1')):
+        ps, below = [], []
+        for s in SEEDS:
+            x, y = v(s, 'raw', retr), v(s, 'all', retr)
+            ps.append(R.randtest(x, y))
+            below.append(math.fsum(y) < math.fsum(x))
+        adj = holm(ps)
+        sig = sum(p < 0.05 for p in ps)
+        assert sig == sum(p < 0.05 and b for p, b in zip(ps, below))       # every significant seed is a loss
+        nh = sum(p < 0.05 for p in adj)
+        print(f'   per seed, all vs raw, {retr}: p < 0.05 in {sig} of 30, after Holm over 30 in {nh}')
+        chk(sig, n_raw, f'{retr} seeds below'); chk(nh, n_holm, f'{retr} seeds below after Holm')
+
+    # the previous turn below all history in every seed, under both retrievers ("worse still")
+    for retr in ('bm25', 'dense'):
+        assert all(mean_of(per_seed[s][1]['prev'], retr, 0) < mean_of(per_seed[s][1]['all'], retr, 0) for s in SEEDS)
+    print('   previous turn below all history in 30 of 30 seeds under both retrievers')
+
+    # Problem 4: the model's direct rewrite of query 185 ranks the same top ten as the gold rewrite, not the same list
+    rw = per_seed[0][0]['rewrite']['185']
+    assert stems(rw) == ['what', 'experiment', 'studi', 'panel', 'flutter'], stems(rw)
+    assert bm25_rank(rw)[:10] == bm25_rank(RAW['185'])[:10] and bm25_rank(rw) != bm25_rank(RAW['185'])
+    print('   query 185: the direct rewrite ranks the same top ten as the gold rewrite; the full rankings differ')
 
 
 if __name__ == '__main__':
