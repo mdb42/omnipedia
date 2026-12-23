@@ -15,7 +15,7 @@ What it does
        mw        commonness + average WLM relatedness to the entities of the page's unambiguous mentions
                  (Milne and Witten's context), equal weights as in Milne and Witten (2008a)
        glow      the same, with the commonness predictions of all other mentions as context (Ratinov et al.)
-       dense     the unit's pinned bi-encoder: mention-in-context against "title. summary" of every known
+       dense     the pinned bi-encoder of the dense retrieval pages: mention-in-context against "title. summary" of every known
                  page, top 1 (no dictionary; it always links)
        fallback  commonness where the dictionary has candidates; otherwise the dense top 1 if its cosine
                  reaches a threshold tuned on a quarter of the training pages, else NIL
@@ -28,7 +28,7 @@ Medians and interquartile ranges over the 30 splits are exact Fractions (linear 
 numpy.percentile); shown values are rounded half up.
 
 Python: the repository environment (.venv) or C:/Users/<user>/AppData/Local/Temp/rag-venv (needs NumPy and,
-for the dense runs, the unit-1 encoder in tools/experiments/dense/encode.py with sentence-transformers;
+for the dense runs, the pinned encoder in tools/experiments/dense/encode.py with sentence-transformers;
 its vectors are cached in <temp>/dense-retrieval-cache/). Run from anywhere:
 
     python tools/experiments/knowledge-stores/entity-linking.py          # compute, write data/, check page
@@ -579,6 +579,31 @@ def worked_problems():
 
 
 
+def sign_p(a, b):
+    """Exact two-sided sign test p for a wins against b losses (p = 1/2), as an exact Fraction; 1 if a + b = 0."""
+    n = a + b
+    if n == 0:
+        return Fr(1)
+    return min(Fr(1), Fr(2 * sum(math.comb(n, i) for i in range(min(a, b) + 1)), 2 ** n))
+
+
+def sign_tests(runs):
+    """Per split: the context's corrected (fixed) against spoiled (broke) mentions, tested against commonness."""
+    out = {}
+    for meth in ('mw', 'glow'):
+        rows = []
+        for r in runs:
+            a, b = r['flips'].get(f'{meth}_fixed', 0), r['flips'].get(f'{meth}_broke', 0)
+            rows.append((r['seed'], a, b, sign_p(a, b)))
+        sig = [x for x in rows if x[3] < Fr(1, 20)]
+        out[meth] = {'rows': rows, 'significant': len(sig),
+                     'significant_all_positive': all(a > b for _, a, b, _ in sig),
+                     'max_changed_significant': max((a + b for _, a, b, _ in sig), default=0),
+                     'could_reach': sum(1 for _, a, b, _ in rows if sign_p(a + b, 0) < Fr(1, 20)),
+                     'median_p': quantile([x[3] for x in rows], Fr(1, 2))}
+    return out
+
+
 def check_page(stats, agg, ex, pr):
     """Every number the page shows, recomputed and found on the page."""
     if not PAGE.exists():
@@ -721,6 +746,12 @@ def check_page(stats, agg, ex, pr):
     chk(r1, '1.2')
     chk(r2, '2.0')
     assert w1 > w2 and r1 < r2
+    # per-split exact two-sided sign test on the mentions whose outcome the context changed (ties excluded)
+    st = sign_tests(RUNS)
+    assert st['mw']['significant'] == 5 and st['glow']['significant'] == 4, st
+    assert st['mw']['could_reach'] == 8 and st['mw']['significant_all_positive'], st
+    assert st['mw']['max_changed_significant'] == 9, st
+    chk(st['mw']['median_p'], '0.56')
     assert not missing, missing
     log('page checks passed')
 
@@ -781,6 +812,14 @@ elif __name__ == '__main__':
             print(method, d)
     print(json.dumps(dump(example), indent=1))
     print(json.dumps(dump(problems), indent=1))
+    for meth, d in sign_tests(runs).items():
+        print(f'sign test {meth}: seed fixed broke p')
+        for seed, a, b, p in d['rows']:
+            print(f'  {seed:2d} {a:2d} {b:2d} {float(p):.7f}')
+        print(f"sign test {meth}: p < 0.05 on {d['significant']} of {len(d['rows'])} splits "
+              f"(all favor the context: {d['significant_all_positive']}); could reach p < 0.05: {d['could_reach']}; "
+              f"largest changed count among them: {d['max_changed_significant']}; median p "
+              f"{float(d['median_p']):.4f} ({half_up(d['median_p'], 2)})")
     check_page(stats, agg, example, problems)
     log('done')
 
