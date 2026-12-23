@@ -1,4 +1,5 @@
-"""Every number of the library article deciding-whether-to-retrieve (unit Queries and Conversations).
+"""Every number of the library article deciding-whether-to-retrieve (collection Information Retrieval,
+part Queries and Conversations).
 
 Needs only the standard library (any Python 3.11+); reads the result files that
 deciding_whether_to_retrieve_run.py wrote to data/ (dwtr-sample.json, dwtr-0.5B.json, dwtr-1.5B.json), so it
@@ -34,6 +35,9 @@ What it computes
    minus the test utility of the better fixed policy (always or never) chosen on the development split.
    Also Mallen et al.'s per-relation popularity thresholds.
 5. The worked examples and worked problems.
+6. Paired tests (appended output): a paired test of two areas from placement values (DeLong's method) for the AUROC of the smallest token probability against the
+   mean log-probability; a paired bootstrap over questions (1,000 resamples, seed 20261223) for the differences
+   between ranking curves; and the Nadeau-Bengio corrected resampled t-test over the 30 splits for fitted gates.
 """
 import json
 import math
@@ -53,6 +57,7 @@ SPLITS = range(1, 31)
 
 page = PAGE.read_text(encoding='utf-8') if PAGE.exists() else ''
 missing = []
+CHECKED = [0]
 
 
 def half_up(x, places):
@@ -78,6 +83,7 @@ def chk(value, shown):
             print(msg)
         else:
             raise AssertionError(msg)
+    CHECKED[0] += 1
     if shown not in page:
         missing.append(shown)
 
@@ -353,8 +359,12 @@ def main():
         res[size] = model_results(R['rows'], n)
         show(size, res[size])
         print('  seconds', R['meta']['seconds'])
+    ext = extra(runs, res) if len(runs) == len(SIZES) else None
     if page:
         checks(s, runs, res)
+        if ext is not None:
+            checks_extra(runs, res, ext)
+        print('checked values:', CHECKED[0])
         if missing:
             print('\nnot on page:', missing)
             if not DRAFT:
@@ -565,6 +575,299 @@ def checks(s, runs, res):
     post = -cr + (max(h_hi - cx, 0) + max(h_lo - cx, 0)) / 2
     chk(post, '0.11'), chk(post - max(g4 - cr - cx, 0), '0.06')
     chk(-0 + (max(h_hi - cx, 0) + max(h_lo - cx, 0)) / 2, '0.14'), chk(g4 - cx, '0.08')
+
+
+
+# ---------------------------------------------------------------- paired tests (fix round, 2026-12-23)
+
+def delong(rows, ga, gb):
+    """DeLong's paired test of AUROC(ga) - AUROC(gb) for right versus wrong closed-book answers."""
+    pos = [r for r in rows if r['c0']]
+    neg = [r for r in rows if not r['c0']]
+    out = []
+    for g in (ga, gb):
+        X = [-score(g, r) for r in pos]
+        Y = [-score(g, r) for r in neg]
+        psi = lambda a, b: 1.0 if a > b else (0.5 if a == b else 0.0)
+        v10 = [sum(psi(x, y) for y in Y) / len(Y) for x in X]
+        v01 = [sum(psi(x, y) for x in X) / len(X) for y in Y]
+        out.append((sum(v10) / len(v10), v10, v01))
+    (a, v10a, v01a), (b, v10b, v01b) = out
+
+    def cov(u, v):
+        mu, mv = sum(u) / len(u), sum(v) / len(v)
+        return sum((x - mu) * (y - mv) for x, y in zip(u, v)) / (len(u) - 1)
+    var = ((cov(v10a, v10a) + cov(v10b, v10b) - 2 * cov(v10a, v10b)) / len(v10a)
+           + (cov(v01a, v01a) + cov(v01b, v01b) - 2 * cov(v01a, v01b)) / len(v01a))
+    z = (a - b) / math.sqrt(var)
+    return a, b, z, math.erfc(abs(z) / math.sqrt(2))
+
+
+def tie_groups(rows, name):
+    by = {}
+    for i, r in enumerate(rows):
+        by.setdefault(score(name, r), []).append(i)
+    return [by[s] for s in sorted(by, reverse=True)]
+
+
+def boot_curves(rows, gates, B=1000, seed=20261223):
+    """Paired bootstrap over questions: accuracy at 25/50/75% retrieved for each gate in each resample."""
+    n = len(rows)
+    c0 = [int(r['c0']) for r in rows]
+    d = [delta(r) for r in rows]
+    grp = {g: tie_groups(rows, g) for g in gates}
+    rng = random.Random(seed)
+    out = {g: [] for g in gates}
+    for _ in range(B):
+        cnt = [0] * n
+        for _ in range(n):
+            cnt[rng.randrange(n)] += 1
+        base = sum(c * x for c, x in zip(cnt, c0))
+        for g in gates:
+            pts = []
+            for k in (n // 4, n // 2, 3 * n // 4):
+                acc, left = float(base), k
+                for idx in grp[g]:
+                    if left <= 0:
+                        break
+                    M = sum(cnt[i] for i in idx)
+                    if M == 0:
+                        continue
+                    D = sum(cnt[i] * d[i] for i in idx)
+                    take = min(left, M)
+                    acc += D * take / M
+                    left -= take
+                pts.append(acc / n)
+            out[g].append(pts)
+    return out
+
+
+def betacf(a, b, x):
+    qab, qap, qam = a + b, a + 1, a - 1
+    c, dd = 1.0, 1 - qab * x / qap
+    dd = 1 / dd
+    h = dd
+    for m in range(1, 300):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        dd = 1 / (1 + aa * dd)
+        c = 1 + aa / c
+        h *= dd * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        dd = 1 / (1 + aa * dd)
+        c = 1 + aa / c
+        de = dd * c
+        h *= de
+        if abs(de - 1) < 1e-15:
+            break
+    return h
+
+
+def betai(a, b, x):
+    if x <= 0:
+        return 0.0
+    if x >= 1:
+        return 1.0
+    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1 - x))
+    if x < (a + 1) / (a + b + 2):
+        return bt * betacf(a, b, x) / a
+    return 1 - bt * betacf(b, a, 1 - x) / b
+
+
+def t_two_sided(t, df):
+    return betai(df / 2, 0.5, df / (df + t * t))
+
+
+def nadeau_bengio(diffs, n_train, n_test):
+    """Corrected resampled t-test (Nadeau and Bengio, NIPS 12, 2000, section 3) over J overlapping random splits."""
+    J = len(diffs)
+    x = [float(v) for v in diffs]
+    m = sum(x) / J
+    s2 = sum((v - m) ** 2 for v in x) / (J - 1)
+    if s2 == 0:
+        return m, None, (1.0 if m == 0 else 0.0)
+    t = m / math.sqrt((1 / J + n_test / n_train) * s2)
+    return m, t, t_two_sided(t, J - 1)
+
+
+def split_utils(rows, c):
+    """Per split: test utility of each fitted gate and of the fixed policy (same procedure as experiment())."""
+    out = {g: [] for g in GATES + ['per-relation popularity', 'fixed']}
+    for seed in SPLITS:
+        dev, test = split(rows, seed)
+        fp = fixed_policy(dev, c)
+        out['fixed'].append(util(test, (lambda r: True) if fp == 'always' else (lambda r: False), c)[0])
+        for g in GATES:
+            cut = best_threshold(dev, g, c)
+            out[g].append(util(test, lambda r: cut is not None and score(g, r) >= cut, c)[0])
+        cuts = per_relation_cuts(dev, c)
+        out['per-relation popularity'].append(
+            util(test, lambda r: cuts.get(r['prop']) is not None and score('popularity', r) >= cuts[r['prop']], c)[0])
+    return out
+
+
+REAL = ['min-token', 'confidence', 'MaxIDF', 'top score', 'popularity']
+TABLE_GATES = ['min-token', 'confidence', 'MaxIDF', 'popularity', 'per-relation popularity', 'oracle']
+PAIRS = [('1.5B', Fr(1, 2), 'min-token', 'confidence'), ('1.5B', Fr(1, 2), 'per-relation popularity', 'min-token'),
+         ('0.5B', Fr(3, 10), 'MaxIDF', 'min-token')]
+
+
+def extra(runs, res):
+    print('\n=== paired tests')
+    ext = {'delong': {}, 'boot': {}, 'nb': {}, 'pairs': {}, 'below': {}}
+    for size in SIZES:
+        rows = runs[size]['rows']
+        n = len(rows)
+        a, b, z, p = delong(rows, 'min-token', 'confidence')
+        ext['delong'][size] = (a, b, z, p)
+        print(f'{size} DeLong AUROC min-token {a:.3f} vs confidence {b:.3f}: z = {z:.2f}, p = {p:.1e}')
+        o = res[size]
+        ext['below'][size] = sorted((g, i) for g in GATES for i in range(3) if o['curve'][g][i] < o['random'][i])
+        print(f'{size} curve points below random:', ext['below'][size])
+        bs = boot_curves(rows, REAL)
+        ext['boot'][size] = {}
+        for g in REAL[1:]:
+            iv = []
+            for i in range(3):
+                dif = [x[i] - y[i] for x, y in zip(bs['min-token'], bs[g])]
+                iv.append((quantile(dif, Fr(25, 1000)), quantile(dif, Fr(975, 1000))))
+            ext['boot'][size][g] = iv
+            print(f'{size} bootstrap 95% min-token minus {g:10} at 25/50/75%:',
+                  ['[%.3f, %.3f]' % v for v in iv])
+        m = (3 * n) // 4
+        for c in (Fr(0), Fr(1, 10)):
+            su = split_utils(rows, c)
+            g = 'per-relation popularity'
+            r_ = nadeau_bengio([u - f for u, f in zip(su[g], su['fixed'])], m, n - m)
+            ext['nb'][(size, c, g)] = r_
+            print(f'{size} c={c} NB gain vs fixed {g:24} mean {r_[0]:.4f} p = {r_[2]:.3g}')
+        for c in (Fr(3, 10), Fr(1, 2)):
+            su = split_utils(rows, c)
+            for g in TABLE_GATES:
+                diffs = [u - f for u, f in zip(su[g], su['fixed'])]
+                r_ = nadeau_bengio(diffs, m, n - m)
+                ext['nb'][(size, c, g)] = r_
+                print(f'{size} c={c} NB gain vs fixed {g:24} mean {r_[0]:.4f} p = {r_[2]:.3g}')
+            for sz, cc, ga, gb in PAIRS:
+                if sz == size and cc == c:
+                    diffs = [x - y for x, y in zip(su[ga], su[gb])]
+                    r_ = nadeau_bengio(diffs, m, n - m)
+                    ext['pairs'][(sz, cc, ga, gb)] = r_
+                    print(f'{size} c={c} NB {ga} minus {gb}: mean {r_[0]:.4f} p = {r_[2]:.3g}')
+    # Problem 5: relation composition of confidence groups 3 and 4 (0.5B)
+    rows = runs['0.5B']['rows']
+    n = len(rows)
+    conf_rows = sorted(rows, key=lambda r: (score('confidence', r), r['row']), reverse=True)
+    comp = {}
+    for gi in (2, 3):
+        g_ = conf_rows[gi * n // 5:(gi + 1) * n // 5]
+        comp[gi] = {p_: sum(1 for r in g_ if r['prop'] == p_) for p_ in ('composer', 'director')}
+    ext['comp'] = comp
+    print('0.5B confidence groups 3 and 4, composer and director questions:', comp[2], comp[3])
+    # Holm's step-down adjustment within each family of t-tests the page reports
+    fam_table = [(s_, c_, g) for s_ in SIZES for c_ in (Fr(3, 10), Fr(1, 2)) for g in TABLE_GATES[:-1]]
+    fam_low = [(s_, c_, 'per-relation popularity') for s_ in SIZES for c_ in (Fr(0), Fr(1, 10))]
+    ext['holm'] = {}
+    ext['holm'].update(holm({k: ext['nb'][k][2] for k in fam_table}))
+    ext['holm'].update(holm({k: ext['nb'][k][2] for k in fam_low}))
+    ext['holm_pairs'] = holm({k: v[2] for k, v in ext['pairs'].items()})
+    print(f'Holm over {len(fam_table)} gate-vs-fixed tests (table, oracle excluded):')
+    for k in fam_table:
+        print(f'  {k[0]} c={k[1]} {k[2]:24} p = {ext["nb"][k][2]:.3g}  Holm {ext["holm"][k]:.3g}')
+    print(f'Holm over {len(fam_low)} per-relation low-cost tests:')
+    for k in fam_low:
+        print(f'  {k[0]} c={k[1]} p = {ext["nb"][k][2]:.3g}  Holm {ext["holm"][k]:.3g}')
+    print(f'Holm over {len(ext["pairs"])} gate-vs-gate tests (chosen after looking):')
+    for k, v in ext['pairs'].items():
+        print(f'  {k[0]} c={k[1]} {k[2]} minus {k[3]}: p = {v[2]:.3g}  Holm {ext["holm_pairs"][k]:.3g}')
+    fp = lambda x: '<0.001' if x < 0.001 else half_up(Fr(repr(x)), 3)
+    names = {'min-token': 'Smallest token probability', 'confidence': 'Confidence', 'MaxIDF': 'MaxIDF',
+             'popularity': 'Popularity, one threshold', 'per-relation popularity': 'Popularity, per relation',
+             'oracle': 'Oracle'}
+    print('table of corrected tests (p, Holm):')
+    for g in TABLE_GATES:
+        cells = []
+        for s_ in SIZES:
+            for c_ in (Fr(3, 10), Fr(1, 2)):
+                k = (s_, c_, g)
+                cells.append(fp(ext['nb'][k][2]) if g == 'oracle' else f"{fp(ext['nb'][k][2])} ({fp(ext['holm'][k])})")
+        print('| ' + names[g] + ' | ' + ' | '.join(cells) + ' |')
+    print('bootstrap lower bounds, min-token minus top score, 0.5B:', [f'{float(lo):.6f}' for lo, hi in ext['boot']['0.5B']['top score']])
+    return ext
+
+
+def holm(ps):
+    """Holm's step-down adjusted p-values for a dict of p-values (one family)."""
+    keys = sorted(ps, key=lambda k: ps[k])
+    m = len(keys)
+    out, run = {}, 0.0
+    for i, k in enumerate(keys):
+        run = max(run, min(1.0, (m - i) * ps[k]))
+        out[k] = run
+    return out
+
+
+def checks_extra(runs, res, ext):
+    # Problem 5 composition
+    c = ext['comp']
+    chk(c[2]['composer'], '39'), chk(c[2]['director'], '42'), chk(c[3]['composer'], '16'), chk(c[3]['director'], '25')
+    assert c[2]['composer'] + c[2]['director'] > c[3]['composer'] + c[3]['director']
+    # curve points below random: exactly popularity and top score at 25% (0.5B), top score at 25% (1.5B)
+    assert ext['below']['0.5B'] == [('popularity', 0), ('top score', 0)], ext['below']['0.5B']
+    assert ext['below']['1.5B'] == [('top score', 0)], ext['below']['1.5B']
+    chk(res['1.5B']['curve']['top score'][0], '0.264'), chk(res['1.5B']['random'][0], '0.269')
+    # DeLong: smallest token probability against mean log-probability
+    chk(ext['delong']['0.5B'][2], '4.75'), chk(ext['delong']['1.5B'][2], '6.37')
+    assert all(ext['delong'][s][3] < 1e-5 for s in SIZES)
+    # paired bootstrap of the ranking curves: which intervals exclude zero (lower bound > 0)
+    sep = {s: {g: [lo > 0 for lo, hi in ext['boot'][s][g]] for g in REAL[1:]} for s in SIZES}
+    assert sep['0.5B']['popularity'] == [True] * 3 and sep['1.5B']['popularity'] == [True] * 3
+    assert sep['1.5B']['confidence'] == [True] * 3 and sep['0.5B']['confidence'] == [False, True, False]
+    assert sep['1.5B']['top score'] == [True] * 3
+    assert sep['0.5B']['MaxIDF'] == [False] * 3 and sep['1.5B']['MaxIDF'] == [False] * 3
+    assert all(hi > 0 for s in SIZES for g in REAL[1:] for lo, hi in ext['boot'][s][g])  # none reversed
+    # Nadeau-Bengio p-values of each fitted gate's gain over the fixed policy (table on the page)
+    def fp(x):
+        return '<0.001' if x < 0.001 else half_up(Fr(repr(x)), 3)
+    labels = {'min-token': 'Smallest token probability', 'confidence': 'Confidence', 'MaxIDF': 'MaxIDF',
+              'popularity': 'Popularity, one threshold', 'per-relation popularity': 'Popularity, per relation',
+              'oracle': 'Oracle'}
+    tab = page.split('| Gate, corrected test |')[1].split('\n\n')[0]
+    lines = {ln.split('|')[1].strip(): ln for ln in tab.split('\n') if ln.startswith('| ')}
+    cols = [('0.5B', Fr(3, 10)), ('0.5B', Fr(1, 2)), ('1.5B', Fr(3, 10)), ('1.5B', Fr(1, 2))]
+    for g, label in labels.items():
+        cells = [c_.strip() for c_ in lines[label].split('|')[2:6]]
+        for (s_, c_), cell in zip(cols, cells):
+            CHECKED[0] += 1
+            k = (s_, c_, g)
+            want = fp(ext['nb'][k][2]) if g == 'oracle' else f"{fp(ext['nb'][k][2])} ({fp(ext['holm'][k])})"
+            assert cell == want, (g, s_, c_, cell, want)
+    # pairwise comparisons named in the text
+    chk(ext['pairs'][('1.5B', Fr(1, 2), 'min-token', 'confidence')][2], '0.037')
+    chk(ext['pairs'][('1.5B', Fr(1, 2), 'per-relation popularity', 'min-token')][2], '0.816')
+    chk(ext['pairs'][('0.5B', Fr(3, 10), 'MaxIDF', 'min-token')][2], '0.118')
+    # Holm survivors, as the text states them
+    surv = sorted(k for k, v in ext['holm'].items() if v < 0.05)
+    assert surv == sorted([('1.5B', Fr(3, 10), 'MaxIDF'), ('1.5B', Fr(3, 10), 'min-token'),
+                           ('0.5B', Fr(0), 'per-relation popularity')]), surv
+    assert all(v >= 0.05 for v in ext['holm_pairs'].values())
+    # bootstrap: the 0.5B top-score comparison (lower bound at 75% exactly zero)
+    assert sep['0.5B']['top score'] == [True, False, False]
+    assert ext['boot']['0.5B']['top score'][2][0] == 0
+    # which gains are below 0.05 before correction (oracle aside), as the text lists them
+    sig = {(s_, c_): sorted(g for g in TABLE_GATES[:-1] if ext['nb'][(s_, c_, g)][2] < 0.05) for s_, c_ in cols}
+    assert sig[('0.5B', Fr(3, 10))] == ['MaxIDF'], sig
+    assert sig[('0.5B', Fr(1, 2))] == [], sig
+    assert sig[('1.5B', Fr(3, 10))] == sorted(['min-token', 'confidence', 'MaxIDF', 'per-relation popularity']), sig
+    assert sig[('1.5B', Fr(1, 2))] == sorted(['min-token', 'per-relation popularity']), sig
+    assert all(ext['nb'][(s_, c_, 'oracle')][2] < 0.001 for s_, c_ in cols)
+    # the per-relation thresholds' losses at low cost
+    pr = 'per-relation popularity'
+    assert all(ext['nb'][(s_, c_, pr)][0] < 0 for s_ in SIZES for c_ in (Fr(0), Fr(1, 10)))
+    assert ext['nb'][('0.5B', Fr(0), pr)][2] < 0.001
+    chk(ext['nb'][('0.5B', Fr(1, 10), pr)][2], '0.031')
+    chk(ext['nb'][('1.5B', Fr(0), pr)][2], '0.032')
+    chk(ext['nb'][('1.5B', Fr(1, 10), pr)][2], '0.534')
 
 
 if __name__ == '__main__':
