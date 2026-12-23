@@ -168,6 +168,8 @@ def toks(text):
 
 RESULT = {'prereg_sha256': hashlib.sha256(PREREG.read_bytes()).hexdigest() if PREREG.exists() else None}
 print('prereg sha256', RESULT['prereg_sha256'])
+# the frozen design must be the one registered on 2026-12-23T13:49:41Z
+assert RESULT['prereg_sha256'] == 'bd8ddfb137ba2bb4574e31bd1ccdd72c6cb8f38b70b5399fb6e23ce324c49699', 'prereg/query-intent-and-segmentation.md changed'
 
 # ============================================================================================================
 # E1. Cranfield
