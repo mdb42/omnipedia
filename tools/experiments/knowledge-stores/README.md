@@ -32,6 +32,24 @@ says otherwise, run with the system Python (3.13) from the repository root.
   randomization tests (30 seeds). System Python with NumPy. First run about 30 minutes (one pass over the corpus builds
   a postings cache of the query terms), later runs about 17; `--check` checks the page against
   `data/entity-oriented-search.json`, `--example` recomputes only the running example.
+- `agentmem.py` - (module) LongMemEval_S cleaned (Hugging Face `xiaowu0162/longmemeval-cleaned` @ 98d7416c, MIT;
+  277,383,467 bytes, SHA-256 checked) cached in `<temp>/agent-memory-cache/`. Per-session BM25 terms, exact-match
+  words and capitalized-run entities; the site's MiniLM (`app/dense.py`, model files read from `app/content/.dense/`)
+  over every turn in 254-piece windows; tie-aware Recall@k, MRR and all-in-top-k.
+- `memory-for-language-model-agents.py` - every number of `memory-for-language-model-agents`: exact match, BM25 and
+  dense relevance with exponential and ACT-R (power-law) recency, combined by min-max or rank fusion; personalized
+  PageRank over entity and nearest-neighbour session graphs, with and without fan normalization; RM3 and a second hop;
+  supersession on the knowledge-update questions; 30 seeded 30/70 dev/test splits, sign-flip tests with Holm, and a
+  control rerun on the simulated-user sessions only. The design and hypotheses were registered before any full run:
+  `prereg/memory-for-language-model-agents.md` (SHA-256 4710fdbc...) and, for the small model that searches its own
+  memory, `prereg/memory-for-language-model-agents-q4.md` (68abccb0...); they are kept unchanged. Repository `.venv`
+  with `PYTHONIOENCODING=utf-8`; `--check` checks the page against `data/memory-for-language-model-agents.json` and
+  `data/memory-for-language-model-agents-q4.json`; `--smoke 20` runs 20 questions. The first run takes about 75
+  minutes, almost all of it encoding about 276,000 turn windows on four threads; later runs about 90 seconds; peak
+  memory 2.5 GB. `--q4` runs the agent: qwen3-4b-instruct-2507 through `tools/vllm` (start
+  `python tools/vllm/run.py serve qwen3-4b-instruct-2507 -- --max-model-len 16384 --gpu-memory-utilization 0.88`
+  first) searches and reads each question's sessions, temperature 0; about 50 minutes on the 16 GB card for both arms.
+  Episodes are cached in `<temp>/agent-memory-cache/q4-1-<arm>.jsonl`; a rerun reads the cache and needs no server.
 - `dsi.py` - (module, and the training commands) a small differentiable search index on Cranfield for
   `generative-retrieval`: `google-t5/t5-small` @ df1b051c, atomic, naive and semantic (hierarchical k-means, k = c = 10,
   over the pinned MiniLM vectors) identifiers, indexing by each abstract's first 32 tokens and five generated queries
