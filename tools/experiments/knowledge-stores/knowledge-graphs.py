@@ -1,4 +1,4 @@
-"""Numbers for the library article `knowledge-graphs` (unit knowledge-stores-and-memory).
+"""Numbers for the library article `knowledge-graphs` (collection information-retrieval).
 
 The site graph of sitegraph.py at its pinned commit: sizes, schema checks, degrees, basic graph patterns
 and their join orders, an equivalence by homomorphism, regular path queries by the product construction,
@@ -479,6 +479,50 @@ show('p3_states', p3_states)
 # Problem 5 (no self-loops => every solution of the 3-cycle pattern is injective) is checked on the site
 # graph above (triangle_solutions equals its injective count) and needs no number of its own.
 assert all(h != t for h, t in L)
+
+# ------------------------------------------------------------------ properties the page states for every page (fix round)
+# Appended after the earlier values so that no earlier output line changes.
+assert R['scc_count'] == 1 and R['zero_out'] == 0 and R['zero_in'] == 0
+assert R['in_topic_parent_not_topic'] == 0
+assert R['pages_with_summary'] == R['pages_with_tags'] == kinds['page'] == 850
+# The overview page of the Anthropic research collection links to exactly the pages whose parent it is.
+ar_children = {h for h, t in g.pairs('in_topic') if t == P('anthropic-research')}
+chk('anthropic_children', len(ar_children))
+assert set(g.out(P('anthropic-research'), 'links_to')) == ar_children and len(ar_children) == R['max_out'] == 324
+# The 48 roots: 41 pages with the second grouping field (in_course), 5 collection pages, 2 articles.
+roots_set = {P(s) for s in pages if not g.out(P(s), 'in_topic')}
+course_heads = {h for h, _ in g.pairs('in_course')}
+assert course_heads <= roots_set and all(g.out(h, 'type') == ['class:Topic'] for h in course_heads)
+other_roots = sorted(r[5:] for r in roots_set - course_heads)
+assert other_roots == ['anthropic-research', 'data-science', 'how-the-content-analysis-tools-work',
+                       'how-this-search-works', 'information-retrieval', 'language-models-from-scratch',
+                       'statistics'], other_roots
+chk('roots_split', f'{len(course_heads)} + 5 + 2')
+assert len(course_heads) == 41 and len(roots_set) == R['no_topic_pages'] == 48
+assert sum(1 for s in other_roots if g.out(P(s), 'type') == ['class:Topic']) == 5
+# The 145 pages at depth 2 are all articles (article, its overview page, a collection).
+depth2 = []
+for s in pages:
+    anc, _ = rpq(g, P(s), NFA_TOPIC, 0, {1})
+    if anc and max(anc.values()) == 2:
+        depth2.append(P(s))
+assert len(depth2) == R['topic_depth_2'] == 145
+assert all(g.out(x, 'type') == ['class:Article'] for x in depth2)
+chk('depth2_articles', sum(1 for x in depth2 if g.out(x, 'type') == ['class:Article']))
+# BM25's two-step neighborhood holds the type triples of all 459 articles (through the class node Article).
+n1_bm25 = g.neighborhood(P('okapi-bm25'), 1)
+n2_bm25 = g.neighborhood(P('okapi-bm25'), 2)
+assert (P('okapi-bm25'), 'type', 'class:Article') in n1_bm25
+n2_article_types = sum(1 for h, r, t in n2_bm25 if r == 'type' and t == 'class:Article')
+chk('bm25_n2_article_types', n2_article_types)
+assert n2_article_types == R['class_Article'] == 459
+# The Robertson spelling: the 2009 monograph cited by okapi-bm25 is filed under "Robertson, S.", not "Robertson, S. E.".
+mono = 'work:robertson-2009-probabilistic-relevance-framework-bm25-beyond'
+assert mono in g.out(P('okapi-bm25'), 'cites')
+assert 'person:Robertson, S.' in g.out(mono, 'has_author') and ROB not in g.out(mono, 'has_author')
+assert all(m['?w'] != mono for m in sol)
+chk('rob_s_works', len(g.inn('person:Robertson, S.', 'has_author')))
+
 
 if __name__ == '__main__':
     for k, v in R.items():
