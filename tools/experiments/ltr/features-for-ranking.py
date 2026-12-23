@@ -12,10 +12,10 @@
    model on MQ2008 (permuting within queries and across them, 30 seeds), and a duplicated feature.
 5. The worked problems.
 
-6. The numbers of the unit's topic page (learning-to-rank-methods.md).
+6. The numbers of the part page Learning to Rank Methods (learning-to-rank-methods.md).
 
 NumPy only; either Python. Reads data/ranknet.json and data/ranking-svm.json (Cranfield's top BM25 scores, the
-RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py; for the topic page it
+RankNet and Ranking SVM results it quotes), so run it after ranknet.py and ranking-svm.py; for the part page it
 also reads the MQ2008 results in data/lambdarank-and-lambdamart.json and data/listwise-losses.json.
 About 10 minutes (619 s under Python 3.13 on the shared machine); --cached reuses the long runs.
     python features-for-ranking.py      Writes data/features-for-ranking.json.
@@ -58,9 +58,9 @@ chk(f"For {norel} queries every label is 0", norel == 220, "")
 say("queries with fewer than 10 documents:", int((sizes < 10).sum()), "; with exactly 8:", int((sizes == 8).sum()))
 OUT["sizes"] = {"lt10": int((sizes < 10).sum())}
 chk(f"{int((sizes < 10).sum())} of the 784 queries have fewer than ten", True, "")
-# the topic page's description of the data
+# the part page's description of the data
 chkT, reportT = T.page_checker("learning-to-rank-methods")
-chkT(f"{len(groups)} web queries with {N:,} judged documents, {m} features", True, "")
+chkT(f"{len(groups)} web queries with {N:,} judged query-document pairs, {m} features", True, "")
 
 # the released normalization is per-query min-max of the "min" version
 worst = 0.0
@@ -629,7 +629,7 @@ for w3 in (5, -100):
 chk("11.4", close(2 * 0.9 - 0.4 + 10, 11.4, 1e-12), "the scores are $2(0.9) - 0.4 + 5(2) =")
 chk("10.9", close(2 * 0.5 - 0.1 + 10, 10.9, 1e-12), "2(0.5) - 0.1 + 10 =")
 chk("-198.6", close(1.4 - 200, -198.6, 1e-12), "1.4 - 200 ="); chk("-199.1", close(0.9 - 200, -199.1, 1e-12), "0.9 - 200 =")
-# the topic page's summary of the MQ2008 runs of the first three articles
+# the part page's summary of the MQ2008 runs of the first three articles
 svj = json.loads(svmj.read_text(encoding="utf-8"))
 learned = ([v[0] for v in EXP["linear"].values()] + [v[0] for v in EXP["pointwise"].values()] + [v[0] for v in EXP["trees"].values()]
            + [rnj["mq_linear"]["ndcg"], rnj["mq_net"]["ndcg"][0], svj["mq_svm_u"]["ndcg"], svj["mq_svm_w"]["ndcg"]])
@@ -659,6 +659,145 @@ chkT("each of 225 queries, eight features", True, "")
 chkT("784 web queries", True, "")
 chkT("60 judged queries", True, "")
 chkT("hand-tuned BM25F placed in each query's top 20", True, "")
+# the part page, revised (IR part 16): every number it shows that an ltr script computes, from data/*.json or,
+# for MQ2008's files, from this script's own values above. No output lines.
+# results paragraph
+chkT(f"scored {fmt(min(learned))} to {fmt(max(learned))} in nDCG@10", min(later) >= min(learned) and max(later) <= max(learned),
+     "On LETOR MQ2008 the learned rankers")
+chkT(f"against {fmt(rnj['mq_single'][0][0])} for the best single feature. Limits:", True, "under protocols that differ between articles,")
+# query 185: BM25's top six (data/lambdarank-and-lambdamart.json), gains 5 - grade
+lrh = json.loads((HERE / "data" / "lambdarank-and-lambdamart.json").read_text(encoding="utf-8"))["hand"]
+g185 = lrh["gains"]
+assert lrh["docs"][0] == "856" and lrh["docs"][2] == "766" and 5 - g185[2] == 2 and 5 - g185[0] == 3
+chkT("The judges graded abstract 766 at 2 and abstract 856 at 3", True, "")
+chkT("ranks 856 first and 766 third", True, "")
+chkT(", ".join(fmt(v, 0) for v in g185[:5]) + " and " + fmt(g185[5], 0), True, "0 for an unjudged abstract) in rank order are")
+ideal185 = T.dcg(sorted(g185, reverse=True))
+def swap185(i, j):
+    g2 = list(g185); g2[i], g2[j] = g2[j], g2[i]
+    return abs(T.dcg(g2) - T.dcg(g185)) / ideal185
+chkT(fmt(swap185(0, 3), 4), True, "exchanging the abstracts at ranks 1 and 4 would change nDCG by")
+chkT(fmt(swap185(4, 5), 4), True, "exchanging those at ranks 5 and 6 by")
+# query 14527 and the spread of the best BM25 score (this script's own values)
+assert len(groups[q0]) == 5 and y[groups[q0]].tolist() == [0, 0, 0, 0, 1]
+chkT(f"Query {q0} of LETOR's MQ2008 has five judged web pages", True, "")
+idx_ = groups[q0]; ord_ = np.argsort(-R[idx_, 36], kind="stable")
+chkT("BM25 over the whole page ranks it third", int(np.where(y[idx_][ord_] == 1)[0][0]) + 1 == 3, "")
+chkT(f"across MQ2008's {len(groups)} queries the best BM25 score of a query runs from {fmt(top.min(), 1)} to {fmt(top.max(), 1)}", True, "")
+# ListNet's two-document case (data/listwise-losses.json)
+lwc = json.loads((HERE / "data" / "listwise-losses.json").read_text(encoding="utf-8"))["consistency"]
+assert lwc["exp_soft"][0] < lwc["exp_soft"][1] and lwc["ndcg"][0] > lwc["ndcg"][1]
+chkT(f"(1, 0) with probability {lwc['p']} and (0, 2) otherwise", True, "")
+chkT(f"expected nDCG {fmt(lwc['ndcg'][0], 4)} against {fmt(lwc['ndcg'][1], 4)}", True, "")
+# the click example (data/learning-from-clicks.json): rank of BIM by the true loss and by the expected naive estimate
+lfc = json.loads((HERE / "data" / "learning-from-clicks.json").read_text(encoding="utf-8"))
+ex = lfc["exact"]
+by_true = sorted(ex, key=lambda k: ex[k][0]); by_naive = sorted(ex, key=lambda k: ex[k][1])
+assert len(ex) == 8 and by_true.index("BIM") + 1 == 7 and by_naive.index("BIM") + 1 == 3
+assert len(lfc["propensity"]["true"]) == 20 and all(close(p_, 1 / (r_ + 1), 1e-12) for r_, p_ in enumerate(lfc["propensity"]["true"]))
+chkT("ordered BM25's top 20 abstracts by the Binary Independence Model score", True, "")
+chkT("seventh-best of eight single-feature rankers by the judgments, third", True, "")
+# the table
+chkT(f"nDCG@10 {fmt(EXP['pointwise']['minmax'][0])} with min-max within queries, {fmt(EXP['pointwise']['zscore'][0])} with z-scores within queries ($p < 0.001$)",
+     LT[("minmax", "zscore")][0] < 0.001, "")
+chkT(f"(sign test $p = {fmt(svj['sign_Google'], 3)}$)", True, "fewer on 13")
+ratio_ = rnj["sgd_pair"]["evals"] / rnj["sgd_query"]["evals"]
+assert abs(rnj["sgd_pair"]["map"] - rnj["sgd_query"]["map"]) < 0.001 and abs(rnj["sgd_pair"]["ndcg"] - rnj["sgd_query"]["ndcg"]) < 0.001
+chkT(f"evaluated {fmt(ratio_, 1)} times fewer score gradients than pair-by-pair training, with rankings within 0.001", True, "")
+lmf = lrj["lambdamart"]["folds"]
+chkT(f"LambdaMART {fmt(T.mean(lmf))}, mean of five folds whose own range was {fmt(min(lmf))} to {fmt(max(lmf))}", True, "")
+chkT(f"ListNet {fmt(lwj['listnet']['median'][0])}, ListMLE {fmt(lwj['listmle']['median'][0])} on the whole ordering, {fmt(lwj['listmle-top']['median'][0])} on the relevant positions",
+     True, "medians over 30 seeds:")
+lrn = lfc["learning"]["0.0"]
+chkT(f"median MAP {fmt(lrn['ips'][0][0])} trained on weighted clicks, {fmt(lrn['full'][0][0])} trained on the judgments", True, "")
+# test beds
+rcc = rnj["cranfield_counts"]
+assert rcc["docs"] == 225 * 100 and len(rnj["cran_linear"]["runs"]) == 30
+chkT("BM25's top 100 candidates for each of 225 queries", True, "")
+chkT("repeated for 30 seeded assignments of queries to folds", True, "")
+chkT("labels 0 to 2 and five predefined folds", lab.size == 3, "")
+chkT(f"The {rnj['mq_counts']['skipped']} queries with no relevant document", rnj["mq_counts"]["skipped"] == 220 == len(groups) - nte, "")
+sbj = json.loads((HERE / "data" / "site_bm25f.json").read_text(encoding="utf-8"))
+nq_ = len(sbj["queries"]); nheld_ = sum(1 for q_ in sbj["queries"] if q_["split"] == "held")
+njud_ = sum(len(q_["docs"]) for q_ in sbj["queries"])
+chkT(f"The {nq_} judged queries", nq_ == 60, "")
+chkT(f"whose {njud_:,} graded pages", True, "")
+chkT(f"{nq_ - nheld_} queries for tuning and {nheld_} held out", True, "")
+chkT(f"the {sbj['pages']} pages that existed at commit {sbj['commit']}", True, "")
+chkT("in 30 seeded runs", True, "examine rank $r$ with probability $1/r$")
+chkT(f"the mean over the {nte} test queries that have a relevant document", True, "")
+chkT("minibatches of 16 queries for 40 passes", True, "")
+chkT("median over 30 seeds of the batch order", True, "")
+chkT(f"column {rnj['mq_single'][0][1]}, a language model score", True, "The best single feature,")
+chkT(f"scores {fmt(rnj['mq_single'][0][0])} under the first and {fmt(lm39)} under the second", True, "")
+# what the articles prove, cite and measure
+lrc = json.loads((HERE / "data" / "lambdarank-and-lambdamart.json").read_text(encoding="utf-8"))["cranfield"]
+lrj_c, lrj_c2 = lrc["lambdamart"]["runs"], lrc["boosted ranknet"]["runs"]
+nb_ = sum(1 for a_, b_ in zip(lrj_c, lrj_c2) if a_[1] < b_[1])
+assert nb_ == 20 and len(lrj_c) == 30
+chkT(f"without the swap values in {nb_} of the 30 fold assignments", True, "LambdaMART's nDCG@10 was below that of the same boosted trees")
+chkT("all rankings of up to 12 documents", True, "")
+# the test status of "20 of 30" (fold assignments, not queries), from the stored runs, as lambdarank-and-lambdamart.py computes it
+from scipy import stats as _st
+_lm = np.array([r_[1] for r_ in lrj_c]); _br = np.array([r_[1] for r_ in lrj_c2])
+assert int((_lm > _br).sum()) + nb_ == 30
+_pt = float(_st.ttest_rel(_lm, _br).pvalue); _ps = float(_st.binomtest(int((_lm > _br).sum()), 30).pvalue)
+chkT(f"(paired t-test $p = {fmt(_pt)}$, sign test $p = {fmt(_ps)}$; the assignments reuse the same 225 queries", True, "")
+chkT(f"(paired t-test $p = {fmt(_pt)}$, sign test $p = {fmt(_ps)}$, over assignments that reuse the same queries)", True, "")
+# the entries
+lt_ = EXP["linear_test"]
+chkT(f"({fmt(EXP['linear']['minmax'][0])} with the released min-max values, {fmt(EXP['linear']['raw_std'][0])} with raw features standardized once, $p = {fmt(lt_['p'], 2)}$)", True, "")
+chkT(f"its lowest score, {fmt(EXP['pointwise']['minmax'][0])}, against {fmt(EXP['pointwise']['zscore'][0])} with z-scores within queries",
+     EXP["pointwise"]["minmax"][0] == min(v[0] for v in EXP["pointwise"].values()), "")
+chkT("Trained on 260 queries from about 20 users", True, "")
+chkT(f"(sign test $p = {fmt(svj['sign_Google'], 3)}$, the site's computation)", True, "")
+cs_ = svj["cran_svm"]["map"][0]; cr_ = rnj["cran_linear"]["map"][0]
+chkT(f"median MAP {fmt(cs_)} against {fmt(cr_)} over 30 Cranfield fold assignments ($p = {fmt(svj['vs_ranknet_cran']['p0'], 2)}$ on the first)", True, "")
+chkT(f"nDCG@10 {fmt(svj['mq_svm_u']['ndcg'])} against {fmt(rnj['mq_linear']['ndcg'])} on MQ2008 ($p = {fmt(svj['mq_svm_u']['p_vs_ranknet'], 2)}$)", True, "")
+chkT(f"evaluate {fmt(ratio_, 1)} times fewer score gradients in one run, with rankings within 0.001", True, "")
+chkT(f"median MAP was {fmt(rnj['cran_linear']['map'][0])} against BM25's {fmt(rnj['bm25_map'])}", rnj["cran_linear"]["p"] > 0.05, "On Cranfield the linear model's")
+nets_ = [r_[0] for r_ in rnj["mq_net"]["runs"]]
+assert len(nets_) == 30 and max(nets_) < rnj["mq_linear"]["ndcg"]
+chkT(f"it scored {fmt(rnj['mq_linear']['ndcg'])}, and a two-layer network did worse on all 30 seeds, with a median of {fmt(rnj['mq_net']['ndcg'][0])}", True, "")
+chkT("five BM25F field weights", len(sbj["queries"][0]["docs"][0]["x"][0]) == 5, "It learns this site's")
+alll_ = [T.mean(lrj[k]["folds"]) for k in ("lambdamart", "boosted ranknet")] + [T.mean(lrj["sklearn regression"])] + \
+        [lrj[k]["median"][0] for k in ("linear lambdarank", "linear pairwise")]
+chkT(f"LambdaMART scored {fmt(T.mean(lmf))}, the mean of five folds whose own range was {fmt(min(lmf))} to {fmt(max(lmf))}", True, "")
+chkT(f"the learned rankers spanned {fmt(min(alll_))} to {fmt(max(alll_))}", max(lmf) - min(lmf) > max(alll_) - min(alll_), "")
+chkT(f"without the swap values in {nb_} of 30 fold assignments", True, "")
+lwcr = json.loads((HERE / "data" / "listwise-losses.json").read_text(encoding="utf-8"))["cranfield"]
+med_c = [lwcr[k]["ndcg"][0] for k in ("listnet", "listmle", "listmle-top")]
+med_m = [lwj[k]["median"][0] for k in ("listnet", "listmle", "listmle-top")]
+assert max(med_c) - min(med_c) < 0.01 and max(med_m) - min(med_m) < 0.01
+assert (lwcr["listmle"]["ndcg"][0] > lwcr["listmle-top"]["ndcg"][0]) and (lwj["listmle-top"]["median"][0] > lwj["listmle"]["median"][0])
+chkT("differed by under 0.01 in median nDCG@10 on Cranfield and on MQ2008", True, "")
+chkT("seventh-best of eight by the judgments, third", True, "the expected click count rates that ranker,")
+chkT(f"(median MAP {fmt(lrn['ips'][0][0])} against {fmt(lrn['full'][0][0])} over 30 runs)", True, "")
+prx = lfc["learning"]["proximity logger"]
+assert by_true.index("proximity") + 1 == 2 and prx["ips"][0] < prx["naive"][0]
+chkT(f"from {fmt(prx['naive'][0])} to {fmt(prx['ips'][0])}", True, "With the second-best ranker serving, weighting lowered")
+chkT(f"median MAP, {fmt(prx['ips'][0])} against {fmt(prx['naive'][0])}", True, "with the better serving ranker it lowered the trained ranker's")
+# ------------------------------------------------------------------ fix-round checks (no new output lines)
+# paragraph 2: query 14527's relevant page is third by raw BM25 (column 37); a score of 24.39 would be the best in 138
+# queries and less than half the best in 121, of 784
+idx14527 = groups[q0]
+order14527 = np.argsort(-R[idx14527, 36], kind="stable")
+assert int(np.where(y[idx14527][order14527] == 1)[0][0]) + 1 == 3
+chk("ranks the relevant page third", True, "")
+v_rel = float(R[idx14527, 36][y[idx14527] == 1][0])
+assert fmt(v_rel, 2) == "24.39"
+assert int((top < v_rel).sum()) == 138 and int((top > 2 * v_rel).sum()) == 121 and len(top) == 784
+chk("would be the best in some queries and less than half the best in others", True, "")
+# permutation within against across queries: medians within 0.002 and interquartile ranges overlapping, all eight columns
+gaps = [abs(a[0] - b_[0]) for a, b_ in perm.values()]
+assert len(perm) == 8 and max(gaps) < 0.002 and all(a[1] <= b_[2] and b_[1] <= a[2] for a, b_ in perm.values())
+chk("less than 0.002", True, "the two medians differ by")
+# closing: the boosted trees on the released and on the raw features, a difference smaller than the seed range
+chk(f"scored {fmt(EXP['trees']['minmax'][0])} with min-max and {fmt(EXP['trees']['raw'][0])} on raw features", True, "the boosted trees, also pointwise,")
+assert EXP["trees"]["minmax"][0] > ts[3] and EXP["trees"]["raw"][0] - EXP["trees"]["minmax"][0] < ts[4] - ts[3]
+# closing: the least-squares regression is the model the choice of normalization moved most
+spread_ = {k: max(v[0] for v in EXP[k].values()) - min(v[0] for v in EXP[k].values()) for k in ("linear", "pointwise", "trees")}
+assert spread_["pointwise"] > spread_["linear"] and spread_["pointwise"] > spread_["trees"]
 reportT()
 if not CACHED:
     JSON_PATH.write_text(json.dumps(OUT, indent=0, default=float), encoding="utf-8")

@@ -399,6 +399,12 @@ def main():
         f"and success at rank 1 from {fmt(kn['hand'][1])} to {fmt(kn['learned_ones'][1])}", True, "")
     # the recorded learned weights are the ones recomputed here
     assert np.allclose(np.array(snap["learned_weights"]), W, rtol=1e-6) if "learned_weights" in snap else True
+    # added in the fix round (printed after the earlier lines): the spread of the title weight over the 30 random starts
+    tl = seeds[:, 0]
+    print(f"  title weight over the 30 random starts: min {tl.min():.4f} max {tl.max():.4f} median {np.median(tl):.4f}; "
+          f"from the hand-tuned start {W[0][0]:.4f}; final costs {min(allc):.4f} to {max(allc):.4f}")
+    assert fmt(tl.min(), 2) == "0.19" and fmt(tl.max(), 2) == "6.58" and fmt(np.median(tl), 2) == "1.06"
+    chk(f"anywhere from {fmt(tl.min(), 2)} to {fmt(tl.max(), 2)} (median {fmt(np.median(tl), 2)}), and at {fmt(W[0][0], 2)} when started at 12, all with the same cost", True, "")
     report()
     return res, snap, qs
 

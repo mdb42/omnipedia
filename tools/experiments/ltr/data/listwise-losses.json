@@ -325,6 +325,50 @@
 "listnet > listmle": 26,
 "listmle > listmle-top": 28,
 "listnet > listmle-top": 30
+},
+"per_query_seed0": {
+"listnet > listmle": {
+"AP": {
+"diff": -0.0006003868093173992,
+"higher": 92,
+"lower": 101,
+"p": 0.8151092445377731
+},
+"nDCG@10": {
+"diff": 0.0008367015387292787,
+"higher": 53,
+"lower": 63,
+"p": 0.8017099145042748
+}
+},
+"listmle > listmle-top": {
+"AP": {
+"diff": 0.0044507451065862735,
+"higher": 96,
+"lower": 102,
+"p": 0.06899655017249137
+},
+"nDCG@10": {
+"diff": 0.002752847580863804,
+"higher": 71,
+"lower": 57,
+"p": 0.487975601219939
+}
+},
+"listnet > listmle-top": {
+"AP": {
+"diff": 0.0038503582972688744,
+"higher": 94,
+"lower": 101,
+"p": 0.12384380780960952
+},
+"nDCG@10": {
+"diff": 0.003589549119593083,
+"higher": 60,
+"lower": 64,
+"p": 0.2752862356882156
+}
+}
 }
 },
 "mq2008": {

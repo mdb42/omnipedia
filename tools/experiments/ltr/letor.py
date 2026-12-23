@@ -1,4 +1,4 @@
-"""Loader for LETOR 4.0 MQ2008 (Qin and Liu, 2013, arXiv:1306.2597), shared by the learning-to-rank unit.
+"""Loader for LETOR 4.0 MQ2008 (Qin and Liu, 2013, arXiv:1306.2597), shared by the learning-to-rank scripts.
 
 The archive MQ2008.rar is fetched once from the Internet Archive's capture of Microsoft Research's own
 download page (the page now points to a OneDrive folder that cannot be fetched without a browser):
@@ -170,6 +170,7 @@ if __name__ == "__main__":
     assert d["X"].shape == (N_ROWS, N_FEATURES) and len(groups) == N_QUERIES
     sizes = [len(v) for v in groups.values()]
     print("documents per query: min", min(sizes), "median", int(np.median(sizes)), "max", max(sizes))
+    assert np.median(sizes) == 8            # RankNet's page: "a median of 8 judged documents per query"
     allq = set()
     for k in range(1, 6):
         tr, va, te = fold(k, d)

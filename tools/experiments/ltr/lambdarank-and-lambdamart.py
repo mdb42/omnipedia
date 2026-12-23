@@ -26,7 +26,7 @@ Needs ir_datasets, nltk and scikit-learn (the repository's .venv Python 3.11). R
     saved runs from data/lambdarank-and-lambdamart.json, reruns the learning-rate selection and re-checks every
     number, under a minute)
 Writes data/lambdarank-and-lambdamart.json for tools/figures/lambdarank-and-lambdamart.py. For the page's comparison
-with the unit's other MQ2008 protocols it reads data/ranknet.json (the best single column averaged over queries, and
+with the MQ2008 protocols of two other articles it reads data/ranknet.json (the best single column averaged over queries, and
 the linear RankNet by full-batch descent) and data/features-for-ranking.json (the linear RankNet by Adam).
 """
 import itertools
@@ -620,8 +620,8 @@ if not QUICK:                                               # statements the pag
     alt_med = mm["linear pairwise lr 0.03"]["median"][0]
     chk(alt_med - pw, "0.011", ctx="the change of rate moves it by")
     chk(mm["linear lambdarank"]["median"][0] - pw, "0.009", ctx="linear LambdaRank is")
-    # the same linear model under the unit's other protocols
-    chk(rnj["mq_linear"]["ndcg"], "0.703", ctx="under the unit's other protocols:")
+    # the same linear model under the protocols of two other articles (ranknet, features-for-ranking)
+    chk(rnj["mq_linear"]["ndcg"], "0.703", ctx="under the protocols of two other articles:")
     fj = json.loads((HERE / "data" / "features-for-ranking.json").read_text(encoding="utf-8"))
     chk(fj["experiments"]["linear"]["minmax"][0], "0.696", ctx="learning rate 10, and")
     assert on_page("trained by full-batch gradient descent with learning rate 10", "0.703 in [[ranknet|RankNet]],")
@@ -684,6 +684,43 @@ chk(1 / (1 - rho), "1.3679")
 chk(1 + 1 / (1 - rho), "2.3679")
 chk(1 / (1 + math.exp(1 + 1 / (1 - rho))), "0.0857")
 chk(1 - rho, "0.7311")
+# Appended: paired comparisons over the 30 Cranfield fold assignments, and the p-value of the MQ2008 paired t.
+# The assignments reuse the same 225 queries, so the tests measure sensitivity to the fold assignment, not
+# generalization to new queries; the linear rankers' runs in ../cranfield/data/ltr.json are stored rounded.
+if not QUICK:
+    from scipy import stats
+    print("\n== 8. Paired comparisons (appended)")
+    lmr = np.array(runs["lambdamart"])
+    cmp_ = {"boosted ranknet": np.array(runs["boosted ranknet"]), "linear lambdarank": np.array(ref["runs"]["lambdarank"])}
+    res8 = {}
+    for name, other in cmp_.items():
+        for k, met in ((0, "MAP"), (1, "nDCG@10")):
+            dif8 = lmr[:, k] - other[:, k]
+            below, above = int((dif8 < 0).sum()), int((dif8 > 0).sum())
+            assert below + above == 30                       # no ties
+            pt = float(stats.ttest_rel(lmr[:, k], other[:, k]).pvalue)
+            ps = float(stats.binomtest(above, 30).pvalue)
+            res8[(name, met)] = (below, pt, ps)
+            print(f"   LambdaMART against {name:17s} {met:8s}: below in {below} of 30; paired t p {pt:.4g}; sign test p {ps:.4g}")
+    b, pt, ps = res8[("boosted ranknet", "nDCG@10")]
+    chk(b, "20", ctx="below that of the same trees without the swap values in")
+    chk(pt, "0.011", ctx="paired t-test p =")
+    chk(ps, "0.099", ctx="sign test p =")
+    b, pt, ps = res8[("linear lambdarank", "nDCG@10")]
+    chk(b, "26", ctx="below linear LambdaRank's in")
+    assert pt < 0.001 and ps < 0.001 and on_page("(p < 0.001 by either test)", "below linear LambdaRank's in 26")
+    b, pt, ps = res8[("linear lambdarank", "MAP")]
+    chk(b, "21", ctx="its MAP was below linear LambdaRank's in")
+    chk(pt, "0.014", ctx="its MAP was below linear LambdaRank's in 21 (p =")
+    chk(ps, "0.043", ctx="its MAP was below linear LambdaRank's in 21 (p = 0.014 and")
+    b, pt, ps = res8[("boosted ranknet", "MAP")]
+    chk(b, "17", ctx="below the trees without the swap values in")
+    chk(pt, "0.25", ctx="below the trees without the swap values in 17 (p =")
+    chk(ps, "0.58", ctx="below the trees without the swap values in 17 (p = 0.25 and")
+    chk(res8[("boosted ranknet", "nDCG@10")][0], "20", ctx="was below that of the same trees without it in")   # closing
+    p_mq = float(2 * stats.t.sf(abs(tstat), 4))            # five folds: 4 degrees of freedom
+    print(f"   MQ2008 LambdaMART against boosted RankNet, five folds: paired t {tstat:.3f}, two-sided p {p_mq:.4f}")
+    chk(p_mq, "0.51", ctx="(two-sided p =")
 print("checks passed")
 
 d = HERE / "data"

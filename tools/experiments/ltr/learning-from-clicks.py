@@ -21,6 +21,8 @@ Binary Independence Model feature (other loggers are reported for comparison).
    the decomposition of the expected noisy objective checked and the weighted ranker's weights compared, and
    repeated without noise with the proximity ranker as the production ranker.
 5. The worked problems.
+6. Paired randomization tests over the 30 seeds for the comparisons the page makes (ltrlib.randtest), the spread of
+   the simulated-log estimates, and the naive estimate's rating of each ranker when it does the logging.
 
 Every number shown on the page is asserted here, and the page is checked to contain it as a whole token (newer
 checks also after a stated context on the same line).
@@ -369,9 +371,11 @@ shown_learn = {
           "ips_hat": ("0.308", "0.380", "20.3"), "full": ("0.306", "0.377", "20.4")}}
 out["learning"] = {}
 all_wts = {}
+all_res = {}                                                                   # per-seed results, for the tests of section 6
 for eps in (0.0, 0.1):
     res, wts = learning(eps)
     all_wts[eps] = wts
+    all_res[eps] = res
     print(f"  clicks on examined nonrelevant documents with probability {eps}:")
     out["learning"][str(eps)] = {}
     for name in ("logger", "naive", "ips", "ips_hat", "full"):
@@ -571,6 +575,71 @@ term_var = Fr(20) ** 2 * Fr(1, 20) * Fr(19, 20)
 clip_var = Fr(10) ** 2 * Fr(1, 20) * Fr(19, 20)
 assert term_var == 19 and clip_var == Fr(19, 4) and Fr(10) * Fr(1, 20) == Fr(1, 2)
 chk(clip_var, "4.75")
+
+print("\n== 6. Paired tests, spreads and every logger's self-rating")
+from ltrlib import randtest                                                  # noqa: E402
+
+
+def ptest(a, b, j):
+    """Paired randomization test (20,000 sign assignments, seed 1) of column j (0 MAP, 1 nDCG@10, 2 loss)."""
+    return randtest([float(v[j]) for v in a], [float(v[j]) for v in b])
+
+
+R0, R1 = all_res[0.0], all_res[0.1]
+tests = {
+    "no noise, weighted (true p) against full information, MAP": (ptest(R0["full"], R0["ips"], 0), "0.56",
+                                                                   "finds no difference in MAP ($p ="),
+    "no noise, weighted (true p) against unweighted, MAP": (ptest(R0["naive"], R0["ips"], 0), "0.003",
+                                                             "paired randomization test, $p ="),
+    "no noise, weighted (estimated p) against unweighted, MAP": (ptest(R0["naive"], R0["ips_hat"], 0), "0.005",
+                                                                  "the loss; $p ="),
+    "proximity logger, weighted against unweighted, MAP": (ptest(res_p["naive"], res_p["ips"], 0), "0.008",
+                                                            "puts the reversal at $p ="),
+    "proximity logger, weighted against the production ranker, MAP": (ptest(res_p["logger"], res_p["ips"], 0), "0.60",
+                                                                       "and the production ranker ($p ="),
+    "proximity logger, weighted against unweighted, nDCG@10": (ptest(res_p["naive"], res_p["ips"], 1), "0.057",
+                                                                "does not separate from chance ($p ="),
+    "proximity logger, weighted against unweighted, loss": (ptest(res_p["naive"], res_p["ips"], 2), "0.0006",
+                                                             "(lower is better; $p ="),
+    "weighted (true p) with noise against without, MAP": (ptest(R0["ips"], R1["ips"], 0), "0.003",
+                                                           "in 23 of the 30 runs (paired randomization test, $p ="),
+}
+for name, (pv, shown, ctx) in tests.items():
+    print(f"  {name}: p = {pv:.5f}")
+    chk(pv, shown, ctx=ctx)
+small = {"no noise, weighted against unweighted, nDCG@10": ptest(R0["naive"], R0["ips"], 1),
+         "no noise, weighted against unweighted, loss": ptest(R0["naive"], R0["ips"], 2),
+         "noise, weighted against unweighted, MAP": ptest(R1["naive"], R1["ips"], 0)}
+for name, pv in small.items():
+    print(f"  {name}: p = {pv:.5f}")
+    assert pv < 0.001
+assert on_page("below 0.001 for nDCG@10 and the loss", "paired randomization test, $p = 0.003$ for MAP and")
+assert on_page("below 0.001)", "has the higher MAP in 29 of 30 runs (paired randomization test, $p$")
+assert on_page("20,000 random sign assignments")
+up = int(sum(b[0] > a[0] for a, b in zip(R0["ips"], R1["ips"])))
+print(f"  runs in which the weighted ranker's MAP is higher with noise than without: {up} of 30")
+chk(up, "23", ctx="It was higher with noise in")
+# the spread of the 30 simulated-log estimates of BM25's loss (standard deviation, ddof = 1)
+sd_ips = float(np.std(sim["BM25"]["ips"], ddof=1))
+sd_hat = float(np.std(sim["BM25"]["ips_hat"], ddof=1))
+print(f"  standard deviation of the 30 weighted estimates of BM25's loss: true p {sd_ips:.4f}, estimated p {sd_hat:.4f}")
+chk(sd_ips, "0.41", ctx="the standard deviation of the 30 weighted estimates is")
+chk(sd_hat, "0.62", ctx="a standard deviation of")
+above = {f: int(sum(h > t for h, t in zip(sim[f]["ips_hat"], sim[f]["ips"]))) for f in ("BM25", "BIM")}
+print("  runs in which the estimate with estimated propensities is above the one with true propensities:", above)
+assert above == {"BM25": 22, "BIM": 22}
+chk(above["BM25"], "22", ctx="was higher than the one with true propensities in")
+# the naive estimate's rating of each ranker when that ranker does the logging
+self_rank = {}
+for lg in FEATURES:
+    e2 = exact(lg)
+    self_rank[lg] = sorted(FEATURES, key=lambda f: e2[f][1]).index(lg) + 1
+print("  rank of each logger by the expected naive estimate of its own log:", self_rank)
+assert sorted(f for f, k in self_rank.items() if k == 1) == sorted(["BM25", "proximity", "title BM25", "TF-IDF"])
+assert max(self_rank.values()) == 3 and self_rank["log length"] == 2 and order_true[-1] == "log length"
+assert on_page("four of them (BM25, proximity, title BM25 and TF-IDF) are then rated best of the eight")
+assert on_page("none is rated below third")
+assert on_page("is rated second when it does the logging")
 print("checks passed")
 
 d = HERE / "data"
