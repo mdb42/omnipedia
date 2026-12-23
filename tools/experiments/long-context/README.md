@@ -1,6 +1,6 @@
 # Long Context and Context Management experiments
 
-Scripts behind the numbers in the library unit Long Context and Context Management
+Scripts behind the numbers on the library pages of Long Context and Context Management
 (`app/content/library/long-context-and-context-management.md`). Local only; `tools/` is not deployed.
 
 The GPU runners need a CUDA environment outside Dropbox (Dropbox locks `__pycache__` files): Python 3.11 with
@@ -62,7 +62,7 @@ Order to reproduce: `measuring_long_context_use_run.py` for each model (the need
 
 ## compressing-retrieved-context
 
-Scripts and data for the library article `compressing-retrieved-context` (unit `long-context-and-context-management`).
+Scripts and data for the library article `compressing-retrieved-context` (part page `long-context-and-context-management`).
 
 - `compressing_retrieved_context_run.py` - the GPU runs, in the long-context CUDA environment
   (`C:/Users/mdelb/venvs/long-context/Scripts/python.exe`, run from this folder). Steps, each resumable and each GPU
@@ -138,4 +138,4 @@ once at the end. Scoring and definitions are in the analysis script's docstring.
 
 Recorded files (`data/compacting-conversation-history/`, gzip JSON lines, about 0.5 MB in all): `tokens-<model>.json.gz`,
 `compact-<model>-<prompt>.jsonl.gz` (every summary with its pass number, the messages it absorbed and its length),
-`qa-<model>.jsonl.gz` (every answer), and `summary.json` (aggregates for the figures). Recorded 16 December 2026.
+`qa-<model>.jsonl.gz` (every answer), and `summary.json` (aggregates for the figures). Recorded 16 and 17 December 2026 (the data files are dated 01:35 to 08:03 UTC on 17 December).
