@@ -13,12 +13,14 @@
    ListNet loss orders them against the order that maximizes expected nDCG, and the gain-normalized target that
    repairs it (after Ravikumar, Tewari and Yang 2011).
 5. Cranfield: ListMLE (whole permutation, and only the positions of the relevant documents) trained as the
-   overview trained ListNet, on its 30 fold assignments; ListNet read from ../cranfield/data/ltr.json and
+   article learning-to-rank trained ListNet, on its 30 fold assignments; ListNet read from ../cranfield/data/ltr.json and
    re-run for seed 0 with this script's code as a check.
 6. LETOR 4.0 MQ2008, predefined folds: ListNet and the two forms of ListMLE, linear, by stochastic gradient
    descent, 30 seeds; each loss's learning rate is the value of LR_GRID best on fold 1's validation queries with
    seed 0.
 7. The worked problems.
+8. Added checks (printed after the worked problems): per-query paired randomization tests on Cranfield's first fold
+   assignment, the spreads and differences of the medians, the fitted weights, and the two-document minimum.
 
 Every number shown on the page is asserted here and the page is checked to contain it as a whole token (newer
 checks also after a stated context on the same line).
@@ -347,7 +349,7 @@ if not QUICK:
         ("listmle", "listmle-top"): sum(a[1] > b[1] for a, b in zip(runs["listmle"], runs["listmle-top"])),
         ("listnet", "listmle-top"): sum(a[1] > b[1] for a, b in zip(ln_runs, runs["listmle-top"]))}
     print("   fold assignments of 30 in which the first loss has the higher nDCG@10:", paired)
-    chk(paired[("listnet", "listmle")], "26", ctx="ListNet had the higher nDCG@10 than the whole-ordering likelihood in")
+    chk(paired[("listnet", "listmle")], "26", ctx="ListNet had a higher nDCG@10 than the whole-ordering likelihood in")
     chk(paired[("listmle", "listmle-top")], "28", ctx="the whole-ordering likelihood higher than the restricted form in")
     chk(paired[("listnet", "listmle-top")], "30", ctx="and ListNet higher than the restricted form in")
     out["cranfield"]["paired"] = {f"{a} > {b}": v for (a, b), v in paired.items()}
@@ -499,6 +501,76 @@ if not QUICK:
     om = out["mq2008"]
     assert om["listmle"]["median"][2] < om["listnet"]["median"][1] and om["listmle"]["median"][2] < om["listmle-top"]["median"][1]
     assert om["listnet"]["median"][2] > om["listmle-top"]["median"][1]              # these two overlap
+if not QUICK:
+    print("\n== 8. Added checks")
+    from ltrlib import randtest
+
+    def cv_per_query(method, seed):
+        """cv() above, returning (AP, nDCG@10) for each query instead of the means."""
+        sh = qids[:]
+        random.Random(seed).shuffle(sh)
+        rng = np.random.default_rng(seed)
+        per = {}
+        for f in range(5):
+            test = sh[f::5]
+            ts = set(test)
+            tr = [x for x in sh if x not in ts and data[x]["y"].max() > 0]
+            X, y, mask = R.pad([(data[q]["X"], data[q]["y"]) for q in tr])
+            w = train(method, X, y, mask, rng)
+            for q in test:
+                per[q] = evalq(q, data[q]["X"] @ w)
+        return per
+
+    PQ = {m: cv_per_query(m, 0) for m in ("listnet", "listmle", "listmle-top")}
+    for m in PQ:                                                             # the same runs as cv(m, 0)
+        assert abs(mean([PQ[m][q][1] for q in qids]) - (mine[1] if m == "listnet" else runs[m][0][1])) < 1e-12
+    shown_pq = {("listnet", "listmle"): ("0.80", "53", "63"), ("listmle", "listmle-top"): ("0.49", None, None),
+                ("listnet", "listmle-top"): ("0.28", None, None)}
+    out["cranfield"]["per_query_seed0"] = {}
+    for (a, b), shown in shown_pq.items():
+        res = {}
+        for k, nm in ((0, "AP"), (1, "nDCG@10")):
+            x = [PQ[a][q][k] for q in qids]
+            y = [PQ[b][q][k] for q in qids]
+            hi, lo = sum(u > v for u, v in zip(x, y)), sum(u < v for u, v in zip(x, y))
+            pv = randtest(x, y)
+            print(f"   fold assignment 0, {a} vs {b}, {nm}: mean difference {mean(x) - mean(y):+.4f}; {a} higher on {hi} "
+                  f"queries, lower on {lo}; paired randomization p = {pv:.3f}")
+            res[nm] = {"diff": mean(x) - mean(y), "higher": hi, "lower": lo, "p": pv}
+            assert pv > 0.05                                                  # no difference significant across queries
+        chk(res["nDCG@10"]["p"], shown[0], ctx="p = ")
+        if shown[1]:
+            chk(res["nDCG@10"]["higher"], shown[1], ctx="whole-ordering likelihood on")
+            chk(res["nDCG@10"]["lower"], shown[2], ctx="queries and below it on")
+        out["cranfield"]["per_query_seed0"][f"{a} > {b}"] = res
+    # spreads of the medians; "under 0.01" in median nDCG@10 on both collections
+    sp_map = max(oc[k]["map"][0] for k in ("listnet", "listmle", "listmle-top")) - min(oc[k]["map"][0] for k in ("listnet", "listmle", "listmle-top"))
+    sp_cr = max(oc[k]["ndcg"][0] for k in ("listnet", "listmle", "listmle-top")) - min(oc[k]["ndcg"][0] for k in ("listnet", "listmle", "listmle-top"))
+    sp_mq = max(om[k]["median"][0] for k in ("listnet", "listmle", "listmle-top")) - min(om[k]["median"][0] for k in ("listnet", "listmle", "listmle-top"))
+    print(f"   spread of the medians: Cranfield MAP {sp_map:.4f}, nDCG@10 {sp_cr:.4f}; MQ2008 nDCG@10 {sp_mq:.4f}")
+    chk(sp_map, "0.004", ctx="within about")
+    chk(sp_cr, "0.006", ctx="median MAP and")
+    assert sp_cr < 0.01 and sp_mq < 0.01 and on_page("0.01", ctx="differed by under")
+    chk(om["listnet"]["median"][0] - om["listmle"]["median"][0], "0.007", ctx="lower by about")
+    chk(om["listmle-top"]["median"][0] - om["listmle"]["median"][0], "0.009", ctx="lower by about 0.007 to")
+    assert om["listmle"]["median"][2] < min(om["listnet"]["median"][1], om["listmle-top"]["median"][1])
+    # "some 95 nonrelevant abstracts per query": the mean share of gain-0 candidates, 0.949
+    assert round(100 * share0) == 95 and on_page("95", ctx="some")
+    # the fitted weights: title BM25 (column 4) the largest in size in all three fits; ListNet's second BM25;
+    # the restricted fit's the largest of the three; the whole-ordering fit's at most 0.25
+    W = {m: np.array(oc[m]["weights"]) for m in ("listnet", "listmle", "listmle-top")}
+    for m, w in W.items():
+        assert int(np.argmax(np.abs(w))) == 4
+    assert int(np.argsort(-np.abs(W["listnet"]))[1]) == 0
+    assert np.abs(W["listmle-top"]).max() > max(np.abs(W["listnet"]).max(), np.abs(W["listmle"]).max())
+    assert np.abs(W["listmle"]).max() < 0.25
+    # the seed-0 ListNet check agrees to the five decimals printed
+    assert f"{mine[0]:.5f}" == f"{ref['runs']['listnet'][0][0]:.5f}" and f"{mine[1]:.5f}" == f"{ref['runs']['listnet'][0][1]:.5f}"
+    print("   added checks: per-query tests, spreads, weights, seed-0 agreement")
+# the two-document minimum of ListNet equals the entropy of the target softmax(1, 0)
+ent_two = -math.fsum(v * math.log(v) for v in softmax([1.0, 0.0]))
+assert abs(ent_two - two[1.0]) < 1e-12
+chk(ent_two, "0.5822", ctx="where it equals")
 print("checks passed")
 
 d = HERE / "data"
