@@ -85,6 +85,7 @@ The section "What we learned building Scion" gives the team's own observations, 
 - [[when-ai-builds-itself]] reports other internal measures of Anthropic's own development, including the share of merged code written by Claude and code merged per engineer. This note connects them; the post does not cite the essay.
 - [[how-ai-is-transforming-work-at-anthropic]] studies how Anthropic engineers and researchers reported their work changing with Claude in August 2025, including a shift for some toward reviewing and revising Claude's code; the post's account is a later report from a single team. This note connects them.
 - [[claude-mythos-preview-system-card]] describes Claude Mythos Preview, the model the post credits with rewriting the ingestion pipeline.
+- [[evidence-from-scaling-agents-at-anthropic|Evidence from scaling agents at Anthropic]] (December 2026) uses the version control project as one of its examples of agent teams at Anthropic.
 
 ## References
 

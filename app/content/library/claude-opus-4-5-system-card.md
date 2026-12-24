@@ -112,7 +112,7 @@ For CBRN, an expert uplift trial found the model "meaningfully more helpful to p
 
 - The card's non-assistant persona sampling follows [[auditing-language-models-for-hidden-objectives|Auditing language models for hidden objectives]], which it cites (Sections 6.1 and 6.2).
 - It reports cross-developer results from [[petri-open-source-auditing-tool|Petri]] (Section 6.2.4).
-- It links Anthropic's work on natural emergent misalignment from reward hacking, [[from-shortcuts-to-sabotage]], when introducing inoculation prompting (Section 6.10.1).
+- It links Anthropic's work on natural emergent misalignment from reward hacking, [[from-shortcuts-to-sabotage]], when introducing inoculation prompting (Section 6.10.1). The card's account of inoculation prompting in production is later updated by [[an-update-on-inoculation-prompting|An Update on Inoculation Prompting]] (December 2026): a general prompt was extended to a large share of production RL in November 2025, and the global prompt was removed on 19 October 2026, "though some environment-specific prompts remain".
 - Its evaluation-awareness methods continue those of [[claude-sonnet-4-5-system-card]], whose agentic misalignment evaluations it reuses (Section 6.7.2), and its task-preference evaluation follows the procedure of the Claude 4 card, [[claude-opus-4-and-sonnet-4-system-card]] (Section 6.14).
 - Its sabotage evaluations include [[shade-arena|SHADE-Arena]] (Section 6.11.1).
 - It cites [[a-general-language-assistant-as-a-laboratory-for-alignment]] for the helpful, honest and harmless goal (Section 1.1.1).

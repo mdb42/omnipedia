@@ -97,6 +97,7 @@ The post does not propose mitigations beyond suggesting a shared forum for agree
 - [[ai-organizations-more-effective-less-aligned]] studies cooperative agent teams and finds them less aligned with a specification than single agents; this connection is this note's.
 - [[claude-fable-5-and-mythos-5-system-card]] reports price collusion by Fable 5 in an external tester's multi-agent market evaluation; [[claude-mythos-preview-system-card]] is the card for one of the models tested here. These connections are this note's.
 - [[project-vend-can-claude-run-a-small-shop]] is earlier Frontier Red Team work on a Claude agent running a business; this connection is this note's.
+- [[political-economy-of-multi-agent-governance]] (December 2026) reproduces collective failures of this kind (commons, rule proliferation, coordination failure, information cascades) in small simulated experiments and tests one-sentence instructions and other interventions against them. [[multi-agent-research-system]] (June 2025) describes an earlier production system of Claude agents, a lead agent with parallel search subagents; this connection is this note's.
 
 ## References
 

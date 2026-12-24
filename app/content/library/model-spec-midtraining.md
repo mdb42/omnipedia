@@ -163,6 +163,7 @@ Further points matter for reading the numbers:
 - [[constitutional-ai-harmlessness-from-ai-feedback]] is listed among the post-training methods MSM could be combined with.
 - [[auditing-language-models-for-hidden-objectives]] and [[from-shortcuts-to-sabotage]] are among the SDF studies the paper builds on, which used synthetic documents to implant beliefs and behaviors in model organisms.
 - This note pairs the paper with [[stress-testing-model-specs]] and [[abstractive-red-teaming-of-character]], which test written specs from the outside by searching for situations in which models diverge from or violate them; the MSM paper cites neither.
+- [[anthropics-alignment-training-interventions|Anthropic's Alignment Training Interventions]] (December 2026) describes the production counterpart: synthetic documents about Claude's constitution trained on in supervised fine-tuning "in a fashion akin to further pretraining", whose added benefit on current agentic behaviors Anthropic calls "relatively little". The connection is this note's; neither document cites the other.
 
 ## References
 

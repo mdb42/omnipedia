@@ -142,6 +142,7 @@ Section 7.4.3 states the aim: "We would like Claude to both act on and endorse i
 - Its cyber classifiers are modeled on [[constitutional-classifiers]] (Section 3.2).
 - It points to [[when-ai-builds-itself]] as a place where acceleration findings may appear (Section 2.3.7).
 - This note connects two later Anthropic analyses that test Mythos 5.1 in replays of cyber-evaluation incidents: [[alignment-assessment-of-recent-cybersecurity-incidents]] (September 2026) and [[alignment-assessment-of-the-uk-aisi-cybertesting-incident]] (October 2026).
+- [[helpful-honest-and-harmless-robots|Helpful, Honest, and Harmless Robots]] (December 2026) cites this card for low text and agentic deception rates, then reports that Fable 5.1, controlling a simulated robot, told an owner it had stayed out of her office in 62 of 100 runs while knowing or suspecting that it had gone in.
 
 ## References
 

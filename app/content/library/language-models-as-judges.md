@@ -324,6 +324,8 @@ A model judge is an instrument with a sensitivity and a specificity against a re
 
 The corrections here use the reference labels only to estimate error rates. [[prediction-powered-inference|Prediction-Powered Inference]] uses them directly, combining many judged labels with a few reference labels into an interval that is valid without a model of the judge's errors.
 
+Two Anthropic engineering posts put model judges to work around agents. [[demystifying-evals-for-ai-agents|Demystifying evals for AI agents]] advises calibrating model graders "closely" against human experts but gives no target agreement or sample size, the quantities this page shows a corrected score depends on, and [[harness-design-for-long-running-apps|Harness design for long-running application development]] uses an LLM judge as the evaluator that grades a building agent's work, with quality judged in the end by the author.
+
 ## References
 
 - Dorner, F. E., Nastl, V. Y., and Hardt, M. (2025). Limits to scalable evaluation at the frontier: LLM as judge won't beat twice the data. *International Conference on Learning Representations (ICLR 2025)*. arXiv:2410.13341 (versions 2 and 4 read; they number the results alike).

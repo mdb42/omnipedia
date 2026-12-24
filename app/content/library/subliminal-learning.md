@@ -154,6 +154,7 @@ Points that bear on how far the results reach:
 - [[persona-vectors]] uses activation directions to flag training data likely to shift a model's traits. This note connects it to research question 5; the subliminal learning paper does not test it.
 - [[teaching-claude-why]] and [[constitutional-ai-harmlessness-from-ai-feedback]] describe training on text that Claude models generate from written principles. This note connects them as cases of the practice the paper studies; the paper itself does not discuss them.
 - [[a-small-number-of-samples-can-poison-llms-of-any-size]] studies deliberate poisoning of training data. The paper does not cite it; it contrasts subliminal learning with earlier clean-label poisoning work, which is targeted and optimized.
+- [[neuron-basis-safety-applications|Returning to the Neuron Basis, Part 2]] (November 2026) includes two subliminal-learning students among the model organisms in which it relates neuron activation changes to the fine-tuned behavior, and among the adapters its Claude auditors examine.
 
 ## References
 

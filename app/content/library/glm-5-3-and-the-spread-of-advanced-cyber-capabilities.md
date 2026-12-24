@@ -83,6 +83,7 @@ Two of the three bypasses are textual. The deceptive framing is described as "su
 - **The Claude models compared.** The engagement table's Claude rows are Opus 4.8, Opus 5 and Mythos 5, documented in the [[claude-opus-4-8-system-card|Claude Opus 4.8]], [[claude-opus-5-system-card|Claude Opus 5]] and [[claude-fable-5-and-mythos-5-system-card|Claude Fable 5 and Mythos 5]] system cards. The last describes its cyber classifiers as "modeled on" [[constitutional-classifiers]] (this note's connection; the post does not describe its safeguards).
 - **Open-weight models.** [[ai-models-may-be-capable-of-self-replicating|AI models may be capable of self-replicating without access to a datacenter]] (October 2026) tests GLM-5.2, the predecessor that scores 0% here, on autonomous replication (this note's connection).
 - **Cyber defense.** [[building-ai-for-cyber-defenders|Building AI for cyber defenders]] (September 2025) sets out the case for equipping defenders that the post's closing section makes again (this note's connection).
+- **Distillation.** [[strengthening-defenses-against-distillation-attacks|Strengthening our defenses against distillation attacks]] (October 2026) says Zhipu "distilled the cyber capabilities of leading US models" while developing GLM-5.3, and describes the classifiers Anthropic built against such extraction.
 
 ## References
 

@@ -85,6 +85,7 @@ The post is guidance from experience: Anthropic's own agents and work with custo
 
 - **The SWE-bench agent.** The coding agent and the tool lesson about absolute file paths come from the work described in [[raising-the-bar-on-swe-bench-verified-with-claude-3-5-sonnet|Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet]] (October 2024), which the post links.
 - **Later Anthropic documents.** [[trustworthy-agents-in-practice|Trustworthy agents in practice]] (April 2026) links to this post for its definition of an agent as a model that directs its own processes and tool use, deciding for itself how to reach the user's goal rather than following a fixed script.
+- **Later engineering posts.** [[multi-agent-research-system|How We Built Our Multi-Agent Research System]] (June 2025) runs the orchestrator-workers pattern in production behind Claude's Research feature, and [[writing-tools-for-agents|Writing Effective Tools for Agents, with Agents]] (September 2025) turns the advice to engineer tool definitions into an evaluation loop. [[effective-harnesses-for-long-running-agents|Effective harnesses for long-running agents]] (November 2025) and [[harness-design-for-long-running-apps|Harness design for long-running application development]] (March 2026) extend these patterns to agents working across many context windows; the latter quotes this post's advice to find the simplest solution.
 - **Wiki.** Routing is a classification problem; see [[text-classification]] for the general setting.
 
 ## References

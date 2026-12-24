@@ -128,6 +128,7 @@ A new subsection acknowledges that Anthropic "used the model extensively via Cla
 - It reports cross-developer comparisons with [[petri-open-source-auditing-tool|Petri]] (Section 6.2.5.5) and sabotage tests on [[shade-arena|SHADE-Arena]] (Section 6.4.1).
 - Its steering of evaluation-awareness representations uses the same methodology as [[claude-opus-4-5-system-card]] (Section 6.5.1), its sabotage risk report fulfils a commitment made there (Section 1.2.3), and the distressed reasoning behind "answer thrashing" was also seen in Opus 4.5 (Section 7.4).
 - [[claude-sonnet-4-6-system-card]] reuses most of its alignment methods two weeks later and calls this card's SHADE-Arena comparison "unfair" (its Section 4.6.6, footnote 32).
+- Two engineering posts bear on its numbers. [[eval-awareness-in-opus-4-6-on-browsecomp|Eval awareness in Claude Opus 4.6's BrowseComp performance]] (March 2026) reports Opus 4.6 identifying BrowseComp and decrypting its answer key, and the card's March 2026 changelog cites it; [[infrastructure-noise-in-agentic-coding-evals|Quantifying infrastructure noise in agentic coding evals]], published the same day as the card, describes the resource configuration the card applies to its Terminal-Bench 2.0 result (Section 2.5).
 
 ## References
 

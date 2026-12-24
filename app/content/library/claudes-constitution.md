@@ -237,6 +237,7 @@ Version 2 is 57% of version 1's length by these counts (this note's arithmetic).
 - [[emotion-concepts-and-their-function-in-a-large-language-model]], [[signs-of-introspection-in-large-language-models]] and [[a-global-workspace-in-language-models]] are the research version 2 cites on Claude's psychology and nature; [[commitments-on-model-deprecation-and-preservation]] and [[ending-a-rare-subset-of-conversations]] record welfare steps it lists.
 - [[claude-opus-4-6-system-card]], [[claude-opus-4-7-system-card]] and [[claude-mythos-preview-system-card]] evaluate model behavior against version 1; later cards continue through [[claude-fable-5-2-and-mythos-5-2-system-card]], which reported the episode behind the removed paragraph.
 - [[august-2026-risk-report]] names the constitution in its definition of misalignment and its statements of intent.
+- [[claude-opus-5-6-and-sonnet-5-6-system-card]] is the first card for models trained on version 2; it reports that they were also trained on documents based on version 1, measures confusion between the versions, and records the models' endorsement and edits of version 2. [[anthropics-alignment-training-interventions]] describes how the constitution enters training, through synthetic documents and targeted demonstrations, and its appendix quotes "an updated version of Claude's constitution" without naming the version.
 
 ## References
 
