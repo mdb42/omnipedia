@@ -1,6 +1,6 @@
 ---
 title: Anthropic Research
-summary: Reading notes on Anthropic's research from December 2021 to December 2026, opening with Claude's constitution as revised in December 2026, then threads by research question, from Constitutional AI and interpretability to agents, engineering practice, system cards and AI-accelerated AI research, with the rest by year.
+summary: Reading notes on Anthropic's research from December 2021 to December 2026, opening with Claude's constitution as revised in December 2026, then threads by research question, from Constitutional AI to agents, system cards and AI-accelerated research, with the rest by year.
 tags: anthropic, alignment, constitutional ai, reading notes
 type: topic
 order: 2
