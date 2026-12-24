@@ -15,6 +15,11 @@ Data: the diabetes study (442 patients; see dsdata.py).
    progression on BMI, fitted with and without the bad value; their coefficients and test errors.
    The same bad value placed in the test set instead: how MSE, RMSE and MAE change.
 5. MAPE of the three-input model, and its largest terms.
+6. Writer pass and fix round (Dec 2026, appended after the review pass): asserts for every number the article
+   body prints from sections 1-5; paired t-tests (unit: test patient, conditional on the one training set) of
+   five model comparisons with Holm's correction, and a sign-flip randomization test of the same differences;
+   where the clean least-squares and least-absolute-deviations lines cross; HuberRegressor on an
+   intercept-only model, for Problem 3.
 Writes data/regression-loss-functions.json for tools/figures/regression-loss-functions.py.
 
 Run: python tools/experiments/data-science/regression-loss-functions.py
@@ -229,3 +234,146 @@ assert rnd(346 - c_h, 2) == 196.16
 assert rnd(c_h, 2) == 149.84 and inside == 399 and ys[-1] - c_h > delta
 assert rnd(mean_b - math.fsum(ys) / n_all, 2) == 7.05 and c_hb == c_h
 print('review-pass asserts passed')
+
+print('\n== Writer pass (Dec 2026): asserts for the article body, paired tests, and two new checks')
+# Every number the article body prints from sections 1-5, rounded half up as printed, asserted
+# against the unrounded value.
+assert [rnd(v, 2) for v in e5] == [-11.83, -48.03, -15.76, 68.95, 6.67]
+assert [rnd(v, 1) for v in e5 ** 2] == [139.8, 2306.7, 248.4, 4753.9, 44.4]
+assert rnd(np.sum(e5 ** 2), 2) == 7493.22 and rnd(np.sum(np.abs(e5)), 2) == 151.23
+assert (rnd(m5['mse'], 2), rnd(m5['rmse'], 2), rnd(m5['mae'], 2)) == (1498.64, 38.71, 30.25)
+assert rnd(m5['rmse'] / m5['mae'], 3) == 1.280
+assert rnd(100 * e5[3] ** 2 / np.sum(e5 ** 2), 1) == 63.4 and rnd(100 * abs(e5[3]) / np.sum(np.abs(e5)), 1) == 45.6
+assert rnd(mean, 2) == 152.13 and rnd(mean, 1) == 152.1 and float(np.median(y)) == 140.5
+assert rnd(np.mean((y - mean) ** 3) / np.std(y) ** 3, 2) == 0.44
+for c_, want in ((mean, (5929.9, 77.01, 65.76)), (np.median(y), (6065.2, 77.88, 65.04))):
+    mse_c = np.mean((y - c_) ** 2)
+    assert (rnd(mse_c, 1), rnd(np.sqrt(mse_c), 2), rnd(np.mean(np.abs(y - c_)), 2)) == want
+assert (len(itr), len(ite)) == (294, 148) and rnd(ytr.mean(), 1) == 157.7 and rnd(yte.mean(), 1) == 141.1
+want_rows = [  # columns, train RMSE, train MAE, test MSE, test RMSE, test MAE, test R2 (test mean), R2 (training mean)
+    (0, 78.77, 67.69, 5476.2, 74.00, 64.10, -0.053, 0.000),
+    (1, 64.13, 53.44, 3526.9, 59.39, 49.99, 0.322, 0.356),
+    (3, 56.05, 46.51, 3085.0, 55.54, 45.48, 0.407, 0.437),
+    (10, 53.27, 43.18, 3096.9, 55.65, 44.26, 0.404, 0.434),
+    (65, 47.32, 37.04, 3754.3, 61.27, 48.14, 0.278, 0.314)]
+for r_, w_ in zip(rows, want_rows):
+    got = (r_['k'], rnd(r_['train']['rmse'], 2), rnd(r_['train']['mae'], 2), rnd(r_['test']['mse'], 1),
+           rnd(r_['test']['rmse'], 2), rnd(r_['test']['mae'], 2), rnd(r_['r2te'], 3), rnd(r_['r2te_trmean'], 3))
+    assert got == w_, (got, w_)
+assert rnd(rows[2]['test']['medae'], 2) == 38.51 and rnd(rows[3]['test']['medae'], 2) == 38.25
+assert rnd(rows[2]['test']['maxae'], 1) == 153.2 and rnd(rows[3]['test']['maxae'], 1) == 163.2
+assert [rnd(r_['test']['rmse'] / r_['test']['mae'], 3) for r_ in rows] == [1.154, 1.188, 1.221, 1.257, 1.273]
+assert rnd(xtr[j], 1) == 42.2 and ytr[j] == 242 and ybad[j] == 2420
+want_fits = {'least squares|clean': (-105.97, 9.974, 59.39, 49.99), 'least squares|bad': (-245.37, 15.528, 64.16, 52.02),
+             'least absolute|clean': (-153.98, 11.531, 58.00, 47.70), 'least absolute|bad': (-164.40, 12.000, 58.41, 47.87),
+             'Huber|clean': (-129.58, 10.845, 59.11, 49.32), 'Huber|bad': (-141.19, 11.315, 59.33, 49.27)}
+for k_, w_ in want_fits.items():
+    f_ = fits[k_]
+    assert (rnd(f_['b0'], 2), rnd(f_['b1'], 3), rnd(f_['rmse'], 2), rnd(f_['mae'], 2)) == w_, (k_, f_)
+assert all(abs(fits[f'{m_}|bad']['b1'] - fits[f'{m_}|clean']['b1']) < 0.5 for m_ in ('least absolute', 'Huber'))
+assert rnd(fits['least squares|clean']['b0'] + 20 * fits['least squares|clean']['b1'], 1) == 93.5
+assert rnd(fits['least absolute|clean']['b0'] + 20 * fits['least absolute|clean']['b1'], 1) == 76.6
+assert yte[jt] == 163 and ybt[jt] == 1630 and rnd(pte[jt], 1) == 235.3
+assert (rnd(clean['mse'], 1), rnd(dirty['mse'], 1), rnd(dirty['mse'] / clean['mse'], 2)) == (3085.0, 16191.9, 5.25)
+assert (rnd(clean['rmse'], 2), rnd(dirty['rmse'], 2), rnd(dirty['rmse'] / clean['rmse'], 2)) == (55.54, 127.25, 2.29)
+assert (rnd(clean['mae'], 2), rnd(dirty['mae'], 2), rnd(dirty['mae'] / clean['mae'], 2)) == (45.48, 54.41, 1.20)
+assert rnd(dirty['medae'], 2) == rnd(clean['medae'], 2) == 38.51 and rnd(dirty['rmse'] / dirty['mae'], 2) == 2.34
+assert rnd(100 * ape.mean(), 1) == 49.2 and rnd(100 * np.median(ape), 1) == 29.2
+assert (yte[o[0]], rnd(pte[o[0]], 0), rnd(100 * ape[o[0]], 0)) == (25, 140, 460)
+assert (yte < 60).sum() == 18 and rnd(100 * ape[yte < 60].sum() / ape.sum(), 1) == 37.5 and rnd(100 * sym, 1) == 32.2
+
+# Paired tests on the 148 test patients (unit: test patient; conditional on the one training set of 294).
+# Two-sided paired t-tests of per-patient squared or absolute errors; Holm's correction over the five.
+from scipy import stats  # noqa: E402
+P_ = {}
+for (name_, cols_, deg_), r_ in zip(specs, rows):
+    if cols_ is None:
+        P_[name_] = np.full(len(ite), ytr.mean())
+    else:
+        mdl_ = make_pipeline(PolynomialFeatures(deg_, include_bias=False), LinearRegression()).fit(X[itr][:, cols_], ytr)
+        P_[name_] = mdl_.predict(X[ite][:, cols_])
+    assert abs(np.mean((yte - P_[name_]) ** 2) - r_['test']['mse']) < 1e-9
+pls = LinearRegression().fit(xtr.reshape(-1, 1), ytr).predict(xte.reshape(-1, 1))
+plad = QuantileRegressor(quantile=0.5, alpha=0, solver='highs').fit(xtr.reshape(-1, 1), ytr).predict(xte.reshape(-1, 1))
+assert abs(np.mean(np.abs(yte - plad)) - fits['least absolute|clean']['mae']) < 1e-9
+se_ = lambda p: (yte - p) ** 2  # noqa: E731
+ae_ = lambda p: np.abs(yte - p)  # noqa: E731
+fam = [('three inputs vs all ten, squared error', se_(P_['BMI, BP, S5']), se_(P_['all ten'])),
+       ('three inputs vs all ten, absolute error', ae_(P_['BMI, BP, S5']), ae_(P_['all ten'])),
+       ('degree 2 vs three inputs, squared error', se_(P_['all ten, degree 2']), se_(P_['BMI, BP, S5'])),
+       ('degree 2 vs all ten, squared error', se_(P_['all ten, degree 2']), se_(P_['all ten'])),
+       ('least absolute vs least squares on BMI, absolute error', ae_(plad), ae_(pls))]
+praw = [stats.ttest_rel(a_, b_).pvalue for _, a_, b_ in fam]
+order_ = np.argsort(praw)
+holm = np.empty(len(fam))
+run_ = 0.0
+for i_, j_ in enumerate(order_):
+    run_ = max(run_, min(1.0, (len(fam) - i_) * praw[j_]))
+    holm[j_] = run_
+lower = []
+for (lab_, a_, b_), p_, h_ in zip(fam, praw, holm):
+    d_ = a_ - b_
+    lower.append(int(np.sum(d_ < 0)))
+    print(f'  {lab_}: mean difference {d_.mean():.2f}, first lower for {lower[-1]} of {len(d_)}; p = {p_:.3g}, Holm {h_:.3g}')
+assert lower == [74, 74, 73, 68, 88]
+assert [rnd(v, 2) for v in praw] == [0.93, 0.35, 0.08, 0.08, 0.00] and rnd(praw[4], 4) == 0.0025
+assert [rnd(v, 2) for v in holm] == [0.93, 0.70, 0.31, 0.31, 0.01] and rnd(holm[4], 3) == 0.012
+assert rnd(np.mean(ae_(pls) - ae_(plad)), 2) == 2.29
+
+# Where the clean least-squares and least-absolute-deviations lines on BMI cross.
+f_ls, f_lad = fits['least squares|clean'], fits['least absolute|clean']
+x_cross = (f_ls['b0'] - f_lad['b0']) / (f_lad['b1'] - f_ls['b1'])
+print(f'  clean least-squares and least-absolute lines cross at BMI {x_cross:.1f}; '
+      f'training BMI {xtr.min():.1f} to {xtr.max():.1f}; {int(np.sum(xtr > x_cross))} of {len(xtr)} training patients above')
+assert rnd(x_cross, 1) == 30.8 and int(np.sum(xtr > x_cross)) == 50
+
+# scikit-learn 1.6.1 HuberRegressor on an intercept-only model (one constant input column), for Problem 3:
+# it estimates the scale jointly, so its center differs from the bisection with a MAD scale.
+Z0 = np.zeros((n_all, 1))
+hz = HuberRegressor(epsilon=1.35, alpha=0, max_iter=10000).fit(Z0, y)
+ybig = y.copy()
+ybig[int(np.argmax(y))] = 3460
+hzb = HuberRegressor(epsilon=1.35, alpha=0, max_iter=10000).fit(Z0, ybig)
+print(f'  HuberRegressor, intercept only: center {hz.intercept_:.2f}, scale {hz.scale_:.2f}; '
+      f'after 346 -> 3460: center {hzb.intercept_:.2f}, scale {hzb.scale_:.2f}')
+assert rnd(hz.intercept_, 2) == 144.87 and rnd(hz.scale_, 2) == 61.99 and rnd(hzb.intercept_, 2) == 144.87
+print('writer-pass asserts passed')
+# For a fixed scale, the center HuberRegressor reports is the Huber center with threshold epsilon * scale.
+c_sk = huber_center(ys, 1.35 * hz.scale_)
+in_sk = sum(abs(v - c_sk) <= 1.35 * hz.scale_ for v in ys)
+print(f'  threshold 1.35 x {hz.scale_:.2f} = {1.35 * hz.scale_:.2f}; bisection center {c_sk:.2f}; within it: {in_sk} of {n_all}')
+assert abs(c_sk - hz.intercept_) < 0.01 and rnd(1.35 * hz.scale_, 2) == 83.69
+print('writer-pass asserts passed (2)')
+assert in_sk == 301
+# Robust fits: slope shifts of 0.47 each, and test RMSE and MAE shifts under half a unit.
+for m_ in ('least absolute', 'Huber'):
+    cl_, bd_ = fits[f'{m_}|clean'], fits[f'{m_}|bad']
+    assert rnd(bd_['b1'] - cl_['b1'], 2) == 0.47
+    assert abs(bd_['rmse'] - cl_['rmse']) < 0.5 and abs(bd_['mae'] - cl_['mae']) < 0.5
+print('writer-pass asserts passed (3)')
+# Fix round (Dec 2026): a sign-flip randomization test of the same five mean differences (20,000 random sign
+# assignments over the 148 test patients, seed 0; p = (count of |mean| at least the observed + 1) / 20,001),
+# Holm over the five; and how much of the degree-2-against-three-inputs squared-error difference five patients carry.
+rng_f = np.random.default_rng(0)
+S_f = rng_f.choice([-1.0, 1.0], size=(20000, len(ite)))
+pflip = []
+for _, a_, b_ in fam:
+    d_ = a_ - b_
+    obs_ = abs(d_.mean())
+    null_ = np.abs(S_f @ d_) / len(d_)
+    pflip.append((int(np.sum(null_ >= obs_ - 1e-12)) + 1) / 20001)
+ordf = np.argsort(pflip)
+holm_f = np.empty(len(fam))
+run_ = 0.0
+for i_, j_ in enumerate(ordf):
+    run_ = max(run_, min(1.0, (len(fam) - i_) * pflip[j_]))
+    holm_f[j_] = run_
+print('  sign-flip p: ' + ', '.join(f'{v:.3g}' for v in pflip) + '; Holm: ' + ', '.join(f'{v:.3g}' for v in holm_f))
+assert [rnd(v, 2) for v in holm_f] == [0.93, 0.68, 0.29, 0.29, 0.01] and rnd(holm_f[4], 3) == 0.013
+assert [bool(h1 < 0.05) for h1 in holm_f] == [bool(h2 < 0.05) for h2 in holm]
+d23 = fam[2][1] - fam[2][2]
+top5 = np.sort(d23)[::-1][:5].sum() / d23.sum()
+print(f'  degree 2 vs three inputs: five largest per-patient differences carry {100 * top5:.1f}% of the summed difference; '
+      f'largest {np.max(d23):.0f}')
+assert rnd(100 * top5, 1) == 99.3
+print('fix-round asserts passed')

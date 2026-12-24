@@ -108,18 +108,23 @@ out['medsim'] = dict(true=true_sd, mean=bse.mean(), median=float(np.median(bse))
 
 print('\n=== 3b. Coverage of 95% intervals, exponential population (mean 1, median ln 2) ===')
 cov = {}
+cov_hits = {}    # per-sample hits (t, percentile), kept in memory for the paired tests at the end (Dec 2026)
 for m in (10, 20, 40, 80):
     ct = cp = 0
     R = 4000
+    ht, hp = [], []
     for r in range(R):
         s = rng.exponential(1, m)
         tq = stats.t.ppf(0.975, m - 1)
         se = s.std(ddof=1) / np.sqrt(m)
         ct += (s.mean() - tq * se <= 1 <= s.mean() + tq * se)
+        ht.append(bool(s.mean() - tq * se <= 1 <= s.mean() + tq * se))
         bm = s[rng.integers(0, m, (2000, m))].mean(1)
         lo, hi = np.percentile(bm, [2.5, 97.5])
         cp += (lo <= 1 <= hi)
+        hp.append(bool(lo <= 1 <= hi))
     cov[m] = (ct / R, cp / R)
+    cov_hits[m] = (np.array(ht), np.array(hp))
     print(f'mean, n = {m:2d}: t interval {ct / R:.3f}, percentile interval {cp / R:.3f}')
 covmed = {}
 for m in (25, 80):
@@ -178,7 +183,7 @@ def boot_estimates(method, x, yy, B, rng):
     R = (err1c - err) / (gamma - err) if (err1c > err and gamma > err) else 0.0
     w = 0.632 / (1 - 0.368 * R)
     e632p = (1 - w) * err + w * err1c
-    return dict(train=err, naive=np.mean(naive), err1=err1, e632=e632, e632p=e632p)
+    return dict(train=err, naive=np.mean(naive), err1=err1, e632=e632, e632p=e632p, gamma=gamma, R=R)
 
 
 def cv10(method, x, yy, rng):
@@ -191,8 +196,9 @@ def cv10(method, x, yy, rng):
 
 
 pe = {}
+pe_rec = {}      # per-training-set values, kept in memory for the tests at the end (Dec 2026)
 for method in ('cubic', '1nn'):
-    rec = {k: [] for k in ('train', 'naive', 'err1', 'e632', 'e632p', 'cv10', 'ET')}
+    rec = {k: [] for k in ('train', 'naive', 'err1', 'e632', 'e632p', 'gamma', 'R', 'cv10', 'ET')}
     for r in range(RS):
         x = rng.uniform(0, 1, NS)
         yy = np.sin(5 * x) + rng.normal(0, SIG, NS)
@@ -202,6 +208,7 @@ for method in ('cubic', '1nn'):
         rec['cv10'].append(cv10(method, x, yy, rng))
         rec['ET'].append(SIG ** 2 + np.mean((fit_predict(method, x, yy, grid) - fg) ** 2))
     rec = {k: np.array(v) for k, v in rec.items()}
+    pe_rec[method] = rec
     Err = rec['ET'].mean()
     print(f'{method}: expected error {Err:.4f}')
     pe[method] = dict(Err=Err)
@@ -370,3 +377,122 @@ assert (dp['smin'], dp['smax'], rnd(dp['smean'], 1)) == (140, 181, 162.9)
 # Le Cam's bound for Bin(442, 1/442) against Poisson(1): n p^2 = 1/442.
 assert rnd(1 / 442, 4) == 0.0023
 print('second-opinion asserts passed')
+
+print('\n== Writer pass (Dec 2026): tests and ratios the revised page states')
+
+
+def holm(ps):
+    """Holm-adjusted p-values, in the input order."""
+    order = np.argsort(ps)
+    adj = np.empty(len(ps))
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+# Ratios in the slope section and the median simulation (unrounded values).
+r_cl_hc0 = d_['se_cl'] / d_['se_hc0']
+r_hc0_boot = d_['se_hc0'] / d_['se_boot']
+bias_rel = (np.mean(d_['boot_slopes']) - d_['slope']) / d_['se_boot']
+print(f'textbook / HC0 SE {r_cl_hc0:.4f}; HC0 / bootstrap SE {r_hc0_boot:.4f}; bias / bootstrap SE {bias_rel:.4f}')
+lo_rel = out['medsim']['p10'] / exact_sd_med
+hi_rel = out['medsim']['p90'] / exact_sd_med
+print(f'10th and 90th percentiles of the bootstrap SEs over the exact SD: {lo_rel:.3f}, {hi_rel:.3f}; '
+      f'Monte Carlo relative SD at B = 1,000: {1 / math.sqrt(2 * 999):.4f}')
+pess = pe['cubic']['err1']['mean'] / pe['cubic']['Err'] - 1
+print(f'cubic: leave-one-out bootstrap above the expected error by {pess:.4f}')
+oob40 = 200 * (39 / 40) ** 40
+print(f'n = 40, B = 200: expected out-of-bag rounds per case {oob40:.2f}')
+
+# Width of the percentile interval for a mean against the t interval: the bootstrap mean has the plug-in
+# SD s * sqrt((n - 1) / n) / sqrt(n) (plug-in-principle, Theorem 4); a normal bootstrap distribution puts
+# its 2.5th and 97.5th percentiles 1.96 such SDs from the centre, against t_{n-1} * s / sqrt(n).
+for m_ in (10, 80):
+    tq_ = stats.t.ppf(0.975, m_ - 1)
+    print(f'n = {m_}: t quantile {tq_:.3f}; width ratio {stats.norm.ppf(0.975) * math.sqrt((m_ - 1) / m_) / tq_:.4f}')
+
+# Coverage: Monte Carlo SE of a coverage near 0.95 from 4,000 samples; paired comparison of the two
+# intervals on the same samples (exact McNemar test on the discordant samples), Holm over the four sizes.
+print(f'Monte Carlo SE of a coverage of 0.95 from 4,000 samples: {math.sqrt(0.95 * 0.05 / 4000):.4f}')
+mc_p = []
+for m_, (ht_, hp_) in cov_hits.items():
+    b_ = int(np.sum(ht_ & ~hp_))
+    c_ = int(np.sum(~ht_ & hp_))
+    p_ = stats.binomtest(b_, b_ + c_, 0.5).pvalue
+    mc_p.append(p_)
+    print(f'n = {m_}: t covers and percentile misses {b_}; percentile covers and t misses {c_}; McNemar p = {p_:.3g}')
+print('  Holm-adjusted:', ', '.join(f'{v:.3g}' for v in holm(np.array(mc_p))))
+
+# Prediction error: mean gamma-hat and R-hat; bias of each estimator tested against the true conditional
+# error Err_T, paired over the 1,000 training sets (one-sample t on estimate - Err_T), Holm over the 12.
+fam, labels = [], []
+for meth in ('cubic', '1nn'):
+    rc = pe_rec[meth]
+    print(f'{meth}: mean no-information error {rc["gamma"].mean():.4f}; mean R-hat {rc["R"].mean():.4f} '
+          f'(range {rc["R"].min():.4f}-{rc["R"].max():.4f}); mean weight {np.mean(0.632 / (1 - 0.368 * rc["R"])):.4f}')
+    for k_ in ('train', 'naive', 'err1', 'e632', 'e632p', 'cv10'):
+        dd = rc[k_] - rc['ET']
+        tt = stats.ttest_1samp(dd, 0.0)
+        fam.append(tt.pvalue)
+        labels.append((meth, k_, dd.mean(), tt.statistic))
+adj = holm(np.array(fam))
+for (meth, k_, mdd, tst), p_, pa in zip(labels, fam, adj):
+    print(f'  {meth:5s} {k_:6s}: mean (estimate - Err_T) {mdd:+.4f}; t = {tst:8.2f}; p = {p_:.3g}; Holm {pa:.3g}')
+# Paired differences between estimators on the same training sets.
+for meth, a_, b2 in (('cubic', 'e632', 'cv10'), ('cubic', 'e632p', 'cv10'), ('1nn', 'err1', 'cv10')):
+    dd = pe_rec[meth][a_] - pe_rec[meth][b2]
+    tt = stats.ttest_1samp(dd, 0.0)
+    print(f'  {meth} {a_} - {b2}: mean {dd.mean():+.5f}, t = {tt.statistic:.2f}, p = {tt.pvalue:.3g}')
+assert rnd(r_cl_hc0, 2) == 1.10 and rnd(r_hc0_boot, 3) == 1.009 and rnd(bias_rel, 2) == 0.04
+assert rnd(lo_rel, 2) == 0.64 and rnd(hi_rel, 2) == 1.51 and rnd(1 / math.sqrt(2 * 999), 3) == 0.022
+assert rnd(pess, 2) == 0.13 and rnd(oob40, 1) == 72.6
+assert rnd(stats.t.ppf(0.975, 9), 3) == 2.262 and rnd(stats.norm.ppf(0.975) * math.sqrt(0.9) / stats.t.ppf(0.975, 9), 2) == 0.82
+assert rnd(stats.norm.ppf(0.975) * math.sqrt(79 / 80) / stats.t.ppf(0.975, 79), 2) == 0.98
+assert rnd(math.sqrt(0.95 * 0.05 / 4000), 4) == 0.0034
+disc = {m_: (int(np.sum(a & ~b)), int(np.sum(~a & b))) for m_, (a, b) in cov_hits.items()}
+assert disc == {10: (170, 0), 20: (66, 2), 40: (29, 9), 80: (40, 15)}
+assert all(v < 0.01 for v in holm(np.array(mc_p)))
+rc1, rcc = pe_rec['1nn'], pe_rec['cubic']
+assert rnd(rc1['gamma'].mean(), 2) == 1.16 and rnd(rc1['R'].mean(), 2) == 0.17 and rnd(rc1['R'].max(), 2) == 0.37
+assert rnd(np.mean(0.632 / (1 - 0.368 * rc1['R'])), 2) == 0.67
+assert rnd(rcc['gamma'].mean(), 2) == 1.07 and rnd(rcc['R'].mean(), 2) == 0.04
+p_by = {(meth, k_): pa for (meth, k_, _m, _t), pa in zip(labels, adj)}
+assert all(p_by[('cubic', k_)] > 0.05 for k_ in ('e632', 'e632p', 'cv10')) and p_by[('1nn', 'cv10')] > 0.05
+assert all(p_by[('cubic', k_)] < 0.001 for k_ in ('train', 'naive', 'err1'))
+assert all(p_by[('1nn', k_)] < 0.001 for k_ in ('train', 'naive', 'err1', 'e632', 'e632p'))
+assert rnd(np.mean(rc1['err1'] - rc1['ET']) / pe['1nn']['Err'], 2) == 0.03
+assert rnd(40 * (1 - (39 / 40) ** 40), 1) == 25.5 and 1 / (2 * 0.5 * math.sqrt(25)) == 0.2
+assert [rnd(1 - (1 - 1 / m_) ** m_, 4) for m_ in (5, 10, 442)] == [0.6723, 0.6513, 0.6325]
+assert int(np.sum(counts >= 4)) == 12 and rnd(1 - 0.98 ** 50, 3) == 0.636
+assert rnd(1 / math.sqrt(2 * 49), 3) == 0.101
+assert [rnd(p_, 3) for p_ in pois] == [0.368, 0.368, 0.184, 0.061]
+pp = {}
+for meth, a_, b2 in (('cubic', 'e632', 'cv10'), ('cubic', 'e632p', 'cv10'), ('1nn', 'err1', 'cv10')):
+    dd = pe_rec[meth][a_] - pe_rec[meth][b2]
+    pp[(meth, a_)] = (dd.mean(), stats.ttest_1samp(dd, 0.0).pvalue)
+assert rnd(pp[('cubic', 'e632')][1], 2) == 0.21 and rnd(pp[('cubic', 'e632p')][1], 2) == 0.82
+assert pp[('1nn', 'err1')][1] < 0.001 and rnd(pp[('1nn', 'err1')][0], 4) == 0.0049
+print('writer-pass asserts passed')
+
+# Fix round (Dec 2026): the .632 identity, the tables' bias and SD columns, the median simulation and the
+# diabetes out-of-bag figures, as printed; Holm over the three paired tests against 10-fold CV.
+for meth, sub_, b1, left in (('cubic', 0.0133, 0.0139, 0.0006), ('1nn', 0.0699, 0.0056, -0.0643)):
+    q = pe[meth]
+    sub = 0.368 * (q['err1']['mean'] - q['train']['mean'])
+    assert abs(q['e632']['bias'] - (q['err1']['bias'] - sub)) < 1e-12
+    assert rnd(sub, 4) == sub_ and rnd(q['err1']['bias'], 4) == b1 and rnd(q['e632']['bias'], 4) == left
+page_cols = {'cubic': {'train': (-0.0223, 0.0189), 'naive': (-0.0110, 0.0217), 'err1': (0.0139, 0.0289),
+                       'e632': (0.0006, 0.0249), 'e632p': (0.0009, 0.0251), 'cv10': (0.0009, 0.0258)},
+             '1nn': {'train': (-0.1844, 0.0000), 'naive': (-0.1153, 0.0174), 'err1': (0.0056, 0.0477),
+                     'e632': (-0.0643, 0.0302), 'e632p': (-0.0559, 0.0343), 'cv10': (0.0007, 0.0546)}}
+for meth, rows_ in page_cols.items():
+    for k_, (bias_, sd_) in rows_.items():
+        assert rnd(pe[meth][k_]['bias'], 4) == bias_ and rnd(pe[meth][k_]['sd'], 4) == sd_, (meth, k_)
+ms = out['medsim']
+assert (rnd(ms['mean'], 4), rnd(ms['median'], 4), rnd(ms['p10'], 4), rnd(ms['p90'], 4)) == (0.2173, 0.2132, 0.1298, 0.3041)
+assert rnd(dp['lo'], 0) == 2503 and rnd(dp['hi'], 0) == 3557 and int(loss_cnt.min()) == 53
+h3 = holm(np.array([pp[('cubic', 'e632')][1], pp[('cubic', 'e632p')][1], pp[('1nn', 'err1')][1]]))
+assert h3[0] > 0.05 and h3[1] > 0.05 and h3[2] < 0.001
+print('fix-round asserts passed')

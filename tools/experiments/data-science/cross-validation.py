@@ -338,3 +338,142 @@ assert sk_res['auto'][0] == 22 and rnd(sk_res['auto'][1], 1) == 3228.2 and rnd(s
 assert sk_res['auto'][3] == 86
 assert sk_res['brute'][0] == 22 and rnd(sk_res['brute'][1], 1) == 3225.3 and sk_res['brute'][3] == 85
 print('review-pass asserts passed')
+
+print('\n== Review pass (Dec 2026): values on the page, the variance tests and the scikit-learn code')
+# Section 1: the ten folds of the ten-input regression.
+assert sizes == [45, 45] + [44] * 8
+assert [rnd(v, 1) for v in fm] == [3112.0, 3766.9, 2346.3, 3501.1, 2651.4, 3359.2, 2644.8, 3098.3, 2254.6, 3117.8]
+assert rnd(fm.mean(), 1) == 2985.2 and rnd(fm.std(ddof=1), 1) == 498.1 and rnd(fm.std(ddof=1) / math.sqrt(10), 1) == 157.5
+assert rnd(train_mse, 1) == 2859.7 and rnd(pooled, 1) == 2987.3 and rnd(fm.min(), 0) == 2255 and rnd(fm.max(), 0) == 3767
+print(f'training MSE below pooled CV by {100 * (pooled - train_mse) / pooled:.2f}%')
+assert rnd(100 * (pooled - train_mse) / pooled, 0) == 4
+# Section 2: leave-one-out, the shortcut and GCV.
+Lt, Lb = out['loo']['ten'], out['loo']['BMI']
+assert rnd(Lt['brute'], 3) == 3001.753 and rnd(Lt['short'], 3) == 3001.753 and rnd(Lt['short'], 1) == 3001.8
+assert rnd(Lt['gcv'], 1) == 3007.5 and rnd(Lt['hmin'], 4) == 0.0072 and rnd(Lt['hmax'], 4) == 0.1276
+assert rnd(Lt['e'], 2) == -37.31 and rnd(Lt['d'], 2) == -42.77
+assert rnd(Lb['brute'], 1) == 3923.0 and rnd(Lb['train'], 1) == 3890.5 and Lb['hmax'] < 0.032
+H10 = A1 @ np.linalg.solve(A1.T @ A1, A1.T)
+d10 = (y - H10 @ y) / (1 - np.diag(H10))
+br10 = np.array([y[i] - A1[i] @ np.linalg.lstsq(np.delete(A1, i, 0), np.delete(y, i), rcond=None)[0] for i in range(n)])
+assert np.abs(br10 - d10).max() < 2e-11
+# Section 3: fold assignments.
+Ag = out['assign']
+assert rnd(Ag['mean'], 1) == 3008.7 and rnd(Ag['sd'], 1) == 21.4 and rnd(Ag['lo'], 0) == 2962 and rnd(Ag['hi'], 0) == 3061
+assert rnd(Ag['sd10'], 1) == 6.8
+# Section 4: the simulation tables, learning curves, correlations and naive standard errors.
+TABLE = {'cubic': {'K2': (0.1279, 0.0229, 0.0858), 'K5': (0.1083, 0.0033, 0.0292), 'K10': (0.1057, 0.0007, 0.0267),
+                   'K20': (0.1050, 0.0000, 0.0258), 'LOO': (0.1046, -0.0004, 0.0255), 'K10x10': (0.1059, 0.0009, 0.0260)},
+         '1nn': {'K2': (0.1946, 0.0106, 0.0627), 'K5': (0.1871, 0.0031, 0.0567), 'K10': (0.1850, 0.0010, 0.0554),
+                 'K20': (0.1845, 0.0005, 0.0556), 'LOO': (0.1840, 0.0000, 0.0551), 'K10x10': (0.1848, 0.0008, 0.0534)}}
+for m_, tab in TABLE.items():
+    for k_, (mu_, bi_, sd_) in tab.items():
+        r_ = sim[m_]['rows'][k_]
+        assert (rnd(r_['mean'], 4), rnd(r_['bias'], 4) + 0.0, rnd(r_['sd'], 4)) == (mu_, bi_, sd_), (m_, k_)
+Sc, S1 = sim['cubic'], sim['1nn']
+assert rnd(Sc['Err'], 4) == 0.1050 and rnd(S1['Err'], 4) == 0.1840
+assert rnd(Sc['sdT'], 4) == 0.0124 and rnd(S1['sdT'], 4) == 0.0251
+assert rnd(Sc['rows']['K10']['corr'], 2) == -0.03 and rnd(S1['rows']['K10']['corr'], 2) == 0.47
+assert rnd(Sc['nse']['K10'], 4) == 0.0228 and rnd(S1['nse']['K10'], 4) == 0.0369
+assert [rnd(Sc['lc'][m_], 4) for m_ in (20, 32, 36, 39)] == [0.1289, 0.1094, 0.1068, 0.1058]
+LCK = {'K2': 20, 'K5': 32, 'K10': 36, 'LOO': 39}
+gc = [Sc['rows'][k_]['mean'] - Sc['lc'][m_] for k_, m_ in LCK.items()]
+g1 = [S1['rows'][k_]['mean'] - S1['lc'][m_] for k_, m_ in LCK.items()]
+print('CV mean minus learning curve, cubic:', [f'{v:+.5f}' for v in gc], ' 1nn:', [f'{v:+.5f}' for v in g1])
+assert all(v < 0 for v in gc) and rnd(-max(gc), 4) == 0.0010 and rnd(-min(gc), 4) == 0.0013
+assert all(v > 0 for v in g1) and rnd(min(g1), 4) == 0.0002 and rnd(max(g1), 4) == 0.0015
+assert rnd(100 * Sc['rows']['K2']['bias'] / Sc['Err'], 0) == 22
+assert all(abs(Sc['rows'][k_]['bias']) / Sc['Err'] < 0.01 for k_ in ('K10', 'K20', 'LOO', 'K10x10'))
+assert rnd(Sc['lc'][20] - Sc['lc'][40], 4) == 0.0237 and rnd(S1['lc'][20] - S1['lc'][40], 4) == 0.0091
+sd1 = [S1['rows'][k_]['sd'] for k_ in ('K5', 'K10', 'K20', 'LOO')]
+assert rnd(max(sd1) - min(sd1), 4) == 0.0017
+# The variance steps: bootstrap over the 2,000 training sets (the independent unit), Holm over the six.
+rng_b = np.random.default_rng(20261224)
+BB_, steps, pvals, bdist = 4000, (('K2', 'K5'), ('K5', 'K10'), ('K10', 'LOO')), [], {}
+for m_ in ('cubic', '1nn'):
+    E_ = {k_: np.array(v) for k_, v in sim[m_]['est'].items()}
+    idx_ = rng_b.integers(0, RS, (BB_, RS))
+    for a_, b2_ in steps:
+        bd_ = np.array([E_[a_][i_].std(ddof=1) - E_[b2_][i_].std(ddof=1) for i_ in idx_])
+        p_ = max(2 * min(np.mean(bd_ <= 0), np.mean(bd_ >= 0)), 2 / BB_)
+        pvals.append(p_)
+        bdist[(m_, a_, b2_)] = bd_
+        print(f'  {m_} SD {a_} - {b2_}: {E_[a_].std(ddof=1) - E_[b2_].std(ddof=1):+.5f}, bootstrap p {p_:.4f}')
+order_ = np.argsort(pvals)
+adj_, run_ = np.empty(6), 0.0
+for r_, j_ in enumerate(order_):
+    run_ = max(run_, min(1.0, (6 - r_) * pvals[j_]))
+    adj_[j_] = run_
+print('  Holm-adjusted:', [f'{v:.4f}' for v in adj_])
+assert all(adj_[j_] < 0.005 for j_ in (0, 1, 2, 3)) and all(adj_[j_] > 0.05 for j_ in (4, 5))
+assert rnd(pvals[4], 2) == 0.06 and rnd(pvals[5], 2) == 0.35
+# Section 5a: tuning and nested cross-validation on the diabetes data.
+Nd = out['nested_dia']
+assert rnd(curve[0], 1) == 5633.2 and rnd(Nd['cvmin'], 1) == 3226.3 and Nd['kbest'] == 22 and rnd(curve[-1], 1) == 3362.0
+assert rnd(Nd['nested'], 1) == 3301.0 and sorted(Nd['chosen']) == [17, 19, 20, 20, 20, 21, 21, 21, 32, 68]
+assert rnd(100 * (Nd['nested'] - Nd['cvmin']) / Nd['nested'], 0) == 2
+# Section 5b: null data.
+Nn = out['nested_null']
+assert (rnd(Nn['min'], 3), rnd(Nn['nested'], 3), rnd(Nn['true'], 3), rnd(100 * Nn['share'], 1)) == (0.985, 1.057, 1.063, 54.7)
+assert rnd(Nn['true'] - Nn['nested'], 3) == 0.006
+# In Python: the page's scikit-learn code, and why its nested estimate differs from the script's.
+from sklearn.datasets import load_diabetes  # noqa: E402
+from sklearn.linear_model import LinearRegression  # noqa: E402
+from sklearn.model_selection import GridSearchCV, cross_val_score, cross_validate  # noqa: E402
+from sklearn.pipeline import make_pipeline  # noqa: E402
+from sklearn.preprocessing import StandardScaler  # noqa: E402
+import sklearn  # noqa: E402
+Xs, ys = load_diabetes(return_X_y=True, scaled=False)
+assert np.allclose(Xs, X) and np.allclose(ys, y)
+kf0 = KFold(n_splits=10, shuffle=True, random_state=0)
+mse_s = -cross_val_score(LinearRegression(), Xs, ys, cv=kf0, scoring='neg_mean_squared_error')
+grid_ = GridSearchCV(make_pipeline(StandardScaler(), KNeighborsRegressor()),
+                     {'kneighborsregressor__n_neighbors': range(1, 101)},
+                     cv=KFold(10, shuffle=True, random_state=1), scoring='neg_mean_squared_error')
+res_ = cross_validate(grid_, Xs[:, [2, 8]], ys, cv=kf0, scoring='neg_mean_squared_error', return_estimator=True)
+nest_sk = -res_['test_score'].mean()
+k_sk_nest = [e_.best_params_['kneighborsregressor__n_neighbors'] for e_ in res_['estimator']]
+fold_means = [nested_sq[te].mean() for _, te in folds0]
+print(f'scikit-learn {sklearn.__version__}: CV {mse_s.mean():.1f} SE {mse_s.std(ddof=1) / math.sqrt(10):.1f}; '
+      f'nested {nest_sk:.1f}, k chosen {k_sk_nest}')
+print(f'script neighbors, outer fold MSEs averaged: {np.mean(fold_means):.1f} (pooled {nested_sq.mean():.1f}); '
+      f'script k chosen {chosen}')
+assert rnd(mse_s.mean(), 1) == 2985.2 and rnd(mse_s.std(ddof=1) / math.sqrt(10), 1) == 157.5
+assert rnd(nest_sk, 1) == 3296.3 and rnd(np.mean(fold_means), 1) == 3299.6
+diffs_ = [(a_, b2_) for a_, b2_ in zip(chosen, k_sk_nest) if a_ != b2_]
+assert sorted(diffs_) == [(20, 19), (68, 69)]
+# Worked problems 1 and 2: the remaining printed values.
+assert rnd(Lb['hmin'], 5) == 0.00226 and rnd(Lt['hmin'], 5) == 0.00719 and rnd(Lb['hmax'], 4) == 0.0314
+assert np.abs(np.sqrt(sq_short) - np.sqrt(sq_brute)).max() < 2e-11 and rnd(cv_short, 3) == 2987.292
+# Fix round (Dec 2026): bias by the learning curve, interval for SD(LOO) - SD(10-fold), SD of the 10-fold
+# estimate against the naive SE, the 2-fold bias ratio, and the nested estimate under other neighbor searches.
+lcb10 = 100 * (Sc['lc'][36] - Sc['lc'][40]) / Sc['lc'][40]
+print(f'cubic 10-fold bias: measured {100 * Sc["rows"]["K10"]["bias"] / Sc["Err"]:.2f}%, by the learning curve {lcb10:.2f}%')
+assert rnd(100 * Sc['rows']['K10']['bias'] / Sc['Err'], 1) == 0.7 and rnd(lcb10, 1) == 1.5
+for m_ in ('cubic', '1nn'):
+    lo_, hi_ = np.percentile(-bdist[(m_, 'K10', 'LOO')], [2.5, 97.5])
+    print(f'  {m_}: SD(LOO) - SD(10-fold) bootstrap 95% interval {lo_:+.4f} to {hi_:+.4f}')
+    if m_ == 'cubic':
+        assert hi_ < 0 and (rnd(lo_, 4), rnd(hi_, 4)) == (-0.0020, -0.0005)
+    else:
+        ci1 = (lo_, hi_)
+        assert (rnd(lo_, 4), rnd(hi_, 4)) == (-0.0011, 0.0004) and hi_ / S1['rows']['K10']['sd'] < 0.01
+sdb = {}
+for m_ in ('cubic', '1nn'):
+    e10 = np.array(sim[m_]['est']['K10'])
+    bs_ = np.array([e10[rng_b.integers(0, RS, RS)].std(ddof=1) for _ in range(BB_)])
+    sdb[m_] = np.percentile(bs_, [2.5, 97.5])
+    print(f'  {m_}: SD of the 10-fold estimate, bootstrap 95% interval {sdb[m_][0]:.4f} to {sdb[m_][1]:.4f}; '
+          f'naive SE {sim[m_]["nse"]["K10"]:.4f}')
+assert [rnd(v, 4) for v in sdb['cubic']] == [0.0255, 0.0279] and sdb['cubic'][0] > Sc['nse']['K10']
+assert [rnd(v, 4) for v in sdb['1nn']] == [0.0536, 0.0573] and sdb['1nn'][0] > S1['nse']['K10']
+assert rnd(S1['rows']['K2']['bias'] / Sc['rows']['K2']['bias'], 2) == 0.46
+nest_alg = {}
+for alg in ('brute', 'ball_tree'):
+    g_ = GridSearchCV(make_pipeline(StandardScaler(), KNeighborsRegressor(algorithm=alg)),
+                      {'kneighborsregressor__n_neighbors': range(1, 101)},
+                      cv=KFold(10, shuffle=True, random_state=1), scoring='neg_mean_squared_error')
+    nest_alg[alg] = -cross_val_score(g_, Xs[:, [2, 8]], ys, cv=kf0, scoring='neg_mean_squared_error').mean()
+    print(f'  scikit-learn nested estimate with algorithm={alg!r}: {nest_alg[alg]:.1f}')
+assert rnd(nest_alg['brute'], 1) == 3295.8 and rnd(nest_alg['ball_tree'], 1) == 3297.4
+print('December review-pass asserts passed')

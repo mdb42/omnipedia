@@ -81,6 +81,8 @@ def sim_sizes():
         cnt = np.array(s[r]['counts']) / 1000
         cols = [C.series[2] if i == 3 else C.series[0] for i in range(len(cnt))]
         ax.bar(np.arange(len(cnt)), cnt, color=cols, width=0.8)
+        # the true size is also hatched, so it does not rest on colour alone
+        ax.bar([3], [cnt[3]], color='none', edgecolor=C.text, hatch='///', width=0.8, linewidth=0)
         ax.set_title(f'{lab}: error {s[r]["pe"]:.2f}', fontsize=11)
         ax.set_xticks([0, 2, 4, 6, 8, 10])
     for ax in axes[1]:

@@ -80,7 +80,7 @@ def coverage():
 def estimators():
     keys = ['train', 'naive', 'err1', 'e632', 'e632p', 'cv10']
     labs = ['training\nerror', 'naive\nbootstrap', 'leave-one-out\nbootstrap', '.632', '.632+', '10-fold\nCV']
-    fig, axes = new(9, 3.5, ncols=2, sharey=False)
+    fig, axes = new(9, 6.4, nrows=2, ncols=1, sharey=False)
     for ax, meth, title in zip(axes, ('cubic', '1nn'), ('cubic', '1-nearest neighbor')):
         p = D['pe'][meth]
         means = [p[k]['mean'] for k in keys]
@@ -89,7 +89,7 @@ def estimators():
         ax.errorbar(x, means, yerr=sds, fmt='o', color=C.series[0], ecolor=C.series[0], capsize=3)
         ax.axhline(p['Err'], color=C.series[2], linestyle='--', linewidth=1.4)
         ax.set_xticks(x)
-        ax.set_xticklabels(labs, fontsize=9)
+        ax.set_xticklabels(labs, fontsize=11)
         ax.set_title(f'{title}: true expected error {p["Err"]:.3f}', fontsize=11)
         ax.set_ylim(bottom=-0.005)
     axes[0].set_ylabel('estimate (mean, ± 1 SD)')

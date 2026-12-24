@@ -268,3 +268,137 @@ assert rnd(c_eq, 2) == 3.13
 assert rnd(w[7], 3) == 0.073 and rnd(w[4], 3) == 0.014 and rnd(1 / w[6], 2) == 1.24
 assert rnd(Sinv[1, 1] - 1, 2) == 0.35 and rnd(c_eq / math.sqrt(math.log(60)), 2) == 1.55
 print('review-pass asserts passed')
+
+print('\n== Writer pass (Dec 2026): paired tests over the simulated data sets, and the signal-to-noise ratio')
+from scipy.stats import ttest_rel, binomtest  # noqa: E402
+
+
+def holm(ps):
+    """Holm-adjusted p-values, in the input order."""
+    order = np.argsort(ps)
+    adj = np.empty(len(ps))
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[i]))
+        adj[i] = run
+    return adj
+
+
+# The unit of independence is the simulated data set: 1,000 independent draws, every rule applied to each.
+# Prediction errors per data set are in perr and pe_full (same order). Exactness per data set was only
+# counted above, so the simulation is rerun with the same seed and the same sequence of draws to record it.
+rng2 = np.random.default_rng(742)
+exact_rows = {r_: [] for r_ in rules}
+perr2 = {r_: [] for r_ in rules}
+for rep in range(R):
+    Xs = rng2.standard_normal((NS, PS)) @ Lc.T
+    ys = Xs @ beta + rng2.normal(0, SIG, NS)
+    rs = best_subsets(Xs, ys)
+    rows_s = criteria(rs, NS, PS, float(((ys - ys.mean()) ** 2).sum()))
+    fo = list(KFold(10, shuffle=True, random_state=int(rng2.integers(2 ** 31))).split(Xs))
+    m_, s_, kmin_, k1se_ = cv_sizes(Xs, ys, fo, PS)
+    pick = {'Cp': min(rows_s, key=lambda r: r['cp'])['k'], 'AIC': min(rows_s, key=lambda r: r['aic'])['k'],
+            'BIC': min(rows_s, key=lambda r: r['bic'])['k'], 'adjR2': max(rows_s, key=lambda r: r['adjr2'])['k'],
+            'CV min': kmin_, 'CV 1SE': k1se_}
+    for r_, k in pick.items():
+        exact_rows[r_].append(tuple(sorted(rs[k][0])) == TRUE)
+        perr2[r_].append(pred_err(rs[k][0], rs[k][1]))
+for r_ in rules:   # the rerun reproduces the first run exactly
+    assert sum(exact_rows[r_]) == exact[r_] and np.allclose(perr2[r_], perr[r_], rtol=0, atol=1e-12)
+pe = {r_: np.array(perr[r_]) for r_ in rules}
+pf = np.array(pe_full)
+ex = {r_: np.array(exact_rows[r_]) for r_ in rules}
+
+# One family of tests, Holm-corrected: BIC against each other rule on prediction error (5), the one-SE rule
+# against the CV minimum (1), each rule against the full model (6), and BIC against the CV minimum on how often
+# each chose exactly the true model (exact McNemar test on the discordant data sets, 1).
+names_t, diffs, ps = [], [], []
+for r_ in ['Cp', 'AIC', 'adjR2', 'CV min', 'CV 1SE']:
+    names_t.append(f'PE {r_} - BIC'); diffs.append(float((pe[r_] - pe['BIC']).mean()))
+    ps.append(float(ttest_rel(pe[r_], pe['BIC']).pvalue))
+names_t.append('PE CV 1SE - CV min'); diffs.append(float((pe['CV 1SE'] - pe['CV min']).mean()))
+ps.append(float(ttest_rel(pe['CV 1SE'], pe['CV min']).pvalue))
+for r_ in rules:
+    names_t.append(f'PE full - {r_}'); diffs.append(float((pf - pe[r_]).mean()))
+    ps.append(float(ttest_rel(pf, pe[r_]).pvalue))
+b_only = int(np.sum(ex['BIC'] & ~ex['CV min']))
+c_only = int(np.sum(~ex['BIC'] & ex['CV min']))
+names_t.append('exact BIC vs CV min (McNemar)'); diffs.append(float(ex['BIC'].mean() - ex['CV min'].mean()))
+ps.append(float(binomtest(b_only, b_only + c_only, 0.5).pvalue))
+adj = holm(np.array(ps))
+for nm, df_, p_, a_ in zip(names_t, diffs, ps, adj):
+    print(f'  {nm:32s} mean difference {df_:+.4f}  p {p_:.2e}  Holm {a_:.2e}')
+same = {r_: int(np.sum(pe[r_] == pe['BIC'])) for r_ in rules if r_ != 'BIC'}
+print(f'  data sets where a rule chose the same model as BIC (equal error): {same}')
+print(f'  exactly true: BIC only {b_only}, CV min only {c_only}, both {int(np.sum(ex["BIC"] & ex["CV min"]))}')
+worse_1se = int(np.sum(pe['CV 1SE'] > pe['CV min'])); better_1se = int(np.sum(pe['CV 1SE'] < pe['CV min']))
+print(f'  one-SE rule against CV minimum: worse in {worse_1se}, better in {better_1se}, equal in '
+      f'{R - worse_1se - better_1se} data sets')
+P = dict(zip(names_t, adj))
+assert all(P[f'PE {r_} - BIC'] < 0.001 for r_ in ['Cp', 'AIC', 'adjR2', 'CV 1SE'])
+assert all(P[f'PE full - {r_}'] < 0.001 for r_ in rules)
+assert P['PE CV 1SE - CV min'] < 0.001 and P['exact BIC vs CV min (McNemar)'] < 0.001
+assert P['PE CV min - BIC'] < 0.001
+
+# Signal-to-noise ratio of the simulation, Var(x'beta) / sigma^2, as Hastie, Tibshirani and Tibshirani define it.
+snr = float(beta @ S @ beta) / SIG ** 2
+print(f'signal variance {beta @ S @ beta:.4f}; SNR {snr:.4f}')
+assert abs(float(beta @ S @ beta) - 21.25) < 1e-12 and rnd(snr, 2) == 2.36
+print('writer-pass asserts passed')
+
+print('\n== Writer pass (Dec 2026): every other number the revised page prints, asserted')
+# Diabetes: best subsets table (RSS to the unit, R^2 and adjusted R^2 to 4 places), criteria table, BIC probabilities.
+tab = {1: (1719582, 0.3439, 0.3424), 2: (1416694, 0.4595, 0.4570), 3: (1362709, 0.4801, 0.4765),
+       4: (1331431, 0.4920, 0.4874), 5: (1287881, 0.5086, 0.5030), 6: (1271494, 0.5149, 0.5082),
+       7: (1267808, 0.5163, 0.5085), 8: (1264715, 0.5175, 0.5086), 10: (1263986, 0.5177, 0.5066)}
+for k, (rss_, r2_, a_) in tab.items():
+    r = rows[k]
+    assert rnd(r['rss'], 0) == rss_ and rnd(r['r2'], 4) == r2_ and rnd(r['adjr2'], 4) == a_, k
+assert rnd(rows[9]['adjr2'], 4) == 0.5077
+assert [LABELS[j] for j in res[5][0]] == ['sex', 'BMI', 'BP', 'S3', 'S5'] and fw[5] != tuple(sorted(res[5][0]))
+assert all(tuple(sorted(fw[k])) == tuple(sorted(res[k][0])) for k in range(11) if k != 5)
+crit = {3: (3136.1, 3560.88, 3581.34, 0.001), 4: (3078.6, 3552.62, 3577.17, 0.007), 5: (2993.4, 3539.92, 3568.56, 0.526),
+        6: (2969.6, 3536.26, 3568.99, 0.424), 7: (2974.5, 3536.98, 3573.80, 0.038), 8: (2980.8, 3537.90, 3578.81, 0.003),
+        10: (3005.7, 3541.64, 3590.74, 0.000)}
+for k, (cp_, aic_, bic_, p_) in crit.items():
+    r = rows[k]
+    assert (rnd(r['cp'], 1), rnd(r['aic'], 2), rnd(r['bic'], 2), rnd(r['post'], 3)) == (cp_, aic_, bic_, p_), k
+assert all(r['post'] < 0.04 for r in rows if r['k'] not in (5, 6))
+assert min(rows, key=lambda r: r['cp'])['k'] == 6 and min(rows, key=lambda r: r['aic'])['k'] == 6
+assert min(rows, key=lambda r: r['bic'])['k'] == 5 and max(rows, key=lambda r: r['adjr2'])['k'] == 8
+assert rnd(100 * rows[10]['r2'], 1) == 51.8 and rnd(100 * rows[3]['r2'], 1) == 48.0
+assert rnd(rows[10]['rss'] / (n - p - 1), 1) == 2932.7 and rnd(math.log(n), 2) == 6.09 and rnd(math.e ** 2, 1) == 7.4
+assert 1 + p * (p + 1) // 2 == 56 and 2 ** p == 1024
+assert rnd(math.log(n) / 2, 1) == 3.0
+assert rnd(bic[8] - bmin, 2) == 10.25 and rnd(bic[3] - bmin, 2) == 12.78
+# Cross-validation of subset size.
+cvt = {1: (3915.9, 227.1), 2: (3239.7, 133.6), 3: (3203.8, 158.7), 4: (3123.4, 142.2), 5: (2974.0, 138.1),
+       6: (2978.7, 158.6), 7: (2987.4, 161.3), 8: (2956.9, 159.6), 9: (2980.9, 159.0), 10: (2985.2, 157.5)}
+for k, (m_, s_) in cvt.items():
+    assert (rnd(mean[k], 1), rnd(se[k], 1)) == (m_, s_), k
+assert rnd(mean[0], 1) == 5944.6 and kmin == 8 and k1se == 5 and rnd(mean[kmin] + se[kmin], 1) == 3116.5
+sd8 = se[kmin] * math.sqrt(10)
+k_sd = int(np.min(np.where(mean <= mean[kmin] + sd8)[0]))
+print(f'SD of fold MSEs at 8: {sd8:.1f}; threshold {mean[kmin] + sd8:.1f}; choice {k_sd}; '
+      f'excess {100 * (mean[k_sd] / mean[kmin] - 1):.2f}%')
+assert rnd(sd8, 1) == 504.7 and rnd(mean[kmin] + sd8, 1) == 3461.6 and k_sd == 2
+assert rnd(100 * (mean[k_sd] / mean[kmin] - 1), 1) == 9.6
+assert max(mean[5:]) - mean[kmin] < 31 and rnd(min(se[5:]), 1) == 138.1 and rnd(max(se[5:]), 1) == 161.3
+fold_subs = {k: [tuple(LABELS[j] for j in best_subsets(X[tr], y[tr])[k][0]) for tr, _ in folds0] for k in (3, 4, 5)}
+assert fold_subs[5].count(('sex', 'BMI', 'BP', 'S3', 'S5')) == 10 and fold_subs[3].count(('BMI', 'BP', 'S5')) == 9
+assert fold_subs[4].count(('BMI', 'BP', 'S1', 'S5')) == 7 and fold_subs[4].count(('BMI', 'BP', 'S3', 'S5')) == 3
+# Simulation table and the counts and differences in the text.
+simt = {'Cp': (4.15, 31.0, 10.48), 'AIC': (4.32, 26.3, 10.53), 'BIC': (3.27, 59.7, 10.21), 'adjR2': (5.37, 7.8, 10.77),
+        'CV min': (3.73, 49.1, 10.42), 'CV 1SE': (2.57, 44.6, 10.75)}
+for r_, (ms, ex_, pe_) in simt.items():
+    assert (rnd(sim[r_]['mean'], 2), rnd(100 * sim[r_]['exact'], 1), rnd(sim[r_]['pe'], 2)) == (ms, ex_, pe_), r_
+assert rnd(np.mean(pe_full), 2) == 11.03 and rnd(np.mean(pe_true), 2) == 9.63
+assert max(simt, key=lambda r_: sim[r_]['exact']) == 'BIC' and min(simt, key=lambda r_: sim[r_]['pe']) == 'BIC'
+assert sim['CV 1SE']['counts'][2] == 447 and drop_x2 == 418 and rnd(diff_fw / R, 3) == 0.393
+assert exact['BIC'] == 597 and exact['CV min'] == 491 and (b_only, c_only) == (143, 37)
+assert rnd(float((pe["CV min"] - pe["BIC"]).mean()), 2) == 0.21
+assert rnd(float((pe['Cp'] - pe['BIC']).mean()), 2) == 0.27 and rnd(float((pe['CV 1SE'] - pe['CV min']).mean()), 2) == 0.33
+fd = {r_: float((pf - pe[r_]).mean()) for r_ in rules}
+assert min(fd, key=fd.get) == 'adjR2' and max(fd, key=fd.get) == 'BIC' and rnd(fd['adjR2'], 2) == 0.26 and rnd(fd['BIC'], 2) == 0.82
+assert (worse_1se, better_1se) == (315, 240)
+print('writer-pass page asserts passed')

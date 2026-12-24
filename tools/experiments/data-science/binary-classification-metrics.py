@@ -263,3 +263,116 @@ print('  midranks of distress flights:', sorted(ranks[yc == 1].tolist()))
 assert r_pos == Fraction(231, 2) and U == Fraction(175, 2) and U / (n1 * n0) == Fraction(175, 224)
 assert rnd(U / (n1 * n0), 3) == 0.781
 print('review-pass asserts passed')
+
+print('\n== Revision (Dec 2026): numbers added with the rewrite under the style guide')
+# Headline counts and rates at the cutoff 0.5, recomputed (the variables above were reused).
+tp5, fp5, fn5, tn5 = counts(yte, p, 0.5)
+assert (tp5, fp5, fn5, tn5) == (59, 5, 12, 114)
+assert rnd(roc_auc_score(yte, p), 3) == 0.964 and rnd(roc_auc_score(ytr, ptr), 3) == 0.987
+assert rnd(roc_auc_score(yte, pnb), 3) == 0.974
+assert [rnd(r_['ap'], 3) for r_ in prev_rows] == [0.950, 0.854, 0.690]   # 0.95045...: the old page printed 0.951
+assert [rnd(r_['ppv'], 3) for r_ in prev_rows] == [0.922, 0.687, 0.167]
+
+# Ties: Youden's maximum on the training ROC and the hindsight cost minimum on the test set.
+f_tr2, t_tr2, th_tr2 = roc_curve(ytr, ptr)
+j_all = t_tr2 - f_tr2
+n_jmax = int(np.sum(np.isclose(j_all, j_all.max(), rtol=0, atol=1e-12)))
+cost_all = np.array([counts(yte, p, t)[1] + 10 * counts(yte, p, t)[2] for t in np.unique(p)])
+n_cmin = int(np.sum(cost_all == cost_all.min()))
+print(f'ties: cutoffs attaining the training maximum of J {n_jmax}; attaining the lowest test cost {n_cmin}; '
+      f'distinct test probabilities {len(np.unique(p))} of {len(p)}')
+assert n_jmax == 1 and n_cmin == 1 and len(np.unique(p)) == len(p)
+# J is constant between consecutive training probabilities: every cutoff in (next lower training probability, tj]
+# attains it. drop_intermediate=False keeps every training probability as a threshold.
+f_tr3, t_tr3, th_tr3 = roc_curve(ytr, ptr, drop_intermediate=False)
+j_all3 = t_tr3 - f_tr3
+assert int(np.sum(np.isclose(j_all3, j_all3.max(), rtol=0, atol=1e-12))) == 1
+j_lo = float(th_tr3[int(np.argmax(j_all3)) + 1])
+n_between = int(((p > j_lo) & (p <= tj)).sum())
+print(f'cutoffs attaining the maximum J: ({j_lo:.4f}, {tj:.4f}]; test masses with probabilities in that range: {n_between}')
+assert n_between == 0 and rnd(j_lo, 4) == 0.3014 and rnd(tj, 4) == 0.3128
+
+# Precision as the cutoff is lowered past one test mass at a time (all probabilities are distinct).
+prec_steps = []
+for t in np.sort(np.unique(p))[::-1]:
+    yh = p >= t
+    prec_steps.append((yh & (yte == 1)).sum() / yh.sum())
+dprec = np.diff(prec_steps)
+n_fall, n_rise, n_flat = int((dprec < 0).sum()), int((dprec > 0).sum()), int((dprec == 0).sum())
+print(f'precision when the cutoff passes one more mass: falls {n_fall}, rises {n_rise}, unchanged {n_flat} '
+      f'of {len(dprec)} steps')
+assert (n_fall, n_rise, n_flat) == (119, 26, 44)
+
+# Precision at 1% prevalence just after the first false alarm (45 malignant masses ranked first).
+w1 = (1 - 0.01) / 0.01 * (yte.sum() / (len(yte) - yte.sum()))
+prec_after = first_neg / (first_neg + w1)
+print(f'1% prevalence: weight of a benign mass {w1:.4f}; precision after the first false alarm {prec_after:.4f}')
+assert first_neg == 45 and rnd(prec_after, 2) == 0.43
+
+# Paired bootstrap over test masses for the AUC difference, naive Bayes minus logistic.
+rng_b = np.random.default_rng(0)
+B = 2000
+d_auc = np.empty(B)
+for b_ in range(B):
+    i_ = rng_b.integers(0, len(yte), len(yte))
+    d_auc[b_] = roc_auc_score(yte[i_], pnb[i_]) - roc_auc_score(yte[i_], p[i_])
+d_obs = roc_auc_score(yte, pnb) - roc_auc_score(yte, p)
+lo_b, hi_b = np.percentile(d_auc, [2.5, 97.5])
+print(f'AUC difference (naive Bayes - logistic) {d_obs:.4f}; paired bootstrap over masses, {B} resamples, seed 0: '
+      f'95% percentile interval {lo_b:.4f} to {hi_b:.4f}; bootstrap SE {d_auc.std(ddof=1):.4f}')
+assert rnd(d_obs, 3) == 0.010 and rnd(lo_b, 3) == -0.013 and rnd(hi_b, 3) == 0.033
+
+
+# Calibration within each bin: exact Poisson-binomial test of the malignant count given the predicted
+# probabilities (masses independent, model fitted on other data); two-sided p = twice the smaller tail;
+# Holm's correction within each model's six bins.
+def pbinom_pmf(ps):
+    pmf = np.array([1.0])
+    for q_ in ps:
+        pmf = np.convolve(pmf, [1 - q_, q_])
+    return pmf
+
+
+def holm(ps):
+    order = np.argsort(ps)
+    adj = np.empty(len(ps)); run = 0.0
+    for rank, k in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[k]))
+        adj[k] = run
+    return adj
+
+
+bin_tests = {}
+for name, pp in (('logistic', p), ('naive Bayes', pnb)):
+    edges = np.array([0, 0.01, 0.1, 0.5, 0.9, 0.99, 1.0])
+    which = np.clip(np.searchsorted(edges, pp, side='right') - 1, 0, len(edges) - 2)
+    rows = []
+    for k in range(len(edges) - 1):
+        b = which == k
+        pmf = pbinom_pmf(pp[b]); obs = int(yte[b].sum())
+        two = min(1.0, 2 * min(pmf[:obs + 1].sum(), pmf[obs:].sum()))
+        rows.append((k, int(b.sum()), obs, float(pp[b].sum()), two))
+    adj = holm(np.array([r_[4] for r_ in rows]))
+    bin_tests[name] = [(r_ + (a_,)) for r_, a_ in zip(rows, adj)]
+    for (k, n_, obs, ex, two, a_) in bin_tests[name]:
+        print(f'  {name} bin [{edges[k]:.2f}, {edges[k + 1]:.2f}): n={n_}, malignant {obs}, expected {ex:.3f}, '
+              f'two-sided p {two:.4g}, Holm {a_:.4g}')
+lg = bin_tests['logistic']
+assert lg[1][1:3] == (35, 6) and rnd(lg[1][3], 1) == 1.4 and rnd(lg[1][4], 3) == 0.004 and rnd(lg[1][5], 3) == 0.027
+assert min(r_[4] for i_, r_ in enumerate(lg) if i_ != 1) > 0.2      # every other logistic bin: nominal p above 0.2
+assert all(r_[5] > 0.05 for i_, r_ in enumerate(lg) if i_ != 1)
+nbt = bin_tests['naive Bayes']
+assert nbt[0][4] < 1e-20 and nbt[5][4] < 1e-20                       # the two extreme naive Bayes bins
+assert rnd(nbt[0][3], 3) == 0.016 and rnd(nbt[5][3], 2) == 65.99
+
+# Errors made with extreme probabilities, and the three-feature model's test errors.
+assert wrong_conf == 15 and int(((pnb >= 0.5) != yte).sum()) == 18
+assert wrong_conf_lr == 0 and int(((p >= 0.5) != yte).sum()) == 17
+# Fix round: data counts and the test costs of the three cutoffs and the hindsight minimum.
+assert (len(y), int(y.sum()), len(ytr), int(ytr.sum()), len(yte), int(yte.sum())) == (569, 212, 379, 141, 190, 71)
+assert rnd(Fraction(71, 190), 3) == 0.374
+cost_of = {t: counts(yte, p, t)[1] + 10 * counts(yte, p, t)[2] for t in (0.5, tj, 1 / 11)}
+assert (cost_of[0.5], cost_of[tj], cost_of[1 / 11]) == (125, 81, 84) and int(cost_all.min()) == 44
+assert rnd(float(np.unique(p)[int(np.argmin(cost_all))]), 4) == 0.0175
+print('fix-round asserts passed')
+print('revision asserts passed')
